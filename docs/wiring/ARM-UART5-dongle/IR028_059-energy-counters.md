@@ -32,28 +32,28 @@ word+byte-swapped encoding ([index](registers.md)).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| IR 28 | Epv1_day | PV1 energy today | kWh | 0.1 | 1 | yes | very high | HMI trace |
-| IR 29 | Epv2_day | PV2 energy today | kWh | 0.1 | 1 | yes | very high | HMI trace |
-| IR 30 | Epv3_day | PV3 energy today | kWh | 0.1 | 1 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 31 | Einv_day | inverter output energy today | kWh | 0.1 | 1 | yes | very high | HMI trace |
-| IR 32 | Erec_day | AC-charge rectified energy today | kWh | 0.1 | 1 | yes | very high | HMI trace |
-| IR 33 | Echg_day | battery charge energy today | kWh | 0.1 | 1 | yes | very high | HMI trace |
-| IR 34 | Edischg_day | battery discharge energy today | kWh | 0.1 | 1 | yes | very high | HMI trace |
-| IR 35 | Eeps_day | EPS output energy today | kWh | 0.1 | 1 | yes | very high | HMI trace |
-| IR 36 | Etogrid_day | export energy today | kWh | 0.1 | 1 | yes | very high | HMI trace |
-| IR 37 | Etouser_day | import energy today | kWh | 0.1 | 1 | yes | very high | HMI trace |
-| IR 40/41 | Epv1_all (L/H pair, u32) | PV1 energy total | kWh | 0.1 | 1 | yes | very high | HMI trace |
-| IR 42/43 | Epv2_all (L/H pair, u32) | PV2 energy total | kWh | 0.1 | 1 | yes | very high | HMI trace |
-| IR 44/45 | Epv3_all (L/H pair) | PV3 energy total | kWh | 0.1 | 1 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 46/47 | Einv_all (L/H pair, u32) | inverter output energy total | kWh | 0.1 | 1 | yes | very high | HMI trace |
-| IR 48/49 | Erec_all (L/H pair, u32) | AC-charge rectified energy total | kWh | 0.1 | 1 | yes | very high | HMI trace |
-| IR 50/51 | Echg_all (L/H pair, u32) | battery charge energy total | kWh | 0.1 | 1 | yes | very high | HMI trace |
-| IR 52/53 | Edischg_all (L/H pair, u32) | battery discharge energy total | kWh | 0.1 | 1 | yes | very high | HMI trace |
-| IR 54/55 | Eeps_all (L/H pair, u32) | EPS output energy total | kWh | 0.1 | 1 | yes | very high | HMI trace |
-| IR 56/57 | Etogrid_all (L/H pair, u32) | export energy total | kWh | 0.1 | 1 | yes | very high | HMI trace |
-| IR 58/59 | Etouser_all (L/H pair, u32) | import energy total | kWh | 0.1 | 1 | yes | very high | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| IR 28 | Epv1_day | PV1 energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 29 | Epv2_day | PV2 energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 30 | Epv3_day | PV3 energy today | kWh | 0.1 | 1 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 31 | Einv_day | inverter output energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 32 | Erec_day | AC-charge rectified energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 33 | Echg_day | battery charge energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 34 | Edischg_day | battery discharge energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 35 | Eeps_day | EPS output energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 36 | Etogrid_day | export energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 37 | Etouser_day | import energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 40/41 | Epv1_all (L/H pair, u32) | PV1 energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 42/43 | Epv2_all (L/H pair, u32) | PV2 energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 44/45 | Epv3_all (L/H pair) | PV3 energy total | kWh | 0.1 | 1 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 46/47 | Einv_all (L/H pair, u32) | inverter output energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 48/49 | Erec_all (L/H pair, u32) | AC-charge rectified energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 50/51 | Echg_all (L/H pair, u32) | battery charge energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 52/53 | Edischg_all (L/H pair, u32) | battery discharge energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 54/55 | Eeps_all (L/H pair, u32) | EPS output energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 56/57 | Etogrid_all (L/H pair, u32) | export energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 58/59 | Etouser_all (L/H pair, u32) | import energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
 
 32-bit pairs: value = `IR[L] + 65536 × IR[H]` (×0.1 kWh), L at the lower register number.
 

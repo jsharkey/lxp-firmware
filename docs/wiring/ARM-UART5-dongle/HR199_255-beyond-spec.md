@@ -75,39 +75,39 @@ AC Couple Start SOC 0 … min(End, 101); Start PV Power 0-25.5 kW; Gen Cool Time
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| HR 201 | PVChgFirstStopVolt | PV-charge-first stop voltage | V | 0.1 | 1 | no | medium (HMI render; manual + PDF silent) | HMI trace |
-| HR 204 | BatCapacityMirror | battery capacity (mirror of HR 147) | Ah | 1 | 0 | no | medium (firmware trace: same RAM as HR 147) | firmware trace |
-| HR 213 | SmartLoadStartVolt | Smart load start voltage | V | 0.1 | 1 | yes | high | HMI trace |
-| HR 214 | SmartLoadEndVolt | Smart load end voltage | V | 0.1 | 1 | yes | high | HMI trace |
-| HR 215 | SmartLoadStartSOC | Smart load start SOC | % | 1 | 0 | yes | high (drawer trace + unseeded screen shows the getter's boot value = manual default; not seeded) | HMI trace |
-| HR 216 | SmartLoadEndSOC | Smart load end SOC | % | 1 | 0 | yes | high (drawer trace + unseeded screen shows the getter's boot value = manual default; not seeded) | HMI trace |
-| HR 217 | SmartLoadStartPVPower | Smart load start PV power | kW | 0.1 | 1 | yes | high | HMI trace |
-| HR 220 | ACCoupleStartSOC | AC couple start SOC | % | 1 | 0 | yes | high (drawer trace + unseeded screen shows the getter's boot value = manual default; not seeded) | HMI trace |
-| HR 221 | ACCoupleEndSOC | AC couple end SOC | % | 1 | 0 | yes | high (drawer trace + unseeded screen shows the getter's boot value = manual default; not seeded) | HMI trace |
-| HR 222 | ACCoupleStartVolt | AC couple start voltage | V | 0.1 | 1 | yes | high | HMI trace |
-| HR 223 | ACCoupleEndVolt | AC couple end voltage | V | 0.1 | 1 | yes | high | HMI trace |
-| HR 224 | (unknown) | runtime word `0x2000d0ea` | — | 1 | 0 | no | low (firmware trace only, meaning unknown) | firmware trace |
-| HR 225 | (unknown) | settings word `+0x2c` | — | 1 | 0 | no | low (firmware trace only, meaning unknown) | firmware trace |
-| HR 226 b2 | GridCTConnection | Grid CT connection | bool | — | — | no | medium (HMI render; manual + PDF silent) | HMI trace |
-| HR 226 b4 | NPEConnectInner | N-PE connect (inner) | bool | — | — | yes | high | HMI trace |
-| HR 226 b15 | GenQuickChargeStart | Generator quick charge start | bool | — | — | no | medium (HMI render; manual silent) | HMI trace |
-| HR 227 | SystemChargeSOCLimit | System charge SOC limit | % | 1 | 0 | no | medium (HMI render; manual + PDF silent) | HMI trace |
-| HR 228 | SystemChargeVoltLimit | System charge voltage limit | V | 0.1 | 1 | no | medium (HMI render; manual + PDF silent) | HMI trace |
-| HR 229 | (unknown) | settings word `+0x84` | — | 1 | 0 | no | low (firmware trace only; boot 360) | firmware trace |
-| HR 234 | (unknown) | runtime word `0x2000d178` | — | 1 | 0 | no | low (firmware trace only) | firmware trace |
-| HR 237 | GenCoolTime | Generator cool-down time | min | 0.1 | 1 | no | medium (HMI render; manual silent) | HMI trace |
-| HR 246 lo b0 | Fan3Slope | Fan 3 slope enable | bool | — | — | no | medium (drawer trace + manual "Fan1-Fan5"; Fan3 not on the 12000XP page) | firmware trace |
-| HR 246 lo b1-7 | Fan3MaxSpeed | Fan 3 max speed | % | 1 | 0 | no | medium (same) | firmware trace |
-| HR 246 hi b0 | Fan4Slope | Fan 4 slope enable | bool | — | — | yes | high | HMI trace |
-| HR 246 hi b1-7 | Fan4MaxSpeed | Fan 4 max speed | % | 1 | 0 | yes | high | HMI trace |
-| HR 247 b0 | Fan5Slope | Fan 5 slope enable | bool | — | — | yes | high | HMI trace |
-| HR 247 b1-7 | Fan5MaxSpeed | Fan 5 max speed | % | 1 | 0 | yes | high | HMI trace |
-| HR 253 | RecoveryThresholdSOC | Discharge recovery threshold SOC | % | 1 | 0 | no | medium (drawer trace + unseeded screen `10%` = getter boot 10; manual silent on the field) | HMI trace |
-| HR 254 | RecoveryThresholdVolt | Discharge recovery threshold voltage | V | 0.1 | 1 | no | medium (HMI render; manual names only the +2 V behaviour, not the field) | HMI trace |
-| HR 255 | (unknown) | runtime byte `0x2000d190` | — | 1 | 0 | no | low (firmware trace only) | firmware trace |
-| other 199-252 | — | not served | — | — | — | no | low (reads constant 0 on ceaa-07xx) | firmware trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HR 201 | PVChgFirstStopVolt | PV-charge-first stop voltage | V | 0.1 | 1 | no | medium (HMI render; manual + PDF silent) | — | — | HMI trace |
+| HR 204 | BatCapacityMirror | battery capacity (mirror of HR 147) | Ah | 1 | 0 | no | medium (firmware trace: same RAM as HR 147) | — | — | firmware trace |
+| HR 213 | SmartLoadStartVolt | Smart load start voltage | V | 0.1 | 1 | yes | high | — | — | HMI trace |
+| HR 214 | SmartLoadEndVolt | Smart load end voltage | V | 0.1 | 1 | yes | high | — | — | HMI trace |
+| HR 215 | SmartLoadStartSOC | Smart load start SOC | % | 1 | 0 | yes | high (drawer trace + unseeded screen shows the getter's boot value = manual default; not seeded) | — | — | HMI trace |
+| HR 216 | SmartLoadEndSOC | Smart load end SOC | % | 1 | 0 | yes | high (drawer trace + unseeded screen shows the getter's boot value = manual default; not seeded) | — | — | HMI trace |
+| HR 217 | SmartLoadStartPVPower | Smart load start PV power | kW | 0.1 | 1 | yes | high | — | — | HMI trace |
+| HR 220 | ACCoupleStartSOC | AC couple start SOC | % | 1 | 0 | yes | high (drawer trace + unseeded screen shows the getter's boot value = manual default; not seeded) | — | — | HMI trace |
+| HR 221 | ACCoupleEndSOC | AC couple end SOC | % | 1 | 0 | yes | high (drawer trace + unseeded screen shows the getter's boot value = manual default; not seeded) | — | — | HMI trace |
+| HR 222 | ACCoupleStartVolt | AC couple start voltage | V | 0.1 | 1 | yes | high | — | — | HMI trace |
+| HR 223 | ACCoupleEndVolt | AC couple end voltage | V | 0.1 | 1 | yes | high | — | — | HMI trace |
+| HR 224 | (unknown) | runtime word `0x2000d0ea` | — | 1 | 0 | no | low (firmware trace only, meaning unknown) | — | — | firmware trace |
+| HR 225 | (unknown) | settings word `+0x2c` | — | 1 | 0 | no | low (firmware trace only, meaning unknown) | — | — | firmware trace |
+| HR 226 b2 | GridCTConnection | Grid CT connection | bool | — | — | no | medium (HMI render; manual + PDF silent) | — | — | HMI trace |
+| HR 226 b4 | NPEConnectInner | N-PE connect (inner) | bool | — | — | yes | high | — | — | HMI trace |
+| HR 226 b15 | GenQuickChargeStart | Generator quick charge start | bool | — | — | no | medium (HMI render; manual silent) | — | — | HMI trace |
+| HR 227 | SystemChargeSOCLimit | System charge SOC limit | % | 1 | 0 | no | medium (HMI render; manual + PDF silent) | — | — | HMI trace |
+| HR 228 | SystemChargeVoltLimit | System charge voltage limit | V | 0.1 | 1 | no | medium (HMI render; manual + PDF silent) | — | — | HMI trace |
+| HR 229 | (unknown) | settings word `+0x84` | — | 1 | 0 | no | low (firmware trace only; boot 360) | — | — | firmware trace |
+| HR 234 | (unknown) | runtime word `0x2000d178` | — | 1 | 0 | no | low (firmware trace only) | — | — | firmware trace |
+| HR 237 | GenCoolTime | Generator cool-down time | min | 0.1 | 1 | no | medium (HMI render; manual silent) | — | — | HMI trace |
+| HR 246 lo b0 | Fan3Slope | Fan 3 slope enable | bool | — | — | no | medium (drawer trace + manual "Fan1-Fan5"; Fan3 not on the 12000XP page) | — | — | firmware trace |
+| HR 246 lo b1-7 | Fan3MaxSpeed | Fan 3 max speed | % | 1 | 0 | no | medium (same) | — | — | firmware trace |
+| HR 246 hi b0 | Fan4Slope | Fan 4 slope enable | bool | — | — | yes | high | — | — | HMI trace |
+| HR 246 hi b1-7 | Fan4MaxSpeed | Fan 4 max speed | % | 1 | 0 | yes | high | — | — | HMI trace |
+| HR 247 b0 | Fan5Slope | Fan 5 slope enable | bool | — | — | yes | high | — | — | HMI trace |
+| HR 247 b1-7 | Fan5MaxSpeed | Fan 5 max speed | % | 1 | 0 | yes | high | — | — | HMI trace |
+| HR 253 | RecoveryThresholdSOC | Discharge recovery threshold SOC | % | 1 | 0 | no | medium (drawer trace + unseeded screen `10%` = getter boot 10; manual silent on the field) | — | — | HMI trace |
+| HR 254 | RecoveryThresholdVolt | Discharge recovery threshold voltage | V | 0.1 | 1 | no | medium (HMI render; manual names only the +2 V behaviour, not the field) | — | — | HMI trace |
+| HR 255 | (unknown) | runtime byte `0x2000d190` | — | 1 | 0 | no | low (firmware trace only) | — | — | firmware trace |
+| other 199-252 | — | not served | — | — | — | no | low (reads constant 0 on ceaa-07xx) | — | — | firmware trace |
 
 ### Per-source detail
 

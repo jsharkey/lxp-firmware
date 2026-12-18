@@ -64,30 +64,30 @@ would settle it.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| HR 64 | ChargePowerPercentCMD | charge power percent | % | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 65 | DischgPowerPercentCMD | discharge power percent | % | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 66 | ACChgPowerCMD | AC-charge power percent | % | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 67 | ACChgSOCLimit | AC-charge SOC limit (not served) | % | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 68 lo | ACChgStartHour | AC charge P1 start hour | h | 1 | 0 | yes | very high | HMI trace |
-| HR 68 hi | ACChgStartMinute | AC charge P1 start minute | min | 1 | 0 | yes | very high | HMI trace |
-| HR 69 lo | ACChgEndHour | AC charge P1 end hour | h | 1 | 0 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 69 hi | ACChgEndMinute | AC charge P1 end minute | min | 1 | 0 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 70 lo | ACChgStartHour1 | AC charge P2 start hour | h | 1 | 0 | yes | very high | HMI trace |
-| HR 70 hi | ACChgStartMinute1 | AC charge P2 start minute | min | 1 | 0 | yes | very high | HMI trace |
-| HR 71 lo | ACChgEndHour1 | AC charge P2 end hour | h | 1 | 0 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 71 hi | ACChgEndMinute1 | AC charge P2 end minute | min | 1 | 0 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 72 lo | ACChgStartHour2 | AC charge P3 start hour | h | 1 | 0 | yes | very high | HMI trace |
-| HR 72 hi | ACChgStartMinute2 | AC charge P3 start minute | min | 1 | 0 | yes | very high | HMI trace |
-| HR 73 lo | ACChgEndHour2 | AC charge P3 end hour | h | 1 | 0 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 73 hi | ACChgEndMinute2 | AC charge P3 end minute | min | 1 | 0 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 74 | ChgFirstPowerCMD | charge-priority power percent (not served) | % | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 75 | ChgFirstSOCLimit | PV-charge-first stop SOC (HMI `PVChg First Stop SOC`); 101 = disabled | % | 1 | 0 | no | medium (HMI render + PDF name; manual silent) | HMI trace |
-| HR 76-81 | ChgFirstStart/End{Hour,Minute}{,1,2} | charge-priority windows (not served) | h / min | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 82 | ForcedDischgPowerCMD | forced-discharge power percent (not served) | % | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 83 | ForcedDischgSOCLimit | forced-discharge SOC limit (not served) | % | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 84-89 | ForcedDischgStart/End{Hour,Minute}{,1,2} | forced-discharge windows (not served) | h / min | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HR 64 | ChargePowerPercentCMD | charge power percent | % | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 65 | DischgPowerPercentCMD | discharge power percent | % | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 66 | ACChgPowerCMD | AC-charge power percent | % | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 67 | ACChgSOCLimit | AC-charge SOC limit (not served) | % | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 68 lo | ACChgStartHour | AC charge P1 start hour | h | 1 | 0 | yes | very high | — | — | HMI trace |
+| HR 68 hi | ACChgStartMinute | AC charge P1 start minute | min | 1 | 0 | yes | very high | — | — | HMI trace |
+| HR 69 lo | ACChgEndHour | AC charge P1 end hour | h | 1 | 0 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 69 hi | ACChgEndMinute | AC charge P1 end minute | min | 1 | 0 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 70 lo | ACChgStartHour1 | AC charge P2 start hour | h | 1 | 0 | yes | very high | — | — | HMI trace |
+| HR 70 hi | ACChgStartMinute1 | AC charge P2 start minute | min | 1 | 0 | yes | very high | — | — | HMI trace |
+| HR 71 lo | ACChgEndHour1 | AC charge P2 end hour | h | 1 | 0 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 71 hi | ACChgEndMinute1 | AC charge P2 end minute | min | 1 | 0 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 72 lo | ACChgStartHour2 | AC charge P3 start hour | h | 1 | 0 | yes | very high | — | — | HMI trace |
+| HR 72 hi | ACChgStartMinute2 | AC charge P3 start minute | min | 1 | 0 | yes | very high | — | — | HMI trace |
+| HR 73 lo | ACChgEndHour2 | AC charge P3 end hour | h | 1 | 0 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 73 hi | ACChgEndMinute2 | AC charge P3 end minute | min | 1 | 0 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 74 | ChgFirstPowerCMD | charge-priority power percent (not served) | % | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 75 | ChgFirstSOCLimit | PV-charge-first stop SOC (HMI `PVChg First Stop SOC`); 101 = disabled | % | 1 | 0 | no | medium (HMI render + PDF name; manual silent) | — | — | HMI trace |
+| HR 76-81 | ChgFirstStart/End{Hour,Minute}{,1,2} | charge-priority windows (not served) | h / min | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 82 | ForcedDischgPowerCMD | forced-discharge power percent (not served) | % | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 83 | ForcedDischgSOCLimit | forced-discharge SOC limit (not served) | % | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 84-89 | ForcedDischgStart/End{Hour,Minute}{,1,2} | forced-discharge windows (not served) | h / min | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 Packing for every window register (68-73, and per the PDF 76-81 / 84-89): **low byte = hour, high byte = minute** — render-proven on HR 68 (see below).
 

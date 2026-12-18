@@ -463,8 +463,16 @@ class ArmSim:
         base = addr & 0xFFFFFF00
         off  = addr & 0xFF
         if base == RCC and off == 0x00:                      # RCC_CR: force HSE/PLL/HSI ready
+            # (+ PLL2RDY bit 27 / PLL3RDY bit 29: the 18kPV FAAB image enables PLL2,
+            #  a connectivity-line/GD32F30x feature the 12000XP never touches)
             cur = struct.unpack("<I", uc.mem_read(RCC, 4))[0]
-            uc.mem_write(RCC, struct.pack("<I", cur | (1<<1) | (1<<17) | (1<<25)))
+            uc.mem_write(RCC, struct.pack("<I", cur | (1<<1) | (1<<17) | (1<<25)
+                                          | (1<<27) | (1<<29)))
+        elif base in (0x40012400, 0x40012800, 0x40013C00) and off == 0x08:
+            # ADCx_CR2: calibration completes at once (RSTCAL bit 3 / CAL bit 2 read 0).
+            # The 18kPV FAAB image calibrates ADC1 at boot; the 12000XP never does.
+            cur = struct.unpack("<I", uc.mem_read(base + 0x08, 4))[0]
+            uc.mem_write(base + 0x08, struct.pack("<I", cur & ~((1<<2) | (1<<3))))
         elif base == RCC and off == 0x04:                    # RCC_CFGR: SWS mirrors SW
             cur = struct.unpack("<I", uc.mem_read(RCC+4, 4))[0]
             uc.mem_write(RCC+4, struct.pack("<I", (cur & ~(3<<2)) | ((cur & 3) << 2)))

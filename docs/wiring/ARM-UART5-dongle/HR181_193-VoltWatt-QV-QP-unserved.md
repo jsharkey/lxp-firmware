@@ -36,21 +36,21 @@ accepted (and silently dropped) or rejected is not tested.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| HR 181 | VoltWatt_V1 | volt-watt V1 | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 182 | VoltWatt_V2 | volt-watt V2 | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 183 | VoltWatt_DelayTime | volt-watt delay | ms | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 184 | VoltWatt_P2 | volt-watt P2 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 185 | Vref_QV | Q(V) reference voltage | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 186 | Vref_filtertime | Q(V) reference filter time | s | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 187 | Q3_QV | Q(V) Q3 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 188 | Q4_QV | Q(V) Q4 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 189 | P1_QP | Q(P) P1 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 190 | P2_QP | Q(P) P2 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 191 | P3_QP | Q(P) P3 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 192 | P4_QP | Q(P) P4 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 193 | UVFIncreaseRatio | under-frequency loading slope | %Pm/Hz | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HR 181 | VoltWatt_V1 | volt-watt V1 | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 182 | VoltWatt_V2 | volt-watt V2 | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 183 | VoltWatt_DelayTime | volt-watt delay | ms | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 184 | VoltWatt_P2 | volt-watt P2 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 185 | Vref_QV | Q(V) reference voltage | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 186 | Vref_filtertime | Q(V) reference filter time | s | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 187 | Q3_QV | Q(V) Q3 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 188 | Q4_QV | Q(V) Q4 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 189 | P1_QP | Q(P) P1 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 190 | P2_QP | Q(P) P2 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 191 | P3_QP | Q(P) P3 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 192 | P4_QP | Q(P) P4 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 193 | UVFIncreaseRatio | under-frequency loading slope | %Pm/Hz | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 

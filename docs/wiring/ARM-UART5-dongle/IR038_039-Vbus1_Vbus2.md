@@ -19,10 +19,10 @@ register — [`IR120-VBusP`](IR120-VBusP.md).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| IR 38 | Vbus1 | DC bus 1 voltage | V | 0.1 | 1 | yes | very high | HMI trace |
-| IR 39 | Vbus2 | DC bus 2 voltage | V | 0.1 | 1 | yes | very high | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| IR 38 | Vbus1 | DC bus 1 voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 39 | Vbus2 | DC bus 2 voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
 
 ### Per-source detail
 

@@ -36,11 +36,11 @@ space split:** IR 113 (this status) ≠ HR 113 (SetComposedPhase).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| IR 113 b0-1 | MasterOrSlave | parallel role (1 master, 2 slave; 12000XP master reports HR 112 value) | enum | 1 | 0 | no | conflict | firmware trace |
-| IR 113 b2-3 | SingleOrThreePhase | parallel phase (1 R/U, 2 S/V, 3 T/W) | enum | 1 | 0 | yes | high | HMI trace |
-| IR 113 b8-15 | ParallelNum | number of parallel inverters | count | 1 | 0 | yes | very high | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| IR 113 b0-1 | MasterOrSlave | parallel role (1 master, 2 slave; 12000XP master reports HR 112 value) | enum | 1 | 0 | no | conflict | — | — | firmware trace |
+| IR 113 b2-3 | SingleOrThreePhase | parallel phase (1 R/U, 2 S/V, 3 T/W) | enum | 1 | 0 | yes | high | — | — | HMI trace |
+| IR 113 b8-15 | ParallelNum | number of parallel inverters | count | 1 | 0 | yes | very high | — | — | HMI trace |
 
 ### Per-source detail
 

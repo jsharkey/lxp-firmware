@@ -18,9 +18,9 @@
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| HR 103 | MaxBackFlow | Export (feed-in) power percent | % | 1 | 0 | yes | medium (HMI + PDF; manual silent) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HR 103 | MaxBackFlow | Export (feed-in) power percent | % | 1 | 0 | yes | medium (HMI + PDF; manual silent) | — | — | HMI trace |
 
 ### Per-source detail
 

@@ -4,9 +4,10 @@
 Every per-register file in docs/wiring/ARM-UART5-dongle/ carries a
 "### Summary (for downstream register maps)" table with the columns
 
-    reg | field | name | unit | scale | decimals | traced | confidence | metadata source
+    reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence
+        | 18kPV traced | 18kPV confidence | metadata source
 
-(see provenance.md).  This tool reads them all and writes fields.md: one row per
+(see provenance.md; a "—" in the 18kPV columns means not yet assessed on 18kPV).  This tool reads them all and writes fields.md: one row per
 field, sorted IR then HR by register, each linked back to the file that owns it.
 It is the hand-off for downstream register maps (e.g. the lxp-esphome TSVs).
 
@@ -22,8 +23,12 @@ import sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 DIR = os.path.join(ROOT, "docs", "wiring", "ARM-UART5-dongle")
 OUT = os.path.join(DIR, "fields.md")
-COLS = ["reg", "field", "name", "unit", "scale", "decimals", "traced",
-        "confidence", "metadata source"]
+COLS = ["reg", "field", "name", "unit", "scale", "decimals",
+        "12000xp traced", "12000xp confidence", "18kpv traced", "18kpv confidence",
+        "metadata source"]
+HEADER = ["reg", "field", "name", "unit", "scale", "decimals",
+          "12000XP traced", "12000XP confidence", "18kPV traced", "18kPV confidence",
+          "metadata source"]
 
 
 def split_row(line):
@@ -58,7 +63,7 @@ def collect():
             if len(cells) != len(COLS):
                 errors.append(f"{f}: {len(cells)} cells: {l[:70]}")
                 continue
-            if re.search(r"\b[A-Z]+_\d+\b", cells[6] + cells[7]):
+            if re.search(r"\b[A-Z]+_\d+\b", "".join(cells[6:10])):
                 errors.append(f"{f}: placeholder left in row: {l[:70]}")
             rows.append((reg_key(cells[0]), cells, f))
     rows.sort(key=lambda r: r[0])
@@ -67,6 +72,8 @@ def collect():
 
 def render(rows):
     traced = sum(1 for _, c, _ in rows if c[6].lower().startswith("yes"))
+    traced18 = sum(1 for _, c, _ in rows if c[8].lower().startswith("yes"))
+    assessed18 = sum(1 for _, c, _ in rows if c[8] not in ("—", "-", ""))
     out = [
         "# Dongle register fields — combined provenance table",
         "",
@@ -74,12 +81,15 @@ def render(rows):
         "from the `### Summary` table of every per-register file in this directory —",
         "do not edit by hand; edit the owning file (last column) and regenerate.",
         "Column meanings, the confidence scale and what *traced* means are defined in",
-        "[`provenance.md`](provenance.md). Firmware: ceaa-07xx (12000XP).",
+        "[`provenance.md`](provenance.md). Firmware: ceaa-07xx (12000XP) and",
+        "FAAB-1Bxx (18kPV); `—` in an 18kPV column = not yet assessed on 18kPV.",
         "",
-        f"{len(rows)} fields; {traced} traced (an HMI attribute backed by a firmware",
-        "trace and rated high or very high).",
+        f"{len(rows)} fields. 12000XP: {traced} traced (an HMI attribute backed by a",
+        "firmware trace and rated high or very high).",
+        f"18kPV: {assessed18} assessed, {traced18} traced (an LCD field backed by a",
+        "firmware trace through the DWIN VP shadow; see provenance.md).",
         "",
-        "| " + " | ".join(COLS) + " | file |",
+        "| " + " | ".join(HEADER) + " | file |",
         "|" + "---|" * (len(COLS) + 1),
     ]
     for _, c, f in rows:

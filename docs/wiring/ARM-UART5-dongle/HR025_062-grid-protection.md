@@ -47,46 +47,46 @@ defaults only make sense at the PDF scale, scale/range is rated *medium*
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| HR 25 | GridVoltConnLow | grid-connect voltage range, low | V | 0.1 | 1 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 26 | GridVoltConnHigh | grid-connect voltage range, high | V | 0.1 | 1 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 27 | GridFreqConnLow | grid-connect frequency range, low | Hz | 0.01 | 2 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 28 | GridFreqConnHigh | grid-connect frequency range, high | Hz | 0.01 | 2 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 29 | GridVoltLimit1Low | grid UV level 1 trip point | V | 0.1 | 1 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 30 | GridVoltLimit1High | grid OV level 1 trip point | V | 0.1 | 1 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 31 | GridVoltLimit1LowTime | grid UV level 1 trip time | main period (PDF; real unit unknown) | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 32 | GridVoltLimit1HighTime | grid OV level 1 trip time | main period | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 33 | GridVoltLimit2Low | grid UV level 2 trip point | V | 0.1 | 1 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 34 | GridVoltLimit2High | grid OV level 2 trip point | V | 0.1 | 1 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 35 | GridVoltLimit2LowTime | grid UV level 2 trip time | main period | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 36 | GridVoltLimit2HighTime | grid OV level 2 trip time | main period | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 37 | GridVoltLimit3Low | grid UV level 3 trip point | V | 0.1 | 1 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 38 | GridVoltLimit3High | grid OV level 3 trip point | V | 0.1 | 1 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 39 | GridVoltLimit3LowTime | grid UV level 3 trip time | main period | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 40 | GridVoltLimit3HighTime | grid OV level 3 trip time | main period | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 41 | GridVoltMovAvgHigh | sliding-average OV point | V | 0.1 | 1 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 42 | GridFreqLimit1Low | grid UF level 1 trip point | Hz | 0.01 | 2 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 43 | GridFreqLimit1High | grid OF level 1 trip point | Hz | 0.01 | 2 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 44 | GridFreqLimit1LowTime | grid UF level 1 trip time | main period | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 45 | GridFreqLimit1HighTime | grid OF level 1 trip time | main period | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 46 | GridFreqLimit2Low | grid UF level 2 trip point | Hz | 0.01 | 2 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 47 | GridFreqLimit2High | grid OF level 2 trip point | Hz | 0.01 | 2 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 48 | GridFreqLimit2LowTime | grid UF level 2 trip time | main period | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 49 | GridFreqLimit2HighTime | grid OF level 2 trip time | main period | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 50 | GridFreqLimit3Low | grid UF level 3 trip point | Hz | 0.01 | 2 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 51 | GridFreqLimit3High | grid OF level 3 trip point | Hz | 0.01 | 2 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 52 | GridFreqLimit3LowTime | grid UF level 3 trip time | main period | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 53 | GridFreqLimit3HighTime | grid OF level 3 trip time | main period | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 54 | MaxQPercentForQV | Q(V) max reactive power | % | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 55 | V1L | Q(V) curve undervoltage 1 | V | 0.1 | 1 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 56 | V2L | Q(V) curve undervoltage 2 | V | 0.1 | 1 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 57 | V1H | Q(V) curve overvoltage 1 | V | 0.1 | 1 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 58 | V2H | Q(V) curve overvoltage 2 | V | 0.1 | 1 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 59 | ReactivePowerCMDType | reactive-power command mode | enum | — | — | no | conflict (value 7); 0-6 medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 60 | ActivePowerPercentCMD | active-power limit | % | 1 | 0 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 61 | ReactivePowerPercentCMD | reactive-power setpoint | % | 1 | 0 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 62 | PFCMD | power-factor setpoint | — (PF) | 0.001 | 3 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HR 25 | GridVoltConnLow | grid-connect voltage range, low | V | 0.1 | 1 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 26 | GridVoltConnHigh | grid-connect voltage range, high | V | 0.1 | 1 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 27 | GridFreqConnLow | grid-connect frequency range, low | Hz | 0.01 | 2 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 28 | GridFreqConnHigh | grid-connect frequency range, high | Hz | 0.01 | 2 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 29 | GridVoltLimit1Low | grid UV level 1 trip point | V | 0.1 | 1 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 30 | GridVoltLimit1High | grid OV level 1 trip point | V | 0.1 | 1 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 31 | GridVoltLimit1LowTime | grid UV level 1 trip time | main period (PDF; real unit unknown) | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 32 | GridVoltLimit1HighTime | grid OV level 1 trip time | main period | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 33 | GridVoltLimit2Low | grid UV level 2 trip point | V | 0.1 | 1 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 34 | GridVoltLimit2High | grid OV level 2 trip point | V | 0.1 | 1 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 35 | GridVoltLimit2LowTime | grid UV level 2 trip time | main period | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 36 | GridVoltLimit2HighTime | grid OV level 2 trip time | main period | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 37 | GridVoltLimit3Low | grid UV level 3 trip point | V | 0.1 | 1 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 38 | GridVoltLimit3High | grid OV level 3 trip point | V | 0.1 | 1 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 39 | GridVoltLimit3LowTime | grid UV level 3 trip time | main period | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 40 | GridVoltLimit3HighTime | grid OV level 3 trip time | main period | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 41 | GridVoltMovAvgHigh | sliding-average OV point | V | 0.1 | 1 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 42 | GridFreqLimit1Low | grid UF level 1 trip point | Hz | 0.01 | 2 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 43 | GridFreqLimit1High | grid OF level 1 trip point | Hz | 0.01 | 2 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 44 | GridFreqLimit1LowTime | grid UF level 1 trip time | main period | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 45 | GridFreqLimit1HighTime | grid OF level 1 trip time | main period | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 46 | GridFreqLimit2Low | grid UF level 2 trip point | Hz | 0.01 | 2 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 47 | GridFreqLimit2High | grid OF level 2 trip point | Hz | 0.01 | 2 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 48 | GridFreqLimit2LowTime | grid UF level 2 trip time | main period | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 49 | GridFreqLimit2HighTime | grid OF level 2 trip time | main period | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 50 | GridFreqLimit3Low | grid UF level 3 trip point | Hz | 0.01 | 2 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 51 | GridFreqLimit3High | grid OF level 3 trip point | Hz | 0.01 | 2 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 52 | GridFreqLimit3LowTime | grid UF level 3 trip time | main period | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 53 | GridFreqLimit3HighTime | grid OF level 3 trip time | main period | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 54 | MaxQPercentForQV | Q(V) max reactive power | % | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 55 | V1L | Q(V) curve undervoltage 1 | V | 0.1 | 1 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 56 | V2L | Q(V) curve undervoltage 2 | V | 0.1 | 1 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 57 | V1H | Q(V) curve overvoltage 1 | V | 0.1 | 1 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 58 | V2H | Q(V) curve overvoltage 2 | V | 0.1 | 1 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 59 | ReactivePowerCMDType | reactive-power command mode | enum | — | — | no | conflict (value 7); 0-6 medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 60 | ActivePowerPercentCMD | active-power limit | % | 1 | 0 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 61 | ReactivePowerPercentCMD | reactive-power setpoint | % | 1 | 0 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 62 | PFCMD | power-factor setpoint | — (PF) | 0.001 | 3 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 HR 41 and HR 54-58 **read constant 0 on ceaa-07xx** (not served, `reads=[]`).
 

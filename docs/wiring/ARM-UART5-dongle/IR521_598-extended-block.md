@@ -51,12 +51,12 @@ its §2 "parsed but not mapped" list predates this sweep and is stale for these 
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| IR 554 | VbusN | negative BUS voltage | V | 0.1 | 1 | yes | high | HMI trace (table-traced) |
-| IR 582 | ExitReason1 | engineering exit reason 1 | — | 1 | 0 | yes | high | HMI trace (table-traced) |
-| IR 568-576 | — | UART4 meter raw values | — | — | — | no | low | firmware trace |
-| all other IR 521-598 | — | see table above | — | — | — | no | low | firmware trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| IR 554 | VbusN | negative BUS voltage | V | 0.1 | 1 | yes | high | — | — | HMI trace (table-traced) |
+| IR 582 | ExitReason1 | engineering exit reason 1 | — | 1 | 0 | yes | high | — | — | HMI trace (table-traced) |
+| IR 568-576 | — | UART4 meter raw values | — | — | — | no | low | — | — | firmware trace |
+| all other IR 521-598 | — | see table above | — | — | — | no | low | — | — | firmware trace |
 
 ### Per-source detail
 

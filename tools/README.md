@@ -32,9 +32,11 @@ deps with `pip install capstone pyelftools`.
 | `factory_hmi_app.py` | **the factory graphic HMI on screen**, driven by the real image executing in the emulator (`make factory-hmi`, `docs/28`) |
 | `dongle_fw.py` | **dongle firmware analyzer** (ESP32-C3 / RISC-V): ESP-IDF image header, segments, app descriptor, RV32 disasm, baud + string xrefs (`docs/26`) |
 | `lxp_pcap.py` | **dongle↔cloud capture dissector** (pure stdlib): pcap → Luxpower frames → EG4 device frames; shows which register windows the dongle polls, CRC-checked; `--per-pack` slices the IR 5000 per-battery bank (`docs/34` §2d) |
-| `reg_ram_trace.py` | **dongle register → RAM source**: calls the factory IR/HR getters per register in the emulator, lists the RAM each reads and the transform (probe) — the Modbus end of a register trace (`docs/wiring/ARM-UART5-dongle/provenance.md`) |
+| `reg_ram_trace.py` | **dongle register → RAM source**: calls the factory IR/HR getters per register in the emulator, lists the RAM each reads and the transform (probe) — the Modbus end of a register trace; on the 18kPV image (`LXP_FACTORY_IMAGE=reference/FAAB-1Bxx_20240528_App.bin`) it attributes reads inside the bank serializer instead (`docs/wiring/ARM-UART5-dongle/provenance.md`) |
 | `hmi_data_trace.py` | **factory Data-menu field map**: every Data-tab row (label, format code → unit/decimals, source RAM, transform), from the RAM tables + filler functions — the HMI end of an input-register trace |
 | `hmi_trace.py` | **seed-and-render** on the factory HMI: seed RAM, drive the real menus by key path, save the screen (`shot`), or walk tabs/pages (`crawl`) — proves a register ⇄ on-screen field link |
+| `dgus.py` | **18kPV DWIN LCD config decoder**: `vars` lists every display variable of a DGUS II `14_*.bin` (page, VP, x/y, digits, unit); `images` extracts the `32_*.icl` page backgrounds (fixing DWIN's non-standard JPEG SOS) — the LCD end of an 18kPV register trace (`docs/49`) |
+| `dwin_vp_trace.py` | **18kPV ARM → LCD VP map**: runs the factory DWIN shadow filler in the emulator and lists which RAM each VP is filled from + the transform — the middle hop of an 18kPV register trace (`docs/49`) |
 | `dongle_fields.py` | collects every `### Summary` provenance table in `docs/wiring/ARM-UART5-dongle/` into the generated [`fields.md`](../docs/wiring/ARM-UART5-dongle/fields.md) (one row per field: name, unit, scale, decimals, traced, confidence, source); `--check` fails if it is stale or a row is malformed |
 
 Dynamic analysis example (validate + call a function):

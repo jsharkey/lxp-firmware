@@ -103,12 +103,12 @@ see [`IR006-InternalFault`](IR006-InternalFault.md) and
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| IR 60 | FaultCode L | Fault bitfield, bits 0-15 | — (bitfield) | 1 | 0 | yes | high (bit names: see table — mixed) | HMI trace |
-| IR 61 | FaultCode H | Fault bitfield, bits 16-31 | — (bitfield) | 1 | 0 | yes | high | HMI trace |
-| IR 62 | WarningCode L | Warning bitfield, bits 0-15 | — (bitfield) | 1 | 0 | yes | high (bit names: PDF only except W006/W008) | HMI trace |
-| IR 63 | WarningCode H | Warning bitfield, bits 16-31 | — (bitfield) | 1 | 0 | yes | high | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| IR 60 | FaultCode L | Fault bitfield, bits 0-15 | — (bitfield) | 1 | 0 | yes | high (bit names: see table — mixed) | — | — | HMI trace |
+| IR 61 | FaultCode H | Fault bitfield, bits 16-31 | — (bitfield) | 1 | 0 | yes | high | — | — | HMI trace |
+| IR 62 | WarningCode L | Warning bitfield, bits 0-15 | — (bitfield) | 1 | 0 | yes | high (bit names: PDF only except W006/W008) | — | — | HMI trace |
+| IR 63 | WarningCode H | Warning bitfield, bits 16-31 | — (bitfield) | 1 | 0 | yes | high | — | — | HMI trace |
 
 "Traced" here means the word itself (RAM ⇄ HMI row); the per-bit names are rated separately below.
 

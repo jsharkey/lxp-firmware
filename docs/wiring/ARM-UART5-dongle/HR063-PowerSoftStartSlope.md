@@ -32,9 +32,9 @@ is **0-1000 ‰/min**, not the PDF's 1-4000.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| HR 63 | PowerSoftStartSlope | power soft-start (loading) rate | ‰/min | 1 (factory resolution 10) | 0 | no | conflict (range); name/unit low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HR 63 | PowerSoftStartSlope | power soft-start (loading) rate | ‰/min | 1 (factory resolution 10) | 0 | no | conflict (range); name/unit low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 

@@ -24,18 +24,18 @@ accumulated.** This is the per-leg detail of the aggregate EPS output at
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| IR 127 | EPSVoltL1N | EPS L1-N voltage | V | 0.1 | 1 | yes | very high | HMI trace |
-| IR 128 | EPSVoltL2N | EPS L2-N voltage | V | 0.1 | 1 | yes | very high | HMI trace |
-| IR 129 | Peps_L1N | EPS L1-N active power | W | 1 | 0 | yes | very high | HMI trace |
-| IR 130 | Peps_L2N | EPS L2-N active power | W | 1 | 0 | yes | very high | HMI trace |
-| IR 131 | Seps_L1N | EPS L1-N apparent power | VA | 1 | 0 | yes | very high | HMI trace |
-| IR 132 | Seps_L2N | EPS L2-N apparent power | VA | 1 | 0 | yes | very high | HMI trace |
-| IR 133 | EepsL1N_day | EPS L1-N energy today | kWh | 0.1 | 1 | yes | very high | HMI trace |
-| IR 134 | EepsL2N_day | EPS L2-N energy today | kWh | 0.1 | 1 | yes | very high | HMI trace |
-| IR 135/136 | EepsL1N_all (L/H pair, u32) | EPS L1-N energy total | kWh | 0.1 | 1 | yes | very high | HMI trace |
-| IR 137/138 | EepsL2N_all (L/H pair, u32) | EPS L2-N energy total | kWh | 0.1 | 1 | yes | very high | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| IR 127 | EPSVoltL1N | EPS L1-N voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 128 | EPSVoltL2N | EPS L2-N voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 129 | Peps_L1N | EPS L1-N active power | W | 1 | 0 | yes | very high | — | — | HMI trace |
+| IR 130 | Peps_L2N | EPS L2-N active power | W | 1 | 0 | yes | very high | — | — | HMI trace |
+| IR 131 | Seps_L1N | EPS L1-N apparent power | VA | 1 | 0 | yes | very high | — | — | HMI trace |
+| IR 132 | Seps_L2N | EPS L2-N apparent power | VA | 1 | 0 | yes | very high | — | — | HMI trace |
+| IR 133 | EepsL1N_day | EPS L1-N energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 134 | EepsL2N_day | EPS L2-N energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 135/136 | EepsL1N_all (L/H pair, u32) | EPS L1-N energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 137/138 | EepsL2N_all (L/H pair, u32) | EPS L2-N energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
 
 ### Per-source detail
 

@@ -57,14 +57,14 @@ is a parallel telemetry copy, not the word the IR 126 getter reads.)
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| IR 121 | GenVolt | Generator voltage | V | 0.1 | 1 | yes | very high | HMI trace |
-| IR 122 | GenFreq | Generator frequency | Hz | 0.01 | 2 (HMI shows 1) | yes | very high | HMI trace |
-| IR 123 | GenPower | (PDF: generator power) — uptime seconds counter on 12000XP | s | 1 | 0 | no | conflict | firmware trace |
-| IR 124 | Egen_day | (PDF: daily generator energy) — two status bytes on 12000XP | — | — | — | no | conflict | firmware trace |
-| IR 125 | Egen_all L | (PDF: total generator energy low) — ARM health word `d890` bits 0-15 | bitfield | — | — | no | conflict | firmware trace |
-| IR 126 | Egen_all H | (PDF: total generator energy high) — `d890` bits 16-31; bit 8 = AC-First window active | bitfield | — | — | no | conflict (bit 8: medium, black-box + firmware) | firmware trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| IR 121 | GenVolt | Generator voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 122 | GenFreq | Generator frequency | Hz | 0.01 | 2 (HMI shows 1) | yes | very high | — | — | HMI trace |
+| IR 123 | GenPower | (PDF: generator power) — uptime seconds counter on 12000XP | s | 1 | 0 | no | conflict | — | — | firmware trace |
+| IR 124 | Egen_day | (PDF: daily generator energy) — two status bytes on 12000XP | — | — | — | no | conflict | — | — | firmware trace |
+| IR 125 | Egen_all L | (PDF: total generator energy low) — ARM health word `d890` bits 0-15 | bitfield | — | — | no | conflict | — | — | firmware trace |
+| IR 126 | Egen_all H | (PDF: total generator energy high) — `d890` bits 16-31; bit 8 = AC-First window active | bitfield | — | — | no | conflict (bit 8: medium, black-box + firmware) | — | — | firmware trace |
 
 ### Per-source detail
 

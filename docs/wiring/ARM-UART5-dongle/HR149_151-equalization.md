@@ -28,11 +28,11 @@ with provisioned equalization voltage/interval while ours boots `0`, a
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| HR 149 | EqualizationVolt | equalization voltage | V | 0.1 | 1 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 150 | EqualizationInterval | equalization interval | day | 1 | 0 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 151 | EqualizationTime | equalization duration | h | 1 | 0 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HR 149 | EqualizationVolt | equalization voltage | V | 0.1 | 1 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 150 | EqualizationInterval | equalization interval | day | 1 | 0 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 151 | EqualizationTime | equalization duration | h | 1 | 0 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 "medium" here = PDF and the manual's **portal** list agree, the register's RAM is traced, but there is **no LCD field** to render (§14 has no equalization item; the factory HMI code never touches this RAM).
 

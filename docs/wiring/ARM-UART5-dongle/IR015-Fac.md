@@ -17,9 +17,9 @@ measurement, relayed over USART2 ([`docs/33`](../../33-usart2-telemetry-bank.md)
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| IR 15 | Fac | Grid frequency | Hz | 0.01 | 2 (HMI shows 1) | yes | very high | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| IR 15 | Fac | Grid frequency | Hz | 0.01 | 2 (HMI shows 1) | yes | very high | — | — | HMI trace |
 
 ### Per-source detail
 

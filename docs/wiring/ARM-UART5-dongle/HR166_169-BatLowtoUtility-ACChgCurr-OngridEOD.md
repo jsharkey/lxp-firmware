@@ -43,12 +43,12 @@ Not characterised: no boundary vectors for HR 166-169 in `wrsem_expected.py`, no
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| HR 166 | BatLowtoUtilityVoltage | battery-low-to-utility voltage | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 167 | BatLowtoUtilitySOC | battery-low-to-utility SOC | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 168 | ACChgBatCurrent | AC charge battery current | A | 1 | 0 | yes | very high | HMI trace |
-| HR 169 | OngridEOD_Voltage | on-grid EOD voltage | V | 0.1 | 1 | yes | very high | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HR 166 | BatLowtoUtilityVoltage | battery-low-to-utility voltage | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 167 | BatLowtoUtilitySOC | battery-low-to-utility SOC | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 168 | ACChgBatCurrent | AC charge battery current | A | 1 | 0 | yes | very high | — | — | HMI trace |
+| HR 169 | OngridEOD_Voltage | on-grid EOD voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
 
 ### Per-source detail
 

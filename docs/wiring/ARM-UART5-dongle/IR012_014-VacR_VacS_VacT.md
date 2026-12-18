@@ -36,11 +36,11 @@ offset `BANK+0x28` is also read for generator voltage (IR 121).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| IR 12 | VacR | Grid voltage | V | 0.1 | 1 | yes | very high | HMI trace |
-| IR 13 | VacS | **Generator voltage** on 12000XP (PDF: S-phase mains voltage) | V | 0.1 | 1 | yes | conflict (name); very high (unit) | HMI trace |
-| IR 14 | VacT | T-phase mains voltage (PDF) — **status/flags word** on 12000XP | — | 1 | 0 | no | conflict | firmware trace (PDF name/unit not applicable) |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| IR 12 | VacR | Grid voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 13 | VacS | **Generator voltage** on 12000XP (PDF: S-phase mains voltage) | V | 0.1 | 1 | yes | conflict (name); very high (unit) | — | — | HMI trace |
+| IR 14 | VacT | T-phase mains voltage (PDF) — **status/flags word** on 12000XP | — | 1 | 0 | no | conflict | — | — | firmware trace (PDF name/unit not applicable) |
 
 ### Per-source detail
 

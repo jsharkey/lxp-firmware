@@ -20,10 +20,10 @@ config snapshot). For BMS packs these come from the pack over CAN1 instead
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| HR 147 | Battery capacity | battery capacity (HMI: Lead-acid Capacity) | Ah | 1 | 0 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 148 | Battery nominal Voltage | battery nominal voltage | V | 0.1 | 1 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HR 147 | Battery capacity | battery capacity (HMI: Lead-acid Capacity) | Ah | 1 | 0 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 148 | Battery nominal Voltage | battery nominal voltage | V | 0.1 | 1 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 

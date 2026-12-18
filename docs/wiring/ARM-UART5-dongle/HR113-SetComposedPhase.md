@@ -18,9 +18,9 @@ space, unrelated meaning (the "space split", [index](registers.md)).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| HR 113 | SetComposedPhase | Composed (output) phase in a parallel system | — (enum) | 1 | 0 | yes | high (1/2/3; PDF names the phases differently) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HR 113 | SetComposedPhase | Composed (output) phase in a parallel system | — (enum) | 1 | 0 | yes | high (1/2/3; PDF names the phases differently) | — | — | HMI trace |
 
 Enum (register value → HMI text, all four rendered): `0` → `NULL`, `1` → `U phase`, `2` → `V phase`, `3` → `W phase`.
 

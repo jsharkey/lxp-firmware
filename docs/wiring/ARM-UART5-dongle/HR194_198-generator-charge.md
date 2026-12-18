@@ -131,13 +131,13 @@ region when `end_v > start_v + 30`.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| HR 194 | GenChgStartVolt | generator charge start battery voltage | V | 0.1 | 1 | yes | very high | HMI trace |
-| HR 195 | GenChgEndVolt | generator charge end battery voltage | V | 0.1 | 1 | yes | very high | HMI trace |
-| HR 196 | GenChgStartSOC | generator charge start battery SOC | % | 1 | 0 | yes | very high | HMI trace |
-| HR 197 | GenChgEndSOC | generator charge end battery SOC | % | 1 | 0 | yes | very high | HMI trace |
-| HR 198 | MaxGenChgBatCurr | generator charge battery current | A | 1 | 0 | yes | high | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HR 194 | GenChgStartVolt | generator charge start battery voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| HR 195 | GenChgEndVolt | generator charge end battery voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| HR 196 | GenChgStartSOC | generator charge start battery SOC | % | 1 | 0 | yes | very high | — | — | HMI trace |
+| HR 197 | GenChgEndSOC | generator charge end battery SOC | % | 1 | 0 | yes | very high | — | — | HMI trace |
+| HR 198 | MaxGenChgBatCurr | generator charge battery current | A | 1 | 0 | yes | high | — | — | HMI trace |
 
 ### Per-source detail
 

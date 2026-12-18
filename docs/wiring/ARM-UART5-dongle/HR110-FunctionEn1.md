@@ -25,15 +25,15 @@ currents are scaled. (A further `uFunctionEn2` word is HR 179, index-only.)
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| HR 110 bit 0 | FunctionEn1.ubPVGridOffEn | PV grid-off (battery-less off-grid) enable | bool | — | — | yes | very high | HMI trace |
-| HR 110 bit 1 | FunctionEn1.ubFastZeroExport | Fast zero-export enable | bool | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 110 bit 2 | FunctionEn1.ubMicroGridEn | Micro-grid enable | bool | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 110 bit 3 | FunctionEn1.ubBatShared | Battery shared (parallel) enable | bool | — | — | yes | very high | HMI trace |
-| HR 110 bit 4 | FunctionEn1.ubChgLastEn | Charge-last enable | bool | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | CT sample ratio (0 = 1/1000, 1 = 1/3000) | enum | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 110 bits 12-13 | FunctionEn1.PVCTSampleRatio | PV CT sample ratio (0 = 1/1000, 1 = 1/3000) | enum | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HR 110 bit 0 | FunctionEn1.ubPVGridOffEn | PV grid-off (battery-less off-grid) enable | bool | — | — | yes | very high | — | — | HMI trace |
+| HR 110 bit 1 | FunctionEn1.ubFastZeroExport | Fast zero-export enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 110 bit 2 | FunctionEn1.ubMicroGridEn | Micro-grid enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 110 bit 3 | FunctionEn1.ubBatShared | Battery shared (parallel) enable | bool | — | — | yes | very high | — | — | HMI trace |
+| HR 110 bit 4 | FunctionEn1.ubChgLastEn | Charge-last enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | CT sample ratio (0 = 1/1000, 1 = 1/3000) | enum | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 110 bits 12-13 | FunctionEn1.PVCTSampleRatio | PV CT sample ratio (0 = 1/1000, 1 = 1/3000) | enum | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 

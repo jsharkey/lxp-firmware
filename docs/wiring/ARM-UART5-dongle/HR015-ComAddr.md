@@ -31,9 +31,9 @@ See [`docs/31`](../../31-factory-quirks.md) "OSS behaviour decisions".
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| HR 15 | Com Addr | Modbus slave address | — | 1 | 0 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HR 15 | Com Addr | Modbus slave address | — | 1 | 0 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 

@@ -21,9 +21,9 @@ between inverters uses a CAN bus; a mismatch raises E008/E009/E010
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| HR 112 | SetSystemType | Parallel system type | — (enum) | 1 | 0 | yes | very high (0/1/3); value 2 low | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HR 112 | SetSystemType | Parallel system type | — (enum) | 1 | 0 | yes | very high (0/1/3); value 2 low | — | — | HMI trace |
 
 Enum (register value → HMI text, all four rendered): `0` → `Not Parallel`, `1` → `Single phase`,
 `2` → `NULL` (placeholder; not a real option), `3` → `Three  phase` (two spaces in the factory string).

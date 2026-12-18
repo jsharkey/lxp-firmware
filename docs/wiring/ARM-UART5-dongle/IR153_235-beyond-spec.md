@@ -53,23 +53,23 @@ All other IR 154-235 read a constant 0 (`reads=[]`).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| IR 153 | — | power slot d160 | W | 1 | 0 | no | low | firmware trace |
-| IR 170 | Pload (LOAD) | load power | W | 1 | 0 | no | medium | HMI trace |
-| IR 174 | — | status bits d0e8 | — | — | — | no | low | firmware trace |
-| IR 193 | VgridL1N | grid L1-N voltage | V | 0.1 | 1 | yes | high | HMI trace |
-| IR 194 | VgridL2N | grid L2-N voltage | V | 0.1 | 1 | yes | high | HMI trace |
-| IR 195 | — | split-phase word bank+0x44 | — | — | — | no | low | firmware trace |
-| IR 196 | — | split-phase word bank+0x46 | — | — | — | no | low | firmware trace |
-| IR 197-204 | — | power slots d124/d134/d130/d140/d12c/d13c/d128/d138 | W | 1 | 0 | no | low | firmware trace |
-| IR 210 | — | d178 (transformed) | — | — | — | no | low | firmware trace |
-| IR 211 | Peps_port | EPS-port power | W | 1 | 0 | no | medium | HMI trace |
-| IR 212 | Pgrid_side | grid-side power | W | 1 | 0 | no | medium | HMI trace |
-| IR 213 | — | c06e | — | — | — | no | low | firmware trace |
-| IR 232 | Psmart | smart-port power | W | 1 | 0 | no | medium | HMI trace |
-| IR 233 | — | daily energy slot c996 | kWh | 0.1 | 1 | no | low | firmware trace (placement only) |
-| IR 234-235 | — | total energy slot c9d6 L/H | kWh | 0.1 | 1 | no | low | firmware trace (placement only) |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| IR 153 | — | power slot d160 | W | 1 | 0 | no | low | — | — | firmware trace |
+| IR 170 | Pload (LOAD) | load power | W | 1 | 0 | no | medium | — | — | HMI trace |
+| IR 174 | — | status bits d0e8 | — | — | — | no | low | — | — | firmware trace |
+| IR 193 | VgridL1N | grid L1-N voltage | V | 0.1 | 1 | yes | high | — | — | HMI trace |
+| IR 194 | VgridL2N | grid L2-N voltage | V | 0.1 | 1 | yes | high | — | — | HMI trace |
+| IR 195 | — | split-phase word bank+0x44 | — | — | — | no | low | — | — | firmware trace |
+| IR 196 | — | split-phase word bank+0x46 | — | — | — | no | low | — | — | firmware trace |
+| IR 197-204 | — | power slots d124/d134/d130/d140/d12c/d13c/d128/d138 | W | 1 | 0 | no | low | — | — | firmware trace |
+| IR 210 | — | d178 (transformed) | — | — | — | no | low | — | — | firmware trace |
+| IR 211 | Peps_port | EPS-port power | W | 1 | 0 | no | medium | — | — | HMI trace |
+| IR 212 | Pgrid_side | grid-side power | W | 1 | 0 | no | medium | — | — | HMI trace |
+| IR 213 | — | c06e | — | — | — | no | low | — | — | firmware trace |
+| IR 232 | Psmart | smart-port power | W | 1 | 0 | no | medium | — | — | HMI trace |
+| IR 233 | — | daily energy slot c996 | kWh | 0.1 | 1 | no | low | — | — | firmware trace (placement only) |
+| IR 234-235 | — | total energy slot c9d6 L/H | kWh | 0.1 | 1 | no | low | — | — | firmware trace (placement only) |
 
 ### Per-source detail
 

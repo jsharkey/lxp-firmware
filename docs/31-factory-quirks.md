@@ -469,3 +469,37 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   (and ideally rate-limited), not a reflexive side-effect of a register write.
 - **Status:** confirmed (intended behaviour; logged as a remote-disruption
   surface, not a firmware defect).
+
+## Q15 — 18kPV: the AC-First group HR 152-157 is half accepted-and-dropped, half refused
+
+- **Area:** dongle Modbus HR read/write on the **18kPV** (`FAAB-1Bxx_20240528_App`)
+  ([`HR152_157`](wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md#18kpv), [`docs/49`](49-18kpv-dwin-hmi.md))
+- **Observed:** the PDF documents HR 152-157 as three AC-First start/end windows,
+  but this image has no AC-First feature. All six read 0. Writes to **152** and
+  **155** are acknowledged with a normal echo and silently dropped. Writes to
+  **153, 154, 156, 157** get an exception reply. So a client writing one window
+  (e.g. 152 + 153) sees one success and one failure for the same setting.
+- **Evidence:** static switch map of the write handler `sub_0801c704` (cases
+  152/155 → shared no-op exit `0x08020a3e`; 153/154/156/157 → default) and
+  emulated func-06 writes (exception flag `0x20009a7d` set only for the refused
+  ones; no setting RAM or config-dirty flag touched for any of them).
+- **Our firmware:** on an 18kPV build, decide deliberately. Either refuse the whole
+  group consistently (exception on all six, the honest "not supported" answer) or
+  implement AC-First as on the 12000XP. Don't replicate the mixed pattern. Check a
+  newer 18kPV App first: it may add the feature.
+- **Status:** confirmed on App 1B (static + dynamic); to decide.
+
+## Q16 — 18kPV LCD formats power VPs as kW·0.1 while the ARM sends watts (open)
+
+- **Area:** 18kPV ARM → DWIN LCD (USART1) ([`IR007_009`](wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md#18kpv), [`docs/49`](49-18kpv-dwin-hmi.md))
+- **Observed:** the ARM fills PV/battery/load power VPs (`5002`, `5003`, `5021`,
+  `5018`, `503A`, …) with the same `RAM ÷ 10` it serves on the Modbus IRs (1 W per
+  the PDF). The LCD's display config renders those VPs as 4 integer + 1 decimal
+  digits with unit `kW`. Taken literally, 3000 W would display as `300.0kW`.
+- **Evidence:** `sub_08033d4c` (filler, emulated: IR 7 ≡ VP 5002 for all probes);
+  the LCD `14` descriptors, identical across all 8 LCD builds supplied. The ARM
+  compares the battery VP with 51 (a watt-scale animation threshold).
+- **Our firmware:** blocked on a real-unit observation: what does the LCD show next
+  to the dongle's IR 7? If the LCD really mis-scales, our firmware can fix it
+  either by sending ÷100 to those VPs or with a corrected LCD config.
+- **Status:** open (needs a physical 18kPV).

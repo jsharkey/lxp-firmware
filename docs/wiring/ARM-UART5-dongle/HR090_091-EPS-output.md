@@ -19,10 +19,10 @@ USART3 ([`docs/08`](../../08-arm-dsp-config-protocol.md)).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| HR 90 | EPSVoltageSet | EPS (off-grid) output voltage set | V | 1 | 0 | yes | high (enum: conflict with PDF on the value list) | HMI trace |
-| HR 91 | EPSFreqSet | EPS (off-grid) output frequency set | Hz | 1 | 0 | yes | very high | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HR 90 | EPSVoltageSet | EPS (off-grid) output voltage set | V | 1 | 0 | yes | high (enum: conflict with PDF on the value list) | — | — | HMI trace |
+| HR 91 | EPSFreqSet | EPS (off-grid) output frequency set | Hz | 1 | 0 | yes | very high | — | — | HMI trace |
 
 Enum values for HR 90 (register value → 12000XP HMI text), **all six rendered**:
 `208` → `208/120 V`, `220` → `220/110 V`, `230` → `230/115 V`, `240` → `240/120 V`,

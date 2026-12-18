@@ -32,9 +32,9 @@ A diagnostic/trouble code distinct from the main fault bitfield (IR 60/61 — se
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| IR 6 | InternalFault | Internal DTC (safety-CPU diagnostic word) | — (raw code) | 1 | 0 | no | medium (source traced; no HMI or manual counterpart; meaning of the code values unknown) | firmware trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| IR 6 | InternalFault | Internal DTC (safety-CPU diagnostic word) | — (raw code) | 1 | 0 | no | medium (source traced; no HMI or manual counterpart; meaning of the code values unknown) | — | — | firmware trace |
 
 ### Per-source detail
 

@@ -38,10 +38,10 @@ ARM reads the battery directly, not via the DSP or safety CPU.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| IR 5 low byte | SOC | State of charge | % | 1 | 0 | yes | very high | HMI trace |
-| IR 5 high byte | SOH | State of health | % | 1 | 0 | yes | very high (lithium); medium otherwise — see detail | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| IR 5 low byte | SOC | State of charge | % | 1 | 0 | yes | very high | — | — | HMI trace |
+| IR 5 high byte | SOH | State of health | % | 1 | 0 | yes | very high (lithium); medium otherwise — see detail | — | — | HMI trace |
 
 ### Per-source detail
 

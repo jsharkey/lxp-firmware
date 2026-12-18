@@ -1,6 +1,12 @@
 # ARM USART1 ↔ (peer open — not brought up this boot)
 
-**Status: open link.** Research trail:
+> **18kPV: this port is the LCD link.** On the 18kPV (`FAAB-1Bxx`) USART1 is
+> channel 0 of the ARM's serial driver and carries **DWIN DGUS `5A A5 … 82 VP`
+> frames to the front-panel smart LCD** ([`docs/49`](../49-18kpv-dwin-hmi.md) §1;
+> ISR `0x08029c18`). Baud and pins are not yet traced. Everything below is the
+> **12000XP** (ceaa-07xx), where the port stays unused.
+
+**Status (12000XP): open link.** Research trail:
 [`docs/25`](../25-modbus-register-spaces.md),
 [`docs/16`](../16-arm-io-map.md).
 

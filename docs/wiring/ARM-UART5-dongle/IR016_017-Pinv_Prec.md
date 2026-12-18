@@ -18,10 +18,10 @@
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| IR 16 | Pinv | Inverter output power (inverted power) | W | 1 | 0 | yes | very high | HMI trace |
-| IR 17 | Prec | AC-charging rectified power | W | 1 | 0 | yes | very high | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| IR 16 | Pinv | Inverter output power (inverted power) | W | 1 | 0 | yes | very high | — | — | HMI trace |
+| IR 17 | Prec | AC-charging rectified power | W | 1 | 0 | yes | very high | — | — | HMI trace |
 
 ### Per-source detail
 

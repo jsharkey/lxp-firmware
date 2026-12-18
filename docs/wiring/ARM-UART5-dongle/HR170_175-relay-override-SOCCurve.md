@@ -43,14 +43,14 @@ Write acceptance and bounds are not black-box tested.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| HR 170 | (unnamed) | relay-override command word | bits | 1 | 0 | no | medium (firmware trace only; PDF blank, no HMI/manual) | firmware trace |
-| HR 171 | SOCCurve_BatVolt1 | SOC curve battery voltage 1 | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 172 | SOCCurve_BatVolt2 | SOC curve battery voltage 2 | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 173 | SOCCurve_SOC1 | SOC curve SOC 1 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 174 | SOCCurve_SOC2 | SOC curve SOC 2 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 175 | SOCCurve_InnerResistance | battery inner resistance | mΩ | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HR 170 | (unnamed) | relay-override command word | bits | 1 | 0 | no | medium (firmware trace only; PDF blank, no HMI/manual) | — | — | firmware trace |
+| HR 171 | SOCCurve_BatVolt1 | SOC curve battery voltage 1 | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 172 | SOCCurve_BatVolt2 | SOC curve battery voltage 2 | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 173 | SOCCurve_SOC1 | SOC curve SOC 1 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 174 | SOCCurve_SOC2 | SOC curve SOC 2 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 175 | SOCCurve_InnerResistance | battery inner resistance | mΩ | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 

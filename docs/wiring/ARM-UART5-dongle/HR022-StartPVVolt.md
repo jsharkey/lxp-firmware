@@ -27,9 +27,9 @@ itself. **Open:** exact byte offset in the DSP config block.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| HR 22 | StartPVVolt | PV start voltage | V | 0.1 | 1 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HR 22 | StartPVVolt | PV start voltage | V | 0.1 | 1 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 Not served on the 12000XP: **reads constant 65 on ceaa-07xx** (not a voltage) and
 is not writable. A downstream map should mark it unsupported / read-only-ignored

@@ -31,12 +31,12 @@ persists all four, ours currently persists only the two upper limits.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| HR 106 | TemprLowerLimitDischg | Lead-acid discharge low-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 107 | TemprUpperLimitDischg | Lead-acid discharge high-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 108 | TemprLowerLimitChg | Lead-acid charge low-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 109 | TemprUpperLimitChg | Lead-acid charge high-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HR 106 | TemprLowerLimitDischg | Lead-acid discharge low-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 107 | TemprUpperLimitDischg | Lead-acid discharge high-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 108 | TemprLowerLimitChg | Lead-acid charge low-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 109 | TemprUpperLimitChg | Lead-acid charge high-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 

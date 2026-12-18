@@ -34,13 +34,13 @@ serves a constant 0 for 114-118.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| HR 114 | ClearFunction | Clear parallel fault code (command) | — | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 115 | OVFDerateStartPoint | Over-frequency derate start | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 116 | PtoUserStartdischg | Grid import level to start battery discharge | W | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 118 | VbatStartDerating | Lead-acid discharge derate start voltage | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 119 | wCT_PowerOffset | CT power offset | W | 1 (int16 signed) | 0 | yes | very high (range: conflict) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HR 114 | ClearFunction | Clear parallel fault code (command) | — | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 115 | OVFDerateStartPoint | Over-frequency derate start | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 116 | PtoUserStartdischg | Grid import level to start battery discharge | W | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 118 | VbatStartDerating | Lead-acid discharge derate start voltage | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 119 | wCT_PowerOffset | CT power offset | W | 1 (int16 signed) | 0 | yes | very high (range: conflict) | — | — | HMI trace |
 
 ### Per-source detail
 

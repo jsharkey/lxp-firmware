@@ -26,15 +26,15 @@ progress/results back to the dongle.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| IR 71 b0-3 | AutoTestStart | self-test started (0 no, 1 yes) | enum | 1 | 0 | no | medium | firmware trace |
-| IR 71 b4-7 | ubAutoTestStatus | self-test status (0 waiting, 1 testing, 2 fail, 3 V OK, 4 F OK, 5 pass) | enum | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 71 b8-11 | ubAutoTestStep | self-test step (1 V1L … 8 F2H) | enum | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 72 | wAutoTestLimit | limit of the current step | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 73 | uwAutoTestDefaultTime | default trip time of the step | ms | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 74 | uwAutoTestTripValue | measured trip value | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 75 | uwAutoTestTripTime | measured trip time | ms | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| IR 71 b0-3 | AutoTestStart | self-test started (0 no, 1 yes) | enum | 1 | 0 | no | medium | — | — | firmware trace |
+| IR 71 b4-7 | ubAutoTestStatus | self-test status (0 waiting, 1 testing, 2 fail, 3 V OK, 4 F OK, 5 pass) | enum | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 71 b8-11 | ubAutoTestStep | self-test step (1 V1L … 8 F2H) | enum | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 72 | wAutoTestLimit | limit of the current step | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 73 | uwAutoTestDefaultTime | default trip time of the step | ms | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 74 | uwAutoTestTripValue | measured trip value | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 75 | uwAutoTestTripTime | measured trip time | ms | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 

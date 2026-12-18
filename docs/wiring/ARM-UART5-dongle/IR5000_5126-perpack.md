@@ -129,27 +129,27 @@ the Modbus getters do not read.
 
 Registers for the pack at base `B` = 5000 + 30·slot (shown for slot 0).
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| IR 5000-5001 | PP_S0_W0/W1 | (unknown) | — | 1 | 0 | no | low (0 live) | firmware trace |
-| IR 5002 | PP_S0_W2 | pack status/flags | bitfield | 1 | 0 | no | low | firmware trace |
-| IR 5003 | PP_S0_W3 | pack capacity (prob.) | Ah | 1 | 0 | no | low (sum matches IR 97) | firmware trace |
-| IR 5004 | PP_S1_W0 | charge-voltage reference | V | 0.1 | 1 | no | medium (= IR 83) | firmware trace |
-| IR 5005 | PP_S1_W1 | charge-current limit (prob.) | A | 0.1 | 1 | no | low (sum matches IR 81) | firmware trace |
-| IR 5006 | PP_S1_W2 | discharge-current limit (prob.) | A | 0.1 | 1 | no | low (sum matches IR 82) | firmware trace |
-| IR 5007 | PP_S1_W3 | (limit, unpinned) | — | — | — | no | low | firmware trace |
-| IR 5008 | PP_S2_W0 | pack voltage | V | 0.01 | 2 | no | medium (≈ IR 4 ×10) | firmware trace |
-| IR 5009 | PP_S2_W1 | pack current (s16) | A | 0.1 (prob.) | 1 | no | low (0 live, idle) | firmware trace |
-| IR 5010 | PP_S2_W2 | SOC (lo byte) / SOH (hi byte) | % | 1 | 0 | no | medium (= IR 5) | firmware trace |
-| IR 5011 | PP_S2_W3 | cycle count (prob.) | count | 1 | 0 | no | medium (max = IR 106) | firmware trace |
-| IR 5012 | PP_S3_W0 | max cell temperature | °C | 0.1 | 1 | no | medium (max = IR 103) | firmware trace |
-| IR 5013 | PP_S3_W1 | min cell temperature | °C | 0.1 | 1 | no | medium (min = IR 104) | firmware trace |
-| IR 5014 | PP_S3_W2 | max cell voltage | V | 0.001 | 3 | no | medium (max = IR 101) | firmware trace |
-| IR 5015 | PP_S3_W3 | min cell voltage | V | 0.001 | 3 | no | medium (min = IR 102) | firmware trace |
-| IR 5016 | PP_S4_W0 | status/flags | — | 1 | 0 | no | low | firmware trace |
-| IR 5017 | PP_S4_W1 | firmware/version | — | 1 | 0 | no | low | firmware trace |
-| IR 5018 | PP_S4_W2 | version/protocol | — | 1 | 0 | no | low | firmware trace |
-| IR 5019-5026 | PP_S5/S6 | ASCII pack id (2 chars/reg, low byte first) | text | — | — | no | medium (live string) | firmware trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| IR 5000-5001 | PP_S0_W0/W1 | (unknown) | — | 1 | 0 | no | low (0 live) | — | — | firmware trace |
+| IR 5002 | PP_S0_W2 | pack status/flags | bitfield | 1 | 0 | no | low | — | — | firmware trace |
+| IR 5003 | PP_S0_W3 | pack capacity (prob.) | Ah | 1 | 0 | no | low (sum matches IR 97) | — | — | firmware trace |
+| IR 5004 | PP_S1_W0 | charge-voltage reference | V | 0.1 | 1 | no | medium (= IR 83) | — | — | firmware trace |
+| IR 5005 | PP_S1_W1 | charge-current limit (prob.) | A | 0.1 | 1 | no | low (sum matches IR 81) | — | — | firmware trace |
+| IR 5006 | PP_S1_W2 | discharge-current limit (prob.) | A | 0.1 | 1 | no | low (sum matches IR 82) | — | — | firmware trace |
+| IR 5007 | PP_S1_W3 | (limit, unpinned) | — | — | — | no | low | — | — | firmware trace |
+| IR 5008 | PP_S2_W0 | pack voltage | V | 0.01 | 2 | no | medium (≈ IR 4 ×10) | — | — | firmware trace |
+| IR 5009 | PP_S2_W1 | pack current (s16) | A | 0.1 (prob.) | 1 | no | low (0 live, idle) | — | — | firmware trace |
+| IR 5010 | PP_S2_W2 | SOC (lo byte) / SOH (hi byte) | % | 1 | 0 | no | medium (= IR 5) | — | — | firmware trace |
+| IR 5011 | PP_S2_W3 | cycle count (prob.) | count | 1 | 0 | no | medium (max = IR 106) | — | — | firmware trace |
+| IR 5012 | PP_S3_W0 | max cell temperature | °C | 0.1 | 1 | no | medium (max = IR 103) | — | — | firmware trace |
+| IR 5013 | PP_S3_W1 | min cell temperature | °C | 0.1 | 1 | no | medium (min = IR 104) | — | — | firmware trace |
+| IR 5014 | PP_S3_W2 | max cell voltage | V | 0.001 | 3 | no | medium (max = IR 101) | — | — | firmware trace |
+| IR 5015 | PP_S3_W3 | min cell voltage | V | 0.001 | 3 | no | medium (min = IR 102) | — | — | firmware trace |
+| IR 5016 | PP_S4_W0 | status/flags | — | 1 | 0 | no | low | — | — | firmware trace |
+| IR 5017 | PP_S4_W1 | firmware/version | — | 1 | 0 | no | low | — | — | firmware trace |
+| IR 5018 | PP_S4_W2 | version/protocol | — | 1 | 0 | no | low | — | — | firmware trace |
+| IR 5019-5026 | PP_S5/S6 | ASCII pack id (2 chars/reg, low byte first) | text | — | — | no | medium (live string) | — | — | firmware trace |
 
 ### Per-source detail
 

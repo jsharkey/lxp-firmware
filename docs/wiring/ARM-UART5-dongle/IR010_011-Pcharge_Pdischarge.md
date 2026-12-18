@@ -20,10 +20,10 @@ field. **Open:** pin the exact current source (BMS CAN vs bank sample).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| IR 10 | Pcharge | Battery charge power | W | 1 | 0 | yes | very high | HMI trace |
-| IR 11 | Pdischarge | Battery discharge power | W | 1 | 0 | yes | very high | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| IR 10 | Pcharge | Battery charge power | W | 1 | 0 | yes | very high | — | — | HMI trace |
+| IR 11 | Pdischarge | Battery discharge power | W | 1 | 0 | yes | very high | — | — | HMI trace |
 
 **Scale vs HMI precision (reconciled):** the ARM holds both powers as u32 in
 **0.1 W** — charge at `0x2000d108`, discharge at `0x2000d104`. Data › Battery

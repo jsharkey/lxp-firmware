@@ -64,28 +64,28 @@ the other half (untested).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| HR 176 | MaxGridInputPower | Max grid input power | kW | 0.1 | 1 | no | medium (HMI render + PDF name; unit conflicts with PDF; manual silent) | HMI trace |
-| HR 177 | GenRatePower | Max generator input power | W | 1 | 0 | yes | very high | HMI trace |
-| HR 178 lo bit 0 | Fan1Slope | Fan 1 slope enable | — | 1 | 0 | yes | high | HMI trace |
-| HR 178 lo bits 1-7 | Fan1MaxSpeed | Fan 1 max speed | % | 1 | 0 | yes | high | HMI trace |
-| HR 178 hi bit 0 | Fan2Slope | Fan 2 slope enable | — | 1 | 0 | yes | high | HMI trace |
-| HR 178 hi bits 1-7 | Fan2MaxSpeed | Fan 2 max speed | % | 1 | 0 | yes | high | HMI trace |
-| HR 179 b0 | ACCTDirection | AC CT direction reversed | enum | — | — | no | medium (PDF + drawer trace; field not on a 12000XP page) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 179 b1 | PVCTDirection | PV CT direction | enum | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 179 b2 | AFCIAlarmClr | PV arc fault clear (write 1 to clear) | enum | — | — | no | medium (PDF + drawer trace; HMI shows the action text `Clear`, value not rendered) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 179 b3 | BatWakeupEn | battery wake-up enable | enum | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 179 b4 | VoltWattEn | volt-watt enable | enum | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 179 b5 | TriptimeUnit | trip-time unit | enum | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 179 b6 | ActPowerCMDEn | active-power command enable | enum | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 179 b8 | GenBoostEn | Generator boost enable | bool | — | — | yes | high | HMI trace |
-| HR 179 b11 | ACCoupleEn | AC couple enable | bool | — | — | no | medium (drawer trace; only the clear state rendered) | HMI trace |
-| HR 179 b12 | PVArcEn | PV arc (AFCI) enable | bool | — | — | yes | high | HMI trace |
-| HR 179 b13 | SmartLoadEn | Smart load enable | bool | — | — | yes | high | HMI trace |
-| HR 179 b14 | RSDDisable | Rapid shutdown **disable** (0 = RSD enabled) | bool | — | — | yes | high | HMI trace |
-| HR 179 b15 | GridAlwaysOn | Smart-load port grid always on | bool | — | — | yes | high | HMI trace |
-| HR 180 | AFCIArcThreshold | AFCI arc threshold | — | 1 | 0 | no | low (PDF name only; served raw, no HMI/manual) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HR 176 | MaxGridInputPower | Max grid input power | kW | 0.1 | 1 | no | medium (HMI render + PDF name; unit conflicts with PDF; manual silent) | — | — | HMI trace |
+| HR 177 | GenRatePower | Max generator input power | W | 1 | 0 | yes | very high | — | — | HMI trace |
+| HR 178 lo bit 0 | Fan1Slope | Fan 1 slope enable | — | 1 | 0 | yes | high | — | — | HMI trace |
+| HR 178 lo bits 1-7 | Fan1MaxSpeed | Fan 1 max speed | % | 1 | 0 | yes | high | — | — | HMI trace |
+| HR 178 hi bit 0 | Fan2Slope | Fan 2 slope enable | — | 1 | 0 | yes | high | — | — | HMI trace |
+| HR 178 hi bits 1-7 | Fan2MaxSpeed | Fan 2 max speed | % | 1 | 0 | yes | high | — | — | HMI trace |
+| HR 179 b0 | ACCTDirection | AC CT direction reversed | enum | — | — | no | medium (PDF + drawer trace; field not on a 12000XP page) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b1 | PVCTDirection | PV CT direction | enum | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b2 | AFCIAlarmClr | PV arc fault clear (write 1 to clear) | enum | — | — | no | medium (PDF + drawer trace; HMI shows the action text `Clear`, value not rendered) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b3 | BatWakeupEn | battery wake-up enable | enum | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b4 | VoltWattEn | volt-watt enable | enum | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b5 | TriptimeUnit | trip-time unit | enum | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b6 | ActPowerCMDEn | active-power command enable | enum | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b8 | GenBoostEn | Generator boost enable | bool | — | — | yes | high | — | — | HMI trace |
+| HR 179 b11 | ACCoupleEn | AC couple enable | bool | — | — | no | medium (drawer trace; only the clear state rendered) | — | — | HMI trace |
+| HR 179 b12 | PVArcEn | PV arc (AFCI) enable | bool | — | — | yes | high | — | — | HMI trace |
+| HR 179 b13 | SmartLoadEn | Smart load enable | bool | — | — | yes | high | — | — | HMI trace |
+| HR 179 b14 | RSDDisable | Rapid shutdown **disable** (0 = RSD enabled) | bool | — | — | yes | high | — | — | HMI trace |
+| HR 179 b15 | GridAlwaysOn | Smart-load port grid always on | bool | — | — | yes | high | — | — | HMI trace |
+| HR 180 | AFCIArcThreshold | AFCI arc threshold | — | 1 | 0 | no | low (PDF name only; served raw, no HMI/manual) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 Bits 8-15 have no name in the PDF — the names above are ours, from the HMI labels.
 

@@ -56,17 +56,17 @@ BMS charge/discharge switch requests, bit 7 → `SCB->AIRCR` reboot. Bits 1/2/3/
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| HR 11 bit 0 | ResetSetting.EnergyRecordClr | Clear energy + running-time records | — (command) | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 1 | ResetSetting.AlltoDefault | Restore settings to defaults | — (command) | — | — | no | medium | firmware trace |
-| HR 11 bit 2 | ResetSetting.AdjRatioClr | Correction coefficients to default | — (command) | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 3 | ResetSetting.FaultRecordClr | Clear fault record | — (command) | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 4 | ResetSetting.MonitorData | Clear offline monitoring records | — (command) | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 5 | ResetSetting.BMSChgSWOn | Turn on BMS charge switch | — (command) | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 6 | ResetSetting.BMSDischgSWOn | Turn on BMS discharge switch | — (command) | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 7 | ResetSetting.InvReboot | Restart inverter | — (command) | — | — | no | medium | firmware trace |
-| HR 11 bits 8-15 | ResetSetting.rsvd | reserved | — | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HR 11 bit 0 | ResetSetting.EnergyRecordClr | Clear energy + running-time records | — (command) | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 1 | ResetSetting.AlltoDefault | Restore settings to defaults | — (command) | — | — | no | medium | — | — | firmware trace |
+| HR 11 bit 2 | ResetSetting.AdjRatioClr | Correction coefficients to default | — (command) | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 3 | ResetSetting.FaultRecordClr | Clear fault record | — (command) | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 4 | ResetSetting.MonitorData | Clear offline monitoring records | — (command) | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 5 | ResetSetting.BMSChgSWOn | Turn on BMS charge switch | — (command) | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 6 | ResetSetting.BMSDischgSWOn | Turn on BMS discharge switch | — (command) | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 7 | ResetSetting.InvReboot | Restart inverter | — (command) | — | — | no | medium | — | — | firmware trace |
+| HR 11 bits 8-15 | ResetSetting.rsvd | reserved | — | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 

@@ -19,9 +19,9 @@ SOCLowLimitForEPSDischg (index-only).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| HR 105 | EOD | On-grid end-of-discharge SOC | % | 1 | 0 | yes | very high (range: conflict) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HR 105 | EOD | On-grid end-of-discharge SOC | % | 1 | 0 | yes | very high (range: conflict) | — | — | HMI trace |
 
 ### Per-source detail
 

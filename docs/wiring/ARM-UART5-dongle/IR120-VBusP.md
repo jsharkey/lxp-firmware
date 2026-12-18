@@ -17,9 +17,9 @@
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| IR 120 | VBusP | Positive half-bus voltage | V | 0.1 | 1 | yes | very high | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| IR 120 | VBusP | Positive half-bus voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
 
 ### Per-source detail
 

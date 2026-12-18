@@ -31,10 +31,10 @@ through USART2 (the bits above name the frame fields to feed).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| IR 77 bit 0 | ACInputType | AC input source (0 = Grid, 1 = Generator) | enum | 1 | 0 | yes | high | HMI trace |
-| IR 77 bits 1-15 | — | undocumented status flags (bit 2 PV-display gate; bit 5 set at boot) | bitfield | — | — | no | low | firmware trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| IR 77 bit 0 | ACInputType | AC input source (0 = Grid, 1 = Generator) | enum | 1 | 0 | yes | high | — | — | HMI trace |
+| IR 77 bits 1-15 | — | undocumented status flags (bit 2 PV-display gate; bit 5 set at boot) | bitfield | — | — | no | low | — | — | firmware trace |
 
 ### Per-source detail
 

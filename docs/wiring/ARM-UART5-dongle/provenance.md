@@ -36,6 +36,45 @@ A field is **traced** when the HMI attribute is backed by a firmware trace
 (register RAM ⇄ rendered field) **and** its rating is *high* or *very high*.
 Everything else is untraced, and its metadata still comes from the protocol PDF.
 
+The rating and *traced* above are the **12000XP** columns (`12000XP traced`,
+`12000XP confidence`), judged on the ceaa-07xx image with its own HMI.
+
+## The 18kPV columns (`18kPV traced`, `18kPV confidence`)
+
+The 18kPV is rated **separately**, on its own image (`FAAB-1Bxx_20240528_App`,
+display version FAAB-1B1C) and its own HMI. Its front panel is a **DWIN smart
+LCD** driven over USART1, not an ARM-drawn screen
+([`docs/49`](../../49-18kpv-dwin-hmi.md)). So its trace has three hops:
+
+1. **register → RAM:** the 18kPV IR/HR bank serializer reads it
+   (`tools/reg_ram_trace.py` with `LXP_FACTORY_IMAGE=reference/FAAB-1Bxx_20240528_App.bin`);
+2. **RAM → VP:** the ARM's DWIN shadow filler copies the same RAM into an LCD
+   variable (VP) (`tools/dwin_vp_trace.py`);
+3. **VP → LCD field:** the LCD's display config places that VP on a page with a
+   format and unit (`tools/dgus.py vars`), next to a label painted in the page's
+   background image (`tools/dgus.py images`).
+
+The 18kPV sources are the **PDF**, the **LCD** (the DWIN config + page images, as
+traced above) and an **18kPV manual or a real-unit observation**. No 18kPV manual
+is in `lxp-factory` yet. The 12000XP manual is **not** evidence for the 18kPV.
+
+| 18kPV rating | meaning |
+|---|---|
+| **very high** | PDF and LCD (traced) agree, **and** a third independent 18kPV source agrees (an 18kPV manual, or the field read off a real unit against the dongle) |
+| **high** | PDF and LCD (traced) agree |
+| **medium** | traced in firmware and agrees with one document, or LCD+PDF agree but the RAM link (hop 1 ⇄ hop 2) is not proven |
+| **low** | PDF only, or **not served** on this 18kPV image (reads constant / write ignored or refused) |
+| **conflict** | sources disagree, unresolved: say how |
+
+A field is **18kPV-traced** when hops 1 and 2 are shown to use the **same RAM**,
+hop 3 places that VP next to a matching label, **and** the 18kPV rating is
+*high* or *very high*. `—` in both 18kPV columns means **not yet assessed** on
+18kPV. It does *not* mean the same as the 12000XP.
+
+In a register file, 18kPV evidence goes in its own `### 18kPV` subsection (trace
+evidence for the three hops, plus any behaviour difference from the 12000XP). The
+`### Per-source detail` table stays the 12000XP one unless it says otherwise.
+
 **Terminology:** where the sources agree on meaning but use different words
 (e.g. PDF `Tinner` vs HMI `T1` vs manual "I/O board temperature"), merge them in
 one row and **flag the wording difference** in a `Terminology` note. Do not
@@ -47,14 +86,14 @@ room — see the private repo's `AGENTS.md`).
 ```markdown
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (12000XP); FAAB-1Bxx (18kPV).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| IR 1 | Vpv1 | PV1 voltage | V | 0.1 | 1 | yes | very high | HMI trace |
-| IR 3 | Vpv3 | PV3 voltage | V | 0.1 | 1 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| IR 1 | Vpv1 | PV1 voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 3 | Vpv3 | PV3 voltage | V | 0.1 | 1 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 

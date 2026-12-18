@@ -88,9 +88,9 @@ Output-priority is a *holding* register —
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| IR 0 | State | Operating state (working mode) | — (enum) | 1 | 0 | yes | high (enum text: very high for the 15 PDF codes; 0x11/0x19 high) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| IR 0 | State | Operating state (working mode) | — (enum) | 1 | 0 | yes | high (enum text: very high for the 15 PDF codes; 0x11/0x19 high) | — | — | HMI trace |
 
 ### Per-source detail
 

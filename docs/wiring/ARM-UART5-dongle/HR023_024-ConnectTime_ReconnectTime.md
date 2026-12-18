@@ -23,10 +23,10 @@ below). A stored `0` is replaced by the default on config load (30 s / 60 s).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| HR 23 | ConnectTime | grid connection waiting time | s | 1 | 0 | no | conflict (range); name/unit low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 24 | ReconnectTime | grid reconnection waiting time | s | 1 | 0 | no | conflict (range); name/unit low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HR 23 | ConnectTime | grid connection waiting time | s | 1 | 0 | no | conflict (range); name/unit low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 24 | ReconnectTime | grid reconnection waiting time | s | 1 | 0 | no | conflict (range); name/unit low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 Served on ceaa-07xx (real RAM, writable), but on no HMI screen and not in the
 manual, so name and unit rest on the PDF alone. Use the **factory range 1-255**

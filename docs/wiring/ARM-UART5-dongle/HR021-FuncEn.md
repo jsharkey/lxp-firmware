@@ -27,24 +27,24 @@ mode/standby. **Open:** per-bit mapping into the DSP config block.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| HR 21 bit 0 | FuncEn.EPSEn | Off-grid (EPS) mode enable | bool | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | Over-frequency load derate enable | bool | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 2 | FuncEn.DRMSEn | DRMS enable | bool | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 3 | FuncEn.LVRTEn | Low-voltage ride-through enable | bool | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 4 | FuncEn.AntiIslandEn | Anti-islanding enable | bool | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 5 | FuncEn.NeutralDetectEn | Neutral (zero-ground) detect enable | bool | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | Grid-connect power soft-start enable | bool | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 7 | FuncEn.ACChargeEn | AC charge enable | bool | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | Seamless off-grid switching enable | bool | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 9 | FuncEn.SetToStandby | Normal/Standby (0 Standby, 1 Normal) | enum | — | — | yes | very high | HMI trace |
-| HR 21 bit 10 | FuncEn.ForcedDischgEn | Forced discharge enable | bool | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 11 | FuncEn.ForcedChgEn | Forced charge enable | bool | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 12 | FuncEn.ISOEn | ISO (PV insulation) detection enable | bool | — | — | yes | very high | HMI trace |
-| HR 21 bit 13 | FuncEn.GFCIEn | GFCI enable | bool | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 14 | FuncEn.DCIEn | DCI enable | bool | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 15 | FuncEn.FeedInGridEn | Export to grid enable | bool | — | — | no | medium | HMI trace + EG4-18KPV-12LV-Modbus-Protocol.pdf (manual silent) |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HR 21 bit 0 | FuncEn.EPSEn | Off-grid (EPS) mode enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | Over-frequency load derate enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 2 | FuncEn.DRMSEn | DRMS enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 3 | FuncEn.LVRTEn | Low-voltage ride-through enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 4 | FuncEn.AntiIslandEn | Anti-islanding enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 5 | FuncEn.NeutralDetectEn | Neutral (zero-ground) detect enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | Grid-connect power soft-start enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 7 | FuncEn.ACChargeEn | AC charge enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | Seamless off-grid switching enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 9 | FuncEn.SetToStandby | Normal/Standby (0 Standby, 1 Normal) | enum | — | — | yes | very high | — | — | HMI trace |
+| HR 21 bit 10 | FuncEn.ForcedDischgEn | Forced discharge enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 11 | FuncEn.ForcedChgEn | Forced charge enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 12 | FuncEn.ISOEn | ISO (PV insulation) detection enable | bool | — | — | yes | very high | — | — | HMI trace |
+| HR 21 bit 13 | FuncEn.GFCIEn | GFCI enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 14 | FuncEn.DCIEn | DCI enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 15 | FuncEn.FeedInGridEn | Export to grid enable | bool | — | — | no | medium | — | — | HMI trace + EG4-18KPV-12LV-Modbus-Protocol.pdf (manual silent) |
 
 ### Per-source detail
 

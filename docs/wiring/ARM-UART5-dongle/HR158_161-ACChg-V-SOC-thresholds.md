@@ -45,12 +45,12 @@ persist to the config flash (slot-0 offsets) is not pinned in `SETTINGS_MAP`.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| HR 158 | ACChgStartVolt | AC charge start battery voltage | V | 0.1 | 1 | yes | very high | HMI trace |
-| HR 159 | ACChgEndVolt | AC charge end battery voltage | V | 0.1 | 1 | yes | very high | HMI trace |
-| HR 160 | ACChgStartSOC | AC charge start SOC | % | 1 | 0 | yes | very high (drawer trace here; render by the hr-charge group) | HMI trace |
-| HR 161 | ACChgEndSOC | AC charge end SOC | % | 1 | 0 | yes | very high (drawer trace here; render by the hr-charge group) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HR 158 | ACChgStartVolt | AC charge start battery voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| HR 159 | ACChgEndVolt | AC charge end battery voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| HR 160 | ACChgStartSOC | AC charge start SOC | % | 1 | 0 | yes | very high (drawer trace here; render by the hr-charge group) | — | — | HMI trace |
+| HR 161 | ACChgEndSOC | AC charge end SOC | % | 1 | 0 | yes | very high (drawer trace here; render by the hr-charge group) | — | — | HMI trace |
 
 ### Per-source detail
 

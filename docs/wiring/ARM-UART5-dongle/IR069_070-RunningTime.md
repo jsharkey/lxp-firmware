@@ -20,10 +20,10 @@ dongle's word+byte-swapped encoding.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| IR 69 | RunningTime L | Running time (low word of u32) | s | 1 | 0 | no | medium (firmware trace + PDF; no HMI/manual counterpart) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 70 | RunningTime H | Running time (high word of u32) | s | 1 | 0 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| IR 69 | RunningTime L | Running time (low word of u32) | s | 1 | 0 | no | medium (firmware trace + PDF; no HMI/manual counterpart) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 70 | RunningTime H | Running time (high word of u32) | s | 1 | 0 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 

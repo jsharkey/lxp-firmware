@@ -34,6 +34,21 @@ versa — the base and RAM layout both moved.
 > reused across the 05→07 switch and is the root of most of the confusion. Name
 > the actual image (`ceaa-07xx_vE_260214.bin` or `ceaa-05xx_com_vE_250325.bin`).
 
+## The 18kPV reference image (FAAB-1Bxx)
+
+| | value |
+|---|---|
+| file | **`reference/FAAB-1Bxx_20240528_App.bin`** (converted from the private `lxp-factory/18kpv/FAAB-1Bxx_20240528_App.hex`) |
+| md5 (flat .bin) | `b1ef44e018c474dcdacbb080c4f33dcb` |
+| size | 260 096 bytes (flat from `0x08000000`; 208 896 present) |
+| layout | **App over a ~50 KB bootloader**; App vectors at **`0x0800C800`**, top `0x0803F800` |
+| why this one | App `1B` = the com version on the maintainer's unit (display **FAAB-1B1C**, DSP/param `1C`) |
+| used by | [`docs/49`](../docs/49-18kpv-dwin-hmi.md), the `### 18kPV` sections of `docs/wiring/ARM-UART5-dongle/`, `tools/reg_ram_trace.py` (18kPV bank mode), `tools/dwin_vp_trace.py` |
+
+The 18kPV's HMI is a separate DWIN LCD whose own files (`LCD_HMI/*`, read by
+`tools/dgus.py`) also live only in `lxp-factory`. **No 18kPV address transfers to
+the 12000XP or back.** Tag every 18kPV address with the image.
+
 ## Our own open firmware
 
 Our rebuild is a **monolithic image at `0x08000000`** (`ldscripts/stm32f103ve.ld`

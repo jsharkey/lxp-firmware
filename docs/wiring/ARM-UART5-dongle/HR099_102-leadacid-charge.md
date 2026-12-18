@@ -33,13 +33,13 @@ moves that ceiling. See
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| HR 99 | ChargeVoltRef | lead-acid charge voltage | V | 0.1 | 1 | yes | very high | HMI trace |
-| HR 100 | CutVoltForDischg | discharge cut-off voltage | V | 0.1 | 1 | yes | very high | HMI trace |
-| HR 101 | ChargeCurr | charge current limit | A | 1 | 0 | yes | high | HMI trace |
-| HR 102 | DischgCurr | discharge current limit | A | 1 | 0 | yes | high | HMI trace |
-| HR 144 | FloatChargeVolt | lead-acid floating voltage | V | 0.1 | 1 | yes | very high | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HR 99 | ChargeVoltRef | lead-acid charge voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| HR 100 | CutVoltForDischg | discharge cut-off voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| HR 101 | ChargeCurr | charge current limit | A | 1 | 0 | yes | high | — | — | HMI trace |
+| HR 102 | DischgCurr | discharge current limit | A | 1 | 0 | yes | high | — | — | HMI trace |
+| HR 144 | FloatChargeVolt | lead-acid floating voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
 
 Ranges disagree between sources for every field — see the detail; take the **factory-enforced** Modbus range from the T24 sweep, not the PDF.
 

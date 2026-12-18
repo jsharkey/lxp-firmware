@@ -52,16 +52,16 @@ them (except the SN, Settings › Basic).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| IR 68 | (blank in PDF) | UART4 peripheral status bits | — | — | — | no | low | firmware trace |
-| IR 76 | (blank in PDF) | internal status bits | — | — | — | no | low | firmware trace |
-| IR 78 | (blank in PDF) | not served (constant 0) | — | — | — | no | low | firmware trace |
-| IR 79 | (blank in PDF) | BMS pack-group count (low byte) + valid (bit 8) | — | 1 | 0 | no | low | firmware trace |
-| IR 80 | (blank in PDF) | battery type / lithium brand echo (packed) | — | — | — | no | low | firmware trace |
-| IR 114 | (blank in PDF) | not served (constant 0) | — | — | — | no | low | firmware trace |
-| IR 115-119 | (blank in PDF) | SN[0..9] mirror of HR 2-6 | ASCII | — | — | no | medium | firmware trace (same RAM as HR 2-6) |
-| IR 139 | (blank in PDF) | not served (constant 0) | — | — | — | no | low | firmware trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| IR 68 | (blank in PDF) | UART4 peripheral status bits | — | — | — | no | low | — | — | firmware trace |
+| IR 76 | (blank in PDF) | internal status bits | — | — | — | no | low | — | — | firmware trace |
+| IR 78 | (blank in PDF) | not served (constant 0) | — | — | — | no | low | — | — | firmware trace |
+| IR 79 | (blank in PDF) | BMS pack-group count (low byte) + valid (bit 8) | — | 1 | 0 | no | low | — | — | firmware trace |
+| IR 80 | (blank in PDF) | battery type / lithium brand echo (packed) | — | — | — | no | low | — | — | firmware trace |
+| IR 114 | (blank in PDF) | not served (constant 0) | — | — | — | no | low | — | — | firmware trace |
+| IR 115-119 | (blank in PDF) | SN[0..9] mirror of HR 2-6 | ASCII | — | — | no | medium | — | — | firmware trace (same RAM as HR 2-6) |
+| IR 139 | (blank in PDF) | not served (constant 0) | — | — | — | no | low | — | — | firmware trace |
 
 ### Per-source detail
 

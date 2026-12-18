@@ -1,0 +1,145 @@
+# 49 — The 18kPV HMI is a DWIN smart LCD (and how to trace a register through it)
+
+**Scope:** the **18kPV** com MCU, image `FAAB-1Bxx_20240528_App` (display version
+**FAAB-1B1C**, the version on the maintainer's own unit), and the LCD files shipped
+for it (`LCD_HMI/…_V18_18KPV_…_20241114`). Everything here is a **direct read** of
+those images (static disassembly + Unicorn emulation) unless it's marked *(inferred)*.
+The register-level results are in the dongle register files. This doc covers the
+HMI architecture, the method for tracing through it, and the 18kPV-vs-12000XP
+differences found along the way.
+
+> **Corrects [`docs/10`](10-18kpv-vs-12000xp.md):** that doc lists the 18kPV ARM's
+> role as "comms / HMI / supervisor". The 18kPV ARM does **not** draw its own
+> screen. It has no menu or label strings (354 printable strings vs 1294 on
+> ceaa-07xx, none of them UI text), and its front panel is a separate smart LCD
+> with its own processor and flash.
+
+## TL;DR
+
+- The 18kPV front panel is a **DWIN DGUS II** 800×480 touch LCD (T5L-class). Its
+  files carry the `DGUS_2`/`DGUS_3` tags and DWIN's numbered-file convention:
+  `13` touch config, `14` display-variable config, `22` initial VP memory, `32`
+  page images, `48` icons.
+- The ARM drives it over **USART1** (channel 0 of the ARM's serial driver) with
+  DWIN **`5A A5 len 82 VP data… CRC`** variable-write frames. The ARM keeps a RAM
+  **shadow** of the LCD's variable (VP) space and ships whole blocks of it.
+- So an 18kPV register trace has **three hops** where the 12000XP had two:
+  **register ⇄ RAM** (Modbus bank serializer) **⇄ VP** (shadow filler) **⇄ LCD
+  field** (VP → page/x/y/format/unit in `14`, label in the page image).
+- **First trace proven:** IR 7/8/9 (Ppv1/2/3) ⇄ `0x20009890/94/98` ⇄ VP
+  `5002/5003/5021` ⇄ Data › Solar "Ppv1/Ppv2/Ppv3". Both ends were run in the emulator
+  and the register and the VP carry the identical value.
+  ([`IR007_009`](wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md)).
+
+## 1. The ARM ↔ LCD link
+
+| fact | evidence |
+|---|---|
+| serial driver channel map: 0 = USART1, 1 = USART2, 2 = USART3, 3 = UART4, 4 = UART5 | each UART ISR (IRQ37 `0x08029c18`, IRQ38 `0x08029ca6`, IRQ39 `0x08029b5c`, IRQ52 `0x08029f02`, IRQ53 `0x08029e8a`) feeds its RX byte to `sub_0802872e(channel, byte)` with that channel number |
+| DWIN frames go out on channel 0 = **USART1** | the frame builder `sub_080366f8` ends each frame with `sub_08028816(0, buf, len)` (the channel-indexed send) |
+| frame shape | `5A A5`, length, `0x82` (write VP), VP hi/lo, data (big-endian words), 2-byte CRC from `sub_0801ab42` over the bytes after the length byte (DWIN CRC mode) |
+| one `0x83` (read VP) frame exists | at VP `0x00AA` (`0x0803704a`) *(purpose not traced)* |
+| DWIN system VPs written | `0x0004`, `0x0010`, `0x0084` (page switch), `0x00D4` *(roles from the DWIN convention, not traced)* |
+
+On the 12000XP USART1 is an unused port ([`ARM-USART1`](wiring/ARM-USART1-open.md)).
+On the 18kPV it is the LCD link. **Baud and pins are not yet traced** (no baud
+literal; it's built from immediates). That's an open item.
+
+### Bulk VP blocks (shadow → LCD)
+
+`sub_080366f8(k)` builds frame *k* of a rotation. The bulk ones memcpy a RAM shadow
+block:
+
+| VP range | RAM shadow | bytes | filled by |
+|---|---|---|---|
+| `5000`–`506F` | `0x20007028` | 0xE0 | `sub_08033d4c` |
+| `5070`–`5092` | `0x20007108` | 0x46 | `sub_08033d4c` |
+| `50A6`–`50AC` | `0x20007174` | 0x0E | `sub_08033d4c` |
+| `5100`–`517A` | `0x200079ec` | 0xF6 | `sub_08035600`, `sub_08037400` |
+| `5300`–`5364` | `0x20008e50` | 0xCA | `sub_08036618` |
+| `5365`–`53C9` | `0x20008f1c` | 0xCA | `sub_08036688` |
+
+Shadow words are stored **big-endian** (the filler byte-swaps), so
+`VP n = bswap16(*(u16*)(shadow + 2·(n − base)))`.
+
+## 2. The LCD files (format, as decoded)
+
+**`14_*.bin` (display variables).** 16-byte header (`14`, `DGUS_2`, page count),
+then a 256-entry page index of 4 bytes each (`count` u8, file offset u24 BE). Each
+page's entries are 32-byte DGUS II "SP" descriptors: `5A`, type, SP pointer, length,
+**VP**, **x**, **y**, then type-specific fields. For a numeric data variable
+(type `0x10`) those are colour, font, alignment, **integer digits**, **decimal
+digits**, **data type** (s16/s32/u8hi/u8lo/s64/u16/u32), unit length and **unit
+string**. The decimal-digit semantics were cross-checked on `Fgrid`-style fields
+(2.2 digits, unit `Hz`: the 0.01 Hz convention). The V18 file has 1074 variables
+over 61 pages.
+
+**`32_*.icl` (page images).** `DGUS_3` header, then a table of u32 BE image
+offsets. Each image is a 10-byte header (width, height, …) and a JPEG. **DWIN
+quirk:** the JPEG's SOS segment declares length 15 for 3 components (12 is
+correct) and pads with zeros, so stock decoders reject it. `tools/dgus.py images`
+rewrites the SOS. Image *n* is page *n*'s background, and the field labels are
+painted into it.
+
+**`13_*.bin` (touch).** Not yet decoded. It's needed for settings, where a touch
+data-entry key writes a VP that the ARM reads back.
+
+### Page map (V18 18KPV, from the images)
+
+| page | screen |
+|---|---|
+| 0–7 | boot / splash animation |
+| 8 | home: power-flow diagram (icons from the `48` library) + today/total energy panel |
+| 12 / 13 / 14 / 15 / 16 | Data › Solar / Battery / Grid / UPS / Other |
+| 17–18, 39–41, 48–49 | fault/alarm status and records |
+| 19–24, 26–33, 43–47, 50–61 | Settings: Basic / Charge / Discharge / Advanced / Debug / Device info (several layout variants per tab) |
+| 25 | numeric keypad |
+| 35–38 | FAQ |
+
+The 8 LCD builds supplied (V18 2024-11 … V25 2026-03, `LCD1` 18KPV/S12KEG4 and
+`LCD3` FlexBoss/S12KEG4MINUS) keep the same VP/format for every field checked
+so far (`5000`–`5003`, `5018`, `5021`, `503A`).
+
+## 3. The three-hop trace (method + tools)
+
+| hop | tool | what it gives |
+|---|---|---|
+| register → RAM | `LXP_FACTORY_IMAGE=reference/FAAB-1Bxx_20240528_App.bin python3 tools/reg_ram_trace.py ir 0 186` | the RAM each IR/HR is served from + transform |
+| RAM → VP | `python3 tools/dwin_vp_trace.py [VP…]` | which RAM each shadow VP is filled from + transform |
+| VP → LCD field | `python3 tools/dgus.py vars <14_*.bin> --vp 5002` and `tools/dgus.py images <32_*.icl> <dir>` | page, x/y, digits, unit; the label printed at that spot on the page image |
+
+A field is **18kPV-traced** when the register and the VP are shown to come from
+the same RAM, and the VP is placed next to a matching label on an LCD page. The
+rating scale for 18kPV is in
+[`provenance.md`](wiring/ARM-UART5-dongle/provenance.md).
+
+## 4. 18kPV vs 12000XP differences found here
+
+| area | 12000XP ceaa-07xx | 18kPV FAAB-1Bxx | evidence |
+|---|---|---|---|
+| HMI | own 240×160 mono LCD, bit-banged GPIOB, menu engine on the ARM | **external DWIN smart LCD on USART1**; ARM only ships VP data | §1 |
+| Modbus register serve | per-register switch getters `sub_0801deec` (IR) / `sub_0801d48c` (HR) | **whole-bank serializers** `sub_0803c170` (IR, ~186 regs) / `sub_0803ab14` (HR, ~246 regs) into `0x20005d58`; the func-04/03 handlers `sub_0801c5a8` / `sub_0801c320` copy the window out | `sub_0801bf78` dispatches 3/4/6/0x10 |
+| HR write | — | one big switch `sub_0801c704`; a register with no case → **exception reply** (`0x20009a7d` = 1 → 17-byte reply); some cases are accept-and-ignore (shared exit `0x08020a3e`) | emulated writes, §5 |
+| PV power | ARM-computed V·I into `0x2000d10c/10` | **received**: unpacked as BE u32 from a telemetry RX frame (`sub_08021b9c`, RX buffer `0x2000952c`, right after Vpv1) into `0x20009860/64/68`, then copied to `0x20009890/94/98` by `sub_08011850`. *Which link carries that frame is not yet traced.* | |
+| clock init | HSE + PLL | additionally enables **PLL2** (waits `RCC_CR` bit 27). That's a connectivity-line / GD32F30x feature | `sub_0802af0e` |
+| ADC | unused | **ADC1 calibrated at boot** | `sub_080157ec` |
+| App base | `0x08005000` | `0x0800C800` | vectors |
+
+The emulator (`tools/arm_sim.py`) now reports PLL2/PLL3 ready and completes ADC
+calibration immediately. Without both, the 18kPV image hangs in boot. They're no-ops
+for the 12000XP.
+
+## 5. Open items / hand-offs
+
+- **LCD power scale conflict** (IR 7–9 and the other power VPs). The VP carries the
+  same value as the register (1 W per PDF), but the LCD descriptor renders it
+  as `kW` with one decimal. Taken literally, 3000 W would show as `300.0kW`. A
+  real-unit check settles it: compare the LCD's Ppv1 with the dongle/app value. See
+  [`IR007_009`](wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md).
+- USART1 baud + pins; decode `13_*.bin` (touch) for settings traces; the source link
+  of the PV telemetry frame; the role of the `0x83` read of VP `0x00AA`.
+- No 18kPV user manual is in `lxp-factory` yet, so 18kPV ratings can't cite a
+  manual. A manual would let a rating reach *very high*.
+- Only one 18kPV App (1B) is available. A newer unencrypted App (e.g.
+  `FAAB-27xx_20260330_App.hex`) would show which of these differences are
+  version drift and which are model differences.

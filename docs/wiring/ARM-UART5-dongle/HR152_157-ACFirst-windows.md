@@ -25,24 +25,24 @@ This controls *when* AC-first applies. The PDF's separate *priority mode*
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (12000XP); FAAB-1Bxx (18kPV, see [18kPV](#18kpv)).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|
-| HR 152 lo | ACFirstStartHour | AC First P1 start hour | h | 1 | 0 | yes | very high | HMI trace |
-| HR 152 hi | ACFirstStartMinute | AC First P1 start minute | min | 1 | 0 | yes | very high | HMI trace |
-| HR 153 lo | ACFirstEndHour | AC First P1 end hour | h | 1 | 0 | yes | very high | HMI trace |
-| HR 153 hi | ACFirstEndMinute | AC First P1 end minute | min | 1 | 0 | yes | very high | HMI trace |
-| HR 154 lo | ACFirstStartHour1 | AC First P2 start hour | h | 1 | 0 | yes | very high | HMI trace |
-| HR 154 hi | ACFirstStartMinute1 | AC First P2 start minute | min | 1 | 0 | yes | very high | HMI trace |
-| HR 155 lo | ACFirstEndHour1 | AC First P2 end hour | h | 1 | 0 | yes | very high | HMI trace |
-| HR 155 hi | ACFirstEndMinute1 | AC First P2 end minute | min | 1 | 0 | yes | very high | HMI trace |
-| HR 156 lo | ACFirstStartHour2 | AC First P3 start hour | h | 1 | 0 | yes | very high | HMI trace |
-| HR 156 hi | ACFirstStartMinute2 | AC First P3 start minute | min | 1 | 0 | yes | very high | HMI trace |
-| HR 157 lo | ACFirstEndHour2 | AC First P3 end hour | h | 1 | 0 | yes | very high | HMI trace |
-| HR 157 hi | ACFirstEndMinute2 | AC First P3 end minute | min | 1 | 0 | yes | very high | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HR 152 lo | ACFirstStartHour | AC First P1 start hour | h | 1 | 0 | yes | very high | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field) | HMI trace |
+| HR 152 hi | ACFirstStartMinute | AC First P1 start minute | min | 1 | 0 | yes | very high | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field) | HMI trace |
+| HR 153 lo | ACFirstEndHour | AC First P1 end hour | h | 1 | 0 | yes | very high | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field) | HMI trace |
+| HR 153 hi | ACFirstEndMinute | AC First P1 end minute | min | 1 | 0 | yes | very high | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field) | HMI trace |
+| HR 154 lo | ACFirstStartHour1 | AC First P2 start hour | h | 1 | 0 | yes | very high | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field) | HMI trace |
+| HR 154 hi | ACFirstStartMinute1 | AC First P2 start minute | min | 1 | 0 | yes | very high | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field) | HMI trace |
+| HR 155 lo | ACFirstEndHour1 | AC First P2 end hour | h | 1 | 0 | yes | very high | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field) | HMI trace |
+| HR 155 hi | ACFirstEndMinute1 | AC First P2 end minute | min | 1 | 0 | yes | very high | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field) | HMI trace |
+| HR 156 lo | ACFirstStartHour2 | AC First P3 start hour | h | 1 | 0 | yes | very high | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field) | HMI trace |
+| HR 156 hi | ACFirstStartMinute2 | AC First P3 start minute | min | 1 | 0 | yes | very high | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field) | HMI trace |
+| HR 157 lo | ACFirstEndHour2 | AC First P3 end hour | h | 1 | 0 | yes | very high | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field) | HMI trace |
+| HR 157 hi | ACFirstEndMinute2 | AC First P3 end minute | min | 1 | 0 | yes | very high | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field) | HMI trace |
 
 ### Per-source detail
 
@@ -64,6 +64,34 @@ This controls *when* AC-first applies. The PDF's separate *priority mode*
 
 - PDF says "AC load" time; HMI and manual call it `AC First`. PDF slot suffixes `""/1/2` = HMI `P1/P2/P3`.
 - Output priority itself (PDF HR 145) is **not** a setting on the 12000XP ([HR145](HR145-OutputPrioConfig.md) reads constant 0). On this image the windows alone decide AC First.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (FAAB-1B1C), LCD `…_V18_18KPV_…_20241114`. Method: [`docs/49`](../../49-18kpv-dwin-hmi.md).
+
+**The AC-First windows do not exist on this 18kPV image.** They are proven on the
+12000XP above, and on the 18kPV they're absent end to end:
+
+- **Read:** the HR bank serializer `sub_0803ab14` reads **no RAM** for HR 145-157
+  and serves constant 0 (`reg_ram_trace.py hr 145 158` on the 18kPV image).
+  HR 158 (`0x20008a4a`) is the next served register.
+- **Write** (emulated func-06 frames into the write handler `sub_0801c704`):
+  - HR **152** and **155** have a switch case that goes straight to the shared
+    accept-and-do-nothing exit (`0x08020a3e`). The write is **acknowledged and
+    dropped**: no setting RAM changes and the config-dirty flag `0x20009a1c` is not set.
+  - HR **153, 154, 156, 157** have **no case**. The handler sets `0x20009a7d`,
+    and the dispatcher `sub_0801bf78` answers with the 17-byte **exception
+    reply** instead of the 18-byte echo.
+  - Control: an HR 68 write (AC-charge window) in the same harness stores
+    hour/minute to `0x2000890c/0d` and sets `0x20009a1c`, so the harness works.
+- **LCD:** no AC-First page. The 18kPV's time-window settings are "AC charge"
+  Time 1-3 and "Charge first (PV)" Time 1-3 (Charge tab) and "Forced discharge"
+  Time 1-3 (Discharge tab). Those map to other HR groups, not this one.
+- The mixed accept/refuse pattern inside one six-register group is recorded as
+  a factory quirk in [`docs/31`](../../31-factory-quirks.md).
+
+> Only App 1B has been examined. Newer 18kPV Apps (e.g. `FAAB-27xx`) may add the
+> feature. Re-run the two commands above on any newer image before generalising.
 
 ## Test coverage
 
