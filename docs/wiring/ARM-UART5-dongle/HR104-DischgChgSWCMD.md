@@ -6,11 +6,11 @@
 |---|---|---|---|
 | HR 104 | DischgChgSWCMD | 0-2 | force discharge / charge command |
 
-A **command register** that forces the battery power direction: `0` = automatic
-(normal scheduling), and the non-zero values command a forced discharge vs forced
-charge switch (the "software" discharge/charge command, distinct from the
-voltage/SOC schedule gates). It is a momentary control input, not a stored
-measurement.
+Per the protocol PDF a **command register** that switches the battery power
+direction: `0` = no action, `1` = switch from discharging to charging, `2` = switch
+from charging to discharging (protocol p.20). **On the 12000XP (ceaa-07xx) the
+holding getter serves a constant 0** for HR 104 (it reads no RAM), so the command
+has no observable state here — see Provenance below.
 
 ## Classification / provenance
 
@@ -19,10 +19,37 @@ read **0** (idle / automatic) in the seeded bare-boot state — HR 104 is in the
 **match** bucket ([`regsweep-scoreboard.md`](regsweep-scoreboard.md) /
 [`regsweep_expected.py`](../../../tests/regsweep_expected.py)), not a "no-default"
 persisted setting. It is *not* in our persistence map
-([`settings_map.h`](../../../include/inv/settings_map.h)) — a command, consumed by the
-power-control path rather than stored. The downstream effect (how a forced
+([`settings_map.h`](../../../include/inv/settings_map.h)). On ceaa-07xx the factory
+getter serves a constant 0 (no RAM read), so no consumer is visible. The downstream effect (how a forced
 discharge/charge command overrides the schedule gates) relates to the T15
 charge/discharge gate work and is a hand-off.
+
+## Provenance & confidence
+
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| HR 104 | DischgChgSWCMD | discharge/charge switch command | enum | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| DischgChgSWCMD (HR 104) | name | `DischgChgSWCMD` (protocol p.20) | no HMI field | not mentioned (§14, §16) | low |
+|  | values | 0 no action, 1 discharge→charge, 2 charge→discharge | — | — | low (PDF only; no value rendered or consumed) |
+|  | served value | — | getter `sub_0801d48c` reads no RAM (`reads=[]`): **reads constant 0 on ceaa-07xx** | — | low |
+
+### Trace evidence
+
+- **Modbus end:** `tools/reg_ram_trace.py hr` → `HR104 boot=0 reads=[] probe->0x0000`. The T23 "match" (ours == factory == 0) is therefore a constant, not an idle state of a live command.
+- No RAM backing was found, so no HMI or consumer can be traced from this register on this image.
+
+### Terminology / discrepancies
+
+- The earlier note here called the non-zero values "forced discharge vs forced charge"; the PDF's wording is a direction *switch* (1 = discharge→charge, 2 = charge→discharge). The previous claim that the command is "consumed by the power-control path" is unproven on ceaa-07xx — the getter does not even store it.
 
 ## Test coverage
 

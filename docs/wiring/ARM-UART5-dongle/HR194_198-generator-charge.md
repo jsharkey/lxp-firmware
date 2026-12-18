@@ -125,9 +125,50 @@ region when `end_v > start_v + 30`.
 > in the `da3a`→telemetry mirror, like bit 4 → IR 126 bit 8), and the exact trigger
 > for `bank+0xbc` bit 31 from the DSP.
 
-## On the LCD (EG4 12000XP manual)
+## Provenance & confidence
 
-SETTINGS → **Charge tab → Generator Setting**: `Generator Charge Type` (Use Vol | **Use SOC**, HR 120 bit), `Gen Charge Start Bat Volt` (**default 46.4V**, HR 194), `Gen Charge End Bat Volt` (~48V, HR 195), `Gen Charge Start Bat SOC` (**default 20%**, HR 196), `Gen Charge End Bat SOC` (**default 100%**, HR 197), gen charge current (**default 30A**, HR 198). The manual also shows `Max. Gen Input Power` (**default 15000W**) — a separate register, not in this 194-198 set.
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| HR 194 | GenChgStartVolt | generator charge start battery voltage | V | 0.1 | 1 | yes | very high | HMI trace |
+| HR 195 | GenChgEndVolt | generator charge end battery voltage | V | 0.1 | 1 | yes | very high | HMI trace |
+| HR 196 | GenChgStartSOC | generator charge start battery SOC | % | 1 | 0 | yes | very high | HMI trace |
+| HR 197 | GenChgEndSOC | generator charge end battery SOC | % | 1 | 0 | yes | very high | HMI trace |
+| HR 198 | MaxGenChgBatCurr | generator charge battery current | A | 1 | 0 | yes | high | HMI trace |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| GenChgStartVolt (HR 194) | name | `GenChgStartVolt`, valid when GenChg by voltage (protocol p.26) | `Gen Charge Start Bat Volt:` Settings › Charge p3/4, shown when `Generator Charge Type: Use Vol` | "Gen Charge Start Bat Volt" (p.57, Fig 14.24); portal p.69 | very high |
+|  | unit / scale | 0.1 V | 0.1 V, 1 dp (`43.7V`) | V, default 46.4 V | very high |
+|  | range | 384-520 | editor 38.4 V … min(end V, 57.0 V) | 38.4-57 V | conflict (PDF max 52.0 V vs HMI/manual 57 V; Modbus write enforces 384-519) |
+| GenChgEndVolt (HR 195) | name | `GenChgEndVolt` (p.26) | `Gen Charge End Bat Volt:` p3/4 (Use Vol) | "Gen Charge End Bat Volt" (p.57) | very high |
+|  | unit / scale | 0.1 V | 0.1 V, 1 dp (`56.2V`) | V; manual's default cell is garbled ("38.4V – 57V"), range 48-59 V | very high |
+|  | range | 480-590 | editor max(start V, 48.0 V) … 59.0 V | 48-59 V | very high |
+| GenChgStartSOC (HR 196) | name | `GenChgStartSOC` (p.26) | `Gen Charge Start Bat SOC :` p3/4, shown when `Generator Charge Type: Use SOC` (default) | "Gen Charge Start Bat SOC", default 20 % (p.57) | very high |
+|  | unit / range | %, 0-90 | % (`23%`); editor max min(end SOC, 90) | %, 0-90 | very high (Modbus write rejects 0 — T24) |
+| GenChgEndSOC (HR 197) | name | `GenChgEndSOC` (p.26) | `Gen Charge End Bat SOC :` p3/4 (Use SOC) | "Gen Charge End Bat SOC", default 100 % (p.57) | very high |
+|  | unit / range | %, 20-100 | % (`87%`); editor max(start SOC, 20) … 100 | %, 20-100 | very high |
+| MaxGenChgBatCurr (HR 198) | name | `MaxGenChgBatCurr`, charge current from generator (p.26) | `Gen Charge Bat Current:` p3/4 (both types) | "Gen Charge Bat Current", default 30 A (p.57) | very high |
+|  | unit / scale | A, 0-60 | RAM `0x2000c90e` holds **0.1 A**; shown whole A (345 → `34A`); register = RAM ÷ 10 = A | A, 0-250 A | high (unit agrees; range conflict: PDF 60 vs manual 250, factory accepts > 60) |
+| GenChargeType (HR 120 bit 7, selector) | values | 0 by battery voltage, 1 by SOC (p.21) | rendered: bit 7 = 0 → `Use Vol` (Volt rows), 1 → `Use SOC` (SOC rows; boot default) | Use Vol / Use SOC (p.57) | very high — documented in [HR120-SysEnable](HR120-SysEnable.md) |
+
+### Trace evidence
+
+- **Modbus end:** `sub_0801d48c` HR 194/195 → `0x2000c908/90a` (u16 raw), HR 196/197 → bytes `0x2000c90c/90d`, HR 198 → `0x2000c90e` **÷ 10** (`sdiv #10`; probe `0x1234 → 0x01d2`).
+- **HMI end:** editors `sub_08009120` / `sub_08009168` (volt start/end, 1 dp, cross-bounded), `sub_080091ac` / `sub_080091ec` (SOC start/end), `sub_08009d18` (current, divisor 10, dynamic max from `0x2000d0e4+0x18`).
+- **Render checks** (Settings › Charge p3/4, keys `PA11,PC9,PA11,PA8,PA8,PA11,PA8,PA8`): seeded `c908=437, c90a=562, c90c=23, c90d=87, c90e=345, c905=12345` with HR 120 = `0x10` → `Use Vol`, `34A`, `43.7V`, `56.2V`, `Max. Gen Input Power: 12345W`; with HR 120 = `0x90` → `Use SOC`, `34A`, `23%`, `87%`.
+
+### Terminology / discrepancies
+
+- PDF `MaxGenChgBatCurr` "max charge current" vs HMI/manual "Gen Charge Bat Current".
+- `Max. Gen Input Power` (same page) is **HR 177** (`0x2000c905`, boot 15000, render-proven above), not part of 194-198. The pre-computed default crawl screen shows `0W` there while the boot register read gives 15000 (manual default 15000 W) — cause not established (render field may use another source or the crawl state differed); not investigated further.
+- Also on p3/p4 but not in this register set: `Generator Boost Enable`, `Gen Quick Charge Start`, `Gen Cool Time` (07-series additions, [docs/11](../../11-12000xp-revisions.md)) and `Gen Charge Time` P1/P2 (p4) — not mapped here.
+- Manual's "Gen Charge End Bat Volt" default cell is a copy error (shows the start-voltage range).
 
 ## Test coverage
 

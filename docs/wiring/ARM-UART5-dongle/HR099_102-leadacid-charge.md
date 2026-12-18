@@ -6,8 +6,8 @@
 |---|---|---|---|
 | HR 99 | ChargeVoltRef | 0.1 V | 500-590 |
 | HR 100 | CutVoltForDischg | 0.1 V | 400-500 |
-| HR 101 | ChargeCurr | A (¼A) | 0-140 |
-| HR 102 | DischgCurr | A (¼A) | 0-140 |
+| HR 101 | ChargeCurr | A | 0-140 (PDF; 12000XP 0-250) |
+| HR 102 | DischgCurr | A | 0-140 (PDF; 12000XP 1-250) |
 | HR 144 | FloatChargeVolt | 0.1 V | 500-560 |
 
 ## Side-effects of writing
@@ -22,14 +22,59 @@ equivalent limits are *read from the pack* over CAN1 instead
 **`HR 99` also caps the BMS charge voltage (T11a).** Even with a BMS pack, the
 served/working charge-V reference is `IR 83 = min(pack 0x351 limit, HR 99)` — so
 `ChargeVoltRef` is the ceiling on the pack's own request, not just a lead-acid
-setpoint. Its power-on default is **574** (57.4 V, per the LCD note below), which is
+setpoint. Its power-on default is **574** (57.4 V — HMI-rendered and per the manual, see Provenance below), which is
 what makes an out-of-range pack limit appear to "clamp" at ~57.4 V; writing HR 99
 moves that ceiling. See
 [`IR081_106-BMS` → Working charge-voltage derivation](IR081_106-BMS.md#working-charge-voltage-derivation-t11a).
 
-## On the LCD (EG4 12000XP manual)
+## Provenance & confidence
 
-SETTINGS → **Charge tab**: `Lead-Acid Charge Voltage` (**default 57.4V**, HR 99), `Lead-Acid Floating Voltage` (**default 54.0V**, HR 144), `Charge Current Limit` (**default 250A**, HR 101), `Discharge Current Limit` (**default 250A**, HR 102).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| HR 99 | ChargeVoltRef | lead-acid charge voltage | V | 0.1 | 1 | yes | very high | HMI trace |
+| HR 100 | CutVoltForDischg | discharge cut-off voltage | V | 0.1 | 1 | yes | very high | HMI trace |
+| HR 101 | ChargeCurr | charge current limit | A | 1 | 0 | yes | high | HMI trace |
+| HR 102 | DischgCurr | discharge current limit | A | 1 | 0 | yes | high | HMI trace |
+| HR 144 | FloatChargeVolt | lead-acid floating voltage | V | 0.1 | 1 | yes | very high | HMI trace |
+
+Ranges disagree between sources for every field — see the detail; take the **factory-enforced** Modbus range from the T24 sweep, not the PDF.
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| ChargeVoltRef (HR 99) | name | `ChargeVoltRef`, lead-acid charge voltage (protocol p.20) | `Lead-Acid Charge Voltage:` Settings › Charge p1/4 (both battery types) | "Lead-Acid Charge Voltage" (p.55, Fig 14.22); "Charge Voltage(V)" portal (p.68) | very high |
+|  | unit / scale | 0.1 V | 0.1 V, 1 dp (`56.7V`) | V, 1 dp (`57.4V`) | very high |
+|  | default | — | 574 → `57.4V` | 57.4 V | very high |
+|  | range | 500-590 | editor 480-590 (48.0-59.0 V) | 50-59 V | conflict (HMI min 48 V — the 07-series "#10 min 50 → 48 V" change, [docs/11](../../11-12000xp-revisions.md); Modbus write accepts below 500, max 590) |
+| CutVoltForDischg (HR 100) | name | `CutVoltForDischg`, lead-acid discharge cut-off (p.20) | `Discharge Cut-off Volt:` Settings › DisCharge p1/3, shown when `Discharge Control: Use Vol` | "Discharge Cut-off Volt" (p.58, Fig 14.26); portal p.70 | very high |
+|  | unit / scale | 0.1 V | 0.1 V, 1 dp (`45.6V`) | V, 1 dp | very high |
+|  | default | — | boot value 420 (getter; default screen not rendered in Volt mode) | 42.0 V | high |
+|  | range | 400-500 | editor min 40.0 V, max ≤ 56.0 V and further clamped by other settings (`sub_08009dac` reads `0x2000c903`) | 40-56 V | conflict (Modbus write enforces 400-499 — T24) |
+| ChargeCurr (HR 101) | name | `ChargeCurr`, charging current (p.20) | `Charge Current Limit:` Settings › Charge p1/4 | "Charge Current Limit" (p.55, Fig 14.22); portal p.68 | very high |
+|  | unit / scale | printed as "%A" (garbled), 0-140 | RAM `0x2000c8e8` holds **0.1 A**; HMI shows whole A (raw 1234 → `123A`, truncated); the register serves RAM ÷ 10 = **A** | A | high (PDF unit text unusable; HMI + manual agree on A) |
+|  | default / range | 0-140 | 2500 (0.1 A) → `250A`; editor max is dynamic (`0x2000d0e4+0x1a`) | 250 A; 0-250 (single), 0-4480 parallel (p.68) | conflict on range (PDF 140 is the 18kPV limit; factory accepts > 140 — docs/31 Q6) |
+| DischgCurr (HR 102) | name | `DischgCurr`, discharge current (p.20) | `Discharge Current Limit:` Settings › DisCharge p1/3 | "Discharge Current Limit" (p.58, Fig 14.26); portal p.70 | very high |
+|  | unit / scale | "%A", 0-140 | RAM `0x2000c8ea` 0.1 A, shown whole A (1234 → `123A`); register = RAM ÷ 10 | A, 250 A default, 1-250 | high |
+| FloatChargeVolt (HR 144) | name | `FloatChargeVolt`, float voltage (p.23) | `Lead-Acid Floating Voltage:` Settings › Charge p1/4 — **only when Battery Type = Lead-Acid** (p1 then has 5 rows) | "Lead-Acid Floating Voltage" (p.55, Fig 14.22); "Floating Voltage(V)" portal p.68 | very high |
+|  | unit / scale | 0.1 V | 0.1 V, 1 dp (`53.1V`) | V, 1 dp (`54.0V`) | very high |
+|  | default / range | 500-560 | boot value 540 (getter); editor min 48.0 V, max 58.0 V (and ≤ charge voltage when lead-acid) | 54.0 V; 50-58 V, below charge voltage | conflict on range (HMI min 48 V; factory Modbus write rejects every probed value in bare-boot state — docs/31 Q11) |
+
+### Trace evidence
+
+- **Modbus end:** `sub_0801d48c` — HR 99 → `0x2000c8d0` raw, HR 100 → `0x2000c8de` raw, HR 101 → `0x2000c8e8` **÷ 10** (probe `0x1234 → 0x01d2`), HR 102 → `0x2000c8ea` ÷ 10, HR 144 → `0x2000c8d2` raw (settings base `0x2000c85c` + `0x74/0x82/0x8c/0x8e/0x76`).
+- **HMI end:** editors `sub_08009a48` (`+0x74`, 480-590, 1 dp), `sub_08009a80` (`+0x76`; max = min(HR 99, 580) when the battery-type field `0x2000c867` bits 8-9 = 1), `sub_08009c8c` (`+0x8c`, divisor 10), `sub_08009c3c` (`+0x8e`, divisor 10), `sub_08009dac` (`+0x82`, min 400).
+- **Render checks:** Charge p1 with `c8e8=1234, c8d0=567` → `Charge Current Limit: 123A`, `Lead-Acid Charge Voltage: 56.7V`. Battery type set to lead-acid (`0x2000c867 = 0x99c0`) + `c8d2=531` → p1 adds `Lead-Acid Floating Voltage: 53.1V` (and Common p1 shows `Battery Type: Lead-Acid battery`). DisCharge p1 with HR 120 = `0x80` (Use Vol), `c8ea=1234`, `c8de=456` → `Discharge Current Limit: 123A`, `Discharge Cut-off Volt: 45.6V`.
+
+### Terminology / discrepancies
+
+- PDF `ChargeCurr`/`DischgCurr` "recharging/discharge current" vs HMI/manual "Charge/Discharge Current Limit". The PDF's unit cell "%A" is a typo; the 12000XP serves whole amps (the HMI stores 0.1 A internally).
+- HR 101 applies to lithium too (it is the general charge-current limit), not only lead-acid as the PDF row suggests.
+- The manual's Charge p1 (p.55) shows Floating Voltage unconditionally; the factory HMI shows it only for a lead-acid battery type and shows System Charge Volt/SOC Limit (HR 228/227) instead in the lithium layout.
 
 ## Test coverage
 

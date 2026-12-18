@@ -29,7 +29,12 @@ Writing it over the dongle stores the six words at a dedicated RAM block
 (`0x2000D814`, next to the RTC calendar), and a `0x03` read serves them back from
 there — `0x06`/`0x10` writes and `0x03` reads round-trip cleanly.
 
-### Dormant in ceaa-07xx (proven)
+### Dormant in ceaa-07xx (proven only with AC charging disabled — see Provenance)
+
+> **2026-12 provenance pass:** a static read of `sub_08034590` shows the table *is*
+> unpacked and its "charging" marks evaluated against the RTC once `AC Chg Based On`
+> (HR 120 bits 1-3) is non-zero; the dormancy evidence below may only cover the
+> default disabled state. Treat this section as disputed until re-run.
 
 Despite the spec describing a half-hour charge/discharge schedule, this factory
 image **never evaluates the table against the clock.** The feature is nominally
@@ -52,6 +57,43 @@ image — the one black-box observable is the **store/read-back round-trip**. Ou
 firmware therefore keeps a tested *pure* evaluator (`optchg_slot_mode()`) but
 deliberately does **not** wire it into the loop, matching the factory's dormancy.
 (See [`docs/31` Q5](../../31-factory-quirks.md).)
+
+## Provenance & confidence
+
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| HR 126 | OptimalChg_DisChg.Time0-Time7 | half-hour charge/discharge marks 00:00-04:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 127 | OptimalChg_DisChg.Time8-Time15 | half-hour charge/discharge marks 04:00-08:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 128 | OptimalChg_DisChg.Time16-Time23 | half-hour charge/discharge marks 08:00-12:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 129 | OptimalChg_DisChg.Time24-Time31 | half-hour charge/discharge marks 12:00-16:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 130 | OptimalChg_DisChg.Time32-Time39 | half-hour charge/discharge marks 16:00-20:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 131 | OptimalChg_DisChg.Time40-Time47 | half-hour charge/discharge marks 20:00-00:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+
+Each slot field is a 2-bit sub-field (`Time<k>` at bits `2·(k mod 8)` … `+1` of HR `126 + k div 8`); publish as 48 enum sub-fields if needed.
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| OptimalChg_DisChg.Time0-47 (HR 126-131) | name | `OptimalChg_DisChg.Time<k>`, one mark per half hour (protocol p.21-22) | no HMI field (no Settings code touches `0x2000d814-81f`) | not mentioned (no half-hour schedule in §14 or §16) | low |
+|  | values | 2-bit: 0 no action, 1 charging, 2 discharging; default 0 | — (static: evaluator `sub_08034590` acts on value 1 only, as an extra AC-charge window) | — | low (PDF; mark 1 firmware-consistent, mark 2 unused) |
+|  | packing | Time0 bits 0-1 … Time7 bits 14-15 per register | — (static: evaluator unpacks `(w >> 2k) & 3`, slot = minute-of-day / 30 — same LSB-first layout) | — | medium (PDF + firmware static trace agree) |
+|  | storage | — | served raw from `0x2000d814 + 2·(reg-126)`; dongle write/read round-trips (black-box test, both images) | — | medium (store/read-back only) |
+
+### Trace evidence
+
+- **Modbus end:** `sub_0801d48c` HR 126…131 → `0x2000d814…0x2000d81e` (u16, raw; probe `0x1234 → 0x1234`); setter `sub_0801f596` writes the same block.
+- **Consumer found statically (contradicts the "dormant" section above — unresolved):** the AC-charge evaluator `sub_08034590` (the same function `timewindow_contract.py` profiles for HR 68-73) reads the table. After its entry gate — **HR 120 bits 1-3 (`AC Chg Based On`) ≠ 0**, *not* bit 0 `HalfHourACChrStartEn` — it (a) compares each of the six words with a shadow copy at `0x2000d820` and, on change, unpacks the 2-bit marks LSB-first (`(w >> 2k) & 3`) into a 48-byte array at `0x2000d59c` (`+0x00/08/10/18/20/28` per register); (b) computes `slot = (60·hour + minute) / 30` from the RTC bytes `0x2000d850+2/+1`; (c) if `array[slot] == 1` (charging) sets **bit 4 of `0x2000dbb7`**, else clears it; (d) any set bit of `0x2000dbb7` (bits 0-2 are the three HR 68-73 windows) sets bit 23 of `0x2000d890`. Mark `2` (discharging) is never tested. The earlier dynamic read-hook was presumably run with the default `AC Chg Based On = Disable` (HR 120 = `0x90`), where the function returns before step (a) — which would explain zero reads. **Not dynamically re-verified in this pass** (hand-off: rerun the read-hook / a timewindow profile with HR 120 bits 1-3 ≠ 0 and a mark-1 slot at the RTC time).
+- No HMI end exists, so nothing can be rendered.
+
+### Terminology / discrepancies
+
+- The "126 trap": HR 126-131 (this table) vs IR 126 (status word) — different spaces.
+- The PDF names the gate `stSysEnable.HalfHourACChrStartEn` (HR 120 bit 0); the static trace shows the evaluator gated by `ACChargeType` (bits 1-3) instead and never testing bit 0. **Conflict** with the earlier dynamic "dormant" result — open.
 
 ## Test coverage
 

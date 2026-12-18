@@ -14,6 +14,38 @@ config flash and used by the charge/discharge control (pushed to the DSP in the
 config snapshot). For BMS packs these come from the pack over CAN1 instead
 ([`IR081_106-BMS`](IR081_106-BMS.md)).
 
+## Provenance & confidence
+
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| HR 147 | Battery capacity | battery capacity (HMI: Lead-acid Capacity) | Ah | 1 | 0 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 148 | Battery nominal Voltage | battery nominal voltage | V | 0.1 | 1 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| Battery capacity (HR 147) | name | "Battery capacity", for unmatched batteries (protocol p.23) | `Lead-acid Capacity:` Settings › Common p1/2, shown only when `Battery Type: Lead-Acid battery`; editor `sub_080092ac` loads `0x2000c8cc` (HR 147's RAM) into a staging buffer (`0x2000d7e8+8`) and writes it back on SET | "Lead-acid Capacity", total bank capacity (portal §16.1, p.66); not described in §14 | medium (label + RAM link static; value not render-proven) |
+|  | unit / scale | Ah, 0-10000 | `Ah`, whole (`350Ah` drawn from the staging buffer) | — | medium |
+|  | default | — | boot 150 (getter); the one lead-acid render showed `350Ah` (staging buffer not reloaded after a late battery-type seed) | — | low |
+| Battery nominal Voltage (HR 148) | name | "Battery nominal Voltage", for unmatched batteries (p.23) | no HMI code touches `0x2000c8ce` (only config load/save, getter, setter) | not mentioned | low |
+|  | unit / scale | 0.1 V, 400-590 | — (served raw; boot 480 = 48.0 V) | — | medium (factory write check enforces exactly 400-590 — black-box test + PDF agree; meaning still PDF-only) |
+
+### Trace evidence
+
+- **Modbus end:** `sub_0801d48c` HR 147 → `0x2000c8cc` (settings `+0x70`, u16 raw), HR 148 → `0x2000c8ce` (`+0x72`, raw). The getter's HR 204 case reads the same `0x2000c8cc` (boot 150) — an alias.
+- **HMI end:** `sub_080092ac` case 0 copies `+0x70` → staging `0x2000d7e8+8` together with the battery-type bits of `0x2000c867`; a later case stores it back to `+0x70`.
+- **Render attempts:** Common p1 with `Battery Type` = lead-acid seeded late showed `Lead-acid Capacity: 350Ah` (staged value, not the seeded `c8cc`); seeding `c8cc=234` with lead-acid at boot made the emulated draw stop after the Battery Type row (harness gap). So the HR 147 ⇄ field link is static only.
+
+### Terminology / discrepancies
+
+- PDF "Battery capacity" vs HMI/manual "Lead-acid Capacity"; the 12000XP only exposes it for lead-acid packs. The Data › Battery `BatCapacity` row is the BMS-reported capacity (IR side), a different quantity.
+- HR 204 serves the same RAM as HR 147 on this image.
+
 ## Test coverage
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
