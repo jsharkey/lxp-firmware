@@ -569,6 +569,158 @@ def test_fan_cfg_write_validator():
     assert not bad, "; ".join(bad)
 
 
+# --- Smart Load port: AC-couple / Smart Load controllers -> IR 77 / 153 / 232 ---
+# The ARM's two Smart Load port controllers run in the main control pass
+# (sub_080359b8): sub_08035590 (Smart Load -> 0x2000d9c8 bit 5) and sub_08035724
+# (AC Couple -> bit 6). sub_0801a678 mirrors them into IR 77 (0x2000d0e6): bit 2 =
+# HR 179 b11 AND engaged, bit 4 = HR 179 b13 AND engaged; bits 1/3 = that AND the
+# filtered port power != 0. The port power is the safety CPU's signed USART2 bank
+# +0x88 (0.1 W): its inbound part -> IR 153, outbound part (clamped to the total
+# output bank +0x64) -> IR 232, both low-pass filtered (0.95/0.05 per pass) and
+# served /10. Settings go in over Modbus; the "physics" (battery V at bank +0x0a in
+# 0.01 V, mode byte bank +0, PV powers +0x94/+0x98, port power) is re-seeded at the
+# top of every control pass, as no USART2 stream runs. Both enables at once are
+# refused by the HR 179 write validator (exception 3). Manual §13 pp.43-44.
+# docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md, IR077-ACInputType.md.
+_PORT_BANK = 0x2000ce5c
+
+
+class _PortRig:
+    def __init__(self):
+        from arm_sim_modbus import ModbusDsp
+        from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_READ
+        self.sim = _factory()
+        self.mb = ModbusDsp(self.sim)
+        uc = self.uc = self.sim.uc
+        self.phys = dict(mode=0x40, vbat=5300, pv=0, port=0, out=0)
+        self.passes = 0
+        # Harness gap: internal-flash programming (settings save after an HR write)
+        # spins on FLASH_SR.BSY, which nothing models -> report "done" (EOP).
+        uc.hook_add(UC_HOOK_MEM_READ, lambda u, a, ad, sz, v, x:
+                    u.mem_write(0x4002200c, (0x20).to_bytes(4, "little")),
+                    begin=0x4002200c, end=0x4002200f)
+        uc.hook_add(UC_HOOK_CODE, self._pass, begin=0x080359b8, end=0x080359b9)
+        uc.hook_add(UC_HOOK_CODE, lambda u, a, sz, x: self._seed(), begin=0x0801a678, end=0x0801a679)
+
+    def _w(self, addr, val, n):
+        self.uc.mem_write(addr, (val & ((1 << (8 * n)) - 1)).to_bytes(n, "little"))
+
+    def _seed(self):
+        p = self.phys
+        self._w(_PORT_BANK + 0x00, p["mode"], 1)
+        self._w(_PORT_BANK + 0x0a, p["vbat"], 2)
+        self._w(_PORT_BANK + 0x94, p["pv"], 4)
+        self._w(_PORT_BANK + 0x98, 0, 4)
+        self._w(_PORT_BANK + 0x88, p["port"], 4)
+        self._w(_PORT_BANK + 0x64, p["out"], 4)
+        self._w(0x2000da3c, 0x16, 2)          # tag 0/1/3 records "fresh"
+
+    def _pass(self, uc, a, sz, x):
+        self._seed()
+        self.passes += 1
+
+    def _clr(self):
+        self.mb._rx = []; self.mb._rlen = 0; self.mb._resp = None; self.sim._halt = False
+
+    def hr(self, reg, val):
+        for _ in range(3):
+            e = self.mb.write_single(reg, val); self._clr()
+            if e is not None:
+                return e
+
+    def ir(self, reg):
+        for _ in range(3):
+            v = self.mb.read_input(reg); self._clr()
+            if v is not None:
+                return v[0]
+
+    def settle(self, passes=3, **phys):
+        self.phys.update(phys)
+        p0, steps = self.passes, 0
+        while self.passes - p0 < passes and steps < 4 * passes:
+            self.sim.run(400_000); steps += 1
+        if self.passes - p0 < passes:
+            from unicorn.arm_const import UC_ARM_REG_PC
+            pc = self.uc.reg_read(UC_ARM_REG_PC)
+            if 0x20000000 <= pc < 0x20010000:
+                # Known harness gap (docs/28): an exception taken inside a Thumb IT
+                # block can return the factory into RAM and stop the control loop.
+                raise Skip("harness stalled: factory PC in RAM (0x%08x) after %d control "
+                           "passes -- IT-block exception-entry gap in tools/arm_sim.py"
+                           % (pc, self.passes))
+
+
+def test_ac_couple_controller_and_ir153():
+    """AC Couple (HR 179 b11), Use-Volt mode, start 50.0 V / end 54.0 V: IR 77 bit 2
+    latches on at Vbat <= start (0.1 V resolution) and off at >= end, only in
+    Battery off-grid (state 0x40); no engage delay on the ARM side. Inbound port
+    power is served on IR 153 (/10, magnitude), outbound gives 0; IR 232 stays 0.
+    HR 179 with b11 and b13 together is refused (exception 3, register unchanged)."""
+    g = _PortRig()
+    for reg, val in ((120, 0x80), (179, 0x0800), (222, 500), (223, 540)):
+        assert g.hr(reg, val) == val, "HR %d write 0x%04x not echoed" % (reg, val)
+    bad = []
+    for vbat, want in ((5300, 0), (5010, 0), (5009, 1), (5390, 1), (5400, 0), (5100, 0), (4990, 1)):
+        g.settle(vbat=vbat)
+        got = (g.ir(77) >> 2) & 1
+        if got != want:
+            bad.append("Vbat %.2f V: IR 77 bit 2 = %d (want %d)" % (vbat / 100, got, want))
+    for mode, want in ((0x10, 0), (0x04, 0), (0x40, 1)):
+        g.settle(mode=mode)
+        got = (g.ir(77) >> 2) & 1
+        if got != want:
+            bad.append("state 0x%02x: IR 77 bit 2 = %d (want %d)" % (mode, got, want))
+    g.settle(passes=120, port=-55550)
+    ir153, ir232, ir77 = g.ir(153), g.ir(232), g.ir(77)
+    if not 5400 <= ir153 <= 5555:
+        bad.append("inbound -5555.0 W: IR 153 = %r after 120 passes (want ~5555)" % ir153)
+    if ir232 != 0:
+        bad.append("inbound: IR 232 = %r (want 0)" % ir232)
+    if ir77 & 0x06 != 0x06:
+        bad.append("inbound: IR 77 = 0x%02x (want bits 1, 2)" % ir77)
+    if g.ir(583) != (-5555) & 0xFFFF:
+        bad.append("IR 583 (signed port power /10) != -5555")
+    g.settle(passes=8, port=55550)
+    if g.ir(153) != 0:
+        bad.append("outbound: IR 153 != 0")
+    if g.hr(179, 0x2800) is not None or g.mb.read_holding(179) != [0x0800]:
+        bad.append("HR 179 = b11|b13 was accepted")
+    g._clr()
+    assert not bad, "; ".join(bad)
+
+
+def test_smart_load_controller_and_ir232():
+    """Smart Load (HR 179 b13), Use-Volt mode, start 54.0 V / end 48.0 V, start PV
+    0.5 kW, on-grid (state 0x10): IR 77 bit 4 latches on at Vbat >= start, off below
+    end, and is gated each pass by PV > start PV (in 0.1 kW steps: 600 W on, 599 W
+    off); off-grid (0x40) skips the PV gate. Outbound port power is served on IR 232
+    (/10), capped at the total output (bank +0x64); IR 153 stays 0."""
+    g = _PortRig()
+    g.phys.update(mode=0x10, vbat=5000, pv=10000, out=30000)
+    for reg, val in ((120, 0x80), (179, 0x2000), (213, 540), (214, 480), (217, 5)):
+        assert g.hr(reg, val) == val, "HR %d write 0x%04x not echoed" % (reg, val)
+    bad = []
+    steps = ((dict(vbat=5390), 0), (dict(vbat=5400), 1), (dict(vbat=4800), 1),
+             (dict(vbat=4799), 0), (dict(vbat=5400), 1), (dict(pv=5990), 0),
+             (dict(pv=6000), 1), (dict(pv=0), 0), (dict(mode=0x40), 1))
+    for ph, want in steps:
+        g.settle(**ph)
+        got = (g.ir(77) >> 4) & 1
+        if got != want:
+            bad.append("%r: IR 77 bit 4 = %d (want %d)" % (ph, got, want))
+    g.settle(passes=120, mode=0x10, pv=10000, port=12345)
+    ir232, ir153 = g.ir(232), g.ir(153)
+    if not 1150 <= ir232 <= 1234:
+        bad.append("outbound +1234.5 W: IR 232 = %r after 120 passes (want ~1234)" % ir232)
+    if ir153 != 0:
+        bad.append("outbound: IR 153 = %r (want 0)" % ir153)
+    g.settle(passes=120, port=55550, out=20000)
+    ir232 = g.ir(232)
+    if not 1900 <= ir232 <= 2050:      # still converging from 3000 W
+        bad.append("port 5555 W, total out 2000 W: IR 232 = %r (want capped ~2000)" % ir232)
+    assert not bad, "; ".join(bad)
+
+
 # --- RTC software calendar: walk the clock forward (docs/36) ----------------
 # The factory's 1 s RTC tick/calendar-advance is sub_08018bc0; the calendar is a
 # 7-byte struct at 0x2000d850 (+0 s,+1 min,+2 hr,+3 day,+4 mon,+5 yr,+6 wd) and a
@@ -727,6 +879,117 @@ def test_afci_uart4_poll_threshold_latch_and_clear():
     ir = _afci_read(mb.read_input, 140, 13)
     assert ir == [0] * 13, \
         "AFCI off (bit 12 dropped by the write) should zero IR 140-152: %r" % (ir,)
+
+
+# --- battery type (HR 0 bits 8-9) and the lead-acid-only HR writes ----------
+# HR 0 bits 8-9 are the Battery Type (0 none, 1 lead-acid, 2 lithium; the bare
+# boot is 0x9ac0 = lithium). Writing a new type over Modbus runs the same
+# battery-type defaults loader (sub_08012bae) as the HMI's Common › SET: HR 99
+# 57.4 -> 56.4 V, HR 120 0x90 -> 0 (Use SOC -> Use Vol), HR 147 150 -> 350 Ah.
+# HR 144 (float) is writable only in lead-acid mode, 48.0 V .. min(HR 99, 58.0 V).
+# The remaining lead-acid parameters have fixed windows that do NOT depend on
+# the type. docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md,
+# HR147_148-battery-capacity.md, HR149_151-equalization.md,
+# HR106_109-leadacid-temp-limits.md.
+HR0_LITHIUM, HR0_LEADACID = 0x9ac0, 0x99c0
+
+LEADACID_DEFAULTS = {99: (574, 564), 120: (0x90, 0), 147: (150, 350)}
+LEADACID_UNCHANGED = (100, 101, 102, 106, 107, 108, 109, 144, 148, 149, 150, 151)
+
+# (pre-writes, reg, value, verdict); every row is a fresh boot.
+LEADACID_WRITES = [
+    ((), 144, 540, "reject:3"),                        # lithium: float never writable
+    (((0, HR0_LEADACID),), 144, 479, "reject:3"),
+    (((0, HR0_LEADACID),), 144, 480, "accept"),        # 48.0 V
+    (((0, HR0_LEADACID),), 144, 564, "accept"),        # = HR 99 (56.4 V default)
+    (((0, HR0_LEADACID),), 144, 565, "reject:3"),      # > HR 99
+    (((0, HR0_LEADACID), (99, 590)), 144, 580, "accept"),    # cap 58.0 V
+    (((0, HR0_LEADACID), (99, 590)), 144, 581, "reject:3"),
+    ((), 147, 0, "reject:3"), ((), 147, 1, "accept"),
+    ((), 147, 10001, "accept"), ((), 147, 0xffff, "accept"),   # PDF says 0-10000
+    ((), 148, 399, "reject:3"), ((), 148, 400, "accept"),
+    ((), 148, 590, "accept"), ((), 148, 591, "reject:3"),
+    ((), 149, 0, "reject:3"), ((), 149, 479, "reject:3"),      # manual: "0 for lithium"
+    ((), 149, 480, "accept"), ((), 149, 590, "accept"), ((), 149, 591, "reject:3"),
+    ((), 150, 0, "accept"), ((), 150, 365, "accept"), ((), 150, 366, "reject:3"),
+    ((), 151, 0, "accept"), ((), 151, 24, "accept"), ((), 151, 25, "reject:3"),
+    ((), 106, 0x8000, "accept"), ((), 106, 100, "accept"), ((), 106, 101, "reject:3"),
+    ((), 108, 0xffff, "accept"), ((), 108, 101, "reject:3"),
+    ((), 107, 299, "reject:3"), ((), 107, 300, "accept"),
+    ((), 107, 0x7fff, "accept"), ((), 107, 0x8000, "reject:3"),
+    ((), 109, 299, "reject:3"), ((), 109, 300, "accept"), ((), 109, 0x8000, "reject:3"),
+]
+
+
+class _VerdictRig:
+    """One fresh factory boot (settings_contract.FactoryBackend) that can take
+    several HR writes in a row, classifying each reply, then read registers."""
+    def __init__(self):
+        if not _IMAGE[0] or not os.path.exists(_IMAGE[0]):
+            raise Skip("no factory image given (pass a flat .bin as the argument)")
+        from settings_contract import FactoryBackend
+        from unicorn import UC_HOOK_MEM_WRITE
+        self.sim, self.mb = FactoryBackend(_IMAGE[0])._make()
+        self.tx = bytearray()
+        self.sim.uc.hook_add(UC_HOOK_MEM_WRITE,
+                             lambda u, a, ad, s, v, x: self.tx.append(v & 0xFF),
+                             begin=self.mb.dr, end=self.mb.dr + 4)
+
+    def write(self, reg, val):
+        import struct
+        from settings_contract import _verdict_from_tx
+        from arm_sim_modbus import _frame, FC_WRITE_SINGLE, CR1_RXNEIE, CR1_TXEIE, _TXN_CHUNK
+        sim, mb = self.sim, self.mb
+        self.tx.clear()
+        mb._rx = list(_frame(mb.addr, FC_WRITE_SINGLE, struct.pack("<HH", reg, val), mb.sn))
+        mb._tx, mb._rlen, mb._match, mb._resp = bytearray(), 0, (lambda w: False), None
+        for _ in range(6_000_000 // _TXN_CHUNK):
+            cr1 = sim.r32(mb.cr1)
+            if (cr1 & CR1_RXNEIE and mb._rx) or (cr1 & CR1_TXEIE):
+                sim.pend_irq(mb.vec)
+            sim.run(_TXN_CHUNK)
+            v = _verdict_from_tx(self.tx, mb.addr, FC_WRITE_SINGLE)
+            if v != "silent":
+                return v
+        return "silent"
+
+    def read(self, reg):
+        r = self.mb.read_holding(reg)
+        return None if r is None else r[0]
+
+
+def test_battery_type_write_loads_leadacid_defaults():
+    """HR 0 = lead-acid (bits 8-9 = 1) is accepted and loads the lead-acid
+    defaults, exactly the changes the HMI Common › Battery Type › SET makes."""
+    rig = _VerdictRig()
+    regs = (0,) + tuple(LEADACID_DEFAULTS) + LEADACID_UNCHANGED
+    before = {r: rig.read(r) for r in regs}
+    assert before[0] == HR0_LITHIUM, "bare boot HR 0 = 0x%04x" % before[0]
+    assert rig.write(0, HR0_LEADACID) == "accept"
+    after = {r: rig.read(r) for r in regs}
+    assert after[0] == HR0_LEADACID, "HR 0 read back 0x%04x" % after[0]
+    bad = ["HR%d %s -> %s (want %s -> %s)" % (r, before[r], after[r], a, b)
+           for r, (a, b) in LEADACID_DEFAULTS.items() if (before[r], after[r]) != (a, b)]
+    bad += ["HR%d changed %s -> %s" % (r, before[r], after[r])
+            for r in LEADACID_UNCHANGED if before[r] != after[r]]
+    assert not bad, "; ".join(bad)
+
+
+def test_leadacid_hr_write_windows():
+    """HR 144 gated on lead-acid and capped by HR 99; HR 147-151 and 106-109
+    fixed windows (where they differ from the PDF/manual, the row says so)."""
+    bad = []
+    for pre, reg, val, want in LEADACID_WRITES:
+        rig = _VerdictRig()
+        for r, v in pre:
+            if rig.write(r, v) != "accept":
+                bad.append("pre-write HR%d=0x%04x refused" % (r, v))
+        got = rig.write(reg, val)
+        if got != want:
+            bad.append("%sHR%d=%d: %s (want %s)" % (
+                "[%s] " % ",".join("HR%d=0x%x" % p for p in pre) if pre else "",
+                reg, val, got, want))
+    assert not bad, "; ".join(bad)
 
 
 # --- SN (HR 2-6) persistence: now a COMMON test (T24d) ----------------------

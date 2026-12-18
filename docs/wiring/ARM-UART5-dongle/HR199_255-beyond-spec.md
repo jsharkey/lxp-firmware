@@ -230,9 +230,32 @@ The PDF stops before most of this block. A row is rated "high" here only where t
 - HR 224/225/229/234/255 are served but no HMI field, PDF row or manual entry names them.
 - The PDF's `BatLowBack*` (HR 163/165, "recovery point") and the HMI's `Recovery Threshold SOC/Volt` (HR 253/254) are different registers on this image — the latter is a *margin* (default 10 % / 3.0 V), not an absolute level.
 
+### Runtime behaviour of the Smart Load / AC Couple thresholds (12000XP, dynamic)
+
+The factory controllers were driven through these thresholds over Modbus (details
+in [IR153_235 › controller test](IR153_235-beyond-spec.md#smart-load-port-controllers-vs-the-manual-dynamic-test)).
+Ratings are unchanged; these are the comparison semantics a reimplementation
+needs.
+
+- **Volt vs SOC:** HR 120 DischgCtrlType selects the pair. Use Volt reads the
+  battery voltage truncated to 0.1 V; Use SOC reads the BMS SOC, and a BMS that
+  is offline clears the latch.
+- **HR 213 / 215 (Smart Load start):** on at value **≥** start.
+- **HR 214 / 216 (Smart Load end):** off at value **<** end. At exactly the end
+  value it stays on.
+- **HR 217 (Start PV power):** engaged while ⌊PV / 100 W⌋ > HR 217, checked on
+  every pass. With HR 217 = 5 that is 600 W on, 599 W off. The check is skipped
+  in Battery off-grid and PV off-grid.
+- **HR 222 / 220 (AC Couple start):** on at value **≤** start.
+- **HR 223 / 221 (AC Couple end):** off at value **≥** end. The AC Couple
+  controller only engages in Battery off-grid, except with HR 21 b15 Export to
+  Grid on (on-grid states).
+- **No engage delay on the ARM:** a controller engages on the next control pass.
+
 ## Test coverage
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
+- **HR 213, 214, 217, 222, 223** (as controller inputs, Use-Volt mode): [`tests/test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) `test_ac_couple_controller_and_ir153` / `test_smart_load_controller_and_ir232`. SOC-mode thresholds (HR 215, 216, 220, 221) were checked by hand, not in a test.
 - **HR 246, HR 247:** [`tests/test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) `test_fan_cfg_write_validator` — factory oracle for the per-byte 10-100 % write range, HR 247's ignored high byte, and the byte → RAM placement (Fan3 `0x2000c885`, Fan4 `0x2000c87d`, Fan5 `0x2000c87e`).
 - The rest of HR 199-255: **no test yet.** None is in `wrsem_expected.py`, `SETTINGS_MAP`/`SETTINGS_DEFAULTS`, or any contract.

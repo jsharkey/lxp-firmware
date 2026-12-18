@@ -84,9 +84,11 @@ established" entry.*
 
 The Smart Load direction mirrors this one. `0x2000d9b4` → `0x2000d164` (**IR 232
 Psmart**) is the filtered *positive* part of the same `+0x88`, gated by
-`0x2000d9c8` bit 5 (Smart Load engaged, set by `sub_08035590`). IR 77 bit 4 =
-HR 179 bit 13 SmartLoadEn ∧ `d9c8` bit 5, and bit 3 = bit 4 ∧ Psmart ≠ 0 (static
-only). The AC-couple float `d9b0` also feeds the per-state power-balance arithmetic
+`0x2000d9c8` bit 5 (Smart Load engaged, set by `sub_08035590`). It is then
+**capped** at the filtered total output power, bank `+0x64` (`d99c`, also served
+raw as IR 527), at `0x08019712-0x08019724`. `Peps_port` (IR 211, `d9a0`) is the
+filtered difference, total output − Psmart. IR 77 bit 4 = HR 179 bit 13
+SmartLoadEn ∧ `d9c8` bit 5, and bit 3 = bit 4 ∧ Psmart ≠ 0. The AC-couple float `d9b0` also feeds the per-state power-balance arithmetic
 in `sub_08018d44` (for states `0x40`, `0x04`, `0x88`).
 
 **Where the HMI shows it.** No Data tab row shows it: `hmi_data_trace.py` lists no
@@ -109,14 +111,118 @@ The manual's home-screen figure (Fig 14.2, p.44) and its working-mode screens
 non-zero:
 
 - AC Couple Enable is on (HR 179 b11).
-- The controller has engaged it (SOC/volt below the HR 220-223 start threshold
-  while in Battery off-grid, or the FeedInGridEn case above).
+- The controller has engaged it (SOC/volt at or below the HR 220-223 start
+  threshold while in Battery off-grid, or the FeedInGridEn case above).
 - Power is actually flowing *into* the Smart Load port (bank `+0x88` < 0).
 
-If any of these fails, the firmware writes 0. The manual also gives a delay of about
-5 minutes before AC coupling starts (p.43). Nothing is mis-detected. To see the
+If any of these fails, the firmware writes 0. Nothing is mis-detected. To see the
 block on the factory HMI, the gate (IR 77 bit 2) must be set; a non-zero slot is
 not enough.
+
+## Smart Load port controllers vs the manual (dynamic test)
+
+*Added in the controller pass. Method:* factory image, Modbus over the reachable
+register port (`ModbusDsp`). All settings go in as Modbus writes. The "physics"
+is re-seeded at the top of each control pass (`sub_080359b8`), since no USART2
+stream runs in the harness:
+
+| input | where |
+|---|---|
+| battery voltage | bank `+0x0a`, 0.01 V |
+| mode byte | bank `+0` (IR 0) |
+| PV power | `+0x94`/`+0x98`, 0.1 W |
+| port power | `+0x88` |
+| total output | `+0x64` |
+| record-fresh bits | `0x2000da3c` |
+| BMS SOC | `0x2000d7b0`, with online bit `0x2000d7c3` b0 |
+
+IR 77 / 153 / 232 / 583 / 597 were read back over Modbus. Two harness gaps had to be worked around:
+
+- Internal-flash programming (the settings save after an HR write) spins on
+  `FLASH_SR` BSY, so that register is modelled as "done".
+- Long runs can hit the docs/28 return-into-RAM crash (an exception taken inside
+  a Thumb IT block). The tests skip with that message when it happens. The factory-only tests
+`test_ac_couple_controller_and_ir153` and `test_smart_load_controller_and_ir232`
+pin the core of it.
+
+**AC Couple (`sub_08035724` → `d9c8` b6 → IR 77 b2), with HR 179 b11 set:**
+
+- **Voltage vs SOC follows HR 120 DischgCtrlType** (bits 4-5).
+  - Use Volt (0): battery voltage, truncated to 0.1 V, is compared with HR 222 / 223.
+    It latches on at **≤ start** (start 50.0 V: on at 50.09 V, off-state kept at
+    50.10 V) and off at **≥ end** (on at 53.99 V, off at 54.00 V). This needs the
+    tag-1 record fresh (`da3c` bit 2); with it stale the latch stays off.
+  - Use SOC (1): the BMS SOC is compared with HR 220 / 221. It is on at
+    **≤ start** (50 % on, 51 % off) and off at **≥ end** (89 % on, 90 % off). If
+    the BMS is offline the latch is cleared.
+- **State gate.** A latched start only engages in **Battery off-grid** (`0x40`).
+  It stays off in `0x00`, `0x04`, `0x08`, `0x0c`, `0x10`, `0x14`, `0x80`, `0x88`
+  and `0xc0`.
+- **Second engage path.** **HR 21 b15 (Export to Grid)** engages the port in
+  `0x04`, `0x10`, `0x11` and `0x19` whatever the SOC (95 % tested). It does not
+  engage in `0x0c`, `0x14` or `0x40`.
+- **No engage delay on the ARM.** The flag and IR 77 b2 follow on the next
+  control pass. There is no counter on the path; three passes always sufficed.
+  The engaged state leaves the ARM as `0x2000d810` b2, which is IR 597 b2 (set by
+  `sub_0801ae14` when `d9c8` b5 or b6 is set). That byte is sent as byte
+  `+0x13` of the DSP config push `sub_080273b4`. Read back: IR 597 is `0x07`
+  while engaged and `0x03` when not. If the manual's ~5-minute delay exists, it
+  is downstream (DSP or safety CPU); it is not on the ARM.
+- **IR 153 over Modbus:**
+
+  | bank `+0x88` | after | IR 153 | IR 583 | IR 77 |
+  |---|---|---|---|---|
+  | −55550 | 220 passes | 5554 (≈ 5555 W) | `0xEA4D` = −5555 (signed s32 ÷10) | `0x26` |
+  | −12345 | — | 1234 (÷10, truncated) | — | — |
+  | +55550 (outbound) | — | 0 | — | `0x24` |
+  | −12345, controller disengaged (55.0 V) | — | 0 | — | `0x20` |
+
+  The filter ramps from 0: 277 at pass 3, 4014 at 27, 5127 at 52, 5436 at 77.
+  IR 232 stays 0 throughout.
+
+**Smart Load (`sub_08035590` → `d9c8` b5 → IR 77 b4), with HR 179 b13 set:**
+
+- **Use Volt.** It latches on at **≥ start** (HR 213 54.0 V: 53.99 V off, 54.00 V
+  on) and off at **< end** (HR 214 48.0 V: 48.00 V still on, 47.99 V off).
+- **Use SOC.** It is on at ≥ HR 215 (89 % off, 90 % on) and off at < HR 216
+  (60 % on, 59 % off). If the BMS is offline it is off.
+- **PV gate**, evaluated every pass while latched: engaged only if
+  ⌊(Ppv1 + Ppv2) / 100 W⌋ > HR 217. With start 0.5 kW: 600 W on, 599 W / 500 W /
+  0 W off, and back on at 1000 W. **Off-grid states bypass the PV gate:** `0x40`
+  and `0x80` stay engaged at 0 W PV; `0x04`, `0x14` and `0xc0` do not.
+- **HR 179 b15 Grid Always On** engages the port in `0x04`, `0x10`, `0x11` and
+  `0x19` with the latch off; not in `0x14` or `0x40`.
+- **IR 232 over Modbus:**
+
+  | bank `+0x88` | total out (`+0x64`) | IR 232 | IR 77 |
+  |---|---|---|---|
+  | +12345 | 3000 W | 1234 | `0x38` (bit 3 set) |
+  | +55550 | 3000 W | 2999 | — |
+  | +55550 | 2000 W | 2000 (the cap) | — |
+  | −12345 (inbound) | — | 0 | `0x30` |
+
+  When PV drops to 0 W on-grid it disengages: IR 77 `0x20`, IR 232 0. IR 153
+  stays 0 throughout.
+
+**Both enables.** A Modbus write of HR 179 with b11 and b13 together is
+**refused** (validator `0x08021658`: `(v & 0x2800) == 0x2800` → exception 3), and
+the register is unchanged. Single-bit writes are accepted. If both are forced in
+RAM, each controller runs independently. In the AC conditions the AC side
+engaged (IR 77 `0x26`, IR 153 1174 after 60 passes); with outbound power, IR 153
+was 0. Only the Modbus path was tested; the HMI checkbox editor was not.
+
+**Against the manual (§13, pp.43-44; settings p.58 Fig 14.25, p.59 Fig 14.28):**
+
+| manual | firmware | verdict |
+|---|---|---|
+| AC coupling engages when SOC/voltage gets **below** the start value | engages at **≤** start, and voltage is compared after truncation to 0.1 V | boundary detail |
+| AC coupling stops once the battery is charged to the limit | the latch clears at ≥ end | matches |
+| about 5 min before AC coupling turns on | no delay on the ARM side | not reproduced (downstream if it exists) |
+| (not stated) | AC coupling only engages in Battery off-grid, or on-grid with Export to Grid on | gates the manual does not describe |
+| Smart Load on when PV **exceeds** Start PV power **and** SOC/voltage reaches start | latched on at ≥ start; PV must exceed start in 0.1 kW steps | matches |
+| Smart Load off at end SOC/voltage | off only **below** end (at end it stays on) | boundary detail |
+| Smart Load off when PV drops below Start PV power | matches on-grid | in off-grid `0x40`/`0x80` the PV gate is skipped |
+| Smart Load and AC coupled input are exclusive (warning) | enforced on the Modbus write path (exception 3) | matches; the HMI editor was not tested |
 
 ## Provenance & confidence
 
@@ -154,13 +260,15 @@ not enough.
 | Peps_port (IR 211) | name / unit | — | `Peps_port:` LOAD row 2, 1 W (`2222W`) | — | medium (HMI only) |
 | Pgrid_side (IR 212) | name / unit | — | `Pgrid_side:` LOAD row 3, 1 W (`3333W`) | — | medium (HMI only) |
 | Psmart (IR 232) | name / unit | — | `Psmart:` LOAD row 1, 1 W (`1111W`) | Smart Load port described (p.43) but no value label | medium (HMI only) |
+|  | sign / gating / cap | — | outbound (positive) part of the signed port power, non-zero only while Smart Load is engaged (IR 77 b4), capped at the total output (bank `+0x64`); read back over Modbus: +1234.5 W → 1234, +5555.0 W with 2000 W total → 2000, inbound → 0 | Smart Load switching rules (p.43) match the engage gate (see "Against the manual") | medium — not raised: the behaviour matches, but the manual has no `Psmart` / LOAD-tab definition, so HMI and manual do not agree on the *field* |
 | VgridL1N (IR 193) | name | — | `VgridL1N:` Data › Grid p1 | `VgridL1N` split-phase L1-N voltage (p.50, Fig 14.9) | high |
 |  | unit / scale | — | 0.1 V, 1 dp (`120.1V`) | V | high |
 | VgridL2N (IR 194) | name | — | `VgridL2N:` Data › Grid p1 | `VgridL2N` split-phase L2-N voltage (p.50, Fig 14.9) | high |
 |  | unit / scale | — | 0.1 V, 1 dp (`119.9V`) | V | high |
 | ACCouplePower (IR 153) | name | — (table ends at 152) | no text label: shown only in the home-screen AC-couple block (PV + grid-tie-inverter icon) drawn while IR 77 bit 2 (= HR 179 b11 ACCoupleEn ∧ engaged) is set; no Data row | AC coupling feeds an existing grid-tied PV inverter into the Smart Load port (p.43 §13.2; terminal "Smart Load/AC Coupling", p.30 Fig 10.5; port described p.18 Fig 8.1, p.20); enabled on DisCharge p3 (p.59, Fig 14.28) and in Monitor Center (p.70, Fig 16.4). The manual does not show where its power is displayed (Fig 14.2 p.44 has no such area) | medium (firmware trace + HMI render + manual's feature description; no document names the value) |
 |  | unit / scale | — | whole W, digits of slot ÷10 (`5555W` from slot 55550) = the getter's ÷10 | AC-coupled input up to 62.5 A (p.43) | medium (HMI only) |
-|  | sign / range | — | magnitude only: the slot is a u32 ≥ 0 (float→u32 clamps); inbound power only | — | medium (firmware trace) |
+|  | sign / range | — | magnitude only: the slot is a u32 ≥ 0 (float→u32 clamps); inbound power only. **Read back over Modbus:** port −5555.0 W → 5554, −1234.5 W → 1234, outbound or disengaged → 0 | — | medium (firmware trace + Modbus readback) |
+|  | gating | — | non-zero only while IR 77 b2 (AC Couple engaged); the engage rules match manual §13.2 with the exceptions listed in "Against the manual" above | AC coupling engages below start SOC/volt and stops at end (p.43) | medium — **not raised to high**: the gate's behaviour now matches the manual, but no document names or displays this value. The manual never shows the home-screen block (Fig 14.2), and the HMI shows the number without a label. A high rating would need the manual or protocol PDF to define an AC-couple power reading, or an HMI label |
 | IR 197-204 | name / unit | — | no Data row reads these slots | — | low (1 W ÷10 transform proven; meaning unknown) |
 | IR 174, 195, 196, 210, 213 | name / unit | — | — | — | low |
 | IR 233-235 | name / unit | — | no row (HMI `Eload_day/all` use computed sources, not these) | — | low — position after `EepsL2N_day` (`0x2000c994`, IR 134) and `EepsL2N_all` (`0x2000c9d2`, IR 137-138) suggests another 0.1 kWh counter; Esmart is a guess |
@@ -247,4 +355,10 @@ not enough.
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
-- No test yet. (The whole-surface sweep `test_regsweep.py` stops at IR 159.)
+- **IR 153, IR 232 (and IR 77 b1-b4, IR 583):** [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py)
+  `test_ac_couple_controller_and_ir153` (AC-couple threshold, state gate and
+  readback, HR 179 b11|b13 refusal) and `test_smart_load_controller_and_ir232`
+  (Smart Load threshold, PV gate, off-grid bypass, readback and total-output cap).
+  Both are factory-only oracles; our firmware does not serve these registers yet.
+- No test yet for IR 170, 174, 193-213, 233-235. (The whole-surface sweep
+  `test_regsweep.py` stops at IR 159.)

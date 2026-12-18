@@ -7,7 +7,7 @@ Column meanings, the confidence scale and what *traced* means are defined in
 [`provenance.md`](provenance.md). Firmware: ceaa-07xx (12000XP) and
 FAAB-1Bxx (18kPV); `—` in an 18kPV column = not yet assessed on 18kPV.
 
-467 fields. 12000XP: 167 traced (an HMI attribute backed by a
+467 fields. 12000XP: 169 traced (an HMI attribute backed by a
 firmware trace and rated high or very high).
 18kPV: 466 assessed, 171 traced (an LCD field backed by a
 firmware trace through the DWIN VP shadow; see provenance.md).
@@ -86,9 +86,9 @@ firmware trace through the DWIN VP shadow; see provenance.md).
 | IR 76 | (blank in PDF) | internal status bits | — | — | — | no | low | no | low (served from `0x20009828`; no LCD field) | firmware trace | [IR068_139-reserved-gaps](IR068_139-reserved-gaps.md) |
 | IR 77 bit 0 | ACInputType | AC input source (0 = Grid, 1 = Generator) | enum | 1 | 0 | yes | high | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | HMI trace | [IR077-ACInputType](IR077-ACInputType.md) |
 | IR 77 bit 1 | — | AC-couple power present (bit 2 ∧ IR 153 ≠ 0) | bool | — | — | no | medium | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | firmware trace | [IR077-ACInputType](IR077-ACInputType.md) |
-| IR 77 bit 2 | — | AC Couple active (HR 179 b11 ∧ controller engaged); gates the home-screen AC-couple block | bool | — | — | no | medium | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | HMI trace | [IR077-ACInputType](IR077-ACInputType.md) |
-| IR 77 bit 3 | — | Smart-load power present (bit 4 ∧ IR 232 ≠ 0) | bool | — | — | no | low | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | firmware trace | [IR077-ACInputType](IR077-ACInputType.md) |
-| IR 77 bit 4 | — | Smart Load active (HR 179 b13 ∧ engaged) | bool | — | — | no | low | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | firmware trace | [IR077-ACInputType](IR077-ACInputType.md) |
+| IR 77 bit 2 | — | AC Couple active (HR 179 b11 ∧ controller engaged); gates the home-screen AC-couple block | bool | — | — | yes | high | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | HMI trace | [IR077-ACInputType](IR077-ACInputType.md) |
+| IR 77 bit 3 | — | Smart-load power present (bit 4 ∧ IR 232 ≠ 0) | bool | — | — | no | low (dynamic firmware trace; no document) | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | firmware trace | [IR077-ACInputType](IR077-ACInputType.md) |
+| IR 77 bit 4 | — | Smart Load active (HR 179 b13 ∧ engaged) | bool | — | — | no | medium | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | firmware trace | [IR077-ACInputType](IR077-ACInputType.md) |
 | IR 77 bit 5 | — | always set by `sub_0801a678` (boot `0x20`) | bool | — | — | no | low | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | firmware trace | [IR077-ACInputType](IR077-ACInputType.md) |
 | IR 77 bits 6-15 | — | not traced | bitfield | — | — | no | low | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | firmware trace | [IR077-ACInputType](IR077-ACInputType.md) |
 | IR 78 | (blank in PDF) | not served (constant 0) | — | — | — | no | low | no | low (served from `0x2000982c`, `0x20009b3f`; no LCD field) | firmware trace | [IR068_139-reserved-gaps](IR068_139-reserved-gaps.md) |
@@ -404,7 +404,7 @@ firmware trace through the DWIN VP shadow; see provenance.md).
 | HR 179 b0 | ACCTDirection | AC CT direction reversed | enum | — | — | no | medium (PDF + drawer trace; field not on a 12000XP page) | yes | high (PDF + LCD Basic › `CT direction reversed` checkbox) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR176_180-power-caps-fans-FunctionEn2](HR176_180-power-caps-fans-FunctionEn2.md) |
 | HR 179 b1 | PVCTDirection | PV CT direction | enum | — | — | no | low | no | low (stored in `0x200089b6`; reaches only the raw VP `5154`, which no LCD field shows) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR176_180-power-caps-fans-FunctionEn2](HR176_180-power-caps-fans-FunctionEn2.md) |
 | HR 179 b10 | DischgOperatingMode | Discharge control by (0 SOC, 1 battery voltage) (18kPV) | enum | — | — | no | low (not in the 12000XP trace) | yes | high (LCD discharge page `Operating Mode`: `Use SOC %` / `Use Bat V`; 18kPV manual p.48) | 18kPV HMI trace + manual | [HR176_180-power-caps-fans-FunctionEn2](HR176_180-power-caps-fans-FunctionEn2.md) |
-| HR 179 b11 | ACCoupleEn | AC couple enable | bool | — | — | no | medium (drawer trace; only the clear state rendered) | yes | high (PDF + LCD Basic › `AC couple` checkbox; also the home-page AC-couple icon) | HMI trace | [HR176_180-power-caps-fans-FunctionEn2](HR176_180-power-caps-fans-FunctionEn2.md) |
+| HR 179 b11 | ACCoupleEn | AC couple enable | bool | — | — | yes | high | yes | high (PDF + LCD Basic › `AC couple` checkbox; also the home-page AC-couple icon) | HMI trace | [HR176_180-power-caps-fans-FunctionEn2](HR176_180-power-caps-fans-FunctionEn2.md) |
 | HR 179 b12 | PVArcEn | PV arc (AFCI) enable | bool | — | — | yes | high | yes | high (PDF + LCD Basic › `PV Arc` checkbox) | HMI trace | [HR176_180-power-caps-fans-FunctionEn2](HR176_180-power-caps-fans-FunctionEn2.md) |
 | HR 179 b13 | SmartLoadEn | Smart load enable | bool | — | — | yes | high | yes | high (PDF + LCD Basic › `Smart load` checkbox) | HMI trace | [HR176_180-power-caps-fans-FunctionEn2](HR176_180-power-caps-fans-FunctionEn2.md) |
 | HR 179 b14 | RSDDisable | Rapid shutdown **disable** (0 = RSD enabled) | bool | — | — | yes | high | yes | high (PDF + LCD Basic › `RSD disable` checkbox) | HMI trace | [HR176_180-power-caps-fans-FunctionEn2](HR176_180-power-caps-fans-FunctionEn2.md) |

@@ -34,12 +34,12 @@
 | IR 579, 580 | bank`+0x58, +0x56` | raw | USART2 bank words |
 | IR 581 | bank`+0xb0` | raw | USART2 bank word |
 | **IR 582** | `0x2000bb68` | raw | **ExitReason1** — Data › Other `ExitReason1:` reads the same RAM (ExitReason2 = IR 22) |
-| IR 583-585 | bank`+0x88, +0x8c, +0x90` | u32 ÷10 | USART2 bank 32-bit values |
+| IR 583-585 | bank`+0x88, +0x8c, +0x90` | u32 ÷10 | USART2 bank 32-bit values. **IR 583** = the signed Smart Load port power ÷10 → W (s16; inbound negative). Read back: bank −55550 → `0xEA4D` = −5555 ([IR153_235](IR153_235-beyond-spec.md#smart-load-port-controllers-vs-the-manual-dynamic-test)) |
 | IR 586-588 | bank`+0xa4, +0xa6, +0xa8` | raw | USART2 bank words |
 | IR 589 | `0x2000d18e` | byte | set at init from `sub_08012848` |
 | IR 590-593 | `0x2000d6f0, d6f4, d6fc, d700` | u32, transformed (probe `→ 0x001a`) | counters maintained by `sub_08017d24`; transform not decoded |
 | IR 594-596 | bank`+0xe2, +0xe0, +0xe1` | byte | bytes beside the parallel role/phase/num/addr bytes (`+0xdc..+0xdf`) |
-| IR 597 | `0x2000d810` | byte | ARM-local warning/status byte (`0x2000d808+8`) |
+| IR 597 | `0x2000d810` | byte | ARM-local warning/status byte (`0x2000d808+8`). **Bit 2** = Smart Load port engaged (Smart Load or AC Couple; `sub_0801ae14`), forwarded as byte `+0x13` of the DSP config push. Read back `0x07` while engaged, `0x03` when not |
 | IR 598 | `0x2000d9ca` | raw | also the second RAM read of IR 14 |
 
 ("bank" = USART2 safety-CPU bank `0x2000ce5c`, [`docs/33`](../../33-usart2-telemetry-bank.md);

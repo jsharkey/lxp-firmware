@@ -40,7 +40,7 @@ high 16 bits are served as HR 226, see [HR199_255](HR199_255-beyond-spec.md)):
 | 5 | TriptimeUnit | — | PDF only |
 | 6 | ActPowerCMDEn | — | PDF only |
 | 8 | — (beyond PDF) | `Generator Boost Enable:` (Charge p3) | drawer `sub_08008faa`; **rendered** |
-| 11 | — | `AC Couple Enable:` (DisCharge p3) | drawer `sub_0800a1c0`; rendered clear when the bit is clear. Runtime: gates IR 77 bit 2 and IR 153 AC-couple power ([IR153_235](IR153_235-beyond-spec.md#ir-153--ac-couple-power)) |
+| 11 | — | `AC Couple Enable:` (DisCharge p3) | drawer `sub_0800a1c0`; rendered ✓ when set and ☐ when clear. Writing it together with bit 13 is refused (exception 3, `0x08021658`). Runtime: gates IR 77 bit 2 and IR 153 AC-couple power ([IR153_235](IR153_235-beyond-spec.md#ir-153--ac-couple-power)) |
 | 12 | — | `PV Arc:` (Application p1) — AFCI enable | drawer `sub_08008976`; **rendered** |
 | 13 | — | `Smart Load Enable:` (DisCharge p2) | drawer `sub_08009f82`; **rendered** |
 | 14 | — | `RSD Enable:` (Application p1) — **inverted: bit set = RSD disabled** | drawer `sub_08008930` (`>>14 & 1 ^ 1`); editor `sub_08008900` sets the bit when the box is cleared; **rendered both ways** |
@@ -105,7 +105,7 @@ slope bit kept, so a 10 % written over Modbus or the HMI would not survive a reb
 | HR 179 b8 | GenBoostEn | Generator boost enable | bool | — | — | yes | high | no | low (stored in `0x200089b6`; reaches only the raw VP `5154`, which no LCD field shows) | HMI trace |
 | HR 179 b9 | ACChgOperatingMode | AC-charge control by (0 SOC, 1 battery voltage) (18kPV) | enum | — | — | no | low (not in the 12000XP trace) | yes | high (LCD AC-charge page `Operating Mode`: `Use SOC %` when 0, `Use Bat V` when 1; 18kPV manual p.47) | 18kPV HMI trace + manual |
 | HR 179 b10 | DischgOperatingMode | Discharge control by (0 SOC, 1 battery voltage) (18kPV) | enum | — | — | no | low (not in the 12000XP trace) | yes | high (LCD discharge page `Operating Mode`: `Use SOC %` / `Use Bat V`; 18kPV manual p.48) | 18kPV HMI trace + manual |
-| HR 179 b11 | ACCoupleEn | AC couple enable | bool | — | — | no | medium (drawer trace; only the clear state rendered) | yes | high (PDF + LCD Basic › `AC couple` checkbox; also the home-page AC-couple icon) | HMI trace |
+| HR 179 b11 | ACCoupleEn | AC couple enable | bool | — | — | yes | high | yes | high (PDF + LCD Basic › `AC couple` checkbox; also the home-page AC-couple icon) | HMI trace |
 | HR 179 b12 | PVArcEn | PV arc (AFCI) enable | bool | — | — | yes | high | yes | high (PDF + LCD Basic › `PV Arc` checkbox) | HMI trace |
 | HR 179 b13 | SmartLoadEn | Smart load enable | bool | — | — | yes | high | yes | high (PDF + LCD Basic › `Smart load` checkbox) | HMI trace |
 | HR 179 b14 | RSDDisable | Rapid shutdown **disable** (0 = RSD enabled) | bool | — | — | yes | high | yes | high (PDF + LCD Basic › `RSD disable` checkbox) | HMI trace |
@@ -148,6 +148,9 @@ Bits 8-15 have no name in the PDF — the names above are ours, from the HMI lab
   - `0x2000c880 = 0xA9` (HR 179 bits 8, 11, 13, 15) → `Generator Boost Enable: ✓`.
   - `0x2000c880 = 0x10` (bit 12 only) → Application p1 `PV Arc: ✓`, `RSD Enable: ✓`; `0x2000c880 = 0x40` (bit 14 only) → `PV Arc: ☐`, `RSD Enable: ☐` — bit 14 is an inverted (disable) flag.
   - Volt-mode DisCharge run with `0x2000c880 = 0xA0` (bits 13, 15) → `Smart Load Enable: ✓`, `Grid Always On: ✓`, `AC Couple Enable: ☐`.
+  - DisCharge p3 (navigated first, then `0x2000c880` set and the page redrawn): `0x08` (bit 11) → `AC Couple Enable: ✓`; `0x00` → `☐`. That matches manual p.59 Fig 14.28 (Disable | Enable). Seeding `c880` before navigating landed on the Other tab, a key-path quirk of the harness.
+  - **Write validator:** HR 179 with bits 11 and 13 both set is refused with exception 3 (`sub_0801f596` @`0x08021658`, `(v & 0x2800) == 0x2800`), and the register keeps its value. This is the firmware side of manual p.43's warning that Smart Load and an AC-coupled input can't share the port. Each bit alone is accepted.
+  - **Runtime (dynamic):** bit 11 enables the AC-couple controller (IR 77 b2, IR 153), and bit 13 the Smart Load controller (IR 77 b4, IR 232). Bit 15 (Grid Always On) engages the Smart Load port on-grid (`0x04/0x10/0x11/0x19`). See [the controller test](IR153_235-beyond-spec.md#smart-load-port-controllers-vs-the-manual-dynamic-test).
 
 ### 18kPV
 
@@ -197,4 +200,5 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 - **HR 178:** [`tests/test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) `test_fan_cfg_write_validator` — factory oracle: the per-byte 10-100 % write range, slope bit free, reject = exception 3 with nothing stored, and the byte → RAM placement (shared with HR 246/247). Factory-only: our firmware's write validator is not checked against it yet.
 - **HR 180 (and HR 179 bits 2/12):** [`tests/test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) `test_afci_uart4_poll_threshold_latch_and_clear`. Factory oracle checks: HR 180 reads 150 at boot; an arc of 151 latches IR 144 and 150 does not; a Modbus write cannot set HR 179 bit 12; HR 179 bit 2 clears the latch and self-clears. The HR 180 write range was probed by hand (above), not in a test.
+- **HR 179 bits 11/13 (and HR 120 bits 4-5, HR 213/214/217, HR 222/223 as controller inputs):** [`tests/test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) `test_ac_couple_controller_and_ir153` / `test_smart_load_controller_and_ir232`. They check the runtime effect of each enable, and that writing b11|b13 together is refused with the register unchanged.
 - HR 176, 177, 179 (other bits): **no test yet.** They are not in `wrsem_expected.py`, `SETTINGS_MAP`, or any contract.
