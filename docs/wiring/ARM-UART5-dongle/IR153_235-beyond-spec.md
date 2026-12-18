@@ -9,7 +9,7 @@
 
 | reg | name | unit | note |
 |---|---|---|---|
-| IR 153 | *power slot `0x2000d160`* | 1 W | power-block word with no HMI row; meaning not established |
+| IR 153 | *ACCouplePower* | 1 W | **AC-couple power**: power flowing *into* the inverter through the Smart Load port while AC Couple is on; 0 otherwise. Shown on the home screen's AC-couple block, no Data row ([below](#ir-153--ac-couple-power)) |
 | IR 170 | **Pload** (LOAD tab) | 1 W | load power as on Data › LOAD (≠ the Grid-tab `Pload`) |
 | IR 174 | *status bits `0x2000d0e8`* | bits | bit 15 set at boot, bit 8 = `0x2000d890` bit 18; meaning not established |
 | IR 193 | **VgridL1N** | 0.1 V | split-phase grid L1-N voltage |
@@ -39,10 +39,84 @@ All other IR 154-235 read a constant 0 (`reads=[]`).
   `+0x38/+0x3a`, `+0x34/+0x36` (IR 544-549) and `+0x44/+0x46` (IR 195/196). **This
   corrects `docs/33` §2**, which listed `+0x2c…+0x3e` as "not read by any register
   getter" — its sweep stopped at IR 159.
+- **IR 153 / IR 232** come from the **same signed measurement**: USART2 bank `+0x88`
+  (BE s32, 0.1 W, the Smart Load port power; tag-3 record, `sub_08025ab8` @`0x08025de8`;
+  also served unprocessed ÷10 as IR 583). The ARM splits it by sign: the inbound
+  (negative) part becomes IR 153 when AC Couple is active, and the outbound
+  (positive) part becomes IR 232 `Psmart` when Smart Load is engaged. Details in the
+  next section.
 - **IR 174** is `0x2000d0e4+4` (the struct IR 113 / IR 77 are served from): init
   `sub_080147ac` sets bit 15; `sub_0801ae14` copies `0x2000d890` bit 18 into bit 8.
 - The reply builder `sub_0801ef68` hands any input address outside 5000-5126 to the
   getter; we saw no upper bound check for func `0x04` there (black-box untested).
+
+## IR 153 — AC-couple power
+
+*New finding (this pass). This corrects the earlier "power slot, meaning not
+established" entry.*
+
+**Writer chain (static, ceaa-07xx; the dynamic checks are listed under Trace evidence):**
+
+1. **Source:** USART2 bank `0x2000ce5c+0x88` (`0x2000cee4`), a BE s32 from the
+   safety CPU's tag-3 record (`sub_08025ab8`, store @`0x08025dec`). This is the
+   Smart Load port's power in 0.1 W: positive means power flowing out to a smart
+   load, negative means power flowing in from an AC-coupled inverter.
+2. **AC-couple gate, [IR 77](IR077-ACInputType.md) bit 2** (`0x2000d0e6` bit 2, set in `sub_0801a678` at
+   `0x0801a86a-0x0801a89c`). It is set only when HR 179 bit 11 **ACCoupleEn**
+   (`0x2000c85c+0x23` bit 11) **and** `0x2000d9c8` bit 6 are both set. Bit 6 means
+   "AC couple engaged". The AC-couple controller `sub_08035724` sets it only while
+   ACCoupleEn is on, in one of two cases:
+   - the SOC/voltage hysteresis has latched *on* and the state (IR 0) is `0x40`
+     Battery off-grid. The hysteresis follows HR 120 DischgCtrlType: in volt mode
+     it uses battery voltage against HR 222/223 (`0x2000dbc5`); in SOC mode it
+     uses the BMS SOC against HR 220/221 (`0x2000dbc6`).
+   - HR 21 bit 15 (FeedInGridEn) is set and IR 0 is one of `0x04`, `0x10`, `0x11`
+     or `0x19`.
+3. **Filter:** `sub_08018d44` (`0x08018da0-0x08018e16`). When the gate is set and
+   bank `+0x88` is negative, `0x2000d9b0` (float) is updated as
+   `0.95·prev + 0.05·(−bank+0x88)`, a first-order low-pass. If the gate is clear or
+   the value is ≥ 0, it is forced to 0.
+4. **Slot:** `sub_0801a1f0` @`0x0801a3e8` stores `(u32)d9b0` into `0x2000d160`
+   (`0x2000d0e4+0x7c`). Negatives clamp to 0, so the slot is always a magnitude
+   ≥ 0. The IR getter serves it **÷10 → 1 W**.
+5. **Status flag:** right after that, `sub_0801a678` @`0x0801a8d2` sets **IR 77 bit 1**
+   when bit 2 is set and the slot is non-zero.
+
+The Smart Load direction mirrors this one. `0x2000d9b4` → `0x2000d164` (**IR 232
+Psmart**) is the filtered *positive* part of the same `+0x88`, gated by
+`0x2000d9c8` bit 5 (Smart Load engaged, set by `sub_08035590`). IR 77 bit 4 =
+HR 179 bit 13 SmartLoadEn ∧ `d9c8` bit 5, and bit 3 = bit 4 ∧ Psmart ≠ 0 (static
+only). The AC-couple float `d9b0` also feeds the per-state power-balance arithmetic
+in `sub_08018d44` (for states `0x40`, `0x04`, `0x88`).
+
+**Where the HMI shows it.** No Data tab row shows it: `hmi_data_trace.py` lists no
+row whose source is `0x2000d160`, and a read-watch over every Data tab and page saw
+no Data filler read it. The **home screen** does draw it, but only while IR 77 bit 2
+is set:
+
+- `sub_0800bb04` (gated on `d0e6` bit 2) draws an extra **AC-couple block**: a
+  PV-panel-plus-string-inverter icon with the slot's value printed in whole watts
+  and a down arrow toward the inverter. The arrow animates when the slot is
+  ≥ 501 (50.1 W). `sub_0800b1c8` moves the PV block aside to make room for it.
+  There is **no text label**, only the icon and the `NNNNW` value.
+- `sub_0800b51c` @`0x0800b704`: AC-couple power ≥ 50.1 W picks the same
+  inverter ↔ grid arrow frames as **Prec** (IR 17, power into the inverter from AC).
+
+The manual's home-screen figure (Fig 14.2, p.44) and its working-mode screens
+(Table 14.2, pp.46-47) show the normal layout only; they never show this block.
+
+**Why a 12000XP usually reads IR 153 = 0.** All of these must hold before it reads
+non-zero:
+
+- AC Couple Enable is on (HR 179 b11).
+- The controller has engaged it (SOC/volt below the HR 220-223 start threshold
+  while in Battery off-grid, or the FeedInGridEn case above).
+- Power is actually flowing *into* the Smart Load port (bank `+0x88` < 0).
+
+If any of these fails, the firmware writes 0. The manual also gives a delay of about
+5 minutes before AC coupling starts (p.43). Nothing is mis-detected. To see the
+block on the factory HMI, the gate (IR 77 bit 2) must be set; a non-zero slot is
+not enough.
 
 ## Provenance & confidence
 
@@ -55,7 +129,7 @@ All other IR 154-235 read a constant 0 (`reads=[]`).
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 153 | — | power slot d160 | W | 1 | 0 | no | low | — | — | firmware trace |
+| IR 153 | ACCouplePower | AC-couple power (into the Smart Load port, AC Couple active) | W | 1 | 0 | no | medium | — | — | HMI trace |
 | IR 170 | Pload (LOAD) | load power | W | 1 | 0 | no | medium | — | — | HMI trace |
 | IR 174 | — | status bits d0e8 | — | — | — | no | low | — | — | firmware trace |
 | IR 193 | VgridL1N | grid L1-N voltage | V | 0.1 | 1 | yes | high | — | — | HMI trace |
@@ -84,7 +158,10 @@ All other IR 154-235 read a constant 0 (`reads=[]`).
 |  | unit / scale | — | 0.1 V, 1 dp (`120.1V`) | V | high |
 | VgridL2N (IR 194) | name | — | `VgridL2N:` Data › Grid p1 | `VgridL2N` split-phase L2-N voltage (p.50, Fig 14.9) | high |
 |  | unit / scale | — | 0.1 V, 1 dp (`119.9V`) | V | high |
-| IR 153, 197-204 | name / unit | — | no Data row reads these slots | — | low (1 W ÷10 transform proven; meaning unknown) |
+| ACCouplePower (IR 153) | name | — (table ends at 152) | no text label: shown only in the home-screen AC-couple block (PV + grid-tie-inverter icon) drawn while IR 77 bit 2 (= HR 179 b11 ACCoupleEn ∧ engaged) is set; no Data row | AC coupling feeds an existing grid-tied PV inverter into the Smart Load port (p.43 §13.2; terminal "Smart Load/AC Coupling", p.30 Fig 10.5; port described p.18 Fig 8.1, p.20); enabled on DisCharge p3 (p.59, Fig 14.28) and in Monitor Center (p.70, Fig 16.4). The manual does not show where its power is displayed (Fig 14.2 p.44 has no such area) | medium (firmware trace + HMI render + manual's feature description; no document names the value) |
+|  | unit / scale | — | whole W, digits of slot ÷10 (`5555W` from slot 55550) = the getter's ÷10 | AC-coupled input up to 62.5 A (p.43) | medium (HMI only) |
+|  | sign / range | — | magnitude only: the slot is a u32 ≥ 0 (float→u32 clamps); inbound power only | — | medium (firmware trace) |
+| IR 197-204 | name / unit | — | no Data row reads these slots | — | low (1 W ÷10 transform proven; meaning unknown) |
 | IR 174, 195, 196, 210, 213 | name / unit | — | — | — | low |
 | IR 233-235 | name / unit | — | no row (HMI `Eload_day/all` use computed sources, not these) | — | low — position after `EepsL2N_day` (`0x2000c994`, IR 134) and `EepsL2N_all` (`0x2000c9d2`, IR 137-138) suggests another 0.1 kWh counter; Esmart is a guess |
 
@@ -98,7 +175,37 @@ All other IR 154-235 read a constant 0 (`reads=[]`).
   word; 210 `d178/2` (probe `→ 0x4430`). Every other IR 154-235: `reads=[]`.
 - **HMI end:** LOAD filler `sub_0800e470` reads `0x2000d164/d150/d158/d168` (rows
   Psmart, Peps_port, Pgrid_side, Pload; fmt 22, ÷10); Grid filler `sub_0800e1e0`
-  reads `0x2000ce88/ce8a` raw (VgridL1N/L2N; fmt 0).
+  reads `0x2000ce88/ce8a` raw (VgridL1N/L2N; fmt 0). Home-screen AC-couple block
+  `sub_0800bb04` (gated `ldrh [d0e4+2]; ubfx #2,#1`) prints `[d0e4+0x7c]` through
+  `sub_08005f48` + `W`, and animates the arrow at `≥ 0x1f5`; `sub_0800b51c`
+  `0x0800b704` tests `[+0x3c]` (Prec) or `[+0x7c]` `≥ 0x1f5` for the shared arrow.
+- **IR 153 writer (dynamic, 07 image):** a write-watch on `0x2000d104-0x2000d16f`
+  after the cached boot shows every power-block slot written by `sub_0801a1f0`
+  (IR 153's `d160` @`0x0801a3f0`, 182 passes in 20 M instructions). A read-watch while
+  walking all Data tabs/pages with the slot seeded saw `d160` read only by
+  `sub_0801a678` @`0x0801a8de` (the IR 77 bit 1 flag) and the overview
+  `sub_0800b51c` @`0x0800b70a`; no Data filler read it.
+- **IR 153 gate + source render (07 image; seeds re-applied at `0x0801a86a`, i.e.
+  before the gate is computed, so the firmware derives `d160` itself):**
+  - bank `+0x88 = −55550`, `c880 = 0x08` (HR 179 b11), `d9c8 = 0x40`, `d9b0 = 55550.0f`:
+    the firmware computes `d160 = 55550` and IR 77 (`d0e6`) `= 0x26` (bits 1, 2, 5).
+    The home screen shows the AC-couple block reading `5555W` with the Prec-direction
+    arrow.
+  - The same with `d9b0` starting from 0: the filter ramps up (`d160 = 54533` after
+    ~12 M instructions); the block reads `5169W` mid-ramp.
+  - `c880 = 0` (AC Couple off): `d160 = 0`, `d0e6 = 0x20`, normal home screen.
+  - `d9c8 = 0` (not engaged): `d160 = 0`, `d0e6 = 0x20`.
+  - bank `+0x88 = +55550` (outbound): `d160 = 0`, `d0e6 = 0x24` (gate set, power 0).
+  - Seeding `d160 = 55550` directly at `sub_0800b51c` entry, without the gate, gives
+    the same arrow frames as seeding `d120` (Prec), unlike idle or `d114` (Pinv);
+    no number is printed.
+- **Manual (12000XP, printed pages):** §13 Smart Port pp.43-44 (Smart Load and AC
+  Couple are mutually exclusive on the one port; the inverter must be in standby to
+  change the setting; about 5 min before AC coupling engages; up to 62.5 A
+  AC-coupled input alongside 24 kW of MPPT PV; an off-grid unit does not export the
+  coupled PV to the grid). Wiring: p.30 Fig 10.5 terminal A "Smart Load/AC
+  Coupling". LCD settings: DisCharge p3/3 p.59 Fig 14.28. Monitor Center: p.70
+  Fig 16.4. Display: Fig 14.2 p.44, no AC-couple area.
 - **Render check (07 image):** LOAD tab with the RAM re-seeded at filler entry
   (`d164=11110, d150=22220, d158=33330, d168=44440`) → `Psmart: 1111W`,
   `Peps_port: 2222W`, `Pgrid_side: 3333W`, `Pload: 4444W`. Grid tab with
@@ -112,6 +219,17 @@ All other IR 154-235 read a constant 0 (`reads=[]`).
   input register**; Data › LOAD `Pload` (`0x2000d168`) is **IR 170**. Downstream maps
   should name IR 170 "Load power (LOAD tab)" and not reuse the Grid-tab definition.
 - Signedness of the 1 W power slots is untested (only positive seeds rendered).
+  IR 153 is the exception: it is unsigned by construction (inbound magnitude only).
+- **IR 153 naming.** The protocol PDF stops at IR 152. Other ESPHome projects, and
+  later 18kPV protocol revisions, label IR 153 `Pac_couple` (AC-couple power). The
+  meaning matches what we traced on the 12000XP; the name *ACCouplePower* is ours.
+  On the 12000XP, "AC couple" means an AC-coupled PV inverter on the **Smart Load
+  port**. It is not a grid-side CT reading.
+- **IR 153 vs IR 232 vs IR 583.** All three come from one signed reading (bank
+  `+0x88`): IR 583 is the unfiltered signed value, IR 232 the filtered outbound
+  part (Smart Load engaged), and IR 153 the filtered inbound part (AC Couple
+  active). The firmware does not report both directions at once, because the two
+  features are mutually exclusive (manual p.43).
 - `docs/33` §2's "parsed but not mapped" list is stale for `+0x14, +0x16, +0x18, +0x26,
   +0x2a, +0x2c…+0x3e, +0x40/+0x42, +0x44/+0x46, +0x50/+0x52, +0x56/+0x58, +0x64…+0xa8,
   +0xb0, +0xc0` — these are served at IR 193-196 and in IR 521-598.

@@ -30,7 +30,7 @@ high 16 bits are served as HR 226, see [HR199_255](HR199_255-beyond-spec.md)):
 | 5 | TriptimeUnit | — | PDF only |
 | 6 | ActPowerCMDEn | — | PDF only |
 | 8 | — (beyond PDF) | `Generator Boost Enable:` (Charge p3) | drawer `sub_08008faa`; **rendered** |
-| 11 | — | `AC Couple Enable:` (DisCharge p3) | drawer `sub_0800a1c0`; rendered clear when the bit is clear |
+| 11 | — | `AC Couple Enable:` (DisCharge p3) | drawer `sub_0800a1c0`; rendered clear when the bit is clear. Runtime: gates IR 77 bit 2 and IR 153 AC-couple power ([IR153_235](IR153_235-beyond-spec.md#ir-153--ac-couple-power)) |
 | 12 | — | `PV Arc:` (Application p1) — AFCI enable | drawer `sub_08008976`; **rendered** |
 | 13 | — | `Smart Load Enable:` (DisCharge p2) | drawer `sub_08009f82`; **rendered** |
 | 14 | — | `RSD Enable:` (Application p1) — **inverted: bit set = RSD disabled** | drawer `sub_08008930` (`>>14 & 1 ^ 1`); editor `sub_08008900` sets the bit when the box is cleared; **rendered both ways** |

@@ -7,7 +7,7 @@ Column meanings, the confidence scale and what *traced* means are defined in
 [`provenance.md`](provenance.md). Firmware: ceaa-07xx (12000XP) and
 FAAB-1Bxx (18kPV); `—` in an 18kPV column = not yet assessed on 18kPV.
 
-445 fields. 12000XP: 166 traced (an HMI attribute backed by a
+450 fields. 12000XP: 166 traced (an HMI attribute backed by a
 firmware trace and rated high or very high).
 18kPV: 37 assessed, 23 traced (an LCD field backed by a
 firmware trace through the DWIN VP shadow; see provenance.md).
@@ -85,7 +85,12 @@ firmware trace through the DWIN VP shadow; see provenance.md).
 | IR 75 | uwAutoTestTripTime | measured trip time | ms | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR071_075-AutoTest](IR071_075-AutoTest.md) |
 | IR 76 | (blank in PDF) | internal status bits | — | — | — | no | low | — | — | firmware trace | [IR068_139-reserved-gaps](IR068_139-reserved-gaps.md) |
 | IR 77 bit 0 | ACInputType | AC input source (0 = Grid, 1 = Generator) | enum | 1 | 0 | yes | high | — | — | HMI trace | [IR077-ACInputType](IR077-ACInputType.md) |
-| IR 77 bits 1-15 | — | undocumented status flags (bit 2 PV-display gate; bit 5 set at boot) | bitfield | — | — | no | low | — | — | firmware trace | [IR077-ACInputType](IR077-ACInputType.md) |
+| IR 77 bit 1 | — | AC-couple power present (bit 2 ∧ IR 153 ≠ 0) | bool | — | — | no | medium | — | — | firmware trace | [IR077-ACInputType](IR077-ACInputType.md) |
+| IR 77 bit 2 | — | AC Couple active (HR 179 b11 ∧ controller engaged); gates the home-screen AC-couple block | bool | — | — | no | medium | — | — | HMI trace | [IR077-ACInputType](IR077-ACInputType.md) |
+| IR 77 bit 3 | — | Smart-load power present (bit 4 ∧ IR 232 ≠ 0) | bool | — | — | no | low | — | — | firmware trace | [IR077-ACInputType](IR077-ACInputType.md) |
+| IR 77 bit 4 | — | Smart Load active (HR 179 b13 ∧ engaged) | bool | — | — | no | low | — | — | firmware trace | [IR077-ACInputType](IR077-ACInputType.md) |
+| IR 77 bit 5 | — | always set by `sub_0801a678` (boot `0x20`) | bool | — | — | no | low | — | — | firmware trace | [IR077-ACInputType](IR077-ACInputType.md) |
+| IR 77 bits 6-15 | — | not traced | bitfield | — | — | no | low | — | — | firmware trace | [IR077-ACInputType](IR077-ACInputType.md) |
 | IR 78 | (blank in PDF) | not served (constant 0) | — | — | — | no | low | — | — | firmware trace | [IR068_139-reserved-gaps](IR068_139-reserved-gaps.md) |
 | IR 79 | (blank in PDF) | BMS pack-group count (low byte) + valid (bit 8) | — | 1 | 0 | no | low | — | — | firmware trace | [IR068_139-reserved-gaps](IR068_139-reserved-gaps.md) |
 | IR 80 | (blank in PDF) | battery type / lithium brand echo (packed) | — | — | — | no | low | — | — | firmware trace | [IR068_139-reserved-gaps](IR068_139-reserved-gaps.md) |
@@ -150,7 +155,7 @@ firmware trace through the DWIN VP shadow; see provenance.md).
 | IR 144 b4-7 | AFCIFlag.SelfTestResultCH1-4 | AFCI self-test fail CH1..CH4 | — | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf (never set on ceaa-07xx) | [IR140_152-AFCI](IR140_152-AFCI.md) |
 | IR 145-148 | AFCI_ArcCH1-4 | real-time arc level CH1..CH4 | raw | 1 | 0 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR140_152-AFCI](IR140_152-AFCI.md) |
 | IR 149-152 | AFCI_MaxArcCH1-4 | max arc level CH1..CH4 | raw | 1 | 0 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR140_152-AFCI](IR140_152-AFCI.md) |
-| IR 153 | — | power slot d160 | W | 1 | 0 | no | low | — | — | firmware trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
+| IR 153 | ACCouplePower | AC-couple power (into the Smart Load port, AC Couple active) | W | 1 | 0 | no | medium | — | — | HMI trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
 | IR 170 | Pload (LOAD) | load power | W | 1 | 0 | no | medium | — | — | HMI trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
 | IR 174 | — | status bits d0e8 | — | — | — | no | low | — | — | firmware trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
 | IR 193 | VgridL1N | grid L1-N voltage | V | 0.1 | 1 | yes | high | — | — | HMI trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |

@@ -145,7 +145,7 @@ getter returns a constant for that register.
 | 144 | AFCIFlag | bits | latched arc flags; clear via HR 179 bit 2 | [→](IR140_152-AFCI.md) |
 | 145-148 | AFCI_ArcCH1-4 | — | real-time arc | [→](IR140_152-AFCI.md) |
 | 149-152 | AFCI_MaxArcCH1-4 | — | max arc | [→](IR140_152-AFCI.md) |
-| 153-235 | *(beyond the PDF)* | various | served on ceaa-07xx: grid legs IR 193/194, LOAD tab IR 170/211/212/232, … | [→](IR153_235-beyond-spec.md) |
+| 153-235 | *(beyond the PDF)* | various | served on ceaa-07xx: AC-couple power IR 153, grid legs IR 193/194, LOAD tab IR 170/211/212/232, … | [→](IR153_235-beyond-spec.md) |
 | 521-598 | *(beyond the PDF)* | various | extended block (e.g. IR 554 VbusN, IR 582 ExitReason1) | [→](IR521_598-extended-block.md) |
 | **5000-5126** | **per-pack battery bank** | — | **undocumented**; CAN-`0x4xx`-fed, **dormant across the EG4 battery line (3 models checked)** | [→](IR5000_5126-perpack.md) |
 

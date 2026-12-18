@@ -20,9 +20,18 @@ describes: `sub_0801a678` sets/clears it from the safety-bank status words
 (`BANK+0xbc` bits 29-30 if non-zero: value 1 → grid, 2/3 → generator; otherwise
 `+0xbc` bit 20 or `+0xb8` bits 5+19 → grid, `+0xbc` bit 31 or `+0xb8` bits 29+30 →
 generator), and the overview draws the generator icon + generator V/F when it is set.
-Bit 2 is set from config `0x2000c85c+0x23` bit 11 AND `0x2000d9c8` bit 6 and gates
-the PV block on the overview (meaning open). Bit 5 (the `0x20` boot value) has not
-been traced. **Still open:** a live grid/generator input to drive bit 0 end-to-end
+**Bit 2 = AC Couple active.** It is set from config `0x2000c85c+0x23` bit 11 (HR 179
+b11 ACCoupleEn) AND `0x2000d9c8` bit 6 (the AC-couple controller `sub_08035724` has
+engaged). While it is set, the home screen draws the AC-couple block (`sub_0800bb04`:
+an AC-coupled-PV icon plus the [IR 153](IR153_235-beyond-spec.md#ir-153--ac-couple-power)
+value) and `sub_0800b1c8` moves the PV block aside. **Bit 1** = bit 2 AND IR 153's
+slot `0x2000d160` ≠ 0 (`0x0801a8d2`). **Bit 4** = HR 179 b13 SmartLoadEn AND
+`0x2000d9c8` bit 5 (Smart Load engaged); **bit 3** = bit 4 AND IR 232's slot
+`0x2000d164` ≠ 0 (bits 3/4 static only). **Bit 5** is set on every pass at
+`0x0801a922`, which is the `0x20` boot value. Rendered: with AC Couple on and
+engaged and inbound smart-port power, IR 77 reads `0x26`; with AC Couple off it
+reads `0x20`; engaged with zero inbound power, `0x24`. Full chain in
+[IR153_235](IR153_235-beyond-spec.md#ir-153--ac-couple-power). **Still open:** a live grid/generator input to drive bit 0 end-to-end
 through USART2 (the bits above name the frame fields to feed).
 
 ## Provenance & confidence
@@ -34,7 +43,12 @@ through USART2 (the bits above name the frame fields to feed).
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
 | IR 77 bit 0 | ACInputType | AC input source (0 = Grid, 1 = Generator) | enum | 1 | 0 | yes | high | — | — | HMI trace |
-| IR 77 bits 1-15 | — | undocumented status flags (bit 2 PV-display gate; bit 5 set at boot) | bitfield | — | — | no | low | — | — | firmware trace |
+| IR 77 bit 1 | — | AC-couple power present (bit 2 ∧ IR 153 ≠ 0) | bool | — | — | no | medium | — | — | firmware trace |
+| IR 77 bit 2 | — | AC Couple active (HR 179 b11 ∧ controller engaged); gates the home-screen AC-couple block | bool | — | — | no | medium | — | — | HMI trace |
+| IR 77 bit 3 | — | Smart-load power present (bit 4 ∧ IR 232 ≠ 0) | bool | — | — | no | low | — | — | firmware trace |
+| IR 77 bit 4 | — | Smart Load active (HR 179 b13 ∧ engaged) | bool | — | — | no | low | — | — | firmware trace |
+| IR 77 bit 5 | — | always set by `sub_0801a678` (boot `0x20`) | bool | — | — | no | low | — | — | firmware trace |
+| IR 77 bits 6-15 | — | not traced | bitfield | — | — | no | low | — | — | firmware trace |
 
 ### Per-source detail
 
@@ -48,6 +62,7 @@ through USART2 (the bits above name the frame fields to feed).
 
 - **Modbus end:** IR getter `sub_0801deec` case 77 reads `0x2000d0e6` raw (probe `0x1234 → 0x1234`).
 - **Writer:** `sub_0801a678` (`0x0801a7ea…0x0801a868`) sets/clears bit 0 from `BANK+0xbc`/`+0xb8` (bank `0x2000ce5c`), sets bit 2 at `0x0801a88a`.
+- **Bits 1/2/5 (dynamic, 07 image; seeds re-applied at `0x0801a86a`):** bank `+0x88 = −55550`, `c880 = 0x08`, `d9c8 = 0x40` → `d0e6 = 0x26` and the home screen draws the AC-couple block (`5555W`); `c880 = 0` or `d9c8 = 0` → `0x20`; bank `+0x88 = +55550` → `0x24`.
 - **HMI end:** overview `sub_0800b51c` at `0x0800b582`: `ldrb [d0e4+2]; lsls #31; bmi` → generator branch (`+0x62` freq, `+0x28` voltage, generator icon) else grid branch (`+0x5e`, `+0x20`, pylon). `sub_0800b1c8` / `sub_0800bb04` test bit 2.
 - **Render check** (seed injected at draw entry): `0x2000d0e6 = 0` → pylon, `60.1Hz 240.5V`; `= 1` → generator icon, `59.9Hz 237.8V` (seeds `ceba=6005`, `ce7c=2405`, `cebe=5987`, `ce84=2378`).
 
