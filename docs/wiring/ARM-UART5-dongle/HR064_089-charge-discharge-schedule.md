@@ -16,9 +16,12 @@ Three parallel features, each = **PowerCMD % + SOCLimit % + three time windows**
 **On the 12000XP (ceaa-07xx) only HR 64-66, 68-73 and 75 are served**; HR 67, 74 and
 76-89 read a constant 0 (getter `reads=[]`) and reject writes — so the
 charge-priority and forced-discharge schedules are **absent** on this image, not
-merely untraced. **Correction (2026-12 provenance pass):** HR 75 is *not* a
-charge-priority SOC limit here — it serves bits 16-23 of the word at `0x2000cdd4`
-(boot 101), one of two "System Charge SOC Limit" copies; see Provenance below.
+merely untraced. **Correction (2026-12 provenance pass):** HR 75 serves bits 16-23 of the word at
+`0x2000cdd4` (boot 101), which the HMI renders as Settings › Application p2
+`PVChg First Stop SOC` (the low half-word is HR 201 `PVChg First Stop Volt`; see
+[`HR199_255`](HR199_255-beyond-spec.md)). It is not the Charge p1 `System Charge
+SOC Limit` (that is HR 227). PV-charge-first is the PDF's charge-priority
+("ChgFirst") mode, so the PDF name fits; see Provenance below.
 
 ## Side-effects of writing
 
@@ -80,7 +83,7 @@ would settle it.
 | HR 73 lo | ACChgEndHour2 | AC charge P3 end hour | h | 1 | 0 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 73 hi | ACChgEndMinute2 | AC charge P3 end minute | min | 1 | 0 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 74 | ChgFirstPowerCMD | charge-priority power percent (not served) | % | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 75 | ChgFirstSOCLimit | PDF: charge-priority SOC limit; 12000XP: system-charge SOC-limit copy | % | 1 | 0 | no | conflict | firmware trace |
+| HR 75 | ChgFirstSOCLimit | PV-charge-first stop SOC (HMI `PVChg First Stop SOC`); 101 = disabled | % | 1 | 0 | no | medium (HMI render + PDF name; manual silent) | HMI trace |
 | HR 76-81 | ChgFirstStart/End{Hour,Minute}{,1,2} | charge-priority windows (not served) | h / min | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 82 | ForcedDischgPowerCMD | forced-discharge power percent (not served) | % | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 83 | ForcedDischgSOCLimit | forced-discharge SOC limit (not served) | % | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
@@ -104,7 +107,7 @@ Packing for every window register (68-73, and per the PDF 76-81 / 84-89): **low 
 | ACChgStart2 (HR 72) | name / unit | `ACChgStartHour2/Minute2` (p.18) | `P3 Start:` — seeded `0x0505` → `05:05` | period 3 (p.56) | very high |
 | ACChgEnd2 (HR 73) | name / unit | `ACChgEndHour2/Minute2` (p.18) | P3 `End:` — editor `sub_08008be4` reads `0x2000c8a0`; not rendered (as HR 69) | period 3 end (p.56, p.69) | medium |
 | ChgFirstPowerCMD (HR 74) | all | %, 0-100 (p.18) | — | not on the LCD | low: **reads constant 0 on ceaa-07xx**, writes rejected |
-| ChgFirstSOCLimit (HR 75) | name | charge-priority SOC limit, % 0-100 (p.18) | getter serves `(word@0x2000cdd4 >> 16) & 0xff`, boot **101**; its sibling low half-word (HR 201, boot 595) and the HMI editors `sub_08009b80/ba8` (volt, 40.0-59.5 V) and `sub_08009bd8/c04` (SOC, max 101) form a *System Charge Volt/SOC Limit* pair. The **Charge p1 field renders the other copy** (`0x2000cddc` = HR 228/227): seeding both, p1 showed the cddc values. Which screen (if any) shows the cdd4 copy was not found | p1 "System Charge SOC Limit" is not in the manual (older revision; listed only as 07-series feature #6 Quick Charge in docs/11) | **conflict** (PDF meaning vs firmware storage) |
+| ChgFirstSOCLimit (HR 75) | name | charge-priority SOC limit, % 0-100 (p.18) | getter serves `(word@0x2000cdd4 >> 16) & 0xff`, boot **101**; its sibling low half-word (HR 201, boot 595) and the HMI editors `sub_08009b80/ba8` (volt, 40.0-59.5 V) and `sub_08009bd8/c04` (SOC, max 101) form a *System Charge Volt/SOC Limit* pair. The **Charge p1 field renders the other copy** (`0x2000cddc` = HR 228/227): seeding both, p1 showed the cddc values. The cdd4 word is rendered on **Application p2**: seeding `0x2000cdd4 = (88<<16)\|567` showed `PVChg First Stop Volt:56.7V`, `PVChg First Stop SOC: 88%` (hr-new render, see HR199_255) | p1 "System Charge SOC Limit" is not in the manual (older revision; listed only as 07-series feature #6 Quick Charge in docs/11) | **medium** (HMI + PDF agree; manual silent) |
 |  | range | 0-100 | editor max 101 | — | conflict: factory accepts 101 and rejects 0 (T24 sweep) — consistent with a 1-101 % SOC-limit byte, not the PDF's 0-100 |
 | ChgFirst windows (HR 76-81), ForcedDischg* (HR 82-89) | all | names/units as in the summary (p.18-19) | — | not on the LCD (the 12000XP has no charge-priority / forced-discharge menu) | low: **read constant 0 on ceaa-07xx**; writes rejected (82/83 exception 2) or not stored |
 
@@ -133,7 +136,7 @@ Rating of the enum: values 0, 1, 2, 4, 5 **very high/high** (rendered text = man
 
 - PDF `ACChgStart/End…` vs HMI `P1/P2/P3 Start/End` under `AC Charge Time:` vs manual "time period 1-3" — PDF index 0/1/2 suffix (none, `1`, `2`) = HMI P1/P2/P3.
 - HMI `According to Bat Volt` vs manual "According to Bat Voltage"; HMI `Battery SOC  and Time` (double space) vs manual "Battery SOC and Time".
-- **HR 75 conflict:** PDF calls it the charge-priority SOC limit; on ceaa-07xx it is the upper byte of a System-Charge-Limit word whose editor allows 101 %. Downstream maps should not label HR 75 "ChgFirstSOCLimit" for the 12000XP without this caveat.
+- **HR 75:** PDF `ChgFirstSOCLimit` (charge-priority SOC limit, 0-100) vs HMI `PVChg First Stop SOC` (Application p2, editor max 101 = disabled sentinel). Same meaning, different wording and range; not in the manual (older revision). Not the Charge p1 `System Charge SOC Limit` (HR 227).
 - Manual §14.7 (p.55) still shows `Lead-Acid Floating Voltage` on Charge p1 and no System Charge limits, page count "x / 3" — the factory 07 image has 4 Charge pages; the manual predates it.
 
 ## Test coverage

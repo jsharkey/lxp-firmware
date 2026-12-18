@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Aggregate the per-register provenance Summary tables into one field table.
+
+Every per-register file in docs/wiring/ARM-UART5-dongle/ carries a
+"### Summary (for downstream register maps)" table with the columns
+
+    reg | field | name | unit | scale | decimals | traced | confidence | metadata source
+
+(see provenance.md).  This tool reads them all and writes fields.md: one row per
+field, sorted IR then HR by register, each linked back to the file that owns it.
+It is the hand-off for downstream register maps (e.g. the lxp-esphome TSVs).
+
+    python3 tools/dongle_fields.py            # regenerate fields.md
+    python3 tools/dongle_fields.py --check    # fail if fields.md is stale or a
+                                              # Summary row is malformed
+"""
+import glob
+import os
+import re
+import sys
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+DIR = os.path.join(ROOT, "docs", "wiring", "ARM-UART5-dongle")
+OUT = os.path.join(DIR, "fields.md")
+COLS = ["reg", "field", "name", "unit", "scale", "decimals", "traced",
+        "confidence", "metadata source"]
+
+
+def split_row(line):
+    # split on unescaped pipes; keep "\|" inside cells
+    cells = re.split(r"(?<!\\)\|", line.strip())
+    return [c.strip() for c in cells[1:-1]]
+
+
+def reg_key(reg):
+    m = re.search(r"\b(IR|HR) (\d+)", reg)
+    if not m:
+        m2 = re.search(r"(\d+)", reg)
+        return (2, int(m2.group(1)) if m2 else 99999, reg)
+    return (0 if m.group(1) == "IR" else 1, int(m.group(2)), reg)
+
+
+def collect():
+    rows, errors = [], []
+    for path in sorted(glob.glob(os.path.join(DIR, "[IH]R*.md"))):
+        f = os.path.basename(path)
+        text = open(path, encoding="utf-8").read()
+        m = re.search(r"### Summary[^\n]*\n(.*?)(?=\n### |\n## |\Z)", text, re.S)
+        if not m:
+            errors.append(f"{f}: no '### Summary' table")
+            continue
+        lines = [l for l in m.group(1).splitlines() if l.startswith("|")]
+        if not lines or [c.lower() for c in split_row(lines[0])] != COLS:
+            errors.append(f"{f}: Summary header is not the provenance.md column set")
+            continue
+        for l in lines[2:]:
+            cells = split_row(l)
+            if len(cells) != len(COLS):
+                errors.append(f"{f}: {len(cells)} cells: {l[:70]}")
+                continue
+            if re.search(r"\b[A-Z]+_\d+\b", cells[6] + cells[7]):
+                errors.append(f"{f}: placeholder left in row: {l[:70]}")
+            rows.append((reg_key(cells[0]), cells, f))
+    rows.sort(key=lambda r: r[0])
+    return rows, errors
+
+
+def render(rows):
+    traced = sum(1 for _, c, _ in rows if c[6].lower().startswith("yes"))
+    out = [
+        "# Dongle register fields — combined provenance table",
+        "",
+        "**Generated** by [`tools/dongle_fields.py`](../../../tools/dongle_fields.py)",
+        "from the `### Summary` table of every per-register file in this directory —",
+        "do not edit by hand; edit the owning file (last column) and regenerate.",
+        "Column meanings, the confidence scale and what *traced* means are defined in",
+        "[`provenance.md`](provenance.md). Firmware: ceaa-07xx (12000XP).",
+        "",
+        f"{len(rows)} fields; {traced} traced (an HMI attribute backed by a firmware",
+        "trace and rated high or very high).",
+        "",
+        "| " + " | ".join(COLS) + " | file |",
+        "|" + "---|" * (len(COLS) + 1),
+    ]
+    for _, c, f in rows:
+        out.append("| " + " | ".join(c) + f" | [{f[:-3]}]({f}) |")
+    return "\n".join(out) + "\n"
+
+
+def main():
+    rows, errors = collect()
+    for e in errors:
+        print("error:", e, file=sys.stderr)
+    text = render(rows)
+    if "--check" in sys.argv:
+        cur = open(OUT, encoding="utf-8").read() if os.path.exists(OUT) else ""
+        if cur != text:
+            print("error: fields.md is stale; run tools/dongle_fields.py", file=sys.stderr)
+            errors.append("stale")
+        sys.exit(1 if errors else 0)
+    open(OUT, "w", encoding="utf-8").write(text)
+    print(f"wrote {os.path.relpath(OUT, ROOT)}: {len(rows)} fields")
+    sys.exit(1 if errors else 0)
+
+
+if __name__ == "__main__":
+    main()

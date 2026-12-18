@@ -35,6 +35,7 @@ deps with `pip install capstone pyelftools`.
 | `reg_ram_trace.py` | **dongle register → RAM source**: calls the factory IR/HR getters per register in the emulator, lists the RAM each reads and the transform (probe) — the Modbus end of a register trace (`docs/wiring/ARM-UART5-dongle/provenance.md`) |
 | `hmi_data_trace.py` | **factory Data-menu field map**: every Data-tab row (label, format code → unit/decimals, source RAM, transform), from the RAM tables + filler functions — the HMI end of an input-register trace |
 | `hmi_trace.py` | **seed-and-render** on the factory HMI: seed RAM, drive the real menus by key path, save the screen (`shot`), or walk tabs/pages (`crawl`) — proves a register ⇄ on-screen field link |
+| `dongle_fields.py` | collects every `### Summary` provenance table in `docs/wiring/ARM-UART5-dongle/` into the generated [`fields.md`](../docs/wiring/ARM-UART5-dongle/fields.md) (one row per field: name, unit, scale, decimals, traced, confidence, source); `--check` fails if it is stale or a row is malformed |
 
 Dynamic analysis example (validate + call a function):
 
