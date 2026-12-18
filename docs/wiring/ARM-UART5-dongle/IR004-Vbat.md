@@ -28,13 +28,13 @@ in lithium mode the block is reloaded from a 20-byte default image (`0x2000d7c4`
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 4 | Vbat | Battery voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 4 | Vbat | Battery voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Vbat`, 0.1 V) | HMI trace |
 
 ### Per-source detail
 
@@ -49,6 +49,14 @@ in lithium mode the block is reloaded from a 20-byte default image (`0x2000d7c4`
 - **Modbus end:** `sub_0801deec` case 4 (`0x0801e4e4`) = `ldrh [0x2000d7b2]`, raw (probe `0x1234 → 0x1234`).
 - **HMI end:** Battery-tab filler `sub_0800ded2` copies `0x2000d7b2` raw into row `Vbat:` (fmt 0 = 0.1 V). Overview battery block `sub_0800af68` prints it via the digit helper as `NN.N` + `V` (`0x0800b0b8`), and on lead-acid also uses it for the gauge level (thresholds 46.9/48.1/49.3/50.5 V → 20/40/60/80/100 %, `0x0800b060`).
 - **Render check** (seeding at draw-function entry, since `fn_FreedWON` rewrites the block): lithium, `0x2000d7b2 = 532` → `Vbat: 53.2V` (Data › Battery) and `87% 53.2V` (overview); lead-acid seed → overview `53.2V` with no SOC text.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 4 5`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
+|---|---|---|---|
+| IR 4 | u16 `0x200099e0` | `5013` | Data › Battery (p13) `Vbat`, u16 3.1 digits `V`; home (p8) 4.1 `V` |
 
 ### Terminology / discrepancies
 

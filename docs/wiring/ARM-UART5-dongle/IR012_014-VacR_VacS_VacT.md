@@ -32,15 +32,15 @@ offset `BANK+0x28` is also read for generator voltage (IR 121).
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 12 | VacR | Grid voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| IR 13 | VacS | **Generator voltage** on 12000XP (PDF: S-phase mains voltage) | V | 0.1 | 1 | yes | conflict (name); very high (unit) | — | — | HMI trace |
-| IR 14 | VacT | T-phase mains voltage (PDF) — **status/flags word** on 12000XP | — | 1 | 0 | no | conflict | — | — | firmware trace (PDF name/unit not applicable) |
+| IR 12 | VacR | Grid voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Vgrid`, 0.1 V) | HMI trace |
+| IR 13 | VacS | **Generator voltage** on 12000XP (PDF: S-phase mains voltage) | V | 0.1 | 1 | yes | conflict (name); very high (unit) | no | low (served from bytes `0x20009b27/28`; no LCD field) | HMI trace |
+| IR 14 | VacT | T-phase mains voltage (PDF) — **status/flags word** on 12000XP | — | 1 | 0 | no | conflict | yes | conflict (LCD: `Grid OnOff Cnt`, a counter; PDF: VacT) | firmware trace (PDF name/unit not applicable) |
 
 ### Per-source detail
 
@@ -59,6 +59,18 @@ offset `BANK+0x28` is also read for generator voltage (IR 121).
 - **HMI end:** Grid-tab table (filler `sub_0800e1e0`): `Vgrid:` ← `0x2000ce7c`, `Vgen:` ← `0x2000ce84`, `VgridL1N:`/`VgridL2N:` ← `0x2000ce88`/`ce8a` (IR 193/194, not IR 13), all raw, fmt 0 (0.1 V). Overview area 6 `sub_0800b51c`: if `0x2000d0e6` (IR 77) bit 0 clear → prints `+0x20` as `ddd.dV` with the grid icon; if set → prints `+0x28` with the generator icon.
 - **`BANK+0xb6` usage:** `sub_08035050` (gen-charge stop gate) tests `ubfx #11` on it at `0x080350be`/`0x080351c0` — flag semantics, not a measurement.
 - **Render check** (seeds injected at draw-function entry, since telemetry is recomputed): `ce7c=2405`, `ce84=2378`, `ce88=1201`, `ce8a=1204` → Data › Grid `Vgrid: 240.5V`, `Vgen: 237.8V`, `VgridL1N: 120.1V`, `VgridL2N: 120.4V`; overview `240.5V` (IR 77=0, pylon icon) and `237.8V` (IR 77=1, generator icon).
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 12 15`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
+|---|---|---|---|
+| IR 12 | u16 `0x200099ee` | `5032` | Data › Grid (p14) `Vgrid`, u16 4.1 digits `V` |
+| IR 13 | bytes `0x20009b27`, `0x20009b28` | — | — |
+| IR 14 | u16 `0x20009a34` | `5081` | Data › Other (p16) `OCP/Grid OnOff Cnt`, **second** value (x 436; the first, VP `5080`, is the OCP count), u16 5.0 |
+
+On the 18kPV, IR 14 is a grid on/off event counter. The PDF calls it the T-phase voltage, and on the 12000XP it is a status/flags word.
 
 ### Terminology / discrepancies
 

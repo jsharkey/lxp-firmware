@@ -34,14 +34,14 @@ ARM reads the battery directly, not via the DSP or safety CPU.
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 5 low byte | SOC | State of charge | % | 1 | 0 | yes | very high | — | — | HMI trace |
-| IR 5 high byte | SOH | State of health | % | 1 | 0 | yes | very high (lithium); medium otherwise — see detail | — | — | HMI trace |
+| IR 5 low byte | SOC | State of charge | % | 1 | 0 | yes | very high | yes | high (PDF + LCD `SOC/SOH`, first value, %) | HMI trace |
+| IR 5 high byte | SOH | State of health | % | 1 | 0 | yes | very high (lithium); medium otherwise — see detail | yes | high (PDF + LCD `SOC/SOH`, second value, %) | HMI trace |
 
 ### Per-source detail
 
@@ -59,6 +59,17 @@ ARM reads the battery directly, not via the DSP or safety CPU.
 - **Modbus end:** `sub_0801deec` case 5 (`0x0801e4ee`): `ldrb r1,[0x2000d7b1]; lsl #8; ldrb r0,[0x2000d7b0]; uxtab` → `(SOH << 8) | SOC` (probe bytes `0x34/0x34 → 0x3434`).
 - **HMI end:** `sub_0800ded2` stores `0x2000d7b0` into row `SOC:` and `0x2000c53c` into row `SOH:` (both fmt 4). The overview `sub_0800af68` prints SOC as two digits + `%` (or `100%`) only when the battery type is not lead-acid, and uses it for the 5-step battery gauge.
 - **Render check** (seeded at draw entry): lithium, `0x2000d7b0 = 87`, `0x2000c53c = 99` → `SOC: 87%`, `SOH: 99%` (Data › Battery), `87%` on the overview; `0x2000d7b0 = 100` → overview `100%`, full gauge. Lead-acid → overview shows no SOC text.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 5 6`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
+|---|---|---|---|
+| IR 5 lo (SOC) | byte `0x20009b04` | `5012` hi | Data › Battery (p13) `SOC/SOH` left value, u8 3.0 `%`; home (p8) |
+| IR 5 hi (SOH) | byte `0x200077cc` | `5012` lo | p13 `SOC/SOH` right value, u8 3.0 `%` |
+
+The VP holds the two bytes swapped (VP hi = SOC), so a straight word copy would swap them on screen; the filler swaps.
 
 ### Terminology / discrepancies
 

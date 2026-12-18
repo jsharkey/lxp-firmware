@@ -16,14 +16,14 @@ field. **Open:** pin the exact current source (BMS CAN vs bank sample).
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 10 | Pcharge | Battery charge power | W | 1 | 0 | yes | very high | — | — | HMI trace |
-| IR 11 | Pdischarge | Battery discharge power | W | 1 | 0 | yes | very high | — | — | HMI trace |
+| IR 10 | Pcharge | Battery charge power | W | 1 | 0 | yes | very high | yes | high (PDF + LCD `Pchg`, W) | HMI trace |
+| IR 11 | Pdischarge | Battery discharge power | W | 1 | 0 | yes | very high | yes | high (PDF + LCD `Pdischg`, W) | HMI trace |
 
 **Scale vs HMI precision (reconciled):** the ARM holds both powers as u32 in
 **0.1 W** — charge at `0x2000d108`, discharge at `0x2000d104`. Data › Battery
@@ -47,6 +47,17 @@ number the register carries.
 - **Modbus end:** `sub_0801deec` case 10 (`0x0801e542`) = `ldr [0x2000d108]; udiv #10`; case 11 (`0x0801e552`) = `ldr [0x2000d104]; udiv #10` (probe `0x1234 → 0x01d2`).
 - **HMI end:** Battery-tab filler `sub_0800ded2` (`0x0800dee8`-`0x0800defc`) loads `0x2000d104` and `0x2000d108` together, stores `0x2000d108` → row `Pchg:` and `0x2000d104` → row `Pdischg:` (fmt 3 = 0.1 W), and derives row `Ibat:` = `(Pdischg + Pchg) × 10 / Vbat` (unsigned, 0.1 A). That is why `tools/hmi_data_trace.py` lists both RAMs against `Pchg:` and none against `Pdischg:`, an artefact of the probe, not two sources. Overview `sub_0800af68` (`0x0800b108`) prints `0x2000d104` if non-zero, else `0x2000d108`, ÷ 10, whole W; the arrow direction is chosen by which of the two is ≥ 500 (50.0 W).
 - **Render check** (seeded at draw entry): `0x2000d108 = 12345`, `0x2000d104 = 0`, `Vbat = 53.2 V` → `Pchg: 1234.5W`, `Pdischg: 0.0W`, `Ibat: 23.2A`; overview `1234W` with arrows into the battery. `0x2000d104 = 6789`, `0x2000d108 = 0` → `Pchg: 0.0W`, `Pdischg: 678.9W`, `Ibat: 12.7A`; overview `678W`, arrows out of the battery.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 10 12`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
+|---|---|---|---|
+| IR 10 | u32 `0x200098a0` (÷10) | `5017` | Data › Battery (p13) `Pchg`, u16 5.0 digits `W` |
+| IR 11 | u32 `0x200098ac` (÷10) | `5016` | p13 `Pdischg`, 5.0 `W` |
+
+Both also feed the home page's battery power VP `5018` (4.1 `kW` format, the same scale question as Q16 in docs/31). The Data page shows these in **W**, which agrees with the PDF.
 
 ### Terminology / discrepancies
 

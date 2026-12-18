@@ -14,14 +14,14 @@
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 16 | Pinv | Inverter output power (inverted power) | W | 1 | 0 | yes | very high | — | — | HMI trace |
-| IR 17 | Prec | AC-charging rectified power | W | 1 | 0 | yes | very high | — | — | HMI trace |
+| IR 16 | Pinv | Inverter output power (inverted power) | W | 1 | 0 | yes | very high | yes | high (PDF + LCD `Pinv`, W) | HMI trace |
+| IR 17 | Prec | AC-charging rectified power | W | 1 | 0 | yes | very high | yes | high (PDF + LCD `Prec`, W) | HMI trace |
 
 ### Per-source detail
 
@@ -40,6 +40,15 @@ Neither value is shown on the overview screen (area 6 shows Pimport/Pexport, see
 - **HMI end:** Grid-tab rows `Pinv:` ← `0x2000d114`, `Prec:` ← `0x2000d120`, raw, fmt 3 (0.1 W).
 - **Composed:** IR = floor(RAM/10) W; HMI = RAM/10 W with one decimal — the register drops the tenth.
 - **Render check:** the ARM recomputes these words every tick, so seeds were re-applied at entry of the Grid filler `sub_0800e1e0`: `d114=23456`, `d120=34567` → `Pinv: 2345.6W`, `Prec: 3456.7W`.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 16 18`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
+|---|---|---|---|
+| IR 16 | u32 `0x200098b0` (÷10) | `5043` | Data › Grid (p14) `Pinv`, u16 5.0 digits `W`; home (p8) VP `504D`, 4.1 `kW` |
+| IR 17 | u32 `0x2000989c` (÷10) | `5044` | p14 `Prec`, 5.0 `W` |
 
 ### Terminology / discrepancies
 

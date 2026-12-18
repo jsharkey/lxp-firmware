@@ -28,32 +28,32 @@ word+byte-swapped encoding ([index](registers.md)).
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 28 | Epv1_day | PV1 energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| IR 29 | Epv2_day | PV2 energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| IR 30 | Epv3_day | PV3 energy today | kWh | 0.1 | 1 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 31 | Einv_day | inverter output energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| IR 32 | Erec_day | AC-charge rectified energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| IR 33 | Echg_day | battery charge energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| IR 34 | Edischg_day | battery discharge energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| IR 35 | Eeps_day | EPS output energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| IR 36 | Etogrid_day | export energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| IR 37 | Etouser_day | import energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| IR 40/41 | Epv1_all (L/H pair, u32) | PV1 energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| IR 42/43 | Epv2_all (L/H pair, u32) | PV2 energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| IR 44/45 | Epv3_all (L/H pair) | PV3 energy total | kWh | 0.1 | 1 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 46/47 | Einv_all (L/H pair, u32) | inverter output energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| IR 48/49 | Erec_all (L/H pair, u32) | AC-charge rectified energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| IR 50/51 | Echg_all (L/H pair, u32) | battery charge energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| IR 52/53 | Edischg_all (L/H pair, u32) | battery discharge energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| IR 54/55 | Eeps_all (L/H pair, u32) | EPS output energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| IR 56/57 | Etogrid_all (L/H pair, u32) | export energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| IR 58/59 | Etouser_all (L/H pair, u32) | import energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 28 | Epv1_day | PV1 energy today | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Epv1_day`, 0.1 kWh) | HMI trace |
+| IR 29 | Epv2_day | PV2 energy today | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Epv2_day`, 0.1 kWh) | HMI trace |
+| IR 30 | Epv3_day | PV3 energy today | kWh | 0.1 | 1 | no | low | yes | high (PDF + LCD `Epv3_day`, 0.1 kWh) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 31 | Einv_day | inverter output energy today | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Einv_day`, 0.1 kWh) | HMI trace |
+| IR 32 | Erec_day | AC-charge rectified energy today | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Erec_day`, 0.1 kWh) | HMI trace |
+| IR 33 | Echg_day | battery charge energy today | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Echg_day`, 0.1 kWh) | HMI trace |
+| IR 34 | Edischg_day | battery discharge energy today | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Edischg_day`, 0.1 kWh) | HMI trace |
+| IR 35 | Eeps_day | EPS output energy today | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Eups_day`, 0.1 kWh) | HMI trace |
+| IR 36 | Etogrid_day | export energy today | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Eexport_day`, 0.1 kWh) | HMI trace |
+| IR 37 | Etouser_day | import energy today | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Eimport_day`, 0.1 kWh) | HMI trace |
+| IR 40/41 | Epv1_all (L/H pair, u32) | PV1 energy total | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Epv1_all`, 0.1 kWh) | HMI trace |
+| IR 42/43 | Epv2_all (L/H pair, u32) | PV2 energy total | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Epv2_all`, 0.1 kWh) | HMI trace |
+| IR 44/45 | Epv3_all (L/H pair) | PV3 energy total | kWh | 0.1 | 1 | no | low | yes | high (PDF + LCD `Epv3_all`, 0.1 kWh) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 46/47 | Einv_all (L/H pair, u32) | inverter output energy total | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Einv_all`, 0.1 kWh) | HMI trace |
+| IR 48/49 | Erec_all (L/H pair, u32) | AC-charge rectified energy total | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Erec_all`, 0.1 kWh) | HMI trace |
+| IR 50/51 | Echg_all (L/H pair, u32) | battery charge energy total | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Echg_all`, 0.1 kWh) | HMI trace |
+| IR 52/53 | Edischg_all (L/H pair, u32) | battery discharge energy total | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Edischg_all`, 0.1 kWh) | HMI trace |
+| IR 54/55 | Eeps_all (L/H pair, u32) | EPS output energy total | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Eups_all`, 0.1 kWh) | HMI trace |
+| IR 56/57 | Etogrid_all (L/H pair, u32) | export energy total | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Eexport_all`, 0.1 kWh) | HMI trace |
+| IR 58/59 | Etouser_all (L/H pair, u32) | import energy total | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Eimport_all`, 0.1 kWh) | HMI trace |
 
 32-bit pairs: value = `IR[L] + 65536 × IR[H]` (×0.1 kWh), L at the lower register number.
 
@@ -107,6 +107,39 @@ word+byte-swapped encoding ([index](registers.md)).
 - **Render check** (Data › Solar, `/home/user/trace/ir-ups/run1.py`): `c982=235, c984=643, c9ae=345000 (u32), c9b2=8556 (u32)` → `Epv1_day:23.5kWh  Epv1_all:34.5MWh / Epv2_day:64.3kWh  Epv2_all:855.6kWh`. This proves fmt 2 = 0.1 kWh and that the HMI reads the full u32 (345000 > 0xFFFF). Battery p2 / Grid p2 / UPS p2 rows are table-traced, not rendered (harness cannot page inside Data tabs).
 - **MWh auto-range:** fmt 2 switches to `MWh` with 1 dp for large values: `8556` → `855.6kWh`, manual figure `8753.5kWh` (87535), `345000` → `34.5MWh`. The switch point lies between 87536 and 345000 raw (most likely 10 000 kWh); it is not pinned. Displays wanting HMI parity should do the same; the register itself always carries 0.1 kWh resolution.
 - **Not registers:** Data › Grid p2 table also has `Eload_day`/`Eload_all` rows whose filler reads no RAM (`src=[]`, always 0) and which the manual's Fig 14.9 does not show — no IR counterpart.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 28 60`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
+|---|---|---|---|
+| IR 28 | u16 `0x20007ef6` | `5006` | p12 `Epv1_day`, u16 5.1 digits `kWh` |
+| IR 29 | u16 `0x20007fec` | `5009` | p12 `Epv2_day`, u16 5.1 digits `kWh` |
+| IR 30 | u16 `0x200080ec` | `504E` | p12 `Epv3_day`, u16 5.1 digits `kWh` |
+| IR 31 | u16 `0x200081ec` | `5047` | p14 `Einv_day`, u16 5.1 digits `kWh` |
+| IR 32 | u16 `0x200082ec` | `504A` | p14 `Erec_day`, u16 5.1 digits `kWh` |
+| IR 33 | u16 `0x20007cec` | `501E` | p13 `Echg_day`, u16 5.1 digits `kWh` |
+| IR 34 | u16 `0x20007dec` | `501B` | p13 `Edischg_day`, u16 5.1 digits `kWh` |
+| IR 35 | u16 `0x200083ec` | `5067` | p15 `Eups_day`, u16 5.1 digits `kWh` |
+| IR 36 | u16 `0x200085ec` | `5040` | p14 `Eexport_day`, u16 5.1 digits `kWh` |
+| IR 37 | u16 `0x200084ec` | `503D` | p14 `Eimport_day`, u16 5.1 digits `kWh` |
+| IR 40/41 | u32 `0x20007f90` | `5007`-`5008` (high word first) | p12 `Epv1_all`, u32 9.1 digits `kWh` |
+| IR 42/43 | u32 `0x20008088` | `500A`-`500B` (high word first) | p12 `Epv2_all`, u32 9.1 digits `kWh` |
+| IR 44/45 | u32 `0x20008188` | `502F`-`5030` (high word first) | p12 `Epv3_all`, u32 9.1 digits `kWh` |
+| IR 46/47 | u32 `0x20008288` | `5048`-`5049` (high word first) | p14 `Einv_all`, u32 9.1 digits `kWh` |
+| IR 48/49 | u32 `0x20008388` | `504B`-`504C` (high word first) | p14 `Erec_all`, u32 9.1 digits `kWh` |
+| IR 50/51 | u32 `0x20007d88` | `501F`-`5020` (high word first) | p13 `Echg_all`, u32 9.1 digits `kWh` |
+| IR 52/53 | u32 `0x20007e88` | `501C`-`501D` (high word first) | p13 `Edischg_all`, u32 9.1 digits `kWh` |
+| IR 54/55 | u32 `0x20008488` | `5068`-`5069` (high word first) | p15 `Eups_all`, u32 9.1 digits `kWh` |
+| IR 56/57 | u32 `0x20008688` | `5041`-`5042` (high word first) | p14 `Eexport_all`, u32 9.1 digits `kWh` |
+| IR 58/59 | u32 `0x20008588` | `503E`-`503F` (high word first) | p14 `Eimport_all`, u32 9.1 digits `kWh` |
+
+Pages: p12 Data › Solar, p13 Battery, p14 Grid, p15 UPS. The LCD names follow the PDF's,
+except that to-grid/to-user become `Eexport`/`Eimport` and EPS becomes `Eups`. The home page (p8) also shows
+`Today:`/`Total:` PV, charge, export and consumption figures (VPs `500C`-`500E`, `501E`, `5020`, `5040`-`5042`, …).
+The PV ones share RAM with each PV input, but the trace can't tell a per-input copy from a sum,
+so they are not used as evidence. IR 30 and 44/45 (PV3) are live on the 18kPV.
 
 ### Terminology / discrepancies
 

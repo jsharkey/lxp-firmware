@@ -16,14 +16,14 @@ ARM-side and surfaced separately (IR 126 bit 8) — it is **not** pushed to the 
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 26 | Ptogrid | Export power to grid (HMI `Pexport`) | W | 1 | 0 | yes | very high | — | — | HMI trace |
-| IR 27 | Ptouser | Import power from grid (HMI `Pimport`) | W | 1 | 0 | yes | very high | — | — | HMI trace |
+| IR 26 | Ptogrid | Export power to grid (HMI `Pexport`) | W | 1 | 0 | yes | very high | yes | high (PDF + LCD `Pexport`, W) | HMI trace |
+| IR 27 | Ptouser | Import power from grid (HMI `Pimport`) | W | 1 | 0 | yes | very high | yes | high (PDF + LCD `Pimport`, W) | HMI trace |
 
 ### Per-source detail
 
@@ -40,6 +40,17 @@ ARM-side and surfaced separately (IR 126 bit 8) — it is **not** pushed to the 
 - **HMI end:** Grid-tab rows `Pimport:` ← `0x2000d118`, `Pexport:` ← `0x2000d11c`, raw, fmt 3 (0.1 W). Overview `sub_0800b51c` loads `[+0x34]` (import) and falls back to `[+0x38]` (export) only if import is 0, prints digits 5..1 + `W` (whole W), and picks the arrow direction from which one is shown.
 - **Generator case:** when IR 77 bit 0 = 1 the overview swaps the pylon for the generator icon but still prints `0x2000d118` — i.e. power drawn from the generator is reported in the same word as grid import (IR 27); there is no separate generator-power word on this image (IR 123 is not generator power, see [IR121_126](IR121_126-generator.md)).
 - **Render check** (seeds re-applied at draw entry): `d118=12345`, `d11c=6789` → Data tab `Pimport: 1234.5W`, `Pexport: 678.9W`; overview `1234W` with inbound arrows; with `d118=0` the overview shows `678W` with outbound arrows.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 26 28`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
+|---|---|---|---|
+| IR 26 | u32 `0x20009874` (÷10; gated by byte `0x200088ee`) | `5039` | Data › Grid (p14) `Pexport`, u16 5.0 digits `W` |
+| IR 27 | u32 `0x20009878` (÷10; same gate) | `5038` | p14 `Pimport`, 5.0 `W` |
+
+Both also feed home-page VPs `503A` (grid power) and `504D`, which are unlabelled 4.1 `kW` fields.
 
 ### Terminology / discrepancies
 

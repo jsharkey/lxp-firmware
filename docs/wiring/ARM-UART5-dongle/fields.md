@@ -9,62 +9,62 @@ FAAB-1Bxx (18kPV); `—` in an 18kPV column = not yet assessed on 18kPV.
 
 450 fields. 12000XP: 166 traced (an HMI attribute backed by a
 firmware trace and rated high or very high).
-18kPV: 41 assessed, 27 traced (an LCD field backed by a
+18kPV: 89 assessed, 70 traced (an LCD field backed by a
 firmware trace through the DWIN VP shadow; see provenance.md).
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | file |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 0 | State | Operating state (working mode) | — (enum) | 1 | 0 | yes | high (enum text: very high for the 15 PDF codes; 0x11/0x19 high) | — | — | HMI trace | [IR000-State](IR000-State.md) |
-| IR 1 | Vpv1 | PV1 voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR001_003-Vpv1_Vpv3](IR001_003-Vpv1_Vpv3.md) |
-| IR 2 | Vpv2 | PV2 voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR001_003-Vpv1_Vpv3](IR001_003-Vpv1_Vpv3.md) |
-| IR 3 | Vpv3 | PV3 voltage | V | 0.1 | 1 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR001_003-Vpv1_Vpv3](IR001_003-Vpv1_Vpv3.md) |
-| IR 4 | Vbat | Battery voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR004-Vbat](IR004-Vbat.md) |
-| IR 5 high byte | SOH | State of health | % | 1 | 0 | yes | very high (lithium); medium otherwise — see detail | — | — | HMI trace | [IR005-SOC_SOH](IR005-SOC_SOH.md) |
-| IR 5 low byte | SOC | State of charge | % | 1 | 0 | yes | very high | — | — | HMI trace | [IR005-SOC_SOH](IR005-SOC_SOH.md) |
-| IR 6 | InternalFault | Internal DTC (safety-CPU diagnostic word) | — (raw code) | 1 | 0 | no | medium (source traced; no HMI or manual counterpart; meaning of the code values unknown) | — | — | firmware trace | [IR006-InternalFault](IR006-InternalFault.md) |
+| IR 0 | State | Operating state (working mode) | — (enum) | 1 | 0 | yes | high (enum text: very high for the 15 PDF codes; 0x11/0x19 high) | yes | high (name: PDF + LCD `Status`; the LCD shows the raw number, so the enum texts are not checked) | HMI trace | [IR000-State](IR000-State.md) |
+| IR 1 | Vpv1 | PV1 voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Vpv1`, 0.1 V) | HMI trace | [IR001_003-Vpv1_Vpv3](IR001_003-Vpv1_Vpv3.md) |
+| IR 2 | Vpv2 | PV2 voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Vpv2`, 0.1 V) | HMI trace | [IR001_003-Vpv1_Vpv3](IR001_003-Vpv1_Vpv3.md) |
+| IR 3 | Vpv3 | PV3 voltage | V | 0.1 | 1 | no | low | yes | high (PDF + LCD `Vpv3`, 0.1 V; **PV3 is live on the 18kPV**) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR001_003-Vpv1_Vpv3](IR001_003-Vpv1_Vpv3.md) |
+| IR 4 | Vbat | Battery voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Vbat`, 0.1 V) | HMI trace | [IR004-Vbat](IR004-Vbat.md) |
+| IR 5 high byte | SOH | State of health | % | 1 | 0 | yes | very high (lithium); medium otherwise — see detail | yes | high (PDF + LCD `SOC/SOH`, second value, %) | HMI trace | [IR005-SOC_SOH](IR005-SOC_SOH.md) |
+| IR 5 low byte | SOC | State of charge | % | 1 | 0 | yes | very high | yes | high (PDF + LCD `SOC/SOH`, first value, %) | HMI trace | [IR005-SOC_SOH](IR005-SOC_SOH.md) |
+| IR 6 | InternalFault | Internal DTC (safety-CPU diagnostic word) | — (raw code) | 1 | 0 | no | medium (source traced; no HMI or manual counterpart; meaning of the code values unknown) | no | low (served from bytes `0x20009b2a`/`0x20009628`; no LCD field) | firmware trace | [IR006-InternalFault](IR006-InternalFault.md) |
 | IR 7 | Ppv1 | PV1 power | W | 1 | 0 | yes | very high | yes | high (name: PDF + LCD label agree); **conflict** (unit: LCD renders kW 1 dp, see 18kPV) | HMI trace | [IR007_009-Ppv1_Ppv3](IR007_009-Ppv1_Ppv3.md) |
 | IR 8 | Ppv2 | PV2 power | W | 1 | 0 | yes | very high | yes | high (name: PDF + LCD label agree); **conflict** (unit: LCD renders kW 1 dp, see 18kPV) | HMI trace | [IR007_009-Ppv1_Ppv3](IR007_009-Ppv1_Ppv3.md) |
 | IR 9 | Ppv3 | PV3 power | W | 1 | 0 | no | low | yes | high (name: PDF + LCD label agree); **conflict** (unit: LCD renders kW 1 dp, see 18kPV) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR007_009-Ppv1_Ppv3](IR007_009-Ppv1_Ppv3.md) |
-| IR 10 | Pcharge | Battery charge power | W | 1 | 0 | yes | very high | — | — | HMI trace | [IR010_011-Pcharge_Pdischarge](IR010_011-Pcharge_Pdischarge.md) |
-| IR 11 | Pdischarge | Battery discharge power | W | 1 | 0 | yes | very high | — | — | HMI trace | [IR010_011-Pcharge_Pdischarge](IR010_011-Pcharge_Pdischarge.md) |
-| IR 12 | VacR | Grid voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR012_014-VacR_VacS_VacT](IR012_014-VacR_VacS_VacT.md) |
-| IR 13 | VacS | **Generator voltage** on 12000XP (PDF: S-phase mains voltage) | V | 0.1 | 1 | yes | conflict (name); very high (unit) | — | — | HMI trace | [IR012_014-VacR_VacS_VacT](IR012_014-VacR_VacS_VacT.md) |
-| IR 14 | VacT | T-phase mains voltage (PDF) — **status/flags word** on 12000XP | — | 1 | 0 | no | conflict | — | — | firmware trace (PDF name/unit not applicable) | [IR012_014-VacR_VacS_VacT](IR012_014-VacR_VacS_VacT.md) |
-| IR 15 | Fac | Grid frequency | Hz | 0.01 | 2 (HMI shows 1) | yes | very high | — | — | HMI trace | [IR015-Fac](IR015-Fac.md) |
-| IR 16 | Pinv | Inverter output power (inverted power) | W | 1 | 0 | yes | very high | — | — | HMI trace | [IR016_017-Pinv_Prec](IR016_017-Pinv_Prec.md) |
-| IR 17 | Prec | AC-charging rectified power | W | 1 | 0 | yes | very high | — | — | HMI trace | [IR016_017-Pinv_Prec](IR016_017-Pinv_Prec.md) |
-| IR 18 | IinvRMS | Inverter current RMS | A | 0.01 | 2 (effective resolution 0.1 A) | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR018-IinvRMS](IR018-IinvRMS.md) |
-| IR 19 | PF | Power factor (encoded: 0-1000 = x/1000, 1000-2000 = (1000-x)/1000) | — | 0.001 | 3 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR019-PF](IR019-PF.md) |
-| IR 20 | VepsR | EPS (off-grid) output voltage (L1-L2) | V | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR020_025-EPS-output](IR020_025-EPS-output.md) |
-| IR 21 | VepsS | PDF: EPS voltage S — 12000XP serves `Run_Trace`<<8 \| `NextStatus` (debug bytes) | — | 1 | 0 | no | conflict | — | — | firmware trace | [IR020_025-EPS-output](IR020_025-EPS-output.md) |
-| IR 22 | VepsT | PDF: EPS voltage T — 12000XP serves an `ExitReason2`-derived word | — | 1 | 0 | no | conflict | — | — | firmware trace | [IR020_025-EPS-output](IR020_025-EPS-output.md) |
-| IR 23 | Feps | EPS output frequency | Hz | 0.01 | 1 (HMI) / 2 (register) | yes | very high | — | — | HMI trace | [IR020_025-EPS-output](IR020_025-EPS-output.md) |
-| IR 24 | Peps | EPS active power | W | 1 | 0 | yes | very high | — | — | HMI trace | [IR020_025-EPS-output](IR020_025-EPS-output.md) |
-| IR 25 | Seps | EPS apparent power | VA | 1 | 0 | yes | very high | — | — | HMI trace | [IR020_025-EPS-output](IR020_025-EPS-output.md) |
-| IR 26 | Ptogrid | Export power to grid (HMI `Pexport`) | W | 1 | 0 | yes | very high | — | — | HMI trace | [IR026_027-Ptogrid_Ptouser](IR026_027-Ptogrid_Ptouser.md) |
-| IR 27 | Ptouser | Import power from grid (HMI `Pimport`) | W | 1 | 0 | yes | very high | — | — | HMI trace | [IR026_027-Ptogrid_Ptouser](IR026_027-Ptogrid_Ptouser.md) |
-| IR 28 | Epv1_day | PV1 energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
-| IR 29 | Epv2_day | PV2 energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
-| IR 30 | Epv3_day | PV3 energy today | kWh | 0.1 | 1 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
-| IR 31 | Einv_day | inverter output energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
-| IR 32 | Erec_day | AC-charge rectified energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
-| IR 33 | Echg_day | battery charge energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
-| IR 34 | Edischg_day | battery discharge energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
-| IR 35 | Eeps_day | EPS output energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
-| IR 36 | Etogrid_day | export energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
-| IR 37 | Etouser_day | import energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
-| IR 38 | Vbus1 | DC bus 1 voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR038_039-Vbus1_Vbus2](IR038_039-Vbus1_Vbus2.md) |
-| IR 39 | Vbus2 | DC bus 2 voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR038_039-Vbus1_Vbus2](IR038_039-Vbus1_Vbus2.md) |
-| IR 40/41 | Epv1_all (L/H pair, u32) | PV1 energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
-| IR 42/43 | Epv2_all (L/H pair, u32) | PV2 energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
-| IR 44/45 | Epv3_all (L/H pair) | PV3 energy total | kWh | 0.1 | 1 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
-| IR 46/47 | Einv_all (L/H pair, u32) | inverter output energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
-| IR 48/49 | Erec_all (L/H pair, u32) | AC-charge rectified energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
-| IR 50/51 | Echg_all (L/H pair, u32) | battery charge energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
-| IR 52/53 | Edischg_all (L/H pair, u32) | battery discharge energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
-| IR 54/55 | Eeps_all (L/H pair, u32) | EPS output energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
-| IR 56/57 | Etogrid_all (L/H pair, u32) | export energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
-| IR 58/59 | Etouser_all (L/H pair, u32) | import energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
+| IR 10 | Pcharge | Battery charge power | W | 1 | 0 | yes | very high | yes | high (PDF + LCD `Pchg`, W) | HMI trace | [IR010_011-Pcharge_Pdischarge](IR010_011-Pcharge_Pdischarge.md) |
+| IR 11 | Pdischarge | Battery discharge power | W | 1 | 0 | yes | very high | yes | high (PDF + LCD `Pdischg`, W) | HMI trace | [IR010_011-Pcharge_Pdischarge](IR010_011-Pcharge_Pdischarge.md) |
+| IR 12 | VacR | Grid voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Vgrid`, 0.1 V) | HMI trace | [IR012_014-VacR_VacS_VacT](IR012_014-VacR_VacS_VacT.md) |
+| IR 13 | VacS | **Generator voltage** on 12000XP (PDF: S-phase mains voltage) | V | 0.1 | 1 | yes | conflict (name); very high (unit) | no | low (served from bytes `0x20009b27/28`; no LCD field) | HMI trace | [IR012_014-VacR_VacS_VacT](IR012_014-VacR_VacS_VacT.md) |
+| IR 14 | VacT | T-phase mains voltage (PDF) — **status/flags word** on 12000XP | — | 1 | 0 | no | conflict | yes | conflict (LCD: `Grid OnOff Cnt`, a counter; PDF: VacT) | firmware trace (PDF name/unit not applicable) | [IR012_014-VacR_VacS_VacT](IR012_014-VacR_VacS_VacT.md) |
+| IR 15 | Fac | Grid frequency | Hz | 0.01 | 2 (HMI shows 1) | yes | very high | yes | high (PDF + LCD `Fgrid`, 0.01 Hz) | HMI trace | [IR015-Fac](IR015-Fac.md) |
+| IR 16 | Pinv | Inverter output power (inverted power) | W | 1 | 0 | yes | very high | yes | high (PDF + LCD `Pinv`, W) | HMI trace | [IR016_017-Pinv_Prec](IR016_017-Pinv_Prec.md) |
+| IR 17 | Prec | AC-charging rectified power | W | 1 | 0 | yes | very high | yes | high (PDF + LCD `Prec`, W) | HMI trace | [IR016_017-Pinv_Prec](IR016_017-Pinv_Prec.md) |
+| IR 18 | IinvRMS | Inverter current RMS | A | 0.01 | 2 (effective resolution 0.1 A) | no | medium | no | low (served from u16 `0x200099f6`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR018-IinvRMS](IR018-IinvRMS.md) |
+| IR 19 | PF | Power factor (encoded: 0-1000 = x/1000, 1000-2000 = (1000-x)/1000) | — | 0.001 | 3 | no | medium | no | low (served from u16 `0x200099fa`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR019-PF](IR019-PF.md) |
+| IR 20 | VepsR | EPS (off-grid) output voltage (L1-L2) | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Vups`, 0.1 V) | HMI trace | [IR020_025-EPS-output](IR020_025-EPS-output.md) |
+| IR 21 | VepsS | PDF: EPS voltage S — 12000XP serves `Run_Trace`<<8 \| `NextStatus` (debug bytes) | — | 1 | 0 | no | conflict | yes | conflict (LCD: `ExitReason1`; PDF: EPS voltage S) | firmware trace | [IR020_025-EPS-output](IR020_025-EPS-output.md) |
+| IR 22 | VepsT | PDF: EPS voltage T — 12000XP serves an `ExitReason2`-derived word | — | 1 | 0 | no | conflict | yes | conflict (LCD: `ExitReason2`; PDF: EPS voltage T) | firmware trace | [IR020_025-EPS-output](IR020_025-EPS-output.md) |
+| IR 23 | Feps | EPS output frequency | Hz | 0.01 | 1 (HMI) / 2 (register) | yes | very high | yes | high (PDF + LCD `Fups`, 0.01 Hz) | HMI trace | [IR020_025-EPS-output](IR020_025-EPS-output.md) |
+| IR 24 | Peps | EPS active power | W | 1 | 0 | yes | very high | no | medium (served; reaches only the home page's unlabelled kW field; the UPS page's `Pups` is a different VP) | HMI trace | [IR020_025-EPS-output](IR020_025-EPS-output.md) |
+| IR 25 | Seps | EPS apparent power | VA | 1 | 0 | yes | very high | yes | high (PDF + LCD `Sups`, VA) | HMI trace | [IR020_025-EPS-output](IR020_025-EPS-output.md) |
+| IR 26 | Ptogrid | Export power to grid (HMI `Pexport`) | W | 1 | 0 | yes | very high | yes | high (PDF + LCD `Pexport`, W) | HMI trace | [IR026_027-Ptogrid_Ptouser](IR026_027-Ptogrid_Ptouser.md) |
+| IR 27 | Ptouser | Import power from grid (HMI `Pimport`) | W | 1 | 0 | yes | very high | yes | high (PDF + LCD `Pimport`, W) | HMI trace | [IR026_027-Ptogrid_Ptouser](IR026_027-Ptogrid_Ptouser.md) |
+| IR 28 | Epv1_day | PV1 energy today | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Epv1_day`, 0.1 kWh) | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
+| IR 29 | Epv2_day | PV2 energy today | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Epv2_day`, 0.1 kWh) | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
+| IR 30 | Epv3_day | PV3 energy today | kWh | 0.1 | 1 | no | low | yes | high (PDF + LCD `Epv3_day`, 0.1 kWh) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
+| IR 31 | Einv_day | inverter output energy today | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Einv_day`, 0.1 kWh) | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
+| IR 32 | Erec_day | AC-charge rectified energy today | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Erec_day`, 0.1 kWh) | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
+| IR 33 | Echg_day | battery charge energy today | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Echg_day`, 0.1 kWh) | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
+| IR 34 | Edischg_day | battery discharge energy today | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Edischg_day`, 0.1 kWh) | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
+| IR 35 | Eeps_day | EPS output energy today | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Eups_day`, 0.1 kWh) | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
+| IR 36 | Etogrid_day | export energy today | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Eexport_day`, 0.1 kWh) | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
+| IR 37 | Etouser_day | import energy today | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Eimport_day`, 0.1 kWh) | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
+| IR 38 | Vbus1 | DC bus 1 voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Vbus1`, 0.1 V) | HMI trace | [IR038_039-Vbus1_Vbus2](IR038_039-Vbus1_Vbus2.md) |
+| IR 39 | Vbus2 | DC bus 2 voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Vbus2`, 0.1 V) | HMI trace | [IR038_039-Vbus1_Vbus2](IR038_039-Vbus1_Vbus2.md) |
+| IR 40/41 | Epv1_all (L/H pair, u32) | PV1 energy total | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Epv1_all`, 0.1 kWh) | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
+| IR 42/43 | Epv2_all (L/H pair, u32) | PV2 energy total | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Epv2_all`, 0.1 kWh) | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
+| IR 44/45 | Epv3_all (L/H pair) | PV3 energy total | kWh | 0.1 | 1 | no | low | yes | high (PDF + LCD `Epv3_all`, 0.1 kWh) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
+| IR 46/47 | Einv_all (L/H pair, u32) | inverter output energy total | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Einv_all`, 0.1 kWh) | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
+| IR 48/49 | Erec_all (L/H pair, u32) | AC-charge rectified energy total | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Erec_all`, 0.1 kWh) | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
+| IR 50/51 | Echg_all (L/H pair, u32) | battery charge energy total | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Echg_all`, 0.1 kWh) | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
+| IR 52/53 | Edischg_all (L/H pair, u32) | battery discharge energy total | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Edischg_all`, 0.1 kWh) | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
+| IR 54/55 | Eeps_all (L/H pair, u32) | EPS output energy total | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Eups_all`, 0.1 kWh) | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
+| IR 56/57 | Etogrid_all (L/H pair, u32) | export energy total | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Eexport_all`, 0.1 kWh) | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
+| IR 58/59 | Etouser_all (L/H pair, u32) | import energy total | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Eimport_all`, 0.1 kWh) | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
 | IR 60 | FaultCode L | Fault bitfield, bits 0-15 | — (bitfield) | 1 | 0 | yes | high (bit names: see table — mixed) | yes | high (word: PDF + LCD `FaultCode` hex + Fault status bits; per-bit ratings in 18kPV) | HMI trace | [IR060_063-FaultCode_WarningCode](IR060_063-FaultCode_WarningCode.md) |
 | IR 61 | FaultCode H | Fault bitfield, bits 16-31 | — (bitfield) | 1 | 0 | yes | high | yes | high (as IR 60) | HMI trace | [IR060_063-FaultCode_WarningCode](IR060_063-FaultCode_WarningCode.md) |
 | IR 62 | WarningCode L | Warning bitfield, bits 0-15 | — (bitfield) | 1 | 0 | yes | high (bit names: PDF only except W006/W008) | yes | high (word: PDF `WarningCode` = LCD `AlarmCode` + Alarm status bits; per-bit ratings in 18kPV) | HMI trace | [IR060_063-FaultCode_WarningCode](IR060_063-FaultCode_WarningCode.md) |

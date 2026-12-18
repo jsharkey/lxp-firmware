@@ -256,7 +256,16 @@ def lcd_index():
     disp, touch = {}, {}
     if f14:
         for v in dgus.parse_vars(open(f14, "rb").read()):
-            disp.setdefault(v["vp"], []).append(v)
+            words = 1                              # a multi-word variable also covers the VPs after its own
+            if v["type"] == "data" and v["dtype"] in ("s32", "u32"):
+                words = 2
+            elif v["type"] == "data" and v["dtype"] == "s64":
+                words = 4
+            elif v["type"] == "hex":
+                words = (v["nbytes"] + 1) // 2
+            for k in range(words):
+                w = dict(v, word=k, words=words) if words > 1 else v
+                disp.setdefault(v["vp"] + k, []).append(w)
     if f13:
         for t in dgus.parse_touch(open(f13, "rb").read()):
             if "vp" in t:
@@ -270,8 +279,9 @@ def lcd_desc(vp, half, disp, touch):
         if v["type"] == "data":
             if half == "hi" and v["dtype"] == "u8lo" or half == "lo" and v["dtype"] == "u8hi":
                 continue
+            part = f" (word {v['word']} of {v['words']}, from VP {v['vp']:04X})" if v.get("words", 1) > 1 else ""
             out.append({"page": v["page"], "kind": "show", "xy": (v["x"], v["y"]),
-                        "fmt": f"{v['dtype']} {v['int_digits']}.{v['dec_digits']} {v['unit']}".strip()})
+                        "fmt": f"{v['dtype']} {v['int_digits']}.{v['dec_digits']} {v['unit']}".strip() + part})
         else:
             f = {"biticon": lambda: f"bit 0x{v['mask']:04x}",
                  "icon": lambda: f"value {v['vrange'][0]}..{v['vrange'][1]} -> icon {v['icons'][0]}..{v['icons'][1]}",
@@ -313,7 +323,11 @@ class Crops:
             box = (max(0, x - 30), max(0, y - 8), min(img.width, x + 250), min(img.height, y + 36))
         else:
             box = (max(0, x - 440), max(0, y - 14), min(img.width, x + 200), min(img.height, y + 42))
-        self.tiles.append((caption, img.crop(box)))
+        from PIL import ImageDraw
+        t = img.crop(box)
+        ImageDraw.Draw(t).rectangle((x - box[0] - 2, y - box[1] - 2, x - box[0] + 40, y - box[1] + 22),
+                                    outline="red", width=2)   # where the field sits (e.g. which half of "a/b")
+        self.tiles.append((caption, t))
 
     def save(self, name):
         from PIL import ImageDraw

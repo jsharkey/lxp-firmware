@@ -29,18 +29,18 @@ is at [`IR127_138-EPS-split-phase`](IR127_138-EPS-split-phase.md).
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 20 | VepsR | EPS (off-grid) output voltage (L1-L2) | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| IR 21 | VepsS | PDF: EPS voltage S — 12000XP serves `Run_Trace`<<8 \| `NextStatus` (debug bytes) | — | 1 | 0 | no | conflict | — | — | firmware trace |
-| IR 22 | VepsT | PDF: EPS voltage T — 12000XP serves an `ExitReason2`-derived word | — | 1 | 0 | no | conflict | — | — | firmware trace |
-| IR 23 | Feps | EPS output frequency | Hz | 0.01 | 1 (HMI) / 2 (register) | yes | very high | — | — | HMI trace |
-| IR 24 | Peps | EPS active power | W | 1 | 0 | yes | very high | — | — | HMI trace |
-| IR 25 | Seps | EPS apparent power | VA | 1 | 0 | yes | very high | — | — | HMI trace |
+| IR 20 | VepsR | EPS (off-grid) output voltage (L1-L2) | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Vups`, 0.1 V) | HMI trace |
+| IR 21 | VepsS | PDF: EPS voltage S — 12000XP serves `Run_Trace`<<8 \| `NextStatus` (debug bytes) | — | 1 | 0 | no | conflict | yes | conflict (LCD: `ExitReason1`; PDF: EPS voltage S) | firmware trace |
+| IR 22 | VepsT | PDF: EPS voltage T — 12000XP serves an `ExitReason2`-derived word | — | 1 | 0 | no | conflict | yes | conflict (LCD: `ExitReason2`; PDF: EPS voltage T) | firmware trace |
+| IR 23 | Feps | EPS output frequency | Hz | 0.01 | 1 (HMI) / 2 (register) | yes | very high | yes | high (PDF + LCD `Fups`, 0.01 Hz) | HMI trace |
+| IR 24 | Peps | EPS active power | W | 1 | 0 | yes | very high | no | medium (served; reaches only the home page's unlabelled kW field; the UPS page's `Pups` is a different VP) | HMI trace |
+| IR 25 | Seps | EPS apparent power | VA | 1 | 0 | yes | very high | yes | high (PDF + LCD `Sups`, VA) | HMI trace |
 
 ### Per-source detail
 
@@ -66,6 +66,23 @@ is at [`IR127_138-EPS-split-phase`](IR127_138-EPS-split-phase.md).
 - **Overview (area 5):** `sub_0800b350` prints `(Peps+5)` digits 5..1 + `W`, `(Veps+5)` digits 5..1 + `V`, `(Feps+5)/10` as `NN.N` + `Hz` — i.e. all three rounded, not truncated (contrast the PV block, which truncates). It also shows an EPS icon when the bank mode byte is `0x40`/`0x80`/`0x88` (off-grid modes).
 - **Overview (area 7, load):** `sub_0800b46c` prints `u32 0x2000d0e4+0x70` (the Data › Grid `Pload` source) truncated to whole W (`23456` → `2345W`) and animates the flow arrows when it is ≥ 501 (50.1 W). **No input register in IR 0-199 serves `0x2000d154`** (IR 170 serves the Data › LOAD `Pload`, `0x2000d168` — a different value), so area 7 has no register counterpart here.
 - **Render check** (`/home/user/trace/ir-ups/run2.py`, `run4.py`, seeds re-applied on filler entry): `ce7e=2401, cebc=6002, ce8c=1203, ce8e=1198, d144=12345, d16c=1500, d148=6001, d14c=6344, d16e=700, d170=800` → Data › UPS p1 shows `Veps: 240.1V  Feps: 60.0Hz / VepsL1N: 120.3V  VepsL2N: 119.8V / Peps: 1234.5W  Seps: 1500.0VA / PepsL1N: 600.1W  SepsL1N: 700.0VA / PepsL2N: 634.4W  SepsL2N: 800.0VA`. Overview with `ce7e=2406, cebc=5996, d144=12345, d154=23456` → area 5 `1235W / 241V / 60.0Hz`, area 7 `2345W`.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 20 26`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
+|---|---|---|---|
+| IR 20 | u16 `0x200099fc` | `505B` | Data › UPS (p15) `Vups`, u16 4.1 digits `V`; home (p8) 3.1 `V` |
+| IR 21 | u16 `0x20009a2e` | `5084` | Data › Other (p16) `ExitReason1/2`, first value, u16 5.0 |
+| IR 22 | u16 `0x20009a30` | `5085` | p16 `ExitReason1/2`, second value |
+| IR 23 | u16 `0x20009a08` | `505E` | p15 `Fups`, u16 4.2 `Hz`; p8 2.2 `Hz` |
+| IR 24 | u32 `0x200098a4` (÷10) | `505F` | home (p8) only, 4.1 `kW`, no label. The p15 `Pups` field is VP `5073`, which this filler doesn't fill from RAM |
+| IR 25 | u32 `0x200098a8` (÷10) | `5064` | p15 `Sups`, u16 5.0 `VA` |
+
+The 18kPV LCD says "UPS" for the PDF's EPS output. IR 21/22 carry the DSP's exit-reason
+words on the 18kPV. On the 12000XP they carry debug bytes, so neither model serves the PDF's
+S/T-phase EPS voltages here.
 
 ### Terminology / discrepancies
 

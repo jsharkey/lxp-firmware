@@ -496,6 +496,10 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   `5018`, `503A`, …) with the same `RAM ÷ 10` it serves on the Modbus IRs (1 W per
   the PDF). The LCD's display config renders those VPs as 4 integer + 1 decimal
   digits with unit `kW`. Taken literally, 3000 W would display as `300.0kW`.
+  **Narrowed in the fan-out:** the other Data pages show their powers in **W** (5 digits, no
+  decimal: `Pchg`/`Pdischg`, `Pinv`/`Prec`, `Pimport`/`Pexport`, `Sups`), from the same ÷10 RAM.
+  Only Data › Solar's `Ppv1-3` and the home page's power figures use the 4.1 `kW` format.
+  So the question is now specific to those fields.
 - **Evidence:** `sub_08033d4c` (filler, emulated: IR 7 ≡ VP 5002 for all probes);
   the LCD `14` descriptors, identical across all 8 LCD builds supplied. The ARM
   compares the battery VP with 51 (a watt-scale animation threshold).

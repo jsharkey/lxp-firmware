@@ -13,13 +13,13 @@ measurement, relayed over USART2 ([`docs/33`](../../33-usart2-telemetry-bank.md)
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 15 | Fac | Grid frequency | Hz | 0.01 | 2 (HMI shows 1) | yes | very high | — | — | HMI trace |
+| IR 15 | Fac | Grid frequency | Hz | 0.01 | 2 (HMI shows 1) | yes | very high | yes | high (PDF + LCD `Fgrid`, 0.01 Hz) | HMI trace |
 
 ### Per-source detail
 
@@ -34,6 +34,14 @@ measurement, relayed over USART2 ([`docs/33`](../../33-usart2-telemetry-bank.md)
 - **HMI end:** Grid-tab row `Fgrid:` ← `0x2000ceba` ÷10 (probe `0x1234 → 0x1d2`), fmt 10 (0.1 Hz). Overview `sub_0800b51c` computes `(bank[+0x5e] + 5) / 10` and prints `dd.dHz`.
 - **Composed transforms:** IR 15 raw `r` (0.01 Hz) ⇒ Data tab `floor(r/10)/10` Hz, overview `round(r/10)/10` Hz. Both consistent with 0.01 Hz on the register.
 - **Render check** (seed injected at draw entry): `0x2000ceba = 6001` → `Fgrid: 60.0Hz`; `= 6005` → Data tab `60.0Hz`, overview `60.1Hz`.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 15 16`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
+|---|---|---|---|
+| IR 15 | u16 `0x20009a02` | `5033` | Data › Grid (p14) `Fgrid`, u16 4.2 digits `Hz` (two decimals, unlike the 12000XP's one) |
 
 ### Terminology / discrepancies
 

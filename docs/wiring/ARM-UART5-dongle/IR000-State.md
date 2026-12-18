@@ -84,13 +84,13 @@ Output-priority is a *holding* register —
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 0 | State | Operating state (working mode) | — (enum) | 1 | 0 | yes | high (enum text: very high for the 15 PDF codes; 0x11/0x19 high) | — | — | HMI trace |
+| IR 0 | State | Operating state (working mode) | — (enum) | 1 | 0 | yes | high (enum text: very high for the 15 PDF codes; 0x11/0x19 high) | yes | high (name: PDF + LCD `Status`; the LCD shows the raw number, so the enum texts are not checked) | HMI trace |
 
 ### Per-source detail
 
@@ -131,6 +131,16 @@ status-text lookup — every code via `NextStatus`, and `0x01` additionally via 
 - **Render check:** seeded `0x2000cf37` = each code above → `NextStatus:` shows the texts in the table; forced the classifier's output `0x2000d184 = 0x01` (code hook after its store) → `Status: Fault Status`. Default boot shows `Status: Standby`.
 - **Overview area (3):** in every render it showed the active warning (`Warning:06`, from the harness's W006) rather than the state text, so the overview's mapping of State → text was not observed.
 - `NextStatus` (`BANK+0xdb`) is **not** IR 0; on Modbus it is the low byte of IR 21 (`Run_Trace`<<8 | `NextStatus`, bytes `0x2000cf34`/`0x2000cf37`; see [IR020_025](IR020_025-EPS-output.md)).
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 0 1`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
+|---|---|---|---|
+| IR 0 | byte `0x20009aff` | `5070` hi | Data › Other (p16) `Status`, u8 3.0 digits (raw number) |
+
+The neighbouring `StatusPre` (`5070` lo), `SubStatus` / `SubStatusPre` (`5071`) are LCD-only diagnostics.
 
 ### Terminology / discrepancies
 
