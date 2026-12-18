@@ -30,8 +30,12 @@ store (LXP_LCD_DIR, default ../lxp-factory/18kpv/LCD_HMI, V18 18KPV build).
 Crops are derived from the proprietary page images: write them to a scratch
 directory, never into this repo.
 
-Write probing seeds the boot-time limits the emulator does not reach on its own
-(rated power for HR 66/74/82; see HR064_089 §18kPV): pass --no-seed to disable.
+Model: the cold emulator never reaches the firmware's settings sanitizer, so the
+rated-power limits (HR 66/74/82 caps) would read 0. The tracer sets the model code
+(top 3 bits of HR 0 / settings byte 0x200088ec; --model N, default 6 = 12.0 kW,
+the only code matching the 18kPV's 12000 W rated output) and then runs the
+firmware's own sanitizer sub_08017d54, which derives rated power and caps from it
+and clamps the other settings as at boot. --no-model skips both.
 """
 import argparse, glob, io, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -59,27 +63,28 @@ FILLERS = {
     0x08036618: [(0x5300, 0x20008e50, 0xCA)],
     0x08036688: [(0x5365, 0x20008f1c, 0xCA)],
 }
-# boot-time limits the cold emulator leaves at 0 (HR064_089 §18kPV): rated 12.0 kW, model code 6
-RATED_SEEDS = [(0x20009b43, 1, 120), (0x200098bc, 4, 120000)]
-MODEL_CODE = 6
+SANITIZE = 0x08017d54           # settings sanitizer: derives rated power / caps from the model code
+RATED = (0x200098bc, 0x20009b42, 0x20009b43)   # u32 rated (W x10), rated 0.1 kW, AC-charge cap 0.1 kW
+MODEL_CODE = 6                  # 18kPV: 12.0 kW
 LADDER = [0, 1, 10, 50, 100, 101, 120, 121, 255, 256, 1000, 0x0017, 0x0018, 0x3b17, 0x3c00, 0x7fff, 0xffff]
 RAM_LO, RAM_HI = 0x20000000, 0x2000f000
 
 
 class Tracer:
-    def __init__(self, seed=True):
+    def __init__(self, model=MODEL_CODE):
         self.sim = ArmSim(IMG)
         try:
             self.sim.run_reset(max_insn=1_000_000)
         except Exception:
             pass
-        if seed:
-            for a, sz, v in RATED_SEEDS:
-                self.sim.uc.mem_write(a, v.to_bytes(sz, "little"))
+        self.model, self.rated = model, None
+        if model is not None:
             b = self.sim.rbytes(SETTINGS[0], 1)[0]
-            self.sim.uc.mem_write(SETTINGS[0], bytes([(b & 0x1f) | (MODEL_CODE << 5)]))
+            self.sim.uc.mem_write(SETTINGS[0], bytes([(b & 0x1f) | (model << 5)]))
+            self.sim.call(SANITIZE, ())
+            self.rated = (int.from_bytes(self.sim.rbytes(RATED[0], 4), "little"),
+                          self.sim.rbytes(RATED[1], 1)[0], self.sim.rbytes(RATED[2], 1)[0])
         self.snap = self.sim.snapshot()
-        self.seeded = seed
 
     # -- generic run with read attribution -------------------------------------------
     def _run(self, fn, args, sink_of, seed=()):
@@ -330,13 +335,14 @@ def main():
     ap.add_argument("lo", type=lambda s: int(s, 0))
     ap.add_argument("hi", type=lambda s: int(s, 0), nargs="?")
     ap.add_argument("--writes", action="store_true", help="probe func-06 writes (HR only)")
-    ap.add_argument("--no-seed", action="store_true", help="do not seed rated-power limits")
+    ap.add_argument("--model", type=int, default=MODEL_CODE, help="model code 0-7 (default 6 = 12.0 kW)")
+    ap.add_argument("--no-model", action="store_true", help="skip model code + sanitizer (cold limits)")
     ap.add_argument("--crops", metavar="DIR", help="write a label contact sheet (scratch dir only)")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
     hi = a.hi if a.hi is not None else a.lo + 1
 
-    T = Tracer(seed=not a.no_seed)
+    T = Tracer(model=None if a.no_model else a.model)
     src, boot_regs = T.bank(a.space)
     vidx = T.vp_index()
     disp, touch = lcd_index()
@@ -378,10 +384,10 @@ def main():
         rows.append(row)
 
     if a.json:
-        print(json.dumps({"image": os.path.basename(IMG), "seeded": T.seeded, "rows": rows}, indent=1))
+        print(json.dumps({"image": os.path.basename(IMG), "model": T.model, "rated": T.rated, "rows": rows}, indent=1))
     else:
         print(f"# {a.space.upper()} {a.lo}-{hi - 1}  image={os.path.basename(IMG)}"
-              f"  rated-seed={'on' if T.seeded else 'off'}")
+              f"  model={T.model} rated={'%.1f kW' % (T.rated[1] / 10) if T.rated else 'not derived'}")
         hdr = "| reg | boot | RAM (hop 1) | VP (hop 2, same-RAM proof) | LCD (hop 3) |"
         if a.writes:
             hdr += " writes |"

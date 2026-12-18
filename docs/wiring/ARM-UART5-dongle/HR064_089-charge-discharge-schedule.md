@@ -175,15 +175,19 @@ sets the config-dirty flag `0x20009a1c`.
 | reg | accepted | refused (exception) |
 |---|---|---|
 | 64, 65, 75, 83 | 0-100 | 101 |
-| 67 | > byte `[0x200089ec+0x5d]` and ≤ 100 (90 OK) | 101 |
+| 67 | > byte `[0x200089ec+0x5d]` (boot-clamped to ≥ 5, so 6) and ≤ 100 | 5, 101 |
 | 66 | ≤ cap byte `0x20009b43` (rated 0.1 kW, derived from `0x20009b42`) | cap + 1 |
 | 74, 82 | ≤ u32 `[0x200098bc]` / 1000 (written by `sub_08017d54`) | cap + 1 |
 | windows | hour ≤ 23 and minute ≤ 59 | hour ≥ 24 or minute ≥ 60 |
 
 HR 75 is a model difference. The 12000XP accepts 101 (its *disabled* sentinel, T24) and rejects 0. The 18kPV accepts 0-100 and **refuses 101**, which matches the PDF.
 
-(The caps come from boot-time RAM. The emulator was seeded with cap 120 /
-120000 and model code 6, which gives 12.0 kW rated.)
+The caps are derived at boot by the settings sanitizer `sub_08017d54` from the
+model code, the top 3 bits of HR 0 (settings byte `0x200088ec`). The cold
+emulator doesn't reach it, so `tools/trace18k.py` sets the model code and runs
+the sanitizer itself. With model 6 (12.0 kW: the only code that matches the
+manual's 12000 W rated output), `trace18k.py hr 64 90 --writes` gives
+HR 66/74/82 `0..120`, HR 67 `6..100`, and the windows `lo ≤ 23, hi ≤ 59`. With model 0 (5.0 kW) HR 66 is `0..50`.
 
 **Unit of HR 66 / 74 / 82: 0.1 kW, not %.** The LCD shows the same byte as `kW`
 with one decimal, the manual names it "power (kW)", and the write cap is
@@ -193,7 +197,7 @@ the result at `0x20000070` / `71` / `72` for the control path. The PDF's "%"
 describes that internal value, not the register. This is a resolved PDF
 discrepancy for the 18kPV, not an open conflict.
 
-Rated power by model code (top 3 bits of byte `0x200088ec`), 0.1 kW: 0→50, 1→76,
+Rated power by model code (top 3 bits of HR 0 = byte `0x200088ec`; `sub_08017d54`, emulated for every code), 0.1 kW: 0→50, 1→76,
 2→80, 3→114, 4→100, 5→96, 6→120, 7→70.
 
 ### Terminology / discrepancies
