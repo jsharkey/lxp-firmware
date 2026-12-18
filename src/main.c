@@ -82,6 +82,7 @@ static void settings_seed_hr(uint16_t *hold)
  * the USART2 ingest lands, the real mode/fault/warn flow straight out to Modbus. */
 typedef struct {
     uint8_t  mode_byte;      /* received operating-mode byte (DSP, via USART2)  */
+    uint8_t  mode2_byte;     /* secondary mode byte (frame +0x0d -> bank+0x01)   */
     uint32_t relayed_fault;  /* safety-CPU FaultCode word (USART2)              */
     uint32_t relayed_warn;   /* safety-CPU WarningCode word (USART2)            */
     uint32_t local_flags;    /* INV_LOCAL_* overlay the ARM sets itself         */
@@ -95,7 +96,10 @@ static void state_publish(uint16_t *ir)
 {
     inv_class_t c = inv_classify(g_state_in.mode_byte, g_state_in.relayed_fault,
                                  g_state_in.relayed_warn, g_state_in.local_flags);
-    ir[IR_STATE]       = c.state;
+    /* The factory classifier also folds in the secondary mode byte (PV-charging /
+     * programming / fault confirm); see inv_state_merge(). We have no firmware-
+     * update progress flags, so `updating` is false. */
+    ir[IR_STATE]       = inv_state_merge((uint8_t)c.state, g_state_in.mode2_byte, false);
     ir[IR_FAULTCODE_L] = (uint16_t)(c.fault & 0xFFFF);
     ir[IR_FAULTCODE_H] = (uint16_t)(c.fault >> 16);
     ir[IR_WARNCODE_L]  = (uint16_t)(c.warn & 0xFFFF);
@@ -391,6 +395,7 @@ int main(void) {
          * Modbus, so the dongle sees the latest values (docs/30/33). */
         safety_rx_port_poll(g_ticks);
         g_state_in.mode_byte     = safety_rx_mode();
+        g_state_in.mode2_byte    = g_safety_bank[0x01];   /* secondary mode byte */
         g_state_in.relayed_fault = safety_rx_fault();
         g_state_in.relayed_warn  = safety_rx_warn();
         safety_cpu_publish(g_rt.input_reg, 160);

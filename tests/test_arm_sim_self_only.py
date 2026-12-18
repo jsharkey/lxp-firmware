@@ -269,6 +269,27 @@ def test_usart2_mode_classified_passthrough_e2e():
     assert mb.read_input(IR_STATE) == [0x55], "fault changed IR 0 (should stay the mode byte)"
 
 
+def test_usart2_secondary_mode_merge_e2e():
+    """End-to-end on ours: the frame's secondary mode byte (+0x0d) merges into IR 0
+    exactly as the factory classifier does (STATE_MERGE_VECTORS, factory oracle
+    test_usart2_classifier_secondary_mode_merge). Fed on the USART2 RX wire, read
+    over the dongle."""
+    from arm_sim_contract import STATE_MERGE_VECTORS
+    from arm_sim_modbus import ModbusDongle
+    from arm_sim_usart2 import Usart2SafetyWire, build_frame
+    sim = _ours()
+    mb = ModbusDongle(sim)
+    wire = Usart2SafetyWire(sim, boot=False)
+    fails = []
+    for mode2, mode, want in STATE_MERGE_VECTORS:
+        wire.feed(build_frame({0x04: (mode, 1), 0x0d: (mode2, 1)}))
+        got = mb.read_input(0)
+        if got != [want]:
+            fails.append("mode2 0x%02x mode 0x%02x -> IR 0 %r (expected 0x%02x)"
+                         % (mode2, mode, got, want))
+    assert not fails, "\n        " + "\n        ".join(fails)
+
+
 def test_safety_link_loss_raises_e017():
     """Safety-link (USART2) comms-loss supervision (docs/39 T08): once a CRC-valid
     frame has been seen, E017 (FaultCode bit 17, the ARM-local peer-comms-loss bit,

@@ -208,8 +208,8 @@ enum mb_hold_reg {
     HR_PV_INPUT_MODEL   = 20,  /* 0-7 (12K hybrid): PV routing/parallel          */
     HR_FUNC_EN          = 21,  /* bitfield: EPS/DRMS/LVRT/AntiIsland/ACCharge/…  */
     HR_START_PV_VOLT    = 22,  /* 0.1 V (900-5000) PV start voltage              */
-    HR_CONNECT_TIME     = 23,  /* s (30-600) grid connect wait                   */
-    HR_RECONNECT_TIME   = 24,  /* s (0-900) reconnect wait                       */
+    HR_CONNECT_TIME     = 23,  /* s (spec 30-600; 12000XP 1-255) connect wait    */
+    HR_RECONNECT_TIME   = 24,  /* s (spec 0-900; 12000XP 1-255) reconnect wait  */
     /* 25-62: grid-code protection curves (volt/freq levels 1-3 + Q(V)/PF) */
     HR_REACTIVE_CMD_TYPE= 59,  /* 0-7 reactive command mode                      */
     HR_ACTIVE_PCT_CMD   = 60,  /* % active power limit (also 143 in 0.1%)        */
@@ -247,7 +247,7 @@ enum mb_hold_reg {
     HR_FDISCHG_END_1    = 87,  /* forced-discharge window 1 end                   */
     HR_FDISCHG_START_2  = 88,  /* forced-discharge window 2 start                 */
     HR_FDISCHG_END_2    = 89,  /* forced-discharge window 2 end                   */
-    HR_EPS_VOLT_SET     = 90,  /* 1 V (208/230/240/277) EPS output voltage       */
+    HR_EPS_VOLT_SET     = 90,  /* 1 V (208/220/230/240/200/127) EPS output V   */
     HR_EPS_FREQ_SET     = 91,  /* 1 Hz (50/60) EPS output frequency              */
     HR_CHARGE_VOLT_REF  = 99,  /* 0.1 V lead-acid charge voltage (500-590)       */
     HR_CUT_VOLT_DISCHG  = 100, /* 0.1 V lead-acid discharge cutoff (400-500)     */

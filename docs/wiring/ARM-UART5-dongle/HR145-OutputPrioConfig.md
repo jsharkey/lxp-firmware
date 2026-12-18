@@ -17,7 +17,8 @@ forwarded to the DSP, which enacts the priority.
 
 > **Caveat (ceaa-07xx trace):** on the current 12000XP flat image the factory
 > getter serves no RAM for HR 145 (constant 0) and dongle writes return exception 2,
-> so the chain above is not confirmed for the factory ARM. See *Provenance & confidence*.
+> and the DSP push byte it was thought to feed is a constant 3, so the chain above
+> does not exist on the factory ARM. See *Provenance & confidence*.
 
 ## Nuance
 
@@ -54,11 +55,12 @@ Enum `0` battery first, `1` PV first, `2` AC first: **PDF only**. No value was r
 
 ### Terminology / discrepancies
 
-- **Conflict with existing DSP docs (unresolved, flagged for the coordinator):** [block-00](../ARM-USART3-DSP/block-00-output-priority.md) and [hr-controlled-fields](../ARM-USART3-DSP/hr-controlled-fields.md) say that on the factory image HR 145 is "dongle-writable", is stored at `0x2000a343` and feeds push byte `0x1E` → DSP `0xADA8`. On the current flat image (`reference/ceaa-07xx_vE_260214.bin`, config base `0x2000c85c`): no function references `0x2000a343` (`ramxref.py` finds 0); the getter serves nothing; the sweep returns exception 2. The `0x2000a343` / `0x1E` chain looks like it was traced on a different address map or harness and needs re-checking. The **DSP** side (`0xADA8 == 2` ⇒ AC First) is not in question here. What is in question is whether the 12000XP ARM ever puts a non-zero value there from HR 145.
+- **Resolved (2026-12): the DSP push does not carry HR 145.** [block-00](../ARM-USART3-DSP/block-00-output-priority.md) and [hr-controlled-fields](../ARM-USART3-DSP/hr-controlled-fields.md) used to say that HR 145 is dongle-writable, is stored at `0x2000a343` and feeds push byte `0x1E` → DSP `0xADA8`. Emulating the block-0 filler `0x08026830` on `ceaa-07xx_vE_260214.bin` shows frame `0x1E` is written from an **immediate 3** (`movs r2,#3` @`0x080268c6`) with no RAM read. That is 3 at boot and after every HR 90 write tried. Those docs now carry the correction, and our firmware sends the same constant (`src/dsp/dsp_config.c`). The `0x2000a343` address came from an earlier address map. The DSP enum (`0xADA8 == 2` ⇒ AC First) is unchanged, but the 12000XP ARM never sends 2 there.
 - The "Nuance" section above describes **our** firmware's design and the DSP enum. For the 12000XP factory dongle interface, treat HR 145 as unsupported (always 0).
 
 ## Test coverage
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
-- **HR 145 (OutputPrioConfig):** [`test_dsp_config.c`](../../../tests/test_dsp_config.c) sets `HR_OUTPUT_PRIO_CFG` (AC-First=2 / PV-First=1) and checks it lands in the config payload.
+- **HR 145 (OutputPrioConfig):** [`test_settings_validate.c`](../../../tests/test_settings_validate.c) checks the write is refused (exception 2, matching the factory sweep in [`wrsem_expected.py`](../../../tests/wrsem_expected.py)). [`test_dsp_config.c`](../../../tests/test_dsp_config.c) checks block 0 `0x1e` is the constant 3 whatever HR 145 holds, and [`test_dsp_push.py`](../../../tests/test_dsp_push.py) `test_ours_matches_factory_absolute` compares that byte ours-vs-factory.
+- **Not covered:** our own HMI model (`src/hmi/hmi_model.c`) still offers an `Output Prio` item writing HR 145. The factory HMI has no such item. Left as an our-firmware design choice.

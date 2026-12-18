@@ -55,9 +55,11 @@ typedef struct { uint16_t reg; uint8_t off; uint8_t width; uint16_t scale; } dsp
  *                              latch (set at boot, cleared on the first HR 21 write);
  *                              we are always configured so we omit it. Byte-exact in
  *                              the configured state. docs block-00.
- *   0x1e (0xADA8)            = HR 145 OUTPUT_PRIO_CFG (0 Bat/1 PV/2 AC-First; static-
- *                              confirmed — HR 145 stores only its default live, so this
- *                              byte is from the doc/static map, not a live diff)
+ *   0x1e (0xADA8)            = constant 3. The ceaa-07xx filler writes an immediate
+ *                              (`movs r2,#3` @0x080268c6), not HR 145 (which the factory
+ *                              does not serve or store); 3 on every capture. The DSP's
+ *                              AC-First test (0xADA8 == 2) therefore never fires from
+ *                              this byte on the 12000XP. docs block-00.
  *   0x28 (0xAD8D)            = HR 20 PV_INPUT_MODEL
  *   0x2c (lo of 0xAD85)      = HR 21 FUNC_EN remap
  *
@@ -84,15 +86,21 @@ static const uint8_t DSP_FUNCEN_TO_0X2C[16] = {
 static const uint8_t DSP_FUNCEN1_TO_0X1C[16] = {
     [0] = 0x80, [7] = 0x10, [10] = 0x20,
 };
-/* HR 90 EPS output voltage -> 2-bit select enum (factory-decoded). */
+/* HR 90 EPS output voltage -> the factory's 3-bit config code, which is what the
+ * block-0 filler pushes (ceaa-07xx: config byte +0x11 bits 0-2, decoded by the HR
+ * getter's sub_0801288a). Captured per value on the factory push: 208->0, 220->1,
+ * 230->2, 240->3, 200->4, 127->5. The factory accepts only these six on write (277
+ * is rejected, exception 3), so an unknown value falls back to the default 220. */
 static uint8_t dsp_eps_volt_sel(uint16_t v)
 {
     switch (v) {
     case 208: return 0;
-    case 277: return 1;
+    case 220: return 1;
     case 230: return 2;
     case 240: return 3;
-    default:  return 0;
+    case 200: return 4;
+    case 127: return 5;
+    default:  return 1;
     }
 }
 
@@ -198,7 +206,8 @@ static dsp_slots_t g_dsp_slots;
 
 static void put16(uint8_t *p, uint16_t v) { p[0] = (uint8_t)(v >> 8); p[1] = (uint8_t)v; }
 
-#define DSP_BLOCK_OUTPUT_PRIO 0  /* HR 20/21/90/91/110/112/120/145 enable+priority core */
+#define DSP_BLOCK_OUTPUT_PRIO 0  /* HR 20/21/90/91/110/112/120 enable+priority core */
+#define DSP_BLOCK0_OUTPUT_PRIO_CONST 3u  /* block 0 @0x1e, factory constant */
 
 /* Read one holding register (0 if no source / unset). */
 static uint16_t dsp_rd(const dsp_cfg_src_t *src, uint16_t reg)
@@ -226,7 +235,7 @@ static void dsp_build_block0(const dsp_cfg_src_t *src, uint8_t *pl)
      * state from boot -- we do not emit 0x02. */
     pl[0x1c - 0x15] = (uint8_t)(dsp_bit_remap(dsp_rd(src, HR_FUNCTION_EN1), DSP_FUNCEN1_TO_0X1C)
                       | ((dsp_rd(src, HR_SET_SYSTEM_TYPE) & 1u) ? 0x08u : 0u));
-    pl[0x1e - 0x15] = (uint8_t)dsp_rd(src, HR_OUTPUT_PRIO_CFG);
+    pl[0x1e - 0x15] = DSP_BLOCK0_OUTPUT_PRIO_CONST;   /* constant, not HR 145 */
     put16(pl + (0x21 - 0x15), dsp_rd(src, HR_CUT_VOLT_DISCHG)); /* 0x21 BE16, 0.1 V */
     pl[0x28 - 0x15] = (uint8_t)dsp_rd(src, HR_PV_INPUT_MODEL);
     pl[0x2c - 0x15] = dsp_bit_remap(dsp_rd(src, HR_FUNC_EN), DSP_FUNCEN_TO_0X2C);

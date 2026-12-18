@@ -57,6 +57,18 @@ typedef struct {
 inv_class_t inv_classify(uint8_t mode_byte, uint32_t relayed_fault,
                          uint32_t relayed_warn, uint32_t local_flags);
 
+/* Merge the safety-CPU frame's SECONDARY mode byte (frame +0x0d -> bank+0x01) into
+ * the IR 0 state, as the ceaa-07xx classifier sub_0801a678 does (pinned black-box
+ * on the factory, test_usart2_classifier_secondary_mode_merge). In order:
+ *   mode == 2 || mode2 == 2 || updating        -> 0x02 Programming
+ *   mode2 == 1 && mode == 1                    -> 0x01 Fault
+ *   mode2 == 8 ("PV charging"):  0x10 -> 0x14, 0x40 -> 0xC0, and 0x04/0x80/0x88/
+ *                                0x11/0x19 kept; any other mode -> 0x08 PV Charge
+ *   otherwise                                  -> mode (the T06b pass-through)
+ * `updating` = a firmware-update-in-progress flag (the factory reads four update
+ * progress flags); pass false where none exists. */
+uint8_t inv_state_merge(uint8_t mode, uint8_t mode2, bool updating);
+
 /* True if `mode_byte` is a canonical operating-mode value (Table 9 + the two
  * LCD-only codes 0x11 Bypass and 0x19 PV-charge+Bypass). */
 bool inv_state_is_canonical(uint8_t mode_byte);

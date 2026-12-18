@@ -53,11 +53,12 @@ for write validation; default 30 / 60.
 
 ### Terminology / discrepancies
 
-- **Range conflict:** PDF 30-600 s and 0-900 s vs factory 1-255 s (one-byte store). The T24 verdicts already show this. [docs/31 Q11](../../31-factory-quirks.md) calls HR 24 "rejects every probed value… precondition-gated". **The static trace disagrees:** HR 24 accepts 1-255 in any state. The probes (0 / 900 / 901) just all fall outside that window.
+- **Range conflict:** PDF 30-600 s and 0-900 s vs factory 1-255 s (one-byte store). The T24 verdicts already show this. [docs/31 Q11](../../31-factory-quirks.md) used to call HR 24 precondition-gated. **The static trace disagrees:** HR 24 accepts 1-255 in any state; the sweep's probes (0 / 900 / 901) just all fall outside that window. Confirmed black-box (2026-12): fresh-boot factory writes of HR 23 = 0/1/255/256 and HR 24 = 1/60/255/256 give reject:3 / accept / accept / reject:3 and accept ×3 / reject:3. Q11 is corrected, and our validator now enforces 1-255 for both.
 - Ours stores HR 23 as one byte too ([`settings_map.h`](../../../include/inv/settings_map.h)), so it matches the factory width.
 
 ## Test coverage
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
-- **Flash persistence (T03):** HR 23 (ConnectTime) is pinned in the shared `SETTINGS_MAP` ([`settings_persist_contract.py`](../../../tests/settings_persist_contract.py)) and round-trips **cross-image** (ours writes the factory on-flash byte layout; the factory writes and ours reads it back) in [`test_persist_crossimage.py`](../../../tests/test_persist_crossimage.py) (`test_ours_writes_the_factory_byte_layout_full` / `test_factory_persists_ours_reads_by_class`), plus single-image cold-boot via `test_settings_persist_across_cold_boot` ([`test_arm_sim.py`](../../../tests/test_arm_sim.py)). HR 24 (ReconnectTime) is not pinned — no test yet.
+- **Flash persistence (T03):** HR 23 (ConnectTime) is pinned in the shared `SETTINGS_MAP` ([`settings_persist_contract.py`](../../../tests/settings_persist_contract.py)) and round-trips **cross-image** (ours writes the factory on-flash byte layout; the factory writes and ours reads it back) in [`test_persist_crossimage.py`](../../../tests/test_persist_crossimage.py) (`test_ours_writes_the_factory_byte_layout_full` / `test_factory_persists_ours_reads_by_class`), plus single-image cold-boot via `test_settings_persist_across_cold_boot` ([`test_arm_sim.py`](../../../tests/test_arm_sim.py)). HR 24 (ReconnectTime) is not pinned — no persistence test yet.
+- **Write bounds:** [`test_settings_validate.c`](../../../tests/test_settings_validate.c) checks HR 23/24 accept 1-255 and reject 0 / 256 / 900 (exception 3); the whole-surface sweep [`test_wrsem_sweep.py`](../../../tests/test_wrsem_sweep.py) now finds ours equal to the factory on HR 24 (it was an `OURS_DEVIATIONS` entry).

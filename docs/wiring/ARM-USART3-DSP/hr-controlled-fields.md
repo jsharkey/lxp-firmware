@@ -52,13 +52,15 @@ doc's method note.
 
 | HR | name (unit) | ARM path | block·off | DSP target | DSP consumer / meaning | conf |
 |---|---|---|---|---|---|---|
-| **145** | `OUTPUT_PRIO_CFG` (0 Bat / 1 PV / 2 AC-First) | `HR145 → 0x2000a343 → ` | **0 · `0x1E`** | `0xADA8` | FSM tests `==2` ⇒ AC First (docs/07) | **proven** |
+| ~~145~~ | `OUTPUT_PRIO_CFG` (0 Bat / 1 PV / 2 AC-First) | **not on ceaa-07xx:** block 0 `0x1E` is a constant 3 (`movs r2,#3` @`0x080268c6`); HR 145 is not served and rejects writes | **0 · `0x1E`** | `0xADA8` | FSM tests `==2` ⇒ AC First (docs/07) | **corrected 2026-12** ([block-00](block-00-output-priority.md)) |
 | **20** | `PV_INPUT_MODEL` (0-7) | canonical `0x2000986c` | **0 · `0x28`** | `0xAD8D` | PV routing/parallel select | **proven** |
 
 Both: the **enum/range matches exactly** at both ends (the only `{Bat,PV,AC-First}`
 enum in the system is HR145, and the DSP's only `==2` mode test is `0xADA8`; HR20's
 0-7 range and name validated by offset). Dongle-writable on the factory image
-(HR145 ✓, HR20 ✓).
+(HR145 ✓, HR20 ✓). *(Correction 2026-12: HR 145 is **not** dongle-writable on
+ceaa-07xx — every value draws exception 2 — and the `0x1E` byte it was thought to
+drive is a constant 3. Only the HR 20 row stands; see [block-00](block-00-output-priority.md).)*
 
 ## 2. Grid-charge / AC-First schedule windows — **proven** (times pushed; verdict ARM-only)
 

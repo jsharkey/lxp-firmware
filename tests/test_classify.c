@@ -83,6 +83,29 @@ int main(void)
     CHECK(r.warn  == ((1u<<25)|(1u<<8)), "warn word independent of fault");
     CHECK(r.state == STATE_AC_CHARGE, "state stays the mode byte regardless of fault/warn");
 
+    /* --- secondary mode byte merge (inv_state_merge), factory-probed vectors ---
+     * Each (mode2, mode) -> IR 0 was read off the ceaa-07xx classifier by feeding
+     * frame +0x04 / +0x0d independently on the USART2 wire (factory-only
+     * test_usart2_classifier_secondary_mode_merge). */
+    {
+        static const struct { uint8_t m2, m, want; } V[] = {
+            {8,0x10,0x14},{8,0x40,0xC0},{8,0x04,0x04},{8,0x80,0x80},{8,0x88,0x88},
+            {8,0x19,0x19},{8,0x11,0x11},{8,0x00,0x08},{8,0x20,0x08},{8,0x55,0x08},
+            {2,0x04,0x02},{1,0x01,0x01},{1,0x04,0x04},{0,0x04,0x04},{0,0x55,0x55},
+            {4,0x10,0x10},
+        };
+        int ok = 1;
+        for (unsigned i = 0; i < sizeof V / sizeof V[0]; i++)
+            if (inv_state_merge(V[i].m, V[i].m2, false) != V[i].want) {
+                ok = 0;
+                printf("  merge(mode=0x%02x, mode2=0x%02x) = 0x%02x, want 0x%02x\n",
+                       V[i].m, V[i].m2, inv_state_merge(V[i].m, V[i].m2, false), V[i].want);
+            }
+        CHECK(ok, "secondary mode merge matches the factory classifier vectors");
+        CHECK(inv_state_merge(0x04, 0x00, true) == STATE_PROGRAMMING, "update-in-progress -> Programming");
+        CHECK(inv_state_merge(0x02, 0x00, false) == STATE_PROGRAMMING, "mode 2 -> Programming");
+    }
+
     printf("test_classify: %d checks, %d failed\n", g_run, g_fail);
     return g_fail ? 1 : 0;
 }

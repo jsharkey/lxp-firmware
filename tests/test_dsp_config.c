@@ -40,7 +40,7 @@ int main(void)
         CHECK(hdr_zero, "header id/status bytes are 0 (only 0x10 non-zero)");
     }
     CHECK(f[DSP_OFF_BLOCKID] == 0, "block id 0");
-    CHECK(f[0x1e] == 2, "output priority (AC First=2) at frame 0x1e");
+    CHECK(f[0x1e] == 3, "frame 0x1e = factory constant 3 (not HR 145)");
     /* CRC valid (little-endian trailing) */
     uint16_t crc = dsp_crc16(f, n - 2);
     CHECK((f[n-2] | (f[n-1] << 8)) == crc, "block0 CRC valid");
@@ -61,9 +61,9 @@ int main(void)
     CHECK(all, "all blocks emitted in one full snapshot");
 
     /* a changed setting shows up in the next snapshot (full image, not delta) */
-    holding[HR_OUTPUT_PRIO_CFG] = 1;        /* PV First */
+    holding[HR_PV_INPUT_MODEL] = 3;
     dsp_build_config_frame(&src, 0, f, sizeof f);
-    CHECK(f[0x1e] == 1, "new value re-sent in full snapshot");
+    CHECK(f[0x28] == 3, "new value re-sent in full snapshot");
 
     /* ---- block 0 HR-driven byte encodings (factory-decoded; T10/T25) ----
      * Each byte's transform is pinned against the factory per-block filler by
@@ -76,7 +76,7 @@ int main(void)
     holding[HR_LINE_MODE]        = 1;       /* ... | 0x20 (UPS) -> 0x1a = 0x2B     */
     holding[HR_FUNCTION_EN1]     = 0x0081;  /* bit0->0x80, bit7->0x10 (bit3 = none) */
     holding[HR_SET_SYSTEM_TYPE]  = 1;       /* bit0 -> 0x08; 0x1c = 0x90|0x08       */
-    holding[HR_OUTPUT_PRIO_CFG]  = 2;       /* 0x1e = 2                            */
+    holding[HR_OUTPUT_PRIO_CFG]  = 2;       /* ignored: 0x1e stays constant 3      */
     holding[HR_CUT_VOLT_DISCHG]  = 420;     /* 0x21:0x22 = 0x01a4                  */
     holding[HR_PV_INPUT_MODEL]   = 4;       /* 0x28 = 4                            */
     holding[HR_FUNC_EN]          = 0x0002;  /* bit1 -> 0x10; 0x2c = 0x10           */
@@ -88,9 +88,25 @@ int main(void)
      * unconfigured" latch clears on the first HR 21 write; we are always configured
      * so we omit it -- byte-exact in the configured state (see the ABS check). */
     CHECK(f[0x1c] == 0x98, "block0 0x1c = FUNCTION_EN1(b0->0x80,b7->0x10) | systype b0 0x08");
-    CHECK(f[0x1e] == 0x02, "block0 0x1e = OUTPUT_PRIO_CFG");
+    CHECK(f[0x1e] == 0x03, "block0 0x1e = constant 3 regardless of HR 145");
     CHECK(f[0x28] == 0x04, "block0 0x28 = PV_INPUT_MODEL");
     CHECK(f[0x2c] == 0x10, "block0 0x2c = FUNC_EN remap (bit1->0x10)");
+    /* HR 90: the six factory config codes (per-value factory push capture). */
+    {
+        static const uint16_t volts[] = { 208, 220, 230, 240, 200, 127 };
+        int ok = 1;
+        for (unsigned i = 0; i < sizeof volts / sizeof volts[0]; i++) {
+            memset(holding, 0, sizeof holding);
+            holding[HR_EPS_VOLT_SET] = volts[i];
+            dsp_build_config_frame(&src, 0, f, sizeof f);
+            if (f[0x1a] != i) ok = 0;
+        }
+        CHECK(ok, "block0 0x1a EPS volt code: 208/220/230/240/200/127 -> 0..5");
+        memset(holding, 0, sizeof holding);
+        holding[HR_EPS_VOLT_SET] = 277;
+        dsp_build_config_frame(&src, 0, f, sizeof f);
+        CHECK(f[0x1a] == 1, "block0 0x1a: unsupported 277 -> default code 1 (220)");
+    }
     /* FUNCTION_EN1 bit3 contributes nothing to 0x1c (the 0x08 is systype's) */
     memset(holding, 0, sizeof holding);
     holding[HR_FUNCTION_EN1] = 0x0008;      /* bit3 only, systype 0 */

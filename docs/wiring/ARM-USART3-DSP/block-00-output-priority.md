@@ -34,6 +34,17 @@ Payload ends at `0x2F` (CRC/padding follows per the frame length).
 
 ## The AC-First selector — the field the user asked about
 
+> **Correction (2026-12, ceaa-07xx):** on the 12000XP factory image this byte is
+> **not** fed by HR 145. The block-0 filler `0x08026830` writes an immediate —
+> `movs r2,#3` at `0x080268c6`, then `strb` to frame `0x1e` — with no RAM read, so
+> `0xADA8` is always **3**. That held for every capture (boot and each HR 90 value).
+> HR 145 is not served (getter has no case, reads 0) and rejects every write
+> (exception 2, `tests/wrsem_expected.py`). So the DSP's `== 2` AC-First test never
+> fires from this byte on the 12000XP; AC First is the ARM-side window evaluation
+> (HR 152-157 → IR 126 bit 8). The enum below is the DSP's and the PDF's. Our
+> firmware now sends the constant 3 too (`src/dsp/dsp_config.c`, compared
+> byte-for-byte in `test_ours_matches_factory_absolute`).
+
 **Output priority is the single byte at frame offset `0x1E`**, stored to DSP
 `g_outputPrio = 0x00ADA8`. Its enum (matching the dongle holding register
 `HR_OUTPUT_PRIO` / `include/inv/modbus_map.h`) is:
@@ -74,7 +85,9 @@ dongle holding reg (output-priority / AC-charge enable / grid-charge slots)
 **ARM-side source (docs [field-provenance](field-provenance.md)):** the builder
 reads output priority from the *working* location `0x2000a343` (low byte), not
 directly from its holding register **HR 145 `OutputPrioConfig`** — i.e.
-`HR 145 → (write) 0x2000a343 → this block's 0x1E → DSP 0xADA8`. This chain is now
+`HR 145 → (write) 0x2000a343 → this block's 0x1E → DSP 0xADA8`. *(Superseded for
+ceaa-07xx — the byte is a constant 3; see the correction at the top. The text below
+is the earlier reading, kept for the record.)* This chain was described as
 **proven end-to-end** — the `{0 Bat, 1 PV, 2 AC-First}` enum matches exactly at both
 ends and HR 145 is dongle-writable on the factory image
 ([`hr-controlled-fields.md`](hr-controlled-fields.md) §1). Most of this block's
@@ -106,9 +119,9 @@ shows as the low byte of a BE16 word:
 | frame | DSP word | source → transform |
 |---|---|---|
 | `0x19` | `0xAD83` hi | **HR 120** `SYS_ENABLE` `& 0xFE` (bit0 cleared) |
-| `0x1a` | `0xAD83` lo | **HR 90** EPS-volt enum `{208→0, 277→1, 230→2, 240→3}` \| **HR 91** (`== 60 ? 0x08`) \| **HR 146** `LINE_MODE` (`== 1 UPS ? 0x20`) |
+| `0x1a` | `0xAD83` lo | **HR 90** EPS-volt code `{208→0, 220→1, 230→2, 240→3, 200→4, 127→5}` (the config code, captured per value 2026-12; the earlier `277→1` was a rejected write leaving the default 220) \| **HR 91** (`== 60 ? 0x08`) \| **HR 146** `LINE_MODE` (`== 1 UPS ? 0x20`) |
 | `0x1c` | `0xAD84` lo | `0x02` base\* \| **HR 110** `FUNCTION_EN1` remap `{b0→0x80, b7→0x10, b10→0x20}` \| **HR 112** `SET_SYSTEM_TYPE` `b0→0x08` (= AC-charge enable) |
-| `0x1e` | `0xADA8` | **HR 145** `OUTPUT_PRIO_CFG` (static; HR 145 stores only its default live) |
+| `0x1e` | `0xADA8` | **constant 3** (immediate in the filler; not HR 145 — see the correction above) |
 | `0x21` | — | **HR 100** `CUT_VOLT_DISCHG` (BE16, 0.1 V) — T25 1-value resolution; the old "constant" `0x01a4` |
 | `0x28` | `0xAD8D` | **HR 20** `PV_INPUT_MODEL` (direct) |
 | `0x2c` | `0xAD85` lo | **HR 21** `FUNC_EN` remap `{b1→0x10, b4→0x08, b6→0x04, b10→0x20, b11→0x40}` |

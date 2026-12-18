@@ -246,7 +246,7 @@ come out unity `0x0400` byte-for-byte (`test_dsp_push.py` now **6/6 green**, was
 - **Block 0**: the HR-driven **enable/priority core now emitted byte-exact**
   (`dsp_build_block0`): HR 120 `SYS_ENABLE&0xFE → 0x19`, HR 90/91 EPS volt/freq
   (packed) → `0x1a`, HR 110/112 `FUNCTION_EN1`/`SET_SYSTEM_TYPE` (packed) → `0x1c`,
-  HR 145 priority → `0x1e`, HR 20 `PV_INPUT_MODEL → 0x28`, HR 21 `FUNC_EN` remap →
+  constant `3` → `0x1e` (2026-12: not HR 145, see [block-00](wiring/ARM-USART3-DSP/block-00-output-priority.md)), HR 20 `PV_INPUT_MODEL → 0x28`, HR 21 `FUNC_EN` remap →
   `0x2c`. Routing ours==factory (`GRID_PUSH`), encodings locked
   ([`test_dsp_config.c`](../tests/test_dsp_config.c)). The identity/version template
   (`0x15–0x18`, `0x1b`, `0x1d`, `0x1f–0x27`, `0x29–0x2e`) is still a constant to decode.

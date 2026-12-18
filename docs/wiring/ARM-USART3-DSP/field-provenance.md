@@ -74,6 +74,14 @@ the builder reads it from the **working** location `0x2000a343` (low byte → bl
 value is correct, but it travels through the working copy, consistent with the
 "derived, not raw" model.
 
+> **Correction (2026-12):** re-traced by emulating the filler on
+> `ceaa-07xx_vE_260214.bin`: frame `0x1E` is written from an **immediate 3**
+> (`0x080268c6`), with no RAM read. On the same run frame `0x28` reads
+> `0x2000c874` (= config base `0x2000c85c` + `0x18`), not `0x2000986c`. So the
+> working-RAM addresses in this section (`0x20009…`/`0x2000a…`) come from an earlier
+> address map and should be re-pinned before reuse. See
+> [block-00](block-00-output-priority.md).
+
 ## Schedule time-windows → slot records → blocks 4/5 (the HR 64–89 leg, CLOSED)
 
 This is the intermediate hop the status section used to list as open: how the
@@ -252,7 +260,8 @@ Per block, against the factory oracle ([`tests/test_dsp_push.py`](../../../tests
     With the RTOS scheduler running, the committer *does* populate `0x2000a330…`
     from dongle writes — confirmed live. Capturing the factory's blocks 3/6 under
     different writes shows they are **derived from the output priority**: writing
-    **HR 145** (OutputPrioConfig = AC-First) or **HR 19** *zeroes* the grid-charge
+    **HR 145** (OutputPrioConfig = AC-First) *(2026-12: HR 145 writes are rejected,
+    exception 2, on ceaa-07xx, so this effect needs re-checking)* or **HR 19** *zeroes* the grid-charge
     slot fields of blocks 3 and 6, HR 119 drives block 3 `@0x29`, HR 120/66 drive
     `@0x16`. So blocks 3/6 are **not** constant — a byte-exact fill must replicate
     the output-priority-gated slot-record derivation (still the open work; T02

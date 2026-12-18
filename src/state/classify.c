@@ -37,6 +37,28 @@ bool inv_state_is_canonical(uint8_t m)
     }
 }
 
+uint8_t inv_state_merge(uint8_t mode, uint8_t mode2, bool updating)
+{
+    if (mode == STATE_PROGRAMMING || mode2 == STATE_PROGRAMMING || updating)
+        return STATE_PROGRAMMING;
+    if (mode2 == STATE_FAULT && mode == STATE_FAULT)
+        return STATE_FAULT;
+    if (mode2 == STATE_PV_CHARGE) {
+        switch (mode) {
+        case STATE_BAT_ONGRID:        return STATE_PV_BAT_ONGRID;    /* 0x10 -> 0x14 */
+        case STATE_BAT_OFFGRID:       return STATE_PV_BAT_OFFGRID;   /* 0x40 -> 0xC0 */
+        case STATE_PV_ONGRID:         /* 0x04 */
+        case STATE_PV_OFFGRID:        /* 0x80 */
+        case STATE_PV_CHARGE_OFFGRID: /* 0x88 */
+        case 0x11:                    /* Bypass */
+        case 0x19:                    /* PV Charge + Bypass */
+            return mode;
+        default:                      return STATE_PV_CHARGE;        /* 0x08 */
+        }
+    }
+    return mode;
+}
+
 inv_class_t inv_classify(uint8_t mode_byte, uint32_t relayed_fault,
                          uint32_t relayed_warn, uint32_t local_flags)
 {
@@ -72,7 +94,9 @@ inv_class_t inv_classify(uint8_t mode_byte, uint32_t relayed_fault,
      * below) WITHOUT changing IR_STATE. The DSP itself encodes Fault (0x01) /
      * Standby (0x00) in the mode byte it relays, so the ARM need not re-derive it.
      * (This CORRECTS docs/22's 05-series guesses of a 0x02 fault-override target
-     * and a 0x08 non-canonical default -- neither exists on the 07 image.) */
+     * and a 0x08 non-canonical default -- neither exists on the 07 image.)
+     * The pass-through holds while the frame's SECONDARY mode byte is not 1/2/8;
+     * that merge is inv_state_merge(), applied by the caller. */
     out.state = mode_byte;
 
     return out;

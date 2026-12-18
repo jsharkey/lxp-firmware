@@ -119,18 +119,19 @@ ABS_WRITES_BY_BLOCK = {
     3: [(105, 70), (103, 60)],
     6: [(101, 80), (102, 90), (99, 560),
         (194, 400), (195, 560), (196, 50), (197, 90), (198, 40)],
-    0: [(120, 0xA5), (90, 240), (91, 60), (110, 0x0081), (112, 1), (20, 4), (21, 0x0002)],
+    0: [(120, 0xA5), (90, 127), (91, 60), (110, 0x0081), (112, 1), (20, 4), (21, 0x0002)],
 }
 # HR-driven payload offsets to compare per block. Excludes the non-HR settings/model
-# template bytes, the modbus residue (0x15/0x16, block 0 0x25/0x26), block 0's 0x1e
-# (OUTPUT_PRIO: not live-settable via the dongle), and block 3's 0x19 (HR 112 parallel
-# -role lookup: ours is non-parallel, intentionally not emitted). docs block-00/03_06.
+# template bytes, the modbus residue (0x15/0x16, block 0 0x25/0x26), and block 3's
+# 0x19 (HR 112 parallel-role lookup: ours is non-parallel, intentionally not
+# emitted). Block 0's 0x1e IS compared: the factory writes a constant 3 there (not
+# HR 145), and ours must match. docs block-00/03_06.
 # 0x1c IS byte-exact once configured: the factory's 0x02 bit is a "FuncEn-not-yet-
 # configured" latch, cleared the first time HR 21 is written (ABS_WRITES_BY_BLOCK[0]
 # writes HR 21, so the factory is in the cleared state here). Our firmware is always
 # configured so it never emits 0x02 -- both sides agree. docs block-00.
 ABS_OFFSETS = {
-    0: [0x19, 0x1a, 0x1c, 0x28, 0x2c],
+    0: [0x19, 0x1a, 0x1c, 0x1e, 0x28, 0x2c],
     3: [0x1b, 0x1c],
     4: [0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0x20, 0x21, 0x22],
     5: [0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0x20, 0x21, 0x22],

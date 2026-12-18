@@ -131,11 +131,11 @@ FACTORY = {
 # vectors where ours != factory today (ours under-validates): docs/31 Q11, T24b fix.
 OURS_DEVIATIONS = {
     # After T24b tightened settings_validate, the only vectors where ours still
-    # differs from the factory are the three registers the factory rejects for
-    # EVERY value in the bare-boot state (no value accepted) -- precondition-gated
-    # (docs/31 Q11). Ours keeps accepting valid writes rather than block them, so
-    # these stay a recorded, intentional divergence until the precondition is known.
-    (24, 0), (24, 900), (24, 901),            # HR 24 ReconnectTime
+    # differs from the factory are the two registers the factory rejects for EVERY
+    # value in the bare-boot state (docs/31 Q11): HR 113 (gated on HR 112, which is
+    # 0 in the bare boot) and HR 144 (cause not found). Ours keeps accepting valid
+    # writes rather than block them -- a recorded, intentional divergence. (HR 24
+    # used to be listed here; it is a plain 1-255 range, now enforced.)
     (113, 0), (113, 1), (113, 3), (113, 4),   # HR 113 SetComposedPhase
     (144, 499), (144, 500), (144, 560), (144, 561),  # HR 144 FloatChargeVolt
 }

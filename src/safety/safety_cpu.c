@@ -105,11 +105,12 @@ void safety_cpu_publish(uint16_t *input_reg, uint16_t n)
     PUT(IR_T_RADIATOR1, (uint16_t)(bank_s16(SAFETY_OFF_T_RAD1) / 10));
     PUT(IR_T_RADIATOR2, (uint16_t)(bank_s16(SAFETY_OFF_T_RAD2) / 10));
 
-    /* Inverter-side battery voltage (IR 107) and power factor (IR 19): served
-     * verbatim from the bank, matching the factory getter sweep (docs/33). PF is
-     * the raw 0-2000 encoded value (IR019-PF.md); the ARM relays it, the client
-     * decodes the range. */
-    PUT(IR_BAT_VOLT_INV, bank_u16(SAFETY_OFF_BATV_INV));
+    /* Inverter-side battery voltage (IR 107): the bank word is 0.01 V and the
+     * factory getter serves it /10 as 0.1 V (`ldrh [bank+0x0a]; sdiv #10`,
+     * truncating; IR107-BatVoltSample_INV.md). Power factor (IR 19): served
+     * verbatim, the raw 0-2000 encoded value (IR019-PF.md); the ARM relays it,
+     * the client decodes the range. */
+    PUT(IR_BAT_VOLT_INV, (uint16_t)(bank_u16(SAFETY_OFF_BATV_INV) / 10u));
     PUT(IR_PF,           bank_u16(SAFETY_OFF_PF));
 
 #undef PUT

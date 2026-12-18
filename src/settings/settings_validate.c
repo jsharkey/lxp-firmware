@@ -11,12 +11,16 @@
  * narrower; HR 75/99/101/105 one-sided) -- all catalogued in docs/31 Q6/Q11.
  *
  * Resolution note: bounds are pinned at the sweep's boundary probes (min-1/min/
- * max/max+1). Where the factory accepts below the documented min (HR 23/99) the low
- * bound is modelled as 0 -- no low reject was observed at that resolution.
+ * max/max+1). Where the factory accepts below the documented min (HR 99) the low
+ * bound is modelled as 0 -- no low reject was observed at that resolution. HR 23/24
+ * are pinned exactly (static trace of the writer sub_0801f596 + factory probes of
+ * 0/1/255/256): a one-byte store accepting 1-255.
  *
  * Not replicated (left permissive, a recorded gap in wrsem_expected.OURS_DEVIATIONS):
- * HR 24/113/144 reject *every* value in the bare-boot state -- precondition-gated
- * (docs/31 Q11), so ours keeps accepting valid writes rather than block them.
+ * HR 113 is accepted only when HR 112 permits it (HR 112 = 3: 1-3; HR 112 = 1:
+ * value 1 only), so in the bare boot (HR 112 = 0) it rejects every value; HR 144
+ * rejects every probed value for a reason not yet found (docs/31 Q11). This
+ * stateless validator cannot see HR 112, so ours keeps accepting valid writes.
  */
 #include "inv/settings_validate.h"
 #include "inv/modbus_map.h"
@@ -28,7 +32,8 @@ typedef struct { uint16_t reg, lo, hi; } sv_range_t;
 static const sv_range_t RANGES[] = {
     { HR_COM_ADDR,         0, 150    },   /* HR 15                                   */
     { HR_PV_INPUT_MODEL,   0,   6    },   /* HR 20: factory max 6, not the spec's 7  */
-    { HR_CONNECT_TIME,     0, 599    },   /* HR 23: rejects 600 (spec max); accepts <30 */
+    { HR_CONNECT_TIME,     1, 255    },   /* HR 23: one-byte store, 1-255 (spec 30-600) */
+    { HR_RECONNECT_TIME,   1, 255    },   /* HR 24: one-byte store, 1-255 (spec 0-900)  */
     { HR_REACTIVE_CMD_TYPE,0,   6    },   /* HR 59: factory max 6, not 7             */
     { HR_CHG_POWER_PCT,    0, 100    },   /* HR 64                                   */
     { HR_DISCHG_POWER_PCT, 0, 100    },   /* HR 65                                   */

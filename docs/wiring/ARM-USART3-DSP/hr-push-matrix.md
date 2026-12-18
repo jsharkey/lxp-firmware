@@ -40,12 +40,12 @@ a non-parallel build and the block-3 lookup's semantics are unresolved).
 - **Block 0** is packed config/enable bytes, not an identity template: HR 120
   `SYS_ENABLE` → `0x19`; HR 90 EPS-volt + HR 91 EPS-freq + **HR 146 LINE_MODE** share
   `0x1a`; HR 110 `FUNCTION_EN1` + HR 112 `SET_SYSTEM_TYPE` share `0x1c`; **HR 100
-  cut-voltage → `0x21`**; HR 20 → `0x28`; HR 21 → `0x2c`; HR 145 priority → `0x1e`.
+  cut-voltage → `0x21`**; HR 20 → `0x28`; HR 21 → `0x2c`; ~~HR 145 priority → `0x1e`~~ (2026-12: `0x1e` is a constant 3).
 - **HR 100 and HR 146 were found by resolving the `1-value` rows** with storing value
   pairs the first sweep's A/B had missed — the bytes `0x21` and `0x1a`-bit-`0x20` the
   old block-0 map had read as constant template are really these two settings.
 - Still **`1-value`** (only one value stores in the bare boot, can't differentiate
-  live): HR 16, 113, 145 (145 is static-confirmed → `0x1e`).
+  live): HR 16, 113, 145. *(2026-12: 145 is not writable at all, and `0x1e` is a constant 3 — [block-00](block-00-output-priority.md).)*
 - **ARM-local** (writable, pushes nothing — effect evaluated ARM-side): HR 11, 15,
   23, 59–66, 75, 126, 147, 148.
 
@@ -105,7 +105,7 @@ repo). Window offsets list both bytes of each big-endian u16; single-byte fields
 | 120 | SYS_ENABLE | block 0 @ 0x19 | block 0 @ 0x19 | y |
 | 126 | OPTCHG_TABLE_0 | none (ARM-local) | none (ARM-local) | y |
 | 144 | FLOAT_CHARGE_VOLT | — (did not store) | none (ARM-local) | y |
-| 145 | OUTPUT_PRIO_CFG | 1-value (static → 0x1e) | 1-value | y |
+| 145 | OUTPUT_PRIO_CFG | not writable (exc 2); block 0 `0x1e` is a constant 3, not this register (2026-12) | — | y |
 | 146 | LINE_MODE | block 0 @ 0x1a | block 0 @ 0x1a | y |
 | 147 | BAT_CAPACITY_AH | none (ARM-local) | none (ARM-local) | y |
 | 148 | BAT_NOMINAL_VOLT | none (ARM-local) | none (ARM-local) | y |

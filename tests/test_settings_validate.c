@@ -28,6 +28,13 @@ int main(void)
     /* out-of-range rejected with ILLEGAL_VALUE (3) -- not clamped, not stored */
     CHECK(rejects(HR_PV_INPUT_MODEL, 7,  MB_EXC_ILLEGAL_VALUE), "HR20=7 rejected (factory max 6, not spec 7)");
     CHECK(rejects(HR_PV_INPUT_MODEL, 8,  MB_EXC_ILLEGAL_VALUE), "HR20=8 rejected exc3");
+    /* HR 23/24: one-byte stores, factory accepts exactly 1-255 (probed 0/1/255/256). */
+    CHECK(rejects(HR_CONNECT_TIME, 0, MB_EXC_ILLEGAL_VALUE),   "HR23=0 rejected exc3");
+    CHECK(accepts(HR_CONNECT_TIME, 1) && accepts(HR_CONNECT_TIME, 255), "HR23=1..255 accepted");
+    CHECK(rejects(HR_CONNECT_TIME, 256, MB_EXC_ILLEGAL_VALUE), "HR23=256 rejected exc3");
+    CHECK(rejects(HR_RECONNECT_TIME, 0, MB_EXC_ILLEGAL_VALUE), "HR24=0 rejected exc3");
+    CHECK(accepts(HR_RECONNECT_TIME, 60) && accepts(HR_RECONNECT_TIME, 255), "HR24=60/255 accepted");
+    CHECK(rejects(HR_RECONNECT_TIME, 900, MB_EXC_ILLEGAL_VALUE), "HR24=900 (spec max) rejected exc3");
     CHECK(rejects(HR_ACCHG_POWER_PCT, 101, MB_EXC_ILLEGAL_VALUE), "HR66=101 rejected exc3");
     CHECK(rejects(HR_COM_ADDR, 151,  MB_EXC_ILLEGAL_VALUE), "HR15=151 rejected exc3");
     CHECK(rejects(HR_EOD, 9,         MB_EXC_ILLEGAL_VALUE), "HR105=9 (below min) rejected exc3");

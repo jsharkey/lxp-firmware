@@ -42,9 +42,9 @@ NONRUN_STATES = (0x00, 0x01, 0x02)         # standby, fault, programming
 #
 #   field -> (bank byte offset, input register, served = round(raw * scale))
 #
-# Most fields are served verbatim; the inverter-current RMS is scaled x10 and the
-# radiator temperatures /10 by the factory getter (sub_0803289c) -- our firmware
-# must reproduce the same scales. Offsets/scales were recovered by sweeping the
+# Most fields are served verbatim; the inverter-current RMS is scaled x10, and the
+# radiator temperatures and the inverter-side battery voltage (bank 0.01 V) /10, by
+# the factory getter (sub_0803289c) -- our firmware must reproduce the same scales. Offsets/scales were recovered by sweeping the
 # real getter over every register (docs/33).
 SAFETY_TELEMETRY = {
     # field       off    IR   scale
@@ -63,7 +63,7 @@ SAFETY_TELEMETRY = {
     "gen_freq":  (0x62, 122,  1),    # generator freq     0.01 Hz
     "t_rad1":    (0x1e,  65,  0.1),  # radiator temp 1    served /10
     "t_rad2":    (0x1c,  66,  0.1),  # radiator temp 2    served /10
-    "batv_inv":  (0x0a, 107,  1),    # inverter batt V    0.1 V (verbatim)
+    "batv_inv":  (0x0a, 107,  0.1),  # inverter batt V    bank 0.01 V, served /10
     "pf":        (0xaa,  19,  1),    # power factor       raw 0-2000 (verbatim, IR019-PF.md)
     "eps_l1n":   (0x30, 127,  1),    # EPS output V L1-N  0.1 V (verbatim, IR127_138, T27)
     "eps_l2n":   (0x32, 128,  1),    # EPS output V L2-N  0.1 V (verbatim, IR127_138, T27)
@@ -79,20 +79,36 @@ def safety_served(field, raw):
 
 # Two telemetry snapshots. Set B is a small fluctuation of set A (a few tenths of
 # a volt / 0.01 Hz, a degree) so a test can prove *changing* values propagate --
-# the register image is not a one-shot cache. Raw bank units (pre-scale); temps
-# and iinv are chosen as clean multiples so the scaled result is exact.
+# the register image is not a one-shot cache. Raw bank units (pre-scale); temps,
+# iinv and batv_inv are chosen as clean multiples so the scaled result is exact.
 SAFETY_TELEMETRY_A = {
     "pv1": 3201, "pv2": 3180, "grid_r": 2401, "grid_s": 2402, "grid_t": 2403,
     "freq": 5999, "iinv": 150, "veps_r": 2400, "feps": 6000, "vbus1": 3900,
     "vbus2": 3901, "vbus_p": 1950, "gen_freq": 5998, "t_rad1": 350, "t_rad2": 360,
-    "batv_inv": 530, "pf": 950, "eps_l1n": 1201, "eps_l2n": 1202, "int_fault": 0x0011,
+    "batv_inv": 5300, "pf": 950, "eps_l1n": 1201, "eps_l2n": 1202, "int_fault": 0x0011,
 }
 SAFETY_TELEMETRY_B = {
     "pv1": 3195, "pv2": 3188, "grid_r": 2405, "grid_s": 2399, "grid_t": 2410,
     "freq": 6001, "iinv": 152, "veps_r": 2402, "feps": 5997, "vbus1": 3912,
     "vbus2": 3889, "vbus_p": 1948, "gen_freq": 6002, "t_rad1": 360, "t_rad2": 350,
-    "batv_inv": 525, "pf": 1050, "eps_l1n": 1195, "eps_l2n": 1208, "int_fault": 0x0022,
+    "batv_inv": 5250, "pf": 1050, "eps_l1n": 1195, "eps_l2n": 1208, "int_fault": 0x0022,
 }
+
+
+# --- IR 0 secondary-mode merge (IR000-State.md "Classifier exceptions") ------
+# The ceaa-07xx classifier sub_0801a678 folds the frame's SECONDARY mode byte
+# (frame +0x0d -> bank+0x01) into IR 0. Factory-probed on the USART2 wire with
+# frame +0x04 (mode) and +0x0d (mode2) fed independently. Each vector:
+#   (mode2, mode, expected IR 0)
+# Ours: inv_state_merge() (src/state/classify.c), applied in state_publish().
+STATE_MERGE_VECTORS = [
+    (0x08, 0x10, 0x14),   # PV charging + battery on-grid  -> PV+battery on-grid
+    (0x08, 0x40, 0xC0),   # PV charging + battery off-grid -> PV+battery off-grid
+    (0x08, 0x04, 0x04),   # PV on-grid kept
+    (0x08, 0x20, 0x08),   # AC charge -> PV Charge
+    (0x02, 0x04, 0x02),   # secondary Programming wins
+    (0x01, 0x04, 0x04),   # secondary 1 only counts with mode 1
+]
 
 
 # --- RTC wall-clock calendar walk (docs/36) --------------------------------

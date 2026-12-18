@@ -99,7 +99,7 @@ feeding a frame and reading the dongle — `test_usart2_frame_reaches_modbus`.)
 | 0 | +0x20 | BE16 | +0x1e | IR 65 radiator temp 1 |
 | 0 | +0x22 | BE16 | +0x1c | IR 66 radiator temp 2 |
 | 0 | +0x24 | BE16 | +0xb6 | IR 14 grid voltage T |
-| 1 | +0x15 | BE16 | +0x0a | IR 107 inverter batt V |
+| 1 | +0x15 | BE16 | +0x0a | IR 107 inverter batt V (bank 0.01 V, served ÷10) |
 | 1 | +0x1b | BE16 | +0x0e | IR 38 BUS1 |
 | 1 | +0x1d | BE16 | +0x10 | IR 39 BUS2 |
 | 1 | +0x25 | BE16 | +0x12 | IR 120 half-BUS |
@@ -108,7 +108,7 @@ feeding a frame and reading the dongle — `test_usart2_frame_reaches_modbus`.)
 | 2 | +0x1b | BE16 | +0x22 | IR 20 EPS R |
 | 2 | +0x1d | BE16 | +0x60 | IR 23 EPS freq |
 | 2 | +0x21 | BE16 | +0x24 | IR 18 inverter current |
-| 2 | +0x23 | BE16 | +0x28 | IR 13 grid S |
+| 2 | +0x23 | BE16 | +0x28 | IR 13 / IR 121 (generator V on the 12000XP; PDF "grid S") |
 | 2 | +0x25 | BE16 | +0x62 | IR 122 generator freq |
 | 3 | — | BE16/32 | +0x40…+0xa4 | energy/power raws (not direct IRs) |
 | 4 | +0x15 | BE16 | +0x00 | (mode/aux) |
@@ -151,8 +151,8 @@ grid/PV to the safety CPU, so the ARM publishes the sampler's numbers.
 
 | bank off | width | dongle reg | quantity (unit) |
 |---|---|---|---|
-| `+0x0a` | BE u16 | IR 107 | inverter-side battery voltage (0.1 V) |
-| `+0x0c` | BE u16 | IR 105 | (mapped to `IR_BMS_FW_UPD_STATE` slot) |
+| `+0x0a` | BE u16 | IR 107 | inverter-side battery voltage — bank **0.01 V**, getter serves **÷10** as 0.1 V (`sdiv #10`; corrected 2026-12, [IR107](wiring/ARM-UART5-dongle/IR107-BatVoltSample_INV.md)) |
+| `+0x0c` | BE u16 | IR 105 | served **÷10** in the `IR_BMS_FW_UPD_STATE` slot; meaning unknown, no writer found, 0 live — not the PDF's BMS-FW-update state ([IR081_106](wiring/ARM-UART5-dongle/IR081_106-BMS.md)) |
 | `+0x0e` | BE u16 | IR 38 | BUS 1 voltage (0.1 V) |
 | `+0x10` | BE u16 | IR 39 | BUS 2 voltage (0.1 V) |
 | `+0x12` | BE u16 | IR 120 | half-BUS voltage (0.1 V) |
@@ -161,7 +161,7 @@ grid/PV to the safety CPU, so the ARM publishes the sampler's numbers.
 | `+0x20` | BE u16 | IR 12 | grid voltage R / L1 (0.1 V) |
 | `+0x22` | BE u16 | IR 20 | EPS output voltage R / L1 (0.1 V) |
 | `+0x24` | BE u16 | IR 18 | inverter current RMS (0.01 A) |
-| `+0x28` | BE u16 | IR 13, IR 121 | grid voltage S / L2 (also read for generator voltage) (0.1 V) |
+| `+0x28` | BE u16 | IR 13, IR 121 | **generator voltage** on the 12000XP (HMI Data › Grid `Vgen`), 0.1 V; IR 13's PDF name `VacS` does not apply. The grid L1-N/L2-N legs are `+0x2c/+0x2e` → IR 193/194 ([IR012_014](wiring/ARM-UART5-dongle/IR012_014-VacR_VacS_VacT.md)) |
 | `+0x30` | BE u16 | IR 127 | EPS voltage L1-N (0.1 V) |
 | `+0x32` | BE u16 | IR 128 | EPS voltage L2-N (0.1 V) |
 | `+0x4c` | BE u16 | IR 1 | **PV1 voltage** (0.1 V) |
@@ -170,14 +170,23 @@ grid/PV to the safety CPU, so the ARM publishes the sampler's numbers.
 | `+0x60` | BE u16 | IR 23 | EPS output frequency (0.01 Hz) |
 | `+0x62` | BE u16 | IR 122 | generator frequency (0.01 Hz) |
 | `+0xaa` | BE u16 | IR 19 | power factor (0.001) |
-| `+0xb6` | BE u16 | IR 14 | grid voltage T (0.1 V) |
+| `+0xb6` | BE u16 | IR 14 | a **status/flags word**, not grid voltage T: the getter overwrites bit 10 with the ARM gen-charge-active flag; `sub_08035050` tests bit 11 ([IR012_014](wiring/ARM-UART5-dongle/IR012_014-VacR_VacS_VacT.md)) |
 | `+0xb8` | BE u32 | IR 92/93 | *(32-bit; project map labels IR 90–94 BMS — see caveat)* |
 | `+0xbc` | BE u32 | IR 90/91 | *(32-bit; see caveat)* |
 | `+0xc4` | BE u16 | IR 94 | (frame `+0f`) |
 | `+0xc8` | BE u16 | IR 6 | internal fault/DTC (combined with `STATUS+0x91`) |
-| `+0xd8`,`+0xdb` | u8 | IR 21 | EPS voltage S / L2 (two bytes combined) |
+| `+0xd8`,`+0xdb` | u8 | IR 21 | **not a voltage**: `(+0xd8 << 8) \| +0xdb` = the HMI Data › Other debug rows `Run_Trace` / `NextStatus` ([IR020_025](wiring/ARM-UART5-dongle/IR020_025-EPS-output.md); corrected 2026-12) |
 
 ### Parsed but not mapped to a register in this image
+
+> **Correction (2026-12 provenance pass):** the sweep behind this list stopped at
+> IR 159. Extending it shows many of these offsets **are** served, above the PDF's
+> range: `+0x2c/+0x2e` → IR 193/194 (grid L1-N/L2-N), `+0x44/+0x46` → IR 195/196,
+> and `+0x14, +0x16, +0x18, +0x26, +0x2a, +0x34…+0x3e, +0x40/+0x42, +0x50/+0x52,
+> +0x56/+0x58, +0x64…+0xa8, +0xb0, +0xc0` in the extended block IR 521-598. See
+> [IR153_235](wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md) and
+> [IR521_598](wiring/ARM-UART5-dongle/IR521_598-extended-block.md). The paragraph
+> below is the original (IR 0-159) finding.
 
 The bulk parser fills a dense measurement block whose offsets are **not read by any
 register getter** in the 12000XP `ceaa` image (confirmed by the full sweep):

@@ -54,8 +54,12 @@ update-progress flags (`0x2000bf24` `+0x0d..+0x10`, low 3 bits):
 
 So with `BANK+1 = 8` the ARM merges a "PV charging" indication into the state
 (battery on-grid → PV+battery on-grid, battery off-grid → PV+battery off-grid,
-standby/AC-charge → PV Charge). Static reading only — not yet pinned by a test;
-`inv_classify()` does not model it. Who sets `BANK+1 = 8` (DSP or safety CPU) is open.
+standby/AC-charge → PV Charge). **Pinned black-box (2026-12):** feeding frame
+`+0x04` and `+0x0d` independently on the USART2 wire reproduces every row above (16
+vectors; e.g. `BANK+1 = 8` with `BANK+0` `0x10` → `0x14`, `0x20` → `0x08`, `0x55` →
+`0x08`). The update-flag branch is static only. Our firmware now applies the same
+merge (`inv_state_merge()`, `src/state/classify.c`). Who sets `BANK+1 = 8` (DSP or
+safety CPU) is still open.
 
 ## Operating modes (spec Table 9)
 
@@ -126,7 +130,7 @@ status-text lookup — every code via `NextStatus`, and `0x01` additionally via 
 - **HMI end:** Other-tab filler `sub_0800e60a` copies `0x2000d184` into the `Status:` row value (`0x20001708`, fmt 15) and `BANK+0xdb` (`0x2000cf37`) into `NextStatus:` (`0x20001718`). Both rows render through the same 16-entry text table.
 - **Render check:** seeded `0x2000cf37` = each code above → `NextStatus:` shows the texts in the table; forced the classifier's output `0x2000d184 = 0x01` (code hook after its store) → `Status: Fault Status`. Default boot shows `Status: Standby`.
 - **Overview area (3):** in every render it showed the active warning (`Warning:06`, from the harness's W006) rather than the state text, so the overview's mapping of State → text was not observed.
-- `NextStatus` (`BANK+0xdb`) is **not** IR 0; on Modbus it is the high byte of IR 21's getter read pair (`0x2000cf34`/`0x2000cf37`) — out of scope here.
+- `NextStatus` (`BANK+0xdb`) is **not** IR 0; on Modbus it is the low byte of IR 21 (`Run_Trace`<<8 | `NextStatus`, bytes `0x2000cf34`/`0x2000cf37`; see [IR020_025](IR020_025-EPS-output.md)).
 
 ### Terminology / discrepancies
 
@@ -140,6 +144,7 @@ status-text lookup — every code via `NextStatus`, and `0x01` additionally via 
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
-- **State classifier:** [`test_classify.c`](../../../tests/test_classify.c) (`make test`) covers `inv_classify()` — IR 0 is a **pure pass-through** of the mode byte (canonical, LCD 0x11/0x19, and non-canonical bytes alike), and a relayed/local fault composes into the FaultCode without changing IR 0 (docs/22, T06a/T06b). `main.c` publishes IR 0 via `state_publish()`.
+- **State classifier:** [`test_classify.c`](../../../tests/test_classify.c) (`make test`) covers `inv_classify()` — IR 0 is a **pure pass-through** of the mode byte (canonical, LCD 0x11/0x19, and non-canonical bytes alike), and a relayed/local fault composes into the FaultCode without changing IR 0 (docs/22, T06a/T06b). `main.c` publishes IR 0 via `state_publish()`. The same file checks `inv_state_merge()` (the secondary-mode-byte merge) against the 16 factory-probed vectors.
 - **Factory oracle + ours e2e (T06b):** [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) `test_usart2_classifier_is_pure_passthrough` + `test_usart2_mode_reaches_ir_state` (mode byte on the USART2 wire → IR_STATE verbatim; fault → FaultCode, not IR 0); ours [`test_arm_sim_self_only.py`](../../../tests/test_arm_sim_self_only.py) `test_usart2_mode_classified_passthrough_e2e`.
+- **Secondary-mode merge:** factory oracle `test_usart2_classifier_secondary_mode_merge` ([`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py)) and ours `test_usart2_secondary_mode_merge_e2e` ([`test_arm_sim_self_only.py`](../../../tests/test_arm_sim_self_only.py)), sharing `STATE_MERGE_VECTORS` in [`arm_sim_contract.py`](../../../tests/arm_sim_contract.py).
 - **IR 0 (State):** engine read path — [`test_modbus.c`](../../../tests/test_modbus.c) reads `IR_STATE`. Also the run-enable relay contract: [`arm_sim_contract.py`](../../../tests/arm_sim_contract.py) `RUN_STATES`/`NONRUN_STATES` drive PC6 from the State value, held by `test_relay_follows_working_mode` in [`test_arm_sim_self_only.py`](../../../tests/test_arm_sim_self_only.py) / [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py).

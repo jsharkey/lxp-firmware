@@ -224,6 +224,15 @@ read back what it produced — see each entry's *How found*.
   pinned register read back verbatim; HR 21 came back with the extra bit.
 - **Status:** confirmed (ceaa-07xx). Which bit-9 function it advertises is not yet
   named.
+- **Resolved (2026-12, [HR021](wiring/ARM-UART5-dongle/HR021-FuncEn.md)):** it is
+  not a read-side merge. The getter returns the stored word unchanged; bit 9 is
+  `SetToStandby`, the panel's `Normal/Standby` (rendered: 0 `Standby`, 1 `Normal`).
+  The boot sanitiser `sub_08013808`, run after the config loader, sets bit 9
+  whenever it is 0. The persistence test reads after a cold boot, so it always sees
+  bit 9 set. Practical effect: **Standby set over Modbus or on the panel does not
+  survive a reboot.** The same sanitiser clears bits 10 and 11 when both are set.
+  Our firmware does not replicate the sanitiser yet, a parity gap (the test's
+  `READ_OR_MASK` tolerates it).
 
 ## Q9 — HR 112 (`SetSystemType`) rejects value 2 (slave) in a black-box write
 
@@ -369,6 +378,18 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   almost certainly precondition-gated — no value is accepted even in range — so
   blocking valid writes would be wrong); recorded in `wrsem_expected.OURS_DEVIATIONS`,
   which `test_wrsem_sweep.py` guards against growth.
+- **Update (2026-12 provenance pass):** two of those three are now explained:
+  - **HR 24 was never gated.** It is a one-byte store accepting **1-255**, the same
+    as HR 23 (writer `sub_0801f596`). The sweep's probes 0 / 900 / 901 all fall
+    outside that window. Fresh-boot factory probes confirm it: 1 / 60 / 255 accept,
+    256 → exception 3. Our validator now enforces 1-255 for HR 23 and 24, so HR 24
+    is off `OURS_DEVIATIONS` (8 vectors remain).
+    ([HR023_024](wiring/ARM-UART5-dongle/HR023_024-ConnectTime_ReconnectTime.md))
+  - **HR 113 is gated on HR 112:** accepted only when HR 112 = 3 (values 1-3) or
+    HR 112 = 1 (value 1 only). The bare boot has HR 112 = 0, so every value is
+    refused. Our stateless validator stays permissive.
+    ([HR113](wiring/ARM-UART5-dongle/HR113-SetComposedPhase.md))
+  - **HR 144:** still unexplained.
 - **Caveat — verdicts are the cold-boot state.** Each probe is a fresh boot with no
   operating mode set, so registers the factory gates on a precondition (a running
   state, a mode, standby-only writes) show as `reject` here; that is the inverter's

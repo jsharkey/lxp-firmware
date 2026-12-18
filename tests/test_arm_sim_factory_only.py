@@ -284,6 +284,29 @@ def test_usart2_classifier_is_pure_passthrough():
     assert (fcode & 0x2) != 0, "relayed fault 0x2 did not reach the FaultCode (got 0x%x)" % fcode
 
 
+def test_usart2_classifier_secondary_mode_merge():
+    """The pass-through above holds only while the frame's SECONDARY mode byte
+    (frame +0x0d -> bank+0x01) is not 1/2/8: the 07 classifier merges it into IR 0
+    (STATE_MERGE_VECTORS; IR000-State.md "Classifier exceptions"). Fed with frame
+    +0x04 and +0x0d set independently, fresh boot per case. Factory-only oracle for
+    ours' inv_state_merge (test_usart2_secondary_mode_merge_e2e)."""
+    from arm_sim_contract import STATE_MERGE_VECTORS
+    from arm_sim_usart2 import Usart2SafetyWire
+    fails = []
+    for mode2, mode, want in STATE_MERGE_VECTORS:
+        wire = Usart2SafetyWire(_factory())
+        sim = wire.sim
+        sim.w32(0x2000da3e, (sim.r32(0x2000da3e) & ~0xFFFF) | 0x54)   # warm link
+        sim.set_input("PD8", 1)
+        wire.feed_frame({0x04: (mode, 1), 0x0d: (mode2, 1)})
+        sim.run(6_000_000)
+        got = sim.r32(0x2000d0e4 + 0xa0) & 0xFF
+        if got != want:
+            fails.append("mode2 0x%02x mode 0x%02x -> IR_STATE 0x%02x (expected 0x%02x)"
+                         % (mode2, mode, got, want))
+    assert not fails, "\n        " + "\n        ".join(fails)
+
+
 # --- USART2 operating-mode -> PC6 run-enable relay (T02b, docs/18, docs/39) -----
 # The full state->relay path, driven black-box: the operating-mode byte fed on the
 # wire flows classifier sub_0801a678 -> IR_STATE (0x2000d0e4+0xa0) -> relay decider
