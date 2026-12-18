@@ -518,7 +518,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   PDF documents all three as % 0-100.
 - **Same pattern, found in the fan-out:**
   - HR 103 (MaxBackFlow): the LCD's `Max Export to Grid(kW)` shows it as 0.1 kW, default 120 = 12.0 kW. The PDF says %.
-  - HR 177 (GenRatePower): the LCD's `Gen rated power(kW)` shows it as 0.1 kW, default 120. The 12000XP serves watts, default 15000.
+  - HR 177 (GenRatePower): the LCD's `Gen rated power(kW)` shows it as 0.1 kW, default 120. The 12000XP serves watts, default 15000. The 18kPV manual (p.49) also calls the setting kW.
 
   Both are rated "conflict" until a unit confirms them.
 - **Our firmware:** on an 18kPV build, serve and accept 0.1 kW in these registers, capped at

@@ -67,7 +67,7 @@ the other half (untested).
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
 | HR 176 | MaxGridInputPower | Max grid input power | kW | 0.1 | 1 | no | medium (HMI render + PDF name; unit conflicts with PDF; manual silent) | no | medium (firmware: u16 `0x20008a12`, default 65535, any word; no LCD field) | HMI trace |
-| HR 177 | GenRatePower | Max generator input power | W | 1 | 0 | yes | very high | no | conflict (unit: the LCD's `Gen rated power(kW)` shows 0.1 kW, default 120 = 12.0 kW; PDF and the 12000XP: W) | HMI trace |
+| HR 177 | GenRatePower | Max generator input power | W | 1 | 0 | yes | very high | no | conflict (unit: the LCD's `Gen rated power(kW)` shows 0.1 kW, default 120 = 12.0 kW, and the 18kPV manual p.49 also says kW; PDF and the 12000XP: W) | HMI trace |
 | HR 178 lo bit 0 | Fan1Slope | Fan 1 slope enable | — | 1 | 0 | yes | high | no | low (not served: reads constant 0, writes refused) | HMI trace |
 | HR 178 lo bits 1-7 | Fan1MaxSpeed | Fan 1 max speed | % | 1 | 0 | yes | high | no | low (not served: reads constant 0, writes refused) | HMI trace |
 | HR 178 hi bit 0 | Fan2Slope | Fan 2 slope enable | — | 1 | 0 | yes | high | no | low (not served: reads constant 0, writes refused) | HMI trace |
@@ -79,7 +79,10 @@ the other half (untested).
 | HR 179 b4 | VoltWattEn | volt-watt enable | enum | — | — | no | low | no | low (stored in `0x200089b6`; reaches only the raw VP `5154`, which no LCD field shows) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 179 b5 | TriptimeUnit | trip-time unit | enum | — | — | no | low | no | low (stored in `0x200089b6`; reaches only the raw VP `5154`, which no LCD field shows) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 179 b6 | ActPowerCMDEn | active-power command enable | enum | — | — | no | low | no | low (stored in `0x200089b6`; reaches only the raw VP `5154`, which no LCD field shows) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b7 | GridPeakShavingEn | Grid peak-shaving enable (18kPV) | bool | — | — | no | low (not in the 12000XP trace) | yes | high (LCD `Grid peak-shaving` checkbox + 18kPV manual p.49, p.55) | 18kPV HMI trace + manual |
 | HR 179 b8 | GenBoostEn | Generator boost enable | bool | — | — | yes | high | no | low (stored in `0x200089b6`; reaches only the raw VP `5154`, which no LCD field shows) | HMI trace |
+| HR 179 b9 | ACChgOperatingMode | AC-charge control by (0 SOC, 1 battery voltage) (18kPV) | enum | — | — | no | low (not in the 12000XP trace) | yes | high (LCD AC-charge page `Operating Mode`: `Use SOC %` when 0, `Use Bat V` when 1; 18kPV manual p.47) | 18kPV HMI trace + manual |
+| HR 179 b10 | DischgOperatingMode | Discharge control by (0 SOC, 1 battery voltage) (18kPV) | enum | — | — | no | low (not in the 12000XP trace) | yes | high (LCD discharge page `Operating Mode`: `Use SOC %` / `Use Bat V`; 18kPV manual p.48) | 18kPV HMI trace + manual |
 | HR 179 b11 | ACCoupleEn | AC couple enable | bool | — | — | no | medium (drawer trace; only the clear state rendered) | yes | high (PDF + LCD Basic › `AC couple` checkbox; also the home-page AC-couple icon) | HMI trace |
 | HR 179 b12 | PVArcEn | PV arc (AFCI) enable | bool | — | — | yes | high | yes | high (PDF + LCD Basic › `PV Arc` checkbox) | HMI trace |
 | HR 179 b13 | SmartLoadEn | Smart load enable | bool | — | — | yes | high | yes | high (PDF + LCD Basic › `Smart load` checkbox) | HMI trace |
@@ -147,7 +150,7 @@ Bits 8-15 have no name in the PDF — the names above are ours, from the HMI lab
 | 15 GridAlwaysOn | `510F` bit 2 | p52 `On Grid always on` |
 
 - Bits 1, 3-6 and 8 reach only the raw word VP `5154`, which no LCD field displays.
-- Bits 7, 9 and 10 have no PDF row. On the 18kPV they are peak-shaving enable and the SOC-or-voltage choice for AC charge and for discharge.
+- Bits 7, 9 and 10 have no PDF row. On the 18kPV they are peak-shaving enable and the SOC-or-voltage choice for AC charge and for discharge: the left icon `Use SOC %` is ticked at 0, the right `Use Bat V` at 1. They now have summary rows under our own names.
 - **HR 178 and the fan bytes aren't served.** They read 0 and writes are refused, so the 18kPV has no dongle fan settings.
 
 ### Terminology / discrepancies
