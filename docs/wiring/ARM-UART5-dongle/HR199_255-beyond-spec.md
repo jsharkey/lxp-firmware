@@ -31,8 +31,8 @@ none. This is the "appended 07-new block" noted in [`docs/39`](../../39-parity-r
 | HR 229 | — | raw | 360 | `0x2000c8e0` (settings `+0x84`) | none |
 | HR 234 | — | raw | 0 | `0x2000d178` | none |
 | HR 237 | GenCoolTime | 0.1 min | 0 | `0x2000cdc8` b24-31 | Charge p3 `Gen Cool Time` |
-| HR 246 | Fan3 (lo) / Fan4 (hi) config | packed | 0x8D8D | `0x2000c885` / `0x2000c87d` | Other `Fan4 Slope/Max Speed` (Fan3 has a field-table entry but is not on the 12000XP page) |
-| HR 247 | Fan5 config (lo byte) | packed | 141 | `0x2000c87e` | Other `Fan5 Slope/Max Speed` |
+| HR 246 | Fan3 (lo) / Fan4 (hi) config | packed | 0x8D8D | `0x2000c885` / `0x2000c87d` | Other row 4 `Fan4 Slope/Max Speed`; Fan3 is on no page (field-table entries 23/24 exist; the Other page's fixed layout skips them) |
+| HR 247 | Fan5 config (lo byte) | packed | 141 | `0x2000c87e` | Other row 5 `Fan5 Slope/Max Speed` |
 | HR 253 | RecoveryThresholdSOC | % | 10 | `0x2000cdc8` b8-15 (`0x2000cdc9`) | DisCharge p1 `Recovery Threshold SOC` (SOC mode) |
 | HR 254 | RecoveryThresholdVolt | 0.1 V | 30 | `0x2000cdc8` b0-7 | DisCharge p1 `Recovery Threshold Volt` (Volt mode) |
 | HR 255 | — | raw byte | 0 | `0x2000d190` | none |
@@ -44,6 +44,12 @@ Constant 0 (no RAM read): **199, 200, 202, 203, 205-212, 218, 219, 230-233, 235,
 the runtime byte `0x2000d192` bit 0, not from the settings word). Other bits: no HMI drawer.
 
 **Fan bytes (HR 246/247, same as HR 178):** bit 0 = Slope enable, bits 1-7 = Max Speed %.
+Encoding, HMI editor bounds, boot default/sanitizer and what the fan task does with the
+bytes are in [HR176_180](HR176_180-power-caps-fans-FunctionEn2.md#field-layout).
+**Fan3 (HR 246 low byte) is stored and served but has no effect on the 12000XP:** the
+HMI never draws it, and the fan task `sub_080172d0` reads only Fan1/2/4/5. That matches
+the four fan PWM channels (TIM1 CH1-4), and the manual's Other-tab figure, which shows
+Fan1, Fan2, Fan4 and Fan5 only (Fig 14.27, printed p.59).
 
 **Recovery Threshold** is the discharge-resume margin above the cut-off (manual:
 "forced charge +2 V / +5 %"); it is distinct from the PDF's HR 163/165
@@ -60,6 +66,12 @@ the runtime byte `0x2000d192` bit 0, not from the settings word). Other bits: no
 ## Side-effects of writing
 
 Not characterised: none of HR 199-255 is in `wrsem_expected.py` or `SETTINGS_MAP`.
+Exception, the fan registers (probed over the dongle write path, fresh boot per value):
+**HR 246** is accepted only if both bytes (Fan3 lo, Fan4 hi) have `Max Speed` 10-100 %,
+slope bit free; otherwise exception 3, nothing stored (`0x6f58`, `0x1514`, `0xc9c8`
+accepted; `0x8d12`, `0x128d`, `0xca8d`, `0x8dcb` rejected). **HR 247** checks only the
+low byte (Fan5) and stores only it: `0x6f6f` is accepted and stores `0x6f`; `0x0012`,
+`0x00ca` and `0x0100` (low byte 0 %) are rejected.
 The HMI editors' bounds (from the drawers) are the only known limits:
 PVChg First Stop Volt / System Charge Volt Limit 40.0-59.5 V; System Charge SOC
 Limit 10-101 % (101 = no limit); Smart Load Start Volt ≥ max(End + 2.0 V, 40.0 V),
@@ -112,12 +124,12 @@ AC Couple Start SOC 0 … min(End, 101); Start PV Power 0-25.5 kW; Gen Cool Time
 | HR 232 | PeakShavingPower2 | Grid peak-shaving power 2 (18kPV) | kW | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Power2(kW)` + 18kPV manual p.55 "Grid Peak-Shaving Power2(kW)"; **writes need HR 179 bit 7**, then 0-255) | 18kPV HMI trace + manual |
 | HR 234 | (unknown) | runtime word `0x2000d178` | — | 1 | 0 | no | low (firmware trace only) | no | low (served from `0x20008a52`; writes refused) | firmware trace |
 | HR 237 | GenCoolTime | Generator cool-down time | min | 0.1 | 1 | no | medium (HMI render; manual silent) | no | medium (firmware: byte `0x20008a4f`, default 4, writes 1-255; no LCD field) | HMI trace |
-| HR 246 lo b0 | Fan3Slope | Fan 3 slope enable | bool | — | — | no | medium (drawer trace + manual "Fan1-Fan5"; Fan3 not on the 12000XP page) | no | low (not served: reads constant 0, writes refused) | firmware trace |
-| HR 246 lo b1-7 | Fan3MaxSpeed | Fan 3 max speed | % | 1 | 0 | no | medium (same) | no | low (not served: reads constant 0, writes refused) | firmware trace |
-| HR 246 hi b0 | Fan4Slope | Fan 4 slope enable | bool | — | — | yes | high | no | low (not served: reads constant 0, writes refused) | HMI trace |
-| HR 246 hi b1-7 | Fan4MaxSpeed | Fan 4 max speed | % | 1 | 0 | yes | high | no | low (not served: reads constant 0, writes refused) | HMI trace |
-| HR 247 b0 | Fan5Slope | Fan 5 slope enable | bool | — | — | yes | high | no | low (not served: reads constant 0, writes refused) | HMI trace |
-| HR 247 b1-7 | Fan5MaxSpeed | Fan 5 max speed | % | 1 | 0 | yes | high | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 246 lo b0 | Fan3Slope | Fan 3 slope enable | bool | — | — | no | medium (firmware trace + manual text "Fan1 – Fan5"; on no HMI page by fixed layout, absent from Fig 14.27, not read by the fan task — stored and served only) | no | low (not served: reads constant 0, writes refused) | firmware trace |
+| HR 246 lo b1-7 | Fan3MaxSpeed | Fan 3 max speed | % | 1 | 0 | no | medium (same; write range 10-100 probed) | no | low (not served: reads constant 0, writes refused) | firmware trace |
+| HR 246 hi b0 | Fan4Slope | Fan 4 slope enable | bool | — | — | yes | high (seeded render + manual Fig 14.27 row; PDF silent) | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 246 hi b1-7 | Fan4MaxSpeed | Fan 4 max speed | % | 1 | 0 | yes | high (seeded render + manual Fig 14.27; write range 10-100 = manual p.71; PDF silent) | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 247 b0 | Fan5Slope | Fan 5 slope enable | bool | — | — | yes | high (seeded render + manual Fig 14.27 row; PDF silent) | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 247 b1-7 | Fan5MaxSpeed | Fan 5 max speed | % | 1 | 0 | yes | high (seeded render + manual Fig 14.27; write range 10-100 = manual p.71; HR 247 bits 8-15 ignored on write; PDF silent) | no | low (not served: reads constant 0, writes refused) | HMI trace |
 | HR 253 | RecoveryThresholdSOC | Discharge recovery threshold SOC | % | 1 | 0 | no | medium (drawer trace + unseeded screen `10%` = getter boot 10; manual silent on the field) | no | low (not served: reads constant 0, writes refused) | HMI trace |
 | HR 254 | RecoveryThresholdVolt | Discharge recovery threshold voltage | V | 0.1 | 1 | no | medium (HMI render; manual names only the +2 V behaviour, not the field) | no | low (not served: reads constant 0, writes refused) | HMI trace |
 | HR 255 | (unknown) | runtime byte `0x2000d190` | — | 1 | 0 | no | low (firmware trace only) | no | low (not served: reads constant 0, writes refused) | firmware trace |
@@ -141,21 +153,24 @@ PDF column: the protocol PDF stops at HR 198 (protocol p.26) for every row.
 | HR 227 | name / unit | `System Charge SOC Limit:` Charge p1; 1 % (`87%`; boot `101%`) | not described | medium |
 | HR 228 | name / unit | `System Charge Volt Limit:` Charge p1; 0.1 V (`57.3V`; boot `59.5V`) | not described | medium |
 | HR 237 | name / unit | `Gen Cool Time:` Charge p3; 0.1 min, 1 dp (`4.2Min` from 42) | not described | medium |
-| HR 246/247 | encoding | Fan4 seeded `(33<<1)|1` → `Fan4 Slope ✓`, `33%`; Fan5 `(22<<1)` → `☐`, `22%` | "Fan1 – Fan5 Slope / Max Speed" (p.59; p.71) | high |
+| HR 246 hi / 247 (Fan4, Fan5) | name / encoding | `Fan4 Slope:` / `Fan4 Max Speed:` (Other row 4), `Fan5 …` (row 5); seeded `0x58` → `Fan4 ☐ 44%`, `0x6f` → `Fan5 ✓ 55%` (also earlier `(33<<1)|1` → ✓ 33 %, `(22<<1)` → ☐ 22 %) | Fig 14.27 "Other Tab" (printed p.59) shows these rows by name; text "Fan1 – Fan5 Slope / Max Speed" (p.59); §16.5 "Fan 1 – 5 Max Speed", 10-100 % (p.71) | high |
+|  | range | Modbus write 10-100 % per byte, slope free (probed); HMI editor 10-100 %, step 5 (drawer args, same `sub_08006a38` call as Fan1) | 10-100 % (p.71); 0-100 % (p.59) | high for 10-100 (= p.71) |
+| HR 246 lo (Fan3) | name / encoding | field-table entries 23/24 `Fan3 Max Speed:` / `Fan3 Slope:` with working drawers/editors (`sub_08008394`/`sub_080083d8`, `0x2000c885`), but **no page draws them**: seeded `0x43` (✓ 33 %) appears on no Settings screen | named only inside the text range "Fan1 – Fan5" (p.59) and "Fan 1 – 5" (p.71); Fig 14.27 has no Fan3 row | medium (firmware trace + manual text; no traced HMI render is possible, and the manual figure omits it) |
+|  | use | not read by the fan task `sub_080172d0`; only by the HR getter, default init, boot sanitizer and the unused drawers | — | — (stored, served, validated; no effect on this model) |
 | HR 253 | name / unit | `Recovery Threshold SOC:` DisCharge p1 (SOC mode); 1 % (boot `10%`) | resume after "+5 %" (p.70, Discharge Cut-off SOC) — behaviour, not the field | medium |
 | HR 254 | name / unit | `Recovery Threshold Volt:` DisCharge p1 (Volt mode); 0.1 V (`2.7V` from 27; boot 30 = 3.0 V) | "force charge +2 V" behaviour (p.58, p.70) | medium |
 
 ### Trace evidence
 
 - **Modbus end (bit-walks of `sub_0801d48c`):** each RAM bit of the sources above maps to the stated register bit; byte-wide sources fill bits 0-7; HR 226 takes `0x2000c87f` bits 16-31 and ORs `0x2000d192` bit 0 into bit 15; HR 227 = `0x2000cddc` bits 16-23; HR 237/253/254 = bytes 3/1/0 of `0x2000cdc8`.
-- **HMI end:** Settings field table `0x200008d0` (122 entries × 0x1c; label pointer `+8`, value drawer `+0xc`; labels assigned by `sub_0800593e`). Drawers: 46 `System Charge Volt Limit` `sub_08009af4` (`0x2000cddc` u16, 400-595, fmt 6); 47 `System Charge SOC Limit` `sub_08009b54` (`>>16 & 0xff`, 10-101); 48/49 `PVChg First Stop Volt/SOC` `sub_08009ba8`/`sub_08009c04` (`0x2000cdd4` u16 / `>>16 & 0xff`); 58 `Recovery Threshold SOC` `sub_0800a370` (`ubfx 0x2000cdc8, #8, #8`, 2-100); 59 `Recovery Threshold Volt` `sub_0800a3c4` (byte 0, 10-250, fmt 6); 102 `Gen Cool Time` `sub_08008650` (`>> 24`, 0-999, fmt 0x17); 15 `Buzzer On ExCfg Enable` `sub_080085c2` (`(w << 8) >> 24` = bits 16-23); 61 `Start PV Power` `sub_08009fc2` (`0x2000c8a8`, 0-255); 63-66 Smart Load V/SOC `sub_0800a054`… (`0x2000c8a2/a4/a6/a7`); 68-71 AC Couple `sub_0800a210`/`sub_0800a270`/`sub_0800a2d0`/`sub_0800a326` (`0x2000c8aa/ac/ae/af`); 108 `Gen Quick Charge Start` `sub_0800909a` (`0x2000d0e4+0xae` = `0x2000d192`); 32 `Grid CT Connection` `sub_08008090` (`0x2000c87f` bit 18); 39 `N-PE Connect (Inner)` `sub_08008854` (bit 20); 25-28 Fan4/Fan5 (`0x2000c87d`/`0x2000c87e`); 23/24 Fan3 (`0x2000c885`).
+- **HMI end:** Settings field table `0x200008d0` (122 entries × 0x1c; label pointer `+8`, value drawer `+0xc`; labels assigned by `sub_0800593e`). Drawers: 46 `System Charge Volt Limit` `sub_08009af4` (`0x2000cddc` u16, 400-595, fmt 6); 47 `System Charge SOC Limit` `sub_08009b54` (`>>16 & 0xff`, 10-101); 48/49 `PVChg First Stop Volt/SOC` `sub_08009ba8`/`sub_08009c04` (`0x2000cdd4` u16 / `>>16 & 0xff`); 58 `Recovery Threshold SOC` `sub_0800a370` (`ubfx 0x2000cdc8, #8, #8`, 2-100); 59 `Recovery Threshold Volt` `sub_0800a3c4` (byte 0, 10-250, fmt 6); 102 `Gen Cool Time` `sub_08008650` (`>> 24`, 0-999, fmt 0x17); 15 `Buzzer On ExCfg Enable` `sub_080085c2` (`(w << 8) >> 24` = bits 16-23); 61 `Start PV Power` `sub_08009fc2` (`0x2000c8a8`, 0-255); 63-66 Smart Load V/SOC `sub_0800a054`… (`0x2000c8a2/a4/a6/a7`); 68-71 AC Couple `sub_0800a210`/`sub_0800a270`/`sub_0800a2d0`/`sub_0800a326` (`0x2000c8aa/ac/ae/af`); 108 `Gen Quick Charge Start` `sub_0800909a` (`0x2000d0e4+0xae` = `0x2000d192`); 32 `Grid CT Connection` `sub_08008090` (`0x2000c87f` bit 18); 39 `N-PE Connect (Inner)` `sub_08008854` (bit 20); 25-28 Fan4/Fan5 (`0x2000c87d`/`0x2000c87e`); 23/24 Fan3 (`0x2000c885`). Fan3's entries are drawn by no page: the Other page `sub_0800d5dc` draws ids 0x11, 0x14/0x13, 0x16/0x15, 0x1a/0x19, 0x1c/0x1b without branching, and no `sub_08010760` call site passes 0x17/0x18 (details in [HR176_180](HR176_180-power-caps-fans-FunctionEn2.md#trace-evidence)).
 - <a id="render-checks"></a>**Render checks** (factory HMI in the emulator, RAM seeded after boot):
   - Charge p1: `0x2000cddc = (87<<16)|573` → `System Charge Volt Limit: 57.3V`, `System Charge SOC Limit: 87%`.
   - Application p2: `0x2000cdd4 = (88<<16)|567` → `PVChg First Stop Volt:56.7V`, `PVChg First Stop SOC: 88%`.
   - Common p2: `0x2000cdc8 = (42<<24)|(1<<16)|(33<<8)|27` → `Buzzer On ExCfg Enable: ✓`; Charge p3 → `Gen Cool Time: 4.2Min`.
   - Charge p3: `0x2000d192 = 1` → `Gen Quick Charge Start: ✓`.
   - Application p1/p3: `0x2000c881 = 0x14` (HR 226 b2, b4) → `N-PE Connect (Inner): ✓`, `Grid CT Connection: ✓`.
-  - Other: fans as above.
+  - Other: fans as above; plus all five fans seeded at once (`0x2000c885 = 0x43`, `0x2000c87d = 0x58`, `0x2000c87e = 0x6f`) → `Fan4 ☐ 44%`, `Fan5 ✓ 55%`, and Fan3's 33 % on no screen.
   - DisCharge p1-p3, **Volt mode** (`0x2000c88f = 0x80`): `0x2000c8da = 455` → `Battery Warning Volt: 45.5V` (HR 162); `0x2000c8de = 410` → `Discharge Cut-off Volt: 41.0V` (HR 100); `0x2000c903 = 467` → `On Grid EOD Volt: 46.7V` (HR 169); `0x2000cdc8` byte 0 = 27 → `Recovery Threshold Volt: 2.7V`; `0x2000c880 = 0xA0` → `Smart Load Enable ✓`, `Grid Always On ✓`, `AC Couple Enable ☐` (HR 179 b13/b15 set, b11 clear); `0x2000c8a2/a4 = 531/497` → `53.1V`/`49.7V`; `0x2000c8aa/ac = 505/545` → `50.5V`/`54.5V`.
   - DisCharge **SOC mode**: seeded renders did not reach the page in the harness (the route landed on the Other page content three times — a harness gap, see provenance.md › Harness limits). The SOC fields rest on the drawer trace plus the unseeded crawl, which shows exactly the getter's boot values: `Battery Warning SOC 20%` (HR 164), `Recovery Threshold SOC 10%` (HR 253), Smart Load `0.5kW` / `90%` / `60%` (HR 217/215/216), AC Couple `50%` / `90%` (HR 220/221).
 
@@ -219,4 +234,5 @@ The PDF stops before most of this block. A row is rated "high" here only where t
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
-- **No test yet.** None of HR 199-255 is in `wrsem_expected.py`, `SETTINGS_MAP`/`SETTINGS_DEFAULTS`, or any contract.
+- **HR 246, HR 247:** [`tests/test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) `test_fan_cfg_write_validator` — factory oracle for the per-byte 10-100 % write range, HR 247's ignored high byte, and the byte → RAM placement (Fan3 `0x2000c885`, Fan4 `0x2000c87d`, Fan5 `0x2000c87e`).
+- The rest of HR 199-255: **no test yet.** None is in `wrsem_expected.py`, `SETTINGS_MAP`/`SETTINGS_DEFAULTS`, or any contract.

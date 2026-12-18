@@ -6,7 +6,7 @@
 |---|---|---|---|---|
 | HR 176 | MaxGridInputPower | **0.1 kW** (PDF says W) | 240 (24.0 kW) | Settings › Common p2 `Max Grid In Power` |
 | HR 177 | GenRatePower | 1 W | 15000 | Settings › Charge p3 `Max. Gen Input Power` |
-| HR 178 | *(blank in the PDF)* — fan 1 / fan 2 config | packed bytes | 0x8D8D | Settings › Other `Fan1/Fan2 Slope` + `Max Speed` |
+| HR 178 | *(blank in the PDF)* — fan 1 / fan 2 config | packed bytes | 0x8D8D (factory default; see below) | Settings › Other (single page) rows 2-3 `Fan1/Fan2 Slope` + `Max Speed` |
 | HR 179 | uFunctionEn2 | bitfield | 0 | several checkboxes (table below) |
 | HR 180 | AFCIArcThreshold | — (raw) | 150 | none |
 
@@ -16,6 +16,16 @@
 each byte **bit 0 = `Slope` enable** (checkbox), **bits 1-7 = `Max Speed` in %**
 (the HMI shows `byte >> 1`; its editor stores `(speed << 1) | slope`). Fans 3-5
 use the same byte format in **HR 246/247** ([HR199_255](HR199_255-beyond-spec.md)).
+
+**What the fan bytes do** (static read, ceaa-07xx): the fan task `sub_080172d0`
+(called from the main loop `sub_0801b3dc`) reads the Fan1, Fan2, Fan4 and Fan5 bytes
+(never Fan3). Per fan it clamps `Max Speed` to 10-100 %; if `Slope` is **clear** the cap
+is 100 %, if **set** the cap is the configured `Max Speed`. The computed duty targets
+(`0x2000db80/81`, `0x2000db85-88`) are limited to that cap with a 10 % floor, and
+`sub_08017d24` ramps four channels into TIM1 CCR1-4 (`sub_0803357c`…`sub_080335d0`,
+compare < 4801) — the four fan PWM pins PE9/PE11/PE13/PE14 ([docs/16](../../16-arm-io-map.md)).
+So `Slope` effectively enables the custom `Max Speed` cap. Which fan feeds which TIM1
+channel is not traced. No DSP push of the fan bytes was found.
 
 **HR 179 uFunctionEn2** — the low 16 bits of the 32-bit word at `0x2000c87f` (its
 high 16 bits are served as HR 226, see [HR199_255](HR199_255-beyond-spec.md)):
@@ -50,13 +60,25 @@ Bits 7, 9, 10: no HMI drawer reads them.
 
 HMI editor bounds: Max Grid In Power step 1 (0.1 kW), min 0, max = runtime limit
 `0x2000d0f0`; Max. Gen Input Power **step 500 W**, min 0, max = runtime limit
-`0x2000d0f2`; Fan Max Speed 0-100 %.
+`0x2000d0f2`; Fan Max Speed **10-100 % in 5 % steps** (drawer `sub_080082a8` passes
+step 5 / min 10 / max 100 to `sub_08006a38`; driven in the emulator: 11 % −5 −5 → 10 %
+(clamped), 99 % +5 +5 → 100 % (clamped), 11 % +5 +5 → 21 %; the slope bit is kept).
 
 ## Side-effects of writing
 
-Not characterised — no boundary vectors in `wrsem_expected.py`, no `SETTINGS_MAP`
-slot. Note HR 179 shares its RAM word with HR 226: a write to one may not disturb
+HR 176/177/179/180: not characterised — no boundary vectors in `wrsem_expected.py`,
+no `SETTINGS_MAP` slot. Note HR 179 shares its RAM word with HR 226: a write to one may not disturb
 the other half (untested).
+
+**HR 178 (fans 1/2), probed over the dongle write path (fresh boot per value):** the
+write is accepted only if **both** bytes have `Max Speed` (`byte >> 1`) in **10-100**;
+the slope bit is unconstrained. Otherwise exception 3 and neither byte is stored
+(`0x8d12`, `0x138d`, `0xcbca`, `0x0100`, `0xffff` rejected; `0x1514`, `0xc9c8`,
+`0x8d14`, `0x8dc9` accepted and stored byte-for-byte). Same rule for HR 246/247
+([HR199_255](HR199_255-beyond-spec.md#side-effects-of-writing)). Boot sanitizer
+`sub_08013808` (static): a stored speed **< 11 or > 100** is reset to 70 % with the
+slope bit kept, so a 10 % written over Modbus or the HMI would not survive a reboot
+(not exercised on a persisted value).
 
 ## Provenance & confidence
 
@@ -68,10 +90,10 @@ the other half (untested).
 |---|---|---|---|---|---|---|---|---|---|---|
 | HR 176 | MaxGridInputPower | Max grid input power | kW | 0.1 | 1 | no | medium (HMI render + PDF name; unit conflicts with PDF; manual silent) | no | medium (firmware: u16 `0x20008a12`, default 65535, any word; no LCD field) | HMI trace |
 | HR 177 | GenRatePower | Max generator input power | W | 1 | 0 | yes | very high | no | conflict (unit: the LCD's `Gen rated power(kW)` shows 0.1 kW, default 120 = 12.0 kW, and the 18kPV manual p.49 also says kW; PDF and the 12000XP: W) | HMI trace |
-| HR 178 lo bit 0 | Fan1Slope | Fan 1 slope enable | — | 1 | 0 | yes | high | no | low (not served: reads constant 0, writes refused) | HMI trace |
-| HR 178 lo bits 1-7 | Fan1MaxSpeed | Fan 1 max speed | % | 1 | 0 | yes | high | no | low (not served: reads constant 0, writes refused) | HMI trace |
-| HR 178 hi bit 0 | Fan2Slope | Fan 2 slope enable | — | 1 | 0 | yes | high | no | low (not served: reads constant 0, writes refused) | HMI trace |
-| HR 178 hi bits 1-7 | Fan2MaxSpeed | Fan 2 max speed | % | 1 | 0 | yes | high | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 178 lo bit 0 | Fan1Slope | Fan 1 slope enable | — | 1 | 0 | yes | high (seeded render + manual Fig 14.27 row; PDF row blank) | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 178 lo bits 1-7 | Fan1MaxSpeed | Fan 1 max speed | % | 1 | 0 | yes | high (seeded render + manual Fig 14.27; write range 10-100 = manual p.71; PDF row blank) | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 178 hi bit 0 | Fan2Slope | Fan 2 slope enable | — | 1 | 0 | yes | high (seeded render + manual Fig 14.27 row; PDF row blank) | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 178 hi bits 1-7 | Fan2MaxSpeed | Fan 2 max speed | % | 1 | 0 | yes | high (seeded render + manual Fig 14.27; write range 10-100 = manual p.71; PDF row blank) | no | low (not served: reads constant 0, writes refused) | HMI trace |
 | HR 179 b0 | ACCTDirection | AC CT direction reversed | enum | — | — | no | medium (PDF + drawer trace; field not on a 12000XP page) | yes | high (PDF + LCD Basic › `CT direction reversed` checkbox) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 179 b1 | PVCTDirection | PV CT direction | enum | — | — | no | low | no | low (stored in `0x200089b6`; reaches only the raw VP `5154`, which no LCD field shows) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 179 b2 | AFCIAlarmClr | PV arc fault clear (write 1 to clear) | enum | — | — | no | medium (PDF + drawer trace; HMI shows the action text `Clear`, value not rendered) | yes | high (PDF + LCD Basic › `PV Arc fault clear` checkbox) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
@@ -101,8 +123,9 @@ Bits 8-15 have no name in the PDF — the names above are ours, from the HMI lab
 | GenRatePower (HR 177) | name | `GenRatePower` (protocol p.25) | `Max. Gen Input Power:` Settings › Charge p3/4 | "Max. Gen Input Power" (p.57, Fig 14.24); "Max. Generator Input Power(W)" (p.69, §16.3) | very high |
 |  | unit / scale | W | 1 W, integer (`2500W` from raw 2500) | W | very high |
 |  | range / default | — | step 500 W, 0 … runtime max (`0x2000d0f2`) | 0-15,000 W single, 0-65,534 W parallel; default 15000 W | very high (boot 15000 = manual default) |
-| HR 178 (fan 1/2) | name | row present, blank (protocol p.25) | `Fan1 Slope:` / `Fan1 Max Speed:` / `Fan2 …` Settings › Other p1 | "Fan1 – Fan5 Slope" / "Max Speed" (p.59, Other Tab); §16.5 (p.71) | high (HMI+manual; PDF silent) |
-|  | encoding / unit | — | byte: bit 0 slope checkbox, bits 1-7 speed % (seeded `(55<<1)|1` → `Fan1 Slope ✓`, `Fan1 Max Speed 55%`; `(44<<1)` → `Fan2 Slope ☐`, `44%`) | Max Speed %, range 0-100 (p.59) / 10-100 (p.71); slope "enable or disable" | high |
+| HR 178 (fan 1/2) | name | row present, blank (protocol p.25) | `Fan1 Slope:` / `Fan1 Max Speed:` (row 2), `Fan2 …` (row 3), Settings › Other (one page, no page counter) | Fig 14.27 "Other Tab" (printed p.59) shows exactly these rows: `Fan1`, `Fan2`, `Fan4`, `Fan5` Slope + Max Speed (no Fan3); text "Fan1 – Fan5 Slope / Max Speed" (p.59); §16.5 Fig 16.5 portal `Fan 1/2 Max Speed(%)` + `Fan speed slope 1/2` (p.71) | high (HMI + manual; PDF silent, so very high is not reachable) |
+|  | encoding / unit | — | byte: bit 0 slope checkbox, bits 1-7 speed %, integer `NN%` (seeded `0x17` → `Fan1 Slope ✓`, `11%`; `0x2c` → `Fan2 Slope ☐`, `22%`; earlier `(55<<1)|1` → ✓ 55 %) | Max Speed in %; slope = "enable or disable a custom fan speed slope" (p.59), "Default / New Slope" buttons (p.71) | high |
+|  | range / default | — | HMI editor 10-100 %, step 5 (driven); Modbus write 10-100 % per byte, slope free (probed); factory-default init `sub_0801319a` = `0x8D` (70 %, slope set) | Max Speed range "0 – 100%" (p.59) vs "10 – 100%" (p.71; portal field hint `[10, 100]`); default 70 % (p.59). p.59 also gives "Range is 10 – 100%" under Slope, which is a checkbox | high for 10-100 / 70 % (firmware = p.71); p.59's 0 % lower bound is not what the firmware accepts |
 | uFunctionEn2 (HR 179) | bits 0-6 | names + 0/1 meanings (protocol p.25) | b0, b2 drawers exist (labels above); b1, b3-b6 no field | AFCI clear: "PV Arc Fault Clear" not described in detail | low-medium per bit (summary) |
 |  | bit 8 | — | `Generator Boost Enable:` seeded set → ✓ (Charge p3) | "Generator Boost" enable (p.69) | high |
 |  | bits 11-15 | — | AC Couple / PV Arc / Smart Load / RSD / Grid Always On drawers | AC Couple Enable (p.59), Smart Load Enable, Grid Always On (p.58), PV Arc / RSD on Application tab (p.54) | high where rendered, else medium |
@@ -112,10 +135,14 @@ Bits 8-15 have no name in the PDF — the names above are ours, from the HMI lab
 
 - **Modbus end (bit-walks, `sub_0801d48c`):** HR 176 ← `0x2000cdd8` bits 16-31; HR 177 ← `0x2000c905` 1:1; HR 178 ← `0x2000c883` (bits 0-7) | `0x2000c884` (bits 8-15); HR 179 ← `0x2000c87f` bits 0-15; HR 180 ← `0x2000c8dc` 1:1.
 - **HMI end (Settings field table `0x200008d0`, drawer at entry `+0xc`):** 16 `Max Grid In Power:` → `sub_08008600` (`0x2000cdd8 >> 16`, fmt 0x0b); 100 `Max. Gen Input Power:` → `sub_08008f44` (`0x2000c905`, fmt 9); 19/20 `Fan1 Max Speed/Slope` → `sub_080082a8`/`sub_080082f4` (`0x2000c883`); 21/22 Fan2 → `sub_0800833a`/`sub_0800853c` (`0x2000c884`); FunctionEn2 bits as in the bit table.
+- **Settings › Other page (`sub_0800d5dc`):** straight-line, no branches — draws field ids 0x11 (CT Power Offset), 0x14/0x13 (Fan1 Slope/Max), 0x16/0x15 (Fan2), 0x1a/0x19 (Fan4), 0x1c/0x1b (Fan5) through `sub_08010760`. Fan3 (ids 0x17/0x18) is passed by **no** `sub_08010760` call site in the image (all 95 checked), and after the Other page renders its field-table entries are the only fan entries with no screen box written (`+0x14..0x17` stay 0). So Fan3 is left off by a fixed layout, not hidden by a model, variant or fan-count flag.
+- **Fan task (`sub_080172d0`):** reads settings `+0x27/+0x28/+0x21/+0x22` (Fan1/2/4/5) only; see Field layout. A scan of every function for byte/half/word loads of settings `+0x21/22/27/28/29` (`0x2000c85c` base) finds only this task, the HR getter `sub_0801d48c`, the default init `sub_0801319a`, the boot sanitizer `sub_08013808` and the HMI drawers/editors.
 - **Render checks** (seeded after boot, `tools/hmi_trace.py` Tracer):
   - `0x2000cdd8 = 123<<16` → `Max Grid In Power: 12.3kW`.
   - `0x2000c905 = 2500` (with `0x2000d0f2 = 20000`) → `Max. Gen Input Power: 2500W`.
   - `0x2000c883 = 0x6f`, `0x2000c884 = 0x58` → Fan1 ✓ 55 %, Fan2 ☐ 44 %.
+  - All five fans at once (`0x2000c883/84/85/7d/7e = 0x17/0x2c/0x43/0x58/0x6f`, `crawl --menu settings`) → Other: `Fan1 ✓ 11%`, `Fan2 ☐ 22%`, `Fan4 ☐ 44%`, `Fan5 ✓ 55%`; Fan3's `✓ 33%` is on no screen. The item cursor visits the eight fan fields in turn and skips Fan3.
+  - Editor (Other, cursor on `Fan1 Max Speed`, Enter, Up/Down, Enter): `0x17` −2 steps → `0x15` (10 %, clamped, slope kept); `0xc6` +2 → `0xc8` (100 %, clamped); `0x16` +2 → `0x2a` (21 %).
   - `0x2000c880 = 0xA9` (HR 179 bits 8, 11, 13, 15) → `Generator Boost Enable: ✓`.
   - `0x2000c880 = 0x10` (bit 12 only) → Application p1 `PV Arc: ✓`, `RSD Enable: ✓`; `0x2000c880 = 0x40` (bit 14 only) → `PV Arc: ☐`, `RSD Enable: ☐` — bit 14 is an inverted (disable) flag.
   - Volt-mode DisCharge run with `0x2000c880 = 0xA0` (bits 13, 15) → `Smart Load Enable: ✓`, `Grid Always On: ✓`, `AC Couple Enable: ☐`.
@@ -157,7 +184,8 @@ Bits 8-15 have no name in the PDF — the names above are ours, from the HMI lab
 
 - **HR 176 unit conflict:** PDF "W"; the 07 HMI renders the raw value as 0.1 kW (boot 240 = 24.0 kW). Downstream maps should use 0.1 kW for the 12000XP.
 - **HR 177 boot display:** the earlier unseeded crawl showed `Max. Gen Input Power: 0W` while the getter-sim boot reads 15000 — the HMI clamps to the runtime maximum `0x2000d0f2`, which is 0 in the unseeded HMI harness. Not a register difference.
-- **HR 178 boot value:** the getter sim boots to `0x8D8D` (speed 70 %, slope bit set); the unseeded HMI crawl showed 70 % with the slope box clear. Speed agrees; the slope default is unresolved (different boot paths in the two harnesses).
+- **HR 178 boot value (resolved):** the factory-default init `sub_0801319a` writes `0x8D` (70 %, slope set) to all five fan bytes, which is what the short getter-sim boot serves (`0x8D8D`). Later in boot, the settings load (`0x8016788`) puts 0 in them in the emulator, and the sanitizer `sub_08013808` resets any speed outside 11-100 to `(byte & 1) | 0x8C`, giving 70 % with slope **clear** — the full HMI boot and the Modbus write harness both see `0x8C`. On a unit the result depends on its stored settings. The manual's Fig 14.27 shows the slope boxes clear (speeds 70/70/75/80 %).
+- **Manual ranges disagree with each other:** p.59 gives Max Speed 0-100 % (and a 10-100 % range under the Slope checkbox); p.71 gives 10-100 %. The firmware accepts 10-100 on both the HMI and Modbus paths, so p.71 is right.
 - **RSD polarity:** HR 179 bit 14 is set when RSD is *off* (unseeded boot: bit clear, box checked). A downstream switch labelled "RSD Enable" must invert it.
 - PDF lists FunctionEn2 bits 0-6 only; the 12000XP uses bits 8-15 for its own HMI features. PDF `AFCIAlarmClr` = HMI `PV Arc Fault Clear`.
 
@@ -165,4 +193,5 @@ Bits 8-15 have no name in the PDF — the names above are ours, from the HMI lab
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
-- **No test yet.** HR 176-180 are not in `wrsem_expected.py`, `SETTINGS_MAP`, or any contract.
+- **HR 178:** [`tests/test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) `test_fan_cfg_write_validator` — factory oracle: the per-byte 10-100 % write range, slope bit free, reject = exception 3 with nothing stored, and the byte → RAM placement (shared with HR 246/247). Factory-only: our firmware's write validator is not checked against it yet.
+- HR 176, 177, 179, 180: **no test yet.** They are not in `wrsem_expected.py`, `SETTINGS_MAP`, or any contract.

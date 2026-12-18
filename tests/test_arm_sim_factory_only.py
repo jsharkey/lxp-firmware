@@ -516,6 +516,59 @@ def test_bms_alarm_b_reaches_no_register_q3():
     assert not diff, "Q3: 0x35A changed BMS registers (should reach none): %s" % diff
 
 
+# --- fan config HR 178 / 246 / 247: Modbus write validator (fan bytes) --------
+# Each fan byte is (MaxSpeed% << 1) | Slope. The factory dongle validator accepts a
+# write only if EVERY fan byte the register carries has MaxSpeed in 10..100 (slope
+# bit free); otherwise exception 3 and nothing is stored. HR 247 carries only Fan5
+# (low byte); its high byte is ignored. RAM: HR 178 lo/hi -> 0x2000c883/c884
+# (Fan1/Fan2), HR 246 lo/hi -> 0x2000c885/c87d (Fan3/Fan4), HR 247 lo -> 0x2000c87e
+# (Fan5). docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md.
+FAN_RAM = {1: 0x2000c883, 2: 0x2000c884, 3: 0x2000c885, 4: 0x2000c87d, 5: 0x2000c87e}
+FAN_WRITES = [
+    # (reg, value, verdict, {fan: stored byte} on accept)
+    (178, 0x6f58, "accept",   {1: 0x58, 2: 0x6f}),        # 44 % off / 55 % on
+    (178, 0x1514, "accept",   {1: 0x14, 2: 0x15}),        # 10 % = min
+    (178, 0xc9c8, "accept",   {1: 0xc8, 2: 0xc9}),        # 100 % = max
+    (178, 0x8d12, "reject:3", {}),                        # Fan1 9 %
+    (178, 0xcb8d, "reject:3", {}),                        # Fan2 101 %
+    (246, 0x6f58, "accept",   {3: 0x58, 4: 0x6f}),
+    (246, 0x128d, "reject:3", {}),                        # Fan4 9 %
+    (246, 0x8dcb, "reject:3", {}),                        # Fan3 101 %
+    (247, 0x6f6f, "accept",   {5: 0x6f}),                 # high byte ignored
+    (247, 0x0012, "reject:3", {}),                        # Fan5 9 %
+    (247, 0x00ca, "reject:3", {}),                        # Fan5 101 %
+]
+
+
+def test_fan_cfg_write_validator():
+    """HR 178/246/247 fan bytes: accepted MaxSpeed range 10-100 % per byte (the
+    manual's portal range, p.71), slope bit unconstrained, stored byte-for-byte in
+    the per-fan settings RAM. Fresh boot per write (settings_contract)."""
+    if not _IMAGE[0] or not os.path.exists(_IMAGE[0]):
+        raise Skip("no factory image given (pass a flat .bin as the argument)")
+    from settings_contract import FactoryBackend
+
+    class _Fb(FactoryBackend):
+        def _make(self):
+            sim, mb = FactoryBackend._make(self)
+            self.sim = sim
+            return sim, mb
+
+    fb = _Fb(_IMAGE[0])
+    bad = []
+    for reg, val, want, stored in FAN_WRITES:
+        got = fb.write_verdict(reg, val)
+        ram = {f: fb.sim.uc.mem_read(a, 1)[0] for f, a in FAN_RAM.items()}
+        if got != want:
+            bad.append("HR%d=0x%04x: %s (want %s)" % (reg, val, got, want))
+        for f, b in stored.items():
+            if ram[f] != b:
+                bad.append("HR%d=0x%04x: Fan%d RAM 0x%02x (want 0x%02x)" % (reg, val, f, ram[f], b))
+        if want != "accept" and any(ram[f] != 0x8c for f in FAN_RAM):
+            bad.append("HR%d=0x%04x rejected but RAM changed: %r" % (reg, val, ram))
+    assert not bad, "; ".join(bad)
+
+
 # --- RTC software calendar: walk the clock forward (docs/36) ----------------
 # The factory's 1 s RTC tick/calendar-advance is sub_08018bc0; the calendar is a
 # 7-byte struct at 0x2000d850 (+0 s,+1 min,+2 hr,+3 day,+4 mon,+5 yr,+6 wd) and a
