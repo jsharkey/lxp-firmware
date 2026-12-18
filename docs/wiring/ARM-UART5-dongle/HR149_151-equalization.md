@@ -24,15 +24,15 @@ with provisioned equalization voltage/interval while ours boots `0`, a
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 149 | EqualizationVolt | equalization voltage | V | 0.1 | 1 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 150 | EqualizationInterval | equalization interval | day | 1 | 0 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 151 | EqualizationTime | equalization duration | h | 1 | 0 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 149 | EqualizationVolt | equalization voltage | V | 0.1 | 1 | no | medium | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 150 | EqualizationInterval | equalization interval | day | 1 | 0 | no | medium | no | low (not served: reads constant 0; writes acknowledged and not stored) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 151 | EqualizationTime | equalization duration | h | 1 | 0 | no | medium | no | low (not served: reads constant 0; writes acknowledged and not stored) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 "medium" here = PDF and the manual's **portal** list agree, the register's RAM is traced, but there is **no LCD field** to render (§14 has no equalization item; the factory HMI code never touches this RAM).
 
@@ -51,6 +51,12 @@ with provisioned equalization voltage/interval while ours boots `0`, a
 
 - **Modbus end:** `sub_0801d48c` HR 149/150/151 → `0x2000c8d4/d6/d8` (settings `+0x78/+0x7a/+0x7c`, u16 raw, probe `0x1234 → 0x1234`).
 - **Other readers:** `tools/ramxref.py` lists only config load/save (`sub_08012cd8`, `sub_08013808`), getter, setter, the DSP-push builders `sub_08024716` / `sub_08025028`, and (HR 150/151) `sub_08034158`. No HMI (0x0800xxxx editor) code.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 149 152 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+HR 149-151 aren't served: they read constant 0. HR 149 writes are refused; HR 150/151 writes are acknowledged and not stored.
 
 ### Terminology / discrepancies
 

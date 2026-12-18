@@ -63,16 +63,16 @@ registers.
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 162 | BatLowVoltage | Battery low-warning voltage | V | 0.1 | 1 | yes | very high (range: conflict) | — | — | HMI trace |
-| HR 163 | BatLowBackVoltage | Battery low-warning recovery voltage | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 164 | BatLowSOC | Battery low-warning SOC | % | 1 | 0 | yes | very high (range: conflict) | — | — | HMI trace |
-| HR 165 | BatLowBackSOC | Battery low-warning recovery SOC | % | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 162 | BatLowVoltage | Battery low-warning voltage | V | 0.1 | 1 | yes | very high (range: conflict) | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 163 | BatLowBackVoltage | Battery low-warning recovery voltage | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 164 | BatLowSOC | Battery low-warning SOC | % | 1 | 0 | yes | very high (range: conflict) | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 165 | BatLowBackSOC | Battery low-warning recovery SOC | % | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 
@@ -96,6 +96,12 @@ registers.
 - **HMI end:** editors `sub_08009edc` (u16 cursor `0x2000d8b8` → `0x2000c8da`, menu object `0x20000ef0` = `Battery Warning Volt:`) and `sub_08009f1c` (u8 cursor `0x2000d8b4` → `0x2000c8e2`, object `0x20000f0c` = `Battery Warning SOC :`); labels assigned in `sub_08005830`.
 - **Render checks:** Use SOC (HR 120 low byte `0x90`): seeded `0x2000c8e2 = 23` → `Battery Warning SOC : 23%`. Use Volt (seeded `0x2000c88f = 0x80`): `0x2000c8da = 457` → `Battery Warning Volt: 45.7V`.
 - **Recovery rows (not HR 163/165):** editors `sub_0800a370` (`Recovery Threshold SOC`, byte 1 of word `0x2000cdc8`, range 2-100) and `sub_0800a3c4` (`Recovery Threshold Volt`, byte 0, raw 10-250 at 0.1 V). Seeded `0x2000cdc9 = 7` → `7%`; `0x2000cdc8 = 27` → `2.7V`. Unseeded default `10%`. `reg_ram_trace`: HR 253 reads `0x2000cdc8` (probe → byte 1, boot 10), HR 254 reads `0x2000cdc8/1` (boot 30 = 3.0 V).
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 162 166 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+HR 162-165 read constant 0 and every write is refused on FAAB-1Bxx.
 
 ### Terminology / discrepancies
 

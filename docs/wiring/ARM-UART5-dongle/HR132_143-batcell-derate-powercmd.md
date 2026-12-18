@@ -39,26 +39,26 @@ serves none of 138-143.
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 132 (byte order unstated) | BatCellVoltLow | Battery cell voltage lower limit | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 132 (byte order unstated) | BatCellVoltHigh | Battery cell voltage upper limit | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 133 low byte (inferred) | BatCellSerialNum | Battery cells in series | — | 1 | 0 | no | low (served; meaning + byte split from PDF and boot value only) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 133 high byte (inferred) | BatCellParaNum | Battery cells in parallel | — | 1 | 0 | no | low (as above) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 134 | UVFDerateStartPoint | Under-frequency derate start | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 135 | UVFDerateEndPoint | Under-frequency derate end | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 136 | OVFDerateRatio | Frequency derate slope | %Pm/Hz | 1 | 0 | no | low (not served; PDF name/description disagree) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 137 | SpecLoadCompensate | Special-load compensation max | W | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 138 | ChargePowerPercentCMD | Charge power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 139 | DischgPowerPercentCMD | Discharge power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 140 | ACChgPowerCMD | AC-charge power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 141 | ChgFirstPowerCMD | Charge-first power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 142 | ForcedDischgPowerCMD | Forced-discharge power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 143 | ActivePowerPercentCMD | Active power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 132 (byte order unstated) | BatCellVoltLow | Battery cell voltage lower limit | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (served from bytes `0x200089ec`/`0x200089ed`, default 0; every write refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 132 (byte order unstated) | BatCellVoltHigh | Battery cell voltage upper limit | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (as BatCellVoltLow) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 133 low byte (inferred) | BatCellSerialNum | Battery cells in series | — | 1 | 0 | no | low (served; meaning + byte split from PDF and boot value only) | no | medium (firmware: byte `0x200089ee`; a write needs both bytes in roughly 3-198 and recomputes HR 99/100) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 133 high byte (inferred) | BatCellParaNum | Battery cells in parallel | — | 1 | 0 | no | low (as above) | no | medium (byte `0x200089ef`; see the low byte) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 134 | UVFDerateStartPoint | Under-frequency derate start | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | no | medium (firmware: u16 `0x200089b2`, writes 0-6000; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 135 | UVFDerateEndPoint | Under-frequency derate end | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (u16 `0x200089b4`; writes 0 up to HR 134; only 0 with the defaults) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 136 | OVFDerateRatio | Frequency derate slope | %Pm/Hz | 1 | 0 | no | low (not served; PDF name/description disagree) | no | medium (firmware: byte `0x200089a2`, writes 0-100; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 137 | SpecLoadCompensate | Special-load compensation max | W | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (served from u32 `0x20009820`; writes acknowledged and not stored) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 138 | ChargePowerPercentCMD | Charge power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0; writes acknowledged and not stored) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 139 | DischgPowerPercentCMD | Discharge power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 140 | ACChgPowerCMD | AC-charge power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 141 | ChgFirstPowerCMD | Charge-first power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 142 | ForcedDischgPowerCMD | Forced-discharge power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 143 | ActivePowerPercentCMD | Active power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 
@@ -76,6 +76,17 @@ serves none of 138-143.
 
 - **Modbus end:** HR getter `sub_0801d48c` @0x0801dc12 (HR 133): `ldr [0x2000cd5c+0x7c]`, keeps bits 8-31, ORs the low byte, returns u16 → the low halfword of `0x2000cdd8`. HR 176's case @0x0801dce0 returns the same word `>> 16`. All other registers in 132-143 read no RAM.
 - **HMI end:** none. The HMI functions that write `0x2000cdd8` (`sub_080085e0`, `sub_0800a898`) only touch bits 16-31 (HR 176's half).
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 132 144 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+- **Served:** HR 132-137 are served on the 18kPV (on the 12000XP all but HR 133 read 0), but no LCD variable carries any of them.
+- **HR 132:** two bytes at `0x200089ec`/`ed`; every write is refused.
+- **HR 133:** bytes `0x200089ee`/`ef`. A write is accepted only when both bytes are nonzero and small; a 3-step sample accepts 3-198 in each byte. An accepted write also rewrites the lead-acid voltages HR 99 (`0x20008990`) and HR 100 (`0x20008910`). That fits a series/parallel cell-count setting that rescales per-cell voltages.
+- **HR 134-136:** HR 134 accepts 0-6000. HR 135 must stay at or below HR 134: only 0 with the defaults, 0-4800 after HR 134 = 4800. HR 136 accepts 0-100.
+- **HR 137:** served from a u32 at `0x20009820`; writes are acknowledged and not stored.
+- **HR 138-143 (power commands) aren't served:** they read 0. HR 138 writes are acknowledged and dropped; HR 139-143 writes are refused.
 
 ### Terminology / discrepancies
 

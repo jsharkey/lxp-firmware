@@ -60,18 +60,18 @@ deliberately does **not** wire it into the loop, matching the factory's dormancy
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 126 | OptimalChg_DisChg.Time0-Time7 | half-hour charge/discharge marks 00:00-04:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 127 | OptimalChg_DisChg.Time8-Time15 | half-hour charge/discharge marks 04:00-08:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 128 | OptimalChg_DisChg.Time16-Time23 | half-hour charge/discharge marks 08:00-12:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 129 | OptimalChg_DisChg.Time24-Time31 | half-hour charge/discharge marks 12:00-16:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 130 | OptimalChg_DisChg.Time32-Time39 | half-hour charge/discharge marks 16:00-20:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 131 | OptimalChg_DisChg.Time40-Time47 | half-hour charge/discharge marks 20:00-00:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 126 | OptimalChg_DisChg.Time0-Time7 | half-hour charge/discharge marks 00:00-04:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | no | low (stored as u16 `0x20008a3c`, any word accepted; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 127 | OptimalChg_DisChg.Time8-Time15 | half-hour charge/discharge marks 04:00-08:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | no | low (stored as u16 `0x20008a3e`, any word accepted; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 128 | OptimalChg_DisChg.Time16-Time23 | half-hour charge/discharge marks 08:00-12:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | no | low (stored as u16 `0x20008a40`, any word accepted; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 129 | OptimalChg_DisChg.Time24-Time31 | half-hour charge/discharge marks 12:00-16:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | no | low (stored as u16 `0x20008a42`, any word accepted; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 130 | OptimalChg_DisChg.Time32-Time39 | half-hour charge/discharge marks 16:00-20:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | no | low (stored as u16 `0x20008a44`, any word accepted; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 131 | OptimalChg_DisChg.Time40-Time47 | half-hour charge/discharge marks 20:00-00:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | no | low (stored as u16 `0x20008a46`, any word accepted; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 Each slot field is a 2-bit sub-field (`Time<k>` at bits `2·(k mod 8)` … `+1` of HR `126 + k div 8`); publish as 48 enum sub-fields if needed.
 
@@ -89,6 +89,12 @@ Each slot field is a 2-bit sub-field (`Time<k>` at bits `2·(k mod 8)` … `+1` 
 - **Modbus end:** `sub_0801d48c` HR 126…131 → `0x2000d814…0x2000d81e` (u16, raw; probe `0x1234 → 0x1234`); setter `sub_0801f596` writes the same block.
 - **Consumer found statically (contradicts the "dormant" section above — unresolved):** the AC-charge evaluator `sub_08034590` (the same function `timewindow_contract.py` profiles for HR 68-73) reads the table. After its entry gate — **HR 120 bits 1-3 (`AC Chg Based On`) ≠ 0**, *not* bit 0 `HalfHourACChrStartEn` — it (a) compares each of the six words with a shadow copy at `0x2000d820` and, on change, unpacks the 2-bit marks LSB-first (`(w >> 2k) & 3`) into a 48-byte array at `0x2000d59c` (`+0x00/08/10/18/20/28` per register); (b) computes `slot = (60·hour + minute) / 30` from the RTC bytes `0x2000d850+2/+1`; (c) if `array[slot] == 1` (charging) sets **bit 4 of `0x2000dbb7`**, else clears it; (d) any set bit of `0x2000dbb7` (bits 0-2 are the three HR 68-73 windows) sets bit 23 of `0x2000d890`. Mark `2` (discharging) is never tested. The earlier dynamic read-hook was presumably run with the default `AC Chg Based On = Disable` (HR 120 = `0x90`), where the function returns before step (a) — which would explain zero reads. **Not dynamically re-verified in this pass** (hand-off: rerun the read-hook / a timewindow profile with HR 120 bits 1-3 ≠ 0 and a mark-1 slot at the RTC time).
 - No HMI end exists, so nothing can be rendered.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 126 132 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+HR 126-131 are six u16s at `0x20008a3c`-`0x20008a47`, served and writable (any word), with factory default 0. No LCD variable carries them. The LCD's time-of-use pages use the HR 64-89 windows instead, so the half-hour slot meaning isn't confirmed here.
 
 ### Terminology / discrepancies
 

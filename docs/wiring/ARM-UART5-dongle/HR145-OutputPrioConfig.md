@@ -29,13 +29,13 @@ applies) are separate — [`HR152_157-ACFirst-windows`](HR152_157-ACFirst-window
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 145 | OutputPrioConfig | Output priority | — (enum) | 1 | 0 | no | low (not served on 12000XP: reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 145 | OutputPrioConfig | Output priority | — (enum) | 1 | 0 | no | low (not served on 12000XP: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 Enum `0` battery first, `1` PV first, `2` AC first: **PDF only**. No value was rendered or can be: the 12000XP HMI has no output-priority setting.
 
@@ -52,6 +52,12 @@ Enum `0` battery first, `1` PV first, `2` AC first: **PDF only**. No value was r
 - **Modbus end:** no RAM behind the register (`reads=[]`, probe `→ 0x0000`); the write handler `sub_0801f596` rejects it as not writable (exception 2, black-box sweep T24).
 - **HMI end:** none. A string scan of the image finds only `AC First` (the window page title), `PVChg First Stop Volt/SOC`, and the fault text `OutputVoltHigh`.
 - **Where AC-First is decided on this image:** by the AC-First time windows evaluated ARM-side against the RTC (HR 152-157 → IR 126 bit 8), not by a stored priority enum.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 145 146 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+HR 145 reads constant 0 and every write is refused on FAAB-1Bxx.
 
 ### Terminology / discrepancies
 

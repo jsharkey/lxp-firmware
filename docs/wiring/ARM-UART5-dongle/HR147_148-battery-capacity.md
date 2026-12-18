@@ -16,14 +16,14 @@ config snapshot). For BMS packs these come from the pack over CAN1 instead
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 147 | Battery capacity | battery capacity (HMI: Lead-acid Capacity) | Ah | 1 | 0 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 148 | Battery nominal Voltage | battery nominal voltage | V | 0.1 | 1 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 147 | Battery capacity | battery capacity (HMI: Lead-acid Capacity) | Ah | 1 | 0 | no | medium | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 148 | Battery nominal Voltage | battery nominal voltage | V | 0.1 | 1 | no | low | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 
@@ -40,6 +40,12 @@ config snapshot). For BMS packs these come from the pack over CAN1 instead
 - **Modbus end:** `sub_0801d48c` HR 147 → `0x2000c8cc` (settings `+0x70`, u16 raw), HR 148 → `0x2000c8ce` (`+0x72`, raw). The getter's HR 204 case reads the same `0x2000c8cc` (boot 150) — an alias.
 - **HMI end:** `sub_080092ac` case 0 copies `+0x70` → staging `0x2000d7e8+8` together with the battery-type bits of `0x2000c867`; a later case stores it back to `+0x70`.
 - **Render attempts:** Common p1 with `Battery Type` = lead-acid seeded late showed `Lead-acid Capacity: 350Ah` (staged value, not the seeded `c8cc`); seeding `c8cc=234` with lead-acid at boot made the emulated draw stop after the Battery Type row (harness gap). So the HR 147 ⇄ field link is static only.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 147 149 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+HR 147/148 read constant 0 and every write is refused on FAAB-1Bxx. The LCD's `Bat capacity` field (Data › Battery) is BMS data; see [`IR081_106`](IR081_106-BMS.md#18kpv) IR 97.
 
 ### Terminology / discrepancies
 

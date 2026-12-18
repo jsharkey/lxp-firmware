@@ -39,18 +39,18 @@ Write acceptance and bounds are not black-box tested.
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 170 | (unnamed) | relay-override command word | bits | 1 | 0 | no | medium (firmware trace only; PDF blank, no HMI/manual) | — | — | firmware trace |
-| HR 171 | SOCCurve_BatVolt1 | SOC curve battery voltage 1 | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 172 | SOCCurve_BatVolt2 | SOC curve battery voltage 2 | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 173 | SOCCurve_SOC1 | SOC curve SOC 1 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 174 | SOCCurve_SOC2 | SOC curve SOC 2 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 175 | SOCCurve_InnerResistance | battery inner resistance | mΩ | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 170 | (unnamed) | relay-override command word | bits | 1 | 0 | no | medium (firmware trace only; PDF blank, no HMI/manual) | no | low (served from `0x20009888`; writes acknowledged and not stored in settings) | firmware trace |
+| HR 171 | SOCCurve_BatVolt1 | SOC curve battery voltage 1 | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 172 | SOCCurve_BatVolt2 | SOC curve battery voltage 2 | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 173 | SOCCurve_SOC1 | SOC curve SOC 1 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 174 | SOCCurve_SOC2 | SOC curve SOC 2 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 175 | SOCCurve_InnerResistance | battery inner resistance | mΩ | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 
@@ -64,6 +64,13 @@ Write acceptance and bounds are not black-box tested.
 
 - **Modbus end:** HR getter `sub_0801d48c` case 170 reads u16 `0x2000da6c` (bit-walk: each RAM bit 0-15 → same register bit). Cases 171-175 read no RAM.
 - **HMI end:** no Settings field-table entry (`0x200008d0`, 122 entries) has a drawer that touches `0x2000da6c`; `tools/ramxref.py 0x2000da6c` lists only relay/control and Modbus functions.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 170 176 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+- **HR 170:** served from `0x20009888`. Writes are acknowledged without a settings store; I didn't trace whether they drive relays the way they do on the 12000XP.
+- **HR 171-175:** read constant 0, and every write is refused.
 
 ### Terminology / discrepancies
 

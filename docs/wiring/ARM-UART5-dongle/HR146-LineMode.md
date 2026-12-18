@@ -16,13 +16,13 @@ window and transfer timing (and relates to generator handling, cf.
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 146 | LineMode | AC input range (line mode) | — (enum) | 1 | 0 | yes | very high (values 0/1); value 2 low (PDF only, not storable) | — | — | HMI trace |
+| HR 146 | LineMode | AC input range (line mode) | — (enum) | 1 | 0 | yes | very high (values 0/1); value 2 low (PDF only, not storable) | no | low (not served: reads constant 0; writes acknowledged and not stored) | HMI trace |
 
 Enum (register value → HMI text, both rendered): `0` → `APL`, `1` → `UPS`. `2` (GEN) does not exist on this image.
 
@@ -43,6 +43,12 @@ Enum (register value → HMI text, both rendered): `0` → `APL`, `1` → `UPS`.
 - **Modbus end:** HR getter `sub_0801d48c` case 146 returns `ubfx(+0x11, 5, 1)`. The write path in `sub_0801f596` accepts only values `< 2` and `bfi`s them into bit 5; anything else returns exception 3.
 - **HMI end:** row drawer `sub_08008a18` reads bit 5 and indexes option table `0x0802ace0` (2 × 6-char strings ` APL `, ` UPS `); edit callback `sub_080089f4` writes the same bit.
 - **Render check:** seeded bit 5 = 0 / 1 → Settings › Application p1 `AC Input Range:` shows `APL` / `UPS`.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 146 147 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+HR 146 reads constant 0. Writes are acknowledged and not stored, so the 12000XP's line-mode setting doesn't exist on this image.
 
 ### Terminology / discrepancies
 

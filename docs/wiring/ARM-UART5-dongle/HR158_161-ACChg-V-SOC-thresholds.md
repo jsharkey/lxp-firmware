@@ -41,16 +41,16 @@ persist to the config flash (slot-0 offsets) is not pinned in `SETTINGS_MAP`.
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 158 | ACChgStartVolt | AC charge start battery voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| HR 159 | ACChgEndVolt | AC charge end battery voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| HR 160 | ACChgStartSOC | AC charge start SOC | % | 1 | 0 | yes | very high (drawer trace here; render by the hr-charge group) | — | — | HMI trace |
-| HR 161 | ACChgEndSOC | AC charge end SOC | % | 1 | 0 | yes | very high (drawer trace here; render by the hr-charge group) | — | — | HMI trace |
+| HR 158 | ACChgStartVolt | AC charge start battery voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD AC-charge page `Start AC charge Volt (V)`, 0.1 V; writes 400-540) | HMI trace |
+| HR 159 | ACChgEndVolt | AC charge end battery voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Stop AC charge Volt (V)`, 0.1 V; writes 420-590) | HMI trace |
+| HR 160 | ACChgStartSOC | AC charge start SOC | % | 1 | 0 | yes | very high (drawer trace here; render by the hr-charge group) | yes | high (PDF + LCD `Start AC charge SOC(%)`; writes 0-90) | HMI trace |
+| HR 161 | ACChgEndSOC | AC charge end SOC | % | 1 | 0 | yes | very high (drawer trace here; render by the hr-charge group) | no | low (not served: reads constant 0, writes refused) | HMI trace |
 
 ### Per-source detail
 
@@ -74,6 +74,19 @@ persist to the config flash (slot-0 offsets) is not pinned in `SETTINGS_MAP`.
 - **Modbus end:** HR getter `sub_0801d48c` cases 158/159 read u16 `0x2000c8ee`/`0x2000c8f0`, cases 160/161 read bytes `0x2000c8f2`/`0x2000c8f3`; all raw (probe `0x1234 → 0x1234` / `0x34 → 0x0034`; bit-walk 1:1).
 - **HMI end:** the Settings field table (`0x200008d0`, 0x1c-byte entries, label at `+8`, value-drawer at `+0xc`) has entries 81-86 = `AC Charge Battery Voltage:` / `Start:` / `End:` / `AC Charge Battery SOC :` / `Start:` / `End:`. Their drawers: `sub_08008e5c` (Start V, value `0x2000c8ee`), `sub_08008e80` (End V, `0x2000c8f0`), `sub_08008ec8` (Start SOC, `0x2000c8f2`), `sub_08008efa` (End SOC, `0x2000c8f3`) — the same RAM the getter serves.
 - **Render check:** seeded HR 120 `ACChgType` (`0x2000c88f` bits 1-3) = 2 plus `0x2000c8ee = 471`, `0x2000c8f0 = 553` → Settings › Charge p2 shows `AC Chg Based On: According to Bat Volt`, `AC Charge Battery Voltage: Start: 47.1V End: 55.3V`. The SOC-mode render (`ACChgType` = 3, `0x2000c8f2/3 = 17/93`) produced a blank screen in the harness (not a firmware finding), so HR 160/161 rest on the drawer trace. The hr-charge group independently render-proved HR 160/161 on the same page.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 158 162 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
+|---|---|---|---|
+| HR 158 | u16 `0x20008a4a` | `5152` | AC-charge page (p21, p29) `Start AC charge Volt (V)`, s16 2.1 |
+| HR 159 | u16 `0x20008a14` | `5175` | p21/p29 `Stop AC charge Volt (V)`, s16 2.1 |
+| HR 160 | byte `0x20008a49` | `5143` high byte | p21/p29 `Start AC charge SOC(%)`, u8 3.0 |
+
+- **HR 161 (end SOC) isn't served on the 18kPV:** it reads 0 and writes are refused. The 12000XP serves it.
+- **Write limits (defaults loaded):** 400-540, 420-590 and 0-90.
 
 ### Terminology / discrepancies
 
