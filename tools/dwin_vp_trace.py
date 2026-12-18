@@ -22,6 +22,7 @@ RAM) and tools/dgus.py (VP -> page/x/y/format/unit on the LCD) this is the
 Usage:
   python3 tools/dwin_vp_trace.py                 # every VP the 0x5000 filler writes
   python3 tools/dwin_vp_trace.py 5002 5003 5021  # just these VPs (hex)
+  python3 tools/dwin_vp_trace.py --settings      # the 51xx settings block (filler sub_08035600)
 Needs reference/FAAB-1Bxx_20240528_App.bin (python3 tools/hex2bin.py <private .hex>).
 """
 import os, sys
@@ -30,8 +31,15 @@ from unicorn import UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE
 from arm_sim import ArmSim
 
 IMG = os.environ.get("LXP_FACTORY_IMAGE", "reference/FAAB-1Bxx_20240528_App.bin")
+# filler -> the shadow blocks it fills.  0x08033d4c = live telemetry (VP 50xx);
+# 0x08035600 = settings readback into the two-way settings block (VP 51xx), which
+# the LCD also uploads into on touch entry (see docs/49 §1b).
+FILLERS = {
+    0x08033d4c: [(0x5000, 0x20007028, 0xE0), (0x5070, 0x20007108, 0x46), (0x50A6, 0x20007174, 0x0E)],
+    0x08035600: [(0x5100, 0x200079ec, 0xF6)],
+}
 FILLER = 0x08033d4c
-BLOCKS = [(0x5000, 0x20007028, 0xE0), (0x5070, 0x20007108, 0x46), (0x50A6, 0x20007174, 0x0E)]
+BLOCKS = FILLERS[FILLER]
 PROBE = 0x12345
 
 
@@ -78,7 +86,13 @@ def run(sim, snap, seed=()):
 
 
 def main():
-    want = [int(a, 16) for a in sys.argv[1:]]
+    global FILLER, BLOCKS
+    want = [int(a, 16) for a in sys.argv[1:] if not a.startswith('--')]
+    if want and all(0x5100 <= v < 0x5200 for v in want):
+        FILLER = 0x08035600
+    elif "--settings" in sys.argv:
+        FILLER = 0x08035600
+    BLOCKS = FILLERS[FILLER]
     sim, snap = boot()
     src, base = run(sim, snap)
     for vp in (want or sorted(src)):

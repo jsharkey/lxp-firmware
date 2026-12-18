@@ -11,7 +11,11 @@ numbered DGUS files:
   14_*.bin   display-variable config: per page, a list of 32-byte "SP"
              descriptors -- type, VP (variable pointer) address, x/y, and for
              numeric fields the digit counts, data type and unit string
-  13_*.bin   touch config (keys / data-entry fields that write VPs)
+  13_*.bin   touch config: 16-byte entries (page, rect, next page, effect page,
+             function code); a function code FD/FE+type adds a 16-byte parameter
+             block. Types seen: 00 data entry (VP, byte selector 00 word / 02 high
+             byte / 03 low byte, integer digits, decimal digits, ...), 02 toggle /
+             bit switch, 05 return key value (VP, mode 0x1N = set bit N, value)
   22_*.bin   initial VP memory image
   32_*.icl   page background images (JPEG; image N = page N's background)
   48_*.icl   icon library (overlays drawn by icon variables)
@@ -23,6 +27,7 @@ label printed next to (x, y) on that page's image.
 
 Usage:
   python3 tools/dgus.py vars  <14_*.bin> [--page N] [--vp 5002]   # list variables
+  python3 tools/dgus.py touch <13_*.bin> [--page N] [--vp 511F]   # list touch keys / entry fields
   python3 tools/dgus.py images <32_*.icl> <outdir>                 # extract pages as PNG
 
 The DWIN .icl JPEGs carry a non-standard SOS segment (length 15 for 3
@@ -70,6 +75,48 @@ def fmt_var(v):
     return t
 
 
+TOUCH_TYPES = {0x00: "entry", 0x02: "toggle", 0x05: "key"}
+BYTESEL = {0x00: "word", 0x01: "dword", 0x02: "hi", 0x03: "lo"}
+
+
+def parse_touch(data):
+    """Yield one dict per touch entry in a DGUS II 13_*.bin."""
+    o = 0
+    while o + 16 <= len(data):
+        page, x0, y0, x1, y1, nxt, eff, fn = struct.unpack(">8H", data[o:o + 16])
+        if page == 0xFFFF:
+            break
+        t = {"page": page, "rect": (x0, y0, x1, y1),
+             "next": None if nxt == 0xFF00 else nxt, "fn": fn}
+        if fn >> 8 in (0xFD, 0xFE):
+            x = data[o + 16:o + 32]
+            o += 32
+            t["kind"] = TOUCH_TYPES.get(fn & 0xFF, hex(fn & 0xFF))
+            t["vp"] = struct.unpack(">H", x[1:3])[0]
+            if fn & 0xFF == 0x00:
+                t.update(sel=BYTESEL.get(x[3], hex(x[3])), int_digits=x[4], dec_digits=x[5])
+            elif fn & 0xFF == 0x05:
+                t.update(mode=x[3], value=struct.unpack(">H", x[4:6])[0])
+            t["raw"] = x.hex()
+        else:
+            o += 16
+            t["kind"] = "page" if t["next"] is not None else "none"
+        yield t
+
+
+def fmt_touch(t):
+    s = f"p{t['page']:03d} {t['kind']:6s} rect={t['rect']}"
+    if "vp" in t:
+        s += f" VP={t['vp']:04X}"
+    if t["kind"] == "entry":
+        s += f" {t['sel']} {t['int_digits']}.{t['dec_digits']} digits"
+    elif t["kind"] == "key":
+        s += f" mode={t['mode']:#04x} value={t['value']:#06x}"
+    if t.get("next") is not None:
+        s += f" -> page {t['next']}"
+    return s
+
+
 def icl_offsets(data):
     offs, i = [], 0
     while True:
@@ -110,6 +157,8 @@ def main():
     a = sub.add_parser("vars"); a.add_argument("file")
     a.add_argument("--page", type=int); a.add_argument("--vp")
     b = sub.add_parser("images"); b.add_argument("file"); b.add_argument("outdir")
+    c = sub.add_parser("touch"); c.add_argument("file")
+    c.add_argument("--page", type=int); c.add_argument("--vp")
     args = ap.parse_args()
     if args.cmd == "vars":
         vp = int(args.vp, 16) if args.vp else None
@@ -119,6 +168,14 @@ def main():
             if vp is not None and v["vp"] != vp:
                 continue
             print(fmt_var(v))
+    elif args.cmd == "touch":
+        vp = int(args.vp, 16) if args.vp else None
+        for t in parse_touch(open(args.file, "rb").read()):
+            if args.page is not None and t["page"] != args.page:
+                continue
+            if vp is not None and t.get("vp") != vp:
+                continue
+            print(fmt_touch(t))
     else:
         print(f"extracted {extract_images(args.file, args.outdir)} images")
 

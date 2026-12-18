@@ -168,7 +168,7 @@ getter returns a constant for that register.
 | 23-24 | ConnectTime / ReconnectTime | s | grid connect / reconnect wait; factory range 1-255 (PDF wider) | [→](HR023_024-ConnectTime_ReconnectTime.md) |
 | 25-62 | grid-code protection + reactive (V/F levels, Q(V), PF) | per grid code | protection curves; none on the HMI; HR 41, 54-58 not served | [→](HR025_062-grid-protection.md) |
 | 63 | PowerSoftStartSlope | ‰/min | loading rate; factory accepts 0-1000 (PDF 1-4000) | [→](HR063-PowerSoftStartSlope.md) |
-| 64-89 | AC-charge / charge-priority / forced-discharge schedule | % / hour\|min | AC-charge windows HR 68-73 traced (lo = hour, hi = minute); HR 75 = HMI `PVChg First Stop SOC`; HR 67, 74, 76-89 not served | [→](HR064_089-charge-discharge-schedule.md) |
+| 64-89 | AC-charge / charge-priority / forced-discharge schedule | % / hour\|min | AC-charge windows HR 68-73 traced (lo = hour, hi = minute); HR 75 = HMI `PVChg First Stop SOC`; HR 67, 74, 76-89 not served on 12000XP. **18kPV: all served + on the LCD**; HR 66/74/82 are 0.1 kW, not % | [→](HR064_089-charge-discharge-schedule.md) |
 | 90-91 | EPSVoltageSet / EPSFreqSet | 1V / 1Hz | off-grid output V/F; HR 90 values 208/220/230/240/200/127 (277 rejected) | [→](HR090_091-EPS-output.md) |
 | 92-97 | LockIn/LockOut GridV (PF curve), LockIn/LockOut Power (Q(V)), Q(V) delay, OverFDerate delay | — | reactive-curve params — not served | [→](HR092_097-reactive-power-curve.md) |
 | 98 | AutoTestStart | 0-1 | start grid self-test (see IR 71-75) | [→](IR071_075-AutoTest.md) |

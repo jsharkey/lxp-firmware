@@ -503,3 +503,16 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   to the dongle's IR 7? If the LCD really mis-scales, our firmware can fix it
   either by sending ÷100 to those VPs or with a corrected LCD config.
 - **Status:** open (needs a physical 18kPV).
+
+## Q17 — 18kPV HR 66/74/82 are 0.1 kW, not the PDF's % (resolved, model difference)
+
+- **Area:** 18kPV dongle HR write/read ([`HR064_089`](wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv))
+- **Observed:** on FAAB-1Bxx the AC-charge, charge-first and forced-discharge power
+  registers hold **0.1 kW**: the LCD shows them as `kW` with one decimal, the 18kPV manual
+  says "power (kW)", and a write is capped at rated power in 0.1 kW (cap + 1 gets an exception).
+  The firmware then converts to percent of rated (`sub_080364f8`) for internal use. The
+  PDF documents all three as % 0-100.
+- **Our firmware:** on an 18kPV build, serve and accept 0.1 kW in these registers, capped at
+  the model's rated power. Keep % on the 12000XP (HR 66 there accepts 0-100).
+- **Status:** confirmed on App 1B (static + dynamic). Model-specific semantics, not a bug.
+

@@ -62,6 +62,19 @@ block:
 Shadow words are stored **big-endian** (the filler byte-swaps), so
 `VP n = bswap16(*(u16*)(shadow + 2·(n − base)))`.
 
+### Settings path (LCD → ARM)
+
+| step | evidence |
+|---|---|
+| a touch entry uploads its VP (`0x83` frame) | `13_*.bin` entry type `00`/`02` |
+| the RX parser stores VP ≥ `5100` into shadow `0x200079ec + 2·(VP − 0x5100)` | `sub_0803a152`, emulated |
+| the page's *Set* key writes VP `517E` = group bit mask, which arms flag `0x20009a8e` | key type `05` mode `0x1N` |
+| the next `517F` upload runs the apply, a byte copy of the shadow into the settings struct `0x200088ec…` | `sub_08038018`, emulated (AC-charge group = bit 4) |
+
+`python3 tools/dwin_vp_trace.py --settings` (or any VPs in `51xx`) maps the
+settings block `5100`-`517A` back to settings RAM, the same way it does for the
+telemetry blocks. Worked example: [`HR064_089`](wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv).
+
 ## 2. The LCD files (format, as decoded)
 
 **`14_*.bin` (display variables).** 16-byte header (`14`, `DGUS_2`, page count),
@@ -81,8 +94,13 @@ correct) and pads with zeros, so stock decoders reject it. `tools/dgus.py images
 rewrites the SOS. Image *n* is page *n*'s background, and the field labels are
 painted into it.
 
-**`13_*.bin` (touch).** Not yet decoded. It's needed for settings, where a touch
-data-entry key writes a VP that the ARM reads back.
+**`13_*.bin` (touch).** Decoded (`tools/dgus.py touch <13_*.bin> [--page N] [--vp X]`).
+Each entry is 16 bytes, `>8H`: page, x0, y0, x1, y1, next (`FF00` = none), effect, fn.
+When `fn >> 8` is `FD`/`FE`, a 16-byte parameter block follows: byte 0 = `FE`,
+bytes 1-2 = VP, then type-specific fields:
+- type `00` (numeric entry): byte 3 selects word/dword/hi/lo (`00`/`01`/`02`/`03`), byte 4 is the integer digits, byte 5 the decimal digits;
+- type `02`: toggle;
+- type `05` (key): byte 3 is the mode (`0x1N` = set bit N), bytes 4-5 the value.
 
 ### Page map (V18 18KPV, from the images)
 
@@ -136,10 +154,9 @@ for the 12000XP.
   as `kW` with one decimal. Taken literally, 3000 W would show as `300.0kW`. A
   real-unit check settles it: compare the LCD's Ppv1 with the dongle/app value. See
   [`IR007_009`](wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md).
-- USART1 baud + pins; decode `13_*.bin` (touch) for settings traces; the source link
+- USART1 baud + pins; the source link
   of the PV telemetry frame; the role of the `0x83` read of VP `0x00AA`.
-- No 18kPV user manual is in `lxp-factory` yet, so 18kPV ratings can't cite a
-  manual. A manual would let a rating reach *very high*.
+- The 18kPV user manual is in `lxp-factory` (`18kpv/EG4-18KPV-12LV-Manual-1.pdf`). Cite it by printed page.
 - Only one 18kPV App (1B) is available. A newer unencrypted App (e.g.
   `FAAB-27xx_20260330_App.hex`) would show which of these differences are
   version drift and which are model differences.
