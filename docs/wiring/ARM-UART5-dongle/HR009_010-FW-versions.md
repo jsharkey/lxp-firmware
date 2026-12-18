@@ -5,9 +5,9 @@
 | reg·byte | field | processor | value in ceaa-07xx |
 |---|---|---|---|
 | 9 low | Slave/Redundant CPU ver | safety CPU | const `0x00` (not populated on 12000XP) |
-| 9 high | Communication CPU ver | **this STM32 ARM** | const (ARM's baked-in build ver) |
+| 9 high | Communication CPU ver | **this STM32 ARM** | const `0x07` (the `07` in `ceaa-07xx`) |
 | 10 low | Control CPU ver | TI C2000 **DSP** | from USART2 bank `BANK+2` (`0x2000ce5e`; bank base corrected to `0x2000ce5c` in T02a) |
-| 10 high | FW version code | — (ARM build code) | const |
+| 10 high | FW version code | — (ARM build code) | const `0x01` |
 
 ## Where the data comes from
 
@@ -48,6 +48,39 @@ clear once it does — mirroring the factory's latched health bit. The factory's
 gating of that bit into the Modbus WarningCode is unconfirmed (see above), so this is a
 spec-aligned interpretation (`WARN_FW_VERSION_MISMATCH`, `inv/faults.h`), noted in
 [`docs/31`](../../31-factory-quirks.md) "OSS behaviour decisions".
+
+## Provenance & confidence
+
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| HR 9 low | Slave Ver | Redundant-CPU FW version | — | 1 | 0 | no | low (constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 9 high | Com Ver | Communication-CPU (ARM) FW version | — | 1 | 0 | no | medium | firmware trace |
+| HR 10 low | Cntl Ver | Control-CPU (DSP) FW version | — | 1 | 0 (shown as 2 hex digits) | yes | high | HMI trace |
+| HR 10 high | FWVer | FW version code | — | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| Slave Ver (HR 9 low) | name / value | `Slave Ver`, redundant CPU FW version, 0-255 (protocol p.13) | not shown | not mentioned | low — getter returns constant `0x0700`, low byte always 0 |
+| Com Ver (HR 9 high) | name / value | `Com Ver`, communication CPU FW version, 0-255 (p.13) | `FW: ceaa-07xx` — the `07` matches the constant 7, but the HMI digit is not RAM-linked to the register (both are build constants) | `FW:` "inverter firmware version" (p.59, Fig 14.29) | medium |
+| Cntl Ver (HR 10 low) | name / value | `Cntl Ver`, control CPU FW version, 0-255 (p.13) | last two characters of `FW: ceaa-07`**`xx`**, printed as 2 hex digits | `FW:` (p.59, Fig 14.29) — no per-CPU breakdown | high |
+| FWVer (HR 10 high) | name / value | `FWVer`, FW version code, 0-255 (p.13) | not shown | not mentioned | low — constant 1 |
+
+### Trace evidence
+
+- **Modbus end:** holding getter `sub_0801d48c` case 9 = `mov r0,#0x700` (constant: high 7, low 0); case 10 = `ldrb [0x2000ce5c+2]` + `0x100` (DSP version byte from the USART2 bank in the low byte, constant 1 in the high byte). Boot reads: HR 9 = `0x0700`, HR 10 = `0x0100`.
+- **HMI end:** Settings › Basic `FW:` row = model code (`ceaa`, HR 7-8) + `-` + `07` + the bank byte as hex.
+- **Render check:** seeded `0x2000ce5e = 0x34` → `FW: ceaa-0734` (default/blank `ceaa-0700`).
+
+### Terminology / discrepancies
+
+- The manual's single "FW" string is the concatenation of model code, ARM version and DSP version; the PDF splits it per processor. The ARM part (`07`) comes from the image itself, which is why it is the `07` in `ceaa-07xx`.
+- The DSP byte is shown in **hex** (`0x34` → `34`), so a display of HR 10 low wanting HMI parity should format it as 2 hex digits.
 
 ## Test coverage
 

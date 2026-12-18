@@ -11,6 +11,35 @@
 **Local HMI string set** on the front-panel display. Persisted to config flash;
 no inter-processor effect. (Panel: [`docs/wiring/ARM-LCD`](../../wiring/ARM-LCD-panel.md).)
 
+## Provenance & confidence
+
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| HR 16 | Language | Language (0 English, 1 German) | enum | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| Language (HR 16) | name | `Language` (protocol p.14) | no Language item on any 12000XP screen | not mentioned | low |
+|  | values | 0 English, 1 German; range 0-1 (p.14) | no effect found: the HMI picks option text through its own index (`0x200006e4`), for which `tools/ramxref.py` finds no constant-base writer at all (so no copy from `0x2000c86b`), and both language slots of every option table hold the same English strings | — | low |
+|  | default / range held | — | — | — | medium (firmware: default 1; boot sanitiser maps ≥ 6 to 1, so 0-5 survive) |
+
+### Trace evidence
+
+- **Modbus end:** holding getter case 16 reads the byte `0x2000c86b` (raw).
+- **Firmware:** only three functions touch it: defaults `sub_0801319a` (stores **1**), boot sanitiser `sub_08013808` (≥ 6 → 1) and the Modbus getter (the write path stores it by indexed addressing, which the xref tool does not resolve). No HMI reader.
+- **HMI end:** the option tables (e.g. `PV Input Mode`, `Normal/Standby`) are indexed `table + lang*8` with `lang = byte 0x200006e4`; both entries point at the same English strings.
+
+### Terminology / discrepancies
+
+- **Conflict:** the PDF says 1 = German, yet the factory default is 1 and the panel is English only. On the 12000XP this register is stored and served but has no visible effect; treat the value names as unproven.
+- The firmware keeps values up to 5, wider than the PDF's 0-1.
+
 ## Test coverage
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._

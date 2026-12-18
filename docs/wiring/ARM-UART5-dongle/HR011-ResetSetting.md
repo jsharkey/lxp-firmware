@@ -50,6 +50,42 @@ BMS charge/discharge switch requests, bit 7 → `SCB->AIRCR` reboot. Bits 1/2/3/
 > than a plain write. Full audit: [`docs/44`](../../44-dongle-modbus-crash-surface.md),
 > [`docs/31` Q14](../../31-factory-quirks.md).
 
+## Provenance & confidence
+
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| HR 11 bit 0 | ResetSetting.EnergyRecordClr | Clear energy + running-time records | — (command) | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 1 | ResetSetting.AlltoDefault | Restore settings to defaults | — (command) | — | — | no | medium | firmware trace |
+| HR 11 bit 2 | ResetSetting.AdjRatioClr | Correction coefficients to default | — (command) | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 3 | ResetSetting.FaultRecordClr | Clear fault record | — (command) | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 4 | ResetSetting.MonitorData | Clear offline monitoring records | — (command) | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 5 | ResetSetting.BMSChgSWOn | Turn on BMS charge switch | — (command) | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 6 | ResetSetting.BMSDischgSWOn | Turn on BMS discharge switch | — (command) | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 7 | ResetSetting.InvReboot | Restart inverter | — (command) | — | — | no | medium | firmware trace |
+| HR 11 bits 8-15 | ResetSetting.rsvd | reserved | — | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| ResetSetting (HR 11) | read value | each bit 0/1 (protocol p.13-14) | — | — | medium — getter `sub_0801d48c` case 11 reads no RAM (`reads=[]`): reads back constant 0, consistent with a one-shot command |
+| bits 0, 2-6 | meaning | per the PDF table (p.13) | no Settings-menu item writes HR 11 (no HMI path traced) | not described (the manual has no front-panel "reset" item for these) | low |
+| bit 1 AlltoDefault | meaning | restore defaults (p.13) | — | — | medium (PDF + docs/23 write-handler trace: re-runs the defaults and marks slots dirty) |
+| bit 7 InvReboot | meaning | restart inverter (p.13) | — | — | medium (PDF + firmware: serviced by the `SYSRESETREQ` routine `sub_08035fe2`) |
+
+### Trace evidence
+
+- **Modbus end:** read getter serves constant 0 for HR 11 (`reads=[]`, boot 0, probe 0). Write side: flag-driven, see "Factory handler" above; only bits 1 and 7 have a pinned handler.
+- **HMI end:** none found. No Settings item is labelled after a ResetSetting bit; the only `Clear` action on the panel is Application p1 `PV Arc Fault Clear`, whose link to HR 11 (if any) was not traced.
+
+### Terminology / discrepancies
+
+- None between sources (the manual is silent). Per-bit handlers for bits 0/2/3/4/5/6 are still untraced on the factory image.
+
 ## Test coverage
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._

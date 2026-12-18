@@ -4,9 +4,9 @@
 
 | reg | name | range | note |
 |---|---|---|---|
-| HR 20 | PVInputModel | 0-4 (0-7 for 12K hybrid) | PV routing / parallel config |
+| HR 20 | PVInputModel | 0, 3, 4 on the 12000XP (PDF: 0-4; 0-7 for 12K hybrid) | PV routing / parallel config |
 
-0 no PV, 1 PV1, 2 PV2, 3 two parallel PV, 4 two separate PV (18kPV extends 0-7).
+PDF: 0 no PV, 1 PV1, 2 PV2, 3 two parallel PV, 4 two separate PV (18kPV extends 0-7). **12000XP (traced):** 0 `DC source input`, 3 `Same for 2 MPPTs`, 4 `PV1,PV2,independent` (default); 1/2 render `NULL` and are reset to 4 at boot — see Provenance.
 
 ## Side-effects of writing
 
@@ -16,9 +16,37 @@ the DSP as part of the full config snapshot over USART3
 [`docs/wiring/ARM-USART3`](../../wiring/ARM-USART3-DSP/README.md)). Tells the power stage how the
 PV inputs are wired. **Open:** its exact offset in the DSP config block.
 
-## On the LCD (EG4 12000XP manual)
+## Provenance & confidence
 
-SETTINGS → **Common tab**: `PV Input Mode` = `DC source input` | `Two MPPT connect to different strings` — **factory default: Two MPPT to different strings**. ('Same string' parallels both strings into one MPPT at the inverter.)
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| HR 20 | PVInputModel | PV input mode (0 DC source input, 3 both MPPTs on one string, 4 two independent strings) | enum | 1 | 0 | yes | high | HMI trace |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| PVInputModel (HR 20) | name | `PVInputModel` (protocol p.14) | `PV Input Mode:` Settings › Common p1/2 | `PV Input Mode` (p.53, Fig 14.17; also §9 p.37/p.39, Monitor Center p.66) | high (PDF name differs in wording) |
+|  | value table | 0 no PV · 1 PV1 · 2 PV2 · 3 two parallel PV · 4 two separate PV; 12K hybrid 0-7 (p.14) | rendered: **0** `DC source input` · **1** `NULL` · **2** `NULL` (table-traced, not rendered) · **3** `Same for 2 MPPTs` · **4** `PV1,PV2,independent`. The HMI table has 5 entries; no text for 5-7 | `DC source input` \| `Two MPPT connect to same string` \| `Two MPPT connect to different strings` (p.53) — three options, matching HMI 0 / 3 / 4 | high for 0, 3, 4; low for 1, 2, 5-7 (PDF only; not usable on the 12000XP) |
+|  | default | — | firmware default 4 (`sub_0801319a`) | `Two MPPT connect to different strings` underlined (p.53) = 4 | high |
+|  | range held | 0-4 (0-7 hybrid) | boot sanitiser `sub_08013808` replaces any value other than 0, 3, 4 with **4**; the factory write path accepts up to 7 (black-box T04: 3 accepted, 8 rejected) | three options | high |
+
+### Trace evidence
+
+- **Modbus end:** holding getter case 20 reads the byte `0x2000c874` (= `0x2000c85c+0x18`), raw.
+- **HMI end:** Common p1 field `sub_0800823a` reads `[0x2000c85c+0x18]` and picks the option string from table `0x0802acc0` (20-char entries, 5 values); the edit callback `sub_080081b8` writes the same byte and marks the settings dirty.
+- **Render check:** seeded `0x2000c874` = 0 → `DC source input`, 1 → `NULL`, 3 → `Same for 2 MPPTs`, 4 → `PV1,PV2,independent` (Common p1).
+
+### Terminology / discrepancies
+
+- **Value 0:** the PDF says "no PV plugged in"; the HMI and manual call it `DC source input` (the manual adds that it caps the MPPT at 120 V during startup). Same code, very different wording: use the HMI/manual meaning on the 12000XP.
+- Value 3: PDF "two parallel PV" = HMI `Same for 2 MPPTs` = manual "Two MPPT connect to same string" (§9 also says "PV1 and PV2 parallel").
+- Value 4: PDF "two separate PV" = HMI `PV1,PV2,independent` = manual "Two MPPT connect to different strings".
+- Values 1/2 show as `NULL` on the panel and are rewritten to 4 at boot. The 12K-hybrid 0-7 list does not apply to the 12000XP.
 
 ## Test coverage
 

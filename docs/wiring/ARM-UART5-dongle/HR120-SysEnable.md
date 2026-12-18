@@ -5,9 +5,9 @@
 | bit | field | values |
 |---|---|---|
 | 0 | HalfHourACChrStartEn | 0/1 — gates the OptimalChg_DisChg half-hour table ([HR 126-131](HR126_131-OptimalChg_DisChg.md)); **dormant in ceaa-07xx** (docs/31 Q5) |
-| 1-3 | ACChargeType | 0 disable, 1 by time, 2 by voltage, 3 by SOC |
-| 4-5 | DischgCtrlType | 0 by voltage, 1 by SOC, 2 both |
-| 6 | OnGridEODType | 0 by voltage, 1 by SOC |
+| 1-3 | ACChargeType | 0 disable, 1 by time, 2 by voltage, 3 by SOC, **4 voltage and time, 5 SOC and time** (4/5: 12000XP HMI + manual, not in the PDF) |
+| 4-5 | DischgCtrlType | 0 by voltage, 1 by SOC (PDF also lists 2 both — not offered on the 12000XP, rewritten at boot) |
+| 6 | OnGridEODType | 0 by voltage, 1 by SOC (no HMI control / ARM reader on the 12000XP) |
 | 7 | GenChargeType | 0 by battery voltage, 1 by SOC |
 
 ## Side-effects of writing
@@ -18,9 +18,51 @@ pushed to the DSP in the config snapshot over USART3
 ([`docs/08`](../../08-arm-dsp-config-protocol.md)). These select *which* of the
 threshold registers (voltage vs SOC) are active.
 
-## On the LCD (EG4 12000XP manual)
+## Provenance & confidence
 
-Mode-selector bits exposed on the LCD: `Discharge Control` = Use Vol | **Use SOC** (Discharge tab, DischgCtrlType); `Generator Charge Type` = Use Vol | **Use SOC** (Charge tab, GenChargeType); the AC-charge method selector `AC Chg Based On` (ACChargeType).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| HR 120 bit 0 | stSysEnable.HalfHourACChrStartEn | Half-hour AC-charge start enable | bool | — | — | no | low (no ARM reader; masked out of the DSP push) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 120 bits 1-3 | stSysEnable.ACChargeType | AC charge based on (0-5) | enum | — | — | yes | high | HMI trace |
+| HR 120 bits 4-5 | stSysEnable.DischgCtrlType | Discharge control (0 voltage, 1 SOC) | enum | — | — | yes | very high (0, 1); conflict (2) | HMI trace |
+| HR 120 bit 6 | stSysEnable.OnGridEODType | On-grid EOD by (0 voltage, 1 SOC) | enum | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 120 bit 7 | stSysEnable.GenChargeType | Generator charge type (0 voltage, 1 SOC) | enum | — | — | yes | very high | HMI trace |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| ACChargeType (bits 1-3) | name | `stSysEnable.bit.ACChargeType` (protocol p.21) | `AC Chg Based On:` Settings › Charge p2/4 | `AC Chg Based On` (p.55, Charge tab p2/3) | high (PDF name differs) |
+|  | value table | 0 disable · 1 by time · 2 by voltage · 3 by SOC (range 0-3, p.21) | rendered: **0** `Disable` · **2** `According to Bat Volt` · **4** `Battery Volt and Time` · **5** `Battery SOC  and Time`; table-traced, not rendered: **1** `According to time` · **3** `According to Bat SOC` (table `0x0802acf0`, 6 entries) | `Disable` \| `According to Time` \| `According to Bat Voltage` \| `According to Bat SOC` \| `Battery Volt and Time` \| `Battery SOC and Time` (p.55; per-mode sub-options p.56-57) | very high for 0-3; **high for 4, 5 (HMI + manual; PDF lacks them)** |
+|  | range held | 0-3 | boot sanitiser: ≥ 6 → 1 | six options | high (0-5) |
+|  | layout effect | — | selects the sub-fields on Charge p2 (4: time windows + battery-voltage start/end; 5: time windows + SOC start/end; 2: voltage start/end only; 0: none) | sub-options per mode (p.56-57) | high |
+| DischgCtrlType (bits 4-5) | name | `stSysEnable.bit.DischgCtrlType` (p.21) | `Discharge Control:` Settings › DisCharge p1/3 | `Discharge Control` (p.58; Monitor Center p.70) | very high |
+|  | value table | 0 by voltage · 1 by SOC · 2 both (p.21) | rendered: **0** `Use Vol` · **1** `Use SOC` (table `0x0802ad50`, 2 entries — no text for 2) | `Use Vol` \| `Use SOC` (p.58) | very high for 0/1; **conflict for 2** — PDF only; the HMI has no option for it and the boot sanitiser rewrites 2/3 to 0 or 1 (by battery type, `0x2000c867` bits 8-9) |
+|  | default | — | boot read 1 (SOC) | `Use SOC` underlined (p.58) | high |
+|  | layout effect | — | also switches the DisCharge p1 threshold rows (Battery Warning / Cut-off / **On Grid EOD** / Recovery) between `…Volt` and `…SOC` | — | high |
+| OnGridEODType (bit 6) | name / values | `stSysEnable.bit.OnGridEODType`, 0 voltage / 1 SOC (p.21) | **no HMI field and no ARM-side reader**: the `On Grid EOD` row follows bits 4-5, not bit 6 (bit 6 = 0 while the row shows `On Grid EOD SOC`) | not separate: On-Grid EOD is shown in the Discharge Control mode | low (PDF only; reaches the DSP in the config push) |
+| GenChargeType (bit 7) | name | `stSysEnable.bit.GenChargeType` (p.21) | `Generator Charge Type:` Settings › Charge p3/4 | `Generator Charge Type` (p.57; Monitor Center p.69) | very high |
+|  | value table | 0 battery voltage · 1 battery SOC (p.21) | rendered: **0** `Use Vol` · **1** `Use SOC` (table `0x0802ad20`); also switches `Gen Charge Start/End Bat Volt`↔`SOC` rows | `Use Vol` \| `Use SOC` (p.57) | very high |
+| HalfHourACChrStartEn (bit 0) | name / values | 0 disable / 1 enable, default 0 (p.21) | no HMI field; no ARM reader extracts bit 0 | not mentioned | low |
+| bits 8-15 | — | not defined (p.21) | not on the HMI; boot sanitiser clears bit 9 | — | low |
+
+### Trace evidence
+
+- **Modbus end:** holding getter case 120 reads the halfword `0x2000c88f` (= `0x2000c85c+0x33`), raw. Boot value `0x0090` = DischgCtrlType 1, GenChargeType 1, ACChargeType 0.
+- **HMI end:** display/edit pairs `sub_08008a78`/`sub_08008a4c` (bits 1-3, `ubfx #1,#3` / `bfi #1,#3`), `sub_08009d72`/`sub_08009d50` (bits 4-5), `sub_080090e8`/`sub_080090c0` (bit 7). Layout gates `sub_0800cea6` (bits 1-3), `sub_0800d092` (bit 7), `sub_0800d274`, `fn_Smart_Load`, `fn_AC_Couple` (bits 4-5). Of every reader of `0x2000c88f` in the image, none extracts bit 0 or bit 6.
+- **Render checks:** `0x2000c88f` = `0x94` → `According to Bat Volt`; `0x98` → `Battery Volt and Time`; `0x9a` → `Battery SOC  and Time`; `0x90` (boot) → `Disable` (Charge p2). `0x10` → `Generator Charge Type: Use Vol` + Volt rows; `0x90` → `Use SOC` + SOC rows (Charge p3). `0x80` → `Discharge Control: Use Vol` + Volt rows; `0x90` → `Use SOC` + SOC rows (DisCharge p1).
+- **Boot sanitiser** `sub_08013808`: ACChargeType ≥ 6 → 1; a range check on GenChargeType (bit 7 ≥ 2, never true); DischgCtrlType ≥ 2 → 0 or 1 by battery type; HR 120 bit 9 cleared.
+
+### Terminology / discrepancies
+
+- **ACChargeType 4/5 (`Battery Volt and Time`, `Battery SOC and Time`)** exist on the 12000XP HMI and in the manual but **not in the PDF** (which stops at 3). A downstream enum should carry 0-5.
+- **DischgCtrlType 2 ("both")** is PDF-only; the 12000XP offers two options and rewrites 2 at boot.
+- HMI/manual `Use Vol` / `Use SOC` = PDF "according to voltage / SOC". Manual Charge p2 says `According to Bat Voltage`; the HMI string is `According to Bat Volt`.
+- OnGridEODType (bit 6) has no visible control on the 12000XP; the panel ties the On-Grid EOD threshold to Discharge Control.
 
 ## Test coverage
 

@@ -25,6 +25,34 @@ scheduled by the sim — a separate factory-dongle harness, not the T02 USART2 w
 (which is done). "Immediate, after the reply" is our contract.
 See [`docs/31`](../../31-factory-quirks.md) "OSS behaviour decisions".
 
+## Provenance & confidence
+
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| HR 15 | Com Addr | Modbus slave address | — | 1 | 0 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| Com Addr (HR 15) | name | `Com Addr`, communication address (protocol p.14) | not on any 12000XP screen (no HMI function touches `0x2000c85c`) | not mentioned (the DIP-switch "address" in §9 is the parallel address, a different setting) | low |
+|  | range | 0-150 (p.14) | — | — | medium — factory black-box rejects 151 with exception 3 (T04), boot sanitiser maps a stored 0 or 0xFF to 1 |
+|  | default | — | — | — | medium (firmware: defaults routine `sub_0801319a` stores 1) |
+
+### Trace evidence
+
+- **Modbus end:** holding getter case 15 reads the byte `0x2000c85c` (raw). It is the first byte of the slot-0 settings record (see Side-effects).
+- **Firmware:** defaults `sub_0801319a` sets 1; boot sanitiser `sub_08013808` replaces 0 or 0xFF with 1. So 0 is in the PDF range but cannot survive a reboot.
+- **HMI end:** none. Only the defaults routine, the sanitiser, the Modbus getter, the write handler `sub_0801f596` and one other function (`sub_0801a448`, role not traced) reference it.
+
+### Terminology / discrepancies
+
+- PDF range 0-150 vs firmware: 0 is turned into 1 at boot, so 1-150 is the range that holds.
+
 ## Test coverage
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
