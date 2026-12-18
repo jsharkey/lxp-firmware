@@ -33,7 +33,7 @@ served come from the BMS as max/min cell temperature on IR 103/104
 | IR 64 | Tinner | Internal ring temperature | °C | 1 (signed) | 0 | no | low (reads constant 0 on ceaa-07xx) | no | medium (served = RAM ÷ 10, the RAM the LCD shows as `T0` in 0.1 °C; the generic label doesn't confirm the PDF's name) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 65 | Tradiator1 | Radiator temperature 1 (HMI `T1`, I/O board) | °C | 1 (signed) | 0 | yes | very high (name: high — wording differs) | no | medium (as IR 64: LCD `T1`) | HMI trace |
 | IR 66 | Tradiator2 | Radiator temperature 2 (HMI `T2`, motherboard) | °C | 1 (signed) | 0 | yes | very high (name: high — wording differs) | no | medium (as IR 64: LCD `T2`) | HMI trace |
-| IR 67 | Tbat | Battery temperature | °C | 1 (signed) | 0 | no | low (reads constant 0 on ceaa-07xx) | yes | conflict (LCD: `OCP` count, from `0x20009a32`; PDF: battery temperature) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 67 | Tbat | Battery temperature | °C | 1 (signed) | 0 | no | low (reads constant 0 on ceaa-07xx) | no | conflict (LCD: `OCP` count, from `0x20009a32`; PDF: battery temperature) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 `decimals = 0` because the register itself carries whole degrees; the HMI's 1 dp
 comes from the unscaled RAM, which is not reachable over Modbus.

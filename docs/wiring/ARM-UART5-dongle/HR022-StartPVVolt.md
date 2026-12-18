@@ -23,13 +23,13 @@ itself. **Open:** exact byte offset in the DSP config block.
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 22 | StartPVVolt | PV start voltage | V | 0.1 | 1 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 22 | StartPVVolt | PV start voltage | V | 0.1 | 1 | no | low | yes | high (PDF + LCD Basic › `Vpv start (V)`, 0.1 V; writes 1400-4500 = 140.0-450.0 V) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 Not served on the 12000XP: **reads constant 65 on ceaa-07xx** (not a voltage) and
 is not writable. A downstream map should mark it unsupported / read-only-ignored
@@ -48,6 +48,18 @@ for this model.
 - **Modbus end:** holding getter `sub_0801d48c` case 22 reads no RAM (`reads=[]`) and returns a constant `65` (`0x0041`), regardless of probe (`/home/user/trace/hr_ram.txt`). Black-box T24 sweep: writes of 899/900/5000/5001 all `reject:2` ([`wrsem_expected.py`](../../../tests/wrsem_expected.py), [docs/31 Q7/Q11](../../31-factory-quirks.md)).
 - **HMI end:** none — no Settings or Data field, no label string.
 - **Render check:** not applicable (nothing to render).
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 22 23`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
+|---|---|---|---|
+| HR 22 | u16 `0x20008902` | `5105` | Basic (p19, p54) `Vpv start (V)`, u16 3.1 entry field; shown on p27, p46, p55 |
+
+- **Unit:** the LCD shows one decimal, so the register is in 0.1 V.
+- **Writes:** 1400-4500 (140.0-450.0 V) are accepted and stored; everything else is refused, including the cold-boot value 0. That is narrower than the PDF's 900-5000.
+- The manual's "unit startup voltage 100 VDC" is the voltage at which the LCD powers up, not this setting.
 
 ### Terminology / discrepancies
 

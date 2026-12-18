@@ -51,16 +51,16 @@ spec-aligned interpretation (`WARN_FW_VERSION_MISMATCH`, `inv/faults.h`), noted 
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 9 low | Slave Ver | Redundant-CPU FW version | — | 1 | 0 | no | low (constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 9 high | Com Ver | Communication-CPU (ARM) FW version | — | 1 | 0 | no | medium | — | — | firmware trace |
-| HR 10 low | Cntl Ver | Control-CPU (DSP) FW version | — | 1 | 0 (shown as 2 hex digits) | yes | high | — | — | HMI trace |
-| HR 10 high | FWVer | FW version code | — | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 9 low | Slave Ver | Redundant-CPU FW version | — | 1 | 0 | no | low (constant 0 on ceaa-07xx) | no | medium (served from `0x20009b0b`; reads 0 in emulation, no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 9 high | Com Ver | Communication-CPU (ARM) FW version | — | 1 | 0 | no | medium | no | medium (a constant `0x1B` in this image, which matches the `1B` in the unit's displayed `FAAB-1B1C`; not traced to an LCD field) | firmware trace |
+| HR 10 low | Cntl Ver | Control-CPU (DSP) FW version | — | 1 | 0 (shown as 2 hex digits) | yes | high | yes | high (PDF + LCD Advanced › `Build version`: its last two chars are this byte as hex; the unit's `…1C` matches the xx1C DSP image) | HMI trace |
+| HR 10 high | FWVer | FW version code | — | 1 | 0 | no | low | no | low (high byte of u16 `0x20009a0a`; reads `0x01` in emulation; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 
@@ -76,6 +76,19 @@ spec-aligned interpretation (`WARN_FW_VERSION_MISMATCH`, `inv/faults.h`), noted 
 - **Modbus end:** holding getter `sub_0801d48c` case 9 = `mov r0,#0x700` (constant: high 7, low 0); case 10 = `ldrb [0x2000ce5c+2]` + `0x100` (DSP version byte from the USART2 bank in the low byte, constant 1 in the high byte). Boot reads: HR 9 = `0x0700`, HR 10 = `0x0100`.
 - **HMI end:** Settings › Basic `FW:` row = model code (`ceaa`, HR 7-8) + `-` + `07` + the bank byte as hex.
 - **Render check:** seeded `0x2000ce5e = 0x34` → `FW: ceaa-0734` (default/blank `ceaa-0700`).
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 9 11`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
+|---|---|---|---|
+| HR 9 | lo: byte `0x20009b0b`; hi: constant `0x1B` | — | — |
+| HR 10 | u16 `0x20009a0a` (lo = control-CPU version) | `514E` low byte, as 2 hex ASCII chars | Advanced (p24, p32) `Build version`, the second 4-char text field (VP 514D-514E) |
+
+- **The 8-char LCD version string:** VP `514B`-`514C` hold `FAAB` (from `0x20000044`). VP `514D` holds 2 hex chars made by a number-to-text routine (`0x0803a5xx`); in emulation they come out `86`, and their source wasn't traced. VP `514E` holds HR 10's low byte in hex (seed `0x1c` → `1C`, `0xa5c3` → `C3`).
+- **HR 9 hi reads `0x1B`** (boot `0x1B00`), which matches the `1B` in the display version `FAAB-1B1C`. The 12000XP's HR 9 hi isn't a fixed image constant in the same way.
+- Writes to HR 9/10 are acknowledged and not stored.
 
 ### Terminology / discrepancies
 

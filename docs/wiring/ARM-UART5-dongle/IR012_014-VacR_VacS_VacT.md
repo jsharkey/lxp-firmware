@@ -40,7 +40,7 @@ offset `BANK+0x28` is also read for generator voltage (IR 121).
 |---|---|---|---|---|---|---|---|---|---|---|
 | IR 12 | VacR | Grid voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Vgrid`, 0.1 V) | HMI trace |
 | IR 13 | VacS | **Generator voltage** on 12000XP (PDF: S-phase mains voltage) | V | 0.1 | 1 | yes | conflict (name); very high (unit) | no | low (served from bytes `0x20009b27/28`; no LCD field) | HMI trace |
-| IR 14 | VacT | T-phase mains voltage (PDF) — **status/flags word** on 12000XP | — | 1 | 0 | no | conflict | yes | conflict (LCD: `Grid OnOff Cnt`, a counter; PDF: VacT) | firmware trace (PDF name/unit not applicable) |
+| IR 14 | VacT | T-phase mains voltage (PDF) — **status/flags word** on 12000XP | — | 1 | 0 | no | conflict | no | conflict (LCD: `Grid OnOff Cnt`, a counter; PDF: VacT) | firmware trace (PDF name/unit not applicable) |
 
 ### Per-source detail
 

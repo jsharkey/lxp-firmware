@@ -13,13 +13,13 @@ no inter-processor effect. (Panel: [`docs/wiring/ARM-LCD`](../../wiring/ARM-LCD-
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 16 | Language | Language (0 English, 1 German) | enum | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 16 | Language | Language (0 English, 1 German) | enum | 1 | 0 | no | low | no | medium (firmware: byte `0x200088fb`, accepts 0-1; no LCD variable, since the LCD switches language itself) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 
@@ -34,6 +34,12 @@ no inter-processor effect. (Panel: [`docs/wiring/ARM-LCD`](../../wiring/ARM-LCD-
 - **Modbus end:** holding getter case 16 reads the byte `0x2000c86b` (raw).
 - **Firmware:** only three functions touch it: defaults `sub_0801319a` (stores **1**), boot sanitiser `sub_08013808` (≥ 6 → 1) and the Modbus getter (the write path stores it by indexed addressing, which the xref tool does not resolve). No HMI reader.
 - **HMI end:** the option tables (e.g. `PV Input Mode`, `Normal/Standby`) are indexed `table + lang*8` with `lang = byte 0x200006e4`; both entries point at the same English strings.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 16 17`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+HR 16 is stored at `0x200088fb`. It accepts 0 and 1 and refuses 2 and above, which matches the PDF's two languages. No VP carries it, and the DWIN pages appear to change language locally, so hop 3 isn't traced.
 
 ### Terminology / discrepancies
 

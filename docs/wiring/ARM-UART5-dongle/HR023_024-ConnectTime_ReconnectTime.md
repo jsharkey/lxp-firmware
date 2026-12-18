@@ -19,14 +19,14 @@ below). A stored `0` is replaced by the default on config load (30 s / 60 s).
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 23 | ConnectTime | grid connection waiting time | s | 1 | 0 | no | conflict (range); name/unit low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 24 | ReconnectTime | grid reconnection waiting time | s | 1 | 0 | no | conflict (range); name/unit low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 23 | ConnectTime | grid connection waiting time | s | 1 | 0 | no | conflict (range); name/unit low | no | medium (firmware: u16 `0x200088fe`, writes 0-600; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 24 | ReconnectTime | grid reconnection waiting time | s | 1 | 0 | no | conflict (range); name/unit low | yes | high (PDF + LCD grid page `Reconnect time(S)`; writes 0-3600) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 Served on ceaa-07xx (real RAM, writable), but on no HMI screen and not in the
 manual, so name and unit rest on the PDF alone. Use the **factory range 1-255**
@@ -50,6 +50,17 @@ for write validation; default 30 / 60.
 - **Defaults / sanitizer:** `sub_08012f06` stores 30 / 60; `sub_08013808` (config-load check) rewrites a stored `0` to 30 / 60.
 - **HMI end:** `tools/ramxref.py 0x2000cd5c 0x2000cda0` finds only six functions touching this block — defaults, sanitizer, flash validator `sub_08016652`, the HR getter and writer, and `sub_0801319a` (writes neighbour `0x2000cd65` only). **No HMI function reads it.**
 - **Render check:** not applicable (no screen).
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 23 25`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
+|---|---|---|---|
+| HR 23 | u16 `0x200088fe` | — | — |
+| HR 24 | u16 `0x20008900` | `516E` | grid-regulation pages (p43 editable; p44, p45 shown) `Reconnect time(S)`, 3.0 entry |
+
+Writes: HR 23 accepts 0-600 and HR 24 accepts 0-3600; both refuse anything above.
 
 ### Terminology / discrepancies
 

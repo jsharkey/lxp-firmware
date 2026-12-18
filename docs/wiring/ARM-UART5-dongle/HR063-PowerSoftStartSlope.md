@@ -28,13 +28,13 @@ is **0-1000 ‰/min**, not the PDF's 1-4000.
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 63 | PowerSoftStartSlope | power soft-start (loading) rate | ‰/min | 1 (factory resolution 10) | 0 | no | conflict (range); name/unit low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 63 | PowerSoftStartSlope | power soft-start (loading) rate | ‰/min | 1 (factory resolution 10) | 0 | no | conflict (range); name/unit low | no | medium (firmware: u16 `0x20008950`, writes 0-60000; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 
@@ -51,6 +51,12 @@ is **0-1000 ‰/min**, not the PDF's 1-4000.
 - **Defaults / sanitizer:** `sub_08012f06` stores byte 10. `sub_08013808` resets a byte ≥101 to 10.
 - **HMI end:** `tools/ramxref.py 0x2000cd5c 0x2000cda0` — no HMI function touches `0x2000cd64`.
 - **Render check:** not applicable.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 63 64`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+HR 63 is stored at `0x20008950`. It accepts 0-60000 and refuses anything above. No VP carries it.
 
 ### Terminology / discrepancies
 

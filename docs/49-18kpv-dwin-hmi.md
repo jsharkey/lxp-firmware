@@ -142,7 +142,7 @@ so far (`5000`–`5003`, `5018`, `5021`, `503A`).
 
 ## 3. The three-hop trace (method + tools)
 
-**One command does all of it:** `python3 tools/trace18k.py ir|hr LO HI [--writes] [--crops DIR] [--json]`.
+**One command does all of it:** `python3 tools/trace18k.py ir|hr LO HI [--writes [--defaults]] [--crops DIR] [--json]`. With `--defaults` the tracer first runs the factory-defaults command (HR 11 bit 1). Use it for write limits: the grid trip levels, for example, are checked against each other (UV1 ≥ UV2 ≥ UV3), and on all-zero cold settings most writes are refused.
 - For each register, it prints the RAM it is served from and every VP that carries the same RAM (proven by seeding distinct bytes and comparing), plus each VP's LCD display and touch fields.
 - With `--writes`, it also prints the emulated func-06 write limits (an accepted range, or hour/minute byte limits).
 - `--crops` writes one contact sheet of the page background beside each field. The labels are read off that sheet: no OCR, the label read stays a human step.

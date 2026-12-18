@@ -71,13 +71,15 @@ RAM_LO, RAM_HI = 0x20000000, 0x2000f000
 
 
 class Tracer:
-    def __init__(self, model=MODEL_CODE):
+    def __init__(self, model=MODEL_CODE, defaults=False):
         self.sim = ArmSim(IMG)
         try:
             self.sim.run_reset(max_insn=1_000_000)
         except Exception:
             pass
-        self.model, self.rated = model, None
+        self.model, self.rated, self.defaults = model, None, defaults
+        if defaults:                    # factory defaults, as a dongle write of HR 11 = bit 1 (AlltoDefault)
+            self._mb_write(11, 2)
         self.base = 0                   # IR 5000-5126 (per-pack bank): the serializer runs with start 5000
         if model is not None:
             b = self.sim.rbytes(SETTINGS[0], 1)[0]
@@ -86,6 +88,11 @@ class Tracer:
             self.rated = (int.from_bytes(self.sim.rbytes(RATED[0], 4), "little"),
                           self.sim.rbytes(RATED[1], 1)[0], self.sim.rbytes(RATED[2], 1)[0])
         self.snap = self.sim.snapshot()
+
+    def _mb_write(self, reg, val):
+        fr = 0x20000200
+        self.sim.wbytes(fr, bytes([1, 6]) + b"0123456789" + bytes([reg & 0xff, reg >> 8, val & 0xff, val >> 8]) + b"\0\0")
+        self.sim.call(MB_WRITE, (fr, 0))
 
     # -- generic run with read attribution -------------------------------------------
     def _run(self, fn, args, sink_of, seed=()):
@@ -226,7 +233,8 @@ class Tracer:
         return good
 
     def write_profile(self, reg):
-        res = [self.write(reg, v) for v in LADDER]
+        boot = self.bank("hr")[1][reg]          # the current value is usually valid: an anchor for the edge search
+        res = [self.write(reg, v) for v in LADDER + ([boot] if boot not in LADDER else [])]
         ok = sorted(r["value"] for r in res if not r["exception"])
         out = {"ladder": res, "range": None, "bytes": None}
         if not ok:
@@ -361,13 +369,15 @@ def main():
     ap.add_argument("hi", type=lambda s: int(s, 0), nargs="?")
     ap.add_argument("--writes", action="store_true", help="probe func-06 writes (HR only)")
     ap.add_argument("--model", type=int, default=MODEL_CODE, help="model code 0-7 (default 6 = 12.0 kW)")
+    ap.add_argument("--defaults", action="store_true",
+                    help="load the factory defaults (HR 11 bit 1) before tracing, so cross-checked limits see real neighbours")
     ap.add_argument("--no-model", action="store_true", help="skip model code + sanitizer (cold limits)")
     ap.add_argument("--crops", metavar="DIR", help="write a label contact sheet (scratch dir only)")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
     hi = a.hi if a.hi is not None else a.lo + 1
 
-    T = Tracer(model=None if a.no_model else a.model)
+    T = Tracer(model=None if a.no_model else a.model, defaults=a.defaults)
     if a.space == "ir" and a.lo >= 5000:
         if not (5000 <= a.lo and hi <= 5127):
             sys.exit("IR per-pack range is 5000-5126")
@@ -416,10 +426,10 @@ def main():
         rows.append(row)
 
     if a.json:
-        print(json.dumps({"image": os.path.basename(IMG), "model": T.model, "rated": T.rated, "rows": rows}, indent=1))
+        print(json.dumps({"image": os.path.basename(IMG), "model": T.model, "rated": T.rated, "defaults": T.defaults, "rows": rows}, indent=1))
     else:
         print(f"# {a.space.upper()} {a.lo}-{hi - 1}  image={os.path.basename(IMG)}"
-              f"  model={T.model} rated={'%.1f kW' % (T.rated[1] / 10) if T.rated else 'not derived'}")
+              f"  model={T.model} rated={'%.1f kW' % (T.rated[1] / 10) if T.rated else 'not derived'}{' settings=factory defaults' if T.defaults else ''}")
         hdr = "| reg | boot | RAM (hop 1) | VP (hop 2, same-RAM proof) | LCD (hop 3) |"
         if a.writes:
             hdr += " writes |"

@@ -52,21 +52,21 @@ BMS charge/discharge switch requests, bit 7 → `SCB->AIRCR` reboot. Bits 1/2/3/
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 11 bit 0 | ResetSetting.EnergyRecordClr | Clear energy + running-time records | — (command) | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 1 | ResetSetting.AlltoDefault | Restore settings to defaults | — (command) | — | — | no | medium | — | — | firmware trace |
-| HR 11 bit 2 | ResetSetting.AdjRatioClr | Correction coefficients to default | — (command) | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 3 | ResetSetting.FaultRecordClr | Clear fault record | — (command) | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 4 | ResetSetting.MonitorData | Clear offline monitoring records | — (command) | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 5 | ResetSetting.BMSChgSWOn | Turn on BMS charge switch | — (command) | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 6 | ResetSetting.BMSDischgSWOn | Turn on BMS discharge switch | — (command) | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 7 | ResetSetting.InvReboot | Restart inverter | — (command) | — | — | no | medium | — | — | firmware trace |
-| HR 11 bits 8-15 | ResetSetting.rsvd | reserved | — | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 0 | ResetSetting.EnergyRecordClr | Clear energy + running-time records | — (command) | — | — | no | low | no | medium (firmware: clears the five 0x100-byte energy blocks `0x20007cec`-`0x200085eb`; agrees with the PDF) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 1 | ResetSetting.AlltoDefault | Restore settings to defaults | — (command) | — | — | no | medium | no | medium (firmware: re-runs the settings defaults, e.g. writes `0x200088fa`, `0x200088fc`) | firmware trace |
+| HR 11 bit 2 | ResetSetting.AdjRatioClr | Correction coefficients to default | — (command) | — | — | no | low | no | medium (firmware: writes `0x400` (1.0) to the correction-coefficient table from `0x200089c0`) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 3 | ResetSetting.FaultRecordClr | Clear fault record | — (command) | — | — | no | low | no | medium (firmware: clears the fault record `0x200086ec`-`0x200087eb` only, not the alarm record) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 4 | ResetSetting.MonitorData | Clear offline monitoring records | — (command) | — | — | no | low | no | low (latched into the pending-command word `0x2000988c`; its handler wasn't traced) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 5 | ResetSetting.BMSChgSWOn | Turn on BMS charge switch | — (command) | — | — | no | low | no | low (latched into `0x2000988c`; handler not traced) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 6 | ResetSetting.BMSDischgSWOn | Turn on BMS discharge switch | — (command) | — | — | no | low | no | low (latched into `0x2000988c`; handler not traced) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 7 | ResetSetting.InvReboot | Restart inverter | — (command) | — | — | no | medium | no | medium (firmware: sets the reboot request `0x20009b14` = 1) | firmware trace |
+| HR 11 bits 8-15 | ResetSetting.rsvd | reserved | — | — | — | no | low | no | low (bit 8 latches into `0x2000988c` like bits 4-6; 9-15 do nothing) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 
@@ -81,6 +81,28 @@ BMS charge/discharge switch requests, bit 7 → `SCB->AIRCR` reboot. Bits 1/2/3/
 
 - **Modbus end:** read getter serves constant 0 for HR 11 (`reads=[]`, boot 0, probe 0). Write side: flag-driven, see "Factory handler" above; only bits 1 and 7 have a pinned handler.
 - **HMI end:** none found. No Settings item is labelled after a ResetSetting bit; the only `Clear` action on the panel is Application p1 `PV Arc Fault Clear`, whose link to HR 11 (if any) was not traced.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py None`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+HR 11 is a one-shot command here too, with two differences from the 12000XP:
+
+- **It reads back 1**, a constant. The 12000XP reads 0.
+- **A write of 0 is refused** with an exception. Any nonzero value is accepted.
+
+Per-bit effect of a single-bit write, from a diff of every RAM write against a bit-15 write:
+
+| bit | effect on FAAB-1Bxx |
+|---|---|
+| 0 | zeroes the five 0x100-byte energy blocks `0x20007cec`-`0x200085eb` (day + total counters; the PV/charge/import/… blocks IR 28-59 read) |
+| 1 | re-runs the settings defaults (197 writes into the settings struct, e.g. HR 15 → 1) |
+| 2 | writes `0x400` to the correction-coefficient table from `0x200089c0` |
+| 3 | zeroes the fault record `0x200086ec`-`0x200087eb` (history + counter); the alarm record at `0x200087ec` is kept |
+| 4, 5, 6, 8 | set their bit in the pending-command word `0x2000988c` (bits 9-15 are dropped) |
+| 7 | sets the reboot request `0x20009b14` |
+
+The LCD has no field that writes HR 11.
 
 ### Terminology / discrepancies
 

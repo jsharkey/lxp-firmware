@@ -37,7 +37,7 @@ is at [`IR127_138-EPS-split-phase`](IR127_138-EPS-split-phase.md).
 |---|---|---|---|---|---|---|---|---|---|---|
 | IR 20 | VepsR | EPS (off-grid) output voltage (L1-L2) | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Vups`, 0.1 V) | HMI trace |
 | IR 21 | VepsS | PDF: EPS voltage S — 12000XP serves `Run_Trace`<<8 \| `NextStatus` (debug bytes) | — | 1 | 0 | no | conflict | yes | conflict (LCD: `ExitReason1`; PDF: EPS voltage S) | firmware trace |
-| IR 22 | VepsT | PDF: EPS voltage T — 12000XP serves an `ExitReason2`-derived word | — | 1 | 0 | no | conflict | yes | conflict (LCD: `ExitReason2`; PDF: EPS voltage T) | firmware trace |
+| IR 22 | VepsT | PDF: EPS voltage T — 12000XP serves an `ExitReason2`-derived word | — | 1 | 0 | no | conflict | no | conflict (LCD: `ExitReason2`; PDF: EPS voltage T) | firmware trace |
 | IR 23 | Feps | EPS output frequency | Hz | 0.01 | 1 (HMI) / 2 (register) | yes | very high | yes | high (PDF + LCD `Fups`, 0.01 Hz) | HMI trace |
 | IR 24 | Peps | EPS active power | W | 1 | 0 | yes | very high | no | medium (served; reaches only the home page's unlabelled kW field; the UPS page's `Pups` is a different VP) | HMI trace |
 | IR 25 | Seps | EPS apparent power | VA | 1 | 0 | yes | very high | yes | high (PDF + LCD `Sups`, VA) | HMI trace |

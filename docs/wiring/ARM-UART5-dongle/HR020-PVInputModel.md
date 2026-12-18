@@ -18,13 +18,13 @@ PV inputs are wired. **Open:** its exact offset in the DSP config block.
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 20 | PVInputModel | PV input mode (0 DC source input, 3 both MPPTs on one string, 4 two independent strings) | enum | 1 | 0 | yes | high | — | — | HMI trace |
+| HR 20 | PVInputModel | PV input mode (0 DC source input, 3 both MPPTs on one string, 4 two independent strings) | enum | 1 | 0 | yes | high | no | conflict (values: the LCD lists 0 `No PV panel`, 1-3 `PV1/PV2/PV3 only`, 4-6 pairs `independent`, 7 `PV1,PV2,PV3 independent`; the PDF gives 0 DC source, 3 one string, 4 two strings; writes 0-7) | HMI trace |
 
 ### Per-source detail
 
@@ -40,6 +40,29 @@ PV inputs are wired. **Open:** its exact offset in the DSP config block.
 - **Modbus end:** holding getter case 20 reads the byte `0x2000c874` (= `0x2000c85c+0x18`), raw.
 - **HMI end:** Common p1 field `sub_0800823a` reads `[0x2000c85c+0x18]` and picks the option string from table `0x0802acc0` (20-char entries, 5 values); the edit callback `sub_080081b8` writes the same byte and marks the settings dirty.
 - **Render check:** seeded `0x2000c874` = 0 → `DC source input`, 1 → `NULL`, 3 → `Same for 2 MPPTs`, 4 → `PV1,PV2,independent` (Common p1).
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 20 21`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
+|---|---|---|---|
+| HR 20 | byte `0x20008904` | `5104` low byte | Basic (p19, p54) `PV input` drop-down: icon list values 0-7 → icons 50-57; also shown on p27, p46, p55 |
+
+**On the 18kPV, HR 20 picks which of the three PV inputs are in use.**
+
+| value | LCD option |
+|---|---|
+| 0 | No PV panel |
+| 1 | PV1 only |
+| 2 | PV2 only |
+| 3 | PV3 only |
+| 4 | PV1,PV2 independent |
+| 5 | PV1,PV3 independent |
+| 6 | PV2,PV3 independent |
+| 7 | PV1,PV2,PV3 independent |
+
+Writes accept exactly 0-7. The PDF's 12000XP-style values (0 DC source, 3 both MPPTs on one string, 4 two independent strings) don't fit this list: 3 would mean "PV3 only" here. The manual doesn't list the options, so this stays a conflict until the setting is checked on a real unit.
 
 ### Terminology / discrepancies
 

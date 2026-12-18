@@ -23,28 +23,28 @@ mode/standby. **Open:** per-bit mapping into the DSP config block.
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 21 bit 0 | FuncEn.EPSEn | Off-grid (EPS) mode enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | Over-frequency load derate enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 2 | FuncEn.DRMSEn | DRMS enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 3 | FuncEn.LVRTEn | Low-voltage ride-through enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 4 | FuncEn.AntiIslandEn | Anti-islanding enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 5 | FuncEn.NeutralDetectEn | Neutral (zero-ground) detect enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | Grid-connect power soft-start enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 7 | FuncEn.ACChargeEn | AC charge enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | Seamless off-grid switching enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 9 | FuncEn.SetToStandby | Normal/Standby (0 Standby, 1 Normal) | enum | — | — | yes | very high | — | — | HMI trace |
-| HR 21 bit 10 | FuncEn.ForcedDischgEn | Forced discharge enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 11 | FuncEn.ForcedChgEn | Forced charge enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 12 | FuncEn.ISOEn | ISO (PV insulation) detection enable | bool | — | — | yes | very high | — | — | HMI trace |
-| HR 21 bit 13 | FuncEn.GFCIEn | GFCI enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 14 | FuncEn.DCIEn | DCI enable | bool | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 15 | FuncEn.FeedInGridEn | Export to grid enable | bool | — | — | no | medium | — | — | HMI trace + EG4-18KPV-12LV-Modbus-Protocol.pdf (manual silent) |
+| HR 21 bit 0 | FuncEn.EPSEn | Off-grid (EPS) mode enable | bool | — | — | no | low | yes | high (PDF + LCD Basic › `Offgrid output` checkbox; also the home-page UPS icon) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | Over-frequency load derate enable | bool | — | — | no | low | no | low (stored in bit 1 of `0x200088fc`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 2 | FuncEn.DRMSEn | DRMS enable | bool | — | — | no | low | no | low (stored in bit 2 of `0x200088fc`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 3 | FuncEn.LVRTEn | Low-voltage ride-through enable | bool | — | — | no | low | no | low (stored in bit 3 of `0x200088fc`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 4 | FuncEn.AntiIslandEn | Anti-islanding enable | bool | — | — | no | low | no | low (stored in bit 4 of `0x200088fc`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 5 | FuncEn.NeutralDetectEn | Neutral (zero-ground) detect enable | bool | — | — | no | low | no | low (stored in bit 5 of `0x200088fc`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | Grid-connect power soft-start enable | bool | — | — | no | low | no | low (stored in bit 6 of `0x200088fc`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 7 | FuncEn.ACChargeEn | AC charge enable | bool | — | — | no | low | yes | high (PDF + LCD Discharge/AC-charge page `AC charge` checkbox) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | Seamless off-grid switching enable | bool | — | — | no | low | yes | high (PDF + LCD Basic › `Seamless switch` checkbox) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 9 | FuncEn.SetToStandby | Normal/Standby (0 Standby, 1 Normal) | enum | — | — | yes | very high | yes | high (PDF + LCD Basic › `Standby:` checkbox, ticked when the bit is 0) | HMI trace |
+| HR 21 bit 10 | FuncEn.ForcedDischgEn | Forced discharge enable | bool | — | — | no | low | yes | high (PDF + LCD Advanced › `Forced discharge` checkbox) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 11 | FuncEn.ForcedChgEn | Forced charge enable | bool | — | — | no | low | yes | high (PDF `ForcedChgEn` = LCD `Charge first(PV)` checkbox; same feature, different wording) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 12 | FuncEn.ISOEn | ISO (PV insulation) detection enable | bool | — | — | yes | very high | no | low (stored in bit 12 of `0x200088fc`; no LCD field) | HMI trace |
+| HR 21 bit 13 | FuncEn.GFCIEn | GFCI enable | bool | — | — | no | low | no | low (stored in bit 13 of `0x200088fc`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 14 | FuncEn.DCIEn | DCI enable | bool | — | — | no | low | no | low (stored in bit 14 of `0x200088fc`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 15 | FuncEn.FeedInGridEn | Export to grid enable | bool | — | — | no | medium | yes | high (PDF + LCD export page `Export to Grid` checkbox) | HMI trace + EG4-18KPV-12LV-Modbus-Protocol.pdf (manual silent) |
 
 ### Per-source detail
 
@@ -70,6 +70,26 @@ mode/standby. **Open:** per-bit mapping into the DSP config block.
   - Every other HMI field on this word reads bits 16-31 (HR 110) — e.g. `PV Grid Off` follows bit 16 = HR 110 bit 0.
 - **Render checks:** Common p1 with word = `0x0000FDFF` → `Normal/Standby: Standby`, `ISO Enable` checked, Green Function / Battery ECO unchecked; word = `0x00000200` → `Normal`, ISO unchecked. Common p2 with `0x0000FFFF` → Buzzer / Buzzer On ExCfg unchecked. Application p3 with `0x0000FFFF` → `Export to Grid` checked (default screen: unchecked), `Hybrid Mode` / `Grid CT Connection` unchanged. Application p1 with `0x0000FFFF` (high half 0) → `PV Grid Off` goes unchecked, `RSD Enable` unchanged.
 - **Boot sanitiser** `sub_08013808` (runs after the config loader): if bits 10 and 11 are both set, it clears both; if bit 9 is 0, it sets it.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 21 22`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+HR 21 is the u16 at `0x200088fc` (cold boot `0x0200`: only bit 9 set). Writes accept any word. No VP carries the whole word, but the settings filler `sub_08035600` copies single bits into LCD variables. I flipped each bit and diffed every VP:
+
+| bit | VP (hop 2) | LCD (hop 3) |
+|---|---|---|
+| 0 EPSEn | `5110` bit 0; `5111` | Basic (p19) `Offgrid output` checkbox; home page (p8) UPS icon: 0 → grey (icon 101), 1 → green (icon 100) |
+| 7 ACChargeEn | `511D` | AC-charge page (p21, p29) `AC charge` checkbox |
+| 8 SWSeamlesslyEn | `5110` bit 6 | Basic (p19) `Seamless switch` checkbox |
+| 9 SetToStandby | `5116`, inverted (bit 0 → 1) | Basic (p20, p28, p31) `Standby:` checkbox |
+| 10 ForcedDischgEn | `5134` | Advanced (p22, p30) `Forced discharge` checkbox |
+| 11 ForcedChgEn | `5125` | Charge (p26, p33) `Charge first(PV)` checkbox |
+| 15 FeedInGridEn | `510D` bit 0 | export page (p56-p61) `Export to Grid` checkbox |
+
+- **Bits 1-6 and 12-14 reach no VP.** They're stored, but no LCD field shows them.
+- **VP `5110` is a packed checkbox word:** its other bits come from other registers, e.g. `CT direction reversed` and `Charge last` on p19.
+- **Terminology:** the PDF's ForcedChgEn is the LCD's `Charge first(PV)`, which matches the HR 76-89 windows the LCD also labels "Charge first" ([`HR064_089`](HR064_089-charge-discharge-schedule.md#18kpv)).
 
 ### Terminology / discrepancies
 

@@ -27,13 +27,13 @@ See [`docs/31`](../../31-factory-quirks.md) "OSS behaviour decisions".
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 15 | Com Addr | Modbus slave address | — | 1 | 0 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 15 | Com Addr | Modbus slave address | — | 1 | 0 | no | medium | yes | high (PDF + LCD Basic › `MODBUS addr`, editable; writes 0-150) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 
@@ -48,6 +48,16 @@ See [`docs/31`](../../31-factory-quirks.md) "OSS behaviour decisions".
 - **Modbus end:** holding getter case 15 reads the byte `0x2000c85c` (raw). It is the first byte of the slot-0 settings record (see Side-effects).
 - **Firmware:** defaults `sub_0801319a` sets 1; boot sanitiser `sub_08013808` replaces 0 or 0xFF with 1. So 0 is in the PDF range but cannot survive a reboot.
 - **HMI end:** none. Only the defaults routine, the sanitiser, the Modbus getter, the write handler `sub_0801f596` and one other function (`sub_0801a448`, role not traced) reference it.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 15 16`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
+|---|---|---|---|
+| HR 15 | byte `0x200088fa` | `5103` low byte | Basic settings (p19, p54) `MODBUS addr`, u8 entry field; also shown on p27, p46, p55 |
+
+Writes accept 0-150 and refuse 151 and above. The LCD edits the same setting (touch entry on VP 5103).
 
 ### Terminology / discrepancies
 
