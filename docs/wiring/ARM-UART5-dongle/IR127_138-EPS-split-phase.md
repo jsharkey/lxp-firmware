@@ -20,22 +20,22 @@ accumulated.** This is the per-leg detail of the aggregate EPS output at
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 127 | EPSVoltL1N | EPS L1-N voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| IR 128 | EPSVoltL2N | EPS L2-N voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| IR 129 | Peps_L1N | EPS L1-N active power | W | 1 | 0 | yes | very high | — | — | HMI trace |
-| IR 130 | Peps_L2N | EPS L2-N active power | W | 1 | 0 | yes | very high | — | — | HMI trace |
-| IR 131 | Seps_L1N | EPS L1-N apparent power | VA | 1 | 0 | yes | very high | — | — | HMI trace |
-| IR 132 | Seps_L2N | EPS L2-N apparent power | VA | 1 | 0 | yes | very high | — | — | HMI trace |
-| IR 133 | EepsL1N_day | EPS L1-N energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| IR 134 | EepsL2N_day | EPS L2-N energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| IR 135/136 | EepsL1N_all (L/H pair, u32) | EPS L1-N energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| IR 137/138 | EepsL2N_all (L/H pair, u32) | EPS L2-N energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 127 | EPSVoltL1N | EPS L1-N voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `VupsL1N`, 0.1 V) | HMI trace |
+| IR 128 | EPSVoltL2N | EPS L2-N voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `VupsL2N`, 0.1 V) | HMI trace |
+| IR 129 | Peps_L1N | EPS L1-N active power | W | 1 | 0 | yes | very high | yes | high (PDF + LCD `PupsL1N`, W) | HMI trace |
+| IR 130 | Peps_L2N | EPS L2-N active power | W | 1 | 0 | yes | very high | yes | high (PDF + LCD `PupsL2N`, W) | HMI trace |
+| IR 131 | Seps_L1N | EPS L1-N apparent power | VA | 1 | 0 | yes | very high | yes | high (PDF + LCD `SupsL1N`, VA) | HMI trace |
+| IR 132 | Seps_L2N | EPS L2-N apparent power | VA | 1 | 0 | yes | very high | yes | high (PDF + LCD `SupsL2N`, VA) | HMI trace |
+| IR 133 | EepsL1N_day | EPS L1-N energy today | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `EupsL1N_day`, 0.1 kWh) | HMI trace |
+| IR 134 | EepsL2N_day | EPS L2-N energy today | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `EupsL2N_day`, 0.1 kWh) | HMI trace |
+| IR 135/136 | EepsL1N_all (L/H pair, u32) | EPS L1-N energy total | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `EupsL1N_all`, 0.1 kWh) | HMI trace |
+| IR 137/138 | EepsL2N_all (L/H pair, u32) | EPS L2-N energy total | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `EupsL2N_all`, 0.1 kWh) | HMI trace |
 
 ### Per-source detail
 
@@ -57,6 +57,23 @@ accumulated.** This is the per-leg detail of the aggregate EPS output at
 - **Modbus end:** `sub_0801deec` case 127/128 `ldrh [0x2000ce5c+0x30/+0x32]` raw; 129/130 `u32 [0x2000d0e4+0x64/+0x68] / 10`; 131/132 `ldrh [d0e4+0x8a/+0x8c]` raw; 133/134 `ldrh [0x2000c95c+0x36/+0x38]` (`0x2000c992/…994`); 135/136 `u32 [c95c+0x72]` and `>> 16`; 137/138 `u32 [c95c+0x76]` and `>> 16` (`reg_ram_trace.py`: IR 135 probe `0x1234`, IR 136 `0x0000` — low/high halves).
 - **HMI end:** UPS filler `sub_0800e3ba` fills p1 from the same addresses (L1N/L2N V raw; P raw 0.1 W; S ×10) and p2 from `c95c+0x2a/+0x5a/+0x36/+0x72/+0x38/+0x76` (Eeps_day/all, EepsL1N_day/all, EepsL2N_day/all), all fmt 2.
 - **Render check:** Data › UPS p1 rendered with seeds (see [IR020_025](IR020_025-EPS-output.md) render line): `VepsL1N: 120.3V  VepsL2N: 119.8V`, `PepsL1N: 600.1W  SepsL1N: 700.0VA`, `PepsL2N: 634.4W  SepsL2N: 800.0VA`. Page 2 not rendered (harness cannot page inside Data tabs); the fmt-2 rendering itself is proven on Data › Solar.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 127 139`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3), all on Data › UPS (p15) |
+|---|---|---|---|
+| IR 127 | u16 `0x200099fe` | `505C` | `VupsL1N`, u16 4.1 `V` |
+| IR 128 | u16 `0x20009a00` | `505D` | `VupsL2N` |
+| IR 129 | u32 `0x20009844` (scaled) | `5062` | `PupsL1N`, 5.0 `W` |
+| IR 130 | u32 `0x20009848` (scaled) | `5063` | `PupsL2N` |
+| IR 131 | u32 `0x20009850` (scaled) | `5065` | `SupsL1N`, 5.0 `VA` |
+| IR 132 | u32 `0x20009854` (scaled) | `5066` | `SupsL2N` |
+| IR 133 | u16 `0x200083ee` | `506A` | `EupsL1N_day`, 5.1 `kWh` |
+| IR 134 | u16 `0x20008494` | `506D` | `EupsL2N_day` |
+| IR 135/136 | u32 `0x20008496` | `506B`-`506C` | `EupsL1N_all`, u32 9.1 `kWh` |
+| IR 137/138 | u32 `0x2000849e` | `506E`-`506F` | `EupsL2N_all` |
 
 ### Terminology / discrepancies
 

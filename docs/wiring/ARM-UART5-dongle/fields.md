@@ -9,7 +9,7 @@ FAAB-1Bxx (18kPV); `—` in an 18kPV column = not yet assessed on 18kPV.
 
 450 fields. 12000XP: 166 traced (an HMI attribute backed by a
 firmware trace and rated high or very high).
-18kPV: 89 assessed, 70 traced (an LCD field backed by a
+18kPV: 212 assessed, 101 traced (an LCD field backed by a
 firmware trace through the DWIN VP shadow; see provenance.md).
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | file |
@@ -69,130 +69,130 @@ firmware trace through the DWIN VP shadow; see provenance.md).
 | IR 61 | FaultCode H | Fault bitfield, bits 16-31 | — (bitfield) | 1 | 0 | yes | high | yes | high (as IR 60) | HMI trace | [IR060_063-FaultCode_WarningCode](IR060_063-FaultCode_WarningCode.md) |
 | IR 62 | WarningCode L | Warning bitfield, bits 0-15 | — (bitfield) | 1 | 0 | yes | high (bit names: PDF only except W006/W008) | yes | high (word: PDF `WarningCode` = LCD `AlarmCode` + Alarm status bits; per-bit ratings in 18kPV) | HMI trace | [IR060_063-FaultCode_WarningCode](IR060_063-FaultCode_WarningCode.md) |
 | IR 63 | WarningCode H | Warning bitfield, bits 16-31 | — (bitfield) | 1 | 0 | yes | high | yes | high (as IR 62) | HMI trace | [IR060_063-FaultCode_WarningCode](IR060_063-FaultCode_WarningCode.md) |
-| IR 64 | Tinner | Internal ring temperature | °C | 1 (signed) | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR064_067-temperatures](IR064_067-temperatures.md) |
-| IR 65 | Tradiator1 | Radiator temperature 1 (HMI `T1`, I/O board) | °C | 1 (signed) | 0 | yes | very high (name: high — wording differs) | — | — | HMI trace | [IR064_067-temperatures](IR064_067-temperatures.md) |
-| IR 66 | Tradiator2 | Radiator temperature 2 (HMI `T2`, motherboard) | °C | 1 (signed) | 0 | yes | very high (name: high — wording differs) | — | — | HMI trace | [IR064_067-temperatures](IR064_067-temperatures.md) |
-| IR 67 | Tbat | Battery temperature | °C | 1 (signed) | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR064_067-temperatures](IR064_067-temperatures.md) |
-| IR 68 | (blank in PDF) | UART4 peripheral status bits | — | — | — | no | low | — | — | firmware trace | [IR068_139-reserved-gaps](IR068_139-reserved-gaps.md) |
-| IR 69 | RunningTime L | Running time (low word of u32) | s | 1 | 0 | no | medium (firmware trace + PDF; no HMI/manual counterpart) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR069_070-RunningTime](IR069_070-RunningTime.md) |
-| IR 70 | RunningTime H | Running time (high word of u32) | s | 1 | 0 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR069_070-RunningTime](IR069_070-RunningTime.md) |
-| IR 71 b0-3 | AutoTestStart | self-test started (0 no, 1 yes) | enum | 1 | 0 | no | medium | — | — | firmware trace | [IR071_075-AutoTest](IR071_075-AutoTest.md) |
-| IR 71 b4-7 | ubAutoTestStatus | self-test status (0 waiting, 1 testing, 2 fail, 3 V OK, 4 F OK, 5 pass) | enum | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR071_075-AutoTest](IR071_075-AutoTest.md) |
-| IR 71 b8-11 | ubAutoTestStep | self-test step (1 V1L … 8 F2H) | enum | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR071_075-AutoTest](IR071_075-AutoTest.md) |
-| IR 72 | wAutoTestLimit | limit of the current step | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR071_075-AutoTest](IR071_075-AutoTest.md) |
-| IR 73 | uwAutoTestDefaultTime | default trip time of the step | ms | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR071_075-AutoTest](IR071_075-AutoTest.md) |
-| IR 74 | uwAutoTestTripValue | measured trip value | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR071_075-AutoTest](IR071_075-AutoTest.md) |
-| IR 75 | uwAutoTestTripTime | measured trip time | ms | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR071_075-AutoTest](IR071_075-AutoTest.md) |
-| IR 76 | (blank in PDF) | internal status bits | — | — | — | no | low | — | — | firmware trace | [IR068_139-reserved-gaps](IR068_139-reserved-gaps.md) |
-| IR 77 bit 0 | ACInputType | AC input source (0 = Grid, 1 = Generator) | enum | 1 | 0 | yes | high | — | — | HMI trace | [IR077-ACInputType](IR077-ACInputType.md) |
-| IR 77 bit 1 | — | AC-couple power present (bit 2 ∧ IR 153 ≠ 0) | bool | — | — | no | medium | — | — | firmware trace | [IR077-ACInputType](IR077-ACInputType.md) |
-| IR 77 bit 2 | — | AC Couple active (HR 179 b11 ∧ controller engaged); gates the home-screen AC-couple block | bool | — | — | no | medium | — | — | HMI trace | [IR077-ACInputType](IR077-ACInputType.md) |
-| IR 77 bit 3 | — | Smart-load power present (bit 4 ∧ IR 232 ≠ 0) | bool | — | — | no | low | — | — | firmware trace | [IR077-ACInputType](IR077-ACInputType.md) |
-| IR 77 bit 4 | — | Smart Load active (HR 179 b13 ∧ engaged) | bool | — | — | no | low | — | — | firmware trace | [IR077-ACInputType](IR077-ACInputType.md) |
-| IR 77 bit 5 | — | always set by `sub_0801a678` (boot `0x20`) | bool | — | — | no | low | — | — | firmware trace | [IR077-ACInputType](IR077-ACInputType.md) |
-| IR 77 bits 6-15 | — | not traced | bitfield | — | — | no | low | — | — | firmware trace | [IR077-ACInputType](IR077-ACInputType.md) |
-| IR 78 | (blank in PDF) | not served (constant 0) | — | — | — | no | low | — | — | firmware trace | [IR068_139-reserved-gaps](IR068_139-reserved-gaps.md) |
-| IR 79 | (blank in PDF) | BMS pack-group count (low byte) + valid (bit 8) | — | 1 | 0 | no | low | — | — | firmware trace | [IR068_139-reserved-gaps](IR068_139-reserved-gaps.md) |
-| IR 80 | (blank in PDF) | battery type / lithium brand echo (packed) | — | — | — | no | low | — | — | firmware trace | [IR068_139-reserved-gaps](IR068_139-reserved-gaps.md) |
-| IR 81 | MaxChgCurr | BMS max charge current | A | 0.1 | 1 | yes (table-traced) | high (PDF scale conflicts) | — | — | HMI trace | [IR081_106-BMS](IR081_106-BMS.md) |
-| IR 82 | MaxDischgCurr | BMS max discharge current | A | 0.1 | 1 | yes (table-traced) | high (PDF scale conflicts) | — | — | HMI trace | [IR081_106-BMS](IR081_106-BMS.md) |
-| IR 83 | ChargeVoltRef | working charge voltage (charge cut-off) | V | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR081_106-BMS](IR081_106-BMS.md) |
-| IR 84 | DischgCutVolt | discharge cut-off voltage | V | 0.1 | 1 | yes | very high (reads 0 live) | — | — | HMI trace | [IR081_106-BMS](IR081_106-BMS.md) |
-| IR 85 | BatStatus0_BMS | BMS status 0 | — | 1 | 0 | no | low (never populated) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR081_106-BMS](IR081_106-BMS.md) |
-| IR 86 | BatStatus1_BMS | BMS status 1 | — | 1 | 0 | no | low (never populated) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR081_106-BMS](IR081_106-BMS.md) |
-| IR 87 | BatStatus2_BMS | `0x35C` request-flags word | bitfield | 1 | 0 | no | medium | — | — | black-box test | [IR081_106-BMS](IR081_106-BMS.md) |
-| IR 88 | BatStatus3_BMS | protection bits (= IR 99) | bitfield | 1 | 0 | no | medium | — | — | black-box test | [IR081_106-BMS](IR081_106-BMS.md) |
-| IR 89 | BatStatus4_BMS | alarm bits (= IR 100) | bitfield | 1 | 0 | no | medium | — | — | black-box test | [IR081_106-BMS](IR081_106-BMS.md) |
-| IR 90-91 | BatStatus5/6_BMS | safety-CPU u32 (bank `+0xbc`), **not BMS** | — | 1 | 0 | no | conflict | — | — | firmware trace | [IR081_106-BMS](IR081_106-BMS.md) |
-| IR 92-93 | BatStatus7/8_BMS | safety-CPU u32 (bank `+0xb8`), **not BMS** | — | 1 | 0 | no | conflict | — | — | firmware trace | [IR081_106-BMS](IR081_106-BMS.md) |
-| IR 94 | BatStatus9_BMS | safety-CPU u16 (bank `+0xc4`), **not BMS** | — | 1 | 0 | no | conflict | — | — | firmware trace | [IR081_106-BMS](IR081_106-BMS.md) |
-| IR 95 | BatStatus_INV | battery state (inverter summary) | bitfield | 1 | 0 | yes | high | — | — | HMI trace | [IR081_106-BMS](IR081_106-BMS.md) |
-| IR 96 | BatParallelNum | packs in parallel | count | 1 | 0 | no | medium | — | — | black-box test | [IR081_106-BMS](IR081_106-BMS.md) |
-| IR 97 | BatCapacity | battery capacity | Ah | 1 | 0 | yes (table-traced) | very high | — | — | HMI trace | [IR081_106-BMS](IR081_106-BMS.md) |
-| IR 98 | BatCurrent_BMS | BMS battery current (s16) | A | 0.01 (PDF) / 0.1 (CAN map) | 2 | no | conflict | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR081_106-BMS](IR081_106-BMS.md) |
-| IR 99 | FaultCode_BMS | BMS fault/protection word (HMI `BMSEvent1`) | bitfield | 1 | 0 | yes (table-traced) | high | — | — | HMI trace | [IR081_106-BMS](IR081_106-BMS.md) |
-| IR 100 | WarningCode_BMS | BMS warning/alarm word (HMI `BMSEvent2`) | bitfield | 1 | 0 | yes (table-traced) | high | — | — | HMI trace | [IR081_106-BMS](IR081_106-BMS.md) |
-| IR 101 | MaxCellVolt_BMS | highest cell voltage | V | 0.001 | 1 (HMI; register resolves 3) | yes | very high | — | — | HMI trace | [IR081_106-BMS](IR081_106-BMS.md) |
-| IR 102 | MinCellVolt_BMS | lowest cell voltage | V | 0.001 | 1 (HMI; register resolves 3) | yes | very high | — | — | HMI trace | [IR081_106-BMS](IR081_106-BMS.md) |
-| IR 103 | MaxCellTemp_BMS | highest cell temperature (s16) | °C | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR081_106-BMS](IR081_106-BMS.md) |
-| IR 104 | MinCellTemp_BMS | lowest cell temperature (s16) | °C | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR081_106-BMS](IR081_106-BMS.md) |
-| IR 105 | BMSFWUpdateState | (PDF) BMS FW update state | — | — | 0 | no | conflict (serves USART2 bank `+0x0c` ÷10) | — | — | firmware trace | [IR081_106-BMS](IR081_106-BMS.md) |
-| IR 106 | CycleCnt_BMS | charge/discharge cycle count | count | 1 | 0 | yes (table-traced) | very high | — | — | HMI trace | [IR081_106-BMS](IR081_106-BMS.md) |
-| IR 107 | BatVoltSample_INV | Inverter-sampled battery voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR107-BatVoltSample_INV](IR107-BatVoltSample_INV.md) |
-| IR 108 | T1 | 12K BT temperature (aux) | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR108_112-aux-temps-dormant](IR108_112-aux-temps-dormant.md) |
-| IR 109 | T2 | reserved | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR108_112-aux-temps-dormant](IR108_112-aux-temps-dormant.md) |
-| IR 110 | T3 | reserved | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR108_112-aux-temps-dormant](IR108_112-aux-temps-dormant.md) |
-| IR 111 | T4 | reserved | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR108_112-aux-temps-dormant](IR108_112-aux-temps-dormant.md) |
-| IR 112 | T5 | reserved | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR108_112-aux-temps-dormant](IR108_112-aux-temps-dormant.md) |
-| IR 113 b0-1 | MasterOrSlave | parallel role (1 master, 2 slave; 12000XP master reports HR 112 value) | enum | 1 | 0 | no | conflict | — | — | firmware trace | [IR113-ParallelInfo](IR113-ParallelInfo.md) |
-| IR 113 b2-3 | SingleOrThreePhase | parallel phase (1 R/U, 2 S/V, 3 T/W) | enum | 1 | 0 | yes | high | — | — | HMI trace | [IR113-ParallelInfo](IR113-ParallelInfo.md) |
-| IR 113 b8-15 | ParallelNum | number of parallel inverters | count | 1 | 0 | yes | very high | — | — | HMI trace | [IR113-ParallelInfo](IR113-ParallelInfo.md) |
-| IR 114 | (blank in PDF) | not served (constant 0) | — | — | — | no | low | — | — | firmware trace | [IR068_139-reserved-gaps](IR068_139-reserved-gaps.md) |
-| IR 115-119 | (blank in PDF) | SN[0..9] mirror of HR 2-6 | ASCII | — | — | no | medium | — | — | firmware trace (same RAM as HR 2-6) | [IR068_139-reserved-gaps](IR068_139-reserved-gaps.md) |
-| IR 120 | VBusP | Positive half-bus voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR120-VBusP](IR120-VBusP.md) |
-| IR 121 | GenVolt | Generator voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR121_126-generator](IR121_126-generator.md) |
-| IR 122 | GenFreq | Generator frequency | Hz | 0.01 | 2 (HMI shows 1) | yes | very high | — | — | HMI trace | [IR121_126-generator](IR121_126-generator.md) |
-| IR 123 | GenPower | (PDF: generator power) — uptime seconds counter on 12000XP | s | 1 | 0 | no | conflict | — | — | firmware trace | [IR121_126-generator](IR121_126-generator.md) |
-| IR 124 | Egen_day | (PDF: daily generator energy) — two status bytes on 12000XP | — | — | — | no | conflict | — | — | firmware trace | [IR121_126-generator](IR121_126-generator.md) |
-| IR 125 | Egen_all L | (PDF: total generator energy low) — ARM health word `d890` bits 0-15 | bitfield | — | — | no | conflict | — | — | firmware trace | [IR121_126-generator](IR121_126-generator.md) |
-| IR 126 | Egen_all H | (PDF: total generator energy high) — `d890` bits 16-31; bit 8 = AC-First window active | bitfield | — | — | no | conflict (bit 8: medium, black-box + firmware) | — | — | firmware trace | [IR121_126-generator](IR121_126-generator.md) |
-| IR 127 | EPSVoltL1N | EPS L1-N voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR127_138-EPS-split-phase](IR127_138-EPS-split-phase.md) |
-| IR 128 | EPSVoltL2N | EPS L2-N voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR127_138-EPS-split-phase](IR127_138-EPS-split-phase.md) |
-| IR 129 | Peps_L1N | EPS L1-N active power | W | 1 | 0 | yes | very high | — | — | HMI trace | [IR127_138-EPS-split-phase](IR127_138-EPS-split-phase.md) |
-| IR 130 | Peps_L2N | EPS L2-N active power | W | 1 | 0 | yes | very high | — | — | HMI trace | [IR127_138-EPS-split-phase](IR127_138-EPS-split-phase.md) |
-| IR 131 | Seps_L1N | EPS L1-N apparent power | VA | 1 | 0 | yes | very high | — | — | HMI trace | [IR127_138-EPS-split-phase](IR127_138-EPS-split-phase.md) |
-| IR 132 | Seps_L2N | EPS L2-N apparent power | VA | 1 | 0 | yes | very high | — | — | HMI trace | [IR127_138-EPS-split-phase](IR127_138-EPS-split-phase.md) |
-| IR 133 | EepsL1N_day | EPS L1-N energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR127_138-EPS-split-phase](IR127_138-EPS-split-phase.md) |
-| IR 134 | EepsL2N_day | EPS L2-N energy today | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR127_138-EPS-split-phase](IR127_138-EPS-split-phase.md) |
-| IR 135/136 | EepsL1N_all (L/H pair, u32) | EPS L1-N energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR127_138-EPS-split-phase](IR127_138-EPS-split-phase.md) |
-| IR 137/138 | EepsL2N_all (L/H pair, u32) | EPS L2-N energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR127_138-EPS-split-phase](IR127_138-EPS-split-phase.md) |
-| IR 139 | (blank in PDF) | not served (constant 0) | — | — | — | no | low | — | — | firmware trace | [IR068_139-reserved-gaps](IR068_139-reserved-gaps.md) |
-| IR 140 | AFCI_CurrCH1 | AFCI current CH1 | mA | 1 | 0 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR140_152-AFCI](IR140_152-AFCI.md) |
-| IR 141 | AFCI_CurrCH2 | AFCI current CH2 | mA | 1 | 0 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR140_152-AFCI](IR140_152-AFCI.md) |
-| IR 142 | AFCI_CurrCH3 | AFCI current CH3 | mA | 1 | 0 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR140_152-AFCI](IR140_152-AFCI.md) |
-| IR 143 | AFCI_CurrCH4 | AFCI current CH4 | mA | 1 | 0 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR140_152-AFCI](IR140_152-AFCI.md) |
-| IR 144 b0-3 | AFCIFlag.ArcAlarmCH1-4 | arc alarm CH1..CH4 (latched) | — | — | — | no | medium | — | — | firmware trace + EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR140_152-AFCI](IR140_152-AFCI.md) |
-| IR 144 b4-7 | AFCIFlag.SelfTestResultCH1-4 | AFCI self-test fail CH1..CH4 | — | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf (never set on ceaa-07xx) | [IR140_152-AFCI](IR140_152-AFCI.md) |
-| IR 145-148 | AFCI_ArcCH1-4 | real-time arc level CH1..CH4 | raw | 1 | 0 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR140_152-AFCI](IR140_152-AFCI.md) |
-| IR 149-152 | AFCI_MaxArcCH1-4 | max arc level CH1..CH4 | raw | 1 | 0 | no | medium | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR140_152-AFCI](IR140_152-AFCI.md) |
-| IR 153 | ACCouplePower | AC-couple power (into the Smart Load port, AC Couple active) | W | 1 | 0 | no | medium | — | — | HMI trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
-| IR 170 | Pload (LOAD) | load power | W | 1 | 0 | no | medium | — | — | HMI trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
-| IR 174 | — | status bits d0e8 | — | — | — | no | low | — | — | firmware trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
-| IR 193 | VgridL1N | grid L1-N voltage | V | 0.1 | 1 | yes | high | — | — | HMI trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
-| IR 194 | VgridL2N | grid L2-N voltage | V | 0.1 | 1 | yes | high | — | — | HMI trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
-| IR 195 | — | split-phase word bank+0x44 | — | — | — | no | low | — | — | firmware trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
-| IR 196 | — | split-phase word bank+0x46 | — | — | — | no | low | — | — | firmware trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
-| IR 197-204 | — | power slots d124/d134/d130/d140/d12c/d13c/d128/d138 | W | 1 | 0 | no | low | — | — | firmware trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
-| IR 210 | — | d178 (transformed) | — | — | — | no | low | — | — | firmware trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
-| IR 211 | Peps_port | EPS-port power | W | 1 | 0 | no | medium | — | — | HMI trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
-| IR 212 | Pgrid_side | grid-side power | W | 1 | 0 | no | medium | — | — | HMI trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
-| IR 213 | — | c06e | — | — | — | no | low | — | — | firmware trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
-| IR 232 | Psmart | smart-port power | W | 1 | 0 | no | medium | — | — | HMI trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
-| IR 233 | — | daily energy slot c996 | kWh | 0.1 | 1 | no | low | — | — | firmware trace (placement only) | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
-| IR 234-235 | — | total energy slot c9d6 L/H | kWh | 0.1 | 1 | no | low | — | — | firmware trace (placement only) | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
+| IR 64 | Tinner | Internal ring temperature | °C | 1 (signed) | 0 | no | low (reads constant 0 on ceaa-07xx) | no | medium (served = RAM ÷ 10, the RAM the LCD shows as `T0` in 0.1 °C; the generic label doesn't confirm the PDF's name) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR064_067-temperatures](IR064_067-temperatures.md) |
+| IR 65 | Tradiator1 | Radiator temperature 1 (HMI `T1`, I/O board) | °C | 1 (signed) | 0 | yes | very high (name: high — wording differs) | no | medium (as IR 64: LCD `T1`) | HMI trace | [IR064_067-temperatures](IR064_067-temperatures.md) |
+| IR 66 | Tradiator2 | Radiator temperature 2 (HMI `T2`, motherboard) | °C | 1 (signed) | 0 | yes | very high (name: high — wording differs) | no | medium (as IR 64: LCD `T2`) | HMI trace | [IR064_067-temperatures](IR064_067-temperatures.md) |
+| IR 67 | Tbat | Battery temperature | °C | 1 (signed) | 0 | no | low (reads constant 0 on ceaa-07xx) | yes | conflict (LCD: `OCP` count, from `0x20009a32`; PDF: battery temperature) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR064_067-temperatures](IR064_067-temperatures.md) |
+| IR 68 | (blank in PDF) | UART4 peripheral status bits | — | — | — | no | low | no | low (served from `0x20009824`; no LCD field) | firmware trace | [IR068_139-reserved-gaps](IR068_139-reserved-gaps.md) |
+| IR 69 | RunningTime L | Running time (low word of u32) | s | 1 | 0 | no | medium (firmware trace + PDF; no HMI/manual counterpart) | no | low (served from u32 `0x20007f9c`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR069_070-RunningTime](IR069_070-RunningTime.md) |
+| IR 70 | RunningTime H | Running time (high word of u32) | s | 1 | 0 | no | medium | no | low (served from u32 `0x20007f9c`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR069_070-RunningTime](IR069_070-RunningTime.md) |
+| IR 71 b0-3 | AutoTestStart | self-test started (0 no, 1 yes) | enum | 1 | 0 | no | medium | no | low (served from `0x20009b1d`, `0x20009b1e`, `0x20009b1c`; no LCD field) | firmware trace | [IR071_075-AutoTest](IR071_075-AutoTest.md) |
+| IR 71 b4-7 | ubAutoTestStatus | self-test status (0 waiting, 1 testing, 2 fail, 3 V OK, 4 F OK, 5 pass) | enum | 1 | 0 | no | low | no | low (served from `0x20009b1d`, `0x20009b1e`, `0x20009b1c`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR071_075-AutoTest](IR071_075-AutoTest.md) |
+| IR 71 b8-11 | ubAutoTestStep | self-test step (1 V1L … 8 F2H) | enum | 1 | 0 | no | low | no | low (served from `0x20009b1d`, `0x20009b1e`, `0x20009b1c`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR071_075-AutoTest](IR071_075-AutoTest.md) |
+| IR 72 | wAutoTestLimit | limit of the current step | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | no | low (served from `0x20009a22`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR071_075-AutoTest](IR071_075-AutoTest.md) |
+| IR 73 | uwAutoTestDefaultTime | default trip time of the step | ms | 1 | 0 | no | low | no | low (served from `0x20009a26`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR071_075-AutoTest](IR071_075-AutoTest.md) |
+| IR 74 | uwAutoTestTripValue | measured trip value | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | no | low (served from `0x20009a28`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR071_075-AutoTest](IR071_075-AutoTest.md) |
+| IR 75 | uwAutoTestTripTime | measured trip time | ms | 1 | 0 | no | low | no | low (served from `0x20009a2a`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR071_075-AutoTest](IR071_075-AutoTest.md) |
+| IR 76 | (blank in PDF) | internal status bits | — | — | — | no | low | no | low (served from `0x20009828`; no LCD field) | firmware trace | [IR068_139-reserved-gaps](IR068_139-reserved-gaps.md) |
+| IR 77 bit 0 | ACInputType | AC input source (0 = Grid, 1 = Generator) | enum | 1 | 0 | yes | high | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | HMI trace | [IR077-ACInputType](IR077-ACInputType.md) |
+| IR 77 bit 1 | — | AC-couple power present (bit 2 ∧ IR 153 ≠ 0) | bool | — | — | no | medium | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | firmware trace | [IR077-ACInputType](IR077-ACInputType.md) |
+| IR 77 bit 2 | — | AC Couple active (HR 179 b11 ∧ controller engaged); gates the home-screen AC-couple block | bool | — | — | no | medium | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | HMI trace | [IR077-ACInputType](IR077-ACInputType.md) |
+| IR 77 bit 3 | — | Smart-load power present (bit 4 ∧ IR 232 ≠ 0) | bool | — | — | no | low | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | firmware trace | [IR077-ACInputType](IR077-ACInputType.md) |
+| IR 77 bit 4 | — | Smart Load active (HR 179 b13 ∧ engaged) | bool | — | — | no | low | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | firmware trace | [IR077-ACInputType](IR077-ACInputType.md) |
+| IR 77 bit 5 | — | always set by `sub_0801a678` (boot `0x20`) | bool | — | — | no | low | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | firmware trace | [IR077-ACInputType](IR077-ACInputType.md) |
+| IR 77 bits 6-15 | — | not traced | bitfield | — | — | no | low | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | firmware trace | [IR077-ACInputType](IR077-ACInputType.md) |
+| IR 78 | (blank in PDF) | not served (constant 0) | — | — | — | no | low | no | low (served from `0x2000982c`, `0x20009b3f`; no LCD field) | firmware trace | [IR068_139-reserved-gaps](IR068_139-reserved-gaps.md) |
+| IR 79 | (blank in PDF) | BMS pack-group count (low byte) + valid (bit 8) | — | 1 | 0 | no | low | no | low (served from `0x2000005b`, `0x200096e4`; no LCD field) | firmware trace | [IR068_139-reserved-gaps](IR068_139-reserved-gaps.md) |
+| IR 80 | (blank in PDF) | battery type / lithium brand echo (packed) | — | — | — | no | low | no | low (served from `0x200088ed`, `0x20007767`, `0x20007768`, `0x20007769` …; no LCD field) | firmware trace | [IR068_139-reserved-gaps](IR068_139-reserved-gaps.md) |
+| IR 81 | MaxChgCurr | BMS max charge current | A | 0.1 | 1 | yes (table-traced) | high (PDF scale conflicts) | yes | high (PDF + LCD `Imaxchg`, 0.1 A) | HMI trace | [IR081_106-BMS](IR081_106-BMS.md) |
+| IR 82 | MaxDischgCurr | BMS max discharge current | A | 0.1 | 1 | yes (table-traced) | high (PDF scale conflicts) | yes | high (PDF + LCD `Imaxdischg`, 0.1 A) | HMI trace | [IR081_106-BMS](IR081_106-BMS.md) |
+| IR 83 | ChargeVoltRef | working charge voltage (charge cut-off) | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Vchgref/Vcut` first value, 0.1 V) | HMI trace | [IR081_106-BMS](IR081_106-BMS.md) |
+| IR 84 | DischgCutVolt | discharge cut-off voltage | V | 0.1 | 1 | yes | very high (reads 0 live) | yes | high (PDF + LCD `Vchgref/Vcut` second value, 0.1 V) | HMI trace | [IR081_106-BMS](IR081_106-BMS.md) |
+| IR 85 | BatStatus0_BMS | BMS status 0 | — | 1 | 0 | no | low (never populated) | no | low (not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR081_106-BMS](IR081_106-BMS.md) |
+| IR 86 | BatStatus1_BMS | BMS status 1 | — | 1 | 0 | no | low (never populated) | no | low (not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR081_106-BMS](IR081_106-BMS.md) |
+| IR 87 | BatStatus2_BMS | `0x35C` request-flags word | bitfield | 1 | 0 | no | medium | no | low (not served: reads 0) | black-box test | [IR081_106-BMS](IR081_106-BMS.md) |
+| IR 88 | BatStatus3_BMS | protection bits (= IR 99) | bitfield | 1 | 0 | no | medium | no | low (not served: reads 0) | black-box test | [IR081_106-BMS](IR081_106-BMS.md) |
+| IR 89 | BatStatus4_BMS | alarm bits (= IR 100) | bitfield | 1 | 0 | no | medium | no | low (not served: reads 0) | black-box test | [IR081_106-BMS](IR081_106-BMS.md) |
+| IR 90-91 | BatStatus5/6_BMS | safety-CPU u32 (bank `+0xbc`), **not BMS** | — | 1 | 0 | no | conflict | no | low (not served: reads 0) | firmware trace | [IR081_106-BMS](IR081_106-BMS.md) |
+| IR 92-93 | BatStatus7/8_BMS | safety-CPU u32 (bank `+0xb8`), **not BMS** | — | 1 | 0 | no | conflict | no | low (not served: reads 0) | firmware trace | [IR081_106-BMS](IR081_106-BMS.md) |
+| IR 94 | BatStatus9_BMS | safety-CPU u16 (bank `+0xc4`), **not BMS** | — | 1 | 0 | no | conflict | no | low (not served: reads 0) | firmware trace | [IR081_106-BMS](IR081_106-BMS.md) |
+| IR 95 | BatStatus_INV | battery state (inverter summary) | bitfield | 1 | 0 | yes | high | no | low (not served: reads 0) | HMI trace | [IR081_106-BMS](IR081_106-BMS.md) |
+| IR 96 | BatParallelNum | packs in parallel | count | 1 | 0 | no | medium | no | low (served from byte `0x20009b22`; no LCD field) | black-box test | [IR081_106-BMS](IR081_106-BMS.md) |
+| IR 97 | BatCapacity | battery capacity | Ah | 1 | 0 | yes (table-traced) | very high | no | low (served as u32 `0x200077b0` ÷ 100; the LCD's `Bat capacity` (Ah) VP `5092` is filled elsewhere) | HMI trace | [IR081_106-BMS](IR081_106-BMS.md) |
+| IR 98 | BatCurrent_BMS | BMS battery current (s16) | A | 0.01 (PDF) / 0.1 (CAN map) | 2 | no | conflict | no | low (served from s16 `0x20007732`; the LCD's `Ibat` VP `5022` comes through a flag-gated path, not proven) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR081_106-BMS](IR081_106-BMS.md) |
+| IR 99 | FaultCode_BMS | BMS fault/protection word (HMI `BMSEvent1`) | bitfield | 1 | 0 | yes (table-traced) | high | yes | high (LCD `BMSEvent1` = PDF FaultCode_BMS; raw word) | HMI trace | [IR081_106-BMS](IR081_106-BMS.md) |
+| IR 100 | WarningCode_BMS | BMS warning/alarm word (HMI `BMSEvent2`) | bitfield | 1 | 0 | yes (table-traced) | high | yes | high (LCD `BMSEvent2` = PDF WarningCode_BMS; raw word) | HMI trace | [IR081_106-BMS](IR081_106-BMS.md) |
+| IR 101 | MaxCellVolt_BMS | highest cell voltage | V | 0.001 | 1 (HMI; register resolves 3) | yes | very high | yes | high (PDF + LCD `Vcellmax`, 0.001 V) | HMI trace | [IR081_106-BMS](IR081_106-BMS.md) |
+| IR 102 | MinCellVolt_BMS | lowest cell voltage | V | 0.001 | 1 (HMI; register resolves 3) | yes | very high | yes | high (PDF + LCD `Vcellmin`, 0.001 V) | HMI trace | [IR081_106-BMS](IR081_106-BMS.md) |
+| IR 103 | MaxCellTemp_BMS | highest cell temperature (s16) | °C | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Tcellmax(°C)`, 0.1 °C) | HMI trace | [IR081_106-BMS](IR081_106-BMS.md) |
+| IR 104 | MinCellTemp_BMS | lowest cell temperature (s16) | °C | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Tcellmin(°C)`, 0.1 °C) | HMI trace | [IR081_106-BMS](IR081_106-BMS.md) |
+| IR 105 | BMSFWUpdateState | (PDF) BMS FW update state | — | — | 0 | no | conflict (serves USART2 bank `+0x0c` ÷10) | no | low (served from status bytes `0x20009b16`, `0x2000006e`, …; no LCD field) | firmware trace | [IR081_106-BMS](IR081_106-BMS.md) |
+| IR 106 | CycleCnt_BMS | charge/discharge cycle count | count | 1 | 0 | yes (table-traced) | very high | yes | high (PDF + LCD `CycleCnt`) | HMI trace | [IR081_106-BMS](IR081_106-BMS.md) |
+| IR 107 | BatVoltSample_INV | Inverter-sampled battery voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Vbat_Inv`, 0.1 V) | HMI trace | [IR107-BatVoltSample_INV](IR107-BatVoltSample_INV.md) |
+| IR 108 | T1 | 12K BT temperature (aux) | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | medium (served raw from `0x20009a1a`, the LCD's `T3` in 0.1 °C; generic label) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR108_112-aux-temps-dormant](IR108_112-aux-temps-dormant.md) |
+| IR 109 | T2 | reserved | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR108_112-aux-temps-dormant](IR108_112-aux-temps-dormant.md) |
+| IR 110 | T3 | reserved | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR108_112-aux-temps-dormant](IR108_112-aux-temps-dormant.md) |
+| IR 111 | T4 | reserved | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR108_112-aux-temps-dormant](IR108_112-aux-temps-dormant.md) |
+| IR 112 | T5 | reserved | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR108_112-aux-temps-dormant](IR108_112-aux-temps-dormant.md) |
+| IR 113 b0-1 | MasterOrSlave | parallel role (1 master, 2 slave; 12000XP master reports HR 112 value) | enum | 1 | 0 | no | conflict | no | low (served from `0x200089e0`, `0x20009af5`, `0x20009af8`; no LCD field) | firmware trace | [IR113-ParallelInfo](IR113-ParallelInfo.md) |
+| IR 113 b2-3 | SingleOrThreePhase | parallel phase (1 R/U, 2 S/V, 3 T/W) | enum | 1 | 0 | yes | high | no | low (served from `0x200089e0`, `0x20009af5`, `0x20009af8`; no LCD field) | HMI trace | [IR113-ParallelInfo](IR113-ParallelInfo.md) |
+| IR 113 b8-15 | ParallelNum | number of parallel inverters | count | 1 | 0 | yes | very high | no | low (served from `0x200089e0`, `0x20009af5`, `0x20009af8`; no LCD field) | HMI trace | [IR113-ParallelInfo](IR113-ParallelInfo.md) |
+| IR 114 | (blank in PDF) | not served (constant 0) | — | — | — | no | low | no | low (served from `0x200098c0`; no LCD field) | firmware trace | [IR068_139-reserved-gaps](IR068_139-reserved-gaps.md) |
+| IR 115-119 | (blank in PDF) | SN[0..9] mirror of HR 2-6 | ASCII | — | — | no | medium | yes | high (SN ASCII: LCD `SN:` status bar and Settings `Serial number` text, 10 chars, from the same RAM as HR 2-6) | firmware trace (same RAM as HR 2-6) | [IR068_139-reserved-gaps](IR068_139-reserved-gaps.md) |
+| IR 120 | VBusP | Positive half-bus voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `VbusP`, 0.1 V) | HMI trace | [IR120-VBusP](IR120-VBusP.md) |
+| IR 121 | GenVolt | Generator voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Vgen`, 0.1 V) | HMI trace | [IR121_126-generator](IR121_126-generator.md) |
+| IR 122 | GenFreq | Generator frequency | Hz | 0.01 | 2 (HMI shows 1) | yes | very high | yes | high (PDF + LCD `Fgen`, 0.01 Hz) | HMI trace | [IR121_126-generator](IR121_126-generator.md) |
+| IR 123 | GenPower | (PDF: generator power) — uptime seconds counter on 12000XP | s | 1 | 0 | no | conflict | no | medium (served as u32 `0x20009858` ÷ 10, a power-style value; not the RAM the LCD's `Pgen` shows) | firmware trace | [IR121_126-generator](IR121_126-generator.md) |
+| IR 124 | Egen_day | (PDF: daily generator energy) — two status bytes on 12000XP | — | — | — | no | conflict | no | low (served from u16 `0x200084ee`, inside the grid-import energy block; VP `5057` not displayed; meaning open) | firmware trace | [IR121_126-generator](IR121_126-generator.md) |
+| IR 125 | Egen_all L | (PDF: total generator energy low) — ARM health word `d890` bits 0-15 | bitfield | — | — | no | conflict | no | low (u32 `0x20008598`, inside the grid-import energy block; VPs `5058`/`5059` not displayed; meaning open) | firmware trace | [IR121_126-generator](IR121_126-generator.md) |
+| IR 126 | Egen_all H | (PDF: total generator energy high) — `d890` bits 16-31; bit 8 = AC-First window active | bitfield | — | — | no | conflict (bit 8: medium, black-box + firmware) | no | low (as IR 125) | firmware trace | [IR121_126-generator](IR121_126-generator.md) |
+| IR 127 | EPSVoltL1N | EPS L1-N voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `VupsL1N`, 0.1 V) | HMI trace | [IR127_138-EPS-split-phase](IR127_138-EPS-split-phase.md) |
+| IR 128 | EPSVoltL2N | EPS L2-N voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `VupsL2N`, 0.1 V) | HMI trace | [IR127_138-EPS-split-phase](IR127_138-EPS-split-phase.md) |
+| IR 129 | Peps_L1N | EPS L1-N active power | W | 1 | 0 | yes | very high | yes | high (PDF + LCD `PupsL1N`, W) | HMI trace | [IR127_138-EPS-split-phase](IR127_138-EPS-split-phase.md) |
+| IR 130 | Peps_L2N | EPS L2-N active power | W | 1 | 0 | yes | very high | yes | high (PDF + LCD `PupsL2N`, W) | HMI trace | [IR127_138-EPS-split-phase](IR127_138-EPS-split-phase.md) |
+| IR 131 | Seps_L1N | EPS L1-N apparent power | VA | 1 | 0 | yes | very high | yes | high (PDF + LCD `SupsL1N`, VA) | HMI trace | [IR127_138-EPS-split-phase](IR127_138-EPS-split-phase.md) |
+| IR 132 | Seps_L2N | EPS L2-N apparent power | VA | 1 | 0 | yes | very high | yes | high (PDF + LCD `SupsL2N`, VA) | HMI trace | [IR127_138-EPS-split-phase](IR127_138-EPS-split-phase.md) |
+| IR 133 | EepsL1N_day | EPS L1-N energy today | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `EupsL1N_day`, 0.1 kWh) | HMI trace | [IR127_138-EPS-split-phase](IR127_138-EPS-split-phase.md) |
+| IR 134 | EepsL2N_day | EPS L2-N energy today | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `EupsL2N_day`, 0.1 kWh) | HMI trace | [IR127_138-EPS-split-phase](IR127_138-EPS-split-phase.md) |
+| IR 135/136 | EepsL1N_all (L/H pair, u32) | EPS L1-N energy total | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `EupsL1N_all`, 0.1 kWh) | HMI trace | [IR127_138-EPS-split-phase](IR127_138-EPS-split-phase.md) |
+| IR 137/138 | EepsL2N_all (L/H pair, u32) | EPS L2-N energy total | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `EupsL2N_all`, 0.1 kWh) | HMI trace | [IR127_138-EPS-split-phase](IR127_138-EPS-split-phase.md) |
+| IR 139 | (blank in PDF) | not served (constant 0) | — | — | — | no | low | no | low (served from `0x2000983c`; no LCD field) | firmware trace | [IR068_139-reserved-gaps](IR068_139-reserved-gaps.md) |
+| IR 140 | AFCI_CurrCH1 | AFCI current CH1 | mA | 1 | 0 | no | medium | yes | conflict (LCD: `VgridL1N`, 0.1 V; PDF: AFCI current CH1) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR140_152-AFCI](IR140_152-AFCI.md) |
+| IR 141 | AFCI_CurrCH2 | AFCI current CH2 | mA | 1 | 0 | no | medium | yes | conflict (LCD: `VgridL2N`, 0.1 V; PDF: AFCI current CH2) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR140_152-AFCI](IR140_152-AFCI.md) |
+| IR 142 | AFCI_CurrCH3 | AFCI current CH3 | mA | 1 | 0 | no | medium | yes | conflict (LCD: `Inv/Rec CurrLimit`, two A bytes; PDF: AFCI current CH3) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR140_152-AFCI](IR140_152-AFCI.md) |
+| IR 143 | AFCI_CurrCH4 | AFCI current CH4 | mA | 1 | 0 | no | medium | yes | conflict (LCD: `Dis/chg CurrLimit`, two A bytes; PDF: AFCI current CH4) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR140_152-AFCI](IR140_152-AFCI.md) |
+| IR 144 b0-3 | AFCIFlag.ArcAlarmCH1-4 | arc alarm CH1..CH4 (latched) | — | — | — | no | medium | no | low (served from bytes `0x20009b31/32`; no LCD field) | firmware trace + EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR140_152-AFCI](IR140_152-AFCI.md) |
+| IR 144 b4-7 | AFCIFlag.SelfTestResultCH1-4 | AFCI self-test fail CH1..CH4 | — | — | — | no | low | no | low (as b0-3) | EG4-18KPV-12LV-Modbus-Protocol.pdf (never set on ceaa-07xx) | [IR140_152-AFCI](IR140_152-AFCI.md) |
+| IR 145-148 | AFCI_ArcCH1-4 | real-time arc level CH1..CH4 | raw | 1 | 0 | no | medium | no | low (served from `0x20009b00`, `0x20009a36`, `0x200095a2`, `0x200095a4`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR140_152-AFCI](IR140_152-AFCI.md) |
+| IR 149-152 | AFCI_MaxArcCH1-4 | max arc level CH1..CH4 | raw | 1 | 0 | no | medium | no | low (served from `0x200095ac…b2`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR140_152-AFCI](IR140_152-AFCI.md) |
+| IR 153 | ACCouplePower | AC-couple power (into the Smart Load port, AC Couple active) | W | 1 | 0 | no | medium | no | medium (served as u32 `0x200098b8` ÷ 10, the RAM the LCD's `Pgen` field reads; that field stays 0 in emulation, so the link isn't proven) | HMI trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
+| IR 170 | Pload (LOAD) | load power | W | 1 | 0 | no | medium | no | low (served as u32 `0x2000985c` ÷ 10; no LCD field) | HMI trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
+| IR 174 | — | status bits d0e8 | — | — | — | no | low | no | low (served from `0x200095b4` (flag `0x20009b2c`); no LCD field) | firmware trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
+| IR 193 | VgridL1N | grid L1-N voltage | V | 0.1 | 1 | yes | high | no | low (not served: IR 186-499 read 0 on the 18kPV) | HMI trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
+| IR 194 | VgridL2N | grid L2-N voltage | V | 0.1 | 1 | yes | high | no | low (not served: IR 186-499 read 0 on the 18kPV) | HMI trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
+| IR 195 | — | split-phase word bank+0x44 | — | — | — | no | low | no | low (not served: IR 186-499 read 0 on the 18kPV) | firmware trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
+| IR 196 | — | split-phase word bank+0x46 | — | — | — | no | low | no | low (not served: IR 186-499 read 0 on the 18kPV) | firmware trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
+| IR 197-204 | — | power slots d124/d134/d130/d140/d12c/d13c/d128/d138 | W | 1 | 0 | no | low | no | low (not served: IR 186-499 read 0 on the 18kPV) | firmware trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
+| IR 210 | — | d178 (transformed) | — | — | — | no | low | no | low (not served: IR 186-499 read 0 on the 18kPV) | firmware trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
+| IR 211 | Peps_port | EPS-port power | W | 1 | 0 | no | medium | no | low (not served: IR 186-499 read 0 on the 18kPV) | HMI trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
+| IR 212 | Pgrid_side | grid-side power | W | 1 | 0 | no | medium | no | low (not served: IR 186-499 read 0 on the 18kPV) | HMI trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
+| IR 213 | — | c06e | — | — | — | no | low | no | low (not served: IR 186-499 read 0 on the 18kPV) | firmware trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
+| IR 232 | Psmart | smart-port power | W | 1 | 0 | no | medium | no | low (not served: IR 186-499 read 0 on the 18kPV) | HMI trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
+| IR 233 | — | daily energy slot c996 | kWh | 0.1 | 1 | no | low | no | low (not served: IR 186-499 read 0 on the 18kPV) | firmware trace (placement only) | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
+| IR 234-235 | — | total energy slot c9d6 L/H | kWh | 0.1 | 1 | no | low | no | low (not served: IR 186-499 read 0 on the 18kPV) | firmware trace (placement only) | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
 | all other IR 521-598 | — | see table above | — | — | — | no | low | — | — | firmware trace | [IR521_598-extended-block](IR521_598-extended-block.md) |
-| IR 554 | VbusN | negative BUS voltage | V | 0.1 | 1 | yes | high | — | — | HMI trace (table-traced) | [IR521_598-extended-block](IR521_598-extended-block.md) |
-| IR 568-576 | — | UART4 meter raw values | — | — | — | no | low | — | — | firmware trace | [IR521_598-extended-block](IR521_598-extended-block.md) |
-| IR 582 | ExitReason1 | engineering exit reason 1 | — | 1 | 0 | yes | high | — | — | HMI trace (table-traced) | [IR521_598-extended-block](IR521_598-extended-block.md) |
-| IR 5000-5001 | PP_S0_W0/W1 | (unknown) | — | 1 | 0 | no | low (0 live) | — | — | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
-| IR 5002 | PP_S0_W2 | pack status/flags | bitfield | 1 | 0 | no | low | — | — | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
-| IR 5003 | PP_S0_W3 | pack capacity (prob.) | Ah | 1 | 0 | no | low (sum matches IR 97) | — | — | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
-| IR 5004 | PP_S1_W0 | charge-voltage reference | V | 0.1 | 1 | no | medium (= IR 83) | — | — | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
-| IR 5005 | PP_S1_W1 | charge-current limit (prob.) | A | 0.1 | 1 | no | low (sum matches IR 81) | — | — | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
-| IR 5006 | PP_S1_W2 | discharge-current limit (prob.) | A | 0.1 | 1 | no | low (sum matches IR 82) | — | — | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
-| IR 5007 | PP_S1_W3 | (limit, unpinned) | — | — | — | no | low | — | — | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
-| IR 5008 | PP_S2_W0 | pack voltage | V | 0.01 | 2 | no | medium (≈ IR 4 ×10) | — | — | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
-| IR 5009 | PP_S2_W1 | pack current (s16) | A | 0.1 (prob.) | 1 | no | low (0 live, idle) | — | — | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
-| IR 5010 | PP_S2_W2 | SOC (lo byte) / SOH (hi byte) | % | 1 | 0 | no | medium (= IR 5) | — | — | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
-| IR 5011 | PP_S2_W3 | cycle count (prob.) | count | 1 | 0 | no | medium (max = IR 106) | — | — | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
-| IR 5012 | PP_S3_W0 | max cell temperature | °C | 0.1 | 1 | no | medium (max = IR 103) | — | — | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
-| IR 5013 | PP_S3_W1 | min cell temperature | °C | 0.1 | 1 | no | medium (min = IR 104) | — | — | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
-| IR 5014 | PP_S3_W2 | max cell voltage | V | 0.001 | 3 | no | medium (max = IR 101) | — | — | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
-| IR 5015 | PP_S3_W3 | min cell voltage | V | 0.001 | 3 | no | medium (min = IR 102) | — | — | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
-| IR 5016 | PP_S4_W0 | status/flags | — | 1 | 0 | no | low | — | — | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
-| IR 5017 | PP_S4_W1 | firmware/version | — | 1 | 0 | no | low | — | — | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
-| IR 5018 | PP_S4_W2 | version/protocol | — | 1 | 0 | no | low | — | — | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
-| IR 5019-5026 | PP_S5/S6 | ASCII pack id (2 chars/reg, low byte first) | text | — | — | no | medium (live string) | — | — | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
+| IR 554 | VbusN | negative BUS voltage | V | 0.1 | 1 | yes | high | no | low (not served: the 18kPV refuses IR 500-4999 with an exception) | HMI trace (table-traced) | [IR521_598-extended-block](IR521_598-extended-block.md) |
+| IR 568-576 | — | UART4 meter raw values | — | — | — | no | low | no | low (not served: exception) | firmware trace | [IR521_598-extended-block](IR521_598-extended-block.md) |
+| IR 582 | ExitReason1 | engineering exit reason 1 | — | 1 | 0 | yes | high | no | low (not served: exception; the exit reasons are at IR 21/22 on the 18kPV) | HMI trace (table-traced) | [IR521_598-extended-block](IR521_598-extended-block.md) |
+| IR 5000-5001 | PP_S0_W0/W1 | (unknown) | — | 1 | 0 | no | low (0 live) | no | low (served: pack table `0x20005298`, gated by `0x20009a9a`; no LCD field) | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
+| IR 5002 | PP_S0_W2 | pack status/flags | bitfield | 1 | 0 | no | low | no | low (served from `0x2000529c` (pack slot 0); no LCD field) | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
+| IR 5003 | PP_S0_W3 | pack capacity (prob.) | Ah | 1 | 0 | no | low (sum matches IR 97) | no | low (served from `0x2000529d` (pack slot 0); no LCD field) | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
+| IR 5004 | PP_S1_W0 | charge-voltage reference | V | 0.1 | 1 | no | medium (= IR 83) | no | low (served from `0x200052a0` (pack slot 0); no LCD field) | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
+| IR 5005 | PP_S1_W1 | charge-current limit (prob.) | A | 0.1 | 1 | no | low (sum matches IR 81) | no | low (served from `0x200052a2` (pack slot 0); no LCD field) | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
+| IR 5006 | PP_S1_W2 | discharge-current limit (prob.) | A | 0.1 | 1 | no | low (sum matches IR 82) | no | low (served from `0x200052a4` (pack slot 0); no LCD field) | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
+| IR 5007 | PP_S1_W3 | (limit, unpinned) | — | — | — | no | low | no | low (served from `0x200052a6` (pack slot 0); no LCD field) | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
+| IR 5008 | PP_S2_W0 | pack voltage | V | 0.01 | 2 | no | medium (≈ IR 4 ×10) | no | low (served from `0x200052a8` (pack slot 0); no LCD field) | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
+| IR 5009 | PP_S2_W1 | pack current (s16) | A | 0.1 (prob.) | 1 | no | low (0 live, idle) | no | low (served from `0x200052aa` (pack slot 0); no LCD field) | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
+| IR 5010 | PP_S2_W2 | SOC (lo byte) / SOH (hi byte) | % | 1 | 0 | no | medium (= IR 5) | no | low (served from `0x200052ac` (pack slot 0); no LCD field) | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
+| IR 5011 | PP_S2_W3 | cycle count (prob.) | count | 1 | 0 | no | medium (max = IR 106) | no | low (served from `0x200052ae` (pack slot 0); no LCD field) | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
+| IR 5012 | PP_S3_W0 | max cell temperature | °C | 0.1 | 1 | no | medium (max = IR 103) | no | low (served from `0x200052b0` (pack slot 0); no LCD field) | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
+| IR 5013 | PP_S3_W1 | min cell temperature | °C | 0.1 | 1 | no | medium (min = IR 104) | no | low (served from `0x200052b2` (pack slot 0); no LCD field) | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
+| IR 5014 | PP_S3_W2 | max cell voltage | V | 0.001 | 3 | no | medium (max = IR 101) | no | low (served from `0x200052b4` (pack slot 0); no LCD field) | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
+| IR 5015 | PP_S3_W3 | min cell voltage | V | 0.001 | 3 | no | medium (min = IR 102) | no | low (served from `0x200052b6` (pack slot 0); no LCD field) | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
+| IR 5016 | PP_S4_W0 | status/flags | — | 1 | 0 | no | low | no | low (served from `0x200052b8` (pack slot 0); no LCD field) | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
+| IR 5017 | PP_S4_W1 | firmware/version | — | 1 | 0 | no | low | no | low (served from `0x200052ba` (pack slot 0); no LCD field) | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
+| IR 5018 | PP_S4_W2 | version/protocol | — | 1 | 0 | no | low | no | low (served from `0x200052bc` (pack slot 0); no LCD field) | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
+| IR 5019-5026 | PP_S5/S6 | ASCII pack id (2 chars/reg, low byte first) | text | — | — | no | medium (live string) | no | low (served: ASCII bytes `0x200052be…cd`; no LCD field) | firmware trace | [IR5000_5126-perpack](IR5000_5126-perpack.md) |
 | HR 2-6 | SN[0..9] | Serial number (10 ASCII chars, SN[2n-2] low byte / SN[2n-1] high byte of HR n) | — (ASCII) | — | — | yes | very high | — | — | HMI trace | [HR002_006-SN](HR002_006-SN.md) |
 | HR 9 high | Com Ver | Communication-CPU (ARM) FW version | — | 1 | 0 | no | medium | — | — | firmware trace | [HR009_010-FW-versions](HR009_010-FW-versions.md) |
 | HR 9 low | Slave Ver | Redundant-CPU FW version | — | 1 | 0 | no | low (constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR009_010-FW-versions](HR009_010-FW-versions.md) |

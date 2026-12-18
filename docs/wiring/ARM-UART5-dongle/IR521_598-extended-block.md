@@ -47,15 +47,15 @@ its §2 "parsed but not mapped" list predates this sweep and is stale for these 
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 554 | VbusN | negative BUS voltage | V | 0.1 | 1 | yes | high | — | — | HMI trace (table-traced) |
-| IR 582 | ExitReason1 | engineering exit reason 1 | — | 1 | 0 | yes | high | — | — | HMI trace (table-traced) |
-| IR 568-576 | — | UART4 meter raw values | — | — | — | no | low | — | — | firmware trace |
+| IR 554 | VbusN | negative BUS voltage | V | 0.1 | 1 | yes | high | no | low (not served: the 18kPV refuses IR 500-4999 with an exception) | HMI trace (table-traced) |
+| IR 582 | ExitReason1 | engineering exit reason 1 | — | 1 | 0 | yes | high | no | low (not served: exception; the exit reasons are at IR 21/22 on the 18kPV) | HMI trace (table-traced) |
+| IR 568-576 | — | UART4 meter raw values | — | — | — | no | low | no | low (not served: exception) | firmware trace |
 | all other IR 521-598 | — | see table above | — | — | — | no | low | — | — | firmware trace |
 
 ### Per-source detail
@@ -79,6 +79,12 @@ its §2 "parsed but not mapped" list predates this sweep and is stale for these 
 - **Reach:** the func-`0x04` reply builder `sub_0801ef68` sends every address outside
   5000-5126 to the getter; whether the dongle path accepts a start address ≥ 521 was
   **not black-box tested**.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py None`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+The 18kPV func-04 handler serves only IR 0-499 and 5000-5126. A read that starts in 500-4999 gets an exception reply (emulated through `sub_0801c5a8`), so this whole block is absent. The 18kPV shows VbusN on its LCD (Data › Other `VbusP/VbusN`, VP `507B`), and serves the exit reasons at IR 21/22.
 
 ### Terminology / discrepancies
 

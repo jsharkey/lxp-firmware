@@ -78,6 +78,7 @@ class Tracer:
         except Exception:
             pass
         self.model, self.rated = model, None
+        self.base = 0                   # IR 5000-5126 (per-pack bank): the serializer runs with start 5000
         if model is not None:
             b = self.sim.rbytes(SETTINGS[0], 1)[0]
             self.sim.uc.mem_write(SETTINGS[0], bytes([(b & 0x1f) | (model << 5)]))
@@ -115,7 +116,7 @@ class Tracer:
     # -- hop 1 -----------------------------------------------------------------------
     def bank(self, space, seed=()):
         sink = lambda a: (a - BANK) // 2 if BANK <= a < BANK + 0x200 else None
-        src = self._run(SERIALIZER[space], (0, BANK, 0), sink, seed)
+        src = self._run(SERIALIZER[space], (self.base if space == "ir" else 0, BANK, 0), sink, seed)
         b = self.sim.rbytes(BANK, 0x200)
         return src, [b[2 * i] | b[2 * i + 1] << 8 for i in range(0x100)]
 
@@ -183,7 +184,14 @@ class Tracer:
             half, how = None, None
         if half is None and len(rb) == 2 and len(vb) == 2 and (hi << 8 | lo) == r:
             half, how = "word", "= reg"
-        return r, (hi << 8 | lo), half, how
+        w = hi << 8 | lo
+        if half is None and vb and r != r0 and w and r:      # scaled copy (e.g. 0.1 °C on the LCD, 1 °C served)
+            for k in (10, 100):
+                if abs(w - r * k) < k:
+                    half, how = "word", f"= reg × {k}"
+                elif abs(r - w * k) < k:
+                    half, how = "word", f"= reg ÷ {k}"
+        return r, w, half, how
 
     # -- writes ----------------------------------------------------------------------
     def write(self, reg, val):
@@ -261,8 +269,8 @@ def lcd_index():
                 words = 2
             elif v["type"] == "data" and v["dtype"] == "s64":
                 words = 4
-            elif v["type"] == "hex":
-                words = (v["nbytes"] + 1) // 2
+            elif v["type"] in ("hex", "text"):
+                words = max(1, (v["nbytes"] + 1) // 2)
             for k in range(words):
                 w = dict(v, word=k, words=words) if words > 1 else v
                 disp.setdefault(v["vp"] + k, []).append(w)
@@ -285,7 +293,10 @@ def lcd_desc(vp, half, disp, touch):
         else:
             f = {"biticon": lambda: f"bit 0x{v['mask']:04x}",
                  "icon": lambda: f"value {v['vrange'][0]}..{v['vrange'][1]} -> icon {v['icons'][0]}..{v['icons'][1]}",
-                 "hex": lambda: f"{v['nbytes']} bytes sep {v['sep']!r}"}.get(v["type"], lambda: "")()
+                 "hex": lambda: f"{v['nbytes']} bytes sep {v['sep']!r}",
+                 "text": lambda: f"{v['nbytes']} chars"}.get(v["type"], lambda: "")()
+            if v.get("words", 1) > 1 and v["type"] != "data":
+                f += f" (word {v['word']} of {v['words']}, from VP {v['vp']:04X})"
             out.append({"page": v["page"], "kind": v["type"], "xy": (v["x"], v["y"]), "fmt": f})
     for t in touch.get(vp, []):
         if t["kind"] == "entry" and t["sel"] in ("hi", "lo") and half in ("hi", "lo") and t["sel"] != half:
@@ -357,13 +368,20 @@ def main():
     hi = a.hi if a.hi is not None else a.lo + 1
 
     T = Tracer(model=None if a.no_model else a.model)
+    if a.space == "ir" and a.lo >= 5000:
+        if not (5000 <= a.lo and hi <= 5127):
+            sys.exit("IR per-pack range is 5000-5126")
+        T.base = 5000
+    elif hi > 500 and a.space == "ir":
+        sys.exit("IR 500-4999 and 5127+ are refused by the factory (exception); IR 186-499 always read 0")
     src, boot_regs = T.bank(a.space)
     vidx = T.vp_index()
     disp, touch = lcd_index()
     crops = Crops(a.crops) if a.crops else None
     rows = []
     for reg in range(a.lo, hi):
-        reads = src.get(reg, [])
+        idx = reg - T.base
+        reads = src.get(idx, [])
         cands = []
         for ad, sz in reads:
             for k in range(sz):
@@ -375,7 +393,7 @@ def main():
             if (fn, vp) in done or any(v["vp"] == vp for v in vps):
                 continue
             done.add((fn, vp))
-            r, w, half, how = T.same_ram(a.space, reg, reads, fn, vp)
+            r, w, half, how = T.same_ram(a.space, idx, reads, fn, vp)
             if half is None:
                 continue                           # read for gating only, value not carried
             lcd = lcd_desc(vp, half, disp, touch)
@@ -391,7 +409,7 @@ def main():
                         first[l["page"]] = l
                 for pg, l in sorted(first.items()):
                     crops.add(f"{a.space.upper()}{reg} VP{vp:04X} p{pg}", pg, l["xy"])
-        row = {"reg": reg, "space": a.space, "boot": boot_regs[reg],
+        row = {"reg": reg, "space": a.space, "boot": boot_regs[idx] if idx < len(boot_regs) else 0,
                "ram": [f"0x{ad:08x}/{sz}" for ad, sz in reads], "vps": vps}
         if a.writes and a.space == "hr":
             row["writes"] = T.write_profile(reg)

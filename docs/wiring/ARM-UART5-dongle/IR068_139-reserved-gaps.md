@@ -48,20 +48,20 @@ them (except the SN, Settings › Basic).
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 68 | (blank in PDF) | UART4 peripheral status bits | — | — | — | no | low | — | — | firmware trace |
-| IR 76 | (blank in PDF) | internal status bits | — | — | — | no | low | — | — | firmware trace |
-| IR 78 | (blank in PDF) | not served (constant 0) | — | — | — | no | low | — | — | firmware trace |
-| IR 79 | (blank in PDF) | BMS pack-group count (low byte) + valid (bit 8) | — | 1 | 0 | no | low | — | — | firmware trace |
-| IR 80 | (blank in PDF) | battery type / lithium brand echo (packed) | — | — | — | no | low | — | — | firmware trace |
-| IR 114 | (blank in PDF) | not served (constant 0) | — | — | — | no | low | — | — | firmware trace |
-| IR 115-119 | (blank in PDF) | SN[0..9] mirror of HR 2-6 | ASCII | — | — | no | medium | — | — | firmware trace (same RAM as HR 2-6) |
-| IR 139 | (blank in PDF) | not served (constant 0) | — | — | — | no | low | — | — | firmware trace |
+| IR 68 | (blank in PDF) | UART4 peripheral status bits | — | — | — | no | low | no | low (served from `0x20009824`; no LCD field) | firmware trace |
+| IR 76 | (blank in PDF) | internal status bits | — | — | — | no | low | no | low (served from `0x20009828`; no LCD field) | firmware trace |
+| IR 78 | (blank in PDF) | not served (constant 0) | — | — | — | no | low | no | low (served from `0x2000982c`, `0x20009b3f`; no LCD field) | firmware trace |
+| IR 79 | (blank in PDF) | BMS pack-group count (low byte) + valid (bit 8) | — | 1 | 0 | no | low | no | low (served from `0x2000005b`, `0x200096e4`; no LCD field) | firmware trace |
+| IR 80 | (blank in PDF) | battery type / lithium brand echo (packed) | — | — | — | no | low | no | low (served from `0x200088ed`, `0x20007767`, `0x20007768`, `0x20007769` …; no LCD field) | firmware trace |
+| IR 114 | (blank in PDF) | not served (constant 0) | — | — | — | no | low | no | low (served from `0x200098c0`; no LCD field) | firmware trace |
+| IR 115-119 | (blank in PDF) | SN[0..9] mirror of HR 2-6 | ASCII | — | — | no | medium | yes | high (SN ASCII: LCD `SN:` status bar and Settings `Serial number` text, 10 chars, from the same RAM as HR 2-6) | firmware trace (same RAM as HR 2-6) |
+| IR 139 | (blank in PDF) | not served (constant 0) | — | — | — | no | low | no | low (served from `0x2000983c`; no LCD field) | firmware trace |
 
 ### Per-source detail
 
@@ -87,6 +87,13 @@ them (except the SN, Settings › Basic).
 - **IR 79 writer:** `sub_08022bc8` `0x08022c5e-0x08022c96`: if `[0x2000db28] < 4` low
   byte = 1, else `([0x2000db28] >> 2) + 1`; then `|= 0x100`.
 - No render, no black-box test for any of these.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 68 140`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+IR 78, 114 and 139 are **served** on the 18kPV (u16 `0x2000982c`, u32 `0x200098c0`, u32 `0x2000983c`), unlike the 12000XP where they read 0. None of them reaches the LCD, so their meaning is open.
+IR 115-119 are the serial number: bytes `0x200088f0…f9`, shown as a 10-character text variable (VP `5146`-`514A`) in every status bar (`SN:`) and on Settings (p24) `Serial number`.
 
 ### Terminology / discrepancies
 

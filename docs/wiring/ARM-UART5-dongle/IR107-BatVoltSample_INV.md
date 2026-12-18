@@ -23,13 +23,13 @@ same run). On lead-acid systems IR 4 Vbat is the same bank ÷ 10 value (see
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 107 | BatVoltSample_INV | Inverter-sampled battery voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| IR 107 | BatVoltSample_INV | Inverter-sampled battery voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Vbat_Inv`, 0.1 V) | HMI trace |
 
 ### Per-source detail
 
@@ -43,6 +43,14 @@ same run). On lead-acid systems IR 4 Vbat is the same bank ÷ 10 value (see
 - **Modbus end:** `sub_0801deec` case 107 (`0x0801e964`) = `ldrh [0x2000ce66]` (USART2 bank `0x2000ce5c + 0x0a`), `sdiv #10` (probe `0x1234 → 0x01d2`). The bank word is written by the tag-1 parser `sub_08025ab8` (`0x08025bae`, a BE16 read of the frame).
 - **HMI end:** Battery-tab filler `sub_0800ded2` (`0x0800df02`-`0x0800df0c`) loads the same halfword and multiplies by `0xcccd >> 19` (= ÷ 10) into row `Vbat_Inv:` (fmt 0 = 0.1 V).
 - **Render check** (seeded at draw entry): `0x2000ce66 = 5321` → `Vbat_Inv: 53.2V`. **Black-box serve:** factory image, USART2 fake bank `+0x0a = 530` → IR 107 = 53.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 107 108`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
+|---|---|---|---|
+| IR 107 | u16 `0x200099de` | `5011` | Data › Battery (p13) `Vbat_Inv`, u16 3.1 digits `V` |
 
 ### Terminology / discrepancies
 

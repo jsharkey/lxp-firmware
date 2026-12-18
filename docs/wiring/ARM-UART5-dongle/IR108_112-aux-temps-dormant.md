@@ -29,17 +29,17 @@ are **dormant placeholders** on this image (the "12K BT" sensor is not wired on 
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 108 | T1 | 12K BT temperature (aux) | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 109 | T2 | reserved | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 110 | T3 | reserved | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 111 | T4 | reserved | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 112 | T5 | reserved | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 108 | T1 | 12K BT temperature (aux) | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | medium (served raw from `0x20009a1a`, the LCD's `T3` in 0.1 °C; generic label) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 109 | T2 | reserved | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 110 | T3 | reserved | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 111 | T4 | reserved | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 112 | T5 | reserved | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 
@@ -54,6 +54,12 @@ are **dormant placeholders** on this image (the "12K BT" sensor is not wired on 
 
 - **Modbus end:** `tools/reg_ram_trace.py` — IR 108-112 read no RAM (`reads=[]`, probe `0x0000`): constants on this image.
 - **HMI end:** no Data-menu row sources these registers (the Other tab's hidden `T0:`/`T3:` rows also have no source, `src=[]`).
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 108 113`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+IR 108 serves s16 `0x20009a1a` **raw** (0.1 °C, unlike IR 64-66, which are ÷ 10), and the LCD shows the same RAM as `T3` (Data › Other, `T2/T3(°C)` second value, VP `507F`). IR 109-112 read 0, as on the 12000XP.
 
 ### Terminology / discrepancies
 

@@ -36,19 +36,19 @@ through USART2 (the bits above name the frame fields to feed).
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 77 bit 0 | ACInputType | AC input source (0 = Grid, 1 = Generator) | enum | 1 | 0 | yes | high | — | — | HMI trace |
-| IR 77 bit 1 | — | AC-couple power present (bit 2 ∧ IR 153 ≠ 0) | bool | — | — | no | medium | — | — | firmware trace |
-| IR 77 bit 2 | — | AC Couple active (HR 179 b11 ∧ controller engaged); gates the home-screen AC-couple block | bool | — | — | no | medium | — | — | HMI trace |
-| IR 77 bit 3 | — | Smart-load power present (bit 4 ∧ IR 232 ≠ 0) | bool | — | — | no | low | — | — | firmware trace |
-| IR 77 bit 4 | — | Smart Load active (HR 179 b13 ∧ engaged) | bool | — | — | no | low | — | — | firmware trace |
-| IR 77 bit 5 | — | always set by `sub_0801a678` (boot `0x20`) | bool | — | — | no | low | — | — | firmware trace |
-| IR 77 bits 6-15 | — | not traced | bitfield | — | — | no | low | — | — | firmware trace |
+| IR 77 bit 0 | ACInputType | AC input source (0 = Grid, 1 = Generator) | enum | 1 | 0 | yes | high | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | HMI trace |
+| IR 77 bit 1 | — | AC-couple power present (bit 2 ∧ IR 153 ≠ 0) | bool | — | — | no | medium | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | firmware trace |
+| IR 77 bit 2 | — | AC Couple active (HR 179 b11 ∧ controller engaged); gates the home-screen AC-couple block | bool | — | — | no | medium | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | HMI trace |
+| IR 77 bit 3 | — | Smart-load power present (bit 4 ∧ IR 232 ≠ 0) | bool | — | — | no | low | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | firmware trace |
+| IR 77 bit 4 | — | Smart Load active (HR 179 b13 ∧ engaged) | bool | — | — | no | low | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | firmware trace |
+| IR 77 bit 5 | — | always set by `sub_0801a678` (boot `0x20`) | bool | — | — | no | low | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | firmware trace |
+| IR 77 bits 6-15 | — | not traced | bitfield | — | — | no | low | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | firmware trace |
 
 ### Per-source detail
 

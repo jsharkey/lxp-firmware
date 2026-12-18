@@ -65,6 +65,8 @@ def parse_vars(data):
                          icons=(struct.unpack(">H", s[16:18])[0], struct.unpack(">H", s[20:22])[0]))
             elif s[1] == 0x00:                     # icon: value range -> icon range in a library
                 v.update(vrange=struct.unpack(">2H", s[12:16]), icons=struct.unpack(">2H", s[16:20]), lib=s[20])
+            elif s[1] == 0x11:                     # text: N bytes of characters from the VP
+                v.update(nbytes=struct.unpack(">H", s[22:24])[0])
             elif s[1] == 0x13:                     # hex: N bytes, two digits each, with separators
                 v.update(mode=s[14], nbytes=s[14] & 0x0f,
                          sep=s[17:25].split(b"\0")[0].decode("latin1"))

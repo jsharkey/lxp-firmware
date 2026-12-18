@@ -24,16 +24,16 @@ served come from the BMS as max/min cell temperature on IR 103/104
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 64 | Tinner | Internal ring temperature | °C | 1 (signed) | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 65 | Tradiator1 | Radiator temperature 1 (HMI `T1`, I/O board) | °C | 1 (signed) | 0 | yes | very high (name: high — wording differs) | — | — | HMI trace |
-| IR 66 | Tradiator2 | Radiator temperature 2 (HMI `T2`, motherboard) | °C | 1 (signed) | 0 | yes | very high (name: high — wording differs) | — | — | HMI trace |
-| IR 67 | Tbat | Battery temperature | °C | 1 (signed) | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 64 | Tinner | Internal ring temperature | °C | 1 (signed) | 0 | no | low (reads constant 0 on ceaa-07xx) | no | medium (served = RAM ÷ 10, the RAM the LCD shows as `T0` in 0.1 °C; the generic label doesn't confirm the PDF's name) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 65 | Tradiator1 | Radiator temperature 1 (HMI `T1`, I/O board) | °C | 1 (signed) | 0 | yes | very high (name: high — wording differs) | no | medium (as IR 64: LCD `T1`) | HMI trace |
+| IR 66 | Tradiator2 | Radiator temperature 2 (HMI `T2`, motherboard) | °C | 1 (signed) | 0 | yes | very high (name: high — wording differs) | no | medium (as IR 64: LCD `T2`) | HMI trace |
+| IR 67 | Tbat | Battery temperature | °C | 1 (signed) | 0 | no | low (reads constant 0 on ceaa-07xx) | yes | conflict (LCD: `OCP` count, from `0x20009a32`; PDF: battery temperature) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 `decimals = 0` because the register itself carries whole degrees; the HMI's 1 dp
 comes from the unscaled RAM, which is not reachable over Modbus.
@@ -58,6 +58,20 @@ comes from the unscaled RAM, which is not reachable over Modbus.
 - **Modbus end:** IR getter `sub_0801deec` case 65: `ldrsh [0x2000ce5c+0x1e]` (`0x2000ce7a`), `sdiv` by 10; case 66: `ldrsh [+0x1c]` (`0x2000ce78`), `sdiv` by 10 (probe `0x1234 → 0x01d2`). Cases 64 and 67 read no RAM (probe `0x0000`).
 - **HMI end:** Other-tab filler `sub_0800e60a` loads `BANK+0x1e` signed into row `T1:` and `BANK+0x1c` into `T2:`; a negative value is negated and the row switched from fmt 7 to fmt 8 (the minus-sign variant of 0.1 °C).
 - **Render check:** seeded `0x2000ce7a = 456`, `0x2000ce78 = -123` (`--reseed`) → `T1: 45.6°C`, `T2: -12.3°C`. Expected IR 65 = 45, IR 66 = -12 (0xFFF4) by the getter's `sdiv` — derived, not read over Modbus in this pass.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 64 68`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
+|---|---|---|---|
+| IR 64 | s16 `0x20009a18` ÷ 10 (flag byte `0x20009b2c` read too) | `507C` = RAM (reg × 10) | Data › Other (p16) `T0/T1(°C)`, first value, s16 3.1 digits |
+| IR 65 | `0x20009a14` ÷ 10 | `507D` | p16 `T0/T1(°C)`, second value |
+| IR 66 | `0x20009a16` ÷ 10 | `507E` | p16 `T2/T3(°C)`, first value |
+| IR 67 | u16 `0x20009a32` | `5080` | p16 `OCP/Grid OnOff Cnt`, first value, u16 5.0 |
+
+- **Scale:** the LCD keeps 0.1 °C, while the register serves whole °C. All four IR 64-66 temperatures are live on the 18kPV (IR 64 reads 0 on the 12000XP).
+- **IR 67:** it also reads the battery-temperature candidates `0x200099d6` / `0x200098fe` (chosen by bit 1 of `0x200088ed`), but seeding them leaves IR 67 unchanged. Only `0x20009a32` reaches it, and that's the LCD's OCP event counter. On this image IR 67 is not the battery temperature the PDF documents.
 
 ### Terminology / discrepancies
 

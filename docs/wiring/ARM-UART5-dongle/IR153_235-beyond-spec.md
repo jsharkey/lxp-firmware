@@ -120,7 +120,7 @@ not enough.
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 > The PDF is silent on all of these. Where the only source is the factory HMI
 > (rendered, traced) the rating is **medium (HMI only)**: proven register ⇄ screen
 > link, but no document defines the label.
@@ -129,21 +129,21 @@ not enough.
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 153 | ACCouplePower | AC-couple power (into the Smart Load port, AC Couple active) | W | 1 | 0 | no | medium | — | — | HMI trace |
-| IR 170 | Pload (LOAD) | load power | W | 1 | 0 | no | medium | — | — | HMI trace |
-| IR 174 | — | status bits d0e8 | — | — | — | no | low | — | — | firmware trace |
-| IR 193 | VgridL1N | grid L1-N voltage | V | 0.1 | 1 | yes | high | — | — | HMI trace |
-| IR 194 | VgridL2N | grid L2-N voltage | V | 0.1 | 1 | yes | high | — | — | HMI trace |
-| IR 195 | — | split-phase word bank+0x44 | — | — | — | no | low | — | — | firmware trace |
-| IR 196 | — | split-phase word bank+0x46 | — | — | — | no | low | — | — | firmware trace |
-| IR 197-204 | — | power slots d124/d134/d130/d140/d12c/d13c/d128/d138 | W | 1 | 0 | no | low | — | — | firmware trace |
-| IR 210 | — | d178 (transformed) | — | — | — | no | low | — | — | firmware trace |
-| IR 211 | Peps_port | EPS-port power | W | 1 | 0 | no | medium | — | — | HMI trace |
-| IR 212 | Pgrid_side | grid-side power | W | 1 | 0 | no | medium | — | — | HMI trace |
-| IR 213 | — | c06e | — | — | — | no | low | — | — | firmware trace |
-| IR 232 | Psmart | smart-port power | W | 1 | 0 | no | medium | — | — | HMI trace |
-| IR 233 | — | daily energy slot c996 | kWh | 0.1 | 1 | no | low | — | — | firmware trace (placement only) |
-| IR 234-235 | — | total energy slot c9d6 L/H | kWh | 0.1 | 1 | no | low | — | — | firmware trace (placement only) |
+| IR 153 | ACCouplePower | AC-couple power (into the Smart Load port, AC Couple active) | W | 1 | 0 | no | medium | no | medium (served as u32 `0x200098b8` ÷ 10, the RAM the LCD's `Pgen` field reads; that field stays 0 in emulation, so the link isn't proven) | HMI trace |
+| IR 170 | Pload (LOAD) | load power | W | 1 | 0 | no | medium | no | low (served as u32 `0x2000985c` ÷ 10; no LCD field) | HMI trace |
+| IR 174 | — | status bits d0e8 | — | — | — | no | low | no | low (served from `0x200095b4` (flag `0x20009b2c`); no LCD field) | firmware trace |
+| IR 193 | VgridL1N | grid L1-N voltage | V | 0.1 | 1 | yes | high | no | low (not served: IR 186-499 read 0 on the 18kPV) | HMI trace |
+| IR 194 | VgridL2N | grid L2-N voltage | V | 0.1 | 1 | yes | high | no | low (not served: IR 186-499 read 0 on the 18kPV) | HMI trace |
+| IR 195 | — | split-phase word bank+0x44 | — | — | — | no | low | no | low (not served: IR 186-499 read 0 on the 18kPV) | firmware trace |
+| IR 196 | — | split-phase word bank+0x46 | — | — | — | no | low | no | low (not served: IR 186-499 read 0 on the 18kPV) | firmware trace |
+| IR 197-204 | — | power slots d124/d134/d130/d140/d12c/d13c/d128/d138 | W | 1 | 0 | no | low | no | low (not served: IR 186-499 read 0 on the 18kPV) | firmware trace |
+| IR 210 | — | d178 (transformed) | — | — | — | no | low | no | low (not served: IR 186-499 read 0 on the 18kPV) | firmware trace |
+| IR 211 | Peps_port | EPS-port power | W | 1 | 0 | no | medium | no | low (not served: IR 186-499 read 0 on the 18kPV) | HMI trace |
+| IR 212 | Pgrid_side | grid-side power | W | 1 | 0 | no | medium | no | low (not served: IR 186-499 read 0 on the 18kPV) | HMI trace |
+| IR 213 | — | c06e | — | — | — | no | low | no | low (not served: IR 186-499 read 0 on the 18kPV) | firmware trace |
+| IR 232 | Psmart | smart-port power | W | 1 | 0 | no | medium | no | low (not served: IR 186-499 read 0 on the 18kPV) | HMI trace |
+| IR 233 | — | daily energy slot c996 | kWh | 0.1 | 1 | no | low | no | low (not served: IR 186-499 read 0 on the 18kPV) | firmware trace (placement only) |
+| IR 234-235 | — | total energy slot c9d6 L/H | kWh | 0.1 | 1 | no | low | no | low (not served: IR 186-499 read 0 on the 18kPV) | firmware trace (placement only) |
 
 ### Per-source detail
 
@@ -212,6 +212,15 @@ not enough.
   `ce88=1201, ce8a=1199` → `VgridL1N: 120.1V`, `VgridL2N: 119.9V`. Register values
   for the same seeds follow from the getter transforms (÷10 / raw); not read back
   over the dongle in the same run.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 153 186`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+**IR 153-185 are served from the bank, and IR 186-499 always read 0.** The serializer writes IR 0-185 only, and the func-04 handler copies the rest of the buffer, which nothing writes.
+- So the 12000XP's beyond-spec words at 193-235 don't exist on the 18kPV.
+- The split-phase grid voltages the 12000XP serves at IR 193/194 sit at **IR 140/141** here (see [`IR140_152`](IR140_152-AFCI.md#18kpv)).
+- IR 153 serves the same RAM (`0x200098b8`) the LCD's `Pgen` reads (Data › Grid, VP `5056`, 4.1 `kW`, gated by `0x200089b7`). On the 12000XP IR 153 is AC-couple power, so on the 18kPV it is probably generator/AC-couple power.
 
 ### Terminology / discrepancies
 

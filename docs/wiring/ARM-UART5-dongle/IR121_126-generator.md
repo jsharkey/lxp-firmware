@@ -53,18 +53,18 @@ is a parallel telemetry copy, not the word the IR 126 getter reads.)
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 121 | GenVolt | Generator voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| IR 122 | GenFreq | Generator frequency | Hz | 0.01 | 2 (HMI shows 1) | yes | very high | — | — | HMI trace |
-| IR 123 | GenPower | (PDF: generator power) — uptime seconds counter on 12000XP | s | 1 | 0 | no | conflict | — | — | firmware trace |
-| IR 124 | Egen_day | (PDF: daily generator energy) — two status bytes on 12000XP | — | — | — | no | conflict | — | — | firmware trace |
-| IR 125 | Egen_all L | (PDF: total generator energy low) — ARM health word `d890` bits 0-15 | bitfield | — | — | no | conflict | — | — | firmware trace |
-| IR 126 | Egen_all H | (PDF: total generator energy high) — `d890` bits 16-31; bit 8 = AC-First window active | bitfield | — | — | no | conflict (bit 8: medium, black-box + firmware) | — | — | firmware trace |
+| IR 121 | GenVolt | Generator voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Vgen`, 0.1 V) | HMI trace |
+| IR 122 | GenFreq | Generator frequency | Hz | 0.01 | 2 (HMI shows 1) | yes | very high | yes | high (PDF + LCD `Fgen`, 0.01 Hz) | HMI trace |
+| IR 123 | GenPower | (PDF: generator power) — uptime seconds counter on 12000XP | s | 1 | 0 | no | conflict | no | medium (served as u32 `0x20009858` ÷ 10, a power-style value; not the RAM the LCD's `Pgen` shows) | firmware trace |
+| IR 124 | Egen_day | (PDF: daily generator energy) — two status bytes on 12000XP | — | — | — | no | conflict | no | low (served from u16 `0x200084ee`, inside the grid-import energy block; VP `5057` not displayed; meaning open) | firmware trace |
+| IR 125 | Egen_all L | (PDF: total generator energy low) — ARM health word `d890` bits 0-15 | bitfield | — | — | no | conflict | no | low (u32 `0x20008598`, inside the grid-import energy block; VPs `5058`/`5059` not displayed; meaning open) | firmware trace |
+| IR 126 | Egen_all H | (PDF: total generator energy high) — `d890` bits 16-31; bit 8 = AC-First window active | bitfield | — | — | no | conflict (bit 8: medium, black-box + firmware) | no | low (as IR 125) | firmware trace |
 
 ### Per-source detail
 
@@ -83,6 +83,21 @@ is a parallel telemetry copy, not the word the IR 126 getter reads.)
 - **Modbus end:** IR getter `sub_0801deec` cases at `0x0801e9b8…0x0801e9f4`: 121 = `[0x2000ce5c+0x28]` (`0x2000ce84`, same word as IR 13); 122 = `[+0x62]` (`0x2000cebe`); 123 = `[0x2000d6f0+0x1a]`; 124 = `db49<<8 | db51`; 125 = `u32 [0x2000d890]` truncated to 16 bits; 126 = `[0x2000d890] >> 16`.
 - **HMI end:** Grid-tab rows `Vgen:` ← `0x2000ce84` raw (fmt 0), `Fgen:` ← `0x2000cebe` ÷10 (fmt 10). Overview `sub_0800b51c` generator branch (IR 77 bit 0 set) prints `+0x28` / `(+0x62 + 5)/10`.
 - **Render check** (seeds injected at draw entry): `ce84=2378`, `cebe=5987` → `Vgen: 237.8V`, `Fgen: 59.8Hz`; overview with `d0e6=1` → generator icon, `59.9Hz`, `237.8V`.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 121 127`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
+|---|---|---|---|
+| IR 121 | u16 `0x200099f0` | `5054` | Data › Grid (p14) `Vgen`, u16 4.1 digits `V` |
+| IR 122 | u16 `0x20009a04` | `5055` | p14 `Fgen`, 4.2 `Hz` |
+| IR 123 | u32 `0x20009858` ÷ 10 | — | the p14 `Pgen` field (VP `5056`, 4.1 `kW`) is filled from `0x200098b8`, gated by `0x200089b7` |
+| IR 124 | u16 `0x200084ee` | `5057` | not displayed |
+| IR 125/126 | u32 `0x20008598` (L/H) | `5059`/`5058` | not displayed |
+
+- **Generator energy is not supported.** IR 124-126 read inside the **grid-import energy block**. Each energy type has a 0x100-byte block with the day counter at +0 and the total at +0x9C, e.g. import = `0x200084ec` / `0x20008588` (IR 37 / IR 58). IR 124 reads at +2 and IR 125/126 at +0xAC. The V18 LCD never shows them, and their meaning (perhaps another slot of the import record) is open. The PDF's generator-energy reading is not supported by this layout.
+- **12000XP difference:** on the 12000XP the same registers carry a counter and health words.
 
 ### Terminology / discrepancies
 
