@@ -32,6 +32,9 @@ deps with `pip install capstone pyelftools`.
 | `factory_hmi_app.py` | **the factory graphic HMI on screen**, driven by the real image executing in the emulator (`make factory-hmi`, `docs/28`) |
 | `dongle_fw.py` | **dongle firmware analyzer** (ESP32-C3 / RISC-V): ESP-IDF image header, segments, app descriptor, RV32 disasm, baud + string xrefs (`docs/26`) |
 | `lxp_pcap.py` | **dongle↔cloud capture dissector** (pure stdlib): pcap → Luxpower frames → EG4 device frames; shows which register windows the dongle polls, CRC-checked; `--per-pack` slices the IR 5000 per-battery bank (`docs/34` §2d) |
+| `reg_ram_trace.py` | **dongle register → RAM source**: calls the factory IR/HR getters per register in the emulator, lists the RAM each reads and the transform (probe) — the Modbus end of a register trace (`docs/wiring/ARM-UART5-dongle/provenance.md`) |
+| `hmi_data_trace.py` | **factory Data-menu field map**: every Data-tab row (label, format code → unit/decimals, source RAM, transform), from the RAM tables + filler functions — the HMI end of an input-register trace |
+| `hmi_trace.py` | **seed-and-render** on the factory HMI: seed RAM, drive the real menus by key path, save the screen (`shot`), or walk tabs/pages (`crawl`) — proves a register ⇄ on-screen field link |
 
 Dynamic analysis example (validate + call a function):
 

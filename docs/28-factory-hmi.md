@@ -178,6 +178,13 @@ first milestone; `make hmi-sim` shows it.
 
 ## Limits / next
 
+- **Some key paths crash the emulation** (a periodic timer walk returns into RAM
+  at `0x2000d8c8` — an interrupt/stack-modelling gap in the harness, not factory
+  behaviour): main menu Down×3 onto *Setting*, moving right onto *DisCharge*, and
+  Down at Data-tab level. Reach Settings by Up from *Home* (`PA11,PC9,PA11`) and
+  DisCharge by moving left (`PC9`×3). Paging inside Data tabs also does not
+  advance yet. Routes and workarounds: `tools/hmi_trace.py`,
+  [`provenance.md`](wiring/ARM-UART5-dongle/provenance.md).
 - Live telemetry (PV/battery/grid numbers) is absent in the harness, so the
   overview's value fields render as their empty frames — the layout, icons, and
   static text are exact. Feeding the DSP-link / BMS values would populate them.
