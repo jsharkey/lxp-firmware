@@ -8,12 +8,52 @@
 
 ## Where the data comes from
 
-**The USART2 safety bank**, `BANK+0xc8`, combined with an ARM-local DTC byte
-(`STATUS+0x91`) before it is served ([`docs/33`](../../33-usart2-telemetry-bank.md)).
-Verified on `ceaa-07xx` (T27): with the local DTC byte 0 (the normal/harness state),
-IR 6 reads the bank word verbatim — writing `BANK+0xc8 = 0x1234` makes IR 6 = `0x1234`.
+**The USART2 safety bank**, `BANK+0xc8` (`0x2000cf24`), **gated** by an ARM-local byte
+`0x2000d185` (`0x2000d0e4+0xa1`; the older notes' "`STATUS+0x91`" is the same byte
+counted from `0x2000d0f4`) ([`docs/33`](../../33-usart2-telemetry-bank.md)).
+
+**Correction (this pass, getter disassembly):** the two are not OR-combined. The IR 6
+case of `sub_0801deec` is `IR6 = (byte d185 == 0) ? BANK+0xc8 : 0` — any non-zero
+value in the gate byte forces IR 6 to 0. The gate byte boots 0, so in the normal state
+IR 6 reads the bank word verbatim (T27: `BANK+0xc8 = 0x1234` → IR 6 = `0x1234`). Its
+only writer is the holding-register write handler `sub_0801f596` (accepts 0-10), and
+it is read back as **HR 18** (getter reads `0x2000d185`, u8). When it equals 6 the
+classifier also ORs fault bits from `BANK+0xb4` into the FaultCode (see
+[`IR060_063`](IR060_063-FaultCode_WarningCode.md)). HR 18's meaning is not in the
+published map (HR 17-18 are blank rows, protocol p.13); treat it as an
+undocumented mode/diagnostic selector.
+
 A diagnostic/trouble code distinct from the main fault bitfield (IR 60/61 — see
 [`IR060_063-FaultCode_WarningCode`](IR060_063-FaultCode_WarningCode.md)).
+
+## Provenance & confidence
+
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| IR 6 | InternalFault | Internal DTC (safety-CPU diagnostic word) | — (raw code) | 1 | 0 | no | medium (source traced; no HMI or manual counterpart; meaning of the code values unknown) | firmware trace |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| InternalFault (IR 6) | name | `InternalFault`, "see Internal DTC definitions" (protocol p.8) — that table is **not in the document** | no Data-menu row reads `0x2000cf24` | not mentioned | low |
+|  | unit / scale | none, 0-65535 | — | — | medium (firmware: raw u16 copy, no transform) |
+|  | values | undefined (referenced table missing) | — | — | low |
+
+### Trace evidence
+
+- **Modbus end:** IR getter `sub_0801deec` case 6: `ldrb [0x2000d0e4+0xa1]`; if 0 → `ldrh [0x2000ce5c+0xc8]`, else 0. (`tools/reg_ram_trace.py` probe `→ 0x0000` because the probe also writes the gate byte non-zero.)
+- **Black-box:** T27 bank sweep (gate 0) — IR 6 mirrors `BANK+0xc8`.
+- **HMI end:** none found; not rendered.
+
+### Terminology / discrepancies
+
+- The PDF names a "DTC definitions" table that the protocol PDF does not contain; no code meanings are available from any source.
+- Our firmware serves the bank word unconditionally; the factory's gate (HR 18 ≠ 0 → 0) is not reimplemented (HR 18 is non-zero only after a write).
 
 ## Test coverage
 
@@ -24,5 +64,5 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   and asserted ours==factory by `test_safety_cpu_telemetry_reaches_modbus` and the
   per-image self/factory sweeps. Our firmware serves it from the bank
   ([`safety_cpu.c`](../../../src/safety/safety_cpu.c) `PUT(IR_INTERNAL_FAULT, +0xc8)`).
-  The factory's extra OR of the ARM-local DTC byte (`STATUS+0x91`, 0 in the normal
-  state) is a documented refinement (hand-off).
+  The factory's gate on the ARM-local byte `0x2000d185` (HR 18; IR 6 = 0 when it is
+  non-zero, 0 in the normal state) is a documented refinement (hand-off).

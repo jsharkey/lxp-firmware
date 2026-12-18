@@ -24,8 +24,12 @@ This is the ARM-side proof that the USART2 peer is the safety CPU
 | IR 60/61 FaultCode | `STATUS+0x88` | `BANK+0xd0` | frame `+5` |
 | IR 62/63 WarningCode | `STATUS+0x8c` | `BANK+0xd4` | frame `+9` |
 
-The classifier `sub_0801b480` merges each relayed word with an ARM-local
-accumulator before serving it. Most bits pass through verbatim; a few are set
+The classifier (`sub_0801a678` on the 07 image; `sub_0801b480` is the 05-series
+address older notes used) merges each relayed word with an ARM-local
+accumulator before serving it. Exact composition on ceaa-07xx (static trace, this pass):
+
+- `FaultCode = (BANK+0xd0 & ~0x00020001) | (local 0x2000d808 & 0x00020001)` — bits 0/17 are **only** ARM-local; then **bit 16 (E016)** is set if `BANK+0xb8` has bit 22 or 23 set *or* the relayed word has bit 16, else cleared; then, only while the HR 18 byte (`0x2000d185`) equals 6, bits 8/9/10/15 and 28/29 are OR-ed in from `BANK+0xb4` bits 0/1/2/7 and 12/13 (bit 9 also from `0x2000d6f0+0x16 == 1`).
+- `WarningCode = (BANK+0xd4 & ~0x3ff) | (local 0x2000d80c & 0x3ff)` — bits 0-9 are **only** ARM-local, bits 10-31 only relayed. Most bits pass through verbatim; a few are set
 locally:
 
 - **Faults:** bits 0 (E000) and 17 (E017) are set by the ARM; **E027 (bit 27) is
@@ -93,9 +97,100 @@ see [`IR006-InternalFault`](IR006-InternalFault.md) and
 [`IR081_106-BMS`](IR081_106-BMS.md). The firmware's own enum lives in
 [`include/inv/faults.h`](../../../include/inv/faults.h).
 
-## On the LCD (EG4 12000XP manual)
+## Provenance & confidence
 
-Surfaces on the **Notice menu** (Fault Status / Alarm Status tabs) and the DATA MENU **Other tab** (`FaultCode` / `AlarmCode`). The manual's error (§17.1) and warning (§17.2) descriptions match the E000-E031 / W000-W031 tables above.
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| IR 60 | FaultCode L | Fault bitfield, bits 0-15 | — (bitfield) | 1 | 0 | yes | high (bit names: see table — mixed) | HMI trace |
+| IR 61 | FaultCode H | Fault bitfield, bits 16-31 | — (bitfield) | 1 | 0 | yes | high | HMI trace |
+| IR 62 | WarningCode L | Warning bitfield, bits 0-15 | — (bitfield) | 1 | 0 | yes | high (bit names: PDF only except W006/W008) | HMI trace |
+| IR 63 | WarningCode H | Warning bitfield, bits 16-31 | — (bitfield) | 1 | 0 | yes | high | HMI trace |
+
+"Traced" here means the word itself (RAM ⇄ HMI row); the per-bit names are rated separately below.
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| FaultCode (IR 60/61) | name | `FaultCode L/H`, see fault table (protocol p.9; Table 10 pp.27-28) | `FaultCode:` Data › Other row 3; Notice › Fault Status lists set bits by name | `FaultCode` = inverter error code (p.51, Fig 14.13); Notice Fault Status tab (p.52) | high (wording: "error" vs "fault") |
+|  | format | 32-bit, word+byte swapped on the wire | 32-bit hex `HHHH LLLL` (high word first = IR 61 then IR 60), fmt 14 | E-codes `E000`-`E031` | very high |
+| WarningCode (IR 62/63) | name | `WarningCode L/H` (protocol p.9; Table 10) | `AlarmCode:` Data › Other row 4; Notice › Alarm Status | `AlarmCode` = inverter alarm code (p.51); Alarm Status tab (p.52) | high (**warning vs alarm**) |
+|  | format | 32-bit | 32-bit hex, fmt 14 | W-codes `W000`-`W031` | very high |
+
+**Fault bit names** (HMI label = the Data-menu fault-flag rows, which are in bit order —
+table-traced, not rendered per bit; bit 0's label also seen rendered in Notice › Record).
+Manual = §17.1 (pp.74-75):
+
+| bit | PDF (Table 10) | HMI label | manual | rating |
+|---|---|---|---|---|
+| 0 | Internal comm fault 1 | `ComLossCtrl` | E000 internal communication | very high |
+| 1 | Model fault | `ModelFail` | E001 model fault | very high |
+| 2 | rsvd | `BatOnMosFail` | — | conflict (PDF rsvd; HMI names it) |
+| 3 | rsvd | `CT Fail` | E003 CT fail | high (PDF rsvd) |
+| 4-7 | rsvd | `FaultCode5`-`FaultCode8` (placeholders) | — | very high (unused) |
+| 8 | Parallel CAN comm lost | `ParaCANFault` | E008 CAN communication | very high |
+| 9 | Master lost in parallel | `MasterLoss` | E009 no master | very high |
+| 10 | Multiple masters | `MasterNumWrong` | E010 multi master | very high |
+| 11 | AC input inconsistent (parallel) | `AcConsistent` | — (manual has a *warning* W019 of that meaning) | medium |
+| 12 | UPS short | `EpsShortCircuit` | E012 off-grid short circuit | very high |
+| 13 | Reverse current on UPS | `EpsPowerReversed` | E013 UPS reverse current | very high |
+| 14 | BUS short | `BusShortCircuit` | E014 bus short circuit | very high |
+| 15 | Grid phases inconsistent | `SysPhaseWrong` | E015 phase error (3-ph) | very high |
+| 16 | Relay check | `RelayFault` | E016 relay fault | very high |
+| 17 | Internal comm fault 2 | `ComLossMppt` | E017 internal communication | high — see discrepancy |
+| 18 | Internal comm fault 3 | `CtrlLossCom` | E018 internal communication | very high |
+| 19 | BUS voltage high | `VbusOverRange` | E019 bus voltage too high | very high |
+| 20 | EPS connection fault | `EpsConnectFault` | E020 LOAD connection fault | very high |
+| 21 | PV voltage high | `PVVoltHigh` | E021 PV voltage too high | very high |
+| 22 | Over-current protection | `HardOverCurr` | E022 hardware over-current | very high |
+| 23 | Neutral fault | `NeutralFault` | E023 neutral fault | very high |
+| 24 | PV short | `PVShortCircuit` | E024 PV short | very high |
+| 25 | Radiator temp out of range | `TemprOverRange` | E025 temperature over range | very high |
+| 26 | Internal fault | `BusSampleFail` | E026 internal fault | high (HMI more specific) |
+| 27 | Main/redundant CPU sample inconsistent | `Inconsistant` | — (not in manual) | medium |
+| 28 | rsvd | `SynLoss` | E028 sync signal lost (parallel) | high (PDF rsvd) |
+| 29 | rsvd | `SynTrigLoss` | E029 sync trigger lost | high (PDF rsvd) |
+| 30 | rsvd | `FaultCode31` (placeholder) | — | very high (unused) |
+| 31 | Internal comm fault 4 | `MpptLossCom` | E031 internal communication | very high |
+
+**Warning bit names:** the PDF table above is the only complete source. Proven on the
+HMI: **bit 6 = `RsdActive`** (rendered — the harness boots with AlarmCode `0000 0040`
+and Notice › Alarm Status shows `RsdActive`), matching the manual's **W006 "RSD active"**
+(p.75) where the PDF says *rsvd* → W006 rating high, PDF wrong for the 12000XP.
+W008 FW mismatch: PDF + manual (p.75) agree and the firmware computes it (version compare), HMI bit not rendered → medium.
+The HMI's warning-label strings (e.g. `BatComFail`, `AfciComFail`, `AfciHigh`,
+`FwMismatch`, `FanStuck`, `OverTempr`, `BatReverse`, `ACVAbnormal`, `ACFAbnormal`,
+`BatVoltHigh/Low`, `OverLoad`, `WarnCode10/14/20` placeholders) exist in the image,
+but their bit order was not traced in this pass → other warning bits: **low** (PDF only),
+with these manual (§17.2, pp.75-76) differences:
+
+| bit | PDF | manual | note |
+|---|---|---|---|
+| 4 | charge/discharge forbidden by battery | Battery BMS fault | wording |
+| 6 | rsvd | RSD active | HMI agrees with manual |
+| 11 | parallel number out of range | stack overflow | conflict |
+| 13 | rsvd | over temperature | — |
+| 14 | rsvd | multi-master set in parallel | — |
+| 19 | rsvd | AC inconsistent in parallel | — |
+| 28 / 29 / 31 | EPS overload / EPS voltage high / DCV high | inverter overload / inverter voltage high / load VDC high | wording |
+| 5, 10, 12, 16, 21, 23, 24, 30 | named (5, 16, 21, 23) or rsvd | not listed | — |
+
+### Trace evidence
+
+- **Modbus end:** IR getter `sub_0801deec` cases 60/61 read the u32 at `0x2000d17c` (`STATUS+0x98` from `0x2000d0e4`), 62/63 the u32 at `0x2000d180`; L = low half, H = high half (probe `0x00001234` → L `0x1234`, H `0`).
+- **HMI end:** Other-tab filler `sub_0800e60a` copies `0x2000d17c` / `0x2000d180` into rows `FaultCode:` / `AlarmCode:` (fmt 14, 32-bit hex).
+- **Render check:** default harness boot → `FaultCode: 0000 0001` (bit 0, the ARM-local E000: no DSP polling in the harness), `AlarmCode: 0000 0040` (bit 6) and Notice › Alarm Status `RsdActive`; Notice › Record shows `ComLossCtrl` entries (bit 0). Seeding `0x2000d17c`/`d180` directly does not stick (the classifier rewrites them every pass), and seeding the bank words did not survive the harness's frame path — so per-bit renders beyond bits 0 and 6 were not obtained.
+
+### Terminology / discrepancies
+
+- **Warning vs Alarm:** PDF `WarningCode` = HMI/manual `AlarmCode`.
+- **E017:** the repo treats E017 as the USART2 safety-CPU link loss (T08); the HMI labels bit 17 `ComLossMppt` (and bit 31 `MpptLossCom`). Unresolved — the label may be a vendor naming legacy; flagged, not corrected.
+- **Bits 2, 3, 28, 29** are *rsvd* in the PDF but named by the HMI (and 3/28/29 by the manual).
+- **Bits 0/17 (faults) and 0-9 (warnings)** are ARM-local only: a relayed safety-CPU value in those positions is masked off.
 
 ## Test coverage
 

@@ -1,0 +1,105 @@
+# IR 68, 76, 78-80, 114-119, 139 — registers the PDF leaves blank
+
+> **Dongle Modbus**, input registers (func `0x04`, read-only). Authoritative.
+> See the [index](registers.md). These rows are **blank (no name) in the protocol
+> PDF** (p.10, p.11, p.12); the 12000XP factory getter nevertheless serves real RAM
+> for most of them. New file from the provenance pass.
+
+| reg | name (ours) | unit | served on ceaa-07xx | note |
+|---|---|---|---|---|
+| IR 68 | *UART4 peripheral status bits* | bits | yes — `0x2000da68` | bit 0 = AFCI/UART4 frame received; other bits from the UART4 meter code; meaning not established |
+| IR 76 | *internal status bits* | bits | yes — `0x2000da6a` | bit 0 set from an HMI handler; bits 2-3 fault-gated; meaning not established |
+| IR 78 | — | — | **no** — constant 0 | |
+| IR 79 | *BMS pack-group count / valid* | packed | yes — `0x2000da04` | low byte = (highest CAN pack index ÷ 4) + 1, min 1; bit 8 = set once enumerated |
+| IR 80 | *battery type / brand echo* | packed | yes — `0x2000d726` | bits 0-1 = HR 0 bits 8-9, bits 2-6 = HR 0 bits 10-14, bits 8-9 = `0x2000db11` & 3, bits 10-11 = 1 |
+| IR 114 | — | — | **no** — constant 0 | |
+| IR 115-119 | SN[0..9] (mirror) | ASCII | yes — same RAM as HR 2-6 | the 10-byte serial number, 2 bytes per register, same packing as [HR 2-6](HR002_006-SN.md) |
+| IR 139 | — | — | **no** — constant 0 | |
+
+## Where the data comes from
+
+- **IR 115-119** read **exactly the bytes HR 2-6 read** (`0x2000c85d..c866`, low byte
+  = even SN index: IR 115 = SN[0] | SN[1]<<8 … IR 119 = SN[8] | SN[9]<<8). It is a
+  read-only copy of the device serial number in the input space; boot value `0x5858`
+  (`"XX"`) in our harness, like HR 2-6.
+- **IR 80** is a packed word in the BMS/CAN struct (`0x2000d70c + 0x1a`, beside
+  IR 96 `BatParallelNum` and IR 98 `BatCurrent_BMS`). `fn_FreedWON` (`0x080359dc`)
+  rebuilds it whenever HR 0 (`0x2000c867`, not in the PDF) changes. Our reading of
+  HR 0 bits 8-9 / 10-14 as **Battery Type / Lithium Type** is a hypothesis: the
+  harness default HR 0 = `0x9ac0` gives 2 / 6, and 6 is `Lux` in the 24-entry
+  Lithium Type list ([`docs/34`](../../34-multi-battery-can.md) §2c). Not rendered.
+  The regsweep already flags IR 80 as "factory fills, ours does not"
+  ([scoreboard](regsweep-scoreboard.md)).
+- **IR 79** (`0x2000da04`) is written by the CAN battery enumerator `sub_08022bc8`
+  (and cleared by `sub_0802b328`). The per-pack getter `sub_080232b4` (IR 5000-5126)
+  reads its low byte, so it is the number of 4-pack groups the per-pack bank exposes
+  — see [`IR5000_5126`](IR5000_5126-perpack.md). Firmware-only reading.
+- **IR 68** (`0x2000da68`): the UART4 task `sub_0803dd04` sets bit 0 when a valid
+  frame arrives and clears it on timeout (the AFCI link — see
+  [`IR140_152`](IR140_152-AFCI.md)); the UART4 meter code `sub_0803cd88` drives bits
+  2, 3, 7, 9, 11, 15; `sub_080187ea` drives bit 13. A link/status word for the UART4
+  peripherals; per-bit meaning not established.
+- **IR 76** (`0x2000da6a`): bit 0 is set by the HMI handler at `0x0800ee90`; bits 2/3
+  are set and cleared by `sub_0801affc` depending on fault bits `0x30008700` of the
+  USART2 fault word. Meaning not established.
+
+None of these appear on any Data-menu row, and the 12000XP manual does not mention
+them (except the SN, Settings › Basic).
+
+## Provenance & confidence
+
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| IR 68 | (blank in PDF) | UART4 peripheral status bits | — | — | — | no | low | firmware trace |
+| IR 76 | (blank in PDF) | internal status bits | — | — | — | no | low | firmware trace |
+| IR 78 | (blank in PDF) | not served (constant 0) | — | — | — | no | low | firmware trace |
+| IR 79 | (blank in PDF) | BMS pack-group count (low byte) + valid (bit 8) | — | 1 | 0 | no | low | firmware trace |
+| IR 80 | (blank in PDF) | battery type / lithium brand echo (packed) | — | — | — | no | low | firmware trace |
+| IR 114 | (blank in PDF) | not served (constant 0) | — | — | — | no | low | firmware trace |
+| IR 115-119 | (blank in PDF) | SN[0..9] mirror of HR 2-6 | ASCII | — | — | no | medium | firmware trace (same RAM as HR 2-6) |
+| IR 139 | (blank in PDF) | not served (constant 0) | — | — | — | no | low | firmware trace |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| IR 68 | name / meaning | blank row (p.10) | no Data row | — | low (firmware-only; bit 0 = UART4 frame OK) |
+| IR 76 | name / meaning | blank row (p.10) | no Data row | — | low |
+| IR 78, 114, 139 | served? | blank rows (p.10, p.11, p.12) | — | — | low — reads constant 0 on ceaa-07xx (`reads=[]`) |
+| IR 79 | name / packing | blank (p.10) | no Data row | — | low (firmware: `(n÷4)+1` low byte, bit 8 flag) |
+| IR 80 | name / packing | blank (p.10; the extracted text skips "80") | no Data row | Battery Type / Lithium Type are settings (Settings › Common), not shown as a value | low (packing is firmware-proven; the Battery-Type/Lithium-Type meaning of HR 0 bits is unproven) |
+| IR 115-119 | name | blank rows (p.11) | SN is shown on Settings › Basic (from the same RAM as HR 2-6 — not rendered here) | serial number on the label/Basic page | medium (same RAM and packing as HR 2-6, whose meaning the PDF gives on p.13) |
+|  | encoding | — | — | — | medium: 2 ASCII bytes per register, low byte first, as HR 2-6 |
+
+### Trace evidence
+
+- **Modbus end:** `sub_0801deec` case 68 `ldrh [0x2000da68]`; case 76 `[0x2000da6a]`;
+  case 79 `[0x2000da04]`; case 80 `[0x2000d70c+0x1a]`; cases 115-119 combine byte pairs
+  `0x2000c85d/5e … c865/66` exactly as the HR getter does for HR 2-6
+  (`tools/reg_ram_trace.py ir 0 160` vs `… hr 0 256`). Cases 78, 114, 139 read no RAM.
+- **IR 80 writer:** `fn_FreedWON` `0x08035af0-0x08035b22`: `bfi` HR0>>10 (5 bits) at
+  bit 2, HR0>>8 (2 bits) at bit 0, `[0x2000db11]` (2 bits) at bit 8, constant 1 at
+  bit 10.
+- **IR 79 writer:** `sub_08022bc8` `0x08022c5e-0x08022c96`: if `[0x2000db28] < 4` low
+  byte = 1, else `([0x2000db28] >> 2) + 1`; then `|= 0x100`.
+- No render, no black-box test for any of these.
+
+### Terminology / discrepancies
+
+- The `registers.md` index lists all of these as `rsvd`. On the 12000XP, IR 68, 76,
+  79, 80, 115-119 are **served with live data** (not reserved in practice); IR 78, 114,
+  139 are truly constant 0. Downstream maps should keep the non-SN ones internal /
+  diagnostic until their meaning is proven.
+
+## Test coverage
+
+_Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
+
+- No test yet of their meaning.
+- **Whole-surface parity (T23):** all are read and diffed by
+  [`test_regsweep.py`](../../../tests/test_regsweep.py) (IR 0-159); IR 80 is in the
+  `known-diff:ours-unpopulated` bucket ([`regsweep_expected.py`](../../../tests/regsweep_expected.py)).

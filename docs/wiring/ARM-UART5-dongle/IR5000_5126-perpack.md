@@ -57,10 +57,11 @@ same capture, the rest are best-read from magnitude.
 |---|---|---|---|---|
 | 0-1 | 5000-5001 | `0x400` (0) | b0:1, b2:3 | (zero in capture) |
 | 2 | 5002 | `0x400` (0) | b4 (lo) ‖ b7 (hi) — split pair | status/flags (`0xc002`) |
-| 3 | 5003 | `0x400` (0) | b5:6 | charge-current limit, prob. (0.1 A) |
+| 3 | 5003 | `0x400` (0) | b5:6 | pack capacity, prob. (Ah; 280 per pack, sum = IR97 560) — *was* "charge-current limit", see provenance |
 | 4 | 5004 | `0x420` (1) | b0:1 | **charge-voltage ref (0.1 V, = IR83)** |
-| 5 | 5005 | `0x420` (1) | b2:3 | discharge-current limit, prob. (0.1 A) |
-| 6-7 | 5006-5007 | `0x420` (1) | b4:5, b6:7 | limits, prob. |
+| 5 | 5005 | `0x420` (1) | b2:3 | charge-current limit, prob. (0.1 A; 200 per pack, sum = IR81 400) — *was* "discharge" |
+| 6 | 5006 | `0x420` (1) | b4:5 | discharge-current limit, prob. (0.1 A; 2000 per pack, sum = IR82 4000) |
+| 7 | 5007 | `0x420` (1) | b6:7 | limit, prob. (450 — reads like 45.0 V discharge cut-off, but IR84 = 0; unpinned) |
 | 8 | 5008 | `0x440` (2) | b0:1 | **pack voltage (0.01 V; aggregate IR4=0.1 V)** |
 | 9 | 5009 | `0x440` (2) | b2:3 | **pack current (signed, 0.1 A)** |
 | 10 | 5010 | `0x440` (2) | b4:5 | **SOC (lo) ‖ SOH (hi), % (= IR5)** |
@@ -109,6 +110,77 @@ the Modbus getters do not read.
 |---|---|---|
 | aggregate pack SOC/SOH, V/I/T, limits, faults, cell min/max | [IR 5](IR005-SOC_SOH.md), [IR 81-106](IR081_106-BMS.md) | ✔ yes, any pack (CAN `0x351/355/356/359`) |
 | **per-pack** V/SOC/cell detail, one block per stacked pack | **IR 5000-5126** (this doc) | ✔ populated on a live 2-pack stack (§2d); needs CAN `0x4xx`, whose source on that stack is not yet observed |
+
+## Provenance & confidence
+
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> **None of the three documents covers this bank:** the protocol PDF stops well short of
+> IR 5000, the 12000XP manual has no per-pack screen, and no factory HMI Data-menu row
+> sources the per-pack array (`tools/hmi_data_trace.py` lists none). Everything below
+> is therefore **firmware trace** (structure) plus the **live capture** of
+> [`docs/34` §2d](../../34-multi-battery-can.md#2d-live-capture-the-5000-bank-is-populated-on-a-production-12000xp)
+> (meaning/scale), re-decoded in this pass. No field is *traced* in the provenance.md
+> sense (that needs an HMI end). "Medium" here means: firmware-traced and the live
+> value matches a traced aggregate register (IR 4/5/81/82/83/97/101-104) by equality,
+> max/min or sum; "low" means magnitude only. The capture has two **identical-model**
+> packs, so "sum" and "2 × one pack" cannot be told apart for the limit/capacity rows.
+
+### Summary (for downstream register maps)
+
+Registers for the pack at base `B` = 5000 + 30·slot (shown for slot 0).
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| IR 5000-5001 | PP_S0_W0/W1 | (unknown) | — | 1 | 0 | no | low (0 live) | firmware trace |
+| IR 5002 | PP_S0_W2 | pack status/flags | bitfield | 1 | 0 | no | low | firmware trace |
+| IR 5003 | PP_S0_W3 | pack capacity (prob.) | Ah | 1 | 0 | no | low (sum matches IR 97) | firmware trace |
+| IR 5004 | PP_S1_W0 | charge-voltage reference | V | 0.1 | 1 | no | medium (= IR 83) | firmware trace |
+| IR 5005 | PP_S1_W1 | charge-current limit (prob.) | A | 0.1 | 1 | no | low (sum matches IR 81) | firmware trace |
+| IR 5006 | PP_S1_W2 | discharge-current limit (prob.) | A | 0.1 | 1 | no | low (sum matches IR 82) | firmware trace |
+| IR 5007 | PP_S1_W3 | (limit, unpinned) | — | — | — | no | low | firmware trace |
+| IR 5008 | PP_S2_W0 | pack voltage | V | 0.01 | 2 | no | medium (≈ IR 4 ×10) | firmware trace |
+| IR 5009 | PP_S2_W1 | pack current (s16) | A | 0.1 (prob.) | 1 | no | low (0 live, idle) | firmware trace |
+| IR 5010 | PP_S2_W2 | SOC (lo byte) / SOH (hi byte) | % | 1 | 0 | no | medium (= IR 5) | firmware trace |
+| IR 5011 | PP_S2_W3 | cycle count (prob.) | count | 1 | 0 | no | medium (max = IR 106) | firmware trace |
+| IR 5012 | PP_S3_W0 | max cell temperature | °C | 0.1 | 1 | no | medium (max = IR 103) | firmware trace |
+| IR 5013 | PP_S3_W1 | min cell temperature | °C | 0.1 | 1 | no | medium (min = IR 104) | firmware trace |
+| IR 5014 | PP_S3_W2 | max cell voltage | V | 0.001 | 3 | no | medium (max = IR 101) | firmware trace |
+| IR 5015 | PP_S3_W3 | min cell voltage | V | 0.001 | 3 | no | medium (min = IR 102) | firmware trace |
+| IR 5016 | PP_S4_W0 | status/flags | — | 1 | 0 | no | low | firmware trace |
+| IR 5017 | PP_S4_W1 | firmware/version | — | 1 | 0 | no | low | firmware trace |
+| IR 5018 | PP_S4_W2 | version/protocol | — | 1 | 0 | no | low | firmware trace |
+| IR 5019-5026 | PP_S5/S6 | ASCII pack id (2 chars/reg, low byte first) | text | — | — | no | medium (live string) | firmware trace |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI | 12000XP manual | firmware trace / live | rating |
+|---|---|---|---|---|---|---|
+| addressing | 5000 + 30·slot + field, 27 u16 per pack | silent | silent | silent | getter `sub_08020cc0`; live packs at 5000 and 5030, 5060+ zero, IR 96 = 2 | high for structure (static + harness + live agree), no document |
+| PP_S1_W0 (5004) | unit / scale | — | — | — | live 560 / 560 = IR 83 560 (0.1 V, very high in [IR081_106](IR081_106-BMS.md)) | medium |
+| PP_S2_W0 (5008) | unit / scale | — | — | — | live 5430 / 5429 vs IR 4 = 542 (0.1 V) → 0.01 V | medium |
+| PP_S2_W1 (5009) | unit / sign | — | — | — | live 0 / 0 at idle; aggregate IR 98 also 0 — scale and sign not exercised | low |
+| PP_S2_W2 (5010) | packing | — | — | — | live `0x6464` = 100 % / 100 %, IR 5 = 100 % SOC & SOH | medium |
+| PP_S2_W3 (5011) | meaning | — | — | — | live 9 / 8; IR 106 = 9 = max of the two | medium |
+| PP_S3_W0/W1 (5012/5013) | unit / scale | — | — | — | live 80 & 70 / 60 & 60; IR 103 = 80 = max, IR 104 = 60 = min (0.1 °C, very high on the aggregate) | medium (sign not exercised) |
+| PP_S3_W2/W3 (5014/5015) | unit / scale | — | — | — | live 3402-3403 & 3376-3377 / 3399-3400 & 3379-3380; IR 101 / 102 track the max / min | medium |
+| PP_S0_W3 (5003) | meaning | — | — | — | live 280 / 280; IR 97 = 560 Ah = sum; packs are a 280 Ah model | low (arithmetic only) |
+| PP_S1_W1 / W2 (5005 / 5006) | meaning | — | — | — | live 200 / 200 and 2000 / 2000; IR 81 = 400, IR 82 = 4000 = sums | low (arithmetic only) |
+| PP_S1_W3 (5007) | meaning | — | — | — | live 450 / 450; no aggregate match (IR 84 = 0) | low |
+| PP_S5/S6 (5019-5026) | encoding | — | — | — | live LE byte pairs spelling the pack name, last char in 5025 (`'1'`/`'2'`); 5026 = 0 / `0x0100` | medium for "ASCII id"; low for 5026 |
+
+### Trace evidence
+
+- **Modbus end:** getter `sub_08020cc0` serves 5000-5126 from the per-pack array `0x2000691c` (stride `0x36`), gated by presence bitmask `0x2000a770` and page count `0x2000a8ae` ([`perpack_map.h`](../../../include/inv/perpack_map.h)). (`tools/ramxref.py` finds no literal reference to `0x2000691c`/`0x2000a770`; the array is reached through a computed base.)
+- **Fill path:** CAN `0x4xx` → parser `sub_080205d4` (straight byte copy) — proven with synthetic frames in the harness (`test_per_pack_telemetry_reaches_modbus`).
+- **HMI end:** none — no Data-menu table row sources this array, so no field can be HMI-traced.
+- **Live:** steady-state capture, 73 polls of the 5000 window; values above are the modal ones.
+
+### Terminology / discrepancies
+
+- **Corrected meanings this pass:** field 3 was "charge-current limit, prob."; its value (280) matches the pack capacity and sums to IR 97. Field 5 was "discharge-current limit, prob."; it sums to IR 81 (charge limit). Field 6 was an unnamed limit; it sums to IR 82 (discharge limit). These are arithmetic matches on two identical packs, so still "prob."
+- Field 26 was described as "u8, hi 0"; pack 1 reads `0x0100` live, so the high byte is not always 0.
+- Field 16 reads `0x0103` / `0x0202` on pack 0 (alternating) and 0 on pack 1 — per-pack status, meaning unknown.
+- The structural names (`PP_S<subtype>_W<word>`) are ours; there is no vendor name for any field.
 
 ## Test coverage
 

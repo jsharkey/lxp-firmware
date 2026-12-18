@@ -13,9 +13,35 @@
 ([`docs/33`](../../33-usart2-telemetry-bank.md)). Half-bus voltage is a separate
 register — [`IR120-VBusP`](IR120-VBusP.md).
 
-## On the LCD (EG4 12000XP manual)
+## Provenance & confidence
 
-DATA MENU **Other tab**: `Vbus1` = voltage of BUS1, `Vbus2` = voltage of BUS2.
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| IR 38 | Vbus1 | DC bus 1 voltage | V | 0.1 | 1 | yes | very high | HMI trace |
+| IR 39 | Vbus2 | DC bus 2 voltage | V | 0.1 | 1 | yes | very high | HMI trace |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| Vbus1 (IR 38) | name | `Vbus1`, Bus 1 voltage (protocol p.9) | `Vbus1:` Data › Other, row 5 left | `Vbus1` = BUS1 voltage (p.51, Fig 14.13) | very high |
+|  | unit / scale | 0.1 V, 0-65535 | 0.1 V, 1 dp (`380.1V`, fmt 0) | V (no example value) | very high |
+| Vbus2 (IR 39) | name | `Vbus2`, Bus 2 voltage (protocol p.9) | `Vbus2:` Data › Other, row 5 right | `Vbus2` = BUS2 voltage (p.51, Fig 14.13) | very high |
+|  | unit / scale | 0.1 V | 0.1 V, 1 dp (`390.2V`) | V | very high |
+
+### Trace evidence
+
+- **Modbus end:** IR getter `sub_0801deec` cases 38/39 read `0x2000ce6a` / `0x2000ce6c` (u16, `BANK+0x0e`/`+0x10`), raw copies (probe `0x1234 → 0x1234`).
+- **HMI end:** Other-tab filler `sub_0800e60a` copies `BANK+0x0e`/`+0x10` raw into rows `Vbus1:`/`Vbus2:` (fmt 0 = 0.1 V).
+- **Render check:** seeded `0x2000ce6a=3801`, `0x2000ce6c=3902`, `0x2000ce6e=1203`, `0x2000ce70=1104` (with `--reseed`) → Data › Other shows `Vbus1: 380.1V`, `Vbus2: 390.2V`, `VbusP: 120.3V`, `VbusN: 110.4V`.
+
+### Terminology / discrepancies
+
+- None of substance: all three sources use `Vbus1`/`Vbus2`. Which physical bus (e.g. the two DC-link capacitor banks or the two DC/DC stages) "1" and "2" denote is not stated by any source.
 
 ## Test coverage
 

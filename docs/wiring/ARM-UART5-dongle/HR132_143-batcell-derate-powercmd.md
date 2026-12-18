@@ -1,31 +1,86 @@
-# HR 132-143 — BatCell limits / derate / high-res power commands
+# HR 132-143 — BatCell params / under-frequency derate / 0.1 % power commands
 
 > **Dongle Modbus**, holding register (func `0x03`/`0x06`). Authoritative. See the [index](registers.md). Spec-only (`idx`) group documented under T26.
 
-| reg | name | note |
-|---|---|---|
-| HR 132-134 | BatCell limits | per-cell voltage limits / derate |
-| HR 135-136 | derate params | |
-| HR 137 | SpecLoadCompensate | special-load compensation |
-| HR 138-143 | *PowerPercentCMD (0.1 %) | high-res variants of HR 60 / 64-66 / 74 / 82 |
+| reg | name (PDF) | unit | 12000XP (07 image) |
+|---|---|---|---|
+| HR 132 | BatCellVoltLow / BatCellVoltHigh (two fields) | 0.1 V each | not served (reads 0) |
+| HR 133 | BatCellSerialNum / BatCellParaNum (two fields) | count | **served** from `0x2000cdd8` (low halfword); boot 271 = `0x010F` |
+| HR 134 | UVFDerateStartPoint | 0.01 Hz | not served |
+| HR 135 | UVFDerateEndPoint | 0.01 Hz | not served |
+| HR 136 | OVFDerateRatio | %Pm/Hz | not served |
+| HR 137 | SpecLoadCompensate | W | not served |
+| HR 138 | ChargePowerPercentCMD | 0.1 % | not served |
+| HR 139 | DischgPowerPercentCMD | 0.1 % | not served |
+| HR 140 | ACChgPowerCMD | 0.1 % | not served |
+| HR 141 | ChgFirstPowerCMD | 0.1 % | not served |
+| HR 142 | ForcedDischgPowerCMD | 0.1 % | not served |
+| HR 143 | ActivePowerPercentCMD | 0.1 % | not served |
 
-Two sub-groups: **HR 132-137** are battery-cell limit / derate / special-load
-compensation settings, and **HR 138-143** are the **0.1 %-resolution** variants of the
-active/reactive power-percent commands already exposed at coarser resolution on
-HR 60 (ActivePowerPercentCMD) and HR 64-66 / 74 / 82 — i.e. finer-grained duplicates
-of the packed power-command block (`settings_map.h` slot 5).
+**Corrected (this pass), against the protocol PDF p.22-23:** HR 132-133 are
+battery-cell parameters (cell voltage low/high limits; cells in series/parallel), HR
+134-136 are the **under-frequency** derate start/end and a derate slope, HR 137 is the
+special-load compensation cap, and HR 138-143 are **0.1 %-resolution power commands**
+named charge, discharge, AC-charge, charge-first, forced-discharge and active power —
+the earlier "hi-res variants of HR 60 / 64-66 / 74 / 82" mapping is our inference from
+the names, not stated by the PDF, and is unverifiable on this image because the getter
+serves none of 138-143.
 
 ## Classification / provenance
 
-- **HR 133** shows **"known-diff: no HR default"** in the T23 sweep
-  ([`regsweep_expected.py`](../../../tests/regsweep_expected.py)) — a factory-provisioned
-  default vs ours booting `0` (settings-defaults gap, T03/T12).
-- **HR 132, 134-137** read `0` on both images at bare boot (T23 **match** bucket) —
-  default-off cell-limit / derate settings.
-- **HR 138-143 (hi-res PowerPercentCMD)** are **command** registers (the 0.1 %
-  variants of the slot-5 power commands), idle `0` on both; they mirror the coarse
-  commands at HR 60 / 64-66 / 74 / 82 (see [`HR145-OutputPrioConfig`](HR145-OutputPrioConfig.md)
-  and the packed power-command block in [`settings_map.h`](../../../include/inv/settings_map.h)).
+- **HR 133** is the only register in this block the 07 image implements. The getter
+  returns the low 16 bits of the word at `0x2000cdd8` (struct base `0x2000cd5c` `+0x7c`);
+  the high 16 bits of that word are served as HR 176. Factory boot 271 = `0x010F`
+  is consistent with low byte = 15 cells in series, high byte = 1 in parallel, but the
+  byte assignment is not stated by the PDF and no HMI field shows it. It is the T23
+  **"known-diff: no HR default"** ([`regsweep_expected.py`](../../../tests/regsweep_expected.py)) — ours boots `0`.
+- **HR 132, 134-143**: the getter reads no RAM (`reads=[]`) — constant 0 on the factory
+  (**corrected:** not "default-off settings" / "idle commands"; there is no backing field).
+
+## Provenance & confidence
+
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| HR 132 (byte order unstated) | BatCellVoltLow | Battery cell voltage lower limit | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 132 (byte order unstated) | BatCellVoltHigh | Battery cell voltage upper limit | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 133 low byte (inferred) | BatCellSerialNum | Battery cells in series | — | 1 | 0 | no | low (served; meaning + byte split from PDF and boot value only) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 133 high byte (inferred) | BatCellParaNum | Battery cells in parallel | — | 1 | 0 | no | low (as above) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 134 | UVFDerateStartPoint | Under-frequency derate start | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 135 | UVFDerateEndPoint | Under-frequency derate end | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 136 | OVFDerateRatio | Frequency derate slope | %Pm/Hz | 1 | 0 | no | low (not served; PDF name/description disagree) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 137 | SpecLoadCompensate | Special-load compensation max | W | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 138 | ChargePowerPercentCMD | Charge power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 139 | DischgPowerPercentCMD | Discharge power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 140 | ACChgPowerCMD | AC-charge power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 141 | ChgFirstPowerCMD | Charge-first power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 142 | ForcedDischgPowerCMD | Forced-discharge power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 143 | ActivePowerPercentCMD | Active power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| BatCellVoltLow/High (HR 132) | all | two fields under one register, 0.1 V, 0-200 each (protocol p.22) | no field; getter `reads=[]` | not mentioned | low |
+| BatCellSerialNum/ParaNum (HR 133) | name / unit | two fields, count, 0-200 each (p.23) | no HMI field; getter serves `0x2000cdd8` bits 0-15 | not mentioned | low |
+|  | default | — | factory boot `0x010F` (15 / 1 if low byte = series) | — | low |
+| UVFDerate Start/End (HR 134-135) | all | 0.01 Hz, 4500-5000 (p.23) | getter `reads=[]` | not mentioned | low |
+| OVFDerateRatio (HR 136) | all | `%Pm/Hz`, 1-100; name says over-frequency, description says under-frequency (p.23) | getter `reads=[]` | not mentioned | low |
+| SpecLoadCompensate (HR 137) | all | W, 0-65535 (p.23) | getter `reads=[]` | not mentioned | low |
+| *PowerCMD (HR 138-143) | all | 0.1 %, 0-1000 each (p.23) | getter `reads=[]` | not mentioned | low |
+
+### Trace evidence
+
+- **Modbus end:** HR getter `sub_0801d48c` @0x0801dc12 (HR 133): `ldr [0x2000cd5c+0x7c]`, keeps bits 8-31, ORs the low byte, returns u16 → the low halfword of `0x2000cdd8`. HR 176's case @0x0801dce0 returns the same word `>> 16`. All other registers in 132-143 read no RAM.
+- **HMI end:** none. The HMI functions that write `0x2000cdd8` (`sub_080085e0`, `sub_0800a898`) only touch bits 16-31 (HR 176's half).
+
+### Terminology / discrepancies
+
+- HR 136 `OVFDerateRatio` is described by the PDF as an *under*-frequency slope while sitting between the UVF start/end points — unresolved PDF inconsistency.
+- The PDF lists two fields each for HR 132 and HR 133 without stating which is the low byte.
 
 ## Test coverage
 

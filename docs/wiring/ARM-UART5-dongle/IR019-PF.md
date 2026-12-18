@@ -14,6 +14,32 @@
 **The USART2 bank** (`BANK+0xaa`), relayed over USART2
 ([`docs/33`](../../33-usart2-telemetry-bank.md)).
 
+## Provenance & confidence
+
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| IR 19 | PF | Power factor (encoded: 0-1000 = x/1000, 1000-2000 = (1000-x)/1000) | — | 0.001 | 3 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| PF (IR 19) | name | `PF`, power factor (protocol p.8) | not rendered on any screen | not mentioned | medium (firmware trace + PDF) |
+|  | unit / scale / encoding | 0.001, 0-2000, two-range sign encoding (protocol p.8) | getter serves the bank word raw (probe `0x1234 → 0x1234`) — the encoding is the safety CPU's, untouched by the ARM | — | low for the encoding (PDF only; the decode is not exercised anywhere in the ARM) |
+
+### Trace evidence
+
+- **Modbus end:** IR getter `sub_0801deec` case 19 (`0x0801e5d2`): `ldrh [0x2000ce5c+0xaa]` (`0x2000cf06`), raw.
+- **HMI end:** none — no Data-menu row reads `0x2000cf06`.
+
+### Terminology / discrepancies
+
+- PDF-only field. Clients must decode the two ranges themselves; the HMI never shows PF.
+
 ## Test coverage
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._

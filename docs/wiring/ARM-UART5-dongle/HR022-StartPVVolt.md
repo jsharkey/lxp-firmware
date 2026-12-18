@@ -14,6 +14,46 @@ over USART3 ([`docs/08`](../../08-arm-dsp-config-protocol.md)/[`docs/10`](../../
 [`docs/wiring/ARM-USART3`](../../wiring/ARM-USART3-DSP/README.md)); the ARM does not act on it
 itself. **Open:** exact byte offset in the DSP config block.
 
+> **Correction (ceaa-07xx trace):** on the 07 image HR 22 has **no RAM behind it** —
+> the holding getter serves a constant (`65`) and every func-`0x06` write is
+> rejected with exception 2 (Q7/Q11). So the "persisted and pushed to the DSP"
+> description above is the *protocol's* intent; on this image nothing is stored
+> or forwarded via HR 22. Whether the DSP has a PV-start threshold of its own
+> (fed some other way) is not traced.
+
+## Provenance & confidence
+
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| HR 22 | StartPVVolt | PV start voltage | V | 0.1 | 1 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+
+Not served on the 12000XP: **reads constant 65 on ceaa-07xx** (not a voltage) and
+is not writable. A downstream map should mark it unsupported / read-only-ignored
+for this model.
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| StartPVVolt (HR 22) | name | `StartPVVolt`, PV working start voltage (protocol p.15) | no screen; no HMI string for it in `reference/strings_xref.csv` | no setting; spec table gives a fixed "min. startup voltage" of 100 VDC (p.4) — a product spec, not a register link | low |
+|  | unit / scale | 0.1 V | — | VDC (spec only) | low |
+|  | range / default | 900-5000 | — | — | low (factory: constant `65`, writes → exception 2) |
+
+### Trace evidence
+
+- **Modbus end:** holding getter `sub_0801d48c` case 22 reads no RAM (`reads=[]`) and returns a constant `65` (`0x0041`), regardless of probe (`/home/user/trace/hr_ram.txt`). Black-box T24 sweep: writes of 899/900/5000/5001 all `reject:2` ([`wrsem_expected.py`](../../../tests/wrsem_expected.py), [docs/31 Q7/Q11](../../31-factory-quirks.md)).
+- **HMI end:** none — no Settings or Data field, no label string.
+- **Render check:** not applicable (nothing to render).
+
+### Terminology / discrepancies
+
+- The manual's 100 VDC "min. startup voltage" (p.4) is the same concept the PDF register would configure (≈ raw `1000` at 0.1 V, inside the PDF range), but nothing ties it to HR 22 on this image.
+- PDF says writable 900-5000; factory says not implemented (exception 2). Ours implements it — intentional divergence (Q7).
+
 ## Test coverage
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._

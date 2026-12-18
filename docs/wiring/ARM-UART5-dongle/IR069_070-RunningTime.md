@@ -14,6 +14,36 @@
 [`HR011-ResetSetting`](HR011-ResetSetting.md)). 32-bit value uses the
 dongle's word+byte-swapped encoding.
 
+## Provenance & confidence
+
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| IR 69 | RunningTime L | Running time (low word of u32) | s | 1 | 0 | no | medium (firmware trace + PDF; no HMI/manual counterpart) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 70 | RunningTime H | Running time (high word of u32) | s | 1 | 0 | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| RunningTime (IR 69/70) | name | `RunningTime L` / `RunningTime H`, "runtime" (protocol p.10) | no Data-menu row reads it | not mentioned | medium |
+|  | unit / scale | second | — | — | medium (firmware: +1 per counter step, see below) |
+|  | semantics | none given | — | — | medium (firmware: counts only while State ≥ 3) |
+
+### Trace evidence
+
+- **Modbus end:** IR getter `sub_0801deec` cases 69/70 both read the u32 at `0x2000c962` (`0x2000c95c+6`): IR 69 = low half, IR 70 = high half (probe `0x00001234` → IR 69 `0x1234`, IR 70 `0x0000`).
+- **Writer:** periodic task `sub_080365b0` — when `IR_STATE` (`0x2000d184`) ≥ 3, a divide-by-2 prescaler (`0x2000dbcd`) increments `0x2000c962` (and a companion u32 at `0x2000c96a`) every second call. So the counter does not run in Standby (0), Fault (1) or Programming (2). The 1 s step relies on that task's period (2 Hz), which the existing T07 test pins rather than this static read.
+- **Clear:** `sub_08013590` zeroes `0x2000c962` together with the energy totals — the HR 11 energy/run-time reset.
+- **HMI end:** none; not rendered.
+
+### Terminology / discrepancies
+
+- None: only the PDF names this field. Note the state-gating comparison is numeric (`State ≥ 3`), so every operating mode ≥ `0x04` counts — "running time" means time in any non-standby, non-fault mode, not grid-connected time.
+
 ## Test coverage
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._

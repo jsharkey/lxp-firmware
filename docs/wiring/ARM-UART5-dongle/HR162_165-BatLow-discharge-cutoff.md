@@ -1,59 +1,107 @@
-# HR 162-165 — battery-undervoltage (discharge) cut-off + recovery
+# HR 162-165 — battery-low *warning* points (BatLow) + warning recovery (BatLowBack)
 
 > **Dongle Modbus**, holding register (func `0x03`/`0x06`). Authoritative. See the [index](registers.md).
 
-| reg | name | unit | spec range | factory dongle |
-|---|---|---|---|---|
-| HR 162 | BatLowVoltage | 0.1 V | 400-500 | **writable, 420-560** |
-| HR 163 | BatLowBackVoltage | 0.1 V | 420-520 | **not writable (exc 2)** |
-| HR 164 | BatLowSOC | % | 0-90 | **writable, 15-100** |
-| HR 165 | BatLowBackSOC | % | 20-100 | **not writable (exc 2)** |
+| reg | name | HMI label | unit | spec range | factory (HMI + dongle) |
+|---|---|---|---|---|---|
+| HR 162 | BatLowVoltage | `Battery Warning Volt:` | 0.1 V | 400-500 | **writable, `max(400, HR 100)`..560** (= 420-560 at defaults) |
+| HR 163 | BatLowBackVoltage | — | 0.1 V | 420-520 | **not served (reads 0), not writable (exc 2)** |
+| HR 164 | BatLowSOC | `Battery Warning SOC :` | % | 0-90 | **writable, `HR 125`..100** (= 15-100 at defaults) |
+| HR 165 | BatLowBackSOC | — | % | 20-100 | **not served (reads 0), not writable (exc 2)** |
 
-These are the **battery-undervoltage (discharge) cut-off** points (`BatLow*`) and
-their **recovery / resume** points (`BatLowBack*`) — the register backing for the
-07-series changelog item **#6/#7 "Configurable Discharge Resume SOC (+5 % / +2 V)"**
-([`docs/11`](../../11-12000xp-revisions.md), T17). The device stops battery discharge
-when the battery falls to the cut-off (`BatLow`) and resumes once it recovers to the
-higher recovery point (`BatLowBack`) — a deadband, the discharge sibling of the
-generator-charge hysteresis in [`HR194_198`](HR194_198-generator-charge.md). Which
-pair is active is selected by **DischgCtrlType** (HR 120 bits 4-5: 0 by voltage, 1 by
-SOC, 2 both — see [`HR120`](HR120-SysEnable.md)), per the EG4 spec ("DisChgCtrl selects
-according to voltage or SOC or both").
+**Corrected (this pass):** HR 162/164 are the **battery-low *warning*** points, not the
+discharge cut-off. The protocol PDF calls them the "battery undervoltage alarm point"
+(p.24), and the factory HMI edits exactly these RAM fields under `Battery Warning
+Volt` / `Battery Warning SOC` (rendered, see Provenance). The discharge **cut-off**
+points are HR 100 (`Discharge Cut-off Volt`) and HR 125 (`Discharge Cut-off SOC`,
+off-grid); the on-grid floors are HR 169 (`On Grid EOD Volt`) and HR 105 (`On Grid EOD
+SOC`). Which family (Volt or SOC) is shown/used is chosen by **DischgCtrlType** (HR 120
+bits 4-5: 0 voltage, 1 SOC, 2 both — see [`HR120`](HR120-SysEnable.md)).
+
+The 07-series changelog item **#6/#7 "Configurable Discharge Resume SOC (+5 % / +2 V)"**
+([`docs/11`](../../11-12000xp-revisions.md), T17) was previously linked here to HR
+163/165. That link is **disproven**: the HMI's `Recovery Threshold SOC` / `Recovery
+Threshold Volt` rows edit bytes `0x2000cdc9` / `0x2000cdc8` of a different config struct
+(base `0x2000cd5c`), which `reg_ram_trace` shows served by **HR 253 / HR 254**, while
+HR 163/165's getter reads no RAM at all.
 
 ## Side-effects of writing
 
-The two **cut-off** registers are dongle-writable and land in the ARM settings struct
+The two warning registers are dongle-writable and land in the ARM settings struct
 (`0x2000c85c`): **HR 162 → settings `+0x7e`** (u16), **HR 164 → settings `+0x86`**
-(u16). Pinned black-box by writing over the dongle and reading the struct back (T17).
+(u8 on the wire as u16). Pinned black-box by writing over the dongle and reading the
+struct back (T17), and statically in the write handler `sub_0801f596`.
 
 ### The dongle rejects the two *recovery* registers (T17)
 
 On the canonical 07 image (`ceaa-07xx_vE_260214`), a `0x06` write to **HR 163** or
 **HR 165** is answered with **exception 2 (ILLEGAL_ADDRESS) for every value** — tested
 across the whole spec range and across all four DischgCtrlType modes (0/1/2/3), none
-of which opens them. So the *configurable discharge-resume thresholds are HMI-only on
-this firmware's dongle*; only the cut-off points (162/164) can be set over Modbus.
-Their cut-off siblings answer normally, so this is a per-register property of the
-write dispatch, not a dead block. (Raw reply: `… func|0x80 … reg 0x00a3/0x00a5 02`.)
+of which opens them. Their reads also return a constant 0 (`reads=[]`). So on this
+firmware the BatLowBack pair is simply **not implemented**; the HMI's recovery
+thresholds live elsewhere (HR 253/254, above). (Raw reply: `… func|0x80 … reg 0x00a3/0x00a5 02`.)
 
-### Factory dongle bounds ≠ the published spec
+### Factory bounds are cross-field, not fixed
 
-Black-box boundary sweep (fresh boot per value, T17): **HR 162** accepts `[420, 560]`
-(0.1 V) — rejecting the spec's low end (400-419) and accepting above the spec's 500 up
-to 560; **HR 164** accepts `[15, 100]` (%). Out-of-range writes draw exception 3
-(ILLEGAL_VALUE), like every other ranged register. These are the *enforced* bounds, as
-with the several other spec-vs-actual gaps catalogued in
-[`docs/31`](../../31-factory-quirks.md) Q6/Q11 (and the write handler confirmed HR
-158-161 against their spec in the same sweep, so the numbering is anchored).
+The black-box sweep (fresh boot per value, T17) found **HR 162** accepting `[420, 560]`
+and **HR 164** `[15, 100]`. The write handler shows why: the lower bounds are the
+*current values of the cut-off siblings* — HR 162 must be `≥ HR 100` (default 420) and
+`≥ 400`, `≤ 560`; HR 164 must be `≥ HR 125` (default 15) and `≤ 100`. The HMI editors
+apply the same rule (min `max(40.0 V, HR 100)`, max 56.0 V; min `HR 125`, max 100 %).
+So the T17 bounds are the defaults-state instance of a dynamic rule: with a different
+HR 100 / HR 125 the accepted window moves. (Out-of-range → exception 3.)
 
 **Not yet pinned (hand-off):** whether HR 162/164 persist to the config flash (and at
-what slot offset), and the ARM discharge-resume *control* path that consumes them (it
-runs in the RTOS main loop, not reachable by injecting a dongle write — the same limit
-the relay/gate RE hit, [`docs/19`](../../19-gpio-test-harness.md)). The discharge
-voltage/SOC hysteresis *mechanism* is already reimplemented generically in
+what slot offset), and the ARM warning/alarm path that consumes them (it runs in the
+RTOS main loop, not reachable by injecting a dongle write — the same limit the
+relay/gate RE hit, [`docs/19`](../../19-gpio-test-harness.md)). The discharge
+voltage/SOC hysteresis *mechanism* is reimplemented generically in
 [`src/sched/dischg_gate.c`](../../../src/sched/dischg_gate.c) (T15,
-[`docs/41`](../../41-charge-discharge-schedule-gates.md)); wiring these specific HRs
-into it as the resume (start) / cut-off (stop) thresholds is the remaining step.
+[`docs/41`](../../41-charge-discharge-schedule-gates.md)); its cut-off thresholds should
+come from HR 100/125/105/169 and its resume deltas from HR 253/254, not from these
+registers.
+
+## Provenance & confidence
+
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| HR 162 | BatLowVoltage | Battery low-warning voltage | V | 0.1 | 1 | yes | very high (range: conflict) | HMI trace |
+| HR 163 | BatLowBackVoltage | Battery low-warning recovery voltage | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 164 | BatLowSOC | Battery low-warning SOC | % | 1 | 0 | yes | very high (range: conflict) | HMI trace |
+| HR 165 | BatLowBackSOC | Battery low-warning recovery SOC | % | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| BatLowVoltage (HR 162) | name | `BatLowVoltage`, battery undervoltage alarm point, valid with DisChgCtrl = voltage or both (protocol p.24) | `Battery Warning Volt:` Settings › DisCharge p1/3 row 3 (Discharge Control = Use Vol) | `Battery Warning Volt` — low-battery warning shown at this voltage (p.58, Fig 14.26; p.70 §16.4) | very high |
+|  | unit / scale | 0.1 V | 0.1 V, 1 dp (seed 457 → `45.7V`) | V, 1 dp (`44.0V`) | very high |
+|  | range | 400-500 | editor `sub_08009edc`: min `max(400, HR 100)`, max 560; Modbus write identical | 40-56 V | conflict (PDF max 50.0 V vs HMI/manual 56.0 V; min is dynamic) |
+|  | default | — | getter boot 440 | 44.0 V (p.58) | high |
+| BatLowBackVoltage (HR 163) | all | `BatLowBackVoltage`, alarm recovery point, 0.1 V, 420-520 (p.24) | no HMI field; getter `reads=[]` (constant 0), writes exc 2 | not mentioned | low |
+| BatLowSOC (HR 164) | name | `BatLowSOC`, battery undervoltage alarm point, valid with DisChgCtrl = SOC or both (p.24) | `Battery Warning SOC :` DisCharge p1/3 row 3 (Use SOC) | `Battery Warning SOC` — low-battery warning at this SOC (p.70 §16.4) | very high |
+|  | unit / scale | %, 1 | integer % (seed 23 → `23%`) | % | very high |
+|  | range | 0-90 | editor `sub_08009f1c`: min `HR 125`, max 100; Modbus write identical | 0-90 % (p.70) | conflict (PDF + manual max 90 vs firmware 100; min is dynamic) |
+|  | default | — | 20 % (unseeded render; getter boot 20) | not stated | medium |
+| BatLowBackSOC (HR 165) | all | `BatLowBackSOC`, alarm recovery point, %, 20-100 (p.24) | no HMI field; getter `reads=[]` (constant 0), writes exc 2 | not mentioned | low |
+
+### Trace evidence
+
+- **Modbus end:** HR getter `sub_0801d48c`: HR 162 reads `0x2000c8da` (`+0x7e`, u16, raw); HR 164 reads `0x2000c8e2` (`+0x86`, u8, raw); HR 163 / 165 read no RAM.
+- **Write end:** `sub_0801f596` @0x080213d2 (HR 162: `≥ +0x82`, `≥ 400`, `≤ 560`) and @0x0802141c (HR 164: `≥ +0x88`, `≤ 100`).
+- **HMI end:** editors `sub_08009edc` (u16 cursor `0x2000d8b8` → `0x2000c8da`, menu object `0x20000ef0` = `Battery Warning Volt:`) and `sub_08009f1c` (u8 cursor `0x2000d8b4` → `0x2000c8e2`, object `0x20000f0c` = `Battery Warning SOC :`); labels assigned in `sub_08005830`.
+- **Render checks:** Use SOC (HR 120 low byte `0x90`): seeded `0x2000c8e2 = 23` → `Battery Warning SOC : 23%`. Use Volt (seeded `0x2000c88f = 0x80`): `0x2000c8da = 457` → `Battery Warning Volt: 45.7V`.
+- **Recovery rows (not HR 163/165):** editors `sub_0800a370` (`Recovery Threshold SOC`, byte 1 of word `0x2000cdc8`, range 2-100) and `sub_0800a3c4` (`Recovery Threshold Volt`, byte 0, raw 10-250 at 0.1 V). Seeded `0x2000cdc9 = 7` → `7%`; `0x2000cdc8 = 27` → `2.7V`. Unseeded default `10%`. `reg_ram_trace`: HR 253 reads `0x2000cdc8` (probe → byte 1, boot 10), HR 254 reads `0x2000cdc8/1` (boot 30 = 3.0 V).
+
+### Terminology / discrepancies
+
+- PDF "undervoltage **alarm** point" vs HMI/manual **Battery Warning** Volt/SOC — same setting. This file and the `registers.md` index previously called these "discharge cut-off"; that is HR 100 / HR 125.
+- Manual §16.4 describes off-grid cut-off resume as "force-charge, restore after +5 %" (SOC) and "+2 V" (volt); on the 07 image those deltas are the HMI's Recovery Threshold SOC/Volt (HR 253/254, default 10 % / 3.0 V by getter boot), not the PDF's BatLowBack pair.
+- A render with DischgCtrlType = 2 ("both") did not show a usable DisCharge page in the harness (header DisCharge, body of the Other tab), so the HMI text for value 2 is unproven.
 
 ## Test coverage
 

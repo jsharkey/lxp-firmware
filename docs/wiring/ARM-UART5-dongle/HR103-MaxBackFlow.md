@@ -4,13 +4,43 @@
 
 | reg | name | unit | note |
 |---|---|---|---|
-| HR 103 | MaxBackFlow | % | feed-in grid power set |
+| HR 103 | MaxBackFlow | 1 % | feed-in (export) power limit; HMI `Export Power Percent` |
 
 ## Side-effects of writing
 
 **Export/feed-in power cap** — persisted to config flash and pushed to the DSP
 (which limits export) in the config snapshot over USART3
 ([`docs/08`](../../08-arm-dsp-config-protocol.md)).
+
+## Provenance & confidence
+
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| HR 103 | MaxBackFlow | Export (feed-in) power percent | % | 1 | 0 | yes | medium (HMI + PDF; manual silent) | HMI trace |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| MaxBackFlow (HR 103) | name | `MaxBackFlow`, feed-in grid power set (protocol p.20) | `Export Power Percent:` Settings › Application p3/4 (Hybrid Setting), row 3 | not described: the manual's Application tab has no Hybrid Setting page (3 pages, p.54-55) | medium |
+|  | unit / scale | %, 0-100 | 1 %, 0 dp (`47%`); stored internally ×10 (0.1 %) | — | medium |
+|  | range | 0-100 | HMI editor 0-100; **Modbus write accepts 0-255** (stores value × 10) | — | conflict (PDF/HMI 100 max vs Modbus path 255; the HMI clamp is authoritative for valid use) |
+|  | interaction | — | clearing `Export to Grid` (HR 21 bit 15, same page) forces HR 103 to 0 | — | medium (firmware only) |
+
+### Trace evidence
+
+- **Storage:** u16 at `0x2000c8f8` (`0x2000c85c+0x9c`), in **0.1 %** (doc 23: HR 103 = 50 stores 500).
+- **Modbus end:** HR getter `sub_0801d48c` case 103 returns `+0x9c ÷ 10` (probe `0x1234 → 0x01d2`). Write path (`sub_0801f596`): value `< 0x100` → stored `× 10`, else exception 3.
+- **HMI end:** row drawer `sub_0800873a` shows `+0x9c ÷ 10` with limits 0-100; edit callback `sub_0800871a` stores `value × 10`. The `Export to Grid` editor `sub_080086c2` writes word bit 15 at `+0x13` (HR 21) and zeroes `+0x9c` when cleared.
+- **Render check:** seeded `+0x9c = 470` (with HR 21 bit 15 set) → p3 shows `Export to Grid: ✓`, `Export Power Percent: 47%`; the same RAM serves HR 103 = 47.
+
+### Terminology / discrepancies
+
+- PDF `MaxBackFlow` ("feed-in grid power") vs HMI `Export Power Percent`: same setting. The HMI page (Hybrid Setting: Hybrid Mode, Export to Grid, Export Power Percent, Grid CT Connection) is missing from the 12000XP manual's front-panel chapter, so the manual gives no third source.
 
 ## Test coverage
 

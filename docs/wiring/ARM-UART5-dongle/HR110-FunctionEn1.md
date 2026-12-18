@@ -19,9 +19,44 @@ persisted to config flash and pushed to the DSP in the config snapshot over USAR
 ([`docs/08`](../../08-arm-dsp-config-protocol.md)). The CT ratios affect how metering
 currents are scaled. (A further `uFunctionEn2` word is HR 179, index-only.)
 
-## On the LCD (EG4 12000XP manual)
+## Provenance & confidence
 
-SETTINGS → **Application tab**: `PV Grid Off` (**default Disable**) = `ubPVGridOffEn` (bit 0). `Battery Shared` (**default Disabled**) is the parallel battery-sharing enable.
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| HR 110 bit 0 | FunctionEn1.ubPVGridOffEn | PV grid-off (battery-less off-grid) enable | bool | — | — | yes | very high | HMI trace |
+| HR 110 bit 1 | FunctionEn1.ubFastZeroExport | Fast zero-export enable | bool | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 110 bit 2 | FunctionEn1.ubMicroGridEn | Micro-grid enable | bool | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 110 bit 3 | FunctionEn1.ubBatShared | Battery shared (parallel) enable | bool | — | — | yes | very high | HMI trace |
+| HR 110 bit 4 | FunctionEn1.ubChgLastEn | Charge-last enable | bool | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | CT sample ratio (0 = 1/1000, 1 = 1/3000) | enum | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 110 bits 12-13 | FunctionEn1.PVCTSampleRatio | PV CT sample ratio (0 = 1/1000, 1 = 1/3000) | enum | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| ubPVGridOffEn (bit 0) | name | `FunctionEn1.ubPVGridOffEn` (protocol p.20) | `PV Grid Off:` checkbox, Settings › Application p1/4, row 4 | `PV Grid Off` Disable/Enable (p.54, Fig 14.19); §16.2 (p.67) | very high |
+|  | values | 0 disable / 1 enable | unchecked / checked (rendered both) | Disable / Enable | very high |
+| ubBatShared (bit 3) | name | `FunctionEn1.ubBatShared` (protocol p.20) | `Battery Shared:` checkbox, Settings › Application p4/4, row 3 | `Battery Shared` Disabled/Enabled (p.55, Fig 14.21) | very high |
+|  | values | 0 disable / 1 enable | unchecked / checked (rendered both) | Disabled / Enabled (default Disabled) | very high |
+| bits 1, 2, 4, 5-6, 12-13 | all | as in the table at top (protocol p.20) | not on any 12000XP screen | not mentioned | low |
+
+### Trace evidence
+
+- **Storage:** HR 110 is the **upper half** of the 32-bit config word at `0x2000c86f` (`0x2000c85c+0x13`); the lower half is HR 21 FuncEn. So HR 110 bit *n* = word bit *n*+16 (raw u16 at `0x2000c871`, which is why `ramxref.py 0x2000c871` finds nothing — every access is a word access at `+0x13`).
+- **Modbus end:** HR getter `sub_0801d48c` case 110 returns `word(+0x13) >> 16` raw.
+- **HMI end:** `PV Grid Off` drawer `sub_08008790` / editor `sub_0800876a` read/`bfi` word bit 16; `Battery Shared` drawer `sub_0800ac14` / editor `sub_0800ab88` word bit 19.
+- **Render check:** toggling word bit 16 flips the p1 `PV Grid Off` checkbox; setting word bit 19 checks p4 `Battery Shared`.
+- **Side-effect from HR 112:** writing SetSystemType 1 or 3 sets bit 3, writing 0 clears it ([HR112](HR112-SetSystemType.md)). A region/grid-code default routine (`sub_08012f06`) also sets/clears bit 0.
+
+### Terminology / discrepancies
+
+- PDF `ubBatShared` = HMI/manual `Battery Shared`; PDF `ubPVGridOffEn` = `PV Grid Off`.
+- The cold-boot value has bit 0 set (`PV Grid Off` checked on the factory screen), though earlier notes gave the manual default as Disable. That is a cold-boot image default, not a commissioned unit.
 
 ## Test coverage
 

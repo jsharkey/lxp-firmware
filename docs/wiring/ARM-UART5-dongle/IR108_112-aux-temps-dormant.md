@@ -5,10 +5,11 @@
 | reg | name | unit | note |
 |---|---|---|---|
 | IR 108 | T1 | 0.1 °C | "12K BT" auxiliary temperature |
-| IR 109-112 | — | — | reserved / unassigned in the published map |
+| IR 109-112 | T2-T5 | 0.1 °C | named in the published map but marked reserved |
 
 The tail of the IR 81-112 **BMS block**. IR 108 is the spec's "T1 / 12K BT"
-auxiliary temperature; IR 109-112 are unassigned slots.
+auxiliary temperature; IR 109-112 are the spec's `T2`-`T5`, all marked reserved.
+(Earlier text called IR 109-112 unnamed; the protocol does name them, p.11.)
 
 ## Classification / provenance — dormant
 
@@ -16,11 +17,47 @@ auxiliary temperature; IR 109-112 are unassigned slots.
 T26). Booting the RTOS harness on the factory image and reading IR 104-120 returns
 `0` for IR 108-112, and feeding a USART2 safety frame does not move them (they are not
 in the safety-CPU getter sweep, [`docs/33`](../../33-usart2-telemetry-bank.md) /
-`SAFETY_TELEMETRY`). The BMS pack temperature the firmware *does* serve lands on IR 105
-(MaxCellT) / IR 67 (T_BAT), not here — in our firmware `IR_T1` (108) is referenced
-nowhere outside the register map, and the factory leaves it `0` as well. So IR 108-112
+`SAFETY_TELEMETRY`). The BMS pack temperatures the firmware *does* serve are the max/min cell
+temperatures on IR 103/104 (`0x2000c546`/`0x2000c548`, the same RAM as the HMI's
+`Tcellmax`/`Tcellmin` rows) — **not** IR 105 or IR 67 as an earlier version of this
+note said: the IR 105 getter reads the USART2 bank `+0x0c` ÷10 (no BMS writer), and
+IR 67 (Tbat) is a constant 0 on this image (getter `reads=[]`, see
+[`IR064_067-temperatures`](IR064_067-temperatures.md)). In our firmware `IR_T1` (108)
+is referenced nowhere outside the register map, and the factory leaves it `0` as well. So IR 108-112
 are **dormant placeholders** on this image (the "12K BT" sensor is not wired on the
 12000XP build); they are not a parity gap.
+
+## Provenance & confidence
+
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| IR 108 | T1 | 12K BT temperature (aux) | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 109 | T2 | reserved | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 110 | T3 | reserved | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 111 | T4 | reserved | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 112 | T5 | reserved | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| T1 (IR 108) | name | `T1`, "12K BT temperature" (protocol p.11) | no row reads it. **Not** the HMI's Data › Other `T1:` row — that one is IR 65 (see [`IR064_067`](IR064_067-temperatures.md)) | not mentioned (the manual's `T1` is the Other-tab I/O-board temperature = IR 65) | low |
+|  | unit / scale | 0.1 °C; not marked signed (no green background) | — (getter `reads=[]`, constant 0) | — | low |
+| T2-T5 (IR 109-112) | name | `T2`..`T5`, "reserved" (protocol p.11) | none | none | low |
+|  | unit / scale | 0.1 °C | — (`reads=[]`) | — | low |
+
+### Trace evidence
+
+- **Modbus end:** `tools/reg_ram_trace.py` — IR 108-112 read no RAM (`reads=[]`, probe `0x0000`): constants on this image.
+- **HMI end:** no Data-menu row sources these registers (the Other tab's hidden `T0:`/`T3:` rows also have no source, `src=[]`).
+
+### Terminology / discrepancies
+
+- **Name collision:** PDF IR 108-112 are named `T1`-`T5`, but the 12000XP HMI/manual `T1`/`T2` (Data › Other) are the radiator temperatures served on **IR 65/66**. A downstream map must not key "T1" to IR 108.
 
 ## Test coverage
 

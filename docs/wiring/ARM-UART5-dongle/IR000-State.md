@@ -6,7 +6,7 @@
 
 | reg | name | unit | range |
 |---|---|---|---|
-| IR 0 | State | — (bitmask) | see table |
+| IR 0 | State | — (enum code, u8 in a u16) | see table |
 
 ## Where the data comes from
 
@@ -14,8 +14,9 @@
 computes the real-time working-state byte; it hands it to the **safety CPU** over
 SCI-C, which relays it to the ARM in the USART2 telemetry frame at **`BANK+0`**
 (frame offset `+4`). The ARM's classifier `sub_0801a678` writes it to `IR_STATE`
-**verbatim** — a pure pass-through, no canonicalisation and no fault override
-(pinned on the 07 oracle, docs/39 T06b) — served to the dongle by the getter
+**verbatim in the normal case** — no canonicalisation and no fault override
+(pinned on the 07 oracle, docs/39 T06b) — *but see "Classifier exceptions" below:
+the disassembly shows two inputs besides `BANK+0` that can change the result* — served to the dongle by the getter
 `sub_0803289c`. The DSP itself encodes Fault (`0x01`) / Standby (`0x00`) into the
 mode byte, so the ARM does not re-derive the state; a relayed fault appears in the
 FaultCode ([`IR060_063`](IR060_063-FaultCode_WarningCode.md)), not here.
@@ -38,6 +39,24 @@ extended-status dwords (`+0x98`/`+0x9c`) and selects the ring's mode/colour — 
 running state shows the green pattern, a warning the yellow/amber one. Full chain
 (PD15 / TIM4-CH4 PWM+DMA serial LED) in [`docs/40`](../../40-led-ring.md).
 
+### Classifier exceptions (static trace of `sub_0801a678`, this pass)
+
+T06b fed only `BANK+0` with the secondary mode byte `BANK+0x01` (frame `+0d`) left at 0,
+so it saw a pass-through. The code also branches on `BANK+0x01` and on four
+update-progress flags (`0x2000bf24` `+0x0d..+0x10`, low 3 bits):
+
+| condition (checked in this order) | IR 0 written |
+|---|---|
+| `BANK+0 == 2` **or** `BANK+1 == 2` **or** any update flag set | `0x02` (Programming) |
+| `BANK+1 == 1` and `BANK+0 == 1` | `0x01` |
+| `BANK+1 == 8` | `BANK+0` ∈ {`0x10`→`0x14`, `0x40`→`0xC0`, `0x04`, `0x80`, `0x88`, `0x19`, `0x11`} as shown; **any other `BANK+0` → `0x08`** (PV Charge) |
+| otherwise | `BANK+0` verbatim |
+
+So with `BANK+1 = 8` the ARM merges a "PV charging" indication into the state
+(battery on-grid → PV+battery on-grid, battery off-grid → PV+battery off-grid,
+standby/AC-charge → PV Charge). Static reading only — not yet pinned by a test;
+`inv_classify()` does not model it. Who sets `BANK+1 = 8` (DSP or safety CPU) is open.
+
 ## Operating modes (spec Table 9)
 
 | code | mode | code | mode |
@@ -59,9 +78,63 @@ relay-gating draft misread `== 2` as AC-First output-priority; corrected in
 Output-priority is a *holding* register —
 [`HR145-OutputPrioConfig`](HR145-OutputPrioConfig.md).
 
-## On the LCD (EG4 12000XP manual)
+## Provenance & confidence
 
-DATA MENU **Other tab**: `Status` = current status, `NextStatus` = next status. The manual's status-code table (§17.3) is the same code set as IR 0 but adds two the Modbus operating-mode table omits: `0x11` **Bypass** and `0x19` **PV Charge + Bypass**.
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| IR 0 | State | Operating state (working mode) | — (enum) | 1 | 0 | yes | high (enum text: very high for the 15 PDF codes; 0x11/0x19 high) | HMI trace |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| State (IR 0) | name | `State`, "see operating mode definition table" (protocol p.7) | `Status:` Data › Other row 1 (`NextStatus:` row 2 is a different byte, see below) | `Status` = current inverter status (p.51, Fig 14.13); status code table (p.76, Table 17.3); status colours (p.45, Fig 14.3) | high (wording differs) |
+|  | unit / scale | none; range 0-65535 | raw byte, rendered as text (fmt 15); unknown codes render as a dash line | code list | very high |
+|  | values / enum | Table 9 (protocol pp.26-27): 15 codes | 16 texts (see table below), rendered for every code | Table 17.3 (p.76): same codes **plus 0x11 / 0x19**, **minus 0x01** | see table |
+
+Value table (HMI text read off the screen; codes rendered through the shared
+status-text lookup — every code via `NextStatus`, and `0x01` additionally via the
+`Status` row itself):
+
+| code | PDF (Table 9) | HMI text | manual (Table 17.3) | rating |
+|---|---|---|---|---|
+| `0x00` | Standby | `Standby` | Standby | very high |
+| `0x01` | Fault | `Fault Status` | *(not listed; "Fault Status" appears in Fig 14.3, p.45)* | high |
+| `0x02` | Programming | `Flash Status` | FW Updating | very high (wording differs) |
+| `0x04` | PV on-grid | `PVGridOn` | PV On-grid | very high |
+| `0x08` | PV Charge | `PVCharge` | PV Charge | very high |
+| `0x0C` | PV Charge + on-grid | `PVChargeGridOn` | PV Charge On-grid | very high |
+| `0x10` | Battery on-grid | `BatGridOn` | Battery On-grid | very high |
+| `0x11` | — | `Bypass` | Bypass | high |
+| `0x14` | PV + Battery on-grid | `PVBatGridOn` | PV & Battery On-grid | very high |
+| `0x19` | — | `PVChargeBypass` | PV Charge + Bypass | high |
+| `0x20` | AC Charge | `ACCharge` | AC Charge | very high |
+| `0x28` | PV + AC charge | `PVACCharge` | PV & AC Charge | very high |
+| `0x40` | Battery off-grid | `BatGridOff` | Battery Off-grid | very high |
+| `0x80` | PV off-grid | `PVGridOff` | PV Off-grid | very high |
+| `0x88` | PV charge + off-grid | `PVChargeGridOff` | PV Charge Off-grid | very high |
+| `0xC0` | PV + battery off-grid | `PVBatGridOff` | PV & Battery Off-grid | very high |
+| other (`0x03`, `0x05`, `0xFF` tried) | — | dash line `-------` | — | high (HMI-proven) |
+
+### Trace evidence
+
+- **Modbus end:** IR getter `sub_0801deec` case 0 = `ldrb [0x2000d0e4+0xa0]` → `0x2000d184` (u8, zero-extended; probe `0x1234 → 0x0034`). Writer: only the classifier `sub_0801a678` (11 stores, see "Classifier exceptions").
+- **HMI end:** Other-tab filler `sub_0800e60a` copies `0x2000d184` into the `Status:` row value (`0x20001708`, fmt 15) and `BANK+0xdb` (`0x2000cf37`) into `NextStatus:` (`0x20001718`). Both rows render through the same 16-entry text table.
+- **Render check:** seeded `0x2000cf37` = each code above → `NextStatus:` shows the texts in the table; forced the classifier's output `0x2000d184 = 0x01` (code hook after its store) → `Status: Fault Status`. Default boot shows `Status: Standby`.
+- **Overview area (3):** in every render it showed the active warning (`Warning:06`, from the harness's W006) rather than the state text, so the overview's mapping of State → text was not observed.
+- `NextStatus` (`BANK+0xdb`) is **not** IR 0; on Modbus it is the high byte of IR 21's getter read pair (`0x2000cf34`/`0x2000cf37`) — out of scope here.
+
+### Terminology / discrepancies
+
+- PDF "operating mode" / manual "status" / HMI `Status` — same field. HMI texts are camel-case abbreviations (`BatGridOn` = Battery on-grid).
+- **0x02:** PDF "Programming", manual "FW Updating", HMI "Flash Status" — all firmware update.
+- **0x11, 0x19:** in the manual and the HMI, absent from the PDF's Table 9. The ARM classifier produces both explicitly.
+- **0x01 Fault:** in the PDF and HMI, missing from the manual's Table 17.3.
+- **Correction:** the "pure pass-through" claim (T06b) holds only while `BANK+1 ∉ {2, 8}` and no update flag is set — see "Classifier exceptions".
 
 ## Test coverage
 

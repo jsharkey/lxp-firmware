@@ -8,17 +8,52 @@
 
 ## Where the data comes from
 
-**Not yet pinned to a specific source.** Two candidates, both internal to the
-ARM: the inverter-side battery sample on the USART2 bank (cf.
-[`IR107-BatVoltSample_INV`](IR107-BatVoltSample_INV.md), `BANK+0x0a`), and
-the BMS pack voltage over CAN1 ([`docs/20`](../../20-battery-bms-firmware.md)). The
-register-getter sweep in [`docs/33`](../../33-usart2-telemetry-bank.md) did **not**
-map IR 4 to a bank offset, so it is likely assembled/selected in ARM logic.
-**Open:** trace the IR 4 getter.
+**Selected by battery type** (now traced; this closes the old "Open: trace the IR 4
+getter"). The IR 4 getter (`sub_0801deec` case 4) serves the halfword
+`0x2000d7b2` raw. That RAM is the battery-summary block refreshed by
+`fn_FreedWON` (`0x080359dc`), which picks the source from the battery-type field
+(bits 9:8 of the word at `0x2000c867` — the same word HR 0 serves):
 
-## On the LCD (EG4 12000XP manual)
+| battery type | `0x2000d7b2` (= IR 4) | code |
+|---|---|---|
+| lithium (2), BMS comms up | BMS pack voltage `0x2000c49a`, `(x + 50) / 100` (rounded to 0.1 V) | `0x08035b66` |
+| lead-acid (1) | inverter sample, USART2 bank `+0x0a` ÷ 10 — i.e. **the same value as IR 107** | `0x08035da2` |
+| no battery (0) | 0 | `0x08035dee` |
 
-DATA MENU **Battery tab**: `Vbat` = battery voltage. Distinct from `Vbat_Inv` (inverter-sampled, IR 107).
+So on a lithium system IR 4 is the **BMS-reported** pack voltage (CAN, see
+[`docs/20`](../../20-battery-bms-firmware.md)); on lead-acid it equals
+[`IR107-BatVoltSample_INV`](IR107-BatVoltSample_INV.md). When the BMS link is lost
+in lithium mode the block is reloaded from a 20-byte default image (`0x2000d7c4`,
+`sub_08005130` copy at `0x08035cbc`) rather than holding the last pack voltage.
+
+## Provenance & confidence
+
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| IR 4 | Vbat | Battery voltage | V | 0.1 | 1 | yes | very high | HMI trace |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| Vbat (IR 4) | name | `Vbat`, battery voltage (protocol p.8) | `Vbat:` Data › Battery p1 row 1; overview area (4), the volts figure after SOC | `Vbat` battery voltage (p.49, Fig 14.7); overview area 4 "battery information and data" (p.44, Fig 14.2 / Table 14.1) | very high |
+|  | unit / scale | 0.1 V, 0-65535 | 0.1 V, 1 dp on Data › Battery (`53.2V`); overview also 1 dp (`53.2V`, 3 integer digits) | V (Fig 14.2 example `51.2V`; Fig 14.7 `0.0V`) | very high |
+|  | source / semantics | "battery voltage" (no source stated) | lithium: BMS pack voltage; lead-acid: inverter sample (= IR 107); none: 0 (firmware trace above) | Vbat listed separately from `Vbat_Inv` | high (firmware trace; documents silent on the type switch) |
+
+### Trace evidence
+
+- **Modbus end:** `sub_0801deec` case 4 (`0x0801e4e4`) = `ldrh [0x2000d7b2]`, raw (probe `0x1234 → 0x1234`).
+- **HMI end:** Battery-tab filler `sub_0800ded2` copies `0x2000d7b2` raw into row `Vbat:` (fmt 0 = 0.1 V). Overview battery block `sub_0800af68` prints it via the digit helper as `NN.N` + `V` (`0x0800b0b8`), and on lead-acid also uses it for the gauge level (thresholds 46.9/48.1/49.3/50.5 V → 20/40/60/80/100 %, `0x0800b060`).
+- **Render check** (seeding at draw-function entry, since `fn_FreedWON` rewrites the block): lithium, `0x2000d7b2 = 532` → `Vbat: 53.2V` (Data › Battery) and `87% 53.2V` (overview); lead-acid seed → overview `53.2V` with no SOC text.
+
+### Terminology / discrepancies
+
+- PDF, HMI and manual all use `Vbat`. None of them says that the value is BMS-sourced on lithium and inverter-sampled on lead-acid — that is from the firmware trace only.
+- The earlier "not yet pinned" note in this file is superseded by the table above.
 
 ## Test coverage
 

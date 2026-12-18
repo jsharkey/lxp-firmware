@@ -14,9 +14,45 @@ battery voltage × current inside the ARM's telemetry computation, alongside the
 other `P*` powers ([`docs/22`](../../22-arm-dsp-core-split.md)); not a verbatim bank
 field. **Open:** pin the exact current source (BMS CAN vs bank sample).
 
-## On the LCD (EG4 12000XP manual)
+## Provenance & confidence
 
-DATA MENU **Battery tab**: `Pchg` = battery charge power, `Pdischg` = battery discharge power.
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| IR 10 | Pcharge | Battery charge power | W | 1 | 0 | yes | very high | HMI trace |
+| IR 11 | Pdischarge | Battery discharge power | W | 1 | 0 | yes | very high | HMI trace |
+
+**Scale vs HMI precision (reconciled):** the ARM holds both powers as u32 in
+**0.1 W** — charge at `0x2000d108`, discharge at `0x2000d104`. Data › Battery
+prints them directly at 0.1 W, 1 dp (`1234.5W`); the IR getters divide by 10
+(unsigned, truncating) and serve **1 W** (`1234`). Use scale 1 W, **0 decimals**
+downstream. The overview shows one battery-power figure in whole watts, the same
+number the register carries.
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| Pcharge (IR 10) | name | `Pcharge`, charging power (protocol p.8) | `Pchg:` Data › Battery p1 row 2 left; overview area (4) power figure while charging | `Pchg` battery charge power (p.49, Fig 14.7); area 4 "input/output power" (p.44, Fig 14.2 / Table 14.1) | very high |
+|  | unit / scale | W, 0-65535 | RAM 0.1 W shown 1 dp (`1234.5W`); overview whole W (`1234W`); register = RAM ÷ 10 → 1 W | W (Fig 14.7 `0.0W`; Fig 14.2 `0W`) | very high |
+| Pdischarge (IR 11) | name | `Pdischarge`, discharge power (protocol p.8) | `Pdischg:` Data › Battery p1 row 2 right; overview area (4) while discharging | `Pdischg` battery discharge power (p.49, Fig 14.7); Fig 14.2 area 4 | very high |
+|  | unit / scale | W | RAM 0.1 W, 1 dp (`678.9W`); overview `678W` | W | very high |
+|  | sign | both unsigned, split by direction | both unsigned; direction shown only by the overview arrow animation (on above 50.0 W) | — | very high |
+
+### Trace evidence
+
+- **Modbus end:** `sub_0801deec` case 10 (`0x0801e542`) = `ldr [0x2000d108]; udiv #10`; case 11 (`0x0801e552`) = `ldr [0x2000d104]; udiv #10` (probe `0x1234 → 0x01d2`).
+- **HMI end:** Battery-tab filler `sub_0800ded2` (`0x0800dee8`-`0x0800defc`) loads `0x2000d104` and `0x2000d108` together, stores `0x2000d108` → row `Pchg:` and `0x2000d104` → row `Pdischg:` (fmt 3 = 0.1 W), and derives row `Ibat:` = `(Pdischg + Pchg) × 10 / Vbat` (unsigned, 0.1 A). That is why `tools/hmi_data_trace.py` lists both RAMs against `Pchg:` and none against `Pdischg:`, an artefact of the probe, not two sources. Overview `sub_0800af68` (`0x0800b108`) prints `0x2000d104` if non-zero, else `0x2000d108`, ÷ 10, whole W; the arrow direction is chosen by which of the two is ≥ 500 (50.0 W).
+- **Render check** (seeded at draw entry): `0x2000d108 = 12345`, `0x2000d104 = 0`, `Vbat = 53.2 V` → `Pchg: 1234.5W`, `Pdischg: 0.0W`, `Ibat: 23.2A`; overview `1234W` with arrows into the battery. `0x2000d104 = 6789`, `0x2000d108 = 0` → `Pchg: 0.0W`, `Pdischg: 678.9W`, `Ibat: 12.7A`; overview `678W`, arrows out of the battery.
+
+### Terminology / discrepancies
+
+- PDF `Pcharge` / `Pdischarge` vs HMI and manual `Pchg` / `Pdischg` — same quantities.
+- HMI `Ibat` is not a measured current here: the Battery tab works it out from power ÷ voltage and it has no sign. There is no IR for it in this range.
+- The power source for the internal 0.1 W values (BMS CAN current vs a bank sample) is still not pinned: no static store to `0x2000d104`/`0x2000d108` was found by `ramxref.py` (written through a computed pointer). The register ⇄ HMI link above does not depend on it.
 
 ## Test coverage
 

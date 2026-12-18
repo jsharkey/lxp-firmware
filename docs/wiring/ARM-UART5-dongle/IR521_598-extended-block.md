@@ -1,0 +1,95 @@
+# IR 521-598 — undocumented extended input block (inventory)
+
+> **Dongle Modbus**, input registers (func `0x04`, read-only). Authoritative.
+> See the [index](registers.md). **Not in the protocol PDF** (its input table ends at
+> IR 152, p.12). Found in the provenance pass by extending the getter sweep
+> (`tools/reg_ram_trace.py ir 200 5000`): the ceaa-07xx IR getter `sub_0801deec`
+> serves a dense block **IR 521-598** (IR 236-520 and 599-4999 read constant 0).
+> Mostly engineering/diagnostic raws; names in *italics* are ours. New file.
+
+| reg | RAM (07 image) | transform | what it is (evidence) |
+|---|---|---|---|
+| IR 521, 522 | `0x2000bb7a`, `bb7c` | raw | next to ExitReason1/2 (`bb68`/`bb6a`) — *debug words* |
+| IR 523 | bank`+0xcc` (`0x2000cf28`) | raw | USART2 bank word |
+| IR 525-529 | bank`+0x94, +0x98, +0x64, +0x70, +0x18` | u32 ÷10 | USART2 bank 32-bit values (likely 0.1 W powers → W) |
+| IR 530, 531 | bank`+0x9c, +0x9e` | raw | USART2 bank words |
+| IR 532 | `0x2000db4a` | byte | ARM flag byte |
+| IR 533/534 | bank`+0xc0` | u32 high / low word | USART2 bank 32-bit value |
+| IR 535 | bank`+0xc6` | raw | USART2 bank word |
+| IR 536-539, 542 | bank`+0x68, +0x6c, +0x74, +0x78, +0x7c` | u32 ÷10 | USART2 bank 32-bit values |
+| IR 540, 541 | bank`+0x40, +0x42` | raw | USART2 bank words |
+| IR 543 | bank`+0x2a` | raw | USART2 bank word |
+| IR 544-549 | bank`+0x3c, +0x3e, +0x34, +0x36, +0x38, +0x3a` | raw | three L1N/L2N pairs of the split-phase (tag `0x0b`) record — see [`IR153_235`](IR153_235-beyond-spec.md) |
+| IR 550, 551 | bank`+0x50, +0x52` | raw | USART2 bank words (after Vpv1/2 at `+0x4c/+0x4e`; PV3-like slots?) |
+| IR 552 | bank`+0x16` | raw | USART2 bank word |
+| IR 553 | bank`+0x26` | raw | USART2 bank word |
+| **IR 554** | bank`+0x14` (`0x2000ce70`) | raw | **VbusN** — Data › Other `VbusN:` reads the same RAM (fmt 0 = 0.1 V) |
+| IR 555, 556 | bank`+0x80, +0x84` | u32 ÷10 | USART2 bank 32-bit values |
+| IR 557 | `0x2000c53d` | byte | BMS byte next to the SOH the HMI shows (`0x2000c53c`) |
+| IR 558-562 | `0x2000d716..d71e` | raw | BMS/CAN struct words between IR 89 (`d714`) and IR 96 (`d722`) |
+| IR 563 | `0x2000db22` | byte | ARM flag byte |
+| IR 564-567 | `0x2000d868..d86f` | byte pairs, high byte = odd address | 8 bytes packed like the SN registers (ASCII?) — meaning not established |
+| IR 568-576 | `0x2000d5cc..d5ec` | u32 (low word) | the **UART4 meter** response block (9 × 32-bit values; cleared by the UART4 supervisor together with the AFCI block — see [`IR140_152`](IR140_152-AFCI.md)) |
+| IR 577 | — | constant **27** | constant (version/ID?) |
+| IR 579, 580 | bank`+0x58, +0x56` | raw | USART2 bank words |
+| IR 581 | bank`+0xb0` | raw | USART2 bank word |
+| **IR 582** | `0x2000bb68` | raw | **ExitReason1** — Data › Other `ExitReason1:` reads the same RAM (ExitReason2 = IR 22) |
+| IR 583-585 | bank`+0x88, +0x8c, +0x90` | u32 ÷10 | USART2 bank 32-bit values |
+| IR 586-588 | bank`+0xa4, +0xa6, +0xa8` | raw | USART2 bank words |
+| IR 589 | `0x2000d18e` | byte | set at init from `sub_08012848` |
+| IR 590-593 | `0x2000d6f0, d6f4, d6fc, d700` | u32, transformed (probe `→ 0x001a`) | counters maintained by `sub_08017d24`; transform not decoded |
+| IR 594-596 | bank`+0xe2, +0xe0, +0xe1` | byte | bytes beside the parallel role/phase/num/addr bytes (`+0xdc..+0xdf`) |
+| IR 597 | `0x2000d810` | byte | ARM-local warning/status byte (`0x2000d808+8`) |
+| IR 598 | `0x2000d9ca` | raw | also the second RAM read of IR 14 |
+
+("bank" = USART2 safety-CPU bank `0x2000ce5c`, [`docs/33`](../../33-usart2-telemetry-bank.md);
+its §2 "parsed but not mapped" list predates this sweep and is stale for these offsets.)
+
+## Provenance & confidence
+
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| IR 554 | VbusN | negative BUS voltage | V | 0.1 | 1 | yes | high | HMI trace (table-traced) |
+| IR 582 | ExitReason1 | engineering exit reason 1 | — | 1 | 0 | yes | high | HMI trace (table-traced) |
+| IR 568-576 | — | UART4 meter raw values | — | — | — | no | low | firmware trace |
+| all other IR 521-598 | — | see table above | — | — | — | no | low | firmware trace |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| VbusN (IR 554) | name | — | `VbusN:` Data › Other (row after VbusP), source `0x2000ce70` | `VbusN` negative voltage of the BUS (p.51, Other tab) | high (HMI table-traced, not rendered here; manual agrees) |
+|  | unit / scale | — | fmt 0 = 0.1 V, register raw | V | high |
+| ExitReason1 (IR 582) | name | — | `ExitReason1:` Data › Other, source `0x2000bb68` | engineering debug value (p.51) | high (table-traced) |
+|  | unit / scale | — | fmt 9, plain integer | — | high |
+| everything else | name / unit | — | no Data row reads these RAM addresses | — | low (RAM source and transform proven; meaning not) |
+
+### Trace evidence
+
+- **Modbus end:** `tools/reg_ram_trace.py ir 200 5000` — reads and probes as in the
+  table (raw = probe `0x1234 → 0x1234`; ÷10 = `→ 0x01d2`; u32 split = low word at the
+  first register, high at the second).
+- **HMI end:** `tools/hmi_data_trace.py` — `VbusN:` src `0x2000ce70/2`,
+  `ExitReason1:` src `0x2000bb68/2`. Not rendered in this pass (Data › Other is
+  covered by its own file owner's renders).
+- **Reach:** the func-`0x04` reply builder `sub_0801ef68` sends every address outside
+  5000-5126 to the getter; whether the dongle path accepts a start address ≥ 521 was
+  **not black-box tested**.
+
+### Terminology / discrepancies
+
+- None of these registers is in the PDF or the manual's register material; treat all
+  but IR 554 / IR 582 as internal diagnostics. Several (IR 525-556, 579-588) are
+  most likely the safety CPU's own power/energy raws that `docs/33` called "not
+  served".
+
+## Test coverage
+
+_Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
+
+- No test yet. (`test_regsweep.py` sweeps IR 0-159 and 5000-5126 only; ours does not
+  serve this block.)

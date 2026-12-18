@@ -19,9 +19,51 @@ which the ARM's CAN parser `sub_0802a760` decodes and maps to IR 5
 [`docs/wiring/ARM-CAN1`](../../wiring/ARM-CAN1-BMS.md)). This is first-hand data — the
 ARM reads the battery directly, not via the DSP or safety CPU.
 
-## On the LCD (EG4 12000XP manual)
+## Nuance (firmware trace)
 
-DATA MENU **Battery tab**: `SOC` = battery remaining power, `SOH` = battery health.
+- The getter reads the battery-summary block, not the CAN decode directly:
+  `fn_FreedWON` (`0x080359dc`) copies the BMS SOC `0x2000c53b` → `0x2000d7b0` and
+  SOH `0x2000c53c` → `0x2000d7b1` (`0x08035b5a`-`0x08035b64`) when the battery type
+  is lithium and the BMS link is up.
+- **Lead-acid:** SOC is *estimated* from the battery voltage (`sub_08033a08`, called
+  at `0x08035db0`) and written to `0x2000d7b0`; SOH is **not** refreshed in this
+  branch, so IR 5's high byte keeps whatever was there. **No battery:** SOC = 0,
+  SOH again left untouched.
+- The HMI's `SOH:` row reads the BMS byte `0x2000c53c` directly, not the copy
+  `0x2000d7b1` that IR 5 serves; the two agree whenever the lithium branch runs.
+
+## Provenance & confidence
+
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| IR 5 low byte | SOC | State of charge | % | 1 | 0 | yes | very high | HMI trace |
+| IR 5 high byte | SOH | State of health | % | 1 | 0 | yes | very high (lithium); medium otherwise — see detail | HMI trace |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| SOC (IR 5 lo) | name | `SOC`, "battery capacity" (protocol p.8) | `SOC:` Data › Battery p1; overview area (4), the `NN%` before Vbat (lithium only) | `SOC` battery remaining power (p.49, Fig 14.7); overview area 4 lists SOC (p.44, Fig 14.2 / Table 14.1) | very high |
+|  | unit / scale | %, 0-100 | 1 %, fmt 4, 0 dp (`87%`); overview `87%` / `100%` | % (Fig 14.2 example `70%`) | very high |
+| SOH (IR 5 hi) | name | `SOH`, state of health (protocol p.8) | `SOH:` Data › Battery p1 (not on the overview) | `SOH` battery health (p.49, Fig 14.7) | very high |
+|  | unit / scale | %, 0-100 | 1 %, fmt 4, 0 dp (`99%`) | % (`0%` in Fig 14.7) | very high |
+|  | RAM link | — | HMI reads `0x2000c53c`; IR reads the copy `0x2000d7b1` (proven copy, lithium branch only) | — | high (lithium); medium on lead-acid / no battery, where IR 5 hi is stale |
+| packing | byte order | SOC and SOH printed in the one reg-5 cell; byte order not stated | — | — | medium (firmware trace: getter `(SOH << 8) \| SOC`; PDF agrees on co-location only) |
+
+### Trace evidence
+
+- **Modbus end:** `sub_0801deec` case 5 (`0x0801e4ee`): `ldrb r1,[0x2000d7b1]; lsl #8; ldrb r0,[0x2000d7b0]; uxtab` → `(SOH << 8) | SOC` (probe bytes `0x34/0x34 → 0x3434`).
+- **HMI end:** `sub_0800ded2` stores `0x2000d7b0` into row `SOC:` and `0x2000c53c` into row `SOH:` (both fmt 4). The overview `sub_0800af68` prints SOC as two digits + `%` (or `100%`) only when the battery type is not lead-acid, and uses it for the 5-step battery gauge.
+- **Render check** (seeded at draw entry): lithium, `0x2000d7b0 = 87`, `0x2000c53c = 99` → `SOC: 87%`, `SOH: 99%` (Data › Battery), `87%` on the overview; `0x2000d7b0 = 100` → overview `100%`, full gauge. Lead-acid → overview shows no SOC text.
+
+### Terminology / discrepancies
+
+- PDF calls SOC "battery capacity", the manual "battery remaining power"; both mean state of charge (the HMI just says `SOC`).
+- On lead-acid, SOC is the firmware's voltage-based estimate, not a BMS value; no document says so.
 
 ## Test coverage
 

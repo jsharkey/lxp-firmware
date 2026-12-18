@@ -20,12 +20,50 @@ result funnels to **IR 126 bit 8** ("AC-First window active now") and is **not
 pushed to the DSP** — the derived verdict stays ARM-side. Full trace, including the
 black-box test: [`docs/25`](../../25-modbus-register-spaces.md) §3.
 
-This controls *when* AC-first applies; the *priority mode itself* is
-[`HR145-OutputPrioConfig`](HR145-OutputPrioConfig.md) (value 2).
+This controls *when* AC-first applies. The PDF's separate *priority mode*
+[`HR145-OutputPrioConfig`](HR145-OutputPrioConfig.md) (value 2) is not served on the 12000XP (reads 0), see below.
 
-## On the LCD (EG4 12000XP manual)
+## Provenance & confidence
 
-SETTINGS → **Application tab**: `AC First` — P1/P2/P3 `Start`/`End` (**factory default 00:00 / 00:00**, range 00:00-23:59). Manual: the time windows during which the inverter uses **only AC** to power loads and uses all PV to charge the battery.
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| HR 152 lo | ACFirstStartHour | AC First P1 start hour | h | 1 | 0 | yes | very high | HMI trace |
+| HR 152 hi | ACFirstStartMinute | AC First P1 start minute | min | 1 | 0 | yes | very high | HMI trace |
+| HR 153 lo | ACFirstEndHour | AC First P1 end hour | h | 1 | 0 | yes | very high | HMI trace |
+| HR 153 hi | ACFirstEndMinute | AC First P1 end minute | min | 1 | 0 | yes | very high | HMI trace |
+| HR 154 lo | ACFirstStartHour1 | AC First P2 start hour | h | 1 | 0 | yes | very high | HMI trace |
+| HR 154 hi | ACFirstStartMinute1 | AC First P2 start minute | min | 1 | 0 | yes | very high | HMI trace |
+| HR 155 lo | ACFirstEndHour1 | AC First P2 end hour | h | 1 | 0 | yes | very high | HMI trace |
+| HR 155 hi | ACFirstEndMinute1 | AC First P2 end minute | min | 1 | 0 | yes | very high | HMI trace |
+| HR 156 lo | ACFirstStartHour2 | AC First P3 start hour | h | 1 | 0 | yes | very high | HMI trace |
+| HR 156 hi | ACFirstStartMinute2 | AC First P3 start minute | min | 1 | 0 | yes | very high | HMI trace |
+| HR 157 lo | ACFirstEndHour2 | AC First P3 end hour | h | 1 | 0 | yes | very high | HMI trace |
+| HR 157 hi | ACFirstEndMinute2 | AC First P3 end minute | min | 1 | 0 | yes | very high | HMI trace |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| ACFirstStart/End{,1,2}Hour/Minute (HR 152-157) | name | `ACFirstStartHour` … `ACFirstEndMinute2`, AC-load start/end time (protocol p.23-24) | `AC First` page, Settings › Application p2/4: `P1 Start:`/`End:` = HR 152/153, `P2` = 154/155, `P3` = 156/157 | `AC First` Start/End (p.54, Fig 14.20, Application page 2/3); §16.2 "AC first Start/End Time (1-3)" (p.67) | very high |
+|  | packing | low byte = hour, high byte = minute | `HH:MM` shows low byte as hour, high byte as minute (rendered) | `00:00` format | very high |
+|  | range | hour 0-23, minute 0-59 | — (editor limits not separately rendered) | 00:00-23:59 | high (PDF + manual; HMI editor limits untested) |
+|  | default | — | `00:00` for all six (cold boot) | 00:00 / 00:00 | high |
+|  | semantics | AC load start/end time | — | the windows in which only AC powers the loads and PV charges the battery | high (manual + firmware window test: start-inclusive, end-exclusive, midnight wrap) |
+
+### Trace evidence
+
+- **Modbus end:** HR getter `sub_0801d48c` cases 152-157 return the u16s at `0x2000c8c0 … 0x2000c8ca` (`0x2000c85c+0x64 … +0x6e`) raw (probe `0x1234 → 0x1234`).
+- **HMI end:** the AC First page editors `sub_08008c10` … `sub_08008cf0` point the edit cursor at each of `+0x64 … +0x6e` and render low byte as hour, high byte as minute.
+- **Render check:** seeded 152 = `0x1e07`, 153 = `0x2d08`, 154 = `0x0010`, 155 = `0x3b17`, 156 = `0x0501`, 157 = `0x0c02` → p2 shows `P1 Start 07:30 End 08:45`, `P2 Start 16:00 End 23:59`, `P3 Start 01:05 End 02:12`.
+
+### Terminology / discrepancies
+
+- PDF says "AC load" time; HMI and manual call it `AC First`. PDF slot suffixes `""/1/2` = HMI `P1/P2/P3`.
+- Output priority itself (PDF HR 145) is **not** a setting on the 12000XP ([HR145](HR145-OutputPrioConfig.md) reads constant 0). On this image the windows alone decide AC First.
 
 ## Test coverage
 

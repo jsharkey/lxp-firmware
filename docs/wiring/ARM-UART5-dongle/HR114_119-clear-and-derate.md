@@ -2,29 +2,69 @@
 
 > **Dongle Modbus**, holding register (func `0x03`/`0x06`). Authoritative. See the [index](registers.md). Spec-only (`idx`) group documented under T26.
 
-| reg | name | note |
-|---|---|---|
-| HR 114 | ClearFunction | command: clear parallel fault code |
-| HR 115 | OVFDerate | over-frequency derate start |
-| HR 116 | PtoUser | grid→user power limit |
-| HR 117 | — | reserved |
-| HR 118 | VbatDerate | battery-voltage derate point |
-| HR 119 | wCT_PowerOffset | CT power offset (settings `+0x2f`) |
+| reg | name (PDF) | unit | note |
+|---|---|---|---|
+| HR 114 | ClearFunction | — (1 = clear) | command: clear parallel fault code — **not served on 12000XP (reads 0)** |
+| HR 115 | OVFDerateStartPoint | 0.01 Hz | over-frequency derate start — **not served (reads 0)** |
+| HR 116 | PtoUserStartdischg | 1 W | grid→user power at which battery discharge starts — **not served (reads 0)** |
+| HR 117 | — | — | not in the published map |
+| HR 118 | VbatStartDerating | 0.1 V | lead-acid discharge-derate knee — **not served (reads 0)** |
+| HR 119 | wCT_PowerOffset | 1 W, **signed** | CT power offset (settings `+0x2f`); HMI `CT Power Offset:` |
 
 A mixed group: **HR 114 is a command** (write to clear the parallel-system fault
 code), the rest are **derate / offset settings** — over-frequency derate start
-(HR 115), the grid-to-user power cap (HR 116), the battery-voltage derate knee
-(HR 118), and the CT power offset (HR 119). HR 117 is reserved.
+(HR 115), the grid-to-user power at which battery discharge starts (HR 116), the
+lead-acid battery-voltage derate knee (HR 118), and the CT power offset (HR 119).
+HR 117 is reserved. On the 07 image only **HR 119** is implemented; the HR getter
+serves a constant 0 for 114-118.
 
 ## Classification / provenance
 
 - **HR 119 (wCT_PowerOffset)** is persisted — settings `+0x2f` in our map
-  ([`settings_map.h`](../../../include/inv/settings_map.h)), default 0.
-- **HR 114 (ClearFunction)** is a momentary command (idle 0), not stored.
-- **HR 115/116/118** read **0** on both images at bare boot (T23 **match** bucket,
-  [`regsweep_expected.py`](../../../tests/regsweep_expected.py)) — default-off derate
-  settings the factory also powers up at 0; ours does not yet persist them (a
-  settings-defaults follow-on if a grid standard enables the derate).
+  ([`settings_map.h`](../../../include/inv/settings_map.h)), and edited on the HMI
+  (Settings › Other). The write handler accepts −199..+199 W.
+- **HR 114-118**: the HR getter reads no RAM for them (`reads=[]`), so they read 0 on
+  the factory regardless of state — **corrected:** the earlier "default-off derate
+  settings the factory also powers up at 0" overstated it; there is no backing field
+  to default. Write acceptance for these addresses is not pinned.
+
+## Provenance & confidence
+
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| HR 114 | ClearFunction | Clear parallel fault code (command) | — | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 115 | OVFDerateStartPoint | Over-frequency derate start | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 116 | PtoUserStartdischg | Grid import level to start battery discharge | W | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 118 | VbatStartDerating | Lead-acid discharge derate start voltage | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 119 | wCT_PowerOffset | CT power offset | W | 1 (int16 signed) | 0 | yes | very high (range: conflict) | HMI trace |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| ClearFunction (HR 114) | all | `ClearFunction`, 1 = clear parallel fault code (protocol p.21) | no field; getter `reads=[]` | not mentioned | low |
+| OVFDerateStartPoint (HR 115) | all | 0.01 Hz, 5000-5200 (p.21) | no field; getter `reads=[]` | not mentioned | low |
+| PtoUserStartdischg (HR 116) | all | 1 W, "50 W-" (p.21) | no field; getter `reads=[]` | not mentioned | low |
+| VbatStartDerating (HR 118) | all | 0.1 V, "> CutVoltForDischg + 2 V", lead-acid (p.21) | no field; getter `reads=[]` | not mentioned | low |
+| wCT_PowerOffset (HR 119) | name | `wCT_PowerOffset`, CT power compensation, PtoUser direction positive (p.21) | `CT Power Offset:` Settings › Other row 1 | `CT Power Offset` (p.59, Fig 14.27) | very high |
+|  | unit / scale | 1 W, signed short | 1 W, signed (seed `0xffd3` = −45 → `-45W`) | W (`0W`) | very high |
+|  | range | ±1000 W | HMI editor `sub_08008182`: edits value+200 in 0..400 step **5** → −200..+200 W in 5 W steps; Modbus write (`sub_0801f596` @0x08020e5e): −199..+199 accepted | not stated | conflict (PDF ±1000 vs firmware ±200/±199; HMI and Modbus differ by the ±200 endpoints) |
+|  | default | — | unseeded HMI render `0W` | 0 W (p.59) | high — but `reg_ram_trace`'s boot snapshot read 20; unresolved which boot state is canonical |
+
+### Trace evidence
+
+- **Modbus end:** HR getter `sub_0801d48c` reads `0x2000c88b` (settings `+0x2f`, u16, raw); write handler stores the signed value there after the ±199 check and marks settings dirty.
+- **HMI end:** editor `sub_08008182` loads `ldrsh [+0x2f]`, adds 200 and edits that (step 5, 0..400) with setter `sub_08008166` (`value − 200 → +0x2f`).
+- **Render check:** seeded `0x2000c88b = 0xffd3` → Settings › Other `CT Power Offset: -45W`.
+
+### Terminology / discrepancies
+
+- PDF `wCT_PowerOffset` vs HMI/manual "CT Power Offset" — same field. PDF names the positive direction (PtoUser = import).
+- Fan slope / max-speed rows on the same Other tab are not part of these registers.
 
 ## Test coverage
 

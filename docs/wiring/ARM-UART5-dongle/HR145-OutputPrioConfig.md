@@ -4,7 +4,7 @@
 
 | reg | name | values |
 |---|---|---|
-| HR 145 | OutputPrioConfig | 0 bat-first, 1 PV-first, 2 AC-first |
+| HR 145 | OutputPrioConfig | 0 bat-first, 1 PV-first, 2 AC-first (PDF only; **reads constant 0 and is not writable on ceaa-07xx**) |
 
 ## Side-effects of writing
 
@@ -15,12 +15,47 @@ ARM→DSP type-1 push over USART3
 [`docs/wiring/ARM-USART3`](../../wiring/ARM-USART3-DSP/README.md)). Persisted to config flash and
 forwarded to the DSP, which enacts the priority.
 
+> **Caveat (ceaa-07xx trace):** on the current 12000XP flat image the factory
+> getter serves no RAM for HR 145 (constant 0) and dongle writes return exception 2,
+> so the chain above is not confirmed for the factory ARM. See *Provenance & confidence*.
+
 ## Nuance
 
 The value `2` here = **AC-first output priority**. Unrelated to `State == 2`
 (Programming) — an earlier relay-gating draft confused the two; corrected in
 [`docs/18`](../../18-power-path-relays.md). The AC-First *time windows* (when AC-first
 applies) are separate — [`HR152_157-ACFirst-windows`](HR152_157-ACFirst-windows.md).
+
+## Provenance & confidence
+
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| HR 145 | OutputPrioConfig | Output priority | — (enum) | 1 | 0 | no | low (not served on 12000XP: reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+
+Enum `0` battery first, `1` PV first, `2` AC first: **PDF only**. No value was rendered or can be: the 12000XP HMI has no output-priority setting.
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| OutputPrioConfig (HR 145) | name | `OutputPrioConfig` (protocol p.23) | **not on any screen.** No string in the image contains "Prio", "Output Priority", "Bat First", "PV First" or "SBU". The only related HMI item is the `AC First` time windows (Settings › Application p2/4, [HR152-157](HR152_157-ACFirst-windows.md)) | no front-panel setting. §14.3 (p.46) says the inverter picks its working mode automatically. Monitor Center §16.7 (p.72, Fig 16.7) has *working-mode presets* (AC Charge / AC First / Self Consumption), not an output-priority enum | low |
+|  | values / enum | range `0-3`; `0-bat first 1-PV first 2-AC first` (3 undefined) | — | — | low (PDF only) |
+|  | served? | — | HR getter `sub_0801d48c` has **no case 145**: falls to the default and returns 0 (`reg_ram_trace`: `reads=[]`). Write sweep: 0, 2, 3 all **exception 2** (`tests/wrsem_expected.py`, docs/31) | — | low: reads constant 0 on ceaa-07xx |
+
+### Trace evidence
+
+- **Modbus end:** no RAM behind the register (`reads=[]`, probe `→ 0x0000`); the write handler `sub_0801f596` rejects it as not writable (exception 2, black-box sweep T24).
+- **HMI end:** none. A string scan of the image finds only `AC First` (the window page title), `PVChg First Stop Volt/SOC`, and the fault text `OutputVoltHigh`.
+- **Where AC-First is decided on this image:** by the AC-First time windows evaluated ARM-side against the RTC (HR 152-157 → IR 126 bit 8), not by a stored priority enum.
+
+### Terminology / discrepancies
+
+- **Conflict with existing DSP docs (unresolved, flagged for the coordinator):** [block-00](../ARM-USART3-DSP/block-00-output-priority.md) and [hr-controlled-fields](../ARM-USART3-DSP/hr-controlled-fields.md) say that on the factory image HR 145 is "dongle-writable", is stored at `0x2000a343` and feeds push byte `0x1E` → DSP `0xADA8`. On the current flat image (`reference/ceaa-07xx_vE_260214.bin`, config base `0x2000c85c`): no function references `0x2000a343` (`ramxref.py` finds 0); the getter serves nothing; the sweep returns exception 2. The `0x2000a343` / `0x1E` chain looks like it was traced on a different address map or harness and needs re-checking. The **DSP** side (`0xADA8 == 2` ⇒ AC First) is not in question here. What is in question is whether the 12000XP ARM ever puts a non-zero value there from HR 145.
+- The "Nuance" section above describes **our** firmware's design and the DSP enum. For the 12000XP factory dongle interface, treat HR 145 as unsupported (always 0).
 
 ## Test coverage
 

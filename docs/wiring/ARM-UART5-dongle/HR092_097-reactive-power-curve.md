@@ -4,11 +4,16 @@
 
 | reg | name | unit | note |
 |---|---|---|---|
-| HR 92 | PF/Q(V) lock-in point | — | grid-support curve setpoint |
-| HR 93 | PF/Q(V) lock-out point | — | grid-support curve setpoint |
-| HR 94-95 | lock-in / lock-out (2nd pair) | — | curve setpoints |
-| HR 96 | curve delay | — | enter/exit delay |
-| HR 97 | curve delay / param | — | reactive-curve param |
+| HR 92 | LockInGridVForPFCurve | 0.1 V (2300-3000) | cos φ(P) curve lock-in grid voltage |
+| HR 93 | LockOutGridVForPFCurve | 0.1 V (1500-3000) | cos φ(P) curve lock-out grid voltage |
+| HR 94 | LockInPowerForQVCurve | % (0-100) | Q(V) curve lock-in power |
+| HR 95 | LockOutPowerForQVCurve | % (0-100) | Q(V) curve lock-out power |
+| HR 96 | DelayTimeForQVCurve | main period (0-2000) | Q(V) response delay |
+| HR 97 | DelayTimeForOverFDerate | main period (0-1000) | over-frequency load-reduction delay (an active-power parameter, not reactive) |
+
+> **Correction:** this table used to give placeholder names with no units.
+> The names, units and ranges above are the protocol PDF's (p.19-20). **On
+> ceaa-07xx none of HR 92-97 is served:** every one reads constant 0 (`reads=[]`).
 
 Reactive-power grid-support **curve parameters** — the voltage lock-in / lock-out
 points and delays for the PF(P) / Q(V) grid-code response (the reactive counterpart of
@@ -27,6 +32,50 @@ yet carry these in its persistence map ([`settings_map.h`](../../../include/inv/
 so they are a **settings-defaults gap** (T03/T12) should a grid standard that uses them
 be selected — not a live or computed register. The exact curve encoding is driven by
 the selected `OutputStandard` (HR 16 Language / grid-code), a T19/T26 follow-on.
+
+> **Correction (ceaa-07xx trace):** the factory's 0 for HR 92-97 is not a stored
+> default. The holding getter reads **no RAM** for any of them (`reads=[]`), so
+> they are constants on this image, and the T23 "match" is trivially 0 == 0.
+> Calling them "persisted grid-code setpoints" and a "settings-defaults gap" is
+> unsupported for the 12000XP: there is nothing to persist. The link to
+> HR 16 / an `OutputStandard` above is also unsupported. HR 16 is `Language`
+> per the PDF, and no trace ties it to these registers.
+
+## Provenance & confidence
+
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| HR 92 | LockInGridVForPFCurve | cos φ(P) lock-in voltage | V | 0.1 | 1 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 93 | LockOutGridVForPFCurve | cos φ(P) lock-out voltage | V | 0.1 | 1 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 94 | LockInPowerForQVCurve | Q(V) lock-in power | % | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 95 | LockOutPowerForQVCurve | Q(V) lock-out power | % | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 96 | DelayTimeForQVCurve | Q(V) time delay | main period (unit undefined) | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 97 | DelayTimeForOverFDerate | over-frequency derate delay | main period (unit undefined) | 1 | 0 | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+
+All six **read constant 0 on ceaa-07xx** (not served).
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| HR 92-93 | name / unit / range | `LockInGridVForPFCurve` 0.1 V 2300-3000; `LockOutGridVForPFCurve` 0.1 V 1500-3000 (protocol p.19) | no screen, no label string; no RAM to read | not mentioned (LCD §14, Monitor Center §16 pp.65-72) | low (constant 0 on ceaa-07xx) |
+| HR 94-95 | name / unit / range | `LockInPowerForQVCurve` / `LockOutPowerForQVCurve`, %, 0-100 (p.19-20) | — | not mentioned | low (constant 0) |
+| HR 96-97 | name / unit / range | `DelayTimeForQVCurve` 0-2000, `DelayTimeForOverFDerate` 0-1000, both in "main period" (p.20) | — | not mentioned | low (constant 0) |
+
+### Trace evidence
+
+- **Modbus end:** holding getter `sub_0801d48c` cases 92-97 read no RAM. Boot and probe both 0 (`/home/user/trace/hr_ram.txt`). The write verdict is untested: these registers are not in the T24 sweep, and with no RAM there is nothing for `tools/ramxref.py` to cross-reference.
+- **HMI end:** none.
+- **Render check:** not applicable.
+
+### Terminology / discrepancies
+
+- HR 97 is an over-frequency **active-power** derate delay, not a reactive-curve parameter, despite this file's grouping.
+- "Main period" is undefined in the PDF.
 
 ## Test coverage
 

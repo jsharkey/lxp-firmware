@@ -4,7 +4,7 @@
 
 | reg | name | values |
 |---|---|---|
-| HR 146 | LineMode | 0 APL (90-280V 20ms), 1 UPS (170-280V 10ms), 2 GEN (90-280V 20ms) |
+| HR 146 | LineMode | 0 APL (90-280V 20ms), 1 UPS (170-280V 10ms); PDF's 2 GEN is **not storable** on the 12000XP (1-bit field) |
 
 ## Side-effects of writing
 
@@ -14,9 +14,40 @@ and pushed to the DSP in the config snapshot over USART3
 window and transfer timing (and relates to generator handling, cf.
 [`IR077-ACInputType`](IR077-ACInputType.md)).
 
-## On the LCD (EG4 12000XP manual)
+## Provenance & confidence
 
-SETTINGS → **Application tab**: `AC Input Range` = UPS (170-280) | **APL (90-280)** (**default APL**). APL/UPS map to the line-mode options; transfer is slower under APL.
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| HR 146 | LineMode | AC input range (line mode) | — (enum) | 1 | 0 | yes | very high (values 0/1); value 2 low (PDF only, not storable) | HMI trace |
+
+Enum (register value → HMI text, both rendered): `0` → `APL`, `1` → `UPS`. `2` (GEN) does not exist on this image.
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| LineMode (HR 146) | name | `LineMode` (protocol p.23) | `AC Input Range:` Settings › Application p1/4, row 3 | `AC Input Range` (p.54, Fig 14.19); Monitor Center §16.2 (p.67) | high (wording differs, see terminology) |
+|  | value 0 | `0-APL (90-280V 20ms)` | `APL` (rendered) | `APL: 90-280` | very high |
+|  | value 1 | `1-UPS (170-280V 10ms)` | `UPS` (rendered) | `UPS: 170-280` | very high |
+|  | value 2 | `2-GEN (90-280V 20ms)` | no option; the option table has only 2 entries | not listed | low (PDF only; not storable — write of 2 returns exception 3) |
+|  | default | — | `APL` (cold-boot, HR 146 reads 0) | APL | high |
+|  | transfer time | 20 ms APL / 10 ms UPS | — | APL switch-over is slower | high (PDF numbers, manual agrees qualitatively) |
+
+### Trace evidence
+
+- **Storage:** a single **bit** — bit 5 of the packed config byte `0x2000c86d` (`0x2000c85c+0x11`), shared with HR 90 (bits 0-2) and HR 91 (bit 3).
+- **Modbus end:** HR getter `sub_0801d48c` case 146 returns `ubfx(+0x11, 5, 1)`. The write path in `sub_0801f596` accepts only values `< 2` and `bfi`s them into bit 5; anything else returns exception 3.
+- **HMI end:** row drawer `sub_08008a18` reads bit 5 and indexes option table `0x0802ace0` (2 × 6-char strings ` APL `, ` UPS `); edit callback `sub_080089f4` writes the same bit.
+- **Render check:** seeded bit 5 = 0 / 1 → Settings › Application p1 `AC Input Range:` shows `APL` / `UPS`.
+
+### Terminology / discrepancies
+
+- PDF `LineMode` vs HMI/manual `AC Input Range` — same field.
+- **Correction:** the write-sweep note below described the reject of 2 as "likely GEN precondition-gated". The trace shows it is **structural**: the field is one bit wide, so GEN cannot be stored in any state on this image. The PDF's GEN option is 18kPV-only (or unimplemented) for the 12000XP.
 
 ## Test coverage
 
@@ -26,6 +57,6 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - **Write validation (T24/T24b):** the whole-HR sweep
   ([`test_wrsem_sweep.py`](../../../tests/test_wrsem_sweep.py) /
   [`wrsem_expected.py`](../../../tests/wrsem_expected.py)) found the factory accepts
-  0/1 but **rejects 2 (GEN) and 3** in the bare-boot state (exception 3 — likely
-  GEN precondition-gated, docs/31 Q11); ours replicates `[0, 1]`, pinned at the host
+  0/1 but **rejects 2 (GEN) and 3** (exception 3 — not a precondition: the
+  field is a single bit, see Provenance above; docs/31 Q11); ours replicates `[0, 1]`, pinned at the host
   level by [`test_settings_validate.c`](../../../tests/test_settings_validate.c).

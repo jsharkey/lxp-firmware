@@ -6,10 +6,10 @@
 |---|---|---|---|
 | IR 127 | EPSVoltL1N | 0.1 V | USART2 bank `BANK+0x30` |
 | IR 128 | EPSVoltL2N | 0.1 V | USART2 bank `BANK+0x32` |
-| IR 129-130 | Peps_L1N / L2N | 1 W | ARM-computed |
-| IR 131-132 | Seps_L1N / L2N | 1 VA | ARM-computed |
-| IR 133-134 | EepsL1N/L2N_day | 0.1 kWh | ARM-accumulated |
-| IR 135-138 | EepsL1N/L2N_all L/H | 0.1 kWh | ARM-accumulated (32-bit) |
+| IR 129-130 | Peps_L1N / L2N | 1 W | ARM-computed `0x2000d0e4+0x64/+0x68` (0.1 W) ÷ 10 |
+| IR 131-132 | Seps_L1N / L2N | 1 VA | ARM-computed `0x2000d0e4+0x8a/+0x8c` (1 VA) |
+| IR 133-134 | EepsL1N/L2N_day | 0.1 kWh | ARM-accumulated `0x2000c95c+0x36/+0x38` |
+| IR 135-138 | EepsL1N/L2N_all L/H | 0.1 kWh | ARM-accumulated u32 `0x2000c95c+0x72/+0x76` (L = low 16, H = high 16) |
 
 ## Where the data comes from
 
@@ -18,9 +18,51 @@
 accumulated.** This is the per-leg detail of the aggregate EPS output at
 [`IR020_025-EPS-output`](IR020_025-EPS-output.md).
 
-## On the LCD (EG4 12000XP manual)
+## Provenance & confidence
 
-DATA MENU **UPS tab**: `VepsL1N`/`VepsL2N` (L1-N/L2-N load voltage), `PepsL1N`/`PepsL2N` (active power), `SepsL1N`/`SepsL2N` (apparent power), `EepsL1N_day`/`EepsL1N_all`, `EepsL2N_day`/`EepsL2N_all`.
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| IR 127 | EPSVoltL1N | EPS L1-N voltage | V | 0.1 | 1 | yes | very high | HMI trace |
+| IR 128 | EPSVoltL2N | EPS L2-N voltage | V | 0.1 | 1 | yes | very high | HMI trace |
+| IR 129 | Peps_L1N | EPS L1-N active power | W | 1 | 0 | yes | very high | HMI trace |
+| IR 130 | Peps_L2N | EPS L2-N active power | W | 1 | 0 | yes | very high | HMI trace |
+| IR 131 | Seps_L1N | EPS L1-N apparent power | VA | 1 | 0 | yes | very high | HMI trace |
+| IR 132 | Seps_L2N | EPS L2-N apparent power | VA | 1 | 0 | yes | very high | HMI trace |
+| IR 133 | EepsL1N_day | EPS L1-N energy today | kWh | 0.1 | 1 | yes | very high | HMI trace |
+| IR 134 | EepsL2N_day | EPS L2-N energy today | kWh | 0.1 | 1 | yes | very high | HMI trace |
+| IR 135/136 | EepsL1N_all (L/H pair, u32) | EPS L1-N energy total | kWh | 0.1 | 1 | yes | very high | HMI trace |
+| IR 137/138 | EepsL2N_all (L/H pair, u32) | EPS L2-N energy total | kWh | 0.1 | 1 | yes | very high | HMI trace |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| EPSVoltL1N / L2N (IR 127/128) | name | `EPSVoltL1N`/`L2N`, EPS L1N/L2N voltage (protocol p.11) | `VepsL1N:` / `VepsL2N:` Data › UPS p1, row 2 | `VepsL1N`/`VepsL2N` L1-N / L2-N load voltage (p.50, Fig 14.10) | very high |
+|  | unit / scale | 0.1 V | 0.1 V, 1 dp (`1203` → `120.3V`, `1198` → `119.8V`) | V (figure `0.0V`) | very high |
+| Peps_L1N / L2N (IR 129/130) | name | `Peps_L1N`/`L2N`, active power (protocol p.11) | `PepsL1N:` / `PepsL2N:` Data › UPS p1 | `PepsL1N`/`PepsL2N` (p.50) | very high |
+|  | unit / scale | W | RAM 0.1 W, shown 1 dp (`6001` → `600.1W`); register = RAM ÷ 10 truncated (600 W) | W (figure `0.0W`) | very high |
+| Seps_L1N / L2N (IR 131/132) | name | `Seps_L1N`/`L2N`, apparent power (protocol p.11-12) | `SepsL1N:` / `SepsL2N:` Data › UPS p1 | `SepsL1N`/`SepsL2N` (p.50) | very high |
+|  | unit / scale | VA | RAM 1 VA; filler ×10 into fmt 11 (`700` → `700.0VA`) | VA | very high |
+| EepsL1N_day / L2N_day (IR 133/134) | name | `EepsL1N_day`/`L2N_day`, daily energy (protocol p.12) | `EepsL1N_day:` / `EepsL2N_day:` Data › UPS p2/2 (table-traced, not rendered) | same labels, L1-N / L2-N daily output (p.51, Fig 14.11) | very high |
+|  | unit / scale | 0.1 kWh | fmt 2 = 0.1 kWh, 1 dp | kWh (figure `5.4kWh`, `15.6kWh`) | very high |
+| EepsL1N_all / L2N_all (IR 135-138) | name | `EepsL1N_all L/H`, `EepsL2N_all L/H` (protocol p.12) | `EepsL1N_all:` / `EepsL2N_all:` Data › UPS p2 (table-traced) | same labels (p.51); manual text calls the L2N total "(L1-N)" — a typo | very high |
+|  | unit / scale / pairing | 0.1 kWh, low word then high word | u32 0.1 kWh; fmt 2 (auto-switches to MWh at large values — see [energy counters](IR028_059-energy-counters.md)); L/H split proven only statically (case 135 `u32`, case 136 `u32 >> 16`), not by a rendered value on this page (the u32 → fmt 2 path is rendered >0xFFFF on Data › Solar) | kWh (figure `3574.0kWh`) | very high (unit); high (L/H split: static) |
+
+### Trace evidence
+
+- **Modbus end:** `sub_0801deec` case 127/128 `ldrh [0x2000ce5c+0x30/+0x32]` raw; 129/130 `u32 [0x2000d0e4+0x64/+0x68] / 10`; 131/132 `ldrh [d0e4+0x8a/+0x8c]` raw; 133/134 `ldrh [0x2000c95c+0x36/+0x38]` (`0x2000c992/…994`); 135/136 `u32 [c95c+0x72]` and `>> 16`; 137/138 `u32 [c95c+0x76]` and `>> 16` (`reg_ram_trace.py`: IR 135 probe `0x1234`, IR 136 `0x0000` — low/high halves).
+- **HMI end:** UPS filler `sub_0800e3ba` fills p1 from the same addresses (L1N/L2N V raw; P raw 0.1 W; S ×10) and p2 from `c95c+0x2a/+0x5a/+0x36/+0x72/+0x38/+0x76` (Eeps_day/all, EepsL1N_day/all, EepsL2N_day/all), all fmt 2.
+- **Render check:** Data › UPS p1 rendered with seeds (see [IR020_025](IR020_025-EPS-output.md) render line): `VepsL1N: 120.3V  VepsL2N: 119.8V`, `PepsL1N: 600.1W  SepsL1N: 700.0VA`, `PepsL2N: 634.4W  SepsL2N: 800.0VA`. Page 2 not rendered (harness cannot page inside Data tabs); the fmt-2 rendering itself is proven on Data › Solar.
+
+### Terminology / discrepancies
+
+- PDF `EPSVoltL1N` vs HMI/manual `VepsL1N`; PDF `Peps_L1N`/`Seps_L1N` vs HMI `PepsL1N`/`SepsL1N` (no underscore) — same fields.
+- Manual calls these "load" quantities and the energies "power output"; they are the EPS-port per-leg values (energy in kWh).
+- HMI shows a decimal on `PepsL*N`/`SepsL*N` that the register does not carry (P truncated ÷10; S tenths always 0).
 
 ## Test coverage
 

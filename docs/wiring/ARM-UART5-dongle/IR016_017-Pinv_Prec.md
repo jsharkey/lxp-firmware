@@ -12,9 +12,39 @@
 **ARM-computed** power values (part of the derived `P*` telemetry,
 [`docs/22`](../../22-arm-dsp-core-split.md)), not verbatim bank fields.
 
-## On the LCD (EG4 12000XP manual)
+## Provenance & confidence
 
-DATA MENU **Grid tab**: `Pinv` = inverted power, `Prec` = rectified power.
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| IR 16 | Pinv | Inverter output power (inverted power) | W | 1 | 0 | yes | very high | HMI trace |
+| IR 17 | Prec | AC-charging rectified power | W | 1 | 0 | yes | very high | HMI trace |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| Pinv (IR 16) | name | `Pinv`, inverter output power (grid port) (protocol p.8) | `Pinv:` Data › Grid p1 row 5 (left) | `Pinv` inverted power (p.50, Fig 14.9) | very high |
+|  | unit / scale | W, 0-65535 | RAM is 0.1 W (u32); Data tab shows it raw at 0.1 W, 1 dp (`2345.6W`); register = RAM ÷10 = **1 W** (`2345`) | W (implied) | very high |
+| Prec (IR 17) | name | `Prec`, AC charging rectified power (protocol p.8) | `Prec:` Data › Grid p1 row 5 (right) | `Prec` rectified power (p.50, Fig 14.9) | very high |
+|  | unit / scale | W | RAM 0.1 W; Data tab 1 dp (`3456.7W`); register ÷10 → 1 W | W (implied) | very high |
+
+Neither value is shown on the overview screen (area 6 shows Pimport/Pexport, see IR 26-27).
+
+### Trace evidence
+
+- **Modbus end:** IR getter `sub_0801deec` case 16 (`0x0801e5a2`) = `u32 [0x2000d0e4+0x30]` (`0x2000d114`) `udiv 10`; case 17 = `[0x2000d0e4+0x3c]` (`0x2000d120`) `udiv 10` (probe `0x1234 → 0x1d2`).
+- **HMI end:** Grid-tab rows `Pinv:` ← `0x2000d114`, `Prec:` ← `0x2000d120`, raw, fmt 3 (0.1 W).
+- **Composed:** IR = floor(RAM/10) W; HMI = RAM/10 W with one decimal — the register drops the tenth.
+- **Render check:** the ARM recomputes these words every tick, so seeds were re-applied at entry of the Grid filler `sub_0800e1e0`: `d114=23456`, `d120=34567` → `Pinv: 2345.6W`, `Prec: 3456.7W`.
+
+### Terminology / discrepancies
+
+- PDF "inverter output power (grid port)" / "AC charging rectified power" vs manual "inverted / rectified power" vs HMI `Pinv`/`Prec` — same quantities; the HMI uses the PDF short names.
+- The HMI shows 0.1 W resolution that the register does not carry.
 
 ## Test coverage
 

@@ -4,7 +4,7 @@
 
 | reg | name | values |
 |---|---|---|
-| HR 112 | SetSystemType | 0 non-parallel, 1 1-phase parallel (master), 2 slave, 3 3-phase parallel (master) |
+| HR 112 | SetSystemType | 0 non-parallel, 1 1-phase parallel (master), 2 slave (not writable on the 12000XP; HMI shows `NULL`), 3 3-phase parallel (master) |
 
 ## Side-effects of writing
 
@@ -15,9 +15,43 @@ between inverters uses a CAN bus; a mismatch raises E008/E009/E010
 ([`IR060_063-FaultCode_WarningCode`](IR060_063-FaultCode_WarningCode.md)).
 **Note space split:** HR 112/113 (settings) vs IR 113 (status).
 
-## On the LCD (EG4 12000XP manual)
+## Provenance & confidence
 
-SETTINGS → **Application tab**: `Set System Type` = **Not Parallel** | Single Phase Parallel | Three Phase Parallel (configurable only in standby or fault).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| HR 112 | SetSystemType | Parallel system type | — (enum) | 1 | 0 | yes | very high (0/1/3); value 2 low | HMI trace |
+
+Enum (register value → HMI text, all four rendered): `0` → `Not Parallel`, `1` → `Single phase`,
+`2` → `NULL` (placeholder; not a real option), `3` → `Three  phase` (two spaces in the factory string).
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| SetSystemType (HR 112) | name | `SetSystemType`, system type (protocol p.20-21) | `Set System Type:` Settings › Application p4/4 (Parallel Setting), row 1 | `Set System Type` (p.55, Fig 14.21, Application page 3/3); §16.2 (p.67) | very high |
+|  | value 0 | no parallel (non-parallel system) | `Not Parallel` (rendered) | Not Parallel | very high |
+|  | value 1 | single-phase parallel (master) | `Single phase` (rendered) | Single Phase Parallel | very high |
+|  | value 2 | slave | `NULL` (rendered) — a filler entry in the option table | not listed | low (PDF only; Modbus write of 2 → exception 3) |
+|  | value 3 | three-phase parallel (master) | `Three  phase` (rendered) | Three Phase Parallel | very high |
+|  | range | printed `0,1,2` but the text lists 3 as well | write accepts {0, 1, 3} | — | conflict (PDF range typo vs its own list; firmware: 0/1/3) |
+|  | default | — | `Not Parallel` (cold-boot, HR 112 reads 0) | Not Parallel | high |
+|  | write gating | — | no state check in the Modbus write path | only in standby or fault | medium (manual only; not enforced on the Modbus path in this image) |
+
+### Trace evidence
+
+- **Storage:** byte `0x2000c877` (`0x2000c85c+0x1b`).
+- **Modbus end:** HR getter `sub_0801d48c` case 112 returns the byte raw. Write path (`sub_0801f596`) accepts only 0, 1, 3 (else exception 3), stores it, and then: for **0 or 1** forces HR 113 SetComposedPhase to `1`; for **1 or 3** sets HR 110 bit 3 (`ubBatShared`, word bit 19 at `+0x13`) and loads a parallel-role constant into `+0xa9`; for **0** clears `ubBatShared`.
+- **HMI end:** row drawer `sub_0800a9f2` reads `+0x1b` and indexes option table `0x0802ad60` (4 × 13-char strings); its edit callback `sub_0800a898` writes `+0x1b` with the same side-effects (0 → phase `1`, Battery Shared off).
+- **Render check:** seeded `+0x1b` = 0, 1, 2, 3 → p4 shows `Not Parallel`, `Single phase`, `NULL`, `Three  phase`.
+
+### Terminology / discrepancies
+
+- PDF "master/slave" wording has no HMI counterpart: the HMI offers only Not / Single phase / Three phase; the slave value 2 renders `NULL`.
+- Side-effect to know downstream: writing HR 112 **also changes HR 110 bit 3 and HR 113**.
 
 ## Test coverage
 

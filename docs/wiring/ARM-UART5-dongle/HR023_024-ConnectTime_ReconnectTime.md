@@ -4,14 +4,57 @@
 
 | reg | name | unit | range | note |
 |---|---|---|---|---|
-| HR 23 | ConnectTime | s | 30-600 | grid connection waiting time |
-| HR 24 | ReconnectTime | s | 0-900 | reconnection waiting time |
+| HR 23 | ConnectTime | s | 30-600 (PDF); factory 1-255 | grid connection waiting time |
+| HR 24 | ReconnectTime | s | 0-900 (PDF); factory 1-255 | reconnection waiting time |
 
 ## Side-effects of writing
 
 **Grid-sync timing for the DSP** — persisted to config flash and pushed to the DSP
 in the config snapshot over USART3 ([`docs/08`](../../08-arm-dsp-config-protocol.md)).
 Govern how long the unit waits before (re)connecting to the grid.
+
+**Factory storage is one byte each** (`0x2000cd61` / `0x2000cd62`), so the
+factory accepts only **1-255 s** — narrower than the PDF's 30-600 / 0-900 (see
+below). A stored `0` is replaced by the default on config load (30 s / 60 s).
+
+## Provenance & confidence
+
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| HR 23 | ConnectTime | grid connection waiting time | s | 1 | 0 | no | conflict (range); name/unit low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 24 | ReconnectTime | grid reconnection waiting time | s | 1 | 0 | no | conflict (range); name/unit low | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+
+Served on ceaa-07xx (real RAM, writable), but on no HMI screen and not in the
+manual, so name and unit rest on the PDF alone. Use the **factory range 1-255**
+for write validation; default 30 / 60.
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| ConnectTime (HR 23) | name | `ConnectTime`, grid connection waiting time (protocol p.15) | not on any screen; no RAM reader in HMI code; no label string | not mentioned (LCD §14 and Monitor Center §16, pp.65-72, checked) | low |
+|  | unit / scale | s, raw | — (firmware: raw byte copy both ways) | — | low |
+|  | range / default | 30-600 | — (firmware: write accepts 1-255, `0` and ≥256 → exception 3; defaults 30; load-time sanitizer `0` → 30) | — | conflict — PDF max 600 can't be stored; black-box agrees with firmware (`23:29` accept, `23:600` reject:3) |
+| ReconnectTime (HR 24) | name | `ReconnectTime`, reconnection waiting time (protocol p.15) | as HR 23 | not mentioned | low |
+|  | unit / scale | s, raw | — (raw byte) | — | low |
+|  | range / default | 0-900 | — (firmware: write accepts 1-255; default 60; sanitizer `0` → 60) | — | conflict — PDF 0 and 900 both rejected (`reject:3`), as the static bounds predict |
+
+### Trace evidence
+
+- **Modbus end (read):** getter `sub_0801d48c` reads `0x2000cd61` (HR 23) / `0x2000cd62` (HR 24), u8 zero-extended (probe `0x34 → 0x0034`). Bare-boot values 30 / 60.
+- **Modbus end (write):** writer `sub_0801f596` @`0x080200c8` (HR 23) / `0x08020104` (HR 24): reject `0` and `≥0x100` with exception 3, else `strb` to the byte and set a change flag (bit 6) if the value differs.
+- **Defaults / sanitizer:** `sub_08012f06` stores 30 / 60; `sub_08013808` (config-load check) rewrites a stored `0` to 30 / 60.
+- **HMI end:** `tools/ramxref.py 0x2000cd5c 0x2000cda0` finds only six functions touching this block — defaults, sanitizer, flash validator `sub_08016652`, the HR getter and writer, and `sub_0801319a` (writes neighbour `0x2000cd65` only). **No HMI function reads it.**
+- **Render check:** not applicable (no screen).
+
+### Terminology / discrepancies
+
+- **Range conflict:** PDF 30-600 s and 0-900 s vs factory 1-255 s (one-byte store). The T24 verdicts already show this. [docs/31 Q11](../../31-factory-quirks.md) calls HR 24 "rejects every probed value… precondition-gated". **The static trace disagrees:** HR 24 accepts 1-255 in any state. The probes (0 / 900 / 901) just all fall outside that window.
+- Ours stores HR 23 as one byte too ([`settings_map.h`](../../../include/inv/settings_map.h)), so it matches the factory width.
 
 ## Test coverage
 

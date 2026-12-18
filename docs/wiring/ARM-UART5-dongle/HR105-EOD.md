@@ -4,7 +4,7 @@
 
 | reg | name | unit | range |
 |---|---|---|---|
-| HR 105 | EOD | % | 10-90 |
+| HR 105 | EOD (HMI: *On Grid EOD SOC*) | % | spec 10-90; enforced `max(10, HR 125)`..100 |
 
 ## Side-effects of writing
 
@@ -13,9 +13,38 @@ in the config snapshot over USART3 ([`docs/08`](../../08-arm-dsp-config-protocol
 Related on-grid/EPS EOD variants: HR 120 bit6 OnGridEODType, HR 125
 SOCLowLimitForEPSDischg (index-only).
 
-## On the LCD (EG4 12000XP manual)
+## Provenance & confidence
 
-SETTINGS → **Discharge tab**: `On Grid EOD Volt` (**default 42.0V**). Related Discharge-tab settings: `Discharge Cut-off Volt` (**default 42.0V**, HR 100), `Battery Warning Volt` (**default 44.0V**).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| HR 105 | EOD | On-grid end-of-discharge SOC | % | 1 | 0 | yes | very high (range: conflict) | HMI trace |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| EOD (HR 105) | name | `EOD`, cut SOC for discharge (protocol p.20) | `On Grid EOD SOC :` Settings › DisCharge p1/3, row 5 (shown when Discharge Control = Use SOC) | `On Grid EOD SOC` — battery level at which the unit falls back to grid (p.70 §16.4); p.58 Fig 14.26 shows only the Volt sibling | very high |
+|  | unit / scale | %, 1 | integer %, no decimals (seed 37 → `37%`) | % | very high |
+|  | range | 10-90 | HMI editor `sub_08009e9c`: min = HR 125 if ≥ 11 else 10, max 100, step 1. Modbus write (`sub_0801f596` @0x08020ba6): reject if < HR 125, < 10 or > 100 | not stated | conflict (PDF max 90 vs firmware 100; effective min depends on HR 125) |
+|  | default | — | 15 % (unseeded render; getter boot 15) | not stated for SOC (the Volt sibling defaults 42.0 V) | medium |
+
+### Trace evidence
+
+- **Modbus end:** HR getter `sub_0801d48c` reads `0x2000c8fa` (settings `+0x9e`, u8), raw (probe `0x34 → 0x34`).
+- **HMI end:** editor `sub_08009e9c` points the u8 edit cursor (`0x2000d8b4`) at settings `+0x9e`, menu object `0x20000ed4` = label `On Grid EOD SOC :` (label table built in `sub_08005830`).
+- **Render check:** seeded `0x2000c8fa = 37` (with 0x2000c8e2=23, 0x2000c8e4=12) → `On Grid EOD SOC : 37%` on Settings › DisCharge p1.
+- **Write validator:** shares the cross-field rule with the HMI: `HR 125 ≤ HR 105 ≤ 100`, floor 10. With HR 125 at its default 15, a write of 10 is rejected — the "one-sided bound" seen black-box (docs/31 Q6) is really this dynamic floor plus a ceiling of **100**, not 90.
+
+### Terminology / discrepancies
+
+- PDF `EOD` / "cut SOC for discharge" vs HMI/manual **On Grid EOD SOC** — same setting; it is the *on-grid* floor. The *off-grid* (EPS) floor is HR 125 (`Discharge Cut-off SOC` on the HMI).
+- **Corrected:** this file previously listed `On Grid EOD Volt` (default 42.0 V) as HR 105's LCD field. That row is **HR 169** (`OngridEOD_Voltage`, settings `+0xa7`): seeded `0x2000c903 = 489` → `On Grid EOD Volt: 48.9V` in Use Volt mode. `Discharge Cut-off Volt` is HR 100 (`+0x82`, seeded 431 → `43.1V`).
+- The SOC/Volt row variant is chosen by Discharge Control (HR 120 bits 4-5) only; with HR 120 bit 6 (OnGridEODType) = 0 the HMI still shows the SOC row when DischgCtrlType = 1.
+- The manual's Fig 14.26 shows an older layout (no Recovery Threshold row, different example values) than the 07 image renders.
 
 ## Test coverage
 
@@ -23,5 +52,5 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 - **HR 105 (EOD):** [`test_dsp_config.c`](../../../tests/test_dsp_config.c) sets `HR_EOD` and confirms it is carried in the config push.
 - **DSP config-push grid-charge slot (T10):** the per-block filler packs HR 105 (end-of-discharge SOC %) into the ARM→DSP config frame at block 3 @0x1b (single byte). Differentially verified ours==factory in [`test_dsp_push.py`](../../../tests/test_dsp_push.py) `test_{factory,ours}_grid_push_matches_spec` (`GRID_PUSH` in [`dsppush_contract.py`](../../../tests/dsppush_contract.py)); see [block-03_06-gridcharge-slots.md](../ARM-USART3-DSP/block-03_06-gridcharge-slots.md).
-- **Write validation (T04):** [`test_settings_validate.py`](../../../tests/test_settings_validate.py) / [`settings_contract.py`](../../../tests/settings_contract.py) — in-range `50` accepted, `9` (< min 10) rejected with Modbus exception 3, but `91` (> spec max 90) is **accepted** — the factory enforces only the lower bound ([`docs/31`](../../31-factory-quirks.md) Q6, replicated for parity). Host [`test_settings_validate.c`](../../../tests/test_settings_validate.c).
+- **Write validation (T04):** [`test_settings_validate.py`](../../../tests/test_settings_validate.py) / [`settings_contract.py`](../../../tests/settings_contract.py) — in-range `50` accepted, `9` (< min 10) rejected with Modbus exception 3, but `91` (> spec max 90) is **accepted** — the factory's ceiling is 100 and its floor is `max(10, HR 125)`, see Provenance above ([`docs/31`](../../31-factory-quirks.md) Q6, replicated for parity). Host [`test_settings_validate.c`](../../../tests/test_settings_validate.c).
 - **Flash persistence (T03):** HR 105 is pinned in the shared `SETTINGS_MAP` ([`settings_persist_contract.py`](../../../tests/settings_persist_contract.py)) and round-trips **cross-image** (ours writes the factory on-flash byte layout; the factory writes and ours reads it back) in [`test_persist_crossimage.py`](../../../tests/test_persist_crossimage.py) (`test_ours_writes_the_factory_byte_layout_full` / `test_factory_persists_ours_reads_by_class`), plus single-image cold-boot via `test_settings_persist_across_cold_boot` ([`test_arm_sim.py`](../../../tests/test_arm_sim.py)).

@@ -1,30 +1,65 @@
-# HR 121-125 — Q2_QV / OVFDerateEnd / SOCLowLimitForEPS
+# HR 121-125 — Q2_QV / OVFDerateEnd / SOCLowLimitForEPS (Discharge Cut-off SOC)
 
 > **Dongle Modbus**, holding register (func `0x03`/`0x06`). Authoritative. See the [index](registers.md). Spec-only (`idx`) group documented under T26.
 
-| reg | name | note |
-|---|---|---|
-| HR 121 | Q2_QV | reactive-curve Q(V) second setpoint |
-| HR 122-123 | — | reserved |
-| HR 124 | OVFDerateEnd | over-frequency derate end point |
-| HR 125 | SOCLowLimitForEPS | EPS (off-grid) low-SOC cutoff |
+| reg | name (PDF) | unit | note |
+|---|---|---|---|
+| HR 121 | BusVoltHighEE Q2_QV | PDF: "0.1V %" (ambiguous) | reactive-curve Q(V) second setpoint — **not served on 12000XP (reads 0)** |
+| HR 122-123 | — | — | not in the published map |
+| HR 124 | OVFDerateEndPoint | 0.01 Hz | over-frequency derate end point — **not served (reads 0)** |
+| HR 125 | SOCLowLimitForEPSDischg | % | off-grid (EPS) discharge cut-off SOC; HMI `Discharge Cut-off SOC :` |
 
 Three grid-support / EPS settings interleaved with two reserved slots: a second
 reactive Q(V) curve setpoint (HR 121, the companion of the HR 92-97 reactive curve),
-the over-frequency derate **end** point (HR 124, paired with HR 115 `OVFDerate`
-start), and the **EPS low-SOC limit** (HR 125) — the state-of-charge floor below which
-the off-grid/EPS output is cut.
+the over-frequency derate **end** point (HR 124, paired with HR 115 `OVFDerateStartPoint`),
+and the **EPS low-SOC limit** (HR 125) — the state-of-charge floor at which off-grid
+battery discharge stops. Only **HR 125** is implemented on the 07 image.
 
 ## Classification / provenance
 
-- **HR 125 (SOCLowLimitForEPS)** shows **"known-diff: no HR default"** in the T23 sweep
-  ([`regsweep_expected.py`](../../../tests/regsweep_expected.py)) — the factory powers
-  up with a provisioned EPS SOC floor while ours boots `0`: a **settings-defaults gap**
-  (T03/T12). It is a persisted setting on the factory.
-- **HR 121 (Q2_QV)** and **HR 124 (OVFDerateEnd)** read `0` on both images at bare boot
-  (T23 **match** bucket) — default-off grid-support params, not yet in our persistence
-  map.
-- **HR 122-123** are reserved (no register in the published map).
+- **HR 125 (SOCLowLimitForEPSDischg)** is a persisted setting (settings `+0x88`,
+  factory boot 15 %). It shows **"known-diff: no HR default"** in the T23 sweep
+  ([`regsweep_expected.py`](../../../tests/regsweep_expected.py)) — ours boots `0`:
+  a **settings-defaults gap** (T03/T12). It also bounds its siblings: HR 105 and HR 164
+  must be ≥ HR 125 (HMI and Modbus alike).
+- **HR 121 (Q2_QV)** and **HR 124 (OVFDerateEnd)**: the HR getter reads no RAM
+  (`reads=[]`) — constant 0 on the factory (**corrected:** not "default-off params";
+  there is no backing field).
+- **HR 122-123** are reserved (no register in the published map; getter constant 0).
+
+## Provenance & confidence
+
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | traced | confidence | metadata source |
+|---|---|---|---|---|---|---|---|---|
+| HR 121 | Q2_QV | Q(V) curve point 2 (bus-volt-high EE) | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx; PDF unit ambiguous) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 124 | OVFDerateEndPoint | Over-frequency derate end | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 125 | SOCLowLimitForEPSDischg | Off-grid discharge cut-off SOC | % | 1 | 0 | yes | very high (range: conflict) | HMI trace |
+
+### Per-source detail
+
+| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| Q2_QV (HR 121) | all | `BusVoltHighEE Q2_QV`, unit `0.1V %`, 4500-5500, no description (protocol p.21) | no field; getter `reads=[]` | not mentioned | low |
+| OVFDerateEndPoint (HR 124) | all | 0.01 Hz, 5000-5200 (p.21) | no field; getter `reads=[]` | not mentioned | low |
+| SOCLowLimitForEPSDischg (HR 125) | name | `SOCLowLimitForEPSDischg`, SOC low limit for EPS discharge (p.21) | `Discharge Cut-off SOC :` Settings › DisCharge p1/3 row 4 (Use SOC) | `Discharge Cut-off SOC` — off-grid stop SOC, should be ≤ on-grid cut-off (p.70 §16.4) | very high |
+|  | unit / scale | % | integer % (seed 12 → `12%`) | % | very high |
+|  | range | `0-EOD` | editor `sub_08009e00`: min 0, max `min(HR 105, HR 164, 100)`; Modbus write (`sub_0801f596` @0x08020eba) identical | 0-90 % | high on the rule (PDF "≤ EOD" and manual "≤ on-grid" both match firmware); conflict on the absolute max (manual 90 vs firmware 100) and the extra `≤ HR 164` bound appears in no document |
+|  | default | — | 15 % (unseeded render; getter boot 15) | not stated | medium |
+
+### Trace evidence
+
+- **Modbus end:** HR getter `sub_0801d48c` reads `0x2000c8e4` (settings `+0x88`, u8, raw).
+- **HMI end:** editor `sub_08009e00` points the u8 cursor `0x2000d8b4` at `+0x88`, menu object `0x20000e9c` = label `Discharge Cut-off SOC :` (labels set in `sub_08005830`).
+- **Render check:** seeded `0x2000c8e4 = 12` → `Discharge Cut-off SOC : 12%` on Settings › DisCharge p1 (Use SOC).
+
+### Terminology / discrepancies
+
+- PDF "SOC low limit for **EPS** discharge" vs HMI/manual "**Discharge Cut-off** SOC" (off-grid) — same setting. Its volt sibling `Discharge Cut-off Volt` is HR 100 `CutVoltForDischg` (seeded `0x2000c8de = 431` → `43.1V`).
+- The manual's resume behaviour for this cut-off ("force charge 3 %, restore after 5 %") corresponds on the 07 image to the HMI `Recovery Threshold SOC` (served by HR 253, default 10 %), see [HR162_165](HR162_165-BatLow-discharge-cutoff.md).
 
 ## Test coverage
 
