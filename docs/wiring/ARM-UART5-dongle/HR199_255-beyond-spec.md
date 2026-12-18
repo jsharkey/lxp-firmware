@@ -79,10 +79,10 @@ AC Couple Start SOC 0 … min(End, 101); Start PV Power 0-25.5 kW; Gen Cool Time
 |---|---|---|---|---|---|---|---|---|---|---|
 | HR 201 | PVChgFirstStopVolt | PV-charge-first stop voltage | V | 0.1 | 1 | no | medium (HMI render; manual + PDF silent) | no | medium (LCD-traced `Stop charge first Volt(V)`, 0.1 V; writes 480-590; no PDF row, and the 18kPV manual doesn't describe it) | HMI trace |
 | HR 202 | ForcedDischgStopVolt | Forced-discharge stop voltage (18kPV) | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD discharge page `Stop discharge Volt(V)` + 18kPV manual p.58 forced-discharge "Stop Discharge Volt"; writes 400-560) | 18kPV HMI trace + manual |
-| HR 203 | GridRegulation | Grid regulation / safety standard (18kPV) | enum | — | — | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Grid regulation` drop-down, 32 values from 0 `UL1741&IEEE1547` to 31 `Regulation6`; 18kPV manual p.31 asks for a matching safety standard and grid type; writes accept 7-65535 as probed, open) | 18kPV HMI trace + manual |
+| HR 203 | GridRegulation | Grid regulation / safety standard (18kPV) | enum | — | — | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Grid regulation` drop-down, 32 values from 0 `UL1741&IEEE1547` to 31 `Regulation6`; 18kPV manual p.31; **writes are gated by HR 1 bit 3**: set → only the US standards 0, 1, 2, 5, 6; clear → 3, 4, 7-31) | 18kPV HMI trace + manual |
 | HR 204 | BatCapacityMirror | battery capacity (mirror of HR 147) | Ah | 1 | 0 | no | medium (firmware trace: same RAM as HR 147) | yes | high (LCD `Lead capacity(Ah)` + 18kPV manual p.50 lead-acid capacity; writes 50-5000; doesn't mirror HR 147 here, which isn't served) | firmware trace |
-| HR 205 | GridType | Grid type (18kPV) | enum | — | — | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD Basic › `Grid type`: 0 240V/120V, 1 208V/120V, 2 240V, 3 230V, 4 200V/100V; 18kPV manual p.31; **every dongle write refused**) | 18kPV HMI trace + manual |
-| HR 206 | PeakShavingPower1 | Grid peak-shaving power 1 (18kPV) | kW | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Power1(kW)` + 18kPV manual p.55 "Grid Peak-Shaving Power(kW)"; **every dongle write refused**) | 18kPV HMI trace + manual |
+| HR 205 | GridType | Grid type (18kPV) | enum | — | — | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD Basic › `Grid type`: 0 240V/120V, 1 208V/120V, 2 240V, 3 230V, 4 200V/100V; 18kPV manual p.31; **writes gated by HR 1 bit 3**: set → 0-1 (split phase), clear → 3-4; 2 is never accepted) | 18kPV HMI trace + manual |
+| HR 206 | PeakShavingPower1 | Grid peak-shaving power 1 (18kPV) | kW | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Power1(kW)` + 18kPV manual p.55 "Grid Peak-Shaving Power(kW)"; **writes need peak-shaving enabled (HR 179 bit 7)**, then 0-255) | 18kPV HMI trace + manual |
 | HR 207 | PeakShavingStartSOC1 | Peak-shaving start SOC 1 (18kPV) | % | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Start SOC1(%)` + 18kPV manual p.55; writes 11-100) | 18kPV HMI trace + manual |
 | HR 208 | PeakShavingStartVolt1 | Peak-shaving start voltage 1 (18kPV) | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Start Volt1(V)` + 18kPV manual p.55; writes 401-590) | 18kPV HMI trace + manual |
 | HR 209 | PeakShavingT1Start | Peak-shaving window 1 start (lo hour, hi minute) (18kPV) | hh:mm | — | — | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Time1` start + 18kPV manual p.55 "T1/T2 Start"; hour ≤ 23, minute ≤ 59) | 18kPV HMI trace + manual |
@@ -109,7 +109,7 @@ AC Couple Start SOC 0 … min(End, 101); Start PV Power 0-25.5 kW; Gen Cool Time
 | HR 227 | SystemChargeSOCLimit | System charge SOC limit | % | 1 | 0 | no | medium (HMI render; manual + PDF silent) | no | medium (firmware: byte `0x20008a4e`, default 101, writes 10-255; no LCD field) | HMI trace |
 | HR 228 | SystemChargeVoltLimit | System charge voltage limit | V | 0.1 | 1 | no | medium (HMI render; manual + PDF silent) | no | medium (firmware: u16 `0x20008a4c`, default 595, writes 400-595; no LCD field) | HMI trace |
 | HR 229 | (unknown) | settings word `+0x84` | — | 1 | 0 | no | low (firmware trace only; boot 360) | no | low (not served: reads constant 0, writes refused) | firmware trace |
-| HR 232 | PeakShavingPower2 | Grid peak-shaving power 2 (18kPV) | kW | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Power2(kW)` + 18kPV manual p.55 "Grid Peak-Shaving Power2(kW)"; **every dongle write refused**) | 18kPV HMI trace + manual |
+| HR 232 | PeakShavingPower2 | Grid peak-shaving power 2 (18kPV) | kW | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Power2(kW)` + 18kPV manual p.55 "Grid Peak-Shaving Power2(kW)"; **writes need HR 179 bit 7**, then 0-255) | 18kPV HMI trace + manual |
 | HR 234 | (unknown) | runtime word `0x2000d178` | — | 1 | 0 | no | low (firmware trace only) | no | low (served from `0x20008a52`; writes refused) | firmware trace |
 | HR 237 | GenCoolTime | Generator cool-down time | min | 0.1 | 1 | no | medium (HMI render; manual silent) | no | medium (firmware: byte `0x20008a4f`, default 4, writes 1-255; no LCD field) | HMI trace |
 | HR 246 lo b0 | Fan3Slope | Fan 3 slope enable | bool | — | — | no | medium (drawer trace + manual "Fan1-Fan5"; Fan3 not on the 12000XP page) | no | low (not served: reads constant 0, writes refused) | firmware trace |
@@ -180,12 +180,26 @@ The PDF stops before most of this block. A row is rated "high" here only where t
 | reg | RAM | VP | LCD | writes (defaults) |
 |---|---|---|---|---|
 | HR 202 | u16 `0x20008a10` | `5174` | discharge page (p22, p30) `Stop discharge Volt(V)`, s16 2.1 | 400-560 |
-| HR 203 | byte `0x200089a7` | `5176` low byte | p43-p45 `Grid regulation` drop-down: 32 options (icons 340-371: 0 `UL1741&IEEE1547`, 1 `HECO`, 2 `USA(rule21)`, … 31 `Regulation6`) | 7-65535 (as probed) |
-| HR 205 | byte `0x200089a1` | `5112` low byte | Basic (p43-p45) `Grid type`: 0 `240V/120V`, 1 `208V/120V`, 2 `240V`, 3 `230V`, 4 `200V/100V` | refused |
-| HR 206 / 232 | bytes `0x20008a06` / `0x20008a07` | `516F` hi / `5172` hi | peak-shaving page (p52, p53) `Power1(kW)` / `Power2(kW)`, 2.1 | refused |
+| HR 203 | byte `0x200089a7` | `5176` low byte | p43-p45 `Grid regulation` drop-down: 32 options (icons 340-371: 0 `UL1741&IEEE1547`, 1 `HECO`, 2 `USA(rule21)`, … 31 `Regulation6`) | gated by HR 1 bit 3 (see below) |
+| HR 205 | byte `0x200089a1` | `5112` low byte | Basic (p43-p45) `Grid type`: 0 `240V/120V`, 1 `208V/120V`, 2 `240V`, 3 `230V`, 4 `200V/100V` | gated by HR 1 bit 3 (see below) |
+| HR 206 / 232 | bytes `0x20008a06` / `0x20008a07` | `516F` hi / `5172` hi | peak-shaving page (p52, p53) `Power1(kW)` / `Power2(kW)`, 2.1 | 0-255, only while HR 179 bit 7 (peak-shaving) is set |
 | HR 207 / 218 | bytes `0x20008a20` / `0x20008a38` | `5114` lo / `516F` lo | `Start SOC1(%)` / `Start SOC2(%)` | 11-100 |
 | HR 208 / 219 | u16 `0x20008a1e` / `0x20008a36` | `5115` / `511C` | `Start Volt1(V)` / `Start Volt2(V)`, 2.1 | 401-590 |
 | HR 209-212 | hour/minute byte pairs `0x20008a21`-`0x20008a28` | `5177`-`517A` (swapped) | `Time1` start/end, `Time2` start/end | hour ≤ 23, minute ≤ 59 |
+
+**Write gates** (found by diffing the write handler's executed path for an accepted and a refused value):
+
+- **HR 203 and HR 205 depend on HR 1 bit 3** (settings byte `0x200088ee`). It's a factory flag, not a setting, and appears to mark split-phase (US) hardware:
+
+  | HR 1 bit 3 | HR 203 accepts | HR 205 accepts |
+  |---|---|---|
+  | set | 0 UL1741&IEEE1547, 1 HECO, 2 USA(rule21), 5 PR-LUMA, 6 KIUC | 0 240V/120V, 1 208V/120V |
+  | clear | 3 SouthAfrica, 4 General, 7-31 (the rest) | 3 230V, 4 200V/100V |
+
+  - Grid type 2 (`240V`) is accepted with neither setting.
+  - Writing HR 205 = 0 also sets the EPS voltage (HR 90) to 240.
+  - The emulator boots with the flag clear, which is why my earlier probe saw "refused". A US 18kPV would normally have it set; reading HR 1 on a unit would confirm this.
+- **HR 206 and HR 232 need peak-shaving enabled.** The handler accepts a value ≤ 255 only while HR 179 bit 7 (`Grid peak-shaving`) is set; otherwise every write gets an exception. So the order is: enable peak-shaving, then write the power limits. Standby (HR 21 bit 9) makes no difference. The other peak-shaving registers (SOC, voltage and the windows) are writable either way.
 
 - These are the 18kPV's grid peak-shaving settings. The manual describes them as "Start Peak-Shaving Volt 1/2" and "T1/T2 Start". The enable is HR 179 bit 7 ([`HR176_180`](HR176_180-power-caps-fans-FunctionEn2.md#18kpv)).
 - **HR 226 bit 3** drives `5110` bit 12, the Basic page's `Run without grid` checkbox. Bits 2, 4 and 15 reach no VP.

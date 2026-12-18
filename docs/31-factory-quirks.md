@@ -536,3 +536,13 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   - In the same byte, HR 113 (bits 0-1) writes are acknowledged and marked dirty, but the byte is left unchanged.
 - **Our firmware:** on an 18kPV build, accept 0-3 and store them as-is. Don't copy the off-by-mask acceptance of 4.
 - **Status:** emulated on App 1B; not checked on a unit. The HR 113 behaviour may depend on the role (seen with role 1).
+
+## Q19 — 18kPV write gates: HR 1 bit 3 (grid standard/type) and peak-shaving enable
+
+- **Area:** 18kPV dongle HR write ([`HR199_255`](wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv))
+- **Observed:** on FAAB-1Bxx:
+  - HR 203 (grid regulation) and HR 205 (grid type) accept a value set chosen by **HR 1 bit 3**. With the bit set, they accept the US standards and the split-phase grid types; with it clear, the rest. HR 205 = 2 (`240V`) is never accepted.
+  - HR 206/232 (peak-shaving power 1/2) are refused unless **HR 179 bit 7** (peak-shaving enable) is set.
+  - Standby mode doesn't change either gate.
+- **Our firmware:** on an 18kPV build, apply the same gates, or document the difference if we don't.
+- **Status:** emulated on App 1B (`cmp`/branch traced in the HR write handler). HR 1 bit 3's meaning (split-phase hardware) is inferred from the value sets; a unit's HR 1 would confirm it.

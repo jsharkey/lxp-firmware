@@ -24,7 +24,7 @@ PV inputs are wired. **Open:** its exact offset in the DSP config block.
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 20 | PVInputModel | PV input mode (0 DC source input, 3 both MPPTs on one string, 4 two independent strings) | enum | 1 | 0 | yes | high | no | conflict (values: the LCD lists 0 `No PV panel`, 1-3 `PV1/PV2/PV3 only`, 4-6 pairs `independent`, 7 `PV1,PV2,PV3 independent`; the PDF gives 0 DC source, 3 one string, 4 two strings; writes 0-7) | HMI trace |
+| HR 20 | PVInputModel | PV input mode (0 DC source input, 3 both MPPTs on one string, 4 two independent strings) | enum | 1 | 0 | yes | high | yes | high (PDF's "For 12KHybrid" list = LCD `PV input`: 0 No PV, 1-3 one string, 4-6 two strings, 7 all three; writes 0-7) | HMI trace |
 
 ### Per-source detail
 
@@ -62,7 +62,7 @@ PV inputs are wired. **Open:** its exact offset in the DSP config block.
 | 6 | PV2,PV3 independent |
 | 7 | PV1,PV2,PV3 independent |
 
-Writes accept exactly 0-7. The PDF's 12000XP-style values (0 DC source, 3 both MPPTs on one string, 4 two independent strings) don't fit this list: 3 would mean "PV3 only" here. The manual doesn't list the options, so this stays a conflict until the setting is checked on a real unit.
+Writes accept exactly 0-7. **This matches the PDF:** besides the 12000XP's 0-4 list, the HR 20 row gives a separate list "for 12KHybrid", which is the same 0-7 enumeration as the LCD. So the 18kPV uses the 12K-hybrid list. I first rated this a conflict by comparing against the summary row's 12000XP wording only.
 
 ### Terminology / discrepancies
 

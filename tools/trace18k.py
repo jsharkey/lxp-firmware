@@ -236,8 +236,10 @@ class Tracer:
         boot = self.bank("hr")[1][reg]          # the current value is usually valid: an anchor for the edge search
         res = [self.write(reg, v) for v in LADDER + ([boot] if boot not in LADDER else [])]
         ok = sorted(r["value"] for r in res if not r["exception"])
-        out = {"ladder": res, "range": None, "bytes": None}
-        if not ok:
+        out = {"ladder": res, "range": None, "bytes": None, "values": None}
+        if not ok:                              # small enums the ladder steps over (e.g. HR 205 = 3/4)
+            vals = [v for v in range(256) if not self.write(reg, v)["exception"]]
+            out["values"] = vals or None
             return out
         a, b = ok[0], ok[-1]
         if all(r["exception"] == (not a <= r["value"] <= b) for r in res):   # one contiguous range
@@ -444,15 +446,17 @@ def main():
             if a.writes and "writes" in r:
                 wp = r["writes"]
                 acc = [x for x in wp["ladder"] if not x["exception"]]
-                if not acc:
-                    s = "refused"
+                if not acc and wp.get("values"):
+                    s = "only " + ",".join(str(v) for v in wp["values"])
+                elif not acc:
+                    s = "refused (0-255 and the ladder)"
                 elif wp["range"]:
                     s = "%d..%d" % wp["range"]
                 elif wp["bytes"]:
                     s = "lo ≤ %d, hi ≤ %d" % wp["bytes"]
                 else:
                     s = "accepts " + ",".join("0x%x" % x["value"] for x in acc)
-                if all(not x["stores"] for x in acc):
+                if acc and all(not x["stores"] for x in acc):
                     s += " (nothing stored)"
                 line += f" {s} |"
             print(line)
