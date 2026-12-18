@@ -32,25 +32,25 @@ accepted (and silently dropped) or rejected is not tested.
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 181 | VoltWatt_V1 | volt-watt V1 | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 182 | VoltWatt_V2 | volt-watt V2 | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 183 | VoltWatt_DelayTime | volt-watt delay | ms | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 184 | VoltWatt_P2 | volt-watt P2 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 185 | Vref_QV | Q(V) reference voltage | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 186 | Vref_filtertime | Q(V) reference filter time | s | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 187 | Q3_QV | Q(V) Q3 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 188 | Q4_QV | Q(V) Q4 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 189 | P1_QP | Q(P) P1 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 190 | P2_QP | Q(P) P2 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 191 | P3_QP | Q(P) P3 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 192 | P4_QP | Q(P) P4 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 193 | UVFIncreaseRatio | under-frequency loading slope | %Pm/Hz | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 181 | VoltWatt_V1 | volt-watt V1 | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | medium (firmware: `0x200089b8`, writes 2520-2616; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 182 | VoltWatt_V2 | volt-watt V2 | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | medium (firmware: `0x200089ba`, writes 2568-2640; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 183 | VoltWatt_DelayTime | volt-watt delay | ms | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | no | medium (firmware: `0x200089bc`, writes any word; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 184 | VoltWatt_P2 | volt-watt P2 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | no | medium (firmware: `0x200089a9`, writes 0-200; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 185 | Vref_QV | Q(V) reference voltage | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | medium (firmware: `0x20008996`, writes any word; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 186 | Vref_filtertime | Q(V) reference filter time | s | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | no | medium (firmware: `0x20008998`, writes 0-8000; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 187 | Q3_QV | Q(V) Q3 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | no | medium (firmware: `0x200089a4`, writes 0-80; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 188 | Q4_QV | Q(V) Q4 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | no | medium (firmware: `0x200089a5`, writes 0-80; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 189 | P1_QP | Q(P) P1 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | no | medium (firmware: `0x2000899a`, writes 0-100; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 190 | P2_QP | Q(P) P2 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | no | medium (firmware: `0x2000899b`, writes 0-100; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 191 | P3_QP | Q(P) P3 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | no | medium (firmware: `0x2000899c`, writes 0-100; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 192 | P4_QP | Q(P) P4 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | no | medium (firmware: `0x2000899d`, writes 0-100; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 193 | UVFIncreaseRatio | under-frequency loading slope | %Pm/Hz | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | no | medium (firmware: `0x200089a3`, writes 0-100; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 
@@ -63,6 +63,14 @@ accepted (and silently dropped) or rejected is not tested.
 
 - **Modbus end:** HR getter `sub_0801d48c` cases 181-193 read no RAM and return 0 (`tools/reg_ram_trace.py hr 181 194`).
 - **HMI end:** none of the 122 Settings field-table entries (`0x200008d0`) is a volt-watt / Q(V) / Q(P) field.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 181 194 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+**On the 18kPV, HR 181-193 are served and writable.** On the 12000XP they read 0. They live in the settings struct (`0x20008996`-`0x200089bc`). Defaults include volt-watt V1/V2 = 2544/2640, delay 10000 and P2 = 20.
+
+The write limits in the summary were taken with the defaults loaded. HR 181/182 are bounded by each other (V1 < V2). No LCD variable carries any of these registers.
 
 ### Terminology / discrepancies
 

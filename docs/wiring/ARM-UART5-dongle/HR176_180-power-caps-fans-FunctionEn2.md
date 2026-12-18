@@ -60,32 +60,32 @@ the other half (untested).
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 176 | MaxGridInputPower | Max grid input power | kW | 0.1 | 1 | no | medium (HMI render + PDF name; unit conflicts with PDF; manual silent) | — | — | HMI trace |
-| HR 177 | GenRatePower | Max generator input power | W | 1 | 0 | yes | very high | — | — | HMI trace |
-| HR 178 lo bit 0 | Fan1Slope | Fan 1 slope enable | — | 1 | 0 | yes | high | — | — | HMI trace |
-| HR 178 lo bits 1-7 | Fan1MaxSpeed | Fan 1 max speed | % | 1 | 0 | yes | high | — | — | HMI trace |
-| HR 178 hi bit 0 | Fan2Slope | Fan 2 slope enable | — | 1 | 0 | yes | high | — | — | HMI trace |
-| HR 178 hi bits 1-7 | Fan2MaxSpeed | Fan 2 max speed | % | 1 | 0 | yes | high | — | — | HMI trace |
-| HR 179 b0 | ACCTDirection | AC CT direction reversed | enum | — | — | no | medium (PDF + drawer trace; field not on a 12000XP page) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 179 b1 | PVCTDirection | PV CT direction | enum | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 179 b2 | AFCIAlarmClr | PV arc fault clear (write 1 to clear) | enum | — | — | no | medium (PDF + drawer trace; HMI shows the action text `Clear`, value not rendered) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 179 b3 | BatWakeupEn | battery wake-up enable | enum | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 179 b4 | VoltWattEn | volt-watt enable | enum | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 179 b5 | TriptimeUnit | trip-time unit | enum | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 179 b6 | ActPowerCMDEn | active-power command enable | enum | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 179 b8 | GenBoostEn | Generator boost enable | bool | — | — | yes | high | — | — | HMI trace |
-| HR 179 b11 | ACCoupleEn | AC couple enable | bool | — | — | no | medium (drawer trace; only the clear state rendered) | — | — | HMI trace |
-| HR 179 b12 | PVArcEn | PV arc (AFCI) enable | bool | — | — | yes | high | — | — | HMI trace |
-| HR 179 b13 | SmartLoadEn | Smart load enable | bool | — | — | yes | high | — | — | HMI trace |
-| HR 179 b14 | RSDDisable | Rapid shutdown **disable** (0 = RSD enabled) | bool | — | — | yes | high | — | — | HMI trace |
-| HR 179 b15 | GridAlwaysOn | Smart-load port grid always on | bool | — | — | yes | high | — | — | HMI trace |
-| HR 180 | AFCIArcThreshold | AFCI arc threshold | — | 1 | 0 | no | low (PDF name only; served raw, no HMI/manual) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 176 | MaxGridInputPower | Max grid input power | kW | 0.1 | 1 | no | medium (HMI render + PDF name; unit conflicts with PDF; manual silent) | no | medium (firmware: u16 `0x20008a12`, default 65535, any word; no LCD field) | HMI trace |
+| HR 177 | GenRatePower | Max generator input power | W | 1 | 0 | yes | very high | no | conflict (unit: the LCD's `Gen rated power(kW)` shows 0.1 kW, default 120 = 12.0 kW; PDF and the 12000XP: W) | HMI trace |
+| HR 178 lo bit 0 | Fan1Slope | Fan 1 slope enable | — | 1 | 0 | yes | high | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 178 lo bits 1-7 | Fan1MaxSpeed | Fan 1 max speed | % | 1 | 0 | yes | high | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 178 hi bit 0 | Fan2Slope | Fan 2 slope enable | — | 1 | 0 | yes | high | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 178 hi bits 1-7 | Fan2MaxSpeed | Fan 2 max speed | % | 1 | 0 | yes | high | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 179 b0 | ACCTDirection | AC CT direction reversed | enum | — | — | no | medium (PDF + drawer trace; field not on a 12000XP page) | yes | high (PDF + LCD Basic › `CT direction reversed` checkbox) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b1 | PVCTDirection | PV CT direction | enum | — | — | no | low | no | low (stored in `0x200089b6`; reaches only the raw VP `5154`, which no LCD field shows) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b2 | AFCIAlarmClr | PV arc fault clear (write 1 to clear) | enum | — | — | no | medium (PDF + drawer trace; HMI shows the action text `Clear`, value not rendered) | yes | high (PDF + LCD Basic › `PV Arc fault clear` checkbox) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b3 | BatWakeupEn | battery wake-up enable | enum | — | — | no | low | no | low (stored in `0x200089b6`; reaches only the raw VP `5154`, which no LCD field shows) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b4 | VoltWattEn | volt-watt enable | enum | — | — | no | low | no | low (stored in `0x200089b6`; reaches only the raw VP `5154`, which no LCD field shows) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b5 | TriptimeUnit | trip-time unit | enum | — | — | no | low | no | low (stored in `0x200089b6`; reaches only the raw VP `5154`, which no LCD field shows) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b6 | ActPowerCMDEn | active-power command enable | enum | — | — | no | low | no | low (stored in `0x200089b6`; reaches only the raw VP `5154`, which no LCD field shows) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b8 | GenBoostEn | Generator boost enable | bool | — | — | yes | high | no | low (stored in `0x200089b6`; reaches only the raw VP `5154`, which no LCD field shows) | HMI trace |
+| HR 179 b11 | ACCoupleEn | AC couple enable | bool | — | — | no | medium (drawer trace; only the clear state rendered) | yes | high (PDF + LCD Basic › `AC couple` checkbox; also the home-page AC-couple icon) | HMI trace |
+| HR 179 b12 | PVArcEn | PV arc (AFCI) enable | bool | — | — | yes | high | yes | high (PDF + LCD Basic › `PV Arc` checkbox) | HMI trace |
+| HR 179 b13 | SmartLoadEn | Smart load enable | bool | — | — | yes | high | yes | high (PDF + LCD Basic › `Smart load` checkbox) | HMI trace |
+| HR 179 b14 | RSDDisable | Rapid shutdown **disable** (0 = RSD enabled) | bool | — | — | yes | high | yes | high (PDF + LCD Basic › `RSD disable` checkbox) | HMI trace |
+| HR 179 b15 | GridAlwaysOn | Smart-load port grid always on | bool | — | — | yes | high | yes | high (PDF + LCD smart-load page `On Grid always on` checkbox) | HMI trace |
+| HR 180 | AFCIArcThreshold | AFCI arc threshold | — | 1 | 0 | no | low (PDF name only; served raw, no HMI/manual) | no | medium (firmware: u16 `0x20008a1a`, default 100, any word; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 Bits 8-15 have no name in the PDF — the names above are ours, from the HMI labels.
 
@@ -116,6 +116,39 @@ Bits 8-15 have no name in the PDF — the names above are ours, from the HMI lab
   - `0x2000c880 = 0xA9` (HR 179 bits 8, 11, 13, 15) → `Generator Boost Enable: ✓`.
   - `0x2000c880 = 0x10` (bit 12 only) → Application p1 `PV Arc: ✓`, `RSD Enable: ✓`; `0x2000c880 = 0x40` (bit 14 only) → `PV Arc: ☐`, `RSD Enable: ☐` — bit 14 is an inverted (disable) flag.
   - Volt-mode DisCharge run with `0x2000c880 = 0xA0` (bits 13, 15) → `Smart Load Enable: ✓`, `Grid Always On: ✓`, `AC Couple Enable: ☐`.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 176 181 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
+|---|---|---|---|
+| HR 176 | u16 `0x20008a12` | — | — |
+| HR 177 | u16 `0x20008a0e` | `5131` | generator page (p50) `Gen rated power(kW)`, u16 4.1 |
+| HR 178 | constant 0 | — | — (not served; writes refused) |
+| HR 179 | u16 `0x200089b6` (default `0x0040`) | `5154` (raw word, not displayed) plus the bits below | see below |
+| HR 180 | u16 `0x20008a1a` | — | — |
+
+**HR 177's unit:** the 18kPV LCD shows it as 0.1 kW, default 12.0 kW. The 12000XP serves watts (default 15000). It's the same model difference as HR 66/74/82 and HR 103 ([Q17](../../31-factory-quirks.md)).
+
+**HR 179 bits** (each bit flipped and every VP diffed):
+
+| bit | VP | LCD |
+|---|---|---|
+| 0 ACCTDirection | `5110` bit 7 | Basic (p19) `CT direction reversed` |
+| 2 AFCIAlarmClr | `5110` bit 4 | Basic `PV Arc fault clear` |
+| 7 (no PDF row) | `510F` bit 1 | smart-load page (p52) `Grid peak-shaving` |
+| 9 (no PDF row) | `510E` bit 0 | AC-charge page (p21, p29) `Operating Mode`: `Use SOC %` / `Use Bat V` (two icons on one bit) |
+| 10 (no PDF row) | `510F` bit 0 | discharge page (p22) `Operating Mode`: `Use SOC %` / `Use Bat V` |
+| 11 ACCoupleEn | `5110` bit 8; `505A` | Basic `AC couple`; home page (p8) AC-couple icon |
+| 12 PVArcEn | `5110` bit 3 | Basic `PV Arc` |
+| 13 SmartLoadEn | `5110` bit 10 | Basic `Smart load` |
+| 14 RSDDisable | `5110` bit 9 | Basic `RSD disable` |
+| 15 GridAlwaysOn | `510F` bit 2 | p52 `On Grid always on` |
+
+- Bits 1, 3-6 and 8 reach only the raw word VP `5154`, which no LCD field displays.
+- Bits 7, 9 and 10 have no PDF row. On the 18kPV they are peak-shaving enable and the SOC-or-voltage choice for AC charge and for discharge.
+- **HR 178 and the fan bytes aren't served.** They read 0 and writes are refused, so the 18kPV has no dongle fan settings.
 
 ### Terminology / discrepancies
 

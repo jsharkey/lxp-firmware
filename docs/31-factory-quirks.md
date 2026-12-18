@@ -516,6 +516,11 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   says "power (kW)", and a write is capped at rated power in 0.1 kW (cap + 1 gets an exception).
   The firmware then converts to percent of rated (`sub_080364f8`) for internal use. The
   PDF documents all three as % 0-100.
+- **Same pattern, found in the fan-out:**
+  - HR 103 (MaxBackFlow): the LCD's `Max Export to Grid(kW)` shows it as 0.1 kW, default 120 = 12.0 kW. The PDF says %.
+  - HR 177 (GenRatePower): the LCD's `Gen rated power(kW)` shows it as 0.1 kW, default 120. The 12000XP serves watts, default 15000.
+
+  Both are rated "conflict" until a unit confirms them.
 - **Our firmware:** on an 18kPV build, serve and accept 0.1 kW in these registers, capped at
   the model's rated power. Keep % on the 12000XP (HR 66 there accepts 0-100).
 - **Status:** confirmed on App 1B (static + dynamic). Model-specific semantics, not a bug.

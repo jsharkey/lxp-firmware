@@ -127,17 +127,17 @@ region when `end_v > start_v + 30`.
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 194 | GenChgStartVolt | generator charge start battery voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| HR 195 | GenChgEndVolt | generator charge end battery voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| HR 196 | GenChgStartSOC | generator charge start battery SOC | % | 1 | 0 | yes | very high | — | — | HMI trace |
-| HR 197 | GenChgEndSOC | generator charge end battery SOC | % | 1 | 0 | yes | very high | — | — | HMI trace |
-| HR 198 | MaxGenChgBatCurr | generator charge battery current | A | 1 | 0 | yes | high | — | — | HMI trace |
+| HR 194 | GenChgStartVolt | generator charge start battery voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD generator page `Charge start Volt(V)`, 0.1 V; writes 400-540) | HMI trace |
+| HR 195 | GenChgEndVolt | generator charge end battery voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Charge end Volt(V)`, 0.1 V; writes 420-590) | HMI trace |
+| HR 196 | GenChgStartSOC | generator charge start battery SOC | % | 1 | 0 | yes | very high | yes | high (PDF + LCD `Charge start SOC(%)`; writes 0-99) | HMI trace |
+| HR 197 | GenChgEndSOC | generator charge end battery SOC | % | 1 | 0 | yes | very high | yes | high (PDF + LCD `Charge end SOC(%)`; writes 11-100) | HMI trace |
+| HR 198 | MaxGenChgBatCurr | generator charge battery current | A | 1 | 0 | yes | high | yes | high (PDF + LCD `Charge current limit(A)`; writes 0-4000) | HMI trace |
 
 ### Per-source detail
 
@@ -162,6 +162,20 @@ region when `end_v > start_v + 30`.
 - **Modbus end:** `sub_0801d48c` HR 194/195 → `0x2000c908/90a` (u16 raw), HR 196/197 → bytes `0x2000c90c/90d`, HR 198 → `0x2000c90e` **÷ 10** (`sdiv #10`; probe `0x1234 → 0x01d2`).
 - **HMI end:** editors `sub_08009120` / `sub_08009168` (volt start/end, 1 dp, cross-bounded), `sub_080091ac` / `sub_080091ec` (SOC start/end), `sub_08009d18` (current, divisor 10, dynamic max from `0x2000d0e4+0x18`).
 - **Render checks** (Settings › Charge p3/4, keys `PA11,PC9,PA11,PA8,PA8,PA11,PA8,PA8`): seeded `c908=437, c90a=562, c90c=23, c90d=87, c90e=345, c905=12345` with HR 120 = `0x10` → `Use Vol`, `34A`, `43.7V`, `56.2V`, `Max. Gen Input Power: 12345W`; with HR 120 = `0x90` → `Use SOC`, `34A`, `23%`, `87%`.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 194 199 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3), generator page (p50 editable, p51 shown) |
+|---|---|---|---|
+| HR 194 | u16 `0x20008a16` | `5130` | `Charge start Volt(V)`, u16 2.1 |
+| HR 195 | u16 `0x20008a18` | `5140` | `Charge end Volt(V)`, u16 2.1 |
+| HR 196 | byte `0x20008a1c` | `5141` high byte | `Charge start SOC(%)`, u8 3.0 |
+| HR 197 | byte `0x20008a1d` | `5141` low byte | `Charge end SOC(%)`, u8 3.0 |
+| HR 198 | u16 `0x20008a0a` | `5171` | `Charge current limit(A)`, u16 4.0 |
+
+The defaults are 400, 560, 10, 100 and 60. HR 197 must stay above HR 196 (11-100 with start = 10).
 
 ### Terminology / discrepancies
 
