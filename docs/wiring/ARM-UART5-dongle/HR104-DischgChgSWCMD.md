@@ -26,13 +26,13 @@ charge/discharge gate work and is a hand-off.
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 104 | DischgChgSWCMD | discharge/charge switch command | enum | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 104 | DischgChgSWCMD | discharge/charge switch command | enum | 1 | 0 | no | low | no | low (served from `0x20009b20`, but every write is refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 
@@ -46,6 +46,12 @@ charge/discharge gate work and is a hand-off.
 
 - **Modbus end:** `tools/reg_ram_trace.py hr` → `HR104 boot=0 reads=[] probe->0x0000`. The T23 "match" (ours == factory == 0) is therefore a constant, not an idle state of a live command.
 - No RAM backing was found, so no HMI or consumer can be traced from this register on this image.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 104 105 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+HR 104 reads `0x20009b20` (0 at boot). Every write is refused with an exception (values 0-299, 256, 512 tried), so the command can't be sent over the dongle on this image. No LCD field carries it.
 
 ### Terminology / discrepancies
 

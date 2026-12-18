@@ -15,13 +15,13 @@ SOCLowLimitForEPSDischg (index-only).
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 105 | EOD | On-grid end-of-discharge SOC | % | 1 | 0 | yes | very high (range: conflict) | — | — | HMI trace |
+| HR 105 | EOD | On-grid end-of-discharge SOC | % | 1 | 0 | yes | very high (range: conflict) | yes | high (PDF `EOD` = LCD `On-grid Cut-off(%)`; writes 0-90) | HMI trace |
 
 ### Per-source detail
 
@@ -38,6 +38,16 @@ SOCLowLimitForEPSDischg (index-only).
 - **HMI end:** editor `sub_08009e9c` points the u8 edit cursor (`0x2000d8b4`) at settings `+0x9e`, menu object `0x20000ed4` = label `On Grid EOD SOC :` (label table built in `sub_08005830`).
 - **Render check:** seeded `0x2000c8fa = 37` (with 0x2000c8e2=23, 0x2000c8e4=12) → `On Grid EOD SOC : 37%` on Settings › DisCharge p1.
 - **Write validator:** shares the cross-field rule with the HMI: `HR 125 ≤ HR 105 ≤ 100`, floor 10. With HR 125 at its default 15, a write of 10 is rejected — the "one-sided bound" seen black-box (docs/31 Q6) is really this dynamic floor plus a ceiling of **100**, not 90.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 105 106 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
+|---|---|---|---|
+| HR 105 | byte `0x20008995` | `5132` high byte | discharge page (p22, p30) `On-grid Cut-off(%)`, u8 3.0 |
+
+Writes accept 0-90 (default 10). The low byte of VP `5132` is the off-grid cut-off, HR 125.
 
 ### Terminology / discrepancies
 

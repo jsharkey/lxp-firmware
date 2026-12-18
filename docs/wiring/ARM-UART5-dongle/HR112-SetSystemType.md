@@ -17,13 +17,13 @@ between inverters uses a CAN bus; a mismatch raises E008/E009/E010
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 112 | SetSystemType | Parallel system type | — (enum) | 1 | 0 | yes | very high (0/1/3); value 2 low | — | — | HMI trace |
+| HR 112 | SetSystemType | Parallel system type | — (enum) | 1 | 0 | yes | very high (0/1/3); value 2 low | no | conflict (values: LCD `Role` 0 `2 x 208 master`, 1 `1 phase master`, 2 `Slave`, 3 `3 phase master`; PDF 0 = non-parallel; a write of 0 is refused, and 4 stores 0) | HMI trace |
 
 Enum (register value → HMI text, all four rendered): `0` → `Not Parallel`, `1` → `Single phase`,
 `2` → `NULL` (placeholder; not a real option), `3` → `Three  phase` (two spaces in the factory string).
@@ -47,6 +47,29 @@ Enum (register value → HMI text, all four rendered): `0` → `Not Parallel`, `
 - **Modbus end:** HR getter `sub_0801d48c` case 112 returns the byte raw. Write path (`sub_0801f596`) accepts only 0, 1, 3 (else exception 3), stores it, and then: for **0 or 1** forces HR 113 SetComposedPhase to `1`; for **1 or 3** sets HR 110 bit 3 (`ubBatShared`, word bit 19 at `+0x13`) and loads a parallel-role constant into `+0xa9`; for **0** clears `ubBatShared`.
 - **HMI end:** row drawer `sub_0800a9f2` reads `+0x1b` and indexes option table `0x0802ad60` (4 × 13-char strings); its edit callback `sub_0800a898` writes `+0x1b` with the same side-effects (0 → phase `1`, Battery Shared off).
 - **Render check:** seeded `+0x1b` = 0, 1, 2, 3 → p4 shows `Not Parallel`, `Single phase`, `NULL`, `Three  phase`.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 112 113 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
+|---|---|---|---|
+| HR 112 | bits 4-5 of byte `0x200089e0` | `511A` | parallel page (p56, p60 editable; p57-p59, p61 shown) `Role` drop-down |
+
+**The LCD's role list:**
+
+| value | LCD option |
+|---|---|
+| 0 | 2 x 208 master |
+| 1 | 1 phase master |
+| 2 | Slave |
+| 3 | 3 phase master |
+
+There's no "non-parallel" option, which is what the PDF calls 0. On the 12000XP, 0 = not parallel and 2 is unwritable.
+
+**Writes:** 1, 2 and 3 store as-is. 0 is refused. 4 is accepted and stores 0, because only the low two bits of the value are kept. So over the dongle the role 0 (`2 x 208 master`) can only be reached by writing 4. Recorded as [Q18](../../31-factory-quirks.md).
+
+The same byte holds HR 113 in bits 0-1 and an LCD-only `Para status` field (Data › Other, VP `50A9`) in bits 2-3.
 
 ### Terminology / discrepancies
 

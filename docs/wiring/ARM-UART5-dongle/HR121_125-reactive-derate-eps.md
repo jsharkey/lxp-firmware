@@ -29,15 +29,15 @@ battery discharge stops. Only **HR 125** is implemented on the 07 image.
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 121 | Q2_QV | Q(V) curve point 2 (bus-volt-high EE) | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx; PDF unit ambiguous) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 124 | OVFDerateEndPoint | Over-frequency derate end | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 125 | SOCLowLimitForEPSDischg | Off-grid discharge cut-off SOC | % | 1 | 0 | yes | very high (range: conflict) | — | — | HMI trace |
+| HR 121 | Q2_QV | Q(V) curve point 2 (bus-volt-high EE) | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx; PDF unit ambiguous) | no | low (stored as byte `0x200089a6`, writes 0-80; meaning unconfirmed) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 124 | OVFDerateEndPoint | Over-frequency derate end | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | no | medium (firmware: u16 `0x200089be`, default 5200 = 52.00 Hz, writes 5026-6700, above HR 115; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 125 | SOCLowLimitForEPSDischg | Off-grid discharge cut-off SOC | % | 1 | 0 | yes | very high (range: conflict) | yes | high (PDF + LCD discharge page `Off-grid Cut-off(%)`; writes 0 up to HR 105) | HMI trace |
 
 ### Per-source detail
 
@@ -55,6 +55,20 @@ battery discharge stops. Only **HR 125** is implemented on the 07 image.
 - **Modbus end:** HR getter `sub_0801d48c` reads `0x2000c8e4` (settings `+0x88`, u8, raw).
 - **HMI end:** editor `sub_08009e00` points the u8 cursor `0x2000d8b4` at `+0x88`, menu object `0x20000e9c` = label `Discharge Cut-off SOC :` (labels set in `sub_08005830`).
 - **Render check:** seeded `0x2000c8e4 = 12` → `Discharge Cut-off SOC : 12%` on Settings › DisCharge p1 (Use SOC).
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 121 126 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
+|---|---|---|---|
+| HR 121 | byte `0x200089a6` | — | — |
+| HR 124 | u16 `0x200089be` | — | — |
+| HR 125 | byte `0x200089a8` | `5132` low byte | discharge page (p22, p30) `Off-grid Cut-off(%)`, u8 3.0 |
+
+- **Served here:** these registers read 0 on the 12000XP image, but the 18kPV serves them.
+- **HR 125's write limit** is 0-10 with the defaults loaded, so the off-grid cut-off may not exceed the on-grid one (HR 105, default 10).
+- **HR 124** must lie above the derate start (HR 115).
 
 ### Terminology / discrepancies
 

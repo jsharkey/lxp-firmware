@@ -520,3 +520,14 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   the model's rated power. Keep % on the 12000XP (HR 66 there accepts 0-100).
 - **Status:** confirmed on App 1B (static + dynamic). Model-specific semantics, not a bug.
 
+
+## Q18 — 18kPV HR 112 refuses 0 but stores 4 as 0
+
+- **Area:** 18kPV dongle HR write ([`HR112`](wiring/ARM-UART5-dongle/HR112-SetSystemType.md#18kpv))
+- **Observed:** on FAAB-1Bxx (factory defaults loaded):
+  - HR 112 lives in bits 4-5 of a settings byte. A write of 1, 2 or 3 stores as-is.
+  - A write of **0 gets an exception**, while **4 is accepted and stores 0**: only the low two bits are kept.
+  - The LCD's value 0 is the role `2 x 208 master`, which the PDF instead calls "non-parallel". So that role can only be set over the dongle by writing 4.
+  - In the same byte, HR 113 (bits 0-1) writes are acknowledged and marked dirty, but the byte is left unchanged.
+- **Our firmware:** on an 18kPV build, accept 0-3 and store them as-is. Don't copy the off-by-mask acceptance of 4.
+- **Status:** emulated on App 1B; not checked on a unit. The HR 113 behaviour may depend on the role (seen with role 1).

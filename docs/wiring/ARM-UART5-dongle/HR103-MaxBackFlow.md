@@ -14,13 +14,13 @@
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 103 | MaxBackFlow | Export (feed-in) power percent | % | 1 | 0 | yes | medium (HMI + PDF; manual silent) | — | — | HMI trace |
+| HR 103 | MaxBackFlow | Export (feed-in) power percent | % | 1 | 0 | yes | medium (HMI + PDF; manual silent) | no | conflict (unit: the LCD's `Max Export to Grid(kW)` shows the byte as 0.1 kW, default 120 = 12.0 kW; PDF: percent) | HMI trace |
 
 ### Per-source detail
 
@@ -37,6 +37,16 @@
 - **Modbus end:** HR getter `sub_0801d48c` case 103 returns `+0x9c ÷ 10` (probe `0x1234 → 0x01d2`). Write path (`sub_0801f596`): value `< 0x100` → stored `× 10`, else exception 3.
 - **HMI end:** row drawer `sub_0800873a` shows `+0x9c ÷ 10` with limits 0-100; edit callback `sub_0800871a` stores `value × 10`. The `Export to Grid` editor `sub_080086c2` writes word bit 15 at `+0x13` (HR 21) and zeroes `+0x9c` when cleared.
 - **Render check:** seeded `+0x9c = 470` (with HR 21 bit 15 set) → p3 shows `Export to Grid: ✓`, `Export Power Percent: 47%`; the same RAM serves HR 103 = 47.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 103 104 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
+|---|---|---|---|
+| HR 103 | byte `0x20008994` | `5114` high byte | export page (p56, p60 editable; p57, p61, p31 shown) `Max Export to Grid(kW)`, u8 2.1 |
+
+**Unit:** the LCD reads the register as 0.1 kW, and the factory default 120 is the unit's 12.0 kW rating. That matches HR 66/74/82, which the PDF also calls percentages but which are 0.1 kW on the 18kPV ([Q17](../../31-factory-quirks.md)). Writes accept 0-255.
 
 ### Terminology / discrepancies
 

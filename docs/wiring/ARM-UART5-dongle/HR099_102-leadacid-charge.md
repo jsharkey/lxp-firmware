@@ -29,17 +29,17 @@ moves that ceiling. See
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 99 | ChargeVoltRef | lead-acid charge voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| HR 100 | CutVoltForDischg | discharge cut-off voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| HR 101 | ChargeCurr | charge current limit | A | 1 | 0 | yes | high | — | — | HMI trace |
-| HR 102 | DischgCurr | discharge current limit | A | 1 | 0 | yes | high | — | — | HMI trace |
-| HR 144 | FloatChargeVolt | lead-acid floating voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
+| HR 99 | ChargeVoltRef | lead-acid charge voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF `ChargeVoltRef` = LCD `Absorb voltage(V)`, 0.1 V; writes 540-590) | HMI trace |
+| HR 100 | CutVoltForDischg | discharge cut-off voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF `CutVoltForDischg` = LCD `Off-grid Cut-off(V)`, 0.1 V) | HMI trace |
+| HR 101 | ChargeCurr | charge current limit | A | 1 | 0 | yes | high | yes | high (PDF + LCD `Bat charge current limit(A)`; writes 0-250) | HMI trace |
+| HR 102 | DischgCurr | discharge current limit | A | 1 | 0 | yes | high | yes | high (PDF + LCD `Discharge current limit(A)`; writes 0-250) | HMI trace |
+| HR 144 | FloatChargeVolt | lead-acid floating voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Float voltage(V)`, 0.1 V; writes 500-550) | HMI trace |
 
 Ranges disagree between sources for every field — see the detail; take the **factory-enforced** Modbus range from the T24 sweep, not the PDF.
 
@@ -69,6 +69,24 @@ Ranges disagree between sources for every field — see the detail; take the **f
 - **Modbus end:** `sub_0801d48c` — HR 99 → `0x2000c8d0` raw, HR 100 → `0x2000c8de` raw, HR 101 → `0x2000c8e8` **÷ 10** (probe `0x1234 → 0x01d2`), HR 102 → `0x2000c8ea` ÷ 10, HR 144 → `0x2000c8d2` raw (settings base `0x2000c85c` + `0x74/0x82/0x8c/0x8e/0x76`).
 - **HMI end:** editors `sub_08009a48` (`+0x74`, 480-590, 1 dp), `sub_08009a80` (`+0x76`; max = min(HR 99, 580) when the battery-type field `0x2000c867` bits 8-9 = 1), `sub_08009c8c` (`+0x8c`, divisor 10), `sub_08009c3c` (`+0x8e`, divisor 10), `sub_08009dac` (`+0x82`, min 400).
 - **Render checks:** Charge p1 with `c8e8=1234, c8d0=567` → `Charge Current Limit: 123A`, `Lead-Acid Charge Voltage: 56.7V`. Battery type set to lead-acid (`0x2000c867 = 0x99c0`) + `c8d2=531` → p1 adds `Lead-Acid Floating Voltage: 53.1V` (and Common p1 shows `Battery Type: Lead-Acid battery`). DisCharge p1 with HR 120 = `0x80` (Use Vol), `c8ea=1234`, `c8de=456` → `Discharge Current Limit: 123A`, `Discharge Cut-off Volt: 45.6V`.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 99 103 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
+|---|---|---|---|
+| HR 99 | u16 `0x20008990` | `512D` | lead-acid page (p26, p33) `Absorb voltage(V)`, 3.1 |
+| HR 100 | u16 `0x20008910` | `513C` | discharge page (p22, p30) `Off-grid Cut-off(V)`, 2.1 |
+| HR 101 | u16 `0x200089ae` | `512F` | charge page (p21, p29) `Bat charge current limit(A)`, 5.0 |
+| HR 102 | u16 `0x200089b0` | `513D` | discharge page (p22, p30) `Discharge current limit(A)`, 5.0 |
+| HR 144 | u16 `0x200089aa` | `512E` | lead-acid page (p26, p33) `Float voltage(V)`, s16 3.1 |
+
+- **Terminology:** the PDF's charge voltage is the LCD's "Absorb voltage". The PDF's generic discharge cut-off is labelled "Off-grid" on the LCD, next to a separate on-grid cut-off field.
+- **Write limits (defaults loaded):**
+  - HR 99 accepts 540-590 and HR 144 accepts 500-550 (float ≤ absorb).
+  - HR 100 accepts only its default, 400. I didn't find what pins it: raising HR 118 (derate start) to 500 doesn't widen it.
+  - HR 101/102 accept 0-250.
 
 ### Terminology / discrepancies
 

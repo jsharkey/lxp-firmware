@@ -20,17 +20,17 @@ threshold registers (voltage vs SOC) are active.
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 120 bit 0 | stSysEnable.HalfHourACChrStartEn | Half-hour AC-charge start enable | bool | — | — | no | low (no ARM reader; masked out of the DSP push) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 120 bits 1-3 | stSysEnable.ACChargeType | AC charge based on (0-5) | enum | — | — | yes | high | — | — | HMI trace |
-| HR 120 bits 4-5 | stSysEnable.DischgCtrlType | Discharge control (0 voltage, 1 SOC) | enum | — | — | yes | very high (0, 1); conflict (2) | — | — | HMI trace |
-| HR 120 bit 6 | stSysEnable.OnGridEODType | On-grid EOD by (0 voltage, 1 SOC) | enum | — | — | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 120 bit 7 | stSysEnable.GenChargeType | Generator charge type (0 voltage, 1 SOC) | enum | — | — | yes | very high | — | — | HMI trace |
+| HR 120 bit 0 | stSysEnable.HalfHourACChrStartEn | Half-hour AC-charge start enable | bool | — | — | no | low (no ARM reader; masked out of the DSP push) | no | low (stored in `0x20008a48`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 120 bits 1-3 | stSysEnable.ACChargeType | AC charge based on (0-5) | enum | — | — | yes | high | no | conflict (the LCD shows only bit 1, as the AC-charge page's `According to SOC/Volt` checkbox; the PDF's value 1 = by time) | HMI trace |
+| HR 120 bits 4-5 | stSysEnable.DischgCtrlType | Discharge control (0 voltage, 1 SOC) | enum | — | — | yes | very high (0, 1); conflict (2) | no | low (stored; no LCD field) | HMI trace |
+| HR 120 bit 6 | stSysEnable.OnGridEODType | On-grid EOD by (0 voltage, 1 SOC) | enum | — | — | no | low | no | low (stored; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 120 bit 7 | stSysEnable.GenChargeType | Generator charge type (0 voltage, 1 SOC) | enum | — | — | yes | very high | no | low (stored; no LCD field) | HMI trace |
 
 ### Per-source detail
 
@@ -56,6 +56,14 @@ threshold registers (voltage vs SOC) are active.
 - **HMI end:** display/edit pairs `sub_08008a78`/`sub_08008a4c` (bits 1-3, `ubfx #1,#3` / `bfi #1,#3`), `sub_08009d72`/`sub_08009d50` (bits 4-5), `sub_080090e8`/`sub_080090c0` (bit 7). Layout gates `sub_0800cea6` (bits 1-3), `sub_0800d092` (bit 7), `sub_0800d274`, `fn_Smart_Load`, `fn_AC_Couple` (bits 4-5). Of every reader of `0x2000c88f` in the image, none extracts bit 0 or bit 6.
 - **Render checks:** `0x2000c88f` = `0x94` → `According to Bat Volt`; `0x98` → `Battery Volt and Time`; `0x9a` → `Battery SOC  and Time`; `0x90` (boot) → `Disable` (Charge p2). `0x10` → `Generator Charge Type: Use Vol` + Volt rows; `0x90` → `Use SOC` + SOC rows (Charge p3). `0x80` → `Discharge Control: Use Vol` + Volt rows; `0x90` → `Use SOC` + SOC rows (DisCharge p1).
 - **Boot sanitiser** `sub_08013808`: ACChargeType ≥ 6 → 1; a range check on GenChargeType (bit 7 ≥ 2, never true); DischgCtrlType ≥ 2 → 0 or 1 by battery type; HR 120 bit 9 cleared.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 120 121 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+HR 120 is stored as **one byte** at `0x20008a48` (default 0). Writes accept any word but keep only the low byte: 256 stores 0.
+
+The only bit that reaches the LCD is **bit 1**, as `510E` bit 1: the AC-charge page's (p21) `According to SOC/Volt` checkbox. Bits 2-3 of ACChargeType and bits 0 and 4-7 reach no VP. So the LCD offers a single "by SOC/voltage" switch, while the PDF has a 0-3 enumeration in which value 1 (bit 1 alone) means "by time". The two disagree until the 18kPV's AC-charge logic is traced.
 
 ### Terminology / discrepancies
 

@@ -15,14 +15,14 @@ USART3 ([`docs/08`](../../08-arm-dsp-config-protocol.md)).
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 90 | EPSVoltageSet | EPS (off-grid) output voltage set | V | 1 | 0 | yes | high (enum: conflict with PDF on the value list) | — | — | HMI trace |
-| HR 91 | EPSFreqSet | EPS (off-grid) output frequency set | Hz | 1 | 0 | yes | very high | — | — | HMI trace |
+| HR 90 | EPSVoltageSet | EPS (off-grid) output voltage set | V | 1 | 0 | yes | high (enum: conflict with PDF on the value list) | no | medium (firmware: u16 `0x2000895a`; accepts exactly 202, 208, 220, 230, 240; no LCD field) | HMI trace |
+| HR 91 | EPSFreqSet | EPS (off-grid) output frequency set | Hz | 1 | 0 | yes | very high | no | medium (firmware: byte `0x2000895d`; accepts 50 and 60; writing 60 also reloads the grid-protection defaults for 60 Hz; no LCD field) | HMI trace |
 
 Enum values for HR 90 (register value → 12000XP HMI text), **all six rendered**:
 `208` → `208/120 V`, `220` → `220/110 V`, `230` → `230/115 V`, `240` → `240/120 V`,
@@ -47,6 +47,14 @@ Enum values for HR 90 (register value → 12000XP HMI text), **all six rendered*
 - **Modbus end:** HR getter `sub_0801d48c` case 90 reads `+0x11 & 7` and decodes through `sub_0801288a`: code `0→208, 1→220, 2→230, 3→240, 4→200, 5→127` (codes 6/7 → 230). Case 91 reads bit 3 through `sub_08012902`: `0→50, 1→60`. The write path in `sub_0801f596` checks the value is one of the six voltages / 50 or 60, re-encodes (`sub_080128c4` / `sub_08012920`) and stores the code / bit back into `+0x11`.
 - **HMI end:** row drawers `sub_08008dc0` (voltage: `+0x11 & 7`, option table `0x0802ad00`, 6 × 10-char strings) and `sub_08008e2a` (frequency: bit 3, table `0x0802ad10`); their edit callbacks `sub_08008d34` / `sub_08008e08` write the same bits (`bfi` into `+0x11`). The option string index **is** the stored code, so register value ⇄ HMI text is fixed by the code table on both sides.
 - **Render check:** seeded `+0x11` with codes 0-5 (alternating the 60 Hz bit) → Settings › Application p1 shows `208/120 V`, `220/110 V`, `230/115 V`, `240/120 V`, `200/100 V`, `127/220 V` in order, and `50Hz`/`60Hz` following bit 3.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 90 92 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+- **HR 90** (u16 `0x2000895a`, default 230) accepts exactly **202, 208, 220, 230 and 240**; any other value gets an exception.
+- **HR 91** (byte `0x2000895d`, default 50) accepts **50 and 60**. Writing 60 does more than store it: the firmware rewrites the whole grid-protection table ([`HR025_062`](HR025_062-grid-protection.md#18kpv)) with 60 Hz values. The frequency trips become 57.50/61.50 Hz, the trip times 5, the derate points 60.25/62.00 Hz, and so on. HR 21 is rewritten too.
+- No LCD variable carries either register, so hop 3 isn't traced.
 
 ### Terminology / discrepancies
 

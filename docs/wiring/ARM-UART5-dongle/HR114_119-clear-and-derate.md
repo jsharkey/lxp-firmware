@@ -30,17 +30,17 @@ serves a constant 0 for 114-118.
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 114 | ClearFunction | Clear parallel fault code (command) | — | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 115 | OVFDerateStartPoint | Over-frequency derate start | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 116 | PtoUserStartdischg | Grid import level to start battery discharge | W | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 118 | VbatStartDerating | Lead-acid discharge derate start voltage | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 119 | wCT_PowerOffset | CT power offset | W | 1 (int16 signed) | 0 | yes | very high (range: conflict) | — | — | HMI trace |
+| HR 114 | ClearFunction | Clear parallel fault code (command) | — | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | no | medium (served from `0x20009af6`; only 1 is accepted, and it isn't stored: a one-shot clear command) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 115 | OVFDerateStartPoint | Over-frequency derate start | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | no | medium (firmware: u16 `0x2000894c`, default 5025 = 50.25 Hz, writes 5001-5199; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 116 | PtoUserStartdischg | Grid import level to start battery discharge | W | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (PDF + LCD discharge page `Discharge start power(W)`) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 118 | VbatStartDerating | Lead-acid discharge derate start voltage | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (PDF + LCD Debug › `Start derate Volt(V)`, 0.1 V; writes 400-529) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 119 | wCT_PowerOffset | CT power offset | W | 1 (int16 signed) | 0 | yes | very high (range: conflict) | no | medium (firmware: s16 `0x20008a3a`, default −400 W; writes accept any word; no LCD field) | HMI trace |
 
 ### Per-source detail
 
@@ -60,6 +60,27 @@ serves a constant 0 for 114-118.
 - **Modbus end:** HR getter `sub_0801d48c` reads `0x2000c88b` (settings `+0x2f`, u16, raw); write handler stores the signed value there after the ±199 check and marks settings dirty.
 - **HMI end:** editor `sub_08008182` loads `ldrsh [+0x2f]`, adds 200 and edits that (step 5, 0..400) with setter `sub_08008166` (`value − 200 → +0x2f`).
 - **Render check:** seeded `0x2000c88b = 0xffd3` → Settings › Other `CT Power Offset: -45W`.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 114 120 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+**On the 18kPV these registers are served.** On the 12000XP image HR 114-119 read 0.
+
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
+|---|---|---|---|
+| HR 114 | `0x20009af6` | — | — |
+| HR 115 | u16 `0x2000894c` | — | — |
+| HR 116 | u16 `0x200089f8` | `513F` | discharge page (p22, p30) `Discharge start power(W)`, 5.0 |
+| HR 118 | u16 `0x200089fc` | `513E` | Debug (p26, p33) `Start derate Volt(V)`, 2.1 |
+| HR 119 | s16 `0x20008a3a` | — | — |
+
+Writes, with the defaults loaded:
+- HR 114 accepts only 1, and nothing is stored.
+- HR 115 accepts 5001-5199.
+- HR 116 accepts any word.
+- HR 118 accepts 400-529.
+- HR 119 accepts any word.
 
 ### Terminology / discrepancies
 

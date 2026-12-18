@@ -27,16 +27,16 @@ persists all four, ours currently persists only the two upper limits.
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 106 | TemprLowerLimitDischg | Lead-acid discharge low-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 107 | TemprUpperLimitDischg | Lead-acid discharge high-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 108 | TemprLowerLimitChg | Lead-acid charge low-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 109 | TemprUpperLimitChg | Lead-acid charge high-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 106 | TemprLowerLimitDischg | Lead-acid discharge low-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | no | medium (firmware: s16 `0x200089f0`, default −200 = −20.0 °C; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 107 | TemprUpperLimitDischg | Lead-acid discharge high-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | no | medium (firmware: s16 `0x200089f2`, default 550 = 55.0 °C, writes 300-32767; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 108 | TemprLowerLimitChg | Lead-acid charge low-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | no | medium (firmware: s16 `0x200089f4`, default 0; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 109 | TemprUpperLimitChg | Lead-acid charge high-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | no | medium (firmware: s16 `0x200089f6`, default 400 = 40.0 °C, writes 300-32767; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 
@@ -52,6 +52,15 @@ persists all four, ours currently persists only the two upper limits.
 - **Modbus end:** HR getter `sub_0801d48c` reads `0x2000c8fb` / `c8fd` / `c8ff` / `c901` (settings `+0x9f/+0xa1/+0xa3/+0xa5`, u16, raw — probe `0x1234 → 0x1234`).
 - **Write end:** `sub_0801f596` stores each to the same offset after the signed window checks above and sets the settings-dirty flag (`0x2000db4f |= 1`), i.e. they persist.
 - **HMI end:** none — no Settings or Data field renders these on the 12000XP.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 106 110 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+HR 106-109 are stored as s16 at `0x200089f0`-`0x200089f6`. The factory defaults are −200, 550, 0 and 400 (0.1 °C).
+
+- **Write checks:** the lower limits (106, 108) are checked byte by byte (low byte ≤ 100). The upper limits (107, 109) need 300-32767.
+- No LCD variable carries them.
 
 ### Terminology / discrepancies
 

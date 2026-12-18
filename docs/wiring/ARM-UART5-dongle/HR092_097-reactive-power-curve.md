@@ -43,18 +43,18 @@ the selected `OutputStandard` (HR 16 Language / grid-code), a T19/T26 follow-on.
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 92 | LockInGridVForPFCurve | cos φ(P) lock-in voltage | V | 0.1 | 1 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 93 | LockOutGridVForPFCurve | cos φ(P) lock-out voltage | V | 0.1 | 1 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 94 | LockInPowerForQVCurve | Q(V) lock-in power | % | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 95 | LockOutPowerForQVCurve | Q(V) lock-out power | % | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 96 | DelayTimeForQVCurve | Q(V) time delay | main period (unit undefined) | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 97 | DelayTimeForOverFDerate | over-frequency derate delay | main period (unit undefined) | 1 | 0 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 92 | LockInGridVForPFCurve | cos φ(P) lock-in voltage | V | 0.1 | 1 | no | low | no | medium (firmware: u16 `0x20008984`, writes 0-3000; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 93 | LockOutGridVForPFCurve | cos φ(P) lock-out voltage | V | 0.1 | 1 | no | low | no | medium (firmware: u16 `0x20008986`, writes 0-3000; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 94 | LockInPowerForQVCurve | Q(V) lock-in power | % | 1 | 0 | no | low | no | medium (firmware: u16 `0x20008988`, writes 0-100; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 95 | LockOutPowerForQVCurve | Q(V) lock-out power | % | 1 | 0 | no | low | no | medium (firmware: u16 `0x2000898a`, writes 0-100; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 96 | DelayTimeForQVCurve | Q(V) time delay | main period (unit undefined) | 1 | 0 | no | low | no | medium (firmware: u16 `0x2000898c`, writes 0-65535; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 97 | DelayTimeForOverFDerate | over-frequency derate delay | main period (unit undefined) | 1 | 0 | no | low | no | medium (firmware: u16 `0x2000898e`, writes 0-1000; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 All six **read constant 0 on ceaa-07xx** (not served).
 
@@ -71,6 +71,12 @@ All six **read constant 0 on ceaa-07xx** (not served).
 - **Modbus end:** holding getter `sub_0801d48c` cases 92-97 read no RAM. Boot and probe both 0 (`/home/user/trace/hr_ram.txt`). The write verdict is untested: these registers are not in the T24 sweep, and with no RAM there is nothing for `tools/ramxref.py` to cross-reference.
 - **HMI end:** none.
 - **Render check:** not applicable.
+
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 92 98 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+HR 92-97 are stored in the settings struct (`0x20008984`-`0x2000898e`). The factory defaults are 2415, 2300, 20, 5, 0 and 0. Writes accept the ranges in the summary and refuse anything above. No LCD variable carries them.
 
 ### Terminology / discrepancies
 
