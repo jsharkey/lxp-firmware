@@ -56,7 +56,7 @@ its §2 "parsed but not mapped" list predates this sweep and is stale for these 
 | IR 554 | VbusN | negative BUS voltage | V | 0.1 | 1 | yes | high | no | low (not served: the 18kPV refuses IR 500-4999 with an exception) | HMI trace (table-traced) |
 | IR 582 | ExitReason1 | engineering exit reason 1 | — | 1 | 0 | yes | high | no | low (not served: exception; the exit reasons are at IR 21/22 on the 18kPV) | HMI trace (table-traced) |
 | IR 568-576 | — | UART4 meter raw values | — | — | — | no | low | no | low (not served: exception) | firmware trace |
-| all other IR 521-598 | — | see table above | — | — | — | no | low | — | — | firmware trace |
+| all other IR 521-598 | — | see table above | — | — | — | no | low | no | low (not served: exception) | firmware trace |
 
 ### Per-source detail
 

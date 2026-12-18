@@ -9,7 +9,7 @@ FAAB-1Bxx (18kPV); `—` in an 18kPV column = not yet assessed on 18kPV.
 
 450 fields. 12000XP: 166 traced (an HMI attribute backed by a
 firmware trace and rated high or very high).
-18kPV: 212 assessed, 101 traced (an LCD field backed by a
+18kPV: 213 assessed, 101 traced (an LCD field backed by a
 firmware trace through the DWIN VP shadow; see provenance.md).
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | file |
@@ -170,7 +170,7 @@ firmware trace through the DWIN VP shadow; see provenance.md).
 | IR 232 | Psmart | smart-port power | W | 1 | 0 | no | medium | no | low (not served: IR 186-499 read 0 on the 18kPV) | HMI trace | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
 | IR 233 | — | daily energy slot c996 | kWh | 0.1 | 1 | no | low | no | low (not served: IR 186-499 read 0 on the 18kPV) | firmware trace (placement only) | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
 | IR 234-235 | — | total energy slot c9d6 L/H | kWh | 0.1 | 1 | no | low | no | low (not served: IR 186-499 read 0 on the 18kPV) | firmware trace (placement only) | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
-| all other IR 521-598 | — | see table above | — | — | — | no | low | — | — | firmware trace | [IR521_598-extended-block](IR521_598-extended-block.md) |
+| all other IR 521-598 | — | see table above | — | — | — | no | low | no | low (not served: exception) | firmware trace | [IR521_598-extended-block](IR521_598-extended-block.md) |
 | IR 554 | VbusN | negative BUS voltage | V | 0.1 | 1 | yes | high | no | low (not served: the 18kPV refuses IR 500-4999 with an exception) | HMI trace (table-traced) | [IR521_598-extended-block](IR521_598-extended-block.md) |
 | IR 568-576 | — | UART4 meter raw values | — | — | — | no | low | no | low (not served: exception) | firmware trace | [IR521_598-extended-block](IR521_598-extended-block.md) |
 | IR 582 | ExitReason1 | engineering exit reason 1 | — | 1 | 0 | yes | high | no | low (not served: exception; the exit reasons are at IR 21/22 on the 18kPV) | HMI trace (table-traced) | [IR521_598-extended-block](IR521_598-extended-block.md) |
