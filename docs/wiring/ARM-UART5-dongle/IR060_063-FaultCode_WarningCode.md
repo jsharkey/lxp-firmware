@@ -107,7 +107,7 @@ see [`IR006-InternalFault`](IR006-InternalFault.md) and
 |---|---|---|---|---|---|---|---|---|---|---|
 | IR 60 | FaultCode L | Fault bitfield, bits 0-15 | — (bitfield) | 1 | 0 | yes | high (bit names: see table — mixed) | yes | high (word: PDF + LCD `FaultCode` hex + Fault status bits; per-bit ratings in 18kPV) | HMI trace |
 | IR 61 | FaultCode H | Fault bitfield, bits 16-31 | — (bitfield) | 1 | 0 | yes | high | yes | high (as IR 60) | HMI trace |
-| IR 62 | WarningCode L | Warning bitfield, bits 0-15 | — (bitfield) | 1 | 0 | yes | high (bit names: PDF only except W006/W008) | yes | high (word: PDF `WarningCode` = LCD `AlarmCode` + Alarm status bits; per-bit ratings in 18kPV) | HMI trace |
+| IR 62 | WarningCode L | Warning bitfield, bits 0-15 | — (bitfield) | 1 | 0 | yes | high (bit names: PDF only except W001/W002/W006/W008) | yes | high (word: PDF `WarningCode` = LCD `AlarmCode` + Alarm status bits; per-bit ratings in 18kPV) | HMI trace |
 | IR 63 | WarningCode H | Warning bitfield, bits 16-31 | — (bitfield) | 1 | 0 | yes | high | yes | high (as IR 62) | HMI trace |
 
 "Traced" here means the word itself (RAM ⇄ HMI row); the per-bit names are rated separately below.
@@ -162,7 +162,24 @@ HMI: **bit 6 = `RsdActive`** (rendered — the harness boots with AlarmCode `000
 and Notice › Alarm Status shows `RsdActive`), matching the manual's **W006 "RSD active"**
 (p.75) where the PDF says *rsvd* → W006 rating high, PDF wrong for the 12000XP.
 W008 FW mismatch: PDF + manual (p.75) agree and the firmware computes it (version compare), HMI bit not rendered → medium.
-The HMI's warning-label strings (e.g. `BatComFail`, `AfciComFail`, `AfciHigh`,
+**W001 / W002 (AFCI, bits 1 and 2): very high.** Both are ARM-local
+(`0x2000d80c`), driven by the UART4 AFCI task ([`IR140_152-AFCI`](IR140_152-AFCI.md)).
+Each was rendered alone on Notice › Alarm Status (`tools/hmi_trace.py` Tracer, 2026-12):
+- **bit 1 → `AfciComFail`**: PV Arc on and no AFCI board, so the firmware's own
+  link-timeout path raised it. Cleared by any good frame, or by PV Arc off.
+- **bit 2 → `AfciHigh`**: from the arc latch `0x2000db62`. Driven from wire-fed UART4
+  frames, the overview header shows `Warning:02`. Cleared by AFCIAlarmClr
+  (HR 179 bit 2) or PV Arc off.
+
+PDF Table 10 (W001 AFCI communication failure, W002 AFCI high), these labels and the
+manual's W001 "AFCI Com failure" / W002 "AFCI High" (p.75, Table 17.2) agree. The
+manual's actions fit the firmware: W001 says restart, and the task re-inits the
+UART4 baud on each timeout. W002 says check the strings, then clear on the LCD,
+which is `PV Arc Fault Clear` emptying the latch. W002 is a warning only: no
+FaultCode bit and no derate. Black-box over Modbus: IR 62 bit 2 set by a fed arc
+and cleared by AFCIAlarmClr (test below). A second W002 source, `0x2000d890`
+bit 28, is untraced.
+The HMI's warning-label strings (e.g. `BatComFail`,
 `FwMismatch`, `FanStuck`, `OverTempr`, `BatReverse`, `ACVAbnormal`, `ACFAbnormal`,
 `BatVoltHigh/Low`, `OverLoad`, `WarnCode10/14/20` placeholders) exist in the image,
 but their bit order was not traced in this pass → other warning bits: **low** (PDF only),
@@ -315,5 +332,6 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - **E017 safety-link comms-loss (T08):** [`test_arm_sim_self_only.py`](../../../tests/test_arm_sim_self_only.py) `test_safety_link_loss_raises_e017` — once the USART2 peer has been seen, E017 (bit 17) is raised when no CRC-valid frame arrives within the timeout and clears on the next good frame (docs/29/30; the factory threshold is sim-blocked, so ours uses a conservative default).
 - **W000 BMS comms-loss (T08):** [`test_arm_sim_self_only.py`](../../../tests/test_arm_sim_self_only.py) `test_bms_link_loss_raises_w000` — once a recognised pack frame has been seen, W000 (bit 0, "Battery communication failure") is raised when no pack frame arrives on CAN1 within the timeout and clears on the next good frame. Host W000/W008 composition in `test_classify.c`.
 - **E000 DSP/USART3 comms-loss (T08):** [`test_arm_sim_self_only.py`](../../../tests/test_arm_sim_self_only.py) `test_dsp_link_loss_raises_e000` — once the DSP has polled us on USART3, E000 (bit 0, "Internal communication fault 1") is raised when no poll arrives within the timeout and clears on the next poll. E000 is RE-confirmed as the DSP link (docs/30 "E000 = DSP link"; the factory sets it in the DSP config-push builder gated on DSP-link health).
+- **W002 AFCI High (bit 2), factory oracle:** [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) `test_afci_uart4_poll_threshold_latch_and_clear`. A fake AFCI board on UART4 feeds an over-threshold arc; IR 62 bit 2 is set (and W001 bit 1 clear while the board answers), and an HR 179 bit-2 write clears it. W001 link loss is not black-box tested (too slow); it was seen rendered on the HMI. See [`IR140_152-AFCI.md`](IR140_152-AFCI.md).
 - **W008 FW-version mismatch:** see [`HR009_010-FW-versions.md`](HR009_010-FW-versions.md) (identity compare, T12).
 - (The **BMS** fault/warn at IR 99/100 are a different source and *are* covered — see [`IR081_106-BMS.md`](IR081_106-BMS.md).)

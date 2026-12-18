@@ -546,3 +546,38 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   - Standby mode doesn't change either gate.
 - **Our firmware:** on an 18kPV build, apply the same gates, or document the difference if we don't.
 - **Status:** emulated on App 1B (`cmp`/branch traced in the HR write handler). HR 1 bit 3's meaning (split-phase hardware) is inferred from the value sets; a unit's HR 1 would confirm it.
+
+## Q20 — AFCI: PV Arc can't be switched on over Modbus; default mask watches CH2/CH4 only; HR 180 unchecked and signed
+
+- **Area:** 12000XP AFCI (PV arc) board on UART4 → IR 140-152 / W001-W002
+  ([`IR140_152-AFCI`](wiring/ARM-UART5-dongle/IR140_152-AFCI.md),
+  [`HR176_180`](wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md))
+- **Observed** (ceaa-07xx, emulated, fake AFCI board on UART4):
+  1. **HR 179 bit 12 (PV Arc) is stripped on every Modbus write.** The HR 179 write
+     case `0x08021614` always does `bics #0x1000` before storing. Writing `0x1000`
+     reads back 0, and *any* HR 179 write turns PV Arc off: an `AFCIAlarmClr`
+     (bit 2), or a change to Generator Boost, Smart Load or another bit. The task then
+     stops polling and zeroes IR 140-152. Only the HMI (`PV Arc:` editor
+     `sub_08008954`) can enable it. The PDF documents HR 179 as a writable bitfield.
+  2. **Default channel mask `0x0A`.** The arc compare is masked with
+     `0x2000c88e` (the unpublished HR 602, default 10, write range 1-15), so only
+     CH2 and CH4 can latch IR 144 / W002. An arc on CH1 or CH3 above the threshold
+     is ignored. This may be deliberate (only two channels fitted on the 12000XP),
+     but neither the PDF nor the manual says so.
+  3. **HR 180 has no write check and a signed compare.** Any 0-65535 is stored. The
+     compare is `(s16)arc > (s16)HR180`, so 0 latches any arc ≥ 1 and a value
+     ≥ 32768 (negative) latches every channel at once, even at arc 0. The boot
+     sanitizer resets values `< 1` back to 150 only on the next reboot.
+  4. **Link loss does not clear the latch** (W002 stays). It zeroes the measurement
+     block and raises W001.
+- **Evidence:** `tests/test_arm_sim_factory_only.py`
+  `test_afci_uart4_poll_threshold_latch_and_clear` (items 1, 2 at the default mask,
+  and the clear). Items 3 and 4: HR write probe and static (`sub_0803d90c`,
+  `0x08013e9a`, `sub_0803dd04` @`0x0803df40`).
+- **Our firmware:**
+  1. Fix: accept bit 12 from the dongle, and don't let an `AFCIAlarmClr` write
+     disable AFCI.
+  2. Replicate the mask, but serve and document it (HR 602), so a user can widen it.
+  3. Fix: validate HR 180 (≥ 1, ≤ 32767) on write.
+  4. Replicate; it is the safe direction.
+- **Status:** confirmed (static + dynamic); verdicts proposed, to decide.

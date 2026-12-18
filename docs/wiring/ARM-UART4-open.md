@@ -25,6 +25,16 @@
 Presumed EG4 Modbus family (same envelope as the other serial links), not
 specifically decoded. Master/slave role not established.
 
+## AFCI mode (identified 2026-12, ceaa-07xx)
+
+With `0x2000c869` bit 0 set (HR 1 bit 0, default on) and PV Arc on (HR 179 bit 12),
+the ARM is the **Modbus-RTU master** to an external **AFCI (PV arc) board**. It
+polls `01 03 <start> 0004 CRC` for start 0, 5 and 12. Replies are standard RTU,
+big-endian words. The parser `sub_0803da78` fills IR 140-152. Proven black-box with a fake
+board (`tests/arm_sim_uart4.py`). Full chain: [`IR140_152-AFCI`](ARM-UART5-dongle/IR140_152-AFCI.md).
+With bit 0 clear, the same task runs a func-`04` meter poll instead (W003 on timeout;
+not decoded here).
+
 ## Open
 
 - Peer identity (meter / CT / other) — needs a bus capture or the schematic.

@@ -631,6 +631,104 @@ def test_rtc_is_live_clock():
     check_live_clock(sim, ModbusDsp)         # factory answers on USART3 in the harness
 
 
+# --- AFCI board on UART4 -> IR 140-152 / IR 144 latch / W002 (IR 62 bit 2) -----
+# The 12000XP is the Modbus-RTU master on UART4 to an external AFCI (PV arc) board
+# when PV Arc is on (HR 179 bit 12). tests/arm_sim_uart4.py plays the board, so the
+# whole chain runs on the factory's own code: request builder sub_0803d96c -> UART4
+# TX/RX ISR -> frame-silence event -> CRC + parser sub_0803da78 -> block 0x2000d6d0
+# -> threshold compare sub_0803d90c (HR 180, channel mask 0x2000c88e) -> latch
+# 0x2000db62 -> warning bit sub_0801ad9a -> WarningCode. Read back over Modbus.
+# docs/wiring/ARM-UART5-dongle/IR140_152-AFCI.md.
+FAC_FUNCEN2 = 0x2000c87f        # HR 179 (u32 word, low half served)
+PVARC_EN    = 1 << 12           # HR 179 bit 12 -- the HMI `PV Arc` checkbox
+
+
+def _model_flash_sr(sim):
+    """Make FLASH_SR (0x4002200c) read 0: idle, no error. The harness maps it as
+    plain RAM, so the factory's FLASH_ClearFlag(0x35) (write-1-to-clear) leaves
+    BSY stuck at 1 and its settings save to internal flash (option bytes + the
+    0x0807f800 backup page, sub_0801d1d8) spins forever in FLASH_WaitForLastOperation.
+    A real STM32 clears those bits; the AFCIAlarmClr write below triggers that save."""
+    from unicorn import UC_HOOK_MEM_READ
+    sim.uc.hook_add(UC_HOOK_MEM_READ,
+                    lambda uc, ac, a, sz, v, u: uc.mem_write(0x4002200c, b"\0\0\0\0"),
+                    begin=0x4002200c, end=0x4002200f)
+
+
+def _afci_read(fn, reg, n=1, tries=3):
+    """A Modbus read, retried: after a long UART4 pump the first USART3 reply is
+    occasionally not captured (a harness timing gap, not a firmware answer)."""
+    for _ in range(tries):
+        r = fn(reg, n)
+        if r is not None:
+            return r
+    return None
+
+
+def test_afci_uart4_poll_threshold_latch_and_clear():
+    """Feed AFCI board replies on UART4 and check, over the Modbus path:
+    (1) the three 4-word polls land raw in IR 140-143 / 145-148 / 149-152;
+    (2) IR 144 bit n latches only when arc CH(n+1) is STRICTLY above HR 180 (150)
+        AND bit n of the default channel mask 0x0A is set -- so CH1/CH3 never latch
+        on a default-configured unit (docs/31 quirk);
+    (3) the latch raises W002 "AFCI High" (IR 62 bit 2);
+    (4) a Modbus write to HR 179 can NOT set PV Arc (the validator strips bit 12,
+        docs/31 quirk) -- so PV Arc is turned on here the way the HMI editor
+        sub_08008954 does it, by setting the RAM bit;
+    (5) writing HR 179 bit 2 (AFCIAlarmClr) clears IR 144 and W002, self-clears,
+        and -- because that write also drops bit 12 -- switches AFCI off, which
+        zeroes IR 140-152. Factory-only: our firmware has no UART4 AFCI master."""
+    from arm_sim_modbus import ModbusDsp
+    from arm_sim_uart4 import AfciBoard
+    sim = _factory()
+    _model_flash_sr(sim)
+    mb = ModbusDsp(sim)
+    board = AfciBoard(sim)
+
+    assert mb.read_holding(180) == [150], "HR 180 AFCIArcThreshold default"
+    assert mb.read_input(140, 13) == [0] * 13, "IR 140-152 with AFCI off"
+    mb.write_single(179, PVARC_EN)
+    assert mb.read_holding(179) == [0], "HR 179 bit 12 must be stripped on a Modbus write"
+    assert not board.requests, "no UART4 poll while PV Arc is off"
+
+    sim.w32(FAC_FUNCEN2, sim.r32(FAC_FUNCEN2) | PVARC_EN)       # HMI `PV Arc: Enable`
+    board.set_block(0, [1001, 1002, 1003, 1004])     # -> IR 140-143 currents
+    board.set_block(5, [151, 150, 151, 151])         # -> IR 145-148 real-time arc
+    board.set_block(12, [2001, 2002, 2003, 2004])    # -> IR 149-152 max arc
+    assert board.pump_until(lambda: len(board.requests) >= 3, 120_000_000), \
+        "factory did not poll the AFCI board on UART4: %r" % board.requests
+    board.pump(4_000_000)                                # let the last reply land
+    assert [r[1] for r in board.requests[:3]] == [0, 5, 12] and \
+        all(r[0] == 3 and r[2] == 4 for r in board.requests[:3]), board.requests
+
+    ir = _afci_read(mb.read_input, 140, 13)
+    assert ir is not None, "no Modbus reply for IR 140-152"
+    assert ir[0:4] == [1001, 1002, 1003, 1004], "IR 140-143 = %r" % (ir[0:4],)
+    assert ir[5:9] == [151, 150, 151, 151], "IR 145-148 = %r" % (ir[5:9],)
+    assert ir[9:13] == [2001, 2002, 2003, 2004], "IR 149-152 = %r" % (ir[9:13],)
+    # over-threshold = CH1, CH3, CH4 (CH2 == 150 is not '>'); mask 0x0A keeps CH4 only
+    assert ir[4] == 0x08, "IR 144 AFCIFlag = 0x%02x, expected 0x08" % ir[4]
+    w = _afci_read(mb.read_input, 62)
+    assert w and w[0] & 0x4, "W002 AFCI High (IR 62 bit 2) not raised: %r" % (w,)
+    assert not (w[0] & 0x2), "W001 AFCI Com failure raised with the board answering"
+
+    mb.write_single(179, 1 << 2)                          # AFCIAlarmClr
+    # Run only until the UART4 task has acted (latch, W002 and the block cleared),
+    # then read back: a long run here could hit the harness crash docs/28 lists (an
+    # ISR returning into RAM), which is not firmware behaviour.
+    board.pump_until(lambda: sim.rbytes(0x2000db62, 1) == b"\0"
+                     and not (sim.r32(0x2000d80c) & 0x4)
+                     and sim.rbytes(0x2000d6d0, 32) == bytes(32), 20_000_000, step=500_000)
+    hr = _afci_read(mb.read_holding, 179)
+    assert hr == [0], "HR 179 after AFCIAlarmClr = %r (bit 2 should self-clear)" % (hr,)
+    assert _afci_read(mb.read_input, 144) == [0], "IR 144 latch not cleared by AFCIAlarmClr"
+    w = _afci_read(mb.read_input, 62)
+    assert w is not None and not (w[0] & 0x4), "W002 not cleared: %r" % (w,)
+    ir = _afci_read(mb.read_input, 140, 13)
+    assert ir == [0] * 13, \
+        "AFCI off (bit 12 dropped by the write) should zero IR 140-152: %r" % (ir,)
+
+
 # --- SN (HR 2-6) persistence: now a COMMON test (T24d) ----------------------
 # This was factory-only while our firmware did not persist the SN. T24d added HR 2-6
 # to the pinned SETTINGS_MAP (slot-0 payload 0x01, right after the single ComAddr

@@ -8,7 +8,7 @@
 | HR 177 | GenRatePower | 1 W | 15000 | Settings › Charge p3 `Max. Gen Input Power` |
 | HR 178 | *(blank in the PDF)* — fan 1 / fan 2 config | packed bytes | 0x8D8D (factory default; see below) | Settings › Other (single page) rows 2-3 `Fan1/Fan2 Slope` + `Max Speed` |
 | HR 179 | uFunctionEn2 | bitfield | 0 | several checkboxes (table below) |
-| HR 180 | AFCIArcThreshold | — (raw) | 150 | none |
+| HR 180 | AFCIArcThreshold | — (raw, same units as IR 145-148) | 150 | 0-65535 accepted; boot resets a value < 1 (signed) to 150 |
 
 ## Field layout
 
@@ -110,7 +110,7 @@ slope bit kept, so a 10 % written over Modbus or the HMI would not survive a reb
 | HR 179 b13 | SmartLoadEn | Smart load enable | bool | — | — | yes | high | yes | high (PDF + LCD Basic › `Smart load` checkbox) | HMI trace |
 | HR 179 b14 | RSDDisable | Rapid shutdown **disable** (0 = RSD enabled) | bool | — | — | yes | high | yes | high (PDF + LCD Basic › `RSD disable` checkbox) | HMI trace |
 | HR 179 b15 | GridAlwaysOn | Smart-load port grid always on | bool | — | — | yes | high | yes | high (PDF + LCD smart-load page `On Grid always on` checkbox) | HMI trace |
-| HR 180 | AFCIArcThreshold | AFCI arc threshold | — | 1 | 0 | no | low (PDF name only; served raw, no HMI/manual) | no | medium (firmware: u16 `0x20008a1a`, default 100, any word; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 180 | AFCIArcThreshold | AFCI arc threshold | — | 1 | 0 | no | medium (firmware + black-box: arc `>` HR 180 latches IR 144; default 150; no HMI field, manual silent) | no | medium (firmware: u16 `0x20008a1a`, default 100, any word; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 Bits 8-15 have no name in the PDF — the names above are ours, from the HMI labels.
 
@@ -129,7 +129,9 @@ Bits 8-15 have no name in the PDF — the names above are ours, from the HMI lab
 | uFunctionEn2 (HR 179) | bits 0-6 | names + 0/1 meanings (protocol p.25) | b0, b2 drawers exist (labels above); b1, b3-b6 no field | AFCI clear: "PV Arc Fault Clear" not described in detail | low-medium per bit (summary) |
 |  | bit 8 | — | `Generator Boost Enable:` seeded set → ✓ (Charge p3) | "Generator Boost" enable (p.69) | high |
 |  | bits 11-15 | — | AC Couple / PV Arc / Smart Load / RSD / Grid Always On drawers | AC Couple Enable (p.59), Smart Load Enable, Grid Always On (p.58), PV Arc / RSD on Application tab (p.54) | high where rendered, else medium |
-| AFCIArcThreshold (HR 180) | name / unit | `AFCIArcThreshold`, no unit (protocol p.25) | none | not described | low |
+| AFCIArcThreshold (HR 180) | name / behaviour | `AFCIArcThreshold`, no unit (protocol p.25) | none: no Settings page reads `0x2000c8dc` (RAM-read watch over a full Settings crawl) | not described (the PV Arc settings on p.54, Fig 14.19 have no threshold) | medium: `sub_0803d90c` latches IR 144 bit *n* when `(s16)` arc CH *n+1* `>` `(s16)` HR 180. Black-box: 151 latches, 150 does not ([IR140_152-AFCI](IR140_152-AFCI.md)) |
+|  | unit / scale | none | — | — | low: raw, scale 1, in the AFCI board's arc units (the same words as IR 145-148) |
+|  | default / range | — | — | — | medium (firmware): default **150** (init `0x08013358`). A write accepts **0-65535** with no check (write case `0x08021696`); black-box, 0, 1, 149-151, 32767, 32768 and 65535 all read back. At boot the sanitizer `0x08013e9a` resets a value `< 1` as s16 (0 or ≥ 32768) to 150. Until then the compare is signed, so 0 latches any arc ≥ 1 and a value ≥ 32768 latches every channel, even at arc 0 ([docs/31 Q20](../../31-factory-quirks.md)) |
 
 ### Trace evidence
 
@@ -194,4 +196,5 @@ Bits 8-15 have no name in the PDF — the names above are ours, from the HMI lab
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
 - **HR 178:** [`tests/test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) `test_fan_cfg_write_validator` — factory oracle: the per-byte 10-100 % write range, slope bit free, reject = exception 3 with nothing stored, and the byte → RAM placement (shared with HR 246/247). Factory-only: our firmware's write validator is not checked against it yet.
-- HR 176, 177, 179, 180: **no test yet.** They are not in `wrsem_expected.py`, `SETTINGS_MAP`, or any contract.
+- **HR 180 (and HR 179 bits 2/12):** [`tests/test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) `test_afci_uart4_poll_threshold_latch_and_clear`. Factory oracle checks: HR 180 reads 150 at boot; an arc of 151 latches IR 144 and 150 does not; a Modbus write cannot set HR 179 bit 12; HR 179 bit 2 clears the latch and self-clears. The HR 180 write range was probed by hand (above), not in a test.
+- HR 176, 177, 179 (other bits): **no test yet.** They are not in `wrsem_expected.py`, `SETTINGS_MAP`, or any contract.
