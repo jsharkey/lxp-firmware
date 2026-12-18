@@ -178,18 +178,26 @@ first milestone; `make hmi-sim` shows it.
 
 ## Limits / next
 
-- **Some key paths crash the emulation** (a periodic timer walk returns into RAM
-  at `0x2000d8c8` — an interrupt/stack-modelling gap in the harness, not factory
-  behaviour): main menu Down×3 onto *Setting*, moving right onto *DisCharge*, and
-  Down at Data-tab level. Reach Settings by Up from *Home* (`PA11,PC9,PA11`) and
-  DisCharge by moving left (`PC9`×3). Paging inside Data tabs also does not
-  advance yet. Routes and workarounds: `tools/hmi_trace.py`,
-  [`provenance.md`](wiring/ARM-UART5-dongle/provenance.md).
+- **Fixed (2026-12): the key paths that used to crash the emulation.** These
+  were main menu Down×3 onto *Setting*, moving right onto *DisCharge*, Down at
+  Data-tab level, and paging inside Data tabs. All of them returned into RAM at
+  `0x2000d8c8`. The cause was in the harness: a quantum could stop inside a Thumb
+  `IT` block, and the harness then entered SysTick with the thread's IT state
+  still live in Unicorn. That skipped the handler's `push {r7, lr}`, so its
+  `pop {r0, pc}` returned to garbage. `tools/arm_sim.py` now finishes the IT block
+  (≤ 4 instructions) before taking an exception (`_leave_it_block`). All four
+  paths now render, and the old workarounds (`PA11,PC9,PA11`, `PC9`×3) still work.
+- **Settings SET works (2026-12):** a SET saves the config to internal flash, and
+  `FLASH_SR` was plain RAM, so the "set ok" pop-up spun forever on BSY.
+  `tools/factory_hmi.py` now reports an idle flash controller, and editing a
+  setting through the keys and SET completes. For example, Common › Battery Type →
+  Lead-Acid → SET ([HR147_148](wiring/ARM-UART5-dongle/HR147_148-battery-capacity.md#how-the-battery-type-is-selected)).
 - Live telemetry (PV/battery/grid numbers) is absent in the harness, so the
   overview's value fields render as their empty frames — the layout, icons, and
   static text are exact. Feeding the DSP-link / BMS values would populate them.
-- Editing a setting (entering a field, changing a value) should work through the
-  same keys; only navigation to the screens is exercised so far.
+- Editing a setting works through the same keys. Inside a page, PC9/PA8 move the
+  focus and PA11 enters a group, starts an edit or confirms. While editing, PA8/PC9
+  step the value (e.g. Lead-acid Capacity ±50 Ah).
 - The open firmware's panel bring-up is proven in the simulator; it still needs
   validating on real hardware, and the full factory init sequence (not just the
   CASET/RASET/RAMWR the sim needs) should be double-checked against a live panel.

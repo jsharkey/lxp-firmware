@@ -43,6 +43,7 @@ for _n in ("CPSR", "CONTROL", "PRIMASK", "BASEPRI", "FAULTMASK", "MSP", "PSP", "
 # recovered by driving the factory menu (docs/28): PA11 is ENTER/select.
 KEYS = ["PA8", "PA11", "PC8", "PC9"]
 
+FLASH_SR = 0x4002200C          # internal-flash status (BSY/PGERR/WRPRTERR/EOP)
 CAN_BASE = 0x40006400          # bxCAN; fake its "ready" bits so the CAN-poll task
 CAN_END  = 0x40006420          # doesn't burn its slice spinning (docs/19)
 
@@ -83,12 +84,21 @@ class FactoryHmi:
         self.sim = ArmSim.from_image(self.firmware, symbols=_resolve_symbols(self.firmware, symbols))
         self.sim.attach_config_flash(cs_pin="PA4", spi_base=0x40013000)
         self.sim.uc.hook_add(UC_HOOK_MEM_READ, self._can_ready, begin=CAN_BASE, end=CAN_END)
+        self.sim.uc.hook_add(UC_HOOK_MEM_READ, self._flash_ready, begin=FLASH_SR, end=FLASH_SR + 3)
         self.tft = attach_tft(self.sim)
         for k in KEYS:
             self.sim.set_input(k, 1)       # keys released (pull-ups) before boot
         self.sim.enable_rtos(interval=tick)
         self.sim.enable_systick(interval=tick)
         self._booted = False
+
+    @staticmethod
+    def _flash_ready(uc, access, addr, size, value, ud):
+        # Internal-flash controller: FLASH_SR is plain RAM in the harness, so after
+        # the firmware's write-1-to-clear of 0x35 it reads BSY forever and a settings
+        # save (e.g. the "set ok" pop-up after Common › SET) never finishes. Report
+        # an idle, error-free controller with EOP set.
+        uc.mem_write(FLASH_SR, (0x20).to_bytes(4, "little")); return True
 
     @staticmethod
     def _can_ready(uc, access, addr, size, value, ud):

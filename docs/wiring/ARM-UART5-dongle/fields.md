@@ -7,7 +7,7 @@ Column meanings, the confidence scale and what *traced* means are defined in
 [`provenance.md`](provenance.md). Firmware: ceaa-07xx (12000XP) and
 FAAB-1Bxx (18kPV); `—` in an 18kPV column = not yet assessed on 18kPV.
 
-467 fields. 12000XP: 169 traced (an HMI attribute backed by a
+467 fields. 12000XP: 171 traced (an HMI attribute backed by a
 firmware trace and rated high or very high).
 18kPV: 466 assessed, 171 traced (an LCD field backed by a
 firmware trace through the DWIN VP shadow; see provenance.md).
@@ -360,9 +360,9 @@ firmware trace through the DWIN VP shadow; see provenance.md).
 | HR 144 | FloatChargeVolt | lead-acid floating voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Float voltage(V)`, 0.1 V; writes 500-550) | HMI trace | [HR099_102-leadacid-charge](HR099_102-leadacid-charge.md) |
 | HR 145 | OutputPrioConfig | Output priority | — (enum) | 1 | 0 | no | low (not served on 12000XP: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR145-OutputPrioConfig](HR145-OutputPrioConfig.md) |
 | HR 146 | LineMode | AC input range (line mode) | — (enum) | 1 | 0 | yes | very high (values 0/1); value 2 low (PDF only, not storable) | no | low (not served: reads constant 0; writes acknowledged and not stored) | HMI trace | [HR146-LineMode](HR146-LineMode.md) |
-| HR 147 | Battery capacity | battery capacity (HMI: Lead-acid Capacity) | Ah | 1 | 0 | no | medium | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR147_148-battery-capacity](HR147_148-battery-capacity.md) |
+| HR 147 | Battery capacity | battery capacity (HMI: Lead-acid Capacity) | Ah | 1 | 0 | yes | very high (name); medium (unit: manual gives none) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR147_148-battery-capacity](HR147_148-battery-capacity.md) |
 | HR 148 | Battery nominal Voltage | battery nominal voltage | V | 0.1 | 1 | no | low | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR147_148-battery-capacity](HR147_148-battery-capacity.md) |
-| HR 149 | EqualizationVolt | equalization voltage | V | 0.1 | 1 | no | medium | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR149_151-equalization](HR149_151-equalization.md) |
+| HR 149 | EqualizationVolt | equalization voltage | V | 0.1 | 1 | yes | high (name); very high (unit); range conflict (factory accepts 48.0-59.0 V) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR149_151-equalization](HR149_151-equalization.md) |
 | HR 150 | EqualizationInterval | equalization interval | day | 1 | 0 | no | medium | no | low (not served: reads constant 0; writes acknowledged and not stored) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR149_151-equalization](HR149_151-equalization.md) |
 | HR 151 | EqualizationTime | equalization duration | h | 1 | 0 | no | medium | no | low (not served: reads constant 0; writes acknowledged and not stored) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR149_151-equalization](HR149_151-equalization.md) |
 | HR 152 hi | ACFirstStartMinute | AC First P1 start minute | min | 1 | 0 | yes | very high | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field) | HMI trace | [HR152_157-ACFirst-windows](HR152_157-ACFirst-windows.md) |

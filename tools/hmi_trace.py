@@ -14,7 +14,7 @@ Paths from the overview (docs/28):
   Data menu      : PA11,PA8,PA11          -> Solar tab (tab level)
   Notice menu    : PA11,PA8,PA8,PA11
   Settings menu  : PA11,PC9,PA11          -> Common tab (tab level)
-                   (NOT PA11,PA8,PA8,PA8,PA11: that path crashes the emulation)
+                   (PA11,PA8,PA8,PA8,PA11 also works since the arm_sim IT-block fix)
   then           : PA8 x N  moves N tabs right;  PA11 enters the page selector;
                    PA8 x P  then pages forward P pages.
 
@@ -40,9 +40,9 @@ IMG = os.environ.get("LXP_FACTORY_IMAGE", "reference/ceaa-07xx_vE_260214.bin")
 MENUS = {
     "data":     ["PA11", "PA8", "PA11"],
     "notice":   ["PA11", "PA8", "PA8", "PA11"],
-    # NB: Enter,Down,Down,Down (highlighting Setting from the left) crashes the
-    # emulated image (a memset on that path returns into RAM -- a harness gap,
-    # under investigation); Up from Home wraps to Setting and is clean.
+    # NB: Enter,Down,Down,Down (highlighting Setting from the left) used to crash the
+    # emulated image (an exception taken inside a Thumb IT block -- fixed in
+    # arm_sim._leave_it_block); Up from Home wraps to Setting and stays the default.
     "settings": ["PA11", "PC9", "PA11"],
 }
 

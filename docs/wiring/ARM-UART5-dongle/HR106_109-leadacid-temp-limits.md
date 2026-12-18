@@ -42,16 +42,17 @@ persists all four, ours currently persists only the two upper limits.
 
 | field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| HR 106-109 | name | `TemprLowerLimitDischg` / `TemprUpperLimitDischg` / `TemprLowerLimitChg` / `TemprUpperLimitChg`, lead-acid temperature low/high limits for discharge/charge (protocol p.20) | not on any 12000XP screen (no HMI function touches `+0x9f..+0xa6`; `ramxref` finds only the flash loader `sub_08012cd8`, the getter and the write handler) | not mentioned | low |
+| HR 106-109 | name | `TemprLowerLimitDischg` / `TemprUpperLimitDischg` / `TemprLowerLimitChg` / `TemprUpperLimitChg`, lead-acid temperature low/high limits for discharge/charge (protocol p.20) | not on any 12000XP screen with either battery type (2026-12 lead-acid re-crawl of every Settings and Data page; no HMI function touches `+0x9f..+0xa6`, and the image holds no literal pointer into it; `ramxref` finds only the flash loader `sub_08012cd8`, the getter and the write handler) | not mentioned (§14 and the portal §16 have no battery temperature-limit setting) | low |
 |  | unit / scale | 0.1 °C, range printed `0-65536` (unsigned) | — ; firmware: write handler compares signed (`≥ 0x8000` treated as negative), factory boot values −200 / 550 / 0 / 400 read naturally as −20.0 / 55.0 / 0.0 / 40.0 °C | — | medium (firmware + PDF agree on 0.1 °C; PDF's unsigned range is wrong — the value is int16) |
-|  | range | 0-65536 | Modbus write (`sub_0801f596` @0x08020bf0..0x08020cac): lower limits (106, 108) accept any negative value or ≤ +10.0 °C (raw ≤ 100); upper limits (107, 109) accept +30.0 °C .. +3276.7 °C (raw 300..0x7fff) | — | medium (firmware only) |
+|  | range | 0-65536 | Modbus write (`sub_0801f596` @0x08020bf0..0x08020cac): lower limits (106, 108) accept any negative value or ≤ +10.0 °C (raw ≤ 100); upper limits (107, 109) accept +30.0 °C .. +3276.7 °C (raw 300..0x7fff). **Black-box confirmed** (fresh boot per value): HR 106 −3276.8 / −20.0 / 0 / +10.0 °C accept, +10.1 / +3276.7 reject:3; HR 108 −0.1 / +10.0 accept, +10.1 reject:3; HR 107 0 / 29.9 reject:3, 30.0 / 55.0 / 3276.7 accept, 0x8000 (−3276.8) reject:3; HR 109 29.9 reject:3, 30.0 accept, 0x8000 reject:3. The window does not depend on the battery type | — | medium (static + black-box; no document gives a range but the PDF's meaningless 0-65536) |
 |  | default | — | factory boot −20.0 / 55.0 / 0.0 / 40.0 °C (`reg_ram_trace`) | — | medium (firmware only) |
 
 ### Trace evidence
 
 - **Modbus end:** HR getter `sub_0801d48c` reads `0x2000c8fb` / `c8fd` / `c8ff` / `c901` (settings `+0x9f/+0xa1/+0xa3/+0xa5`, u16, raw — probe `0x1234 → 0x1234`).
 - **Write end:** `sub_0801f596` stores each to the same offset after the signed window checks above and sets the settings-dirty flag (`0x2000db4f |= 1`), i.e. they persist.
-- **HMI end:** none — no Settings or Data field renders these on the 12000XP.
+- **HMI end:** none. No Settings or Data field renders these on the 12000XP, in lithium **or lead-acid** mode (2026-12 re-crawl with Battery Type = Lead-Acid, set through the HMI's own Common › SET; see [HR147_148](HR147_148-battery-capacity.md#how-the-battery-type-is-selected)). Selecting lead-acid does not change them either: no lead-acid defaults exist for these four.
+- **No consumer found on the ARM:** besides config load, getter and setter, `ramxref` finds no reader. Block copies such as a DSP config snapshot are not resolved by that tool, so "unused" is not proven. The values are persisted and served, not hard-coded, so they keep the PDF names rather than an "unused" marking.
 
 ### 18kPV
 
@@ -80,3 +81,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   [`regsweep_expected.py`](../../../tests/regsweep_expected.py): HR 106 is a tracked
   **known-diff: no-default** (ours boots 0), HR 107-109 match once seeded. Adding HR
   106/108 to the persistence map is the follow-on that closes the lower-limit defaults gap.
+- **Write windows (factory oracle):** [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py)
+  `test_leadacid_hr_write_windows` pins the signed windows above (HR 106/108 ≤ +10.0 °C
+  incl. negatives; HR 107/109 30.0-3276.7 °C), each on a fresh boot.
+  `test_battery_type_write_loads_leadacid_defaults` checks that a battery-type change leaves
+  all four alone. Not yet tested: our validator against these windows.

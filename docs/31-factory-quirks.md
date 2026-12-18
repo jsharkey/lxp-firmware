@@ -389,7 +389,10 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
     HR 112 = 1 (value 1 only). The bare boot has HR 112 = 0, so every value is
     refused. Our stateless validator stays permissive.
     ([HR113](wiring/ARM-UART5-dongle/HR113-SetComposedPhase.md))
-  - **HR 144:** still unexplained.
+  - **HR 144 is gated on the battery type:** accepted only when HR 0 bits 8-9 = 1
+    (lead-acid), then 480 .. min(HR 99, 580). The bare boot is lithium, so every
+    value is refused. Our stateless validator stays permissive.
+    ([HR099_102](wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md))
 - **Caveat — verdicts are the cold-boot state.** Each probe is a fresh boot with no
   operating mode set, so registers the factory gates on a precondition (a running
   state, a mode, standby-only writes) show as `reject` here; that is the inverter's

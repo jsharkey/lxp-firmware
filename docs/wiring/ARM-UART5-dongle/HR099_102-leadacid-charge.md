@@ -62,12 +62,15 @@ Ranges disagree between sources for every field — see the detail; take the **f
 |  | unit / scale | "%A", 0-140 | RAM `0x2000c8ea` 0.1 A, shown whole A (1234 → `123A`); register = RAM ÷ 10 | A, 250 A default, 1-250 | high |
 | FloatChargeVolt (HR 144) | name | `FloatChargeVolt`, float voltage (p.23) | `Lead-Acid Floating Voltage:` Settings › Charge p1/4 — **only when Battery Type = Lead-Acid** (p1 then has 5 rows) | "Lead-Acid Floating Voltage" (p.55, Fig 14.22); "Floating Voltage(V)" portal p.68 | very high |
 |  | unit / scale | 0.1 V | 0.1 V, 1 dp (`53.1V`) | V, 1 dp (`54.0V`) | very high |
-|  | default / range | 500-560 | boot value 540 (getter); editor min 48.0 V, max 58.0 V (and ≤ charge voltage when lead-acid) | 54.0 V; 50-58 V, below charge voltage | conflict on range (HMI min 48 V; factory Modbus write rejects every probed value in bare-boot state — docs/31 Q11) |
+|  | default / range | 500-560 | boot value 540 (getter); editor min 48.0 V, max 58.0 V (and ≤ charge voltage when lead-acid). **Modbus write is battery-type-gated:** refused (exception 3) unless HR 0 bits 8-9 = 1 (lead-acid); then 48.0 V .. min(HR 99, 58.0 V) (`sub_0801f596` @`0x08020fa0`) — the same window as the editor | 54.0 V; 50-58 V, below charge voltage | conflict on the floor only (firmware 48.0 V vs PDF/manual 50 V). The old "rejects every value" (docs/31 Q11) was the lithium bare boot: **explained** |
 
 ### Trace evidence
 
 - **Modbus end:** `sub_0801d48c` — HR 99 → `0x2000c8d0` raw, HR 100 → `0x2000c8de` raw, HR 101 → `0x2000c8e8` **÷ 10** (probe `0x1234 → 0x01d2`), HR 102 → `0x2000c8ea` ÷ 10, HR 144 → `0x2000c8d2` raw (settings base `0x2000c85c` + `0x74/0x82/0x8c/0x8e/0x76`).
 - **HMI end:** editors `sub_08009a48` (`+0x74`, 480-590, 1 dp), `sub_08009a80` (`+0x76`; max = min(HR 99, 580) when the battery-type field `0x2000c867` bits 8-9 = 1), `sub_08009c8c` (`+0x8c`, divisor 10), `sub_08009c3c` (`+0x8e`, divisor 10), `sub_08009dac` (`+0x82`, min 400).
+- **Write end (HR 144):** `480 ≤ v < 581`, battery type = 1, and `v ≤ +0x74` (HR 99); else exception 3. Black-box (fresh boot per value): lithium boot HR 144 = 500/540 → reject:3. After `HR 0 = 0x99c0`: 479 reject:3, 480/500/540/560/564 accept, 565 reject:3 (HR 99 = 564 after the lead-acid defaults). With HR 99 = 590 too: 580 accept, 581 reject:3. HR 99-102 have no battery-type gate.
+- **Lead-acid defaults:** selecting lead-acid (HMI Common › SET, or a Modbus write of HR 0) resets HR 99 57.4 → **56.4 V**. HR 100-102 and HR 144 keep their values ([HR147_148](HR147_148-battery-capacity.md#how-the-battery-type-is-selected)).
+- **Second render path (lead-acid):** Data › Battery `Vchgref` (IR 83) is the active lead-acid charge target. It shows HR 99 in bulk (the lead-acid re-crawl showed `Vchgref: 56.4V` = HR 99's lead-acid default), HR 144 in float (seeded stage 3 + `c8d2=531` → `Vchgref: 53.1V`) and HR 149 in equalize ([HR149_151](HR149_151-equalization.md)). Source: `fn_FreedWON` lead-acid branch @`0x08035d68`.
 - **Render checks:** Charge p1 with `c8e8=1234, c8d0=567` → `Charge Current Limit: 123A`, `Lead-Acid Charge Voltage: 56.7V`. Battery type set to lead-acid (`0x2000c867 = 0x99c0`) + `c8d2=531` → p1 adds `Lead-Acid Floating Voltage: 53.1V` (and Common p1 shows `Battery Type: Lead-Acid battery`). DisCharge p1 with HR 120 = `0x80` (Use Vol), `c8ea=1234`, `c8de=456` → `Discharge Current Limit: 123A`, `Discharge Cut-off Volt: 45.6V`.
 
 ### 18kPV
@@ -92,6 +95,7 @@ Ranges disagree between sources for every field — see the detail; take the **f
 
 - PDF `ChargeCurr`/`DischgCurr` "recharging/discharge current" vs HMI/manual "Charge/Discharge Current Limit". The PDF's unit cell "%A" is a typo; the 12000XP serves whole amps (the HMI stores 0.1 A internally).
 - HR 101 applies to lithium too (it is the general charge-current limit), not only lead-acid as the PDF row suggests.
+- **Lead-acid-only rows (2026-12 lead-acid re-crawl):** the only row these registers gain in lead-acid mode is Charge p1 `Lead-Acid Floating Voltage` (HR 144). Charge p2-4 and DisCharge p1-3 have the same rows with either type, except that DisCharge p1 shows the `Use Vol` rows after a type change because the defaults reset HR 120.
 - The manual's Charge p1 (p.55) shows Floating Voltage unconditionally; the factory HMI shows it only for a lead-acid battery type and shows System Charge Volt/SOC Limit (HR 228/227) instead in the lithium layout.
 
 ## Test coverage
@@ -112,5 +116,10 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   the byte the old block-0 map read as a constant `0x01a4`=420 is really this
   setting's default; ours emits it (`GRID_PUSH`, locked in `test_dsp_config.c`).
 - **HR 144 (FloatVolt):** the factory rejects *every* probed value in the bare-boot
-  state (precondition-gated, docs/31 Q11), so ours stays permissive — a recorded
-  `OURS_DEVIATIONS` entry, not yet pinned.
+  state (docs/31 Q11). The precondition is now known: lead-acid battery type, plus
+  48.0 V ≤ v ≤ min(HR 99, 58.0 V). The factory side is pinned in
+  [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py)
+  `test_leadacid_hr_write_windows`; the HR 99 / HR 120 lead-acid defaults are pinned in
+  `test_battery_type_write_loads_leadacid_defaults`. Ours is still permissive, a recorded
+  `OURS_DEVIATIONS` entry. It can now be made to match, but that needs the battery-type
+  field (HR 0) in ours.

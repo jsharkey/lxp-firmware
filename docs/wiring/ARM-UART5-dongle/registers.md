@@ -188,11 +188,11 @@ getter returns a constant for that register.
 | 126-131 | OptimalChg_DisChg | bits | 48-slot × 2-bit charge/discharge time table; not on the HMI, consumer found | [→](HR126_131-OptimalChg_DisChg.md) |
 | 132-137 | BatCell limits, under-freq derate, SpecLoadCompensate | — | names per PDF; not served | [→](HR132_143-batcell-derate-powercmd.md) |
 | 138-143 | Charge/Dischg/ACChg/ChgFirst/ForcedDischg/ActivePowerPercentCMD | 0.1 % | names per PDF; not served | [→](HR132_143-batcell-derate-powercmd.md) |
-| 144 | FloatChargeVolt | 0.1 V | lead-acid float voltage | [→](HR099_102-leadacid-charge.md) |
+| 144 | FloatChargeVolt | 0.1 V | lead-acid float voltage; writable only when the battery type is lead-acid | [→](HR099_102-leadacid-charge.md) |
 | 145 | OutputPrioConfig | 0-3 | PDF 0 bat-first / 1 PV-first / 2 AC-first — **not on the HMI and not served** on ceaa-07xx | [→](HR145-OutputPrioConfig.md) |
 | 146 | LineMode | 0-1 | 0 APL / 1 UPS (PDF's 2 GEN not storable) | [→](HR146-LineMode.md) |
-| 147-148 | Battery capacity / nominal voltage | Ah / 0.1 V | unmatched batteries | [→](HR147_148-battery-capacity.md) |
-| 149-151 | Equalization volt/interval/time | 0.1 V / day / h | lead-acid equalization (HR 151 hours) | [→](HR149_151-equalization.md) |
+| 147-148 | Battery capacity / nominal voltage | Ah / 0.1 V | unmatched batteries (HR 147 = HMI `Lead-acid Capacity`; Battery Type is HR 0 bits 8-9) | [→](HR147_148-battery-capacity.md) |
+| 149-151 | Equalization volt/interval/time | 0.1 V / day / h | lead-acid equalization (HR 151 hours, 0 = off; HR 149 writes 48.0-59.0 V) | [→](HR149_151-equalization.md) |
 | 152-157 | AC-First load time windows | hour\|min | 3 AC-First windows. **18kPV (App 1B): not served** (reads 0; writes dropped/refused) | [→](HR152_157-ACFirst-windows.md) |
 | 158-161 | ACChg start/end by V/SOC | 0.1V / % | AC-charge thresholds | [→](HR158_161-ACChg-V-SOC-thresholds.md) |
 | 162-165 | BatLow/BatLowBack V+SOC | 0.1V / % | battery-low **warning** points (HMI `Battery Warning Volt/SOC`); 163/165 not served | [→](HR162_165-BatLow-discharge-cutoff.md) |

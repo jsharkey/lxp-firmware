@@ -30,27 +30,33 @@ with provisioned equalization voltage/interval while ours boots `0`, a
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 149 | EqualizationVolt | equalization voltage | V | 0.1 | 1 | no | medium | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 149 | EqualizationVolt | equalization voltage | V | 0.1 | 1 | yes | high (name); very high (unit); range conflict (factory accepts 48.0-59.0 V) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 150 | EqualizationInterval | equalization interval | day | 1 | 0 | no | medium | no | low (not served: reads constant 0; writes acknowledged and not stored) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 151 | EqualizationTime | equalization duration | h | 1 | 0 | no | medium | no | low (not served: reads constant 0; writes acknowledged and not stored) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
-"medium" here = PDF and the manual's **portal** list agree, the register's RAM is traced, but there is **no LCD field** to render (§14 has no equalization item; the factory HMI code never touches this RAM).
+None of the three has a settings field on the 12000XP's own screen, even with the battery type set to **lead-acid** (2026-12 re-crawl of every Settings and Data page). §14 of the manual has no equalization item either; only the web portal does. **HR 149's value does render, though:** in lead-acid mode, during the equalization charge stage, Data › Battery `Vchgref` (and IR 83) shows HR 149 (see Trace evidence). That traced render, plus PDF and manual, lifts HR 149 to high/very high. HR 150/151 only drive the stage machine that starts and ends that stage. Their meaning is now firmware-traced and agrees with both documents, but no screen shows them, so they stay medium.
 
 ### Per-source detail
 
 | field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| EqualizationVolt (HR 149) | name | `EqualizationVolt`, cell balancing voltage (protocol p.23) | no field | "Equalization Voltage(V)", lead-acid only (portal §16.3, p.68) | medium |
-|  | unit / scale | unit column blank; range 500-590 → 0.1 V | — (served raw, boot **588** = 58.8 V) | V, 50-59 V; set 0 for lithium in lead-acid mode | medium (scale inferred from range + boot value + manual's volts) |
-| EqualizationInterval (HR 150) | name | `EqualizationInterval` (p.23) | no field | "Equalization Period(Days)" (p.68) | medium |
-|  | unit / range | day, 0-365 | — (boot **30**) | days, 0-365 | medium |
-| EqualizationTime (HR 151) | name | `EqualizationTime`, duration (p.23) | no field | "Equalization Time(Hours)" (p.68) | medium |
-|  | unit / range | **hour**, 0-24 | — (boot 0) | hours, 0-24 | medium — **this file previously said minutes; no source supports that** |
+| EqualizationVolt (HR 149) | name | `EqualizationVolt`, cell balancing voltage (protocol p.23) | no settings field. Its value is shown as Data › Battery `Vchgref:` (the charge-voltage target) **only in the lead-acid equalization stage** | "Equalization Voltage(V)", lead-acid only (portal §16.3, p.68) | high (the HMI shows it as the equalize-stage charge target, not under its own name) |
+|  | unit / scale | unit column blank; range 500-590 → 0.1 V | 0.1 V, 1 dp: seeded 573 → `Vchgref: 57.3V` (boot **588** = 58.8 V) | V, 50-59 V; set 0 for lithium in lead-acid mode | very high |
+|  | range | 500-590 | write validator: **480-590** (48.0-59.0 V), any battery type; 0 and 479 → exception 3 | 50-59 V; "0" for lithium | **conflict**: the factory takes 48.0-49.9 V, which both documents exclude, and refuses the manual's 0 |
+| EqualizationInterval (HR 150) | name | `EqualizationInterval` (p.23) | no field, lithium or lead-acid. Firmware: the stage machine compares it with the days elapsed since the last equalization | "Equalization Period(Days)" (p.68) | medium (firmware + both documents agree; no HMI) |
+|  | unit / range | day, 0-365 | — (boot **30**); write validator **0-365**, 366 → exception 3 | days, 0-365 | medium (firmware, PDF and manual all agree; no HMI field) |
+| EqualizationTime (HR 151) | name | `EqualizationTime`, duration (p.23) | no field, lithium or lead-acid. Firmware: the length of the equalize stage; 0 disables equalization | "Equalization Time(Hours)" (p.68) | medium (firmware + both documents agree; no HMI) |
+|  | unit / range | **hour**, 0-24 | — (boot 0); write validator **0-24**, 25 → exception 3 | hours, 0-24 | medium (firmware, PDF and manual agree; no HMI field) — **this file previously said minutes; no source supports that** |
 
 ### Trace evidence
 
 - **Modbus end:** `sub_0801d48c` HR 149/150/151 → `0x2000c8d4/d6/d8` (settings `+0x78/+0x7a/+0x7c`, u16 raw, probe `0x1234 → 0x1234`).
-- **Other readers:** `tools/ramxref.py` lists only config load/save (`sub_08012cd8`, `sub_08013808`), getter, setter, the DSP-push builders `sub_08024716` / `sub_08025028`, and (HR 150/151) `sub_08034158`. No HMI (0x0800xxxx editor) code.
+- **Write end:** `sub_0801f596` @`0x08021094` (HR 149: `480 ≤ v < 591`), `0x080210d8` (HR 150: `v < 366`), `0x0802110c` (HR 151: `v < 25`); else exception 3. None of the three checks the battery type. A changed value sets the settings-dirty flag, so it persists. **Side effect of HR 151:** the write also stamps today's date from the RTC block (`0x2000d850`) into settings `+0x1d` (year, u16), `+0x1f` (month) and `+0x20` (day). The only other reader of that stamp is `sub_08034158`, which also reads HR 150/151. Reading it as "equalization period counted from this date" is an inference.
+- **Equalization stage machine** `sub_08034158` (lead-acid charge stages, byte `0x2000d838`: 3 = float, 4 = equalize). If HR 151 = 0, the stage is forced to float and the counters are cleared, so **HR 151 = 0 disables equalization**. Otherwise, at each date change it counts the days from the `+0x1d` date stamp to today (`sub_08016460`). Once that count is ≥ HR 150, it enters stage 4 and re-stamps the date. In stage 4 a counter steps once per 18000 counts of a sub-counter. When it reaches HR 151 the stage drops back to float. That is consistent with HR 151 in hours, but the pass rate behind "18000 = 1 h" is not measured.
+- **HMI end (HR 149):** `fn_FreedWON` @`0x08035d68`..`0x08035da0` (lead-acid branch) sets the charge-voltage target `0x2000d7b4` (= IR 83 `Vchgref`, drawn by `sub_0800ded2`) from the stage byte: stage 3 → HR 144 (`+0x76`), stage 4 → **HR 149** (`+0x78`), otherwise HR 99 (`+0x74`). **Render check:** lead-acid; seed `0x2000c8d4 = 573`, HR 151 RAM = 5, stage byte = 4 → Data › Battery p1 `Vchgref: 57.3V`. The same run with stage 3 and HR 144 RAM = 531 → `Vchgref: 53.1V`.
+- **Black-box (fresh boot per value, factory on the USART3 register oracle):** HR 149 0/1/479 → reject:3, 480/498/499/500/590 → accept, 591 → reject:3; HR 150 0/365 accept, 366 reject:3; HR 151 0/24 accept, 25 reject:3. Pinned in `test_leadacid_hr_write_windows`.
+- **Other readers:** `tools/ramxref.py` lists only config load/save (`sub_08012cd8`, `sub_08013808`), getter, setter, the DSP-push builders `sub_08024716` / `sub_08025028`, and (HR 150/151) `sub_08034158`. It misses `fn_FreedWON`, which reads `+0x78` through a base register the tool doesn't resolve (found by disassembly, above). No HMI (0x0800xxxx) code reads these words directly, and there is no literal pointer to `0x2000c8d4..d9` anywhere in the image (so no table-driven HMI row either).
+- **Lead-acid re-crawl (2026-12):** battery type set to lead-acid the way the HMI does it (Common › Battery Type › SET → HR 0 `0x99c0`, see [HR147_148](HR147_148-battery-capacity.md#how-the-battery-type-is-selected)), then every Settings tab and page (Common 1-2, Application 1-4, Charge 1-4, DisCharge 1-3, Other, Basic) and every Data tab and page rendered. No equalization row on any of them.
 
 ### 18kPV
 
@@ -62,6 +68,7 @@ HR 149-151 aren't served: they read constant 0. HR 149 writes are refused; HR 15
 
 - PDF "cell balancing voltage / equilibrium duration" vs manual "Equalization Voltage / Period / Time" — same settings.
 - Unit of HR 151: PDF and manual both say hours; the earlier "min" in this file is corrected.
+- **HR 149 range:** the factory's floor is 48.0 V, not the 50.0 V of the PDF (500) and manual (50 V). The manual also says to set the three equalization values to 0 when a lithium pack runs in lead-acid mode. HR 150/151 take 0, but HR 149 refuses it, so the lowest settable voltage is 48.0 V.
 
 ## Test coverage
 
@@ -76,3 +83,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   [`regsweep_expected.py`](../../../tests/regsweep_expected.py): HR 149/150 are tracked
   **known-diff: no-default** (ours boots 0), HR 151 round-trips. Adding HR 149/150 to
   the persistence map closes the remaining equalization defaults gap.
+- **Write windows (factory oracle):** [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py)
+  `test_leadacid_hr_write_windows` pins HR 149 480-590 (0 and 479 refused), HR 150 0-365
+  and HR 151 0-24, each on a fresh boot. `test_battery_type_write_loads_leadacid_defaults`
+  checks that switching to lead-acid leaves HR 149-151 untouched. Not yet tested: our
+  validator against these windows, and the HR 151 date stamp.

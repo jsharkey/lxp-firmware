@@ -795,6 +795,26 @@ class ArmSim:
     # (`self._msp`), while keeping the PSP register current for the firmware's
     # `mrs/msr psp`. `self._thread_on_psp` tracks whether the interrupted thread
     # was a task (PSP) rather than depending on CONTROL.
+    def _leave_it_block(self, limit=8):
+        """Step out of a Thumb IT block before taking an exception. A quantum can
+        stop between an `it` and the instructions it conditions. Unicorn keeps
+        that IT state in the CPU, and _exc_entry neither stacks nor clears it,
+        so a handler entered there ran its first instructions under the
+        thread's leftover condition. That skipped the SysTick handler's
+        `push {r7, lr}`; its `pop {r0, pc}` then returned into RAM
+        (`0x2000d8c8`), the crash docs/28 lists. Real hardware stacks ITSTATE
+        and enters with it clear; finishing the IT block first (at most 4
+        instructions) only delays the exception, which software cannot see."""
+        uc = self.uc
+        for _ in range(limit):
+            x = uc.reg_read(UC_ARM_REG_XPSR)
+            if not ((x >> 25) & 3 or (x >> 10) & 0x3F):
+                return
+            try:
+                uc.emu_start(uc.reg_read(UC_ARM_REG_PC) | 1, 0xFFFFFFFF, count=1)
+            except UcError:
+                return
+
     def _exc_entry(self, vecnum):
         """Model Cortex-M exception entry: hardware-stack the caller's frame on
         the active stack, then run the handler on the (shadow) MSP with an
@@ -807,6 +827,7 @@ class ArmSim:
             return False
         if self._msp is None:
             self._msp = uc.reg_read(UC_ARM_REG_SP)   # capture the main stack once
+        self._leave_it_block()
         sp = uc.reg_read(UC_ARM_REG_SP)              # active stack (task PSP, or main MSP)
         xpsr = uc.reg_read(UC_ARM_REG_XPSR)
         align = (sp - 0x20) & 4
