@@ -59,6 +59,15 @@ def parse_vars(data):
                  "vp": struct.unpack(">H", s[6:8])[0],
                  "x": struct.unpack(">H", s[8:10])[0],
                  "y": struct.unpack(">H", s[10:12])[0]}
+            if s[1] == 0x06:                       # bit icon: one bit of the VP picks icon 0 / 1
+                v.update(x=struct.unpack(">H", s[24:26])[0], y=struct.unpack(">H", s[26:28])[0],
+                         mask=struct.unpack(">H", s[10:12])[0], lib=s[15],
+                         icons=(struct.unpack(">H", s[16:18])[0], struct.unpack(">H", s[20:22])[0]))
+            elif s[1] == 0x00:                     # icon: value range -> icon range in a library
+                v.update(vrange=struct.unpack(">2H", s[12:16]), icons=struct.unpack(">2H", s[16:20]), lib=s[20])
+            elif s[1] == 0x13:                     # hex: N bytes, two digits each, with separators
+                v.update(mode=s[14], nbytes=s[14] & 0x0f,
+                         sep=s[17:25].split(b"\0")[0].decode("latin1"))
             if s[1] == 0x10:                       # numeric data variable
                 ulen = s[20]
                 v.update(align=s[16], int_digits=s[17], dec_digits=s[18],
@@ -72,6 +81,12 @@ def fmt_var(v):
     if v["type"] == "data":
         t += (f" {v['dtype']} {v['int_digits']}.{v['dec_digits']} digits"
               f" unit={v['unit']!r}")
+    elif v["type"] == "biticon":
+        t += f" bit=0x{v['mask']:04x} icons={v['icons'][0]}/{v['icons'][1]} lib={v['lib']}"
+    elif v["type"] == "icon":
+        t += f" values={v['vrange'][0]}..{v['vrange'][1]} icons={v['icons'][0]}..{v['icons'][1]} lib={v['lib']}"
+    elif v["type"] == "hex":
+        t += f" {v['nbytes']} bytes mode=0x{v['mode']:02x} sep={v['sep']!r}"
     return t
 
 
@@ -118,14 +133,27 @@ def fmt_touch(t):
 
 
 def icl_offsets(data):
-    offs, i = [], 0
-    while True:
-        v = struct.unpack(">I", data[16 + 4 * i: 20 + 4 * i])[0]
-        if offs and v <= offs[-1]:
-            break
-        offs.append(v)
-        i += 1
-    return offs + [len(data)]
+    """Per-slot (start, end) of each image in a .icl, or None for an empty slot.
+
+    The u32 BE offset table runs from byte 16 up to the first image; a 0 entry is an
+    empty slot (icon libraries are sparse), and an image ends where the next one starts."""
+    first = min(v for v in (struct.unpack(">I", data[16 + 4 * i:20 + 4 * i])[0] for i in range(64)) if v)
+    offs = [struct.unpack(">I", data[16 + 4 * i:20 + 4 * i])[0] for i in range((first - 16) // 4)]
+    starts = sorted(set(v for v in offs if v)) + [len(data)]
+    nxt = {a: b for a, b in zip(starts, starts[1:])}
+    return [(v, nxt[v]) if v else None for v in offs]
+
+
+def icl_image(data, offs, k):
+    """Decode slot k of a .icl into a PIL image (None if empty / not JPEG)."""
+    from PIL import Image
+    if k >= len(offs) or offs[k] is None:
+        return None
+    a, b = offs[k]
+    blob = data[a + 10:b]                              # 10-byte per-image header
+    if blob[:2] != b"\xff\xd8":
+        return None
+    return Image.open(io.BytesIO(fix_sos(blob))).convert("RGB")
 
 
 def fix_sos(jpeg):
@@ -138,16 +166,14 @@ def fix_sos(jpeg):
 
 
 def extract_images(path, outdir):
-    from PIL import Image
     data = open(path, "rb").read()
     offs = icl_offsets(data)
     n = 0
-    for k in range(len(offs) - 1):
-        blob = data[offs[k] + 10: offs[k + 1]]          # 10-byte per-image header
-        if blob[:2] != b"\xff\xd8":
-            continue
-        Image.open(io.BytesIO(fix_sos(blob))).convert("RGB").save(f"{outdir}/{k:03d}.png")
-        n += 1
+    for k in range(len(offs)):
+        img = icl_image(data, offs, k)
+        if img is not None:
+            img.save(f"{outdir}/{k:03d}.png")
+            n += 1
     return n
 
 

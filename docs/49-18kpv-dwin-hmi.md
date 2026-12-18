@@ -56,8 +56,8 @@ block:
 | `5070`–`5092` | `0x20007108` | 0x46 | `sub_08033d4c` |
 | `50A6`–`50AC` | `0x20007174` | 0x0E | `sub_08033d4c` |
 | `5100`–`517A` | `0x200079ec` | 0xF6 | `sub_08035600`, `sub_08037400` |
-| `5300`–`5364` | `0x20008e50` | 0xCA | `sub_08036618` |
-| `5365`–`53C9` | `0x20008f1c` | 0xCA | `sub_08036688` |
+| `5300`–`5364` | `0x20008e50` | 0xCA | `sub_08036618`: **fault record**, a copy of the 20 × 10-byte history at `0x200086ec` + its u16 counter (§1c) |
+| `5365`–`53C9` | `0x20008f1c` | 0xCA | `sub_08036688`: **alarm record**, from `0x200087ec` (§1c) |
 
 Shadow words are stored **big-endian** (the filler byte-swaps), so
 `VP n = bswap16(*(u16*)(shadow + 2·(n − base)))`.
@@ -74,6 +74,21 @@ Shadow words are stored **big-endian** (the filler byte-swaps), so
 `python3 tools/dwin_vp_trace.py --settings` (or any VPs in `51xx`) maps the
 settings block `5100`-`517A` back to settings RAM, the same way it does for the
 telemetry blocks. Worked example: [`HR064_089`](wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv).
+
+### Fault / alarm status and record (§1c)
+
+| page | shows | VPs | source |
+|---|---|---|---|
+| 48 / 49 *Fault status* / *Alarm status* | one bit icon (icons 263 off / 264 on) next to each fault/alarm name | `508E`/`508F` (fault low/high word), `5090`/`5091` (warning) | IR 60-63 RAM `0x2000961c` / `0x20009618`, via `sub_08033d4c` |
+| 16 *Data › Other* | `FaultCode` / `AlarmCode` as 4-byte hex | `5074`-`5075`, `5076`-`5077` | same RAM |
+| 17 + 39 / 18 + 40 *Fault record* / *Alarm record* (rows 1-10 / 11-20) | per row: code as icon (value 0-31 → icons 276-307 / 308-339), time as 6-byte hex `--␣::` | 5 VPs per record from `5300` / `5365`; `5364` / `53C9` = counter, which blanks unused rows (icons 240-249) | history written by `sub_080211f8` / `sub_080214a8` on each rising bit of the same words |
+
+So the LCD's icon library holds the 18kPV's own text for every fault and warning
+bit, in two independent places that agree. The per-bit table and the record
+format are in [`IR060_063`](wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md#18kpv).
+The record time bytes are binary (24 = `0x18`). Whether the hex variable's mode `0x86`
+displays them as decimal is not checked against DWIN's documentation: a
+fault record on a real unit would show it.
 
 ## 2. The LCD files (format, as decoded)
 
@@ -93,6 +108,13 @@ quirk:** the JPEG's SOS segment declares length 15 for 3 components (12 is
 correct) and pads with zeros, so stock decoders reject it. `tools/dgus.py images`
 rewrites the SOS. Image *n* is page *n*'s background, and the field labels are
 painted into it.
+
+**`48_*.icl` (icons)** has the same format but a **sparse** offset table: a 0 entry is an
+empty slot, and the table runs up to the first image's offset. Images are
+addressed by slot number, which is the icon number in an icon or bit-icon descriptor.
+Icon variable (type `0x00`): value range → icon range. Bit icon (type `0x06`): bit mask at
++10, off/on icons at +16/+20, x/y at +24/+26. Hex variable (type `0x13`): mode
+at +14 (low nibble = byte count), separator characters at +17.
 
 **`13_*.bin` (touch).** Decoded (`tools/dgus.py touch <13_*.bin> [--page N] [--vp X]`).
 Each entry is 16 bytes, `>8H`: page, x0, y0, x1, y1, next (`FF00` = none), effect, fn.
@@ -119,6 +141,13 @@ The 8 LCD builds supplied (V18 2024-11 … V25 2026-03, `LCD1` 18KPV/S12KEG4 and
 so far (`5000`–`5003`, `5018`, `5021`, `503A`).
 
 ## 3. The three-hop trace (method + tools)
+
+**One command does all of it:** `python3 tools/trace18k.py ir|hr LO HI [--writes] [--crops DIR] [--json]`.
+- For each register, it prints the RAM it is served from and every VP that carries the same RAM (proven by seeding distinct bytes and comparing), plus each VP's LCD display and touch fields.
+- With `--writes`, it also prints the emulated func-06 write limits (an accepted range, or hour/minute byte limits).
+- `--crops` writes one contact sheet of the page background beside each field. The labels are read off that sheet: no OCR, the label read stays a human step.
+- The hop-by-hop tools below remain for digging into one hop.
+
 
 | hop | tool | what it gives |
 |---|---|---|
@@ -154,7 +183,7 @@ for the 12000XP.
   as `kW` with one decimal. Taken literally, 3000 W would show as `300.0kW`. A
   real-unit check settles it: compare the LCD's Ppv1 with the dongle/app value. See
   [`IR007_009`](wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md).
-- USART1 baud + pins; the source link
+- USART1 baud + pins; the hex mode `0x86` display of record times (§1c); the source link
   of the PV telemetry frame; the role of the `0x83` read of VP `0x00AA`.
 - The 18kPV user manual is in `lxp-factory` (`18kpv/EG4-18KPV-12LV-Manual-1.pdf`). Cite it by printed page.
 - Only one 18kPV App (1B) is available. A newer unencrypted App (e.g.

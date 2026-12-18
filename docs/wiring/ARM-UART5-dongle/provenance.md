@@ -54,6 +54,9 @@ LCD** driven over USART1, not an ARM-drawn screen
    format and unit (`tools/dgus.py vars`), next to a label painted in the page's
    background image (`tools/dgus.py images`).
 
+`tools/trace18k.py` runs hops 1-3 for a register range in one go and proves the
+same-RAM link (it seeds the RAM and compares the register with the VP).
+
 The 18kPV sources are the **PDF**, the **LCD** (the DWIN config + page images, as
 traced above) and an **18kPV manual or a real-unit observation**. The 18kPV manual is `lxp-factory/18kpv/EG4-18KPV-12LV-Manual-1.pdf`. Cite it by
 printed page (printed = PDF page − 2). The 12000XP manual is **not** evidence for the 18kPV.

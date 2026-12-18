@@ -122,7 +122,7 @@ getter returns a constant for that register.
 | 28-37 | E*_day | 0.1 kWh | daily energy counters | [→](IR028_059-energy-counters.md) |
 | 38-39 | Vbus1 / Vbus2 | 0.1 V | bus voltages | [→](IR038_039-Vbus1_Vbus2.md) |
 | 40-59 | E*_all L/H | 0.1 kWh | cumulative energy (32-bit pairs) | [→](IR028_059-energy-counters.md) |
-| 60-63 | FaultCode / WarningCode L/H | — | 32-bit fault & warn bitfields | [→](IR060_063-FaultCode_WarningCode.md) |
+| 60-63 | FaultCode / WarningCode L/H | — | 32-bit fault & warn bitfields; 18kPV per-bit names from its LCD status + record pages (differ at fault 2-7/10/11/28-30, warn 10-14/19/24/30) | [→](IR060_063-FaultCode_WarningCode.md) |
 | 64-67 | Tinner, Tradiator1/2, Tbat | 1 °C (s16) | IR 65 = HMI `T1` (I/O board), IR 66 = HMI `T2` (motherboard); **IR 64/67 read 0** | [→](IR064_067-temperatures.md) |
 | 68 | — | bits | UART4 (AFCI board) status — PDF blank, not reserved in practice | [→](IR068_139-reserved-gaps.md) |
 | 69-70 | RunningTime L/H | 1 s | runtime (32-bit) | [→](IR069_070-RunningTime.md) |

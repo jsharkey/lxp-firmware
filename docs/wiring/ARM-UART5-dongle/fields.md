@@ -9,7 +9,7 @@ FAAB-1Bxx (18kPV); `—` in an 18kPV column = not yet assessed on 18kPV.
 
 450 fields. 12000XP: 166 traced (an HMI attribute backed by a
 firmware trace and rated high or very high).
-18kPV: 37 assessed, 23 traced (an LCD field backed by a
+18kPV: 41 assessed, 27 traced (an LCD field backed by a
 firmware trace through the DWIN VP shadow; see provenance.md).
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | file |
@@ -65,10 +65,10 @@ firmware trace through the DWIN VP shadow; see provenance.md).
 | IR 54/55 | Eeps_all (L/H pair, u32) | EPS output energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
 | IR 56/57 | Etogrid_all (L/H pair, u32) | export energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
 | IR 58/59 | Etouser_all (L/H pair, u32) | import energy total | kWh | 0.1 | 1 | yes | very high | — | — | HMI trace | [IR028_059-energy-counters](IR028_059-energy-counters.md) |
-| IR 60 | FaultCode L | Fault bitfield, bits 0-15 | — (bitfield) | 1 | 0 | yes | high (bit names: see table — mixed) | — | — | HMI trace | [IR060_063-FaultCode_WarningCode](IR060_063-FaultCode_WarningCode.md) |
-| IR 61 | FaultCode H | Fault bitfield, bits 16-31 | — (bitfield) | 1 | 0 | yes | high | — | — | HMI trace | [IR060_063-FaultCode_WarningCode](IR060_063-FaultCode_WarningCode.md) |
-| IR 62 | WarningCode L | Warning bitfield, bits 0-15 | — (bitfield) | 1 | 0 | yes | high (bit names: PDF only except W006/W008) | — | — | HMI trace | [IR060_063-FaultCode_WarningCode](IR060_063-FaultCode_WarningCode.md) |
-| IR 63 | WarningCode H | Warning bitfield, bits 16-31 | — (bitfield) | 1 | 0 | yes | high | — | — | HMI trace | [IR060_063-FaultCode_WarningCode](IR060_063-FaultCode_WarningCode.md) |
+| IR 60 | FaultCode L | Fault bitfield, bits 0-15 | — (bitfield) | 1 | 0 | yes | high (bit names: see table — mixed) | yes | high (word: PDF + LCD `FaultCode` hex + Fault status bits; per-bit ratings in 18kPV) | HMI trace | [IR060_063-FaultCode_WarningCode](IR060_063-FaultCode_WarningCode.md) |
+| IR 61 | FaultCode H | Fault bitfield, bits 16-31 | — (bitfield) | 1 | 0 | yes | high | yes | high (as IR 60) | HMI trace | [IR060_063-FaultCode_WarningCode](IR060_063-FaultCode_WarningCode.md) |
+| IR 62 | WarningCode L | Warning bitfield, bits 0-15 | — (bitfield) | 1 | 0 | yes | high (bit names: PDF only except W006/W008) | yes | high (word: PDF `WarningCode` = LCD `AlarmCode` + Alarm status bits; per-bit ratings in 18kPV) | HMI trace | [IR060_063-FaultCode_WarningCode](IR060_063-FaultCode_WarningCode.md) |
+| IR 63 | WarningCode H | Warning bitfield, bits 16-31 | — (bitfield) | 1 | 0 | yes | high | yes | high (as IR 62) | HMI trace | [IR060_063-FaultCode_WarningCode](IR060_063-FaultCode_WarningCode.md) |
 | IR 64 | Tinner | Internal ring temperature | °C | 1 (signed) | 0 | no | low (reads constant 0 on ceaa-07xx) | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [IR064_067-temperatures](IR064_067-temperatures.md) |
 | IR 65 | Tradiator1 | Radiator temperature 1 (HMI `T1`, I/O board) | °C | 1 (signed) | 0 | yes | very high (name: high — wording differs) | — | — | HMI trace | [IR064_067-temperatures](IR064_067-temperatures.md) |
 | IR 66 | Tradiator2 | Radiator temperature 2 (HMI `T2`, motherboard) | °C | 1 (signed) | 0 | yes | very high (name: high — wording differs) | — | — | HMI trace | [IR064_067-temperatures](IR064_067-temperatures.md) |
