@@ -114,6 +114,8 @@ is a parallel telemetry copy, not the word the IR 126 getter reads.)
   IR 123 = VP `5056` = IR 153 = 5432; with it clear, IR 123 = 5432, VP `5056` = 0. 1349 → VP 0 and
   IR 123 = 134; 1350 → both 135. A negative source zeroes the VP, and IR 123 serves the low word
   (`0xFE0C` for −5000). So `Pgen` on the LCD is IR 123's value, shown only while AC couple is enabled.
+  The same RAM `0x20009858` is a term of the 18kPV's load equations: IR 170 uses it on generator
+  input, and IR 114 adds it on generator input or while AC coupling is engaged (static trace, [IR 153-235 › Load power on the 18kPV](IR153_235-beyond-spec.md#load-power-on-the-18kpv-ir-170-ir-114--static-trace)).
   The RAM has no constant-base writer (`tools/ramxref.py`), like the PV powers just after
   it (`0x20009860`), which arrive in a received telemetry frame.
 - **IR 123 rating:** the meaning (generator / GEN-port power) has the LCD `Pgen` label and the

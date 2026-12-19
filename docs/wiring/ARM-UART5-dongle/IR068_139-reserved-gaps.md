@@ -93,7 +93,7 @@ them (except the SN, Settings › Basic).
 
 > Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 68 140`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
 
-IR 78, 114 and 139 are **served** on the 18kPV (u16 `0x2000982c`, u32 `0x200098c0`, u32 `0x2000983c`), unlike the 12000XP where they read 0. None of them reaches the LCD, so their meaning is open.
+IR 78, 114 and 139 are **served** on the 18kPV (u16 `0x2000982c`, u32 `0x200098c0`, u32 `0x2000983c`), unlike the 12000XP where they read 0. None of them reaches a proven LCD field. IR 114 is now known statically: it is a load power without the EPS term, which IR 170 uses while AC couple is enabled. It includes the GEN-port power on generator input or while AC coupling is engaged. See [IR 153-235 › Load power on the 18kPV](IR153_235-beyond-spec.md#load-power-on-the-18kpv-ir-170-ir-114--static-trace). IR 78 and IR 139 stay open.
 IR 115-119 are the serial number: bytes `0x200088f0…f9`, shown as a 10-character text variable (VP `5146`-`514A`) in every status bar (`SN:`) and on Settings › Device Info (p24) `Serial number`. The 18kPV manual's Device Info figure (18kPV manual p.52) shows that `Serial number` field, and the text says the inverter information there is read-only. LCD + manual agree, so it's high. The Modbus PDF leaves IR 115-119 blank, so it can't be very high.
 
 The others stay low on the 18kPV. No DWIN filler reads their RAM (`tools/dwin_vp_trace.py`, 50xx and 51xx blocks), and the 18kPV manual has nothing on them.

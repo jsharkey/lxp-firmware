@@ -420,6 +420,47 @@ The matching load power is `Peps + max(0, Pinv − Prec + Ptouser − Ptogrid �
   real unit shows `Pgen`.
   A photo of a physical unit (2026-12, [provenance.md](provenance.md#18kpv-panel-photo)) settled the same question for the other home power fields (whole `W`, IR 7-11, 24, 26/27), but `Pgen` isn't on it (its spot reads `Notice`), so this unit stays open.
 
+
+#### Load power on the 18kPV (IR 170, IR 114) — static trace
+
+Read from the disassembly of `FAAB-1Bxx_20240528_App`; not emulated yet. All terms are 0.1 W
+in RAM and served ÷10 as 1 W (IR 114 probe `0x1234` → `0x01d2`, like IR 16).
+
+**IR 170** (`0x2000985c`, written by `sub_08020b8e` at `0x080219f4`-`0x08021ac0`, clamped at 0,
+not filtered):
+
+| condition | IR 170 = |
+|---|---|
+| AC input is a generator: byte `0x20009b25` ≠ 0 (IR 77's low byte, see [IR 77](IR077-ACInputType.md#18kpv)) | `Pgen − Prec + Peps` |
+| else HR 179 bit 11 AC couple enabled (settings byte `0x200089b7` bit 3) | `IR 114 + Peps` |
+| else | `Pinv − Prec + Ptouser − Ptogrid + Peps` |
+
+The terms:
+- `Pinv`, `Prec` and `Peps` are the raw safety-CPU words `0x20009830`, `0x20009834` and `0x20009840`, big-endian s32 from the receive buffer `0x2000952c` (`sub_08021b9c`). `sub_08011850` copies them into IR 16 / 17 / 24 in the common states, but serves 0 or a substitute (`0x200097f4`/`0x200097f8`) in some others.
+- `Ptouser` / `Ptogrid` are the served IR 27 / IR 26 RAM.
+- `Pgen` is `0x20009858`, the GEN-port power that [IR 123](IR121_126-generator.md#18kpv) serves.
+
+**IR 114** (`0x200098c0`, written by the LCD shadow filler `sub_08033d4c` at
+`0x08034af2`-`0x08034b98`, clamped at 0) is a second load figure without the EPS term:
+
+| condition | IR 114 = |
+|---|---|
+| generator input (`0x20009b25` ≠ 0) | `Pinv − Prec + Pgen` |
+| else AC coupling engaged (`0x200098dc` bit 6) and `0x20009aff` bits 6-7 clear | `Pinv − Prec + Ptouser − Ptogrid + Pgen` |
+| else | `Pinv − Prec + Ptouser − Ptogrid` |
+
+Here `Pinv`/`Prec` are the served IR 16/17 RAM. The filler then passes the value (÷10, byte-swapped) to its
+VP shadow at `0x20007028+0x9a`; which LCD field shows it isn't traced.
+
+**Compared with the 12000XP** ([Load powers](#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived)):
+- **No AC couple, grid input:** both models use the same equation, `Pinv − Prec + Ptouser − Ptogrid + Peps`.
+- **AC couple has the opposite sign.** The 12000XP takes AC-coupled power in through the Smart Load port, and its inverter word already includes it, so it **subtracts** the inflow. The 18kPV takes it in through the GEN port, which `Pinv` doesn't include, so it **adds** `Pgen`.
+- **On generator input** the 18kPV uses `Pgen` in place of `Pinv` and the grid terms.
+- **No GEN-port energy counter:** IR 124-126 aren't generator energy on the 18kPV (see [IR 121-126](IR121_126-generator.md#18kpv)). A downstream load energy that includes the GEN port has to integrate IR 123 itself.
+- **Not traced:** the 18kPV's energy-counter routine and its mode gates.
+
+The 18kPV ratings of IR 114, 123 and 170 are unchanged by this: none of them reaches a proven LCD field.
+
 ### Terminology / discrepancies
 
 - **Two different `Pload` rows.** Data › Grid `Pload` (`0x2000d154`, 0.1 W) has **no
