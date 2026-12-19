@@ -19,7 +19,7 @@
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 120 | VBusP | Positive half-bus voltage | V | 0.1 | 1 | yes | very high (HMI `VbusP` 0.1 V + 12000XP manual p.51 + Modbus PDF p.11) | no | medium (LCD `VbusP` 0.1 V + Modbus PDF; 18kPV manual silent) | HMI trace |
+| IR 120 | VBusP | Positive half-bus voltage | V | 0.1 | 1 | yes | very high (HMI `VbusP` 0.1 V + 12000XP manual p.51 + Modbus PDF p.11) | no | very high (name: LCD `VbusP/VbusN` first value + 18kPV manual v2.4.2 p.76 Data › Other figure `VbusP/VbusN` + Modbus PDF); medium (unit: LCD 0.1 V only; the figure shows no value) | HMI trace |
 
 ### Per-source detail
 
@@ -48,6 +48,8 @@
   settings pages, and the home-screen figure on p.30 has no bus voltage). Its only bus
   mention is the fault "Vbus over range" = DC bus voltage too high (18kPV manual p.69), which
   names no reading. One rating signal → medium, untraced.
+
+**Older 18kPV manual revisions** ([provenance.md](provenance.md#older-18kpv-manual-revisions)): their Data › Other figure (18kPV manual v2.4.2 p.76; also v2.1 p.81, v1.3.0 p.57) labels `VbusP/VbusN` in the same place as LCD p16. With the Modbus PDF, the **name is very high** (was medium). The **unit stays medium** (LCD 0.1 V only; no value in the figure, no text). Not 18kPV-traced.
 
 ### Terminology / discrepancies
 

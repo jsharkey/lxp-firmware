@@ -41,7 +41,7 @@ ARM reads the battery directly, not via the DSP or safety CPU.
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
 | IR 5 low byte | SOC | State of charge | % | 1 | 0 | yes | very high (HMI `SOC:` 1 % + 12000XP manual p.49 + Modbus PDF) | yes | very high (LCD `SOC/SOH` first value and home `%`, 0 dp + 18kPV manual p.47 home shows battery SOC, p.30 figure `75%` + Modbus PDF) | HMI trace |
-| IR 5 high byte | SOH | State of health | % | 1 | 0 | yes | very high (lithium: HMI `SOH:` + 12000XP manual p.49 + Modbus PDF); medium otherwise — see detail | no | medium (LCD `SOC/SOH` second value, % only; 18kPV manual silent) | HMI trace |
+| IR 5 high byte | SOH | State of health | % | 1 | 0 | yes | very high (lithium: HMI `SOH:` + 12000XP manual p.49 + Modbus PDF); medium otherwise — see detail | no | very high (name: LCD `SOC/SOH` second value + 18kPV manual v2.4.2 p.76 Data › Battery figure `SOC/SOH` + Modbus PDF); medium (unit: LCD `%` only; the figure shows no value) | HMI trace |
 
 ### Per-source detail
 
@@ -73,7 +73,7 @@ The VP holds the two bytes swapped (VP hi = SOC), so a straight word copy would 
 
 **Same-RAM proof:** `trace18k.py` seeds both bytes and reads IR 5 = VP `5012` byte-swapped; DGUS formats u8hi 3.0 `%` (SOC, p13 and home p8) and u8lo 3.0 `%` (SOH, p13 only). Raw 1 % → 0 dp % is proven through the LCD.
 
-**18kPV manual:** SOC is covered — the home page shows "battery SOC" (18kPV manual p.47), and the home-screen figure (p.30, *Parallel Information Display*) shows `75%` beside the battery icon, where LCD p8 places `5012` hi. With the Modbus PDF's `SOC` %, that is very high. **SOH** is not in the 18kPV manual (searched: SOH, health, state of health; it only appears on LCD Data › Battery p13), so it stays medium (LCD only) and untraced. The SOH RAM `0x200077cc` is a BMS-side byte; we have not traced its lead-acid behaviour on the 18kPV.
+**18kPV manual:** SOC is covered — the home page shows "battery SOC" (18kPV manual p.47), and the home-screen figure (p.30, *Parallel Information Display*) shows `75%` beside the battery icon, where LCD p8 places `5012` hi. With the Modbus PDF's `SOC` %, that is very high. **SOH** is not in v2.7.6's text (searched: SOH, health, state of health), nor in the older revisions' text. But their Data › Battery figure (18kPV manual v2.4.2 p.76; v2.1 p.81, v1.3.0 p.57) labels `SOC/SOH` in row 4, as on LCD p13: with the Modbus PDF the SOH **name is very high**. The figure shows no value, so the **unit stays medium** (LCD `%` only) and SOH stays untraced. The SOH RAM `0x200077cc` is a BMS-side byte; we have not traced its lead-acid behaviour on the 18kPV.
 
 ### Terminology / discrepancies
 

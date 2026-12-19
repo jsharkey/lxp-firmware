@@ -13,9 +13,36 @@ Two different vendor PDFs feed this directory. **Always name which one**, never 
 | key | source | what it gives | how cited |
 |---|---|---|---|
 | **Modbus PDF** | *EG4 18kPV-12LV Modbus RTU Protocol* (`lxp-factory/EG4-18KPV-12LV-Modbus-Protocol.pdf`) | register number, spec name, unit/scale, range, enum values | "Modbus PDF p.N" |
-| **Manual PDF** | the model's own **user manual**: `lxp-factory/EG4-12000XP-Manual.pdf` (12000XP) or `lxp-factory/18kpv/EG4-18KPV-12LV-Manual-1.pdf` (18kPV) | user-facing label, definition, defaults, ranges, option lists | "12000XP manual p.N" / "18kPV manual p.N", **printed page number** (12000XP: PDF page = printed + 4; 18kPV: printed = PDF page − 2) |
+| **Manual PDF** | the model's own **user manual**: `lxp-factory/EG4-12000XP-Manual.pdf` (12000XP) or `lxp-factory/18kpv/EG4-18KPV-12LV-Manual-1.pdf` (18kPV, v2.7.6), plus the older 18kPV revisions below | user-facing label, definition, defaults, ranges, option lists | "12000XP manual p.N" / "18kPV manual p.N" (v2.7.6) / "18kPV manual v2.4.2 p.N" (older revision), **printed page number** (12000XP: PDF page = printed + 4; 18kPV v2.7.6: printed = PDF page − 2) |
 | **HMI** / **LCD** | the model's own front panel driven by its factory image: the **12000XP HMI** (`ceaa-07xx`, ARM-drawn screen, run in our emulator) or the **18kPV LCD** (`FAAB-1Bxx`, a DWIN smart LCD, see below) | on-screen label, rendered unit + decimals, enum option text, which page | screen path (e.g. `Settings › Application › p2/4`) / LCD page + VP |
 | **Trace** | our firmware RE linking the ends | which RAM a register is served from, and which HMI/LCD field renders that same RAM | function/RAM addresses |
+
+### Older 18kPV manual revisions
+
+`lxp-factory/18kpv/` also holds three older revisions of the same 18kPV user manual. They are the
+model's own manual, so they are rating signals like v2.7.6. Cite them by version.
+
+| file | printed page | what it adds over v2.7.6 |
+|---|---|---|
+| `EG4-18KPV-12LV-Manual-2.4.2.pdf` | PDF page − 4 | **Data-page figures** (p.76: Solar, Battery, Grid, UPS and Other, labels only, in the yellow V18-style theme); fault/alarm status and record figures (p.77); the Monitor Center glossaries (Chart p.59, Energy p.60) |
+| `EG4-18KPV-12LV-Manual-2.1.pdf` | PDF page | the same Data-page figures (p.81) and glossaries (pp.61-62) |
+| `EG4-18KPV-12LV-Manual-1.3.0.pdf` | PDF page − 1 | the same Data pages from an earlier, green-theme LCD build (p.57); the glossaries (pp.44-45) |
+
+How to use them:
+
+- **The Data-page figures show labels, not values.** They are manual agreement on a field's **name**
+  (the label and its position on the page), and on a unit only where the label itself carries one
+  (`Tcellmax(°C)`, `T0/T1(°C)`). They never prove a unit or decimals.
+- **The Monitor Center glossaries** describe fields of the web portal (e.g. `E_pv1(kWh)`, energy
+  from PV string 1). They are the 18kPV manual's own definition of the quantity and its unit. Count
+  one as agreeing with an LCD field only when it names the same quantity (same input, same leg, same
+  direction); say so under *Terminology*, since the web names differ from the LCD's.
+- **An older revision pictures an older LCD build.** Match by label and block, not by pixel. Where an
+  old figure differs from the V18 LCD (e.g. it lacks the Grid page's `Pgen`), the V18 LCD wins and
+  the difference is a note, not a conflict.
+- The v2.4.2/2.1 *Installer Settings* chapter describes the **web** settings pages. It is manual text
+  for a setting's name, unit and purpose, but it isn't an LCD figure: a setting with no LCD field
+  stays at **medium** with it (one rating signal plus the firmware trace).
 
 The **Trace** is what makes an HMI observation count for a *register*: the label
 `Vpv1:` on screen is evidence for **IR 1** only because the IR 1 getter and the
@@ -63,7 +90,7 @@ manual. The 12000XP manual is never evidence for the 18kPV, or the reverse.
 A **figure in the Manual PDF** that pictures the model's own HMI/LCD page counts as
 manual agreement on the label and unit it shows. Examples are the 12000XP manual's
 Fig 14.x screens and the 18kPV manual's settings-page and home-screen figures
-(pp.30, 47-50), which match our LCD page backgrounds. The p.30 home-screen figure comes from a slightly older LCD build than V18, so match its fields by block and format, not by pixel. Cite it as "18kPV manual p.N figure".
+(pp.30, 47-50), which match our LCD page backgrounds, and the older revisions' Data-page figures (v2.4.2 p.76). The p.30 home-screen figure comes from a slightly older LCD build than V18, so match its fields by block and format, not by pixel. Cite it as "18kPV manual p.N figure".
 
 A row traced on **either** model takes `HMI trace` as its metadata source. A row
 traced on neither takes `firmware trace` / `black-box test` /

@@ -29,7 +29,7 @@ same run). On lead-acid systems IR 4 Vbat is the same bank ÷ 10 value (see
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 107 | BatVoltSample_INV | Inverter-sampled battery voltage | V | 0.1 | 1 | yes | very high (HMI `Vbat_Inv` 0.1 V + 12000XP manual p.49 + Modbus PDF p.11) | no | medium (LCD `Vbat_Inv` 0.1 V + Modbus PDF; 18kPV manual silent) | HMI trace |
+| IR 107 | BatVoltSample_INV | Inverter-sampled battery voltage | V | 0.1 | 1 | yes | very high (HMI `Vbat_Inv` 0.1 V + 12000XP manual p.49 + Modbus PDF p.11) | no | very high (name: LCD `Vbat_Inv` + 18kPV manual v2.4.2 p.76 Data › Battery figure `Vbat_Inv` + Modbus PDF); medium (unit: LCD 0.1 V only; the figure shows no value) | HMI trace |
 
 ### Per-source detail
 
@@ -58,6 +58,8 @@ same run). On lead-acid systems IR 4 Vbat is the same bank ÷ 10 value (see
   18kPV manual pp.46-52, shows only the home screen and the settings pages; searched
   also for "sampl", "battery voltage", "Vbat"). One rating signal → **medium**,
   untraced in the provenance.md sense.
+
+**Older 18kPV manual revisions** ([provenance.md](provenance.md#older-18kpv-manual-revisions)): their Data › Battery figure (18kPV manual v2.4.2 p.76; also v2.1 p.81, v1.3.0 p.57) labels `Vbat_Inv` in the same place as LCD p13. With the Modbus PDF, the **name is very high** (was medium). The figure shows no value and no revision's text describes the inverter-side battery-voltage sample, so the **unit stays medium** (LCD 0.1 V only). Not 18kPV-traced.
 
 ### Terminology / discrepancies
 

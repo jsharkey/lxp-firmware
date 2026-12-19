@@ -20,8 +20,8 @@
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 16 | Pinv | Inverter output power (inverted power) | W | 1 | 0 | yes | very high (HMI `Pinv` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | no | medium (LCD `Pinv` `W` + Modbus PDF; 18kPV manual silent) | HMI trace |
-| IR 17 | Prec | AC-charging rectified power | W | 1 | 0 | yes | very high (HMI `Prec` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | no | medium (LCD `Prec` `W` + Modbus PDF; 18kPV manual silent) | HMI trace |
+| IR 16 | Pinv | Inverter output power (inverted power) | W | 1 | 0 | yes | very high (HMI `Pinv` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | no | very high (name: LCD `Pinv` + 18kPV manual v2.4.2 p.76 Data › Grid figure `Pinv` + Modbus PDF); medium (unit: LCD `W` only; the figure shows no value) | HMI trace |
+| IR 17 | Prec | AC-charging rectified power | W | 1 | 0 | yes | very high (HMI `Prec` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | no | very high (name: LCD `Prec` + 18kPV manual v2.4.2 p.76 Data › Grid figure `Prec` + Modbus PDF); medium (unit: LCD `W` only; the figure shows no value) | HMI trace |
 
 ### Per-source detail
 
@@ -50,7 +50,7 @@ Neither value is shown on the overview screen (area 6 shows Pimport/Pexport, see
 | IR 16 | u32 `0x200098b0` (÷10) | `5043` | Data › Grid (p14) `Pinv`, u16 5.0 digits `W`; home (p8) VP `504D`, 4.1 `kW` |
 | IR 17 | u32 `0x2000989c` (÷10) | `5044` | p14 `Prec`, 5.0 `W` |
 
-**18kPV rating: medium** (was high). The 18kPV manual does not describe the Data pages; its home-screen text (18kPV manual p.47) lists grid import/export power but not inverter or rectifier power (searched: inverted, rectified, inverter power, `Pinv`, `Prec`). The home page's VP `504D` (unlabelled `kW` 4.1, fed from IR 16 and IR 27) carries the open Q16 scale question and is not evidence.
+**18kPV rating: name very high, unit medium.** v2.7.6 does not describe the Data pages; its home-screen text (18kPV manual p.47) lists grid import/export power but not inverter or rectifier power (searched: inverted, rectified, inverter power, `Pinv`, `Prec`). The older revisions' Data › Grid figure (18kPV manual v2.4.2 p.76; v2.1 p.81, v1.3.0 p.57) labels `Pinv`/`Prec` in row 5, as on LCD p14: with the Modbus PDF, the **name is very high**. The figure shows no value and no revision's text gives a unit (the Monitor Center glossaries don't list inverter or rectifier power), so the **unit stays medium** (LCD only) and neither is 18kPV-traced. The home page's VP `504D` (unlabelled `kW` 4.1, fed from IR 16 and IR 27) carries the open Q16 scale question and is not evidence.
 
 ### Terminology / discrepancies
 

@@ -59,8 +59,8 @@ is a parallel telemetry copy, not the word the IR 126 getter reads.)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 121 | GenVolt | Generator voltage | V | 0.1 | 1 | yes | very high (HMI `Vgen` 0.1 V + 12000XP manual p.50 + Modbus PDF p.11) | no | medium (LCD `Vgen` 0.1 V + Modbus PDF; 18kPV manual silent) | HMI trace |
-| IR 122 | GenFreq | Generator frequency | Hz | 0.01 | 2 (HMI shows 1) | yes | very high (HMI `Fgen` + 12000XP manual p.50 + Modbus PDF p.11; 0.01 Hz proven through the HMI's ÷10) | no | medium (LCD `Fgen` 0.01 Hz + Modbus PDF; 18kPV manual silent) | HMI trace |
+| IR 121 | GenVolt | Generator voltage | V | 0.1 | 1 | yes | very high (HMI `Vgen` 0.1 V + 12000XP manual p.50 + Modbus PDF p.11) | no | very high (name: LCD `Vgen` + 18kPV manual v2.4.2 p.76 Data › Grid figure `Vgen` + Modbus PDF); medium (unit: LCD 0.1 V only; the figure shows no value) | HMI trace |
+| IR 122 | GenFreq | Generator frequency | Hz | 0.01 | 2 (HMI shows 1) | yes | very high (HMI `Fgen` + 12000XP manual p.50 + Modbus PDF p.11; 0.01 Hz proven through the HMI's ÷10) | no | very high (name: LCD `Fgen` + 18kPV manual v2.4.2 p.76 Data › Grid figure `Fgen` + Modbus PDF); medium (unit: LCD 0.01 Hz only; the figure shows no value) | HMI trace |
 | IR 123 | GenPower | (Modbus PDF: generator power) — uptime seconds counter on 12000XP | s | 1 | 0 | no | conflict (meaning: a seconds counter, not the Modbus PDF's generator power; no screen shows it) | no | **conflict** (unit: LCD renders the gated copy as `kW` 1 dp, unproven pending a real unit, see 18kPV); medium (name: LCD `Pgen` reads a gated copy of the same RAM + Modbus PDF; 18kPV manual silent) | firmware trace |
 | IR 124 | Egen_day | (Modbus PDF: daily generator energy) — two status bytes on 12000XP | — | — | — | no | conflict (meaning: two status bytes) | no | low (served from u16 `0x200084ee`, inside the grid-import energy block; VP `5057` not displayed by any LCD build; meaning open) | firmware trace |
 | IR 125 | Egen_all L | (Modbus PDF: total generator energy low) — ARM health word `d890` bits 0-15 | bitfield | — | — | no | conflict (meaning: health word) | no | low (u32 `0x20008598`, inside the grid-import energy block; VPs `5058`/`5059` not displayed; meaning open) | firmware trace |
@@ -124,6 +124,8 @@ is a parallel telemetry copy, not the word the IR 126 getter reads.)
   conflict until a real unit settles it (as for IR 7-9).
 - **Generator energy is not supported.** IR 124-126 read inside the **grid-import energy block**. Each energy type has a 0x100-byte block with the day counter at +0 and the total at +0x9C, e.g. import = `0x200084ec` / `0x20008588` (IR 37 / IR 58). IR 124 reads at +2 and IR 125/126 at +0xAC. No LCD build shows them, and their meaning (perhaps another slot of the import record) is open. The Modbus PDF's generator-energy reading is not supported by this layout.
 - **12000XP difference:** on the 12000XP the same registers carry a counter and health words.
+
+**Older 18kPV manual revisions** ([provenance.md](provenance.md#older-18kpv-manual-revisions)): their Data › Grid figure (18kPV manual v2.4.2 p.76; also v2.1 p.81, v1.3.0 p.57) labels `Vgen` and `Fgen` (row 3) in the same place as LCD p14. With the Modbus PDF, IR 121/122 **names are very high** (were medium). The figure shows no value and no revision's text gives a generator voltage or frequency reading, so the **units stay medium** (LCD only). Not 18kPV-traced. The older figure has no `Pgen` beside `Pload` (V18's p14 does), so it is no evidence for IR 153; that row is unchanged.
 
 ### Terminology / discrepancies
 

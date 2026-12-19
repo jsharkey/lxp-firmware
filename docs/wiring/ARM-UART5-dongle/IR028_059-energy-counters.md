@@ -34,26 +34,26 @@ word+byte-swapped encoding ([index](registers.md)).
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 28 | Epv1_day | PV1 energy today | kWh | 0.1 | 1 | yes | very high (HMI `Epv1_day` 0.1 kWh + 12000XP manual p.49 + Modbus PDF p.8) | no | medium (LCD `Epv1_day` 0.1 kWh + Modbus PDF; 18kPV manual mentions only total solar energy, not per input) | HMI trace |
-| IR 29 | Epv2_day | PV2 energy today | kWh | 0.1 | 1 | yes | very high (HMI `Epv2_day` 0.1 kWh + 12000XP manual p.49 + Modbus PDF p.8) | no | medium (LCD `Epv2_day` 0.1 kWh + Modbus PDF; 18kPV manual mentions only total solar energy, not per input) | HMI trace |
-| IR 30 | Epv3_day | PV3 energy today | kWh | 0.1 | 1 | no | low (not served: constant 0 on ceaa-07xx) | no | medium (LCD `Epv3_day` 0.1 kWh + Modbus PDF; 18kPV manual mentions only total solar energy, not per input) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 31 | Einv_day | inverter output energy today | kWh | 0.1 | 1 | yes | very high (HMI `Einv_day` 0.1 kWh + 12000XP manual p.50 + Modbus PDF p.8) | no | medium (LCD `Einv_day` 0.1 kWh + Modbus PDF; 18kPV manual silent) | HMI trace |
-| IR 32 | Erec_day | AC-charge rectified energy today | kWh | 0.1 | 1 | yes | very high (HMI `Erec_day` 0.1 kWh + 12000XP manual p.50 + Modbus PDF p.8) | no | medium (LCD `Erec_day` 0.1 kWh + Modbus PDF; 18kPV manual silent) | HMI trace |
-| IR 33 | Echg_day | battery charge energy today | kWh | 0.1 | 1 | yes | very high (HMI `Echg_day` 0.1 kWh + 12000XP manual p.49 + Modbus PDF p.8) | no | very high (name: LCD `Echg_day` + home `Charge Energy` Today + 18kPV manual p.47 battery charge energy + Modbus PDF); medium (unit: LCD `kWh` 1 dp + Modbus PDF; 18kPV manual gives no unit) | HMI trace |
-| IR 34 | Edischg_day | battery discharge energy today | kWh | 0.1 | 1 | yes | very high (HMI `Edischg_day` 0.1 kWh + 12000XP manual p.49 + Modbus PDF p.8) | no | very high (name: LCD `Edischg_day` + 18kPV manual p.47 battery discharge energy, daily/accumulated + Modbus PDF); medium (unit: LCD `kWh` 1 dp + Modbus PDF; 18kPV manual gives no unit) | HMI trace |
-| IR 35 | Eeps_day | EPS output energy today | kWh | 0.1 | 1 | yes | very high (HMI `Eeps_day` 0.1 kWh + 12000XP manual p.51 + Modbus PDF p.8) | no | medium (LCD `Eups_day` 0.1 kWh + Modbus PDF; 18kPV manual silent) | HMI trace |
-| IR 36 | Etogrid_day | export energy today | kWh | 0.1 | 1 | yes | very high (HMI `Eexport_day` 0.1 kWh + 12000XP manual p.50 + Modbus PDF p.8) | no | very high (name: LCD `Eexport_day` + home `Export` Today + 18kPV manual p.47 grid export energy + Modbus PDF); medium (unit: LCD `kWh` 1 dp + Modbus PDF; 18kPV manual gives no unit) | HMI trace |
-| IR 37 | Etouser_day | import energy today | kWh | 0.1 | 1 | yes | very high (HMI `Eimport_day` 0.1 kWh + 12000XP manual p.50 + Modbus PDF p.8) | no | very high (name: LCD `Eimport_day` + 18kPV manual p.47 grid import energy, daily/accumulated + Modbus PDF); medium (unit: LCD `kWh` 1 dp + Modbus PDF; 18kPV manual gives no unit) | HMI trace |
-| IR 40/41 | Epv1_all (L/H pair, u32) | PV1 energy total | kWh | 0.1 | 1 | yes | very high (HMI `Epv1_all` 0.1 kWh + 12000XP manual p.49 + Modbus PDF p.9) | no | medium (LCD `Epv1_all` 0.1 kWh + Modbus PDF; 18kPV manual mentions only total solar energy, not per input) | HMI trace |
-| IR 42/43 | Epv2_all (L/H pair, u32) | PV2 energy total | kWh | 0.1 | 1 | yes | very high (HMI `Epv2_all` 0.1 kWh + 12000XP manual p.49 + Modbus PDF p.9) | no | medium (LCD `Epv2_all` 0.1 kWh + Modbus PDF; 18kPV manual mentions only total solar energy, not per input) | HMI trace |
-| IR 44/45 | Epv3_all (L/H pair) | PV3 energy total | kWh | 0.1 | 1 | no | low (not served: constant 0 on ceaa-07xx) | no | medium (LCD `Epv3_all` 0.1 kWh + Modbus PDF; 18kPV manual mentions only total solar energy, not per input) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 46/47 | Einv_all (L/H pair, u32) | inverter output energy total | kWh | 0.1 | 1 | yes | very high (HMI `Einv_all` 0.1 kWh + 12000XP manual p.50 + Modbus PDF p.9) | no | medium (LCD `Einv_all` 0.1 kWh + Modbus PDF; 18kPV manual silent) | HMI trace |
-| IR 48/49 | Erec_all (L/H pair, u32) | AC-charge rectified energy total | kWh | 0.1 | 1 | yes | very high (HMI `Erec_all` 0.1 kWh + 12000XP manual p.50 + Modbus PDF p.9) | no | medium (LCD `Erec_all` 0.1 kWh + Modbus PDF; 18kPV manual silent) | HMI trace |
-| IR 50/51 | Echg_all (L/H pair, u32) | battery charge energy total | kWh | 0.1 | 1 | yes | very high (HMI `Echg_all` 0.1 kWh + 12000XP manual p.49 + Modbus PDF p.9) | no | very high (name: LCD `Echg_all` + home `Charge Energy` Total + 18kPV manual p.47 battery charge energy + Modbus PDF); medium (unit: LCD `kWh` 1 dp + Modbus PDF; 18kPV manual gives no unit) | HMI trace |
-| IR 52/53 | Edischg_all (L/H pair, u32) | battery discharge energy total | kWh | 0.1 | 1 | yes | very high (HMI `Edischg_all` 0.1 kWh + 12000XP manual p.49 + Modbus PDF p.9) | no | very high (name: LCD `Edischg_all` + 18kPV manual p.47 battery discharge energy, daily/accumulated + Modbus PDF); medium (unit: LCD `kWh` 1 dp + Modbus PDF; 18kPV manual gives no unit) | HMI trace |
-| IR 54/55 | Eeps_all (L/H pair, u32) | EPS output energy total | kWh | 0.1 | 1 | yes | very high (HMI `Eeps_all` 0.1 kWh + 12000XP manual p.51 + Modbus PDF p.9) | no | medium (LCD `Eups_all` 0.1 kWh + Modbus PDF; 18kPV manual silent) | HMI trace |
-| IR 56/57 | Etogrid_all (L/H pair, u32) | export energy total | kWh | 0.1 | 1 | yes | very high (HMI `Eexport_all` 0.1 kWh + 12000XP manual p.50 + Modbus PDF p.9) | no | very high (name: LCD `Eexport_all` + home `Export` Total + 18kPV manual p.47 grid export energy + Modbus PDF); medium (unit: LCD `kWh` 1 dp + Modbus PDF; 18kPV manual gives no unit) | HMI trace |
-| IR 58/59 | Etouser_all (L/H pair, u32) | import energy total | kWh | 0.1 | 1 | yes | very high (HMI `Eimport_all` 0.1 kWh + 12000XP manual p.50 + Modbus PDF p.9) | no | very high (name: LCD `Eimport_all` + 18kPV manual p.47 grid import energy, daily/accumulated + Modbus PDF); medium (unit: LCD `kWh` 1 dp + Modbus PDF; 18kPV manual gives no unit) | HMI trace |
+| IR 28 | Epv1_day | PV1 energy today | kWh | 0.1 | 1 | yes | very high (HMI `Epv1_day` 0.1 kWh + 12000XP manual p.49 + Modbus PDF p.8) | yes | very high (LCD `Epv1_day` 0.1 kWh + v2.4.2 p.76 Data › Solar figure `Epv1_day` + 18kPV manual v2.4.2 p.60 Energy glossary `E_pv1(kWh)`, PV string 1 energy + Modbus PDF) | HMI trace |
+| IR 29 | Epv2_day | PV2 energy today | kWh | 0.1 | 1 | yes | very high (HMI `Epv2_day` 0.1 kWh + 12000XP manual p.49 + Modbus PDF p.8) | yes | very high (LCD `Epv2_day` 0.1 kWh + v2.4.2 p.76 Data › Solar figure `Epv2_day` + 18kPV manual v2.4.2 p.60 Energy glossary `E_pv2(kWh)`, PV string 2 energy + Modbus PDF) | HMI trace |
+| IR 30 | Epv3_day | PV3 energy today | kWh | 0.1 | 1 | no | low (not served: constant 0 on ceaa-07xx) | no | very high (name: LCD `Epv3_day` + v2.4.2 p.76 Data › Solar figure `Epv3_day` + Modbus PDF); medium (unit: LCD 0.1 kWh only; the figure shows no value and the Energy glossary lists PV strings 1-2 only) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 31 | Einv_day | inverter output energy today | kWh | 0.1 | 1 | yes | very high (HMI `Einv_day` 0.1 kWh + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (LCD `Einv_day` 0.1 kWh + v2.4.2 p.76 Data › Grid figure `Einv_day` + 18kPV manual v2.4.2 p.60 Energy glossary `E_inv(kWh)`, energy out of the AC output + Modbus PDF) | HMI trace |
+| IR 32 | Erec_day | AC-charge rectified energy today | kWh | 0.1 | 1 | yes | very high (HMI `Erec_day` 0.1 kWh + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (LCD `Erec_day` 0.1 kWh + v2.4.2 p.76 Data › Grid figure `Erec_day` + 18kPV manual v2.4.2 p.60 Energy glossary `E_rec(kWh)`, AC-charge energy + Modbus PDF) | HMI trace |
+| IR 33 | Echg_day | battery charge energy today | kWh | 0.1 | 1 | yes | very high (HMI `Echg_day` 0.1 kWh + 12000XP manual p.49 + Modbus PDF p.8) | yes | very high (name: LCD `Echg_day` + home `Charge Energy` Today + 18kPV manual p.47 battery charge energy + Modbus PDF); very high (unit: LCD `kWh` 1 dp + 18kPV manual v2.4.2 p.60 Energy glossary `E_charge(kWh)` + Modbus PDF) | HMI trace |
+| IR 34 | Edischg_day | battery discharge energy today | kWh | 0.1 | 1 | yes | very high (HMI `Edischg_day` 0.1 kWh + 12000XP manual p.49 + Modbus PDF p.8) | yes | very high (name: LCD `Edischg_day` + 18kPV manual p.47 battery discharge energy, daily/accumulated + Modbus PDF); very high (unit: LCD `kWh` 1 dp + 18kPV manual v2.4.2 p.60 Energy glossary `E_discharge(kWh)` + Modbus PDF) | HMI trace |
+| IR 35 | Eeps_day | EPS output energy today | kWh | 0.1 | 1 | yes | very high (HMI `Eeps_day` 0.1 kWh + 12000XP manual p.51 + Modbus PDF p.8) | yes | very high (LCD `Eups_day` 0.1 kWh + v2.4.2 p.76 Data › UPS figure `Eups_day` + 18kPV manual v2.4.2 p.60 Energy glossary `E_ebackupPower(kWh)`, backup (load) output energy + Modbus PDF) | HMI trace |
+| IR 36 | Etogrid_day | export energy today | kWh | 0.1 | 1 | yes | very high (HMI `Eexport_day` 0.1 kWh + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (name: LCD `Eexport_day` + home `Export` Today + 18kPV manual p.47 grid export energy + Modbus PDF); very high (unit: LCD `kWh` 1 dp + 18kPV manual v2.4.2 p.60 Energy glossary `EnergyToGrid(kWh)` + Modbus PDF) | HMI trace |
+| IR 37 | Etouser_day | import energy today | kWh | 0.1 | 1 | yes | very high (HMI `Eimport_day` 0.1 kWh + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (name: LCD `Eimport_day` + 18kPV manual p.47 grid import energy, daily/accumulated + Modbus PDF); very high (unit: LCD `kWh` 1 dp + 18kPV manual v2.4.2 p.60 Energy glossary `EnergyToUser(kWh)` + Modbus PDF) | HMI trace |
+| IR 40/41 | Epv1_all (L/H pair, u32) | PV1 energy total | kWh | 0.1 | 1 | yes | very high (HMI `Epv1_all` 0.1 kWh + 12000XP manual p.49 + Modbus PDF p.9) | yes | very high (LCD `Epv1_all` 0.1 kWh + v2.4.2 p.76 Data › Solar figure `Epv1_all` + 18kPV manual v2.4.2 p.60 Energy glossary `E_pv1(kWh)`, PV string 1 energy + Modbus PDF) | HMI trace |
+| IR 42/43 | Epv2_all (L/H pair, u32) | PV2 energy total | kWh | 0.1 | 1 | yes | very high (HMI `Epv2_all` 0.1 kWh + 12000XP manual p.49 + Modbus PDF p.9) | yes | very high (LCD `Epv2_all` 0.1 kWh + v2.4.2 p.76 Data › Solar figure `Epv2_all` + 18kPV manual v2.4.2 p.60 Energy glossary `E_pv2(kWh)`, PV string 2 energy + Modbus PDF) | HMI trace |
+| IR 44/45 | Epv3_all (L/H pair) | PV3 energy total | kWh | 0.1 | 1 | no | low (not served: constant 0 on ceaa-07xx) | no | very high (name: LCD `Epv3_all` + v2.4.2 p.76 Data › Solar figure `Epv3_all` + Modbus PDF); medium (unit: LCD 0.1 kWh only; the figure shows no value and the Energy glossary lists PV strings 1-2 only) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 46/47 | Einv_all (L/H pair, u32) | inverter output energy total | kWh | 0.1 | 1 | yes | very high (HMI `Einv_all` 0.1 kWh + 12000XP manual p.50 + Modbus PDF p.9) | yes | very high (LCD `Einv_all` 0.1 kWh + v2.4.2 p.76 Data › Grid figure `Einv_all` + 18kPV manual v2.4.2 p.60 Energy glossary `E_inv(kWh)`, energy out of the AC output + Modbus PDF) | HMI trace |
+| IR 48/49 | Erec_all (L/H pair, u32) | AC-charge rectified energy total | kWh | 0.1 | 1 | yes | very high (HMI `Erec_all` 0.1 kWh + 12000XP manual p.50 + Modbus PDF p.9) | yes | very high (LCD `Erec_all` 0.1 kWh + v2.4.2 p.76 Data › Grid figure `Erec_all` + 18kPV manual v2.4.2 p.60 Energy glossary `E_rec(kWh)`, AC-charge energy + Modbus PDF) | HMI trace |
+| IR 50/51 | Echg_all (L/H pair, u32) | battery charge energy total | kWh | 0.1 | 1 | yes | very high (HMI `Echg_all` 0.1 kWh + 12000XP manual p.49 + Modbus PDF p.9) | yes | very high (name: LCD `Echg_all` + home `Charge Energy` Total + 18kPV manual p.47 battery charge energy + Modbus PDF); very high (unit: LCD `kWh` 1 dp + 18kPV manual v2.4.2 p.60 Energy glossary `E_charge(kWh)` + Modbus PDF) | HMI trace |
+| IR 52/53 | Edischg_all (L/H pair, u32) | battery discharge energy total | kWh | 0.1 | 1 | yes | very high (HMI `Edischg_all` 0.1 kWh + 12000XP manual p.49 + Modbus PDF p.9) | yes | very high (name: LCD `Edischg_all` + 18kPV manual p.47 battery discharge energy, daily/accumulated + Modbus PDF); very high (unit: LCD `kWh` 1 dp + 18kPV manual v2.4.2 p.60 Energy glossary `E_discharge(kWh)` + Modbus PDF) | HMI trace |
+| IR 54/55 | Eeps_all (L/H pair, u32) | EPS output energy total | kWh | 0.1 | 1 | yes | very high (HMI `Eeps_all` 0.1 kWh + 12000XP manual p.51 + Modbus PDF p.9) | yes | very high (LCD `Eups_all` 0.1 kWh + v2.4.2 p.76 Data › UPS figure `Eups_all` + 18kPV manual v2.4.2 p.60 Energy glossary `E_ebackupPower(kWh)`, backup (load) output energy + Modbus PDF) | HMI trace |
+| IR 56/57 | Etogrid_all (L/H pair, u32) | export energy total | kWh | 0.1 | 1 | yes | very high (HMI `Eexport_all` 0.1 kWh + 12000XP manual p.50 + Modbus PDF p.9) | yes | very high (name: LCD `Eexport_all` + home `Export` Total + 18kPV manual p.47 grid export energy + Modbus PDF); very high (unit: LCD `kWh` 1 dp + 18kPV manual v2.4.2 p.60 Energy glossary `EnergyToGrid(kWh)` + Modbus PDF) | HMI trace |
+| IR 58/59 | Etouser_all (L/H pair, u32) | import energy total | kWh | 0.1 | 1 | yes | very high (HMI `Eimport_all` 0.1 kWh + 12000XP manual p.50 + Modbus PDF p.9) | yes | very high (name: LCD `Eimport_all` + 18kPV manual p.47 grid import energy, daily/accumulated + Modbus PDF); very high (unit: LCD `kWh` 1 dp + 18kPV manual v2.4.2 p.60 Energy glossary `EnergyToUser(kWh)` + Modbus PDF) | HMI trace |
 
 32-bit pairs: value = `IR[L] + 65536 × IR[H]` (×0.1 kWh), L at the lower register number.
 
@@ -147,14 +147,32 @@ headings `PV Energy`, `Charge Energy`, `Export` and `Consumption`, each with `To
   daily and accumulated, but this LCD build's home page shows only charge and export; the LCD shows
   them on Data › Battery / Grid. LCD + 18kPV manual text + Modbus PDF agree on the name: **very high**
   (the weaker of the two groups: the 18kPV manual's statement is about the home page).
-- **PV (IR 28-30, 40-45):** the 18kPV manual mentions only total solar energy. The home `PV Energy` VPs
+- **PV (IR 28-30, 40-45):** v2.7.6 mentions only total solar energy. The home `PV Energy` VPs
   `500C`/`500D` move with each of IR 28/29/30, so they are a sum (or a copy) of the three inputs, not one
-  input: the 18kPV manual never covers a single tracker's energy. **Medium** (LCD + Modbus PDF only).
-- **Inverter, rectifier and UPS energy (IR 31, 32, 35, 46-49, 54/55):** not mentioned (searched: inverted,
-  rectified, UPS, EPS, backup energy). **Medium.**
-- **Unit, every counter:** the 18kPV manual gives no unit or decimals for any displayed value. The unit
-  rests on the LCD alone (`kWh`, 1 dp, on a VP equal to the raw register, matching the Modbus PDF's
-  0.1 kWh): **medium**. So no counter is 18kPV-traced, although every one is LCD-traced at hops 1-3.
+  input, and aren't used here. The older revisions cover single trackers (see below).
+- **Inverter, rectifier and UPS energy (IR 31, 32, 35, 46-49, 54/55):** not in v2.7.6 (searched: inverted,
+  rectified, UPS, EPS, backup energy); covered by the older revisions (below).
+- **Unit, in v2.7.6:** no unit or decimals for any displayed value.
+
+**Older 18kPV manual revisions** ([provenance.md](provenance.md#older-18kpv-manual-revisions)):
+
+- **Data-page figures** (18kPV manual v2.4.2 p.76; also v2.1 p.81, v1.3.0 p.57) picture Data › Solar,
+  Battery, Grid and UPS with every label in the table above, in the same rows as LCD p12-p15. That is
+  manual agreement on each counter's **name**. They show no values, so no unit.
+- **The Monitor Center Energy glossary** (v2.4.2 p.60; v2.1 p.62, v1.3.0 p.45) lists `E_pv1(kWh)` and
+  `E_pv2(kWh)` (energy of PV string 1 / 2), `E_inv(kWh)` (energy out of the AC output), `E_rec(kWh)`
+  (AC-charge energy) and `E_ebackupPower(kWh)` (load energy on the backup output). It names the same
+  quantity and unit as the LCD's `Epv1`/`Epv2`, `Einv`, `Erec` and `Eups` counters.
+- **IR 28/29, 40-43 (PV1/PV2), IR 31/46/47 (Einv), IR 32/48/49 (Erec), IR 35/54/55 (Eups):** LCD
+  (`kWh`, 1 dp, VP = raw register) + the figure label + the glossary's quantity and `kWh` + the Modbus PDF's
+  0.1 kWh: name and unit **very high** (were medium). The scale and decimals are proven by the LCD
+  rendering; the glossary gives the unit, not the decimals. These rows are now **18kPV-traced**.
+- **IR 30, 44/45 (PV3):** the figure labels `Epv3_day`/`Epv3_all`, but the glossary stops at PV string 2.
+  Name **very high** (LCD + figure + Modbus PDF); unit stays **medium** (LCD only). Not traced.
+- **Charge, discharge, export and import (IR 33/34/36/37, 50-53, 56-59):** their names were already very
+  high. The Energy glossary gives their unit: `E_charge(kWh)`, `E_discharge(kWh)`, `EnergyToGrid(kWh)`
+  (feed-in) and `EnergyToUser(kWh)` (imported from the grid). With the LCD's `kWh` 1 dp and the Modbus
+  PDF's 0.1 kWh, unit **very high** (was medium), so these rows are now **18kPV-traced** too.
 
 Pages: p12 Data › Solar, p13 Battery, p14 Grid, p15 UPS. The LCD names follow the Modbus PDF's,
 except that to-grid/to-user become `Eexport`/`Eimport` and EPS becomes `Eups`. The home page (p8) also shows

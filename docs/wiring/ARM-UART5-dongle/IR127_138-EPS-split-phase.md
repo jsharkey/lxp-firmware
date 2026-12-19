@@ -26,16 +26,16 @@ accumulated.** This is the per-leg detail of the aggregate EPS output at
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 127 | EPSVoltL1N | EPS L1-N voltage | V | 0.1 | 1 | yes | very high (HMI `VepsL1N` + 12000XP manual p.50 + Modbus PDF p.11) | no | medium (LCD `VupsL1N` 0.1 V + Modbus PDF; 18kPV manual silent) | HMI trace |
-| IR 128 | EPSVoltL2N | EPS L2-N voltage | V | 0.1 | 1 | yes | very high (HMI `VepsL2N` + 12000XP manual p.50 + Modbus PDF p.11) | no | medium (LCD `VupsL2N` 0.1 V + Modbus PDF; 18kPV manual silent) | HMI trace |
-| IR 129 | Peps_L1N | EPS L1-N active power | W | 1 | 0 | yes | very high (HMI `PepsL1N` + 12000XP manual p.50 + Modbus PDF p.11) | no | medium (LCD `PupsL1N` W + Modbus PDF; 18kPV manual silent) | HMI trace |
-| IR 130 | Peps_L2N | EPS L2-N active power | W | 1 | 0 | yes | very high (HMI `PepsL2N` + 12000XP manual p.50 + Modbus PDF p.11) | no | medium (LCD `PupsL2N` W + Modbus PDF; 18kPV manual silent) | HMI trace |
-| IR 131 | Seps_L1N | EPS L1-N apparent power | VA | 1 | 0 | yes | very high (HMI `SepsL1N` + 12000XP manual p.50 + Modbus PDF p.11) | no | medium (LCD `SupsL1N` VA + Modbus PDF; 18kPV manual silent) | HMI trace |
-| IR 132 | Seps_L2N | EPS L2-N apparent power | VA | 1 | 0 | yes | very high (HMI `SepsL2N` + 12000XP manual p.50 + Modbus PDF p.12) | no | medium (LCD `SupsL2N` VA + Modbus PDF; 18kPV manual silent) | HMI trace |
-| IR 133 | EepsL1N_day | EPS L1-N energy today | kWh | 0.1 | 1 | yes | very high (HMI `EepsL1N_day` + 12000XP manual p.51 + Modbus PDF p.12) | no | medium (LCD `EupsL1N_day` 0.1 kWh + Modbus PDF; 18kPV manual silent) | HMI trace |
-| IR 134 | EepsL2N_day | EPS L2-N energy today | kWh | 0.1 | 1 | yes | very high (HMI `EepsL2N_day` + 12000XP manual p.51 + Modbus PDF p.12) | no | medium (LCD `EupsL2N_day` 0.1 kWh + Modbus PDF; 18kPV manual silent) | HMI trace |
-| IR 135/136 | EepsL1N_all (L/H pair, u32) | EPS L1-N energy total | kWh | 0.1 | 1 | yes | very high (HMI `EepsL1N_all` + 12000XP manual p.51 + Modbus PDF p.12) | no | medium (LCD `EupsL1N_all` 0.1 kWh + Modbus PDF; 18kPV manual silent) | HMI trace |
-| IR 137/138 | EepsL2N_all (L/H pair, u32) | EPS L2-N energy total | kWh | 0.1 | 1 | yes | very high (HMI `EepsL2N_all` + 12000XP manual p.51 + Modbus PDF p.12) | no | medium (LCD `EupsL2N_all` 0.1 kWh + Modbus PDF; 18kPV manual silent) | HMI trace |
+| IR 127 | EPSVoltL1N | EPS L1-N voltage | V | 0.1 | 1 | yes | very high (HMI `VepsL1N` + 12000XP manual p.50 + Modbus PDF p.11) | no | very high (name: LCD `VupsL1N` + 18kPV manual v2.4.2 p.76 Data › UPS figure `VupsL1N` + Modbus PDF); medium (unit: LCD 0.1 V only; the figure shows no value) | HMI trace |
+| IR 128 | EPSVoltL2N | EPS L2-N voltage | V | 0.1 | 1 | yes | very high (HMI `VepsL2N` + 12000XP manual p.50 + Modbus PDF p.11) | no | very high (name: LCD `VupsL2N` + 18kPV manual v2.4.2 p.76 Data › UPS figure `VupsL2N` + Modbus PDF); medium (unit: LCD 0.1 V only; the figure shows no value) | HMI trace |
+| IR 129 | Peps_L1N | EPS L1-N active power | W | 1 | 0 | yes | very high (HMI `PepsL1N` + 12000XP manual p.50 + Modbus PDF p.11) | no | very high (name: LCD `PupsL1N` + 18kPV manual v2.4.2 p.76 Data › UPS figure `PupsL1N` + Modbus PDF); medium (unit: LCD `W` only; the figure shows no value) | HMI trace |
+| IR 130 | Peps_L2N | EPS L2-N active power | W | 1 | 0 | yes | very high (HMI `PepsL2N` + 12000XP manual p.50 + Modbus PDF p.11) | no | very high (name: LCD `PupsL2N` + 18kPV manual v2.4.2 p.76 Data › UPS figure `PupsL2N` + Modbus PDF); medium (unit: LCD `W` only; the figure shows no value) | HMI trace |
+| IR 131 | Seps_L1N | EPS L1-N apparent power | VA | 1 | 0 | yes | very high (HMI `SepsL1N` + 12000XP manual p.50 + Modbus PDF p.11) | no | very high (name: LCD `SupsL1N` + 18kPV manual v2.4.2 p.76 Data › UPS figure `SupsL1N` + Modbus PDF); medium (unit: LCD `VA` only; the figure shows no value) | HMI trace |
+| IR 132 | Seps_L2N | EPS L2-N apparent power | VA | 1 | 0 | yes | very high (HMI `SepsL2N` + 12000XP manual p.50 + Modbus PDF p.12) | no | very high (name: LCD `SupsL2N` + 18kPV manual v2.4.2 p.76 Data › UPS figure `SupsL2N` + Modbus PDF); medium (unit: LCD `VA` only; the figure shows no value) | HMI trace |
+| IR 133 | EepsL1N_day | EPS L1-N energy today | kWh | 0.1 | 1 | yes | very high (HMI `EepsL1N_day` + 12000XP manual p.51 + Modbus PDF p.12) | no | very high (name: LCD `EupsL1N_day` + 18kPV manual v2.4.2 p.76 Data › UPS figure `EupsL1N_day` + Modbus PDF); medium (unit: LCD 0.1 kWh only; the figure shows no value) | HMI trace |
+| IR 134 | EepsL2N_day | EPS L2-N energy today | kWh | 0.1 | 1 | yes | very high (HMI `EepsL2N_day` + 12000XP manual p.51 + Modbus PDF p.12) | no | very high (name: LCD `EupsL2N_day` + 18kPV manual v2.4.2 p.76 Data › UPS figure `EupsL2N_day` + Modbus PDF); medium (unit: LCD 0.1 kWh only; the figure shows no value) | HMI trace |
+| IR 135/136 | EepsL1N_all (L/H pair, u32) | EPS L1-N energy total | kWh | 0.1 | 1 | yes | very high (HMI `EepsL1N_all` + 12000XP manual p.51 + Modbus PDF p.12) | no | very high (name: LCD `EupsL1N_all` + 18kPV manual v2.4.2 p.76 Data › UPS figure `EupsL1N_all` + Modbus PDF); medium (unit: LCD 0.1 kWh only; the figure shows no value) | HMI trace |
+| IR 137/138 | EepsL2N_all (L/H pair, u32) | EPS L2-N energy total | kWh | 0.1 | 1 | yes | very high (HMI `EepsL2N_all` + 12000XP manual p.51 + Modbus PDF p.12) | no | very high (name: LCD `EupsL2N_all` + 18kPV manual v2.4.2 p.76 Data › UPS figure `EupsL2N_all` + Modbus PDF); medium (unit: LCD 0.1 kWh only; the figure shows no value) | HMI trace |
 
 ### Per-source detail
 
@@ -82,6 +82,8 @@ accumulated.** This is the per-leg detail of the aggregate EPS output at
   home screen and the settings pages). The home-screen figure (18kPV manual p.30) shows only the
   aggregate UPS voltage/frequency, which is IR 20-25, not the per-leg values (searched also
   "L1N", "L2N", "UPS", "EPS", "backup"). One rating signal → medium, untraced.
+
+**Older 18kPV manual revisions** ([provenance.md](provenance.md#older-18kpv-manual-revisions)): their Data › UPS figure (18kPV manual v2.4.2 p.76; also v2.1 p.81, v1.3.0 p.57) labels every one of these labels (`VupsL1N`/`VupsL2N`, `PupsL1N`/`PupsL2N`, `SupsL1N`/`SupsL2N`, `EupsL1N_day`/`EupsL2N_day`, `EupsL1N_all`/`EupsL2N_all`) in the same place as LCD p15. With the Modbus PDF, every IR 127-138 **name is very high** (was medium). The **units stay medium** (LCD only): the figure shows no values, and the Monitor Center glossaries' backup-output entries (`V`/`P`/`S Backup Output`, `E_ebackupPower`) are totals, not per leg. None is 18kPV-traced.
 
 ### Terminology / discrepancies
 
