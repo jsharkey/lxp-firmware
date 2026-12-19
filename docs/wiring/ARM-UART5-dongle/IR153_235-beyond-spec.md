@@ -25,7 +25,7 @@
 | IR 234-235 | *Eaccouple_all* L/H | 0.1 kWh | **AC-couple energy total**, 32-bit, same integral |
 
 All other IR 154-235 read a constant 0 (`reads=[]`). That includes **IR 171/172**
-(the Modbus PDF's `Eload_day` / `Eload_all`): the 12000XP computes no load energy at all
+(the Modbus PDF's `Eload_day` / `Eload_all`): the 12000XP computes no load energy at all (the 18kPV does: [IR 171-173 on the 18kPV](#load-energy-on-the-18kpv-ir-171-173))
 (see [Load powers](#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived)).
 
 ## Where the data comes from
@@ -270,7 +270,7 @@ words re-seeded every control pass:
 | off-grid (`0x40`) | 1111 W | 0 | 2345 W | `2345W` | `0W` | 2345 |
 
 **No load energy.** Nothing on the 12000XP accumulates load energy:
-- IR 171/172 (`Eload_day` / `Eload_all` in the Modbus PDF) read a constant 0.
+- IR 171/172 (`Eload_day` / `Eload_all`) read a constant 0 on the 12000XP. On the 18kPV they are live, see [Load energy on the 18kPV](#load-energy-on-the-18kpv-ir-171-173).
 - The Data filler table has `Eload_day` / `Eload_all` entries (`0x20001bb0`, `0x20001bc0`) with no RAM source, and no page draws them. Data › Grid p2 shows exactly the rows of Fig 14.9 page 2: Eexport, Eimport, Einv and Erec, day and total.
 
 A downstream load-energy figure has to be built by hand. Every term of the load
@@ -305,6 +305,8 @@ The matching load power is `Peps + max(0, Pinv − Prec + Ptouser − Ptogrid �
 |---|---|---|---|---|---|---|---|---|---|---|
 | IR 153 | Paccouple | AC-couple power (into the Smart Load port, AC Couple active) | W | 1 | 0 | no | high (user override, provisional: published pending a real-unit test with an AC-coupled inverter; evidence alone: medium (HMI home-screen AC-couple block, unlabelled, + 12000XP manual p.43 feature description; no document names the value)) | no | **conflict** (unit: LCD renders the VP as `kW` 1 dp, unproven pending a real unit, see 18kPV); medium (name: LCD `Pgen`, same RAM proven, shown while AC couple is enabled; 18kPV manual describes AC coupling through the GEN port, p.28, but no value) | firmware trace + HMI render (untraced) |
 | IR 170 | Pload (LOAD) | total load power (Peps + on-grid load) | W | 1 | 0 | no | low (user override: downstream derives its load power from the terms of this equation, which the energy counters also integrate, so power and energy agree; evidence alone: medium (HMI Data › LOAD row, 1 W, only; 12000XP manual and Modbus PDF silent)) | no | low (served as u32 `0x2000985c` ÷ 10; no LCD field) | firmware trace + HMI label (untraced) |
+| IR 171 | *Eload_day* | load (consumption) energy today | kWh | 0.1 | 1 | no | low (not served: constant 0 on ceaa-07xx) | yes | high (LCD home `Consumption` `Today:` VP `5051` = reg, `kWh` 1 dp, label read off the [18kPV panel photo](provenance.md#18kpv-panel-photo) + 18kPV manual p.47: the home screen's right side shows daily and accumulated load consumption; Modbus PDF silent, its IR table ends at 152. The 18kPV's own integral of IR 170, see [below](#load-energy-on-the-18kpv-ir-171-173)) | HMI trace |
+| IR 172-173 | *Eload_all* (L/H pair, u32) | load (consumption) energy total | kWh | 0.1 | 1 | no | low (not served: constant 0 on ceaa-07xx) | yes | high (LCD home `Consumption` `Total:` VP `5052` = u32 of IR 173:172, `kWh` 1 dp, photo + 18kPV manual p.47, as IR 171) | HMI trace |
 | IR 174 | — | status bits d0e8 | — | — | — | no | low | no | low (served from `0x200095b4` (flag `0x20009b2c`); no LCD field) | firmware trace |
 | IR 193 | VgridL1N | grid L1-N voltage | V | 0.1 | 1 | yes | high (HMI `VgridL1N` 0.1 V + 12000XP manual p.50; Modbus PDF silent) | no | low (not served: IR 186-499 read 0 on the 18kPV) | HMI trace |
 | IR 194 | VgridL2N | grid L2-N voltage | V | 0.1 | 1 | yes | high (HMI `VgridL2N` 0.1 V + 12000XP manual p.50; Modbus PDF silent) | no | low (not served: IR 186-499 read 0 on the 18kPV) | HMI trace |
@@ -456,10 +458,55 @@ VP shadow at `0x20007028+0x9a`; which LCD field shows it isn't traced.
 - **No AC couple, grid input:** both models use the same equation, `Pinv − Prec + Ptouser − Ptogrid + Peps`.
 - **AC couple has the opposite sign.** The 12000XP takes AC-coupled power in through the Smart Load port, and its inverter word already includes it, so it **subtracts** the inflow. The 18kPV takes it in through the GEN port, which `Pinv` doesn't include, so it **adds** `Pgen`.
 - **On generator input** the 18kPV uses `Pgen` in place of `Pinv` and the grid terms.
-- **No GEN-port energy counter:** IR 124-126 aren't generator energy on the 18kPV (see [IR 121-126](IR121_126-generator.md#18kpv)). A downstream load energy that includes the GEN port has to integrate IR 123 itself.
-- **Not traced:** the 18kPV's energy-counter routine and its mode gates.
+- **The 18kPV counts load and GEN-port energy itself** (2026-12, **corrects** the earlier "no GEN-port energy counter" note). IR 171-173 integrate IR 170 ([below](#load-energy-on-the-18kpv-ir-171-173)). IR 124-126 integrate Pgen on generator input or while AC coupling is engaged ([IR 121-126](IR121_126-generator.md#18kpv)). The 18kPV's energy routine and its mode gates are traced in [IR 28-59](IR028_059-energy-counters.md#how-the-18kpv-counters-accumulate-static-trace--emulated-2026-12).
 
 The 18kPV ratings of IR 114, 123 and 170 are unchanged by this: none of them reaches a proven LCD field.
+
+#### What the 18kPV manual says about the GEN port (for the load equation)
+
+These manual passages back the branch structure above. They are paraphrased, with page numbers from 18kPV manual v2.7.6 and v2.4.2:
+- **Generator on the GEN port** (v2.7.6 p.27; v2.4.2 p.23): once the generator runs, the loads on the
+  LOAD terminals run from it while it also charges the battery. It is the inverter's primary source,
+  through a 90 A pass-through relay. If it is too small, the battery makes up the difference (Generator
+  Boost also lets PV and battery top it up, v2.4.2 p.45). This matches the generator branch
+  `Pgen − Prec + Peps`: the generator's power minus what is rectified into the battery, plus what the
+  inverter adds.
+- **AC couple on the GEN port** (v2.7.6 p.28; v2.4.2 p.24): the existing grid-tied inverter is wired
+  to the GEN terminal. In v2.4.2's wording, with the grid up the GEN terminal is tied to the GRID
+  terminal inside the inverter, so the AC-coupled power reaches the grid and the loads without passing
+  through the inverter, which is why `Pinv` and the grid CT don't include it and IR 114 **adds** `Pgen`.
+  With the grid down it is tied to the LOAD terminal, and the inverter becomes the reference for the
+  micro-grid. IR 114 then drops the `Pgen` term (its condition requires IR 0 bits 6-7 clear),
+  presumably because `Peps` is measured where the GEN power has already joined. That is inferred: no
+  page says where Peps is measured.
+- **Generator on the GRID port** (v2.7.6 p.28; v2.4.2 p.24): a purely off-grid site may put the AC-coupled
+  inverter on the GEN port and the generator on the GRID port. The `Micro-grid` option (v2.7.6
+  p.50; v2.4.2 p.80) is meant for exactly this, and it stops export through the GRID terminal. Then the
+  generator's power shows up in the grid terms (`Ptouser`), and `Pgen` is the AC-coupled inverter. Which
+  IR 170 branch the firmware takes in this wiring depends on `0x20009b25` (a bit of a received
+  telemetry frame, `sub_08021b9c` `0x080224ce`), which wasn't traced to the Micro-grid setting.
+- **The monitoring glossary** (v2.4.2 p.60) lists no generator or load energy. The app's "Consumption"
+  (v2.4.2 p.57) is a whole-property figure, defined only in words.
+
+#### Load energy on the 18kPV (IR 171-173)
+
+**IR 171 = Eload_day, IR 172/173 = Eload_all (L/H)**: the 18kPV's own integral of IR 170. The energy
+routine `sub_0800e0e4` (`0x0800e39e`-`0x0800e424`) adds `0x2000985c` (IR 170's RAM) into the accumulator
+`0x200084ec+0xb0`. Each 0.1 kWh step increments u16 `+0xb8` (IR 171) and u32 `+0xb4` (IR 172/173). It runs
+in every IR 0 state, but only on ticks where IR 170 is above 100 W. Emulated: Pload 500 W steps it in states
+`0x10` and `0x00`; 90 W doesn't.
+
+- **Hop 1:** `trace18k.py ir 170 174`: IR 171 = u16 `0x200085a4`, IR 172/173 = u32 `0x200085a0`.
+- **Hop 2 (same-RAM proof):** VP `5051` = IR 171; VP `5052`/`5053` = IR 173/172.
+- **Hop 3:** home page p8 `5051` @647,359 (u16 5.1 `kWh`) and `5052` @647,396 (u32 9.1 `kWh`), the fourth
+  `Today:`/`Total:` pair. The [panel photo](provenance.md#18kpv-panel-photo) labels that block
+  `Consumption` (`Today: 15.5kWh`, `Total: 285.4kWh`). The same VPs also sit on Data › Grid p14 (@334,391
+  and @634,391).
+
+So **on the 18kPV a downstream load energy doesn't have to be summed from other counters**: IR 171-173
+are the inverter's own, and they follow IR 170's three branches, generator and AC couple included. Two
+caveats: ticks with Pload ≤ 100 W aren't counted ([docs/31](../../31-factory-quirks.md)), and IR 170 is
+clamped at 0, so the energy only ever counts up.
 
 ### Terminology / discrepancies
 

@@ -90,7 +90,7 @@ Output-priority is a *holding* register —
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 0 | State | Operating state (working mode) | — (enum) | 1 | 0 | yes | very high (name: HMI `Status:` + 12000XP manual p.51/p.76 + Modbus PDF; enum texts: very high for 14 Modbus PDF codes, `0x01`/`0x11`/`0x19` high, unlisted codes medium) | yes | high (name: LCD `Status` raw number + 18kPV manual p.31 status reads `0` in standby; code `0x00` very high with the Modbus PDF; every other code low — Modbus PDF Table 9 only, the LCD shows just the number) | HMI trace |
+| IR 0 | State | Operating state (working mode) | — (enum) | 1 | 0 | yes | very high (name: HMI `Status:` + 12000XP manual p.51/p.76 + Modbus PDF; enum texts: very high for 14 Modbus PDF codes, `0x01`/`0x11`/`0x19` high, unlisted codes medium) | yes | high (name: LCD `Status` raw number + 18kPV manual p.31 status reads `0` in standby; code `0x00` very high with the Modbus PDF; `0x01`, `0x02` and the 11 running codes of Table 9 **medium**: the 18kPV firmware writes or dispatches on each with matching behaviour + Modbus PDF (were low); `0x60` low, an 18kPV-only code with no name in any document; see [18kPV](#18kpv)) | HMI trace |
 
 ### Per-source detail
 
@@ -144,7 +144,69 @@ The neighbouring `StatusPre` (`5070` lo), `SubStatus` / `SubStatusPre` (`5071`) 
 
 **Same-RAM proof:** `trace18k.py` seeds `0x20009aff` and reads IR 0 low byte = VP `5070` hi; p16 draws it as u8 3.0 digits with no unit, next to the painted label `Status`. VP `5070` appears on no other page (`dgus.py vars --vp 0x5070`): the 18kPV LCD has no status-to-text mapping, so only the number is ever shown.
 
-**18kPV manual:** the parallel-configuration steps (18kPV manual p.31) say to put the unit in standby and check that the inverter status reads `0`. That agrees with the LCD showing the raw code and with the Modbus PDF's `0x00` = Standby, so code `0x00` is very high. No 18kPV manual page lists the other codes (searched: status, working mode, mode code, Standby; fault/alarm lists p.69-70 are FaultCode/WarningCode, not IR 0). The 12000XP's Table 17.3 is not evidence for the 18kPV, so codes other than `0x00` are low on the 18kPV (Modbus PDF only). The 18kPV classifier was not traced (whether it also produces `0x11`/`0x19` or merges a secondary byte is open).
+**18kPV manual:** the parallel-configuration steps (18kPV manual p.31) say to put the unit in standby and check that the inverter status reads `0`. That agrees with the LCD showing the raw code and with the Modbus PDF's `0x00` = Standby, so code `0x00` is very high. No 18kPV manual page lists the other codes (searched: status, working mode, mode code, Standby; fault/alarm lists p.69-70 are FaultCode/WarningCode, not IR 0). The 12000XP's Table 17.3 is not evidence for the 18kPV. The firmware trace below lifts the other codes to medium.
+
+#### Where the 18kPV's IR 0 comes from (static trace + emulated, 2026-12)
+
+**Writer.** Only two functions store `0x20009aff` (`tools/ramxref.py`):
+- **`sub_080245cc`**, the task that receives the 40-byte telemetry frame into `0x2000952c` (header `0x44`, CRC
+  checked; the frame that also carries `Pinv`/`Prec`/`Peps`, see [IR 153-235](IR153_235-beyond-spec.md#load-power-on-the-18kpv-ir-170-ir-114--static-trace)).
+  It copies **frame byte 1 verbatim** into IR 0 (`0x080246fa`). There is **no secondary-mode merge** like the
+  12000XP's: frame byte 2 goes to `0x20009b00` and only decides when the LCD-side copy `0x20009b01` follows
+  IR 0, and byte 3 goes to `0x20009b02`. The ARM changes IR 0 only in three places:
+  - **link loss → `0x01`.** After 101 empty reads (`0x20009a76`), it sets FaultCode bit 0 (E000; the LCD and the
+    18kPV manual p.69 call it `M3 Rx failure`, the ARM not receiving from the DSP) and writes IR 0 = 1 (`0x08024b48`).
+    The 12000XP doesn't do this: a fault there never changes IR 0.
+  - **FaultCode bit 22 or bit 14 alone → `0x00`.** When the frame sets one of them, the ARM clears that bit,
+    latches it elsewhere (`0x20009628` bits 1 / 5), and, if FaultCode is then 0, writes IR 0 = 0
+    (`0x080248cc`, `0x08024a7a`). What those two bits mean here isn't traced.
+- **`sub_08024320`**, the update state machine (`0x20009b11` steps 3→4 and 5→6), writes IR 0 = **2** (`0x080243a4`,
+  `0x080243c6`).
+
+**Readers that branch on a code.** These are what make the codes more than numbers on the 18kPV:
+- **Power publishing, `sub_08011850`** (emulated once per code, with every source power seeded distinct and
+  `0x200098dc` = 0). The ARM serves a live power register only when the mode says that flow exists:
+
+  | IR 0 | Ppv IR 7-9 | Pcharge IR 10 | Pdischarge IR 11 | Pinv IR 16 | Prec IR 17 | Peps IR 24 |
+  |---|---|---|---|---|---|---|
+  | `04` `08` `0C` `80` `88` (PV …) | yes (rebalanced) | yes | 0 | yes | 0 | yes |
+  | `10` `14` (battery on-grid) | yes | 0 | yes | yes (substitute) | 0 | 0 |
+  | `20` `28` (AC charge) | yes | yes (substitute) | 0 | 0 | yes | 0 |
+  | `40` `C0` (battery off-grid) | yes | 0 | yes | 0 | 0 | yes (substitute) |
+  | **`60`** | **0** | yes | 0 | 0 | yes | yes |
+  | `00` `01` `02` `03` `11` `19` `FF` … | 0 | 0 | 0 | 0 | 0 | 0 |
+
+  Each Table 9 group publishes the flows its name implies: no discharge in PV-only modes, no inverter
+  output while AC charging, and no grid terms off-grid. With `0x200098dc` bit 7 set, `80`/`88` publish
+  `Prec` in place of `Pinv`.
+- **Energy integration, `sub_0800e0e4`**: each counter runs only in certain IR 0 states (table in
+  [IR 28-59](IR028_059-energy-counters.md#how-the-18kpv-counters-accumulate-static-trace--emulated-2026-12)).
+  It tests the code as bits: bit 2 / bit 4 for on-grid inverting, bit 3 / bit 5 for charging, bit 6 / bit 7
+  for off-grid, and `0x60` is singled out twice.
+- **Front-panel LEDs, `sub_0800f110`** (`sub_08015634` drives LED 1 = PC10, LED 2 = PB11, LED 3 = PC8):
+  IR 0 = 1 lights LED 2 only. IR 0 ≥ 3 (any running code) lights LED 1. IR 0 = 0 or 2 lights neither.
+  LED 3 follows WarningCode ≠ 0. During an update (`0x20009b11` ≠ 0) LED 1 blinks. That matches the
+  18kPV manual's LED table (p.68: green solid = normal, green flashing = upgrading, yellow = warning,
+  red = fault) if LED 1 is green, LED 3 yellow and LED 2 red. The pin-to-colour mapping is inferred
+  from that match, not traced.
+- **`0x03` is not a code.** The three `cmp #3` sites (`0x0800f1d8`, `0x080138aa`, `0x08013ae2`) are `≥ 3`
+  tests, meaning "running".
+
+**18kPV value table** (rating per [provenance.md](provenance.md); the LCD renders every code as a bare number):
+
+| code | Modbus PDF (Table 9) | 18kPV firmware behaviour | 18kPV rating |
+|---|---|---|---|
+| `0x00` | Standby | no flows published; LEDs 1 and 2 off | very high (manual p.31 + Modbus PDF) |
+| `0x01` | Fault | written by the ARM with E000 on link loss; fault-LED branch; no flows | medium (firmware + Modbus PDF; the manual ties red to "fault", but not to this code) |
+| `0x02` | Programming | written by the ARM's update state machine; no flows | medium (firmware + Modbus PDF) |
+| `0x04` `0x08` `0x0C` `0x80` `0x88` | PV on-grid / PV charge / PV charge + on-grid / PV off-grid / PV charge + off-grid | PV group, see table above | medium (firmware + Modbus PDF) |
+| `0x10` `0x14` | Battery on-grid / PV + battery on-grid | battery-discharge group | medium |
+| `0x20` `0x28` | AC charge / PV + AC charge | rectifier-charge group | medium |
+| `0x40` `0xC0` | Battery off-grid / PV + battery off-grid | off-grid discharge group | medium |
+| `0x60` | — | a group of its own: Prec + Pcharge + Peps, **PV forced to 0**; excluded from Erec and Eeps | low (name ours, inferred from the bits: *AC charge + off-grid output*. No document lists it) |
+| `0x11` `0x19` | — (12000XP: Bypass / PV charge + bypass) | treated like standby: every flow 0 | low (the 18kPV ARM never writes them and doesn't dispatch on them) |
+
+Still open on the 18kPV: which conditions make the DSP send `0x60`, and the LED colours on a real unit.
 
 ### Terminology / discrepancies
 

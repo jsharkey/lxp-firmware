@@ -215,6 +215,45 @@ except that to-grid/to-user become `Eexport`/`Eimport` and EPS becomes `Eups`. T
 The PV ones share RAM with each PV input, but the trace can't tell a per-input copy from a sum,
 so they are not used as per-input evidence. The charge and export ones are the Data-page VPs themselves. IR 30 and 44/45 (PV3) are live on the 18kPV.
 
+#### How the 18kPV counters accumulate (static trace + emulated, 2026-12)
+
+The 18kPV's energy routine is `sub_0800e0e4` (`FAAB-1Bxx_20240528_App`). Each counter has a 0x100-byte
+block: the daily u16 at `+0`, an accumulator u32 at `+0xa0`, and the lifetime u32 at `+0x9c`. The 18kPV
+adds the **whole** 0.1 W power each call, not half of it. At 7,200,001 it steps the counters by 0.1 kWh
+and subtracts 7,200,000, which is the same half-second call rate as the 12000XP. The grid-import block
+`0x200084ec` holds three more accumulators: Pgen at `+0xa8` and Pload at `+0xb0`, with their own
+day/lifetime words (see below). Two kinds of gate apply:
+
+| counter (daily / total) | integrates | gate |
+|---|---|---|
+| Epv1-3 IR 28-30 / 40-45 | Ppv1-3 (`0x20009860`-`68`) | IR 0 ∈ {`04`,`08`,`0C`,`14`,`28`,`80`,`88`,`C0`} (any PV bit) |
+| Einv IR 31 / 46-47 | Pinv (`0x20009830`) | IR 0 ∈ {`04`,`0C`,`10`,`14`} |
+| Erec IR 32 / 48-49 | Prec (`0x20009834`) | IR 0 ∈ {`20`,`28`} — bit 5 set **and IR 0 ≠ `0x60`** |
+| Echg IR 33 / 50-51 | Pcharge (`0x2000986c`) | IR 0 ∈ {`08`,`0C`,`20`,`28`,`60`,`88`} |
+| Edischg IR 34 / 52-53 | Pdischarge (`0x20009870`) | IR 0 ∈ {`10`,`14`,`40`,`C0`} |
+| Eeps IR 35 / 54-55 | Peps (`0x20009840`) | IR 0 ∈ {`40`,`80`,`88`,`C0`} — bit 7, or bit 6 **and IR 0 ≠ `0x60`** |
+| Etogrid IR 36 / 56-57 | Ptogrid IR 26 (`0x20009874`) | any state, **only while the power is > 100 W** |
+| Etouser IR 37 / 58-59 | Ptouser IR 27 (`0x20009878`) | any state, only while > 100 W |
+| **Egen IR 124 / 125-126** | Pgen IR 123 (`0x20009858`) | generator input (`0x20009b25` = 1, IR 77 bit 0) **or** `0x200098dc` bit 6 (AC couple engaged) or bit 7; only while > 100 W |
+| **Eload IR 171 / 172-173** | Pload IR 170 (`0x2000985c`) | any state, only while > 100 W |
+
+Evidence: the state gates come from the disassembly, and an emulated pass of `sub_0800e0e4` for 14 IR 0
+codes with every source power non-zero agreed (`0x00`/`0x01` move only Etogrid). The Egen and Eload steps
+and their gates were checked by emulation too: preset the accumulator one tick below the step, then one
+call. Pgen 500 W steps IR 124 and IR 125 with generator input, with bit 6 or with bit 7, but not
+with all three clear. 90 W never steps it. Pload 500 W steps IR 171/172 in state `0x10` and in `0x00`;
+90 W doesn't.
+
+Consequences for a downstream load energy:
+- **The 18kPV integrates its own load energy and generator energy.** IR 171-173 and IR 124-126 are
+  live here, unlike the 12000XP (see [IR 153-235](IR153_235-beyond-spec.md#load-energy-on-the-18kpv-ir-171-173)
+  and [IR 121-126](IR121_126-generator.md#18kpv)).
+- **The grid, load and generator counters ignore any power at or below 100 W.** A half-second tick
+  with 100 W or less adds nothing at all, so a steady low load or a trickle import never accumulates.
+  A sum of these counters reads lower than the integral of the live powers ([docs/31](../../31-factory-quirks.md)).
+- **State `0x60`** publishes Prec and Peps (see [IR 0 › 18kPV](IR000-State.md#18kpv)), but neither
+  Erec nor Eeps runs in it. Echg does.
+
 ### Terminology / discrepancies
 
 - Modbus PDF `Etogrid_day/_all` = HMI/12000XP manual `Eexport_day/_all`; Modbus PDF `Etouser_day/_all` = HMI/12000XP manual `Eimport_day/_all` (proven by shared RAM `c98a`/`c9be` and `c988`/`c9ba`). Downstream maps keyed on Modbus PDF names should carry the HMI label as an alias.

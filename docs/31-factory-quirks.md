@@ -605,3 +605,36 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   3. Fix: validate HR 180 (≥ 1, ≤ 32767) on write.
   4. Replicate; it is the safe direction.
 - **Status:** confirmed (static + dynamic); verdicts proposed, to decide.
+
+## Q21 — 18kPV: grid, load and generator energy counters skip every tick ≤ 100 W; `0x60` isn't integrated
+
+- **Area:** 18kPV energy counters
+  ([`IR028_059`](wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#how-the-18kpv-counters-accumulate-static-trace--emulated-2026-12),
+  [`IR153_235`](wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#load-energy-on-the-18kpv-ir-171-173),
+  [`IR000`](wiring/ARM-UART5-dongle/IR000-State.md#18kpv))
+- **Observed** (FAAB-1Bxx, `sub_0800e0e4`, static + emulated):
+  1. Etogrid (IR 36), Etouser (IR 37), Egen (IR 124) and Eload (IR 171) add their power only while it is
+     **above 100 W** (`cmp #0x3e8` on the 0.1 W value). Each half-second tick at or below that adds
+     nothing, so a 90 W standing load or a trickle import never counts. The state-gated counters (PV,
+     Einv, Erec, Echg, Edischg, Eeps) have no such floor.
+  2. In IR 0 state **`0x60`** the ARM publishes Prec (IR 17) and Peps (IR 24), but Erec and Eeps don't
+     run, because both gates single out `0x60`. Echg does.
+- **Expected:** an energy counter is the integral of its power register (the Modbus PDF gives no
+  threshold). A sum such as Einv − Erec + Etouser − Etogrid + Eeps should track the integral of
+  IR 170.
+- **Effect downstream:** a load energy built from these counters, or IR 171 itself, reads **low**
+  for small loads and in `0x60`, compared with integrating the live powers.
+- **Our firmware:** to decide. The floor may be a deliberate noise filter for the CT readings. If we
+  keep it, document it; integrating every tick is the obvious fix.
+- **Status:** confirmed in emulation (one accumulator step per gate). Not seen on a unit.
+
+## Q22 — 18kPV: the ARM itself writes IR 0 = 1 on DSP link loss (the 12000XP doesn't)
+
+- **Area:** 18kPV IR 0 ([`IR000`](wiring/ARM-UART5-dongle/IR000-State.md#18kpv))
+- **Observed:** after 101 empty reads of the DSP telemetry frame, `sub_080245cc` sets FaultCode bit 0
+  (E000, `M3 Rx failure`) **and** writes IR 0 = `0x01` (`0x08024b48`). That lights the LED that only
+  `0x01` lights. On the 12000XP IR 0 is a pass-through and an ARM-local E000 leaves it unchanged
+  (docs/39 T06b).
+- **Our firmware:** an 18kPV build needs the override to match the LCD and the LEDs. The 12000XP build
+  keeps the pass-through.
+- **Status:** static trace; not emulated end to end (the frame task blocks on its UART).
