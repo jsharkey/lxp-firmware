@@ -187,7 +187,8 @@ test disagrees. Every override is listed here:
 
 | field | rating | evidence alone | reason |
 |---|---|---|---|
-| IR 153 Paccouple | high (provisional) | medium | publish the AC-couple power, pending a real-unit test with an AC-coupled inverter |
+| IR 153 Paccouple, **12000XP** | high (provisional) | medium | publish the AC-couple power, pending a real-unit test with an AC-coupled inverter |
+| IR 153 Paccouple, **18kPV** | high (provisional) | medium | publish the AC-couple power (owner decision, 2026-12): the home page's AC-couple block, shown only while AC couple is enabled; whole `W` on the [18kPV AC-couple screenshot](#18kpv-ac-couple-screenshot). Pending a real-unit reading against the dongle |
 | IR 233 Eaccouple_day, IR 234-235 Eaccouple_all | high (provisional) | medium | publish the AC-couple energy, which a downstream load-energy sum subtracts; pending a real-unit test |
 | IR 170 Pload (LOAD), **12000XP** | low | medium | **never publish on the 12000XP** (owner decision, 2026-12): it is easily confused with the home-screen house figure, which is a different value (the Grid-tab `Pload`, no register). Downstream derives load power from the same equation's published terms (`Peps + max(0, Pinv − Prec + Ptouser − Ptogrid − Paccouple)`), so the power and the energy counter sum agree term for term |
 | IR 123 GenPower, **18kPV** | high | medium | publish IR 123 on the 18kPV (owner decision, 2026-12). It is the GEN-port power: the home page prints it in the grid block while the AC input is a generator, and (as IR 153) in the AC-couple block while AC couple is enabled; both render whole `W` on real panels. Not raised on evidence because the 18kPV manual names no generator reading |
