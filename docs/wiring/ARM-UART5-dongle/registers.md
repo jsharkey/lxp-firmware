@@ -97,6 +97,53 @@ Every documented **holding** register resolves to one of:
 
 ---
 
+## Address-space allocation — factory vs Daybreak (our open-source features)
+
+The two register spaces are independent number lines, but **both follow one
+allocation plan**, so that our open-source additions can never collide with a
+factory register, present or future. Raw 0-based protocol addresses throughout.
+Policy and rationale: [`docs/51`](../../51-daybreak-feature-flags.md).
+
+| range (IR **and** HR) | owner | status | evidence |
+|---|---|---|---|
+| **0–199** | factory, published spec | in use | spec PDF: IR to 152, HR to 198 |
+| **200–399** | factory, beyond-spec | **in use** (IR); reserved (HR) | live 12000XP capture: factory serves non-zero **IR 174, 193–194, 199–200, 203–204**, and the dongle uploads **IR 0–380** every cycle (`tools/lxp_pcap.py --reg 127/254`, [`docs/34`](../../34-multi-battery-can.md)); factory `0x06` probed to HR 260 ([`docs/44`](../../44-dongle-modbus-crash-surface.md)) |
+| **400–4094** | factory growth reserve | ⛔ never allocate; **in use** IR 521-598 | headroom for the factory's still-growing map (spec 152 → live 204 → polled 380). The factory serves an extended IR block at 521-598 ([`IR521_598-extended-block.md`](IR521_598-extended-block.md), found after this table was drafted) |
+| **4095–4999** | factory **read-guard band** | ⛔ never allocate | factory read path rejects HR reads with `start+count` landing in `[4095, 5000)` → exception 2 (docs/44; re-measured: HR 4094 ×8 → exception 2). Ours must keep that answer (parity). IR side: reserved for symmetry. |
+| **5000–5999** | factory **battery bank** | in use 5000–5126 (IR); rest reserved | [`IR5000_5126-perpack.md`](IR5000_5126-perpack.md); 30-register stride per pack, so reserve room for more packs. HR 5000–5999 reserved for symmetry (per-pack settings, if the factory ever adds them). |
+| **6000–9999** | factory growth reserve | ⛔ never allocate | — |
+| **10000–10999** | **Daybreak window**: 25 blocks × 40 | allocated (⬜ not implemented) | block *k* = **10000 + 40·k**, the same *k* in IR (telemetry) and HR (settings/commands). See below. |
+| **11000–19999** | Daybreak growth reserve | reserved | for Daybreak features that outgrow 25 blocks; same 40-block rule |
+| **20000–65535** | unallocated | ⛔ leave alone | — |
+
+**The factory's answer in the Daybreak window** (proven, dynamic, `ceaa-07xx`, USART3
+register slave, 2026-11-08): reads of IR/HR 10000+ (and 20000, 32768) return
+`0`; a write-single to HR 10000/10016 is refused with **exception 2** and
+nothing is stored. So reading IR 10000–10001 tells factory (`0,0`) from ours
+(`"DAYB"`), and flag writes to a factory unit are harmless (docs/51 §2.2; UART5
+~ inferred pending T02).
+
+**Daybreak window blocks.** Every block is one 40-register query group:
+
+| block | IR / HR | content | doc |
+|---|---|---|---|
+| 0 | 10000–10039 | **control plane**: discovery/capability (IR), feature-enable mask + command (HR). The only block that answers with every flag clear. | [IR](IR10000_10039-Daybreak-capability.md) · [HR](HR10000_10039-Daybreak-feature-control.md) |
+| 1–24 | 10040–10999 | **per-feature blocks**, **claimed** in the docs/51 claims table ([`docs/51`](../../51-daybreak-feature-flags.md) §3). A block whose feature isn't ACTIVE answers **exception 2**, exactly as an unmapped register does today. | per feature, when implemented |
+
+**Persistence of the Daybreak window.** These registers never enter the dense
+factory image (`holding_reg[256]`) or the factory config slots. They are routed to
+Daybreak code by address and, on SAVE, stored as sparse `(reg, value)` snapshots
+in the Daybreak settings ring at SPI-NOR `0x010000` ([`docs/51`](../../51-daybreak-feature-flags.md)
+§4). The high addresses therefore cost no flash for the gaps.
+
+Rules for this tree: a feature's block gets its own `IRnnnnn_nnnnn-…` /
+`HRnnnnn_nnnnn-…` file here when it's implemented, with a `## Test coverage`
+section like every other register. Never allocate inside a ⛔ range. If a factory
+image starts using any address ≥ 400 that isn't in the table above, record it
+here first.
+
+---
+
 ## Index — input registers (func `0x04`, read-only)
 
 `→ file` links the dedicated doc; `idx` = spec-only (see modbus_map.h), not yet
@@ -148,6 +195,8 @@ getter returns a constant for that register.
 | 153-235 | *(beyond the PDF)* | various | served on ceaa-07xx: AC-couple power IR 153, grid legs IR 193/194, LOAD tab IR 170/211/212/232, … | [→](IR153_235-beyond-spec.md) |
 | 521-598 | *(beyond the PDF)* | various | extended block (e.g. IR 554 VbusN, IR 582 ExitReason1) | [→](IR521_598-extended-block.md) |
 | **5000-5126** | **per-pack battery bank** | — | **undocumented**; CAN-`0x4xx`-fed, **dormant across the EG4 battery line (3 models checked)** | [→](IR5000_5126-perpack.md) |
+| **10000-10039** | **Daybreak capability / feature status** | — | **Daybreak-only** (block 0): `"DAYB"` magic, schema, SUPPORTED / ACTIVE / SAVED feature masks; ⬜ not implemented (T29) | [→](IR10000_10039-Daybreak-capability.md) |
+| 10040-10999 | Daybreak feature blocks 1-24 | — | **Daybreak-only**, exception 2 unless the owning feature is ACTIVE ([`docs/51`](../../51-daybreak-feature-flags.md)) | — |
 
 ## Index — holding registers (func `0x03/0x06`, `0x10` SN+time only)
 
@@ -203,6 +252,9 @@ getter returns a constant for that register.
 | 181-193 | VoltWatt / Q(V) / Q(P) | — | not served | [→](HR181_193-VoltWatt-QV-QP-unserved.md) |
 | 194-198 | GenChg start/end V/SOC, MaxGenChgCurr | 0.1V / % / A | generator charge | [→](HR194_198-generator-charge.md) |
 | 199-255 | *(beyond the PDF)* | various | HMI fields served here: Smart Load 213-217, AC Couple 220-223, Charge limits 227/228, Gen Cool Time 237, Grid CT / N-PE 226, fans 3-5 246/247, Recovery Threshold 253/254 | [→](HR199_255-beyond-spec.md) |
+| 4095-4999 | *(read-guard band)* | — | factory rejects reads landing here (exception 2) | — |
+| **10000-10039** | **Daybreak feature control** | mask / cmd | **Daybreak-only** (block 0): `FEAT_EN[0..7]` feature-enable mask (default 0 = factory mirror), `FEAT_CMD` save/reload/clear; ⬜ not implemented (T29/T30) | [→](HR10000_10039-Daybreak-feature-control.md) |
+| 10040-10999 | Daybreak feature blocks 1-24 | — | **Daybreak-only** settings/commands, exception 2 unless the owning feature is ACTIVE ([`docs/51`](../../51-daybreak-feature-flags.md)) | — |
 
 ## Annex tables (in the per-register files)
 
