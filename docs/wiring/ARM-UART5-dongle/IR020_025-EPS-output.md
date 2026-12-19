@@ -104,6 +104,38 @@ The 18kPV LCD says "UPS" for the Modbus PDF's EPS output. IR 21/22 carry the DSP
 words on the 18kPV. On the 12000XP they carry debug bytes, so neither model serves the Modbus PDF's
 S/T-phase EPS voltages here.
 
+### Real-unit monitoring log (12000XP)
+
+> Source: [real-unit monitoring log](provenance.md#real-unit-monitoring-log). It covers one day
+> at about 4-minute samples. It includes about 1.7 h off-grid, 17:01 to the end of the log. The raw
+> IR 21/22 words are the server's `vepss`/`vepst` columns ×10. This is black-box evidence: it
+> doesn't change the ratings above.
+
+- ✅ **IR 21 is two debug bytes (`Run_Trace << 8 | NextStatus`), not a voltage.** The server
+  shows 513.6, 1281.6 or 1004.8 V. Those are the words below:
+
+  | IR 21 | Run_Trace | NextStatus | when |
+  |---|---|---|---|
+  | `0x1410` | `0x14` | `0x10` | on-grid, battery idle |
+  | `0x3210` | `0x32` | `0x10` | on-grid, AC charging (09:01-09:33) |
+  | `0x2740` | `0x27` | `0x40` | off-grid (from 17:01) |
+
+  NextStatus `0x10` on-grid and `0x40` off-grid match the bank mode bytes the trace gives
+  (on-grid `0x04`/`0x10`; the overview's EPS icon for `0x40`/`0x80`/`0x88`).
+- ✅ **IR 22 is a constant status word.** It reads `0x1040` on every sample, across on-grid,
+  AC-charge and off-grid. That fits an ExitReason2-derived word with nothing to report. It doesn't
+  explain the low nibble (`0x0`).
+- ✅ **IR 24/25 (Peps/Seps) read 0 on every on-grid sample and carry the load off-grid**
+  (Peps up to about 1.1 kW), matching the emulator's "non-zero only off-grid". Seps ≥ Peps on
+  every off-grid sample.
+- ✅ **IR 20 vs IR 127/128:** Veps is L1N + L2N to within 0.8 V on every sample.
+- ✅ **IR 23 vs IR 15:** off-grid, the unit was really islanded and not just relabelled.
+  IR 12 stayed at 243-247 V the whole time while grid import (IR 27) was 0. The
+  gap between IR 12 and IR 20 grew from about 1.3 V on-grid to about 7 V, and Feps drifted from
+  Fac. The switch happened at the same sample where IR 126 bit 8 (AC-First active) cleared
+  ([IR 121-126](IR121_126-generator.md#real-unit-monitoring-log-12000xp)). The likely cause is an
+  AC-First window ending at 17:00, but that's an inference: the log doesn't carry HR 152-157.
+
 ### Terminology / discrepancies
 
 - Modbus PDF `VepsR` "R-phase off-grid voltage" vs HMI `Veps` vs 12000XP manual "load voltage" — same quantity (the 12000XP's L1-L2 split-phase output; the Modbus PDF's R/S/T naming is the 3-phase 18kPV superset).

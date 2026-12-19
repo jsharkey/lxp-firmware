@@ -145,6 +145,21 @@ test disagrees. Every override is listed here:
 | IR 233 Eaccouple_day, IR 234-235 Eaccouple_all | high (provisional) | medium | publish the AC-couple energy, which a downstream load-energy sum subtracts; pending a real-unit test |
 | IR 170 Pload (LOAD) | low | medium | downstream derives load power from the same equation's published terms (`Peps + max(0, Pinv − Prec + Ptouser − Ptogrid − Paccouple)`), so the power and the energy counter sum agree term for term |
 
+### Real-unit monitoring log
+
+A day of the vendor monitoring server's per-dongle-poll export for a **physical 12000XP**
+(about one sample every 4 minutes) was supplied by the repo owner and kept out of both repos. The
+unit has **no PV and no generator** connected, so those fields read 0 and say nothing.
+The server labels and scales every column per the Modbus PDF. Undo that scaling to get the raw
+register word back: e.g. the `vact` column ×10 = IR 14, and the `eGenAll` column ×10 = the
+IR 126:125 pair as one 32-bit word. Cite it as "real-unit monitoring log".
+
+It is **black-box evidence from real hardware**: it shows how a served word behaves over time
+and across operating modes, and it can confirm or refute a trace's reading of a field. It isn't
+a display, so it is **not** a rating signal and doesn't move a rating. Record what it shows
+in a `### Real-unit monitoring log` subsection of the register file. Don't name the unit's
+serial number or the export's file name.
+
 A field is **traced** when the HMI/LCD attribute is backed by a firmware trace
 (register RAM ⇄ rendered field) **and** its rating is *high* or *very high*.
 Everything else is untraced, and its metadata comes from the Modbus PDF. When a row's attributes

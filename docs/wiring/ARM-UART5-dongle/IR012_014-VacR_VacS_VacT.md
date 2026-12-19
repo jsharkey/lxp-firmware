@@ -90,6 +90,32 @@ v2.4.2 p.76; also v2.1 p.81, v1.3.0 p.57) labels `OCP/Grid OnOff Cnt` in the sam
 LCD + manual agree, so the Modbus PDF's `VacT` meaning is set aside on this image
 ([provenance.md](provenance.md#confidence-scale)). The value is a raw count, rendered u16 5.0.
 
+### Real-unit monitoring log (12000XP)
+
+> Source: [real-unit monitoring log](provenance.md#real-unit-monitoring-log). It covers one day
+> at about 4-minute samples, on a unit with no generator. The raw IR 14 word is the server's
+> `vact` column ×10. This is black-box evidence: it doesn't change the ratings above.
+
+- ✅ **IR 13 (Vgen) reads 0 all day**, as expected with no generator connected.
+- ✅ **IR 14 is a flags word on real hardware, not a voltage.** The server shows it as a
+  "voltage" of 204.9, 614.5 or 1433.7 V. Those are the words `0x0801`, `0x1801` and `0x3801`.
+  - **Bit 11** (the DSP/safety confirmation flag `sub_08035050` tests) is set on every sample.
+  - **Bit 10** (generator charging active) is **never** set, which is right with no generator.
+  - **Bit 0** is always set; its meaning is open.
+  - **Bits 12 and 13** move. Their meaning is **inferred only** (one day, no trace):
+
+  | IR 14 | from | what changed on the unit |
+  |---|---|---|
+  | `0x1801` (bits 0, 11, 12) | 00:01 | on-grid, SOC 88% |
+  | `0x3801` (+ bit 13) | 09:01 | AC charging begins |
+  | `0x0801` (bits 12 and 13 cleared) | 09:37 | AC charging stopped: SOC reached 100% |
+  | `0x1801` (+ bit 12) | 17:21 | off-grid, SOC dropped to 99% |
+
+  Bit 13 matches AC charging exactly. Bit 12 is set whenever SOC is below 100% and clear at 100%,
+  so it may mean the battery isn't full.
+- **IR 12 (Vgrid)** reads 239.6-250.2 V. It stays live in the off-grid stretch too (243-247 V),
+  so that stretch wasn't a grid outage (see [IR 20-25](IR020_025-EPS-output.md#real-unit-monitoring-log-12000xp)).
+
 ### Terminology / discrepancies
 
 - Modbus PDF `VacR` "R-phase mains voltage" vs HMI `Vgrid` vs 12000XP manual "grid voltage" — same quantity. On the split-phase 12000XP the per-leg values are separate rows (`VgridL1N`/`VgridL2N`, IR 193/194), so `Vgrid` is presumably the L1-L2 voltage — inferred from the layout, not measured.

@@ -27,7 +27,7 @@ This corrects the earlier "shared w/ VacS" note from an inference to a proven mi
 > not generator power/energy.** The getter `sub_0801deec` serves:
 > - **IR 123** = `0x2000d70a` (`0x2000d6f0+0x1a`) raw; its only writer `sub_08018bc0`
 >   increments it in lock-step with the ARM calendar's seconds byte `0x2000d850` — a
->   16-bit uptime-seconds counter (inferred from the code; not black-box timed).
+>   16-bit uptime-seconds counter (inferred from the code; since confirmed black-box on real hardware, see [Real-unit monitoring log](#real-unit-monitoring-log-12000xp)).
 > - **IR 124** = `0x2000db49 << 8 | 0x2000db51`: high byte copied from a USART2
 >   frame byte by the distributor `sub_08025ab8` (`0x08025f56`), low byte = the
 >   config-flash writer's per-slot failure bits (`sub_0801ce32`, docs/23).
@@ -127,6 +127,43 @@ is a parallel telemetry copy, not the word the IR 126 getter reads.)
 - **12000XP difference:** on the 12000XP the same registers carry a counter and health words.
 
 **Older 18kPV manual revisions** ([provenance.md](provenance.md#older-18kpv-manual-revisions)): their Data › Grid figure (18kPV manual v2.4.2 p.76; also v2.1 p.81, v1.3.0 p.57) labels `Vgen` and `Fgen` (row 3) in the same place as LCD p14. With the Modbus PDF, IR 121/122 **names are very high** (were medium). The figure shows no value and no revision's text gives a generator voltage or frequency reading, so the **units stay medium** (LCD only). Not 18kPV-traced. The older figure has no `Pgen` beside `Pload` (V18's p14 does), so it is no evidence for IR 153; that row is unchanged.
+
+### Real-unit monitoring log (12000XP)
+
+> Source: [real-unit monitoring log](provenance.md#real-unit-monitoring-log). It covers one day,
+> 279 samples about 242 s apart, on a unit with no generator. Raw words are the server's
+> `genPower` / `eGenDay` / `eGenAll` columns with the Modbus PDF scaling undone. This is
+> black-box evidence: it doesn't change the ratings above.
+
+It confirms the getter-trace correction: on a real 12000XP, IR 123-126 aren't generator power or energy.
+
+- ✅ **IR 123 is an uptime-seconds counter.** It changes on every sample. Each step equals
+  the wall-clock gap between samples within ±2 s (the server's timestamp jitter); that held for
+  all 278 gaps. It wraps at 65536 partway through the day. This upgrades the trace's
+  "inferred from the code; not black-box timed" to **black-box timed on real hardware**.
+- ✅ **IR 124 is two status bytes, not an energy count.** The low byte (config-flash writer
+  per-slot failure bits) is `0x00` all day. The high byte (USART2 frame byte) takes three
+  values: `0x05` on-grid, `0x09` from soon after the battery reached 100%, and `0x07` once the
+  unit went off-grid. Its meaning is still open.
+- ✅ **IR 125 is the low half of `0x2000d890`.** It reads `0x3CC1` all day (bits 0, 6, 7 and
+  10-13). Bit 10 (version OK) and bit 13 (DSP-link health) are set, as expected on a healthy unit.
+- ✅ **IR 126 is the high half of `d890`, a status word.** On this unit, bits 2 and 4 are always
+  set (`0x0010` is the quiescent value the emulator shows). Bit 8 (AC-First active, `d890`
+  bit 24) is set from the first sample, just after midnight, until 16:57. It is clear from
+  17:01, the sample where the unit went off-grid. Two more bits move, but their meaning is
+  **inferred only** (one day, no trace):
+
+  | IR 126 | from | what changed on the unit |
+  |---|---|---|
+  | `0x0114` (bits 2, 4, 8) | 00:01 | on-grid, idle battery, SOC 88% |
+  | `0x0194` (+ bit 7) | 09:01 | AC charging begins (Prec about 5.6 kW) |
+  | `0x01D4` (+ bit 6) | 09:37 | AC charging stopped: SOC reached 100% |
+  | `0x0054` (bits 7 and 8 cleared) | 17:01 | unit switched to off-grid, though grid voltage stayed present |
+
+  Bit 7 stays set after charging stopped at 09:37 and clears together with bit 8 at 17:00. So it
+  tracks a window more than the charging itself, maybe the AC-charge time window (HR 68-73). Bit 6
+  looks like a battery-full / charge-complete flag. Both need the HR 68-73 / HR 152-157 settings
+  (not in the log) and a trace to settle.
 
 ### Terminology / discrepancies
 
