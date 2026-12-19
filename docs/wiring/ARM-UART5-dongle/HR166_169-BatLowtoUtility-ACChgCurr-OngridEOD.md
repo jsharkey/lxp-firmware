@@ -2,7 +2,7 @@
 
 > **Dongle Modbus**, holding register (func `0x03`/`0x06`). Authoritative. See the [index](registers.md).
 
-| reg | name | unit | spec range | 07 boot | note |
+| reg | name | unit | Modbus PDF range | 07 boot | note |
 |---|---|---|---|---|---|
 | HR 166 | BatLowtoUtilityVoltage | 0.1 V | 444-514 | 0 | **not served** on ceaa-07xx (constant 0) |
 | HR 167 | BatLowtoUtilitySOC | % | 0-100 | 0 | **not served** on ceaa-07xx (constant 0) |
@@ -47,40 +47,43 @@ Not characterised: no boundary vectors for HR 166-169 in `wrsem_expected.py`, no
 |---|---|---|---|---|---|---|---|---|---|---|
 | HR 166 | BatLowtoUtilityVoltage | battery-low-to-utility voltage | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 167 | BatLowtoUtilitySOC | battery-low-to-utility SOC | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 168 | ACChgBatCurrent | AC charge battery current | A | 1 | 0 | yes | very high | no | low (not served: reads constant 0, writes refused) | HMI trace |
-| HR 169 | OngridEOD_Voltage | on-grid EOD voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF `OngridEOD_Voltage` = LCD discharge page `On-grid Cut-off(V)`, 0.1 V; writes 400-560) | HMI trace |
+| HR 168 | ACChgBatCurrent | AC charge battery current | A | 1 | 0 | yes | very high (HMI `AC Charge Battery Current` 1 A + 12000XP manual p.55, p.68 + Modbus PDF) | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 169 | OngridEOD_Voltage | on-grid EOD voltage | V | 0.1 | 1 | yes | very high (HMI `On Grid EOD Volt` 0.1 V + 12000XP manual p.58, p.70 + Modbus PDF; range medium) | yes | very high (LCD `On-grid Cut-off(V)` 0.1 V + 18kPV manual p.48 + Modbus PDF; writes 400-560) | HMI trace |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| BatLowtoUtilityVoltage (HR 166) | name / unit | `BatLowtoUtilityVoltage`, 0.1 V, 444-514 (protocol p.24) | none (no field; getter `reads=[]`) | not mentioned | low |
-| BatLowtoUtilitySOC (HR 167) | name / unit | `BatLowtoUtilitySOC`, %, 0-100 (protocol p.24) | none | not mentioned | low |
-| ACChgBatCurrent (HR 168) | name | `ACCharge Bat Current`, charge current from AC (protocol p.25) | `AC Charge Battery Current:` Settings › Charge p2/4 row 2 | "AC Chg Battery Current" (p.55, Fig 14.22); "AC Charge Battery Current(A)" (p.68, §16.3) | very high |
+| BatLowtoUtilityVoltage (HR 166) | name / unit | `BatLowtoUtilityVoltage`, 0.1 V, 444-514 (Modbus PDF p.24) | none (no field; getter `reads=[]`) | not mentioned | low |
+| BatLowtoUtilitySOC (HR 167) | name / unit | `BatLowtoUtilitySOC`, %, 0-100 (Modbus PDF p.24) | none | not mentioned | low |
+| ACChgBatCurrent (HR 168) | name | `ACCharge Bat Current`, charge current from AC (Modbus PDF p.25) | `AC Charge Battery Current:` Settings › Charge p2/4 row 2 | "AC Chg Battery Current" (p.55, Fig 14.22); "AC Charge Battery Current(A)" (p.68, §16.3) | very high |
 |  | unit / scale | A | 1 A, 0 dp (`37A` from RAM 370) | A | very high |
-|  | range / default | 0-140 | — | 0-250 A, default 30 A (p.55) | high (default agrees: boot 30; PDF max 140 vs manual 250 — conflict on range) |
-| OngridEOD_Voltage (HR 169) | name | `OngridEOD_Voltage`, active when TakeLoadTogether enabled (protocol p.25) | `On Grid EOD Volt:` Settings › DisCharge p1/3, shown when Discharge Control = Use Volt | "On Grid EOD Volt" (p.58, Fig 14.26); "On Grid EOD Voltage(V)" (p.70, §16.4) | very high |
+|  | default | — | getter boot 30 | 30 A (p.55) | high |
+|  | range | 0-140 | editor `sub_08009ccc`: divisor 10, min 0, max = runtime limit `0x2000d0fa` (2500 = 250 A after the HMI-harness boot; set by `sub_08012944`) | 0-250 A (p.55); but 0-100 A (p.68) | high (HMI + 12000XP manual p.55 at 250 A; the manual's own p.68 says 100 A; the Modbus PDF's 140 A is a range difference only) |
+| OngridEOD_Voltage (HR 169) | name | `OngridEOD_Voltage`, active when TakeLoadTogether enabled (Modbus PDF p.25) | `On Grid EOD Volt:` Settings › DisCharge p1/3, shown when Discharge Control = Use Volt | "On Grid EOD Volt" (p.58, Fig 14.26); "On Grid EOD Voltage(V)" (p.70, §16.4) | very high |
 |  | unit / scale | 0.1 V | 0.1 V, 1 dp | V, default 42.0 V | very high (boot 420 = manual default) |
-|  | range | 400-560 | HMI editor `[max(HR100, 400), 580]` | not stated | conflict (PDF max 56.0 V vs HMI 58.0 V) |
+|  | range | 400-560 | HMI editor `[max(HR100, 400), 580]` | not stated (searched p.58 and §16.4 p.70) | medium (HMI only; the Modbus PDF's 56.0 V max is a range difference, not a conflict; the Modbus write limit is not pinned) |
 
 ### Trace evidence
 
 - **Modbus end:** HR getter `sub_0801d48c`: cases 166/167 read no RAM (constant 0). Case 168 reads u16 `0x2000c8ec` and divides by 10 (bit-walk: bit 4 → 1, bit 15 → `0x0ccc`). Case 169 reads u16 `0x2000c903`, raw (bit-walk 1:1).
-- **HMI end:** Settings field table (`0x200008d0`, 0x1c-byte entries; label `+8`, drawer `+0xc`): entry 73 `AC Charge Battery Current:` → drawer `sub_08009ccc` reads `0x2000c8ec` (limit from `0x2000d0fa`); entry 54 `On Grid EOD Volt:` → drawer `sub_08009e50` reads `0x2000c903`, min `max(0x2000c8de, 400)`, max 580.
+- **HMI end:** Settings field table (`0x200008d0`, 0x1c-byte entries; label `+8`, drawer `+0xc`): entry 73 `AC Charge Battery Current:` → drawer `sub_08009ccc` reads `0x2000c8ec` and passes divisor 10, min 0 and max `0x2000d0fa` to the shared editor; entry 54 `On Grid EOD Volt:` → drawer `sub_08009e50` reads `0x2000c903`, min `max(0x2000c8de, 400)`, max 580.
 - **Render check:** seeded `0x2000c8ec = 370` → Settings › Charge p2 shows `AC Charge Battery Current: 37A` (the HMI shows RAM ÷ 10 = the HR 168 value). HR 169: seeded `0x2000c903 = 467` with Discharge Control = Use Volt (`0x2000c88f = 0x80`) → Settings › DisCharge p1 shows `On Grid EOD Volt: 46.7V`.
+- **HR 168 max:** read `0x2000d0fa` = 2500 after the HMI harness boot (the same runtime-limit block holds `0x2000d0f0` = 240 for HR 176 and `0x2000d0f2` = 15000 for HR 177). The limit is model-derived; not driven to the clamp in the editor.
 
 ### 18kPV
 
 > Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 166 170 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
 
 - **HR 166-168 aren't served:** they read 0 and writes are refused. The 12000XP serves HR 168 (AC-charge current).
-- **HR 169:** u16 `0x20008a0c` → VP `5173` → discharge page (p22, p30) `On-grid Cut-off(V)`, s16 2.1. Writes accept 400-560.
+- **HR 169:** u16 `0x20008a0c` → VP `5173` (= reg) → discharge page (p22, p30) `On-grid Cut-off(V)`, s16 2.1. Writes accept 400-560; boot 400 (40.0 V). The 18kPV manual names the same setting: discharge-settings figure label `On-grid Cut-off(V)` and the text on choosing when to stop discharging on-grid by voltage (p.48). LCD + 18kPV manual + Modbus PDF agree on meaning and unit: **very high**. The 18kPV manual gives no range or default.
 
 ### Terminology / discrepancies
 
-- PDF `ACCharge Bat Current` vs HMI `AC Charge Battery Current` vs manual "AC Chg Battery Current" — same setting.
-- PDF `OngridEOD_Voltage` "active when TakeLoadTogether" vs manual "inverter changes to on-grid mode at this voltage" — same threshold; the 12000XP has no TakeLoadTogether label.
-- HR 168 range: PDF 0-140 A (18kPV), manual 0-250 A (12000XP). The 12000XP's 250 A matches its Charge Current Limit default; not black-box tested.
+- Modbus PDF `ACCharge Bat Current` vs 12000XP HMI `AC Charge Battery Current` vs 12000XP manual "AC Chg Battery Current" — same setting.
+- Modbus PDF `OngridEOD_Voltage` "active when TakeLoadTogether" vs 12000XP manual "inverter changes to on-grid mode at this voltage" vs 18kPV LCD/manual `On-grid Cut-off(V)` — same threshold; neither HMI has a TakeLoadTogether label.
+- **HR 168 range:** Modbus PDF 0-140 A; the 12000XP manual says 0-250 A on p.55 and 0-100 A on p.68, so the manual disagrees with itself. The HMI editor's max is the runtime limit, 250 A after the harness boot, which matches p.55. Not black-box tested over Modbus.
+- **HR 169 range:** HMI editor max 58.0 V; the Modbus PDF says 56.0 V; the 12000XP manual gives none. Was rated conflict against the Modbus PDF; under the current scale it is HMI-only (medium).
 
 ## Test coverage
 

@@ -20,17 +20,17 @@
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 16 | Pinv | Inverter output power (inverted power) | W | 1 | 0 | yes | very high | yes | high (PDF + LCD `Pinv`, W) | HMI trace |
-| IR 17 | Prec | AC-charging rectified power | W | 1 | 0 | yes | very high | yes | high (PDF + LCD `Prec`, W) | HMI trace |
+| IR 16 | Pinv | Inverter output power (inverted power) | W | 1 | 0 | yes | very high (HMI `Pinv` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | no | medium (LCD `Pinv` `W` + Modbus PDF; 18kPV manual silent) | HMI trace |
+| IR 17 | Prec | AC-charging rectified power | W | 1 | 0 | yes | very high (HMI `Prec` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | no | medium (LCD `Prec` `W` + Modbus PDF; 18kPV manual silent) | HMI trace |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| Pinv (IR 16) | name | `Pinv`, inverter output power (grid port) (protocol p.8) | `Pinv:` Data › Grid p1 row 5 (left) | `Pinv` inverted power (p.50, Fig 14.9) | very high |
-|  | unit / scale | W, 0-65535 | RAM is 0.1 W (u32); Data tab shows it raw at 0.1 W, 1 dp (`2345.6W`); register = RAM ÷10 = **1 W** (`2345`) | W (implied) | very high |
-| Prec (IR 17) | name | `Prec`, AC charging rectified power (protocol p.8) | `Prec:` Data › Grid p1 row 5 (right) | `Prec` rectified power (p.50, Fig 14.9) | very high |
-|  | unit / scale | W | RAM 0.1 W; Data tab 1 dp (`3456.7W`); register ÷10 → 1 W | W (implied) | very high |
+| Pinv (IR 16) | name | `Pinv`, inverter output power (grid port) (Modbus PDF p.8) | `Pinv:` Data › Grid p1 row 5 (left) | `Pinv` inverted power (12000XP manual p.50, Fig 14.9) | very high |
+|  | unit / scale | W, 0-65535 | RAM is 0.1 W (u32); Data tab shows it raw at 0.1 W, 1 dp (`2345.6W`); register = RAM ÷10 = **1 W** (`2345`) | W (12000XP manual Fig 14.9 `0.0W`) | very high |
+| Prec (IR 17) | name | `Prec`, AC charging rectified power (Modbus PDF p.8) | `Prec:` Data › Grid p1 row 5 (right) | `Prec` rectified power (12000XP manual p.50, Fig 14.9) | very high |
+|  | unit / scale | W | RAM 0.1 W; Data tab 1 dp (`3456.7W`); register ÷10 → 1 W | W (12000XP manual Fig 14.9 `0.0W`) | very high |
 
 Neither value is shown on the overview screen (area 6 shows Pimport/Pexport, see IR 26-27).
 
@@ -50,9 +50,11 @@ Neither value is shown on the overview screen (area 6 shows Pimport/Pexport, see
 | IR 16 | u32 `0x200098b0` (÷10) | `5043` | Data › Grid (p14) `Pinv`, u16 5.0 digits `W`; home (p8) VP `504D`, 4.1 `kW` |
 | IR 17 | u32 `0x2000989c` (÷10) | `5044` | p14 `Prec`, 5.0 `W` |
 
+**18kPV rating: medium** (was high). The 18kPV manual does not describe the Data pages; its home-screen text (18kPV manual p.47) lists grid import/export power but not inverter or rectifier power (searched: inverted, rectified, inverter power, `Pinv`, `Prec`). The home page's VP `504D` (unlabelled `kW` 4.1, fed from IR 16 and IR 27) carries the open Q16 scale question and is not evidence.
+
 ### Terminology / discrepancies
 
-- PDF "inverter output power (grid port)" / "AC charging rectified power" vs manual "inverted / rectified power" vs HMI `Pinv`/`Prec` — same quantities; the HMI uses the PDF short names.
+- Modbus PDF "inverter output power (grid port)" / "AC charging rectified power" vs 12000XP manual "inverted / rectified power" vs HMI `Pinv`/`Prec` — same quantities; the HMI uses the Modbus PDF short names.
 - The HMI shows 0.1 W resolution that the register does not carry.
 
 ## Test coverage

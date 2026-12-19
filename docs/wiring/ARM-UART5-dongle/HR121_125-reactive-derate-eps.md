@@ -2,9 +2,9 @@
 
 > **Dongle Modbus**, holding register (func `0x03`/`0x06`). Authoritative. See the [index](registers.md). Spec-only (`idx`) group documented under T26.
 
-| reg | name (PDF) | unit | note |
+| reg | name (Modbus PDF) | unit | note |
 |---|---|---|---|
-| HR 121 | BusVoltHighEE Q2_QV | PDF: "0.1V %" (ambiguous) | reactive-curve Q(V) second setpoint — **not served on 12000XP (reads 0)** |
+| HR 121 | BusVoltHighEE Q2_QV | Modbus PDF: "0.1V %" (ambiguous) | reactive-curve Q(V) second setpoint — **not served on 12000XP (reads 0)** |
 | HR 122-123 | — | — | not in the published map |
 | HR 124 | OVFDerateEndPoint | 0.01 Hz | over-frequency derate end point — **not served (reads 0)** |
 | HR 125 | SOCLowLimitForEPSDischg | % | off-grid (EPS) discharge cut-off SOC; HMI `Discharge Cut-off SOC :` |
@@ -35,19 +35,19 @@ battery discharge stops. Only **HR 125** is implemented on the 07 image.
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 121 | Q2_QV | Q(V) curve point 2 (bus-volt-high EE) | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx; PDF unit ambiguous) | no | low (stored as byte `0x200089a6`, writes 0-80; meaning unconfirmed) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 124 | OVFDerateEndPoint | Over-frequency derate end | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | no | medium (firmware: u16 `0x200089be`, default 5200 = 52.00 Hz, writes 5026-6700, above HR 115; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 125 | SOCLowLimitForEPSDischg | Off-grid discharge cut-off SOC | % | 1 | 0 | yes | very high (range: conflict) | yes | high (PDF + LCD discharge page `Off-grid Cut-off(%)`; writes 0 up to HR 105) | HMI trace |
+| HR 121 | Q2_QV | Q(V) curve point 2 (bus-volt-high EE) | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx; Modbus PDF unit ambiguous) | no | low (stored as byte `0x200089a6`, writes 0-80; meaning unconfirmed; 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 124 | OVFDerateEndPoint | Over-frequency derate end | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | no | medium (firmware: u16 `0x200089be`, default 5200 = 52.00 Hz, writes 5026-6700, above HR 115; no LCD field; 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 125 | SOCLowLimitForEPSDischg | Off-grid discharge cut-off SOC | % | 1 | 0 | yes | very high (HMI `Discharge Cut-off SOC` 1 % + 12000XP manual p.70 + Modbus PDF); range conflict (12000XP manual max 90 vs firmware 100) | yes | very high (LCD `Off-grid Cut-off(%)` 1 % + 18kPV manual p.48 + Modbus PDF; writes 0 up to HR 105) | HMI trace |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| Q2_QV (HR 121) | all | `BusVoltHighEE Q2_QV`, unit `0.1V %`, 4500-5500, no description (protocol p.21) | no field; getter `reads=[]` | not mentioned | low |
-| OVFDerateEndPoint (HR 124) | all | 0.01 Hz, 5000-5200 (p.21) | no field; getter `reads=[]` | not mentioned | low |
-| SOCLowLimitForEPSDischg (HR 125) | name | `SOCLowLimitForEPSDischg`, SOC low limit for EPS discharge (p.21) | `Discharge Cut-off SOC :` Settings › DisCharge p1/3 row 4 (Use SOC) | `Discharge Cut-off SOC` — off-grid stop SOC, should be ≤ on-grid cut-off (p.70 §16.4) | very high |
+| Q2_QV (HR 121) | all | `BusVoltHighEE Q2_QV`, unit `0.1V %`, 4500-5500, no description (Modbus PDF p.21) | no field; getter `reads=[]` | not mentioned | low |
+| OVFDerateEndPoint (HR 124) | all | 0.01 Hz, 5000-5200 (Modbus PDF p.21) | no field; getter `reads=[]` | not mentioned | low |
+| SOCLowLimitForEPSDischg (HR 125) | name | `SOCLowLimitForEPSDischg`, SOC low limit for EPS discharge (Modbus PDF p.21) | `Discharge Cut-off SOC :` Settings › DisCharge p1/3 row 4 (Use SOC) | `Discharge Cut-off SOC` — off-grid stop SOC, should be ≤ on-grid cut-off (12000XP manual p.70 §16.4) | very high |
 |  | unit / scale | % | integer % (seed 12 → `12%`) | % | very high |
-|  | range | `0-EOD` | editor `sub_08009e00`: min 0, max `min(HR 105, HR 164, 100)`; Modbus write (`sub_0801f596` @0x08020eba) identical | 0-90 % | high on the rule (PDF "≤ EOD" and manual "≤ on-grid" both match firmware); conflict on the absolute max (manual 90 vs firmware 100) and the extra `≤ HR 164` bound appears in no document |
+|  | range | `0-EOD` | editor `sub_08009e00`: min 0, max `min(HR 105, HR 164, 100)`; Modbus write (`sub_0801f596` @0x08020eba) identical | 0-90 % (12000XP manual p.70) | high on the rule (Modbus PDF "≤ EOD" and 12000XP manual "≤ on-grid" both match firmware); conflict on the absolute max (12000XP manual 90 vs firmware 100) and the extra `≤ HR 164` bound appears in no document |
 |  | default | — | 15 % (unseeded render; getter boot 15) | not stated | medium |
 
 ### Trace evidence
@@ -69,11 +69,12 @@ battery discharge stops. Only **HR 125** is implemented on the 07 image.
 - **Served here:** these registers read 0 on the 12000XP image, but the 18kPV serves them.
 - **HR 125's write limit** is 0-10 with the defaults loaded, so the off-grid cut-off may not exceed the on-grid one (HR 105, default 10).
 - **HR 124** must lie above the derate start (HR 115).
+- **18kPV manual:** p.48 (Discharge Setting) describes `Off-grid Cut-off (%)` as the SOC at which discharge stops off-grid, and the 18kPV manual p.48 figure shows the field next to `On-grid Cut-off(%)`. LCD + 18kPV manual + Modbus PDF: HR 125 is **very high**. HR 121 and HR 124 have no mention (searched: Q(V), reactive, bus voltage, over-frequency, derate) and no `51xx` settings VP reads `0x200089a6` or `0x200089be`, so they stay low / medium.
 
 ### Terminology / discrepancies
 
-- PDF "SOC low limit for **EPS** discharge" vs HMI/manual "**Discharge Cut-off** SOC" (off-grid) — same setting. Its volt sibling `Discharge Cut-off Volt` is HR 100 `CutVoltForDischg` (seeded `0x2000c8de = 431` → `43.1V`).
-- The manual's resume behaviour for this cut-off ("force charge 3 %, restore after 5 %") corresponds on the 07 image to the HMI `Recovery Threshold SOC` (served by HR 253, default 10 %), see [HR162_165](HR162_165-BatLow-discharge-cutoff.md).
+- Modbus PDF "SOC low limit for **EPS** discharge" vs 12000XP HMI/manual "**Discharge Cut-off** SOC" and 18kPV LCD/manual "**Off-grid Cut-off(%)**" — same setting. Its volt sibling `Discharge Cut-off Volt` is HR 100 `CutVoltForDischg` (seeded `0x2000c8de = 431` → `43.1V`).
+- The 12000XP manual's resume behaviour for this cut-off ("force charge 3 %, restore after 5 %") corresponds on the 07 image to the HMI `Recovery Threshold SOC` (served by HR 253, default 10 %), see [HR162_165](HR162_165-BatLow-discharge-cutoff.md).
 
 ## Test coverage
 

@@ -1,13 +1,13 @@
-# HR 199-255 — registers served past the protocol PDF (12000XP extensions)
+# HR 199-255 — registers served past the Modbus PDF (12000XP extensions)
 
 > **Dongle Modbus**, holding register (func `0x03`/`0x06`). Authoritative. See the [index](registers.md).
 
-The EG4 protocol PDF's holding table ends at **HR 198**. The ceaa-07xx holding
+The Modbus PDF's holding table ends at **HR 198**. The ceaa-07xx holding
 getter (`sub_0801d48c`) nevertheless serves real RAM for **26 registers in 199-255**;
 the other 31 return a constant 0 (`reads=[]`). Most of the live ones are the
 12000XP's own Settings-menu features (Smart Load, AC Couple, System Charge limit,
 PV-charge-first stop, generator quick-charge / cool-down, discharge recovery
-threshold, fans 3-5). Names below are **ours** (from the HMI labels) — the PDF has
+threshold, fans 3-5). Names below are **ours** (from the HMI labels) — the Modbus PDF has
 none. This is the "appended 07-new block" noted in [`docs/39`](../../39-parity-roadmap.md) (#6).
 
 | reg | our name | unit | 07 boot | RAM (bits) | HMI field (Settings › tab › page) |
@@ -48,11 +48,11 @@ Encoding, HMI editor bounds, boot default/sanitizer and what the fan task does w
 bytes are in [HR176_180](HR176_180-power-caps-fans-FunctionEn2.md#field-layout).
 **Fan3 (HR 246 low byte) is stored and served but has no effect on the 12000XP:** the
 HMI never draws it, and the fan task `sub_080172d0` reads only Fan1/2/4/5. That matches
-the four fan PWM channels (TIM1 CH1-4), and the manual's Other-tab figure, which shows
+the four fan PWM channels (TIM1 CH1-4), and the 12000XP manual's Other-tab figure, which shows
 Fan1, Fan2, Fan4 and Fan5 only (Fig 14.27, printed p.59).
 
-**Recovery Threshold** is the discharge-resume margin above the cut-off (manual:
-"forced charge +2 V / +5 %"); it is distinct from the PDF's HR 163/165
+**Recovery Threshold** is the discharge-resume margin above the cut-off (12000XP manual
+p.58/p.70: forced charge +2 V, resume after +5 %); it is distinct from the Modbus PDF's HR 163/165
 `BatLowBack*` (which read 0 and reject writes, [`HR162_165`](HR162_165-BatLow-discharge-cutoff.md)).
 
 ## HMI Settings fields with no holding register
@@ -82,83 +82,85 @@ AC Couple Start SOC 0 … min(End, 101); Start PV Power 0-25.5 kW; Gen Cool Time
 ## Provenance & confidence
 
 > Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
-> The PDF is silent on every register here, so the best possible rating is **high**
-> (HMI trace + manual). Where the manual is also silent the rating is **medium**.
+> The Modbus PDF is silent on every register here, so the best possible rating is **high**
+> (HMI/LCD trace + the model's own manual). Where the manual is also silent the rating is **medium**;
+> on the 18kPV, a register with no LCD field and no 18kPV manual entry is **low** (firmware trace only).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 201 | PVChgFirstStopVolt | PV-charge-first stop voltage | V | 0.1 | 1 | no | medium (HMI render; manual + PDF silent) | no | medium (LCD-traced `Stop charge first Volt(V)`, 0.1 V; writes 480-590; no PDF row, and the 18kPV manual doesn't describe it) | HMI trace |
-| HR 202 | ForcedDischgStopVolt | Forced-discharge stop voltage (18kPV) | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD discharge page `Stop discharge Volt(V)` + 18kPV manual p.58 forced-discharge "Stop Discharge Volt"; writes 400-560) | 18kPV HMI trace + manual |
-| HR 203 | GridRegulation | Grid regulation / safety standard (18kPV) | enum | — | — | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Grid regulation` drop-down, 32 values from 0 `UL1741&IEEE1547` to 31 `Regulation6`; 18kPV manual p.31; **writes are gated by HR 1 bit 3**: set → only the US standards 0, 1, 2, 5, 6; clear → 3, 4, 7-31) | 18kPV HMI trace + manual |
-| HR 204 | BatCapacityMirror | battery capacity (mirror of HR 147) | Ah | 1 | 0 | no | medium (firmware trace: same RAM as HR 147) | yes | high (LCD `Lead capacity(Ah)` + 18kPV manual p.50 lead-acid capacity; writes 50-5000; doesn't mirror HR 147 here, which isn't served) | firmware trace |
-| HR 205 | GridType | Grid type (18kPV) | enum | — | — | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD Basic › `Grid type`: 0 240V/120V, 1 208V/120V, 2 240V, 3 230V, 4 200V/100V; 18kPV manual p.31; **writes gated by HR 1 bit 3**: set → 0-1 (split phase), clear → 3-4; 2 is never accepted) | 18kPV HMI trace + manual |
-| HR 206 | PeakShavingPower1 | Grid peak-shaving power 1 (18kPV) | kW | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Power1(kW)` + 18kPV manual p.55 "Grid Peak-Shaving Power(kW)"; **writes need peak-shaving enabled (HR 179 bit 7)**, then 0-255) | 18kPV HMI trace + manual |
-| HR 207 | PeakShavingStartSOC1 | Peak-shaving start SOC 1 (18kPV) | % | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Start SOC1(%)` + 18kPV manual p.55; writes 11-100) | 18kPV HMI trace + manual |
-| HR 208 | PeakShavingStartVolt1 | Peak-shaving start voltage 1 (18kPV) | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Start Volt1(V)` + 18kPV manual p.55; writes 401-590) | 18kPV HMI trace + manual |
-| HR 209 | PeakShavingT1Start | Peak-shaving window 1 start (lo hour, hi minute) (18kPV) | hh:mm | — | — | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Time1` start + 18kPV manual p.55 "T1/T2 Start"; hour ≤ 23, minute ≤ 59) | 18kPV HMI trace + manual |
-| HR 210 | PeakShavingT1End | Peak-shaving window 1 end (lo hour, hi minute) (18kPV) | hh:mm | — | — | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Time1` end + 18kPV manual p.55 "T1/T2 End") | 18kPV HMI trace + manual |
-| HR 211 | PeakShavingT2Start | Peak-shaving window 2 start (lo hour, hi minute) (18kPV) | hh:mm | — | — | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Time2` start + 18kPV manual p.55) | 18kPV HMI trace + manual |
-| HR 212 | PeakShavingT2End | Peak-shaving window 2 end (lo hour, hi minute) (18kPV) | hh:mm | — | — | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Time2` end + 18kPV manual p.55) | 18kPV HMI trace + manual |
-| HR 213 | SmartLoadStartVolt | Smart load start voltage | V | 0.1 | 1 | yes | high | no | medium (LCD-traced `Smart load start Volt(V)`, 0.1 V; writes 500-590; no PDF row, and the 18kPV manual doesn't describe it) | HMI trace |
-| HR 214 | SmartLoadEndVolt | Smart load end voltage | V | 0.1 | 1 | yes | high | no | medium (LCD-traced `Smart load end Volt(V)`, 0.1 V; writes 400-520; no PDF row, and the 18kPV manual doesn't describe it) | HMI trace |
-| HR 215 | SmartLoadStartSOC | Smart load start SOC | % | 1 | 0 | yes | high (drawer trace + unseeded screen shows the getter's boot value = manual default; not seeded) | no | medium (LCD-traced `Smart load start SOC(%)`; writes 65-100; no PDF row, and the 18kPV manual doesn't describe it) | HMI trace |
-| HR 216 | SmartLoadEndSOC | Smart load end SOC | % | 1 | 0 | yes | high (drawer trace + unseeded screen shows the getter's boot value = manual default; not seeded) | no | medium (LCD-traced `Smart load end SOC(%)`; writes 0-85; no PDF row, and the 18kPV manual doesn't describe it) | HMI trace |
-| HR 217 | SmartLoadStartPVPower | Smart load start PV power | kW | 0.1 | 1 | yes | high | no | medium (LCD-traced `Start PV power (kW)`, 0.1 kW; writes 0-255; no PDF row, and the 18kPV manual doesn't describe it) | HMI trace |
-| HR 218 | PeakShavingStartSOC2 | Peak-shaving start SOC 2 (18kPV) | % | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Start SOC2(%)` + 18kPV manual p.55; writes 11-100) | 18kPV HMI trace + manual |
-| HR 219 | PeakShavingStartVolt2 | Peak-shaving start voltage 2 (18kPV) | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Start Volt2(V)` + 18kPV manual p.55; writes 401-590) | 18kPV HMI trace + manual |
-| HR 220 | ACCoupleStartSOC | AC couple start SOC | % | 1 | 0 | yes | high (drawer trace + unseeded screen shows the getter's boot value = manual default; not seeded) | yes | high (LCD AC-couple `Start SOC(%)`, writes 0-100; 18kPV manual p.29 describes AC-couple start/end SOC and voltage) | HMI trace |
-| HR 221 | ACCoupleEndSOC | AC couple end SOC | % | 1 | 0 | yes | high (drawer trace + unseeded screen shows the getter's boot value = manual default; not seeded) | yes | high (LCD AC-couple `End SOC(%)`, default 255, writes 101-255; 18kPV manual p.29 describes AC-couple start/end SOC and voltage) | HMI trace |
-| HR 222 | ACCoupleStartVolt | AC couple start voltage | V | 0.1 | 1 | yes | high | yes | high (LCD AC-couple `Start Volt(V)`, 0.1 V, writes 400-595; 18kPV manual p.29 describes AC-couple start/end SOC and voltage) | HMI trace |
-| HR 223 | ACCoupleEndVolt | AC couple end voltage | V | 0.1 | 1 | yes | high | yes | high (LCD AC-couple `End Volt(V)`, 0.1 V, writes 615-800; 18kPV manual p.29 describes AC-couple start/end SOC and voltage) | HMI trace |
+| HR 201 | PVChgFirstStopVolt | PV-charge-first stop voltage | V | 0.1 | 1 | no | medium (HMI `PVChg First Stop Volt:` render only; 12000XP manual silent, no Modbus PDF row past HR 198) | yes | high (LCD Charge › Charge first (PV) `Stop charge first Volt(V)`, 0.1 V + 18kPV manual p.48 "Stop PV Charge Priority Volt(V)", same label in its p.48 figure; writes 480-590; no Modbus PDF row past HR 198) | HMI trace |
+| HR 202 | ForcedDischgStopVolt | Forced-discharge stop voltage (18kPV) | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD Discharge › Forced discharge `Stop discharge Volt(V)` + 18kPV manual p.48 figure and p.58 forced-discharge "Stop Discharge Volt"; writes 400-560) | HMI trace |
+| HR 203 | GridRegulation | Grid regulation / safety standard (18kPV) | enum | — | — | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Grid regulation` drop-down, 32 values from 0 `UL1741&IEEE1547` to 31 `Regulation6`; 18kPV manual p.31; **writes are gated by HR 1 bit 3**: set → only the US standards 0, 1, 2, 5, 6; clear → 3, 4, 7-31) | HMI trace |
+| HR 204 | BatCapacityMirror | battery capacity (mirror of HR 147) | Ah | 1 | 0 | yes | high (name: same RAM `0x2000c8cc` as HR 147, which HMI `Lead-acid Capacity` writes and Data › Battery `BatCapacity` renders + 12000XP manual p.66 "Lead-acid Capacity"; unit Ah medium, as for HR 147: 12000XP manual gives none; no Modbus PDF row past HR 198) | yes | high (LCD `Lead capacity(Ah)` + 18kPV manual p.50 lead-acid capacity, same label in its p.50 figure; writes 50-5000; doesn't mirror HR 147 here, which isn't served) | HMI trace |
+| HR 205 | GridType | Grid type (18kPV) | enum | — | — | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD Advanced › `Grid type`: 0 240V/120V, 1 208V/120V, 2 240V, 3 230V, 4 200V/100V; 18kPV manual p.31; **writes gated by HR 1 bit 3**: set → 0-1 (split phase), clear → 3-4; 2 is never accepted) | HMI trace |
+| HR 206 | PeakShavingPower1 | Grid peak-shaving power 1 (18kPV) | kW | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Power1(kW)` + 18kPV manual p.55 "Grid Peak-Shaving Power(kW)"; **writes need peak-shaving enabled (HR 179 bit 7)**, then 0-255) | HMI trace |
+| HR 207 | PeakShavingStartSOC1 | Peak-shaving start SOC 1 (18kPV) | % | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Start SOC1(%)` + 18kPV manual p.55; writes 11-100) | HMI trace |
+| HR 208 | PeakShavingStartVolt1 | Peak-shaving start voltage 1 (18kPV) | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Start Volt1(V)` + 18kPV manual p.55; writes 401-590) | HMI trace |
+| HR 209 | PeakShavingT1Start | Peak-shaving window 1 start (lo hour, hi minute) (18kPV) | hh:mm | — | — | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Time1` start + 18kPV manual p.55 "T1/T2 Start"; hour ≤ 23, minute ≤ 59) | HMI trace |
+| HR 210 | PeakShavingT1End | Peak-shaving window 1 end (lo hour, hi minute) (18kPV) | hh:mm | — | — | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Time1` end + 18kPV manual p.55 "T1/T2 End") | HMI trace |
+| HR 211 | PeakShavingT2Start | Peak-shaving window 2 start (lo hour, hi minute) (18kPV) | hh:mm | — | — | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Time2` start + 18kPV manual p.55) | HMI trace |
+| HR 212 | PeakShavingT2End | Peak-shaving window 2 end (lo hour, hi minute) (18kPV) | hh:mm | — | — | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Time2` end + 18kPV manual p.55) | HMI trace |
+| HR 213 | SmartLoadStartVolt | Smart load start voltage | V | 0.1 | 1 | yes | high (HMI `Smart Load Start Volt:` 0.1 V + 12000XP manual p.58/p.71; Modbus PDF silent) | yes | high (LCD Discharge › Smart load `Smart load start Volt(V)`, 0.1 V; writes 500-590 + 18kPV manual p.49 Discharge-page figure, same label and unit; manual text silent; no Modbus PDF row past HR 198) | HMI trace |
+| HR 214 | SmartLoadEndVolt | Smart load end voltage | V | 0.1 | 1 | yes | high (HMI `Smart Load End Volt:` 0.1 V + 12000XP manual p.58/p.71; Modbus PDF silent) | yes | high (LCD Discharge › Smart load `Smart load end Volt(V)`, 0.1 V; writes 400-520 + 18kPV manual p.49 Discharge-page figure, same label and unit; manual text silent; no Modbus PDF row past HR 198) | HMI trace |
+| HR 215 | SmartLoadStartSOC | Smart load start SOC | % | 1 | 0 | yes | high (drawer trace + unseeded screen shows the getter's boot value = 12000XP manual default p.58; not seeded; Modbus PDF silent) | yes | high (LCD Discharge › Smart load `Smart load start SOC(%)`; writes 65-100 + 18kPV manual p.49 Discharge-page figure, same label and unit; manual text silent; no Modbus PDF row past HR 198) | HMI trace |
+| HR 216 | SmartLoadEndSOC | Smart load end SOC | % | 1 | 0 | yes | high (drawer trace + unseeded screen shows the getter's boot value = 12000XP manual default p.58; not seeded; Modbus PDF silent) | yes | high (LCD Discharge › Smart load `Smart load end SOC(%)`; writes 0-85 + 18kPV manual p.49 Discharge-page figure, same label and unit; manual text silent; no Modbus PDF row past HR 198) | HMI trace |
+| HR 217 | SmartLoadStartPVPower | Smart load start PV power | kW | 0.1 | 1 | yes | high (HMI `Start PV Power:` 0.1 kW + 12000XP manual p.58/p.71; Modbus PDF silent) | yes | high (LCD Discharge › Smart load `Start PV power (kW)`, 0.1 kW; writes 0-255 + 18kPV manual p.49 Discharge-page figure, same label and unit; manual text silent; no Modbus PDF row past HR 198) | HMI trace |
+| HR 218 | PeakShavingStartSOC2 | Peak-shaving start SOC 2 (18kPV) | % | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Start SOC2(%)` + 18kPV manual p.55; writes 11-100) | HMI trace |
+| HR 219 | PeakShavingStartVolt2 | Peak-shaving start voltage 2 (18kPV) | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Start Volt2(V)` + 18kPV manual p.55; writes 401-590) | HMI trace |
+| HR 220 | ACCoupleStartSOC | AC couple start SOC | % | 1 | 0 | yes | high (drawer trace + unseeded screen shows the getter's boot value = 12000XP manual default p.59; not seeded; Modbus PDF silent) | yes | high (LCD AC-couple `Start SOC(%)`, writes 0-100; 18kPV manual p.29 describes AC-couple start/end SOC and voltage, p.49 figure shows the fields) | HMI trace |
+| HR 221 | ACCoupleEndSOC | AC couple end SOC | % | 1 | 0 | yes | high (drawer trace + unseeded screen shows the getter's boot value = 12000XP manual default p.59; not seeded; Modbus PDF silent) | yes | high (LCD AC-couple `End SOC(%)`, default 255, writes 101-255; 18kPV manual p.29 describes AC-couple start/end SOC and voltage, p.49 figure shows the fields) | HMI trace |
+| HR 222 | ACCoupleStartVolt | AC couple start voltage | V | 0.1 | 1 | yes | high (HMI `AC Couple Start Volt:` 0.1 V + 12000XP manual p.59/p.70; Modbus PDF silent) | yes | high (LCD AC-couple `Start Volt(V)`, 0.1 V, writes 400-595; 18kPV manual p.29 describes AC-couple start/end SOC and voltage, p.49 figure shows the fields) | HMI trace |
+| HR 223 | ACCoupleEndVolt | AC couple end voltage | V | 0.1 | 1 | yes | high (HMI `AC Couple End Volt:` 0.1 V + 12000XP manual p.59/p.70; Modbus PDF silent) | yes | high (LCD AC-couple `End Volt(V)`, 0.1 V, writes 615-800; 18kPV manual p.29 describes AC-couple start/end SOC and voltage, p.49 figure shows the fields) | HMI trace |
 | HR 224 | (unknown) | runtime word `0x2000d0ea` | — | 1 | 0 | no | low (firmware trace only, meaning unknown) | no | low (served from `0x20009958`; writes refused) | firmware trace |
 | HR 225 | (unknown) | settings word `+0x2c` | — | 1 | 0 | no | low (firmware trace only, meaning unknown) | no | low (stored as u16 `0x200089fe`, any word; no LCD field) | firmware trace |
-| HR 226 b2 | GridCTConnection | Grid CT connection | bool | — | — | no | medium (HMI render; manual + PDF silent) | no | low (stored in `0x200089e2`; no LCD field) | HMI trace |
-| HR 226 b3 | RunWithoutGrid | Run without grid (18kPV) | bool | — | — | no | low (not in the 12000XP trace) | no | medium (LCD Basic › `Run without grid` checkbox, bit traced to `5110` bit 12; not in the PDF or the manual) | 18kPV HMI trace |
-| HR 226 b4 | NPEConnectInner | N-PE connect (inner) | bool | — | — | yes | high | no | low (stored in `0x200089e2`; no LCD field) | HMI trace |
-| HR 226 b15 | GenQuickChargeStart | Generator quick charge start | bool | — | — | no | medium (HMI render; manual silent) | no | low (stored in `0x200089e2`; no LCD field) | HMI trace |
-| HR 227 | SystemChargeSOCLimit | System charge SOC limit | % | 1 | 0 | no | medium (HMI render; manual + PDF silent) | no | medium (firmware: byte `0x20008a4e`, default 101, writes 10-255; no LCD field) | HMI trace |
-| HR 228 | SystemChargeVoltLimit | System charge voltage limit | V | 0.1 | 1 | no | medium (HMI render; manual + PDF silent) | no | medium (firmware: u16 `0x20008a4c`, default 595, writes 400-595; no LCD field) | HMI trace |
+| HR 226 b2 | GridCTConnection | Grid CT connection | bool | — | — | no | medium (HMI `Grid CT Connection:` render only; 12000XP manual silent — its Application tab and §16.2 have no Hybrid page) | no | low (stored in `0x200089e2`; no LCD field) | firmware trace |
+| HR 226 b3 | RunWithoutGrid | Run without grid (18kPV) | bool | — | — | no | low (not in the 12000XP trace) | yes | high (LCD Advanced (p19) `Run without grid` checkbox, bit traced to `5110` bit 12 + 18kPV manual p.50 Advanced-page figure shows the same checkbox; manual text doesn't define it; Modbus PDF silent) | HMI trace |
+| HR 226 b4 | NPEConnectInner | N-PE connect (inner) | bool | — | — | yes | high (HMI `N-PE Connect (Inner):` + 12000XP manual p.54 / p.67; Modbus PDF silent) | no | low (stored in `0x200089e2`; no LCD field) | HMI trace |
+| HR 226 b15 | GenQuickChargeStart | Generator quick charge start | bool | — | — | no | medium (HMI `Gen Quick Charge Start:` render only; 12000XP manual silent, incl. Fig 14.24 and §16.3) | no | low (stored in `0x200089e2`; no LCD field) | firmware trace |
+| HR 227 | SystemChargeSOCLimit | System charge SOC limit | % | 1 | 0 | no | medium (HMI `System Charge SOC Limit:` render only; 12000XP manual silent, incl. Fig 14.22 and §16.3) | no | low (firmware only: byte `0x20008a4e`, default 101, writes 10-255; no LCD field, 18kPV manual silent) | firmware trace |
+| HR 228 | SystemChargeVoltLimit | System charge voltage limit | V | 0.1 | 1 | no | medium (HMI `System Charge Volt Limit:` render only; 12000XP manual silent, incl. Fig 14.22 and §16.3) | no | low (firmware only: u16 `0x20008a4c`, default 595, writes 400-595; no LCD field, 18kPV manual silent) | firmware trace |
 | HR 229 | (unknown) | settings word `+0x84` | — | 1 | 0 | no | low (firmware trace only; boot 360) | no | low (not served: reads constant 0, writes refused) | firmware trace |
-| HR 232 | PeakShavingPower2 | Grid peak-shaving power 2 (18kPV) | kW | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Power2(kW)` + 18kPV manual p.55 "Grid Peak-Shaving Power2(kW)"; **writes need HR 179 bit 7**, then 0-255) | 18kPV HMI trace + manual |
+| HR 232 | PeakShavingPower2 | Grid peak-shaving power 2 (18kPV) | kW | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Power2(kW)` + 18kPV manual p.55 "Grid Peak-Shaving Power2(kW)"; **writes need HR 179 bit 7**, then 0-255) | HMI trace |
 | HR 234 | (unknown) | runtime word `0x2000d178` | — | 1 | 0 | no | low (firmware trace only) | no | low (served from `0x20008a52`; writes refused) | firmware trace |
-| HR 237 | GenCoolTime | Generator cool-down time | min | 0.1 | 1 | no | medium (HMI render; manual silent) | no | medium (firmware: byte `0x20008a4f`, default 4, writes 1-255; no LCD field) | HMI trace |
-| HR 246 lo b0 | Fan3Slope | Fan 3 slope enable | bool | — | — | no | medium (firmware trace + manual text "Fan1 – Fan5"; on no HMI page by fixed layout, absent from Fig 14.27, not read by the fan task — stored and served only) | no | low (not served: reads constant 0, writes refused) | firmware trace |
+| HR 237 | GenCoolTime | Generator cool-down time | min | 0.1 | 1 | no | medium (HMI `Gen Cool Time:` render only; 12000XP manual silent, incl. Fig 14.24 and §16.3) | no | low (firmware only: byte `0x20008a4f`, default 4, writes 1-255; no LCD field, 18kPV manual silent) | firmware trace |
+| HR 246 lo b0 | Fan3Slope | Fan 3 slope enable | bool | — | — | no | medium (firmware trace + 12000XP manual text "Fan1 – Fan5", p.59; on no HMI page by fixed layout, absent from 12000XP manual Fig 14.27, not read by the fan task — stored and served only) | no | low (not served: reads constant 0, writes refused) | firmware trace |
 | HR 246 lo b1-7 | Fan3MaxSpeed | Fan 3 max speed | % | 1 | 0 | no | medium (same; write range 10-100 probed) | no | low (not served: reads constant 0, writes refused) | firmware trace |
-| HR 246 hi b0 | Fan4Slope | Fan 4 slope enable | bool | — | — | yes | high (seeded render + manual Fig 14.27 row; PDF silent) | no | low (not served: reads constant 0, writes refused) | HMI trace |
-| HR 246 hi b1-7 | Fan4MaxSpeed | Fan 4 max speed | % | 1 | 0 | yes | high (seeded render + manual Fig 14.27; write range 10-100 = manual p.71; PDF silent) | no | low (not served: reads constant 0, writes refused) | HMI trace |
-| HR 247 b0 | Fan5Slope | Fan 5 slope enable | bool | — | — | yes | high (seeded render + manual Fig 14.27 row; PDF silent) | no | low (not served: reads constant 0, writes refused) | HMI trace |
-| HR 247 b1-7 | Fan5MaxSpeed | Fan 5 max speed | % | 1 | 0 | yes | high (seeded render + manual Fig 14.27; write range 10-100 = manual p.71; HR 247 bits 8-15 ignored on write; PDF silent) | no | low (not served: reads constant 0, writes refused) | HMI trace |
-| HR 253 | RecoveryThresholdSOC | Discharge recovery threshold SOC | % | 1 | 0 | no | medium (drawer trace + unseeded screen `10%` = getter boot 10; manual silent on the field) | no | low (not served: reads constant 0, writes refused) | HMI trace |
-| HR 254 | RecoveryThresholdVolt | Discharge recovery threshold voltage | V | 0.1 | 1 | no | medium (HMI render; manual names only the +2 V behaviour, not the field) | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 246 hi b0 | Fan4Slope | Fan 4 slope enable | bool | — | — | yes | high (seeded render + 12000XP manual Fig 14.27 row; Modbus PDF silent) | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 246 hi b1-7 | Fan4MaxSpeed | Fan 4 max speed | % | 1 | 0 | yes | high (seeded render + 12000XP manual Fig 14.27; write range 10-100 = 12000XP manual p.71; Modbus PDF silent) | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 247 b0 | Fan5Slope | Fan 5 slope enable | bool | — | — | yes | high (seeded render + 12000XP manual Fig 14.27 row; Modbus PDF silent) | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 247 b1-7 | Fan5MaxSpeed | Fan 5 max speed | % | 1 | 0 | yes | high (seeded render + 12000XP manual Fig 14.27; write range 10-100 = 12000XP manual p.71; HR 247 bits 8-15 ignored on write; Modbus PDF silent) | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 253 | RecoveryThresholdSOC | Discharge recovery threshold SOC | % | 1 | 0 | no | medium (drawer trace + unseeded screen `10%` = getter boot 10; 12000XP manual silent on the field, and its resume behaviour (+5 %, p.70) doesn't match the boot 10 %) | no | low (not served: reads constant 0, writes refused) | firmware trace |
+| HR 254 | RecoveryThresholdVolt | Discharge recovery threshold voltage | V | 0.1 | 1 | no | medium (HMI render only; 12000XP manual names only a +2 V resume behaviour (p.58, p.70), not the field, and boot is 3.0 V) | no | low (not served: reads constant 0, writes refused) | firmware trace |
 | HR 255 | (unknown) | runtime byte `0x2000d190` | — | 1 | 0 | no | low (firmware trace only) | no | low (not served: reads constant 0, writes refused) | firmware trace |
 | other 199-252 | — | not served | — | — | — | no | low (reads constant 0 on ceaa-07xx) | — | — | firmware trace |
 
 ### Per-source detail
 
-PDF column: the protocol PDF stops at HR 198 (protocol p.26) for every row.
+Modbus PDF column omitted: the Modbus PDF stops at HR 198 (Modbus PDF p.26) for every row.
 
 | field | attribute | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|
-| HR 201 | name / unit | `PVChg First Stop Volt:` Application p2/4; 0.1 V, 1 dp (`56.7V` from 567; boot `59.5V`) | not described (the manual's Application tab has no AC First / PVChg page) | medium |
+| HR 201 | name / unit | `PVChg First Stop Volt:` Application p2/4; 0.1 V, 1 dp (`56.7V` from 567; boot `59.5V`) | not described (the 12000XP manual's Application tab p.54 shows only AC First on p2; Fig 14.20 has no PVChg rows; §16.2 silent) | medium |
+| HR 204 | name / unit | no row of its own: same RAM `0x2000c8cc` as HR 147, whose `Lead-acid Capacity:` (Common p1, lead-acid) writes it and `BatCapacity` (Data › Battery p2) renders it, see [HR147_148](HR147_148-battery-capacity.md#trace-evidence) | "Lead-acid Capacity" (§16.1, p.66); no unit given | high (name); medium (unit) |
 | HR 213/214 | name / unit / default | `Smart Load Start Volt:` / `Smart Load End Volt:` DisCharge p2 (Volt mode); 0.1 V, 1 dp (`53.1V`/`49.7V`) | "Smart Load Start Volt" 54 V / "End Volt" 48 V (p.58, Fig 14.25; p.71) — = boot 540/480 | high |
 | HR 215/216 | name / unit / default | `Smart Load Start SOC:` / `End SOC:` DisCharge p2 (SOC mode); 1 % (boot screen `90%`/`60%`) | 90 % / 60 % (p.58; p.71) | high (not seeded) |
 | HR 217 | name / unit | `Start PV Power:` DisCharge p2; 0.1 kW, 1 dp (boot raw 5 → `0.5kW`) | "Start PV Power" 0.5 kW (p.58; p.71) | high |
 | HR 220/221 | name / unit / default | `AC Couple Start SOC:` / `End SOC:` DisCharge p3 (SOC mode); 1 % (boot screen `50%`/`90%`) | 50 % / 90 % (p.59; p.70-71) | high (not seeded) |
 | HR 222/223 | name / unit / default | `AC Couple Start Volt:` / `End Volt:` DisCharge p3 (Volt mode); 0.1 V (`50.5V`/`54.5V`) | 50.0 V / 54.0 V (p.59; p.70-71) — = boot 500/540 | high |
-| HR 226 b2 | name | `Grid CT Connection:` Application p3 (✓ when seeded; checking it reveals `CT Sample Ratio` and `CT Direction Reversed` rows) | not described | medium |
+| HR 226 b2 | name | `Grid CT Connection:` Application p3 (✓ when seeded; checking it reveals `CT Sample Ratio` and `CT Direction Reversed` rows) | not described (Application tab has only 3 pages, no Hybrid page; §16.2 silent) | medium |
 | HR 226 b4 | name | `N-PE Connect (Inner):` Application p1 (✓ when seeded) | N-PE connect on the Application tab (p.54) | high |
-| HR 226 b15 | name | `Gen Quick Charge Start:` Charge p3 (✓ when `0x2000d192 = 1`) | not described | medium |
-| HR 227 | name / unit | `System Charge SOC Limit:` Charge p1; 1 % (`87%`; boot `101%`) | not described | medium |
-| HR 228 | name / unit | `System Charge Volt Limit:` Charge p1; 0.1 V (`57.3V`; boot `59.5V`) | not described | medium |
-| HR 237 | name / unit | `Gen Cool Time:` Charge p3; 0.1 min, 1 dp (`4.2Min` from 42) | not described | medium |
+| HR 226 b15 | name | `Gen Quick Charge Start:` Charge p3 (✓ when `0x2000d192 = 1`) | not described (Charge p3 text and Fig 14.24 p.57 end at Max. Gen Input Power; §16.3 p.69 lists Generator Boost only) | medium |
+| HR 227 | name / unit | `System Charge SOC Limit:` Charge p1; 1 % (`87%`; boot `101%`) | not described (Charge p1 text and Fig 14.22 p.55 show only the current limit and lead-acid voltages; §16.3 Fig 16.3 p.68 silent) | medium |
+| HR 228 | name / unit | `System Charge Volt Limit:` Charge p1; 0.1 V (`57.3V`; boot `59.5V`) | not described (as HR 227) | medium |
+| HR 237 | name / unit | `Gen Cool Time:` Charge p3; 0.1 min, 1 dp (`4.2Min` from 42) | not described (as HR 226 b15; searched cool, cool-down) | medium |
 | HR 246 hi / 247 (Fan4, Fan5) | name / encoding | `Fan4 Slope:` / `Fan4 Max Speed:` (Other row 4), `Fan5 …` (row 5); seeded `0x58` → `Fan4 ☐ 44%`, `0x6f` → `Fan5 ✓ 55%` (also earlier `(33<<1)|1` → ✓ 33 %, `(22<<1)` → ☐ 22 %) | Fig 14.27 "Other Tab" (printed p.59) shows these rows by name; text "Fan1 – Fan5 Slope / Max Speed" (p.59); §16.5 "Fan 1 – 5 Max Speed", 10-100 % (p.71) | high |
 |  | range | Modbus write 10-100 % per byte, slope free (probed); HMI editor 10-100 %, step 5 (drawer args, same `sub_08006a38` call as Fan1) | 10-100 % (p.71); 0-100 % (p.59) | high for 10-100 (= p.71) |
-| HR 246 lo (Fan3) | name / encoding | field-table entries 23/24 `Fan3 Max Speed:` / `Fan3 Slope:` with working drawers/editors (`sub_08008394`/`sub_080083d8`, `0x2000c885`), but **no page draws them**: seeded `0x43` (✓ 33 %) appears on no Settings screen | named only inside the text range "Fan1 – Fan5" (p.59) and "Fan 1 – 5" (p.71); Fig 14.27 has no Fan3 row | medium (firmware trace + manual text; no traced HMI render is possible, and the manual figure omits it) |
+| HR 246 lo (Fan3) | name / encoding | field-table entries 23/24 `Fan3 Max Speed:` / `Fan3 Slope:` with working drawers/editors (`sub_08008394`/`sub_080083d8`, `0x2000c885`), but **no page draws them**: seeded `0x43` (✓ 33 %) appears on no Settings screen | named only inside the text range "Fan1 – Fan5" (p.59) and "Fan 1 – 5" (p.71); Fig 14.27 has no Fan3 row | medium (firmware trace + 12000XP manual text; no traced HMI render is possible, and the manual figure omits it) |
 |  | use | not read by the fan task `sub_080172d0`; only by the HR getter, default init, boot sanitizer and the unused drawers | — | — (stored, served, validated; no effect on this model) |
-| HR 253 | name / unit | `Recovery Threshold SOC:` DisCharge p1 (SOC mode); 1 % (boot `10%`) | resume after "+5 %" (p.70, Discharge Cut-off SOC) — behaviour, not the field | medium |
-| HR 254 | name / unit | `Recovery Threshold Volt:` DisCharge p1 (Volt mode); 0.1 V (`2.7V` from 27; boot 30 = 3.0 V) | "force charge +2 V" behaviour (p.58, p.70) | medium |
+| HR 253 | name / unit | `Recovery Threshold SOC:` DisCharge p1 (SOC mode); 1 % (boot `10%`) | resume after "+5 %" (p.70, Discharge Cut-off SOC) — behaviour, not the field, and 5 % ≠ boot 10 %; Fig 14.26 (p.58) and Fig 16.4 (p.70) have no Recovery row | medium |
+| HR 254 | name / unit | `Recovery Threshold Volt:` DisCharge p1 (Volt mode); 0.1 V (`2.7V` from 27; boot 30 = 3.0 V) | "force charge +2 V" behaviour (p.58, p.70) — not the field, and 2 V ≠ boot 3.0 V | medium |
 
 ### Trace evidence
 
@@ -178,26 +180,26 @@ PDF column: the protocol PDF stops at HR 198 (protocol p.26) for every row.
 
 > Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 199 256 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
 
-The PDF stops before most of this block. A row is rated "high" here only where the LCD trace and the 18kPV manual agree: AC couple (manual p.29) and lead-acid capacity (p.50). The LCD-only rows are "medium".
+The Modbus PDF stops at HR 198, before this whole block, so no 18kPV row here can be very high. A row is rated **high** where the LCD trace and the 18kPV manual agree. The manual's settings figures (18kPV manual pp.47-50) are pictures of these same LCD pages, so a field drawn in a figure with the same label counts as manual agreement even when the text skips it. This pass found the LCD pages for every LCD-traced row in those figures: Charge › Charge first (PV) (p.48 figure, HR 201), Discharge › Forced discharge (p.48 figure, HR 202), Discharge › Grid peak-shaving + Smart load (p.49 figure, HR 206-219, 232), Charge › AC couple (p.49 figure and p.29 text, HR 220-223), Advanced (p.50 figures, HR 203-205, HR 226 b3). Rows with no LCD field (HR 227, 228, 237) are **low** on the 18kPV: the firmware serves and range-checks them, but neither the LCD nor the 18kPV manual names them (searched: system charge, charge limit, cool, cool-down, quick charge).
 
 | reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
 |---|---|---|---|
-| HR 201 | u16 `0x20008a08` | `5170` | lead-acid page (p26, p33) `Stop charge first Volt(V)`, 2.1 |
-| HR 204 | u16 `0x20008992` | `510C` | p43-p45 `Lead capacity(Ah)`, s16 4.0 |
-| HR 213 / 214 | u16 `0x20008a2c` / `0x20008a2e` | `5117` / `5119` | smart-load page (p52, p53) `Smart load start/end Volt(V)`, 2.1 |
+| HR 201 | u16 `0x20008a08` | `5170` | Charge › Charge first (PV) (p26, p33) `Stop charge first Volt(V)`, 2.1 (the Lead-acid block is lower on the same page) |
+| HR 204 | u16 `0x20008992` | `510C` | Advanced (p43-p45) `Lead capacity(Ah)`, s16 4.0 |
+| HR 213 / 214 | u16 `0x20008a2c` / `0x20008a2e` | `5117` / `5119` | Discharge › Smart load (p52, p53) `Smart load start/end Volt(V)`, 2.1 |
 | HR 215 / 216 | bytes `0x20008a29` / `0x20008a2a` | `5118` hi / lo | `Smart load start/end SOC(%)`, 3.0 |
 | HR 217 | byte `0x20008a2b` | `5172` low byte | `Start PV power (kW)`, 2.1 |
-| HR 220 / 221 | bytes `0x20008a34` / `0x20008a35` | `5151` hi / lo | AC-couple page (p50, p51) `Start SOC(%)` / `End SOC(%)`, 3.0 |
+| HR 220 / 221 | bytes `0x20008a34` / `0x20008a35` | `5151` hi / lo | Charge › AC couple (p50, p51) `Start SOC(%)` / `End SOC(%)`, 3.0 |
 | HR 222 / 223 | u16 `0x20008a30` / `0x20008a32` | `514F` / `5150` | AC-couple `Start Volt(V)` / `End Volt(V)`, 2.1 |
 
-**18kPV-only registers.** They read 0 on the 12000XP image, and the 12000XP trace didn't name them. Their summary rows use our own field names, since the PDF has no rows for them. All are proven by the seeded trace:
+**18kPV-only registers.** They read 0 on the 12000XP image, and the 12000XP trace didn't name them. Their summary rows use our own field names, since the Modbus PDF has no rows for them. All are proven by the seeded trace:
 
 | reg | RAM | VP | LCD | writes (defaults) |
 |---|---|---|---|---|
-| HR 202 | u16 `0x20008a10` | `5174` | discharge page (p22, p30) `Stop discharge Volt(V)`, s16 2.1 | 400-560 |
-| HR 203 | byte `0x200089a7` | `5176` low byte | p43-p45 `Grid regulation` drop-down: 32 options (icons 340-371: 0 `UL1741&IEEE1547`, 1 `HECO`, 2 `USA(rule21)`, … 31 `Regulation6`) | gated by HR 1 bit 3 (see below) |
-| HR 205 | byte `0x200089a1` | `5112` low byte | Basic (p43-p45) `Grid type`: 0 `240V/120V`, 1 `208V/120V`, 2 `240V`, 3 `230V`, 4 `200V/100V` | gated by HR 1 bit 3 (see below) |
-| HR 206 / 232 | bytes `0x20008a06` / `0x20008a07` | `516F` hi / `5172` hi | peak-shaving page (p52, p53) `Power1(kW)` / `Power2(kW)`, 2.1 | 0-255, only while HR 179 bit 7 (peak-shaving) is set |
+| HR 202 | u16 `0x20008a10` | `5174` | Discharge › Forced discharge (p22, p30) `Stop discharge Volt(V)`, s16 2.1 | 400-560 |
+| HR 203 | byte `0x200089a7` | `5176` low byte | Advanced (p43-p45) `Grid regulation` drop-down: 32 options (icons 340-371: 0 `UL1741&IEEE1547`, 1 `HECO`, 2 `USA(rule21)`, … 31 `Regulation6`) | gated by HR 1 bit 3 (see below) |
+| HR 205 | byte `0x200089a1` | `5112` low byte | Advanced (p43-p45) `Grid type`: 0 `240V/120V`, 1 `208V/120V`, 2 `240V`, 3 `230V`, 4 `200V/100V` | gated by HR 1 bit 3 (see below) |
+| HR 206 / 232 | bytes `0x20008a06` / `0x20008a07` | `516F` hi / `5172` hi | Discharge › Grid peak-shaving (p52, p53) `Power1(kW)` / `Power2(kW)`, 2.1 | 0-255, only while HR 179 bit 7 (peak-shaving) is set |
 | HR 207 / 218 | bytes `0x20008a20` / `0x20008a38` | `5114` lo / `516F` lo | `Start SOC1(%)` / `Start SOC2(%)` | 11-100 |
 | HR 208 / 219 | u16 `0x20008a1e` / `0x20008a36` | `5115` / `511C` | `Start Volt1(V)` / `Start Volt2(V)`, 2.1 | 401-590 |
 | HR 209-212 | hour/minute byte pairs `0x20008a21`-`0x20008a28` | `5177`-`517A` (swapped) | `Time1` start/end, `Time2` start/end | hour ≤ 23, minute ≤ 59 |
@@ -216,19 +218,21 @@ The PDF stops before most of this block. A row is rated "high" here only where t
   - The emulator boots with the flag clear, which is why my earlier probe saw "refused". A US 18kPV would normally have it set; reading HR 1 on a unit would confirm this.
 - **HR 206 and HR 232 need peak-shaving enabled.** The handler accepts a value ≤ 255 only while HR 179 bit 7 (`Grid peak-shaving`) is set; otherwise every write gets an exception. So the order is: enable peak-shaving, then write the power limits. Standby (HR 21 bit 9) makes no difference. The other peak-shaving registers (SOC, voltage and the windows) are writable either way.
 
-- These are the 18kPV's grid peak-shaving settings. The manual describes them as "Start Peak-Shaving Volt 1/2" and "T1/T2 Start". The enable is HR 179 bit 7 ([`HR176_180`](HR176_180-power-caps-fans-FunctionEn2.md#18kpv)).
-- **HR 226 bit 3** drives `5110` bit 12, the Basic page's `Run without grid` checkbox. Bits 2, 4 and 15 reach no VP.
+- These are the 18kPV's grid peak-shaving settings. The 18kPV manual describes them as "Start Peak-Shaving Volt 1/2" and "T1/T2 Start" (p.55); its p.49 figure shows the LCD labels `Power1/2(kW)`, `Start SOC1/2(%)`, `Start Volt1/2(V)`, `Time1/2`. The enable is HR 179 bit 7 ([`HR176_180`](HR176_180-power-caps-fans-FunctionEn2.md#18kpv)).
+- **HR 226 bit 3** drives `5110` bit 12, the **Advanced** page's (p19) `Run without grid` checkbox (biticon at (555,335), right of the label; an earlier note here said Basic). The 18kPV manual's second Advanced-page figure (p.50) shows the same checkbox; its text doesn't describe it. Bits 2, 4 and 15 reach no VP (the 18kPV Advanced page's `CT direction reversed` / `Meter or CT` are other fields).
 - **HR 221's write range:** with the defaults (start SOC 100, end 255) it accepts 101-255. Whether 255 means "off" on the 18kPV isn't settled.
 - **Not served:** HR 199, 229-231, 235, 238-240, 243 and 246-255 read 0 and refuse writes. That includes the fan bytes HR 246/247 and the recovery thresholds HR 253/254.
+- **Served, no LCD field, not rated here:** `trace18k.py hr 199 256` also finds RAM behind HR 200 (`0x20009b0d`), 233 (`0x20008a50`), 236 (`0x200089e1`), 241 (`0x20008a54`), 242 (`0x20008a56`, boot 300), 244 (`0x20009ae3`) and 245 (`0x200099c2`); no VP reads them and nothing names them, so they stay in the `other 199-252` row.
 
 ### Terminology / discrepancies
 
-- No PDF names exist for HR 199-255; the field names are ours, from HMI labels.
+- No Modbus PDF names exist for HR 199-255; the field names are ours, from HMI/LCD labels.
+- **HR 201:** 12000XP HMI `PVChg First Stop Volt`, 18kPV LCD `Stop charge first Volt(V)`, 18kPV manual "Stop PV Charge Priority Volt(V)" (p.48) — the same setting (target battery voltage that ends PV-charge-first).
 - **HR 226 bit 15 is not in the settings word:** it comes from the runtime byte `0x2000d192` (written by the quick-charge editor and by `sub_0801887c`), i.e. a command/state flag rather than a persisted setting.
 - **HR 204 duplicates HR 147** (same RAM `0x2000c8cc`).
 - **`System Charge SOC Limit` (HR 227) and `PVChg First Stop SOC` (HR 75) default to 101 %**, the editors' "disabled" sentinel (max 101).
-- HR 224/225/229/234/255 are served but no HMI field, PDF row or manual entry names them.
-- The PDF's `BatLowBack*` (HR 163/165, "recovery point") and the HMI's `Recovery Threshold SOC/Volt` (HR 253/254) are different registers on this image — the latter is a *margin* (default 10 % / 3.0 V), not an absolute level.
+- HR 224/225/229/234/255 are served but no HMI field, Modbus PDF row or manual entry names them.
+- The Modbus PDF's `BatLowBack*` (HR 163/165, "recovery point") and the HMI's `Recovery Threshold SOC/Volt` (HR 253/254) are different registers on this image — the latter is a *margin* (default 10 % / 3.0 V), not an absolute level. The 12000XP manual's resume rule (+2 V after a voltage cut-off, p.58/p.70; +5 % after an SOC cut-off, p.70) doesn't match those defaults, so it isn't counted as manual agreement for HR 253/254 (and isn't a conflict either: the manual never names the field).
 
 ### Runtime behaviour of the Smart Load / AC Couple thresholds (12000XP, dynamic)
 

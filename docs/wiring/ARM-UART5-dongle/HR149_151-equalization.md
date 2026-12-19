@@ -4,9 +4,9 @@
 
 | reg | name | unit | settings offset (ours) |
 |---|---|---|---|
-| HR 149 | EqualizationVolt | 0.1 V (PDF prints no unit; range 500-590) | (factory-persisted; not in ours) |
+| HR 149 | EqualizationVolt | 0.1 V (the Modbus PDF prints no unit; range 500-590) | (factory-persisted; not in ours) |
 | HR 150 | EqualizationInterval | day | (factory-persisted; not in ours) |
-| HR 151 | EqualizationTime | hour (PDF + manual; earlier "min" was wrong) | `+0x7c` |
+| HR 151 | EqualizationTime | hour (Modbus PDF + 12000XP manual; earlier "min" was wrong) | `+0x7c` |
 
 The **lead-acid equalization charge** parameters: the equalization target voltage
 (HR 149), how often an equalization cycle runs (HR 150, in days), and how long it lasts
@@ -30,23 +30,23 @@ with provisioned equalization voltage/interval while ours boots `0`, a
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 149 | EqualizationVolt | equalization voltage | V | 0.1 | 1 | yes | high (name); very high (unit); range conflict (factory accepts 48.0-59.0 V) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 150 | EqualizationInterval | equalization interval | day | 1 | 0 | no | medium | no | low (not served: reads constant 0; writes acknowledged and not stored) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 151 | EqualizationTime | equalization duration | h | 1 | 0 | no | medium | no | low (not served: reads constant 0; writes acknowledged and not stored) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 149 | EqualizationVolt | equalization voltage | V | 0.1 | 1 | yes | high (name: HMI `Vchgref` in the equalize stage + 12000XP manual p.68); very high (unit: HMI 0.1 V + 12000XP manual + Modbus PDF); range conflict (factory accepts 48.0-59.0 V, 12000XP manual 50-59 V) | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 150 | EqualizationInterval | equalization interval | day | 1 | 0 | no | medium (12000XP manual p.68 only; no HMI field) | no | low (not served: reads constant 0; writes acknowledged and not stored) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 151 | EqualizationTime | equalization duration | h | 1 | 0 | no | medium (12000XP manual p.68 only; no HMI field) | no | low (not served: reads constant 0; writes acknowledged and not stored) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
-None of the three has a settings field on the 12000XP's own screen, even with the battery type set to **lead-acid** (2026-12 re-crawl of every Settings and Data page). §14 of the manual has no equalization item either; only the web portal does. **HR 149's value does render, though:** in lead-acid mode, during the equalization charge stage, Data › Battery `Vchgref` (and IR 83) shows HR 149 (see Trace evidence). That traced render, plus PDF and manual, lifts HR 149 to high/very high. HR 150/151 only drive the stage machine that starts and ends that stage. Their meaning is now firmware-traced and agrees with both documents, but no screen shows them, so they stay medium.
+None of the three has a settings field on the 12000XP's own screen, even with the battery type set to **lead-acid** (2026-12 re-crawl of every Settings and Data page). §14 of the 12000XP manual has no equalization item either; only the web portal does. **HR 149's value does render, though:** in lead-acid mode, during the equalization charge stage, Data › Battery `Vchgref` (and IR 83) shows HR 149 (see Trace evidence). That traced render, plus the 12000XP manual and the Modbus PDF, lifts HR 149 to high/very high. HR 150/151 only drive the stage machine that starts and ends that stage. Their meaning is now firmware-traced and agrees with both documents, but no screen shows them, so they stay medium: the 12000XP manual (portal §16.3, p.68) is their only rating signal. Searched again 2026-12 for an HMI field: no Settings or Data row, hidden or mode-dependent, reads `+0x7a`/`+0x7c` (`ramxref` + the lead-acid re-crawl below), and the stage machine's day counter isn't shown either.
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| EqualizationVolt (HR 149) | name | `EqualizationVolt`, cell balancing voltage (protocol p.23) | no settings field. Its value is shown as Data › Battery `Vchgref:` (the charge-voltage target) **only in the lead-acid equalization stage** | "Equalization Voltage(V)", lead-acid only (portal §16.3, p.68) | high (the HMI shows it as the equalize-stage charge target, not under its own name) |
+| EqualizationVolt (HR 149) | name | `EqualizationVolt`, cell balancing voltage (Modbus PDF p.23) | no settings field. Its value is shown as Data › Battery `Vchgref:` (the charge-voltage target) **only in the lead-acid equalization stage** | "Equalization Voltage(V)", lead-acid only (portal §16.3, 12000XP manual p.68) | high (the HMI shows it as the equalize-stage charge target, not under its own name) |
 |  | unit / scale | unit column blank; range 500-590 → 0.1 V | 0.1 V, 1 dp: seeded 573 → `Vchgref: 57.3V` (boot **588** = 58.8 V) | V, 50-59 V; set 0 for lithium in lead-acid mode | very high |
-|  | range | 500-590 | write validator: **480-590** (48.0-59.0 V), any battery type; 0 and 479 → exception 3 | 50-59 V; "0" for lithium | **conflict**: the factory takes 48.0-49.9 V, which both documents exclude, and refuses the manual's 0 |
-| EqualizationInterval (HR 150) | name | `EqualizationInterval` (p.23) | no field, lithium or lead-acid. Firmware: the stage machine compares it with the days elapsed since the last equalization | "Equalization Period(Days)" (p.68) | medium (firmware + both documents agree; no HMI) |
-|  | unit / range | day, 0-365 | — (boot **30**); write validator **0-365**, 366 → exception 3 | days, 0-365 | medium (firmware, PDF and manual all agree; no HMI field) |
-| EqualizationTime (HR 151) | name | `EqualizationTime`, duration (p.23) | no field, lithium or lead-acid. Firmware: the length of the equalize stage; 0 disables equalization | "Equalization Time(Hours)" (p.68) | medium (firmware + both documents agree; no HMI) |
-|  | unit / range | **hour**, 0-24 | — (boot 0); write validator **0-24**, 25 → exception 3 | hours, 0-24 | medium (firmware, PDF and manual agree; no HMI field) — **this file previously said minutes; no source supports that** |
+|  | range | 500-590 | write validator: **480-590** (48.0-59.0 V), any battery type; 0 and 479 → exception 3 | 50-59 V; "0" for lithium | **conflict**: the factory takes 48.0-49.9 V, which both documents exclude, and refuses the 12000XP manual's 0 |
+| EqualizationInterval (HR 150) | name | `EqualizationInterval` (Modbus PDF p.23) | no field, lithium or lead-acid. Firmware: the stage machine compares it with the days elapsed since the last equalization | "Equalization Period(Days)" (12000XP manual p.68) | medium (12000XP manual + firmware + Modbus PDF agree; no HMI) |
+|  | unit / range | day, 0-365 | — (boot **30**); write validator **0-365**, 366 → exception 3 | days, 0-365 | medium (firmware, Modbus PDF and 12000XP manual all agree; no HMI field) |
+| EqualizationTime (HR 151) | name | `EqualizationTime`, duration (Modbus PDF p.23) | no field, lithium or lead-acid. Firmware: the length of the equalize stage; 0 disables equalization | "Equalization Time(Hours)" (12000XP manual p.68) | medium (12000XP manual + firmware + Modbus PDF agree; no HMI) |
+|  | unit / range | **hour**, 0-24 | — (boot 0); write validator **0-24**, 25 → exception 3 | hours, 0-24 | medium (firmware, Modbus PDF and 12000XP manual agree; no HMI field) — **this file previously said minutes; no source supports that** |
 
 ### Trace evidence
 
@@ -62,13 +62,13 @@ None of the three has a settings field on the 12000XP's own screen, even with th
 
 > Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 149 152 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
 
-HR 149-151 aren't served: they read constant 0. HR 149 writes are refused; HR 150/151 writes are acknowledged and not stored.
+HR 149-151 aren't served: they read constant 0. HR 149 writes are refused; HR 150/151 writes are acknowledged and not stored. The 18kPV manual has no equalization setting (searched: equaliz, balancing).
 
 ### Terminology / discrepancies
 
-- PDF "cell balancing voltage / equilibrium duration" vs manual "Equalization Voltage / Period / Time" — same settings.
-- Unit of HR 151: PDF and manual both say hours; the earlier "min" in this file is corrected.
-- **HR 149 range:** the factory's floor is 48.0 V, not the 50.0 V of the PDF (500) and manual (50 V). The manual also says to set the three equalization values to 0 when a lithium pack runs in lead-acid mode. HR 150/151 take 0, but HR 149 refuses it, so the lowest settable voltage is 48.0 V.
+- Modbus PDF "cell balancing voltage / equilibrium duration" vs 12000XP manual "Equalization Voltage / Period / Time" — same settings.
+- Unit of HR 151: Modbus PDF and 12000XP manual both say hours; the earlier "min" in this file is corrected.
+- **HR 149 range:** the factory's floor is 48.0 V, not the 50.0 V of the Modbus PDF (500) and 12000XP manual (50 V). The 12000XP manual also says to set the three equalization values to 0 when a lithium pack runs in lead-acid mode. HR 150/151 take 0, but HR 149 refuses it, so the lowest settable voltage is 48.0 V.
 
 ## Test coverage
 

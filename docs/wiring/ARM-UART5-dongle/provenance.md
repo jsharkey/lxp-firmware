@@ -6,38 +6,83 @@ its facts come from and how sure we are**. Each `IR*`/`HR*` file carries a
 consumer (e.g. the `lxp-esphome` register TSVs) can take name, unit, scale and
 enum values straight from here and know which ones are proven.
 
-## The three sources (and the fourth: our own firmware trace)
+## The sources
+
+Two different vendor PDFs feed this directory. **Always name which one**, never a bare "PDF":
 
 | key | source | what it gives | how cited |
 |---|---|---|---|
-| **PDF** | *EG4 18kPV-12LV Modbus RTU Protocol* (vendor PDF, private `lxp-factory`) | register number, spec name, unit/scale, range, enum values | "protocol p.N" |
-| **HMI** | the **factory 12000XP HMI** (`ceaa-07xx` image) executing in our emulator — the real draw code painting the real LCD | on-screen label, rendered unit + decimals, enum option text, which tab/page | screen path (e.g. `Settings › Application › p2/4`) |
-| **Manual** | *EG4 12000XP user manual* (private `lxp-factory`), §14 front-panel display | user-facing label, definition, defaults, ranges | "manual p.N, Fig 14.x" — **printed page number** (PDF page = printed + 4) |
-| **Trace** | our firmware RE linking the two ends | which RAM a register is served from, and which HMI field renders that same RAM | function/RAM addresses (07 image) |
+| **Modbus PDF** | *EG4 18kPV-12LV Modbus RTU Protocol* (`lxp-factory/EG4-18KPV-12LV-Modbus-Protocol.pdf`) | register number, spec name, unit/scale, range, enum values | "Modbus PDF p.N" |
+| **Manual PDF** | the model's own **user manual**: `lxp-factory/EG4-12000XP-Manual.pdf` (12000XP) or `lxp-factory/18kpv/EG4-18KPV-12LV-Manual-1.pdf` (18kPV) | user-facing label, definition, defaults, ranges, option lists | "12000XP manual p.N" / "18kPV manual p.N", **printed page number** (12000XP: PDF page = printed + 4; 18kPV: printed = PDF page − 2) |
+| **HMI** / **LCD** | the model's own front panel driven by its factory image: the **12000XP HMI** (`ceaa-07xx`, ARM-drawn screen, run in our emulator) or the **18kPV LCD** (`FAAB-1Bxx`, a DWIN smart LCD, see below) | on-screen label, rendered unit + decimals, enum option text, which page | screen path (e.g. `Settings › Application › p2/4`) / LCD page + VP |
+| **Trace** | our firmware RE linking the ends | which RAM a register is served from, and which HMI/LCD field renders that same RAM | function/RAM addresses |
 
 The **Trace** is what makes an HMI observation count for a *register*: the label
 `Vpv1:` on screen is evidence for **IR 1** only because the IR 1 getter and the
 Solar-tab row read the **same RAM** (`0x2000cea8`), with a known transform each way.
 
+### Which sources can earn which rating
+
+**Only the Manual PDF and the HMI/LCD (traced) are rating signals.** The Modbus
+PDF is the register list we start from and a source of hints for where to look,
+but it is not evidence on its own: it was written for another model and is often
+wrong about units, ranges and which registers are served. It can only **boost a
+high to a very high**, by agreeing with what the manual and the HMI/LCD already
+show.
+
+**Unit and precision disagreements with the Modbus PDF don't count against a field**
+once the unit and precision are proven end to end through the HMI/LCD
+rendering. "Proven" means the register's raw value and the rendered digits are
+linked by the traced transform (seed a value, see it rendered with that unit
+and number of decimals). Such a disagreement is then noted under *Terminology /
+discrepancies* rather than rated **conflict**, and the Modbus PDF still counts as
+agreeing on the field's meaning. A disagreement with the **Manual PDF**, or
+between the HMI/LCD and the manual, remains a **conflict**.
+
+The same goes for **range, default and value-list** disagreements that exist only
+against the Modbus PDF: when the model's own HMI/LCD and manual agree, the
+attribute is rated on those two and the Modbus PDF difference is a noted
+discrepancy. If only the HMI/LCD covers it, it is medium. A Modbus PDF value
+that neither the HMI/LCD nor the firmware accepts is rated low on its own.
+
 ## Confidence scale
 
 Rate each **attribute** of each field separately (name, unit/scale, values/enum,
-range/default), because they are often proven to different degrees:
+range/default), because they are often proven to different degrees. The same scale
+applies to both models, each judged on its own image, its own HMI/LCD and its own
+manual. The 12000XP manual is never evidence for the 18kPV, or the reverse.
 
 | rating | meaning |
 |---|---|
-| **very high** | PDF, HMI (traced) and manual all agree |
-| **high** | HMI (traced) and manual agree; PDF silent or worded differently |
-| **medium** | traced in firmware and agrees with **one** document (HMI+PDF with the manual silent, or a black-box test + PDF), or HMI+manual agree but the RAM link to the register is not proven |
-| **low** | protocol PDF only — inferred, not traced (or the register is not served / reads constant on the 12000XP) |
-| **conflict** | sources disagree and the disagreement is not resolved — say how |
+| **very high** | HMI/LCD (traced) and the model's Manual PDF agree, **and** the Modbus PDF agrees too (unit/precision differences proven through the rendering, as above, don't block it) |
+| **high** | HMI/LCD (traced) and the model's Manual PDF agree; the Modbus PDF is silent, or disagrees only on something the rendering proves |
+| **medium** | one rating signal only: HMI/LCD (traced) with the manual silent (whatever the Modbus PDF says), or the manual with no traced HMI/LCD field. Also HMI/LCD + manual agreeing when the RAM link to the register isn't proven, or firmware trace / black-box test + Modbus PDF (or a live dongle capture standing in for it) only. These can't reach high without the manual or HMI/LCD |
+| **low** | Modbus PDF only (inferred, not traced), or the register is **not served** on this image (reads constant, write ignored or refused) |
+| **conflict** | the HMI/LCD and the manual disagree, or the field's meaning (not just its unit/precision) disagrees with the Modbus PDF and the disagreement isn't resolved: say how |
 
-A field is **traced** when the HMI attribute is backed by a firmware trace
+A **figure in the Manual PDF** that pictures the model's own HMI/LCD page counts as
+manual agreement on the label and unit it shows. Examples are the 12000XP manual's
+Fig 14.x screens and the 18kPV manual's settings-page and home-screen figures
+(pp.30, 47-50), which match our LCD page backgrounds. The p.30 home-screen figure comes from a slightly older LCD build than V18, so match its fields by block and format, not by pixel. Cite it as "18kPV manual p.N figure".
+
+A row traced on **either** model takes `HMI trace` as its metadata source. A row
+traced on neither takes `firmware trace` / `black-box test` /
+`EG4-18KPV-12LV-Modbus-Protocol.pdf`, as above.
+
+A real-unit observation (the field read off a real unit's display, against the
+dongle) counts as a second rating signal, alongside the manual. Name it as such.
+
+A field is **traced** when the HMI/LCD attribute is backed by a firmware trace
 (register RAM ⇄ rendered field) **and** its rating is *high* or *very high*.
-Everything else is untraced, and its metadata still comes from the protocol PDF.
+Everything else is untraced, and its metadata comes from the Modbus PDF. When a row's attributes
+are rated differently (e.g. name very high, unit conflict), the row is traced only if
+**every** rated name, unit/scale and value/enum attribute is high or very high. A
+range or default conflict (e.g. the firmware accepts 0-100 where the manual says
+0-90) stays rated in the cell, but doesn't untrace the row.
 
-The rating and *traced* above are the **12000XP** columns (`12000XP traced`,
-`12000XP confidence`), judged on the ceaa-07xx image with its own HMI.
+The `12000XP traced` / `12000XP confidence` columns are judged on the ceaa-07xx
+image with its own HMI and the 12000XP manual. The `18kPV traced` / `18kPV
+confidence` columns are judged on the 18kPV image with its own LCD and the 18kPV manual.
 
 ## The 18kPV columns (`18kPV traced`, `18kPV confidence`)
 
@@ -57,18 +102,6 @@ LCD** driven over USART1, not an ARM-drawn screen
 `tools/trace18k.py` runs hops 1-3 for a register range in one go and proves the
 same-RAM link (it seeds the RAM and compares the register with the VP).
 
-The 18kPV sources are the **PDF**, the **LCD** (the DWIN config + page images, as
-traced above) and an **18kPV manual or a real-unit observation**. The 18kPV manual is `lxp-factory/18kpv/EG4-18KPV-12LV-Manual-1.pdf`. Cite it by
-printed page (printed = PDF page − 2). The 12000XP manual is **not** evidence for the 18kPV.
-
-| 18kPV rating | meaning |
-|---|---|
-| **very high** | PDF and LCD (traced) agree, **and** a third independent 18kPV source agrees (an 18kPV manual, or the field read off a real unit against the dongle) |
-| **high** | PDF and LCD (traced) agree |
-| **medium** | traced in firmware and agrees with one document, or LCD+PDF agree but the RAM link (hop 1 ⇄ hop 2) is not proven |
-| **low** | PDF only, or **not served** on this 18kPV image (reads constant / write ignored or refused) |
-| **conflict** | sources disagree, unresolved: say how |
-
 A field is **18kPV-traced** when hops 1 and 2 are shown to use the **same RAM**,
 hop 3 places that VP next to a matching label, **and** the 18kPV rating is
 *high* or *very high*. `—` in both 18kPV columns means **not yet assessed** on
@@ -79,7 +112,7 @@ evidence for the three hops, plus any behaviour difference from the 12000XP). Th
 `### Per-source detail` table stays the 12000XP one unless it says otherwise.
 
 **Terminology:** where the sources agree on meaning but use different words
-(e.g. PDF `Tinner` vs HMI `T1` vs manual "I/O board temperature"), merge them in
+(e.g. Modbus PDF `Tinner` vs HMI `T1` vs manual "I/O board temperature"), merge them in
 one row and **flag the wording difference** in a `Terminology` note. Do not
 paste vendor prose: short labels and our own one-line paraphrase only (clean
 room — see the private repo's `AGENTS.md`).
@@ -100,9 +133,9 @@ room — see the private repo's `AGENTS.md`).
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| Vpv1 (IR 1) | name | `Vpv1`, PV1 voltage (protocol p.7) | `Vpv1:` Data › Solar; overview area (2) | `Vpv1` MPPT1 voltage (p.49, Fig 14.8); Fig 14.2 area 2 (p.44) | very high |
+| Vpv1 (IR 1) | name | `Vpv1`, PV1 voltage (Modbus PDF p.7) | `Vpv1:` Data › Solar; overview area (2) | `Vpv1` MPPT1 voltage (p.49, Fig 14.8); Fig 14.2 area 2 (p.44) | very high |
 |  | unit / scale | 0.1 V | 0.1 V, 1 dp (`350.1V`); overview truncates to whole V | V | very high |
 
 ### Trace evidence
@@ -112,7 +145,7 @@ room — see the private repo's `AGENTS.md`).
 - **Render check:** seeded `0x2000cea8 = 3501` → `Vpv1: 350.1V` (Data › Solar), `350V` (overview).
 
 ### Terminology / discrepancies
-- PDF "PV1 voltage" vs manual "MPPT1 voltage" — same quantity (PV input 1 = MPPT 1).
+- Modbus PDF "PV1 voltage" vs 12000XP manual "MPPT1 voltage" — same quantity (PV input 1 = MPPT 1).
 ```
 
 Rules for the summary table:
@@ -126,8 +159,8 @@ Rules for the summary table:
   (e.g. HR 152 low byte = `ACFirstStartHour`, high byte = `ACFirstStartMinute`).
 - For enums/bitfields put the value table in the per-source detail and rate it:
   is `0/1/2` proven by **rendering each value on the HMI** (and matching the
-  manual's option list), or only from the PDF?
-- Use the protocol PDF's register name in the `field` column (that is what
+  manual's option list), or only from the Modbus PDF?
+- Use the Modbus PDF's register name in the `field` column (that is what
   downstream maps key on); say if the 12000XP HMI calls it something else.
 
 ## How a register is traced (tools)
@@ -204,11 +237,19 @@ seed the mode first.
   *Setting*; moving right onto *DisCharge*; Down at Data-tab level. A periodic
   timer walk returns into RAM (`0x2000d8c8`) — an emulator interrupt/stack
   modelling gap, not factory behaviour. Use the routes in the table above.
-- **Paging inside Data tabs** does not advance in the harness (the selector
-  highlights but the page does not turn), so Data page-2 rows are documented from
-  the table dump (`tools/hmi_data_trace.py`: label + format + source) rather than
-  a rendered screen. That is still a firmware trace; say "table-traced, not
-  rendered".
+- **Paging inside Data tabs** used to stall in the harness. With the current
+  `tools/arm_sim.py` it works: Data › Battery p2 renders with keys
+  `PA11,PA8,PA11,PA8,PA11,PA8`. Rows documented only from the table dump
+  (`tools/hmi_data_trace.py`) are still firmware traces; say "table-traced, not
+  rendered". `hmi_data_trace.py` stops at `MpptLossCom`. It misses the 32 warning-flag
+  rows (fmt 13, `0x20001f40`-`0x20002130`), and it reports ExitReason1/2 as fmt 9, though
+  they render as 32-bit hex.
+- **AC-charge End times, several windows together and ACChgType mode 3** used to blank
+  the screen; they now render (seed `0x2000c88f=0x96` for mode 3; keys
+  `PA11,PC9,PA11,PA8,PA8,PA11,PA8`).
+- **Fault/warning status bits:** seeding the served words doesn't stick. Seed the
+  classifier inputs with `--reseed` instead: `0x2000d808`/`0x2000d80c` (ARM-local fault/warning)
+  and `0x2000cf2c`/`0x2000cf30` (bank words).
 - Live telemetry is absent: seed the source RAM (and use `--reseed` where the
   firmware recomputes it, e.g. PV power is recomputed from V×I).
 - Rendered screens are derived from the proprietary image — never commit them.

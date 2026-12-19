@@ -2,7 +2,7 @@
 
 > **Dongle Modbus**, holding register (func `0x03`/`0x06`). Authoritative. See the [index](registers.md).
 
-| reg | name | HMI label | unit | spec range | factory (HMI + dongle) |
+| reg | name | HMI label | unit | Modbus PDF range | factory (HMI + dongle) |
 |---|---|---|---|---|---|
 | HR 162 | BatLowVoltage | `Battery Warning Volt:` | 0.1 V | 400-500 | **writable, `max(400, HR 100)`..560** (= 420-560 at defaults) |
 | HR 163 | BatLowBackVoltage | — | 0.1 V | 420-520 | **not served (reads 0), not writable (exc 2)** |
@@ -10,7 +10,7 @@
 | HR 165 | BatLowBackSOC | — | % | 20-100 | **not served (reads 0), not writable (exc 2)** |
 
 **Corrected (this pass):** HR 162/164 are the **battery-low *warning*** points, not the
-discharge cut-off. The protocol PDF calls them the "battery undervoltage alarm point"
+discharge cut-off. The Modbus PDF calls them the "battery undervoltage alarm point"
 (p.24), and the factory HMI edits exactly these RAM fields under `Battery Warning
 Volt` / `Battery Warning SOC` (rendered, see Provenance). The discharge **cut-off**
 points are HR 100 (`Discharge Cut-off Volt`) and HR 125 (`Discharge Cut-off SOC`,
@@ -69,25 +69,25 @@ registers.
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 162 | BatLowVoltage | Battery low-warning voltage | V | 0.1 | 1 | yes | very high (range: conflict) | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 162 | BatLowVoltage | Battery low-warning voltage | V | 0.1 | 1 | yes | very high (HMI `Battery Warning Volt` 0.1 V + 12000XP manual p.58, p.70 + Modbus PDF; range high: Modbus PDF max 50.0 V vs HMI + manual 56 V) | no | low (not served: reads constant 0, writes refused) | HMI trace |
 | HR 163 | BatLowBackVoltage | Battery low-warning recovery voltage | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 164 | BatLowSOC | Battery low-warning SOC | % | 1 | 0 | yes | very high (range: conflict) | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 164 | BatLowSOC | Battery low-warning SOC | % | 1 | 0 | yes | very high (HMI `Battery Warning SOC` + 12000XP manual p.70 + Modbus PDF; range: conflict, HMI max 100 vs manual 90) | no | low (not served: reads constant 0, writes refused) | HMI trace |
 | HR 165 | BatLowBackSOC | Battery low-warning recovery SOC | % | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| BatLowVoltage (HR 162) | name | `BatLowVoltage`, battery undervoltage alarm point, valid with DisChgCtrl = voltage or both (protocol p.24) | `Battery Warning Volt:` Settings › DisCharge p1/3 row 3 (Discharge Control = Use Vol) | `Battery Warning Volt` — low-battery warning shown at this voltage (p.58, Fig 14.26; p.70 §16.4) | very high |
+| BatLowVoltage (HR 162) | name | `BatLowVoltage`, battery undervoltage alarm point, valid with DisChgCtrl = voltage or both (Modbus PDF p.24) | `Battery Warning Volt:` Settings › DisCharge p1/3 row 3 (Discharge Control = Use Vol) | `Battery Warning Volt` — low-battery warning shown at this voltage (p.58, Fig 14.26; p.70 §16.4) | very high |
 |  | unit / scale | 0.1 V | 0.1 V, 1 dp (seed 457 → `45.7V`) | V, 1 dp (`44.0V`) | very high |
-|  | range | 400-500 | editor `sub_08009edc`: min `max(400, HR 100)`, max 560; Modbus write identical | 40-56 V | conflict (PDF max 50.0 V vs HMI/manual 56.0 V; min is dynamic) |
+|  | range | 400-500 | editor `sub_08009edc`: min `max(400, HR 100)`, max 560; Modbus write identical | 40-56 V (p.58, p.70) | high (HMI + 12000XP manual max 56.0 V; the Modbus PDF's 50.0 V max is a range difference only; the min is dynamic) |
 |  | default | — | getter boot 440 | 44.0 V (p.58) | high |
-| BatLowBackVoltage (HR 163) | all | `BatLowBackVoltage`, alarm recovery point, 0.1 V, 420-520 (p.24) | no HMI field; getter `reads=[]` (constant 0), writes exc 2 | not mentioned | low |
-| BatLowSOC (HR 164) | name | `BatLowSOC`, battery undervoltage alarm point, valid with DisChgCtrl = SOC or both (p.24) | `Battery Warning SOC :` DisCharge p1/3 row 3 (Use SOC) | `Battery Warning SOC` — low-battery warning at this SOC (p.70 §16.4) | very high |
+| BatLowBackVoltage (HR 163) | all | `BatLowBackVoltage`, alarm recovery point, 0.1 V, 420-520 (Modbus PDF p.24) | no HMI field; getter `reads=[]` (constant 0), writes exc 2 | not mentioned | low |
+| BatLowSOC (HR 164) | name | `BatLowSOC`, battery undervoltage alarm point, valid with DisChgCtrl = SOC or both (Modbus PDF p.24) | `Battery Warning SOC :` DisCharge p1/3 row 3 (Use SOC) | `Battery Warning SOC` — low-battery warning at this SOC (p.70 §16.4) | very high |
 |  | unit / scale | %, 1 | integer % (seed 23 → `23%`) | % | very high |
-|  | range | 0-90 | editor `sub_08009f1c`: min `HR 125`, max 100; Modbus write identical | 0-90 % (p.70) | conflict (PDF + manual max 90 vs firmware 100; min is dynamic) |
-|  | default | — | 20 % (unseeded render; getter boot 20) | not stated | medium |
-| BatLowBackSOC (HR 165) | all | `BatLowBackSOC`, alarm recovery point, %, 20-100 (p.24) | no HMI field; getter `reads=[]` (constant 0), writes exc 2 | not mentioned | low |
+|  | range | 0-90 | editor `sub_08009f1c`: min `HR 125`, max 100; Modbus write identical | 0-90 % (p.70) | conflict (Modbus PDF + 12000XP manual max 90 vs firmware 100; the HMI and the manual disagree; min is dynamic) |
+|  | default | — | 20 % (unseeded render; getter boot 20) | not stated (searched p.58 Fig 14.26, which is drawn in Volt mode, and §16.4 p.70) | medium (HMI only) |
+| BatLowBackSOC (HR 165) | all | `BatLowBackSOC`, alarm recovery point, %, 20-100 (Modbus PDF p.24) | no HMI field; getter `reads=[]` (constant 0), writes exc 2 | not mentioned | low |
 
 ### Trace evidence
 
@@ -101,12 +101,13 @@ registers.
 
 > Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 162 166 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
 
-HR 162-165 read constant 0 and every write is refused on FAAB-1Bxx.
+HR 162-165 read constant 0 and every write is refused on FAAB-1Bxx. The 18kPV manual's settings chapter (p.47-51) has no battery-warning setting either.
 
 ### Terminology / discrepancies
 
-- PDF "undervoltage **alarm** point" vs HMI/manual **Battery Warning** Volt/SOC — same setting. This file and the `registers.md` index previously called these "discharge cut-off"; that is HR 100 / HR 125.
-- Manual §16.4 describes off-grid cut-off resume as "force-charge, restore after +5 %" (SOC) and "+2 V" (volt); on the 07 image those deltas are the HMI's Recovery Threshold SOC/Volt (HR 253/254, default 10 % / 3.0 V by getter boot), not the PDF's BatLowBack pair.
+- Modbus PDF "undervoltage **alarm** point" vs 12000XP HMI/manual **Battery Warning** Volt/SOC — same setting. This file and the `registers.md` index previously called these "discharge cut-off"; that is HR 100 / HR 125.
+- 12000XP manual §16.4 describes off-grid cut-off resume as "force-charge, restore after +5 %" (SOC) and "+2 V" (volt); on the 07 image those deltas are the HMI's Recovery Threshold SOC/Volt (HR 253/254, default 10 % / 3.0 V by getter boot), not the Modbus PDF's BatLowBack pair.
+- **HR 162 range:** the Modbus PDF's 50.0 V max is lower than the HMI editor, the Modbus write check and the 12000XP manual (all 56.0 V). A range difference with the Modbus PDF only, so no longer rated conflict.
 - A render with DischgCtrlType = 2 ("both") did not show a usable DisCharge page in the harness (header DisCharge, body of the Other tab), so the HMI text for value 2 is unproven.
 
 ## Test coverage

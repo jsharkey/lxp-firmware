@@ -2,7 +2,7 @@
 
 > **Dongle Modbus**, holding register (func `0x03`/`0x06`). Authoritative. See the [index](registers.md). Spec-only (`idx`) group documented under T26.
 
-| reg | name (PDF) | unit | 12000XP (07 image) |
+| reg | name (Modbus PDF) | unit | 12000XP (07 image) |
 |---|---|---|---|
 | HR 132 | BatCellVoltLow / BatCellVoltHigh (two fields) | 0.1 V each | not served (reads 0) |
 | HR 133 | BatCellSerialNum / BatCellParaNum (two fields) | count | **served** from `0x2000cdd8` (low halfword); boot 271 = `0x010F` |
@@ -17,13 +17,13 @@
 | HR 142 | ForcedDischgPowerCMD | 0.1 % | not served |
 | HR 143 | ActivePowerPercentCMD | 0.1 % | not served |
 
-**Corrected (this pass), against the protocol PDF p.22-23:** HR 132-133 are
+**Corrected (this pass), against the Modbus PDF p.22-23:** HR 132-133 are
 battery-cell parameters (cell voltage low/high limits; cells in series/parallel), HR
 134-136 are the **under-frequency** derate start/end and a derate slope, HR 137 is the
 special-load compensation cap, and HR 138-143 are **0.1 %-resolution power commands**
 named charge, discharge, AC-charge, charge-first, forced-discharge and active power —
 the earlier "hi-res variants of HR 60 / 64-66 / 74 / 82" mapping is our inference from
-the names, not stated by the PDF, and is unverifiable on this image because the getter
+the names, not stated by the Modbus PDF, and is unverifiable on this image because the getter
 serves none of 138-143.
 
 ## Classification / provenance
@@ -32,7 +32,7 @@ serves none of 138-143.
   returns the low 16 bits of the word at `0x2000cdd8` (struct base `0x2000cd5c` `+0x7c`);
   the high 16 bits of that word are served as HR 176. Factory boot 271 = `0x010F`
   is consistent with low byte = 15 cells in series, high byte = 1 in parallel, but the
-  byte assignment is not stated by the PDF and no HMI field shows it. It is the T23
+  byte assignment is not stated by the Modbus PDF and no HMI field shows it. It is the T23
   **"known-diff: no HR default"** ([`regsweep_expected.py`](../../../tests/regsweep_expected.py)) — ours boots `0`.
 - **HR 132, 134-143**: the getter reads no RAM (`reads=[]`) — constant 0 on the factory
   (**corrected:** not "default-off settings" / "idle commands"; there is no backing field).
@@ -62,15 +62,15 @@ serves none of 138-143.
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| BatCellVoltLow/High (HR 132) | all | two fields under one register, 0.1 V, 0-200 each (protocol p.22) | no field; getter `reads=[]` | not mentioned | low |
-| BatCellSerialNum/ParaNum (HR 133) | name / unit | two fields, count, 0-200 each (p.23) | no HMI field; getter serves `0x2000cdd8` bits 0-15 | not mentioned | low |
+| BatCellVoltLow/High (HR 132) | all | two fields under one register, 0.1 V, 0-200 each (Modbus PDF p.22) | no field; getter `reads=[]` | not mentioned | low |
+| BatCellSerialNum/ParaNum (HR 133) | name / unit | two fields, count, 0-200 each (Modbus PDF p.23) | no HMI field; getter serves `0x2000cdd8` bits 0-15 | not mentioned | low |
 |  | default | — | factory boot `0x010F` (15 / 1 if low byte = series) | — | low |
-| UVFDerate Start/End (HR 134-135) | all | 0.01 Hz, 4500-5000 (p.23) | getter `reads=[]` | not mentioned | low |
-| OVFDerateRatio (HR 136) | all | `%Pm/Hz`, 1-100; name says over-frequency, description says under-frequency (p.23) | getter `reads=[]` | not mentioned | low |
-| SpecLoadCompensate (HR 137) | all | W, 0-65535 (p.23) | getter `reads=[]` | not mentioned | low |
-| *PowerCMD (HR 138-143) | all | 0.1 %, 0-1000 each (p.23) | getter `reads=[]` | not mentioned | low |
+| UVFDerate Start/End (HR 134-135) | all | 0.01 Hz, 4500-5000 (Modbus PDF p.23) | getter `reads=[]` | not mentioned | low |
+| OVFDerateRatio (HR 136) | all | `%Pm/Hz`, 1-100; name says over-frequency, description says under-frequency (Modbus PDF p.23) | getter `reads=[]` | not mentioned | low |
+| SpecLoadCompensate (HR 137) | all | W, 0-65535 (Modbus PDF p.23) | getter `reads=[]` | not mentioned | low |
+| *PowerCMD (HR 138-143) | all | 0.1 %, 0-1000 each (Modbus PDF p.23) | getter `reads=[]` | not mentioned | low |
 
 ### Trace evidence
 
@@ -87,11 +87,12 @@ serves none of 138-143.
 - **HR 134-136:** HR 134 accepts 0-6000. HR 135 must stay at or below HR 134: only 0 with the defaults, 0-4800 after HR 134 = 4800. HR 136 accepts 0-100.
 - **HR 137:** served from a u32 at `0x20009820`; writes are acknowledged and not stored.
 - **HR 138-143 (power commands) aren't served:** they read 0. HR 138 writes are acknowledged and dropped; HR 139-143 writes are refused.
+- **Why the served ones stay medium/low:** no `51xx` settings VP reads `0x200089ec`-`0x200089ef`, `0x200089b2`/`b4`, `0x200089a2` or `0x20009820` (`tools/dwin_vp_trace.py --settings`), and the 18kPV manual has no cell-count, cell-voltage, under-frequency derate or load-compensation setting (searched: cell, series, parallel cells, under-frequency, derate, compensate). The only battery size the 18kPV LCD offers is `Lead capacity(Ah)` on the Advanced page (18kPV manual p.50 figure), which is a capacity, not a cell count. HR 133/134/136 stay **medium** (firmware + Modbus PDF).
 
 ### Terminology / discrepancies
 
-- HR 136 `OVFDerateRatio` is described by the PDF as an *under*-frequency slope while sitting between the UVF start/end points — unresolved PDF inconsistency.
-- The PDF lists two fields each for HR 132 and HR 133 without stating which is the low byte.
+- HR 136 `OVFDerateRatio` is described by the Modbus PDF as an *under*-frequency slope while sitting between the UVF start/end points — unresolved Modbus PDF inconsistency.
+- The Modbus PDF lists two fields each for HR 132 and HR 133 without stating which is the low byte.
 
 ## Test coverage
 

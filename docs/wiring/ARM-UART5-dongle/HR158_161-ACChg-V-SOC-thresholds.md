@@ -2,7 +2,7 @@
 
 > **Dongle Modbus**, holding register (func `0x03`/`0x06`). Authoritative. See the [index](registers.md).
 
-| reg | name | unit | spec range | default (07 boot) | note |
+| reg | name | unit | Modbus PDF range | default (07 boot) | note |
 |---|---|---|---|---|---|
 | HR 158 | ACChgStartVolt | 0.1 V | 384-520 | 464 (46.4 V) | AC charge starts at/below this battery voltage |
 | HR 159 | ACChgEndVolt | 0.1 V | 480-590 | 480 (48.0 V) | AC charge stops at this battery voltage |
@@ -11,7 +11,7 @@
 
 The voltage pair is used when **AC Chg Based On** (HR 120 `stSysEnable` bits 1-3,
 `ACChgType`; see [`HR120`](HR120-SysEnable.md)) selects a battery-voltage mode,
-the SOC pair when it selects a SOC mode — the PDF says each pair is "valid after
+the SOC pair when it selects a SOC mode — the Modbus PDF says each pair is "valid after
 selecting ACChg according to voltage / SOC". These are the AC-charge counterpart
 of the generator-charge thresholds in [`HR194_198`](HR194_198-generator-charge.md)
 (same ranges, same 46.4 V / 48.0 V / 20 % / 100 % defaults).
@@ -47,52 +47,54 @@ persist to the config flash (slot-0 offsets) is not pinned in `SETTINGS_MAP`.
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 158 | ACChgStartVolt | AC charge start battery voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD AC-charge page `Start AC charge Volt (V)`, 0.1 V; writes 400-540) | HMI trace |
-| HR 159 | ACChgEndVolt | AC charge end battery voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Stop AC charge Volt (V)`, 0.1 V; writes 420-590) | HMI trace |
-| HR 160 | ACChgStartSOC | AC charge start SOC | % | 1 | 0 | yes | very high (drawer trace here; render by the hr-charge group) | yes | high (PDF + LCD `Start AC charge SOC(%)`; writes 0-90) | HMI trace |
-| HR 161 | ACChgEndSOC | AC charge end SOC | % | 1 | 0 | yes | very high (drawer trace here; render by the hr-charge group) | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 158 | ACChgStartVolt | AC charge start battery voltage | V | 0.1 | 1 | yes | very high (HMI `AC Charge Battery Voltage` `Start:` 0.1 V + 12000XP manual p.56 + Modbus PDF) | yes | very high (LCD `Start AC charge Volt (V)` 0.1 V + 18kPV manual p.47 figure, p.56 + Modbus PDF; writes 400-540) | HMI trace |
+| HR 159 | ACChgEndVolt | AC charge end battery voltage | V | 0.1 | 1 | yes | very high (HMI `End:` 0.1 V + 12000XP manual p.56 + Modbus PDF) | yes | very high (LCD `Stop AC charge Volt (V)` 0.1 V + 18kPV manual p.47 + Modbus PDF; writes 420-590) | HMI trace |
+| HR 160 | ACChgStartSOC | AC charge start SOC | % | 1 | 0 | yes | very high (HMI `AC Charge Battery SOC` `Start:` + 12000XP manual p.56 + Modbus PDF; rendered) | yes | very high (LCD `Start AC charge SOC(%)` + 18kPV manual p.47 figure, p.56 + Modbus PDF; writes 0-90) | HMI trace |
+| HR 161 | ACChgEndSOC | AC charge end SOC | % | 1 | 0 | yes | very high (HMI `End:` + 12000XP manual p.56 + Modbus PDF; rendered) | no | low (not served: reads constant 0, writes refused; the LCD's `Stop AC charge SOC(%)` is HR 67) | HMI trace |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| ACChgStartVolt (HR 158) | name | `ACChgStartVolt`, AC-charge start battery voltage (protocol p.24) | `AC Charge Battery Voltage:` row, `Start:` sub-field — Settings › Charge p2, shown when AC Chg Based On is a voltage mode | "AC Chg Based On: According to Bat Volt" — start charge voltage (p.56, Fig 14.23); Bat Volt and Time (p.57) | very high |
+| ACChgStartVolt (HR 158) | name | `ACChgStartVolt`, AC-charge start battery voltage (Modbus PDF p.24) | `AC Charge Battery Voltage:` row, `Start:` sub-field — Settings › Charge p2, shown when AC Chg Based On is a voltage mode | "AC Chg Based On: According to Bat Volt" — start charge voltage (p.56, Fig 14.23); Bat Volt and Time (p.57) | very high |
 |  | unit / scale | 0.1 V | 0.1 V, 1 dp (field-table fmt shared with the other 0.1 V rows) | V | very high |
-|  | range / default | 384-520 | editor upper bound clamps to End (HR 159) and 570 (`0x23a`) | 38.4-57 V start; default 46.4 V is the 07 boot value | high (PDF max 52.0 V vs manual/HMI 57 V — see discrepancies) |
-| ACChgEndVolt (HR 159) | name | `ACChgEndVolt` (protocol p.24) | `End:` sub-field of the same row | end charge voltage (p.56, p.57) | very high |
+|  | range / default | 384-520 | editor `sub_08008e5c` (tail shared with `sub_08009120`): min 384 (`0x180`), max min(End = HR 159, 570 `0x23a`), step 0.1 V | 38.4-57 V start (p.56; p.68 §16.3); default 46.4 V is the 07 boot value | high (HMI + 12000XP manual 38.4-57 V; Modbus PDF max 52.0 V — see discrepancies) |
+| ACChgEndVolt (HR 159) | name | `ACChgEndVolt` (Modbus PDF p.24) | `End:` sub-field of the same row | end charge voltage (p.56, p.57) | very high |
 |  | unit / scale | 0.1 V | 0.1 V, 1 dp | V | very high |
-|  | range / default | 480-590 | — | 48-59 V | very high |
-| ACChgStartSOC (HR 160) | name | `ACChgStartSOC` (protocol p.24) | `AC Charge Battery SOC :` row, `Start:` sub-field — Charge p2 in a SOC mode | "According to Bat SOC" start charge SOC (p.56); SOC and Time (p.57) | very high |
+|  | range / default | 480-590 | editor `sub_08008e80`: min max(Start = HR 158, 480 `0x1e0`), max 590 (`0x24e`) | 48-59 V (p.56; p.68) | very high |
+| ACChgStartSOC (HR 160) | name | `ACChgStartSOC` (Modbus PDF p.24) | `AC Charge Battery SOC :` row, `Start:` sub-field — Charge p2 in a SOC mode | "According to Bat SOC" start charge SOC (p.56); SOC and Time (p.57) | very high |
 |  | unit / scale | % | 1 %, 0 dp | % | very high |
-|  | range | 0-90 | — | 1-90 % | high (PDF 0 vs manual 1 low bound) |
-| ACChgEndSOC (HR 161) | name | `ACChgEndSOC` (protocol p.24) | `End:` sub-field of the SOC row | stop charge SOC (p.56) | very high |
+|  | range | 0-90 | editor `sub_08008ec8`: min 1, max min(End = HR 161, 90) | 1-90 % (p.68) | high (HMI + 12000XP manual 1-90; Modbus PDF low bound 0) |
+| ACChgEndSOC (HR 161) | name | `ACChgEndSOC` (Modbus PDF p.24) | `End:` sub-field of the SOC row | stop charge SOC (p.56) | very high |
 |  | unit / scale | % | 1 %, 0 dp | % | very high |
-|  | range | 20-100 | — | 20-100 % | very high |
+|  | range | 20-100 | editor `sub_08008efa`: min max(Start = HR 160, 20), max 100 | 20-100 % (p.68) | very high |
 
 ### Trace evidence
 
 - **Modbus end:** HR getter `sub_0801d48c` cases 158/159 read u16 `0x2000c8ee`/`0x2000c8f0`, cases 160/161 read bytes `0x2000c8f2`/`0x2000c8f3`; all raw (probe `0x1234 → 0x1234` / `0x34 → 0x0034`; bit-walk 1:1).
-- **HMI end:** the Settings field table (`0x200008d0`, 0x1c-byte entries, label at `+8`, value-drawer at `+0xc`) has entries 81-86 = `AC Charge Battery Voltage:` / `Start:` / `End:` / `AC Charge Battery SOC :` / `Start:` / `End:`. Their drawers: `sub_08008e5c` (Start V, value `0x2000c8ee`), `sub_08008e80` (End V, `0x2000c8f0`), `sub_08008ec8` (Start SOC, `0x2000c8f2`), `sub_08008efa` (End SOC, `0x2000c8f3`) — the same RAM the getter serves.
-- **Render check:** seeded HR 120 `ACChgType` (`0x2000c88f` bits 1-3) = 2 plus `0x2000c8ee = 471`, `0x2000c8f0 = 553` → Settings › Charge p2 shows `AC Chg Based On: According to Bat Volt`, `AC Charge Battery Voltage: Start: 47.1V End: 55.3V`. The SOC-mode render (`ACChgType` = 3, `0x2000c8f2/3 = 17/93`) produced a blank screen in the harness (not a firmware finding), so HR 160/161 rest on the drawer trace. The hr-charge group independently render-proved HR 160/161 on the same page.
+- **HMI end:** the Settings field table (`0x200008d0`, 0x1c-byte entries, label at `+8`, value-drawer at `+0xc`) has entries 81-86 = `AC Charge Battery Voltage:` / `Start:` / `End:` / `AC Charge Battery SOC :` / `Start:` / `End:`. Their drawers: `sub_08008e5c` (Start V, value `0x2000c8ee`), `sub_08008e80` (End V, `0x2000c8f0`), `sub_08008ec8` (Start SOC, `0x2000c8f2`), `sub_08008efa` (End SOC, `0x2000c8f3`) — the same RAM the getter serves. The editor bounds in the range rows are read from the arguments each drawer passes to the shared editor `sub_08006a38` (static).
+- **Render check:** seeded HR 120 `ACChgType` (`0x2000c88f` bits 1-3) = 2 plus `0x2000c8ee = 471`, `0x2000c8f0 = 553` → Settings › Charge p2 shows `AC Chg Based On: According to Bat Volt`, `AC Charge Battery Voltage: Start: 47.1V End: 55.3V`. SOC mode: seeded `0x2000c88f = 0x96` (`ACChgType` = 3) with `0x2000c8f2/3 = 17/93`, keys `PA11,PC9,PA11,PA8,PA8,PA11,PA8` → Settings › Charge p2/4 shows `AC Chg Based On: According to Bat SOC`, `AC Charge Battery SOC : Start: 17% End: 93%` (an earlier blank-screen result in this mode no longer reproduces).
 
 ### 18kPV
 
 > Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 158 162 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
 
-| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
-|---|---|---|---|
-| HR 158 | u16 `0x20008a4a` | `5152` | AC-charge page (p21, p29) `Start AC charge Volt (V)`, s16 2.1 |
-| HR 159 | u16 `0x20008a14` | `5175` | p21/p29 `Stop AC charge Volt (V)`, s16 2.1 |
-| HR 160 | byte `0x20008a49` | `5143` high byte | p21/p29 `Start AC charge SOC(%)`, u8 3.0 |
+| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) | 18kPV manual |
+|---|---|---|---|---|
+| HR 158 | u16 `0x20008a4a` | `5152` (= reg) | AC-charge page (p21, p29) `Start AC charge Volt (V)`, s16 2.1 | Charge-settings page figure, label `Start AC charge Volt (V)` (p.47); "Start/Stop AC charge SOC (%)/Volt (V)" (p.56, AC Charge Mode) |
+| HR 159 | u16 `0x20008a14` | `5175` (= reg) | p21/p29 `Stop AC charge Volt (V)`, s16 2.1 | "Stop AC charge Volt (V)", target battery voltage for grid charging (p.47 text + fig); p.56 |
+| HR 160 | byte `0x20008a49` | `5143` high byte (= reg) | p21/p29 `Start AC charge SOC(%)`, u8 3.0 | figure label `Start AC charge SOC(%)` (p.47); p.56 |
 
-- **HR 161 (end SOC) isn't served on the 18kPV:** it reads 0 and writes are refused. The 12000XP serves it.
-- **Write limits (defaults loaded):** 400-540, 420-590 and 0-90.
+- **Ratings:** each of HR 158-160 has the LCD trace (same-RAM proof), the 18kPV manual naming the same setting with the same unit (V or %), and the Modbus PDF agreeing on meaning and unit: **very high**. The 18kPV manual gives no ranges or defaults.
+- **HR 161 (end SOC) isn't served on the 18kPV:** it reads 0 and writes are refused. The 12000XP serves it. The 18kPV LCD's `Stop AC charge SOC(%)` (p21 at 694,315) is VP `511E` low byte = **HR 67** (`0x2000890b`), not HR 161.
+- **Write limits (defaults loaded):** 400-540, 420-590 and 0-90. Boot values 400 (40.0 V), 560 (56.0 V), 5 %.
 
 ### Terminology / discrepancies
 
-- PDF `ACChg…Volt/SOC` vs HMI "AC Charge Battery Voltage/SOC Start/End" vs manual "start/end charge voltage/SOC" — same settings.
-- **Range conflict (start voltage):** PDF caps HR 158 at 52.0 V; the manual (and the HMI clamp at 57.0 V) allow up to 57 V. Not black-box tested over Modbus.
-- HR 120 `ACChgType` value 2 renders as `According to Bat Volt` (enum order per the manual p.55: Disable, Time, Bat Volt, Bat SOC, Volt and Time, SOC and Time).
+- Modbus PDF `ACChg…Volt/SOC` vs 12000XP HMI "AC Charge Battery Voltage/SOC Start/End" vs 12000XP manual "start/end charge voltage/SOC" vs 18kPV LCD/manual "Start/Stop AC charge Volt/SOC" — same settings.
+- **Range (start voltage), not a conflict:** the Modbus PDF caps HR 158 at 52.0 V; the 12000XP manual (p.56, p.68) and the HMI editor (max 57.0 V) both allow up to 57 V. A range difference with the Modbus PDF only, so it does not count as a conflict. Not black-box tested over Modbus.
+- **Range (start SOC):** the Modbus PDF allows 0; the 12000XP HMI editor and the 12000XP manual p.68 start at 1 %.
+- HR 120 `ACChgType` value 2 renders as `According to Bat Volt` (enum order per the 12000XP manual p.55: Disable, Time, Bat Volt, Bat SOC, Volt and Time, SOC and Time).
 
 ## Test coverage
 

@@ -6,9 +6,9 @@
 |---|---|---|---|
 | HR 104 | DischgChgSWCMD | 0-2 | force discharge / charge command |
 
-Per the protocol PDF a **command register** that switches the battery power
+Per the Modbus PDF a **command register** that switches the battery power
 direction: `0` = no action, `1` = switch from discharging to charging, `2` = switch
-from charging to discharging (protocol p.20). **On the 12000XP (ceaa-07xx) the
+from charging to discharging (Modbus PDF p.20). **On the 12000XP (ceaa-07xx) the
 holding getter serves a constant 0** for HR 104 (it reads no RAM), so the command
 has no observable state here — see Provenance below.
 
@@ -36,10 +36,10 @@ charge/discharge gate work and is a hand-off.
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| DischgChgSWCMD (HR 104) | name | `DischgChgSWCMD` (protocol p.20) | no HMI field | not mentioned (§14, §16) | low |
-|  | values | 0 no action, 1 discharge→charge, 2 charge→discharge | — | — | low (PDF only; no value rendered or consumed) |
+| DischgChgSWCMD (HR 104) | name | `DischgChgSWCMD` (Modbus PDF p.20) | no HMI field | not mentioned (12000XP manual §14, §16) | low |
+|  | values | 0 no action, 1 discharge→charge, 2 charge→discharge | — | — | low (Modbus PDF only; no value rendered or consumed) |
 |  | served value | — | getter `sub_0801d48c` reads no RAM (`reads=[]`): **reads constant 0 on ceaa-07xx** | — | low |
 
 ### Trace evidence
@@ -51,11 +51,11 @@ charge/discharge gate work and is a hand-off.
 
 > Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 104 105 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
 
-HR 104 reads `0x20009b20` (0 at boot). Every write is refused with an exception (values 0-299, 256, 512 tried), so the command can't be sent over the dongle on this image. No LCD field carries it.
+HR 104 reads `0x20009b20` (0 at boot). Every write is refused with an exception (values 0-299, 256, 512 tried), so the command can't be sent over the dongle on this image. No LCD field carries it (no `51xx` settings VP reads `0x20009b20`). The 18kPV manual has no charge/discharge switch command; its `Forced discharge` and `AC Charge` settings (18kPV manual p.47-48) are other registers. So it stays **low**: served, but a write can't take effect, and only the Modbus PDF names it.
 
 ### Terminology / discrepancies
 
-- The earlier note here called the non-zero values "forced discharge vs forced charge"; the PDF's wording is a direction *switch* (1 = discharge→charge, 2 = charge→discharge). The previous claim that the command is "consumed by the power-control path" is unproven on ceaa-07xx — the getter does not even store it.
+- The earlier note here called the non-zero values "forced discharge vs forced charge"; the Modbus PDF's wording is a direction *switch* (1 = discharge→charge, 2 = charge→discharge). The previous claim that the command is "consumed by the power-control path" is unproven on ceaa-07xx — the getter does not even store it.
 
 ## Test coverage
 

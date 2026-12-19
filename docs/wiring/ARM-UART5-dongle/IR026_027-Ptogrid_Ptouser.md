@@ -22,17 +22,17 @@ ARM-side and surfaced separately (IR 126 bit 8) — it is **not** pushed to the 
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 26 | Ptogrid | Export power to grid (HMI `Pexport`) | W | 1 | 0 | yes | very high | yes | high (PDF + LCD `Pexport`, W) | HMI trace |
-| IR 27 | Ptouser | Import power from grid (HMI `Pimport`) | W | 1 | 0 | yes | very high | yes | high (PDF + LCD `Pimport`, W) | HMI trace |
+| IR 26 | Ptogrid | Export power to grid (HMI `Pexport`) | W | 1 | 0 | yes | very high (HMI `Pexport` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (name: LCD `Pexport` + 18kPV manual p.47 home-screen grid export power + Modbus PDF); high (unit: LCD Data `W` 0 dp + 18kPV manual p.30 home figure grid power `2W`; not boosted, because the V18 home field renders it as `kW` 1 dp) | HMI trace |
+| IR 27 | Ptouser | Import power from grid (HMI `Pimport`) | W | 1 | 0 | yes | very high (HMI `Pimport` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (name: LCD `Pimport` + 18kPV manual p.47 home-screen grid import power + Modbus PDF); high (unit: LCD Data `W` 0 dp + 18kPV manual p.30 home figure grid power `2W`; not boosted, because the V18 home field renders it as `kW` 1 dp) | HMI trace |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| Ptogrid (IR 26) | name / direction | `Ptogrid`, export power to grid (protocol p.8) | `Pexport:` Data › Grid p1 row 4 (right); overview area (6) power, drawn with arrows **toward the pylon**, shown only when import is 0 | `Pexport` power from inverter to grid; expected 0 on this off-grid unit (p.50, Fig 14.9) | very high — all three say inverter → grid |
-|  | unit / scale | W, 0-65535 | RAM 0.1 W (u32); Data tab 1 dp (`678.9W`); overview whole W (`678W`, truncated); register ÷10 → 1 W | W (implied) | very high |
-| Ptouser (IR 27) | name / direction | `Ptouser`, import power from grid (protocol p.8) | `Pimport:` Data › Grid p1 row 4 (left); overview area (6) power with arrows **toward the inverter** (priority: shown whenever non-zero) | `Pimport` power from grid to inverter (p.50, Fig 14.9) | very high — all three say grid → inverter |
-|  | unit / scale | W | RAM 0.1 W; Data tab 1 dp (`1234.5W`); overview `1234W`; register ÷10 | W (implied) | very high |
+| Ptogrid (IR 26) | name / direction | `Ptogrid`, export power to grid (Modbus PDF p.8) | `Pexport:` Data › Grid p1 row 4 (right); overview area (6) power, drawn with arrows **toward the pylon**, shown only when import is 0 | `Pexport` power from inverter to grid; expected 0 on this off-grid unit (12000XP manual p.50, Fig 14.9) | very high — all three say inverter → grid |
+|  | unit / scale | W, 0-65535 | RAM 0.1 W (u32); Data tab 1 dp (`678.9W`); overview whole W (`678W`, truncated); register ÷10 → 1 W | W (12000XP manual Fig 14.9 `0.0W`) | very high |
+| Ptouser (IR 27) | name / direction | `Ptouser`, import power from grid (Modbus PDF p.8) | `Pimport:` Data › Grid p1 row 4 (left); overview area (6) power with arrows **toward the inverter** (priority: shown whenever non-zero) | `Pimport` power from grid to inverter (12000XP manual p.50, Fig 14.9) | very high — all three say grid → inverter |
+|  | unit / scale | W | RAM 0.1 W; Data tab 1 dp (`1234.5W`); overview `1234W`; register ÷10 | W (12000XP manual Fig 14.9 `0.0W`) | very high |
 
 ### Trace evidence
 
@@ -52,10 +52,19 @@ ARM-side and surfaced separately (IR 126 bit 8) — it is **not** pushed to the 
 
 Both also feed home-page VPs `503A` (grid power) and `504D`, which are unlabelled 4.1 `kW` fields.
 
+**18kPV rating.** *Name:* the 18kPV manual's home-screen text (18kPV manual p.47) says the home page
+shows grid import/export power; on this LCD that is VP `503A`, proven to carry the same value as
+IR 26 and IR 27 (`trace18k.py`: `503A = reg` for each), and Data › Grid labels the two `Pexport` /
+`Pimport`. LCD + 18kPV manual + Modbus PDF agree on meaning and direction: **very high**. *Unit:* the
+18kPV manual's home-screen figure (18kPV manual p.30) shows the grid power beside the pylon as `2W`,
+whole watts, agreeing with Data › Grid (`W`, 0 dp) and the Modbus PDF's 1 W: **high**. Not boosted to
+very high, because the V18 LCD's own home field for that value (VP `503A`) is formatted `kW` 1 dp,
+which the manual's figure contradicts (the open Q16 question). The traced field is the Data › Grid one.
+
 ### Terminology / discrepancies
 
-- **Three vocabularies, one direction each:** PDF `Ptogrid` = HMI `Pexport` = manual "inverter → grid"; PDF `Ptouser` = HMI `Pimport` = manual "grid → inverter". Note the name/order inversion: IR 26 (lower number) is **export**, but on the HMI `Pimport` is listed first. `Ptouser` reads as "power to user" (from the grid to the house), i.e. import.
-- The manual says export should read 0 on this off-grid inverter; the firmware still computes and serves it.
+- **Four vocabularies, one direction each** (18kPV: LCD `Pexport`/`Pimport`, 18kPV manual "grid import/export power"): Modbus PDF `Ptogrid` = HMI `Pexport` = 12000XP manual "inverter → grid"; Modbus PDF `Ptouser` = HMI `Pimport` = 12000XP manual "grid → inverter". Note the name/order inversion: IR 26 (lower number) is **export**, but on the HMI `Pimport` is listed first. `Ptouser` reads as "power to user" (from the grid to the house), i.e. import.
+- The 12000XP manual says export should read 0 on this off-grid inverter; the firmware still computes and serves it.
 
 ## Test coverage
 

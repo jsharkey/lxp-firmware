@@ -23,20 +23,20 @@ same run). On lead-acid systems IR 4 Vbat is the same bank ÷ 10 value (see
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (12000XP); FAAB-1Bxx (18kPV, see [18kPV](#18kpv)).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 107 | BatVoltSample_INV | Inverter-sampled battery voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Vbat_Inv`, 0.1 V) | HMI trace |
+| IR 107 | BatVoltSample_INV | Inverter-sampled battery voltage | V | 0.1 | 1 | yes | very high (HMI `Vbat_Inv` 0.1 V + 12000XP manual p.49 + Modbus PDF p.11) | no | medium (LCD `Vbat_Inv` 0.1 V + Modbus PDF; 18kPV manual silent) | HMI trace |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| BatVoltSample_INV (IR 107) | name | `BatVoltSample_INV`, inverter battery-voltage sampling (protocol p.11) | `Vbat_Inv:` Data › Battery p1 row 3 left (not on the overview) | `Vbat_Inv` inverter sampling battery voltage (p.49, Fig 14.7) | very high |
-|  | unit / scale | 0.1 V (no range printed) | bank ÷ 10 shown at 0.1 V, 1 dp (`53.2V`), the same transform as the getter | V (Fig 14.7 `0.0V`) | very high |
+| BatVoltSample_INV (IR 107) | name | `BatVoltSample_INV`, inverter battery-voltage sampling (Modbus PDF p.11) | `Vbat_Inv:` Data › Battery p1 row 3 left (not on the overview) | `Vbat_Inv` inverter sampling battery voltage (12000XP manual p.49, Fig 14.7) | very high (HMI + 12000XP manual + Modbus PDF) |
+|  | unit / scale | 0.1 V (no range printed) | bank ÷ 10 shown at 0.1 V, 1 dp (`53.2V`), the same transform as the getter | V (12000XP manual Fig 14.7 `0.0V`) | very high |
 
 ### Trace evidence
 
@@ -50,11 +50,18 @@ same run). On lead-acid systems IR 4 Vbat is the same bank ÷ 10 value (see
 
 | reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
 |---|---|---|---|
-| IR 107 | u16 `0x200099de` | `5011` | Data › Battery (p13) `Vbat_Inv`, u16 3.1 digits `V` |
+| IR 107 | u16 `0x200099de` | `5011` (= reg, same-RAM proven) | Data › Battery (p13) `Vbat_Inv`, u16 3.1 digits `V` |
+
+- **Rating:** the LCD trace is complete (register and VP carry the same value; the LCD
+  field is 0.1 V, 1 dp next to the `Vbat_Inv` label), and the Modbus PDF agrees (0.1 V).
+  But the **18kPV manual is silent**: it has no Data pages at all (its §9.2 LCD chapter,
+  18kPV manual pp.46-52, shows only the home screen and the settings pages; searched
+  also for "sampl", "battery voltage", "Vbat"). One rating signal → **medium**,
+  untraced in the provenance.md sense.
 
 ### Terminology / discrepancies
 
-- PDF `BatVoltSample_INV` vs HMI and manual `Vbat_Inv` — same quantity.
+- Modbus PDF `BatVoltSample_INV` vs HMI/LCD and 12000XP manual `Vbat_Inv` — same quantity.
 - **Repo claims corrected (2026-12):** [`docs/33`](../../33-usart2-telemetry-bank.md) listed bank `+0x0a` as 0.1 V; the contract [`tests/arm_sim_contract.py`](../../../tests/arm_sim_contract.py) expected it served verbatim; our firmware (`src/safety/safety_cpu.c`) served it verbatim, 10× the factory value. The factory run of `test_safety_cpu_telemetry_reaches_modbus` failed on it (raw 530 → IR 107 = 53). All three now use bank 0.01 V served ÷10, and the test passes on both images.
 
 ## Test coverage

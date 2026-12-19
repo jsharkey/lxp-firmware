@@ -20,7 +20,7 @@ only writer is the holding-register write handler `sub_0801f596` (accepts 0-10),
 it is read back as **HR 18** (getter reads `0x2000d185`, u8). When it equals 6 the
 classifier also ORs fault bits from `BANK+0xb4` into the FaultCode (see
 [`IR060_063`](IR060_063-FaultCode_WarningCode.md)). HR 18's meaning is not in the
-published map (HR 17-18 are blank rows, protocol p.13); treat it as an
+published map (HR 17-18 are blank rows, Modbus PDF p.13); treat it as an
 undocumented mode/diagnostic selector.
 
 A diagnostic/trouble code distinct from the main fault bitfield (IR 60/61 — see
@@ -34,25 +34,26 @@ A diagnostic/trouble code distinct from the main fault bitfield (IR 60/61 — se
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 6 | InternalFault | Internal DTC (safety-CPU diagnostic word) | — (raw code) | 1 | 0 | no | medium (source traced; no HMI or manual counterpart; meaning of the code values unknown) | no | low (served from bytes `0x20009b2a`/`0x20009628`; no LCD field) | firmware trace |
+| IR 6 | InternalFault | Internal DTC (safety-CPU diagnostic word) | — (raw code) | 1 | 0 | no | medium (firmware trace + Modbus PDF p.8 name only: no HMI row reads the source RAM, 12000XP manual silent; code values undefined) | no | low (Modbus PDF only: served from bytes `0x20009b2a`/`0x20009628`, no LCD VP reads them; 18kPV manual silent) | firmware trace |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| InternalFault (IR 6) | name | `InternalFault`, "see Internal DTC definitions" (protocol p.8) — that table is **not in the document** | no Data-menu row reads `0x2000cf24` | not mentioned | low |
-|  | unit / scale | none, 0-65535 | — | — | medium (firmware: raw u16 copy, no transform) |
-|  | values | undefined (referenced table missing) | — | — | low |
+| InternalFault (IR 6) | name | `InternalFault`, "see Internal DTC definitions" (Modbus PDF p.8) — that table is **not in the document** | no Data-menu row reads `0x2000cf24` | not mentioned (searched: internal, DTC, diagnostic; the Notice › Fault Status page and the `E026 Internal Fault` code are the FaultCode, IR 60/61) | low (Modbus PDF only) |
+|  | unit / scale | none, 0-65535 | — | — | medium (firmware trace + Modbus PDF: raw u16 copy, no transform) |
+|  | values | undefined (referenced table missing) | — | — | low (no source defines them) |
 
 ### Trace evidence
 
 - **Modbus end:** IR getter `sub_0801deec` case 6: `ldrb [0x2000d0e4+0xa1]`; if 0 → `ldrh [0x2000ce5c+0xc8]`, else 0. (`tools/reg_ram_trace.py` probe `→ 0x0000` because the probe also writes the gate byte non-zero.)
 - **Black-box:** T27 bank sweep (gate 0) — IR 6 mirrors `BANK+0xc8`.
-- **HMI end:** none found; not rendered.
+- **HMI end:** none found; not rendered. `tools/ramxref.py 0x2000cf24` lists only the IR getter and the USART2 tag parser `sub_08025ab8` (its writer); `tools/hmi_data_trace.py` has no row with that source, hidden rows included.
+- **18kPV:** `tools/trace18k.py ir 6 60` finds the serve bytes but no DWIN VP filled from them, so there is no LCD field to raise the 18kPV rating with.
 
 ### Terminology / discrepancies
 
-- The PDF names a "DTC definitions" table that the protocol PDF does not contain; no code meanings are available from any source.
+- The Modbus PDF names a "DTC definitions" table that it does not contain; no code meanings are available from any source (neither the 12000XP manual nor the 18kPV manual defines internal DTCs).
 - Our firmware serves the bank word unconditionally; the factory's gate (HR 18 ≠ 0 → 0) is not reimplemented (HR 18 is non-zero only after a write).
 
 ## Test coverage

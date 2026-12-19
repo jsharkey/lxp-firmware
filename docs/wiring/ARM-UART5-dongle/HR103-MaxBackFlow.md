@@ -20,15 +20,15 @@
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 103 | MaxBackFlow | Export (feed-in) power percent | % | 1 | 0 | yes | medium (HMI + PDF; manual silent) | no | conflict (unit: the LCD's `Max Export to Grid(kW)` shows the byte as 0.1 kW, default 120 = 12.0 kW; PDF: percent) | HMI trace |
+| HR 103 | MaxBackFlow | Export (feed-in) power percent | % | 1 | 0 | no | medium (HMI `Export Power Percent` 1 % traced, 12000XP manual silent) | yes | very high (LCD `Max Export to Grid(kW)` 0.1 kW + 18kPV manual p.51, p.62 + Modbus PDF meaning; the Modbus PDF's % unit is superseded by the rendering, default 120 = 12.0 kW) | HMI trace |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| MaxBackFlow (HR 103) | name | `MaxBackFlow`, feed-in grid power set (protocol p.20) | `Export Power Percent:` Settings › Application p3/4 (Hybrid Setting), row 3 | not described: the manual's Application tab has no Hybrid Setting page (3 pages, p.54-55) | medium |
+| MaxBackFlow (HR 103) | name | `MaxBackFlow`, feed-in grid power set (Modbus PDF p.20) | `Export Power Percent:` Settings › Application p3/4 (Hybrid Setting), row 3 | not described: the 12000XP manual's Application tab has no Hybrid Setting page (3 pages, 12000XP manual p.54-55) | medium |
 |  | unit / scale | %, 0-100 | 1 %, 0 dp (`47%`); stored internally ×10 (0.1 %) | — | medium |
-|  | range | 0-100 | HMI editor 0-100; **Modbus write accepts 0-255** (stores value × 10) | — | conflict (PDF/HMI 100 max vs Modbus path 255; the HMI clamp is authoritative for valid use) |
+|  | range | 0-100 | HMI editor 0-100; **Modbus write accepts 0-255** (stores value × 10) | — | conflict (Modbus PDF/HMI 100 max vs the firmware's own Modbus write path 255; the HMI clamp is authoritative for valid use) |
 |  | interaction | — | clearing `Export to Grid` (HR 21 bit 15, same page) forces HR 103 to 0 | — | medium (firmware only) |
 
 ### Trace evidence
@@ -46,11 +46,14 @@
 |---|---|---|---|
 | HR 103 | byte `0x20008994` | `5114` high byte | export page (p56, p60 editable; p57, p61, p31 shown) `Max Export to Grid(kW)`, u8 2.1 |
 
-**Unit:** the LCD reads the register as 0.1 kW, and the factory default 120 is the unit's 12.0 kW rating. That matches HR 66/74/82, which the PDF also calls percentages but which are 0.1 kW on the 18kPV ([Q17](../../31-factory-quirks.md)). Writes accept 0-255.
+**Unit:** the LCD reads the register as 0.1 kW, and the factory default 120 is the unit's 12.0 kW rating. That matches HR 66/74/82, which the Modbus PDF also calls percentages but which are 0.1 kW on the 18kPV ([Q17](../../31-factory-quirks.md)). Writes accept 0-255.
+
+**18kPV manual:** p.51 (Advanced Settings) says to enable `Export to Grid` and set the maximum export in `Max Export to Grid(kW)`, and the 18kPV manual p.51 figure shows the field (with its `kW` label) beside `Export to Grid` and `Zero Export`, as on our page image p56. p.62 (§10.1, export limiting) defines it again as the maximum export power, with a worked example in kW (p.63). So the LCD and the 18kPV manual agree on name and unit, kW. The trace proves the decimals: the HR bank serializer and VP `5114` high byte carry the same byte (seeded by `trace18k.py`), and the LCD descriptor shows that byte as `2.1` digits, so 120 renders `12.0` next to `(kW)`. That reading is plausible: 12.0 kW is the rated output. The Modbus PDF agrees on meaning (feed-in power limit) and differs only on the unit. Under [provenance.md](provenance.md#which-sources-can-earn-which-rating) that unit difference doesn't count once the rendering proves the unit, so **very high** (was conflict). A real-unit reading of the field against the dongle would still be the best check that DWIN's `2.1` really places the decimal point.
 
 ### Terminology / discrepancies
 
-- PDF `MaxBackFlow` ("feed-in grid power") vs HMI `Export Power Percent`: same setting. The HMI page (Hybrid Setting: Hybrid Mode, Export to Grid, Export Power Percent, Grid CT Connection) is missing from the 12000XP manual's front-panel chapter, so the manual gives no third source.
+- Modbus PDF `MaxBackFlow` ("feed-in grid power") vs 12000XP HMI `Export Power Percent` vs 18kPV LCD/manual `Max Export to Grid(kW)`: same setting. The 12000XP HMI page (Hybrid Setting: Hybrid Mode, Export to Grid, Export Power Percent, Grid CT Connection) is missing from both the front-panel and portal chapters of the 12000XP manual (searched: export, feed-in, hybrid, percent, sell; it calls the unit an off-grid inverter that can't sell back, 12000XP manual p.20). So the 12000XP manual gives no second source and the field stays **medium**.
+- **Unit:** Modbus PDF %, 0-100. The 12000XP serves % (stored ×10 internally); the 18kPV serves 0.1 kW (LCD + 18kPV manual). Downstream maps need a per-model unit.
 
 ## Test coverage
 

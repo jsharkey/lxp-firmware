@@ -4,9 +4,9 @@
 
 | reg | name | range | note |
 |---|---|---|---|
-| HR 20 | PVInputModel | 0, 3, 4 on the 12000XP (PDF: 0-4; 0-7 for 12K hybrid) | PV routing / parallel config |
+| HR 20 | PVInputModel | 0, 3, 4 on the 12000XP (Modbus PDF: 0-4; 0-7 for 12K hybrid) | PV routing / parallel config |
 
-PDF: 0 no PV, 1 PV1, 2 PV2, 3 two parallel PV, 4 two separate PV (18kPV extends 0-7). **12000XP (traced):** 0 `DC source input`, 3 `Same for 2 MPPTs`, 4 `PV1,PV2,independent` (default); 1/2 render `NULL` and are reset to 4 at boot — see Provenance.
+Modbus PDF: 0 no PV, 1 PV1, 2 PV2, 3 two parallel PV, 4 two separate PV (18kPV extends 0-7). **12000XP (traced):** 0 `DC source input`, 3 `Same for 2 MPPTs`, 4 `PV1,PV2,independent` (default); 1/2 render `NULL` and are reset to 4 at boot — see Provenance.
 
 ## Side-effects of writing
 
@@ -24,16 +24,16 @@ PV inputs are wired. **Open:** its exact offset in the DSP config block.
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 20 | PVInputModel | PV input mode (0 DC source input, 3 both MPPTs on one string, 4 two independent strings) | enum | 1 | 0 | yes | high | yes | high (PDF's "For 12KHybrid" list = LCD `PV input`: 0 No PV, 1-3 one string, 4-6 two strings, 7 all three; writes 0-7) | HMI trace |
+| HR 20 | PVInputModel | PV input mode (0 DC source input, 3 both MPPTs on one string, 4 two independent strings) | enum | 1 | 0 | yes | high (HMI `PV Input Mode:` 0/3/4 + 12000XP manual p.53 three options; name also Modbus PDF, but its value-0 meaning differs, so no boost) | no | medium (values 0-7 **medium**: LCD option icons 50-57 = the Modbus PDF's "For 12KHybrid" list, but the 18kPV manual figure shows the drop-down closed and the text lists no options; name alone very high: LCD Advanced › `PV input` + 18kPV manual p.50 Advanced figure + Modbus PDF; writes 0-7) | HMI trace |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| PVInputModel (HR 20) | name | `PVInputModel` (protocol p.14) | `PV Input Mode:` Settings › Common p1/2 | `PV Input Mode` (p.53, Fig 14.17; also §9 p.37/p.39, Monitor Center p.66) | high (PDF name differs in wording) |
-|  | value table | 0 no PV · 1 PV1 · 2 PV2 · 3 two parallel PV · 4 two separate PV; 12K hybrid 0-7 (p.14) | rendered: **0** `DC source input` · **1** `NULL` · **2** `NULL` (table-traced, not rendered) · **3** `Same for 2 MPPTs` · **4** `PV1,PV2,independent`. The HMI table has 5 entries; no text for 5-7 | `DC source input` \| `Two MPPT connect to same string` \| `Two MPPT connect to different strings` (p.53) — three options, matching HMI 0 / 3 / 4 | high for 0, 3, 4; low for 1, 2, 5-7 (PDF only; not usable on the 12000XP) |
-|  | default | — | firmware default 4 (`sub_0801319a`) | `Two MPPT connect to different strings` underlined (p.53) = 4 | high |
-|  | range held | 0-4 (0-7 hybrid) | boot sanitiser `sub_08013808` replaces any value other than 0, 3, 4 with **4**; the factory write path accepts up to 7 (black-box T04: 3 accepted, 8 rejected) | three options | high |
+| PVInputModel (HR 20) | name | `PVInputModel` (Modbus PDF p.14) | `PV Input Mode:` Settings › Common p1/2 | `PV Input Mode` (p.53, Fig 14.17; also §9 p.37/p.39, Monitor Center p.66) | very high (HMI + 12000XP manual + Modbus PDF agree; wording differs, see Terminology) |
+|  | value table | 0 no PV · 1 PV1 · 2 PV2 · 3 two parallel PV · 4 two separate PV; 12K hybrid 0-7 (Modbus PDF p.14) | rendered: **0** `DC source input` · **1** `NULL` · **2** `NULL` (table-traced, not rendered) · **3** `Same for 2 MPPTs` · **4** `PV1,PV2,independent`. The HMI table has 5 entries; no text for 5-7 | `DC source input` \| `Two MPPT connect to same string` \| `Two MPPT connect to different strings` (p.53) — three options, matching HMI 0 / 3 / 4 | 3, 4: very high (HMI + 12000XP manual + Modbus PDF); 0: high (HMI + 12000XP manual; the Modbus PDF's "no PV" differs in meaning); 1, 2, 5-7: low (Modbus PDF only; not usable on the 12000XP) |
+|  | default | — | firmware default 4 (`sub_0801319a`) | `Two MPPT connect to different strings` underlined (p.53) = 4 | high (HMI + 12000XP manual; Modbus PDF silent) |
+|  | range held | 0-4 (0-7 hybrid) | boot sanitiser `sub_08013808` replaces any value other than 0, 3, 4 with **4**; the factory write path accepts up to 7 (black-box T04: 3 accepted, 8 rejected) | three options | high (HMI + 12000XP manual) |
 
 ### Trace evidence
 
@@ -47,7 +47,7 @@ PV inputs are wired. **Open:** its exact offset in the DSP config block.
 
 | reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
 |---|---|---|---|
-| HR 20 | byte `0x20008904` | `5104` low byte | Basic (p19, p54) `PV input` drop-down: icon list values 0-7 → icons 50-57; also shown on p27, p46, p55 |
+| HR 20 | byte `0x20008904` | `5104` low byte | Advanced (p19, p54) `PV input` drop-down: icon list values 0-7 → icons 50-57; also shown on p27, p46, p55 |
 
 **On the 18kPV, HR 20 picks which of the three PV inputs are in use.**
 
@@ -62,13 +62,15 @@ PV inputs are wired. **Open:** its exact offset in the DSP config block.
 | 6 | PV2,PV3 independent |
 | 7 | PV1,PV2,PV3 independent |
 
-Writes accept exactly 0-7. **This matches the PDF:** besides the 12000XP's 0-4 list, the HR 20 row gives a separate list "for 12KHybrid", which is the same 0-7 enumeration as the LCD. So the 18kPV uses the 12K-hybrid list. I first rated this a conflict by comparing against the summary row's 12000XP wording only.
+Writes accept exactly 0-7. **This matches the Modbus PDF:** besides the 12000XP's 0-4 list, the HR 20 row gives a separate list "for 12KHybrid", which is the same 0-7 enumeration as the LCD. So the 18kPV uses the 12K-hybrid list. I first rated this a conflict by comparing against the summary row's 12000XP wording only.
+
+**18kPV manual:** the Advanced-settings figure (18kPV manual p.50) is LCD p19 and shows the `PV input` drop-down, so the name is LCD + manual + Modbus PDF = **very high**. The option texts above come from the LCD icons only. The manual's text never lists them (searched PV input, independent, PV1/PV2/PV3, No PV; the *LCD Menu Map* is a QR code). So the value table is **medium** (LCD + Modbus PDF). Since the values are what a downstream enum needs, the summary row is rated on them (medium, so untraced on 18kPV) and gives the name rating alongside.
 
 ### Terminology / discrepancies
 
-- **Value 0:** the PDF says "no PV plugged in"; the HMI and manual call it `DC source input` (the manual adds that it caps the MPPT at 120 V during startup). Same code, very different wording: use the HMI/manual meaning on the 12000XP.
-- Value 3: PDF "two parallel PV" = HMI `Same for 2 MPPTs` = manual "Two MPPT connect to same string" (§9 also says "PV1 and PV2 parallel").
-- Value 4: PDF "two separate PV" = HMI `PV1,PV2,independent` = manual "Two MPPT connect to different strings".
+- **Value 0:** the Modbus PDF says "no PV plugged in"; the 12000XP HMI and manual call it `DC source input` (the 12000XP manual adds that it caps the MPPT at 120 V during startup). Same code, very different wording: use the HMI/manual meaning on the 12000XP.
+- Value 3: Modbus PDF "two parallel PV" = HMI `Same for 2 MPPTs` = 12000XP manual "Two MPPT connect to same string" (§9 also says "PV1 and PV2 parallel").
+- Value 4: Modbus PDF "two separate PV" = HMI `PV1,PV2,independent` = 12000XP manual "Two MPPT connect to different strings".
 - Values 1/2 show as `NULL` on the panel and are rewritten to 4 at boot. The 12K-hybrid 0-7 list does not apply to the 12000XP.
 
 ## Test coverage

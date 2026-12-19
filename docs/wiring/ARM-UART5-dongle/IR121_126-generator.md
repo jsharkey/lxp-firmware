@@ -6,9 +6,9 @@
 |---|---|---|---|---|
 | IR 121 | GenVolt | 0.1 V | safety bank `+0x28` — **the VacS word** | **live mirror** (= IR 13) |
 | IR 122 | GenFreq | 0.01 Hz | safety bank `+0x62` | live telemetry |
-| IR 123 | GenPower | (spec 1 W) | `0x2000d70a` — **a free-running seconds counter** on ceaa-07xx | **not generator power** (see correction) |
-| IR 124 | Egen_day | (spec 0.1 kWh) | `(0x2000db49 << 8) \| 0x2000db51` — two status bytes | **not an energy counter** |
-| IR 125-126 | Egen_all L/H | (spec 0.1 kWh) | low / high half of the 32-bit ARM health/status word `0x2000d890` | **status word, not energy** |
+| IR 123 | GenPower | (Modbus PDF: 1 W) | `0x2000d70a` — **a free-running seconds counter** on ceaa-07xx | **not generator power** (see correction) |
+| IR 124 | Egen_day | (Modbus PDF: 0.1 kWh) | `(0x2000db49 << 8) \| 0x2000db51` — two status bytes | **not an energy counter** |
+| IR 125-126 | Egen_all L/H | (Modbus PDF: 0.1 kWh) | low / high half of the 32-bit ARM health/status word `0x2000d890` | **status word, not energy** |
 
 ## Where the data comes from
 
@@ -53,30 +53,30 @@ is a parallel telemetry copy, not the word the IR 126 getter reads.)
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (12000XP); FAAB-1Bxx (18kPV, see [18kPV](#18kpv)).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 121 | GenVolt | Generator voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Vgen`, 0.1 V) | HMI trace |
-| IR 122 | GenFreq | Generator frequency | Hz | 0.01 | 2 (HMI shows 1) | yes | very high | yes | high (PDF + LCD `Fgen`, 0.01 Hz) | HMI trace |
-| IR 123 | GenPower | (PDF: generator power) — uptime seconds counter on 12000XP | s | 1 | 0 | no | conflict | no | medium (served as u32 `0x20009858` ÷ 10, a power-style value; not the RAM the LCD's `Pgen` shows) | firmware trace |
-| IR 124 | Egen_day | (PDF: daily generator energy) — two status bytes on 12000XP | — | — | — | no | conflict | no | low (served from u16 `0x200084ee`, inside the grid-import energy block; VP `5057` not displayed; meaning open) | firmware trace |
-| IR 125 | Egen_all L | (PDF: total generator energy low) — ARM health word `d890` bits 0-15 | bitfield | — | — | no | conflict | no | low (u32 `0x20008598`, inside the grid-import energy block; VPs `5058`/`5059` not displayed; meaning open) | firmware trace |
-| IR 126 | Egen_all H | (PDF: total generator energy high) — `d890` bits 16-31; bit 8 = AC-First window active | bitfield | — | — | no | conflict (bit 8: medium, black-box + firmware) | no | low (as IR 125) | firmware trace |
+| IR 121 | GenVolt | Generator voltage | V | 0.1 | 1 | yes | very high (HMI `Vgen` 0.1 V + 12000XP manual p.50 + Modbus PDF p.11) | no | medium (LCD `Vgen` 0.1 V + Modbus PDF; 18kPV manual silent) | HMI trace |
+| IR 122 | GenFreq | Generator frequency | Hz | 0.01 | 2 (HMI shows 1) | yes | very high (HMI `Fgen` + 12000XP manual p.50 + Modbus PDF p.11; 0.01 Hz proven through the HMI's ÷10) | no | medium (LCD `Fgen` 0.01 Hz + Modbus PDF; 18kPV manual silent) | HMI trace |
+| IR 123 | GenPower | (Modbus PDF: generator power) — uptime seconds counter on 12000XP | s | 1 | 0 | no | conflict (meaning: a seconds counter, not the Modbus PDF's generator power; no screen shows it) | no | **conflict** (unit: LCD renders the gated copy as `kW` 1 dp, unproven pending a real unit, see 18kPV); medium (name: LCD `Pgen` reads a gated copy of the same RAM + Modbus PDF; 18kPV manual silent) | firmware trace |
+| IR 124 | Egen_day | (Modbus PDF: daily generator energy) — two status bytes on 12000XP | — | — | — | no | conflict (meaning: two status bytes) | no | low (served from u16 `0x200084ee`, inside the grid-import energy block; VP `5057` not displayed by any LCD build; meaning open) | firmware trace |
+| IR 125 | Egen_all L | (Modbus PDF: total generator energy low) — ARM health word `d890` bits 0-15 | bitfield | — | — | no | conflict (meaning: health word) | no | low (u32 `0x20008598`, inside the grid-import energy block; VPs `5058`/`5059` not displayed; meaning open) | firmware trace |
+| IR 126 | Egen_all H | (Modbus PDF: total generator energy high) — `d890` bits 16-31; bit 8 = AC-First window active | bitfield | — | — | no | conflict (meaning: health word; bit 8: medium, black-box + firmware) | no | low (as IR 125) | firmware trace |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| GenVolt (IR 121) | name | `GenVolt`, generator voltage (protocol p.11) | `Vgen:` Data › Grid p1 row 3; overview area (6) voltage under the generator icon (IR 77 bit 0 = 1) | `Vgen` generator voltage (p.50, Fig 14.9); area 6 (p.44) | very high |
+| GenVolt (IR 121) | name | `GenVolt`, generator voltage (Modbus PDF p.11) | `Vgen:` Data › Grid p1 row 3; overview area (6) voltage under the generator icon (IR 77 bit 0 = 1) | `Vgen` generator voltage (12000XP manual p.50, Fig 14.9); area 6 (12000XP manual p.44) | very high |
 |  | unit / scale | 0.1 V | 0.1 V, 1 dp on both (`237.8V`) | V | very high |
-| GenFreq (IR 122) | name | `GenFreq`, generator frequency (protocol p.11) | `Fgen:` Data › Grid p1 row 3 (right); overview area (6) frequency in the generator branch | `Fgen` generator frequency (p.50, Fig 14.9) | very high |
+| GenFreq (IR 122) | name | `GenFreq`, generator frequency (Modbus PDF p.11) | `Fgen:` Data › Grid p1 row 3 (right); overview area (6) frequency in the generator branch | `Fgen` generator frequency (12000XP manual p.50, Fig 14.9) | very high |
 |  | unit / scale | 0.01 Hz | register raw 0.01 Hz; Data tab RAM ÷10 **truncated** (`5987 → 59.8Hz`); overview `(RAM+5)/10` **rounded** (`59.9Hz`) | Hz | very high |
-| GenPower (IR 123) | name / unit | `GenPower`, W (protocol p.11) | not rendered; the overview's generator-branch power is **IR 27's word** (`0x2000d118`), not this one | "generator … input power" in area 6 (p.44) — that is Pimport's word | conflict |
-| Egen_day (IR 124) | name / unit | 0.1 kWh (protocol p.11) | not rendered (Grid p2 lists no Egen rows) | not mentioned | conflict |
-| Egen_all (IR 125/126) | name / unit | 0.1 kWh, 32-bit L/H (protocol p.11) | not rendered | not mentioned | conflict |
+| GenPower (IR 123) | name / unit | `GenPower`, W (Modbus PDF p.11) | not rendered; the overview's generator-branch power is **IR 27's word** (`0x2000d118`), not this one | "generator … input power" in area 6 (12000XP manual p.44) — that is Pimport's word | conflict |
+| Egen_day (IR 124) | name / unit | 0.1 kWh (Modbus PDF p.11) | not rendered (Grid p2 lists no Egen rows) | not mentioned | conflict |
+| Egen_all (IR 125/126) | name / unit | 0.1 kWh, 32-bit L/H (Modbus PDF p.11) | not rendered | not mentioned | conflict |
 
 ### Trace evidence
 
@@ -90,20 +90,47 @@ is a parallel telemetry copy, not the word the IR 126 getter reads.)
 
 | reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
 |---|---|---|---|
-| IR 121 | u16 `0x200099f0` | `5054` | Data › Grid (p14) `Vgen`, u16 4.1 digits `V` |
-| IR 122 | u16 `0x20009a04` | `5055` | p14 `Fgen`, 4.2 `Hz` |
-| IR 123 | u32 `0x20009858` ÷ 10 | — | the p14 `Pgen` field (VP `5056`, 4.1 `kW`) is filled from `0x200098b8`, gated by `0x200089b7` |
-| IR 124 | u16 `0x200084ee` | `5057` | not displayed |
+| IR 121 | u16 `0x200099f0` | `5054` (= reg) | Data › Grid (p14) `Vgen`, u16 4.1 digits `V` |
+| IR 122 | u16 `0x20009a04` | `5055` (= reg) | p14 `Fgen`, 4.2 `Hz` |
+| IR 123 | u32 `0x20009858` ÷ 10 | `5056` via a gated copy (below) | p14 `Pgen`, u16 4.1 `kW`; also home (p8) @392,117 |
+| IR 124 | u16 `0x200084ee` | `5057` | not displayed (none of the 8 LCD builds places `5057`-`5059`) |
 | IR 125/126 | u32 `0x20008598` (L/H) | `5059`/`5058` | not displayed |
 
-- **Generator energy is not supported.** IR 124-126 read inside the **grid-import energy block**. Each energy type has a 0x100-byte block with the day counter at +0 and the total at +0x9C, e.g. import = `0x200084ec` / `0x20008588` (IR 37 / IR 58). IR 124 reads at +2 and IR 125/126 at +0xAC. The V18 LCD never shows them, and their meaning (perhaps another slot of the import record) is open. The PDF's generator-energy reading is not supported by this layout.
+- **IR 121/122 rating (medium):** both LCD traces are complete (same value at both ends; `Vgen`
+  0.1 V 1 dp, `Fgen` 0.01 Hz 2 dp), and the Modbus PDF agrees. The **18kPV manual is silent**:
+  it has no Data pages (its §9.2 LCD chapter, 18kPV manual pp.46-52, shows only the home screen
+  and the settings pages), and the generator chapter (§7.4, 18kPV manual p.27) and the
+  Generator settings (18kPV manual p.49) give charge and power-rating settings, not a
+  displayed generator voltage or frequency. One rating signal → medium, untraced.
+- **IR 123 and the LCD's `Pgen` (new this pass; corrects "not the RAM the LCD's `Pgen` shows"):**
+  the shadow filler `sub_08033d4c` (`0x08034c90`-`0x08034d04`) builds VP `5056` this way:
+  1. If HR 179 bit 11 (settings byte `0x200089b7` bit 3, the LCD's Basic › `AC couple`
+     checkbox, see [`HR176_180`](HR176_180-power-caps-fans-FunctionEn2.md)) is set, it copies
+     u32 `0x20009858` (IR 123's RAM) into `0x200098b8`. Otherwise it writes 0 there.
+  2. A value below 1350 (135.0 W) is zeroed.
+  3. VP `5056` = `0x200098b8` ÷ 10, the same transform as IR 123.
+
+  Seeded through the filler and then the serializer (`0x20009858` = 54321): with the gate set,
+  IR 123 = VP `5056` = IR 153 = 5432; with it clear, IR 123 = 5432, VP `5056` = 0. 1349 → VP 0 and
+  IR 123 = 134; 1350 → both 135. A negative source zeroes the VP, and IR 123 serves the low word
+  (`0xFE0C` for −5000). So `Pgen` on the LCD is IR 123's value, shown only while AC couple is enabled.
+  The RAM has no constant-base writer (`tools/ramxref.py`), like the PV powers just after
+  it (`0x20009860`), which arrive in a received telemetry frame.
+- **IR 123 rating:** the meaning (generator / GEN-port power) has the LCD `Pgen` label and the
+  Modbus PDF, but the 18kPV manual has no Data pages and its home-screen figure (p.30) shows no
+  generator value → medium for the name. The **unit** is the open power-scale question of
+  [`docs/31` Q16](../../31-factory-quirks.md): the register and the VP carry the same number,
+  1 W per the Modbus PDF, but the LCD formats it as `kW` with one decimal. So it is rated
+  conflict until a real unit settles it (as for IR 7-9).
+- **Generator energy is not supported.** IR 124-126 read inside the **grid-import energy block**. Each energy type has a 0x100-byte block with the day counter at +0 and the total at +0x9C, e.g. import = `0x200084ec` / `0x20008588` (IR 37 / IR 58). IR 124 reads at +2 and IR 125/126 at +0xAC. No LCD build shows them, and their meaning (perhaps another slot of the import record) is open. The Modbus PDF's generator-energy reading is not supported by this layout.
 - **12000XP difference:** on the 12000XP the same registers carry a counter and health words.
 
 ### Terminology / discrepancies
 
-- PDF `GenVolt`/`GenFreq` = HMI `Vgen`/`Fgen` = manual "generator voltage/frequency".
-- IR 121 duplicates IR 13 (PDF `VacS`); see [IR012_014](IR012_014-VacR_VacS_VacT.md).
-- **IR 123-126:** the PDF's generator power/energy meanings do not hold on ceaa-07xx; do not publish them as W / kWh for the 12000XP. Generator power drawn shows up in IR 27 (`Ptouser`) while IR 77 bit 0 = 1.
+- Modbus PDF `GenVolt`/`GenFreq` = HMI/LCD `Vgen`/`Fgen` = 12000XP manual "generator voltage/frequency".
+- IR 121 duplicates IR 13 (Modbus PDF `VacS`) on the 12000XP; see [IR012_014](IR012_014-VacR_VacS_VacT.md).
+- **IR 123-126 (12000XP):** the Modbus PDF's generator power/energy meanings do not hold on ceaa-07xx; do not publish them as W / kWh for the 12000XP. Generator power drawn shows up in IR 27 (`Ptouser`) while IR 77 bit 0 = 1.
+- **IR 123 (18kPV):** Modbus PDF `GenPower` vs LCD `Pgen`. Same meaning, but the LCD shows it only with AC couple enabled. On the 18kPV, AC-coupled PV enters through the GEN port (18kPV manual p.28). That fits, but which of generator or AC-coupled input the RAM carries is not proven.
 
 ## Test coverage
 
@@ -112,4 +139,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - **IR 122 (Fgen):** safety-CPU telemetry — [`arm_sim_contract.py`](../../../tests/arm_sim_contract.py) `SAFETY_TELEMETRY` (`gen_freq`), asserted by `test_safety_cpu_telemetry_reaches_modbus`.
 - **IR 126 bit 8 (AC-First active):** [`test_arm_sim.py`](../../../tests/test_arm_sim.py) `test_modbus_acfirst_window_tracks_rtc` — the only externally observable AC-First signal, swept across the window edges vs the RTC.
 - **IR 121 (Vgen):** the live mirror of IR 13 — [`test_arm_sim.py`](../../../tests/test_arm_sim.py) `test_gen_volt_mirrors_grid_s` feeds a USART2 tag-2 frame and asserts IR 121 == IR 13 == the fed grid_s, on **both** images (factory oracle + ours).
-- **IR 123 / 124 / 125 (spec GenPower, Egen day/all; on ceaa-07xx a seconds counter, two status bytes, and the low half of `d890`):** _no focused test; a parity test should target the real sources named in the correction above — test welcome._
+- **IR 123 / 124 / 125 (Modbus PDF GenPower, Egen day/all; on ceaa-07xx a seconds counter, two status bytes, and the low half of `d890`):** _no focused test; a parity test should target the real sources named in the correction above — test welcome._

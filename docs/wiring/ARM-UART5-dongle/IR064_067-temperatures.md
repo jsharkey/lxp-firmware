@@ -30,27 +30,27 @@ served come from the BMS as max/min cell temperature on IR 103/104
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 64 | Tinner | Internal ring temperature | °C | 1 (signed) | 0 | no | low (reads constant 0 on ceaa-07xx) | no | medium (served = RAM ÷ 10, the RAM the LCD shows as `T0` in 0.1 °C; the generic label doesn't confirm the PDF's name) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 65 | Tradiator1 | Radiator temperature 1 (HMI `T1`, I/O board) | °C | 1 (signed) | 0 | yes | very high (name: high — wording differs) | no | medium (as IR 64: LCD `T1`) | HMI trace |
-| IR 66 | Tradiator2 | Radiator temperature 2 (HMI `T2`, motherboard) | °C | 1 (signed) | 0 | yes | very high (name: high — wording differs) | no | medium (as IR 64: LCD `T2`) | HMI trace |
-| IR 67 | Tbat | Battery temperature | °C | 1 (signed) | 0 | no | low (reads constant 0 on ceaa-07xx) | no | conflict (LCD: `OCP` count, from `0x20009a32`; PDF: battery temperature) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 64 | Tinner | Internal ring temperature | °C | 1 (signed) | 0 | no | low (reads constant 0 on ceaa-07xx) | no | medium (LCD `T0` 0.1 °C, served = that RAM ÷ 10; 18kPV manual silent; the generic label doesn't confirm the Modbus PDF's name) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 65 | Tradiator1 | Radiator temperature 1 (HMI `T1`, I/O board) | °C | 1 (signed) | 0 | yes | very high (HMI `T1:` 0.1 °C + 12000XP manual p.51 + Modbus PDF; name: high — wording differs) | no | medium (as IR 64: LCD `T1`; 18kPV manual silent) | HMI trace |
+| IR 66 | Tradiator2 | Radiator temperature 2 (HMI `T2`, motherboard) | °C | 1 (signed) | 0 | yes | very high (HMI `T2:` 0.1 °C + 12000XP manual p.51 + Modbus PDF; name: high — wording differs) | no | medium (as IR 64: LCD `T2`; 18kPV manual silent) | HMI trace |
+| IR 67 | Tbat | Battery temperature | °C | 1 (signed) | 0 | no | low (reads constant 0 on ceaa-07xx) | no | conflict (LCD: `OCP` count, from `0x20009a32`; Modbus PDF: battery temperature; 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 `decimals = 0` because the register itself carries whole degrees; the HMI's 1 dp
 comes from the unscaled RAM, which is not reachable over Modbus.
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| Tinner (IR 64) | name | `Tinner`, internal ring temperature (protocol p.9) | no row; the Other tab's hidden `T0:` row has no source either | not mentioned | low |
-|  | unit / scale | °C, signed (green row, protocol p.9) | — (`reads=[]`) | — | low |
-| Tradiator1 (IR 65) | name | `Tradiator1`, radiator temperature 1 (protocol p.9) | `T1:` Data › Other, row 7 left | `T1` = I/O-board temperature, highest value (p.51, Fig 14.13) | high (three names for one RAM word) |
+| Tinner (IR 64) | name | `Tinner`, internal ring temperature (Modbus PDF p.9) | no row; the Other tab's hidden `T0:` row has no source either | not mentioned | low |
+|  | unit / scale | °C, signed (green row, Modbus PDF p.9) | — (`reads=[]`) | — | low |
+| Tradiator1 (IR 65) | name | `Tradiator1`, radiator temperature 1 (Modbus PDF p.9) | `T1:` Data › Other, row 7 left | `T1` = I/O-board temperature, highest value (12000XP manual p.51, Fig 14.13) | high (three names for one RAM word) |
 |  | unit / scale | °C (1 °C), signed (green row) | 0.1 °C, 1 dp, signed (`45.6°C`, `-12.3°C`); the register is that value ÷10 | °C | very high |
-|  | range / thresholds | 0-65535 (as printed) | — | Normal < 87 °C, Warning > 87 °C, Fault ≥ 95 °C (p.51) | medium (manual only) |
-| Tradiator2 (IR 66) | name | `Tradiator2`, radiator temperature 2 (protocol p.9) | `T2:` Data › Other, row 7 right | `T2` = motherboard temperature, highest value (p.51, Fig 14.13) | high |
+|  | range / thresholds | 0-65535 (as printed) | — | Normal < 87 °C, Warning > 87 °C, Fault ≥ 95 °C (12000XP manual p.51) | medium (12000XP manual only; no HMI/firmware threshold found) |
+| Tradiator2 (IR 66) | name | `Tradiator2`, radiator temperature 2 (Modbus PDF p.9) | `T2:` Data › Other, row 7 right | `T2` = motherboard temperature, highest value (12000XP manual p.51, Fig 14.13) | high |
 |  | unit / scale | °C, signed | 0.1 °C, 1 dp, signed; register = ÷10 | °C | very high |
-|  | range / thresholds | 0-65535 | — | Normal < 90 °C, Warning > 90 °C, Fault ≥ 105 °C (p.51) | medium (manual only) |
-| Tbat (IR 67) | name | `Tbat`, battery temperature (protocol p.9) | no row reads a source for it | not mentioned | low |
+|  | range / thresholds | 0-65535 | — | Normal < 90 °C, Warning > 90 °C, Fault ≥ 105 °C (12000XP manual p.51) | medium (12000XP manual only) |
+| Tbat (IR 67) | name | `Tbat`, battery temperature (Modbus PDF p.9) | no row reads a source for it | not mentioned | low |
 |  | unit / scale | °C, signed | — (`reads=[]`) | — | low |
 
 ### Trace evidence
@@ -71,14 +71,16 @@ comes from the unscaled RAM, which is not reachable over Modbus.
 | IR 67 | u16 `0x20009a32` | `5080` | p16 `OCP/Grid OnOff Cnt`, first value, u16 5.0 |
 
 - **Scale:** the LCD keeps 0.1 °C, while the register serves whole °C. All four IR 64-66 temperatures are live on the 18kPV (IR 64 reads 0 on the 12000XP).
-- **IR 67:** it also reads the battery-temperature candidates `0x200099d6` / `0x200098fe` (chosen by bit 1 of `0x200088ed`), but seeding them leaves IR 67 unchanged. Only `0x20009a32` reaches it, and that's the LCD's OCP event counter. On this image IR 67 is not the battery temperature the PDF documents.
+- **IR 67:** it also reads the battery-temperature candidates `0x200099d6` / `0x200098fe` (chosen by bit 1 of `0x200088ed`), but seeding them leaves IR 67 unchanged. Only `0x20009a32` reaches it, and that's the LCD's OCP event counter. On this image IR 67 is not the battery temperature the Modbus PDF documents. It stays **conflict**: the meaning differs from the Modbus PDF, and no second signal settles it (the 18kPV manual never mentions an OCP counter or a battery temperature reading).
+- **Why IR 64-66 stay medium on the 18kPV:** the LCD trace is solid (same RAM, `T0/T1/T2` at 0.1 °C), but the 18kPV manual has no Data › Other description. Searched its text for "temperature", `T1`, "radiator", "heat sink": the only hit is the *Temperature fault* (heat-sink temperature too high) in §12.4 (18kPV manual p.70), which doesn't say which sensor or give a reading. Its figures (home p.30/p.47, settings pp.47-52) don't show Data › Other.
 
 ### Terminology / discrepancies
 
-- **Three names per sensor:** PDF `Tradiator1` = HMI `T1` = manual "I/O board temperature"; PDF `Tradiator2` = HMI `T2` = manual "motherboard temperature". The link is the shared RAM word, not the wording — the manual never says "radiator".
-- **Not IR 108:** the protocol's IR 108 is *also* named `T1` ("12K BT temperature") but is a dormant constant on this image ([`IR108_112`](IR108_112-aux-temps-dormant.md)). Key HMI `T1`/`T2` to IR 65/66.
+- **Three names per sensor:** Modbus PDF `Tradiator1` = HMI `T1` = manual "I/O board temperature"; Modbus PDF `Tradiator2` = HMI `T2` = manual "motherboard temperature". The link is the shared RAM word, not the wording — the manual never says "radiator".
+- **Not IR 108:** the Modbus PDF's IR 108 is *also* named `T1` ("12K BT temperature") but is a dormant constant on this image ([`IR108_112`](IR108_112-aux-temps-dormant.md)). Key HMI `T1`/`T2` to IR 65/66.
 - **Resolution loss:** the inverter has the temperature at 0.1 °C; Modbus truncates to whole °C (toward zero, so −0.9 °C reads 0).
-- The protocol's range column (0-65535) contradicts its own "signed" marking; treat as s16.
+- The Modbus PDF's range column (0-65535) contradicts its own "signed" marking; treat as s16.
+- **Thresholds (12000XP):** the ARM doesn't check the 12000XP manual's T1/T2 warning/fault limits (p.51). `tools/ramxref.py` on `0x2000ce7a`/`0x2000ce78` finds four users: the IR getter, the Other-tab filler, the bank writer `sub_08025ab8`, and `sub_080172d0`. That last one is a fan-speed hysteresis (static read, `0x0801794a…0x080179a2`): it writes 100 to two fan-demand bytes when T2 ≥ 80.0 °C or T1 ≥ 73.0 °C (or bank `+0xd4` bit 13 is set), and 0 once T2 < 70.0 °C and T1 < 63.0 °C. Those are not the manual's 87/90/95/105 °C, so the warning/fault limits live elsewhere (DSP/safety side) and stay medium (manual only).
 - Earlier "range 0-65535" in this file's top table dropped; earlier "Tbat likely BMS/CAN1" and "Tinner not yet traced" corrected to *constant 0*.
 
 ## Test coverage

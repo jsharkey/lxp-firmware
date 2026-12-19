@@ -19,14 +19,14 @@ no inter-processor effect. (Panel: [`docs/wiring/ARM-LCD`](../../wiring/ARM-LCD-
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 16 | Language | Language (0 English, 1 German) | enum | 1 | 0 | no | low | no | medium (firmware: byte `0x200088fb`, accepts 0-1; no LCD variable, since the LCD switches language itself) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 16 | Language | Language (0 English, 1 German) | enum | 1 | 0 | no | low (Modbus PDF only; stored but no visible effect, 12000XP manual silent) | no | medium (firmware trace + Modbus PDF: byte `0x200088fb`, accepts 0-1; no LCD variable, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| Language (HR 16) | name | `Language` (protocol p.14) | no Language item on any 12000XP screen | not mentioned | low |
-|  | values | 0 English, 1 German; range 0-1 (p.14) | no effect found: the HMI picks option text through its own index (`0x200006e4`), for which `tools/ramxref.py` finds no constant-base writer at all (so no copy from `0x2000c86b`), and both language slots of every option table hold the same English strings | — | low |
+| Language (HR 16) | name | `Language` (Modbus PDF p.14) | no Language item on any 12000XP screen | not mentioned | low |
+|  | values | 0 English, 1 German; range 0-1 (Modbus PDF p.14) | no effect found: the HMI picks option text through its own index (`0x200006e4`), for which `tools/ramxref.py` finds no constant-base writer at all (so no copy from `0x2000c86b`), and both language slots of every option table hold the same English strings | — | low |
 |  | default / range held | — | — | — | medium (firmware: default 1; boot sanitiser maps ≥ 6 to 1, so 0-5 survive) |
 
 ### Trace evidence
@@ -39,12 +39,12 @@ no inter-processor effect. (Panel: [`docs/wiring/ARM-LCD`](../../wiring/ARM-LCD-
 
 > Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 16 17`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
 
-HR 16 is stored at `0x200088fb`. It accepts 0 and 1 and refuses 2 and above, which matches the PDF's two languages. No VP carries it, and the DWIN pages appear to change language locally, so hop 3 isn't traced.
+HR 16 is stored at `0x200088fb`. It accepts 0 and 1 and refuses 2 and above, which matches the Modbus PDF's two languages. No VP carries it (`dwin_vp_trace.py --settings` lists no reader of `0x200088fb`), and the DWIN pages appear to change language locally, so hop 3 isn't traced. The 18kPV manual has no language setting (searched language, English, German, Deutsch): it stays **medium** (firmware + Modbus PDF).
 
 ### Terminology / discrepancies
 
-- **Conflict:** the PDF says 1 = German, yet the factory default is 1 and the panel is English only. On the 12000XP this register is stored and served but has no visible effect; treat the value names as unproven.
-- The firmware keeps values up to 5, wider than the PDF's 0-1.
+- **Unproven value names:** the Modbus PDF says 1 = German, yet the factory default is 1 and the panel is English only. On the 12000XP this register is stored and served but has no visible effect; treat the value names as unproven.
+- The 12000XP firmware keeps values up to 5, wider than the Modbus PDF's 0-1. (This is firmware against the Modbus PDF, with no HMI or manual signal either way, so it isn't rated a conflict.)
 
 ## Test coverage
 

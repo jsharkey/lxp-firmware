@@ -34,15 +34,15 @@ in lithium mode the block is reloaded from a 20-byte default image (`0x2000d7c4`
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 4 | Vbat | Battery voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Vbat`, 0.1 V) | HMI trace |
+| IR 4 | Vbat | Battery voltage | V | 0.1 | 1 | yes | very high (HMI `Vbat:` 0.1 V + 12000XP manual p.49 + Modbus PDF; source switch by battery type: medium, firmware trace only) | yes | very high (LCD `Vbat` 0.1 V + 18kPV manual p.30 home-screen figure, battery `51.9V` + Modbus PDF) | HMI trace |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| Vbat (IR 4) | name | `Vbat`, battery voltage (protocol p.8) | `Vbat:` Data › Battery p1 row 1; overview area (4), the volts figure after SOC | `Vbat` battery voltage (p.49, Fig 14.7); overview area 4 "battery information and data" (p.44, Fig 14.2 / Table 14.1) | very high |
+| Vbat (IR 4) | name | `Vbat`, battery voltage (Modbus PDF p.8) | `Vbat:` Data › Battery p1 row 1; overview area (4), the volts figure after SOC | `Vbat` battery voltage (p.49, Fig 14.7); overview area 4 "battery information and data" (p.44, Fig 14.2 / Table 14.1) | very high |
 |  | unit / scale | 0.1 V, 0-65535 | 0.1 V, 1 dp on Data › Battery (`53.2V`); overview also 1 dp (`53.2V`, 3 integer digits) | V (Fig 14.2 example `51.2V`; Fig 14.7 `0.0V`) | very high |
-|  | source / semantics | "battery voltage" (no source stated) | lithium: BMS pack voltage; lead-acid: inverter sample (= IR 107); none: 0 (firmware trace above) | Vbat listed separately from `Vbat_Inv` | high (firmware trace; documents silent on the type switch) |
+|  | source / semantics | "battery voltage" (no source stated) | lithium: BMS pack voltage; lead-acid: inverter sample (= IR 107); none: 0 (firmware trace above) | Vbat listed separately from `Vbat_Inv` | medium (firmware trace only; HMI, 12000XP manual and Modbus PDF all silent on the type switch) |
 
 ### Trace evidence
 
@@ -58,9 +58,14 @@ in lithium mode the block is reloaded from a 20-byte default image (`0x2000d7c4`
 |---|---|---|---|
 | IR 4 | u16 `0x200099e0` | `5013` | Data › Battery (p13) `Vbat`, u16 3.1 digits `V`; home (p8) 4.1 `V` |
 
+**Same-RAM proof:** `trace18k.py` seeds `0x200099e0` and reads IR 4 = VP `5013`; DGUS format u16 x.1 + `V` on p13 (label `Vbat`) and p8 (home, under the battery SOC). Raw 0.1 V → 1 dp V is proven through the LCD.
+
+**18kPV manual:** no text names `Vbat` (searched: Vbat, battery voltage, Bat V — only as a charge/discharge control basis, p.47-48). Its home-screen figure (18kPV manual p.30, *Parallel Information Display*) shows `75%` over `51.9V` beside the battery icon: the same place and format as LCD p8's `5012` (SOC) and `5013` (Vbat, 1 dp). There is only one battery voltage on the home screen, so the identification is unambiguous: LCD + manual agree, and the Modbus PDF agrees (0.1 V) → very high.
+
 ### Terminology / discrepancies
 
-- PDF, HMI and manual all use `Vbat`. None of them says that the value is BMS-sourced on lithium and inverter-sampled on lead-acid — that is from the firmware trace only.
+- Modbus PDF, 12000XP HMI and 12000XP manual all use `Vbat`. None of them says that the value is BMS-sourced on lithium and inverter-sampled on lead-acid — that is from the firmware trace only (hence medium for that attribute; searched the 12000XP manual for BMS / Vbat_Inv / battery voltage: p.49 only lists `Vbat` and `Vbat_Inv` side by side).
+- The 18kPV battery-type switch was not traced; the 18kPV rating covers name, unit and decimals only.
 - The earlier "not yet pinned" note in this file is superseded by the table above.
 
 ## Test coverage

@@ -1,7 +1,7 @@
 # IR 5000-5126 — per-pack battery bank (undocumented; `0x4xx`-fed; live-but-unexplained)
 
 > **Dongle Modbus**, input registers (func `0x04`, read-only). **Undocumented** —
-> not in the EG4 18kPV-12LV spec PDF, not in `modbus_map.h`'s 0-152 map. See the
+> not in the EG4 18kPV-12LV Modbus PDF, not in `modbus_map.h`'s 0-152 map. See the
 > [index](registers.md). Recovered from the factory `ceaa-07xx` image; full analysis
 > in [`docs/34` §2b](../../34-multi-battery-can.md), live capture + the open feed
 > question in [`docs/34` §2d](../../34-multi-battery-can.md#2d-live-capture-the-5000-bank-is-populated-on-a-production-12000xp).
@@ -113,16 +113,19 @@ the Modbus getters do not read.
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
-> **None of the three documents covers this bank:** the protocol PDF stops well short of
-> IR 5000, the 12000XP manual has no per-pack screen, and no factory HMI Data-menu row
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (12000XP); FAAB-1Bxx (18kPV, see [18kPV](#18kpv)).
+> **None of the documents covers this bank:** the Modbus PDF stops well short of
+> IR 5000, neither the 12000XP manual nor the 18kPV manual has a per-pack screen or table (searched "pack", "Battery_ID", "cell voltage": only the 12000XP Battery-tab aggregate rows, 12000XP manual p.49), and no factory HMI Data-menu row
 > sources the per-pack array (`tools/hmi_data_trace.py` lists none). Everything below
 > is therefore **firmware trace** (structure) plus the **live capture** of
 > [`docs/34` §2d](../../34-multi-battery-can.md#2d-live-capture-the-5000-bank-is-populated-on-a-production-12000xp)
 > (meaning/scale), re-decoded in this pass. No field is *traced* in the provenance.md
 > sense (that needs an HMI end). "Medium" here means: firmware-traced and the live
 > value matches a traced aggregate register (IR 4/5/81/82/83/97/101-104) by equality,
-> max/min or sum; "low" means magnitude only. The capture has two **identical-model**
+> max/min or sum; "low" means magnitude only. provenance.md has no rating signal for this
+> case (no HMI, no manual, no Modbus PDF): the live-capture match stands in for the Modbus PDF
+> in its "firmware trace + Modbus PDF" medium, and it is **not** a real-unit *display* reading,
+> so nothing here can reach high. The capture has two **identical-model**
 > packs, so "sum" and "2 × one pack" cannot be told apart for the limit/capacity rows.
 
 ### Summary (for downstream register maps)
@@ -134,26 +137,26 @@ Registers for the pack at base `B` = 5000 + 30·slot (shown for slot 0).
 | IR 5000-5001 | PP_S0_W0/W1 | (unknown) | — | 1 | 0 | no | low (0 live) | no | low (served: pack table `0x20005298`, gated by `0x20009a9a`; no LCD field) | firmware trace |
 | IR 5002 | PP_S0_W2 | pack status/flags | bitfield | 1 | 0 | no | low | no | low (served from `0x2000529c` (pack slot 0); no LCD field) | firmware trace |
 | IR 5003 | PP_S0_W3 | pack capacity (prob.) | Ah | 1 | 0 | no | low (sum matches IR 97) | no | low (served from `0x2000529d` (pack slot 0); no LCD field) | firmware trace |
-| IR 5004 | PP_S1_W0 | charge-voltage reference | V | 0.1 | 1 | no | medium (= IR 83) | no | low (served from `0x200052a0` (pack slot 0); no LCD field) | firmware trace |
+| IR 5004 | PP_S1_W0 | charge-voltage reference | V | 0.1 | 1 | no | medium (firmware trace + live capture = IR 83; no HMI, manual or Modbus PDF) | no | low (served from `0x200052a0` (pack slot 0); no LCD field) | firmware trace |
 | IR 5005 | PP_S1_W1 | charge-current limit (prob.) | A | 0.1 | 1 | no | low (sum matches IR 81) | no | low (served from `0x200052a2` (pack slot 0); no LCD field) | firmware trace |
 | IR 5006 | PP_S1_W2 | discharge-current limit (prob.) | A | 0.1 | 1 | no | low (sum matches IR 82) | no | low (served from `0x200052a4` (pack slot 0); no LCD field) | firmware trace |
 | IR 5007 | PP_S1_W3 | (limit, unpinned) | — | — | — | no | low | no | low (served from `0x200052a6` (pack slot 0); no LCD field) | firmware trace |
-| IR 5008 | PP_S2_W0 | pack voltage | V | 0.01 | 2 | no | medium (≈ IR 4 ×10) | no | low (served from `0x200052a8` (pack slot 0); no LCD field) | firmware trace |
+| IR 5008 | PP_S2_W0 | pack voltage | V | 0.01 | 2 | no | medium (firmware trace + live capture ≈ IR 4 ×10; no HMI, manual or Modbus PDF) | no | low (served from `0x200052a8` (pack slot 0); no LCD field) | firmware trace |
 | IR 5009 | PP_S2_W1 | pack current (s16) | A | 0.1 (prob.) | 1 | no | low (0 live, idle) | no | low (served from `0x200052aa` (pack slot 0); no LCD field) | firmware trace |
-| IR 5010 | PP_S2_W2 | SOC (lo byte) / SOH (hi byte) | % | 1 | 0 | no | medium (= IR 5) | no | low (served from `0x200052ac` (pack slot 0); no LCD field) | firmware trace |
-| IR 5011 | PP_S2_W3 | cycle count (prob.) | count | 1 | 0 | no | medium (max = IR 106) | no | low (served from `0x200052ae` (pack slot 0); no LCD field) | firmware trace |
-| IR 5012 | PP_S3_W0 | max cell temperature | °C | 0.1 | 1 | no | medium (max = IR 103) | no | low (served from `0x200052b0` (pack slot 0); no LCD field) | firmware trace |
-| IR 5013 | PP_S3_W1 | min cell temperature | °C | 0.1 | 1 | no | medium (min = IR 104) | no | low (served from `0x200052b2` (pack slot 0); no LCD field) | firmware trace |
-| IR 5014 | PP_S3_W2 | max cell voltage | V | 0.001 | 3 | no | medium (max = IR 101) | no | low (served from `0x200052b4` (pack slot 0); no LCD field) | firmware trace |
-| IR 5015 | PP_S3_W3 | min cell voltage | V | 0.001 | 3 | no | medium (min = IR 102) | no | low (served from `0x200052b6` (pack slot 0); no LCD field) | firmware trace |
+| IR 5010 | PP_S2_W2 | SOC (lo byte) / SOH (hi byte) | % | 1 | 0 | no | medium (firmware trace + live capture = IR 5; no HMI, manual or Modbus PDF) | no | low (served from `0x200052ac` (pack slot 0); no LCD field) | firmware trace |
+| IR 5011 | PP_S2_W3 | cycle count (prob.) | count | 1 | 0 | no | medium (firmware trace + live capture max = IR 106; no HMI, manual or Modbus PDF) | no | low (served from `0x200052ae` (pack slot 0); no LCD field) | firmware trace |
+| IR 5012 | PP_S3_W0 | max cell temperature | °C | 0.1 | 1 | no | medium (firmware trace + live capture max = IR 103; no HMI, manual or Modbus PDF) | no | low (served from `0x200052b0` (pack slot 0); no LCD field) | firmware trace |
+| IR 5013 | PP_S3_W1 | min cell temperature | °C | 0.1 | 1 | no | medium (firmware trace + live capture min = IR 104; no HMI, manual or Modbus PDF) | no | low (served from `0x200052b2` (pack slot 0); no LCD field) | firmware trace |
+| IR 5014 | PP_S3_W2 | max cell voltage | V | 0.001 | 3 | no | medium (firmware trace + live capture max = IR 101; no HMI, manual or Modbus PDF) | no | low (served from `0x200052b4` (pack slot 0); no LCD field) | firmware trace |
+| IR 5015 | PP_S3_W3 | min cell voltage | V | 0.001 | 3 | no | medium (firmware trace + live capture min = IR 102; no HMI, manual or Modbus PDF) | no | low (served from `0x200052b6` (pack slot 0); no LCD field) | firmware trace |
 | IR 5016 | PP_S4_W0 | status/flags | — | 1 | 0 | no | low | no | low (served from `0x200052b8` (pack slot 0); no LCD field) | firmware trace |
 | IR 5017 | PP_S4_W1 | firmware/version | — | 1 | 0 | no | low | no | low (served from `0x200052ba` (pack slot 0); no LCD field) | firmware trace |
 | IR 5018 | PP_S4_W2 | version/protocol | — | 1 | 0 | no | low | no | low (served from `0x200052bc` (pack slot 0); no LCD field) | firmware trace |
-| IR 5019-5026 | PP_S5/S6 | ASCII pack id (2 chars/reg, low byte first) | text | — | — | no | medium (live string) | no | low (served: ASCII bytes `0x200052be…cd`; no LCD field) | firmware trace |
+| IR 5019-5026 | PP_S5/S6 | ASCII pack id (2 chars/reg, low byte first) | text | — | — | no | medium (firmware trace + live capture: ASCII pack name; no HMI, manual or Modbus PDF) | no | low (served: ASCII bytes `0x200052be…cd`; no LCD field) | firmware trace |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI | 12000XP manual | firmware trace / live | rating |
+| field | attribute | Modbus PDF | factory HMI | 12000XP manual | firmware trace / live | rating |
 |---|---|---|---|---|---|---|
 | addressing | 5000 + 30·slot + field, 27 u16 per pack | silent | silent | silent | getter `sub_08020cc0`; live packs at 5000 and 5030, 5060+ zero, IR 96 = 2 | high for structure (static + harness + live agree), no document |
 | PP_S1_W0 (5004) | unit / scale | — | — | — | live 560 / 560 = IR 83 560 (0.1 V, very high in [IR081_106](IR081_106-BMS.md)) | medium |
@@ -184,7 +187,7 @@ IR 5000-5126 by re-running the IR serializer with start 5000. Anything from 500 
 5126, gets an exception (IR 186-499 read 0).
 - **Layout:** the per-pack table starts at `0x20005298`, with a **0x36-byte stride**. Slots are at 5000 / 5030 / 5060 / 5090, with 27 registers used per slot and 5027-5029 empty. The first register of each slot is gated by `0x20009a9a`.
 - **Fields:** they come from consecutive table words in the same order the 12000XP doc lists (pack voltage at slot +8 = `0x200052a8`, SOC/SOH bytes at +10, cell min/max at +12…+15, the ASCII id at +19…+26).
-- **Ratings:** no LCD page shows the per-pack data, and no 18kPV document covers it, so the rows stay *low*. The match with the 12000XP is structural, not an 18kPV source.
+- **Ratings:** no LCD page shows the per-pack data (no shadow filler reads the table at `0x20005298`), and the 18kPV manual and the Modbus PDF do not cover it, so the rows stay *low*. The match with the 12000XP is structural, not an 18kPV source.
 
 ### Terminology / discrepancies
 

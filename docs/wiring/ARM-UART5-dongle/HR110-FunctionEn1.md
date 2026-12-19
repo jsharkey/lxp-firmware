@@ -27,23 +27,23 @@ currents are scaled. (A further `uFunctionEn2` word is HR 179, index-only.)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 110 bit 0 | FunctionEn1.ubPVGridOffEn | PV grid-off (battery-less off-grid) enable | bool | — | — | yes | very high | yes | high (PDF `ubPVGridOffEn` = LCD Basic › `No Battery` checkbox) | HMI trace |
-| HR 110 bit 1 | FunctionEn1.ubFastZeroExport | Fast zero-export enable | bool | — | — | no | low | yes | high (PDF `ubFastZeroExport` = LCD export page `Zero Export` checkbox) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 110 bit 2 | FunctionEn1.ubMicroGridEn | Micro-grid enable | bool | — | — | no | low | yes | high (PDF + LCD Basic › `Micro-grid` checkbox) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 110 bit 3 | FunctionEn1.ubBatShared | Battery shared (parallel) enable | bool | — | — | yes | very high | yes | high (PDF `ubBatShared` = LCD `Share battery` checkbox) | HMI trace |
-| HR 110 bit 4 | FunctionEn1.ubChgLastEn | Charge-last enable | bool | — | — | no | low | yes | high (PDF + LCD Basic › `Charge last` checkbox) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | CT sample ratio (0 = 1/1000, 1 = 1/3000) | enum | — | — | no | low | yes | high (PDF + LCD Basic › `CT ratio`: 0 1/1000, 1 1/3000; the LCD adds 2 = 1:2000) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 110 bits 12-13 | FunctionEn1.PVCTSampleRatio | PV CT sample ratio (0 = 1/1000, 1 = 1/3000) | enum | — | — | no | low | no | low (stored; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 110 bit 0 | FunctionEn1.ubPVGridOffEn | PV grid-off (battery-less off-grid) enable | bool | — | — | yes | very high (HMI `PV Grid Off` + 12000XP manual p.54 + Modbus PDF) | yes | very high (LCD `No Battery` checkbox + 18kPV manual p.50 + Modbus PDF `ubPVGridOffEn`) | HMI trace |
+| HR 110 bit 1 | FunctionEn1.ubFastZeroExport | Fast zero-export enable | bool | — | — | no | low | yes | very high (LCD `Zero Export` checkbox + 18kPV manual p.51, p.62 + Modbus PDF `ubFastZeroExport`) | HMI trace |
+| HR 110 bit 2 | FunctionEn1.ubMicroGridEn | Micro-grid enable | bool | — | — | no | low | yes | very high (LCD `Micro-grid` checkbox + 18kPV manual p.50 + Modbus PDF) | HMI trace |
+| HR 110 bit 3 | FunctionEn1.ubBatShared | Battery shared (parallel) enable | bool | — | — | yes | very high (HMI `Battery Shared` + 12000XP manual p.55 + Modbus PDF) | yes | very high (LCD `Share battery` checkbox + 18kPV manual p.51 + Modbus PDF `ubBatShared`) | HMI trace |
+| HR 110 bit 4 | FunctionEn1.ubChgLastEn | Charge-last enable | bool | — | — | no | low | yes | very high (LCD `Charge last` checkbox + 18kPV manual p.50 + Modbus PDF) | HMI trace |
+| HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | CT sample ratio (0 = 1/1000, 1 = 1/3000) | enum | — | — | no | low | yes | very high (LCD `CT ratio` 0 `1/1000`, 1 `1/3000`, 2 `1:2000` + 18kPV manual p.26, three ratios + Modbus PDF 0/1; value 2 high, the Modbus PDF omits it) | HMI trace |
+| HR 110 bits 12-13 | FunctionEn1.PVCTSampleRatio | PV CT sample ratio (0 = 1/1000, 1 = 1/3000) | enum | — | — | no | low | no | low (stored; no LCD field; 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| ubPVGridOffEn (bit 0) | name | `FunctionEn1.ubPVGridOffEn` (protocol p.20) | `PV Grid Off:` checkbox, Settings › Application p1/4, row 4 | `PV Grid Off` Disable/Enable (p.54, Fig 14.19); §16.2 (p.67) | very high |
+| ubPVGridOffEn (bit 0) | name | `FunctionEn1.ubPVGridOffEn` (Modbus PDF p.20) | `PV Grid Off:` checkbox, Settings › Application p1/4, row 4 | `PV Grid Off` Disable/Enable (12000XP manual p.54, Fig 14.19); §16.2 (12000XP manual p.67) | very high |
 |  | values | 0 disable / 1 enable | unchecked / checked (rendered both) | Disable / Enable | very high |
-| ubBatShared (bit 3) | name | `FunctionEn1.ubBatShared` (protocol p.20) | `Battery Shared:` checkbox, Settings › Application p4/4, row 3 | `Battery Shared` Disabled/Enabled (p.55, Fig 14.21) | very high |
+| ubBatShared (bit 3) | name | `FunctionEn1.ubBatShared` (Modbus PDF p.20) | `Battery Shared:` checkbox, Settings › Application p4/4, row 3 | `Battery Shared` Disabled/Enabled (12000XP manual p.55, Fig 14.21; also p.40, p.67) | very high |
 |  | values | 0 disable / 1 enable | unchecked / checked (rendered both) | Disabled / Enabled (default Disabled) | very high |
-| bits 1, 2, 4, 5-6, 12-13 | all | as in the table at top (protocol p.20) | not on any 12000XP screen | not mentioned | low |
+| bits 1, 2, 4, 5-6, 12-13 | all | as in the table at top (Modbus PDF p.20) | not on any 12000XP screen | not mentioned (searched 12000XP manual: zero export, micro-grid, charge last, CT ratio) | low |
 
 ### Trace evidence
 
@@ -68,13 +68,14 @@ HR 110 is the u16 at `0x2000899e` (factory default `0x0400`). Writes accept any 
 | 4 | `5110` bit 5 | Basic (p19) `Charge last` checkbox |
 | 5-6 | `5107` (value 0-2) | Basic (p19, p46, p54) `CT ratio` drop-down: 0 `1/1000`, 1 `1/3000`, 2 `1:2000` |
 
-- **Bits 7-15 reach no VP.** That includes the PDF's PV CT ratio at bits 12-13.
-- **The LCD's CT ratio list has a third option, 1:2000 (value 2).** The PDF lists only 0 and 1.
+- **Bits 7-15 reach no VP.** That includes the Modbus PDF's PV CT ratio at bits 12-13; the 18kPV manual has no PV CT setting either.
+- **The LCD's CT ratio list has a third option, 1:2000 (value 2).** The Modbus PDF lists only 0 and 1. The 18kPV manual (p.26, CT Clamp Ratio) says the inverter supports three CT ratios, 1000:1, 2000:1 and 3000:1, with 3000:1 supplied, and its Advanced-page figure (18kPV manual p.50 figure) shows the `CT ratio` drop-down. So the LCD and 18kPV manual agree on all three values.
+- **18kPV manual coverage of the checkboxes:** `No Battery`, `Micro-grid`, `Charge last` (p.50, Advanced Settings), `Export to Grid` / `Zero Export` (p.51, p.62) and `Share battery` (p.51, and parallel set-up step 7 on p.31). Each description matches the Modbus PDF bit's meaning, so bits 0-4 are **very high**.
 
 ### Terminology / discrepancies
 
-- PDF `ubBatShared` = HMI/manual `Battery Shared`; PDF `ubPVGridOffEn` = `PV Grid Off`.
-- The cold-boot value has bit 0 set (`PV Grid Off` checked on the factory screen), though earlier notes gave the manual default as Disable. That is a cold-boot image default, not a commissioned unit.
+- Modbus PDF `ubBatShared` = 12000XP HMI/manual `Battery Shared` = 18kPV LCD/manual `Share battery`; Modbus PDF `ubPVGridOffEn` = 12000XP `PV Grid Off` = 18kPV `No Battery`; Modbus PDF `ubFastZeroExport` = 18kPV `Zero Export`.
+- The cold-boot value has bit 0 set (`PV Grid Off` checked on the factory screen), though earlier notes gave the 12000XP manual default as Disable. That is a cold-boot image default, not a commissioned unit.
 
 ## Test coverage
 

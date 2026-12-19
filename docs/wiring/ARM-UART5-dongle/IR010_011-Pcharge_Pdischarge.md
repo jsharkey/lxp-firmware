@@ -22,8 +22,8 @@ field. **Open:** pin the exact current source (BMS CAN vs bank sample).
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 10 | Pcharge | Battery charge power | W | 1 | 0 | yes | very high | yes | high (PDF + LCD `Pchg`, W) | HMI trace |
-| IR 11 | Pdischarge | Battery discharge power | W | 1 | 0 | yes | very high | yes | high (PDF + LCD `Pdischg`, W) | HMI trace |
+| IR 10 | Pcharge | Battery charge power | W | 1 | 0 | yes | very high (HMI `Pchg` 1 W + 12000XP manual p.49 + Modbus PDF p.8) | yes | very high (name: LCD `Pchg` + 18kPV manual p.47 home-screen battery charging power + Modbus PDF); high (unit: LCD Data `W` 0 dp + 18kPV manual p.30 home figure `5117W`; not boosted, because the V18 home field renders the same value as `kW` 1 dp) | HMI trace |
+| IR 11 | Pdischarge | Battery discharge power | W | 1 | 0 | yes | very high (HMI `Pdischg` 1 W + 12000XP manual p.49 + Modbus PDF p.8) | yes | very high (name: LCD `Pdischg` + 18kPV manual p.47 home-screen battery discharging power + Modbus PDF); high (unit: LCD Data `W` 0 dp + 18kPV manual p.30 home figure `5117W`; not boosted, because the V18 home field renders the same value as `kW` 1 dp) | HMI trace |
 
 **Scale vs HMI precision (reconciled):** the ARM holds both powers as u32 in
 **0.1 W** — charge at `0x2000d108`, discharge at `0x2000d104`. Data › Battery
@@ -34,11 +34,11 @@ number the register carries.
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| Pcharge (IR 10) | name | `Pcharge`, charging power (protocol p.8) | `Pchg:` Data › Battery p1 row 2 left; overview area (4) power figure while charging | `Pchg` battery charge power (p.49, Fig 14.7); area 4 "input/output power" (p.44, Fig 14.2 / Table 14.1) | very high |
-|  | unit / scale | W, 0-65535 | RAM 0.1 W shown 1 dp (`1234.5W`); overview whole W (`1234W`); register = RAM ÷ 10 → 1 W | W (Fig 14.7 `0.0W`; Fig 14.2 `0W`) | very high |
-| Pdischarge (IR 11) | name | `Pdischarge`, discharge power (protocol p.8) | `Pdischg:` Data › Battery p1 row 2 right; overview area (4) while discharging | `Pdischg` battery discharge power (p.49, Fig 14.7); Fig 14.2 area 4 | very high |
+| Pcharge (IR 10) | name | `Pcharge`, charging power (Modbus PDF p.8) | `Pchg:` Data › Battery p1 row 2 left; overview area (4) power figure while charging | `Pchg` battery charge power (12000XP manual p.49, Fig 14.7); area 4 "input/output power" (12000XP manual p.44, Fig 14.2 / Table 14.1) | very high (HMI + 12000XP manual + Modbus PDF) |
+|  | unit / scale | W, 0-65535 | RAM 0.1 W shown 1 dp (`1234.5W`); overview whole W (`1234W`); register = RAM ÷ 10 → 1 W | W (12000XP manual Fig 14.7 `0.0W`; Fig 14.2 `0W`) | very high |
+| Pdischarge (IR 11) | name | `Pdischarge`, discharge power (Modbus PDF p.8) | `Pdischg:` Data › Battery p1 row 2 right; overview area (4) while discharging | `Pdischg` battery discharge power (12000XP manual p.49, Fig 14.7); Fig 14.2 area 4 | very high |
 |  | unit / scale | W | RAM 0.1 W, 1 dp (`678.9W`); overview `678W` | W | very high |
 |  | sign | both unsigned, split by direction | both unsigned; direction shown only by the overview arrow animation (on above 50.0 W) | — | very high |
 
@@ -57,11 +57,21 @@ number the register carries.
 | IR 10 | u32 `0x200098a0` (÷10) | `5017` | Data › Battery (p13) `Pchg`, u16 5.0 digits `W` |
 | IR 11 | u32 `0x200098ac` (÷10) | `5016` | p13 `Pdischg`, 5.0 `W` |
 
-Both also feed the home page's battery power VP `5018` (4.1 `kW` format, the same scale question as Q16 in docs/31). The Data page shows these in **W**, which agrees with the PDF.
+Both also feed the home page's battery power VP `5018` (4.1 `kW` format, the same scale question as Q16 in docs/31; `trace18k.py` shows `5018 = reg` for each). The Data page shows these in **W**, which agrees with the Modbus PDF.
+
+**18kPV rating.** *Name:* the 18kPV manual's LCD section (18kPV manual p.47, home screen) says the
+home page shows battery charging/discharging power; on this LCD that is VP `5018`, proven to carry
+the same value as IR 10/11, and Data › Battery labels the two `Pchg`/`Pdischg`. LCD + 18kPV manual
++ Modbus PDF agree on meaning: **very high**. *Unit:* the 18kPV manual's home-screen figure
+(18kPV manual p.30) shows the battery power as `5117W`, whole watts, which agrees with Data › Battery
+(`W`, 0 dp) and with the Modbus PDF's 1 W: **high**. It is not boosted to very high because the V18
+LCD's own home field for the same value (VP `5018`) is formatted `kW` 1 dp, which disagrees with the
+manual's figure of that field (the open Q16 question in docs/31; the manual's screenshot is from an
+LCD build whose layout differs slightly from V18). The traced field is the Data › Battery one.
 
 ### Terminology / discrepancies
 
-- PDF `Pcharge` / `Pdischarge` vs HMI and manual `Pchg` / `Pdischg` — same quantities.
+- Modbus PDF `Pcharge` / `Pdischarge` vs HMI and 12000XP manual `Pchg` / `Pdischg` (18kPV LCD the same) vs 18kPV manual "battery charging/discharging power" — same quantities.
 - HMI `Ibat` is not a measured current here: the Battery tab works it out from power ÷ voltage and it has no sign. There is no IR for it in this range.
 - The power source for the internal 0.1 W values (BMS CAN current vs a bank sample) is still not pinned: no static store to `0x2000d104`/`0x2000d108` was found by `ramxref.py` (written through a computed pointer). The register ⇄ HMI link above does not depend on it.
 

@@ -4,7 +4,7 @@
 
 | reg | name | values |
 |---|---|---|
-| HR 146 | LineMode | 0 APL (90-280V 20ms), 1 UPS (170-280V 10ms); PDF's 2 GEN is **not storable** on the 12000XP (1-bit field) |
+| HR 146 | LineMode | 0 APL (90-280V 20ms), 1 UPS (170-280V 10ms); the Modbus PDF's 2 GEN is **not storable** on the 12000XP (1-bit field) |
 
 ## Side-effects of writing
 
@@ -22,20 +22,20 @@ window and transfer timing (and relates to generator handling, cf.
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 146 | LineMode | AC input range (line mode) | — (enum) | 1 | 0 | yes | very high (values 0/1); value 2 low (PDF only, not storable) | no | low (not served: reads constant 0; writes acknowledged and not stored) | HMI trace |
+| HR 146 | LineMode | AC input range (line mode) | — (enum) | 1 | 0 | yes | very high (values 0/1: HMI `AC Input Range` + 12000XP manual p.54 + Modbus PDF); value 2 low (Modbus PDF only, not storable) | no | low (not served: reads constant 0; writes acknowledged and not stored) | HMI trace |
 
 Enum (register value → HMI text, both rendered): `0` → `APL`, `1` → `UPS`. `2` (GEN) does not exist on this image.
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| LineMode (HR 146) | name | `LineMode` (protocol p.23) | `AC Input Range:` Settings › Application p1/4, row 3 | `AC Input Range` (p.54, Fig 14.19); Monitor Center §16.2 (p.67) | high (wording differs, see terminology) |
+| LineMode (HR 146) | name | `LineMode` (Modbus PDF p.23) | `AC Input Range:` Settings › Application p1/4, row 3 | `AC Input Range` (12000XP manual p.54, Fig 14.19); Monitor Center §16.2 (12000XP manual p.67) | very high (HMI = 12000XP manual; the Modbus PDF's `LineMode` is the same field in other words, see terminology) |
 |  | value 0 | `0-APL (90-280V 20ms)` | `APL` (rendered) | `APL: 90-280` | very high |
 |  | value 1 | `1-UPS (170-280V 10ms)` | `UPS` (rendered) | `UPS: 170-280` | very high |
-|  | value 2 | `2-GEN (90-280V 20ms)` | no option; the option table has only 2 entries | not listed | low (PDF only; not storable — write of 2 returns exception 3) |
-|  | default | — | `APL` (cold-boot, HR 146 reads 0) | APL | high |
-|  | transfer time | 20 ms APL / 10 ms UPS | — | APL switch-over is slower | high (PDF numbers, manual agrees qualitatively) |
+|  | value 2 | `2-GEN (90-280V 20ms)` | no option; the option table has only 2 entries | not listed | low (Modbus PDF only; not storable — write of 2 returns exception 3) |
+|  | default | — | `APL` (cold-boot, HR 146 reads 0) | APL underlined as default (12000XP manual p.54) | high |
+|  | transfer time | 20 ms APL / 10 ms UPS | — | APL switch-over is slower (12000XP manual p.54) | medium (12000XP manual only, qualitatively; the HMI shows no transfer time, and the 20/10 ms figures are the Modbus PDF's) |
 
 ### Trace evidence
 
@@ -48,12 +48,12 @@ Enum (register value → HMI text, both rendered): `0` → `APL`, `1` → `UPS`.
 
 > Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 146 147 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
 
-HR 146 reads constant 0. Writes are acknowledged and not stored, so the 12000XP's line-mode setting doesn't exist on this image.
+HR 146 reads constant 0. Writes are acknowledged and not stored, so the 12000XP's line-mode setting doesn't exist on this image. No `51xx` settings VP and no 18kPV manual setting covers it (searched: AC input range, APL, UPS, line mode).
 
 ### Terminology / discrepancies
 
-- PDF `LineMode` vs HMI/manual `AC Input Range` — same field.
-- **Correction:** the write-sweep note below described the reject of 2 as "likely GEN precondition-gated". The trace shows it is **structural**: the field is one bit wide, so GEN cannot be stored in any state on this image. The PDF's GEN option is 18kPV-only (or unimplemented) for the 12000XP.
+- Modbus PDF `LineMode` vs HMI/12000XP manual `AC Input Range` — same field.
+- **Correction:** the write-sweep note below described the reject of 2 as "likely GEN precondition-gated". The trace shows it is **structural**: the field is one bit wide, so GEN cannot be stored in any state on this image. The Modbus PDF's GEN option is 18kPV-only (or unimplemented) for the 12000XP.
 
 ## Test coverage
 

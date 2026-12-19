@@ -13,19 +13,19 @@
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (12000XP); FAAB-1Bxx (18kPV, see [18kPV](#18kpv)).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 120 | VBusP | Positive half-bus voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `VbusP`, 0.1 V) | HMI trace |
+| IR 120 | VBusP | Positive half-bus voltage | V | 0.1 | 1 | yes | very high (HMI `VbusP` 0.1 V + 12000XP manual p.51 + Modbus PDF p.11) | no | medium (LCD `VbusP` 0.1 V + Modbus PDF; 18kPV manual silent) | HMI trace |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| VBusP (IR 120) | name | `VBusP`, half BUS voltage (protocol p.11) | `VbusP:` Data › Other, row 6 left | `VbusP` = positive BUS voltage (p.51, Fig 14.13) | very high (wording differs) |
+| VBusP (IR 120) | name | `VBusP`, half BUS voltage (Modbus PDF p.11) | `VbusP:` Data › Other, row 6 left | `VbusP` = positive BUS voltage (12000XP manual p.51, Fig 14.13) | very high (wording differs) |
 |  | unit / scale | 0.1 V | 0.1 V, 1 dp (`120.3V`, fmt 0) | V | very high |
 
 ### Trace evidence
@@ -40,12 +40,19 @@
 
 | reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
 |---|---|---|---|
-| IR 120 | u16 `0x200099ea` | `507A` | Data › Other (p16) `VbusP/VbusN`, first value, u16 3.1 `V` |
+| IR 120 | u16 `0x200099ea` | `507A` (= reg, same-RAM proven) | Data › Other (p16) `VbusP/VbusN`, first value, u16 3.1 `V` |
+
+- **Rating (medium):** the LCD trace is complete (same value at both ends, 0.1 V, 1 dp,
+  next to `VbusP/VbusN`), and the Modbus PDF agrees. The **18kPV manual is silent**: it has no
+  Data pages (its §9.2 LCD chapter, 18kPV manual pp.46-52, shows only the home screen and the
+  settings pages, and the home-screen figure on p.30 has no bus voltage). Its only bus
+  mention is the fault "Vbus over range" = DC bus voltage too high (18kPV manual p.69), which
+  names no reading. One rating signal → medium, untraced.
 
 ### Terminology / discrepancies
 
-- PDF "half BUS voltage" vs manual "positive BUS voltage" vs HMI `VbusP` — same field (the positive half of a split DC bus).
-- **`VbusN` has no Modbus register:** the HMI's `VbusN:` row reads `BANK+0x14` (`0x2000ce70`, 0.1 V; manual "negative BUS voltage", p.51), but no IR 0-199 getter case reads that address on this image (`tools/reg_ram_trace.py` sweep) (IR 121, the next slot, is GenVolt). A downstream map cannot expose VbusN over Modbus.
+- Modbus PDF "half BUS voltage" vs 12000XP manual "positive BUS voltage" vs HMI/LCD `VbusP` — same field (the positive half of a split DC bus).
+- **`VbusN` has no Modbus register in IR 0-199:** the 12000XP HMI's `VbusN:` row reads `BANK+0x14` (`0x2000ce70`, 0.1 V; 12000XP manual "negative BUS voltage", p.51), but no IR 0-199 getter case reads that address on this image (`tools/reg_ram_trace.py` sweep) (IR 121, the next slot, is GenVolt). The 12000XP serves it beyond the Modbus PDF's range as **IR 554** ([`IR521_598`](IR521_598-extended-block.md)); the 18kPV does not serve it at all.
 
 ## Test coverage
 

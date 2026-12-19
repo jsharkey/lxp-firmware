@@ -40,11 +40,11 @@ persists all four, ours currently persists only the two upper limits.
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| HR 106-109 | name | `TemprLowerLimitDischg` / `TemprUpperLimitDischg` / `TemprLowerLimitChg` / `TemprUpperLimitChg`, lead-acid temperature low/high limits for discharge/charge (protocol p.20) | not on any 12000XP screen with either battery type (2026-12 lead-acid re-crawl of every Settings and Data page; no HMI function touches `+0x9f..+0xa6`, and the image holds no literal pointer into it; `ramxref` finds only the flash loader `sub_08012cd8`, the getter and the write handler) | not mentioned (§14 and the portal §16 have no battery temperature-limit setting) | low |
-|  | unit / scale | 0.1 °C, range printed `0-65536` (unsigned) | — ; firmware: write handler compares signed (`≥ 0x8000` treated as negative), factory boot values −200 / 550 / 0 / 400 read naturally as −20.0 / 55.0 / 0.0 / 40.0 °C | — | medium (firmware + PDF agree on 0.1 °C; PDF's unsigned range is wrong — the value is int16) |
-|  | range | 0-65536 | Modbus write (`sub_0801f596` @0x08020bf0..0x08020cac): lower limits (106, 108) accept any negative value or ≤ +10.0 °C (raw ≤ 100); upper limits (107, 109) accept +30.0 °C .. +3276.7 °C (raw 300..0x7fff). **Black-box confirmed** (fresh boot per value): HR 106 −3276.8 / −20.0 / 0 / +10.0 °C accept, +10.1 / +3276.7 reject:3; HR 108 −0.1 / +10.0 accept, +10.1 reject:3; HR 107 0 / 29.9 reject:3, 30.0 / 55.0 / 3276.7 accept, 0x8000 (−3276.8) reject:3; HR 109 29.9 reject:3, 30.0 accept, 0x8000 reject:3. The window does not depend on the battery type | — | medium (static + black-box; no document gives a range but the PDF's meaningless 0-65536) |
+| HR 106-109 | name | `TemprLowerLimitDischg` / `TemprUpperLimitDischg` / `TemprLowerLimitChg` / `TemprUpperLimitChg`, lead-acid temperature low/high limits for discharge/charge (Modbus PDF p.20) | not on any 12000XP screen with either battery type (2026-12 lead-acid re-crawl of every Settings and Data page; no HMI function touches `+0x9f..+0xa6`, and the image holds no literal pointer into it; `ramxref` finds only the flash loader `sub_08012cd8`, the getter and the write handler) | not mentioned (12000XP manual §14 and the portal §16 have no battery temperature-limit setting; searched: temperature, °C, lead-acid) | low |
+|  | unit / scale | 0.1 °C, range printed `0-65536` (unsigned) | — ; firmware: write handler compares signed (`≥ 0x8000` treated as negative), factory boot values −200 / 550 / 0 / 400 read naturally as −20.0 / 55.0 / 0.0 / 40.0 °C | — | medium (firmware + Modbus PDF agree on 0.1 °C, no rating signal: no HMI field, 12000XP manual silent; the Modbus PDF's unsigned range is wrong — the value is int16) |
+|  | range | 0-65536 | Modbus write (`sub_0801f596` @0x08020bf0..0x08020cac): lower limits (106, 108) accept any negative value or ≤ +10.0 °C (raw ≤ 100); upper limits (107, 109) accept +30.0 °C .. +3276.7 °C (raw 300..0x7fff). **Black-box confirmed** (fresh boot per value): HR 106 −3276.8 / −20.0 / 0 / +10.0 °C accept, +10.1 / +3276.7 reject:3; HR 108 −0.1 / +10.0 accept, +10.1 reject:3; HR 107 0 / 29.9 reject:3, 30.0 / 55.0 / 3276.7 accept, 0x8000 (−3276.8) reject:3; HR 109 29.9 reject:3, 30.0 accept, 0x8000 reject:3. The window does not depend on the battery type | — | medium (static + black-box; no document gives a range but the Modbus PDF's meaningless 0-65536) |
 |  | default | — | factory boot −20.0 / 55.0 / 0.0 / 40.0 °C (`reg_ram_trace`) | — | medium (firmware only) |
 
 ### Trace evidence
@@ -52,7 +52,7 @@ persists all four, ours currently persists only the two upper limits.
 - **Modbus end:** HR getter `sub_0801d48c` reads `0x2000c8fb` / `c8fd` / `c8ff` / `c901` (settings `+0x9f/+0xa1/+0xa3/+0xa5`, u16, raw — probe `0x1234 → 0x1234`).
 - **Write end:** `sub_0801f596` stores each to the same offset after the signed window checks above and sets the settings-dirty flag (`0x2000db4f |= 1`), i.e. they persist.
 - **HMI end:** none. No Settings or Data field renders these on the 12000XP, in lithium **or lead-acid** mode (2026-12 re-crawl with Battery Type = Lead-Acid, set through the HMI's own Common › SET; see [HR147_148](HR147_148-battery-capacity.md#how-the-battery-type-is-selected)). Selecting lead-acid does not change them either: no lead-acid defaults exist for these four.
-- **No consumer found on the ARM:** besides config load, getter and setter, `ramxref` finds no reader. Block copies such as a DSP config snapshot are not resolved by that tool, so "unused" is not proven. The values are persisted and served, not hard-coded, so they keep the PDF names rather than an "unused" marking.
+- **No consumer found on the ARM:** besides config load, getter and setter, `ramxref` finds no reader. Block copies such as a DSP config snapshot are not resolved by that tool, so "unused" is not proven. The values are persisted and served, not hard-coded, so they keep the Modbus PDF names rather than an "unused" marking.
 
 ### 18kPV
 
@@ -61,12 +61,13 @@ persists all four, ours currently persists only the two upper limits.
 HR 106-109 are stored as s16 at `0x200089f0`-`0x200089f6`. The factory defaults are −200, 550, 0 and 400 (0.1 °C).
 
 - **Write checks:** the lower limits (106, 108) are checked byte by byte (low byte ≤ 100). The upper limits (107, 109) need 300-32767.
-- No LCD variable carries them.
+- No LCD variable carries them: no `51xx` settings VP reads `0x200089f0`-`0x200089f7` (`tools/dwin_vp_trace.py --settings`), and the LCD's `Lead-acid` block (p26/p33) has only Absorb, Float and Start-derate voltages.
+- The 18kPV manual has no temperature-limit setting either. It mentions only an optional lead-acid temperature sensor (18kPV manual p.23); searched: temperature, °C, lead-acid, limit. So they stay **medium** (firmware trace + Modbus PDF).
 
 ### Terminology / discrepancies
 
 - **Corrected:** HR 108's factory boot value is 0 (0.0 °C), which ours also boots, so only HR 106 is a visible defaults gap; both lower limits are still missing from our persistence map.
-- PDF range `0-65536` is both a typo (65535) and wrong in kind: the firmware treats these as signed.
+- Modbus PDF range `0-65536` is both a typo (65535) and wrong in kind: the firmware treats these as signed.
 
 ## Test coverage
 

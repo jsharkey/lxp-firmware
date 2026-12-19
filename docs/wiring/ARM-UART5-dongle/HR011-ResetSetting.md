@@ -30,7 +30,7 @@ subsystems. **Bit 7 (InvReboot)** is serviced by `sub_08035fe2`, a Cortex-M
 `SYSRESETREQ` (`SCB->AIRCR 0xE000ED0C ← 0x05FA0004`) — both constants confirmed
 present in the 07 image (T12). **Bit 1 (AlltoDefault)** reinitialises the settings
 structs and marks the slots dirty so the writer re-flushes them. The remaining bits
-match the table above (intent from the Modbus spec); a bit-exact per-bit handler
+match the table above (intent from the Modbus PDF); a bit-exact per-bit handler
 trace for bits 0/2/3/4/5/6 is not done.
 
 **Our firmware (T12).** HR 11 is handled as a one-shot command (`src/state/command.c`
@@ -58,24 +58,24 @@ BMS charge/discharge switch requests, bit 7 → `SCB->AIRCR` reboot. Bits 1/2/3/
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 11 bit 0 | ResetSetting.EnergyRecordClr | Clear energy + running-time records | — (command) | — | — | no | low | no | medium (firmware: clears the five 0x100-byte energy blocks `0x20007cec`-`0x200085eb`; agrees with the PDF) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 1 | ResetSetting.AlltoDefault | Restore settings to defaults | — (command) | — | — | no | medium | no | medium (firmware: re-runs the settings defaults, e.g. writes `0x200088fa`, `0x200088fc`) | firmware trace |
-| HR 11 bit 2 | ResetSetting.AdjRatioClr | Correction coefficients to default | — (command) | — | — | no | low | no | medium (firmware: writes `0x400` (1.0) to the correction-coefficient table from `0x200089c0`) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 3 | ResetSetting.FaultRecordClr | Clear fault record | — (command) | — | — | no | low | no | medium (firmware: clears the fault record `0x200086ec`-`0x200087eb` only, not the alarm record) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 4 | ResetSetting.MonitorData | Clear offline monitoring records | — (command) | — | — | no | low | no | low (latched into the pending-command word `0x2000988c`; its handler wasn't traced) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 5 | ResetSetting.BMSChgSWOn | Turn on BMS charge switch | — (command) | — | — | no | low | no | low (latched into `0x2000988c`; handler not traced) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 6 | ResetSetting.BMSDischgSWOn | Turn on BMS discharge switch | — (command) | — | — | no | low | no | low (latched into `0x2000988c`; handler not traced) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 7 | ResetSetting.InvReboot | Restart inverter | — (command) | — | — | no | medium | no | medium (firmware: sets the reboot request `0x20009b14` = 1) | firmware trace |
-| HR 11 bits 8-15 | ResetSetting.rsvd | reserved | — | — | — | no | low | no | low (bit 8 latches into `0x2000988c` like bits 4-6; 9-15 do nothing) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 0 | ResetSetting.EnergyRecordClr | Clear energy + running-time records | — (command) | — | — | no | low (Modbus PDF only; per-bit handler not traced) | no | medium (firmware trace + Modbus PDF: clears the five 0x100-byte energy blocks `0x20007cec`-`0x200085eb`; no LCD key, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 1 | ResetSetting.AlltoDefault | Restore settings to defaults | — (command) | — | — | no | medium (12000XP manual p.71 Monitor Center *Reset* › `All to Default` + firmware trace; no HMI item) | no | medium (firmware trace + Modbus PDF: re-runs the settings defaults, e.g. writes `0x200088fa`, `0x200088fc`; no LCD key, 18kPV manual silent) | firmware trace |
+| HR 11 bit 2 | ResetSetting.AdjRatioClr | Correction coefficients to default | — (command) | — | — | no | low (Modbus PDF only) | no | medium (firmware trace + Modbus PDF: writes `0x400` (1.0) to the correction-coefficient table from `0x200089c0`; no LCD key) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 3 | ResetSetting.FaultRecordClr | Clear fault record | — (command) | — | — | no | low (Modbus PDF only) | no | medium (firmware trace + Modbus PDF: clears the fault record `0x200086ec`-`0x200087eb` only, not the alarm record; no LCD key) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 4 | ResetSetting.MonitorData | Clear offline monitoring records | — (command) | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only; latched into the pending-command word `0x2000988c`; its handler wasn't traced) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 5 | ResetSetting.BMSChgSWOn | Turn on BMS charge switch | — (command) | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only; latched into `0x2000988c`; handler not traced) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 6 | ResetSetting.BMSDischgSWOn | Turn on BMS discharge switch | — (command) | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only; latched into `0x2000988c`; handler not traced) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 7 | ResetSetting.InvReboot | Restart inverter | — (command) | — | — | no | medium (12000XP manual p.66 Monitor Center `Restart inverter` + firmware trace `SYSRESETREQ`; no HMI item) | yes | very high (LCD Basic › `Restart inverter` › `Reset` › `Yes` sets the same reboot request `0x20009b14` + 18kPV manual p.47 text and figure `Restart Inverter` + Modbus PDF) | HMI trace |
+| HR 11 bits 8-15 | ResetSetting.rsvd | reserved | — | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only; bit 8 latches into `0x2000988c` like bits 4-6; 9-15 do nothing) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| ResetSetting (HR 11) | read value | each bit 0/1 (protocol p.13-14) | — | — | medium — getter `sub_0801d48c` case 11 reads no RAM (`reads=[]`): reads back constant 0, consistent with a one-shot command |
-| bits 0, 2-6 | meaning | per the PDF table (p.13) | no Settings-menu item writes HR 11 (no HMI path traced) | not described (the manual has no front-panel "reset" item for these) | low |
-| bit 1 AlltoDefault | meaning | restore defaults (p.13) | — | — | medium (PDF + docs/23 write-handler trace: re-runs the defaults and marks slots dirty) |
-| bit 7 InvReboot | meaning | restart inverter (p.13) | — | — | medium (PDF + firmware: serviced by the `SYSRESETREQ` routine `sub_08035fe2`) |
+| ResetSetting (HR 11) | read value | each bit 0/1 (Modbus PDF p.13-14) | — | — | medium — getter `sub_0801d48c` case 11 reads no RAM (`reads=[]`): reads back constant 0, consistent with a one-shot command |
+| bits 0, 2-6 | meaning | per the Modbus PDF table (Modbus PDF p.13) | no Settings-menu item writes HR 11 (no HMI path traced) | not described (no front-panel or Monitor Center item for these; searched clear, record, coefficient, BMS, switch) | low |
+| bit 1 AlltoDefault | meaning | restore defaults (Modbus PDF p.13) | — | Monitor Center §16.6 *Reset* › `All to Default`: resets all settings to default (p.71, Fig 16.6) | medium (12000XP manual + docs/23 write-handler trace: re-runs the defaults and marks slots dirty; no HMI item) |
+| bit 7 InvReboot | meaning | restart inverter (Modbus PDF p.13) | — | Monitor Center Common settings `Restart inverter` (p.66) | medium (12000XP manual + firmware: serviced by the `SYSRESETREQ` routine `sub_08035fe2`; no HMI item) |
 
 ### Trace evidence
 
@@ -102,11 +102,14 @@ Per-bit effect of a single-bit write, from a diff of every RAM write against a b
 | 4, 5, 6, 8 | set their bit in the pending-command word `0x2000988c` (bits 9-15 are dropped) |
 | 7 | sets the reboot request `0x20009b14` |
 
-The LCD has no field that writes HR 11.
+**LCD → bit 7 (traced).** The Basic page (p20) has a `Restart inverter` row with a `Reset` key. It opens p31, which overlays the icon `Restart inverter?` / `Yes` (icon 45). Its `Yes` key is a DWIN key on VP `517F` with mode `0x1e` (set bit 14). Emulated: uploading `517F = 0x4000` through the RX parser `sub_0803a152` arms the apply flag `0x20009a8e`, and the apply `sub_08038018` (called directly in the harness) then stores **1 into `0x20009b14`** (at `0x0803a0e4`: bit 14 of the uploaded word → `strb 1, [0x20009b14]`), the same reboot request a dongle write of bit 7 sets. No other `517E`/`517F` bit touches `0x20009b14` (each of the 32 bits emulated). The 18kPV manual (p.47, *Basic Settings*) names the same item, `Restart Inverter`, and its figure matches LCD p20 (`Standby:`, `Restart inverter`, `Reset`). So bit 7 is LCD-traced and rated **very high**.
+
+No LCD key does what bits 0-6 do: none of the other `517E`/`517F` bits re-runs the defaults, zeroes the energy or fault records, or writes the coefficient table. The 18kPV manual has no reset/clear item either (searched reset, default, clear, record, restore).
 
 ### Terminology / discrepancies
 
-- None between sources (the manual is silent). Per-bit handlers for bits 0/2/3/4/5/6 are still untraced on the factory image.
+- 12000XP: the manual describes bits 1 and 7 only as Monitor Center actions (`All to Default`, `Restart inverter`), which reach the inverter through the dongle. It doesn't name the register, so the link to HR 11 rests on the Modbus PDF and the firmware trace. Per-bit handlers for bits 0/2/3/4/5/6 are still untraced on the 12000XP image.
+- 18kPV: Modbus PDF `InvReboot` = LCD `Restart inverter` = 18kPV manual `Restart Inverter`.
 
 ## Test coverage
 

@@ -29,35 +29,35 @@ mode/standby. **Open:** per-bit mapping into the DSP config block.
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 21 bit 0 | FuncEn.EPSEn | Off-grid (EPS) mode enable | bool | — | — | no | low | yes | high (PDF + LCD Basic › `Offgrid output` checkbox; also the home-page UPS icon) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | Over-frequency load derate enable | bool | — | — | no | low | no | low (stored in bit 1 of `0x200088fc`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 2 | FuncEn.DRMSEn | DRMS enable | bool | — | — | no | low | no | low (stored in bit 2 of `0x200088fc`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 3 | FuncEn.LVRTEn | Low-voltage ride-through enable | bool | — | — | no | low | no | low (stored in bit 3 of `0x200088fc`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 4 | FuncEn.AntiIslandEn | Anti-islanding enable | bool | — | — | no | low | no | low (stored in bit 4 of `0x200088fc`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 5 | FuncEn.NeutralDetectEn | Neutral (zero-ground) detect enable | bool | — | — | no | low | no | low (stored in bit 5 of `0x200088fc`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | Grid-connect power soft-start enable | bool | — | — | no | low | no | low (stored in bit 6 of `0x200088fc`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 7 | FuncEn.ACChargeEn | AC charge enable | bool | — | — | no | low | yes | high (PDF + LCD Discharge/AC-charge page `AC charge` checkbox) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | Seamless off-grid switching enable | bool | — | — | no | low | yes | high (PDF + LCD Basic › `Seamless switch` checkbox) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 9 | FuncEn.SetToStandby | Normal/Standby (0 Standby, 1 Normal) | enum | — | — | yes | very high | yes | high (PDF + LCD Basic › `Standby:` checkbox, ticked when the bit is 0) | HMI trace |
-| HR 21 bit 10 | FuncEn.ForcedDischgEn | Forced discharge enable | bool | — | — | no | low | yes | high (PDF + LCD Advanced › `Forced discharge` checkbox) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 11 | FuncEn.ForcedChgEn | Forced charge enable | bool | — | — | no | low | yes | high (PDF `ForcedChgEn` = LCD `Charge first(PV)` checkbox; same feature, different wording) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 12 | FuncEn.ISOEn | ISO (PV insulation) detection enable | bool | — | — | yes | very high | no | low (stored in bit 12 of `0x200088fc`; no LCD field) | HMI trace |
-| HR 21 bit 13 | FuncEn.GFCIEn | GFCI enable | bool | — | — | no | low | no | low (stored in bit 13 of `0x200088fc`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 14 | FuncEn.DCIEn | DCI enable | bool | — | — | no | low | no | low (stored in bit 14 of `0x200088fc`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 15 | FuncEn.FeedInGridEn | Export to grid enable | bool | — | — | no | medium | yes | high (PDF + LCD export page `Export to Grid` checkbox) | HMI trace + EG4-18KPV-12LV-Modbus-Protocol.pdf (manual silent) |
+| HR 21 bit 0 | FuncEn.EPSEn | Off-grid (EPS) mode enable | bool | — | — | no | low (Modbus PDF only: no HMI field reads the bit) | yes | very high (LCD Advanced › `Offgrid output` checkbox, also the home-page UPS icon + 18kPV manual p.50 text and Advanced figure `Off-grid output` + Modbus PDF "off-grid mode enabled") | HMI trace |
+| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | Over-frequency load derate enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 1 of `0x200088fc`; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 2 | FuncEn.DRMSEn | DRMS enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 2 of `0x200088fc`; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 3 | FuncEn.LVRTEn | Low-voltage ride-through enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 3 of `0x200088fc`; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 4 | FuncEn.AntiIslandEn | Anti-islanding enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 4 of `0x200088fc`; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 5 | FuncEn.NeutralDetectEn | Neutral (zero-ground) detect enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 5 of `0x200088fc`; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | Grid-connect power soft-start enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 6 of `0x200088fc`; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 7 | FuncEn.ACChargeEn | AC charge enable | bool | — | — | no | low (Modbus PDF only) | yes | very high (LCD Charge › `AC charge` checkbox + 18kPV manual p.47 text and Charge figure `AC Charge` + Modbus PDF) | HMI trace |
+| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | Seamless off-grid switching enable | bool | — | — | no | low (Modbus PDF only) | yes | very high (LCD Advanced › `Seamless switch` checkbox + 18kPV manual p.50 text and Advanced figure + Modbus PDF) | HMI trace |
+| HR 21 bit 9 | FuncEn.SetToStandby | Normal/Standby (0 Standby, 1 Normal) | enum | — | — | yes | very high (HMI `Normal/Standby:` + 12000XP manual p.53 + Modbus PDF) | yes | very high (LCD Basic › `Standby:` checkbox, ticked when the bit is 0 + 18kPV manual p.47 text and Basic figure `Standby` + Modbus PDF) | HMI trace |
+| HR 21 bit 10 | FuncEn.ForcedDischgEn | Forced discharge enable | bool | — | — | no | low (Modbus PDF only) | yes | very high (LCD Discharge › `Forced discharge` checkbox + 18kPV manual p.48 text and Discharge figure + Modbus PDF) | HMI trace |
+| HR 21 bit 11 | FuncEn.ForcedChgEn | Forced charge enable | bool | — | — | no | low (Modbus PDF only) | yes | high (LCD Charge › `Charge first(PV)` checkbox + 18kPV manual p.48 text and Charge figure `Charge first (PV)`; the Modbus PDF's "force charge" wording doesn't clearly mean PV-first charging, so no boost) | HMI trace |
+| HR 21 bit 12 | FuncEn.ISOEn | ISO (PV insulation) detection enable | bool | — | — | yes | very high (HMI `ISO Enable:` + 12000XP manual p.53 + Modbus PDF) | no | low (Modbus PDF only: stored in bit 12 of `0x200088fc`; no LCD field, 18kPV manual silent) | HMI trace |
+| HR 21 bit 13 | FuncEn.GFCIEn | GFCI enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 13 of `0x200088fc`; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 14 | FuncEn.DCIEn | DCI enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 14 of `0x200088fc`; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 15 | FuncEn.FeedInGridEn | Export to grid enable | bool | — | — | no | medium (HMI `Export to Grid:` + Modbus PDF; 12000XP manual silent) | yes | very high (LCD Advanced › `Export to Grid` checkbox + 18kPV manual p.51 text and Advanced figure + Modbus PDF `FeedInGridEn`) | HMI trace |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| SetToStandby (bit 9) | name | `FuncEn.SetToStandby` (protocol p.14) | `Normal/Standby:` Settings › Common p1/2 row 1 | `Normal/Standby` (p.53, Fig 14.17; Monitor Center p.66) | very high |
-|  | values | 0 Standby, 1 Power on (p.14) | rendered: bit 9 = 0 → `Standby`, 1 → `Normal` (option table `0x0802acd0`) | `Standby` \| `Normal` (p.53) | very high |
+| SetToStandby (bit 9) | name | `FuncEn.SetToStandby` (Modbus PDF p.14) | `Normal/Standby:` Settings › Common p1/2 row 1 | `Normal/Standby` (p.53, Fig 14.17; Monitor Center p.66) | very high |
+|  | values | 0 Standby, 1 Power on (Modbus PDF p.14) | rendered: bit 9 = 0 → `Standby`, 1 → `Normal` (option table `0x0802acd0`) | `Standby` \| `Normal` (p.53) | very high |
 |  | default | — | firmware default 1; **boot sanitiser forces 0 → 1** | `Normal` underlined (p.53) | very high |
-| ISOEn (bit 12) | name | `FuncEn.ISOEn` (p.15) | `ISO Enable:` checkbox, Common p1/2 last row | `ISO Enable` — PV insulation detection (p.53, Fig 14.17) | very high |
-|  | values / default | 0/1 (p.15) | rendered: bit 12 = 1 → checked, 0 → unchecked; firmware default 0 | `Disable` underlined (p.53) | very high |
-| FeedInGridEn (bit 15) | name | `FuncEn.FeedInGridEn`, 0 disable / 1 enable (p.15) | `Export to Grid:` checkbox, Settings › Application p3/4 (Hybrid Setting) | not described (the manual's Application tab predates the 4th page) | medium |
-|  | values / default | 0/1 | rendered: bit 15 = 1 → checked (default screen unchecked); firmware default 0, also cleared by the regional-defaults routine `sub_08012f06` | — | medium |
-| bits 0-8, 10, 11, 13, 14 | name / values | per the PDF table (p.14-15) | **no Settings item reads these bits**: with HR 21 = `0xFFFF` the Common p1/p2 and Application p1/p3 checkboxes other than ISO / Export to Grid stay unchanged | Common-tab items Green Function, Battery ECO, Buzzer, and Application-p1 toggles are **not** HR 21 bits (see below) | low |
+| ISOEn (bit 12) | name | `FuncEn.ISOEn` (Modbus PDF p.15) | `ISO Enable:` checkbox, Common p1/2 last row | `ISO Enable` — PV insulation detection (p.53, Fig 14.17) | very high |
+|  | values / default | 0/1 (Modbus PDF p.15) | rendered: bit 12 = 1 → checked, 0 → unchecked; firmware default 0 | `Disable` underlined (p.53) | very high |
+| FeedInGridEn (bit 15) | name | `FuncEn.FeedInGridEn`, 0 disable / 1 enable (Modbus PDF p.15) | `Export to Grid:` checkbox, Settings › Application p3/4 (Hybrid Setting) | not described (the 12000XP manual's Application tab predates the 4th page; searched export, feed-in, zero, Hybrid) | medium (HMI + Modbus PDF) |
+|  | values / default | 0/1 | rendered: bit 15 = 1 → checked (default screen unchecked); firmware default 0, also cleared by the regional-defaults routine `sub_08012f06` | — | medium (HMI + Modbus PDF) |
+| bits 0-8, 10, 11, 13, 14 | name / values | per the Modbus PDF table (Modbus PDF p.14-15) | **no Settings item reads these bits**: with HR 21 = `0xFFFF` the Common p1/p2 and Application p1/p3 checkboxes other than ISO / Export to Grid stay unchanged | Common-tab items Green Function, Battery ECO, Buzzer, and Application-p1 toggles are **not** HR 21 bits (see below) | low |
 |  | defaults | — | factory defaults (`sub_0801319a`): bits 0, 7, 8, 9 set → HR 21 = `0x0381` (matches boot read 897) | — | medium (firmware only) |
 
 ### Trace evidence
@@ -79,23 +79,24 @@ HR 21 is the u16 at `0x200088fc` (cold boot `0x0200`: only bit 9 set). Writes ac
 
 | bit | VP (hop 2) | LCD (hop 3) |
 |---|---|---|
-| 0 EPSEn | `5110` bit 0; `5111` | Basic (p19) `Offgrid output` checkbox; home page (p8) UPS icon: 0 → grey (icon 101), 1 → green (icon 100) |
-| 7 ACChargeEn | `511D` | AC-charge page (p21, p29) `AC charge` checkbox |
-| 8 SWSeamlesslyEn | `5110` bit 6 | Basic (p19) `Seamless switch` checkbox |
+| 0 EPSEn | `5110` bit 0; `5111` | Advanced (p19) `Offgrid output` checkbox; home page (p8) UPS icon: 0 → grey (icon 101), 1 → green (icon 100) |
+| 7 ACChargeEn | `511D` | Charge (p21, p29) `AC charge` checkbox |
+| 8 SWSeamlesslyEn | `5110` bit 6 | Advanced (p19) `Seamless switch` checkbox |
 | 9 SetToStandby | `5116`, inverted (bit 0 → 1) | Basic (p20, p28, p31) `Standby:` checkbox |
-| 10 ForcedDischgEn | `5134` | Advanced (p22, p30) `Forced discharge` checkbox |
+| 10 ForcedDischgEn | `5134` | Discharge (p22, p30) `Forced discharge` checkbox |
 | 11 ForcedChgEn | `5125` | Charge (p26, p33) `Charge first(PV)` checkbox |
-| 15 FeedInGridEn | `510D` bit 0 | export page (p56-p61) `Export to Grid` checkbox |
+| 15 FeedInGridEn | `510D` bit 0 | Advanced, export section (p56-p61) `Export to Grid` checkbox |
 
 - **Bits 1-6 and 12-14 reach no VP.** They're stored, but no LCD field shows them.
 - **VP `5110` is a packed checkbox word:** its other bits come from other registers, e.g. `CT direction reversed` and `Charge last` on p19.
-- **Terminology:** the PDF's ForcedChgEn is the LCD's `Charge first(PV)`, which matches the HR 76-89 windows the LCD also labels "Charge first" ([`HR064_089`](HR064_089-charge-discharge-schedule.md#18kpv)).
+- **Terminology:** the Modbus PDF's ForcedChgEn is the LCD's `Charge first(PV)`, which matches the HR 76-89 windows the LCD also labels "Charge first" ([`HR064_089`](HR064_089-charge-discharge-schedule.md#18kpv)).
 
 ### Terminology / discrepancies
 
 - **Resolves [docs/31 Q8](../../31-factory-quirks.md)** (HR 21 reads back with `0x200` OR-ed in): the getter does not OR anything. Bit 9 is `SetToStandby` = the panel's `Normal/Standby`, and the boot sanitiser forces it back to 1 (Normal), so a value read after a cold boot (as in the cross-image persistence test) always has bit 9 set. Practical consequence: **Standby set over Modbus or on the panel does not survive a reboot.**
-- PDF "Power on" vs HMI/manual `Normal` for bit 9 = 1 — same state.
-- PDF `FeedInGridEn` vs HMI `Export to Grid`.
+- Modbus PDF "Power on" vs 12000XP HMI/manual `Normal` for bit 9 = 1 — same state. On the 18kPV the LCD checkbox is `Standby:` (ticked = bit 0), and the 18kPV manual describes the same normal/standby choice.
+- Page names on the 18kPV: earlier versions of this file put `Offgrid output` / `Seamless switch` on a "Basic" page and `Forced discharge` on "Advanced". The page images' tab bars, and the matching 18kPV manual figures, put them on *Advanced* (p19) and *Discharge* (p22).
+- Modbus PDF `FeedInGridEn` vs HMI/LCD `Export to Grid` (both models; 18kPV manual p.51 `Export to Grid`).
 - ForcedChgEn and ForcedDischgEn cannot both stay set: the boot sanitiser clears both.
 - The earlier note in this file, that several Application-tab toggles live in FuncEn, is **not true for HR 21**: no Application p1 toggle reads HR 21. `PV Grid Off` is HR 110 bit 0, in the same RAM word.
 

@@ -36,71 +36,72 @@ is still being completed).
 > Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
 
 None of these registers is on the factory 12000XP HMI: no Settings or Data field,
-no label string, and no HMI function reads the RAM. Nor are they in the manual:
+no label string, and no HMI function reads the RAM. Nor are they in the 12000XP manual:
 the LCD §14 and Monitor Center §16 (pp.65-72) have no grid-protection,
-connect-range, Q(V) or PF setting. The only related manual text is the fault list's
+connect-range, Q(V) or PF setting. The only related 12000XP manual text is the fault list's
 "AC voltage out of range" / "AC frequency out of range" (p.75), which is a
 consequence of these limits, not their definition. So **nothing here is traced**.
-Name and unit come from the PDF (p.15-17). Where the factory writer's bounds or
-defaults only make sense at the PDF scale, scale/range is rated *medium*
-(firmware + PDF).
+Name and unit come from the Modbus PDF (p.15-17). Where the factory writer's bounds or
+defaults only make sense at the Modbus PDF scale, scale/range is rated *medium*
+(firmware + Modbus PDF). The 18kPV is different: its LCD shows the trip table and
+the 18kPV manual pictures it (see [18kPV](#18kpv)).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 25 | GridVoltConnLow | grid-connect voltage range, low | V | 0.1 | 1 | no | medium | no | medium (firmware: `0x20008946`, writes 0-2299 with the defaults loaded; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 26 | GridVoltConnHigh | grid-connect voltage range, high | V | 0.1 | 1 | no | medium | no | medium (firmware: `0x20008944`, writes 2301-3200 with the defaults loaded; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 27 | GridFreqConnLow | grid-connect frequency range, low | Hz | 0.01 | 2 | no | medium | no | medium (firmware: `0x2000894a`, writes 4500-5999 with the defaults loaded; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 28 | GridFreqConnHigh | grid-connect frequency range, high | Hz | 0.01 | 2 | no | medium | no | medium (firmware: `0x20008948`, writes 5001-6700 with the defaults loaded; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 29 | GridVoltLimit1Low | grid UV level 1 trip point | V | 0.1 | 1 | no | medium | yes | high (PDF + LCD grid page `LV1` threshold, 0.1 V) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 30 | GridVoltLimit1High | grid OV level 1 trip point | V | 0.1 | 1 | no | medium | yes | high (PDF + LCD grid page `HV1` threshold, 0.1 V) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 31 | GridVoltLimit1LowTime | grid UV level 1 trip time | main period (PDF; real unit unknown) | 1 | 0 | no | low | no | conflict (unit: the LCD's `LV1` time field shows s with 2 decimals, i.e. 0.01 s; PDF: main periods) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 32 | GridVoltLimit1HighTime | grid OV level 1 trip time | main period | 1 | 0 | no | low | no | conflict (unit: the LCD's `HV1` time field shows s with 2 decimals; PDF: main periods) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 33 | GridVoltLimit2Low | grid UV level 2 trip point | V | 0.1 | 1 | no | medium | yes | high (PDF + LCD grid page `LV2` threshold, 0.1 V) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 34 | GridVoltLimit2High | grid OV level 2 trip point | V | 0.1 | 1 | no | medium | yes | high (PDF + LCD grid page `HV2` threshold, 0.1 V) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 35 | GridVoltLimit2LowTime | grid UV level 2 trip time | main period | 1 | 0 | no | low | no | conflict (unit: the LCD's `LV2` time field shows s with 2 decimals, i.e. 0.01 s; PDF: main periods) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 36 | GridVoltLimit2HighTime | grid OV level 2 trip time | main period | 1 | 0 | no | low | no | conflict (unit: the LCD's `HV2` time field shows s with 2 decimals; PDF: main periods) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 37 | GridVoltLimit3Low | grid UV level 3 trip point | V | 0.1 | 1 | no | medium | yes | high (PDF + LCD grid page `LV3` threshold, 0.1 V) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 38 | GridVoltLimit3High | grid OV level 3 trip point | V | 0.1 | 1 | no | medium | yes | high (PDF + LCD grid page `HV3` threshold, 0.1 V) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 39 | GridVoltLimit3LowTime | grid UV level 3 trip time | main period | 1 | 0 | no | low | no | conflict (unit: the LCD's `LV3` time field shows s with 2 decimals, i.e. 0.01 s; PDF: main periods) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 40 | GridVoltLimit3HighTime | grid OV level 3 trip time | main period | 1 | 0 | no | low | no | conflict (unit: the LCD's `HV3` time field shows s with 2 decimals; PDF: main periods) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 41 | GridVoltMovAvgHigh | sliding-average OV point | V | 0.1 | 1 | no | low | no | medium (firmware: `0x20008942`, writes 2301-3200 with the defaults loaded; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 42 | GridFreqLimit1Low | grid UF level 1 trip point | Hz | 0.01 | 2 | no | medium | yes | high (PDF + LCD grid page `LF1` threshold, 0.01 Hz) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 43 | GridFreqLimit1High | grid OF level 1 trip point | Hz | 0.01 | 2 | no | medium | yes | high (PDF + LCD grid page `HF1` threshold, 0.01 Hz) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 44 | GridFreqLimit1LowTime | grid UF level 1 trip time | main period | 1 | 0 | no | low | no | conflict (unit: the LCD's `LF1` time field shows s with 2 decimals; PDF: main periods) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 45 | GridFreqLimit1HighTime | grid OF level 1 trip time | main period | 1 | 0 | no | low | no | conflict (unit: the LCD's `HF1` time field shows s with 2 decimals; PDF: main periods) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 46 | GridFreqLimit2Low | grid UF level 2 trip point | Hz | 0.01 | 2 | no | medium | yes | high (PDF + LCD grid page `LF2` threshold, 0.01 Hz) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 47 | GridFreqLimit2High | grid OF level 2 trip point | Hz | 0.01 | 2 | no | medium | yes | high (PDF + LCD grid page `HF2` threshold, 0.01 Hz) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 48 | GridFreqLimit2LowTime | grid UF level 2 trip time | main period | 1 | 0 | no | low | no | conflict (unit: the LCD's `LF2` time field shows s with 2 decimals; PDF: main periods) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 49 | GridFreqLimit2HighTime | grid OF level 2 trip time | main period | 1 | 0 | no | low | no | conflict (unit: the LCD's `HF2` time field shows s with 2 decimals; PDF: main periods) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 50 | GridFreqLimit3Low | grid UF level 3 trip point | Hz | 0.01 | 2 | no | medium | yes | high (PDF + LCD grid page `LF3` threshold, 0.01 Hz) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 51 | GridFreqLimit3High | grid OF level 3 trip point | Hz | 0.01 | 2 | no | medium | yes | high (PDF + LCD grid page `HF3` threshold, 0.01 Hz) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 52 | GridFreqLimit3LowTime | grid UF level 3 trip time | main period | 1 | 0 | no | low | no | conflict (unit: the LCD's `LF3` time field shows s with 2 decimals; PDF: main periods) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 53 | GridFreqLimit3HighTime | grid OF level 3 trip time | main period | 1 | 0 | no | low | no | conflict (unit: the LCD's `HF3` time field shows s with 2 decimals; PDF: main periods) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 54 | MaxQPercentForQV | Q(V) max reactive power | % | 1 | 0 | no | low | no | medium (firmware: `0x2000895c`, writes 0-80 with the defaults loaded; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 55 | V1L | Q(V) curve undervoltage 1 | V | 0.1 | 1 | no | low | no | medium (firmware: `0x20008952`, writes 0-65535 with the defaults loaded; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 56 | V2L | Q(V) curve undervoltage 2 | V | 0.1 | 1 | no | low | no | medium (firmware: `0x20008954`, writes 0-2299 with the defaults loaded; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 57 | V1H | Q(V) curve overvoltage 1 | V | 0.1 | 1 | no | low | no | medium (firmware: `0x20008956`, writes 0-3200 with the defaults loaded; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 58 | V2H | Q(V) curve overvoltage 2 | V | 0.1 | 1 | no | low | no | medium (firmware: `0x20008958`, writes 2301-3200 with the defaults loaded; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 59 | ReactivePowerCMDType | reactive-power command mode | enum | — | — | no | conflict (value 7); 0-6 medium | no | medium (firmware: `0x20008905`, writes 0-7 with the defaults loaded; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 60 | ActivePowerPercentCMD | active-power limit | % | 1 | 0 | no | medium | no | medium (firmware: `0x20008906`, writes 0-100 with the defaults loaded; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 61 | ReactivePowerPercentCMD | reactive-power setpoint | % | 1 | 0 | no | medium | no | medium (firmware: `0x20008907`, writes 0-80 with the defaults loaded; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 62 | PFCMD | power-factor setpoint | — (PF) | 0.001 | 3 | no | medium | no | medium (firmware: `0x2000894e`, writes 750-1000 with the defaults loaded; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 25 | GridVoltConnLow | grid-connect voltage range, low | V | 0.1 | 1 | no | medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent) | no | medium (firmware trace + Modbus PDF: `0x20008946`, writes 0-2299 with the defaults loaded; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 26 | GridVoltConnHigh | grid-connect voltage range, high | V | 0.1 | 1 | no | medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent) | no | medium (firmware trace + Modbus PDF: `0x20008944`, writes 2301-3200 with the defaults loaded; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 27 | GridFreqConnLow | grid-connect frequency range, low | Hz | 0.01 | 2 | no | medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent) | no | medium (firmware trace + Modbus PDF: `0x2000894a`, writes 4500-5999 with the defaults loaded; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 28 | GridFreqConnHigh | grid-connect frequency range, high | Hz | 0.01 | 2 | no | medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent) | no | medium (firmware trace + Modbus PDF: `0x20008948`, writes 5001-6700 with the defaults loaded; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 29 | GridVoltLimit1Low | grid UV level 1 trip point | V | 0.1 | 1 | no | medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent) | yes | very high (LCD Advanced › grid table `LV1` threshold, 0.1 V, s16 3.1 + 18kPV manual p.50 Advanced figure `LV1` with unit `V` + Modbus PDF) | HMI trace |
+| HR 30 | GridVoltLimit1High | grid OV level 1 trip point | V | 0.1 | 1 | no | medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent) | yes | very high (LCD Advanced › grid table `HV1` threshold, 0.1 V, s16 3.1 + 18kPV manual p.50 Advanced figure `HV1` with unit `V` + Modbus PDF) | HMI trace |
+| HR 31 | GridVoltLimit1LowTime | grid UV level 1 trip time | main period (Modbus PDF); 18kPV: s at 0.01 | 1 | 0 | no | low (Modbus PDF only: "main period" unit unproven; no HMI field) | yes | very high (LCD Advanced › grid table `LV1` time, u16 3.2 `S` = **0.01 s** + 18kPV manual p.50 Advanced figure `LV1` time box with unit `S` + Modbus PDF meaning; the Modbus PDF's "main period" unit is superseded on 18kPV by the rendering, see 18kPV) | HMI trace |
+| HR 32 | GridVoltLimit1HighTime | grid OV level 1 trip time | main period (Modbus PDF); 18kPV: s at 0.01 | 1 | 0 | no | low (Modbus PDF only: "main period" unit unproven; no HMI field) | yes | very high (LCD Advanced › grid table `HV1` time, u16 3.2 `S` = **0.01 s** + 18kPV manual p.50 Advanced figure `HV1` time box with unit `S` + Modbus PDF meaning; the Modbus PDF's "main period" unit is superseded on 18kPV by the rendering, see 18kPV) | HMI trace |
+| HR 33 | GridVoltLimit2Low | grid UV level 2 trip point | V | 0.1 | 1 | no | medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent) | yes | very high (LCD Advanced › grid table `LV2` threshold, 0.1 V, s16 3.1 + 18kPV manual p.50 Advanced figure `LV2` with unit `V` + Modbus PDF) | HMI trace |
+| HR 34 | GridVoltLimit2High | grid OV level 2 trip point | V | 0.1 | 1 | no | medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent) | yes | very high (LCD Advanced › grid table `HV2` threshold, 0.1 V, s16 3.1 + 18kPV manual p.50 Advanced figure `HV2` with unit `V` + Modbus PDF) | HMI trace |
+| HR 35 | GridVoltLimit2LowTime | grid UV level 2 trip time | main period (Modbus PDF); 18kPV: s at 0.01 | 1 | 0 | no | low (Modbus PDF only: "main period" unit unproven; no HMI field) | yes | very high (LCD Advanced › grid table `LV2` time, u16 3.2 `S` = **0.01 s** + 18kPV manual p.50 Advanced figure `LV2` time box with unit `S` + Modbus PDF meaning; the Modbus PDF's "main period" unit is superseded on 18kPV by the rendering, see 18kPV) | HMI trace |
+| HR 36 | GridVoltLimit2HighTime | grid OV level 2 trip time | main period (Modbus PDF); 18kPV: s at 0.01 | 1 | 0 | no | low (Modbus PDF only: "main period" unit unproven; no HMI field) | yes | very high (LCD Advanced › grid table `HV2` time, u16 3.2 `S` = **0.01 s** + 18kPV manual p.50 Advanced figure `HV2` time box with unit `S` + Modbus PDF meaning; the Modbus PDF's "main period" unit is superseded on 18kPV by the rendering, see 18kPV) | HMI trace |
+| HR 37 | GridVoltLimit3Low | grid UV level 3 trip point | V | 0.1 | 1 | no | medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent) | yes | very high (LCD Advanced › grid table `LV3` threshold, 0.1 V, s16 3.1 + 18kPV manual p.50 Advanced figure `LV3` with unit `V` + Modbus PDF) | HMI trace |
+| HR 38 | GridVoltLimit3High | grid OV level 3 trip point | V | 0.1 | 1 | no | medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent) | yes | very high (LCD Advanced › grid table `HV3` threshold, 0.1 V, s16 3.1 + 18kPV manual p.50 Advanced figure `HV3` with unit `V` + Modbus PDF) | HMI trace |
+| HR 39 | GridVoltLimit3LowTime | grid UV level 3 trip time | main period (Modbus PDF); 18kPV: s at 0.01 | 1 | 0 | no | low (Modbus PDF only: "main period" unit unproven; no HMI field) | yes | very high (LCD Advanced › grid table `LV3` time, u16 3.2 `S` = **0.01 s** + 18kPV manual p.50 Advanced figure `LV3` time box with unit `S` + Modbus PDF meaning; the Modbus PDF's "main period" unit is superseded on 18kPV by the rendering, see 18kPV) | HMI trace |
+| HR 40 | GridVoltLimit3HighTime | grid OV level 3 trip time | main period (Modbus PDF); 18kPV: s at 0.01 | 1 | 0 | no | low (Modbus PDF only: "main period" unit unproven; no HMI field) | yes | very high (LCD Advanced › grid table `HV3` time, u16 3.2 `S` = **0.01 s** + 18kPV manual p.50 Advanced figure `HV3` time box with unit `S` + Modbus PDF meaning; the Modbus PDF's "main period" unit is superseded on 18kPV by the rendering, see 18kPV) | HMI trace |
+| HR 41 | GridVoltMovAvgHigh | sliding-average OV point | V | 0.1 | 1 | no | low (not served: constant 0; Modbus PDF only) | no | medium (firmware trace + Modbus PDF: `0x20008942`, writes 2301-3200 with the defaults loaded; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 42 | GridFreqLimit1Low | grid UF level 1 trip point | Hz | 0.01 | 2 | no | medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent) | yes | very high (LCD Advanced › grid table `LF1` threshold, 0.01 Hz, s16 2.2 + 18kPV manual p.50 Advanced figure `LF1` with unit `Hz` + Modbus PDF) | HMI trace |
+| HR 43 | GridFreqLimit1High | grid OF level 1 trip point | Hz | 0.01 | 2 | no | medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent) | yes | very high (LCD Advanced › grid table `HF1` threshold, 0.01 Hz, s16 2.2 + 18kPV manual p.50 Advanced figure `HF1` with unit `Hz` + Modbus PDF) | HMI trace |
+| HR 44 | GridFreqLimit1LowTime | grid UF level 1 trip time | main period (Modbus PDF); 18kPV: s at 0.01 | 1 | 0 | no | low (Modbus PDF only: "main period" unit unproven; no HMI field) | yes | very high (LCD Advanced › grid table `LF1` time, u16 3.2 `S` = **0.01 s** + 18kPV manual p.50 Advanced figure `LF1` time box with unit `S` + Modbus PDF meaning; the Modbus PDF's "main period" unit is superseded on 18kPV by the rendering, see 18kPV) | HMI trace |
+| HR 45 | GridFreqLimit1HighTime | grid OF level 1 trip time | main period (Modbus PDF); 18kPV: s at 0.01 | 1 | 0 | no | low (Modbus PDF only: "main period" unit unproven; no HMI field) | yes | very high (LCD Advanced › grid table `HF1` time, u16 3.2 `S` = **0.01 s** + 18kPV manual p.50 Advanced figure `HF1` time box with unit `S` + Modbus PDF meaning; the Modbus PDF's "main period" unit is superseded on 18kPV by the rendering, see 18kPV) | HMI trace |
+| HR 46 | GridFreqLimit2Low | grid UF level 2 trip point | Hz | 0.01 | 2 | no | medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent) | yes | very high (LCD Advanced › grid table `LF2` threshold, 0.01 Hz, s16 2.2 + 18kPV manual p.50 Advanced figure `LF2` with unit `Hz` + Modbus PDF) | HMI trace |
+| HR 47 | GridFreqLimit2High | grid OF level 2 trip point | Hz | 0.01 | 2 | no | medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent) | yes | very high (LCD Advanced › grid table `HF2` threshold, 0.01 Hz, s16 2.2 + 18kPV manual p.50 Advanced figure `HF2` with unit `Hz` + Modbus PDF) | HMI trace |
+| HR 48 | GridFreqLimit2LowTime | grid UF level 2 trip time | main period (Modbus PDF); 18kPV: s at 0.01 | 1 | 0 | no | low (Modbus PDF only: "main period" unit unproven; no HMI field) | yes | very high (LCD Advanced › grid table `LF2` time, u16 3.2 `S` = **0.01 s** + 18kPV manual p.50 Advanced figure `LF2` time box with unit `S` + Modbus PDF meaning; the Modbus PDF's "main period" unit is superseded on 18kPV by the rendering, see 18kPV) | HMI trace |
+| HR 49 | GridFreqLimit2HighTime | grid OF level 2 trip time | main period (Modbus PDF); 18kPV: s at 0.01 | 1 | 0 | no | low (Modbus PDF only: "main period" unit unproven; no HMI field) | yes | very high (LCD Advanced › grid table `HF2` time, u16 3.2 `S` = **0.01 s** + 18kPV manual p.50 Advanced figure `HF2` time box with unit `S` + Modbus PDF meaning; the Modbus PDF's "main period" unit is superseded on 18kPV by the rendering, see 18kPV) | HMI trace |
+| HR 50 | GridFreqLimit3Low | grid UF level 3 trip point | Hz | 0.01 | 2 | no | medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent) | yes | very high (LCD Advanced › grid table `LF3` threshold, 0.01 Hz, s16 2.2 + 18kPV manual p.50 Advanced figure `LF3` with unit `Hz` + Modbus PDF) | HMI trace |
+| HR 51 | GridFreqLimit3High | grid OF level 3 trip point | Hz | 0.01 | 2 | no | medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent) | yes | very high (LCD Advanced › grid table `HF3` threshold, 0.01 Hz, s16 2.2 + 18kPV manual p.50 Advanced figure `HF3` with unit `Hz` + Modbus PDF) | HMI trace |
+| HR 52 | GridFreqLimit3LowTime | grid UF level 3 trip time | main period (Modbus PDF); 18kPV: s at 0.01 | 1 | 0 | no | low (Modbus PDF only: "main period" unit unproven; no HMI field) | yes | very high (LCD Advanced › grid table `LF3` time, u16 3.2 `S` = **0.01 s** + 18kPV manual p.50 Advanced figure `LF3` time box with unit `S` + Modbus PDF meaning; the Modbus PDF's "main period" unit is superseded on 18kPV by the rendering, see 18kPV) | HMI trace |
+| HR 53 | GridFreqLimit3HighTime | grid OF level 3 trip time | main period (Modbus PDF); 18kPV: s at 0.01 | 1 | 0 | no | low (Modbus PDF only: "main period" unit unproven; no HMI field) | yes | very high (LCD Advanced › grid table `HF3` time, u16 3.2 `S` = **0.01 s** + 18kPV manual p.50 Advanced figure `HF3` time box with unit `S` + Modbus PDF meaning; the Modbus PDF's "main period" unit is superseded on 18kPV by the rendering, see 18kPV) | HMI trace |
+| HR 54 | MaxQPercentForQV | Q(V) max reactive power | % | 1 | 0 | no | low (not served: constant 0; Modbus PDF only) | no | medium (firmware trace + Modbus PDF: `0x2000895c`, writes 0-80 with the defaults loaded; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 55 | V1L | Q(V) curve undervoltage 1 | V | 0.1 | 1 | no | low (not served: constant 0; Modbus PDF only) | no | medium (firmware trace + Modbus PDF: `0x20008952`, writes 0-65535 with the defaults loaded; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 56 | V2L | Q(V) curve undervoltage 2 | V | 0.1 | 1 | no | low (not served: constant 0; Modbus PDF only) | no | medium (firmware trace + Modbus PDF: `0x20008954`, writes 0-2299 with the defaults loaded; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 57 | V1H | Q(V) curve overvoltage 1 | V | 0.1 | 1 | no | low (not served: constant 0; Modbus PDF only) | no | medium (firmware trace + Modbus PDF: `0x20008956`, writes 0-3200 with the defaults loaded; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 58 | V2H | Q(V) curve overvoltage 2 | V | 0.1 | 1 | no | low (not served: constant 0; Modbus PDF only) | no | medium (firmware trace + Modbus PDF: `0x20008958`, writes 2301-3200 with the defaults loaded; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 59 | ReactivePowerCMDType | reactive-power command mode | enum | — | — | no | medium (0-6: firmware window + Modbus PDF; value 7 is listed by the Modbus PDF but refused by the factory, so unsupported on this image) | no | medium (firmware trace + Modbus PDF: `0x20008905`, writes 0-7 with the defaults loaded; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 60 | ActivePowerPercentCMD | active-power limit | % | 1 | 0 | no | medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent) | no | medium (firmware trace + Modbus PDF: `0x20008906`, writes 0-100 with the defaults loaded; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 61 | ReactivePowerPercentCMD | reactive-power setpoint | % | 1 | 0 | no | medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent) | no | medium (firmware trace + Modbus PDF: `0x20008907`, writes 0-80 with the defaults loaded; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 62 | PFCMD | power-factor setpoint | — (PF) | 0.001 | 3 | no | medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent) | no | medium (firmware trace + Modbus PDF: `0x2000894e`, writes 750-1000 with the defaults loaded; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 HR 41 and HR 54-58 **read constant 0 on ceaa-07xx** (not served, `reads=[]`).
 
 ### Per-source detail
 
-Manual and HMI columns are the same for every row (manual: not mentioned; HMI:
+12000XP manual and HMI columns are the same for every row (12000XP manual: not mentioned; HMI:
 no screen, no RAM reader), so each row shows only what differs. "fw bounds" =
 the factory writer's accept window. Out-of-window writes get exception 3.
 "dflt B" = the bare-boot value, the default set in use when the HR 0 low-byte
 selector ≠ 8. "dflt A" = the other default set. Both are `sub_08012f06`.
 
-| field(s) | attribute | protocol PDF (p.15-17) | firmware (Modbus end) | rating |
+| field(s) | attribute | Modbus PDF (p.15-17) | firmware (Modbus end) | rating |
 |---|---|---|---|---|
-| HR 25/29/33/37 — `*Low` voltage points (connect-low, UV1-3) | name | `GridVoltConnLow`, `GridVoltLimit{1,2,3}Low`: grid-connect low / UV level n trip point | distinct u16 each (`cd98`, `cd6c`, `cd6e`, `cd70`) | low (PDF only) |
+| HR 25/29/33/37 — `*Low` voltage points (connect-low, UV1-3) | name | `GridVoltConnLow`, `GridVoltLimit{1,2,3}Low`: grid-connect low / UV level n trip point | distinct u16 each (`cd98`, `cd6c`, `cd6e`, `cd70`) | low (Modbus PDF only) |
 |  | unit / scale / range | 0.1 V, "per grid regulation" | fw bounds **0-2299** (< 230.0 V); dflt B 1955 / 1955 / 1150 / 0; dflt A 1955 / 1955 / 345 / 0 | medium — bounds are 0.1 V-scale and sit below nominal, as a low limit should |
 | HR 26/30/34/38 — `*High` voltage points (connect-high, OV1-3) | name | `GridVoltConnHigh`, `GridVoltLimit{1,2,3}High` | u16 `cd96`, `cd66`, `cd68`, `cd6a` | low |
 |  | unit / scale / range | 0.1 V, per grid regulation | fw bounds **2301-2999** (230.1-299.9 V); dflt (A = B) 2530 / 2530 / 2645 / 2760 | medium |
@@ -109,16 +110,16 @@ selector ≠ 8. "dflt A" = the other default set. Both are `sub_08012f06`.
 | HR 28/43/47/51 — `*High` frequency points (connect-high, OF1-3) | name | `GridFreqConnHigh`, `GridFreqLimit{1,2,3}High` | u16 `cd9a`, `cd7e`, `cd80`, `cd82` | low |
 |  | unit / scale / range | 0.01 Hz, per grid regulation | fw bounds **5001-6499** (50.01-64.99 Hz); dflt B 5050 / 5200 / 0 / 0; dflt A 5010 / 5020 / 5150 / 0 | medium |
 | HR 31/32/35/36/39/40 — voltage trip times (UV/OV 1-3) | name | `GridVoltLimit{1,2,3}{Low,High}Time` | u16 `cd78`, `cd72`, `cd7a`, `cd74`, `cd7c`, `cd76`; **no bounds check** (any u16 accepted) | low |
-|  | unit / scale / range | "main period" (unit not defined in the PDF) | dflt B 500 / 2000 / 10 / 100 / 0 / 8; dflt A 75 / 100 / 10 / 10 / 0 / 8 | low — unit unproven |
+|  | unit / scale / range | "main period" (unit not defined in the Modbus PDF) | dflt B 500 / 2000 / 10 / 100 / 0 / 8; dflt A 75 / 100 / 10 / 10 / 0 / 8 | low — unit unproven |
 | HR 44/45/48/49/52/53 — frequency trip times (UF/OF 1-3) | name | `GridFreqLimit{1,2,3}{Low,High}Time` | u16 `cd90`, `cd8a`, `cd92`, `cd8c`, `cd94`, `cd8e`; no bounds check | low |
 |  | unit / scale / range | "main period" | dflt B 10 / 215 / 0 / 0 / 0 / 0; dflt A 5 / 5 / 5 / 5 / 0 / 0 | low |
-| GridVoltMovAvgHigh (HR 41) | all | `GridVoltMovAvgHigh`, 0.1 V, sliding-average OV point (p.16) | **not served** — getter `reads=[]`, constant 0; no writer case between HR 40's and HR 42's | low (constant 0 on ceaa-07xx) |
-| MaxQPercentForQV, V1L, V2L, V1H, V2H (HR 54-58) | all | %, 0.1 V ×4, Q(V) curve points (p.17) | **not served** — `reads=[]`, constant 0; no writer case between HR 53's and HR 59's | low (constant 0 on ceaa-07xx) |
-| ReactivePowerCMDType (HR 59) | name | `ReactivePowerCMDType` (p.17) | u8 `cd63` | low |
-|  | values / enum | 0 unity PF, 1 fixed PF, 2 default PF curve (US: Q(P)), 3 custom PF curve, 4 capacitive Q %, 5 inductive Q %, 6 Q(V) curve, 7 Q(V) dynamic | fw bounds **0-6**; sanitizer: stored ≥7 → 0; default 0. Black-box: `59:7` reject:3 ([docs/31 Q11](../../31-factory-quirks.md)) | 0-6: medium (fw window + PDF); **7 = conflict** (PDF lists it, factory rejects it). Option meanings: low (PDF only — no HMI text to render) |
-| ActivePowerPercentCMD (HR 60) | name / unit / range | `ActivePowerPercentCMD`, %, 0-100 (p.17) | u8 `cd5c`; fw bounds **0-100**; sanitizer >100 → 100; default 100 | name low; unit/range medium (fw = PDF) |
-| ReactivePowerPercentCMD (HR 61) | name / unit / range | `ReactivePowerPercentCMD`, %, 0-60 (p.17) | u8 `cd5d`; fw bounds **0-60**; sanitizer >60 → 0; default 0 | name low; unit/range medium (fw = PDF) |
-| PFCMD (HR 62) | name / scale / range | `PFCMD`, 0.001, 750-1000 (under-excited) or 1750-2000 (over-excited) (p.17) | u16 `cd9e`; fw accepts **750-1000 ∪ 1750-2000** exactly; sanitizer outside → 1000; default 1000 | name low; scale/range medium (fw = PDF) |
+| GridVoltMovAvgHigh (HR 41) | all | `GridVoltMovAvgHigh`, 0.1 V, sliding-average OV point (Modbus PDF p.16) | **not served** — getter `reads=[]`, constant 0; no writer case between HR 40's and HR 42's | low (constant 0 on ceaa-07xx) |
+| MaxQPercentForQV, V1L, V2L, V1H, V2H (HR 54-58) | all | %, 0.1 V ×4, Q(V) curve points (Modbus PDF p.17) | **not served** — `reads=[]`, constant 0; no writer case between HR 53's and HR 59's | low (constant 0 on ceaa-07xx) |
+| ReactivePowerCMDType (HR 59) | name | `ReactivePowerCMDType` (Modbus PDF p.17) | u8 `cd63` | low |
+|  | values / enum | 0 unity PF, 1 fixed PF, 2 default PF curve (US: Q(P)), 3 custom PF curve, 4 capacitive Q %, 5 inductive Q %, 6 Q(V) curve, 7 Q(V) dynamic | fw bounds **0-6**; sanitizer: stored ≥7 → 0; default 0. Black-box: `59:7` reject:3 ([docs/31 Q11](../../31-factory-quirks.md)) | 0-6: medium (fw window + Modbus PDF); **7: unsupported** (the Modbus PDF lists it, the factory rejects it; firmware against the Modbus PDF only, so a discrepancy rather than a rating conflict). Option meanings: low (Modbus PDF only — no HMI text to render) |
+| ActivePowerPercentCMD (HR 60) | name / unit / range | `ActivePowerPercentCMD`, %, 0-100 (Modbus PDF p.17) | u8 `cd5c`; fw bounds **0-100**; sanitizer >100 → 100; default 100 | name low (Modbus PDF only); unit/range medium (fw = Modbus PDF) |
+| ReactivePowerPercentCMD (HR 61) | name / unit / range | `ReactivePowerPercentCMD`, %, 0-60 (Modbus PDF p.17) | u8 `cd5d`; fw bounds **0-60**; sanitizer >60 → 0; default 0 | name low (Modbus PDF only); unit/range medium (fw = Modbus PDF) |
+| PFCMD (HR 62) | name / scale / range | `PFCMD`, 0.001, 750-1000 (under-excited) or 1750-2000 (over-excited) (Modbus PDF p.17) | u16 `cd9e`; fw accepts **750-1000 ∪ 1750-2000** exactly; sanitizer outside → 1000; default 1000 | name low (Modbus PDF only); scale/range medium (fw = Modbus PDF) |
 
 ### Trace evidence
 
@@ -133,7 +134,7 @@ selector ≠ 8. "dflt A" = the other default set. Both are `sub_08012f06`.
 
 > Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 25 63 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
 
-**LCD:** the grid-regulation pages (p43 editable, p44/p45 shown) hold a table of trip levels. Each row is a level, with a threshold field and an `S` time field:
+**LCD:** the Advanced grid-regulation pages (p43 editable, p44/p45 shown) hold a table of trip levels. Each row is a level, with a threshold field and an `S` time field:
 
 | level | threshold reg → VP | time reg → VP | LCD format |
 |---|---|---|---|
@@ -144,8 +145,9 @@ selector ≠ 8. "dflt A" = the other default set. Both are `sub_08012f06`.
 
 All 24 links were proven by seeding the RAM (`= reg`). The RAM is the settings struct, `0x20008912`-`0x20008940`.
 
-- **Time unit conflict:** the LCD shows the trip times as seconds with two decimals, so it treats them as 0.01 s. The PDF calls them main periods. The factory default is 6, which is 0.06 s on the LCD's reading. A real unit would settle which is right.
-- **HR 25-28, 41 and 54-62** are stored and range-checked, but no LCD field shows them.
+- **Time unit (resolved on 18kPV):** the LCD shows the trip times as `S` with two decimals: the VP is the register unchanged (seeded, `= reg`) and the DGUS field is u16 3.2, so raw 6 renders `0.06` next to `S`. The 18kPV manual's Advanced-settings figure (p.50) is the same page (LCD p43) and shows each level with a `V`/`Hz` box and an `S` box. So LCD + manual agree on seconds, and the rendering fixes the scale at 0.01 s. The Modbus PDF's "main period" is a unit disagreement only (it agrees these are the level-*n* trip times), which the rendering overrides under [provenance.md](provenance.md#which-sources-can-earn-which-rating): rated **very high**, not conflict. The factory default of 6 (0.06 s) is short for a trip delay but plausible for an emulator default set, and a provisioned unit's grid standard overwrites it. A real-unit reading would still be welcome as a cross-check.
+- **Thresholds:** LCD `V` 3.1 / `Hz` 2.2 = the Modbus PDF's 0.1 V / 0.01 Hz, and the 18kPV manual's p.50 figure labels each level `HV1`-`HV3`, `LV1`-`LV3`, `HF1`-`HF3`, `LF1`-`LF3` with `V` / `Hz`: **very high**. The manual's text only says to pick the grid regulation (p.50). It gives no trip values or ranges, so the write limits below are firmware-only.
+- **Not on the LCD or in the 18kPV manual:** HR 25-28 (connect range), 41, 54-62. `dwin_vp_trace.py --settings` finds no VP for their RAM, and the manual was searched for connect range, Q(V), power factor, reactive, active power, PF: nothing. They stay **medium** (firmware + Modbus PDF).
 
 **Write limits** (`trace18k.py --defaults`: the factory defaults are loaded first). The limits depend on the neighbouring values, so each one below holds only with the defaults in place:
 
@@ -172,10 +174,10 @@ So the absolute bounds are: voltage 0.1 V, UV ≤ 229.9 V, OV 230.1-320.0 V; fre
 
 ### Terminology / discrepancies
 
-- PDF wording swaps "level" and "class" for the same protection tier (p.16-17). Both mean stage 1/2/3.
-- PDF HR 27/28 describe themselves as a *voltage* range though they're the frequency (0.01 Hz) connect limits (p.15). Copy-paste in the PDF; the fw bounds (45-65 Hz) confirm frequency.
-- "Main period" is never defined in the PDF. Times can't be converted to seconds from this evidence.
-- HR 59 value 7 (`QV_Dynamic`): PDF lists it, factory rejects it.
+- Modbus PDF wording swaps "level" and "class" for the same protection tier (p.16-17). Both mean stage 1/2/3.
+- Modbus PDF HR 27/28 describe themselves as a *voltage* range though they're the frequency (0.01 Hz) connect limits (p.15). Copy-paste in the Modbus PDF; the fw bounds (45-65 Hz) confirm frequency.
+- "Main period" is never defined in the Modbus PDF. On the 12000XP (no HMI field) the times can't be converted to seconds from this evidence. On the 18kPV the LCD and the 18kPV manual figure show them as seconds at 0.01 s (see 18kPV); whether the 12000XP uses the same unit is not proven.
+- HR 59 value 7 (`QV_Dynamic`): the Modbus PDF lists it, the 12000XP factory rejects it (the 18kPV accepts 0-7).
 - HR 46-51 boot 0 under set B is outside the writer's window (4501-5999 / 5001-6499). Most likely 0 means "level unused", but that's not proven.
 
 ## Test coverage

@@ -19,14 +19,14 @@ measurement, relayed over USART2 ([`docs/33`](../../33-usart2-telemetry-bank.md)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 15 | Fac | Grid frequency | Hz | 0.01 | 2 (HMI shows 1) | yes | very high | yes | high (PDF + LCD `Fgrid`, 0.01 Hz) | HMI trace |
+| IR 15 | Fac | Grid frequency | Hz | 0.01 | 2 (HMI shows 1) | yes | very high (HMI `Fgrid` + 12000XP manual p.50 + Modbus PDF p.8; register 0.01 Hz, HMI shows 0.1 Hz) | yes | very high (LCD `Fgrid` 0.01 Hz 2 dp, and home VP `5035` proven to carry IR 15 + 18kPV manual p.30 home figure grid `49.99Hz` + Modbus PDF p.8) | HMI trace |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| Fac (IR 15) | name | `Fac`, mains frequency (protocol p.8) | `Fgrid:` Data › Grid p1 row 1 (right); overview area (6) `xx.xHz` above the grid voltage (grid branch, IR 77 bit 0 = 0) | `Fgrid` grid frequency (p.50, Fig 14.9); area 6 (p.44, Table 14.1 / Fig 14.2) | very high |
-|  | unit / scale | 0.01 Hz, 0-65535 | register = RAM raw = **0.01 Hz**; Data tab shows RAM ÷10 **truncated** at 0.1 Hz (`6005 → 60.0Hz`); overview shows `(RAM+5) ÷10` = **rounded** to 0.1 Hz (`6005 → 60.1Hz`) | Hz | very high |
+| Fac (IR 15) | name | `Fac`, mains frequency (Modbus PDF p.8) | `Fgrid:` Data › Grid p1 row 1 (right); overview area (6) `xx.xHz` above the grid voltage (grid branch, IR 77 bit 0 = 0) | `Fgrid` grid frequency (12000XP manual p.50, Fig 14.9); area 6 (12000XP manual p.44, Table 14.1 / Fig 14.2) | very high |
+|  | unit / scale | 0.01 Hz, 0-65535 | register = RAM raw = **0.01 Hz**; Data tab shows RAM ÷10 **truncated** at 0.1 Hz (`6005 → 60.0Hz`); overview shows `(RAM+5) ÷10` = **rounded** to 0.1 Hz (`6005 → 60.1Hz`) | Hz (12000XP manual Fig 14.9 `0.0Hz`) | very high (the HMI's 1 dp vs the register's 0.01 Hz is proven by the render check) |
 
 ### Trace evidence
 
@@ -41,11 +41,13 @@ measurement, relayed over USART2 ([`docs/33`](../../33-usart2-telemetry-bank.md)
 
 | reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
 |---|---|---|---|
-| IR 15 | u16 `0x20009a02` | `5033` | Data › Grid (p14) `Fgrid`, u16 4.2 digits `Hz` (two decimals, unlike the 12000XP's one) |
+| IR 15 | u16 `0x20009a02` | `5033`; home `5035` (copy, gated by byte `0x20009b25` = 0) | Data › Grid (p14) `Fgrid`, u16 4.2 digits `Hz` (two decimals, unlike the 12000XP's one); home (p8) beside the pylon, u16 2.2 `Hz` |
+
+**18kPV rating: very high** (was high). The 18kPV manual's text never mentions the grid frequency reading (its "Grid Frequency" item, 18kPV manual p.50, is the 50/60 Hz setting), but its home-screen figure (18kPV manual p.30) shows `49.99Hz` under the grid voltage beside the pylon: two decimals, as the LCD formats it. The home field is VP `5035`; seeding `0x20009a02 = 4999` with the gate byte `0x20009b25` at 0 gives `5035 = 4999` (= IR 15 = VP `5033`), and 0 when the gate is non-zero (`trace18k.py`'s probe misses it because it sets the gate). LCD + 18kPV manual + Modbus PDF (0.01 Hz) agree.
 
 ### Terminology / discrepancies
 
-- PDF `Fac` "mains frequency" vs HMI/manual `Fgrid` "grid frequency" — same quantity.
+- Modbus PDF `Fac` "mains frequency" vs HMI/12000XP manual `Fgrid` "grid frequency" — same quantity.
 - Displays wanting HMI parity: 1 dp; the register itself carries 2 dp. The two HMI screens round differently (truncate vs round-half-up).
 
 ## Test coverage

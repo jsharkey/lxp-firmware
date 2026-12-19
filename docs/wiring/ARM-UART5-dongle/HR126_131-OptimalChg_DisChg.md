@@ -6,7 +6,7 @@ A **48-slot × 2-bit** table packed across 6 registers: each half-hour of the da
 (`00:00-00:30`, …, `23:30-00:00`) carries a mark **0 no action, 1 charging,
 2 discharging** (default 0). The marks pack **8 per register, 2 bits each,
 least-significant first** — `Time0` in bits 0-1, `Time1` in bits 2-3, … `Time7`
-in bits 14-15 (per the EG4 18kPV-12LV Modbus protocol). Slot *k* covers minutes
+in bits 14-15 (per the Modbus PDF). Slot *k* covers minutes
 `[30·k, 30·k+30)`.
 
 | reg | slots | time span |
@@ -77,11 +77,11 @@ Each slot field is a 2-bit sub-field (`Time<k>` at bits `2·(k mod 8)` … `+1` 
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| OptimalChg_DisChg.Time0-47 (HR 126-131) | name | `OptimalChg_DisChg.Time<k>`, one mark per half hour (protocol p.21-22) | no HMI field (no Settings code touches `0x2000d814-81f`) | not mentioned (no half-hour schedule in §14 or §16) | low |
-|  | values | 2-bit: 0 no action, 1 charging, 2 discharging; default 0 | — (static: evaluator `sub_08034590` acts on value 1 only, as an extra AC-charge window) | — | low (PDF; mark 1 firmware-consistent, mark 2 unused) |
-|  | packing | Time0 bits 0-1 … Time7 bits 14-15 per register | — (static: evaluator unpacks `(w >> 2k) & 3`, slot = minute-of-day / 30 — same LSB-first layout) | — | medium (PDF + firmware static trace agree) |
+| OptimalChg_DisChg.Time0-47 (HR 126-131) | name | `OptimalChg_DisChg.Time<k>`, one mark per half hour (Modbus PDF p.21-22) | no HMI field (no Settings code touches `0x2000d814-81f`) | not mentioned (no half-hour schedule in 12000XP manual §14 or §16) | low |
+|  | values | 2-bit: 0 no action, 1 charging, 2 discharging; default 0 | — (static: evaluator `sub_08034590` acts on value 1 only, as an extra AC-charge window) | — | low (Modbus PDF; mark 1 firmware-consistent, mark 2 unused) |
+|  | packing | Time0 bits 0-1 … Time7 bits 14-15 per register | — (static: evaluator unpacks `(w >> 2k) & 3`, slot = minute-of-day / 30 — same LSB-first layout) | — | medium (Modbus PDF + firmware static trace agree; no rating signal) |
 |  | storage | — | served raw from `0x2000d814 + 2·(reg-126)`; dongle write/read round-trips (black-box test, both images) | — | medium (store/read-back only) |
 
 ### Trace evidence
@@ -94,12 +94,12 @@ Each slot field is a 2-bit sub-field (`Time<k>` at bits `2·(k mod 8)` … `+1` 
 
 > Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 126 132 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
 
-HR 126-131 are six u16s at `0x20008a3c`-`0x20008a47`, served and writable (any word), with factory default 0. No LCD variable carries them. The LCD's time-of-use pages use the HR 64-89 windows instead, so the half-hour slot meaning isn't confirmed here.
+HR 126-131 are six u16s at `0x20008a3c`-`0x20008a47`, served and writable (any word), with factory default 0. No LCD variable carries them. The LCD's time-of-use pages use the HR 64-89 windows instead, so the half-hour slot meaning isn't confirmed here. The 18kPV manual's only schedule-like feature outside the LCD windows is the Monitor Center's time-of-use / weather-optimisation charge plan (18kPV manual p.52-53). It doesn't name a register or a half-hour grid, so it can't be tied to these words. No `51xx` settings VP reads `0x20008a3c`-`0x20008a47`. They stay **low**.
 
 ### Terminology / discrepancies
 
 - The "126 trap": HR 126-131 (this table) vs IR 126 (status word) — different spaces.
-- The PDF names the gate `stSysEnable.HalfHourACChrStartEn` (HR 120 bit 0); the static trace shows the evaluator gated by `ACChargeType` (bits 1-3) instead and never testing bit 0. **Conflict** with the earlier dynamic "dormant" result — open.
+- The Modbus PDF names the gate `stSysEnable.HalfHourACChrStartEn` (HR 120 bit 0); the static trace shows the evaluator gated by `ACChargeType` (bits 1-3) instead and never testing bit 0. **Conflict** with the earlier dynamic "dormant" result — open.
 
 ## Test coverage
 

@@ -4,11 +4,11 @@
 
 | field | bits | note |
 |---|---|---|
-| MasterOrSlave | 0-1 | PDF: 1 master, 2 slave. **12000XP:** `SetSystemType` (HR 112, `& 3`) when the bank role byte = 1 (master), else 2 — see below |
-| SingleOrThreePhase | 2-3 | PDF: 1 R, 2 S, 3 T (HMI shows U / V / W phase) |
-| ParallelNum | 8-15 | number of parallel machines (PDF prints "8-16"; it is the high byte) |
+| MasterOrSlave | 0-1 | Modbus PDF: 1 master, 2 slave. **12000XP:** `SetSystemType` (HR 112, `& 3`) when the bank role byte = 1 (master), else 2 — see below |
+| SingleOrThreePhase | 2-3 | Modbus PDF: 1 R, 2 S, 3 T (HMI/LCD and both manuals: U / V / W phase) |
+| ParallelNum | 8-15 | number of parallel machines (Modbus PDF prints "8-16"; it is the high byte) |
 
-*(Reserved bits 4-7: not written by the packer; they keep whatever the low byte held, 0 from boot.)*
+*(Reserved bits 4-7: on the 12000XP not written by the packer; they keep whatever the low byte held, 0 from boot. On the 18kPV bits 4-5 carry settings bits — see [18kPV](#18kpv).)*
 
 ## Where the data comes from
 
@@ -32,29 +32,35 @@ space split:** IR 113 (this status) ≠ HR 113 (SetComposedPhase).
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (12000XP); FAAB-1Bxx (18kPV, see [18kPV](#18kpv)).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 113 b0-1 | MasterOrSlave | parallel role (1 master, 2 slave; 12000XP master reports HR 112 value) | enum | 1 | 0 | no | conflict | no | low (served from `0x200089e0`, `0x20009af5`, `0x20009af8`; no LCD field) | firmware trace |
-| IR 113 b2-3 | SingleOrThreePhase | parallel phase (1 R/U, 2 S/V, 3 T/W) | enum | 1 | 0 | yes | high | no | low (served from `0x200089e0`, `0x20009af5`, `0x20009af8`; no LCD field) | HMI trace |
-| IR 113 b8-15 | ParallelNum | number of parallel inverters | count | 1 | 0 | yes | very high | no | low (served from `0x200089e0`, `0x20009af5`, `0x20009af8`; no LCD field) | HMI trace |
+| IR 113 b0-1 | MasterOrSlave | parallel role (1 master, 2 slave; 12000XP master reports HR 112 value) | enum | 1 | 0 | no | conflict (values: register carries HR 112 SetSystemType when master and 2 for any other role byte; HMI `Parallel Role` renders the bank byte, not the register) | yes | very high (LCD home `Role` P/S from the same settings bit + 18kPV manual p.30 figure and text P = master / S = slave + Modbus PDF p.11 1/2) | HMI trace |
+| IR 113 b2-3 | SingleOrThreePhase | parallel phase (1 R/U, 2 S/V, 3 T/W) | enum | 1 | 0 | yes | high (HMI `Parallel Phase` U/V/W rendered + 12000XP manual p.51 U/V/W; numeric codes from HMI + Modbus PDF) | yes | very high (LCD home `Phase` digit, same RAM + 18kPV manual p.30 figure and text 1 U / 2 V / 3 W + Modbus PDF p.11 1 R / 2 S / 3 T) | HMI trace |
+| IR 113 b8-15 | ParallelNum | number of parallel inverters | count | 1 | 0 | yes | very high (HMI `Parallel Num` + 12000XP manual p.51 + Modbus PDF p.11) | yes | very high (LCD home `Pnum`, same RAM + 18kPV manual p.30 figure and text + Modbus PDF p.11) | HMI trace |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| MasterOrSlave (b0-1) | name | `MasterOrSlave` (protocol p.11) | Data › Parallel `Parallel Role:` renders the **bank byte** `BANK+0xdc` (1 `Master`, 2 `Slave`), not the register's packed value | `Parallel Role` master/slave (p.51, Fig 14.12) | medium (name) |
+| MasterOrSlave (b0-1) | name | `MasterOrSlave` (Modbus PDF p.11) | Data › Parallel `Parallel Role:` renders the **bank byte** `BANK+0xdc` (1 `Master`, 2 `Slave`), not the register's packed value | `Parallel Role` master/slave (12000XP manual p.51, Fig 14.12) | medium (name: HMI + 12000XP manual agree on a role field, but the HMI row does not show the register's value) |
 |  | values | 1 master, 2 slave | register: role byte 1 → HR 112 `SetSystemType` & 3 (0/1/3; 2 is not settable), any other role byte → 2. The HMI role text and the register therefore agree only for slaves (2) and for a master configured as HR 112 = 1 | master / slave | conflict |
-| SingleOrThreePhase (b2-3) | name | `SingleOrThreePhase` "Phase 1:R 2:S 3:T" (protocol p.11) | `Parallel Phase:` Data › Parallel, same byte `BANK+0xdd` | `Parallel Phase` U, V or W for three-phase (p.51) | high |
-|  | values | 1 R, 2 S, 3 T | rendered: 1 → `U phase`, 2 → `V phase`, 3 → `W phase` (HMI-proven) | U / V / W | high (PDF R/S/T ≙ HMI U/V/W) |
-| ParallelNum (b8-15) | name | `ParallelNum` 1-255 (protocol p.11) | `Parallel Num:` Data › Parallel, same byte `BANK+0xde` | `Parallel Num` number of parallel inverters (p.51) | very high |
-|  | unit / range | count, 1-255; bits printed "8~16" | plain integer (`5`, `3`, `0` rendered) | count | high (bit range: PDF typo, it is bits 8-15) |
+| SingleOrThreePhase (b2-3) | name | `SingleOrThreePhase` "Phase 1:R 2:S 3:T" (Modbus PDF p.11) | `Parallel Phase:` Data › Parallel, same byte `BANK+0xdd` | `Parallel Phase` U, V or W for three-phase (12000XP manual p.51, Fig 14.12) | very high (HMI + 12000XP manual + Modbus PDF; R/S/T vs U/V/W is wording) |
+|  | values | 1 R, 2 S, 3 T | rendered: 1 → `U phase`, 2 → `V phase`, 3 → `W phase` (HMI-proven) | U / V / W (letters only, no numeric codes) | high (the letters agree on HMI + 12000XP manual; the 1/2/3 codes are HMI + Modbus PDF only) |
+| ParallelNum (b8-15) | name | `ParallelNum` 1-255 (Modbus PDF p.11) | `Parallel Num:` Data › Parallel, same byte `BANK+0xde` | `Parallel Num` number of parallel inverters (12000XP manual p.51) | very high |
+|  | unit / range | count, 1-255; bits printed "8~16" | plain integer (`5`, `3`, `0` rendered) | count | high (bit range: Modbus PDF typo, it is bits 8-15) |
 
 **Related HMI rows with no IR 113 bits** (Data › Parallel, filler `sub_0800e50c`):
 `Parallel Type` is derived from `0x2000d0e4+0xa2` (1 → `Single phase`, other non-zero → `Three phase`); `Parallel Addr` is `BANK+0xdf`; the `Status:` row shows `Single` when `+0xa2 = 0`, `New` when `+0xa2 ≠ 0` but the role byte is not 1/2 — in both cases the other rows are hidden. None of these is served by IR 113.
+
+**Why bits 0-1 stay a 12000XP conflict:** the 12000XP manual and the HMI agree on a
+master/slave role, but the HMI's `Parallel Role` row reads the bank byte, while the
+register packs a different value from it (HR 112 for a master, 2 otherwise). No
+screen renders the register's own bits 0-1, so the HMI cannot back the Modbus PDF's
+1/2 meaning, and the firmware shows it does not hold for a master.
 
 ### Trace evidence
 
@@ -63,11 +69,54 @@ space split:** IR 113 (this status) ≠ HR 113 (SetComposedPhase).
 - **Render check** (`/home/user/trace/ir-ups/run2.py`, `run3.py`; seeds re-applied on filler entry): `a2=1, dc=1, dd=1, de=5, df=7` → `Master / Single phase / U phase / 5 / 7`; `a2=2, dc=2, dd=2, de=3, df=2` → `Slave / Three phase / V phase / 3 / 2`; `a2=3, dc=1, dd=3, de=0` → `Master / Three phase / W phase / 0 / 0`; `a2=1, dc=0` → `Status: New`; `a2=0` → `Status: Single` (the default screen).
 - Not rendered/proven: what the safety CPU / DSP actually sends in `BANK+0xdc…0xdf` on a standalone or paralleled unit (no live capture).
 
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 113 114` (hop 1), plus a seeded serializer + filler run (below); method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+
+**New this pass: IR 113 is traced on the 18kPV** to the home page's parallel-information
+box (page 8, the three text rows `Pnum :` / `Role :` / `Phase :`). The labels are text VPs
+`7004` / `7007` / `700A`, whose initial text is in the LCD's `22_*` VP-memory file rather than
+painted in the page image. `trace18k.py` lists no VP for IR 113, because the role field is a
+derived character. So the link was proven by seeding each source byte and running the IR
+serializer `sub_0803c170` and the shadow filler `sub_08033d4c` on the same state:
+
+| bits | source RAM (hop 1) | VP (hop 2) | LCD (hop 3), home page (p8) |
+|---|---|---|---|
+| 8-15 ParallelNum | byte `0x20009af8` (raw) | `50A6` high byte, the same byte | `Pnum :` u8 2.0 digits @520,341 |
+| 2-3 SingleOrThreePhase | byte `0x20009af5` & 3 | `50A6` low byte, the whole byte | `Phase :` u8 1.0 digits @520,398 |
+| 0-1 MasterOrSlave | settings byte `0x200089e0` bit 5 (set → 2, clear → 1) | `50A8` text: `S` when that bit is set, `P` when clear (while the parallel-state byte `0x20009afa` is 1, 2 or ≥ 4) | `Role :` text @520,369 |
+| 4-5 (Modbus PDF: reserved) | `0x200089e0` bits 6-7 | — | — |
+
+- **Seeded proof:** `0x20009af8` = 1, 2, 3, 5 → IR 113 high byte and VP `50A6` high byte both
+  carry the seeded value. `0x20009af5` = 1, 2, 3 → IR 113 bits 2-3 = 1, 2, 3 and VP `50A6` low
+  byte = 1, 2, 3 (5 → bits 2-3 = 1 but VP = 5: the register masks to 2 bits, the LCD shows the
+  whole byte). `0x200089e0` bits 5-7 swept 0-7 against `0x20009afa` = 0-4: IR 113 bits 0-1 = 2
+  exactly when bit 5 is set, and the `Role` text is `S` in the same cases and `P` otherwise,
+  except `0x20009afa` = 0 → `N` and = 3 → `D` (the register still reports 1/2 then).
+- `0x200089e0` is the settings byte the 18kPV serves in HR 112 and HR 113 (see
+  [`HR112-SetSystemType`](HR112-SetSystemType.md)). So, as on the 12000XP, the role bits come
+  from the configured role, but the 18kPV maps it straight to the Modbus PDF's 1 master / 2 slave.
+- **18kPV manual:** the "Parallel Information Display" (18kPV manual p.30) is a picture of the
+  same home page with the same box (`Pnum : 02`, `Role : P`, `Phase : 1`), and its text gives
+  `Pnum` 01-10 = number of parallel units, `Role` P = master / S = slave, `Phase` 1 = U, 2 = V,
+  3 = W. The Advanced settings page sets the role ("1 phase master" by default) and the phase
+  (18kPV manual p.51).
+- **Ratings:** each field is LCD-traced (same RAM, label matches) and agrees with the 18kPV
+  manual and the Modbus PDF on meaning and values → **very high** for all three.
+  - ParallelNum's range differs only in its limit: the 18kPV manual says 1-10 units, the Modbus PDF 1-255.
+  - MasterOrSlave keeps one caveat. The LCD prints `N` or `D` instead of a role when the
+    parallel-state byte `0x20009afa` is 0 or 3, while the register still reports 1 or 2.
+    What `N` and `D` stand for is not documented.
+- **Bits 4-5 are not reserved on the 18kPV:** they carry `0x200089e0` bits 6-7 (a seed of
+  `0x40` gives IR 113 = `0x11`, `0x80` gives `0x21`). Their meaning was not established;
+  decode only bits 0-3 and 8-15.
+
 ### Terminology / discrepancies
 
-- PDF phase letters R/S/T vs HMI/manual U/V/W — same three legs.
-- **Conflict (unresolved):** for bits 0-1 the PDF promises 1/2 (master/slave), but the 12000XP register carries the HR 112 system type when master (so 3 = three-phase master, 0 = master with no parallel configured) and reports 2 for every non-master role byte, **including role 0** — a standalone unit whose bank role byte is 0 would read "slave". Consumers should decode bits 0-1 as: 2 → not master; 1/3 → master (single/three-phase); 0 → master, non-parallel. Whether a standalone unit's bank role is 0 or 1 is not known (no capture).
-- "SingleOrThreePhase" is a misnomer in the PDF: the field is the leg (phase) assignment, not single-vs-three-phase (that is the HMI's separate `Parallel Type`).
+- Modbus PDF phase letters R/S/T vs HMI/LCD and both manuals U/V/W — same three legs.
+- 18kPV LCD and manual `Role` P/S vs Modbus PDF master/slave vs 12000XP HMI `Master`/`Slave` — same meaning.
+- **12000XP conflict (unresolved):** for bits 0-1 the Modbus PDF promises 1/2 (master/slave), but the 12000XP register carries the HR 112 system type when master (so 3 = three-phase master, 0 = master with no parallel configured) and reports 2 for every non-master role byte, **including role 0** — a standalone unit whose bank role byte is 0 would read "slave". Consumers should decode bits 0-1 as: 2 → not master; 1/3 → master (single/three-phase); 0 → master, non-parallel. Whether a standalone unit's bank role is 0 or 1 is not known (no capture). The 18kPV does not have this quirk.
+- "SingleOrThreePhase" is a misnomer in the Modbus PDF: the field is the leg (phase) assignment, not single-vs-three-phase (that is the 12000XP HMI's separate `Parallel Type`).
 
 ## Test coverage
 

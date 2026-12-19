@@ -15,7 +15,7 @@ at `0x20`) — so it is **not** a LineMode derivation (the earlier candidate is 
 out). IR 77 is a **factory-populated status/flags value** (more than the spec's plain
 `0/1`): it is one of the T23 "ours-unpopulated IR" set (IR 77, 80, 83, 88, 89, 113,
 125, 126 — telemetry the factory fills and ours does not yet). **Getter word now pinned (provenance pass):** IR 77 is the raw halfword
-`0x2000d0e6` (`0x2000d0e4+2`). Its **bit 0** is the AC-source selector the PDF
+`0x2000d0e6` (`0x2000d0e4+2`). Its **bit 0** is the AC-source selector the Modbus PDF
 describes: `sub_0801a678` sets/clears it from the safety-bank status words
 (`BANK+0xbc` bits 29-30 if non-zero: value 1 → grid, 2/3 → generator; otherwise
 `+0xbc` bit 20 or `+0xb8` bits 5+19 → grid, `+0xbc` bit 31 or `+0xb8` bits 29+30 →
@@ -46,23 +46,23 @@ through USART2 (the bits above name the frame fields to feed).
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 77 bit 0 | ACInputType | AC input source (0 = Grid, 1 = Generator) | enum | 1 | 0 | yes | high | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | HMI trace |
-| IR 77 bit 1 | — | AC-couple power present (bit 2 ∧ IR 153 ≠ 0) | bool | — | — | no | medium | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | firmware trace |
-| IR 77 bit 2 | — | AC Couple active (HR 179 b11 ∧ controller engaged); gates the home-screen AC-couple block | bool | — | — | yes | high | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | HMI trace |
-| IR 77 bit 3 | — | Smart-load power present (bit 4 ∧ IR 232 ≠ 0) | bool | — | — | no | low (dynamic firmware trace; no document) | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | firmware trace |
-| IR 77 bit 4 | — | Smart Load active (HR 179 b13 ∧ engaged) | bool | — | — | no | medium | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | firmware trace |
-| IR 77 bit 5 | — | always set by `sub_0801a678` (boot `0x20`) | bool | — | — | no | low | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | firmware trace |
-| IR 77 bits 6-15 | — | not traced | bitfield | — | — | no | low | no | low (served from `0x20009b25`, `0x200098e1`, `0x200089b7`; no LCD field; bits not traced on 18kPV) | firmware trace |
+| IR 77 bit 0 | ACInputType | AC input source (0 = Grid, 1 = Generator) | enum | 1 | 0 | yes | high (HMI overview pylon/generator icon, rendered + 12000XP manual p.44 + Modbus PDF encoding) | no | medium (LCD home-page grid/generator icon VP `5031` from the same byte; 18kPV manual figure p.30 shows only the grid state). Was low | HMI trace |
+| IR 77 bit 1 | — | AC-couple power present (bit 2 ∧ IR 153 ≠ 0) | bool | — | — | no | medium | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | firmware trace |
+| IR 77 bit 2 | — | AC Couple active (HR 179 b11 ∧ controller engaged); gates the home-screen AC-couple block | bool | — | — | yes | high (HMI AC-couple block, rendered + 12000XP manual p.43) | no | low (no LCD field found for this bit on 18kPV) | HMI trace |
+| IR 77 bit 3 | — | Smart-load power present (bit 4 ∧ IR 232 ≠ 0) | bool | — | — | no | low (dynamic firmware trace; no document) | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | firmware trace |
+| IR 77 bit 4 | — | Smart Load active (HR 179 b13 ∧ engaged) | bool | — | — | no | medium | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | firmware trace |
+| IR 77 bit 5 | — | always set by `sub_0801a678` (boot `0x20`) | bool | — | — | no | low | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | firmware trace |
+| IR 77 bits 6-15 | — | not traced | bitfield | — | — | no | low | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | firmware trace |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| ACInputType (IR 77) | name | `ACInputType` (protocol p.10) | no text label; selects the overview area-(6) icon and data source | area 6 "grid and generator information" (p.44, Table 14.1 / Fig 14.2) | high |
-|  | values (bit 0) | `0` Grid, `1` Generator "for 12K hybrid" (protocol p.10) | **rendered**: bit 0 = 0 → pylon icon + grid V (IR 12) / F (IR 15); bit 0 = 1 → generator icon + generator V (IR 13/121) / F (IR 122) | area 6 shows grid or generator data (no encoding given) | high (PDF + HMI agree on the encoding; manual agrees on meaning only) |
-| AC Couple active (IR 77 b2) | meaning / behaviour | — | **rendered**: the home-screen AC-couple block is drawn iff bit 2 is set (`sub_0800bb04`). **Driven dynamically**: on at ≤ HR 222 / HR 220 start, off at ≥ HR 223 / 221 end, voltage vs SOC chosen by HR 120 DischgCtrlType, engaged only in Battery off-grid (or on-grid with HR 21 b15), next control pass, no ARM-side delay | §13.2 p.43: AC coupling engages when SOC/voltage gets below the start setting and stops at the end limit; set on DisCharge p3 (p.59, Fig 14.28) | high. HMI (traced) and manual agree on what "AC coupling engaged" means and when it switches. Discrepancies: the ~5 min delay is absent on the ARM; start compares as ≤; the state gates are unstated in the manual |
-| Smart Load active (IR 77 b4) | meaning / behaviour | — | no screen element found for bit 4. **Driven dynamically**: on at ≥ HR 213 / 215 start, off below HR 214 / 216 end, PV > HR 217 each pass on-grid (bypassed in `0x40`/`0x80`), or HR 179 b15 Grid Always On on-grid | §13.1 p.43: on when PV exceeds Start PV and SOC/voltage reaches start, off at end or when PV drops | medium (firmware trace + manual; no HMI rendering of this bit) |
-|  | value range (whole word) | `0 or 1` | served raw halfword; factory reads `0x20` at bare boot | — | conflict — PDF implies a plain 0/1 register; mask **bit 0** to read the enum |
+| ACInputType (IR 77) | name | `ACInputType` (Modbus PDF p.10) | no text label; selects the overview area-(6) icon and data source | area 6 "grid and generator information" (12000XP manual p.44, Table 14.1 / Fig 14.2) | high |
+|  | values (bit 0) | `0` Grid, `1` Generator "for 12K hybrid" (Modbus PDF p.10) | **rendered**: bit 0 = 0 → pylon icon + grid V (IR 12) / F (IR 15); bit 0 = 1 → generator icon + generator V (IR 13/121) / F (IR 122) | area 6 shows grid or generator data (no encoding given) | high (HMI rendering proves the encoding and the 12000XP manual agrees on the two states; the Modbus PDF agrees on the encoding. Not very high only because the manual gives no code) |
+| AC Couple active (IR 77 b2) | meaning / behaviour | — | **rendered**: the home-screen AC-couple block is drawn iff bit 2 is set (`sub_0800bb04`). **Driven dynamically**: on at ≤ HR 222 / HR 220 start, off at ≥ HR 223 / 221 end, voltage vs SOC chosen by HR 120 DischgCtrlType, engaged only in Battery off-grid (or on-grid with HR 21 b15), next control pass, no ARM-side delay | 12000XP manual §13.2 p.43: AC coupling engages when SOC/voltage gets below the start setting and stops at the end limit; set on DisCharge p3 (12000XP manual p.59, Fig 14.28) | high. HMI (traced) and manual agree on what "AC coupling engaged" means and when it switches. Discrepancies: the ~5 min delay is absent on the ARM; start compares as ≤; the state gates are unstated in the manual |
+| Smart Load active (IR 77 b4) | meaning / behaviour | — | no screen element found for bit 4. **Driven dynamically**: on at ≥ HR 213 / 215 start, off below HR 214 / 216 end, PV > HR 217 each pass on-grid (bypassed in `0x40`/`0x80`), or HR 179 b15 Grid Always On on-grid | 12000XP manual §13.1 p.43: on when PV exceeds Start PV and SOC/voltage reaches start, off at end or when PV drops | medium (firmware trace + 12000XP manual; no HMI rendering of this bit) |
+|  | value range (whole word) | `0 or 1` | served raw halfword; factory reads `0x20` at bare boot | — | conflict — the Modbus PDF implies a plain 0/1 register; mask **bit 0** to read the enum |
 
 ### Trace evidence
 
@@ -73,10 +73,36 @@ through USART2 (the bits above name the frame fields to feed).
 - **HMI end:** overview `sub_0800b51c` at `0x0800b582`: `ldrb [d0e4+2]; lsls #31; bmi` → generator branch (`+0x62` freq, `+0x28` voltage, generator icon) else grid branch (`+0x5e`, `+0x20`, pylon). `sub_0800b1c8` / `sub_0800bb04` test bit 2.
 - **Render check** (seed injected at draw entry): `0x2000d0e6 = 0` → pylon, `60.1Hz 240.5V`; `= 1` → generator icon, `59.9Hz 237.8V` (seeds `ceba=6005`, `ce7c=2405`, `cebe=5987`, `ce84=2378`).
 
+### 18kPV
+
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 77 78`, `tools/reg_ram_trace.py`, `tools/dwin_vp_trace.py`; found in the re-rating pass.
+
+**Composition (bank serializer, emulated):** IR 77 = byte `0x20009b25`, OR bit 1 copied from
+bit 1 of `0x200098e1`, OR bit 2 from a condition on `0x200089b7`. Seeding each byte alone:
+- `9b25` = v gives IR 77 = v (for each value tried: 0-4, 0x10, 0x80, 0xFF);
+- `98e1` = 2 or 3 gives `0x02`, and 1 or 4 gives 0;
+- `89b7` = 0xFF gives `0x04`, and small values give 0.
+
+So bit 0 is bit 0 of `0x20009b25`. (`trace18k.py`'s same-RAM proof pairs IR 77 with VP `50AA`, an animation on the home page, but that's a ÷100 artefact of the mixed word, not a match.)
+
+**LCD end:** the home page (p8) has an icon variable on VP `5031`, a raw copy of the
+byte `0x20009b25` (`dwin_vp_trace.py`: probe `0x45` → `0x45`). It draws value 0 as icon 49 and
+value 1 as icon 102 (`dgus.py vars --vp 5031`). In the 18kPV icon library (`48_*.icl`), icon 49 is the
+grid pylon and icon 102 the generator. The voltage field `5034` next to it, and the
+power fields `503A`/`504D`, also read that byte (as a selector by the look of it; not rendered). That matches the 12000XP
+behaviour: bit 0 = 0 grid, 1 generator.
+
+**Rating: medium, untraced.** The LCD trace gives both states and the same RAM, and the
+Modbus PDF agrees on the encoding. But the 18kPV manual only pictures the grid state: its
+home-screen figure (18kPV manual p.30) shows the pylon with grid V/Hz, and the text never
+mentions a generator icon (searched "icon", "home screen", "generator" in §9). Bits 1-15 stay
+low. Bit 1's source `0x200098e1` also feeds VP `5051`/`50AA`, but neither proves a meaning,
+and bits 2-15 reach no LCD field.
+
 ### Terminology / discrepancies
 
-- No ~5 min AC-couple engage delay on the ARM (manual p.43): bit 2 follows on the next control pass. The engaged state is forwarded as IR 597 b2 (`0x2000d810`) in the DSP config push, so any delay would be downstream.
-- PDF "12K hybrid" wording; on the 12000XP the same bit drives the grid/generator display. The register is wider than the PDF's 0/1 — consumers must mask bit 0.
+- No ~5 min AC-couple engage delay on the ARM (12000XP manual p.43): bit 2 follows on the next control pass. The engaged state is forwarded as IR 597 b2 (`0x2000d810`) in the DSP config push, so any delay would be downstream.
+- Modbus PDF "12K hybrid" wording; on the 12000XP the same bit drives the grid/generator display. The register is wider than the Modbus PDF's 0/1, so consumers must mask bit 0 (on both models).
 
 ## Test coverage
 

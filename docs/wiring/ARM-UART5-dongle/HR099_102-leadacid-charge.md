@@ -6,8 +6,8 @@
 |---|---|---|---|
 | HR 99 | ChargeVoltRef | 0.1 V | 500-590 |
 | HR 100 | CutVoltForDischg | 0.1 V | 400-500 |
-| HR 101 | ChargeCurr | A | 0-140 (PDF; 12000XP 0-250) |
-| HR 102 | DischgCurr | A | 0-140 (PDF; 12000XP 1-250) |
+| HR 101 | ChargeCurr | A | 0-140 (Modbus PDF; 12000XP 0-250) |
+| HR 102 | DischgCurr | A | 0-140 (Modbus PDF; 12000XP 1-250) |
 | HR 144 | FloatChargeVolt | 0.1 V | 500-560 |
 
 ## Side-effects of writing
@@ -35,34 +35,34 @@ moves that ceiling. See
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 99 | ChargeVoltRef | lead-acid charge voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF `ChargeVoltRef` = LCD `Absorb voltage(V)`, 0.1 V; writes 540-590) | HMI trace |
-| HR 100 | CutVoltForDischg | discharge cut-off voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF `CutVoltForDischg` = LCD `Off-grid Cut-off(V)`, 0.1 V) | HMI trace |
-| HR 101 | ChargeCurr | charge current limit | A | 1 | 0 | yes | high | yes | high (PDF + LCD `Bat charge current limit(A)`; writes 0-250) | HMI trace |
-| HR 102 | DischgCurr | discharge current limit | A | 1 | 0 | yes | high | yes | high (PDF + LCD `Discharge current limit(A)`; writes 0-250) | HMI trace |
-| HR 144 | FloatChargeVolt | lead-acid floating voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Float voltage(V)`, 0.1 V; writes 500-550) | HMI trace |
+| HR 99 | ChargeVoltRef | lead-acid charge voltage | V | 0.1 | 1 | yes | very high (HMI `Lead-Acid Charge Voltage` 0.1 V + 12000XP manual p.55 + Modbus PDF) | yes | very high (LCD `Absorb voltage(V)` 0.1 V + 18kPV manual p.48 + Modbus PDF `ChargeVoltRef`; writes 540-590) | HMI trace |
+| HR 100 | CutVoltForDischg | discharge cut-off voltage | V | 0.1 | 1 | yes | very high (HMI `Discharge Cut-off Volt` 0.1 V + 12000XP manual p.58 + Modbus PDF) | yes | very high (LCD `Off-grid Cut-off(V)` 0.1 V + 18kPV manual p.48 + Modbus PDF `CutVoltForDischg`) | HMI trace |
+| HR 101 | ChargeCurr | charge current limit | A | 1 | 0 | yes | very high (HMI `Charge Current Limit` whole A + 12000XP manual p.55 + Modbus PDF; its garbled "%A" unit is settled by the rendering) | yes | very high (LCD `Bat charge current limit(A)` whole A + 18kPV manual p.47 + Modbus PDF; writes 0-250) | HMI trace |
+| HR 102 | DischgCurr | discharge current limit | A | 1 | 0 | yes | very high (HMI `Discharge Current Limit` whole A + 12000XP manual p.58 + Modbus PDF; "%A" settled by the rendering) | yes | very high (LCD `Discharge current limit(A)` whole A + 18kPV manual p.48, p.62 + Modbus PDF; writes 0-250) | HMI trace |
+| HR 144 | FloatChargeVolt | lead-acid floating voltage | V | 0.1 | 1 | yes | very high (HMI `Lead-Acid Floating Voltage` 0.1 V + 12000XP manual p.55 + Modbus PDF) | yes | very high (LCD `Float voltage(V)` 0.1 V + 18kPV manual p.48 + Modbus PDF; writes 500-550) | HMI trace |
 
-Ranges disagree between sources for every field — see the detail; take the **factory-enforced** Modbus range from the T24 sweep, not the PDF.
+Ranges disagree between sources for every field — see the detail; take the **factory-enforced** Modbus range from the T24 sweep, not the Modbus PDF.
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| ChargeVoltRef (HR 99) | name | `ChargeVoltRef`, lead-acid charge voltage (protocol p.20) | `Lead-Acid Charge Voltage:` Settings › Charge p1/4 (both battery types) | "Lead-Acid Charge Voltage" (p.55, Fig 14.22); "Charge Voltage(V)" portal (p.68) | very high |
+| ChargeVoltRef (HR 99) | name | `ChargeVoltRef`, lead-acid charge voltage (Modbus PDF p.20) | `Lead-Acid Charge Voltage:` Settings › Charge p1/4 (both battery types) | "Lead-Acid Charge Voltage" (12000XP manual p.55, Fig 14.22); "Charge Voltage(V)" portal (12000XP manual p.68) | very high |
 |  | unit / scale | 0.1 V | 0.1 V, 1 dp (`56.7V`) | V, 1 dp (`57.4V`) | very high |
 |  | default | — | 574 → `57.4V` | 57.4 V | very high |
 |  | range | 500-590 | editor 480-590 (48.0-59.0 V) | 50-59 V | conflict (HMI min 48 V — the 07-series "#10 min 50 → 48 V" change, [docs/11](../../11-12000xp-revisions.md); Modbus write accepts below 500, max 590) |
-| CutVoltForDischg (HR 100) | name | `CutVoltForDischg`, lead-acid discharge cut-off (p.20) | `Discharge Cut-off Volt:` Settings › DisCharge p1/3, shown when `Discharge Control: Use Vol` | "Discharge Cut-off Volt" (p.58, Fig 14.26); portal p.70 | very high |
+| CutVoltForDischg (HR 100) | name | `CutVoltForDischg`, lead-acid discharge cut-off (Modbus PDF p.20) | `Discharge Cut-off Volt:` Settings › DisCharge p1/3, shown when `Discharge Control: Use Vol` | "Discharge Cut-off Volt" (12000XP manual p.58, Fig 14.26); portal 12000XP manual p.70 | very high |
 |  | unit / scale | 0.1 V | 0.1 V, 1 dp (`45.6V`) | V, 1 dp | very high |
 |  | default | — | boot value 420 (getter; default screen not rendered in Volt mode) | 42.0 V | high |
 |  | range | 400-500 | editor min 40.0 V, max ≤ 56.0 V and further clamped by other settings (`sub_08009dac` reads `0x2000c903`) | 40-56 V | conflict (Modbus write enforces 400-499 — T24) |
-| ChargeCurr (HR 101) | name | `ChargeCurr`, charging current (p.20) | `Charge Current Limit:` Settings › Charge p1/4 | "Charge Current Limit" (p.55, Fig 14.22); portal p.68 | very high |
-|  | unit / scale | printed as "%A" (garbled), 0-140 | RAM `0x2000c8e8` holds **0.1 A**; HMI shows whole A (raw 1234 → `123A`, truncated); the register serves RAM ÷ 10 = **A** | A | high (PDF unit text unusable; HMI + manual agree on A) |
-|  | default / range | 0-140 | 2500 (0.1 A) → `250A`; editor max is dynamic (`0x2000d0e4+0x1a`) | 250 A; 0-250 (single), 0-4480 parallel (p.68) | conflict on range (PDF 140 is the 18kPV limit; factory accepts > 140 — docs/31 Q6) |
-| DischgCurr (HR 102) | name | `DischgCurr`, discharge current (p.20) | `Discharge Current Limit:` Settings › DisCharge p1/3 | "Discharge Current Limit" (p.58, Fig 14.26); portal p.70 | very high |
-|  | unit / scale | "%A", 0-140 | RAM `0x2000c8ea` 0.1 A, shown whole A (1234 → `123A`); register = RAM ÷ 10 | A, 250 A default, 1-250 | high |
-| FloatChargeVolt (HR 144) | name | `FloatChargeVolt`, float voltage (p.23) | `Lead-Acid Floating Voltage:` Settings › Charge p1/4 — **only when Battery Type = Lead-Acid** (p1 then has 5 rows) | "Lead-Acid Floating Voltage" (p.55, Fig 14.22); "Floating Voltage(V)" portal p.68 | very high |
+| ChargeCurr (HR 101) | name | `ChargeCurr`, charging current (Modbus PDF p.20) | `Charge Current Limit:` Settings › Charge p1/4 | "Charge Current Limit" (12000XP manual p.55, Fig 14.22); portal 12000XP manual p.68 | very high |
+|  | unit / scale | printed as "%A" (garbled), 0-140 | RAM `0x2000c8e8` holds **0.1 A**; HMI shows whole A (raw 1234 → `123A`, truncated); the register serves RAM ÷ 10 = **A** | A | very high (HMI + 12000XP manual agree on A; the Modbus PDF's unit text is a typo, and the rendering proves whole amps) |
+|  | default / range | 0-140 | 2500 (0.1 A) → `250A`; editor max is dynamic (`0x2000d0e4+0x1a`) | 250 A; 0-250 (single), 0-4480 parallel (12000XP manual p.68) | high (HMI default 250 A + 12000XP manual 0-250; the Modbus PDF's 140 is the 18kPV limit and the factory accepts > 140, docs/31 Q6; noted, not a conflict with the model's own sources) |
+| DischgCurr (HR 102) | name | `DischgCurr`, discharge current (Modbus PDF p.20) | `Discharge Current Limit:` Settings › DisCharge p1/3 | "Discharge Current Limit" (12000XP manual p.58, Fig 14.26); portal 12000XP manual p.70 | very high |
+|  | unit / scale | "%A", 0-140 | RAM `0x2000c8ea` 0.1 A, shown whole A (1234 → `123A`); register = RAM ÷ 10 | A, 250 A default, 1-250 | very high (HMI + 12000XP manual; Modbus PDF "%A" typo, unit proven by the rendering) |
+| FloatChargeVolt (HR 144) | name | `FloatChargeVolt`, float voltage (Modbus PDF p.23) | `Lead-Acid Floating Voltage:` Settings › Charge p1/4 — **only when Battery Type = Lead-Acid** (p1 then has 5 rows) | "Lead-Acid Floating Voltage" (12000XP manual p.55, Fig 14.22); "Floating Voltage(V)" portal 12000XP manual p.68 | very high |
 |  | unit / scale | 0.1 V | 0.1 V, 1 dp (`53.1V`) | V, 1 dp (`54.0V`) | very high |
-|  | default / range | 500-560 | boot value 540 (getter); editor min 48.0 V, max 58.0 V (and ≤ charge voltage when lead-acid). **Modbus write is battery-type-gated:** refused (exception 3) unless HR 0 bits 8-9 = 1 (lead-acid); then 48.0 V .. min(HR 99, 58.0 V) (`sub_0801f596` @`0x08020fa0`) — the same window as the editor | 54.0 V; 50-58 V, below charge voltage | conflict on the floor only (firmware 48.0 V vs PDF/manual 50 V). The old "rejects every value" (docs/31 Q11) was the lithium bare boot: **explained** |
+|  | default / range | 500-560 | boot value 540 (getter); editor min 48.0 V, max 58.0 V (and ≤ charge voltage when lead-acid). **Modbus write is battery-type-gated:** refused (exception 3) unless HR 0 bits 8-9 = 1 (lead-acid); then 48.0 V .. min(HR 99, 58.0 V) (`sub_0801f596` @`0x08020fa0`) — the same window as the editor | 54.0 V; 50-58 V, below charge voltage | conflict on the floor only (firmware 48.0 V vs 12000XP manual 50 V; the Modbus PDF also says 50 V). The old "rejects every value" (docs/31 Q11) was the lithium bare boot: **explained** |
 
 ### Trace evidence
 
@@ -85,7 +85,8 @@ Ranges disagree between sources for every field — see the detail; take the **f
 | HR 102 | u16 `0x200089b0` | `513D` | discharge page (p22, p30) `Discharge current limit(A)`, 5.0 |
 | HR 144 | u16 `0x200089aa` | `512E` | lead-acid page (p26, p33) `Float voltage(V)`, s16 3.1 |
 
-- **Terminology:** the PDF's charge voltage is the LCD's "Absorb voltage". The PDF's generic discharge cut-off is labelled "Off-grid" on the LCD, next to a separate on-grid cut-off field.
+- **18kPV manual:** p.47 describes `Bat. charge current limit (A)` (maximum charge current); p.48 describes `Discharge current limit(A)` and the `On-grid / Off-grid Cut-off` SOC and voltage fields, and p.62 repeats the discharge current limit. The lead-acid fields have no text of their own ("set parameters in these programs", p.48), but the Charge-page figure (18kPV manual p.48 figure) shows the `Lead-acid` block with `Absorb voltage(V)`, `Float voltage(V)` and `Start derate Volt(V)`. Those labels and units match the LCD page images, so each field has LCD (traced) + 18kPV manual + Modbus PDF: **very high**. The 18kPV manual gives no ranges or defaults for any of the five.
+- **Terminology:** the Modbus PDF's charge voltage is the LCD's (and 18kPV manual's) "Absorb voltage". The Modbus PDF's generic discharge cut-off is labelled "Off-grid" on the LCD, next to a separate on-grid cut-off field.
 - **Write limits (defaults loaded):**
   - HR 99 accepts 540-590 and HR 144 accepts 500-550 (float ≤ absorb).
   - HR 100 accepts only its default, 400. I didn't find what pins it: raising HR 118 (derate start) to 500 doesn't widen it.
@@ -93,10 +94,10 @@ Ranges disagree between sources for every field — see the detail; take the **f
 
 ### Terminology / discrepancies
 
-- PDF `ChargeCurr`/`DischgCurr` "recharging/discharge current" vs HMI/manual "Charge/Discharge Current Limit". The PDF's unit cell "%A" is a typo; the 12000XP serves whole amps (the HMI stores 0.1 A internally).
-- HR 101 applies to lithium too (it is the general charge-current limit), not only lead-acid as the PDF row suggests.
+- Modbus PDF `ChargeCurr`/`DischgCurr` "recharging/discharge current" vs HMI/12000XP manual "Charge/Discharge Current Limit". The Modbus PDF's unit cell "%A" is a typo; the 12000XP serves whole amps (the HMI stores 0.1 A internally).
+- HR 101 applies to lithium too (it is the general charge-current limit), not only lead-acid as the Modbus PDF row suggests.
 - **Lead-acid-only rows (2026-12 lead-acid re-crawl):** the only row these registers gain in lead-acid mode is Charge p1 `Lead-Acid Floating Voltage` (HR 144). Charge p2-4 and DisCharge p1-3 have the same rows with either type, except that DisCharge p1 shows the `Use Vol` rows after a type change because the defaults reset HR 120.
-- The manual's Charge p1 (p.55) shows Floating Voltage unconditionally; the factory HMI shows it only for a lead-acid battery type and shows System Charge Volt/SOC Limit (HR 228/227) instead in the lithium layout.
+- The 12000XP manual's Charge p1 (12000XP manual p.55) shows Floating Voltage unconditionally; the factory HMI shows it only for a lead-acid battery type and shows System Charge Volt/SOC Limit (HR 228/227) instead in the lithium layout.
 
 ## Test coverage
 

@@ -20,7 +20,7 @@ result funnels to **IR 126 bit 8** ("AC-First window active now") and is **not
 pushed to the DSP** — the derived verdict stays ARM-side. Full trace, including the
 black-box test: [`docs/25`](../../25-modbus-register-spaces.md) §3.
 
-This controls *when* AC-first applies. The PDF's separate *priority mode*
+This controls *when* AC-first applies. The Modbus PDF's separate *priority mode*
 [`HR145-OutputPrioConfig`](HR145-OutputPrioConfig.md) (value 2) is not served on the 12000XP (reads 0), see below.
 
 ## Provenance & confidence
@@ -31,28 +31,28 @@ This controls *when* AC-first applies. The PDF's separate *priority mode*
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 152 lo | ACFirstStartHour | AC First P1 start hour | h | 1 | 0 | yes | very high | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field) | HMI trace |
-| HR 152 hi | ACFirstStartMinute | AC First P1 start minute | min | 1 | 0 | yes | very high | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field) | HMI trace |
-| HR 153 lo | ACFirstEndHour | AC First P1 end hour | h | 1 | 0 | yes | very high | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field) | HMI trace |
-| HR 153 hi | ACFirstEndMinute | AC First P1 end minute | min | 1 | 0 | yes | very high | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field) | HMI trace |
-| HR 154 lo | ACFirstStartHour1 | AC First P2 start hour | h | 1 | 0 | yes | very high | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field) | HMI trace |
-| HR 154 hi | ACFirstStartMinute1 | AC First P2 start minute | min | 1 | 0 | yes | very high | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field) | HMI trace |
-| HR 155 lo | ACFirstEndHour1 | AC First P2 end hour | h | 1 | 0 | yes | very high | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field) | HMI trace |
-| HR 155 hi | ACFirstEndMinute1 | AC First P2 end minute | min | 1 | 0 | yes | very high | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field) | HMI trace |
-| HR 156 lo | ACFirstStartHour2 | AC First P3 start hour | h | 1 | 0 | yes | very high | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field) | HMI trace |
-| HR 156 hi | ACFirstStartMinute2 | AC First P3 start minute | min | 1 | 0 | yes | very high | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field) | HMI trace |
-| HR 157 lo | ACFirstEndHour2 | AC First P3 end hour | h | 1 | 0 | yes | very high | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field) | HMI trace |
-| HR 157 hi | ACFirstEndMinute2 | AC First P3 end minute | min | 1 | 0 | yes | very high | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field) | HMI trace |
+| HR 152 lo | ACFirstStartHour | AC First P1 start hour | h | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | HMI trace |
+| HR 152 hi | ACFirstStartMinute | AC First P1 start minute | min | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | HMI trace |
+| HR 153 lo | ACFirstEndHour | AC First P1 end hour | h | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | HMI trace |
+| HR 153 hi | ACFirstEndMinute | AC First P1 end minute | min | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | HMI trace |
+| HR 154 lo | ACFirstStartHour1 | AC First P2 start hour | h | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | HMI trace |
+| HR 154 hi | ACFirstStartMinute1 | AC First P2 start minute | min | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | HMI trace |
+| HR 155 lo | ACFirstEndHour1 | AC First P2 end hour | h | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | HMI trace |
+| HR 155 hi | ACFirstEndMinute1 | AC First P2 end minute | min | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | HMI trace |
+| HR 156 lo | ACFirstStartHour2 | AC First P3 start hour | h | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | HMI trace |
+| HR 156 hi | ACFirstStartMinute2 | AC First P3 start minute | min | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | HMI trace |
+| HR 157 lo | ACFirstEndHour2 | AC First P3 end hour | h | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | HMI trace |
+| HR 157 hi | ACFirstEndMinute2 | AC First P3 end minute | min | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | HMI trace |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| ACFirstStart/End{,1,2}Hour/Minute (HR 152-157) | name | `ACFirstStartHour` … `ACFirstEndMinute2`, AC-load start/end time (protocol p.23-24) | `AC First` page, Settings › Application p2/4: `P1 Start:`/`End:` = HR 152/153, `P2` = 154/155, `P3` = 156/157 | `AC First` Start/End (p.54, Fig 14.20, Application page 2/3); §16.2 "AC first Start/End Time (1-3)" (p.67) | very high |
+| ACFirstStart/End{,1,2}Hour/Minute (HR 152-157) | name | `ACFirstStartHour` … `ACFirstEndMinute2`, AC-load start/end time (Modbus PDF p.23-24) | `AC First` page, Settings › Application p2/4: `P1 Start:`/`End:` = HR 152/153, `P2` = 154/155, `P3` = 156/157 | `AC First` Start/End (12000XP manual p.54, Fig 14.20, Application page 2/3); §16.2 "AC first Start/End Time (1-3)" (12000XP manual p.67) | very high |
 |  | packing | low byte = hour, high byte = minute | `HH:MM` shows low byte as hour, high byte as minute (rendered) | `00:00` format | very high |
-|  | range | hour 0-23, minute 0-59 | — (editor limits not separately rendered) | 00:00-23:59 | high (PDF + manual; HMI editor limits untested) |
+|  | range | hour 0-23, minute 0-59 | shared `HH:MM` editor `sub_08007078` (static, 2026-12): hour wraps 24 → 0 and below 0 → 23 (@`0x080071e4`), minute wraps 60 → 0 and below 0 → 59 (@`0x08007238`), so the editor holds 0-23 / 0-59; not render-tested | 00:00-23:59 | very high (HMI editor limits, static trace + 12000XP manual + Modbus PDF agree). Was high with the editor limits untested |
 |  | default | — | `00:00` for all six (cold boot) | 00:00 / 00:00 | high |
-|  | semantics | AC load start/end time | — | the windows in which only AC powers the loads and PV charges the battery | high (manual + firmware window test: start-inclusive, end-exclusive, midnight wrap) |
+|  | semantics | AC load start/end time | — | the windows in which only AC powers the loads and PV charges the battery | high (12000XP manual + firmware window test: start-inclusive, end-exclusive, midnight wrap) |
 
 ### Trace evidence
 
@@ -62,8 +62,8 @@ This controls *when* AC-first applies. The PDF's separate *priority mode*
 
 ### Terminology / discrepancies
 
-- PDF says "AC load" time; HMI and manual call it `AC First`. PDF slot suffixes `""/1/2` = HMI `P1/P2/P3`.
-- Output priority itself (PDF HR 145) is **not** a setting on the 12000XP ([HR145](HR145-OutputPrioConfig.md) reads constant 0). On this image the windows alone decide AC First.
+- The Modbus PDF says "AC load" time; HMI and 12000XP manual call it `AC First`. Modbus PDF slot suffixes `""/1/2` = HMI `P1/P2/P3`.
+- Output priority itself (Modbus PDF HR 145) is **not** a setting on the 12000XP ([HR145](HR145-OutputPrioConfig.md) reads constant 0). On this image the windows alone decide AC First.
 
 ### 18kPV
 
@@ -86,7 +86,7 @@ This controls *when* AC-first applies. The PDF's separate *priority mode*
     hour/minute to `0x2000890c/0d` and sets `0x20009a1c`, so the harness works.
 - **LCD:** no AC-First page. The 18kPV's time-window settings are "AC charge"
   Time 1-3 and "Charge first (PV)" Time 1-3 (Charge tab) and "Forced discharge"
-  Time 1-3 (Discharge tab). Those map to other HR groups, not this one.
+  Time 1-3 (Discharge tab). Those map to other HR groups, not this one. The 18kPV manual has no AC-First setting either (searched: AC first, AC load; its Charge and Discharge pages, 18kPV manual p.47-48, list only those windows).
 - The mixed accept/refuse pattern inside one six-register group is recorded as
   a factory quirk in [`docs/31`](../../31-factory-quirks.md).
 

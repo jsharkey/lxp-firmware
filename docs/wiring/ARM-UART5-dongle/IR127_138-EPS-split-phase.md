@@ -20,37 +20,37 @@ accumulated.** This is the per-leg detail of the aggregate EPS output at
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (12000XP); FAAB-1Bxx (18kPV, see [18kPV](#18kpv)).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 127 | EPSVoltL1N | EPS L1-N voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `VupsL1N`, 0.1 V) | HMI trace |
-| IR 128 | EPSVoltL2N | EPS L2-N voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `VupsL2N`, 0.1 V) | HMI trace |
-| IR 129 | Peps_L1N | EPS L1-N active power | W | 1 | 0 | yes | very high | yes | high (PDF + LCD `PupsL1N`, W) | HMI trace |
-| IR 130 | Peps_L2N | EPS L2-N active power | W | 1 | 0 | yes | very high | yes | high (PDF + LCD `PupsL2N`, W) | HMI trace |
-| IR 131 | Seps_L1N | EPS L1-N apparent power | VA | 1 | 0 | yes | very high | yes | high (PDF + LCD `SupsL1N`, VA) | HMI trace |
-| IR 132 | Seps_L2N | EPS L2-N apparent power | VA | 1 | 0 | yes | very high | yes | high (PDF + LCD `SupsL2N`, VA) | HMI trace |
-| IR 133 | EepsL1N_day | EPS L1-N energy today | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `EupsL1N_day`, 0.1 kWh) | HMI trace |
-| IR 134 | EepsL2N_day | EPS L2-N energy today | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `EupsL2N_day`, 0.1 kWh) | HMI trace |
-| IR 135/136 | EepsL1N_all (L/H pair, u32) | EPS L1-N energy total | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `EupsL1N_all`, 0.1 kWh) | HMI trace |
-| IR 137/138 | EepsL2N_all (L/H pair, u32) | EPS L2-N energy total | kWh | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `EupsL2N_all`, 0.1 kWh) | HMI trace |
+| IR 127 | EPSVoltL1N | EPS L1-N voltage | V | 0.1 | 1 | yes | very high (HMI `VepsL1N` + 12000XP manual p.50 + Modbus PDF p.11) | no | medium (LCD `VupsL1N` 0.1 V + Modbus PDF; 18kPV manual silent) | HMI trace |
+| IR 128 | EPSVoltL2N | EPS L2-N voltage | V | 0.1 | 1 | yes | very high (HMI `VepsL2N` + 12000XP manual p.50 + Modbus PDF p.11) | no | medium (LCD `VupsL2N` 0.1 V + Modbus PDF; 18kPV manual silent) | HMI trace |
+| IR 129 | Peps_L1N | EPS L1-N active power | W | 1 | 0 | yes | very high (HMI `PepsL1N` + 12000XP manual p.50 + Modbus PDF p.11) | no | medium (LCD `PupsL1N` W + Modbus PDF; 18kPV manual silent) | HMI trace |
+| IR 130 | Peps_L2N | EPS L2-N active power | W | 1 | 0 | yes | very high (HMI `PepsL2N` + 12000XP manual p.50 + Modbus PDF p.11) | no | medium (LCD `PupsL2N` W + Modbus PDF; 18kPV manual silent) | HMI trace |
+| IR 131 | Seps_L1N | EPS L1-N apparent power | VA | 1 | 0 | yes | very high (HMI `SepsL1N` + 12000XP manual p.50 + Modbus PDF p.11) | no | medium (LCD `SupsL1N` VA + Modbus PDF; 18kPV manual silent) | HMI trace |
+| IR 132 | Seps_L2N | EPS L2-N apparent power | VA | 1 | 0 | yes | very high (HMI `SepsL2N` + 12000XP manual p.50 + Modbus PDF p.12) | no | medium (LCD `SupsL2N` VA + Modbus PDF; 18kPV manual silent) | HMI trace |
+| IR 133 | EepsL1N_day | EPS L1-N energy today | kWh | 0.1 | 1 | yes | very high (HMI `EepsL1N_day` + 12000XP manual p.51 + Modbus PDF p.12) | no | medium (LCD `EupsL1N_day` 0.1 kWh + Modbus PDF; 18kPV manual silent) | HMI trace |
+| IR 134 | EepsL2N_day | EPS L2-N energy today | kWh | 0.1 | 1 | yes | very high (HMI `EepsL2N_day` + 12000XP manual p.51 + Modbus PDF p.12) | no | medium (LCD `EupsL2N_day` 0.1 kWh + Modbus PDF; 18kPV manual silent) | HMI trace |
+| IR 135/136 | EepsL1N_all (L/H pair, u32) | EPS L1-N energy total | kWh | 0.1 | 1 | yes | very high (HMI `EepsL1N_all` + 12000XP manual p.51 + Modbus PDF p.12) | no | medium (LCD `EupsL1N_all` 0.1 kWh + Modbus PDF; 18kPV manual silent) | HMI trace |
+| IR 137/138 | EepsL2N_all (L/H pair, u32) | EPS L2-N energy total | kWh | 0.1 | 1 | yes | very high (HMI `EepsL2N_all` + 12000XP manual p.51 + Modbus PDF p.12) | no | medium (LCD `EupsL2N_all` 0.1 kWh + Modbus PDF; 18kPV manual silent) | HMI trace |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| EPSVoltL1N / L2N (IR 127/128) | name | `EPSVoltL1N`/`L2N`, EPS L1N/L2N voltage (protocol p.11) | `VepsL1N:` / `VepsL2N:` Data › UPS p1, row 2 | `VepsL1N`/`VepsL2N` L1-N / L2-N load voltage (p.50, Fig 14.10) | very high |
-|  | unit / scale | 0.1 V | 0.1 V, 1 dp (`1203` → `120.3V`, `1198` → `119.8V`) | V (figure `0.0V`) | very high |
-| Peps_L1N / L2N (IR 129/130) | name | `Peps_L1N`/`L2N`, active power (protocol p.11) | `PepsL1N:` / `PepsL2N:` Data › UPS p1 | `PepsL1N`/`PepsL2N` (p.50) | very high |
-|  | unit / scale | W | RAM 0.1 W, shown 1 dp (`6001` → `600.1W`); register = RAM ÷ 10 truncated (600 W) | W (figure `0.0W`) | very high |
-| Seps_L1N / L2N (IR 131/132) | name | `Seps_L1N`/`L2N`, apparent power (protocol p.11-12) | `SepsL1N:` / `SepsL2N:` Data › UPS p1 | `SepsL1N`/`SepsL2N` (p.50) | very high |
+| EPSVoltL1N / L2N (IR 127/128) | name | `EPSVoltL1N`/`L2N`, EPS L1N/L2N voltage (Modbus PDF p.11) | `VepsL1N:` / `VepsL2N:` Data › UPS p1, row 2 | `VepsL1N`/`VepsL2N` L1-N / L2-N load voltage (12000XP manual p.50, Fig 14.10) | very high |
+|  | unit / scale | 0.1 V | 0.1 V, 1 dp (`1203` → `120.3V`, `1198` → `119.8V`) | V (12000XP manual figure `0.0V`) | very high |
+| Peps_L1N / L2N (IR 129/130) | name | `Peps_L1N`/`L2N`, active power (Modbus PDF p.11) | `PepsL1N:` / `PepsL2N:` Data › UPS p1 | `PepsL1N`/`PepsL2N` (12000XP manual p.50) | very high |
+|  | unit / scale | W | RAM 0.1 W, shown 1 dp (`6001` → `600.1W`); register = RAM ÷ 10 truncated (600 W) | W (12000XP manual figure `0.0W`) | very high |
+| Seps_L1N / L2N (IR 131/132) | name | `Seps_L1N`/`L2N`, apparent power (Modbus PDF p.11-12) | `SepsL1N:` / `SepsL2N:` Data › UPS p1 | `SepsL1N`/`SepsL2N` (12000XP manual p.50) | very high |
 |  | unit / scale | VA | RAM 1 VA; filler ×10 into fmt 11 (`700` → `700.0VA`) | VA | very high |
-| EepsL1N_day / L2N_day (IR 133/134) | name | `EepsL1N_day`/`L2N_day`, daily energy (protocol p.12) | `EepsL1N_day:` / `EepsL2N_day:` Data › UPS p2/2 (table-traced, not rendered) | same labels, L1-N / L2-N daily output (p.51, Fig 14.11) | very high |
-|  | unit / scale | 0.1 kWh | fmt 2 = 0.1 kWh, 1 dp | kWh (figure `5.4kWh`, `15.6kWh`) | very high |
-| EepsL1N_all / L2N_all (IR 135-138) | name | `EepsL1N_all L/H`, `EepsL2N_all L/H` (protocol p.12) | `EepsL1N_all:` / `EepsL2N_all:` Data › UPS p2 (table-traced) | same labels (p.51); manual text calls the L2N total "(L1-N)" — a typo | very high |
-|  | unit / scale / pairing | 0.1 kWh, low word then high word | u32 0.1 kWh; fmt 2 (auto-switches to MWh at large values — see [energy counters](IR028_059-energy-counters.md)); L/H split proven only statically (case 135 `u32`, case 136 `u32 >> 16`), not by a rendered value on this page (the u32 → fmt 2 path is rendered >0xFFFF on Data › Solar) | kWh (figure `3574.0kWh`) | very high (unit); high (L/H split: static) |
+| EepsL1N_day / L2N_day (IR 133/134) | name | `EepsL1N_day`/`L2N_day`, daily energy (Modbus PDF p.12) | `EepsL1N_day:` / `EepsL2N_day:` Data › UPS p2/2 (table-traced, not rendered) | same labels, L1-N / L2-N daily output (12000XP manual p.51, Fig 14.11) | very high |
+|  | unit / scale | 0.1 kWh | fmt 2 = 0.1 kWh, 1 dp | kWh (12000XP manual figure `5.4kWh`, `15.6kWh`) | very high |
+| EepsL1N_all / L2N_all (IR 135-138) | name | `EepsL1N_all L/H`, `EepsL2N_all L/H` (Modbus PDF p.12) | `EepsL1N_all:` / `EepsL2N_all:` Data › UPS p2 (table-traced) | same labels (12000XP manual p.51); manual text calls the L2N total "(L1-N)" — a typo | very high |
+|  | unit / scale / pairing | 0.1 kWh, low word then high word | u32 0.1 kWh; fmt 2 (auto-switches to MWh at large values — see [energy counters](IR028_059-energy-counters.md)); L/H split proven only statically (case 135 `u32`, case 136 `u32 >> 16`), not by a rendered value on this page (the u32 → fmt 2 path is rendered >0xFFFF on Data › Solar) | kWh (12000XP manual figure `3574.0kWh`) | very high (unit); high (L/H split: static) |
 
 ### Trace evidence
 
@@ -75,10 +75,18 @@ accumulated.** This is the per-leg detail of the aggregate EPS output at
 | IR 135/136 | u32 `0x20008496` | `506B`-`506C` | `EupsL1N_all`, u32 9.1 `kWh` |
 | IR 137/138 | u32 `0x2000849e` | `506E`-`506F` | `EupsL2N_all` |
 
+- **Rating (all IR 127-138 medium on the 18kPV):** every LCD trace is complete. Each register
+  carries the same value as its VP (`trace18k.py` same-RAM proof), and the formats agree with
+  the Modbus PDF: 0.1 V, 1 W, 1 VA, 0.1 kWh (u32 pairs low word first). But the **18kPV manual
+  is silent**. It has no Data pages (its §9.2 LCD chapter, 18kPV manual pp.46-52, shows only the
+  home screen and the settings pages). The home-screen figure (18kPV manual p.30) shows only the
+  aggregate UPS voltage/frequency, which is IR 20-25, not the per-leg values (searched also
+  "L1N", "L2N", "UPS", "EPS", "backup"). One rating signal → medium, untraced.
+
 ### Terminology / discrepancies
 
-- PDF `EPSVoltL1N` vs HMI/manual `VepsL1N`; PDF `Peps_L1N`/`Seps_L1N` vs HMI `PepsL1N`/`SepsL1N` (no underscore) — same fields.
-- Manual calls these "load" quantities and the energies "power output"; they are the EPS-port per-leg values (energy in kWh).
+- Modbus PDF `EPSVoltL1N` vs 12000XP HMI/manual `VepsL1N` vs 18kPV LCD `VupsL1N`; Modbus PDF `Peps_L1N`/`Seps_L1N` vs HMI `PepsL1N`/`SepsL1N` (no underscore) vs LCD `PupsL1N`/`SupsL1N` — same fields (the 18kPV LCD says "UPS" where the 12000XP HMI says "eps"; its tab is also `UPS`).
+- The 12000XP manual calls these "load" quantities and the energies "power output"; they are the EPS-port per-leg values (energy in kWh).
 - HMI shows a decimal on `PepsL*N`/`SepsL*N` that the register does not carry (P truncated ÷10; S tenths always 0).
 
 ## Test coverage

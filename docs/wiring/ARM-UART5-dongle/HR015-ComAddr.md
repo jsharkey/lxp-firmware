@@ -33,20 +33,20 @@ See [`docs/31`](../../31-factory-quirks.md) "OSS behaviour decisions".
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 15 | Com Addr | Modbus slave address | — | 1 | 0 | no | medium | yes | high (PDF + LCD Basic › `MODBUS addr`, editable; writes 0-150) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 15 | Com Addr | Modbus slave address | — | 1 | 0 | no | medium (firmware trace + black-box + Modbus PDF; no HMI field, 12000XP manual silent) | yes | very high (LCD Advanced › `MODBUS addr`, editable u8 + 18kPV manual p.50 Advanced figure `MODBUS addr` + Modbus PDF `Com Addr`; writes 0-150) | HMI trace |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| Com Addr (HR 15) | name | `Com Addr`, communication address (protocol p.14) | not on any 12000XP screen (no HMI function touches `0x2000c85c`) | not mentioned (the DIP-switch "address" in §9 is the parallel address, a different setting) | low |
-|  | range | 0-150 (p.14) | — | — | medium — factory black-box rejects 151 with exception 3 (T04), boot sanitiser maps a stored 0 or 0xFF to 1 |
+| Com Addr (HR 15) | name | `Com Addr`, communication address (Modbus PDF p.14) | not on any 12000XP screen (no HMI function touches `0x2000c85c`) | not mentioned (the DIP-switch "address" in §9 is the parallel address, a different setting) | low (Modbus PDF only) |
+|  | range | 0-150 (Modbus PDF p.14) | — | — | medium (firmware + black-box + Modbus PDF) — factory black-box rejects 151 with exception 3 (T04), boot sanitiser maps a stored 0 or 0xFF to 1 |
 |  | default | — | — | — | medium (firmware: defaults routine `sub_0801319a` stores 1) |
 
 ### Trace evidence
 
 - **Modbus end:** holding getter case 15 reads the byte `0x2000c85c` (raw). It is the first byte of the slot-0 settings record (see Side-effects).
-- **Firmware:** defaults `sub_0801319a` sets 1; boot sanitiser `sub_08013808` replaces 0 or 0xFF with 1. So 0 is in the PDF range but cannot survive a reboot.
+- **Firmware:** defaults `sub_0801319a` sets 1; boot sanitiser `sub_08013808` replaces 0 or 0xFF with 1. So 0 is in the Modbus PDF range but cannot survive a reboot.
 - **HMI end:** none. Only the defaults routine, the sanitiser, the Modbus getter, the write handler `sub_0801f596` and one other function (`sub_0801a448`, role not traced) reference it.
 
 ### 18kPV
@@ -55,13 +55,15 @@ See [`docs/31`](../../31-factory-quirks.md) "OSS behaviour decisions".
 
 | reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
 |---|---|---|---|
-| HR 15 | byte `0x200088fa` | `5103` low byte | Basic settings (p19, p54) `MODBUS addr`, u8 entry field; also shown on p27, p46, p55 |
+| HR 15 | byte `0x200088fa` | `5103` low byte | Advanced settings (p19, p54) `MODBUS addr`, u8 3.0 entry field; also shown on p27, p46, p55 |
 
 Writes accept 0-150 and refuse 151 and above. The LCD edits the same setting (touch entry on VP 5103).
 
+**18kPV manual:** the Advanced-settings figure on p.50 is LCD p19 (`PV input`, `MODBUS addr`, `Vpv start (V)`, `Meter or CT`, …) and shows the `MODBUS addr` entry box. The text doesn't describe it, and gives no range, so the name is **very high** (LCD + manual figure + Modbus PDF) and the 0-150 range stays firmware + Modbus PDF. (The manual's DIP-switch "address" on p.29 is the parallel/terminal setting, not this.) Earlier versions of this file called p19 the Basic page; its tab bar highlights *Advanced*.
+
 ### Terminology / discrepancies
 
-- PDF range 0-150 vs firmware: 0 is turned into 1 at boot, so 1-150 is the range that holds.
+- Modbus PDF range 0-150 vs 12000XP firmware: 0 is turned into 1 at boot, so 1-150 is the range that holds.
 
 ## Test coverage
 

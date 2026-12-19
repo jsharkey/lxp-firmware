@@ -503,6 +503,10 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   decimal: `Pchg`/`Pdischg`, `Pinv`/`Prec`, `Pimport`/`Pexport`, `Sups`), from the same ÷10 RAM.
   Only Data › Solar's `Ppv1-3` and the home page's power figures use the 4.1 `kW` format.
   So the question is now specific to those fields.
+  **Re-rating pass:** the 18kPV manual's p.30 home-screen figure (a capture of an
+  earlier LCD build) shows PV, battery and grid power in whole **W** (`0W`, `5117W`, `2W`).
+  That's evidence against the V18 4.1 `kW` formats. The LCD's `Pgen` (fed by IR 123 and
+  IR 153, gated by AC couple) uses the same kW format, so those registers share this question.
 - **Evidence:** `sub_08033d4c` (filler, emulated: IR 7 ≡ VP 5002 for all probes);
   the LCD `14` descriptors, identical across all 8 LCD builds supplied. The ARM
   compares the battery VP with 51 (a watt-scale animation threshold).
@@ -523,7 +527,10 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   - HR 103 (MaxBackFlow): the LCD's `Max Export to Grid(kW)` shows it as 0.1 kW, default 120 = 12.0 kW. The PDF says %.
   - HR 177 (GenRatePower): the LCD's `Gen rated power(kW)` shows it as 0.1 kW, default 120. The 12000XP serves watts, default 15000. The 18kPV manual (p.49) also calls the setting kW.
 
-  Both are rated "conflict" until a unit confirms them.
+  Under the re-rated provenance scale (only the 18kPV manual and LCD count as rating
+  signals; a Modbus PDF unit difference doesn't count once the LCD rendering proves
+  it), both are now **very high**: the LCD's `kW` field with one decimal, the 18kPV
+  manual's kW and the same-RAM trace agree. A real-unit check is still welcome.
 - **Our firmware:** on an 18kPV build, serve and accept 0.1 kW in these registers, capped at
   the model's rated power. Keep % on the 12000XP (HR 66 there accepts 0-100).
 - **Status:** confirmed on App 1B (static + dynamic). Model-specific semantics, not a bug.
@@ -538,7 +545,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   - The LCD's value 0 is the role `2 x 208 master`, which the PDF instead calls "non-parallel". So that role can only be set over the dongle by writing 4.
   - In the same byte, HR 113 (bits 0-1) writes are acknowledged and marked dirty, but the byte is left unchanged.
 - **Our firmware:** on an 18kPV build, accept 0-3 and store them as-is. Don't copy the off-by-mask acceptance of 4.
-- **Status:** emulated on App 1B; not checked on a unit. The HR 113 behaviour may depend on the role (seen with role 1).
+- **Status:** emulated on App 1B; not checked on a unit. HR 113 writes were re-tested with the role seeded to 1, 2 and 3: they are acknowledged and ignored in every role.
 
 ## Q19 — 18kPV write gates: HR 1 bit 3 (grid standard/type) and peak-shaving enable
 

@@ -11,7 +11,7 @@
 **The USART2 bank** (`BANK+0x24`), relayed over USART2
 ([`docs/33`](../../33-usart2-telemetry-bank.md)). The factory getter serves it
 **×10** (`smulbb` by 10, truncated to 16 bits): the bank word is 0.1 A and the
-register presents it at the PDF's 0.01 A, so the last digit is always 0 and values
+register presents it at the Modbus PDF's 0.01 A, so the last digit is always 0 and values
 above 6553.5 A-equivalent would wrap (not a practical concern).
 
 ## Provenance & confidence
@@ -22,23 +22,24 @@ above 6553.5 A-equivalent would wrap (not a practical concern).
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 18 | IinvRMS | Inverter current RMS | A | 0.01 | 2 (effective resolution 0.1 A) | no | medium | no | low (served from u16 `0x200099f6`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 18 | IinvRMS | Inverter current RMS | A | 0.01 | 2 (effective resolution 0.1 A) | no | medium (firmware trace + Modbus PDF p.8 only: no HMI row, 12000XP manual silent) | no | low (Modbus PDF only: served from u16 `0x200099f6`, no LCD VP reads it; 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| IinvRMS (IR 18) | name | `IinvRMS`, inverter current RMS (protocol p.8) | not rendered: no Data-menu row or overview element reads `0x2000ce80` | not mentioned | medium (firmware trace + PDF) |
+| IinvRMS (IR 18) | name | `IinvRMS`, inverter current RMS (Modbus PDF p.8) | not rendered: no Data-menu row or overview element reads `0x2000ce80` | not mentioned (searched: inverter current, `Iinv`, RMS, output current) | medium (firmware trace + Modbus PDF) |
 |  | unit / scale | 0.01 A, 0-65535 | getter = bank ×10 (probe `0x1234 → 0xb608`), consistent with a 0.1 A bank word served at 0.01 A | — | medium |
 
 ### Trace evidence
 
 - **Modbus end:** IR getter `sub_0801deec` case 18 (`0x0801e5c2`): `ldrh [0x2000ce5c+0x24]` (`0x2000ce80`), `smulbb ×10`.
-- **HMI end:** none — `hmi_data_trace.py` lists no row sourced from `0x2000ce80`; not rendered.
+- **HMI end:** none — `hmi_data_trace.py` lists no row sourced from `0x2000ce80`; not rendered. `tools/ramxref.py 0x2000ce80` finds only the getter, the USART2 tag parser `sub_08025ab8` (writer) and the UART4 meter code `sub_0803cd88` (`0x0803d87a`, compares a value against it and bank `+0x34`/`+0x36` to set a status bit), none of them a display.
+- **18kPV:** `tools/trace18k.py ir 6 60` finds the serve RAM but no DWIN VP filled from it.
 
 ### Terminology / discrepancies
 
-- Only the PDF names it. Last digit of the register is always 0 on ceaa-07xx (×10 serve), so treat it as 0.1 A resolution.
+- Only the Modbus PDF names it. Last digit of the register is always 0 on ceaa-07xx (×10 serve), so treat it as 0.1 A resolution.
 
 ## Test coverage
 

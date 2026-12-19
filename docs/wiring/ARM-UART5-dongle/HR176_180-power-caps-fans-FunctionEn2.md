@@ -4,9 +4,9 @@
 
 | reg | name | unit | 07 boot | HMI field |
 |---|---|---|---|---|
-| HR 176 | MaxGridInputPower | **0.1 kW** (PDF says W) | 240 (24.0 kW) | Settings › Common p2 `Max Grid In Power` |
+| HR 176 | MaxGridInputPower | **0.1 kW** (Modbus PDF says W) | 240 (24.0 kW) | Settings › Common p2 `Max Grid In Power` |
 | HR 177 | GenRatePower | 1 W | 15000 | Settings › Charge p3 `Max. Gen Input Power` |
-| HR 178 | *(blank in the PDF)* — fan 1 / fan 2 config | packed bytes | 0x8D8D (factory default; see below) | Settings › Other (single page) rows 2-3 `Fan1/Fan2 Slope` + `Max Speed` |
+| HR 178 | *(blank in the Modbus PDF)* — fan 1 / fan 2 config | packed bytes | 0x8D8D (factory default; see below) | Settings › Other (single page) rows 2-3 `Fan1/Fan2 Slope` + `Max Speed` |
 | HR 179 | uFunctionEn2 | bitfield | 0 | several checkboxes (table below) |
 | HR 180 | AFCIArcThreshold | — (raw, same units as IR 145-148) | 150 | 0-65535 accepted; boot resets a value < 1 (signed) to 150 |
 
@@ -30,16 +30,16 @@ channel is not traced. No DSP push of the fan bytes was found.
 **HR 179 uFunctionEn2** — the low 16 bits of the 32-bit word at `0x2000c87f` (its
 high 16 bits are served as HR 226, see [HR199_255](HR199_255-beyond-spec.md)):
 
-| bit | PDF name (p.25) | 12000XP HMI field | evidence |
+| bit | Modbus PDF name (p.25) | 12000XP HMI field | evidence |
 |---|---|---|---|
-| 0 | ACCTDirection (0 normal / 1 reversed) | `CT Direction Reversed:` (field-table entry 34; not on any page the 07 Hybrid Setting screen shows) | drawer `sub_08008148` (byte `& 1`) |
-| 1 | PVCTDirection | — | PDF only |
-| 2 | AFCIAlarmClr (0 null / 1 clear) | `PV Arc Fault Clear:` (Application p1) | drawer `sub_080089bc` (`ubfx #2,#1`) |
-| 3 | BatWakeupEn | — (the HMI `Battery Wake up` row reads HR 0 RAM `0x2000c867`, not this bit) | PDF only |
-| 4 | VoltWattEn | — | PDF only |
-| 5 | TriptimeUnit | — | PDF only |
-| 6 | ActPowerCMDEn | — | PDF only |
-| 8 | — (beyond PDF) | `Generator Boost Enable:` (Charge p3) | drawer `sub_08008faa`; **rendered** |
+| 0 | ACCTDirection (0 normal / 1 reversed) | `CT Direction Reversed:` (field-table entry 34) — **on no screen**: none of the 95 page-draw calls to `sub_08010760` passes field id 0x22 | drawer `sub_08008148` (byte `& 1`) |
+| 1 | PVCTDirection | — | Modbus PDF only |
+| 2 | AFCIAlarmClr (0 null / 1 clear) | `PV Arc Fault Clear: Clear` (Application p1) — an action button | drawer `sub_080089bc` (`ubfx #2,#1`); **driven**: Enter on `Clear` sets the bit (`0x080089a6`), and `0x0801ad9a` clears it again |
+| 3 | BatWakeupEn | — (the HMI `Battery Wake up` row reads HR 0 RAM `0x2000c867`, not this bit) | Modbus PDF only |
+| 4 | VoltWattEn | — | Modbus PDF only |
+| 5 | TriptimeUnit | — | Modbus PDF only |
+| 6 | ActPowerCMDEn | — | Modbus PDF only |
+| 8 | — (beyond the Modbus PDF) | `Generator Boost Enable:` (Charge p3) | drawer `sub_08008faa`; **rendered** |
 | 11 | — | `AC Couple Enable:` (DisCharge p3) | drawer `sub_0800a1c0`; rendered ✓ when set and ☐ when clear. Writing it together with bit 13 is refused (exception 3, `0x08021658`). Runtime: gates IR 77 bit 2 and IR 153 AC-couple power ([IR153_235](IR153_235-beyond-spec.md#ir-153--ac-couple-power)) |
 | 12 | — | `PV Arc:` (Application p1) — AFCI enable | drawer `sub_08008976`; **rendered** |
 | 13 | — | `Smart Load Enable:` (DisCharge p2) | drawer `sub_08009f82`; **rendered** |
@@ -88,48 +88,48 @@ slope bit kept, so a 10 % written over Modbus or the HMI would not survive a reb
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 176 | MaxGridInputPower | Max grid input power | kW | 0.1 | 1 | no | medium (HMI render + PDF name; unit conflicts with PDF; manual silent) | no | medium (firmware: u16 `0x20008a12`, default 65535, any word; no LCD field) | HMI trace |
-| HR 177 | GenRatePower | Max generator input power | W | 1 | 0 | yes | very high | no | conflict (unit: the LCD's `Gen rated power(kW)` shows 0.1 kW, default 120 = 12.0 kW, and the 18kPV manual p.49 also says kW; PDF and the 12000XP: W) | HMI trace |
-| HR 178 lo bit 0 | Fan1Slope | Fan 1 slope enable | — | 1 | 0 | yes | high (seeded render + manual Fig 14.27 row; PDF row blank) | no | low (not served: reads constant 0, writes refused) | HMI trace |
-| HR 178 lo bits 1-7 | Fan1MaxSpeed | Fan 1 max speed | % | 1 | 0 | yes | high (seeded render + manual Fig 14.27; write range 10-100 = manual p.71; PDF row blank) | no | low (not served: reads constant 0, writes refused) | HMI trace |
-| HR 178 hi bit 0 | Fan2Slope | Fan 2 slope enable | — | 1 | 0 | yes | high (seeded render + manual Fig 14.27 row; PDF row blank) | no | low (not served: reads constant 0, writes refused) | HMI trace |
-| HR 178 hi bits 1-7 | Fan2MaxSpeed | Fan 2 max speed | % | 1 | 0 | yes | high (seeded render + manual Fig 14.27; write range 10-100 = manual p.71; PDF row blank) | no | low (not served: reads constant 0, writes refused) | HMI trace |
-| HR 179 b0 | ACCTDirection | AC CT direction reversed | enum | — | — | no | medium (PDF + drawer trace; field not on a 12000XP page) | yes | high (PDF + LCD Basic › `CT direction reversed` checkbox) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 176 | MaxGridInputPower | Max grid input power | kW | 0.1 | 1 | no | medium (HMI `Max Grid In Power` 0.1 kW, render-proven; 12000XP manual silent on the setting; Modbus PDF's W is a unit difference the render settles) | no | medium (firmware: u16 `0x20008a12`, default 65535, any word; no LCD field; 18kPV manual silent) | firmware trace |
+| HR 177 | GenRatePower | Max generator input power | W | 1 | 0 | yes | very high (HMI `Max. Gen Input Power` 1 W + 12000XP manual p.57, p.69 + Modbus PDF) | yes | very high (LCD `Gen rated power(kW)` 0.1 kW + 18kPV manual p.49 figure and text + Modbus PDF meaning; **18kPV unit is 0.1 kW**, default 120 = 12.0 kW, not the Modbus PDF's W) | HMI trace |
+| HR 178 lo bit 0 | Fan1Slope | Fan 1 slope enable | — | 1 | 0 | yes | high (HMI seeded render + 12000XP manual p.59 Fig 14.27; Modbus PDF row blank) | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 178 lo bits 1-7 | Fan1MaxSpeed | Fan 1 max speed | % | 1 | 0 | yes | high (HMI seeded render + 12000XP manual p.59 Fig 14.27; write range 10-100 = 12000XP manual p.71; Modbus PDF row blank) | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 178 hi bit 0 | Fan2Slope | Fan 2 slope enable | — | 1 | 0 | yes | high (HMI seeded render + 12000XP manual p.59 Fig 14.27; Modbus PDF row blank) | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 178 hi bits 1-7 | Fan2MaxSpeed | Fan 2 max speed | % | 1 | 0 | yes | high (HMI seeded render + 12000XP manual p.59 Fig 14.27; write range 10-100 = 12000XP manual p.71; Modbus PDF row blank) | no | low (not served: reads constant 0, writes refused) | HMI trace |
+| HR 179 b0 | ACCTDirection | AC CT direction reversed | enum | — | — | no | medium (drawer trace + Modbus PDF; no 12000XP screen draws the field; 12000XP manual silent) | yes | very high (LCD p19 `CT direction reversed` checkbox + 18kPV manual p.50 figure and text + Modbus PDF 0 normal / 1 reversed) | HMI trace |
 | HR 179 b1 | PVCTDirection | PV CT direction | enum | — | — | no | low | no | low (stored in `0x200089b6`; reaches only the raw VP `5154`, which no LCD field shows) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 179 b2 | AFCIAlarmClr | PV arc fault clear (write 1 to clear) | enum | — | — | no | medium (PDF + drawer trace; HMI shows the action text `Clear`, value not rendered) | yes | high (PDF + LCD Basic › `PV Arc fault clear` checkbox) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b2 | AFCIAlarmClr | PV arc fault clear (write 1 to clear) | enum | — | — | yes | very high (HMI `PV Arc Fault Clear: Clear` action sets the bit, driven + 12000XP manual p.54, p.67 + Modbus PDF 1 = clear) | yes | very high (LCD p19 `PV Arc fault clear` checkbox + 18kPV manual p.50 figure + Modbus PDF) | HMI trace |
 | HR 179 b3 | BatWakeupEn | battery wake-up enable | enum | — | — | no | low | no | low (stored in `0x200089b6`; reaches only the raw VP `5154`, which no LCD field shows) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 179 b4 | VoltWattEn | volt-watt enable | enum | — | — | no | low | no | low (stored in `0x200089b6`; reaches only the raw VP `5154`, which no LCD field shows) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 179 b5 | TriptimeUnit | trip-time unit | enum | — | — | no | low | no | low (stored in `0x200089b6`; reaches only the raw VP `5154`, which no LCD field shows) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 179 b6 | ActPowerCMDEn | active-power command enable | enum | — | — | no | low | no | low (stored in `0x200089b6`; reaches only the raw VP `5154`, which no LCD field shows) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 179 b7 | GridPeakShavingEn | Grid peak-shaving enable (18kPV) | bool | — | — | no | low (not in the 12000XP trace) | yes | high (LCD `Grid peak-shaving` checkbox + 18kPV manual p.49, p.55; also gates writes to HR 206/232) | 18kPV HMI trace + manual |
-| HR 179 b8 | GenBoostEn | Generator boost enable | bool | — | — | yes | high | no | low (stored in `0x200089b6`; reaches only the raw VP `5154`, which no LCD field shows) | HMI trace |
-| HR 179 b9 | ACChgOperatingMode | AC-charge control by (0 SOC, 1 battery voltage) (18kPV) | enum | — | — | no | low (not in the 12000XP trace) | yes | high (LCD AC-charge page `Operating Mode`: `Use SOC %` when 0, `Use Bat V` when 1; 18kPV manual p.47) | 18kPV HMI trace + manual |
-| HR 179 b10 | DischgOperatingMode | Discharge control by (0 SOC, 1 battery voltage) (18kPV) | enum | — | — | no | low (not in the 12000XP trace) | yes | high (LCD discharge page `Operating Mode`: `Use SOC %` / `Use Bat V`; 18kPV manual p.48) | 18kPV HMI trace + manual |
-| HR 179 b11 | ACCoupleEn | AC couple enable | bool | — | — | yes | high | yes | high (PDF + LCD Basic › `AC couple` checkbox; also the home-page AC-couple icon) | HMI trace |
-| HR 179 b12 | PVArcEn | PV arc (AFCI) enable | bool | — | — | yes | high | yes | high (PDF + LCD Basic › `PV Arc` checkbox) | HMI trace |
-| HR 179 b13 | SmartLoadEn | Smart load enable | bool | — | — | yes | high | yes | high (PDF + LCD Basic › `Smart load` checkbox) | HMI trace |
-| HR 179 b14 | RSDDisable | Rapid shutdown **disable** (0 = RSD enabled) | bool | — | — | yes | high | yes | high (PDF + LCD Basic › `RSD disable` checkbox) | HMI trace |
-| HR 179 b15 | GridAlwaysOn | Smart-load port grid always on | bool | — | — | yes | high | yes | high (PDF + LCD smart-load page `On Grid always on` checkbox) | HMI trace |
-| HR 180 | AFCIArcThreshold | AFCI arc threshold | — | 1 | 0 | no | medium (firmware + black-box: arc `>` HR 180 latches IR 144; default 150; no HMI field, manual silent) | no | medium (firmware: u16 `0x20008a1a`, default 100, any word; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b7 | GridPeakShavingEn | Grid peak-shaving enable (18kPV) | bool | — | — | no | low (not in the 12000XP trace) | yes | high (LCD `Grid peak-shaving` checkbox + 18kPV manual p.49 figure and text, p.55; Modbus PDF has no row; also gates writes to HR 206/232) | HMI trace |
+| HR 179 b8 | GenBoostEn | Generator boost enable | bool | — | — | yes | high (HMI render + 12000XP manual p.69; Modbus PDF has no row) | no | low (stored in `0x200089b6`; reaches only the raw VP `5154`, which no LCD field shows) | HMI trace |
+| HR 179 b9 | ACChgOperatingMode | AC-charge control by (0 SOC, 1 battery voltage) (18kPV) | enum | — | — | no | low (not in the 12000XP trace) | yes | high (LCD AC-charge page `Operating Mode`: `Use SOC %` when 0, `Use Bat V` when 1 + 18kPV manual p.47 figure and text; Modbus PDF has no row) | HMI trace |
+| HR 179 b10 | DischgOperatingMode | Discharge control by (0 SOC, 1 battery voltage) (18kPV) | enum | — | — | no | low (not in the 12000XP trace) | yes | high (LCD discharge page `Operating Mode`: `Use SOC %` / `Use Bat V` + 18kPV manual p.48 figure and text; Modbus PDF has no row) | HMI trace |
+| HR 179 b11 | ACCoupleEn | AC couple enable | bool | — | — | yes | high (HMI render + 12000XP manual p.59, p.70; Modbus PDF has no row) | yes | high (LCD p19 `AC couple` checkbox, also the home-page AC-couple icon + 18kPV manual p.50 figure, p.29, p.49 figure; Modbus PDF has no row) | HMI trace |
+| HR 179 b12 | PVArcEn | PV arc (AFCI) enable | bool | — | — | yes | high (HMI render + 12000XP manual p.54, p.67; Modbus PDF has no row) | yes | high (LCD p19 `PV Arc` checkbox + 18kPV manual p.50 figure; Modbus PDF has no row) | HMI trace |
+| HR 179 b13 | SmartLoadEn | Smart load enable | bool | — | — | yes | high (HMI render + 12000XP manual p.58; Modbus PDF has no row) | yes | high (LCD p19 `Smart load` checkbox + 18kPV manual p.50 figure, p.49 figure; Modbus PDF has no row) | HMI trace |
+| HR 179 b14 | RSDDisable | Rapid shutdown **disable** (0 = RSD enabled) | bool | — | — | yes | high (HMI render both ways + 12000XP manual p.54, p.67; Modbus PDF has no row) | yes | high (LCD p19 `RSD disable` checkbox + 18kPV manual p.50 figure; Modbus PDF has no row) | HMI trace |
+| HR 179 b15 | GridAlwaysOn | Smart-load port grid always on | bool | — | — | yes | high (HMI render + 12000XP manual p.58; Modbus PDF has no row) | yes | high (LCD smart-load page `On Grid always on` checkbox + 18kPV manual p.49 figure; Modbus PDF has no row) | HMI trace |
+| HR 180 | AFCIArcThreshold | AFCI arc threshold | — | 1 | 0 | no | medium (firmware + black-box + Modbus PDF: arc `>` HR 180 latches IR 144; default 150; no HMI field, 12000XP manual silent) | no | medium (firmware + Modbus PDF: u16 `0x20008a1a`, default 100, any word; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
-Bits 8-15 have no name in the PDF — the names above are ours, from the HMI labels.
+Bits 7-15 have no name in the Modbus PDF — the names above are ours, from the HMI labels.
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| MaxGridInputPower (HR 176) | name | `MaxGridInputPower` (protocol p.25) | `Max Grid In Power:` Settings › Common p2/2, row 4 | not described | medium |
-|  | unit / scale | **W** (no range) | **0.1 kW**, 1 dp (`12.3kW` from raw 123; boot 240 → `24.0kW`) | — | conflict (PDF W vs HMI 0.1 kW; HMI is the firmware truth for 07) |
-| GenRatePower (HR 177) | name | `GenRatePower` (protocol p.25) | `Max. Gen Input Power:` Settings › Charge p3/4 | "Max. Gen Input Power" (p.57, Fig 14.24); "Max. Generator Input Power(W)" (p.69, §16.3) | very high |
+| MaxGridInputPower (HR 176) | name | `MaxGridInputPower` (Modbus PDF p.25) | `Max Grid In Power:` Settings › Common p2/2, row 4 | not described: the Common Tab 2 figure (p.53, Fig 14.18) shows only Set Time and Buzzer Enable, an older layout | medium (HMI only) |
+|  | unit / scale | **W** (no range) | **0.1 kW**, 1 dp (`12.3kW` from raw 123; boot 240 → `24.0kW`); editor max = runtime limit `0x2000d0f0` (240 after the HMI-harness boot) | — (spec table p.4: max. AC input power 24000 W, which matches the 24.0 kW boot value and editor max, but does not name the setting) | medium (unit + decimals render-proven, so the Modbus PDF's W is noted, not rated conflict; manual silent) |
+| GenRatePower (HR 177) | name | `GenRatePower` (Modbus PDF p.25) | `Max. Gen Input Power:` Settings › Charge p3/4 | "Max. Gen Input Power" (p.57, Fig 14.24); "Max. Generator Input Power(W)" (p.69, §16.3) | very high |
 |  | unit / scale | W | 1 W, integer (`2500W` from raw 2500) | W | very high |
-|  | range / default | — | step 500 W, 0 … runtime max (`0x2000d0f2`) | 0-15,000 W single, 0-65,534 W parallel; default 15000 W | very high (boot 15000 = manual default) |
-| HR 178 (fan 1/2) | name | row present, blank (protocol p.25) | `Fan1 Slope:` / `Fan1 Max Speed:` (row 2), `Fan2 …` (row 3), Settings › Other (one page, no page counter) | Fig 14.27 "Other Tab" (printed p.59) shows exactly these rows: `Fan1`, `Fan2`, `Fan4`, `Fan5` Slope + Max Speed (no Fan3); text "Fan1 – Fan5 Slope / Max Speed" (p.59); §16.5 Fig 16.5 portal `Fan 1/2 Max Speed(%)` + `Fan speed slope 1/2` (p.71) | high (HMI + manual; PDF silent, so very high is not reachable) |
+|  | range / default | — | step 500 W, 0 … runtime max (`0x2000d0f2`, 15000 after the HMI-harness boot) | 0-15,000 W single, 0-65,534 W parallel; default 15000 W | very high (boot 15000 = manual default) |
+| HR 178 (fan 1/2) | name | row present, blank (Modbus PDF p.25) | `Fan1 Slope:` / `Fan1 Max Speed:` (row 2), `Fan2 …` (row 3), Settings › Other (one page, no page counter) | Fig 14.27 "Other Tab" (printed p.59) shows exactly these rows: `Fan1`, `Fan2`, `Fan4`, `Fan5` Slope + Max Speed (no Fan3); text "Fan1 – Fan5 Slope / Max Speed" (p.59); §16.5 Fig 16.5 portal `Fan 1/2 Max Speed(%)` + `Fan speed slope 1/2` (p.71) | high (HMI + 12000XP manual; Modbus PDF row blank, so very high is not reachable) |
 |  | encoding / unit | — | byte: bit 0 slope checkbox, bits 1-7 speed %, integer `NN%` (seeded `0x17` → `Fan1 Slope ✓`, `11%`; `0x2c` → `Fan2 Slope ☐`, `22%`; earlier `(55<<1)|1` → ✓ 55 %) | Max Speed in %; slope = "enable or disable a custom fan speed slope" (p.59), "Default / New Slope" buttons (p.71) | high |
 |  | range / default | — | HMI editor 10-100 %, step 5 (driven); Modbus write 10-100 % per byte, slope free (probed); factory-default init `sub_0801319a` = `0x8D` (70 %, slope set) | Max Speed range "0 – 100%" (p.59) vs "10 – 100%" (p.71; portal field hint `[10, 100]`); default 70 % (p.59). p.59 also gives "Range is 10 – 100%" under Slope, which is a checkbox | high for 10-100 / 70 % (firmware = p.71); p.59's 0 % lower bound is not what the firmware accepts |
-| uFunctionEn2 (HR 179) | bits 0-6 | names + 0/1 meanings (protocol p.25) | b0, b2 drawers exist (labels above); b1, b3-b6 no field | AFCI clear: "PV Arc Fault Clear" not described in detail | low-medium per bit (summary) |
-|  | bit 8 | — | `Generator Boost Enable:` seeded set → ✓ (Charge p3) | "Generator Boost" enable (p.69) | high |
-|  | bits 11-15 | — | AC Couple / PV Arc / Smart Load / RSD / Grid Always On drawers | AC Couple Enable (p.59), Smart Load Enable, Grid Always On (p.58), PV Arc / RSD on Application tab (p.54) | high where rendered, else medium |
-| AFCIArcThreshold (HR 180) | name / behaviour | `AFCIArcThreshold`, no unit (protocol p.25) | none: no Settings page reads `0x2000c8dc` (RAM-read watch over a full Settings crawl) | not described (the PV Arc settings on p.54, Fig 14.19 have no threshold) | medium: `sub_0803d90c` latches IR 144 bit *n* when `(s16)` arc CH *n+1* `>` `(s16)` HR 180. Black-box: 151 latches, 150 does not ([IR140_152-AFCI](IR140_152-AFCI.md)) |
+| uFunctionEn2 (HR 179) | bits 0-6 | names + 0/1 meanings (Modbus PDF p.25) | b0 drawer exists but no screen draws it; b2 `PV Arc Fault Clear: Clear` action (driven: sets bit 2); b1, b3-b6 no field | b0 not mentioned; b2 "PV Arc Fault Clear: Clear", clears a PV arc fault (p.54, Fig 14.19; p.67 §16.2) | b2 very high; b0 medium; b1, b3-b6 low (summary) |
+|  | bit 8 | — | `Generator Boost Enable:` seeded set → ✓ (Charge p3) | "Generator Boost" enable (p.69) | high (Modbus PDF has no row) |
+|  | bits 11-15 | — | AC Couple / PV Arc / Smart Load / RSD / Grid Always On drawers | AC Couple Enable (p.59), Smart Load Enable, Grid Always On (p.58), PV Arc / RSD on Application tab (p.54) | high (all five rendered; Modbus PDF has no row) |
+| AFCIArcThreshold (HR 180) | name / behaviour | `AFCIArcThreshold`, no unit (Modbus PDF p.25) | none: no Settings page reads `0x2000c8dc` (RAM-read watch over a full Settings crawl) | not described (the PV Arc settings on p.54, Fig 14.19 have no threshold) | medium: `sub_0803d90c` latches IR 144 bit *n* when `(s16)` arc CH *n+1* `>` `(s16)` HR 180. Black-box: 151 latches, 150 does not ([IR140_152-AFCI](IR140_152-AFCI.md)) |
 |  | unit / scale | none | — | — | low: raw, scale 1, in the AFCI board's arc units (the same words as IR 145-148) |
 |  | default / range | — | — | — | medium (firmware): default **150** (init `0x08013358`). A write accepts **0-65535** with no check (write case `0x08021696`); black-box, 0, 1, 149-151, 32767, 32768 and 65535 all read back. At boot the sanitizer `0x08013e9a` resets a value `< 1` as s16 (0 or ≥ 32768) to 150. Until then the compare is signed, so 0 latches any arc ≥ 1 and a value ≥ 32768 latches every channel, even at arc 0 ([docs/31 Q20](../../31-factory-quirks.md)) |
 
@@ -148,8 +148,8 @@ Bits 8-15 have no name in the PDF — the names above are ours, from the HMI lab
   - `0x2000c880 = 0xA9` (HR 179 bits 8, 11, 13, 15) → `Generator Boost Enable: ✓`.
   - `0x2000c880 = 0x10` (bit 12 only) → Application p1 `PV Arc: ✓`, `RSD Enable: ✓`; `0x2000c880 = 0x40` (bit 14 only) → `PV Arc: ☐`, `RSD Enable: ☐` — bit 14 is an inverted (disable) flag.
   - Volt-mode DisCharge run with `0x2000c880 = 0xA0` (bits 13, 15) → `Smart Load Enable: ✓`, `Grid Always On: ✓`, `AC Couple Enable: ☐`.
-  - DisCharge p3 (navigated first, then `0x2000c880` set and the page redrawn): `0x08` (bit 11) → `AC Couple Enable: ✓`; `0x00` → `☐`. That matches manual p.59 Fig 14.28 (Disable | Enable). Seeding `c880` before navigating landed on the Other tab, a key-path quirk of the harness.
-  - **Write validator:** HR 179 with bits 11 and 13 both set is refused with exception 3 (`sub_0801f596` @`0x08021658`, `(v & 0x2800) == 0x2800`), and the register keeps its value. This is the firmware side of manual p.43's warning that Smart Load and an AC-coupled input can't share the port. Each bit alone is accepted.
+  - DisCharge p3 (navigated first, then `0x2000c880` set and the page redrawn): `0x08` (bit 11) → `AC Couple Enable: ✓`; `0x00` → `☐`. That matches 12000XP manual p.59 Fig 14.28 (Disable | Enable). Seeding `c880` before navigating landed on the Other tab, a key-path quirk of the harness.
+  - **Write validator:** HR 179 with bits 11 and 13 both set is refused with exception 3 (`sub_0801f596` @`0x08021658`, `(v & 0x2800) == 0x2800`), and the register keeps its value. This is the firmware side of 12000XP manual p.43's warning that Smart Load and an AC-coupled input can't share the port. Each bit alone is accepted.
   - **Runtime (dynamic):** bit 11 enables the AC-couple controller (IR 77 b2, IR 153), and bit 13 the Smart Load controller (IR 77 b4, IR 232). Bit 15 (Grid Always On) engages the Smart Load port on-grid (`0x04/0x10/0x11/0x19`). See [the controller test](IR153_235-beyond-spec.md#smart-load-port-controllers-vs-the-manual-dynamic-test).
 
 ### 18kPV
@@ -159,40 +159,45 @@ Bits 8-15 have no name in the PDF — the names above are ours, from the HMI lab
 | reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
 |---|---|---|---|
 | HR 176 | u16 `0x20008a12` | — | — |
-| HR 177 | u16 `0x20008a0e` | `5131` | generator page (p50) `Gen rated power(kW)`, u16 4.1 |
+| HR 177 | u16 `0x20008a0e` | `5131` (= reg) | generator page (p50) `Gen rated power(kW)`, u16 4.1 |
 | HR 178 | constant 0 | — | — (not served; writes refused) |
 | HR 179 | u16 `0x200089b6` (default `0x0040`) | `5154` (raw word, not displayed) plus the bits below | see below |
 | HR 180 | u16 `0x20008a1a` | — | — |
 
-**HR 177's unit:** the 18kPV LCD shows it as 0.1 kW, default 12.0 kW. The 12000XP serves watts (default 15000). It's the same model difference as HR 66/74/82 and HR 103 ([Q17](../../31-factory-quirks.md)).
+**HR 177's unit:** the 18kPV LCD shows it as 0.1 kW, default 12.0 kW. The 12000XP serves watts (default 15000). It's the same model difference as HR 66/74/82 and HR 103 ([Q17](../../31-factory-quirks.md)). The unit and decimals are proven end to end: the register equals VP `5131` (same-RAM seed), and the LCD field formats that VP with one decimal next to the `Gen rated power(kW)` label. The 18kPV manual's generator-page figure shows the same label, and its text (p.49) calls it the generator peak-shaving power. So the 18kPV rating is very high, and the Modbus PDF's W is noted here rather than rated conflict. Downstream 18kPV maps should use 0.1 kW.
 
 **HR 179 bits** (each bit flipped and every VP diffed):
 
 | bit | VP | LCD |
 |---|---|---|
-| 0 ACCTDirection | `5110` bit 7 | Basic (p19) `CT direction reversed` |
-| 2 AFCIAlarmClr | `5110` bit 4 | Basic `PV Arc fault clear` |
-| 7 (no PDF row) | `510F` bit 1 | smart-load page (p52) `Grid peak-shaving` |
-| 9 (no PDF row) | `510E` bit 0 | AC-charge page (p21, p29) `Operating Mode`: `Use SOC %` / `Use Bat V` (two icons on one bit) |
-| 10 (no PDF row) | `510F` bit 0 | discharge page (p22) `Operating Mode`: `Use SOC %` / `Use Bat V` |
-| 11 ACCoupleEn | `5110` bit 8; `505A` | Basic `AC couple`; home page (p8) AC-couple icon |
-| 12 PVArcEn | `5110` bit 3 | Basic `PV Arc` |
-| 13 SmartLoadEn | `5110` bit 10 | Basic `Smart load` |
-| 14 RSDDisable | `5110` bit 9 | Basic `RSD disable` |
-| 15 GridAlwaysOn | `510F` bit 2 | p52 `On Grid always on` |
+| 0 ACCTDirection | `5110` bit 7 | settings page p19 `CT direction reversed` (18kPV manual p.50 figure, Advanced page; text: tick it when both CTs are installed backwards) |
+| 2 AFCIAlarmClr | `5110` bit 4 | p19 `PV Arc fault clear` (18kPV manual p.50 figure) |
+| 7 (no Modbus PDF row) | `510F` bit 1 | smart-load page (p52) `Grid peak-shaving` (18kPV manual p.49 figure + text) |
+| 9 (no Modbus PDF row) | `510E` bit 0 | AC-charge page (p21, p29) `Operating Mode`: `Use SOC %` / `Use Bat V` (two icons on one bit; 18kPV manual p.47 figure + text) |
+| 10 (no Modbus PDF row) | `510F` bit 0 | discharge page (p22) `Operating Mode`: `Use SOC %` / `Use Bat V` (18kPV manual p.48 figure + text) |
+| 11 ACCoupleEn | `5110` bit 8; `505A` | p19 `AC couple` (18kPV manual p.50 figure; p.29 text); home page (p8) AC-couple icon |
+| 12 PVArcEn | `5110` bit 3 | p19 `PV Arc` (18kPV manual p.50 figure) |
+| 13 SmartLoadEn | `5110` bit 10 | p19 `Smart load` (18kPV manual p.50 figure) |
+| 14 RSDDisable | `5110` bit 9 | p19 `RSD disable` (18kPV manual p.50 figure) |
+| 15 GridAlwaysOn | `510F` bit 2 | p52 `On Grid always on` (18kPV manual p.49 figure) |
 
 - Bits 1, 3-6 and 8 reach only the raw word VP `5154`, which no LCD field displays.
-- Bits 7, 9 and 10 have no PDF row. On the 18kPV they are peak-shaving enable and the SOC-or-voltage choice for AC charge and for discharge: the left icon `Use SOC %` is ticked at 0, the right `Use Bat V` at 1. They now have summary rows under our own names.
+- Bits 7, 9 and 10 have no Modbus PDF row. On the 18kPV they are peak-shaving enable and the SOC-or-voltage choice for AC charge and for discharge: the left icon `Use SOC %` is ticked at 0, the right `Use Bat V` at 1. They now have summary rows under our own names.
+- **Ratings:** bits 0 and 2 have the LCD trace, the 18kPV manual's Advanced-page figure with the same label (bit 0 also its text), and a Modbus PDF row with the same meaning: **very high**. Bits 7 and 9-15 have the LCD trace and the 18kPV manual but no Modbus PDF row: **high**. The page our LCD trace calls p19 carries the checkboxes the manual shows on its Advanced tab; earlier versions of this file called it "Basic".
+- **HR 176, HR 180:** no LCD VP reads `0x20008a12` or `0x20008a1a` (every shadow filler, `trace18k.py`), and the 18kPV manual has no grid-input-power cap or arc-threshold setting (searched: max grid, grid input, import, arc, AFCI, threshold). They stay medium on firmware + Modbus PDF.
 - **HR 178 and the fan bytes aren't served.** They read 0 and writes are refused, so the 18kPV has no dongle fan settings.
 
 ### Terminology / discrepancies
 
-- **HR 176 unit conflict:** PDF "W"; the 07 HMI renders the raw value as 0.1 kW (boot 240 = 24.0 kW). Downstream maps should use 0.1 kW for the 12000XP.
-- **HR 177 boot display:** the earlier unseeded crawl showed `Max. Gen Input Power: 0W` while the getter-sim boot reads 15000 — the HMI clamps to the runtime maximum `0x2000d0f2`, which is 0 in the unseeded HMI harness. Not a register difference.
-- **HR 178 boot value (resolved):** the factory-default init `sub_0801319a` writes `0x8D` (70 %, slope set) to all five fan bytes, which is what the short getter-sim boot serves (`0x8D8D`). Later in boot, the settings load (`0x8016788`) puts 0 in them in the emulator, and the sanitizer `sub_08013808` resets any speed outside 11-100 to `(byte & 1) | 0x8C`, giving 70 % with slope **clear** — the full HMI boot and the Modbus write harness both see `0x8C`. On a unit the result depends on its stored settings. The manual's Fig 14.27 shows the slope boxes clear (speeds 70/70/75/80 %).
-- **Manual ranges disagree with each other:** p.59 gives Max Speed 0-100 % (and a 10-100 % range under the Slope checkbox); p.71 gives 10-100 %. The firmware accepts 10-100 on both the HMI and Modbus paths, so p.71 is right.
+- **HR 176 unit (not a conflict):** the Modbus PDF says "W"; the 07 HMI renders the raw value as 0.1 kW (seed 123 → `12.3kW`; boot 240 = 24.0 kW). The render proves the unit and decimals, so this is noted, not rated conflict. Downstream maps should use 0.1 kW for the 12000XP. It stays medium only because the 12000XP manual doesn't describe the setting (its Common Tab 2 figure predates the row); the manual's spec table gives max. AC input power 24000 W (p.4), consistent with the 24.0 kW default.
+- **HR 177 boot display:** the earlier unseeded crawl showed `Max. Gen Input Power: 0W` while the getter-sim boot reads 15000 — the HMI clamps to the runtime maximum `0x2000d0f2`, which was 0 in that harness run. A later HMI-harness boot (this pass) reads `0x2000d0f2` = 15000, so the 0 W crawl looks stale. Not a register difference.
+- **HR 177 unit across models:** 12000XP 1 W (HMI + 12000XP manual + Modbus PDF); 18kPV 0.1 kW (LCD + 18kPV manual). Same register, different scale per model.
+- **HR 178 boot value (resolved):** the factory-default init `sub_0801319a` writes `0x8D` (70 %, slope set) to all five fan bytes, which is what the short getter-sim boot serves (`0x8D8D`). Later in boot, the settings load (`0x8016788`) puts 0 in them in the emulator, and the sanitizer `sub_08013808` resets any speed outside 11-100 to `(byte & 1) | 0x8C`, giving 70 % with slope **clear** — the full HMI boot and the Modbus write harness both see `0x8C`. On a unit the result depends on its stored settings. The 12000XP manual's Fig 14.27 shows the slope boxes clear (speeds 70/70/75/80 %).
+- **12000XP manual ranges disagree with each other:** p.59 gives Max Speed 0-100 % (and a 10-100 % range under the Slope checkbox); p.71 gives 10-100 %. The firmware accepts 10-100 on both the HMI and Modbus paths, so p.71 is right.
 - **RSD polarity:** HR 179 bit 14 is set when RSD is *off* (unseeded boot: bit clear, box checked). A downstream switch labelled "RSD Enable" must invert it.
-- PDF lists FunctionEn2 bits 0-6 only; the 12000XP uses bits 8-15 for its own HMI features. PDF `AFCIAlarmClr` = HMI `PV Arc Fault Clear`.
+- The Modbus PDF lists FunctionEn2 bits 0-6 only; the 12000XP uses bits 8-15 for its own HMI features, the 18kPV bits 7 and 9-15. Modbus PDF `AFCIAlarmClr` = 12000XP HMI `PV Arc Fault Clear` = 18kPV LCD `PV Arc fault clear`.
+- **HR 179 bit 2 is write-1-to-clear:** on the 12000XP, Enter on `PV Arc Fault Clear: Clear` (Application p1; cursor Enter, Enter, Down, Down, Enter, Down, Enter from the tab) sets settings `+0x23` bit 2 (`0x080089a6`) and a flag byte bit 0; the AFCI task clears bit 2 again (`0x0801ad9a`-`0x0801adb0`). The screen shows `Clear` whatever the bit (rendered with bit 2 = 0 and 1: identical screens), so the bit always reads back 0 once handled.
+- **HR 179 bit 0 on the 12000XP:** the field table has `CT Direction Reversed:` (entry 34, drawer `sub_08008148`), but none of the 95 page-draw calls to `sub_08010760` passes id 0x22 (the one computed call passes 0x6d/0x6e). So no 07 screen shows it, and the 12000XP manual doesn't mention it: medium.
 
 ## Test coverage
 

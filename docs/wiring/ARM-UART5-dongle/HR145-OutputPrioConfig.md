@@ -4,7 +4,7 @@
 
 | reg | name | values |
 |---|---|---|
-| HR 145 | OutputPrioConfig | 0 bat-first, 1 PV-first, 2 AC-first (PDF only; **reads constant 0 and is not writable on ceaa-07xx**) |
+| HR 145 | OutputPrioConfig | 0 bat-first, 1 PV-first, 2 AC-first (Modbus PDF only; **reads constant 0 and is not writable on ceaa-07xx**) |
 
 ## Side-effects of writing
 
@@ -37,14 +37,14 @@ applies) are separate — [`HR152_157-ACFirst-windows`](HR152_157-ACFirst-window
 |---|---|---|---|---|---|---|---|---|---|---|
 | HR 145 | OutputPrioConfig | Output priority | — (enum) | 1 | 0 | no | low (not served on 12000XP: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
-Enum `0` battery first, `1` PV first, `2` AC first: **PDF only**. No value was rendered or can be: the 12000XP HMI has no output-priority setting.
+Enum `0` battery first, `1` PV first, `2` AC first: **Modbus PDF only**. No value was rendered or can be: the 12000XP HMI has no output-priority setting.
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| OutputPrioConfig (HR 145) | name | `OutputPrioConfig` (protocol p.23) | **not on any screen.** No string in the image contains "Prio", "Output Priority", "Bat First", "PV First" or "SBU". The only related HMI item is the `AC First` time windows (Settings › Application p2/4, [HR152-157](HR152_157-ACFirst-windows.md)) | no front-panel setting. §14.3 (p.46) says the inverter picks its working mode automatically. Monitor Center §16.7 (p.72, Fig 16.7) has *working-mode presets* (AC Charge / AC First / Self Consumption), not an output-priority enum | low |
-|  | values / enum | range `0-3`; `0-bat first 1-PV first 2-AC first` (3 undefined) | — | — | low (PDF only) |
+| OutputPrioConfig (HR 145) | name | `OutputPrioConfig` (Modbus PDF p.23) | **not on any screen.** No string in the image contains "Prio", "Output Priority", "Bat First", "PV First" or "SBU". The only related HMI item is the `AC First` time windows (Settings › Application p2/4, [HR152-157](HR152_157-ACFirst-windows.md)) | no front-panel setting. §14.3 (12000XP manual p.46) says the inverter picks its working mode automatically. Monitor Center §16.7 (12000XP manual p.72, Fig 16.7) has *working-mode presets* (AC Charge / AC First / Self Consumption), not an output-priority enum | low |
+|  | values / enum | range `0-3`; `0-bat first 1-PV first 2-AC first` (3 undefined) | — | — | low (Modbus PDF only) |
 |  | served? | — | HR getter `sub_0801d48c` has **no case 145**: falls to the default and returns 0 (`reg_ram_trace`: `reads=[]`). Write sweep: 0, 2, 3 all **exception 2** (`tests/wrsem_expected.py`, docs/31) | — | low: reads constant 0 on ceaa-07xx |
 
 ### Trace evidence
@@ -57,7 +57,7 @@ Enum `0` battery first, `1` PV first, `2` AC first: **PDF only**. No value was r
 
 > Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 145 146 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
 
-HR 145 reads constant 0 and every write is refused on FAAB-1Bxx.
+HR 145 reads constant 0 and every write is refused on FAAB-1Bxx. The 18kPV manual has no output-priority enum either: its priorities are working modes set in the Monitor Center (18kPV manual p.54-59) and the LCD's Charge first / AC charge windows, which are other registers.
 
 ### Terminology / discrepancies
 

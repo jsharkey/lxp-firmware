@@ -17,7 +17,7 @@ itself. **Open:** exact byte offset in the DSP config block.
 > **Correction (ceaa-07xx trace):** on the 07 image HR 22 has **no RAM behind it** —
 > the holding getter serves a constant (`65`) and every func-`0x06` write is
 > rejected with exception 2 (Q7/Q11). So the "persisted and pushed to the DSP"
-> description above is the *protocol's* intent; on this image nothing is stored
+> description above is the *Modbus PDF's* intent; on this image nothing is stored
 > or forwarded via HR 22. Whether the DSP has a PV-start threshold of its own
 > (fed some other way) is not traced.
 
@@ -29,7 +29,7 @@ itself. **Open:** exact byte offset in the DSP config block.
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 22 | StartPVVolt | PV start voltage | V | 0.1 | 1 | no | low | yes | high (PDF + LCD Basic › `Vpv start (V)`, 0.1 V; writes 1400-4500 = 140.0-450.0 V) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 22 | StartPVVolt | PV start voltage | V | 0.1 | 1 | no | low (not served: constant 65; Modbus PDF only) | yes | very high (LCD Advanced › `Vpv start (V)` u16 3.1, i.e. 0.1 V + 18kPV manual p.50 Advanced figure `Vpv start (V)` + Modbus PDF 0.1 V; writes 1400-4500 = 140.0-450.0 V) | HMI trace |
 
 Not served on the 12000XP: **reads constant 65 on ceaa-07xx** (not a voltage) and
 is not writable. A downstream map should mark it unsupported / read-only-ignored
@@ -37,9 +37,9 @@ for this model.
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| StartPVVolt (HR 22) | name | `StartPVVolt`, PV working start voltage (protocol p.15) | no screen; no HMI string for it in `reference/strings_xref.csv` | no setting; spec table gives a fixed "min. startup voltage" of 100 VDC (p.4) — a product spec, not a register link | low |
+| StartPVVolt (HR 22) | name | `StartPVVolt`, PV working start voltage (Modbus PDF p.15) | no screen; no HMI string for it in `reference/strings_xref.csv` | no setting; spec table gives a fixed "min. startup voltage" of 100 VDC (p.4) — a product spec, not a register link | low |
 |  | unit / scale | 0.1 V | — | VDC (spec only) | low |
 |  | range / default | 900-5000 | — | — | low (factory: constant `65`, writes → exception 2) |
 
@@ -55,16 +55,17 @@ for this model.
 
 | reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
 |---|---|---|---|
-| HR 22 | u16 `0x20008902` | `5105` | Basic (p19, p54) `Vpv start (V)`, u16 3.1 entry field; shown on p27, p46, p55 |
+| HR 22 | u16 `0x20008902` | `5105` | Advanced (p19, p54) `Vpv start (V)`, u16 3.1 entry field; shown on p27, p46, p55 |
 
 - **Unit:** the LCD shows one decimal, so the register is in 0.1 V.
-- **Writes:** 1400-4500 (140.0-450.0 V) are accepted and stored; everything else is refused, including the cold-boot value 0. That is narrower than the PDF's 900-5000.
-- The manual's "unit startup voltage 100 VDC" is the voltage at which the LCD powers up, not this setting.
+- **Writes:** 1400-4500 (140.0-450.0 V) are accepted and stored; everything else is refused, including the cold-boot value 0. That is narrower than the Modbus PDF's 900-5000.
+- The 18kPV manual's "unit startup voltage 100 VDC" (p.18) is the voltage at which the LCD powers up, not this setting.
+- **18kPV manual:** the Advanced-settings figure (18kPV manual p.50) is LCD p19 and shows the `Vpv start (V)` box with its unit. Name and unit are LCD + manual + Modbus PDF (`StartPVVolt`, 0.1 V) = **very high**. The text doesn't describe the setting or give a range, so the 140.0-450.0 V window is firmware-only.
 
 ### Terminology / discrepancies
 
-- The manual's 100 VDC "min. startup voltage" (p.4) is the same concept the PDF register would configure (≈ raw `1000` at 0.1 V, inside the PDF range), but nothing ties it to HR 22 on this image.
-- PDF says writable 900-5000; factory says not implemented (exception 2). Ours implements it — intentional divergence (Q7).
+- The 12000XP manual's 100 VDC "min. startup voltage" (p.4) is the same concept the Modbus PDF register would configure (≈ raw `1000` at 0.1 V, inside the Modbus PDF range), but nothing ties it to HR 22 on this image.
+- Modbus PDF says writable 900-5000; the 12000XP factory says not implemented (exception 2). Ours implements it — intentional divergence (Q7).
 
 ## Test coverage
 

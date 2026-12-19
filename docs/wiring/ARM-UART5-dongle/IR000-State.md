@@ -90,21 +90,21 @@ Output-priority is a *holding* register —
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 0 | State | Operating state (working mode) | — (enum) | 1 | 0 | yes | high (enum text: very high for the 15 PDF codes; 0x11/0x19 high) | yes | high (name: PDF + LCD `Status`; the LCD shows the raw number, so the enum texts are not checked) | HMI trace |
+| IR 0 | State | Operating state (working mode) | — (enum) | 1 | 0 | yes | very high (name: HMI `Status:` + 12000XP manual p.51/p.76 + Modbus PDF; enum texts: very high for 14 Modbus PDF codes, `0x01`/`0x11`/`0x19` high, unlisted codes medium) | yes | high (name: LCD `Status` raw number + 18kPV manual p.31 status reads `0` in standby; code `0x00` very high with the Modbus PDF; every other code low — Modbus PDF Table 9 only, the LCD shows just the number) | HMI trace |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| State (IR 0) | name | `State`, "see operating mode definition table" (protocol p.7) | `Status:` Data › Other row 1 (`NextStatus:` row 2 is a different byte, see below) | `Status` = current inverter status (p.51, Fig 14.13); status code table (p.76, Table 17.3); status colours (p.45, Fig 14.3) | high (wording differs) |
+| State (IR 0) | name | `State`, "see operating mode definition table" (Modbus PDF p.7) | `Status:` Data › Other row 1 (`NextStatus:` row 2 is a different byte, see below) | `Status` = current inverter status (p.51, Fig 14.13); status code table (p.76, Table 17.3); status colours (p.45, Fig 14.3) | very high (wording differs, see Terminology) |
 |  | unit / scale | none; range 0-65535 | raw byte, rendered as text (fmt 15); unknown codes render as a dash line | code list | very high |
-|  | values / enum | Table 9 (protocol pp.26-27): 15 codes | 16 texts (see table below), rendered for every code | Table 17.3 (p.76): same codes **plus 0x11 / 0x19**, **minus 0x01** | see table |
+|  | values / enum | Table 9 (Modbus PDF pp.26-27): 15 codes | 16 texts (see table below), rendered for every code | Table 17.3 (p.76): same codes **plus 0x11 / 0x19**, **minus 0x01** | see table |
 
 Value table (HMI text read off the screen; codes rendered through the shared
 status-text lookup — every code via `NextStatus`, and `0x01` additionally via the
 `Status` row itself):
 
-| code | PDF (Table 9) | HMI text | manual (Table 17.3) | rating |
+| code | Modbus PDF (Table 9) | HMI text | 12000XP manual (Table 17.3) | rating |
 |---|---|---|---|---|
 | `0x00` | Standby | `Standby` | Standby | very high |
 | `0x01` | Fault | `Fault Status` | *(not listed; "Fault Status" appears in Fig 14.3, p.45)* | high |
@@ -122,7 +122,7 @@ status-text lookup — every code via `NextStatus`, and `0x01` additionally via 
 | `0x80` | PV off-grid | `PVGridOff` | PV Off-grid | very high |
 | `0x88` | PV charge + off-grid | `PVChargeGridOff` | PV Charge Off-grid | very high |
 | `0xC0` | PV + battery off-grid | `PVBatGridOff` | PV & Battery Off-grid | very high |
-| other (`0x03`, `0x05`, `0xFF` tried) | — | dash line `-------` | — | high (HMI-proven) |
+| other (`0x03`, `0x05`, `0xFF` tried) | — | dash line `-------` | — | medium (HMI only; 12000XP manual silent on unlisted codes) |
 
 ### Trace evidence
 
@@ -142,12 +142,16 @@ status-text lookup — every code via `NextStatus`, and `0x01` additionally via 
 
 The neighbouring `StatusPre` (`5070` lo), `SubStatus` / `SubStatusPre` (`5071`) are LCD-only diagnostics.
 
+**Same-RAM proof:** `trace18k.py` seeds `0x20009aff` and reads IR 0 low byte = VP `5070` hi; p16 draws it as u8 3.0 digits with no unit, next to the painted label `Status`. VP `5070` appears on no other page (`dgus.py vars --vp 0x5070`): the 18kPV LCD has no status-to-text mapping, so only the number is ever shown.
+
+**18kPV manual:** the parallel-configuration steps (18kPV manual p.31) say to put the unit in standby and check that the inverter status reads `0`. That agrees with the LCD showing the raw code and with the Modbus PDF's `0x00` = Standby, so code `0x00` is very high. No 18kPV manual page lists the other codes (searched: status, working mode, mode code, Standby; fault/alarm lists p.69-70 are FaultCode/WarningCode, not IR 0). The 12000XP's Table 17.3 is not evidence for the 18kPV, so codes other than `0x00` are low on the 18kPV (Modbus PDF only). The 18kPV classifier was not traced (whether it also produces `0x11`/`0x19` or merges a secondary byte is open).
+
 ### Terminology / discrepancies
 
-- PDF "operating mode" / manual "status" / HMI `Status` — same field. HMI texts are camel-case abbreviations (`BatGridOn` = Battery on-grid).
-- **0x02:** PDF "Programming", manual "FW Updating", HMI "Flash Status" — all firmware update.
-- **0x11, 0x19:** in the manual and the HMI, absent from the PDF's Table 9. The ARM classifier produces both explicitly.
-- **0x01 Fault:** in the PDF and HMI, missing from the manual's Table 17.3.
+- Modbus PDF "operating mode" / 12000XP manual "status" / HMI `Status` / 18kPV LCD `Status` — same field. HMI texts are camel-case abbreviations (`BatGridOn` = Battery on-grid).
+- **0x02:** Modbus PDF "Programming", 12000XP manual "FW Updating", HMI "Flash Status" — all firmware update.
+- **0x11, 0x19:** in the 12000XP manual and the HMI, absent from the Modbus PDF's Table 9. The ARM classifier produces both explicitly. Modbus PDF silent → high, not very high.
+- **0x01 Fault:** in the Modbus PDF and HMI, missing from the 12000XP manual's Table 17.3; the manual's Fig 14.3 (p.45) has a "Fault Status" panel whose text matches the HMI's `Fault Status` (manual agreement on the text, so high), but the manual never ties it to a code, so the Modbus PDF's `0x01` boost to very high isn't taken.
 - **Correction:** the "pure pass-through" claim (T06b) holds only while `BANK+1 ∉ {2, 8}` and no update flag is set — see "Classifier exceptions".
 
 ## Test coverage

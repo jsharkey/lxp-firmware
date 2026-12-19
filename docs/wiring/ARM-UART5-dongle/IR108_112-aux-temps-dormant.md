@@ -1,15 +1,15 @@
 # IR 108-112 — auxiliary temperatures (dormant on ceaa-07xx)
 
-> **Dongle Modbus**, input register (func `0x04`, read-only). Authoritative. See the [index](registers.md). Spec-only (`idx`) group documented under T26.
+> **Dongle Modbus**, input register (func `0x04`, read-only). Authoritative. See the [index](registers.md). Modbus-PDF-only (`idx`) group documented under T26.
 
 | reg | name | unit | note |
 |---|---|---|---|
-| IR 108 | T1 | 0.1 °C | "12K BT" auxiliary temperature |
-| IR 109-112 | T2-T5 | 0.1 °C | named in the published map but marked reserved |
+| IR 108 | T1 | 0.1 °C | "12K BT" auxiliary temperature (Modbus PDF name) |
+| IR 109-112 | T2-T5 | 0.1 °C | named in the Modbus PDF but marked reserved |
 
-The tail of the IR 81-112 **BMS block**. IR 108 is the spec's "T1 / 12K BT"
-auxiliary temperature; IR 109-112 are the spec's `T2`-`T5`, all marked reserved.
-(Earlier text called IR 109-112 unnamed; the protocol does name them, p.11.)
+The tail of the IR 81-112 **BMS block**. IR 108 is the Modbus PDF's "T1 / 12K BT"
+auxiliary temperature; IR 109-112 are its `T2`-`T5`, all marked reserved.
+(Earlier text called IR 109-112 unnamed; the Modbus PDF does name them, p.11.)
 
 ## Classification / provenance — dormant
 
@@ -29,25 +29,25 @@ are **dormant placeholders** on this image (the "12K BT" sensor is not wired on 
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (12000XP); FAAB-1Bxx (18kPV, see [18kPV](#18kpv)).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 108 | T1 | 12K BT temperature (aux) | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | medium (served raw from `0x20009a1a`, the LCD's `T3` in 0.1 °C; generic label) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 109 | T2 | reserved | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 110 | T3 | reserved | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 111 | T4 | reserved | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 112 | T5 | reserved | °C | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 108 | T1 | 12K BT temperature (aux) | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | medium (LCD `T3` 0.1 °C, same RAM `0x20009a1a`; 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 109 | T2 | reserved | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | low (Modbus PDF only; not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 110 | T3 | reserved | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | low (Modbus PDF only; not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 111 | T4 | reserved | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | low (Modbus PDF only; not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 112 | T5 | reserved | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | low (Modbus PDF only; not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| T1 (IR 108) | name | `T1`, "12K BT temperature" (protocol p.11) | no row reads it. **Not** the HMI's Data › Other `T1:` row — that one is IR 65 (see [`IR064_067`](IR064_067-temperatures.md)) | not mentioned (the manual's `T1` is the Other-tab I/O-board temperature = IR 65) | low |
+| T1 (IR 108) | name | `T1`, "12K BT temperature" (Modbus PDF p.11) | no row reads it. **Not** the HMI's Data › Other `T1:` row — that one is IR 65 (see [`IR064_067`](IR064_067-temperatures.md)) | not mentioned (the 12000XP manual's `T1`, p.51, is the Other-tab I/O-board temperature = IR 65) | low |
 |  | unit / scale | 0.1 °C; not marked signed (no green background) | — (getter `reads=[]`, constant 0) | — | low |
-| T2-T5 (IR 109-112) | name | `T2`..`T5`, "reserved" (protocol p.11) | none | none | low |
+| T2-T5 (IR 109-112) | name | `T2`..`T5`, "reserved" (Modbus PDF p.11) | none | none | low |
 |  | unit / scale | 0.1 °C | — (`reads=[]`) | — | low |
 
 ### Trace evidence
@@ -59,11 +59,20 @@ are **dormant placeholders** on this image (the "12K BT" sensor is not wired on 
 
 > Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 108 113`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
 
-IR 108 serves s16 `0x20009a1a` **raw** (0.1 °C, unlike IR 64-66, which are ÷ 10), and the LCD shows the same RAM as `T3` (Data › Other, `T2/T3(°C)` second value, VP `507F`). IR 109-112 read 0, as on the 12000XP.
+IR 108 serves s16 `0x20009a1a` **raw** (0.1 °C, unlike IR 64-66, which are ÷ 10), and the LCD shows the same RAM as `T3` (Data › Other (p16), `T2/T3(°C)` second value, VP `507F`, s16 3.1 digits). IR 109-112 read 0, as on the 12000XP.
+
+- **Rating (medium):** the LCD trace is complete (same RAM, 0.1 °C, 1 dp), but the
+  **18kPV manual is silent**: it has no Data pages (its §9.2 LCD chapter, 18kPV manual
+  pp.46-52, shows only the home screen and the settings pages) and never names a
+  `T3` or "12K BT" sensor (searched "temperature", "T3", "sensor": only the
+  lead-acid battery temperature sensor input, 18kPV manual p.23, and the ambient ratings). The
+  Modbus PDF agrees on 0.1 °C but names it differently (`T1` "12K BT"), so the label
+  is a terminology difference, not a second signal. The value stays untraced.
 
 ### Terminology / discrepancies
 
-- **Name collision:** PDF IR 108-112 are named `T1`-`T5`, but the 12000XP HMI/manual `T1`/`T2` (Data › Other) are the radiator temperatures served on **IR 65/66**. A downstream map must not key "T1" to IR 108.
+- **Name collision:** Modbus PDF IR 108-112 are named `T1`-`T5`, but the 12000XP HMI/manual `T1`/`T2` (Data › Other) are the radiator temperatures served on **IR 65/66**. A downstream map must not key "T1" to IR 108.
+- **18kPV label:** Modbus PDF `T1` "12K BT temperature" vs 18kPV LCD `T3` (Data › Other, the fourth of `T0`-`T3`). Same register, same 0.1 °C scale; the LCD gives no sensor location.
 
 ## Test coverage
 

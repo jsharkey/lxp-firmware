@@ -4,8 +4,8 @@
 
 | reg | name | unit | range | note |
 |---|---|---|---|---|
-| HR 23 | ConnectTime | s | 30-600 (PDF); factory 1-255 | grid connection waiting time |
-| HR 24 | ReconnectTime | s | 0-900 (PDF); factory 1-255 | reconnection waiting time |
+| HR 23 | ConnectTime | s | 30-600 (Modbus PDF); 12000XP factory 1-255; 18kPV 0-600 | grid connection waiting time |
+| HR 24 | ReconnectTime | s | 0-900 (Modbus PDF); 12000XP factory 1-255; 18kPV 0-3600 | reconnection waiting time |
 
 ## Side-effects of writing
 
@@ -14,7 +14,7 @@ in the config snapshot over USART3 ([`docs/08`](../../08-arm-dsp-config-protocol
 Govern how long the unit waits before (re)connecting to the grid.
 
 **Factory storage is one byte each** (`0x2000cd61` / `0x2000cd62`), so the
-factory accepts only **1-255 s** — narrower than the PDF's 30-600 / 0-900 (see
+factory accepts only **1-255 s** — narrower than the Modbus PDF's 30-600 / 0-900 (see
 below). A stored `0` is replaced by the default on config load (30 s / 60 s).
 
 ## Provenance & confidence
@@ -25,23 +25,23 @@ below). A stored `0` is replaced by the default on config load (30 s / 60 s).
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 23 | ConnectTime | grid connection waiting time | s | 1 | 0 | no | conflict (range); name/unit low | no | medium (firmware: u16 `0x200088fe`, writes 0-600; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 24 | ReconnectTime | grid reconnection waiting time | s | 1 | 0 | no | conflict (range); name/unit low | yes | high (PDF + LCD grid page `Reconnect time(S)`; writes 0-3600) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 23 | ConnectTime | grid connection waiting time | s | 1 | 0 | no | medium (firmware trace + black-box: served, 1-255, default 30; name and unit from the Modbus PDF; its 30-600 range doesn't hold, see discrepancies) | no | medium (firmware trace + Modbus PDF: u16 `0x200088fe`, writes 0-600; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 24 | ReconnectTime | grid reconnection waiting time | s | 1 | 0 | no | medium (firmware trace + black-box: served, 1-255, default 60; name and unit from the Modbus PDF; its 0-900 range doesn't hold, see discrepancies) | yes | very high (LCD Advanced › `Reconnect time(S)`, s16 3.0 + 18kPV manual p.50 Advanced figure `Reconnect time(S)` + Modbus PDF `ReconnectTime` s; writes 0-3600) | HMI trace |
 
 Served on ceaa-07xx (real RAM, writable), but on no HMI screen and not in the
-manual, so name and unit rest on the PDF alone. Use the **factory range 1-255**
+12000XP manual, so name and unit rest on the Modbus PDF alone. Use the **factory range 1-255**
 for write validation; default 30 / 60.
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| ConnectTime (HR 23) | name | `ConnectTime`, grid connection waiting time (protocol p.15) | not on any screen; no RAM reader in HMI code; no label string | not mentioned (LCD §14 and Monitor Center §16, pp.65-72, checked) | low |
-|  | unit / scale | s, raw | — (firmware: raw byte copy both ways) | — | low |
-|  | range / default | 30-600 | — (firmware: write accepts 1-255, `0` and ≥256 → exception 3; defaults 30; load-time sanitizer `0` → 30) | — | conflict — PDF max 600 can't be stored; black-box agrees with firmware (`23:29` accept, `23:600` reject:3) |
-| ReconnectTime (HR 24) | name | `ReconnectTime`, reconnection waiting time (protocol p.15) | as HR 23 | not mentioned | low |
+| ConnectTime (HR 23) | name | `ConnectTime`, grid connection waiting time (Modbus PDF p.15) | not on any screen; no RAM reader in HMI code; no label string | not mentioned (LCD §14 and Monitor Center §16, pp.65-72, checked) | low (Modbus PDF only) |
+|  | unit / scale | s, raw | — (firmware: raw byte copy both ways) | — | low (Modbus PDF only) |
+|  | range / default | 30-600 | — (firmware: write accepts 1-255, `0` and ≥256 → exception 3; defaults 30; load-time sanitizer `0` → 30) | — | medium (firmware + black-box) — the Modbus PDF's max 600 can't be stored; black-box agrees with firmware (`23:29` accept, `23:600` reject:3). Firmware against the Modbus PDF only, so a discrepancy, not a rating conflict |
+| ReconnectTime (HR 24) | name | `ReconnectTime`, reconnection waiting time (Modbus PDF p.15) | as HR 23 | not mentioned | low |
 |  | unit / scale | s, raw | — (raw byte) | — | low |
-|  | range / default | 0-900 | — (firmware: write accepts 1-255; default 60; sanitizer `0` → 60) | — | conflict — PDF 0 and 900 both rejected (`reject:3`), as the static bounds predict |
+|  | range / default | 0-900 | — (firmware: write accepts 1-255; default 60; sanitizer `0` → 60) | — | medium (firmware + black-box) — the Modbus PDF's 0 and 900 are both rejected (`reject:3`), as the static bounds predict |
 
 ### Trace evidence
 
@@ -58,13 +58,15 @@ for write validation; default 30 / 60.
 | reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
 |---|---|---|---|
 | HR 23 | u16 `0x200088fe` | — | — |
-| HR 24 | u16 `0x20008900` | `516E` | grid-regulation pages (p43 editable; p44, p45 shown) `Reconnect time(S)`, 3.0 entry |
+| HR 24 | u16 `0x20008900` | `516E` | Advanced grid-regulation pages (p43 editable; p44, p45 shown) `Reconnect time(S)`, s16 3.0 entry |
 
 Writes: HR 23 accepts 0-600 and HR 24 accepts 0-3600; both refuse anything above.
 
+**18kPV manual:** the Advanced-settings figure (18kPV manual p.50) is LCD p43 and shows `Reconnect time(S)` next to `Grid regulation`. So HR 24's name and unit (whole seconds) are LCD + manual + Modbus PDF = **very high**. The text describes only the grid-regulation choice, not this field, and gives no range. HR 23 has no LCD field (`dwin_vp_trace.py --settings` lists no reader of `0x200088fe`) and no manual entry (searched connect, waiting, wait time): it stays **medium**.
+
 ### Terminology / discrepancies
 
-- **Range conflict:** PDF 30-600 s and 0-900 s vs factory 1-255 s (one-byte store). The T24 verdicts already show this. [docs/31 Q11](../../31-factory-quirks.md) used to call HR 24 precondition-gated. **The static trace disagrees:** HR 24 accepts 1-255 in any state; the sweep's probes (0 / 900 / 901) just all fall outside that window. Confirmed black-box (2026-12): fresh-boot factory writes of HR 23 = 0/1/255/256 and HR 24 = 1/60/255/256 give reject:3 / accept / accept / reject:3 and accept ×3 / reject:3. Q11 is corrected, and our validator now enforces 1-255 for both.
+- **Range discrepancy (12000XP):** Modbus PDF 30-600 s and 0-900 s vs factory 1-255 s (one-byte store). Rated medium rather than conflict: only the Modbus PDF disagrees, and the firmware range is black-box confirmed. The 18kPV stores 16 bits and takes 0-600 / 0-3600. The T24 verdicts already show this. [docs/31 Q11](../../31-factory-quirks.md) used to call HR 24 precondition-gated. **The static trace disagrees:** HR 24 accepts 1-255 in any state; the sweep's probes (0 / 900 / 901) just all fall outside that window. Confirmed black-box (2026-12): fresh-boot factory writes of HR 23 = 0/1/255/256 and HR 24 = 1/60/255/256 give reject:3 / accept / accept / reject:3 and accept ×3 / reject:3. Q11 is corrected, and our validator now enforces 1-255 for both.
 - Ours stores HR 23 as one byte too ([`settings_map.h`](../../../include/inv/settings_map.h)), so it matches the factory width.
 
 ## Test coverage

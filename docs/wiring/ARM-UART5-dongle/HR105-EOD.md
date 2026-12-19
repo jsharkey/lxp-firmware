@@ -21,15 +21,15 @@ SOCLowLimitForEPSDischg (index-only).
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 105 | EOD | On-grid end-of-discharge SOC | % | 1 | 0 | yes | very high (range: conflict) | yes | high (PDF `EOD` = LCD `On-grid Cut-off(%)`; writes 0-90) | HMI trace |
+| HR 105 | EOD | On-grid end-of-discharge SOC | % | 1 | 0 | yes | very high (HMI `On Grid EOD SOC` 1 % + 12000XP manual p.70 + Modbus PDF); range medium (HMI only) | yes | very high (LCD `On-grid Cut-off(%)` 1 % + 18kPV manual p.48 + Modbus PDF `EOD`; writes 0-90) | HMI trace |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| EOD (HR 105) | name | `EOD`, cut SOC for discharge (protocol p.20) | `On Grid EOD SOC :` Settings › DisCharge p1/3, row 5 (shown when Discharge Control = Use SOC) | `On Grid EOD SOC` — battery level at which the unit falls back to grid (p.70 §16.4); p.58 Fig 14.26 shows only the Volt sibling | very high |
+| EOD (HR 105) | name | `EOD`, cut SOC for discharge (Modbus PDF p.20) | `On Grid EOD SOC :` Settings › DisCharge p1/3, row 5 (shown when Discharge Control = Use SOC) | `On Grid EOD SOC` — battery level at which the unit falls back to grid (12000XP manual p.70 §16.4); 12000XP manual p.58 Fig 14.26 shows only the Volt sibling | very high |
 |  | unit / scale | %, 1 | integer %, no decimals (seed 37 → `37%`) | % | very high |
-|  | range | 10-90 | HMI editor `sub_08009e9c`: min = HR 125 if ≥ 11 else 10, max 100, step 1. Modbus write (`sub_0801f596` @0x08020ba6): reject if < HR 125, < 10 or > 100 | not stated | conflict (PDF max 90 vs firmware 100; effective min depends on HR 125) |
+|  | range | 10-90 | HMI editor `sub_08009e9c`: min = HR 125 if ≥ 11 else 10, max 100, step 1. Modbus write (`sub_0801f596` @0x08020ba6): reject if < HR 125, < 10 or > 100 | not stated (12000XP manual p.58, p.70) | medium (HMI editor only, 12000XP manual silent; effective min depends on HR 125). The Modbus PDF's max 90 differs from the firmware's 100: noted below, not a conflict with the model's own sources |
 |  | default | — | 15 % (unseeded render; getter boot 15) | not stated for SOC (the Volt sibling defaults 42.0 V) | medium |
 
 ### Trace evidence
@@ -49,12 +49,15 @@ SOCLowLimitForEPSDischg (index-only).
 
 Writes accept 0-90 (default 10). The low byte of VP `5132` is the off-grid cut-off, HR 125.
 
+18kPV manual p.48 (Discharge Setting) describes `On-grid Cut-off (%)` as the SOC at which discharge stops while on-grid, and its Discharge-page figure (18kPV manual p.48 figure) shows the same field. With the Modbus PDF's `EOD` that is **very high**. The 18kPV manual gives no range (only the advice to use 20 % with EG4 batteries).
+
 ### Terminology / discrepancies
 
-- PDF `EOD` / "cut SOC for discharge" vs HMI/manual **On Grid EOD SOC** — same setting; it is the *on-grid* floor. The *off-grid* (EPS) floor is HR 125 (`Discharge Cut-off SOC` on the HMI).
+- Modbus PDF `EOD` / "cut SOC for discharge" vs HMI/12000XP manual **On Grid EOD SOC** (18kPV LCD/manual **On-grid Cut-off(%)**) — same setting; it is the *on-grid* floor. The *off-grid* (EPS) floor is HR 125 (`Discharge Cut-off SOC` on the HMI).
 - **Corrected:** this file previously listed `On Grid EOD Volt` (default 42.0 V) as HR 105's LCD field. That row is **HR 169** (`OngridEOD_Voltage`, settings `+0xa7`): seeded `0x2000c903 = 489` → `On Grid EOD Volt: 48.9V` in Use Volt mode. `Discharge Cut-off Volt` is HR 100 (`+0x82`, seeded 431 → `43.1V`).
 - The SOC/Volt row variant is chosen by Discharge Control (HR 120 bits 4-5) only; with HR 120 bit 6 (OnGridEODType) = 0 the HMI still shows the SOC row when DischgCtrlType = 1.
-- The manual's Fig 14.26 shows an older layout (no Recovery Threshold row, different example values) than the 07 image renders.
+- **Range:** the Modbus PDF says 10-90; the 12000XP firmware (HMI editor and Modbus write) allows up to 100, the 18kPV up to 90.
+- The 12000XP manual's Fig 14.26 shows an older layout (no Recovery Threshold row, different example values) than the 07 image renders.
 
 ## Test coverage
 

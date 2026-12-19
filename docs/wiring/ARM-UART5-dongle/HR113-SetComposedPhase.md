@@ -20,19 +20,19 @@ space, unrelated meaning (the "space split", [index](registers.md)).
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 113 | SetComposedPhase | Composed (output) phase in a parallel system | — (enum) | 1 | 0 | yes | high (1/2/3; PDF names the phases differently) | no | medium (display: LCD `Phase` 1 `U phase`, 2 `V phase`, 3 `W phase`, matches PDF 1-3; but writes are acknowledged and not stored) | HMI trace |
+| HR 113 | SetComposedPhase | Composed (output) phase in a parallel system | — (enum) | 1 | 0 | yes | very high (HMI `Set Composed Phase` 1/2/3 + 12000XP manual p.55 + Modbus PDF; its R/S/T letters are the same phases) | yes | very high (LCD `Phase` 1 `U phase`, 2 `V phase`, 3 `W phase` + 18kPV manual p.30, p.51 + Modbus PDF 1-3); Modbus writes are acknowledged and not stored in any role | HMI trace |
 
 Enum (register value → HMI text, all four rendered): `0` → `NULL`, `1` → `U phase`, `2` → `V phase`, `3` → `W phase`.
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| SetComposedPhase (HR 113) | name | `SetComposedPhase`, composed phases in parallel system (protocol p.21) | `Set Composed Phase:` Settings › Application p4/4, row 2 | `Set Composed Phase` (p.55, Fig 14.21); §16.2 (p.67-68) | very high |
-|  | values 1/2/3 | `1-R 2-S 3-T` | `U phase` / `V phase` / `W phase` (rendered) | Phase U / Phase V / Phase W | high (HMI = manual; PDF uses R/S/T letters for the same three phases) |
+| SetComposedPhase (HR 113) | name | `SetComposedPhase`, composed phases in parallel system (Modbus PDF p.21) | `Set Composed Phase:` Settings › Application p4/4, row 2 | `Set Composed Phase` (12000XP manual p.55, Fig 14.21); §16.2 (12000XP manual p.67-68) | very high |
+|  | values 1/2/3 | `1-R 2-S 3-T` | `U phase` / `V phase` / `W phase` (rendered) | Phase U / Phase V / Phase W | very high (HMI = 12000XP manual, each value rendered; the Modbus PDF agrees on 1-3 and uses R/S/T letters for the same three phases) |
 |  | value 0 | outside range 1-3 | `NULL` (rendered) | — | medium (firmware only; not writable) |
 |  | default | — | `U phase` (cold-boot, HR 113 reads 1) | Phase U | high |
-|  | write gating | range 1-3 | Modbus write accepted **only** when HR 112 = 3 (values 1-3) or HR 112 = 1 (value 1 only); otherwise exception 3. On the HMI the field shows its edit underline only when HR 112 is 2 or 3 (not for 0 or 1) | only in standby / fault | high (firmware + render) |
+|  | write gating | range 1-3 | Modbus write accepted **only** when HR 112 = 3 (values 1-3) or HR 112 = 1 (value 1 only); otherwise exception 3. On the HMI the field shows its edit underline only when HR 112 is 2 or 3 (not for 0 or 1) | only in standby / fault (12000XP manual p.55) | high (firmware + render + 12000XP manual) |
 
 ### Trace evidence
 
@@ -49,11 +49,15 @@ Enum (register value → HMI text, all four rendered): `0` → `NULL`, `1` → `
 |---|---|---|---|
 | HR 113 | bits 0-1 of byte `0x200089e0` | `511B` (value 1-3) | parallel page (p56-p61) `Phase` drop-down: 1 `U phase`, 2 `V phase`, 3 `W phase` |
 
-**Writes:** 0-3 are acknowledged and the config is marked dirty, but the byte is rewritten unchanged. This was with the defaults loaded (HR 112 = 1, 1-phase master); a write in another role may behave differently. Not rated high until the write path is understood.
+**Proof of the LCD link:** VP `511B` = bits 0-1 of `0x200089e0` (seeded byte 1/2/3 → `511B` = 1/2/3; see [HR112](HR112-SetSystemType.md#18kpv)), and the HR bank serializer serves HR 113 from the same byte. Icons 376-378 read `U phase`, `V phase`, `W phase`.
+
+**18kPV manual:** 18kPV manual p.30 (parallel info) lists Phase 1-3 as 1 U, 2 V, 3 W; 18kPV manual p.51 (Advanced) describes `Phase` as the output phase code, detected automatically from the grid and displayed once connected; 18kPV manual p.31 sets all units to "U Phase" for a 1-phase parallel system. LCD + 18kPV manual + Modbus PDF (1-3) agree on name and values: **very high**.
+
+**Writes:** 0-3 are acknowledged and the config is marked dirty, but the byte is rewritten unchanged. Re-run 2026-12 with the role byte seeded to each of 1, 2 and 3 (defaults loaded): every write of 1, 2 or 3 is acknowledged and leaves the phase bits as they were. So the phase can't be set over the dongle on this image. That doesn't change what the register *means* when read, so the read-side rating stands; the write is a quirk downstream maps should know. The 18kPV manual's "detected automatically" fits a phase the unit sets itself, but the write path's reason isn't traced.
 
 ### Terminology / discrepancies
 
-- PDF `R/S/T` vs HMI and manual `U/V/W` — same three phases in order (1 = R = U, …).
+- Modbus PDF `R/S/T` vs HMI and both manuals `U/V/W` — same three phases in order (1 = R = U, …).
 - **Explains the write-sweep result** ([docs/31](../../31-factory-quirks.md)): HR 113 "rejects every value in the bare-boot state" because the bare boot has HR 112 = 0 (not parallel). Set HR 112 = 3 first.
 
 ## Test coverage

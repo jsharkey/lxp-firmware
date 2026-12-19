@@ -105,37 +105,40 @@ see [`IR006-InternalFault`](IR006-InternalFault.md) and
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 60 | FaultCode L | Fault bitfield, bits 0-15 | — (bitfield) | 1 | 0 | yes | high (bit names: see table — mixed) | yes | high (word: PDF + LCD `FaultCode` hex + Fault status bits; per-bit ratings in 18kPV) | HMI trace |
-| IR 61 | FaultCode H | Fault bitfield, bits 16-31 | — (bitfield) | 1 | 0 | yes | high | yes | high (as IR 60) | HMI trace |
-| IR 62 | WarningCode L | Warning bitfield, bits 0-15 | — (bitfield) | 1 | 0 | yes | high (bit names: PDF only except W001/W002/W006/W008) | yes | high (word: PDF `WarningCode` = LCD `AlarmCode` + Alarm status bits; per-bit ratings in 18kPV) | HMI trace |
-| IR 63 | WarningCode H | Warning bitfield, bits 16-31 | — (bitfield) | 1 | 0 | yes | high | yes | high (as IR 62) | HMI trace |
+| IR 60 | FaultCode L | Fault bitfield, bits 0-15 | — (bitfield) | 1 | 0 | yes | very high (word: HMI `FaultCode:` hex + Fault Status + 12000XP manual pp.51-52 + Modbus PDF; per-bit ratings below) | yes | very high (word: LCD `FaultCode` hex + Fault status bits + 18kPV manual pp.69-70 + Modbus PDF; per-bit ratings in 18kPV) | HMI trace |
+| IR 61 | FaultCode H | Fault bitfield, bits 16-31 | — (bitfield) | 1 | 0 | yes | very high (as IR 60) | yes | very high (as IR 60) | HMI trace |
+| IR 62 | WarningCode L | Warning bitfield, bits 0-15 | — (bitfield) | 1 | 0 | yes | very high (word: HMI `AlarmCode:` hex + Alarm Status + 12000XP manual pp.51-52 + Modbus PDF; per-bit ratings below) | yes | very high (word: Modbus PDF `WarningCode` = LCD `AlarmCode` + Alarm status bits + 18kPV manual pp.71-72; per-bit ratings in 18kPV) | HMI trace |
+| IR 63 | WarningCode H | Warning bitfield, bits 16-31 | — (bitfield) | 1 | 0 | yes | very high (as IR 62) | yes | very high (as IR 62) | HMI trace |
 
-"Traced" here means the word itself (RAM ⇄ HMI row); the per-bit names are rated separately below.
+"Traced" here means the word itself (RAM ⇄ HMI/LCD field); the per-bit names are rated separately below.
+The word ratings were high before the re-rating pass. They're very high now because the
+"error"/"alarm" wording differences are terminology only: all three sources mean the same
+32-bit fault/warning word, and every fault bit's label and all warning bits' labels except bit 9 (table-traced) have now been rendered on the 12000XP (below).
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| FaultCode (IR 60/61) | name | `FaultCode L/H`, see fault table (protocol p.9; Table 10 pp.27-28) | `FaultCode:` Data › Other row 3; Notice › Fault Status lists set bits by name | `FaultCode` = inverter error code (p.51, Fig 14.13); Notice Fault Status tab (p.52) | high (wording: "error" vs "fault") |
+| FaultCode (IR 60/61) | name | `FaultCode L/H`, see fault table (Modbus PDF p.9; Table 10 pp.27-28) | `FaultCode:` Data › Other row 3; Notice › Fault Status lists set bits by name | `FaultCode` = inverter error code (12000XP manual p.51, Fig 14.13); Notice Fault Status tab (12000XP manual p.52) | very high (wording: "error" vs "fault", see Terminology) |
 |  | format | 32-bit, word+byte swapped on the wire | 32-bit hex `HHHH LLLL` (high word first = IR 61 then IR 60), fmt 14 | E-codes `E000`-`E031` | very high |
-| WarningCode (IR 62/63) | name | `WarningCode L/H` (protocol p.9; Table 10) | `AlarmCode:` Data › Other row 4; Notice › Alarm Status | `AlarmCode` = inverter alarm code (p.51); Alarm Status tab (p.52) | high (**warning vs alarm**) |
+| WarningCode (IR 62/63) | name | `WarningCode L/H` (Modbus PDF p.9; Table 10) | `AlarmCode:` Data › Other row 4; Notice › Alarm Status | `AlarmCode` = inverter alarm code (12000XP manual p.51); Alarm Status tab (12000XP manual p.52) | very high (**warning vs alarm**, see Terminology) |
 |  | format | 32-bit | 32-bit hex, fmt 14 | W-codes `W000`-`W031` | very high |
 
-**Fault bit names** (HMI label = the Data-menu fault-flag rows, which are in bit order —
-table-traced, not rendered per bit; bit 0's label also seen rendered in Notice › Record).
-Manual = §17.1 (pp.74-75):
+**Fault bit names.** HMI label = Notice › Fault Status, **rendered one bit at a time**
+(re-rating pass, 2026-12; see Trace evidence). The labels match the Data-tab fault-flag rows,
+which are in bit order. Manual = 12000XP manual §17.1, Table 17.1 (pp.74-75):
 
-| bit | PDF (Table 10) | HMI label | manual | rating |
+| bit | Modbus PDF (Table 10) | HMI label (rendered) | 12000XP manual | rating |
 |---|---|---|---|---|
 | 0 | Internal comm fault 1 | `ComLossCtrl` | E000 internal communication | very high |
 | 1 | Model fault | `ModelFail` | E001 model fault | very high |
-| 2 | rsvd | `BatOnMosFail` | — | conflict (PDF rsvd; HMI names it) |
-| 3 | rsvd | `CT Fail` | E003 CT fail | high (PDF rsvd) |
+| 2 | rsvd | `BatOnMosFail` | — | medium (HMI only; 12000XP manual silent; Modbus PDF rsvd). Was conflict |
+| 3 | rsvd | `CT Fail` | E003 CT fail | high (Modbus PDF rsvd) |
 | 4-7 | rsvd | `FaultCode5`-`FaultCode8` (placeholders) | — | very high (unused) |
 | 8 | Parallel CAN comm lost | `ParaCANFault` | E008 CAN communication | very high |
 | 9 | Master lost in parallel | `MasterLoss` | E009 no master | very high |
 | 10 | Multiple masters | `MasterNumWrong` | E010 multi master | very high |
-| 11 | AC input inconsistent (parallel) | `AcConsistent` | — (manual has a *warning* W019 of that meaning) | medium |
+| 11 | AC input inconsistent (parallel) | `AcConsistent` | — (the manual has a *warning* W019 of that meaning) | medium (HMI + Modbus PDF; 12000XP manual silent on E011) |
 | 12 | UPS short | `EpsShortCircuit` | E012 off-grid short circuit | very high |
 | 13 | Reverse current on UPS | `EpsPowerReversed` | E013 UPS reverse current | very high |
 | 14 | BUS short | `BusShortCircuit` | E014 bus short circuit | very high |
@@ -151,62 +154,88 @@ Manual = §17.1 (pp.74-75):
 | 24 | PV short | `PVShortCircuit` | E024 PV short | very high |
 | 25 | Radiator temp out of range | `TemprOverRange` | E025 temperature over range | very high |
 | 26 | Internal fault | `BusSampleFail` | E026 internal fault | high (HMI more specific) |
-| 27 | Main/redundant CPU sample inconsistent | `Inconsistant` | — (not in manual) | medium |
-| 28 | rsvd | `SynLoss` | E028 sync signal lost (parallel) | high (PDF rsvd) |
-| 29 | rsvd | `SynTrigLoss` | E029 sync trigger lost | high (PDF rsvd) |
+| 27 | Main/redundant CPU sample inconsistent | `Inconsistant` | — (not in the 12000XP manual) | medium (HMI + Modbus PDF; 12000XP manual silent) |
+| 28 | rsvd | `SynLoss` | E028 sync signal lost (parallel) | high (Modbus PDF rsvd) |
+| 29 | rsvd | `SynTrigLoss` | E029 sync trigger lost | high (Modbus PDF rsvd) |
 | 30 | rsvd | `FaultCode31` (placeholder) | — | very high (unused) |
 | 31 | Internal comm fault 4 | `MpptLossCom` | E031 internal communication | very high |
 
-**Warning bit names:** the PDF table above is the only complete source. Proven on the
-HMI: **bit 6 = `RsdActive`** (rendered — the harness boots with AlarmCode `0000 0040`
-and Notice › Alarm Status shows `RsdActive`), matching the manual's **W006 "RSD active"**
-(p.75) where the PDF says *rsvd* → W006 rating high, PDF wrong for the 12000XP.
-W008 FW mismatch: PDF + manual (p.75) agree and the firmware computes it (version compare), HMI bit not rendered → medium.
-**W001 / W002 (AFCI, bits 1 and 2): very high.** Both are ARM-local
-(`0x2000d80c`), driven by the UART4 AFCI task ([`IR140_152-AFCI`](IR140_152-AFCI.md)).
-Each was rendered alone on Notice › Alarm Status (`tools/hmi_trace.py` Tracer, 2026-12):
+**Warning bit names.** HMI label = Notice › Alarm Status, **rendered one bit at a time**
+(re-rating pass) for every bit except 2 and 9. Those two are recomputed by the firmware every
+pass, so a seed doesn't survive: bit 2 was rendered earlier from its own arc path (below), and
+bit 9 is table-traced only. The Alarm Status labels come from a 32-row table (fmt 13) that
+follows the fault-flag rows in RAM, in bit order. Manual = 12000XP manual §17.2, Table 17.2 (pp.75-76).
+Before this pass, only W001/W002/W006/W008 had a 12000XP HMI label. The rest were low (Modbus PDF only).
+
+| bit | Modbus PDF (Table 10) | HMI label (rendered) | 12000XP manual | rating |
+|---|---|---|---|---|
+| 0 | Battery comm failure | `BatComFail` | W000 communication failure with battery | very high |
+| 1 | AFCI comm failure | `AfciComFail` | W001 AFCI Com failure | very high |
+| 2 | AFCI high | `AfciHigh` (rendered from the arc latch, see below) | W002 AFCI High | very high |
+| 3 | Meter comm failure | `MeterComFail` | W003 meter communication failure | very high |
+| 4 | Charge/discharge forbidden by battery | `BatMsgFail` | W004 battery BMS fault | high (the HMI and the manual both mean a fault reported by the battery; the Modbus PDF's "forbidden" wording differs) |
+| 5 | Auto test failed | `AutoTestFail` | — | medium (HMI + Modbus PDF; 12000XP manual silent) |
+| 6 | rsvd | `RsdActive` | W006 RSD active | high (Modbus PDF rsvd, wrong for the 12000XP) |
+| 7 | LCD comm failure | `EepromReadFail` | W007 LCD communication fault | **conflict** (HMI label ≠ 12000XP manual and Modbus PDF) |
+| 8 | FW version mismatch | `FwMismatch` | W008 firmware mismatch | very high (the firmware computes it from the version compare) |
+| 9 | Fan stuck | `FanStuck` (table-traced; seed overwritten) | W009 fan stuck | very high |
+| 10 | rsvd | `WarnCode10` (placeholder) | — | very high (unused) |
+| 11 | Parallel number out of range | `Rsvd11` (placeholder) | W011 stack overflow | **conflict** (HMI reserved; 12000XP manual and Modbus PDF name two different things) |
+| 12 | rsvd | `BatOnMos` | — | medium (HMI only) |
+| 13 | rsvd | `OverTempr` | W013 over temperature | high (Modbus PDF rsvd) |
+| 14 | rsvd | `WarnCode14` (placeholder) | W014 multi-master set in parallel | **conflict** (HMI placeholder vs 12000XP manual) |
+| 15 | Battery reverse connection | `BatReverse` | W015 Bat reverse | very high |
+| 16 | Grid power outage | `NoAC` | — | medium (HMI + Modbus PDF; 12000XP manual silent) |
+| 17 | Grid voltage out of range | `ACVAbnormal` | W017 AC voltage out of range | very high |
+| 18 | Grid frequency out of range | `ACFAbnormal` | W018 AC frequency out of range | very high |
+| 19 | rsvd | `WarnCode20` (placeholder) | W019 AC inconsistent in parallel | **conflict** (HMI placeholder vs 12000XP manual) |
+| 20 | PV insulation low | `ISOLow` | W020 PV isolation low | very high |
+| 21 | Leakage current high | `GFCIHigh` | — | medium (HMI + Modbus PDF; 12000XP manual silent) |
+| 22 | DCI high | `DCIHigh` | W022 DC injection high | very high |
+| 23 | PV short | `PVShortCircuit` | — | medium (HMI + Modbus PDF; 12000XP manual silent) |
+| 24 | rsvd | `GfciModuleFail` | — | medium (HMI only) |
+| 25 | Battery voltage high | `BatVoltHigh` | W025 battery voltage high | very high |
+| 26 | Battery voltage low | `BatVoltLow` | W026 battery voltage low | very high |
+| 27 | Battery open circuit | `BatOpen` | W027 battery open | very high |
+| 28 | EPS overload | `OverLoad` | W028 inverter overload | very high (wording) |
+| 29 | EPS voltage high | `OutputVoltHigh` | W029 inverter voltage high | very high (wording) |
+| 30 | Meter reverse connection | `MeterReversed` | — | medium (HMI + Modbus PDF; 12000XP manual silent) |
+| 31 | DCV high | `DCVHigh` | W031 load VDC high | very high (wording) |
+
+**W001 / W002 (AFCI, bits 1 and 2):** both are ARM-local (`0x2000d80c`), driven by the UART4
+AFCI task ([`IR140_152-AFCI`](IR140_152-AFCI.md)). Each was rendered alone on Notice › Alarm
+Status earlier (`tools/hmi_trace.py` Tracer, 2026-12):
 - **bit 1 → `AfciComFail`**: PV Arc on and no AFCI board, so the firmware's own
   link-timeout path raised it. Cleared by any good frame, or by PV Arc off.
 - **bit 2 → `AfciHigh`**: from the arc latch `0x2000db62`. Driven from wire-fed UART4
   frames, the overview header shows `Warning:02`. Cleared by AFCIAlarmClr
   (HR 179 bit 2) or PV Arc off.
 
-PDF Table 10 (W001 AFCI communication failure, W002 AFCI high), these labels and the
-manual's W001 "AFCI Com failure" / W002 "AFCI High" (p.75, Table 17.2) agree. The
-manual's actions fit the firmware: W001 says restart, and the task re-inits the
+The 12000XP manual's actions fit the firmware: W001 says restart, and the task re-inits the
 UART4 baud on each timeout. W002 says check the strings, then clear on the LCD,
 which is `PV Arc Fault Clear` emptying the latch. W002 is a warning only: no
 FaultCode bit and no derate. Black-box over Modbus: IR 62 bit 2 set by a fed arc
 and cleared by AFCIAlarmClr (test below). A second W002 source, `0x2000d890`
 bit 28, is untraced.
-The HMI's warning-label strings (e.g. `BatComFail`,
-`FwMismatch`, `FanStuck`, `OverTempr`, `BatReverse`, `ACVAbnormal`, `ACFAbnormal`,
-`BatVoltHigh/Low`, `OverLoad`, `WarnCode10/14/20` placeholders) exist in the image,
-but their bit order was not traced in this pass → other warning bits: **low** (PDF only),
-with these manual (§17.2, pp.75-76) differences:
-
-| bit | PDF | manual | note |
-|---|---|---|---|
-| 4 | charge/discharge forbidden by battery | Battery BMS fault | wording |
-| 6 | rsvd | RSD active | HMI agrees with manual |
-| 11 | parallel number out of range | stack overflow | conflict |
-| 13 | rsvd | over temperature | — |
-| 14 | rsvd | multi-master set in parallel | — |
-| 19 | rsvd | AC inconsistent in parallel | — |
-| 28 / 29 / 31 | EPS overload / EPS voltage high / DCV high | inverter overload / inverter voltage high / load VDC high | wording |
-| 5, 10, 12, 16, 21, 23, 24, 30 | named (5, 16, 21, 23) or rsvd | not listed | — |
 
 ### Trace evidence
 
 - **Modbus end:** IR getter `sub_0801deec` cases 60/61 read the u32 at `0x2000d17c` (`STATUS+0x98` from `0x2000d0e4`), 62/63 the u32 at `0x2000d180`; L = low half, H = high half (probe `0x00001234` → L `0x1234`, H `0`).
-- **HMI end:** Other-tab filler `sub_0800e60a` copies `0x2000d17c` / `0x2000d180` into rows `FaultCode:` / `AlarmCode:` (fmt 14, 32-bit hex).
-- **Render check:** default harness boot → `FaultCode: 0000 0001` (bit 0, the ARM-local E000: no DSP polling in the harness), `AlarmCode: 0000 0040` (bit 6) and Notice › Alarm Status `RsdActive`; Notice › Record shows `ComLossCtrl` entries (bit 0). Seeding `0x2000d17c`/`d180` directly does not stick (the classifier rewrites them every pass), and seeding the bank words did not survive the harness's frame path — so per-bit renders beyond bits 0 and 6 were not obtained.
+- **HMI end:** Other-tab filler `sub_0800e60a` copies `0x2000d17c` / `0x2000d180` into rows `FaultCode:` / `AlarmCode:` (fmt 14, 32-bit hex). Notice › Fault Status / Alarm Status list the set bits by label. The labels come from two 32-row RAM tables (16-byte rows, label pointer at +0): fault rows fmt 12 at `0x20001d40`-`0x20001f30`, then warning rows fmt 13 at `0x20001f40`-`0x20002130`, each in bit order.
+- **Render check (default boot):** `FaultCode: 0000 0001` (bit 0, the ARM-local E000: no DSP polling in the harness), `AlarmCode: 0000 0040` (bit 6) and Notice › Alarm Status `RsdActive`. Notice › Record shows `ComLossCtrl` entries (bit 0).
+- **Render check (per bit, re-rating pass):** seeding the served words `0x2000d17c`/`d180` doesn't stick, because the classifier rebuilds them every pass. Seeding the *inputs* the classifier composes from does stick (`--reseed`):
+  - fault bits 0 and 17: the ARM-local word `0x2000d808`;
+  - other fault bits: the relayed bank word `BANK+0xd0` = `0x2000cf2c`;
+  - warning bits 0-9: the ARM-local word `0x2000d80c`;
+  - warning bits 10-31: `BANK+0xd4` = `0x2000cf30`.
+
+  Each bit was seeded alone and Notice › Fault Status (keys `PA11,PA8,PA8,PA11`) / Alarm Status (`…,PA8`) rendered. Every fault bit 0-31 showed exactly the label in the table above. Every warning bit except 2 and 9 did too, next to the always-on `RsdActive`. Bits 2 and 9 came back as `RsdActive` only: the firmware recomputes them every pass. A multi-bit seed (`BANK+0xd0 = 0x08000804`) showed `BatOnMosFail`, `AcConsistent`, `Inconsistant` together.
 
 ### 18kPV
 
 > Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build (the
 > V21/V25 builds have the same code texts and VP layout). Trace:
-> `python3 tools/trace18k.py ir 60 64 --crops DIR`. Manual: §12.4 *Troubleshooting
+> `python3 tools/trace18k.py ir 60 64 --crops DIR`. 18kPV manual: §12.4 *Troubleshooting
 > based on LCD screen*, printed pp.69-72 (fault and alarm lists, by name, no bit numbers).
 
 **The word.** IR 60/61 serve the u32 at `0x2000961c`, IR 62/63 the u32 at
@@ -215,7 +244,7 @@ with these manual (§17.2, pp.75-76) differences:
 | LCD use | fault (IR 60/61) | warning (IR 62/63) | filler |
 |---|---|---|---|
 | Data › Other (p16): 4-byte hex next to the label `FaultCode` / `AlarmCode` | VP `5074`-`5075` (high word first) | VP `5076`-`5077` | `sub_08033d4c` |
-| Fault / Alarm status (p48 / p49): one bit icon per bit, next to its name; "dot red/yellow = active" (manual p.69/p.71) | VP `508E` (bits 0-15), `508F` (16-31) | VP `5090`, `5091` | `sub_08033d4c` |
+| Fault / Alarm status (p48 / p49): one bit icon per bit, next to its name; "dot red/yellow = active" (18kPV manual p.69/p.71) | VP `508E` (bits 0-15), `508F` (16-31) | VP `5090`, `5091` | `sub_08033d4c` |
 | Fault / Alarm record (p17+p39 / p18+p40): the last 20 events, code + time | block `5300`-`5364` | block `5365`-`53C9` | `sub_08036618` / `sub_08036688` |
 
 All three are proven to carry the same RAM: the tool seeds it with distinct bytes, re-runs
@@ -237,7 +266,7 @@ the bank serializer and the filler, and compares. For the record path, see below
 **Fault bits on the 18kPV** (status = p48 label next to the bit icon, record = icon 276+bit;
 both read from the LCD's own images):
 
-| bit | PDF (Table 10) | LCD status (p48) | LCD record icon | manual §12.4 (p.69-70) | 18kPV rating |
+| bit | Modbus PDF (Table 10) | LCD status (p48) | LCD record icon | 18kPV manual §12.4 (pp.69-70) | 18kPV rating |
 |---|---|---|---|---|---|
 | 0 | Internal comm fault 1 | `M3 Rx failure` | same | M3 Rx failure: M3 fails to receive data from DSP | very high |
 | 1 | Model fault | `Model fault` | same | Model fault | very high |
@@ -245,8 +274,8 @@ both read from the LCD's own images):
 | 4-7 | rsvd | `Fault A`-`Fault D` | `Reserved3`-`Reserved6` | — | medium (placeholders) |
 | 8 | Parallel CAN comm lost | `Para Comm error` | same | Para Comm error | very high |
 | 9 | Master lost | `Para master loss` | same | Para master loss | very high |
-| 10 | Multiple masters | `Para rating Diff` | same | Para rating Diff: rated power of parallel units differs | high (LCD + manual; **PDF meaning differs**) |
-| 11 | AC input inconsistent | `Para Spec Diff` | same | — | conflict (LCD vs PDF, manual silent) |
+| 10 | Multiple masters | `Para rating Diff` | same | Para rating Diff: rated power of parallel units differs | high (LCD + 18kPV manual; **Modbus PDF meaning differs**) |
+| 11 | AC input inconsistent | `Para Spec Diff` | same | — | conflict (LCD vs Modbus PDF meaning, 18kPV manual silent) |
 | 12 | UPS short | `Eps short circuit` | same | EPS short circuit | very high |
 | 13 | Reverse current on UPS | `Eps power reversed` | same | EPS power reversed | very high |
 | 14 | BUS short | `Bus short circuit` | same | Bus short circuit | very high |
@@ -261,49 +290,57 @@ both read from the LCD's own images):
 | 23 | Neutral fault | `Neutral fault` | same | Neutral fault | very high |
 | 24 | PV short | `PV short circuit` | same | PV short circuit | very high |
 | 25 | Radiator temp out of range | `Temperature fault` | `Temper over range` | Temperature fault | very high |
-| 26 | Internal fault | `Bus sample fault` | same | Bus sample fault | high (PDF generic) |
+| 26 | Internal fault | `Bus sample fault` | same | Bus sample fault | high (Modbus PDF generic) |
 | 27 | Main/redundant CPU sample inconsistent | `Inconsistant` | same | Inconsistent: DSP vs M8 grid-voltage samples | very high |
-| 28 | rsvd | `Para Gen unAccord` | same | Para Gen in Accord | high (LCD + manual; PDF rsvd) |
-| 29 | rsvd | `Para Sync loss` | same | Para sync loss | high (LCD + manual; PDF rsvd) |
+| 28 | rsvd | `Para Gen unAccord` | same | Para Gen in Accord | high (LCD + 18kPV manual; Modbus PDF rsvd) |
+| 29 | rsvd | `Para Sync loss` | same | Para sync loss | high (LCD + 18kPV manual; Modbus PDF rsvd) |
 | 30 | rsvd | `Grid Boss Breaker open` | same | — | medium (LCD only) |
 | 31 | Internal comm fault 4 | `M8 Rx fault` | same | M8 Rx fault: M8 fails to receive data from DSP | very high |
 
 **Warning bits on the 18kPV** (status = p49, record = icon 308+bit):
 
-| bit | PDF (Table 10) | LCD status (p49) | LCD record icon | manual §12.4 (p.71-72) | 18kPV rating |
+| bit | Modbus PDF (Table 10) | LCD status (p49) | LCD record icon | 18kPV manual §12.4 (pp.71-72) | 18kPV rating |
 |---|---|---|---|---|---|
 | 0 | Battery comm failure | `Bat Com failure` | same | Bat com failure | very high |
 | 1 | AFCI comm failure | `AFCI Com failure` | same | AFCI com failure | very high |
 | 2 | AFCI high | `AFCI high` | same | AFCI high | very high |
 | 3 | Meter comm failure | `Meter Com failure` | same | Meter com failure | very high |
 | 4 | Charge/discharge forbidden by battery | `Bat fault` | same | Bat Fault: battery cannot charge or discharge | very high |
-| 5 | Auto test failed | `Auto test failure` | same | — | high |
-| 6 | rsvd | `RSD Active` | `RSD active` | RSD Active | high (LCD + manual; PDF rsvd) |
+| 5 | Auto test failed | `Auto test failure` | same | — | medium (LCD + Modbus PDF; 18kPV manual silent). Was high |
+| 6 | rsvd | `RSD Active` | `RSD active` | RSD Active | high (LCD + 18kPV manual; Modbus PDF rsvd) |
 | 7 | LCD comm failure | `Lcd Com failure` | same | LCD com failure: LCD fails to talk to M3 | very high |
 | 8 | FW version mismatch | `Fw mismatch` | same | Fwm mismatch | very high |
 | 9 | Fan stuck | `Fan stuck` | same | Fan stuck | very high |
 | 10 | rsvd | `AC over load` | same | — | medium (LCD only) |
-| 11 | Parallel number out of range | — (no icon) | `Reserved12` | — | low (LCD: reserved; PDF names it) |
-| 12 | rsvd | `Para Phase loss` | same | Para phase loss | high (LCD + manual; PDF rsvd) |
-| 13 | rsvd | `Para no BM set` | same | Para no BM set | high (LCD + manual; PDF rsvd) |
-| 14 | rsvd | `Para multi BM set` | same | Para multi BM set | high (LCD + manual; PDF rsvd) |
-| 15 | Battery reverse connection | `Bat reversed` | `Battery Reverse` | — | high |
-| 16 | Grid power outage | `Trip by no AC` | same | — | high |
-| 17 | Grid voltage out of range | `Trip by Vac abnormal` | same | — | high |
-| 18 | Grid frequency out of range | `Trip by Fac abnormal` | same | — | high |
+| 11 | Parallel number out of range | — (no icon) | `Reserved12` | — | low (LCD: reserved; Modbus PDF names it) |
+| 12 | rsvd | `Para Phase loss` | same | Para phase loss | high (LCD + 18kPV manual; Modbus PDF rsvd) |
+| 13 | rsvd | `Para no BM set` | same | Para no BM set | high (LCD + 18kPV manual; Modbus PDF rsvd) |
+| 14 | rsvd | `Para multi BM set` | same | Para multi BM set | high (LCD + 18kPV manual; Modbus PDF rsvd) |
+| 15 | Battery reverse connection | `Bat reversed` | `Battery Reverse` | — | medium (LCD + Modbus PDF; 18kPV manual silent). Was high |
+| 16 | Grid power outage | `Trip by no AC` | same | — | medium (LCD + Modbus PDF; 18kPV manual silent). Was high |
+| 17 | Grid voltage out of range | `Trip by Vac abnormal` | same | — | medium (LCD + Modbus PDF; 18kPV manual silent). Was high |
+| 18 | Grid frequency out of range | `Trip by Fac abnormal` | same | — | medium (LCD + Modbus PDF; 18kPV manual silent). Was high |
 | 19 | rsvd | — (no icon) | `Trip by auto test fail` | — | medium (record icon only) |
-| 20 | PV insulation low | `Trip by iso low` | same | — | high |
+| 20 | PV insulation low | `Trip by iso low` | same | — | medium (LCD + Modbus PDF; 18kPV manual silent). Was high |
 | 21 | Leakage current high | `Trip by gfci high` | same | Trip by GFCI high | very high |
 | 22 | DCI high | `Trip by dci high` | same | Trip by dci high | very high |
 | 23 | PV short | `PV short circuit` | same | PV short circuit | very high |
-| 24 | rsvd | `GFCI module fault` | same | GFCI module fault | high (LCD + manual; PDF rsvd) |
+| 24 | rsvd | `GFCI module fault` | same | GFCI module fault | high (LCD + 18kPV manual; Modbus PDF rsvd) |
 | 25 | Battery voltage high | `Bat volt high` | same | Bat volt high | very high |
 | 26 | Battery voltage low | `Bat volt low` | same | Bat volt low | very high |
 | 27 | Battery open circuit | `Bat open` | same | Bat open | very high |
 | 28 | EPS overload | `Offgrid overload` | same | Off-grid overload | very high |
 | 29 | EPS voltage high | `Offgrid overvolt` | same | Off-grid overvolt | very high |
-| 30 | Meter reverse connection | `Grid Boss Com failure` | same | lists "Meter reversed" (no bit given) | **conflict** (LCD vs PDF + manual) |
+| 30 | Meter reverse connection | `Grid Boss Com failure` | same | lists "Meter reversed" (no bit given) | **conflict** (LCD vs Modbus PDF + 18kPV manual) |
 | 31 | DCV high | `Offgrid dcv high` | same | Off-grid dcv high | very high |
+
+**Re-rating pass (18kPV).** Under the new scale, a bit with no 18kPV manual entry can't be
+above medium, however well the LCD and the Modbus PDF agree. The alarm list (18kPV manual
+pp.71-72) has no entry for warning bits 5, 15, 16, 17, 18 or 20. I searched for "auto test",
+"revers", "trip by", "no AC", "iso"; the only hits were *Trip by GFCI high* / *Trip by dci high*
+(bits 21/22) and "Meter reversed" (bit 30). So those six drop from high to medium. The word
+itself rises to very high: the LCD Fault/Alarm status pages, the 18kPV manual's fault/alarm lists
+(the same pages, pictured and described, pp.69/71) and the Modbus PDF all mean the same 32-bit word.
 
 **18kPV vs 12000XP.** The bit meanings mostly agree. Differences on the 18kPV:
 - fault 2/3 are reserved (12000XP: `BatOnMosFail`, `CT Fail`);
@@ -313,15 +350,18 @@ both read from the LCD's own images):
 - warnings 10-14/19/24/30 are named differently.
 
 The 18kPV names settle the E017 question on the 12000XP side: bit 17 is
-`M8 Tx failure`, "DSP fails to receive data from M8". In the manual, M8 is the CPU whose grid samples are
+`M8 Tx failure`, "DSP fails to receive data from M8". In the 18kPV manual (p.70), M8 is the CPU whose grid samples are
 compared with the DSP's (bit 27), i.e. the redundant/safety CPU. That fits the
 repo's reading of E017 as the safety-link loss.
 
 ### Terminology / discrepancies
 
-- **Warning vs Alarm:** PDF `WarningCode` = HMI/manual `AlarmCode`.
+- **Warning vs Alarm:** Modbus PDF `WarningCode` = HMI/12000XP manual `AlarmCode` (= 18kPV LCD `AlarmCode`).
+- **Error vs fault:** the 12000XP manual glosses `FaultCode` as the inverter *error* code; same word.
 - **E017:** the repo treats E017 as the USART2 safety-CPU link loss (T08); the HMI labels bit 17 `ComLossMppt` (and bit 31 `MpptLossCom`). Unresolved — the label may be a vendor naming legacy; flagged, not corrected.
-- **Bits 2, 3, 28, 29** are *rsvd* in the PDF but named by the HMI (and 3/28/29 by the manual).
+- **Fault bits 2, 3, 28, 29** are *rsvd* in the Modbus PDF but named by the 12000XP HMI (and 3/28/29 by the 12000XP manual).
+- **12000XP warning-label conflicts:** bit 7 `EepromReadFail` vs 12000XP manual W007 *LCD communication fault*; bit 11 `Rsvd11` vs W011 *stack overflow*; bits 14 and 19 are HMI placeholders (`WarnCode14`, `WarnCode20`) where the 12000XP manual lists W014 *multi-master* and W019 *AC inconsistent in parallel*. The HMI label is what this image's code calls the bit; the manual may describe a different firmware. Unresolved.
+- **Placeholder naming:** `FaultCodeN` sits at bit N−1 (`FaultCode5` = bit 4, `FaultCode31` = bit 30), and so does `WarnCode20` (bit 19), but `WarnCode10`/`WarnCode14` sit at bits 10/14. That's cosmetic and comes from the table order, which the renders confirm.
 - **Bits 0/17 (faults) and 0-9 (warnings)** are ARM-local only: a relayed safety-CPU value in those positions is masked off.
 
 ## Test coverage

@@ -4,7 +4,7 @@
 
 | reg | name | unit | values |
 |---|---|---|---|
-| HR 90 | EPSVoltageSet | 1 V | 208 / 220 / 230 / 240 / 200 / 127 on the 12000XP (the PDF's 277 is rejected; see below) |
+| HR 90 | EPSVoltageSet | 1 V | 208 / 220 / 230 / 240 / 200 / 127 on the 12000XP (the Modbus PDF's 277 is rejected; see below) |
 | HR 91 | EPSFreqSet | 1 Hz | 50 / 60 |
 
 ## Side-effects of writing
@@ -21,8 +21,8 @@ USART3 ([`docs/08`](../../08-arm-dsp-config-protocol.md)).
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 90 | EPSVoltageSet | EPS (off-grid) output voltage set | V | 1 | 0 | yes | high (enum: conflict with PDF on the value list) | no | medium (firmware: u16 `0x2000895a`; accepts exactly 202, 208, 220, 230, 240; no LCD field) | HMI trace |
-| HR 91 | EPSFreqSet | EPS (off-grid) output frequency set | Hz | 1 | 0 | yes | very high | no | medium (firmware: byte `0x2000895d`; accepts 50 and 60; writing 60 also reloads the grid-protection defaults for 60 Hz; no LCD field) | HMI trace |
+| HR 90 | EPSVoltageSet | EPS (off-grid) output voltage set | V | 1 | 0 | yes | high (HMI `EPS Voltage Set` six options + 12000XP manual p.54; Modbus PDF value list differs, see discrepancies) | no | medium (firmware only: u16 `0x2000895a`; accepts exactly 202, 208, 220, 230, 240; no LCD field; 18kPV manual silent) | HMI trace |
+| HR 91 | EPSFreqSet | EPS (off-grid) output frequency set | Hz | 1 | 0 | yes | very high (HMI `EPS Frequency Set` 50/60 + 12000XP manual p.54 + Modbus PDF) | yes | very high (LCD Advanced `Grid Freq` 50/60 + 18kPV manual p.50 + Modbus PDF 50/60; writing 60 also reloads the 60 Hz grid-protection defaults) | HMI trace |
 
 Enum values for HR 90 (register value → 12000XP HMI text), **all six rendered**:
 `208` → `208/120 V`, `220` → `220/110 V`, `230` → `230/115 V`, `240` → `240/120 V`,
@@ -30,16 +30,16 @@ Enum values for HR 90 (register value → 12000XP HMI text), **all six rendered*
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| EPSVoltageSet (HR 90) | name | `EPSVoltageSet`, off-grid output voltage level (protocol p.19) | `EPS Voltage Set:` Settings › Application p1/4, row 1 | `EPS Voltage Set` (p.54, Fig 14.19, Application page 1/3); Monitor Center §16.2 (p.67, Fig 16.2) | very high |
+| EPSVoltageSet (HR 90) | name | `EPSVoltageSet`, off-grid output voltage level (Modbus PDF p.19) | `EPS Voltage Set:` Settings › Application p1/4, row 1 | `EPS Voltage Set` (12000XP manual p.54, Fig 14.19, Application page 1/3); Monitor Center §16.2 (12000XP manual p.67, Fig 16.2) | very high |
 |  | unit / scale | 1 V | register is the voltage in whole volts; HMI shows a fixed `NNN/NNN V` option string | V | very high |
-|  | values / enum | `230, 240, 277, 208` | six options, each rendered: 208/120, 220/110, 230/115, 240/120, 200/100, 127/220 V (table above) | six options: 120/240, 127/220 three-phase, 100/200 split-phase, 120/208, 110/220, 115/230 | **conflict** (PDF ↔ firmware): HMI and manual agree on the six-option list (**high**); PDF's `277` is not accepted and PDF omits 220/200/127 |
-|  | default | — | `220/110 V` (cold-boot config, HR 90 reads 220) | 110/220 (default as previously recorded from p.54) | high |
+|  | values / enum | `230, 240, 277, 208` | six options, each rendered: 208/120, 220/110, 230/115, 240/120, 200/100, 127/220 V (table above) | six options: 120/240, 127/220 three-phase, 100/200 split-phase, 120/208, 110/220, 115/230 | high: HMI (each value rendered) and the 12000XP manual agree on the six-option list. The Modbus PDF's list differs (`277` is refused by the firmware; 220/200/127 missing); the model's own sources settle it, so it's noted under discrepancies rather than rated conflict |
+|  | default | — | `220/110 V` (cold-boot config, HR 90 reads 220) | 110/220 underlined as default (12000XP manual p.54) | high |
 |  | write range | — | Modbus write accepts exactly {230, 240, 208, 220, 200, 127}, else exception 3; also rejected while status byte `0x2000d0e4+0xa0 == 2` (meaning of that state not identified) | — | medium (firmware only) |
-| EPSFreqSet (HR 91) | name | `EPSFreqSet`, off-grid output frequency (protocol p.19) | `EPS Frequency Set:` Settings › Application p1/4, row 2 | `EPS Frequency Set` 60Hz / 50Hz (p.54, Fig 14.19) | very high |
+| EPSFreqSet (HR 91) | name | `EPSFreqSet`, off-grid output frequency (Modbus PDF p.19) | `EPS Frequency Set:` Settings › Application p1/4, row 2 | `EPS Frequency Set` 60Hz / 50Hz (12000XP manual p.54, Fig 14.19) | very high |
 |  | unit / values | 1 Hz, `50, 60` | `50Hz` / `60Hz`, both rendered | 60Hz, 50Hz | very high |
-|  | default | — | `50Hz` on the cold-boot config (HR 91 reads 50) | 60Hz listed first (US-market manual) | conflict (cosmetic: image cold-boot default vs manual; a commissioned US unit is set to 60) |
+|  | default | — | `50Hz` on the cold-boot config (HR 91 reads 50) | 60Hz underlined as default (12000XP manual p.54; its own Fig 14.19 screenshot shows `50Hz`) | conflict (cosmetic: image cold-boot default vs 12000XP manual; a commissioned US unit is set to 60) |
 
 ### Trace evidence
 
@@ -52,14 +52,20 @@ Enum values for HR 90 (register value → 12000XP HMI text), **all six rendered*
 
 > Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 90 92 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
 
-- **HR 90** (u16 `0x2000895a`, default 230) accepts exactly **202, 208, 220, 230 and 240**; any other value gets an exception.
+- **HR 90** (u16 `0x2000895a`, default 230) accepts exactly **202, 208, 220, 230 and 240**; any other value gets an exception. No LCD variable reads `0x2000895a` (checked every VP of the `51xx` settings block with `tools/dwin_vp_trace.py --settings`). The Advanced page's `Grid type` dropdown (18kPV manual p.50: 240/120V or 220/208) is VP `5112`, which reads `0x200089a1`, not HR 90. The 18kPV manual has no EPS/off-grid output-voltage setting (searched: EPS voltage, output voltage, off-grid output, 202/208/230). So HR 90 stays **medium** (firmware only).
 - **HR 91** (byte `0x2000895d`, default 50) accepts **50 and 60**. Writing 60 does more than store it: the firmware rewrites the whole grid-protection table ([`HR025_062`](HR025_062-grid-protection.md#18kpv)) with 60 Hz values. The frequency trips become 57.50/61.50 Hz, the trip times 5, the derate points 60.25/62.00 Hz, and so on. HR 21 is rewritten too.
-- No LCD variable carries either register, so hop 3 isn't traced.
+- **HR 91 is LCD-traced** (found 2026-12; `trace18k.py` misses it because the VP is a transform, not a byte copy):
+  - hop 1: the HR bank serializer serves HR 91 from byte `0x2000895d` (raw, 50 or 60);
+  - hop 2: the settings filler `sub_08035600` writes VP `5113` = 1 when that byte is 60, else 0. Seeded with `tools/dwin_vp_trace.py`'s emulator: 50 → `0`, 60 → `1`, 0 → `0`, 1 → `0`;
+  - hop 3: VP `5113` is an icon variable on the Advanced page (p43-45, top right, toggle entry on p43), values 0-1 → icons 212 `50` / 213 `60`, next to the painted label `Grid Freq`.
+  - 18kPV manual p.50 (Advanced Settings): "Grid Frequency", 50Hz or 60Hz, set manually to 60 Hz when the loads are 60 Hz devices and there is no grid. The 18kPV manual p.50 figure shows the same `Grid Freq` dropdown.
+  - So name, values and unit agree across LCD, 18kPV manual and Modbus PDF (`EPSFreqSet`, 50/60): **very high**.
 
 ### Terminology / discrepancies
 
-- **HMI writes the pair larger-first** (`240/120 V`), the manual smaller-first (`120/240`); same option. The register value is the HMI's *first* number — L-L for split-phase options, but `127` (L-N) for the three-phase `127/220 V` option.
-- **PDF vs firmware value list** (conflict above): the 18kPV PDF lists `277`; the 12000XP rejects it. Downstream maps should use the six firmware/HMI values.
+- **HMI writes the pair larger-first** (`240/120 V`), the 12000XP manual smaller-first (`120/240`); same option. The register value is the HMI's *first* number — L-L for split-phase options, but `127` (L-N) for the three-phase `127/220 V` option.
+- **Modbus PDF vs firmware value list:** the Modbus PDF lists `277`; the 12000XP rejects it, and the HMI and 12000XP manual both give the six-value list. Downstream maps should use the six firmware/HMI values.
+- **18kPV wording:** the 18kPV LCD and manual call HR 91 `Grid Freq` / "Grid Frequency", the Modbus PDF `EPSFreqSet` (off-grid output frequency). Same setting: on the 18kPV it sets both the off-grid output frequency and, by reloading the grid-protection table, the rated grid frequency.
 - **DSP push encoding (resolved 2026-12):** the push byte is the config code itself. Capturing block 0 `0x1a` on the factory after each single HR 90 write gave `208→0, 220→1, 230→2, 240→3, 200→4, 127→5`. A write of 277 is rejected and leaves the default 220, so the byte reads `0x01`. That is where the earlier `277→1` in [block-00](../ARM-USART3-DSP/block-00-output-priority.md) came from; block-00 and our encoder (`dsp_eps_volt_sel`, `src/dsp/dsp_config.c`) are now corrected.
 
 ## Test coverage

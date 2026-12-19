@@ -40,19 +40,19 @@ ARM reads the battery directly, not via the DSP or safety CPU.
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 5 low byte | SOC | State of charge | % | 1 | 0 | yes | very high | yes | high (PDF + LCD `SOC/SOH`, first value, %) | HMI trace |
-| IR 5 high byte | SOH | State of health | % | 1 | 0 | yes | very high (lithium); medium otherwise — see detail | yes | high (PDF + LCD `SOC/SOH`, second value, %) | HMI trace |
+| IR 5 low byte | SOC | State of charge | % | 1 | 0 | yes | very high (HMI `SOC:` 1 % + 12000XP manual p.49 + Modbus PDF) | yes | very high (LCD `SOC/SOH` first value and home `%`, 0 dp + 18kPV manual p.47 home shows battery SOC, p.30 figure `75%` + Modbus PDF) | HMI trace |
+| IR 5 high byte | SOH | State of health | % | 1 | 0 | yes | very high (lithium: HMI `SOH:` + 12000XP manual p.49 + Modbus PDF); medium otherwise — see detail | no | medium (LCD `SOC/SOH` second value, % only; 18kPV manual silent) | HMI trace |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| SOC (IR 5 lo) | name | `SOC`, "battery capacity" (protocol p.8) | `SOC:` Data › Battery p1; overview area (4), the `NN%` before Vbat (lithium only) | `SOC` battery remaining power (p.49, Fig 14.7); overview area 4 lists SOC (p.44, Fig 14.2 / Table 14.1) | very high |
+| SOC (IR 5 lo) | name | `SOC`, "battery capacity" (Modbus PDF p.8) | `SOC:` Data › Battery p1; overview area (4), the `NN%` before Vbat (lithium only) | `SOC` battery remaining power (p.49, Fig 14.7); overview area 4 lists SOC (p.44, Fig 14.2 / Table 14.1) | very high |
 |  | unit / scale | %, 0-100 | 1 %, fmt 4, 0 dp (`87%`); overview `87%` / `100%` | % (Fig 14.2 example `70%`) | very high |
-| SOH (IR 5 hi) | name | `SOH`, state of health (protocol p.8) | `SOH:` Data › Battery p1 (not on the overview) | `SOH` battery health (p.49, Fig 14.7) | very high |
+| SOH (IR 5 hi) | name | `SOH`, state of health (Modbus PDF p.8) | `SOH:` Data › Battery p1 (not on the overview) | `SOH` battery health (p.49, Fig 14.7) | very high |
 |  | unit / scale | %, 0-100 | 1 %, fmt 4, 0 dp (`99%`) | % (`0%` in Fig 14.7) | very high |
 |  | RAM link | — | HMI reads `0x2000c53c`; IR reads the copy `0x2000d7b1` (proven copy, lithium branch only) | — | high (lithium); medium on lead-acid / no battery, where IR 5 hi is stale |
-| packing | byte order | SOC and SOH printed in the one reg-5 cell; byte order not stated | — | — | medium (firmware trace: getter `(SOH << 8) \| SOC`; PDF agrees on co-location only) |
+| packing | byte order | SOC and SOH printed in the one reg-5 cell; byte order not stated | — | — | medium (firmware trace: getter `(SOH << 8) \| SOC`, plus black-box CAN test; Modbus PDF agrees on co-location only; neither manual nor HMI shows the packing) |
 
 ### Trace evidence
 
@@ -71,9 +71,13 @@ ARM reads the battery directly, not via the DSP or safety CPU.
 
 The VP holds the two bytes swapped (VP hi = SOC), so a straight word copy would swap them on screen; the filler swaps.
 
+**Same-RAM proof:** `trace18k.py` seeds both bytes and reads IR 5 = VP `5012` byte-swapped; DGUS formats u8hi 3.0 `%` (SOC, p13 and home p8) and u8lo 3.0 `%` (SOH, p13 only). Raw 1 % → 0 dp % is proven through the LCD.
+
+**18kPV manual:** SOC is covered — the home page shows "battery SOC" (18kPV manual p.47), and the home-screen figure (p.30, *Parallel Information Display*) shows `75%` beside the battery icon, where LCD p8 places `5012` hi. With the Modbus PDF's `SOC` %, that is very high. **SOH** is not in the 18kPV manual (searched: SOH, health, state of health; it only appears on LCD Data › Battery p13), so it stays medium (LCD only) and untraced. The SOH RAM `0x200077cc` is a BMS-side byte; we have not traced its lead-acid behaviour on the 18kPV.
+
 ### Terminology / discrepancies
 
-- PDF calls SOC "battery capacity", the manual "battery remaining power"; both mean state of charge (the HMI just says `SOC`).
+- Modbus PDF calls SOC "battery capacity", the 12000XP manual "battery remaining power", the 18kPV manual "battery SOC"; all mean state of charge (the HMI/LCD just says `SOC`).
 - On lead-acid, SOC is the firmware's voltage-based estimate, not a BMS value; no document says so.
 
 ## Test coverage

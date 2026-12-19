@@ -2,16 +2,16 @@
 
 > **Dongle Modbus**, holding register (func `0x03`/`0x06`). Authoritative. See the [index](registers.md).
 
-| reg | name | unit | spec range | 07 boot | note |
+| reg | name | unit | Modbus PDF range | 07 boot | note |
 |---|---|---|---|---|---|
-| HR 170 | *(blank in the PDF)* | bits | — | 0 | served raw from the AutoTest/manual **relay-override word** `0x2000da6c` |
+| HR 170 | *(blank in the Modbus PDF)* | bits | — | 0 | served raw from the AutoTest/manual **relay-override word** `0x2000da6c` |
 | HR 171 | SOCCurve_BatVolt1 | 0.1 V | 400-600 | 0 | **not served** (constant 0) |
 | HR 172 | SOCCurve_BatVolt2 | 0.1 V | 400-600 | 0 | **not served** |
 | HR 173 | SOCCurve_SOC1 | % | 0-100 | 0 | **not served** |
 | HR 174 | SOCCurve_SOC2 | % | 0-100 | 0 | **not served** |
 | HR 175 | SOCCurve_InnerResistance | mΩ | 0-100 | 0 | **not served** |
 
-- **HR 170** has a row number but no name/unit in the protocol PDF. On the 12000XP
+- **HR 170** has a row number but no name/unit in the Modbus PDF. On the 12000XP
   the getter returns the 16-bit RAM word `0x2000da6c`, which the relay code uses as
   the **manual/AutoTest relay-command word** (bit 0 → PB3, bit 1 → PA12, bit 4 →
   PB2+PC6; honoured only while the manual flag `0x2000d0e4+0xa9` is set) — see
@@ -45,7 +45,7 @@ Write acceptance and bounds are not black-box tested.
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 170 | (unnamed) | relay-override command word | bits | 1 | 0 | no | medium (firmware trace only; PDF blank, no HMI/manual) | no | low (served from `0x20009888`; writes acknowledged and not stored in settings) | firmware trace |
+| HR 170 | (unnamed) | relay-override command word | bits | 1 | 0 | no | medium (firmware trace only; Modbus PDF row blank, no HMI field, 12000XP manual silent) | no | low (served from `0x20009888`; writes acknowledged and not stored in settings) | firmware trace |
 | HR 171 | SOCCurve_BatVolt1 | SOC curve battery voltage 1 | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 172 | SOCCurve_BatVolt2 | SOC curve battery voltage 2 | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 173 | SOCCurve_SOC1 | SOC curve SOC 1 | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
@@ -54,27 +54,28 @@ Write acceptance and bounds are not black-box tested.
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| HR 170 | name | row present, name/unit blank (protocol p.25) | none | not mentioned | medium (meaning from firmware: relay-command bits, docs/18) |
+| HR 170 | name | row present, name/unit blank (Modbus PDF p.25) | none | not mentioned (no relay-override or AutoTest setting) | medium (meaning from firmware: relay-command bits, docs/18) |
 |  | bits | — | — | — | medium: bit 0 PB3, bit 1 PA12, bit 4 PB2+PC6 (docs/18; pin→function names medium there) |
-| SOCCurve_* (HR 171-175) | name / unit | names + units as tabled above (protocol p.25) | none | not mentioned | low |
+| SOCCurve_* (HR 171-175) | name / unit | names + units as tabled above (Modbus PDF p.25) | none | not mentioned | low |
 
 ### Trace evidence
 
 - **Modbus end:** HR getter `sub_0801d48c` case 170 reads u16 `0x2000da6c` (bit-walk: each RAM bit 0-15 → same register bit). Cases 171-175 read no RAM.
 - **HMI end:** no Settings field-table entry (`0x200008d0`, 122 entries) has a drawer that touches `0x2000da6c`; `tools/ramxref.py 0x2000da6c` lists only relay/control and Modbus functions.
+- **Why HR 170 stays medium:** it has no rating signal (no HMI field, nothing in the 12000XP manual), and the Modbus PDF leaves the row blank. Its meaning rests on the firmware trace alone.
 
 ### 18kPV
 
 > Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 170 176 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
 
-- **HR 170:** served from `0x20009888`. Writes are acknowledged without a settings store; I didn't trace whether they drive relays the way they do on the 12000XP.
-- **HR 171-175:** read constant 0, and every write is refused.
+- **HR 170:** served from `0x20009888`. Writes are acknowledged without a settings store; I didn't trace whether they drive relays the way they do on the 12000XP. No LCD VP reads it, and the 18kPV manual has no such setting.
+- **HR 171-175:** read constant 0, and every write is refused. The 18kPV manual has no SOC-curve settings (its lead-acid settings on p.48 are absorb/float/derate voltages).
 
 ### Terminology / discrepancies
 
-- The PDF leaves HR 170 unnamed; downstream maps should call it something like `RelayOverrideCmd` and mark it **firmware-trace only**.
+- The Modbus PDF leaves HR 170 unnamed; downstream maps should call it something like `RelayOverrideCmd` and mark it **firmware-trace only**.
 
 ## Test coverage
 

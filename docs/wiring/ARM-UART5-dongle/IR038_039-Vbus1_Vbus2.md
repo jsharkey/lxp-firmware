@@ -21,16 +21,16 @@ register — [`IR120-VBusP`](IR120-VBusP.md).
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 38 | Vbus1 | DC bus 1 voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Vbus1`, 0.1 V) | HMI trace |
-| IR 39 | Vbus2 | DC bus 2 voltage | V | 0.1 | 1 | yes | very high | yes | high (PDF + LCD `Vbus2`, 0.1 V) | HMI trace |
+| IR 38 | Vbus1 | DC bus 1 voltage | V | 0.1 | 1 | yes | very high (HMI `Vbus1:` 0.1 V + 12000XP manual p.51 + Modbus PDF) | no | medium (LCD `Vbus1` 0.1 V only; 18kPV manual silent) | HMI trace |
+| IR 39 | Vbus2 | DC bus 2 voltage | V | 0.1 | 1 | yes | very high (HMI `Vbus2:` 0.1 V + 12000XP manual p.51 + Modbus PDF) | no | medium (LCD `Vbus2` 0.1 V only; 18kPV manual silent) | HMI trace |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| Vbus1 (IR 38) | name | `Vbus1`, Bus 1 voltage (protocol p.9) | `Vbus1:` Data › Other, row 5 left | `Vbus1` = BUS1 voltage (p.51, Fig 14.13) | very high |
+| Vbus1 (IR 38) | name | `Vbus1`, Bus 1 voltage (Modbus PDF p.9) | `Vbus1:` Data › Other, row 5 left | `Vbus1` = BUS1 voltage (12000XP manual p.51, Fig 14.13) | very high |
 |  | unit / scale | 0.1 V, 0-65535 | 0.1 V, 1 dp (`380.1V`, fmt 0) | V (no example value) | very high |
-| Vbus2 (IR 39) | name | `Vbus2`, Bus 2 voltage (protocol p.9) | `Vbus2:` Data › Other, row 5 right | `Vbus2` = BUS2 voltage (p.51, Fig 14.13) | very high |
+| Vbus2 (IR 39) | name | `Vbus2`, Bus 2 voltage (Modbus PDF p.9) | `Vbus2:` Data › Other, row 5 right | `Vbus2` = BUS2 voltage (12000XP manual p.51, Fig 14.13) | very high |
 |  | unit / scale | 0.1 V | 0.1 V, 1 dp (`390.2V`) | V | very high |
 
 ### Trace evidence
@@ -51,9 +51,16 @@ register — [`IR120-VBusP`](IR120-VBusP.md).
 The same RAM as IR 38 also fills `507B`, the second value of `VbusP/VbusN`. So on this build
 the LCD's Vbus1 and VbusN show the same source, at least in the flag state the emulator boots in.
 
+**18kPV rating: medium, untraced.** The LCD trace (hops 1-3, same RAM) gives the label and
+0.1 V, but the 18kPV manual has no Data › Other description: searched the text for
+`Vbus`, "bus voltage", "BUS1"; the only DC-bus mention is the *Vbus over range* fault in
+§12.4 (18kPV manual p.69), which names the fault, not this reading. Its figures show only the
+home screen (p.30, p.47) and the settings pages (pp.47-52), not Data › Other. The Modbus PDF
+agrees (`Vbus1`/`Vbus2`, 0.1 V, Modbus PDF p.9) but can't lift an LCD-only field above medium.
+
 ### Terminology / discrepancies
 
-- None of substance: all three sources use `Vbus1`/`Vbus2`. Which physical bus (e.g. the two DC-link capacitor banks or the two DC/DC stages) "1" and "2" denote is not stated by any source.
+- None of substance: the Modbus PDF, the 12000XP HMI/manual and the 18kPV LCD all use `Vbus1`/`Vbus2`. Which physical bus (e.g. the two DC-link capacitor banks or the two DC/DC stages) "1" and "2" denote is not stated by any source.
 
 ## Test coverage
 

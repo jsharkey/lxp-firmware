@@ -12,7 +12,7 @@
 | HR 97 | DelayTimeForOverFDerate | main period (0-1000) | over-frequency load-reduction delay (an active-power parameter, not reactive) |
 
 > **Correction:** this table used to give placeholder names with no units.
-> The names, units and ranges above are the protocol PDF's (p.19-20). **On
+> The names, units and ranges above are the Modbus PDF's (p.19-20). **On
 > ceaa-07xx none of HR 92-97 is served:** every one reads constant 0 (`reads=[]`).
 
 Reactive-power grid-support **curve parameters** — the voltage lock-in / lock-out
@@ -39,7 +39,7 @@ the selected `OutputStandard` (HR 16 Language / grid-code), a T19/T26 follow-on.
 > Calling them "persisted grid-code setpoints" and a "settings-defaults gap" is
 > unsupported for the 12000XP: there is nothing to persist. The link to
 > HR 16 / an `OutputStandard` above is also unsupported. HR 16 is `Language`
-> per the PDF, and no trace ties it to these registers.
+> per the Modbus PDF, and no trace ties it to these registers.
 
 ## Provenance & confidence
 
@@ -60,11 +60,11 @@ All six **read constant 0 on ceaa-07xx** (not served).
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| HR 92-93 | name / unit / range | `LockInGridVForPFCurve` 0.1 V 2300-3000; `LockOutGridVForPFCurve` 0.1 V 1500-3000 (protocol p.19) | no screen, no label string; no RAM to read | not mentioned (LCD §14, Monitor Center §16 pp.65-72) | low (constant 0 on ceaa-07xx) |
-| HR 94-95 | name / unit / range | `LockInPowerForQVCurve` / `LockOutPowerForQVCurve`, %, 0-100 (p.19-20) | — | not mentioned | low (constant 0) |
-| HR 96-97 | name / unit / range | `DelayTimeForQVCurve` 0-2000, `DelayTimeForOverFDerate` 0-1000, both in "main period" (p.20) | — | not mentioned | low (constant 0) |
+| HR 92-93 | name / unit / range | `LockInGridVForPFCurve` 0.1 V 2300-3000; `LockOutGridVForPFCurve` 0.1 V 1500-3000 (Modbus PDF p.19) | no screen, no label string; no RAM to read | not mentioned (12000XP manual LCD §14, Monitor Center §16 pp.65-72; searched: reactive, power factor, Q(V), lock-in; only the spec sheet's PF 0.99, 12000XP manual p.4) | low (constant 0 on ceaa-07xx) |
+| HR 94-95 | name / unit / range | `LockInPowerForQVCurve` / `LockOutPowerForQVCurve`, %, 0-100 (Modbus PDF p.19-20) | — | not mentioned | low (constant 0) |
+| HR 96-97 | name / unit / range | `DelayTimeForQVCurve` 0-2000, `DelayTimeForOverFDerate` 0-1000, both in "main period" (Modbus PDF p.20) | — | not mentioned | low (constant 0) |
 
 ### Trace evidence
 
@@ -76,12 +76,14 @@ All six **read constant 0 on ceaa-07xx** (not served).
 
 > Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 92 98 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
 
-HR 92-97 are stored in the settings struct (`0x20008984`-`0x2000898e`). The factory defaults are 2415, 2300, 20, 5, 0 and 0. Writes accept the ranges in the summary and refuse anything above. No LCD variable carries them.
+HR 92-97 are stored in the settings struct (`0x20008984`-`0x2000898e`). The factory defaults are 2415, 2300, 20, 5, 0 and 0. Writes accept the ranges in the summary and refuse anything above. No LCD variable carries them: none of the `51xx` settings VPs reads `0x20008984`-`0x2000898f` (`tools/dwin_vp_trace.py --settings`), and the Advanced page's grid-regulation block shows only the trip levels.
+
+They stay **medium** (firmware trace + Modbus PDF). The 18kPV manual has no setting for them (searched: power factor, reactive, Q(V), cos φ, lock-in, derate, delay). It only gives the reactive adjust range ±0.8 on the spec sheet (18kPV manual p.1) and describes frequency-watt in general terms (p.29).
 
 ### Terminology / discrepancies
 
 - HR 97 is an over-frequency **active-power** derate delay, not a reactive-curve parameter, despite this file's grouping.
-- "Main period" is undefined in the PDF.
+- "Main period" is undefined in the Modbus PDF.
 
 ## Test coverage
 

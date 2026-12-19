@@ -22,7 +22,7 @@ Modbus write of HR 0) loads the lead-acid default of **350 Ah** into HR 147.
 ## How the battery type is selected
 
 The **Battery Type** is bits 8-9 of the settings halfword at `0x2000c867`, which is
-served raw as **HR 0** (not in the protocol PDF): **0** = no battery, **1** =
+served raw as **HR 0** (not in the Modbus PDF): **0** = no battery, **1** =
 lead-acid, **2** = lithium (the bare-boot value `0x9ac0` is lithium, Lithium Type 6
 `Lux` in bits 10-14). Two routes set it, and both end in the same defaults loader:
 
@@ -40,7 +40,7 @@ Either route makes the same changes. HR 99 goes 57.4 → 56.4 V, HR 120's low by
 `0x90` → `0` (Discharge Control `Use SOC` → `Use Vol`) and HR 147 150 → 350 Ah.
 HR 100-102, 106-109, 144 and 148-151 do not change. This matches the manual's
 note that changing the battery type resets the other settings to their defaults
-(§16.1, p.66). The battery type gates other things too: HR 144 is writable only in
+(12000XP manual §16.1, p.66). The battery type gates other things too: HR 144 is writable only in
 lead-acid mode ([HR099_102](HR099_102-leadacid-charge.md)), IR 4 changes source
 ([IR004](IR004-Vbat.md)), and Data › Battery greys out the BMS-only rows
 ([IR081_106](IR081_106-BMS.md)).
@@ -62,19 +62,19 @@ Nothing else changes. No row anywhere shows HR 148, HR 150/151 or HR 106-109.
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 147 | Battery capacity | battery capacity (HMI: Lead-acid Capacity) | Ah | 1 | 0 | yes | very high (name); medium (unit: manual gives none) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 147 | Battery capacity | battery capacity (HMI: Lead-acid Capacity) | Ah | 1 | 0 | yes | very high (HMI `Lead-acid Capacity` Ah + 12000XP manual p.66, Fig 14.7 p.49 + Modbus PDF); range medium (firmware/HMI only) | no | low (not served: reads constant 0, writes refused) | HMI trace |
 | HR 148 | Battery nominal Voltage | battery nominal voltage | V | 0.1 | 1 | no | low | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| Battery capacity (HR 147) | name | "Battery capacity", for unmatched batteries (protocol p.23) | `Lead-acid Capacity:` Settings › Common p1/2, shown only when `Battery Type: Lead-Acid battery`. Traced both ways: the value edited there is what SET writes to HR 147's RAM, and Data › Battery p2 `BatCapacity` renders HR 147's RAM in lead-acid mode | "Lead-acid Capacity", total capacity of a lead-acid bank (portal §16.1, p.66); §14 (Fig 14.17, p.53) lists only the Battery Type options | very high |
-|  | unit / scale | Ah, 0-10000 | `Ah`, whole number on Common (`450Ah`); 1 dp on Data › Battery (`234.0Ah`) | no unit given | medium (PDF + HMI agree; manual silent) |
-|  | range | 0-10000 | Modbus write: **1-65535** (0 → exception 3; 10001 and 65535 accepted). HMI editor steps **50 Ah** per key press | — | conflict (PDF's 0 is refused, and its 10000 max is not enforced) |
+| Battery capacity (HR 147) | name | "Battery capacity", for unmatched batteries (Modbus PDF p.23) | `Lead-acid Capacity:` Settings › Common p1/2, shown only when `Battery Type: Lead-Acid battery`. Traced both ways: the value edited there is what SET writes to HR 147's RAM, and Data › Battery p2 `BatCapacity` renders HR 147's RAM in lead-acid mode | "Lead-acid Capacity", total capacity of a lead-acid bank (portal §16.1, 12000XP manual p.66); §14 (Fig 14.17, 12000XP manual p.53) lists only the Battery Type options | very high |
+|  | unit / scale | Ah, 0-10000 | `Ah`, whole number on Common (`450Ah`); 1 dp on Data › Battery (`234.0Ah`) | no unit in the text; its Data › Battery figure (12000XP manual p.49, Fig 14.7 p2) prints `BatCapacity: 0.0Ah`, the field that renders HR 147's RAM in lead-acid mode | very high (HMI Ah on both fields + 12000XP manual figure Ah + Modbus PDF Ah). Was medium ("manual gives none") |
+|  | range | 0-10000 | Modbus write: **1-65535** (0 → exception 3; 10001 and 65535 accepted). HMI editor steps **50 Ah** per key press | — | medium (firmware + HMI only; 12000XP manual silent). The Modbus PDF's 0 is refused and its 10000 max is not enforced: noted, not a conflict with the model's own sources |
 |  | default | — | lithium boot 150 (getter). Selecting lead-acid loads **350** (HMI or Modbus) | — | medium (firmware, black-box and HMI agree; documents silent) |
-| Battery nominal Voltage (HR 148) | name | "Battery nominal Voltage", for unmatched batteries (p.23) | no field with either battery type (lead-acid re-crawl, every Settings and Data page); no HMI code touches `0x2000c8ce` (only config load/save, getter, setter) | not mentioned | low |
-|  | unit / scale | 0.1 V, 400-590 | — (served raw; boot 480 = 48.0 V) | — | medium (factory write check enforces exactly 400-590 — black-box test + PDF agree; meaning still PDF-only) |
+| Battery nominal Voltage (HR 148) | name | "Battery nominal Voltage", for unmatched batteries (Modbus PDF p.23) | no field with either battery type (lead-acid re-crawl, every Settings and Data page); no HMI code touches `0x2000c8ce` (only config load/save, getter, setter) | not mentioned | low |
+|  | unit / scale | 0.1 V, 400-590 | — (served raw; boot 480 = 48.0 V) | — | medium (factory write check enforces exactly 400-590 — black-box test + Modbus PDF agree; meaning still Modbus-PDF-only) |
 
 ### Trace evidence
 
@@ -88,11 +88,11 @@ Nothing else changes. No row anywhere shows HR 148, HR 150/151 or HR 106-109.
 
 > Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 147 149 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
 
-HR 147/148 read constant 0 and every write is refused on FAAB-1Bxx. The LCD's `Bat capacity` field (Data › Battery) is BMS data; see [`IR081_106`](IR081_106-BMS.md#18kpv) IR 97.
+HR 147/148 read constant 0 and every write is refused on FAAB-1Bxx. The 18kPV LCD does have a `Lead capacity(Ah)` field on the Advanced page (18kPV manual p.50 text and figure), but it is served by another register: the HR bank serializer reads nothing for HR 147. The LCD's `Bat capacity` field (Data › Battery) is BMS data; see [`IR081_106`](IR081_106-BMS.md#18kpv) IR 97.
 
 ### Terminology / discrepancies
 
-- PDF "Battery capacity" vs HMI/manual "Lead-acid Capacity": the same setting. The 12000XP only exposes it for lead-acid packs.
+- Modbus PDF "Battery capacity" vs HMI/12000XP manual "Lead-acid Capacity": the same setting. The 12000XP only exposes it for lead-acid packs.
 - **Corrected:** this file said Data › Battery `BatCapacity` (IR 97) is always the BMS-reported capacity. That holds for lithium. In lead-acid mode the firmware fills it from HR 147.
 - HR 204 serves the same RAM as HR 147 on this image.
 

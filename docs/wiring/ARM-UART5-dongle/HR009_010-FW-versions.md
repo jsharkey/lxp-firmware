@@ -57,19 +57,19 @@ spec-aligned interpretation (`WARN_FW_VERSION_MISMATCH`, `inv/faults.h`), noted 
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 9 low | Slave Ver | Redundant-CPU FW version | — | 1 | 0 | no | low (constant 0 on ceaa-07xx) | no | medium (served from `0x20009b0b`; reads 0 in emulation, no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 9 high | Com Ver | Communication-CPU (ARM) FW version | — | 1 | 0 | no | medium | no | medium (a constant `0x1B` in this image, which matches the `1B` in the unit's displayed `FAAB-1B1C`; not traced to an LCD field) | firmware trace |
-| HR 10 low | Cntl Ver | Control-CPU (DSP) FW version | — | 1 | 0 (shown as 2 hex digits) | yes | high | yes | high (PDF + LCD Advanced › `Build version`: its last two chars are this byte as hex; the unit's `…1C` matches the xx1C DSP image) | HMI trace |
-| HR 10 high | FWVer | FW version code | — | 1 | 0 | no | low | no | low (high byte of u16 `0x20009a0a`; reads `0x01` in emulation; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 9 low | Slave Ver | Redundant-CPU FW version | — | 1 | 0 | no | low (not served: constant 0 on ceaa-07xx) | no | medium (firmware trace + Modbus PDF: served from `0x20009b0b`, reads 0 in emulation; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 9 high | Com Ver | Communication-CPU (ARM) FW version | — | 1 | 0 | no | medium (HMI `FW: ceaa-07xx` + 12000XP manual p.59 `FW:`, but the `07` digit and HR 9 high are separate build constants, not one RAM) | no | medium (LCD Device info › `Build version` chars 5-6 = `1B` + 18kPV manual p.52 `Build version` row; the LCD's `1B` and HR 9 high are separate `0x1B` constants, not one RAM) | firmware trace |
+| HR 10 low | Cntl Ver | Control-CPU (DSP) FW version | — | 1 | 0 (shown as 2 hex digits) | yes | high (HMI `FW:` last 2 chars + 12000XP manual p.59 `FW:`; the manual names only the whole string, so no Modbus PDF boost) | yes | high (LCD Device info › `Build version` last 2 chars = this byte as hex + 18kPV manual p.52 `Build version` row; the manual names only the whole string, so no Modbus PDF boost) | HMI trace |
+| HR 10 high | FWVer | FW version code | — | 1 | 0 | no | low (constant 1; Modbus PDF only) | no | low (high byte of u16 `0x20009a0a`, reads `0x01` in emulation; meaning from the Modbus PDF only; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| Slave Ver (HR 9 low) | name / value | `Slave Ver`, redundant CPU FW version, 0-255 (protocol p.13) | not shown | not mentioned | low — getter returns constant `0x0700`, low byte always 0 |
-| Com Ver (HR 9 high) | name / value | `Com Ver`, communication CPU FW version, 0-255 (p.13) | `FW: ceaa-07xx` — the `07` matches the constant 7, but the HMI digit is not RAM-linked to the register (both are build constants) | `FW:` "inverter firmware version" (p.59, Fig 14.29) | medium |
-| Cntl Ver (HR 10 low) | name / value | `Cntl Ver`, control CPU FW version, 0-255 (p.13) | last two characters of `FW: ceaa-07`**`xx`**, printed as 2 hex digits | `FW:` (p.59, Fig 14.29) — no per-CPU breakdown | high |
-| FWVer (HR 10 high) | name / value | `FWVer`, FW version code, 0-255 (p.13) | not shown | not mentioned | low — constant 1 |
+| Slave Ver (HR 9 low) | name / value | `Slave Ver`, redundant CPU FW version, 0-255 (Modbus PDF p.13) | not shown | not mentioned | low — getter returns constant `0x0700`, low byte always 0 |
+| Com Ver (HR 9 high) | name / value | `Com Ver`, communication CPU FW version, 0-255 (Modbus PDF p.13) | `FW: ceaa-07xx` — the `07` matches the constant 7, but the HMI digit is not RAM-linked to the register (both are build constants) | `FW:` "inverter firmware version" (p.59, Fig 14.29) | medium |
+| Cntl Ver (HR 10 low) | name / value | `Cntl Ver`, control CPU FW version, 0-255 (Modbus PDF p.13) | last two characters of `FW: ceaa-07`**`xx`**, printed as 2 hex digits | `FW:` (p.59, Fig 14.29) — no per-CPU breakdown | high |
+| FWVer (HR 10 high) | name / value | `FWVer`, FW version code, 0-255 (Modbus PDF p.13) | not shown | not mentioned | low — constant 1 |
 
 ### Trace evidence
 
@@ -84,15 +84,17 @@ spec-aligned interpretation (`WARN_FW_VERSION_MISMATCH`, `inv/faults.h`), noted 
 | reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
 |---|---|---|---|
 | HR 9 | lo: byte `0x20009b0b`; hi: constant `0x1B` | — | — |
-| HR 10 | u16 `0x20009a0a` (lo = control-CPU version) | `514E` low byte, as 2 hex ASCII chars | Advanced (p24, p32) `Build version`, the second 4-char text field (VP 514D-514E) |
+| HR 10 | u16 `0x20009a0a` (lo = control-CPU version) | `514E` low byte, as 2 hex ASCII chars | Device info (p24, p32) `Build version`, the second 4-char text field (VP 514D-514E) |
 
-- **The 8-char LCD version string:** VP `514B`-`514C` hold `FAAB` (from `0x20000044`). VP `514D` holds 2 hex chars made by a number-to-text routine (`0x0803a5xx`); in emulation they come out `86`, and their source wasn't traced. VP `514E` holds HR 10's low byte in hex (seed `0x1c` → `1C`, `0xa5c3` → `C3`).
-- **HR 9 hi reads `0x1B`** (boot `0x1B00`), which matches the `1B` in the display version `FAAB-1B1C`. The 12000XP's HR 9 hi isn't a fixed image constant in the same way.
+- **The 8-char LCD version string** (Device info › `Build version`, read as `FAAB-1B1C` on the maintainer's unit): VP `514B`-`514C` hold `FAAB` (from `0x20000044`). VP `514D` holds the 2 hex chars of an **immediate `0x1B`**: the settings filler does `movs r0,#0x1b; bl 0x0803a5d4` (number-to-hex text into `0x20009674`) at `0x08036448`, then copies the two chars into the VP. So the LCD's `1B` is a build constant, the same value HR 9 high serves, but a separate constant, as on the 12000XP. VP `514E` holds HR 10's low byte in hex (seed `0x1c` → `1C`, `0xa5c3` → `C3`). The separator between `FAAB` and `1B` is LCD-local text (VP `7003`).
+- **Emulator note:** an earlier run read VP `514D` as `86`. That is a harness artefact: plain runs of the filler under `arm_sim` yield `86`, while the same run with a code hook on `0x08036440`-`0x08036480` shows `r0 = 0x1b` at the call and yields `1B`. The static code is unambiguous.
+- **HR 9 hi reads `0x1B`** (boot `0x1B00`), the same value as the LCD's `1B`. Both are constants in this image, so the LCD and the register agree without sharing a RAM: rated **medium**, the same as the 12000XP's `07`.
+- **18kPV manual:** the Device-info figure (18kPV manual p.52) lists `Firmware version` and `Build version` rows among the read-only inverter information. It doesn't break either string into per-CPU parts, so it supports HR 10 low only as "part of the build version" (high, no Modbus PDF boost). Slave Ver and FWVer have no row: searched the 18kPV manual for version, firmware, build, slave, redundant.
 - Writes to HR 9/10 are acknowledged and not stored.
 
 ### Terminology / discrepancies
 
-- The manual's single "FW" string is the concatenation of model code, ARM version and DSP version; the PDF splits it per processor. The ARM part (`07`) comes from the image itself, which is why it is the `07` in `ceaa-07xx`.
+- The 12000XP manual's single "FW" string is the concatenation of model code, ARM version and DSP version; the Modbus PDF splits it per processor. The ARM part (`07`) comes from the image itself, which is why it is the `07` in `ceaa-07xx`.
 - The DSP byte is shown in **hex** (`0x34` → `34`), so a display of HR 10 low wanting HMI parity should format it as 2 hex digits.
 
 ## Test coverage

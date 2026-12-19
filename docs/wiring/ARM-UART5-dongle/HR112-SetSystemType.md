@@ -23,23 +23,23 @@ between inverters uses a CAN bus; a mismatch raises E008/E009/E010
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 112 | SetSystemType | Parallel system type | — (enum) | 1 | 0 | yes | very high (0/1/3); value 2 low | no | conflict (values: LCD `Role` 0 `2 x 208 master`, 1 `1 phase master`, 2 `Slave`, 3 `3 phase master`; PDF 0 = non-parallel; a write of 0 is refused, and 4 stores 0) | HMI trace |
+| HR 112 | SetSystemType | Parallel system type | — (enum) | 1 | 0 | yes | very high (HMI `Set System Type` 0/1/3 + 12000XP manual p.55 + Modbus PDF); value 2 low (Modbus PDF only) | yes | very high (LCD `Role` 1 `1 phase master`, 2 `Slave`, 3 `3 phase master` + 18kPV manual p.51, p.70, p.72 + Modbus PDF); value 0 high (LCD and 18kPV manual `2 x 208 master`; the Modbus PDF's 0 = non-parallel doesn't apply); a write of 0 is refused, and 4 stores 0 | HMI trace |
 
 Enum (register value → HMI text, all four rendered): `0` → `Not Parallel`, `1` → `Single phase`,
 `2` → `NULL` (placeholder; not a real option), `3` → `Three  phase` (two spaces in the factory string).
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| SetSystemType (HR 112) | name | `SetSystemType`, system type (protocol p.20-21) | `Set System Type:` Settings › Application p4/4 (Parallel Setting), row 1 | `Set System Type` (p.55, Fig 14.21, Application page 3/3); §16.2 (p.67) | very high |
+| SetSystemType (HR 112) | name | `SetSystemType`, system type (Modbus PDF p.20-21) | `Set System Type:` Settings › Application p4/4 (Parallel Setting), row 1 | `Set System Type` (12000XP manual p.55, Fig 14.21, Application page 3/3); §16.2 (12000XP manual p.67) | very high |
 |  | value 0 | no parallel (non-parallel system) | `Not Parallel` (rendered) | Not Parallel | very high |
 |  | value 1 | single-phase parallel (master) | `Single phase` (rendered) | Single Phase Parallel | very high |
-|  | value 2 | slave | `NULL` (rendered) — a filler entry in the option table | not listed | low (PDF only; Modbus write of 2 → exception 3) |
+|  | value 2 | slave | `NULL` (rendered) — a filler entry in the option table | not listed | low (Modbus PDF only; Modbus write of 2 → exception 3) |
 |  | value 3 | three-phase parallel (master) | `Three  phase` (rendered) | Three Phase Parallel | very high |
-|  | range | printed `0,1,2` but the text lists 3 as well | write accepts {0, 1, 3} | — | conflict (PDF range typo vs its own list; firmware: 0/1/3) |
+|  | range | printed `0,1,2` but the text lists 3 as well | write accepts {0, 1, 3} | three options: Not / Single Phase / Three Phase Parallel (12000XP manual p.55) | high (HMI + 12000XP manual give the same three values; the Modbus PDF's printed range `0,1,2` contradicts its own list, a typo noted below) |
 |  | default | — | `Not Parallel` (cold-boot, HR 112 reads 0) | Not Parallel | high |
-|  | write gating | — | no state check in the Modbus write path | only in standby or fault | medium (manual only; not enforced on the Modbus path in this image) |
+|  | write gating | — | no state check in the Modbus write path | only in standby or fault (12000XP manual p.55, p.67) | medium (12000XP manual only; not enforced on the Modbus path in this image) |
 
 ### Trace evidence
 
@@ -65,7 +65,17 @@ Enum (register value → HMI text, all four rendered): `0` → `Not Parallel`, `
 | 2 | Slave |
 | 3 | 3 phase master |
 
-There's no "non-parallel" option, which is what the PDF calls 0. On the 12000XP, 0 = not parallel and 2 is unwritable.
+There's no "non-parallel" option, which is what the Modbus PDF calls 0. On the 12000XP, 0 = not parallel and 2 is unwritable.
+
+**Proof of the LCD link:** VP `511A` = bits 4-5 of `0x200089e0`, VP `511B` (HR 113) = bits 0-1 (seeded with `tools/dwin_vp_trace.py`'s emulator: byte `0x10`/`0x20`/`0x30` → `511A` = 1/2/3, `511B` = 0; byte 1/2/3 → `511A` = 0, `511B` = 1/2/3). The HR bank serializer serves HR 112 from the same byte. Icons 372-375 read `2 x 208 master`, `1 phase master`, `Slave`, `3 phase master`.
+
+**18kPV manual agrees with the LCD on all four roles:**
+- 18kPV manual p.51 (Advanced Settings): `Role` picks Master or Slave, only one Master per system, default `1 phase master`;
+- 18kPV manual p.31 (parallel set-up): set one unit to "1 phase primary" and the others to "Slave";
+- 18kPV manual p.70 (fault table, Para master loss): a single-unit system should be set to "1 phase Master";
+- 18kPV manual p.72 (alarm table, Para phase loss): a "3-phase Master" needs ≥ 3 units, a "2x 208 Master" ≥ 2 units on grid L1/L2/L3.
+
+So value 1 is the single-unit and 1-phase-parallel master on the 18kPV, matching the Modbus PDF's "1-phase parallel (master)". Values 1-3 agree across LCD, 18kPV manual and Modbus PDF (**very high**). Value 0 is `2 x 208 master` on the LCD and in the 18kPV manual, not the Modbus PDF's "non-parallel". The model's own two sources agree, so it's **high**, and the Modbus PDF meaning is noted below.
 
 **Writes:** 1, 2 and 3 store as-is. 0 is refused. 4 is accepted and stores 0, because only the low two bits of the value are kept. So over the dongle the role 0 (`2 x 208 master`) can only be reached by writing 4. Recorded as [Q18](../../31-factory-quirks.md).
 
@@ -73,7 +83,8 @@ The same byte holds HR 113 in bits 0-1 and an LCD-only `Para status` field (Data
 
 ### Terminology / discrepancies
 
-- PDF "master/slave" wording has no HMI counterpart: the HMI offers only Not / Single phase / Three phase; the slave value 2 renders `NULL`.
+- **12000XP:** the Modbus PDF's "master/slave" wording has no HMI counterpart: the HMI offers only Not / Single phase / Three phase; the slave value 2 renders `NULL`.
+- **18kPV:** value 0 means `2 x 208 master` (LCD + 18kPV manual), not the Modbus PDF's non-parallel; there is no non-parallel value, and a single unit is set to 1. The Modbus PDF's range cell prints `0,1,2` though its list includes 3.
 - Side-effect to know downstream: writing HR 112 **also changes HR 110 bit 3 and HR 113**.
 
 ## Test coverage

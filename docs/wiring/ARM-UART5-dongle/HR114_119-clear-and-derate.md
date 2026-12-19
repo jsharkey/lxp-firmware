@@ -2,7 +2,7 @@
 
 > **Dongle Modbus**, holding register (func `0x03`/`0x06`). Authoritative. See the [index](registers.md). Spec-only (`idx`) group documented under T26.
 
-| reg | name (PDF) | unit | note |
+| reg | name (Modbus PDF) | unit | note |
 |---|---|---|---|
 | HR 114 | ClearFunction | — (1 = clear) | command: clear parallel fault code — **not served on 12000XP (reads 0)** |
 | HR 115 | OVFDerateStartPoint | 0.01 Hz | over-frequency derate start — **not served (reads 0)** |
@@ -36,24 +36,24 @@ serves a constant 0 for 114-118.
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 114 | ClearFunction | Clear parallel fault code (command) | — | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | no | medium (served from `0x20009af6`; only 1 is accepted, and it isn't stored: a one-shot clear command) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 115 | OVFDerateStartPoint | Over-frequency derate start | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | no | medium (firmware: u16 `0x2000894c`, default 5025 = 50.25 Hz, writes 5001-5199; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 116 | PtoUserStartdischg | Grid import level to start battery discharge | W | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (PDF + LCD discharge page `Discharge start power(W)`) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 118 | VbatStartDerating | Lead-acid discharge derate start voltage | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | high (PDF + LCD Debug › `Start derate Volt(V)`, 0.1 V; writes 400-529) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 119 | wCT_PowerOffset | CT power offset | W | 1 (int16 signed) | 0 | yes | very high (range: conflict) | no | medium (firmware: s16 `0x20008a3a`, default −400 W; writes accept any word; no LCD field) | HMI trace |
+| HR 114 | ClearFunction | Clear parallel fault code (command) | — | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | no | medium (firmware + Modbus PDF: served from `0x20009af6`; only 1 is accepted, and it isn't stored: a one-shot clear command; 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 115 | OVFDerateStartPoint | Over-frequency derate start | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | no | medium (firmware: u16 `0x2000894c`, default 5025 = 50.25 Hz, writes 5001-5199; no LCD field; 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 116 | PtoUserStartdischg | Grid import level to start battery discharge | W | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | very high (LCD `Discharge start power(W)` 1 W + 18kPV manual p.48 + Modbus PDF `PtoUserStartdischg`) | HMI trace |
+| HR 118 | VbatStartDerating | Lead-acid discharge derate start voltage | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | very high (LCD Charge › Lead-acid `Start derate Volt(V)` 0.1 V + 18kPV manual p.48 + Modbus PDF; writes 400-529) | HMI trace |
+| HR 119 | wCT_PowerOffset | CT power offset | W | 1 (int16 signed) | 0 | yes | very high (HMI `CT Power Offset` 1 W signed + 12000XP manual p.59 + Modbus PDF); range medium (HMI only) | no | medium (firmware: s16 `0x20008a3a`, default −400 W; writes accept any word; no LCD field; 18kPV manual silent) | HMI trace |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| ClearFunction (HR 114) | all | `ClearFunction`, 1 = clear parallel fault code (protocol p.21) | no field; getter `reads=[]` | not mentioned | low |
-| OVFDerateStartPoint (HR 115) | all | 0.01 Hz, 5000-5200 (p.21) | no field; getter `reads=[]` | not mentioned | low |
-| PtoUserStartdischg (HR 116) | all | 1 W, "50 W-" (p.21) | no field; getter `reads=[]` | not mentioned | low |
-| VbatStartDerating (HR 118) | all | 0.1 V, "> CutVoltForDischg + 2 V", lead-acid (p.21) | no field; getter `reads=[]` | not mentioned | low |
-| wCT_PowerOffset (HR 119) | name | `wCT_PowerOffset`, CT power compensation, PtoUser direction positive (p.21) | `CT Power Offset:` Settings › Other row 1 | `CT Power Offset` (p.59, Fig 14.27) | very high |
+| ClearFunction (HR 114) | all | `ClearFunction`, 1 = clear parallel fault code (Modbus PDF p.21) | no field; getter `reads=[]` | not mentioned | low |
+| OVFDerateStartPoint (HR 115) | all | 0.01 Hz, 5000-5200 (Modbus PDF p.21) | no field; getter `reads=[]` | not mentioned | low |
+| PtoUserStartdischg (HR 116) | all | 1 W, "50 W-" (Modbus PDF p.21) | no field; getter `reads=[]` | not mentioned | low |
+| VbatStartDerating (HR 118) | all | 0.1 V, "> CutVoltForDischg + 2 V", lead-acid (Modbus PDF p.21) | no field; getter `reads=[]` | not mentioned | low |
+| wCT_PowerOffset (HR 119) | name | `wCT_PowerOffset`, CT power compensation, PtoUser direction positive (Modbus PDF p.21) | `CT Power Offset:` Settings › Other row 1 | `CT Power Offset` (12000XP manual p.59, Fig 14.27) | very high |
 |  | unit / scale | 1 W, signed short | 1 W, signed (seed `0xffd3` = −45 → `-45W`) | W (`0W`) | very high |
-|  | range | ±1000 W | HMI editor `sub_08008182`: edits value+200 in 0..400 step **5** → −200..+200 W in 5 W steps; Modbus write (`sub_0801f596` @0x08020e5e): −199..+199 accepted | not stated | conflict (PDF ±1000 vs firmware ±200/±199; HMI and Modbus differ by the ±200 endpoints) |
-|  | default | — | unseeded HMI render `0W` | 0 W (p.59) | high — but `reg_ram_trace`'s boot snapshot read 20; unresolved which boot state is canonical |
+|  | range | ±1000 W | HMI editor `sub_08008182`: edits value+200 in 0..400 step **5** → −200..+200 W in 5 W steps; Modbus write (`sub_0801f596` @0x08020e5e): −199..+199 accepted | not stated (12000XP manual p.59) | medium (HMI editor only; 12000XP manual silent). The Modbus PDF's ±1000 differs from the firmware's ±200/±199 (HMI and Modbus differ by the ±200 endpoints): noted below, not a conflict with the model's own sources |
+|  | default | — | unseeded HMI render `0W` | 0 W (12000XP manual p.59) | high — but `reg_ram_trace`'s boot snapshot read 20; unresolved which boot state is canonical |
 
 ### Trace evidence
 
@@ -72,7 +72,7 @@ serves a constant 0 for 114-118.
 | HR 114 | `0x20009af6` | — | — |
 | HR 115 | u16 `0x2000894c` | — | — |
 | HR 116 | u16 `0x200089f8` | `513F` | discharge page (p22, p30) `Discharge start power(W)`, 5.0 |
-| HR 118 | u16 `0x200089fc` | `513E` | Debug (p26, p33) `Start derate Volt(V)`, 2.1 |
+| HR 118 | u16 `0x200089fc` | `513E` | Charge › Lead-acid block (p26, p33) `Start derate Volt(V)`, 2.1 |
 | HR 119 | s16 `0x20008a3a` | — | — |
 
 Writes, with the defaults loaded:
@@ -82,9 +82,15 @@ Writes, with the defaults loaded:
 - HR 118 accepts 400-529.
 - HR 119 accepts any word.
 
+**18kPV manual:**
+- HR 116: 18kPV manual p.48 (Discharge Setting) describes `Discharge start power(W)`: the battery starts discharging once grid import exceeds it, minimum 50. That matches the LCD field and the Modbus PDF's `PtoUserStartdischg` ("50 W-"), so **very high**. The firmware itself accepts any word.
+- HR 118: the 18kPV manual p.48 figure (Charge page) shows `Start derate Volt(V)` in the `Lead-acid` block, which is where the LCD page image (p26) has it. **Corrected:** this file used to place it on the Debug page; the field sits on Charge › Lead-acid (p26/p33). LCD + 18kPV manual + Modbus PDF: **very high**. The 18kPV manual has no text for it beyond "follow the battery maker's recommendation".
+- HR 114, 115, 119: no mention (searched: clear, parallel fault, derate, over-frequency, frequency-watt settings, CT offset/compensation). No `51xx` settings VP reads `0x20009af6`, `0x2000894c` or `0x20008a3a` (`tools/dwin_vp_trace.py --settings`). They stay **medium** (firmware + Modbus PDF).
+
 ### Terminology / discrepancies
 
-- PDF `wCT_PowerOffset` vs HMI/manual "CT Power Offset" — same field. PDF names the positive direction (PtoUser = import).
+- Modbus PDF `wCT_PowerOffset` vs HMI/12000XP manual "CT Power Offset" — same field. The Modbus PDF names the positive direction (PtoUser = import).
+- **HR 119 range:** Modbus PDF ±1000 W; 12000XP HMI −200..+200 W in 5 W steps, Modbus write −199..+199; 18kPV any word.
 - Fan slope / max-speed rows on the same Other tab are not part of these registers.
 
 ## Test coverage

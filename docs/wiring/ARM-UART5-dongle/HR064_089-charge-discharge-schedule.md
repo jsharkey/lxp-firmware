@@ -20,8 +20,8 @@ merely untraced. **Correction (2026-12 provenance pass):** HR 75 serves bits 16-
 `0x2000cdd4` (boot 101), which the HMI renders as Settings › Application p2
 `PVChg First Stop SOC` (the low half-word is HR 201 `PVChg First Stop Volt`; see
 [`HR199_255`](HR199_255-beyond-spec.md)). It is not the Charge p1 `System Charge
-SOC Limit` (that is HR 227). PV-charge-first is the PDF's charge-priority
-("ChgFirst") mode, so the PDF name fits; see Provenance below.
+SOC Limit` (that is HR 227). PV-charge-first is the Modbus PDF's charge-priority
+("ChgFirst") mode, so the Modbus PDF name fits; see Provenance below.
 
 ## Side-effects of writing
 
@@ -66,79 +66,81 @@ would settle it.
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| HR 64 | ChargePowerPercentCMD | charge power percent | % | 1 | 0 | no | low | no | medium (served, write range 0-100 matches PDF; no LCD field, manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 65 | DischgPowerPercentCMD | discharge power percent | % | 1 | 0 | no | low | no | medium (served, write range 0-100 matches PDF; no LCD field, manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 66 | ACChgPowerCMD | AC-charge power percent | % | 1 | 0 | no | low | yes | high (name: PDF + LCD `AC charge power(kW)` + manual p.47 agree; unit is **0.1 kW** on 18kPV, not the PDF's %, see 18kPV) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 67 | ACChgSOCLimit | AC-charge SOC limit (not served) | % | 1 | 0 | no | low | yes | very high (PDF + LCD `Stop AC charge SOC(%)` + manual p.47) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 68 lo | ACChgStartHour | AC charge P1 start hour | h | 1 | 0 | yes | very high | yes | very high (PDF + LCD Time 1-3 field + 18kPV manual p.47; LCD-upload round-trip proven) | HMI trace |
-| HR 68 hi | ACChgStartMinute | AC charge P1 start minute | min | 1 | 0 | yes | very high | yes | very high (PDF + LCD Time 1-3 field + 18kPV manual p.47; LCD-upload round-trip proven) | HMI trace |
-| HR 69 lo | ACChgEndHour | AC charge P1 end hour | h | 1 | 0 | no | medium | yes | very high (PDF + LCD Time 1-3 field + 18kPV manual p.47; LCD-upload round-trip proven) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 69 hi | ACChgEndMinute | AC charge P1 end minute | min | 1 | 0 | no | medium | yes | very high (PDF + LCD Time 1-3 field + 18kPV manual p.47; LCD-upload round-trip proven) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 70 lo | ACChgStartHour1 | AC charge P2 start hour | h | 1 | 0 | yes | very high | yes | very high (PDF + LCD Time 1-3 field + 18kPV manual p.47; LCD-upload round-trip proven) | HMI trace |
-| HR 70 hi | ACChgStartMinute1 | AC charge P2 start minute | min | 1 | 0 | yes | very high | yes | very high (PDF + LCD Time 1-3 field + 18kPV manual p.47; LCD-upload round-trip proven) | HMI trace |
-| HR 71 lo | ACChgEndHour1 | AC charge P2 end hour | h | 1 | 0 | no | medium | yes | very high (PDF + LCD Time 1-3 field + 18kPV manual p.47; LCD-upload round-trip proven) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 71 hi | ACChgEndMinute1 | AC charge P2 end minute | min | 1 | 0 | no | medium | yes | very high (PDF + LCD Time 1-3 field + 18kPV manual p.47; LCD-upload round-trip proven) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 72 lo | ACChgStartHour2 | AC charge P3 start hour | h | 1 | 0 | yes | very high | yes | very high (PDF + LCD Time 1-3 field + 18kPV manual p.47; LCD-upload round-trip proven) | HMI trace |
-| HR 72 hi | ACChgStartMinute2 | AC charge P3 start minute | min | 1 | 0 | yes | very high | yes | very high (PDF + LCD Time 1-3 field + 18kPV manual p.47; LCD-upload round-trip proven) | HMI trace |
-| HR 73 lo | ACChgEndHour2 | AC charge P3 end hour | h | 1 | 0 | no | medium | yes | very high (PDF + LCD Time 1-3 field + 18kPV manual p.47; LCD-upload round-trip proven) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 73 hi | ACChgEndMinute2 | AC charge P3 end minute | min | 1 | 0 | no | medium | yes | very high (PDF + LCD Time 1-3 field + 18kPV manual p.47; LCD-upload round-trip proven) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 74 | ChgFirstPowerCMD | charge-priority power percent (not served) | % | 1 | 0 | no | low | yes | high (name: PDF + LCD `Charge first power(kW)` + manual p.48 agree; unit **0.1 kW**, not %, see 18kPV) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 75 | ChgFirstSOCLimit | PV-charge-first stop SOC (HMI `PVChg First Stop SOC`); 101 = disabled | % | 1 | 0 | no | medium (HMI render + PDF name; manual silent) | yes | very high (PDF + LCD `Stop charge first SOC(%)` + manual p.48) | HMI trace |
-| HR 76-81 | ChgFirstStart/End{Hour,Minute}{,1,2} | charge-priority windows (not served) | h / min | 1 | 0 | no | low | yes | very high (PDF + LCD Time 1-3 field + 18kPV manual p.48; LCD-upload round-trip proven) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 82 | ForcedDischgPowerCMD | forced-discharge power percent (not served) | % | 1 | 0 | no | low | yes | high (name: PDF + LCD `Discharge power(kW)` + manual p.48/58 agree; unit **0.1 kW**, not %, see 18kPV) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 83 | ForcedDischgSOCLimit | forced-discharge SOC limit (not served) | % | 1 | 0 | no | low | yes | very high (PDF + LCD `Stop discharge SOC(%)` + manual p.48/58) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 84-89 | ForcedDischgStart/End{Hour,Minute}{,1,2} | forced-discharge windows (not served) | h / min | 1 | 0 | no | low | yes | very high (PDF + LCD Time 1-3 field + 18kPV manual p.48/58; LCD-upload round-trip proven) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 64 | ChargePowerPercentCMD | charge power percent | % | 1 | 0 | no | medium (black-box: served, write range 0-100 matches Modbus PDF; no HMI field, 12000XP manual silent) | no | medium (black-box: served, write range 0-100 matches Modbus PDF; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 65 | DischgPowerPercentCMD | discharge power percent | % | 1 | 0 | no | medium (black-box: served, write range 0-100 matches Modbus PDF; no HMI field, 12000XP manual silent) | no | medium (black-box: served, write range 0-100 matches Modbus PDF; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 66 | ACChgPowerCMD | AC-charge power (12000XP: %; 18kPV: 0.1 kW) | % | 1 | 0 | no | medium (black-box: served, write range 0-100 matches Modbus PDF; no HMI field, 12000XP manual silent) | yes | very high (LCD `AC charge power(kW)` 2.1 + 18kPV manual p.47 + Modbus PDF name; unit is **0.1 kW** on 18kPV, proven through the LCD, not the Modbus PDF's %, see 18kPV) | HMI trace |
+| HR 67 | ACChgSOCLimit | AC-charge SOC limit (not served on 12000XP) | % | 1 | 0 | no | low (not served) | yes | very high (LCD `Stop AC charge SOC(%)` + 18kPV manual p.47 + Modbus PDF) | HMI trace |
+| HR 68 lo | ACChgStartHour | AC charge P1 start hour | h | 1 | 0 | yes | very high (HMI `P1 Start:` + 12000XP manual p.56/p.68 + Modbus PDF) | yes | very high (LCD Time 1-3 field + 18kPV manual p.47 + Modbus PDF; LCD-upload round-trip proven) | HMI trace |
+| HR 68 hi | ACChgStartMinute | AC charge P1 start minute | min | 1 | 0 | yes | very high (HMI `P1 Start:` + 12000XP manual p.56/p.68 + Modbus PDF) | yes | very high (LCD Time 1-3 field + 18kPV manual p.47 + Modbus PDF; LCD-upload round-trip proven) | HMI trace |
+| HR 69 lo | ACChgEndHour | AC charge P1 end hour | h | 1 | 0 | yes | very high (HMI P1 `End:` rendered + 12000XP manual p.56/p.69 + Modbus PDF) | yes | very high (LCD Time 1-3 field + 18kPV manual p.47 + Modbus PDF; LCD-upload round-trip proven) | HMI trace |
+| HR 69 hi | ACChgEndMinute | AC charge P1 end minute | min | 1 | 0 | yes | very high (HMI P1 `End:` rendered + 12000XP manual p.56/p.69 + Modbus PDF) | yes | very high (LCD Time 1-3 field + 18kPV manual p.47 + Modbus PDF; LCD-upload round-trip proven) | HMI trace |
+| HR 70 lo | ACChgStartHour1 | AC charge P2 start hour | h | 1 | 0 | yes | very high (HMI `P2 Start:` + 12000XP manual p.56/p.68 + Modbus PDF) | yes | very high (LCD Time 1-3 field + 18kPV manual p.47 + Modbus PDF; LCD-upload round-trip proven) | HMI trace |
+| HR 70 hi | ACChgStartMinute1 | AC charge P2 start minute | min | 1 | 0 | yes | very high (HMI `P2 Start:` + 12000XP manual p.56/p.68 + Modbus PDF) | yes | very high (LCD Time 1-3 field + 18kPV manual p.47 + Modbus PDF; LCD-upload round-trip proven) | HMI trace |
+| HR 71 lo | ACChgEndHour1 | AC charge P2 end hour | h | 1 | 0 | yes | very high (HMI P2 `End:` rendered + 12000XP manual p.56/p.69 + Modbus PDF) | yes | very high (LCD Time 1-3 field + 18kPV manual p.47 + Modbus PDF; LCD-upload round-trip proven) | HMI trace |
+| HR 71 hi | ACChgEndMinute1 | AC charge P2 end minute | min | 1 | 0 | yes | very high (HMI P2 `End:` rendered + 12000XP manual p.56/p.69 + Modbus PDF) | yes | very high (LCD Time 1-3 field + 18kPV manual p.47 + Modbus PDF; LCD-upload round-trip proven) | HMI trace |
+| HR 72 lo | ACChgStartHour2 | AC charge P3 start hour | h | 1 | 0 | yes | very high (HMI `P3 Start:` + 12000XP manual p.56/p.68 + Modbus PDF) | yes | very high (LCD Time 1-3 field + 18kPV manual p.47 + Modbus PDF; LCD-upload round-trip proven) | HMI trace |
+| HR 72 hi | ACChgStartMinute2 | AC charge P3 start minute | min | 1 | 0 | yes | very high (HMI `P3 Start:` + 12000XP manual p.56/p.68 + Modbus PDF) | yes | very high (LCD Time 1-3 field + 18kPV manual p.47 + Modbus PDF; LCD-upload round-trip proven) | HMI trace |
+| HR 73 lo | ACChgEndHour2 | AC charge P3 end hour | h | 1 | 0 | yes | very high (HMI P3 `End:` rendered + 12000XP manual p.56/p.69 + Modbus PDF) | yes | very high (LCD Time 1-3 field + 18kPV manual p.47 + Modbus PDF; LCD-upload round-trip proven) | HMI trace |
+| HR 73 hi | ACChgEndMinute2 | AC charge P3 end minute | min | 1 | 0 | yes | very high (HMI P3 `End:` rendered + 12000XP manual p.56/p.69 + Modbus PDF) | yes | very high (LCD Time 1-3 field + 18kPV manual p.47 + Modbus PDF; LCD-upload round-trip proven) | HMI trace |
+| HR 74 | ChgFirstPowerCMD | charge-priority (PV charge first) power (not served on 12000XP; 18kPV: 0.1 kW) | % | 1 | 0 | no | low (not served) | yes | very high (LCD `Charge first power(kW)` 2.1 + 18kPV manual p.48/p.57 + Modbus PDF name; unit **0.1 kW**, proven through the LCD, not the Modbus PDF's %, see 18kPV) | HMI trace |
+| HR 75 | ChgFirstSOCLimit | PV-charge-first stop SOC (HMI `PVChg First Stop SOC`) | % | 1 | 0 | no | medium (HMI `PVChg First Stop SOC` rendered + Modbus PDF name; 12000XP manual silent) | yes | very high (LCD `Stop charge first SOC(%)` + 18kPV manual p.48/p.57 + Modbus PDF) | HMI trace |
+| HR 76-81 | ChgFirstStart/End{Hour,Minute}{,1,2} | charge-priority windows (not served on 12000XP) | h / min | 1 | 0 | no | low (not served) | yes | very high (LCD Time 1-3 field + 18kPV manual p.48/p.57 + Modbus PDF) | HMI trace |
+| HR 82 | ForcedDischgPowerCMD | forced-discharge power (not served on 12000XP; 18kPV: 0.1 kW) | % | 1 | 0 | no | low (not served) | yes | very high (LCD `Discharge power(kW)` 2.1 + 18kPV manual p.48/p.58/p.63 + Modbus PDF name; unit **0.1 kW**, proven through the LCD, not the Modbus PDF's %, see 18kPV) | HMI trace |
+| HR 83 | ForcedDischgSOCLimit | forced-discharge SOC limit (not served on 12000XP) | % | 1 | 0 | no | low (not served) | yes | very high (LCD `Stop discharge SOC(%)` + 18kPV manual p.48/p.58 + Modbus PDF) | HMI trace |
+| HR 84-89 | ForcedDischgStart/End{Hour,Minute}{,1,2} | forced-discharge windows (not served on 12000XP) | h / min | 1 | 0 | no | low (not served) | yes | very high (LCD Time 1-3 field + 18kPV manual p.48/p.58 + Modbus PDF; LCD-upload round-trip proven for the AC-charge set) | HMI trace |
 
-Packing for every window register (68-73, and per the PDF 76-81 / 84-89): **low byte = hour, high byte = minute** — render-proven on HR 68 (see below).
+Packing for every window register (68-73, 76-81, 84-89): **low byte = hour, high byte = minute**. Render-proven on the 12000XP for all six AC-charge windows HR 68-73 (see below), and LCD-traced on the 18kPV for all 18.
 
-### Per-source detail
+The `unit`/`scale` columns give the Modbus PDF's `%` for HR 66/74/82, which is the 12000XP behaviour (HR 66; 74/82 are not served there). On the 18kPV the same registers are **0.1 kW** (scale 0.1, unit kW, 1 decimal), proven through the LCD; see [18kPV](#18kpv).
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+### Per-source detail (12000XP)
+
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| ChargePowerPercentCMD / DischgPowerPercentCMD / ACChgPowerCMD (HR 64-66) | name | names as in the field column, % 0-100 (protocol p.18); 0.1 % twins at HR 138-140 (p.23) | no Settings field reads `0x2000cd5e/5f/60` (only config load, getter, setter) | not on the LCD (§14.7) nor in the portal list (§16.3, p.68) | low |
-|  | unit / range | %, 0-100 | — (served as raw bytes, boot 100) | — | low (factory write check accepts 0-100, rejects 101 — black-box, agrees with PDF) |
-| ACChgSOCLimit (HR 67) | all | %, 0-100 (p.18) | — | — | low: **reads constant 0 on ceaa-07xx** (`reads=[]`), writes rejected (exception 2) |
-| ACChgStart (HR 68) | name | `ACChgStartHour` + `ACChgStartMinute`, AC charge window 1 start (p.18) | `P1 Start:` under `AC Charge Time:`, Settings › Charge p2/4, shown when *AC Chg Based On* is a time mode (1, 4, 5) | "AC Chg Based On: According to time", three periods, 00:00-23:59 (p.56, Fig 14.23); "AC Charge Start Time (1-3)" in the portal list (p.68) | very high |
-|  | packing / unit | hour 0-23, minute 0-59 (two sub-fields of one register; byte order not stated) | seeded `0x0001` → `01:00`, `0x0501` → `01:05`: **low byte = hour, high byte = minute**, `HH:MM` | `HH:MM`, 00:00-23:59 | very high |
-| ACChgEnd (HR 69) | name | `ACChgEndHour/Minute` (p.18) | `End:` next to `P1 Start:` — editor `sub_08008b30` reads `0x2000c898` (= HR 69's RAM) with the same lo/hi split; **not rendered** (any non-zero End value makes the emulated draw blank — harness gap) | "AC Charge End Time (1-3)" (p.69); window end on p.56 | medium |
-|  | unit | hour / minute | `HH:MM` (static) | 00:00-23:59 | medium |
-| ACChgStart1 (HR 70) | name / unit | `ACChgStartHour1/Minute1` (p.18) | `P2 Start:` — seeded `0x0303` → `03:03` | period 2 (p.56) | very high |
-| ACChgEnd1 (HR 71) | name / unit | `ACChgEndHour1/Minute1` (p.18) | P2 `End:` — editor `sub_08008b90` reads `0x2000c89c`; not rendered (as HR 69) | period 2 end (p.56, p.69) | medium |
-| ACChgStart2 (HR 72) | name / unit | `ACChgStartHour2/Minute2` (p.18) | `P3 Start:` — seeded `0x0505` → `05:05` | period 3 (p.56) | very high |
-| ACChgEnd2 (HR 73) | name / unit | `ACChgEndHour2/Minute2` (p.18) | P3 `End:` — editor `sub_08008be4` reads `0x2000c8a0`; not rendered (as HR 69) | period 3 end (p.56, p.69) | medium |
-| ChgFirstPowerCMD (HR 74) | all | %, 0-100 (p.18) | — | not on the LCD | low: **reads constant 0 on ceaa-07xx**, writes rejected |
-| ChgFirstSOCLimit (HR 75) | name | charge-priority SOC limit, % 0-100 (p.18) | getter serves `(word@0x2000cdd4 >> 16) & 0xff`, boot **101**; its sibling low half-word (HR 201, boot 595) and the HMI editors `sub_08009b80/ba8` (volt, 40.0-59.5 V) and `sub_08009bd8/c04` (SOC, max 101) form a *System Charge Volt/SOC Limit* pair. The **Charge p1 field renders the other copy** (`0x2000cddc` = HR 228/227): seeding both, p1 showed the cddc values. The cdd4 word is rendered on **Application p2**: seeding `0x2000cdd4 = (88<<16)\|567` showed `PVChg First Stop Volt:56.7V`, `PVChg First Stop SOC: 88%` (hr-new render, see HR199_255) | p1 "System Charge SOC Limit" is not in the manual (older revision; listed only as 07-series feature #6 Quick Charge in docs/11) | **medium** (HMI + PDF agree; manual silent) |
-|  | range | 0-100 | editor max 101 | — | conflict: factory accepts 101 and rejects 0 (T24 sweep) — consistent with a 1-101 % SOC-limit byte, not the PDF's 0-100 |
-| ChgFirst windows (HR 76-81), ForcedDischg* (HR 82-89) | all | names/units as in the summary (p.18-19) | — | not on the LCD (the 12000XP has no charge-priority / forced-discharge menu) | low: **read constant 0 on ceaa-07xx**; writes rejected (82/83 exception 2) or not stored |
+| ChargePowerPercentCMD / DischgPowerPercentCMD / ACChgPowerCMD (HR 64-66) | name | names as in the field column, % 0-100 (Modbus PDF p.18); 0.1 % twins at HR 138-140 (Modbus PDF p.23) | no Settings field reads `0x2000cd5e/5f/60` (`tools/ramxref.py`: only config load, getter, setter) | not on the LCD (§14.7) nor in the portal list (§16.3, p.68); searched: power percent, charge power, discharge power, percent | medium (firmware trace / black-box + Modbus PDF only) |
+|  | unit / range | %, 0-100 | — (served as raw bytes, boot 100) | — | medium (factory write check accepts 0-100, rejects 101: black-box, agrees with the Modbus PDF) |
+| ACChgSOCLimit (HR 67) | all | %, 0-100 (Modbus PDF p.18) | — | — | low: **reads constant 0 on ceaa-07xx** (`reads=[]`), writes rejected (exception 2) |
+| ACChgStart (HR 68) | name | `ACChgStartHour` + `ACChgStartMinute`, AC charge window 1 start (Modbus PDF p.18) | `P1 Start:` under `AC Charge Time:`, Settings › Charge p2/4, shown when *AC Chg Based On* is a time mode (1, 4, 5) | "AC Chg Based On: According to time", three periods, 00:00-23:59 (12000XP manual p.56, Fig 14.23); "AC Charge Start Time (1-3)" in the portal list (12000XP manual p.68) | very high |
+|  | packing / unit | hour 0-23, minute 0-59 (two sub-fields of one register; byte order not stated) | seeded `0x0001` → `01:00`, `0x0501` → `01:05`, `0x0b01` → `01:11`: **low byte = hour, high byte = minute**, `HH:MM` | `HH:MM`, 00:00-23:59 | very high |
+| ACChgEnd (HR 69) | name / unit | `ACChgEndHour/Minute` (Modbus PDF p.18) | P1 `End:` next to `P1 Start:`, editor `sub_08008b30` (`0x2000c898`); seeded `0x0102` → `02:01`, `0x1617` → `23:22` | "AC Charge End Time (1-3)" (12000XP manual p.69); window end on p.56 | very high |
+| ACChgStart1 (HR 70) | name / unit | `ACChgStartHour1/Minute1` (Modbus PDF p.18) | `P2 Start:`; seeded `0x0303` → `03:03`, `0x2103` → `03:33` | period 2 (12000XP manual p.56, p.68) | very high |
+| ACChgEnd1 (HR 71) | name / unit | `ACChgEndHour1/Minute1` (Modbus PDF p.18) | P2 `End:`, editor `sub_08008b90` (`0x2000c89c`); seeded `0x2c0c` → `12:44` | period 2 end (12000XP manual p.56, p.69) | very high |
+| ACChgStart2 (HR 72) | name / unit | `ACChgStartHour2/Minute2` (Modbus PDF p.18) | `P3 Start:`; seeded `0x0505` → `05:05`, `0x3705` → `05:55` | period 3 (12000XP manual p.56, p.68) | very high |
+| ACChgEnd2 (HR 73) | name / unit | `ACChgEndHour2/Minute2` (Modbus PDF p.18) | P3 `End:`, editor `sub_08008be4` (`0x2000c8a0`); seeded `0x3b10` → `16:59` | period 3 end (12000XP manual p.56, p.69) | very high |
+| ChgFirstPowerCMD (HR 74) | all | %, 0-100 (Modbus PDF p.18) | — | not on the LCD | low: **reads constant 0 on ceaa-07xx**, writes rejected |
+| ChgFirstSOCLimit (HR 75) | name | charge-priority SOC limit, % 0-100 (Modbus PDF p.18) | getter serves `(word@0x2000cdd4 >> 16) & 0xff`, boot **101**. Rendered on **Settings › Application p2**: seeding `0x2000cdd4 = (88<<16)\|567` showed `PVChg First Stop Volt:56.7V`, `PVChg First Stop SOC: 88%` (hr-new render, see HR199_255). Its low half-word is HR 201. The editors `sub_08009b80/ba8` (volt, 40.0-59.5 V) and `sub_08009bd8/c04` (SOC, max 101) edit this word. The **Charge p1** `System Charge SOC Limit` field renders the *other* copy (`0x2000cddc` = HR 228/227): seeding both, p1 showed the cddc values | not in the 12000XP manual (searched: PVChg, PV charge first, charge first, charge priority, stop SOC; Application p2 in the manual lists only AC First, p.54, and the manual has no System Charge limits either: an older revision) | **medium** (HMI traced; 12000XP manual silent) |
+|  | range | 0-100 (Modbus PDF p.18) | editor max 101; seeded 101 → `101%`, 1 → `1%` (rendered as a plain percentage, no "disabled" text) | — | medium (HMI only). The factory accepts 101 and rejects 0 (T24 sweep), so the range is 1-101 %, not the Modbus PDF's 0-100. That is a range difference with the Modbus PDF only, noted below, not a conflict |
+| ChgFirst windows (HR 76-81), ForcedDischg* (HR 82-89) | all | names/units as in the summary (Modbus PDF p.18-19) | — | not on the LCD (the 12000XP has no charge-priority / forced-discharge menu) | low: **read constant 0 on ceaa-07xx**; writes rejected (82/83 exception 2) or not stored |
 
 #### Charge p2 layout per *AC Chg Based On* (HR 120 bits 1-3) — the selector for these windows
 
-| value | HMI option text (rendered) | manual option (p.55) | PDF (HR 120 `ACChargeType`, p.21) | sub-fields drawn (rendered) |
+| value | HMI option text (rendered) | 12000XP manual option (p.55) | Modbus PDF (HR 120 `ACChargeType`, p.21) | sub-fields drawn (rendered) |
 |---|---|---|---|---|
 | 0 | `Disable` | Disable (default) | 0 disable | AC Charge Battery Current only |
 | 1 | `According to time` | According to Time | 1 according to time | + `AC Charge Time:` P1-P3 Start/End (HR 68-73) |
 | 2 | `According to Bat Volt` | According to Bat Voltage | 2 according to voltage | + `AC Charge Battery Voltage:` Start/End (HR 158/159) |
-| 3 | not rendered (emulated draw went blank twice) | According to Bat SOC | 3 according to SOC | (manual: SOC Start/End, HR 160/161) |
+| 3 | `According to Bat SOC` | According to Bat SOC | 3 according to SOC | + `AC Charge Battery SOC :` Start/End (HR 160/161) |
 | 4 | `Battery Volt and Time` | Battery Volt and Time | **absent** | P1-P3 windows + Voltage Start/End |
 | 5 | `Battery SOC  and Time` | Battery SOC and Time | **absent** | P1-P3 windows + `AC Charge Battery SOC :` Start/End |
 | 6+ | `-` (out of table) | — | — | windows only |
 
-Rating of the enum: values 0, 1, 2, 4, 5 **very high/high** (rendered text = manual list; 4/5 are 12000XP extensions not in the PDF's 0-3), value 3 **medium** (PDF + manual, render not obtained). This belongs to [HR120-SysEnable](HR120-SysEnable.md); recorded here because it gates the windows. Sub-field ⇄ register links proven in the same renders: `AC Charge Battery Current` = HR 168 (`0x2000c8ec`, 0.1 A RAM, shown whole A: 456 → `45A`), Voltage Start/End = HR 158/159 (`0x2000c8ee/f0`: 451/553 → `45.1V`/`55.3V`), SOC Start/End = HR 160/161 (`0x2000c8f2/f3`: 17/93 → `17%`/`93%`) — see [HR158_161](HR158_161-ACChg-V-SOC-thresholds.md).
+Rating of the enum: values 0-3 **very high** (rendered text = 12000XP manual list = Modbus PDF), values 4/5 **high** (rendered text = 12000XP manual list; 12000XP extensions the Modbus PDF's 0-3 lacks). Value 3 was medium until the 2026-12 re-rating pass rendered it (seed `0x2000c88f = 0x96`). This belongs to [HR120-SysEnable](HR120-SysEnable.md); recorded here because it gates the windows. Sub-field ⇄ register links proven in the same renders: `AC Charge Battery Current` = HR 168 (`0x2000c8ec`, 0.1 A RAM, shown whole A: 456 → `45A`), Voltage Start/End = HR 158/159 (`0x2000c8ee/f0`: 451/553 → `45.1V`/`55.3V`), SOC Start/End = HR 160/161 (`0x2000c8f2/f3`: 17/93 → `17%`/`93%`, in both mode 3 and mode 5) — see [HR158_161](HR158_161-ACChg-V-SOC-thresholds.md).
 
 ### Trace evidence
 
-- **Modbus end:** holding getter `sub_0801d48c` — HR 64/65/66 → bytes `0x2000cd5e/5f/60` (raw); HR 68-73 → half-words `0x2000c896…c8a0` (settings `+0x3a…+0x44`, raw); HR 75 → `ldr [0x2000cd5c+0x78]; lsr #16; and #0xff`; HR 67, 74, 76-89 → no RAM read (constant 0).
+- **Modbus end:** holding getter `sub_0801d48c` (`tools/reg_ram_trace.py hr 63 90`): HR 64/65/66 → bytes `0x2000cd5e/5f/60` (raw); HR 68-73 → half-words `0x2000c896…c8a0` (settings `+0x3a…+0x44`, raw); HR 75 → `ldr [0x2000cd5c+0x78]; lsr #16; and #0xff`; HR 67, 74, 76-89 → no RAM read (constant 0).
 - **HMI end:** per-field editors `sub_08008b04` (P1 Start, `0x2000c896`), `sub_08008b30` (P1 End, `c898`), `sub_08008b60` (P2 Start, `c89a`), `sub_08008b90` (P2 End, `c89c`), `sub_08008bb8` (P3 Start, `c89e`), `sub_08008be4` (P3 End, `c8a0`) each split the half-word into `uxtb` (first argument = hour) and `>> 8` (minute). No HMI code touches `0x2000cd5e-60`.
-- **Render checks** (seed → Settings › Charge p2/4, keys `PA11,PC9,PA11,PA8,PA8,PA11,PA8`): HR 120 = `0x92` + HR 68 = `0x0001` → `P1 Start: 01:00`; `0x0501` → `01:05`; HR 70 = `0x0303` → `P2 Start: 03:03`; HR 72 = `0x0505` → `P3 Start: 05:05`. HR 120 = `0x90|(m<<1)` for m = 0…6 gives the option texts in the table above. Charge p1: seeding `0x2000cdd4 = 0x4d021f` (HR 75 = 77) and `0x2000cddc = 0x580209` showed `System Charge Volt Limit: 52.1V`, `SOC Limit: 88%` — the cddc copy, not HR 75's.
-- **Harness gap:** any non-zero value in an *End* half-word (HR 69/71/73), or several non-zero windows together, and mode 3, blank the emulated screen; the Gen Charge Time page draws `23:59` fine, so this is an emulation artefact, not factory behaviour.
+- **Render checks** (seed → Settings › Charge p2/4, keys `PA11,PC9,PA11,PA8,PA8,PA11,PA8`): HR 120 (`0x2000c88f`) = `0x92` + HR 68 = `0x0001` → `P1 Start: 01:00`; `0x0501` → `01:05`; HR 70 = `0x0303` → `P2 Start: 03:03`; HR 72 = `0x0505` → `P3 Start: 05:05`. **2026-12 re-rating pass:** HR 69 alone = `0x0102` → `End: 02:01`; then all six at once, HR 68-73 = `0x0b01 0x1617 0x2103 0x2c0c 0x3705 0x3b10` → `P1 Start: 01:11 End: 23:22`, `P2 Start: 03:33 End: 12:44`, `P3 Start: 05:55 End: 16:59`. HR 120 = `0x90|(m<<1)` for m = 0…6 gives the option texts in the table above (m = 3 rendered in the same pass). Charge p1: seeding `0x2000cdd4 = 0x4d021f` (HR 75 = 77) and `0x2000cddc = 0x580209` showed `System Charge Volt Limit: 52.1V`, `SOC Limit: 88%`, the cddc copy, not HR 75's. Application p2 (keys `PA11,PC9,PA11,PA8,PA11,PA8`): `0x2000cdd4 = (101<<16)|595` → `PVChg First Stop SOC:101%`; `(1<<16)|595` → `1%`.
+- **Harness gap (closed):** earlier passes found that a non-zero *End* half-word, several non-zero windows together, or mode 3 blanked the emulated screen. With the current `tools/arm_sim.py` all of those render (above), so HR 69/71/73 and mode 3 are now render-proven.
 
 ### 18kPV
 
 > Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Method:
 > [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence),
-> [`docs/49`](../../49-18kpv-dwin-hmi.md). Manual: *EG4 18kPV-12LV* user manual,
-> printed p.47 (AC charge), p.48 (Charge first (PV), Discharge setting), p.58
-> (forced discharge power / stop SOC).
+> [`docs/49`](../../49-18kpv-dwin-hmi.md). Trace: `python3 tools/trace18k.py hr 63 90 --writes`.
+> 18kPV manual: printed p.47 (LCD Charge settings: AC charge), p.48 (Charge first (PV), Discharge
+> setting incl. Forced discharge), p.54/56 (AC charge working mode), p.57 (PV Charge Priority
+> working mode), p.58 (Forced discharge working mode), p.63 (Discharge power example).
 
 **Unlike the 12000XP, the 18kPV serves all 26 registers**, and the LCD
 edits all three features: AC charge, charge-first (PV), and forced discharge.
@@ -148,7 +150,8 @@ edits all three features: AC charge, charge-first (PV), and forced discharge.
 | 64 / 65 | `0x20008908` / `0x20008909` (byte) | — | not on the LCD | — |
 | 66 | `0x2000890a` | `511E` hi | p21 *Charge* › `AC charge power(kW)` | 2.1 digits |
 | 67 | `0x2000890b` | `511E` lo | p21 › `Stop AC charge SOC(%)` | 3.0 |
-| 68-73 | `0x2000890c…0x20008917` (lo/hi pairs) | `511F`-`5124` (hi = hour, lo = minute) | p21 › `Time 1-3` start/end | 2.0 + 2.0 |
+| 68 / 69 | `0x2000890c…0x2000890f` (lo/hi pairs) | `511F` / `5120` (hi = hour, lo = minute) | p21 › `Time 1` start/end | 2.0 + 2.0 |
+| 70-73 | `0x2000895e…0x20008965` (lo/hi pairs) | `5121`-`5124` | p21 › `Time 2-3` start/end | 2.0 + 2.0 |
 | 74 | `0x20008966` | `5126` hi | p26 *Charge first(PV)* › `Charge first power(kW)` (enable toggle `5125`) | 2.1 |
 | 75 | `0x20008967` | `5126` lo | p26 › `Stop charge first SOC(%)` | 3.0 |
 | 76-81 | `0x20008968…0x20008973` | `5127`-`512C` | p26 › `Time 1-3` | 2.0 + 2.0 |
@@ -156,9 +159,29 @@ edits all three features: AC charge, charge-first (PV), and forced discharge.
 | 83 | `0x20008975` | `5135` lo | p22 › `Stop discharge SOC(%)` | 3.0 |
 | 84-89 | `0x20008976…0x20008981` | `5136`-`513B` | p22 › `Time 1-3` | 2.0 + 2.0 |
 
-A VP word's **high byte is the lower RAM address**. So for a window VP, hi =
+(Correction, 2026-12 re-rating pass: HR 70-73 live at `0x2000895e-65`, not
+contiguous with HR 68/69 as an earlier version of this table said; `trace18k.py`
+proves the same-RAM link for each.) A VP word's **high byte is the lower RAM address**. So for a window VP, hi =
 the register's low byte = hour. That's the same packing as the 12000XP: **low byte = hour,
 high byte = minute**.
+
+#### Per-source detail (18kPV)
+
+| field | attribute | Modbus PDF | 18kPV LCD (traced) | 18kPV manual | rating |
+|---|---|---|---|---|---|
+| HR 64 / 65 | name / range | charge / discharge power percent, % 0-100 (Modbus PDF p.18) | no VP reads `0x20008908/09`; writes 0-100 accepted, 101 refused | silent (searched: power percent, charge power, discharge power, percent: only the kW settings below) | medium (black-box + Modbus PDF) |
+| HR 66 | name | `ACChgPowerCMD` (Modbus PDF p.18) | p21 `AC charge power(kW)` | "AC charge power (kW)", limits grid charging power (p.47); "AC Charge Power(kW)" (p.54, p.56) | very high |
+|  | unit / decimals | %, 0-100 (Modbus PDF p.18) | 2.1 digits, `kW`: raw 120 shows `12.0` | kW | very high (0.1 kW proven through the LCD, below; the Modbus PDF's % is a unit difference only) |
+| HR 67 | name / unit | `ACChgSOCLimit`, % (Modbus PDF p.18) | p21 `Stop AC charge SOC(%)`, 3.0 | "Stop AC Charge SOC (%)", grid-charge target SOC (p.47); Start/Stop AC charge SOC (p.56) | very high |
+| HR 68-73 | name / packing | AC charge windows 1-3, hour/minute (Modbus PDF p.18) | p21 `Time 1-3`, 2.0 + 2.0; upload round-trip proven (below) | up to three AC charge time periods (p.47); T1/T2/T3 start and end (p.56) | very high |
+| HR 74 | name | `ChgFirstPowerCMD` (Modbus PDF p.18) | p26 `Charge first power(kW)` | "PV Charge Priority power (kW)", limits PV charge power (p.48); "PV Charge Power(kW)" (p.57) | very high |
+|  | unit / decimals | %, 0-100 (Modbus PDF p.18) | 2.1 digits, `kW` | kW | very high (as HR 66) |
+| HR 75 | name / unit | `ChgFirstSOCLimit`, % (Modbus PDF p.18) | p26 `Stop charge first SOC(%)`, 3.0 | "Stop PV Charge Priority SOC(%)" (p.48); "PV Charge Priority Stop SOC (%)" (p.57) | very high |
+| HR 76-81 | name / packing | charge-first windows 1-3 (Modbus PDF p.18) | p26 `Time 1-3`, 2.0 + 2.0 | up to three PV-charge time periods (p.48); T1/T2/T3 (p.57) | very high |
+| HR 82 | name | `ForcedDischgPowerCMD` (Modbus PDF p.18) | p22 `Discharge power(kW)` | forced discharge at "Discharge power (kW)" (p.48); "Forced Discharge Power(kW)" (p.58); "Discharge power (kW)" (p.63) | very high |
+|  | unit / decimals | %, 0-100 (Modbus PDF p.18) | 2.1 digits, `kW` | kW | very high (as HR 66) |
+| HR 83 | name / unit | `ForcedDischgSOCLimit`, % (Modbus PDF p.19) | p22 `Stop discharge SOC(%)`, 3.0 | discharge until the "Stop discharge" value (p.48); "Stop Discharge SOC (%)" (p.58) | very high |
+| HR 84-89 | name / packing | forced-discharge windows 1-3 (Modbus PDF p.19) | p22 `Time 1-3`, 2.0 + 2.0 | the programmed period (p.48); T1/T2/T3 start and stop times (p.58) | very high |
 
 **LCD → ARM (settings path, proven by emulation).** A touch entry
 (`13_*.bin`, decoded by `tools/dgus.py touch`) uploads its VP with a DWIN `0x83`
@@ -180,32 +203,39 @@ sets the config-dirty flag `0x20009a1c`.
 | 74, 82 | ≤ u32 `[0x200098bc]` / 1000 (written by `sub_08017d54`) | cap + 1 |
 | windows | hour ≤ 23 and minute ≤ 59 | hour ≥ 24 or minute ≥ 60 |
 
-HR 75 is a model difference. The 12000XP accepts 101 (its *disabled* sentinel, T24) and rejects 0. The 18kPV accepts 0-100 and **refuses 101**, which matches the PDF.
+HR 75 is a model difference. The 12000XP accepts 101 (T24) and rejects 0. The 18kPV accepts 0-100 and **refuses 101**, which matches the Modbus PDF.
 
 The caps are derived at boot by the settings sanitizer `sub_08017d54` from the
 model code, the top 3 bits of HR 0 (settings byte `0x200088ec`). The cold
 emulator doesn't reach it, so `tools/trace18k.py` sets the model code and runs
 the sanitizer itself. With model 6 (12.0 kW: the only code that matches the
-manual's 12000 W rated output), `trace18k.py hr 64 90 --writes` gives
+18kPV manual's 12000 W rated output), `trace18k.py hr 64 90 --writes` gives
 HR 66/74/82 `0..120`, HR 67 `6..100`, and the windows `lo ≤ 23, hi ≤ 59`. With model 0 (5.0 kW) HR 66 is `0..50`.
 
-**Unit of HR 66 / 74 / 82: 0.1 kW, not %.** The LCD shows the same byte as `kW`
-with one decimal, the manual names it "power (kW)", and the write cap is
-the rated power in 0.1 kW. After a write the firmware converts it to percent of rated with
+**Unit of HR 66 / 74 / 82: 0.1 kW, not %.** Proven end to end through the LCD:
+the register's byte is the same RAM as the VP byte (`trace18k.py` seeds the RAM
+and compares), and the LCD displays and enters that byte as 2.1 digits next to a
+`(kW)` label, so raw 120 shows `12.0` kW. The write cap is the rated power in
+0.1 kW (120 = 12.0 kW on model 6), and the 18kPV manual names each setting in kW.
+After a write the firmware converts it to percent of rated with
 `sub_080364f8` (code 6: `(v·100 + 60) / 120`; 50 → 42 %, 120 → 100 %) and stores
-the result at `0x20000070` / `71` / `72` for the control path. The PDF's "%"
-describes that internal value, not the register. This is a resolved PDF
-discrepancy for the 18kPV, not an open conflict.
+the result at `0x20000070` / `71` / `72` for the control path. The Modbus PDF's "%"
+describes that internal value, not the register. Under the rating rules this is a
+unit difference with the Modbus PDF only, proven through the rendering, so it is
+noted here and does not block very high. (Unlike IR 7-9, where the LCD's kW
+reading of a W register is implausible, 12.0 kW here matches the rated power.)
 
 Rated power by model code (top 3 bits of HR 0 = byte `0x200088ec`; `sub_08017d54`, emulated for every code), 0.1 kW: 0→50, 1→76,
 2→80, 3→114, 4→100, 5→96, 6→120, 7→70.
 
 ### Terminology / discrepancies
 
-- PDF `ACChgStart/End…` vs HMI `P1/P2/P3 Start/End` under `AC Charge Time:` vs manual "time period 1-3" — PDF index 0/1/2 suffix (none, `1`, `2`) = HMI P1/P2/P3.
-- HMI `According to Bat Volt` vs manual "According to Bat Voltage"; HMI `Battery SOC  and Time` (double space) vs manual "Battery SOC and Time".
-- **HR 75:** PDF `ChgFirstSOCLimit` (charge-priority SOC limit, 0-100) vs HMI `PVChg First Stop SOC` (Application p2, editor max 101 = disabled sentinel). Same meaning, different wording and range; not in the manual (older revision). Not the Charge p1 `System Charge SOC Limit` (HR 227).
-- Manual §14.7 (p.55) still shows `Lead-Acid Floating Voltage` on Charge p1 and no System Charge limits, page count "x / 3" — the factory 07 image has 4 Charge pages; the manual predates it.
+- Modbus PDF `ACChgStart/End…` vs 12000XP HMI `P1/P2/P3 Start/End` under `AC Charge Time:` vs 12000XP manual "time period 1-3" vs 18kPV LCD `Time 1-3` and 18kPV manual "T1/T2/T3". Modbus PDF index suffix (none, `1`, `2`) = P1/P2/P3 = T1/T2/T3.
+- 12000XP HMI `According to Bat Volt` vs 12000XP manual "According to Bat Voltage"; HMI `Battery SOC  and Time` (double space) vs manual "Battery SOC and Time".
+- **HR 75 (12000XP):** Modbus PDF `ChgFirstSOCLimit` (charge-priority SOC limit, 0-100) vs HMI `PVChg First Stop SOC` (Application p2, editor max 101, renders `101%`). Same meaning, different wording; range 1-101 vs the Modbus PDF's 0-100 is a difference with the Modbus PDF only. Not in the 12000XP manual (older revision). Not the Charge p1 `System Charge SOC Limit` (HR 227).
+- **HR 66/74/82 (18kPV):** Modbus PDF unit % vs LCD and 18kPV manual kW (0.1 kW register). Resolved through the LCD, above. Names: Modbus PDF `ChgFirst…` vs LCD `Charge first` vs 18kPV manual "PV Charge Priority"; Modbus PDF `ForcedDischg…` vs LCD `Forced discharge` / `Discharge power(kW)` vs 18kPV manual "Forced Discharge Power(kW)".
+- **HR 67 (18kPV):** writes accepted 6-100 (lower bound from a boot-clamped setting), vs the Modbus PDF's 0-100. A range difference with the Modbus PDF only.
+- 12000XP manual §14.7 (p.55) still shows `Lead-Acid Floating Voltage` on Charge p1 and no System Charge limits, page count "x / 3"; the factory 07 image has 4 Charge pages; the manual predates it.
 
 ## Test coverage
 

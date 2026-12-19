@@ -1,7 +1,7 @@
 # IR 521-598 — undocumented extended input block (inventory)
 
 > **Dongle Modbus**, input registers (func `0x04`, read-only). Authoritative.
-> See the [index](registers.md). **Not in the protocol PDF** (its input table ends at
+> See the [index](registers.md). **Not in the Modbus PDF** (its input table ends at
 > IR 152, p.12). Found in the provenance pass by extending the getter sweep
 > (`tools/reg_ram_trace.py ir 200 5000`): the ceaa-07xx IR getter `sub_0801deec`
 > serves a dense block **IR 521-598** (IR 236-520 and 599-4999 read constant 0).
@@ -47,25 +47,25 @@ its §2 "parsed but not mapped" list predates this sweep and is stale for these 
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (12000XP); FAAB-1Bxx (18kPV, see [18kPV](#18kpv)).
 
 ### Summary (for downstream register maps)
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 554 | VbusN | negative BUS voltage | V | 0.1 | 1 | yes | high | no | low (not served: the 18kPV refuses IR 500-4999 with an exception) | HMI trace (table-traced) |
-| IR 582 | ExitReason1 | engineering exit reason 1 | — | 1 | 0 | yes | high | no | low (not served: exception; the exit reasons are at IR 21/22 on the 18kPV) | HMI trace (table-traced) |
-| IR 568-576 | — | UART4 meter raw values | — | — | — | no | low | no | low (not served: exception) | firmware trace |
-| all other IR 521-598 | — | see table above | — | — | — | no | low | no | low (not served: exception) | firmware trace |
+| IR 554 | VbusN | negative BUS voltage | V | 0.1 | 1 | yes | high (HMI `VbusN` 0.1 V rendered + 12000XP manual p.51; Modbus PDF silent) | no | low (not served: the 18kPV refuses IR 500-4999 with an exception) | HMI trace |
+| IR 582 | ExitReason1 | engineering exit reason 1 (HMI shows it as hex) | — | 1 | 0 | yes | high (HMI `ExitReason1` rendered + 12000XP manual p.51; Modbus PDF silent) | no | low (not served: exception; the exit reasons are at IR 21/22 on the 18kPV) | HMI trace |
+| IR 568-576 | — | UART4 meter raw values | — | — | — | no | low (firmware trace only; no document, no screen) | no | low (not served: exception) | firmware trace |
+| all other IR 521-598 | — | see table above | — | — | — | no | low (firmware trace only; no document, no screen) | no | low (not served: exception) | firmware trace |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| VbusN (IR 554) | name | — | `VbusN:` Data › Other (row after VbusP), source `0x2000ce70` | `VbusN` negative voltage of the BUS (p.51, Other tab) | high (HMI table-traced, not rendered here; manual agrees) |
-|  | unit / scale | — | fmt 0 = 0.1 V, register raw | V | high |
-| ExitReason1 (IR 582) | name | — | `ExitReason1:` Data › Other, source `0x2000bb68` | engineering debug value (p.51) | high (table-traced) |
-|  | unit / scale | — | fmt 9, plain integer | — | high |
+| VbusN (IR 554) | name | — | `VbusN:` Data › Other (row after VbusP), source `0x2000ce70` | `VbusN` negative voltage of the BUS (12000XP manual p.51, Other tab, Fig 14.13) | high (HMI rendered + 12000XP manual) |
+|  | unit / scale | — | fmt 0 = 0.1 V, 1 dp, register raw (rendered `110.4V` from 1104) | V | high |
+| ExitReason1 (IR 582) | name | — | `ExitReason1:` Data › Other, source `0x2000bb68` | engineering debug value, blank unless there is an issue (12000XP manual p.51) | high (HMI rendered + 12000XP manual) |
+|  | unit / scale | — | rendered as 32-bit hex `XXXX XXXX` (seed 4321 → `0000 10E1`), although `hmi_data_trace.py` decodes the row as fmt 9 (integer); register raw u16 | — (a code, no unit) | high (raw code; display it as hex to match the HMI) |
 | everything else | name / unit | — | no Data row reads these RAM addresses | — | low (RAM source and transform proven; meaning not) |
 
 ### Trace evidence
@@ -74,21 +74,21 @@ its §2 "parsed but not mapped" list predates this sweep and is stale for these 
   table (raw = probe `0x1234 → 0x1234`; ÷10 = `→ 0x01d2`; u32 split = low word at the
   first register, high at the second).
 - **HMI end:** `tools/hmi_data_trace.py` — `VbusN:` src `0x2000ce70/2`,
-  `ExitReason1:` src `0x2000bb68/2`. Not rendered in this pass (Data › Other is
-  covered by its own file owner's renders).
+  `ExitReason1:` src `0x2000bb68/2`.
+- **Render check (this pass, 07 image):** `tools/hmi_trace.py shot --keys PA11,PA8,PA11,PA11,PA8,PA8,PA8,PA8,PA8,PA8 --seed 0x2000ce70=1104 --seed 0x2000bb68=4321 --seed 0x2000bb6a=765 --reseed` → Data › Other shows `VbusN: 110.4V`, `ExitReason1: 0000 10E1`, `ExitReason2: 0000 02FD`. So the HMI prints the exit reasons in hex (4321 = `0x10E1`, 765 = `0x2FD`), which corrects the "fmt 9, plain integer" read of the static table. The register values for the same seeds follow from the getter's raw copy; they were not read back over the dongle in the same run.
 - **Reach:** the func-`0x04` reply builder `sub_0801ef68` sends every address outside
   5000-5126 to the getter; whether the dongle path accepts a start address ≥ 521 was
   **not black-box tested**.
 
 ### 18kPV
 
-> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py None`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: the 18kPV func-04 handler `sub_0801c5a8`, emulated; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
 
 The 18kPV func-04 handler serves only IR 0-499 and 5000-5126. A read that starts in 500-4999 gets an exception reply (emulated through `sub_0801c5a8`), so this whole block is absent. The 18kPV shows VbusN on its LCD (Data › Other `VbusP/VbusN`, VP `507B`), and serves the exit reasons at IR 21/22.
 
 ### Terminology / discrepancies
 
-- None of these registers is in the PDF or the manual's register material; treat all
+- None of these registers is in the Modbus PDF or the 12000XP manual's register material; treat all
   but IR 554 / IR 582 as internal diagnostics. Several (IR 525-556, 579-588) are
   most likely the safety CPU's own power/energy raws that `docs/33` called "not
   served".

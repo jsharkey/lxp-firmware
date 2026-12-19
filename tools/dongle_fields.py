@@ -83,6 +83,8 @@ def render(rows):
         "Column meanings, the confidence scale and what *traced* means are defined in",
         "[`provenance.md`](provenance.md). Firmware: ceaa-07xx (12000XP) and",
         "FAAB-1Bxx (18kPV); `—` in an 18kPV column = not yet assessed on 18kPV.",
+        "Ratings rest on each model's own Manual PDF and HMI/LCD; the Modbus PDF",
+        "only lifts a high to a very high.",
         "",
         f"{len(rows)} fields. 12000XP: {traced} traced (an HMI attribute backed by a",
         "firmware trace and rated high or very high).",
@@ -98,6 +100,9 @@ def render(rows):
 
 
 def main():
+    if any(a in ("-h", "--help") for a in sys.argv[1:]):
+        print(__doc__)
+        sys.exit(0)
     rows, errors = collect()
     for e in errors:
         print("error:", e, file=sys.stderr)

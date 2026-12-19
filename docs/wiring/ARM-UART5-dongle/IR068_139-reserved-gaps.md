@@ -1,8 +1,8 @@
-# IR 68, 76, 78-80, 114-119, 139 — registers the PDF leaves blank
+# IR 68, 76, 78-80, 114-119, 139 — registers the Modbus PDF leaves blank
 
 > **Dongle Modbus**, input registers (func `0x04`, read-only). Authoritative.
-> See the [index](registers.md). These rows are **blank (no name) in the protocol
-> PDF** (p.10, p.11, p.12); the 12000XP factory getter nevertheless serves real RAM
+> See the [index](registers.md). These rows are **blank (no name) in the Modbus
+> PDF** (Modbus PDF p.10, p.11, p.12); the 12000XP factory getter nevertheless serves real RAM
 > for most of them. New file from the provenance pass.
 
 | reg | name (ours) | unit | served on ceaa-07xx | note |
@@ -24,7 +24,7 @@
   (`"XX"`) in our harness, like HR 2-6.
 - **IR 80** is a packed word in the BMS/CAN struct (`0x2000d70c + 0x1a`, beside
   IR 96 `BatParallelNum` and IR 98 `BatCurrent_BMS`). `fn_FreedWON` (`0x080359dc`)
-  rebuilds it whenever HR 0 (`0x2000c867`, not in the PDF) changes. Our reading of
+  rebuilds it whenever HR 0 (`0x2000c867`, not in the Modbus PDF) changes. Our reading of
   HR 0 bits 8-9 / 10-14 as **Battery Type / Lithium Type** is a hypothesis: the
   harness default HR 0 = `0x9ac0` gives 2 / 6, and 6 is `Lux` in the 24-entry
   Lithium Type list ([`docs/34`](../../34-multi-battery-can.md) §2c). Not rendered.
@@ -54,26 +54,26 @@ them (except the SN, Settings › Basic).
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 68 | (blank in PDF) | UART4 peripheral status bits | — | — | — | no | low | no | low (served from `0x20009824`; no LCD field) | firmware trace |
-| IR 76 | (blank in PDF) | internal status bits | — | — | — | no | low | no | low (served from `0x20009828`; no LCD field) | firmware trace |
-| IR 78 | (blank in PDF) | not served (constant 0) | — | — | — | no | low | no | low (served from `0x2000982c`, `0x20009b3f`; no LCD field) | firmware trace |
-| IR 79 | (blank in PDF) | BMS pack-group count (low byte) + valid (bit 8) | — | 1 | 0 | no | low | no | low (served from `0x2000005b`, `0x200096e4`; no LCD field) | firmware trace |
-| IR 80 | (blank in PDF) | battery type / lithium brand echo (packed) | — | — | — | no | low | no | low (served from `0x200088ed`, `0x20007767`, `0x20007768`, `0x20007769` …; no LCD field) | firmware trace |
-| IR 114 | (blank in PDF) | not served (constant 0) | — | — | — | no | low | no | low (served from `0x200098c0`; no LCD field) | firmware trace |
-| IR 115-119 | (blank in PDF) | SN[0..9] mirror of HR 2-6 | ASCII | — | — | no | medium | yes | high (SN ASCII: LCD `SN:` status bar and Settings `Serial number` text, 10 chars, from the same RAM as HR 2-6) | firmware trace (same RAM as HR 2-6) |
-| IR 139 | (blank in PDF) | not served (constant 0) | — | — | — | no | low | no | low (served from `0x2000983c`; no LCD field) | firmware trace |
+| IR 68 | (blank in Modbus PDF) | UART4 peripheral status bits | — | — | — | no | low | no | low (served from `0x20009824`; no LCD field) | firmware trace |
+| IR 76 | (blank in Modbus PDF) | internal status bits | — | — | — | no | low | no | low (served from `0x20009828`; no LCD field) | firmware trace |
+| IR 78 | (blank in Modbus PDF) | not served (constant 0) | — | — | — | no | low | no | low (served from `0x2000982c`, `0x20009b3f`; no LCD field) | firmware trace |
+| IR 79 | (blank in Modbus PDF) | BMS pack-group count (low byte) + valid (bit 8) | — | 1 | 0 | no | low | no | low (served from `0x2000005b`, `0x200096e4`; no LCD field) | firmware trace |
+| IR 80 | (blank in Modbus PDF) | battery type / lithium brand echo (packed) | — | — | — | no | low | no | low (served from `0x200088ed`, `0x20007767`, `0x20007768`, `0x20007769` …; no LCD field) | firmware trace |
+| IR 114 | (blank in Modbus PDF) | not served (constant 0) | — | — | — | no | low | no | low (served from `0x200098c0`; no LCD field) | firmware trace |
+| IR 115-119 | (blank in Modbus PDF) | SN[0..9] mirror of HR 2-6 | ASCII | — | — | yes | high (HMI `SN:` Settings › Basic, rendered from the same RAM + 12000XP manual p.59; Modbus PDF blank) | yes | high (LCD `SN:` status bar and Device Info `Serial number`, 10 chars, same RAM as HR 2-6 + 18kPV manual p.52 figure; Modbus PDF blank) | HMI trace |
+| IR 139 | (blank in Modbus PDF) | not served (constant 0) | — | — | — | no | low | no | low (served from `0x2000983c`; no LCD field) | firmware trace |
 
 ### Per-source detail
 
-| field | attribute | protocol PDF | factory HMI (traced) | 12000XP manual | rating |
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| IR 68 | name / meaning | blank row (p.10) | no Data row | — | low (firmware-only; bit 0 = UART4 frame OK) |
-| IR 76 | name / meaning | blank row (p.10) | no Data row | — | low |
-| IR 78, 114, 139 | served? | blank rows (p.10, p.11, p.12) | — | — | low — reads constant 0 on ceaa-07xx (`reads=[]`) |
-| IR 79 | name / packing | blank (p.10) | no Data row | — | low (firmware: `(n÷4)+1` low byte, bit 8 flag) |
-| IR 80 | name / packing | blank (p.10; the extracted text skips "80") | no Data row | Battery Type / Lithium Type are settings (Settings › Common), not shown as a value | low (packing is firmware-proven; the Battery-Type/Lithium-Type meaning of HR 0 bits is unproven) |
-| IR 115-119 | name | blank rows (p.11) | SN is shown on Settings › Basic (from the same RAM as HR 2-6 — not rendered here) | serial number on the label/Basic page | medium (same RAM and packing as HR 2-6, whose meaning the PDF gives on p.13) |
-|  | encoding | — | — | — | medium: 2 ASCII bytes per register, low byte first, as HR 2-6 |
+| IR 68 | name / meaning | blank row (Modbus PDF p.10) | no Data row | — | low (firmware-only; bit 0 = UART4 frame OK) |
+| IR 76 | name / meaning | blank row (Modbus PDF p.10) | no Data row | — | low |
+| IR 78, 114, 139 | served? | blank rows (Modbus PDF p.10, p.11, p.12) | — | — | low — reads constant 0 on ceaa-07xx (`reads=[]`) |
+| IR 79 | name / packing | blank (Modbus PDF p.10) | no Data row | — | low (firmware: `(n÷4)+1` low byte, bit 8 flag) |
+| IR 80 | name / packing | blank (Modbus PDF p.10; the extracted text skips "80") | no Data row | Battery Type / Lithium Type are settings (Settings › Common in the 12000XP manual), not shown as a value | low (packing is firmware-proven; the Battery-Type/Lithium-Type meaning of HR 0 bits is unproven) |
+| IR 115-119 | name | blank rows (Modbus PDF p.11) | `SN:` Settings › Basic, **rendered** from the same bytes the getter serves (below) | `SN:` inverter serial number, Basic tab (12000XP manual p.59, Fig 14.29) | high (HMI + 12000XP manual; the Modbus PDF leaves these rows blank and names the SN only at HR 2-6, Modbus PDF p.13). Was medium |
+|  | encoding | — | the 10 rendered characters are the 10 bytes IR 115-119 serve, in order | — | high: 2 ASCII bytes per register, low byte first, as HR 2-6 (seed-and-read proven, below) |
 
 ### Trace evidence
 
@@ -86,14 +86,17 @@ them (except the SN, Settings › Basic).
   bit 10.
 - **IR 79 writer:** `sub_08022bc8` `0x08022c5e-0x08022c96`: if `[0x2000db28] < 4` low
   byte = 1, else `([0x2000db28] >> 2) + 1`; then `|= 0x100`.
-- No render, no black-box test for any of these.
+- **IR 115-119 render + read (re-rating pass):** seeded `0x2000c85d..c866 = "AB12345678"`. Settings › Basic (keys `PA11,PC9,PA11,PC9`) showed `SN: AB12345678`, and the IR getter, called with the same seed, returned IR 115-119 = `0x4241 0x3231 0x3433 0x3635 0x3837` (`AB`, `12`, `34`, `56`, `78`, low byte first).
+- No render or black-box test for the others (IR 68, 76, 79, 80). None appears on a Data row (`tools/hmi_data_trace.py`), and the 12000XP manual doesn't describe them.
 
 ### 18kPV
 
 > Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 68 140`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
 
 IR 78, 114 and 139 are **served** on the 18kPV (u16 `0x2000982c`, u32 `0x200098c0`, u32 `0x2000983c`), unlike the 12000XP where they read 0. None of them reaches the LCD, so their meaning is open.
-IR 115-119 are the serial number: bytes `0x200088f0…f9`, shown as a 10-character text variable (VP `5146`-`514A`) in every status bar (`SN:`) and on Settings (p24) `Serial number`.
+IR 115-119 are the serial number: bytes `0x200088f0…f9`, shown as a 10-character text variable (VP `5146`-`514A`) in every status bar (`SN:`) and on Settings › Device Info (p24) `Serial number`. The 18kPV manual's Device Info figure (18kPV manual p.52) shows that `Serial number` field, and the text says the inverter information there is read-only. LCD + manual agree, so it's high. The Modbus PDF leaves IR 115-119 blank, so it can't be very high.
+
+The others stay low on the 18kPV. No DWIN filler reads their RAM (`tools/dwin_vp_trace.py`, 50xx and 51xx blocks), and the 18kPV manual has nothing on them.
 
 ### Terminology / discrepancies
 
