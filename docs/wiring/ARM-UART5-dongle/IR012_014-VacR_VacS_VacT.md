@@ -40,7 +40,7 @@ offset `BANK+0x28` is also read for generator voltage (IR 121).
 |---|---|---|---|---|---|---|---|---|---|---|
 | IR 12 | VacR | Grid voltage | V | 0.1 | 1 | yes | very high (HMI `Vgrid` 0.1 V + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (LCD `Vgrid` 0.1 V, and home VP `5034` 0.1 V proven to carry IR 12 + 18kPV manual p.30 home figure grid voltage `237.6V` + Modbus PDF p.8) | HMI trace |
 | IR 13 | VacS | **Generator voltage** on 12000XP (Modbus PDF: S-phase mains voltage) | V | 0.1 | 1 | yes | high (name: HMI `Vgen` + 12000XP manual p.50 generator voltage agree; the Modbus PDF's S-phase meaning does not apply, resolved by the trace); very high (unit: HMI 0.1 V + 12000XP manual + Modbus PDF) | no | low (Modbus PDF only: served from bytes `0x20009b27/28`, no LCD VP reads them; 18kPV manual silent) | HMI trace |
-| IR 14 | VacT | T-phase mains voltage (Modbus PDF) — **status/flags word** on 12000XP | — | 1 | 0 | no | conflict (firmware uses it as a flags word; Modbus PDF says T-phase voltage; no HMI row, 12000XP manual silent) | no | conflict (LCD `Grid OnOff Cnt`, a counter, vs Modbus PDF VacT; 18kPV manual silent) | firmware trace (Modbus PDF name/unit not applicable) |
+| IR 14 | VacT | T-phase mains voltage (Modbus PDF) — **status/flags word** on 12000XP | — | 1 | 0 | no | conflict (firmware uses it as a flags word; Modbus PDF says T-phase voltage; no HMI row, 12000XP manual silent) | yes | high (name: LCD `Grid OnOff Cnt`, a count + 18kPV manual v2.4.2 p.76 Data › Other figure, same label and place (also v2.1 p.81, v1.3.0 p.57); the Modbus PDF's VacT meaning doesn't apply on this image; raw count, no unit) | HMI trace |
 
 ### Per-source detail
 
@@ -84,9 +84,11 @@ beside the pylon. That is the home field just traced, in the same 0.1 V format: 
 + Modbus PDF (`VacR`, 0.1 V) agree, **very high** (was high). The figure comes from an LCD build whose
 layout differs a little from V18 (V18 puts the Hz above the V), so the match is by block and format.
 IR 13 has no LCD field (**low**); the manual says nothing about it (searched: generator voltage,
-S phase). IR 14's counter vs the Modbus PDF's voltage stays a **conflict**: the 18kPV manual is silent
-on it (searched: on/off count, OCP), and the Modbus PDF is written for this model, so its meaning is
-not set aside on the LCD alone.
+S phase). IR 14 is the grid on/off counter, rated **high** and 18kPV-traced. v2.7.6's text is
+silent on it (searched: on/off count, OCP), but the older revisions' Data › Other figure (18kPV manual
+v2.4.2 p.76; also v2.1 p.81, v1.3.0 p.57) labels `OCP/Grid OnOff Cnt` in the same place as LCD p16.
+LCD + manual agree, so the Modbus PDF's `VacT` meaning is set aside on this image
+([provenance.md](provenance.md#confidence-scale)). The value is a raw count, rendered u16 5.0.
 
 ### Terminology / discrepancies
 

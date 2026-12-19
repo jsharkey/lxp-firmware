@@ -36,8 +36,8 @@ is at [`IR127_138-EPS-split-phase`](IR127_138-EPS-split-phase.md).
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
 | IR 20 | VepsR | EPS (off-grid) output voltage (L1-L2) | V | 0.1 | 1 | yes | very high (HMI `Veps` 0.1 V + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (LCD `Vups` 0.1 V, home VP `505B` 0.1 V + 18kPV manual p.30 home figure UPS voltage `237.4V` + Modbus PDF p.8) | HMI trace |
-| IR 21 | VepsS | Modbus PDF: EPS voltage S — 12000XP serves `Run_Trace`<<8 \| `NextStatus` (debug bytes) | — | 1 | 0 | yes | high (HMI rows `Run_Trace` (high byte) + `NextStatus` (low byte), table-traced, + 12000XP manual p.51 lists both as status/debug fields; the Modbus PDF's EPS-voltage meaning does not apply, resolved by the trace) | no | conflict (LCD `ExitReason1` vs Modbus PDF EPS voltage S; 18kPV manual silent) | HMI trace |
-| IR 22 | VepsT | Modbus PDF: EPS voltage T — 12000XP serves an `ExitReason2`-derived word | — | 1 | 0 | no | conflict (upper 12 bits are HMI `ExitReason2`, 12000XP manual p.51; the low nibble's source `0x2000bb6c` has no HMI row or manual entry, so the word is not fully explained; Modbus PDF says EPS voltage T) | no | conflict (LCD `ExitReason2` vs Modbus PDF EPS voltage T; 18kPV manual silent) | firmware trace |
+| IR 21 | VepsS | Modbus PDF: EPS voltage S — 12000XP serves `Run_Trace`<<8 \| `NextStatus` (debug bytes) | — | 1 | 0 | yes | high (HMI rows `Run_Trace` (high byte) + `NextStatus` (low byte), table-traced, + 12000XP manual p.51 lists both as status/debug fields; the Modbus PDF's EPS-voltage meaning does not apply, resolved by the trace) | yes | high (name: LCD `ExitReason1` + 18kPV manual v2.4.2 p.76 Data › Other figure, same label and place (also v2.1 p.81, v1.3.0 p.57) (`ExitReason1/2`); the Modbus PDF's EPS voltage S meaning doesn't apply on this image; raw code, values undocumented) | HMI trace |
+| IR 22 | VepsT | Modbus PDF: EPS voltage T — 12000XP serves an `ExitReason2`-derived word | — | 1 | 0 | no | conflict (upper 12 bits are HMI `ExitReason2`, 12000XP manual p.51; the low nibble's source `0x2000bb6c` has no HMI row or manual entry, so the word is not fully explained; Modbus PDF says EPS voltage T) | yes | high (name: LCD `ExitReason2` + 18kPV manual v2.4.2 p.76 Data › Other figure, same label and place (also v2.1 p.81, v1.3.0 p.57); the Modbus PDF's EPS voltage T meaning doesn't apply on this image; raw code, values undocumented) | HMI trace |
 | IR 23 | Feps | EPS output frequency | Hz | 0.01 | 1 (HMI) / 2 (register) | yes | very high (HMI `Feps` + 12000XP manual p.50 + Modbus PDF p.8; register 0.01 Hz, HMI shows 0.1 Hz) | yes | very high (LCD `Fups` 0.01 Hz, home VP `505E` 2 dp + 18kPV manual p.30 home figure UPS frequency `49.99Hz` + Modbus PDF p.8) | HMI trace |
 | IR 24 | Peps | EPS active power | W | 1 | 0 | yes | very high (HMI `Peps` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | no | medium (served; reaches only the home page's unlabelled `kW` field, the open Q16 scale question; the UPS page's `Pups` is a different VP; 18kPV manual silent) | HMI trace |
 | IR 25 | Seps | EPS apparent power | VA | 1 | 0 | yes | very high (HMI `Seps` VA + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (LCD `Sups` `VA` + 18kPV manual v2.4.2 p.76 Data › UPS figure `Sups` + v2.4.2 p.59 Chart glossary `S Backup Output(VA)`, load apparent power + Modbus PDF) | HMI trace |
@@ -91,9 +91,10 @@ their Monitor Center Chart glossary (v2.4.2 p.59; v2.1 p.61, v1.3.0 p.44) define
 as the load's apparent power, in VA. LCD + manual + Modbus PDF: IR 25 is **very high** and
 18kPV-traced again. IR 24 stays medium: the glossary's `P Backup Output(W)` names the quantity,
 but IR 24 reaches only the home page's unlabelled `kW` field (the open Q16 question), and
-the UPS page's `Pups` is a different VP. IR 21/22 stay **conflict**: the LCD
-shows exit-reason words where the Modbus PDF (written for this model) has S/T-phase EPS voltages, and
-no second signal settles which is right. A conflict is never traced, so IR 21 is no longer 18kPV-traced.
+the UPS page's `Pups` is a different VP. IR 21/22 are the
+exit-reason words, rated **high** and 18kPV-traced: the same Data › Other figure labels `ExitReason1/2`
+in the same place as LCD p16, so LCD + manual agree and the Modbus PDF's S/T-phase EPS voltages are set
+aside on this image ([provenance.md](provenance.md#confidence-scale)). No manual lists the code values.
 
 The 18kPV LCD says "UPS" for the Modbus PDF's EPS output. IR 21/22 carry the DSP's exit-reason
 words on the 18kPV. On the 12000XP they carry debug bytes, so neither model serves the Modbus PDF's
