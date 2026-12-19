@@ -31,9 +31,9 @@ See [`docs/31`](../../31-factory-quirks.md) "OSS behaviour decisions".
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HR 15 | Com Addr | Modbus slave address | — | 1 | 0 | no | medium (firmware trace + black-box + Modbus PDF; no HMI field, 12000XP manual silent) | yes | very high (LCD Advanced › `MODBUS addr`, editable u8 + 18kPV manual p.50 Advanced figure `MODBUS addr` + Modbus PDF `Com Addr`; writes 0-150) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 15 | Com Addr | Modbus slave address | — | 1 | 0 | no | medium (firmware trace + black-box + Modbus PDF; no HMI field, 12000XP manual silent) | yes | very high (LCD Advanced › `MODBUS addr`, editable u8 + 18kPV manual p.50 Advanced figure `MODBUS addr` + Modbus PDF `Com Addr`; writes 0-150) | HMI trace | — | — |
 
 ### Per-source detail
 

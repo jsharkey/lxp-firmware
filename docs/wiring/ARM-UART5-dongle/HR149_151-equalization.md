@@ -28,11 +28,11 @@ with provisioned equalization voltage/interval while ours boots `0`, a
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HR 149 | EqualizationVolt | equalization voltage | V | 0.1 | 1 | yes | high (name: HMI `Vchgref` in the equalize stage + 12000XP manual p.68); very high (unit: HMI 0.1 V + 12000XP manual + Modbus PDF); range conflict (factory accepts 48.0-59.0 V, 12000XP manual 50-59 V) | no | low (not served: reads constant 0, writes refused) | HMI trace |
-| HR 150 | EqualizationInterval | equalization interval | day | 1 | 0 | no | medium (12000XP manual p.68 only; no HMI field) | no | low (not served: reads constant 0; writes acknowledged and not stored) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 151 | EqualizationTime | equalization duration | h | 1 | 0 | no | medium (12000XP manual p.68 only; no HMI field) | no | low (not served: reads constant 0; writes acknowledged and not stored) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 149 | EqualizationVolt | equalization voltage | V | 0.1 | 1 | yes | high (name: HMI `Vchgref` in the equalize stage + 12000XP manual p.68); very high (unit: HMI 0.1 V + 12000XP manual + Modbus PDF); range conflict (factory accepts 48.0-59.0 V, 12000XP manual 50-59 V) | no | low (not served: reads constant 0, writes refused) | HMI trace | — | — |
+| HR 150 | EqualizationInterval | equalization interval | day | 1 | 0 | no | medium (12000XP manual p.68 only; no HMI field) | no | low (not served: reads constant 0; writes acknowledged and not stored) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| HR 151 | EqualizationTime | equalization duration | h | 1 | 0 | no | medium (12000XP manual p.68 only; no HMI field) | no | low (not served: reads constant 0; writes acknowledged and not stored) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
 
 None of the three has a settings field on the 12000XP's own screen, even with the battery type set to **lead-acid** (2026-12 re-crawl of every Settings and Data page). §14 of the 12000XP manual has no equalization item either; only the web portal does. **HR 149's value does render, though:** in lead-acid mode, during the equalization charge stage, Data › Battery `Vchgref` (and IR 83) shows HR 149 (see Trace evidence). That traced render, plus the 12000XP manual and the Modbus PDF, lifts HR 149 to high/very high. HR 150/151 only drive the stage machine that starts and ends that stage. Their meaning is now firmware-traced and agrees with both documents, but no screen shows them, so they stay medium: the 12000XP manual (portal §16.3, p.68) is their only rating signal. Searched again 2026-12 for an HMI field: no Settings or Data row, hidden or mode-dependent, reads `+0x7a`/`+0x7c` (`ramxref` + the lead-acid re-crawl below), and the stage machine's day counter isn't shown either.
 

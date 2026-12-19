@@ -20,9 +20,9 @@
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| IR 19 | PF | Power factor (encoded: 0-1000 = x/1000, 1000-2000 = (1000-x)/1000) | — | 0.001 | 3 | no | medium (firmware trace + Modbus PDF p.8 only: no HMI row, 12000XP manual silent; encoding low) | no | low (Modbus PDF only: served from u16 `0x200099fa`, no LCD VP reads it; 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 19 | PF | Power factor (encoded: 0-1000 = x/1000, 1000-2000 = (1000-x)/1000) | — | 0.001 | 3 | no | medium (firmware trace + Modbus PDF p.8 only: no HMI row, 12000XP manual silent; encoding low) | no | low (Modbus PDF only: served from u16 `0x200099fa`, no LCD VP reads it; 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no |
 
 ### Per-source detail
 

@@ -20,10 +20,10 @@ field. **Open:** pin the exact current source (BMS CAN vs bank sample).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| IR 10 | Pcharge | Battery charge power | W | 1 | 0 | yes | very high (HMI `Pchg` 1 W + 12000XP manual p.49 + Modbus PDF p.8) | yes | very high (name: LCD `Pchg` + 18kPV manual p.47 home-screen battery charging power + Modbus PDF; unit: LCD Data `W` 0 dp + the panel photo's home battery power `19W` + 18kPV manual p.30 home figure `5117W` + Modbus PDF 1 W; resolved by a photo of a physical unit, see 18kPV) | HMI trace |
-| IR 11 | Pdischarge | Battery discharge power | W | 1 | 0 | yes | very high (HMI `Pdischg` 1 W + 12000XP manual p.49 + Modbus PDF p.8) | yes | very high (name: LCD `Pdischg` + 18kPV manual p.47 home-screen battery discharging power + Modbus PDF; unit: LCD Data `W` 0 dp + the panel photo's home battery power `19W` + 18kPV manual p.30 home figure `5117W` + Modbus PDF 1 W; resolved by a photo of a physical unit, see 18kPV) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 10 | Pcharge | Battery charge power | W | 1 | 0 | yes | very high (HMI `Pchg` 1 W + 12000XP manual p.49 + Modbus PDF p.8) | yes | very high (name: LCD `Pchg` + 18kPV manual p.47 home-screen battery charging power + Modbus PDF; unit: LCD Data `W` 0 dp + the panel photo's home battery power `19W` + 18kPV manual p.30 home figure `5117W` + Modbus PDF 1 W; resolved by a photo of a physical unit, see 18kPV) | HMI trace | yes (area 4, battery W while charging) | yes (battery W, VP `5018`) |
+| IR 11 | Pdischarge | Battery discharge power | W | 1 | 0 | yes | very high (HMI `Pdischg` 1 W + 12000XP manual p.49 + Modbus PDF p.8) | yes | very high (name: LCD `Pdischg` + 18kPV manual p.47 home-screen battery discharging power + Modbus PDF; unit: LCD Data `W` 0 dp + the panel photo's home battery power `19W` + 18kPV manual p.30 home figure `5117W` + Modbus PDF 1 W; resolved by a photo of a physical unit, see 18kPV) | HMI trace | yes (area 4, battery W while discharging) | yes (battery W, VP `5018`) |
 
 **Scale vs HMI precision (reconciled):** the ARM holds both powers as u32 in
 **0.1 W** — charge at `0x2000d108`, discharge at `0x2000d104`. Data › Battery

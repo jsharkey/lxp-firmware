@@ -20,9 +20,9 @@ window and transfer timing (and relates to generator handling, cf.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HR 146 | LineMode | AC input range (line mode) | — (enum) | 1 | 0 | yes | very high (values 0/1: HMI `AC Input Range` + 12000XP manual p.54 + Modbus PDF); value 2 low (Modbus PDF only, not storable) | no | low (not served: reads constant 0; writes acknowledged and not stored) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 146 | LineMode | AC input range (line mode) | — (enum) | 1 | 0 | yes | very high (values 0/1: HMI `AC Input Range` + 12000XP manual p.54 + Modbus PDF); value 2 low (Modbus PDF only, not storable) | no | low (not served: reads constant 0; writes acknowledged and not stored) | HMI trace | — | — |
 
 Enum (register value → HMI text, both rendered): `0` → `APL`, `1` → `UPS`. `2` (GEN) does not exist on this image.
 

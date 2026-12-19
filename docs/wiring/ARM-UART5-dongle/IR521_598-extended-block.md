@@ -51,12 +51,12 @@ its §2 "parsed but not mapped" list predates this sweep and is stale for these 
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| IR 554 | VbusN | negative BUS voltage | V | 0.1 | 1 | yes | high (HMI `VbusN` 0.1 V rendered + 12000XP manual p.51; Modbus PDF silent) | no | low (not served: the 18kPV refuses IR 500-4999 with an exception) | HMI trace |
-| IR 582 | ExitReason1 | engineering exit reason 1 (HMI shows it as hex) | — | 1 | 0 | yes | high (HMI `ExitReason1` rendered + 12000XP manual p.51; Modbus PDF silent) | no | low (not served: exception; the exit reasons are at IR 21/22 on the 18kPV) | HMI trace |
-| IR 568-576 | — | UART4 meter raw values | — | — | — | no | low (firmware trace only; no document, no screen) | no | low (not served: exception) | firmware trace |
-| all other IR 521-598 | — | see table above | — | — | — | no | low (firmware trace only; no document, no screen) | no | low (not served: exception) | firmware trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 554 | VbusN | negative BUS voltage | V | 0.1 | 1 | yes | high (HMI `VbusN` 0.1 V rendered + 12000XP manual p.51; Modbus PDF silent) | no | low (not served: the 18kPV refuses IR 500-4999 with an exception) | HMI trace | no | no |
+| IR 582 | ExitReason1 | engineering exit reason 1 (HMI shows it as hex) | — | 1 | 0 | yes | high (HMI `ExitReason1` rendered + 12000XP manual p.51; Modbus PDF silent) | no | low (not served: exception; the exit reasons are at IR 21/22 on the 18kPV) | HMI trace | no | no |
+| IR 568-576 | — | UART4 meter raw values | — | — | — | no | low (firmware trace only; no document, no screen) | no | low (not served: exception) | firmware trace | no | no |
+| all other IR 521-598 | — | see table above | — | — | — | no | low (firmware trace only; no document, no screen) | no | low (not served: exception) | firmware trace | no | no |
 
 ### Per-source detail
 

@@ -21,9 +21,9 @@ between inverters uses a CAN bus; a mismatch raises E008/E009/E010
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HR 112 | SetSystemType | Parallel system type | — (enum) | 1 | 0 | yes | very high (HMI `Set System Type` 0/1/3 + 12000XP manual p.55 + Modbus PDF); value 2 low (Modbus PDF only) | yes | very high (LCD `Role` 1 `1 phase master`, 2 `Slave`, 3 `3 phase master` + 18kPV manual p.51, p.70, p.72 + Modbus PDF); value 0 high (LCD and 18kPV manual `2 x 208 master`; the Modbus PDF's 0 = non-parallel doesn't apply); a write of 0 is refused, and 4 stores 0 | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 112 | SetSystemType | Parallel system type | — (enum) | 1 | 0 | yes | very high (HMI `Set System Type` 0/1/3 + 12000XP manual p.55 + Modbus PDF); value 2 low (Modbus PDF only) | yes | very high (LCD `Role` 1 `1 phase master`, 2 `Slave`, 3 `3 phase master` + 18kPV manual p.51, p.70, p.72 + Modbus PDF); value 0 high (LCD and 18kPV manual `2 x 208 master`; the Modbus PDF's 0 = non-parallel doesn't apply); a write of 0 is refused, and 4 stores 0 | HMI trace | — | — |
 
 Enum (register value → HMI text, all four rendered): `0` → `Not Parallel`, `1` → `Single phase`,
 `2` → `NULL` (placeholder; not a real option), `3` → `Three  phase` (two spaces in the factory string).

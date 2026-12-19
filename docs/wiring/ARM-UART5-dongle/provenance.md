@@ -232,6 +232,72 @@ one row and **flag the wording difference** in a `Terminology` note. Do not
 paste vendor prose: short labels and our own one-line paraphrase only (clean
 room — see the private repo's `AGENTS.md`).
 
+## The home columns (`12000XP home`, `18kPV home`)
+
+These two columns mark the input registers whose value is **drawn on the main overview
+(home) page** of each model's front panel: the 12000XP HMI's overview screen (the screen
+after boot, 12000XP manual p.44, Fig 14.2 / Table 14.1 areas 1-7) and the 18kPV LCD's
+home page (DWIN page 8). A downstream map can use them to decide what's primary telemetry
+(on the home page) and what's diagnostic (everything else; see lxp-esphome `MAPPING.md`
+rule 11). Each model is marked on its own image. They say nothing about confidence:
+a field can be on the home page and still rated low (e.g. 12000XP IR 153). Use the
+confidence columns to decide whether to publish it at all.
+
+- **`yes (where)`**: the home page draws a number, text or icon state from the same RAM
+  the register is served from. Also counted as `yes`:
+  - fields drawn only in one branch of the page (the generator branch of 12000XP area 6, the
+    AC-couple block);
+  - fields the 18kPV sums into one home figure (`PV Energy` = the three PV inputs).
+- **`no`**: not on the home page. A read that only picks an arrow animation (e.g. the
+  12000XP's flow arrows test IR 16, 17 and 153 against 50.1 W) doesn't count, nor does a
+  term of a value the firmware computes and shows under another register (the 18kPV house
+  figure is IR 114, not IR 16).
+- **`—`**: holding registers, which aren't assessed. The home page shows telemetry; the
+  clock in its header is the RTC behind HR 12-14.
+
+### 12000XP overview (ceaa-07xx): how it was traced
+
+Emulated (`tools/factory_hmi.py` boot to the overview, a read-watch on every IR source RAM from
+`tools/reg_ram_trace.py ir 0 240`, run for 20 M instructions). Then the overview draw code
+(`0x0800af68`-`0x0800b884`) was read statically for the branches the boot state doesn't take.
+
+| area | shows | registers | code |
+|---|---|---|---|
+| 1 | date and time | — (RTC, HR 12-14) | |
+| 2 | PV lines 1-2, W and V | IR 7, 1; IR 8, 2 | `sub_0800b1c8` |
+| 3 | header: `Error:NN` if a fault is active, else `Warning:NN` if a warning is active, else the state text | IR 60/61 (`0x2000d17c`), IR 62/63 (`0x2000d180`), IR 0 (`0x2000d184`) | `0x0800b77a` |
+| 4 | battery W, %, V | IR 10 / 11 (by direction), IR 5 low byte (SOC), IR 4 | `sub_0800af68` |
+| 5 | EPS W, V, Hz | IR 24, 20, 23 | `sub_0800b350` |
+| 6 | grid or generator: icon, Hz, V, W | IR 77 bit 0 (icon); grid branch IR 15, 12; generator branch IR 122, 121 (= IR 13's RAM); IR 26 / 27 (by direction) | `sub_0800b51c` |
+| 7 | house (on-grid load) W | — (the Grid-tab `Pload`, which no register serves; see [IR 153-235](IR153_235-beyond-spec.md)) | `sub_0800b46c` |
+| AC-couple block | W, only while IR 77 bit 2 is set | IR 153, IR 77 bit 2 | `sub_0800bb04` |
+
+The boot render showed the warning header (`Warning:06`), so the state-text branch was
+confirmed statically, not by a render. SOH (IR 5 high byte) isn't drawn.
+
+### 18kPV home page (FAAB-1Bxx, V18 LCD page 8): how it was traced
+
+`tools/dgus.py vars --page 8` lists every field on the page; `tools/trace18k.py ir 0 240` gives the
+same-RAM VP for each register; `tools/dwin_vp_trace.py` lists the RAM read by each VP the tool
+can't pair (gated copies and icons). The per-register `### 18kPV` sections give the details.
+
+| block | shows | registers |
+|---|---|---|
+| PV | 3 lines, V and W | IR 1-3 (`5000`, `5001`, `500F`), IR 7-9 (`5002`, `5003`, `5021`) |
+| battery | %, V, W; SOC icon | IR 5 low byte (`5012`, icon `5015`), IR 4 (`5013`), IR 10 / 11 (`5018`) |
+| grid | icon, Hz, V, W | IR 77 bit 0 (icon `5031`), IR 15 (`5035`), IR 12 (`5034`), IR 26 / 27 (`503A`) |
+| UPS | W, V, Hz | IR 24 (`505F`), IR 20 (`505B`), IR 23 (`505E`) |
+| house | W | IR 114 (`504D`) |
+| `Pgen` | W, while AC couple is enabled | IR 123 / IR 153 (`5056`) |
+| status icon | 3 states | IR 60-63 (`5010` reads the fault and warning words; which icon means what isn't traced) |
+| parallel box | `Pnum`, `Role`, `Phase` | IR 113 bits 8-15, 0-1, 2-3 |
+| energy, right side | `PV Energy`, `Charge Energy`, `Export`, `Consumption`, each `Today` / `Total` | IR 28-30 / 40-45 (summed into `500C` / `500D`), IR 33 / 50-51, IR 36 / 56-57, IR 171 / 172-173 |
+
+The 18kPV home page doesn't show IR 0 (the state number is on Data › Other only). The icon VPs
+`50AC`-`50B2` next to the PV lines, VP `50B0` and the header VPs `50B7`/`50B8` aren't written by the
+`0x5000` filler, and no input register is proven to feed them. `trace18k.py` lists IR 78 and IR 80 as
+"follows" leads for `50AC` and `5015`. A lead isn't proof, so both are `no`.
+
 ## Section format (in each `IR*`/`HR*` file)
 
 ```markdown
@@ -241,10 +307,10 @@ room — see the private repo's `AGENTS.md`).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| IR 1 | Vpv1 | PV1 voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace |
-| IR 3 | Vpv3 | PV3 voltage | V | 0.1 | 1 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 1 | Vpv1 | PV1 voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace | yes (area 2, PV line 1 V) | yes (PV line 1 V, VP `5000`) |
+| IR 3 | Vpv3 | PV3 voltage | V | 0.1 | 1 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | yes (PV line 3 V, VP `500F`) |
 
 ### Per-source detail
 
@@ -277,6 +343,9 @@ Rules for the summary table:
   manual's option list), or only from the Modbus PDF?
 - Use the Modbus PDF's register name in the `field` column (that is what
   downstream maps key on); say if the 12000XP HMI calls it something else.
+- `12000XP home` / `18kPV home` say whether that model's main overview page shows
+  the field (see [the home columns](#the-home-columns-12000xp-home-18kpv-home)):
+  `yes (where)` or `no` for an input register, `—` for a holding register.
 
 ## How a register is traced (tools)
 

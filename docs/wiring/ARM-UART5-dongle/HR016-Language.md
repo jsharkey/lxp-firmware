@@ -17,9 +17,9 @@ no inter-processor effect. (Panel: [`docs/wiring/ARM-LCD`](../../wiring/ARM-LCD-
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HR 16 | Language | Language (0 English, 1 German) | enum | 1 | 0 | no | low (Modbus PDF only; stored but no visible effect, 12000XP manual silent) | no | medium (firmware trace + Modbus PDF: byte `0x200088fb`, accepts 0-1; no LCD variable, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 16 | Language | Language (0 English, 1 German) | enum | 1 | 0 | no | low (Modbus PDF only; stored but no visible effect, 12000XP manual silent) | no | medium (firmware trace + Modbus PDF: byte `0x200088fb`, accepts 0-1; no LCD variable, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
 
 ### Per-source detail
 

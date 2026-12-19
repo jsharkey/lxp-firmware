@@ -20,9 +20,9 @@ above 6553.5 A-equivalent would wrap (not a practical concern).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| IR 18 | IinvRMS | Inverter current RMS | A | 0.01 | 2 (effective resolution 0.1 A) | no | medium (firmware trace + Modbus PDF p.8 only: no HMI row, 12000XP manual silent) | no | low (Modbus PDF only: served from u16 `0x200099f6`, no LCD VP reads it; 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 18 | IinvRMS | Inverter current RMS | A | 0.01 | 2 (effective resolution 0.1 A) | no | medium (firmware trace + Modbus PDF p.8 only: no HMI row, 12000XP manual silent) | no | low (Modbus PDF only: served from u16 `0x200099f6`, no LCD VP reads it; 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no |
 
 ### Per-source detail
 

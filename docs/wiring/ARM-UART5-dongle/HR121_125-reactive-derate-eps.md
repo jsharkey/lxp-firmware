@@ -33,11 +33,11 @@ battery discharge stops. Only **HR 125** is implemented on the 07 image.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HR 121 | Q2_QV | Q(V) curve point 2 (bus-volt-high EE) | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx; Modbus PDF unit ambiguous) | no | low (stored as byte `0x200089a6`, writes 0-80; meaning unconfirmed; 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 124 | OVFDerateEndPoint | Over-frequency derate end | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | no | medium (firmware: u16 `0x200089be`, default 5200 = 52.00 Hz, writes 5026-6700, above HR 115; no LCD field; 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 125 | SOCLowLimitForEPSDischg | Off-grid discharge cut-off SOC | % | 1 | 0 | yes | very high (HMI `Discharge Cut-off SOC` 1 % + 12000XP manual p.70 + Modbus PDF); range conflict (12000XP manual max 90 vs firmware 100) | yes | very high (LCD `Off-grid Cut-off(%)` 1 % + 18kPV manual p.48 + Modbus PDF; writes 0 up to HR 105) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 121 | Q2_QV | Q(V) curve point 2 (bus-volt-high EE) | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx; Modbus PDF unit ambiguous) | no | low (stored as byte `0x200089a6`, writes 0-80; meaning unconfirmed; 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| HR 124 | OVFDerateEndPoint | Over-frequency derate end | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | no | medium (firmware: u16 `0x200089be`, default 5200 = 52.00 Hz, writes 5026-6700, above HR 115; no LCD field; 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| HR 125 | SOCLowLimitForEPSDischg | Off-grid discharge cut-off SOC | % | 1 | 0 | yes | very high (HMI `Discharge Cut-off SOC` 1 % + 12000XP manual p.70 + Modbus PDF); range conflict (12000XP manual max 90 vs firmware 100) | yes | very high (LCD `Off-grid Cut-off(%)` 1 % + 18kPV manual p.48 + Modbus PDF; writes 0 up to HR 105) | HMI trace | — | — |
 
 ### Per-source detail
 

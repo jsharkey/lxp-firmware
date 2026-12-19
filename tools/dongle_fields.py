@@ -5,9 +5,11 @@ Every per-register file in docs/wiring/ARM-UART5-dongle/ carries a
 "### Summary (for downstream register maps)" table with the columns
 
     reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence
-        | 18kPV traced | 18kPV confidence | metadata source
+        | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home
 
-(see provenance.md; a "—" in the 18kPV columns means not yet assessed on 18kPV).  This tool reads them all and writes fields.md: one row per
+(see provenance.md; a "—" in the 18kPV columns means not yet assessed on 18kPV;
+the two "home" columns say whether that model's HMI/LCD main overview page shows
+the field: "yes (...)" or "no" for an input register, "—" for a holding register).  This tool reads them all and writes fields.md: one row per
 field, sorted IR then HR by register, each linked back to the file that owns it.
 It is the hand-off for downstream register maps (e.g. the lxp-esphome TSVs).
 
@@ -25,10 +27,11 @@ DIR = os.path.join(ROOT, "docs", "wiring", "ARM-UART5-dongle")
 OUT = os.path.join(DIR, "fields.md")
 COLS = ["reg", "field", "name", "unit", "scale", "decimals",
         "12000xp traced", "12000xp confidence", "18kpv traced", "18kpv confidence",
-        "metadata source"]
+        "metadata source", "12000xp home", "18kpv home"]
 HEADER = ["reg", "field", "name", "unit", "scale", "decimals",
           "12000XP traced", "12000XP confidence", "18kPV traced", "18kPV confidence",
-          "metadata source"]
+          "metadata source", "12000XP home", "18kPV home"]
+HOME = ("yes", "no", "—")
 
 
 def split_row(line):
@@ -65,6 +68,11 @@ def collect():
                 continue
             if re.search(r"\b[A-Z]+_\d+\b", "".join(cells[6:10])):
                 errors.append(f"{f}: placeholder left in row: {l[:70]}")
+            for v in cells[11:13]:
+                if not v.lower().startswith(HOME):
+                    errors.append(f"{f}: home cell must start yes/no/—: {l[:70]}")
+                elif cells[0].startswith("HR") != (v == "—"):
+                    errors.append(f"{f}: home cell is — for HR rows only: {l[:70]}")
             rows.append((reg_key(cells[0]), cells, f))
     rows.sort(key=lambda r: r[0])
     return rows, errors
@@ -74,6 +82,8 @@ def render(rows):
     traced = sum(1 for _, c, _ in rows if c[6].lower().startswith("yes"))
     traced18 = sum(1 for _, c, _ in rows if c[8].lower().startswith("yes"))
     assessed18 = sum(1 for _, c, _ in rows if c[8] not in ("—", "-", ""))
+    home = sum(1 for _, c, _ in rows if c[11].lower().startswith("yes"))
+    home18 = sum(1 for _, c, _ in rows if c[12].lower().startswith("yes"))
     out = [
         "# Dongle register fields — combined provenance table",
         "",
@@ -90,6 +100,8 @@ def render(rows):
         "firmware trace and rated high or very high).",
         f"18kPV: {assessed18} assessed, {traced18} traced (an LCD field backed by a",
         "firmware trace through the DWIN VP shadow; see provenance.md).",
+        f"Main overview (home) page: {home} fields on the 12000XP, {home18} on the 18kPV",
+        "(the `12000XP home` / `18kPV home` columns; see provenance.md).",
         "",
         "| " + " | ".join(HEADER) + " | file |",
         "|" + "---|" * (len(COLS) + 1),

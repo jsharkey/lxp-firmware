@@ -24,13 +24,13 @@ threshold registers (voltage vs SOC) are active.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HR 120 bit 0 | stSysEnable.HalfHourACChrStartEn | Half-hour AC-charge start enable | bool | — | — | no | low (no ARM reader; masked out of the DSP push) | no | low (stored in `0x20008a48`; no LCD field; 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 120 bits 1-3 | stSysEnable.ACChargeType | AC charge based on (0-5) | enum | — | — | yes | very high (values 0-3: HMI `AC Chg Based On`, each value rendered + 12000XP manual p.55 + Modbus PDF); values 4, 5 high (HMI + 12000XP manual; the Modbus PDF lacks them) | yes | high (value 1: LCD AC-charge `According to SOC/Volt` checkbox, written as `(old & 0xF1) \| (box & 2)` + 18kPV manual p.47 figure, same checkbox; the ARM's AC-charge evaluator `sub_0800fe50` uses value 1 to start charging at HR 160 / HR 158, see 18kPV; the Modbus PDF's 1 = by time doesn't apply on this image); value 0 high (box clear); values 2-7 low (Modbus PDF only, not offered, act as 0) | HMI trace |
-| HR 120 bits 4-5 | stSysEnable.DischgCtrlType | Discharge control (0 voltage, 1 SOC) | enum | — | — | yes | very high (0, 1: HMI `Discharge Control` + 12000XP manual p.58 + Modbus PDF); value 2 low (Modbus PDF only, not offered) | no | low (stored; no LCD field) | HMI trace |
-| HR 120 bit 6 | stSysEnable.OnGridEODType | On-grid EOD by (0 voltage, 1 SOC) | enum | — | — | no | low | no | low (stored; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 120 bit 7 | stSysEnable.GenChargeType | Generator charge type (0 voltage, 1 SOC) | enum | — | — | yes | very high (HMI `Generator Charge Type` + 12000XP manual p.57 + Modbus PDF) | no | low (stored; no LCD field) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 120 bit 0 | stSysEnable.HalfHourACChrStartEn | Half-hour AC-charge start enable | bool | — | — | no | low (no ARM reader; masked out of the DSP push) | no | low (stored in `0x20008a48`; no LCD field; 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| HR 120 bits 1-3 | stSysEnable.ACChargeType | AC charge based on (0-5) | enum | — | — | yes | very high (values 0-3: HMI `AC Chg Based On`, each value rendered + 12000XP manual p.55 + Modbus PDF); values 4, 5 high (HMI + 12000XP manual; the Modbus PDF lacks them) | yes | high (value 1: LCD AC-charge `According to SOC/Volt` checkbox, written as `(old & 0xF1) \| (box & 2)` + 18kPV manual p.47 figure, same checkbox; the ARM's AC-charge evaluator `sub_0800fe50` uses value 1 to start charging at HR 160 / HR 158, see 18kPV; the Modbus PDF's 1 = by time doesn't apply on this image); value 0 high (box clear); values 2-7 low (Modbus PDF only, not offered, act as 0) | HMI trace | — | — |
+| HR 120 bits 4-5 | stSysEnable.DischgCtrlType | Discharge control (0 voltage, 1 SOC) | enum | — | — | yes | very high (0, 1: HMI `Discharge Control` + 12000XP manual p.58 + Modbus PDF); value 2 low (Modbus PDF only, not offered) | no | low (stored; no LCD field) | HMI trace | — | — |
+| HR 120 bit 6 | stSysEnable.OnGridEODType | On-grid EOD by (0 voltage, 1 SOC) | enum | — | — | no | low | no | low (stored; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| HR 120 bit 7 | stSysEnable.GenChargeType | Generator charge type (0 voltage, 1 SOC) | enum | — | — | yes | very high (HMI `Generator Charge Type` + 12000XP manual p.57 + Modbus PDF) | no | low (stored; no LCD field) | HMI trace | — | — |
 
 ### Per-source detail
 

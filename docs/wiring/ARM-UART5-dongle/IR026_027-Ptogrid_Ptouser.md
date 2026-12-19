@@ -20,10 +20,10 @@ ARM-side and surfaced separately (IR 126 bit 8) — it is **not** pushed to the 
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| IR 26 | Ptogrid | Export power to grid (HMI `Pexport`) | W | 1 | 0 | yes | very high (HMI `Pexport` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (name: LCD `Pexport` + 18kPV manual p.47 home-screen grid export power + Modbus PDF; unit: LCD Data `W` 0 dp + the panel photo's home grid power `10527W` + 18kPV manual p.30 home figure `2W` + Modbus PDF 1 W; resolved by a photo of a physical unit, see 18kPV) | HMI trace |
-| IR 27 | Ptouser | Import power from grid (HMI `Pimport`) | W | 1 | 0 | yes | very high (HMI `Pimport` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (name: LCD `Pimport` + 18kPV manual p.47 home-screen grid import power + Modbus PDF; unit: LCD Data `W` 0 dp + the panel photo's home grid power `10527W` + 18kPV manual p.30 home figure `2W` + Modbus PDF 1 W; resolved by a photo of a physical unit, see 18kPV) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 26 | Ptogrid | Export power to grid (HMI `Pexport`) | W | 1 | 0 | yes | very high (HMI `Pexport` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (name: LCD `Pexport` + 18kPV manual p.47 home-screen grid export power + Modbus PDF; unit: LCD Data `W` 0 dp + the panel photo's home grid power `10527W` + 18kPV manual p.30 home figure `2W` + Modbus PDF 1 W; resolved by a photo of a physical unit, see 18kPV) | HMI trace | yes (area 6, W with outbound arrows) | yes (grid W, VP `503A`) |
+| IR 27 | Ptouser | Import power from grid (HMI `Pimport`) | W | 1 | 0 | yes | very high (HMI `Pimport` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (name: LCD `Pimport` + 18kPV manual p.47 home-screen grid import power + Modbus PDF; unit: LCD Data `W` 0 dp + the panel photo's home grid power `10527W` + 18kPV manual p.30 home figure `2W` + Modbus PDF 1 W; resolved by a photo of a physical unit, see 18kPV) | HMI trace | yes (area 6, W with inbound arrows) | yes (grid W, VP `503A`) |
 
 ### Per-source detail
 

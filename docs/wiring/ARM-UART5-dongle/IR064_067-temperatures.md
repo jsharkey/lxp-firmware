@@ -28,12 +28,12 @@ served come from the BMS as max/min cell temperature on IR 103/104
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| IR 64 | Tinner | Internal ring temperature | °C | 1 (signed) | 0 | no | low (reads constant 0 on ceaa-07xx) | no | medium (name: LCD `T0` + 18kPV manual v2.4.2 p.76 Data › Other figure `T0/T1(°C)` agree on the label only, which doesn't confirm the Modbus PDF's name); very high (unit: LCD 0.1 °C, served = that RAM ÷ 10, + the figure's `(°C)` + Modbus PDF 1 °C) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 65 | Tradiator1 | Radiator temperature 1 (HMI `T1`, I/O board) | °C | 1 (signed) | 0 | yes | very high (HMI `T1:` 0.1 °C + 12000XP manual p.51 + Modbus PDF; name: high — wording differs) | no | medium (name: as IR 64, label `T1` only); very high (unit: as IR 64) | HMI trace |
-| IR 66 | Tradiator2 | Radiator temperature 2 (HMI `T2`, motherboard) | °C | 1 (signed) | 0 | yes | very high (HMI `T2:` 0.1 °C + 12000XP manual p.51 + Modbus PDF; name: high — wording differs) | no | medium (name: as IR 64, label `T2` only, figure `T2/T3(°C)`); very high (unit: as IR 64) | HMI trace |
-| IR 67 | Tbat | Battery temperature | °C | 1 (signed) | 0 | no | low (reads constant 0 on ceaa-07xx) | yes | high (name: LCD `OCP` count, from `0x20009a32` + 18kPV manual v2.4.2 p.76 Data › Other figure, same label and place (also v2.1 p.81, v1.3.0 p.57) (`OCP/Grid OnOff Cnt`); the Modbus PDF's battery-temperature meaning doesn't apply on this image; raw count, no unit) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 64 | Tinner | Internal ring temperature | °C | 1 (signed) | 0 | no | low (reads constant 0 on ceaa-07xx) | no | medium (name: LCD `T0` + 18kPV manual v2.4.2 p.76 Data › Other figure `T0/T1(°C)` agree on the label only, which doesn't confirm the Modbus PDF's name); very high (unit: LCD 0.1 °C, served = that RAM ÷ 10, + the figure's `(°C)` + Modbus PDF 1 °C) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no |
+| IR 65 | Tradiator1 | Radiator temperature 1 (HMI `T1`, I/O board) | °C | 1 (signed) | 0 | yes | very high (HMI `T1:` 0.1 °C + 12000XP manual p.51 + Modbus PDF; name: high — wording differs) | no | medium (name: as IR 64, label `T1` only); very high (unit: as IR 64) | HMI trace | no | no |
+| IR 66 | Tradiator2 | Radiator temperature 2 (HMI `T2`, motherboard) | °C | 1 (signed) | 0 | yes | very high (HMI `T2:` 0.1 °C + 12000XP manual p.51 + Modbus PDF; name: high — wording differs) | no | medium (name: as IR 64, label `T2` only, figure `T2/T3(°C)`); very high (unit: as IR 64) | HMI trace | no | no |
+| IR 67 | Tbat | Battery temperature | °C | 1 (signed) | 0 | no | low (reads constant 0 on ceaa-07xx) | yes | high (name: LCD `OCP` count, from `0x20009a32` + 18kPV manual v2.4.2 p.76 Data › Other figure, same label and place (also v2.1 p.81, v1.3.0 p.57) (`OCP/Grid OnOff Cnt`); the Modbus PDF's battery-temperature meaning doesn't apply on this image; raw count, no unit) | HMI trace | no | no |
 
 `decimals = 0` because the register itself carries whole degrees; the HMI's 1 dp
 comes from the unscaled RAM, which is not reachable over Modbus.

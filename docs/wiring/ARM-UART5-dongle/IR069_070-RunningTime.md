@@ -20,10 +20,10 @@ dongle's word+byte-swapped encoding.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| IR 69 | RunningTime L | Running time (low word of u32) | s | 1 | 0 | no | medium (firmware trace + Modbus PDF; no HMI field, 12000XP manual silent) | no | low (served from u32 `0x20007f9c`; no LCD field; 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 70 | RunningTime H | Running time (high word of u32) | s | 1 | 0 | no | medium (as IR 69) | no | low (as IR 69) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 69 | RunningTime L | Running time (low word of u32) | s | 1 | 0 | no | medium (firmware trace + Modbus PDF; no HMI field, 12000XP manual silent) | no | low (served from u32 `0x20007f9c`; no LCD field; 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no |
+| IR 70 | RunningTime H | Running time (high word of u32) | s | 1 | 0 | no | medium (as IR 69) | no | low (as IR 69) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no |
 
 ### Per-source detail
 

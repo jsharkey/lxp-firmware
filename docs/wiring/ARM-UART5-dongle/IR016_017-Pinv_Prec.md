@@ -18,10 +18,10 @@
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| IR 16 | Pinv | Inverter output power (inverted power) | W | 1 | 0 | yes | very high (HMI `Pinv` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | no | very high (name: LCD `Pinv` + 18kPV manual v2.4.2 p.76 Data › Grid figure `Pinv` + Modbus PDF); medium (unit: LCD `W` only; the figure shows no value) | HMI trace |
-| IR 17 | Prec | AC-charging rectified power | W | 1 | 0 | yes | very high (HMI `Prec` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | no | very high (name: LCD `Prec` + 18kPV manual v2.4.2 p.76 Data › Grid figure `Prec` + Modbus PDF); medium (unit: LCD `W` only; the figure shows no value) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 16 | Pinv | Inverter output power (inverted power) | W | 1 | 0 | yes | very high (HMI `Pinv` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | no | very high (name: LCD `Pinv` + 18kPV manual v2.4.2 p.76 Data › Grid figure `Pinv` + Modbus PDF); medium (unit: LCD `W` only; the figure shows no value) | HMI trace | no | no |
+| IR 17 | Prec | AC-charging rectified power | W | 1 | 0 | yes | very high (HMI `Prec` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | no | very high (name: LCD `Prec` + 18kPV manual v2.4.2 p.76 Data › Grid figure `Prec` + Modbus PDF); medium (unit: LCD `W` only; the figure shows no value) | HMI trace | no | no |
 
 ### Per-source detail
 

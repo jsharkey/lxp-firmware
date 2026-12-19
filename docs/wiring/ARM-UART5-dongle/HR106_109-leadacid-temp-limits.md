@@ -31,12 +31,12 @@ persists all four, ours currently persists only the two upper limits.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HR 106 | TemprLowerLimitDischg | Lead-acid discharge low-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | no | medium (firmware: s16 `0x200089f0`, default −200 = −20.0 °C; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 107 | TemprUpperLimitDischg | Lead-acid discharge high-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | no | medium (firmware: s16 `0x200089f2`, default 550 = 55.0 °C, writes 300-32767; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 108 | TemprLowerLimitChg | Lead-acid charge low-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | no | medium (firmware: s16 `0x200089f4`, default 0; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 109 | TemprUpperLimitChg | Lead-acid charge high-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | no | medium (firmware: s16 `0x200089f6`, default 400 = 40.0 °C, writes 300-32767; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 106 | TemprLowerLimitDischg | Lead-acid discharge low-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | no | medium (firmware: s16 `0x200089f0`, default −200 = −20.0 °C; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| HR 107 | TemprUpperLimitDischg | Lead-acid discharge high-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | no | medium (firmware: s16 `0x200089f2`, default 550 = 55.0 °C, writes 300-32767; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| HR 108 | TemprLowerLimitChg | Lead-acid charge low-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | no | medium (firmware: s16 `0x200089f4`, default 0; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| HR 109 | TemprUpperLimitChg | Lead-acid charge high-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | no | medium (firmware: s16 `0x200089f6`, default 400 = 40.0 °C, writes 300-32767; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
 
 ### Per-source detail
 

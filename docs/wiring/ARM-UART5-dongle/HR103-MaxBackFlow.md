@@ -18,9 +18,9 @@
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HR 103 | MaxBackFlow | Export (feed-in) power percent | % | 1 | 0 | no | medium (HMI `Export Power Percent` 1 % traced, 12000XP manual silent) | yes | very high (LCD `Max Export to Grid(kW)` 0.1 kW + 18kPV manual p.51, p.62 + Modbus PDF meaning; the Modbus PDF's % unit is superseded by the rendering, default 120 = 12.0 kW) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 103 | MaxBackFlow | Export (feed-in) power percent | % | 1 | 0 | no | medium (HMI `Export Power Percent` 1 % traced, 12000XP manual silent) | yes | very high (LCD `Max Export to Grid(kW)` 0.1 kW + 18kPV manual p.51, p.62 + Modbus PDF meaning; the Modbus PDF's % unit is superseded by the rendering, default 120 = 12.0 kW) | HMI trace | — | — |
 
 ### Per-source detail
 

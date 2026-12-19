@@ -33,13 +33,13 @@ moves that ceiling. See
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HR 99 | ChargeVoltRef | lead-acid charge voltage | V | 0.1 | 1 | yes | very high (HMI `Lead-Acid Charge Voltage` 0.1 V + 12000XP manual p.55 + Modbus PDF) | yes | very high (LCD `Absorb voltage(V)` 0.1 V + 18kPV manual p.48 + Modbus PDF `ChargeVoltRef`; writes 540-590) | HMI trace |
-| HR 100 | CutVoltForDischg | discharge cut-off voltage | V | 0.1 | 1 | yes | very high (HMI `Discharge Cut-off Volt` 0.1 V + 12000XP manual p.58 + Modbus PDF) | yes | very high (LCD `Off-grid Cut-off(V)` 0.1 V + 18kPV manual p.48 + Modbus PDF `CutVoltForDischg`) | HMI trace |
-| HR 101 | ChargeCurr | charge current limit | A | 1 | 0 | yes | very high (HMI `Charge Current Limit` whole A + 12000XP manual p.55 + Modbus PDF; its garbled "%A" unit is settled by the rendering) | yes | very high (LCD `Bat charge current limit(A)` whole A + 18kPV manual p.47 + Modbus PDF; writes 0-250) | HMI trace |
-| HR 102 | DischgCurr | discharge current limit | A | 1 | 0 | yes | very high (HMI `Discharge Current Limit` whole A + 12000XP manual p.58 + Modbus PDF; "%A" settled by the rendering) | yes | very high (LCD `Discharge current limit(A)` whole A + 18kPV manual p.48, p.62 + Modbus PDF; writes 0-250) | HMI trace |
-| HR 144 | FloatChargeVolt | lead-acid floating voltage | V | 0.1 | 1 | yes | very high (HMI `Lead-Acid Floating Voltage` 0.1 V + 12000XP manual p.55 + Modbus PDF) | yes | very high (LCD `Float voltage(V)` 0.1 V + 18kPV manual p.48 + Modbus PDF; writes 500-550) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 99 | ChargeVoltRef | lead-acid charge voltage | V | 0.1 | 1 | yes | very high (HMI `Lead-Acid Charge Voltage` 0.1 V + 12000XP manual p.55 + Modbus PDF) | yes | very high (LCD `Absorb voltage(V)` 0.1 V + 18kPV manual p.48 + Modbus PDF `ChargeVoltRef`; writes 540-590) | HMI trace | — | — |
+| HR 100 | CutVoltForDischg | discharge cut-off voltage | V | 0.1 | 1 | yes | very high (HMI `Discharge Cut-off Volt` 0.1 V + 12000XP manual p.58 + Modbus PDF) | yes | very high (LCD `Off-grid Cut-off(V)` 0.1 V + 18kPV manual p.48 + Modbus PDF `CutVoltForDischg`) | HMI trace | — | — |
+| HR 101 | ChargeCurr | charge current limit | A | 1 | 0 | yes | very high (HMI `Charge Current Limit` whole A + 12000XP manual p.55 + Modbus PDF; its garbled "%A" unit is settled by the rendering) | yes | very high (LCD `Bat charge current limit(A)` whole A + 18kPV manual p.47 + Modbus PDF; writes 0-250) | HMI trace | — | — |
+| HR 102 | DischgCurr | discharge current limit | A | 1 | 0 | yes | very high (HMI `Discharge Current Limit` whole A + 12000XP manual p.58 + Modbus PDF; "%A" settled by the rendering) | yes | very high (LCD `Discharge current limit(A)` whole A + 18kPV manual p.48, p.62 + Modbus PDF; writes 0-250) | HMI trace | — | — |
+| HR 144 | FloatChargeVolt | lead-acid floating voltage | V | 0.1 | 1 | yes | very high (HMI `Lead-Acid Floating Voltage` 0.1 V + 12000XP manual p.55 + Modbus PDF) | yes | very high (LCD `Float voltage(V)` 0.1 V + 18kPV manual p.48 + Modbus PDF; writes 500-550) | HMI trace | — | — |
 
 Ranges disagree between sources for every field — see the detail; take the **factory-enforced** Modbus range from the T24 sweep, not the Modbus PDF.
 

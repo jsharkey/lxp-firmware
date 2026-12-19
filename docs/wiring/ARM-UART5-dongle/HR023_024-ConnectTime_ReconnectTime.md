@@ -23,10 +23,10 @@ below). A stored `0` is replaced by the default on config load (30 s / 60 s).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HR 23 | ConnectTime | grid connection waiting time | s | 1 | 0 | no | medium (firmware trace + black-box: served, 1-255, default 30; name and unit from the Modbus PDF; its 30-600 range doesn't hold, see discrepancies) | no | medium (firmware trace + Modbus PDF: u16 `0x200088fe`, writes 0-600; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 24 | ReconnectTime | grid reconnection waiting time | s | 1 | 0 | no | medium (firmware trace + black-box: served, 1-255, default 60; name and unit from the Modbus PDF; its 0-900 range doesn't hold, see discrepancies) | yes | very high (LCD Advanced › `Reconnect time(S)`, s16 3.0 + 18kPV manual p.50 Advanced figure `Reconnect time(S)` + Modbus PDF `ReconnectTime` s; writes 0-3600) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 23 | ConnectTime | grid connection waiting time | s | 1 | 0 | no | medium (firmware trace + black-box: served, 1-255, default 30; name and unit from the Modbus PDF; its 30-600 range doesn't hold, see discrepancies) | no | medium (firmware trace + Modbus PDF: u16 `0x200088fe`, writes 0-600; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| HR 24 | ReconnectTime | grid reconnection waiting time | s | 1 | 0 | no | medium (firmware trace + black-box: served, 1-255, default 60; name and unit from the Modbus PDF; its 0-900 range doesn't hold, see discrepancies) | yes | very high (LCD Advanced › `Reconnect time(S)`, s16 3.0 + 18kPV manual p.50 Advanced figure `Reconnect time(S)` + Modbus PDF `ReconnectTime` s; writes 0-3600) | HMI trace | — | — |
 
 Served on ceaa-07xx (real RAM, writable), but on no HMI screen and not in the
 12000XP manual, so name and unit rest on the Modbus PDF alone. Use the **factory range 1-255**

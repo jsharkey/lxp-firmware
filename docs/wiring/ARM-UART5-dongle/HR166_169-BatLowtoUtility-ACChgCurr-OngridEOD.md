@@ -43,12 +43,12 @@ Not characterised: no boundary vectors for HR 166-169 in `wrsem_expected.py`, no
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HR 166 | BatLowtoUtilityVoltage | battery-low-to-utility voltage | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 167 | BatLowtoUtilitySOC | battery-low-to-utility SOC | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 168 | ACChgBatCurrent | AC charge battery current | A | 1 | 0 | yes | very high (HMI `AC Charge Battery Current` 1 A + 12000XP manual p.55, p.68 + Modbus PDF) | no | low (not served: reads constant 0, writes refused) | HMI trace |
-| HR 169 | OngridEOD_Voltage | on-grid EOD voltage | V | 0.1 | 1 | yes | very high (HMI `On Grid EOD Volt` 0.1 V + 12000XP manual p.58, p.70 + Modbus PDF; range medium) | yes | very high (LCD `On-grid Cut-off(V)` 0.1 V + 18kPV manual p.48 + Modbus PDF; writes 400-560) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 166 | BatLowtoUtilityVoltage | battery-low-to-utility voltage | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| HR 167 | BatLowtoUtilitySOC | battery-low-to-utility SOC | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| HR 168 | ACChgBatCurrent | AC charge battery current | A | 1 | 0 | yes | very high (HMI `AC Charge Battery Current` 1 A + 12000XP manual p.55, p.68 + Modbus PDF) | no | low (not served: reads constant 0, writes refused) | HMI trace | — | — |
+| HR 169 | OngridEOD_Voltage | on-grid EOD voltage | V | 0.1 | 1 | yes | very high (HMI `On Grid EOD Volt` 0.1 V + 12000XP manual p.58, p.70 + Modbus PDF; range medium) | yes | very high (LCD `On-grid Cut-off(V)` 0.1 V + 18kPV manual p.48 + Modbus PDF; writes 400-560) | HMI trace | — | — |
 
 ### Per-source detail
 

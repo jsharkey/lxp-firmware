@@ -60,10 +60,10 @@ Nothing else changes. No row anywhere shows HR 148, HR 150/151 or HR 106-109.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HR 147 | Battery capacity | battery capacity (HMI: Lead-acid Capacity) | Ah | 1 | 0 | yes | very high (HMI `Lead-acid Capacity` Ah + 12000XP manual p.66, Fig 14.7 p.49 + Modbus PDF); range medium (firmware/HMI only) | no | low (not served: reads constant 0, writes refused) | HMI trace |
-| HR 148 | Battery nominal Voltage | battery nominal voltage | V | 0.1 | 1 | no | low | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 147 | Battery capacity | battery capacity (HMI: Lead-acid Capacity) | Ah | 1 | 0 | yes | very high (HMI `Lead-acid Capacity` Ah + 12000XP manual p.66, Fig 14.7 p.49 + Modbus PDF); range medium (firmware/HMI only) | no | low (not served: reads constant 0, writes refused) | HMI trace | — | — |
+| HR 148 | Battery nominal Voltage | battery nominal voltage | V | 0.1 | 1 | no | low | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
 
 ### Per-source detail
 

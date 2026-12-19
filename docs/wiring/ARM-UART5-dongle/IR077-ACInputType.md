@@ -44,15 +44,15 @@ through USART2 (the bits above name the frame fields to feed).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| IR 77 bit 0 | ACInputType | AC input source (0 = Grid, 1 = Generator) | enum | 1 | 0 | yes | high (HMI overview pylon/generator icon, rendered + 12000XP manual p.44 + Modbus PDF encoding) | no | medium (LCD home-page grid/generator icon VP `5031` from the same byte; 18kPV manual figure p.30 shows only the grid state). Was low | HMI trace |
-| IR 77 bit 1 | — | AC-couple power present (bit 2 ∧ IR 153 ≠ 0) | bool | — | — | no | medium | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | firmware trace |
-| IR 77 bit 2 | — | AC Couple active (HR 179 b11 ∧ controller engaged); gates the home-screen AC-couple block | bool | — | — | yes | high (HMI AC-couple block, rendered + 12000XP manual p.43) | no | low (no LCD field found for this bit on 18kPV) | HMI trace |
-| IR 77 bit 3 | — | Smart-load power present (bit 4 ∧ IR 232 ≠ 0) | bool | — | — | no | low (dynamic firmware trace; no document) | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | firmware trace |
-| IR 77 bit 4 | — | Smart Load active (HR 179 b13 ∧ engaged) | bool | — | — | no | medium | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | firmware trace |
-| IR 77 bit 5 | — | always set by `sub_0801a678` (boot `0x20`) | bool | — | — | no | low | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | firmware trace |
-| IR 77 bits 6-15 | — | not traced | bitfield | — | — | no | low | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | firmware trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 77 bit 0 | ACInputType | AC input source (0 = Grid, 1 = Generator) | enum | 1 | 0 | yes | high (HMI overview pylon/generator icon, rendered + 12000XP manual p.44 + Modbus PDF encoding) | no | medium (LCD home-page grid/generator icon VP `5031` from the same byte; 18kPV manual figure p.30 shows only the grid state). Was low | HMI trace | yes (area 6, pylon / generator icon) | yes (pylon / generator icon, VP `5031`) |
+| IR 77 bit 1 | — | AC-couple power present (bit 2 ∧ IR 153 ≠ 0) | bool | — | — | no | medium | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | firmware trace | no | no |
+| IR 77 bit 2 | — | AC Couple active (HR 179 b11 ∧ controller engaged); gates the home-screen AC-couple block | bool | — | — | yes | high (HMI AC-couple block, rendered + 12000XP manual p.43) | no | low (no LCD field found for this bit on 18kPV) | HMI trace | yes (shows the AC-couple block) | no |
+| IR 77 bit 3 | — | Smart-load power present (bit 4 ∧ IR 232 ≠ 0) | bool | — | — | no | low (dynamic firmware trace; no document) | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | firmware trace | no | no |
+| IR 77 bit 4 | — | Smart Load active (HR 179 b13 ∧ engaged) | bool | — | — | no | medium | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | firmware trace | no | no |
+| IR 77 bit 5 | — | always set by `sub_0801a678` (boot `0x20`) | bool | — | — | no | low | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | firmware trace | no | no |
+| IR 77 bits 6-15 | — | not traced | bitfield | — | — | no | low | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | firmware trace | no | no |
 
 ### Per-source detail
 

@@ -67,12 +67,12 @@ registers.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HR 162 | BatLowVoltage | Battery low-warning voltage | V | 0.1 | 1 | yes | very high (HMI `Battery Warning Volt` 0.1 V + 12000XP manual p.58, p.70 + Modbus PDF; range high: Modbus PDF max 50.0 V vs HMI + manual 56 V) | no | low (not served: reads constant 0, writes refused) | HMI trace |
-| HR 163 | BatLowBackVoltage | Battery low-warning recovery voltage | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 164 | BatLowSOC | Battery low-warning SOC | % | 1 | 0 | yes | very high (HMI `Battery Warning SOC` + 12000XP manual p.70 + Modbus PDF; range: conflict, HMI max 100 vs manual 90) | no | low (not served: reads constant 0, writes refused) | HMI trace |
-| HR 165 | BatLowBackSOC | Battery low-warning recovery SOC | % | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 162 | BatLowVoltage | Battery low-warning voltage | V | 0.1 | 1 | yes | very high (HMI `Battery Warning Volt` 0.1 V + 12000XP manual p.58, p.70 + Modbus PDF; range high: Modbus PDF max 50.0 V vs HMI + manual 56 V) | no | low (not served: reads constant 0, writes refused) | HMI trace | — | — |
+| HR 163 | BatLowBackVoltage | Battery low-warning recovery voltage | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| HR 164 | BatLowSOC | Battery low-warning SOC | % | 1 | 0 | yes | very high (HMI `Battery Warning SOC` + 12000XP manual p.70 + Modbus PDF; range: conflict, HMI max 100 vs manual 90) | no | low (not served: reads constant 0, writes refused) | HMI trace | — | — |
+| HR 165 | BatLowBackSOC | Battery low-warning recovery SOC | % | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
 
 ### Per-source detail
 

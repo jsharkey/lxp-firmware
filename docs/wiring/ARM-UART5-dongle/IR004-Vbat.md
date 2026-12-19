@@ -32,9 +32,9 @@ in lithium mode the block is reloaded from a 20-byte default image (`0x2000d7c4`
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| IR 4 | Vbat | Battery voltage | V | 0.1 | 1 | yes | very high (HMI `Vbat:` 0.1 V + 12000XP manual p.49 + Modbus PDF; source switch by battery type: medium, firmware trace only) | yes | very high (LCD `Vbat` 0.1 V + 18kPV manual p.30 home-screen figure, battery `51.9V` + Modbus PDF) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 4 | Vbat | Battery voltage | V | 0.1 | 1 | yes | very high (HMI `Vbat:` 0.1 V + 12000XP manual p.49 + Modbus PDF; source switch by battery type: medium, firmware trace only) | yes | very high (LCD `Vbat` 0.1 V + 18kPV manual p.30 home-screen figure, battery `51.9V` + Modbus PDF) | HMI trace | yes (area 4, battery V) | yes (battery V, VP `5013`) |
 
 ### Per-source detail
 

@@ -18,9 +18,9 @@ space, unrelated meaning (the "space split", [index](registers.md)).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HR 113 | SetComposedPhase | Composed (output) phase in a parallel system | — (enum) | 1 | 0 | yes | very high (HMI `Set Composed Phase` 1/2/3 + 12000XP manual p.55 + Modbus PDF; its R/S/T letters are the same phases) | yes | very high (LCD `Phase` 1 `U phase`, 2 `V phase`, 3 `W phase` + 18kPV manual p.30, p.51 + Modbus PDF 1-3); Modbus writes are acknowledged and not stored in any role | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 113 | SetComposedPhase | Composed (output) phase in a parallel system | — (enum) | 1 | 0 | yes | very high (HMI `Set Composed Phase` 1/2/3 + 12000XP manual p.55 + Modbus PDF; its R/S/T letters are the same phases) | yes | very high (LCD `Phase` 1 `U phase`, 2 `V phase`, 3 `W phase` + 18kPV manual p.30, p.51 + Modbus PDF 1-3); Modbus writes are acknowledged and not stored in any role | HMI trace | — | — |
 
 Enum (register value → HMI text, all four rendered): `0` → `NULL`, `1` → `U phase`, `2` → `V phase`, `3` → `W phase`.
 

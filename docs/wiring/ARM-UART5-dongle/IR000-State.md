@@ -88,9 +88,9 @@ Output-priority is a *holding* register —
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| IR 0 | State | Operating state (working mode) | — (enum) | 1 | 0 | yes | very high (name: HMI `Status:` + 12000XP manual p.51/p.76 + Modbus PDF; enum texts: very high for 14 Modbus PDF codes, `0x01`/`0x11`/`0x19` high, unlisted codes medium) | yes | high (name: LCD `Status` raw number + 18kPV manual p.31 status reads `0` in standby; code `0x00` very high with the Modbus PDF; `0x01`, `0x02` and the 11 running codes of Table 9 **medium**: the 18kPV firmware writes or dispatches on each with matching behaviour + Modbus PDF (were low); `0x60` low, an 18kPV-only code with no name in any document; see [18kPV](#18kpv)) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 0 | State | Operating state (working mode) | — (enum) | 1 | 0 | yes | very high (name: HMI `Status:` + 12000XP manual p.51/p.76 + Modbus PDF; enum texts: very high for 14 Modbus PDF codes, `0x01`/`0x11`/`0x19` high, unlisted codes medium) | yes | high (name: LCD `Status` raw number + 18kPV manual p.31 status reads `0` in standby; code `0x00` very high with the Modbus PDF; `0x01`, `0x02` and the 11 running codes of Table 9 **medium**: the 18kPV firmware writes or dispatches on each with matching behaviour + Modbus PDF (were low); `0x60` low, an 18kPV-only code with no name in any document; see [18kPV](#18kpv)) | HMI trace | yes (area 3: state text, shown when no fault or warning is active) | no |
 
 ### Per-source detail
 

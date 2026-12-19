@@ -17,9 +17,9 @@
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| IR 120 | VBusP | Positive half-bus voltage | V | 0.1 | 1 | yes | very high (HMI `VbusP` 0.1 V + 12000XP manual p.51 + Modbus PDF p.11) | no | very high (name: LCD `VbusP/VbusN` first value + 18kPV manual v2.4.2 p.76 Data › Other figure `VbusP/VbusN` + Modbus PDF); medium (unit: LCD 0.1 V only; the figure shows no value) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 120 | VBusP | Positive half-bus voltage | V | 0.1 | 1 | yes | very high (HMI `VbusP` 0.1 V + 12000XP manual p.51 + Modbus PDF p.11) | no | very high (name: LCD `VbusP/VbusN` first value + 18kPV manual v2.4.2 p.76 Data › Other figure `VbusP/VbusN` + Modbus PDF); medium (unit: LCD 0.1 V only; the figure shows no value) | HMI trace | no | no |
 
 ### Per-source detail
 

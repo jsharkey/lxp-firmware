@@ -22,9 +22,9 @@ PV inputs are wired. **Open:** its exact offset in the DSP config block.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HR 20 | PVInputModel | PV input mode (0 DC source input, 3 both MPPTs on one string, 4 two independent strings) | enum | 1 | 0 | yes | high (HMI `PV Input Mode:` 0/3/4 + 12000XP manual p.53 three options; name also Modbus PDF, but its value-0 meaning differs, so no boost) | no | medium (values 0-7 **medium**: LCD option icons 50-57 = the Modbus PDF's "For 12KHybrid" list, but the 18kPV manual figure shows the drop-down closed and the text lists no options; name alone very high: LCD Advanced › `PV input` + 18kPV manual p.50 Advanced figure + Modbus PDF; writes 0-7) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 20 | PVInputModel | PV input mode (0 DC source input, 3 both MPPTs on one string, 4 two independent strings) | enum | 1 | 0 | yes | high (HMI `PV Input Mode:` 0/3/4 + 12000XP manual p.53 three options; name also Modbus PDF, but its value-0 meaning differs, so no boost) | no | medium (values 0-7 **medium**: LCD option icons 50-57 = the Modbus PDF's "For 12KHybrid" list, but the 18kPV manual figure shows the drop-down closed and the text lists no options; name alone very high: LCD Advanced › `PV input` + 18kPV manual p.50 Advanced figure + Modbus PDF; writes 0-7) | HMI trace | — | — |
 
 ### Per-source detail
 

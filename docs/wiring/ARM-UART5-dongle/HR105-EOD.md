@@ -19,9 +19,9 @@ SOCLowLimitForEPSDischg (index-only).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HR 105 | EOD | On-grid end-of-discharge SOC | % | 1 | 0 | yes | very high (HMI `On Grid EOD SOC` 1 % + 12000XP manual p.70 + Modbus PDF); range medium (HMI only) | yes | very high (LCD `On-grid Cut-off(%)` 1 % + 18kPV manual p.48 + Modbus PDF `EOD`; writes 0-90) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 105 | EOD | On-grid end-of-discharge SOC | % | 1 | 0 | yes | very high (HMI `On Grid EOD SOC` 1 % + 12000XP manual p.70 + Modbus PDF); range medium (HMI only) | yes | very high (LCD `On-grid Cut-off(%)` 1 % + 18kPV manual p.48 + Modbus PDF `EOD`; writes 0-90) | HMI trace | — | — |
 
 ### Per-source detail
 

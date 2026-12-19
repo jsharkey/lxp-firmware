@@ -47,14 +47,14 @@ the selected `OutputStandard` (HR 16 Language / grid-code), a T19/T26 follow-on.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HR 92 | LockInGridVForPFCurve | cos φ(P) lock-in voltage | V | 0.1 | 1 | no | low | no | medium (firmware: u16 `0x20008984`, writes 0-3000; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 93 | LockOutGridVForPFCurve | cos φ(P) lock-out voltage | V | 0.1 | 1 | no | low | no | medium (firmware: u16 `0x20008986`, writes 0-3000; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 94 | LockInPowerForQVCurve | Q(V) lock-in power | % | 1 | 0 | no | low | no | medium (firmware: u16 `0x20008988`, writes 0-100; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 95 | LockOutPowerForQVCurve | Q(V) lock-out power | % | 1 | 0 | no | low | no | medium (firmware: u16 `0x2000898a`, writes 0-100; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 96 | DelayTimeForQVCurve | Q(V) time delay | main period (unit undefined) | 1 | 0 | no | low | no | medium (firmware: u16 `0x2000898c`, writes 0-65535; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 97 | DelayTimeForOverFDerate | over-frequency derate delay | main period (unit undefined) | 1 | 0 | no | low | no | medium (firmware: u16 `0x2000898e`, writes 0-1000; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 92 | LockInGridVForPFCurve | cos φ(P) lock-in voltage | V | 0.1 | 1 | no | low | no | medium (firmware: u16 `0x20008984`, writes 0-3000; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| HR 93 | LockOutGridVForPFCurve | cos φ(P) lock-out voltage | V | 0.1 | 1 | no | low | no | medium (firmware: u16 `0x20008986`, writes 0-3000; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| HR 94 | LockInPowerForQVCurve | Q(V) lock-in power | % | 1 | 0 | no | low | no | medium (firmware: u16 `0x20008988`, writes 0-100; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| HR 95 | LockOutPowerForQVCurve | Q(V) lock-out power | % | 1 | 0 | no | low | no | medium (firmware: u16 `0x2000898a`, writes 0-100; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| HR 96 | DelayTimeForQVCurve | Q(V) time delay | main period (unit undefined) | 1 | 0 | no | low | no | medium (firmware: u16 `0x2000898c`, writes 0-65535; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| HR 97 | DelayTimeForOverFDerate | over-frequency derate delay | main period (unit undefined) | 1 | 0 | no | low | no | medium (firmware: u16 `0x2000898e`, writes 0-1000; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
 
 All six **read constant 0 on ceaa-07xx** (not served).
 

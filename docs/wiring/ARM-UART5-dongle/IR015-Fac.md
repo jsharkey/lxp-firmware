@@ -17,9 +17,9 @@ measurement, relayed over USART2 ([`docs/33`](../../33-usart2-telemetry-bank.md)
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| IR 15 | Fac | Grid frequency | Hz | 0.01 | 2 (HMI shows 1) | yes | very high (HMI `Fgrid` + 12000XP manual p.50 + Modbus PDF p.8; register 0.01 Hz, HMI shows 0.1 Hz) | yes | very high (LCD `Fgrid` 0.01 Hz 2 dp, and home VP `5035` proven to carry IR 15 + 18kPV manual p.30 home figure grid `49.99Hz` + Modbus PDF p.8) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 15 | Fac | Grid frequency | Hz | 0.01 | 2 (HMI shows 1) | yes | very high (HMI `Fgrid` + 12000XP manual p.50 + Modbus PDF p.8; register 0.01 Hz, HMI shows 0.1 Hz) | yes | very high (LCD `Fgrid` 0.01 Hz 2 dp, and home VP `5035` proven to carry IR 15 + 18kPV manual p.30 home figure grid `49.99Hz` + Modbus PDF p.8) | HMI trace | yes (area 6, grid Hz (grid branch)) | yes (grid Hz, VP `5035`) |
 
 ### Per-source detail
 

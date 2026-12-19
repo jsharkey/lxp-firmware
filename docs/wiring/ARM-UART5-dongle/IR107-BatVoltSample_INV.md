@@ -27,9 +27,9 @@ same run). On lead-acid systems IR 4 Vbat is the same bank ÷ 10 value (see
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| IR 107 | BatVoltSample_INV | Inverter-sampled battery voltage | V | 0.1 | 1 | yes | very high (HMI `Vbat_Inv` 0.1 V + 12000XP manual p.49 + Modbus PDF p.11) | no | very high (name: LCD `Vbat_Inv` + 18kPV manual v2.4.2 p.76 Data › Battery figure `Vbat_Inv` + Modbus PDF); medium (unit: LCD 0.1 V only; the figure shows no value) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 107 | BatVoltSample_INV | Inverter-sampled battery voltage | V | 0.1 | 1 | yes | very high (HMI `Vbat_Inv` 0.1 V + 12000XP manual p.49 + Modbus PDF p.11) | no | very high (name: LCD `Vbat_Inv` + 18kPV manual v2.4.2 p.76 Data › Battery figure `Vbat_Inv` + Modbus PDF); medium (unit: LCD 0.1 V only; the figure shows no value) | HMI trace | no | no |
 
 ### Per-source detail
 

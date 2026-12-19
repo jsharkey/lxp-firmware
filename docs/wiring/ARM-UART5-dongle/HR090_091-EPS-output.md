@@ -19,10 +19,10 @@ USART3 ([`docs/08`](../../08-arm-dsp-config-protocol.md)).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HR 90 | EPSVoltageSet | EPS (off-grid) output voltage set | V | 1 | 0 | yes | high (HMI `EPS Voltage Set` six options + 12000XP manual p.54; Modbus PDF value list differs, see discrepancies) | no | medium (firmware only: u16 `0x2000895a`; accepts exactly 202, 208, 220, 230, 240; no LCD field; 18kPV manual silent) | HMI trace |
-| HR 91 | EPSFreqSet | EPS (off-grid) output frequency set | Hz | 1 | 0 | yes | very high (HMI `EPS Frequency Set` 50/60 + 12000XP manual p.54 + Modbus PDF) | yes | very high (LCD Advanced `Grid Freq` 50/60 + 18kPV manual p.50 + Modbus PDF 50/60; writing 60 also reloads the 60 Hz grid-protection defaults) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 90 | EPSVoltageSet | EPS (off-grid) output voltage set | V | 1 | 0 | yes | high (HMI `EPS Voltage Set` six options + 12000XP manual p.54; Modbus PDF value list differs, see discrepancies) | no | medium (firmware only: u16 `0x2000895a`; accepts exactly 202, 208, 220, 230, 240; no LCD field; 18kPV manual silent) | HMI trace | — | — |
+| HR 91 | EPSFreqSet | EPS (off-grid) output frequency set | Hz | 1 | 0 | yes | very high (HMI `EPS Frequency Set` 50/60 + 12000XP manual p.54 + Modbus PDF) | yes | very high (LCD Advanced `Grid Freq` 50/60 + 18kPV manual p.50 + Modbus PDF 50/60; writing 60 also reloads the 60 Hz grid-protection defaults) | HMI trace | — | — |
 
 Enum values for HR 90 (register value → 12000XP HMI text), **all six rendered**:
 `208` → `208/120 V`, `220` → `220/110 V`, `230` → `230/115 V`, `240` → `240/120 V`,

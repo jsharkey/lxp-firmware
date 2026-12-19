@@ -55,12 +55,12 @@ spec-aligned interpretation (`WARN_FW_VERSION_MISMATCH`, `inv/faults.h`), noted 
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HR 9 low | Slave Ver | Redundant-CPU FW version | — | 1 | 0 | no | low (not served: constant 0 on ceaa-07xx) | no | medium (firmware trace + Modbus PDF: served from `0x20009b0b`, reads 0 in emulation; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 9 high | Com Ver | Communication-CPU (ARM) FW version | — | 1 | 0 | no | medium (HMI `FW: ceaa-07xx` + 12000XP manual p.59 `FW:`, but the `07` digit and HR 9 high are separate build constants, not one RAM) | no | medium (LCD Device info › `Build version` chars 5-6 = `1B` + 18kPV manual p.52 `Build version` row; the LCD's `1B` and HR 9 high are separate `0x1B` constants, not one RAM) | firmware trace |
-| HR 10 low | Cntl Ver | Control-CPU (DSP) FW version | — | 1 | 0 (shown as 2 hex digits) | yes | high (HMI `FW:` last 2 chars + 12000XP manual p.59 `FW:`; the manual names only the whole string, so no Modbus PDF boost) | yes | high (LCD Device info › `Build version` last 2 chars = this byte as hex + 18kPV manual p.52 `Build version` row; the manual names only the whole string, so no Modbus PDF boost) | HMI trace |
-| HR 10 high | FWVer | FW version code | — | 1 | 0 | no | low (constant 1; Modbus PDF only) | no | low (high byte of u16 `0x20009a0a`, reads `0x01` in emulation; meaning from the Modbus PDF only; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 9 low | Slave Ver | Redundant-CPU FW version | — | 1 | 0 | no | low (not served: constant 0 on ceaa-07xx) | no | medium (firmware trace + Modbus PDF: served from `0x20009b0b`, reads 0 in emulation; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| HR 9 high | Com Ver | Communication-CPU (ARM) FW version | — | 1 | 0 | no | medium (HMI `FW: ceaa-07xx` + 12000XP manual p.59 `FW:`, but the `07` digit and HR 9 high are separate build constants, not one RAM) | no | medium (LCD Device info › `Build version` chars 5-6 = `1B` + 18kPV manual p.52 `Build version` row; the LCD's `1B` and HR 9 high are separate `0x1B` constants, not one RAM) | firmware trace | — | — |
+| HR 10 low | Cntl Ver | Control-CPU (DSP) FW version | — | 1 | 0 (shown as 2 hex digits) | yes | high (HMI `FW:` last 2 chars + 12000XP manual p.59 `FW:`; the manual names only the whole string, so no Modbus PDF boost) | yes | high (LCD Device info › `Build version` last 2 chars = this byte as hex + 18kPV manual p.52 `Build version` row; the manual names only the whole string, so no Modbus PDF boost) | HMI trace | — | — |
+| HR 10 high | FWVer | FW version code | — | 1 | 0 | no | low (constant 1; Modbus PDF only) | no | low (high byte of u16 `0x20009a0a`, reads `0x01` in emulation; meaning from the Modbus PDF only; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
 
 ### Per-source detail
 

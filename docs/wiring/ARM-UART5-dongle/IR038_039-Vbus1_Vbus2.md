@@ -19,10 +19,10 @@ register — [`IR120-VBusP`](IR120-VBusP.md).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| IR 38 | Vbus1 | DC bus 1 voltage | V | 0.1 | 1 | yes | very high (HMI `Vbus1:` 0.1 V + 12000XP manual p.51 + Modbus PDF) | no | very high (name: LCD `Vbus1/Vbus2` first value + 18kPV manual v2.4.2 p.76 Data › Other figure `Vbus1/Vbus2` + Modbus PDF); medium (unit: LCD 0.1 V only; the figure shows no value) | HMI trace |
-| IR 39 | Vbus2 | DC bus 2 voltage | V | 0.1 | 1 | yes | very high (HMI `Vbus2:` 0.1 V + 12000XP manual p.51 + Modbus PDF) | no | very high (name: LCD `Vbus1/Vbus2` second value + 18kPV manual v2.4.2 p.76 Data › Other figure `Vbus1/Vbus2` + Modbus PDF); medium (unit: LCD 0.1 V only; the figure shows no value) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 38 | Vbus1 | DC bus 1 voltage | V | 0.1 | 1 | yes | very high (HMI `Vbus1:` 0.1 V + 12000XP manual p.51 + Modbus PDF) | no | very high (name: LCD `Vbus1/Vbus2` first value + 18kPV manual v2.4.2 p.76 Data › Other figure `Vbus1/Vbus2` + Modbus PDF); medium (unit: LCD 0.1 V only; the figure shows no value) | HMI trace | no | no |
+| IR 39 | Vbus2 | DC bus 2 voltage | V | 0.1 | 1 | yes | very high (HMI `Vbus2:` 0.1 V + 12000XP manual p.51 + Modbus PDF) | no | very high (name: LCD `Vbus1/Vbus2` second value + 18kPV manual v2.4.2 p.76 Data › Other figure `Vbus1/Vbus2` + Modbus PDF); medium (unit: LCD 0.1 V only; the figure shows no value) | HMI trace | no | no |
 
 ### Per-source detail
 

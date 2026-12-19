@@ -131,13 +131,13 @@ region when `end_v > start_v + 30`.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HR 194 | GenChgStartVolt | generator charge start battery voltage | V | 0.1 | 1 | yes | very high (HMI `Gen Charge Start Bat Volt` 0.1 V + 12000XP manual p.57 + Modbus PDF; range high) | yes | very high (LCD generator page `Charge start Volt(V)` 0.1 V + 18kPV manual p.49 figure and text + Modbus PDF; writes 400-540) | HMI trace |
-| HR 195 | GenChgEndVolt | generator charge end battery voltage | V | 0.1 | 1 | yes | very high (HMI `Gen Charge End Bat Volt` 0.1 V + 12000XP manual p.57 + Modbus PDF) | yes | very high (LCD `Charge end Volt(V)` 0.1 V + 18kPV manual p.49 figure and text + Modbus PDF; writes 420-590) | HMI trace |
-| HR 196 | GenChgStartSOC | generator charge start battery SOC | % | 1 | 0 | yes | very high (HMI `Gen Charge Start Bat SOC` + 12000XP manual p.57 + Modbus PDF) | yes | very high (LCD `Charge start SOC(%)` + 18kPV manual p.49 figure and text + Modbus PDF; writes 0-99) | HMI trace |
-| HR 197 | GenChgEndSOC | generator charge end battery SOC | % | 1 | 0 | yes | very high (HMI `Gen Charge End Bat SOC` + 12000XP manual p.57 + Modbus PDF) | yes | very high (LCD `Charge end SOC(%)` + 18kPV manual p.49 figure and text + Modbus PDF; writes 11-100) | HMI trace |
-| HR 198 | MaxGenChgBatCurr | generator charge battery current | A | 1 | 0 | yes | very high (HMI `Gen Charge Bat Current` 1 A + 12000XP manual p.57 + Modbus PDF; range: Modbus PDF 60 A vs HMI + manual 250 A) | yes | very high (LCD generator page `Charge current limit(A)` 1 A + 18kPV manual p.49 figure and text + Modbus PDF; writes 0-4000) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 194 | GenChgStartVolt | generator charge start battery voltage | V | 0.1 | 1 | yes | very high (HMI `Gen Charge Start Bat Volt` 0.1 V + 12000XP manual p.57 + Modbus PDF; range high) | yes | very high (LCD generator page `Charge start Volt(V)` 0.1 V + 18kPV manual p.49 figure and text + Modbus PDF; writes 400-540) | HMI trace | — | — |
+| HR 195 | GenChgEndVolt | generator charge end battery voltage | V | 0.1 | 1 | yes | very high (HMI `Gen Charge End Bat Volt` 0.1 V + 12000XP manual p.57 + Modbus PDF) | yes | very high (LCD `Charge end Volt(V)` 0.1 V + 18kPV manual p.49 figure and text + Modbus PDF; writes 420-590) | HMI trace | — | — |
+| HR 196 | GenChgStartSOC | generator charge start battery SOC | % | 1 | 0 | yes | very high (HMI `Gen Charge Start Bat SOC` + 12000XP manual p.57 + Modbus PDF) | yes | very high (LCD `Charge start SOC(%)` + 18kPV manual p.49 figure and text + Modbus PDF; writes 0-99) | HMI trace | — | — |
+| HR 197 | GenChgEndSOC | generator charge end battery SOC | % | 1 | 0 | yes | very high (HMI `Gen Charge End Bat SOC` + 12000XP manual p.57 + Modbus PDF) | yes | very high (LCD `Charge end SOC(%)` + 18kPV manual p.49 figure and text + Modbus PDF; writes 11-100) | HMI trace | — | — |
+| HR 198 | MaxGenChgBatCurr | generator charge battery current | A | 1 | 0 | yes | very high (HMI `Gen Charge Bat Current` 1 A + 12000XP manual p.57 + Modbus PDF; range: Modbus PDF 60 A vs HMI + manual 250 A) | yes | very high (LCD generator page `Charge current limit(A)` 1 A + 18kPV manual p.49 figure and text + Modbus PDF; writes 0-4000) | HMI trace | — | — |
 
 ### Per-source detail
 

@@ -36,11 +36,11 @@ offset `BANK+0x28` is also read for generator voltage (IR 121).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| IR 12 | VacR | Grid voltage | V | 0.1 | 1 | yes | very high (HMI `Vgrid` 0.1 V + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (LCD `Vgrid` 0.1 V, and home VP `5034` 0.1 V proven to carry IR 12 + 18kPV manual p.30 home figure grid voltage `237.6V` + Modbus PDF p.8) | HMI trace |
-| IR 13 | VacS | **Generator voltage** on 12000XP (Modbus PDF: S-phase mains voltage) | V | 0.1 | 1 | yes | high (name: HMI `Vgen` + 12000XP manual p.50 generator voltage agree; the Modbus PDF's S-phase meaning does not apply, resolved by the trace); very high (unit: HMI 0.1 V + 12000XP manual + Modbus PDF) | no | low (Modbus PDF only: served from bytes `0x20009b27/28`, no LCD VP reads them; 18kPV manual silent) | HMI trace |
-| IR 14 | VacT | T-phase mains voltage (Modbus PDF) — **status/flags word** on 12000XP | — | 1 | 0 | no | conflict (firmware uses it as a flags word; Modbus PDF says T-phase voltage; no HMI row, 12000XP manual silent) | yes | high (name: LCD `Grid OnOff Cnt`, a count + 18kPV manual v2.4.2 p.76 Data › Other figure, same label and place (also v2.1 p.81, v1.3.0 p.57); the Modbus PDF's VacT meaning doesn't apply on this image; raw count, no unit) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 12 | VacR | Grid voltage | V | 0.1 | 1 | yes | very high (HMI `Vgrid` 0.1 V + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (LCD `Vgrid` 0.1 V, and home VP `5034` 0.1 V proven to carry IR 12 + 18kPV manual p.30 home figure grid voltage `237.6V` + Modbus PDF p.8) | HMI trace | yes (area 6, grid V (grid branch)) | yes (grid V, VP `5034`) |
+| IR 13 | VacS | **Generator voltage** on 12000XP (Modbus PDF: S-phase mains voltage) | V | 0.1 | 1 | yes | high (name: HMI `Vgen` + 12000XP manual p.50 generator voltage agree; the Modbus PDF's S-phase meaning does not apply, resolved by the trace); very high (unit: HMI 0.1 V + 12000XP manual + Modbus PDF) | no | low (Modbus PDF only: served from bytes `0x20009b27/28`, no LCD VP reads them; 18kPV manual silent) | HMI trace | yes (area 6, V in the generator branch: the same RAM as IR 121) | no |
+| IR 14 | VacT | T-phase mains voltage (Modbus PDF) — **status/flags word** on 12000XP | — | 1 | 0 | no | conflict (firmware uses it as a flags word; Modbus PDF says T-phase voltage; no HMI row, 12000XP manual silent) | yes | high (name: LCD `Grid OnOff Cnt`, a count + 18kPV manual v2.4.2 p.76 Data › Other figure, same label and place (also v2.1 p.81, v1.3.0 p.57); the Modbus PDF's VacT meaning doesn't apply on this image; raw count, no unit) | HMI trace | no | no |
 
 ### Per-source detail
 

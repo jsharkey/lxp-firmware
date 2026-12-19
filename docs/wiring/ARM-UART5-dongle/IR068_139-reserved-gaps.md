@@ -52,16 +52,16 @@ them (except the SN, Settings › Basic).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| IR 68 | (blank in Modbus PDF) | UART4 peripheral status bits | — | — | — | no | low | no | low (served from `0x20009824`; no LCD field) | firmware trace |
-| IR 76 | (blank in Modbus PDF) | internal status bits | — | — | — | no | low | no | low (served from `0x20009828`; no LCD field) | firmware trace |
-| IR 78 | (blank in Modbus PDF) | not served (constant 0) | — | — | — | no | low | no | low (served from `0x2000982c`, `0x20009b3f`; no LCD field) | firmware trace |
-| IR 79 | (blank in Modbus PDF) | BMS pack-group count (low byte) + valid (bit 8) | — | 1 | 0 | no | low | no | low (served from `0x2000005b`, `0x200096e4`; no LCD field) | firmware trace |
-| IR 80 | (blank in Modbus PDF) | battery type / lithium brand echo (packed) | — | — | — | no | low | no | low (served from `0x200088ed`, `0x20007767`, `0x20007768`, `0x20007769` …; no LCD field) | firmware trace |
-| IR 114 | *Pload_home* (ours) | home-page load power on the 18kPV (no EPS term); not served on the 12000XP (constant 0) | W | 1 | 0 | no | low | yes | high (LCD home house-icon power VP `504D` = IR 114, emulated in every load branch; whole `W` on the [panel photo](provenance.md#18kpv-panel-photo) + 18kPV manual p.47: the home page shows load power. The label is the house icon, not text; the Modbus PDF leaves IR 114 blank. Was low) | HMI trace |
-| IR 115-119 | (blank in Modbus PDF) | SN[0..9] mirror of HR 2-6 | ASCII | — | — | yes | high (HMI `SN:` Settings › Basic, rendered from the same RAM + 12000XP manual p.59; Modbus PDF blank) | yes | high (LCD `SN:` status bar and Device Info `Serial number`, 10 chars, same RAM as HR 2-6 + 18kPV manual p.52 figure; Modbus PDF blank) | HMI trace |
-| IR 139 | (blank in Modbus PDF) | not served (constant 0) | — | — | — | no | low | no | low (served from `0x2000983c`; no LCD field) | firmware trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 68 | (blank in Modbus PDF) | UART4 peripheral status bits | — | — | — | no | low | no | low (served from `0x20009824`; no LCD field) | firmware trace | no | no |
+| IR 76 | (blank in Modbus PDF) | internal status bits | — | — | — | no | low | no | low (served from `0x20009828`; no LCD field) | firmware trace | no | no |
+| IR 78 | (blank in Modbus PDF) | not served (constant 0) | — | — | — | no | low | no | low (served from `0x2000982c`, `0x20009b3f`; no LCD field) | firmware trace | no | no |
+| IR 79 | (blank in Modbus PDF) | BMS pack-group count (low byte) + valid (bit 8) | — | 1 | 0 | no | low | no | low (served from `0x2000005b`, `0x200096e4`; no LCD field) | firmware trace | no | no |
+| IR 80 | (blank in Modbus PDF) | battery type / lithium brand echo (packed) | — | — | — | no | low | no | low (served from `0x200088ed`, `0x20007767`, `0x20007768`, `0x20007769` …; no LCD field) | firmware trace | no | no |
+| IR 114 | *Pload_home* (ours) | home-page load power on the 18kPV (no EPS term); not served on the 12000XP (constant 0) | W | 1 | 0 | no | low | yes | high (LCD home house-icon power VP `504D` = IR 114, emulated in every load branch; whole `W` on the [panel photo](provenance.md#18kpv-panel-photo) + 18kPV manual p.47: the home page shows load power. The label is the house icon, not text; the Modbus PDF leaves IR 114 blank. Was low) | HMI trace | no | yes (house W, VP `504D`) |
+| IR 115-119 | (blank in Modbus PDF) | SN[0..9] mirror of HR 2-6 | ASCII | — | — | yes | high (HMI `SN:` Settings › Basic, rendered from the same RAM + 12000XP manual p.59; Modbus PDF blank) | yes | high (LCD `SN:` status bar and Device Info `Serial number`, 10 chars, same RAM as HR 2-6 + 18kPV manual p.52 figure; Modbus PDF blank) | HMI trace | no | no |
+| IR 139 | (blank in Modbus PDF) | not served (constant 0) | — | — | — | no | low | no | low (served from `0x2000983c`; no LCD field) | firmware trace | no | no |
 
 ### Per-source detail
 

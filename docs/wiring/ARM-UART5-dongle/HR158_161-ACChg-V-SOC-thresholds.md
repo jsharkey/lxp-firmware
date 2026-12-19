@@ -45,12 +45,12 @@ persist to the config flash (slot-0 offsets) is not pinned in `SETTINGS_MAP`.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HR 158 | ACChgStartVolt | AC charge start battery voltage | V | 0.1 | 1 | yes | very high (HMI `AC Charge Battery Voltage` `Start:` 0.1 V + 12000XP manual p.56 + Modbus PDF) | yes | very high (LCD `Start AC charge Volt (V)` 0.1 V + 18kPV manual p.47 figure, p.56 + Modbus PDF; writes 400-540) | HMI trace |
-| HR 159 | ACChgEndVolt | AC charge end battery voltage | V | 0.1 | 1 | yes | very high (HMI `End:` 0.1 V + 12000XP manual p.56 + Modbus PDF) | yes | very high (LCD `Stop AC charge Volt (V)` 0.1 V + 18kPV manual p.47 + Modbus PDF; writes 420-590) | HMI trace |
-| HR 160 | ACChgStartSOC | AC charge start SOC | % | 1 | 0 | yes | very high (HMI `AC Charge Battery SOC` `Start:` + 12000XP manual p.56 + Modbus PDF; rendered) | yes | very high (LCD `Start AC charge SOC(%)` + 18kPV manual p.47 figure, p.56 + Modbus PDF; writes 0-90) | HMI trace |
-| HR 161 | ACChgEndSOC | AC charge end SOC | % | 1 | 0 | yes | very high (HMI `End:` + 12000XP manual p.56 + Modbus PDF; rendered) | no | low (not served: reads constant 0, writes refused; the LCD's `Stop AC charge SOC(%)` is HR 67) | HMI trace |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 158 | ACChgStartVolt | AC charge start battery voltage | V | 0.1 | 1 | yes | very high (HMI `AC Charge Battery Voltage` `Start:` 0.1 V + 12000XP manual p.56 + Modbus PDF) | yes | very high (LCD `Start AC charge Volt (V)` 0.1 V + 18kPV manual p.47 figure, p.56 + Modbus PDF; writes 400-540) | HMI trace | — | — |
+| HR 159 | ACChgEndVolt | AC charge end battery voltage | V | 0.1 | 1 | yes | very high (HMI `End:` 0.1 V + 12000XP manual p.56 + Modbus PDF) | yes | very high (LCD `Stop AC charge Volt (V)` 0.1 V + 18kPV manual p.47 + Modbus PDF; writes 420-590) | HMI trace | — | — |
+| HR 160 | ACChgStartSOC | AC charge start SOC | % | 1 | 0 | yes | very high (HMI `AC Charge Battery SOC` `Start:` + 12000XP manual p.56 + Modbus PDF; rendered) | yes | very high (LCD `Start AC charge SOC(%)` + 18kPV manual p.47 figure, p.56 + Modbus PDF; writes 0-90) | HMI trace | — | — |
+| HR 161 | ACChgEndSOC | AC charge end SOC | % | 1 | 0 | yes | very high (HMI `End:` + 12000XP manual p.56 + Modbus PDF; rendered) | no | low (not served: reads constant 0, writes refused; the LCD's `Stop AC charge SOC(%)` is HR 67) | HMI trace | — | — |
 
 ### Per-source detail
 

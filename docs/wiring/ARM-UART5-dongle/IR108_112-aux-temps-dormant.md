@@ -33,13 +33,13 @@ are **dormant placeholders** on this image (the "12K BT" sensor is not wired on 
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| IR 108 | T1 | 12K BT temperature (aux) | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | medium (name: LCD `T3` + 18kPV manual v2.4.2 p.76 Data › Other figure `T2/T3(°C)` agree on the label only; the Modbus PDF calls it `T1` "12K BT"); very high (unit: LCD 0.1 °C, same RAM `0x20009a1a`, + the figure's `(°C)` + Modbus PDF 0.1 °C) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 109 | T2 | reserved | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | low (Modbus PDF only; not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 110 | T3 | reserved | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | low (Modbus PDF only; not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 111 | T4 | reserved | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | low (Modbus PDF only; not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 112 | T5 | reserved | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | low (Modbus PDF only; not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 108 | T1 | 12K BT temperature (aux) | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | medium (name: LCD `T3` + 18kPV manual v2.4.2 p.76 Data › Other figure `T2/T3(°C)` agree on the label only; the Modbus PDF calls it `T1` "12K BT"); very high (unit: LCD 0.1 °C, same RAM `0x20009a1a`, + the figure's `(°C)` + Modbus PDF 0.1 °C) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no |
+| IR 109 | T2 | reserved | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | low (Modbus PDF only; not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no |
+| IR 110 | T3 | reserved | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | low (Modbus PDF only; not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no |
+| IR 111 | T4 | reserved | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | low (Modbus PDF only; not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no |
+| IR 112 | T5 | reserved | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | low (Modbus PDF only; not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no |
 
 ### Per-source detail
 
