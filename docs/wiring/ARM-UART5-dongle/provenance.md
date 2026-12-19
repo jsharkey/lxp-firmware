@@ -154,7 +154,7 @@ dongle) counts as a second rating signal, alongside the manual. Name it as such.
 
 ### User overrides
 
-The repo owner can set a 12000XP rating by decision, where the evidence doesn't reach
+The repo owner can set a rating on either model by decision, where the evidence doesn't reach
 it yet. Two uses so far:
 - **Provisional boost:** publish a field downstream ahead of a real-unit test.
 - **Demotion:** retire a field downstream because a derived value replaces it.
@@ -169,7 +169,8 @@ test disagrees. Every override is listed here:
 |---|---|---|---|
 | IR 153 Paccouple | high (provisional) | medium | publish the AC-couple power, pending a real-unit test with an AC-coupled inverter |
 | IR 233 Eaccouple_day, IR 234-235 Eaccouple_all | high (provisional) | medium | publish the AC-couple energy, which a downstream load-energy sum subtracts; pending a real-unit test |
-| IR 170 Pload (LOAD) | low | medium | downstream derives load power from the same equation's published terms (`Peps + max(0, Pinv − Prec + Ptouser − Ptogrid − Paccouple)`), so the power and the energy counter sum agree term for term |
+| IR 170 Pload (LOAD), **12000XP** | low | medium | downstream derives load power from the same equation's published terms (`Peps + max(0, Pinv − Prec + Ptouser − Ptogrid − Paccouple)`), so the power and the energy counter sum agree term for term |
+| IR 170 Pload, **18kPV** | high | low | publish IR 170 directly (owner decision, 2026-12). The 18kPV integrates IR 170 into its own Consumption energy IR 171-173 (high on evidence, LCD home `Consumption`), so the power and that energy agree. Accepted knowing it differs from the LCD's power figures (IR 114 + IR 24), exactly except while AC couple is enabled ([IR 153-235](IR153_235-beyond-spec.md#does-ir-170-match-what-the-lcd-draws-emulated-2026-12)). The equation is proven by emulation; the evidence-alone rating is low because no LCD field shows IR 170 and no manual defines it |
 
 ### Real-unit monitoring log
 

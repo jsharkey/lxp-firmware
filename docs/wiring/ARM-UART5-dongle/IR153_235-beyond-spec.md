@@ -304,7 +304,7 @@ The matching load power is `Peps + max(0, Pinv − Prec + Ptouser − Ptogrid �
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
 | IR 153 | Paccouple | AC-couple power (into the Smart Load port, AC Couple active) | W | 1 | 0 | no | high (user override, provisional: published pending a real-unit test with an AC-coupled inverter; evidence alone: medium (HMI home-screen AC-couple block, unlabelled, + 12000XP manual p.43 feature description; no document names the value)) | no | **conflict** (unit: LCD renders the VP as `kW` 1 dp, unproven pending a real unit, see 18kPV); medium (name: LCD `Pgen`, same RAM proven, shown while AC couple is enabled; 18kPV manual describes AC coupling through the GEN port, p.28, but no value) | firmware trace + HMI render (untraced) |
-| IR 170 | Pload (LOAD) | total load power (Peps + on-grid load) | W | 1 | 0 | no | low (user override: downstream derives its load power from the terms of this equation, which the energy counters also integrate, so power and energy agree; evidence alone: medium (HMI Data › LOAD row, 1 W, only; 12000XP manual and Modbus PDF silent)) | no | low (served as u32 `0x2000985c` ÷ 10; no LCD field) | firmware trace + HMI label (untraced) |
+| IR 170 | Pload (LOAD) | total load power (Peps + on-grid load) | W | 1 | 0 | no | low (user override: downstream derives its load power from the terms of this equation, which the energy counters also integrate, so power and energy agree; evidence alone: medium (HMI Data › LOAD row, 1 W, only; 12000XP manual and Modbus PDF silent)) | no | high (user override: publish IR 170 directly; the 18kPV integrates it into IR 171-173, so power and energy agree. It differs from the LCD's IR 114 + IR 24 except while AC couple is enabled. Evidence alone: low (served as u32 `0x2000985c` ÷ 10, equation proven by emulation; no LCD field, no manual definition)) | firmware trace + HMI label (untraced) |
 | IR 171 | *Eload_day* | load (consumption) energy today | kWh | 0.1 | 1 | no | low (not served: constant 0 on ceaa-07xx) | yes | high (LCD home `Consumption` `Today:` VP `5051` = reg, `kWh` 1 dp, label read off the [18kPV panel photo](provenance.md#18kpv-panel-photo) + 18kPV manual p.47: the home screen's right side shows daily and accumulated load consumption; Modbus PDF silent, its IR table ends at 152. The 18kPV's own integral of IR 170, see [below](#load-energy-on-the-18kpv-ir-171-173)) | HMI trace |
 | IR 172-173 | *Eload_all* (L/H pair, u32) | load (consumption) energy total | kWh | 0.1 | 1 | no | low (not served: constant 0 on ceaa-07xx) | yes | high (LCD home `Consumption` `Total:` VP `5052` = u32 of IR 173:172, `kWh` 1 dp, photo + 18kPV manual p.47, as IR 171) | HMI trace |
 | IR 174 | — | status bits d0e8 | — | — | — | no | low | no | low (served from `0x200095b4` (flag `0x20009b2c`); no LCD field) | firmware trace |
@@ -498,9 +498,10 @@ What this means for a downstream Pload:
 - **IR 170 is the figure the 18kPV integrates into IR 171-173**, so a downstream Pload that has to agree
   with the inverter's own Consumption energy should use IR 170 (or the ESPHome `Pload_calc` that
   reproduces it). A Pload that has to agree with the LCD's power figures is IR 114 + IR 24.
-- **Rating:** IR 114 is now 18kPV-traced (high; [IR 68-139](IR068_139-reserved-gaps.md)). IR 170
-  stays low on the 18kPV: no LCD field and no manual definition. Its equation is proven by emulation, so
-  a user override like the 12000XP's is an option, and IR 171-173 (high) integrate it.
+- **Rating:** IR 114 is now 18kPV-traced (high; [IR 68-139](IR068_139-reserved-gaps.md)). IR 170 on the
+  18kPV is **high by user override** (owner decision, 2026-12; [provenance.md](provenance.md#user-overrides)):
+  downstream publishes it with IR 171-173, which integrate it. On the evidence alone it is low, because
+  no LCD field shows it and no manual defines it. The override doesn't make it traced.
 
 #### What the 18kPV manual says about the GEN port (for the load equation)
 
