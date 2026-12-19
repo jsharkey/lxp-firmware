@@ -205,10 +205,12 @@ for the 12000XP.
 
 ## 5. Open items / hand-offs
 
-- **LCD power scale conflict** (IR 7–9 and the other power VPs). The VP carries the
-  same value as the register (1 W per PDF), but the LCD descriptor renders it
-  as `kW` with one decimal. Taken literally, 3000 W would show as `300.0kW`. A
-  real-unit check settles it: compare the LCD's Ppv1 with the dongle/app value. See
+- **LCD power scale: resolved by a photo of a physical unit**, except `Pgen`. Our `14_`
+  descriptors render the power VPs as `kW` with one decimal, but a photo of a real
+  18kPV's home page (FAAB-1Bxx, `LCD Version: 12`) shows them as whole `W`. So the
+  registers are 1 W, which also happens to match the Modbus PDF, and the `14_` files we
+  hold aren't what that panel runs. `Pgen` (VP `5056`) isn't on the photo and stays open. See
+  [docs/31 Q16](31-factory-quirks.md) and
   [`IR007_009`](wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md).
 - USART1 baud + pins; the hex mode `0x86` display of record times (§1c); the source link
   of the PV telemetry frame.

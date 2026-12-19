@@ -121,7 +121,8 @@ is a parallel telemetry copy, not the word the IR 126 getter reads.)
   generator value → medium for the name. The **unit** is the open power-scale question of
   [`docs/31` Q16](../../31-factory-quirks.md): the register and the VP carry the same number,
   1 W per the Modbus PDF, but the LCD formats it as `kW` with one decimal. So it is rated
-  conflict until a real unit settles it (as for IR 7-9).
+  conflict until a real unit shows `Pgen`.
+  A photo of a physical unit (2026-12, [provenance.md](provenance.md#18kpv-panel-photo)) settled the same question for the other home power fields (whole `W`, IR 7-11, 24, 26/27), but `Pgen` isn't on it (its spot reads `Notice`), so this unit stays open.
 - **Generator energy is not supported.** IR 124-126 read inside the **grid-import energy block**. Each energy type has a 0x100-byte block with the day counter at +0 and the total at +0x9C, e.g. import = `0x200084ec` / `0x20008588` (IR 37 / IR 58). IR 124 reads at +2 and IR 125/126 at +0xAC. No LCD build shows them, and their meaning (perhaps another slot of the import record) is open. The Modbus PDF's generator-energy reading is not supported by this layout.
 - **12000XP difference:** on the 12000XP the same registers carry a counter and health words.
 

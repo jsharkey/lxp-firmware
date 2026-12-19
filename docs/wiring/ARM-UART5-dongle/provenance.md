@@ -17,6 +17,26 @@ Two different vendor PDFs feed this directory. **Always name which one**, never 
 | **HMI** / **LCD** | the model's own front panel driven by its factory image: the **12000XP HMI** (`ceaa-07xx`, ARM-drawn screen, run in our emulator) or the **18kPV LCD** (`FAAB-1Bxx`, a DWIN smart LCD, see below) | on-screen label, rendered unit + decimals, enum option text, which page | screen path (e.g. `Settings › Application › p2/4`) / LCD page + VP |
 | **Trace** | our firmware RE linking the ends | which RAM a register is served from, and which HMI/LCD field renders that same RAM | function/RAM addresses |
 
+### 18kPV panel photo
+
+A photo of the home page of a **physical 18kPV** running `FAAB-1Bxx` (the panel reads
+`LCD Version: 12`; clock 2024-08-01), supplied by the repo owner and kept privately in
+`lxp-factory/18kpv/photos/`. The owner accepted it (2026-12) as the 18kPV LCD's real
+rendering, so it counts as **HMI/LCD** evidence for the fields it shows. Where it differs from
+the `14_` display-config files, the photo wins: those files are evidently not what this panel
+runs. It settled the home-page power format ([docs/31 Q16](../../31-factory-quirks.md)):
+whole `W`, no decimal, which also happens to match the Modbus PDF. Cite it as "18kPV panel photo".
+
+| home field | shown | VP | register |
+|---|---|---|---|
+| PV lines 1-3 | `346.8V 3632W`, `343.1V 3568W`, `333.5V 3564W` | `5000`/`5002`, `5001`/`5003`, `500F`/`5021` | IR 1-3, IR 7-9 |
+| battery | `0%`, `0.0V`, `19W` | `5012`, `5013`, `5018` | IR 5, IR 4, IR 10/11 |
+| grid | `59.99Hz`, `253.4V`, `10527W` | `5035`, `5034`, `503A` | IR 15, IR 12, IR 26/27 |
+| UPS | `0W`, `252.9V`, `59.99Hz` | `505F`, `505B`, `505E` | IR 24, IR 20, IR 23 |
+| house | `0W` | `504D` | IR 16 or IR 26/27 (selector, not settled) |
+
+`Pgen` (VP `5056`, IR 123/153) isn't on the photo: its spot shows `Notice`.
+
 ### Older 18kPV manual revisions
 
 `lxp-factory/18kpv/` also holds three older revisions of the same 18kPV user manual. They are the

@@ -405,8 +405,9 @@ A downstream load-energy figure has to be integrated from IR 170.
   the feature but shows no value; its home-screen figure (p.30) has no AC-couple or generator
   number. So the name is **medium**. The **unit** is the open power-scale question of
   [`docs/31` Q16](../../31-factory-quirks.md): the register equals the VP, which a 0.1 W source
-  ÷ 10 makes 1 W, but the LCD formats it as `kW` with one decimal. It is rated conflict pending a
-  real unit, as for IR 7-9.
+  ÷ 10 makes 1 W, but the LCD formats it as `kW` with one decimal. It is rated conflict until a
+  real unit shows `Pgen`.
+  A photo of a physical unit (2026-12, [provenance.md](provenance.md#18kpv-panel-photo)) settled the same question for the other home power fields (whole `W`, IR 7-11, 24, 26/27), but `Pgen` isn't on it (its spot reads `Notice`), so this unit stays open.
 
 ### Terminology / discrepancies
 

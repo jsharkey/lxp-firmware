@@ -22,8 +22,8 @@ ARM-side and surfaced separately (IR 126 bit 8) — it is **not** pushed to the 
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 26 | Ptogrid | Export power to grid (HMI `Pexport`) | W | 1 | 0 | yes | very high (HMI `Pexport` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (name: LCD `Pexport` + 18kPV manual p.47 home-screen grid export power + Modbus PDF); high (unit: LCD Data `W` 0 dp + 18kPV manual p.30 home figure grid power `2W`; not boosted, because the V18 home field renders it as `kW` 1 dp) | HMI trace |
-| IR 27 | Ptouser | Import power from grid (HMI `Pimport`) | W | 1 | 0 | yes | very high (HMI `Pimport` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (name: LCD `Pimport` + 18kPV manual p.47 home-screen grid import power + Modbus PDF); high (unit: LCD Data `W` 0 dp + 18kPV manual p.30 home figure grid power `2W`; not boosted, because the V18 home field renders it as `kW` 1 dp) | HMI trace |
+| IR 26 | Ptogrid | Export power to grid (HMI `Pexport`) | W | 1 | 0 | yes | very high (HMI `Pexport` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (name: LCD `Pexport` + 18kPV manual p.47 home-screen grid export power + Modbus PDF; unit: LCD Data `W` 0 dp + the panel photo's home grid power `10527W` + 18kPV manual p.30 home figure `2W` + Modbus PDF 1 W; resolved by a photo of a physical unit, see 18kPV) | HMI trace |
+| IR 27 | Ptouser | Import power from grid (HMI `Pimport`) | W | 1 | 0 | yes | very high (HMI `Pimport` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (name: LCD `Pimport` + 18kPV manual p.47 home-screen grid import power + Modbus PDF; unit: LCD Data `W` 0 dp + the panel photo's home grid power `10527W` + 18kPV manual p.30 home figure `2W` + Modbus PDF 1 W; resolved by a photo of a physical unit, see 18kPV) | HMI trace |
 
 ### Per-source detail
 
@@ -50,16 +50,17 @@ ARM-side and surfaced separately (IR 126 bit 8) — it is **not** pushed to the 
 | IR 26 | u32 `0x20009874` (÷10; gated by byte `0x200088ee`) | `5039` | Data › Grid (p14) `Pexport`, u16 5.0 digits `W` |
 | IR 27 | u32 `0x20009878` (÷10; same gate) | `5038` | p14 `Pimport`, 5.0 `W` |
 
-Both also feed home-page VPs `503A` (grid power) and `504D`, which are unlabelled 4.1 `kW` fields.
+Both also feed home-page VPs `503A` (grid power) and `504D`, which are unlabelled 4.1 `kW` fields in our `14_` files. The panel photo shows them as whole `W` (`10527W` grid, `0W` house).
 
 **18kPV rating.** *Name:* the 18kPV manual's home-screen text (18kPV manual p.47) says the home page
 shows grid import/export power; on this LCD that is VP `503A`, proven to carry the same value as
 IR 26 and IR 27 (`trace18k.py`: `503A = reg` for each), and Data › Grid labels the two `Pexport` /
 `Pimport`. LCD + 18kPV manual + Modbus PDF agree on meaning and direction: **very high**. *Unit:* the
 18kPV manual's home-screen figure (18kPV manual p.30) shows the grid power beside the pylon as `2W`,
-whole watts, agreeing with Data › Grid (`W`, 0 dp) and the Modbus PDF's 1 W: **high**. Not boosted to
-very high, because the V18 LCD's own home field for that value (VP `503A`) is formatted `kW` 1 dp,
-which the manual's figure contradicts (the open Q16 question). The traced field is the Data › Grid one.
+whole watts, agreeing with Data › Grid (`W`, 0 dp) and the Modbus PDF's 1 W: **very high** (was high,
+because our V18 LCD files format the home field, VP `503A`, as `kW` 1 dp). A photo of the home page on
+a physical unit running FAAB-1Bxx ([provenance.md](provenance.md#18kpv-panel-photo)) shows that field as
+`10527W`, whole watts. That settles it, and it also happens to match the Modbus PDF's 1 W.
 
 ### Terminology / discrepancies
 

@@ -22,8 +22,8 @@ field. **Open:** pin the exact current source (BMS CAN vs bank sample).
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 10 | Pcharge | Battery charge power | W | 1 | 0 | yes | very high (HMI `Pchg` 1 W + 12000XP manual p.49 + Modbus PDF p.8) | yes | very high (name: LCD `Pchg` + 18kPV manual p.47 home-screen battery charging power + Modbus PDF); high (unit: LCD Data `W` 0 dp + 18kPV manual p.30 home figure `5117W`; not boosted, because the V18 home field renders the same value as `kW` 1 dp) | HMI trace |
-| IR 11 | Pdischarge | Battery discharge power | W | 1 | 0 | yes | very high (HMI `Pdischg` 1 W + 12000XP manual p.49 + Modbus PDF p.8) | yes | very high (name: LCD `Pdischg` + 18kPV manual p.47 home-screen battery discharging power + Modbus PDF); high (unit: LCD Data `W` 0 dp + 18kPV manual p.30 home figure `5117W`; not boosted, because the V18 home field renders the same value as `kW` 1 dp) | HMI trace |
+| IR 10 | Pcharge | Battery charge power | W | 1 | 0 | yes | very high (HMI `Pchg` 1 W + 12000XP manual p.49 + Modbus PDF p.8) | yes | very high (name: LCD `Pchg` + 18kPV manual p.47 home-screen battery charging power + Modbus PDF; unit: LCD Data `W` 0 dp + the panel photo's home battery power `19W` + 18kPV manual p.30 home figure `5117W` + Modbus PDF 1 W; resolved by a photo of a physical unit, see 18kPV) | HMI trace |
+| IR 11 | Pdischarge | Battery discharge power | W | 1 | 0 | yes | very high (HMI `Pdischg` 1 W + 12000XP manual p.49 + Modbus PDF p.8) | yes | very high (name: LCD `Pdischg` + 18kPV manual p.47 home-screen battery discharging power + Modbus PDF; unit: LCD Data `W` 0 dp + the panel photo's home battery power `19W` + 18kPV manual p.30 home figure `5117W` + Modbus PDF 1 W; resolved by a photo of a physical unit, see 18kPV) | HMI trace |
 
 **Scale vs HMI precision (reconciled):** the ARM holds both powers as u32 in
 **0.1 W** — charge at `0x2000d108`, discharge at `0x2000d104`. Data › Battery
@@ -57,17 +57,17 @@ number the register carries.
 | IR 10 | u32 `0x200098a0` (÷10) | `5017` | Data › Battery (p13) `Pchg`, u16 5.0 digits `W` |
 | IR 11 | u32 `0x200098ac` (÷10) | `5016` | p13 `Pdischg`, 5.0 `W` |
 
-Both also feed the home page's battery power VP `5018` (4.1 `kW` format, the same scale question as Q16 in docs/31; `trace18k.py` shows `5018 = reg` for each). The Data page shows these in **W**, which agrees with the Modbus PDF.
+Both also feed the home page's battery power VP `5018` (`trace18k.py` shows `5018 = reg` for each). Our `14_` LCD files describe that field as 4.1 `kW`, but a photo of a physical unit shows it as `19W` (see below). The Data page shows these in **W**, which agrees with the Modbus PDF.
 
 **18kPV rating.** *Name:* the 18kPV manual's LCD section (18kPV manual p.47, home screen) says the
 home page shows battery charging/discharging power; on this LCD that is VP `5018`, proven to carry
 the same value as IR 10/11, and Data › Battery labels the two `Pchg`/`Pdischg`. LCD + 18kPV manual
 + Modbus PDF agree on meaning: **very high**. *Unit:* the 18kPV manual's home-screen figure
 (18kPV manual p.30) shows the battery power as `5117W`, whole watts, which agrees with Data › Battery
-(`W`, 0 dp) and with the Modbus PDF's 1 W: **high**. It is not boosted to very high because the V18
-LCD's own home field for the same value (VP `5018`) is formatted `kW` 1 dp, which disagrees with the
-manual's figure of that field (the open Q16 question in docs/31; the manual's screenshot is from an
-LCD build whose layout differs slightly from V18). The traced field is the Data › Battery one.
+(`W`, 0 dp) and with the Modbus PDF's 1 W: **very high** (was high). It was held at high because our V18
+LCD files format the home field (VP `5018`) as `kW` 1 dp. A photo of the home page on a physical unit
+running FAAB-1Bxx ([provenance.md](provenance.md#18kpv-panel-photo)) shows it as `19W`, whole watts,
+so the home field agrees too. That also happens to match the Modbus PDF's 1 W.
 
 ### Terminology / discrepancies
 

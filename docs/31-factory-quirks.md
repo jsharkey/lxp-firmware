@@ -492,7 +492,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   newer 18kPV App first: it may add the feature.
 - **Status:** confirmed on App 1B (static + dynamic); to decide.
 
-## Q16 — 18kPV LCD formats power VPs as kW·0.1 while the ARM sends watts (open)
+## Q16 — 18kPV LCD formats power VPs as kW·0.1 while the ARM sends watts (resolved by a photo of a physical unit; `Pgen` still open)
 
 - **Area:** 18kPV ARM → DWIN LCD (USART1) ([`IR007_009`](wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md#18kpv), [`docs/49`](49-18kpv-dwin-hmi.md))
 - **Observed:** the ARM fills PV/battery/load power VPs (`5002`, `5003`, `5021`,
@@ -517,10 +517,17 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   ([`docs/49`](49-18kpv-dwin-hmi.md)). The manual's W figure probably shows an older LCD
   build than any we have. The ARM
   compares the battery VP with 51 (a watt-scale animation threshold).
-- **Our firmware:** blocked on a real-unit observation: what does the LCD show next
-  to the dongle's IR 7? If the LCD really mis-scales, our firmware can fix it
-  either by sending ÷100 to those VPs or with a corrected LCD config.
-- **Status:** open (needs a physical 18kPV).
+- **Resolved 2026-12 by a photo of a physical unit:** the home page of a real 18kPV running
+  FAAB-1Bxx (panel reads `LCD Version: 12`) shows PV `3632W` / `3568W` / `3564W`, battery `19W`,
+  grid `10527W`, UPS `0W` and house `0W`: whole watts, no decimal. The panel doesn't render these
+  fields the way our `14_` files describe, so the ARM's `RAM ÷ 10` is right and the registers are
+  1 W, which also happens to match the Modbus PDF. The values add up: PV 10,764 W ≈ export
+  10,527 W + battery 19 W, within about 2 % loss. Details in
+  [provenance.md](wiring/ARM-UART5-dongle/provenance.md#18kpv-panel-photo).
+- **Our firmware:** nothing to fix for these fields: send the same `÷ 10` watts.
+- **Status:** resolved for IR 7-11, 24, 26/27 (photo). **Still open for `Pgen`** (VP `5056`,
+  IR 123 / IR 153): the photo doesn't show it (its spot reads `Notice`), so its format is
+  unconfirmed. By analogy it is probably whole W too, but that's not proven.
 
 ## Q17 — 18kPV HR 66/74/82 are 0.1 kW, not the PDF's % (resolved, model difference)
 

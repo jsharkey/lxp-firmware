@@ -47,7 +47,7 @@ Neither value is shown on the overview screen (area 6 shows Pimport/Pexport, see
 
 | reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
 |---|---|---|---|
-| IR 16 | u32 `0x200098b0` (÷10) | `5043` | Data › Grid (p14) `Pinv`, u16 5.0 digits `W`; home (p8) VP `504D`, 4.1 `kW` |
+| IR 16 | u32 `0x200098b0` (÷10) | `5043` | Data › Grid (p14) `Pinv`, u16 5.0 digits `W`; home (p8) VP `504D`, 4.1 `kW` in our `14_` files (the panel photo shows `0W`, whole W) |
 | IR 17 | u32 `0x2000989c` (÷10) | `5044` | p14 `Prec`, 5.0 `W` |
 
 **18kPV rating: name very high, unit medium.** v2.7.6 does not describe the Data pages; its home-screen text (18kPV manual p.47) lists grid import/export power but not inverter or rectifier power (searched: inverted, rectified, inverter power, `Pinv`, `Prec`). The older revisions' Data › Grid figure (18kPV manual v2.4.2 p.76; v2.1 p.81, v1.3.0 p.57) labels `Pinv`/`Prec` in row 5, as on LCD p14: with the Modbus PDF, the **name is very high**. The figure shows no value and no revision's text gives a unit (the Monitor Center glossaries don't list inverter or rectifier power), so the **unit stays medium** (LCD only) and neither is 18kPV-traced. The home page's VP `504D` (unlabelled `kW` 4.1, fed from IR 16 and IR 27) carries the open Q16 scale question and is not evidence.

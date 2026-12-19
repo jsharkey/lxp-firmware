@@ -39,7 +39,7 @@ is at [`IR127_138-EPS-split-phase`](IR127_138-EPS-split-phase.md).
 | IR 21 | VepsS | Modbus PDF: EPS voltage S — 12000XP serves `Run_Trace`<<8 \| `NextStatus` (debug bytes) | — | 1 | 0 | yes | high (HMI rows `Run_Trace` (high byte) + `NextStatus` (low byte), table-traced, + 12000XP manual p.51 lists both as status/debug fields; the Modbus PDF's EPS-voltage meaning does not apply, resolved by the trace) | yes | high (name: LCD `ExitReason1` + 18kPV manual v2.4.2 p.76 Data › Other figure, same label and place (also v2.1 p.81, v1.3.0 p.57) (`ExitReason1/2`); the Modbus PDF's EPS voltage S meaning doesn't apply on this image; raw code, values undocumented) | HMI trace |
 | IR 22 | VepsT | Modbus PDF: EPS voltage T — 12000XP serves an `ExitReason2`-derived word | — | 1 | 0 | no | conflict (upper 12 bits are HMI `ExitReason2`, 12000XP manual p.51; the low nibble's source `0x2000bb6c` has no HMI row or manual entry, so the word is not fully explained; Modbus PDF says EPS voltage T) | yes | high (name: LCD `ExitReason2` + 18kPV manual v2.4.2 p.76 Data › Other figure, same label and place (also v2.1 p.81, v1.3.0 p.57); the Modbus PDF's EPS voltage T meaning doesn't apply on this image; raw code, values undocumented) | HMI trace |
 | IR 23 | Feps | EPS output frequency | Hz | 0.01 | 1 (HMI) / 2 (register) | yes | very high (HMI `Feps` + 12000XP manual p.50 + Modbus PDF p.8; register 0.01 Hz, HMI shows 0.1 Hz) | yes | very high (LCD `Fups` 0.01 Hz, home VP `505E` 2 dp + 18kPV manual p.30 home figure UPS frequency `49.99Hz` + Modbus PDF p.8) | HMI trace |
-| IR 24 | Peps | EPS active power | W | 1 | 0 | yes | very high (HMI `Peps` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | no | medium (served; reaches only the home page's unlabelled `kW` field, the open Q16 scale question; the UPS page's `Pups` is a different VP; 18kPV manual silent) | HMI trace |
+| IR 24 | Peps | EPS active power | W | 1 | 0 | yes | very high (HMI `Peps` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (name and unit: the panel photo shows the home page's UPS block power as `0W`, whole watts, beside `252.9V` / `59.99Hz` (VP `505F` = reg) + 18kPV manual v2.4.2 p.59 Chart glossary `P Backup Output(W)` + Modbus PDF `Peps` 1 W; resolved by a photo of a physical unit, see 18kPV. The photo's value is 0, so it shows the format, not a magnitude) | HMI trace |
 | IR 25 | Seps | EPS apparent power | VA | 1 | 0 | yes | very high (HMI `Seps` VA + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (LCD `Sups` `VA` + 18kPV manual v2.4.2 p.76 Data › UPS figure `Sups` + v2.4.2 p.59 Chart glossary `S Backup Output(VA)`, load apparent power + Modbus PDF) | HMI trace |
 
 ### Per-source detail
@@ -77,7 +77,7 @@ is at [`IR127_138-EPS-split-phase`](IR127_138-EPS-split-phase.md).
 | IR 21 | u16 `0x20009a2e` | `5084` | Data › Other (p16) `ExitReason1/2`, first value, u16 5.0 |
 | IR 22 | u16 `0x20009a30` | `5085` | p16 `ExitReason1/2`, second value |
 | IR 23 | u16 `0x20009a08` | `505E` | p15 `Fups`, u16 4.2 `Hz`; p8 2.2 `Hz` |
-| IR 24 | u32 `0x200098a4` (÷10) | `505F` | home (p8) only, 4.1 `kW`, no label. The p15 `Pups` field is VP `5073`, which this filler doesn't fill from RAM |
+| IR 24 | u32 `0x200098a4` (÷10) | `505F` | home (p8) only, UPS block: 4.1 `kW` in our `14_` files, whole `W` on the panel photo. The p15 `Pups` field is VP `5073`, which this filler doesn't fill from RAM |
 | IR 25 | u32 `0x200098a8` (÷10) | `5064` | p15 `Sups`, u16 5.0 `VA` |
 
 **18kPV rating.** The 18kPV manual does not describe the Data › UPS or Data › Other pages (searched:
@@ -89,9 +89,13 @@ or apparent power, so on v2.7.6 alone IR 25 was **medium**. The older revisions 
 figure (18kPV manual v2.4.2 p.76; v2.1 p.81, v1.3.0 p.57) labels `Sups` where LCD p15 has it, and
 their Monitor Center Chart glossary (v2.4.2 p.59; v2.1 p.61, v1.3.0 p.44) defines `S Backup Output(VA)`
 as the load's apparent power, in VA. LCD + manual + Modbus PDF: IR 25 is **very high** and
-18kPV-traced again. IR 24 stays medium: the glossary's `P Backup Output(W)` names the quantity,
-but IR 24 reaches only the home page's unlabelled `kW` field (the open Q16 question), and
-the UPS page's `Pups` is a different VP. IR 21/22 are the
+18kPV-traced again. IR 24 was medium: the glossary's `P Backup Output(W)` names the quantity,
+but IR 24 reaches only the home page's UPS-block power field (VP `505F`), which our LCD files
+describe as `kW` 1 dp (Q16). The UPS page's `Pups` is a different VP. A photo of the home page on a
+physical unit running FAAB-1Bxx ([provenance.md](provenance.md#18kpv-panel-photo)) shows that field as
+`0W`, whole watts, in the UPS block beside `252.9V` / `59.99Hz`. With the glossary and the Modbus PDF's
+1 W, IR 24 is **very high** and 18kPV-traced. The value shown is 0, so the photo proves the format
+(W, 0 dp) rather than a magnitude. IR 21/22 are the
 exit-reason words, rated **high** and 18kPV-traced: the same Data › Other figure labels `ExitReason1/2`
 in the same place as LCD p16, so LCD + manual agree and the Modbus PDF's S/T-phase EPS voltages are set
 aside on this image ([provenance.md](provenance.md#confidence-scale)). No manual lists the code values.
