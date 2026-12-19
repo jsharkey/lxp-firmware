@@ -72,6 +72,14 @@ its own mode (6). The user-facing knobs (**"LED CtrEn / LED Ctr / LED Timer / LE
 Mode / LED Light Factor / Green Function Enable"**, HMI strings) tune
 enable/brightness/animation on top.
 
+> **2026-12 correction:** on the 12000XP (ceaa-07xx) the LED knobs are not user-facing.
+> `LED CtrEn`, `LED Ctr`, `LED Timer`, `LED Mode` and `LED Light Factor` sit on the Settings
+> tab `Debug`, which the factory tab table marks hidden, so no key sequence reaches it
+> ([docs/50](50-factory-hidden-debug-menu.md)).
+> Their RAM (`0x2000db37`, `0x20000660`/`0x20000662`, `0x2000051c`) is served by no Modbus
+> register. `Green Function` is the separate, visible HR 110 bit 14. See
+> [provenance.md](wiring/ARM-UART5-dongle/provenance.md#settings-mode-re-crawl-which-fields-no-page-draws-2026-12).
+
 ## Per-mode colours (traced)
 
 Modes 4/5/7 play precomputed colour-frame animations from a flash table at

@@ -133,6 +133,26 @@ Rating of the enum: values 0-3 **very high** (rendered text = 12000XP manual lis
 - **Render checks** (seed → Settings › Charge p2/4, keys `PA11,PC9,PA11,PA8,PA8,PA11,PA8`): HR 120 (`0x2000c88f`) = `0x92` + HR 68 = `0x0001` → `P1 Start: 01:00`; `0x0501` → `01:05`; HR 70 = `0x0303` → `P2 Start: 03:03`; HR 72 = `0x0505` → `P3 Start: 05:05`. **2026-12 re-rating pass:** HR 69 alone = `0x0102` → `End: 02:01`; then all six at once, HR 68-73 = `0x0b01 0x1617 0x2103 0x2c0c 0x3705 0x3b10` → `P1 Start: 01:11 End: 23:22`, `P2 Start: 03:33 End: 12:44`, `P3 Start: 05:55 End: 16:59`. HR 120 = `0x90|(m<<1)` for m = 0…6 gives the option texts in the table above (m = 3 rendered in the same pass). Charge p1: seeding `0x2000cdd4 = 0x4d021f` (HR 75 = 77) and `0x2000cddc = 0x580209` showed `System Charge Volt Limit: 52.1V`, `SOC Limit: 88%`, the cddc copy, not HR 75's. Application p2 (keys `PA11,PC9,PA11,PA8,PA11,PA8`): `0x2000cdd4 = (101<<16)|595` → `PVChg First Stop SOC:101%`; `(1<<16)|595` → `1%`.
 - **Harness gap (closed):** earlier passes found that a non-zero *End* half-word, several non-zero windows together, or mode 3 blanked the emulated screen. With the current `tools/arm_sim.py` all of those render (above), so HR 69/71/73 and mode 3 are now render-proven.
 
+### HR 64-66 on the 12000XP: no consumer (2026-12, prompted by the 18kPV)
+
+The 18kPV proves HR 66/74/82 are **0.1 kW** through its LCD ([18kPV](#18kpv)). That doesn't
+carry over to the 12000XP:
+
+- **Bounds differ.** The 18kPV caps HR 66 at the rated power (`0..120` on a 12 kW model). The
+  12000XP writer `sub_0801f596` takes a flat 0-100 and the boot sanitiser `sub_08013808` clamps to
+  the same range, so a 12.0 kW value (120) is refused on a 12 kW unit. A 0-100 window fits the
+  Modbus PDF's %, not 0.1 kW.
+- **Nothing reads them.** `tools/ramxref.py 0x2000cd5e 0x2000cd61` finds only the defaults
+  (`sub_08012f06`), the sanitiser, the getter and the writer. `tools/dsp_push_matrix.py` finds no
+  DSP-push byte for HR 64/65/66 ([Test coverage](#test-coverage)). (ramxref resolves only
+  constant-base accesses, so a block copy isn't ruled out. The push matrix covers the DSP side.)
+- **Real unit:** `lxp-factory/dongle-packet-dumps/12000xp-init.pcap` reads HR 64/65/66 =
+  100/100/100 (black-box, not a rating signal).
+
+So on the 12000XP these three are stored settings with no observed effect, and their unit can't
+be proven from behaviour. Ratings are unchanged (medium, black-box + Modbus PDF). A downstream map
+shouldn't apply the 18kPV's kW scaling to the 12000XP.
+
 ### 18kPV
 
 > Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Method:

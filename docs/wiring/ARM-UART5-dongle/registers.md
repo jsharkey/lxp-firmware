@@ -153,6 +153,7 @@ getter returns a constant for that register.
 
 | HR | name | unit / range | note | doc |
 |---|---|---|---|---|
+| 0-1 | model code (not in the Modbus PDF) | packed | HMI Basic `Model:` = HR 1/HR 0 in hex; HR 0 battery type / Lithium Type / power-rating code, HR 1 UART4 AFCI poll | [→](HR000_001-model-code.md) |
 | 2-6 | SN[0..9] | ASCII | device serial number | [→](HR002_006-SN.md) |
 | 7-8 | — | | rsvd | — |
 | 9 | Slave Ver / Com Ver | 0-255 | redundant-CPU / comm-CPU FW ver | [→](HR009_010-FW-versions.md) |
@@ -177,7 +178,7 @@ getter returns a constant for that register.
 | 104 | DischgChgSWCMD | 0-2 | discharge↔charge command — not served | [→](HR104-DischgChgSWCMD.md) |
 | 105 | EOD | % (10-90) | HMI `On Grid EOD SOC` | [→](HR105-EOD.md) |
 | 106-109 | Tempr limits (lead-acid) | 0.1 °C | charge/discharge temp limits | [→](HR106_109-leadacid-temp-limits.md) |
-| 110 | FunctionEn1 | bits | traced: bit 0 PV Grid Off, bit 3 Battery Shared; others PDF-only | [→](HR110-FunctionEn1.md) |
+| 110 | FunctionEn1 | bits | traced: bit 0 PV Grid Off, bit 3 Battery Shared, bit 7 Buzzer Enable, bit 14 Green Function, bit 15 Battery ECO (7/14/15 beyond the PDF); HMI-only: bits 5-6 CT Sample Ratio, bit 10 Hybrid Mode; others PDF-only | [→](HR110-FunctionEn1.md) |
 | 111 | — | | rsvd | — |
 | 112 | SetSystemType | 0-3 | 0 not parallel / 1 single-phase / 3 three-phase (2 unused) | [→](HR112-SetSystemType.md) |
 | 113 | SetComposedPhase | 1-3 | phase U/V/W (PDF R/S/T); gated on HR 112 | [→](HR113-SetComposedPhase.md) |

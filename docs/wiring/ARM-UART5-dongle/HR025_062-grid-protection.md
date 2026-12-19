@@ -125,10 +125,34 @@ selector ≠ 8. "dflt A" = the other default set. Both are `sub_08012f06`.
 
 - **Modbus end (read):** holding getter `sub_0801d48c` serves each register from its own field in the block `0x2000cd5c..0x2000cd9f`, raw. u16 fields probe `0x1234 → 0x1234`; HR 59-61 are u8, zero-extended (`0x34 → 0x0034`). HR 41 and HR 54-58: `reads=[]`, constant 0 (`/home/user/trace/hr_ram.txt`).
 - **Modbus end (write):** writer `sub_0801f596`, cases from `0x080201b4` (HR 27) to `0x08020746` (HR 62), in register order. Bounds as tabled; a changed value sets a change flag (bit 6). No case exists for HR 41 or HR 54-58. **Their write verdict is untested** (not in the T24 sweep).
-- **Defaults:** `sub_08012f06` picks one of two default sets from the low 5 bits of `0x2000c867` (the byte served as HR 0's low byte): `== 8` → set A, else set B. The bare-boot emulator state uses set B. Both sets hold 50 Hz-grid values (e.g. connect 47.00-50.50 Hz) even though the 12000XP ships at 60 Hz. A provisioned unit's config flash will override them, so don't treat them as product defaults.
+- **Defaults:** `sub_08012f06` picks one of two default sets from the low 5 bits of `0x2000c867` (the byte served as HR 0's low byte): `== 8` → set A, else set B. The bare-boot emulator state uses set B. Both sets hold 50 Hz-grid values (e.g. connect 47.00-50.50 Hz) even though the 12000XP ships at 60 Hz. An earlier version of this note assumed a provisioned unit's config flash overrides them. A real 12000XP running on a 60 Hz grid still holds set B (see [Real-unit capture](#real-unit-capture-12000xp)), so on this model they are what ships.
 - **Sanitizer:** `sub_08013808` (config-load check) clamps only HR 59-62 (and HR 23/24/63/64-66). The V/F points and times are not re-checked on load.
 - **HMI end:** `tools/ramxref.py 0x2000cd5c 0x2000cda0` → six functions: defaults, sanitizer, flash validator `sub_08016652`, getter, writer, `sub_0801319a` (`cd65` only). **No HMI reader or editor.** No grid-protection label in `reference/strings_xref.csv`.
 - **Render check:** not applicable (no screen shows these fields).
+
+### Real-unit capture (12000XP)
+
+`lxp-factory/dongle-packet-dumps/12000xp-init.pcap` (the dongle's cloud upload of a physical
+12000XP, decoded with `tools/lxp_pcap.py`; black-box, not a rating signal) carries one func-`0x03`
+read of HR 0-79 next to func-`0x04` reads of IR 0-380. The unit was in IR 0 state `0x10`
+(Battery on-grid), with IR 15 = 6000/6010 (60.00/60.10 Hz) and IR 12 = 241.8 V. Its holding
+registers in this range are **exactly default set B**:
+
+| HR | 25 | 26 | 27 | 28 | 29 | 30 | 31 | 32 | 33 | 34 | 35 | 36 | 37 | 38 | 39 | 40 | 42 | 43 | 44 | 45 | 46-58 | 59 | 60 | 61 | 62 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| value | 1955 | 2530 | 4700 | 5050 | 1955 | 2530 | 500 | 2000 | 1150 | 2645 | 10 | 100 | 0 | 2760 | 0 | 8 | 4700 | 5200 | 10 | 215 | 0 | 0 | 100 | 0 | 1000 |
+
+- **A 60 Hz grid is outside every frequency window here.** Connect range 47.00-50.50 Hz (HR 27/28)
+  and OF1 52.00 Hz (HR 43), yet the unit is on the grid at 60.0 Hz. So on the 12000XP these
+  registers don't decide whether the grid is accepted. Inference (not proven): the 12000XP is an
+  off-grid inverter that never exports, and it qualifies its AC input by `AC Input Range` (HR 146,
+  APL/UPS) instead. The grid-code tables are kept from the hybrid platform, where the 18kPV uses and
+  shows them ([18kPV](#18kpv)).
+- **So the 18kPV's 0.01 s trip-time unit can't be tested on this unit:** its trip times were never
+  set for a real grid code. Whether the DSP reads these fields at all on the 12000XP is open (a DSP
+  image trace would settle it).
+- Catalogued as [docs/31 Q24](../../31-factory-quirks.md). Ratings are unchanged. Downstream maps may want to mark HR 25-62 as "no observed effect" on the
+  12000XP rather than publishing 50 Hz limits as if they were enforced.
 
 ### 18kPV
 
@@ -176,7 +200,7 @@ So the absolute bounds are: voltage 0.1 V, UV ≤ 229.9 V, OV 230.1-320.0 V; fre
 
 - Modbus PDF wording swaps "level" and "class" for the same protection tier (p.16-17). Both mean stage 1/2/3.
 - Modbus PDF HR 27/28 describe themselves as a *voltage* range though they're the frequency (0.01 Hz) connect limits (p.15). Copy-paste in the Modbus PDF; the fw bounds (45-65 Hz) confirm frequency.
-- "Main period" is never defined in the Modbus PDF. On the 12000XP (no HMI field) the times can't be converted to seconds from this evidence. On the 18kPV the LCD and the 18kPV manual figure show them as seconds at 0.01 s (see 18kPV); whether the 12000XP uses the same unit is not proven.
+- "Main period" is never defined in the Modbus PDF. On the 12000XP (no HMI field) the times can't be converted to seconds from this evidence. A real 12000XP still holds the 50 Hz default set on a 60 Hz grid, so its values don't help either ([Real-unit capture](#real-unit-capture-12000xp)). On the 18kPV the LCD and the 18kPV manual figure show them as seconds at 0.01 s (see 18kPV); whether the 12000XP uses the same unit is not proven.
 - HR 59 value 7 (`QV_Dynamic`): the Modbus PDF lists it, the 12000XP factory rejects it (the 18kPV accepts 0-7).
 - HR 46-51 boot 0 under set B is outside the writer's window (4501-5999 / 5001-6499). Most likely 0 means "level unused", but that's not proven.
 

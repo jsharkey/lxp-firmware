@@ -67,6 +67,17 @@ is at [`IR127_138-EPS-split-phase`](IR127_138-EPS-split-phase.md).
 - **Overview (area 7, load):** `sub_0800b46c` prints `u32 0x2000d0e4+0x70` (the Data › Grid `Pload` source) truncated to whole W (`23456` → `2345W`) and animates the flow arrows when it is ≥ 501 (50.1 W). **No input register in IR 0-199 serves `0x2000d154`** (IR 170 serves the Data › LOAD `Pload`, `0x2000d168` — a different value), so area 7 has no register counterpart here.
 - **Render check** (`/home/user/trace/ir-ups/run2.py`, `run4.py`, seeds re-applied on filler entry): `ce7e=2401, cebc=6002, ce8c=1203, ce8e=1198, d144=12345, d16c=1500, d148=6001, d14c=6344, d16e=700, d170=800` → Data › UPS p1 shows `Veps: 240.1V  Feps: 60.0Hz / VepsL1N: 120.3V  VepsL2N: 119.8V / Peps: 1234.5W  Seps: 1500.0VA / PepsL1N: 600.1W  SepsL1N: 700.0VA / PepsL2N: 634.4W  SepsL2N: 800.0VA`. Overview with `ce7e=2406, cebc=5996, d144=12345, d154=23456` → area 5 `1235W / 241V / 60.0Hz`, area 7 `2345W`.
 
+- **IR 22's low nibble vs the 18kPV (2026-12):** the 18kPV serves IR 22 as one plain u16
+  (`0x20009a30`, written whole by its frame parser `sub_08021b9c` as `hi*256+lo`), which its LCD shows as
+  `ExitReason2`. The 12000XP doesn't: its getter (`0x0801e600`-`0x0801e612`) takes
+  `0x2000bb6a & 0xfff0` and ORs in `0x2000bb6c & 0xf`. In the USART2 tag parser `sub_08025ab8`,
+  `0x2000bb6c` is a **separate byte** of the same frame, stored right after `NextStatus`
+  (`0x2000cf37`) and two bytes to `0x2000db49`/`0x2000db4a`, and followed by `0x2000bb6d`. So the
+  12000XP's IR 22 splices a second status field into ExitReason2's low nibble, and the HMI
+  `ExitReason2` row (which shows `0x2000bb6a` whole) differs from IR 22 in those 4 bits. The
+  18kPV evidence therefore doesn't explain the nibble. It confirms the splice is specific to the
+  12000XP image ([docs/31](../../31-factory-quirks.md) Q23). Rating unchanged (conflict).
+
 ### 18kPV
 
 > Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 20 26`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).

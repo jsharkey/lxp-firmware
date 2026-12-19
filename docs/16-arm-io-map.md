@@ -138,6 +138,15 @@ the committed harness: in Unicorn, set the Dry-Control setting (and sweep the
 condition it follows) and watch which `GPIO_SetBits`/`ResetBits` pin tracks it —
 the same technique `tools/emu_acfirst.py` uses for the AC-First window.
 
+> **2026-12:** the Settings field-table entry `Dry Control:` (entry 120, drawer
+> `0x0800ae0c`, which reads the byte `0x2000db39`) is drawn by **no** Settings page, not even
+> the hidden `Debug` tab, and no Modbus register serves `0x2000db39`. On ceaa-07xx a user has
+> no way to set it. **Nothing reads it either:** only its own drawer and editor reference
+> `0x2000db39`, and an emulated run with it set to 1 had no reader. So on this image the
+> dry-contact relay doesn't follow `Dry Control` at all, and the PD11/PC5 question above
+> can't be settled through it (see
+> [provenance.md](wiring/ARM-UART5-dongle/provenance.md#settings-mode-re-crawl-which-fields-no-page-draws-2026-12)).
+
 ## CAN1 ↔ battery BMS — the ARM handles it (not the DSP)
 
 The battery pack's BMS firmware ([`docs/20`](20-battery-bms-firmware.md), a

@@ -24,7 +24,7 @@
   (`"XX"`) in our harness, like HR 2-6.
 - **IR 80** is a packed word in the BMS/CAN struct (`0x2000d70c + 0x1a`, beside
   IR 96 `BatParallelNum` and IR 98 `BatCurrent_BMS`). `fn_FreedWON` (`0x080359dc`)
-  rebuilds it whenever HR 0 (`0x2000c867`, not in the Modbus PDF) changes. Our reading of
+  rebuilds it whenever HR 0 (`0x2000c867`, not in the Modbus PDF; see [HR000_001](HR000_001-model-code.md)) changes. Our reading of
   HR 0 bits 8-9 / 10-14 as **Battery Type / Lithium Type** is a hypothesis: the
   harness default HR 0 = `0x9ac0` gives 2 / 6, and 6 is `Lux` in the 24-entry
   Lithium Type list ([`docs/34`](../../34-multi-battery-can.md) §2c). Not rendered.

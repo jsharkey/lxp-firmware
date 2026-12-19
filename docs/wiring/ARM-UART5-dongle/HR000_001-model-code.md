@@ -1,0 +1,134 @@
+# HR 0-1 — model code (battery type, power rating, AFCI poll) — not in the Modbus PDF
+
+> **Dongle Modbus**, holding registers (func `0x03`/`0x06`). Authoritative. See the [index](registers.md).
+
+| reg | name (ours) | range | notes |
+|---|---|---|---|
+| HR 0 | model code, low word | per bit field (below) | battery type, Lithium Type, power-rating code, grid-default selector |
+| HR 1 | model code, high word | any (no check) | UART4 AFCI poll, three bits of unknown use |
+
+The Modbus PDF's holding table starts at HR 2 (SN), so neither register has a name or a
+row there. The factory HMI shows the pair whole: Settings › Basic `Model:` prints
+**HR 1 and HR 0 as hex, `HHHH-LLLL`** (bare boot `000B-9AC0`). The 12000XP manual's
+Basic tab lists `Model: [inverter model number]` (p.59, Fig 14.29). Both live in
+the settings record: HR 0 is the halfword at `0x2000c867` (`0x2000c85c+0xb`) and HR 1
+is at `0x2000c869` (`+0xd`).
+
+## Bit fields
+
+The defaults routine `sub_08012a9c` writes every field one at a time, which gives the
+layout. The bare-boot value is HR 0 `0x9ac0`, HR 1 `0x000b`. A real 12000XP read
+HR 0 `0x1ac1`, HR 1 `0x0001` (real-unit init capture, see
+[provenance.md](provenance.md#real-unit-dongle-captures)).
+
+### HR 0
+
+| bits | field (ours) | default | real unit | what uses it |
+|---|---|---|---|---|
+| 0-4 | grid-default selector | 0 | 1 | `sub_08012f06` loads grid-protection default set A when it is 8 and set B otherwise ([HR025_062](HR025_062-grid-protection.md)). Also read by the write handler, two Application-page helpers (`sub_0800cad0`, `sub_0800cd9c`), `fn_FreedWON`, `sub_0802c5be`, `sub_08033c10` and `sub_08035474`. Meaning of values other than 8 not traced |
+| 5-7 | power-rating code | 6 | 6 | `sub_08012944` sets two rating words in the state bank (`0x2000d0e4+8` / `+0xa`, W): 1 → 7500/7500, 3 → 10000/10000, 4 → 12000/12600, 5 → 12000/14000, 6 → 12000/12000, 7 → 12000/15000, 2 → 12000/12000 (the default branch). Per-model current limits follow from the second word, and a Modbus change of the code copies two of them into HR 101/102 |
+| 8-9 | Battery Type | 2 | 2 | 0 `Run with No Battery`, 1 `Lead-Acid battery`, 2 `Lithium battery` (Settings › Common p1). Drives the battery defaults loader `sub_08012bae` and the lead-acid gating described in [HR147_148](HR147_148-battery-capacity.md#how-the-battery-type-is-selected) |
+| 10-14 | Lithium Type / Lead-acid Capacity | 6 | 6 | Means one thing per battery type. **Lead-acid:** Common p1 `Lead-acid Capacity`, an index: 0-30 → 50 × (n + 1) Ah, 31 `Custom` (then `Customized Capacity` sets HR 147). The defaults loader copies the Ah value into HR 147 ([HR147_148](HR147_148-battery-capacity.md#how-the-battery-type-is-selected)). **Lithium:** Common p1 `Lithium Type: n. Name` (e.g. 0 `Standard`, 1 `HinaESS`, 6 `Lux`, 22 `Naxin`). It selects the CAN battery protocol preset ([docs/34](../../34-multi-battery-can.md) §2c); IR 80 echoes it ([IR068_139](IR068_139-reserved-gaps.md)) |
+| 15 | — | 1 | 0 | set by the defaults, read by nothing |
+
+### HR 1
+
+| bits | field (ours) | default | real unit | what uses it |
+|---|---|---|---|---|
+| 0 | UART4 AFCI poll (`Measurement`) | 1 | 1 | When set and PV Arc is on, UART4 polls the AFCI board ([IR140_152](IR140_152-AFCI.md#where-the-data-comes-from)). The factory's hidden Settings › Debug tab labels it `Measurement`: 0 `Meter`, 1 `CT` |
+| 1-2 | — | 1 | 0 | read only by the UART4 task `sub_0803dd04`, which compares it with 1 and 2; meaning not traced |
+| 3 | — | 1 | 0 | no reader on the 12000XP (the 18kPV gates its grid-type writes on this bit, see [HR199_255](HR199_255-beyond-spec.md)) |
+| 4-14 | — | 0 | 0 | cleared by the defaults; no field reader found (`sub_08026830` reads the high bytes of HR 0 and HR 1 together) |
+| 15 | — | 0 | 0 | cleared on every config load by the sanitizer `sub_08013808`. When set, `sub_08018474`, `sub_0801ae14`, `sub_0801b336`, `sub_08034e14`, `sub_08035050` and `sub_08035fe2` take a different branch, and the HR 1 write handler skips its save request. Looks like a test-mode flag; not named |
+
+## Side-effects of writing
+
+- **HR 0** (writer `sub_0801f596` case 0): the validator `sub_080136d0` accepts only
+  bits 0-4 ≤ 16, bits 5-7 = 1-7 and bits 8-9 ≤ 2. Anything else gets exception 3, and so
+  does any write while IR 0 state is Programming (`0x2000d0e4+0xa0 = 2`). Bits 10-15 are
+  not checked. A change of bits 0-4 or 5-7 reloads the grid-protection defaults
+  (`sub_08012f06`) and the rating words (`sub_08012944`). A change of bits 5-7 also copies
+  the derived current limits into HR 101/102 (`sub_08012b98`). A change of bits 8-9 or
+  10-14 runs the battery defaults loader. The config is then saved.
+- **HR 1** (case 1): any value is stored, except during Programming (exception 3).
+  A change sets the config-save request, bit 3 of `0x2000d890` (also visible as IR 125
+  bit 3).
+
+Black-box, a fresh boot per value:
+
+| write | verdict | effect seen |
+|---|---|---|
+| HR 0 = `0x9ad0` / `0x9ad1` | accept / reject:3 | bits 0-4 = 16 / 17 |
+| HR 0 = `0x9a00` / `0x9ae0` | reject:3 / accept | bits 5-7 = 0 / 7 |
+| HR 0 = `0x9bc0` / `0x98c0` | reject:3 / accept | bits 8-9 = 3 / 0 |
+| HR 0 = `0xfac0`, `0x1ac1` | accept | bits 10-15 unchecked; the real unit's value |
+| HR 0 bits 5-7 = 1 / 3 / 4 / 5 / 6 / 7 | accept | HR 101 and HR 102 read 180 / 230 / 250 / 270 / 250 / 250 (bare boot 250). Any code change also set HR 177 0 → 15000 |
+| HR 0 bits 0-4 = 8 | accept | HR 27 4700 → 4990, HR 28 5050 → 5010 (set A) |
+| HR 0 bits 0-4 = 1 | accept | no change (set B) |
+| HR 1 = 0, 1, `0x7fff`, `0xffff` | accept | read back unchanged |
+
+## Provenance & confidence
+
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
+
+### Summary (for downstream register maps)
+
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 0 | Model (low word) | model code, low word | — (hex) | 1 | 0 | yes | high (HMI Basic › `Model:` renders HR 0 as the last 4 hex digits, seeded + 12000XP manual p.59 Fig 14.29 `Model:`; no Modbus PDF row) | — | — | HMI trace | — | — |
+| HR 0 b0-4 | GridDefaultSel | grid-protection default selector | enum | — | — | no | medium (firmware trace + black-box: 8 → default set A, else set B; write range 0-16; no HMI field, manual silent; other values' meaning open) | — | — | firmware trace | — | — |
+| HR 0 b5-7 | PowerRatingCode | power-rating code | enum | — | — | no | medium (firmware trace + black-box: code 1-7 sets the rating words and current limits; no HMI field, manual silent) | — | — | firmware trace | — | — |
+| HR 0 b8-9 | BatteryType | battery type | enum | — | — | yes | high (HMI Common p1 `Battery Type:` 0 `Run with No Battery`, 1 `Lead-Acid battery`, 2 `Lithium battery`, seeded + 12000XP manual p.37 and p.53 Fig 14.17, both listing the same three choices, p.66) | — | — | HMI trace | — | — |
+| HR 0 b10-14 | LithiumType | lithium battery brand preset | enum | — | — | yes | high (name: HMI Common p1 `Lithium Type:` + 12000XP manual p.37, p.53 Fig 14.17, p.66); values medium (HMI list only: 0 `Standard`, 1 `HinaESS`, 6 `Lux`, 22 `Naxin` rendered; the manual's "select 1 for an EG4 battery" does not match the HMI's 1) | — | — | HMI trace | — | — |
+| HR 0 b10-14 | LeadAcidCapacity | lead-acid capacity choice (when Battery Type = lead-acid) | enum | — | — | yes | high (HMI Common p1 `Lead-acid Capacity:` seeded 3 → `200Ah`, 30 → `1550Ah`, 31 → `Custom`; SET and the defaults loader turn n into HR 147 = 50 × (n + 1) Ah + 12000XP manual p.65 "Lead-acid Capacity: Select the total battery capacity"; the manual gives no list) | — | — | HMI trace | — | — |
+| HR 0 b15 | — | — | — | — | — | no | low (set by the defaults, no reader; 0 on a real unit) | — | — | firmware trace | — | — |
+| HR 1 | Model (high word) | model code, high word | — (hex) | 1 | 0 | yes | high (HMI Basic › `Model:` renders HR 1 as the first 4 hex digits, seeded + 12000XP manual p.59 Fig 14.29 `Model:`; no Modbus PDF row) | — | — | HMI trace | — | — |
+| HR 1 b0 | AFCIPollEn | UART4 AFCI-board poll (factory label `Measurement`) | enum | — | — | no | medium (firmware trace: gates the UART4 AFCI poll; the hidden Debug tab renders 0 `Meter` / 1 `CT`, unreachable on a unit; manual silent) | — | — | firmware trace | — | — |
+| HR 1 b1-2 | — | — | — | — | — | no | low (firmware trace: read only by the UART4 task; meaning open) | — | — | firmware trace | — | — |
+| HR 1 b3 | — | — | — | — | — | no | low (default 1, no reader on the 12000XP; 0 on a real unit) | — | — | firmware trace | — | — |
+| HR 1 b15 | — | — | — | — | — | no | low (firmware trace: cleared at every boot, switches several branches; meaning open) | — | — | firmware trace | — | — |
+
+### Per-source detail
+
+| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
+|---|---|---|---|---|---|
+| HR 0 / HR 1 | name | no row (the holding table starts at HR 2) | Settings › Basic `Model:` = `%04X-%04X` of HR 1, HR 0. Seeded `HR 1 = 0x0001, HR 0 = 0x1ac1` → `0001-1AC1`; `0xabcd`, `0x1234` → `ABCD-1234` | Basic tab: `Model:` "displays the inverter model number" (p.59, Fig 14.29) | high |
+| Battery Type (b8-9) | values | — | 0 `Run with No Battery`, 1 `Lead-Acid battery`, 2 `Lithium battery` (seeded, Common p1); SET stores the field | "select No battery, Lead Acid or Lithium" (Common Tab 1, p.37; Fig 14.17, p.53); changing it resets the other settings (p.66) | high |
+| Lithium Type (b10-14) | values | — | `n. Name`, 24 brand presets ([docs/34](../../34-multi-battery-can.md)); row shown only for a lithium battery | "select a supported brand … Select '1' if using an EG4 lithium battery" (p.37, p.39); Fig 14.17 (p.53) gives `EG4` | name high; values medium (the manual's 1 is not the HMI's 1, see below) |
+| Lead-acid Capacity (b10-14) | name / values | — | `Lead-acid Capacity:` Common p1, shown only for a lead-acid battery: 0-30 → `50Ah`-`1550Ah` in 50 Ah steps, 31 `Custom`, which adds a `Customized Capacity:` row (HR 147, 1 Ah steps) | "Select the total battery capacity for lead-acid battery banks" (p.65) | high |
+| Measurement (HR 1 b0) | name / values | — | hidden Debug tab only: 0 `Meter`, 1 `CT` | not mentioned | medium (firmware) |
+
+### Trace evidence
+
+- **Modbus end:** holding getter `sub_0801d48c` cases 0 and 1 read the halfwords `0x2000c867` and `0x2000c869` raw (`reg_ram_trace.py` probe `0x1234 → 0x1234`).
+- **Defaults:** `sub_08012a9c` (field-by-field `bfi`/`orr`/`and` stores; see the tables above).
+- **Write end:** `sub_0801f596` case 0 at `0x0801fa74` (validator `sub_080136d0`, then `sub_08012f06`, `sub_08012944`, `sub_08012b98`, `sub_08012bae`), case 1 at `0x0801fbb8`. Black-box: `test_hr0_hr1_write_validation` (below).
+- **Readers:** `tools/ramxref.py 0x2000c867 0x2000c86b`, 55 functions, each load resolved to its field by the `ubfx`/`and`/`lsr` that follows it.
+- **HMI end:** `Model:` drawer `sub_08007540` loads both halfwords (`0x0800756c`, `0x0800759a`) and formats them as hex. `Battery Type` and `Lithium Type` are drawn by the Common page (`sub_0800c8bc`), and the SET handler `sub_080092ac` stores bits 8-9 and 10-14 (see [HR147_148](HR147_148-battery-capacity.md)). `Measurement` drawer `sub_0800ae60`, editor `sub_0800ae30` (`bfi` bit 0), on the hidden Debug tab ([docs/50](../../50-factory-hidden-debug-menu.md), [provenance.md](provenance.md#settings-mode-re-crawl-which-fields-no-page-draws-2026-12)).
+- **Rating words:** `sub_08012944` (switch on bits 5-7) writes `0x2000d0e4+8`/`+0xa`, then derives `+0x10`…`+0x18` from `+0xa`. `sub_08012b98` copies `+0x16`/`+0x14` to settings `+0x8c`/`+0x8e` (HR 101/102). `sub_080147ac` also writes the rating words and `sub_080172d0` reads them (not traced further).
+
+### 18kPV
+
+Not assessed in this file. The 18kPV serves its HR 0/HR 1 from `0x200088ec`/`0x200088ee`
+with a different layout. Its rated-power code is the top 3 bits of HR 0
+([HR064_089](HR064_089-charge-discharge-schedule.md)), and HR 1 bit 3 gates its
+grid-type writes ([HR199_255](HR199_255-beyond-spec.md)).
+
+### Terminology / discrepancies
+
+- **The Modbus PDF has no HR 0 or HR 1.** The field names in this file are ours. The 12000XP
+  manual and the HMI name only the whole pair (`Model`) and the battery fields.
+- **Lithium Type numbering:** the 12000XP manual says to select "1" for an EG4 battery, but
+  this image's list has `1. HinaESS`. The real unit read Lithium Type 6 (`Lux`). Either
+  the manual describes another firmware's list, or EG4 packs use a preset this list
+  names differently. Not resolved.
+- **The real unit differs from the bare boot** in HR 0 bits 0-4 (1 vs 0) and bit 15 (0 vs 1),
+  and in HR 1 bits 1-3 (0 vs 1, 1). Bits 0-4 = 1 still selects grid default set B.
+
+## Test coverage
+
+_Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
+
+- **HR 0 / HR 1 write validation (factory oracle):** [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) `test_hr0_hr1_write_validation` pins the HR 0 bit-field windows, the power-rating code → HR 101/102 currents, bits 0-4 = 8 → grid default set A (HR 27/28), and HR 1 accepting any value.
+- **HR 0 battery type:** `test_battery_type_write_loads_leadacid_defaults` (same file) pins the lead-acid write and the defaults it loads ([HR147_148](HR147_148-battery-capacity.md#test-coverage)).
+- No test yet for the `Model:` rendering, HR 1 bit 0's effect on the UART4 poll, or our firmware's handling of either register.

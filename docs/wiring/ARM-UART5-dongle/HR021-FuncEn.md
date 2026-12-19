@@ -57,7 +57,7 @@ mode/standby. **Open:** per-bit mapping into the DSP config block.
 |  | values / default | 0/1 (Modbus PDF p.15) | rendered: bit 12 = 1 → checked, 0 → unchecked; firmware default 0 | `Disable` underlined (p.53) | very high |
 | FeedInGridEn (bit 15) | name | `FuncEn.FeedInGridEn`, 0 disable / 1 enable (Modbus PDF p.15) | `Export to Grid:` checkbox, Settings › Application p3/4 (Hybrid Setting) | not described (the 12000XP manual's Application tab predates the 4th page; searched export, feed-in, zero, Hybrid) | medium (HMI + Modbus PDF) |
 |  | values / default | 0/1 | rendered: bit 15 = 1 → checked (default screen unchecked); firmware default 0, also cleared by the regional-defaults routine `sub_08012f06` | — | medium (HMI + Modbus PDF) |
-| bits 0-8, 10, 11, 13, 14 | name / values | per the Modbus PDF table (Modbus PDF p.14-15) | **no Settings item reads these bits**: with HR 21 = `0xFFFF` the Common p1/p2 and Application p1/p3 checkboxes other than ISO / Export to Grid stay unchanged | Common-tab items Green Function, Battery ECO, Buzzer, and Application-p1 toggles are **not** HR 21 bits (see below) | low |
+| bits 0-8, 10, 11, 13, 14 | name / values | per the Modbus PDF table (Modbus PDF p.14-15) | **no Settings item reads these bits**: with HR 21 = `0xFFFF` the Common p1/p2 and Application p1/p3 checkboxes other than ISO / Export to Grid stay unchanged | Common-tab items Green Function, Battery ECO, Buzzer, and Application-p1 toggles are **not** HR 21 bits: Green Function / Battery ECO / Buzzer / Hybrid Mode are HR 110 bits 14 / 15 / 7 / 10 in the same RAM word ([HR110](HR110-FunctionEn1.md)) | low |
 |  | defaults | — | factory defaults (`sub_0801319a`): bits 0, 7, 8, 9 set → HR 21 = `0x0381` (matches boot read 897) | — | medium (firmware only) |
 
 ### Trace evidence
@@ -70,6 +70,41 @@ mode/standby. **Open:** per-bit mapping into the DSP config block.
   - Every other HMI field on this word reads bits 16-31 (HR 110) — e.g. `PV Grid Off` follows bit 16 = HR 110 bit 0.
 - **Render checks:** Common p1 with word = `0x0000FDFF` → `Normal/Standby: Standby`, `ISO Enable` checked, Green Function / Battery ECO unchecked; word = `0x00000200` → `Normal`, ISO unchecked. Common p2 with `0x0000FFFF` → Buzzer / Buzzer On ExCfg unchecked. Application p3 with `0x0000FFFF` → `Export to Grid` checked (default screen: unchecked), `Hybrid Mode` / `Grid CT Connection` unchanged. Application p1 with `0x0000FFFF` (high half 0) → `PV Grid Off` goes unchecked, `RSD Enable` unchanged.
 - **Boot sanitiser** `sub_08013808` (runs after the config loader): if bits 10 and 11 are both set, it clears both; if bit 9 is 0, it sets it.
+
+### Which bits the 12000XP uses (2026-12, prompted by the 18kPV)
+
+The 18kPV LCD labels bits 0, 7, 8, 10 and 11 ([18kPV](#18kpv)), so each bit was checked for a
+consumer on ceaa-07xx. Method: fresh boot per value, one write of HR 21 = `0x0381` (the default)
+with a single bit flipped, all nine DSP config blocks built and diffed, payload `0x15`-`0x33`
+**including** the `0x15`/`0x16` offsets that `tools/dsp_push_matrix.py` treats as residue
+(`FactoryBackend` from `tests/dsppush_contract.py`, black-box). Then every reader of the word
+`0x2000c86f` from `tools/ramxref.py` was read for its bit mask (static).
+
+| bit | DSP push (block 0) | ARM reader besides HMI/getter/defaults | verdict |
+|---|---|---|---|
+| 1, 4, 6, 10, 11 | `0x2c`: `0x10`, `0x08`, `0x04`, `0x20`, `0x40` | settings sync `sub_08024d34` | **live** |
+| 9 | `0x1c` bit 1 | sanitiser; `sub_0801ab40`; sync | **live** |
+| 12 | `0x1b` bit 4 | sync | **live** |
+| 13 | `0x2b` bit 0 | sync | **live** |
+| 15 | `0x1c` bit 0 | `sub_08018d44` (mask `0x04008000`, with HR 110 bit 10); sync | **live** |
+| 0, 2, 3, 5, 7, 8, 14 | none | none | **no consumer found**: stored, persisted, served, never read |
+
+- `sub_08024d34` writes back exactly the live set (bits 1, 4, 6, 9-13, 15, and HR 110 bits) one
+  `bfi` at a time. It never touches bits 0, 2, 3, 5, 7, 8 or 14.
+- **Bit 7 (ACChargeEn) is ignored even when AC charge is set up.** With HR 120 = AC charge by
+  time and an HR 68/69 window programmed, flipping bit 7 changes no byte of any block. On the
+  12000XP, AC charge is governed by HR 120 bits 1-3 (`AC Chg Based On`, which has its own
+  `Disable` value), not by this bit.
+- Bits 0, 7 and 8 are set by the factory defaults (`0x0381`, also read back from a real unit in
+  `lxp-factory/dongle-packet-dumps/12000xp-init.pcap`), yet nothing acts on them.
+- Bits 10/11 are live (pushed, and the sanitiser keeps them exclusive), but the windows they
+  enable (HR 74-89) are not served on this image. The 12000XP manual's Monitor Center working-mode
+  list (p.72, Fig 16.7) offers only AC Charge, AC First and Self Consumption.
+- Ratings are unchanged: a consumer shows that a bit is live, not what it means. A downstream map
+  can hide the no-consumer bits on the 12000XP.
+- ⚠️ **Parity note (ours, not verified here; [docs/31 Q25](../../31-factory-quirks.md)):** [`src/dsp/dsp_slots.c`](../../../src/dsp/dsp_slots.c)
+  gates the AC-charge slot-active mask on bit 7. The factory doesn't read bit 7, so ours may differ
+  when bit 7 is clear. This wasn't run against our image (no ARM toolchain in that session).
 
 ### 18kPV
 

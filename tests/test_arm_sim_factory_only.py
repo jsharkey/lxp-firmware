@@ -1068,6 +1068,66 @@ def test_battery_type_write_loads_leadacid_defaults():
     assert not bad, "; ".join(bad)
 
 
+HR0_WRITES = (                      # (value, verdict) on a fresh boot, HR 0 = 0x9ac0
+    (0x9ac0, "accept"), (0x1ac1, "accept"),   # bare boot / a real unit's value
+    (0x9ad0, "accept"), (0x9ad1, "reject:3"), # bits 0-4: 0-16
+    (0x9a00, "reject:3"), (0x9ae0, "accept"), # bits 5-7: 1-7
+    (0x9bc0, "reject:3"), (0x98c0, "accept"), # bits 8-9: 0-2
+    (0xfac0, "accept"),                       # bits 10-14 / 15: not checked
+)
+# HR 0 bits 5-7 (power-rating code) -> HR 101 / HR 102 after the write (bare boot 250 / 250)
+HR0_RATING_CURRENTS = {1: 180, 3: 230, 4: 250, 5: 270, 6: 250, 7: 250}
+
+
+def test_hr0_hr1_write_validation():
+    """HR 0 is range-checked per bit field (sub_080136d0); a change of the power-rating
+    code (bits 5-7) reloads the per-model charge/discharge current limits into HR 101/102,
+    and bits 0-4 = 8 selects grid-default set A (HR 27/28). HR 1 takes any value."""
+    bad = []
+    for val, want in HR0_WRITES:
+        rig = _VerdictRig()
+        got = rig.write(0, val)
+        back = rig.read(0)
+        if got != want:
+            bad.append("HR0=0x%04x: %s (want %s)" % (val, got, want))
+        if back != (val if want == "accept" else HR0_LITHIUM):
+            bad.append("HR0=0x%04x read back 0x%04x" % (val, back))
+    for code, cur in HR0_RATING_CURRENTS.items():
+        rig = _VerdictRig()
+        rig.write(0, (HR0_LITHIUM & ~0xe0) | code << 5)
+        if (rig.read(101), rig.read(102)) != (cur, cur):
+            bad.append("code %d: HR101/102 = %s/%s (want %d)" % (code, rig.read(101), rig.read(102), cur))
+    rig = _VerdictRig()
+    rig.write(0, (HR0_LITHIUM & ~0x1f) | 8)
+    if (rig.read(27), rig.read(28)) != (4990, 5010):
+        bad.append("bits 0-4 = 8: HR27/28 = %s/%s (want 4990/5010)" % (rig.read(27), rig.read(28)))
+    for val in (0x0000, 0x0001, 0x7fff, 0xffff):
+        rig = _VerdictRig()
+        if rig.write(1, val) != "accept" or rig.read(1) != val:
+            bad.append("HR1=0x%04x not accepted / read back 0x%04x" % (val, rig.read(1)))
+    assert not bad, "; ".join(bad)
+
+
+def test_hr0_leadacid_capacity_index():
+    """For a lead-acid battery, HR 0 bits 10-14 are the HMI's `Lead-acid Capacity` index:
+    the battery defaults loader (sub_08012bae) sets HR 147 = 50 x (n + 1) Ah for n < 31,
+    and leaves HR 147 alone for 31 (`Custom`, set via `Customized Capacity`)."""
+    bad = []
+    for n in (0, 3, 6, 8, 30):
+        rig = _VerdictRig()
+        val = (HR0_LITHIUM & ~0x7f00) | 1 << 8 | n << 10
+        if rig.write(0, val) != "accept":
+            bad.append("HR0=0x%04x refused" % val)
+        elif rig.read(147) != 50 * (n + 1):
+            bad.append("index %d: HR147 = %s (want %d)" % (n, rig.read(147), 50 * (n + 1)))
+    rig = _VerdictRig()
+    rig.write(147, 1234)
+    rig.write(0, (HR0_LITHIUM & ~0x7f00) | 1 << 8 | 31 << 10)
+    if rig.read(147) != 1234:
+        bad.append("index 31 (Custom): HR147 = %s (want 1234 kept)" % rig.read(147))
+    assert not bad, "; ".join(bad)
+
+
 def test_leadacid_hr_write_windows():
     """HR 144 gated on lead-acid and capped by HR 99; HR 147-151 and 106-109
     fixed windows (where they differ from the PDF/manual, the row says so)."""

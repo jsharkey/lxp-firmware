@@ -217,6 +217,28 @@ a display, so it is **not** a rating signal and doesn't move a rating. Record wh
 in a `### Real-unit monitoring log` subsection of the register file. Don't name the unit's
 serial number or the export's file name.
 
+### Real-unit dongle captures
+
+`lxp-factory/dongle-packet-dumps/` holds two captures of a physical 12000XP's dongle uploading to
+the vendor cloud (`12000xp-init.pcap`, `12000xp-normal.pcap`). `tools/lxp_pcap.py` decodes them.
+The init capture carries a holding read (func `0x03`, HR 0-79) alongside input reads of
+IR 0-380 and IR 5000-5126. Like the monitoring log, they are **black-box evidence from real
+hardware, not a rating signal**. Cite them as "real-unit capture (`12000xp-init.pcap`)", and
+don't name the unit's serial number.
+
+### Other vendor documents (checked 2026-12, not rating signals)
+
+- **12000XP manual v1.2.3** (vendor site, Dec 2026). Its changelog lists only installation
+  changes (indoor-only notice, AC wire table), and a text diff against v1.2.2 found no setting or
+  data-field change. Keep citing v1.2.2 page numbers; v1.2.3 renumbers the sections.
+- **EG4 Connect app guide v1.1** and **EG4 Monitor Center overview v1.1.0** (vendor site, 2026).
+  Both cover several models. The app guide has 12000XP-specific statements (§10.4: off-grid models
+  have no CT or peak-shaving settings and do offer *Output Priority*; §6.6: the 12000XP's advanced operating modes are
+  AC First and AC Charge). They describe some fields the 12000XP manual leaves out (e.g. System
+  Charge SOC/Volt Limit, generator cool-down). They are **not** the model's manual, so they aren't
+  rating signals unless the owner decides otherwise. Note: the app's *Output Priority* conflicts
+  with HR 145 being unserved on ceaa-07xx.
+
 A field is **traced** when the HMI/LCD attribute is backed by a firmware trace
 (register RAM ⇄ rendered field) **and** its rating is *high* or *very high*.
 Everything else is untraced, and its metadata comes from the Modbus PDF. When a row's attributes
@@ -405,6 +427,18 @@ All tools are read-only and run against `reference/ceaa-07xx_vE_260214.bin`
    (add `--reseed` for telemetry the firmware overwrites). For enums, render
    each value in turn and read the option text off the screen.
 
+5. **Join both ends in bulk (finds links nobody has looked for):** run `reg_ram_trace.py ir 0 240`
+   / `ir 521 599` / `hr 0 256` and `hmi_data_trace.py`, then intersect the RAM ranges: an IR whose
+   RAM a Data row reads is a candidate trace. For holdings, intersect each HR's RAM with the
+   `tools/ramxref.py` readers in the HMI code band (`0x08005000`-`0x0800ffff`). Then resolve
+   shared words to bits (`lsr`/`ubfx`/`bfi` after each load) and name each drawer from the
+   Settings field table at `0x200008d0` (label `+8`, drawer `+0xc`, read after boot). Run on
+   2026-12: the **Data-menu join found no unclaimed link** (every match was already traced; the
+   hidden Other rows `T0`, `T3`, `OCP`, `SubStatus*` and the `*LimitReason`/`*CurrLimit` rows read
+   no RAM, except `Chg/Dischg_CurrLimit`, which show HR 101/102's RAM). The **Settings join found six
+   fields**: HR 110 bits 7/10/14/15 and 5-6, and HR 179 b0 ([HR110](HR110-FunctionEn1.md),
+   [HR176_180](HR176_180-power-caps-fans-FunctionEn2.md)).
+
 ### Data-menu format codes (decoded by rendering raw 12345 through each)
 
 | fmt | renders as | fmt | renders as |
@@ -442,15 +476,82 @@ enters the page selector and `PA8` pages forward.
 | Data › Parallel | 1+ | `Data`,`PA11`,`PA8`×5 | Status, Parallel Role/Type/Phase/Num/Addr, parallel fault flags |
 | Data › Other | 1+ | `Data`,`PA11`,`PA8`×6 | Status, NextStatus, FaultCode, AlarmCode, Vbus1/2, VbusP/N, T1, T2, ExitReason1/2, Run_Trace (+ hidden rows T0/T3, OCP, limit reasons …) |
 | Settings › Common | 2 | `Settings` | p1: Normal/Standby, PV Input Mode, Battery Type, Lithium Type, Green Function Enable, Battery ECO Enable, ISO Enable; p2: Set Time, Buzzer Enable, Buzzer On ExCfg Enable, Max Grid In Power |
-| Settings › Application | 4 | `Settings`,`PA8` | p1: EPS Voltage Set, EPS Frequency Set, AC Input Range, PV Grid Off, N-PE Connect (Inner), PV Arc, PV Arc Fault Clear, RSD Enable; p2: AC First P1-P3 Start/End, PVChg First Stop Volt, PVChg First Stop SOC; p3: Hybrid Setting — Hybrid Mode, Export to Grid, Export Power Percent, Grid CT Connection; p4: Parallel Setting — Set System Type, Set Composed Phase, Battery Shared |
+| Settings › Application | 4 | `Settings`,`PA8` | p1: EPS Voltage Set, EPS Frequency Set, AC Input Range, PV Grid Off, N-PE Connect (Inner), PV Arc, PV Arc Fault Clear, RSD Enable; p2: AC First P1-P3 Start/End, PVChg First Stop Volt, PVChg First Stop SOC; p3: Hybrid Setting — Hybrid Mode, Export to Grid, Export Power Percent, Grid CT Connection (+ CT Sample Ratio, CT Direction Reversed while Grid CT Connection is checked); p4: Parallel Setting — Set System Type, Set Composed Phase, Battery Shared |
 | Settings › Charge | 4 | `Settings`,`PA8`×2 | p1: Charge Current Limit, Lead-Acid Charge Voltage, System Charge Volt Limit, System Charge SOC Limit; p2: AC Chg Based On (+ mode-dependent sub-fields), AC Charge Battery Current; p3: Generator Charge Type, Gen Charge Bat Current, Gen Charge Start/End Bat SOC (or Volt), Max. Gen Input Power, Generator Boost Enable, Gen Quick Charge Start, Gen Cool Time; p4: Gen Charge Time P1/P2 Start/End |
 | Settings › DisCharge | 3 | `Settings`,`PC9`×3 | p1: Discharge Control, Discharge Current Limit, Battery Warning SOC, Discharge Cut-off SOC, On Grid EOD SOC, Recovery Threshold SOC (Volt variants when Discharge Control = Use Volt); p2: Smart Load — Enable, Start PV Power, Grid Always On, Start/End SOC; p3: AC Couple — Enable, Start/End SOC |
 | Settings › Other | 1 | `Settings`,`PC9`×2 | CT Power Offset, Fan1/2/4/5 Slope + Max Speed |
 | Settings › Basic | 1 | `Settings`,`PC9` | SN, FW, Model |
+| Settings › Debug | 1 | **hidden**: unreachable (tab-table flag, see below and [docs/50](../../50-factory-hidden-debug-menu.md)) | LED Light Factor, LED CtrEn, LED Ctr, LED Timer, LED Mode, Soft Timer, Measurement; no register |
 
 Fields whose layout depends on another setting (e.g. Charge p2 sub-fields per
 "AC Chg Based On", DisCharge SOC-vs-Volt) only appear when that mode is selected:
 seed the mode first.
+
+### Settings mode re-crawl: which fields no page draws (2026-12)
+
+`python3 tools/hmi_field_crawl.py [--seed …] [--unhide N]` hooks every value drawer
+in the Settings field table (`0x200008d0`, 122 entries) and every tab-draw function in
+the tab table (`0x2000c1dc`, 20 entries: label, draw function, id `+8`, hidden flag
+`+0xb`), then walks every Settings tab and page. Run in the bare-boot mode, with the
+hidden Debug tab unhidden, and with HR 0 swept over battery types 0-3 and all 32
+Lithium Type values (bits 10-14). The lead-acid, `Use Vol`, AC-charge-mode, generator
+`Volt`, Grid CT, Smart Load and AC Couple variants had already been rendered in earlier
+seeded crawls (their rows are traced in the per-register files).
+The hidden tabs, and why no key sequence reaches them, are written up in
+[docs/50](../../50-factory-hidden-debug-menu.md).
+
+- **The tab table holds 20 entries; Settings walks entries 0-8.** Entries 0-4 and 7 are
+  the visible Common, Application, Charge, DisCharge, Other and Basic tabs. Entries 5
+  `Energy`, 6 `History` and 19 `Flart Record` carry the hidden flag; entries 9-18 are the
+  Data and Notice tabs. Entry **8 `Debug`** is also hidden: `sub_08010bac` (tab
+  left/right) steps over any entry whose `+0xb` byte is 1, and the byte comes from the
+  flash table at `0x08005614` copied at boot. No code writes it afterwards, so no key
+  sequence reaches the Debug tab on a real unit.
+- **Debug tab contents** (rendered only with the flag cleared in emulation, page
+  function `sub_0800d828`): `LED Light Factor` (30.0 %), `LED CtrEn`, `LED Ctr`
+  (`Fault`), `LED Timer`, `LED Mode`, `Soft Timer`, `Measurement` (`CT`) and a
+  `Num:122` field count. The LED and Soft Timer drawers read `0x2000db37`,
+  `0x20000660`/`0x20000662`, `0x2000051c` and `0x20002292`, which **no holding or input
+  register serves** (see [docs/40](../../40-led-ring.md)). `Measurement` is the one
+  exception: it reads `0x2000c869` bit 0, the low bit of the unpublished **HR 1**, and
+  renders `Meter` for 0 and `CT` for 1 (seeded both ways; boot value 11 → `CT`). That is
+  the bit that switches UART4 to polling the AFCI board
+  ([IR140_152](IR140_152-AFCI.md#where-the-data-comes-from)). Because the tab is
+  unreachable, this names the bit but is not HMI evidence for a rating.
+- **Fields that no page draws in any mode tried:** entry 18 `Battery Wake up`,
+  entries 23/24 `Fan3 Max Speed/Slope` (already noted in
+  [HR199_255](HR199_255-beyond-spec.md)), entry 120 `Dry Control`, and entries 109/110
+  `Error Record`/`Alarm Record` (drawn from Notice, not Settings). No tab-draw function
+  passes ids 18 or 120 to `sub_08010760`. The `Battery Wake up` drawer (`0x0800a414`)
+  reads HR 0's battery-type bits (`0x2000c867` bits 8-9) only to set its own entry's
+  grey-out flag, so it is **not** evidence for HR 0 or for HR 179 b3.
+  - **Correction (2026-12, follow-up):** entry 8 `Customized Capacity` **is** drawn. It
+    appears on Common p1 for a lead-acid battery when `Lead-acid Capacity` is `Custom`
+    (HR 0 bits 10-14 = 31). The battery-type sweep had never combined lead-acid with
+    index 31. It edits HR 147 directly, and was render-and-write checked
+    ([HR147_148](HR147_148-battery-capacity.md#trace-evidence)).
+  - **What the other three do**, found by swapping each into the Debug page's draw call
+    so the factory drawer runs:
+    - `Battery Wake up` renders `YES?`. It's an action button whose key handler (case 3
+      of `sub_0800a414`) only shows the "set ok" pop-up on Enter (`sub_08011310(3)`) and
+      writes nothing. It's an inert stub, unrelated to HR 179 b3.
+    - `Dry Control` renders a checkbox for the byte `0x2000db39`. Only its own drawer
+      and editor touch that byte: one literal-pool reference, no base-plus-offset access
+      from a nearby base, and no reader in an emulated run with it seeded to 1. It's a
+      dead setting.
+    - Fan3 is covered in [HR199_255](HR199_255-beyond-spec.md): served as HR 246's low
+      byte, unused by the fan task.
+  - None of the three has a reachable screen, so none adds rating evidence. The Debug
+    page swap is analysis only ([docs/50](../../50-factory-hidden-debug-menu.md#fields-no-page-draws)).
+- **Non-Settings screens:** a read-watch over the overview, every Data tab and every
+  Notice tab, on the RAM behind IR 6, 14, 18, 19, 22 (low nibble), 69/70, 71, 123,
+  144-152 and 233, found HMI-band readers only for IR 13 (`Vgen`) and IR 153 (overview
+  AC-couple block), both already traced. Every other read came from the Modbus,
+  DSP-link or logging code.
+
+Result: **no rating changes.** The crawl confirms that the remaining
+below-high 12000XP registers have no HMI path in the shipped image, rather than one we
+had not driven yet.
 
 ### Harness limits (honest gaps)
 

@@ -642,3 +642,45 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Our firmware:** an 18kPV build needs the override to match the LCD and the LEDs. The 12000XP build
   keeps the pass-through.
 - **Status:** static trace; not emulated end to end (the frame task blocks on its UART).
+
+## Q23 — 12000XP IR 22 splices a second status byte into ExitReason2's low nibble
+
+- **Area:** dongle IR 22 ([`IR020_025`](wiring/ARM-UART5-dongle/IR020_025-EPS-output.md))
+- **Observed:** the getter serves `(0x2000bb6a & 0xfff0) | (0x2000bb6c & 0xf)`. `0x2000bb6a` is
+  ExitReason2 (the HMI `ExitReason2:` row shows it whole). `0x2000bb6c` is a separate byte of the
+  same USART2 frame (parser `sub_08025ab8`). So IR 22 and the HMI disagree in the low 4 bits.
+- **Expected:** the Modbus PDF says IR 22 is EPS voltage T. The 18kPV (FAAB-1Bxx) serves its
+  ExitReason2 as one plain u16 with no splice.
+- **Evidence:** static, ceaa-07xx `0x0801e600`-`0x0801e612` and `0x08025f72`. Real unit: IR 22
+  reads `0x1040` constant (real-unit monitoring log), so the nibble was 0 there.
+- **Our firmware:** to decide. Replicate the word for parity, or serve ExitReason2 whole and put the
+  extra byte elsewhere once its meaning is known.
+- **Status:** confirmed (static); the nibble's meaning is open.
+
+## Q24 — 12000XP grid-protection registers hold 50 Hz defaults on a working 60 Hz unit
+
+- **Area:** dongle HR 25-62 ([`HR025_062`](wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#real-unit-capture-12000xp))
+- **Observed:** a physical 12000XP on the grid at 60.0 Hz (IR 0 `0x10`, IR 15 = 6000) reads exactly
+  the factory default set B: connect range 47.00-50.50 Hz, OF1 52.00 Hz, trip times 500/2000/….
+  A 60 Hz grid is outside those windows, yet the unit runs on-grid.
+- **Expected:** a grid-tie table that governs connection would hold the installed grid code's
+  values (the 18kPV shows and edits these on its LCD).
+- **Evidence:** `lxp-factory/dongle-packet-dumps/12000xp-init.pcap` (func `0x03` HR 0-79 + func
+  `0x04` IR 0-380, decoded with `tools/lxp_pcap.py`); defaults `sub_08012f06`.
+- **Our firmware:** to decide. Inference: on the off-grid 12000XP these are leftovers from the
+  hybrid platform. Before treating them as inert, check whether the DSP reads them (DSP image trace).
+- **Status:** confirmed (one real-unit capture); the cause is inferred.
+
+## Q25 — 12000XP HR 21 bits 0/7/8 default on, but nothing reads them
+
+- **Area:** dongle HR 21 ([`HR021`](wiring/ARM-UART5-dongle/HR021-FuncEn.md#which-bits-the-12000xp-uses-2026-12-prompted-by-the-18kpv))
+- **Observed:** the factory defaults set EPSEn, ACChargeEn and SWSeamlesslyEn (`0x0381`, also read
+  back from a real unit), but no ARM code reads bits 0, 2, 3, 5, 7, 8 or 14 and they reach no DSP
+  config block. That still holds for bit 7 with AC charge by time and a window programmed.
+- **Expected:** the Modbus PDF gives them meanings, and the 18kPV LCD edits bits 0, 7 and 8.
+- **Evidence:** per-bit fresh-boot DSP-push diff (`FactoryBackend`, all 9 blocks, payload
+  `0x15`-`0x33`) + `tools/ramxref.py 0x2000c86f` readers, ceaa-07xx.
+- **Our firmware:** [`src/dsp/dsp_slots.c`](../src/dsp/dsp_slots.c) gates the AC-charge
+  slot-active mask on bit 7, which the factory ignores. Not yet run against our image; decide
+  whether to drop the gate for parity.
+- **Status:** confirmed on the factory (dynamic + static); ours unverified.

@@ -9,8 +9,12 @@
 | 2 | ubMicroGridEn | |
 | 3 | ubBatShared | |
 | 4 | ubChgLastEn | |
-| 5-6 | CTSampleRatio | 0: 1/1000, 1: 1/3000 |
+| 5-6 | CTSampleRatio | 0: 1/1000, 1: 1/3000 (12000XP HMI also 2: 2000:1) |
+| 7 | — (12000XP HMI `Buzzer Enable`) | not in the Modbus PDF |
+| 10 | — (12000XP HMI `Hybrid Mode`) | not in the Modbus PDF |
 | 12-13 | PVCTSampleRatio | 0: 1/1000, 1: 1/3000 |
+| 14 | — (12000XP HMI `Green Function Enable`) | not in the Modbus PDF |
+| 15 | — (12000XP HMI `Battery ECO Enable`) | not in the Modbus PDF |
 
 ## Side-effects of writing
 
@@ -32,8 +36,12 @@ currents are scaled. (A further `uFunctionEn2` word is HR 179, index-only.)
 | HR 110 bit 2 | FunctionEn1.ubMicroGridEn | Micro-grid enable | bool | — | — | no | low | yes | very high (LCD `Micro-grid` checkbox + 18kPV manual p.50 + Modbus PDF) | HMI trace | — | — |
 | HR 110 bit 3 | FunctionEn1.ubBatShared | Battery shared (parallel) enable | bool | — | — | yes | very high (HMI `Battery Shared` + 12000XP manual p.55 + Modbus PDF) | yes | very high (LCD `Share battery` checkbox + 18kPV manual p.51 + Modbus PDF `ubBatShared`) | HMI trace | — | — |
 | HR 110 bit 4 | FunctionEn1.ubChgLastEn | Charge-last enable | bool | — | — | no | low | yes | very high (LCD `Charge last` checkbox + 18kPV manual p.50 + Modbus PDF) | HMI trace | — | — |
-| HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | CT sample ratio (0 = 1/1000, 1 = 1/3000) | enum | — | — | no | low | yes | very high (LCD `CT ratio` 0 `1/1000`, 1 `1/3000`, 2 `1:2000` + 18kPV manual p.26, three ratios + Modbus PDF 0/1; value 2 high, the Modbus PDF omits it) | HMI trace | — | — |
+| HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | CT sample ratio (0 = 1/1000, 1 = 1/3000) | enum | — | — | no | medium (HMI `CT Sample Ratio:` rendered 0 `1000:1`, 1 `3000:1`, 2 `2000:1`, 3 `-`; shown only while `Grid CT Connection` (HR 226 b2) is on + Modbus PDF 0/1; 12000XP manual silent; value 2 HMI only) | yes | very high (LCD `CT ratio` 0 `1/1000`, 1 `1/3000`, 2 `1:2000` + 18kPV manual p.26, three ratios + Modbus PDF 0/1; value 2 high, the Modbus PDF omits it) | HMI trace | — | — |
+| HR 110 bit 7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | Buzzer enable | bool | — | — | yes | high (HMI `Buzzer Enable:` checkbox, Common p2, rendered both ways + 12000XP manual p.53 Fig 14.18 `Buzzer Enable` Enable/Disable, default Enable; Modbus PDF silent on the bit) | no | low (stored; no LCD field) | HMI trace | — | — |
+| HR 110 bit 10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | Hybrid mode enable | bool | — | — | no | medium (HMI `Hybrid Mode:` checkbox, Application p3, rendered both ways; 12000XP manual names "hybrid mode" only in the status table (p.76), not as a setting; Modbus PDF silent) | no | low (stored; no LCD field) | HMI trace | — | — |
 | HR 110 bits 12-13 | FunctionEn1.PVCTSampleRatio | PV CT sample ratio (0 = 1/1000, 1 = 1/3000) | enum | — | — | no | low | no | low (stored; no LCD field; 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| HR 110 bit 14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | Green function (EPS idle power saving) enable | bool | — | — | yes | high (HMI `Green Function Enable:` checkbox, Common p1, rendered both ways + 12000XP manual p.53 Fig 14.17 `Green Function Enable` Disable/Enable, default Disable; Modbus PDF silent on the bit) | no | low (stored; no LCD field) | HMI trace | — | — |
+| HR 110 bit 15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | Battery ECO enable | bool | — | — | yes | high (HMI `Battery ECO Enable:` checkbox, Common p1, rendered both ways + 12000XP manual p.53 Fig 14.17 and p.66 `Battery ECO Enable` Disable/Enable; Modbus PDF silent on the bit) | no | low (stored; no LCD field) | HMI trace | — | — |
 
 ### Per-source detail
 
@@ -43,7 +51,13 @@ currents are scaled. (A further `uFunctionEn2` word is HR 179, index-only.)
 |  | values | 0 disable / 1 enable | unchecked / checked (rendered both) | Disable / Enable | very high |
 | ubBatShared (bit 3) | name | `FunctionEn1.ubBatShared` (Modbus PDF p.20) | `Battery Shared:` checkbox, Settings › Application p4/4, row 3 | `Battery Shared` Disabled/Enabled (12000XP manual p.55, Fig 14.21; also p.40, p.67) | very high |
 |  | values | 0 disable / 1 enable | unchecked / checked (rendered both) | Disabled / Enabled (default Disabled) | very high |
-| bits 1, 2, 4, 5-6, 12-13 | all | as in the table at top (Modbus PDF p.20) | not on any 12000XP screen | not mentioned (searched 12000XP manual: zero export, micro-grid, charge last, CT ratio) | low |
+| bits 1, 2, 4, 12-13 | all | as in the table at top (Modbus PDF p.20) | not on any 12000XP screen | not mentioned (searched 12000XP manual: zero export, micro-grid, charge last, CT ratio) | low |
+| CTSampleRatio (bits 5-6) | name | `FunctionEn1.CTSampleRatio` (Modbus PDF p.20) | `CT Sample Ratio:` Settings › Application p3/4 (Hybrid Setting), row 5; drawn only while `Grid CT Connection` (HR 226 b2) is checked | not described (searched CT ratio, CT sample, 3000) | medium (HMI + Modbus PDF) |
+|  | values | 0 1/1000, 1 1/3000 | rendered: 0 `1000:1`, 1 `3000:1`, 2 `2000:1`, 3 `-` (no option) | — | 0/1 medium (HMI + Modbus PDF); 2 medium (HMI only) |
+| bit 7 | name / values | not listed | `Buzzer Enable:` checkbox, Settings › Common p2/2, row 2: bit 1 → checked, 0 → unchecked | `Buzzer Enable` Enable \| Disable, alarm incl. key beeps (p.53, Fig 14.18; also p.37 first power-up, p.66 Monitor Center) | high |
+| bit 10 | name / values | not listed | `Hybrid Mode:` checkbox, Settings › Application p3/4 (Hybrid Setting), row 1 | the status table (p.76) describes behaviour "in hybrid mode", but no setting by that name | medium (HMI only) |
+| bit 14 | name / values | not listed | `Green Function Enable:` checkbox, Settings › Common p1/2 | `Green Function Enable` Disable \| Enable, EPS idle power saving (p.53, Fig 14.17) | high |
+| bit 15 | name / values | not listed | `Battery ECO Enable:` checkbox, Settings › Common p1/2 | `Battery ECO Enable` Disable \| Enable, bypass once On-Grid EOD is reached with AC charge off (p.53, Fig 14.17; p.66 Monitor Center) | high |
 
 ### Trace evidence
 
@@ -51,6 +65,18 @@ currents are scaled. (A further `uFunctionEn2` word is HR 179, index-only.)
 - **Modbus end:** HR getter `sub_0801d48c` case 110 returns `word(+0x13) >> 16` raw.
 - **HMI end:** `PV Grid Off` drawer `sub_08008790` / editor `sub_0800876a` read/`bfi` word bit 16; `Battery Shared` drawer `sub_0800ac14` / editor `sub_0800ab88` word bit 19.
 - **Render check:** toggling word bit 16 flips the p1 `PV Grid Off` checkbox; setting word bit 19 checks p4 `Battery Shared`.
+- **More HMI fields on this word (2026-12, found by joining every HR getter's RAM against the HMI-band readers from `tools/ramxref.py`):** the Settings field table `0x200008d0` (label `+8`, value drawer `+0xc`; dumped after boot) names the drawer for each:
+
+  | entry | label | drawer / editor | word bit | HR 110 bit |
+  |---|---|---|---|---|
+  | 10 | `Green Function Enable:` | `sub_08008814` / `sub_080087f2` | 30 | 14 |
+  | 11 | `Battery ECO Enable:` | `sub_080087d4` / `sub_080087b2` | 31 | 15 |
+  | 12 | `Buzzer Enable:` | `sub_08008580` / `sub_0800855c` | 23 | 7 |
+  | 29 | `Hybrid Mode:` | `sub_080086a0` / `sub_0800867c` | 26 | 10 |
+  | 33 | `CT Sample Ratio:` | `sub_080080e0` / `sub_080080b4` (2-bit, option list via `sub_0800acc2`) | 21-22 | 5-6 |
+
+  A Settings crawl with a code hook ran each drawer on the matching page. Render checks (seeded word `0x2000c86f`, keys from [provenance.md](provenance.md#factory-hmi-screen-map-07-image-and-key-paths)): bits 30+31 set → Common p1 `Green Function Enable` and `Battery ECO Enable` checked, clear → unchecked; bit 23 set → Common p2 `Buzzer Enable` checked; bit 26 set → Application p3 `Hybrid Mode` checked. With `0x2000c87f` bit 18 (HR 226 b2 `Grid CT Connection`) set, Application p3 grows two rows, `CT Sample Ratio:` and `CT Direction Reversed:` (HR 179 b0, see [HR176_180](HR176_180-power-caps-fans-FunctionEn2.md)); bits 21-22 = 0/1/2/3 render `1000:1` / `3000:1` / `2000:1` / `-`.
+- **Export needs Hybrid Mode:** `sub_08018d44` tests the word against mask `0x04008000`, i.e. HR 21 bit 15 (`Export to Grid`) **and** HR 110 bit 10 (`Hybrid Mode`) both set (static read, behaviour not driven).
 - **Side-effect from HR 112:** writing SetSystemType 1 or 3 sets bit 3, writing 0 clears it ([HR112](HR112-SetSystemType.md)). A region/grid-code default routine (`sub_08012f06`) also sets/clears bit 0.
 
 ### 18kPV
@@ -81,6 +107,7 @@ HR 110 is the u16 at `0x2000899e` (factory default `0x0400`). Writes accept any 
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
+- **HMI render (bits 5-6, 7, 10, 14, 15):** no test yet. Proven by render checks only (`tools/hmi_trace.py shot`, seeded `0x2000c86f`); see Trace evidence.
 - **DSP config-push (T10/T25):** FunctionEn1 is bit-remapped into config-frame **block 0 @0x1c** (low byte of the DSP `0xAD84` flags word, over a `0x02` base): bit0→`0x80`, bit7→`0x10`, bit10→`0x20` (factory-decoded). (The AC-charge-enable bit `0x08` comes from HR 112 `SET_SYSTEM_TYPE` bit0, not FunctionEn1.) Routing verified ours==factory in [`test_dsp_push.py`](../../../tests/test_dsp_push.py) `test_{factory,ours}_grid_push_matches_spec` (`GRID_PUSH`). Note: `0x1c` also carries a `0x02` "FuncEn-not-configured" latch that the factory clears on the first HR 21 write; ours is always configured so it omits `0x02`, making `0x1c` byte-exact ours==factory in the configured state. See the [HR→push matrix](../ARM-USART3-DSP/hr-push-matrix.md) and [block-00](../ARM-USART3-DSP/block-00-output-priority.md).
 
 - **Flash persistence (T03):** HR 110 is pinned in the shared `SETTINGS_MAP` ([`settings_persist_contract.py`](../../../tests/settings_persist_contract.py)) and round-trips **cross-image** (ours writes the factory on-flash byte layout; the factory writes and ours reads it back) in [`test_persist_crossimage.py`](../../../tests/test_persist_crossimage.py) (`test_ours_writes_the_factory_byte_layout_full` / `test_factory_persists_ours_reads_by_class`), plus single-image cold-boot via `test_settings_persist_across_cold_boot` ([`test_arm_sim.py`](../../../tests/test_arm_sim.py)).
