@@ -164,7 +164,7 @@ The neighbouring `StatusPre` (`5070` lo), `SubStatus` / `SubStatusPre` (`5071`) 
   `0x080243c6`).
 
 **Readers that branch on a code.** These are what make the codes more than numbers on the 18kPV:
-- **Power publishing, `sub_08011850`** (emulated once per code, with every source power seeded distinct and
+- **Power publishing, `sub_08011850`** (emulated once per code, `python3 tools/emu18k_power.py publish`, with every source power seeded distinct and
   `0x200098dc` = 0). The ARM serves a live power register only when the mode says that flow exists:
 
   | IR 0 | Ppv IR 7-9 | Pcharge IR 10 | Pdischarge IR 11 | Pinv IR 16 | Prec IR 17 | Peps IR 24 |
@@ -204,7 +204,7 @@ The neighbouring `StatusPre` (`5070` lo), `SubStatus` / `SubStatusPre` (`5071`) 
 | `0x20` `0x28` | AC charge / PV + AC charge | rectifier-charge group | medium |
 | `0x40` `0xC0` | Battery off-grid / PV + battery off-grid | off-grid discharge group | medium |
 | `0x60` | — | a group of its own: Prec + Pcharge + Peps, **PV forced to 0**; excluded from Erec and Eeps | low (name ours, inferred from the bits: *AC charge + off-grid output*. No document lists it) |
-| `0x11` `0x19` | — (12000XP: Bypass / PV charge + bypass) | treated like standby: every flow 0 | low (the 18kPV ARM never writes them and doesn't dispatch on them) |
+| `0x11` `0x19` | — (12000XP: Bypass / PV charge + bypass) | no flows published (as standby), though some bit-tested energy gates still fire on them | low (the 18kPV ARM never writes them and doesn't dispatch on them) |
 
 Still open on the 18kPV: which conditions make the DSP send `0x60`, and the LED colours on a real unit.
 
@@ -220,6 +220,7 @@ Still open on the 18kPV: which conditions make the DSP send `0x60`, and the LED 
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
+- **18kPV (no test yet):** the IR 0 power-publish groups are reproduced by `tools/emu18k_power.py publish`, a probe rather than a test.
 - **State classifier:** [`test_classify.c`](../../../tests/test_classify.c) (`make test`) covers `inv_classify()` — IR 0 is a **pure pass-through** of the mode byte (canonical, LCD 0x11/0x19, and non-canonical bytes alike), and a relayed/local fault composes into the FaultCode without changing IR 0 (docs/22, T06a/T06b). `main.c` publishes IR 0 via `state_publish()`. The same file checks `inv_state_merge()` (the secondary-mode-byte merge) against the 16 factory-probed vectors.
 - **Factory oracle + ours e2e (T06b):** [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) `test_usart2_classifier_is_pure_passthrough` + `test_usart2_mode_reaches_ir_state` (mode byte on the USART2 wire → IR_STATE verbatim; fault → FaultCode, not IR 0); ours [`test_arm_sim_self_only.py`](../../../tests/test_arm_sim_self_only.py) `test_usart2_mode_classified_passthrough_e2e`.
 - **Secondary-mode merge:** factory oracle `test_usart2_classifier_secondary_mode_merge` ([`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py)) and ours `test_usart2_secondary_mode_merge_e2e` ([`test_arm_sim_self_only.py`](../../../tests/test_arm_sim_self_only.py)), sharing `STATE_MERGE_VECTORS` in [`arm_sim_contract.py`](../../../tests/arm_sim_contract.py).

@@ -237,10 +237,13 @@ day/lifetime words (see below). Two kinds of gate apply:
 | **Egen IR 124 / 125-126** | Pgen IR 123 (`0x20009858`) | generator input (`0x20009b25` = 1, IR 77 bit 0) **or** `0x200098dc` bit 6 (AC couple engaged) or bit 7; only while > 100 W |
 | **Eload IR 171 / 172-173** | Pload IR 170 (`0x2000985c`) | any state, only while > 100 W |
 
-Evidence: the state gates come from the disassembly, and an emulated pass of `sub_0800e0e4` for 14 IR 0
-codes with every source power non-zero agreed (`0x00`/`0x01` move only Etogrid). The Egen and Eload steps
+Evidence: the state gates come from the disassembly, and an emulated pass of `sub_0800e0e4` over the
+codes with every source power non-zero agreed (`python3 tools/emu18k_power.py gates`; `0x00`-`0x03` move only Etogrid;
+Epv2/Epv3 are emulated, Epv1 is static only). The "IR 0 ∈" lists name the Table 9 codes. Some gates test bits
+rather than exact codes, so off-table codes move counters too: `0x11` moves Einv and Edischg, and `0x19` moves Echg, PV
+and Einv. Run the tool for any other code. The Egen and Eload steps
 and their gates were checked by emulation too: preset the accumulator one tick below the step, then one
-call. Pgen 500 W steps IR 124 and IR 125 with generator input, with bit 6 or with bit 7, but not
+call (`tools/emu18k_power.py steps`). Pgen 500 W steps IR 124 and IR 125 with generator input, with bit 6 or with bit 7, but not
 with all three clear. 90 W never steps it. Pload 500 W steps IR 171/172 in state `0x10` and in `0x00`;
 90 W doesn't.
 
@@ -265,6 +268,7 @@ Consequences for a downstream load energy:
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
+- **18kPV (no test yet):** the counter gates and the 100 W floor are reproduced by `tools/emu18k_power.py gates` / `steps`, a probe rather than a test.
 - **All counters (integrand slot, 0.1 kWh step, mode gates):** `test_energy_counter_integrands_and_mode_gates` in [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) (factory-only oracle, calls `sub_08036274` directly).
 - **IR 30 / 44 / 45 (EPV3 day/all):** [`test_variant.c`](../../../tests/test_variant.c) asserts these PV3 energy slots are gated off on the 12000XP.
 - **Epv1 day/all (IR 28 / 40 / 41, T07):** the accumulator is driven and read back by [`test_energy.py`](../../../tests/test_energy.py) / host [`test_energy.c`](../../../tests/test_energy.c) ([`energy_contract.py`](../../../tests/energy_contract.py)): IR 28 (Epv1_day) and IR 40/41 (Epv1_all, u32 split) accumulate per tick gated on a running state, and the **midnight daily reset** zeroes IR 28 while IR 40/41 persist (the shared rollover spec, docs/37).

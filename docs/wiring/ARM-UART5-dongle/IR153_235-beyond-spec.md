@@ -460,7 +460,47 @@ VP shadow at `0x20007028+0x9a`; which LCD field shows it isn't traced.
 - **On generator input** the 18kPV uses `Pgen` in place of `Pinv` and the grid terms.
 - **The 18kPV counts load and GEN-port energy itself** (2026-12, **corrects** the earlier "no GEN-port energy counter" note). IR 171-173 integrate IR 170 ([below](#load-energy-on-the-18kpv-ir-171-173)). IR 124-126 integrate Pgen on generator input or while AC coupling is engaged ([IR 121-126](IR121_126-generator.md#18kpv)). The 18kPV's energy routine and its mode gates are traced in [IR 28-59](IR028_059-energy-counters.md#how-the-18kpv-counters-accumulate-static-trace--emulated-2026-12).
 
-The 18kPV ratings of IR 114, 123 and 170 are unchanged by this: none of them reaches a proven LCD field.
+The 18kPV ratings of IR 123 and 170 are unchanged by this. IR 114 turned out to be the home page's load field (next section).
+
+#### Does IR 170 match what the LCD draws? (emulated, 2026-12)
+
+**No LCD field shows IR 170** (`trace18k.py`: no VP reads `0x2000985c`). The home page draws the load as
+two figures:
+- the **house icon's power, VP `504D` = IR 114** (written by the same filler, `0x08034bb4`, ÷10, byte-swapped);
+- the **UPS block's power, VP `505F` = IR 24** (served Peps, see [IR 20-25](IR020_025-EPS-output.md#18kpv)).
+
+The LCD's own consumption total is therefore IR 114 + IR 24. The LCD's **Consumption energy**
+(IR 171-173) integrates IR 170, not that sum.
+
+Emulated (`python3 tools/emu18k_power.py load`): run the filler `sub_08033d4c`, then the IR 170 tail of `sub_08020b8e`
+(`0x08021a54`-`0x08021ac0`). The raw safety-CPU words and the served IR 16/17/24 were seeded with different
+values so that the two sources can be told apart:
+
+| case | home load (VP `504D`) | IR 114 | IR 170 − Peps | agrees with the LCD? |
+|---|---|---|---|---|
+| grid input, AC couple off | `IR16 − IR17 + Ptouser − Ptogrid` | same | `Pinv_raw − Prec_raw + Ptouser − Ptogrid` | **same equation, different inputs**: raw words vs the mode-gated IR 16/17 |
+| AC couple enabled, not engaged | as above | same | = IR 114 | **yes, exactly** |
+| AC couple enabled and engaged, on-grid | as above + `Pgen` | same | = IR 114 | **yes, exactly** |
+| AC couple engaged, off-grid (IR 0 bit 6/7) | without `Pgen` | same | = IR 114 | **yes, exactly** |
+| generator input | `IR16 − IR17 + Pgen` | same | `Pgen − Prec_raw` | **no**: a different equation (inverter output vs EPS output) |
+
+VP `504D` equalled IR 114 in every case, and IR 114 ≥ 0 is clamped like IR 170.
+
+What this means for a downstream Pload:
+- **IR 170 matches the LCD (IR 114 + IR 24) exactly only while the AC-couple setting is on.** With it off,
+  the difference is just raw vs served Pinv/Prec. The two agree in the modes where `sub_08011850` serves
+  the raw word: Pinv in `04`/`08`/`0C`/`80`/`88`, Prec in `20`/`28`/`60` (see [IR 0 › 18kPV](IR000-State.md#18kpv)).
+  They disagree in battery on-grid (`10`/`14`), where IR 16 is a substitute, and wherever IR 16/17 are
+  zeroed but the raw word isn't.
+- **On generator input they differ by design.** The LCD counts the inverter's output plus the
+  generator. IR 170 counts the generator minus the rectifier, plus EPS. Which one matches the house
+  isn't settled by any document.
+- **IR 170 is the figure the 18kPV integrates into IR 171-173**, so a downstream Pload that has to agree
+  with the inverter's own Consumption energy should use IR 170 (or the ESPHome `Pload_calc` that
+  reproduces it). A Pload that has to agree with the LCD's power figures is IR 114 + IR 24.
+- **Rating:** IR 114 is now 18kPV-traced (high; [IR 68-139](IR068_139-reserved-gaps.md)). IR 170
+  stays low on the 18kPV: no LCD field and no manual definition. Its equation is proven by emulation, so
+  a user override like the 12000XP's is an option, and IR 171-173 (high) integrate it.
 
 #### What the 18kPV manual says about the GEN port (for the load equation)
 
@@ -535,6 +575,7 @@ clamped at 0, so the energy only ever counts up.
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
+- **IR 114 / 170 / 171-173 on the 18kPV (no test yet):** `tools/emu18k_power.py load` (IR 114 = VP `504D` vs IR 170) and `steps` (the Eload integral), probes rather than tests.
 - **IR 153, IR 232 (and IR 77 b1-b4, IR 583):** [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py)
   `test_ac_couple_controller_and_ir153` (AC-couple threshold, state gate and
   readback, HR 179 b11|b13 refusal) and `test_smart_load_controller_and_ir232`
