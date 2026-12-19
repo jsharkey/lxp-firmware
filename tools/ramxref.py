@@ -16,21 +16,44 @@ Usage:
   python3 tools/ramxref.py 0x2000986b                 # reads+writes of one byte
   python3 tools/ramxref.py 0x20009414 0x20009460 store # writers of a range
   python3 tools/ramxref.py 0x2000a758 0x2000a75c load  # readers of a range
+Image: RAMXREF_FW, else LXP_FACTORY_IMAGE, else the 12000XP ceaa-07xx image.
+For any image other than ceaa-07xx (e.g. LXP_FACTORY_IMAGE=reference/FAAB-1Bxx_20240528_App.bin
+for the 18kPV) function starts are derived from PUSH {.., lr} prologues unless
+RAMXREF_SYMS names a symbol CSV (columns addr,name).
 Read-only; nothing is executed.
 """
 import sys, os, struct, csv, bisect
 from capstone import *
 from capstone.arm import *
 
-FW   = os.environ.get("RAMXREF_FW", "reference/ceaa-07xx_vE_260214.bin")
+DEFAULT_FW = "reference/ceaa-07xx_vE_260214.bin"
+FW   = os.environ.get("RAMXREF_FW") or os.environ.get("LXP_FACTORY_IMAGE") or DEFAULT_FW
 BASE = 0x08000000
 data = open(FW, "rb").read(); N = len(data); END = BASE + N
 def rd32(a):
     o = a - BASE; return struct.unpack_from("<I", data, o)[0] if 0 <= o <= N-4 else None
 
+
+def prologue_starts():
+    """Function starts for an image with no symbol table (e.g. the 18kPV App):
+    every halfword-aligned PUSH {..., lr} (16-bit 0xb5xx or 32-bit stmdb sp!, {.., lr}),
+    from the image's first non-erased byte. Approximate but enough to attribute hits."""
+    first = next((i for i in range(0, N, 4) if data[i:i+4] != b"\xff\xff\xff\xff"), 0)
+    out = {}
+    for o in range(first & ~1, N - 4, 2):
+        h = data[o] | data[o+1] << 8
+        if (h & 0xff00) == 0xb500 or (h == 0xe92d and (data[o+3] & 0x40)):
+            out[BASE + o] = "sub_%08x" % (BASE + o)
+    return out
+
+
 entries = {}
-with open(os.environ.get("RAMXREF_SYMS", "reference/symbols.csv")) as f:
-    for row in csv.DictReader(f): entries[int(row["addr"], 16)] = row["name"]
+syms = os.environ.get("RAMXREF_SYMS")
+if syms or os.path.abspath(FW) == os.path.abspath(DEFAULT_FW):
+    with open(syms or "reference/symbols.csv") as f:
+        for row in csv.DictReader(f): entries[int(row["addr"], 16)] = row["name"]
+else:
+    entries = prologue_starts()   # no symbol table for this image: derive starts
 E = sorted(entries)
 
 lo = int(sys.argv[1], 0)

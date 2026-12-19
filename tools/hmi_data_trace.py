@@ -45,9 +45,17 @@ FMT = {
     19: "parallel phase text (enum)", 20: "text (enum)", 21: "text (enum)",
     22: "1 W     (12345W)",
 }
+# Rows whose table format code doesn't match what the tab drawer renders.
+# ExitReason1/2 carry fmt 9, but Data › Other draws them as 32-bit hex: seeded
+# 0x2000bb68 = 4321 renders `ExitReason1: 0000 10E1`, while Run_Trace (also fmt 9)
+# renders decimal (hmi_trace.py shot, Data › Other).
+RENDER_OVERRIDE = {
+    "ExitReason1:": "32-bit hex (0000 10E1); table says fmt 9",
+    "ExitReason2:": "32-bit hex (0000 0000); table says fmt 9",
+}
 FILLERS = [0x0800dd7c, 0x0800ded2, 0x0800dffa, 0x0800e1e0, 0x0800e27e,
            0x0800e3ba, 0x0800e470, 0x0800e50c, 0x0800e60a, 0x08005cb8]
-TAB_LO, TAB_HI = 0x20001638, 0x20001f40
+TAB_LO, TAB_HI = 0x20001638, 0x20002140   # Data tabs + fault (fmt 12) + warning (fmt 13) flag tables
 PROBE = 0x1234
 
 
@@ -111,13 +119,14 @@ def main():
     for a in sorted(rr):
         lab, f = rr[a]
         fn, lst, pr = found.get(a, (None, [], None))
+        render = RENDER_OVERRIDE.get(lab, FMT.get(f, "?"))
         srcs = " ".join("0x%08x/%d" % x for x in lst)
         if csv:
-            print('0x%08x,"%s",%d,"%s",%s,%s,%s' % (a, lab, f, FMT.get(f, "?"),
+            print('0x%08x,"%s",%d,"%s",%s,%s,%s' % (a, lab, f, render,
                   "" if fn is None else "0x%08x" % fn, srcs, "" if pr is None else "0x%x" % pr))
         else:
             print("0x%08x %-20s fmt=%-2d %-34s src=[%s] probe->%s" % (
-                a, lab, f, FMT.get(f, "?"), srcs, "-" if pr is None else "0x%x" % pr))
+                a, lab, f, render, srcs, "-" if pr is None else "0x%x" % pr))
 
 
 if __name__ == "__main__":

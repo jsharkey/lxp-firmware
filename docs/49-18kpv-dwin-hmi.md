@@ -134,6 +134,7 @@ bytes 1-2 = VP, then type-specific fields:
 | 17–18, 39–41, 48–49 | fault/alarm status and records |
 | 19–24, 26–33, 43–47, 50–61 | Settings: Basic / Charge / Discharge / Advanced / Debug / Device info (several layout variants per tab) |
 | 25 | numeric keypad |
+| 35–38 | FAQ |
 
 The settings tabs, named by their tab bars and by the 18kPV manual's figures
 (pp.47-52): **p19 is Advanced** (not Basic), **p22 is Discharge**, and **p24 is
@@ -144,8 +145,8 @@ Action bits uploaded in VP `517F` include **bit 0** (set the RTC from VPs
 `5100-5103`, the Device info `Time` fields) and **bit 14** (the `Restart inverter ›
 Yes` reboot request, the same as a dongle HR 11 bit 7 write).
 
-**Gaps in `tools/trace18k.py`'s same-RAM proof**, found in the re-rating pass. The
-tool prints `—` for these, but a link exists:
+**Transformed VPs and `tools/trace18k.py`.** The same-RAM proof only matches byte
+copies. In the re-rating pass these links were missed and found by hand:
 - **transformed VPs:** e.g. HR 91 → VP `5113` = (byte == 60); split digits (÷10 high
   byte, %10 low byte, VP `5088/5089`); derived characters (VP `50A8` role text); an
   offset (year + 2000, VP `5100`); and one register split across two VPs (HR 12-14);
@@ -153,9 +154,13 @@ tool prints `—` for these, but a link exists:
 - **gated VPs** whose gate byte the probe seeds non-zero (home grid V/Hz VPs
   `5034/5035`, blanked when `0x20009b25` ≠ 0).
 
-For these, scan `tools/dwin_vp_trace.py --settings` (or the data filler) for the
-register's RAM and seed it by hand.
-| 35–38 | FAQ |
+The tool now has a **follow** fallback for these. When no VP passes the proof (or with
+`--follow`), it seeds each of the register's reads alone with a few values. It lists
+every VP that moves with the register, with the RAM/reg → VP samples and a transform
+guess (`= RAM + 2000`, `flag: nonzero only when RAM = 60`, `high byte = RAM`, …).
+It finds HR 12-14, HR 91 and the IR 12 home VP unaided. A "follows" VP is a lead
+to confirm, not a proof. Derived text and filler-computed VPs behind a gate that is
+off by default (VP `5056` needs AC couple on) still need a hand-seeded run.
 
 The 8 LCD builds supplied (V18 2024-11 … V25 2026-03, `LCD1` 18KPV/S12KEG4 and
 `LCD3` FlexBoss/S12KEG4MINUS) keep the same VP/format for every field checked

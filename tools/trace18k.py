@@ -10,6 +10,12 @@ this runs the steps docs/49 §3 describes by hand and prints one draft row:
                             a VP is a candidate when it reads the same RAM
   proof  same-RAM check     seed that RAM with distinct bytes, re-run serializer +
                             filler, and compare the register's bytes with the VP's
+  follow (fallback)         when no VP passes the proof (or with --follow): seed each
+                            read alone with a few values and list VPs that move with
+                            the register, with the reg→VP pairs and a transform guess
+                            (flags, digit splits, offsets, split words, gated or
+                            filler-computed copies). A "follows" VP is a lead to
+                            confirm, not a proof by itself.
   hop 3  VP -> LCD field    the DWIN display config (14_*.bin: page, xy, format,
                             unit) and touch config (13_*.bin: entry, digits)
   writes (HR, --writes)     emulated func-06 writes of a value ladder: accepted or
@@ -200,6 +206,85 @@ class Tracer:
                     half, how = "word", f"= reg ÷ {k}"
         return r, w, half, how
 
+    # -- fallback: VPs that follow the register through a transform ----------------
+    FOLLOW_VALS = {1: (7, 50, 60, 200), 2: (123, 2376, 4999, 0x3a5c), 4: (123, 2376, 4999, 0x3a5c)}
+
+    def follow(self, space, reg, reads, skip=()):
+        """VPs that change with the register although no byte equals it.
+
+        same_ram() only proves byte copies. A VP can also carry the register
+        through a transform: a flag (VP 5113 = byte == 60), a digit split (÷10 /
+        %10 into two bytes), an offset (year + 2000), one register spread over
+        two VPs, or a value the filler computes from a gated copy. Also, seeding
+        every read at once can set a gate byte the register also reads (home grid
+        V/Hz VPs, blanked when 0x20009b25 != 0). So this seeds **one read at a
+        time** with a few values, leaving the others at their boot value, re-runs
+        the serializer and every filler, and keeps each VP whose value moves when
+        the register does. Returns [(fn, vp, read, [(ram, reg, vp_word), ...]), ...]."""
+        out = []
+        for ad, sz in reads:
+            samples = []
+            for v in self.FOLLOW_VALS.get(sz, self.FOLLOW_VALS[2]):
+                seed = [(ad, sz, v)]
+                r = self.bank(space, seed)[1][reg]
+                vals = {}
+                for fn in FILLERS:
+                    try:
+                        _, vv = self.filler(fn, seed)
+                    except Exception:
+                        continue
+                    for vp, (hi, lo) in vv.items():
+                        vals[(fn, vp)] = hi << 8 | lo
+                samples.append((v, r, vals))
+            if len({r for _, r, _ in samples}) < 2:
+                continue                                   # this read doesn't feed the register
+            for key in samples[0][2]:
+                if key[1] in skip:
+                    continue
+                ws = [vals.get(key) for _, _, vals in samples]
+                if None in ws or len(set(ws)) < 2:
+                    continue
+                if any(o[1] == key[1] for o in out):
+                    continue                               # shared shadow (two fillers): report once
+                out.append((key[0], key[1], (ad, sz), [(v, r, vals[key]) for v, r, vals in samples]))
+        return out
+
+    @staticmethod
+    def guess(pairs):
+        """Name the simplest transform that fits every (ram, reg, vp) sample, else None.
+        Tried against the register first, then against the seeded RAM value."""
+        def first(cands, idx):
+            for name, f in cands:
+                try:
+                    if all(f(p[idx]) == p[2] for p in pairs):
+                        return name
+                except ZeroDivisionError:
+                    pass
+            return None
+        reg = [("= reg.lo", lambda r: r & 0xff), ("= reg.hi", lambda r: r >> 8),
+               ("= reg.lo in hi byte", lambda r: (r & 0xff) << 8), ("= reg.hi in hi byte", lambda r: r & 0xff00)]
+        for k in (10, 100):
+            reg += [(f"= reg ÷ {k}", lambda r, k=k: r // k), (f"= reg × {k}", lambda r, k=k: r * k),
+                    (f"= reg ÷ {k} in hi, % {k} in lo", lambda r, k=k: ((r // k) & 0xff) << 8 | (r % k))]
+        g = first(reg, 1)
+        if g:
+            return g
+        m = pairs[0][2] - pairs[0][0]
+        ram = [("= RAM", lambda v: v), (f"= RAM {'+' if m >= 0 else '-'} {abs(m)}", lambda v: v + m)]
+        for k in (10, 100):
+            ram += [(f"= RAM ÷ {k}", lambda v, k=k: v // k), (f"= RAM × {k}", lambda v, k=k: v * k)]
+        g = first(ram, 0)
+        if g:
+            return g
+        if all(p[2] & 0xff == p[0] for p in pairs):
+            return "low byte = RAM (high byte from elsewhere)"
+        if all(p[2] >> 8 == p[0] for p in pairs):
+            return "high byte = RAM (low byte from elsewhere)"
+        hits = [p[0] for p in pairs if p[2]]
+        if len({p[2] for p in pairs}) == 2 and len(hits) == 1:
+            return f"flag: nonzero only when RAM = {hits[0]}"
+        return None
+
     # -- writes ----------------------------------------------------------------------
     def write(self, reg, val):
         s = self.sim
@@ -375,6 +460,9 @@ def main():
                     help="load the factory defaults (HR 11 bit 1) before tracing, so cross-checked limits see real neighbours")
     ap.add_argument("--no-model", action="store_true", help="skip model code + sanitizer (cold limits)")
     ap.add_argument("--crops", metavar="DIR", help="write a label contact sheet (scratch dir only)")
+    ap.add_argument("--follow", action="store_true",
+                    help="also look for transformed VPs on rows that already have a same-RAM VP "
+                         "(by default only rows with none are probed)")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
     hi = a.hi if a.hi is not None else a.lo + 1
@@ -421,8 +509,14 @@ def main():
                         first[l["page"]] = l
                 for pg, l in sorted(first.items()):
                     crops.add(f"{a.space.upper()}{reg} VP{vp:04X} p{pg}", pg, l["xy"])
+        follows = []
+        if reads and (a.follow or not vps):
+            for fn, vp, rd, pairs in T.follow(a.space, idx, reads, skip={v["vp"] for v in vps}):
+                follows.append({"vp": vp, "filler": f"0x{fn:08x}", "read": f"0x{rd[0]:08x}/{rd[1]}",
+                                "pairs": pairs, "guess": T.guess(pairs),
+                                "lcd": lcd_desc(vp, "word", disp, touch)})
         row = {"reg": reg, "space": a.space, "boot": boot_regs[idx] if idx < len(boot_regs) else 0,
-               "ram": [f"0x{ad:08x}/{sz}" for ad, sz in reads], "vps": vps}
+               "ram": [f"0x{ad:08x}/{sz}" for ad, sz in reads], "vps": vps, "follows": follows}
         if a.writes and a.space == "hr":
             row["writes"] = T.write_profile(reg)
         rows.append(row)
@@ -442,6 +536,15 @@ def main():
                              f" {v['match']}" for v in r["vps"]) or "—"
             lcd = "<br>".join(f"p{l['page']} {l['kind']} {l['fmt']} @{l['xy'][0]},{l['xy'][1]}"
                               for v in r["vps"] for l in v["lcd"]) or "—"
+            fol = []
+            for f in r["follows"]:
+                pr = ", ".join(f"{v}/{x}→{y}" for v, x, y in f["pairs"])
+                fol.append(f"{f['vp']:04X} follows {f['read']} ({f['guess'] or 'transform'}; RAM/reg→VP {pr})")
+                lcd += "".join(f"<br>p{l['page']} {l['kind']} {l['fmt']} @{l['xy'][0]},{l['xy'][1]} (via {f['vp']:04X})"
+                               for l in f["lcd"])
+            if fol:
+                vp = (vp + "<br>" if vp != "—" else "") + "<br>".join(fol)
+                lcd = lcd[len("—<br>"):] if lcd.startswith("—<br>") else lcd
             line = f"| {r['space'].upper()} {r['reg']} | {r['boot']} | {ram} | {vp} | {lcd} |"
             if a.writes and "writes" in r:
                 wp = r["writes"]

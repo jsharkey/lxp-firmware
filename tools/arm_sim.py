@@ -386,7 +386,57 @@ class ArmSim:
         if self._cov_on:
             uc.hook_add(UC_HOOK_BLOCK, self._on_cov_block)
         uc.hook_add(UC_HOOK_MEM_UNMAPPED, self._on_unmapped)
+        # Unicorn leaks Thumb IT state across a branch when a memory-write hook
+        # covers a conditional store inside an IT block (see _on_it_guard). The
+        # guard is a per-block Python hook (it costs ~50% on a long run), so it
+        # is installed only once someone adds a write hook reaching beyond the
+        # peripheral / core-register windows -- the trace tools' RAM-wide hooks.
+        self._it_prev = None
+        self._it_guard = None
         self.uc = uc
+        raw_hook_add = uc.hook_add
+        def hook_add(htype, cb, user_data=None, begin=1, end=0, *rest):
+            h = raw_hook_add(htype, cb, user_data, begin, end, *rest)
+            if htype & UC_HOOK_MEM_WRITE and self._it_guard is None and not any(
+                    lo <= begin and end < lo + n for lo, n in ((PERIPH, PERIPH_SZ), (CORE, CORE_SZ))):
+                self._it_guard = raw_hook_add(UC_HOOK_BLOCK, self._on_it_guard)
+            return h
+        uc.hook_add = hook_add
+
+    _ITSTATE = (3 << 25) | (0x3F << 10)
+
+    def _on_it_guard(self, uc, address, size, ud):
+        """Clear IT state leaked into a branch target.
+
+        Unicorn 2.1.4 bug: when a UC_HOOK_MEM_WRITE range covers a store made under
+        an IT block, a following branch can leave the IT bits set, so the
+        branch target's first instructions run as if they were conditional.
+        Seen in the 18kPV memcpy tail (`itt mi; ldrbmi; strbmi; bx lr`, 0x08028fea):
+        the caller's `movs r0, #0x1b` (0x08036448) was skipped, so the version
+        VP read "86" instead of "1B". A plain run, with no write hook over the
+        store, was correct.
+
+        On real hardware a block entered by a jump (not by falling through from
+        the previous block) never starts inside an IT block: a branch must be
+        the last instruction of one, and exceptions are entered/left with IT clear here
+        (_leave_it_block). So on a non-sequential entry with IT bits set, clear
+        them, drop the block translated under them and re-run it from its start."""
+        prev = self._it_prev
+        self._it_prev = address + size
+        if prev is None or address == prev:
+            return
+        x = uc.reg_read(UC_ARM_REG_XPSR)
+        if x & self._ITSTATE:
+            uc.reg_write(UC_ARM_REG_XPSR, x & ~self._ITSTATE)
+            uc.ctl_remove_cache(address, address + size)
+            self._it_prev = None
+            uc.reg_write(UC_ARM_REG_PC, address | 1)
+
+    def _emu_start(self, begin, until, count):
+        """uc.emu_start, resetting the IT guard: a run that resumes mid-block (a
+        `count` chunk boundary) isn't a branch."""
+        self._it_prev = None
+        self.uc.emu_start(begin, until, count=count)
 
     def _on_cov_block(self, uc, address, size, ud):
         # Entry PC of each executed basic block, recorded iff it lands in flash
@@ -592,7 +642,7 @@ class ArmSim:
         uc.reg_write(UC_ARM_REG_SP, STACK_TOP)
         uc.reg_write(UC_ARM_REG_LR, STOP | 1)
         try:
-            uc.emu_start((addr & ~1) | 1, STOP, count=count)
+            self._emu_start((addr & ~1) | 1, STOP, count=count)
         except UcError as e:
             pc = uc.reg_read(UC_ARM_REG_PC)
             if (pc & ~1) != STOP:
@@ -708,7 +758,7 @@ class ArmSim:
         saved = {r: uc.reg_read(r) for r in _SYSTICK_SAVE}
         uc.reg_write(UC_ARM_REG_LR, STOP | 1)   # return to the STOP sentinel
         try:
-            uc.emu_start(handler | 1, STOP, count=1_000_000)
+            self._emu_start(handler | 1, STOP, count=1_000_000)
         except UcError:
             pass
         for r, v in saved.items():              # restore the interrupted context
@@ -811,7 +861,7 @@ class ArmSim:
             if not ((x >> 25) & 3 or (x >> 10) & 0x3F):
                 return
             try:
-                uc.emu_start(uc.reg_read(UC_ARM_REG_PC) | 1, 0xFFFFFFFF, count=1)
+                self._emu_start(uc.reg_read(UC_ARM_REG_PC) | 1, 0xFFFFFFFF, count=1)
             except UcError:
                 return
 
@@ -914,7 +964,7 @@ class ArmSim:
         self._halt = False
         if not self._tick_interval:
             try:
-                uc.emu_start(start_pc & ~1 | 1, 0xFFFFFFFF, count=max_insn)
+                self._emu_start(start_pc & ~1 | 1, 0xFFFFFFFF, count=max_insn)
             except UcError:
                 pass
             return self
@@ -926,7 +976,7 @@ class ArmSim:
             pc = uc.reg_read(UC_ARM_REG_PC)
             self._exc_event = None
             try:
-                uc.emu_start(pc | 1, STOP, count=min(self._tick_interval, remaining))
+                self._emu_start(pc | 1, STOP, count=min(self._tick_interval, remaining))
             except UcError:
                 pass
             if self._halt or (uc.reg_read(UC_ARM_REG_PC) & ~1) == STOP:
@@ -979,7 +1029,7 @@ class ArmSim:
             # runs on.
             n = min(step, max_insn - self._insns)
             try:
-                uc.emu_start(pc | 1, STOP, count=max(1, n))
+                self._emu_start(pc | 1, STOP, count=max(1, n))
             except UcError:
                 pass
             if self._halt or (uc.reg_read(UC_ARM_REG_PC) & ~1) == STOP:

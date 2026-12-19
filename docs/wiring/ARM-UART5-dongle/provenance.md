@@ -268,9 +268,9 @@ seed the mode first.
   `tools/arm_sim.py` it works: Data › Battery p2 renders with keys
   `PA11,PA8,PA11,PA8,PA11,PA8`. Rows documented only from the table dump
   (`tools/hmi_data_trace.py`) are still firmware traces; say "table-traced, not
-  rendered". `hmi_data_trace.py` stops at `MpptLossCom`. It misses the 32 warning-flag
-  rows (fmt 13, `0x20001f40`-`0x20002130`), and it reports ExitReason1/2 as fmt 9, though
-  they render as 32-bit hex.
+  rendered". `hmi_data_trace.py` covers the 32 warning-flag rows (fmt 13,
+  `0x20001f40`-`0x20002130`). It notes that ExitReason1/2 carry fmt 9 in the table
+  but render as 32-bit hex.
 - **AC-charge End times, several windows together and ACChgType mode 3** used to blank
   the screen; they now render (seed `0x2000c88f=0x96` for mode 3; keys
   `PA11,PC9,PA11,PA8,PA8,PA11,PA8`).
