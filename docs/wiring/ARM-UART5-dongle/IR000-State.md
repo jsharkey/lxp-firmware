@@ -74,6 +74,46 @@ safety CPU) is still open.
 | `0x10` | Battery on-grid | | |
 | `0x14` | PV + Battery on-grid | | |
 
+## Mode bits
+
+The running codes are built from single bits, as [`include/inv/states.h`](../../../include/inv/states.h),
+[`docs/18`](../../18-power-path-relays.md) and [`docs/22`](../../22-arm-dsp-core-split.md) already model them.
+Each composite code's text names exactly the parts its bits give: `0x0C` `PVChargeGridOn` = `0x08` PV charge +
+`0x04` PV on-grid, `0x14` = `0x10` + `0x04`, `0x28` = `0x20` + `0x08`, `0x88` = `0x80` + `0x08`, `0xC0` = `0x80` + `0x40`,
+and `0x19` `PVChargeBypass` = `0x11` Bypass + `0x08`. Downstream maps should decode the parts with **bit tests,
+not by matching whole codes**. A whole-code match turns every code missing from the table into "unknown",
+even when its bits read cleanly.
+
+| bit | mask | part | single-bit code |
+|---|---|---|---|
+| 2 | `0x04` | PV on-grid (PV inverting to load/grid) | `0x04` PV on-grid |
+| 3 | `0x08` | PV charging the battery | `0x08` PV Charge |
+| 4 | `0x10` | battery on-grid (discharging, grid-tied), when bit 0 is clear | `0x10` Battery on-grid |
+| 5 | `0x20` | AC charging (grid → battery) | `0x20` AC Charge |
+| 6 | `0x40` | battery off-grid (discharging, islanded) | `0x40` Battery off-grid |
+| 7 | `0x80` | PV off-grid (islanded) | `0x80` PV off-grid |
+| 0 + 4 | `0x11` | bypass (12000XP only) | `0x11` Bypass |
+
+**Bits 0 and 1 aren't independent bits.** `0x00` Standby, `0x01` Fault and `0x02` Programming are whole values,
+with every part off. Bit 0 together with bit 4 is bypass (`0x11`, `0x19`), and then the battery on-grid part is
+off. A code with bit 0 or bit 1 set that is none of `0x01`, `0x02`, `0x11`, `0x19` has no bit reading: `0x03` is
+not a code (the `cmp #3` sites are `≥ 3` tests).
+
+Evidence per model:
+- **12000XP:** the split is exact over the 16 rated codes, since each code's HMI and manual text names the same
+  parts. Beyond them it is an inference. No 12000XP reader found so far tests a single IR 0 bit: the relay gates
+  (`== 2`, `≥ 3`), the LED ring mapper and the classifier's merge switch all compare whole values. The HMI also
+  renders an off-table code as a dash line.
+- **18kPV:** the factory firmware itself tests the bits. The energy integrator `sub_0800e0e4` gates on bit 2 / bit 4
+  (on-grid inverting), bit 3 / bit 5 (charging) and bit 6 / bit 7 (off-grid), so off-table codes move counters too
+  ([IR 28-59](IR028_059-energy-counters.md#how-the-18kpv-counters-accumulate-static-trace--emulated-2026-12)).
+  IR 114 drops the `Pgen` term while bits 6-7 are set ([IR 153-235](IR153_235-beyond-spec.md)). One exception is
+  special-cased: `0x60` (bits 5 + 6) reads as AC charge + battery off-grid, but the firmware forces PV to 0 and
+  leaves it out of Erec and Eeps. The 18kPV never writes `0x11` or `0x19`, so it has no bypass part.
+
+Downstream decodes the parts by bits on both models by owner decision (2026-12; see the Summary rows and
+[provenance.md › User overrides](provenance.md#user-overrides)). The per-code texts keep their own ratings above.
+
 ## Nuance
 
 `State == 2` is **Programming** (firmware update), not "AC First". An earlier
@@ -91,6 +131,13 @@ Output-priority is a *holding* register —
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | IR 0 | State | Operating state (working mode) | — (enum) | 1 | 0 | yes | very high (name: HMI `Status:` + 12000XP manual p.51/p.76 + Modbus PDF; enum texts: very high for 14 Modbus PDF codes, `0x01`/`0x11`/`0x19` high, unlisted codes medium) | yes | high (name: LCD `Status` raw number + 18kPV manual p.31 status reads `0` in standby; code `0x00` very high with the Modbus PDF; `0x01`, `0x02` and the 11 running codes of Table 9 **medium**: the 18kPV firmware writes or dispatches on each with matching behaviour + Modbus PDF (were low); `0x60` low, an 18kPV-only code with no name in any document; see [18kPV](#18kpv)) | HMI trace | yes (area 3: state text, shown when no fault or warning is active) | yes (user override: downstream shows it as the status LED colour; evidence alone: no, the state number is on Data › Other only) |
+| IR 0 bit 2 | State.PV_ONGRID | operating-mode part: PV on-grid | bool | — | — | no | high (user override: decode IR 0 by bits for every code, owner decision 2026-12; evidence alone: high on the 16 rated codes, where every HMI and manual text names the parts its bits give; medium on any other code: no 12000XP reader tests a single bit, and the HMI renders off-table codes as a dash; see [Mode bits](#mode-bits)) | no | high (user override: decode IR 0 by bits, owner decision 2026-12; evidence alone: medium, firmware trace + Modbus PDF: `sub_0800e0e4` gates the energy counters on this bit, but the LCD shows only the number and no 18kPV manual page names the codes; see [Mode bits](#mode-bits)) | firmware trace | yes (as IR 0: area 3 state text, shown when no fault or warning is active) | yes (as IR 0, user override: downstream shows it as the status LED colour; evidence alone: no) |
+| IR 0 bit 3 | State.PV_CHARGE | operating-mode part: PV charging | bool | — | — | no | high (user override: decode IR 0 by bits for every code, owner decision 2026-12; evidence alone: high on the 16 rated codes, where every HMI and manual text names the parts its bits give; medium on any other code: no 12000XP reader tests a single bit, and the HMI renders off-table codes as a dash; see [Mode bits](#mode-bits)) | no | high (user override: decode IR 0 by bits, owner decision 2026-12; evidence alone: medium, firmware trace + Modbus PDF: `sub_0800e0e4` gates the energy counters on this bit, but the LCD shows only the number and no 18kPV manual page names the codes; see [Mode bits](#mode-bits)) | firmware trace | yes (as IR 0: area 3 state text, shown when no fault or warning is active) | yes (as IR 0, user override: downstream shows it as the status LED colour; evidence alone: no) |
+| IR 0 bit 4 | State.BAT_ONGRID | operating-mode part: battery on-grid (bit 0 clear) | bool | — | — | no | high (user override: decode IR 0 by bits for every code, owner decision 2026-12; evidence alone: high on the 16 rated codes, where every HMI and manual text names the parts its bits give; medium on any other code: no 12000XP reader tests a single bit, and the HMI renders off-table codes as a dash; see [Mode bits](#mode-bits)) | no | high (user override: decode IR 0 by bits, owner decision 2026-12; evidence alone: medium, firmware trace + Modbus PDF: `sub_0800e0e4` gates the energy counters on this bit, but the LCD shows only the number and no 18kPV manual page names the codes; see [Mode bits](#mode-bits)) | firmware trace | yes (as IR 0: area 3 state text, shown when no fault or warning is active) | yes (as IR 0, user override: downstream shows it as the status LED colour; evidence alone: no) |
+| IR 0 bit 5 | State.AC_CHARGE | operating-mode part: AC charging | bool | — | — | no | high (user override: decode IR 0 by bits for every code, owner decision 2026-12; evidence alone: high on the 16 rated codes, where every HMI and manual text names the parts its bits give; medium on any other code: no 12000XP reader tests a single bit, and the HMI renders off-table codes as a dash; see [Mode bits](#mode-bits)) | no | high (user override: decode IR 0 by bits, owner decision 2026-12; evidence alone: medium, firmware trace + Modbus PDF: `sub_0800e0e4` gates the energy counters on this bit, but the LCD shows only the number and no 18kPV manual page names the codes; see [Mode bits](#mode-bits)) | firmware trace | yes (as IR 0: area 3 state text, shown when no fault or warning is active) | yes (as IR 0, user override: downstream shows it as the status LED colour; evidence alone: no) |
+| IR 0 bit 6 | State.BAT_OFFGRID | operating-mode part: battery off-grid | bool | — | — | no | high (user override: decode IR 0 by bits for every code, owner decision 2026-12; evidence alone: high on the 16 rated codes, where every HMI and manual text names the parts its bits give; medium on any other code: no 12000XP reader tests a single bit, and the HMI renders off-table codes as a dash; see [Mode bits](#mode-bits)) | no | high (user override: decode IR 0 by bits, owner decision 2026-12; evidence alone: medium, firmware trace + Modbus PDF: `sub_0800e0e4` gates the energy counters on this bit, but the LCD shows only the number and no 18kPV manual page names the codes; see [Mode bits](#mode-bits)) | firmware trace | yes (as IR 0: area 3 state text, shown when no fault or warning is active) | yes (as IR 0, user override: downstream shows it as the status LED colour; evidence alone: no) |
+| IR 0 bit 7 | State.PV_OFFGRID | operating-mode part: PV off-grid | bool | — | — | no | high (user override: decode IR 0 by bits for every code, owner decision 2026-12; evidence alone: high on the 16 rated codes, where every HMI and manual text names the parts its bits give; medium on any other code: no 12000XP reader tests a single bit, and the HMI renders off-table codes as a dash; see [Mode bits](#mode-bits)) | no | high (user override: decode IR 0 by bits, owner decision 2026-12; evidence alone: medium, firmware trace + Modbus PDF: `sub_0800e0e4` gates the energy counters on this bit, but the LCD shows only the number and no 18kPV manual page names the codes; see [Mode bits](#mode-bits)) | firmware trace | yes (as IR 0: area 3 state text, shown when no fault or warning is active) | yes (as IR 0, user override: downstream shows it as the status LED colour; evidence alone: no) |
+| IR 0 bits 0+4 | State.BYPASS | operating-mode part: bypass (`0x11`, `0x19`) | bool | — | — | no | high (codes `0x11` Bypass / `0x19` PV Charge + Bypass: HMI text + 12000XP manual Table 17.3; see [Mode bits](#mode-bits)) | no | low (the 18kPV never writes `0x11` or `0x19` and does not dispatch on them) | firmware trace | yes (as IR 0: area 3 state text, shown when no fault or warning is active) | no |
 
 ### Per-source detail
 
