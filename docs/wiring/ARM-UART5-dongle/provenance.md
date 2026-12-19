@@ -57,6 +57,13 @@ wrong about units, ranges and which registers are served. It can only **boost a
 high to a very high**, by agreeing with what the manual and the HMI/LCD already
 show.
 
+**When the HMI/LCD and the model's manual agree on what a field is, the Modbus PDF
+doesn't override them**, even on meaning (owner decision, 2026-12). Rate the field on the
+model's own two sources (**high**) and note the Modbus PDF's meaning under *Terminology /
+discrepancies*. This covers reused slots such as the 18kPV's IR 14, 21/22, 67 and 140-145,
+whose old-manual figures show the LCD's labels. A meaning that only the LCD backs, with the
+manual silent, still stays **conflict**.
+
 **Unit and precision disagreements with the Modbus PDF don't count against a field**
 once the unit and precision are proven end to end through the HMI/LCD
 rendering. "Proven" means the register's raw value and the rendered digits are
@@ -85,7 +92,7 @@ manual. The 12000XP manual is never evidence for the 18kPV, or the reverse.
 | **high** | HMI/LCD (traced) and the model's Manual PDF agree; the Modbus PDF is silent, or disagrees only on something the rendering proves |
 | **medium** | one rating signal only: HMI/LCD (traced) with the manual silent (whatever the Modbus PDF says), or the manual with no traced HMI/LCD field. Also HMI/LCD + manual agreeing when the RAM link to the register isn't proven, or firmware trace / black-box test + Modbus PDF (or a live dongle capture standing in for it) only. These can't reach high without the manual or HMI/LCD |
 | **low** | Modbus PDF only (inferred, not traced), or the register is **not served** on this image (reads constant, write ignored or refused) |
-| **conflict** | the HMI/LCD and the manual disagree, or the field's meaning (not just its unit/precision) disagrees with the Modbus PDF and the disagreement isn't resolved: say how |
+| **conflict** | the HMI/LCD and the manual disagree, or the field's meaning (not just its unit/precision) disagrees with the Modbus PDF and the model's own HMI/LCD and manual don't both settle it: say how |
 
 A **figure in the Manual PDF** that pictures the model's own HMI/LCD page counts as
 manual agreement on the label and unit it shows. Examples are the 12000XP manual's
