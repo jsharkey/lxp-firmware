@@ -528,9 +528,10 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Status:** resolved for IR 7-11, 24, 26/27 (photo). **Resolved for IR 123 / IR 153 too (2026-12,
   emulated):** with the AC input set to a generator (IR 77 bit 0), the home page prints IR 123's value in
   the grid-block power field `503A`, the field the photo shows as whole `W`; IR 153 is the same number.
-  So both registers are 1 W. The `Pgen` field itself (VP `5056`, shown only while AC couple is enabled) is
-  still unseen on a real panel. It is blank on the photo, where AC couple is off; the `Notice` just above it
-  is the status icon (VP `5010`), not `Pgen`. See [IR 121-126](wiring/ARM-UART5-dongle/IR121_126-generator.md#18kpv).
+  So both registers are 1 W. The `Pgen` field itself (VP `5056`, shown only while AC couple is enabled) was
+  then seen on a second real panel: `1407W`, whole W, in the home page's AC-couple block
+  ([provenance.md](wiring/ARM-UART5-dongle/provenance.md#18kpv-ac-couple-screenshot)). On the first photo it is
+  blank because AC couple is off; the `Notice` just above it is the status icon (VP `5010`), not `Pgen`. See [IR 121-126](wiring/ARM-UART5-dongle/IR121_126-generator.md#18kpv).
 
 ## Q17 — 18kPV HR 66/74/82 are 0.1 kW, not the PDF's % (resolved, model difference)
 

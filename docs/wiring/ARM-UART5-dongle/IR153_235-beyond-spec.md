@@ -303,7 +303,7 @@ The matching load power is `Peps + max(0, Pinv − Prec + Ptouser − Ptogrid �
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 153 | Paccouple | AC-couple power (into the Smart Load port, AC Couple active) | W | 1 | 0 | no | high (user override, provisional: published pending a real-unit test with an AC-coupled inverter; evidence alone: medium (HMI home-screen AC-couple block, unlabelled, + 12000XP manual p.43 feature description; no document names the value)) | no | medium (name: LCD `Pgen`, same RAM proven, shown while AC couple is enabled; 18kPV manual describes AC coupling through the GEN port, p.28, but no value. Unit: 1 W, the same number as IR 123, whose unit the home grid-block field settles in generator mode, see [IR 121-126](IR121_126-generator.md#18kpv). Was conflict on the unit) | firmware trace + HMI render (untraced) | yes (AC-couple block W, while IR 77 bit 2) | yes (`Pgen` W, VP `5056`: IR 153's own RAM, the AC-couple-gated copy of IR 123's, while AC couple is enabled) |
+| IR 153 | Paccouple | AC-couple power (into the Smart Load port, AC Couple active) | W | 1 | 0 | no | high (user override, provisional: published pending a real-unit test with an AC-coupled inverter; evidence alone: medium (HMI home-screen AC-couple block, unlabelled, + 12000XP manual p.43 feature description; no document names the value)) | no | medium (name: LCD home AC-couple block, PV + string-inverter icon, and Data › Grid `Pgen`, same RAM proven, shown only while AC couple is enabled; 18kPV manual describes AC coupling through the GEN port, p.28, but no value. Unit: 1 W, whole `W` on the [second panel photo](provenance.md#18kpv-ac-couple-screenshot) (`1407W`). Was conflict on the unit) | firmware trace + HMI render (untraced) | yes (AC-couple block W, while IR 77 bit 2) | yes (AC-couple block W, VP `5056`, beside icon VP `505A`; drawn only while AC couple is enabled) |
 | IR 170 | Pload (LOAD) | total load power (Peps + on-grid load) | W | 1 | 0 | no | low (user override: never publish on the 12000XP, where it is easily confused with the home-screen house figure; downstream derives its load power from the terms of this equation, which the energy counters also integrate, so power and energy agree; evidence alone: medium (HMI Data › LOAD row, 1 W, only; 12000XP manual and Modbus PDF silent)) | no | high (user override: publish IR 170 directly; the 18kPV integrates it into IR 171-173, so power and energy agree. It differs from the LCD's IR 114 + IR 24 except while AC couple is enabled. Evidence alone: low (served as u32 `0x2000985c` ÷ 10, equation proven by emulation; no LCD field, no manual definition)) | firmware trace + HMI label (untraced) | no | no |
 | IR 171 | *Eload_day* | load (consumption) energy today | kWh | 0.1 | 1 | no | low (not served: constant 0 on ceaa-07xx) | yes | high (LCD home `Consumption` `Today:` VP `5051` = reg, `kWh` 1 dp, label read off the [18kPV panel photo](provenance.md#18kpv-panel-photo) + 18kPV manual p.47: the home screen's right side shows daily and accumulated load consumption; Modbus PDF silent, its IR table ends at 152. The 18kPV's own integral of IR 170, see [below](#load-energy-on-the-18kpv-ir-171-173)) | HMI trace | no | yes (`Consumption` Today, VP `5051`) |
 | IR 172-173 | *Eload_all* (L/H pair, u32) | load (consumption) energy total | kWh | 0.1 | 1 | no | low (not served: constant 0 on ceaa-07xx) | yes | high (LCD home `Consumption` `Total:` VP `5052` = u32 of IR 173:172, `kWh` 1 dp, photo + 18kPV manual p.47, as IR 171) | HMI trace | no | yes (`Consumption` Total, VP `5052`) |
@@ -421,6 +421,34 @@ The matching load power is `Peps + max(0, Pinv − Prec + Ptouser − Ptogrid �
   the same number as IR 123, and in generator mode the home page prints IR 123 in the grid-block field that the
   [panel photo](provenance.md#18kpv-panel-photo) shows as whole `W` ([IR 121-126](IR121_126-generator.md#18kpv)).
   The unit rests on the LCD alone, so it is medium too: IR 153 is **medium** overall on the 18kPV.
+
+#### The AC-couple block on the 18kPV home page (screenshot + LCD files, 2026-12)
+
+A screenshot of a physical 18kPV's home page with AC couple running (the [second panel photo](provenance.md#18kpv-ac-couple-screenshot),
+`LCD Version: 14`, off-grid) shows the block: a PV-panel-over-string-inverter icon in a dashed box, top middle,
+with `1407W` beside it and an animated arrow running down to the inverter. Matched against the V18 page-8 config
+(`dgus.py vars --page 8`; the photo scales about 1.24 px per LCD px):
+
+| on the screenshot | VP | LCD config | fed by |
+|---|---|---|---|
+| the icon | `505A` @308,91 | value 0 → icon 250 (an empty slot: nothing drawn), 1 → **icon 382**, which is this icon in the `48_` library | the AC-couple setting, `0x200089b7` bit 3 (HR 179 bit 11) only; `0x200098e0`, which the filler also reads, doesn't change it |
+| `1407W` | `5056` @392,117 | u16 4.1 `kW` in our files, but **whole `W` on the panel** | IR 153 (`0x200098b8` ÷ 10) |
+| the arrow under the icon | `50AA` @337,181 | animation | `0x200098e1` bit 1 = IR 77 bit 1 |
+
+So the block is drawn **only once AC couple is enabled in settings**, and its number is IR 153. Seeding the source
+`0x20009858` = 14070 with the setting on gives VP `5056` = 1407, the screenshot's figure; with the setting off the
+icon and number are both blank (`505A` = 0, `5056` = 0), as on the [first panel photo](provenance.md#18kpv-panel-photo).
+
+What it settles, and what it doesn't:
+- **Unit: proven on the panel itself.** The `Pgen` field renders whole watts with no decimal (`1407W`), not the
+  config's `kW` 1 dp. The figures add up as watts: the off-grid unit takes 1407 W in on the GEN port and shows
+  381 W of UPS load and 1066 W into the battery, 1447 W in all, about 3 % apart (the fields are sampled at
+  different moments). So IR 153 is 1 W on the LCD's own rendering, no longer by way of IR 123.
+- **Name: still one signal.** The icon says what the field is (AC-coupled solar), and the 18kPV manual describes
+  AC-coupled solar entering on the GEN port once the `AC couple` setting is enabled (p.28, §7.6; the same in
+  v2.4.2, v2.1 and v1.3.0). But no revision names or pictures a power reading for it, the same gap that keeps
+  the 12000XP's IR 153 at medium. The screenshot is LCD evidence, not a reading against the dongle, so it isn't a
+  second rating signal ([confidence scale](provenance.md#confidence-scale)). **IR 153 stays medium** on the 18kPV.
 
 
 #### Load power on the 18kPV (IR 170, IR 114) — static trace

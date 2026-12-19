@@ -34,12 +34,28 @@ whole `W`, no decimal, which also happens to match the Modbus PDF. Cite it as "1
 | grid | `59.99Hz`, `253.4V`, `10527W` | `5035`, `5034`, `503A` | IR 15, IR 12, IR 26/27 |
 | UPS | `0W`, `252.9V`, `59.99Hz` | `505F`, `505B`, `505E` | IR 24, IR 20, IR 23 |
 | house | `0W` | `504D` | IR 114 (settled later by emulation, see [IR 68-139](IR068_139-reserved-gaps.md)) |
-| status | `Notice` with a red dot | `5010` | IR 60-63 (the fault and warning words) |
+| status | `Notice` with a red dot | `5010` | IR 60-63: icon 120 `Normal` (both words 0), 121 `Notice` (a warning bit), 122 `Error` (a fault bit; wins over a warning) |
 
 `Pgen` (VP `5056` @392,117, IR 123/153, just below `Notice`) is blank: AC couple is off on this unit, so the
 filler writes 0 there. Earlier notes said `Pgen`'s spot showed `Notice`; that was the status icon (VP `5010` @416,70).
 The generator power's unit was later settled without it: in generator mode the grid-block field `503A` above carries
 IR 123 ([IR 121-126](IR121_126-generator.md#18kpv)).
+
+### 18kPV AC-couple screenshot
+
+A second picture of a **physical 18kPV**'s home page, supplied by the repo owner (2026-12; the source unit isn't
+recorded) and kept privately as `lxp-factory/18kpv/photos/18kPV-LCD-home-ACcouple-LCDv14-2024-10-01.jpg`. The
+panel reads `LCD Version: 14`; clock 2024-10-01; off-grid (grid `0.00Hz 0.0V 0W`); AC couple running. It counts as
+**HMI/LCD** evidence like the first photo. Cite it as "18kPV AC-couple screenshot". New over the first photo:
+
+| home field | shown | VP | register |
+|---|---|---|---|
+| AC-couple block | PV + string-inverter icon (icon 382), `1407W`, arrow down to the inverter | `505A`, `5056`, `50AA` | HR 179 bit 11 / IR 77 bit 2 (icon), **IR 153** (W), IR 77 bit 1 (arrow) |
+
+It shows `Pgen` (VP `5056`) as whole `W`, the last home power field whose format was unseen
+([IR 153-235](IR153_235-beyond-spec.md#the-ac-couple-block-on-the-18kpv-home-page-screenshot--lcd-files-2026-12)).
+The other fields (PV `0.4V 0W` …, battery `78% 53.6V 1066W`, UPS `381W 242.4V 60.00Hz`, house `0W`, energy panel)
+render as on the first photo.
 
 ### Older 18kPV manual revisions
 
@@ -174,6 +190,7 @@ test disagrees. Every override is listed here:
 | IR 153 Paccouple | high (provisional) | medium | publish the AC-couple power, pending a real-unit test with an AC-coupled inverter |
 | IR 233 Eaccouple_day, IR 234-235 Eaccouple_all | high (provisional) | medium | publish the AC-couple energy, which a downstream load-energy sum subtracts; pending a real-unit test |
 | IR 170 Pload (LOAD), **12000XP** | low | medium | **never publish on the 12000XP** (owner decision, 2026-12): it is easily confused with the home-screen house figure, which is a different value (the Grid-tab `Pload`, no register). Downstream derives load power from the same equation's published terms (`Peps + max(0, Pinv − Prec + Ptouser − Ptogrid − Paccouple)`), so the power and the energy counter sum agree term for term |
+| IR 123 GenPower, **18kPV** | high | medium | publish IR 123 on the 18kPV (owner decision, 2026-12). It is the GEN-port power: the home page prints it in the grid block while the AC input is a generator, and (as IR 153) in the AC-couple block while AC couple is enabled; both render whole `W` on real panels. Not raised on evidence because the 18kPV manual names no generator reading |
 | IR 170 Pload, **18kPV** | high | low | publish IR 170 directly (owner decision, 2026-12). The 18kPV integrates IR 170 into its own Consumption energy IR 171-173 (high on evidence, LCD home `Consumption`), so the power and that energy agree. Accepted knowing it differs from the LCD's power figures (IR 114 + IR 24), exactly except while AC couple is enabled ([IR 153-235](IR153_235-beyond-spec.md#does-ir-170-match-what-the-lcd-draws-emulated-2026-12)). The equation is proven by emulation; the evidence-alone rating is low because no LCD field shows IR 170 and no manual defines it |
 
 Home-column overrides ([the home columns](#the-home-columns-12000xp-home-18kpv-home)), owner decisions 2026-12:
@@ -303,11 +320,10 @@ can't pair (gated copies and icons). The per-register `### 18kPV` sections give 
 | battery | %, V, W; SOC icon | IR 5 low byte (`5012`, icon `5015`), IR 4 (`5013`), IR 10 / 11 (`5018`) |
 | grid | icon, Hz, V, W, arrow | IR 77 bit 0 (icon `5031`), IR 15 (`5035`), IR 12 (`5034`), IR 26 / 27 (`503A` = their sum, arrow `503B` by direction). **Generator mode** (IR 77 bit 0 = 1): generator icon, V and Hz blank, `503A` = IR 123 ([IR 121-126](IR121_126-generator.md#18kpv)) |
 | inverter | flow arrow | `5045` from IR 16 / 17 (overridden to `no`) |
-| AC couple | icon, animation | IR 77 bit 2 (icon `505A`, the same setting bit), IR 77 bit 1 (animation `50AA`) |
 | UPS | W, V, Hz | IR 24 (`505F`), IR 20 (`505B`), IR 23 (`505E`) |
 | house | W | IR 114 (`504D`) |
-| `Pgen` | W, while AC couple is enabled | IR 123 / IR 153 (`5056`) |
-| status icon | 3 states | IR 60-63 (`5010` reads the fault and warning words; which icon means what isn't traced) |
+| AC-couple block | icon, W, arrow; drawn only while AC couple is enabled | icon `505A` (HR 179 bit 11, as IR 77 bit 2), W `5056` = IR 153, arrow `50AA` = IR 77 bit 1 |
+| status icon | `Normal` / `Notice` / `Error` | IR 60-63 (`5010`: `Error` if a fault bit is set, else `Notice` if a warning bit is set, else `Normal`) |
 | parallel box | `Pnum`, `Role`, `Phase` | IR 113 bits 8-15, 0-1, 2-3 |
 | energy, right side | `PV Energy`, `Charge Energy`, `Export`, `Consumption`, each `Today` / `Total` | IR 28-30 / 40-45 (summed into `500C` / `500D`), IR 33 / 50-51, IR 36 / 56-57, IR 171 / 172-173 |
 
