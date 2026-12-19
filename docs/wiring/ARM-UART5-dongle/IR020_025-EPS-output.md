@@ -104,12 +104,14 @@ S/T-phase EPS voltages here.
 - Modbus PDF `VepsR` "R-phase off-grid voltage" vs HMI `Veps` vs 12000XP manual "load voltage" — same quantity (the 12000XP's L1-L2 split-phase output; the Modbus PDF's R/S/T naming is the 3-phase 18kPV superset).
 - Modbus PDF "off-grid inverter power" vs 12000XP manual "active power of load" — same `Peps`.
 - **IR 21/22 vs the Modbus PDF:** the Modbus PDF says EPS voltages S/T; this image serves debug bytes (`Run_Trace`/`NextStatus`, `ExitReason2`). On the 12000XP, IR 21 is resolved (high: HMI + 12000XP manual agree); IR 22 stays a conflict until the low nibble (`0x2000bb6c`) is explained. Do not publish IR 21/22 as voltages for the 12000XP; the per-leg EPS voltages are IR 127/128. Not resolved whether a 3-phase image serves real voltages here.
+- **IR 24 Peps is the home-screen EPS block (Fig 14.2 area (5), 12000XP manual p.44)** and is non-zero only off-grid: in every emulator case it read 0 on-grid (modes `0x04`/`0x10`) even with EPS-port power present, which goes to IR 211 instead. Off-grid it followed the EPS-port bank word (`+0x64`) when set, else the inverter word (`+0x70`); that rule is not pinned. Peps is one of the two addends of IR 170 (total load); see [Load powers](IR153_235-beyond-spec.md#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived).
 - The HMI shows `Peps`/`Seps` with a decimal the register does not carry: `Seps` tenths are always 0 (RAM is whole VA); `Peps` tenths exist in RAM but IR 24 truncates them.
 
 ## Test coverage
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
+- **Load-power derivation (factory oracle):** `test_load_power_derivation` in [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) seeds the signed safety-CPU bank words and checks IR 24 (Peps = 0 on-grid; follows the EPS-port word off-grid) on-grid and off-grid.
 - **IR 20 (VepsR) / IR 23 (Feps):** safety-CPU telemetry — [`arm_sim_contract.py`](../../../tests/arm_sim_contract.py) `SAFETY_TELEMETRY` (`veps_r`, `feps`), asserted by `test_safety_cpu_telemetry_reaches_modbus`.
 - **IR 24 (Peps) / IR 25 (Seps):** ARM-computed, served (T07) — [`test_telemetry.py`](../../../tests/test_telemetry.py) / [`telemetry_contract.py`](../../../tests/telemetry_contract.py): **Peps** is scaled `IR = (uint16_t)(internal_0.1W / 10)`; **Seps** (apparent power) is served **1:1 in VA** (no /10 — its getter reads a u16 source). Host [`test_telemetry.c`](../../../tests/test_telemetry.c).
 - **IR 21 / 22 (VepsS / VepsT):** _No automated test exercises this register yet — a focused test is welcome._

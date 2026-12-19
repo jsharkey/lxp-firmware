@@ -721,6 +721,53 @@ def test_smart_load_controller_and_ir232():
     assert not bad, "; ".join(bad)
 
 
+# --- Load powers: Grid-tab Pload, IR 170 / 211 / 212, IR 16/17/24/27 -----------
+# sub_0801a1f0 fills the 0x2000d0e4 power block from filtered floats (0.95/0.05 per
+# pass) built from signed USART2 bank words: +0x70 inverter AC power (+ -> Pinv IR 16,
+# - -> Prec IR 17), +0x7c grid power (+ -> Ptouser IR 27), +0x64 EPS-port power
+# (on-grid -> Peps_port IR 211 only; off-grid -> Peps IR 24 too). Grid-tab Pload
+# (0x2000d154, 0.1 W, no IR; the home-screen house figure) = max(0, inverter + grid
+# - AC-couple inflow); IR 170 (LOAD-tab Pload, 0x2000d168) = Peps + Grid-tab Pload;
+# IR 212 = max(0, Grid-tab Pload - Peps_port - Psmart).
+# docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md "Load powers".
+class _LoadRig(_PortRig):
+    words = {}
+
+    def _seed(self):
+        super()._seed()
+        for off, v in self.words.items():
+            self._w(_PORT_BANK + off, v, 4)
+
+
+def test_load_power_derivation():
+    """Grid-tab Pload = max(0, inverter + grid power); IR 170 = Peps + Grid-tab Pload;
+    IR 211/212 split it on-grid; off-grid the EPS power is Peps and Grid-tab Pload is 0.
+    Seeds in 0.1 W; IR values in W; filtered values are allowed 1 % + 10 W slack."""
+    g = _LoadRig()
+    cases = (  # (mode, {bank off: 0.1 W}, {IR: W}, Grid-tab Pload W)
+        (0x10, {0x70: 30000, 0x7c: 20000}, {16: 3000, 17: 0, 24: 0, 27: 2000, 170: 5000, 211: 0, 212: 5000}, 5000),
+        (0x10, {0x70: 30000, 0x7c: -20000}, {16: 3000, 27: 0, 170: 1000, 212: 1000}, 1000),
+        (0x10, {0x70: -30000, 0x7c: 20000}, {16: 0, 17: 3000, 27: 2000, 170: 0}, 0),
+        (0x10, {0x64: 30000, 0x70: 20000, 0x7c: 10000}, {24: 0, 170: 3000, 211: 3000, 212: 0}, 3000),
+        (0x40, {0x64: 30000}, {24: 3000, 170: 3000, 211: 3000, 212: 0}, 0),
+    )
+    bad = []
+    for mode, words, want, grid_pload in cases:
+        g.words = {0x64: 0, 0x70: 0, 0x7c: 0}
+        g.words.update(words)
+        g.settle(passes=160, mode=mode, out=words.get(0x64, 0))   # 0.95**160 < 5e-4
+        ok = lambda got, w: got is not None and abs(got - w) <= w // 100 + 10
+        for reg, w in want.items():
+            got = g.ir(reg)
+            got = got - 65536 if got is not None and got > 32767 else got
+            if not ok(got, w):
+                bad.append("mode 0x%02x %r: IR %d = %r (want ~%d)" % (mode, words, reg, got, w))
+        gp = int.from_bytes(bytes(g.uc.mem_read(0x2000d154, 4)), "little", signed=True) // 10
+        if not ok(gp, grid_pload):
+            bad.append("mode 0x%02x %r: Grid-tab Pload = %d W (want ~%d)" % (mode, words, gp, grid_pload))
+    assert not bad, "; ".join(bad)
+
+
 # --- RTC software calendar: walk the clock forward (docs/36) ----------------
 # The factory's 1 s RTC tick/calendar-advance is sub_08018bc0; the calendar is a
 # 7-byte struct at 0x2000d850 (+0 s,+1 min,+2 hr,+3 day,+4 mon,+5 yr,+6 wd) and a

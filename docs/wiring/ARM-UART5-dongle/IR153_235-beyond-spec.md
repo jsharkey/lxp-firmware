@@ -10,21 +10,23 @@
 | reg | name | unit | note |
 |---|---|---|---|
 | IR 153 | *ACCouplePower* | 1 W | **AC-couple power**: power flowing *into* the inverter through the Smart Load port while AC Couple is on; 0 otherwise. Shown on the home screen's AC-couple block, no Data row ([below](#ir-153--ac-couple-power)) |
-| IR 170 | **Pload** (LOAD tab) | 1 W | load power as on Data › LOAD (≠ the Grid-tab `Pload`) |
+| IR 170 | **Pload** (LOAD tab) | 1 W | **total load** = Peps (IR 24) + the Grid-tab `Pload` (which has no IR); see [Load powers](#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived) |
 | IR 174 | *status bits `0x2000d0e8`* | bits | bit 15 set at boot, bit 8 = `0x2000d890` bit 18; meaning not established |
 | IR 193 | **VgridL1N** | 0.1 V | split-phase grid L1-N voltage |
 | IR 194 | **VgridL2N** | 0.1 V | split-phase grid L2-N voltage |
 | IR 195-196 | *split-phase pair `bank+0x44/+0x46`* | raw | last pair of the USART2 split-phase record; meaning not established |
 | IR 197-204 | *power slots* | 1 W | `0x2000d124, d134, d130, d140, d12c, d13c, d128, d138`; no HMI row |
 | IR 210 | *`0x2000d178`* | ? | served with a transform we have not decoded (probe `0x1234 → 0x4430`) |
-| IR 211 | **Peps_port** (LOAD tab) | 1 W | EPS-port power |
-| IR 212 | **Pgrid_side** (LOAD tab) | 1 W | grid-side power |
+| IR 211 | **Peps_port** (LOAD tab) | 1 W | EPS-port power (bank `+0x64`), on-grid and off-grid |
+| IR 212 | **Pgrid_side** (LOAD tab) | 1 W | max(0, Grid-tab `Pload` − Peps_port − Psmart) |
 | IR 213 | *`0x2000c06e`* | raw | meaning not established |
 | IR 232 | **Psmart** (LOAD tab) | 1 W | smart-load-port power |
 | IR 233 | *energy-day slot `0x2000c996`* | 0.1 kWh? | next to the daily energy counters; Esmart_day is a guess |
 | IR 234-235 | *energy-total slot `0x2000c9d6`* L/H | 0.1 kWh? | 32-bit, next to the total energy counters; Esmart_all is a guess |
 
-All other IR 154-235 read a constant 0 (`reads=[]`).
+All other IR 154-235 read a constant 0 (`reads=[]`). That includes **IR 171/172**
+(the Modbus PDF's `Eload_day` / `Eload_all`): the 12000XP computes no load energy at all
+(see [Load powers](#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived)).
 
 ## Where the data comes from
 
@@ -226,6 +228,59 @@ was 0. Only the Modbus path was tested; the HMI checkbox editor was not.
 | Smart Load off when PV drops below Start PV power | matches on-grid | in off-grid `0x40`/`0x80` the PV gate is skipped |
 | Smart Load and AC coupled input are exclusive (warning) | enforced on the Modbus write path (exception 3) | matches; the HMI editor was not tested |
 
+## Load powers: how IR 170 / 211 / 212 and the Grid-tab Pload are derived
+
+The control pass `sub_0801a1f0` fills the power block at `0x2000d0e4` (all slots
+0.1 W, served ÷10 as 1 W) from low-pass-filtered floats (0.95 × previous + 0.05 × new
+per pass). Those floats are built from **signed** USART2 bank words
+(`0x2000ce5c+off`, 0.1 W) sent by the safety CPU. We name the bank words by the
+registers they feed; their physical meaning is inferred from that, not traced to
+hardware:
+
+| bank word | positive part feeds | negative part feeds |
+|---|---|---|
+| `+0x70` inverter AC power | Pinv (IR 16) | Prec (IR 17) |
+| `+0x7c` grid power | Ptouser, grid import (IR 27) | nothing. Ptogrid (IR 26) stayed 0 in every case, as the 12000XP manual expects ("should be 0 … off-grid inverter", p.50 Fig 14.9) |
+| `+0x64` EPS-port power | Peps_port (IR 211). **Off-grid** also Peps (IR 24) | — |
+
+Derived values:
+
+| value | RAM | IR | formula |
+|---|---|---|---|
+| **Grid-tab `Pload`** | `0x2000d154` (float `0x2000d988`) | **none** | max(0, `+0x70` + `+0x7c` − AC-couple inflow) — inverter output plus grid import, minus AC-coupled power coming in through the Smart Load port (the same filtered inflow as IR 153) |
+| Peps | `0x2000d144` | IR 24 | EPS output; non-zero only off-grid in every emulator case (on-grid it read 0 even with `+0x64` set). Off-grid it followed `+0x64` when set, else `+0x70`; the exact rule is not pinned |
+| **LOAD-tab `Pload`** | `0x2000d168` | **IR 170** | Peps + Grid-tab `Pload` (`0x0801a40c`: `[+0x60] + [+0x70]` → `[+0x84]`) |
+| Peps_port | `0x2000d150` (float `0x2000d9a0`) | IR 211 | bank `+0x64` |
+| Pgrid_side | `0x2000d158` | IR 212 | max(0, Grid-tab `Pload` − Psmart − Peps_port) (`0x0801a416..0x0801a436`) |
+
+So **IR 170 is the total load in either mode**: on-grid it is the Grid-tab `Pload`
+(Peps is 0), off-grid it is Peps (the Grid-tab `Pload` is 0). It equals the common
+downstream formula Ptouser − Ptogrid + Pinv − Prec + Peps, except that the firmware
+also subtracts AC-couple inflow, clamps at 0 and filters.
+
+**Home screen (12000XP manual p.44, Fig 14.2 / Table 14.1).** Rendered with the bank
+words re-seeded every control pass:
+- **Area (5)** "UPS/EPS output … LOAD voltage, frequency, power" is **Peps (IR 24)**.
+- **Area (7)** "Load consumption … in the On-grid Mode" (the house icon) is the
+  **Grid-tab `Pload`**, which no register serves.
+
+| case | inverter `+0x70` | grid `+0x7c` | EPS `+0x64` | area (5) | area (7) | IR 170 |
+|---|---|---|---|---|---|---|
+| on-grid (`0x10`) | 1234 W | 567 W | 0 | `0W` | `1800W` | 1800 |
+| off-grid (`0x40`) | 1111 W | 0 | 2345 W | `2345W` | `0W` | 2345 |
+
+**No load energy.** Nothing on the 12000XP accumulates load energy:
+- IR 171/172 (`Eload_day` / `Eload_all` in the Modbus PDF) read a constant 0.
+- The Data filler table has `Eload_day` / `Eload_all` entries (`0x20001bb0`, `0x20001bc0`) with no RAM source, and no page draws them. Data › Grid p2 shows exactly the rows of Fig 14.9 page 2: Eexport, Eimport, Einv and Erec, day and total.
+
+A downstream load-energy figure has to be integrated from IR 170.
+
+**Probe method.**
+- **One word at a time:** each bank word in `+0x64…+0x98` was set to 1000 W alone, with the others 0, on-grid and off-grid. 250 control passes each.
+- **Signed values and pairs:** tested on top of that, in the cases in the table above.
+- **Read-back:** every IR value was read over the dongle Modbus path, not from RAM.
+- **Unexplained:** in mode `0x20` (AC charge), inverter −3000 W with grid +4000 W gave 0 on every load register, IR 17 and IR 27 included. Not explained.
+
 ## Provenance & confidence
 
 > Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (12000XP); FAAB-1Bxx (18kPV, see [18kPV](#18kpv)).
@@ -238,7 +293,7 @@ was 0. Only the Modbus path was tested; the HMI checkbox editor was not.
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
 | IR 153 | ACCouplePower | AC-couple power (into the Smart Load port, AC Couple active) | W | 1 | 0 | no | medium (HMI home-screen AC-couple block, unlabelled, + 12000XP manual p.43 feature description; no document names the value) | no | **conflict** (unit: LCD renders the VP as `kW` 1 dp, unproven pending a real unit, see 18kPV); medium (name: LCD `Pgen`, same RAM proven, shown while AC couple is enabled; 18kPV manual describes AC coupling through the GEN port, p.28, but no value) | firmware trace + HMI render (untraced) |
-| IR 170 | Pload (LOAD) | load power | W | 1 | 0 | no | medium (HMI Data › LOAD row, 1 W, only; 12000XP manual and Modbus PDF silent) | no | low (served as u32 `0x2000985c` ÷ 10; no LCD field) | firmware trace + HMI label (untraced) |
+| IR 170 | Pload (LOAD) | total load power (Peps + on-grid load) | W | 1 | 0 | no | medium (HMI Data › LOAD row, 1 W, only; 12000XP manual and Modbus PDF silent) | no | low (served as u32 `0x2000985c` ÷ 10; no LCD field) | firmware trace + HMI label (untraced) |
 | IR 174 | — | status bits d0e8 | — | — | — | no | low | no | low (served from `0x200095b4` (flag `0x20009b2c`); no LCD field) | firmware trace |
 | IR 193 | VgridL1N | grid L1-N voltage | V | 0.1 | 1 | yes | high (HMI `VgridL1N` 0.1 V + 12000XP manual p.50; Modbus PDF silent) | no | low (not served: IR 186-499 read 0 on the 18kPV) | HMI trace |
 | IR 194 | VgridL2N | grid L2-N voltage | V | 0.1 | 1 | yes | high (HMI `VgridL2N` 0.1 V + 12000XP manual p.50; Modbus PDF silent) | no | low (not served: IR 186-499 read 0 on the 18kPV) | HMI trace |
@@ -257,7 +312,7 @@ was 0. Only the Modbus path was tested; the HMI checkbox editor was not.
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
 |---|---|---|---|---|---|
-| Pload LOAD (IR 170) | name | — (table ends at 152) | `Pload:` Data › LOAD row 4 | no LOAD-tab definitions: its Data menu lists Solar, Battery, Grid, UPS, Parallel and Other only, 12000XP manual pp.49-51 (the manual's `Pload: Load power` is the **Grid** tab row, 12000XP manual p.50 Fig 14.9, which is a different RAM `0x2000d154` with no IR) | medium (HMI only) |
+| Pload LOAD (IR 170) | name | — (table ends at 152) | `Pload:` Data › LOAD row 4 | no LOAD-tab definitions: its Data menu lists Solar, Battery, Grid, UPS, Parallel and Other only, 12000XP manual pp.49-51 (the manual's `Pload: Load power` is the **Grid** tab row, 12000XP manual p.50 Fig 14.9, which is a different RAM `0x2000d154` with no IR). Traced: IR 170 = Peps (Fig 14.2 area (5)) + that Grid-tab `Pload` (Fig 14.2 area (7)), so the manual describes both addends but never shows the sum | medium (HMI only) |
 |  | unit / scale | — | 1 W (`4444W` from RAM 44440) | — | medium (HMI only) |
 | Peps_port (IR 211) | name / unit | — | `Peps_port:` LOAD row 2, 1 W (`2222W`) | — | medium (HMI only) |
 | Pgrid_side (IR 212) | name / unit | — | `Pgrid_side:` LOAD row 3, 1 W (`3333W`) | — | medium (HMI only) |
@@ -273,7 +328,7 @@ was 0. Only the Modbus path was tested; the HMI checkbox editor was not.
 |  | gating | — | non-zero only while IR 77 b2 (AC Couple engaged); the engage rules match 12000XP manual §13.2 with the exceptions listed in "Against the 12000XP manual" above | AC coupling engages below start SOC/volt and stops at end (12000XP manual p.43) | medium — **not raised to high**: the gate's behaviour now matches the 12000XP manual, but no document names or displays this value. The 12000XP manual never shows the home-screen block (Fig 14.2), and the HMI shows the number without a label. A high rating would need the 12000XP manual to define an AC-couple power reading, or an HMI label |
 | IR 197-204 | name / unit | — | no Data row reads these slots | — | low (1 W ÷10 transform proven; meaning unknown) |
 | IR 174, 195, 196, 210, 213 | name / unit | — | — | — | low |
-| IR 233-235 | name / unit | — | no row (HMI `Eload_day/all` use computed sources, not these) | — | low — position after `EepsL2N_day` (`0x2000c994`, IR 134) and `EepsL2N_all` (`0x2000c9d2`, IR 137-138) suggests another 0.1 kWh counter; Esmart is a guess |
+| IR 233-235 | name / unit | — | no row (the HMI's `Eload_day/all` table entries have no source and are never drawn; see Load powers) | — | low — position after `EepsL2N_day` (`0x2000c994`, IR 134) and `EepsL2N_all` (`0x2000c9d2`, IR 137-138) suggests another 0.1 kWh counter; Esmart is a guess |
 
 ### Trace evidence
 
@@ -356,8 +411,10 @@ was 0. Only the Modbus path was tested; the HMI checkbox editor was not.
 ### Terminology / discrepancies
 
 - **Two different `Pload` rows.** Data › Grid `Pload` (`0x2000d154`, 0.1 W) has **no
-  input register**; Data › LOAD `Pload` (`0x2000d168`) is **IR 170**. Downstream maps
-  should name IR 170 "Load power (LOAD tab)" and not reuse the Grid-tab definition.
+  input register**: it is the on-grid load, and the home-screen house figure (Fig 14.2
+  area 7). Data › LOAD `Pload` (`0x2000d168`) is **IR 170** = Peps + Grid-tab `Pload`,
+  the total load. Downstream maps should name IR 170 "Load power" (total) and not reuse
+  the Grid-tab definition; the on-grid load alone is IR 170 − IR 24.
 - Signedness of the 1 W power slots is untested (only positive seeds rendered).
   IR 153 is the exception: it is unsigned by construction (inbound magnitude only).
 - **IR 153 naming.** The Modbus PDF stops at IR 152. Other ESPHome projects, and
@@ -383,5 +440,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   readback, HR 179 b11|b13 refusal) and `test_smart_load_controller_and_ir232`
   (Smart Load threshold, PV gate, off-grid bypass, readback and total-output cap).
   Both are factory-only oracles; our firmware does not serve these registers yet.
-- No test yet for IR 170, 174, 193-213, 233-235. (The whole-surface sweep
+- **IR 170, 211, 212 (and IR 16/17/24/27, Grid-tab `Pload`):** `test_load_power_derivation`
+  in [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py)
+  (factory-only oracle: signed bank words → each load value, on-grid and off-grid).
+- No test yet for IR 174, 193-210, 213, 233-235. (The whole-surface sweep
   `test_regsweep.py` stops at IR 159.)

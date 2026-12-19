@@ -56,9 +56,11 @@ Neither value is shown on the overview screen (area 6 shows Pimport/Pexport, see
 
 - Modbus PDF "inverter output power (grid port)" / "AC charging rectified power" vs 12000XP manual "inverted / rectified power" vs HMI `Pinv`/`Prec` — same quantities; the HMI uses the Modbus PDF short names.
 - The HMI shows 0.1 W resolution that the register does not carry.
+- **Source word (traced, factory emulator):** both come from one **signed** safety-CPU bank word (`0x2000ce5c+0x70`, 0.1 W, filtered): positive → Pinv, negative → Prec. They are never both non-zero. The same word feeds the load figures; see [Load powers](IR153_235-beyond-spec.md#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived).
 
 ## Test coverage
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
+- **Load-power derivation (factory oracle):** `test_load_power_derivation` in [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) seeds the signed safety-CPU bank words and checks IR 16 / 17 (Pinv for a positive word, Prec for a negative one) on-grid and off-grid.
 - **IR 16 / IR 17 (Pinv/Prec):** ARM-computed, scaled on serve (T07) — [`test_telemetry.py`](../../../tests/test_telemetry.py) / [`telemetry_contract.py`](../../../tests/telemetry_contract.py) confirm `IR = (uint16_t)(internal_0.1W / 10)`. Host [`test_telemetry.c`](../../../tests/test_telemetry.c).

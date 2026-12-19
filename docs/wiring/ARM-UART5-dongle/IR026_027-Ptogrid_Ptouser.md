@@ -64,10 +64,11 @@ which the manual's figure contradicts (the open Q16 question). The traced field 
 ### Terminology / discrepancies
 
 - **Four vocabularies, one direction each** (18kPV: LCD `Pexport`/`Pimport`, 18kPV manual "grid import/export power"): Modbus PDF `Ptogrid` = HMI `Pexport` = 12000XP manual "inverter → grid"; Modbus PDF `Ptouser` = HMI `Pimport` = 12000XP manual "grid → inverter". Note the name/order inversion: IR 26 (lower number) is **export**, but on the HMI `Pimport` is listed first. `Ptouser` reads as "power to user" (from the grid to the house), i.e. import.
-- The 12000XP manual says export should read 0 on this off-grid inverter; the firmware still computes and serves it.
+- The 12000XP manual says export should read 0 on this off-grid inverter. In the factory emulator IR 26 stayed 0 in every case: IR 27 is the positive part of one **signed** bank word (`0x2000ce5c+0x7c`, 0.1 W, filtered), and a negative word (export) fed neither IR 26 nor anything else. It only lowered the load figure (IR 170). Not verified on hardware. See [Load powers](IR153_235-beyond-spec.md#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived).
 
 ## Test coverage
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
+- **Load-power derivation (factory oracle):** `test_load_power_derivation` in [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) seeds the signed safety-CPU bank words and checks IR 27 (positive grid word) and IR 26 (0 for a negative one) on-grid and off-grid.
 - **IR 26 / IR 27 (Ptogrid/Ptouser):** ARM-computed, scaled on serve (T07) — [`test_telemetry.py`](../../../tests/test_telemetry.py) / [`telemetry_contract.py`](../../../tests/telemetry_contract.py) confirm `IR = (uint16_t)(internal_0.1W / 10)`. Host [`test_telemetry.c`](../../../tests/test_telemetry.c).
