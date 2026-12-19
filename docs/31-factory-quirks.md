@@ -508,7 +508,14 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   That's evidence against the V18 4.1 `kW` formats. The LCD's `Pgen` (fed by IR 123 and
   IR 153, gated by AC couple) uses the same kW format, so those registers share this question.
 - **Evidence:** `sub_08033d4c` (filler, emulated: IR 7 ≡ VP 5002 for all probes);
-  the LCD `14` descriptors, identical across all 8 LCD builds supplied. The ARM
+  the LCD `14` descriptors, identical across all 8 LCD builds supplied.
+  Re-checked 2026-12 on the build with image V12 (`14_…V20_S12KEG4_Display_20250218`
+  plus `32_…V12…Image_20250218`): the same 4.1 `kW` descriptors. The page art prints no
+  power units at all; the unit comes only from the descriptor. Every LCD build supplied
+  (earliest 20241114) is newer than the only App (20240528). The App has no version switch
+  for the scaling: its one LCD read (VP `0x00AA`) is the LCD file-update handshake
+  ([`docs/49`](49-18kpv-dwin-hmi.md)). The manual's W figure probably shows an older LCD
+  build than any we have. The ARM
   compares the battery VP with 51 (a watt-scale animation threshold).
 - **Our firmware:** blocked on a real-unit observation: what does the LCD show next
   to the dongle's IR 7? If the LCD really mis-scales, our firmware can fix it

@@ -38,7 +38,7 @@ differences found along the way.
 | serial driver channel map: 0 = USART1, 1 = USART2, 2 = USART3, 3 = UART4, 4 = UART5 | each UART ISR (IRQ37 `0x08029c18`, IRQ38 `0x08029ca6`, IRQ39 `0x08029b5c`, IRQ52 `0x08029f02`, IRQ53 `0x08029e8a`) feeds its RX byte to `sub_0802872e(channel, byte)` with that channel number |
 | DWIN frames go out on channel 0 = **USART1** | the frame builder `sub_080366f8` ends each frame with `sub_08028816(0, buf, len)` (the channel-indexed send) |
 | frame shape | `5A A5`, length, `0x82` (write VP), VP hi/lo, data (big-endian words), 2-byte CRC from `sub_0801ab42` over the bytes after the length byte (DWIN CRC mode) |
-| one `0x83` (read VP) frame exists | at VP `0x00AA` (`0x0803704a`) *(purpose not traced)* |
+| one `0x83` (read VP) frame exists | at VP `0x00AA` (`0x0803704a`): part of the ARM's **LCD file-update** routine. `sub_08037128` sends file data in 240-byte `0x82` chunks while the state byte `0x20009b3d` is 0 or 2, and the RX parser `sub_0803a152` moves that state from 5 to 6 when VP `0x00AA` reads back 2. Only those two functions touch `0x20009b3d`, so the read is a handshake, not an LCD-version check that changes any VP scaling |
 | DWIN system VPs written | `0x0004`, `0x0010`, `0x0084` (page switch), `0x00D4` *(roles from the DWIN convention, not traced)* |
 
 On the 12000XP USART1 is an unused port ([`ARM-USART1`](wiring/ARM-USART1-open.md)).
@@ -211,7 +211,7 @@ for the 12000XP.
   real-unit check settles it: compare the LCD's Ppv1 with the dongle/app value. See
   [`IR007_009`](wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md).
 - USART1 baud + pins; the hex mode `0x86` display of record times (§1c); the source link
-  of the PV telemetry frame; the role of the `0x83` read of VP `0x00AA`.
+  of the PV telemetry frame.
 - The 18kPV user manual is in `lxp-factory` (`18kpv/EG4-18KPV-12LV-Manual-1.pdf`). Cite it by printed page.
 - Only one 18kPV App (1B) is available. A newer unencrypted App (e.g.
   `FAAB-27xx_20260330_App.hex`) would show which of these differences are
