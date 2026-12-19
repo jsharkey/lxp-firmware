@@ -63,7 +63,7 @@ is a parallel telemetry copy, not the word the IR 126 getter reads.)
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | IR 121 | GenVolt | Generator voltage | V | 0.1 | 1 | yes | very high (HMI `Vgen` 0.1 V + 12000XP manual p.50 + Modbus PDF p.11) | no | very high (name: LCD `Vgen` + 18kPV manual v2.4.2 p.76 Data › Grid figure `Vgen` + Modbus PDF); medium (unit: LCD 0.1 V only; the figure shows no value) | HMI trace | yes (area 6, generator V (generator branch)) | no |
 | IR 122 | GenFreq | Generator frequency | Hz | 0.01 | 2 (HMI shows 1) | yes | very high (HMI `Fgen` + 12000XP manual p.50 + Modbus PDF p.11; 0.01 Hz proven through the HMI's ÷10) | no | very high (name: LCD `Fgen` + 18kPV manual v2.4.2 p.76 Data › Grid figure `Fgen` + Modbus PDF); medium (unit: LCD 0.01 Hz only; the figure shows no value) | HMI trace | yes (area 6, generator Hz (generator branch)) | no |
-| IR 123 | GenPower | (Modbus PDF: generator power) — uptime seconds counter on 12000XP | s | 1 | 0 | no | conflict (meaning: a seconds counter, not the Modbus PDF's generator power; no screen shows it) | no | **conflict** (unit: LCD renders the gated copy as `kW` 1 dp, unproven pending a real unit, see 18kPV); medium (name: LCD `Pgen` reads a gated copy of the same RAM + Modbus PDF; 18kPV manual silent) | firmware trace | no | yes (`Pgen` W, VP `5056`, while AC couple is enabled) |
+| IR 123 | GenPower | (Modbus PDF: generator power) — uptime seconds counter on 12000XP | s | 1 | 0 | no | conflict (meaning: a seconds counter, not the Modbus PDF's generator power, in every mode: emulated with grid, generator input and AC couple active; the 12000XP's generator power is IR 27 while IR 77 bit 0 = 1; no screen shows IR 123) | no | medium (name: LCD `Pgen` + Modbus PDF; unit: 1 W, the LCD's home grid-block power VP `503A` carries IR 123's value while the AC input is a generator, and that field renders whole `W` on the [panel photo](provenance.md#18kpv-panel-photo). The 18kPV manual is silent on a generator reading, so LCD only. Was conflict on the unit) | firmware trace | no | yes (grid-block W, VP `503A`, while the AC input is a generator; `Pgen` W, VP `5056`, while AC couple is enabled) |
 | IR 124 | Egen_day | (Modbus PDF: daily generator energy) — two status bytes on 12000XP | — | — | — | no | conflict (meaning: two status bytes) | no | medium (firmware trace, emulated: u16 `0x200084ee` is the day word of the 18kPV's Pgen integrator in `sub_0800e0e4`, 0.1 kWh steps; + Modbus PDF. VP `5057` not displayed by any LCD build; 18kPV manual silent. Was low) | firmware trace | no | no |
 | IR 125 | Egen_all L | (Modbus PDF: total generator energy low) — ARM health word `d890` bits 0-15 | bitfield | — | — | no | conflict (meaning: health word) | no | medium (u32 `0x20008598`, the lifetime word of the same Pgen integrator; + Modbus PDF. VPs `5058`/`5059` not displayed. Was low) | firmware trace | no | no |
 | IR 126 | Egen_all H | (Modbus PDF: total generator energy high) — `d890` bits 16-31; bit 8 = AC-First window active | bitfield | — | — | no | conflict (meaning: health word; bit 8: medium, black-box + firmware) | no | medium (as IR 125) | firmware trace | no | no |
@@ -85,6 +85,13 @@ is a parallel telemetry copy, not the word the IR 126 getter reads.)
 - **Modbus end:** IR getter `sub_0801deec` cases at `0x0801e9b8…0x0801e9f4`: 121 = `[0x2000ce5c+0x28]` (`0x2000ce84`, same word as IR 13); 122 = `[+0x62]` (`0x2000cebe`); 123 = `[0x2000d6f0+0x1a]`; 124 = `db49<<8 | db51`; 125 = `u32 [0x2000d890]` truncated to 16 bits; 126 = `[0x2000d890] >> 16`.
 - **HMI end:** Grid-tab rows `Vgen:` ← `0x2000ce84` raw (fmt 0), `Fgen:` ← `0x2000cebe` ÷10 (fmt 10). Overview `sub_0800b51c` generator branch (IR 77 bit 0 set) prints `+0x28` / `(+0x62 + 5)/10`.
 - **Render check** (seeds injected at draw entry): `ce84=2378`, `cebe=5987` → `Vgen: 237.8V`, `Fgen: 59.8Hz`; overview with `d0e6=1` → generator icon, `59.9Hz`, `237.8V`.
+
+- **IR 123 is the same counter in every mode (emulated getter, 2026-12).** `sub_0801deec(123)` was called with
+  `0x2000d70a` seeded to 0x1111 and 0x2222 under four states: default; AC input = generator (`d0e6` = 0x21);
+  AC Couple active (`d0e6` = 0x24, IR 153 = 5555); generator with import power seeded. IR 123 returned the seeded
+  counter every time, and the getter reads no mode byte (`reg_ram_trace.py`: `reads=[0x2000d70a]`). So on the
+  12000XP there is no mode in which IR 123 becomes generator power. The generator's power comes out through
+  **IR 27** (Ptouser), which the overview prints in its generator branch (IR 77 bit 0 = 1).
 
 ### 18kPV
 
@@ -120,13 +127,27 @@ is a parallel telemetry copy, not the word the IR 126 getter reads.)
   input, and IR 114 adds it on generator input or while AC coupling is engaged (static trace, [IR 153-235 › Load power on the 18kPV](IR153_235-beyond-spec.md#load-power-on-the-18kpv-ir-170-ir-114--static-trace)).
   The RAM has no constant-base writer (`tools/ramxref.py`), like the PV powers just after
   it (`0x20009860`), which arrive in a received telemetry frame.
-- **IR 123 rating:** the meaning (generator / GEN-port power) has the LCD `Pgen` label and the
-  Modbus PDF, but the 18kPV manual has no Data pages and its home-screen figure (p.30) shows no
-  generator value → medium for the name. The **unit** is the open power-scale question of
-  [`docs/31` Q16](../../31-factory-quirks.md): the register and the VP carry the same number,
-  1 W per the Modbus PDF, but the LCD formats it as `kW` with one decimal. So it is rated
-  conflict until a real unit shows `Pgen`.
-  A photo of a physical unit (2026-12, [provenance.md](provenance.md#18kpv-panel-photo)) settled the same question for the other home power fields (whole `W`, IR 7-11, 24, 26/27), but `Pgen` isn't on it (its spot reads `Notice`), so this unit stays open.
+- **IR 123 rating: medium** (was conflict on the unit). The meaning (generator / GEN-port power) has the LCD
+  `Pgen` label and the Modbus PDF, but the 18kPV manual has no Data pages, and neither its home-screen figure
+  (p.30) nor its home-screen text (p.47; v2.4.2 and v2.1 say the same) mentions a generator reading:
+  medium for the name. The **unit** was the open `Pgen` case of [`docs/31` Q16](../../31-factory-quirks.md).
+  The generator-mode home page settles it (next bullet): 1 W, rated on the LCD alone, so medium too.
+- **The home page in generator mode (emulated, 2026-12).** The shadow filler `sub_08033d4c` was run with the
+  grid and generator RAM seeded (`0x200099ee` = 2376, `0x20009a02` = 4999, `0x200099f0` = 2401,
+  `0x20009a04` = 6002, `0x20009858` = 54321) and the AC-input byte `0x20009b25` (IR 77 bit 0) set to 0, then 1:
+
+  | AC input | grid icon `5031` | grid V `5034` | grid Hz `5035` | grid-block W `503A` | `Pgen` `5056` |
+  |---|---|---|---|---|---|
+  | grid (0) | 0 (pylon) | 2376 | 4999 | Ptogrid + Ptouser | 0, or IR 123 while AC couple is enabled |
+  | generator (1) | 1 (generator) | 0 | 0 | **5432 = IR 123** | as above |
+
+  So with a generator on the GEN port the 18kPV home page swaps the pylon for the generator icon, blanks the
+  grid voltage and frequency (it doesn't show IR 121/122 in their place), and prints the generator power in the
+  grid block's power field. That field is VP `503A`, the one the [panel photo](provenance.md#18kpv-panel-photo)
+  shows as `10527W`: whole watts, no decimal. IR 123 carries the same number (RAM ÷ 10), so it is 1 W. The
+  `Pgen` VP `5056` (the AC-couple case) isn't on the photo, but it carries the same number again (IR 153), so
+  the register unit no longer depends on how that field renders. Script: seed and call as
+  `tools/dwin_vp_trace.py`'s `run()` does.
 - **IR 124-126 are the generator energy, as the Modbus PDF says** (2026-12; **corrects** the earlier "generator energy is not supported" note). The words sit inside the grid-import block `0x200084ec`, but they belong to a separate integrator that shares the block. The energy routine `sub_0800e0e4` (`0x0800e424`-`0x0800e4ba`) adds Pgen (`0x20009858`, IR 123's RAM) into the accumulator `+0xa8`. Each 0.1 kWh step increments u16 `+0x02` (IR 124) and u32 `+0xac` (IR 125/126). It integrates only while the AC input is a generator (`0x20009b25` = 1, IR 77 bit 0) **or** `0x200098dc` bit 6 (AC coupling engaged) or bit 7 is set, and only while Pgen is above 100 W. Emulated: one call with the accumulator one tick short of the step moves IR 124 and IR 125 by 1 for Pgen = 500 W under each of the three gates. It doesn't move them with every gate clear, or at 90 W. The table is in [IR 28-59 › How the 18kPV counters accumulate](IR028_059-energy-counters.md#how-the-18kpv-counters-accumulate-static-trace--emulated-2026-12). No LCD build shows them, and the 18kPV manual doesn't mention a generator energy, so the rating is **medium** (firmware + Modbus PDF).
   So on the 18kPV the GEN-port energy is counted in **both** cases that route power through the GEN port: a generator, and AC coupling. A downstream load energy can use it (or IR 171-173, the inverter's own load energy) rather than integrating IR 123 itself.
 - **12000XP difference:** on the 12000XP the same registers carry a counter and health words.

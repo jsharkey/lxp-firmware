@@ -492,7 +492,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   newer 18kPV App first: it may add the feature.
 - **Status:** confirmed on App 1B (static + dynamic); to decide.
 
-## Q16 — 18kPV LCD formats power VPs as kW·0.1 while the ARM sends watts (resolved by a photo of a physical unit; `Pgen` still open)
+## Q16 — 18kPV LCD formats power VPs as kW·0.1 while the ARM sends watts (resolved by a photo of a physical unit, and for `Pgen` by the generator-mode home page)
 
 - **Area:** 18kPV ARM → DWIN LCD (USART1) ([`IR007_009`](wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md#18kpv), [`docs/49`](49-18kpv-dwin-hmi.md))
 - **Observed:** the ARM fills PV/battery/load power VPs (`5002`, `5003`, `5021`,
@@ -525,9 +525,12 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   10,527 W + battery 19 W, within about 2 % loss. Details in
   [provenance.md](wiring/ARM-UART5-dongle/provenance.md#18kpv-panel-photo).
 - **Our firmware:** nothing to fix for these fields: send the same `÷ 10` watts.
-- **Status:** resolved for IR 7-11, 24, 26/27 (photo). **Still open for `Pgen`** (VP `5056`,
-  IR 123 / IR 153): the photo doesn't show it (its spot reads `Notice`), so its format is
-  unconfirmed. By analogy it is probably whole W too, but that's not proven.
+- **Status:** resolved for IR 7-11, 24, 26/27 (photo). **Resolved for IR 123 / IR 153 too (2026-12,
+  emulated):** with the AC input set to a generator (IR 77 bit 0), the home page prints IR 123's value in
+  the grid-block power field `503A`, the field the photo shows as whole `W`; IR 153 is the same number.
+  So both registers are 1 W. The `Pgen` field itself (VP `5056`, shown only while AC couple is enabled) is
+  still unseen on a real panel. It is blank on the photo, where AC couple is off; the `Notice` just above it
+  is the status icon (VP `5010`), not `Pgen`. See [IR 121-126](wiring/ARM-UART5-dongle/IR121_126-generator.md#18kpv).
 
 ## Q17 — 18kPV HR 66/74/82 are 0.1 kW, not the PDF's % (resolved, model difference)
 

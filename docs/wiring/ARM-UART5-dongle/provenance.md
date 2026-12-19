@@ -33,9 +33,13 @@ whole `W`, no decimal, which also happens to match the Modbus PDF. Cite it as "1
 | battery | `0%`, `0.0V`, `19W` | `5012`, `5013`, `5018` | IR 5, IR 4, IR 10/11 |
 | grid | `59.99Hz`, `253.4V`, `10527W` | `5035`, `5034`, `503A` | IR 15, IR 12, IR 26/27 |
 | UPS | `0W`, `252.9V`, `59.99Hz` | `505F`, `505B`, `505E` | IR 24, IR 20, IR 23 |
-| house | `0W` | `504D` | IR 16 or IR 26/27 (selector, not settled) |
+| house | `0W` | `504D` | IR 114 (settled later by emulation, see [IR 68-139](IR068_139-reserved-gaps.md)) |
+| status | `Notice` with a red dot | `5010` | IR 60-63 (the fault and warning words) |
 
-`Pgen` (VP `5056`, IR 123/153) isn't on the photo: its spot shows `Notice`.
+`Pgen` (VP `5056` @392,117, IR 123/153, just below `Notice`) is blank: AC couple is off on this unit, so the
+filler writes 0 there. Earlier notes said `Pgen`'s spot showed `Notice`; that was the status icon (VP `5010` @416,70).
+The generator power's unit was later settled without it: in generator mode the grid-block field `503A` above carries
+IR 123 ([IR 121-126](IR121_126-generator.md#18kpv)).
 
 ### Older 18kPV manual revisions
 
@@ -169,8 +173,16 @@ test disagrees. Every override is listed here:
 |---|---|---|---|
 | IR 153 Paccouple | high (provisional) | medium | publish the AC-couple power, pending a real-unit test with an AC-coupled inverter |
 | IR 233 Eaccouple_day, IR 234-235 Eaccouple_all | high (provisional) | medium | publish the AC-couple energy, which a downstream load-energy sum subtracts; pending a real-unit test |
-| IR 170 Pload (LOAD), **12000XP** | low | medium | downstream derives load power from the same equation's published terms (`Peps + max(0, Pinv − Prec + Ptouser − Ptogrid − Paccouple)`), so the power and the energy counter sum agree term for term |
+| IR 170 Pload (LOAD), **12000XP** | low | medium | **never publish on the 12000XP** (owner decision, 2026-12): it is easily confused with the home-screen house figure, which is a different value (the Grid-tab `Pload`, no register). Downstream derives load power from the same equation's published terms (`Peps + max(0, Pinv − Prec + Ptouser − Ptogrid − Paccouple)`), so the power and the energy counter sum agree term for term |
 | IR 170 Pload, **18kPV** | high | low | publish IR 170 directly (owner decision, 2026-12). The 18kPV integrates IR 170 into its own Consumption energy IR 171-173 (high on evidence, LCD home `Consumption`), so the power and that energy agree. Accepted knowing it differs from the LCD's power figures (IR 114 + IR 24), exactly except while AC couple is enabled ([IR 153-235](IR153_235-beyond-spec.md#does-ir-170-match-what-the-lcd-draws-emulated-2026-12)). The equation is proven by emulation; the evidence-alone rating is low because no LCD field shows IR 170 and no manual defines it |
+
+Home-column overrides ([the home columns](#the-home-columns-12000xp-home-18kpv-home)), owner decisions 2026-12:
+
+| field | model | home | evidence alone | reason |
+|---|---|---|---|---|
+| IR 16 Pinv, IR 17 Prec | both | no | yes (flow arrows only) | never on home |
+| IR 0 State | 18kPV | yes | no | downstream shows it as the status LED colour |
+| IR 78, IR 80 | both | no | no (18kPV: only `trace18k.py` "follows" leads) | confirm they're not on home |
 
 ### Real-unit monitoring log
 
@@ -247,13 +259,17 @@ confidence columns to decide whether to publish it at all.
   the register is served from. Also counted as `yes`:
   - fields drawn only in one branch of the page (the generator branch of 12000XP area 6, the
     AC-couple block);
-  - fields the 18kPV sums into one home figure (`PV Energy` = the three PV inputs).
-- **`no`**: not on the home page. A read that only picks an arrow animation (e.g. the
-  12000XP's flow arrows test IR 16, 17 and 153 against 50.1 W) doesn't count, nor does a
-  term of a value the firmware computes and shows under another register (the 18kPV house
-  figure is IR 114, not IR 16).
+  - fields the 18kPV sums into one home figure (`PV Energy` = the three PV inputs);
+  - fields that only pick a **flow-arrow animation** or an icon (owner decision, 2026-12). The
+    12000XP's arrows test IR 16, 17, 26, 27 and 153 against 50.1 W; the 18kPV's inverter arrow
+    VP `5045` follows IR 16/17, and its VP `50AA` follows IR 77 bit 1.
+- **`no`**: not on the home page. A term of a value the firmware computes and shows under
+  another register doesn't count (the 18kPV house figure is IR 114, not IR 16).
 - **`—`**: holding registers, which aren't assessed. The home page shows telemetry; the
   clock in its header is the RTC behind HR 12-14.
+- **User overrides** are written `yes (user override: <reason>; evidence alone: <yes/no …>)`
+  or the same with `no`, like a rating override ([User overrides](#user-overrides)). The leading
+  `yes`/`no` is what a downstream map uses.
 
 ### 12000XP overview (ceaa-07xx): how it was traced
 
@@ -268,7 +284,7 @@ Emulated (`tools/factory_hmi.py` boot to the overview, a read-watch on every IR 
 | 3 | header: `Error:NN` if a fault is active, else `Warning:NN` if a warning is active, else the state text | IR 60/61 (`0x2000d17c`), IR 62/63 (`0x2000d180`), IR 0 (`0x2000d184`) | `0x0800b77a` |
 | 4 | battery W, %, V | IR 10 / 11 (by direction), IR 5 low byte (SOC), IR 4 | `sub_0800af68` |
 | 5 | EPS W, V, Hz | IR 24, 20, 23 | `sub_0800b350` |
-| 6 | grid or generator: icon, Hz, V, W | IR 77 bit 0 (icon); grid branch IR 15, 12; generator branch IR 122, 121 (= IR 13's RAM); IR 26 / 27 (by direction) | `sub_0800b51c` |
+| 6 | grid or generator: icon, Hz, V, W, flow arrows | IR 77 bit 0 (icon); grid branch IR 15, 12; generator branch IR 122, 121 (= IR 13's RAM); IR 26 / 27 (by direction; in the generator branch IR 27 is the generator's power); arrows from IR 26, 27, 16, 17, 153 (IR 16/17 overridden to `no`) | `sub_0800b51c` |
 | 7 | house (on-grid load) W | — (the Grid-tab `Pload`, which no register serves; see [IR 153-235](IR153_235-beyond-spec.md)) | `sub_0800b46c` |
 | AC-couple block | W, only while IR 77 bit 2 is set | IR 153, IR 77 bit 2 | `sub_0800bb04` |
 
@@ -285,7 +301,9 @@ can't pair (gated copies and icons). The per-register `### 18kPV` sections give 
 |---|---|---|
 | PV | 3 lines, V and W | IR 1-3 (`5000`, `5001`, `500F`), IR 7-9 (`5002`, `5003`, `5021`) |
 | battery | %, V, W; SOC icon | IR 5 low byte (`5012`, icon `5015`), IR 4 (`5013`), IR 10 / 11 (`5018`) |
-| grid | icon, Hz, V, W | IR 77 bit 0 (icon `5031`), IR 15 (`5035`), IR 12 (`5034`), IR 26 / 27 (`503A`) |
+| grid | icon, Hz, V, W, arrow | IR 77 bit 0 (icon `5031`), IR 15 (`5035`), IR 12 (`5034`), IR 26 / 27 (`503A` = their sum, arrow `503B` by direction). **Generator mode** (IR 77 bit 0 = 1): generator icon, V and Hz blank, `503A` = IR 123 ([IR 121-126](IR121_126-generator.md#18kpv)) |
+| inverter | flow arrow | `5045` from IR 16 / 17 (overridden to `no`) |
+| AC couple | icon, animation | IR 77 bit 2 (icon `505A`, the same setting bit), IR 77 bit 1 (animation `50AA`) |
 | UPS | W, V, Hz | IR 24 (`505F`), IR 20 (`505B`), IR 23 (`505E`) |
 | house | W | IR 114 (`504D`) |
 | `Pgen` | W, while AC couple is enabled | IR 123 / IR 153 (`5056`) |
@@ -293,10 +311,12 @@ can't pair (gated copies and icons). The per-register `### 18kPV` sections give 
 | parallel box | `Pnum`, `Role`, `Phase` | IR 113 bits 8-15, 0-1, 2-3 |
 | energy, right side | `PV Energy`, `Charge Energy`, `Export`, `Consumption`, each `Today` / `Total` | IR 28-30 / 40-45 (summed into `500C` / `500D`), IR 33 / 50-51, IR 36 / 56-57, IR 171 / 172-173 |
 
-The 18kPV home page doesn't show IR 0 (the state number is on Data › Other only). The icon VPs
+The 18kPV home page doesn't show IR 0 (the state number is on Data › Other only; seeding it doesn't move
+arrow `5045`, though the filler reads it there). It is marked `yes` by override: downstream shows it as the
+status LED colour. The icon VPs
 `50AC`-`50B2` next to the PV lines, VP `50B0` and the header VPs `50B7`/`50B8` aren't written by the
 `0x5000` filler, and no input register is proven to feed them. `trace18k.py` lists IR 78 and IR 80 as
-"follows" leads for `50AC` and `5015`. A lead isn't proof, so both are `no`.
+"follows" leads for `50AC` and `5015`. A lead isn't proof, so both are `no`, now also by override.
 
 ## Section format (in each `IR*`/`HR*` file)
 
