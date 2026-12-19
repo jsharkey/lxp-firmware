@@ -785,6 +785,52 @@ FAC_CALENDAR     = 0x2000d850
 FAC_RTC_PRESCALE = 0x2000dba7
 
 
+# --- Energy counters: which power each one integrates, and in which modes -----
+# sub_08036274 (called twice a second) adds power-block slot / 2 (0.1 W) into a
+# u32 fraction in the energy struct 0x2000c95c and, at >= 3,600,001, steps the
+# daily u16 and cumulative u32 counters by one 0.1 kWh and subtracts 3,600,000.
+# Each counter only runs in some primary modes (bank byte 0x2000ce5c). Docs:
+# IR028_059-energy-counters.md "How the counters accumulate", and IR153_235 (IR 233-235).
+_ENERGY = (  # name, power slot (+0x2000d0e4), fraction, daily, total (+0x2000c95c), modes
+    ("Erec IR 32/48", 0x3c, 0xbe, 0x30, 0x66, {0x10}),
+    ("Einv IR 31/46", 0x30, 0xc6, 0x34, 0x6e, {0x04, 0x10}),
+    ("Etouser IR 37/58", 0x34, 0xb6, 0x2c, 0x5e, {0x04, 0x10, 0x11, 0x19}),
+    ("Etogrid IR 36/56", 0x38, 0xba, 0x2e, 0x62, {0x04, 0x10, 0x11, 0x19}),
+    ("Eeps IR 35/54", 0x60, 0xb2, 0x2a, 0x5a, {0x40, 0x80}),
+    ("EepsL1N IR 133/135", 0x64, 0xca, 0x36, 0x72, {0x40, 0x80}),
+    ("EepsL2N IR 134/137", 0x68, 0xce, 0x38, 0x76, {0x40, 0x80}),
+    ("Echg IR 33/50", 0x24, 0xa2, 0x22, 0x4a, {0x08, 0x10, 0x19, 0x40}),
+    ("Edischg IR 34/52", 0x20, 0xa6, 0x24, 0x4e, {0x08, 0x10, 0x19, 0x40}),
+    ("Eaccouple IR 233/234", 0x7c, 0xd2, 0x3a, 0x7a, {0x04, 0x10, 0x11, 0x19, 0x40}),
+)
+
+
+def test_energy_counter_integrands_and_mode_gates():
+    """Every slot holds 2 kW and every fraction sits one call short of the step:
+    one call of the routine must step exactly the counters whose mode gate is open."""
+    sim = _factory()
+    rd = lambda a, n: int.from_bytes(sim.uc.mem_read(a, n), "little")
+    wr = lambda a, v, n: sim.uc.mem_write(a, v.to_bytes(n, "little"))
+    E, P, P_W = 0x2000c95c, 0x2000d0e4, 20000           # 2 kW in 0.1 W
+    bad = []
+    for mode in (0x02, 0x04, 0x08, 0x10, 0x11, 0x19, 0x20, 0x40, 0x80):
+        wr(0x2000ce5c, mode, 1)
+        for _, slot, frac, day, tot, _m in _ENERGY:
+            wr(P + slot, P_W, 4)
+            wr(E + frac, 3_600_001 - P_W // 2, 4)
+            wr(E + day, 100, 2)
+            wr(E + tot, 1000, 4)
+        sim.call(0x08036274)
+        for name, slot, frac, day, tot, modes in _ENERGY:
+            want = 1 if mode in modes else 0
+            got = (rd(E + day, 2) - 100, rd(E + tot, 4) - 1000)
+            f_want = 1 if want else 3_600_001 - P_W // 2   # stepped, or untouched
+            if got != (want, want) or rd(E + frac, 4) != f_want:
+                bad.append("mode 0x%02x %s: day/total +%s, fraction %d (want +%d, %d)"
+                           % (mode, name, got, rd(E + frac, 4), want, f_want))
+    assert not bad, "; ".join(bad)
+
+
 def _factory_rtc():
     """A factory sim with its RTC registered; SKIPs if this image's clock does
     not behave as ceaa-07xx (e.g. the 05-series reference/ceaa-07xx_vE_260214.bin, whose RTC

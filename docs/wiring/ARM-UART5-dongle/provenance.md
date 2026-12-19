@@ -126,6 +126,25 @@ traced on neither takes `firmware trace` / `black-box test` /
 A real-unit observation (the field read off a real unit's display, against the
 dongle) counts as a second rating signal, alongside the manual. Name it as such.
 
+### User overrides
+
+The repo owner can set a 12000XP rating by decision, where the evidence doesn't reach
+it yet. Two uses so far:
+- **Provisional boost:** publish a field downstream ahead of a real-unit test.
+- **Demotion:** retire a field downstream because a derived value replaces it.
+
+An override is written as
+`<rating> (user override[, provisional]: <reason>; evidence alone: <evidence rating> (<why>))`,
+so the evidence-based rating stays visible. An override never makes a row **traced**:
+traced still needs the HMI/LCD trace. A provisional boost is undone if a real-unit
+test disagrees. Every override is listed here:
+
+| field | rating | evidence alone | reason |
+|---|---|---|---|
+| IR 153 Paccouple | high (provisional) | medium | publish the AC-couple power, pending a real-unit test with an AC-coupled inverter |
+| IR 233 Eaccouple_day, IR 234-235 Eaccouple_all | high (provisional) | medium | publish the AC-couple energy, which a downstream load-energy sum subtracts; pending a real-unit test |
+| IR 170 Pload (LOAD) | low | medium | downstream derives load power from the same equation's published terms (`Peps + max(0, Pinv − Prec + Ptouser − Ptogrid − Paccouple)`), so the power and the energy counter sum agree term for term |
+
 A field is **traced** when the HMI/LCD attribute is backed by a firmware trace
 (register RAM ⇄ rendered field) **and** its rating is *high* or *very high*.
 Everything else is untraced, and its metadata comes from the Modbus PDF. When a row's attributes

@@ -26,6 +26,41 @@ word+byte-swapped encoding ([index](registers.md)).
 > cumulative counters can be cleared via `HR 11` ResetSetting.EnergyRecordClr
 > ([`HR011-ResetSetting`](HR011-ResetSetting.md)).
 
+## How the counters accumulate
+
+The energy routine `sub_08036274` builds every counter but PV. For each counter it adds the
+matching power-block slot (`0x2000d0e4+off`, 0.1 W, the value the power register
+serves ÷10) **halved** into a u32 fraction in the energy struct. When the fraction
+reaches 3,600,001 it steps the daily u16 and the cumulative u32 by one (0.1 kWh) and
+subtracts 3,600,000. 3,600,000 × 0.1 W·s = 0.1 kWh, so each call adds half a
+second of energy: the routine must run twice a second. That rate follows from the
+units; the caller's timer isn't traced.
+
+Each counter only runs while the safety CPU's primary mode byte (`0x2000ce5c+0`, the
+mode before the IR 0 merge) is in its list. Below mode 3 nothing counts.
+
+| counter (daily / total) | integrates (power register) | slot | fraction | counts in modes |
+|---|---|---|---|---|
+| Einv IR 31 / 46-47 | Pinv IR 16 | `+0x30` | `+0xc6` | `0x04`, `0x10` |
+| Erec IR 32 / 48-49 | Prec IR 17 | `+0x3c` | `+0xbe` | `0x10` only |
+| Etouser IR 37 / 58-59 | Ptouser IR 27 | `+0x34` | `+0xb6` | `0x04`, `0x10`, `0x11`, `0x19` |
+| Etogrid IR 36 / 56-57 | Ptogrid IR 26 | `+0x38` | `+0xba` | `0x04`, `0x10`, `0x11`, `0x19` |
+| Eeps IR 35 / 54-55 | Peps IR 24 | `+0x60` | `+0xb2` | `0x40`, `0x80` (off-grid) |
+| EepsL1N IR 133 / 135-136 | EPS L1-N power (`d148`) | `+0x64` | `+0xca` | `0x40`, `0x80` |
+| EepsL2N IR 134 / 137-138 | EPS L2-N power (`d14c`) | `+0x68` | `+0xce` | `0x40`, `0x80` |
+| Echg IR 33 / 50-51 | battery charge power (`d108`) | `+0x24` | `+0xa2` | `0x08`, `0x10`, `0x19`, `0x40` |
+| Edischg IR 34 / 52-53 | battery discharge power (`d104`) | `+0x20` | `+0xa6` | `0x08`, `0x10`, `0x19`, `0x40` |
+| Eaccouple IR 233 / 234-235 | Paccouple IR 153 (`d160`) | `+0x7c` | `+0xd2` | `0x04`, `0x10`, `0x11`, `0x19`, `0x40` |
+
+The PV counters (IR 28/29, 40-43) are built elsewhere (`sub_08036538`) and aren't listed.
+
+Consequences:
+- **No counter runs in mode `0x20` (AC charge)**, not even Erec.
+- **The gates differ per term.** For example, in `0x19` import counts but rectifier energy does not. A sum of counters, such as a downstream load energy (see [IR 153-235 › Load powers](IR153_235-beyond-spec.md#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived)), can therefore drift from the integral of the live power in those modes.
+- **Not traced:** which physical states map to which primary-mode codes.
+
+Verified by `test_energy_counter_integrands_and_mode_gates` (all ten counters × nine modes, one call each).
+
 ## Provenance & confidence
 
 > Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
@@ -191,6 +226,7 @@ so they are not used as per-input evidence. The charge and export ones are the D
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
+- **All counters (integrand slot, 0.1 kWh step, mode gates):** `test_energy_counter_integrands_and_mode_gates` in [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) (factory-only oracle, calls `sub_08036274` directly).
 - **IR 30 / 44 / 45 (EPV3 day/all):** [`test_variant.c`](../../../tests/test_variant.c) asserts these PV3 energy slots are gated off on the 12000XP.
 - **Epv1 day/all (IR 28 / 40 / 41, T07):** the accumulator is driven and read back by [`test_energy.py`](../../../tests/test_energy.py) / host [`test_energy.c`](../../../tests/test_energy.c) ([`energy_contract.py`](../../../tests/energy_contract.py)): IR 28 (Epv1_day) and IR 40/41 (Epv1_all, u32 split) accumulate per tick gated on a running state, and the **midnight daily reset** zeroes IR 28 while IR 40/41 persist (the shared rollover spec, docs/37).
 - **All ten channels — publish mapping + 32-bit carry (T27):** host [`test_energy.c`](../../../tests/test_energy.c) drives all `ENERGY_NCH = 10` channels and asserts each maps to its own daily register (IR 28+ch) and its own 32-bit L/H cumulative pair (IR 40+2·ch / 41+2·ch) with the high word carried past `0xFFFF`, distinct value per channel (a swapped index is caught), and that undriven channels stay 0 (no cross-channel leakage in the per-tick accumulation loop). This covers IR 29, 31-37 (daily) and IR 42-43, 46-59 (cumulative) beyond the Epv1 channel-0 arithmetic parity above. (IR 30/44/45 EPV3 are variant-gated, above.)

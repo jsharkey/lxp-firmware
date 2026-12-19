@@ -9,7 +9,7 @@
 
 | reg | name | unit | note |
 |---|---|---|---|
-| IR 153 | *ACCouplePower* | 1 W | **AC-couple power**: power flowing *into* the inverter through the Smart Load port while AC Couple is on; 0 otherwise. Shown on the home screen's AC-couple block, no Data row ([below](#ir-153--ac-couple-power)) |
+| IR 153 | *Paccouple* | 1 W | **AC-couple power**: power flowing *into* the inverter through the Smart Load port while AC Couple is on; 0 otherwise. Shown on the home screen's AC-couple block, no Data row ([below](#ir-153--ac-couple-power)) |
 | IR 170 | **Pload** (LOAD tab) | 1 W | **total load** = Peps (IR 24) + the Grid-tab `Pload` (which has no IR); see [Load powers](#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived) |
 | IR 174 | *status bits `0x2000d0e8`* | bits | bit 15 set at boot, bit 8 = `0x2000d890` bit 18; meaning not established |
 | IR 193 | **VgridL1N** | 0.1 V | split-phase grid L1-N voltage |
@@ -21,8 +21,8 @@
 | IR 212 | **Pgrid_side** (LOAD tab) | 1 W | max(0, Grid-tab `Pload` − Peps_port − Psmart) |
 | IR 213 | *`0x2000c06e`* | raw | meaning not established |
 | IR 232 | **Psmart** (LOAD tab) | 1 W | smart-load-port power |
-| IR 233 | *energy-day slot `0x2000c996`* | 0.1 kWh? | next to the daily energy counters; Esmart_day is a guess |
-| IR 234-235 | *energy-total slot `0x2000c9d6`* L/H | 0.1 kWh? | 32-bit, next to the total energy counters; Esmart_all is a guess |
+| IR 233 | *Eaccouple_day* | 0.1 kWh | **AC-couple energy today**: the inverter's own integral of IR 153 ([how the counters accumulate](IR028_059-energy-counters.md#how-the-counters-accumulate)) |
+| IR 234-235 | *Eaccouple_all* L/H | 0.1 kWh | **AC-couple energy total**, 32-bit, same integral |
 
 All other IR 154-235 read a constant 0 (`reads=[]`). That includes **IR 171/172**
 (the Modbus PDF's `Eload_day` / `Eload_all`): the 12000XP computes no load energy at all
@@ -240,7 +240,7 @@ hardware:
 | bank word | positive part feeds | negative part feeds |
 |---|---|---|
 | `+0x70` inverter AC power | Pinv (IR 16) | Prec (IR 17) |
-| `+0x7c` grid power | Ptouser, grid import (IR 27) | nothing. Ptogrid (IR 26) stayed 0 in every case, as the 12000XP manual expects ("should be 0 … off-grid inverter", p.50 Fig 14.9) |
+| `+0x7c` grid power | Ptouser, grid import (IR 27) | nothing seen. Ptogrid (IR 26, slot `0x2000d11c`, which IR 36/56-57 integrate) has an unidentified writer and stayed 0 in every case, as the 12000XP manual expects ("should be 0 … off-grid inverter", p.50 Fig 14.9) |
 | `+0x64` EPS-port power | Peps_port (IR 211). **Off-grid** also Peps (IR 24) | — |
 
 Derived values:
@@ -273,7 +273,18 @@ words re-seeded every control pass:
 - IR 171/172 (`Eload_day` / `Eload_all` in the Modbus PDF) read a constant 0.
 - The Data filler table has `Eload_day` / `Eload_all` entries (`0x20001bb0`, `0x20001bc0`) with no RAM source, and no page draws them. Data › Grid p2 shows exactly the rows of Fig 14.9 page 2: Eexport, Eimport, Einv and Erec, day and total.
 
-A downstream load-energy figure has to be integrated from IR 170.
+A downstream load-energy figure has to be built by hand. Every term of the load
+equation has its own firmware energy counter, so the cleanest form is
+
+`Eload = Einv − Erec + Etouser − Etogrid + Eeps − Eaccouple`
+
+using the `_day` set (IR 31, 32, 37, 36, 35, 233) or the `_all` set (IR 46/47, 48/49,
+58/59, 56/57, 54/55, 234/235). The inverter builds those counters from its internal 0.1 W values (twice a second, by
+the units), on its own clock. Two limits:
+- The counters only add up in certain modes, which differ per term ([how the counters accumulate](IR028_059-energy-counters.md#how-the-counters-accumulate)), so the sum can drift from the live load in modes like `0x19`.
+- Each counter steps in 0.1 kWh.
+
+The matching load power is `Peps + max(0, Pinv − Prec + Ptouser − Ptogrid − Paccouple)`.
 
 **Probe method.**
 - **One word at a time:** each bank word in `+0x64…+0x98` was set to 1000 W alone, with the others 0, on-grid and off-grid. 250 control passes each.
@@ -292,8 +303,8 @@ A downstream load-energy figure has to be integrated from IR 170.
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR 153 | ACCouplePower | AC-couple power (into the Smart Load port, AC Couple active) | W | 1 | 0 | no | medium (HMI home-screen AC-couple block, unlabelled, + 12000XP manual p.43 feature description; no document names the value) | no | **conflict** (unit: LCD renders the VP as `kW` 1 dp, unproven pending a real unit, see 18kPV); medium (name: LCD `Pgen`, same RAM proven, shown while AC couple is enabled; 18kPV manual describes AC coupling through the GEN port, p.28, but no value) | firmware trace + HMI render (untraced) |
-| IR 170 | Pload (LOAD) | total load power (Peps + on-grid load) | W | 1 | 0 | no | medium (HMI Data › LOAD row, 1 W, only; 12000XP manual and Modbus PDF silent) | no | low (served as u32 `0x2000985c` ÷ 10; no LCD field) | firmware trace + HMI label (untraced) |
+| IR 153 | Paccouple | AC-couple power (into the Smart Load port, AC Couple active) | W | 1 | 0 | no | high (user override, provisional: published pending a real-unit test with an AC-coupled inverter; evidence alone: medium (HMI home-screen AC-couple block, unlabelled, + 12000XP manual p.43 feature description; no document names the value)) | no | **conflict** (unit: LCD renders the VP as `kW` 1 dp, unproven pending a real unit, see 18kPV); medium (name: LCD `Pgen`, same RAM proven, shown while AC couple is enabled; 18kPV manual describes AC coupling through the GEN port, p.28, but no value) | firmware trace + HMI render (untraced) |
+| IR 170 | Pload (LOAD) | total load power (Peps + on-grid load) | W | 1 | 0 | no | low (user override: downstream derives its load power from the terms of this equation, which the energy counters also integrate, so power and energy agree; evidence alone: medium (HMI Data › LOAD row, 1 W, only; 12000XP manual and Modbus PDF silent)) | no | low (served as u32 `0x2000985c` ÷ 10; no LCD field) | firmware trace + HMI label (untraced) |
 | IR 174 | — | status bits d0e8 | — | — | — | no | low | no | low (served from `0x200095b4` (flag `0x20009b2c`); no LCD field) | firmware trace |
 | IR 193 | VgridL1N | grid L1-N voltage | V | 0.1 | 1 | yes | high (HMI `VgridL1N` 0.1 V + 12000XP manual p.50; Modbus PDF silent) | no | low (not served: IR 186-499 read 0 on the 18kPV) | HMI trace |
 | IR 194 | VgridL2N | grid L2-N voltage | V | 0.1 | 1 | yes | high (HMI `VgridL2N` 0.1 V + 12000XP manual p.50; Modbus PDF silent) | no | low (not served: IR 186-499 read 0 on the 18kPV) | HMI trace |
@@ -305,8 +316,8 @@ A downstream load-energy figure has to be integrated from IR 170.
 | IR 212 | Pgrid_side | grid-side power | W | 1 | 0 | no | medium (HMI Data › LOAD row, 1 W, only; 12000XP manual and Modbus PDF silent) | no | low (not served: IR 186-499 read 0 on the 18kPV) | firmware trace + HMI label (untraced) |
 | IR 213 | — | c06e | — | — | — | no | low | no | low (not served: IR 186-499 read 0 on the 18kPV) | firmware trace |
 | IR 232 | Psmart | smart-port power | W | 1 | 0 | no | medium (HMI Data › LOAD row, 1 W, only; 12000XP manual and Modbus PDF silent) | no | low (not served: IR 186-499 read 0 on the 18kPV) | firmware trace + HMI label (untraced) |
-| IR 233 | — | daily energy slot c996 | kWh | 0.1 | 1 | no | low | no | low (not served: IR 186-499 read 0 on the 18kPV) | firmware trace (placement only) |
-| IR 234-235 | — | total energy slot c9d6 L/H | kWh | 0.1 | 1 | no | low | no | low (not served: IR 186-499 read 0 on the 18kPV) | firmware trace (placement only) |
+| IR 233 | Eaccouple_day | AC-couple energy today | kWh | 0.1 | 1 | no | high (user override, provisional: published pending a real-unit test; evidence alone: medium (firmware trace: the energy routine integrates IR 153's slot into it; no HMI row, manual silent)) | no | low (not served: IR 186-499 read 0 on the 18kPV) | firmware trace (placement only) |
+| IR 234-235 | Eaccouple_all (L/H pair, u32) | AC-couple energy total | kWh | 0.1 | 1 | no | high (user override, provisional: published pending a real-unit test; evidence alone: medium (firmware trace, as IR 233)) | no | low (not served: IR 186-499 read 0 on the 18kPV) | firmware trace (placement only) |
 
 ### Per-source detail
 
@@ -322,13 +333,13 @@ A downstream load-energy figure has to be integrated from IR 170.
 |  | unit / scale | — | 0.1 V, 1 dp (`120.1V`) | V | high |
 | VgridL2N (IR 194) | name | — | `VgridL2N:` Data › Grid p1 | `VgridL2N` split-phase L2-N voltage (12000XP manual p.50, Fig 14.9) | high (HMI + 12000XP manual; Modbus PDF silent) |
 |  | unit / scale | — | 0.1 V, 1 dp (`119.9V`) | V | high |
-| ACCouplePower (IR 153) | name | — (table ends at 152) | no text label: shown only in the home-screen AC-couple block (PV + grid-tie-inverter icon) drawn while IR 77 bit 2 (= HR 179 b11 ACCoupleEn ∧ engaged) is set; no Data row | AC coupling feeds an existing grid-tied PV inverter into the Smart Load port (12000XP manual p.43 §13.2; terminal "Smart Load/AC Coupling", p.30 Fig 10.5; port described p.18 Fig 8.1, p.20); enabled on DisCharge p3 (12000XP manual p.59, Fig 14.28) and in Monitor Center (p.70, Fig 16.4). The 12000XP manual does not show where its power is displayed (Fig 14.2 p.44 has no such area) | medium (firmware trace + HMI render + manual's feature description; no document names the value) |
+| Paccouple (IR 153) | name | — (table ends at 152) | no text label: shown only in the home-screen AC-couple block (PV + grid-tie-inverter icon) drawn while IR 77 bit 2 (= HR 179 b11 ACCoupleEn ∧ engaged) is set; no Data row | AC coupling feeds an existing grid-tied PV inverter into the Smart Load port (12000XP manual p.43 §13.2; terminal "Smart Load/AC Coupling", p.30 Fig 10.5; port described p.18 Fig 8.1, p.20); enabled on DisCharge p3 (12000XP manual p.59, Fig 14.28) and in Monitor Center (p.70, Fig 16.4). The 12000XP manual does not show where its power is displayed (Fig 14.2 p.44 has no such area) | medium on evidence (firmware trace + HMI render + manual's feature description; no document names the value); **high by user override, provisional** (see [provenance.md](provenance.md#user-overrides)) |
 |  | unit / scale | — | whole W, digits of slot ÷10 (`5555W` from slot 55550) = the getter's ÷10 | AC-coupled input up to 62.5 A (12000XP manual p.43) | medium (HMI only) |
 |  | sign / range | — | magnitude only: the slot is a u32 ≥ 0 (float→u32 clamps); inbound power only. **Read back over Modbus:** port −5555.0 W → 5554, −1234.5 W → 1234, outbound or disengaged → 0 | — | medium (firmware trace + Modbus readback) |
 |  | gating | — | non-zero only while IR 77 b2 (AC Couple engaged); the engage rules match 12000XP manual §13.2 with the exceptions listed in "Against the 12000XP manual" above | AC coupling engages below start SOC/volt and stops at end (12000XP manual p.43) | medium — **not raised to high**: the gate's behaviour now matches the 12000XP manual, but no document names or displays this value. The 12000XP manual never shows the home-screen block (Fig 14.2), and the HMI shows the number without a label. A high rating would need the 12000XP manual to define an AC-couple power reading, or an HMI label |
 | IR 197-204 | name / unit | — | no Data row reads these slots | — | low (1 W ÷10 transform proven; meaning unknown) |
 | IR 174, 195, 196, 210, 213 | name / unit | — | — | — | low |
-| IR 233-235 | name / unit | — | no row (the HMI's `Eload_day/all` table entries have no source and are never drawn; see Load powers) | — | low — position after `EepsL2N_day` (`0x2000c994`, IR 134) and `EepsL2N_all` (`0x2000c9d2`, IR 137-138) suggests another 0.1 kWh counter; Esmart is a guess |
+| IR 233-235 | name / unit | — | no row (the HMI's `Eload_day/all` table entries have no source and are never drawn; see Load powers) | — | medium on evidence: the energy routine `sub_08036274` adds IR 153's slot `0x2000d160` into `0x2000c996` (IR 233) and `0x2000c9d6` (IR 234/235), the same way it builds every other counter ([how the counters accumulate](IR028_059-energy-counters.md#how-the-counters-accumulate)); no HMI row and no manual text. **High by user override, provisional** (see [provenance.md](provenance.md#user-overrides)). Replaces the earlier "Esmart" guess |
 
 ### Trace evidence
 
@@ -420,7 +431,7 @@ A downstream load-energy figure has to be integrated from IR 170.
   IR 153 is the exception: it is unsigned by construction (inbound magnitude only).
 - **IR 153 naming.** The Modbus PDF stops at IR 152. Other ESPHome projects, and
   later 18kPV Modbus PDF revisions, label IR 153 `Pac_couple` (AC-couple power). The
-  meaning matches what we traced on the 12000XP; the name *ACCouplePower* is ours.
+  meaning matches what we traced on the 12000XP; the name *Paccouple* is ours, in the style of its peers (`Pinv`, `Psmart`), with *Eaccouple_day/all* for IR 233-235.
   On the 12000XP, "AC couple" means an AC-coupled PV inverter on the **Smart Load
   port**. It is not a grid-side CT reading.
 - **IR 153 vs IR 232 vs IR 583.** All three come from one signed reading (bank
@@ -444,5 +455,6 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - **IR 170, 211, 212 (and IR 16/17/24/27, Grid-tab `Pload`):** `test_load_power_derivation`
   in [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py)
   (factory-only oracle: signed bank words → each load value, on-grid and off-grid).
-- No test yet for IR 174, 193-210, 213, 233-235. (The whole-surface sweep
+- **IR 233-235 (Eaccouple):** `test_energy_counter_integrands_and_mode_gates` in [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) (IR 153's slot is the integrand; mode gates).
+- No test yet for IR 174, 193-210, 213. (The whole-surface sweep
   `test_regsweep.py` stops at IR 159.)
