@@ -13,7 +13,7 @@ Two different vendor PDFs feed this directory. **Always name which one**, never 
 | key | source | what it gives | how cited |
 |---|---|---|---|
 | **Modbus PDF** | *EG4 18kPV-12LV Modbus RTU Protocol* (`lxp-factory/EG4-18KPV-12LV-Modbus-Protocol.pdf`) | register number, spec name, unit/scale, range, enum values | "Modbus PDF p.N" |
-| **Manual PDF** | the model's own **user manual**: `lxp-factory/EG4-12000XP-Manual.pdf` (12000XP) or `lxp-factory/18kpv/EG4-18KPV-12LV-Manual-1.pdf` (18kPV, v2.7.6), plus the older 18kPV revisions below | user-facing label, definition, defaults, ranges, option lists | "12000XP manual p.N" / "18kPV manual p.N" (v2.7.6) / "18kPV manual v2.4.2 p.N" (older revision), **printed page number** (12000XP: PDF page = printed + 4; 18kPV v2.7.6: printed = PDF page − 2) |
+| **Manual PDF** | the model's own **user manual**: `lxp-factory/EG4-12000XP-Manual.pdf` (12000XP, v1.2.2; other revisions below) or `lxp-factory/18kpv/EG4-18KPV-12LV-Manual-1.pdf` (18kPV, v2.7.6), plus the older 18kPV revisions below | user-facing label, definition, defaults, ranges, option lists | "12000XP manual p.N" / "18kPV manual p.N" (v2.7.6) / "18kPV manual v2.4.2 p.N" (older revision), **printed page number** (12000XP: PDF page = printed + 4; 18kPV v2.7.6: printed = PDF page − 2) |
 | **HMI** / **LCD** | the model's own front panel driven by its factory image: the **12000XP HMI** (`ceaa-07xx`, ARM-drawn screen, run in our emulator) or the **18kPV LCD** (`FAAB-1Bxx`, a DWIN smart LCD, see below) | on-screen label, rendered unit + decimals, enum option text, which page | screen path (e.g. `Settings › Application › p2/4`) / LCD page + VP |
 | **Trace** | our firmware RE linking the ends | which RAM a register is served from, and which HMI/LCD field renders that same RAM | function/RAM addresses |
 
@@ -67,6 +67,32 @@ How to use them:
 The **Trace** is what makes an HMI observation count for a *register*: the label
 `Vpv1:` on screen is evidence for **IR 1** only because the IR 1 getter and the
 Solar-tab row read the **same RAM** (`0x2000cea8`), with a known transform each way.
+
+### Other 12000XP manual revisions
+
+Every "12000XP manual p.N" and "Fig 14.x" in this directory cites **v1.2.2**
+(`lxp-factory/EG4-12000XP-Manual.pdf`). `lxp-factory/12000xp/` holds eight other
+revisions: 1.1.1, 1.1.2, 1.1.3, 1.1.4, 1.1.6, 1.1.9, 1.2.1 and 1.2.3 (on lxp-factory's
+`claude/intelligent-edison-c8b3bd` branch until merged). Its `README.md` lists each one's size,
+pages and source. Revisions 1.0, 1.1.5, 1.1.7, 1.1.8 and 1.2.0 haven't been found.
+
+- **They add no rating evidence (checked 2026-12).** The LCD chapter's text (Data, Notice and
+  Settings menus) and its HMI screenshots are the same in every revision, and so is the Monitor
+  Center chapter, apart from the points below. None of the 12000XP fields rated below high is
+  described in any revision. Don't re-search them for those fields.
+- **v1.2.3 renumbered the manual.** EG4's download link now serves 1.2.3. In it the LCD chapter is
+  §12, not §14 (Fig 14.x → Fig 12.x). Its printed page = PDF page − 3, not − 4, and the
+  LCD chapter is printed 3 pages earlier (Data › Solar tab: v1.2.2 p.49, v1.2.3 p.46). Keep
+  citing v1.2.2. If you cite 1.2.3, name the version.
+- **Earlier wording that differs:**
+  - *ISO Enable* (HR 21 bit 12): 1.1.1-1.1.6 describe it as a PV ground-fault interrupter
+    toggle; from 1.1.9 it is PV insulation detection. It is the same setting, so it isn't
+    evidence for `GFCIEn` (HR 21 bit 13).
+  - *Fan count* (HR 246): the Monitor Center text in 1.1.1-1.1.3 has fans 1-2; later
+    revisions have fans 1-5.
+  - *Max. generator input power* (HR 177): the single-inverter range is 0-18,000 W up to 1.1.3
+    and 0-15,000 W from 1.1.4 (default 18000 W → 15000 W).
+  - The AC and generator charge-start voltage floor is 39 V up to 1.1.3 and 38.4 V from 1.1.4.
 
 ### Which sources can earn which rating
 
