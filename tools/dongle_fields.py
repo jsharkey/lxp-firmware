@@ -71,6 +71,9 @@ def collect():
                 continue
             if re.search(r"\b[A-Z]+_\d+\b", "".join(cells[6:12])):
                 errors.append(f"{f}: placeholder left in row: {l[:70]}")
+            for t, c in ((6, 7), (8, 9), (10, 11)):
+                if cells[c].lower().startswith("n/a") and not cells[t].lower().startswith("no"):
+                    errors.append(f"{f}: an n/a (never served) field can't be traced: {l[:70]}")
             for v in cells[13:16]:
                 if not v.lower().startswith(HOME):
                     errors.append(f"{f}: home cell must start yes/no/—: {l[:70]}")

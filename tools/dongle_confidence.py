@@ -6,6 +6,7 @@ tools/dongle_fields.py) and prints a compact Markdown table of the
 12000XP, 18kPV and 6000XP confidence rating of every IR/HR field, plus totals:
 
     ✅ very high · 🟢 high · 🟡 medium · 🔴 low · ⚠️ conflict · ⚪ not yet assessed
+    (blank) n/a: the register is never served by that model's factory image
 
 A cell rated per attribute (e.g. "very high name, medium unit") is shown by its
 first rating; fields.md has the full wording. Consecutive plain registers in the
@@ -27,8 +28,10 @@ FIELDS = os.path.join(ROOT, "docs", "wiring", "ARM-UART5-dongle", "fields.md")
 
 # order matters: "very high" must match before "high"
 EMOJI = [("very high", "✅"), ("high", "🟢"), ("medium", "🟡"),
-         ("low", "🔴"), ("conflict", "⚠️"), ("not yet assessed", "⚪")]
-LEGEND = "✅ very high · 🟢 high · 🟡 medium · 🔴 low · ⚠️ conflict · ⚪ not yet assessed"
+         ("low", "🔴"), ("conflict", "⚠️"), ("not yet assessed", "⚪"),
+         ("n/a", "")]  # never served by the factory image: left blank
+LEGEND = ("✅ very high · 🟢 high · 🟡 medium · 🔴 low · ⚠️ conflict · "
+          "⚪ not yet assessed · blank = n/a (never served by the factory image)")
 PLAIN = re.compile(r"^(IR|HR) (\d+)$")
 
 
@@ -111,7 +114,7 @@ def build(rows):
             "| rating | 12000XP | 18kPV | 6000XP |", "|---|:-:|:-:|:-:|"]
     for word, emoji in EMOJI + [("unparsed", "❓")]:
         if ca[emoji] or cb[emoji] or cc[emoji]:
-            out.append(f"| {emoji} {word} | {ca[emoji] or '—'} | {cb[emoji] or '—'} | {cc[emoji] or '—'} |")
+            out.append(f"| {(emoji + ' ') if emoji else ''}{word} | {ca[emoji] or '—'} | {cb[emoji] or '—'} | {cc[emoji] or '—'} |")
     return out
 
 

@@ -32,7 +32,7 @@ charge/discharge gate work and is a hand-off.
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 104 | DischgChgSWCMD | discharge/charge switch command | enum | 1 | 0 | no | low | no | low (served from `0x20009b20`, but every write is refused) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 104 | DischgChgSWCMD | discharge/charge switch command | enum | 1 | 0 | no | low | no | low (served from `0x20009b20`, but every write is refused) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 
 ### Per-source detail
 

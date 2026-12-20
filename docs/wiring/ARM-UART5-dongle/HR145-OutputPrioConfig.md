@@ -35,7 +35,7 @@ applies) are separate — [`HR152_157-ACFirst-windows`](HR152_157-ACFirst-window
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 145 | OutputPrioConfig | Output priority | — (enum) | 1 | 0 | no | low (not served on 12000XP: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 145 | OutputPrioConfig | Output priority | — (enum) | 1 | 0 | no | n/a (not served on 12000XP: reads constant 0 on ceaa-07xx) | no | n/a (not served: reads constant 0, writes refused) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 
 Enum `0` battery first, `1` PV first, `2` AC first: **Modbus PDF only**. No value was rendered or can be: the 12000XP HMI has no output-priority setting.
 

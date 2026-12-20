@@ -42,7 +42,7 @@ deps with `pip install capstone pyelftools`.
 | `seglcd.py` | **HT1621-class segment-LCD model**: rebuilds the panel RAM from the GPIO pin writes (CS/WR/DATA) the 6000XP firmware bit-bangs; used by `seg6k.py` |
 | `seg6k.py` | **6000XP segment-LCD emulation**: boots the `ccaa-xx12xx` App (VTOR `0x08005000`), decodes the panel into the manual's LCD areas, and traces registers to it. `show` cycles the pages, `trace ir A B` seeds each register's RAM and reports the area/page and scale that follow, and `settings` walks the numbered settings with the keys, and `codes` reads the fault and warning code field bit by bit. `--jobs=N` runs in parallel |
 | `dongle_fields.py` | collects every `### Summary` provenance table in `docs/wiring/ARM-UART5-dongle/` into the generated [`fields.md`](../docs/wiring/ARM-UART5-dongle/fields.md) (one row per field: name, unit, scale, decimals, traced, confidence, source); `--check` fails if it is stale or a row is malformed |
-| `dongle_confidence.py` | prints a compact emoji table of every IR/HR field's confidence, one column per inverter (12000XP, 18kPV, 6000XP), read from the generated [`fields.md`](../docs/wiring/ARM-UART5-dongle/fields.md), plus totals: ✅ very high · 🟢 high · 🟡 medium · 🔴 low · ⚠️ conflict · ⚪ not yet assessed; `-o FILE` writes it out |
+| `dongle_confidence.py` | prints a compact emoji table of every IR/HR field's confidence, one column per inverter (12000XP, 18kPV, 6000XP), read from the generated [`fields.md`](../docs/wiring/ARM-UART5-dongle/fields.md), plus totals: ✅ very high · 🟢 high · 🟡 medium · 🔴 low · ⚠️ conflict · ⚪ not yet assessed · blank = n/a (never served by the factory image); `-o FILE` writes it out |
 
 Dynamic analysis example (validate + call a function):
 

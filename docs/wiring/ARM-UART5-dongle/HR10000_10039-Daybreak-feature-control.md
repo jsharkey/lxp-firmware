@@ -85,8 +85,8 @@ mistakes this register for a mask word, can't trigger a flash write or a wipe.
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 10000-10007 | FEAT_EN[0..7] | running feature-enable mask | bitfield | 1 | 0 | no | low (Daybreak-only, not served by the factory: reads `0`, writes refused with exception 2 on ceaa-07xx) | no | — | no | low (Daybreak-only, not served by the factory: reads `0` on ccaa-xx12xx) | design (ours, not implemented) | — | — | — |
-| HR 10016 | FEAT_CMD | control-plane command (SAVE / RELOAD / CLEAR …) | enum | 1 | 0 | no | low (Daybreak-only, not served by the factory: reads `0`, writes refused with exception 2 on ceaa-07xx) | no | — | no | low (Daybreak-only, not served by the factory: reads `0` on ccaa-xx12xx) | design (ours, not implemented) | — | — | — |
+| HR 10000-10007 | FEAT_EN[0..7] | running feature-enable mask | bitfield | 1 | 0 | no | n/a (Daybreak-only, not served by the factory: reads `0`, writes refused with exception 2 on ceaa-07xx) | no | — | no | n/a (Daybreak-only, not served by the factory: reads `0` on ccaa-xx12xx) | design (ours, not implemented) | — | — | — |
+| HR 10016 | FEAT_CMD | control-plane command (SAVE / RELOAD / CLEAR …) | enum | 1 | 0 | no | n/a (Daybreak-only, not served by the factory: reads `0`, writes refused with exception 2 on ceaa-07xx) | no | — | no | n/a (Daybreak-only, not served by the factory: reads `0` on ccaa-xx12xx) | design (ours, not implemented) | — | — | — |
 
 
 **Daybreak-defined.** There is no factory counterpart. On the factory `ceaa-07xx`

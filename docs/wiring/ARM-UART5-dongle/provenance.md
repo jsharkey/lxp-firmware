@@ -161,7 +161,8 @@ manual. One model's manual is never evidence for another model.
 | **very high** | HMI/LCD (traced) and the model's Manual PDF agree, **and** the Modbus PDF agrees too (unit/precision differences proven through the rendering, as above, don't block it) |
 | **high** | HMI/LCD (traced) and the model's Manual PDF agree; the Modbus PDF is silent, or disagrees only on something the rendering proves |
 | **medium** | one rating signal only: HMI/LCD (traced) with the manual silent (whatever the Modbus PDF says), or the manual with no traced HMI/LCD field. Also HMI/LCD + manual agreeing when the RAM link to the register isn't proven, or firmware trace / black-box test + Modbus PDF (or a live dongle capture standing in for it) only. These can't reach high without the manual or HMI/LCD |
-| **low** | Modbus PDF only (inferred, not traced), or the register is **not served** on this image (reads constant, write ignored or refused) |
+| **low** | Modbus PDF only (inferred, not traced), or served but only partly usable (e.g. a served word whose bits nothing can set, or a served byte the vendor fills with a constant) |
+| **n/a** | the register is **never served** by this model's factory image: the getter reads no RAM and returns a constant, the read is refused with an exception, or the slot is Daybreak-only. Not a confidence statement: there is no factory field to be right or wrong about. Keep the reason in the cell, e.g. `n/a (not served: constant 0 on ceaa-07xx)`. An `n/a` row is never traced |
 | **conflict** | the HMI/LCD and the manual disagree, or the field's meaning (not just its unit/precision) disagrees with the Modbus PDF and the model's own HMI/LCD and manual don't both settle it: say how |
 
 A **figure in the Manual PDF** that pictures the model's own HMI/LCD page counts as
@@ -390,8 +391,8 @@ model's self-check). The panel is decoded through the firmware's own tables: the
   HR 204 and HR 147. Where the manual gives a default, the cell says whether the code default agrees.
   IR 64-67 keep the medium rating from the earlier static read
   ([IR 64-67](IR064_067-temperatures.md#6000xp)).
-- **low**: served but the 6000XP manual is silent (Modbus PDF only, as on the 18kPV), or **not served**
-  (the getter reads no RAM and returns a constant), or a slot the 12000XP or 18kPV reuses for
+- **n/a**: **not served** (the getter reads no RAM and returns a constant), as for every model.
+- **low**: served but the 6000XP manual is silent (Modbus PDF only, as on the 18kPV), or a slot the 12000XP or 18kPV reuses for
   something else whose 6000XP use isn't traced (e.g. IR 14, 21, 22, 123-126).
 - **conflict**: the 6000XP manual contradicts itself (HR 0 b10-14 `LithiumType` values: p.40 vs p.18).
 - Holding-register **writes** were not exercised; the rating covers the read path and the manual.

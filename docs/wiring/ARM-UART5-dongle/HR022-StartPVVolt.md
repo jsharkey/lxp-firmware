@@ -29,7 +29,7 @@ itself. **Open:** exact byte offset in the DSP config block.
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 22 | StartPVVolt | PV start voltage | V | 0.1 | 1 | no | low (not served: constant 65; Modbus PDF only) | yes | very high (LCD Advanced › `Vpv start (V)` u16 3.1, i.e. 0.1 V + 18kPV manual p.50 Advanced figure `Vpv start (V)` + Modbus PDF 0.1 V; writes 1400-4500 = 140.0-450.0 V) | no | low (not served: constant `65`, no RAM read on ccaa-xx12xx) | HMI trace | — | — | — |
+| HR 22 | StartPVVolt | PV start voltage | V | 0.1 | 1 | no | n/a (not served: constant 65; Modbus PDF only) | yes | very high (LCD Advanced › `Vpv start (V)` u16 3.1, i.e. 0.1 V + 18kPV manual p.50 Advanced figure `Vpv start (V)` + Modbus PDF 0.1 V; writes 1400-4500 = 140.0-450.0 V) | no | n/a (not served: constant `65`, no RAM read on ccaa-xx12xx) | HMI trace | — | — | — |
 
 Not served on the 12000XP: **reads constant 65 on ceaa-07xx** (not a voltage) and
 is not writable. A downstream map should mark it unsupported / read-only-ignored
