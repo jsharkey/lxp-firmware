@@ -698,6 +698,14 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   (emulated boot, no config flash attached).
 - **Caveat:** a shipped unit loads its settings from the config store, so these are the code's
   fallback values, not necessarily what a unit ships with. Bit meanings rest on the Modbus PDF.
+- **Battery type matters (write check, `tools/write6k.py`):** the defaults above are the lithium boot's.
+  A dongle write of HR 0 bits 8-9 = 1 (lead-acid) or 0 (no battery) also loads HR 99 = 56.4 V and
+  HR 120 = 0 (generator charge and discharge control by voltage), both the manual's defaults, and
+  HR 147/204 = 350 Ah. So two of the differences are the lithium preset's, not a different default.
+  The write limits differ from the manual's ranges too: charge and discharge current (HR 101, 102, 168)
+  stop at 110 A (manual 125 A / 140 A), EOD SOC (HR 105) goes to 100 % (manual 90 %), and several
+  limits follow another register rather than a fixed range (cut-off ≤ EOD, AC-couple and smart-load
+  start/stop pairs); the HR files' 6000XP cells list each.
 - **Our firmware:** to decide. A new 6000XP variant would pick its defaults deliberately: the manual's,
   unless a real-unit read shows the factory ships the code values.
 - **Status:** suspected (emulated only; no real-unit 6000XP read yet).

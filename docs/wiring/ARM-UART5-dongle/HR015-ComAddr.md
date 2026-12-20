@@ -33,7 +33,7 @@ See [`docs/31`](../../31-factory-quirks.md) "OSS behaviour decisions".
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 15 | Com Addr | Modbus slave address | — | 1 | 0 | no | medium (firmware trace + black-box + Modbus PDF; no HMI field, 12000XP manual silent) | yes | very high (LCD Advanced › `MODBUS addr`, editable u8 + 18kPV manual p.50 Advanced figure `MODBUS addr` + Modbus PDF `Com Addr`; writes 0-150) | no | low (Modbus PDF only: served from byte `0x200063ac` raw; 6000XP manual silent) | HMI trace | — | — | — |
+| HR 15 | Com Addr | Modbus slave address | — | 1 | 0 | no | medium (firmware trace + black-box + Modbus PDF; no HMI field, 12000XP manual silent) | yes | very high (LCD Advanced › `MODBUS addr`, editable u8 + 18kPV manual p.50 Advanced figure `MODBUS addr` + Modbus PDF `Com Addr`; writes 0-150) | no | medium (firmware bounds + Modbus PDF: writes accept 0-150, a slave-address window (`tools/write6k.py`); served from byte `0x200063ac` raw; 6000XP manual silent) | HMI trace | — | — | — |
 
 ### Per-source detail
 

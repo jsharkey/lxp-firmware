@@ -415,7 +415,24 @@ model's self-check). The panel is decoded through the firmware's own tables: the
 - **low**: served but the 6000XP manual is silent (Modbus PDF only, as on the 18kPV), or a slot the 12000XP or 18kPV reuses for
   something else whose 6000XP use isn't traced (e.g. IR 14, 21, 22, 123-126).
 - **conflict**: the 6000XP manual contradicts itself (HR 0 b10-14 `LithiumType` values: p.40 vs p.18).
-- Holding-register **writes** were not exercised; the rating covers the read path and the manual.
+- **Writes (`tools/write6k.py`).** The dongle dispatcher `sub_080283fc` sends func 03/04 to
+  `sub_0803604c` and func 06/16 to `sub_08036524`. The tool calls the write handler with one func-06
+  frame per value, from the RAM a full emulated boot leaves (`tools/seg6k.py`; some limits, e.g. HR 176/177's
+  at `0x20006b42`/`0x20006b44`, are only filled in late), reads the result back through the HR getter,
+  and maps what is accepted. Every value 0-4095 is written, and above that the edges are binary-searched
+  between a ladder of values. It tells apart byte-wise checks (date, time, the hh:mm windows, HR 133,
+  HR 178) and packed flag words (single bits and bit pairs: HR 110 bits 5-6 = 3, HR 179 bits 11+13 and
+  HR 226 bits 0+1 are refused together). Refused writes answer exception 3 (illegal value); exception 2
+  (illegal address) and 4 mark registers that can't be written. Where a limit equals another register's
+  value, the partner was written first (`--after=REG=VAL`) to see the limit move (e.g. HR 100 ≤ HR 169
+  and HR 162, HR 125 ≤ HR 105 and HR 164, HR 213 ≥ HR 214 + 2.0 V). Each served HR row's cell ends with
+  what the writes show, and where the manual gives a range, whether the check agrees.
+  A specific window that fits the Modbus PDF's quantity (e.g. HR 25 0-229.9 V, HR 27 45.01-59.99 Hz,
+  HR 60 0-100 %) lifts a **low** row to **medium**: firmware bounds + Modbus PDF, as on the other models.
+  A window that says nothing about the quantity (any word, 0-255, 1-65535) leaves the row as it was, and
+  so does HR 63, whose 0-1000 in steps of 10 doesn't match the Modbus PDF's 1-4000. The writes are
+  emulated against the firmware's own checks; what the unit does with an accepted value (DSP push,
+  flash) isn't covered.
 
 **Settings 16 and 23** are missing from the v1.7.3 manual (the list skips from 15 to 17 and from 22 to 24).
 LCD area 9 (p.38) says the panel shows AC Charge, Charge First and Force Discharge settings, but no
