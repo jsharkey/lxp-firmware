@@ -715,3 +715,16 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   slot-active mask on bit 7, which the factory ignores. Not yet run against our image; decide
   whether to drop the gate for parity.
 - **Status:** confirmed on the factory (dynamic + static); ours unverified.
+
+## Q27 — 12000XP paralleled charge/discharge current capped at 3520 A, manual says 4480 A
+
+- **Area:** dongle HR 101/102 ([`HR099_102`](wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md)), parallel systems ([docs/52](52-parallel-operation.md) §4)
+- **Observed:** with HR 112 ≠ 0 and battery sharing on, `sub_0801af20` sets the HR 101/102 write
+  limit to 35200 (×0.1 A), i.e. **3520 A**. HR 102 = 3520 is stored and 3521 is refused (exception 3).
+- **Expected:** the 12000XP manual v1.2.3 p.65 gives the charge-current range as "0 – 250 for a
+  single inverter and 0 – 4480 for paralleled inverters".
+- **Evidence:** `sub_0801af20` @`0x0801afa0` (`movw r0,#0x8980`); dynamic
+  `tools/parallel_probe.py limits`, ceaa-07xx.
+- **Verdict:** still to decide. Our firmware has no parallel support yet. If it gets it, follow the
+  firmware cap unless a newer image raises it.
+

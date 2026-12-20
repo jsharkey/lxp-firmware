@@ -67,7 +67,9 @@ screen renders the register's own bits 0-1, so the HMI cannot back the Modbus PD
 - **Modbus end:** `sub_0801deec` case 113 `ldrh [0x2000d0e4]` raw (`reg_ram_trace.py` probe `0x1234 → 0x1234`). Packer `sub_0801a448`: `bfi bits0-1 ← (bank[0xdc]==1 ? byte[c85c+0x1b] : 2)`, `bfi bits2-3 ← bank[0xdd]`, then `low byte | bank[0xde] << 8`. `0x2000c85c+0x1b` is HR 112 SetSystemType in `include/inv/settings_map.h`.
 - **HMI end:** `sub_0800e50c` copies `BANK+0xdc` → `Parallel Role` (fmt 17), `+0xdd` → `Parallel Phase` (fmt 19), `+0xde` → `Parallel Num`, `+0xdf` → `Parallel Addr` (fmt 9), and derives `Parallel Type` (fmt 18) and `Status` (fmt 16) from `0x2000d0e4+0xa2`.
 - **Render check** (`/home/user/trace/ir-ups/run2.py`, `run3.py`; seeds re-applied on filler entry): `a2=1, dc=1, dd=1, de=5, df=7` → `Master / Single phase / U phase / 5 / 7`; `a2=2, dc=2, dd=2, de=3, df=2` → `Slave / Three phase / V phase / 3 / 2`; `a2=3, dc=1, dd=3, de=0` → `Master / Three phase / W phase / 0 / 0`; `a2=1, dc=0` → `Status: New`; `a2=0` → `Status: Single` (the default screen).
-- Not rendered/proven: what the safety CPU / DSP actually sends in `BANK+0xdc…0xdf` on a standalone or paralleled unit (no live capture).
+- **Wire source (docs/52, dynamic):** the four bank bytes come from USART2 **tag 7** (`sub_08025ab8`, selector `frame[+0x14] = 7`): `frame[+0x22]` → `+0xdc` role, `frame[+0x23]` bits 0-2 → `+0xdd` phase and bits 3-7 → `+0xdf` address, `frame[+0x24]` → `+0xde` count. The same record carries the relayed battery image (`0x2000d7c4`, see [`IR081_106`](IR081_106-BMS.md)). Feeding tag 7 through the real RX ISR with role 2 / phase 2 / num 3 reads IR 113 = `0x030A`. With role 1 and HR 112 = 1 it reads `0x0309`, and with role 1 and HR 112 = 0 it would read `0x0308` by the packer rule (not run) ([`tools/parallel_probe.py`](../../../tools/parallel_probe.py) `roles`).
+- **Role does not gate the dongle:** no Modbus getter or writer reads `+0xdc`. On a slave every register is still served and writable ([docs/52](../../52-parallel-operation.md) §2).
+- Still not proven: what the peer actually sends in tag 7 on a standalone or paralleled unit (no live capture), and which MCU fills it.
 
 ### 18kPV
 
@@ -122,7 +124,7 @@ serializer `sub_0803c170` and the shadow filler `sub_08033d4c` on the same state
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
-_No automated test exercises this register yet — a focused test is welcome._
+_No automated test exercises this register yet — a focused test is welcome._ The emulator probe [`tools/parallel_probe.py`](../../../tools/parallel_probe.py) (`roles`) exercises it through the USART2 wire, but it is a script, not an asserted test.
 
 ### 6000XP serving (ccaa-xx12xx)
 

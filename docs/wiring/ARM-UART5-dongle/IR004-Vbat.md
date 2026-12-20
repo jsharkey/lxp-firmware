@@ -23,8 +23,11 @@ getter"). The IR 4 getter (`sub_0801deec` case 4) serves the halfword
 So on a lithium system IR 4 is the **BMS-reported** pack voltage (CAN, see
 [`docs/20`](../../20-battery-bms-firmware.md)); on lead-acid it equals
 [`IR107-BatVoltSample_INV`](IR107-BatVoltSample_INV.md). When the BMS link is lost
-in lithium mode the block is reloaded from a 20-byte default image (`0x2000d7c4`,
-`sub_08005130` copy at `0x08035cbc`) rather than holding the last pack voltage.
+in lithium mode on a **paralleled, battery-shared** unit, the battery block `0x2000d7b0`
+is reloaded from `0x2000d7c4` (`sub_08005130` copy at `0x08035cbc`). *Correction
+(docs/52):* this was described as "a 20-byte default image". It is the battery image
+relayed from the parallel master in USART2 tag 7, and the copy only happens when
+HR 112 ≠ 0 and HR 110 bit 3 is set. A slave then serves the master's voltage on IR 4 (dynamic: 4444 relayed → IR 4 = 4444) ([docs/52](../../52-parallel-operation.md) §3).
 
 ## Provenance & confidence
 

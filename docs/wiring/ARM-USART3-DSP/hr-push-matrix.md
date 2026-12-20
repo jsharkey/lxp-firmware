@@ -29,9 +29,12 @@ the factory does.
 
 **31 of 59 writable HRs push to a block. Ours agrees with the factory on every one
 except HR 112.** HR 112 `SET_SYSTEM_TYPE` is multi-target — the factory writes
-block 0 `0x1c` *and* block 3 `0x19` (a parallel-system role lookup `{0→0x3a98,
-1→0xfffe, 3→0xfffe}`); ours emits the block-0 contribution only, by design (ours is
-a non-parallel build and the block-3 lookup's semantics are unresolved).
+block 0 `0x1c` *and* block 3 `0x19`. Ours emits the block-0 contribution only.
+**Resolved ([docs/52](../../52-parallel-operation.md) §4):** block 3 `0x19` is **HR 177
+GenRatePower** (BE16; HR 177 = 10000 vs 12000 moves `0x19/0x1a` on a fresh boot).
+HR 112 reaches it only through its side-effect HR 177 = 65534 (1/3) / 15000 (0); it
+was earlier read as a "role lookup `{0→0x3a98, 1/3→0xfffe}`". HR 177 itself is not in
+the swept candidate list.
 
 ## Key findings
 

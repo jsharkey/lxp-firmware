@@ -67,7 +67,16 @@ step 5 / min 10 / max 100 to `sub_08006a38`; driven in the emulator: 11 % −5 �
 ## Side-effects of writing
 
 HR 176/177/179/180: not characterised — no boundary vectors in `wrsem_expected.py`,
-no `SETTINGS_MAP` slot. Note HR 179 shares its RAM word with HR 226: a write to one may not disturb
+no `SETTINGS_MAP` slot.
+
+**HR 176/177 in a parallel system ([docs/52](../../52-parallel-operation.md) §4).** The
+write limits are the runtime maxima `0x2000d0f0` (HR 176) / `0x2000d0f2` (HR 177), which
+`sub_0801af20` rewrites each cycle: 240 / 15000 standalone, **9990 / 65534** once HR 112 ≠ 0.
+That matches the 12000XP manual's "0-15,000 W single, 0-65,534 W parallel". Writing HR 112
+= 1/3 also *sets* HR 176 = 9990 and HR 177 = 65534. Writing HR 112 = 0 restores 240 / 15000.
+HR 177 is pushed to the DSP as config **block 3 @0x19** (BE16; fresh-boot diff of 10000 vs
+12000), and HR 176 to no block. Dynamic: standalone HR 176 = 5000 / HR 177 = 40000 are
+refused, and both are stored with HR 112 = 1 (`tools/parallel_probe.py limits`). Note HR 179 shares its RAM word with HR 226: a write to one may not disturb
 the other half (untested).
 
 **HR 178 (fans 1/2), probed over the dongle write path (fresh boot per value):** the

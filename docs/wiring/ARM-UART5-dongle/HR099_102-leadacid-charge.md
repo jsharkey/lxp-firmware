@@ -27,6 +27,15 @@ what makes an out-of-range pack limit appear to "clamp" at ~57.4 V; writing HR 9
 moves that ceiling. See
 [`IR081_106-BMS` → Working charge-voltage derivation](IR081_106-BMS.md#working-charge-voltage-derivation-t11a).
 
+**HR 101/102 limits widen in a parallel, battery-shared system ([docs/52](../../52-parallel-operation.md) §4).**
+The writer compares `value × 10` against the runtime maxima `0x2000d0fe` / `0x2000d100`.
+`sub_0801af20` sets both to **35200 (3520 A)** while HR 112 ≠ 0 and HR 110 bit 3 is set,
+and to the single-unit 2500 (250 A) otherwise. Dynamic: standalone HR 101 = 1000 and
+HR 102 = 3520 are refused. With HR 112 = 1 + shared both are stored, and HR 102 = 3521 is
+refused. The master's HR 101/102 are therefore **system totals** (the manual's
+p.37 parallel set-up says so for discharge). The manual's parallel range of 0-4480 A
+(p.65) disagrees with the 3520 A cap ([docs/31 Q27](../../31-factory-quirks.md)).
+
 ## Provenance & confidence
 
 > Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).

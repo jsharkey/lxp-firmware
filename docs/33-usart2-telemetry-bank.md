@@ -112,6 +112,9 @@ feeding a frame and reading the dongle — `test_usart2_frame_reaches_modbus`.)
 | 2 | +0x25 | BE16 | +0x62 | IR 122 generator freq |
 | 3 | — | BE16/32 | +0x40…+0xa4 | energy/power raws (not direct IRs) |
 | 4 | +0x15 | BE16 | +0x00 | (mode/aux) |
+| 6, 8, … | +0x15… | BE16 triplets | (compared, not stored) | the peer's copy of ARM config groups, compared with the mirror `0x2000d34c`. The adopt path is gated on `0x2000d8d4`, which is always 0 on ceaa-07xx ([docs/52](52-parallel-operation.md) §5) |
+| 7 | +0x15…+0x21, +0x25, +0x27 | u8 / BE16 | `0x2000d7c4` (20 B) | **battery image relayed from the parallel master**, the same layout as the battery block `0x2000d7b0`. Copied into it on a battery-shared paralleled unit ([docs/52](52-parallel-operation.md) §3) |
+| 7 | +0x22 / +0x23 / +0x24 | u8 | +0xdc / +0xdd (b0-2), +0xdf (b3-7) / +0xde | **parallel role / phase, address / count** → IR 113 and HMI Data › Parallel ([IR113](wiring/ARM-UART5-dongle/IR113-ParallelInfo.md)); sets `0x2000da3c` bit 8 |
 
 So the full measurement set is **streamed across successive frames**, one tag per frame;
 each frame refreshes its block. The bank is a **parsed structure, not a raw frame copy** —

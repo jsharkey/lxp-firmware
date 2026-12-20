@@ -856,6 +856,11 @@ header byte's top 3 bits), the App's small internal-flash driver (markers only).
   raw-page path. See [`docs/48`](48-arm-spiflash-update-staging.md) §"Can we use less".
 
 ### T19 — Grid self-test (AutoTest, HR 98 / IR 71-75), parallel systems (HR 112-114, IR 113), AFCI (IR 140-152)
+> 🚧 **Parallel part: factory behaviour traced in [`docs/52`](52-parallel-operation.md).** HR 112
+> side-effects (HR 110 b3, HR 113, HR 176/177), the parallel write limits, IR 113's tag-7 source,
+> and the slave copying the master's battery block over IR 5 / 81-97 are all live on ceaa-07xx.
+> The settings-adopt path (`0x2000d8d4`) is dormant. Our firmware implements none of it yet.
+
 **Status:** ⬜ `[ ]` · Mostly hybrid/region-specific and likely inactive on a
 standalone 12000XP. First **prove whether each one is live on `ceaa-07xx`**
 (the getter returns constants? a setter with no effect?), then record "dormant"
