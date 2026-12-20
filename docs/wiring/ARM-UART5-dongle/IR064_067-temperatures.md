@@ -61,12 +61,12 @@ E025 is set after 50 consecutive passes that meet one of these conditions (count
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 64 | Tinner | Internal ring temperature | °C | 1 (signed) | 0 | no | low (reads constant 0 on ceaa-07xx) | no | medium (name: LCD `T0` + 18kPV manual v2.4.2 p.76 Data › Other figure `T0/T1(°C)` agree on the label only, which doesn't confirm the Modbus PDF's name); very high (unit: LCD 0.1 °C, served = that RAM ÷ 10, + the figure's `(°C)` + Modbus PDF 1 °C) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no |
-| IR 65 | Tradiator1 | Radiator temperature 1 (HMI `T1`, I/O board) | °C | 1 (signed) | 0 | yes | very high (HMI `T1:` 0.1 °C + 12000XP manual p.51 + Modbus PDF; name: high — wording differs) | no | medium (name: as IR 64, label `T1` only); very high (unit: as IR 64) | HMI trace | no | no |
-| IR 66 | Tradiator2 | Radiator temperature 2 (HMI `T2`, motherboard) | °C | 1 (signed) | 0 | yes | very high (HMI `T2:` 0.1 °C + 12000XP manual p.51 + Modbus PDF; name: high — wording differs) | no | medium (name: as IR 64, label `T2` only, figure `T2/T3(°C)`); very high (unit: as IR 64) | HMI trace | no | no |
-| IR 67 | Tbat | Battery temperature | °C | 1 (signed) | 0 | no | low (reads constant 0 on ceaa-07xx) | yes | high (name: LCD `OCP` count, from `0x20009a32` + 18kPV manual v2.4.2 p.76 Data › Other figure, same label and place (also v2.1 p.81, v1.3.0 p.57) (`OCP/Grid OnOff Cnt`); the Modbus PDF's battery-temperature meaning doesn't apply on this image; raw count, no unit) | HMI trace | no | no |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 64 | Tinner | Internal ring temperature | °C | 1 (signed) | 0 | no | low (reads constant 0 on ceaa-07xx) | no | medium (name: LCD `T0` + 18kPV manual v2.4.2 p.76 Data › Other figure `T0/T1(°C)` agree on the label only, which doesn't confirm the Modbus PDF's name); very high (unit: LCD 0.1 °C, served = that RAM ÷ 10, + the figure's `(°C)` + Modbus PDF 1 °C) | no | medium (name and unit rest on the 12000XP analogy + Modbus PDF: served s16 A `+0x1c` = `0x20006e28` ÷ 10 from the USART1 frame; the 6000XP manual gives NTC limits (p.56 W013, p.59 E025) but no reading; see [6000XP](#6000xp)) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
+| IR 65 | Tradiator1 | Radiator temperature 1 (HMI `T1`, I/O board) | °C | 1 (signed) | 0 | yes | very high (HMI `T1:` 0.1 °C + 12000XP manual p.51 + Modbus PDF; name: high — wording differs) | no | medium (name: as IR 64, label `T1` only); very high (unit: as IR 64) | no | medium (name and unit rest on the 12000XP analogy + Modbus PDF: served s16 B `+0x1e` = `0x20006a96` ÷ 10, the 12000XP's T1 layout; the 6000XP manual gives NTC limits (p.56 W013, p.59 E025) but no reading; see [6000XP](#6000xp)) | HMI trace | no | no | no |
+| IR 66 | Tradiator2 | Radiator temperature 2 (HMI `T2`, motherboard) | °C | 1 (signed) | 0 | yes | very high (HMI `T2:` 0.1 °C + 12000XP manual p.51 + Modbus PDF; name: high — wording differs) | no | medium (name: as IR 64, label `T2` only, figure `T2/T3(°C)`); very high (unit: as IR 64) | no | medium (name and unit rest on the 12000XP analogy + Modbus PDF: served s16 B `+0x1c` = `0x20006a94` ÷ 10, the 12000XP's T2 layout; the 6000XP manual gives NTC limits (p.56 W013, p.59 E025) but no reading; see [6000XP](#6000xp)) | HMI trace | no | no | no |
+| IR 67 | Tbat | Battery temperature | °C | 1 (signed) | 0 | no | low (reads constant 0 on ceaa-07xx) | yes | high (name: LCD `OCP` count, from `0x20009a32` + 18kPV manual v2.4.2 p.76 Data › Other figure, same label and place (also v2.1 p.81, v1.3.0 p.57) (`OCP/Grid OnOff Cnt`); the Modbus PDF's battery-temperature meaning doesn't apply on this image; raw count, no unit) | no | medium (live here, unlike the 12000XP: s16 A `+0x1e` = `0x20006e2a` ÷ 10 from the USART1 frame, a temperature by the plausibility check; which sensor, so whether it is the battery temperature, is not traced; see [6000XP](#6000xp)) | HMI trace | no | no | no |
 
 `decimals = 0` because the register itself carries whole degrees; the HMI's 1 dp
 comes from the unscaled RAM, which is not reachable over Modbus.
@@ -111,7 +111,7 @@ comes from the unscaled RAM, which is not reachable over Modbus.
 
 ### 6000XP
 
-> Image `ccaa-xx12xx_comm_250806` (monolithic, vectors at `0x08000000`; flat md5 `b7935ab74339cdff8e984a276c377974`), from the private `lxp-factory/6000xp/`. Static read only: the 6000XP has no emulator profile or `reg_ram_trace.py` support yet, so nothing below has been run.
+> Image `ccaa-xx12xx_comm_250806` (monolithic, vectors at `0x08000000`; flat md5 `b7935ab74339cdff8e984a276c377974`), from the private `lxp-factory/6000xp/`. Static read when written. **Update (2026-12):** `tools/reg_ram_trace.py` now runs the 6000XP getter in the emulator, and it confirms the getter rows below: IR 64-67 read `0x20006e28`, `0x20006a96`, `0x20006a94` and `0x20006e2a`, each ÷ 10 (see [6000XP serving](#6000xp-serving-ccaa-xx12xx)). The rest of this section is still static only.
 
 **IR getter.** `sub_08035088(reg)` is the same if-chain as the 12000XP's `sub_0801deec`. Its case targets were found by walking the `subs r0,#n; beq` chain:
 
@@ -144,3 +144,19 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 - **IR 65 / 66 (Tradiator1/2):** safety-CPU telemetry — [`arm_sim_contract.py`](../../../tests/arm_sim_contract.py) `SAFETY_TELEMETRY` (`t_rad1`/`t_rad2`, **served /10**), asserted by `test_safety_cpu_telemetry_reaches_modbus`.
 - **IR 64 (Tinner) / IR 67 (Tbat):** _No automated test exercises these registers yet_ — they read constant 0 on ceaa-07xx (getter `reads=[]`); a dormant-parity test like IR 108-112's would pin that.
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| IR 64 | Tinner | u16 `0x20006e28` ÷ 10 | — | see the confidence cell |
+| IR 65 | Tradiator1 | u16 `0x20006a96` ÷ 10 | — | see the confidence cell |
+| IR 66 | Tradiator2 | u16 `0x20006a94` ÷ 10 | — | see the confidence cell |
+| IR 67 | Tbat | u16 `0x20006e2a` ÷ 10 | — | see the confidence cell |

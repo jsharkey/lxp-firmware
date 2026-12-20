@@ -23,10 +23,10 @@ below). A stored `0` is replaced by the default on config load (30 s / 60 s).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 23 | ConnectTime | grid connection waiting time | s | 1 | 0 | no | medium (firmware trace + black-box: served, 1-255, default 30; name and unit from the Modbus PDF; its 30-600 range doesn't hold, see discrepancies) | no | medium (firmware trace + Modbus PDF: u16 `0x200088fe`, writes 0-600; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 24 | ReconnectTime | grid reconnection waiting time | s | 1 | 0 | no | medium (firmware trace + black-box: served, 1-255, default 60; name and unit from the Modbus PDF; its 0-900 range doesn't hold, see discrepancies) | yes | very high (LCD Advanced › `Reconnect time(S)`, s16 3.0 + 18kPV manual p.50 Advanced figure `Reconnect time(S)` + Modbus PDF `ReconnectTime` s; writes 0-3600) | HMI trace | — | — |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 23 | ConnectTime | grid connection waiting time | s | 1 | 0 | no | medium (firmware trace + black-box: served, 1-255, default 30; name and unit from the Modbus PDF; its 30-600 range doesn't hold, see discrepancies) | no | medium (firmware trace + Modbus PDF: u16 `0x200088fe`, writes 0-600; no LCD field, 18kPV manual silent) | no | low (Modbus PDF only: served from byte `0x200068b1` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 24 | ReconnectTime | grid reconnection waiting time | s | 1 | 0 | no | medium (firmware trace + black-box: served, 1-255, default 60; name and unit from the Modbus PDF; its 0-900 range doesn't hold, see discrepancies) | yes | very high (LCD Advanced › `Reconnect time(S)`, s16 3.0 + 18kPV manual p.50 Advanced figure `Reconnect time(S)` + Modbus PDF `ReconnectTime` s; writes 0-3600) | no | low (Modbus PDF only: served from byte `0x200068b2` raw; 6000XP manual silent) | HMI trace | — | — | — |
 
 Served on ceaa-07xx (real RAM, writable), but on no HMI screen and not in the
 12000XP manual, so name and unit rest on the Modbus PDF alone. Use the **factory range 1-255**
@@ -75,3 +75,17 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 - **Flash persistence (T03):** HR 23 (ConnectTime) is pinned in the shared `SETTINGS_MAP` ([`settings_persist_contract.py`](../../../tests/settings_persist_contract.py)) and round-trips **cross-image** (ours writes the factory on-flash byte layout; the factory writes and ours reads it back) in [`test_persist_crossimage.py`](../../../tests/test_persist_crossimage.py) (`test_ours_writes_the_factory_byte_layout_full` / `test_factory_persists_ours_reads_by_class`), plus single-image cold-boot via `test_settings_persist_across_cold_boot` ([`test_arm_sim.py`](../../../tests/test_arm_sim.py)). HR 24 (ReconnectTime) is not pinned — no persistence test yet.
 - **Write bounds:** [`test_settings_validate.c`](../../../tests/test_settings_validate.c) checks HR 23/24 accept 1-255 and reject 0 / 256 / 900 (exception 3); the whole-surface sweep [`test_wrsem_sweep.py`](../../../tests/test_wrsem_sweep.py) now finds ours equal to the factory on HR 24 (it was an `OURS_DEVIATIONS` entry).
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| HR 23 | ConnectTime | byte `0x200068b1` raw | `0` | silent |
+| HR 24 | ReconnectTime | byte `0x200068b2` raw | `60` | silent |

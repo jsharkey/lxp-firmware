@@ -43,12 +43,12 @@ Not characterised: no boundary vectors for HR 166-169 in `wrsem_expected.py`, no
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 166 | BatLowtoUtilityVoltage | battery-low-to-utility voltage | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 167 | BatLowtoUtilitySOC | battery-low-to-utility SOC | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 168 | ACChgBatCurrent | AC charge battery current | A | 1 | 0 | yes | very high (HMI `AC Charge Battery Current` 1 A + 12000XP manual p.55, p.68 + Modbus PDF) | no | low (not served: reads constant 0, writes refused) | HMI trace | — | — |
-| HR 169 | OngridEOD_Voltage | on-grid EOD voltage | V | 0.1 | 1 | yes | very high (HMI `On Grid EOD Volt` 0.1 V + 12000XP manual p.58, p.70 + Modbus PDF; range medium) | yes | very high (LCD `On-grid Cut-off(V)` 0.1 V + 18kPV manual p.48 + Modbus PDF; writes 400-560) | HMI trace | — | — |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 166 | BatLowtoUtilityVoltage | battery-low-to-utility voltage | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 167 | BatLowtoUtilitySOC | battery-low-to-utility SOC | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 168 | ACChgBatCurrent | AC charge battery current | A | 1 | 0 | yes | very high (HMI `AC Charge Battery Current` 1 A + 12000XP manual p.55, p.68 + Modbus PDF) | no | low (not served: reads constant 0, writes refused) | no | medium (6000XP manual p.41 setting 6 `Ic` AC charge current 0-125 A, default 30 A (= emulated code default 30); served from u16 `0x2000643c` ÷ 10; LCD untraced) | HMI trace | — | — | — |
+| HR 169 | OngridEOD_Voltage | on-grid EOD voltage | V | 0.1 | 1 | yes | very high (HMI `On Grid EOD Volt` 0.1 V + 12000XP manual p.58, p.70 + Modbus PDF; range medium) | yes | very high (LCD `On-grid Cut-off(V)` 0.1 V + 18kPV manual p.48 + Modbus PDF; writes 400-560) | no | medium (6000XP manual p.43 setting 12 `Eod` end-of-discharge voltage up to 58 V, default 42 V (= emulated code default 420); served from u16 `0x20006453` raw; LCD untraced) | HMI trace | — | — | — |
 
 ### Per-source detail
 
@@ -90,3 +90,19 @@ Not characterised: no boundary vectors for HR 166-169 in `wrsem_expected.py`, no
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
 - **No test yet.** HR 166-169 are not in `wrsem_expected.py`, `SETTINGS_MAP`/`SETTINGS_DEFAULTS`, or any contract.
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| HR 166 | BatLowtoUtilityVoltage | not served (constant, no RAM read) | `0` | silent |
+| HR 167 | BatLowtoUtilitySOC | not served (constant, no RAM read) | `0` | silent |
+| HR 168 | ACChgBatCurrent | u16 `0x2000643c` ÷ 10 | `30` | p.41 setting 6 `Ic` AC charge current 0-125 A, default 30 A (= emulated code default 30) |
+| HR 169 | OngridEOD_Voltage | u16 `0x20006453` raw | `420` | p.43 setting 12 `Eod` end-of-discharge voltage up to 58 V, default 42 V (= emulated code default 420) |

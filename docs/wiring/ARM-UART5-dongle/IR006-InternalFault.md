@@ -32,9 +32,9 @@ A diagnostic/trouble code distinct from the main fault bitfield (IR 60/61 — se
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 6 | InternalFault | Internal DTC (safety-CPU diagnostic word) | — (raw code) | 1 | 0 | no | medium (firmware trace + Modbus PDF p.8 name only: no HMI row reads the source RAM, 12000XP manual silent; code values undefined) | no | low (Modbus PDF only: served from bytes `0x20009b2a`/`0x20009628`, no LCD VP reads them; 18kPV manual silent) | firmware trace | no | no |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 6 | InternalFault | Internal DTC (safety-CPU diagnostic word) | — (raw code) | 1 | 0 | no | medium (firmware trace + Modbus PDF p.8 name only: no HMI row reads the source RAM, 12000XP manual silent; code values undefined) | no | low (Modbus PDF only: served from bytes `0x20009b2a`/`0x20009628`, no LCD VP reads them; 18kPV manual silent) | no | low (Modbus PDF only: served from byte `0x20006bd5` + u16 `0x20006b22`; 6000XP manual silent) | firmware trace | no | no | no |
 
 ### Per-source detail
 
@@ -67,3 +67,16 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   ([`safety_cpu.c`](../../../src/safety/safety_cpu.c) `PUT(IR_INTERNAL_FAULT, +0xc8)`).
   The factory's gate on the ARM-local byte `0x2000d185` (HR 18; IR 6 = 0 when it is
   non-zero, 0 in the normal state) is a documented refinement (hand-off).
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| IR 6 | InternalFault | byte `0x20006bd5` + u16 `0x20006b22` | — | silent |

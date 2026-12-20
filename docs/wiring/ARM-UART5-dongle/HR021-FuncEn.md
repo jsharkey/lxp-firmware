@@ -27,24 +27,24 @@ mode/standby. **Open:** per-bit mapping into the DSP config block.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 21 bit 0 | FuncEn.EPSEn | Off-grid (EPS) mode enable | bool | — | — | no | low (Modbus PDF only: no HMI field reads the bit) | yes | very high (LCD Advanced › `Offgrid output` checkbox, also the home-page UPS icon + 18kPV manual p.50 text and Advanced figure `Off-grid output` + Modbus PDF "off-grid mode enabled") | HMI trace | — | — |
-| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | Over-frequency load derate enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 1 of `0x200088fc`; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 21 bit 2 | FuncEn.DRMSEn | DRMS enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 2 of `0x200088fc`; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 21 bit 3 | FuncEn.LVRTEn | Low-voltage ride-through enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 3 of `0x200088fc`; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 21 bit 4 | FuncEn.AntiIslandEn | Anti-islanding enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 4 of `0x200088fc`; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 21 bit 5 | FuncEn.NeutralDetectEn | Neutral (zero-ground) detect enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 5 of `0x200088fc`; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | Grid-connect power soft-start enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 6 of `0x200088fc`; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 21 bit 7 | FuncEn.ACChargeEn | AC charge enable | bool | — | — | no | low (Modbus PDF only) | yes | very high (LCD Charge › `AC charge` checkbox + 18kPV manual p.47 text and Charge figure `AC Charge` + Modbus PDF) | HMI trace | — | — |
-| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | Seamless off-grid switching enable | bool | — | — | no | low (Modbus PDF only) | yes | very high (LCD Advanced › `Seamless switch` checkbox + 18kPV manual p.50 text and Advanced figure + Modbus PDF) | HMI trace | — | — |
-| HR 21 bit 9 | FuncEn.SetToStandby | Normal/Standby (0 Standby, 1 Normal) | enum | — | — | yes | very high (HMI `Normal/Standby:` + 12000XP manual p.53 + Modbus PDF) | yes | very high (LCD Basic › `Standby:` checkbox, ticked when the bit is 0 + 18kPV manual p.47 text and Basic figure `Standby` + Modbus PDF) | HMI trace | — | — |
-| HR 21 bit 10 | FuncEn.ForcedDischgEn | Forced discharge enable | bool | — | — | no | low (Modbus PDF only) | yes | very high (LCD Discharge › `Forced discharge` checkbox + 18kPV manual p.48 text and Discharge figure + Modbus PDF) | HMI trace | — | — |
-| HR 21 bit 11 | FuncEn.ForcedChgEn | Forced charge enable | bool | — | — | no | low (Modbus PDF only) | yes | high (LCD Charge › `Charge first(PV)` checkbox + 18kPV manual p.48 text and Charge figure `Charge first (PV)`; the Modbus PDF's "force charge" wording doesn't clearly mean PV-first charging, so no boost) | HMI trace | — | — |
-| HR 21 bit 12 | FuncEn.ISOEn | ISO (PV insulation) detection enable | bool | — | — | yes | very high (HMI `ISO Enable:` + 12000XP manual p.53 + Modbus PDF) | no | low (Modbus PDF only: stored in bit 12 of `0x200088fc`; no LCD field, 18kPV manual silent) | HMI trace | — | — |
-| HR 21 bit 13 | FuncEn.GFCIEn | GFCI enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 13 of `0x200088fc`; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 21 bit 14 | FuncEn.DCIEn | DCI enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 14 of `0x200088fc`; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 21 bit 15 | FuncEn.FeedInGridEn | Export to grid enable | bool | — | — | no | medium (HMI `Export to Grid:` + Modbus PDF; 12000XP manual silent) | yes | very high (LCD Advanced › `Export to Grid` checkbox + 18kPV manual p.51 text and Advanced figure + Modbus PDF `FeedInGridEn`) | HMI trace | — | — |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 21 bit 0 | FuncEn.EPSEn | Off-grid (EPS) mode enable | bool | — | — | no | low (Modbus PDF only: no HMI field reads the bit) | yes | very high (LCD Advanced › `Offgrid output` checkbox, also the home-page UPS icon + 18kPV manual p.50 text and Advanced figure `Off-grid output` + Modbus PDF "off-grid mode enabled") | no | low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent) | HMI trace | — | — | — |
+| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | Over-frequency load derate enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 1 of `0x200088fc`; no LCD field, 18kPV manual silent) | no | low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 21 bit 2 | FuncEn.DRMSEn | DRMS enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 2 of `0x200088fc`; no LCD field, 18kPV manual silent) | no | low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 21 bit 3 | FuncEn.LVRTEn | Low-voltage ride-through enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 3 of `0x200088fc`; no LCD field, 18kPV manual silent) | no | low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 21 bit 4 | FuncEn.AntiIslandEn | Anti-islanding enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 4 of `0x200088fc`; no LCD field, 18kPV manual silent) | no | low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 21 bit 5 | FuncEn.NeutralDetectEn | Neutral (zero-ground) detect enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 5 of `0x200088fc`; no LCD field, 18kPV manual silent) | no | low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | Grid-connect power soft-start enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 6 of `0x200088fc`; no LCD field, 18kPV manual silent) | no | low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 21 bit 7 | FuncEn.ACChargeEn | AC charge enable | bool | — | — | no | low (Modbus PDF only) | yes | very high (LCD Charge › `AC charge` checkbox + 18kPV manual p.47 text and Charge figure `AC Charge` + Modbus PDF) | no | medium (6000XP manual p.44 setting 14 `AC Charge Setting` (enable AC charging first); served from u32 `0x200063bf` low half; LCD untraced) | HMI trace | — | — | — |
+| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | Seamless off-grid switching enable | bool | — | — | no | low (Modbus PDF only) | yes | very high (LCD Advanced › `Seamless switch` checkbox + 18kPV manual p.50 text and Advanced figure + Modbus PDF) | no | low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent) | HMI trace | — | — | — |
+| HR 21 bit 9 | FuncEn.SetToStandby | Normal/Standby (0 Standby, 1 Normal) | enum | — | — | yes | very high (HMI `Normal/Standby:` + 12000XP manual p.53 + Modbus PDF) | yes | very high (LCD Basic › `Standby:` checkbox, ticked when the bit is 0 + 18kPV manual p.47 text and Basic figure `Standby` + Modbus PDF) | no | low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent) | HMI trace | — | — | — |
+| HR 21 bit 10 | FuncEn.ForcedDischgEn | Forced discharge enable | bool | — | — | no | low (Modbus PDF only) | yes | very high (LCD Discharge › `Forced discharge` checkbox + 18kPV manual p.48 text and Discharge figure + Modbus PDF) | no | low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent) | HMI trace | — | — | — |
+| HR 21 bit 11 | FuncEn.ForcedChgEn | Forced charge enable | bool | — | — | no | low (Modbus PDF only) | yes | high (LCD Charge › `Charge first(PV)` checkbox + 18kPV manual p.48 text and Charge figure `Charge first (PV)`; the Modbus PDF's "force charge" wording doesn't clearly mean PV-first charging, so no boost) | no | low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent) | HMI trace | — | — | — |
+| HR 21 bit 12 | FuncEn.ISOEn | ISO (PV insulation) detection enable | bool | — | — | yes | very high (HMI `ISO Enable:` + 12000XP manual p.53 + Modbus PDF) | no | low (Modbus PDF only: stored in bit 12 of `0x200088fc`; no LCD field, 18kPV manual silent) | no | medium (6000XP manual p.48 setting 27 `PV Isolation Protection`, enable/disable, default disable; served from u32 `0x200063bf` low half; LCD untraced) | HMI trace | — | — | — |
+| HR 21 bit 13 | FuncEn.GFCIEn | GFCI enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 13 of `0x200088fc`; no LCD field, 18kPV manual silent) | no | low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 21 bit 14 | FuncEn.DCIEn | DCI enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 14 of `0x200088fc`; no LCD field, 18kPV manual silent) | no | low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 21 bit 15 | FuncEn.FeedInGridEn | Export to grid enable | bool | — | — | no | medium (HMI `Export to Grid:` + Modbus PDF; 12000XP manual silent) | yes | very high (LCD Advanced › `Export to Grid` checkbox + 18kPV manual p.51 text and Advanced figure + Modbus PDF `FeedInGridEn`) | no | low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent) | HMI trace | — | — | — |
 
 ### Per-source detail
 
@@ -142,3 +142,31 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - **HR 21 (FuncEn):** [`test_dsp_config.c`](../../../tests/test_dsp_config.c) sets `HR_FUNC_EN` (ACChargeEn) and confirms it flows into the config push.
 - **DSP config-push (T10/T25):** FuncEn is bit-remapped into the config frame **block 0 @0x2c** (→ DSP `0xAD85` low byte): bit1→`0x10`, bit4→`0x08`, bit6→`0x04`, bit10→`0x20`, bit11→`0x40` (factory-decoded). Routing verified ours==factory in [`test_dsp_push.py`](../../../tests/test_dsp_push.py) `test_{factory,ours}_grid_push_matches_spec` (`GRID_PUSH`); the bit remap is locked in [`test_dsp_config.c`](../../../tests/test_dsp_config.c). See the [HR→push matrix](../ARM-USART3-DSP/hr-push-matrix.md).
 - **Persistence (slot 0 `+0x13`):** [`test_persist_crossimage.py`](../../../tests/test_persist_crossimage.py) round-trips it cross-image. NB after a cold boot the factory reads FuncEn back with bit 9 set: its boot sanitiser `sub_08013808` forces `SetToStandby` (bit 9) to 1. The getter itself returns the stored word unchanged (see Trace evidence). So the test checks `(got & written) == written`. See [`docs/31`](../../31-factory-quirks.md) Q8 (resolved).
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| HR 21 bit 0 | FuncEn.EPSEn | u32 `0x200063bf` low half | `897` | silent |
+| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | u32 `0x200063bf` low half | `897` | silent |
+| HR 21 bit 2 | FuncEn.DRMSEn | u32 `0x200063bf` low half | `897` | silent |
+| HR 21 bit 3 | FuncEn.LVRTEn | u32 `0x200063bf` low half | `897` | silent |
+| HR 21 bit 4 | FuncEn.AntiIslandEn | u32 `0x200063bf` low half | `897` | silent |
+| HR 21 bit 5 | FuncEn.NeutralDetectEn | u32 `0x200063bf` low half | `897` | silent |
+| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | u32 `0x200063bf` low half | `897` | silent |
+| HR 21 bit 7 | FuncEn.ACChargeEn | u32 `0x200063bf` low half | `897` | p.44 setting 14 `AC Charge Setting` (enable AC charging first) |
+| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | u32 `0x200063bf` low half | `897` | silent |
+| HR 21 bit 9 | FuncEn.SetToStandby | u32 `0x200063bf` low half | `897` | silent |
+| HR 21 bit 10 | FuncEn.ForcedDischgEn | u32 `0x200063bf` low half | `897` | silent |
+| HR 21 bit 11 | FuncEn.ForcedChgEn | u32 `0x200063bf` low half | `897` | silent |
+| HR 21 bit 12 | FuncEn.ISOEn | u32 `0x200063bf` low half | `897` | p.48 setting 27 `PV Isolation Protection`, enable/disable, default disable |
+| HR 21 bit 13 | FuncEn.GFCIEn | u32 `0x200063bf` low half | `897` | silent |
+| HR 21 bit 14 | FuncEn.DCIEn | u32 `0x200063bf` low half | `897` | silent |
+| HR 21 bit 15 | FuncEn.FeedInGridEn | u32 `0x200063bf` low half | `897` | silent |

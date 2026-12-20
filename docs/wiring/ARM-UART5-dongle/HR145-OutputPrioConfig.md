@@ -33,9 +33,9 @@ applies) are separate — [`HR152_157-ACFirst-windows`](HR152_157-ACFirst-window
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 145 | OutputPrioConfig | Output priority | — (enum) | 1 | 0 | no | low (not served on 12000XP: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 145 | OutputPrioConfig | Output priority | — (enum) | 1 | 0 | no | low (not served on 12000XP: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 
 Enum `0` battery first, `1` PV first, `2` AC first: **Modbus PDF only**. No value was rendered or can be: the 12000XP HMI has no output-priority setting.
 
@@ -70,3 +70,16 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 - **HR 145 (OutputPrioConfig):** [`test_settings_validate.c`](../../../tests/test_settings_validate.c) checks the write is refused (exception 2, matching the factory sweep in [`wrsem_expected.py`](../../../tests/wrsem_expected.py)). [`test_dsp_config.c`](../../../tests/test_dsp_config.c) checks block 0 `0x1e` is the constant 3 whatever HR 145 holds, and [`test_dsp_push.py`](../../../tests/test_dsp_push.py) `test_ours_matches_factory_absolute` compares that byte ours-vs-factory.
 - **Not covered:** our own HMI model (`src/hmi/hmi_model.c`) still offers an `Output Prio` item writing HR 145. The factory HMI has no such item. Left as an our-firmware design choice.
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| HR 145 | OutputPrioConfig | not served (constant, no RAM read) | `0` | silent |

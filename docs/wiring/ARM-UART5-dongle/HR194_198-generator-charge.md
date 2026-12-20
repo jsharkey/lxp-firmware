@@ -131,13 +131,13 @@ region when `end_v > start_v + 30`.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 194 | GenChgStartVolt | generator charge start battery voltage | V | 0.1 | 1 | yes | very high (HMI `Gen Charge Start Bat Volt` 0.1 V + 12000XP manual p.57 + Modbus PDF; range high) | yes | very high (LCD generator page `Charge start Volt(V)` 0.1 V + 18kPV manual p.49 figure and text + Modbus PDF; writes 400-540) | HMI trace | — | — |
-| HR 195 | GenChgEndVolt | generator charge end battery voltage | V | 0.1 | 1 | yes | very high (HMI `Gen Charge End Bat Volt` 0.1 V + 12000XP manual p.57 + Modbus PDF) | yes | very high (LCD `Charge end Volt(V)` 0.1 V + 18kPV manual p.49 figure and text + Modbus PDF; writes 420-590) | HMI trace | — | — |
-| HR 196 | GenChgStartSOC | generator charge start battery SOC | % | 1 | 0 | yes | very high (HMI `Gen Charge Start Bat SOC` + 12000XP manual p.57 + Modbus PDF) | yes | very high (LCD `Charge start SOC(%)` + 18kPV manual p.49 figure and text + Modbus PDF; writes 0-99) | HMI trace | — | — |
-| HR 197 | GenChgEndSOC | generator charge end battery SOC | % | 1 | 0 | yes | very high (HMI `Gen Charge End Bat SOC` + 12000XP manual p.57 + Modbus PDF) | yes | very high (LCD `Charge end SOC(%)` + 18kPV manual p.49 figure and text + Modbus PDF; writes 11-100) | HMI trace | — | — |
-| HR 198 | MaxGenChgBatCurr | generator charge battery current | A | 1 | 0 | yes | very high (HMI `Gen Charge Bat Current` 1 A + 12000XP manual p.57 + Modbus PDF; range: Modbus PDF 60 A vs HMI + manual 250 A) | yes | very high (LCD generator page `Charge current limit(A)` 1 A + 18kPV manual p.49 figure and text + Modbus PDF; writes 0-4000) | HMI trace | — | — |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 194 | GenChgStartVolt | generator charge start battery voltage | V | 0.1 | 1 | yes | very high (HMI `Gen Charge Start Bat Volt` 0.1 V + 12000XP manual p.57 + Modbus PDF; range high) | yes | very high (LCD generator page `Charge start Volt(V)` 0.1 V + 18kPV manual p.49 figure and text + Modbus PDF; writes 400-540) | no | medium (6000XP manual p.47 setting 25 generator charge start voltage 38.4-52 V; p.23-24; served from u16 `0x20006458` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 195 | GenChgEndVolt | generator charge end battery voltage | V | 0.1 | 1 | yes | very high (HMI `Gen Charge End Bat Volt` 0.1 V + 12000XP manual p.57 + Modbus PDF) | yes | very high (LCD `Charge end Volt(V)` 0.1 V + 18kPV manual p.49 figure and text + Modbus PDF; writes 420-590) | no | medium (6000XP manual p.47 setting 25 generator charge end voltage 48-59 V; p.23-24; served from u16 `0x2000645a` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 196 | GenChgStartSOC | generator charge start battery SOC | % | 1 | 0 | yes | very high (HMI `Gen Charge Start Bat SOC` + 12000XP manual p.57 + Modbus PDF) | yes | very high (LCD `Charge start SOC(%)` + 18kPV manual p.49 figure and text + Modbus PDF; writes 0-99) | no | medium (6000XP manual p.47 setting 25 generator charge start SOC 1-90 %; served from byte `0x2000645c` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 197 | GenChgEndSOC | generator charge end battery SOC | % | 1 | 0 | yes | very high (HMI `Gen Charge End Bat SOC` + 12000XP manual p.57 + Modbus PDF) | yes | very high (LCD `Charge end SOC(%)` + 18kPV manual p.49 figure and text + Modbus PDF; writes 11-100) | no | medium (6000XP manual p.47 setting 25 generator charge end SOC 20-100 %; served from byte `0x2000645d` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 198 | MaxGenChgBatCurr | generator charge battery current | A | 1 | 0 | yes | very high (HMI `Gen Charge Bat Current` 1 A + 12000XP manual p.57 + Modbus PDF; range: Modbus PDF 60 A vs HMI + manual 250 A) | yes | very high (LCD generator page `Charge current limit(A)` 1 A + 18kPV manual p.49 figure and text + Modbus PDF; writes 0-4000) | no | medium (6000XP manual p.41 setting 6 `Ic` generator charge current 0-110 A, default 30 A (= emulated code default 30); served from u16 `0x2000645e` ÷ 10; LCD untraced) | HMI trace | — | — | — |
 
 ### Per-source detail
 
@@ -219,3 +219,20 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   (rejects 0), 197 `20-100`, 198 `≥1` one-sided (rejects 0, accepts above the spec's
   60); ours replicates them (host boundaries in
   [`test_settings_validate.c`](../../../tests/test_settings_validate.c)).
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| HR 194 | GenChgStartVolt | u16 `0x20006458` raw | `464` | p.47 setting 25 generator charge start voltage 38.4-52 V; p.23-24 |
+| HR 195 | GenChgEndVolt | u16 `0x2000645a` raw | `480` | p.47 setting 25 generator charge end voltage 48-59 V; p.23-24 |
+| HR 196 | GenChgStartSOC | byte `0x2000645c` raw | `20` | p.47 setting 25 generator charge start SOC 1-90 % |
+| HR 197 | GenChgEndSOC | byte `0x2000645d` raw | `100` | p.47 setting 25 generator charge end SOC 20-100 % |
+| HR 198 | MaxGenChgBatCurr | u16 `0x2000645e` ÷ 10 | `30` | p.41 setting 6 `Ic` generator charge current 0-110 A, default 30 A (= emulated code default 30) |

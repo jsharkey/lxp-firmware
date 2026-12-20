@@ -5,11 +5,12 @@ Every per-register file in docs/wiring/ARM-UART5-dongle/ carries a
 "### Summary (for downstream register maps)" table with the columns
 
     reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence
-        | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home
+        | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence
+        | metadata source | 12000XP home | 18kPV home | 6000XP home
 
-(see provenance.md; a "—" in the 18kPV columns means not yet assessed on 18kPV;
-the two "home" columns say whether that model's HMI/LCD main overview page shows
-the field: "yes (...)" or "no" for an input register, "—" for a holding register).  This tool reads them all and writes fields.md: one row per
+(see provenance.md; a "—" in an 18kPV or 6000XP column means not yet assessed on
+that model; the three "home" columns say whether that model's main overview page
+shows the field: "yes (...)" or "no" for an input register, "—" for a holding register).  This tool reads them all and writes fields.md: one row per
 field, sorted IR then HR by register, each linked back to the file that owns it.
 It is the hand-off for downstream register maps (e.g. the lxp-esphome TSVs).
 
@@ -27,10 +28,12 @@ DIR = os.path.join(ROOT, "docs", "wiring", "ARM-UART5-dongle")
 OUT = os.path.join(DIR, "fields.md")
 COLS = ["reg", "field", "name", "unit", "scale", "decimals",
         "12000xp traced", "12000xp confidence", "18kpv traced", "18kpv confidence",
-        "metadata source", "12000xp home", "18kpv home"]
+        "6000xp traced", "6000xp confidence",
+        "metadata source", "12000xp home", "18kpv home", "6000xp home"]
 HEADER = ["reg", "field", "name", "unit", "scale", "decimals",
           "12000XP traced", "12000XP confidence", "18kPV traced", "18kPV confidence",
-          "metadata source", "12000XP home", "18kPV home"]
+          "6000XP traced", "6000XP confidence",
+          "metadata source", "12000XP home", "18kPV home", "6000XP home"]
 HOME = ("yes", "no", "—")
 
 
@@ -66,9 +69,9 @@ def collect():
             if len(cells) != len(COLS):
                 errors.append(f"{f}: {len(cells)} cells: {l[:70]}")
                 continue
-            if re.search(r"\b[A-Z]+_\d+\b", "".join(cells[6:10])):
+            if re.search(r"\b[A-Z]+_\d+\b", "".join(cells[6:12])):
                 errors.append(f"{f}: placeholder left in row: {l[:70]}")
-            for v in cells[11:13]:
+            for v in cells[13:16]:
                 if not v.lower().startswith(HOME):
                     errors.append(f"{f}: home cell must start yes/no/—: {l[:70]}")
                 elif cells[0].startswith("HR") != (v == "—"):
@@ -82,8 +85,11 @@ def render(rows):
     traced = sum(1 for _, c, _ in rows if c[6].lower().startswith("yes"))
     traced18 = sum(1 for _, c, _ in rows if c[8].lower().startswith("yes"))
     assessed18 = sum(1 for _, c, _ in rows if c[8] not in ("—", "-", ""))
-    home = sum(1 for _, c, _ in rows if c[11].lower().startswith("yes"))
-    home18 = sum(1 for _, c, _ in rows if c[12].lower().startswith("yes"))
+    traced6k = sum(1 for _, c, _ in rows if c[10].lower().startswith("yes"))
+    assessed6k = sum(1 for _, c, _ in rows if c[10] not in ("—", "-", ""))
+    home = sum(1 for _, c, _ in rows if c[13].lower().startswith("yes"))
+    home18 = sum(1 for _, c, _ in rows if c[14].lower().startswith("yes"))
+    home6k = sum(1 for _, c, _ in rows if c[15].lower().startswith("yes"))
     out = [
         "# Dongle register fields — combined provenance table",
         "",
@@ -91,8 +97,9 @@ def render(rows):
         "from the `### Summary` table of every per-register file in this directory —",
         "do not edit by hand; edit the owning file (last column) and regenerate.",
         "Column meanings, the confidence scale and what *traced* means are defined in",
-        "[`provenance.md`](provenance.md). Firmware: ceaa-07xx (12000XP) and",
-        "FAAB-1Bxx (18kPV); `—` in an 18kPV column = not yet assessed on 18kPV.",
+        "[`provenance.md`](provenance.md). Firmware: ceaa-07xx (12000XP),",
+        "FAAB-1Bxx (18kPV) and ccaa-xx12xx (6000XP); `—` in an 18kPV or 6000XP",
+        "column = not yet assessed on that model.",
         "Ratings rest on each model's own Manual PDF and HMI/LCD; the Modbus PDF",
         "only lifts a high to a very high.",
         "",
@@ -100,8 +107,11 @@ def render(rows):
         "firmware trace and rated high or very high).",
         f"18kPV: {assessed18} assessed, {traced18} traced (an LCD field backed by a",
         "firmware trace through the DWIN VP shadow; see provenance.md).",
-        f"Main overview (home) page: {home} fields on the 12000XP, {home18} on the 18kPV",
-        "(the `12000XP home` / `18kPV home` columns; see provenance.md).",
+        f"6000XP: {assessed6k} assessed, {traced6k} traced (its segment LCD isn't emulated,",
+        "so its ratings rest on the 6000XP manual and the emulated register read; see provenance.md).",
+        f"Main overview (home) page: {home} fields on the 12000XP, {home18} on the 18kPV,",
+        f"{home6k} on the 6000XP (the `12000XP home` / `18kPV home` / `6000XP home` columns;",
+        "the 6000XP's from its manual only; see provenance.md).",
         "",
         "| " + " | ".join(HEADER) + " | file |",
         "|" + "---|" * (len(COLS) + 1),

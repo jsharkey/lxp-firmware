@@ -129,9 +129,9 @@ Output-priority is a *holding* register —
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 0 | State | Operating state (working mode) | — (enum) | 1 | 0 | yes | very high (name: HMI `Status:` + 12000XP manual p.51/p.76 + Modbus PDF; enum texts: very high for 14 Modbus PDF codes, `0x01`/`0x11`/`0x19` high, unlisted codes medium) | yes | high (name: LCD `Status` raw number + 18kPV manual p.31 status reads `0` in standby; code `0x00` very high with the Modbus PDF; `0x01`, `0x02` and the 11 running codes of Table 9 **medium**: the 18kPV firmware writes or dispatches on each with matching behaviour + Modbus PDF (were low); `0x60` low, an 18kPV-only code with no name in any document; see [18kPV](#18kpv)) | HMI trace | yes (area 3: state text, shown when no fault or warning is active) | yes (user override: downstream shows it as the status LED colour; evidence alone: no, the state number is on Data › Other only) |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 0 | State | Operating state (working mode) | — (enum) | 1 | 0 | yes | very high (name: HMI `Status:` + 12000XP manual p.51/p.76 + Modbus PDF; enum texts: very high for 14 Modbus PDF codes, `0x01`/`0x11`/`0x19` high, unlisted codes medium) | yes | high (name: LCD `Status` raw number + 18kPV manual p.31 status reads `0` in standby; code `0x00` very high with the Modbus PDF; `0x01`, `0x02` and the 11 running codes of Table 9 **medium**: the 18kPV firmware writes or dispatches on each with matching behaviour + Modbus PDF (were low); `0x60` low, an 18kPV-only code with no name in any document; see [18kPV](#18kpv)) | no | medium (6000XP manual p.54 §13.1 status-code table: `00` standby, `02` FW updating, `08` PV charge, `10` battery on-grid, `11` bypass, `14` PV+battery on-grid, `19` PV charge+bypass, `20` AC charge, `40` battery off-grid, `80` PV off-grid, `C0` PV+battery off-grid, `88` PV charge off-grid (hex, as the Modbus PDF's codes); p.37 area 1 shows the status by default; served from byte `0x20006bd4` raw; LCD untraced) | HMI trace | yes (area 3: state text, shown when no fault or warning is active) | yes (user override: downstream shows it as the status LED colour; evidence alone: no, the state number is on Data › Other only) | yes (manual only, untraced: p.37 LCD area 1, status code by default) |
 
 ### Per-source detail
 
@@ -266,3 +266,16 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - **Factory oracle + ours e2e (T06b):** [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) `test_usart2_classifier_is_pure_passthrough` + `test_usart2_mode_reaches_ir_state` (mode byte on the USART2 wire → IR_STATE verbatim; fault → FaultCode, not IR 0); ours [`test_arm_sim_self_only.py`](../../../tests/test_arm_sim_self_only.py) `test_usart2_mode_classified_passthrough_e2e`.
 - **Secondary-mode merge:** factory oracle `test_usart2_classifier_secondary_mode_merge` ([`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py)) and ours `test_usart2_secondary_mode_merge_e2e` ([`test_arm_sim_self_only.py`](../../../tests/test_arm_sim_self_only.py)), sharing `STATE_MERGE_VECTORS` in [`arm_sim_contract.py`](../../../tests/arm_sim_contract.py).
 - **IR 0 (State):** engine read path — [`test_modbus.c`](../../../tests/test_modbus.c) reads `IR_STATE`. Also the run-enable relay contract: [`arm_sim_contract.py`](../../../tests/arm_sim_contract.py) `RUN_STATES`/`NONRUN_STATES` drive PC6 from the State value, held by `test_relay_follows_working_mode` in [`test_arm_sim_self_only.py`](../../../tests/test_arm_sim_self_only.py) / [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py).
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| IR 0 | State | byte `0x20006bd4` raw | — | p.54 §13.1 status-code table: `00` standby, `02` FW updating, `08` PV charge, `10` battery on-grid, `11` bypass, `14` PV+battery on-grid, `19` PV charge+bypass, `20` AC charge, `40` battery off-grid, `80` PV off-grid, `C0` PV+battery off-grid, `88` PV charge off-grid (hex, as the Modbus PDF's codes); p.37 area 1 shows the status by default |

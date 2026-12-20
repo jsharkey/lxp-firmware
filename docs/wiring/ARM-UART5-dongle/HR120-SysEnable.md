@@ -24,13 +24,13 @@ threshold registers (voltage vs SOC) are active.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 120 bit 0 | stSysEnable.HalfHourACChrStartEn | Half-hour AC-charge start enable | bool | — | — | no | low (no ARM reader; masked out of the DSP push) | no | low (stored in `0x20008a48`; no LCD field; 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 120 bits 1-3 | stSysEnable.ACChargeType | AC charge based on (0-5) | enum | — | — | yes | very high (values 0-3: HMI `AC Chg Based On`, each value rendered + 12000XP manual p.55 + Modbus PDF); values 4, 5 high (HMI + 12000XP manual; the Modbus PDF lacks them) | yes | high (value 1: LCD AC-charge `According to SOC/Volt` checkbox, written as `(old & 0xF1) \| (box & 2)` + 18kPV manual p.47 figure, same checkbox; the ARM's AC-charge evaluator `sub_0800fe50` uses value 1 to start charging at HR 160 / HR 158, see 18kPV; the Modbus PDF's 1 = by time doesn't apply on this image); value 0 high (box clear); values 2-7 low (Modbus PDF only, not offered, act as 0) | HMI trace | — | — |
-| HR 120 bits 4-5 | stSysEnable.DischgCtrlType | Discharge control (0 voltage, 1 SOC) | enum | — | — | yes | very high (0, 1: HMI `Discharge Control` + 12000XP manual p.58 + Modbus PDF); value 2 low (Modbus PDF only, not offered) | no | low (stored; no LCD field) | HMI trace | — | — |
-| HR 120 bit 6 | stSysEnable.OnGridEODType | On-grid EOD by (0 voltage, 1 SOC) | enum | — | — | no | low | no | low (stored; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 120 bit 7 | stSysEnable.GenChargeType | Generator charge type (0 voltage, 1 SOC) | enum | — | — | yes | very high (HMI `Generator Charge Type` + 12000XP manual p.57 + Modbus PDF) | no | low (stored; no LCD field) | HMI trace | — | — |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 120 bit 0 | stSysEnable.HalfHourACChrStartEn | Half-hour AC-charge start enable | bool | — | — | no | low (no ARM reader; masked out of the DSP push) | no | low (stored in `0x20008a48`; no LCD field; 18kPV manual silent) | no | low (Modbus PDF only: served from u16 `0x200063df` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 120 bits 1-3 | stSysEnable.ACChargeType | AC charge based on (0-5) | enum | — | — | yes | very high (values 0-3: HMI `AC Chg Based On`, each value rendered + 12000XP manual p.55 + Modbus PDF); values 4, 5 high (HMI + 12000XP manual; the Modbus PDF lacks them) | yes | high (value 1: LCD AC-charge `According to SOC/Volt` checkbox, written as `(old & 0xF1) \| (box & 2)` + 18kPV manual p.47 figure, same checkbox; the ARM's AC-charge evaluator `sub_0800fe50` uses value 1 to start charging at HR 160 / HR 158, see 18kPV; the Modbus PDF's 1 = by time doesn't apply on this image); value 0 high (box clear); values 2-7 low (Modbus PDF only, not offered, act as 0) | no | medium (6000XP manual p.44 setting 14: AC charge by voltage, SOC or start/end times; code values not given; served from u16 `0x200063df` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 120 bits 4-5 | stSysEnable.DischgCtrlType | Discharge control (0 voltage, 1 SOC) | enum | — | — | yes | very high (0, 1: HMI `Discharge Control` + 12000XP manual p.58 + Modbus PDF); value 2 low (Modbus PDF only, not offered) | no | low (stored; no LCD field) | no | medium (6000XP manual p.42 setting 10 `TEOd` discharge control by voltage or SOC; served from u16 `0x200063df` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 120 bit 6 | stSysEnable.OnGridEODType | On-grid EOD by (0 voltage, 1 SOC) | enum | — | — | no | low | no | low (stored; no LCD field) | no | low (Modbus PDF only: served from u16 `0x200063df` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 120 bit 7 | stSysEnable.GenChargeType | Generator charge type (0 voltage, 1 SOC) | enum | — | — | yes | very high (HMI `Generator Charge Type` + 12000XP manual p.57 + Modbus PDF) | no | low (stored; no LCD field) | no | medium (6000XP manual p.47 setting 25 generator charge control `VOL` or `SOC`, default VOL (emulated code default has the bit set); served from u16 `0x200063df` raw; LCD untraced) | HMI trace | — | — | — |
 
 ### Per-source detail
 
@@ -91,3 +91,20 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - **DSP config-push (T10/T25):** SysEnable is pushed to config-frame **block 0 @0x19** as `value & 0xFE` (bit0 cleared; high byte of DSP `0xAD83`). Routing verified ours==factory in [`test_dsp_push.py`](../../../tests/test_dsp_push.py) `test_{factory,ours}_grid_push_matches_spec` (`GRID_PUSH`); the mask is locked in [`test_dsp_config.c`](../../../tests/test_dsp_config.c). See the [HR→push matrix](../ARM-USART3-DSP/hr-push-matrix.md).
 - **DischgCtrlType (bits 4-5):** selects the discharge-control gate mode. The **by-voltage** gate (`sub_0801ed28`, latched hysteresis on battery voltage vs `settings+0x46/+0x48`) is reverse-engineered + reproduced in [`test_dischg_gate.py`](../../../tests/test_dischg_gate.py) / [`dischg_gate_contract.py`](../../../tests/dischg_gate_contract.py) (factory oracle) and ours' [`test_dischg_gate.c`](../../../tests/test_dischg_gate.c) (`inv_dischg_volt_gate`); see [`docs/41`](../../41-charge-discharge-schedule-gates.md). The by-SOC mode depends on the battery-limit struct (T11).
 - **Flash persistence (T03):** HR 120 is pinned in the shared `SETTINGS_MAP` ([`settings_persist_contract.py`](../../../tests/settings_persist_contract.py)) and round-trips **cross-image** (ours writes the factory on-flash byte layout; the factory writes and ours reads it back) in [`test_persist_crossimage.py`](../../../tests/test_persist_crossimage.py) (`test_ours_writes_the_factory_byte_layout_full` / `test_factory_persists_ours_reads_by_class`), plus single-image cold-boot via `test_settings_persist_across_cold_boot` ([`test_arm_sim.py`](../../../tests/test_arm_sim.py)).
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| HR 120 bit 0 | stSysEnable.HalfHourACChrStartEn | u16 `0x200063df` raw | `144` | silent |
+| HR 120 bits 1-3 | stSysEnable.ACChargeType | u16 `0x200063df` raw | `144` | p.44 setting 14: AC charge by voltage, SOC or start/end times; code values not given |
+| HR 120 bits 4-5 | stSysEnable.DischgCtrlType | u16 `0x200063df` raw | `144` | p.42 setting 10 `TEOd` discharge control by voltage or SOC |
+| HR 120 bit 6 | stSysEnable.OnGridEODType | u16 `0x200063df` raw | `144` | silent |
+| HR 120 bit 7 | stSysEnable.GenChargeType | u16 `0x200063df` raw | `144` | p.47 setting 25 generator charge control `VOL` or `SOC`, default VOL (emulated code default has the bit set) |

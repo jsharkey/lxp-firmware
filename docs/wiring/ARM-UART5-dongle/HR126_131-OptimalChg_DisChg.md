@@ -64,14 +64,14 @@ deliberately does **not** wire it into the loop, matching the factory's dormancy
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 126 | OptimalChg_DisChg.Time0-Time7 | half-hour charge/discharge marks 00:00-04:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | no | low (stored as u16 `0x20008a3c`, any word accepted; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 127 | OptimalChg_DisChg.Time8-Time15 | half-hour charge/discharge marks 04:00-08:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | no | low (stored as u16 `0x20008a3e`, any word accepted; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 128 | OptimalChg_DisChg.Time16-Time23 | half-hour charge/discharge marks 08:00-12:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | no | low (stored as u16 `0x20008a40`, any word accepted; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 129 | OptimalChg_DisChg.Time24-Time31 | half-hour charge/discharge marks 12:00-16:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | no | low (stored as u16 `0x20008a42`, any word accepted; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 130 | OptimalChg_DisChg.Time32-Time39 | half-hour charge/discharge marks 16:00-20:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | no | low (stored as u16 `0x20008a44`, any word accepted; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 131 | OptimalChg_DisChg.Time40-Time47 | half-hour charge/discharge marks 20:00-00:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | no | low (stored as u16 `0x20008a46`, any word accepted; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 126 | OptimalChg_DisChg.Time0-Time7 | half-hour charge/discharge marks 00:00-04:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | no | low (stored as u16 `0x20008a3c`, any word accepted; no LCD field) | no | low (Modbus PDF only: served from u16 `0x20007114` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 127 | OptimalChg_DisChg.Time8-Time15 | half-hour charge/discharge marks 04:00-08:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | no | low (stored as u16 `0x20008a3e`, any word accepted; no LCD field) | no | low (Modbus PDF only: served from u16 `0x20007116` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 128 | OptimalChg_DisChg.Time16-Time23 | half-hour charge/discharge marks 08:00-12:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | no | low (stored as u16 `0x20008a40`, any word accepted; no LCD field) | no | low (Modbus PDF only: served from u16 `0x20007118` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 129 | OptimalChg_DisChg.Time24-Time31 | half-hour charge/discharge marks 12:00-16:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | no | low (stored as u16 `0x20008a42`, any word accepted; no LCD field) | no | low (Modbus PDF only: served from u16 `0x2000711a` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 130 | OptimalChg_DisChg.Time32-Time39 | half-hour charge/discharge marks 16:00-20:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | no | low (stored as u16 `0x20008a44`, any word accepted; no LCD field) | no | low (Modbus PDF only: served from u16 `0x2000711c` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 131 | OptimalChg_DisChg.Time40-Time47 | half-hour charge/discharge marks 20:00-00:00 (2 bits/slot) | enum ×8 | 1 | 0 | no | low | no | low (stored as u16 `0x20008a46`, any word accepted; no LCD field) | no | low (Modbus PDF only: served from u16 `0x2000711e` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 
 Each slot field is a 2-bit sub-field (`Time<k>` at bits `2·(k mod 8)` … `+1` of HR `126 + k div 8`); publish as 48 enum sub-fields if needed.
 
@@ -121,3 +121,21 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   finding above): there is no RTC-evaluated verdict and no DSP push to assert, so
   no `optchg` profile is added to [`timewindow_contract.py`](../../../tests/timewindow_contract.py).
   If a later image is found to evaluate the table, that is where its oracle goes.
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| HR 126 | OptimalChg_DisChg.Time0-Time7 | u16 `0x20007114` raw | `0` | silent |
+| HR 127 | OptimalChg_DisChg.Time8-Time15 | u16 `0x20007116` raw | `0` | silent |
+| HR 128 | OptimalChg_DisChg.Time16-Time23 | u16 `0x20007118` raw | `0` | silent |
+| HR 129 | OptimalChg_DisChg.Time24-Time31 | u16 `0x2000711a` raw | `0` | silent |
+| HR 130 | OptimalChg_DisChg.Time32-Time39 | u16 `0x2000711c` raw | `0` | silent |
+| HR 131 | OptimalChg_DisChg.Time40-Time47 | u16 `0x2000711e` raw | `0` | silent |

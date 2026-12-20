@@ -29,20 +29,20 @@ This controls *when* AC-first applies. The Modbus PDF's separate *priority mode*
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 152 lo | ACFirstStartHour | AC First P1 start hour | h | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | HMI trace | — | — |
-| HR 152 hi | ACFirstStartMinute | AC First P1 start minute | min | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | HMI trace | — | — |
-| HR 153 lo | ACFirstEndHour | AC First P1 end hour | h | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | HMI trace | — | — |
-| HR 153 hi | ACFirstEndMinute | AC First P1 end minute | min | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | HMI trace | — | — |
-| HR 154 lo | ACFirstStartHour1 | AC First P2 start hour | h | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | HMI trace | — | — |
-| HR 154 hi | ACFirstStartMinute1 | AC First P2 start minute | min | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | HMI trace | — | — |
-| HR 155 lo | ACFirstEndHour1 | AC First P2 end hour | h | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | HMI trace | — | — |
-| HR 155 hi | ACFirstEndMinute1 | AC First P2 end minute | min | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | HMI trace | — | — |
-| HR 156 lo | ACFirstStartHour2 | AC First P3 start hour | h | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | HMI trace | — | — |
-| HR 156 hi | ACFirstStartMinute2 | AC First P3 start minute | min | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | HMI trace | — | — |
-| HR 157 lo | ACFirstEndHour2 | AC First P3 end hour | h | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | HMI trace | — | — |
-| HR 157 hi | ACFirstEndMinute2 | AC First P3 end minute | min | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | HMI trace | — | — |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 152 lo | ACFirstStartHour | AC First P1 start hour | h | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | no | medium (6000XP manual p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3; served from u16 `0x20006410` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 152 hi | ACFirstStartMinute | AC First P1 start minute | min | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | no | medium (6000XP manual p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3; served from u16 `0x20006410` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 153 lo | ACFirstEndHour | AC First P1 end hour | h | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | no | medium (6000XP manual p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3; served from u16 `0x20006412` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 153 hi | ACFirstEndMinute | AC First P1 end minute | min | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | no | medium (6000XP manual p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3; served from u16 `0x20006412` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 154 lo | ACFirstStartHour1 | AC First P2 start hour | h | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | no | medium (6000XP manual p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3; served from u16 `0x20006414` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 154 hi | ACFirstStartMinute1 | AC First P2 start minute | min | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | no | medium (6000XP manual p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3; served from u16 `0x20006414` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 155 lo | ACFirstEndHour1 | AC First P2 end hour | h | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | no | medium (6000XP manual p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3; served from u16 `0x20006416` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 155 hi | ACFirstEndMinute1 | AC First P2 end minute | min | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | no | medium (6000XP manual p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3; served from u16 `0x20006416` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 156 lo | ACFirstStartHour2 | AC First P3 start hour | h | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | no | medium (6000XP manual p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3; served from u16 `0x20006418` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 156 hi | ACFirstStartMinute2 | AC First P3 start minute | min | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | no | medium (6000XP manual p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3; served from u16 `0x20006418` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 157 lo | ACFirstEndHour2 | AC First P3 end hour | h | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | no | medium (6000XP manual p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3; served from u16 `0x2000641a` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 157 hi | ACFirstEndMinute2 | AC First P3 end minute | min | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | no | medium (6000XP manual p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3; served from u16 `0x2000641a` raw; LCD untraced) | HMI trace | — | — | — |
 
 ### Per-source detail
 
@@ -102,3 +102,27 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - **End-to-end over the wire (HR 152/153 → IR 126 bit 8):** [`test_arm_sim.py`](../../../tests/test_arm_sim.py) `test_modbus_acfirst_window_tracks_rtc`.
 - **Pure predicate:** [`test_acfirst.c`](../../../tests/test_acfirst.c).
 - **Persistence (HR 152-157, slot 0 `+0x64..+0x6e`):** [`test_persist_crossimage.py`](../../../tests/test_persist_crossimage.py) / [`settings_persist_contract.py`](../../../tests/settings_persist_contract.py) — written, journaled, and read back across both images. Offsets pinned by the T03 probe (not in docs/23's original table).
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| HR 152 lo | ACFirstStartHour | u16 `0x20006410` raw | `0` | p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3 |
+| HR 152 hi | ACFirstStartMinute | u16 `0x20006410` raw | `0` | p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3 |
+| HR 153 lo | ACFirstEndHour | u16 `0x20006412` raw | `0` | p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3 |
+| HR 153 hi | ACFirstEndMinute | u16 `0x20006412` raw | `0` | p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3 |
+| HR 154 lo | ACFirstStartHour1 | u16 `0x20006414` raw | `0` | p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3 |
+| HR 154 hi | ACFirstStartMinute1 | u16 `0x20006414` raw | `0` | p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3 |
+| HR 155 lo | ACFirstEndHour1 | u16 `0x20006416` raw | `0` | p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3 |
+| HR 155 hi | ACFirstEndMinute1 | u16 `0x20006416` raw | `0` | p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3 |
+| HR 156 lo | ACFirstStartHour2 | u16 `0x20006418` raw | `0` | p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3 |
+| HR 156 hi | ACFirstStartMinute2 | u16 `0x20006418` raw | `0` | p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3 |
+| HR 157 lo | ACFirstEndHour2 | u16 `0x2000641a` raw | `0` | p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3 |
+| HR 157 hi | ACFirstEndMinute2 | u16 `0x2000641a` raw | `0` | p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3 |

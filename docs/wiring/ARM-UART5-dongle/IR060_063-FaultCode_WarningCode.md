@@ -111,12 +111,12 @@ see [`IR006-InternalFault`](IR006-InternalFault.md) and
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 60 | FaultCode L | Fault bitfield, bits 0-15 | — (bitfield) | 1 | 0 | yes | very high (word: HMI `FaultCode:` hex + Fault Status + 12000XP manual pp.51-52 + Modbus PDF; per-bit ratings below) | yes | very high (word: LCD `FaultCode` hex + Fault status bits + 18kPV manual pp.69-70 + Modbus PDF; per-bit ratings in 18kPV) | HMI trace | yes (header `Error:NN`) | yes (status icon VP `5010`: `Error` if any fault bit, else `Notice` if any warning bit, else `Normal`) |
-| IR 61 | FaultCode H | Fault bitfield, bits 16-31 | — (bitfield) | 1 | 0 | yes | very high (as IR 60) | yes | very high (as IR 60) | HMI trace | yes (header `Error:NN`) | yes (status icon VP `5010`: `Error` if any fault bit, else `Notice` if any warning bit, else `Normal`) |
-| IR 62 | WarningCode L | Warning bitfield, bits 0-15 | — (bitfield) | 1 | 0 | yes | very high (word: HMI `AlarmCode:` hex + Alarm Status + 12000XP manual pp.51-52 + Modbus PDF; per-bit ratings below) | yes | very high (word: Modbus PDF `WarningCode` = LCD `AlarmCode` + Alarm status bits + 18kPV manual pp.71-72; per-bit ratings in 18kPV) | HMI trace | yes (header `Warning:NN`) | yes (status icon VP `5010`: `Error` if any fault bit, else `Notice` if any warning bit, else `Normal`) |
-| IR 63 | WarningCode H | Warning bitfield, bits 16-31 | — (bitfield) | 1 | 0 | yes | very high (as IR 62) | yes | very high (as IR 62) | HMI trace | yes (header `Warning:NN`) | yes (status icon VP `5010`: `Error` if any fault bit, else `Notice` if any warning bit, else `Normal`) |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 60 | FaultCode L | Fault bitfield, bits 0-15 | — (bitfield) | 1 | 0 | yes | very high (word: HMI `FaultCode:` hex + Fault Status + 12000XP manual pp.51-52 + Modbus PDF; per-bit ratings below) | yes | very high (word: LCD `FaultCode` hex + Fault status bits + 18kPV manual pp.69-70 + Modbus PDF; per-bit ratings in 18kPV) | no | medium (6000XP manual p.57-59 §13.3 fault-code table (codes 00-31, shown as the 2-digit code with the fault icon, p.38 area 4); served from u32 `0x20006bcc` low half; LCD untraced) | HMI trace | yes (header `Error:NN`) | yes (status icon VP `5010`: `Error` if any fault bit, else `Notice` if any warning bit, else `Normal`) | yes (manual only, untraced: p.38 LCD area 4 (status icon + 2-digit code), fault icon + code) |
+| IR 61 | FaultCode H | Fault bitfield, bits 16-31 | — (bitfield) | 1 | 0 | yes | very high (as IR 60) | yes | very high (as IR 60) | no | medium (6000XP manual p.57-59 §13.3 fault-code table (codes 00-31, shown as the 2-digit code with the fault icon, p.38 area 4); served from u32 `0x20006bcc` high half; LCD untraced) | HMI trace | yes (header `Error:NN`) | yes (status icon VP `5010`: `Error` if any fault bit, else `Notice` if any warning bit, else `Normal`) | yes (manual only, untraced: p.38 LCD area 4 (status icon + 2-digit code), fault icon + code) |
+| IR 62 | WarningCode L | Warning bitfield, bits 0-15 | — (bitfield) | 1 | 0 | yes | very high (word: HMI `AlarmCode:` hex + Alarm Status + 12000XP manual pp.51-52 + Modbus PDF; per-bit ratings below) | yes | very high (word: Modbus PDF `WarningCode` = LCD `AlarmCode` + Alarm status bits + 18kPV manual pp.71-72; per-bit ratings in 18kPV) | no | medium (6000XP manual p.55-56 §13.2 warning-code table (codes 00-31, shown as the 2-digit code with the warning icon, p.38 area 4); served from u32 `0x20006bd0` low half; LCD untraced) | HMI trace | yes (header `Warning:NN`) | yes (status icon VP `5010`: `Error` if any fault bit, else `Notice` if any warning bit, else `Normal`) | yes (manual only, untraced: p.38 LCD area 4 (status icon + 2-digit code), warning icon + code) |
+| IR 63 | WarningCode H | Warning bitfield, bits 16-31 | — (bitfield) | 1 | 0 | yes | very high (as IR 62) | yes | very high (as IR 62) | no | medium (6000XP manual p.55-56 §13.2 warning-code table (codes 00-31, shown as the 2-digit code with the warning icon, p.38 area 4); served from u32 `0x20006bd0` high half; LCD untraced) | HMI trace | yes (header `Warning:NN`) | yes (status icon VP `5010`: `Error` if any fault bit, else `Notice` if any warning bit, else `Normal`) | yes (manual only, untraced: p.38 LCD area 4 (status icon + 2-digit code), warning icon + code) |
 
 "Traced" here means the word itself (RAM ⇄ HMI/LCD field); the per-bit names are rated separately below.
 The word ratings were high before the re-rating pass. They're very high now because the
@@ -383,3 +383,19 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - **W002 AFCI High (bit 2), factory oracle:** [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) `test_afci_uart4_poll_threshold_latch_and_clear`. A fake AFCI board on UART4 feeds an over-threshold arc; IR 62 bit 2 is set (and W001 bit 1 clear while the board answers), and an HR 179 bit-2 write clears it. W001 link loss is not black-box tested (too slow); it was seen rendered on the HMI. See [`IR140_152-AFCI.md`](IR140_152-AFCI.md).
 - **W008 FW-version mismatch:** see [`HR009_010-FW-versions.md`](HR009_010-FW-versions.md) (identity compare, T12).
 - (The **BMS** fault/warn at IR 99/100 are a different source and *are* covered — see [`IR081_106-BMS.md`](IR081_106-BMS.md).)
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| IR 60 | FaultCode L | u32 `0x20006bcc` low half | — | p.57-59 §13.3 fault-code table (codes 00-31, shown as the 2-digit code with the fault icon, p.38 area 4) |
+| IR 61 | FaultCode H | u32 `0x20006bcc` high half | — | p.57-59 §13.3 fault-code table (codes 00-31, shown as the 2-digit code with the fault icon, p.38 area 4) |
+| IR 62 | WarningCode L | u32 `0x20006bd0` low half | — | p.55-56 §13.2 warning-code table (codes 00-31, shown as the 2-digit code with the warning icon, p.38 area 4) |
+| IR 63 | WarningCode H | u32 `0x20006bd0` high half | — | p.55-56 §13.2 warning-code table (codes 00-31, shown as the 2-digit code with the warning icon, p.38 area 4) |

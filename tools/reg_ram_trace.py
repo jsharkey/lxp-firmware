@@ -30,6 +30,14 @@ That image has no per-register getter: the IR (sub_0803c170) and HR (sub_0803ab1
 code, and the func-04/03 handlers copy the requested window out. The tool then
 attributes every RAM read to the next buffer word written (word k = register k),
 and probes by re-running the serializer with the read RAM seeded (docs/49).
+
+6000XP (ccaa-xx12xx_comm_250806, monolithic at 0x08000000): set
+LXP_FACTORY_IMAGE=reference/ccaa-xx12xx_comm_250806.bin. It has per-register getters
+like the 12000XP: IR sub_08035088, HR sub_0803468c, both called from the
+func-03/04 handler sub_0803604c. The handler serves some ranges itself (IR 154-169,
+400-519, 600-900, 1000-1120, 5000-5127; HR 5000-5015), so for those the tool calls
+the handler with a one-register request frame and reads the value from the reply;
+RAM every reply reads (address, SN) is left out of the reads list.
 """
 import os, sys, struct
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -39,10 +47,63 @@ from arm_sim import ArmSim
 IMG = os.environ.get("LXP_FACTORY_IMAGE", "reference/ceaa-07xx_vE_260214.bin")
 GETTER = {"ir": 0x0801deec, "hr": 0x0801d48c}          # 12000XP ceaa-07xx
 BANK = None                                           # 18kPV FAAB-1Bxx: (serializers, buffer)
+if "ccaa-xx12xx" in os.path.basename(IMG):
+    GETTER = {"ir": 0x08035088, "hr": 0x0803468c}      # 6000XP ccaa-xx12xx
 if "FAAB-1Bxx" in os.path.basename(IMG):
     BANK = ({"ir": 0x0803c170, "hr": 0x0803ab14}, 0x20005d58)
 RAM_LO, RAM_HI = 0x20000000, 0x20010000
 PROBE = 0x1234
+SIXK = "ccaa-xx12xx" in os.path.basename(IMG)
+SIXK_HANDLER, SIXK_FLAG = 0x0803604c, 0x200074b6       # flag bit 0 = 0: dongle frame (SN, LE start/count)
+SIXK_REQ, SIXK_RESP = 0x2000e000, 0x2000e400
+
+
+def sixk_routed(space, reg):
+    """True when the 6000XP func-03/04 handler serves reg itself (not via the getter)."""
+    if space == "hr":
+        return 5000 <= reg < 5016
+    return (154 <= reg < 170 or 400 <= reg < 520 or 600 <= reg < 900
+            or 1000 <= reg < 1120 or 5000 <= reg < 5128)
+
+
+def sixk_call(sim, space, reg):
+    sim.uc.mem_write(SIXK_FLAG, bytes([sim.uc.mem_read(SIXK_FLAG, 1)[0] & 0xFE]))
+    req = bytearray(0x40)
+    req[0], req[1] = 1, (4 if space == "ir" else 3)
+    struct.pack_into("<HH", req, 12, reg, 1)
+    sim.uc.mem_write(SIXK_REQ, bytes(req))
+    sim.uc.mem_write(SIXK_RESP, b"\xee" * 0x40)
+    sim.call(SIXK_HANDLER, (0, SIXK_REQ, SIXK_RESP))
+    b = bytes(sim.uc.mem_read(SIXK_RESP, 0x20))
+    return None if b[1] & 0x80 else b[15] | b[16] << 8   # reply: addr, func, SN[10], start, count, data
+
+
+def sixk_trace(sim, space, reg, _base={}):
+    def reads_of(r):
+        got = []
+        def hook(uc, access, addr, size, value, ud):
+            if RAM_LO <= addr < SIXK_REQ:
+                got.append((addr, size))
+        h = sim.uc.hook_add(UC_HOOK_MEM_READ, hook)
+        try:
+            v = sixk_call(sim, space, r)
+        finally:
+            sim.uc.hook_del(h)
+        return v, got
+    if space not in _base:
+        _base[space] = set(reads_of(9999)[1])          # an unserved register: the reply overhead
+    v0, got = reads_of(reg)
+    uniq = []
+    for x in got:
+        if x not in _base[space] and x not in uniq:
+            uniq.append(x)
+    saved = [(a, bytes(sim.uc.mem_read(a, s))) for a, s in uniq]
+    for a, s in uniq:
+        sim.uc.mem_write(a, (PROBE & ((1 << (8 * s)) - 1)).to_bytes(s, "little"))
+    v1 = sixk_call(sim, space, reg)
+    for a, b in saved:
+        sim.uc.mem_write(a, b)
+    return v0, uniq, v1, None
 
 
 def boot():
@@ -131,6 +192,8 @@ def main():
         snap = sim.snapshot()
         base = bank_run(sim, snap, space)
         tracer = lambda sim_, sp, r: bank_trace(sim_, snap, base, sp, r)
+    elif SIXK:
+        tracer = lambda sim_, sp, r: (sixk_trace if sixk_routed(sp, r) else trace)(sim_, sp, r)
     else:
         tracer = trace
     if csv:
@@ -144,8 +207,8 @@ def main():
         elif err:
             print("%s%-4d  ERROR %s" % (space.upper(), reg, err))
         else:
-            print("%s%-4d boot=%-6d reads=[%s]  probe->%s" % (
-                space.upper(), reg, v0, rs, "-" if v1 is None else "0x%04x" % v1))
+            print("%s%-4d boot=%-6s reads=[%s]  probe->%s" % (
+                space.upper(), reg, "exc" if v0 is None else v0, rs, "-" if v1 is None else "0x%04x" % v1))
 
 
 if __name__ == "__main__":

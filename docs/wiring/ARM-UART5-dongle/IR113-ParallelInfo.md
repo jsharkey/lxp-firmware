@@ -36,11 +36,11 @@ space split:** IR 113 (this status) ≠ HR 113 (SetComposedPhase).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 113 b0-1 | MasterOrSlave | parallel role (1 master, 2 slave; 12000XP master reports HR 112 value) | enum | 1 | 0 | no | conflict (values: register carries HR 112 SetSystemType when master and 2 for any other role byte; HMI `Parallel Role` renders the bank byte, not the register) | yes | very high (LCD home `Role` P/S from the same settings bit + 18kPV manual p.30 figure and text P = master / S = slave + Modbus PDF p.11 1/2) | HMI trace | no | yes (parallel box `Role`) |
-| IR 113 b2-3 | SingleOrThreePhase | parallel phase (1 R/U, 2 S/V, 3 T/W) | enum | 1 | 0 | yes | high (HMI `Parallel Phase` U/V/W rendered + 12000XP manual p.51 U/V/W; numeric codes from HMI + Modbus PDF) | yes | very high (LCD home `Phase` digit, same RAM + 18kPV manual p.30 figure and text 1 U / 2 V / 3 W + Modbus PDF p.11 1 R / 2 S / 3 T) | HMI trace | no | yes (parallel box `Phase`) |
-| IR 113 b8-15 | ParallelNum | number of parallel inverters | count | 1 | 0 | yes | very high (HMI `Parallel Num` + 12000XP manual p.51 + Modbus PDF p.11) | yes | very high (LCD home `Pnum`, same RAM + 18kPV manual p.30 figure and text + Modbus PDF p.11) | HMI trace | no | yes (parallel box `Pnum`) |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 113 b0-1 | MasterOrSlave | parallel role (1 master, 2 slave; 12000XP master reports HR 112 value) | enum | 1 | 0 | no | conflict (values: register carries HR 112 SetSystemType when master and 2 for any other role byte; HMI `Parallel Role` renders the bank byte, not the register) | yes | very high (LCD home `Role` P/S from the same settings bit + 18kPV manual p.30 figure and text P = master / S = slave + Modbus PDF p.11 1/2) | no | medium (6000XP manual p.27: the home page's area 1 reads `1P-H` (host) or `1P-S` (slave) in a parallel system; served from u16 `0x20006b38` raw; LCD untraced) | HMI trace | no | yes (parallel box `Role`) | yes (manual only, untraced: p.37 LCD area 1 (parallel info, p.27), host/slave) |
+| IR 113 b2-3 | SingleOrThreePhase | parallel phase (1 R/U, 2 S/V, 3 T/W) | enum | 1 | 0 | yes | high (HMI `Parallel Phase` U/V/W rendered + 12000XP manual p.51 U/V/W; numeric codes from HMI + Modbus PDF) | yes | very high (LCD home `Phase` digit, same RAM + 18kPV manual p.30 figure and text 1 U / 2 V / 3 W + Modbus PDF p.11 1 R / 2 S / 3 T) | no | medium (6000XP manual p.27: area 1's parallel info shows the phase `P1` (also setting 21, p.46: P1-P3); served from u16 `0x20006b38` raw; LCD untraced) | HMI trace | no | yes (parallel box `Phase`) | yes (manual only, untraced: p.37 LCD area 1 (parallel info, p.27), phase) |
+| IR 113 b8-15 | ParallelNum | number of parallel inverters | count | 1 | 0 | yes | very high (HMI `Parallel Num` + 12000XP manual p.51 + Modbus PDF p.11) | yes | very high (LCD home `Pnum`, same RAM + 18kPV manual p.30 figure and text + Modbus PDF p.11) | no | medium (6000XP manual p.27: area 1's parallel info ends with the number of inverters in parallel; served from u16 `0x20006b38` raw; LCD untraced) | HMI trace | no | yes (parallel box `Pnum`) | yes (manual only, untraced: p.37 LCD area 1 (parallel info, p.27), count) |
 
 ### Per-source detail
 
@@ -123,3 +123,18 @@ serializer `sub_0803c170` and the shadow filler `sub_08033d4c` on the same state
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
 _No automated test exercises this register yet — a focused test is welcome._
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| IR 113 b0-1 | MasterOrSlave | u16 `0x20006b38` raw | — | p.27: the home page's area 1 reads `1P-H` (host) or `1P-S` (slave) in a parallel system |
+| IR 113 b2-3 | SingleOrThreePhase | u16 `0x20006b38` raw | — | p.27: area 1's parallel info shows the phase `P1` (also setting 21, p.46: P1-P3) |
+| IR 113 b8-15 | ParallelNum | u16 `0x20006b38` raw | — | p.27: area 1's parallel info ends with the number of inverters in parallel |

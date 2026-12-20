@@ -55,12 +55,12 @@ spec-aligned interpretation (`WARN_FW_VERSION_MISMATCH`, `inv/faults.h`), noted 
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 9 low | Slave Ver | Redundant-CPU FW version | — | 1 | 0 | no | low (not served: constant 0 on ceaa-07xx) | no | medium (firmware trace + Modbus PDF: served from `0x20009b0b`, reads 0 in emulation; no LCD field, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 9 high | Com Ver | Communication-CPU (ARM) FW version | — | 1 | 0 | no | medium (HMI `FW: ceaa-07xx` + 12000XP manual p.59 `FW:`, but the `07` digit and HR 9 high are separate build constants, not one RAM) | no | medium (LCD Device info › `Build version` chars 5-6 = `1B` + 18kPV manual p.52 `Build version` row; the LCD's `1B` and HR 9 high are separate `0x1B` constants, not one RAM) | firmware trace | — | — |
-| HR 10 low | Cntl Ver | Control-CPU (DSP) FW version | — | 1 | 0 (shown as 2 hex digits) | yes | high (HMI `FW:` last 2 chars + 12000XP manual p.59 `FW:`; the manual names only the whole string, so no Modbus PDF boost) | yes | high (LCD Device info › `Build version` last 2 chars = this byte as hex + 18kPV manual p.52 `Build version` row; the manual names only the whole string, so no Modbus PDF boost) | HMI trace | — | — |
-| HR 10 high | FWVer | FW version code | — | 1 | 0 | no | low (constant 1; Modbus PDF only) | no | low (high byte of u16 `0x20009a0a`, reads `0x01` in emulation; meaning from the Modbus PDF only; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 9 low | Slave Ver | Redundant-CPU FW version | — | 1 | 0 | no | low (not served: constant 0 on ceaa-07xx) | no | medium (firmware trace + Modbus PDF: served from `0x20009b0b`, reads 0 in emulation; no LCD field, 18kPV manual silent) | no | low (Modbus PDF only: served from byte `0x20006e0d` (probe `0x1234` → `0x1234`); 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 9 high | Com Ver | Communication-CPU (ARM) FW version | — | 1 | 0 | no | medium (HMI `FW: ceaa-07xx` + 12000XP manual p.59 `FW:`, but the `07` digit and HR 9 high are separate build constants, not one RAM) | no | medium (LCD Device info › `Build version` chars 5-6 = `1B` + 18kPV manual p.52 `Build version` row; the LCD's `1B` and HR 9 high are separate `0x1B` constants, not one RAM) | no | medium (6000XP manual p.37 LCD area 1 cycles the firmware version; emulated boot value `0x12` matches the image's `xx12xx` com code; served from byte `0x20006e0d` (probe `0x1234` → `0x1234`); LCD untraced) | firmware trace | — | — | — |
+| HR 10 low | Cntl Ver | Control-CPU (DSP) FW version | — | 1 | 0 (shown as 2 hex digits) | yes | high (HMI `FW:` last 2 chars + 12000XP manual p.59 `FW:`; the manual names only the whole string, so no Modbus PDF boost) | yes | high (LCD Device info › `Build version` last 2 chars = this byte as hex + 18kPV manual p.52 `Build version` row; the manual names only the whole string, so no Modbus PDF boost) | no | medium (6000XP manual p.37 LCD area 1 cycles the firmware version (whole string; which byte is which is not stated); served from byte `0x20006a79` (probe `0x1234` → `0x0134`); LCD untraced) | HMI trace | — | — | — |
+| HR 10 high | FWVer | FW version code | — | 1 | 0 | no | low (constant 1; Modbus PDF only) | no | low (high byte of u16 `0x20009a0a`, reads `0x01` in emulation; meaning from the Modbus PDF only; no LCD field) | no | low (Modbus PDF only: served from byte `0x20006a79` (probe `0x1234` → `0x0134`); 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 
 ### Per-source detail
 
@@ -103,3 +103,19 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 - **Write validation (T04):** [`test_settings_validate.py`](../../../tests/test_settings_validate.py) / [`settings_contract.py`](../../../tests/settings_contract.py) — these are **read-only**; a dongle write draws Modbus exception 4 (SLAVE_FAILURE) and stores nothing. Host [`test_settings_validate.c`](../../../tests/test_settings_validate.c) covers both HR 9 and HR 10.
 - **W008 identity compare + DSP version (T12):** host [`test_w008.c`](../../../tests/test_w008.c) (`make test`) covers the case-insensitive identity match, the latch, and the `bank+2` DSP-version read. Factory oracle: [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) `test_usart2_identity_drives_version_health_bit` (identity → health bit 10, both directions) and `test_usart2_dsp_version_reaches_hr10_low` (relayed DSP version → HR 10 low over Modbus). Ours: [`test_arm_sim_self_only.py`](../../../tests/test_arm_sim_self_only.py) `test_w008_tracks_relayed_peer_identity`.
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| HR 9 low | Slave Ver | byte `0x20006e0d` (probe `0x1234` → `0x1234`) | `4608` | silent |
+| HR 9 high | Com Ver | byte `0x20006e0d` (probe `0x1234` → `0x1234`) | `4608` | p.37 LCD area 1 cycles the firmware version; emulated boot value `0x12` matches the image's `xx12xx` com code |
+| HR 10 low | Cntl Ver | byte `0x20006a79` (probe `0x1234` → `0x0134`) | `256` | p.37 LCD area 1 cycles the firmware version (whole string; which byte is which is not stated) |
+| HR 10 high | FWVer | byte `0x20006a79` (probe `0x1234` → `0x0134`) | `256` | silent |

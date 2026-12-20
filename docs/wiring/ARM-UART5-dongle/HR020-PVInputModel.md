@@ -22,9 +22,9 @@ PV inputs are wired. **Open:** its exact offset in the DSP config block.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 20 | PVInputModel | PV input mode (0 DC source input, 3 both MPPTs on one string, 4 two independent strings) | enum | 1 | 0 | yes | high (HMI `PV Input Mode:` 0/3/4 + 12000XP manual p.53 three options; name also Modbus PDF, but its value-0 meaning differs, so no boost) | no | medium (values 0-7 **medium**: LCD option icons 50-57 = the Modbus PDF's "For 12KHybrid" list, but the 18kPV manual figure shows the drop-down closed and the text lists no options; name alone very high: LCD Advanced › `PV input` + 18kPV manual p.50 Advanced figure + Modbus PDF; writes 0-7) | HMI trace | — | — |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 20 | PVInputModel | PV input mode (0 DC source input, 3 both MPPTs on one string, 4 two independent strings) | enum | 1 | 0 | yes | high (HMI `PV Input Mode:` 0/3/4 + 12000XP manual p.53 three options; name also Modbus PDF, but its value-0 meaning differs, so no boost) | no | medium (values 0-7 **medium**: LCD option icons 50-57 = the Modbus PDF's "For 12KHybrid" list, but the 18kPV manual figure shows the drop-down closed and the text lists no options; name alone very high: LCD Advanced › `PV input` + 18kPV manual p.50 Advanced figure + Modbus PDF; writes 0-7) | no | medium (6000XP manual p.40 setting 2 `PV Input Mode`: S (two independent strings) / P (one string for both MPPTs), default S; the code values are not given; served from byte `0x200063c4` raw; LCD untraced) | HMI trace | — | — | — |
 
 ### Per-source detail
 
@@ -81,3 +81,16 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 - **Write validation (T04):** [`test_settings_validate.py`](../../../tests/test_settings_validate.py) / [`settings_contract.py`](../../../tests/settings_contract.py) — in-range `3` accepted, `8` (> max 7) rejected with Modbus exception 3; host [`test_settings_validate.c`](../../../tests/test_settings_validate.c).
 - **Flash persistence (T03):** HR 20 is pinned in the shared `SETTINGS_MAP` ([`settings_persist_contract.py`](../../../tests/settings_persist_contract.py)) and round-trips **cross-image** (ours writes the factory on-flash byte layout; the factory writes and ours reads it back) in [`test_persist_crossimage.py`](../../../tests/test_persist_crossimage.py) (`test_ours_writes_the_factory_byte_layout_full` / `test_factory_persists_ours_reads_by_class`), plus single-image cold-boot via `test_settings_persist_across_cold_boot` ([`test_arm_sim.py`](../../../tests/test_arm_sim.py)).
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| HR 20 | PVInputModel | byte `0x200063c4` raw | `4` | p.40 setting 2 `PV Input Mode`: S (two independent strings) / P (one string for both MPPTs), default S; the code values are not given |

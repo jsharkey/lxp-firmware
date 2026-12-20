@@ -67,12 +67,12 @@ registers.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 162 | BatLowVoltage | Battery low-warning voltage | V | 0.1 | 1 | yes | very high (HMI `Battery Warning Volt` 0.1 V + 12000XP manual p.58, p.70 + Modbus PDF; range high: Modbus PDF max 50.0 V vs HMI + manual 56 V) | no | low (not served: reads constant 0, writes refused) | HMI trace | — | — |
-| HR 163 | BatLowBackVoltage | Battery low-warning recovery voltage | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 164 | BatLowSOC | Battery low-warning SOC | % | 1 | 0 | yes | very high (HMI `Battery Warning SOC` + 12000XP manual p.70 + Modbus PDF; range: conflict, HMI max 100 vs manual 90) | no | low (not served: reads constant 0, writes refused) | HMI trace | — | — |
-| HR 165 | BatLowBackSOC | Battery low-warning recovery SOC | % | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 162 | BatLowVoltage | Battery low-warning voltage | V | 0.1 | 1 | yes | very high (HMI `Battery Warning Volt` 0.1 V + 12000XP manual p.58, p.70 + Modbus PDF; range high: Modbus PDF max 50.0 V vs HMI + manual 56 V) | no | low (not served: reads constant 0, writes refused) | no | medium (6000XP manual p.1 spec table: lead-acid low-DC warning voltage 44.0 V, configurable (= emulated code default 440); served from u16 `0x2000642a` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 163 | BatLowBackVoltage | Battery low-warning recovery voltage | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 164 | BatLowSOC | Battery low-warning SOC | % | 1 | 0 | yes | very high (HMI `Battery Warning SOC` + 12000XP manual p.70 + Modbus PDF; range: conflict, HMI max 100 vs manual 90) | no | low (not served: reads constant 0, writes refused) | no | medium (6000XP manual p.2 spec table: low-DC warning SOC 20 %, configurable (= emulated code default 20); served from byte `0x20006432` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 165 | BatLowBackSOC | Battery low-warning recovery SOC | % | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 
 ### Per-source detail
 
@@ -123,3 +123,19 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   side is also checked toolchain-free in
   [`test_settings_validate.c`](../../../tests/test_settings_validate.c) (HR 162/164
   boundary accept/reject; HR 163/165 not-writable exc 2).
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| HR 162 | BatLowVoltage | u16 `0x2000642a` raw | `440` | p.1 spec table: lead-acid low-DC warning voltage 44.0 V, configurable (= emulated code default 440) |
+| HR 163 | BatLowBackVoltage | not served (constant, no RAM read) | `0` | silent |
+| HR 164 | BatLowSOC | byte `0x20006432` raw | `20` | p.2 spec table: low-DC warning SOC 20 %, configurable (= emulated code default 20) |
+| HR 165 | BatLowBackSOC | not served (constant, no RAM read) | `0` | silent |

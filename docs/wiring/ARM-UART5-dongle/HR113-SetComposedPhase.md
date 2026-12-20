@@ -18,9 +18,9 @@ space, unrelated meaning (the "space split", [index](registers.md)).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 113 | SetComposedPhase | Composed (output) phase in a parallel system | — (enum) | 1 | 0 | yes | very high (HMI `Set Composed Phase` 1/2/3 + 12000XP manual p.55 + Modbus PDF; its R/S/T letters are the same phases) | yes | very high (LCD `Phase` 1 `U phase`, 2 `V phase`, 3 `W phase` + 18kPV manual p.30, p.51 + Modbus PDF 1-3); Modbus writes are acknowledged and not stored in any role | HMI trace | — | — |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 113 | SetComposedPhase | Composed (output) phase in a parallel system | — (enum) | 1 | 0 | yes | very high (HMI `Set Composed Phase` 1/2/3 + 12000XP manual p.55 + Modbus PDF; its R/S/T letters are the same phases) | yes | very high (LCD `Phase` 1 `U phase`, 2 `V phase`, 3 `W phase` + 18kPV manual p.30, p.51 + Modbus PDF 1-3); Modbus writes are acknowledged and not stored in any role | no | medium (6000XP manual p.46 setting 21 parallel phase `P1`/`P2`/`P3`, default P1; code values not given; served from byte `0x200063c8` raw; LCD untraced) | HMI trace | — | — | — |
 
 Enum (register value → HMI text, all four rendered): `0` → `NULL`, `1` → `U phase`, `2` → `V phase`, `3` → `W phase`.
 
@@ -65,3 +65,16 @@ Enum (register value → HMI text, all four rendered): `0` → `NULL`, `1` → `
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
 _No automated test exercises this register yet — a focused test is welcome._
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| HR 113 | SetComposedPhase | byte `0x200063c8` raw | `1` | p.46 setting 21 parallel phase `P1`/`P2`/`P3`, default P1; code values not given |

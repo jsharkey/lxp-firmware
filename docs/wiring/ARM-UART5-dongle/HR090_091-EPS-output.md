@@ -19,10 +19,10 @@ USART3 ([`docs/08`](../../08-arm-dsp-config-protocol.md)).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 90 | EPSVoltageSet | EPS (off-grid) output voltage set | V | 1 | 0 | yes | high (HMI `EPS Voltage Set` six options + 12000XP manual p.54; Modbus PDF value list differs, see discrepancies) | no | medium (firmware: u16 `0x2000895a`; accepts exactly 202, 208, 220, 230, 240; no LCD field; 18kPV manual v2.4.2 p.47 web settings name `EPS Voltage Set(V)` only) | HMI trace | — | — |
-| HR 91 | EPSFreqSet | EPS (off-grid) output frequency set | Hz | 1 | 0 | yes | very high (HMI `EPS Frequency Set` 50/60 + 12000XP manual p.54 + Modbus PDF) | yes | very high (LCD Advanced `Grid Freq` 50/60 + 18kPV manual p.50 + Modbus PDF 50/60; writing 60 also reloads the 60 Hz grid-protection defaults) | HMI trace | — | — |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| HR 90 | EPSVoltageSet | EPS (off-grid) output voltage set | V | 1 | 0 | yes | high (HMI `EPS Voltage Set` six options + 12000XP manual p.54; Modbus PDF value list differs, see discrepancies) | no | medium (firmware: u16 `0x2000895a`; accepts exactly 202, 208, 220, 230, 240; no LCD field; 18kPV manual v2.4.2 p.47 web settings name `EPS Voltage Set(V)` only) | no | medium (6000XP manual p.40 setting 4: AC output voltage 200/208/220/230/240 VAC, default 240 (served from byte `0x200063bd` through a lookup; emulated code default 220); served from byte `0x200063bd` (probe `0x1234` → `0x00c8`); LCD untraced) | HMI trace | — | — | — |
+| HR 91 | EPSFreqSet | EPS (off-grid) output frequency set | Hz | 1 | 0 | yes | very high (HMI `EPS Frequency Set` 50/60 + 12000XP manual p.54 + Modbus PDF) | yes | very high (LCD Advanced `Grid Freq` 50/60 + 18kPV manual p.50 + Modbus PDF 50/60; writing 60 also reloads the 60 Hz grid-protection defaults) | no | medium (6000XP manual p.40 setting 4: AC output frequency 50/60 Hz, default 60 (same byte `0x200063bd`; emulated code default 50); served from byte `0x200063bd` (probe `0x1234` → `0x0032`); LCD untraced) | HMI trace | — | — | — |
 
 Enum values for HR 90 (register value → 12000XP HMI text), **all six rendered**:
 `208` → `208/120 V`, `220` → `220/110 V`, `230` → `230/115 V`, `240` → `240/120 V`,
@@ -74,3 +74,17 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 - **HR 90 (EPSVoltageSet):** HMI enum edit — [`test_hmi.c`](../../../tests/test_hmi.c) (`HR_EPS_VOLT_SET`, clamp + write).
 - **DSP config-push (T10/T25):** HR 90 and HR 91 share the packed config-frame byte **block 0 @0x1a** (low byte of DSP `0xAD83`): HR 90 EPS voltage → the 3-bit config code (`208→0, 220→1, 230→2, 240→3, 200→4, 127→5`, factory-captured per value), HR 91 EPS frequency → bit `0x08` when 60 Hz (factory-decoded). Routing verified ours==factory in [`test_dsp_push.py`](../../../tests/test_dsp_push.py) `test_{factory,ours}_grid_push_matches_spec` (`GRID_PUSH`), and the value byte-for-byte in `test_ours_matches_factory_absolute` (HR 90 = 127 → code 5). All six codes and the freq bit are locked in [`test_dsp_config.c`](../../../tests/test_dsp_config.c). See the [HR→push matrix](../ARM-USART3-DSP/hr-push-matrix.md).
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| HR 90 | EPSVoltageSet | byte `0x200063bd` (probe `0x1234` → `0x00c8`) | `220` | p.40 setting 4: AC output voltage 200/208/220/230/240 VAC, default 240 (served from byte `0x200063bd` through a lookup; emulated code default 220) |
+| HR 91 | EPSFreqSet | byte `0x200063bd` (probe `0x1234` → `0x0032`) | `50` | p.40 setting 4: AC output frequency 50/60 Hz, default 60 (same byte `0x200063bd`; emulated code default 50) |

@@ -27,9 +27,9 @@ itself. **Open:** exact byte offset in the DSP config block.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 22 | StartPVVolt | PV start voltage | V | 0.1 | 1 | no | low (not served: constant 65; Modbus PDF only) | yes | very high (LCD Advanced › `Vpv start (V)` u16 3.1, i.e. 0.1 V + 18kPV manual p.50 Advanced figure `Vpv start (V)` + Modbus PDF 0.1 V; writes 1400-4500 = 140.0-450.0 V) | HMI trace | — | — |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 22 | StartPVVolt | PV start voltage | V | 0.1 | 1 | no | low (not served: constant 65; Modbus PDF only) | yes | very high (LCD Advanced › `Vpv start (V)` u16 3.1, i.e. 0.1 V + 18kPV manual p.50 Advanced figure `Vpv start (V)` + Modbus PDF 0.1 V; writes 1400-4500 = 140.0-450.0 V) | no | low (not served: constant `65`, no RAM read on ccaa-xx12xx) | HMI trace | — | — | — |
 
 Not served on the 12000XP: **reads constant 65 on ceaa-07xx** (not a voltage) and
 is not writable. A downstream map should mark it unsupported / read-only-ignored
@@ -76,3 +76,16 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   register appears unimplemented/remapped on this image. Recorded as
   [`docs/31`](../../31-factory-quirks.md) **Q7**; not asserted in the common
   write-semantics test (ours implements HR 22, so the two intentionally differ).
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| HR 22 | StartPVVolt | not served (constant, no RAM read) | `65` | silent |

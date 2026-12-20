@@ -33,11 +33,11 @@ battery discharge stops. Only **HR 125** is implemented on the 07 image.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 121 | Q2_QV | Q(V) curve point 2 (bus-volt-high EE) | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx; Modbus PDF unit ambiguous) | no | low (stored as byte `0x200089a6`, writes 0-80; meaning unconfirmed; 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 124 | OVFDerateEndPoint | Over-frequency derate end | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | no | medium (firmware: u16 `0x200089be`, default 5200 = 52.00 Hz, writes 5026-6700, above HR 115; no LCD field; 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 125 | SOCLowLimitForEPSDischg | Off-grid discharge cut-off SOC | % | 1 | 0 | yes | very high (HMI `Discharge Cut-off SOC` 1 % + 12000XP manual p.70 + Modbus PDF); range conflict (12000XP manual max 90 vs firmware 100) | yes | very high (LCD `Off-grid Cut-off(%)` 1 % + 18kPV manual p.48 + Modbus PDF; writes 0 up to HR 105) | HMI trace | — | — |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 121 | Q2_QV | Q(V) curve point 2 (bus-volt-high EE) | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx; Modbus PDF unit ambiguous) | no | low (stored as byte `0x200089a6`, writes 0-80; meaning unconfirmed; 18kPV manual silent) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 124 | OVFDerateEndPoint | Over-frequency derate end | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | no | medium (firmware: u16 `0x200089be`, default 5200 = 52.00 Hz, writes 5026-6700, above HR 115; no LCD field; 18kPV manual silent) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 125 | SOCLowLimitForEPSDischg | Off-grid discharge cut-off SOC | % | 1 | 0 | yes | very high (HMI `Discharge Cut-off SOC` 1 % + 12000XP manual p.70 + Modbus PDF); range conflict (12000XP manual max 90 vs firmware 100) | yes | very high (LCD `Off-grid Cut-off(%)` 1 % + 18kPV manual p.48 + Modbus PDF; writes 0 up to HR 105) | no | medium (6000XP manual p.42 setting 11 `CutOFF` cut-off SOC, default 15 % (= emulated code default 15); served from byte `0x20006434` raw; LCD untraced) | HMI trace | — | — | — |
 
 ### Per-source detail
 
@@ -85,3 +85,18 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   [`regsweep_expected.py`](../../../tests/regsweep_expected.py): HR 125 is a tracked
   **known-diff: no-default** (ours boots 0), HR 121/124 match at 0. Adding HR 125 to the
   T03 persistence vectors (EPS low-SOC floor) is the natural follow-on.
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| HR 121 | Q2_QV | not served (constant, no RAM read) | `0` | silent |
+| HR 124 | OVFDerateEndPoint | not served (constant, no RAM read) | `0` | silent |
+| HR 125 | SOCLowLimitForEPSDischg | byte `0x20006434` raw | `15` | p.42 setting 11 `CutOFF` cut-off SOC, default 15 % (= emulated code default 15) |

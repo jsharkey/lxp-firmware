@@ -28,11 +28,11 @@ with provisioned equalization voltage/interval while ours boots `0`, a
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 149 | EqualizationVolt | equalization voltage | V | 0.1 | 1 | yes | high (name: HMI `Vchgref` in the equalize stage + 12000XP manual p.68); very high (unit: HMI 0.1 V + 12000XP manual + Modbus PDF); range conflict (factory accepts 48.0-59.0 V, 12000XP manual 50-59 V) | no | low (not served: reads constant 0, writes refused) | HMI trace | — | — |
-| HR 150 | EqualizationInterval | equalization interval | day | 1 | 0 | no | medium (12000XP manual p.68 only; no HMI field) | no | low (not served: reads constant 0; writes acknowledged and not stored) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 151 | EqualizationTime | equalization duration | h | 1 | 0 | no | medium (12000XP manual p.68 only; no HMI field) | no | low (not served: reads constant 0; writes acknowledged and not stored) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 149 | EqualizationVolt | equalization voltage | V | 0.1 | 1 | yes | high (name: HMI `Vchgref` in the equalize stage + 12000XP manual p.68); very high (unit: HMI 0.1 V + 12000XP manual + Modbus PDF); range conflict (factory accepts 48.0-59.0 V, 12000XP manual 50-59 V) | no | low (not served: reads constant 0, writes refused) | no | low (Modbus PDF only: served from u16 `0x20006424` raw; 6000XP manual silent) | HMI trace | — | — | — |
+| HR 150 | EqualizationInterval | equalization interval | day | 1 | 0 | no | medium (12000XP manual p.68 only; no HMI field) | no | low (not served: reads constant 0; writes acknowledged and not stored) | no | low (Modbus PDF only: served from u16 `0x20006426` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 151 | EqualizationTime | equalization duration | h | 1 | 0 | no | medium (12000XP manual p.68 only; no HMI field) | no | low (not served: reads constant 0; writes acknowledged and not stored) | no | low (Modbus PDF only: served from u16 `0x20006428` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 
 None of the three has a settings field on the 12000XP's own screen, even with the battery type set to **lead-acid** (2026-12 re-crawl of every Settings and Data page). §14 of the 12000XP manual has no equalization item either; only the web portal does. **HR 149's value does render, though:** in lead-acid mode, during the equalization charge stage, Data › Battery `Vchgref` (and IR 83) shows HR 149 (see Trace evidence). That traced render, plus the 12000XP manual and the Modbus PDF, lifts HR 149 to high/very high. HR 150/151 only drive the stage machine that starts and ends that stage. Their meaning is now firmware-traced and agrees with both documents, but no screen shows them, so they stay medium: the 12000XP manual (portal §16.3, p.68) is their only rating signal. Searched again 2026-12 for an HMI field: no Settings or Data row, hidden or mode-dependent, reads `+0x7a`/`+0x7c` (`ramxref` + the lead-acid re-crawl below), and the stage machine's day counter isn't shown either.
 
@@ -88,3 +88,18 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   and HR 151 0-24, each on a fresh boot. `test_battery_type_write_loads_leadacid_defaults`
   checks that switching to lead-acid leaves HR 149-151 untouched. Not yet tested: our
   validator against these windows, and the HR 151 date stamp.
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| HR 149 | EqualizationVolt | u16 `0x20006424` raw | `588` | silent |
+| HR 150 | EqualizationInterval | u16 `0x20006426` raw | `30` | silent |
+| HR 151 | EqualizationTime | u16 `0x20006428` raw | `0` | silent |

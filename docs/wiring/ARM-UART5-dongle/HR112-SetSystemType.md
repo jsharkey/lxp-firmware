@@ -21,9 +21,9 @@ between inverters uses a CAN bus; a mismatch raises E008/E009/E010
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 112 | SetSystemType | Parallel system type | — (enum) | 1 | 0 | yes | very high (HMI `Set System Type` 0/1/3 + 12000XP manual p.55 + Modbus PDF); value 2 low (Modbus PDF only) | yes | very high (LCD `Role` 1 `1 phase master`, 2 `Slave`, 3 `3 phase master` + 18kPV manual p.51, p.70, p.72 + Modbus PDF); value 0 high (LCD and 18kPV manual `2 x 208 master`; the Modbus PDF's 0 = non-parallel doesn't apply); a write of 0 is refused, and 4 stores 0 | HMI trace | — | — |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 112 | SetSystemType | Parallel system type | — (enum) | 1 | 0 | yes | very high (HMI `Set System Type` 0/1/3 + 12000XP manual p.55 + Modbus PDF); value 2 low (Modbus PDF only) | yes | very high (LCD `Role` 1 `1 phase master`, 2 `Slave`, 3 `3 phase master` + 18kPV manual p.51, p.70, p.72 + Modbus PDF); value 0 high (LCD and 18kPV manual `2 x 208 master`; the Modbus PDF's 0 = non-parallel doesn't apply); a write of 0 is refused, and 4 stores 0 | no | medium (6000XP manual p.46 setting 21 parallel type `NoPL`/`1PH`/`3PH`, default NoPL; code values not given; served from byte `0x200063c7` raw; LCD untraced) | HMI trace | — | — | — |
 
 Enum (register value → HMI text, all four rendered): `0` → `Not Parallel`, `1` → `Single phase`,
 `2` → `NULL` (placeholder; not a real option), `3` → `Three  phase` (two spaces in the factory string).
@@ -94,3 +94,16 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - **DSP config-push (T10/T25):** SetSystemType is multi-target in the config frame — its bit0 contributes `0x08` to **block 0 @0x1c** (DSP `0xAD84` flags, the AC-charge-enable bit), and it also drives **block 3 @0x19** as a BE16 role lookup `{0→0x3a98, 1→0xfffe, 3→0xfffe}` (value 2 = slave is **not dongle-writable** in this image). The block-3 target is **not emitted by ours** — ours is a non-parallel design and the lookup's parallel-role semantics are unresolved; emitting a master/3ph code would be wrong for ours, so it is intentionally left out. The block-0 contribution's routing is verified ours==factory in [`test_dsp_push.py`](../../../tests/test_dsp_push.py) `test_{factory,ours}_grid_push_matches_spec` (`GRID_PUSH`) and the encoding in [`test_dsp_config.c`](../../../tests/test_dsp_config.c). See the [HR→push matrix](../ARM-USART3-DSP/hr-push-matrix.md).
 
 - **Flash persistence (T03):** HR 112 is pinned in the shared `SETTINGS_MAP` ([`settings_persist_contract.py`](../../../tests/settings_persist_contract.py)) and round-trips **cross-image** (ours writes the factory on-flash byte layout; the factory writes and ours reads it back) in [`test_persist_crossimage.py`](../../../tests/test_persist_crossimage.py) (`test_ours_writes_the_factory_byte_layout_full` / `test_factory_persists_ours_reads_by_class`), plus single-image cold-boot via `test_settings_persist_across_cold_boot` ([`test_arm_sim.py`](../../../tests/test_arm_sim.py)). (Value 2 = slave is gated/rejected on write — see `SETTINGS_MAP`.)
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| HR 112 | SetSystemType | byte `0x200063c7` raw | `0` | p.46 setting 21 parallel type `NoPL`/`1PH`/`3PH`, default NoPL; code values not given |

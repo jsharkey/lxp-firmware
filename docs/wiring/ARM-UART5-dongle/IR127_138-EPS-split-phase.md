@@ -24,18 +24,18 @@ accumulated.** This is the per-leg detail of the aggregate EPS output at
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 127 | EPSVoltL1N | EPS L1-N voltage | V | 0.1 | 1 | yes | very high (HMI `VepsL1N` + 12000XP manual p.50 + Modbus PDF p.11) | no | very high (name: LCD `VupsL1N` + 18kPV manual v2.4.2 p.76 Data › UPS figure `VupsL1N` + Modbus PDF); medium (unit: LCD 0.1 V only; the figure shows no value) | HMI trace | no | no |
-| IR 128 | EPSVoltL2N | EPS L2-N voltage | V | 0.1 | 1 | yes | very high (HMI `VepsL2N` + 12000XP manual p.50 + Modbus PDF p.11) | no | very high (name: LCD `VupsL2N` + 18kPV manual v2.4.2 p.76 Data › UPS figure `VupsL2N` + Modbus PDF); medium (unit: LCD 0.1 V only; the figure shows no value) | HMI trace | no | no |
-| IR 129 | Peps_L1N | EPS L1-N active power | W | 1 | 0 | yes | very high (HMI `PepsL1N` + 12000XP manual p.50 + Modbus PDF p.11) | no | very high (name: LCD `PupsL1N` + 18kPV manual v2.4.2 p.76 Data › UPS figure `PupsL1N` + Modbus PDF); medium (unit: LCD `W` only; the figure shows no value) | HMI trace | no | no |
-| IR 130 | Peps_L2N | EPS L2-N active power | W | 1 | 0 | yes | very high (HMI `PepsL2N` + 12000XP manual p.50 + Modbus PDF p.11) | no | very high (name: LCD `PupsL2N` + 18kPV manual v2.4.2 p.76 Data › UPS figure `PupsL2N` + Modbus PDF); medium (unit: LCD `W` only; the figure shows no value) | HMI trace | no | no |
-| IR 131 | Seps_L1N | EPS L1-N apparent power | VA | 1 | 0 | yes | very high (HMI `SepsL1N` + 12000XP manual p.50 + Modbus PDF p.11) | no | very high (name: LCD `SupsL1N` + 18kPV manual v2.4.2 p.76 Data › UPS figure `SupsL1N` + Modbus PDF); medium (unit: LCD `VA` only; the figure shows no value) | HMI trace | no | no |
-| IR 132 | Seps_L2N | EPS L2-N apparent power | VA | 1 | 0 | yes | very high (HMI `SepsL2N` + 12000XP manual p.50 + Modbus PDF p.12) | no | very high (name: LCD `SupsL2N` + 18kPV manual v2.4.2 p.76 Data › UPS figure `SupsL2N` + Modbus PDF); medium (unit: LCD `VA` only; the figure shows no value) | HMI trace | no | no |
-| IR 133 | EepsL1N_day | EPS L1-N energy today | kWh | 0.1 | 1 | yes | very high (HMI `EepsL1N_day` + 12000XP manual p.51 + Modbus PDF p.12) | no | very high (name: LCD `EupsL1N_day` + 18kPV manual v2.4.2 p.76 Data › UPS figure `EupsL1N_day` + Modbus PDF); medium (unit: LCD 0.1 kWh only; the figure shows no value) | HMI trace | no | no |
-| IR 134 | EepsL2N_day | EPS L2-N energy today | kWh | 0.1 | 1 | yes | very high (HMI `EepsL2N_day` + 12000XP manual p.51 + Modbus PDF p.12) | no | very high (name: LCD `EupsL2N_day` + 18kPV manual v2.4.2 p.76 Data › UPS figure `EupsL2N_day` + Modbus PDF); medium (unit: LCD 0.1 kWh only; the figure shows no value) | HMI trace | no | no |
-| IR 135/136 | EepsL1N_all (L/H pair, u32) | EPS L1-N energy total | kWh | 0.1 | 1 | yes | very high (HMI `EepsL1N_all` + 12000XP manual p.51 + Modbus PDF p.12) | no | very high (name: LCD `EupsL1N_all` + 18kPV manual v2.4.2 p.76 Data › UPS figure `EupsL1N_all` + Modbus PDF); medium (unit: LCD 0.1 kWh only; the figure shows no value) | HMI trace | no | no |
-| IR 137/138 | EepsL2N_all (L/H pair, u32) | EPS L2-N energy total | kWh | 0.1 | 1 | yes | very high (HMI `EepsL2N_all` + 12000XP manual p.51 + Modbus PDF p.12) | no | very high (name: LCD `EupsL2N_all` + 18kPV manual v2.4.2 p.76 Data › UPS figure `EupsL2N_all` + Modbus PDF); medium (unit: LCD 0.1 kWh only; the figure shows no value) | HMI trace | no | no |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 127 | EPSVoltL1N | EPS L1-N voltage | V | 0.1 | 1 | yes | very high (HMI `VepsL1N` + 12000XP manual p.50 + Modbus PDF p.11) | no | very high (name: LCD `VupsL1N` + 18kPV manual v2.4.2 p.76 Data › UPS figure `VupsL1N` + Modbus PDF); medium (unit: LCD 0.1 V only; the figure shows no value) | no | medium (6000XP manual p.38 LCD area 5 (UPS cycle) `UPS1 V` (UPS1 = L1); served from u16 `0x20006aa8` raw; LCD untraced) | HMI trace | no | no | yes (manual only, untraced: p.38 LCD area 5 (UPS cycle), UPS1 V) |
+| IR 128 | EPSVoltL2N | EPS L2-N voltage | V | 0.1 | 1 | yes | very high (HMI `VepsL2N` + 12000XP manual p.50 + Modbus PDF p.11) | no | very high (name: LCD `VupsL2N` + 18kPV manual v2.4.2 p.76 Data › UPS figure `VupsL2N` + Modbus PDF); medium (unit: LCD 0.1 V only; the figure shows no value) | no | medium (6000XP manual p.38 LCD area 5 (UPS cycle) `UPS2 V` (UPS2 = L2); served from u16 `0x20006aaa` raw; LCD untraced) | HMI trace | no | no | yes (manual only, untraced: p.38 LCD area 5 (UPS cycle), UPS2 V) |
+| IR 129 | Peps_L1N | EPS L1-N active power | W | 1 | 0 | yes | very high (HMI `PepsL1N` + 12000XP manual p.50 + Modbus PDF p.11) | no | very high (name: LCD `PupsL1N` + 18kPV manual v2.4.2 p.76 Data › UPS figure `PupsL1N` + Modbus PDF); medium (unit: LCD `W` only; the figure shows no value) | no | medium (6000XP manual p.38 LCD area 5 (UPS cycle) `UPS1 kW`; served from u32 `0x20006b98` ÷ 10; LCD untraced) | HMI trace | no | no | yes (manual only, untraced: p.38 LCD area 5 (UPS cycle), UPS1 kW) |
+| IR 130 | Peps_L2N | EPS L2-N active power | W | 1 | 0 | yes | very high (HMI `PepsL2N` + 12000XP manual p.50 + Modbus PDF p.11) | no | very high (name: LCD `PupsL2N` + 18kPV manual v2.4.2 p.76 Data › UPS figure `PupsL2N` + Modbus PDF); medium (unit: LCD `W` only; the figure shows no value) | no | medium (6000XP manual p.38 LCD area 5 (UPS cycle) `UPS2 kW`; served from u32 `0x20006b9c` ÷ 10; LCD untraced) | HMI trace | no | no | yes (manual only, untraced: p.38 LCD area 5 (UPS cycle), UPS2 kW) |
+| IR 131 | Seps_L1N | EPS L1-N apparent power | VA | 1 | 0 | yes | very high (HMI `SepsL1N` + 12000XP manual p.50 + Modbus PDF p.11) | no | very high (name: LCD `SupsL1N` + 18kPV manual v2.4.2 p.76 Data › UPS figure `SupsL1N` + Modbus PDF); medium (unit: LCD `VA` only; the figure shows no value) | no | low (Modbus PDF only: served from u16 `0x20006bbe` raw; 6000XP manual silent) | HMI trace | no | no | no |
+| IR 132 | Seps_L2N | EPS L2-N apparent power | VA | 1 | 0 | yes | very high (HMI `SepsL2N` + 12000XP manual p.50 + Modbus PDF p.12) | no | very high (name: LCD `SupsL2N` + 18kPV manual v2.4.2 p.76 Data › UPS figure `SupsL2N` + Modbus PDF); medium (unit: LCD `VA` only; the figure shows no value) | no | low (Modbus PDF only: served from u16 `0x20006bc0` raw; 6000XP manual silent) | HMI trace | no | no | no |
+| IR 133 | EepsL1N_day | EPS L1-N energy today | kWh | 0.1 | 1 | yes | very high (HMI `EepsL1N_day` + 12000XP manual p.51 + Modbus PDF p.12) | no | very high (name: LCD `EupsL1N_day` + 18kPV manual v2.4.2 p.76 Data › UPS figure `EupsL1N_day` + Modbus PDF); medium (unit: LCD 0.1 kWh only; the figure shows no value) | no | low (Modbus PDF only: served from u16 `0x200064e2` raw; 6000XP manual silent) | HMI trace | no | no | no |
+| IR 134 | EepsL2N_day | EPS L2-N energy today | kWh | 0.1 | 1 | yes | very high (HMI `EepsL2N_day` + 12000XP manual p.51 + Modbus PDF p.12) | no | very high (name: LCD `EupsL2N_day` + 18kPV manual v2.4.2 p.76 Data › UPS figure `EupsL2N_day` + Modbus PDF); medium (unit: LCD 0.1 kWh only; the figure shows no value) | no | low (Modbus PDF only: served from u16 `0x200064e4` raw; 6000XP manual silent) | HMI trace | no | no | no |
+| IR 135/136 | EepsL1N_all (L/H pair, u32) | EPS L1-N energy total | kWh | 0.1 | 1 | yes | very high (HMI `EepsL1N_all` + 12000XP manual p.51 + Modbus PDF p.12) | no | very high (name: LCD `EupsL1N_all` + 18kPV manual v2.4.2 p.76 Data › UPS figure `EupsL1N_all` + Modbus PDF); medium (unit: LCD 0.1 kWh only; the figure shows no value) | no | low (Modbus PDF only: served from `0x2000651e` (all registers live); 6000XP manual silent) | HMI trace | no | no | no |
+| IR 137/138 | EepsL2N_all (L/H pair, u32) | EPS L2-N energy total | kWh | 0.1 | 1 | yes | very high (HMI `EepsL2N_all` + 12000XP manual p.51 + Modbus PDF p.12) | no | very high (name: LCD `EupsL2N_all` + 18kPV manual v2.4.2 p.76 Data › UPS figure `EupsL2N_all` + Modbus PDF); medium (unit: LCD 0.1 kWh only; the figure shows no value) | no | low (Modbus PDF only: served from `0x20006522` (all registers live); 6000XP manual silent) | HMI trace | no | no | no |
 
 ### Per-source detail
 
@@ -105,3 +105,25 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - **IR 129-138 (Peps / Seps / Eeps L1N/L2N):** ARM-computed / accumulated per leg —
   like the gen power/energy (IR 123-125), these need the EPS power path + accumulator
   exercised, not reachable through telemetry ingest alone. A characterized hand-off.
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| IR 127 | EPSVoltL1N | u16 `0x20006aa8` raw | — | p.38 LCD area 5 (UPS cycle) `UPS1 V` (UPS1 = L1) |
+| IR 128 | EPSVoltL2N | u16 `0x20006aaa` raw | — | p.38 LCD area 5 (UPS cycle) `UPS2 V` (UPS2 = L2) |
+| IR 129 | Peps_L1N | u32 `0x20006b98` ÷ 10 | — | p.38 LCD area 5 (UPS cycle) `UPS1 kW` |
+| IR 130 | Peps_L2N | u32 `0x20006b9c` ÷ 10 | — | p.38 LCD area 5 (UPS cycle) `UPS2 kW` |
+| IR 131 | Seps_L1N | u16 `0x20006bbe` raw | — | silent |
+| IR 132 | Seps_L2N | u16 `0x20006bc0` raw | — | silent |
+| IR 133 | EepsL1N_day | u16 `0x200064e2` raw | — | silent |
+| IR 134 | EepsL2N_day | u16 `0x200064e4` raw | — | silent |
+| IR 135/136 | EepsL1N_all (L/H pair, u32) | `0x2000651e` (all registers live) | — | silent |
+| IR 137/138 | EepsL2N_all (L/H pair, u32) | `0x20006522` (all registers live) | — | silent |

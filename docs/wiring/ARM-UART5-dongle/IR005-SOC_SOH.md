@@ -38,10 +38,10 @@ ARM reads the battery directly, not via the DSP or safety CPU.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 5 low byte | SOC | State of charge | % | 1 | 0 | yes | very high (HMI `SOC:` 1 % + 12000XP manual p.49 + Modbus PDF) | yes | very high (LCD `SOC/SOH` first value and home `%`, 0 dp + 18kPV manual p.47 home shows battery SOC, p.30 figure `75%` + Modbus PDF) | HMI trace | yes (area 4, battery %) | yes (battery %, VP `5012`; SOC icon VP `5015`) |
-| IR 5 high byte | SOH | State of health | % | 1 | 0 | yes | very high (lithium: HMI `SOH:` + 12000XP manual p.49 + Modbus PDF); medium otherwise — see detail | no | very high (name: LCD `SOC/SOH` second value + 18kPV manual v2.4.2 p.76 Data › Battery figure `SOC/SOH` + Modbus PDF); medium (unit: LCD `%` only; the figure shows no value) | HMI trace | no | no |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 5 low byte | SOC | State of charge | % | 1 | 0 | yes | very high (HMI `SOC:` 1 % + 12000XP manual p.49 + Modbus PDF) | yes | very high (LCD `SOC/SOH` first value and home `%`, 0 dp + 18kPV manual p.47 home shows battery SOC, p.30 figure `75%` + Modbus PDF) | no | medium (6000XP manual p.38 LCD area 3 (battery cycle, lithium) SOC (%); served from byte `0x200070d1` + byte `0x200070d0`; LCD untraced) | HMI trace | yes (area 4, battery %) | yes (battery %, VP `5012`; SOC icon VP `5015`) | yes (manual only, untraced: p.38 LCD area 3 (battery cycle, lithium), SOC %) |
+| IR 5 high byte | SOH | State of health | % | 1 | 0 | yes | very high (lithium: HMI `SOH:` + 12000XP manual p.49 + Modbus PDF); medium otherwise — see detail | no | very high (name: LCD `SOC/SOH` second value + 18kPV manual v2.4.2 p.76 Data › Battery figure `SOC/SOH` + Modbus PDF); medium (unit: LCD `%` only; the figure shows no value) | no | low (Modbus PDF only: served from byte `0x200070d1` + byte `0x200070d0`; 6000XP manual silent) | HMI trace | no | no | no |
 
 ### Per-source detail
 
@@ -85,3 +85,17 @@ The VP holds the two bytes swapped (VP hi = SOC), so a straight word copy would 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
 - **IR 5 (SOC/SOH):** battery CAN — [`test_arm_sim.py`](../../../tests/test_arm_sim.py) `test_can_battery_telemetry_reaches_modbus` (0x355 → `(SOH<<8)|SOC`); decoder [`test_bms_can.c`](../../../tests/test_bms_can.c) (0x355).
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| IR 5 low byte | SOC | byte `0x200070d1` + byte `0x200070d0` | — | p.38 LCD area 3 (battery cycle, lithium) SOC (%) |
+| IR 5 high byte | SOH | byte `0x200070d1` + byte `0x200070d0` | — | silent |

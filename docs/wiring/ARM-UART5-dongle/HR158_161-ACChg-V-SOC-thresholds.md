@@ -45,12 +45,12 @@ persist to the config flash (slot-0 offsets) is not pinned in `SETTINGS_MAP`.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 158 | ACChgStartVolt | AC charge start battery voltage | V | 0.1 | 1 | yes | very high (HMI `AC Charge Battery Voltage` `Start:` 0.1 V + 12000XP manual p.56 + Modbus PDF) | yes | very high (LCD `Start AC charge Volt (V)` 0.1 V + 18kPV manual p.47 figure, p.56 + Modbus PDF; writes 400-540) | HMI trace | — | — |
-| HR 159 | ACChgEndVolt | AC charge end battery voltage | V | 0.1 | 1 | yes | very high (HMI `End:` 0.1 V + 12000XP manual p.56 + Modbus PDF) | yes | very high (LCD `Stop AC charge Volt (V)` 0.1 V + 18kPV manual p.47 + Modbus PDF; writes 420-590) | HMI trace | — | — |
-| HR 160 | ACChgStartSOC | AC charge start SOC | % | 1 | 0 | yes | very high (HMI `AC Charge Battery SOC` `Start:` + 12000XP manual p.56 + Modbus PDF; rendered) | yes | very high (LCD `Start AC charge SOC(%)` + 18kPV manual p.47 figure, p.56 + Modbus PDF; writes 0-90) | HMI trace | — | — |
-| HR 161 | ACChgEndSOC | AC charge end SOC | % | 1 | 0 | yes | very high (HMI `End:` + 12000XP manual p.56 + Modbus PDF; rendered) | no | low (not served: reads constant 0, writes refused; the LCD's `Stop AC charge SOC(%)` is HR 67) | HMI trace | — | — |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 158 | ACChgStartVolt | AC charge start battery voltage | V | 0.1 | 1 | yes | very high (HMI `AC Charge Battery Voltage` `Start:` 0.1 V + 12000XP manual p.56 + Modbus PDF) | yes | very high (LCD `Start AC charge Volt (V)` 0.1 V + 18kPV manual p.47 figure, p.56 + Modbus PDF; writes 400-540) | no | medium (6000XP manual p.44 setting 14 AC charge start voltage 35.4-52 V; served from u16 `0x2000643e` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 159 | ACChgEndVolt | AC charge end battery voltage | V | 0.1 | 1 | yes | very high (HMI `End:` 0.1 V + 12000XP manual p.56 + Modbus PDF) | yes | very high (LCD `Stop AC charge Volt (V)` 0.1 V + 18kPV manual p.47 + Modbus PDF; writes 420-590) | no | medium (6000XP manual p.44 setting 14 AC charge end voltage 48-59 V; served from u16 `0x20006440` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 160 | ACChgStartSOC | AC charge start SOC | % | 1 | 0 | yes | very high (HMI `AC Charge Battery SOC` `Start:` + 12000XP manual p.56 + Modbus PDF; rendered) | yes | very high (LCD `Start AC charge SOC(%)` + 18kPV manual p.47 figure, p.56 + Modbus PDF; writes 0-90) | no | medium (6000XP manual p.44 setting 14 AC charge start SOC 1-90 %; served from byte `0x20006442` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 161 | ACChgEndSOC | AC charge end SOC | % | 1 | 0 | yes | very high (HMI `End:` + 12000XP manual p.56 + Modbus PDF; rendered) | no | low (not served: reads constant 0, writes refused; the LCD's `Stop AC charge SOC(%)` is HR 67) | no | medium (6000XP manual p.44 setting 14 AC charge end SOC 20-100 %; served from byte `0x20006443` raw; LCD untraced) | HMI trace | — | — | — |
 
 ### Per-source detail
 
@@ -101,3 +101,19 @@ persist to the config flash (slot-0 offsets) is not pinned in `SETTINGS_MAP`.
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
 - **No test yet.** HR 158-161 are not in `wrsem_expected.py`, `SETTINGS_MAP`/`SETTINGS_DEFAULTS`, or any contract.
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| HR 158 | ACChgStartVolt | u16 `0x2000643e` raw | `464` | p.44 setting 14 AC charge start voltage 35.4-52 V |
+| HR 159 | ACChgEndVolt | u16 `0x20006440` raw | `480` | p.44 setting 14 AC charge end voltage 48-59 V |
+| HR 160 | ACChgStartSOC | byte `0x20006442` raw | `20` | p.44 setting 14 AC charge start SOC 1-90 % |
+| HR 161 | ACChgEndSOC | byte `0x20006443` raw | `100` | p.44 setting 14 AC charge end SOC 20-100 % |

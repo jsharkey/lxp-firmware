@@ -19,10 +19,10 @@ register — [`IR120-VBusP`](IR120-VBusP.md).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 38 | Vbus1 | DC bus 1 voltage | V | 0.1 | 1 | yes | very high (HMI `Vbus1:` 0.1 V + 12000XP manual p.51 + Modbus PDF) | no | very high (name: LCD `Vbus1/Vbus2` first value + 18kPV manual v2.4.2 p.76 Data › Other figure `Vbus1/Vbus2` + Modbus PDF); medium (unit: LCD 0.1 V only; the figure shows no value) | HMI trace | no | no |
-| IR 39 | Vbus2 | DC bus 2 voltage | V | 0.1 | 1 | yes | very high (HMI `Vbus2:` 0.1 V + 12000XP manual p.51 + Modbus PDF) | no | very high (name: LCD `Vbus1/Vbus2` second value + 18kPV manual v2.4.2 p.76 Data › Other figure `Vbus1/Vbus2` + Modbus PDF); medium (unit: LCD 0.1 V only; the figure shows no value) | HMI trace | no | no |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 38 | Vbus1 | DC bus 1 voltage | V | 0.1 | 1 | yes | very high (HMI `Vbus1:` 0.1 V + 12000XP manual p.51 + Modbus PDF) | no | very high (name: LCD `Vbus1/Vbus2` first value + 18kPV manual v2.4.2 p.76 Data › Other figure `Vbus1/Vbus2` + Modbus PDF); medium (unit: LCD 0.1 V only; the figure shows no value) | no | low (Modbus PDF only: served from u16 `0x20006a84` raw; 6000XP manual fault E017/E019 (p.58-59) mention BUS1/BUS2 voltage, but no reading of it) | HMI trace | no | no | no |
+| IR 39 | Vbus2 | DC bus 2 voltage | V | 0.1 | 1 | yes | very high (HMI `Vbus2:` 0.1 V + 12000XP manual p.51 + Modbus PDF) | no | very high (name: LCD `Vbus1/Vbus2` second value + 18kPV manual v2.4.2 p.76 Data › Other figure `Vbus1/Vbus2` + Modbus PDF); medium (unit: LCD 0.1 V only; the figure shows no value) | no | low (Modbus PDF only: served from u16 `0x20006a86` raw; 6000XP manual fault E019 (p.59) mentions BUS2 voltage, but no reading of it) | HMI trace | no | no | no |
 
 ### Per-source detail
 
@@ -69,3 +69,17 @@ agrees (`Vbus1`/`Vbus2`, 0.1 V, Modbus PDF p.9) but can't lift an LCD-only field
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
 - **IR 38 / 39 (Vbus1/Vbus2):** safety-CPU telemetry — [`arm_sim_contract.py`](../../../tests/arm_sim_contract.py) `SAFETY_TELEMETRY` (`vbus1`/`vbus2`), asserted by `test_safety_cpu_telemetry_reaches_modbus`. The engine group-boundary test in [`test_modbus.c`](../../../tests/test_modbus.c) also starts at 38.
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| IR 38 | Vbus1 | u16 `0x20006a84` raw | — | fault E017/E019 (p.58-59) mention BUS1/BUS2 voltage, but no reading of it |
+| IR 39 | Vbus2 | u16 `0x20006a86` raw | — | fault E019 (p.59) mentions BUS2 voltage, but no reading of it |

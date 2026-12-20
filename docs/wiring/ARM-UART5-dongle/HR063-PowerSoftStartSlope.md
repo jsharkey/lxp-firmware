@@ -32,9 +32,9 @@ is **0-1000 ‰/min**, not the Modbus PDF's 1-4000.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 63 | PowerSoftStartSlope | power soft-start (loading) rate | ‰/min | 1 (factory resolution 10) | 0 | no | conflict (range/scale: factory 0-1000 in steps of 10 vs Modbus PDF 1-4000; no HMI field, 12000XP manual silent); name medium (served setting, firmware trace + Modbus PDF); unit low (Modbus PDF only) | no | medium (name: firmware trace + Modbus PDF; u16 `0x20008950`, writes 0-60000, pushed raw into an outbound frame; no LCD field, 18kPV manual silent; range ≠ Modbus PDF, unresolved) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 63 | PowerSoftStartSlope | power soft-start (loading) rate | ‰/min | 1 (factory resolution 10) | 0 | no | conflict (range/scale: factory 0-1000 in steps of 10 vs Modbus PDF 1-4000; no HMI field, 12000XP manual silent); name medium (served setting, firmware trace + Modbus PDF); unit low (Modbus PDF only) | no | medium (name: firmware trace + Modbus PDF; u16 `0x20008950`, writes 0-60000, pushed raw into an outbound frame; no LCD field, 18kPV manual silent; range ≠ Modbus PDF, unresolved) | no | low (Modbus PDF only: served from byte `0x200068b4` (probe `0x1234` → `0x0208`); 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 
 ### Per-source detail
 
@@ -75,3 +75,16 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   [`regsweep_expected.py`](../../../tests/regsweep_expected.py) — a tracked
   **known-diff: no-default** (ours boots 0). Adding it to the T03 `SETTINGS_MAP`
   persistence vectors (and our persistence map) is the follow-on.
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| HR 63 | PowerSoftStartSlope | byte `0x200068b4` (probe `0x1234` → `0x0208`) | `100` | silent |

@@ -19,9 +19,9 @@ SOCLowLimitForEPSDischg (index-only).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 105 | EOD | On-grid end-of-discharge SOC | % | 1 | 0 | yes | very high (HMI `On Grid EOD SOC` 1 % + 12000XP manual p.70 + Modbus PDF); range medium (HMI only) | yes | very high (LCD `On-grid Cut-off(%)` 1 % + 18kPV manual p.48 + Modbus PDF `EOD`; writes 0-90) | HMI trace | — | — |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 105 | EOD | On-grid end-of-discharge SOC | % | 1 | 0 | yes | very high (HMI `On Grid EOD SOC` 1 % + 12000XP manual p.70 + Modbus PDF); range medium (HMI only) | yes | very high (LCD `On-grid Cut-off(%)` 1 % + 18kPV manual p.48 + Modbus PDF `EOD`; writes 0-90) | no | medium (6000XP manual p.43 setting 12 `Eod` end-of-discharge SOC up to 90 %, default 15 % (= emulated code default 15); served from byte `0x2000644a` raw; LCD untraced) | HMI trace | — | — | — |
 
 ### Per-source detail
 
@@ -67,3 +67,16 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - **DSP config-push grid-charge slot (T10):** the per-block filler packs HR 105 (end-of-discharge SOC %) into the ARM→DSP config frame at block 3 @0x1b (single byte). Differentially verified ours==factory in [`test_dsp_push.py`](../../../tests/test_dsp_push.py) `test_{factory,ours}_grid_push_matches_spec` (`GRID_PUSH` in [`dsppush_contract.py`](../../../tests/dsppush_contract.py)); see [block-03_06-gridcharge-slots.md](../ARM-USART3-DSP/block-03_06-gridcharge-slots.md).
 - **Write validation (T04):** [`test_settings_validate.py`](../../../tests/test_settings_validate.py) / [`settings_contract.py`](../../../tests/settings_contract.py) — in-range `50` accepted, `9` (< min 10) rejected with Modbus exception 3, but `91` (> spec max 90) is **accepted** — the factory's ceiling is 100 and its floor is `max(10, HR 125)`, see Provenance above ([`docs/31`](../../31-factory-quirks.md) Q6, replicated for parity). Host [`test_settings_validate.c`](../../../tests/test_settings_validate.c).
 - **Flash persistence (T03):** HR 105 is pinned in the shared `SETTINGS_MAP` ([`settings_persist_contract.py`](../../../tests/settings_persist_contract.py)) and round-trips **cross-image** (ours writes the factory on-flash byte layout; the factory writes and ours reads it back) in [`test_persist_crossimage.py`](../../../tests/test_persist_crossimage.py) (`test_ours_writes_the_factory_byte_layout_full` / `test_factory_persists_ours_reads_by_class`), plus single-image cold-boot via `test_settings_persist_across_cold_boot` ([`test_arm_sim.py`](../../../tests/test_arm_sim.py)).
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| HR 105 | EOD | byte `0x2000644a` raw | `15` | p.43 setting 12 `Eod` end-of-discharge SOC up to 90 %, default 15 % (= emulated code default 15) |

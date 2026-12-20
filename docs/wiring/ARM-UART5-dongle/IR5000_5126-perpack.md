@@ -132,27 +132,27 @@ the Modbus getters do not read.
 
 Registers for the pack at base `B` = 5000 + 30·slot (shown for slot 0).
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 5000-5001 | PP_S0_W0/W1 | (unknown) | — | 1 | 0 | no | low (0 live) | no | low (served: pack table `0x20005298`, gated by `0x20009a9a`; no LCD field) | firmware trace | no | no |
-| IR 5002 | PP_S0_W2 | pack status/flags | bitfield | 1 | 0 | no | low | no | low (served from `0x2000529c` (pack slot 0); no LCD field) | firmware trace | no | no |
-| IR 5003 | PP_S0_W3 | pack capacity (prob.) | Ah | 1 | 0 | no | low (sum matches IR 97) | no | low (served from `0x2000529d` (pack slot 0); no LCD field) | firmware trace | no | no |
-| IR 5004 | PP_S1_W0 | charge-voltage reference | V | 0.1 | 1 | no | medium (firmware trace + live capture = IR 83; no HMI, manual or Modbus PDF) | no | low (served from `0x200052a0` (pack slot 0); no LCD field) | firmware trace | no | no |
-| IR 5005 | PP_S1_W1 | charge-current limit (prob.) | A | 0.1 | 1 | no | low (sum matches IR 81) | no | low (served from `0x200052a2` (pack slot 0); no LCD field) | firmware trace | no | no |
-| IR 5006 | PP_S1_W2 | discharge-current limit (prob.) | A | 0.1 | 1 | no | low (sum matches IR 82) | no | low (served from `0x200052a4` (pack slot 0); no LCD field) | firmware trace | no | no |
-| IR 5007 | PP_S1_W3 | (limit, unpinned) | — | — | — | no | low | no | low (served from `0x200052a6` (pack slot 0); no LCD field) | firmware trace | no | no |
-| IR 5008 | PP_S2_W0 | pack voltage | V | 0.01 | 2 | no | medium (firmware trace + live capture ≈ IR 4 ×10; no HMI, manual or Modbus PDF) | no | low (served from `0x200052a8` (pack slot 0); no LCD field) | firmware trace | no | no |
-| IR 5009 | PP_S2_W1 | pack current (s16) | A | 0.1 (prob.) | 1 | no | low (0 live, idle) | no | low (served from `0x200052aa` (pack slot 0); no LCD field) | firmware trace | no | no |
-| IR 5010 | PP_S2_W2 | SOC (lo byte) / SOH (hi byte) | % | 1 | 0 | no | medium (firmware trace + live capture = IR 5; no HMI, manual or Modbus PDF) | no | low (served from `0x200052ac` (pack slot 0); no LCD field) | firmware trace | no | no |
-| IR 5011 | PP_S2_W3 | cycle count (prob.) | count | 1 | 0 | no | medium (firmware trace + live capture max = IR 106; no HMI, manual or Modbus PDF) | no | low (served from `0x200052ae` (pack slot 0); no LCD field) | firmware trace | no | no |
-| IR 5012 | PP_S3_W0 | max cell temperature | °C | 0.1 | 1 | no | medium (firmware trace + live capture max = IR 103; no HMI, manual or Modbus PDF) | no | low (served from `0x200052b0` (pack slot 0); no LCD field) | firmware trace | no | no |
-| IR 5013 | PP_S3_W1 | min cell temperature | °C | 0.1 | 1 | no | medium (firmware trace + live capture min = IR 104; no HMI, manual or Modbus PDF) | no | low (served from `0x200052b2` (pack slot 0); no LCD field) | firmware trace | no | no |
-| IR 5014 | PP_S3_W2 | max cell voltage | V | 0.001 | 3 | no | medium (firmware trace + live capture max = IR 101; no HMI, manual or Modbus PDF) | no | low (served from `0x200052b4` (pack slot 0); no LCD field) | firmware trace | no | no |
-| IR 5015 | PP_S3_W3 | min cell voltage | V | 0.001 | 3 | no | medium (firmware trace + live capture min = IR 102; no HMI, manual or Modbus PDF) | no | low (served from `0x200052b6` (pack slot 0); no LCD field) | firmware trace | no | no |
-| IR 5016 | PP_S4_W0 | status/flags | — | 1 | 0 | no | low | no | low (served from `0x200052b8` (pack slot 0); no LCD field) | firmware trace | no | no |
-| IR 5017 | PP_S4_W1 | firmware/version | — | 1 | 0 | no | low | no | low (served from `0x200052ba` (pack slot 0); no LCD field) | firmware trace | no | no |
-| IR 5018 | PP_S4_W2 | version/protocol | — | 1 | 0 | no | low | no | low (served from `0x200052bc` (pack slot 0); no LCD field) | firmware trace | no | no |
-| IR 5019-5026 | PP_S5/S6 | ASCII pack id (2 chars/reg, low byte first) | text | — | — | no | medium (firmware trace + live capture: ASCII pack name; no HMI, manual or Modbus PDF) | no | low (served: ASCII bytes `0x200052be…cd`; no LCD field) | firmware trace | no | no |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 5000-5001 | PP_S0_W0/W1 | (unknown) | — | 1 | 0 | no | low (0 live) | no | low (served: pack table `0x20005298`, gated by `0x20009a9a`; no LCD field) | no | low (gated: IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-table state (`0x20007308`, `0x2000730e`) is set; the pack table was not followed; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 5002 | PP_S0_W2 | pack status/flags | bitfield | 1 | 0 | no | low | no | low (served from `0x2000529c` (pack slot 0); no LCD field) | no | low (gated: IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-table state (`0x20007308`, `0x2000730e`) is set; the pack table was not followed; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 5003 | PP_S0_W3 | pack capacity (prob.) | Ah | 1 | 0 | no | low (sum matches IR 97) | no | low (served from `0x2000529d` (pack slot 0); no LCD field) | no | low (gated: IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-table state (`0x20007308`, `0x2000730e`) is set; the pack table was not followed; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 5004 | PP_S1_W0 | charge-voltage reference | V | 0.1 | 1 | no | medium (firmware trace + live capture = IR 83; no HMI, manual or Modbus PDF) | no | low (served from `0x200052a0` (pack slot 0); no LCD field) | no | low (gated: IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-table state (`0x20007308`, `0x2000730e`) is set; the pack table was not followed; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 5005 | PP_S1_W1 | charge-current limit (prob.) | A | 0.1 | 1 | no | low (sum matches IR 81) | no | low (served from `0x200052a2` (pack slot 0); no LCD field) | no | low (gated: IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-table state (`0x20007308`, `0x2000730e`) is set; the pack table was not followed; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 5006 | PP_S1_W2 | discharge-current limit (prob.) | A | 0.1 | 1 | no | low (sum matches IR 82) | no | low (served from `0x200052a4` (pack slot 0); no LCD field) | no | low (gated: IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-table state (`0x20007308`, `0x2000730e`) is set; the pack table was not followed; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 5007 | PP_S1_W3 | (limit, unpinned) | — | — | — | no | low | no | low (served from `0x200052a6` (pack slot 0); no LCD field) | no | low (gated: IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-table state (`0x20007308`, `0x2000730e`) is set; the pack table was not followed; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 5008 | PP_S2_W0 | pack voltage | V | 0.01 | 2 | no | medium (firmware trace + live capture ≈ IR 4 ×10; no HMI, manual or Modbus PDF) | no | low (served from `0x200052a8` (pack slot 0); no LCD field) | no | low (gated: IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-table state (`0x20007308`, `0x2000730e`) is set; the pack table was not followed; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 5009 | PP_S2_W1 | pack current (s16) | A | 0.1 (prob.) | 1 | no | low (0 live, idle) | no | low (served from `0x200052aa` (pack slot 0); no LCD field) | no | low (gated: IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-table state (`0x20007308`, `0x2000730e`) is set; the pack table was not followed; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 5010 | PP_S2_W2 | SOC (lo byte) / SOH (hi byte) | % | 1 | 0 | no | medium (firmware trace + live capture = IR 5; no HMI, manual or Modbus PDF) | no | low (served from `0x200052ac` (pack slot 0); no LCD field) | no | low (gated: IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-table state (`0x20007308`, `0x2000730e`) is set; the pack table was not followed; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 5011 | PP_S2_W3 | cycle count (prob.) | count | 1 | 0 | no | medium (firmware trace + live capture max = IR 106; no HMI, manual or Modbus PDF) | no | low (served from `0x200052ae` (pack slot 0); no LCD field) | no | low (gated: IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-table state (`0x20007308`, `0x2000730e`) is set; the pack table was not followed; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 5012 | PP_S3_W0 | max cell temperature | °C | 0.1 | 1 | no | medium (firmware trace + live capture max = IR 103; no HMI, manual or Modbus PDF) | no | low (served from `0x200052b0` (pack slot 0); no LCD field) | no | low (gated: IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-table state (`0x20007308`, `0x2000730e`) is set; the pack table was not followed; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 5013 | PP_S3_W1 | min cell temperature | °C | 0.1 | 1 | no | medium (firmware trace + live capture min = IR 104; no HMI, manual or Modbus PDF) | no | low (served from `0x200052b2` (pack slot 0); no LCD field) | no | low (gated: IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-table state (`0x20007308`, `0x2000730e`) is set; the pack table was not followed; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 5014 | PP_S3_W2 | max cell voltage | V | 0.001 | 3 | no | medium (firmware trace + live capture max = IR 101; no HMI, manual or Modbus PDF) | no | low (served from `0x200052b4` (pack slot 0); no LCD field) | no | low (gated: IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-table state (`0x20007308`, `0x2000730e`) is set; the pack table was not followed; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 5015 | PP_S3_W3 | min cell voltage | V | 0.001 | 3 | no | medium (firmware trace + live capture min = IR 102; no HMI, manual or Modbus PDF) | no | low (served from `0x200052b6` (pack slot 0); no LCD field) | no | low (gated: IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-table state (`0x20007308`, `0x2000730e`) is set; the pack table was not followed; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 5016 | PP_S4_W0 | status/flags | — | 1 | 0 | no | low | no | low (served from `0x200052b8` (pack slot 0); no LCD field) | no | low (gated: IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-table state (`0x20007308`, `0x2000730e`) is set; the pack table was not followed; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 5017 | PP_S4_W1 | firmware/version | — | 1 | 0 | no | low | no | low (served from `0x200052ba` (pack slot 0); no LCD field) | no | low (gated: IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-table state (`0x20007308`, `0x2000730e`) is set; the pack table was not followed; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 5018 | PP_S4_W2 | version/protocol | — | 1 | 0 | no | low | no | low (served from `0x200052bc` (pack slot 0); no LCD field) | no | low (gated: IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-table state (`0x20007308`, `0x2000730e`) is set; the pack table was not followed; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 5019-5026 | PP_S5/S6 | ASCII pack id (2 chars/reg, low byte first) | text | — | — | no | medium (firmware trace + live capture: ASCII pack name; no HMI, manual or Modbus PDF) | no | low (served: ASCII bytes `0x200052be…cd`; no LCD field) | no | low (gated: IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-table state (`0x20007308`, `0x2000730e`) is set; the pack table was not followed; 6000XP manual silent) | firmware trace | no | no | no |
 
 ### Per-source detail
 
@@ -201,3 +201,34 @@ IR 5000-5126 by re-running the IR serializer with start 5000. Anything from 500 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
 - **IR 5000-5007, 5030-5037:** [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) `test_per_pack_telemetry_reaches_modbus` (**factory image only** — these are dormant across the EG4 battery line, so there is no ours-side behaviour to hold to a shared contract).
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| IR 5000-5001 | PP_S0_W0/W1 | gated pack reader `sub_0803a288` (not followed) | — | silent |
+| IR 5002 | PP_S0_W2 | gated pack reader `sub_0803a288` (not followed) | — | silent |
+| IR 5003 | PP_S0_W3 | gated pack reader `sub_0803a288` (not followed) | — | silent |
+| IR 5004 | PP_S1_W0 | gated pack reader `sub_0803a288` (not followed) | — | silent |
+| IR 5005 | PP_S1_W1 | gated pack reader `sub_0803a288` (not followed) | — | silent |
+| IR 5006 | PP_S1_W2 | gated pack reader `sub_0803a288` (not followed) | — | silent |
+| IR 5007 | PP_S1_W3 | gated pack reader `sub_0803a288` (not followed) | — | silent |
+| IR 5008 | PP_S2_W0 | gated pack reader `sub_0803a288` (not followed) | — | silent |
+| IR 5009 | PP_S2_W1 | gated pack reader `sub_0803a288` (not followed) | — | silent |
+| IR 5010 | PP_S2_W2 | gated pack reader `sub_0803a288` (not followed) | — | silent |
+| IR 5011 | PP_S2_W3 | gated pack reader `sub_0803a288` (not followed) | — | silent |
+| IR 5012 | PP_S3_W0 | gated pack reader `sub_0803a288` (not followed) | — | silent |
+| IR 5013 | PP_S3_W1 | gated pack reader `sub_0803a288` (not followed) | — | silent |
+| IR 5014 | PP_S3_W2 | gated pack reader `sub_0803a288` (not followed) | — | silent |
+| IR 5015 | PP_S3_W3 | gated pack reader `sub_0803a288` (not followed) | — | silent |
+| IR 5016 | PP_S4_W0 | gated pack reader `sub_0803a288` (not followed) | — | silent |
+| IR 5017 | PP_S4_W1 | gated pack reader `sub_0803a288` (not followed) | — | silent |
+| IR 5018 | PP_S4_W2 | gated pack reader `sub_0803a288` (not followed) | — | silent |
+| IR 5019-5026 | PP_S5/S6 | gated pack reader `sub_0803a288` (not followed) | — | silent |

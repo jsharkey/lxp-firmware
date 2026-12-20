@@ -33,13 +33,13 @@ are **dormant placeholders** on this image (the "12K BT" sensor is not wired on 
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 108 | T1 | 12K BT temperature (aux) | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | medium (name: LCD `T3` + 18kPV manual v2.4.2 p.76 Data › Other figure `T2/T3(°C)` agree on the label only; the Modbus PDF calls it `T1` "12K BT"); very high (unit: LCD 0.1 °C, same RAM `0x20009a1a`, + the figure's `(°C)` + Modbus PDF 0.1 °C) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no |
-| IR 109 | T2 | reserved | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | low (Modbus PDF only; not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no |
-| IR 110 | T3 | reserved | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | low (Modbus PDF only; not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no |
-| IR 111 | T4 | reserved | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | low (Modbus PDF only; not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no |
-| IR 112 | T5 | reserved | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | low (Modbus PDF only; not served: reads 0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 108 | T1 | 12K BT temperature (aux) | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | medium (name: LCD `T3` + 18kPV manual v2.4.2 p.76 Data › Other figure `T2/T3(°C)` agree on the label only; the Modbus PDF calls it `T1` "12K BT"); very high (unit: LCD 0.1 °C, same RAM `0x20009a1a`, + the figure's `(°C)` + Modbus PDF 0.1 °C) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
+| IR 109 | T2 | reserved | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | low (Modbus PDF only; not served: reads 0) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
+| IR 110 | T3 | reserved | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | low (Modbus PDF only; not served: reads 0) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
+| IR 111 | T4 | reserved | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | low (Modbus PDF only; not served: reads 0) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
+| IR 112 | T5 | reserved | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | low (Modbus PDF only; not served: reads 0) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
 
 ### Per-source detail
 
@@ -85,3 +85,20 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   `0` (no phantom data) — the externally observable fact for a dormant register.
 - **Whole-surface parity (T23):** also read and diffed in
   [`test_regsweep.py`](../../../tests/test_regsweep.py) (the **match** bucket, both `0`).
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| IR 108 | T1 | not served (constant, no RAM read) | — | silent |
+| IR 109 | T2 | not served (constant, no RAM read) | — | silent |
+| IR 110 | T3 | not served (constant, no RAM read) | — | silent |
+| IR 111 | T4 | not served (constant, no RAM read) | — | silent |
+| IR 112 | T5 | not served (constant, no RAM read) | — | silent |

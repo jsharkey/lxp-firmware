@@ -47,14 +47,14 @@ the selected `OutputStandard` (HR 16 Language / grid-code), a T19/T26 follow-on.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 92 | LockInGridVForPFCurve | cos φ(P) lock-in voltage | V | 0.1 | 1 | no | low | no | medium (firmware: u16 `0x20008984`, writes 0-3000; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 93 | LockOutGridVForPFCurve | cos φ(P) lock-out voltage | V | 0.1 | 1 | no | low | no | medium (firmware: u16 `0x20008986`, writes 0-3000; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 94 | LockInPowerForQVCurve | Q(V) lock-in power | % | 1 | 0 | no | low | no | medium (firmware: u16 `0x20008988`, writes 0-100; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 95 | LockOutPowerForQVCurve | Q(V) lock-out power | % | 1 | 0 | no | low | no | medium (firmware: u16 `0x2000898a`, writes 0-100; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 96 | DelayTimeForQVCurve | Q(V) time delay | main period (unit undefined) | 1 | 0 | no | low | no | medium (firmware: u16 `0x2000898c`, writes 0-65535; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 97 | DelayTimeForOverFDerate | over-frequency derate delay | main period (unit undefined) | 1 | 0 | no | low | no | medium (firmware: u16 `0x2000898e`, writes 0-1000; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 92 | LockInGridVForPFCurve | cos φ(P) lock-in voltage | V | 0.1 | 1 | no | low | no | medium (firmware: u16 `0x20008984`, writes 0-3000; no LCD field) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 93 | LockOutGridVForPFCurve | cos φ(P) lock-out voltage | V | 0.1 | 1 | no | low | no | medium (firmware: u16 `0x20008986`, writes 0-3000; no LCD field) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 94 | LockInPowerForQVCurve | Q(V) lock-in power | % | 1 | 0 | no | low | no | medium (firmware: u16 `0x20008988`, writes 0-100; no LCD field) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 95 | LockOutPowerForQVCurve | Q(V) lock-out power | % | 1 | 0 | no | low | no | medium (firmware: u16 `0x2000898a`, writes 0-100; no LCD field) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 96 | DelayTimeForQVCurve | Q(V) time delay | main period (unit undefined) | 1 | 0 | no | low | no | medium (firmware: u16 `0x2000898c`, writes 0-65535; no LCD field) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 97 | DelayTimeForOverFDerate | over-frequency derate delay | main period (unit undefined) | 1 | 0 | no | low | no | medium (firmware: u16 `0x2000898e`, writes 0-1000; no LCD field) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 
 All six **read constant 0 on ceaa-07xx** (not served).
 
@@ -95,3 +95,21 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   **match** bucket (ours == factory == 0 at boot). No focused write-semantics/persistence
   vector yet (they are off by default and grid-code-gated); add one with the grid-code
   work if a standard that drives the reactive curve is wired (hand-off).
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| HR 92 | LockInGridVForPFCurve | not served (constant, no RAM read) | `0` | silent |
+| HR 93 | LockOutGridVForPFCurve | not served (constant, no RAM read) | `0` | silent |
+| HR 94 | LockInPowerForQVCurve | not served (constant, no RAM read) | `0` | silent |
+| HR 95 | LockOutPowerForQVCurve | not served (constant, no RAM read) | `0` | silent |
+| HR 96 | DelayTimeForQVCurve | not served (constant, no RAM read) | `0` | silent |
+| HR 97 | DelayTimeForOverFDerate | not served (constant, no RAM read) | `0` | silent |

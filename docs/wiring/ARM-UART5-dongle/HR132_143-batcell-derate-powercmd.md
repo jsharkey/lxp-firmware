@@ -43,22 +43,22 @@ serves none of 138-143.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 132 (byte order unstated) | BatCellVoltLow | Battery cell voltage lower limit | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (served from bytes `0x200089ec`/`0x200089ed`, default 0; every write refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 132 (byte order unstated) | BatCellVoltHigh | Battery cell voltage upper limit | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (as BatCellVoltLow) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 133 low byte (inferred) | BatCellSerialNum | Battery cells in series | — | 1 | 0 | no | low (served; meaning + byte split from PDF and boot value only) | no | medium (firmware: byte `0x200089ee`; a write needs both bytes in roughly 3-198 and recomputes HR 99/100) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 133 high byte (inferred) | BatCellParaNum | Battery cells in parallel | — | 1 | 0 | no | low (as above) | no | medium (byte `0x200089ef`; see the low byte) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 134 | UVFDerateStartPoint | Under-frequency derate start | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | no | medium (firmware: u16 `0x200089b2`, writes 0-6000; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 135 | UVFDerateEndPoint | Under-frequency derate end | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (u16 `0x200089b4`; writes 0 up to HR 134; only 0 with the defaults) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 136 | OVFDerateRatio | Frequency derate slope | %Pm/Hz | 1 | 0 | no | low (not served; PDF name/description disagree) | no | medium (firmware: byte `0x200089a2`, writes 0-100; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 137 | SpecLoadCompensate | Special-load compensation max | W | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (served from u32 `0x20009820`; writes acknowledged and not stored) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 138 | ChargePowerPercentCMD | Charge power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0; writes acknowledged and not stored) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 139 | DischgPowerPercentCMD | Discharge power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 140 | ACChgPowerCMD | AC-charge power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 141 | ChgFirstPowerCMD | Charge-first power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 142 | ForcedDischgPowerCMD | Forced-discharge power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 143 | ActivePowerPercentCMD | Active power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 132 (byte order unstated) | BatCellVoltLow | Battery cell voltage lower limit | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (served from bytes `0x200089ec`/`0x200089ed`, default 0; every write refused) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 132 (byte order unstated) | BatCellVoltHigh | Battery cell voltage upper limit | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (as BatCellVoltLow) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 133 low byte (inferred) | BatCellSerialNum | Battery cells in series | — | 1 | 0 | no | low (served; meaning + byte split from PDF and boot value only) | no | medium (firmware: byte `0x200089ee`; a write needs both bytes in roughly 3-198 and recomputes HR 99/100) | no | low (Modbus PDF only: served from u32 `0x20006928` + byte `0x20006928` low half; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 133 high byte (inferred) | BatCellParaNum | Battery cells in parallel | — | 1 | 0 | no | low (as above) | no | medium (byte `0x200089ef`; see the low byte) | no | low (Modbus PDF only: served from u32 `0x20006928` + byte `0x20006928` low half; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 134 | UVFDerateStartPoint | Under-frequency derate start | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | no | medium (firmware: u16 `0x200089b2`, writes 0-6000; no LCD field) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 135 | UVFDerateEndPoint | Under-frequency derate end | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (u16 `0x200089b4`; writes 0 up to HR 134; only 0 with the defaults) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 136 | OVFDerateRatio | Frequency derate slope | %Pm/Hz | 1 | 0 | no | low (not served; PDF name/description disagree) | no | medium (firmware: byte `0x200089a2`, writes 0-100; no LCD field) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 137 | SpecLoadCompensate | Special-load compensation max | W | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (served from u32 `0x20009820`; writes acknowledged and not stored) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 138 | ChargePowerPercentCMD | Charge power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0; writes acknowledged and not stored) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 139 | DischgPowerPercentCMD | Discharge power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 140 | ACChgPowerCMD | AC-charge power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 141 | ChgFirstPowerCMD | Charge-first power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 142 | ForcedDischgPowerCMD | Forced-discharge power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 143 | ActivePowerPercentCMD | Active power percent | % | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 
 ### Per-source detail
 
@@ -104,3 +104,29 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   **known-diff: no-default**, the rest **match** at 0. Focused vectors (HR 133
   persistence; the hi-res power commands vs their coarse twins) are hand-offs to T03 /
   the power-command work.
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| HR 132 (byte order unstated) | BatCellVoltLow | not served (constant, no RAM read) | `0` | silent |
+| HR 132 (byte order unstated) | BatCellVoltHigh | not served (constant, no RAM read) | `0` | silent |
+| HR 133 low byte (inferred) | BatCellSerialNum | u32 `0x20006928` + byte `0x20006928` low half | `271` | silent |
+| HR 133 high byte (inferred) | BatCellParaNum | u32 `0x20006928` + byte `0x20006928` low half | `271` | silent |
+| HR 134 | UVFDerateStartPoint | not served (constant, no RAM read) | `0` | silent |
+| HR 135 | UVFDerateEndPoint | not served (constant, no RAM read) | `0` | silent |
+| HR 136 | OVFDerateRatio | not served (constant, no RAM read) | `0` | silent |
+| HR 137 | SpecLoadCompensate | not served (constant, no RAM read) | `0` | silent |
+| HR 138 | ChargePowerPercentCMD | not served (constant, no RAM read) | `0` | silent |
+| HR 139 | DischgPowerPercentCMD | not served (constant, no RAM read) | `0` | silent |
+| HR 140 | ACChgPowerCMD | not served (constant, no RAM read) | `0` | silent |
+| HR 141 | ChgFirstPowerCMD | not served (constant, no RAM read) | `0` | silent |
+| HR 142 | ForcedDischgPowerCMD | not served (constant, no RAM read) | `0` | silent |
+| HR 143 | ActivePowerPercentCMD | not served (constant, no RAM read) | `0` | silent |

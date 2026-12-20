@@ -44,15 +44,15 @@ through USART2 (the bits above name the frame fields to feed).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 77 bit 0 | ACInputType | AC input source (0 = Grid, 1 = Generator) | enum | 1 | 0 | yes | high (HMI overview pylon/generator icon, rendered + 12000XP manual p.44 + Modbus PDF encoding) | no | medium (LCD home-page grid/generator icon VP `5031` from the same byte; 18kPV manual figure p.30 shows only the grid state). Was low | HMI trace | yes (area 6, pylon / generator icon) | yes (pylon / generator icon, VP `5031`) |
-| IR 77 bit 1 | — | AC-couple power present (bit 2 ∧ IR 153 ≠ 0) | bool | — | — | no | medium | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | firmware trace | no | yes (AC-couple block arrow VP `50AA`, from the same bit of `0x200098e1`) |
-| IR 77 bit 2 | — | AC Couple active (HR 179 b11 ∧ controller engaged); gates the home-screen AC-couple block | bool | — | — | yes | high (HMI AC-couple block, rendered + 12000XP manual p.43) | yes | high (on the 18kPV it mirrors HR 179 b11 **AC couple enable**, not the engaged state: LCD home-page AC-couple icon VP `505A` from the same bit, proven by seeding + 18kPV manual p.50 figure `AC couple` checkbox and p.29 AC-coupling text, as for HR 179 b11; Modbus PDF has no row). Was low | HMI trace | yes (shows the AC-couple block) | yes (AC-couple block icon VP `505A`, icon 382, from the same setting bit `0x200089b7` bit 3) |
-| IR 77 bit 3 | — | Smart-load power present (bit 4 ∧ IR 232 ≠ 0) | bool | — | — | no | low (dynamic firmware trace; no document) | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | firmware trace | no | no |
-| IR 77 bit 4 | — | Smart Load active (HR 179 b13 ∧ engaged) | bool | — | — | no | medium | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | firmware trace | no | no |
-| IR 77 bit 5 | — | always set by `sub_0801a678` (boot `0x20`) | bool | — | — | no | low | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | firmware trace | no | no |
-| IR 77 bits 6-15 | — | not traced | bitfield | — | — | no | low | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | firmware trace | no | no |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| IR 77 bit 0 | ACInputType | AC input source (0 = Grid, 1 = Generator) | enum | 1 | 0 | yes | high (HMI overview pylon/generator icon, rendered + 12000XP manual p.44 + Modbus PDF encoding) | no | medium (LCD home-page grid/generator icon VP `5031` from the same byte; 18kPV manual figure p.30 shows only the grid state). Was low | no | medium (6000XP manual p.39 figures: the LCD shows `GRIDA` (utility) or `GRIDB` (generator) as the AC input; bit meaning from the Modbus PDF; served from u16 `0x20006b3a` raw; LCD untraced) | HMI trace | yes (area 6, pylon / generator icon) | yes (pylon / generator icon, VP `5031`) | yes (manual only, untraced: p.38 LCD area 8 (grid/generator cycle), GRIDA/GRIDB p.39, AC input icon) |
+| IR 77 bit 1 | — | AC-couple power present (bit 2 ∧ IR 153 ≠ 0) | bool | — | — | no | medium | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | no | low (Modbus PDF only: served from u16 `0x20006b3a` raw; 6000XP manual silent) | firmware trace | no | yes (AC-couple block arrow VP `50AA`, from the same bit of `0x200098e1`) | no |
+| IR 77 bit 2 | — | AC Couple active (HR 179 b11 ∧ controller engaged); gates the home-screen AC-couple block | bool | — | — | yes | high (HMI AC-couple block, rendered + 12000XP manual p.43) | yes | high (on the 18kPV it mirrors HR 179 b11 **AC couple enable**, not the engaged state: LCD home-page AC-couple icon VP `505A` from the same bit, proven by seeding + 18kPV manual p.50 figure `AC couple` checkbox and p.29 AC-coupling text, as for HR 179 b11; Modbus PDF has no row). Was low | no | low (Modbus PDF only: served from u16 `0x20006b3a` raw; 6000XP manual silent) | HMI trace | yes (shows the AC-couple block) | yes (AC-couple block icon VP `505A`, icon 382, from the same setting bit `0x200089b7` bit 3) | no |
+| IR 77 bit 3 | — | Smart-load power present (bit 4 ∧ IR 232 ≠ 0) | bool | — | — | no | low (dynamic firmware trace; no document) | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | no | low (Modbus PDF only: served from u16 `0x20006b3a` raw; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 77 bit 4 | — | Smart Load active (HR 179 b13 ∧ engaged) | bool | — | — | no | medium | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | no | low (Modbus PDF only: served from u16 `0x20006b3a` raw; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 77 bit 5 | — | always set by `sub_0801a678` (boot `0x20`) | bool | — | — | no | low | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | no | low (Modbus PDF only: served from u16 `0x20006b3a` raw; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 77 bits 6-15 | — | not traced | bitfield | — | — | no | low | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | no | low (Modbus PDF only: served from u16 `0x20006b3a` raw; 6000XP manual silent) | firmware trace | no | no | no |
 
 ### Per-source detail
 
@@ -128,3 +128,22 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   [`regsweep_expected.py`](../../../tests/regsweep_expected.py) and tracked as a
   **known-diff: ours-unpopulated IR** (factory `0x20`, ours `0` — not yet served). A
   focused oracle awaits the detection source being pinned (above).
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| IR 77 bit 0 | ACInputType | u16 `0x20006b3a` raw | — | p.39 figures: the LCD shows `GRIDA` (utility) or `GRIDB` (generator) as the AC input; bit meaning from the Modbus PDF |
+| IR 77 bit 1 | — | u16 `0x20006b3a` raw | — | silent |
+| IR 77 bit 2 | — | u16 `0x20006b3a` raw | — | silent |
+| IR 77 bit 3 | — | u16 `0x20006b3a` raw | — | silent |
+| IR 77 bit 4 | — | u16 `0x20006b3a` raw | — | silent |
+| IR 77 bit 5 | — | u16 `0x20006b3a` raw | — | silent |
+| IR 77 bits 6-15 | — | u16 `0x20006b3a` raw | — | silent |

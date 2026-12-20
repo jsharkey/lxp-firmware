@@ -20,10 +20,10 @@ field. **Open:** pin the exact current source (BMS CAN vs bank sample).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 10 | Pcharge | Battery charge power | W | 1 | 0 | yes | very high (HMI `Pchg` 1 W + 12000XP manual p.49 + Modbus PDF p.8) | yes | very high (name: LCD `Pchg` + 18kPV manual p.47 home-screen battery charging power + Modbus PDF; unit: LCD Data `W` 0 dp + the panel photo's home battery power `19W` + 18kPV manual p.30 home figure `5117W` + Modbus PDF 1 W; resolved by a photo of a physical unit, see 18kPV) | HMI trace | yes (area 4, battery W while charging) | yes (battery W, VP `5018`) |
-| IR 11 | Pdischarge | Battery discharge power | W | 1 | 0 | yes | very high (HMI `Pdischg` 1 W + 12000XP manual p.49 + Modbus PDF p.8) | yes | very high (name: LCD `Pdischg` + 18kPV manual p.47 home-screen battery discharging power + Modbus PDF; unit: LCD Data `W` 0 dp + the panel photo's home battery power `19W` + 18kPV manual p.30 home figure `5117W` + Modbus PDF 1 W; resolved by a photo of a physical unit, see 18kPV) | HMI trace | yes (area 4, battery W while discharging) | yes (battery W, VP `5018`) |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 10 | Pcharge | Battery charge power | W | 1 | 0 | yes | very high (HMI `Pchg` 1 W + 12000XP manual p.49 + Modbus PDF p.8) | yes | very high (name: LCD `Pchg` + 18kPV manual p.47 home-screen battery charging power + Modbus PDF; unit: LCD Data `W` 0 dp + the panel photo's home battery power `19W` + 18kPV manual p.30 home figure `5117W` + Modbus PDF 1 W; resolved by a photo of a physical unit, see 18kPV) | no | medium (6000XP manual p.38 LCD area 3 (battery cycle, lithium) battery power (kW; direction not stated); served from u32 `0x20006b58` ÷ 10; LCD untraced) | HMI trace | yes (area 4, battery W while charging) | yes (battery W, VP `5018`) | yes (manual only, untraced: p.38 LCD area 3 (battery cycle, lithium), power, kW) |
+| IR 11 | Pdischarge | Battery discharge power | W | 1 | 0 | yes | very high (HMI `Pdischg` 1 W + 12000XP manual p.49 + Modbus PDF p.8) | yes | very high (name: LCD `Pdischg` + 18kPV manual p.47 home-screen battery discharging power + Modbus PDF; unit: LCD Data `W` 0 dp + the panel photo's home battery power `19W` + 18kPV manual p.30 home figure `5117W` + Modbus PDF 1 W; resolved by a photo of a physical unit, see 18kPV) | no | medium (6000XP manual p.38 LCD area 3 (battery cycle, lithium) battery power (kW; direction not stated); served from u32 `0x20006b54` ÷ 10; LCD untraced) | HMI trace | yes (area 4, battery W while discharging) | yes (battery W, VP `5018`) | yes (manual only, untraced: p.38 LCD area 3 (battery cycle, lithium), power, kW) |
 
 **Scale vs HMI precision (reconciled):** the ARM holds both powers as u32 in
 **0.1 W** — charge at `0x2000d108`, discharge at `0x2000d104`. Data › Battery
@@ -80,3 +80,17 @@ so the home field agrees too. That also happens to match the Modbus PDF's 1 W.
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
 - **IR 10 / IR 11 (Pcharge/Pdischarge):** ARM-computed sign-split of the battery power, scaled on serve (T07) — [`test_telemetry.py`](../../../tests/test_telemetry.py) / [`telemetry_contract.py`](../../../tests/telemetry_contract.py) confirm `IR = (uint16_t)(internal_0.1W / 10)`. The getter applies no sign clamp of its own, so the charge/discharge split (each ≥ 0) is done upstream in the compute. Host [`test_telemetry.c`](../../../tests/test_telemetry.c).
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| IR 10 | Pcharge | u32 `0x20006b58` ÷ 10 | — | p.38 LCD area 3 (battery cycle, lithium) battery power (kW; direction not stated) |
+| IR 11 | Pdischarge | u32 `0x20006b54` ÷ 10 | — | p.38 LCD area 3 (battery cycle, lithium) battery power (kW; direction not stated) |

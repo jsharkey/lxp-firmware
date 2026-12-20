@@ -17,9 +17,9 @@ no inter-processor effect. (Panel: [`docs/wiring/ARM-LCD`](../../wiring/ARM-LCD-
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 16 | Language | Language (0 English, 1 German) | enum | 1 | 0 | no | low (Modbus PDF only; stored but no visible effect, 12000XP manual silent) | no | medium (firmware trace + Modbus PDF: byte `0x200088fb`, accepts 0-1; no LCD variable, 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 16 | Language | Language (0 English, 1 German) | enum | 1 | 0 | no | low (Modbus PDF only; stored but no visible effect, 12000XP manual silent) | no | medium (firmware trace + Modbus PDF: byte `0x200088fb`, accepts 0-1; no LCD variable, 18kPV manual silent) | no | low (Modbus PDF only: served from byte `0x200063bb` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 
 ### Per-source detail
 
@@ -51,3 +51,16 @@ HR 16 is stored at `0x200088fb`. It accepts 0 and 1 and refuses 2 and above, whi
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
 _No automated test exercises this register yet — a focused test is welcome._
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| HR 16 | Language | byte `0x200063bb` raw | `1` | silent |

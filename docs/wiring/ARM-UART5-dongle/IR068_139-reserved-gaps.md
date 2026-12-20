@@ -52,16 +52,16 @@ them (except the SN, Settings › Basic).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 68 | (blank in Modbus PDF) | UART4 peripheral status bits | — | — | — | no | low | no | low (served from `0x20009824`; no LCD field) | firmware trace | no | no |
-| IR 76 | (blank in Modbus PDF) | internal status bits | — | — | — | no | low | no | low (served from `0x20009828`; no LCD field) | firmware trace | no | no |
-| IR 78 | (blank in Modbus PDF) | not served (constant 0) | — | — | — | no | low | no | low (served from `0x2000982c`, `0x20009b3f`; no LCD field) | firmware trace | no (user override: not on home; evidence alone: no) | no (user override: not on home; evidence alone: no, only a `trace18k.py` lead for icon VP `50AC`) |
-| IR 79 | (blank in Modbus PDF) | BMS pack-group count (low byte) + valid (bit 8) | — | 1 | 0 | no | low | no | low (served from `0x2000005b`, `0x200096e4`; no LCD field) | firmware trace | no | no |
-| IR 80 | (blank in Modbus PDF) | battery type / lithium brand echo (packed) | — | — | — | no | low | no | low (served from `0x200088ed`, `0x20007767`, `0x20007768`, `0x20007769` …; no LCD field) | firmware trace | no (user override: not on home; evidence alone: no) | no (user override: not on home; evidence alone: no, only a `trace18k.py` lead for battery icon VP `5015`) |
-| IR 114 | *Pload_home* (ours) | home-page load power on the 18kPV (no EPS term); not served on the 12000XP (constant 0) | W | 1 | 0 | no | low | yes | high (LCD home house-icon power VP `504D` = IR 114, emulated in every load branch; whole `W` on the [panel photo](provenance.md#18kpv-panel-photo) + 18kPV manual p.47: the home page shows load power. The label is the house icon, not text; the Modbus PDF leaves IR 114 blank. Was low) | HMI trace | no | yes (house W, VP `504D`) |
-| IR 115-119 | (blank in Modbus PDF) | SN[0..9] mirror of HR 2-6 | ASCII | — | — | yes | high (HMI `SN:` Settings › Basic, rendered from the same RAM + 12000XP manual p.59; Modbus PDF blank) | yes | high (LCD `SN:` status bar and Device Info `Serial number`, 10 chars, same RAM as HR 2-6 + 18kPV manual p.52 figure; Modbus PDF blank) | HMI trace | no | no |
-| IR 139 | (blank in Modbus PDF) | not served (constant 0) | — | — | — | no | low | no | low (served from `0x2000983c`; no LCD field) | firmware trace | no | no |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 68 | (blank in Modbus PDF) | UART4 peripheral status bits | — | — | — | no | low | no | low (served from `0x20009824`; no LCD field) | no | low (Modbus PDF only: served from u16 `0x20007374` raw; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 76 | (blank in Modbus PDF) | internal status bits | — | — | — | no | low | no | low (served from `0x20009828`; no LCD field) | no | low (Modbus PDF only: served from u16 `0x20007376` raw; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 78 | (blank in Modbus PDF) | not served (constant 0) | — | — | — | no | low | no | low (served from `0x2000982c`, `0x20009b3f`; no LCD field) | no | low (not served: constant 0 on ccaa-xx12xx) | firmware trace | no (user override: not on home; evidence alone: no) | no (user override: not on home; evidence alone: no, only a `trace18k.py` lead for icon VP `50AC`) | no |
+| IR 79 | (blank in Modbus PDF) | BMS pack-group count (low byte) + valid (bit 8) | — | 1 | 0 | no | low | no | low (served from `0x2000005b`, `0x200096e4`; no LCD field) | no | low (Modbus PDF only: served from u16 `0x20007308` raw; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 80 | (blank in Modbus PDF) | battery type / lithium brand echo (packed) | — | — | — | no | low | no | low (served from `0x200088ed`, `0x20007767`, `0x20007768`, `0x20007769` …; no LCD field) | no | low (Modbus PDF only: served from u16 `0x2000705e` raw; 6000XP manual silent) | firmware trace | no (user override: not on home; evidence alone: no) | no (user override: not on home; evidence alone: no, only a `trace18k.py` lead for battery icon VP `5015`) | no |
+| IR 114 | *Pload_home* (ours) | home-page load power on the 18kPV (no EPS term); not served on the 12000XP (constant 0) | W | 1 | 0 | no | low | yes | high (LCD home house-icon power VP `504D` = IR 114, emulated in every load branch; whole `W` on the [panel photo](provenance.md#18kpv-panel-photo) + 18kPV manual p.47: the home page shows load power. The label is the house icon, not text; the Modbus PDF leaves IR 114 blank. Was low) | no | low (not served: constant 0 on ccaa-xx12xx) | HMI trace | no | yes (house W, VP `504D`) | no |
+| IR 115-119 | (blank in Modbus PDF) | SN[0..9] mirror of HR 2-6 | ASCII | — | — | yes | high (HMI `SN:` Settings › Basic, rendered from the same RAM + 12000XP manual p.59; Modbus PDF blank) | yes | high (LCD `SN:` status bar and Device Info `Serial number`, 10 chars, same RAM as HR 2-6 + 18kPV manual p.52 figure; Modbus PDF blank) | no | medium (SN mirror: served from bytes `0x200063ad`…`0x200063b6`, the same RAM as HR 2-6 (firmware trace), and 6000XP manual p.37 LCD area 1 cycles the inverter serial number; LCD untraced) | HMI trace | no | no | yes (manual only, untraced: p.37 LCD area 1, serial number) |
+| IR 139 | (blank in Modbus PDF) | not served (constant 0) | — | — | — | no | low | no | low (served from `0x2000983c`; no LCD field) | no | low (not served: constant 0 on ccaa-xx12xx) | firmware trace | no | no | no |
 
 ### Per-source detail
 
@@ -113,3 +113,23 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - **Whole-surface parity (T23):** all are read and diffed by
   [`test_regsweep.py`](../../../tests/test_regsweep.py) (IR 0-159); IR 80 is in the
   `known-diff:ours-unpopulated` bucket ([`regsweep_expected.py`](../../../tests/regsweep_expected.py)).
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| IR 68 | (blank in Modbus PDF) | u16 `0x20007374` raw | — | silent |
+| IR 76 | (blank in Modbus PDF) | u16 `0x20007376` raw | — | silent |
+| IR 78 | (blank in Modbus PDF) | not served (constant, no RAM read) | — | silent |
+| IR 79 | (blank in Modbus PDF) | u16 `0x20007308` raw | — | silent |
+| IR 80 | (blank in Modbus PDF) | u16 `0x2000705e` raw | — | silent |
+| IR 114 | *Pload_home* (ours) | not served (constant, no RAM read) | — | silent |
+| IR 115-119 | (blank in Modbus PDF) | `0x200063ad`…`0x200063b6` (10 addresses) (all registers live) | — | see the confidence cell |
+| IR 139 | (blank in Modbus PDF) | not served (constant, no RAM read) | — | silent |

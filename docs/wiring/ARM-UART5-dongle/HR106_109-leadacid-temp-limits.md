@@ -31,12 +31,12 @@ persists all four, ours currently persists only the two upper limits.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 106 | TemprLowerLimitDischg | Lead-acid discharge low-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | no | medium (firmware: s16 `0x200089f0`, default −200 = −20.0 °C; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 107 | TemprUpperLimitDischg | Lead-acid discharge high-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | no | medium (firmware: s16 `0x200089f2`, default 550 = 55.0 °C, writes 300-32767; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 108 | TemprLowerLimitChg | Lead-acid charge low-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | no | medium (firmware: s16 `0x200089f4`, default 0; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 109 | TemprUpperLimitChg | Lead-acid charge high-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | no | medium (firmware: s16 `0x200089f6`, default 400 = 40.0 °C, writes 300-32767; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 106 | TemprLowerLimitDischg | Lead-acid discharge low-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | no | medium (firmware: s16 `0x200089f0`, default −200 = −20.0 °C; no LCD field) | no | low (Modbus PDF only: served from u16 `0x2000644b` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 107 | TemprUpperLimitDischg | Lead-acid discharge high-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | no | medium (firmware: s16 `0x200089f2`, default 550 = 55.0 °C, writes 300-32767; no LCD field) | no | low (Modbus PDF only: served from u16 `0x2000644d` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 108 | TemprLowerLimitChg | Lead-acid charge low-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | no | medium (firmware: s16 `0x200089f4`, default 0; no LCD field) | no | low (Modbus PDF only: served from u16 `0x2000644f` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 109 | TemprUpperLimitChg | Lead-acid charge high-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | no | medium (firmware: s16 `0x200089f6`, default 400 = 40.0 °C, writes 300-32767; no LCD field) | no | low (Modbus PDF only: served from u16 `0x20006451` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 
 ### Per-source detail
 
@@ -87,3 +87,19 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   incl. negatives; HR 107/109 30.0-3276.7 °C), each on a fresh boot.
   `test_battery_type_write_loads_leadacid_defaults` checks that a battery-type change leaves
   all four alone. Not yet tested: our validator against these windows.
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| HR 106 | TemprLowerLimitDischg | u16 `0x2000644b` raw | `65336` | silent |
+| HR 107 | TemprUpperLimitDischg | u16 `0x2000644d` raw | `550` | silent |
+| HR 108 | TemprLowerLimitChg | u16 `0x2000644f` raw | `0` | silent |
+| HR 109 | TemprUpperLimitChg | u16 `0x20006451` raw | `400` | silent |

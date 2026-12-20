@@ -49,6 +49,20 @@ The 18kPV's HMI is a separate DWIN LCD whose own files (`LCD_HMI/*`, read by
 `tools/dgus.py`) also live only in `lxp-factory`. **No 18kPV address transfers to
 the 12000XP or back.** Tag every 18kPV address with the image.
 
+## The 6000XP reference image (ccaa-xx12xx)
+
+| | value |
+|---|---|
+| file | **`reference/ccaa-xx12xx_comm_250806.bin`** (converted from the private `lxp-factory/6000xp/ccaa-xx12xx_comm_250806.hex`) |
+| md5 (flat .bin) | `b7935ab74339cdff8e984a276c377974` |
+| size | 260 096 bytes (flat from `0x08000000`; 199 036 present) |
+| layout | **monolithic**; vectors at **`0x08000000`**, top `0x0803F7FF` |
+| why this one | the com image of the `ccaa-1C1212` firmware triple (MPPT `CBAA-1C`, DSP `CCAA-xxxx12`) in `lxp-factory/6000xp/` |
+| used by | the `6000XP` columns and `### 6000XP serving` sections of `docs/wiring/ARM-UART5-dongle/`, `tools/reg_ram_trace.py` (6000XP mode: IR getter `sub_08035088`, HR getter `sub_0803468c`, handler `sub_0803604c`) |
+
+**No 6000XP address transfers to the 12000XP or back**, even though the code is a
+close sibling ([`docs/12`](../docs/12-6000xp.md)). Tag every 6000XP address with the image.
+
 ## Our own open firmware
 
 Our rebuild is a **monolithic image at `0x08000000`** (`ldscripts/stm32f103ve.ld`

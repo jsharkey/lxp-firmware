@@ -18,9 +18,9 @@
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 103 | MaxBackFlow | Export (feed-in) power percent | % | 1 | 0 | no | medium (HMI `Export Power Percent` 1 % traced, 12000XP manual silent) | yes | very high (LCD `Max Export to Grid(kW)` 0.1 kW + 18kPV manual p.51, p.62 + Modbus PDF meaning; the Modbus PDF's % unit is superseded by the rendering, default 120 = 12.0 kW) | HMI trace | — | — |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 103 | MaxBackFlow | Export (feed-in) power percent | % | 1 | 0 | no | medium (HMI `Export Power Percent` 1 % traced, 12000XP manual silent) | yes | very high (LCD `Max Export to Grid(kW)` 0.1 kW + 18kPV manual p.51, p.62 + Modbus PDF meaning; the Modbus PDF's % unit is superseded by the rendering, default 120 = 12.0 kW) | no | low (Modbus PDF only: served from u16 `0x20006448` ÷ 10; 6000XP manual silent) | HMI trace | — | — | — |
 
 ### Per-source detail
 
@@ -61,3 +61,16 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 - **Flash persistence (T03):** HR 103 is pinned in the shared `SETTINGS_MAP` ([`settings_persist_contract.py`](../../../tests/settings_persist_contract.py)) and round-trips **cross-image** (ours writes the factory on-flash byte layout; the factory writes and ours reads it back) in [`test_persist_crossimage.py`](../../../tests/test_persist_crossimage.py) (`test_ours_writes_the_factory_byte_layout_full` / `test_factory_persists_ours_reads_by_class`), plus single-image cold-boot via `test_settings_persist_across_cold_boot` ([`test_arm_sim.py`](../../../tests/test_arm_sim.py)).
 - **DSP config-push grid-charge slot (T10):** the per-block filler packs HR 103 (feed-in limit %) into the ARM→DSP config frame at block 3 @0x1c (single byte). Differentially verified ours==factory in [`test_dsp_push.py`](../../../tests/test_dsp_push.py) `test_{factory,ours}_grid_push_matches_spec` (`GRID_PUSH` in [`dsppush_contract.py`](../../../tests/dsppush_contract.py)); see [block-03_06-gridcharge-slots.md](../ARM-USART3-DSP/block-03_06-gridcharge-slots.md).
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| HR 103 | MaxBackFlow | u16 `0x20006448` ÷ 10 | `0` | silent |

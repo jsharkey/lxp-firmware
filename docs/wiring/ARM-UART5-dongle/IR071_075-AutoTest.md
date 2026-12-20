@@ -26,15 +26,15 @@ progress/results back to the dongle.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 71 b0-3 | AutoTestStart | self-test started (0 no, 1 yes) | enum | 1 | 0 | no | medium (firmware trace: same byte as HR 98 + Modbus PDF; no HMI field, 12000XP manual silent) | no | low (served from `0x20009b1d`, `0x20009b1e`, `0x20009b1c`; no LCD field) | firmware trace | no | no |
-| IR 71 b4-7 | ubAutoTestStatus | self-test status (0 waiting, 1 testing, 2 fail, 3 V OK, 4 F OK, 5 pass) | enum | 1 | 0 | no | low | no | low (served from `0x20009b1d`, `0x20009b1e`, `0x20009b1c`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no |
-| IR 71 b8-11 | ubAutoTestStep | self-test step (1 V1L … 8 F2H) | enum | 1 | 0 | no | low | no | low (served from `0x20009b1d`, `0x20009b1e`, `0x20009b1c`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no |
-| IR 72 | wAutoTestLimit | limit of the current step | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | no | low (served from `0x20009a22`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no |
-| IR 73 | uwAutoTestDefaultTime | default trip time of the step | ms | 1 | 0 | no | low | no | low (served from `0x20009a26`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no |
-| IR 74 | uwAutoTestTripValue | measured trip value | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | no | low (served from `0x20009a28`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no |
-| IR 75 | uwAutoTestTripTime | measured trip time | ms | 1 | 0 | no | low | no | low (served from `0x20009a2a`; no LCD field) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 71 b0-3 | AutoTestStart | self-test started (0 no, 1 yes) | enum | 1 | 0 | no | medium (firmware trace: same byte as HR 98 + Modbus PDF; no HMI field, 12000XP manual silent) | no | low (served from `0x20009b1d`, `0x20009b1e`, `0x20009b1c`; no LCD field) | no | low (Modbus PDF only: served from byte `0x200070f8` + byte `0x200070f9` + byte `0x20006bde`; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 71 b4-7 | ubAutoTestStatus | self-test status (0 waiting, 1 testing, 2 fail, 3 V OK, 4 F OK, 5 pass) | enum | 1 | 0 | no | low | no | low (served from `0x20009b1d`, `0x20009b1e`, `0x20009b1c`; no LCD field) | no | low (Modbus PDF only: served from byte `0x200070f8` + byte `0x200070f9` + byte `0x20006bde`; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
+| IR 71 b8-11 | ubAutoTestStep | self-test step (1 V1L … 8 F2H) | enum | 1 | 0 | no | low | no | low (served from `0x20009b1d`, `0x20009b1e`, `0x20009b1c`; no LCD field) | no | low (Modbus PDF only: served from byte `0x200070f8` + byte `0x200070f9` + byte `0x20006bde`; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
+| IR 72 | wAutoTestLimit | limit of the current step | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | no | low (served from `0x20009a22`; no LCD field) | no | low (Modbus PDF only: served from u16 `0x20007104` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
+| IR 73 | uwAutoTestDefaultTime | default trip time of the step | ms | 1 | 0 | no | low | no | low (served from `0x20009a26`; no LCD field) | no | low (Modbus PDF only: served from u16 `0x20007100` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
+| IR 74 | uwAutoTestTripValue | measured trip value | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | no | low (served from `0x20009a28`; no LCD field) | no | low (Modbus PDF only: served from u16 `0x200070fe` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
+| IR 75 | uwAutoTestTripTime | measured trip time | ms | 1 | 0 | no | low | no | low (served from `0x20009a2a`; no LCD field) | no | low (Modbus PDF only: served from u16 `0x200070fc` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
 
 ### Per-source detail
 
@@ -74,3 +74,22 @@ All of IR 71-75 are served on FAAB-1Bxx (RAM in the summary; `tools/reg_ram_trac
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
 _No automated test exercises this register yet — a focused test is welcome._
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| IR 71 b0-3 | AutoTestStart | byte `0x200070f8` + byte `0x200070f9` + byte `0x20006bde` | — | silent |
+| IR 71 b4-7 | ubAutoTestStatus | byte `0x200070f8` + byte `0x200070f9` + byte `0x20006bde` | — | silent |
+| IR 71 b8-11 | ubAutoTestStep | byte `0x200070f8` + byte `0x200070f9` + byte `0x20006bde` | — | silent |
+| IR 72 | wAutoTestLimit | u16 `0x20007104` raw | — | silent |
+| IR 73 | uwAutoTestDefaultTime | u16 `0x20007100` raw | — | silent |
+| IR 74 | uwAutoTestTripValue | u16 `0x200070fe` raw | — | silent |
+| IR 75 | uwAutoTestTripTime | u16 `0x200070fc` raw | — | silent |

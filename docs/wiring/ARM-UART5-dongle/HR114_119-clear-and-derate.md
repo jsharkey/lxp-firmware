@@ -34,13 +34,13 @@ serves a constant 0 for 114-118.
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 114 | ClearFunction | Clear parallel fault code (command) | — | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | no | medium (firmware + Modbus PDF: served from `0x20009af6`; only 1 is accepted, and it isn't stored: a one-shot clear command; 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 115 | OVFDerateStartPoint | Over-frequency derate start | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | no | medium (firmware: u16 `0x2000894c`, default 5025 = 50.25 Hz, writes 5001-5199; no LCD field; 18kPV manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — |
-| HR 116 | PtoUserStartdischg | Grid import level to start battery discharge | W | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | very high (LCD `Discharge start power(W)` 1 W + 18kPV manual p.48 + Modbus PDF `PtoUserStartdischg`) | HMI trace | — | — |
-| HR 118 | VbatStartDerating | Lead-acid discharge derate start voltage | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | very high (LCD Charge › Lead-acid `Start derate Volt(V)` 0.1 V + 18kPV manual p.48 + Modbus PDF; writes 400-529) | HMI trace | — | — |
-| HR 119 | wCT_PowerOffset | CT power offset | W | 1 (int16 signed) | 0 | yes | very high (HMI `CT Power Offset` 1 W signed + 12000XP manual p.59 + Modbus PDF); range medium (HMI only) | no | medium (firmware: s16 `0x20008a3a`, default −400 W; writes accept any word; no LCD field; 18kPV manual silent) | HMI trace | — | — |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HR 114 | ClearFunction | Clear parallel fault code (command) | — | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | no | medium (firmware + Modbus PDF: served from `0x20009af6`; only 1 is accepted, and it isn't stored: a one-shot clear command; 18kPV manual silent) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 115 | OVFDerateStartPoint | Over-frequency derate start | Hz | 0.01 | 2 | no | low (not served: reads constant 0 on ceaa-07xx) | no | medium (firmware: u16 `0x2000894c`, default 5025 = 50.25 Hz, writes 5001-5199; no LCD field; 18kPV manual silent) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 116 | PtoUserStartdischg | Grid import level to start battery discharge | W | 1 | 0 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | very high (LCD `Discharge start power(W)` 1 W + 18kPV manual p.48 + Modbus PDF `PtoUserStartdischg`) | no | low (not served: constant 0 on ccaa-xx12xx) | HMI trace | — | — | — |
+| HR 118 | VbatStartDerating | Lead-acid discharge derate start voltage | V | 0.1 | 1 | no | low (not served: reads constant 0 on ceaa-07xx) | yes | very high (LCD Charge › Lead-acid `Start derate Volt(V)` 0.1 V + 18kPV manual p.48 + Modbus PDF; writes 400-529) | no | low (not served: constant 0 on ccaa-xx12xx) | HMI trace | — | — | — |
+| HR 119 | wCT_PowerOffset | CT power offset | W | 1 (int16 signed) | 0 | yes | very high (HMI `CT Power Offset` 1 W signed + 12000XP manual p.59 + Modbus PDF); range medium (HMI only) | no | medium (firmware: s16 `0x20008a3a`, default −400 W; writes accept any word; no LCD field; 18kPV manual silent) | no | low (Modbus PDF only: served from u16 `0x200063db` raw; 6000XP manual silent) | HMI trace | — | — | — |
 
 ### Per-source detail
 
@@ -107,3 +107,20 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   bucket (ours == factory at boot: HR 119 offset 0, the derates off, the command idle).
   Focused vectors (HR 119 persistence; HR 114 clear-fault effect; the derate knees) are
   hand-offs to T03 / the protection-logic work.
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| HR 114 | ClearFunction | not served (constant, no RAM read) | `0` | silent |
+| HR 115 | OVFDerateStartPoint | not served (constant, no RAM read) | `0` | silent |
+| HR 116 | PtoUserStartdischg | not served (constant, no RAM read) | `0` | silent |
+| HR 118 | VbatStartDerating | not served (constant, no RAM read) | `0` | silent |
+| HR 119 | wCT_PowerOffset | u16 `0x200063db` raw | `20` | silent |

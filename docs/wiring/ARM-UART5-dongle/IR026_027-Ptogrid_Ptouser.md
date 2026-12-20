@@ -20,10 +20,10 @@ ARM-side and surfaced separately (IR 126 bit 8) — it is **not** pushed to the 
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 26 | Ptogrid | Export power to grid (HMI `Pexport`) | W | 1 | 0 | yes | very high (HMI `Pexport` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (name: LCD `Pexport` + 18kPV manual p.47 home-screen grid export power + Modbus PDF; unit: LCD Data `W` 0 dp + the panel photo's home grid power `10527W` + 18kPV manual p.30 home figure `2W` + Modbus PDF 1 W; resolved by a photo of a physical unit, see 18kPV) | HMI trace | yes (area 6, W with outbound arrows) | yes (grid W, VP `503A`) |
-| IR 27 | Ptouser | Import power from grid (HMI `Pimport`) | W | 1 | 0 | yes | very high (HMI `Pimport` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (name: LCD `Pimport` + 18kPV manual p.47 home-screen grid import power + Modbus PDF; unit: LCD Data `W` 0 dp + the panel photo's home grid power `10527W` + 18kPV manual p.30 home figure `2W` + Modbus PDF 1 W; resolved by a photo of a physical unit, see 18kPV) | HMI trace | yes (area 6, W with inbound arrows) | yes (grid W, VP `503A`) |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 26 | Ptogrid | Export power to grid (HMI `Pexport`) | W | 1 | 0 | yes | very high (HMI `Pexport` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (name: LCD `Pexport` + 18kPV manual p.47 home-screen grid export power + Modbus PDF; unit: LCD Data `W` 0 dp + the panel photo's home grid power `10527W` + 18kPV manual p.30 home figure `2W` + Modbus PDF 1 W; resolved by a photo of a physical unit, see 18kPV) | no | low (Modbus PDF only: served from u32 `0x20006b6c` ÷ 10; the 6000XP manual names one `Grid Power` (p.38 area 8) and no export reading) | HMI trace | yes (area 6, W with outbound arrows) | yes (grid W, VP `503A`) | no |
+| IR 27 | Ptouser | Import power from grid (HMI `Pimport`) | W | 1 | 0 | yes | very high (HMI `Pimport` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (name: LCD `Pimport` + 18kPV manual p.47 home-screen grid import power + Modbus PDF; unit: LCD Data `W` 0 dp + the panel photo's home grid power `10527W` + 18kPV manual p.30 home figure `2W` + Modbus PDF 1 W; resolved by a photo of a physical unit, see 18kPV) | no | medium (6000XP manual p.38 LCD area 8 (grid/generator cycle) `Grid Power` (one value; taken as import, the 6000XP is off-grid/non-export); served from u32 `0x20006b68` ÷ 10; LCD untraced) | HMI trace | yes (area 6, W with inbound arrows) | yes (grid W, VP `503A`) | yes (manual only, untraced: p.38 LCD area 8 (grid/generator cycle), grid power) |
 
 ### Per-source detail
 
@@ -73,3 +73,17 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 - **Load-power derivation (factory oracle):** `test_load_power_derivation` in [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) seeds the signed safety-CPU bank words and checks IR 27 (positive grid word) and IR 26 (0 for a negative one) on-grid and off-grid.
 - **IR 26 / IR 27 (Ptogrid/Ptouser):** ARM-computed, scaled on serve (T07) — [`test_telemetry.py`](../../../tests/test_telemetry.py) / [`telemetry_contract.py`](../../../tests/telemetry_contract.py) confirm `IR = (uint16_t)(internal_0.1W / 10)`. Host [`test_telemetry.c`](../../../tests/test_telemetry.c).
+
+### 6000XP serving (ccaa-xx12xx)
+
+> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
+> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
+> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
+> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
+> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
+
+| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
+|---|---|---|---|---|
+| IR 26 | Ptogrid | u32 `0x20006b6c` ÷ 10 | — | the names one `Grid Power` (p.38 area 8) and no export reading |
+| IR 27 | Ptouser | u32 `0x20006b68` ÷ 10 | — | p.38 LCD area 8 (grid/generator cycle) `Grid Power` (one value; taken as import, the 6000XP is off-grid/non-export) |

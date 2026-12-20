@@ -671,6 +671,27 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   hybrid platform. Before treating them as inert, check whether the DSP reads them (DSP image trace).
 - **Status:** confirmed (one real-unit capture); the cause is inferred.
 
+## Q26 — 6000XP built-in setting defaults differ from the 6000XP manual's
+
+- **Area:** dongle HR on the 6000XP (the `### 6000XP serving` sections of
+  [`docs/wiring/ARM-UART5-dongle/`](wiring/ARM-UART5-dongle/provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home))
+- **Observed:** with a blank config store, the emulated `ccaa-xx12xx` image serves these defaults:
+  HR 99 (lead-acid CV) 57.4 V, HR 101 (charge current) 110 A, HR 102 (discharge current) 110 A,
+  HR 177 (max generator power) 7370 W, HR 90/91 (output) 220 V / 50 Hz, HR 110 bit 0 (PV off-grid) set,
+  HR 120 bit 7 (generator charge by SOC) set, HR 179 bit 12 (AFCI) clear, HR 226 bit 4 (N-G bond) clear.
+  HR 21 reads `0x0381`, the same as the 12000XP's (Q25).
+- **Expected:** the 6000XP manual v1.7.3 defaults: 56.4 V (p.41), 125 A (p.41), 140 A (p.42),
+  7369 W (p.45), 240 V / 60 Hz (p.40), PV off-grid disabled (p.45), generator charge by voltage (p.47),
+  AFCI enabled (p.48), N-G bond enabled (p.47). Many others match (HR 100, 105, 125, 144, 162, 164,
+  168, 169, 178, 198, 213-216, 220-223).
+- **Evidence:** `tools/reg_ram_trace.py hr 0 256` with `LXP_FACTORY_IMAGE=reference/ccaa-xx12xx_comm_250806.bin`
+  (emulated boot, no config flash attached).
+- **Caveat:** a shipped unit loads its settings from the config store, so these are the code's
+  fallback values, not necessarily what a unit ships with. Bit meanings rest on the Modbus PDF.
+- **Our firmware:** to decide. A new 6000XP variant would pick its defaults deliberately: the manual's,
+  unless a real-unit read shows the factory ships the code values.
+- **Status:** suspected (emulated only; no real-unit 6000XP read yet).
+
 ## Q25 — 12000XP HR 21 bits 0/7/8 default on, but nothing reads them
 
 - **Area:** dongle HR 21 ([`HR021`](wiring/ARM-UART5-dongle/HR021-FuncEn.md#which-bits-the-12000xp-uses-2026-12-prompted-by-the-18kpv))

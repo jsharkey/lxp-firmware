@@ -13,7 +13,7 @@ Two different vendor PDFs feed this directory. **Always name which one**, never 
 | key | source | what it gives | how cited |
 |---|---|---|---|
 | **Modbus PDF** | *EG4 18kPV-12LV Modbus RTU Protocol* (`lxp-factory/EG4-18KPV-12LV-Modbus-Protocol.pdf`) | register number, spec name, unit/scale, range, enum values | "Modbus PDF p.N" |
-| **Manual PDF** | the model's own **user manual**: `lxp-factory/EG4-12000XP-Manual.pdf` (12000XP, v1.2.2; other revisions below) or `lxp-factory/18kpv/EG4-18KPV-12LV-Manual-1.pdf` (18kPV, v2.7.6), plus the older 18kPV revisions below | user-facing label, definition, defaults, ranges, option lists | "12000XP manual p.N" / "18kPV manual p.N" (v2.7.6) / "18kPV manual v2.4.2 p.N" (older revision), **printed page number** (12000XP: PDF page = printed + 4; 18kPV v2.7.6: printed = PDF page − 2) |
+| **Manual PDF** | the model's own **user manual**: `lxp-factory/EG4-12000XP-Manual.pdf` (12000XP, v1.2.2; other revisions below), `lxp-factory/18kpv/EG4-18KPV-12LV-Manual-1.pdf` (18kPV, v2.7.6), plus the older 18kPV revisions below, or `lxp-factory/6000xp/EG4-6000XP-Manual.pdf` (6000XP, v1.7.3) | user-facing label, definition, defaults, ranges, option lists | "12000XP manual p.N" / "18kPV manual p.N" (v2.7.6) / "18kPV manual v2.4.2 p.N" (older revision), **printed page number** (12000XP: PDF page = printed + 4; 18kPV v2.7.6: printed = PDF page − 2; 6000XP v1.7.3: printed = PDF page − 3) |
 | **HMI** / **LCD** | the model's own front panel driven by its factory image: the **12000XP HMI** (`ceaa-07xx`, ARM-drawn screen, run in our emulator) or the **18kPV LCD** (`FAAB-1Bxx`, a DWIN smart LCD, see below) | on-screen label, rendered unit + decimals, enum option text, which page | screen path (e.g. `Settings › Application › p2/4`) / LCD page + VP |
 | **Trace** | our firmware RE linking the ends | which RAM a register is served from, and which HMI/LCD field renders that same RAM | function/RAM addresses |
 
@@ -149,8 +149,8 @@ that neither the HMI/LCD nor the firmware accepts is rated low on its own.
 
 Rate each **attribute** of each field separately (name, unit/scale, values/enum,
 range/default), because they are often proven to different degrees. The same scale
-applies to both models, each judged on its own image, its own HMI/LCD and its own
-manual. The 12000XP manual is never evidence for the 18kPV, or the reverse.
+applies to every model, each judged on its own image, its own HMI/LCD and its own
+manual. One model's manual is never evidence for another model.
 
 | rating | meaning |
 |---|---|
@@ -285,6 +285,61 @@ one row and **flag the wording difference** in a `Terminology` note. Do not
 paste vendor prose: short labels and our own one-line paraphrase only (clean
 room — see the private repo's `AGENTS.md`).
 
+## The 6000XP columns (`6000XP traced`, `6000XP confidence`, `6000XP home`)
+
+The 6000XP is rated **separately** (added 2026-12), on its own image `ccaa-xx12xx_comm_250806`
+(monolithic, vectors at `0x08000000`, flat md5 `b7935ab74339cdff8e984a276c377974`; from
+`lxp-factory/6000xp/`, see [`reference/README.md`](../../../reference/README.md)) and its own manual
+(v1.7.3). Its firmware is a close sibling of the 12000XP's ([`docs/12`](../../12-6000xp.md)), but no
+12000XP evidence is carried over: a shared code base is a reason to look, not a rating signal.
+
+**What was run.** Every register in every Summary row was read through the 6000XP's own Modbus code in
+the emulator: `tools/reg_ram_trace.py` with `LXP_FACTORY_IMAGE=reference/ccaa-xx12xx_comm_250806.bin`.
+That calls the IR getter `sub_08035088` and the HR getter `sub_0803468c`, which the func-03/04 handler
+`sub_0803604c` calls. The handler serves IR 154-169, 400-519, 600-900, 1000-1120 and 5000-5127 and
+HR 5000-5015 itself, so the tool calls it with a request frame for those. For each register it lists the
+RAM read and the transform (probe `0x1234`; u32 words were also probed with `0x56781234` to tell the
+halves and the ÷ 10 power words apart). The packed holding words (HR 0, 1, 21, 110, 120, 178, 179, 226)
+and IR 71, 77, 113, 144 were checked bit by bit: every register bit comes from one stored RAM bit,
+so every bit is served. Which bit means what still rests on the Modbus PDF. Each file's
+`### 6000XP serving (ccaa-xx12xx)` section lists the result per row, with the **code default**: the value
+an emulated boot serves when the config store is blank. That is evidence about the firmware's built-in
+defaults, not about what a shipped unit holds.
+
+**Why nothing is 6000XP-traced.** The 6000XP's front panel is a **segment LCD** (icons, digit fields and
+the 2-digit code field; settings are numbered 1-32, 6000XP manual pp.37-52), not a text menu, which fits
+the com image carrying no menu strings ([`docs/12`](../../12-6000xp.md#the-hmi-strings-are-not-in-the-com-mcu-firmware)).
+No tool renders it yet, so no register can be tied to an on-screen field, and so no 6000XP row is
+traced or rated above **medium**. Tracing the segment LCD (emulating its driver and mapping segments
+to the manual's LCD figures) is the open follow-up that would let 6000XP rows reach high.
+
+**How the 6000XP column is rated** (the scale above, applied with the manual as the only rating signal):
+
+- **medium**: the register is served and the 6000XP manual names the quantity or setting, i.e. an LCD-area
+  item (pp.37-39), a numbered setting (pp.39-52), a status, warning or fault code table (pp.54-59), or a
+  spec-table value (pp.1-2). The register ↔ manual link comes from the Modbus PDF name, except where a
+  firmware trace backs it: IR 13 and IR 121 read the same RAM, as do IR 115-119 and HR 2-6, and
+  HR 204 and HR 147. Where the manual gives a default, the cell says whether the code default agrees.
+  IR 64-67 keep the medium rating from the earlier static read
+  ([IR 64-67](IR064_067-temperatures.md#6000xp)).
+- **low**: served but the 6000XP manual is silent (Modbus PDF only, as on the 18kPV), or **not served**
+  (the getter reads no RAM and returns a constant), or a slot the 12000XP or 18kPV reuses for
+  something else whose 6000XP use isn't traced (e.g. IR 14, 21, 22, 123-126).
+- **conflict**: the 6000XP manual contradicts itself (HR 0 b10-14 `LithiumType` values: p.40 vs p.18).
+- Holding-register **writes** were not exercised; the rating covers the read path and the manual.
+
+**Settings 16 and 23** are missing from the v1.7.3 manual (the list skips from 15 to 17 and from 22 to 24).
+LCD area 9 (p.38) says the panel shows AC Charge, Charge First and Force Discharge settings, but no
+numbered setting describes Charge First or Force Discharge, and HR 74 and 76-89 are not served on this image.
+
+**`6000XP home`** marks the input registers whose quantity the manual's LCD-area table (p.37-38, areas 1-9)
+or its parallel note (p.27) puts on the home screen. It is **manual only, untraced**, so every `yes` is
+written `yes (manual only, untraced: …)`. Where the manual names per-leg values (`Grid1/Grid2 Voltage`,
+`UPS1/UPS2 V`, `UPS1/UPS2 kW`), the per-leg registers (IR 193/194, 127/128, 129/130) are marked, not the
+line or total ones (IR 12, 20, 24). The manual's single `Grid Power` and `Grid Energy` are taken as import
+(IR 27, 37, 58/59), since the 6000XP doesn't export. The area-7 load consumption and the area-6 load percent
+aren't tied to any register.
+
 ## The home columns (`12000XP home`, `18kPV home`)
 
 These two columns mark the input registers whose value is **drawn on the main overview
@@ -363,14 +418,14 @@ status LED colour. The icon VPs
 ```markdown
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (12000XP); FAAB-1Bxx (18kPV).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (12000XP); FAAB-1Bxx (18kPV); ccaa-xx12xx (6000XP).
 
 ### Summary (for downstream register maps)
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 1 | Vpv1 | PV1 voltage | V | 0.1 | 1 | yes | very high | — | — | HMI trace | yes (area 2, PV line 1 V) | yes (PV line 1 V, VP `5000`) |
-| IR 3 | Vpv3 | PV3 voltage | V | 0.1 | 1 | no | low | — | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | yes (PV line 3 V, VP `500F`) |
+| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IR 1 | Vpv1 | PV1 voltage | V | 0.1 | 1 | yes | very high | — | — | no | medium | HMI trace | yes (area 2, PV line 1 V) | yes (PV line 1 V, VP `5000`) | yes (manual only, untraced: …) |
+| IR 3 | Vpv3 | PV3 voltage | V | 0.1 | 1 | no | low | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | yes (PV line 3 V, VP `500F`) | no |
 
 ### Per-source detail
 
@@ -403,8 +458,9 @@ Rules for the summary table:
   manual's option list), or only from the Modbus PDF?
 - Use the Modbus PDF's register name in the `field` column (that is what
   downstream maps key on); say if the 12000XP HMI calls it something else.
-- `12000XP home` / `18kPV home` say whether that model's main overview page shows
-  the field (see [the home columns](#the-home-columns-12000xp-home-18kpv-home)):
+- `12000XP home` / `18kPV home` / `6000XP home` say whether that model's main overview page shows
+  the field (see [the home columns](#the-home-columns-12000xp-home-18kpv-home); the 6000XP's are
+  manual-only, see [the 6000XP columns](#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)):
   `yes (where)` or `no` for an input register, `—` for a holding register.
 
 ## How a register is traced (tools)
