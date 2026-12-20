@@ -13,7 +13,7 @@ Two different vendor PDFs feed this directory. **Always name which one**, never 
 | key | source | what it gives | how cited |
 |---|---|---|---|
 | **Modbus PDF** | *EG4 18kPV-12LV Modbus RTU Protocol* (`lxp-factory/EG4-18KPV-12LV-Modbus-Protocol.pdf`) | register number, spec name, unit/scale, range, enum values | "Modbus PDF p.N" |
-| **Manual PDF** | the model's own **user manual**: `lxp-factory/EG4-12000XP-Manual.pdf` (12000XP, v1.2.2; other revisions below), `lxp-factory/18kpv/EG4-18KPV-12LV-Manual-1.pdf` (18kPV, v2.7.6), plus the older 18kPV revisions below, or `lxp-factory/6000xp/EG4-6000XP-Manual.pdf` (6000XP, v1.7.3) | user-facing label, definition, defaults, ranges, option lists | "12000XP manual p.N" / "18kPV manual p.N" (v2.7.6) / "18kPV manual v2.4.2 p.N" (older revision), **printed page number** (12000XP: PDF page = printed + 4; 18kPV v2.7.6: printed = PDF page − 2; 6000XP v1.7.3: printed = PDF page − 3) |
+| **Manual PDF** | the model's own **user manual**: `lxp-factory/EG4-12000XP-Manual.pdf` (12000XP, v1.2.2; other revisions below), `lxp-factory/18kpv/EG4-18KPV-12LV-Manual-1.pdf` (18kPV, v2.7.6), plus the older 18kPV revisions below, or `lxp-factory/6000xp/EG4-6000XP-Manual.pdf` (6000XP, v1.7.3; older revisions below) | user-facing label, definition, defaults, ranges, option lists | "12000XP manual p.N" / "18kPV manual p.N" (v2.7.6) / "18kPV manual v2.4.2 p.N" (older revision), **printed page number** (12000XP: PDF page = printed + 4; 18kPV v2.7.6: printed = PDF page − 2; 6000XP v1.7.3: printed = PDF page − 3) |
 | **18kPV LCD Menu Map** | `lxp-factory/18kpv/EG4-12kPV-and-18kPV-Menu-Map.pdf` (EG4, Jul 2024, LCD v13), which the 18kPV manual v2.7.6 links from its p.52 *LCD Menu Map* QR code. **Counts as part of the 18kPV manual** (owner decision, 2026-12) | every LCD page pictured, and a glossary of the Data-page and settings labels with units (pp.14-19) | "18kPV LCD Menu Map p.N" |
 | **HMI** / **LCD** | the model's own front panel driven by its factory image: the **12000XP HMI** (`ceaa-07xx`, ARM-drawn screen, run in our emulator) or the **18kPV LCD** (`FAAB-1Bxx`, a DWIN smart LCD, see below) | on-screen label, rendered unit + decimals, enum option text, which page | screen path (e.g. `Settings › Application › p2/4`) / LCD page + VP |
 | **Trace** | our firmware RE linking the ends | which RAM a register is served from, and which HMI/LCD field renders that same RAM | function/RAM addresses |
@@ -117,6 +117,39 @@ pages and source. Revisions 1.0, 1.1.5, 1.1.7, 1.1.8 and 1.2.0 haven't been foun
   - *Max. generator input power* (HR 177): the single-inverter range is 0-18,000 W up to 1.1.3
     and 0-15,000 W from 1.1.4 (default 18000 W → 15000 W).
   - The AC and generator charge-start voltage floor is 39 V up to 1.1.3 and 38.4 V from 1.1.4.
+
+### Other 6000XP manual revisions
+
+Every bare "6000XP manual p.N" cites **v1.7.3** (`lxp-factory/6000xp/EG4-6000XP-Manual.pdf`, printed page =
+PDF page − 3). `lxp-factory/6000xp/manuals/` holds six older English revisions (1.1.7, 1.3, 1.3.1, 1.6.0,
+1.6.3, 1.7.2) and the Spanish 1.7.1; its `README.md` lists each one's size, pages and source. They are the
+model's own manual, so they are rating signals like v1.7.3. Cite them by version ("6000XP manual v1.6.3
+p.27"). In 1.1.7, 1.6.3 and 1.7.2 the printed page is also PDF page − 3. The full diff is in
+[docs/53](../../53-6000xp-manual-revisions.md).
+
+- **The one chapter that adds evidence: the Monitor Center settings (v1.1.7-v1.6.3, dropped in v1.7.x).**
+  v1.7.1 "removed redundant EG4 Monitor Center information". Before that, two sections (*End User
+  Settings* and *Installer Settings*; v1.6.3 §6-7, pp.24-32) defined each **web** setting by name,
+  with ranges and some enum values. Like the 18kPV's *Installer Settings* chapter, this is manual text
+  for a setting's name, unit and purpose. A setting with no LCD field stays at **medium** with it.
+  It added a rating signal for HR 21 bit 9 (`Normal / Standby`), HR 149-151 (equalization) and HR 0
+  bits 10-14 (`Lead-acid Capacity`, a selection; the LCD then traced it). The resume margins
+  "EOD + 3 V" / "EOD SOC + 10 %" (v1.3-v1.6.3) match the HR 253/254 code defaults, and so does
+  v1.7.3's own spec table (p.2), which the HR 253/254 cells had missed.
+- **The LCD settings chapter barely changed.** Settings 01-29 read the same from 1.1.7 to 1.7.3, and
+  30-32 (GEN Boost, Smart Load, AC Couple) appear in 1.6.0. Settings 16, 23 and 33-37 are in no
+  revision. The only content changes:
+  - setting 12's EOD voltage top is 56 V in 1.1.7 and 58 V from 1.3;
+  - setting 19 (`PV Off-Grid`) and 27 (`PV Isolation Protection`) default to enable in 1.1.7, and to
+    disable from 1.3;
+  - setting 21 drops `3PH` in 1.3/1.3.1 and brings it back in 1.6.0, when the phases are renamed from
+    R/S/T to U/V/W.
+- **The status, warning and fault code tables add nothing.** Every revision has the same code set;
+  1.6.0 adds the status-code table and fuller wording, which v1.7.3 keeps.
+- **Ranges that differ from v1.7.3.** The web settings give the discharge current limit as 1-110 A (the
+  write limit; v1.7.3's LCD table says 10-140 A), AC charge current as 0-100 A, generator charge current
+  as 0-60 A and the maximum generator input power as 0-7,370 W (the write limit; v1.7.3 says 7369).
+  These are noted in the rows; they change no rating.
 
 ### Which sources can earn which rating
 
@@ -382,10 +415,9 @@ model's self-check). The panel is decoded through the firmware's own tables: the
 - **What counts.** A 6000XP row is **traced** and rated **high** when the LCD shows the register's
   RAM with the expected scale (or the expected word per enum value), and the 6000XP manual names that
   field or setting. The cell gives the area and page, or the setting and view, the probes and what was
-  shown. Still unconfirmed: IR 5 SOH, the lead-acid capacity (setting 03 shows `350` whatever HR 147's
-  RAM holds), setting 37 `PvChgFr` (its `101` follows no served byte), and the on/off settings 19, 20, 21
+  shown. Still unconfirmed: IR 5 SOH, setting 37 `PvChgFr` (its `101` follows no served byte), and the on/off settings 19, 20, 21
   and 26-29: flipping their HR bits changes neither text nor icons in their views or on the home screen
-  in this boot state, and Up/Down in their edit views changes nothing either. A row the LCD shows but the manual doesn't name (settings 23 and 34-37 are not in the v1.7.3 list)
+  in this boot state, and Up/Down in their edit views changes nothing either. A row the LCD shows but the manual doesn't name (settings 23 and 34-37 are in no revision, v1.1.7-v1.7.3)
   is traced but stays **medium**, as the scale says, unless the manual's spec table names it (HR 164).
 - **Icons** (`tools/seg6k.py icons`). Every lit bit that isn't a digit or decimal-point segment is an
   icon, written `byte.mask` (e.g. `4.80`). The glass layout isn't known, so an icon is named only by what
@@ -436,7 +468,8 @@ model's self-check). The panel is decoded through the firmware's own tables: the
 
 - **medium**: the register is served and the 6000XP manual names the quantity or setting, i.e. an LCD-area
   item (pp.37-39), a numbered setting (pp.39-52), a status, warning or fault code table (pp.54-59), or a
-  spec-table value (pp.1-2). The register ↔ manual link comes from the Modbus PDF name, except where a
+  spec-table value (pp.1-2), or a web setting in an older revision's Monitor Center chapter (see
+  [Other 6000XP manual revisions](#other-6000xp-manual-revisions)). The register ↔ manual link comes from the Modbus PDF name, except where a
   firmware trace backs it: IR 13 and IR 121 read the same RAM, as do IR 115-119 and HR 2-6, and
   HR 204 and HR 147. Where the manual gives a default, the cell says whether the code default agrees.
   IR 64-67 keep the medium rating from the earlier static read

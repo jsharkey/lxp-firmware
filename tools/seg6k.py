@@ -50,6 +50,9 @@ Usage:
         # the icon bits that turn on or off, per page
   python3 tools/seg6k.py codes [--jobs=N]
         # seed each bit of the fault and warning words and read the 2-digit code field
+  python3 tools/seg6k.py capacity [--jobs=N]
+        # lead-acid boot: set HR 0 bits 10-14 to each index 0-31, open setting 03 and read
+        # its capacity views; index 31 (custom) is repeated with HR 147's RAM seeded
   python3 tools/seg6k.py trace ir 0 256 [--jobs=N]
         # per register: seed it (three probes), cycle the pages, report every area whose
         # digits follow the seed, with the page, the digits and the transform
@@ -782,8 +785,42 @@ def icons_sweep_main(jobs):
                                                       "" if pg is None else pg, on, off), flush=True)
 
 
+HR147_RAM = 0x2000641c             # HR 147 / HR 204: lead-acid capacity (Ah), u16
+
+
+def _capacity_worker(args):
+    """Setting 03 on a lead-acid boot: HR 0 bits 10-14 = idx (and HR 147 = cap if given).
+    Returns the battery-area texts of the views after each Enter."""
+    idx, cap = args
+    h = Seg6k().boot(battery="leadacid")
+    w = int.from_bytes(h.sim.uc.mem_read(HR0_RAM, 2), "little")
+    h.seed[HR0_RAM] = (2, (w & ~(0x1f << 10)) | (idx << 10))
+    if cap is not None:
+        h.seed[HR147_RAM] = (2, cap)
+    h._run(200 * TICK)
+    enter_settings(h)
+    for _ in range(2):                   # 01 -> 03
+        press(h, K_UP)
+    views = []
+    for _ in range(3):
+        press(h, K_ENTER)
+        views.append(look(h, 3).get("battery"))
+    return idx, cap, views
+
+
+def capacity_main(jobs):
+    from multiprocessing import Pool
+    work = [(i, None) for i in range(32)] + [(31, c) for c in (87, 456, 1234)] + [(0, 234)]
+    with Pool(jobs) as pool:
+        for idx, cap, views in pool.map(_capacity_worker, work):
+            print("idx %2d  HR147=%-5s  views=%s" % (idx, "-" if cap is None else cap, views))
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if args and args[0] == "capacity":
+        capacity_main(int(next((a.split("=")[1] for a in sys.argv if a.startswith("--jobs=")), "4")))
+        return
     if args and args[0] == "info":
         info_main(int(args[1]) if len(args) > 1 else 8)
         return

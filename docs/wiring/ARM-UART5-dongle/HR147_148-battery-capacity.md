@@ -76,7 +76,7 @@ Nothing else changes. No row anywhere shows HR 148, HR 150/151 or HR 106-109.
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 147 | Battery capacity | battery capacity (HMI: Lead-acid Capacity) | Ah | 1 | 0 | yes | very high (HMI `Lead-acid Capacity` Ah + 12000XP manual p.66, Fig 14.7 p.49 + Modbus PDF); range medium (firmware/HMI only) | no | n/a (not served: reads constant 0, writes refused) | no | medium (6000XP manual p.40 setting 3: lead-acid battery capacity in Ah; served from u16 `0x2000641c` raw; LCD untraced; writes (`tools/write6k.py`) accept 1-65535 (no upper limit)) | HMI trace | — | — | — |
+| HR 147 | Battery capacity | battery capacity (HMI: Lead-acid Capacity) | Ah | 1 | 0 | yes | very high (HMI `Lead-acid Capacity` Ah + 12000XP manual p.66, Fig 14.7 p.49 + Modbus PDF); range medium (firmware/HMI only) | no | n/a (not served: reads constant 0, writes refused) | yes | very high (LCD trace: lead-acid boot, setting 03 with HR 0 bits 10-14 = 31 (`CU5`, custom): the next view (area 3, battery) shows u16 `0x2000641c`: seeded 87/456/1234 show `87`/`456`/`1.23` (1 Ah; thousands auto-range) (`tools/seg6k.py capacity`); 6000XP manual p.40 setting 3: lead-acid battery capacity in Ah; Modbus PDF agrees (battery capacity, Ah); served from u16 `0x2000641c` raw; writes (`tools/write6k.py`) accept 1-65535 (no upper limit)) | HMI trace | — | — | — |
 | HR 148 | Battery nominal Voltage | battery nominal voltage | V | 0.1 | 1 | no | low | no | n/a (not served: reads constant 0, writes refused) | no | medium (firmware bounds + Modbus PDF: writes accept 40.0-59.0 V (0.1 V) (`tools/write6k.py`); served from u16 `0x2000641e` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 
 ### Per-source detail
@@ -126,11 +126,17 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 > Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
 > 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
 > and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> No row here is shown on the emulated segment LCD (`tools/seg6k.py`), so each rating rests on the
-> 6000XP manual v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> Rows the emulated segment LCD shows (`tools/seg6k.py`) are listed under **LCD trace** below and rated
+> from it and the manual; every other rating rests on the manual v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
 > necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
 
 | reg | field | served from (6000XP RAM) | code default | 6000XP manual |
 |---|---|---|---|---|
 | HR 147 | Battery capacity | u16 `0x2000641c` raw | `150` | p.40 setting 3: lead-acid battery capacity in Ah |
 | HR 148 | Battery nominal Voltage | u16 `0x2000641e` raw | `480` | silent |
+
+**LCD trace** (seeded register RAM → what the panel shows; areas are the manual's p.37 LCD areas):
+
+| reg | field | LCD trace |
+|---|---|---|
+| HR 147 | Battery capacity | lead-acid boot, setting 03 with HR 0 bits 10-14 = 31 (`CU5`, custom): the next view (area 3, battery) shows u16 `0x2000641c`: seeded 87/456/1234 show `87`/`456`/`1.23` (1 Ah; thousands auto-range) (`tools/seg6k.py capacity`). With any other index the view shows the preset instead (HR 0 b10-14, [HR000](HR000_001-model-code.md#6000xp-serving-ccaa-xx12xx)), which is why the default boot shows `350` whatever this register holds |
