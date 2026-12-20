@@ -227,6 +227,23 @@ IR 0-380 and IR 5000-5126. Like the monitoring log, they are **black-box evidenc
 hardware, not a rating signal**. Cite them as "real-unit capture (`12000xp-init.pcap`)", and
 don't name the unit's serial number.
 
+### The 18kPV LCD Menu Map (found 2026-12, owner decision pending)
+
+`EG4-12kPV-and-18kPV-Menu-Map.pdf` (EG4 site, Jul 2024, 19 pages, LCD v13). **The 18kPV manual
+v2.7.6 links to it:** the QR code labelled *LCD Menu Map* on p.52 decodes to that file's URL
+(checked 2026-12). It pictures every LCD page and has a glossary of the Data-page and settings labels,
+with units: e.g. `Ibat` battery current (A) from the BMS, `Bat Capacity` in Ah, `T0`…`T3` named
+test points (T0 low-voltage board, T1 transformer, T2 inverter board, T3 DC high-voltage board),
+`OCP/Grid OnOffCnt` an on/off-grid switching count, `ExitReason1/2`, `NoDis/chgReason` and the limit
+reasons as manufacturer debug data, `Meter Type`, `Lithium Brand`, `Battery Type` (None, Lithium or
+Lead-Acid). Its drop-down lists are closed (no option texts).
+
+It isn't yet a rating signal. Counting it as part of the 18kPV manual, because the manual links it,
+would give a manual signal to most 18kPV Data-page fields that are medium today because "the 18kPV
+manual doesn't describe the Data pages" (IR 81-84, 99-104, 106 units; IR 64-66, 108 names; IR 97/98
+units). That is the owner's decision. It should be stored privately in `lxp-factory/18kpv/` if it is
+used. The 12000XP manual has no such map (its QR codes point to dongle and Monitor Center pages).
+
 ### Other vendor documents (checked 2026-12, not rating signals)
 
 - **12000XP manual v1.2.3** (vendor site, Dec 2026). Its changelog lists only installation

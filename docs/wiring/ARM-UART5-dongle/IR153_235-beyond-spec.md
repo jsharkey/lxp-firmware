@@ -308,6 +308,7 @@ The matching load power is `Peps + max(0, Pinv − Prec + Ptouser − Ptogrid �
 | IR 171 | *Eload_day* | load (consumption) energy today | kWh | 0.1 | 1 | no | low (not served: constant 0 on ceaa-07xx) | yes | high (LCD home `Consumption` `Today:` VP `5051` = reg, `kWh` 1 dp, label read off the [18kPV panel photo](provenance.md#18kpv-panel-photo) + 18kPV manual p.47: the home screen's right side shows daily and accumulated load consumption; Modbus PDF silent, its IR table ends at 152. The 18kPV's own integral of IR 170, see [below](#load-energy-on-the-18kpv-ir-171-173)) | no | low (not served: constant 0 on ccaa-xx12xx) | HMI trace | no | yes (`Consumption` Today, VP `5051`) | no |
 | IR 172-173 | *Eload_all* (L/H pair, u32) | load (consumption) energy total | kWh | 0.1 | 1 | no | low (not served: constant 0 on ceaa-07xx) | yes | high (LCD home `Consumption` `Total:` VP `5052` = u32 of IR 173:172, `kWh` 1 dp, photo + 18kPV manual p.47, as IR 171) | no | low (not served: constant 0 on ccaa-xx12xx) | HMI trace | no | yes (`Consumption` Total, VP `5052`) | no |
 | IR 174 | — | status bits d0e8 | — | — | — | no | low | no | low (served from `0x200095b4` (flag `0x20009b2c`); no LCD field) | no | low (Modbus PDF only: served from u16 `0x20006b3c` raw; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 175 | — | EPS-overload recovery countdown (18kPV) | s | 1 | 0 | no | low (not served: constant 0 on ceaa-07xx) | no | medium (LCD alarm page (p49) header `EPS overload clear in: N S`, VP `50B9` = reg, shown only while W028 EPS overload (IR 63 bit 12) is set, proven by seeding; no Modbus PDF row; the 18kPV manual names the `Off-grid overload` alarm but not a countdown) | no | low (not served: constant 0 on ccaa-xx12xx) | firmware trace + LCD | no | no | no |
 | IR 193 | VgridL1N | grid L1-N voltage | V | 0.1 | 1 | yes | high (HMI `VgridL1N` 0.1 V + 12000XP manual p.50; Modbus PDF silent) | no | low (not served: IR 186-499 read 0 on the 18kPV) | yes | very high (LCD trace: area 8 (grid/generator) page 1 of 9; seeding `0x20006aa4` with 456/5678/271 shows 45/567/27 (= register × 0.1); 6000XP manual p.38 LCD area 8 (grid/generator cycle) `Grid1 Voltage` (Grid1 = L1); served from u16 `0x20006aa4` raw; Modbus PDF agrees; `tools/seg6k.py`) | HMI trace | no | no | yes (area 8 (grid/generator), page 1; LCD traced) |
 | IR 194 | VgridL2N | grid L2-N voltage | V | 0.1 | 1 | yes | high (HMI `VgridL2N` 0.1 V + 12000XP manual p.50; Modbus PDF silent) | no | low (not served: IR 186-499 read 0 on the 18kPV) | yes | very high (LCD trace: area 8 (grid/generator) page 2 of 9; seeding `0x20006aa6` with 456/5678/271 shows 45/567/27 (= register × 0.1); 6000XP manual p.38 LCD area 8 (grid/generator cycle) `Grid2 Voltage` (Grid2 = L2); served from u16 `0x20006aa6` raw; Modbus PDF agrees; `tools/seg6k.py`) | HMI trace | no | no | yes (area 8 (grid/generator), page 2; LCD traced) |
 | IR 195 | — | split-phase word bank+0x44 | — | — | — | no | low | no | low (not served: IR 186-499 read 0 on the 18kPV) | no | high (6000XP-specific: LCD trace: area 8 (grid/generator) page 4 of 9; seeding `0x20006abc` with 456/5678/271 shows 45/567/27 (= register × 0.1); that page is the manual's `Gen1 Voltage` (p.38 LCD area 8 cycle: Grid1 V, Grid2 V, Grid Hz, Gen1 V, Gen2 V, Gen Hz, …, the same order); the Modbus PDF names no field here, so the row's shared name, unit and scale stay `—` and it is not marked traced; served from u16 `0x20006abc` raw; `tools/seg6k.py`) | HMI trace | no | no | yes (area 8 (grid/generator), page 4; Gen1 V; LCD traced) |
@@ -578,6 +579,30 @@ So **on the 18kPV a downstream load energy doesn't have to be summed from other 
 are the inverter's own, and they follow IR 170's three branches, generator and AC couple included. Two
 caveats: ticks with Pload ≤ 100 W aren't counted ([docs/31](../../31-factory-quirks.md)), and IR 170 is
 clamped at 0, so the energy only ever counts up.
+
+#### IR 175: the EPS-overload recovery countdown (found 2026-12)
+
+Found by listing the RAM that the 18kPV's LCD code loads only behind a condition (a static sweep of
+the telemetry filler `sub_08033d4c`, the settings filler `sub_08035600` and the helpers they and
+`sub_08037400` call, compared with a cold emulated run). IR 175 is served raw from u16 `0x20009a4c`.
+The helper `sub_080354cc` (called from `sub_08037400` @`0x08037912`, not from the cold filler run):
+
+- if bit 4 of byte `0x2000961b` (= IR 63 bit 12, **W028 EPS overload**) is set and `0x20009a4c` ≠ 0,
+  it writes that word, byte-swapped, to VP `50B9` and clears VP `50BA`;
+- otherwise it writes `50B9` = 0 and `50BA` = 1.
+
+Seeded and run directly: W028 clear, 30 → `50B9` 0, `50BA` 1; W028 set, 30 / 299 / 4660 →
+`50B9` 30 / 299 / 4660, `50BA` 0; W028 set, 0 → `50B9` 0, `50BA` 1. IR 175 serves the same values.
+VP `50B9` is the top bar of the alarm page (p49), u16 5.0 with unit `S`, after the painted text
+`EPS overload clear in:`. VP `50BA` (icon 237) is drawn at the bar's left edge while there is nothing
+to count (by the look of it a mask over the text; the icon wasn't checked). So IR 175 is the seconds
+left before the inverter retries after an EPS overload. The home page (p8) has the same pair one VP
+lower, `50B7`/`50B8` with unit `S`, filled by `sub_08035468` from `0x20009a06` while `0x20009b09` = 1
+(a `Connect in: xxx S` countdown, per the LCD Menu Map's home image); no input register serves
+`0x20009a06`.
+
+**Rating: medium.** LCD only: the 18kPV manual lists the `Off-grid overload` alarm (W028) but no
+countdown, and the Modbus PDF has no IR 175 row. On the 12000XP IR 175 reads 0.
 
 ### Terminology / discrepancies
 

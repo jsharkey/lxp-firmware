@@ -532,6 +532,16 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   then seen on a second real panel: `1407W`, whole W, in the home page's AC-couple block
   ([provenance.md](wiring/ARM-UART5-dongle/provenance.md#18kpv-ac-couple-screenshot)). On the first photo it is
   blank because AC couple is off; the `Notice` just above it is the status icon (VP `5010`), not `Pgen`. See [IR 121-126](wiring/ARM-UART5-dongle/IR121_126-generator.md#18kpv).
+- **Web evidence on the LCD side (2026-12, not a rating signal):** EG4's LCD v18 release note on the public EG4
+  forum (*Important update: LCD version 18 firmware*, Nov 2024) lists "power unit display on the LCD homepage from W to
+  0.1kW". A user photo of a real v18 home page in the same thread shows every home power as `kW` with one decimal
+  (e.g. `22.6kW` on one PV line, `30.2kW` UPS), which is the V18 `14_` descriptors' 4.1 `kW` format. The values look
+  about 10× too high (no 18kPV string makes 22.6 kW), and a later post in the thread reports a decimal-point issue on
+  the LCD's kW values. A v14 panel photo on the same forum (*18kPV LCD watts incorrect*, Mar 2025) shows whole `W`, as
+  on our two panel photos. So the 4.1 `kW` descriptors are real and belong to LCD v18; the panels in our photos run
+  older LCD builds. None of this changes a register: the dongle side stays 1 W. Whether App 1B with LCD v18 shows the
+  power 10× too high, as the 4.1 format applied to watts ÷ 10 would, is not confirmed (the forum unit's App version
+  isn't known).
 
 ## Q17 — 18kPV HR 66/74/82 are 0.1 kW, not the PDF's % (resolved, model difference)
 
