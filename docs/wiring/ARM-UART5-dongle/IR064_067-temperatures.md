@@ -22,9 +22,42 @@ read no RAM (`reads=[]`). This corrects the earlier notes ("not yet traced" /
 served come from the BMS as max/min cell temperature on IR 103/104
 ([`IR081_106-BMS`](IR081_106-BMS.md)).
 
+## Over-temperature warning and fault: who raises them
+
+> **Question:** the 12000XP manual (v1.2.2 p.51) gives limits for these sensors. T1: normal below 87 °C, warning above 87 °C, fault at 95 °C or more. T2: normal below 90 °C, warning above 90 °C, fault at 105 °C or more. Does the **ARM** firmware compare T1/T2 against those limits and raise the matching bits in IR 60-63? The two bits that matter are **W013** (warning bit 13, HMI `OverTempr`, manual "over temperature") and **E025** (fault bit 25, `TemprOverRange` / *Temperature fault*).
+>
+> **Answer, on all three ARM images: no.** No ARM image compares a temperature with those limits. On every model, W013 and E025 come into the ARM already set, as bits of a word received from another processor, and the ARM only passes them on to IR 60-63. On the 6000XP the ARM can also set E025 itself, but only from a sensor-plausibility check, not from an over-temperature limit. On all three models the ARM uses the temperatures for **fan control**, and the 12000XP and 6000XP also force the fans to full speed when the incoming W013 is set. The limits themselves must be checked on the processor that sends the word. That code is not traced (this pass read only the ARM images).
+
+Method: static disassembly (capstone) of each ARM image; `tools/ramxref.py` for every reader and writer of the temperature RAM and of the fault/warning words; and a linear sweep of each image for compare or move instructions with the limits as immediates (0.1 °C: 870, 900, 920, 950, 1050). The only hits are on 870 and 900, and none of them is a temperature compare: 870 (`0x366`) is one entry of a per-mode constant pair (12000XP `0x08016246`, 6000XP `0x080052f8`), and 900 (`0x384`) closes a 600-900 register-number range check (12000XP `0x0801f2b0`, 6000XP `0x08036392`). A linear sweep can miss code that sits behind data, but the RAM cross-reference does not depend on it. Not checked: limits held in RAM or settings instead of immediates, and the peer processors' own images.
+
+| model (image) | over-temp limit checked on the ARM? | W013 over-temp warning | E025 temperature fault | what the ARM does with the temperatures | confidence |
+|---|---|---|---|---|---|
+| **12000XP** (ceaa-07xx) | **no** | **relayed.** USART2 bank `+0xd4` bit 13. The classifier `sub_0801a678` keeps bits 10-31 from the frame (`lsr/lsl #10`, `0x0801a69e`), so W013 cannot be ARM-set | **relayed.** USART2 bank `+0xd0` bit 25. The ARM-local mask is `~0xfffdfffe` = bits 0 and 17 only (`0x0801a686`), so E025 cannot be ARM-set | fan demand `sub_080172d0` (`0x0801794a…0x080179a2`): 100 % when T2 ≥ 80.0 °C, T1 ≥ 73.0 °C **or the relayed W013 is set**; 0 once T2 < 70.0 °C and T1 < 63.0 °C | high (static; every reader of the temps and of both words read) |
+| **18kPV** (FAAB-1Bxx) | **no** | **no such bit.** Warning bit 13 is `Para no BM set` on this model, and none of the 32 warning bits is an over-temperature warning (see [IR 60-63](IR060_063-FaultCode_WarningCode.md#18kpv)). Warning bits 12-15 are copied from telemetry frame byte `0x24` (`0x08024a04…0x08024a22`) | **relayed.** Fault bits 16-31 are copied from telemetry frame bytes 4-5 (`0x0802486c…0x08024890`; frame = the 40-byte `0x44` frame received into `0x2000952c` by `sub_080245cc`); E025 is frame byte 4 bit 1. The ARM's own writes to the fault word only change byte 0 (bits 0-7) and clear bits 14 and 22 | fan demand `sub_080136f8`: takes the highest of the four temps (`0x20009a14…1a`). At 75.0 °C or more the duty is 30 + 7·(T − 75.0 °C)/2 %. Below 65.1 °C it drops to 0. Load also raises the duty | high (static) |
+| **6000XP** (ccaa-xx12xx, 2025-08-06) | **no** | **relayed.** `WarningCode = (A+0x34 & ~0x1ff) \| (B+0xb4 & ~0x3ff) \| (local & 0x3ff)` (`sub_08013674`, `0x080136a4`), so bit 13 can come from either frame, never from the ARM | **relayed, and also ARM-set by a plausibility check.** `FaultCode = (A+0x30 & ~0x20001) \| (B+0xb0 & ~0x20001) \| (local 0x20007108 & 0x02020001)` (`0x08013682`). The local mask includes bit 25. The one local writer of bit 25 is `sub_080143ac` (`0x080145e0…0x080146ea`), described below | fan demand (`0x0801101c…0x08011094`): 100 when T1 or T2 ≥ 84.0 °C **or the relayed W013** (B `+0xb4` bit 13) is set; 0 when both are below 60.0 °C; 30 when either is ≥ 65.0 °C and a second input is below 3000. A ramp in `sub_08010abc` (`0x08010bce…`) works on the hotter of T1/T2 with breakpoints at 65.0, 70.0 and 74.0 °C | high (static) |
+
+A = the 6000XP's USART1 frame at `0x20006e0c` (RX buffer `0x20004e58`, parser `sub_080272f8`). B = its USART2 frame at `0x20006a78` (RX buffer `0x20004af0`, parser `sub_0801fec4`). B fills the same role as the 12000XP's USART2 bank: same `+0x1c`/`+0x1e` temperature offsets, same `ldrsh`/÷10 getter. See [6000XP](#6000xp) below.
+
+**The 6000XP's local E025 is a sensor-plausibility check, not a limit check.** `sub_080143ac` reads both temperature pairs: B `+0x1c`/`+0x1e` (IR 66/65) and A `+0x1c`/`+0x1e` (IR 64/67). It counts toward setting E025 when the readings disagree in a way that suggests a bad sensor (all values 0.1 °C):
+- within B's pair: one sensor reads below −10.0 °C while the other reads 10.1 °C or more;
+- within A's pair: one sensor reads below −5.0 °C while the other reads 10.1 °C or more;
+- across the pairs, using each pair's lower reading: B's below −10.0 °C with A's at 10.1 °C or more; B's at 20.1 °C or more with A's below −5.0 °C; or B's at 10.1 °C or more with A's below −10.0 °C.
+
+E025 is set after 50 consecutive passes that meet one of these conditions (counter `0x200073e4`) and cleared after 50 passes that meet none (`0x200073e6`). This matches the 6000XP manual's second E025 cause, an NTC open circuit, which reads about −25 °C (6000XP manual v1.7.3 p.59). It does not implement the manual's first cause, a temperature above 92 °C (same page), or W013 at above 87 °C (p.56). Those must be checked by the sending processor.
+
+**Manual limits per model** (for comparison; not checked by any ARM):
+
+| model | W013 over temperature | E025 temperature fault | source |
+|---|---|---|---|
+| 12000XP | T1 above 87 °C, T2 above 90 °C | T1 at 95 °C or more, T2 at 105 °C or more | 12000XP manual v1.2.2 p.51 (Fig 14.13); E025/W013 rows p.74/p.75 give no number |
+| 6000XP | NTC above 87 °C | NTC above 92 °C, or NTC open (−25 °C) | 6000XP manual v1.7.3 p.56 (W013), p.59 (E025) |
+| 18kPV | — (no such warning) | heat-sink temperature too high, no number given | 18kPV manual v2.4.2 p.84 (*Temperature fault*) |
+
+**What is open.** The sending processors were not read in this pass: the USART2 peer on the 12000XP and the 6000XP, the USART1 peer on the 6000XP, and the 18kPV's telemetry-frame source. Whether one of them enforces the manual's limits, with what hysteresis or debounce, and on which sensor, is untraced. It is the next thing to check: search those images for 870/900/920/950/1050. A dynamic check would also help: seed T1 at 96.0 °C in the RTOS harness and confirm that IR 60-63 stay unchanged on the ARM alone.
+
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv); 6000XP (ccaa-xx12xx) notes in [6000XP](#6000xp).
 
 ### Summary (for downstream register maps)
 
@@ -46,10 +79,10 @@ comes from the unscaled RAM, which is not reachable over Modbus.
 |  | unit / scale | °C, signed (green row, Modbus PDF p.9) | — (`reads=[]`) | — | low |
 | Tradiator1 (IR 65) | name | `Tradiator1`, radiator temperature 1 (Modbus PDF p.9) | `T1:` Data › Other, row 7 left | `T1` = I/O-board temperature, highest value (12000XP manual p.51, Fig 14.13) | high (three names for one RAM word) |
 |  | unit / scale | °C (1 °C), signed (green row) | 0.1 °C, 1 dp, signed (`45.6°C`, `-12.3°C`); the register is that value ÷10 | °C | very high |
-|  | range / thresholds | 0-65535 (as printed) | — | Normal < 87 °C, Warning > 87 °C, Fault ≥ 95 °C (12000XP manual p.51) | medium (12000XP manual only; no HMI/firmware threshold found) |
+|  | range / thresholds | 0-65535 (as printed) | — | Normal < 87 °C, Warning > 87 °C, Fault ≥ 95 °C (12000XP manual p.51) | medium (12000XP manual only). Not checked on the ARM: W013/E025 are relayed, see [who raises them](#over-temperature-warning-and-fault-who-raises-them) |
 | Tradiator2 (IR 66) | name | `Tradiator2`, radiator temperature 2 (Modbus PDF p.9) | `T2:` Data › Other, row 7 right | `T2` = motherboard temperature, highest value (12000XP manual p.51, Fig 14.13) | high |
 |  | unit / scale | °C, signed | 0.1 °C, 1 dp, signed; register = ÷10 | °C | very high |
-|  | range / thresholds | 0-65535 | — | Normal < 90 °C, Warning > 90 °C, Fault ≥ 105 °C (12000XP manual p.51) | medium (12000XP manual only) |
+|  | range / thresholds | 0-65535 | — | Normal < 90 °C, Warning > 90 °C, Fault ≥ 105 °C (12000XP manual p.51) | medium (12000XP manual only). Not checked on the ARM, as for T1 |
 | Tbat (IR 67) | name | `Tbat`, battery temperature (Modbus PDF p.9) | no row reads a source for it | not mentioned | low |
 |  | unit / scale | °C, signed | — (`reads=[]`) | — | low |
 
@@ -76,13 +109,33 @@ comes from the unscaled RAM, which is not reachable over Modbus.
 
 - **Older 18kPV manual revisions** ([provenance.md](provenance.md#older-18kpv-manual-revisions)): their Data › Other figure (18kPV manual v2.4.2 p.76; also v2.1 p.81 and v1.3.0 p.57, where the degree sign didn't render) labels `T0/T1(°C)` and `T2/T3(°C)` in the same place as LCD p16. That's manual agreement on the **unit**: with the LCD's 0.1 °C (the register is that ÷ 10) and the Modbus PDF's 1 °C, IR 64-66 unit is **very high** (was medium). The **name stays medium**: the manual repeats the LCD's generic `T0`/`T1`/`T2` and no revision says which sensor each one is, so the Modbus PDF's names (internal ring, radiator 1/2) still rest on the Modbus PDF alone. Untraced.
 
+### 6000XP
+
+> Image `ccaa-xx12xx_comm_250806` (monolithic, vectors at `0x08000000`; flat md5 `b7935ab74339cdff8e984a276c377974`), from the private `lxp-factory/6000xp/`. Static read only: the 6000XP has no emulator profile or `reg_ram_trace.py` support yet, so nothing below has been run.
+
+**IR getter.** `sub_08035088(reg)` is the same if-chain as the 12000XP's `sub_0801deec`. Its case targets were found by walking the `subs r0,#n; beq` chain:
+
+| reg | case target | source | served |
+|---|---|---|---|
+| IR 64 | `0x0803591c` | s16 A `+0x1c` = `0x20006e28` | ÷ 10 (signed) |
+| IR 65 | `0x0803592c` | s16 B `+0x1e` = `0x20006a96` | ÷ 10 |
+| IR 66 | `0x0803593c` | s16 B `+0x1c` = `0x20006a94` | ÷ 10 |
+| IR 67 | `0x0803594c` | s16 A `+0x1e` = `0x20006e2a` | ÷ 10 |
+
+- **IR 65/66** come from **B**, the USART2 frame `0x20006a78`: parser `sub_0801fec4` reads the USART2 RX buffer `0x20004af0` and does `strh +0x1c/+0x1e`. That is the 12000XP's layout too: bank `+0x1e` → IR 65, `+0x1c` → IR 66, both ÷10.
+- **IR 64 and IR 67 are live here**, unlike the 12000XP, where both are constant 0. They come from **A**, a second frame `0x20006e0c` that `sub_080272f8` parses from the USART1 RX buffer `0x20004e58`. On the 12000XP, USART1 is not brought up ([ARM-USART1](../ARM-USART1-open.md)), so this is a 6000XP-only link.
+  - The plausibility check above handles A's pair just like B's, so both words are temperatures.
+  - Which sensor each one is, and so whether IR 67 really is a battery temperature here, is **not traced**.
+  - The USART1 peer is unidentified. A hint: the USART1 receive task `sub_08027902` also sets and clears the ARM-local E017 (shown as `ComLossMppt` on the 12000XP HMI). That suggests the MPPT controller, but this is an inference, not proven.
+- **Confidence:** the register-to-RAM mapping is high (static getter read, same pattern as the 12000XP's proven getter). Names and units are medium: they rest on the 12000XP analogy and the Modbus PDF only, because the 6000XP's HMI strings are not in the com image ([`docs/12`](../../12-6000xp.md#the-hmi-strings-are-not-in-the-com-mcu-firmware)), so no screen label can be tied to them.
+
 ### Terminology / discrepancies
 
 - **Three names per sensor:** Modbus PDF `Tradiator1` = HMI `T1` = manual "I/O board temperature"; Modbus PDF `Tradiator2` = HMI `T2` = manual "motherboard temperature". The link is the shared RAM word, not the wording — the manual never says "radiator".
 - **Not IR 108:** the Modbus PDF's IR 108 is *also* named `T1` ("12K BT temperature") but is a dormant constant on this image ([`IR108_112`](IR108_112-aux-temps-dormant.md)). Key HMI `T1`/`T2` to IR 65/66.
 - **Resolution loss:** the inverter has the temperature at 0.1 °C; Modbus truncates to whole °C (toward zero, so −0.9 °C reads 0).
 - The Modbus PDF's range column (0-65535) contradicts its own "signed" marking; treat as s16.
-- **Thresholds (12000XP):** the ARM doesn't check the 12000XP manual's T1/T2 warning/fault limits (p.51). `tools/ramxref.py` on `0x2000ce7a`/`0x2000ce78` finds four users: the IR getter, the Other-tab filler, the bank writer `sub_08025ab8`, and `sub_080172d0`. That last one is a fan-speed hysteresis (static read, `0x0801794a…0x080179a2`): it writes 100 to two fan-demand bytes when T2 ≥ 80.0 °C or T1 ≥ 73.0 °C (or bank `+0xd4` bit 13 is set), and 0 once T2 < 70.0 °C and T1 < 63.0 °C. Those are not the manual's 87/90/95/105 °C, so the warning/fault limits live elsewhere (DSP/safety side) and stay medium (manual only).
+- **Thresholds (12000XP):** the ARM doesn't check the 12000XP manual's T1/T2 warning/fault limits (p.51). `tools/ramxref.py` on `0x2000ce7a`/`0x2000ce78` finds four users: the IR getter, the Other-tab filler, the bank writer `sub_08025ab8`, and `sub_080172d0`. That last one is a fan-speed hysteresis (static read, `0x0801794a…0x080179a2`): it writes 100 to two fan-demand bytes when T2 ≥ 80.0 °C or T1 ≥ 73.0 °C (or bank `+0xd4` bit 13 is set), and 0 once T2 < 70.0 °C and T1 < 63.0 °C. Those are not the manual's 87/90/95/105 °C, so the warning/fault limits live elsewhere (DSP/safety side) and stay medium (manual only). **Extended (2026-12):** the over-temperature bits themselves (W013/E025) are relayed on every model, and the 18kPV and 6000XP ARM don't check the limits either. See [who raises them](#over-temperature-warning-and-fault-who-raises-them).
 - Earlier "range 0-65535" in this file's top table dropped; earlier "Tbat likely BMS/CAN1" and "Tinner not yet traced" corrected to *constant 0*.
 
 ## Test coverage

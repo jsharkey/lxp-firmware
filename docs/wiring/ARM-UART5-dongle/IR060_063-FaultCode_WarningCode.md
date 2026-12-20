@@ -38,6 +38,14 @@ locally:
   come from the frame; low bits 0-9 incl. **W008** (FW-version mismatch) are
   **ARM-computed** (W008 from the version compare, [`HR009_010-FW-versions`](HR009_010-FW-versions.md)).
 
+> **Over-temperature bits (W013, E025): relayed, not ARM-computed.** No ARM image compares a
+> temperature with the manuals' warning/fault limits (12000XP T1 87/95 °C, T2 90/105 °C; 6000XP
+> 87/92 °C). On the 12000XP, W013 (warning bit 13) and E025 (fault bit 25) come from the USART2 bank
+> as shown above. On the 18kPV, E025 comes from the telemetry frame (that model has no over-temp
+> warning bit). On the 6000XP, both come from its USART1/USART2 frames, and the ARM can also set E025
+> itself, but only from a sensor-plausibility check (`sub_080143ac`). Evidence and fan side-effects:
+> [IR 64-67, who raises them](IR064_067-temperatures.md#over-temperature-warning-and-fault-who-raises-them).
+
 > **Fault/warn order (corrected per [`docs/33`](../../33-usart2-telemetry-bank.md)).**
 > Earlier drafts (docs/30) swapped which bank word was fault vs warn; the table
 > above is the corrected mapping (fault = `BANK+0xd0`, warn = `BANK+0xd4`).
