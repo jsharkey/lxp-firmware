@@ -24,7 +24,7 @@ oracles default to it.
 | | value |
 |---|---|
 | name | `ceaa-05xx_com_vE_250325.bin` (lives in the private `lxp-factory`, not here) |
-| layout | **monolithic**; App vectors at **`0x08000000`** (244 080-byte flat) |
+| layout | **bootloader + App in one file** (244 080 bytes present): bootloader vectors at `0x08000000`, App vectors at **`0x08005000`** (SP `0x2000ae70`, reset `0x0802efb9`). ⚠️ Earlier docs called this "monolithic, App at `0x08000000`"; corrected in [`docs/54`](../docs/54-luxpower-vs-eg4-firmware.md) §5 |
 | used by | `docs/11` (the 05↔07 delta), `docs/36`/`docs/37` (05-era energy/RTC decode), `tools/emu_acfirst.py` / `tools/emu_gpio_acfirst.py` (05 experiments) |
 
 An address found in the 05 image does **not** transfer to the 07 image, and vice
@@ -68,8 +68,8 @@ close sibling ([`docs/12`](../docs/12-6000xp.md)). Tag every 6000XP address with
 Our rebuild is a **monolithic image at `0x08000000`** (`ldscripts/stm32f103ve.ld`
 `ORIGIN = 0x08000000`; `SCB->VTOR = inv_variant()->vector_addr`, which is
 `0x08000000` for the 12000XP variant). So the 12000XP variant descriptor's
-`0x08000000` / monolithic is correct **for our build** (and matches the 05 factory
-layout) — it is *not* describing the 07 factory App base.
+`0x08000000` / monolithic is correct **for our build** — it is *not* describing a factory
+App base (05 and 07 factory Apps both sit at `0x08005000`, see [`docs/54`](../docs/54-luxpower-vs-eg4-firmware.md) §5).
 
 ## Key address deltas 05 → 07 (verified where tests cover them)
 

@@ -23,6 +23,13 @@ used below as a guide to *what* changed. Caveats up front:
 - Numeric-range and control-logic changes (items 8, 10, 13, 14, 15 below) do not
   appear as strings; confirming them is a deeper disassembly follow-up.
 
+> ⚠️ **Corrections ([`docs/54`](54-luxpower-vs-eg4-firmware.md), 2026-12-20):** (1) the 05 `.hex` is
+> **not monolithic**: it bundles a ~10.5 KB bootloader at `0x08000000` *and* an App whose vectors are at
+> `0x08005000` (SP `0x2000ae70`, reset `0x0802efb9`), so the App base did not move 05→07; only the 07 file
+> omits the bootloader. (2) Luxpower's own **06xx** (`ceaa-06xx_vE_260117`) has now been diffed: none of
+> the "new in 07" strings below, including `PVChg First Stop SOC/Volt` and `Hybrid Mode`, are in it, so they
+> arrived in EG4's 07 branch, not in 06.
+
 ## Headline: the 07 series moved to a bootloader + App layout
 
 This is the biggest structural change, and it is a **direct read** of the two
@@ -147,7 +154,7 @@ control-logic changes — tracked here as follow-ups to confirm by disassembly):
 
 ## Other string deltas (not in the 0607→0709 changelog)
 
-High-confidence additions that likely arrived in 06xx:
+High-confidence additions that likely arrived in 06xx *(❌ wrong for Luxpower's 06xx: all three are absent from `ceaa-06xx_vE_260117`, see [`docs/54`](54-luxpower-vs-eg4-firmware.md) §3a)*:
 
 - `PVChg First Stop SOC:` / `PVChg First Stop Volt:` — PV-charge priority stop thresholds.
 - `Hybrid Mode:` — a mode setting now surfaced (05xx carried a bare `Hybrid`
@@ -192,4 +199,5 @@ python3 tools/hex2bin.py ceaa-07xx_vE_260214_Br7k5_2.hex fw07.bin
   threshold change to confirm #10 and #13 at the instruction level.
 - Map the new menu strings to their holding registers and fold them into
   `include/inv/modbus_map.h` / the settings model.
-- Obtain a 06xx image to split the 05→07 delta into 05→06 and 06→07.
+- ✅ ~~Obtain a 06xx image to split the 05→07 delta into 05→06 and 06→07.~~ Done with Luxpower's
+  `ceaa-06xx_vE_260117`: [`docs/54`](54-luxpower-vs-eg4-firmware.md) (05→06 weighted similarity 0.982, 06→07 0.937).
