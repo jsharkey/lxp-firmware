@@ -29,7 +29,7 @@ same run). On lead-acid systems IR 4 Vbat is the same bank ÷ 10 value (see
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 107 | BatVoltSample_INV | Inverter-sampled battery voltage | V | 0.1 | 1 | yes | very high (HMI `Vbat_Inv` 0.1 V + 12000XP manual p.49 + Modbus PDF p.11) | no | very high (name: LCD `Vbat_Inv` + 18kPV manual v2.4.2 p.76 Data › Battery figure `Vbat_Inv` + Modbus PDF); medium (unit: LCD 0.1 V only; the figure shows no value) | no | low (Modbus PDF only: served from u16 `0x20006a80` ÷ 10; 6000XP manual silent) | HMI trace | no | no | no |
+| IR 107 | BatVoltSample_INV | Inverter-sampled battery voltage | V | 0.1 | 1 | yes | very high (HMI `Vbat_Inv` 0.1 V + 12000XP manual p.49 + Modbus PDF p.11) | yes | very high (name: LCD `Vbat_Inv` + 18kPV manual v2.4.2 p.76 Data › Battery figure `Vbat_Inv` + Modbus PDF); very high (unit: LCD 0.1 V + 18kPV LCD Menu Map p.14 glossary `Vbat_Inv` in V + Modbus PDF; was medium) | no | low (Modbus PDF only: served from u16 `0x20006a80` ÷ 10; 6000XP manual silent) | HMI trace | no | no | no |
 
 ### Per-source detail
 
@@ -60,6 +60,8 @@ same run). On lead-acid systems IR 4 Vbat is the same bank ÷ 10 value (see
   untraced in the provenance.md sense.
 
 **Older 18kPV manual revisions** ([provenance.md](provenance.md#older-18kpv-manual-revisions)): their Data › Battery figure (18kPV manual v2.4.2 p.76; also v2.1 p.81, v1.3.0 p.57) labels `Vbat_Inv` in the same place as LCD p13. With the Modbus PDF, the **name is very high** (was medium). The figure shows no value and no revision's text describes the inverter-side battery-voltage sample, so the **unit stays medium** (LCD 0.1 V only). Not 18kPV-traced.
+
+- **18kPV LCD Menu Map (2026-12):** the 18kPV manual links this map from its p.52 QR code, and it counts as part of the manual ([provenance.md](provenance.md#the-18kpv-lcd-menu-map)). Its glossary covers IR 107 `Vbat_Inv`, the battery voltage the inverter samples, in V, p.14. With the LCD and the Modbus PDF, those units are now **very high** (were medium: no manual figure showed a value).
 
 ### Terminology / discrepancies
 

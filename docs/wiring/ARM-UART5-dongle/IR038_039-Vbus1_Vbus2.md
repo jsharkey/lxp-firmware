@@ -21,8 +21,8 @@ register — [`IR120-VBusP`](IR120-VBusP.md).
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 38 | Vbus1 | DC bus 1 voltage | V | 0.1 | 1 | yes | very high (HMI `Vbus1:` 0.1 V + 12000XP manual p.51 + Modbus PDF) | no | very high (name: LCD `Vbus1/Vbus2` first value + 18kPV manual v2.4.2 p.76 Data › Other figure `Vbus1/Vbus2` + Modbus PDF); medium (unit: LCD 0.1 V only; the figure shows no value) | no | low (Modbus PDF only: served from u16 `0x20006a84` raw; 6000XP manual fault E017/E019 (p.58-59) mention BUS1/BUS2 voltage, but no reading of it) | HMI trace | no | no | no |
-| IR 39 | Vbus2 | DC bus 2 voltage | V | 0.1 | 1 | yes | very high (HMI `Vbus2:` 0.1 V + 12000XP manual p.51 + Modbus PDF) | no | very high (name: LCD `Vbus1/Vbus2` second value + 18kPV manual v2.4.2 p.76 Data › Other figure `Vbus1/Vbus2` + Modbus PDF); medium (unit: LCD 0.1 V only; the figure shows no value) | no | low (Modbus PDF only: served from u16 `0x20006a86` raw; 6000XP manual fault E019 (p.59) mentions BUS2 voltage, but no reading of it) | HMI trace | no | no | no |
+| IR 38 | Vbus1 | DC bus 1 voltage | V | 0.1 | 1 | yes | very high (HMI `Vbus1:` 0.1 V + 12000XP manual p.51 + Modbus PDF) | yes | very high (name: LCD `Vbus1/Vbus2` first value + 18kPV manual v2.4.2 p.76 Data › Other figure `Vbus1/Vbus2` + Modbus PDF); very high (unit: LCD 0.1 V + 18kPV LCD Menu Map p.15 glossary `Vbus1/Vbus2` in V (bus voltage) + Modbus PDF; was medium) | no | low (Modbus PDF only: served from u16 `0x20006a84` raw; 6000XP manual fault E017/E019 (p.58-59) mention BUS1/BUS2 voltage, but no reading of it) | HMI trace | no | no | no |
+| IR 39 | Vbus2 | DC bus 2 voltage | V | 0.1 | 1 | yes | very high (HMI `Vbus2:` 0.1 V + 12000XP manual p.51 + Modbus PDF) | yes | very high (name: LCD `Vbus1/Vbus2` second value + 18kPV manual v2.4.2 p.76 Data › Other figure `Vbus1/Vbus2` + Modbus PDF); very high (unit: LCD 0.1 V + 18kPV LCD Menu Map p.15 glossary `Vbus1/Vbus2` in V (bus voltage) + Modbus PDF; was medium) | no | low (Modbus PDF only: served from u16 `0x20006a86` raw; 6000XP manual fault E019 (p.59) mentions BUS2 voltage, but no reading of it) | HMI trace | no | no | no |
 
 ### Per-source detail
 
@@ -59,6 +59,8 @@ home screen (p.30, p.47) and the settings pages (pp.47-52), not Data › Other. 
 agrees (`Vbus1`/`Vbus2`, 0.1 V, Modbus PDF p.9) but can't lift an LCD-only field above medium.
 
 **Older 18kPV manual revisions** ([provenance.md](provenance.md#older-18kpv-manual-revisions)): their Data › Other figure (18kPV manual v2.4.2 p.76; also v2.1 p.81, v1.3.0 p.57) labels `Vbus1/Vbus2` in the same place as LCD p16. That is manual agreement on the name, and the Modbus PDF agrees: **name very high** (was medium). No revision gives a value or unit for it (their only bus-voltage text is the *Vbus over range* fault), so the **unit stays medium** (LCD 0.1 V only) and neither register is 18kPV-traced.
+
+- **18kPV LCD Menu Map (2026-12):** the 18kPV manual links this map from its p.52 QR code, and it counts as part of the manual ([provenance.md](provenance.md#the-18kpv-lcd-menu-map)). Its glossary covers IR 38/39 `Vbus1/Vbus2`, the bus voltages in V, p.15. With the LCD and the Modbus PDF, those units are now **very high** (were medium: no manual figure showed a value).
 
 ### Terminology / discrepancies
 

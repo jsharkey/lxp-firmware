@@ -35,7 +35,7 @@ are **dormant placeholders** on this image (the "12K BT" sensor is not wired on 
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 108 | T1 | 12K BT temperature (aux) | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | medium (name: LCD `T3` + 18kPV manual v2.4.2 p.76 Data › Other figure `T2/T3(°C)` agree on the label only; the Modbus PDF calls it `T1` "12K BT"); very high (unit: LCD 0.1 °C, same RAM `0x20009a1a`, + the figure's `(°C)` + Modbus PDF 0.1 °C) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
+| IR 108 | T1 | 12K BT temperature (aux) | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | yes | high (name: LCD `T3` + 18kPV LCD Menu Map p.15 glossary `T2/T3(°C)`: T3 is the DC high-voltage board test point (BDC(H)); the Modbus PDF's `T1` "12K BT" is set aside); very high (unit: LCD 0.1 °C, same RAM `0x20009a1a`, + the figure's `(°C)` + the Menu Map's °C + Modbus PDF 0.1 °C). Was medium | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
 | IR 109 | T2 | reserved | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | low (Modbus PDF only; not served: reads 0) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
 | IR 110 | T3 | reserved | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | low (Modbus PDF only; not served: reads 0) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
 | IR 111 | T4 | reserved | °C | 0.1 | 1 | no | low (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | low (Modbus PDF only; not served: reads 0) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
@@ -70,6 +70,8 @@ IR 108 serves s16 `0x20009a1a` **raw** (0.1 °C, unlike IR 64-66, which are ÷ 1
   is a terminology difference, not a second signal. The value stays untraced.
 
 - **Older 18kPV manual revisions** ([provenance.md](provenance.md#older-18kpv-manual-revisions)): their Data › Other figure (18kPV manual v2.4.2 p.76; v2.1 p.81, v1.3.0 p.57) labels `T2/T3(°C)` where LCD p16 shows `T3`. With the LCD's 0.1 °C and the Modbus PDF's 0.1 °C, the **unit is very high** (was medium). The **name stays medium**: the manual only repeats the generic `T3` label, and never names a "12K BT" sensor. Untraced.
+
+- **18kPV LCD Menu Map (2026-12):** the 18kPV manual links this map from its p.52 QR code, and it counts as part of the manual ([provenance.md](provenance.md#the-18kpv-lcd-menu-map)). Its glossary covers IR 108: the p.15 glossary names `T3` as the DC high-voltage board BDC(H), so with the LCD the name is **high** (the Modbus PDF name set aside). IR 109-112 have no LCD field and don't move.
 
 ### Terminology / discrepancies
 

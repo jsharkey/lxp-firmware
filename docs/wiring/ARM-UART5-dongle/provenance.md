@@ -14,6 +14,7 @@ Two different vendor PDFs feed this directory. **Always name which one**, never 
 |---|---|---|---|
 | **Modbus PDF** | *EG4 18kPV-12LV Modbus RTU Protocol* (`lxp-factory/EG4-18KPV-12LV-Modbus-Protocol.pdf`) | register number, spec name, unit/scale, range, enum values | "Modbus PDF p.N" |
 | **Manual PDF** | the model's own **user manual**: `lxp-factory/EG4-12000XP-Manual.pdf` (12000XP, v1.2.2; other revisions below), `lxp-factory/18kpv/EG4-18KPV-12LV-Manual-1.pdf` (18kPV, v2.7.6), plus the older 18kPV revisions below, or `lxp-factory/6000xp/EG4-6000XP-Manual.pdf` (6000XP, v1.7.3) | user-facing label, definition, defaults, ranges, option lists | "12000XP manual p.N" / "18kPV manual p.N" (v2.7.6) / "18kPV manual v2.4.2 p.N" (older revision), **printed page number** (12000XP: PDF page = printed + 4; 18kPV v2.7.6: printed = PDF page − 2; 6000XP v1.7.3: printed = PDF page − 3) |
+| **18kPV LCD Menu Map** | `lxp-factory/18kpv/EG4-12kPV-and-18kPV-Menu-Map.pdf` (EG4, Jul 2024, LCD v13), which the 18kPV manual v2.7.6 links from its p.52 *LCD Menu Map* QR code. **Counts as part of the 18kPV manual** (owner decision, 2026-12) | every LCD page pictured, and a glossary of the Data-page and settings labels with units (pp.14-19) | "18kPV LCD Menu Map p.N" |
 | **HMI** / **LCD** | the model's own front panel driven by its factory image: the **12000XP HMI** (`ceaa-07xx`, ARM-drawn screen, run in our emulator) or the **18kPV LCD** (`FAAB-1Bxx`, a DWIN smart LCD, see below) | on-screen label, rendered unit + decimals, enum option text, which page | screen path (e.g. `Settings › Application › p2/4`) / LCD page + VP |
 | **Trace** | our firmware RE linking the ends | which RAM a register is served from, and which HMI/LCD field renders that same RAM | function/RAM addresses |
 
@@ -73,10 +74,13 @@ How to use them:
 - **The Data-page figures show labels, not values.** They are manual agreement on a field's **name**
   (the label and its position on the page), and on a unit only where the label itself carries one
   (`Tcellmax(°C)`, `T0/T1(°C)`). They never prove a unit or decimals.
-- **The Monitor Center glossaries** describe fields of the web portal (e.g. `E_pv1(kWh)`, energy
-  from PV string 1). They are the 18kPV manual's own definition of the quantity and its unit. Count
-  one as agreeing with an LCD field only when it names the same quantity (same input, same leg, same
-  direction); say so under *Terminology*, since the web names differ from the LCD's.
+- **Glossaries count** (owner decision, 2026-12). A glossary in the model's manual, such as the
+  Monitor Center glossaries here or the [18kPV LCD Menu Map](#the-18kpv-lcd-menu-map)'s, is manual
+  evidence for a field's **name** and, where the entry states one, its **unit** (not its decimals,
+  which come from the LCD rendering). It must define the same quantity as the LCD field (same input,
+  same leg, same direction); say so under *Terminology* when the glossary's wording differs from the
+  LCD's. The spirit of the rule: printed EG4 material for the model that confirms a feature exists and
+  improves our naming and understanding of it.
 - **An older revision pictures an older LCD build.** Match by label and block, not by pixel. Where an
   old figure differs from the V18 LCD (e.g. it lacks the Grid page's `Pgen`), the V18 LCD wins and
   the difference is a note, not a conflict.
@@ -116,7 +120,7 @@ pages and source. Revisions 1.0, 1.1.5, 1.1.7, 1.1.8 and 1.2.0 haven't been foun
 
 ### Which sources can earn which rating
 
-**Only the Manual PDF and the HMI/LCD (traced) are rating signals.** The Modbus
+**Only the Manual PDF and the HMI/LCD (traced) are rating signals.** "Manual" means the model's own user manual (any revision) and, for the 18kPV, the LCD Menu Map it links; nothing else (owner decision, 2026-12). The Modbus
 PDF is the register list we start from and a source of hints for where to look,
 but it is not evidence on its own: it was written for another model and is often
 wrong about units, ranges and which registers are served. It can only **boost a
@@ -190,7 +194,7 @@ test disagrees. Every override is listed here:
 | IR 153 Paccouple, **12000XP** | high (provisional) | medium | publish the AC-couple power, pending a real-unit test with an AC-coupled inverter |
 | IR 153 Paccouple, **18kPV** | high (provisional) | medium | publish the AC-couple power (owner decision, 2026-12): the home page's AC-couple block, shown only while AC couple is enabled; whole `W` on the [18kPV AC-couple screenshot](#18kpv-ac-couple-screenshot). Pending a real-unit reading against the dongle |
 | IR 233 Eaccouple_day, IR 234-235 Eaccouple_all | high (provisional) | medium | publish the AC-couple energy, which a downstream load-energy sum subtracts; pending a real-unit test |
-| IR 30 Epv3_day, IR 44-45 Epv3_all, **18kPV** | high | very high name, medium unit | publish the PV3 energy (owner decision, 2026-12), so the downstream PV energy sum covers all three strings, as the LCD's `PV Energy` Today/Total (VPs `500C`/`500D`) does. The unit is 0.1 kWh on the LCD only; no manual figure shows a value |
+| IR 30 Epv3_day, IR 44-45 Epv3_all, **18kPV** | ~~high~~ **retired 2026-12** | very high | was: publish the PV3 energy so the downstream PV energy sum covers all three strings. The [LCD Menu Map](#the-18kpv-lcd-menu-map) p.14 glossary gives `Epv3_day`/`Epv3_all` in kWh, so the evidence alone is now very high and the override isn't needed |
 | IR 170 Pload (LOAD), **12000XP** | low | medium | **never publish on the 12000XP** (owner decision, 2026-12): it is easily confused with the home-screen house figure, which is a different value (the Grid-tab `Pload`, no register). Downstream derives load power from the same equation's published terms (`Peps + max(0, Pinv − Prec + Ptouser − Ptogrid − Paccouple)`), so the power and the energy counter sum agree term for term |
 | IR 123 GenPower, **18kPV** | high | medium | publish IR 123 on the 18kPV (owner decision, 2026-12). It is the GEN-port power: the home page prints it in the grid block while the AC input is a generator, and (as IR 153) in the AC-couple block while AC couple is enabled; both render whole `W` on real panels. Not raised on evidence because the 18kPV manual names no generator reading |
 | IR 170 Pload, **18kPV** | high | low | publish IR 170 directly (owner decision, 2026-12). The 18kPV integrates IR 170 into its own Consumption energy IR 171-173 (high on evidence, LCD home `Consumption`), so the power and that energy agree. Accepted knowing it differs from the LCD's power figures (IR 114 + IR 24), exactly except while AC couple is enabled ([IR 153-235](IR153_235-beyond-spec.md#does-ir-170-match-what-the-lcd-draws-emulated-2026-12)). The equation is proven by emulation; the evidence-alone rating is low because no LCD field shows IR 170 and no manual defines it |
@@ -227,22 +231,31 @@ IR 0-380 and IR 5000-5126. Like the monitoring log, they are **black-box evidenc
 hardware, not a rating signal**. Cite them as "real-unit capture (`12000xp-init.pcap`)", and
 don't name the unit's serial number.
 
-### The 18kPV LCD Menu Map (found 2026-12, owner decision pending)
+### The 18kPV LCD Menu Map
 
-`EG4-12kPV-and-18kPV-Menu-Map.pdf` (EG4 site, Jul 2024, 19 pages, LCD v13). **The 18kPV manual
-v2.7.6 links to it:** the QR code labelled *LCD Menu Map* on p.52 decodes to that file's URL
-(checked 2026-12). It pictures every LCD page and has a glossary of the Data-page and settings labels,
-with units: e.g. `Ibat` battery current (A) from the BMS, `Bat Capacity` in Ah, `T0`…`T3` named
-test points (T0 low-voltage board, T1 transformer, T2 inverter board, T3 DC high-voltage board),
-`OCP/Grid OnOffCnt` an on/off-grid switching count, `ExitReason1/2`, `NoDis/chgReason` and the limit
-reasons as manufacturer debug data, `Meter Type`, `Lithium Brand`, `Battery Type` (None, Lithium or
-Lead-Acid). Its drop-down lists are closed (no option texts).
+`lxp-factory/18kpv/EG4-12kPV-and-18kPV-Menu-Map.pdf` (EG4 site, Jul 2024, 19 pages, LCD v13; md5
+`2693739a8cdea0f53ba50b7702a369c9`). **The 18kPV manual v2.7.6 links to it:** the QR code labelled
+*LCD Menu Map* on p.52 decodes to that file's URL (checked 2026-12). **It counts as part of the 18kPV
+manual** (owner decision, 2026-12). Cite it as "18kPV LCD Menu Map p.N" (PDF page).
 
-It isn't yet a rating signal. Counting it as part of the 18kPV manual, because the manual links it,
-would give a manual signal to most 18kPV Data-page fields that are medium today because "the 18kPV
-manual doesn't describe the Data pages" (IR 81-84, 99-104, 106 units; IR 64-66, 108 names; IR 97/98
-units). That is the owner's decision. It should be stored privately in `lxp-factory/18kpv/` if it is
-used. The 12000XP manual has no such map (its QR codes point to dongle and Monitor Center pages).
+- **pp.1-13:** every LCD page pictured, labels only (closed drop-downs, no option texts). Like the
+  manual's figures, these agree on a label and its place, not on values.
+- **p.14:** glossary of Data › Solar, Battery, Grid and UPS, each label with its unit (e.g. `Ibat`
+  battery current in A from the BMS, `Bat Capacity` in Ah, `Vgen` in Vrms, `SupsL1N` in VA).
+- **p.15:** glossary of Data › Other: `T0`…`T3` are named test points (T0 the low-voltage board
+  BDC(L), T1 the transformer BDC(TF), T2 the inverter board, T3 the DC high-voltage board BDC(H));
+  `OCP/Grid OnOffCnt` counts on/off-grid switching; `ExitReason1/2`, `InnerFlag/Run Trace`,
+  `NoDis/chgReason`, the limit reasons and `Para Status` are manufacturer debug data.
+- **pp.16-19:** fault and alarm glossary, and the settings glossary (Basic, Charge, Discharge,
+  Advanced: e.g. `PV Input` the number and configuration of PV strings, `Meter Type`, `Battery Type`
+  None, Lithium or Lead-Acid).
+- **Re-rating with it (2026-12):** the 18kPV Data-page fields whose unit was medium only because "the
+  figure shows no value" now have the glossary's unit: 32 rows (IR 5 SOH, 16, 17, 30, 38, 39, 44/45,
+  81-84, 97-102, 106, 107, 120-122, 127-138, 140, 141). With the Modbus PDF's agreement on top they
+  are **very high**; IR 140/141, whose Modbus PDF meaning doesn't apply, are **high**. IR 64-66 and
+  IR 108 gain a sensor name from p.15 (**high**, the Modbus PDF's names set aside). Fields with no LCD
+  field don't move: a manual entry alone is one signal (**medium**).
+- The 12000XP manual has no such map (its QR codes point to dongle and Monitor Center pages).
 
 ### Other vendor documents (checked 2026-12, not rating signals)
 

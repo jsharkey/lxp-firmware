@@ -19,7 +19,7 @@
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 120 | VBusP | Positive half-bus voltage | V | 0.1 | 1 | yes | very high (HMI `VbusP` 0.1 V + 12000XP manual p.51 + Modbus PDF p.11) | no | very high (name: LCD `VbusP/VbusN` first value + 18kPV manual v2.4.2 p.76 Data › Other figure `VbusP/VbusN` + Modbus PDF); medium (unit: LCD 0.1 V only; the figure shows no value) | no | low (Modbus PDF only: served from u16 `0x20006a88` raw; 6000XP manual silent) | HMI trace | no | no | no |
+| IR 120 | VBusP | Positive half-bus voltage | V | 0.1 | 1 | yes | very high (HMI `VbusP` 0.1 V + 12000XP manual p.51 + Modbus PDF p.11) | yes | very high (name: LCD `VbusP/VbusN` first value + 18kPV manual v2.4.2 p.76 Data › Other figure `VbusP/VbusN` + Modbus PDF); very high (unit: LCD 0.1 V + 18kPV LCD Menu Map p.15 glossary `VbusP/VbusN` in V (bus voltage) + Modbus PDF; was medium) | no | low (Modbus PDF only: served from u16 `0x20006a88` raw; 6000XP manual silent) | HMI trace | no | no | no |
 
 ### Per-source detail
 
@@ -50,6 +50,8 @@
   names no reading. One rating signal → medium, untraced.
 
 **Older 18kPV manual revisions** ([provenance.md](provenance.md#older-18kpv-manual-revisions)): their Data › Other figure (18kPV manual v2.4.2 p.76; also v2.1 p.81, v1.3.0 p.57) labels `VbusP/VbusN` in the same place as LCD p16. With the Modbus PDF, the **name is very high** (was medium). The **unit stays medium** (LCD 0.1 V only; no value in the figure, no text). Not 18kPV-traced.
+
+- **18kPV LCD Menu Map (2026-12):** the 18kPV manual links this map from its p.52 QR code, and it counts as part of the manual ([provenance.md](provenance.md#the-18kpv-lcd-menu-map)). Its glossary covers IR 120 `VbusP/VbusN`, the bus voltages in V, p.15. With the LCD and the Modbus PDF, those units are now **very high** (were medium: no manual figure showed a value).
 
 ### Terminology / discrepancies
 
