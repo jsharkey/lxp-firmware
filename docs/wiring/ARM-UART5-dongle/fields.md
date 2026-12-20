@@ -22,7 +22,8 @@ the 6000XP's from its manual, LCD-traced where marked; see provenance.md).
 The three `write tranche` columns give the order a holding-register writer must
 follow on each model (write lower tranches first; `—` = not writable). They come
 from [`write-order.md`](write-order.md), which explains the tranches and the
-value-dependent order inside a tranche-4 group.
+value-dependent order inside a tranche-4 group. No delay is needed between tranches:
+a write's rewrites can be read as soon as its reply arrives (write-order.md, Timing).
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home | 12000XP write tranche | 18kPV write tranche | 6000XP write tranche | file |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|

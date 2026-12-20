@@ -37,7 +37,7 @@ Usage:
 
 Limits: a read the handler makes only on a branch the ladder never takes is missed,
 so scan again from other base states (PRE=...). The read-back is taken right after the
-handler returns; work a background task does later is not seen. Results are the
+handler returns; tools/hr_write_timing.py checks the running firmware afterwards. Results are the
 emulated factory code, not a unit. Findings: docs/wiring/ARM-UART5-dongle/write-order.md.
 """
 import argparse, collections, os, struct, sys

@@ -52,6 +52,10 @@ Not yet checked on a unit.
 7. **`—`**: not writable on that model. The write is refused (exception 2 or 3 for every
    value tried), or acknowledged but not stored (18kPV HR 7-10, 17, 113, 114, 137, 138,
    146, 150-152, 155).
+8. **No delay is needed between tranches.** Every rewrite is in place before the inverter
+   replies, and the next read sees it. For a read-modify-write of a bitfield, read the
+   register again after the previous write's reply. Don't reuse a value from an earlier
+   poll. See [Timing](#timing--when-the-new-values-can-be-read).
 
 ## Tranches
 
@@ -184,6 +188,62 @@ A write that rewrites other registers. Write the source first, then re-read its 
 
 Seen on a fresh boot state for each write. A preset may also rewrite registers that happened
 to hold the preset's value already; those don't show up here.
+
+## Timing — when the new values can be read
+
+**Short answer: as soon as the write's reply arrives. Writers need no delay between
+tranches.**
+
+- **Rewrites happen before the reply.** Every side-effect in the table above is made inside
+  the write handler, before it builds the func-06 reply. A read sent after the reply sees
+  the new values of the written register and of every register it rewrote.
+- **Reads are live.** All three serve func 03 from the live settings RAM at request time:
+  the 12000XP and 6000XP through per-register getters, the 18kPV by rebuilding the HR bank on
+  every request. No read cache can lag behind a write.
+- **Nothing changes later.** With each firmware's RTOS and tasks running, no write tested
+  caused any further change, checked over 4000 SysTicks (12000XP 6.7 s, 6000XP 2.7 s) and
+  8000 (18kPV 8 s). Tested: HR 112, 226 bit 2, 110 bit 10, 179 bit 0, 21, 105, 64, 160 on the
+  12000XP and 6000XP; HR 0, 1 bit 3, 21 bit 15, 105, 64, 110 bits 1 + 10, 160, 179 bit 11,
+  233, 241 on the 18kPV. Values the reply accepts stay put.
+
+What this means for an ESPHome-style read-modify-write of one bit:
+
+1. Wait for the reply to the previous write, which may be a tranche-1-3 write that rewrites
+   this register.
+2. Read the register **again**. Don't use the value from the last poll: a side-effect can
+   have changed bits in it. Examples: 12000XP HR 112 = 1 sets HR 110 bit 3. 18kPV HR 179
+   bit 11 sets HR 110 bit 9, and HR 110 bit 1 rewrites HR 21 and HR 103.
+3. Change the bit and write the whole register back.
+4. Read it once more to confirm. A reply only echoes the request, so a value that is acknowledged but not
+   stored (e.g. 18kPV HR 7-10) shows up only in the read.
+
+The only stale-value risk is a value cached before the write. Timing is not a risk.
+
+**Persistence** (copying the new value to the config flash) is a separate, later step. It
+doesn't change what a read returns. The first flash page program came 13-40 ms after the
+write on all three models: 12000XP about 37 ms, 6000XP about 13 ms, 18kPV about 15 ms.
+One exception: the 18kPV saves HR 1 only with its periodic save, about 1.9 s later. So
+**don't power-cycle the inverter within about 2 s of the last write**, or the last values may
+come back at boot.
+
+Method: [`tools/hr_write_timing.py`](../../../tools/hr_write_timing.py) boots each image
+with its RTOS and SysTick running. It injects each write atomically between two instructions
+and reads every HR at once. It then reads them again after 5, 20, 100, 400, 1500, 4000 (and,
+on the 18kPV, 8000) SysTicks. Each result is checked against a run with no write. SysTick
+periods come from each image's `SYST_RVR`: 1.667 ms, 0.667 ms and 1 ms.
+
+Caveats:
+- The emulator runs fewer instructions per tick than the chip does, so times are tick
+  counts converted to milliseconds.
+- The tested states are idle boots with no grid, PV, battery or BMS traffic. A task that
+  only acts on live measurements (e.g. a protection derating) can't be seen.
+- On the 18kPV the harness's pre-made config flash isn't in the 18kPV's format, so the
+  firmware formats it about 3.3 s after boot. While doing so it reloads HR 160, 233 and 234
+  from defaults, whether or not a write was made. That's an artifact of the blank flash, so
+  the tests start after it. Real units with formatted flash shouldn't show it.
+- In this running state the 12000XP and 6000XP refused the HR 0 writes tried (exception
+  3), so HR 0's presets weren't timed there. Their rewrites are made in the handler, like
+  all the others.
 
 ## Per-register tranche table
 
@@ -497,10 +557,11 @@ boundary). Not checked on a unit.
   rated-power caps on HR 66/74/82 (sanitizer `sub_08017d54`). Writing HR 0 (and HR 112) first
   covers the register side. In the short emulated 12000XP boot that block is 0, so there
   HR 176/177 accept only 0.
-- **After the handler.** Read-backs are taken right after the handler returns. Work a
-  background task does later, and boot-time sanitizers (e.g. the 12000XP's `sub_08013808`
-  forcing HR 21 bit 9 on, [docs/31 Q8](../../31-factory-quirks.md)), aren't seen. A value the
-  handler accepts can still change at the next boot.
+- **After the handler.** The rule scans read back right after the handler returns.
+  [Timing](#timing--when-the-new-values-can-be-read) checks the running firmware afterwards
+  and finds no later change. Boot-time sanitizers aren't covered: for example, the 12000XP's
+  `sub_08013808` forces HR 21 bit 9 on ([docs/31 Q8](../../31-factory-quirks.md)). So a
+  value the handler accepts can still change at the next boot.
 - **func `0x10`** (multi-register write) wasn't used. A writer should use func `0x06` per
   register in this order.
 - **Registers above 255** (e.g. the 12000XP AFCI mask HR 602, [docs/31 Q20](../../31-factory-quirks.md))

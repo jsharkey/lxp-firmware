@@ -86,7 +86,9 @@ maximum, a value is refused until a feature bit enables it), and some writes rew
 registers (battery type, grid standard and system type load presets). **[`write-order.md`](write-order.md)**
 groups every HR into write *tranches* per model: write lower tranches first, and inside a
 coupled-limit group raise from the top down and lower from the bottom up. The tranche is also
-a column of [`fields.md`](fields.md).
+a column of [`fields.md`](fields.md). No delay is needed between tranches: every rewrite is
+made before the reply, so a read sent after the reply sees it
+([Timing](write-order.md#timing--when-the-new-values-can-be-read)).
 
 ## How provenance is categorized
 
