@@ -357,17 +357,37 @@ model's self-check). The panel is decoded through the firmware's own tables: the
   probe × one decimal scale, truncated or rounded. The third probe may auto-range (kWh → MWh) or clamp.
   The page order found matches the manual's per-area lists (pp.37-38). That is how IR 195/196 were found
   to be the grid area's `Gen1/Gen2 Voltage` pages, while IR 13/121 (the same RAM as each other) are on no page.
-- **Settings (HR).** The tool holds Enter for 3.5 s, steps through the settings with Up (codes 01-06,
-  09-25, 30, 34-37 in this boot state; 07, 08, 26-29, 31 and 32 are not offered) and opens each with Enter.
+- **Settings (HR).** The tool holds Enter for 3.5 s, steps through the settings with Up and opens each with
+  Enter. A plain boot offers codes 01-06, 09-25, 30 and 34-37. Two harness inputs open the rest:
+  `boot(level=2)` sets the access nibble (byte `0x20005a60`, IR 22's low nibble), and the menu walk at
+  `0x0800b002` offers 26-29, 31 and 32 only when it is 2 or more. `boot(battery=1)` sets HR 0 bits 8-9 to
+  lead-acid, which adds 07 and 08 (`0x08008360`). The access byte is unpacked from a received frame
+  (`0x080202f6`), likely the DSP's (inferred), so which units show those settings isn't known.
   Each candidate register's RAM is seeded with probes (or one bit is toggled at the RAM bit the HR getter
   serves it from), and the views whose digits or words follow are recorded. Byte fields (date, time,
-  HR 152) were seeded one byte at a time, and the byte order was checked against the HR getter.
+  HR 152-157) were seeded one byte at a time, and the byte order was checked against the HR getter.
+  `settings --auto` does this for every view without a candidate list. It records every served HR byte
+  the LCD code (`0x08005800`-`0x08010200`) reads while a view is drawn, then seeds each byte with 37 and 86
+  (plus single-bit flips for packed registers) and keeps the views that change. Bytes that every view reads
+  (HR 0, HR 1, HR 17, HR 21/110, HR 170) are seeded only in the settings that own them. HR 170 non-zero
+  lights every segment (`88888888`), a panel test, and some seeds only make a digit flicker, so each hit
+  was checked by hand with real values before a row was re-rated.
+- **Information pages (home screen, area 1).** Up/Down on the home screen steps area 1 through its pages:
+  `SOFA`/`SOFB`/`SOFC` firmware version (HR 9 low and high, HR 10 low, in hex), `CLAH` + HR 1 in hex,
+  `Sn-` + the 10 serial bytes (HR 2-6, the same RAM as IR 115-119; drawer `0x0800d948`), the parallel
+  info (`SINGLE`, or `1P`/`3P` + `H`/`S` + phase + count; drawer `0x0800db92`), the date, the time
+  `hhmmss` (the only view that shows HR 14's seconds), and `STA nn` (IR 0). `tools/seg6k.py info` dumps
+  them. The parallel page reads its own bytes (`0x20006bd6`, `0x20006b34`-`0x20006b36`), and the packer at
+  `0x08013440` copies the phase and count into IR 113, so those IR 113 fields are traced one hop back.
 - **What counts.** A 6000XP row is **traced** and rated **high** when the LCD shows the register's
   RAM with the expected scale (or the expected word per enum value), and the 6000XP manual names that
   field or setting. The cell gives the area and page, or the setting and view, the probes and what was
   shown. Unit icons (V, A, kW, kWh, Hz, %) are read off the manual's figure and were not traced segment
-  by segment. Still unconfirmed: IR 5 SOH, HR 14 seconds and the HR 0 battery-type views, and every
-  setting this boot state hides.
+  by segment. Still unconfirmed: IR 5 SOH, the HR 0 battery-type views, the lead-acid capacity (setting 03
+  shows `350` whatever HR 147's RAM holds), setting 37 `PvChgFr` (its `101` follows no served byte), and
+  every on/off setting whose state is drawn as an icon rather than text (05 buzzer, 20 ECO, 21 battery share,
+  26-29). A row the LCD shows but the manual doesn't name (settings 23 and 34-37 are not in the v1.7.3 list)
+  is traced but stays **medium**, as the scale says, unless the manual's spec table names it (HR 164).
 - **The code field (area 4)** is drawn by `sub_08006294` in screen modes 0-6. It shows the fault word
   (IR 60/61) when that is non-zero, else the warning word (IR 62/63), as the number of one set bit, and it
   steps to the next set bit every 7 redraws (`tools/seg6k.py codes`). Two side effects of the emulated

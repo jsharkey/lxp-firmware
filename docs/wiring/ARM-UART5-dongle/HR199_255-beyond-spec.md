@@ -119,8 +119,8 @@ AC Couple Start SOC 0 … min(End, 101); Start PV Power 0-25.5 kW; Gen Cool Time
 | HR 226 b3 | RunWithoutGrid | Run without grid (18kPV) | bool | — | — | no | low (not in the 12000XP trace) | yes | high (LCD Advanced (p19) `Run without grid` checkbox, bit traced to `5110` bit 12 + 18kPV manual p.50 Advanced-page figure shows the same checkbox; manual text doesn't define it; Modbus PDF silent) | no | low (Modbus PDF only: served from u32 `0x200063cf` + byte `0x20006bdf` high half; 6000XP manual silent) | HMI trace | — | — | — |
 | HR 226 b4 | NPEConnectInner | N-PE connect (inner) | bool | — | — | yes | high (HMI `N-PE Connect (Inner):` + 12000XP manual p.54 / p.67; Modbus PDF silent) | no | low (stored in `0x200089e2`; no LCD field) | no | medium (6000XP manual p.47 setting 26 `Neutral-Ground Bonding`, default enable (emulated code default 0 differs); served from u32 `0x200063cf` + byte `0x20006bdf` high half; LCD untraced) | HMI trace | — | — | — |
 | HR 226 b15 | GenQuickChargeStart | Generator quick charge start | bool | — | — | no | medium (HMI `Gen Quick Charge Start:` render only; 12000XP manual silent, incl. Fig 14.24 and §16.3) | no | low (stored in `0x200089e2`; no LCD field) | no | low (Modbus PDF only: served from u32 `0x200063cf` + byte `0x20006bdf` high half; 6000XP manual silent) | firmware trace | — | — | — |
-| HR 227 | SystemChargeSOCLimit | System charge SOC limit | % | 1 | 0 | no | medium (HMI `System Charge SOC Limit:` render only; 12000XP manual silent, incl. Fig 14.22 and §16.3) | no | low (firmware only: byte `0x20008a4e`, default 101, writes 10-255; no LCD field, 18kPV manual silent) | no | low (Modbus PDF only: served from u32 `0x2000692c` bits 16-23; 6000XP manual silent) | firmware trace | — | — | — |
-| HR 228 | SystemChargeVoltLimit | System charge voltage limit | V | 0.1 | 1 | no | medium (HMI `System Charge Volt Limit:` render only; 12000XP manual silent, incl. Fig 14.22 and §16.3) | no | low (firmware only: u16 `0x20008a4c`, default 595, writes 400-595; no LCD field, 18kPV manual silent) | no | low (Modbus PDF only: served from u32 `0x2000692c` low half; 6000XP manual silent) | firmware trace | — | — | — |
+| HR 227 | SystemChargeSOCLimit | System charge SOC limit | % | 1 | 0 | no | medium (HMI `System Charge SOC Limit:` render only; 12000XP manual silent, incl. Fig 14.22 and §16.3) | no | low (firmware only: byte `0x20008a4e`, default 101, writes 10-255; no LCD field, 18kPV manual silent) | yes | medium (LCD trace: setting 36 `batChg`, second view, area 3 (battery): seeding byte `0x2000692e` (bits 16-23 of the same u32) with 37/86 shows 37/86 (%; code default 101); served from u32 `0x2000692c` bits 16-23; 6000XP manual silent (setting 36 is not in the v1.7.3 manual's list); `tools/seg6k.py`) | HMI trace | — | — | — |
+| HR 228 | SystemChargeVoltLimit | System charge voltage limit | V | 0.1 | 1 | no | medium (HMI `System Charge Volt Limit:` render only; 12000XP manual silent, incl. Fig 14.22 and §16.3) | no | low (firmware only: u16 `0x20008a4c`, default 595, writes 400-595; no LCD field, 18kPV manual silent) | yes | medium (LCD trace: setting 36 `batChg`, first view, area 3 (battery): seeding the low byte of u32 `0x2000692c` with 37/86 shows 54.9/59.8 (register × 0.1 V; code default 595 = 59.5); served from u32 `0x2000692c` low half; 6000XP manual silent (setting 36 is not in the v1.7.3 manual's list); `tools/seg6k.py`) | HMI trace | — | — | — |
 | HR 229 | (unknown) | settings word `+0x84` | — | 1 | 0 | no | low (firmware trace only; boot 360) | no | n/a (not served: reads constant 0, writes refused) | no | low (Modbus PDF only: served from u16 `0x20006430` raw; 6000XP manual silent) | firmware trace | — | — | — |
 | HR 232 | PeakShavingPower2 | Grid peak-shaving power 2 (18kPV) | kW | 0.1 | 1 | no | n/a (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Power2(kW)` + 18kPV manual p.55 "Grid Peak-Shaving Power2(kW)"; **writes need HR 179 bit 7**, then 0-255) | no | n/a (not served: constant 0 on ccaa-xx12xx) | HMI trace | — | — | — |
 | HR 234 | (unknown) | runtime word `0x2000d178` | — | 1 | 0 | no | low (firmware trace only) | no | low (served from `0x20008a52`; writes refused) | no | low (Modbus PDF only: served from u16 `0x20006bc8` raw; 6000XP manual silent) | firmware trace | — | — | — |
@@ -269,8 +269,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 > Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
 > 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
 > and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> No row here is shown on the emulated segment LCD (`tools/seg6k.py`), so each rating rests on the
-> 6000XP manual v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> Rows the emulated segment LCD shows (`tools/seg6k.py`) are listed under **LCD trace** below and rated
+> from it and the manual v1.7.3; every other rating rests on the manual and this read. The **code default** is the value an emulated boot serves with a blank config store, not
 > necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
 
 | reg | field | served from (6000XP RAM) | code default | 6000XP manual |
@@ -320,3 +320,10 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 | HR 254 | RecoveryThresholdVolt | byte `0x20006918` raw | `30` | silent |
 | HR 255 | (unknown) | byte `0x20006bdd` raw | `0` | silent |
 | other 199-252 | — | not served (constant, no RAM read) | — | silent |
+
+**LCD trace** (seeded register RAM → what the panel shows; areas are the manual's p.37 LCD areas):
+
+| reg | field | LCD trace |
+|---|---|---|
+| HR 227 | SystemChargeSOCLimit | setting 36 `batChg`, second view, area 3 (battery): seeding byte `0x2000692e` (bits 16-23 of the same u32) with 37/86 shows 37/86 (%; code default 101) |
+| HR 228 | SystemChargeVoltLimit | setting 36 `batChg`, first view, area 3 (battery): seeding the low byte of u32 `0x2000692c` with 37/86 shows 54.9/59.8 (register × 0.1 V; code default 595 = 59.5) |

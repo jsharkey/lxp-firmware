@@ -20,7 +20,7 @@ space, unrelated meaning (the "space split", [index](registers.md)).
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 113 | SetComposedPhase | Composed (output) phase in a parallel system | — (enum) | 1 | 0 | yes | very high (HMI `Set Composed Phase` 1/2/3 + 12000XP manual p.55 + Modbus PDF; its R/S/T letters are the same phases) | yes | very high (LCD `Phase` 1 `U phase`, 2 `V phase`, 3 `W phase` + 18kPV manual p.30, p.51 + Modbus PDF 1-3); Modbus writes are acknowledged and not stored in any role | no | medium (6000XP manual p.46 setting 21 parallel phase `P1`/`P2`/`P3`, default P1; code values not given; served from byte `0x200063c8` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 113 | SetComposedPhase | Composed (output) phase in a parallel system | — (enum) | 1 | 0 | yes | very high (HMI `Set Composed Phase` 1/2/3 + 12000XP manual p.55 + Modbus PDF; its R/S/T letters are the same phases) | yes | very high (LCD `Phase` 1 `U phase`, 2 `V phase`, 3 `W phase` + 18kPV manual p.30, p.51 + Modbus PDF 1-3); Modbus writes are acknowledged and not stored in any role | yes | very high (LCD trace: setting 21, `PHAS` view: with the type `3PH` (HR 112 = 3), seeding byte `0x200063c8` with 1/2/3 shows `P1`/`P2`/`P3` and 0 shows nothing (the Modbus PDF's 1 R, 2 S, 3 T, 0 unset); with `1PH` the view shows `P1` whatever the byte holds; 6000XP manual p.46 setting 21 parallel phase `P1`/`P2`/`P3`, default P1; code values not given; Modbus PDF agrees; served from byte `0x200063c8` raw; `tools/seg6k.py`) | HMI trace | — | — | — |
 
 Enum (register value → HMI text, all four rendered): `0` → `NULL`, `1` → `U phase`, `2` → `V phase`, `3` → `W phase`.
 
@@ -71,10 +71,16 @@ _No automated test exercises this register yet — a focused test is welcome._
 > Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
 > 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
 > and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> No row here is shown on the emulated segment LCD (`tools/seg6k.py`), so each rating rests on the
-> 6000XP manual v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> Rows the emulated segment LCD shows (`tools/seg6k.py`) are listed under **LCD trace** below and rated
+> from it and the manual v1.7.3; every other rating rests on the manual and this read. The **code default** is the value an emulated boot serves with a blank config store, not
 > necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
 
 | reg | field | served from (6000XP RAM) | code default | 6000XP manual |
 |---|---|---|---|---|
 | HR 113 | SetComposedPhase | byte `0x200063c8` raw | `1` | p.46 setting 21 parallel phase `P1`/`P2`/`P3`, default P1; code values not given |
+
+**LCD trace** (seeded register RAM → what the panel shows; areas are the manual's p.37 LCD areas):
+
+| reg | field | LCD trace |
+|---|---|---|
+| HR 113 | SetComposedPhase | setting 21, `PHAS` view: with the type `3PH` (HR 112 = 3), seeding byte `0x200063c8` with 1/2/3 shows `P1`/`P2`/`P3` and 0 shows nothing (the Modbus PDF's 1 R, 2 S, 3 T, 0 unset); with `1PH` the view shows `P1` whatever the byte holds |

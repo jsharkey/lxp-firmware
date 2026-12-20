@@ -40,7 +40,7 @@ serves a constant 0 for 114-118.
 | HR 115 | OVFDerateStartPoint | Over-frequency derate start | Hz | 0.01 | 2 | no | n/a (not served: reads constant 0 on ceaa-07xx) | no | medium (firmware: u16 `0x2000894c`, default 5025 = 50.25 Hz, writes 5001-5199; no LCD field; 18kPV manual silent) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 | HR 116 | PtoUserStartdischg | Grid import level to start battery discharge | W | 1 | 0 | no | n/a (not served: reads constant 0 on ceaa-07xx) | yes | very high (LCD `Discharge start power(W)` 1 W + 18kPV manual p.48 + Modbus PDF `PtoUserStartdischg`) | no | n/a (not served: constant 0 on ccaa-xx12xx) | HMI trace | — | — | — |
 | HR 118 | VbatStartDerating | Lead-acid discharge derate start voltage | V | 0.1 | 1 | no | n/a (not served: reads constant 0 on ceaa-07xx) | yes | very high (LCD Charge › Lead-acid `Start derate Volt(V)` 0.1 V + 18kPV manual p.48 + Modbus PDF; writes 400-529) | no | n/a (not served: constant 0 on ccaa-xx12xx) | HMI trace | — | — | — |
-| HR 119 | wCT_PowerOffset | CT power offset | W | 1 (int16 signed) | 0 | yes | very high (HMI `CT Power Offset` 1 W signed + 12000XP manual p.59 + Modbus PDF); range medium (HMI only) | no | medium (firmware: s16 `0x20008a3a`, default −400 W; writes accept any word; no LCD field; 18kPV manual silent) | no | low (Modbus PDF only: served from u16 `0x200063db` raw; 6000XP manual silent) | HMI trace | — | — | — |
+| HR 119 | wCT_PowerOffset | CT power offset | W | 1 (int16 signed) | 0 | yes | very high (HMI `CT Power Offset` 1 W signed + 12000XP manual p.59 + Modbus PDF); range medium (HMI only) | no | medium (firmware: s16 `0x20008a3a`, default −400 W; writes accept any word; no LCD field; 18kPV manual silent) | yes | medium (LCD trace: setting 23 `CT SET`, third view `CT nnn`: seeding u16 `0x200063db` with 200 / −100 (65436) shows `200` / `-100` (signed, 1 W, as the Modbus PDF); 1000 overflows the 3-digit field (`A00`); served from u16 `0x200063db` raw; 6000XP manual silent (setting 23 is not in the v1.7.3 manual's list); `tools/seg6k.py`) | HMI trace | — | — | — |
 
 ### Per-source detail
 
@@ -113,8 +113,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 > Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
 > 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
 > and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> No row here is shown on the emulated segment LCD (`tools/seg6k.py`), so each rating rests on the
-> 6000XP manual v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> Rows the emulated segment LCD shows (`tools/seg6k.py`) are listed under **LCD trace** below and rated
+> from it and the manual v1.7.3; every other rating rests on the manual and this read. The **code default** is the value an emulated boot serves with a blank config store, not
 > necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
 
 | reg | field | served from (6000XP RAM) | code default | 6000XP manual |
@@ -124,3 +124,9 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 | HR 116 | PtoUserStartdischg | not served (constant, no RAM read) | `0` | silent |
 | HR 118 | VbatStartDerating | not served (constant, no RAM read) | `0` | silent |
 | HR 119 | wCT_PowerOffset | u16 `0x200063db` raw | `20` | silent |
+
+**LCD trace** (seeded register RAM → what the panel shows; areas are the manual's p.37 LCD areas):
+
+| reg | field | LCD trace |
+|---|---|---|
+| HR 119 | wCT_PowerOffset | setting 23 `CT SET`, third view `CT nnn`: seeding u16 `0x200063db` with 200 / −100 (65436) shows `200` / `-100` (signed, 1 W, as the Modbus PDF); 1000 overflows the 3-digit field (`A00`) |
