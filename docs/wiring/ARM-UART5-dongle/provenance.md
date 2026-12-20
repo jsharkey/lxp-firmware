@@ -382,12 +382,42 @@ model's self-check). The panel is decoded through the firmware's own tables: the
 - **What counts.** A 6000XP row is **traced** and rated **high** when the LCD shows the register's
   RAM with the expected scale (or the expected word per enum value), and the 6000XP manual names that
   field or setting. The cell gives the area and page, or the setting and view, the probes and what was
-  shown. Unit icons (V, A, kW, kWh, Hz, %) are read off the manual's figure and were not traced segment
-  by segment. Still unconfirmed: IR 5 SOH, the HR 0 battery-type views, the lead-acid capacity (setting 03
-  shows `350` whatever HR 147's RAM holds), setting 37 `PvChgFr` (its `101` follows no served byte), and
-  every on/off setting whose state is drawn as an icon rather than text (05 buzzer, 20 ECO, 21 battery share,
-  26-29). A row the LCD shows but the manual doesn't name (settings 23 and 34-37 are not in the v1.7.3 list)
+  shown. Still unconfirmed: IR 5 SOH, the lead-acid capacity (setting 03 shows `350` whatever HR 147's
+  RAM holds), setting 37 `PvChgFr` (its `101` follows no served byte), and the on/off settings 19, 20, 21
+  and 26-29: flipping their HR bits changes neither text nor icons in their views or on the home screen
+  in this boot state, and Up/Down in their edit views changes nothing either. A row the LCD shows but the manual doesn't name (settings 23 and 34-37 are not in the v1.7.3 list)
   is traced but stays **medium**, as the scale says, unless the manual's spec table names it (HR 164).
+- **Icons** (`tools/seg6k.py icons`). Every lit bit that isn't a digit or decimal-point segment is an
+  icon, written `byte.mask` (e.g. `4.80`). The glass layout isn't known, so an icon is named only by what
+  lights it, and the manual's figure supplies the label when the code leaves one choice. Two methods:
+  - **Unit icons:** one drawer, `sub_0800582e(area, unit, index, value)`, draws the PV, UPS, grid and
+    load areas' digits and their unit icons. `icons units` calls it directly. Its unit codes:
+    | unit | value shown as | used for (call sites `0x08006bc4`-`0x0800c9fa`) |
+    |---|---|---|
+    | 0 | a whole number | voltages |
+    | 1 | x0.1 | frequencies |
+    | 2 | /1000, 2 decimals | powers (kW) |
+    | 3 / 4 | x0.1 | daily / total energy, each with its own label icon |
+
+    Each area lights its own icon per unit, the same one whichever register it shows, so a traced
+    register's unit agrees with the icon its page lights. From 10000 (1000.0 kWh) up, the energy units
+    swap the kWh-like icon pair for another icon and show value/10000 with 2 decimals (MWh-like; the sweep
+    sees it on IR 28/29/37/40-43). Index 1/2 lights the PV1/PV2 icon (8.04/8.02).
+  - **Flag sweep** (`icons`): every register-served byte the home screen's LCD code reads gets each
+    single-bit flip, plus 0x00 and 0xff. The icon set of each of 8 pages is then compared with the
+    unseeded run on the same page, so the time-animated flow arrows cancel out. It found:
+    - HR 0 bits 8-9: battery icons 3.80/4.80, or `no` (row high).
+    - HR 1 bit 3: the UPS area's split-phase sources (row medium).
+    - HR 1 bit 15: icon 23.01, unnamed.
+    - HR 110 bit 7: icon 26.08, the one setting 05 draws (row high).
+    - IR 77 bit 0: icon 34.04/34.08 (row high).
+    - IR 5 low byte: the battery bars (more than 0, at least 32, 64 and 128 light 1, 2, 4 and 5 segments).
+    - IR 0 at 4 or more: icons 0.80 and 2.20, beside the Fault (2.80) / Warning (1.80) faces that IR 60/61
+      and IR 62/63 light (code `0x080064d2`).
+    - IR 97: icon 10.80 on its own page.
+    - HR 17 bit 0: icon 25.02 (HR 17 has no row).
+    - The `0x200071a8` flag word served as IR 125/126: many icons; it is the board-variant and feature
+      word, not the generator energy the Modbus PDF names.
 - **The code field (area 4)** is drawn by `sub_08006294` in screen modes 0-6. It shows the fault word
   (IR 60/61) when that is non-zero, else the warning word (IR 62/63), as the number of one set bit, and it
   steps to the next set bit every 7 redraws (`tools/seg6k.py codes`). Two side effects of the emulated
@@ -433,6 +463,14 @@ model's self-check). The panel is decoded through the firmware's own tables: the
   so does HR 63, whose 0-1000 in steps of 10 doesn't match the Modbus PDF's 1-4000. The writes are
   emulated against the firmware's own checks; what the unit does with an accepted value (DSP push,
   flash) isn't covered.
+- **The same profile on the 18kPV** (`tools/write6k.py --18kpv`): the frames go to the 18kPV's write
+  handler `sub_0801c704`. It starts from `tools/trace18k.py`'s boot (model code 6, the settings
+  sanitizer) with the factory defaults loaded; `--no-defaults` keeps the blank store. A refused write
+  sets `0x20009a7d`, and the read-back is the HR serializer `sub_0803ab14`. Run over HR 0-255, it agrees
+  with the ladder results already in the 18kPV cells. The window rule above lifted three 18kPV rows from
+  low to medium: HR 121 (0-80 %), HR 228 (40.0-59.5 V) and HR 135 (at most HR 134). It also corrected
+  HR 133 (each byte 1-200) and added the HR 0 pair refusals. Most remaining 18kPV low rows are flag bits
+  that accept any word, so writes can't lift them.
 
 **Settings 16 and 23** are missing from the v1.7.3 manual (the list skips from 15 to 17 and from 22 to 24).
 LCD area 9 (p.38) says the panel shows AC Charge, Charge First and Force Discharge settings, but no

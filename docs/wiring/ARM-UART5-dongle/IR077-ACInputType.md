@@ -46,7 +46,7 @@ through USART2 (the bits above name the frame fields to feed).
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| IR 77 bit 0 | ACInputType | AC input source (0 = Grid, 1 = Generator) | enum | 1 | 0 | yes | high (HMI overview pylon/generator icon, rendered + 12000XP manual p.44 + Modbus PDF encoding) | no | medium (LCD home-page grid/generator icon VP `5031` from the same byte; 18kPV manual figure p.30 shows only the grid state). Was low | no | medium (6000XP manual p.39 figures: the LCD shows `GRIDA` (utility) or `GRIDB` (generator) as the AC input; bit meaning from the Modbus PDF; served from u16 `0x20006b3a` raw; LCD untraced) | HMI trace | yes (area 6, pylon / generator icon) | yes (pylon / generator icon, VP `5031`) | yes (manual only, untraced: p.38 LCD area 8 (grid/generator cycle), GRIDA/GRIDB p.39, AC input icon) |
+| IR 77 bit 0 | ACInputType | AC input source (0 = Grid, 1 = Generator) | enum | 1 | 0 | yes | high (HMI overview pylon/generator icon, rendered + 12000XP manual p.44 + Modbus PDF encoding) | no | medium (LCD home-page grid/generator icon VP `5031` from the same byte; 18kPV manual figure p.30 shows only the grid state). Was low | yes | high (LCD trace: grid area (area 8): bit 0 set lights icon 34.08, clear lights icon 34.04 (code `0x08006d7c`; seeding `0x20006b3a` from the boot value 0x20 to 0x21 swaps the two); 6000XP manual p.39 figures: the LCD shows `GRIDA` (utility) or `GRIDB` (generator) as the AC input; bit meaning from the Modbus PDF. Which icon is which label is not shown (the glass layout is unknown), so not very high; served from u16 `0x20006b3a` raw; `tools/seg6k.py icons`) | HMI trace | yes (area 6, pylon / generator icon) | yes (pylon / generator icon, VP `5031`) | yes (area 8: icon 34.04 / 34.08, traced; GRIDA/GRIDB p.39) |
 | IR 77 bit 1 | — | AC-couple power present (bit 2 ∧ IR 153 ≠ 0) | bool | — | — | no | medium | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | no | low (Modbus PDF only: served from u16 `0x20006b3a` raw; 6000XP manual silent) | firmware trace | no | yes (AC-couple block arrow VP `50AA`, from the same bit of `0x200098e1`) | no |
 | IR 77 bit 2 | — | AC Couple active (HR 179 b11 ∧ controller engaged); gates the home-screen AC-couple block | bool | — | — | yes | high (HMI AC-couple block, rendered + 12000XP manual p.43) | yes | high (on the 18kPV it mirrors HR 179 b11 **AC couple enable**, not the engaged state: LCD home-page AC-couple icon VP `505A` from the same bit, proven by seeding + 18kPV manual p.50 figure `AC couple` checkbox and p.29 AC-coupling text, as for HR 179 b11; Modbus PDF has no row). Was low | no | low (Modbus PDF only: served from u16 `0x20006b3a` raw; 6000XP manual silent) | HMI trace | yes (shows the AC-couple block) | yes (AC-couple block icon VP `505A`, icon 382, from the same setting bit `0x200089b7` bit 3) | no |
 | IR 77 bit 3 | — | Smart-load power present (bit 4 ∧ IR 232 ≠ 0) | bool | — | — | no | low (dynamic firmware trace; no document) | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | no | low (Modbus PDF only: served from u16 `0x20006b3a` raw; 6000XP manual silent) | firmware trace | no | no | no |
@@ -134,8 +134,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 > Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
 > 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
 > and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> No row here is shown on the emulated segment LCD (`tools/seg6k.py`), so each rating rests on the
-> 6000XP manual v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> Only bit 0 is shown on the emulated segment LCD (`tools/seg6k.py`, **LCD trace** below); every other
+> rating rests on the 6000XP manual v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
 > necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
 
 | reg | field | served from (6000XP RAM) | code default | 6000XP manual |
@@ -147,3 +147,9 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 | IR 77 bit 4 | — | u16 `0x20006b3a` raw | — | silent |
 | IR 77 bit 5 | — | u16 `0x20006b3a` raw | — | silent |
 | IR 77 bits 6-15 | — | u16 `0x20006b3a` raw | — | silent |
+
+**LCD trace** (seeded register RAM → what the panel shows):
+
+| reg | field | LCD trace |
+|---|---|---|
+| IR 77 bit 0 | ACInputType | grid area: icon 34.08 while set, 34.04 while clear (code `0x08006d7c`); bit 2 adds a page to the grid area's cycle (9 → 10, code `0x08006d34`), not traced further |

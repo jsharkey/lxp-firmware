@@ -20,6 +20,8 @@ Usage:
   python3 tools/write6k.py 101 --value=125   # one write, with its stores
   python3 tools/write6k.py 105 --after=125=5 # profile HR 105 after HR 125 = 5 was written
   python3 tools/write6k.py 0 --field=8:2     # HR 0 bits 8-9 alone, the other bits at their boot value
+  python3 tools/write6k.py 0 256 --18kpv     # the same on the 18kPV image (FAAB-1Bxx, write handler
+                                             # sub_0801c704, booted as tools/trace18k.py does)
 """
 import os, sys, struct
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -147,6 +149,51 @@ class Writer:
         return out
 
 
+class Writer18k(Writer):
+    """The same profile on the 18kPV image (FAAB-1Bxx, `--18kpv`): func-06 frames go to its write
+    handler sub_0801c704 from tools/trace18k.py's booted state (model code 6 = 12.0 kW, then the
+    firmware's own settings sanitizer), with the factory defaults loaded (an HR 11 = 2 write;
+    `--no-defaults` keeps the blank store). A refused write sets the exception flag 0x20009a7d; the
+    read-back is the HR bank serializer sub_0803ab14 run after the write."""
+
+    def __init__(self):
+        import trace18k as T
+        T.IMG = os.environ.get("LXP_18KPV_IMAGE") or os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                                   "..", "reference", "FAAB-1Bxx_20240528_App.bin")
+        self.T, self.t = T, T.Tracer(defaults="--no-defaults" not in sys.argv)
+        self.sim = self.t.sim
+        self.snap = self.t.snap
+
+    def read(self, reg):
+        T, s = self.T, self.sim
+        s.call(T.SERIALIZER["hr"], (0, T.BANK, 0))
+        b = s.rbytes(T.BANK + 2 * reg, 2)
+        return b[0] | b[1] << 8
+
+    def write(self, reg, val, stores=False):
+        T, s = self.T, self.sim
+        s.restore(self.snap)
+        fr = 0x20000200
+        s.wbytes(fr, bytes([1, 6]) + b"0123456789" + struct.pack("<HH", reg, val) + b"\0\0")
+        W = {}
+        def on_w(uc, acc, addr, size, value, ud):
+            W[addr] = (size, value & ((1 << (8 * size)) - 1))
+        h = s.uc.hook_add(UC_HOOK_MEM_WRITE, on_w)
+        try:
+            s.call(T.MB_WRITE, (fr, 0))
+            err = None
+        except Exception as e:                       # noqa: BLE001 - a crash is a result too
+            err = str(e)[:80]
+        finally:
+            s.uc.hook_del(h)
+        exc = 3 if W.get(T.EXC_FLAG, (1, 0))[1] == 1 else None
+        out = {"value": val, "exception": exc, "error": err,
+               "readback": None if exc is not None or err else self.read(reg)}
+        if stores:
+            out["stores"] = {a: v for a, v in W.items() if T.SETTINGS[0] <= a < T.SETTINGS[1]}
+        return out
+
+
 def ranges(vals):
     iv = []
     for v in vals:
@@ -242,7 +289,7 @@ def main():
 
 
 def _writer(after):
-    w = Writer()
+    w = Writer18k() if "--18kpv" in sys.argv else Writer()
     for r, v in after:
         res = w.write(r, v)
         if res["exception"] is not None or res["error"]:

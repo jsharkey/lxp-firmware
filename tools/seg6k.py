@@ -42,6 +42,12 @@ Usage:
         # panel reads, seed each byte, and report what the panel then shows
   python3 tools/seg6k.py info [pages]
         # the home screen's area-1 information pages (Up), each with its phases
+  python3 tools/seg6k.py icons units
+        # call the area/unit drawer (sub_0800582e) for every area, unit and index and
+        # print the icon bits it lights, below and from 10000
+  python3 tools/seg6k.py icons [--jobs=N]
+        # flip each bit of every register-served byte the home screen reads and report
+        # the icon bits that turn on or off, per page
   python3 tools/seg6k.py codes [--jobs=N]
         # seed each bit of the fault and warning words and read the 2-digit code field
   python3 tools/seg6k.py trace ir 0 256 [--jobs=N]
@@ -665,6 +671,117 @@ def codes_main(jobs):
             print("%s,%d,%s,%d" % ("fault" if w == FAULT_WORD else "warning", b, c.strip(), m))
 
 
+# ---- icons (non-digit segments) ------------------------------------------------------
+# decode() lists every lit bit that is not a digit or decimal-point segment as (byte, mask),
+# written `byte.mask` (e.g. 4.80). The glass layout is not known, so an icon is named only
+# by what lights it. Two tools:
+#   * units: sub_0800582e(area, unit, index, value) draws a 3-digit area and its unit icons
+#     (areas 1 pv, 2 ups, 3 grid, 4 load; unit 0 whole number, 1 x0.1, 2 /1000 with 2
+#     decimals, 3 and 4 x0.1 with a label icon each, both switching to another icon and
+#     /10000 from 10000 up; index 1/2 lights the PV1/PV2 icon). `icons units` calls it
+#     directly and prints the bits per (area, unit, index), below and above 10000.
+#   * sweep: every register-served RAM byte the home screen's LCD code reads (as `settings
+#     --auto` finds them) gets each single-bit flip plus 0x00 and 0xff, and the icon set of
+#     each of 8 pages is compared with the unseeded run (same page, so the time-animated
+#     flow icons cancel out).
+UNIT_DRAWER = 0x0800582e
+UNIT_AREAS = {1: "pv", 2: "ups", 3: "grid", 4: "load"}
+
+
+def _call_sim():
+    """A short-boot sim for direct calls, holding the RAM of a full boot (tools/write6k.py)."""
+    os.environ["LXP_FACTORY_IMAGE"] = IMG
+    import reg_ram_trace as rrt
+    ram = bytes(Seg6k().boot().sim.uc.mem_read(0x20000000, 0xe000))
+    s = rrt.boot()
+    s.uc.mem_write(0x20000000, ram)
+    return s
+
+
+def icons_units_main():
+    s = _call_sim()
+    snap = s.snapshot()
+    print("area,unit,index,icons_below_10000,shown_50,icons_from_10000,shown_20000")
+    for area, name in UNIT_AREAS.items():
+        for unit in range(6):
+            for idx in (0, 1, 2):
+                row = []
+                for val in (50, 20000):
+                    s.restore(snap)
+                    s.uc.mem_write(SHADOW, bytes(NBYTES))
+                    s.call(UNIT_DRAWER, (area, unit, idx, val))
+                    ar, ic = decode(bytes(s.uc.mem_read(SHADOW, NBYTES)))
+                    row += [" ".join("%d.%02x" % x for x in ic), ar[name].strip()]
+                print("%s,%d,%d,%s" % (name, unit, idx, ",".join(row)))
+
+
+def _home_reads():
+    """Register-served RAM bytes the LCD code reads over 10 home pages: {addr: (hr, ir)}."""
+    hr, ir = {}, {}
+    for space, d in (("hr", hr), ("ir", ir)):
+        for reg, reads in _reg_ram(space, 0, 256).items():
+            for a, sz in reads:
+                for k in range(sz):
+                    d.setdefault(a + k, []).append(reg)
+    from unicorn.arm_const import UC_ARM_REG_PC
+    allb = set(hr) | set(ir)
+    seen = set()
+
+    def hk(uc, acc, addr, size, value, ud):
+        if LCD_CODE[0] <= uc.reg_read(UC_ARM_REG_PC) < LCD_CODE[1]:
+            seen.update(a for a in range(addr, addr + size) if a in allb)
+    h = Seg6k().boot()
+    h.sim.uc.hook_add(UC_HOOK_MEM_READ, hk, begin=min(allb), end=max(allb))
+    h.cycle(10)
+    skip = NOISE | set(range(FAULT_WORD, FAULT_WORD + 4))      # fault word: held at 0 below
+    return {a: (hr.get(a, []), ir.get(a, [])) for a in sorted(seen - skip)}
+
+
+ICON_PAGES = 8
+
+
+def _icon_init():
+    global _IH, _ISNAP, _IBASE
+    _IH = Seg6k().boot()
+    _IH.seed[FAULT_WORD] = (4, 0)
+    _IH._run(200 * TICK)
+    _ISNAP = _IH.snapshot()
+    _IBASE = [set(ic) for _a, ic in _IH.cycle(ICON_PAGES)]
+
+
+def _icon_one(a):
+    h = _IH
+    h.restore(_ISNAP)
+    x0 = h.sim.uc.mem_read(a, 1)[0]
+    out = []
+    for v in sorted({x0 ^ (1 << b) for b in range(8)} | {0, 0xFF} - {x0}):
+        h.restore(_ISNAP)
+        h.seed = {FAULT_WORD: (4, 0), a: (1, v)}
+        try:
+            frames = h.cycle(ICON_PAGES)
+        except Exception as e:                    # a seed can drive the firmware off the map
+            out.append((v, None, type(e).__name__, ""))
+            continue
+        for pg, (_ar, ic) in enumerate(frames):
+            on, off = sorted(set(ic) - _IBASE[pg]), sorted(_IBASE[pg] - set(ic))
+            if on or off:
+                out.append((v, pg, " ".join("%d.%02x" % x for x in on), " ".join("%d.%02x" % x for x in off)))
+    h.seed = {FAULT_WORD: (4, 0)}
+    return a, x0, out
+
+
+def icons_sweep_main(jobs):
+    reads = _home_reads()
+    from multiprocessing import Pool
+    print("ram,hr,ir,ram_before,seeded,page,icons_on,icons_off")
+    with Pool(jobs, _icon_init) as pool:
+        for a, x0, out in pool.imap_unordered(_icon_one, list(reads)):
+            hr, ir = reads[a]
+            for v, pg, on, off in out:
+                print("0x%08x,%s,%s,%d,%d,%s,%s,%s" % (a, "/".join(map(str, hr)), "/".join(map(str, ir)), x0, v,
+                                                      "" if pg is None else pg, on, off), flush=True)
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     if args and args[0] == "info":
@@ -674,6 +791,12 @@ def main():
         jobs = int(next((a.split("=")[1] for a in sys.argv if a.startswith("--jobs=")), "4"))
         only = next((a.split("=")[1].split(",") for a in sys.argv if a.startswith("--only=")), None)
         settings_auto_main(jobs, "leadacid" if "--lead-acid" in sys.argv else "lithium", only)
+        return
+    if args and args[0] == "icons":
+        if len(args) > 1 and args[1] == "units":
+            icons_units_main()
+        else:
+            icons_sweep_main(int(next((a.split("=")[1] for a in sys.argv if a.startswith("--jobs=")), "4")))
         return
     if args and args[0] == "codes":
         codes_main(int(next((a.split("=")[1] for a in sys.argv if a.startswith("--jobs=")), "4")))
