@@ -14,6 +14,11 @@ shows the field: "yes (...)" or "no" for an input register, "—" for a holding 
 field, sorted IR then HR by register, each linked back to the file that owns it.
 It is the hand-off for downstream register maps (e.g. the lxp-esphome TSVs).
 
+Three more columns, "12000XP / 18kPV / 6000XP write tranche", come from the
+per-register table of write-order.md (the order a holding-register writer must
+follow; "—" = not writable, and for every IR field). They are merged by register
+number, so every field of a register gets that register's tranche.
+
     python3 tools/dongle_fields.py            # regenerate fields.md
     python3 tools/dongle_fields.py --check    # fail if fields.md is stale or a
                                               # Summary row is malformed
@@ -26,6 +31,7 @@ import sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 DIR = os.path.join(ROOT, "docs", "wiring", "ARM-UART5-dongle")
 OUT = os.path.join(DIR, "fields.md")
+ORDER = os.path.join(DIR, "write-order.md")
 COLS = ["reg", "field", "name", "unit", "scale", "decimals",
         "12000xp traced", "12000xp confidence", "18kpv traced", "18kpv confidence",
         "6000xp traced", "6000xp confidence",
@@ -34,6 +40,7 @@ HEADER = ["reg", "field", "name", "unit", "scale", "decimals",
           "12000XP traced", "12000XP confidence", "18kPV traced", "18kPV confidence",
           "6000XP traced", "6000XP confidence",
           "metadata source", "12000XP home", "18kPV home", "6000XP home"]
+TRANCHE_HEADER = ["12000XP write tranche", "18kPV write tranche", "6000XP write tranche"]
 HOME = ("yes", "no", "—")
 
 
@@ -84,7 +91,43 @@ def collect():
     return rows, errors
 
 
-def render(rows):
+def tranches():
+    """HR number -> (12000XP, 18kPV, 6000XP) tranche, from write-order.md's per-register table."""
+    out, errors = {}, []
+    text = open(ORDER, encoding="utf-8").read() if os.path.exists(ORDER) else ""
+    m = re.search(r"## Per-register tranche table\n(.*?)(?=\n## |\Z)", text, re.S)
+    if not m:
+        return out, ["write-order.md: no '## Per-register tranche table'"]
+    for l in m.group(1).splitlines():
+        cells = split_row(l) if l.startswith("| HR ") else []
+        if len(cells) == 4 and re.fullmatch(r"HR \d+", cells[0]):
+            out[int(cells[0][3:])] = tuple(cells[1:])
+        elif l.startswith("| HR "):
+            errors.append(f"write-order.md: bad tranche row: {l[:70]}")
+    if sorted(out) != list(range(256)):
+        errors.append("write-order.md: the tranche table must list HR 0-255 once each")
+    return out, errors
+
+
+def tranche_cells(reg, table):
+    """The tranche cells of one field's reg cell ("HR 110 bit 10", "HR 76-81", "IR 5")."""
+    m = re.match(r"HR (\d+)(?:-(\d+))?\b", reg)
+    if not m:
+        return ["—"] * 3
+    lo = int(m.group(1))
+    hi = int(m.group(2)) if m.group(2) else lo
+    cols = []
+    for i in range(3):
+        vals = []
+        for r in range(lo, hi + 1):
+            v = table.get(r, ("—",) * 3)[i]
+            if v not in vals:
+                vals.append(v)
+        cols.append(" / ".join(vals))
+    return cols
+
+
+def render(rows, table):
     traced = sum(1 for _, c, _ in rows if c[6].lower().startswith("yes"))
     traced18 = sum(1 for _, c, _ in rows if c[8].lower().startswith("yes"))
     assessed18 = sum(1 for _, c, _ in rows if c[8] not in ("—", "-", ""))
@@ -115,12 +158,16 @@ def render(rows):
         f"Main overview (home) page: {home} fields on the 12000XP, {home18} on the 18kPV,",
         f"{home6k} on the 6000XP (the `12000XP home` / `18kPV home` / `6000XP home` columns;",
         "the 6000XP's from its manual, LCD-traced where marked; see provenance.md).",
+        "The three `write tranche` columns give the order a holding-register writer must",
+        "follow on each model (write lower tranches first; `—` = not writable). They come",
+        "from [`write-order.md`](write-order.md), which explains the tranches and the",
+        "value-dependent order inside a tranche-4 group.",
         "",
-        "| " + " | ".join(HEADER) + " | file |",
-        "|" + "---|" * (len(COLS) + 1),
+        "| " + " | ".join(HEADER + TRANCHE_HEADER) + " | file |",
+        "|" + "---|" * (len(COLS) + len(TRANCHE_HEADER) + 1),
     ]
     for _, c, f in rows:
-        out.append("| " + " | ".join(c) + f" | [{f[:-3]}]({f}) |")
+        out.append("| " + " | ".join(c + tranche_cells(c[0], table)) + f" | [{f[:-3]}]({f}) |")
     return "\n".join(out) + "\n"
 
 
@@ -129,9 +176,11 @@ def main():
         print(__doc__)
         sys.exit(0)
     rows, errors = collect()
+    table, terr = tranches()
+    errors += terr
     for e in errors:
         print("error:", e, file=sys.stderr)
-    text = render(rows)
+    text = render(rows, table)
     if "--check" in sys.argv:
         cur = open(OUT, encoding="utf-8").read() if os.path.exists(OUT) else ""
         if cur != text:

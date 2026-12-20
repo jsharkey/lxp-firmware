@@ -723,3 +723,34 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   slot-active mask on bit 7, which the factory ignores. Not yet run against our image; decide
   whether to drop the gate for parity.
 - **Status:** confirmed on the factory (dynamic + static); ours unverified.
+
+## Q27 — cross-register HR write rules: one-sided checks, silent rewrites, a region lock
+
+- **Area:** dongle HR writes on all three images
+  ([`write-order.md`](wiring/ARM-UART5-dongle/write-order.md), found with `tools/hr_write_order.py`)
+- **Observed** (emulated write handlers):
+  1. **One-sided checks (18kPV).** HR 207/218 must be ≥ HR 105 + 1, HR 208/219 ≥ HR 169 + 1,
+     HR 221 ≥ HR 220 + 1, HR 223 ≥ HR 222 + 20 and HR 118 ≤ HR 99 − 21, but only the dependant's
+     own write checks it. A later write of the reference that breaks the rule is accepted, so the
+     stored pair can end up inconsistent. The 12000XP and 6000XP check each of their pairs from
+     both sides.
+  2. **Silent rewrites.** 18kPV: setting HR 110 bit 1 (Zero export) clears HR 21 bit 15 and
+     zeroes HR 103 (export power); setting HR 110 bit 2 (Micro-grid) overwrites all eight grid
+     frequency limits with 45.00 / 65.00 Hz; HR 179 bit 11 sets HR 110 bit 9; clearing HR 241
+     bit 0 clears HR 110 bit 10. 12000XP: setting HR 226 bit 2 (Grid CT connection) zeroes HR 119.
+     The write is acknowledged normally, with no hint that other registers changed.
+  3. **Region lock (12000XP, 6000XP).** With HR 0 bits 0-4 (the grid-default selector) = 1,
+     setting HR 110 bit 10 (Hybrid mode), HR 179 bit 0 (CT direction reversed) or HR 226 bit 2
+     (Grid CT connection) is refused with exception 3. A real 12000XP reads HR 0 = `0x1ac1`
+     (selector 1), so a unit would refuse them.
+- **Expected:** the Modbus PDF gives each register its own fixed range and says nothing of
+  cross-register rules or side-effects.
+- **Evidence:** `tools/hr_write_order.py` (`scan`, then `seq` / `bits` / `bitfx` confirmations)
+  on `ceaa-07xx_vE_260214.bin`, `FAAB-1Bxx_20240528_App.bin` and `ccaa-xx12xx_comm_250806.bin`;
+  handlers `sub_0801f438`/`sub_0801f596`, `sub_0801c704`, `sub_08036524`.
+- **Our firmware:** `settings_validate()` is stateless (e.g. HR 105's floor is a fixed 11 in
+  place of `max(10, HR 125)`), so it implements none of these. To decide: replicate the two-sided
+  rules for parity; for item 1, checking both sides is the obvious fix; items 2 and 3 need a
+  decision each (item 3 may be a deliberate regional restriction).
+- **Status:** confirmed in emulation on all three images; not seen on a unit.
+

@@ -1,5 +1,7 @@
 # HR 0-1 — model code (battery type, power rating, AFCI poll) — not in the Modbus PDF
 
+> **Write order:** the cross-register write rules for these registers (bounds that follow another register, gates, and writes that rewrite other registers) are in [`write-order.md`](write-order.md), which wins where a fixed `writes a-b` range here is really one instance of such a rule. Each register's tranche is also a column of [`fields.md`](fields.md).
+
 > **Dongle Modbus**, holding registers (func `0x03`/`0x06`). Authoritative. See the [index](registers.md).
 
 | reg | name (ours) | range | notes |
