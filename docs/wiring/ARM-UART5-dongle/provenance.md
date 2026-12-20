@@ -365,13 +365,20 @@ model's self-check). The panel is decoded through the firmware's own tables: the
   RAM with the expected scale (or the expected word per enum value), and the 6000XP manual names that
   field or setting. The cell gives the area and page, or the setting and view, the probes and what was
   shown. Unit icons (V, A, kW, kWh, Hz, %) are read off the manual's figure and were not traced segment
-  by segment. Still unconfirmed: the warning code field (IR 62/63 stays medium: single-bit seeds leave
-  the boot warning `06` shown); IR 5 SOH, HR 14 seconds and the HR 0 battery-type views; and every
+  by segment. Still unconfirmed: IR 5 SOH, HR 14 seconds and the HR 0 battery-type views, and every
   setting this boot state hides.
+- **The code field (area 4)** is drawn by `sub_08006294` in screen modes 0-6. It shows the fault word
+  (IR 60/61) when that is non-zero, else the warning word (IR 62/63), as the number of one set bit, and it
+  steps to the next set bit every 7 redraws (`tools/seg6k.py codes`). Two side effects of the emulated
+  boot matter here. It raises warning bit 6, the manual's W06 `RSD Active`, which is why `06` shows.
+  A few seconds later it raises fault bit 0, which takes over the field, so warnings are read with the
+  fault word held at 0. Each of the 64 bits shows its own number, with one exception: warning bit 27
+  (W27 `Battery open`) with a battery type set makes `sub_08014520` raise flag bit 29 of `0x200071a8`.
+  `sub_08007304` then opens setting 17 `Battery Wakeup` (screen mode 79), so the field shows `17`.
 - **very high** where the Modbus PDF's name, scale and (for enums) values also agree, as on the other
   models. Rows stay **high** where the LCD and manual leave a part to the Modbus PDF alone: the power
   direction of IR 10/11 and IR 26/27 (each pair feeds one page, each with its own flow icon), the IR 0
-  state texts (the LCD shows only the hex number), and the IR 60/61 fault bit names. IR 195/196 are high
+  state texts (the LCD shows only the hex number), and the IR 60-63 fault and warning bit names. IR 195/196 are high
   but not marked traced: the Modbus PDF leaves them unnamed, so the shared name/unit/scale cells are `—`.
 
 **How the untraced 6000XP rows are rated** (the scale above, with the manual as the only rating signal):

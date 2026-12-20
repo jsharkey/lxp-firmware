@@ -37,6 +37,8 @@ Usage:
   python3 tools/seg6k.py settings [--jobs=N]
         # enter the settings menu with the keys, walk every reachable setting, seed each
         # candidate holding register (SETTING_CANDIDATES) and report which views follow it
+  python3 tools/seg6k.py codes [--jobs=N]
+        # seed each bit of the fault and warning words and read the 2-digit code field
   python3 tools/seg6k.py trace ir 0 256 [--jobs=N]
         # per register: seed it (three probes), cycle the pages, report every area whose
         # digits follow the seed, with the page, the digits and the transform
@@ -502,8 +504,47 @@ def settings_main(jobs):
     print("# not reachable by Up in this boot state:", " ".join(unreach), file=sys.stderr)
 
 
+# ---- the code field (manual LCD area 4) ------------------------------------------------
+# sub_08006294 (screen modes 0-6) draws the fault word IR 60/61 (u32 0x20006bcc) when it is
+# non-zero, else the warning word IR 62/63 (u32 0x20006bd0): the shown code is the bit
+# number. sub_08005804(word, from) finds the next set bit, and the field steps to it every
+# 7 redraws, so several set bits cycle. The emulated boot raises warning bit 6 (manual
+# W06 `RSD Active`). A few seconds later it also raises fault bit 0, which takes the field
+# over, so `codes` holds the fault word at 0 while it reads the warnings.
+FAULT_WORD, WARN_WORD = 0x20006bcc, 0x20006bd0
+
+
+def _codes_worker(args):
+    word, bits = args
+    h = Seg6k().boot()
+    snap = h.snapshot()
+    out = []
+    for b in bits:
+        h.restore(snap)
+        h.seed = {word: (4, 1 << b)}
+        if word == WARN_WORD:
+            h.seed[FAULT_WORD] = (4, 0)
+        shown = [h.settle(n=1)[0]["code"] for _ in range(8)]   # > 7 redraws: past the old code
+        out.append((b, shown[-1], h.sim.uc.mem_read(0x2000746e, 1)[0]))
+    return word, out
+
+
+def codes_main(jobs):
+    from multiprocessing import Pool
+    work = [(w, list(range(i, 32, jobs))) for w in (FAULT_WORD, WARN_WORD) for i in range(jobs)]
+    with Pool(jobs) as pool:
+        parts = pool.map(_codes_worker, work)
+    print("word,bit,code_shown,screen_mode")
+    for w, out in sorted(parts):
+        for b, c, m in sorted(out):
+            print("%s,%d,%s,%d" % ("fault" if w == FAULT_WORD else "warning", b, c.strip(), m))
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if args and args[0] == "codes":
+        codes_main(int(next((a.split("=")[1] for a in sys.argv if a.startswith("--jobs=")), "4")))
+        return
     if not args or args[0] == "show":
         pages = int(args[1]) if len(args) > 1 else 10
         h = Seg6k().boot()
