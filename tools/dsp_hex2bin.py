@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""
+Convert a TI C2000 DSP Intel-HEX image (the CEAA-xx09 layout) to a flat
+little-endian 16-bit-word binary for Ghidra / disassembly (docs/52 appendix).
+
+Layout this handles (seen in CEAA-xx09_vE_260113.hex):
+  * extended-linear-address records 0x0008 / 0x0009 / 0x000A give the high
+    word of a *word* address;
+  * data records come in runs of at most 24 records of 0x20 bytes. Inside a run
+    the record address advances by 0x20 per record, but each record holds only
+    0x10 words, so the word address is  run_start + (addr - run_start) / 2;
+  * a new run starts on an ELA record, on an address that is not last + 0x20,
+    or after 24 records (a run can continue "contiguously" into the next one);
+  * each 16-bit word is stored high byte first.
+
+The older CEAA-xx07 recipe in docs/07 (hex2bin --base) does NOT fit this layout:
+on xx09 it leaves holes (e.g. the tag-record builder at word 0x92110).
+
+Output: words from --base (default 0x80000) to the highest word seen, gaps
+filled with 0xFFFF, written little-endian (what Ghidra's BinaryLoader expects
+for TMS320C28x:LE:32). The image stays private: write it outside the repo or
+under reference/ (gitignored).
+
+Usage: python3 tools/dsp_hex2bin.py IN.hex OUT.bin [--base 0x80000]
+"""
+import argparse
+import struct
+
+
+def convert(path, base=0x80000):
+    mem = {}
+    ela = 0
+    run_start = None
+    last = None
+    count = 0
+    with open(path) as fh:
+        for line in fh:
+            line = line.strip()
+            if not line.startswith(":"):
+                continue
+            n = int(line[1:3], 16)
+            addr = int(line[3:7], 16)
+            rtype = int(line[7:9], 16)
+            data = bytes.fromhex(line[9:9 + 2 * n])
+            if rtype == 4:
+                ela = int(line[9:13], 16)
+                run_start = None
+                continue
+            if rtype != 0:
+                continue
+            full = (ela << 16) | addr
+            if run_start is None or full != last + 0x20 or count == 24:
+                run_start, count = full, 0
+            word = run_start + (full - run_start) // 2
+            for i in range(0, n - 1, 2):
+                mem[word + i // 2] = (data[i] << 8) | data[i + 1]
+            last = full
+            count += 1
+    hi = max(mem) + 1
+    words = [mem.get(a, 0xFFFF) for a in range(base, hi)]
+    return words, len(mem)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
+    ap.add_argument("hex")
+    ap.add_argument("out")
+    ap.add_argument("--base", type=lambda s: int(s, 0), default=0x80000)
+    a = ap.parse_args()
+    words, filled = convert(a.hex, a.base)
+    with open(a.out, "wb") as fh:
+        fh.write(struct.pack("<%dH" % len(words), *words))
+    print("words 0x%x..0x%x, %d filled" % (a.base, a.base + len(words), filled))
+
+
+if __name__ == "__main__":
+    main()

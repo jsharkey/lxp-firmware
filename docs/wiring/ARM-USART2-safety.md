@@ -1,5 +1,13 @@
 # ARM USART2 ↔ redundant / "safety" CPU
 
+> ⚠️ **Contested: USART2 also transmits the DSP config (2026-12, [docs/52](../52-parallel-operation.md) §8).**
+> In the emulator, `ceaa-07xx_vE_260214.bin` sends its `0x41` config blocks (0, 2, 5, 7, 9) out of
+> **USART2** (`0x40004404`; the firmware arms TXEIE itself), and USART3 carried only the Modbus reply
+> in the same run. On the DSP side (`CEAA-xx09`), SCI-B builds exactly the `0x49`/type-1 frame parsed
+> here, tag records included. So the USART2 peer is most likely the **DSP (SCI-B)**, not a separate
+> safety CPU, and the USART3 peer is unknown. Proven: the port the factory transmits on. Inferred:
+> the far end. The xx07-era DSP findings this doc cites were not re-checked.
+
 **Authoritative** for this link. Research trail:
 [`docs/30`](../30-safety-cpu-arm-handoff.md) (ARM-side resolution — primary),
 [`docs/29`](../29-safety-cpu.md) (DSP/safety-CPU side),

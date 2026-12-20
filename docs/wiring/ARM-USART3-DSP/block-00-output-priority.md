@@ -17,12 +17,12 @@ AC-First logic gates on ([`docs/07`](../../07-dsp-ac-first-mode.md)).
 | `0x18` | 1 | u8 | `0xAD80` (low) | — |
 | `0x19` | 2 | BE16 | `0xAD83` | change-detected |
 | `0x1B` | 2 | BE16 | `0xAD84` | **AC/grid-charge flags**; **bit 3 (`0x08`) = AC-charge enable** — the bit AC-First is ANDed with (docs/07) |
-| `0x1D` | 1 | u8 | →`FUN_0009E2A6` | — |
+| `0x1D` | 1 | u8 | →`FUN_0009E2A6` | **HR 112 system type** (0/1/3); xx09 DSP `ae14`, the parallel type ([docs/52](../../52-parallel-operation.md) §5) |
 | **`0x1E`** | **1** | **u8** | **`0xADA8`** | **OUTPUT PRIORITY — `0` Battery / `1` PV / `2` AC First** |
 | `0x1F` | 2 | BE16 | →`FUN_0009C070` arg2 | grid-charge slot |
 | `0x21` | 2 | BE16 | rsv | emit, value unused |
 | `0x23` | 2 | BE16 | →`FUN_0009C070` arg1 | grid-charge slot |
-| `0x25` | 2 | BE16 | `0xAD54` | per-slot enable mask |
+| `0x25` | 2 | BE16 | `0xAD54` | ⚠️ on ceaa-07xx: the low half of the ARM's **"changed locally" mask `0x2000d8dc`** (settings-sync groups; the high half goes in block 9). xx09 DSP `add6`. See [docs/52](../../52-parallel-operation.md) §5.1. It is what the push-matrix sweep classed as "residue": it moves with every dongle write |
 | `0x27` | 1 | u8 | `0xAD96` | — |
 | `0x28` | 1 | u8 | `0xAD8D` | — |
 | `0x29` | 2 | — | rsv | skipped |
@@ -33,6 +33,10 @@ AC-First logic gates on ([`docs/07`](../../07-dsp-ac-first-mode.md)).
 Payload ends at `0x2F` (CRC/padding follows per the frame length).
 
 ## The AC-First selector — the field the user asked about
+
+> ⚠️ **xx09 DSP:** on `CEAA-xx09` this byte (`ae2e`) is read only by the parallel settings-sync code,
+> always as `== 3`, never as an output-priority enum. Together with the ARM's constant 3, that makes it
+> the sync-protocol gate on the 12000XP ([docs/52](../../52-parallel-operation.md) §5.1, §8).
 
 > **Correction (2026-12, ceaa-07xx):** on the 12000XP factory image this byte is
 > **not** fed by HR 145. The block-0 filler `0x08026830` writes an immediate —

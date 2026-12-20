@@ -126,6 +126,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 _No automated test exercises this register yet — a focused test is welcome._ The emulator probe [`tools/parallel_probe.py`](../../../tools/parallel_probe.py) (`roles`) exercises it through the USART2 wire, but it is a script, not an asserted test.
 
+- **Role source:** the tag-7 role/phase/address/count bytes are built by the DSP's tag builder (`CEAA-xx09` `FUN_00092110`, from the DSP's CAN role state `b426`: 1 master, 2 slave). Static, DSP decompilation; see [docs/52](../../52-parallel-operation.md) §5.1.
+
 ### 6000XP serving (ccaa-xx12xx)
 
 > Generated with the 6000XP columns (2026-12) from an emulated read of every register through the

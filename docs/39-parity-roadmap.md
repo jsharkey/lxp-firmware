@@ -859,7 +859,10 @@ header byte's top 3 bits), the App's small internal-flash driver (markers only).
 > 🚧 **Parallel part: factory behaviour traced in [`docs/52`](52-parallel-operation.md).** HR 112
 > side-effects (HR 110 b3, HR 113, HR 176/177), the parallel write limits, IR 113's tag-7 source,
 > and the slave copying the master's battery block over IR 5 / 81-97 are all live on ceaa-07xx.
-> The settings-adopt path (`0x2000d8d4`) is dormant. Our firmware implements none of it yet.
+> The settings-sync path is **live** (the earlier "dormant" was wrong): peer-to-peer over the DSPs'
+> parallel CAN, with the ARM adopting the DSP's echo records (§5-§6), proven on the ARM in emulation.
+> Also found: the `0x41` config push leaves on **USART2**, not USART3 (§8, contested wiring). Our firmware
+> implements none of the parallel behaviour yet.
 
 **Status:** ⬜ `[ ]` · Mostly hybrid/region-specific and likely inactive on a
 standalone 12000XP. First **prove whether each one is live on `ceaa-07xx`**

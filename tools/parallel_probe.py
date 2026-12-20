@@ -19,6 +19,10 @@ Usage:
   python3 tools/parallel_probe.py roles      # battery-image / IR 113 cases
   python3 tools/parallel_probe.py limits     # HR 101/102/176/177 write limits
   python3 tools/parallel_probe.py writes     # dongle writes/reads while the role byte = slave
+  python3 tools/parallel_probe.py sync TAG GATE   # settings-sync adopt: which HRs one DSP echo
+                                                  # record changes (docs/52 §5), e.g. "sync 6 0x1c"
+  python3 tools/parallel_probe.py overwrite [GATE] # slave dongle write, then the master's value
+                                                  # arrives with adopt bit GATE (2 = group 1)
 Read-only on the image; needs unicorn and reference/ceaa-07xx_vE_260214.bin.
 """
 import os, sys, struct
@@ -109,6 +113,76 @@ def writes():
     print("reads %s" % {r: mb.read_input(r)[0] for r in (4, 5, 113)}, flush=True)
 
 
+SYNC_ON = {0x14: (0, 1), 0x1e: (3, 1)}   # tag 0 with BANK+8 = 3 (the DSP's constant)
+MIRROR = 0x2000d34c        # ARM mirror of the last-pushed value of each sync group
+CHANGED = 0x2000d8dc       # ARM "changed locally" mask -> block 0 @0x25 / block 9
+ADOPT = 0x2000d8d4         # adopt-pending mask, filled by tag 4 (low) / tag 15 (high)
+
+
+def _hrs(mb):
+    out = {}
+    for start in range(0, 280, 40):
+        vals = mb.read_holding(start, 40) or [None] * 40
+        out.update({start + i: v for i, v in enumerate(vals)})
+    return out
+
+
+def _rand_record(tag, n, seed=1):
+    import random
+    r = random.Random(seed * 1000 + tag)
+    return {off: (r.randrange(1, 255), 1) for off in range(0x15, 0x15 + n)}
+
+
+def sync(tag=4, gate=0x2):
+    """Feed one DSP echo record with arbitrary values and adopt bits `gate`
+    (bit N = sync group N, as the DSP sets them); print the HRs that change."""
+    sim, mb = boot()
+    wire = Usart2SafetyWire(sim, boot=False)
+    mb.write_single(112, 1)
+    for _ in range(9):             # let the config push fill the mirror
+        wire.feed_frame(SYNC_ON)
+    before = _hrs(mb)
+    rec = {0x14: (4, 1), 0x15: ((gate >> 8) & 0xff, 1), 0x16: (gate & 0xff, 1)}
+    if tag == 4:
+        rec.update({k: v for k, v in _rand_record(4, 0x1a).items() if k > 0x16})
+    wire.feed_frame(rec)
+    if gate >> 16:
+        wire.feed_frame({0x14: (15, 1), 0x15: (gate >> 24, 1), 0x16: ((gate >> 16) & 0xff, 1)})
+    if tag != 4:
+        rec = {0x14: (tag, 1)}
+        rec.update(_rand_record(tag, 0x28))
+        wire.feed_frame(rec)
+    after = _hrs(mb)
+    print("tag %d adopt bits %#x: changed %s" % (tag, gate, {
+        k: (before[k], after[k]) for k in before if before[k] != after[k]}), flush=True)
+
+
+def overwrite(gate=0x2, reg=91, new=60):
+    """Slave: dongle write HR 91 (sync group 1), then the DSP delivers the
+    master's (old) group-1 value with adopt bits `gate`."""
+    sim, mb = boot()
+    wire = Usart2SafetyWire(sim, boot=False)
+    mb.write_single(112, 1)
+    for _ in range(9):
+        wire.feed_frame(tag7(2, 2, 5, 3))
+        wire.feed_frame(SYNC_ON)
+    mirror = lambda: struct.unpack("<3H", sim.rbytes(MIRROR, 6))
+    old = mirror()
+    print("HR%d %s  mirror %s" % (reg, mb.read_holding(reg), [hex(x) for x in old]))
+    print("dongle write HR%d=%d -> %s, read %s" % (reg, new, mb.write_single(reg, new),
+                                                 mb.read_holding(reg)))
+    wire.feed_frame(SYNC_ON)       # next config push
+    print("after push: changed-locally %s  mirror %s" % (
+        sim.rbytes(CHANGED, 4).hex(), [hex(x) for x in mirror()]))
+    a, b, c = old
+    wire.feed_frame({0x14: (4, 1), 0x15: (gate >> 8, 1), 0x16: (gate & 0xff, 1),
+                     0x17: (a, 2), 0x19: (b, 2), 0x2b: (c, 2)})
+    print("master's value, adopt bits %#x: HR%d %s  mirror %s" % (
+        gate, reg, mb.read_holding(reg), [hex(x) for x in mirror()]), flush=True)
+
+
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "roles"
-    {"roles": roles, "limits": limits, "writes": writes}[mode]()
+    args = [int(a, 0) for a in sys.argv[2:]]
+    {"roles": roles, "limits": limits, "writes": writes,
+     "sync": sync, "overwrite": overwrite}[mode](*args)

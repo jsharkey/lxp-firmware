@@ -728,3 +728,17 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Verdict:** still to decide. Our firmware has no parallel support yet. If it gets it, follow the
   firmware cap unless a newer image raises it.
 
+## Q28 — 12000XP adopts parallel-synced settings without range checks
+
+- **Area:** parallel settings sync ([docs/52](52-parallel-operation.md) §5.3); every HR in the synced groups
+- **Observed:** when the DSP's echo record carries an adopt bit, the ARM writes the group's values
+  straight into its settings. Arbitrary test values were stored as sent: HR 101 = 4418 (limit 2500 or
+  35200), HR 99 = 57653, HR 0 changed. The dongle writer would refuse the same values.
+- **Expected:** a setting that arrives from another unit should pass the same limits as a local write.
+  Otherwise one bad value on the parallel bus (or one unit with different limits) spreads unchecked to
+  every unit.
+- **Evidence:** adopt functions `sub_080252d4` … `sub_08025a2a` → `sub_08024d34`, ceaa-07xx; dynamic
+  `tools/parallel_probe.py sync TAG BITS`.
+- **Verdict:** still to decide, leaning fix. In a real system the values come from a peer's own
+  validated settings, so this only bites with mismatched firmware or a corrupted frame. Our firmware has
+  no parallel support yet. If it gets it, validate adopted values with the dongle writer's limits.

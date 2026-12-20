@@ -72,6 +72,7 @@ Enum values for HR 90 (register value → 12000XP HMI text), **all six rendered*
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
+- **Parallel settings sync (HR 91, group 1):** [`tools/parallel_probe.py`](../../../tools/parallel_probe.py) `overwrite` (factory ARM, emulator). On a slave, a dongle write HR 91 = 60 is stored and sets the "changed locally" bit; the master's value 50 arriving with adopt bit 1 puts HR 91 back to 50, and without the bit it is ignored ([docs/52](../../52-parallel-operation.md) §6). Not in `make test` (probe tool).
 - **HR 90 (EPSVoltageSet):** HMI enum edit — [`test_hmi.c`](../../../tests/test_hmi.c) (`HR_EPS_VOLT_SET`, clamp + write).
 - **DSP config-push (T10/T25):** HR 90 and HR 91 share the packed config-frame byte **block 0 @0x1a** (low byte of DSP `0xAD83`): HR 90 EPS voltage → the 3-bit config code (`208→0, 220→1, 230→2, 240→3, 200→4, 127→5`, factory-captured per value), HR 91 EPS frequency → bit `0x08` when 60 Hz (factory-decoded). Routing verified ours==factory in [`test_dsp_push.py`](../../../tests/test_dsp_push.py) `test_{factory,ours}_grid_push_matches_spec` (`GRID_PUSH`), and the value byte-for-byte in `test_ours_matches_factory_absolute` (HR 90 = 127 → code 5). All six codes and the freq bit are locked in [`test_dsp_config.c`](../../../tests/test_dsp_config.c). See the [HR→push matrix](../ARM-USART3-DSP/hr-push-matrix.md).
 

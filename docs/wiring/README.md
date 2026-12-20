@@ -83,6 +83,9 @@ Panel keys, relays, fans and indicators are driven directly on ARM GPIOs. The
 These are resolved here; some numbered docs still carry the earlier reading in a
 table cell even where a correction note follows.
 
+- ⚠️ **Contested (2026-12, [docs/52](../52-parallel-operation.md) §8):** in the emulator the ARM sends its `0x41`
+  DSP config frames out of **USART2**, and the xx09 DSP's SCI-B builds the exact `0x49` frame USART2 parses. So the
+  USART2 peer is most likely the DSP, and USART3's peer is unknown. The bullet below is the earlier reading.
 - **USART2's peer is the safety CPU, not a DSP SCI and not DSP-relayed.** The
   grid/PV *measurements* in the USART2 bank are the **safety CPU's own**
   (commit `896f4aa`). `docs/22`'s table cell still prints "PV voltage = DSP

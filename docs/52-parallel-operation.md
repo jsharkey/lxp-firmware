@@ -1,9 +1,9 @@
 # 52 — Parallel operation on the 12000XP: what the ARM sees, serves and changes
 
-> Status: 🚧 **ARM side traced (static + dynamic), inter-inverter wire still open.**
+> Status: 🚧 **ARM side traced (static + dynamic); DSP side traced from the decompilation (settings sync, data collection); two-unit end-to-end still open.**
 > Image: `ceaa-07xx_vE_260214.bin` (12000XP, App @`0x08005000`, emulator base
-> `0x08000000`). DSP image `CEAA-xx09_vE_260113` (pattern scan only).
-> Reproduce: [`tools/parallel_probe.py`](../tools/parallel_probe.py) (`roles`, `limits`, `writes`).
+> `0x08000000`). DSP image `CEAA-xx09_vE_260113` (Ghidra decompilation, §5-§8).
+> Reproduce: [`tools/parallel_probe.py`](../tools/parallel_probe.py) (`roles`, `limits`, `writes`, `sync`, `overwrite`).
 > Authoritative registers updated in the same commit:
 > [`IR113`](wiring/ARM-UART5-dongle/IR113-ParallelInfo.md),
 > [`HR112`](wiring/ARM-UART5-dongle/HR112-SetSystemType.md),
@@ -20,20 +20,20 @@ master add up its slaves' values?
 
 ## Short answer
 
-1. **The ARM is not on the parallel bus.** Its CAN1 is the battery BMS only
-   ([`ARM-CAN1`](wiring/ARM-CAN1-BMS.md)), and its USART2 is receive-only. The ARM
-   *learns* its parallel role, phase, unit count and parallel address from one
-   record (tag 7) of the USART2 frame, and *sends* nothing parallel-specific
-   except its normal config push to the DSP.
+1. **The ARM is not on the parallel bus; the DSP is.** The ARM's CAN1 is the
+   battery BMS only ([`ARM-CAN1`](wiring/ARM-CAN1-BMS.md)). The DSP runs the
+   parallel CAN (CAN-A, §7) and tells its ARM the role, phase, unit count and
+   parallel address in tag 7 of its `0x49` frame. That frame arrives on ARM USART2,
+   which also carries the ARM's config push out (§8, a wiring correction).
 2. **A slave keeps serving and accepting dongle Modbus normally.** The IR getter
    `sub_0801deec`, the HR getter `sub_0801d48c` and the HR writer `sub_0801f596`
    never read the role byte. Only IR 113 reports it. Dynamic: with the role byte
    already at 2, writes of new values to HR 21, 64, 66, 101, 102, 105, 176 and 177 were all
    stored and read back, and the input registers kept being served
    (`parallel_probe.py writes`).
-3. **The master does not add up slave values on the ARM.** No ARM code holds
-   per-unit records or sums across units. The only cross-unit data the ARM
-   receives is a single 20-byte battery image plus the four parallel bytes.
+3. **The master does not add up slave values on the ARM. Its DSP does.** No ARM
+   code holds per-unit records or sums across units. The master's DSP polls every
+   slave over CAN and keeps per-phase totals, but sends them to no ARM (§7).
 4. **What does change when paralleled:**
    - **Battery data comes from the master.** A battery-shared unit with no BMS
      link of its own (in lead-acid mode: any non-master) copies the relayed
@@ -43,15 +43,18 @@ master add up its slaves' values?
      999.0 kW and HR 177 up to 65534 W (§4).
    - **Writing HR 112 has side effects.** It forces HR 110 bit 3 (battery shared),
      HR 113, HR 176 and HR 177 (§4).
+5. **Settings sync is real and peer-to-peer** (§5, §6). A change made on any
+   unit, a slave's dongle included, goes to all the others through the DSPs and
+   the CAN bus. Each receiving ARM writes it into its own holding registers.
 
 ## 1. Topology: where the parallel wire is (and isn't)
 
 | link | carries parallel data? | evidence |
 |---|---|---|
 | ARM CAN1 (PB8/PB9) | **no**, BMS only | the parser `sub_0802a760` dispatches only on the `0x30x/0x35x/0x37x-0x38x/0x4xx` BMS IDs ([`docs/16`](16-arm-io-map.md) §CAN) |
-| ARM USART2 (RX-only) | **yes, inbound**: role/phase/num/addr + relayed battery image (tag 7) | `sub_08025ab8` tag 7, below |
-| ARM USART3 → DSP | **yes, outbound**: the ARM's battery block (config block 1), HR 177 (block 3 @0x19), the phase byte | `sub_08026830` |
-| DSP CAN-A | **probably the parallel CAN** (inferred) | a word-pair scan of `CEAA-xx09_vE_260113.hex` for 22-bit immediates finds the F2837x CAN-A base `0x48000` behind the `0x8F00`/`0x8F40` load opcodes (read as `MOVL XAR4/XAR5,#imm22`) 4 times, and CAN-A IF1 `0x48100` once. CAN-B (`0x4A000`) never appears. A few more `0x48000` hits sit behind other opcode words and may be coincidence. Static pattern only, no handler traced |
+| ARM USART2 ↔ DSP SCI-B | **yes, both ways**: in, role/phase/num/addr + relayed battery image (tag 7) and the settings-sync echo (tags 4/6/8/9/10/15); out, the `0x41` config blocks, including the "changed locally" mask (block 0 @0x25, block 9) | `sub_08025ab8`; `sub_08026830`; emulator TX capture (§8) |
+| ARM USART3 | Modbus slave + bootloader; peer now unknown (§8) | `sub_0801c3e6` |
+| DSP CAN-A | **yes, the parallel CAN** (500 kbit/s, 29-bit IDs) | init `FUN_0009d32e`, send `FUN_0009c482`, receive `FUN_00094d4a`/`FUN_0009d651`; CAN-B unused (§7) |
 
 The 12000XP manual describes the physical side: a grey parallel cable chained
 unit to unit (loop optional for redundancy), CAN termination DIP switches on the
@@ -63,7 +66,8 @@ E009 no master, E010 multiple masters, E028/E029 sync lost
 ([`IR060_063`](wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md)). The ARM
 copies those from the USART2 fault word. It does not detect them.
 
-**Inferred chain** (structure-proven at the ARM ends, untraced in between):
+**Chain** (superseded by §5-§8, kept for the derivation; the "safety CPU" below is
+the DSP):
 
 ```
 master ARM --USART3 block 1 (battery block)--> master DSP --parallel CAN?--> slave DSP/safety CPU
@@ -203,36 +207,207 @@ phase code 3-5 that comes back in the peer's echo record (`0x2000d35f`). They se
 parallel type and rewrite HR 113 (4 → 2 V, 5 → 3 W, 3 → 1 U). This is the manual's
 "the inverter will detect the phase it connects to automatically … it will still
 output the phase detected" (p.64). It is gated on `0x2000d8d4` bit 12 and
-`BANK+8 == 3`; see the open item below.
+`BANK+8 == 3`. Both come from the DSP: `FUN_00092a01` sets adopt bit 12 next to
+loading `ae14` (that this is the phase detection is inferred), and `BANK+8` is
+tag 0's constant 3 (§5).
 
-## 5. "Settings are copied from the master" — not found on the ARM
+## 5. Settings sync: how "settings are copied from the master" works
 
-The manual says the rest of the settings "will be copied to each inverter as they
-are set on the master inverter" (p.37). The ARM has a generic **echo-and-adopt**
-path. Tag 6/8/… records carry the DSP-side copy of each config group, and
-`sub_080252d4` … `sub_08025850` (one per group bit 1-13) compare it with the ARM's
-mirror `0x2000d34c`. On mismatch they would *adopt* it into the settings (e.g.
-`sub_08024ffc` → settings `+0x92..+0x97`, `sub_08025028` → `+0x78..+0x7c`) and mark
-the config dirty. That is the shape a "slave takes the master's setting" path would
-have.
+> ⚠️ **Correction.** An earlier revision of this section said the ARM's adopt path
+> was *dormant* because `0x2000d8d4` "is only ever zeroed". That was wrong. The
+> USART2 tag parser writes it: tag 4 sets the low half (`bfi` at `0x08025e20`) and
+> tag 15 sets the high half when `BANK+8 == 3` (`0x08026742`). The static pass
+> missed both because they are `bfi` stores through a literal-pool pointer.
 
-But every adopt is gated on **`0x2000d8d4` bit N**, and that word is only ever
-**zeroed** in this image (`sub_080147ac`, `sub_08027508`; no other store,
-literal-pool or bit-band alias found). In every emulated case it stayed 0. So on
-`ceaa-07xx` the adopt path is **dormant** as far as the ARM's own code goes. Either
-settings sync happens wholly on the DSP side, or `0x2000d8d4` is set by something
-this static pass cannot see (a register-indexed store or DMA). Open.
+The manual says the settings "will be copied to each inverter as they are set on
+the master inverter" (p.37). The copy runs over the **DSPs and the parallel CAN**,
+and the ARM takes part through its normal config push and the DSP's echo records.
+Evidence comes from the DSP decompilation (`CEAA-xx09`, Ghidra + C28x module, image
+converted with [`tools/dsp_hex2bin.py`](../tools/dsp_hex2bin.py)) and from the ARM
+under the emulator (`tools/parallel_probe.py sync` / `overwrite`).
+
+### 5.1 The pieces
+
+| piece | where | what it is |
+|---|---|---|
+| **sync groups** | both ends | about 16 numbered groups of settings, plus 6 rotating "slot" entries (22 bits in all). Each group is 3 words, the packed form of a few holding registers (table 5.3) |
+| **ARM mirror** `0x2000d34c` | ARM | the last value of each group the ARM pushed. Refreshed by `sub_08024cb6` (group packers `sub_08024432` … `sub_08024c34`), which the block-0 filler `sub_08026830` calls on every config push. `0x2000d8d8` marks the groups whose mirror is valid (`0x007ffffe` once running) |
+| **"changed locally"** `0x2000d8dc` | ARM | bit N is set when the settings no longer match the group-N mirror, i.e. after a dongle (or HMI) write. Sent to the DSP in **block 0 @`0x25..0x26`** (low half) and **block 9** (high half). The DSP keeps it as `add6`. Cleared when the DSP echoes the same value back |
+| **DSP group copy** | DSP (`0xae03…0xae47`, `0xae48[6]`) | the DSP's copy of each group. Taken from the ARM's config blocks (deserializer `FUN_00092f59`) |
+| **"adopt pending"** `add8` → ARM `0x2000d8d4` | DSP → ARM | DSP bit N is set when a group-N value came **from the CAN bus** and differs from the DSP's copy. Sent to the ARM in tag 4 (low half) and tag 15 (high half), together with the group values (tags 4, 6, 8, 9, 10, 15) |
+| **gates** | both | sync runs only with block 0 @`0x1E` = 3 (the ARM always sends 3) and, for every group but group 1, with block 0 @`0x1B` bit 3 set. That is HR 110 bit 3, which writing HR 112 = 1/3 sets (§4). The DSP also needs `b080` (the unit count) ≥ 2 before it transmits |
+
+On the DSP the **role** is `b426` bits 1-2: 2 = master, 4 = slave, 6 = not yet
+decided. The DSP sends this to the ARM as the tag-7 role byte (`(b426 & 6) >> 1`,
+so 1 = master, 2 = slave). It also sends the phase (`b409`), the parallel address
+(`b400`) and the unit count (`b080`). Tag 7 is built by the DSP's tag builder
+`FUN_00092110`, so the DSP is the source of the role bytes.
+
+### 5.2 The flow
+
+```
+ any unit, dongle write HR x ──► ARM: settings change; "changed locally" bit N set
+        │  next config push (block with group N, block 0 @0x25 = changed mask)
+        ▼
+ its DSP: stores the new group-N value; if ≥2 units, sync gates on and bit N
+          is set in the changed mask → queue a class-4 CAN message (FUN_0009c436)
+        │  parallel CAN, extended IDs, 500 kbit/s (CAN-A)
+        ▼
+ every other DSP (FUN_00093464, class 4): if its own "changed locally" bit N is
+          clear and the value differs → overwrite its group-N copy, set adopt bit N
+        │  0x49 frame to its ARM: tag 4/15 adopt bits + the group values
+        ▼
+ that ARM (sub_080252d4 … sub_08025a2a): if adopt bit N, mirror valid, BANK+8 == 3
+          and value ≠ mirror → write the group into the settings → the HRs change
+        │  next config push carries the adopted value back
+        ▼
+ its DSP: ARM value == its copy → clear adopt bit N (the "ack")
+```
+
+While adopt bit N is set, the DSP **ignores** group-N values coming from its own
+ARM unless they match. That stops the old local value from being pushed back over
+the new one.
+
+**On a new unit joining**, the master also re-sends everything. After what is
+most likely the join/address handshake (inferred) (`b426` bit 0x1000 → bit 0x20 in the slot sequencer
+`FUN_00094359`), the master's `FUN_00096441` sends groups 1-9, 0x13, 0x15, 0x17,
+0x19, 0x1b, 0x1d and the six 0x1f slots, one per pass, then stops. This is
+**master only** (`b426 & 6 == 2`). It is not a periodic refresh: no timer re-arms
+it.
+
+### 5.3 Which holding registers sync (dynamic, ARM side)
+
+`parallel_probe.py sync TAG BITS` feeds one echo record with arbitrary values and the
+named adopt bits into the real ARM tag parser, and diffs HR 0-279. With the adopt
+bits clear nothing changes (control, tags 4 and 6).
+
+| echo tag | adopt bits | DSP vars | HRs the ARM adopts |
+|---|---|---|---|
+| 4 | 1 | `ae03-05` | 21, 91, 110, 120, 146, 179, 226 |
+| 6 | 2, 3, 4 | `ae15-21` | 100, 103, 105, 125, 158-162, 164, 169, 177 |
+| 8 | 5, 6, 7, 16 | `ae26-28`, `ae3c-41`, `ae37-3a` | 68-73, 149-151, 220-223 |
+| 9 | 8, 9, 14, 15 | `ae42-47`, `ae32-36` | 0, 152-157, 213-217 |
+| 10 | 10-13 | `ae2a-2c`, `ae22-25`, `ae2d/30/31` | 99, 101, 102, 144, 168, 194-198 |
+| 15 | 17-22 (one slot per frame) | `ae48[0..5]` | 253, 254 (the slot carried in this frame) |
+
+This is the ARM's receive side only, so it covers the groups the DSP can deliver.
+The split *within* a tag (which bit carries which HR) was not separated, and the
+6-slot group was only exercised for the slot in the test frame. HR 112 itself is
+not adopted. The DSP sends its own copy (`ae14`) in tag 10, but no ARM adopt
+function takes it.
+
+⚠️ **Adopted values skip the dongle range checks.** The test values were
+arbitrary, and the ARM stored them as they came (HR 101 = 4418, HR 99 = 57653),
+well past the limits the dongle writer enforces. A bad value on one unit's bus
+would land on every unit. Logged as [docs/31 Q28](31-factory-quirks.md).
+
+## 6. What a slave's own dongle writes do
+
+The question: on a slave, are dongle HR writes rejected, or overwritten later by
+the master's value? **Neither, as a rule. The write is accepted and then sent
+to every other unit, the master included.** The sync is peer-to-peer. The "source"
+mask the DSP checks is the "changed locally" mask, not the role, so whichever unit
+was changed last wins. Only the full re-send when a unit joins (§5.2) is
+master-only.
+
+| step on the slave | result | evidence |
+|---|---|---|
+| dongle write HR 91 = 60 (was 50) | **accepted**, reads back 60 | `overwrite` |
+| next config push | "changed locally" bit 1 set (`0x2000d8dc = 0x2`), mirror updated (`0x9001` → `0x9009`) | `overwrite` |
+| DSP echoes the same value | bit 1 cleared (ack) | emulator, scratch harness (not committed: longer frame/Modbus interleavings stall the harness) |
+| DSP delivers the master's old value, adopt bit **clear** | ignored, HR 91 stays 60 | `overwrite 0` |
+| DSP delivers the master's old value, adopt bit **set** | **adopted**, HR 91 reads 50 again | `overwrite 2` |
+
+On the DSP side (static), the slave's DSP sends its changed group on CAN when the
+sync gates are on and ≥2 units are online. The master's DSP and the other slaves'
+DSPs then adopt it, as long as they have no local change pending for that group.
+
+So a slave's dongle change is **overwritten** only if:
+- another unit changes the same group at about the same time, and its message
+  reaches the slave's DSP first (that DSP then ignores its own ARM's value until it
+  matches); or
+- a unit joins and the master re-sends everything; or
+- the sync is off on that unit (HR 110 bit 3 clear, or fewer than 2 units counted).
+  Then the change simply stays local, and the units disagree until the next sync of
+  that group.
+
+Nothing in the ARM refuses a write because the unit is a slave (§ Short answer 2).
+The manual's "set it on the master" is guidance for the installer, not
+something the firmware enforces.
+
+## 7. Does the master collect data from the slaves? Yes, on the DSP
+
+The ARM sums nothing (§ Short answer 3), but the **master's DSP does**. The parallel
+CAN message word 0 carries a class (bits 10-13) and an item (bits 5-9), plus 3 data
+words:
+
+| class | direction | what it is (DSP) |
+|---|---|---|
+| 2, 3 | master ↔ joining unit | address assignment / join handshake (inferred from use) (`FUN_00094d4a` mailbox 0x17, `FUN_0009c564`, `FUN_0009c5ae`) |
+| 4 | any → all | **settings sync** (§5) |
+| 5 | master → slaves | per-phase values the master works out and sends back (`FUN_00093cea` queues them; slaves store them in `b097…b09c`, mailboxes 0x18-0x1b). Inferred: the power-sharing targets |
+| 6 | master ↔ slaves | slot sequencer control (inferred) (`FUN_00094359`, `FUN_0009926a`) |
+| 7 | master polls, slaves answer | **data collection.** The master's sequencer polls items 2, 3, 4, 0xa-0xc, 0x10, 0x12, 0x15 in turn. Each slave answers (`FUN_000937ae`, reply direction). The master sends the unit count (item 3) and its battery block (item 0xa, which becomes the slaves' tag-7 battery image, §3) |
+
+For reply item **0x13** the master **adds up** each slave's reply, once per unit per
+cycle (mask `b430`). The slave's phase (from its record) chooses one of three
+per-phase totals: a saturating signed sum in `b08b[3]` and a sum in `b08e[3]`, plus
+per-unit flag masks `b432`/`b434`. The sequencer zeroes them at the start of each
+cycle (step 0xf). At the end of the cycle `FUN_00094980` uses them, and the class-5
+messages go back out. So the master's DSP does keep system totals per phase.
+**None of them reach the ARM**: they are in no tag record, which is why the dongle
+shows no system totals. Replies flagged with bit 8 of their third data word also refill the master's
+battery block (`b2eb…`), the source of tag 7's battery image.
+
+Which physical quantities the 0x13 reply words are (power, current) was not pinned.
+It is inferred from use, not proven.
+
+## 8. Wiring correction: the DSP config link is on ARM USART2
+
+> ⚠️ **Correction**, emulator-proven on `ceaa-07xx_vE_260214.bin`. The wiring docs
+> put the ARM→DSP `0x41` config push on **USART3** and call **USART2** a
+> receive-only "safety CPU" link. In the emulator the ARM sends its `0x41` config
+> frames (blocks 0, 2, 5, 7, 9 after a setting change) **out of USART2**
+> (`0x40004404`, TXEIE armed by the firmware itself). In the same run, USART3
+> carried only the Modbus reply. The DSP's SCI-B transmitter builds exactly the
+> `0x49`/type-1 frame the ARM parses on USART2: same header, the mode/fault/warn
+> words at +4/+5/+9, and tag records from +0x14 (`FUN_000968b3` + `FUN_00092110` →
+> `FUN_0009d051`). So the "safety CPU" frame **is the DSP's frame**.
+
+Inferred picture: **ARM USART2 ↔ DSP SCI-B** carries the config both ways
+(`0x41` out, `0x49` back). The **peer on ARM USART3** (Modbus slave + bootloader
+`0x21-0x23`) is then not the DSP, and is now unknown. The earlier tests
+(`test_dsp_push`) hook the block-filler function rather than a UART, so they are
+unaffected but never showed the port. The pins and the USART3 peer still need
+hardware or schematic confirmation. Recorded as an open item in
+[`ARM-USART2-safety`](wiring/ARM-USART2-safety.md) and
+[`ARM-USART3-DSP`](wiring/ARM-USART3-DSP/README.md). Also on the xx09 DSP,
+block 0 @`0x1E` (`ae2e`) is read **only** by the sync code (`== 3`), never as an
+output-priority enum. That fits the ARM's constant 3
+([`block-00`](wiring/ARM-USART3-DSP/block-00-output-priority.md)).
 
 ## Open (hand-off)
 
-- **Which MCU runs the parallel CAN**, and its frame set. The DSP CAN-A hit is
-  static pattern evidence only. Needs the C28x Ghidra project ([`docs/05`](05-dsp-link.md)
-  "Update") to trace the CAN-A users and the DSP's handling of config block 1.
-- **Who inserts the role/phase/num/addr bytes** into the USART2 tag 7 (safety CPU
-  vs DSP relay), and what `BANK+8 == 3` means. It gates every adopt.
-- **How master totals (HR 101/102/176/177) are split** across units: DSP side.
-- Whether anything sets `0x2000d8d4` (dynamic watch over a longer RTOS run with a
-  live USART3 config exchange).
+- **USART3's real peer** and the board-level pin pairing for USART2 ↔ SCI-B (§8).
+- **Bit-by-bit group map** (§5.3 is per tag), the six `0x1f` slots, and whether
+  HR 112 is meant to sync.
+- **What the master's per-phase totals and class-5 messages are** (§7), and how
+  HR 101/102/176/177 totals are split across units.
+- **A two-unit end-to-end test**: two ARM emulators joined through a modelled DSP
+  pair. Today each end is proven separately: the ARM dynamically, the DSP from the
+  decompilation only.
 - 18kPV / 6000XP: same questions, not started. On the 18kPV the role is a
   setting rather than a relayed byte ([`IR113` §18kPV](wiring/ARM-UART5-dongle/IR113-ParallelInfo.md#18kpv)),
   so its slave behaviour may differ.
+
+## Appendix: converting the xx09 DSP image
+
+`tools/dsp_hex2bin.py IN.hex OUT.bin` (base word `0x80000`, little-endian words).
+The `CEAA-xx09` hex has runs of ≤ 24 records of 0x20 bytes, each record holding 16
+words (`word = run_start + (addr − run_start)/2`, high byte first). A run also ends
+after 24 records, even when the next address is contiguous. The `docs/07` recipe
+(for xx07) leaves holes in xx09. Ghidra: language `TMS320C28x:LE:32:default`, the
+`outlandnish/ghidra-tms320c28x` module, Ghidra 12.1.2 (direct release-asset URL;
+the GitHub release page and API were refused here). Function names above
+(`FUN_000xxxxx`) are Ghidra's for this image. They are **not** the xx07 names used
+in older DSP docs.

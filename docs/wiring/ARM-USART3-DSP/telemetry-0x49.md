@@ -1,5 +1,10 @@
 # DSP `0x49` telemetry on USART3 — **not consumed by the ARM** (T09)
 
+> ⚠️ **Resolution (2026-12, [docs/52](../../52-parallel-operation.md) §8):** the DSP's `0x49` is consumed, on
+> **USART2**. The frame the ARM parses there has the DSP SCI-B builder's layout (`CEAA-xx09`), and the
+> ARM's own `0x41` config push also leaves on USART2 in the emulator. So "delivered and dropped" below
+> is most likely "wired to USART2, not USART3". The USART3 analysis itself (it rejects `0x49`) stands.
+
 > **ARM USART3 RX, the return direction of the ARM↔DSP wire.** See the
 > [index](fields.md), the [`README`](README.md) and
 > [`bootloader-21_23`](bootloader-21_23.md).
