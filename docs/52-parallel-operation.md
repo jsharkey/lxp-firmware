@@ -1,9 +1,10 @@
 # 52 — Parallel operation on the 12000XP: what the ARM sees, serves and changes
 
-> Status: 🚧 **ARM side traced (static + dynamic); DSP side traced from the decompilation (settings sync, data collection); two-unit end-to-end still open.**
+> Status: 🚧 **ARM side traced (static + dynamic); DSP side traced from the decompilation (settings sync, data collection, power sharing §9); two-unit end-to-end still open.**
 > Image: `ceaa-07xx_vE_260214.bin` (12000XP, App @`0x08005000`, emulator base
 > `0x08000000`). DSP image `CEAA-xx09_vE_260113` (Ghidra decompilation, §5-§8).
 > Reproduce: [`tools/parallel_probe.py`](../tools/parallel_probe.py) (`roles`, `limits`, `writes`, `sync`, `overwrite`).
+> Parallel CAN link (authoritative): [`DSP-CAN-A-parallel`](wiring/DSP-CAN-A-parallel.md).
 > Authoritative registers updated in the same commit:
 > [`IR113`](wiring/ARM-UART5-dongle/IR113-ParallelInfo.md),
 > [`HR112`](wiring/ARM-UART5-dongle/HR112-SetSystemType.md),
@@ -345,7 +346,7 @@ words:
 |---|---|---|
 | 2, 3 | master ↔ joining unit | address assignment / join handshake (inferred from use) (`FUN_00094d4a` mailbox 0x17, `FUN_0009c564`, `FUN_0009c5ae`) |
 | 4 | any → all | **settings sync** (§5) |
-| 5 | master → slaves | per-phase values the master works out and sends back (`FUN_00093cea` queues them; slaves store them in `b097…b09c`, mailboxes 0x18-0x1b). Inferred: the power-sharing targets |
+| 5 | master ↔ slaves | **power-sharing loops** (§9): off-grid, the master's per-phase output-voltage correction (items 4/7/8) and the slaves' leg-voltage reports (item 5); on-grid, the shared grid-CT reading (items 9/10) |
 | 6 | master ↔ slaves | slot sequencer control (inferred) (`FUN_00094359`, `FUN_0009926a`) |
 | 7 | master polls, slaves answer | **data collection.** The master's sequencer polls items 2, 3, 4, 0xa-0xc, 0x10, 0x12, 0x15 in turn. Each slave answers (`FUN_000937ae`, reply direction). The master sends the unit count (item 3) and its battery block (item 0xa, which becomes the slaves' tag-7 battery image, §3) |
 
@@ -359,8 +360,8 @@ messages go back out. So the master's DSP does keep system totals per phase.
 shows no system totals. Replies flagged with bit 8 of their third data word also refill the master's
 battery block (`b2eb…`), the source of tag 7's battery image.
 
-Which physical quantities the 0x13 reply words are (power, current) was not pinned.
-It is inferred from use, not proven.
+What those totals are for is in §9.3. The master uses them to decide how many units
+run.
 
 ## 8. Wiring correction: the DSP config link is on ARM USART2
 
@@ -386,13 +387,128 @@ block 0 @`0x1E` (`ae2e`) is read **only** by the sync code (`== 3`), never as an
 output-priority enum. That fits the ARM's constant 3
 ([`block-00`](wiring/ARM-USART3-DSP/block-00-output-priority.md)).
 
+## 9. Power sharing between paralleled units (DSP)
+
+> Status: static, from the `CEAA-xx09` decompilation only. Nothing here ran. The
+> control structure is clear. Physical units are inferred from the setpoint table
+> and scaling, as flagged per item.
+
+The paralleled DSPs share load through **three separate mechanisms**. Each one runs
+in a different operating mode. None of them sends a "you produce X watts" target.
+Instead the master hands every unit the **same correction or measurement**, and
+each unit runs its own control on it.
+
+### 9.1 Off-grid: one output-voltage loop, run by the master for everyone
+
+Runs in operating modes `0x40`/`0x80` (battery / PV **off-grid**, the IR 0 enum),
+i.e. on backup/EPS output with paralleled outputs tied together.
+
+- **Setpoint `adf0`** = nominal per-leg output voltage in 0.1 V. `FUN_0009c87e`
+  sets it from the HR 90 EPS-voltage code (block 0 @`0x1a`): 220 V → 1100,
+  230 → 1150, 240 → 1200, 208 → 1200, 200 → 1000, 127 → 1270. For the codes
+  for 208 and 127 (three-phase wye) it also sets `ade9` = 2 and a √3/2 factor
+  (`adee = 0xddb`/4096; `0x1000` otherwise).
+- **Measurement `abd7`/`abd8`** = the two output-leg RMS voltages, scaled by the
+  calibration gains `ac87`/`ac88` from config block 2 (`FUN_0009a3bb`).
+- **PI controller `FUN_0009cbb9`**: error = `adf0 − measured`; output = P term
+  (25/1024 · error) + an integral clamped to −400 … +1500. It resets when the
+  measurement is > 20.0 V over the setpoint. The result is added to the setpoint
+  to form the output-voltage reference: in `FUN_0009010b`, `b385 = adf0 + b3ba`,
+  ramped up in steps.
+
+**Standalone** (`ae14 = 0`): each leg uses its own PI output (`FUN_00097648` →
+`b2b9/b2ba` → `b3ba/b3bb`).
+
+**Paralleled:** the **master** runs the PI per phase (`FUN_000962ba`). For its own
+phase it uses its own leg voltages. For the other phases it uses the slaves'
+reports: class 5 item 5, stored by `FUN_0009b628` in `b091/b092` only when the
+reporter is off-grid and both legs are ≥ 50.0 V. `af4a` tracks which phases have
+a fresh reading. The outputs go into `b097/b098[phase]`. The master broadcasts
+them as class 5 items 4/7/8 (phases 0/1/2, one per pass in three-phase systems).
+Each slave stores the value for **its own** phase into `b2bb/b2bc`
+(`FUN_00094d4a`) and answers with its own leg voltages (item 5). When flag `adc1`
+bit 1 is set and the unit is a slave (or a master with more units online),
+`FUN_00097648` uses the **master's** correction `b2bb/b2bc` instead of its own.
+The master applies the same value to itself (`FUN_0009c9dc`).
+
+**Why that shares load:** every unit on a phase drives the same voltage reference.
+None of them integrates its own small measurement differences into a voltage
+offset, so no circulating current builds up between units, and they split the load.
+Two safety limits stay local: each unit still zeroes its correction if its **own**
+leg reads > 20.0 V over the setpoint. It also sets `afa0` bit 12 ("output settled")
+once its own error stays under 4.0 V for 11 passes.
+
+### 9.2 On-grid with a grid CT: one shared CT reading
+
+Runs in the on-grid modes (`0x04`/`0x10`/`0x11`/`0x19`) when **HR 226 bit 2 "Grid
+CT Connection"** is set (`ae04` bit 10, block 0 @`0x1b`; mapped in the emulator by
+toggling HR 226 bits).
+
+- Each unit computes `ac64` = L1 + L2 grid-CT power, divided by 100 for the CAN
+  message (`FUN_00093a8a`).
+- The master asks with class 5 item 9 (carrying its current per-phase value
+  `b088`). Each slave stores that and answers with item 10 carrying its own `ac64`.
+  The master **peak-holds the largest |value| per phase** in `b085`
+  (`FUN_00099ba3`, also folding in its own `ac64`). It re-broadcasts that, and the
+  transmit drain (`FUN_00098a48`) zeroes the peak-hold after each send.
+- A unit with DSP flag `ade9` bit 2 set (source not traced; likely "no own CT
+  reading"), paralleled and with ≥ 2 units counted, **replaces its own CT reading**
+  with the master's value for its phase. It multiplies by 100, splits evenly over
+  its two legs (`ac0a`/`ac0c`), and runs its export / self-consumption control on
+  that. The read goes through the `b080` base plus an offset, which is why a plain
+  cross-reference of `b088` shows no reader.
+
+So the one unit wired to the grid CT effectively lends its reading to all units.
+Each runs its own grid-power loop on the same number and so responds to the same
+error. Load sharing then comes from identical loops, not from targets.
+
+### 9.3 Unit staging: the master decides how many units run
+
+On every slot cycle the master polls item 0x12, carrying the run mask `b0a0` and
+the flags `b413`. Each slave answers item 0x13 with:
+- word 1: its own grid-CT `ac64`, only if it has a valid CT, saturated ±32767;
+- word 2: the product `b30c · abc6`, capped 0xffff (likely its own power; not
+  pinned);
+- word 3: flags. Bit 0 = "available for staging" (`b2c0` bit 0x4000), bit 1 =
+  `add2` high bit 0, plus status bits from `ade0`.
+
+The master (`FUN_000937ae`) sums these **per phase** into `b08b[3]` (CT, signed,
+±0x7ffd) and `b08e[3]` (word 2, ≤ 0xffff), and collects the availability bits in
+`b432`. At the end of the cycle `FUN_00094980`:
+- adds its own figures;
+- keeps a per-phase **target unit count** `N` (`b29f[p]`, ≥ 1). `N` steps up when
+  both sums exceed `30·N + 30`, and down when either falls under `30·N − 30` (that
+  threshold is capped at 100). Each step is debounced over 7 cycles (`b2a2`);
+- builds `b0a0`, a bit per unit address. It enables available units phase by
+  phase, up to `N` per phase.
+
+Each slave checks its own bit (address − 2) in `b0a0` (`FUN_0009cfdb`). Only if the
+bit is set **and** it is itself available does it set its run flag (`b426` bit 31).
+On-grid with the run flag clear, `FUN_0009e0aa` sets `adc0` bit 1. `FUN_0009010b`
+then clears the converter-enable bits `afa0` bit 5 / bit 30 and calls the RAM
+routine `0x9d4d` with argument 0. **Inferred:** at light load surplus units drop
+to standby, and they are woken as the load grows, in steps of "30" of the reported
+unit (3 kW if the words are in 100 W, which the /100 scaling of `ac64` suggests).
+
+### 9.4 What this means for us
+
+- No ARM register shows any of it. The dongle sees neither the shared correction,
+  the shared CT value, `N` nor the run mask. A slave idled by staging looks, on its
+  own dongle, like an on-grid unit producing little. If the run flag has an ARM
+  trace, it would come through a fault/status bit, which was not checked.
+- A reimplementation that wants mixed fleets (ours + factory) must speak classes 5
+  and 7 on the CAN bus, not just class 4 (§5).
+
 ## Open (hand-off)
 
 - **USART3's real peer** and the board-level pin pairing for USART2 ↔ SCI-B (§8).
 - **Bit-by-bit group map** (§5.3 is per tag), the six `0x1f` slots, and whether
   HR 112 is meant to sync.
-- **What the master's per-phase totals and class-5 messages are** (§7), and how
-  HR 101/102/176/177 totals are split across units.
+- **Power sharing (§9)**: physical units of the 0x13 reply words and of `ac64`;
+  the sources of `adc1` bit 1, `ade9` bit 2 and `b2c0` bit 0x4000; what RAM
+  routine `0x9d4d` does; and whether a staged-off slave shows anything on its ARM.
+  How HR 101/102/176/177 system totals are split is still untraced. No per-unit
+  current target was found, so they may only bound the master's own loops.
 - **A two-unit end-to-end test**: two ARM emulators joined through a modelled DSP
   pair. Today each end is proven separately: the ARM dynamically, the DSP from the
   decompilation only.

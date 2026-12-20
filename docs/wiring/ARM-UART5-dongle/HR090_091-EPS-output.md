@@ -13,6 +13,8 @@
 and pushed to the DSP (which generates the EPS output) in the config snapshot over
 USART3 ([`docs/08`](../../08-arm-dsp-config-protocol.md)).
 
+**Off-grid voltage setpoint (DSP, xx09):** the HR 90 code also selects the DSP's per-leg output-voltage setpoint `adf0` (0.1 V): 220 V → 110.0, 230 → 115.0, 240 → 120.0, 208 → 120.0, 200 → 100.0, 127 → 127.0. The 208/127 codes also select three-phase wye with a √3/2 factor. In a parallel system the master runs the output-voltage loop around this setpoint for every unit ([docs/52](../../52-parallel-operation.md) §9.1; static, `FUN_0009c87e`).
+
 ## Provenance & confidence
 
 > Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).

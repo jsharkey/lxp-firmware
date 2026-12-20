@@ -43,6 +43,8 @@ Constant 0 (no RAM read): **199, 200, 202, 203, 205-212, 218, 219, 230-233, 235,
 (Inner)` (Application p1), **bit 15 = `Gen Quick Charge Start`** (Charge p3; sourced from
 the runtime byte `0x2000d192` bit 0, not from the settings word). Other bits: no HMI drawer.
 
+**HR 226 bit 2 reaches the DSP** as block 0 @`0x1b` bit 2 (DSP `ae04` bit 10; the ARM mirror's group-1 word 1 bit 10, found in the emulator by toggling each HR 226 bit on ceaa-07xx). On the xx09 DSP it enables **grid-CT sharing in a parallel system**: each unit reports its CT power, the master peak-holds it per phase and broadcasts it, and units without their own reading regulate on the shared value ([docs/52](../../52-parallel-operation.md) §9.2; DSP side static only). HR 226 is also in parallel settings-sync group 1 (§5.3).
+
 **Fan bytes (HR 246/247, same as HR 178):** bit 0 = Slope enable, bits 1-7 = Max Speed %.
 Encoding, HMI editor bounds, boot default/sanitizer and what the fan task does with the
 bytes are in [HR176_180](HR176_180-power-caps-fans-FunctionEn2.md#field-layout).
