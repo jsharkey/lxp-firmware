@@ -22,7 +22,7 @@ window and transfer timing (and relates to generator handling, cf.
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 146 | LineMode | AC input range (line mode) | — (enum) | 1 | 0 | yes | very high (values 0/1: HMI `AC Input Range` + 12000XP manual p.54 + Modbus PDF); value 2 low (Modbus PDF only, not storable) | no | low (not served: reads constant 0; writes acknowledged and not stored) | no | medium (6000XP manual p.43 setting 13 `AC In` voltage range `APL` (90-280 V) / `UPS` (170-280 V); code values not given (served from byte `0x200063bd`); served from byte `0x200063bd` (probe `0x1234` → `0x0001`); LCD untraced) | HMI trace | — | — | — |
+| HR 146 | LineMode | AC input range (line mode) | — (enum) | 1 | 0 | yes | very high (values 0/1: HMI `AC Input Range` + 12000XP manual p.54 + Modbus PDF); value 2 low (Modbus PDF only, not storable) | no | low (not served: reads constant 0; writes acknowledged and not stored) | yes | very high (LCD trace: setting 13 (`AC In`: the register's bit 0 clear shows `APL`, set shows `UPS`); 6000XP manual p.43 setting 13 `AC In` voltage range `APL` (90-280 V) / `UPS` (170-280 V); code values not given; served from byte `0x200063bd` (probe `0x1234` → `0x0001`); Modbus PDF agrees; `tools/seg6k.py`) | HMI trace | — | — | — |
 
 Enum (register value → HMI text, both rendered): `0` → `APL`, `1` → `UPS`. `2` (GEN) does not exist on this image.
 
@@ -72,10 +72,16 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 > Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
 > 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
 > and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
-> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> Rows the emulated segment LCD shows (`tools/seg6k.py`) are listed under **LCD trace** below and rated
+> from it and the manual v1.7.3; every other rating rests on the manual and this read. The **code default** is the value an emulated boot serves with a blank config store, not
 > necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
 
 | reg | field | served from (6000XP RAM) | code default | 6000XP manual |
 |---|---|---|---|---|
 | HR 146 | LineMode | byte `0x200063bd` (probe `0x1234` → `0x0001`) | `0` | p.43 setting 13 `AC In` voltage range `APL` (90-280 V) / `UPS` (170-280 V); code values not given (served from byte `0x200063bd`) |
+
+**LCD trace** (seeded register RAM → what the panel shows; areas are the manual's p.37 LCD areas):
+
+| reg | field | LCD trace |
+|---|---|---|
+| HR 146 | LineMode | setting 13 (`AC In`: the register's bit 0 clear shows `APL`, set shows `UPS`) |

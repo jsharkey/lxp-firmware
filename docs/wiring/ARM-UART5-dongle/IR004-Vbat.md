@@ -34,7 +34,7 @@ in lithium mode the block is reloaded from a 20-byte default image (`0x2000d7c4`
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 4 | Vbat | Battery voltage | V | 0.1 | 1 | yes | very high (HMI `Vbat:` 0.1 V + 12000XP manual p.49 + Modbus PDF; source switch by battery type: medium, firmware trace only) | yes | very high (LCD `Vbat` 0.1 V + 18kPV manual p.30 home-screen figure, battery `51.9V` + Modbus PDF) | no | medium (6000XP manual p.38 LCD area 3 (battery cycle, lithium) battery voltage (V); served from u16 `0x200070d2` raw; LCD untraced) | HMI trace | yes (area 4, battery V) | yes (battery V, VP `5013`) | yes (manual only, untraced: p.38 LCD area 3 (battery cycle, lithium), V) |
+| IR 4 | Vbat | Battery voltage | V | 0.1 | 1 | yes | very high (HMI `Vbat:` 0.1 V + 12000XP manual p.49 + Modbus PDF; source switch by battery type: medium, firmware trace only) | yes | very high (LCD `Vbat` 0.1 V + 18kPV manual p.30 home-screen figure, battery `51.9V` + Modbus PDF) | yes | very high (LCD trace: area 3 (battery) page 1 of 4; seeding `0x200070d2` with 456/5678/271 shows 45.6/999/27.1 (= register × 0.1); 5678 clamps to `999`; 6000XP manual p.38 LCD area 3 (battery cycle, lithium) battery voltage (V); served from u16 `0x200070d2` raw; Modbus PDF agrees; `tools/seg6k.py`) | HMI trace | yes (area 4, battery V) | yes (battery V, VP `5013`) | yes (area 3 (battery), page 1; LCD traced) |
 
 ### Per-source detail
 
@@ -79,10 +79,16 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 > Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
 > 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
 > and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
-> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> Rows the emulated segment LCD shows (`tools/seg6k.py`) are listed under **LCD trace** below and rated
+> from it and the manual v1.7.3; every other rating rests on the manual and this read. The **code default** is the value an emulated boot serves with a blank config store, not
 > necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
 
 | reg | field | served from (6000XP RAM) | code default | 6000XP manual |
 |---|---|---|---|---|
 | IR 4 | Vbat | u16 `0x200070d2` raw | — | p.38 LCD area 3 (battery cycle, lithium) battery voltage (V) |
+
+**LCD trace** (seeded register RAM → what the panel shows; areas are the manual's p.37 LCD areas):
+
+| reg | field | LCD trace |
+|---|---|---|
+| IR 4 | Vbat | area 3 (battery) page 1 of 4; seeding `0x200070d2` with 456/5678/271 shows 45.6/999/27.1 (= register × 0.1); 5678 clamps to `999` |

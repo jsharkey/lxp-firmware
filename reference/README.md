@@ -56,9 +56,9 @@ the 12000XP or back.** Tag every 18kPV address with the image.
 | file | **`reference/ccaa-xx12xx_comm_250806.bin`** (converted from the private `lxp-factory/6000xp/ccaa-xx12xx_comm_250806.hex`) |
 | md5 (flat .bin) | `b7935ab74339cdff8e984a276c377974` |
 | size | 260 096 bytes (flat from `0x08000000`; 199 036 present) |
-| layout | **monolithic**; vectors at **`0x08000000`**, top `0x0803F7FF` |
+| layout | **bootloader + App in one image**: a small bootloader's vectors at `0x08000000` (SP `0x200008d0`, reset `0x080028f5`) and the App's at **`0x08005000`** (SP `0x20007928`, reset `0x08028f0d`); top `0x0803F7FF`. Run the App with VTOR = `0x08005000` (`tools/seg6k.py`) |
 | why this one | the com image of the `ccaa-1C1212` firmware triple (MPPT `CBAA-1C`, DSP `CCAA-xxxx12`) in `lxp-factory/6000xp/` |
-| used by | the `6000XP` columns and `### 6000XP serving` sections of `docs/wiring/ARM-UART5-dongle/`, `tools/reg_ram_trace.py` (6000XP mode: IR getter `sub_08035088`, HR getter `sub_0803468c`, handler `sub_0803604c`) |
+| used by | the `6000XP` columns and `### 6000XP serving` sections of `docs/wiring/ARM-UART5-dongle/`, `tools/reg_ram_trace.py` (6000XP mode: IR getter `sub_08035088`, HR getter `sub_0803468c`, handler `sub_0803604c`), `tools/seg6k.py` (segment-LCD emulation) |
 
 **No 6000XP address transfers to the 12000XP or back**, even though the code is a
 close sibling ([`docs/12`](../docs/12-6000xp.md)). Tag every 6000XP address with the image.

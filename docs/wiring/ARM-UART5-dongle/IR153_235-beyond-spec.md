@@ -308,10 +308,10 @@ The matching load power is `Peps + max(0, Pinv − Prec + Ptouser − Ptogrid �
 | IR 171 | *Eload_day* | load (consumption) energy today | kWh | 0.1 | 1 | no | low (not served: constant 0 on ceaa-07xx) | yes | high (LCD home `Consumption` `Today:` VP `5051` = reg, `kWh` 1 dp, label read off the [18kPV panel photo](provenance.md#18kpv-panel-photo) + 18kPV manual p.47: the home screen's right side shows daily and accumulated load consumption; Modbus PDF silent, its IR table ends at 152. The 18kPV's own integral of IR 170, see [below](#load-energy-on-the-18kpv-ir-171-173)) | no | low (not served: constant 0 on ccaa-xx12xx) | HMI trace | no | yes (`Consumption` Today, VP `5051`) | no |
 | IR 172-173 | *Eload_all* (L/H pair, u32) | load (consumption) energy total | kWh | 0.1 | 1 | no | low (not served: constant 0 on ceaa-07xx) | yes | high (LCD home `Consumption` `Total:` VP `5052` = u32 of IR 173:172, `kWh` 1 dp, photo + 18kPV manual p.47, as IR 171) | no | low (not served: constant 0 on ccaa-xx12xx) | HMI trace | no | yes (`Consumption` Total, VP `5052`) | no |
 | IR 174 | — | status bits d0e8 | — | — | — | no | low | no | low (served from `0x200095b4` (flag `0x20009b2c`); no LCD field) | no | low (Modbus PDF only: served from u16 `0x20006b3c` raw; 6000XP manual silent) | firmware trace | no | no | no |
-| IR 193 | VgridL1N | grid L1-N voltage | V | 0.1 | 1 | yes | high (HMI `VgridL1N` 0.1 V + 12000XP manual p.50; Modbus PDF silent) | no | low (not served: IR 186-499 read 0 on the 18kPV) | no | medium (6000XP manual p.38 LCD area 8 (grid/generator cycle) `Grid1 Voltage` (Grid1 = L1); served from u16 `0x20006aa4` raw; LCD untraced) | HMI trace | no | no | yes (manual only, untraced: p.38 LCD area 8 (grid/generator cycle), grid1 V) |
-| IR 194 | VgridL2N | grid L2-N voltage | V | 0.1 | 1 | yes | high (HMI `VgridL2N` 0.1 V + 12000XP manual p.50; Modbus PDF silent) | no | low (not served: IR 186-499 read 0 on the 18kPV) | no | medium (6000XP manual p.38 LCD area 8 (grid/generator cycle) `Grid2 Voltage` (Grid2 = L2); served from u16 `0x20006aa6` raw; LCD untraced) | HMI trace | no | no | yes (manual only, untraced: p.38 LCD area 8 (grid/generator cycle), grid2 V) |
-| IR 195 | — | split-phase word bank+0x44 | — | — | — | no | low | no | low (not served: IR 186-499 read 0 on the 18kPV) | no | low (Modbus PDF only: served from u16 `0x20006abc` raw; 6000XP manual silent) | firmware trace | no | no | no |
-| IR 196 | — | split-phase word bank+0x46 | — | — | — | no | low | no | low (not served: IR 186-499 read 0 on the 18kPV) | no | low (Modbus PDF only: served from u16 `0x20006abe` raw; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 193 | VgridL1N | grid L1-N voltage | V | 0.1 | 1 | yes | high (HMI `VgridL1N` 0.1 V + 12000XP manual p.50; Modbus PDF silent) | no | low (not served: IR 186-499 read 0 on the 18kPV) | yes | very high (LCD trace: area 8 (grid/generator) page 1 of 9; seeding `0x20006aa4` with 456/5678/271 shows 45/567/27 (= register × 0.1); 6000XP manual p.38 LCD area 8 (grid/generator cycle) `Grid1 Voltage` (Grid1 = L1); served from u16 `0x20006aa4` raw; Modbus PDF agrees; `tools/seg6k.py`) | HMI trace | no | no | yes (area 8 (grid/generator), page 1; LCD traced) |
+| IR 194 | VgridL2N | grid L2-N voltage | V | 0.1 | 1 | yes | high (HMI `VgridL2N` 0.1 V + 12000XP manual p.50; Modbus PDF silent) | no | low (not served: IR 186-499 read 0 on the 18kPV) | yes | very high (LCD trace: area 8 (grid/generator) page 2 of 9; seeding `0x20006aa6` with 456/5678/271 shows 45/567/27 (= register × 0.1); 6000XP manual p.38 LCD area 8 (grid/generator cycle) `Grid2 Voltage` (Grid2 = L2); served from u16 `0x20006aa6` raw; Modbus PDF agrees; `tools/seg6k.py`) | HMI trace | no | no | yes (area 8 (grid/generator), page 2; LCD traced) |
+| IR 195 | — | split-phase word bank+0x44 | — | — | — | no | low | no | low (not served: IR 186-499 read 0 on the 18kPV) | no | high (6000XP-specific: LCD trace: area 8 (grid/generator) page 4 of 9; seeding `0x20006abc` with 456/5678/271 shows 45/567/27 (= register × 0.1); that page is the manual's `Gen1 Voltage` (p.38 LCD area 8 cycle: Grid1 V, Grid2 V, Grid Hz, Gen1 V, Gen2 V, Gen Hz, …, the same order); the Modbus PDF names no field here, so the row's shared name, unit and scale stay `—` and it is not marked traced; served from u16 `0x20006abc` raw; `tools/seg6k.py`) | HMI trace | no | no | yes (area 8 (grid/generator), page 4; Gen1 V; LCD traced) |
+| IR 196 | — | split-phase word bank+0x46 | — | — | — | no | low | no | low (not served: IR 186-499 read 0 on the 18kPV) | no | high (6000XP-specific: LCD trace: area 8 (grid/generator) page 5 of 9; seeding `0x20006abe` with 456/5678/271 shows 45/567/27 (= register × 0.1); that page is the manual's `Gen2 Voltage` (p.38 LCD area 8 cycle: Grid1 V, Grid2 V, Grid Hz, Gen1 V, Gen2 V, Gen Hz, …, the same order); the Modbus PDF names no field here, so the row's shared name, unit and scale stay `—` and it is not marked traced; served from u16 `0x20006abe` raw; `tools/seg6k.py`) | HMI trace | no | no | yes (area 8 (grid/generator), page 5; Gen2 V; LCD traced) |
 | IR 197-204 | — | power slots d124/d134/d130/d140/d12c/d13c/d128/d138 | W | 1 | 0 | no | low | no | low (not served: IR 186-499 read 0 on the 18kPV) | no | low (Modbus PDF only: served from `0x20006b74`…`0x20006b90` (8 addresses) (all registers live); 6000XP manual silent) | firmware trace | no | no | no |
 | IR 210 | — | d178 (transformed) | — | — | — | no | low | no | low (not served: IR 186-499 read 0 on the 18kPV) | no | low (Modbus PDF only: served from u16 `0x20006bc8` (probe `0x1234` → `0x4430`); 6000XP manual silent) | firmware trace | no | no | no |
 | IR 211 | Peps_port | EPS-port power | W | 1 | 0 | no | medium (HMI Data › LOAD row, 1 W, only; 12000XP manual and Modbus PDF silent) | no | low (not served: IR 186-499 read 0 on the 18kPV) | no | low (Modbus PDF only: served from u32 `0x20006ba0` ÷ 10; 6000XP manual silent) | firmware trace + HMI label (untraced) | no | no | no |
@@ -624,8 +624,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 > Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
 > 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
 > and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
-> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> Rows the emulated segment LCD shows (`tools/seg6k.py`) are listed under **LCD trace** below and rated
+> from it and the manual v1.7.3; every other rating rests on the manual and this read. The **code default** is the value an emulated boot serves with a blank config store, not
 > necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
 
 | reg | field | served from (6000XP RAM) | code default | 6000XP manual |
@@ -637,8 +637,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 | IR 174 | — | u16 `0x20006b3c` raw | — | silent |
 | IR 193 | VgridL1N | u16 `0x20006aa4` raw | — | p.38 LCD area 8 (grid/generator cycle) `Grid1 Voltage` (Grid1 = L1) |
 | IR 194 | VgridL2N | u16 `0x20006aa6` raw | — | p.38 LCD area 8 (grid/generator cycle) `Grid2 Voltage` (Grid2 = L2) |
-| IR 195 | — | u16 `0x20006abc` raw | — | silent |
-| IR 196 | — | u16 `0x20006abe` raw | — | silent |
+| IR 195 | — | u16 `0x20006abc` raw | — | p.38 LCD area 8 `Gen1 Voltage` (LCD trace below) |
+| IR 196 | — | u16 `0x20006abe` raw | — | p.38 LCD area 8 `Gen2 Voltage` (LCD trace below) |
 | IR 197-204 | — | `0x20006b74`…`0x20006b90` (8 addresses) (all registers live) | — | silent |
 | IR 210 | — | u16 `0x20006bc8` (probe `0x1234` → `0x4430`) | — | silent |
 | IR 211 | Peps_port | u32 `0x20006ba0` ÷ 10 | — | silent |
@@ -647,3 +647,12 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 | IR 232 | Psmart | u32 `0x20006bb4` ÷ 10 | — | silent |
 | IR 233 | Eaccouple_day | u16 `0x200064e6` raw | — | silent |
 | IR 234-235 | Eaccouple_all (L/H pair, u32) | `0x20006526` (all registers live) | — | silent |
+
+**LCD trace** (seeded register RAM → what the panel shows; areas are the manual's p.37 LCD areas):
+
+| reg | field | LCD trace |
+|---|---|---|
+| IR 193 | VgridL1N | area 8 (grid/generator) page 1 of 9; seeding `0x20006aa4` with 456/5678/271 shows 45/567/27 (= register × 0.1) |
+| IR 194 | VgridL2N | area 8 (grid/generator) page 2 of 9; seeding `0x20006aa6` with 456/5678/271 shows 45/567/27 (= register × 0.1) |
+| IR 195 | — | area 8 (grid/generator) page 4 of 9; seeding `0x20006abc` with 456/5678/271 shows 45/567/27 (= register × 0.1) = Gen1 V |
+| IR 196 | — | area 8 (grid/generator) page 5 of 9; seeding `0x20006abe` with 456/5678/271 shows 45/567/27 (= register × 0.1) = Gen2 V |

@@ -37,8 +37,8 @@ moves that ceiling. See
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | HR 99 | ChargeVoltRef | lead-acid charge voltage | V | 0.1 | 1 | yes | very high (HMI `Lead-Acid Charge Voltage` 0.1 V + 12000XP manual p.55 + Modbus PDF) | yes | very high (LCD `Absorb voltage(V)` 0.1 V + 18kPV manual p.48 + Modbus PDF `ChargeVoltRef`; writes 540-590) | no | medium (6000XP manual p.41 setting 7 `ConChr` lead-acid CV voltage 50.0-59.0 V, default 56.4 V (emulated code default 574 = 57.4 V differs); served from u16 `0x20006420` raw; LCD untraced) | HMI trace | — | — | — |
 | HR 100 | CutVoltForDischg | discharge cut-off voltage | V | 0.1 | 1 | yes | very high (HMI `Discharge Cut-off Volt` 0.1 V + 12000XP manual p.58 + Modbus PDF) | yes | very high (LCD `Off-grid Cut-off(V)` 0.1 V + 18kPV manual p.48 + Modbus PDF `CutVoltForDischg`) | no | medium (6000XP manual p.42 setting 11 `CutOFF` cut-off voltage, from 40.0 V, default 42 V (= emulated code default 420); served from u16 `0x2000642e` raw; LCD untraced) | HMI trace | — | — | — |
-| HR 101 | ChargeCurr | charge current limit | A | 1 | 0 | yes | very high (HMI `Charge Current Limit` whole A + 12000XP manual p.55 + Modbus PDF; its garbled "%A" unit is settled by the rendering) | yes | very high (LCD `Bat charge current limit(A)` whole A + 18kPV manual p.47 + Modbus PDF; writes 0-250) | no | medium (6000XP manual p.41 setting 6 `Ic` total charge current 0-125 A, default 125 A (emulated code default 110 differs); served from u16 `0x20006438` ÷ 10; LCD untraced) | HMI trace | — | — | — |
-| HR 102 | DischgCurr | discharge current limit | A | 1 | 0 | yes | very high (HMI `Discharge Current Limit` whole A + 12000XP manual p.58 + Modbus PDF; "%A" settled by the rendering) | yes | very high (LCD `Discharge current limit(A)` whole A + 18kPV manual p.48, p.62 + Modbus PDF; writes 0-250) | no | medium (6000XP manual p.42 setting 9 `Id` max discharge current 10-140 A, default 140 A (emulated code default 110 differs); served from u16 `0x2000643a` ÷ 10; LCD untraced) | HMI trace | — | — | — |
+| HR 101 | ChargeCurr | charge current limit | A | 1 | 0 | yes | very high (HMI `Charge Current Limit` whole A + 12000XP manual p.55 + Modbus PDF; its garbled "%A" unit is settled by the rendering) | yes | very high (LCD `Bat charge current limit(A)` whole A + 18kPV manual p.47 + Modbus PDF; writes 0-250) | yes | very high (LCD trace: setting 06 (first view `Ic nnA` (digits `1c`): seeding u16 `0x20006438` with 456/5678/271 shows 45/567/27 A (= register × 1)); 6000XP manual p.41 setting 6 `Ic` total charge current 0-125 A, default 125 A (emulated code default 110 differs); served from u16 `0x20006438` ÷ 10; Modbus PDF agrees; `tools/seg6k.py`) | HMI trace | — | — | — |
+| HR 102 | DischgCurr | discharge current limit | A | 1 | 0 | yes | very high (HMI `Discharge Current Limit` whole A + 12000XP manual p.58 + Modbus PDF; "%A" settled by the rendering) | yes | very high (LCD `Discharge current limit(A)` whole A + 18kPV manual p.48, p.62 + Modbus PDF; writes 0-250) | yes | very high (LCD trace: setting 09 (`Id nnA` (digits `1d`): seeding u16 `0x2000643a` with 456/5678/271 shows 45/567/27 A (= register × 1)); 6000XP manual p.42 setting 9 `Id` max discharge current 10-140 A, default 140 A (emulated code default 110 differs); served from u16 `0x2000643a` ÷ 10; Modbus PDF agrees; `tools/seg6k.py`) | HMI trace | — | — | — |
 | HR 144 | FloatChargeVolt | lead-acid floating voltage | V | 0.1 | 1 | yes | very high (HMI `Lead-Acid Floating Voltage` 0.1 V + 12000XP manual p.55 + Modbus PDF) | yes | very high (LCD `Float voltage(V)` 0.1 V + 18kPV manual p.48 + Modbus PDF; writes 500-550) | no | medium (6000XP manual p.42 setting 8 `FloChr` lead-acid float voltage 50.0-56.0 V, default 54.0 V (= emulated code default 540); served from u16 `0x20006422` raw; LCD untraced) | HMI trace | — | — | — |
 
 Ranges disagree between sources for every field — see the detail; take the **factory-enforced** Modbus range from the T24 sweep, not the Modbus PDF.
@@ -130,8 +130,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 > Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
 > 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
 > and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
-> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> Rows the emulated segment LCD shows (`tools/seg6k.py`) are listed under **LCD trace** below and rated
+> from it and the manual v1.7.3; every other rating rests on the manual and this read. The **code default** is the value an emulated boot serves with a blank config store, not
 > necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
 
 | reg | field | served from (6000XP RAM) | code default | 6000XP manual |
@@ -141,3 +141,10 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 | HR 101 | ChargeCurr | u16 `0x20006438` ÷ 10 | `110` | p.41 setting 6 `Ic` total charge current 0-125 A, default 125 A (emulated code default 110 differs) |
 | HR 102 | DischgCurr | u16 `0x2000643a` ÷ 10 | `110` | p.42 setting 9 `Id` max discharge current 10-140 A, default 140 A (emulated code default 110 differs) |
 | HR 144 | FloatChargeVolt | u16 `0x20006422` raw | `540` | p.42 setting 8 `FloChr` lead-acid float voltage 50.0-56.0 V, default 54.0 V (= emulated code default 540) |
+
+**LCD trace** (seeded register RAM → what the panel shows; areas are the manual's p.37 LCD areas):
+
+| reg | field | LCD trace |
+|---|---|---|
+| HR 101 | ChargeCurr | setting 06 (first view `Ic nnA` (digits `1c`): seeding u16 `0x20006438` with 456/5678/271 shows 45/567/27 A (= register × 1)) |
+| HR 102 | DischgCurr | setting 09 (`Id nnA` (digits `1d`): seeding u16 `0x2000643a` with 456/5678/271 shows 45/567/27 A (= register × 1)) |

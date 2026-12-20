@@ -47,7 +47,7 @@ Not characterised: no boundary vectors for HR 166-169 in `wrsem_expected.py`, no
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | HR 166 | BatLowtoUtilityVoltage | battery-low-to-utility voltage | V | 0.1 | 1 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 | HR 167 | BatLowtoUtilitySOC | battery-low-to-utility SOC | % | 1 | 0 | no | low (reads constant 0 on ceaa-07xx) | no | low (not served: reads constant 0, writes refused) | no | low (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 168 | ACChgBatCurrent | AC charge battery current | A | 1 | 0 | yes | very high (HMI `AC Charge Battery Current` 1 A + 12000XP manual p.55, p.68 + Modbus PDF) | no | low (not served: reads constant 0, writes refused) | no | medium (6000XP manual p.41 setting 6 `Ic` AC charge current 0-125 A, default 30 A (= emulated code default 30); served from u16 `0x2000643c` ÷ 10; LCD untraced) | HMI trace | — | — | — |
+| HR 168 | ACChgBatCurrent | AC charge battery current | A | 1 | 0 | yes | very high (HMI `AC Charge Battery Current` 1 A + 12000XP manual p.55, p.68 + Modbus PDF) | no | low (not served: reads constant 0, writes refused) | yes | very high (LCD trace: setting 06 (second view `Iac nnA` (digits `1ac`): seeding u16 `0x2000643c` with 456/5678/271 shows 45/567/27 A (= register × 1)); 6000XP manual p.41 setting 6 `Ic` AC charge current 0-125 A, default 30 A (= emulated code default 30); served from u16 `0x2000643c` ÷ 10; Modbus PDF agrees; `tools/seg6k.py`) | HMI trace | — | — | — |
 | HR 169 | OngridEOD_Voltage | on-grid EOD voltage | V | 0.1 | 1 | yes | very high (HMI `On Grid EOD Volt` 0.1 V + 12000XP manual p.58, p.70 + Modbus PDF; range medium) | yes | very high (LCD `On-grid Cut-off(V)` 0.1 V + 18kPV manual p.48 + Modbus PDF; writes 400-560) | no | medium (6000XP manual p.43 setting 12 `Eod` end-of-discharge voltage up to 58 V, default 42 V (= emulated code default 420); served from u16 `0x20006453` raw; LCD untraced) | HMI trace | — | — | — |
 
 ### Per-source detail
@@ -96,8 +96,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 > Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
 > 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
 > and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
-> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> Rows the emulated segment LCD shows (`tools/seg6k.py`) are listed under **LCD trace** below and rated
+> from it and the manual v1.7.3; every other rating rests on the manual and this read. The **code default** is the value an emulated boot serves with a blank config store, not
 > necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
 
 | reg | field | served from (6000XP RAM) | code default | 6000XP manual |
@@ -106,3 +106,9 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 | HR 167 | BatLowtoUtilitySOC | not served (constant, no RAM read) | `0` | silent |
 | HR 168 | ACChgBatCurrent | u16 `0x2000643c` ÷ 10 | `30` | p.41 setting 6 `Ic` AC charge current 0-125 A, default 30 A (= emulated code default 30) |
 | HR 169 | OngridEOD_Voltage | u16 `0x20006453` raw | `420` | p.43 setting 12 `Eod` end-of-discharge voltage up to 58 V, default 42 V (= emulated code default 420) |
+
+**LCD trace** (seeded register RAM → what the panel shows; areas are the manual's p.37 LCD areas):
+
+| reg | field | LCD trace |
+|---|---|---|
+| HR 168 | ACChgBatCurrent | setting 06 (second view `Iac nnA` (digits `1ac`): seeding u16 `0x2000643c` with 456/5678/271 shows 45/567/27 A (= register × 1)) |

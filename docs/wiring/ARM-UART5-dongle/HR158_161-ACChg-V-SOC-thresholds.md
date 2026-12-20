@@ -47,10 +47,10 @@ persist to the config flash (slot-0 offsets) is not pinned in `SETTINGS_MAP`.
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 158 | ACChgStartVolt | AC charge start battery voltage | V | 0.1 | 1 | yes | very high (HMI `AC Charge Battery Voltage` `Start:` 0.1 V + 12000XP manual p.56 + Modbus PDF) | yes | very high (LCD `Start AC charge Volt (V)` 0.1 V + 18kPV manual p.47 figure, p.56 + Modbus PDF; writes 400-540) | no | medium (6000XP manual p.44 setting 14 AC charge start voltage 35.4-52 V; served from u16 `0x2000643e` raw; LCD untraced) | HMI trace | — | — | — |
-| HR 159 | ACChgEndVolt | AC charge end battery voltage | V | 0.1 | 1 | yes | very high (HMI `End:` 0.1 V + 12000XP manual p.56 + Modbus PDF) | yes | very high (LCD `Stop AC charge Volt (V)` 0.1 V + 18kPV manual p.47 + Modbus PDF; writes 420-590) | no | medium (6000XP manual p.44 setting 14 AC charge end voltage 48-59 V; served from u16 `0x20006440` raw; LCD untraced) | HMI trace | — | — | — |
-| HR 160 | ACChgStartSOC | AC charge start SOC | % | 1 | 0 | yes | very high (HMI `AC Charge Battery SOC` `Start:` + 12000XP manual p.56 + Modbus PDF; rendered) | yes | very high (LCD `Start AC charge SOC(%)` + 18kPV manual p.47 figure, p.56 + Modbus PDF; writes 0-90) | no | medium (6000XP manual p.44 setting 14 AC charge start SOC 1-90 %; served from byte `0x20006442` raw; LCD untraced) | HMI trace | — | — | — |
-| HR 161 | ACChgEndSOC | AC charge end SOC | % | 1 | 0 | yes | very high (HMI `End:` + 12000XP manual p.56 + Modbus PDF; rendered) | no | low (not served: reads constant 0, writes refused; the LCD's `Stop AC charge SOC(%)` is HR 67) | no | medium (6000XP manual p.44 setting 14 AC charge end SOC 20-100 %; served from byte `0x20006443` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 158 | ACChgStartVolt | AC charge start battery voltage | V | 0.1 | 1 | yes | very high (HMI `AC Charge Battery Voltage` `Start:` 0.1 V + 12000XP manual p.56 + Modbus PDF) | yes | very high (LCD `Start AC charge Volt (V)` 0.1 V + 18kPV manual p.47 figure, p.56 + Modbus PDF; writes 400-540) | yes | very high (LCD trace: setting 14 (with AC charge by voltage, the first value in area 3 (battery): seeding u16 `0x2000643e` with 401 shows `40.1` (= register × 0.1 V)); 6000XP manual p.44 setting 14 AC charge start voltage 35.4-52 V; served from u16 `0x2000643e` raw; Modbus PDF agrees; `tools/seg6k.py`) | HMI trace | — | — | — |
+| HR 159 | ACChgEndVolt | AC charge end battery voltage | V | 0.1 | 1 | yes | very high (HMI `End:` 0.1 V + 12000XP manual p.56 + Modbus PDF) | yes | very high (LCD `Stop AC charge Volt (V)` 0.1 V + 18kPV manual p.47 + Modbus PDF; writes 420-590) | yes | very high (LCD trace: setting 14 (with AC charge by voltage, the second value in area 3 (battery): seeding u16 `0x20006440` with 567 shows `56.7` (= register × 0.1 V)); 6000XP manual p.44 setting 14 AC charge end voltage 48-59 V; served from u16 `0x20006440` raw; Modbus PDF agrees; `tools/seg6k.py`) | HMI trace | — | — | — |
+| HR 160 | ACChgStartSOC | AC charge start SOC | % | 1 | 0 | yes | very high (HMI `AC Charge Battery SOC` `Start:` + 12000XP manual p.56 + Modbus PDF; rendered) | yes | very high (LCD `Start AC charge SOC(%)` + 18kPV manual p.47 figure, p.56 + Modbus PDF; writes 0-90) | yes | very high (LCD trace: setting 14 (with AC charge by SOC, the first value in area 3 (battery): seeding byte `0x20006442` with 37 shows `37`); 6000XP manual p.44 setting 14 AC charge start SOC 1-90 %; served from byte `0x20006442` raw; Modbus PDF agrees; `tools/seg6k.py`) | HMI trace | — | — | — |
+| HR 161 | ACChgEndSOC | AC charge end SOC | % | 1 | 0 | yes | very high (HMI `End:` + 12000XP manual p.56 + Modbus PDF; rendered) | no | low (not served: reads constant 0, writes refused; the LCD's `Stop AC charge SOC(%)` is HR 67) | yes | very high (LCD trace: setting 14 (with AC charge by SOC, the second value in area 3 (battery): seeding byte `0x20006443` with 86 shows `86`); 6000XP manual p.44 setting 14 AC charge end SOC 20-100 %; served from byte `0x20006443` raw; Modbus PDF agrees; `tools/seg6k.py`) | HMI trace | — | — | — |
 
 ### Per-source detail
 
@@ -107,8 +107,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 > Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
 > 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
 > and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
-> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> Rows the emulated segment LCD shows (`tools/seg6k.py`) are listed under **LCD trace** below and rated
+> from it and the manual v1.7.3; every other rating rests on the manual and this read. The **code default** is the value an emulated boot serves with a blank config store, not
 > necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
 
 | reg | field | served from (6000XP RAM) | code default | 6000XP manual |
@@ -117,3 +117,12 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 | HR 159 | ACChgEndVolt | u16 `0x20006440` raw | `480` | p.44 setting 14 AC charge end voltage 48-59 V |
 | HR 160 | ACChgStartSOC | byte `0x20006442` raw | `20` | p.44 setting 14 AC charge start SOC 1-90 % |
 | HR 161 | ACChgEndSOC | byte `0x20006443` raw | `100` | p.44 setting 14 AC charge end SOC 20-100 % |
+
+**LCD trace** (seeded register RAM → what the panel shows; areas are the manual's p.37 LCD areas):
+
+| reg | field | LCD trace |
+|---|---|---|
+| HR 158 | ACChgStartVolt | setting 14 (with AC charge by voltage, the first value in area 3 (battery): seeding u16 `0x2000643e` with 401 shows `40.1` (= register × 0.1 V)) |
+| HR 159 | ACChgEndVolt | setting 14 (with AC charge by voltage, the second value in area 3 (battery): seeding u16 `0x20006440` with 567 shows `56.7` (= register × 0.1 V)) |
+| HR 160 | ACChgStartSOC | setting 14 (with AC charge by SOC, the first value in area 3 (battery): seeding byte `0x20006442` with 37 shows `37`) |
+| HR 161 | ACChgEndSOC | setting 14 (with AC charge by SOC, the second value in area 3 (battery): seeding byte `0x20006443` with 86 shows `86`) |

@@ -89,7 +89,7 @@ slope bit kept, so a 10 % written over Modbus or the HMI would not survive a reb
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | HR 176 | MaxGridInputPower | Max grid input power | kW | 0.1 | 1 | no | medium (HMI `Max Grid In Power` 0.1 kW, render-proven; 12000XP manual silent on the setting; Modbus PDF's W is a unit difference the render settles) | no | medium (firmware: u16 `0x20008a12`, default 65535, any word; no LCD field; 18kPV manual silent) | no | low (Modbus PDF only: served from u32 `0x20006928` high half; 6000XP manual silent) | firmware trace | — | — | — |
-| HR 177 | GenRatePower | Max generator input power | W | 1 | 0 | yes | very high (HMI `Max. Gen Input Power` 1 W + 12000XP manual p.57, p.69 + Modbus PDF) | yes | very high (LCD `Gen rated power(kW)` 0.1 kW + 18kPV manual p.49 figure and text + Modbus PDF meaning; **18kPV unit is 0.1 kW**, default 120 = 12.0 kW, not the Modbus PDF's W) | no | medium (6000XP manual p.45 setting 18 `Max Generator Input Power` 0-7369 W, default 7369 (emulated code default 7370, one more); served from u16 `0x20006455` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 177 | GenRatePower | Max generator input power | W | 1 | 0 | yes | very high (HMI `Max. Gen Input Power` 1 W + 12000XP manual p.57, p.69 + Modbus PDF) | yes | very high (LCD `Gen rated power(kW)` 0.1 kW + 18kPV manual p.49 figure and text + Modbus PDF meaning; **18kPV unit is 0.1 kW**, default 120 = 12.0 kW, not the Modbus PDF's W) | yes | very high (LCD trace: setting 18 (`GEN nnnn`: seeding u16 `0x20006455` with 456/5678/271 shows 456/5678/271 W (= register × 1)); 6000XP manual p.45 setting 18 `Max Generator Input Power` 0-7369 W, default 7369 (emulated code default 7370, one more); served from u16 `0x20006455` raw; Modbus PDF agrees; `tools/seg6k.py`) | HMI trace | — | — | — |
 | HR 178 lo bit 0 | Fan1Slope | Fan 1 slope enable | — | 1 | 0 | yes | high (HMI seeded render + 12000XP manual p.59 Fig 14.27; Modbus PDF row blank) | no | low (not served: reads constant 0, writes refused) | no | medium (6000XP manual p.47 setting 24 `Fan Speed Setting`: Fan1/2 slope enable/disable, default disable (= emulated code default 0); served from byte `0x200063ce` + byte `0x200063cd`; LCD untraced) | HMI trace | — | — | — |
 | HR 178 lo bits 1-7 | Fan1MaxSpeed | Fan 1 max speed | % | 1 | 0 | yes | high (HMI seeded render + 12000XP manual p.59 Fig 14.27; write range 10-100 = 12000XP manual p.71; Modbus PDF row blank) | no | low (not served: reads constant 0, writes refused) | no | medium (6000XP manual p.47 setting 24: fan speed 20-100 %, default 70 % (= emulated code default 70); served from byte `0x200063ce` + byte `0x200063cd`; LCD untraced) | HMI trace | — | — | — |
 | HR 178 hi bit 0 | Fan2Slope | Fan 2 slope enable | — | 1 | 0 | yes | high (HMI seeded render + 12000XP manual p.59 Fig 14.27; Modbus PDF row blank) | no | low (not served: reads constant 0, writes refused) | no | medium (6000XP manual p.47 setting 24 `Fan Speed Setting`: Fan1/2 slope enable/disable, default disable (= emulated code default 0); served from byte `0x200063ce` + byte `0x200063cd`; LCD untraced) | HMI trace | — | — | — |
@@ -214,8 +214,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 > Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
 > 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
 > and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
-> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> Rows the emulated segment LCD shows (`tools/seg6k.py`) are listed under **LCD trace** below and rated
+> from it and the manual v1.7.3; every other rating rests on the manual and this read. The **code default** is the value an emulated boot serves with a blank config store, not
 > necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
 
 | reg | field | served from (6000XP RAM) | code default | 6000XP manual |
@@ -243,3 +243,9 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 | HR 179 b14 | RSDDisable | u32 `0x200063cf` low half | `0` | p.48 setting 28 `RSD Function` enable/disable, default enable (= emulated code default 0, i.e. not disabled) |
 | HR 179 b15 | GridAlwaysOn | u32 `0x200063cf` low half | `0` | p.49 setting 31 `Grid On` enable/disable, default disable (= emulated code default 0) |
 | HR 180 | AFCIArcThreshold | u16 `0x2000642c` raw | `150` | silent |
+
+**LCD trace** (seeded register RAM → what the panel shows; areas are the manual's p.37 LCD areas):
+
+| reg | field | LCD trace |
+|---|---|---|
+| HR 177 | GenRatePower | setting 18 (`GEN nnnn`: seeding u16 `0x20006455` with 456/5678/271 shows 456/5678/271 W (= register × 1)) |

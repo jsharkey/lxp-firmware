@@ -31,8 +31,8 @@ This controls *when* AC-first applies. The Modbus PDF's separate *priority mode*
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 152 lo | ACFirstStartHour | AC First P1 start hour | h | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | no | medium (6000XP manual p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3; served from u16 `0x20006410` raw; LCD untraced) | HMI trace | — | — | — |
-| HR 152 hi | ACFirstStartMinute | AC First P1 start minute | min | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | no | medium (6000XP manual p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3; served from u16 `0x20006410` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 152 lo | ACFirstStartHour | AC First P1 start hour | h | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | yes | very high (LCD trace: setting 15 (`P1 hhmm` start time: seeding the low byte `0x20006410` with 12 shows `1200`); 6000XP manual p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3; served from u16 `0x20006410` raw; Modbus PDF agrees; `tools/seg6k.py`) | HMI trace | — | — | — |
+| HR 152 hi | ACFirstStartMinute | AC First P1 start minute | min | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | yes | very high (LCD trace: setting 15 (`P1 hhmm` start time: seeding the high byte `0x20006411` with 34 shows `0034`); 6000XP manual p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3; served from u16 `0x20006410` raw; Modbus PDF agrees; `tools/seg6k.py`) | HMI trace | — | — | — |
 | HR 153 lo | ACFirstEndHour | AC First P1 end hour | h | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | no | medium (6000XP manual p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3; served from u16 `0x20006412` raw; LCD untraced) | HMI trace | — | — | — |
 | HR 153 hi | ACFirstEndMinute | AC First P1 end minute | min | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | no | medium (6000XP manual p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3; served from u16 `0x20006412` raw; LCD untraced) | HMI trace | — | — | — |
 | HR 154 lo | ACFirstStartHour1 | AC First P2 start hour | h | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | low (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | no | medium (6000XP manual p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3; served from u16 `0x20006414` raw; LCD untraced) | HMI trace | — | — | — |
@@ -108,8 +108,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 > Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
 > 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
 > and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> No 6000XP row is traced: its segment LCD is not emulated, so each rating rests on the 6000XP manual
-> v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> Rows the emulated segment LCD shows (`tools/seg6k.py`) are listed under **LCD trace** below and rated
+> from it and the manual v1.7.3; every other rating rests on the manual and this read. The **code default** is the value an emulated boot serves with a blank config store, not
 > necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
 
 | reg | field | served from (6000XP RAM) | code default | 6000XP manual |
@@ -126,3 +126,10 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 | HR 156 hi | ACFirstStartMinute2 | u16 `0x20006418` raw | `0` | p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3 |
 | HR 157 lo | ACFirstEndHour2 | u16 `0x2000641a` raw | `0` | p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3 |
 | HR 157 hi | ACFirstEndMinute2 | u16 `0x2000641a` raw | `0` | p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3 |
+
+**LCD trace** (seeded register RAM → what the panel shows; areas are the manual's p.37 LCD areas):
+
+| reg | field | LCD trace |
+|---|---|---|
+| HR 152 lo | ACFirstStartHour | setting 15 (`P1 hhmm` start time: seeding the low byte `0x20006410` with 12 shows `1200`) |
+| HR 152 hi | ACFirstStartMinute | setting 15 (`P1 hhmm` start time: seeding the high byte `0x20006411` with 34 shows `0034`) |

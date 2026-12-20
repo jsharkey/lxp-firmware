@@ -288,7 +288,7 @@ room — see the private repo's `AGENTS.md`).
 ## The 6000XP columns (`6000XP traced`, `6000XP confidence`, `6000XP home`)
 
 The 6000XP is rated **separately** (added 2026-12), on its own image `ccaa-xx12xx_comm_250806`
-(monolithic, vectors at `0x08000000`, flat md5 `b7935ab74339cdff8e984a276c377974`; from
+(a bootloader at `0x08000000` and the App, whose vector table is at `0x08005000`; flat md5 `b7935ab74339cdff8e984a276c377974`; from
 `lxp-factory/6000xp/`, see [`reference/README.md`](../../../reference/README.md)) and its own manual
 (v1.7.3). Its firmware is a close sibling of the 12000XP's ([`docs/12`](../../12-6000xp.md)), but no
 12000XP evidence is carried over: a shared code base is a reason to look, not a rating signal.
@@ -306,14 +306,45 @@ so every bit is served. Which bit means what still rests on the Modbus PDF. Each
 an emulated boot serves when the config store is blank. That is evidence about the firmware's built-in
 defaults, not about what a shipped unit holds.
 
-**Why nothing is 6000XP-traced.** The 6000XP's front panel is a **segment LCD** (icons, digit fields and
-the 2-digit code field; settings are numbered 1-32, 6000XP manual pp.37-52), not a text menu, which fits
-the com image carrying no menu strings ([`docs/12`](../../12-6000xp.md#the-hmi-strings-are-not-in-the-com-mcu-firmware)).
-No tool renders it yet, so no register can be tied to an on-screen field, and so no 6000XP row is
-traced or rated above **medium**. Tracing the segment LCD (emulating its driver and mapping segments
-to the manual's LCD figures) is the open follow-up that would let 6000XP rows reach high.
+**The segment-LCD trace (what makes a 6000XP row traced).** The 6000XP's front panel is a **segment
+LCD** (icons, digit fields and a 2-digit code field; settings are numbered 1-32, 6000XP manual
+pp.37-52), not a text menu, which fits the com image carrying no menu strings
+([`docs/12`](../../12-6000xp.md#the-hmi-strings-are-not-in-the-com-mcu-firmware)). `tools/seg6k.py` boots
+the image's App (vector table `0x08005000`) with `tools/seglcd.py`, a pin-level model of the HT1621-class
+driver the firmware bit-bangs on GPIOB (PB12 /WR, PB13 DATA, PB15 /CS). Every write the firmware clocks
+out is rebuilt into a 39-byte panel image, which equals the firmware's own shadow at `0x20006f48` (the
+model's self-check). The panel is decoded through the firmware's own tables: the character font in
+`sub_0800fc9a` and the 29-digit position table at `0x08028684`, grouped into the manual's LCD areas 1-8
+(p.37 figure). The decimal point before a digit is taken to be the one free bit in that digit's byte
+(inferred from the layout, and confirmed only where the shown value then matches the scale).
 
-**How the 6000XP column is rated** (the scale above, applied with the manual as the only rating signal):
+- **Live pages (IR).** The LCD task `sub_0800f9fc` redraws every 500 ms. Each area moves to its next page
+  when the page tick `0x2000746d` changes, which `sub_0800f9b2` does on key or timer events the harness
+  doesn't raise, so the tool bumps that byte itself. For each register, the RAM its getter reads (from
+  `tools/reg_ram_trace.py`) is pinned to three probes (u16 456/5678/271, u32 456/5678/87654, bytes
+  37/86). A register is **shown** on an area's page when at least two probes produce digits that equal
+  probe × one decimal scale, truncated or rounded. The third probe may auto-range (kWh → MWh) or clamp.
+  The page order found matches the manual's per-area lists (pp.37-38). That is how IR 195/196 were found
+  to be the grid area's `Gen1/Gen2 Voltage` pages, while IR 13/121 (the same RAM as each other) are on no page.
+- **Settings (HR).** The tool holds Enter for 3.5 s, steps through the settings with Up (codes 01-06,
+  09-25, 30, 34-37 in this boot state; 07, 08, 26-29, 31 and 32 are not offered) and opens each with Enter.
+  Each candidate register's RAM is seeded with probes (or one bit is toggled at the RAM bit the HR getter
+  serves it from), and the views whose digits or words follow are recorded. Byte fields (date, time,
+  HR 152) were seeded one byte at a time, and the byte order was checked against the HR getter.
+- **What counts.** A 6000XP row is **traced** and rated **high** when the LCD shows the register's
+  RAM with the expected scale (or the expected word per enum value), and the 6000XP manual names that
+  field or setting. The cell gives the area and page, or the setting and view, the probes and what was
+  shown. Unit icons (V, A, kW, kWh, Hz, %) are read off the manual's figure and were not traced segment
+  by segment. Still unconfirmed: the warning code field (IR 62/63 stays medium: single-bit seeds leave
+  the boot warning `06` shown); IR 5 SOH, HR 14 seconds and the HR 0 battery-type views; and every
+  setting this boot state hides.
+- **very high** where the Modbus PDF's name, scale and (for enums) values also agree, as on the other
+  models. Rows stay **high** where the LCD and manual leave a part to the Modbus PDF alone: the power
+  direction of IR 10/11 and IR 26/27 (each pair feeds one page, each with its own flow icon), the IR 0
+  state texts (the LCD shows only the hex number), and the IR 60/61 fault bit names. IR 195/196 are high
+  but not marked traced: the Modbus PDF leaves them unnamed, so the shared name/unit/scale cells are `—`.
+
+**How the untraced 6000XP rows are rated** (the scale above, with the manual as the only rating signal):
 
 - **medium**: the register is served and the 6000XP manual names the quantity or setting, i.e. an LCD-area
   item (pp.37-39), a numbered setting (pp.39-52), a status, warning or fault code table (pp.54-59), or a
@@ -333,12 +364,13 @@ LCD area 9 (p.38) says the panel shows AC Charge, Charge First and Force Dischar
 numbered setting describes Charge First or Force Discharge, and HR 74 and 76-89 are not served on this image.
 
 **`6000XP home`** marks the input registers whose quantity the manual's LCD-area table (p.37-38, areas 1-9)
-or its parallel note (p.27) puts on the home screen. It is **manual only, untraced**, so every `yes` is
-written `yes (manual only, untraced: …)`. Where the manual names per-leg values (`Grid1/Grid2 Voltage`,
+or its parallel note (p.27) puts on the home screen. Where the LCD trace found the register on an area's
+page, the cell reads `yes (area N (name), page k; LCD traced)`; otherwise it stays
+`yes (manual only, untraced: …)`. Where the manual names per-leg values (`Grid1/Grid2 Voltage`,
 `UPS1/UPS2 V`, `UPS1/UPS2 kW`), the per-leg registers (IR 193/194, 127/128, 129/130) are marked, not the
-line or total ones (IR 12, 20, 24). The manual's single `Grid Power` and `Grid Energy` are taken as import
-(IR 27, 37, 58/59), since the 6000XP doesn't export. The area-7 load consumption and the area-6 load percent
-aren't tied to any register.
+line or total ones (IR 12, 20, 24), and the trace agrees. The manual's single `Grid Power` page is fed by
+both IR 26 and IR 27. `Grid Energy` is IR 37 and IR 58/59 (import); no page follows the export counters.
+The area-7 load consumption and the area-6 load percent aren't tied to any register.
 
 ## The home columns (`12000XP home`, `18kPV home`)
 
@@ -460,7 +492,7 @@ Rules for the summary table:
   downstream maps key on); say if the 12000XP HMI calls it something else.
 - `12000XP home` / `18kPV home` / `6000XP home` say whether that model's main overview page shows
   the field (see [the home columns](#the-home-columns-12000xp-home-18kpv-home); the 6000XP's are
-  manual-only, see [the 6000XP columns](#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)):
+  from its manual, LCD-traced where the cell says so, see [the 6000XP columns](#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)):
   `yes (where)` or `no` for an input register, `—` for a holding register.
 
 ## How a register is traced (tools)
