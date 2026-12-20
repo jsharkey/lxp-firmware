@@ -75,16 +75,16 @@ Black-box, a fresh boot per value:
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | metadata source | 12000XP home | 18kPV home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 0 | Model (low word) | model code, low word | — (hex) | 1 | 0 | yes | high (HMI Basic › `Model:` renders HR 0 as the last 4 hex digits, seeded + 12000XP manual p.59 Fig 14.29 `Model:`; no Modbus PDF row) | — | — | HMI trace | — | — |
+| HR 0 | Model (low word) | model code, low word | — (hex) | 1 | 0 | yes | high (HMI Basic › `Model:` renders HR 0 as the last 4 hex digits, seeded + 12000XP manual p.59 Fig 14.29 `Model:`; no Modbus PDF row) | yes | high (LCD Device info (p24, p32) `Model`: one hex field, HR 1 then HR 0, 8 digits, no separator; VPs `5144`/`5145` = the registers, same RAM proven by `trace18k.py` + 18kPV manual p.52 Device Info figure `Model`, "inverter information", not editable; no Modbus PDF row) | HMI trace | — | — |
 | HR 0 b0-4 | GridDefaultSel | grid-protection default selector | enum | — | — | no | medium (firmware trace + black-box: 8 → default set A, else set B; write range 0-16; no HMI field, manual silent; other values' meaning open) | — | — | firmware trace | — | — |
-| HR 0 b5-7 | PowerRatingCode | power-rating code | enum | — | — | no | medium (firmware trace + black-box: code 1-7 sets the rating words and current limits; no HMI field, manual silent) | — | — | firmware trace | — | — |
-| HR 0 b8-9 | BatteryType | battery type | enum | — | — | yes | high (HMI Common p1 `Battery Type:` 0 `Run with No Battery`, 1 `Lead-Acid battery`, 2 `Lithium battery`, seeded + 12000XP manual p.37 and p.53 Fig 14.17, both listing the same three choices, p.66) | — | — | HMI trace | — | — |
-| HR 0 b10-14 | LithiumType | lithium battery brand preset | enum | — | — | yes | high (name: HMI Common p1 `Lithium Type:` + 12000XP manual p.37, p.53 Fig 14.17, p.66); values medium (HMI list only: 0 `Standard`, 1 `HinaESS`, 6 `Lux`, 22 `Naxin` rendered; the manual's "select 1 for an EG4 battery" does not match the HMI's 1) | — | — | HMI trace | — | — |
-| HR 0 b10-14 | LeadAcidCapacity | lead-acid capacity choice (when Battery Type = lead-acid) | enum | — | — | yes | high (HMI Common p1 `Lead-acid Capacity:` seeded 3 → `200Ah`, 30 → `1550Ah`, 31 → `Custom`; SET and the defaults loader turn n into HR 147 = 50 × (n + 1) Ah + 12000XP manual p.65 "Lead-acid Capacity: Select the total battery capacity"; the manual gives no list) | — | — | HMI trace | — | — |
+| HR 0 b5-7 | PowerRatingCode | power-rating code | enum | — | — | no | medium (firmware trace + black-box: code 1-7 sets the rating words and current limits; no HMI field, manual silent) | no | medium (firmware trace: the sanitizer `sub_08017d54` derives the rated power from it, see [HR064_089](HR064_089-charge-discharge-schedule.md); no LCD field of its own, 18kPV manual silent) | firmware trace | — | — |
+| HR 0 b8-9 | BatteryType | battery type | enum | — | — | yes | high (HMI Common p1 `Battery Type:` 0 `Run with No Battery`, 1 `Lead-Acid battery`, 2 `Lithium battery`, seeded + 12000XP manual p.37 and p.53 Fig 14.17, both listing the same three choices, p.66) | yes | high (LCD Advanced (p43-p45) `Battery type`: 0 `No battery`, 1 `Lead-acid`, 2 `Lithium`, VP `510A` = bits 8-9 of the same byte `0x200088ed`, seeded + 18kPV manual p.50 text, the same three choices, and p.50 Advanced figure; no Modbus PDF row) | HMI trace | — | — |
+| HR 0 b10-14 | LithiumType | lithium battery brand preset | enum | — | — | yes | high (name: HMI Common p1 `Lithium Type:` + 12000XP manual p.37, p.53 Fig 14.17, p.66); values medium (HMI list only: 0 `Standard`, 1 `HinaESS`, 6 `Lux`, 22 `Naxin` rendered; the manual's "select 1 for an EG4 battery" does not match the HMI's 1) | no | high (name: LCD Advanced `Lithium brand`, VP `510B` = bits 10-14 of `0x200088ed`, seeded + 18kPV manual p.50 text and figure, p.23); values medium (the LCD lists only `0:Lithium_0` … `31:Lithium_31`, no brand names; the manual names only 1 for EG4 batteries and `0:EG4` for LifePower4 V1 / RS485, p.23) | HMI trace | — | — |
+| HR 0 b10-14 | LeadAcidCapacity | lead-acid capacity choice (when Battery Type = lead-acid) | enum | — | — | yes | high (HMI Common p1 `Lead-acid Capacity:` seeded 3 → `200Ah`, 30 → `1550Ah`, 31 → `Custom`; SET and the defaults loader turn n into HR 147 = 50 × (n + 1) Ah + 12000XP manual p.65 "Lead-acid Capacity: Select the total battery capacity"; the manual gives no list) | no | low (no LCD field: the 18kPV LCD shows bits 10-14 only as `Lithium brand`; its `Lead capacity(Ah)` is HR 204, see [HR199_255](HR199_255-beyond-spec.md)) | HMI trace | — | — |
 | HR 0 b15 | — | — | — | — | — | no | low (set by the defaults, no reader; 0 on a real unit) | — | — | firmware trace | — | — |
-| HR 1 | Model (high word) | model code, high word | — (hex) | 1 | 0 | yes | high (HMI Basic › `Model:` renders HR 1 as the first 4 hex digits, seeded + 12000XP manual p.59 Fig 14.29 `Model:`; no Modbus PDF row) | — | — | HMI trace | — | — |
-| HR 1 b0 | AFCIPollEn | UART4 AFCI-board poll (factory label `Measurement`) | enum | — | — | no | medium (firmware trace: gates the UART4 AFCI poll; the hidden Debug tab renders 0 `Meter` / 1 `CT`, unreachable on a unit; manual silent) | — | — | firmware trace | — | — |
-| HR 1 b1-2 | — | — | — | — | — | no | low (firmware trace: read only by the UART4 task; meaning open) | — | — | firmware trace | — | — |
+| HR 1 | Model (high word) | model code, high word | — (hex) | 1 | 0 | yes | high (HMI Basic › `Model:` renders HR 1 as the first 4 hex digits, seeded + 12000XP manual p.59 Fig 14.29 `Model:`; no Modbus PDF row) | yes | high (LCD Device info (p24, p32) `Model`: one hex field, HR 1 then HR 0, 8 digits, no separator; VPs `5144`/`5145` = the registers, same RAM proven by `trace18k.py` + 18kPV manual p.52 Device Info figure `Model`, "inverter information", not editable; no Modbus PDF row) | HMI trace | — | — |
+| HR 1 b0 | AFCIPollEn | UART4 AFCI-board poll (factory label `Measurement`) | enum | — | — | no | medium (firmware trace: gates the UART4 AFCI poll; the hidden Debug tab renders 0 `Meter` / 1 `CT`, unreachable on a unit; manual silent) | yes | high (on the 18kPV: LCD Advanced (p19, p46, p54) `Meter or CT`: 0 `Meter`, 1 `CT`, VP `5106` = bit 0 of `0x200088ee`, seeded + 18kPV manual p.50 Advanced figure `Meter or CT`, and v2.4.2 p.80 text; no Modbus PDF row. Whether it also gates an AFCI poll here isn't traced) | firmware trace | — | — |
+| HR 1 b1-2 | — | — | — | — | — | no | low (firmware trace: read only by the UART4 task; meaning open) | no | high (name, on the 18kPV: LCD Advanced (p19, p46, p54) `Meter brand`, VP `5109` = bits 1-2 of `0x200088ee`, seeded + 18kPV manual p.50 Advanced figure `Meter type` in the same place and v2.4.2 p.80 text "Meter type"); values medium (LCD only: 0 `Eastron`, 1 `WattNode`, no icon for 2-3; the manual names only Eastron SDM630 meters, v1.3.0 p.19) | firmware trace | — | — |
 | HR 1 b3 | — | — | — | — | — | no | low (default 1, no reader on the 12000XP; 0 on a real unit) | — | — | firmware trace | — | — |
 | HR 1 b15 | — | — | — | — | — | no | low (firmware trace: cleared at every boot, switches several branches; meaning open) | — | — | firmware trace | — | — |
 
@@ -109,10 +109,33 @@ Black-box, a fresh boot per value:
 
 ### 18kPV
 
-Not assessed in this file. The 18kPV serves its HR 0/HR 1 from `0x200088ec`/`0x200088ee`
-with a different layout. Its rated-power code is the top 3 bits of HR 0
-([HR064_089](HR064_089-charge-discharge-schedule.md)), and HR 1 bit 3 gates its
-grid-type writes ([HR199_255](HR199_255-beyond-spec.md)).
+> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 0 2 --writes --follow`, `tools/dwin_vp_trace.py --settings`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence). Assessed 2026-12.
+
+The 18kPV serves HR 0 / HR 1 raw from the halfwords `0x200088ec` / `0x200088ee` (cold boot: HR 0 = 192, HR 1 = 0).
+Its rated-power code is bits 5-7 of HR 0, the top 3 bits of byte `0x200088ec`
+([HR064_089](HR064_089-charge-discharge-schedule.md)), as on the 12000XP. HR 1 bit 3 gates its
+grid-type writes ([HR199_255](HR199_255-beyond-spec.md)). The settings filler `sub_08035600` copies the pair and
+single fields into LCD variables:
+
+| field | VP (hop 2) | LCD (hop 3) |
+|---|---|---|
+| HR 1, HR 0 whole | `5144` = HR 1, `5145` = HR 0 (same-RAM proof) | Device info (p24, p32) `Model`: one hex field, 4 bytes, no separator, so HR 1 then HR 0 as `HHHHLLLL` |
+| HR 0 bits 8-9 | `510A` | Advanced (p43-p45) `Battery type` drop-down (toggle entry on p43): icons 144-146 = `0:No battery`, `1:Lead-acid`, `2:Lithium` |
+| HR 0 bits 10-14 | `510B` | Advanced (p43-p45) `Lithium brand` drop-down (picker page p9): icons 165-196 = `0:Lithium_0` … `31:Lithium_31` |
+| HR 1 bit 0 | `5106` | Advanced (p19, p46, p54) `Meter or CT`: icons 200-201 = `0: Meter`, `1: CT` |
+| HR 1 bits 1-2 | `5109` | Advanced (p19, p46, p54) `Meter brand`: icons 400-401 = `0:Eastron`, `1:WattNode` |
+| HR 1 bit 4 | `5108` | no LCD field |
+
+- **The bit fields are transforms, so `trace18k.py` lists them as "follows".** `dwin_vp_trace.py --settings` shows each of these VPs reading only the HR byte (`510A`/`510B` read `0x200088ed`, `5106`/`5108`/`5109` read `0x200088ee`). Seeding the registers with 123, 2376, 4999 and 14940 gives exactly bits 8-9 (`510A` 0, 1, 3, 2), bits 10-14 (`510B` 0, 2, 4, 14), bit 0 (`5106` 1, 0, 1, 0), bits 1-2 (`5109` 1, 0, 3, 2) and bit 4 (`5108` 1, 0, 0, 1).
+- **The 18kPV LCD has no lead-acid capacity index in HR 0.** Its Advanced page has a separate `Lead capacity(Ah)` number entry, VP `510C`, which is HR 204 ([HR199_255](HR199_255-beyond-spec.md)). Bits 10-14 appear only as `Lithium brand`.
+- **18kPV manual:**
+  - p.52 (Device Info): the figure shows `Model` in the same place as LCD p24; the text calls these rows inverter information, not editable.
+  - p.50 (Advanced Settings): "Battery type": No battery, Lead-acid or Lithium; for lead-acid enter the capacity; for lithium pick the brand in the `Lithium brand` list. The p.50 figure is LCD p43 (`Battery type`, `Lithium brand`, `Lead capacity(Ah)`).
+  - p.23 (battery set-up): for EG4 batteries select Lithium and brand 1; for LifePower4 V1 or RS485 use `0:EG4`. The LCD's own list names no brands (`Lithium_0` …), so the values stay **medium**.
+  - p.50, second Advanced figure (LCD p19): `Meter or CT`, `Meter type` and `CT ratio` in the places where the V18 LCD has `Meter or CT`, `Meter brand` and `CT ratio`. The v2.4.2 revision's LCD text (18kPV manual v2.4.2 p.80) describes `Meter or CT` and says to choose `Meter type` to match the installed meter. v1.3.0 p.19 says only Eastron SDM630 meters are supported; no revision names WattNode.
+- **Ratings:** `Model` (HR 0, HR 1) and `Battery type` are **high** (LCD + 18kPV manual; the Modbus PDF has no HR 0/1 row, so they can't reach very high). `Lithium brand` and `Meter brand` are high on the name, medium on the values. `Meter or CT` is high. Bits 0-4, 15 of HR 0 and bits 3, 15 of HR 1 are not assessed.
+- **On the 12000XP, HR 1 bits 0 and 1-2 have other uses** (the AFCI poll, a UART4 task test). The field names in the summary are the 12000XP's; the 18kPV cells say what the bits are on that image.
+- **Writes:** HR 1 accepts any word. HR 0 accepts writes too, with a validator on some bit fields (`trace18k.py --writes` byte scan: low byte up to 244, high byte up to 254); not analysed further.
 
 ### Terminology / discrepancies
 

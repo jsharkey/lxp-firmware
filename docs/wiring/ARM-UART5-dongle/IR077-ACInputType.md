@@ -48,7 +48,7 @@ through USART2 (the bits above name the frame fields to feed).
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | IR 77 bit 0 | ACInputType | AC input source (0 = Grid, 1 = Generator) | enum | 1 | 0 | yes | high (HMI overview pylon/generator icon, rendered + 12000XP manual p.44 + Modbus PDF encoding) | no | medium (LCD home-page grid/generator icon VP `5031` from the same byte; 18kPV manual figure p.30 shows only the grid state). Was low | HMI trace | yes (area 6, pylon / generator icon) | yes (pylon / generator icon, VP `5031`) |
 | IR 77 bit 1 | — | AC-couple power present (bit 2 ∧ IR 153 ≠ 0) | bool | — | — | no | medium | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | firmware trace | no | yes (AC-couple block arrow VP `50AA`, from the same bit of `0x200098e1`) |
-| IR 77 bit 2 | — | AC Couple active (HR 179 b11 ∧ controller engaged); gates the home-screen AC-couple block | bool | — | — | yes | high (HMI AC-couple block, rendered + 12000XP manual p.43) | no | low (no LCD field found for this bit on 18kPV) | HMI trace | yes (shows the AC-couple block) | yes (AC-couple block icon VP `505A`, icon 382, from the same setting bit `0x200089b7` bit 3) |
+| IR 77 bit 2 | — | AC Couple active (HR 179 b11 ∧ controller engaged); gates the home-screen AC-couple block | bool | — | — | yes | high (HMI AC-couple block, rendered + 12000XP manual p.43) | yes | high (on the 18kPV it mirrors HR 179 b11 **AC couple enable**, not the engaged state: LCD home-page AC-couple icon VP `505A` from the same bit, proven by seeding + 18kPV manual p.50 figure `AC couple` checkbox and p.29 AC-coupling text, as for HR 179 b11; Modbus PDF has no row). Was low | HMI trace | yes (shows the AC-couple block) | yes (AC-couple block icon VP `505A`, icon 382, from the same setting bit `0x200089b7` bit 3) |
 | IR 77 bit 3 | — | Smart-load power present (bit 4 ∧ IR 232 ≠ 0) | bool | — | — | no | low (dynamic firmware trace; no document) | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | firmware trace | no | no |
 | IR 77 bit 4 | — | Smart Load active (HR 179 b13 ∧ engaged) | bool | — | — | no | medium | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | firmware trace | no | no |
 | IR 77 bit 5 | — | always set by `sub_0801a678` (boot `0x20`) | bool | — | — | no | low | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | firmware trace | no | no |
@@ -83,7 +83,18 @@ bit 1 of `0x200098e1`, OR bit 2 from a condition on `0x200089b7`. Seeding each b
 - `98e1` = 2 or 3 gives `0x02`, and 1 or 4 gives 0;
 - `89b7` = 0xFF gives `0x04`, and small values give 0.
 
-So bit 0 is bit 0 of `0x20009b25`. (`trace18k.py`'s same-RAM proof pairs IR 77 with VP `50AA`, an animation on the home page, but that's a ÷100 artefact of the mixed word, not a match.)
+So bit 0 is bit 0 of `0x20009b25`.
+
+**Bit 2 is HR 179 bit 11, AC couple enable (found 2026-12).** Seeding `0x200089b7` alone (bank
+serializer and telemetry filler `sub_08033d4c`): only bit 3 matters. `0x08` and `0xFF` give IR 77 = `0x0004` and
+home VP `505A` = 1; `0x00`-`0x04`, `0x10`-`0x80` and `0xF7` give 0 for both. Bit 3 of `0x200089b7` is HR 179 bit 11
+`ACCoupleEn` ([HR176_180](HR176_180-power-caps-fans-FunctionEn2.md)), and `505A` is the home page's AC-couple
+icon (value 1 → icon 382, 0 → nothing drawn; [IR 153-235](IR153_235-beyond-spec.md)). So on the 18kPV bit 2 is the
+enable itself. The 12000XP's bit 2 also needs the AC-couple controller to be engaged; this image doesn't gate it
+on anything else in the serializer. The LCD draws the AC-couple block from the same bit (on the
+[AC-couple screenshot](provenance.md#18kpv-ac-couple-screenshot) it's drawn with AC couple running), and the 18kPV
+manual describes the setting (p.50 Advanced figure `AC couple`, p.29). That is the same evidence HR 179 b11 is
+rated on: **high**, 18kPV-traced. (`trace18k.py`'s same-RAM proof pairs IR 77 with VP `50AA`, an animation on the home page, but that's a ÷100 artefact of the mixed word, not a match.)
 
 **LCD end:** the home page (p8) has an icon variable on VP `5031`, a raw copy of the
 byte `0x20009b25` (`dwin_vp_trace.py`: probe `0x45` → `0x45`). It draws value 0 as icon 49 and
@@ -92,12 +103,12 @@ grid pylon and icon 102 the generator. The voltage field `5034` next to it, and 
 power fields `503A`/`504D`, also read that byte (as a selector by the look of it; not rendered). That matches the 12000XP
 behaviour: bit 0 = 0 grid, 1 generator.
 
-**Rating: medium, untraced.** The LCD trace gives both states and the same RAM, and the
+**Bit 0 rating: medium, untraced.** The LCD trace gives both states and the same RAM, and the
 Modbus PDF agrees on the encoding. But the 18kPV manual only pictures the grid state: its
 home-screen figure (18kPV manual p.30) shows the pylon with grid V/Hz, and the text never
-mentions a generator icon (searched "icon", "home screen", "generator" in §9). Bits 1-15 stay
-low. Bit 1's source `0x200098e1` also feeds VP `5051`/`50AA`, but neither proves a meaning,
-and bits 2-15 reach no LCD field.
+mentions a generator icon (searched "icon", "home screen", "generator" in §9; re-checked 2026-12 in
+every revision). Bit 2 is rated above. Bits 1 and 3-15 stay low. Bit 1's source `0x200098e1` also feeds VP `5051`/`50AA`, but neither proves a meaning,
+and bits 3-15 reach no LCD field.
 
 ### Terminology / discrepancies
 
