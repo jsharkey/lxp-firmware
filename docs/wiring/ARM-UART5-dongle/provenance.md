@@ -357,17 +357,67 @@ model's self-check). The panel is decoded through the firmware's own tables: the
   probe × one decimal scale, truncated or rounded. The third probe may auto-range (kWh → MWh) or clamp.
   The page order found matches the manual's per-area lists (pp.37-38). That is how IR 195/196 were found
   to be the grid area's `Gen1/Gen2 Voltage` pages, while IR 13/121 (the same RAM as each other) are on no page.
-- **Settings (HR).** The tool holds Enter for 3.5 s, steps through the settings with Up (codes 01-06,
-  09-25, 30, 34-37 in this boot state; 07, 08, 26-29, 31 and 32 are not offered) and opens each with Enter.
+- **Settings (HR).** The tool holds Enter for 3.5 s, steps through the settings with Up and opens each with
+  Enter. A plain boot offers codes 01-06, 09-25, 30 and 34-37. Two harness inputs open the rest:
+  `boot(level=2)` sets the access nibble (byte `0x20005a60`, IR 22's low nibble), and the menu walk at
+  `0x0800b002` offers 26-29, 31 and 32 only when it is 2 or more. `boot(battery=1)` sets HR 0 bits 8-9 to
+  lead-acid, which adds 07 and 08 (`0x08008360`). The access byte is unpacked from a received frame
+  (`0x080202f6`), likely the DSP's (inferred), so which units show those settings isn't known.
   Each candidate register's RAM is seeded with probes (or one bit is toggled at the RAM bit the HR getter
   serves it from), and the views whose digits or words follow are recorded. Byte fields (date, time,
-  HR 152) were seeded one byte at a time, and the byte order was checked against the HR getter.
+  HR 152-157) were seeded one byte at a time, and the byte order was checked against the HR getter.
+  `settings --auto` does this for every view without a candidate list. It records every served HR byte
+  the LCD code (`0x08005800`-`0x08010200`) reads while a view is drawn, then seeds each byte with 37 and 86
+  (plus single-bit flips for packed registers) and keeps the views that change. Bytes that every view reads
+  (HR 0, HR 1, HR 17, HR 21/110, HR 170) are seeded only in the settings that own them. HR 170 non-zero
+  lights every segment (`88888888`), a panel test, and some seeds only make a digit flicker, so each hit
+  was checked by hand with real values before a row was re-rated.
+- **Information pages (home screen, area 1).** Up/Down on the home screen steps area 1 through its pages:
+  `SOFA`/`SOFB`/`SOFC` firmware version (HR 9 low and high, HR 10 low, in hex), `CLAH` + HR 1 in hex,
+  `Sn-` + the 10 serial bytes (HR 2-6, the same RAM as IR 115-119; drawer `0x0800d948`), the parallel
+  info (`SINGLE`, or `1P`/`3P` + `H`/`S` + phase + count; drawer `0x0800db92`), the date, the time
+  `hhmmss` (the only view that shows HR 14's seconds), and `STA nn` (IR 0). `tools/seg6k.py info` dumps
+  them. The parallel page reads its own bytes (`0x20006bd6`, `0x20006b34`-`0x20006b36`), and the packer at
+  `0x08013440` copies the phase and count into IR 113, so those IR 113 fields are traced one hop back.
 - **What counts.** A 6000XP row is **traced** and rated **high** when the LCD shows the register's
   RAM with the expected scale (or the expected word per enum value), and the 6000XP manual names that
   field or setting. The cell gives the area and page, or the setting and view, the probes and what was
-  shown. Unit icons (V, A, kW, kWh, Hz, %) are read off the manual's figure and were not traced segment
-  by segment. Still unconfirmed: IR 5 SOH, HR 14 seconds and the HR 0 battery-type views, and every
-  setting this boot state hides.
+  shown. Still unconfirmed: IR 5 SOH, the lead-acid capacity (setting 03 shows `350` whatever HR 147's
+  RAM holds), setting 37 `PvChgFr` (its `101` follows no served byte), and the on/off settings 19, 20, 21
+  and 26-29: flipping their HR bits changes neither text nor icons in their views or on the home screen
+  in this boot state, and Up/Down in their edit views changes nothing either. A row the LCD shows but the manual doesn't name (settings 23 and 34-37 are not in the v1.7.3 list)
+  is traced but stays **medium**, as the scale says, unless the manual's spec table names it (HR 164).
+- **Icons** (`tools/seg6k.py icons`). Every lit bit that isn't a digit or decimal-point segment is an
+  icon, written `byte.mask` (e.g. `4.80`). The glass layout isn't known, so an icon is named only by what
+  lights it, and the manual's figure supplies the label when the code leaves one choice. Two methods:
+  - **Unit icons:** one drawer, `sub_0800582e(area, unit, index, value)`, draws the PV, UPS, grid and
+    load areas' digits and their unit icons. `icons units` calls it directly. Its unit codes:
+    | unit | value shown as | used for (call sites `0x08006bc4`-`0x0800c9fa`) |
+    |---|---|---|
+    | 0 | a whole number | voltages |
+    | 1 | x0.1 | frequencies |
+    | 2 | /1000, 2 decimals | powers (kW) |
+    | 3 / 4 | x0.1 | daily / total energy, each with its own label icon |
+
+    Each area lights its own icon per unit, the same one whichever register it shows, so a traced
+    register's unit agrees with the icon its page lights. From 10000 (1000.0 kWh) up, the energy units
+    swap the kWh-like icon pair for another icon and show value/10000 with 2 decimals (MWh-like; the sweep
+    sees it on IR 28/29/37/40-43). Index 1/2 lights the PV1/PV2 icon (8.04/8.02).
+  - **Flag sweep** (`icons`): every register-served byte the home screen's LCD code reads gets each
+    single-bit flip, plus 0x00 and 0xff. The icon set of each of 8 pages is then compared with the
+    unseeded run on the same page, so the time-animated flow arrows cancel out. It found:
+    - HR 0 bits 8-9: battery icons 3.80/4.80, or `no` (row high).
+    - HR 1 bit 3: the UPS area's split-phase sources (row medium).
+    - HR 1 bit 15: icon 23.01, unnamed.
+    - HR 110 bit 7: icon 26.08, the one setting 05 draws (row high).
+    - IR 77 bit 0: icon 34.04/34.08 (row high).
+    - IR 5 low byte: the battery bars (more than 0, at least 32, 64 and 128 light 1, 2, 4 and 5 segments).
+    - IR 0 at 4 or more: icons 0.80 and 2.20, beside the Fault (2.80) / Warning (1.80) faces that IR 60/61
+      and IR 62/63 light (code `0x080064d2`).
+    - IR 97: icon 10.80 on its own page.
+    - HR 17 bit 0: icon 25.02 (HR 17 has no row).
+    - The `0x200071a8` flag word served as IR 125/126: many icons; it is the board-variant and feature
+      word, not the generator energy the Modbus PDF names.
 - **The code field (area 4)** is drawn by `sub_08006294` in screen modes 0-6. It shows the fault word
   (IR 60/61) when that is non-zero, else the warning word (IR 62/63), as the number of one set bit, and it
   steps to the next set bit every 7 redraws (`tools/seg6k.py codes`). Two side effects of the emulated
@@ -395,7 +445,32 @@ model's self-check). The panel is decoded through the firmware's own tables: the
 - **low**: served but the 6000XP manual is silent (Modbus PDF only, as on the 18kPV), or a slot the 12000XP or 18kPV reuses for
   something else whose 6000XP use isn't traced (e.g. IR 14, 21, 22, 123-126).
 - **conflict**: the 6000XP manual contradicts itself (HR 0 b10-14 `LithiumType` values: p.40 vs p.18).
-- Holding-register **writes** were not exercised; the rating covers the read path and the manual.
+- **Writes (`tools/write6k.py`).** The dongle dispatcher `sub_080283fc` sends func 03/04 to
+  `sub_0803604c` and func 06/16 to `sub_08036524`. The tool calls the write handler with one func-06
+  frame per value, from the RAM a full emulated boot leaves (`tools/seg6k.py`; some limits, e.g. HR 176/177's
+  at `0x20006b42`/`0x20006b44`, are only filled in late), reads the result back through the HR getter,
+  and maps what is accepted. Every value 0-4095 is written, and above that the edges are binary-searched
+  between a ladder of values. It tells apart byte-wise checks (date, time, the hh:mm windows, HR 133,
+  HR 178) and packed flag words (single bits and bit pairs: HR 110 bits 5-6 = 3, HR 179 bits 11+13 and
+  HR 226 bits 0+1 are refused together). Refused writes answer exception 3 (illegal value); exception 2
+  (illegal address) and 4 mark registers that can't be written. Where a limit equals another register's
+  value, the partner was written first (`--after=REG=VAL`) to see the limit move (e.g. HR 100 ≤ HR 169
+  and HR 162, HR 125 ≤ HR 105 and HR 164, HR 213 ≥ HR 214 + 2.0 V). Each served HR row's cell ends with
+  what the writes show, and where the manual gives a range, whether the check agrees.
+  A specific window that fits the Modbus PDF's quantity (e.g. HR 25 0-229.9 V, HR 27 45.01-59.99 Hz,
+  HR 60 0-100 %) lifts a **low** row to **medium**: firmware bounds + Modbus PDF, as on the other models.
+  A window that says nothing about the quantity (any word, 0-255, 1-65535) leaves the row as it was, and
+  so does HR 63, whose 0-1000 in steps of 10 doesn't match the Modbus PDF's 1-4000. The writes are
+  emulated against the firmware's own checks; what the unit does with an accepted value (DSP push,
+  flash) isn't covered.
+- **The same profile on the 18kPV** (`tools/write6k.py --18kpv`): the frames go to the 18kPV's write
+  handler `sub_0801c704`. It starts from `tools/trace18k.py`'s boot (model code 6, the settings
+  sanitizer) with the factory defaults loaded; `--no-defaults` keeps the blank store. A refused write
+  sets `0x20009a7d`, and the read-back is the HR serializer `sub_0803ab14`. Run over HR 0-255, it agrees
+  with the ladder results already in the 18kPV cells. The window rule above lifted three 18kPV rows from
+  low to medium: HR 121 (0-80 %), HR 228 (40.0-59.5 V) and HR 135 (at most HR 134). It also corrected
+  HR 133 (each byte 1-200) and added the HR 0 pair refusals. Most remaining 18kPV low rows are flag bits
+  that accept any word, so writes can't lift them.
 
 **Settings 16 and 23** are missing from the v1.7.3 manual (the list skips from 15 to 17 and from 22 to 24).
 LCD area 9 (p.38) says the panel shows AC Charge, Charge First and Force Discharge settings, but no

@@ -1071,6 +1071,9 @@ class ArmSim:
             if (b, e - b + 1) not in snap["regions"]:
                 try: self.uc.mem_unmap(b, e - b + 1)
                 except Exception: pass
+        have = {(b, e - b + 1) for (b, e, _p) in self.uc.mem_regions()}
+        for (b, s) in snap["regions"] - have:              # remap any dropped above
+            self.uc.mem_map(b, s)                          # (a lazy page resized since)
         for (b, s, data) in snap["mem"]:
             self.uc.mem_write(b, data)
         self.uc.context_restore(snap["ctx"])

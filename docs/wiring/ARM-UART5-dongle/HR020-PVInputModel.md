@@ -24,7 +24,7 @@ PV inputs are wired. **Open:** its exact offset in the DSP config block.
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 20 | PVInputModel | PV input mode (0 DC source input, 3 both MPPTs on one string, 4 two independent strings) | enum | 1 | 0 | yes | high (HMI `PV Input Mode:` 0/3/4 + 12000XP manual p.53 three options; name also Modbus PDF, but its value-0 meaning differs, so no boost) | no | medium (values 0-7 **medium**: LCD option icons 50-57 = the Modbus PDF's "For 12KHybrid" list, but the 18kPV manual figure shows the drop-down closed and the text lists no options; name alone very high: LCD Advanced › `PV input` + 18kPV manual p.50 Advanced figure + Modbus PDF; writes 0-7) | no | medium (6000XP manual p.40 setting 2 `PV Input Mode`: S (two independent strings) / P (one string for both MPPTs), default S; the code values are not given; served from byte `0x200063c4` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 20 | PVInputModel | PV input mode (0 DC source input, 3 both MPPTs on one string, 4 two independent strings) | enum | 1 | 0 | yes | high (HMI `PV Input Mode:` 0/3/4 + 12000XP manual p.53 three options; name also Modbus PDF, but its value-0 meaning differs, so no boost) | no | medium (values 0-7 **medium**: LCD option icons 50-57 = the Modbus PDF's "For 12KHybrid" list, but the 18kPV manual figure shows the drop-down closed and the text lists no options; name alone very high: LCD Advanced › `PV input` + 18kPV manual p.50 Advanced figure + Modbus PDF; writes 0-7) | yes | very high (LCD trace: setting 02, PV area: value 0 shows `dc`, 3 shows `P`, 4 shows `S` (1, 2, 5, 6 show nothing); 0/3/4 are the Modbus PDF's DC source / one string on both MPPTs / two independent strings, and S/P are the manual's (its default S = 4; the emulated code default is 0 = `dc`); value 0 rests on the LCD and Modbus PDF only; 6000XP manual p.40 setting 2 `PV Input Mode`: S (two independent strings) / P (one string for both MPPTs), default S; the code values are not given; served from byte `0x200063c4` raw; `tools/seg6k.py`; writes (`tools/write6k.py`) accept 0-4: the LCD's `dc`/`P`/`S` (0, 3, 4) and 1-2, which it shows as blank) | HMI trace | — | — | — |
 
 ### Per-source detail
 
@@ -87,10 +87,16 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 > Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
 > 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
 > and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> No row here is shown on the emulated segment LCD (`tools/seg6k.py`), so each rating rests on the
-> 6000XP manual v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> Rows the emulated segment LCD shows (`tools/seg6k.py`) are listed under **LCD trace** below and rated
+> from it and the manual v1.7.3; every other rating rests on the manual and this read. The **code default** is the value an emulated boot serves with a blank config store, not
 > necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
 
 | reg | field | served from (6000XP RAM) | code default | 6000XP manual |
 |---|---|---|---|---|
 | HR 20 | PVInputModel | byte `0x200063c4` raw | `4` | p.40 setting 2 `PV Input Mode`: S (two independent strings) / P (one string for both MPPTs), default S; the code values are not given |
+
+**LCD trace** (seeded register RAM → what the panel shows; areas are the manual's p.37 LCD areas):
+
+| reg | field | LCD trace |
+|---|---|---|
+| HR 20 | PVInputModel | setting 02, PV area: value 0 shows `dc`, 3 shows `P`, 4 shows `S` (1, 2, 5, 6 show nothing); 0/3/4 are the Modbus PDF's DC source / one string on both MPPTs / two independent strings, and S/P are the manual's (its default S = 4; the emulated code default is 0 = `dc`); value 0 rests on the LCD and Modbus PDF only |

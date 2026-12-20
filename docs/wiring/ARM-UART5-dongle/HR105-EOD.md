@@ -1,5 +1,7 @@
 # HR 105 — EOD (end-of-discharge SOC)
 
+> **Write order:** the cross-register write rules for these registers (bounds that follow another register, gates, and writes that rewrite other registers) are in [`write-order.md`](write-order.md), which wins where a fixed `writes a-b` range here is really one instance of such a rule. Each register's tranche is also a column of [`fields.md`](fields.md).
+
 > **Dongle Modbus**, holding register (func `0x03`/`0x06`). Authoritative. See the [index](registers.md).
 
 | reg | name | unit | range |
@@ -21,7 +23,7 @@ SOCLowLimitForEPSDischg (index-only).
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 105 | EOD | On-grid end-of-discharge SOC | % | 1 | 0 | yes | very high (HMI `On Grid EOD SOC` 1 % + 12000XP manual p.70 + Modbus PDF); range medium (HMI only) | yes | very high (LCD `On-grid Cut-off(%)` 1 % + 18kPV manual p.48 + Modbus PDF `EOD`; writes 0-90) | yes | very high (LCD trace: setting 12 (area 3 (battery) shows the byte: seeded 1/2/37/86 → 1/2/37/86 %); 6000XP manual p.43 setting 12 `Eod` end-of-discharge SOC up to 90 %, default 15 % (= emulated code default 15); served from byte `0x2000644a` raw; Modbus PDF agrees; `tools/seg6k.py`) | HMI trace | — | — | — |
+| HR 105 | EOD | On-grid end-of-discharge SOC | % | 1 | 0 | yes | very high (HMI `On Grid EOD SOC` 1 % + 12000XP manual p.70 + Modbus PDF); range medium (HMI only) | yes | very high (LCD `On-grid Cut-off(%)` 1 % + 18kPV manual p.48 + Modbus PDF `EOD`; writes 0-90) | yes | very high (LCD trace: setting 12 (area 3 (battery) shows the byte: seeded 1/2/37/86 → 1/2/37/86 %); 6000XP manual p.43 setting 12 `Eod` end-of-discharge SOC up to 90 %, default 15 % (= emulated code default 15); served from byte `0x2000644a` raw; Modbus PDF agrees; `tools/seg6k.py`; writes (`tools/write6k.py`) accept from the higher of 10 % and HR 125 up to 100 %; the manual's top is 90 %) | HMI trace | — | — | — |
 
 ### Per-source detail
 

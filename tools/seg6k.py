@@ -37,6 +37,17 @@ Usage:
   python3 tools/seg6k.py settings [--jobs=N]
         # enter the settings menu with the keys, walk every reachable setting, seed each
         # candidate holding register (SETTING_CANDIDATES) and report which views follow it
+  python3 tools/seg6k.py settings --auto [--lead-acid] [--only=07,08] [--jobs=N]
+        # unlock every setting (IR 22 nibble = 2), and per view record which HR RAM the
+        # panel reads, seed each byte, and report what the panel then shows
+  python3 tools/seg6k.py info [pages]
+        # the home screen's area-1 information pages (Up), each with its phases
+  python3 tools/seg6k.py icons units
+        # call the area/unit drawer (sub_0800582e) for every area, unit and index and
+        # print the icon bits it lights, below and from 10000
+  python3 tools/seg6k.py icons [--jobs=N]
+        # flip each bit of every register-served byte the home screen reads and report
+        # the icon bits that turn on or off, per page
   python3 tools/seg6k.py codes [--jobs=N]
         # seed each bit of the fault and warning words and read the 2-digit code field
   python3 tools/seg6k.py trace ir 0 256 [--jobs=N]
@@ -58,6 +69,9 @@ APP = 0x08005000                 # the App's vector table (a bootloader sits bel
 SHADOW, NBYTES = 0x20006f48, 39  # the firmware's panel shadow (cross-check only)
 TICK_CTR = 0x2000746d            # LCD page tick (see module doc)
 POS_TAB, NPOS = 0x08028684, 29
+LEVEL_BYTE = 0x20005a60          # IR 22 low nibble, unpacked from a received frame (0x080202f6);
+                                 # the settings walk skips 26-29, 31, 32 below 2 (0x0800b002)
+HR0_RAM = 0x200063b7             # HR 0; bits 8-9 battery type (1 = lead-acid shows 07/08, 0x08008360)
 VARIANT_FLAG = 0x200071a8        # bit 16: one-chip board variant (forced set by sub_08010150)
 
 # sub_0800fc9a's character -> segment pattern (a = bit 0 ... g = bit 6), inverted.
@@ -182,12 +196,22 @@ class Seg6k:
         except Exception:
             pass
 
-    def boot(self, warm=6_000_000):
+    def boot(self, warm=6_000_000, level=None, battery=None):
+        """level: hold the IR 22 low nibble (LEVEL_BYTE) at this value; >= 2 shows settings
+        26-29, 31 and 32. battery: 'leadacid' holds HR 0 bits 8-9 at 1, which shows 07/08."""
         try:
             self.sim.run_reset(max_insn=2_000_000, vector_base=APP)
         except Exception:
             pass
         self._run(warm)
+        u = self.sim.uc
+        if level is not None:
+            self.seed[LEVEL_BYTE] = (1, (u.mem_read(LEVEL_BYTE, 1)[0] & 0xF0) | level)
+        if battery == "leadacid":
+            v = int.from_bytes(u.mem_read(HR0_RAM, 2), "little")
+            self.seed[HR0_RAM] = (2, (v & ~0x300) | 0x100)
+        if self.seed:
+            self._run(200 * TICK)
         return self
 
     _RTOS = ("_exc_depth", "_thread_on_psp", "_msp", "_systick_due", "_pendsv_set")
@@ -504,6 +528,113 @@ def settings_main(jobs):
     print("# not reachable by Up in this boot state:", " ".join(unreach), file=sys.stderr)
 
 
+# ---- automatic settings trace ---------------------------------------------------------
+# For each view (Enter depth) of each reachable setting: record the served HR RAM bytes the
+# panel code (0x08005800-0x08010200) reads while entering and showing it, then seed each byte
+# (two probes, plus every single-bit flip for packed registers) and report what changes.
+LCD_CODE = (0x08005800, 0x08010200)
+PACKED_HR = {0, 1, 21, 110, 112, 113, 120, 146, 178, 179, 226}
+NOISE = {0x20007378, 0x20007379}  # HR 170: a non-zero byte lights every segment (panel test)
+_HR110 = {"05", "14", "19", "20", "21", "27"}
+GENERIC = {0x200063b7: {"03"}, 0x200063b8: {"03"}, 0x200063b9: set(), 0x200063ba: set(),
+           0x200063c6: set(), 0x200063bf: _HR110, 0x200063c0: _HR110, 0x200063c1: _HR110,
+           0x200063c2: _HR110}  # read by every view: seeded only in the settings that own them
+
+
+def _hr_bytes():
+    b2r = {}
+    for reg, reads in _reg_ram("hr", 0, 256).items():
+        for a, sz in reads:
+            for k in range(sz):
+                b2r.setdefault(a + k, []).append(reg)
+    return b2r
+
+
+def _auto_worker(args):
+    variant, presses, code, b2r, depth = args
+    from unicorn.arm_const import UC_ARM_REG_PC
+    h = Seg6k().boot(level=2, battery=variant if variant == "leadacid" else None)
+    h.seed[FAULT_WORD] = (4, 0)
+    enter_settings(h)
+    for _ in range(presses):
+        press(h, K_UP)
+    base_seed = dict(h.seed)
+    lo, hi = min(b2r), max(b2r)
+    snaps, base, reads = [], [], []
+    for d in range(depth + 1):
+        snaps.append(h.snapshot())
+        r = set()
+
+        def hk(uc, acc, addr, size, value, ud, r=r):
+            if LCD_CODE[0] <= uc.reg_read(UC_ARM_REG_PC) < LCD_CODE[1]:
+                r.update(a for a in range(addr, addr + size) if a in b2r and a not in NOISE)
+        hd = h.sim.uc.hook_add(UC_HOOK_MEM_READ, hk, begin=lo, end=hi)
+        if d:
+            press(h, K_ENTER)
+        base.append({k: v for k, v in look(h).items() if k != "code"})
+        h.sim.uc.hook_del(hd)
+        reads.append(sorted(r))
+    out = []
+    for d in range(depth + 1):
+        for a in reads[d]:
+            if a in GENERIC and code not in GENERIC[a]:
+                continue
+            h.restore(snaps[d])
+            x0 = h.sim.uc.mem_read(a, 1)[0]
+            vals = [37, 86] + ([x0 ^ (1 << b) for b in range(8)] if set(b2r[a]) & PACKED_HR else [])
+            for val in vals:
+                h.restore(snaps[d])
+                h.seed = dict(base_seed)
+                h.seed[a] = (1, val)
+                try:
+                    if d:
+                        press(h, K_ENTER)
+                    got = {k: v for k, v in look(h).items() if k != "code"}
+                except Exception as e:            # a seed can drive the firmware off the map
+                    got = {"error": [type(e).__name__]}
+                for area in sorted(set(got) | set(base[d])):
+                    if got.get(area) != base[d].get(area):
+                        out.append((variant, code, d, a, b2r[a], x0, val, area,
+                                    "/".join(base[d].get(area, [])), "/".join(got.get(area, []))))
+            h.seed = dict(base_seed)
+    return out
+
+
+def settings_auto_main(jobs, variant, only=None, depth=4):
+    b2r = _hr_bytes()
+    h = enter_settings(Seg6k().boot(level=2, battery=variant if variant == "leadacid" else None))
+    codes = [(i, c) for i, c in setting_codes(h) if not only or c in only]
+    print("# %s: reachable settings: %s" % (variant, " ".join(c for _i, c in codes)), file=sys.stderr)
+    from multiprocessing import Pool
+    print("variant,setting,view,ram,hr,ram_before,seeded,area,shown_before,shown_after")
+    with Pool(jobs) as pool:
+        for part in pool.imap_unordered(_auto_worker, [(variant, i, c, b2r, depth) for i, c in codes]):
+            for v, c, d, a, regs, x0, val, area, b, g in part:
+                print("%s,%s,%d,0x%08x,%s,%d,%d,%s,%s,%s" % (v, c, d, a, "/".join(map(str, regs)), x0, val,
+                                                            area, b.replace(",", ";"), g.replace(",", ";")),
+                      flush=True)
+
+
+# ---- home-screen information pages (manual area 1) -------------------------------------
+# Up/Down on the home screen cycle area 1 through: firmware version (`SOFA` image family,
+# `SOFB` HR 9 low/high in hex, `SOFC` HR 10 low), the model code (`CLAH` + HR 1 in hex),
+# the serial number (`Sn-` + 5 characters of HR 2-6, then the other 5; 0x0800d948),
+# parallel info (`SINGLE`, or `1P`/`3P` + `H`/`S` + phase + count from bank B
+# 0x20006b34-36, the bytes IR 113 is packed from at 0x08013440; 0x0800db92), the date
+# and the time `hhmmss`.
+def info_main(pages=8):
+    h = Seg6k().boot()
+    for n in range(pages):
+        press(h, K_UP)
+        seen = []
+        for _ in range(8):
+            h._run(500 * TICK)
+            g = h.frame()[0]["general"]
+            if g not in seen:
+                seen.append(g)
+        print("page %d: %s" % (n + 1, " / ".join(seen)))
+
+
 # ---- the code field (manual LCD area 4) ------------------------------------------------
 # sub_08006294 (screen modes 0-6) draws the fault word IR 60/61 (u32 0x20006bcc) when it is
 # non-zero, else the warning word IR 62/63 (u32 0x20006bd0): the shown code is the bit
@@ -540,8 +671,133 @@ def codes_main(jobs):
             print("%s,%d,%s,%d" % ("fault" if w == FAULT_WORD else "warning", b, c.strip(), m))
 
 
+# ---- icons (non-digit segments) ------------------------------------------------------
+# decode() lists every lit bit that is not a digit or decimal-point segment as (byte, mask),
+# written `byte.mask` (e.g. 4.80). The glass layout is not known, so an icon is named only
+# by what lights it. Two tools:
+#   * units: sub_0800582e(area, unit, index, value) draws a 3-digit area and its unit icons
+#     (areas 1 pv, 2 ups, 3 grid, 4 load; unit 0 whole number, 1 x0.1, 2 /1000 with 2
+#     decimals, 3 and 4 x0.1 with a label icon each, both switching to another icon and
+#     /10000 from 10000 up; index 1/2 lights the PV1/PV2 icon). `icons units` calls it
+#     directly and prints the bits per (area, unit, index), below and above 10000.
+#   * sweep: every register-served RAM byte the home screen's LCD code reads (as `settings
+#     --auto` finds them) gets each single-bit flip plus 0x00 and 0xff, and the icon set of
+#     each of 8 pages is compared with the unseeded run (same page, so the time-animated
+#     flow icons cancel out).
+UNIT_DRAWER = 0x0800582e
+UNIT_AREAS = {1: "pv", 2: "ups", 3: "grid", 4: "load"}
+
+
+def _call_sim():
+    """A short-boot sim for direct calls, holding the RAM of a full boot (tools/write6k.py)."""
+    os.environ["LXP_FACTORY_IMAGE"] = IMG
+    import reg_ram_trace as rrt
+    ram = bytes(Seg6k().boot().sim.uc.mem_read(0x20000000, 0xe000))
+    s = rrt.boot()
+    s.uc.mem_write(0x20000000, ram)
+    return s
+
+
+def icons_units_main():
+    s = _call_sim()
+    snap = s.snapshot()
+    print("area,unit,index,icons_below_10000,shown_50,icons_from_10000,shown_20000")
+    for area, name in UNIT_AREAS.items():
+        for unit in range(6):
+            for idx in (0, 1, 2):
+                row = []
+                for val in (50, 20000):
+                    s.restore(snap)
+                    s.uc.mem_write(SHADOW, bytes(NBYTES))
+                    s.call(UNIT_DRAWER, (area, unit, idx, val))
+                    ar, ic = decode(bytes(s.uc.mem_read(SHADOW, NBYTES)))
+                    row += [" ".join("%d.%02x" % x for x in ic), ar[name].strip()]
+                print("%s,%d,%d,%s" % (name, unit, idx, ",".join(row)))
+
+
+def _home_reads():
+    """Register-served RAM bytes the LCD code reads over 10 home pages: {addr: (hr, ir)}."""
+    hr, ir = {}, {}
+    for space, d in (("hr", hr), ("ir", ir)):
+        for reg, reads in _reg_ram(space, 0, 256).items():
+            for a, sz in reads:
+                for k in range(sz):
+                    d.setdefault(a + k, []).append(reg)
+    from unicorn.arm_const import UC_ARM_REG_PC
+    allb = set(hr) | set(ir)
+    seen = set()
+
+    def hk(uc, acc, addr, size, value, ud):
+        if LCD_CODE[0] <= uc.reg_read(UC_ARM_REG_PC) < LCD_CODE[1]:
+            seen.update(a for a in range(addr, addr + size) if a in allb)
+    h = Seg6k().boot()
+    h.sim.uc.hook_add(UC_HOOK_MEM_READ, hk, begin=min(allb), end=max(allb))
+    h.cycle(10)
+    skip = NOISE | set(range(FAULT_WORD, FAULT_WORD + 4))      # fault word: held at 0 below
+    return {a: (hr.get(a, []), ir.get(a, [])) for a in sorted(seen - skip)}
+
+
+ICON_PAGES = 8
+
+
+def _icon_init():
+    global _IH, _ISNAP, _IBASE
+    _IH = Seg6k().boot()
+    _IH.seed[FAULT_WORD] = (4, 0)
+    _IH._run(200 * TICK)
+    _ISNAP = _IH.snapshot()
+    _IBASE = [set(ic) for _a, ic in _IH.cycle(ICON_PAGES)]
+
+
+def _icon_one(a):
+    h = _IH
+    h.restore(_ISNAP)
+    x0 = h.sim.uc.mem_read(a, 1)[0]
+    out = []
+    for v in sorted({x0 ^ (1 << b) for b in range(8)} | {0, 0xFF} - {x0}):
+        h.restore(_ISNAP)
+        h.seed = {FAULT_WORD: (4, 0), a: (1, v)}
+        try:
+            frames = h.cycle(ICON_PAGES)
+        except Exception as e:                    # a seed can drive the firmware off the map
+            out.append((v, None, type(e).__name__, ""))
+            continue
+        for pg, (_ar, ic) in enumerate(frames):
+            on, off = sorted(set(ic) - _IBASE[pg]), sorted(_IBASE[pg] - set(ic))
+            if on or off:
+                out.append((v, pg, " ".join("%d.%02x" % x for x in on), " ".join("%d.%02x" % x for x in off)))
+    h.seed = {FAULT_WORD: (4, 0)}
+    return a, x0, out
+
+
+def icons_sweep_main(jobs):
+    reads = _home_reads()
+    from multiprocessing import Pool
+    print("ram,hr,ir,ram_before,seeded,page,icons_on,icons_off")
+    with Pool(jobs, _icon_init) as pool:
+        for a, x0, out in pool.imap_unordered(_icon_one, list(reads)):
+            hr, ir = reads[a]
+            for v, pg, on, off in out:
+                print("0x%08x,%s,%s,%d,%d,%s,%s,%s" % (a, "/".join(map(str, hr)), "/".join(map(str, ir)), x0, v,
+                                                      "" if pg is None else pg, on, off), flush=True)
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if args and args[0] == "info":
+        info_main(int(args[1]) if len(args) > 1 else 8)
+        return
+    if args and args[0] == "settings" and "--auto" in sys.argv:
+        jobs = int(next((a.split("=")[1] for a in sys.argv if a.startswith("--jobs=")), "4"))
+        only = next((a.split("=")[1].split(",") for a in sys.argv if a.startswith("--only=")), None)
+        settings_auto_main(jobs, "leadacid" if "--lead-acid" in sys.argv else "lithium", only)
+        return
+    if args and args[0] == "icons":
+        if len(args) > 1 and args[1] == "units":
+            icons_units_main()
+        else:
+            icons_sweep_main(int(next((a.split("=")[1] for a in sys.argv if a.startswith("--jobs=")), "4")))
+        return
     if args and args[0] == "codes":
         codes_main(int(next((a.split("=")[1] for a in sys.argv if a.startswith("--jobs=")), "4")))
         return

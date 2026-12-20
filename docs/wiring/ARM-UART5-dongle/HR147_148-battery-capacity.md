@@ -1,5 +1,7 @@
 # HR 147-148 — battery capacity / nominal voltage
 
+> **Write order:** the cross-register write rules for these registers (bounds that follow another register, gates, and writes that rewrite other registers) are in [`write-order.md`](write-order.md), which wins where a fixed `writes a-b` range here is really one instance of such a rule. Each register's tranche is also a column of [`fields.md`](fields.md).
+
 > **Dongle Modbus**, holding register (func `0x03`/`0x06`). Authoritative. See the [index](registers.md).
 
 | reg | name | unit | range | note |
@@ -74,8 +76,8 @@ Nothing else changes. No row anywhere shows HR 148, HR 150/151 or HR 106-109.
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 147 | Battery capacity | battery capacity (HMI: Lead-acid Capacity) | Ah | 1 | 0 | yes | very high (HMI `Lead-acid Capacity` Ah + 12000XP manual p.66, Fig 14.7 p.49 + Modbus PDF); range medium (firmware/HMI only) | no | n/a (not served: reads constant 0, writes refused) | no | medium (6000XP manual p.40 setting 3: lead-acid battery capacity in Ah; served from u16 `0x2000641c` raw; LCD untraced) | HMI trace | — | — | — |
-| HR 148 | Battery nominal Voltage | battery nominal voltage | V | 0.1 | 1 | no | low | no | n/a (not served: reads constant 0, writes refused) | no | low (Modbus PDF only: served from u16 `0x2000641e` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 147 | Battery capacity | battery capacity (HMI: Lead-acid Capacity) | Ah | 1 | 0 | yes | very high (HMI `Lead-acid Capacity` Ah + 12000XP manual p.66, Fig 14.7 p.49 + Modbus PDF); range medium (firmware/HMI only) | no | n/a (not served: reads constant 0, writes refused) | no | medium (6000XP manual p.40 setting 3: lead-acid battery capacity in Ah; served from u16 `0x2000641c` raw; LCD untraced; writes (`tools/write6k.py`) accept 1-65535 (no upper limit)) | HMI trace | — | — | — |
+| HR 148 | Battery nominal Voltage | battery nominal voltage | V | 0.1 | 1 | no | low | no | n/a (not served: reads constant 0, writes refused) | no | medium (firmware bounds + Modbus PDF: writes accept 40.0-59.0 V (0.1 V) (`tools/write6k.py`); served from u16 `0x2000641e` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 
 ### Per-source detail
 

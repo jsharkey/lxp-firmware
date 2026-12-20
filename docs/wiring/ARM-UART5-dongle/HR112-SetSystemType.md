@@ -1,5 +1,7 @@
 # HR 112 — SetSystemType
 
+> **Write order:** the cross-register write rules for these registers (bounds that follow another register, gates, and writes that rewrite other registers) are in [`write-order.md`](write-order.md), which wins where a fixed `writes a-b` range here is really one instance of such a rule. Each register's tranche is also a column of [`fields.md`](fields.md).
+
 > **Dongle Modbus**, holding register (func `0x03`/`0x06`). Authoritative. See the [index](registers.md).
 
 | reg | name | values |
@@ -23,7 +25,7 @@ between inverters uses a CAN bus; a mismatch raises E008/E009/E010
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 112 | SetSystemType | Parallel system type | — (enum) | 1 | 0 | yes | very high (HMI `Set System Type` 0/1/3 + 12000XP manual p.55 + Modbus PDF); value 2 low (Modbus PDF only) | yes | very high (LCD `Role` 1 `1 phase master`, 2 `Slave`, 3 `3 phase master` + 18kPV manual p.51, p.70, p.72 + Modbus PDF); value 0 high (LCD and 18kPV manual `2 x 208 master`; the Modbus PDF's 0 = non-parallel doesn't apply); a write of 0 is refused, and 4 stores 0 | no | medium (6000XP manual p.46 setting 21 parallel type `NoPL`/`1PH`/`3PH`, default NoPL; code values not given; served from byte `0x200063c7` raw; LCD untraced) | HMI trace | — | — | — |
+| HR 112 | SetSystemType | Parallel system type | — (enum) | 1 | 0 | yes | very high (HMI `Set System Type` 0/1/3 + 12000XP manual p.55 + Modbus PDF); value 2 low (Modbus PDF only) | yes | very high (LCD `Role` 1 `1 phase master`, 2 `Slave`, 3 `3 phase master` + 18kPV manual p.51, p.70, p.72 + Modbus PDF); value 0 high (LCD and 18kPV manual `2 x 208 master`; the Modbus PDF's 0 = non-parallel doesn't apply); a write of 0 is refused, and 4 stores 0 | yes | very high (LCD trace: setting 21 `Para`, first view: seeding byte `0x200063c7` with 0 shows `noPL`, 1 `1PH`, 3 `3PH`; 2, 4 and 5 show nothing. 0/1/3 are the Modbus PDF's non-parallel / single-phase / three-phase values (as on the 12000XP HMI); 6000XP manual p.46 setting 21 parallel type `NoPL`/`1PH`/`3PH`, default NoPL; code values not given; Modbus PDF agrees; served from byte `0x200063c7` raw; `tools/seg6k.py`; writes (`tools/write6k.py`) accept 0, 1 and 3 (2 is refused), the LCD's `noPL`/`1PH`/`3PH`) | HMI trace | — | — | — |
 
 Enum (register value → HMI text, all four rendered): `0` → `Not Parallel`, `1` → `Single phase`,
 `2` → `NULL` (placeholder; not a real option), `3` → `Three  phase` (two spaces in the factory string).
@@ -102,10 +104,16 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 > Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
 > 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
 > and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> No row here is shown on the emulated segment LCD (`tools/seg6k.py`), so each rating rests on the
-> 6000XP manual v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> Rows the emulated segment LCD shows (`tools/seg6k.py`) are listed under **LCD trace** below and rated
+> from it and the manual v1.7.3; every other rating rests on the manual and this read. The **code default** is the value an emulated boot serves with a blank config store, not
 > necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
 
 | reg | field | served from (6000XP RAM) | code default | 6000XP manual |
 |---|---|---|---|---|
 | HR 112 | SetSystemType | byte `0x200063c7` raw | `0` | p.46 setting 21 parallel type `NoPL`/`1PH`/`3PH`, default NoPL; code values not given |
+
+**LCD trace** (seeded register RAM → what the panel shows; areas are the manual's p.37 LCD areas):
+
+| reg | field | LCD trace |
+|---|---|---|
+| HR 112 | SetSystemType | setting 21 `Para`, first view: seeding byte `0x200063c7` with 0 shows `noPL`, 1 `1PH`, 3 `3PH`; 2, 4 and 5 show nothing. 0/1/3 are the Modbus PDF's non-parallel / single-phase / three-phase values (as on the 12000XP HMI) |

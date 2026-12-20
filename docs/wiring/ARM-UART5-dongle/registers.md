@@ -79,6 +79,17 @@ Every file's Summary table is collected into **[`fields.md`](fields.md)**
 scale, decimals, traced, confidence and metadata source. That is the table to
 apply to downstream register maps. The notes below give the headline only.
 
+## Write order (for a holding-register writer)
+
+Some holding registers are checked against others when written (a minimum may not pass its
+maximum, a value is refused until a feature bit enables it), and some writes rewrite other
+registers (battery type, grid standard and system type load presets). **[`write-order.md`](write-order.md)**
+groups every HR into write *tranches* per model: write lower tranches first, and inside a
+coupled-limit group raise from the top down and lower from the bottom up. The tranche is also
+a column of [`fields.md`](fields.md). No delay is needed between tranches: every rewrite is
+made before the reply, so a read sent after the reply sees it
+([Timing](write-order.md#timing--when-the-new-values-can-be-read)).
+
 ## How provenance is categorized
 
 Every documented **input** register resolves to one of:

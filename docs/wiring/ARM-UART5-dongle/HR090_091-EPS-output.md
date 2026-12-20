@@ -1,5 +1,7 @@
 # HR 90-91 — EPS output V/F set
 
+> **Write order:** the cross-register write rules for these registers (bounds that follow another register, gates, and writes that rewrite other registers) are in [`write-order.md`](write-order.md), which wins where a fixed `writes a-b` range here is really one instance of such a rule. Each register's tranche is also a column of [`fields.md`](fields.md).
+
 > **Dongle Modbus**, holding register (func `0x03`/`0x06`). Authoritative. See the [index](registers.md).
 
 | reg | name | unit | values |
@@ -23,8 +25,8 @@ USART3 ([`docs/08`](../../08-arm-dsp-config-protocol.md)).
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| HR 90 | EPSVoltageSet | EPS (off-grid) output voltage set | V | 1 | 0 | yes | high (HMI `EPS Voltage Set` six options + 12000XP manual p.54; Modbus PDF value list differs, see discrepancies) | no | medium (firmware: u16 `0x2000895a`; accepts exactly 202, 208, 220, 230, 240; no LCD field; 18kPV manual v2.4.2 p.47 web settings name `EPS Voltage Set(V)` only) | no | medium (6000XP manual p.40 setting 4: AC output voltage 200/208/220/230/240 VAC, default 240 (served from byte `0x200063bd` through a lookup; emulated code default 220); served from byte `0x200063bd` (probe `0x1234` → `0x00c8`); LCD untraced) | HMI trace | — | — | — |
-| HR 91 | EPSFreqSet | EPS (off-grid) output frequency set | Hz | 1 | 0 | yes | very high (HMI `EPS Frequency Set` 50/60 + 12000XP manual p.54 + Modbus PDF) | yes | very high (LCD Advanced `Grid Freq` 50/60 + 18kPV manual p.50 + Modbus PDF 50/60; writing 60 also reloads the 60 Hz grid-protection defaults) | no | medium (6000XP manual p.40 setting 4: AC output frequency 50/60 Hz, default 60 (same byte `0x200063bd`; emulated code default 50); served from byte `0x200063bd` (probe `0x1234` → `0x0032`); LCD untraced) | HMI trace | — | — | — |
+| HR 90 | EPSVoltageSet | EPS (off-grid) output voltage set | V | 1 | 0 | yes | high (HMI `EPS Voltage Set` six options + 12000XP manual p.54; Modbus PDF value list differs, see discrepancies) | no | medium (firmware: u16 `0x2000895a`; accepts exactly 202, 208, 220, 230, 240; no LCD field; 18kPV manual v2.4.2 p.47 web settings name `EPS Voltage Set(V)` only) | yes | very high (LCD trace: setting 04, UPS area, first view: bits 0-2 of `0x200063bd` index the same table the HR 90 getter uses (0 208, 1 220, 2 230, 3 240, 4 200, 5 127, 6/7 230 V), and the view shows the volts HR 90 serves; 127 V is not in the manual; 6000XP manual p.40 setting 4: AC output voltage 200/208/220/230/240 VAC, default 240; Modbus PDF agrees; served from byte `0x200063bd` (probe `0x1234` → `0x00c8`); `tools/seg6k.py`; writes (`tools/write6k.py`) accept exactly 127, 200, 208, 220, 230 and 240, the LCD's table (127 is not in the manual)) | HMI trace | — | — | — |
+| HR 91 | EPSFreqSet | EPS (off-grid) output frequency set | Hz | 1 | 0 | yes | very high (HMI `EPS Frequency Set` 50/60 + 12000XP manual p.54 + Modbus PDF) | yes | very high (LCD Advanced `Grid Freq` 50/60 + 18kPV manual p.50 + Modbus PDF 50/60; writing 60 also reloads the 60 Hz grid-protection defaults) | yes | very high (LCD trace: setting 04, UPS area, second view: bit 3 of `0x200063bd` shows `50.0` / `60.0`, the Hz HR 91 serves; 6000XP manual p.40 setting 4: AC output frequency 50/60 Hz, default 60 (same byte `0x200063bd`; emulated code default 50); Modbus PDF agrees; served from byte `0x200063bd` (probe `0x1234` → `0x0032`); `tools/seg6k.py`; writes (`tools/write6k.py`): 50, 60; anything else gets exception 3, illegal value) | HMI trace | — | — | — |
 
 Enum values for HR 90 (register value → 12000XP HMI text), **all six rendered**:
 `208` → `208/120 V`, `220` → `220/110 V`, `230` → `230/115 V`, `240` → `240/120 V`,
@@ -83,11 +85,18 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 > Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
 > 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
 > and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> No row here is shown on the emulated segment LCD (`tools/seg6k.py`), so each rating rests on the
-> 6000XP manual v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
+> Rows the emulated segment LCD shows (`tools/seg6k.py`) are listed under **LCD trace** below and rated
+> from it and the manual v1.7.3; every other rating rests on the manual and this read. The **code default** is the value an emulated boot serves with a blank config store, not
 > necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
 
 | reg | field | served from (6000XP RAM) | code default | 6000XP manual |
 |---|---|---|---|---|
 | HR 90 | EPSVoltageSet | byte `0x200063bd` (probe `0x1234` → `0x00c8`) | `220` | p.40 setting 4: AC output voltage 200/208/220/230/240 VAC, default 240 (served from byte `0x200063bd` through a lookup; emulated code default 220) |
 | HR 91 | EPSFreqSet | byte `0x200063bd` (probe `0x1234` → `0x0032`) | `50` | p.40 setting 4: AC output frequency 50/60 Hz, default 60 (same byte `0x200063bd`; emulated code default 50) |
+
+**LCD trace** (seeded register RAM → what the panel shows; areas are the manual's p.37 LCD areas):
+
+| reg | field | LCD trace |
+|---|---|---|
+| HR 90 | EPSVoltageSet | setting 04, UPS area, first view: bits 0-2 of `0x200063bd` index the same table the HR 90 getter uses (0 208, 1 220, 2 230, 3 240, 4 200, 5 127, 6/7 230 V), and the view shows the volts HR 90 serves; 127 V is not in the manual |
+| HR 91 | EPSFreqSet | setting 04, UPS area, second view: bit 3 of `0x200063bd` shows `50.0` / `60.0`, the Hz HR 91 serves |

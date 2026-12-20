@@ -201,7 +201,7 @@ current draw as a total from all connected inverters" (p.37). It shows the maste
 HR 101/102 are **system totals**, presumably split across units downstream
 (DSP/parallel side, not traced). **Quirk:** the manual says 0-4480 A for paralleled
 charge current (p.65). The firmware caps at 3520 A
-([docs/31 Q27](31-factory-quirks.md)).
+([docs/31 Q28](31-factory-quirks.md)).
 
 **Three-phase auto phase.** With HR 112 = 3, `sub_0802580a` → `sub_0802515c` adopt a
 phase code 3-5 that comes back in the peer's echo record (`0x2000d35f`). They set the
@@ -300,7 +300,7 @@ function takes it.
 ⚠️ **Adopted values skip the dongle range checks.** The test values were
 arbitrary, and the ARM stored them as they came (HR 101 = 4418, HR 99 = 57653),
 well past the limits the dongle writer enforces. A bad value on one unit's bus
-would land on every unit. Logged as [docs/31 Q28](31-factory-quirks.md).
+would land on every unit. Logged as [docs/31 Q29](31-factory-quirks.md).
 
 ## 6. What a slave's own dongle writes do
 

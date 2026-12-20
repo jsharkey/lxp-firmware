@@ -302,10 +302,14 @@ class Tracer:
             s.uc.hook_del(h)
         exc = W.pop(EXC_FLAG, 0) == 1
         dirty = W.pop(DIRTY, None)
-        _, regs = self.bank("hr") if not exc else (None, None)
+        rb = None
+        if not exc:                             # serialize the bank as the write left it (bank() would
+            s.call(SERIALIZER["hr"], (0, BANK, 0))   # restore the snapshot first and read the old value)
+            b = s.rbytes(BANK + 2 * reg, 2)
+            rb = b[0] | b[1] << 8
         return {"value": val, "exception": exc, "dirty": dirty is not None,
                 "stores": {f"0x{a:08x}": v for a, v in sorted(W.items())},
-                "readback": None if exc else regs[reg]}
+                "readback": rb}
 
     def _edge(self, reg, good, bad, make=lambda v: v):
         """Boundary between an accepted value and a refused one (binary search)."""
