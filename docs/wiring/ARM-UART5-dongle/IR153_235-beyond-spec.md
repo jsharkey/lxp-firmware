@@ -1,68 +1,370 @@
 # IR 153-235 — input registers served beyond the Modbus PDF
 
-> **Dongle Modbus**, input registers (func `0x04`, read-only). Authoritative.
-> See the [index](registers.md). The Modbus PDF's input table **ends at IR 152**
-> (Modbus PDF p.12). The ceaa-07xx IR getter keeps serving real RAM above that; this file lists
-> every served register in **IR 153-235** (the 521-598 block is in
-> [`IR521_598-extended-block`](IR521_598-extended-block.md)). New file from the
-> provenance pass. Names in *italics* are ours, not a vendor name.
+> **Dongle Modbus**, input registers (func `0x04`, read-only). Authoritative. [Index](registers.md) · [method and rating scale](provenance.md) · [all fields](fields.md)
 
-| reg | name | unit | note |
+The Modbus PDF's input table **ends at IR 152** (p.12), so it is silent on every register here. The IR 521-598 block is
+in [`IR521_598-extended-block`](IR521_598-extended-block.md).
+
+## Fields
+
+Names in *italics*, and *Paccouple* / *Eaccouple*, are ours, not a vendor name.
+
+| reg | field | name | description | metadata source |
+|---|---|---|---|---|
+| IR 153 | Paccouple | AC-couple power (into the Smart Load port, AC Couple active) | Power coming in from an AC-coupled PV inverter, whole W, never negative. 12000XP: the filtered inbound part of the Smart Load port's power, non-zero only while AC Couple is enabled and engaged (IR 77 bit 2). 18kPV: the GEN-port power (IR 123's RAM) while the `AC couple` setting is on, zeroed below 135 W. 6000XP: as the 12000XP; its ARM filters the positive part of the same DSP field, which its DSP sends with the opposite sign ([docs/56 §5](../../56-6000xp-dsp-ingest-vs-12000xp.md#tag-3-0x2b-the-two-dsps-use-opposite-signs-2026-12)). | firmware trace + HMI render (untraced) |
+| IR 170 | Pload (LOAD) | total load power (Peps + on-grid load) | Total load power, whole W, clamped at 0: on the 12000XP, Peps (IR 24) plus the Grid-tab on-grid load, minus AC-couple inflow, filtered; on the 18kPV, one of three branches (grid, AC couple, generator), unfiltered, and the figure IR 171-173 integrate. 6000XP: served, meaning not traced. | firmware trace + HMI label (untraced) |
+| IR 171 | *Eload_day* | load (consumption) energy today | 18kPV only: load energy today, 0.1 kWh, the inverter's own integral of IR 170 (ticks with IR 170 ≤ 100 W are skipped). Reads 0 on the 12000XP and 6000XP. | HMI trace |
+| IR 172-173 | *Eload_all* (L/H pair, u32) | load (consumption) energy total | 18kPV only: lifetime load energy, 0.1 kWh, u32 (IR 172 low word, IR 173 high), same integral as IR 171. Reads 0 on the 12000XP and 6000XP. | HMI trace |
+| IR 174 | — | status bits d0e8 | Status bits (bit 15 set at boot, bit 8 copies an internal flag); meaning not traced. | firmware trace |
+| IR 175 | — | EPS-overload recovery countdown (18kPV) | 18kPV only: seconds left before the inverter retries after an EPS (off-grid) overload, shown on the alarm page only while W028 is active. Reads 0 on the 12000XP and 6000XP. | firmware trace + LCD |
+| IR 193 | VgridL1N | grid L1-N voltage | Split-phase grid L1-N voltage, 0.1 V. Served by the 12000XP and 6000XP; the 18kPV serves this at IR 140 and reads 0 here. | HMI trace |
+| IR 194 | VgridL2N | grid L2-N voltage | Split-phase grid L2-N voltage, 0.1 V. Served by the 12000XP and 6000XP; the 18kPV serves this at IR 141 and reads 0 here. | HMI trace |
+| IR 195 | — | split-phase word bank+0x44 | On the 6000XP, the generator leg-1 voltage, 0.1 V (the LCD page the manual calls `Gen1 Voltage`). On the 12000XP a raw split-phase word whose meaning is not traced. Reads 0 on the 18kPV. | HMI trace |
+| IR 196 | — | split-phase word bank+0x46 | On the 6000XP, the generator leg-2 voltage, 0.1 V (`Gen2 Voltage`). On the 12000XP a raw split-phase word, meaning not traced. Reads 0 on the 18kPV. | HMI trace |
+| IR 197-204 | — | power slots d124/d134/d130/d140/d12c/d13c/d128/d138 | Eight internal power slots, whole W (÷10 from 0.1 W); which powers they are is not traced. Not on the 18kPV. | firmware trace |
+| IR 210 | — | d178 (transformed) | Internal word served through a transform we haven't decoded; meaning not traced. Not on the 18kPV. | firmware trace |
+| IR 211 | Peps_port | EPS-port power | Power out of the EPS (backup) port, whole W, on-grid and off-grid; the total port output that Psmart is capped at, minus Psmart. Not on the 18kPV. | firmware trace + HMI label (untraced) |
+| IR 212 | Pgrid_side | grid-side power | Grid-side load, whole W: the on-grid load less Psmart and Peps_port, clamped at 0. Not on the 18kPV. | firmware trace + HMI label (untraced) |
+| IR 213 | — | c06e | Internal word, raw; meaning not traced. Not on the 18kPV. | firmware trace |
+| IR 232 | Psmart | smart-port power | Power out of the Smart Load port, whole W: the filtered outbound part of the port's signed power, non-zero only while Smart Load is engaged (IR 77 bit 4), capped at the total port output. Not on the 18kPV; 6000XP served, meaning not traced. | firmware trace + HMI label (untraced) |
+| IR 233 | Eaccouple_day | AC-couple energy today | 12000XP: AC-couple energy today, 0.1 kWh, the inverter's own integral of IR 153; the same on the 6000XP (parity with the DSP sign modelled, docs/56 §5). Not on the 18kPV. | firmware trace (placement only) |
+| IR 234-235 | Eaccouple_all (L/H pair, u32) | AC-couple energy total | 12000XP: lifetime AC-couple energy, 0.1 kWh, u32 (IR 234 low word, IR 235 high), same integral as IR 233; the same on the 6000XP. Not on the 18kPV. | firmware trace (placement only) |
+
+## Behavior
+
+- **AC-couple power (IR 153) means the same on every model, but the port and gate differ:**
+
+  | | 12000XP, 6000XP | 18kPV |
+  |---|---|---|
+  | port | Smart Load port | GEN port |
+  | non-zero while | AC Couple is enabled **and engaged** (IR 77 bit 2) | the `AC couple` setting is on and the power is ≥ 135 W |
+  | filter | low-pass | none |
+  | in the load equation | **subtracted**: the inverter word already includes it | **added**: `Pinv` doesn't include it |
+
+- **Load energy:** the 18kPV integrates its own (IR 171-173). The 12000XP and 6000XP serve 0 there, so a downstream
+  figure has to be summed from other counters ([Load powers](#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived)).
+- **IR 154-169** (not listed above) are served by the read handler from a RAM struct, before the getter is called
+  (12000XP `0x2000cd5c` +0x44..+0x63, `0x0801f16a`; 6000XP `0x200068ac`). They read 0 on the emulated boot and in the
+  real-unit capture, and no writer has been identified ([IR 400-1119](IR400_1119-event-history.md#where-the-data-comes-from)).
+- **Other IR 170-235** not listed above read a constant 0 on the 12000XP.
+- **The 18kPV has no fields of its own at IR 186-245.** Those addresses can echo holding registers
+  ([details](#what-the-18kpv-serves-at-ir-153-499)).
+
+## 12000XP
+
+> Firmware: `ceaa-07xx`.
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 153 | Paccouple | W | 1 | 0 | no | high (user override, provisional) | yes (AC-couple block W, while IR 77 bit 2) |
+| IR 170 | Pload (LOAD) | W | 1 | 0 | no | low (user override) | no |
+| IR 171 | *Eload_day* | — | — | — | no | n/a (not served) | no |
+| IR 172-173 | *Eload_all* (L/H pair, u32) | — | — | — | no | n/a (not served) | no |
+| IR 174 | — | — | — | — | no | low | no |
+| IR 175 | — | — | — | — | no | n/a (not served) | no |
+| IR 193 | VgridL1N | V | 0.1 | 1 | yes | high | no |
+| IR 194 | VgridL2N | V | 0.1 | 1 | yes | high | no |
+| IR 195 | — | — | — | — | no | low | no |
+| IR 196 | — | — | — | — | no | low | no |
+| IR 197-204 | — | W | 1 | 0 | no | low | no |
+| IR 210 | — | — | — | — | no | low | no |
+| IR 211 | Peps_port | W | 1 | 0 | no | medium | no |
+| IR 212 | Pgrid_side | W | 1 | 0 | no | medium | no |
+| IR 213 | — | — | — | — | no | low | no |
+| IR 232 | Psmart | W | 1 | 0 | no | medium | no |
+| IR 233 | Eaccouple_day | kWh | 0.1 | 1 | no | high (user override, provisional) | no |
+| IR 234-235 | Eaccouple_all (L/H pair, u32) | kWh | 0.1 | 1 | no | high (user override, provisional) | no |
+
+### Where the data comes from
+
+| reg | served from | shown as |
+|---|---|---|
+| IR 153 | u32 `0x2000d160` ÷ 10 | home-screen AC-couple block, `NNNNW`, no text label |
+| IR 170 | u32 `0x2000d168` ÷ 10 | Data › LOAD row 4 `Pload:`, 1 W |
+| IR 174 | u16 `0x2000d0e8` | — |
+| IR 193, 194 | u16 `0x2000ce88`, `0x2000ce8a` raw (bank `+0x2c/+0x2e`) | Data › Grid p1 `VgridL1N:`, `VgridL2N:`, 0.1 V |
+| IR 195, 196 | u16 `0x2000cea0`, `0x2000cea2` raw (bank `+0x44/+0x46`) | — |
+| IR 197-204 | u32 `0x2000d124, d134, d130, d140, d12c, d13c, d128, d138` ÷ 10 | — |
+| IR 210 | u16 `0x2000d178`, transform not decoded (probe `0x1234 → 0x4430`) | — |
+| IR 211, 212 | u32 `0x2000d150`, `0x2000d158` ÷ 10 | Data › LOAD rows 2, 3 `Peps_port:`, `Pgrid_side:`, 1 W |
+| IR 213 | u16 `0x2000c06e` raw | — |
+| IR 232 | u32 `0x2000d164` ÷ 10 | Data › LOAD row 1 `Psmart:`, 1 W |
+| IR 233 | u16 `0x2000c996` raw | — |
+| IR 234-235 | u32 `0x2000c9d6` low/high word | — |
+
+- **Power block `0x2000d104-0x2000d16f`** (u32, 0.1 W): the ARM's computed powers, the same struct as IR 7-11, 16-17, 24,
+  26-27 and the UPS/Grid/LOAD tabs. The getter serves each slot **÷10 → 1 W** (probe `0x1234 → 0x01d2`); the LOAD-tab rows
+  show the same slot ÷10 with format 22 (1 W). Writers use indexed stores (not resolved by `tools/ramxref.py`); the slot
+  meanings come from the HMI labels where a row exists.
+- **USART2 safety-CPU bank** (`0x2000ce5c`, [`docs/33`](../../33-usart2-telemetry-bank.md)): the tag-`0x0b` record
+  (`sub_08025ab8` `0x080264fa-0x080265b8`) writes, in order, `+0x2c/+0x2e` (IR 193/194), `+0x30/+0x32` (IR 127/128 EPS
+  L1N/L2N), `+0x3c/+0x3e`, `+0x38/+0x3a`, `+0x34/+0x36` (IR 544-549) and `+0x44/+0x46` (IR 195/196, the last pair of the
+  split-phase record).
+- **IR 153 and IR 232 split one signed measurement:** USART2 bank `+0x88` (BE s32, 0.1 W, the Smart Load port power; tag-3
+  record, `sub_08025ab8` @`0x08025de8`; also served unprocessed ÷10 as IR 583). The inbound (negative) part becomes IR 153
+  while AC Couple is active, and the outbound (positive) part becomes IR 232 while Smart Load is engaged. Details:
+  [IR 153](#ir-153--ac-couple-power), [port controllers](#smart-load-port-controllers-vs-the-manual-dynamic-test).
+- **IR 170, 211, 212:** [Load powers](#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived).
+- **IR 233-235** integrate IR 153: the energy routine `sub_08036274` adds its slot `0x2000d160`, the same way it builds every
+  other counter ([how the counters accumulate](IR028_059-energy-counters.md#how-the-counters-accumulate)).
+- **IR 174** is `0x2000d0e4+4` (the struct IR 113 / IR 77 are served from): init `sub_080147ac` sets bit 15; `sub_0801ae14`
+  copies `0x2000d890` bit 18 into bit 8.
+- The reply builder `sub_0801ef68` hands any input address outside 5000-5126 to the getter; we saw no upper bound check for
+  func `0x04` there (black-box untested).
+
+### Why these ratings
+
+Where the 12000XP HMI is the only source and the 12000XP manual is silent, the rating is **medium (HMI only)**: the
+register-to-screen link is proven, but no document defines the label. Such rows aren't *traced* in the provenance.md sense.
+
+| field | basis |
+|---|---|
+| IR 153 | **high by user override, provisional**, pending a real-unit test with an AC-coupled inverter ([overrides](provenance.md#user-overrides)). **Evidence alone: medium.** Firmware trace + HMI render, but the block has no text label, and no document names the value. The 12000XP manual describes the feature (p.43 §13.2; terminal "Smart Load/AC Coupling" p.30 Fig 10.5; port p.18 Fig 8.1, p.20; enabled on DisCharge p3, p.59 Fig 14.28, and in the Monitor Center, p.70 Fig 16.4), and the engage rules match it with [the exceptions listed](#smart-load-port-controllers-vs-the-manual-dynamic-test), but its home-screen figure (Fig 14.2, p.44) has no such area. High on evidence would need the manual to define an AC-couple power reading, or an HMI label |
+| IR 170 | **low by user override: never publish on the 12000XP** ([overrides](provenance.md#user-overrides)). It is easily confused with the home-screen house figure. Downstream derives load power from the terms of this equation, which the energy counters also integrate, so power and energy agree. **Evidence alone: medium (HMI only).** The manual has no LOAD-tab definitions: its Data menu lists only Solar, Battery, Grid, UPS, Parallel and Other (pp.49-51). It describes both addends (Fig 14.2 areas 5 and 7) but never the sum |
+| IR 171-173, 175 | **n/a:** constant 0 |
+| IR 193, 194 | **high:** HMI + 12000XP manual p.50 (Fig 14.9), name and unit |
+| IR 211, 212 | **medium (HMI only)** |
+| IR 232 | **medium (HMI only).** Sign, gating and cap were read back over Modbus and match the manual's Smart Load rules (p.43), but the manual has no `Psmart` definition, so the two don't agree on the *field* |
+| IR 233-235 | **high by user override, provisional**, pending a real-unit test ([overrides](provenance.md#user-overrides)). **Evidence alone: medium:** firmware trace only; no HMI row and no manual text |
+| IR 197-204 | **low:** the ÷10 → 1 W transform is proven, the meaning unknown; no Data row reads these slots |
+| IR 174, 195, 196, 210, 213 | **low:** meaning not established |
+
+## 18kPV
+
+> Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 153 186` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 153 | Paccouple | W | 1 | 0 | no | high (user override, provisional) | yes (AC-couple block W, VP `5056`, beside icon VP `505A`; drawn only while AC couple is enabled) |
+| IR 170 | Pload (LOAD) | W | 1 | 0 | no | high (user override) | no |
+| IR 171 | *Eload_day* | kWh | 0.1 | 1 | yes | high | yes (`Consumption` Today, VP `5051`) |
+| IR 172-173 | *Eload_all* (L/H pair, u32) | kWh | 0.1 | 1 | yes | high | yes (`Consumption` Total, VP `5052`) |
+| IR 174 | — | — | — | — | no | low | no |
+| IR 175 | — | s | 1 | 0 | no | medium | no |
+| IR 193 | VgridL1N | — | — | — | no | n/a (not served) | no |
+| IR 194 | VgridL2N | — | — | — | no | n/a (not served) | no |
+| IR 195 | — | — | — | — | no | n/a (not served) | no |
+| IR 196 | — | — | — | — | no | n/a (not served) | no |
+| IR 197-204 | — | — | — | — | no | n/a (not served) | no |
+| IR 210 | — | — | — | — | no | n/a (not served) | no |
+| IR 211 | Peps_port | — | — | — | no | n/a (not served) | no |
+| IR 212 | Pgrid_side | — | — | — | no | n/a (not served) | no |
+| IR 213 | — | — | — | — | no | n/a (not served) | no |
+| IR 232 | Psmart | — | — | — | no | n/a (not served) | no |
+| IR 233 | Eaccouple_day | — | — | — | no | n/a (not served) | no |
+| IR 234-235 | Eaccouple_all (L/H pair, u32) | — | — | — | no | n/a (not served) | no |
+
+### Where the data comes from (18kPV)
+
+| reg | served from | VP | shown as |
 |---|---|---|---|
-| IR 153 | *Paccouple* | 1 W | **AC-couple power**: power flowing *into* the inverter through the Smart Load port while AC Couple is on; 0 otherwise. Shown on the home screen's AC-couple block, no Data row ([below](#ir-153--ac-couple-power)) |
-| IR 170 | **Pload** (LOAD tab) | 1 W | **total load** = Peps (IR 24) + the Grid-tab `Pload` (which has no IR); see [Load powers](#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived) |
-| IR 174 | *status bits `0x2000d0e8`* | bits | bit 15 set at boot, bit 8 = `0x2000d890` bit 18; meaning not established |
-| IR 193 | **VgridL1N** | 0.1 V | split-phase grid L1-N voltage |
-| IR 194 | **VgridL2N** | 0.1 V | split-phase grid L2-N voltage |
-| IR 195-196 | *split-phase pair `bank+0x44/+0x46`* | raw | last pair of the USART2 split-phase record; meaning not established |
-| IR 197-204 | *power slots* | 1 W | `0x2000d124, d134, d130, d140, d12c, d13c, d128, d138`; no HMI row |
-| IR 210 | *`0x2000d178`* | ? | served with a transform we have not decoded (probe `0x1234 → 0x4430`) |
-| IR 211 | **Peps_port** (LOAD tab) | 1 W | EPS-port power (bank `+0x64`), on-grid and off-grid |
-| IR 212 | **Pgrid_side** (LOAD tab) | 1 W | max(0, Grid-tab `Pload` − Peps_port − Psmart) |
-| IR 213 | *`0x2000c06e`* | raw | meaning not established |
-| IR 232 | **Psmart** (LOAD tab) | 1 W | smart-load-port power |
-| IR 233 | *Eaccouple_day* | 0.1 kWh | **AC-couple energy today**: the inverter's own integral of IR 153 ([how the counters accumulate](IR028_059-energy-counters.md#how-the-counters-accumulate)) |
-| IR 234-235 | *Eaccouple_all* L/H | 0.1 kWh | **AC-couple energy total**, 32-bit, same integral |
+| IR 153 | u32 `0x200098b8` ÷ 10 | `5056` (icon `505A`, arrow `50AA`) | home (p8) AC-couple block and Data › Grid (p14) `Pgen`; whole `W` on a real panel |
+| IR 170 | u32 `0x2000985c` ÷ 10 | — | nothing ([comparison with the LCD's load figures](#does-ir-170-match-what-the-lcd-draws-emulated)) |
+| IR 171 | u16 `0x200085a4` | `5051` | home `Consumption` `Today:`, `kWh`, 1 dp; also Data › Grid p14 |
+| IR 172-173 | u32 `0x200085a0` | `5052`/`5053` | home `Consumption` `Total:`, `kWh`, 1 dp; also Data › Grid p14 |
+| IR 174 | `0x200095b4` (flag `0x20009b2c`) | — | — |
+| IR 175 | u16 `0x20009a4c` raw | `50B9` | alarm page (p49) `EPS overload clear in: N S`, only while W028 (IR 63 bit 12) is set |
 
-**Correction (2026-12):** IR 154-169 are **not** constant. The read handler serves them from a RAM
-struct before the getter is called (12000XP `0x2000cd5c` +0x44..+0x63, `0x0801f16a`; 6000XP `0x200068ac`),
-so the getter-only sweep below missed them. They read 0 on the emulated boot and in the real-unit capture,
-and no writer has been identified ([IR 400-1119](IR400_1119-event-history.md#where-the-data-comes-from)).
+- **IR 153 is the LCD's `Pgen`.** VP `5056` is the same RAM ÷ 10 (Data › Grid (p14) @634,223 and home (p8) @392,117, both u16
+  4.1 `kW` in the config files). The shadow filler `sub_08033d4c` writes `0x200098b8` itself just before it fills the VP
+  (`0x08034c90`-`0x08034ce4`):
+  - with HR 179 bit 11 (`0x200089b7` bit 3, the LCD's `AC couple` checkbox) set, it copies the GEN-port power `0x20009858`
+    (IR 123's RAM), else it writes 0;
+  - a value below 1350 (135.0 W) is zeroed.
 
-All other IR 170-235 not listed above read a constant 0 (`reads=[]`). That includes **IR 171/172**
-(the Modbus PDF's `Eload_day` / `Eload_all`): the 12000XP computes no load energy at all (the 18kPV does: [IR 171-173 on the 18kPV](#load-energy-on-the-18kpv-ir-171-173))
-(see [Load powers](#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived)).
+  Seeding `0x200098b8` alone never shows, because the filler overwrites it. Seeding the source `0x20009858` = 54321 with the
+  gate set gives IR 153 = VP `5056` = 5432. With the gate clear, both read 0; at 1349 both read 0, and at 1350 both read 135.
+  The value is never negative (a negative source is zeroed).
+- **What it means:** AC-coupled PV enters through the GEN port (18kPV manual p.28, §7.6), so IR 153 is the AC-coupled power
+  read at that port while AC couple is enabled.
+- The split-phase grid voltages the 12000XP serves at IR 193/194 sit at **IR 140/141** here
+  (see [`IR140_152`](IR140_152-AFCI.md#18kpv)).
 
-## Where the data comes from
+### What the 18kPV serves at IR 153-499
 
-- **Power block `0x2000d104-0x2000d16f`** (u32, 0.1 W): the ARM's computed powers,
-  the same struct as IR 7-11, 16-17, 24, 26-27 and the UPS/Grid/LOAD tabs. The getter
-  serves each slot **÷10 → 1 W** (probe `0x1234 → 0x01d2`); the LOAD-tab rows show the
-  same slot ÷10 with format 22 (1 W). Writers use indexed stores (not resolved by
-  `tools/ramxref.py`); the slot meanings come from the HMI labels where a row exists.
-- **USART2 safety-CPU bank** (`0x2000ce5c`, [`docs/33`](../../33-usart2-telemetry-bank.md)):
-  tag-`0x0b` record (`sub_08025ab8` `0x080264fa-0x080265b8`) writes, in order,
-  `+0x2c/+0x2e` (IR 193/194), `+0x30/+0x32` (IR 127/128 EPS L1N/L2N), `+0x3c/+0x3e`,
-  `+0x38/+0x3a`, `+0x34/+0x36` (IR 544-549) and `+0x44/+0x46` (IR 195/196). **This
-  corrects `docs/33` §2**, which listed `+0x2c…+0x3e` as "not read by any register
-  getter" — its sweep stopped at IR 159.
-- **IR 153 / IR 232** come from the **same signed measurement**: USART2 bank `+0x88`
-  (BE s32, 0.1 W, the Smart Load port power; tag-3 record, `sub_08025ab8` @`0x08025de8`;
-  also served unprocessed ÷10 as IR 583). The ARM splits it by sign: the inbound
-  (negative) part becomes IR 153 when AC Couple is active, and the outbound
-  (positive) part becomes IR 232 `Psmart` when Smart Load is engaged. Details in the
-  next section.
-- **IR 174** is `0x2000d0e4+4` (the struct IR 113 / IR 77 are served from): init
-  `sub_080147ac` sets bit 15; `sub_0801ae14` copies `0x2000d890` bit 18 into bit 8.
-- The reply builder `sub_0801ef68` hands any input address outside 5000-5126 to the
-  getter; we saw no upper bound check for func `0x04` there (black-box untested).
+**IR 153-185 are served from the bank. IR 186-245 echo HR 186-245, and IR 246-499 read 0.** The IR serializer writes IR 0-185
+only, and the func-04 handler copies the requested window out of the buffer `0x20005d58`. The **HR** serializer
+(`sub_0803ab14`) fills the same buffer with HR 0-245 on every holding-register read, and an IR read doesn't overwrite words
+186-245. So after any HR read, IR 186-245 return HR 186-245 (most of them settings), until the next HR read refreshes them.
+Before the first HR read they read 0. Words 246-499 are written by nothing and read 0. See
+[docs/31 Q34](../../31-factory-quirks.md).
 
-## IR 153 — AC-couple power
+**Emulated:** HR 186's RAM (`0x20008998`) seeded with `0xBEEF`; IR 186 read 0 before the HR bank ran and `0xBEEF` after it, and
+still after an IR 0-1 read (`tools/hist_inject.py 18kpv`).
 
-*New finding (this pass). This corrects the earlier "power slot, meaning not
-established" entry.*
+### Why these ratings (18kPV)
 
-**Writer chain (static, ceaa-07xx; the dynamic checks are listed under Trace evidence):**
+| field | basis |
+|---|---|
+| IR 153 | **high by user override, provisional** (owner decision, 2026-12), pending a real-unit reading against the dongle; undone if that disagrees ([overrides](provenance.md#user-overrides)). **Evidence alone: medium.** The name has one signal, the LCD (`Pgen` label and the AC-couple block); the 18kPV manual describes the feature (p.28) but shows no value, and its home figure (p.30) has no such number. The unit, 1 W, is on the panel itself ([screenshot](#the-ac-couple-block-on-the-18kpv-home-page-screenshot--lcd-files)). IR 123 agrees: IR 153 carries its number, and in generator mode the home page prints IR 123 in a field the [panel photo](provenance.md#18kpv-panel-photo) shows as whole `W` ([IR 121-126](IR121_126-generator.md#18kpv)) |
+| IR 170 | **high by user override: publish it directly.** The 18kPV integrates it into IR 171-173, so power and energy agree. It differs from the LCD's IR 114 + IR 24 except while AC couple is enabled. **Evidence alone: low:** the equation is proven by emulation, but no LCD field shows it and no manual defines it |
+| IR 171-173 | **high:** LCD home `Consumption`, label read off the [18kPV panel photo](provenance.md#18kpv-panel-photo) + 18kPV manual p.47 (the home screen's right side shows daily and accumulated load consumption) |
+| IR 175 | **medium:** LCD only, proven by seeding. The 18kPV manual names the `Off-grid overload` alarm (W028) but no countdown |
+| IR 174 | **low:** no LCD field |
+| IR 193-235 | **n/a:** not served as these fields (previous section) |
+
+<a id="6000xp-serving-ccaa-xx12xx"></a>
+
+## 6000XP
+
+> Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 153 | Paccouple | W | 1 | 0 | no | high (user override, provisional) | no |
+| IR 170 | Pload (LOAD) | W | 1 | 0 | no | low | no |
+| IR 171 | *Eload_day* | — | — | — | no | n/a (not served) | no |
+| IR 172-173 | *Eload_all* (L/H pair, u32) | — | — | — | no | n/a (not served) | no |
+| IR 174 | — | — | — | — | no | low | no |
+| IR 175 | — | — | — | — | no | n/a (not served) | no |
+| IR 193 | VgridL1N | V | 0.1 | 1 | yes | very high | yes (area 8 (grid/generator), page 1; LCD traced) |
+| IR 194 | VgridL2N | V | 0.1 | 1 | yes | very high | yes (area 8 (grid/generator), page 2; LCD traced) |
+| IR 195 | — | V | 0.1 | 1 | no | high | yes (area 8 (grid/generator), page 4; Gen1 V; LCD traced) |
+| IR 196 | — | V | 0.1 | 1 | no | high | yes (area 8 (grid/generator), page 5; Gen2 V; LCD traced) |
+| IR 197-204 | — | W | 1 | 0 | no | low | no |
+| IR 210 | — | — | — | — | no | low | no |
+| IR 211 | Peps_port | W | 1 | 0 | no | medium | no |
+| IR 212 | Pgrid_side | W | 1 | 0 | no | medium | no |
+| IR 213 | — | — | — | — | no | low | no |
+| IR 232 | Psmart | W | 1 | 0 | no | low | no |
+| IR 233 | Eaccouple_day | kWh | 0.1 | 1 | no | high (user override, provisional) | no |
+| IR 234-235 | Eaccouple_all (L/H pair, u32) | kWh | 0.1 | 1 | no | high (user override, provisional) | no |
+
+### Where the data comes from (6000XP)
+
+| reg | field | served from (6000XP RAM) | 6000XP manual |
+| --- | --- | --- | --- |
+| IR 153 | Paccouple | u32 `0x20006bb0` ÷ 10 | silent |
+| IR 170 | Pload (LOAD) | u32 `0x20006bb8` ÷ 10 | the 6000XP manual's area 7 load consumption (p.38) is not tied to a register; on the 12000XP that figure is unserved |
+| IR 174 | — | u16 `0x20006b3c` raw | silent |
+| IR 193 | VgridL1N | u16 `0x20006aa4` raw | p.38 LCD area 8 (grid/generator cycle) `Grid1 Voltage` (Grid1 = L1) |
+| IR 194 | VgridL2N | u16 `0x20006aa6` raw | p.38 LCD area 8 (grid/generator cycle) `Grid2 Voltage` (Grid2 = L2) |
+| IR 195 | — | u16 `0x20006abc` raw | p.38 LCD area 8 `Gen1 Voltage` (LCD trace below) |
+| IR 196 | — | u16 `0x20006abe` raw | p.38 LCD area 8 `Gen2 Voltage` (LCD trace below) |
+| IR 197-204 | — | `0x20006b74`…`0x20006b90` (8 addresses) (all registers live) | silent |
+| IR 210 | — | u16 `0x20006bc8` (probe `0x1234` → `0x4430`) | silent |
+| IR 211 | Peps_port | u32 `0x20006ba0` ÷ 10 | silent |
+| IR 212 | Pgrid_side | u32 `0x20006ba8` ÷ 10 | silent |
+| IR 213 | — | u16 `0x20005f4a` raw | silent |
+| IR 232 | Psmart | u32 `0x20006bb4` ÷ 10 | silent |
+| IR 233 | Eaccouple_day | u16 `0x200064e6` raw | silent |
+| IR 234-235 | Eaccouple_all (L/H pair, u32) | `0x20006526` (all registers live) | silent |
+
+IR 171-173 and 175 read a constant 0 (no RAM read). The LCD truncates the area 8 voltages to whole volts; the register holds 0.1 V.
+
+**LCD trace** (seeded register RAM → what the panel shows; areas are the manual's p.37 LCD areas; `tools/seg6k.py`):
+
+| reg | field | LCD trace |
+|---|---|---|
+| IR 193 | VgridL1N | area 8 (grid/generator) page 1 of 9; seeding `0x20006aa4` with 456/5678/271 shows 45/567/27 (= register × 0.1) |
+| IR 194 | VgridL2N | area 8 (grid/generator) page 2 of 9; seeding `0x20006aa6` with 456/5678/271 shows 45/567/27 (= register × 0.1) |
+| IR 195 | — | area 8 (grid/generator) page 4 of 9; seeding `0x20006abc` with 456/5678/271 shows 45/567/27 (= register × 0.1) = Gen1 V |
+| IR 196 | — | area 8 (grid/generator) page 5 of 9; seeding `0x20006abe` with 456/5678/271 shows 45/567/27 (= register × 0.1) = Gen2 V |
+
+### Why these ratings (6000XP)
+
+*Rule A* is the [ARM-parity lift rule](provenance.md#6000xp-lift-rules-owner-decision-2026-12): the same DSP frames through both images.
+
+| field | basis |
+|---|---|
+| IR 153, 233, 234-235 | **high by user override, provisional** (owner decision, 2026-12): published as on the 12000XP, pending a real-unit test with an AC-coupled inverter ([overrides](provenance.md#user-overrides)). **Evidence alone: low.** The two ARMs agree in 70/70 runs only once the DSPs' opposite signs are modelled, which rule A doesn't cover ([trace](#the-6000xp-reads-the-smart-load-port-power-with-the-opposite-sign)) |
+| IR 170 | **low.** Same served value as the 12000XP in 70/70 power runs, non-zero in 27 (`tools/parity6k.py power`), so it uses the 12000XP's equation; rule A lifts nothing, because the 12000XP's own rating is low by override. The LCD's area 7 load figure is `0x20006ba4`, the unserved Grid-tab `Pload` (`tools/seg6k.py`), not IR 170 ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#43-the-dsp-version-byte-picks-the-6000xps-grid-power-source-2026-12)) |
+| IR 193, 194 | **very high:** LCD trace + 6000XP manual p.38 (`Grid1` = L1, `Grid2` = L2) + *"Modbus PDF agrees"* (see [Conflicts](#conflicts)) |
+| IR 195, 196 | **high:** LCD trace + 6000XP manual p.38, where the cycle order (Grid1 V, Grid2 V, Grid Hz, Gen1 V, Gen2 V, Gen Hz, …) makes these pages `Gen1 Voltage` and `Gen2 Voltage`. Not marked traced, because no shared field name exists |
+| IR 211 | **medium** by rule A, kind 3: same value as the 12000XP in 70/70 runs, non-zero in 37 (`tools/parity6k.py power`; [docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results)) |
+| IR 212 | **medium** by rule A, kind 3: same value in 70/70 runs, non-zero in 14, and in 70/70 with `--settings export`, each image given its own DSP's tag-0 version byte ([docs/56 §4.3](../../56-6000xp-dsp-ingest-vs-12000xp.md#43-the-dsp-version-byte-picks-the-6000xps-grid-power-source-2026-12)) |
+| IR 174, 197-204, 210, 213, 232 | **low:** served, but the 6000XP manual is silent and no LCD field shows them |
+
+## Evidence
+
+### Labels by source
+
+The Modbus PDF is silent on every register here, so no row cites it.
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 153 Paccouple | 12000XP HMI | no text label: home-screen AC-couple block (PV + string-inverter icon, `NNNNW`) | whole watts, drawn only while AC couple is engaged |
+|  | 12000XP manual p.43 | `AC COUPLING` (§13.2) | an existing grid-tied PV system feeds the Smart Load port, up to 62.5 A; no power reading named |
+|  | 18kPV LCD | `Pgen` Data › Grid (p14); home AC-couple block VP `5056` (p8) | same RAM; whole `W` on the AC-couple screenshot |
+|  | 18kPV manual p.28 | `AC COUPLING INSTALLATION CONNECTION` (§7.6) | AC-coupled PV comes in on the GEN port once `AC couple` is enabled; no power reading named |
+|  | Monitor Center Overview p.12 | `pACoupling(W)` (Chart glossary) | total power taken from the AC-coupled system |
+|  | Monitor Center Overview p.10 | `AC Couple/Generator` (Input & Output Power chart) | one chart line for AC-couple or generator power |
+| IR 170 Pload (LOAD) | 12000XP HMI | `Pload:` Data › LOAD row 4 | 1 W |
+|  | others | — | silent (the 12000XP manual's `Pload` is the Grid-tab row, a different value with no IR; no 18kPV or 6000XP screen shows IR 170) |
+| IR 171 *Eload_day* | 18kPV LCD | `Consumption` `Today:` home (p8, VP `5051`; label from the panel photo); also on Data › Grid (p14) | kWh, 1 dp |
+|  | 18kPV manual p.47 | home screen text | the right side shows daily and total load consumption |
+|  | 18kPV LCD Menu Map p.7, p.14 | `Eload_day` (Grid page) | energy delivered to the inverter's load today |
+|  | 18kPV manual v2.4.2 p.57 (Monitor Center chapter) | `Consumption` | the property's energy use today and since commissioning |
+|  | Monitor Center Overview p.5, p.10 | `Consumption` (Monitor tab; Energy Overview) | the site's energy use today and since commissioning; per day/month/year in the Energy Overview |
+| IR 172-173 *Eload_all* | 18kPV LCD | `Consumption` `Total:` home (p8, VP `5052`/`5053`); also on Data › Grid (p14) | kWh, 1 dp |
+|  | 18kPV manual p.47 | home screen text | as IR 171 (accumulated) |
+|  | 18kPV LCD Menu Map p.7, p.14 | `Eload_all` (Grid page) | energy delivered to the inverter's load over its lifetime |
+|  | 18kPV manual v2.4.2 p.57 (Monitor Center chapter) | `Consumption` | as IR 171 (since commissioning) |
+|  | Monitor Center Overview p.5, p.10 | `Consumption` | as IR 171 (since commissioning; Total view) |
+| IR 174 | others | — | silent |
+| IR 175 | 18kPV LCD | `EPS overload clear in:` … `S` alarm page (p49) top bar, VP `50B9` | shown only while W028 is set |
+|  | 18kPV manual p.72 | `Off-grid overload` (alarm table) | overload on the LOAD terminal; no countdown |
+|  | 18kPV LCD Menu Map p.9, p.16 | `Offgrid overload` | as the manual; no countdown |
+| IR 193 VgridL1N | 12000XP HMI | `VgridL1N:` Data › Grid p1 | 0.1 V |
+|  | 12000XP manual p.50 | `VgridL1N` (Grid tab, Fig 14.9) | split-phase L1-N voltage |
+|  | 18kPV LCD Menu Map p.7, p.14 | `VgridL1N` | grid L1-N RMS voltage (an 18kPV LCD row; the 18kPV serves it at IR 140, not IR 193) |
+|  | 6000XP LCD | area 8 (grid/generator) page 1 of 9 | register × 0.1, whole volts |
+|  | 6000XP manual p.38 | `Grid1 Voltage` (LCD area 8 cycle) | grid leg 1 voltage |
+| IR 194 VgridL2N | 12000XP HMI | `VgridL2N:` Data › Grid p1 | 0.1 V |
+|  | 12000XP manual p.50 | `VgridL2N` (Grid tab, Fig 14.9) | split-phase L2-N voltage |
+|  | 18kPV LCD Menu Map p.7, p.14 | `VgridL2N` | grid L2-N RMS voltage (an 18kPV LCD row; served at IR 141 there) |
+|  | 6000XP LCD | area 8 (grid/generator) page 2 of 9 | register × 0.1, whole volts |
+|  | 6000XP manual p.38 | `Grid2 Voltage` (LCD area 8 cycle) | grid leg 2 voltage |
+| IR 195 | 6000XP LCD | area 8 (grid/generator) page 4 of 9 | register × 0.1, whole volts |
+|  | 6000XP manual p.38 | `Gen1 Voltage` (LCD area 8 cycle) | generator leg 1 voltage |
+| IR 196 | 6000XP LCD | area 8 (grid/generator) page 5 of 9 | register × 0.1, whole volts |
+|  | 6000XP manual p.38 | `Gen2 Voltage` (LCD area 8 cycle) | generator leg 2 voltage |
+| IR 197-204, 210, 213 | others | — | silent |
+| IR 211 Peps_port | 12000XP HMI | `Peps_port:` Data › LOAD row 2 | 1 W |
+|  | others | — | silent |
+| IR 212 Pgrid_side | 12000XP HMI | `Pgrid_side:` Data › LOAD row 3 | 1 W |
+|  | others | — | silent |
+| IR 232 Psmart | 12000XP HMI | `Psmart:` Data › LOAD row 1 | 1 W |
+|  | 12000XP manual p.43 | `SMART LOAD` (§13.1) | when the Smart Load port switches on and off; no power reading named |
+|  | others | — | silent (the Monitor Center covers the Smart Load settings, not its power) |
+| IR 233 Eaccouple_day | Monitor Center Overview p.10 | `AC couple/Generator` (Energy Overview) | AC-couple or generator energy, per day/month/year |
+|  | others | — | silent (no HMI row, no manual text) |
+| IR 234-235 Eaccouple_all | Monitor Center Overview p.10 | `AC couple/Generator` (Energy Overview, Total) | as IR 233, totals per year |
+|  | others | — | silent |
+
+| field | our description vs the Monitor Center |
+|---|---|
+| IR 153 Paccouple | agrees (meaning); adds: the per-model port, gating and 135 W floor. The p.10 chart line also covers the generator, which is IR 123, not IR 153 |
+| IR 170 Pload (LOAD) | — (not cited: the Chart glossary's `pLoad(W)` isn't tied to this register) |
+| IR 171 *Eload_day* | agrees; adds: it integrates IR 170, and the 100 W floor. Whether the Monitor Center reads this register or computes its own figure is not traced |
+| IR 172-173 *Eload_all* | agrees; adds: as IR 171 |
+| IR 233 Eaccouple_day | narrows: the Monitor Center lumps AC couple with the generator; this register is the AC-couple part only (generator energy is IR 124-126) |
+| IR 234-235 Eaccouple_all | narrows: as IR 233 |
+
+The Monitor Center is silent on: IR 174, IR 175, IR 193 VgridL1N, IR 194 VgridL2N, IR 195, IR 196, IR 197-204, IR 210, IR 211 Peps_port, IR 212 Pgrid_side, IR 213, IR 232 Psmart.
+
+### Names and terminology
+
+- **Two different `Pload` rows on the 12000XP.** Data › Grid `Pload` (`0x2000d154`, 0.1 W) has **no
+  input register**: it is the on-grid load, and the home-screen house figure (Fig 14.2
+  area 7). Data › LOAD `Pload` (`0x2000d168`) is **IR 170** = Peps + Grid-tab `Pload`,
+  the total load. Downstream maps should name IR 170 "Load power" (total) and not reuse
+  the Grid-tab definition; the on-grid load alone is IR 170 − IR 24.
+- **IR 153 naming.** Other ESPHome projects, and later 18kPV Modbus PDF revisions, label IR 153 `Pac_couple` (AC-couple
+  power), which matches what we traced. *Paccouple* is ours, in the style of its peers (`Pinv`, `Psmart`), with
+  *Eaccouple_day/all* for IR 233-235. On the 12000XP, "AC couple" means an AC-coupled PV inverter on the **Smart Load
+  port**. It is not a grid-side CT reading.
+- **IR 153 vs IR 232 vs IR 583.** All three come from one signed reading (bank `+0x88`): IR 583 is the unfiltered signed
+  value, IR 232 the filtered outbound part, and IR 153 the filtered inbound part. The firmware does not report both
+  directions at once, because the two features are mutually exclusive (12000XP manual p.43).
+- **Signedness** of the 1 W power slots is untested (only positive seeds rendered). IR 153 is the exception: it is unsigned
+  by construction (inbound magnitude only).
+
+### IR 153 — AC-couple power
+
+12000XP.
+
+**Writer chain (static, ceaa-07xx; the dynamic checks are under [Trace evidence](#trace-evidence-12000xp)):**
 
 1. **Source:** USART2 bank `0x2000ce5c+0x88` (`0x2000cee4`), a BE s32 from the
    safety CPU's tag-3 record (`sub_08025ab8`, store @`0x08025dec`). This is the
@@ -126,42 +428,11 @@ If any of these fails, the firmware writes 0. Nothing is mis-detected. To see th
 block on the factory HMI, the gate (IR 77 bit 2) must be set; a non-zero slot is
 not enough.
 
-### The 6000XP reads the Smart Load port power with the opposite sign (2026-12)
+### Smart Load port controllers vs the manual (dynamic test)
 
-`tools/parity6k.py power|energy N --settings accouple` sets HR 179 bit 11 (ACCoupleEn) and the
-controller's engaged flag bit 6 on both images (12000XP `0x2000d9c8`, 6000XP `0x200072cc`; the
-AC-couple controller itself is not run), then pushes the same DSP frames. IR 77 bit 2 sets on both
-(the classifiers' gates match instruction for instruction: 12k `0x0801a86a`, 6k `0x08013848`), but
-IR 153, 233 and 234 **differ in every run**: wherever one image serves a non-zero AC-couple power,
-the other serves 0.
+12000XP. *("The manual" in this section is the 12000XP manual.)*
 
-The cause is in the power calculation's AC-couple filter. Both ARMs store the same frame field, DSP
-tag 3 `+0x2b` BE32 (`tools/tag49_map.py`), in their bank: 12000XP `0x2000ce5c+0x88`, 6000XP
-`0x20006a78+0x78`. Then:
-
-| | 12000XP `sub_08018d44` | 6000XP `sub_08011dd8` |
-|---|---|---|
-| filter input | `bank+0x88` when **< 0**, negated (`0x08018db2`-`0x08018dc6`, × −1.0) | `bank+0x78` when **≥ 1**, as is (`0x08011e40`-`0x08011e4c`) |
-| otherwise | float `0x2000d9b0` (the filter state) forced to 0 | float `0x200072b8` (the filter state) forced to 0 |
-
-So the 12000XP counts power flowing **into** the port when the DSP sends a negative value, and the
-6000XP when it sends a positive one. Whether the 6000XP's DSP also flips the sign of this field (so the
-same physical inflow reaches IR 153 on both) is not checked: the DSPs are not emulated, and docs/56 §5
-didn't compare tag 3 `+0x2b`. Under rule A the rows are **not lifted**; the 6000XP stays low for
-IR 153/233/234. The 12000XP's ratings are unchanged.
-
-**Update (2026-12): it does.** The two DSPs fold this quantity into their output and grid powers with
-opposite signs (the 12000XP DSP adds it where the 6000XP DSP subtracts it), so for one physical flow the
-6000XP's value is the negative of the 12000XP's, and the two ARM filters cancel that. With the field
-negated in the 6000XP's frame (`--dsp-sign`), IR 153, 233, 234, 170 and the rest agree in 70/70 runs.
-Static DSP evidence, so not lifted by rule A; the owner raised the three rows to high (provisional) instead, as on the 12000XP
-([docs/56 §5](../../56-6000xp-dsp-ingest-vs-12000xp.md#tag-3-0x2b-the-two-dsps-use-opposite-signs-2026-12)).
-
-## Smart Load port controllers vs the manual (dynamic test)
-
-*("The manual" in this section is the 12000XP manual.)*
-
-*Added in the controller pass. Method:* factory image, Modbus over the reachable
+*Method:* factory image, Modbus over the reachable
 register port (`ModbusDsp`). All settings go in as Modbus writes. The "physics"
 is re-seeded at the top of each control pass (`sub_080359b8`), since no USART2
 stream runs in the harness:
@@ -182,8 +453,8 @@ IR 77 / 153 / 232 / 583 / 597 were read back over Modbus. Two harness gaps had t
   `FLASH_SR` BSY, so that register is modelled as "done".
 - Long runs can hit the docs/28 return-into-RAM crash (an exception taken inside
   a Thumb IT block). The tests skip with that message when it happens. The factory-only tests
-`test_ac_couple_controller_and_ir153` and `test_smart_load_controller_and_ir232`
-pin the core of it.
+  `test_ac_couple_controller_and_ir153` and `test_smart_load_controller_and_ir232`
+  pin the core of it.
 
 **AC Couple (`sub_08035724` → `d9c8` b6 → IR 77 b2), with HR 179 b11 set:**
 
@@ -264,9 +535,9 @@ was 0. Only the Modbus path was tested; the HMI checkbox editor was not.
 | Smart Load off when PV drops below Start PV power | matches on-grid | in off-grid `0x40`/`0x80` the PV gate is skipped |
 | Smart Load and AC coupled input are exclusive (warning) | enforced on the Modbus write path (exception 3) | matches; the HMI editor was not tested |
 
-## Load powers: how IR 170 / 211 / 212 and the Grid-tab Pload are derived
+### Load powers: how IR 170 / 211 / 212 and the Grid-tab Pload are derived
 
-The control pass `sub_0801a1f0` fills the power block at `0x2000d0e4` (all slots
+12000XP. The control pass `sub_0801a1f0` fills the power block at `0x2000d0e4` (all slots
 0.1 W, served ÷10 as 1 W) from low-pass-filtered floats (0.95 × previous + 0.05 × new
 per pass). Those floats are built from **signed** USART2 bank words
 (`0x2000ce5c+off`, 0.1 W) sent by the safety CPU. We name the bank words by the
@@ -276,7 +547,7 @@ hardware:
 | bank word | positive part feeds | negative part feeds |
 |---|---|---|
 | `+0x70` inverter AC power | Pinv (IR 16) | Prec (IR 17) |
-| `+0x7c` grid power | Ptouser, grid import (IR 27) | nothing seen. Ptogrid (IR 26, slot `0x2000d11c`, which IR 36/56-57 integrate) stayed 0 in every case here, as the 12000XP manual expects; its writer is the power calculation's export branch, gated on the feed-in settings ([IR026_027 Trace evidence](IR026_027-Ptogrid_Ptouser.md#trace-evidence), 2026-12), which these probes left off. The 12000XP manual expects ("should be 0 … off-grid inverter", p.50 Fig 14.9) |
+| `+0x7c` grid power | Ptouser, grid import (IR 27) | nothing seen. Ptogrid (IR 26, slot `0x2000d11c`, which IR 36/56-57 integrate) stayed 0 in every case here, as the 12000XP manual expects ("should be 0 … off-grid inverter", p.50 Fig 14.9); its writer is the power calculation's export branch, gated on the feed-in settings ([IR026_027 Trace evidence](IR026_027-Ptogrid_Ptouser.md#trace-evidence)), which these probes left off |
 | `+0x64` EPS-port power | Peps_port (IR 211). **Off-grid** also Peps (IR 24) | — |
 
 Derived values:
@@ -328,142 +599,14 @@ The matching load power is `Peps + max(0, Pinv − Prec + Ptouser − Ptogrid �
 - **Read-back:** every IR value was read over the dongle Modbus path, not from RAM.
 - **Unexplained:** in mode `0x20` (AC charge), inverter −3000 W with grid +4000 W gave 0 on every load register, IR 17 and IR 27 included. Not explained.
 
-## Provenance & confidence
-
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (12000XP); FAAB-1Bxx (18kPV, see [18kPV](#18kpv)); ccaa-xx12xx (6000XP, see [6000XP](#6000xp)).
-> The Modbus PDF is silent on all of these (its table ends at IR 152). Where the only source is the 12000XP HMI
-> (rendered, traced) and the 12000XP manual is silent, the rating is **medium (HMI only)**: proven register ⇄ screen
-> link, but no document defines the label. Such rows are untraced in the provenance.md sense.
-
-### Summary (for downstream register maps)
-
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 153 | Paccouple | AC-couple power (into the Smart Load port, AC Couple active) | W | 1 | 0 | no | high (user override, provisional: published pending a real-unit test with an AC-coupled inverter; evidence alone: medium (HMI home-screen AC-couple block, unlabelled, + 12000XP manual p.43 feature description; no document names the value)) | no | high (user override, provisional: publish IR 153 on the 18kPV, owner decision 2026-12, pending a real-unit test against the dongle; evidence alone: medium (name: LCD home AC-couple block, PV + string-inverter icon, and Data › Grid `Pgen`, same RAM proven, shown only while AC couple is enabled; 18kPV manual describes AC coupling through the GEN port, p.28, but no value. Unit: 1 W, whole `W` on the [second panel photo](provenance.md#18kpv-ac-couple-screenshot) (`1407W`). Was conflict on the unit)) | no | high (user override, provisional: publish the AC-couple power on the 6000XP as on the 12000XP (owner decision, 2026-12), pending a real-unit test with an AC-coupled inverter; evidence alone: low (Modbus PDF only: served from u32 `0x20006bb0` ÷ 10; 6000XP manual silent. Rule A (2026-12): the two ARMs filter opposite signs of DSP tag 3 `+0x2b`, and the two DSPs fold that quantity into output and grid power with opposite signs, so the same physical inflow serves the same value; with `--dsp-sign` every AC-couple register agrees in 70/70 runs ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#tag-3-0x2b-the-two-dsps-use-opposite-signs-2026-12)). No rule A kind covers a sign flipped on both sides, so rule A lifts nothing)) | firmware trace + HMI render (untraced) | yes (AC-couple block W, while IR 77 bit 2) | yes (AC-couple block W, VP `5056`, beside icon VP `505A`; drawn only while AC couple is enabled) | no |
-| IR 170 | Pload (LOAD) | total load power (Peps + on-grid load) | W | 1 | 0 | no | low (user override: never publish on the 12000XP, where it is easily confused with the home-screen house figure; downstream derives its load power from the terms of this equation, which the energy counters also integrate, so power and energy agree; evidence alone: medium (HMI Data › LOAD row, 1 W, only; 12000XP manual and Modbus PDF silent)) | no | high (user override: publish IR 170 directly; the 18kPV integrates it into IR 171-173, so power and energy agree. It differs from the LCD's IR 114 + IR 24 except while AC couple is enabled. Evidence alone: low (served as u32 `0x2000985c` ÷ 10, equation proven by emulation; no LCD field, no manual definition)) | no | low (Modbus PDF only: served from u32 `0x20006bb8` ÷ 10; the 6000XP manual's area 7 load consumption (p.38) is not tied to a register; on the 12000XP that figure is unserved. ARM parity (2026-12): the same served value as the 12000XP in 70/70 power runs, non-zero in 27 (`tools/parity6k.py power`), so the 6000XP computes IR 170 with the 12000XP's equation; rule A lifts nothing, since the 12000XP's own rating is low (owner override). The LCD's area 7 load figure is `0x20006ba4`, the unserved Grid-tab `Pload` (`tools/seg6k.py`), not IR 170 ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#43-the-dsp-version-byte-picks-the-6000xps-grid-power-source-2026-12))) | firmware trace + HMI label (untraced) | no | no | no |
-| IR 171 | *Eload_day* | load (consumption) energy today | kWh | 0.1 | 1 | no | n/a (not served: constant 0 on ceaa-07xx) | yes | high (LCD home `Consumption` `Today:` VP `5051` = reg, `kWh` 1 dp, label read off the [18kPV panel photo](provenance.md#18kpv-panel-photo) + 18kPV manual p.47: the home screen's right side shows daily and accumulated load consumption; Modbus PDF silent, its IR table ends at 152. The 18kPV's own integral of IR 170, see [below](#load-energy-on-the-18kpv-ir-171-173)) | no | n/a (not served: constant 0 on ccaa-xx12xx) | HMI trace | no | yes (`Consumption` Today, VP `5051`) | no |
-| IR 172-173 | *Eload_all* (L/H pair, u32) | load (consumption) energy total | kWh | 0.1 | 1 | no | n/a (not served: constant 0 on ceaa-07xx) | yes | high (LCD home `Consumption` `Total:` VP `5052` = u32 of IR 173:172, `kWh` 1 dp, photo + 18kPV manual p.47, as IR 171) | no | n/a (not served: constant 0 on ccaa-xx12xx) | HMI trace | no | yes (`Consumption` Total, VP `5052`) | no |
-| IR 174 | — | status bits d0e8 | — | — | — | no | low | no | low (served from `0x200095b4` (flag `0x20009b2c`); no LCD field) | no | low (Modbus PDF only: served from u16 `0x20006b3c` raw; 6000XP manual silent) | firmware trace | no | no | no |
-| IR 175 | — | EPS-overload recovery countdown (18kPV) | s | 1 | 0 | no | n/a (not served: constant 0 on ceaa-07xx) | no | medium (LCD alarm page (p49) header `EPS overload clear in: N S`, VP `50B9` = reg, shown only while W028 EPS overload (IR 63 bit 12) is set, proven by seeding; no Modbus PDF row; the 18kPV manual names the `Off-grid overload` alarm but not a countdown) | no | n/a (not served: constant 0 on ccaa-xx12xx) | firmware trace + LCD | no | no | no |
-| IR 193 | VgridL1N | grid L1-N voltage | V | 0.1 | 1 | yes | high (HMI `VgridL1N` 0.1 V + 12000XP manual p.50; Modbus PDF silent) | no | n/a (not served as this field: on the 18kPV IR 186-245 echo HR 186-245 after any holding-register read, [docs/31 Q34](../../31-factory-quirks.md); IR 246-499 read 0) | yes | very high (LCD trace: area 8 (grid/generator) page 1 of 9; seeding `0x20006aa4` with 456/5678/271 shows 45/567/27 (= register × 0.1); 6000XP manual p.38 LCD area 8 (grid/generator cycle) `Grid1 Voltage` (Grid1 = L1); served from u16 `0x20006aa4` raw; Modbus PDF agrees; `tools/seg6k.py`) | HMI trace | no | no | yes (area 8 (grid/generator), page 1; LCD traced) |
-| IR 194 | VgridL2N | grid L2-N voltage | V | 0.1 | 1 | yes | high (HMI `VgridL2N` 0.1 V + 12000XP manual p.50; Modbus PDF silent) | no | n/a (not served as this field: on the 18kPV IR 186-245 echo HR 186-245 after any holding-register read, [docs/31 Q34](../../31-factory-quirks.md); IR 246-499 read 0) | yes | very high (LCD trace: area 8 (grid/generator) page 2 of 9; seeding `0x20006aa6` with 456/5678/271 shows 45/567/27 (= register × 0.1); 6000XP manual p.38 LCD area 8 (grid/generator cycle) `Grid2 Voltage` (Grid2 = L2); served from u16 `0x20006aa6` raw; Modbus PDF agrees; `tools/seg6k.py`) | HMI trace | no | no | yes (area 8 (grid/generator), page 2; LCD traced) |
-| IR 195 | — | split-phase word bank+0x44 | — | — | — | no | low | no | n/a (not served as this field: on the 18kPV IR 186-245 echo HR 186-245 after any holding-register read, [docs/31 Q34](../../31-factory-quirks.md); IR 246-499 read 0) | no | high (6000XP-specific: LCD trace: area 8 (grid/generator) page 4 of 9; seeding `0x20006abc` with 456/5678/271 shows 45/567/27 (= register × 0.1); that page is the manual's `Gen1 Voltage` (p.38 LCD area 8 cycle: Grid1 V, Grid2 V, Grid Hz, Gen1 V, Gen2 V, Gen Hz, …, the same order); the Modbus PDF names no field here, so the row's shared name, unit and scale stay `—` and it is not marked traced; served from u16 `0x20006abc` raw; `tools/seg6k.py`) | HMI trace | no | no | yes (area 8 (grid/generator), page 4; Gen1 V; LCD traced) |
-| IR 196 | — | split-phase word bank+0x46 | — | — | — | no | low | no | n/a (not served as this field: on the 18kPV IR 186-245 echo HR 186-245 after any holding-register read, [docs/31 Q34](../../31-factory-quirks.md); IR 246-499 read 0) | no | high (6000XP-specific: LCD trace: area 8 (grid/generator) page 5 of 9; seeding `0x20006abe` with 456/5678/271 shows 45/567/27 (= register × 0.1); that page is the manual's `Gen2 Voltage` (p.38 LCD area 8 cycle: Grid1 V, Grid2 V, Grid Hz, Gen1 V, Gen2 V, Gen Hz, …, the same order); the Modbus PDF names no field here, so the row's shared name, unit and scale stay `—` and it is not marked traced; served from u16 `0x20006abe` raw; `tools/seg6k.py`) | HMI trace | no | no | yes (area 8 (grid/generator), page 5; Gen2 V; LCD traced) |
-| IR 197-204 | — | power slots d124/d134/d130/d140/d12c/d13c/d128/d138 | W | 1 | 0 | no | low | no | n/a (not served as this field: on the 18kPV IR 186-245 echo HR 186-245 after any holding-register read, [docs/31 Q34](../../31-factory-quirks.md); IR 246-499 read 0) | no | low (Modbus PDF only: served from `0x20006b74`…`0x20006b90` (8 addresses) (all registers live); 6000XP manual silent) | firmware trace | no | no | no |
-| IR 210 | — | d178 (transformed) | — | — | — | no | low | no | n/a (not served as this field: on the 18kPV IR 186-245 echo HR 186-245 after any holding-register read, [docs/31 Q34](../../31-factory-quirks.md); IR 246-499 read 0) | no | low (Modbus PDF only: served from u16 `0x20006bc8` (probe `0x1234` → `0x4430`); 6000XP manual silent) | firmware trace | no | no | no |
-| IR 211 | Peps_port | EPS-port power | W | 1 | 0 | no | medium (HMI Data › LOAD row, 1 W, only; 12000XP manual and Modbus PDF silent) | no | n/a (not served as this field: on the 18kPV IR 186-245 echo HR 186-245 after any holding-register read, [docs/31 Q34](../../31-factory-quirks.md); IR 246-499 read 0) | no | medium (ARM-parity rule A, kind 3: the same DSP frames through both images' classifier and power calculation give the same served value in 70/70 runs, non-zero in 37 (`tools/parity6k.py power`); the 12000XP's rating carried over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results))); was: low (Modbus PDF only: served from u32 `0x20006ba0` ÷ 10; 6000XP manual silent) | firmware trace + HMI label (untraced) | no | no | no |
-| IR 212 | Pgrid_side | grid-side power | W | 1 | 0 | no | medium (HMI Data › LOAD row, 1 W, only; 12000XP manual and Modbus PDF silent) | no | n/a (not served as this field: on the 18kPV IR 186-245 echo HR 186-245 after any holding-register read, [docs/31 Q34](../../31-factory-quirks.md); IR 246-499 read 0) | no | medium (ARM-parity rule A, kind 3: the same DSP frames, each image given its own DSP's tag-0 version byte (docs/56 §4.3), through both images' classifier and power calculation give the same served value in 70/70 runs, non-zero in 14 (`tools/parity6k.py power`), and in 70/70 with `--settings export`; the 12000XP's rating carried over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#43-the-dsp-version-byte-picks-the-6000xps-grid-power-source-2026-12))); was: low (Modbus PDF only: served from u32 `0x20006ba8` ÷ 10; 6000XP manual silent) | firmware trace + HMI label (untraced) | no | no | no |
-| IR 213 | — | c06e | — | — | — | no | low | no | n/a (not served as this field: on the 18kPV IR 186-245 echo HR 186-245 after any holding-register read, [docs/31 Q34](../../31-factory-quirks.md); IR 246-499 read 0) | no | low (Modbus PDF only: served from u16 `0x20005f4a` raw; 6000XP manual silent) | firmware trace | no | no | no |
-| IR 232 | Psmart | smart-port power | W | 1 | 0 | no | medium (HMI Data › LOAD row, 1 W, only; 12000XP manual and Modbus PDF silent) | no | n/a (not served as this field: on the 18kPV IR 186-245 echo HR 186-245 after any holding-register read, [docs/31 Q34](../../31-factory-quirks.md); IR 246-499 read 0) | no | low (Modbus PDF only: served from u32 `0x20006bb4` ÷ 10; 6000XP manual silent) | firmware trace + HMI label (untraced) | no | no | no |
-| IR 233 | Eaccouple_day | AC-couple energy today | kWh | 0.1 | 1 | no | high (user override, provisional: published pending a real-unit test; evidence alone: medium (firmware trace: the energy routine integrates IR 153's slot into it; no HMI row, manual silent)) | no | n/a (not served as this field: on the 18kPV IR 186-245 echo HR 186-245 after any holding-register read, [docs/31 Q34](../../31-factory-quirks.md); IR 246-499 read 0) | no | high (user override, provisional: publish the AC-couple energy on the 6000XP as on the 12000XP (owner decision, 2026-12), pending a real-unit test with an AC-coupled inverter; evidence alone: low (Modbus PDF only: served from u16 `0x200064e6` raw; 6000XP manual silent. Rule A (2026-12): the two ARMs filter opposite signs of DSP tag 3 `+0x2b`, and the two DSPs fold that quantity into output and grid power with opposite signs, so the same physical inflow serves the same value; with `--dsp-sign` every AC-couple register agrees in 70/70 runs ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#tag-3-0x2b-the-two-dsps-use-opposite-signs-2026-12)). No rule A kind covers a sign flipped on both sides, so rule A lifts nothing)) | firmware trace (placement only) | no | no | no |
-| IR 234-235 | Eaccouple_all (L/H pair, u32) | AC-couple energy total | kWh | 0.1 | 1 | no | high (user override, provisional: published pending a real-unit test; evidence alone: medium (firmware trace, as IR 233)) | no | n/a (not served as this field: on the 18kPV IR 186-245 echo HR 186-245 after any holding-register read, [docs/31 Q34](../../31-factory-quirks.md); IR 246-499 read 0) | no | high (user override, provisional: publish the AC-couple energy on the 6000XP as on the 12000XP (owner decision, 2026-12), pending a real-unit test with an AC-coupled inverter; evidence alone: low (Modbus PDF only: served from `0x20006526` (all registers live); 6000XP manual silent. Rule A (2026-12): the two ARMs filter opposite signs of DSP tag 3 `+0x2b`, and the two DSPs fold that quantity into output and grid power with opposite signs, so the same physical inflow serves the same value; with `--dsp-sign` every AC-couple register agrees in 70/70 runs ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#tag-3-0x2b-the-two-dsps-use-opposite-signs-2026-12)). No rule A kind covers a sign flipped on both sides, so rule A lifts nothing)) | firmware trace (placement only) | no | no | no |
-
-### Labels & descriptions
-
-The Modbus PDF is silent on every register here (its input table ends at IR 152, p.12), so no row cites it.
-
-| field | source | label | what it says (our words) |
-|---|---|---|---|
-| IR 153 Paccouple | 12000XP HMI | no text label: home-screen AC-couple block (PV + string-inverter icon, `NNNNW`) | whole watts, drawn only while AC couple is engaged |
-|  | 12000XP manual p.43 | `AC COUPLING` (§13.2) | an existing grid-tied PV system feeds the Smart Load port, up to 62.5 A; no power reading named |
-|  | 18kPV LCD | `Pgen` Data › Grid (p14); home AC-couple block VP `5056` (p8) | same RAM; whole `W` on the AC-couple screenshot |
-|  | 18kPV manual p.28 | `AC COUPLING INSTALLATION CONNECTION` (§7.6) | AC-coupled PV comes in on the GEN port once `AC couple` is enabled; no power reading named |
-|  | Monitor Center Overview p.12 | `pACoupling(W)` (Chart glossary) | total power taken from the AC-coupled system |
-|  | Monitor Center Overview p.10 | `AC Couple/Generator` (Input & Output Power chart) | one chart line for AC-couple or generator power |
-| IR 170 Pload (LOAD) | 12000XP HMI | `Pload:` Data › LOAD row 4 | 1 W |
-|  | others | — | silent (the 12000XP manual's `Pload` is the Grid-tab row, a different value with no IR; no 18kPV or 6000XP screen shows IR 170) |
-| IR 171 *Eload_day* | 18kPV LCD | `Consumption` `Today:` home (p8, VP `5051`; label from the panel photo); also on Data › Grid (p14) | kWh, 1 dp |
-|  | 18kPV manual p.47 | home screen text | the right side shows daily and total load consumption |
-|  | 18kPV LCD Menu Map p.7, p.14 | `Eload_day` (Grid page) | energy delivered to the inverter's load today |
-|  | 18kPV manual v2.4.2 p.57 (Monitor Center chapter) | `Consumption` | the property's energy use today and since commissioning |
-|  | Monitor Center Overview p.5, p.10 | `Consumption` (Monitor tab; Energy Overview) | the site's energy use today and since commissioning; per day/month/year in the Energy Overview |
-| IR 172-173 *Eload_all* | 18kPV LCD | `Consumption` `Total:` home (p8, VP `5052`/`5053`); also on Data › Grid (p14) | kWh, 1 dp |
-|  | 18kPV manual p.47 | home screen text | as IR 171 (accumulated) |
-|  | 18kPV LCD Menu Map p.7, p.14 | `Eload_all` (Grid page) | energy delivered to the inverter's load over its lifetime |
-|  | 18kPV manual v2.4.2 p.57 (Monitor Center chapter) | `Consumption` | as IR 171 (since commissioning) |
-|  | Monitor Center Overview p.5, p.10 | `Consumption` | as IR 171 (since commissioning; Total view) |
-| IR 174 | others | — | silent |
-| IR 175 | 18kPV LCD | `EPS overload clear in:` … `S` alarm page (p49) top bar, VP `50B9` | shown only while W028 is set |
-|  | 18kPV manual p.72 | `Off-grid overload` (alarm table) | overload on the LOAD terminal; no countdown |
-|  | 18kPV LCD Menu Map p.9, p.16 | `Offgrid overload` | as the manual; no countdown |
-| IR 193 VgridL1N | 12000XP HMI | `VgridL1N:` Data › Grid p1 | 0.1 V |
-|  | 12000XP manual p.50 | `VgridL1N` (Grid tab, Fig 14.9) | split-phase L1-N voltage |
-|  | 18kPV LCD Menu Map p.7, p.14 | `VgridL1N` | grid L1-N RMS voltage (an 18kPV LCD row; the 18kPV serves it at IR 140, not IR 193) |
-|  | 6000XP LCD | area 8 (grid/generator) page 1 of 9 | register × 0.1, whole volts |
-|  | 6000XP manual p.38 | `Grid1 Voltage` (LCD area 8 cycle) | grid leg 1 voltage |
-| IR 194 VgridL2N | 12000XP HMI | `VgridL2N:` Data › Grid p1 | 0.1 V |
-|  | 12000XP manual p.50 | `VgridL2N` (Grid tab, Fig 14.9) | split-phase L2-N voltage |
-|  | 18kPV LCD Menu Map p.7, p.14 | `VgridL2N` | grid L2-N RMS voltage (an 18kPV LCD row; served at IR 141 there) |
-|  | 6000XP LCD | area 8 (grid/generator) page 2 of 9 | register × 0.1, whole volts |
-|  | 6000XP manual p.38 | `Grid2 Voltage` (LCD area 8 cycle) | grid leg 2 voltage |
-| IR 195 | 6000XP LCD | area 8 (grid/generator) page 4 of 9 | register × 0.1, whole volts |
-|  | 6000XP manual p.38 | `Gen1 Voltage` (LCD area 8 cycle) | generator leg 1 voltage |
-| IR 196 | 6000XP LCD | area 8 (grid/generator) page 5 of 9 | register × 0.1, whole volts |
-|  | 6000XP manual p.38 | `Gen2 Voltage` (LCD area 8 cycle) | generator leg 2 voltage |
-| IR 197-204, 210, 213 | others | — | silent |
-| IR 211 Peps_port | 12000XP HMI | `Peps_port:` Data › LOAD row 2 | 1 W |
-|  | others | — | silent |
-| IR 212 Pgrid_side | 12000XP HMI | `Pgrid_side:` Data › LOAD row 3 | 1 W |
-|  | others | — | silent |
-| IR 232 Psmart | 12000XP HMI | `Psmart:` Data › LOAD row 1 | 1 W |
-|  | 12000XP manual p.43 | `SMART LOAD` (§13.1) | when the Smart Load port switches on and off; no power reading named |
-|  | others | — | silent (the Monitor Center covers the Smart Load settings, not its power) |
-| IR 233 Eaccouple_day | Monitor Center Overview p.10 | `AC couple/Generator` (Energy Overview) | AC-couple or generator energy, per day/month/year |
-|  | others | — | silent (no HMI row, no manual text) |
-| IR 234-235 Eaccouple_all | Monitor Center Overview p.10 | `AC couple/Generator` (Energy Overview, Total) | as IR 233, totals per year |
-|  | others | — | silent |
-
-| field | description | vs Monitor Center |
-|---|---|---|
-| IR 153 Paccouple | Power coming in from an AC-coupled PV inverter, whole W, never negative. 12000XP: the filtered inbound part of the Smart Load port's power, non-zero only while AC Couple is enabled and engaged (IR 77 bit 2). 18kPV: the GEN-port power (IR 123's RAM) while the `AC couple` setting is on, zeroed below 135 W. 6000XP: as the 12000XP; its ARM filters the positive part of the same DSP field, which its DSP sends with the opposite sign ([docs/56 §5](../../56-6000xp-dsp-ingest-vs-12000xp.md#tag-3-0x2b-the-two-dsps-use-opposite-signs-2026-12)). | agrees (meaning); adds: the per-model port, gating and 135 W floor. The p.10 chart line also covers the generator, which is IR 123, not IR 153 |
-| IR 170 Pload (LOAD) | Total load power, whole W, clamped at 0: on the 12000XP, Peps (IR 24) plus the Grid-tab on-grid load, minus AC-couple inflow, filtered; on the 18kPV, one of three branches (grid, AC couple, generator), unfiltered, and the figure IR 171-173 integrate. 6000XP: served, meaning not traced. | — (not cited: the Chart glossary's `pLoad(W)` isn't tied to this register) |
-| IR 171 *Eload_day* | 18kPV only: load energy today, 0.1 kWh, the inverter's own integral of IR 170 (ticks with IR 170 ≤ 100 W are skipped). Reads 0 on the 12000XP and 6000XP. | agrees; adds: it integrates IR 170, and the 100 W floor. Whether the Monitor Center reads this register or computes its own figure is not traced |
-| IR 172-173 *Eload_all* | 18kPV only: lifetime load energy, 0.1 kWh, u32 (IR 172 low word, IR 173 high), same integral as IR 171. Reads 0 on the 12000XP and 6000XP. | agrees; adds: as IR 171 |
-| IR 174 | Status bits (bit 15 set at boot, bit 8 copies an internal flag); meaning not traced. | — (silent) |
-| IR 175 | 18kPV only: seconds left before the inverter retries after an EPS (off-grid) overload, shown on the alarm page only while W028 is active. Reads 0 on the 12000XP and 6000XP. | — (silent) |
-| IR 193 VgridL1N | Split-phase grid L1-N voltage, 0.1 V. Served by the 12000XP and 6000XP; the 18kPV serves this at IR 140 and reads 0 here. | — (silent) |
-| IR 194 VgridL2N | Split-phase grid L2-N voltage, 0.1 V. Served by the 12000XP and 6000XP; the 18kPV serves this at IR 141 and reads 0 here. | — (silent) |
-| IR 195 | On the 6000XP, the generator leg-1 voltage, 0.1 V (the LCD page the manual calls `Gen1 Voltage`). On the 12000XP a raw split-phase word whose meaning is not traced. Reads 0 on the 18kPV. | — (silent) |
-| IR 196 | On the 6000XP, the generator leg-2 voltage, 0.1 V (`Gen2 Voltage`). On the 12000XP a raw split-phase word, meaning not traced. Reads 0 on the 18kPV. | — (silent) |
-| IR 197-204 | Eight internal power slots, whole W (÷10 from 0.1 W); which powers they are is not traced. Not on the 18kPV. | — (silent) |
-| IR 210 | Internal word served through a transform we haven't decoded; meaning not traced. Not on the 18kPV. | — (silent) |
-| IR 211 Peps_port | Power out of the EPS (backup) port, whole W, on-grid and off-grid; the total port output that Psmart is capped at, minus Psmart. Not on the 18kPV. | — (silent) |
-| IR 212 Pgrid_side | Grid-side load, whole W: the on-grid load less Psmart and Peps_port, clamped at 0. Not on the 18kPV. | — (silent) |
-| IR 213 | Internal word, raw; meaning not traced. Not on the 18kPV. | — (silent) |
-| IR 232 Psmart | Power out of the Smart Load port, whole W: the filtered outbound part of the port's signed power, non-zero only while Smart Load is engaged (IR 77 bit 4), capped at the total port output. Not on the 18kPV; 6000XP served, meaning not traced. | — (silent) |
-| IR 233 Eaccouple_day | 12000XP: AC-couple energy today, 0.1 kWh, the inverter's own integral of IR 153; the same on the 6000XP (parity with the DSP sign modelled, docs/56 §5). Not on the 18kPV. | narrows: the Monitor Center lumps AC couple with the generator; this register is the AC-couple part only (generator energy is IR 124-126) |
-| IR 234-235 Eaccouple_all | 12000XP: lifetime AC-couple energy, 0.1 kWh, u32 (IR 234 low word, IR 235 high), same integral as IR 233; the same on the 6000XP. Not on the 18kPV. | narrows: as IR 233 |
-
-### Per-source detail
-
-| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
-|---|---|---|---|---|---|
-| Pload LOAD (IR 170) | name | — (table ends at 152) | `Pload:` Data › LOAD row 4 | no LOAD-tab definitions: its Data menu lists Solar, Battery, Grid, UPS, Parallel and Other only, 12000XP manual pp.49-51 (the manual's `Pload: Load power` is the **Grid** tab row, 12000XP manual p.50 Fig 14.9, which is a different RAM `0x2000d154` with no IR). Traced: IR 170 = Peps (Fig 14.2 area (5)) + that Grid-tab `Pload` (Fig 14.2 area (7)), so the manual describes both addends but never shows the sum | medium (HMI only) |
-|  | unit / scale | — | 1 W (`4444W` from RAM 44440) | — | medium (HMI only) |
-| Peps_port (IR 211) | name / unit | — | `Peps_port:` LOAD row 2, 1 W (`2222W`) | — | medium (HMI only) |
-| Pgrid_side (IR 212) | name / unit | — | `Pgrid_side:` LOAD row 3, 1 W (`3333W`) | — | medium (HMI only) |
-| Psmart (IR 232) | name / unit | — | `Psmart:` LOAD row 1, 1 W (`1111W`) | Smart Load port described (12000XP manual p.43) but no value label | medium (HMI only) |
-|  | sign / gating / cap | — | outbound (positive) part of the signed port power, non-zero only while Smart Load is engaged (IR 77 b4), capped at the total output (bank `+0x64`); read back over Modbus: +1234.5 W → 1234, +5555.0 W with 2000 W total → 2000, inbound → 0 | Smart Load switching rules (12000XP manual p.43) match the engage gate (see "Against the 12000XP manual") | medium — not raised: the behaviour matches, but the 12000XP manual has no `Psmart` / LOAD-tab definition, so HMI and 12000XP manual do not agree on the *field* |
-| VgridL1N (IR 193) | name | — | `VgridL1N:` Data › Grid p1 | `VgridL1N` split-phase L1-N voltage (12000XP manual p.50, Fig 14.9) | high (HMI + 12000XP manual; Modbus PDF silent) |
-|  | unit / scale | — | 0.1 V, 1 dp (`120.1V`) | V | high |
-| VgridL2N (IR 194) | name | — | `VgridL2N:` Data › Grid p1 | `VgridL2N` split-phase L2-N voltage (12000XP manual p.50, Fig 14.9) | high (HMI + 12000XP manual; Modbus PDF silent) |
-|  | unit / scale | — | 0.1 V, 1 dp (`119.9V`) | V | high |
-| Paccouple (IR 153) | name | — (table ends at 152) | no text label: shown only in the home-screen AC-couple block (PV + grid-tie-inverter icon) drawn while IR 77 bit 2 (= HR 179 b11 ACCoupleEn ∧ engaged) is set; no Data row | AC coupling feeds an existing grid-tied PV inverter into the Smart Load port (12000XP manual p.43 §13.2; terminal "Smart Load/AC Coupling", p.30 Fig 10.5; port described p.18 Fig 8.1, p.20); enabled on DisCharge p3 (12000XP manual p.59, Fig 14.28) and in Monitor Center (p.70, Fig 16.4). The 12000XP manual does not show where its power is displayed (Fig 14.2 p.44 has no such area) | medium on evidence (firmware trace + HMI render + manual's feature description; no document names the value); **high by user override, provisional** (see [provenance.md](provenance.md#user-overrides)) |
-|  | unit / scale | — | whole W, digits of slot ÷10 (`5555W` from slot 55550) = the getter's ÷10 | AC-coupled input up to 62.5 A (12000XP manual p.43) | medium (HMI only) |
-|  | sign / range | — | magnitude only: the slot is a u32 ≥ 0 (float→u32 clamps); inbound power only. **Read back over Modbus:** port −5555.0 W → 5554, −1234.5 W → 1234, outbound or disengaged → 0 | — | medium (firmware trace + Modbus readback) |
-|  | gating | — | non-zero only while IR 77 b2 (AC Couple engaged); the engage rules match 12000XP manual §13.2 with the exceptions listed in "Against the 12000XP manual" above | AC coupling engages below start SOC/volt and stops at end (12000XP manual p.43) | medium — **not raised to high**: the gate's behaviour now matches the 12000XP manual, but no document names or displays this value. The 12000XP manual never shows the home-screen block (Fig 14.2), and the HMI shows the number without a label. A high rating would need the 12000XP manual to define an AC-couple power reading, or an HMI label |
-| IR 197-204 | name / unit | — | no Data row reads these slots | — | low (1 W ÷10 transform proven; meaning unknown) |
-| IR 174, 195, 196, 210, 213 | name / unit | — | — | — | low |
-| IR 233-235 | name / unit | — | no row (the HMI's `Eload_day/all` table entries have no source and are never drawn; see Load powers) | — | medium on evidence: the energy routine `sub_08036274` adds IR 153's slot `0x2000d160` into `0x2000c996` (IR 233) and `0x2000c9d6` (IR 234/235), the same way it builds every other counter ([how the counters accumulate](IR028_059-energy-counters.md#how-the-counters-accumulate)); no HMI row and no manual text. **High by user override, provisional** (see [provenance.md](provenance.md#user-overrides)). Replaces the earlier "Esmart" guess |
-
-### Trace evidence
+### Trace evidence (12000XP)
 
 - **Modbus end:** `tools/reg_ram_trace.py ir 0 236`: IR 153 `0x2000d160/4`, 170
   `d168/4`, 197 `d124/4`, 198 `d134/4`, 199 `d130/4`, 200 `d140/4`, 201 `d12c/4`,
   202 `d13c/4`, 203 `d128/4`, 204 `d138/4`, 211 `d150/4`, 212 `d158/4`, 232 `d164/4`
   (all probe `0x1234 → 0x01d2`, ÷10); 174 `d0e8/2`, 193 `ce88/2`, 194 `ce8a/2`, 195
   `cea0/2`, 196 `cea2/2`, 213 `c06e/2`, 233 `c996/2` (raw); 234/235 `c9d6/4` low/high
-  word; 210 `d178/2` (probe `→ 0x4430`). Every other IR 154-235: `reads=[]` from the getter, but IR 154-169 are served by the read handler itself (correction above).
+  word; 210 `d178/2` (probe `→ 0x4430`). Every other IR 154-235: `reads=[]` from the getter, but IR 154-169 are served by the read handler itself ([Behavior](#behavior)).
 - **HMI end:** LOAD filler `sub_0800e470` reads `0x2000d164/d150/d158/d168` (rows
   Psmart, Peps_port, Pgrid_side, Pload; fmt 22, ÷10); Grid filler `sub_0800e1e0`
   reads `0x2000ce88/ce8a` raw (VgridL1N/L2N; fmt 0). Home-screen AC-couple block
@@ -504,48 +647,7 @@ The Modbus PDF is silent on every register here (its input table ends at IR 152,
   for the same seeds follow from the getter transforms (÷10 / raw); not read back
   over the dongle in the same run.
 
-### 18kPV
-
-> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 153 186`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
-
-**IR 153-185 are served from the bank. IR 186-245 echo HR 186-245, and IR 246-499 read 0.**
-The IR serializer writes IR 0-185 only, and the func-04 handler copies the requested window out of
-the buffer `0x20005d58`.
-
-> Correction (2026-12): this said IR 186-499 always read 0. The **HR** serializer (`sub_0803ab14`)
-> fills the same buffer with HR 0-245 on every holding-register read, and an IR read doesn't
-> overwrite words 186-245. So after any HR read, IR 186-245 return HR 186-245 (most of them settings),
-> until the next HR read refreshes them. Words 246-499 are written by nothing and read 0.
-> **Emulated:** HR 186's RAM (`0x20008998`) seeded with `0xBEEF`; IR 186 read 0 before the HR bank
-> ran and `0xBEEF` after it, and still after an IR 0-1 read (`tools/hist_inject.py 18kpv`).
-> On a cold emulated boot (no HR read yet) all of IR 186-499 read 0, which is what was seen before.
-- So the 12000XP's beyond-Modbus-PDF words at 193-235 don't exist on the 18kPV.
-- The split-phase grid voltages the 12000XP serves at IR 193/194 sit at **IR 140/141** here (see [`IR140_152`](IR140_152-AFCI.md#18kpv)).
-- **IR 153 = the LCD's `Pgen` (link proven this pass; corrects "that field stays 0 in emulation").**
-  IR 153 serves u32 `0x200098b8` ÷ 10, and VP `5056` is the same RAM ÷ 10 (Data › Grid (p14)
-  `Pgen` @634,223 and home (p8) @392,117, both u16 4.1 `kW`). The shadow filler `sub_08033d4c`
-  writes `0x200098b8` itself just before it fills the VP (`0x08034c90`-`0x08034ce4`):
-  - with HR 179 bit 11 (`0x200089b7` bit 3, the LCD's Basic › `AC couple` checkbox) set, it
-    copies the GEN-port power `0x20009858` (IR 123's RAM), else it writes 0;
-  - a value below 1350 (135.0 W) is zeroed.
-
-  So seeding `0x200098b8` alone never shows (the filler overwrites it), which is why the earlier
-  run read 0. Seeding the source `0x20009858` = 54321 with the gate set gives IR 153 = VP `5056` = 5432.
-  With the gate clear, both read 0; at 1349 both read 0, and at 1350 both read 135. The value is
-  never negative (a negative source is zeroed).
-- **Meaning:** on the 18kPV, AC-coupled PV enters through the GEN port (18kPV manual p.28, §7.6),
-  so IR 153 is the AC-coupled power read at that port while AC couple is enabled. That is the same
-  quantity as the 12000XP's IR 153, at another port, with a simpler gate: no "engaged" condition
-  and no filter.
-- **Rating:** the name has one signal, the LCD trace (`Pgen` label). The 18kPV manual describes
-  the feature but shows no value; its home-screen figure (p.30) has no AC-couple or generator
-  number. So the name is **medium**. The **unit** was the open `Pgen` case of
-  [`docs/31` Q16](../../31-factory-quirks.md). It is now settled at 1 W (2026-12, was conflict): IR 153 carries
-  the same number as IR 123, and in generator mode the home page prints IR 123 in the grid-block field that the
-  [panel photo](provenance.md#18kpv-panel-photo) shows as whole `W` ([IR 121-126](IR121_126-generator.md#18kpv)).
-  The unit rests on the LCD alone, so it is medium too: IR 153 is **medium** overall on the 18kPV.
-
-#### The AC-couple block on the 18kPV home page (screenshot + LCD files, 2026-12)
+### The AC-couple block on the 18kPV home page (screenshot + LCD files)
 
 A screenshot of a physical 18kPV's home page with AC couple running (the [second panel photo](provenance.md#18kpv-ac-couple-screenshot),
 `LCD Version: 14`, off-grid) shows the block: a PV-panel-over-string-inverter icon in a dashed box, top middle,
@@ -571,14 +673,11 @@ What it settles, and what it doesn't:
   AC-coupled solar entering on the GEN port once the `AC couple` setting is enabled (p.28, §7.6; the same in
   v2.4.2, v2.1 and v1.3.0). But no revision names or pictures a power reading for it, the same gap that keeps
   the 12000XP's IR 153 at medium. The screenshot is LCD evidence, not a reading against the dongle, so it isn't a
-  second rating signal ([confidence scale](provenance.md#confidence-scale)). **IR 153 stays medium on evidence** on the 18kPV.
-- **Owner override (2026-12): IR 153 is high (provisional) on the 18kPV, to publish it**, as on the 12000XP.
-  It is undone if a real-unit reading against the dongle disagrees.
+  second rating signal ([confidence scale](provenance.md#confidence-scale)). On evidence alone IR 153 is **medium** on the 18kPV.
 
+### Load power on the 18kPV (IR 170, IR 114) — static trace
 
-#### Load power on the 18kPV (IR 170, IR 114) — static trace
-
-Read from the disassembly of `FAAB-1Bxx_20240528_App`; not emulated yet. All terms are 0.1 W
+Read from the disassembly of `FAAB-1Bxx_20240528_App`; the comparison with the LCD is [emulated](#does-ir-170-match-what-the-lcd-draws-emulated). All terms are 0.1 W
 in RAM and served ÷10 as 1 W (IR 114 probe `0x1234` → `0x01d2`, like IR 16).
 
 **IR 170** (`0x2000985c`, written by `sub_08020b8e` at `0x080219f4`-`0x08021ac0`, clamped at 0,
@@ -605,17 +704,15 @@ The terms:
 | else | `Pinv − Prec + Ptouser − Ptogrid` |
 
 Here `Pinv`/`Prec` are the served IR 16/17 RAM. The filler then passes the value (÷10, byte-swapped) to its
-VP shadow at `0x20007028+0x9a`; which LCD field shows it isn't traced.
+VP shadow at `0x20007028+0x9a`, which is VP `504D`, the home page's house-icon load.
 
 **Compared with the 12000XP** ([Load powers](#load-powers-how-ir-170--211--212-and-the-grid-tab-pload-are-derived)):
 - **No AC couple, grid input:** both models use the same equation, `Pinv − Prec + Ptouser − Ptogrid + Peps`.
 - **AC couple has the opposite sign.** The 12000XP takes AC-coupled power in through the Smart Load port, and its inverter word already includes it, so it **subtracts** the inflow. The 18kPV takes it in through the GEN port, which `Pinv` doesn't include, so it **adds** `Pgen`.
 - **On generator input** the 18kPV uses `Pgen` in place of `Pinv` and the grid terms.
-- **The 18kPV counts load and GEN-port energy itself** (2026-12, **corrects** the earlier "no GEN-port energy counter" note). IR 171-173 integrate IR 170 ([below](#load-energy-on-the-18kpv-ir-171-173)). IR 124-126 integrate Pgen on generator input or while AC coupling is engaged ([IR 121-126](IR121_126-generator.md#18kpv)). The 18kPV's energy routine and its mode gates are traced in [IR 28-59](IR028_059-energy-counters.md#how-the-18kpv-counters-accumulate-static-trace--emulated-2026-12).
+- **The 18kPV counts load and GEN-port energy itself**. IR 171-173 integrate IR 170 ([trace](#load-energy-on-the-18kpv-ir-171-173)). IR 124-126 integrate Pgen on generator input or while AC coupling is engaged ([IR 121-126](IR121_126-generator.md#18kpv)). The 18kPV's energy routine and its mode gates are traced in [IR 28-59](IR028_059-energy-counters.md#how-the-18kpv-counters-accumulate-static-trace--emulated-2026-12).
 
-The 18kPV ratings of IR 123 and 170 are unchanged by this. IR 114 turned out to be the home page's load field (next section).
-
-#### Does IR 170 match what the LCD draws? (emulated, 2026-12)
+### Does IR 170 match what the LCD draws? (emulated)
 
 **No LCD field shows IR 170** (`trace18k.py`: no VP reads `0x2000985c`). The home page draws the load as
 two figures:
@@ -651,12 +748,12 @@ What this means for a downstream Pload:
 - **IR 170 is the figure the 18kPV integrates into IR 171-173**, so a downstream Pload that has to agree
   with the inverter's own Consumption energy should use IR 170 (or the ESPHome `Pload_calc` that
   reproduces it). A Pload that has to agree with the LCD's power figures is IR 114 + IR 24.
-- **Rating:** IR 114 is now 18kPV-traced (high; [IR 68-139](IR068_139-reserved-gaps.md)). IR 170 on the
+- **Rating:** IR 114 is 18kPV-traced (high; [IR 68-139](IR068_139-reserved-gaps.md)). IR 170 on the
   18kPV is **high by user override** (owner decision, 2026-12; [provenance.md](provenance.md#user-overrides)):
   downstream publishes it with IR 171-173, which integrate it. On the evidence alone it is low, because
   no LCD field shows it and no manual defines it. The override doesn't make it traced.
 
-#### What the 18kPV manual says about the GEN port (for the load equation)
+### What the 18kPV manual says about the GEN port (for the load equation)
 
 These manual passages back the branch structure above. They are paraphrased, with page numbers from 18kPV manual v2.7.6 and v2.4.2:
 - **Generator on the GEN port** (v2.7.6 p.27; v2.4.2 p.23): once the generator runs, the loads on the
@@ -682,7 +779,7 @@ These manual passages back the branch structure above. They are paraphrased, wit
 - **The monitoring glossary** (v2.4.2 p.60) lists no generator or load energy. The app's "Consumption"
   (v2.4.2 p.57) is a whole-property figure, defined only in words.
 
-#### Load energy on the 18kPV (IR 171-173)
+### Load energy on the 18kPV (IR 171-173)
 
 **IR 171 = Eload_day, IR 172/173 = Eload_all (L/H)**: the 18kPV's own integral of IR 170. The energy
 routine `sub_0800e0e4` (`0x0800e39e`-`0x0800e424`) adds `0x2000985c` (IR 170's RAM) into the accumulator
@@ -702,9 +799,9 @@ are the inverter's own, and they follow IR 170's three branches, generator and A
 caveats: ticks with Pload ≤ 100 W aren't counted ([docs/31](../../31-factory-quirks.md)), and IR 170 is
 clamped at 0, so the energy only ever counts up.
 
-#### IR 175: the EPS-overload recovery countdown (found 2026-12)
+### IR 175: the EPS-overload recovery countdown
 
-Found by listing the RAM that the 18kPV's LCD code loads only behind a condition (a static sweep of
+18kPV. Found by listing the RAM that the 18kPV's LCD code loads only behind a condition (a static sweep of
 the telemetry filler `sub_08033d4c`, the settings filler `sub_08035600` and the helpers they and
 `sub_08037400` call, compared with a cold emulated run). IR 175 is served raw from u16 `0x20009a4c`.
 The helper `sub_080354cc` (called from `sub_08037400` @`0x08037912`, not from the cold filler run):
@@ -726,28 +823,42 @@ lower, `50B7`/`50B8` with unit `S`, filled by `sub_08035468` from `0x20009a06` w
 **Rating: medium.** LCD only: the 18kPV manual lists the `Off-grid overload` alarm (W028) but no
 countdown, and the Modbus PDF has no IR 175 row. On the 12000XP IR 175 reads 0.
 
-### Terminology / discrepancies
+### The 6000XP reads the Smart Load port power with the opposite sign
 
-- **Two different `Pload` rows.** Data › Grid `Pload` (`0x2000d154`, 0.1 W) has **no
-  input register**: it is the on-grid load, and the home-screen house figure (Fig 14.2
-  area 7). Data › LOAD `Pload` (`0x2000d168`) is **IR 170** = Peps + Grid-tab `Pload`,
-  the total load. Downstream maps should name IR 170 "Load power" (total) and not reuse
-  the Grid-tab definition; the on-grid load alone is IR 170 − IR 24.
-- Signedness of the 1 W power slots is untested (only positive seeds rendered).
-  IR 153 is the exception: it is unsigned by construction (inbound magnitude only).
-- **IR 153 naming.** The Modbus PDF stops at IR 152. Other ESPHome projects, and
-  later 18kPV Modbus PDF revisions, label IR 153 `Pac_couple` (AC-couple power). The
-  meaning matches what we traced on the 12000XP; the name *Paccouple* is ours, in the style of its peers (`Pinv`, `Psmart`), with *Eaccouple_day/all* for IR 233-235.
-  On the 12000XP, "AC couple" means an AC-coupled PV inverter on the **Smart Load
-  port**. It is not a grid-side CT reading.
-- **IR 153 vs IR 232 vs IR 583.** All three come from one signed reading (bank
-  `+0x88`): IR 583 is the unfiltered signed value, IR 232 the filtered outbound
-  part (Smart Load engaged), and IR 153 the filtered inbound part (AC Couple
-  active). The firmware does not report both directions at once, because the two
-  features are mutually exclusive (12000XP manual p.43).
-- `docs/33` §2's "parsed but not mapped" list is stale for `+0x14, +0x16, +0x18, +0x26,
-  +0x2a, +0x2c…+0x3e, +0x40/+0x42, +0x44/+0x46, +0x50/+0x52, +0x56/+0x58, +0x64…+0xa8,
-  +0xb0, +0xc0` — these are served at IR 193-196 and in IR 521-598.
+`tools/parity6k.py power|energy N --settings accouple` sets HR 179 bit 11 (ACCoupleEn) and the
+controller's engaged flag bit 6 on both images (12000XP `0x2000d9c8`, 6000XP `0x200072cc`; the
+AC-couple controller itself is not run), then pushes the same DSP frames. IR 77 bit 2 sets on both
+(the classifiers' gates match instruction for instruction: 12k `0x0801a86a`, 6k `0x08013848`), but
+without a sign correction IR 153, 233 and 234 **differ in every run**: wherever one image serves a non-zero AC-couple power,
+the other serves 0.
+
+The cause is in the power calculation's AC-couple filter. Both ARMs store the same frame field, DSP
+tag 3 `+0x2b` BE32 (`tools/tag49_map.py`), in their bank: 12000XP `0x2000ce5c+0x88`, 6000XP
+`0x20006a78+0x78`. Then:
+
+| | 12000XP `sub_08018d44` | 6000XP `sub_08011dd8` |
+|---|---|---|
+| filter input | `bank+0x88` when **< 0**, negated (`0x08018db2`-`0x08018dc6`, × −1.0) | `bank+0x78` when **≥ 1**, as is (`0x08011e40`-`0x08011e4c`) |
+| otherwise | float `0x2000d9b0` (the filter state) forced to 0 | float `0x200072b8` (the filter state) forced to 0 |
+
+So the 12000XP counts power flowing **into** the port when the DSP sends a negative value, and the
+6000XP when it sends a positive one.
+
+**The two DSPs cancel this.** They fold this quantity into their output and grid powers with
+opposite signs (the 12000XP DSP adds it where the 6000XP DSP subtracts it), so for one physical flow the
+6000XP's value is the negative of the 12000XP's. With the field negated in the 6000XP's frame
+(`--dsp-sign`), IR 153, 233, 234, 170 and the rest agree in 70/70 runs
+([docs/56 §5](../../56-6000xp-dsp-ingest-vs-12000xp.md#tag-3-0x2b-the-two-dsps-use-opposite-signs-2026-12)).
+That is static DSP evidence, and no rule A kind covers a sign flipped on both sides, so rule A lifts nothing. The
+owner published the three rows at high (provisional) instead, as on the 12000XP.
+
+### Conflicts
+
+- **6000XP IR 193/194:** the ratings cite the Modbus PDF as agreeing, but its input table ends at IR 152, so it can't. On
+  the LCD trace and the manual alone the scale gives **high**. Not changed here; to be decided.
+- [`docs/33`](../../33-usart2-telemetry-bank.md) §2's "parsed but not mapped" list is stale for `+0x14, +0x16, +0x18, +0x26,
+  +0x2a, +0x2c…+0x3e, +0x40/+0x42, +0x44/+0x46, +0x50/+0x52, +0x56/+0x58, +0x64…+0xa8, +0xb0, +0xc0` (its sweep stopped at
+  IR 159). These are served at IR 193-196 and in IR 521-598.
 
 ## Test coverage
 
@@ -766,40 +877,14 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - No test yet for IR 174, 193-210, 213. (The whole-surface sweep
   `test_regsweep.py` stops at IR 159.)
 
-### 6000XP serving (ccaa-xx12xx)
+## History
 
-> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
-> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
-> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> Rows the emulated segment LCD shows (`tools/seg6k.py`) are listed under **LCD trace** below and rated
-> from it and the manual v1.7.3; every other rating rests on the manual and this read. The **code default** is the value an emulated boot serves with a blank config store, not
-> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
-
-| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
-|---|---|---|---|---|
-| IR 153 | Paccouple | u32 `0x20006bb0` ÷ 10 | — | silent |
-| IR 170 | Pload (LOAD) | u32 `0x20006bb8` ÷ 10 | — | the 6000XP manual's area 7 load consumption (p.38) is not tied to a register; on the 12000XP that figure is unserved |
-| IR 171 | *Eload_day* | not served (constant, no RAM read) | — | silent |
-| IR 172-173 | *Eload_all* (L/H pair, u32) | not served (constant, no RAM read) | — | silent |
-| IR 174 | — | u16 `0x20006b3c` raw | — | silent |
-| IR 193 | VgridL1N | u16 `0x20006aa4` raw | — | p.38 LCD area 8 (grid/generator cycle) `Grid1 Voltage` (Grid1 = L1) |
-| IR 194 | VgridL2N | u16 `0x20006aa6` raw | — | p.38 LCD area 8 (grid/generator cycle) `Grid2 Voltage` (Grid2 = L2) |
-| IR 195 | — | u16 `0x20006abc` raw | — | p.38 LCD area 8 `Gen1 Voltage` (LCD trace below) |
-| IR 196 | — | u16 `0x20006abe` raw | — | p.38 LCD area 8 `Gen2 Voltage` (LCD trace below) |
-| IR 197-204 | — | `0x20006b74`…`0x20006b90` (8 addresses) (all registers live) | — | silent |
-| IR 210 | — | u16 `0x20006bc8` (probe `0x1234` → `0x4430`) | — | silent |
-| IR 211 | Peps_port | u32 `0x20006ba0` ÷ 10 | — | silent |
-| IR 212 | Pgrid_side | u32 `0x20006ba8` ÷ 10 | — | silent |
-| IR 213 | — | u16 `0x20005f4a` raw | — | silent |
-| IR 232 | Psmart | u32 `0x20006bb4` ÷ 10 | — | silent |
-| IR 233 | Eaccouple_day | u16 `0x200064e6` raw | — | silent |
-| IR 234-235 | Eaccouple_all (L/H pair, u32) | `0x20006526` (all registers live) | — | silent |
-
-**LCD trace** (seeded register RAM → what the panel shows; areas are the manual's p.37 LCD areas):
-
-| reg | field | LCD trace |
-|---|---|---|
-| IR 193 | VgridL1N | area 8 (grid/generator) page 1 of 9; seeding `0x20006aa4` with 456/5678/271 shows 45/567/27 (= register × 0.1) |
-| IR 194 | VgridL2N | area 8 (grid/generator) page 2 of 9; seeding `0x20006aa6` with 456/5678/271 shows 45/567/27 (= register × 0.1) |
-| IR 195 | — | area 8 (grid/generator) page 4 of 9; seeding `0x20006abc` with 456/5678/271 shows 45/567/27 (= register × 0.1) = Gen1 V |
-| IR 196 | — | area 8 (grid/generator) page 5 of 9; seeding `0x20006abe` with 456/5678/271 shows 45/567/27 (= register × 0.1) = Gen2 V |
+- **Corrected:** IR 153 was first listed as a "power slot, meaning not established", and IR 233-235 as a guessed "Esmart".
+- 2026-12, **corrected:** IR 154-169 aren't constant on the 12000XP and 6000XP. The getter-only sweep missed them.
+- 2026-12, **corrected:** IR 186-499 were said always to read 0 on the 18kPV. A cold emulated boot with no HR read showed that.
+- **Corrected:** the 18kPV's `Pgen` was said to stay 0 in emulation; the run had seeded the wrong RAM.
+- 2026-12, **corrected:** the 18kPV was said to have no GEN-port energy counter. IR 124-126 are that counter.
+- 2026-12: IR 153's unit on the 18kPV was a conflict ([docs/31 Q16](../../31-factory-quirks.md)); settled at 1 W, first through IR 123 and then
+  on the panel screenshot.
+- 2026-12, 6000XP: IR 211 and 212 raised from low to medium by rule A. IR 153 and 233-235 first stayed low under rule A, until
+  the DSP sign was found; then the owner override raised them.

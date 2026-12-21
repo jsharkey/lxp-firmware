@@ -2,7 +2,8 @@
 """Aggregate the per-register provenance Summary tables into one field table.
 
 Every per-register file in docs/wiring/ARM-UART5-dongle/ carries a
-"### Summary (for downstream register maps)" table with the columns
+"### Summary (for downstream register maps)" table (the old layout; for the new
+one see "By-model layout" below) with the columns
 
     reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence
         | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence
@@ -13,6 +14,15 @@ that model; the three "home" columns say whether that model's main overview page
 shows the field: "yes (...)" or "no" for an input register, "—" for a holding register).  This tool reads them all and writes fields.md: one row per
 field, sorted IR then HR by register, each linked back to the file that owns it.
 It is the hand-off for downstream register maps (e.g. the lxp-esphome TSVs).
+
+By-model layout (pilot; provenance.md, "By-model layout"): a file with a "## Fields"
+section instead of "### Summary" has the identity columns there and one table per
+model ("## 12000XP", "## 18kPV", "## 6000XP") with that model's unit, scale, decimals,
+traced, confidence, and range (holding registers) or home (input registers). The tool folds the four tables into the same
+fields.md columns. Where models differ in unit, scale or decimals, the cell is the
+12000XP's value followed by the others, e.g. "%; 18kPV: kW". It also checks the
+layout: section order, the same fields in the same order in every table, a bare
+rating in each confidence cell, and no dates in headings.
 
 Three more columns, "12000XP / 18kPV / 6000XP write tranche", come from the
 per-register table of write-order.md (the order a holding-register writer must
@@ -43,6 +53,17 @@ HEADER = ["reg", "field", "name", "unit", "scale", "decimals",
 TRANCHE_HEADER = ["12000XP write tranche", "18kPV write tranche", "6000XP write tranche"]
 HOME = ("yes", "no", "—")
 
+# by-model layout
+MODELS = ["12000XP", "18kPV", "6000XP"]
+SECTIONS = ["Fields", "Behavior"] + MODELS + ["Evidence", "Test coverage", "History"]
+FIELD_COLS = ["reg", "field", "name", "description", "metadata source"]
+MODEL_COLS = {"HR": ["reg", "field", "unit", "scale", "decimals", "traced", "confidence", "range (default)"],
+              "IR": ["reg", "field", "unit", "scale", "decimals", "traced", "confidence", "home"]}
+RATING = r"(?:very high|high|medium|low|conflict)"
+# "high", "high name, medium unit", "high (user override, provisional)", "n/a (unused)"
+CONFIDENCE = re.compile(rf"(?:{RATING}(?: [a-z/]+(?:, {RATING} [a-z/]+)+)?"
+                        r"(?: \(user override(?:, provisional)?\))?|n/a \((?:not served|unused)\))")
+
 
 def split_row(line):
     # split on unescaped pipes; keep "\|" inside cells
@@ -58,11 +79,99 @@ def reg_key(reg):
     return (0 if m.group(1) == "IR" else 1, int(m.group(2)), reg)
 
 
+def find_table(text, cols):
+    """The rows of the first table in text whose header is exactly cols, or None."""
+    lines = text.splitlines()
+    for i, l in enumerate(lines):
+        if l.startswith("|") and [c.lower() for c in split_row(l)] == [c.lower() for c in cols]:
+            rows = []
+            for r in lines[i + 2:]:
+                if not r.startswith("|"):
+                    break
+                rows.append(split_row(r))
+            return rows
+    return None
+
+
+def merge(values, ratings):
+    """One cell from the three models' values: the 12000XP's, then each that differs."""
+    base = values[0]
+    if base == "—" and ratings[0].startswith("n/a"):
+        base = next((v for v in values if v != "—"), "—")
+    return "; ".join([base] + [f"{m}: {v}" for m, v in zip(MODELS[1:], values[1:])
+                               if v not in ("—", base)])
+
+
+def collect_by_model(f, text):
+    """(cells in COLS order, errors) of a file in the by-model layout."""
+    errors = []
+    parts = re.split(r"^## (.+)$", text, flags=re.M)
+    names, bodies = parts[1::2], dict(zip(parts[1::2], parts[2::2]))
+    if names != SECTIONS:
+        return [], [f"{f}: sections must be {', '.join(SECTIONS)}; found {', '.join(names)}"]
+    for h in re.findall(r"^#+ .*\b20\d\d-\d\d\b.*$", text, re.M):
+        errors.append(f"{f}: date in heading (put it in History): {h}")
+    space = f[:2]
+    fields = find_table(bodies["Fields"], FIELD_COLS)
+    if not fields:
+        return [], errors + [f"{f}: '## Fields' has no table with columns {' | '.join(FIELD_COLS)}"]
+    cols = MODEL_COLS[space]
+    models = []
+    for m in MODELS:
+        rows = find_table(bodies[m], cols)
+        if rows is None:
+            errors.append(f"{f}: '## {m}' has no table with columns {' | '.join(cols)}")
+            continue
+        bad = [r for r in rows if len(r) != len(cols)]
+        if bad:
+            errors.append(f"{f}: {m}: wrong number of cells: {bad[0][:2]}")
+        elif [r[:2] for r in rows] != [r[:2] for r in fields]:
+            errors.append(f"{f}: {m}: must list the same reg/field rows as '## Fields', in order")
+        else:
+            models.append(rows)
+            for r in rows:
+                if not CONFIDENCE.fullmatch(r[6]):
+                    errors.append(f"{f}: {m}: confidence must be a bare rating: {r[0]}: {r[6][:60]}")
+    if len(models) != len(MODELS) or any(len(r) != len(FIELD_COLS) for r in fields):
+        return [], errors or [f"{f}: '## Fields': wrong number of cells"]
+    out = []
+    for i, (reg, field, name, _, source) in enumerate(fields):
+        per = [rows[i] for rows in models]
+        ratings = [r[6] for r in per]
+        out.append([reg, field, name] + [merge([r[c] for r in per], ratings) for c in (2, 3, 4)]
+                   + [x for r in per for x in (r[5], r[6])] + [source]
+                   + [r[7] if space == "IR" else "—" for r in per])
+    return out, errors
+
+
+def check_cells(cells, f):
+    """Errors in one row's cells (COLS order), whichever layout it came from."""
+    errors, l = [], " | ".join(cells)
+    if re.search(r"\b[A-Z]+_\d+\b", "".join(cells[6:12])):
+        errors.append(f"{f}: placeholder left in row: {l[:70]}")
+    for t, c in ((6, 7), (8, 9), (10, 11)):
+        if cells[c].lower().startswith("n/a") and not cells[t].lower().startswith("no"):
+            errors.append(f"{f}: an n/a (never served) field can't be traced: {l[:70]}")
+    for v in cells[13:16]:
+        if not v.lower().startswith(HOME):
+            errors.append(f"{f}: home cell must start yes/no/—: {l[:70]}")
+        elif cells[0].startswith("HR") != (v == "—"):
+            errors.append(f"{f}: home cell is — for HR rows only: {l[:70]}")
+    return errors
+
+
 def collect():
     rows, errors = [], []
     for path in sorted(glob.glob(os.path.join(DIR, "[IH]R*.md"))):
         f = os.path.basename(path)
         text = open(path, encoding="utf-8").read()
+        if re.search(r"^## Fields$", text, re.M):
+            new, errs = collect_by_model(f, text)
+            errors += errs
+            for cells in new:
+                errors += check_cells(cells, f)
+                rows.append((reg_key(cells[0]), cells, f))
+            continue
         m = re.search(r"### Summary[^\n]*\n(.*?)(?=\n### |\n## |\Z)", text, re.S)
         if not m:
             errors.append(f"{f}: no '### Summary' table")
@@ -76,16 +185,7 @@ def collect():
             if len(cells) != len(COLS):
                 errors.append(f"{f}: {len(cells)} cells: {l[:70]}")
                 continue
-            if re.search(r"\b[A-Z]+_\d+\b", "".join(cells[6:12])):
-                errors.append(f"{f}: placeholder left in row: {l[:70]}")
-            for t, c in ((6, 7), (8, 9), (10, 11)):
-                if cells[c].lower().startswith("n/a") and not cells[t].lower().startswith("no"):
-                    errors.append(f"{f}: an n/a (never served) field can't be traced: {l[:70]}")
-            for v in cells[13:16]:
-                if not v.lower().startswith(HOME):
-                    errors.append(f"{f}: home cell must start yes/no/—: {l[:70]}")
-                elif cells[0].startswith("HR") != (v == "—"):
-                    errors.append(f"{f}: home cell is — for HR rows only: {l[:70]}")
+            errors += check_cells(cells, f)
             rows.append((reg_key(cells[0]), cells, f))
     rows.sort(key=lambda r: r[0])
     return rows, errors
@@ -140,7 +240,7 @@ def render(rows, table):
         "# Dongle register fields — combined provenance table",
         "",
         "**Generated** by [`tools/dongle_fields.py`](../../../tools/dongle_fields.py)",
-        "from the `### Summary` table of every per-register file in this directory —",
+        "from the `### Summary` table (or the by-model tables) of every per-register file in this directory —",
         "do not edit by hand; edit the owning file (last column) and regenerate.",
         "Column meanings, the confidence scale and what *traced* means are defined in",
         "[`provenance.md`](provenance.md). Firmware: ceaa-07xx (12000XP),",

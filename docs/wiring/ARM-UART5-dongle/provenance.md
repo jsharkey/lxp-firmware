@@ -54,7 +54,7 @@ panel reads `LCD Version: 14`; clock 2024-10-01; off-grid (grid `0.00Hz 0.0V 0W`
 | AC-couple block | PV + string-inverter icon (icon 382), `1407W`, arrow down to the inverter | `505A`, `5056`, `50AA` | HR 179 bit 11 / IR 77 bit 2 (icon), **IR 153** (W), IR 77 bit 1 (arrow) |
 
 It shows `Pgen` (VP `5056`) as whole `W`, the last home power field whose format was unseen
-([IR 153-235](IR153_235-beyond-spec.md#the-ac-couple-block-on-the-18kpv-home-page-screenshot--lcd-files-2026-12)).
+([IR 153-235](IR153_235-beyond-spec.md#the-ac-couple-block-on-the-18kpv-home-page-screenshot--lcd-files)).
 The other fields (PV `0.4V 0W` …, battery `78% 53.6V 1066W`, UPS `381W 242.4V 60.00Hz`, house `0W`, energy panel)
 render as on the first photo.
 
@@ -383,7 +383,7 @@ test disagrees. Every override is listed here:
 | IR 30 Epv3_day, IR 44-45 Epv3_all, **18kPV** | ~~high~~ **retired 2026-12** | very high | was: publish the PV3 energy so the downstream PV energy sum covers all three strings. The [LCD Menu Map](#the-18kpv-lcd-menu-map) p.14 glossary gives `Epv3_day`/`Epv3_all` in kWh, so the evidence alone is now very high and the override isn't needed |
 | IR 170 Pload (LOAD), **12000XP** | low | medium | **never publish on the 12000XP** (owner decision, 2026-12): it is easily confused with the home-screen house figure, which is a different value (the Grid-tab `Pload`, no register). Downstream derives load power from the same equation's published terms (`Peps + max(0, Pinv − Prec + Ptouser − Ptogrid − Paccouple)`), so the power and the energy counter sum agree term for term |
 | IR 123 GenPower, **18kPV** | high | medium | publish IR 123 on the 18kPV (owner decision, 2026-12). It is the GEN-port power: the home page prints it in the grid block while the AC input is a generator, and (as IR 153) in the AC-couple block while AC couple is enabled; both render whole `W` on real panels. Not raised on evidence because the 18kPV manual names no generator reading |
-| IR 170 Pload, **18kPV** | high | low | publish IR 170 directly (owner decision, 2026-12). The 18kPV integrates IR 170 into its own Consumption energy IR 171-173 (high on evidence, LCD home `Consumption`), so the power and that energy agree. Accepted knowing it differs from the LCD's power figures (IR 114 + IR 24), exactly except while AC couple is enabled ([IR 153-235](IR153_235-beyond-spec.md#does-ir-170-match-what-the-lcd-draws-emulated-2026-12)). The equation is proven by emulation; the evidence-alone rating is low because no LCD field shows IR 170 and no manual defines it |
+| IR 170 Pload, **18kPV** | high | low | publish IR 170 directly (owner decision, 2026-12). The 18kPV integrates IR 170 into its own Consumption energy IR 171-173 (high on evidence, LCD home `Consumption`), so the power and that energy agree. Accepted knowing it differs from the LCD's power figures (IR 114 + IR 24), exactly except while AC couple is enabled ([IR 153-235](IR153_235-beyond-spec.md#does-ir-170-match-what-the-lcd-draws-emulated)). The equation is proven by emulation; the evidence-alone rating is low because no LCD field shows IR 170 and no manual defines it |
 
 Home-column overrides ([the home columns](#the-home-columns-12000xp-home-18kpv-home)), owner decisions 2026-12:
 
@@ -830,6 +830,40 @@ status LED colour. The icon VPs
 `50AC`-`50B2` next to the PV lines, VP `50B0` and the header VPs `50B7`/`50B8` aren't written by the
 `0x5000` filler, and no input register is proven to feed them. `trace18k.py` lists IR 78 and IR 80 as
 "follows" leads for `50AC` and `5015`. A lead isn't proof, so both are `no`, now also by override.
+
+## By-model layout (pilot, 2026-12)
+
+Three files use a new layout, on trial before the rest are converted:
+[HR 103](HR103-MaxBackFlow.md) (one plain setting),
+[HR 176-180](HR176_180-power-caps-fans-FunctionEn2.md) (bitfields) and
+[IR 153-235](IR153_235-beyond-spec.md) (long traces). Every other file keeps the
+[old format](#section-format-in-each-irhr-file). Don't convert more until the owner has approved the pilot,
+and don't convert these three back. `tools/dongle_fields.py` reads both.
+
+The sections, in this order:
+
+| section | holds |
+|---|---|
+| `## Fields` | one row per field: `reg`, `field`, `name`, `description` (the chosen one, which lxp-esphome copies word for word), `metadata source` |
+| `## Behavior` | only what is true across models, or how they differ |
+| `## 12000XP`, `## 18kPV`, `## 6000XP` | the model's own table (unit, scale, decimals, traced, confidence, and range for an HR or home for an IR), where the value is served and shown, writes and side-effects, and why each rating. All three are always present and list every field |
+| `## Evidence` | labels by source, long traces (one heading per topic), and open conflicts |
+| `## Test coverage` | as before |
+| `## History` | old ratings and corrections, one line each |
+
+Rules (✅ = enforced by `tools/dongle_fields.py --check`):
+
+- ✅ **A confidence cell holds only the rating**, e.g. `high`, `high name, medium unit`,
+  `high (user override, provisional)`, `n/a (not served)` or `n/a (unused)`. The reasons, including an override's
+  evidence-alone rating, go under *Why these ratings*.
+- ✅ **No dates in headings**, so links to them stay valid.
+- ✅ **Every model table lists the same fields** as `## Fields`, in the same order.
+- **Each fact has one home.** A rating is stated once, in its model's section.
+- **Only History says what used to be true.** Everywhere else states what holds now.
+- **A unit, scale or decimals belongs to a model.** Write `—` where it isn't known on that model. In `fields.md` a
+  difference shows as `%; 18kPV: kW`: the 12000XP's value, then each model that differs.
+- **`<a id="6000xp-serving-ccaa-xx12xx"></a>`** above `## 6000XP` keeps lxp-esphome's existing links working. Drop it once
+  those point at `#6000xp`.
 
 ## Section format (in each `IR*`/`HR*` file)
 

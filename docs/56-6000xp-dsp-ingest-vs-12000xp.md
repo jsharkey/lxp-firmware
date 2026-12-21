@@ -225,7 +225,7 @@ power into their balance, differ in some. Both ARMs store DSP tag 3 `+0x2b` (BE3
 this field with the opposite sign, so the same physical inflow reaches IR 153 on both, isn't checked:
 the DSPs aren't emulated and §5 didn't compare that field. **Not lifted.** (Since checked: it does,
 see [§5, tag 3 `+0x2b`](#tag-3-0x2b-the-two-dsps-use-opposite-signs-2026-12); still not lifted.) Detail:
-[IR153_235](wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#the-6000xp-reads-the-smart-load-port-power-with-the-opposite-sign-2026-12).
+[IR153_235](wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#the-6000xp-reads-the-smart-load-port-power-with-the-opposite-sign).
 
 ### 4.2 The IR 81/82 current-limit ramp (`can --limits`, added 2026-12)
 

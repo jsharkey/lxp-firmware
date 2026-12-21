@@ -165,6 +165,8 @@ the authoritative file is invisible to the next agent.
 - Each `docs/wiring/ARM-UART5-dongle/` register file has a `## Test coverage` section; when
   you write or change a test that touches a register, update that section (see
   **Build & test** above).
+- Three of those files are piloting a [by-model layout](docs/wiring/ARM-UART5-dongle/provenance.md#by-model-layout-pilot-2026-12);
+  follow the layout the file you're editing already has.
 - Leave a breadcrumb: when you move a fact into one of these subdirs, point the
   old numbered doc at it (the existing "Authoritative wiring:" / "Dongle
   registers:" banners are the pattern).
