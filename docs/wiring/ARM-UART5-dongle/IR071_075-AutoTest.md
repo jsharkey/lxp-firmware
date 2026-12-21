@@ -55,9 +55,9 @@ progress/results back to the dongle.
 | IR 71 b4-7 ubAutoTestStatus | Self-test status code, values as the Modbus PDF lists them (0 waiting … 5 test pass); the values aren't traced (no writer found, nothing renders them). | — (silent) |
 | IR 71 b8-11 ubAutoTestStep | Which voltage (V) or frequency (F) trip test runs, 1-8 (V1L, V1H, F1L, F1H, V2L, V2H, F2L, F2H) per the Modbus PDF; not traced. | — (silent) |
 | IR 72 wAutoTestLimit | The current step's trip limit, raw: 0.1 V on voltage steps, 0.01 Hz on frequency steps, per the Modbus PDF; not traced. | — (silent) |
-| IR 73 uwAutoTestDefaultTime | The current step's default (set) trip time in ms, raw; meaning from the Modbus PDF name only. | — (silent) |
+| IR 73 uwAutoTestDefaultTime | The current step's set trip time: the step's trip-time holding register copied raw. On the 18kPV that makes it 0.01 s, not the Modbus PDF's ms (traced, see 18kPV). | — (silent) |
 | IR 74 uwAutoTestTripValue | The value at which the step actually tripped, raw, 0.1 V or 0.01 Hz by step; meaning from the Modbus PDF name only. | — (silent) |
-| IR 75 uwAutoTestTripTime | The time the step took to trip, in ms, raw; meaning from the Modbus PDF name only. | — (silent) |
+| IR 75 uwAutoTestTripTime | The time the step took to trip, in ms. On the 18kPV, a 1 ms SysTick counter is latched at the trip (traced, see 18kPV). | — (silent) |
 
 ### Per-source detail
 
@@ -85,6 +85,11 @@ progress/results back to the dongle.
 ### 18kPV
 
 All of IR 71-75 are served on FAAB-1Bxx (RAM in the summary; `tools/reg_ram_trace.py`), but no DWIN filler reads that RAM and the 18kPV manual has no AutoTest section. So they're low: served, with no LCD or manual signal.
+
+**Trip-time units (firmware trace, 2026-12).** Full chain in [HR025_062](HR025_062-grid-protection.md#18kpv-trip-time-unit-firmware-trace-2026-12).
+- **IR 73** is the step's trip-time register, copied raw into `0x20009a26` by the step loader `sub_080125d8` (step 1: HR 31 `0x200088ec+0x2c`). So on the 18kPV it is in **0.01 s**, the HR's unit, and the Modbus PDF's "ms" is wrong for this model. The rating stays low (no LCD or manual signal); the unit difference is noted here.
+- **IR 75** is `0x20009a2c` latched at the trip. SysTick (1 ms, `sub_08028e98`) adds 1 to it every tick while a step runs (`0x20009b1f` = 1), so it is in **ms**, which agrees with the Modbus PDF.
+- **IR 71 result:** the comparator `sub_0801221c` runs every 20 ms. It trips after IR 73 / 2 passes and sets the result byte `0x20009b1e` to 3 when IR 75 is within ±20 ms of IR 73 × 10 ms, otherwise to 2.
 
 ### Terminology / discrepancies
 
