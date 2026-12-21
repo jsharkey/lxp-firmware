@@ -293,6 +293,13 @@ manual** (owner decision, 2026-12). Cite it as "18kPV LCD Menu Map p.N" (PDF pag
 
 ### Other vendor documents (checked 2026-12, not rating signals)
 
+- **LuxPower twin manuals** for the 6000XP (SNA-US 6000) and 18kPV (LXP-LB-US 12K), in
+  `lxp-factory/6000xp/oem-luxpower/` and `lxp-factory/18kpv/oem-luxpower/`. The firmware is
+  the same ([docs/54](../../54-luxpower-vs-eg4-firmware.md)). They fill gaps the EG4 manuals
+  leave: 6000XP setting 23 `CT Offset` (HR 119), the 18kPV brand list and Rule 21 tables. They
+  also have their own errors. Compared in [docs/55](../../55-luxpower-manuals-vs-eg4.md).
+  **Not rating signals** until the owner decides (proposal in docs/55 §3).
+
 - **12000XP manual v1.2.3** (vendor site, Dec 2026). Its changelog lists only installation
   changes (indoor-only notice, AC wire table), and a text diff against v1.2.2 found no setting or
   data-field change. Keep citing v1.2.2 page numbers; v1.2.3 renumbers the sections.
