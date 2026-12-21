@@ -1,48 +1,153 @@
 # IR 113 — ParallelInfo
 
-> **Dongle Modbus**, input register (func `0x04`, read-only). Authoritative. See the [index](registers.md).
+> **Dongle Modbus**, input register (func `0x04`, read-only). Authoritative. [Index](registers.md) · [method and rating scale](provenance.md) · [all fields](fields.md)
 
-| field | bits | note |
+## Fields
+
+| reg | field | name | description | metadata source |
+|---|---|---|---|---|
+| IR 113 b0-1 | MasterOrSlave | parallel role (1 master, 2 slave; 12000XP master reports HR 112 value) | Parallel role status. 18kPV: 1 master / 2 slave from the configured role. 12000XP and 6000XP: a master reports its HR 112 system type (0, 1 or 3) and any other role reports 2, so decode 2 as "not master". What a standalone unit's peer sends is not traced. | HMI trace |
+| IR 113 b2-3 | SingleOrThreePhase | parallel phase (1 R/U, 2 S/V, 3 T/W) | The leg this unit is assigned to in a parallel system: 1 = U (R), 2 = V (S), 3 = W (T). Despite the name it isn't single-vs-three-phase. | HMI trace |
+| IR 113 b8-15 | ParallelNum | number of parallel inverters | Number of inverters in the parallel system, a plain count in the high byte (bits 8-15). The 18kPV manual allows 1-10 units, the 6000XP up to 16. | HMI trace |
+
+## Behavior
+
+- **Decode bits 0-1 per model:**
+
+  | value | 18kPV | 12000XP, 6000XP |
+  |---|---|---|
+  | 0 | not reported | master, HR 112 = 0 (no parallel configured) |
+  | 1 | master | master, single-phase system |
+  | 2 | slave | **not master**, whatever the actual role is |
+  | 3 | not reported | master, three-phase system |
+
+- **Bits 2-3 are the leg this unit is assigned to** (1 = U/R, 2 = V/S, 3 = W/T). `SingleOrThreePhase` is a misnomer in the
+  Modbus PDF.
+- **The count is the high byte, bits 8-15.** The Modbus PDF prints "8-16", a typo.
+- **Bits 4-7 aren't part of any field.** On the 18kPV bits 4-5 can be set, so mask them out.
+- **IR 113 is this status; HR 113 is a setting** ([`HR113-SetComposedPhase`](HR113-SetComposedPhase.md)). The system type is
+  set in [`HR112-SetSystemType`](HR112-SetSystemType.md).
+
+## 12000XP
+
+> Firmware: `ceaa-07xx`.
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 113 b0-1 | MasterOrSlave | enum | 1 | 0 | no | conflict | no |
+| IR 113 b2-3 | SingleOrThreePhase | enum | 1 | 0 | yes | high | no |
+| IR 113 b8-15 | ParallelNum | count | 1 | 0 | yes | very high | no |
+
+### Where the data comes from
+
+Served from u16 `0x2000d0e4` (state struct `+0`), raw. `sub_0801a448` (called from the classifier `sub_0801a678`) packs it
+each cycle from the USART2 bank's parallel bytes, which the bank parser `sub_08025ab8` writes:
+
+| bits | source | shown as (Data › Parallel) |
 |---|---|---|
-| MasterOrSlave | 0-1 | Modbus PDF: 1 master, 2 slave. **12000XP:** `SetSystemType` (HR 112, `& 3`) when the bank role byte = 1 (master), else 2 — see below |
-| SingleOrThreePhase | 2-3 | Modbus PDF: 1 R, 2 S, 3 T (HMI/LCD and both manuals: U / V / W phase) |
-| ParallelNum | 8-15 | number of parallel machines (Modbus PDF prints "8-16"; it is the high byte) |
+| 0-1 | `BANK+0xdc == 1` ? HR 112 `SetSystemType & 3` (settings `0x2000c85c+0x1b`) : `2` | not shown. `Parallel Role:` (`Master` / `Slave`) shows the bank byte `BANK+0xdc`, not these bits |
+| 2-3 | `BANK+0xdd` (2 bits) | `Parallel Phase:` 1 → `U phase`, 2 → `V phase`, 3 → `W phase` |
+| 4-7 | not written by the packer: they keep whatever the low byte held, 0 from boot | — |
+| 8-15 | `BANK+0xde` | `Parallel Num:` plain integer |
 
-*(Reserved bits 4-7: on the 12000XP not written by the packer; they keep whatever the low byte held, 0 from boot. On the 18kPV bits 4-5 carry settings bits — see [18kPV](#18kpv).)*
+- **Bits 0-1:** a master reports its configured system type (1 single-phase, 3 three-phase, 0 if HR 112 = 0; 2 isn't
+  settable). **Any other role byte, including 0, reports 2.** So a standalone unit whose bank role byte is 0 would read
+  "slave". Whether that byte is 0 or 1 on a standalone unit isn't known (no capture).
+- **The role doesn't gate the dongle:** no Modbus getter or writer reads `+0xdc`. On a slave every register is still served
+  and writable ([docs/52](../../52-parallel-operation.md) §2).
 
-## Where the data comes from
+**Related HMI rows that IR 113 doesn't serve** (filler `sub_0800e50c`):
 
-Parallel-system role/topology the ARM reports. Mirrors the parallel settings
-written on the holding side ([`HR112-SetSystemType`](HR112-SetSystemType.md),
-[`HR113-SetComposedPhase`](HR113-SetComposedPhase.md)). **Note the
-space split:** IR 113 (this status) ≠ HR 113 (SetComposedPhase).
+- `Parallel Type` comes from `0x2000d0e4+0xa2`: 1 → `Single phase`, other non-zero → `Three phase`.
+- `Parallel Addr` is `BANK+0xdf`.
+- `Status:` shows `Single` when `+0xa2 = 0`, and `New` when `+0xa2 ≠ 0` but the role byte isn't 1 or 2. In both cases the
+  other rows are hidden.
 
-**Traced (ceaa-07xx):** the getter serves the u16 at `0x2000d0e4` (state struct
-`+0`), packed each cycle by `sub_0801a448` (called from the classifier
-`sub_0801a678`) from the USART2 bank parallel bytes written by the bank parser
-`sub_08025ab8`:
+### Why these ratings
 
-| bits | source | note |
-|---|---|---|
-| 0-1 | `BANK+0xdc == 1` ? `HR112 SetSystemType & 3` (settings `0x2000c85c+0x1b`) : `2` | so a master reports its configured system type (1 single-phase / 3 three-phase master, 0 if HR 112 = 0), and **any other role byte — including 0 — reports 2 ("slave")** |
-| 2-3 | `BANK+0xdd` (2 bits) | the HMI `Parallel Phase` byte |
-| 8-15 | `BANK+0xde` | the HMI `Parallel Num` byte |
+| field | basis |
+|---|---|
+| IR 113 b0-1 | **conflict** on the values, see [Conflicts](#conflicts). **Name medium:** the HMI and the 12000XP manual p.51 (Fig 14.12) agree on a master/slave role, but the HMI row doesn't show the register's value |
+| IR 113 b2-3 | **high:** the letters agree on the rendered HMI and in the 12000XP manual p.51 (Fig 14.12); the 1/2/3 codes come from the HMI and the Modbus PDF p.11 only. **Name very high:** HMI + manual + Modbus PDF (R/S/T vs U/V/W is wording) |
+| IR 113 b8-15 | **very high:** HMI `Parallel Num` + 12000XP manual p.51 + Modbus PDF p.11. **Range high:** 1-255 |
 
-(The previous "Open: getter source not individually traced" is resolved by this.)
+## 18kPV
 
-## Provenance & confidence
+> Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 113 114` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (12000XP); FAAB-1Bxx (18kPV, see [18kPV](#18kpv)).
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 113 b0-1 | MasterOrSlave | enum | 1 | 0 | yes | very high | yes (parallel box `Role`) |
+| IR 113 b2-3 | SingleOrThreePhase | enum | 1 | 0 | yes | very high | yes (parallel box `Phase`) |
+| IR 113 b8-15 | ParallelNum | count | 1 | 0 | yes | very high | yes (parallel box `Pnum`) |
 
-### Summary (for downstream register maps)
+Shown in the home page's parallel-information box (p8):
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 113 b0-1 | MasterOrSlave | parallel role (1 master, 2 slave; 12000XP master reports HR 112 value) | enum | 1 | 0 | no | conflict (values: register carries HR 112 SetSystemType when master and 2 for any other role byte; HMI `Parallel Role` renders the bank byte, not the register) | yes | very high (LCD home `Role` P/S from the same settings bit + 18kPV manual p.30 figure and text P = master / S = slave + Modbus PDF p.11 1/2) | no | medium (LCD trace: home screen, area 1 information page (Up/Down) parallel info shows `H` or `S` from bank B `0x20006b34` (1 host, 2 slave), but the packer at `0x08013440` stores HR 112's value for a host and 2 for a slave, so the field isn't a copy of what is shown; 6000XP manual p.27: the home page's area 1 reads `1P-H` (host) or `1P-S` (slave) in a parallel system; served from u16 `0x20006b38` raw; `tools/seg6k.py`) | HMI trace | no | yes (parallel box `Role`) | yes (manual only, untraced: p.37 LCD area 1 (parallel info, p.27), host/slave) |
-| IR 113 b2-3 | SingleOrThreePhase | parallel phase (1 R/U, 2 S/V, 3 T/W) | enum | 1 | 0 | yes | high (HMI `Parallel Phase` U/V/W rendered + 12000XP manual p.51 U/V/W; numeric codes from HMI + Modbus PDF) | yes | very high (LCD home `Phase` digit, same RAM + 18kPV manual p.30 figure and text 1 U / 2 V / 3 W + Modbus PDF p.11 1 R / 2 S / 3 T) | yes | high (LCD trace: home screen, area 1 information page (Up/Down) parallel info (`0x0800db92`) shows `SINGLE`, or `1P`/`3P` + `H`/`S` + phase + count; the phase (`P1`-`P3`) from bank B `0x20006b35` is the byte the packer at `0x08013440` copies into this field. Seeding mode 1, host, phase 2, count 3 shows `1P-HP2 3` and IR 113 reads `0x0308`. One hop: the seed is the shared source byte, not IR 113's RAM; 6000XP manual p.27: area 1's parallel info shows the phase `P1` (also setting 21, p.46: P1-P3); served from u16 `0x20006b38` raw; `tools/seg6k.py`) | HMI trace | no | yes (parallel box `Phase`) | yes (manual only, untraced: p.37 LCD area 1 (parallel info, p.27), phase) |
-| IR 113 b8-15 | ParallelNum | number of parallel inverters | count | 1 | 0 | yes | very high (HMI `Parallel Num` + 12000XP manual p.51 + Modbus PDF p.11) | yes | very high (LCD home `Pnum`, same RAM + 18kPV manual p.30 figure and text + Modbus PDF p.11) | yes | very high (ARM-parity rule A, kind 3: the same DSP frames through both images' state classifier give the same served value in 300/300 runs, non-zero in 300 (`tools/parity6k.py classify`); the 12000XP's rating carried over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results))); was: high (LCD trace: home screen, area 1 information page (Up/Down) parallel info (`0x0800db92`) shows `SINGLE`, or `1P`/`3P` + `H`/`S` + phase + count; the count from bank B `0x20006b36` is the byte the packer at `0x08013440` copies into this field. Seeding mode 1, host, phase 2, count 3 shows `1P-HP2 3` and IR 113 reads `0x0308`. One hop: the seed is the shared source byte, not IR 113's RAM; 6000XP manual p.27: area 1's parallel info ends with the number of inverters in parallel; served from u16 `0x20006b38` raw; `tools/seg6k.py`) | HMI trace | no | yes (parallel box `Pnum`) | yes (manual only, untraced: p.37 LCD area 1 (parallel info, p.27), count) |
+| bits | served from | VP | LCD |
+|---|---|---|---|
+| 8-15 ParallelNum | byte `0x20009af8` (raw) | `50A6` high byte | `Pnum :` u8 2.0 digits @520,341 |
+| 2-3 SingleOrThreePhase | byte `0x20009af5` & 3 | `50A6` low byte, the whole byte | `Phase :` u8 1.0 digits @520,398 |
+| 0-1 MasterOrSlave | settings byte `0x200089e0` bit 5 (set → 2, clear → 1) | `50A8` text | `Role :` text @520,369, `P` or `S` |
+| 4-5 (Modbus PDF: reserved) | `0x200089e0` bits 6-7 | — | — |
 
-### Labels & descriptions
+- **Role:** the LCD shows `S` when bit 5 is set and `P` when clear, while the parallel-state byte `0x20009afa` is 1, 2 or
+  ≥ 4. When that byte is 0 the LCD shows `N`, and when it is 3, `D`; the register still reports 1 or 2 then. What `N` and `D`
+  stand for isn't documented.
+- **The role bits come from the configured role**, as on the 12000XP: `0x200089e0` is the settings byte served in HR 112 and
+  HR 113 ([`HR112-SetSystemType`](HR112-SetSystemType.md)). The 18kPV maps it straight to 1 master / 2 slave. The Advanced
+  settings page sets the role ("1 phase master" by default) and the phase (18kPV manual p.51).
+- **Bits 4-5 aren't reserved here:** a seed of `0x40` gives IR 113 = `0x11`, and `0x80` gives `0x21`. Their meaning isn't
+  established. Decode only bits 0-3 and 8-15.
+
+### Why these ratings (18kPV)
+
+Each field is LCD-traced (same RAM, matching label) and agrees in meaning and values with the 18kPV manual p.30 (*Parallel
+Information Display*, figure `Pnum : 02`, `Role : P`, `Phase : 1`, and text) and the Modbus PDF p.11.
+
+| field | basis |
+|---|---|
+| IR 113 b0-1 | **very high:** manual P = master / S = slave; Modbus PDF 1/2 |
+| IR 113 b2-3 | **very high:** manual 1 = U, 2 = V, 3 = W; Modbus PDF 1 R / 2 S / 3 T |
+| IR 113 b8-15 | **very high:** only the limit differs. The manual says 01-10 units, the Modbus PDF 1-255 |
+
+[How it was traced](#trace-evidence-18kpv).
+
+<a id="6000xp-serving-ccaa-xx12xx"></a>
+
+## 6000XP
+
+> Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 113 b0-1 | MasterOrSlave | enum | 1 | 0 | no | medium | yes (manual only, untraced: p.37 LCD area 1 (parallel info, p.27), host/slave) |
+| IR 113 b2-3 | SingleOrThreePhase | enum | 1 | 0 | yes | high | yes (manual only, untraced: p.37 LCD area 1 (parallel info, p.27), phase) |
+| IR 113 b8-15 | ParallelNum | count | 1 | 0 | yes | very high | yes (manual only, untraced: p.37 LCD area 1 (parallel info, p.27), count) |
+
+All three fields are served from u16 `0x20006b38`, raw. The packer at `0x08013440` fills it from bank B. The home screen's
+area 1 information page (Up/Down, drawer `0x0800db92`) shows the parallel info as `SINGLE`, or `1P`/`3P` + `H`/`S` + phase +
+count:
+
+| bits | source | shown as | 6000XP manual |
+|---|---|---|---|
+| 0-1 | HR 112's value for a host, 2 for a slave; role byte `0x20006b34` (1 host, 2 slave) | `H` or `S`, from the role byte, not from these bits | p.27: `1P-H` (host) or `1P-S` (slave) in a parallel system |
+| 2-3 | byte `0x20006b35`, copied | `P1`-`P3` | p.27: the phase `P1`; also setting 21, p.46: P1-P3 |
+| 8-15 | byte `0x20006b36`, copied | trailing count | p.27: the info ends with the number of inverters in parallel |
+
+**LCD trace** (`tools/seg6k.py`; areas are the manual's p.37 LCD areas): seeding mode 1, host, phase 2, count 3 shows
+`1P-HP2 3`, and IR 113 reads `0x0308`. This is one hop: the seeds are the shared source bytes, not IR 113's RAM.
+
+### Why these ratings (6000XP)
+
+| field | basis |
+|---|---|
+| IR 113 b0-1 | **medium:** the LCD and the 6000XP manual p.27 show a host/slave role, but the field isn't a copy of what is shown |
+| IR 113 b2-3 | **high:** LCD trace + 6000XP manual p.27, p.46 |
+| IR 113 b8-15 | **very high:** ARM-parity rule A, kind 3: the same DSP frames through both images' state classifier give the same served value in 300/300 runs, non-zero in 300 (`tools/parity6k.py classify`), so the 12000XP's rating carries over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results)). The LCD trace and the 6000XP manual p.27 agree |
+
+## Evidence
+
+### Labels by source
 
 | field | source | label | what it says (our words) |
 |---|---|---|---|
@@ -72,33 +177,12 @@ space split:** IR 113 (this status) ≠ HR 113 (SetComposedPhase).
 |  | Lux LXP-LB-US 12K manual PDF page 31 (18kPV); Lux SNA-US 12K manual PDF page 34 (12000XP) | `Pnum`; `Parallel` page | number of parallel units |
 |  | Monitor Center Overview | — | silent (it covers the HR 112 `Set System Type` setting, not this status) |
 
-| field | description | vs Monitor Center |
-|---|---|---|
-| IR 113 b0-1 MasterOrSlave | Parallel role status. 18kPV: 1 master / 2 slave from the configured role. 12000XP and 6000XP: a master reports its HR 112 system type (0, 1 or 3) and any other role reports 2, so decode 2 as "not master". What a standalone unit's peer sends is not traced. | — (silent) |
-| IR 113 b2-3 SingleOrThreePhase | The leg this unit is assigned to in a parallel system: 1 = U (R), 2 = V (S), 3 = W (T). Despite the name it isn't single-vs-three-phase. | — (silent) |
-| IR 113 b8-15 ParallelNum | Number of inverters in the parallel system, a plain count in the high byte (bits 8-15). The 18kPV manual allows 1-10 units, the 6000XP up to 16. | — (silent) |
+| field | our description vs the Monitor Center |
+|---|---|
 
-### Per-source detail
+The Monitor Center is silent on: IR 113 b0-1 MasterOrSlave, IR 113 b2-3 SingleOrThreePhase, IR 113 b8-15 ParallelNum.
 
-| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
-|---|---|---|---|---|---|
-| MasterOrSlave (b0-1) | name | `MasterOrSlave` (Modbus PDF p.11) | Data › Parallel `Parallel Role:` renders the **bank byte** `BANK+0xdc` (1 `Master`, 2 `Slave`), not the register's packed value | `Parallel Role` master/slave (12000XP manual p.51, Fig 14.12) | medium (name: HMI + 12000XP manual agree on a role field, but the HMI row does not show the register's value) |
-|  | values | 1 master, 2 slave | register: role byte 1 → HR 112 `SetSystemType` & 3 (0/1/3; 2 is not settable), any other role byte → 2. The HMI role text and the register therefore agree only for slaves (2) and for a master configured as HR 112 = 1 | master / slave | conflict |
-| SingleOrThreePhase (b2-3) | name | `SingleOrThreePhase` "Phase 1:R 2:S 3:T" (Modbus PDF p.11) | `Parallel Phase:` Data › Parallel, same byte `BANK+0xdd` | `Parallel Phase` U, V or W for three-phase (12000XP manual p.51, Fig 14.12) | very high (HMI + 12000XP manual + Modbus PDF; R/S/T vs U/V/W is wording) |
-|  | values | 1 R, 2 S, 3 T | rendered: 1 → `U phase`, 2 → `V phase`, 3 → `W phase` (HMI-proven) | U / V / W (letters only, no numeric codes) | high (the letters agree on HMI + 12000XP manual; the 1/2/3 codes are HMI + Modbus PDF only) |
-| ParallelNum (b8-15) | name | `ParallelNum` 1-255 (Modbus PDF p.11) | `Parallel Num:` Data › Parallel, same byte `BANK+0xde` | `Parallel Num` number of parallel inverters (12000XP manual p.51) | very high |
-|  | unit / range | count, 1-255; bits printed "8~16" | plain integer (`5`, `3`, `0` rendered) | count | high (bit range: Modbus PDF typo, it is bits 8-15) |
-
-**Related HMI rows with no IR 113 bits** (Data › Parallel, filler `sub_0800e50c`):
-`Parallel Type` is derived from `0x2000d0e4+0xa2` (1 → `Single phase`, other non-zero → `Three phase`); `Parallel Addr` is `BANK+0xdf`; the `Status:` row shows `Single` when `+0xa2 = 0`, `New` when `+0xa2 ≠ 0` but the role byte is not 1/2 — in both cases the other rows are hidden. None of these is served by IR 113.
-
-**Why bits 0-1 stay a 12000XP conflict:** the 12000XP manual and the HMI agree on a
-master/slave role, but the HMI's `Parallel Role` row reads the bank byte, while the
-register packs a different value from it (HR 112 for a master, 2 otherwise). No
-screen renders the register's own bits 0-1, so the HMI cannot back the Modbus PDF's
-1/2 meaning, and the firmware shows it does not hold for a master.
-
-### Trace evidence
+### Trace evidence (12000XP)
 
 - **Modbus end:** `sub_0801deec` case 113 `ldrh [0x2000d0e4]` raw (`reg_ram_trace.py` probe `0x1234 → 0x1234`). Packer `sub_0801a448`: `bfi bits0-1 ← (bank[0xdc]==1 ? byte[c85c+0x1b] : 2)`, `bfi bits2-3 ← bank[0xdd]`, then `low byte | bank[0xde] << 8`. `0x2000c85c+0x1b` is HR 112 SetSystemType in `include/inv/settings_map.h`.
 - **HMI end:** `sub_0800e50c` copies `BANK+0xdc` → `Parallel Role` (fmt 17), `+0xdd` → `Parallel Phase` (fmt 19), `+0xde` → `Parallel Num`, `+0xdf` → `Parallel Addr` (fmt 9), and derives `Parallel Type` (fmt 18) and `Status` (fmt 16) from `0x2000d0e4+0xa2`.
@@ -107,54 +191,33 @@ screen renders the register's own bits 0-1, so the HMI cannot back the Modbus PD
 - **Role does not gate the dongle:** no Modbus getter or writer reads `+0xdc`. On a slave every register is still served and writable ([docs/52](../../52-parallel-operation.md) §2).
 - Still not proven: what the peer actually sends in tag 7 on a standalone or paralleled unit (no live capture), and which MCU fills it.
 
-### 18kPV
+### Trace evidence (18kPV)
 
-> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 113 114` (hop 1), plus a seeded serializer + filler run (below); method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+- **Labels:** the box's labels are text VPs `7004` / `7007` / `700A`. Their initial text is in the LCD's `22_*` VP-memory
+  file, not painted in the page image.
+- **`trace18k.py` lists no VP for IR 113**, because the role field is a derived character. The link was proven by seeding each
+  source byte and running the IR serializer `sub_0803c170` and the shadow filler `sub_08033d4c` on the same state.
+- **Count:** `0x20009af8` = 1, 2, 3, 5 → IR 113 high byte and VP `50A6` high byte both carry the seeded value.
+- **Phase:** `0x20009af5` = 1, 2, 3 → IR 113 bits 2-3 = 1, 2, 3 and VP `50A6` low byte = 1, 2, 3. A seed of 5 gives bits
+  2-3 = 1 but VP = 5: the register masks to 2 bits, the LCD shows the whole byte.
+- **Role:** `0x200089e0` bits 5-7 swept 0-7 against `0x20009afa` = 0-4. IR 113 bits 0-1 = 2 exactly when bit 5 is set. The
+  `Role` text is `S` in the same cases and `P` otherwise, except `0x20009afa` = 0 → `N` and = 3 → `D`.
 
-**New this pass: IR 113 is traced on the 18kPV** to the home page's parallel-information
-box (page 8, the three text rows `Pnum :` / `Role :` / `Phase :`). The labels are text VPs
-`7004` / `7007` / `700A`, whose initial text is in the LCD's `22_*` VP-memory file rather than
-painted in the page image. `trace18k.py` lists no VP for IR 113, because the role field is a
-derived character. So the link was proven by seeding each source byte and running the IR
-serializer `sub_0803c170` and the shadow filler `sub_08033d4c` on the same state:
+### Names and terminology
 
-| bits | source RAM (hop 1) | VP (hop 2) | LCD (hop 3), home page (p8) |
-|---|---|---|---|
-| 8-15 ParallelNum | byte `0x20009af8` (raw) | `50A6` high byte, the same byte | `Pnum :` u8 2.0 digits @520,341 |
-| 2-3 SingleOrThreePhase | byte `0x20009af5` & 3 | `50A6` low byte, the whole byte | `Phase :` u8 1.0 digits @520,398 |
-| 0-1 MasterOrSlave | settings byte `0x200089e0` bit 5 (set → 2, clear → 1) | `50A8` text: `S` when that bit is set, `P` when clear (while the parallel-state byte `0x20009afa` is 1, 2 or ≥ 4) | `Role :` text @520,369 |
-| 4-5 (Modbus PDF: reserved) | `0x200089e0` bits 6-7 | — | — |
+- The Modbus PDF's phase letters R/S/T and the U/V/W of the HMI, the LCD and both manuals are the same three legs.
+- `Role` P/S (18kPV LCD and manual), master/slave (Modbus PDF) and `Master`/`Slave` (12000XP HMI) mean the same.
+- Single- vs three-phase is the 12000XP HMI's separate `Parallel Type`.
 
-- **Seeded proof:** `0x20009af8` = 1, 2, 3, 5 → IR 113 high byte and VP `50A6` high byte both
-  carry the seeded value. `0x20009af5` = 1, 2, 3 → IR 113 bits 2-3 = 1, 2, 3 and VP `50A6` low
-  byte = 1, 2, 3 (5 → bits 2-3 = 1 but VP = 5: the register masks to 2 bits, the LCD shows the
-  whole byte). `0x200089e0` bits 5-7 swept 0-7 against `0x20009afa` = 0-4: IR 113 bits 0-1 = 2
-  exactly when bit 5 is set, and the `Role` text is `S` in the same cases and `P` otherwise,
-  except `0x20009afa` = 0 → `N` and = 3 → `D` (the register still reports 1/2 then).
-- `0x200089e0` is the settings byte the 18kPV serves in HR 112 and HR 113 (see
-  [`HR112-SetSystemType`](HR112-SetSystemType.md)). So, as on the 12000XP, the role bits come
-  from the configured role, but the 18kPV maps it straight to the Modbus PDF's 1 master / 2 slave.
-- **18kPV manual:** the "Parallel Information Display" (18kPV manual p.30) is a picture of the
-  same home page with the same box (`Pnum : 02`, `Role : P`, `Phase : 1`), and its text gives
-  `Pnum` 01-10 = number of parallel units, `Role` P = master / S = slave, `Phase` 1 = U, 2 = V,
-  3 = W. The Advanced settings page sets the role ("1 phase master" by default) and the phase
-  (18kPV manual p.51).
-- **Ratings:** each field is LCD-traced (same RAM, label matches) and agrees with the 18kPV
-  manual and the Modbus PDF on meaning and values → **very high** for all three.
-  - ParallelNum's range differs only in its limit: the 18kPV manual says 1-10 units, the Modbus PDF 1-255.
-  - MasterOrSlave keeps one caveat. The LCD prints `N` or `D` instead of a role when the
-    parallel-state byte `0x20009afa` is 0 or 3, while the register still reports 1 or 2.
-    What `N` and `D` stand for is not documented.
-- **Bits 4-5 are not reserved on the 18kPV:** they carry `0x200089e0` bits 6-7 (a seed of
-  `0x40` gives IR 113 = `0x11`, `0x80` gives `0x21`). Their meaning was not established;
-  decode only bits 0-3 and 8-15.
+### Conflicts
 
-### Terminology / discrepancies
-
-- Modbus PDF phase letters R/S/T vs HMI/LCD and both manuals U/V/W — same three legs.
-- 18kPV LCD and manual `Role` P/S vs Modbus PDF master/slave vs 12000XP HMI `Master`/`Slave` — same meaning.
-- **12000XP conflict (unresolved):** for bits 0-1 the Modbus PDF promises 1/2 (master/slave), but the 12000XP register carries the HR 112 system type when master (so 3 = three-phase master, 0 = master with no parallel configured) and reports 2 for every non-master role byte, **including role 0** — a standalone unit whose bank role byte is 0 would read "slave". Consumers should decode bits 0-1 as: 2 → not master; 1/3 → master (single/three-phase); 0 → master, non-parallel. Whether a standalone unit's bank role is 0 or 1 is not known (no capture). The 18kPV does not have this quirk.
-- "SingleOrThreePhase" is a misnomer in the Modbus PDF: the field is the leg (phase) assignment, not single-vs-three-phase (that is the 12000XP HMI's separate `Parallel Type`).
+- **12000XP bits 0-1:** the Modbus PDF promises 1 master / 2 slave, but the register carries HR 112's system type for a
+  master and 2 for every other role byte. The HMI's role text and the register agree only for slaves and for a master with
+  HR 112 = 1. No screen renders the register's own bits, so the HMI can't back the Modbus PDF's meaning, and the firmware
+  shows it doesn't hold for a master.
+- **6000XP bits 0-1** are packed the same way as on the 12000XP, but are rated `medium` on the 6000XP and `conflict` on the 12000XP.
+- **6000XP home cells** say "manual only, untraced", but the LCD trace shows this information on the home screen, and bits 2-3
+  and 8-15 are marked traced.
 
 ## Test coverage
 
@@ -164,25 +227,8 @@ _No automated test exercises this register yet — a focused test is welcome._ T
 
 - **Role source:** the tag-7 role/phase/address/count bytes are built by the DSP's tag builder (`CEAA-xx09` `FUN_00092110`, from the DSP's CAN role state `b426`: 1 master, 2 slave). Static, DSP decompilation; see [docs/52](../../52-parallel-operation.md) §5.1.
 
-### 6000XP serving (ccaa-xx12xx)
+## History
 
-> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
-> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
-> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> Rows the emulated segment LCD shows (`tools/seg6k.py`) are listed under **LCD trace** below and rated
-> from it and the manual v1.7.3; every other rating rests on the manual and this read. The **code default** is the value an emulated boot serves with a blank config store, not
-> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
-
-| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
-|---|---|---|---|---|
-| IR 113 b0-1 | MasterOrSlave | u16 `0x20006b38` raw | — | p.27: the home page's area 1 reads `1P-H` (host) or `1P-S` (slave) in a parallel system |
-| IR 113 b2-3 | SingleOrThreePhase | u16 `0x20006b38` raw | — | p.27: area 1's parallel info shows the phase `P1` (also setting 21, p.46: P1-P3) |
-| IR 113 b8-15 | ParallelNum | u16 `0x20006b38` raw | — | p.27: area 1's parallel info ends with the number of inverters in parallel |
-
-**LCD trace** (seeded register RAM → what the panel shows; areas are the manual's p.37 LCD areas):
-
-| reg | field | LCD trace |
-|---|---|---|
-| IR 113 b0-1 | MasterOrSlave | home screen, area 1 information page (Up/Down) parallel info shows `H` or `S` from bank B `0x20006b34` (1 host, 2 slave), but the packer at `0x08013440` stores HR 112's value for a host and 2 for a slave, so the field isn't a copy of what is shown |
-| IR 113 b2-3 | SingleOrThreePhase | home screen, area 1 information page (Up/Down) parallel info (`0x0800db92`) shows `SINGLE`, or `1P`/`3P` + `H`/`S` + phase + count; the phase (`P1`-`P3`) from bank B `0x20006b35` is the byte the packer at `0x08013440` copies into this field. Seeding mode 1, host, phase 2, count 3 shows `1P-HP2 3` and IR 113 reads `0x0308`. One hop: the seed is the shared source byte, not IR 113's RAM |
-| IR 113 b8-15 | ParallelNum | home screen, area 1 information page (Up/Down) parallel info (`0x0800db92`) shows `SINGLE`, or `1P`/`3P` + `H`/`S` + phase + count; the count from bank B `0x20006b36` is the byte the packer at `0x08013440` copies into this field. Seeding mode 1, host, phase 2, count 3 shows `1P-HP2 3` and IR 113 reads `0x0308`. One hop: the seed is the shared source byte, not IR 113's RAM |
+- An earlier version listed the 12000XP getter's source as open. It is traced to `0x2000d0e4`.
+- 2026-12: 18kPV IR 113 traced to the home page's parallel box.
+- 2026-12: 6000XP ParallelNum raised from high to very high by ARM-parity rule A.

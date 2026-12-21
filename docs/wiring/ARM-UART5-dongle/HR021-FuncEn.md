@@ -1,54 +1,210 @@
 # HR 21 — FuncEn (function-enable bitfield)
 
-> **Write order:** the cross-register write rules for these registers (bounds that follow another register, gates, and writes that rewrite other registers) are in [`write-order.md`](write-order.md), which wins where a fixed `writes a-b` range here is really one instance of such a rule. Each register's tranche is also a column of [`fields.md`](fields.md).
+> **Dongle Modbus**, holding register (func `0x03`/`0x06`). Authoritative. [Index](registers.md) · [write order and cross-register rules](write-order.md) (they win over any fixed write range here) · [method and rating scale](provenance.md) · [all fields](fields.md)
 
-> **Dongle Modbus**, holding register (func `0x03`/`0x06`). Authoritative. See the [index](registers.md).
+## Fields
 
-| bit | field | bit | field |
-|---|---|---|---|
-| 0 | EPSEn (off-grid) | 8 | SWSeamlesslyEn |
-| 1 | OVFLoadDerateEn | 9 | SetToStandby (0 standby / 1 power on) |
-| 2 | DRMSEn | 10 | ForcedDischgEn |
-| 3 | LVRTEn | 11 | ForcedChgEn |
-| 4 | AntiIslandEn | 12 | ISOEn |
-| 5 | NeutralDetectEn | 13 | GFCIEn |
-| 6 | GridOnPowerSSEn | 14 | DCIEn |
-| 7 | ACChargeEn | 15 | FeedInGridEn |
+| reg | field | name | description | metadata source |
+|---|---|---|---|---|
+| HR 21 bit 0 | FuncEn.EPSEn | Off-grid (EPS) mode enable | Off-grid (backup) output enable: on the 18kPV it is the LCD's `Offgrid output` and lights the UPS icon. The 12000XP and 6000XP store and serve it, but no 12000XP reader was found (factory default set). | HMI trace |
+| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | Over-frequency load derate enable | Over-frequency derate enable, per the Modbus PDF. Live on the 12000XP (pushed to the DSP); stored on the 18kPV; no panel field. Effect not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 2 | FuncEn.DRMSEn | DRMS enable | DRMS (demand response) enable, per the Modbus PDF. Stored on every model; no 12000XP reader; no panel field. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 3 | FuncEn.LVRTEn | Low-voltage ride-through enable | Low-voltage ride-through enable, per the Modbus PDF. Stored on every model; no 12000XP reader; no panel field. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 4 | FuncEn.AntiIslandEn | Anti-islanding enable | Anti-islanding enable, per the Modbus PDF. Live on the 12000XP (pushed to the DSP); no panel field. Effect not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 5 | FuncEn.NeutralDetectEn | Neutral (zero-ground) detect enable | Neutral / ground connection check enable, per the Modbus PDF. Stored on every model; no 12000XP reader; no panel field. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | Grid-connect power soft-start enable | Grid-connect power soft-start enable, per the Modbus PDF. Live on the 12000XP (pushed to the DSP); no panel field. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 7 | FuncEn.ACChargeEn | AC charge enable | Lets the grid charge the battery: the 18kPV LCD's `AC charge`. The 12000XP ignores it (its AC charge follows HR 120 bits 1-3), though its defaults set it. | HMI trace |
+| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | Seamless off-grid switching enable | Seamless switch to backup output on an outage: the 18kPV LCD's `Seamless switch`. No 12000XP reader (factory default set). | HMI trace |
+| HR 21 bit 9 | FuncEn.SetToStandby | Normal/Standby (0 Standby, 1 Normal) | Run state: 0 Standby, 1 Normal (the Modbus PDF's "power on"). On the 18kPV the `Standby:` box is ticked when the bit is 0. The 12000XP boot check forces it back to 1, so Standby doesn't survive a reboot there. | HMI trace |
+| HR 21 bit 10 | FuncEn.ForcedDischgEn | Forced discharge enable | Forced discharge enable: the 18kPV LCD's `Forced discharge`. Live on the 12000XP, though the windows bits 10/11 enable (HR 74-89) aren't served there; a 6000XP write that sets it reads back clear. The 12000XP boot check clears bits 10 and 11 if both are set. | HMI trace |
+| HR 21 bit 11 | FuncEn.ForcedChgEn | Forced charge enable | PV-first ("charge first") charging enable, the 18kPV LCD's `Charge first(PV)`, despite the Modbus PDF's "force charge" name. Live on the 12000XP; see bit 10 for the both-set rule. | HMI trace |
+| HR 21 bit 12 | FuncEn.ISOEn | ISO (PV insulation) detection enable | PV insulation-resistance check enable (12000XP `ISO Enable`, 6000XP `PV Isolation Protection`); default off. Live on the 12000XP (pushed to the DSP). | HMI trace |
+| HR 21 bit 13 | FuncEn.GFCIEn | GFCI enable | GFCI (ground-fault current) enable, per the Modbus PDF. Live on the 12000XP (pushed to the DSP); no panel field. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 14 | FuncEn.DCIEn | DCI enable | DC-injection check enable, per the Modbus PDF. Stored on every model; no 12000XP reader; no panel field. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 bit 15 | FuncEn.FeedInGridEn | Export to grid enable | Export-to-grid enable, the `Export to Grid` checkbox on the 12000XP HMI and 18kPV LCD: 1 allows export. On the 12000XP it is cleared by the regional defaults. | HMI trace |
 
-## Side-effects of writing
+## Behavior
 
-**Core feature-enable word** — persisted to config flash and pushed to the DSP in
-the config snapshot over USART3 ([`docs/08`](../../08-arm-dsp-config-protocol.md)).
-Several bits gate real-time power behaviour the DSP runs (EPS, anti-island, LVRT,
-forced charge/discharge, feed-in). Bit 9 `SetToStandby` drives the operating
-mode/standby. **Open:** per-bit mapping into the DSP config block.
+- **Write HR 21 as read-modify-write.** One word holds 16 independent enables.
+- **Bit 9 is the run state:** 0 = Standby, 1 = Normal. On the 12000XP, Standby doesn't survive a reboot: the boot check sets the
+  bit again.
+- **Many bits do nothing on some models.** Bits 0, 2, 3, 7, 8 and 14 have no function on the 12000XP and 6000XP. Neither has
+  bit 5 on the 12000XP or bit 13 on the 6000XP. The 18kPV has a screen field for bits 0, 7-11 and 15 only.
+- **Bit 7 doesn't enable AC charge on the 12000XP.** HR 120 bits 1-3 do.
+- **Bits 10 and 11 can't both stay set** on the 12000XP: the boot check clears both.
+- **Bit 11 is PV-first charging** on the 18kPV LCD (`Charge first(PV)`), despite the Modbus PDF's "force charge" name.
+- **HR 21 and HR 110 share one 32-bit RAM word** on the 12000XP, HR 21 being the low half.
 
-## Provenance & confidence
+## 12000XP
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
+> Firmware: `ceaa-07xx`.
 
-### Summary (for downstream register maps)
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 21 bit 0 | FuncEn.EPSEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 2 | FuncEn.DRMSEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 bit 3 | FuncEn.LVRTEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 bit 4 | FuncEn.AntiIslandEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 5 | FuncEn.NeutralDetectEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 7 | FuncEn.ACChargeEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 bit 9 | FuncEn.SetToStandby | enum | — | — | yes | very high | 0-1 (1) |
+| HR 21 bit 10 | FuncEn.ForcedDischgEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 11 | FuncEn.ForcedChgEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 12 | FuncEn.ISOEn | bool | — | — | yes | very high | 0-1 (0) |
+| HR 21 bit 13 | FuncEn.GFCIEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 14 | FuncEn.DCIEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 bit 15 | FuncEn.FeedInGridEn | bool | — | — | yes | very high | 0-1 (0) |
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 21 bit 0 | FuncEn.EPSEn | Off-grid (EPS) mode enable | bool | — | — | no | n/a (unused: no ARM reader extracts the bit; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was low (Modbus PDF only: no HMI field reads the bit)) | yes | very high (LCD Advanced › `Offgrid output` checkbox, also the home-page UPS icon + 18kPV manual p.50 text and Advanced figure `Off-grid output` + Modbus PDF "off-grid mode enabled") | no | n/a (unused: no ARM reader extracts the bit, the LCD neither reads nor edits it; no byte of DSP blocks 0-15 moves (tools/dsppush6k.py, HR 21 b1 control); ccaa-xx12xx; was low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent; writes (`tools/write6k.py`): this bit can be set and cleared)) | HMI trace | — | — | — |
-| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | Over-frequency load derate enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 1 of `0x200088fc`; no LCD field, 18kPV manual silent) | no | low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent; writes (`tools/write6k.py`): this bit can be set and cleared) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 21 bit 2 | FuncEn.DRMSEn | DRMS enable | bool | — | — | no | n/a (unused: no ARM reader extracts the bit; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was low (Modbus PDF only)) | no | low (Modbus PDF only: stored in bit 2 of `0x200088fc`; no LCD field, 18kPV manual silent) | no | n/a (unused: no ARM reader extracts the bit, the LCD neither reads nor edits it; no byte of DSP blocks 0-15 moves (tools/dsppush6k.py, HR 21 b1 control); ccaa-xx12xx; was low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent; writes (`tools/write6k.py`): this bit can be set and cleared)) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 21 bit 3 | FuncEn.LVRTEn | Low-voltage ride-through enable | bool | — | — | no | n/a (unused: no ARM reader extracts the bit; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was low (Modbus PDF only)) | no | low (Modbus PDF only: stored in bit 3 of `0x200088fc`; no LCD field, 18kPV manual silent) | no | n/a (unused: no ARM reader extracts the bit, the LCD neither reads nor edits it; no byte of DSP blocks 0-15 moves (tools/dsppush6k.py, HR 21 b1 control); ccaa-xx12xx; was low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent; writes (`tools/write6k.py`): this bit can be set and cleared)) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 21 bit 4 | FuncEn.AntiIslandEn | Anti-islanding enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 4 of `0x200088fc`; no LCD field, 18kPV manual silent) | no | low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent; writes (`tools/write6k.py`): this bit can be set and cleared) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 21 bit 5 | FuncEn.NeutralDetectEn | Neutral (zero-ground) detect enable | bool | — | — | no | n/a (unused: no ARM reader extracts the bit; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was low (Modbus PDF only)) | no | low (Modbus PDF only: stored in bit 5 of `0x200088fc`; no LCD field, 18kPV manual silent) | no | low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent; writes (`tools/write6k.py`): this bit can be set and cleared) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | Grid-connect power soft-start enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 6 of `0x200088fc`; no LCD field, 18kPV manual silent) | no | low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent; writes (`tools/write6k.py`): this bit can be set and cleared) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 21 bit 7 | FuncEn.ACChargeEn | AC charge enable | bool | — | — | no | n/a (unused: no ARM reader extracts the bit; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was low (Modbus PDF only)) | yes | very high (LCD Charge › `AC charge` checkbox + 18kPV manual p.47 text and Charge figure `AC Charge` + Modbus PDF) | no | n/a (unused: no ARM reader extracts the bit, the LCD neither reads nor edits it; no byte of DSP blocks 0-15 moves (tools/dsppush6k.py, HR 21 b1 control); ccaa-xx12xx; was high (Monitor Center Overview p.23, p.33 "AC Charge Enable"; was medium: 6000XP manual p.44 setting 14 `AC Charge Setting` (enable AC charging first); served from u32 `0x200063bf` low half; LCD untraced; writes (`tools/write6k.py`): this bit can be set and cleared)) | HMI trace | — | — | — |
-| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | Seamless off-grid switching enable | bool | — | — | no | n/a (unused: no ARM reader extracts the bit; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was low (Modbus PDF only)) | yes | very high (LCD Advanced › `Seamless switch` checkbox + 18kPV manual p.50 text and Advanced figure + Modbus PDF) | no | n/a (unused: no ARM reader extracts the bit, the LCD neither reads nor edits it; no byte of DSP blocks 0-15 moves (tools/dsppush6k.py, HR 21 b1 control); ccaa-xx12xx; was low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent; writes (`tools/write6k.py`): this bit can be set and cleared)) | HMI trace | — | — | — |
-| HR 21 bit 9 | FuncEn.SetToStandby | Normal/Standby (0 Standby, 1 Normal) | enum | — | — | yes | very high (HMI `Normal/Standby:` + 12000XP manual p.53 + Modbus PDF) | yes | very high (LCD Basic › `Standby:` checkbox, ticked when the bit is 0 + 18kPV manual p.47 text and Basic figure `Standby` + Modbus PDF) | no | high (Monitor Center Overview p.20, p.28 "Normal/Standby"; the 6000XP manual v1.6.3 p.27 entry is itself a Monitor Center chapter; was medium: 6000XP manual v1.6.3 p.27 (Installer Settings › Common, also v1.1.7-v1.6.0; dropped from v1.7.x) `Normal / Standby`: Normal runs the inverter, Standby halts all power input and output; no values given, so 0 Standby / 1 Normal rests on the Modbus PDF; served from u32 `0x200063bf` low half (code default 897 has the bit set = Normal); LCD untraced; writes (`tools/write6k.py`): this bit can be set and cleared) | HMI trace | — | — | — |
-| HR 21 bit 10 | FuncEn.ForcedDischgEn | Forced discharge enable | bool | — | — | no | low (Modbus PDF only) | yes | very high (LCD Discharge › `Forced discharge` checkbox + 18kPV manual p.48 text and Discharge figure + Modbus PDF) | no | low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent; writes (`tools/write6k.py`): this bit can be written, but a write that sets it reads back with it clear) | HMI trace | — | — | — |
-| HR 21 bit 11 | FuncEn.ForcedChgEn | Forced charge enable | bool | — | — | no | low (Modbus PDF only) | yes | high (LCD Charge › `Charge first(PV)` checkbox + 18kPV manual p.48 text and Charge figure `Charge first (PV)`; the Modbus PDF's "force charge" wording doesn't clearly mean PV-first charging, so no boost) | no | low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent; writes (`tools/write6k.py`): this bit can be set and cleared) | HMI trace | — | — | — |
-| HR 21 bit 12 | FuncEn.ISOEn | ISO (PV insulation) detection enable | bool | — | — | yes | very high (HMI `ISO Enable:` + 12000XP manual p.53 + Modbus PDF) | no | low (Modbus PDF only: stored in bit 12 of `0x200088fc`; no LCD field, 18kPV manual silent) | no | high (Monitor Center: 6000XP manual v1.6.3 p.27 web setting `ISO Enable` (Installer Settings, a Monitor Center chapter); was medium: 6000XP manual p.48 setting 27 `PV Isolation Protection`, enable/disable, default disable; served from u32 `0x200063bf` low half; LCD untraced; writes (`tools/write6k.py`): this bit can be set and cleared; manual v1.1.7 p.52 printed the default as enable, v1.3 on disable (the code default 0 = disable matches v1.3 on); v1.6.3 p.27 calls the web setting `ISO Enable`, a PV ground-fault interrupter toggle); default disable ([factory restore](provenance.md#6000xp-factory-restore-defaults) trace: `All to Default` writes HR 21 = 0x0381 whole, bit 12 clear, on every grid-type selector; agrees with 6000XP manual v1.7.3 p.48, so EG4 wins over Lux SNA-US 6000 manual p.35 setting 27's enable) | HMI trace | — | — | — |
-| HR 21 bit 13 | FuncEn.GFCIEn | GFCI enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 13 of `0x200088fc`; no LCD field, 18kPV manual silent) | no | n/a (unused: no ARM reader extracts the bit, the LCD neither reads nor edits it; no byte of DSP blocks 0-15 moves (tools/dsppush6k.py, HR 21 b1 control); ccaa-xx12xx; was low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent; writes (`tools/write6k.py`): this bit can be set and cleared)) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 21 bit 14 | FuncEn.DCIEn | DCI enable | bool | — | — | no | n/a (unused: no ARM reader extracts the bit; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was low (Modbus PDF only)) | no | low (Modbus PDF only: stored in bit 14 of `0x200088fc`; no LCD field, 18kPV manual silent) | no | n/a (unused: no ARM reader extracts the bit, the LCD neither reads nor edits it; no byte of DSP blocks 0-15 moves (tools/dsppush6k.py, HR 21 b1 control); ccaa-xx12xx; was low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent; writes (`tools/write6k.py`): this bit can be set and cleared)) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 21 bit 15 | FuncEn.FeedInGridEn | Export to grid enable | bool | — | — | yes | very high (name: HMI `Export to Grid:` checkbox, Application p3, render-traced on the served word + Lux SNA-US 12K manual p.33 Application (3) export-to-grid enable + Modbus PDF `FeedInGridEn`); high (values: rendered checked/unchecked = 1/0 + Lux manual enable item, no default given; Modbus PDF 0/1); 12000XP manual silent | yes | very high (LCD Advanced › `Export to Grid` checkbox + 18kPV manual p.51 text and Advanced figure + Modbus PDF `FeedInGridEn`) | no | low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent; writes (`tools/write6k.py`): this bit can be set and cleared) | HMI trace | — | — | — |
+**Served from:** the low half of the u32 at `0x2000c86f` (settings `+0x13`), unmodified. The high half is
+[HR 110](HR110-FunctionEn1.md).
 
-### Labels & descriptions
+| bit | shown as |
+|---|---|
+| 9 | `Normal/Standby:` Settings › Common p1/2 row 1: 0 → `Standby`, 1 → `Normal` |
+| 12 | `ISO Enable:` checkbox, Settings › Common p1/2 last row |
+| 15 | `Export to Grid:` checkbox, Settings › Application p3/4 (Hybrid Setting) |
+| 0-8, 10, 11, 13, 14 | nothing: no Settings item reads them |
+
+### Writes and side-effects
+
+- **Persisted** to config flash and pushed to the DSP in the config snapshot over USART3
+  ([`docs/08`](../../08-arm-dsp-config-protocol.md)). Only the live bits (1, 4, 6, 9-13, 15) reach it
+  ([bit by bit](#which-bits-the-12000xp-uses-prompted-by-the-18kpv)).
+- **Bit 9:** Standby set over Modbus or on the panel **doesn't survive a reboot**. The boot sanitiser `sub_08013808` forces 0 → 1,
+  so a value read after a cold boot always has `0x200` set. The getter itself adds nothing
+  ([docs/31 Q8](../../31-factory-quirks.md)).
+- **Bits 10 and 11:** the boot sanitiser clears both if both are set. They are pushed to the DSP, but the windows they enable
+  (HR 74-89) aren't served on this image.
+- **Bit 15:** the regional-defaults routine `sub_08012f06` clears it.
+- **Defaults:** `sub_0801319a` sets bits 0, 7, 8 and 9, so HR 21 = `0x0381` (897, also the boot read).
+
+### Why these ratings
+
+| field | basis |
+|---|---|
+| bits 0, 2, 3, 5, 7, 8, 14 | **n/a (unused):** no ARM reader extracts them, the settings sync never touches them, and no byte of DSP config blocks 0-11 moves. No HMI field reads them; the Modbus PDF names them. [Rule](provenance.md#never-used-fields-owner-decision-2026-12), [evidence](#which-bits-the-12000xp-uses-prompted-by-the-18kpv) |
+| bits 1, 4, 6, 10, 11, 13 | **low:** Modbus PDF only (p.14-15). They have a consumer, which shows that a bit is live, not what it means |
+| bit 9 | **very high** (name, values, default): HMI, rendered both ways + 12000XP manual p.53 (Fig 14.17, `Normal` is the default), p.66 + Modbus PDF p.14 |
+| bit 12 | **very high** (name, values, default): HMI, rendered both ways + 12000XP manual p.53 (Fig 14.17, PV insulation detection, `Disable` is the default) + Modbus PDF p.15 |
+| bit 15 | **Name very high:** HMI, render-traced on the served word + Lux SNA-US 12K manual p.33 (Application (3), export-to-grid enable) + Modbus PDF p.15. **Values high:** rendered checked/unchecked = 1/0 + the Lux manual's enable item, which gives no default; Modbus PDF 0/1. The 12000XP manual is silent (its Application tab predates the 4th page; searched: export, feed-in, zero, Hybrid) |
+
+The defaults of the bits without a screen field are **medium** (firmware only).
+
+## 18kPV
+
+> Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 21 22` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 21 bit 0 | FuncEn.EPSEn | bool | — | — | yes | very high | 0-1 (0) |
+| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 2 | FuncEn.DRMSEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 3 | FuncEn.LVRTEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 4 | FuncEn.AntiIslandEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 5 | FuncEn.NeutralDetectEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 7 | FuncEn.ACChargeEn | bool | — | — | yes | very high | 0-1 (0) |
+| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | bool | — | — | yes | very high | 0-1 (0) |
+| HR 21 bit 9 | FuncEn.SetToStandby | enum | — | — | yes | very high | 0-1 (1) |
+| HR 21 bit 10 | FuncEn.ForcedDischgEn | bool | — | — | yes | very high | 0-1 (0) |
+| HR 21 bit 11 | FuncEn.ForcedChgEn | bool | — | — | yes | high | 0-1 (0) |
+| HR 21 bit 12 | FuncEn.ISOEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 13 | FuncEn.GFCIEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 14 | FuncEn.DCIEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 15 | FuncEn.FeedInGridEn | bool | — | — | yes | very high | 0-1 (0) |
+
+HR 21 is the u16 at `0x200088fc` (cold boot `0x0200`: only bit 9 set). Writes accept any word. No VP carries the whole word, but
+the settings filler `sub_08035600` copies single bits into LCD variables. Each bit was flipped and every VP diffed:
+
+| bit | VP | LCD |
+|---|---|---|
+| 0 EPSEn | `5110` bit 0; `5111` | Advanced (p19) `Offgrid output` checkbox; home page (p8) UPS icon: 0 → grey (icon 101), 1 → green (icon 100) |
+| 7 ACChargeEn | `511D` | Charge (p21, p29) `AC charge` checkbox |
+| 8 SWSeamlesslyEn | `5110` bit 6 | Advanced (p19) `Seamless switch` checkbox |
+| 9 SetToStandby | `5116`, inverted (bit 0 → 1) | Basic (p20, p28, p31) `Standby:` checkbox |
+| 10 ForcedDischgEn | `5134` | Discharge (p22, p30) `Forced discharge` checkbox |
+| 11 ForcedChgEn | `5125` | Charge (p26, p33) `Charge first(PV)` checkbox |
+| 15 FeedInGridEn | `510D` bit 0 | Advanced, export section (p56-p61) `Export to Grid` checkbox |
+
+- **Bits 1-6 and 12-14 reach no VP.** They're stored, but no LCD field shows them.
+- **VP `5110` is a packed checkbox word:** its other bits come from other registers, e.g. `CT direction reversed` and `Charge last`
+  on p19.
+- **Bit 11** matches the HR 76-89 windows, which the LCD also labels "Charge first"
+  ([`HR064_089`](HR064_089-charge-discharge-schedule.md#18kpv)).
+
+### Why these ratings (18kPV)
+
+| field | basis |
+|---|---|
+| bit 0 | **very high:** LCD + 18kPV manual p.50 text and Advanced figure `Off-grid output` + Modbus PDF "off-grid mode enabled" |
+| bit 7 | **very high:** LCD + 18kPV manual p.47 text and Charge figure `AC Charge` + Modbus PDF |
+| bit 8 | **very high:** LCD + 18kPV manual p.50 text and Advanced figure + Modbus PDF |
+| bit 9 | **very high:** LCD, ticked when the bit is 0 + 18kPV manual p.47 text and Basic figure `Standby` + Modbus PDF |
+| bit 10 | **very high:** LCD + 18kPV manual p.48 text and Discharge figure + Modbus PDF |
+| bit 11 | **high:** LCD + 18kPV manual p.48 text and Charge figure `Charge first (PV)`. The Modbus PDF's "force charge" wording doesn't clearly mean PV-first charging, so it adds nothing |
+| bit 15 | **very high:** LCD + 18kPV manual p.51 text and Advanced figure + Modbus PDF `FeedInGridEn` |
+| bits 1-6, 12-14 | **low:** Modbus PDF only. No LCD field; the 18kPV manual is silent |
+
+<a id="6000xp-serving-ccaa-xx12xx"></a>
+
+## 6000XP
+
+> Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 21 bit 0 | FuncEn.EPSEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 2 | FuncEn.DRMSEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 bit 3 | FuncEn.LVRTEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 bit 4 | FuncEn.AntiIslandEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 5 | FuncEn.NeutralDetectEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 7 | FuncEn.ACChargeEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 bit 9 | FuncEn.SetToStandby | enum | — | — | no | high | 0-1 (1) |
+| HR 21 bit 10 | FuncEn.ForcedDischgEn | bool | — | — | no | low | 0-1 (0); setting it reads back 0 |
+| HR 21 bit 11 | FuncEn.ForcedChgEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 12 | FuncEn.ISOEn | bool | — | — | no | high | 0-1 (0) |
+| HR 21 bit 13 | FuncEn.GFCIEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 bit 14 | FuncEn.DCIEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 bit 15 | FuncEn.FeedInGridEn | bool | — | — | no | low | 0-1 (0) |
+
+**Served from:** the low half of the u32 at `0x200063bf`. The boot default is `897` (`0x0381`: bits 0, 7, 8 and 9 set).
+
+| bit | 6000XP manual |
+|---|---|
+| 7 | p.44 setting 14 `AC Charge Setting` (enable AC charging first). The LCD neither reads nor edits this bit, so that setting edits some other field |
+| 9 | v1.6.3 p.27 `Normal / Standby`, a web setting (Installer Settings › Common, also v1.1.7-v1.6.0; dropped from v1.7.x). Normal runs the inverter, Standby halts all power input and output |
+| 12 | p.48 setting 27 `PV Isolation Protection`, enable/disable, default disable |
+| others | silent |
+
+- **Shown as:** no bit is traced to the emulated segment LCD (`tools/seg6k.py`).
+- **Writes** (`tools/write6k.py`): every bit can be set and cleared, except **bit 10**: a write that sets it reads back with it
+  clear.
+- **Bits read by the firmware:** 1, 4, 5, 6, 9-12 and 15. Unlike on the 12000XP, bit 5 is live (`sub_0802725c` packs it into a peer
+  frame), and bit 13 isn't pushed.
+
+### Why these ratings (6000XP)
+
+| field | basis |
+|---|---|
+| bits 0, 2, 3, 7, 8, 13, 14 | **n/a (unused):** no ARM reader extracts them, the LCD neither reads nor edits them, and no byte of DSP blocks 0-15 moves (`tools/dsppush6k.py`, HR 21 b1 control). [Rule and method](provenance.md#never-used-fields-owner-decision-2026-12). The Modbus PDF names them; for bit 7 so do the 6000XP manual p.44 and the Monitor Center Overview p.23, p.33 (`AC Charge Enable`) |
+| bits 1, 4, 5, 6, 10, 11, 15 | **low:** Modbus PDF only; the 6000XP manual is silent |
+| bit 9 | **high:** Monitor Center Overview p.20, p.28 `Normal/Standby` + 6000XP manual v1.6.3 p.27, itself a Monitor Center chapter. Neither gives values, so 0 Standby / 1 Normal rests on the Modbus PDF. The default has the bit set = Normal |
+| bit 12 | **high:** 6000XP manual p.48 (setting 27) + Monitor Center (6000XP manual v1.6.3 p.27, web setting `ISO Enable`) |
+
+**Bit 12's default is disable.** The [factory restore](provenance.md#6000xp-factory-restore-defaults) `All to Default` writes
+HR 21 = `0x0381` whole, bit 12 clear, on every grid-type selector. That agrees with the 6000XP manual v1.7.3 p.48, and with
+v1.3 on. Manual v1.1.7 p.52 printed the default as enable, and so does the Lux SNA-US 6000 manual p.35 (setting 27); the EG4
+manual wins.
+
+## Evidence
+
+### Labels by source
 
 | field | source | label | what it says (our words) |
 |---|---|---|---|
@@ -109,40 +265,21 @@ mode/standby. **Open:** per-bit mapping into the DSP config block.
 |  | 18kPV manual p.51; LCD Menu Map p.19 | `Export to Grid` | allows export; with it off the inverter avoids exporting; a max export power goes with it |
 |  | Lux SNA-US 12K manual p.33 (12000XP) | Application (3) page | export-to-grid enable |
 
-| field | description | vs Monitor Center |
-|---|---|---|
-| HR 21 bit 0 EPSEn | Off-grid (backup) output enable: on the 18kPV it is the LCD's `Offgrid output` and lights the UPS icon. The 12000XP and 6000XP store and serve it, but no 12000XP reader was found (factory default set). | agrees (18kPV); its LOAD-output behaviour is not traced |
-| HR 21 bit 1 OVFLoadDerateEn | Over-frequency derate enable, per the Modbus PDF. Live on the 12000XP (pushed to the DSP); stored on the 18kPV; no panel field. Effect not traced. | — (silent) |
-| HR 21 bit 2 DRMSEn | DRMS (demand response) enable, per the Modbus PDF. Stored on every model; no 12000XP reader; no panel field. | — (silent) |
-| HR 21 bit 3 LVRTEn | Low-voltage ride-through enable, per the Modbus PDF. Stored on every model; no 12000XP reader; no panel field. | — (silent) |
-| HR 21 bit 4 AntiIslandEn | Anti-islanding enable, per the Modbus PDF. Live on the 12000XP (pushed to the DSP); no panel field. Effect not traced. | — (silent) |
-| HR 21 bit 5 NeutralDetectEn | Neutral / ground connection check enable, per the Modbus PDF. Stored on every model; no 12000XP reader; no panel field. | agrees on the meaning; that the web setting writes this bit is not traced |
-| HR 21 bit 6 GridOnPowerSSEn | Grid-connect power soft-start enable, per the Modbus PDF. Live on the 12000XP (pushed to the DSP); no panel field. | — (silent) |
-| HR 21 bit 7 ACChargeEn | Lets the grid charge the battery: the 18kPV LCD's `AC charge`. The 12000XP ignores it (its AC charge follows HR 120 bits 1-3), though its defaults set it. | adds: the 12000XP ignores it |
-| HR 21 bit 8 SWSeamlesslyEn | Seamless switch to backup output on an outage: the 18kPV LCD's `Seamless switch`. No 12000XP reader (factory default set). | agrees (18kPV) |
-| HR 21 bit 9 SetToStandby | Run state: 0 Standby, 1 Normal (the Modbus PDF's "power on"). On the 18kPV the `Standby:` box is ticked when the bit is 0. The 12000XP boot check forces it back to 1, so Standby doesn't survive a reboot there. | adds: the coding and the reboot behaviour |
-| HR 21 bit 10 ForcedDischgEn | Forced discharge enable: the 18kPV LCD's `Forced discharge`. Live on the 12000XP, though the windows bits 10/11 enable (HR 74-89) aren't served there; a 6000XP write that sets it reads back clear. The 12000XP boot check clears bits 10 and 11 if both are set. | agrees (18kPV) |
-| HR 21 bit 11 ForcedChgEn | PV-first ("charge first") charging enable, the 18kPV LCD's `Charge first(PV)`, despite the Modbus PDF's "force charge" name. Live on the 12000XP; see bit 10 for the both-set rule. | agrees with the LCD; corrects the Modbus PDF's wording |
-| HR 21 bit 12 ISOEn | PV insulation-resistance check enable (12000XP `ISO Enable`, 6000XP `PV Isolation Protection`); default off. Live on the 12000XP (pushed to the DSP). | corrects: the 6000XP v1.6.3 web text calls it a ground-fault interrupter, which is a separate bit (13) in the Modbus PDF |
-| HR 21 bit 13 GFCIEn | GFCI (ground-fault current) enable, per the Modbus PDF. Live on the 12000XP (pushed to the DSP); no panel field. | — (silent) |
-| HR 21 bit 14 DCIEn | DC-injection check enable, per the Modbus PDF. Stored on every model; no 12000XP reader; no panel field. | — (silent) |
-| HR 21 bit 15 FeedInGridEn | Export-to-grid enable, the `Export to Grid` checkbox on the 12000XP HMI and 18kPV LCD: 1 allows export. On the 12000XP it is cleared by the regional defaults. | — (no item we can tie to this bit) |
+| field | our description vs the Monitor Center |
+|---|---|
+| HR 21 bit 0 EPSEn | agrees (18kPV); its LOAD-output behaviour is not traced |
+| HR 21 bit 5 NeutralDetectEn | agrees on the meaning; that the web setting writes this bit is not traced |
+| HR 21 bit 7 ACChargeEn | adds: the 12000XP ignores it |
+| HR 21 bit 8 SWSeamlesslyEn | agrees (18kPV) |
+| HR 21 bit 9 SetToStandby | adds: the coding and the reboot behaviour |
+| HR 21 bit 10 ForcedDischgEn | agrees (18kPV) |
+| HR 21 bit 11 ForcedChgEn | agrees with the LCD; corrects the Modbus PDF's wording |
+| HR 21 bit 12 ISOEn | corrects: the 6000XP v1.6.3 web text calls it a ground-fault interrupter, which is a separate bit (13) in the Modbus PDF |
+| HR 21 bit 15 FeedInGridEn | — (no item we can tie to this bit) |
 
-### Per-source detail
+The Monitor Center is silent on: HR 21 bit 1 OVFLoadDerateEn, HR 21 bit 2 DRMSEn, HR 21 bit 3 LVRTEn, HR 21 bit 4 AntiIslandEn, HR 21 bit 6 GridOnPowerSSEn, HR 21 bit 13 GFCIEn, HR 21 bit 14 DCIEn.
 
-| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
-|---|---|---|---|---|---|
-| SetToStandby (bit 9) | name | `FuncEn.SetToStandby` (Modbus PDF p.14) | `Normal/Standby:` Settings › Common p1/2 row 1 | `Normal/Standby` (p.53, Fig 14.17; Monitor Center p.66) | very high |
-|  | values | 0 Standby, 1 Power on (Modbus PDF p.14) | rendered: bit 9 = 0 → `Standby`, 1 → `Normal` (option table `0x0802acd0`) | `Standby` \| `Normal` (p.53) | very high |
-|  | default | — | firmware default 1; **boot sanitiser forces 0 → 1** | `Normal` underlined (p.53) | very high |
-| ISOEn (bit 12) | name | `FuncEn.ISOEn` (Modbus PDF p.15) | `ISO Enable:` checkbox, Common p1/2 last row | `ISO Enable` — PV insulation detection (p.53, Fig 14.17) | very high |
-|  | values / default | 0/1 (Modbus PDF p.15) | rendered: bit 12 = 1 → checked, 0 → unchecked; firmware default 0 | `Disable` underlined (p.53) | very high |
-| FeedInGridEn (bit 15) | name | `FuncEn.FeedInGridEn`, 0 disable / 1 enable (Modbus PDF p.15) | `Export to Grid:` checkbox, Settings › Application p3/4 (Hybrid Setting) | not described (the 12000XP manual's Application tab predates the 4th page; searched export, feed-in, zero, Hybrid) | medium (HMI + Modbus PDF) |
-|  | values / default | 0/1 | rendered: bit 15 = 1 → checked (default screen unchecked); firmware default 0, also cleared by the regional-defaults routine `sub_08012f06` | — | medium (HMI + Modbus PDF) |
-| bits 0-8, 10, 11, 13, 14 | name / values | per the Modbus PDF table (Modbus PDF p.14-15) | **no Settings item reads these bits**: with HR 21 = `0xFFFF` the Common p1/p2 and Application p1/p3 checkboxes other than ISO / Export to Grid stay unchanged | Common-tab items Green Function, Battery ECO, Buzzer, and Application-p1 toggles are **not** HR 21 bits: Green Function / Battery ECO / Buzzer / Hybrid Mode are HR 110 bits 14 / 15 / 7 / 10 in the same RAM word ([HR110](HR110-FunctionEn1.md)) | low |
-|  | defaults | — | factory defaults (`sub_0801319a`): bits 0, 7, 8, 9 set → HR 21 = `0x0381` (matches boot read 897) | — | medium (firmware only) |
-
-### Trace evidence
+### Trace evidence (12000XP)
 
 - **Modbus end:** holding getter case 21 does `ldr.w [0x2000c85c+0x13]` (32-bit word at `0x2000c86f`) and returns its low 16 bits **unmodified**. The same word's high half is **HR 110** (getter case 110 returns `word >> 16`), so HR 21 and HR 110 share one 32-bit RAM field.
 - **HMI end (per bit):** each Settings field has a display function (`lsr`/`and` of the word) and an edit callback (`bfi`):
@@ -152,8 +289,10 @@ mode/standby. **Open:** per-bit mapping into the DSP config block.
   - Every other HMI field on this word reads bits 16-31 (HR 110) — e.g. `PV Grid Off` follows bit 16 = HR 110 bit 0.
 - **Render checks:** Common p1 with word = `0x0000FDFF` → `Normal/Standby: Standby`, `ISO Enable` checked, Green Function / Battery ECO unchecked; word = `0x00000200` → `Normal`, ISO unchecked. Common p2 with `0x0000FFFF` → Buzzer / Buzzer On ExCfg unchecked. Application p3 with `0x0000FFFF` → `Export to Grid` checked (default screen: unchecked), `Hybrid Mode` / `Grid CT Connection` unchanged. Application p1 with `0x0000FFFF` (high half 0) → `PV Grid Off` goes unchecked, `RSD Enable` unchanged.
 - **Boot sanitiser** `sub_08013808` (runs after the config loader): if bits 10 and 11 are both set, it clears both; if bit 9 is 0, it sets it.
+- **Not HR 21 bits:** the 12000XP manual's Green Function, Battery ECO, Buzzer and Hybrid Mode are HR 110 bits 14 / 15 / 7 / 10 in
+  the same RAM word ([HR110](HR110-FunctionEn1.md)). No Application p1 toggle reads HR 21 either; `PV Grid Off` is HR 110 bit 0.
 
-### Which bits the 12000XP uses (2026-12, prompted by the 18kPV)
+### Which bits the 12000XP uses (prompted by the 18kPV)
 
 The 18kPV LCD labels bits 0, 7, 8, 10 and 11 ([18kPV](#18kpv)), so each bit was checked for a
 consumer on ceaa-07xx. Method: fresh boot per value, one write of HR 21 = `0x0381` (the default)
@@ -182,59 +321,27 @@ with a single bit flipped, all nine DSP config blocks built and diffed, payload 
 - Bits 10/11 are live (pushed, and the sanitiser keeps them exclusive), but the windows they
   enable (HR 74-89) are not served on this image. The 12000XP manual's Monitor Center working-mode
   list (p.72, Fig 16.7) offers only AC Charge, AC First and Self Consumption.
-- Ratings are unchanged: a consumer shows that a bit is live, not what it means. A downstream map
-  can hide the no-consumer bits on the 12000XP.
+- **Wider sweep, to the never-used rule's bar:** each bit flipped from the boot word `0x0200`, each value written on its own fresh
+  boot, then DSP config blocks 0-11 built and compared over the full 64-byte frame, residue offsets included. None of the seven
+  no-consumer bits moves a byte. Control: HR 21 bit 1 moves block 0 `0x2c` in the same run.
+- A downstream map can hide the no-consumer bits on the 12000XP.
 - ⚠️ **Parity note (ours, not verified here; [docs/31 Q25](../../31-factory-quirks.md)):** [`src/dsp/dsp_slots.c`](../../../src/dsp/dsp_slots.c)
   gates the AC-charge slot-active mask on bit 7. The factory doesn't read bit 7, so ours may differ
   when bit 7 is clear. This wasn't run against our image (no ARM toolchain in that session).
 
-### 18kPV
+### Names and terminology
 
-> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 21 22`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
+- **Bit 9 = 1** is "Power on" in the Modbus PDF and `Normal` on the 12000XP HMI and in its manual. The 18kPV's checkbox is
+  `Standby:`, ticked at 0; its manual describes the same normal/standby choice.
+- **Bit 15** is `FeedInGridEn` in the Modbus PDF and `Export to Grid` on the 12000XP HMI, the 18kPV LCD and in the 18kPV manual
+  p.51.
+- **18kPV pages:** the page images' tab bars and the matching manual figures put `Offgrid output` and `Seamless switch` on
+  *Advanced* (p19), and `Forced discharge` on *Discharge* (p22).
 
-HR 21 is the u16 at `0x200088fc` (cold boot `0x0200`: only bit 9 set). Writes accept any word. No VP carries the whole word, but the settings filler `sub_08035600` copies single bits into LCD variables. I flipped each bit and diffed every VP:
+### Conflicts
 
-| bit | VP (hop 2) | LCD (hop 3) |
-|---|---|---|
-| 0 EPSEn | `5110` bit 0; `5111` | Advanced (p19) `Offgrid output` checkbox; home page (p8) UPS icon: 0 → grey (icon 101), 1 → green (icon 100) |
-| 7 ACChargeEn | `511D` | Charge (p21, p29) `AC charge` checkbox |
-| 8 SWSeamlesslyEn | `5110` bit 6 | Advanced (p19) `Seamless switch` checkbox |
-| 9 SetToStandby | `5116`, inverted (bit 0 → 1) | Basic (p20, p28, p31) `Standby:` checkbox |
-| 10 ForcedDischgEn | `5134` | Discharge (p22, p30) `Forced discharge` checkbox |
-| 11 ForcedChgEn | `5125` | Charge (p26, p33) `Charge first(PV)` checkbox |
-| 15 FeedInGridEn | `510D` bit 0 | Advanced, export section (p56-p61) `Export to Grid` checkbox |
-
-- **Bits 1-6 and 12-14 reach no VP.** They're stored, but no LCD field shows them.
-- **VP `5110` is a packed checkbox word:** its other bits come from other registers, e.g. `CT direction reversed` and `Charge last` on p19.
-- **Terminology:** the Modbus PDF's ForcedChgEn is the LCD's `Charge first(PV)`, which matches the HR 76-89 windows the LCD also labels "Charge first" ([`HR064_089`](HR064_089-charge-discharge-schedule.md#18kpv)).
-
-### Never used on the 6000XP (2026-12)
-
-Bits 0, 2, 3, 7, 8, 13 and 14 now rate **n/a (unused)** on the 6000XP too. On that image the word `0x200063bf` is read only for bits 1, 4, 5, 6, 9-12 and 15 (low half), and none of the seven moves a DSP byte. Two differences from the 12000XP: **bit 5 is live** (`sub_0802725c` packs it into a peer frame), and **bit 13 is not pushed**. Bit 7's old high came from the 6000XP manual's setting 14 and the Monitor Center. The LCD neither reads nor edits bit 7, so that setting edits some other field. Rule: [never used](provenance.md#never-used-fields-owner-decision-2026-12). Method and evidence: [provenance.md, 6000XP pass](provenance.md#never-used-fields-owner-decision-2026-12).
-
-### Terminology / discrepancies
-
-- **Resolves [docs/31 Q8](../../31-factory-quirks.md)** (HR 21 reads back with `0x200` OR-ed in): the getter does not OR anything. Bit 9 is `SetToStandby` = the panel's `Normal/Standby`, and the boot sanitiser forces it back to 1 (Normal), so a value read after a cold boot (as in the cross-image persistence test) always has bit 9 set. Practical consequence: **Standby set over Modbus or on the panel does not survive a reboot.**
-- Modbus PDF "Power on" vs 12000XP HMI/manual `Normal` for bit 9 = 1 — same state. On the 18kPV the LCD checkbox is `Standby:` (ticked = bit 0), and the 18kPV manual describes the same normal/standby choice.
-- Page names on the 18kPV: earlier versions of this file put `Offgrid output` / `Seamless switch` on a "Basic" page and `Forced discharge` on "Advanced". The page images' tab bars, and the matching 18kPV manual figures, put them on *Advanced* (p19) and *Discharge* (p22).
-- Modbus PDF `FeedInGridEn` vs HMI/LCD `Export to Grid` (both models; 18kPV manual p.51 `Export to Grid`).
-- ForcedChgEn and ForcedDischgEn cannot both stay set: the boot sanitiser clears both.
-- The earlier note in this file, that several Application-tab toggles live in FuncEn, is **not true for HR 21**: no Application p1 toggle reads HR 21. `PV Grid Off` is HR 110 bit 0, in the same RAM word.
-
-### Monitor Center (2026-12)
-
-Raised from medium to high under the [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12) (owner decision, 2026-12): a concept a Monitor Center document defines, expands on or mentions raises a medium field to high. The per-source tables above predate it.
-
-- **HR 21 bit 7** `FuncEn.ACChargeEn`, 6000XP: Monitor Center Overview p.23, p.33 "AC Charge Enable".
-- **HR 21 bit 9** `FuncEn.SetToStandby`, 6000XP: Monitor Center Overview p.20, p.28 "Normal/Standby"; the 6000XP manual v1.6.3 p.27 entry is itself a Monitor Center chapter.
-- **HR 21 bit 12** `FuncEn.ISOEn`, 6000XP: 6000XP manual v1.6.3 p.27 web setting `ISO Enable` (Installer Settings, a Monitor Center chapter).
-
-### Never used on the 12000XP (2026-12)
-
-Bits 0, 2, 3, 5, 7, 8 and 14 now rate **n/a (unused)** on the 12000XP under the [never used](provenance.md#never-used-fields-owner-decision-2026-12) rule.
-- The static half is the bit-mask check above: no reader extracts these bits, and the settings sync never touches them.
-- The DSP half was re-run to the rule's bar: each bit flipped from the boot word `0x0200` moves no byte. Sweep: each value written on its own fresh boot of ceaa-07xx, then DSP config blocks 0-11 built and compared over the full 64-byte frame, residue offsets included; control HR 21 bit 1 moves block 0 `0x2c` in the same run.
-- The old ratings stay in the cells. The 18kPV and 6000XP columns are unchanged.
+- **The 12000XP's boot word:** the defaults routine, the boot read and a real-unit capture give `0x0381`, but the blocks 0-11 sweep
+  ([above](#which-bits-the-12000xp-uses-prompted-by-the-18kpv)) started from a boot word of `0x0200`.
 
 ## Test coverage
 
@@ -244,30 +351,14 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - **DSP config-push (T10/T25):** FuncEn is bit-remapped into the config frame **block 0 @0x2c** (→ DSP `0xAD85` low byte): bit1→`0x10`, bit4→`0x08`, bit6→`0x04`, bit10→`0x20`, bit11→`0x40` (factory-decoded). Routing verified ours==factory in [`test_dsp_push.py`](../../../tests/test_dsp_push.py) `test_{factory,ours}_grid_push_matches_spec` (`GRID_PUSH`); the bit remap is locked in [`test_dsp_config.c`](../../../tests/test_dsp_config.c). See the [HR→push matrix](../ARM-USART3-DSP/hr-push-matrix.md).
 - **Persistence (slot 0 `+0x13`):** [`test_persist_crossimage.py`](../../../tests/test_persist_crossimage.py) round-trips it cross-image. NB after a cold boot the factory reads FuncEn back with bit 9 set: its boot sanitiser `sub_08013808` forces `SetToStandby` (bit 9) to 1. The getter itself returns the stored word unchanged (see Trace evidence). So the test checks `(got & written) == written`. See [`docs/31`](../../31-factory-quirks.md) Q8 (resolved).
 
-### 6000XP serving (ccaa-xx12xx)
+## History
 
-> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
-> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
-> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> No row here is shown on the emulated segment LCD (`tools/seg6k.py`), so each rating rests on the
-> 6000XP manual v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
-> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
-
-| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
-|---|---|---|---|---|
-| HR 21 bit 0 | FuncEn.EPSEn | u32 `0x200063bf` low half | `897` | silent |
-| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | u32 `0x200063bf` low half | `897` | silent |
-| HR 21 bit 2 | FuncEn.DRMSEn | u32 `0x200063bf` low half | `897` | silent |
-| HR 21 bit 3 | FuncEn.LVRTEn | u32 `0x200063bf` low half | `897` | silent |
-| HR 21 bit 4 | FuncEn.AntiIslandEn | u32 `0x200063bf` low half | `897` | silent |
-| HR 21 bit 5 | FuncEn.NeutralDetectEn | u32 `0x200063bf` low half | `897` | silent |
-| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | u32 `0x200063bf` low half | `897` | silent |
-| HR 21 bit 7 | FuncEn.ACChargeEn | u32 `0x200063bf` low half | `897` | p.44 setting 14 `AC Charge Setting` (enable AC charging first) |
-| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | u32 `0x200063bf` low half | `897` | silent |
-| HR 21 bit 9 | FuncEn.SetToStandby | u32 `0x200063bf` low half | `897` | v1.6.3 p.27 `Normal / Standby` (web setting; v1.7.3 silent) |
-| HR 21 bit 10 | FuncEn.ForcedDischgEn | u32 `0x200063bf` low half | `897` | silent |
-| HR 21 bit 11 | FuncEn.ForcedChgEn | u32 `0x200063bf` low half | `897` | silent |
-| HR 21 bit 12 | FuncEn.ISOEn | u32 `0x200063bf` low half | `897` | p.48 setting 27 `PV Isolation Protection`, enable/disable, default disable |
-| HR 21 bit 13 | FuncEn.GFCIEn | u32 `0x200063bf` low half | `897` | silent |
-| HR 21 bit 14 | FuncEn.DCIEn | u32 `0x200063bf` low half | `897` | silent |
-| HR 21 bit 15 | FuncEn.FeedInGridEn | u32 `0x200063bf` low half | `897` | silent |
+- 2026-12, [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12): 12000XP bits 0, 2, 3, 5, 7, 8 and 14 went from
+  low to n/a (unused).
+- 2026-12, same rule: 6000XP bits 0, 2, 3, 8, 13 and 14 went from low to n/a (unused), and bit 7 from high. Bit 7's high had come
+  from the manual's setting 14 and the Monitor Center.
+- 2026-12, [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12): 6000XP bits 9 and 12 went from
+  medium to high.
+- An earlier version said that several Application-tab toggles live in FuncEn. That isn't true for HR 21.
+- An earlier version put the 18kPV's `Offgrid output` and `Seamless switch` on a "Basic" page and `Forced discharge` on "Advanced".
+- The per-bit mapping into the DSP config block was listed as open. The bit table under Evidence answers it.

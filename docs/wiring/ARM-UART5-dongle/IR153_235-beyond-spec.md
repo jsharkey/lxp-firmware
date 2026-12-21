@@ -547,7 +547,7 @@ hardware:
 | bank word | positive part feeds | negative part feeds |
 |---|---|---|
 | `+0x70` inverter AC power | Pinv (IR 16) | Prec (IR 17) |
-| `+0x7c` grid power | Ptouser, grid import (IR 27) | nothing seen. Ptogrid (IR 26, slot `0x2000d11c`, which IR 36/56-57 integrate) stayed 0 in every case here, as the 12000XP manual expects ("should be 0 … off-grid inverter", p.50 Fig 14.9); its writer is the power calculation's export branch, gated on the feed-in settings ([IR026_027 Trace evidence](IR026_027-Ptogrid_Ptouser.md#trace-evidence)), which these probes left off |
+| `+0x7c` grid power | Ptouser, grid import (IR 27) | nothing seen. Ptogrid (IR 26, slot `0x2000d11c`, which IR 36/56-57 integrate) stayed 0 in every case here, as the 12000XP manual expects ("should be 0 … off-grid inverter", p.50 Fig 14.9); its writer is the power calculation's export branch, gated on the feed-in settings ([IR 26-27](IR026_027-Ptogrid_Ptouser.md#export-writer-and-its-gate)), which these probes left off |
 | `+0x64` EPS-port power | Peps_port (IR 211). **Off-grid** also Peps (IR 24) | — |
 
 Derived values:
@@ -710,7 +710,7 @@ VP shadow at `0x20007028+0x9a`, which is VP `504D`, the home page's house-icon l
 - **No AC couple, grid input:** both models use the same equation, `Pinv − Prec + Ptouser − Ptogrid + Peps`.
 - **AC couple has the opposite sign.** The 12000XP takes AC-coupled power in through the Smart Load port, and its inverter word already includes it, so it **subtracts** the inflow. The 18kPV takes it in through the GEN port, which `Pinv` doesn't include, so it **adds** `Pgen`.
 - **On generator input** the 18kPV uses `Pgen` in place of `Pinv` and the grid terms.
-- **The 18kPV counts load and GEN-port energy itself**. IR 171-173 integrate IR 170 ([trace](#load-energy-on-the-18kpv-ir-171-173)). IR 124-126 integrate Pgen on generator input or while AC coupling is engaged ([IR 121-126](IR121_126-generator.md#18kpv)). The 18kPV's energy routine and its mode gates are traced in [IR 28-59](IR028_059-energy-counters.md#how-the-18kpv-counters-accumulate-static-trace--emulated-2026-12).
+- **The 18kPV counts load and GEN-port energy itself**. IR 171-173 integrate IR 170 ([trace](#load-energy-on-the-18kpv-ir-171-173)). IR 124-126 integrate Pgen on generator input or while AC coupling is engaged ([IR 121-126](IR121_126-generator.md#18kpv)). The 18kPV's energy routine and its mode gates are traced in [IR 28-59](IR028_059-energy-counters.md#how-the-18kpv-counters-accumulate-static-trace--emulated).
 
 ### Does IR 170 match what the LCD draws? (emulated)
 

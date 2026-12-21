@@ -1,28 +1,27 @@
 #!/usr/bin/env python3
-"""Aggregate the per-register provenance Summary tables into one field table.
+"""Aggregate the per-register files' tables into one field table.
 
-Every per-register file in docs/wiring/ARM-UART5-dongle/ carries a
-"### Summary (for downstream register maps)" table (the old layout; for the new
-one see "By-model layout" below) with the columns
+Every per-register file in docs/wiring/ARM-UART5-dongle/ uses the by-model layout
+(provenance.md, "By-model layout"): the identity columns are in "## Fields", and
+"## 12000XP", "## 18kPV" and "## 6000XP" each have a table with that model's unit,
+scale, decimals, traced, confidence, and range (holding registers) or home (input
+registers). This tool folds the four tables into one row per field and writes
+fields.md, with the columns
 
     reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence
         | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence
         | metadata source | 12000XP home | 18kPV home | 6000XP home
 
-(see provenance.md; a "—" in an 18kPV or 6000XP column means not yet assessed on
+(see provenance.md; a "—" in a traced or confidence column means not yet assessed on
 that model; the three "home" columns say whether that model's main overview page
-shows the field: "yes (...)" or "no" for an input register, "—" for a holding register).  This tool reads them all and writes fields.md: one row per
-field, sorted IR then HR by register, each linked back to the file that owns it.
-It is the hand-off for downstream register maps (e.g. the lxp-esphome TSVs).
+shows the field: "yes (...)" or "no" for an input register, "—" for a holding register).
+Where models differ in unit, scale or decimals, the cell is the 12000XP's value
+followed by the others, e.g. "%; 18kPV: kW". Rows are sorted IR then HR by register,
+each linked back to the file that owns it. It is the hand-off for downstream register
+maps (e.g. the lxp-esphome TSVs).
 
-By-model layout (pilot; provenance.md, "By-model layout"): a file with a "## Fields"
-section instead of "### Summary" has the identity columns there and one table per
-model ("## 12000XP", "## 18kPV", "## 6000XP") with that model's unit, scale, decimals,
-traced, confidence, and range (holding registers) or home (input registers). The tool folds the four tables into the same
-fields.md columns. Where models differ in unit, scale or decimals, the cell is the
-12000XP's value followed by the others, e.g. "%; 18kPV: kW". It also checks the
-layout: section order, the same fields in the same order in every table, a bare
-rating in each confidence cell, and no dates in headings.
+It also checks the layout: section order, the same fields in the same order in every
+table, a bare rating in each confidence cell, and no dates in headings.
 
 Three more columns, "12000XP / 18kPV / 6000XP write tranche", come from the
 per-register table of write-order.md (the order a holding-register writer must
@@ -31,7 +30,7 @@ number, so every field of a register gets that register's tranche.
 
     python3 tools/dongle_fields.py            # regenerate fields.md
     python3 tools/dongle_fields.py --check    # fail if fields.md is stale or a
-                                              # Summary row is malformed
+                                              # file breaks the layout
 """
 import glob
 import os
@@ -53,16 +52,16 @@ HEADER = ["reg", "field", "name", "unit", "scale", "decimals",
 TRANCHE_HEADER = ["12000XP write tranche", "18kPV write tranche", "6000XP write tranche"]
 HOME = ("yes", "no", "—")
 
-# by-model layout
+# the by-model layout
 MODELS = ["12000XP", "18kPV", "6000XP"]
 SECTIONS = ["Fields", "Behavior"] + MODELS + ["Evidence", "Test coverage", "History"]
 FIELD_COLS = ["reg", "field", "name", "description", "metadata source"]
 MODEL_COLS = {"HR": ["reg", "field", "unit", "scale", "decimals", "traced", "confidence", "range (default)"],
               "IR": ["reg", "field", "unit", "scale", "decimals", "traced", "confidence", "home"]}
 RATING = r"(?:very high|high|medium|low|conflict)"
-# "high", "high name, medium unit", "high (user override, provisional)", "n/a (unused)"
+# "—" (not yet assessed), "high", "high name, medium unit", "high (user override, provisional)", "n/a (unused)"
 CONFIDENCE = re.compile(rf"(?:{RATING}(?: [a-z/]+(?:, {RATING} [a-z/]+)+)?"
-                        r"(?: \(user override(?:, provisional)?\))?|n/a \((?:not served|unused)\))")
+                        r"(?: \(user override(?:, provisional)?\))?|n/a \((?:not served|unused)\)|—)")
 
 
 def split_row(line):
@@ -98,8 +97,9 @@ def merge(values, ratings):
     base = values[0]
     if base == "—" and ratings[0].startswith("n/a"):
         base = next((v for v in values if v != "—"), "—")
-    return "; ".join([base] + [f"{m}: {v}" for m, v in zip(MODELS[1:], values[1:])
-                               if v not in ("—", base)])
+    # a "—" is worth showing only for a field that model does serve
+    return "; ".join([base] + [f"{m}: {v}" for m, v, r in zip(MODELS[1:], values[1:], ratings[1:])
+                               if v != base and (v != "—" or not r.startswith(("n/a", "—")))])
 
 
 def collect_by_model(f, text):
@@ -140,12 +140,12 @@ def collect_by_model(f, text):
         ratings = [r[6] for r in per]
         out.append([reg, field, name] + [merge([r[c] for r in per], ratings) for c in (2, 3, 4)]
                    + [x for r in per for x in (r[5], r[6])] + [source]
-                   + [r[7] if space == "IR" else "—" for r in per])
+                   + [r[7] if space == "IR" else "—" if reg.startswith("HR") else "no" for r in per])
     return out, errors
 
 
 def check_cells(cells, f):
-    """Errors in one row's cells (COLS order), whichever layout it came from."""
+    """Errors in one row's cells (COLS order)."""
     errors, l = [], " | ".join(cells)
     if re.search(r"\b[A-Z]+_\d+\b", "".join(cells[6:12])):
         errors.append(f"{f}: placeholder left in row: {l[:70]}")
@@ -165,26 +165,9 @@ def collect():
     for path in sorted(glob.glob(os.path.join(DIR, "[IH]R*.md"))):
         f = os.path.basename(path)
         text = open(path, encoding="utf-8").read()
-        if re.search(r"^## Fields$", text, re.M):
-            new, errs = collect_by_model(f, text)
-            errors += errs
-            for cells in new:
-                errors += check_cells(cells, f)
-                rows.append((reg_key(cells[0]), cells, f))
-            continue
-        m = re.search(r"### Summary[^\n]*\n(.*?)(?=\n### |\n## |\Z)", text, re.S)
-        if not m:
-            errors.append(f"{f}: no '### Summary' table")
-            continue
-        lines = [l for l in m.group(1).splitlines() if l.startswith("|")]
-        if not lines or [c.lower() for c in split_row(lines[0])] != COLS:
-            errors.append(f"{f}: Summary header is not the provenance.md column set")
-            continue
-        for l in lines[2:]:
-            cells = split_row(l)
-            if len(cells) != len(COLS):
-                errors.append(f"{f}: {len(cells)} cells: {l[:70]}")
-                continue
+        new, errs = collect_by_model(f, text)
+        errors += errs
+        for cells in new:
             errors += check_cells(cells, f)
             rows.append((reg_key(cells[0]), cells, f))
     rows.sort(key=lambda r: r[0])
@@ -240,7 +223,7 @@ def render(rows, table):
         "# Dongle register fields — combined provenance table",
         "",
         "**Generated** by [`tools/dongle_fields.py`](../../../tools/dongle_fields.py)",
-        "from the `### Summary` table (or the by-model tables) of every per-register file in this directory —",
+        "from the `## Fields` and per-model tables of every per-register file in this directory —",
         "do not edit by hand; edit the owning file (last column) and regenerate.",
         "Column meanings, the confidence scale and what *traced* means are defined in",
         "[`provenance.md`](provenance.md). Firmware: ceaa-07xx (12000XP),",

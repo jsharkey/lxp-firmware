@@ -1,99 +1,405 @@
 # HR 25-62 — grid-code protection + reactive
 
-> **Write order:** the cross-register write rules for these registers (bounds that follow another register, gates, and writes that rewrite other registers) are in [`write-order.md`](write-order.md), which wins where a fixed `writes a-b` range here is really one instance of such a rule. Each register's tranche is also a column of [`fields.md`](fields.md).
+> **Dongle Modbus**, holding registers (func `0x03`/`0x06`). Authoritative. [Index](registers.md) · [write order and cross-register rules](write-order.md) (they win over any fixed write range here) · [method and rating scale](provenance.md) · [all fields](fields.md)
 
-> **Dongle Modbus**, holding register (func `0x03`/`0x06`). Authoritative. See the [index](registers.md).
+## Fields
 
-Large block (set per grid code). Groups:
+| reg | field | name | description | metadata source |
+|---|---|---|---|---|
+| HR 25 | GridVoltConnLow | grid-connect voltage range, low | Low limit (0.1 V) of the voltage window the grid must sit in before the inverter connects (with HR 26-28 and the HR 23 delay). Writes: 0-2299 on all three models (the 18kPV's with the defaults loaded). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 26 | GridVoltConnHigh | grid-connect voltage range, high | High limit (0.1 V) of the grid-connect voltage window. Writes: 12000XP 2301-2999, 6000XP 2301-2999, 18kPV 2301-3200. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 27 | GridFreqConnLow | grid-connect frequency range, low | Low limit (0.01 Hz) of the grid-connect frequency window. Writes: 12000XP and 6000XP 4501-5999, 18kPV 4500-5999. On the 12000XP a real unit runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency settings show no effect. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 28 | GridFreqConnHigh | grid-connect frequency range, high | High limit (0.01 Hz) of the grid-connect frequency window. Writes: 12000XP and 6000XP 5001-6499, 18kPV 5001-6700. On the 12000XP a real unit runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency settings show no effect. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 29 | GridVoltLimit1Low | grid UV level 1 trip point | Level-1 under-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.1 V; writes 0-2299 on the 12000XP and 6000XP; on the 18kPV each level is bounded by its neighbours (UV1 ≥ UV2 ≥ UV3). | HMI trace |
+| HR 30 | GridVoltLimit1High | grid OV level 1 trip point | Level-1 over-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.1 V; writes 2301-2999 on the 12000XP and 6000XP, up to 3200 on the 18kPV with OV1 ≤ OV2 ≤ OV3. | HMI trace |
+| HR 31 | GridVoltLimit1LowTime | grid UV level 1 trip time | How long the grid must stay below the level-1 under-voltage point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace)). | HMI trace |
+| HR 32 | GridVoltLimit1HighTime | grid OV level 1 trip time | How long the grid must stay above the level-1 over-voltage point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace)). | HMI trace |
+| HR 33 | GridVoltLimit2Low | grid UV level 2 trip point | Level-2 under-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.1 V; writes 0-2299 on the 12000XP and 6000XP; on the 18kPV each level is bounded by its neighbours (UV1 ≥ UV2 ≥ UV3). | HMI trace |
+| HR 34 | GridVoltLimit2High | grid OV level 2 trip point | Level-2 over-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.1 V; writes 2301-2999 on the 12000XP and 6000XP, up to 3200 on the 18kPV with OV1 ≤ OV2 ≤ OV3. | HMI trace |
+| HR 35 | GridVoltLimit2LowTime | grid UV level 2 trip time | How long the grid must stay below the level-2 under-voltage point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace)). | HMI trace |
+| HR 36 | GridVoltLimit2HighTime | grid OV level 2 trip time | How long the grid must stay above the level-2 over-voltage point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace)). | HMI trace |
+| HR 37 | GridVoltLimit3Low | grid UV level 3 trip point | Level-3 under-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.1 V; writes 0-2299 on the 12000XP and 6000XP; on the 18kPV each level is bounded by its neighbours (UV1 ≥ UV2 ≥ UV3). | HMI trace |
+| HR 38 | GridVoltLimit3High | grid OV level 3 trip point | Level-3 over-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.1 V; writes 2301-2999 on the 12000XP and 6000XP, up to 3200 on the 18kPV with OV1 ≤ OV2 ≤ OV3. | HMI trace |
+| HR 39 | GridVoltLimit3LowTime | grid UV level 3 trip time | How long the grid must stay below the level-3 under-voltage point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace)). | HMI trace |
+| HR 40 | GridVoltLimit3HighTime | grid OV level 3 trip time | How long the grid must stay above the level-3 over-voltage point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace)). | HMI trace |
+| HR 41 | GridVoltMovAvgHigh | sliding-average OV point | Over-voltage trip point (0.1 V) on a sliding average of the grid voltage, by the Modbus PDF (the averaging is not traced). 18kPV only: writes 2301-3200, default 2600; the 12000XP and 6000XP serve constant 0. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 42 | GridFreqLimit1Low | grid UF level 1 trip point | Level-1 under-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.01 Hz; writes 4501-5999 on the 12000XP and 6000XP, 4500-5999 on the 18kPV with UF1 ≥ UF2 ≥ UF3. On the 12000XP a real unit runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency settings show no effect. | HMI trace |
+| HR 43 | GridFreqLimit1High | grid OF level 1 trip point | Level-1 over-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.01 Hz; writes 5001-6499 on the 12000XP and 6000XP, up to 6700 on the 18kPV with OF1 ≤ OF2 ≤ OF3. On the 12000XP a real unit runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency settings show no effect. | HMI trace |
+| HR 44 | GridFreqLimit1LowTime | grid UF level 1 trip time | How long the grid must stay below the level-1 under-frequency point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace)). | HMI trace |
+| HR 45 | GridFreqLimit1HighTime | grid OF level 1 trip time | How long the grid must stay above the level-1 over-frequency point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace)). | HMI trace |
+| HR 46 | GridFreqLimit2Low | grid UF level 2 trip point | Level-2 under-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.01 Hz; writes 4501-5999 on the 12000XP and 6000XP, 4500-5999 on the 18kPV with UF1 ≥ UF2 ≥ UF3. On the 12000XP a real unit runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency settings show no effect. | HMI trace |
+| HR 47 | GridFreqLimit2High | grid OF level 2 trip point | Level-2 over-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.01 Hz; writes 5001-6499 on the 12000XP and 6000XP, up to 6700 on the 18kPV with OF1 ≤ OF2 ≤ OF3. On the 12000XP a real unit runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency settings show no effect. | HMI trace |
+| HR 48 | GridFreqLimit2LowTime | grid UF level 2 trip time | How long the grid must stay below the level-2 under-frequency point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace)). | HMI trace |
+| HR 49 | GridFreqLimit2HighTime | grid OF level 2 trip time | How long the grid must stay above the level-2 over-frequency point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace)). | HMI trace |
+| HR 50 | GridFreqLimit3Low | grid UF level 3 trip point | Level-3 under-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.01 Hz; writes 4501-5999 on the 12000XP and 6000XP, 4500-5999 on the 18kPV with UF1 ≥ UF2 ≥ UF3. On the 12000XP a real unit runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency settings show no effect. | HMI trace |
+| HR 51 | GridFreqLimit3High | grid OF level 3 trip point | Level-3 over-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.01 Hz; writes 5001-6499 on the 12000XP and 6000XP, up to 6700 on the 18kPV with OF1 ≤ OF2 ≤ OF3. On the 12000XP a real unit runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency settings show no effect. | HMI trace |
+| HR 52 | GridFreqLimit3LowTime | grid UF level 3 trip time | How long the grid must stay below the level-3 under-frequency point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace)). | HMI trace |
+| HR 53 | GridFreqLimit3HighTime | grid OF level 3 trip time | How long the grid must stay above the level-3 over-frequency point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace)). | HMI trace |
+| HR 54 | MaxQPercentForQV | Q(V) max reactive power | Largest reactive power (%) the Q(V) curve may command, by the Modbus PDF. Writes 0-80, default 30. 18kPV only; the 12000XP and 6000XP serve constant 0. How the 18kPV uses it is not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 55 | V1L | Q(V) curve undervoltage 1 | Q(V) curve under-voltage point 1, 0.1 V, by the Modbus PDF. Any word accepted. 18kPV only; the 12000XP and 6000XP serve constant 0. How the 18kPV uses it is not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 56 | V2L | Q(V) curve undervoltage 2 | Q(V) curve under-voltage point 2, 0.1 V. Writes 0-2299, default 1920. 18kPV only; the 12000XP and 6000XP serve constant 0. How the 18kPV uses it is not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 57 | V1H | Q(V) curve overvoltage 1 | Q(V) curve over-voltage point 1, 0.1 V. Writes 0-3200, default 2520. 18kPV only; the 12000XP and 6000XP serve constant 0. How the 18kPV uses it is not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 58 | V2H | Q(V) curve overvoltage 2 | Q(V) curve over-voltage point 2, 0.1 V. Writes 2301-3200, default 2600. 18kPV only; the 12000XP and 6000XP serve constant 0. How the 18kPV uses it is not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 59 | ReactivePowerCMDType | reactive-power command mode | Selects how reactive power is commanded: 0 unity PF, 1 fixed PF, 2 default PF curve, 3 custom PF curve, 4/5 capacitive/inductive reactive %, 6 Q(V) curve, 7 Q(V) dynamic (Modbus PDF meanings; no screen renders them). The 12000XP and 6000XP accept 0-6 (the 12000XP resets a stored 7 to 0); the 18kPV accepts 0-7. Default 0. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 60 | ActivePowerPercentCMD | active-power limit | Cap on the inverter's active output power, in whole % of rated (0-100, default 100; a stored value above 100 loads as 100 on the 12000XP). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 61 | ReactivePowerPercentCMD | reactive-power setpoint | Reactive-power setpoint in whole % (Lux: of nameplate apparent power). Writes: 12000XP and 6000XP 0-60 (12000XP default 0), 18kPV 0-80. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 62 | PFCMD | power-factor setpoint | Power-factor setpoint at 0.001: 750-1000 one way, 1750-2000 the other (the Modbus PDF says under- / over-excited). The 12000XP and 6000XP accept both bands; the 18kPV took 750-1000 with its defaults loaded. Default 1000 (PF 1.000). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
-- **25-28** GridVolt/FreqConnLow/High — allowed grid connection V/F range.
-- **29-41** GridVoltLimit1/2/3 Low/High + times, GridVoltMovAvgHigh — over/under-
-  voltage protection points & times (levels 1-3).
-- **42-53** GridFreqLimit1/2/3 Low/High + times — over/under-frequency protection.
-- **54-58** MaxQPercentForQV, V1L/V2L/V1H/V2H — Q(V) curve points.
-- **59** ReactivePowerCMDType (0-7), **60** ActivePowerPercentCMD (%),
-  **61** ReactivePowerPercentCMD (%), **62** PFCMD (0.001).
+## Behavior
 
-Units/ranges "according to grid regulation"; see spec pages 15-17 for each.
+- **Only the 18kPV shows and uses this block.** The 12000XP and 6000XP store the values and serve them back, but nothing was found to act on
+  them (not proven for HR 46, 47, 50 and 51 on the 6000XP). A real 12000XP runs on a 60 Hz grid while holding 50 Hz limits, so don't
+  publish them there as enforced limits.
+- **What the registers are** (level 1, 2 and 3 are stages of the same protection):
 
-## Side-effects of writing
+  | registers | meaning | unit |
+  |---|---|---|
+  | HR 25-28 | voltage and frequency window for connecting to the grid | 0.1 V, 0.01 Hz |
+  | HR 29-30, 33-34, 37-38 | under/over-voltage trip points, levels 1-3 | 0.1 V |
+  | HR 42-43, 46-47, 50-51 | under/over-frequency trip points, levels 1-3 | 0.01 Hz |
+  | HR 31-32, 35-36, 39-40, 44-45, 48-49, 52-53 | the trip time of each of those points | 0.01 s on the 18kPV |
+  | HR 41 | over-voltage point on a sliding average | 0.1 V |
+  | HR 54-58 | Q(V) curve points | %, 0.1 V |
+  | HR 59-62 | reactive-power mode, active-power %, reactive-power %, power factor | enum, %, %, 0.001 |
 
-**Grid-protection & reactive-power configuration for the DSP.** These define the
-protection curves the real-time power FSM enforces, so they are persisted to
-config flash and pushed to the DSP in the config snapshot over USART3
-([`docs/08`](../../08-arm-dsp-config-protocol.md)/[`docs/10`](../../10-dsp-config-field-map.md)).
-The ARM stores/forwards them; the DSP acts on them. Related reactive-curve
-lock-in/out params are HR 92-97 (index-only). **Open:** per-field offsets in the
-DSP config block (the field-level map in [`docs/10`](../../10-dsp-config-field-map.md)
-is still being completed).
+- **Trip times are 0.01 s, proven on the 18kPV only** ([trace](#18kpv-trip-time-unit-firmware-trace)). The Modbus PDF's "main period" is never
+  defined, and on the 12000XP and 6000XP nothing uses the values, so there is no unit to measure.
+- **HR 41 and HR 54-58 are served only on the 18kPV.** The other two read 0.
+- **On the 18kPV the trip points of one kind bound each other** (UV1 ≥ UV2 ≥ UV3, OV1 ≤ OV2 ≤ OV3, the same for frequency), so the write order
+  matters: see [write-order.md](write-order.md).
+- **Related:** HR 92-97 are the reactive curve's lock-in/out points.
 
-> **Correction (ceaa-07xx trace):** six registers in this block have **no RAM
-> behind them** on the 07 image and serve constant 0: **HR 41**
-> (GridVoltMovAvgHigh) and **HR 54-58** (MaxQPercentForQV, V1L, V2L, V1H, V2H —
-> the Q(V) curve points). The writer has no case for them either. Everything else
-> (HR 25-40, 42-53, 59-62) is real RAM in the block `0x2000cd5c..0x2000cd9f`.
+## 12000XP
 
-## Provenance & confidence
+> Firmware: `ceaa-07xx`.
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 25 | GridVoltConnLow | V | 0.1 | 1 | no | n/a (unused) | — |
+| HR 26 | GridVoltConnHigh | V | 0.1 | 1 | no | n/a (unused) | — |
+| HR 27 | GridFreqConnLow | Hz | 0.01 | 2 | no | n/a (unused) | — |
+| HR 28 | GridFreqConnHigh | Hz | 0.01 | 2 | no | n/a (unused) | — |
+| HR 29 | GridVoltLimit1Low | V | 0.1 | 1 | no | n/a (unused) | — |
+| HR 30 | GridVoltLimit1High | V | 0.1 | 1 | no | n/a (unused) | — |
+| HR 31 | GridVoltLimit1LowTime | — | — | — | no | n/a (unused) | — |
+| HR 32 | GridVoltLimit1HighTime | — | — | — | no | n/a (unused) | — |
+| HR 33 | GridVoltLimit2Low | V | 0.1 | 1 | no | n/a (unused) | — |
+| HR 34 | GridVoltLimit2High | V | 0.1 | 1 | no | n/a (unused) | — |
+| HR 35 | GridVoltLimit2LowTime | — | — | — | no | n/a (unused) | — |
+| HR 36 | GridVoltLimit2HighTime | — | — | — | no | n/a (unused) | — |
+| HR 37 | GridVoltLimit3Low | V | 0.1 | 1 | no | n/a (unused) | — |
+| HR 38 | GridVoltLimit3High | V | 0.1 | 1 | no | n/a (unused) | — |
+| HR 39 | GridVoltLimit3LowTime | — | — | — | no | n/a (unused) | — |
+| HR 40 | GridVoltLimit3HighTime | — | — | — | no | n/a (unused) | — |
+| HR 41 | GridVoltMovAvgHigh | — | — | — | no | n/a (not served) | — |
+| HR 42 | GridFreqLimit1Low | Hz | 0.01 | 2 | no | n/a (unused) | — |
+| HR 43 | GridFreqLimit1High | Hz | 0.01 | 2 | no | n/a (unused) | — |
+| HR 44 | GridFreqLimit1LowTime | — | — | — | no | n/a (unused) | — |
+| HR 45 | GridFreqLimit1HighTime | — | — | — | no | n/a (unused) | — |
+| HR 46 | GridFreqLimit2Low | Hz | 0.01 | 2 | no | n/a (unused) | — |
+| HR 47 | GridFreqLimit2High | Hz | 0.01 | 2 | no | n/a (unused) | — |
+| HR 48 | GridFreqLimit2LowTime | — | — | — | no | n/a (unused) | — |
+| HR 49 | GridFreqLimit2HighTime | — | — | — | no | n/a (unused) | — |
+| HR 50 | GridFreqLimit3Low | Hz | 0.01 | 2 | no | n/a (unused) | — |
+| HR 51 | GridFreqLimit3High | Hz | 0.01 | 2 | no | n/a (unused) | — |
+| HR 52 | GridFreqLimit3LowTime | — | — | — | no | n/a (unused) | — |
+| HR 53 | GridFreqLimit3HighTime | — | — | — | no | n/a (unused) | — |
+| HR 54 | MaxQPercentForQV | — | — | — | no | n/a (not served) | — |
+| HR 55 | V1L | — | — | — | no | n/a (not served) | — |
+| HR 56 | V2L | — | — | — | no | n/a (not served) | — |
+| HR 57 | V1H | — | — | — | no | n/a (not served) | — |
+| HR 58 | V2H | — | — | — | no | n/a (not served) | — |
+| HR 59 | ReactivePowerCMDType | enum | — | — | no | n/a (unused) | — |
+| HR 60 | ActivePowerPercentCMD | % | 1 | 0 | no | n/a (unused) | — |
+| HR 61 | ReactivePowerPercentCMD | % | 1 | 0 | no | n/a (unused) | — |
+| HR 62 | PFCMD | — (PF) | 0.001 | 3 | no | n/a (unused) | — |
 
-None of these registers is on the factory 12000XP HMI: no Settings or Data field,
-no label string, and no HMI function reads the RAM. Nor are they in the 12000XP manual:
-the LCD §14 and Monitor Center §16 (pp.65-72) have no grid-protection,
-connect-range, Q(V) or PF setting. The only related 12000XP manual text is the fault list's
-"AC voltage out of range" / "AC frequency out of range" (p.75), which is a
-consequence of these limits, not their definition. So **nothing here is traced**.
-Name and unit come from the Modbus PDF (p.15-17). Where the factory writer's bounds or
-defaults only make sense at the Modbus PDF scale, scale/range is rated *medium*
-(firmware + Modbus PDF). The 18kPV is different: its LCD shows the trip table and
-the 18kPV manual pictures it (see [18kPV](#18kpv)).
+### Where each register lives
 
-### Summary (for downstream register maps)
+Each register is its own field, served raw. Set B is the default set of a bare boot and of the [real unit](#real-unit-capture-12000xp). Set A
+loads when the low 5 bits of HR 0 are 8 ([defaults](#trace-evidence-12000xp)).
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 25 | GridVoltConnLow | grid-connect voltage range, low | V | 0.1 | 1 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was high (Monitor Center Overview p.22, p.40 "Grid Volt Connect Low(V)"; was medium: firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent)) | no | high (Monitor Center Overview p.22, p.40 "Grid Volt Connect Low(V)"; was medium: firmware trace + Modbus PDF: `0x20008946`, writes 0-2299 with the defaults loaded; no LCD field, 18kPV manual silent; Lux LXP-LB-US 12K manual p.45 Rule 21 enter service `Applicable voltage low` 91.7 %Vnom (fixed), the same connect-window low limit; Lux states it in %Vnom, the firmware in 0.1 V (91.7 % of 240 V = 220.1 V, inside the accepted range); the emulated 1920 default is a 50 Hz profile, not a contradiction) | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-15 moves (tools/dsppush6k.py, HR 21 b1 control); ccaa-xx12xx; was high (Monitor Center Overview p.22, p.40 "Grid Volt Connect Low(V)"; was medium: firmware bounds + Modbus PDF: writes accept 0-229.9 V (0.1 V), below the 230 V nominal, as a connect low limit (`tools/write6k.py`); served from u16 `0x200068e8` raw; 6000XP manual silent)) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 26 | GridVoltConnHigh | grid-connect voltage range, high | V | 0.1 | 1 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was high (Monitor Center Overview p.22, p.40 "Grid Volt Connect High(V)"; was medium: firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent)) | no | high (Monitor Center Overview p.22, p.40 "Grid Volt Connect High(V)"; was medium: firmware trace + Modbus PDF: `0x20008944`, writes 2301-3200 with the defaults loaded; no LCD field, 18kPV manual silent; Lux LXP-LB-US 12K manual p.45 Rule 21 enter service `Applicable voltage high` 105 %Vnom, adjustable 105-106 %Vnom, the same connect-window high limit; Lux states it in %Vnom, the firmware in 0.1 V (252.0-254.4 V at 240 V, inside the accepted range); the emulated 2600 default is a 50 Hz profile, not a contradiction) | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-15 moves (tools/dsppush6k.py, HR 21 b1 control); ccaa-xx12xx; was high (Monitor Center Overview p.22, p.40 "Grid Volt Connect High(V)"; was medium: firmware bounds + Modbus PDF: writes accept 230.1-299.9 V (0.1 V), above the nominal, as a connect high limit (`tools/write6k.py`); served from u16 `0x200068e6` raw; 6000XP manual silent)) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 27 | GridFreqConnLow | grid-connect frequency range, low | Hz | 0.01 | 2 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was high (Monitor Center Overview p.22, p.41 "Grid Freq Connect Low(Hz)"; was medium: firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent)) | no | high (Monitor Center Overview p.22, p.41 "Grid Freq Connect Low(Hz)"; was medium: firmware trace + Modbus PDF: `0x2000894a`, writes 4500-5999 with the defaults loaded; no LCD field, 18kPV manual silent; Lux LXP-LB-US 12K manual p.45 Rule 21 enter service `Applicable frequency low` in Hz, default 59.5, adjustable 59.0-59.9, inside the accepted range; EG4's 20xx V0C loads 59.50 and Lux V0B 59.00 in one profile, docs/54 §8b; the emulated 4750 default is a 50 Hz profile, not a contradiction) | no | n/a (unused: ARM readers only defaults, block filler, getter, writer; pushed in DSP blocks 8/10, which the CCAA-xxxx12 DSP config parser discards (receive-side proof, see 6000XP DSP trace); ccaa-xx12xx; was high (Monitor Center Overview p.22, p.41 "Grid Freq Connect Low(Hz)"; was medium: firmware bounds + Modbus PDF: writes accept 45.01-59.99 Hz (0.01 Hz), a connect low limit (`tools/write6k.py`); served from u16 `0x200068ec` raw; 6000XP manual silent)) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 28 | GridFreqConnHigh | grid-connect frequency range, high | Hz | 0.01 | 2 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was high (Monitor Center Overview p.22, p.40 "Grid Freq Connect High(Hz)"; was medium: firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent)) | no | high (Monitor Center Overview p.22, p.40 "Grid Freq Connect High(Hz)"; was medium: firmware trace + Modbus PDF: `0x20008948`, writes 5001-6700 with the defaults loaded; no LCD field, 18kPV manual silent; Lux LXP-LB-US 12K manual p.45 Rule 21 enter service `Applicable frequency high` in Hz, default 60.1, adjustable 60.1-61.0, inside the accepted range; EG4's 20xx V0C loads 60.10 and Lux V0B 61.00 in one profile, docs/54 §8b; the emulated 5150 default is a 50 Hz profile, not a contradiction) | no | n/a (unused: ARM readers only defaults, block filler, getter, writer; pushed in DSP blocks 8/10, which the CCAA-xxxx12 DSP config parser discards (receive-side proof, see 6000XP DSP trace); ccaa-xx12xx; was high (Monitor Center Overview p.22, p.40 "Grid Freq Connect High(Hz)"; was medium: firmware bounds + Modbus PDF: writes accept 50.01-64.99 Hz (0.01 Hz), a connect high limit (`tools/write6k.py`); served from u16 `0x200068ea` raw; 6000XP manual silent)) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 29 | GridVoltLimit1Low | grid UV level 1 trip point | V | 0.1 | 1 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent)) | yes | very high (LCD Advanced › grid table `LV1` threshold, 0.1 V, s16 3.1 + 18kPV manual p.50 Advanced figure `LV1` with unit `V` + Modbus PDF) | no | n/a (unused: ARM readers only defaults, block filler, getter, writer; pushed in DSP blocks 8/10, which the CCAA-xxxx12 DSP config parser discards (receive-side proof, see 6000XP DSP trace); ccaa-xx12xx; was medium (firmware bounds + Modbus PDF: writes accept 0-229.9 V (0.1 V), an under-voltage trip point (`tools/write6k.py`); served from u16 `0x200068bc` raw; 6000XP manual silent)) | HMI trace | — | — | — |
-| HR 30 | GridVoltLimit1High | grid OV level 1 trip point | V | 0.1 | 1 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent)) | yes | very high (LCD Advanced › grid table `HV1` threshold, 0.1 V, s16 3.1 + 18kPV manual p.50 Advanced figure `HV1` with unit `V` + Modbus PDF) | no | n/a (unused: ARM readers only defaults, block filler, getter, writer; pushed in DSP blocks 8/10, which the CCAA-xxxx12 DSP config parser discards (receive-side proof, see 6000XP DSP trace); ccaa-xx12xx; was medium (firmware bounds + Modbus PDF: writes accept 230.1-299.9 V (0.1 V), an over-voltage trip point (`tools/write6k.py`); served from u16 `0x200068b6` raw; 6000XP manual silent)) | HMI trace | — | — | — |
-| HR 31 | GridVoltLimit1LowTime | grid UV level 1 trip time | main period (Modbus PDF); 18kPV: s at 0.01 | 1 | 0 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was low (Modbus PDF only: "main period" unit unproven; no HMI field)) | yes | very high (LCD Advanced › grid table `LV1` time, u16 3.2 `S` = **0.01 s** + 18kPV manual p.50 Advanced figure `LV1` time box with unit `S` + Modbus PDF meaning; the Modbus PDF's "main period" unit is superseded on 18kPV by the rendering, see 18kPV) | no | n/a (unused: ARM readers only defaults, block filler, getter, writer; pushed in DSP blocks 8/10, which the CCAA-xxxx12 DSP config parser discards (receive-side proof, see 6000XP DSP trace); ccaa-xx12xx; was low (Modbus PDF only: served from u16 `0x200068c8` raw; 6000XP manual silent; writes (`tools/write6k.py`): any word)) | HMI trace | — | — | — |
-| HR 32 | GridVoltLimit1HighTime | grid OV level 1 trip time | main period (Modbus PDF); 18kPV: s at 0.01 | 1 | 0 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was low (Modbus PDF only: "main period" unit unproven; no HMI field)) | yes | very high (LCD Advanced › grid table `HV1` time, u16 3.2 `S` = **0.01 s** + 18kPV manual p.50 Advanced figure `HV1` time box with unit `S` + Modbus PDF meaning; the Modbus PDF's "main period" unit is superseded on 18kPV by the rendering, see 18kPV) | no | n/a (unused: ARM readers only defaults, block filler, getter, writer; pushed in DSP blocks 8/10, which the CCAA-xxxx12 DSP config parser discards (receive-side proof, see 6000XP DSP trace); ccaa-xx12xx; was low (Modbus PDF only: served from u16 `0x200068c2` raw; 6000XP manual silent; writes (`tools/write6k.py`): any word)) | HMI trace | — | — | — |
-| HR 33 | GridVoltLimit2Low | grid UV level 2 trip point | V | 0.1 | 1 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent)) | yes | very high (LCD Advanced › grid table `LV2` threshold, 0.1 V, s16 3.1 + 18kPV manual p.50 Advanced figure `LV2` with unit `V` + Modbus PDF) | no | n/a (unused: ARM readers only defaults, block filler, getter, writer; pushed in DSP blocks 8/10, which the CCAA-xxxx12 DSP config parser discards (receive-side proof, see 6000XP DSP trace); ccaa-xx12xx; was medium (firmware bounds + Modbus PDF: writes accept 0-229.9 V (0.1 V), an under-voltage trip point (`tools/write6k.py`); served from u16 `0x200068be` raw; 6000XP manual silent)) | HMI trace | — | — | — |
-| HR 34 | GridVoltLimit2High | grid OV level 2 trip point | V | 0.1 | 1 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent)) | yes | very high (LCD Advanced › grid table `HV2` threshold, 0.1 V, s16 3.1 + 18kPV manual p.50 Advanced figure `HV2` with unit `V` + Modbus PDF) | no | n/a (unused: ARM readers only defaults, block filler, getter, writer; pushed in DSP blocks 8/10, which the CCAA-xxxx12 DSP config parser discards (receive-side proof, see 6000XP DSP trace); ccaa-xx12xx; was medium (firmware bounds + Modbus PDF: writes accept 230.1-299.9 V (0.1 V), an over-voltage trip point (`tools/write6k.py`); served from u16 `0x200068b8` raw; 6000XP manual silent)) | HMI trace | — | — | — |
-| HR 35 | GridVoltLimit2LowTime | grid UV level 2 trip time | main period (Modbus PDF); 18kPV: s at 0.01 | 1 | 0 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was low (Modbus PDF only: "main period" unit unproven; no HMI field)) | yes | very high (LCD Advanced › grid table `LV2` time, u16 3.2 `S` = **0.01 s** + 18kPV manual p.50 Advanced figure `LV2` time box with unit `S` + Modbus PDF meaning; the Modbus PDF's "main period" unit is superseded on 18kPV by the rendering, see 18kPV) | no | n/a (unused: ARM readers only defaults, block filler, getter, writer; pushed in DSP blocks 8/10, which the CCAA-xxxx12 DSP config parser discards (receive-side proof, see 6000XP DSP trace); ccaa-xx12xx; was low (Modbus PDF only: served from u16 `0x200068ca` raw; 6000XP manual silent; writes (`tools/write6k.py`): any word)) | HMI trace | — | — | — |
-| HR 36 | GridVoltLimit2HighTime | grid OV level 2 trip time | main period (Modbus PDF); 18kPV: s at 0.01 | 1 | 0 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was low (Modbus PDF only: "main period" unit unproven; no HMI field)) | yes | very high (LCD Advanced › grid table `HV2` time, u16 3.2 `S` = **0.01 s** + 18kPV manual p.50 Advanced figure `HV2` time box with unit `S` + Modbus PDF meaning; the Modbus PDF's "main period" unit is superseded on 18kPV by the rendering, see 18kPV) | no | n/a (unused: ARM readers only defaults, block filler, getter, writer; pushed in DSP blocks 8/10, which the CCAA-xxxx12 DSP config parser discards (receive-side proof, see 6000XP DSP trace); ccaa-xx12xx; was low (Modbus PDF only: served from u16 `0x200068c4` raw; 6000XP manual silent; writes (`tools/write6k.py`): any word)) | HMI trace | — | — | — |
-| HR 37 | GridVoltLimit3Low | grid UV level 3 trip point | V | 0.1 | 1 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent)) | yes | very high (LCD Advanced › grid table `LV3` threshold, 0.1 V, s16 3.1 + 18kPV manual p.50 Advanced figure `LV3` with unit `V` + Modbus PDF) | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-15 moves (tools/dsppush6k.py, HR 21 b1 control); ccaa-xx12xx; was medium (firmware bounds + Modbus PDF: writes accept 0-229.9 V (0.1 V), an under-voltage trip point (`tools/write6k.py`); served from u16 `0x200068c0` raw; 6000XP manual silent)) | HMI trace | — | — | — |
-| HR 38 | GridVoltLimit3High | grid OV level 3 trip point | V | 0.1 | 1 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent)) | yes | very high (LCD Advanced › grid table `HV3` threshold, 0.1 V, s16 3.1 + 18kPV manual p.50 Advanced figure `HV3` with unit `V` + Modbus PDF) | no | n/a (unused: ARM readers only defaults, block filler, getter, writer; pushed in DSP blocks 8/10, which the CCAA-xxxx12 DSP config parser discards (receive-side proof, see 6000XP DSP trace); ccaa-xx12xx; was medium (firmware bounds + Modbus PDF: writes accept 230.1-299.9 V (0.1 V), an over-voltage trip point (`tools/write6k.py`); served from u16 `0x200068ba` raw; 6000XP manual silent)) | HMI trace | — | — | — |
-| HR 39 | GridVoltLimit3LowTime | grid UV level 3 trip time | main period (Modbus PDF); 18kPV: s at 0.01 | 1 | 0 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was low (Modbus PDF only: "main period" unit unproven; no HMI field)) | yes | very high (LCD Advanced › grid table `LV3` time, u16 3.2 `S` = **0.01 s** + 18kPV manual p.50 Advanced figure `LV3` time box with unit `S` + Modbus PDF meaning; the Modbus PDF's "main period" unit is superseded on 18kPV by the rendering, see 18kPV) | no | n/a (unused: ARM readers only defaults, block filler, getter, writer; pushed in DSP blocks 8/10, which the CCAA-xxxx12 DSP config parser discards (receive-side proof, see 6000XP DSP trace); ccaa-xx12xx; was low (Modbus PDF only: served from u16 `0x200068cc` raw; 6000XP manual silent; writes (`tools/write6k.py`): any word)) | HMI trace | — | — | — |
-| HR 40 | GridVoltLimit3HighTime | grid OV level 3 trip time | main period (Modbus PDF); 18kPV: s at 0.01 | 1 | 0 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was low (Modbus PDF only: "main period" unit unproven; no HMI field)) | yes | very high (LCD Advanced › grid table `HV3` time, u16 3.2 `S` = **0.01 s** + 18kPV manual p.50 Advanced figure `HV3` time box with unit `S` + Modbus PDF meaning; the Modbus PDF's "main period" unit is superseded on 18kPV by the rendering, see 18kPV) | no | n/a (unused: ARM readers only defaults, block filler, getter, writer; pushed in DSP blocks 8/10, which the CCAA-xxxx12 DSP config parser discards (receive-side proof, see 6000XP DSP trace); ccaa-xx12xx; was low (Modbus PDF only: served from u16 `0x200068c6` raw; 6000XP manual silent; writes (`tools/write6k.py`): any word)) | HMI trace | — | — | — |
-| HR 41 | GridVoltMovAvgHigh | sliding-average OV point | V | 0.1 | 1 | no | n/a (not served: constant 0; Modbus PDF only) | no | high (Monitor Center: 18kPV manual v2.4.2 p.50 web setting `Grid Volt Mov Avg High(V)` (Installer Settings, a Monitor Center chapter); was medium: firmware trace + Modbus PDF: `0x20008942`, writes 2301-3200 with the defaults loaded; no LCD field, 18kPV manual silent) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 42 | GridFreqLimit1Low | grid UF level 1 trip point | Hz | 0.01 | 2 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent)) | yes | very high (LCD Advanced › grid table `LF1` threshold, 0.01 Hz, s16 2.2 + 18kPV manual p.50 Advanced figure `LF1` with unit `Hz` + Modbus PDF) | no | n/a (unused: ARM readers only defaults, block filler, getter, writer; pushed in DSP blocks 8/10, which the CCAA-xxxx12 DSP config parser discards (receive-side proof, see 6000XP DSP trace); ccaa-xx12xx; was medium (firmware bounds + Modbus PDF: writes accept 45.01-59.99 Hz (0.01 Hz), an under-frequency trip point (`tools/write6k.py`); served from u16 `0x200068d4` raw; 6000XP manual silent)) | HMI trace | — | — | — |
-| HR 43 | GridFreqLimit1High | grid OF level 1 trip point | Hz | 0.01 | 2 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent)) | yes | very high (LCD Advanced › grid table `HF1` threshold, 0.01 Hz, s16 2.2 + 18kPV manual p.50 Advanced figure `HF1` with unit `Hz` + Modbus PDF) | no | n/a (unused: ARM readers only defaults, block filler, getter, writer; pushed in DSP blocks 8/10, which the CCAA-xxxx12 DSP config parser discards (receive-side proof, see 6000XP DSP trace); ccaa-xx12xx; was medium (firmware bounds + Modbus PDF: writes accept 50.01-64.99 Hz (0.01 Hz), an over-frequency trip point (`tools/write6k.py`); served from u16 `0x200068ce` raw; 6000XP manual silent)) | HMI trace | — | — | — |
-| HR 44 | GridFreqLimit1LowTime | grid UF level 1 trip time | main period (Modbus PDF); 18kPV: s at 0.01 | 1 | 0 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was low (Modbus PDF only: "main period" unit unproven; no HMI field)) | yes | very high (LCD Advanced › grid table `LF1` time, u16 3.2 `S` = **0.01 s** + 18kPV manual p.50 Advanced figure `LF1` time box with unit `S` + Modbus PDF meaning; the Modbus PDF's "main period" unit is superseded on 18kPV by the rendering, see 18kPV) | no | n/a (unused: ARM readers only defaults, block filler, getter, writer; pushed in DSP blocks 8/10, which the CCAA-xxxx12 DSP config parser discards (receive-side proof, see 6000XP DSP trace); ccaa-xx12xx; was low (Modbus PDF only: served from u16 `0x200068e0` raw; 6000XP manual silent; writes (`tools/write6k.py`): any word)) | HMI trace | — | — | — |
-| HR 45 | GridFreqLimit1HighTime | grid OF level 1 trip time | main period (Modbus PDF); 18kPV: s at 0.01 | 1 | 0 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was low (Modbus PDF only: "main period" unit unproven; no HMI field)) | yes | very high (LCD Advanced › grid table `HF1` time, u16 3.2 `S` = **0.01 s** + 18kPV manual p.50 Advanced figure `HF1` time box with unit `S` + Modbus PDF meaning; the Modbus PDF's "main period" unit is superseded on 18kPV by the rendering, see 18kPV) | no | n/a (unused: ARM readers only defaults, block filler, getter, writer; pushed in DSP blocks 8/10, which the CCAA-xxxx12 DSP config parser discards (receive-side proof, see 6000XP DSP trace); ccaa-xx12xx; was low (Modbus PDF only: served from u16 `0x200068da` raw; 6000XP manual silent; writes (`tools/write6k.py`): any word)) | HMI trace | — | — | — |
-| HR 46 | GridFreqLimit2Low | grid UF level 2 trip point | Hz | 0.01 | 2 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent)) | yes | very high (LCD Advanced › grid table `LF2` threshold, 0.01 Hz, s16 2.2 + 18kPV manual p.50 Advanced figure `LF2` with unit `Hz` + Modbus PDF) | no | medium (firmware bounds + Modbus PDF: writes accept 45.01-59.99 Hz (0.01 Hz), an under-frequency trip point (`tools/write6k.py`); served from u16 `0x200068d6` raw; 6000XP manual silent) | HMI trace | — | — | — |
-| HR 47 | GridFreqLimit2High | grid OF level 2 trip point | Hz | 0.01 | 2 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent)) | yes | very high (LCD Advanced › grid table `HF2` threshold, 0.01 Hz, s16 2.2 + 18kPV manual p.50 Advanced figure `HF2` with unit `Hz` + Modbus PDF) | no | medium (firmware bounds + Modbus PDF: writes accept 50.01-64.99 Hz (0.01 Hz), an over-frequency trip point (`tools/write6k.py`); served from u16 `0x200068d0` raw; 6000XP manual silent) | HMI trace | — | — | — |
-| HR 48 | GridFreqLimit2LowTime | grid UF level 2 trip time | main period (Modbus PDF); 18kPV: s at 0.01 | 1 | 0 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was low (Modbus PDF only: "main period" unit unproven; no HMI field)) | yes | very high (LCD Advanced › grid table `LF2` time, u16 3.2 `S` = **0.01 s** + 18kPV manual p.50 Advanced figure `LF2` time box with unit `S` + Modbus PDF meaning; the Modbus PDF's "main period" unit is superseded on 18kPV by the rendering, see 18kPV) | no | n/a (unused: ARM readers only defaults, block filler, getter, writer; pushed in DSP blocks 8/10, which the CCAA-xxxx12 DSP config parser discards (receive-side proof, see 6000XP DSP trace); ccaa-xx12xx; was low (Modbus PDF only: served from u16 `0x200068e2` raw; 6000XP manual silent; writes (`tools/write6k.py`): any word)) | HMI trace | — | — | — |
-| HR 49 | GridFreqLimit2HighTime | grid OF level 2 trip time | main period (Modbus PDF); 18kPV: s at 0.01 | 1 | 0 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was low (Modbus PDF only: "main period" unit unproven; no HMI field)) | yes | very high (LCD Advanced › grid table `HF2` time, u16 3.2 `S` = **0.01 s** + 18kPV manual p.50 Advanced figure `HF2` time box with unit `S` + Modbus PDF meaning; the Modbus PDF's "main period" unit is superseded on 18kPV by the rendering, see 18kPV) | no | n/a (unused: ARM readers only defaults, block filler, getter, writer; pushed in DSP blocks 8/10, which the CCAA-xxxx12 DSP config parser discards (receive-side proof, see 6000XP DSP trace); ccaa-xx12xx; was low (Modbus PDF only: served from u16 `0x200068dc` raw; 6000XP manual silent; writes (`tools/write6k.py`): any word)) | HMI trace | — | — | — |
-| HR 50 | GridFreqLimit3Low | grid UF level 3 trip point | Hz | 0.01 | 2 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent)) | yes | very high (LCD Advanced › grid table `LF3` threshold, 0.01 Hz, s16 2.2 + 18kPV manual p.50 Advanced figure `LF3` with unit `Hz` + Modbus PDF) | no | medium (firmware bounds + Modbus PDF: writes accept 45.01-59.99 Hz (0.01 Hz), an under-frequency trip point (`tools/write6k.py`); served from u16 `0x200068d8` raw; 6000XP manual silent) | HMI trace | — | — | — |
-| HR 51 | GridFreqLimit3High | grid OF level 3 trip point | Hz | 0.01 | 2 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent)) | yes | very high (LCD Advanced › grid table `HF3` threshold, 0.01 Hz, s16 2.2 + 18kPV manual p.50 Advanced figure `HF3` with unit `Hz` + Modbus PDF) | no | medium (firmware bounds + Modbus PDF: writes accept 50.01-64.99 Hz (0.01 Hz), an over-frequency trip point (`tools/write6k.py`); served from u16 `0x200068d2` raw; 6000XP manual silent) | HMI trace | — | — | — |
-| HR 52 | GridFreqLimit3LowTime | grid UF level 3 trip time | main period (Modbus PDF); 18kPV: s at 0.01 | 1 | 0 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was low (Modbus PDF only: "main period" unit unproven; no HMI field)) | yes | very high (LCD Advanced › grid table `LF3` time, u16 3.2 `S` = **0.01 s** + 18kPV manual p.50 Advanced figure `LF3` time box with unit `S` + Modbus PDF meaning; the Modbus PDF's "main period" unit is superseded on 18kPV by the rendering, see 18kPV) | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-15 moves (tools/dsppush6k.py, HR 21 b1 control); ccaa-xx12xx; was low (Modbus PDF only: served from u16 `0x200068e4` raw; 6000XP manual silent; writes (`tools/write6k.py`): any word)) | HMI trace | — | — | — |
-| HR 53 | GridFreqLimit3HighTime | grid OF level 3 trip time | main period (Modbus PDF); 18kPV: s at 0.01 | 1 | 0 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was low (Modbus PDF only: "main period" unit unproven; no HMI field)) | yes | very high (LCD Advanced › grid table `HF3` time, u16 3.2 `S` = **0.01 s** + 18kPV manual p.50 Advanced figure `HF3` time box with unit `S` + Modbus PDF meaning; the Modbus PDF's "main period" unit is superseded on 18kPV by the rendering, see 18kPV) | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-15 moves (tools/dsppush6k.py, HR 21 b1 control); ccaa-xx12xx; was low (Modbus PDF only: served from u16 `0x200068de` raw; 6000XP manual silent; writes (`tools/write6k.py`): any word)) | HMI trace | — | — | — |
-| HR 54 | MaxQPercentForQV | Q(V) max reactive power | % | 1 | 0 | no | n/a (not served: constant 0; Modbus PDF only) | no | medium (firmware trace + Modbus PDF: `0x2000895c`, writes 0-80 with the defaults loaded; no LCD field, 18kPV manual silent) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 55 | V1L | Q(V) curve undervoltage 1 | V | 0.1 | 1 | no | n/a (not served: constant 0; Modbus PDF only) | no | medium (firmware trace + Modbus PDF: `0x20008952`, writes 0-65535 with the defaults loaded; no LCD field, 18kPV manual silent) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 56 | V2L | Q(V) curve undervoltage 2 | V | 0.1 | 1 | no | n/a (not served: constant 0; Modbus PDF only) | no | medium (firmware trace + Modbus PDF: `0x20008954`, writes 0-2299 with the defaults loaded; no LCD field, 18kPV manual silent) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 57 | V1H | Q(V) curve overvoltage 1 | V | 0.1 | 1 | no | n/a (not served: constant 0; Modbus PDF only) | no | medium (firmware trace + Modbus PDF: `0x20008956`, writes 0-3200 with the defaults loaded; no LCD field, 18kPV manual silent) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 58 | V2H | Q(V) curve overvoltage 2 | V | 0.1 | 1 | no | n/a (not served: constant 0; Modbus PDF only) | no | medium (firmware trace + Modbus PDF: `0x20008958`, writes 2301-3200 with the defaults loaded; no LCD field, 18kPV manual silent) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 59 | ReactivePowerCMDType | reactive-power command mode | enum | — | — | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was medium (0-6: firmware window + Modbus PDF; value 7 is listed by the Modbus PDF but refused by the factory, so unsupported on this image)) | no | high (Monitor Center: 18kPV manual v2.4.2 p.49 web setting `Reactive Power Type` (Installer Settings, a Monitor Center chapter); was medium: firmware trace + Modbus PDF: `0x20008905`, writes 0-7 with the defaults loaded; no LCD field, 18kPV manual silent) | no | n/a (unused: ARM readers only defaults, sanitizer, flash load, getter, writer and the block-8 staging/filler; block 8 `0x16`, which DSP `CCAA-xxxx12` drops (no block-8 case); ccaa-xx12xx; on ccaa-xx15xx + CCAA-xxxx15 the block is parsed into `0x9b08`, which nothing reads (parsed-but-never-read proof, accepted); was medium (firmware bounds + Modbus PDF: writes accept 0-6, a small mode enum (as on the 12000XP) (`tools/write6k.py`); served from byte `0x200068b3` raw; 6000XP manual silent)) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 60 | ActivePowerPercentCMD | active-power limit | % | 1 | 0 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was high (Monitor Center Overview p.22, p.41 "Active Power Percent(%)", the maximum output power; was medium: firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent)) | no | high (Monitor Center Overview p.22, p.41 "Active Power Percent(%)", with an 18kPV example (100 % = 12 kW output); was medium: firmware trace + Modbus PDF: `0x20008906`, writes 0-100 with the defaults loaded; no LCD field, 18kPV manual silent; Lux LXP-LB-US 12K manual p.50 Rule 21 active power limit mode `Maximum Active Power(%)`, default 100, 0-100: agrees on name, unit, range and default) | no | n/a (unused: ARM readers only defaults, sanitizer, flash load, getter, writer and the block-8 staging/filler; block 8 `0x18`, which DSP `CCAA-xxxx12` drops (no block-8 case); ccaa-xx12xx; on ccaa-xx15xx + CCAA-xxxx15 the block is parsed into `0x9b08`, which nothing reads (parsed-but-never-read proof, accepted); was high (Monitor Center Overview p.22, p.41 "Active Power Percent(%)"; was medium: firmware bounds + Modbus PDF: writes accept 0-100 % (`tools/write6k.py`); served from byte `0x200068ac` raw; 6000XP manual silent)) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 61 | ReactivePowerPercentCMD | reactive-power setpoint | % | 1 | 0 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent)) | no | high (Monitor Center: 18kPV manual v2.4.2 p.49 web setting `Reactive Power Percent (%)` (Installer Settings, a Monitor Center chapter); was medium: firmware trace + Modbus PDF: `0x20008907`, writes 0-80 with the defaults loaded; no LCD field, 18kPV manual silent; Lux LXP-LB-US 12K manual p.48 Rule 21 constant reactive power mode `Constant Reactive Power` as % of nameplate apparent power, default 44, 0-60: agrees on meaning and unit; Lux's 0-60 lies inside the firmware's 0-80; under-/over-excited is a separate choice in Lux) | no | n/a (unused: ARM readers only defaults, sanitizer, flash load, getter, writer and the block-8 staging/filler; block 8 `0x17`, which DSP `CCAA-xxxx12` drops (no block-8 case); ccaa-xx12xx; on ccaa-xx15xx + CCAA-xxxx15 the block is parsed into `0x9b08`, which nothing reads (parsed-but-never-read proof, accepted); was medium (firmware bounds + Modbus PDF: writes accept 0-60 % (`tools/write6k.py`); served from byte `0x200068ad` raw; 6000XP manual silent)) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 62 | PFCMD | power-factor setpoint | — (PF) | 0.001 | 3 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control); ceaa-07xx; was medium (firmware bounds + Modbus PDF; no HMI field, 12000XP manual silent)) | no | high (Monitor Center: 18kPV manual v2.4.2 p.49 web setting `PF CMD` (Installer Settings, a Monitor Center chapter); was medium: firmware trace + Modbus PDF: `0x2000894e`, writes 750-1000 with the defaults loaded; no LCD field, 18kPV manual silent; Lux LXP-LB-US 12K manual p.46 Rule 21 specified power factor `Constant Power Factor`, default 1, 0.8-1: agrees on meaning and default (1000 = 1.000); Lux's floor 0.8 vs the firmware's 0.750, noted; under-/over-excited is a separate choice in Lux) | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer and the block-8 filler; block 8 `0x1d`/`0x1e`, which DSP `CCAA-xxxx12` drops (no block-8 case); ccaa-xx12xx; CCAA-xxxx15's block-8 case stops at `0x1c`, so it never reads them (parsed-but-never-read proof, accepted); was medium (firmware bounds + Modbus PDF: writes accept 750-1000 and 1750-2000, a power factor of 0.750-1.000 either way (the second band read as the other sign, inferred) (`tools/write6k.py`); served from u16 `0x200068ee` raw; 6000XP manual silent)) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| kind | reg | RAM | set B | set A | writes accept |
+|---|---|---|---|---|---|
+| low voltage (connect, UV1-3) | HR 25, 29, 33, 37 | `0x2000cd98`, `cd6c`, `cd6e`, `cd70` | 1955, 1955, 1150, 0 | 1955, 1955, 345, 0 | 0-2299 |
+| high voltage (connect, OV1-3) | HR 26, 30, 34, 38 | `0x2000cd96`, `cd66`, `cd68`, `cd6a` | 2530, 2530, 2645, 2760 | same | 2301-2999 |
+| low frequency (connect, UF1-3) | HR 27, 42, 46, 50 | `0x2000cd9c`, `cd84`, `cd86`, `cd88` | 4700, 4700, 0, 0 | 4990, 4980, 4750, 0 | 4501-5999 |
+| high frequency (connect, OF1-3) | HR 28, 43, 47, 51 | `0x2000cd9a`, `cd7e`, `cd80`, `cd82` | 5050, 5200, 0, 0 | 5010, 5020, 5150, 0 | 5001-6499 |
+| voltage trip times (UV1, OV1, UV2, OV2, UV3, OV3) | HR 31, 32, 35, 36, 39, 40 | `0x2000cd78`, `cd72`, `cd7a`, `cd74`, `cd7c`, `cd76` | 500, 2000, 10, 100, 0, 8 | 75, 100, 10, 10, 0, 8 | any word |
+| frequency trip times (UF1, OF1, UF2, OF2, UF3, OF3) | HR 44, 45, 48, 49, 52, 53 | `0x2000cd90`, `cd8a`, `cd92`, `cd8c`, `cd94`, `cd8e` | 10, 215, 0, 0, 0, 0 | 5, 5, 5, 5, 0, 0 | any word |
+| reactive-power mode | HR 59 | u8 `0x2000cd63` | 0 | — | 0-6 |
+| active power % | HR 60 | u8 `0x2000cd5c` | 100 | — | 0-100 |
+| reactive power % | HR 61 | u8 `0x2000cd5d` | 0 | — | 0-60 |
+| power factor | HR 62 | u16 `0x2000cd9e` | 1000 | — | 750-1000, 1750-2000 |
+| sliding-average OV, Q(V) curve | HR 41, 54-58 | none, constant 0 | — | — | no writer case |
 
-HR 41 and HR 54-58 **read constant 0 on ceaa-07xx** (not served, `reads=[]`).
+- **Shown as:** nothing. No Settings or Data field, no label string, and no HMI function reads the RAM.
 
-### Labels & descriptions
+### Writes and side-effects
+
+- **Outside the accepted window** a write gets exception 3. The verdict for HR 41 and 54-58 is untested (not in the T24 sweep).
+- **Persisted** to config flash. **Not sent to the DSP:** no config block carries any of them ([trace](#12000xp-trip-times-have-no-consumer)).
+- **At load** the sanitizer resets HR 59 ≥ 7 to 0, HR 60 > 100 to 100, HR 61 > 60 to 0 and an HR 62 outside its two bands to 1000. It doesn't
+  re-check the voltage and frequency points or the times.
+- **HR 59 = 7** (`QV_Dynamic`) is refused: `59:7` reject:3 ([docs/31 Q11](../../31-factory-quirks.md)). The Modbus PDF lists it and the 18kPV takes it.
+
+### Why these ratings
+
+| field | basis |
+|---|---|
+| HR 25-40, 42-53, 59-62 | **n/a (unused):** the only ARM code touching them is the defaults writer, the flash check, the getter, the writer and (HR 59-62 only) the sanitizer. No byte of DSP blocks 0-11 moves (full frames, HR 21 b1 control; HR 59-62 also tested on blocks 0-15) ([trace](#12000xp-trip-times-have-no-consumer), [HR 59-62](#hr-59-62-never-used-on-either-model), [rule](provenance.md#never-used-fields-owner-decision-2026-12)) |
+| HR 41, 54-58 | **n/a (not served):** constant 0, no RAM read; Modbus PDF only |
+
+What the names rest on:
+
+- **Modbus PDF pp.15-17** for all of them. The write bounds and defaults of the voltage and frequency points only make sense at the PDF's
+  0.1 V / 0.01 Hz: low limits sit below nominal and high ones above. HR 60-62 have the PDF's ranges. The PDF never defines its trip-time unit, and HR 59's option meanings are the PDF's alone.
+- **Monitor Center Overview** for HR 25-28 (p.22, p.40-41 "Grid Volt Connect Low(V)" / "High(V)", "Grid Freq Connect Low(Hz)" / "High(Hz)") and
+  HR 60 (p.22, p.41 "Active Power Percent(%)", the maximum output power).
+- **The 12000XP manual is silent:** its LCD §14 and Monitor Center §16 (pp.65-72) have no grid-protection, connect-range, Q(V) or PF setting.
+  The nearest text is the fault list's "AC voltage out of range" / "AC frequency out of range" (p.75), which doesn't define a limit.
+
+## 18kPV
+
+> Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 25 63 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 25 | GridVoltConnLow | V | 0.1 | 1 | no | high | 0-2299 (1920) |
+| HR 26 | GridVoltConnHigh | V | 0.1 | 1 | no | high | 2301-3200 (2600) |
+| HR 27 | GridFreqConnLow | Hz | 0.01 | 2 | no | high | 4500-5999 (4750) |
+| HR 28 | GridFreqConnHigh | Hz | 0.01 | 2 | no | high | 5001-6700 (5150) |
+| HR 29 | GridVoltLimit1Low | V | 0.1 | 1 | yes | very high | `HR 33`-2299 (1840) |
+| HR 30 | GridVoltLimit1High | V | 0.1 | 1 | yes | very high | 2301-`HR 34` (2645) |
+| HR 31 | GridVoltLimit1LowTime | s | 0.01 | 2 | yes | very high | 1-65535 (6) |
+| HR 32 | GridVoltLimit1HighTime | s | 0.01 | 2 | yes | very high | 1-65535 (6) |
+| HR 33 | GridVoltLimit2Low | V | 0.1 | 1 | yes | very high | `HR 37`-`HR 29` (1840) |
+| HR 34 | GridVoltLimit2High | V | 0.1 | 1 | yes | very high | `HR 30`-`HR 38` (2645) |
+| HR 35 | GridVoltLimit2LowTime | s | 0.01 | 2 | yes | very high | 1-65535 (6) |
+| HR 36 | GridVoltLimit2HighTime | s | 0.01 | 2 | yes | very high | 1-65535 (6) |
+| HR 37 | GridVoltLimit3Low | V | 0.1 | 1 | yes | very high | 0-`HR 33` (1840) |
+| HR 38 | GridVoltLimit3High | V | 0.1 | 1 | yes | very high | `HR 34`-3200 (2645) |
+| HR 39 | GridVoltLimit3LowTime | s | 0.01 | 2 | yes | very high | 1-65535 (6) |
+| HR 40 | GridVoltLimit3HighTime | s | 0.01 | 2 | yes | very high | 1-65535 (6) |
+| HR 41 | GridVoltMovAvgHigh | V | 0.1 | 1 | no | high | 2301-3200 (2600) |
+| HR 42 | GridFreqLimit1Low | Hz | 0.01 | 2 | yes | very high | `HR 46`-5999 (4750) |
+| HR 43 | GridFreqLimit1High | Hz | 0.01 | 2 | yes | very high | 5001-`HR 47` (5150) |
+| HR 44 | GridFreqLimit1LowTime | s | 0.01 | 2 | yes | very high | 1-65535 (6) |
+| HR 45 | GridFreqLimit1HighTime | s | 0.01 | 2 | yes | very high | 1-65535 (6) |
+| HR 46 | GridFreqLimit2Low | Hz | 0.01 | 2 | yes | very high | `HR 50`-`HR 42` (4750) |
+| HR 47 | GridFreqLimit2High | Hz | 0.01 | 2 | yes | very high | `HR 43`-`HR 51` (5150) |
+| HR 48 | GridFreqLimit2LowTime | s | 0.01 | 2 | yes | very high | 1-65535 (6) |
+| HR 49 | GridFreqLimit2HighTime | s | 0.01 | 2 | yes | very high | 1-65535 (6) |
+| HR 50 | GridFreqLimit3Low | Hz | 0.01 | 2 | yes | very high | 4500-`HR 46` (4750) |
+| HR 51 | GridFreqLimit3High | Hz | 0.01 | 2 | yes | very high | `HR 47`-6700 (5150) |
+| HR 52 | GridFreqLimit3LowTime | s | 0.01 | 2 | yes | very high | 1-65535 (6) |
+| HR 53 | GridFreqLimit3HighTime | s | 0.01 | 2 | yes | very high | 1-65535 (6) |
+| HR 54 | MaxQPercentForQV | % | 1 | 0 | no | medium | 0-80 (30) |
+| HR 55 | V1L | V | 0.1 | 1 | no | medium | any word |
+| HR 56 | V2L | V | 0.1 | 1 | no | medium | 0-2299 (1920) |
+| HR 57 | V1H | V | 0.1 | 1 | no | medium | 0-3200 (2520) |
+| HR 58 | V2H | V | 0.1 | 1 | no | medium | 2301-3200 (2600) |
+| HR 59 | ReactivePowerCMDType | enum | — | — | no | high | 0-7 (0) |
+| HR 60 | ActivePowerPercentCMD | % | 1 | 0 | no | high | 0-100 (100) |
+| HR 61 | ReactivePowerPercentCMD | % | 1 | 0 | no | high | 0-80 (100) |
+| HR 62 | PFCMD | — (PF) | 0.001 | 3 | no | high | 750-1000 (1000) |
+
+### Where each register lives (18kPV)
+
+**Trip points and times** are on the Advanced grid-regulation pages (p43 editable, p44/p45 shown), one row per level with a threshold field and an
+`S` time field. The RAM is the settings struct `0x20008912`-`0x20008940`, and all 24 links were proven by seeding it (`= reg`).
+
+| level | threshold reg → VP | time reg → VP | LCD format |
+|---|---|---|---|
+| `LV1` / `LV2` / `LV3` | HR 29 → `515C`, 33 → `515E`, 37 → `5160` | HR 31 → `515D`, 35 → `515F`, 39 → `5161` | threshold s16 3.1 `V`; time u16 3.2 `S` |
+| `HV1` / `HV2` / `HV3` | HR 30 → `5156`, 34 → `5158`, 38 → `515A` | HR 32 → `5157`, 36 → `5159`, 40 → `515B` | as above |
+| `LF1` / `LF2` / `LF3` | HR 42 → `5168`, 46 → `516A`, 50 → `516C` | HR 44 → `5169`, 48 → `516B`, 52 → `516D` | threshold s16 2.2 `Hz`; time 3.2 `S` |
+| `HF1` / `HF2` / `HF3` | HR 43 → `5162`, 47 → `5164`, 51 → `5166` | HR 45 → `5163`, 49 → `5165`, 53 → `5167` | as above |
+
+**The rest** are on no LCD page (`tools/dwin_vp_trace.py --settings` finds no VP for their RAM):
+
+| reg | served from |
+|---|---|
+| HR 25, 26 | `0x20008946`, `0x20008944` |
+| HR 27, 28 | `0x2000894a`, `0x20008948` |
+| HR 41 | `0x20008942` |
+| HR 54 | `0x2000895c` |
+| HR 55-58 | `0x20008952`, `0x20008954`, `0x20008956`, `0x20008958` |
+| HR 59, 60, 61 | `0x20008905`, `0x20008906`, `0x20008907` |
+| HR 62 | `0x2000894e` |
+
+### Write limits (18kPV)
+
+Tested with the factory defaults loaded (`trace18k.py --defaults`). Those defaults are 50 Hz-style values (47.50/51.50 Hz); a unit set up for a 60 Hz
+grid standard holds different ones. The 0.06 s trip-time default is short for a trip delay; a provisioned unit's grid standard overwrites it.
+
+| reg | default | accepted with the defaults loaded |
+|---|---|---|
+| HR 25 / 56 | 1920 | 0-2299 |
+| HR 26 / 41 / 58 | 2600 | 2301-3200 |
+| HR 27 | 4750 | 4500-5999 |
+| HR 28 | 5150 | 5001-6700 |
+| HR 29 / 33 / 37 (UV1-3) | 1840 | 1840-2299 / 1840 / 0-1840: UV1 ≥ UV2 ≥ UV3 |
+| HR 30 / 34 / 38 (OV1-3) | 2645 | 2301-2645 / 2645 / 2645-3200: OV1 ≤ OV2 ≤ OV3 |
+| HR 42 / 46 / 50 (UF1-3) | 4750 | 4750-5999 / 4750 / 4500-4750 |
+| HR 43 / 47 / 51 (OF1-3) | 5150 | 5001-5150 / 5150 / 5150-6700 |
+| all trip times | 6 (0.06 s) | 1-65535 |
+| HR 54 | 30 | 0-80 |
+| HR 55 | — | any word |
+| HR 57 | 2520 | 0-3200 |
+| HR 59 | 0 | 0-7 |
+| HR 60 | 100 | 0-100 |
+| HR 61 | 100 | 0-80 (see [Conflicts](#conflicts)) |
+| HR 62 | 1000 | 750-1000 |
+
+**Outer bounds** of the trip points: UV ≤ 229.9 V, OV 230.1-320.0 V, UF 45.00-59.99 Hz, OF 50.01-67.00 Hz.
+
+### Why these ratings (18kPV)
+
+| field | basis |
+|---|---|
+| HR 29, 30, 33, 34, 37, 38 | **very high:** LCD grid table (`LV1`-`LV3`, `HV1`-`HV3`; s16 3.1 `V`, so 0.1 V) + 18kPV manual p.50 Advanced figure (the same labels with unit `V`) + Modbus PDF |
+| HR 42, 43, 46, 47, 50, 51 | **very high:** LCD grid table (`LF1`-`LF3`, `HF1`-`HF3`; s16 2.2 `Hz`, so 0.01 Hz) + the same manual figure with unit `Hz` + Modbus PDF |
+| trip times (HR 31, 32, 35, 36, 39, 40, 44, 45, 48, 49, 52, 53) | **very high:** LCD grid table (u16 3.2 `S`; the VP is the register unchanged, so raw 6 renders `0.06`) + the same manual figure (= LCD p43), each level with an `S` box + the Modbus PDF's meaning. The PDF's "main period" is a unit difference only, which [the rendering overrides](provenance.md#which-sources-can-earn-which-rating). The [firmware trace](#18kpv-trip-time-unit-firmware-trace) agrees on 0.01 s. A real-unit reading would still be a welcome cross-check |
+| HR 25 | **high:** Monitor Center Overview p.22, p.40 "Grid Volt Connect Low(V)" + firmware bounds + Modbus PDF. Lux p.45 enter service `Applicable voltage low`, 91.7 %Vnom (fixed), is the same limit (220.1 V at 240 V, inside the accepted range) |
+| HR 26 | **high:** Overview p.22, p.40 "Grid Volt Connect High(V)" + firmware bounds + Modbus PDF. Lux p.45 `Applicable voltage high`, 105 %Vnom, adjustable 105-106 (252.0-254.4 V at 240 V, inside the accepted range) |
+| HR 27 | **high:** Overview p.22, p.41 "Grid Freq Connect Low(Hz)" + firmware bounds + Modbus PDF. Lux p.45 `Applicable frequency low`, default 59.5 Hz, adjustable 59.0-59.9, inside the accepted range; EG4's 20xx V0C loads 59.50 and Lux V0B 59.00 in one profile (docs/54 §8b) |
+| HR 28 | **high:** Overview p.22, p.40 "Grid Freq Connect High(Hz)" + firmware bounds + Modbus PDF. Lux p.45 `Applicable frequency high`, default 60.1 Hz, adjustable 60.1-61.0, inside the accepted range; V0C loads 60.10 and V0B 61.00 in one profile (docs/54 §8b) |
+| HR 41 | **high:** Monitor Center: 18kPV manual v2.4.2 p.50 web setting `Grid Volt Mov Avg High(V)` + firmware bounds + Modbus PDF |
+| HR 54-58 | **medium:** firmware bounds + Modbus PDF only |
+| HR 59 | **high:** Monitor Center: 18kPV manual v2.4.2 p.49 web setting `Reactive Power Type` + firmware bounds + Modbus PDF |
+| HR 60 | **high:** Overview p.22, p.41 "Active Power Percent(%)", with an 18kPV example (100 % = 12 kW output) + firmware bounds + Modbus PDF. Lux p.50 active power limit mode `Maximum Active Power(%)`, default 100, 0-100, agrees on name, unit, range and default |
+| HR 61 | **high:** Monitor Center: 18kPV manual v2.4.2 p.49 web setting `Reactive Power Percent (%)` + firmware bounds + Modbus PDF. Lux p.48 `Constant Reactive Power`, % of nameplate apparent power, default 44, 0-60, agrees on meaning and unit; its range lies inside the firmware's 0-80 |
+| HR 62 | **high:** Monitor Center: 18kPV manual v2.4.2 p.49 web setting `PF CMD` + firmware bounds + Modbus PDF. Lux p.46 `Constant Power Factor`, default 1, 0.8-1, agrees on meaning and default (1000 = 1.000); its floor is 0.8 against the firmware's 0.750 |
+
+- **Lux** here is the LXP-LB-US 12K manual's Rule 21 settings. It makes under-/over-excited a separate choice (HR 61, 62).
+- **v2.4.2 pages** are the Installer Settings, a Monitor Center chapter.
+- **The emulated defaults of HR 25-28 are a 50 Hz profile**, so they don't contradict the Lux values.
+- **The current 18kPV manual** says only to pick the grid regulation (p.50). It gives no trip values or ranges, so the write limits are
+  firmware-only, and it doesn't mention HR 25-28, 41 or 54-62 (searched: connect range, Q(V), power factor, reactive, active power, PF).
+
+<a id="6000xp-serving-ccaa-xx12xx"></a>
+
+## 6000XP
+
+> Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 25 | GridVoltConnLow | V | 0.1 | 1 | no | n/a (unused) | — |
+| HR 26 | GridVoltConnHigh | V | 0.1 | 1 | no | n/a (unused) | — |
+| HR 27 | GridFreqConnLow | Hz | 0.01 | 2 | no | n/a (unused) | — |
+| HR 28 | GridFreqConnHigh | Hz | 0.01 | 2 | no | n/a (unused) | — |
+| HR 29 | GridVoltLimit1Low | V | 0.1 | 1 | no | n/a (unused) | — |
+| HR 30 | GridVoltLimit1High | V | 0.1 | 1 | no | n/a (unused) | — |
+| HR 31 | GridVoltLimit1LowTime | — | — | — | no | n/a (unused) | — |
+| HR 32 | GridVoltLimit1HighTime | — | — | — | no | n/a (unused) | — |
+| HR 33 | GridVoltLimit2Low | V | 0.1 | 1 | no | n/a (unused) | — |
+| HR 34 | GridVoltLimit2High | V | 0.1 | 1 | no | n/a (unused) | — |
+| HR 35 | GridVoltLimit2LowTime | — | — | — | no | n/a (unused) | — |
+| HR 36 | GridVoltLimit2HighTime | — | — | — | no | n/a (unused) | — |
+| HR 37 | GridVoltLimit3Low | V | 0.1 | 1 | no | n/a (unused) | — |
+| HR 38 | GridVoltLimit3High | V | 0.1 | 1 | no | n/a (unused) | — |
+| HR 39 | GridVoltLimit3LowTime | — | — | — | no | n/a (unused) | — |
+| HR 40 | GridVoltLimit3HighTime | — | — | — | no | n/a (unused) | — |
+| HR 41 | GridVoltMovAvgHigh | — | — | — | no | n/a (not served) | — |
+| HR 42 | GridFreqLimit1Low | Hz | 0.01 | 2 | no | n/a (unused) | — |
+| HR 43 | GridFreqLimit1High | Hz | 0.01 | 2 | no | n/a (unused) | — |
+| HR 44 | GridFreqLimit1LowTime | — | — | — | no | n/a (unused) | — |
+| HR 45 | GridFreqLimit1HighTime | — | — | — | no | n/a (unused) | — |
+| HR 46 | GridFreqLimit2Low | Hz | 0.01 | 2 | no | medium | 4501-5999 (0) |
+| HR 47 | GridFreqLimit2High | Hz | 0.01 | 2 | no | medium | 5001-6499 (0) |
+| HR 48 | GridFreqLimit2LowTime | — | — | — | no | n/a (unused) | — |
+| HR 49 | GridFreqLimit2HighTime | — | — | — | no | n/a (unused) | — |
+| HR 50 | GridFreqLimit3Low | Hz | 0.01 | 2 | no | medium | 4501-5999 (0) |
+| HR 51 | GridFreqLimit3High | Hz | 0.01 | 2 | no | medium | 5001-6499 (0) |
+| HR 52 | GridFreqLimit3LowTime | — | — | — | no | n/a (unused) | — |
+| HR 53 | GridFreqLimit3HighTime | — | — | — | no | n/a (unused) | — |
+| HR 54 | MaxQPercentForQV | — | — | — | no | n/a (not served) | — |
+| HR 55 | V1L | — | — | — | no | n/a (not served) | — |
+| HR 56 | V2L | — | — | — | no | n/a (not served) | — |
+| HR 57 | V1H | — | — | — | no | n/a (not served) | — |
+| HR 58 | V2H | — | — | — | no | n/a (not served) | — |
+| HR 59 | ReactivePowerCMDType | enum | — | — | no | n/a (unused) | — |
+| HR 60 | ActivePowerPercentCMD | % | 1 | 0 | no | n/a (unused) | — |
+| HR 61 | ReactivePowerPercentCMD | % | 1 | 0 | no | n/a (unused) | — |
+| HR 62 | PFCMD | — (PF) | 0.001 | 3 | no | n/a (unused) | — |
+
+### Where each register lives (6000XP)
+
+| reg | field | served from (raw) | default |
+|---|---|---|---|
+| HR 25 | GridVoltConnLow | u16 `0x200068e8` | 1955 |
+| HR 26 | GridVoltConnHigh | u16 `0x200068e6` | 2530 |
+| HR 27 | GridFreqConnLow | u16 `0x200068ec` | 4700 |
+| HR 28 | GridFreqConnHigh | u16 `0x200068ea` | 5050 |
+| HR 29 | GridVoltLimit1Low | u16 `0x200068bc` | 1955 |
+| HR 30 | GridVoltLimit1High | u16 `0x200068b6` | 2530 |
+| HR 31 | GridVoltLimit1LowTime | u16 `0x200068c8` | 500 |
+| HR 32 | GridVoltLimit1HighTime | u16 `0x200068c2` | 2000 |
+| HR 33 | GridVoltLimit2Low | u16 `0x200068be` | 1150 |
+| HR 34 | GridVoltLimit2High | u16 `0x200068b8` | 2645 |
+| HR 35 | GridVoltLimit2LowTime | u16 `0x200068ca` | 10 |
+| HR 36 | GridVoltLimit2HighTime | u16 `0x200068c4` | 100 |
+| HR 37 | GridVoltLimit3Low | u16 `0x200068c0` | 0 |
+| HR 38 | GridVoltLimit3High | u16 `0x200068ba` | 2760 |
+| HR 39 | GridVoltLimit3LowTime | u16 `0x200068cc` | 0 |
+| HR 40 | GridVoltLimit3HighTime | u16 `0x200068c6` | 8 |
+| HR 42 | GridFreqLimit1Low | u16 `0x200068d4` | 4700 |
+| HR 43 | GridFreqLimit1High | u16 `0x200068ce` | 5200 |
+| HR 44 | GridFreqLimit1LowTime | u16 `0x200068e0` | 10 |
+| HR 45 | GridFreqLimit1HighTime | u16 `0x200068da` | 215 |
+| HR 46 | GridFreqLimit2Low | u16 `0x200068d6` | 0 |
+| HR 47 | GridFreqLimit2High | u16 `0x200068d0` | 0 |
+| HR 48 | GridFreqLimit2LowTime | u16 `0x200068e2` | 0 |
+| HR 49 | GridFreqLimit2HighTime | u16 `0x200068dc` | 0 |
+| HR 50 | GridFreqLimit3Low | u16 `0x200068d8` | 0 |
+| HR 51 | GridFreqLimit3High | u16 `0x200068d2` | 0 |
+| HR 52 | GridFreqLimit3LowTime | u16 `0x200068e4` | 0 |
+| HR 53 | GridFreqLimit3HighTime | u16 `0x200068de` | 0 |
+| HR 59 | ReactivePowerCMDType | byte `0x200068b3` | 0 |
+| HR 60 | ActivePowerPercentCMD | byte `0x200068ac` | 100 |
+| HR 61 | ReactivePowerPercentCMD | byte `0x200068ad` | 0 |
+| HR 62 | PFCMD | u16 `0x200068ee` | 1000 |
+| HR 41, 54-58 | — | constant, no RAM read | — |
+
+- **Shown as:** nothing on the emulated segment LCD (`tools/seg6k.py`). The 6000XP manual v1.7.3 is silent.
+- **Sent to the DSP and ignored:** the ARM packs HR 27-36, 38-40, 42-45, 48, 49 and 59-62 into config blocks 8 and 10. No DSP release we have uses
+  them ([trip points and times](#6000xp-the-dsp-discards-the-trip-times), [HR 59-62](#hr-59-62-never-used-on-either-model)).
+
+### Writes (6000XP)
+
+From `tools/write6k.py`:
+
+| reg | accepted |
+|---|---|
+| HR 25, 29, 33, 37 | 0-2299 (0-229.9 V) |
+| HR 26, 30, 34, 38 | 2301-2999 (230.1-299.9 V) |
+| HR 27, 42, 46, 50 | 4501-5999 (45.01-59.99 Hz) |
+| HR 28, 43, 47, 51 | 5001-6499 (50.01-64.99 Hz) |
+| all trip times | any word |
+| HR 59 | 0-6, as on the 12000XP |
+| HR 60 | 0-100 % |
+| HR 61 | 0-60 % |
+| HR 62 | 750-1000 and 1750-2000: a power factor of 0.750-1.000 either way (the second band read as the other sign, inferred) |
+
+### Why these ratings (6000XP)
+
+| field | basis |
+|---|---|
+| HR 25, 26, 37, 52, 53 | **n/a (unused):** the only ARM code touching them is the defaults, sanitizer, getter and writer, and no byte of DSP blocks 0-15 moves (`tools/dsppush6k.py`, HR 21 b1 control). [Rule and method](provenance.md#never-used-fields-owner-decision-2026-12) |
+| HR 27-36, 38-40, 42-45, 48, 49 | **n/a (unused):** the only ARM code touching them is the defaults, block filler, getter and writer. They are pushed in DSP blocks 8 and 10, which the `CCAA-xxxx12` DSP's config parser discards, and `CCAA-xxxx15` doesn't read them either ([receive-side proof](#6000xp-the-dsp-discards-the-trip-times)) |
+| HR 46, 47, 50, 51 | **medium:** firmware bounds + Modbus PDF: the write windows only fit trip points in 0.01 Hz. They aren't rated unused, because the DSP sweep stored only one test value and so proves nothing for them |
+| HR 59, 60, 61 | **n/a (unused):** the only ARM code touching them is the defaults, sanitizer, flash load, getter, writer and the block-8 staging and filler (`0x16`, `0x18`, `0x17`). DSP `CCAA-xxxx12` has no block-8 case. On `ccaa-xx15xx` + `CCAA-xxxx15` the block is parsed into `0x9b08`, which nothing reads; the [rule](provenance.md#never-used-fields-owner-decision-2026-12) accepts that proof ([trace](#hr-59-62-never-used-on-either-model)) |
+| HR 62 | **n/a (unused):** as HR 59-61, with block 8 `0x1d`/`0x1e` and no staging. The block-8 case of `CCAA-xxxx15` stops at `0x1c`, so it never reads them |
+| HR 41, 54-58 | **n/a (not served):** constant 0 on ccaa-xx12xx |
+
+The names rest on the Modbus PDF, plus the Monitor Center Overview for HR 25-28 (p.22, p.40-41 "Grid Volt Connect Low(V)" / "High(V)", "Grid Freq
+Connect Low(Hz)" / "High(Hz)") and HR 60 (p.22, p.41 "Active Power Percent(%)").
+
+## Evidence
+
+### Labels by source
 
 | field | source | label | what it says (our words) |
 |---|---|---|---|
@@ -178,82 +484,37 @@ HR 41 and HR 54-58 **read constant 0 on ceaa-07xx** (not served, `reads=[]`).
 |  | 18kPV manual v2.4.2 p.49 (Installer Settings) | `PF CMD` | label only |
 | HR 25-62 | others | — | silent (no screen on the 12000XP or 6000XP; the 12000XP and 6000XP manuals and the Lux SNA-US manuals name none of them) |
 
-| field | description | vs Monitor Center |
-|---|---|---|
-| HR 25 GridVoltConnLow | Low limit (0.1 V) of the voltage window the grid must sit in before the inverter connects (with HR 26-28 and the HR 23 delay). Writes: 0-2299 on all three models (the 18kPV's with the defaults loaded). | adds: the 0.1 V scale and the write window. The Overview's 0-to-nominal agrees, but the traced windows split at a fixed 230 V rather than at a nominal that follows the grid setting (tested with defaults only) |
-| HR 26 GridVoltConnHigh | High limit (0.1 V) of the grid-connect voltage window. Writes: 12000XP 2301-2999, 6000XP 2301-2999, 18kPV 2301-3200. | corrects: the Overview's 320 V ceiling holds on the 18kPV only; the 12000XP and 6000XP stop at 299.9 V. Adds: the 0.1 V scale |
-| HR 27 GridFreqConnLow | Low limit (0.01 Hz) of the grid-connect frequency window. Writes: 12000XP and 6000XP 4501-5999, 18kPV 4500-5999. On the 12000XP a real unit runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency settings show no effect. | agrees (45 Hz to nominal). Adds: the 0.01 Hz scale |
-| HR 28 GridFreqConnHigh | High limit (0.01 Hz) of the grid-connect frequency window. Writes: 12000XP and 6000XP 5001-6499, 18kPV 5001-6700. On the 12000XP a real unit runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency settings show no effect. | corrects: p.40 gives it a voltage range up to 320; it's a frequency, 50.01-64.99 or 67.00 Hz. Adds: the 0.01 Hz scale |
-| HR 29 GridVoltLimit1Low | Level-1 under-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.1 V; writes 0-2299 on the 12000XP and 6000XP; on the 18kPV each level is bounded by its neighbours (UV1 ≥ UV2 ≥ UV3). | adds: the three levels, each with its own trip time (HR 31), the scale and the write limits |
-| HR 30 GridVoltLimit1High | Level-1 over-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.1 V; writes 2301-2999 on the 12000XP and 6000XP, up to 3200 on the 18kPV with OV1 ≤ OV2 ≤ OV3. | adds: the three levels, each with its own trip time (HR 32), the scale and the write limits |
-| HR 31 GridVoltLimit1LowTime | How long the grid must stay below the level-1 under-voltage point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace-2026-12)). | — (silent) |
-| HR 32 GridVoltLimit1HighTime | How long the grid must stay above the level-1 over-voltage point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace-2026-12)). | — (silent) |
-| HR 33 GridVoltLimit2Low | Level-2 under-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.1 V; writes 0-2299 on the 12000XP and 6000XP; on the 18kPV each level is bounded by its neighbours (UV1 ≥ UV2 ≥ UV3). | adds: the three levels, each with its own trip time (HR 35), the scale and the write limits |
-| HR 34 GridVoltLimit2High | Level-2 over-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.1 V; writes 2301-2999 on the 12000XP and 6000XP, up to 3200 on the 18kPV with OV1 ≤ OV2 ≤ OV3. | adds: the three levels, each with its own trip time (HR 36), the scale and the write limits |
-| HR 35 GridVoltLimit2LowTime | How long the grid must stay below the level-2 under-voltage point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace-2026-12)). | — (silent) |
-| HR 36 GridVoltLimit2HighTime | How long the grid must stay above the level-2 over-voltage point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace-2026-12)). | — (silent) |
-| HR 37 GridVoltLimit3Low | Level-3 under-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.1 V; writes 0-2299 on the 12000XP and 6000XP; on the 18kPV each level is bounded by its neighbours (UV1 ≥ UV2 ≥ UV3). | adds: the three levels, each with its own trip time (HR 39), the scale and the write limits |
-| HR 38 GridVoltLimit3High | Level-3 over-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.1 V; writes 2301-2999 on the 12000XP and 6000XP, up to 3200 on the 18kPV with OV1 ≤ OV2 ≤ OV3. | adds: the three levels, each with its own trip time (HR 40), the scale and the write limits |
-| HR 39 GridVoltLimit3LowTime | How long the grid must stay below the level-3 under-voltage point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace-2026-12)). | — (silent) |
-| HR 40 GridVoltLimit3HighTime | How long the grid must stay above the level-3 over-voltage point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace-2026-12)). | — (silent) |
-| HR 41 GridVoltMovAvgHigh | Over-voltage trip point (0.1 V) on a sliding average of the grid voltage, by the Modbus PDF (the averaging is not traced). 18kPV only: writes 2301-3200, default 2600; the 12000XP and 6000XP serve constant 0. | adds: everything but the label (v2.4.2 gives the label only) |
-| HR 42 GridFreqLimit1Low | Level-1 under-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.01 Hz; writes 4501-5999 on the 12000XP and 6000XP, 4500-5999 on the 18kPV with UF1 ≥ UF2 ≥ UF3. On the 12000XP a real unit runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency settings show no effect. | adds: the three levels, each with its own trip time (HR 44), the scale and the write limits |
-| HR 43 GridFreqLimit1High | Level-1 over-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.01 Hz; writes 5001-6499 on the 12000XP and 6000XP, up to 6700 on the 18kPV with OF1 ≤ OF2 ≤ OF3. On the 12000XP a real unit runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency settings show no effect. | adds: the three levels, each with its own trip time (HR 45), the scale and the write limits |
-| HR 44 GridFreqLimit1LowTime | How long the grid must stay below the level-1 under-frequency point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace-2026-12)). | — (silent) |
-| HR 45 GridFreqLimit1HighTime | How long the grid must stay above the level-1 over-frequency point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace-2026-12)). | — (silent) |
-| HR 46 GridFreqLimit2Low | Level-2 under-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.01 Hz; writes 4501-5999 on the 12000XP and 6000XP, 4500-5999 on the 18kPV with UF1 ≥ UF2 ≥ UF3. On the 12000XP a real unit runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency settings show no effect. | adds: the three levels, each with its own trip time (HR 48), the scale and the write limits |
-| HR 47 GridFreqLimit2High | Level-2 over-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.01 Hz; writes 5001-6499 on the 12000XP and 6000XP, up to 6700 on the 18kPV with OF1 ≤ OF2 ≤ OF3. On the 12000XP a real unit runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency settings show no effect. | adds: the three levels, each with its own trip time (HR 49), the scale and the write limits |
-| HR 48 GridFreqLimit2LowTime | How long the grid must stay below the level-2 under-frequency point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace-2026-12)). | — (silent) |
-| HR 49 GridFreqLimit2HighTime | How long the grid must stay above the level-2 over-frequency point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace-2026-12)). | — (silent) |
-| HR 50 GridFreqLimit3Low | Level-3 under-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.01 Hz; writes 4501-5999 on the 12000XP and 6000XP, 4500-5999 on the 18kPV with UF1 ≥ UF2 ≥ UF3. On the 12000XP a real unit runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency settings show no effect. | adds: the three levels, each with its own trip time (HR 52), the scale and the write limits |
-| HR 51 GridFreqLimit3High | Level-3 over-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.01 Hz; writes 5001-6499 on the 12000XP and 6000XP, up to 6700 on the 18kPV with OF1 ≤ OF2 ≤ OF3. On the 12000XP a real unit runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency settings show no effect. | adds: the three levels, each with its own trip time (HR 53), the scale and the write limits |
-| HR 52 GridFreqLimit3LowTime | How long the grid must stay below the level-3 under-frequency point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace-2026-12)). | — (silent) |
-| HR 53 GridFreqLimit3HighTime | How long the grid must stay above the level-3 over-frequency point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace-2026-12)). | — (silent) |
-| HR 54 MaxQPercentForQV | Largest reactive power (%) the Q(V) curve may command, by the Modbus PDF. Writes 0-80, default 30. 18kPV only; the 12000XP and 6000XP serve constant 0. How the 18kPV uses it is not traced. | — (silent) |
-| HR 55 V1L | Q(V) curve under-voltage point 1, 0.1 V, by the Modbus PDF. Any word accepted. 18kPV only; the 12000XP and 6000XP serve constant 0. How the 18kPV uses it is not traced. | — (silent) |
-| HR 56 V2L | Q(V) curve under-voltage point 2, 0.1 V. Writes 0-2299, default 1920. 18kPV only; the 12000XP and 6000XP serve constant 0. How the 18kPV uses it is not traced. | — (silent) |
-| HR 57 V1H | Q(V) curve over-voltage point 1, 0.1 V. Writes 0-3200, default 2520. 18kPV only; the 12000XP and 6000XP serve constant 0. How the 18kPV uses it is not traced. | — (silent) |
-| HR 58 V2H | Q(V) curve over-voltage point 2, 0.1 V. Writes 2301-3200, default 2600. 18kPV only; the 12000XP and 6000XP serve constant 0. How the 18kPV uses it is not traced. | — (silent) |
-| HR 59 ReactivePowerCMDType | Selects how reactive power is commanded: 0 unity PF, 1 fixed PF, 2 default PF curve, 3 custom PF curve, 4/5 capacitive/inductive reactive %, 6 Q(V) curve, 7 Q(V) dynamic (Modbus PDF meanings; no screen renders them). The 12000XP and 6000XP accept 0-6 (the 12000XP resets a stored 7 to 0); the 18kPV accepts 0-7. Default 0. | adds: everything but the label (v2.4.2 gives the label only) |
-| HR 60 ActivePowerPercentCMD | Cap on the inverter's active output power, in whole % of rated (0-100, default 100; a stored value above 100 loads as 100 on the 12000XP). | agrees. Adds: the range and default |
-| HR 61 ReactivePowerPercentCMD | Reactive-power setpoint in whole % (Lux: of nameplate apparent power). Writes: 12000XP and 6000XP 0-60 (12000XP default 0), 18kPV 0-80. | adds: everything but the label (v2.4.2 gives the label only) |
-| HR 62 PFCMD | Power-factor setpoint at 0.001: 750-1000 one way, 1750-2000 the other (the Modbus PDF says under- / over-excited). The 12000XP and 6000XP accept both bands; the 18kPV took 750-1000 with its defaults loaded. Default 1000 (PF 1.000). | adds: everything but the label (v2.4.2 gives the label only) |
+| field | our description vs the Monitor Center |
+|---|---|
+| HR 25 GridVoltConnLow | adds: the 0.1 V scale and the write window. The Overview's 0-to-nominal agrees, but the traced windows split at a fixed 230 V rather than at a nominal that follows the grid setting (tested with defaults only) |
+| HR 26 GridVoltConnHigh | corrects: the Overview's 320 V ceiling holds on the 18kPV only; the 12000XP and 6000XP stop at 299.9 V. Adds: the 0.1 V scale |
+| HR 27 GridFreqConnLow | agrees (45 Hz to nominal). Adds: the 0.01 Hz scale |
+| HR 28 GridFreqConnHigh | corrects: p.40 gives it a voltage range up to 320; it's a frequency, 50.01-64.99 or 67.00 Hz. Adds: the 0.01 Hz scale |
+| HR 29 GridVoltLimit1Low | adds: the three levels, each with its own trip time (HR 31), the scale and the write limits |
+| HR 30 GridVoltLimit1High | adds: the three levels, each with its own trip time (HR 32), the scale and the write limits |
+| HR 33 GridVoltLimit2Low | adds: the three levels, each with its own trip time (HR 35), the scale and the write limits |
+| HR 34 GridVoltLimit2High | adds: the three levels, each with its own trip time (HR 36), the scale and the write limits |
+| HR 37 GridVoltLimit3Low | adds: the three levels, each with its own trip time (HR 39), the scale and the write limits |
+| HR 38 GridVoltLimit3High | adds: the three levels, each with its own trip time (HR 40), the scale and the write limits |
+| HR 41 GridVoltMovAvgHigh | adds: everything but the label (v2.4.2 gives the label only) |
+| HR 42 GridFreqLimit1Low | adds: the three levels, each with its own trip time (HR 44), the scale and the write limits |
+| HR 43 GridFreqLimit1High | adds: the three levels, each with its own trip time (HR 45), the scale and the write limits |
+| HR 46 GridFreqLimit2Low | adds: the three levels, each with its own trip time (HR 48), the scale and the write limits |
+| HR 47 GridFreqLimit2High | adds: the three levels, each with its own trip time (HR 49), the scale and the write limits |
+| HR 50 GridFreqLimit3Low | adds: the three levels, each with its own trip time (HR 52), the scale and the write limits |
+| HR 51 GridFreqLimit3High | adds: the three levels, each with its own trip time (HR 53), the scale and the write limits |
+| HR 59 ReactivePowerCMDType | adds: everything but the label (v2.4.2 gives the label only) |
+| HR 60 ActivePowerPercentCMD | agrees. Adds: the range and default |
+| HR 61 ReactivePowerPercentCMD | adds: everything but the label (v2.4.2 gives the label only) |
+| HR 62 PFCMD | adds: everything but the label (v2.4.2 gives the label only) |
 
-### Per-source detail
+The Monitor Center is silent on the trip times (HR 31, 32, 35, 36, 39, 40, 44, 45, 48, 49, 52, 53) and HR 54-58.
 
-12000XP manual and HMI columns are the same for every row (12000XP manual: not mentioned; HMI:
-no screen, no RAM reader), so each row shows only what differs. "fw bounds" =
-the factory writer's accept window. Out-of-window writes get exception 3.
-"dflt B" = the bare-boot value, the default set in use when the HR 0 low-byte
-selector ≠ 8. "dflt A" = the other default set. Both are `sub_08012f06`.
-
-| field(s) | attribute | Modbus PDF (p.15-17) | firmware (Modbus end) | rating |
-|---|---|---|---|---|
-| HR 25/29/33/37 — `*Low` voltage points (connect-low, UV1-3) | name | `GridVoltConnLow`, `GridVoltLimit{1,2,3}Low`: grid-connect low / UV level n trip point | distinct u16 each (`cd98`, `cd6c`, `cd6e`, `cd70`) | low (Modbus PDF only) |
-|  | unit / scale / range | 0.1 V, "per grid regulation" | fw bounds **0-2299** (< 230.0 V); dflt B 1955 / 1955 / 1150 / 0; dflt A 1955 / 1955 / 345 / 0 | medium — bounds are 0.1 V-scale and sit below nominal, as a low limit should |
-| HR 26/30/34/38 — `*High` voltage points (connect-high, OV1-3) | name | `GridVoltConnHigh`, `GridVoltLimit{1,2,3}High` | u16 `cd96`, `cd66`, `cd68`, `cd6a` | low |
-|  | unit / scale / range | 0.1 V, per grid regulation | fw bounds **2301-2999** (230.1-299.9 V); dflt (A = B) 2530 / 2530 / 2645 / 2760 | medium |
-| HR 27/42/46/50 — `*Low` frequency points (connect-low, UF1-3) | name | `GridFreqConnLow`, `GridFreqLimit{1,2,3}Low` | u16 `cd9c`, `cd84`, `cd86`, `cd88` | low |
-|  | unit / scale / range | 0.01 Hz, per grid regulation | fw bounds **4501-5999** (45.01-59.99 Hz); dflt B 4700 / 4700 / 0 / 0; dflt A 4990 / 4980 / 4750 / 0 | medium |
-| HR 28/43/47/51 — `*High` frequency points (connect-high, OF1-3) | name | `GridFreqConnHigh`, `GridFreqLimit{1,2,3}High` | u16 `cd9a`, `cd7e`, `cd80`, `cd82` | low |
-|  | unit / scale / range | 0.01 Hz, per grid regulation | fw bounds **5001-6499** (50.01-64.99 Hz); dflt B 5050 / 5200 / 0 / 0; dflt A 5010 / 5020 / 5150 / 0 | medium |
-| HR 31/32/35/36/39/40 — voltage trip times (UV/OV 1-3) | name | `GridVoltLimit{1,2,3}{Low,High}Time` | u16 `cd78`, `cd72`, `cd7a`, `cd74`, `cd7c`, `cd76`; **no bounds check** (any u16 accepted) | low |
-|  | unit / scale / range | "main period" (unit not defined in the Modbus PDF) | dflt B 500 / 2000 / 10 / 100 / 0 / 8; dflt A 75 / 100 / 10 / 10 / 0 / 8 | low — unit unproven |
-| HR 44/45/48/49/52/53 — frequency trip times (UF/OF 1-3) | name | `GridFreqLimit{1,2,3}{Low,High}Time` | u16 `cd90`, `cd8a`, `cd92`, `cd8c`, `cd94`, `cd8e`; no bounds check | low |
-|  | unit / scale / range | "main period" | dflt B 10 / 215 / 0 / 0 / 0 / 0; dflt A 5 / 5 / 5 / 5 / 0 / 0 | low |
-| GridVoltMovAvgHigh (HR 41) | all | `GridVoltMovAvgHigh`, 0.1 V, sliding-average OV point (Modbus PDF p.16) | **not served** — getter `reads=[]`, constant 0; no writer case between HR 40's and HR 42's | low (constant 0 on ceaa-07xx) |
-| MaxQPercentForQV, V1L, V2L, V1H, V2H (HR 54-58) | all | %, 0.1 V ×4, Q(V) curve points (Modbus PDF p.17) | **not served** — `reads=[]`, constant 0; no writer case between HR 53's and HR 59's | low (constant 0 on ceaa-07xx) |
-| ReactivePowerCMDType (HR 59) | name | `ReactivePowerCMDType` (Modbus PDF p.17) | u8 `cd63` | low |
-|  | values / enum | 0 unity PF, 1 fixed PF, 2 default PF curve (US: Q(P)), 3 custom PF curve, 4 capacitive Q %, 5 inductive Q %, 6 Q(V) curve, 7 Q(V) dynamic | fw bounds **0-6**; sanitizer: stored ≥7 → 0; default 0. Black-box: `59:7` reject:3 ([docs/31 Q11](../../31-factory-quirks.md)) | 0-6: medium (fw window + Modbus PDF); **7: unsupported** (the Modbus PDF lists it, the factory rejects it; firmware against the Modbus PDF only, so a discrepancy rather than a rating conflict). Option meanings: low (Modbus PDF only — no HMI text to render) |
-| ActivePowerPercentCMD (HR 60) | name / unit / range | `ActivePowerPercentCMD`, %, 0-100 (Modbus PDF p.17) | u8 `cd5c`; fw bounds **0-100**; sanitizer >100 → 100; default 100 | name low (Modbus PDF only); unit/range medium (fw = Modbus PDF) |
-| ReactivePowerPercentCMD (HR 61) | name / unit / range | `ReactivePowerPercentCMD`, %, 0-60 (Modbus PDF p.17) | u8 `cd5d`; fw bounds **0-60**; sanitizer >60 → 0; default 0 | name low (Modbus PDF only); unit/range medium (fw = Modbus PDF) |
-| PFCMD (HR 62) | name / scale / range | `PFCMD`, 0.001, 750-1000 (under-excited) or 1750-2000 (over-excited) (Modbus PDF p.17) | u16 `cd9e`; fw accepts **750-1000 ∪ 1750-2000** exactly; sanitizer outside → 1000; default 1000 | name low (Modbus PDF only); scale/range medium (fw = Modbus PDF) |
-
-### Trace evidence
+### Trace evidence (12000XP)
 
 - **Modbus end (read):** holding getter `sub_0801d48c` serves each register from its own field in the block `0x2000cd5c..0x2000cd9f`, raw. u16 fields probe `0x1234 → 0x1234`; HR 59-61 are u8, zero-extended (`0x34 → 0x0034`). HR 41 and HR 54-58: `reads=[]`, constant 0 (`/home/user/trace/hr_ram.txt`).
-- **Modbus end (write):** writer `sub_0801f596`, cases from `0x080201b4` (HR 27) to `0x08020746` (HR 62), in register order. Bounds as tabled; a changed value sets a change flag (bit 6). No case exists for HR 41 or HR 54-58. **Their write verdict is untested** (not in the T24 sweep).
-- **Defaults:** `sub_08012f06` picks one of two default sets from the low 5 bits of `0x2000c867` (the byte served as HR 0's low byte): `== 8` → set A, else set B. The bare-boot emulator state uses set B. Both sets hold 50 Hz-grid values (e.g. connect 47.00-50.50 Hz) even though the 12000XP ships at 60 Hz. An earlier version of this note assumed a provisioned unit's config flash overrides them. A real 12000XP running on a 60 Hz grid still holds set B (see [Real-unit capture](#real-unit-capture-12000xp)), so on this model they are what ships.
+- **Modbus end (write):** writer `sub_0801f596`, cases from `0x080201b4` (HR 27) to `0x08020746` (HR 62), in register order. Bounds as [tabled](#where-each-register-lives); a changed value sets a change flag (bit 6). No case exists for HR 41 or HR 54-58. **Their write verdict is untested** (not in the T24 sweep).
+- **Defaults:** `sub_08012f06` picks one of two default sets from the low 5 bits of `0x2000c867` (the byte served as HR 0's low byte): `== 8` → set A, else set B. The bare-boot emulator state uses set B. Both sets hold 50 Hz-grid values (e.g. connect 47.00-50.50 Hz) even though the 12000XP ships at 60 Hz. A real 12000XP running on a 60 Hz grid still holds set B (see [Real-unit capture](#real-unit-capture-12000xp)), so on this model they are what ships.
 - **Sanitizer:** `sub_08013808` (config-load check) clamps only HR 59-62 (and HR 23/24/63/64-66). The V/F points and times are not re-checked on load.
 - **HMI end:** `tools/ramxref.py 0x2000cd5c 0x2000cda0` → six functions: defaults, sanitizer, flash validator `sub_08016652`, getter, writer, `sub_0801319a` (`cd65` only). **No HMI reader or editor.** No grid-protection label in `reference/strings_xref.csv`.
 - **Render check:** not applicable (no screen shows these fields).
@@ -277,78 +538,35 @@ registers in this range are **exactly default set B**:
   APL/UPS) instead. The grid-code tables are kept from the hybrid platform, where the 18kPV uses and
   shows them ([18kPV](#18kpv)).
 - **So the 18kPV's 0.01 s trip-time unit can't be tested on this unit:** its trip times were never
-  set for a real grid code. **They never reach the DSP** ([12000XP: no consumer](#12000xp-trip-times-have-no-consumer-2026-12)), so on the 12000XP these fields are stored and served only.
-- Catalogued as [docs/31 Q24](../../31-factory-quirks.md). Ratings are unchanged. Downstream maps may want to mark HR 25-62 as "no observed effect" on the
-  12000XP rather than publishing 50 Hz limits as if they were enforced.
+  set for a real grid code. **They never reach the DSP** ([12000XP: no consumer](#12000xp-trip-times-have-no-consumer)), so on the 12000XP these fields are stored and served only.
+- Catalogued as [docs/31 Q24](../../31-factory-quirks.md).
 
-### 12000XP: trip times have no consumer (2026-12)
+### 12000XP: trip times have no consumer
 
 The question was what the Modbus PDF's "main period" means on the 12000XP. The 18kPV answer (0.01 s) doesn't carry over, because no 12000XP image has the 18kPV's preset table. The trace shows that no code on the 12000XP ever acts on these values, so the "unit" has no behaviour to measure.
 
 **1. The ARM never sends them to the DSP.**
 - Image: `ceaa-07xx_vE_260214`. Harness: the `tools/dsp_push_matrix.py` method, with each value written on its own fresh boot and every config block built afterwards.
-- Every one of HR 25-40 and 42-53 stores both of two different test values. None of them changes a single byte of any config block 0-11, across the full 64-byte frame, not only the 0x15-0x34 payload the standard sweep compares. HR 41 is inert, as before.
+- Every one of HR 25-40, 42-53 and 59-62 stores both of two different test values. None of them changes a single byte of any config block 0-11, across the full 64-byte frame, not only the 0x15-0x34 payload the standard sweep compares. HR 41 is inert.
 - Control in the same run: HR 21 = 1 vs 2 moves block 0 `0x2c`, its known slot.
 - So the DSP config push carries none of the grid-connect points, trip points or trip times.
 
 **2. Nothing on the ARM reads the trip times either.**
 - `tools/ramxref.py 0x2000cd5c 0x2000cda0` lists six functions: the defaults writer `sub_08012cd8`, the sanitizer `sub_08013808`, the flash validator `sub_08016652`, the getter `sub_0801d48c`, the writer `sub_0801f438`, and `sub_0801319a`, which writes `cd65` only.
 - The sanitizer reads only the byte fields `cd5c`-`cd64` and the PF word `cd9e`. None of the trip-time words (`cd72`-`cd7c`, `cd8a`-`cd94`) has a reader other than the Modbus getter.
-- The other code that loads the block's base address (`0x2000cd5c`) uses offsets `+0x6c` and up, which are fields past this block.
+- Every other literal-pool load of the block's base address (`0x2000cd5c`) uses offsets `+0x44` and up (`+0x6c` and up in the trip-time search),
+  which are other fields.
+- The byte fields also have inits at `0x08013012`, and the getter and writer are the Modbus ones.
 
 **3. The DSP has no copy to act on.**
 - The 12000XP DSP (`CEAA-xx09_vE_260113`, decompiled with Ghidra and the C28x module, [docs/56 §5 setup](../../56-6000xp-dsp-ingest-vs-12000xp.md#ghidra-setup-used)) gets its settings only through those config blocks. So it cannot see HR 25-53.
 - It raises W018 (grid frequency out of range) from its own internal flag word (`0xAFA1` bits `0x400`/`0x800`, in `FUN_0009752b`), not from any Modbus-set limit. Of the 12000XP's ARM default values (1955, 2530, 4700, 5050, 2645, 2760, 5200), none appears as a compared limit in the DSP decompile. The only hit is one unrelated assignment, `0xAF31 = 5200`, so the default set isn't duplicated on the DSP as a constant table either.
 - How the DSP times its own grid trips (probably by `AC Input Range`, HR 146, which does reach block 0 `0x1a`) was not traced further.
 
-**What changes:**
-- On the 12000XP, the trip times (and the other HR 25-53 points) are **stored-only**: written, saved to flash and served back, with no effect anywhere on the ARM or the DSP. The "main period" has no unit to prove on this model, and IR/HR ratings for its unit stay as they are.
-- This supports the off-grid inference above (docs/31 Q24): the unit's grid acceptance is decided elsewhere.
-- If the bit-level and field-level "never used" rule you were considering is adopted, these rows are candidates for it. Under the current rules n/a means not served, so ratings are unchanged.
+**So on the 12000XP** the trip times and the other HR 25-53 points are **stored-only**: written, saved to flash and served back, with no effect on
+the ARM or the DSP. The unit's grid acceptance is decided elsewhere, which fits the off-grid inference in the [capture](#real-unit-capture-12000xp).
 
-### 18kPV
-
-> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 25 63 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
-
-**LCD:** the Advanced grid-regulation pages (p43 editable, p44/p45 shown) hold a table of trip levels. Each row is a level, with a threshold field and an `S` time field:
-
-| level | threshold reg → VP | time reg → VP | LCD format |
-|---|---|---|---|
-| `LV1` / `LV2` / `LV3` | HR 29 → `515C`, 33 → `515E`, 37 → `5160` | HR 31 → `515D`, 35 → `515F`, 39 → `5161` | threshold s16 3.1 `V`; time u16 3.2 `S` |
-| `HV1` / `HV2` / `HV3` | HR 30 → `5156`, 34 → `5158`, 38 → `515A` | HR 32 → `5157`, 36 → `5159`, 40 → `515B` | as above |
-| `LF1` / `LF2` / `LF3` | HR 42 → `5168`, 46 → `516A`, 50 → `516C` | HR 44 → `5169`, 48 → `516B`, 52 → `516D` | threshold s16 2.2 `Hz`; time 3.2 `S` |
-| `HF1` / `HF2` / `HF3` | HR 43 → `5162`, 47 → `5164`, 51 → `5166` | HR 45 → `5163`, 49 → `5165`, 53 → `5167` | as above |
-
-All 24 links were proven by seeding the RAM (`= reg`). The RAM is the settings struct, `0x20008912`-`0x20008940`.
-
-- **Time unit (resolved on 18kPV):** the LCD shows the trip times as `S` with two decimals: the VP is the register unchanged (seeded, `= reg`) and the DGUS field is u16 3.2, so raw 6 renders `0.06` next to `S`. The 18kPV manual's Advanced-settings figure (p.50) is the same page (LCD p43) and shows each level with a `V`/`Hz` box and an `S` box. So LCD + manual agree on seconds, and the rendering fixes the scale at 0.01 s. The Modbus PDF's "main period" is a unit disagreement only (it agrees these are the level-*n* trip times), which the rendering overrides under [provenance.md](provenance.md#which-sources-can-earn-which-rating): rated **very high**, not conflict. The factory default of 6 (0.06 s) is short for a trip delay but plausible for an emulator default set, and a provisioned unit's grid standard overwrites it. A real-unit reading would still be welcome as a cross-check.
-- **Thresholds:** LCD `V` 3.1 / `Hz` 2.2 = the Modbus PDF's 0.1 V / 0.01 Hz, and the 18kPV manual's p.50 figure labels each level `HV1`-`HV3`, `LV1`-`LV3`, `HF1`-`HF3`, `LF1`-`LF3` with `V` / `Hz`: **very high**. The manual's text only says to pick the grid regulation (p.50). It gives no trip values or ranges, so the write limits below are firmware-only.
-- **Not on the LCD or in the 18kPV manual:** HR 25-28 (connect range), 41, 54-62. `dwin_vp_trace.py --settings` finds no VP for their RAM, and the manual was searched for connect range, Q(V), power factor, reactive, active power, PF: nothing. They stay **medium** (firmware + Modbus PDF).
-
-**Write limits** (`trace18k.py --defaults`: the factory defaults are loaded first). The limits depend on the neighbouring values, so each one below holds only with the defaults in place:
-
-| reg | default | accepted |
-|---|---|---|
-| HR 25 / 56 | 1920 | 0-2299 |
-| HR 26 / 41 / 58 | 2600 | 2301-3200 |
-| HR 27 | 4750 | 4500-5999 |
-| HR 28 | 5150 | 5001-6700 |
-| HR 29 (UV1) | 1840 | 1840-2299: UV1 may not drop below UV2 |
-| HR 33 (UV2) | 1840 | 1840 only: it lies between UV1 and UV3 |
-| HR 37 (UV3) | 1840 | 0-1840 |
-| HR 30 / 34 / 38 (OV1-3) | 2645 | 2301-2645 / 2645 / 2645-3200: OV1 ≤ OV2 ≤ OV3 |
-| HR 42 / 46 / 50 (UF1-3) | 4750 | 4750-5999 / 4750 / 4500-4750 |
-| HR 43 / 47 / 51 (OF1-3) | 5150 | 5001-5150 / 5150 / 5150-6700 |
-| all trip times | 6 | 1-65535 |
-| HR 54 / 61 | 30 / 100 | 0-80 |
-| HR 57 | 2520 | 0-3200 |
-| HR 59 | 0 | 0-7 |
-| HR 60 | 100 | 0-100 |
-| HR 62 | 1000 | 750-1000 |
-
-So the absolute bounds are: voltage 0.1 V, UV ≤ 229.9 V, OV 230.1-320.0 V; frequency 0.01 Hz, UF 45.00-59.99 Hz, OF 50.01-67.00 Hz. The defaults loaded in emulation are 50 Hz-style values (47.50/51.50 Hz). A unit set up for a 60 Hz grid standard would hold different ones.
-
-### 18kPV trip-time unit: firmware trace (2026-12)
+### 18kPV trip-time unit: firmware trace
 
 The Lux 18kPV manual (p.46/50) says trip times are entered as a count of grid cycles. One 60 Hz cycle is 16.7 ms, close enough to 0.01 s to need proving. FAAB-1Bxx's bytecode settles it: **the register is 0.01 s on the 18kPV.** The cycle counts are real, but they live one step earlier, in how the factory grid-standard presets were worked out.
 
@@ -374,25 +592,10 @@ The Lux 18kPV manual (p.46/50) says trip times are entered as a count of grid cy
 - Bit 5 of settings byte `+0xca` (`0x200089b6`) is never tested: no `ubfx #5`, no `tst #0x20` and no shift to bit 5 among the 45 byte accesses.
 - It is only cleared (`ands #0xdf`) by the factory-default loader `sub_08016590`, so it defaults to 0. It still reaches the DSP inside the whole FunctionEn2 word, and the 18kPV DSP image isn't in lxp-factory, so a DSP-side effect isn't ruled out.
 
-**What changes:**
-- The 18kPV trip-time rows stay **very high**. The unit (0.01 s) was already set by the LCD rendering. This trace explains the Lux cycles note instead of contradicting it: it's a description of how the presets were worked out, not a second unit.
-- The 12000XP's "main period" is still unproven.
-- IR 73 is now known to be in 0.01 s, not the Modbus PDF's ms (see [IR071_075](IR071_075-AutoTest.md)).
+**So** the LCD rendering and the firmware agree on 0.01 s, and Lux's cycles describe how the presets were worked out, not a second unit. IR 73 is in
+0.01 s too, not the Modbus PDF's ms ([IR071_075](IR071_075-AutoTest.md)).
 
-### Never used on the 12000XP (2026-12)
-
-HR 25-40, 42-53 and 59-62 now rate **n/a (unused)** on the 12000XP under the [never used](provenance.md#never-used-fields-owner-decision-2026-12) rule. HR 41 and 54-58 were already n/a (not served).
-- **Static:** inside the block `0x2000cd5c..0x2000cd9f`, only these touch the fields:
-  - the defaults writer (`sub_08012cd8`, plus the byte inits at `0x08013012`);
-  - the sanitizer `sub_08013808`, which only clamps the byte fields and HR 62;
-  - the Modbus getter `sub_0801d48c` and writer `sub_0801f438`;
-  - the flash check `sub_08016652`.
-
-  Every other literal-pool load of the block base accesses offsets `+0x44` and up, which are other fields.
-- **DSP:** all 32 registers store both test values and move no byte. Sweep: each value written on its own fresh boot of ceaa-07xx, then DSP config blocks 0-11 built and compared over the full 64-byte frame, residue offsets included; control HR 21 bit 1 moves block 0 `0x2c` in the same run.
-- The old ratings (including the Monitor Center highs on HR 25-28 and HR 60) stay in the cells. Their meaning is still documented in the Labels & descriptions rows; on the 12000XP the field just has no effect.
-
-### 6000XP: the DSP discards the trip times (2026-12)
+### 6000XP: the DSP discards the trip times
 
 The 6000XP does send its trip times to the DSP. The question was what the DSP does with them. The answer is nothing: its config parser has no case for the block that carries them, nor for the block carrying the trip points. So the "main period" has no unit to find on this model either.
 
@@ -413,21 +616,21 @@ The 6000XP does send its trip times to the DSP. The question was what the DSP do
 - RAM: `0x200068c2`-`0x200068cc` (HR 32, 36, 40, 31, 35, 39) and `0x200068da`-`0x200068e2` (HR 45, 49, 44, 48), found by writing test values.
 - `tools/ramxref.py` and a scan for loads through the settings base pointer list four functions only: the defaults writer `sub_08014d28`, the block filler `sub_08020a50`, the Modbus getter `sub_0803468c` and the Modbus writer `sub_08036524`.
 - The block-8 points (HR 28-30, 33, 34, 38, 42, 43) have the same four readers.
-- ~~**HR 23 and HR 24 are the exception.** `sub_0801f092` reads their bytes (`0x200068b1`/`b2`), so connect and reconnect time are live on the ARM even though the DSP ignores block 8.~~ **Corrected (2026-12):** `ramxref` filed that read under the wrong function. The code at `0x0801f0da` is a separate routine with no prologue that starts right after `sub_0801f092`'s return, and its only caller is the block-8 filler (`0x08021442`). It packs HR 23/24 (and HR 59-61, 63) into the block-8 staging words `0x200071d8`/`0x200071dc`. So HR 23/24 have no ARM consumer either: on `ccaa-xx12xx` they only ride block 8 ([HR 59-62 trace](#hr-59-62-never-used-on-either-model-2026-12)).
+- **HR 23 and HR 24 have no ARM consumer either.** `ramxref` files a read of their bytes (`0x200068b1`/`b2`) under `sub_0801f092`, but the code at
+  `0x0801f0da` is a separate routine with no prologue that starts right after that function's return. Its only caller is the block-8 filler
+  (`0x08021442`). It packs HR 23/24 (and HR 59-61, 63) into the block-8 staging words `0x200071d8`/`0x200071dc`, so on `ccaa-xx12xx` they only ride
+  block 8 ([HR 59-62 trace](#hr-59-62-never-used-on-either-model)).
 
-**What changes:**
-- On the 6000XP, the trip times and trip points are **sent but ignored**: the ARM packs them into blocks 8 and 10, and this DSP release discards both. As on the 12000XP, the "main period" has no behaviour to measure here, and the unit stays unproven outside the 18kPV.
-- The 6000XP ARM defaults are HR 31 500, HR 32 2000, HR 35 10, HR 36 100, HR 39 0, HR 40 8, HR 44 10, HR 45 215, HR 48/49 0. They give no hint at the unit either.
-- **Ratings: 19 cells moved to n/a (owner decision, 2026-12).** Part 2 of the [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12) asked that no config-block byte moves. Here bytes do move, but the DSP parser discards the blocks, and the owner amended part 2 to accept that receive-side proof. HR 27-36, 38-40, 42-45, 48 and 49 now rate n/a on the 6000XP: 2 were high (HR 27, 28, through the Monitor Center rule), 7 medium and 10 low. HR 23 and 24 keep their ratings (the reason first given, an ARM reader, was wrong; the newer DSP `CCAA-xxxx15` does use them, see [below](#hr-59-62-never-used-on-either-model-2026-12)). HR 46, 47, 50 and 51 store only one test value, so the sweep proves nothing for them and they keep theirs too.
-- ~~Only one 6000XP DSP release is in lxp-factory, so a later release could start parsing blocks 8 and 10.~~ *Update (2026-12):* lxp-factory now has `CCAA-xxxx15_260519` (paired with ARM `ccaa-xx15xx_260519`). Its parser gained a block-8 case, but it reads only bytes `0x15`-`0x1c`. The trip points sit after that in block 8 and are still never read, and block 10 still has no case. So these 19 n/a cells hold on that release too ([details](#hr-59-62-never-used-on-either-model-2026-12)).
+**4. The newer DSP doesn't use them either.** `CCAA-xxxx15_260519` (paired with ARM `ccaa-xx15xx_260519`) has a block-8 case, but it reads only bytes
+`0x15`-`0x1c`. The trip points sit after that and are never read, and block 10 still has no case ([details](#hr-59-62-never-used-on-either-model)).
 
-### Never used on the 6000XP (2026-12)
+**So on the 6000XP** the trip times and trip points are **sent but ignored**. Bytes do move in the config blocks, but the
+[never-used rule](provenance.md#never-used-fields-owner-decision-2026-12) accepts this receive-side proof. HR 23/24 aren't covered: `CCAA-xxxx15` does use them. HR 46, 47, 50 and 51 store only
+one test value, so the sweep proves nothing for them. The ARM defaults give no hint at the trip-time unit.
 
-HR 25, 26, 37, 52 and 53 now rate **n/a (unused)** on the 6000XP. *Update:* HR 27-36, 38-40, 42-45, 48 and 49 have since followed, on receive-side proof ([DSP trace](#6000xp-the-dsp-discards-the-trip-times-2026-12)). Unlike the 12000XP, the 6000XP **pushes** most of this block to the DSP (HR 27-36, 38-40, 42-45, 48, 49, trip times included; HR 46, 47, 50, 51 store only one test value). Only these five move nothing and have no reader beyond the defaults, the sanitizer and the Modbus getter/writer. Rule: [never used](provenance.md#never-used-fields-owner-decision-2026-12). Method and evidence: [provenance.md, 6000XP pass](provenance.md#never-used-fields-owner-decision-2026-12).
+### HR 59-62: never used on either model
 
-### HR 59-62: never used on either model (2026-12)
-
-**Question (owner, 2026-12):** HR 59-62 (reactive-power type, active-power %, reactive-power %, PF) reach the DSP on some units. Does the DSP use them, or pass them on to another processor? **Answer:** no, on every image in lxp-factory for both models. They are stored and served, and nothing acts on them.
+**Question:** HR 59-62 (reactive-power type, active-power %, reactive-power %, PF) reach the DSP on some units. Does the DSP use them, or pass them on to another processor? **Answer:** no, on every image in lxp-factory for both models. They are stored and served, and nothing acts on them.
 
 **12000XP (`ceaa-07xx_vE_260214`): they never leave the ARM.**
 - Readers of `cd5c`/`cd5d` (HR 60/61), `cd63` (HR 59) and `cd9e` (HR 62), from `tools/ramxref.py`: the defaults writer `sub_08012f06`, the sanitizer `sub_08013808`, the flash check `sub_08016652` (HR 60/61 only), the getter `sub_0801d48c` and the writer `sub_0801f596`. No staging copy, no block filler.
@@ -437,50 +640,32 @@ HR 25, 26, 37, 52 and 53 now rate **n/a (unused)** on the 6000XP. *Update:* HR 2
 **6000XP: they reach the DSP in block 8, and the DSP doesn't use them.**
 - **ARM, both releases.** `ccaa-xx12xx_comm_250806` (`tools/dsppush6k.py`): HR 59 → block 8 `0x16`, HR 61 → `0x17`, HR 60 → `0x18`, HR 62 → `0x1d`/`0x1e`, and nowhere else in blocks 0-15. The path is the staging routine `0x0801f0da`, which builds `0x200071d8` = {HR 60, HR 61, HR 59, HR 63} and `0x200071d8+4` = {HR 24, HR 23 in the top bytes}; the filler `sub_08020a50` writes both words big-endian at `0x15`/`0x19`, then HR 62. `ccaa-xx15xx_260519` (static) has the same shape: staging `0x08020ee4` (only caller, the block-8 filler at `0x0802328a`) from settings base `0x20009df8`. The getter's cases there confirm the offsets: HR 59 +7, HR 60 +0, HR 61 +1, HR 62 +`0x42`, HR 63 +8, HR 23 +`0x94`, HR 24 +`0x96`. In that release HR 23/24 are u16s, and they fill the whole second word.
 - **Other ARM readers, both releases:** the defaults writer, the sanitizer, the config-flash load, the getter and the writer. None of them feeds another link, including the USART1 PV link.
-- **DSP `CCAA-xxxx12_dsp_251010_3`:** the parser `FUN_003ee572` has no block-8 case ([trace](#6000xp-the-dsp-discards-the-trip-times-2026-12)). Block 8 is received and dropped.
+- **DSP `CCAA-xxxx12_dsp_251010_3`:** the parser `FUN_003ee572` has no block-8 case ([trace](#6000xp-the-dsp-discards-the-trip-times)). Block 8 is received and dropped.
 - **DSP `CCAA-xxxx15_260519`:** the parser `FUN_003ee56d` adds a block-8 case. It reads two big-endian u32s, `0x15`-`0x18` into `0x9b08` and `0x19`-`0x1c` into `0x9b0a`, sets the received bit `0x9d00 |= 0x100`, and reads no further. So HR 62 (`0x1d`) isn't read off the frame at all.
   - `0x9b0a` (HR 23/24) is live. `FUN_003f0872` loads its low or high word (HR 23 or HR 24, chosen by state bit `0x9ac5 & 0x80`) × 50 into the count limit `0x9683` of a timer. This fits a connect/reconnect delay counted in 20 ms steps (inferred).
   - `0x9b08` (HR 63/59/61/60) has **no reader**. Across every Ghidra-resolved reference in the image, it appears only as the destination of the two `MOVL` stores in the parser. Every non-blank word outside the analysed code was also force-disassembled (`tools/ghidra/Gaps.java`): no reference, and no direct-page access to `@0x8`/`@0x9` under `DP 0x26c`. The image's one unresolved `@0x8` access (`FUN_003f2176`) follows a call to `FUN_003f14dd`, which leaves `DP` at `0x271`, so it touches `0x9c48`. No `XARn` is loaded with an address in `0x9b00`-`0x9b0f`.
 - **No relay to another processor.** The xx15 DSP's only communication peripherals in use (peripheral frames as mapped for the F2803x) are SCI-A, the ARM link (TX copy `FUN_003f5289` from the frame built at `0x9d0b`), and eCAN-A, which docs take as the parallel link. No SPI, I2C or LIN registers are referenced, and no CLA instructions appear. A relay would first have to read `0x9b08`, and nothing does. The xx12 DSP never stores the block at all: its receive buffer `0x98c0` is read only by the frame handler (header bytes up to `+0x13`) and the parser.
 - **Part 3:** no 6000XP LCD field shows any of the four (6000XP traced: no).
 
-**What changes:**
-- **6000XP ratings: HR 59-62 move to n/a (unused).** The proof is receive-side on `ccaa-xx12xx` + `CCAA-xxxx12`, where block 8 is dropped, under the amended part 2 of the [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12). HR 60's was high (Monitor Center), the other three were medium. On `ccaa-xx15xx` + `CCAA-xxxx15` the block is parsed but the field is never read. The owner accepted that as proof (2026-12, the parsed-but-never-read branch of [part 2](provenance.md#never-used-fields-owner-decision-2026-12)), so the cells hold on both releases.
-- HR 23/24 on the 6000XP keep their ratings. Their first stated reason (an ARM reader) was wrong, and the real use is on the xx15 DSP. *(Follow-up: they rate n/a on the 12000XP; see [HR023_024](HR023_024-ConnectTime_ReconnectTime.md#never-used-on-the-12000xp-used-on-the-newer-6000xp-2026-12).)*
-- HR 63 rides in the same dead word on the 6000XP (block 8 `0x15`). *Done (2026-12):* it now rates n/a on the 6000XP and the 12000XP ([HR063](HR063-PowerSoftStartSlope.md#never-used-on-the-12000xp-or-6000xp-2026-12)).
+**What follows:**
+- **HR 23/24** are used by the xx15 DSP, but not on the 12000XP: see [HR023_024](HR023_024-ConnectTime_ReconnectTime.md#never-used-on-the-12000xp-used-on-the-newer-6000xp).
+- **HR 63** rides in the same dead word on the 6000XP (block 8 `0x15`) and is unused on both models ([HR063](HR063-PowerSoftStartSlope.md#never-used-on-the-12000xp-or-6000xp)).
 - **Physical cross-check (suggested):** set HR 60 to 10 % on a loaded 6000XP and a 12000XP. If the trace is right, output power isn't capped on either.
 
-### Terminology / discrepancies
+### Names and terminology
 
 - Modbus PDF wording swaps "level" and "class" for the same protection tier (p.16-17). Both mean stage 1/2/3.
 - Modbus PDF HR 27/28 describe themselves as a *voltage* range though they're the frequency (0.01 Hz) connect limits (p.15). Copy-paste in the Modbus PDF; the fw bounds (45-65 Hz) confirm frequency.
-- "Main period" is never defined in the Modbus PDF. On the 12000XP (no HMI field) the times can't be converted to seconds from this evidence, and no code there consumes them: they never reach the DSP and nothing on the ARM reads them ([trace](#12000xp-trip-times-have-no-consumer-2026-12)). A real 12000XP still holds the 50 Hz default set on a 60 Hz grid, so its values don't help either ([Real-unit capture](#real-unit-capture-12000xp)). On the 18kPV the LCD and the 18kPV manual figure show them as seconds at 0.01 s (see 18kPV); whether the 12000XP uses the same unit is not proven. On the 6000XP the ARM sends them to the DSP raw, but the DSP config parser discards that block, so there is nothing to measure there either ([trace](#6000xp-the-dsp-discards-the-trip-times-2026-12)). The Lux manual's "grid cycles" are explained on the 18kPV: the factory presets were worked out as cycle counts and stored as 0.01 s ([trace](#18kpv-trip-time-unit-firmware-trace-2026-12)).
-- HR 59 value 7 (`QV_Dynamic`): the Modbus PDF lists it, the 12000XP factory rejects it (the 18kPV accepts 0-7).
-- HR 46-51 boot 0 under set B is outside the writer's window (4501-5999 / 5001-6499). Most likely 0 means "level unused", but that's not proven.
+- "Main period" (trip times) is never defined in the Modbus PDF. The Lux 18kPV manual's "grid cycles" are how the factory presets were worked out before
+  being stored as 0.01 s ([trace](#18kpv-trip-time-unit-firmware-trace)).
+- 12000XP and 6000XP HR 46, 47, 50 and 51 boot at 0, outside their own write windows (4501-5999 / 5001-6499). Most likely 0 means "level unused", but
+  that's not proven.
 
-### Monitor Center (2026-12)
+### Conflicts
 
-Raised from medium to high under the [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12) (owner decision, 2026-12): a concept a Monitor Center document defines, expands on or mentions raises a medium field to high. The per-source tables above predate it.
-
-- **HR 25** `GridVoltConnLow`, 12000XP: Monitor Center Overview p.22, p.40 "Grid Volt Connect Low(V)".
-- **HR 25** `GridVoltConnLow`, 18kPV: Monitor Center Overview p.22, p.40 "Grid Volt Connect Low(V)".
-- **HR 25** `GridVoltConnLow`, 6000XP: Monitor Center Overview p.22, p.40 "Grid Volt Connect Low(V)".
-- **HR 26** `GridVoltConnHigh`, 12000XP: Monitor Center Overview p.22, p.40 "Grid Volt Connect High(V)".
-- **HR 26** `GridVoltConnHigh`, 18kPV: Monitor Center Overview p.22, p.40 "Grid Volt Connect High(V)".
-- **HR 26** `GridVoltConnHigh`, 6000XP: Monitor Center Overview p.22, p.40 "Grid Volt Connect High(V)".
-- **HR 27** `GridFreqConnLow`, 12000XP: Monitor Center Overview p.22, p.41 "Grid Freq Connect Low(Hz)".
-- **HR 27** `GridFreqConnLow`, 18kPV: Monitor Center Overview p.22, p.41 "Grid Freq Connect Low(Hz)".
-- **HR 27** `GridFreqConnLow`, 6000XP: Monitor Center Overview p.22, p.41 "Grid Freq Connect Low(Hz)".
-- **HR 28** `GridFreqConnHigh`, 12000XP: Monitor Center Overview p.22, p.40 "Grid Freq Connect High(Hz)".
-- **HR 28** `GridFreqConnHigh`, 18kPV: Monitor Center Overview p.22, p.40 "Grid Freq Connect High(Hz)".
-- **HR 28** `GridFreqConnHigh`, 6000XP: Monitor Center Overview p.22, p.40 "Grid Freq Connect High(Hz)".
-- **HR 60** `ActivePowerPercentCMD`, 12000XP: Monitor Center Overview p.22, p.41 "Active Power Percent(%)", the maximum output power.
-- **HR 60** `ActivePowerPercentCMD`, 18kPV: Monitor Center Overview p.22, p.41 "Active Power Percent(%)", with an 18kPV example (100 % = 12 kW output).
-- **HR 60** `ActivePowerPercentCMD`, 6000XP: Monitor Center Overview p.22, p.41 "Active Power Percent(%)".
-- **HR 41** `GridVoltMovAvgHigh`, 18kPV: 18kPV manual v2.4.2 p.50 web setting `Grid Volt Mov Avg High(V)` (Installer Settings, a Monitor Center chapter).
-- **HR 59** `ReactivePowerCMDType`, 18kPV: 18kPV manual v2.4.2 p.49 web setting `Reactive Power Type` (Installer Settings, a Monitor Center chapter).
-- **HR 61** `ReactivePowerPercentCMD`, 18kPV: 18kPV manual v2.4.2 p.49 web setting `Reactive Power Percent (%)` (Installer Settings, a Monitor Center chapter).
-- **HR 62** `PFCMD`, 18kPV: 18kPV manual v2.4.2 p.49 web setting `PF CMD` (Installer Settings, a Monitor Center chapter).
+- **18kPV HR 61 default:** the emulated default is 100, but writes accept only 0-80. Not explained.
+- **12000XP function names:** the traces place the defaults writer at `sub_08012f06` or `sub_08012cd8`, and the Modbus writer at `sub_0801f596` or
+  `sub_0801f438`. One known cause of such a mismatch: `ramxref` can file an access under the function before it, as it did for `sub_0801f092` on the 6000XP.
 
 ## Test coverage
 
@@ -488,52 +673,17 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 - **Flash persistence (T03):** the grid-protection registers pinned in the shared `SETTINGS_MAP` ([`settings_persist_contract.py`](../../../tests/settings_persist_contract.py) — HR 25-40, 43-49, 51-53, 59-61 of this range) round-trip **cross-image** (ours writes the factory on-flash byte layout; the factory writes and ours reads it back) in [`test_persist_crossimage.py`](../../../tests/test_persist_crossimage.py) (`test_ours_writes_the_factory_byte_layout_full` / `test_factory_persists_ours_reads_by_class`), plus single-image cold-boot via `test_settings_persist_across_cold_boot` ([`test_arm_sim.py`](../../../tests/test_arm_sim.py)). Registers in this range not in `SETTINGS_MAP` (e.g. HR 62) have no persistence test.
 
-### 6000XP serving (ccaa-xx12xx)
+## History
 
-> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
-> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
-> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> No row here is shown on the emulated segment LCD (`tools/seg6k.py`), so each rating rests on the
-> 6000XP manual v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
-> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
-
-| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
-|---|---|---|---|---|
-| HR 25 | GridVoltConnLow | u16 `0x200068e8` raw | `1955` | silent |
-| HR 26 | GridVoltConnHigh | u16 `0x200068e6` raw | `2530` | silent |
-| HR 27 | GridFreqConnLow | u16 `0x200068ec` raw | `4700` | silent |
-| HR 28 | GridFreqConnHigh | u16 `0x200068ea` raw | `5050` | silent |
-| HR 29 | GridVoltLimit1Low | u16 `0x200068bc` raw | `1955` | silent |
-| HR 30 | GridVoltLimit1High | u16 `0x200068b6` raw | `2530` | silent |
-| HR 31 | GridVoltLimit1LowTime | u16 `0x200068c8` raw | `500` | silent |
-| HR 32 | GridVoltLimit1HighTime | u16 `0x200068c2` raw | `2000` | silent |
-| HR 33 | GridVoltLimit2Low | u16 `0x200068be` raw | `1150` | silent |
-| HR 34 | GridVoltLimit2High | u16 `0x200068b8` raw | `2645` | silent |
-| HR 35 | GridVoltLimit2LowTime | u16 `0x200068ca` raw | `10` | silent |
-| HR 36 | GridVoltLimit2HighTime | u16 `0x200068c4` raw | `100` | silent |
-| HR 37 | GridVoltLimit3Low | u16 `0x200068c0` raw | `0` | silent |
-| HR 38 | GridVoltLimit3High | u16 `0x200068ba` raw | `2760` | silent |
-| HR 39 | GridVoltLimit3LowTime | u16 `0x200068cc` raw | `0` | silent |
-| HR 40 | GridVoltLimit3HighTime | u16 `0x200068c6` raw | `8` | silent |
-| HR 41 | GridVoltMovAvgHigh | not served (constant, no RAM read) | `0` | silent |
-| HR 42 | GridFreqLimit1Low | u16 `0x200068d4` raw | `4700` | silent |
-| HR 43 | GridFreqLimit1High | u16 `0x200068ce` raw | `5200` | silent |
-| HR 44 | GridFreqLimit1LowTime | u16 `0x200068e0` raw | `10` | silent |
-| HR 45 | GridFreqLimit1HighTime | u16 `0x200068da` raw | `215` | silent |
-| HR 46 | GridFreqLimit2Low | u16 `0x200068d6` raw | `0` | silent |
-| HR 47 | GridFreqLimit2High | u16 `0x200068d0` raw | `0` | silent |
-| HR 48 | GridFreqLimit2LowTime | u16 `0x200068e2` raw | `0` | silent |
-| HR 49 | GridFreqLimit2HighTime | u16 `0x200068dc` raw | `0` | silent |
-| HR 50 | GridFreqLimit3Low | u16 `0x200068d8` raw | `0` | silent |
-| HR 51 | GridFreqLimit3High | u16 `0x200068d2` raw | `0` | silent |
-| HR 52 | GridFreqLimit3LowTime | u16 `0x200068e4` raw | `0` | silent |
-| HR 53 | GridFreqLimit3HighTime | u16 `0x200068de` raw | `0` | silent |
-| HR 54 | MaxQPercentForQV | not served (constant, no RAM read) | `0` | silent |
-| HR 55 | V1L | not served (constant, no RAM read) | `0` | silent |
-| HR 56 | V2L | not served (constant, no RAM read) | `0` | silent |
-| HR 57 | V1H | not served (constant, no RAM read) | `0` | silent |
-| HR 58 | V2H | not served (constant, no RAM read) | `0` | silent |
-| HR 59 | ReactivePowerCMDType | byte `0x200068b3` raw | `0` | silent |
-| HR 60 | ActivePowerPercentCMD | byte `0x200068ac` raw | `100` | silent |
-| HR 61 | ReactivePowerPercentCMD | byte `0x200068ad` raw | `0` | silent |
-| HR 62 | PFCMD | u16 `0x200068ee` raw | `1000` | silent |
+- 2026-12, [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12), 12000XP to n/a (unused): HR 25-28 and 60 from high; HR 29, 30, 33, 34, 37, 38, 42, 43,
+  46, 47, 50, 51, 59, 61 and 62 from medium; the trip times (HR 31, 32, 35, 36, 39, 40, 44, 45, 48, 49, 52, 53) from low.
+- 2026-12, [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12), 6000XP to n/a (unused): HR 25-28 and 60 from high; HR 29, 30, 33, 34, 37, 38, 42, 43, 59,
+  61 and 62 from medium; the trip times from low. For the 19 trip cells in DSP blocks 8 and 10, and then HR 59-62, the owner extended the rule to accept
+  receive-side proof.
+- 2026-12, [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12): 18kPV HR 25-28, 41 and 59-62 from medium to high.
+- The file first said the DSP enforces these limits from the config snapshot ([`docs/08`](../../08-arm-dsp-config-protocol.md),
+  [`docs/10`](../../10-dsp-config-field-map.md)), with the offsets still open. On the 12000XP and 6000XP the DSP never acts on them.
+- HR 41 and 54-58 were first listed as live on the 12000XP; the trace found no RAM behind them.
+- The 12000XP's 50 Hz defaults were first assumed to be overridden on a provisioned unit. The capture shows a real unit holding them.
+- 2026-12: HR 23/24 were first said to have an ARM reader (`sub_0801f092`) on the 6000XP; that code belongs to the block-8 filler.
+- 2026-12: only one 6000XP DSP release was available at first; `CCAA-xxxx15_260519` was checked later and changed nothing here.

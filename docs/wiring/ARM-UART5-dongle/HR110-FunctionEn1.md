@@ -1,51 +1,194 @@
 # HR 110 — FunctionEn1 (bitfield)
 
-> **Write order:** the cross-register write rules for these registers (bounds that follow another register, gates, and writes that rewrite other registers) are in [`write-order.md`](write-order.md), which wins where a fixed `writes a-b` range here is really one instance of such a rule. Each register's tranche is also a column of [`fields.md`](fields.md).
+> **Dongle Modbus**, holding register (func `0x03`/`0x06`). Authoritative. [Index](registers.md) · [write order and cross-register rules](write-order.md) (they win over any fixed write range here) · [method and rating scale](provenance.md) · [all fields](fields.md)
 
-> **Dongle Modbus**, holding register (func `0x03`/`0x06`). Authoritative. See the [index](registers.md).
+## Fields
 
-| bit | field | note |
+| reg | field | name | description | metadata source |
+|---|---|---|---|---|
+| HR 110 bit 0 | FunctionEn1.ubPVGridOffEn | PV grid-off (battery-less off-grid) enable | Battery-less off-grid enable: lets the unit supply its output from PV alone with no battery. Served and writable on all three models; cold-boot/factory-restore default is set (enabled). | HMI trace |
+| HR 110 bit 1 | FunctionEn1.ubFastZeroExport | Fast zero-export enable | Fast zero-export enable: tightens export control (18kPV LCD `Zero Export`). On the 18kPV only; the 12000XP and 6000XP store the bit but no screen shows it. The 5 s vs fast adjustment timing is not traced. | HMI trace |
+| HR 110 bit 2 | FunctionEn1.ubMicroGridEn | Micro-grid enable | Micro-grid enable, for a generator wired to the grid terminal. Shown on the 18kPV only; stored on the others. The "charge from it and never export" behaviour is not traced. | HMI trace |
+| HR 110 bit 3 | FunctionEn1.ubBatShared | Battery shared (parallel) enable | Battery-shared enable for a parallel system on one battery bank. On the 12000XP, writing HR 112 = 1 or 3 sets it and HR 112 = 0 clears it, and with HR 112 ≠ 0 it widens the HR 101/102 limits to system totals. The master-broadcast behaviour is not traced. | HMI trace |
+| HR 110 bit 4 | FunctionEn1.ubChgLastEn | Charge-last enable | Charge-last enable: battery charging gets the lowest priority for solar. Shown on the 18kPV only; stored on the others. Priority behaviour not traced. | HMI trace |
+| HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | CT sample ratio (0 = 1/1000, 1 = 1/3000) | Grid CT winding ratio, 2-bit enum: 0 = 1000:1, 1 = 3000:1, 2 = 2000:1 (3 has no option). The 12000XP shows it only while `Grid CT Connection` (HR 226 b2) is on; the 6000XP accepts 0-2. | HMI trace |
+| HR 110 bit 7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | Buzzer enable | Buzzer (alarm) enable, not named by the Modbus PDF. 12000XP and 6000XP show it; the 18kPV stores it only. | HMI trace |
+| HR 110 bit 10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | Hybrid mode enable | Hybrid-mode enable, not named by the Modbus PDF; 12000XP HMI only. Static code needs it set together with HR 21 bit 15 for export (not driven). | HMI trace |
+| HR 110 bits 12-13 | FunctionEn1.PVCTSampleRatio | PV CT sample ratio (0 = 1/1000, 1 = 1/3000) | PV-side CT ratio per the Modbus PDF (0 = 1000:1, 1 = 3000:1). No model shows it; the 6000XP accepts 0-3. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 110 bit 14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | Green function (EPS idle power saving) enable | Green function (idle power saving) enable, not named by the Modbus PDF. 12000XP HMI and 6000XP manual. The 60 W / 10 min cut-off is not traced. | HMI trace |
+| HR 110 bit 15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | Battery ECO enable | Battery ECO enable: bypass once the battery reaches On-Grid EOD with AC charging off. Not named by the Modbus PDF. 12000XP HMI and 6000XP manual. The bypass behaviour is not traced. | HMI trace |
+
+## Behavior
+
+- **One u16 of feature flags on all three models.** Read-modify-write it: every bit shares the word.
+- **Bits 7, 10, 14 and 15 aren't in the Modbus PDF.** Their names come from the 12000XP HMI (`Buzzer Enable`, `Hybrid Mode`,
+  `Green Function Enable`, `Battery ECO Enable`).
+- **CT ratio (bits 5-6) has three values:** 0 = 1000:1, 1 = 3000:1, 2 = 2000:1. The Modbus PDF lists only 0 and 1.
+- **What each model has:** bits 0, 3 and 5-6 are used on all three. Bits 1, 2 and 4 are shown only on the 18kPV and are unused on the
+  6000XP. Bits 7, 14 and 15 are named only on the 12000XP and 6000XP, and bit 10 only on the 12000XP. No model shows the PV CT ratio (bits
+  12-13).
+- The further feature word `uFunctionEn2` is HR 179 ([HR176_180](HR176_180-power-caps-fans-FunctionEn2.md)).
+
+## 12000XP
+
+> Firmware: `ceaa-07xx`.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 110 bit 0 | FunctionEn1.ubPVGridOffEn | bool | — | — | yes | very high | 0-1 (1) |
+| HR 110 bit 1 | FunctionEn1.ubFastZeroExport | bool | — | — | no | low | 0-1 |
+| HR 110 bit 2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | low | 0-1 |
+| HR 110 bit 3 | FunctionEn1.ubBatShared | bool | — | — | yes | very high | 0-1 (0) |
+| HR 110 bit 4 | FunctionEn1.ubChgLastEn | bool | — | — | no | low | 0-1 |
+| HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | enum | — | — | yes | high | 0-2 (0) |
+| HR 110 bit 7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | yes | high | 0-1 (1) |
+| HR 110 bit 10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | medium | 0-1 |
+| HR 110 bits 12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | low | 0-1 per the Modbus PDF |
+| HR 110 bit 14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | bool | — | — | yes | high | 0-1 (0) |
+| HR 110 bit 15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | yes | high | 0-1 |
+
+- **Served from:** the upper half of the 32-bit config word `0x2000c86f` (`0x2000c85c+0x13`), raw. The lower half is HR 21 FuncEn.
+
+| bit | shown as | rendered |
 |---|---|---|
-| 0 | ubPVGridOffEn | 0 disable / 1 enable |
-| 1 | ubFastZeroExport | |
-| 2 | ubMicroGridEn | |
-| 3 | ubBatShared | |
-| 4 | ubChgLastEn | |
-| 5-6 | CTSampleRatio | 0: 1/1000, 1: 1/3000 (12000XP HMI also 2: 2000:1) |
-| 7 | — (12000XP HMI `Buzzer Enable`) | not in the Modbus PDF |
-| 10 | — (12000XP HMI `Hybrid Mode`) | not in the Modbus PDF |
-| 12-13 | PVCTSampleRatio | 0: 1/1000, 1: 1/3000 |
-| 14 | — (12000XP HMI `Green Function Enable`) | not in the Modbus PDF |
-| 15 | — (12000XP HMI `Battery ECO Enable`) | not in the Modbus PDF |
+| 0 | `PV Grid Off:` checkbox, Settings › Application p1/4 row 4 | both ways |
+| 3 | `Battery Shared:` checkbox, Application p4/4 row 3 | both ways |
+| 5-6 | `CT Sample Ratio:` Application p3/4 (Hybrid Setting) row 5, only while `Grid CT Connection` (HR 226 b2) is checked | 0 `1000:1`, 1 `3000:1`, 2 `2000:1`, 3 `-` (no option) |
+| 7 | `Buzzer Enable:` checkbox, Common p2/2 row 2 | both ways |
+| 10 | `Hybrid Mode:` checkbox, Application p3/4 (Hybrid Setting) row 1 | both ways |
+| 14 | `Green Function Enable:` checkbox, Common p1/2 | both ways |
+| 15 | `Battery ECO Enable:` checkbox, Common p1/2 | both ways |
+| 1, 2, 4, 12-13 | not on any 12000XP screen | — |
 
-## Side-effects of writing
+### Writes and side-effects
 
-**Secondary feature-enable word** incl. CT (current-transformer) sample ratios —
-persisted to config flash and pushed to the DSP in the config snapshot over USART3
-([`docs/08`](../../08-arm-dsp-config-protocol.md)). The CT ratios affect how metering
-currents are scaled. (A further `uFunctionEn2` word is HR 179, index-only.)
+- **Persisted** to config flash and **pushed to the DSP** in the config snapshot over USART3
+  ([`docs/08`](../../08-arm-dsp-config-protocol.md)). The CT ratios affect how metering currents are scaled.
+- **HR 112 changes bit 3:** writing SetSystemType 1 or 3 sets it, writing 0 clears it ([HR112](HR112-SetSystemType.md)).
+- **A region/grid-code default routine** (`sub_08012f06`) sets or clears bit 0.
+- **Export needs Hybrid Mode:** `sub_08018d44` tests the word against mask `0x04008000`, i.e. HR 21 bit 15 (`Export to Grid`) **and** bit 10
+  both set (static read, behaviour not driven).
+- **Defaults:** bit 0 is set at cold boot (`PV Grid Off` checked on the factory screen); that is the image's default, not a commissioned
+  unit's. The defaults of bits 3, 7 and 14 are the 12000XP manual's, and the CT ratio's is the Lux SNA-US 12K manual's.
 
-## Provenance & confidence
+### Why these ratings
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
+| field | basis |
+|---|---|
+| bit 0 | **very high:** HMI `PV Grid Off` + 12000XP manual p.54 (Fig 14.19), p.67 (§16.2), Disable/Enable + Modbus PDF p.20 |
+| bit 3 | **very high:** HMI `Battery Shared` + 12000XP manual p.55 (Fig 14.21; also p.40, p.67), default Disabled + Modbus PDF p.20 |
+| bits 5-6 | **high:** HMI `CT Sample Ratio:`, all codes rendered + Lux SNA-US 12K manual p.33, Application (3): CT ratio 1000:1 (default), 2000:1 or 3000:1. The Modbus PDF's 0/1 agrees but omits 2, so no boost. The 12000XP manual is silent (searched: CT ratio, CT sample, 3000) |
+| bit 7 | **high:** HMI + 12000XP manual p.53 (Fig 14.18), alarm incl. key beeps, default Enable (also p.37 first power-up, p.66). The Modbus PDF is silent on the bit |
+| bit 10 | **medium:** HMI only. The 12000XP manual names "hybrid mode" only in the status table (p.76), not as a setting, and the Modbus PDF is silent |
+| bit 14 | **high:** HMI + 12000XP manual p.53 (Fig 14.17), EPS idle power saving, default Disable. The Modbus PDF is silent on the bit |
+| bit 15 | **high:** HMI + 12000XP manual p.53 (Fig 14.17) and p.66: bypass once On-Grid EOD is reached with AC charge off. The Modbus PDF is silent on the bit |
+| bits 1, 2, 4, 12-13 | **low:** Modbus PDF p.20 only. On no 12000XP screen, and the 12000XP manual doesn't mention them (searched: zero export, micro-grid, charge last, CT ratio) |
 
-### Summary (for downstream register maps)
+## 18kPV
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 110 bit 0 | FunctionEn1.ubPVGridOffEn | PV grid-off (battery-less off-grid) enable | bool | — | — | yes | very high (HMI `PV Grid Off` + 12000XP manual p.54 + Modbus PDF) | yes | very high (LCD `No Battery` checkbox + 18kPV manual p.50 + Modbus PDF `ubPVGridOffEn`) | no | high (Monitor Center Overview p.20, p.28 "No Batteries" (off-grid on solar alone); 6000XP manual v1.6.3 p.28 web setting `PV Grid Off`; was medium: 6000XP manual p.45 setting 19 `PV Off-Grid` enable/disable, default disable (emulated code default has the bit set); served from u32 `0x200063bf` high half; LCD untraced; writes (`tools/write6k.py`): this bit can be set and cleared; manual v1.1.7 p.49 printed this setting's default as enable, which the code default matches; v1.3 changed it to disable; v1.6.3 p.28 `PV Grid Off` describes it as battery-less off-grid); default enable ([factory restore](provenance.md#6000xp-factory-restore-defaults) trace: `All to Default` writes HR 110 = 0x0081 whole, bit 0 set, on every grid-type selector; agrees with Lux SNA-US 6000 manual p.32 setting 19 and EG4 v1.1.7, so Lux wins over 6000XP manual v1.7.3 p.45's disable, see [Q32](../../31-factory-quirks.md)) | HMI trace | — | — | — |
-| HR 110 bit 1 | FunctionEn1.ubFastZeroExport | Fast zero-export enable | bool | — | — | no | low | yes | very high (LCD `Zero Export` checkbox + 18kPV manual p.51, p.62 + Modbus PDF `ubFastZeroExport`) | no | n/a (unused: no ARM reader extracts the bit, the LCD neither reads nor edits it; no byte of DSP blocks 0-15 moves (tools/dsppush6k.py, HR 21 b1 control); ccaa-xx12xx; was low (Modbus PDF only: served from u32 `0x200063bf` high half; 6000XP manual silent; writes (`tools/write6k.py`): this bit can be set and cleared)) | HMI trace | — | — | — |
-| HR 110 bit 2 | FunctionEn1.ubMicroGridEn | Micro-grid enable | bool | — | — | no | low | yes | very high (LCD `Micro-grid` checkbox + 18kPV manual p.50 + Modbus PDF) | no | n/a (unused: no ARM reader extracts the bit, the LCD neither reads nor edits it; no byte of DSP blocks 0-15 moves (tools/dsppush6k.py, HR 21 b1 control); ccaa-xx12xx; was low (Modbus PDF only: served from u32 `0x200063bf` high half; 6000XP manual silent; writes (`tools/write6k.py`): this bit can be set and cleared)) | HMI trace | — | — | — |
-| HR 110 bit 3 | FunctionEn1.ubBatShared | Battery shared (parallel) enable | bool | — | — | yes | very high (HMI `Battery Shared` + 12000XP manual p.55 + Modbus PDF) | yes | very high (LCD `Share battery` checkbox + 18kPV manual p.51 + Modbus PDF `ubBatShared`) | no | high (Monitor Center Overview p.21 "Share Battery"; was medium: 6000XP manual p.46 setting 21 `Battery Share`, default disable; p.27 commissioning; served from u32 `0x200063bf` high half; LCD untraced; writes (`tools/write6k.py`): this bit can be set and cleared) | HMI trace | — | — | — |
-| HR 110 bit 4 | FunctionEn1.ubChgLastEn | Charge-last enable | bool | — | — | no | low | yes | very high (LCD `Charge last` checkbox + 18kPV manual p.50 + Modbus PDF) | no | n/a (unused: no ARM reader extracts the bit, the LCD neither reads nor edits it; no byte of DSP blocks 0-15 moves (tools/dsppush6k.py, HR 21 b1 control); ccaa-xx12xx; was low (Modbus PDF only: served from u32 `0x200063bf` high half; 6000XP manual silent; writes (`tools/write6k.py`): this bit can be set and cleared)) | HMI trace | — | — | — |
-| HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | CT sample ratio (0 = 1/1000, 1 = 1/3000) | enum | — | — | yes | high (name/values: HMI `CT Sample Ratio:` rendered 0 `1000:1`, 1 `3000:1`, 2 `2000:1`, 3 `-`; shown only while `Grid CT Connection` (HR 226 b2) is on + Lux SNA-US 12K manual p.33 Application (3) CT ratio 1000:1 (default), 2000:1 or 3000:1; codes from the HMI; Modbus PDF 0/1 agrees but omits 2, so no boost; 12000XP manual silent) | yes | very high (LCD `CT ratio` 0 `1/1000`, 1 `1/3000`, 2 `1:2000` + 18kPV manual p.26, three ratios + Modbus PDF 0/1; value 2 high, the Modbus PDF omits it) | no | low (Modbus PDF only: served from u32 `0x200063bf` high half; 6000XP manual silent; writes (`tools/write6k.py`): this field accepts 0-2 (3 is refused)) | HMI trace | — | — | — |
-| HR 110 bit 7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | Buzzer enable | bool | — | — | yes | high (HMI `Buzzer Enable:` checkbox, Common p2, rendered both ways + 12000XP manual p.53 Fig 14.18 `Buzzer Enable` Enable/Disable, default Enable; Modbus PDF silent on the bit) | no | low (stored; no LCD field) | yes | high (LCD trace: on the home screen icon 26.08 is lit exactly while this bit is set (seeding byte `0x200063c1` bit 7; code `0x0800f95e`), and setting 05's views light the same icon (flashing while selected) and no other setting's do (code `0x0800f926`: screen modes 0x32/0x33); 6000XP manual p.41 setting 5 `Buzzer Enable`, default enable (= the short-boot code default, bit set; the full emulated boot holds it clear); served from u32 `0x200063bf` high half; `tools/seg6k.py icons`; writes (`tools/write6k.py`): this bit can be set and cleared) | HMI trace | — | — | — |
-| HR 110 bit 10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | Hybrid mode enable | bool | — | — | no | medium (HMI `Hybrid Mode:` checkbox, Application p3, rendered both ways; 12000XP manual names "hybrid mode" only in the status table (p.76), not as a setting; Modbus PDF silent) | no | low (stored; no LCD field) | no | low (Modbus PDF only: served from u32 `0x200063bf` high half; 6000XP manual silent; writes (`tools/write6k.py`): this bit can be set and cleared) | HMI trace | — | — | — |
-| HR 110 bits 12-13 | FunctionEn1.PVCTSampleRatio | PV CT sample ratio (0 = 1/1000, 1 = 1/3000) | enum | — | — | no | low | no | low (stored; no LCD field; 18kPV manual silent) | no | n/a (unused: no ARM reader extracts the bit, the LCD neither reads nor edits it; no byte of DSP blocks 0-15 moves (tools/dsppush6k.py, HR 21 b1 control); ccaa-xx12xx; was low (Modbus PDF only: served from u32 `0x200063bf` high half; 6000XP manual silent; writes (`tools/write6k.py`): this field accepts 0..3 with the rest of the word at its boot value)) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 110 bit 14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | Green function (EPS idle power saving) enable | bool | — | — | yes | high (HMI `Green Function Enable:` checkbox, Common p1, rendered both ways + 12000XP manual p.53 Fig 14.17 `Green Function Enable` Disable/Enable, default Disable; Modbus PDF silent on the bit) | no | low (stored; no LCD field) | no | high (Monitor Center: 6000XP manual v1.6.3 p.27 web setting `Green Function Enable` (a Monitor Center chapter); was medium: 6000XP manual p.45 setting 20 `Power Save Function`: Green Function, default disabled; served from u32 `0x200063bf` high half; LCD untraced; writes (`tools/write6k.py`): this bit can be set and cleared) | HMI trace | — | — | — |
-| HR 110 bit 15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | Battery ECO enable | bool | — | — | yes | high (HMI `Battery ECO Enable:` checkbox, Common p1, rendered both ways + 12000XP manual p.53 Fig 14.17 and p.66 `Battery ECO Enable` Disable/Enable; Modbus PDF silent on the bit) | no | low (stored; no LCD field) | no | high (Monitor Center: 6000XP manual v1.6.3 p.27 web setting `Battery ECO Enable` (a Monitor Center chapter); was medium: 6000XP manual p.45 setting 20 `Power Save Function`: ECO Mode, default disabled; served from u32 `0x200063bf` high half; LCD untraced; writes (`tools/write6k.py`): this bit can be set and cleared) | HMI trace | — | — | — |
+> Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 110 111 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
-### Labels & descriptions
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 110 bit 0 | FunctionEn1.ubPVGridOffEn | bool | — | — | yes | very high | 0-1 (0) |
+| HR 110 bit 1 | FunctionEn1.ubFastZeroExport | bool | — | — | yes | very high | 0-1 (0) |
+| HR 110 bit 2 | FunctionEn1.ubMicroGridEn | bool | — | — | yes | very high | 0-1 (0) |
+| HR 110 bit 3 | FunctionEn1.ubBatShared | bool | — | — | yes | very high | 0-1 (0) |
+| HR 110 bit 4 | FunctionEn1.ubChgLastEn | bool | — | — | yes | very high | 0-1 (0) |
+| HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | enum | — | — | yes | very high | 0-2 (0) |
+| HR 110 bit 7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | no | low | 0-1 (0) |
+| HR 110 bit 10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low | 0-1 (1) |
+| HR 110 bits 12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | low | 0-3 (0) |
+| HR 110 bit 14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | bool | — | — | no | low | 0-1 (0) |
+| HR 110 bit 15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | no | low | 0-1 (0) |
+
+HR 110 is the u16 at `0x2000899e` (factory default `0x0400`). Writes accept any word. Each bit was flipped and every VP diffed:
+
+| bit | VP (hop 2) | LCD (hop 3) |
+|---|---|---|
+| 0 | `5110` bit 1 | Basic (p19) `No Battery` checkbox |
+| 1 | `510D` bit 2 | export page (p56-p61) `Zero Export` checkbox |
+| 2 | `5110` bit 2 | Basic (p19) `Micro-grid` checkbox |
+| 3 | `5110` bit 11 | parallel page (p56) `Share battery` checkbox |
+| 4 | `5110` bit 5 | Basic (p19) `Charge last` checkbox |
+| 5-6 | `5107` (value 0-2) | Basic (p19, p46, p54) `CT ratio` drop-down: 0 `1/1000`, 1 `1/3000`, 2 `1:2000` |
+
+Bits 7-15 reach no VP. That includes the Modbus PDF's PV CT ratio at bits 12-13; the 18kPV manual has no PV CT setting either.
+
+### Why these ratings (18kPV)
+
+| field | basis |
+|---|---|
+| bit 0 | **very high:** LCD `No Battery` + 18kPV manual p.50 (Advanced Settings) + Modbus PDF `ubPVGridOffEn` |
+| bit 1 | **very high:** LCD `Zero Export` + 18kPV manual p.51, p.62 (with `Export to Grid`) + Modbus PDF `ubFastZeroExport` |
+| bit 2 | **very high:** LCD `Micro-grid` + 18kPV manual p.50 + Modbus PDF |
+| bit 3 | **very high:** LCD `Share battery` + 18kPV manual p.51, p.31 (parallel set-up step 7) + Modbus PDF `ubBatShared` |
+| bit 4 | **very high:** LCD `Charge last` + 18kPV manual p.50 + Modbus PDF |
+| bits 5-6 | **very high:** LCD `CT ratio`, three values + 18kPV manual p.26 (CT Clamp Ratio: 1000:1, 2000:1 and 3000:1, with 3000:1 supplied; the p.50 figure shows the drop-down) + Modbus PDF 0/1. **Value 2 high:** the Modbus PDF omits it |
+| bits 7, 10, 14, 15 | **low:** stored; no LCD field |
+| bits 12-13 | **low:** stored; no LCD field; 18kPV manual silent |
+
+<a id="6000xp-serving-ccaa-xx12xx"></a>
+
+## 6000XP
+
+> Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 110 bit 0 | FunctionEn1.ubPVGridOffEn | bool | — | — | no | high | 0-1 (1) |
+| HR 110 bit 1 | FunctionEn1.ubFastZeroExport | bool | — | — | no | n/a (unused) | — |
+| HR 110 bit 2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | n/a (unused) | — |
+| HR 110 bit 3 | FunctionEn1.ubBatShared | bool | — | — | no | high | 0-1 (0) |
+| HR 110 bit 4 | FunctionEn1.ubChgLastEn | bool | — | — | no | n/a (unused) | — |
+| HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | enum | — | — | no | low | 0-2 (0) |
+| HR 110 bit 7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | yes | high | 0-1 (1) |
+| HR 110 bit 10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low | 0-1 (0) |
+| HR 110 bits 12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | n/a (unused) | — |
+| HR 110 bit 14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | bool | — | — | no | high | 0-1 (0) |
+| HR 110 bit 15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | no | high | 0-1 (0) |
+
+### Where each register lives (6000XP)
+
+**Served from:** the high half of u32 `0x200063bf`, all bits. Code default `129` (`0x0081`): bits 0 and 7 set.
+
+| bit | 6000XP manual v1.7.3 | LCD trace |
+|---|---|---|
+| 0 | p.45 setting 19 `PV Off-Grid` enable/disable, default disable | — |
+| 3 | p.46 setting 21 `Battery Share`, default disable; p.27 commissioning | — |
+| 7 | p.41 setting 5 `Buzzer Enable`, default enable | home screen: icon 26.08 on while the bit is set, off while clear (byte `0x200063c1` bit 7, code `0x0800f95e`). Settings menu: setting 05's views draw the same icon, flashing while selected (`0x0800f926`, screen modes 0x32/0x33), and no other setting does |
+| 14 | p.45 setting 20 `Power Save Function`: Green Function, default disabled | — |
+| 15 | p.45 setting 20 `Power Save Function`: ECO Mode, default disabled | — |
+
+The manual is silent on the other bits. They light nothing on the home screen (`tools/seg6k.py icons`), and the views of settings 05, 19, 20
+and 21 show no change when their bits are flipped.
+
+### Writes and side-effects (6000XP)
+
+From `tools/write6k.py`:
+
+- **Single bits** can each be set and cleared, including the unused ones.
+- **Bits 5-6** accept 0-2; 3 is refused.
+- **Bits 12-13** accept 0-3 with the rest of the word at its boot value.
+- **Factory restore:** `All to Default` writes HR 110 = `0x0081` whole on every grid-type selector
+  ([trace](provenance.md#6000xp-factory-restore-defaults)).
+
+### Why these ratings (6000XP)
+
+| field | basis |
+|---|---|
+| bit 0 | **high:** 6000XP manual p.45 setting 19 + Monitor Center Overview p.20, p.28 "No Batteries" (off-grid on solar alone); manual v1.6.3 p.28 web setting `PV Grid Off` describes it as battery-less off-grid. LCD untraced. **Default enable:** the factory restore sets the bit, which agrees with the Lux SNA-US 6000 manual p.32 setting 19 and EG4 v1.1.7 p.49, so Lux wins over v1.7.3 p.45's disable (v1.3 changed it; see [Q32](../../31-factory-quirks.md)) |
+| bit 3 | **high:** 6000XP manual p.46 setting 21 + Monitor Center Overview p.21 "Share Battery". LCD untraced |
+| bits 5-6 | **low:** Modbus PDF only |
+| bit 7 | **high:** LCD trace + 6000XP manual p.41 setting 5 |
+| bit 10 | **low:** stored only; the Modbus PDF doesn't name it and the 6000XP manual is silent |
+| bit 14 | **high:** 6000XP manual p.45 setting 20 + manual v1.6.3 p.27 web setting `Green Function Enable` (a Monitor Center chapter). LCD untraced |
+| bit 15 | **high:** 6000XP manual p.45 setting 20 + manual v1.6.3 p.27 web setting `Battery ECO Enable` (a Monitor Center chapter). LCD untraced |
+| bits 1, 2, 4, 12-13 | **n/a (unused):** the word `0x200063bf` is read only for HR 110 bits 0, 3, 5-7, 10, 14 and 15. The LCD neither reads nor edits these, and no byte of DSP blocks 0-15 moves (`tools/dsppush6k.py`, HR 21 b1 control). [Rule and method](provenance.md#never-used-fields-owner-decision-2026-12) |
+
+## Evidence
+
+### Labels by source
 
 | field | source | label | what it says (our words) |
 |---|---|---|---|
@@ -106,43 +249,27 @@ currents are scaled. (A further `uFunctionEn2` word is HR 179, index-only.)
 |  | 6000XP manual p.45 | setting 20 `Power Save Function` (ECO Mode) | default disabled |
 |  | Monitor Center: 12000XP manual §16 p.66; 6000XP manual v1.6.3 p.27 | `Battery ECO Enable` | bypass at On-Grid EOD with AC charge off, until recharged; switch-over up to 15 ms |
 
-| field | description | vs Monitor Center |
-|---|---|---|
-| HR 110 bit 0 ubPVGridOffEn | Battery-less off-grid enable: lets the unit supply its output from PV alone with no battery. Served and writable on all three models; cold-boot/factory-restore default is set (enabled). | agrees |
-| HR 110 bit 1 ubFastZeroExport | Fast zero-export enable: tightens export control (18kPV LCD `Zero Export`). On the 18kPV only; the 12000XP and 6000XP store the bit but no screen shows it. The 5 s vs fast adjustment timing is not traced. | adds: which models show it |
-| HR 110 bit 2 ubMicroGridEn | Micro-grid enable, for a generator wired to the grid terminal. Shown on the 18kPV only; stored on the others. The "charge from it and never export" behaviour is not traced. | agrees on meaning; behaviour not traced |
-| HR 110 bit 3 ubBatShared | Battery-shared enable for a parallel system on one battery bank. On the 12000XP, writing HR 112 = 1 or 3 sets it and HR 112 = 0 clears it, and with HR 112 ≠ 0 it widens the HR 101/102 limits to system totals. The master-broadcast behaviour is not traced. | adds: the HR 112 side-effect and the HR 101/102 link |
-| HR 110 bit 4 ubChgLastEn | Charge-last enable: battery charging gets the lowest priority for solar. Shown on the 18kPV only; stored on the others. Priority behaviour not traced. | agrees |
-| HR 110 bits 5-6 CTSampleRatio | Grid CT winding ratio, 2-bit enum: 0 = 1000:1, 1 = 3000:1, 2 = 2000:1 (3 has no option). The 12000XP shows it only while `Grid CT Connection` (HR 226 b2) is on; the 6000XP accepts 0-2. | narrows: the Overview's `Measurement` also covers the meter type, which is not this field; adds: the numeric codes and value 2 |
-| HR 110 bit 7 | Buzzer (alarm) enable, not named by the Modbus PDF. 12000XP and 6000XP show it; the 18kPV stores it only. | agrees (manual chapters; Overview silent) |
-| HR 110 bit 10 | Hybrid-mode enable, not named by the Modbus PDF; 12000XP HMI only. Static code needs it set together with HR 21 bit 15 for export (not driven). | — (silent) |
-| HR 110 bits 12-13 PVCTSampleRatio | PV-side CT ratio per the Modbus PDF (0 = 1000:1, 1 = 3000:1). No model shows it; the 6000XP accepts 0-3. | — (silent) |
-| HR 110 bit 14 | Green function (idle power saving) enable, not named by the Modbus PDF. 12000XP HMI and 6000XP manual. The 60 W / 10 min cut-off is not traced. | agrees (6000XP chapter); its threshold not traced |
-| HR 110 bit 15 | Battery ECO enable: bypass once the battery reaches On-Grid EOD with AC charging off. Not named by the Modbus PDF. 12000XP HMI and 6000XP manual. The bypass behaviour is not traced. | agrees (manual chapters) |
+| field | our description vs the Monitor Center |
+|---|---|
+| HR 110 bit 0 ubPVGridOffEn | agrees |
+| HR 110 bit 1 ubFastZeroExport | adds: which models show it |
+| HR 110 bit 2 ubMicroGridEn | agrees on meaning; behaviour not traced |
+| HR 110 bit 3 ubBatShared | adds: the HR 112 side-effect and the HR 101/102 link |
+| HR 110 bit 4 ubChgLastEn | agrees |
+| HR 110 bits 5-6 CTSampleRatio | narrows: the Overview's `Measurement` also covers the meter type, which is not this field; adds: the numeric codes and value 2 |
+| HR 110 bit 7 | agrees (manual chapters; Overview silent) |
+| HR 110 bit 14 | agrees (6000XP chapter); its threshold not traced |
+| HR 110 bit 15 | agrees (manual chapters) |
 
-### Per-source detail
+The Monitor Center is silent on: HR 110 bit 10, HR 110 bits 12-13 PVCTSampleRatio.
 
-| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
-|---|---|---|---|---|---|
-| ubPVGridOffEn (bit 0) | name | `FunctionEn1.ubPVGridOffEn` (Modbus PDF p.20) | `PV Grid Off:` checkbox, Settings › Application p1/4, row 4 | `PV Grid Off` Disable/Enable (12000XP manual p.54, Fig 14.19); §16.2 (12000XP manual p.67) | very high |
-|  | values | 0 disable / 1 enable | unchecked / checked (rendered both) | Disable / Enable | very high |
-| ubBatShared (bit 3) | name | `FunctionEn1.ubBatShared` (Modbus PDF p.20) | `Battery Shared:` checkbox, Settings › Application p4/4, row 3 | `Battery Shared` Disabled/Enabled (12000XP manual p.55, Fig 14.21; also p.40, p.67) | very high |
-|  | values | 0 disable / 1 enable | unchecked / checked (rendered both) | Disabled / Enabled (default Disabled) | very high |
-| bits 1, 2, 4, 12-13 | all | as in the table at top (Modbus PDF p.20) | not on any 12000XP screen | not mentioned (searched 12000XP manual: zero export, micro-grid, charge last, CT ratio) | low |
-| CTSampleRatio (bits 5-6) | name | `FunctionEn1.CTSampleRatio` (Modbus PDF p.20) | `CT Sample Ratio:` Settings › Application p3/4 (Hybrid Setting), row 5; drawn only while `Grid CT Connection` (HR 226 b2) is checked | not described (searched CT ratio, CT sample, 3000) | medium (HMI + Modbus PDF) |
-|  | values | 0 1/1000, 1 1/3000 | rendered: 0 `1000:1`, 1 `3000:1`, 2 `2000:1`, 3 `-` (no option) | — | 0/1 medium (HMI + Modbus PDF); 2 medium (HMI only) |
-| bit 7 | name / values | not listed | `Buzzer Enable:` checkbox, Settings › Common p2/2, row 2: bit 1 → checked, 0 → unchecked | `Buzzer Enable` Enable \| Disable, alarm incl. key beeps (p.53, Fig 14.18; also p.37 first power-up, p.66 Monitor Center) | high |
-| bit 10 | name / values | not listed | `Hybrid Mode:` checkbox, Settings › Application p3/4 (Hybrid Setting), row 1 | the status table (p.76) describes behaviour "in hybrid mode", but no setting by that name | medium (HMI only) |
-| bit 14 | name / values | not listed | `Green Function Enable:` checkbox, Settings › Common p1/2 | `Green Function Enable` Disable \| Enable, EPS idle power saving (p.53, Fig 14.17) | high |
-| bit 15 | name / values | not listed | `Battery ECO Enable:` checkbox, Settings › Common p1/2 | `Battery ECO Enable` Disable \| Enable, bypass once On-Grid EOD is reached with AC charge off (p.53, Fig 14.17; p.66 Monitor Center) | high |
-
-### Trace evidence
+### Trace evidence (12000XP)
 
 - **Storage:** HR 110 is the **upper half** of the 32-bit config word at `0x2000c86f` (`0x2000c85c+0x13`); the lower half is HR 21 FuncEn. So HR 110 bit *n* = word bit *n*+16 (raw u16 at `0x2000c871`, which is why `ramxref.py 0x2000c871` finds nothing — every access is a word access at `+0x13`).
 - **Modbus end:** HR getter `sub_0801d48c` case 110 returns `word(+0x13) >> 16` raw.
 - **HMI end:** `PV Grid Off` drawer `sub_08008790` / editor `sub_0800876a` read/`bfi` word bit 16; `Battery Shared` drawer `sub_0800ac14` / editor `sub_0800ab88` word bit 19.
 - **Render check:** toggling word bit 16 flips the p1 `PV Grid Off` checkbox; setting word bit 19 checks p4 `Battery Shared`.
-- **More HMI fields on this word (2026-12, found by joining every HR getter's RAM against the HMI-band readers from `tools/ramxref.py`):** the Settings field table `0x200008d0` (label `+8`, value drawer `+0xc`; dumped after boot) names the drawer for each:
+- **More HMI fields on this word (found by joining every HR getter's RAM against the HMI-band readers from `tools/ramxref.py`):** the Settings field table `0x200008d0` (label `+8`, value drawer `+0xc`; dumped after boot) names the drawer for each:
 
   | entry | label | drawer / editor | word bit | HR 110 bit |
   |---|---|---|---|---|
@@ -153,45 +280,17 @@ currents are scaled. (A further `uFunctionEn2` word is HR 179, index-only.)
   | 33 | `CT Sample Ratio:` | `sub_080080e0` / `sub_080080b4` (2-bit, option list via `sub_0800acc2`) | 21-22 | 5-6 |
 
   A Settings crawl with a code hook ran each drawer on the matching page. Render checks (seeded word `0x2000c86f`, keys from [provenance.md](provenance.md#factory-hmi-screen-map-07-image-and-key-paths)): bits 30+31 set → Common p1 `Green Function Enable` and `Battery ECO Enable` checked, clear → unchecked; bit 23 set → Common p2 `Buzzer Enable` checked; bit 26 set → Application p3 `Hybrid Mode` checked. With `0x2000c87f` bit 18 (HR 226 b2 `Grid CT Connection`) set, Application p3 grows two rows, `CT Sample Ratio:` and `CT Direction Reversed:` (HR 179 b0, see [HR176_180](HR176_180-power-caps-fans-FunctionEn2.md)); bits 21-22 = 0/1/2/3 render `1000:1` / `3000:1` / `2000:1` / `-`.
-- **Export needs Hybrid Mode:** `sub_08018d44` tests the word against mask `0x04008000`, i.e. HR 21 bit 15 (`Export to Grid`) **and** HR 110 bit 10 (`Hybrid Mode`) both set (static read, behaviour not driven).
-- **Side-effect from HR 112:** writing SetSystemType 1 or 3 sets bit 3, writing 0 clears it ([HR112](HR112-SetSystemType.md)). A region/grid-code default routine (`sub_08012f06`) also sets/clears bit 0.
 
-### 18kPV
-
-> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 110 111 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
-
-HR 110 is the u16 at `0x2000899e` (factory default `0x0400`). Writes accept any word. I flipped each bit and diffed every VP:
-
-| bit | VP (hop 2) | LCD (hop 3) |
-|---|---|---|
-| 0 | `5110` bit 1 | Basic (p19) `No Battery` checkbox |
-| 1 | `510D` bit 2 | export page (p56-p61) `Zero Export` checkbox |
-| 2 | `5110` bit 2 | Basic (p19) `Micro-grid` checkbox |
-| 3 | `5110` bit 11 | parallel page (p56) `Share battery` checkbox |
-| 4 | `5110` bit 5 | Basic (p19) `Charge last` checkbox |
-| 5-6 | `5107` (value 0-2) | Basic (p19, p46, p54) `CT ratio` drop-down: 0 `1/1000`, 1 `1/3000`, 2 `1:2000` |
-
-- **Bits 7-15 reach no VP.** That includes the Modbus PDF's PV CT ratio at bits 12-13; the 18kPV manual has no PV CT setting either.
-- **The LCD's CT ratio list has a third option, 1:2000 (value 2).** The Modbus PDF lists only 0 and 1. The 18kPV manual (p.26, CT Clamp Ratio) says the inverter supports three CT ratios, 1000:1, 2000:1 and 3000:1, with 3000:1 supplied, and its Advanced-page figure (18kPV manual p.50 figure) shows the `CT ratio` drop-down. So the LCD and 18kPV manual agree on all three values.
-- **18kPV manual coverage of the checkboxes:** `No Battery`, `Micro-grid`, `Charge last` (p.50, Advanced Settings), `Export to Grid` / `Zero Export` (p.51, p.62) and `Share battery` (p.51, and parallel set-up step 7 on p.31). Each description matches the Modbus PDF bit's meaning, so bits 0-4 are **very high**.
-
-### Never used on the 6000XP (2026-12)
-
-Bits 1, 2, 4 and 12-13 now rate **n/a (unused)** on the 6000XP. The word `0x200063bf` is read only for HR 110 bits 0, 3, 5-7, 10, 14 and 15. None of the four moves a DSP byte, and the LCD doesn't touch them. Rule: [never used](provenance.md#never-used-fields-owner-decision-2026-12). Method and evidence: [provenance.md, 6000XP pass](provenance.md#never-used-fields-owner-decision-2026-12).
-
-### Terminology / discrepancies
+### Names and terminology
 
 - Modbus PDF `ubBatShared` = 12000XP HMI/manual `Battery Shared` = 18kPV LCD/manual `Share battery`; Modbus PDF `ubPVGridOffEn` = 12000XP `PV Grid Off` = 18kPV `No Battery`; Modbus PDF `ubFastZeroExport` = 18kPV `Zero Export`.
-- The cold-boot value has bit 0 set (`PV Grid Off` checked on the factory screen), though earlier notes gave the 12000XP manual default as Disable. That is a cold-boot image default, not a commissioned unit.
 
-### Monitor Center (2026-12)
+### Conflicts
 
-Raised from medium to high under the [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12) (owner decision, 2026-12): a concept a Monitor Center document defines, expands on or mentions raises a medium field to high. The per-source tables above predate it.
-
-- **HR 110 bit 0** `FunctionEn1.ubPVGridOffEn`, 6000XP: Monitor Center Overview p.20, p.28 "No Batteries" (off-grid on solar alone); 6000XP manual v1.6.3 p.28 web setting `PV Grid Off`.
-- **HR 110 bit 3** `FunctionEn1.ubBatShared`, 6000XP: Monitor Center Overview p.21 "Share Battery".
-- **HR 110 bit 14** `FunctionEn1 bit 14 (unnamed in the Modbus PDF)`, 6000XP: 6000XP manual v1.6.3 p.27 web setting `Green Function Enable` (a Monitor Center chapter).
-- **HR 110 bit 15** `FunctionEn1 bit 15 (unnamed in the Modbus PDF)`, 6000XP: 6000XP manual v1.6.3 p.27 web setting `Battery ECO Enable` (a Monitor Center chapter).
+- **Bit 0 default (12000XP):** set at cold boot, while the 12000XP manual default was noted as Disable.
+- **Bit 0 default (18kPV):** the description gives the default as set, but the 18kPV's factory default `0x0400` has bit 0 clear.
+- **Bit 0 default (6000XP):** manual v1.7.3 p.45 says disable; the code default, the factory restore, manual v1.1.7 and the Lux manual say enable.
+- **Bit 7 default (6000XP):** the manual (enable) matches the short-boot code default, but the full emulated boot holds the bit clear.
 
 ## Test coverage
 
@@ -202,31 +301,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 - **Flash persistence (T03):** HR 110 is pinned in the shared `SETTINGS_MAP` ([`settings_persist_contract.py`](../../../tests/settings_persist_contract.py)) and round-trips **cross-image** (ours writes the factory on-flash byte layout; the factory writes and ours reads it back) in [`test_persist_crossimage.py`](../../../tests/test_persist_crossimage.py) (`test_ours_writes_the_factory_byte_layout_full` / `test_factory_persists_ours_reads_by_class`), plus single-image cold-boot via `test_settings_persist_across_cold_boot` ([`test_arm_sim.py`](../../../tests/test_arm_sim.py)).
 
-### 6000XP serving (ccaa-xx12xx)
+## History
 
-> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
-> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
-> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> Only bit 7 is shown on the emulated segment LCD (`tools/seg6k.py`, **LCD trace** below); every other
-> rating rests on the 6000XP manual v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
-> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
-
-| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
-|---|---|---|---|---|
-| HR 110 bit 0 | FunctionEn1.ubPVGridOffEn | u32 `0x200063bf` high half | `129` | p.45 setting 19 `PV Off-Grid` enable/disable, default disable (emulated code default has the bit set) |
-| HR 110 bit 1 | FunctionEn1.ubFastZeroExport | u32 `0x200063bf` high half | `129` | silent |
-| HR 110 bit 2 | FunctionEn1.ubMicroGridEn | u32 `0x200063bf` high half | `129` | silent |
-| HR 110 bit 3 | FunctionEn1.ubBatShared | u32 `0x200063bf` high half | `129` | p.46 setting 21 `Battery Share`, default disable; p.27 commissioning |
-| HR 110 bit 4 | FunctionEn1.ubChgLastEn | u32 `0x200063bf` high half | `129` | silent |
-| HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | u32 `0x200063bf` high half | `129` | silent |
-| HR 110 bit 7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | u32 `0x200063bf` high half | `129` | p.41 setting 5 `Buzzer Enable`, default enable (= emulated code default, bit set) |
-| HR 110 bit 10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | u32 `0x200063bf` high half | `129` | silent |
-| HR 110 bits 12-13 | FunctionEn1.PVCTSampleRatio | u32 `0x200063bf` high half | `129` | silent |
-| HR 110 bit 14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | u32 `0x200063bf` high half | `129` | p.45 setting 20 `Power Save Function`: Green Function, default disabled |
-| HR 110 bit 15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | u32 `0x200063bf` high half | `129` | p.45 setting 20 `Power Save Function`: ECO Mode, default disabled |
-
-**LCD trace** (seeded register RAM → what the panel shows):
-
-| reg | field | LCD trace |
-|---|---|---|
-| HR 110 bit 7 | Buzzer enable | home screen: icon 26.08 on while the bit is set, off while clear (byte `0x200063c1` bit 7, code `0x0800f95e`); settings menu: setting 05's views draw the same icon, flashing (`0x0800f926`), and no other setting does. The other bits of this word light nothing on the home screen (`tools/seg6k.py icons`), and setting 05/19/20/21 views show no change when their bits are flipped |
+- 2026-12, [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12): HR 110 bit 0, bit 3, bit 14, bit 15 on the 6000XP went from medium to high.
+- 2026-12, [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12): HR 110 bit 1, bit 2, bit 4, bits 12-13 on the 6000XP went from low to n/a (unused).

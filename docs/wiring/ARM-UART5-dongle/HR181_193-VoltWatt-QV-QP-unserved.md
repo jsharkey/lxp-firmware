@@ -1,10 +1,34 @@
 # HR 181-193 — volt-watt / Q(V) / Q(P) curves, under-frequency slope (not served on 12000XP)
 
-> **Write order:** the cross-register write rules for these registers (bounds that follow another register, gates, and writes that rewrite other registers) are in [`write-order.md`](write-order.md), which wins where a fixed `writes a-b` range here is really one instance of such a rule. Each register's tranche is also a column of [`fields.md`](fields.md).
+> **Dongle Modbus**, holding registers (func `0x03`/`0x06`). Authoritative. [Index](registers.md) · [write order and cross-register rules](write-order.md) (they win over any fixed write range here) · [method and rating scale](provenance.md) · [all fields](fields.md)
 
-> **Dongle Modbus**, holding register (func `0x03`/`0x06`). Authoritative. See the [index](registers.md).
+## Fields
 
-| reg | name | unit | Modbus PDF range |
+| reg | field | name | description | metadata source |
+|---|---|---|---|---|
+| HR 181 | VoltWatt_V1 | volt-watt V1 | Volt-watt curve start voltage (0.1 V): above it the 18kPV cuts output power with rising grid voltage (Lux meaning; the curve itself is not traced). 18kPV only: writes 2520-2616 (1.05-1.09 × 240 V), default 2544; constant 0 on the 12000XP and 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 182 | VoltWatt_V2 | volt-watt V2 | Volt-watt curve end voltage (0.1 V), where power reaches P2. 18kPV only: writes 2568-2640 with the defaults loaded (the floor follows V1), default 2640; constant 0 on the 12000XP and 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 183 | VoltWatt_DelayTime | volt-watt delay | Volt-watt response time, in ms. 18kPV only: default 10000, any word accepted (the 500-60000 window isn't enforced); constant 0 on the 12000XP and 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 184 | VoltWatt_P2 | volt-watt P2 | Output power (%) at V2, the bottom of the volt-watt curve. 18kPV only: writes 0-200, default 20; constant 0 on the 12000XP and 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 185 | Vref_QV | Q(V) reference voltage | Q(V) reference voltage (0.1 V), the centre of the Q(V) curve (Lux meaning). 18kPV only: any word accepted; constant 0 on the 12000XP and 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 186 | Vref_filtertime | Q(V) reference filter time | Time constant (s) for the Q(V) reference-voltage adjustment. 18kPV only: writes 0-8000; constant 0 on the 12000XP and 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 187 | Q3_QV | Q(V) Q3 | Q(V) curve point Q3, reactive power in %. 18kPV only: writes 0-80 (no negative values); constant 0 on the 12000XP and 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 188 | Q4_QV | Q(V) Q4 | Q(V) curve point Q4, reactive power in %. 18kPV only: writes 0-80; constant 0 on the 12000XP and 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 189 | P1_QP | Q(P) P1 | Q(P) curve power point P1, %. 18kPV only: writes 0-100; constant 0 on the 12000XP and 6000XP. Which Lux Q(P) point it is isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 190 | P2_QP | Q(P) P2 | Q(P) curve power point P2, %. 18kPV only: writes 0-100; constant 0 on the 12000XP and 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 191 | P3_QP | Q(P) P3 | Q(P) curve power point P3, %. 18kPV only: writes 0-100; constant 0 on the 12000XP and 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 192 | P4_QP | Q(P) P4 | Q(P) curve power point P4, %. 18kPV only: writes 0-100; constant 0 on the 12000XP and 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 193 | UVFIncreaseRatio | under-frequency loading slope | Under-frequency loading slope, %Pm per Hz (Modbus PDF meaning). 18kPV only: writes 0-100 (the Modbus PDF says 1-100); constant 0 on the 12000XP and 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+
+## Behavior
+
+- **Served only on the 18kPV.** The 12000XP and 6000XP return a constant 0 for all of HR 181-193.
+- **They are grid-support curve settings:** volt-watt (HR 181-184), Q(V) (185-188), Q(P) (189-192) and the under-frequency loading
+  slope (193). The volt-watt enable is `uFunctionEn2.VoltWattEn`, HR 179 bit 4
+  ([HR176_180](HR176_180-power-caps-fans-FunctionEn2.md)).
+- **The 18kPV's write limits differ from the Modbus PDF's** ([Conflicts](#conflicts)). The PDF's ranges are:
+
+| reg | field | Modbus PDF unit | Modbus PDF range |
 |---|---|---|---|
 | HR 181 | VoltWatt_V1 | 0.1 V | 1.05-1.09 Vn, default 1.06 Vn |
 | HR 182 | VoltWatt_V2 | 0.1 V | (V1 + 0.01 Vn)-1.10 Vn, default 1.10 Vn |
@@ -12,49 +36,126 @@
 | HR 184 | VoltWatt_P2 | % | 0-200 |
 | HR 185 | Vref_QV | 0.1 V | — |
 | HR 186 | Vref_filtertime | s | 300-5000 |
-| HR 187 | Q3_QV | % | — |
-| HR 188 | Q4_QV | % | — |
-| HR 189 | P1_QP | % | — |
-| HR 190 | P2_QP | % | — |
-| HR 191 | P3_QP | % | — |
-| HR 192 | P4_QP | % | — |
-| HR 193 | UVFIncreaseRatio | %Pm/Hz | 1-100 (under-frequency loading slope) |
+| HR 187-188 | Q3_QV, Q4_QV | % | — |
+| HR 189-192 | P1_QP-P4_QP | % | — |
+| HR 193 | UVFIncreaseRatio | %Pm/Hz | 1-100 |
 
-These are the 18kPV's grid-support curve parameters (volt-watt, Q(V), Q(P),
-under-frequency loading). The **12000XP is off-grid** (no export), and on ceaa-07xx
-the holding getter returns a **constant 0 for every register 181-193** (`reads=[]`).
-No Settings-menu field reads matching RAM. The enable bit for volt-watt
-(`uFunctionEn2.VoltWattEn`, HR 179 bit 4, [`HR176_180`](HR176_180-power-caps-fans-FunctionEn2.md))
-likewise has no 12000XP HMI field.
+## 12000XP
 
-## Where it lives
+> Firmware: `ceaa-07xx`.
 
-Nowhere on this image: the getter serves 0 without reading RAM. Whether a write is
-accepted (and silently dropped) or rejected is not tested.
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 181 | VoltWatt_V1 | — | — | — | no | n/a (not served) | — |
+| HR 182 | VoltWatt_V2 | — | — | — | no | n/a (not served) | — |
+| HR 183 | VoltWatt_DelayTime | — | — | — | no | n/a (not served) | — |
+| HR 184 | VoltWatt_P2 | — | — | — | no | n/a (not served) | — |
+| HR 185 | Vref_QV | — | — | — | no | n/a (not served) | — |
+| HR 186 | Vref_filtertime | — | — | — | no | n/a (not served) | — |
+| HR 187 | Q3_QV | — | — | — | no | n/a (not served) | — |
+| HR 188 | Q4_QV | — | — | — | no | n/a (not served) | — |
+| HR 189 | P1_QP | — | — | — | no | n/a (not served) | — |
+| HR 190 | P2_QP | — | — | — | no | n/a (not served) | — |
+| HR 191 | P3_QP | — | — | — | no | n/a (not served) | — |
+| HR 192 | P4_QP | — | — | — | no | n/a (not served) | — |
+| HR 193 | UVFIncreaseRatio | — | — | — | no | n/a (not served) | — |
 
-## Provenance & confidence
+- **Served from:** nothing. The getter returns a constant 0 without reading RAM (`reads=[]`). The 12000XP is off-grid (no export).
+- **Shown as:** nothing. No Settings field is a grid-support curve, and the volt-watt enable (HR 179 bit 4) has no HMI field either.
+- **Writes:** not tested. Whether one is dropped silently or refused isn't known.
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
+**Why these ratings, n/a (not served):** constant 0 on ceaa-07xx, and the 12000XP manual is silent.
 
-### Summary (for downstream register maps)
+## 18kPV
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 181 | VoltWatt_V1 | volt-watt V1 | V | 0.1 | 1 | no | n/a (reads constant 0 on ceaa-07xx) | no | medium (firmware + Modbus PDF: `0x200089b8`, writes 2520-2616; no LCD field; 18kPV manual silent; Lux LXP-LB-US 12K manual p.50 Rule 21 volt-watt `V1`, default 106 %Vnom, adjustable 105-109 %Vnom: at 240 V that is 254.4 V within 252.0-261.6 V, exactly the firmware's write window and its 2544 default) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 182 | VoltWatt_V2 | volt-watt V2 | V | 0.1 | 1 | no | n/a (reads constant 0 on ceaa-07xx) | no | medium (firmware + Modbus PDF: `0x200089ba`, writes 2568-2640; no LCD field; 18kPV manual silent; Lux LXP-LB-US 12K manual p.50 Rule 21 volt-watt `V2`, default 1.10 Vn (= 264.0 V at 240 V, the firmware's 2640 default and ceiling), adjustable from 1.04 Vn; the firmware floor 256.8 V follows V1 (V1 < V2), so Lux's 1.04 Vn floor is not reachable with the defaults loaded, noted) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 183 | VoltWatt_DelayTime | volt-watt delay | ms | 1 | 0 | no | n/a (reads constant 0 on ceaa-07xx) | no | medium (firmware + Modbus PDF: `0x200089bc`, writes any word; no LCD field; 18kPV manual silent; Lux LXP-LB-US 12K manual p.50 Rule 21 volt-watt `Open Loop Response Time`, default 10 s, 0.5-60 s: the same 500-60000 ms window and 10000 ms default as the Modbus PDF and the firmware default; the firmware doesn't enforce the window) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 184 | VoltWatt_P2 | volt-watt P2 | % | 1 | 0 | no | n/a (reads constant 0 on ceaa-07xx) | no | medium (firmware + Modbus PDF: `0x200089a9`, writes 0-200; no LCD field; 18kPV manual silent; Lux LXP-LB-US 12K manual p.50 Rule 21 volt-watt `P2` = Pmin, the power at V2 (it should approach 0), listed as not adjustable: agrees on name and meaning; the firmware's 20 default and 0-200 writes go beyond Lux, noted) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 185 | Vref_QV | Q(V) reference voltage | V | 0.1 | 1 | no | n/a (reads constant 0 on ceaa-07xx) | no | n/a (unused: ARM readers only the grid-standard defaults sub_08016d04 (constant stores), writer and serializer; no byte of DSP blocks 0-7 moves (tools/dsppush18k.py, HR 21 b1 control); FAAB-1Bxx; was medium (firmware + Modbus PDF: `0x20008996`, writes any word; no LCD field; 18kPV manual silent; Lux LXP-LB-US 12K manual p.47 Rule 21 Q(V) `Vref`, default 100 %Vnom, adjustable 95-105 %Vnom: agrees on name and meaning; Lux states it relative to Vnom; the firmware enforces no window)) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 186 | Vref_filtertime | Q(V) reference filter time | s | 1 | 0 | no | n/a (reads constant 0 on ceaa-07xx) | no | medium (firmware + Modbus PDF: `0x20008998`, writes 0-8000; no LCD field; 18kPV manual silent; Lux LXP-LB-US 12K manual p.47 Rule 21 Q(V) `Vref adjustment time constant` in s, default 300, 300-5000: agrees with the Modbus PDF's 300-5000 s; the firmware accepts 0-8000) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 187 | Q3_QV | Q(V) Q3 | % | 1 | 0 | no | n/a (reads constant 0 on ceaa-07xx) | no | medium (firmware + Modbus PDF: `0x200089a4`, writes 0-80; no LCD field; 18kPV manual silent; Lux LXP-LB-US 12K manual p.47 Rule 21 Q(V) curve point `Q3`, default 0, in % of nameplate apparent power (−60 to 60): agrees on name and unit; Lux's negative half has no firmware counterpart here) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 188 | Q4_QV | Q(V) Q4 | % | 1 | 0 | no | n/a (reads constant 0 on ceaa-07xx) | no | medium (firmware + Modbus PDF: `0x200089a5`, writes 0-80; no LCD field; 18kPV manual silent; Lux LXP-LB-US 12K manual p.47 Rule 21 Q(V) curve point `Q4`, default 44 % of nameplate apparent power (−60 to 60; Lux notes Q1 and Q4 have the same magnitude): agrees on name and unit; Lux's negative half has no firmware counterpart here) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 189 | P1_QP | Q(P) P1 | % | 1 | 0 | no | n/a (reads constant 0 on ceaa-07xx) | no | medium (firmware + Modbus PDF: `0x2000899a`, writes 0-100; no LCD field; 18kPV manual silent) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 190 | P2_QP | Q(P) P2 | % | 1 | 0 | no | n/a (reads constant 0 on ceaa-07xx) | no | medium (firmware + Modbus PDF: `0x2000899b`, writes 0-100; no LCD field; 18kPV manual silent) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 191 | P3_QP | Q(P) P3 | % | 1 | 0 | no | n/a (reads constant 0 on ceaa-07xx) | no | medium (firmware + Modbus PDF: `0x2000899c`, writes 0-100; no LCD field; 18kPV manual silent) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 192 | P4_QP | Q(P) P4 | % | 1 | 0 | no | n/a (reads constant 0 on ceaa-07xx) | no | medium (firmware + Modbus PDF: `0x2000899d`, writes 0-100; no LCD field; 18kPV manual silent) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 193 | UVFIncreaseRatio | under-frequency loading slope | %Pm/Hz | 1 | 0 | no | n/a (reads constant 0 on ceaa-07xx) | no | medium (firmware + Modbus PDF: `0x200089a3`, writes 0-100; no LCD field; 18kPV manual silent) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+> Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 181 194 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
-### Labels & descriptions
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 181 | VoltWatt_V1 | V | 0.1 | 1 | no | medium | 2520-2616 (2544 = 254.4 V) |
+| HR 182 | VoltWatt_V2 | V | 0.1 | 1 | no | medium | 2568-2640, above HR 181 (2640 = 264.0 V) |
+| HR 183 | VoltWatt_DelayTime | ms | 1 | 0 | no | medium | any word (10000) |
+| HR 184 | VoltWatt_P2 | % | 1 | 0 | no | medium | 0-200 (20) |
+| HR 185 | Vref_QV | V | 0.1 | 1 | no | n/a (unused) | any word (2080 or 2400, by grid standard) |
+| HR 186 | Vref_filtertime | s | 1 | 0 | no | medium | 0-8000 |
+| HR 187 | Q3_QV | % | 1 | 0 | no | medium | 0-80 |
+| HR 188 | Q4_QV | % | 1 | 0 | no | medium | 0-80 |
+| HR 189 | P1_QP | % | 1 | 0 | no | medium | 0-100 |
+| HR 190 | P2_QP | % | 1 | 0 | no | medium | 0-100 |
+| HR 191 | P3_QP | % | 1 | 0 | no | medium | 0-100 |
+| HR 192 | P4_QP | % | 1 | 0 | no | medium | 0-100 |
+| HR 193 | UVFIncreaseRatio | %Pm/Hz | 1 | 0 | no | medium | 0-100 |
+
+### Where each register lives (18kPV)
+
+| reg | field | served from |
+|---|---|---|
+| HR 181 | VoltWatt_V1 | `0x200089b8` |
+| HR 182 | VoltWatt_V2 | `0x200089ba` |
+| HR 183 | VoltWatt_DelayTime | `0x200089bc` |
+| HR 184 | VoltWatt_P2 | `0x200089a9` |
+| HR 185 | Vref_QV | `0x20008996` |
+| HR 186 | Vref_filtertime | `0x20008998` |
+| HR 187 | Q3_QV | `0x200089a4` |
+| HR 188 | Q4_QV | `0x200089a5` |
+| HR 189 | P1_QP | `0x2000899a` |
+| HR 190 | P2_QP | `0x2000899b` |
+| HR 191 | P3_QP | `0x2000899c` |
+| HR 192 | P4_QP | `0x2000899d` |
+| HR 193 | UVFIncreaseRatio | `0x200089a3` |
+
+- **Shown as:** nothing. No LCD VP reads `0x20008996`-`0x200089bc` (every shadow filler, `trace18k.py`).
+- **Writes:** the limits in the table were taken with the defaults loaded. HR 181 and HR 182 bound each other (V1 < V2), so
+  HR 182's floor follows V1.
+
+### Why these ratings (18kPV)
+
+| field | basis |
+|---|---|
+| HR 181 | **medium.** Lux p.50 volt-watt `V1`: default 106 %Vnom, adjustable 105-109 %Vnom. At 240 V that is 254.4 V within 252.0-261.6 V, exactly the firmware's 2544 default and write window |
+| HR 182 | **medium.** Lux p.50 volt-watt `V2`: default 1.10 Vn (264.0 V at 240 V, the firmware's 2640 default and ceiling), adjustable from 1.04 Vn. The firmware's 256.8 V floor follows V1, so Lux's 1.04 Vn floor can't be reached with the defaults loaded |
+| HR 183 | **medium.** Lux p.50 volt-watt `Open Loop Response Time`: default 10 s, 0.5-60 s, the same window and default as the Modbus PDF. The firmware has the default but doesn't enforce the window |
+| HR 184 | **medium.** Lux p.50 volt-watt `P2` = Pmin, the power at V2 (it should approach 0), listed as not adjustable: agrees on name and meaning. The firmware's 20 default and 0-200 writes go beyond Lux |
+| HR 185 | **n/a (unused):** the only ARM code touching `0x20008996` is the grid-standard defaults `sub_08016d04`, plus the Modbus writer and serializer. The defaults code stores the constant 2080 or 2400 (208.0 / 240.0 V at 0.1 V: a hint at the unit, not proof). Two different values move no byte of any ARM → DSP config block 0-7 (`tools/dsppush18k.py`, HR 21 b1 control), and there is no LCD field ([rule](provenance.md#never-used-fields-owner-decision-2026-12)). Lux p.47 Q(V) `Vref`, default 100 %Vnom, adjustable 95-105 %Vnom, agrees on name and meaning |
+| HR 186 | **medium.** Lux p.47 Q(V) `Vref adjustment time constant` in s: default 300, 300-5000, as in the Modbus PDF |
+| HR 187 | **medium.** Lux p.47 Q(V) point `Q3`: default 0, in % of nameplate apparent power (−60 to 60). Agrees on name and unit; Lux's negative half has no firmware counterpart here |
+| HR 188 | **medium.** Lux p.47 Q(V) point `Q4`: default 44 % of nameplate apparent power (−60 to 60; Q1 and Q4 have the same magnitude). Agrees on name and unit; no negative half here either |
+| HR 189-193 | **medium.** No Lux entry matched |
+
+Every medium rests on the firmware trace (served RAM, write limits) plus the Modbus PDF's name and unit. "Lux" is the
+LXP-LB-US 12K manual (Rule 21 tables). The 18kPV manual has no volt-watt, Q(V) or Q(P) setting (searched: volt-watt, Q(V), Q(P),
+reactive, under-frequency, Grid regulation). The Advanced-page figure on its p.50 shows only grid type, regulation, frequency,
+reconnect time and the HV/LV/HF/LF trip points, and its only reactive-power mention is the spec table's ±0.8 adjust range.
+
+<a id="6000xp-serving-ccaa-xx12xx"></a>
+
+## 6000XP
+
+> Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 181 | VoltWatt_V1 | — | — | — | no | n/a (not served) | — |
+| HR 182 | VoltWatt_V2 | — | — | — | no | n/a (not served) | — |
+| HR 183 | VoltWatt_DelayTime | — | — | — | no | n/a (not served) | — |
+| HR 184 | VoltWatt_P2 | — | — | — | no | n/a (not served) | — |
+| HR 185 | Vref_QV | — | — | — | no | n/a (not served) | — |
+| HR 186 | Vref_filtertime | — | — | — | no | n/a (not served) | — |
+| HR 187 | Q3_QV | — | — | — | no | n/a (not served) | — |
+| HR 188 | Q4_QV | — | — | — | no | n/a (not served) | — |
+| HR 189 | P1_QP | — | — | — | no | n/a (not served) | — |
+| HR 190 | P2_QP | — | — | — | no | n/a (not served) | — |
+| HR 191 | P3_QP | — | — | — | no | n/a (not served) | — |
+| HR 192 | P4_QP | — | — | — | no | n/a (not served) | — |
+| HR 193 | UVFIncreaseRatio | — | — | — | no | n/a (not served) | — |
+
+- **Served from:** nothing: a constant 0, no RAM read. Nothing on the emulated segment LCD (`tools/seg6k.py`).
+
+**Why these ratings, n/a (not served):** constant 0 on ccaa-xx12xx.
+
+## Evidence
+
+### Labels by source
 
 | field | source | label | what it says (our words) |
 |---|---|---|---|
@@ -81,51 +182,24 @@ accepted (and silently dropped) or rejected is not tested.
 | HR 193 UVFIncreaseRatio | Modbus PDF p.26 | `UVFIncreaseRatio` | under-frequency loading slope, %Pm/Hz, 1-100 |
 | HR 181-193 | others | — | silent (no screen on any model; no EG4 manual or Monitor Center entry) |
 
-| field | description | vs Monitor Center |
-|---|---|---|
-| HR 181 VoltWatt_V1 | Volt-watt curve start voltage (0.1 V): above it the 18kPV cuts output power with rising grid voltage (Lux meaning; the curve itself is not traced). 18kPV only: writes 2520-2616 (1.05-1.09 × 240 V), default 2544; constant 0 on the 12000XP and 6000XP. | — (silent) |
-| HR 182 VoltWatt_V2 | Volt-watt curve end voltage (0.1 V), where power reaches P2. 18kPV only: writes 2568-2640 with the defaults loaded (the floor follows V1), default 2640; constant 0 on the 12000XP and 6000XP. | — (silent) |
-| HR 183 VoltWatt_DelayTime | Volt-watt response time, in ms. 18kPV only: default 10000, any word accepted (the 500-60000 window isn't enforced); constant 0 on the 12000XP and 6000XP. | — (silent) |
-| HR 184 VoltWatt_P2 | Output power (%) at V2, the bottom of the volt-watt curve. 18kPV only: writes 0-200, default 20; constant 0 on the 12000XP and 6000XP. | — (silent) |
-| HR 185 Vref_QV | Q(V) reference voltage (0.1 V), the centre of the Q(V) curve (Lux meaning). 18kPV only: any word accepted; constant 0 on the 12000XP and 6000XP. | — (silent) |
-| HR 186 Vref_filtertime | Time constant (s) for the Q(V) reference-voltage adjustment. 18kPV only: writes 0-8000; constant 0 on the 12000XP and 6000XP. | — (silent) |
-| HR 187 Q3_QV | Q(V) curve point Q3, reactive power in %. 18kPV only: writes 0-80 (no negative values); constant 0 on the 12000XP and 6000XP. | — (silent) |
-| HR 188 Q4_QV | Q(V) curve point Q4, reactive power in %. 18kPV only: writes 0-80; constant 0 on the 12000XP and 6000XP. | — (silent) |
-| HR 189 P1_QP | Q(P) curve power point P1, %. 18kPV only: writes 0-100; constant 0 on the 12000XP and 6000XP. Which Lux Q(P) point it is isn't traced. | — (silent) |
-| HR 190 P2_QP | Q(P) curve power point P2, %. 18kPV only: writes 0-100; constant 0 on the 12000XP and 6000XP. | — (silent) |
-| HR 191 P3_QP | Q(P) curve power point P3, %. 18kPV only: writes 0-100; constant 0 on the 12000XP and 6000XP. | — (silent) |
-| HR 192 P4_QP | Q(P) curve power point P4, %. 18kPV only: writes 0-100; constant 0 on the 12000XP and 6000XP. | — (silent) |
-| HR 193 UVFIncreaseRatio | Under-frequency loading slope, %Pm per Hz (Modbus PDF meaning). 18kPV only: writes 0-100 (the Modbus PDF says 1-100); constant 0 on the 12000XP and 6000XP. | — (silent) |
+The Monitor Center is silent on HR 181-193.
 
-### Per-source detail
-
-| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
-|---|---|---|---|---|---|
-| HR 181-186 | name / unit / range | as tabled above (Modbus PDF p.25) | none (getter `reads=[]`) | not mentioned | low |
-| HR 187-193 | name / unit / range | as tabled above (Modbus PDF p.26) | none | not mentioned | low |
-
-### Trace evidence
+### Trace evidence (12000XP)
 
 - **Modbus end:** HR getter `sub_0801d48c` cases 181-193 read no RAM and return 0 (`tools/reg_ram_trace.py hr 181 194`).
 - **HMI end:** none of the 122 Settings field-table entries (`0x200008d0`) is a volt-watt / Q(V) / Q(P) field.
 
-### 18kPV
-
-> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 181 194 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
-
-**On the 18kPV, HR 181-193 are served and writable.** On the 12000XP they read 0. They live in the settings struct (`0x20008996`-`0x200089bc`). Defaults include volt-watt V1/V2 = 2544/2640, delay 10000 and P2 = 20.
-
-The write limits in the summary were taken with the defaults loaded. HR 181/182 are bounded by each other (V1 < V2). No LCD variable carries any of these registers.
-
-**Why medium, and what was tried:** the 18kPV rating rests on the firmware trace (served RAM, write limits) plus the Modbus PDF's names and units. Neither rating signal covers them. No LCD VP reads `0x20008996`-`0x200089bc` (every shadow filler, `trace18k.py`). The 18kPV manual has no volt-watt, Q(V) or Q(P) setting (searched: volt-watt, Q(V), Q(P), reactive, under-frequency, Grid regulation; the Advanced-page figure on p.50 shows only grid type, regulation, frequency, reconnect time and the HV/LV/HF/LF trip points, and the only reactive-power mention is the spec table's ±0.8 adjust range).
-
-### Never used on the 18kPV (2026-12)
-
-HR 185 now rates **n/a (unused)** on the 18kPV (`FAAB-1Bxx`). The only ARM code touching its RAM (`0x20008996`) is the grid-standard defaults `sub_08016d04`, which stores the constant 2080 or 2400 (208.0 / 240.0 V at 0.1 V; a hint at the unit, not proof), plus the Modbus writer and serializer. Writing two different values moves no byte of any ARM → DSP config block 0-7 (`tools/dsppush18k.py`), and the 18kPV LCD has no field for it. Rule and method: [never used, 18kPV pass](provenance.md#never-used-fields-owner-decision-2026-12).
-
-### Terminology / discrepancies
+### Names and terminology
 
 - Modbus PDF HR 183's unit cell reads "Main cnt" next to the ms range — a table-layout artefact; the range/default are in ms.
+
+### Conflicts
+
+Where the 18kPV firmware's write limits differ from the Modbus PDF (p.25-26):
+
+- **HR 183:** the PDF says 500-60000 ms; the firmware accepts any word.
+- **HR 186:** the PDF and Lux say 300-5000 s; the firmware accepts 0-8000.
+- **HR 193:** the PDF says 1-100; the firmware accepts 0-100.
 
 ## Test coverage
 
@@ -133,27 +207,6 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 - **No test yet.**
 
-### 6000XP serving (ccaa-xx12xx)
+## History
 
-> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
-> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
-> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> No row here is shown on the emulated segment LCD (`tools/seg6k.py`), so each rating rests on the
-> 6000XP manual v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
-> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
-
-| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
-|---|---|---|---|---|
-| HR 181 | VoltWatt_V1 | not served (constant, no RAM read) | `0` | silent |
-| HR 182 | VoltWatt_V2 | not served (constant, no RAM read) | `0` | silent |
-| HR 183 | VoltWatt_DelayTime | not served (constant, no RAM read) | `0` | silent |
-| HR 184 | VoltWatt_P2 | not served (constant, no RAM read) | `0` | silent |
-| HR 185 | Vref_QV | not served (constant, no RAM read) | `0` | silent |
-| HR 186 | Vref_filtertime | not served (constant, no RAM read) | `0` | silent |
-| HR 187 | Q3_QV | not served (constant, no RAM read) | `0` | silent |
-| HR 188 | Q4_QV | not served (constant, no RAM read) | `0` | silent |
-| HR 189 | P1_QP | not served (constant, no RAM read) | `0` | silent |
-| HR 190 | P2_QP | not served (constant, no RAM read) | `0` | silent |
-| HR 191 | P3_QP | not served (constant, no RAM read) | `0` | silent |
-| HR 192 | P4_QP | not served (constant, no RAM read) | `0` | silent |
-| HR 193 | UVFIncreaseRatio | not served (constant, no RAM read) | `0` | silent |
+- 2026-12, [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12): HR 185 on the 18kPV went from medium to n/a (unused).

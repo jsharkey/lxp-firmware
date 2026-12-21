@@ -1,11 +1,11 @@
 # IR 10000–10039 — Daybreak capability & feature status (discovery block)
 
-> **Dongle Modbus**, input registers (func `0x04`, read-only). Authoritative.
-> See the [index](registers.md) and its "Address-space allocation" section.
-> **Daybreak-only.** These registers exist only in our firmware built with
-> `ENABLE_DAYBREAK=1`; the factory firmware doesn't have them. Design rationale:
-> [`docs/51`](../../51-daybreak-feature-flags.md).
-> **Status: ⬜ allocated, not implemented** (task T29 in [`docs/39`](../../39-parity-roadmap.md)).
+> **Dongle Modbus**, input registers (func `0x04`, read-only). Authoritative. [Index](registers.md) (see its "Address-space allocation" section) · [method and rating scale](provenance.md) · [all fields](fields.md)
+
+> **Daybreak-only.** These registers exist only in our firmware built with `ENABLE_DAYBREAK=1`; the factory firmware doesn't
+> have them. Design rationale: [`docs/51`](../../51-daybreak-feature-flags.md).
+> **Status: ⬜ allocated, not implemented** (task T29 in [`docs/39`](../../39-parity-roadmap.md)). No factory image
+> serves these, so no downstream map should publish them yet.
 
 This is Daybreak **block 0, IR side**: the only Daybreak block that answers while
 every feature flag is clear, and it holds no feature behaviour. It tells a client
@@ -13,7 +13,22 @@ every feature flag is clear, and it holds no feature behaviour. It tells a clien
 are switched on, and which are actually running. The write side is
 [`HR10000_10039-Daybreak-feature-control.md`](HR10000_10039-Daybreak-feature-control.md).
 
-## Map
+## Fields
+
+| reg | field | name | description | metadata source |
+|---|---|---|---|---|
+| IR 10000-10001 | DAYBREAK_MAGIC | Daybreak magic `"DAYB"` | Magic words `0x4441`, `0x5942` (ASCII `"DAYB"`) that identify our firmware with Daybreak built in; a factory unit reads `0, 0`. Design only, not implemented. | design (ours, not implemented) |
+| IR 10002 | DAYBREAK_SCHEMA | register-schema version (major << 8 \| minor) | Daybreak register-schema version, `major << 8 \| minor`; `major` changes only on an incompatible block-0 change. Design only. | design (ours, not implemented) |
+| IR 10003 | DAYBREAK_CTL_STATUS | control-plane status bits | Control-plane status bits: b0 safe mode, b1 running state differs from saved, b2 last `FEAT_EN`/`FEAT_CMD` write refused, b3 last SAVE failed, b4 saved store degraded; b5-15 reserved. Design only. | design (ours, not implemented) |
+| IR 10008-10015 | FEAT_SUPPORTED[0..7] | features in this build and variant | Mask of features compiled into this build and applicable to this variant; constant per image and variant. Design only. | design (ours, not implemented) |
+| IR 10016-10023 | FEAT_ACTIVE[0..7] | features actually running | Mask of features enabled and actually running now (subset of `FEAT_EN` and SUPPORTED); recomputed each scheduler tick. Design only. | design (ours, not implemented) |
+| IR 10024-10031 | FEAT_SAVED[0..7] | feature mask in the saved snapshot | Feature mask in the newest complete saved snapshot, i.e. what the next boot loads. Design only. | design (ours, not implemented) |
+
+## Behavior
+
+This section describes our firmware's design. All fields are plain words, scale 1: the status and mask words are bitfields.
+
+### Map
 
 | IR | name | meaning |
 |---|---|---|
@@ -31,7 +46,7 @@ Every mask uses the `FEAT_EN` numbering: feature *n* = bit `n % 16` of word
 dongle's reversed-word rule doesn't apply. The block is exactly one 40-register
 group, so one spec-legal read fetches it all.
 
-## How a client uses it
+### How a client uses it
 
 1. Read IR 10000–10039 (one query).
 2. If IR 10000–10001 ≠ `"DAYB"`, the unit runs factory firmware, or our firmware
@@ -41,44 +56,65 @@ group, so one spec-legal read fetches it all.
    confirm through `FEAT_ACTIVE`. After `FEAT_CMD = SAVE`, confirm through
    `FEAT_SAVED`.
 
-## Provenance
+### Where the data comes from
 
-### Summary (for downstream register maps)
+ARM-local. SUPPORTED comes from the compiled registry (`include/inv/daybreak_features.h`, T29) filtered by variant. ACTIVE is
+recomputed each scheduler tick. SAVED mirrors the Daybreak settings ring ([`docs/51`](../../51-daybreak-feature-flags.md) §4.3,
+in the [`docs/24`](../../24-oss-settings-region.md) region).
 
-> Daybreak-only design (our firmware, `ENABLE_DAYBREAK=1`), **not implemented**: no factory image serves these, so no downstream map should publish them yet.
+## 12000XP
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 10000-10001 | DAYBREAK_MAGIC | Daybreak magic `"DAYB"` | — | 1 | 0 | no | n/a (Daybreak-only, not served by the factory: reads `0` on ceaa-07xx, see registers.md › Address-space allocation) | no | — | no | n/a (Daybreak-only, not served by the factory: reads `0` on ccaa-xx12xx) | design (ours, not implemented) | no | no | no |
-| IR 10002 | DAYBREAK_SCHEMA | register-schema version (major << 8 \| minor) | — | 1 | 0 | no | n/a (Daybreak-only, not served by the factory: reads `0` on ceaa-07xx, see registers.md › Address-space allocation) | no | — | no | n/a (Daybreak-only, not served by the factory: reads `0` on ccaa-xx12xx) | design (ours, not implemented) | no | no | no |
-| IR 10003 | DAYBREAK_CTL_STATUS | control-plane status bits | bitfield | 1 | 0 | no | n/a (Daybreak-only, not served by the factory: reads `0` on ceaa-07xx, see registers.md › Address-space allocation) | no | — | no | n/a (Daybreak-only, not served by the factory: reads `0` on ccaa-xx12xx) | design (ours, not implemented) | no | no | no |
-| IR 10008-10015 | FEAT_SUPPORTED[0..7] | features in this build and variant | bitfield | 1 | 0 | no | n/a (Daybreak-only, not served by the factory: reads `0` on ceaa-07xx, see registers.md › Address-space allocation) | no | — | no | n/a (Daybreak-only, not served by the factory: reads `0` on ccaa-xx12xx) | design (ours, not implemented) | no | no | no |
-| IR 10016-10023 | FEAT_ACTIVE[0..7] | features actually running | bitfield | 1 | 0 | no | n/a (Daybreak-only, not served by the factory: reads `0` on ceaa-07xx, see registers.md › Address-space allocation) | no | — | no | n/a (Daybreak-only, not served by the factory: reads `0` on ccaa-xx12xx) | design (ours, not implemented) | no | no | no |
-| IR 10024-10031 | FEAT_SAVED[0..7] | feature mask in the saved snapshot | bitfield | 1 | 0 | no | n/a (Daybreak-only, not served by the factory: reads `0` on ceaa-07xx, see registers.md › Address-space allocation) | no | — | no | n/a (Daybreak-only, not served by the factory: reads `0` on ccaa-xx12xx) | design (ours, not implemented) | no | no | no |
+> Firmware: factory `ceaa-07xx`. Our own firmware's behaviour is under [Behavior](#behavior).
 
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 10000-10001 | DAYBREAK_MAGIC | — | — | — | no | n/a (not served) | no |
+| IR 10002 | DAYBREAK_SCHEMA | — | — | — | no | n/a (not served) | no |
+| IR 10003 | DAYBREAK_CTL_STATUS | — | — | — | no | n/a (not served) | no |
+| IR 10008-10015 | FEAT_SUPPORTED[0..7] | — | — | — | no | n/a (not served) | no |
+| IR 10016-10023 | FEAT_ACTIVE[0..7] | — | — | — | no | n/a (not served) | no |
+| IR 10024-10031 | FEAT_SAVED[0..7] | — | — | — | no | n/a (not served) | no |
 
-**Daybreak-defined, ARM-local.** SUPPORTED comes from the compiled registry
-(`include/inv/daybreak_features.h`, T29) filtered by variant. ACTIVE is recomputed
-each scheduler tick. SAVED mirrors the Daybreak settings ring
-([`docs/51`](../../51-daybreak-feature-flags.md) §4.3, in the
-[`docs/24`](../../24-oss-settings-region.md) region).
+Dynamic, over the USART3 register slave (2026-11-08): a read of IR 10000–10047 returns all `0`. That makes the magic a clean
+discriminator (docs/51 §2.2; registers.md › Address-space allocation). ⚠️ The real UART5 task is ~ inferred to behave the
+same (T02).
 
-On the factory `ceaa-07xx` image (USART3 register slave, dynamic, 2026-11-08), a
-read of IR 10000–10047 returns all `0`. That makes the magic a clean discriminator
-(docs/51 §2.2). ⚠️ The real UART5 task is ~ inferred to behave the same (T02).
+## 18kPV
 
-### Labels & descriptions
+> Firmware: `FAAB-1Bxx_20240528_App`.
 
-Source for every field: **Daybreak (ours)**, [`docs/51`](../../51-daybreak-feature-flags.md). No vendor document, screen or Monitor Center page names these registers.
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 10000-10001 | DAYBREAK_MAGIC | — | — | — | no | — | no |
+| IR 10002 | DAYBREAK_SCHEMA | — | — | — | no | — | no |
+| IR 10003 | DAYBREAK_CTL_STATUS | — | — | — | no | — | no |
+| IR 10008-10015 | FEAT_SUPPORTED[0..7] | — | — | — | no | — | no |
+| IR 10016-10023 | FEAT_ACTIVE[0..7] | — | — | — | no | — | no |
+| IR 10024-10031 | FEAT_SAVED[0..7] | — | — | — | no | — | no |
 
-| field | description | vs Monitor Center |
-|---|---|---|
-| IR 10000-10001 DAYBREAK_MAGIC | Magic words `0x4441`, `0x5942` (ASCII `"DAYB"`) that identify our firmware with Daybreak built in; a factory unit reads `0, 0`. Design only, not implemented. | — (silent) |
-| IR 10002 DAYBREAK_SCHEMA | Daybreak register-schema version, `major << 8 \| minor`; `major` changes only on an incompatible block-0 change. Design only. | — (silent) |
-| IR 10003 DAYBREAK_CTL_STATUS | Control-plane status bits: b0 safe mode, b1 running state differs from saved, b2 last `FEAT_EN`/`FEAT_CMD` write refused, b3 last SAVE failed, b4 saved store degraded; b5-15 reserved. Design only. | — (silent) |
-| IR 10008-10015 FEAT_SUPPORTED[0..7] | Mask of features compiled into this build and applicable to this variant; constant per image and variant. Design only. | — (silent) |
-| IR 10016-10023 FEAT_ACTIVE[0..7] | Mask of features enabled and actually running now (subset of `FEAT_EN` and SUPPORTED); recomputed each scheduler tick. Design only. | — (silent) |
-| IR 10024-10031 FEAT_SAVED[0..7] | Feature mask in the newest complete saved snapshot, i.e. what the next boot loads. Design only. | — (silent) |
+Not assessed. No factory firmware defines these registers.
+
+<a id="6000xp-serving-ccaa-xx12xx"></a>
+
+## 6000XP
+
+> Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 10000-10001 | DAYBREAK_MAGIC | — | — | — | no | n/a (not served) | no |
+| IR 10002 | DAYBREAK_SCHEMA | — | — | — | no | n/a (not served) | no |
+| IR 10003 | DAYBREAK_CTL_STATUS | — | — | — | no | n/a (not served) | no |
+| IR 10008-10015 | FEAT_SUPPORTED[0..7] | — | — | — | no | n/a (not served) | no |
+| IR 10016-10023 | FEAT_ACTIVE[0..7] | — | — | — | no | n/a (not served) | no |
+| IR 10024-10031 | FEAT_SAVED[0..7] | — | — | — | no | n/a (not served) | no |
+
+Reads `0`. The LCD (`tools/seg6k.py`) and the 6000XP manual have nothing here.
+
+## Evidence
+
+Source for every field: **Daybreak (ours)**, [`docs/51`](../../51-daybreak-feature-flags.md). No vendor document, screen or
+Monitor Center page names these registers.
 
 ## Test coverage
 
@@ -94,20 +130,6 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   - sim (factory-only): IR 10000–10039 reads all `0` (the discovery contract);
   - host `test_daybreak_features.c`: ACTIVE ⊆ EN ∩ SUPPORTED for every mask.
 
-### 6000XP serving (ccaa-xx12xx)
+## History
 
-> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
-> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
-> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> No row here is shown on the emulated segment LCD (`tools/seg6k.py`), so each rating rests on the
-> 6000XP manual v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
-> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
-
-| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
-|---|---|---|---|---|
-| IR 10000-10001 | DAYBREAK_MAGIC | not served (Daybreak range) | — | silent |
-| IR 10002 | DAYBREAK_SCHEMA | not served (Daybreak range) | — | silent |
-| IR 10003 | DAYBREAK_CTL_STATUS | not served (Daybreak range) | — | silent |
-| IR 10008-10015 | FEAT_SUPPORTED[0..7] | not served (Daybreak range) | — | silent |
-| IR 10016-10023 | FEAT_ACTIVE[0..7] | not served (Daybreak range) | — | silent |
-| IR 10024-10031 | FEAT_SAVED[0..7] | not served (Daybreak range) | — | silent |
+No corrections yet.

@@ -1,41 +1,80 @@
 # HR 22 — StartPVVolt (PV start voltage)
 
-> **Dongle Modbus**, holding register (func `0x03`/`0x06`). Authoritative. See the [index](registers.md).
+> **Dongle Modbus**, holding register (func `0x03`/`0x06`). Authoritative. [Index](registers.md) · [write order and cross-register rules](write-order.md) (they win over any fixed write range here) · [method and rating scale](provenance.md) · [all fields](fields.md)
 
-| reg | name | unit | range |
-|---|---|---|---|
-| HR 22 | StartPVVolt | 0.1 V | 900-5000 |
+## Fields
 
-## Side-effects of writing
+| reg | field | name | description | metadata source |
+|---|---|---|---|---|
+| HR 22 | StartPVVolt | PV start voltage | PV start voltage, in 0.1 V. Served on the 18kPV only: writes take 1400-4500 (140.0-450.0 V), narrower than the Modbus PDF's 900-5000. The 12000XP and 6000XP serve a constant 65 here and the 12000XP refuses writes, so the setting isn't reachable through this register on those models. | HMI trace |
 
-**A DSP power-stage setting** — the PV voltage at which the inverter begins
-working. Persisted to config flash and pushed to the DSP in the config snapshot
-over USART3 ([`docs/08`](../../08-arm-dsp-config-protocol.md)/[`docs/10`](../../10-dsp-config-field-map.md),
-[`docs/wiring/ARM-USART3`](../../wiring/ARM-USART3-DSP/README.md)); the ARM does not act on it
-itself. **Open:** exact byte offset in the DSP config block.
+## Behavior
 
-> **Correction (ceaa-07xx trace):** on the 07 image HR 22 has **no RAM behind it** —
-> the holding getter serves a constant (`65`) and every func-`0x06` write is
-> rejected with exception 2 (Q7/Q11). So the "persisted and pushed to the DSP"
-> description above is the *Modbus PDF's* intent; on this image nothing is stored
-> or forwarded via HR 22. Whether the DSP has a PV-start threshold of its own
-> (fed some other way) is not traced.
+- **Only the 18kPV has this setting.** The 12000XP and 6000XP serve a constant 65, which isn't a voltage. A register map
+  should mark HR 22 unsupported on those two.
+- **Range:** the 18kPV takes 140.0-450.0 V, narrower than the Modbus PDF's 90.0-500.0 V (900-5000).
 
-## Provenance & confidence
+## 12000XP
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
+> Firmware: `ceaa-07xx`.
 
-### Summary (for downstream register maps)
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 22 | StartPVVolt | — | — | — | no | n/a (not served) | — |
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 22 | StartPVVolt | PV start voltage | V | 0.1 | 1 | no | n/a (not served: constant 65; Modbus PDF only) | yes | very high (LCD Advanced › `Vpv start (V)` u16 3.1, i.e. 0.1 V + 18kPV manual p.50 Advanced figure `Vpv start (V)` + Modbus PDF 0.1 V; writes 1400-4500 = 140.0-450.0 V) | no | n/a (not served: constant `65`, no RAM read on ccaa-xx12xx) | HMI trace | — | — | — |
+- **Served from:** nothing. The getter returns a constant 65 without reading RAM.
+- **Shown as:** nothing: no Settings or Data field and no label string.
+- **Writes:** every func-`0x06` write is refused with exception 2
+  ([docs/31 Q7/Q11](../../31-factory-quirks.md)), so nothing is stored or sent to the DSP through HR 22.
+- **What the Modbus PDF intends** is a DSP power-stage setting: persisted to config flash and pushed to the DSP in the config
+  snapshot over USART3 ([`docs/08`](../../08-arm-dsp-config-protocol.md), [`docs/10`](../../10-dsp-config-field-map.md),
+  [`docs/wiring/ARM-USART3`](../../wiring/ARM-USART3-DSP/README.md)). Whether the DSP has its own PV-start threshold, fed some
+  other way, isn't traced.
 
-Not served on the 12000XP: **reads constant 65 on ceaa-07xx** (not a voltage) and
-is not writable. A downstream map should mark it unsupported / read-only-ignored
-for this model.
+### Why these ratings
 
-### Labels & descriptions
+| field | basis |
+|---|---|
+| HR 22 | **n/a (not served):** constant 65, writes refused. Only the Modbus PDF names it: the HMI has no string for it (`reference/strings_xref.csv`), and the 12000XP manual has no such setting |
+
+## 18kPV
+
+> Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 22 23` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 22 | StartPVVolt | V | 0.1 | 1 | yes | very high | 1400-4500 = 140.0-450.0 V |
+
+- **Served from:** u16 `0x20008902`, VP `5105`.
+- **Shown as:** Advanced (p19, p54) `Vpv start (V)`, u16 3.1 entry field; shown on p27, p46 and p55.
+- **Writes:** 1400-4500 are accepted and stored. Everything else is refused, including the cold-boot value 0.
+
+### Why these ratings (18kPV)
+
+| field | basis |
+|---|---|
+| HR 22 | **very high,** name and unit: LCD `Vpv start (V)`, one decimal, so 0.1 V + 18kPV manual p.50 (the Advanced figure is LCD p19 and shows the same box with its unit) + Modbus PDF (`StartPVVolt`, 0.1 V). The manual's text neither describes the setting nor gives a range, so the 140.0-450.0 V window is firmware-only |
+
+The 18kPV manual's "unit startup voltage 100 VDC" (p.18) is the voltage at which the LCD powers up, not this setting.
+
+<a id="6000xp-serving-ccaa-xx12xx"></a>
+
+## 6000XP
+
+> Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 22 | StartPVVolt | — | — | — | no | n/a (not served) | — |
+
+- **Served from:** nothing. The getter returns a constant 65 without reading RAM.
+- **Shown as:** nothing. It isn't on the emulated segment LCD (`tools/seg6k.py`).
+
+**Why this rating (6000XP):** not served, so there is no factory field to rate.
+
+## Evidence
+
+### Labels by source
 
 | field | source | label | what it says (our words) |
 |---|---|---|---|
@@ -45,41 +84,23 @@ for this model.
 |  | 18kPV manual p.50 (Advanced figure); LCD Menu Map p.19 | `Vpv start (V)`; `Vpv Start (V)` | the lowest PV voltage the inverter accepts |
 |  | Monitor Center Overview p.19, p.30 | `Start PV Volt (V)` | the PV voltage at which the MPPT starts using solar for loads and charging |
 
-| field | description | vs Monitor Center |
-|---|---|---|
-| HR 22 StartPVVolt | PV start voltage, in 0.1 V. Served on the 18kPV only: writes take 1400-4500 (140.0-450.0 V), narrower than the Modbus PDF's 900-5000. The 12000XP and 6000XP serve a constant 65 here and the 12000XP refuses writes, so the setting isn't reachable through this register on those models. | adds: the 18kPV range; narrows: on the 12000XP and 6000XP this register doesn't hold it |
+| field | our description vs the Monitor Center |
+|---|---|
+| HR 22 StartPVVolt | adds: the 18kPV range; narrows: on the 12000XP and 6000XP this register doesn't hold it |
 
-### Per-source detail
+### Trace evidence (12000XP)
 
-| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
-|---|---|---|---|---|---|
-| StartPVVolt (HR 22) | name | `StartPVVolt`, PV working start voltage (Modbus PDF p.15) | no screen; no HMI string for it in `reference/strings_xref.csv` | no setting; spec table gives a fixed "min. startup voltage" of 100 VDC (p.4) — a product spec, not a register link | low |
-|  | unit / scale | 0.1 V | — | VDC (spec only) | low |
-|  | range / default | 900-5000 | — | — | low (factory: constant `65`, writes → exception 2) |
+- **Modbus end:** holding getter `sub_0801d48c` case 22 reads no RAM (`reads=[]`) and returns a constant `65` (`0x0041`),
+  whatever the probe (`/home/user/trace/hr_ram.txt`). Black-box T24 sweep: writes of 899, 900, 5000 and 5001 are all
+  `reject:2` ([`wrsem_expected.py`](../../../tests/wrsem_expected.py)).
+- **HMI end and render check:** none, as there is no screen.
 
-### Trace evidence
+### Names and terminology
 
-- **Modbus end:** holding getter `sub_0801d48c` case 22 reads no RAM (`reads=[]`) and returns a constant `65` (`0x0041`), regardless of probe (`/home/user/trace/hr_ram.txt`). Black-box T24 sweep: writes of 899/900/5000/5001 all `reject:2` ([`wrsem_expected.py`](../../../tests/wrsem_expected.py), [docs/31 Q7/Q11](../../31-factory-quirks.md)).
-- **HMI end:** none — no Settings or Data field, no label string.
-- **Render check:** not applicable (nothing to render).
-
-### 18kPV
-
-> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 22 23`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
-
-| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
-|---|---|---|---|
-| HR 22 | u16 `0x20008902` | `5105` | Advanced (p19, p54) `Vpv start (V)`, u16 3.1 entry field; shown on p27, p46, p55 |
-
-- **Unit:** the LCD shows one decimal, so the register is in 0.1 V.
-- **Writes:** 1400-4500 (140.0-450.0 V) are accepted and stored; everything else is refused, including the cold-boot value 0. That is narrower than the Modbus PDF's 900-5000.
-- The 18kPV manual's "unit startup voltage 100 VDC" (p.18) is the voltage at which the LCD powers up, not this setting.
-- **18kPV manual:** the Advanced-settings figure (18kPV manual p.50) is LCD p19 and shows the `Vpv start (V)` box with its unit. Name and unit are LCD + manual + Modbus PDF (`StartPVVolt`, 0.1 V) = **very high**. The text doesn't describe the setting or give a range, so the 140.0-450.0 V window is firmware-only.
-
-### Terminology / discrepancies
-
-- The 12000XP manual's 100 VDC "min. startup voltage" (p.4) is the same concept the Modbus PDF register would configure (≈ raw `1000` at 0.1 V, inside the Modbus PDF range), but nothing ties it to HR 22 on this image.
-- Modbus PDF says writable 900-5000; the 12000XP factory says not implemented (exception 2). Ours implements it — intentional divergence (Q7).
+- The 12000XP manual's 100 VDC "min. startup voltage" (p.4) is the same concept the Modbus PDF register would configure
+  (about raw `1000` at 0.1 V, inside the Modbus PDF's range). It is a product spec, and nothing ties it to HR 22 on this image.
+- The Modbus PDF says writable, 900-5000. The 12000XP factory doesn't implement it (exception 2); ours does, an intentional
+  divergence ([Q7](../../31-factory-quirks.md)).
 
 ## Test coverage
 
@@ -91,15 +112,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   [`docs/31`](../../31-factory-quirks.md) **Q7**; not asserted in the common
   write-semantics test (ours implements HR 22, so the two intentionally differ).
 
-### 6000XP serving (ccaa-xx12xx)
+## History
 
-> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
-> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
-> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> No row here is shown on the emulated segment LCD (`tools/seg6k.py`), so each rating rests on the
-> 6000XP manual v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
-> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
-
-| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
-|---|---|---|---|---|
-| HR 22 | StartPVVolt | not served (constant, no RAM read) | `65` | silent |
+- **Corrected:** HR 22 was described as persisted and pushed to the DSP on the 12000XP. That is the Modbus PDF's intent; the
+  `ceaa-07xx` trace found no RAM behind the register.

@@ -1,24 +1,35 @@
 # HR 10000–10039 — Daybreak feature control (feature-enable mask + command)
 
-> **Dongle Modbus**, holding registers (func `0x03`/`0x06`/`0x10`). Authoritative.
-> See the [index](registers.md) and its "Address-space allocation" section.
-> **Daybreak-only.** These registers exist only in our firmware built with
-> `ENABLE_DAYBREAK=1`; the factory firmware doesn't have them. Design rationale:
-> [`docs/51`](../../51-daybreak-feature-flags.md).
-> **Status: ⬜ allocated, not implemented** (tasks T29/T30 in [`docs/39`](../../39-parity-roadmap.md)).
+> **Dongle Modbus**, holding registers (func `0x03`/`0x06`/`0x10`). Authoritative. [Index](registers.md) (see its "Address-space allocation" section) · [method and rating scale](provenance.md) · [all fields](fields.md)
+
+> **Daybreak-only.** These registers exist only in our firmware built with `ENABLE_DAYBREAK=1`; the factory firmware doesn't
+> have them. Design rationale: [`docs/51`](../../51-daybreak-feature-flags.md).
+> **Status: ⬜ allocated, not implemented** (tasks T29/T30 in [`docs/39`](../../39-parity-roadmap.md)). No factory image
+> serves these, so no downstream map should publish them yet.
 
 This is Daybreak **block 0, HR side**: the switchboard for every Daybreak
 feature. With every bit clear (the default), our firmware is the factory mirror.
 The matching read-only view is
 [`IR10000_10039-Daybreak-capability.md`](IR10000_10039-Daybreak-capability.md).
 
-## Map
+## Fields
+
+| reg | field | name | description | metadata source |
+|---|---|---|---|---|
+| HR 10000-10007 | FEAT_EN[0..7] | running feature-enable mask | Running Daybreak feature-enable mask, 128 feature IDs (feature *n* = bit `n % 16` of word `n / 16`); default 0 = pure factory mirror. A write is validated as a whole mask (supported IDs only, bit 0 reserved, `requires`/`conflict` rules) and refused with exception 3 if invalid; RAM-only until `FEAT_CMD = SAVE`. Design only, not implemented. | design (ours, not implemented) |
+| HR 10016 | FEAT_CMD | control-plane command (SAVE / RELOAD / CLEAR …) | Daybreak control-plane command, write-only (reads 0): `0x5341` SAVE, `0x524C` RELOAD, `0x434C` CLEAR; any other value gives exception 3. Design only, not implemented. | design (ours, not implemented) |
+
+## Behavior
+
+This section describes our firmware's design. `FEAT_EN` and `FEAT_CMD` are plain words: a bitfield and an enum, scale 1.
+
+### Map
 
 | HR | name | access | meaning |
 |---|---|---|---|
 | 10000–10007 | `FEAT_EN[0..7]` | RW | **running feature-enable mask**, 128 feature IDs. Feature *n* = bit `n % 16` of `FEAT_EN[n / 16]`. Default `0`. |
 | 10008–10015 | — | rsvd | reserved for growth to 256 IDs (`FEAT_EN[8..15]`). Reads `0`; a write of `0` is accepted, non-zero gives exception 3. |
-| 10016 | `FEAT_CMD` | W (reads `0`) | control-plane command, see below |
+| 10016 | `FEAT_CMD` | W (reads `0`) | control-plane command, see [`FEAT_CMD`](#feat_cmd-hr-10016) |
 | 10017–10039 | — | rsvd | reserved for control-plane growth. Reads `0`; writes give exception 2. |
 
 ### `FEAT_EN` write semantics
@@ -66,7 +77,7 @@ register whose registry descriptor says `persist`.
 The ASCII-mnemonic values are deliberate. A stray small integer, or a client that
 mistakes this register for a mask word, can't trigger a flash write or a wipe.
 
-## Side-effects of writing
+### Side-effects of writing
 
 - **Mask change:** within one scheduler tick, newly-ACTIVE features start, and
   features that left ACTIVE release their leases and peripherals and stop altering
@@ -77,33 +88,47 @@ mistakes this register for a mask word, can't trigger a flash write or a wipe.
 - **HR 11 `AlltoDefault`** (factory reset) is proposed to also perform `CLEAR`
   (docs/51 §7, open item 5).
 
-## Provenance
+## 12000XP
 
-### Summary (for downstream register maps)
+> Firmware: factory `ceaa-07xx`. Our own firmware's behaviour is under [Behavior](#behavior).
 
-> Daybreak-only design (our firmware, `ENABLE_DAYBREAK=1`), **not implemented**: no factory image serves these, so no downstream map should publish them yet.
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 10000-10007 | FEAT_EN[0..7] | — | — | — | no | n/a (not served) | — |
+| HR 10016 | FEAT_CMD | — | — | — | no | n/a (not served) | — |
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 10000-10007 | FEAT_EN[0..7] | running feature-enable mask | bitfield | 1 | 0 | no | n/a (Daybreak-only, not served by the factory: reads `0`, writes refused with exception 2 on ceaa-07xx) | no | — | no | n/a (Daybreak-only, not served by the factory: reads `0` on ccaa-xx12xx) | design (ours, not implemented) | — | — | — |
-| HR 10016 | FEAT_CMD | control-plane command (SAVE / RELOAD / CLEAR …) | enum | 1 | 0 | no | n/a (Daybreak-only, not served by the factory: reads `0`, writes refused with exception 2 on ceaa-07xx) | no | — | no | n/a (Daybreak-only, not served by the factory: reads `0` on ccaa-xx12xx) | design (ours, not implemented) | — | — | — |
+Dynamic, over the USART3 register slave (2026-11-08): a **read** of HR 10000–10047 returns `0`, and a **write-single** to
+HR 10000 or HR 10016 is refused with **exception 2** and stores nothing (docs/51 §2.2). A client that writes flags to a
+factory unit is therefore harmless. ⚠️ The real UART5 task is ~ inferred to behave the same (T02).
 
+## 18kPV
 
-**Daybreak-defined.** There is no factory counterpart. On the factory `ceaa-07xx`
-image (USART3 register slave, dynamic, 2026-11-08), a **read** of HR 10000–10047
-returns `0`, and a **write-single** to HR 10000 or HR 10016 is refused with
-**exception 2** and stores nothing (docs/51 §2.2). A client that writes flags to a
-factory unit is therefore harmless. ⚠️ The real UART5 task is ~ inferred to behave
-the same (T02).
+> Firmware: `FAAB-1Bxx_20240528_App`.
 
-### Labels & descriptions
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 10000-10007 | FEAT_EN[0..7] | — | — | — | no | — | — |
+| HR 10016 | FEAT_CMD | — | — | — | no | — | — |
 
-Source for every field: **Daybreak (ours)**, [`docs/51`](../../51-daybreak-feature-flags.md). No vendor document, screen or Monitor Center page names these registers.
+Not assessed. No factory firmware defines these registers.
 
-| field | description | vs Monitor Center |
-|---|---|---|
-| HR 10000-10007 FEAT_EN[0..7] | Running Daybreak feature-enable mask, 128 feature IDs (feature *n* = bit `n % 16` of word `n / 16`); default 0 = pure factory mirror. A write is validated as a whole mask (supported IDs only, bit 0 reserved, `requires`/`conflict` rules) and refused with exception 3 if invalid; RAM-only until `FEAT_CMD = SAVE`. Design only, not implemented. | — (silent) |
-| HR 10016 FEAT_CMD | Daybreak control-plane command, write-only (reads 0): `0x5341` SAVE, `0x524C` RELOAD, `0x434C` CLEAR; any other value gives exception 3. Design only, not implemented. | — (silent) |
+<a id="6000xp-serving-ccaa-xx12xx"></a>
+
+## 6000XP
+
+> Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 10000-10007 | FEAT_EN[0..7] | — | — | — | no | n/a (not served) | — |
+| HR 10016 | FEAT_CMD | — | — | — | no | n/a (not served) | — |
+
+Reads `0`. The LCD (`tools/seg6k.py`) and the 6000XP manual have nothing here.
+
+## Evidence
+
+Source for every field: **Daybreak (ours)**, [`docs/51`](../../51-daybreak-feature-flags.md). No vendor document, screen or
+Monitor Center page names these registers.
 
 ## Test coverage
 
@@ -124,16 +149,6 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   (`tests/daybreak_helpers.py::daybreak_enable`). Such tests are listed in the
   feature's own block file, not here.
 
-### 6000XP serving (ccaa-xx12xx)
+## History
 
-> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
-> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
-> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> No row here is shown on the emulated segment LCD (`tools/seg6k.py`), so each rating rests on the
-> 6000XP manual v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
-> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
-
-| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
-|---|---|---|---|---|
-| HR 10000-10007 | FEAT_EN[0..7] | not served (Daybreak range) | — | silent |
-| HR 10016 | FEAT_CMD | not served (Daybreak range) | — | silent |
+No corrections yet.

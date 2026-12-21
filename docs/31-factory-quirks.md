@@ -623,7 +623,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 ## Q21 — 18kPV: grid, load and generator energy counters skip every tick ≤ 100 W; `0x60` isn't integrated
 
 - **Area:** 18kPV energy counters
-  ([`IR028_059`](wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#how-the-18kpv-counters-accumulate-static-trace--emulated-2026-12),
+  ([`IR028_059`](wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#how-the-18kpv-counters-accumulate-static-trace--emulated),
   [`IR153_235`](wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#load-energy-on-the-18kpv-ir-171-173),
   [`IR000`](wiring/ARM-UART5-dongle/IR000-State.md#18kpv))
 - **Observed** (FAAB-1Bxx, `sub_0800e0e4`, static + emulated):
@@ -712,7 +712,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 
 ## Q25 — 12000XP HR 21 bits 0/7/8 default on, but nothing reads them
 
-- **Area:** dongle HR 21 ([`HR021`](wiring/ARM-UART5-dongle/HR021-FuncEn.md#which-bits-the-12000xp-uses-2026-12-prompted-by-the-18kpv))
+- **Area:** dongle HR 21 ([`HR021`](wiring/ARM-UART5-dongle/HR021-FuncEn.md#which-bits-the-12000xp-uses-prompted-by-the-18kpv))
 - **Observed:** the factory defaults set EPSEn, ACChargeEn and SWSeamlesslyEn (`0x0381`, also read
   back from a real unit), but no ARM code reads bits 0, 2, 3, 5, 7, 8 or 14 and they reach no DSP
   config block. That still holds for bit 7 with AC charge by time and a window programmed.
@@ -837,7 +837,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Layout:** newest-first list of 20 six-word entries, shifted on each new event; no head pointer.
 - **Evidence:** `tools/hist_inject.py` on the 6000XP and 12000XP images (all checks pass on both; re-run on 2026-12-21 against current `main`: 22 and 21 checks pass).
   Each new entry also schedules a save to non-volatile memory (6000XP, static reading). Details:
-  [IR400_1119-event-history.md](wiring/ARM-UART5-dongle/IR400_1119-event-history.md#how-events-start-end-and-get-logged-injected-events-2026-12).
+  [IR400_1119-event-history.md](wiring/ARM-UART5-dongle/IR400_1119-event-history.md#how-events-start-end-and-get-logged-injected-events).
 - **Our firmware:** doesn't serve these ranges yet. If it does, matching the factory means rising-edge only
   and skipping bit 31, or else documenting the difference.
 - **Status:** confirmed in emulation (6000XP and 12000XP); no real-unit check.

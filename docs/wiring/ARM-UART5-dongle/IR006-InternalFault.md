@@ -1,70 +1,98 @@
 # IR 6 — InternalFault (internal DTC)
 
-> **Dongle Modbus**, input register (func `0x04`, read-only). Authoritative. See the [index](registers.md).
+> **Dongle Modbus**, input register (func `0x04`, read-only). Authoritative. [Index](registers.md) · [method and rating scale](provenance.md) · [all fields](fields.md)
 
-| reg | name | unit | range |
-|---|---|---|---|
-| IR 6 | InternalFault | — | 0-65535 |
+## Fields
 
-## Where the data comes from
+| reg | field | name | description | metadata source |
+|---|---|---|---|---|
+| IR 6 | InternalFault | Internal DTC (safety-CPU diagnostic word) | A raw 16-bit internal diagnostic word, no scaling. On the 12000XP it is a word the safety CPU sends in its telemetry bank, copied unchanged, and it reads 0 whenever the undocumented HR 18 selector is non-zero (HR 18 boots 0). No source defines its codes. The 6000XP serves the same value from the same inputs (parity runs); the 18kPV's source isn't traced past the RAM read. | firmware trace |
 
-**The USART2 safety bank**, `BANK+0xc8` (`0x2000cf24`), **gated** by an ARM-local byte
-`0x2000d185` (`0x2000d0e4+0xa1`; the older notes' "`STATUS+0x91`" is the same byte
-counted from `0x2000d0f4`) ([`docs/33`](../../33-usart2-telemetry-bank.md)).
+## Behavior
 
-**Correction (this pass, getter disassembly):** the two are not OR-combined. The IR 6
-case of `sub_0801deec` is `IR6 = (byte d185 == 0) ? BANK+0xc8 : 0` — any non-zero
-value in the gate byte forces IR 6 to 0. The gate byte boots 0, so in the normal state
-IR 6 reads the bank word verbatim (T27: `BANK+0xc8 = 0x1234` → IR 6 = `0x1234`). Its
-only writer is the holding-register write handler `sub_0801f596` (accepts 0-10), and
-it is read back as **HR 18** (getter reads `0x2000d185`, u8). When it equals 6 the
-classifier also ORs fault bits from `BANK+0xb4` into the FaultCode (see
-[`IR060_063`](IR060_063-FaultCode_WarningCode.md)). HR 18's meaning is not in the
-published map (HR 17-18 are blank rows, Modbus PDF p.13); treat it as an
-undocumented mode/diagnostic selector.
+- **A raw 16-bit code, no scaling.** No source defines its values.
+- **On the 12000XP it reads 0 whenever HR 18 is non-zero** (HR 18 is an undocumented selector that boots 0).
+- **Not the fault bitfield:** that is IR 60/61 ([IR060_063](IR060_063-FaultCode_WarningCode.md)). The `E026 Internal Fault`
+  code is one of its bits, not this register.
+- **No model shows it** on a screen.
 
-A diagnostic/trouble code distinct from the main fault bitfield (IR 60/61 — see
-[`IR060_063-FaultCode_WarningCode`](IR060_063-FaultCode_WarningCode.md)).
+## 12000XP
 
-## Provenance & confidence
+> Firmware: `ceaa-07xx`.
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 6 | InternalFault | — (raw code) | 1 | 0 | no | medium | no |
 
-### Summary (for downstream register maps)
+### Where the data comes from
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 6 | InternalFault | Internal DTC (safety-CPU diagnostic word) | — (raw code) | 1 | 0 | no | medium (firmware trace + Modbus PDF p.8 name only: no HMI row reads the source RAM, 12000XP manual silent; code values undefined) | no | low (Modbus PDF only: served from bytes `0x20009b2a`/`0x20009628`, no LCD VP reads them; 18kPV manual silent) | no | medium (ARM-parity rule A, kind 3: the same DSP frames through both images' state classifier give the same served value in 300/300 runs, non-zero in 259 (`tools/parity6k.py classify`); the 12000XP's rating carried over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results))); was: low (Modbus PDF only: served from byte `0x20006bd5` + u16 `0x20006b22`; 6000XP manual silent) | firmware trace | no | no | no |
+- **Served from:** the USART2 safety bank, `BANK+0xc8` (`0x2000cf24`, [`docs/33`](../../33-usart2-telemetry-bank.md)),
+  copied raw (0-65535).
+- **Gate:** an ARM-local byte `0x2000d185` (`0x2000d0e4+0xa1`, the same byte as `STATUS+0x91` counted from `0x2000d0f4`).
+  `sub_0801deec` computes `IR6 = (byte d185 == 0) ? BANK+0xc8 : 0`: the two are not OR-combined. The byte boots 0, so
+  normally IR 6 is the bank word verbatim (T27: `BANK+0xc8 = 0x1234` → IR 6 = `0x1234`).
+- **The gate byte is HR 18:** its only writer is the holding-register write handler `sub_0801f596` (accepts 0-10), and
+  the HR getter reads it back as u8. HR 17-18 are blank rows in the Modbus PDF (p.13), so treat HR 18 as an undocumented
+  mode/diagnostic selector. When it equals 6 the classifier also ORs fault bits from `BANK+0xb4` into the FaultCode
+  ([IR060_063](IR060_063-FaultCode_WarningCode.md)).
+- **Shown as:** nothing.
 
-### Labels & descriptions
+### Why these ratings
+
+| field | basis |
+|---|---|
+| IR 6 | **medium:** firmware trace (a raw u16 copy, no transform) + Modbus PDF p.8. **Name low:** Modbus PDF only. **Values low:** no source defines them. No HMI row reads the source RAM, and the 12000XP manual is silent (searched: internal, DTC, diagnostic; its Notice › Fault Status page and the `E026 Internal Fault` code are the FaultCode, IR 60/61) |
+
+## 18kPV
+
+> Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build.
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 6 | InternalFault | — (raw code) | 1 | 0 | no | low | no |
+
+- **Served from:** bytes `0x20009b2a` and `0x20009628`. What fills them isn't traced.
+- **Shown as:** nothing. `tools/trace18k.py ir 6 60` finds no DWIN VP filled from them.
+
+**Why this rating, low:** Modbus PDF only. There is no LCD field to raise it with, and the 18kPV manual is silent.
+
+<a id="6000xp-serving-ccaa-xx12xx"></a>
+
+## 6000XP
+
+> Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 6 | InternalFault | — (raw code) | 1 | 0 | no | medium | no |
+
+- **Served from:** byte `0x20006bd5` + u16 `0x20006b22`.
+- **Shown as:** nothing on the emulated segment LCD (`tools/seg6k.py`); the 6000XP manual is silent.
+
+**Why this rating, medium:** the 12000XP's rating carries over by ARM-parity rule A, kind 3: the same DSP frames through
+both images' state classifier give the same served value in 300/300 runs, non-zero in 259
+(`tools/parity6k.py classify`, [docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results)).
+
+## Evidence
+
+### Labels by source
 
 | field | source | label | what it says (our words) |
 |---|---|---|---|
 | IR 6 InternalFault | Modbus PDF p.8 | `InternalFault` | 0-65535; points to an internal DTC table the document doesn't contain |
 |  | others | — | silent (no HMI/LCD field on any model; no EG4 or Lux manual entry; the `E026` `Internal Fault` code is a FaultCode bit, IR 60-61; the Monitor Center Overview's `Internal Sample` chart, p.12, holds bus and battery voltages, not this word) |
 
-| field | description | vs Monitor Center |
-|---|---|---|
-| IR 6 InternalFault | A raw 16-bit internal diagnostic word, no scaling. On the 12000XP it is a word the safety CPU sends in its telemetry bank, copied unchanged, and it reads 0 whenever the undocumented HR 18 selector is non-zero (HR 18 boots 0). No source defines its codes. The 6000XP serves the same value from the same inputs (parity runs); the 18kPV's source isn't traced past the RAM read. | — (silent) |
+The Monitor Center is silent on: IR 6 InternalFault.
 
-### Per-source detail
-
-| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
-|---|---|---|---|---|---|
-| InternalFault (IR 6) | name | `InternalFault`, "see Internal DTC definitions" (Modbus PDF p.8) — that table is **not in the document** | no Data-menu row reads `0x2000cf24` | not mentioned (searched: internal, DTC, diagnostic; the Notice › Fault Status page and the `E026 Internal Fault` code are the FaultCode, IR 60/61) | low (Modbus PDF only) |
-|  | unit / scale | none, 0-65535 | — | — | medium (firmware trace + Modbus PDF: raw u16 copy, no transform) |
-|  | values | undefined (referenced table missing) | — | — | low (no source defines them) |
-
-### Trace evidence
+### Trace evidence (12000XP)
 
 - **Modbus end:** IR getter `sub_0801deec` case 6: `ldrb [0x2000d0e4+0xa1]`; if 0 → `ldrh [0x2000ce5c+0xc8]`, else 0. (`tools/reg_ram_trace.py` probe `→ 0x0000` because the probe also writes the gate byte non-zero.)
 - **Black-box:** T27 bank sweep (gate 0) — IR 6 mirrors `BANK+0xc8`.
 - **HMI end:** none found; not rendered. `tools/ramxref.py 0x2000cf24` lists only the IR getter and the USART2 tag parser `sub_08025ab8` (its writer); `tools/hmi_data_trace.py` has no row with that source, hidden rows included.
-- **18kPV:** `tools/trace18k.py ir 6 60` finds the serve bytes but no DWIN VP filled from them, so there is no LCD field to raise the 18kPV rating with.
 
-### Terminology / discrepancies
+### Names and terminology
 
-- The Modbus PDF names a "DTC definitions" table that it does not contain; no code meanings are available from any source (neither the 12000XP manual nor the 18kPV manual defines internal DTCs).
+- The Modbus PDF says "see Internal DTC definitions" (p.8), a table it does not contain; no code meanings are available from any source (neither the 12000XP manual nor the 18kPV manual defines internal DTCs).
 - Our firmware serves the bank word unconditionally; the factory's gate (HR 18 ≠ 0 → 0) is not reimplemented (HR 18 is non-zero only after a write).
 
 ## Test coverage
@@ -79,15 +107,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   The factory's gate on the ARM-local byte `0x2000d185` (HR 18; IR 6 = 0 when it is
   non-zero, 0 in the normal state) is a documented refinement (hand-off).
 
-### 6000XP serving (ccaa-xx12xx)
+## History
 
-> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
-> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
-> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> No row here is shown on the emulated segment LCD (`tools/seg6k.py`), so each rating rests on the
-> 6000XP manual v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
-> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
-
-| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
-|---|---|---|---|---|
-| IR 6 | InternalFault | byte `0x20006bd5` + u16 `0x20006b22` | — | silent |
+- 2026-12: IR 6 on the 6000XP raised from low to medium by ARM-parity rule A.
+- 2026-12, **corrected:** the 12000XP's gate byte and bank word were described as OR-combined; the getter disassembly shows
+  a non-zero gate forces IR 6 to 0.

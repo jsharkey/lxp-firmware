@@ -1,49 +1,111 @@
 # IR 5 — SOC / SOH
 
-> **Dongle Modbus**, input register (func `0x04`, read-only). Authoritative. See the [index](registers.md).
+> **Dongle Modbus**, input register (func `0x04`, read-only). Authoritative. [Index](registers.md) · [method and rating scale](provenance.md) · [all fields](fields.md)
 
-| reg | name | unit | range | note |
+## Fields
+
+| reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 5 | SOC (low byte) | % | 0-100 | state of charge |
-| IR 5 | SOH (high byte) | % | 0-100 | state of health |
+| IR 5 low byte | SOC | State of charge | Battery state of charge, whole %, 0-100, in the low byte (SOH is the high byte). On a lithium battery with BMS comms it is the BMS's value from CAN; on lead-acid the 12000XP estimates it from the battery voltage; with no battery it is 0 (12000XP trace; the other models' lead-acid path isn't traced). | HMI trace |
+| IR 5 high byte | SOH | State of health | Battery state of health, whole %, from the BMS (CAN), in the high byte. On the 12000XP it is refreshed only on lithium with BMS comms; on lead-acid or no battery it keeps its last value. | HMI trace |
 
-Per [`modbus_map.h`](../../../include/inv/modbus_map.h) `IR_SOC_SOH`, both pack into
-**one** register (low=SOC, high=SOH). *(The spec prints them on adjacent rows; our
-getter packs them into IR 5.)*
+## Behavior
 
-## Where the data comes from
+- **Two values in one register:** SOC is the low byte and SOH the high byte, `(SOH << 8) | SOC`. Both are whole %, 0-100,
+  on every model.
+- **The source depends on the battery type** (traced on the 12000XP only): the BMS on lithium; on lead-acid SOC is
+  estimated from the voltage, and SOH keeps its last value.
+- **SOC is on every model's home screen.** SOH is shown on the 12000XP and 18kPV battery pages, and nowhere on the 6000XP.
 
-**The battery BMS, over CAN1.** The pack publishes SOC/SOH in CAN frame `0x355`,
-which the ARM's CAN parser `sub_0802a760` decodes and maps to IR 5
-([`docs/20`](../../20-battery-bms-firmware.md) CAN→IR map,
-[`docs/wiring/ARM-CAN1`](../../wiring/ARM-CAN1-BMS.md)). This is first-hand data — the
-ARM reads the battery directly, not via the DSP or safety CPU.
+## 12000XP
 
-## Nuance (firmware trace)
+> Firmware: `ceaa-07xx`.
 
-- The getter reads the battery-summary block, not the CAN decode directly:
-  `fn_FreedWON` (`0x080359dc`) copies the BMS SOC `0x2000c53b` → `0x2000d7b0` and
-  SOH `0x2000c53c` → `0x2000d7b1` (`0x08035b5a`-`0x08035b64`) when the battery type
-  is lithium and the BMS link is up.
-- **Lead-acid:** SOC is *estimated* from the battery voltage (`sub_08033a08`, called
-  at `0x08035db0`) and written to `0x2000d7b0`; SOH is **not** refreshed in this
-  branch, so IR 5's high byte keeps whatever was there. **No battery:** SOC = 0,
-  SOH again left untouched.
-- The HMI's `SOH:` row reads the BMS byte `0x2000c53c` directly, not the copy
-  `0x2000d7b1` that IR 5 serves; the two agree whenever the lithium branch runs.
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 5 low byte | SOC | % | 1 | 0 | yes | very high | yes (area 4, battery %) |
+| IR 5 high byte | SOH | % | 1 | 0 | yes | very high | no |
 
-## Provenance & confidence
+- **Served from:** the battery-summary block, `0x2000d7b0` (SOC) and `0x2000d7b1` (SOH). Our firmware's name for the
+  register is `IR_SOC_SOH` ([`modbus_map.h`](../../../include/inv/modbus_map.h)).
+- **Shown as:** `SOC:` and `SOH:` on Data › Battery p1 (0 dp, `87%`, `99%`). SOC is also the `NN%` before Vbat in overview
+  area 4, on lithium only; SOH isn't on the overview.
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
+### Where the data comes from
 
-### Summary (for downstream register maps)
+**The battery BMS, over CAN1**, on lithium. The pack publishes SOC/SOH in CAN frame `0x355`, which the ARM's CAN parser
+`sub_0802a760` decodes ([`docs/20`](../../20-battery-bms-firmware.md) CAN→IR map,
+[`docs/wiring/ARM-CAN1`](../../wiring/ARM-CAN1-BMS.md)). The ARM reads the battery directly, not via the DSP or safety CPU.
+`fn_FreedWON` (`0x080359dc`) then fills the battery-summary block that the getter reads:
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 5 low byte | SOC | State of charge | % | 1 | 0 | yes | very high (HMI `SOC:` 1 % + 12000XP manual p.49 + Modbus PDF) | yes | very high (LCD `SOC/SOH` first value and home `%`, 0 dp + 18kPV manual p.47 home shows battery SOC, p.30 figure `75%` + Modbus PDF) | yes | very high (LCD trace: area 3 (battery) page 2 of 4; seeding `0x200070d0` (the register's low byte) with 37/86 shows 37/86 (= register low byte × 1); seeding the high byte `0x200070d1` alone changes nothing (SOH isn't shown); 6000XP manual p.38 LCD area 3 (battery cycle, lithium) SOC (%); served from byte `0x200070d1` + byte `0x200070d0`; Modbus PDF agrees; `tools/seg6k.py`) | HMI trace | yes (area 4, battery %) | yes (battery %, VP `5012`; SOC icon VP `5015`) | yes (area 3 (battery), page 2; LCD traced) |
-| IR 5 high byte | SOH | State of health | % | 1 | 0 | yes | very high (lithium: HMI `SOH:` + 12000XP manual p.49 + Modbus PDF); medium otherwise — see detail | yes | very high (name: LCD `SOC/SOH` second value + 18kPV manual v2.4.2 p.76 Data › Battery figure `SOC/SOH` + Modbus PDF); very high (unit: LCD `%` + 18kPV LCD Menu Map p.14 glossary `SOC/SOH` in % + Modbus PDF; was medium) | no | very high (ARM-parity rule A, kind 2: the same BMS CAN frames through both images' CAN1 receive path give the same served value in 12/12 runs, varying in 10 (`tools/parity6k.py can`); the 12000XP's rating carried over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results))); was: low (Modbus PDF only: served from byte `0x200070d1` + byte `0x200070d0`; 6000XP manual silent) | HMI trace | no | no | no |
+| battery type | SOC `0x2000d7b0` | SOH `0x2000d7b1` |
+|---|---|---|
+| lithium, BMS link up | copy of the BMS byte `0x2000c53b` | copy of the BMS byte `0x2000c53c` (both `0x08035b5a`-`0x08035b64`) |
+| lead-acid | *estimated* from the battery voltage (`sub_08033a08`, called at `0x08035db0`) | **not refreshed:** keeps whatever was there |
+| no battery | 0 | not refreshed |
 
-### Labels & descriptions
+The HMI's `SOH:` row reads the BMS byte `0x2000c53c` directly, not the copy that IR 5 serves. The two agree whenever the
+lithium branch runs.
+
+### Why these ratings
+
+| field | basis |
+|---|---|
+| IR 5 low byte | **very high:** HMI `SOC:` 1 % + 12000XP manual p.49 (Fig 14.7), p.44 (Fig 14.2 / Table 14.1, example `70%`) + Modbus PDF |
+| IR 5 high byte | **very high** on lithium: HMI `SOH:` + 12000XP manual p.49 (Fig 14.7, `0%`) + Modbus PDF. The link from the HMI's byte to the served copy is **high** on lithium, and **medium** on lead-acid or no battery, where the served byte is stale |
+| byte order | **medium:** firmware trace + black-box CAN test. The Modbus PDF prints both in its reg-5 cell but doesn't state the order; neither the manual nor the HMI shows the packing |
+
+## 18kPV
+
+> Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 5 6` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 5 low byte | SOC | % | 1 | 0 | yes | very high | yes (battery %, VP `5012`; SOC icon VP `5015`) |
+| IR 5 high byte | SOH | % | 1 | 0 | yes | very high | no |
+
+| reg | RAM | VP | LCD |
+|---|---|---|---|
+| IR 5 lo (SOC) | byte `0x20009b04` | `5012` hi | Data › Battery (p13) `SOC/SOH` left value, u8 3.0 `%`; home (p8) |
+| IR 5 hi (SOH) | byte `0x200077cc` (BMS side) | `5012` lo | p13 `SOC/SOH` right value, u8 3.0 `%` |
+
+- The VP holds the two bytes in the opposite order to IR 5 (VP high = SOC); the filler swaps them.
+- SOH's behaviour on lead-acid isn't traced on this model.
+
+### Why these ratings (18kPV)
+
+| field | basis |
+|---|---|
+| IR 5 low byte | **very high:** LCD, 0 dp + 18kPV manual p.47 (the home page shows "battery SOC") and p.30 (*Parallel Information Display* figure: `75%` beside the battery icon, where LCD p8 places `5012` hi) + Modbus PDF |
+| IR 5 high byte | **very high.** Name: LCD `SOC/SOH` second value + Data › Battery figure (row 4 `SOC/SOH`) in the 18kPV manual v2.4.2 p.76, v2.1 p.81, v1.3.0 p.57 + Modbus PDF. Unit: LCD `%` + [18kPV LCD Menu Map](provenance.md#the-18kpv-lcd-menu-map) p.14 glossary (`SOC/SOH` in %; the manual links the map from its p.52 QR code) + Modbus PDF. The figures show no value, and no revision's text mentions SOH (searched v2.7.6: SOH, health, state of health) |
+
+**Same-RAM proof:** `trace18k.py` seeds both bytes and reads IR 5 = VP `5012` byte-swapped. The LCD formats both as whole
+numbers next to `%`.
+
+<a id="6000xp-serving-ccaa-xx12xx"></a>
+
+## 6000XP
+
+> Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 5 low byte | SOC | % | 1 | 0 | yes | very high | yes (area 3 (battery), page 2; LCD traced) |
+| IR 5 high byte | SOH | % | 1 | 0 | no | very high | no |
+
+- **Served from:** byte `0x200070d0` (SOC) and byte `0x200070d1` (SOH).
+- **Shown as:** SOC only, on LCD area 3 (battery), page 2 of 4.
+
+### Why these ratings (6000XP)
+
+| field | basis |
+|---|---|
+| IR 5 low byte | **very high:** LCD trace + 6000XP manual p.38 (area 3, lithium battery cycle: SOC in %) + Modbus PDF. Seeding `0x200070d0` with 37/86 shows 37/86; seeding `0x200070d1` alone changes nothing (`tools/seg6k.py`; areas are the manual's p.37 LCD areas) |
+| IR 5 high byte | **very high:** ARM-parity rule A, kind 2: the same BMS CAN frames through both images' CAN1 receive path give the same served value in 12/12 runs, varying in 10 (`tools/parity6k.py can`), so the 12000XP's rating carries over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results)). The Modbus PDF is the only document naming it; the 6000XP manual is silent |
+
+## Evidence
+
+### Labels by source
 
 | field | source | label | what it says (our words) |
 |---|---|---|---|
@@ -65,46 +127,18 @@ ARM reads the battery directly, not via the DSP or safety CPU.
 |  | 18kPV LCD | `SOC/SOH` Data › Battery (p13), second value | whole % |
 |  | 18kPV manual v2.4.2 p.76; LCD Menu Map p.14 | `SOC/SOH` (Data › Battery figure); `SOC/SOH` (glossary) | state of health, in % |
 
-| field | description | vs Monitor Center |
-|---|---|---|
-| IR 5 low byte SOC | Battery state of charge, whole %, 0-100, in the low byte (SOH is the high byte). On a lithium battery with BMS comms it is the BMS's value from CAN; on lead-acid the 12000XP estimates it from the battery voltage; with no battery it is 0 (12000XP trace; the other models' lead-acid path isn't traced). | adds: the byte packing and the per-battery-type source |
-| IR 5 high byte SOH | Battery state of health, whole %, from the BMS (CAN), in the high byte. On the 12000XP it is refreshed only on lithium with BMS comms; on lead-acid or no battery it keeps its last value. | — (silent: the Overview's `SOH` p.9 is a per-battery row of the battery list, not this inverter-level byte) |
+| field | our description vs the Monitor Center |
+|---|---|
+| IR 5 low byte SOC | adds: the byte packing and the per-battery-type source |
+| IR 5 high byte SOH | — (silent: the Overview's `SOH` p.9 is a per-battery row of the battery list, not this inverter-level byte) |
 
-### Per-source detail
-
-| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
-|---|---|---|---|---|---|
-| SOC (IR 5 lo) | name | `SOC`, "battery capacity" (Modbus PDF p.8) | `SOC:` Data › Battery p1; overview area (4), the `NN%` before Vbat (lithium only) | `SOC` battery remaining power (p.49, Fig 14.7); overview area 4 lists SOC (p.44, Fig 14.2 / Table 14.1) | very high |
-|  | unit / scale | %, 0-100 | 1 %, fmt 4, 0 dp (`87%`); overview `87%` / `100%` | % (Fig 14.2 example `70%`) | very high |
-| SOH (IR 5 hi) | name | `SOH`, state of health (Modbus PDF p.8) | `SOH:` Data › Battery p1 (not on the overview) | `SOH` battery health (p.49, Fig 14.7) | very high |
-|  | unit / scale | %, 0-100 | 1 %, fmt 4, 0 dp (`99%`) | % (`0%` in Fig 14.7) | very high |
-|  | RAM link | — | HMI reads `0x2000c53c`; IR reads the copy `0x2000d7b1` (proven copy, lithium branch only) | — | high (lithium); medium on lead-acid / no battery, where IR 5 hi is stale |
-| packing | byte order | SOC and SOH printed in the one reg-5 cell; byte order not stated | — | — | medium (firmware trace: getter `(SOH << 8) \| SOC`, plus black-box CAN test; Modbus PDF agrees on co-location only; neither manual nor HMI shows the packing) |
-
-### Trace evidence
+### Trace evidence (12000XP)
 
 - **Modbus end:** `sub_0801deec` case 5 (`0x0801e4ee`): `ldrb r1,[0x2000d7b1]; lsl #8; ldrb r0,[0x2000d7b0]; uxtab` → `(SOH << 8) | SOC` (probe bytes `0x34/0x34 → 0x3434`).
 - **HMI end:** `sub_0800ded2` stores `0x2000d7b0` into row `SOC:` and `0x2000c53c` into row `SOH:` (both fmt 4). The overview `sub_0800af68` prints SOC as two digits + `%` (or `100%`) only when the battery type is not lead-acid, and uses it for the 5-step battery gauge.
 - **Render check** (seeded at draw entry): lithium, `0x2000d7b0 = 87`, `0x2000c53c = 99` → `SOC: 87%`, `SOH: 99%` (Data › Battery), `87%` on the overview; `0x2000d7b0 = 100` → overview `100%`, full gauge. Lead-acid → overview shows no SOC text.
 
-### 18kPV
-
-> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 5 6`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
-
-| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
-|---|---|---|---|
-| IR 5 lo (SOC) | byte `0x20009b04` | `5012` hi | Data › Battery (p13) `SOC/SOH` left value, u8 3.0 `%`; home (p8) |
-| IR 5 hi (SOH) | byte `0x200077cc` | `5012` lo | p13 `SOC/SOH` right value, u8 3.0 `%` |
-
-The VP holds the two bytes swapped (VP hi = SOC), so a straight word copy would swap them on screen; the filler swaps.
-
-**Same-RAM proof:** `trace18k.py` seeds both bytes and reads IR 5 = VP `5012` byte-swapped; DGUS formats u8hi 3.0 `%` (SOC, p13 and home p8) and u8lo 3.0 `%` (SOH, p13 only). Raw 1 % → 0 dp % is proven through the LCD.
-
-**18kPV manual:** SOC is covered — the home page shows "battery SOC" (18kPV manual p.47), and the home-screen figure (p.30, *Parallel Information Display*) shows `75%` beside the battery icon, where LCD p8 places `5012` hi. With the Modbus PDF's `SOC` %, that is very high. **SOH** is not in v2.7.6's text (searched: SOH, health, state of health), nor in the older revisions' text. But their Data › Battery figure (18kPV manual v2.4.2 p.76; v2.1 p.81, v1.3.0 p.57) labels `SOC/SOH` in row 4, as on LCD p13: with the Modbus PDF the SOH **name is very high**. The figure shows no value, so the **unit stays medium** (LCD `%` only) and SOH stays untraced. The SOH RAM `0x200077cc` is a BMS-side byte; we have not traced its lead-acid behaviour on the 18kPV.
-
-- **18kPV LCD Menu Map (2026-12):** the 18kPV manual links this map from its p.52 QR code, and it counts as part of the manual ([provenance.md](provenance.md#the-18kpv-lcd-menu-map)). Its glossary covers IR 5 high byte (SOH): `SOC/SOH` in %, p.14. With the LCD and the Modbus PDF, those units are now **very high** (were medium: no manual figure showed a value).
-
-### Terminology / discrepancies
+### Names and terminology
 
 - Modbus PDF calls SOC "battery capacity", the 12000XP manual "battery remaining power", the 18kPV manual "battery SOC"; all mean state of charge (the HMI/LCD just says `SOC`).
 - On lead-acid, SOC is the firmware's voltage-based estimate, not a BMS value; no document says so.
@@ -115,22 +149,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 - **IR 5 (SOC/SOH):** battery CAN — [`test_arm_sim.py`](../../../tests/test_arm_sim.py) `test_can_battery_telemetry_reaches_modbus` (0x355 → `(SOH<<8)|SOC`); decoder [`test_bms_can.c`](../../../tests/test_bms_can.c) (0x355).
 
-### 6000XP serving (ccaa-xx12xx)
+## History
 
-> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
-> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
-> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> Rows the emulated segment LCD shows (`tools/seg6k.py`) are listed under **LCD trace** below and rated
-> from it and the manual v1.7.3; every other rating rests on the manual and this read. The **code default** is the value an emulated boot serves with a blank config store, not
-> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
-
-| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
-|---|---|---|---|---|
-| IR 5 low byte | SOC | byte `0x200070d1` + byte `0x200070d0` | — | p.38 LCD area 3 (battery cycle, lithium) SOC (%) |
-| IR 5 high byte | SOH | byte `0x200070d1` + byte `0x200070d0` | — | silent |
-
-**LCD trace** (seeded register RAM → what the panel shows; areas are the manual's p.37 LCD areas):
-
-| reg | field | LCD trace |
-|---|---|---|
-| IR 5 low byte | SOC | area 3 (battery) page 2 of 4; seeding `0x200070d0` (the register's low byte) with 37/86 shows 37/86 (= register low byte × 1); seeding the high byte `0x200070d1` alone changes nothing (SOH isn't shown) |
+- 2026-12: 18kPV SOH raised from medium to very high. No manual figure shows a value, but the LCD Menu Map, which counts
+  as part of the manual, gives its unit as %.
+- 2026-12: 6000XP SOH raised from low (Modbus PDF only) to very high by ARM-parity rule A.

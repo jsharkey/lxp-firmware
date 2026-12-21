@@ -94,7 +94,7 @@ How to use them:
   Monitor Center glossaries here or the [18kPV LCD Menu Map](#the-18kpv-lcd-menu-map)'s, is manual
   evidence for a field's **name** and, where the entry states one, its **unit** (not its decimals,
   which come from the LCD rendering). It must define the same quantity as the LCD field (same input,
-  same leg, same direction); say so under *Terminology* when the glossary's wording differs from the
+  same leg, same direction); say so under *Names and terminology* when the glossary's wording differs from the
   LCD's. The spirit of the rule: printed EG4 material for the model that confirms a feature exists and
   improves our naming and understanding of it.
 - **An older revision pictures an older LCD build.** Match by label and block, not by pixel. Where an
@@ -180,8 +180,8 @@ show.
 
 **When the HMI/LCD and the model's manual agree on what a field is, the Modbus PDF
 doesn't override them**, even on meaning (owner decision, 2026-12). Rate the field on the
-model's own two sources (**high**) and note the Modbus PDF's meaning under *Terminology /
-discrepancies*. This covers reused slots such as the 18kPV's IR 14, 21/22, 67 and 140-145,
+model's own two sources (**high**) and note the Modbus PDF's meaning under
+*Names and terminology* or *Conflicts*. This covers reused slots such as the 18kPV's IR 14, 21/22, 67 and 140-145,
 whose old-manual figures show the LCD's labels. A meaning that only the LCD backs, with the
 manual silent, still stays **conflict**.
 
@@ -189,8 +189,8 @@ manual silent, still stays **conflict**.
 once the unit and precision are proven end to end through the HMI/LCD
 rendering. "Proven" means the register's raw value and the rendered digits are
 linked by the traced transform (seed a value, see it rendered with that unit
-and number of decimals). Such a disagreement is then noted under *Terminology /
-discrepancies* rather than rated **conflict**, and the Modbus PDF still counts as
+and number of decimals). Such a disagreement is then noted under
+*Names and terminology* or *Conflicts* rather than rated **conflict**, and the Modbus PDF still counts as
 agreeing on the field's meaning. A disagreement with the **Manual PDF**, or
 between the HMI/LCD and the manual, remains a **conflict**.
 
@@ -220,7 +220,7 @@ manual p.N" (printed page). The comparison of the 6000XP and 18kPV manuals with 
   with the EG4 manual. The Lux manual with no traced HMI/LCD field is **medium**. Two manuals
   agreeing with each other are still one *manual* signal: without the HMI/LCD they stay medium.
 - **When the two manuals disagree and we have a firmware trace:** the manual that agrees with the
-  trace wins and explains the detail; the other is noted under *Terminology / discrepancies*. If
+  trace wins and explains the detail; the other is noted under *Names and terminology* or *Conflicts*. If
   **both** manuals disagree with the trace, the attribute is **conflict**.
 - **When they disagree and there is no trace:**
   - **12000XP:** the EG4 manual takes precedence. The 12000XP columns judge the divergent `ceaa-07xx`
@@ -248,7 +248,7 @@ How to apply it:
   Modbus PDF to agree).
 - **Same concept.** The Monitor Center item must be the same setting or quantity the register holds,
   tied to it by meaning (as for glossaries): e.g. *Grid Sell Back* is HR 21 bit 15 FeedInGridEn. A
-  nearby word isn't enough. Note a wording difference under *Terminology / discrepancies*.
+  nearby word isn't enough. Note a wording difference under *Names and terminology* or *Conflicts*.
 - **It doesn't repair a missing link.** A field that is medium because the register ↔ field link
   isn't proven (e.g. HR 9's `07` digit and the register are separate constants, or IR 113 on the
   6000XP, whose register isn't what the LCD shows) stays medium.
@@ -277,9 +277,9 @@ A served field, or a bit or bit-field of a served word, rates **n/a (unused)** o
    For a bit, each remaining reader of the word is shown to mask the bit out: its `ubfx`/`tst`/`ands`/`lsrs` never selects it.
 2. **DSP, black-box.** Two different values are each written on a fresh boot, then every ARM → DSP config block is built (blocks 0-11, the full 64-byte frame). Not one byte may differ, residue offsets included. A control register in the same run must move its known byte (HR 21 bit 1 → block 0 `0x2c` on the 12000XP). For a bit, the two values are the boot word and the boot word with that bit flipped.
 
-   **Or, receive-side (amended 2026-12, owner decision):** the bytes move, but every block they land in is shown to be discarded by that model's DSP. The DSP image's config parser is decompiled and its machine code read, and it has no case for those block ids. It must also be shown to be the DSP's only reader of the receive buffer. The cell then names the DSP image as well as the ARM image. Example: 6000XP blocks 8 and 10, which `CCAA-xxxx12` drops ([trace](HR025_062-grid-protection.md#6000xp-the-dsp-discards-the-trip-times-2026-12)).
+   **Or, receive-side (amended 2026-12, owner decision):** the bytes move, but every block they land in is shown to be discarded by that model's DSP. The DSP image's config parser is decompiled and its machine code read, and it has no case for those block ids. It must also be shown to be the DSP's only reader of the receive buffer. The cell then names the DSP image as well as the ARM image. Example: 6000XP blocks 8 and 10, which `CCAA-xxxx12` drops ([trace](HR025_062-grid-protection.md#6000xp-the-dsp-discards-the-trip-times)).
 
-   **Or, parsed but never read (amended 2026-12, owner decision):** the DSP parser does handle the block, but the bytes carrying the field land in DSP RAM that nothing reads. Every reader of that RAM is listed from the decompiled image: all resolved references, plus forced disassembly of the leftover non-blank words (`tools/ghidra/DumpRefs.java`, `tools/ghidra/Gaps.java`). The only accesses may be the parser's own stores. Any direct-page access the tool couldn't resolve must be shown to point elsewhere, and no pointer register may be loaded with an address in the range. If the parser stops before the field's bytes, that also counts: the field is never read off the frame. As with the drop case, the cell names the DSP image. Example: HR 59-62 on `CCAA-xxxx15` ([trace](HR025_062-grid-protection.md#hr-59-62-never-used-on-either-model-2026-12)).
+   **Or, parsed but never read (amended 2026-12, owner decision):** the DSP parser does handle the block, but the bytes carrying the field land in DSP RAM that nothing reads. Every reader of that RAM is listed from the decompiled image: all resolved references, plus forced disassembly of the leftover non-blank words (`tools/ghidra/DumpRefs.java`, `tools/ghidra/Gaps.java`). The only accesses may be the parser's own stores. Any direct-page access the tool couldn't resolve must be shown to point elsewhere, and no pointer register may be loaded with an address in the range. If the parser stops before the field's bytes, that also counts: the field is never read off the frame. As with the drop case, the cell names the DSP image. Example: HR 59-62 on `CCAA-xxxx15` ([trace](HR025_062-grid-protection.md#hr-59-62-never-used-on-either-model)).
 3. **No reachable HMI/LCD field** shows or edits it. If a panel shows it, the user can see it, and that counts as a use.
 4. **Release named.** The cell names the image checked, e.g. `ceaa-07xx`. A later release that starts using the field reverses the rating for that release.
 
@@ -307,9 +307,9 @@ A served field, or a bit or bit-field of a served word, rates **n/a (unused)** o
   - Fields the LCD shows, by part 3: HR 12-14, 20, 147, 176, 178, 227, 228.
   - Fields with a real consumer, e.g. HR 180, which the AFCI check `sub_080255f8` compares.
   - HR 120 bit 0: the packer `sub_0801e80a` copies its whole low byte.
-- **Follow-up:** unlike the 12000XP, the 6000XP pushes its grid trip times (HR 31/32, 35/36, 39/40, 44/45, 48/49) to the DSP, so the "main period" unit can be traced in the 6000XP DSP image (`CCAA-xxxx12`). **Done (2026-12):** the DSP parser has no case for blocks 8 or 10, so it discards the trip times and trip points ([trace](HR025_062-grid-protection.md#6000xp-the-dsp-discards-the-trip-times-2026-12)). The owner accepted receive-side proof for part 2, and HR 27-36, 38-40, 42-45, 48 and 49 moved to n/a on the 6000XP.
+- **Follow-up:** unlike the 12000XP, the 6000XP pushes its grid trip times (HR 31/32, 35/36, 39/40, 44/45, 48/49) to the DSP, so the "main period" unit can be traced in the 6000XP DSP image (`CCAA-xxxx12`). **Done (2026-12):** the DSP parser has no case for blocks 8 or 10, so it discards the trip times and trip points ([trace](HR025_062-grid-protection.md#6000xp-the-dsp-discards-the-trip-times)). The owner accepted receive-side proof for part 2, and HR 27-36, 38-40, 42-45, 48 and 49 moved to n/a on the 6000XP.
   - HR 226 bit 15: its second byte `0x20006bdf` isn't traced.
-- **HR 59-62 (2026-12):** moved to n/a on receive-side proof. They ride block 8, which `CCAA-xxxx12` drops ([trace](HR025_062-grid-protection.md#hr-59-62-never-used-on-either-model-2026-12)). The newer `CCAA-xxxx15` parses block 8 but never reads the HR 59-61 word, and stops before HR 62. The owner accepted that as proof (the parsed-but-never-read branch of part 2), so the cells hold on that release too. HR 63 followed on the same evidence (block 8 `0x15`), and on the 12000XP by the standard sweep ([HR063](HR063-PowerSoftStartSlope.md#never-used-on-the-12000xp-or-6000xp-2026-12)).
+- **HR 59-62 (2026-12):** moved to n/a on receive-side proof. They ride block 8, which `CCAA-xxxx12` drops ([trace](HR025_062-grid-protection.md#hr-59-62-never-used-on-either-model)). The newer `CCAA-xxxx15` parses block 8 but never reads the HR 59-61 word, and stops before HR 62. The owner accepted that as proof (the parsed-but-never-read branch of part 2), so the cells hold on that release too. HR 63 followed on the same evidence (block 8 `0x15`), and on the 12000XP by the standard sweep ([HR063](HR063-PowerSoftStartSlope.md#never-used-on-the-12000xp-or-6000xp)).
 
 **18kPV pass (2026-12, `FAAB-1Bxx_20240528_App`).** Part 2 uses [`tools/dsppush18k.py`](../../../tools/dsppush18k.py).
 - **The harness.** The 18kPV's ARM builds a different frame from the other two models. The sender `sub_08024320` clears a fixed 0x28-byte buffer at `0x2000922c`, writes header `0x43` and three status bytes, then calls the per-block filler `sub_08023064(4)`. The filler stores the block id (`0x20009aec`) at byte 4 and that block's big-endian fields at 5-`0x24`. The sender advances the id, wrapping at 8, so there are blocks 0-7. Each write starts from `tools/write6k.py`'s `Writer18k` snapshot (model code 6, sanitizer run, factory defaults); then blocks 0-7 are filled into the buffer pre-set to `0xa5` and compared over `0x40` bytes. Control: HR 21 bit 1 moves block 5 `0x8`, where the filler packs HR 21's low byte.
@@ -331,7 +331,7 @@ A served field, or a bit or bit-field of a served word, rates **n/a (unused)** o
 **Cell format:**
 - `n/a (unused: <what was checked>; was <old rating>: <old reason>)`. The old rating stays visible, as for overrides, so the meaning evidence isn't lost.
 - `traced` is `no`.
-- The Labels & descriptions rows keep the field's meaning, and say it has no effect on that model.
+- The description and label rows keep the field's meaning, and say it has no effect on that model.
 
 ## Confidence scale
 
@@ -500,13 +500,12 @@ hop 3 places that VP next to a matching label, **and** the 18kPV rating is
 *high* or *very high*. `—` in both 18kPV columns means **not yet assessed** on
 18kPV. It does *not* mean the same as the 12000XP.
 
-In a register file, 18kPV evidence goes in its own `### 18kPV` subsection (trace
-evidence for the three hops, plus any behaviour difference from the 12000XP). The
-`### Per-source detail` table stays the 12000XP one unless it says otherwise.
+In a register file, 18kPV evidence goes in the `## 18kPV` section (the three hops, plus any behaviour
+difference from the 12000XP); long traces go under `## Evidence`.
 
 **Terminology:** where the sources agree on meaning but use different words
 (e.g. Modbus PDF `Tinner` vs HMI `T1` vs manual "I/O board temperature"), merge them in
-one row and **flag the wording difference** in a `Terminology` note. Do not
+one row and **flag the wording difference** under `### Names and terminology`. Do not
 paste vendor prose: short labels and our own one-line paraphrase only (clean
 room — see the private repo's `AGENTS.md`).
 
@@ -520,7 +519,7 @@ The 6000XP is rated **separately** (added 2026-12), on its own image `ccaa-xx12x
 The two exceptions are the [6000XP lift rules](#6000xp-lift-rules-owner-decision-2026-12) below,
 where the evidence is a proven-identical data path or the 6000XP's own displayed per-leg values.
 
-**What was run.** Every register in every Summary row was read through the 6000XP's own Modbus code in
+**What was run.** Every register in every field table was read through the 6000XP's own Modbus code in
 the emulator: `tools/reg_ram_trace.py` with `LXP_FACTORY_IMAGE=reference/ccaa-xx12xx_comm_250806.bin`.
 That calls the IR getter `sub_08035088` and the HR getter `sub_0803468c`, which the func-03/04 handler
 `sub_0803604c` calls. The handler serves IR 154-169, 400-519, 600-900, 1000-1120 and 5000-5127 and
@@ -831,16 +830,12 @@ status LED colour. The icon VPs
 `0x5000` filler, and no input register is proven to feed them. `trace18k.py` lists IR 78 and IR 80 as
 "follows" leads for `50AC` and `5015`. A lead isn't proof, so both are `no`, now also by override.
 
-## By-model layout (pilot, 2026-12)
+## By-model layout
 
-Three files use a new layout, on trial before the rest are converted:
+Every `IR*`/`HR*` file has the same sections, in this order. Good examples:
 [HR 103](HR103-MaxBackFlow.md) (one plain setting),
 [HR 176-180](HR176_180-power-caps-fans-FunctionEn2.md) (bitfields) and
-[IR 153-235](IR153_235-beyond-spec.md) (long traces). Every other file keeps the
-[old format](#section-format-in-each-irhr-file). Don't convert more until the owner has approved the pilot,
-and don't convert these three back. `tools/dongle_fields.py` reads both.
-
-The sections, in this order:
+[IR 153-235](IR153_235-beyond-spec.md) (long traces).
 
 | section | holds |
 |---|---|
@@ -854,7 +849,7 @@ The sections, in this order:
 Rules (✅ = enforced by `tools/dongle_fields.py --check`):
 
 - ✅ **A confidence cell holds only the rating**, e.g. `high`, `high name, medium unit`,
-  `high (user override, provisional)`, `n/a (not served)` or `n/a (unused)`. The reasons, including an override's
+  `high (user override, provisional)`, `n/a (not served)`, `n/a (unused)` or `—` (not yet assessed). The reasons, including an override's
   evidence-alone rating, go under *Why these ratings*.
 - ✅ **No dates in headings**, so links to them stay valid.
 - ✅ **Every model table lists the same fields** as `## Fields`, in the same order.
@@ -862,49 +857,37 @@ Rules (✅ = enforced by `tools/dongle_fields.py --check`):
 - **Only History says what used to be true.** Everywhere else states what holds now.
 - **A unit, scale or decimals belongs to a model.** Write `—` where it isn't known on that model. In `fields.md` a
   difference shows as `%; 18kPV: kW`: the 12000XP's value, then each model that differs.
+  `6000XP: —` there means that model serves the field but its unit isn't known.
 - **`<a id="6000xp-serving-ccaa-xx12xx"></a>`** above `## 6000XP` keeps lxp-esphome's existing links working. Drop it once
   those point at `#6000xp`.
 
-## Section format (in each `IR*`/`HR*` file)
+### Table columns
+
+- `scale` is the factor from the raw register to the unit (`0.1` for 0.1 V).
+  `decimals` is the number of places a display should show: the HMI's when traced.
+- `metadata source` is `HMI trace` when traced, otherwise
+  `EG4-18KPV-12LV-Modbus-Protocol.pdf` (or `firmware trace` / `black-box test`
+  if neither: say which).
+- One row per **published field**: bitfields and packed bytes get one row each
+  (e.g. HR 152 low byte = `ACFirstStartHour`, high byte = `ACFirstStartMinute`).
+- For enums/bitfields put the value table in the model's section (or Behavior if every model shares it) and rate it:
+  is `0/1/2` proven by **rendering each value on the HMI** (and matching the
+  manual's option list), or only from the Modbus PDF?
+- Use the Modbus PDF's register name in the `field` column (that is what
+  downstream maps key on); say if the 12000XP HMI calls it something else.
+- `home` (input registers) says whether that model's main overview page shows
+  the field (see [the home columns](#the-home-columns-12000xp-home-18kpv-home); the 6000XP's are
+  from its manual, LCD-traced where the cell says so, see [the 6000XP columns](#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)):
+  `yes (where)` or `no`.
+- `range (default)` (holding registers) is the range that model accepts, with its default in brackets; `—` if the file doesn't know.
+- [`fields.md`](fields.md) folds the tables into one row per field, with a column per model (`12000XP confidence`, …).
+
+### Labels by source
+
+`### Labels by source`, first in Evidence, records **what every source calls each field and what it says the field does**. A second
+table compares our description with the Monitor Center; fields it is silent on go in one line under it.
 
 ```markdown
-## Provenance & confidence
-
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (12000XP); FAAB-1Bxx (18kPV); ccaa-xx12xx (6000XP).
-
-### Summary (for downstream register maps)
-
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 1 | Vpv1 | PV1 voltage | V | 0.1 | 1 | yes | very high | — | — | no | medium | HMI trace | yes (area 2, PV line 1 V) | yes (PV line 1 V, VP `5000`) | yes (manual only, untraced: …) |
-| IR 3 | Vpv3 | PV3 voltage | V | 0.1 | 1 | no | low | — | — | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | yes (PV line 3 V, VP `500F`) | no |
-
-### Per-source detail
-
-| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
-|---|---|---|---|---|---|
-| Vpv1 (IR 1) | name | `Vpv1`, PV1 voltage (Modbus PDF p.7) | `Vpv1:` Data › Solar; overview area (2) | `Vpv1` MPPT1 voltage (p.49, Fig 14.8); Fig 14.2 area 2 (p.44) | very high |
-|  | unit / scale | 0.1 V | 0.1 V, 1 dp (`350.1V`); overview truncates to whole V | V | very high |
-
-### Trace evidence
-
-- **Modbus end:** IR getter `sub_0801deec` case 1 reads `0x2000cea8` (u16), raw copy.
-- **HMI end:** Solar-tab filler `sub_0800dd7c` copies `0x2000cea8` raw into row `Vpv1:` (fmt 0 = 0.1 V); overview `sub_0800b1c8` prints it in whole volts.
-- **Render check:** seeded `0x2000cea8 = 3501` → `Vpv1: 350.1V` (Data › Solar), `350V` (overview).
-
-### Terminology / discrepancies
-- Modbus PDF "PV1 voltage" vs 12000XP manual "MPPT1 voltage" — same quantity (PV input 1 = MPPT 1).
-```
-
-### Labels & descriptions (2026-12)
-
-Each file carries a `### Labels & descriptions` section right after the Summary table. It records
-**what every source calls each field and what it says the field does**, then the **description we
-chose**. It changes no rating: confidence stays in the Summary. Two tables:
-
-```markdown
-### Labels & descriptions
-
 | field | source | label | what it says (our words) |
 |---|---|---|---|
 | HR 24 ReconnectTime | Modbus PDF p.15 | `ReconnectTime` | reconnection waiting time, 0-900 s |
@@ -912,9 +895,9 @@ chose**. It changes no rating: confidence stays in the Summary. Two tables:
 |  | 18kPV manual p.50 | `Reconnect time(S)` (Advanced figure) | label only |
 |  | Monitor Center Overview p.22, p.40 | `Reconnect Time(s)` | the wait after an abnormal grid event before trying to reconnect |
 
-| field | description | vs Monitor Center |
-|---|---|---|
-| HR 24 ReconnectTime | Reconnect delay, in whole seconds: ... | adds: the per-model range and default |
+| field | our description vs the Monitor Center |
+|---|---|
+| HR 24 ReconnectTime | adds: the per-model range and default |
 ```
 
 - **Sources, in this order**, one row each where the source names or describes the field: Modbus
@@ -925,7 +908,7 @@ chose**. It changes no rating: confidence stays in the Summary. Two tables:
 - **Labels are verbatim**, in backticks, with the page or screen where they appear (they are the
   interface vocabulary, which may cross over from `lxp-factory`). **Descriptions are always in our
   own words**, short: never paste a vendor sentence (see `lxp-factory/AGENTS.md`).
-- **The chosen description** says what the field is and does, in 1-3 sentences: meaning, unit,
+- **The chosen description** (the `description` cell in `## Fields`) says what the field is and does, in 1-3 sentences: meaning, unit,
   and anything a register-map user needs (range or encoding, per-model differences, what it gates or
   is gated by). It must not claim more than the evidence in the file supports; where a vendor
   description isn't backed by our trace, say so ("not traced") rather than repeat it as fact.
@@ -934,26 +917,6 @@ chose**. It changes no rating: confidence stays in the Summary. Two tables:
   unit); `narrows: ...` (it describes a broader feature than the register holds); or `— (silent)`.
 - Fields that no model serves get one description row ("not served on any model; Modbus PDF
   meaning: ...") and only the Modbus PDF label row.
-- `tools/dongle_fields.py` reads only the Summary table; this section doesn't feed `fields.md`.
-
-Rules for the summary table:
-
-- `scale` is the factor from the raw register to the unit (`0.1` for 0.1 V).
-  `decimals` is the number of places a display should show — the HMI's when traced.
-- `metadata source` is `HMI trace` when traced, otherwise
-  `EG4-18KPV-12LV-Modbus-Protocol.pdf` (or `firmware trace` / `black-box test`
-  if neither — say which).
-- One row per **published field**: bitfields and packed bytes get one row each
-  (e.g. HR 152 low byte = `ACFirstStartHour`, high byte = `ACFirstStartMinute`).
-- For enums/bitfields put the value table in the per-source detail and rate it:
-  is `0/1/2` proven by **rendering each value on the HMI** (and matching the
-  manual's option list), or only from the Modbus PDF?
-- Use the Modbus PDF's register name in the `field` column (that is what
-  downstream maps key on); say if the 12000XP HMI calls it something else.
-- `12000XP home` / `18kPV home` / `6000XP home` say whether that model's main overview page shows
-  the field (see [the home columns](#the-home-columns-12000xp-home-18kpv-home); the 6000XP's are
-  from its manual, LCD-traced where the cell says so, see [the 6000XP columns](#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)):
-  `yes (where)` or `no` for an input register, `—` for a holding register.
 
 ## How a register is traced (tools)
 
@@ -1078,7 +1041,7 @@ The hidden tabs, and why no key sequence reaches them, are written up in
     appears on Common p1 for a lead-acid battery when `Lead-acid Capacity` is `Custom`
     (HR 0 bits 10-14 = 31). The battery-type sweep had never combined lead-acid with
     index 31. It edits HR 147 directly, and was render-and-write checked
-    ([HR147_148](HR147_148-battery-capacity.md#trace-evidence)).
+    ([HR147_148](HR147_148-battery-capacity.md#trace-evidence-12000xp)).
   - **What the other three do**, found by swapping each into the Debug page's draw call
     so the factory drawer runs:
     - `Battery Wake up` renders `YES?`. It's an action button whose key handler (case 3

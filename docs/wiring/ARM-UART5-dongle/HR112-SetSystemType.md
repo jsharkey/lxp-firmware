@@ -1,36 +1,133 @@
 # HR 112 — SetSystemType
 
-> **Write order:** the cross-register write rules for these registers (bounds that follow another register, gates, and writes that rewrite other registers) are in [`write-order.md`](write-order.md), which wins where a fixed `writes a-b` range here is really one instance of such a rule. Each register's tranche is also a column of [`fields.md`](fields.md).
+> **Dongle Modbus**, holding register (func `0x03`/`0x06`). Authoritative. [Index](registers.md) · [write order and cross-register rules](write-order.md) (they win over any fixed write range here) · [method and rating scale](provenance.md) · [all fields](fields.md)
 
-> **Dongle Modbus**, holding register (func `0x03`/`0x06`). Authoritative. See the [index](registers.md).
+## Fields
 
-| reg | name | values |
-|---|---|---|
-| HR 112 | SetSystemType | 0 non-parallel, 1 1-phase parallel (master), 2 slave (not writable on the 12000XP; HMI shows `NULL`), 3 3-phase parallel (master) |
+| reg | field | name | description | metadata source |
+|---|---|---|---|---|
+| HR 112 | SetSystemType | Parallel system type | Parallel role / system type, enum, with per-model value sets. 12000XP and 6000XP: 0 not parallel (default), 1 single-phase parallel, 3 three-phase parallel; 2 (slave) is refused. 18kPV: 0 `2 x 208 master`, 1 `1 phase master` (also a single unit), 2 slave, 3 `3 phase master`; a write of 0 is refused (4 stores 0). On the 12000XP a write also sets HR 110 bit 3, HR 113, HR 176 and HR 177. | HMI trace |
 
-## Side-effects of writing
+## Behavior
 
-**Parallel-system role.** Persisted to config flash; coordinates the
-parallel-operation behaviour (reported back on the input side at
-[`IR113-ParallelInfo`](IR113-ParallelInfo.md)). Parallel coordination
-between inverters uses a CAN bus; a mismatch raises E008/E009/E010
-([`IR060_063-FaultCode_WarningCode`](IR060_063-FaultCode_WarningCode.md)).
-**Note space split:** HR 112/113 (settings) vs IR 113 (status).
+- **The value sets differ per model:**
 
-## Provenance & confidence
+  | value | 12000XP, 6000XP | 18kPV |
+  |---|---|---|
+  | 0 | not parallel | `2 x 208 master` |
+  | 1 | single-phase parallel | `1 phase master`, also a single unit |
+  | 2 | refused | `Slave` |
+  | 3 | three-phase parallel | `3 phase master` |
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
+- **The 18kPV has no non-parallel value.** A single unit is set to 1.
+- **On the 18kPV a write of 0 is refused**, and a write of 4 stores 0.
+- **On the 12000XP a write also changes HR 110 bit 3, HR 113, HR 176 and HR 177**
+  ([details](#writes-and-side-effects)).
+- **HR 112/113 are settings; [IR 113](IR113-ParallelInfo.md) is the status.** They are different register spaces.
 
-### Summary (for downstream register maps)
+## 12000XP
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 112 | SetSystemType | Parallel system type | — (enum) | 1 | 0 | yes | very high (HMI `Set System Type` 0/1/3 + 12000XP manual p.55 + Modbus PDF); value 2 low (Modbus PDF only) | yes | very high (LCD `Role` 1 `1 phase master`, 2 `Slave`, 3 `3 phase master` + 18kPV manual p.51, p.70, p.72 + Modbus PDF); value 0 high (LCD and 18kPV manual `2 x 208 master`; the Modbus PDF's 0 = non-parallel doesn't apply); a write of 0 is refused, and 4 stores 0 | yes | very high (LCD trace: setting 21 `Para`, first view: seeding byte `0x200063c7` with 0 shows `noPL`, 1 `1PH`, 3 `3PH`; 2, 4 and 5 show nothing. 0/1/3 are the Modbus PDF's non-parallel / single-phase / three-phase values (as on the 12000XP HMI); 6000XP manual p.46 setting 21 parallel type `NoPL`/`1PH`/`3PH`, default NoPL; code values not given; Modbus PDF agrees; served from byte `0x200063c7` raw; `tools/seg6k.py`; writes (`tools/write6k.py`) accept 0, 1 and 3 (2 is refused), the LCD's `noPL`/`1PH`/`3PH`) | HMI trace | — | — | — |
+> Firmware: `ceaa-07xx`.
 
-Enum (register value → HMI text, all four rendered): `0` → `Not Parallel`, `1` → `Single phase`,
-`2` → `NULL` (placeholder; not a real option), `3` → `Three  phase` (two spaces in the factory string).
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 112 | SetSystemType | — (enum) | 1 | 0 | yes | very high | 0, 1, 3 (0) |
 
-### Labels & descriptions
+- **Served from:** byte `0x2000c877`, raw.
+- **Shown as:** `Set System Type:`, Settings › Application p4/4 (Parallel Setting), row 1. All four values rendered:
+  `0` → `Not Parallel`, `1` → `Single phase`, `2` → `NULL` (a filler entry, not a real option), `3` → `Three  phase` (two
+  spaces in the factory string).
+
+### Writes and side-effects
+
+Writes accept 0, 1 and 3; anything else gets exception 3. The value is persisted to config flash. A write also changes:
+
+| register | HR 112 = 0 | HR 112 = 1 | HR 112 = 3 |
+|---|---|---|---|
+| HR 110 bit 3 (`ubBatShared`) | cleared | set | set |
+| HR 113 SetComposedPhase | forced to 1 | forced to 1 | not forced |
+| HR 176 | restored (240) | 9990 (999.0 kW) | 9990 (999.0 kW) |
+| HR 177 | restored (15000) | 65534 | 65534 |
+
+- **Wider write limits:** while HR 112 ≠ 0 the limits are system totals: HR 176 up to 9990, HR 177 up to 65534, and with
+  battery sharing on HR 101/102 up to 3520 A ([docs/52](../../52-parallel-operation.md) §4).
+- **No state check:** the 12000XP manual (p.55, p.67) allows the change only in standby or fault, but the Modbus write path
+  doesn't enforce it (medium: manual only).
+- **Parallel operation:** the units coordinate over a CAN bus, and a mismatch raises E008/E009/E010
+  ([`IR060_063-FaultCode_WarningCode`](IR060_063-FaultCode_WarningCode.md)). The result is reported at
+  [`IR113-ParallelInfo`](IR113-ParallelInfo.md).
+- **What paralleling does *not* change:** no dongle register is dropped or refused on a slave. The getters and the writer
+  never read the parallel role ([docs/52](../../52-parallel-operation.md) §2).
+
+### Why these ratings
+
+| attribute | basis |
+|---|---|
+| name | **very high:** HMI `Set System Type` + 12000XP manual p.55 (Fig 14.21, Application page 3/3) and p.67 (§16.2) + Modbus PDF p.20-21 |
+| values 0, 1, 3 | **very high:** HMI (each rendered) + 12000XP manual p.55 + Modbus PDF |
+| value 2 | **low:** Modbus PDF only (slave). The HMI shows `NULL`, the manual doesn't list it, and a write gets exception 3 |
+| range | **high:** the HMI and the 12000XP manual give the same three values. The Modbus PDF prints `0,1,2` but its own list includes 3, a typo |
+| default | **high:** a cold boot reads 0 = `Not Parallel`, as in the manual |
+
+## 18kPV
+
+> Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 112 113 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 112 | SetSystemType | — (enum) | 1 | 0 | yes | very high | 0-3; write 1-3, or 4 to store 0 (manual default 1) |
+
+- **Served from:** bits 4-5 of byte `0x200089e0`. The same byte holds HR 113 in bits 0-1 and an LCD-only `Para status` field
+  (Data › Other, VP `50A9`) in bits 2-3.
+- **Shown as:** VP `511A`, parallel page (p56, p60 editable; p57-p59, p61 shown) `Role` drop-down: 0 `2 x 208 master`,
+  1 `1 phase master`, 2 `Slave`, 3 `3 phase master` (icons 372-375).
+- **Proof of the LCD link:** VP `511A` = bits 4-5 of `0x200089e0` and VP `511B` (HR 113) = bits 0-1, seeded with
+  `tools/dwin_vp_trace.py`'s emulator: byte `0x10`/`0x20`/`0x30` → `511A` = 1/2/3, `511B` = 0; byte 1/2/3 → `511A` = 0,
+  `511B` = 1/2/3. The HR bank serializer serves HR 112 from the same byte.
+- **Writes:** 1, 2 and 3 store as-is. 0 is refused. 4 is accepted and stores 0, because only the low two bits of the value are
+  kept. So over the dongle role 0 can only be reached by writing 4 ([Q18](../../31-factory-quirks.md)).
+
+### Why these ratings (18kPV)
+
+| attribute | basis |
+|---|---|
+| name, values 1-3 | **very high:** the LCD, the 18kPV manual and the Modbus PDF agree. Value 1 is the single-unit and 1-phase-parallel master, matching the Modbus PDF's "1-phase parallel (master)" |
+| value 0 | **high:** `2 x 208 master` on the LCD and in the 18kPV manual. The Modbus PDF's 0 = non-parallel doesn't apply to this model |
+
+**What the 18kPV manual says about the roles:**
+
+- p.51 (Advanced Settings): `Role` picks Master or Slave, only one Master per system, default `1 phase master`.
+- p.31 (parallel set-up): set one unit to "1 phase primary" and the others to "Slave".
+- p.70 (fault table, Para master loss): a single-unit system should be set to "1 phase Master".
+- p.72 (alarm table, Para phase loss): a "3-phase Master" needs ≥ 3 units, a "2x 208 Master" ≥ 2 units on grid L1/L2/L3.
+
+<a id="6000xp-serving-ccaa-xx12xx"></a>
+
+## 6000XP
+
+> Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 112 | SetSystemType | — (enum) | 1 | 0 | yes | very high | 0, 1, 3 (0) |
+
+### Where each register lives (6000XP)
+
+- **Served from:** byte `0x200063c7` raw.
+- **Shown as:** setting 21 `Para`, first view: seeding the byte with 0 shows `noPL`, 1 `1PH`, 3 `3PH`; 2, 4 and 5 show nothing
+  (`tools/seg6k.py`).
+- **6000XP manual p.46:** setting 21, parallel type `NoPL`/`1PH`/`3PH`, default NoPL. It doesn't give the code values.
+- **Writes** (`tools/write6k.py`): 0, 1 and 3 are accepted, 2 is refused.
+
+### Why these ratings (6000XP)
+
+| field | basis |
+|---|---|
+| HR 112 | **very high:** LCD trace + 6000XP manual p.46 (the same three types, default NoPL) + Modbus PDF, whose non-parallel / single-phase / three-phase values match the traced 0/1/3, as on the 12000XP HMI |
+
+## Evidence
+
+### Labels by source
 
 | field | source | label | what it says (our words) |
 |---|---|---|---|
@@ -46,69 +143,21 @@ Enum (register value → HMI text, all four rendered): `0` → `Not Parallel`, `
 |  | Monitor Center: 18kPV manual v2.4.2 p.43, p.48 | `Set Slaves or Master` / `Set System Type` | as the Overview |
 |  | Monitor Center: 6000XP manual v1.6.3 p.28 | `Set System Type` | `1 Phase Master` for single phase, `3 Phase Master` for three phase |
 
-| field | description | vs Monitor Center |
-|---|---|---|
-| HR 112 SetSystemType | Parallel role / system type, enum, with per-model value sets. 12000XP and 6000XP: 0 not parallel (default), 1 single-phase parallel, 3 three-phase parallel; 2 (slave) is refused. 18kPV: 0 `2 x 208 master`, 1 `1 phase master` (also a single unit), 2 slave, 3 `3 phase master`; a write of 0 is refused (4 stores 0). On the 12000XP a write also sets HR 110 bit 3, HR 113, HR 176 and HR 177. | corrects: "slave by default" holds on no traced model (12000XP/6000XP default 0 = not parallel and have no slave value); adds: the codes, per-model sets and side-effects. The 12000XP chapter's standby-only rule is not enforced on the Modbus path |
+| field | our description vs the Monitor Center |
+|---|---|
+| HR 112 SetSystemType | corrects: "slave by default" holds on no traced model (12000XP/6000XP default 0 = not parallel and have no slave value); adds: the codes, per-model sets and side-effects. The 12000XP chapter's standby-only rule is not enforced on the Modbus path |
 
-### Per-source detail
-
-| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
-|---|---|---|---|---|---|
-| SetSystemType (HR 112) | name | `SetSystemType`, system type (Modbus PDF p.20-21) | `Set System Type:` Settings › Application p4/4 (Parallel Setting), row 1 | `Set System Type` (12000XP manual p.55, Fig 14.21, Application page 3/3); §16.2 (12000XP manual p.67) | very high |
-|  | value 0 | no parallel (non-parallel system) | `Not Parallel` (rendered) | Not Parallel | very high |
-|  | value 1 | single-phase parallel (master) | `Single phase` (rendered) | Single Phase Parallel | very high |
-|  | value 2 | slave | `NULL` (rendered) — a filler entry in the option table | not listed | low (Modbus PDF only; Modbus write of 2 → exception 3) |
-|  | value 3 | three-phase parallel (master) | `Three  phase` (rendered) | Three Phase Parallel | very high |
-|  | range | printed `0,1,2` but the text lists 3 as well | write accepts {0, 1, 3} | three options: Not / Single Phase / Three Phase Parallel (12000XP manual p.55) | high (HMI + 12000XP manual give the same three values; the Modbus PDF's printed range `0,1,2` contradicts its own list, a typo noted below) |
-|  | default | — | `Not Parallel` (cold-boot, HR 112 reads 0) | Not Parallel | high |
-|  | write gating | — | no state check in the Modbus write path | only in standby or fault (12000XP manual p.55, p.67) | medium (12000XP manual only; not enforced on the Modbus path in this image) |
-
-### Trace evidence
+### Trace evidence (12000XP)
 
 - **Storage:** byte `0x2000c877` (`0x2000c85c+0x1b`).
-- **Modbus end:** HR getter `sub_0801d48c` case 112 returns the byte raw. Write path (`sub_0801f596`) accepts only 0, 1, 3 (else exception 3), stores it, and then: for **0 or 1** forces HR 113 SetComposedPhase to `1`; for **1 or 3** sets HR 110 bit 3 (`ubBatShared`, word bit 19 at `+0x13`), sets **HR 176 = 9990** (999.0 kW, `0x2000cdd8` bits 16-31) and **HR 177 = 65534** (settings `+0xa9` = `0x2000c905`); for **0** clears `ubBatShared`, restores HR 176/177 from the runtime defaults `0x2000d0f4`/`0x2000d0f6` (240 / 15000) and sets `0x2000d890` bit 3. *Correction (docs/52):* this used to say "loads a parallel-role constant into `+0xa9`". Settings `+0xa9` is HR 177 GenRatePower, not a role byte. Dynamic: HR 112 = 1 → HR 176 reads 9990 and HR 177 reads 65534 ([`tools/parallel_probe.py`](../../../tools/parallel_probe.py) `limits`).
+- **Modbus end:** HR getter `sub_0801d48c` case 112 returns the byte raw. Write path (`sub_0801f596`) accepts only 0, 1, 3 (else exception 3), stores it, and then: for **0 or 1** forces HR 113 SetComposedPhase to `1`; for **1 or 3** sets HR 110 bit 3 (`ubBatShared`, word bit 19 at `+0x13`), sets **HR 176 = 9990** (999.0 kW, `0x2000cdd8` bits 16-31) and **HR 177 = 65534** (settings `+0xa9` = `0x2000c905`); for **0** clears `ubBatShared`, restores HR 176/177 from the runtime defaults `0x2000d0f4`/`0x2000d0f6` (240 / 15000) and sets `0x2000d890` bit 3. Settings `+0xa9` is HR 177 GenRatePower, not a role byte ([docs/52](../../52-parallel-operation.md)). Dynamic: HR 112 = 1 → HR 176 reads 9990 and HR 177 reads 65534 ([`tools/parallel_probe.py`](../../../tools/parallel_probe.py) `limits`).
 - **HMI end:** row drawer `sub_0800a9f2` reads `+0x1b` and indexes option table `0x0802ad60` (4 × 13-char strings); its edit callback `sub_0800a898` writes `+0x1b` with the same side-effects (0 → phase `1`, Battery Shared off).
 - **Render check:** seeded `+0x1b` = 0, 1, 2, 3 → p4 shows `Not Parallel`, `Single phase`, `NULL`, `Three  phase`.
 
-### 18kPV
+### Names and terminology
 
-> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 112 113 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
-
-| reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
-|---|---|---|---|
-| HR 112 | bits 4-5 of byte `0x200089e0` | `511A` | parallel page (p56, p60 editable; p57-p59, p61 shown) `Role` drop-down |
-
-**The LCD's role list:**
-
-| value | LCD option |
-|---|---|
-| 0 | 2 x 208 master |
-| 1 | 1 phase master |
-| 2 | Slave |
-| 3 | 3 phase master |
-
-There's no "non-parallel" option, which is what the Modbus PDF calls 0. On the 12000XP, 0 = not parallel and 2 is unwritable.
-
-**Proof of the LCD link:** VP `511A` = bits 4-5 of `0x200089e0`, VP `511B` (HR 113) = bits 0-1 (seeded with `tools/dwin_vp_trace.py`'s emulator: byte `0x10`/`0x20`/`0x30` → `511A` = 1/2/3, `511B` = 0; byte 1/2/3 → `511A` = 0, `511B` = 1/2/3). The HR bank serializer serves HR 112 from the same byte. Icons 372-375 read `2 x 208 master`, `1 phase master`, `Slave`, `3 phase master`.
-
-**18kPV manual agrees with the LCD on all four roles:**
-- 18kPV manual p.51 (Advanced Settings): `Role` picks Master or Slave, only one Master per system, default `1 phase master`;
-- 18kPV manual p.31 (parallel set-up): set one unit to "1 phase primary" and the others to "Slave";
-- 18kPV manual p.70 (fault table, Para master loss): a single-unit system should be set to "1 phase Master";
-- 18kPV manual p.72 (alarm table, Para phase loss): a "3-phase Master" needs ≥ 3 units, a "2x 208 Master" ≥ 2 units on grid L1/L2/L3.
-
-So value 1 is the single-unit and 1-phase-parallel master on the 18kPV, matching the Modbus PDF's "1-phase parallel (master)". Values 1-3 agree across LCD, 18kPV manual and Modbus PDF (**very high**). Value 0 is `2 x 208 master` on the LCD and in the 18kPV manual, not the Modbus PDF's "non-parallel". The model's own two sources agree, so it's **high**, and the Modbus PDF meaning is noted below.
-
-**Writes:** 1, 2 and 3 store as-is. 0 is refused. 4 is accepted and stores 0, because only the low two bits of the value are kept. So over the dongle the role 0 (`2 x 208 master`) can only be reached by writing 4. Recorded as [Q18](../../31-factory-quirks.md).
-
-The same byte holds HR 113 in bits 0-1 and an LCD-only `Para status` field (Data › Other, VP `50A9`) in bits 2-3.
-
-### Terminology / discrepancies
-
-- **12000XP:** the Modbus PDF's "master/slave" wording has no HMI counterpart: the HMI offers only Not / Single phase / Three phase; the slave value 2 renders `NULL`.
-- **18kPV:** value 0 means `2 x 208 master` (LCD + 18kPV manual), not the Modbus PDF's non-parallel; there is no non-parallel value, and a single unit is set to 1. The Modbus PDF's range cell prints `0,1,2` though its list includes 3.
-- Side-effect to know downstream: writing HR 112 **also changes HR 110 bit 3, HR 113, HR 176 and HR 177**. While HR 112 ≠ 0 the write limits widen to system totals: HR 176 up to 9990, HR 177 up to 65534, and with battery sharing on HR 101/102 up to 3520 A ([docs/52](../../52-parallel-operation.md) §4).
-- **What paralleling does *not* change (12000XP):** no dongle register is dropped or refused on a slave. The getters and the writer never read the parallel role ([docs/52](../../52-parallel-operation.md) §2).
+The Modbus PDF's "master/slave" wording has no counterpart on the 12000XP's HMI, which offers only Not / Single phase /
+Three phase. The 18kPV's LCD does use master and slave.
 
 ## Test coverage
 
@@ -119,21 +168,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 - **Flash persistence (T03):** HR 112 is pinned in the shared `SETTINGS_MAP` ([`settings_persist_contract.py`](../../../tests/settings_persist_contract.py)) and round-trips **cross-image** (ours writes the factory on-flash byte layout; the factory writes and ours reads it back) in [`test_persist_crossimage.py`](../../../tests/test_persist_crossimage.py) (`test_ours_writes_the_factory_byte_layout_full` / `test_factory_persists_ours_reads_by_class`), plus single-image cold-boot via `test_settings_persist_across_cold_boot` ([`test_arm_sim.py`](../../../tests/test_arm_sim.py)). (Value 2 = slave is gated/rejected on write — see `SETTINGS_MAP`.)
 
-### 6000XP serving (ccaa-xx12xx)
+## History
 
-> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
-> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
-> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> Rows the emulated segment LCD shows (`tools/seg6k.py`) are listed under **LCD trace** below and rated
-> from it and the manual v1.7.3; every other rating rests on the manual and this read. The **code default** is the value an emulated boot serves with a blank config store, not
-> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
-
-| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
-|---|---|---|---|---|
-| HR 112 | SetSystemType | byte `0x200063c7` raw | `0` | p.46 setting 21 parallel type `NoPL`/`1PH`/`3PH`, default NoPL; code values not given |
-
-**LCD trace** (seeded register RAM → what the panel shows; areas are the manual's p.37 LCD areas):
-
-| reg | field | LCD trace |
-|---|---|---|
-| HR 112 | SetSystemType | setting 21 `Para`, first view: seeding byte `0x200063c7` with 0 shows `noPL`, 1 `1PH`, 3 `3PH`; 2, 4 and 5 show nothing. 0/1/3 are the Modbus PDF's non-parallel / single-phase / three-phase values (as on the 12000XP HMI) |
+- 12000XP: the write path was once described as loading a parallel-role constant into settings `+0xa9`. That word is HR 177
+  GenRatePower ([docs/52](../../52-parallel-operation.md)).

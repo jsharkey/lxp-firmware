@@ -1,42 +1,137 @@
 # IR 71-75 — AutoTest (grid-protection self-test)
 
-> **Dongle Modbus**, input register (func `0x04`, read-only). Authoritative. See the [index](registers.md).
+> **Dongle Modbus**, input registers (func `0x04`, read-only). Authoritative. [Index](registers.md) · [method and rating scale](provenance.md) · [all fields](fields.md)
 
-| reg | name | unit | note |
-|---|---|---|---|
-| IR 71 | AutoTest status | bits | bit0-3 start, bit4-7 status, bit8-11 step |
-| IR 72 | wAutoTestLimit | 0.1 V / 0.01 Hz | V or F limit by step |
-| IR 73 | uwAutoTestDefaultTime | ms | |
-| IR 74 | uwAutoTestTripValue | 0.1 V / 0.01 Hz | |
-| IR 75 | uwAutoTestTripTime | ms | |
+## Fields
 
-Step codes (IR 71 bit8-11): 1 V1L, 2 V1H, 3 F1L, 4 F1H, 5 V2L, 6 V2H, 7 F2L, 8 F2H.
+| reg | field | name | description | metadata source |
+|---|---|---|---|---|
+| IR 71 b0-3 | AutoTestStart | self-test started (0 no, 1 yes) | Grid-protection self-test start flag: 0 not started, 1 started. On the 12000XP this nibble serves the same byte as HR 98 AutoTestStart, so it mirrors the start command. | firmware trace |
+| IR 71 b4-7 | ubAutoTestStatus | self-test status (0 waiting, 1 testing, 2 fail, 3 V OK, 4 F OK, 5 pass) | Self-test status code, values as the Modbus PDF lists them (0 waiting … 5 test pass); the values aren't traced (no writer found, nothing renders them). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 71 b8-11 | ubAutoTestStep | self-test step (1 V1L … 8 F2H) | Which voltage (V) or frequency (F) trip test runs, 1-8 (V1L, V1H, F1L, F1H, V2L, V2H, F2L, F2H) per the Modbus PDF; not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 72 | wAutoTestLimit | limit of the current step | The current step's trip limit, raw: 0.1 V on voltage steps, 0.01 Hz on frequency steps, per the Modbus PDF; not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 73 | uwAutoTestDefaultTime | default trip time of the step | The current step's set trip time: the step's trip-time holding register copied raw. On the 18kPV that makes it 0.01 s, not the Modbus PDF's ms (traced, see 18kPV). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 74 | uwAutoTestTripValue | measured trip value | The value at which the step actually tripped, raw, 0.1 V or 0.01 Hz by step; meaning from the Modbus PDF name only. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 75 | uwAutoTestTripTime | measured trip time | The time the step took to trip, in ms. On the 18kPV, a 1 ms SysTick counter is latched at the trip (traced, see 18kPV). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
-## Where the data comes from / how it's driven
+## Behavior
 
-**ARM-local self-test engine.** The grid-protection AutoTest is run by the ARM
-(`sub_0801f596`, the AutoTest/self-test path also used for the manual relay
-override — [`docs/18`](../../18-power-path-relays.md)). It is **started** by writing
-the holding register **`HR 98` AutoTestStart** (`0-1`); the IR 71-75 block reports
-progress/results back to the dongle.
+- **Started from HR 98** `AutoTestStart` (0-1). IR 71-75 report the progress and results.
+- **IR 72 and 74 change unit with the step,** so decode IR 71 bits 8-11 first: voltage steps 1, 2, 5, 6 are in 0.1 V,
+  frequency steps 3, 4, 7, 8 in 0.01 Hz.
+- **IR 73's unit depends on the model:** 0.01 s on the 18kPV (traced), not the Modbus PDF's ms. The 12000XP and 6000XP
+  aren't traced.
+- **Not on any screen,** on any model. Whether the 12000XP ever runs the test isn't shown.
 
-## Provenance & confidence
+## 12000XP
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
+> Firmware: `ceaa-07xx`.
 
-### Summary (for downstream register maps)
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 71 b0-3 | AutoTestStart | enum | 1 | 0 | no | medium | no |
+| IR 71 b4-7 | ubAutoTestStatus | enum | 1 | 0 | no | low | no |
+| IR 71 b8-11 | ubAutoTestStep | enum | 1 | 0 | no | low | no |
+| IR 72 | wAutoTestLimit | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | no |
+| IR 73 | uwAutoTestDefaultTime | ms | 1 | 0 | no | low | no |
+| IR 74 | uwAutoTestTripValue | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | no |
+| IR 75 | uwAutoTestTripTime | ms | 1 | 0 | no | low | no |
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 71 b0-3 | AutoTestStart | self-test started (0 no, 1 yes) | enum | 1 | 0 | no | medium (firmware trace: same byte as HR 98 + Modbus PDF; no HMI field, 12000XP manual silent) | no | low (served from `0x20009b1d`, `0x20009b1e`, `0x20009b1c`; no LCD field) | no | low (Modbus PDF only: served from byte `0x200070f8` + byte `0x200070f9` + byte `0x20006bde`; 6000XP manual silent) | firmware trace | no | no | no |
-| IR 71 b4-7 | ubAutoTestStatus | self-test status (0 waiting, 1 testing, 2 fail, 3 V OK, 4 F OK, 5 pass) | enum | 1 | 0 | no | low | no | low (served from `0x20009b1d`, `0x20009b1e`, `0x20009b1c`; no LCD field) | no | low (Modbus PDF only: served from byte `0x200070f8` + byte `0x200070f9` + byte `0x20006bde`; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
-| IR 71 b8-11 | ubAutoTestStep | self-test step (1 V1L … 8 F2H) | enum | 1 | 0 | no | low | no | low (served from `0x20009b1d`, `0x20009b1e`, `0x20009b1c`; no LCD field) | no | low (Modbus PDF only: served from byte `0x200070f8` + byte `0x200070f9` + byte `0x20006bde`; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
-| IR 72 | wAutoTestLimit | limit of the current step | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | no | low (served from `0x20009a22`; no LCD field) | no | low (Modbus PDF only: served from u16 `0x20007104` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
-| IR 73 | uwAutoTestDefaultTime | default trip time of the step | ms | 1 | 0 | no | low | no | low (served from `0x20009a26`; no LCD field) | no | low (Modbus PDF only: served from u16 `0x20007100` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
-| IR 74 | uwAutoTestTripValue | measured trip value | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | no | low (served from `0x20009a28`; no LCD field) | no | low (Modbus PDF only: served from u16 `0x200070fe` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
-| IR 75 | uwAutoTestTripTime | measured trip time | ms | 1 | 0 | no | low | no | low (served from `0x20009a2a`; no LCD field) | no | low (Modbus PDF only: served from u16 `0x200070fc` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
+### Where the data comes from
 
-### Labels & descriptions
+| reg | served from |
+|---|---|
+| IR 71 b0-3 | byte `0x2000d0e4+0xad`, the same byte the HR getter serves as **HR 98 AutoTestStart** (`hr_ram.txt`), so this nibble mirrors the start command |
+| IR 71 b4-7 | byte `0x2000d7f9` << 4, unmasked: a value above 15 would spill into bits 8 and up |
+| IR 71 b8-11 | byte `0x2000d7f8` << 8 |
+| IR 72 | u16 `0x2000d804` raw |
+| IR 73 | u16 `0x2000d800` raw |
+| IR 74 | u16 `0x2000d7fe` raw |
+| IR 75 | u16 `0x2000d7fc` raw |
+
+- **ARM-local:** the block is ARM RAM, not a relayed bank field. No writer has been found
+  ([trace](#trace-evidence-12000xp)), so where the self-test engine sits is open.
+- **Shown as:** nothing. No Data or Settings screen renders these.
+
+### Why these ratings
+
+| field | basis |
+|---|---|
+| IR 71 b0-3 | **medium:** firmware trace (same byte as HR 98) + Modbus PDF. No HMI field; 12000XP manual silent |
+| IR 71 b4-7, b8-11, IR 72-75 | **low:** Modbus PDF only (p.10). The step and status codes and the V/Hz unit switch rest on it alone; nothing renders them and there is no black-box test |
+
+## 18kPV
+
+> Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build.
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 71 b0-3 | AutoTestStart | enum | 1 | 0 | no | low | no |
+| IR 71 b4-7 | ubAutoTestStatus | enum | 1 | 0 | no | low | no |
+| IR 71 b8-11 | ubAutoTestStep | enum | 1 | 0 | no | low | no |
+| IR 72 | wAutoTestLimit | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | no |
+| IR 73 | uwAutoTestDefaultTime | s | 0.01 | 2 | no | low | no |
+| IR 74 | uwAutoTestTripValue | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | no |
+| IR 75 | uwAutoTestTripTime | ms | 1 | 0 | no | low | no |
+
+### Where the data comes from (18kPV)
+
+| reg | served from |
+|---|---|
+| IR 71 | bytes `0x20009b1d` (b0-3), `0x20009b1e` (b4-7), `0x20009b1c` (b8-11) |
+| IR 72 | u16 `0x20009a22` |
+| IR 73 | u16 `0x20009a26`: the step's trip-time holding register, copied raw |
+| IR 74 | u16 `0x20009a28` |
+| IR 75 | u16 `0x20009a2a`: the 1 ms counter `0x20009a2c`, latched at the trip |
+
+- **Trip-time units (firmware trace):** IR 73 is in **0.01 s**, the unit of the holding register it copies, so the Modbus
+  PDF's "ms" is wrong for this model. IR 75 is in **ms**, as the Modbus PDF says.
+  [How they were traced](#trip-time-units-18kpv).
+- **Shown as:** nothing. No DWIN filler reads this RAM (`tools/dwin_vp_trace.py`, 50xx and 51xx blocks).
+
+### Why these ratings (18kPV)
+
+| field | basis |
+|---|---|
+| IR 71-75 | **low:** served (`tools/reg_ram_trace.py`), but with no LCD field, and the 18kPV manual has no AutoTest section. The firmware trace settles the units of IR 73 and 75 but adds no LCD or manual signal |
+
+<a id="6000xp-serving-ccaa-xx12xx"></a>
+
+## 6000XP
+
+> Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 71 b0-3 | AutoTestStart | enum | 1 | 0 | no | low | no |
+| IR 71 b4-7 | ubAutoTestStatus | enum | 1 | 0 | no | low | no |
+| IR 71 b8-11 | ubAutoTestStep | enum | 1 | 0 | no | low | no |
+| IR 72 | wAutoTestLimit | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | no |
+| IR 73 | uwAutoTestDefaultTime | ms | 1 | 0 | no | low | no |
+| IR 74 | uwAutoTestTripValue | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | no |
+| IR 75 | uwAutoTestTripTime | ms | 1 | 0 | no | low | no |
+
+### Where each register lives (6000XP)
+
+| reg | served from |
+|---|---|
+| IR 71 | bytes `0x200070f8`, `0x200070f9` and `0x20006bde` combined |
+| IR 72 | u16 `0x20007104` raw |
+| IR 73 | u16 `0x20007100` raw |
+| IR 74 | u16 `0x200070fe` raw |
+| IR 75 | u16 `0x200070fc` raw |
+
+**Shown as:** nothing. None is on the emulated segment LCD (`tools/seg6k.py`).
+
+### Why these ratings (6000XP)
+
+| field | basis |
+|---|---|
+| IR 71-75 | **low:** Modbus PDF only; 6000XP manual silent |
+
+## Evidence
+
+### Labels by source
 
 | field | source | label | what it says (our words) |
 |---|---|---|---|
@@ -49,53 +144,48 @@ progress/results back to the dongle.
 | IR 75 uwAutoTestTripTime | Modbus PDF p.10 | `uwAutoTestTripTime` | ms, no description |
 | IR 71-75 | others | — | silent (no HMI/LCD field on any model; no EG4 or Lux manual entry; no Monitor Center item. The only AutoTest labels on screens and in manuals are the W005 warning bit's, in [IR 60-63](IR060_063-FaultCode_WarningCode.md)) |
 
-| field | description | vs Monitor Center |
-|---|---|---|
-| IR 71 b0-3 AutoTestStart | Grid-protection self-test start flag: 0 not started, 1 started. On the 12000XP this nibble serves the same byte as HR 98 AutoTestStart, so it mirrors the start command. | — (silent) |
-| IR 71 b4-7 ubAutoTestStatus | Self-test status code, values as the Modbus PDF lists them (0 waiting … 5 test pass); the values aren't traced (no writer found, nothing renders them). | — (silent) |
-| IR 71 b8-11 ubAutoTestStep | Which voltage (V) or frequency (F) trip test runs, 1-8 (V1L, V1H, F1L, F1H, V2L, V2H, F2L, F2H) per the Modbus PDF; not traced. | — (silent) |
-| IR 72 wAutoTestLimit | The current step's trip limit, raw: 0.1 V on voltage steps, 0.01 Hz on frequency steps, per the Modbus PDF; not traced. | — (silent) |
-| IR 73 uwAutoTestDefaultTime | The current step's set trip time: the step's trip-time holding register copied raw. On the 18kPV that makes it 0.01 s, not the Modbus PDF's ms (traced, see 18kPV). | — (silent) |
-| IR 74 uwAutoTestTripValue | The value at which the step actually tripped, raw, 0.1 V or 0.01 Hz by step; meaning from the Modbus PDF name only. | — (silent) |
-| IR 75 uwAutoTestTripTime | The time the step took to trip, in ms. On the 18kPV, a 1 ms SysTick counter is latched at the trip (traced, see 18kPV). | — (silent) |
+| field | our description vs the Monitor Center |
+|---|---|
 
-### Per-source detail
+The Monitor Center is silent on: IR 71 b0-3 AutoTestStart, IR 71 b4-7 ubAutoTestStatus, IR 71 b8-11 ubAutoTestStep, IR 72 wAutoTestLimit, IR 73 uwAutoTestDefaultTime, IR 74 uwAutoTestTripValue, IR 75 uwAutoTestTripTime.
 
-| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
-|---|---|---|---|---|---|
-| AutoTestStart (IR 71 b0-3) | name / values | `AutoTestStart` bit0-3, 0 not activated / 1 activated (Modbus PDF p.10) | no HMI field. Getter ORs in the byte `0x2000d0e4+0xad`, which is also what the HR getter serves as **HR 98 AutoTestStart** (`hr_ram.txt`) — so this nibble mirrors the start command | no AutoTest description in the 12000XP manual | medium |
-| ubAutoTestStatus (b4-7) | values | 0 waiting, 1 testing, 2 test fail, 3 V test OK, 4 F test OK, 5 test pass (Modbus PDF p.10) | not on any screen; getter `byte[0x2000d7f9] << 4` (unmasked — a value > 15 would spill into bits 8+) | — | low |
-| ubAutoTestStep (b8-11) | values | 1 V1L, 2 V1H, 3 F1L, 4 F1H, 5 V2L, 6 V2H, 7 F2L, 8 F2H (Modbus PDF p.10) | not on any screen; getter `byte[0x2000d7f8] << 8` | — | low |
-| wAutoTestLimit (IR 72) | unit | 0.1 V for steps 1,2,5,6; 0.01 Hz for steps 3,4,7,8 (Modbus PDF p.10) | not shown; getter raw `u16 [0x2000d804]` | — | low |
-| uwAutoTestDefaultTime (IR 73) | unit | ms (Modbus PDF p.10) | not shown; raw `u16 [0x2000d800]` | — | low |
-| uwAutoTestTripValue (IR 74) | unit | 0.1 V / 0.01 Hz by step (Modbus PDF p.10; its description repeats IR 72's "limit" text) | not shown; raw `u16 [0x2000d7fe]` | — | low |
-| uwAutoTestTripTime (IR 75) | unit | ms (Modbus PDF p.10) | not shown; raw `u16 [0x2000d7fc]` | — | low |
-
-### Trace evidence
+### Trace evidence (12000XP)
 
 - **Modbus end:** `sub_0801deec` case 71 `(byte[0x2000d7f8] << 8) | (byte[0x2000d7f9] << 4) | byte[0x2000d0e4+0xad]` (probe → `0x3774`); cases 72-75 raw `ldrh` of `0x2000d7f8 + 0xc / +0x8 / +0x6 / +0x4`. All are served (not constant 0) on ceaa-07xx.
-- **Writers not found:** `ramxref.py` finds **no constant-base store** to `0x2000d7f8…0x2000d805` or to `0x2000d0e4+0xad` — they are written through an indexed/copy path not resolved here. The block's only other reader is `sub_0802e420`, which ticks a counter at `0x2000d7fa` while bit 8 of `0x2000d806` is set (likely a step timer — inferred). The earlier statement that the engine is `sub_0801f596` is **not re-verified** by this pass (that function reads the EPS voltage, but no AutoTest field by constant base).
-- **HMI:** none of IR 71-75 is rendered on any 12000XP Data or Settings screen; there is no AutoTest menu in the 12000XP manual's §14.
-- No render/black-box test: the step/status codes and the V-vs-Hz unit switch rest on the Modbus PDF alone.
-- **Tried to raise them (re-rating pass), no luck:**
-  - Neither manual describes an AutoTest: the 12000XP and 18kPV manual texts were searched for "auto test", "self-test", "trip time", "grid protection test".
-  - The only AutoTest item on either screen is the *warning* bit W005 (`AutoTestFail` on the 12000XP Alarm Status, `Auto test failure` on the 18kPV LCD; [`IR060_063`](IR060_063-FaultCode_WarningCode.md)). That's a different register.
-  - 18kPV: no DWIN filler reads `0x20009a22…0x20009a2a` or `0x20009b1c…b1e` (`tools/dwin_vp_trace.py`, 50xx and 51xx blocks).
+- **Writers not found:** `ramxref.py` finds **no constant-base store** to `0x2000d7f8…0x2000d805` or to `0x2000d0e4+0xad`, so they are written through an indexed or copy path that isn't resolved here. The block's only other reader is `sub_0802e420`, which ticks a counter at `0x2000d7fa` while bit 8 of `0x2000d806` is set (likely a step timer, inferred).
+- **`sub_0801f596` isn't shown to be the engine.** It has the self-test path also used for the manual relay override
+  ([`docs/18`](../../18-power-path-relays.md)) and reads the EPS voltage, but it touches no AutoTest field by constant base.
+- **HMI:** none of IR 71-75 is rendered on any 12000XP Data or Settings screen, and there is no AutoTest menu in the 12000XP manual's §14.
 
-### 18kPV
+### Trip-time units (18kPV)
 
-All of IR 71-75 are served on FAAB-1Bxx (RAM in the summary; `tools/reg_ram_trace.py`), but no DWIN filler reads that RAM and the 18kPV manual has no AutoTest section. So they're low: served, with no LCD or manual signal.
+Firmware trace; the full chain is in [HR025_062](HR025_062-grid-protection.md#18kpv-trip-time-unit-firmware-trace).
 
-**Trip-time units (firmware trace, 2026-12).** Full chain in [HR025_062](HR025_062-grid-protection.md#18kpv-trip-time-unit-firmware-trace-2026-12).
-- **IR 73** is the step's trip-time register, copied raw into `0x20009a26` by the step loader `sub_080125d8` (step 1: HR 31 `0x200088ec+0x2c`). So on the 18kPV it is in **0.01 s**, the HR's unit, and the Modbus PDF's "ms" is wrong for this model. The rating stays low (no LCD or manual signal); the unit difference is noted here.
-- **IR 75** is `0x20009a2c` latched at the trip. SysTick (1 ms, `sub_08028e98`) adds 1 to it every tick while a step runs (`0x20009b1f` = 1), so it is in **ms**, which agrees with the Modbus PDF.
-- **IR 71 result:** the comparator `sub_0801221c` runs every 20 ms. It trips after IR 73 / 2 passes and sets the result byte `0x20009b1e` to 3 when IR 75 is within ±20 ms of IR 73 × 10 ms, otherwise to 2.
+- **IR 73:** the step loader `sub_080125d8` copies the step's trip-time register raw into `0x20009a26` (step 1: HR 31
+  `0x200088ec+0x2c`).
+- **IR 75:** SysTick (1 ms, `sub_08028e98`) adds 1 to `0x20009a2c` every tick while a step runs (`0x20009b1f` = 1).
+- **IR 71 result:** the comparator `sub_0801221c` runs every 20 ms. It trips after IR 73 / 2 passes and sets the result byte
+  `0x20009b1e` to 3 when IR 75 is within ±20 ms of IR 73 × 10 ms, otherwise to 2.
 
-### Terminology / discrepancies
+### Searched for more rating signals
 
-- The Modbus PDF names IR 71 b0-3 `AutoTestStart`, the same name as HR 98; on this image the IR nibble is literally the HR 98 byte (same RAM), so the reuse is consistent.
-- IR 72/74 change unit with the step: a consumer must decode IR 71 b8-11 first (V steps 1,2,5,6 → 0.1 V; F steps 3,4,7,8 → 0.01 Hz).
-- Whether the 12000XP ever runs the AutoTest is not shown — the registers are served, but their field values are unproven.
+- Neither manual describes an AutoTest: the 12000XP and 18kPV manual texts were searched for "auto test", "self-test",
+  "trip time" and "grid protection test".
+- The only AutoTest item on either screen is the *warning* bit W005 (`AutoTestFail` on the 12000XP Alarm Status,
+  `Auto test failure` on the 18kPV LCD; [`IR060_063`](IR060_063-FaultCode_WarningCode.md)). That is a different register.
+
+### Conflicts
+
+- **IR 75 on the 18kPV:** rated low, although the firmware trace and the Modbus PDF agree on ms. The same pair of sources earns
+  medium elsewhere (for example [HR 92-97](HR092_097-reactive-power-curve.md#why-these-ratings-18kpv)).
+- **IR 73 on the 18kPV:** the Modbus PDF says ms, the firmware 0.01 s. The table uses the firmware's.
+- **IR 71 b4-7:** the field's description says the status values aren't traced. On the 18kPV the trace shows the firmware
+  writing 2 and 3, which fit the Modbus PDF's "test fail" and "V test OK".
+
+### Names and terminology
+
+The Modbus PDF names IR 71 b0-3 `AutoTestStart`, the same name as HR 98. On the 12000XP the nibble is the HR 98 byte itself,
+so the reuse is consistent.
 
 ## Test coverage
 
@@ -103,21 +193,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 _No automated test exercises this register yet — a focused test is welcome._
 
-### 6000XP serving (ccaa-xx12xx)
+## History
 
-> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
-> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
-> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> No row here is shown on the emulated segment LCD (`tools/seg6k.py`), so each rating rests on the
-> 6000XP manual v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
-> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
-
-| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
-|---|---|---|---|---|
-| IR 71 b0-3 | AutoTestStart | byte `0x200070f8` + byte `0x200070f9` + byte `0x20006bde` | — | silent |
-| IR 71 b4-7 | ubAutoTestStatus | byte `0x200070f8` + byte `0x200070f9` + byte `0x20006bde` | — | silent |
-| IR 71 b8-11 | ubAutoTestStep | byte `0x200070f8` + byte `0x200070f9` + byte `0x20006bde` | — | silent |
-| IR 72 | wAutoTestLimit | u16 `0x20007104` raw | — | silent |
-| IR 73 | uwAutoTestDefaultTime | u16 `0x20007100` raw | — | silent |
-| IR 74 | uwAutoTestTripValue | u16 `0x200070fe` raw | — | silent |
-| IR 75 | uwAutoTestTripTime | u16 `0x200070fc` raw | — | silent |
+- **Corrected:** `sub_0801f596` was named as the self-test engine on the 12000XP. A re-check found no constant-base access to an
+  AutoTest field there.
+- 2026-12: IR 73's unit on the 18kPV was given as ms, from the Modbus PDF; the firmware trace showed 0.01 s.

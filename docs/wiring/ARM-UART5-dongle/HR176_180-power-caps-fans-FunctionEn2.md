@@ -17,7 +17,7 @@
 | HR 179 b2 | AFCIAlarmClr | PV arc fault clear (write 1 to clear) | PV arc-fault clear, write 1 to clear: the 12000XP firmware clears the latched arc fault (IR 144) and resets the bit, so it reads back 0. | HMI trace |
 | HR 179 b3 | BatWakeupEn | battery wake-up enable | Battery wake-up enable (Modbus PDF meaning; 6000XP LCD setting 17). The 12000XP `Battery Wake up` entry doesn't touch this bit; the effect is not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 179 b4 | VoltWattEn | volt-watt enable | Volt-watt enable per the Modbus PDF only; stored, on no screen, effect not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 179 b5 | TriptimeUnit | trip-time unit | Trip-time unit flag per the Modbus PDF only (its 0/1 text reads disable/enable); stored, on no screen. On the 18kPV ARM the bit is never tested: only the factory-default loader touches it (clears it), and trip times run in 0.01 s whatever it holds ([trace](HR025_062-grid-protection.md#18kpv-trip-time-unit-firmware-trace-2026-12)). A DSP-side effect is not ruled out. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b5 | TriptimeUnit | trip-time unit | Trip-time unit flag per the Modbus PDF only (its 0/1 text reads disable/enable); stored, on no screen. On the 18kPV ARM the bit is never tested: only the factory-default loader touches it (clears it), and trip times run in 0.01 s whatever it holds ([trace](HR025_062-grid-protection.md#18kpv-trip-time-unit-firmware-trace)). A DSP-side effect is not ruled out. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 179 b6 | ActPowerCMDEn | active-power command enable | Active-power command enable per the Modbus PDF only; stored, on no screen, effect not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 179 b7 | GridPeakShavingEn | Grid peak-shaving enable (18kPV) | 18kPV: grid peak-shaving enable (also gates writes to HR 206/232). The 12000XP and 6000XP store the bit but no screen shows it. | HMI trace |
 | HR 179 b8 | GenBoostEn | Generator boost enable | Generator boost enable: lets PV and battery supplement the generator. 12000XP and 6000XP (bit 8); the 18kPV stores it but no LCD field shows it. The boost behaviour itself is not traced. | HMI trace |
@@ -122,7 +122,7 @@ bits 7-15 are ours, from the HMI and LCD labels.
 - **HR 178** (probed over the dongle write path, fresh boot per value) is accepted only if **both** bytes have
   `Max Speed` in **10-100**; the slope bit is free. Otherwise exception 3 and neither byte is stored (`0x8d12`,
   `0x138d`, `0xcbca`, `0x0100`, `0xffff` rejected; `0x1514`, `0xc9c8`, `0x8d14`, `0x8dc9` stored byte for byte). HR 246/247
-  follow the same rule ([HR199_255](HR199_255-beyond-spec.md#side-effects-of-writing)).
+  follow the same rule ([HR199_255](HR199_255-beyond-spec.md#writes-and-side-effects)).
 - **A 10 % fan speed wouldn't survive a reboot.** The boot sanitizer `sub_08013808` resets a stored speed **< 11 or
   > 100** to 70 % and keeps the slope bit (static; not exercised on a persisted value).
 - **HR 179 with bits 11 and 13 both set** gets exception 3 (`0x08021658`) and the register keeps its value. Each bit
@@ -439,7 +439,7 @@ The Monitor Center is silent on: HR 179 b0 ACCTDirection, HR 179 b1 PVCTDirectio
   its drawer reads HR 0's battery-type bits only to grey itself. Rendered by swapping it onto a page, it is a `YES?` button
   that only shows "set ok" and writes nothing.
 - **`TriptimeUnit` (HR 179 b5)** is unused on the 6000XP. On the 18kPV ARM the bit is never tested
-  ([trace](HR025_062-grid-protection.md#18kpv-trip-time-unit-firmware-trace-2026-12)); a DSP-side effect isn't ruled out.
+  ([trace](HR025_062-grid-protection.md#18kpv-trip-time-unit-firmware-trace)); a DSP-side effect isn't ruled out.
 
 ### Trace evidence (12000XP)
 

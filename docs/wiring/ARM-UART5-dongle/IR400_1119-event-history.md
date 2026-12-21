@@ -1,11 +1,144 @@
 # IR 400-519, 600-899, 1000-1119: fault and warning history, and an unidentified table
 
-> **Dongle Modbus**, input registers (func `0x04`, read-only). **Undocumented**: none of these is in
-> the EG4 18kPV-12LV Modbus PDF or in `modbus_map.h`. See the [index](registers.md). Found in the
-> 6000XP `ccaa-xx12xx` pass (2026-12, [docs/57](../../57-6000xp-modbus-surface.md#modbus-surface-black-box-emulated-2026-12))
-> and confirmed on the 12000XP `ceaa-07xx`.
+> **Dongle Modbus**, input registers (func `0x04`, read-only). [Index](registers.md) · [method and rating scale](provenance.md) · [all fields](fields.md)
+>
+> **Undocumented:** none of these is in the EG4 18kPV-12LV Modbus PDF or in `modbus_map.h`. Found in the 6000XP `ccaa-xx12xx`
+> pass ([docs/57](../../57-6000xp-modbus-surface.md#modbus-surface-black-box-emulated-2026-12)) and confirmed on the 12000XP `ceaa-07xx`.
 
-## Where the data comes from
+## Fields
+
+Entry `k` = 0 (newest) … 19 (oldest).
+
+| reg | field | name | description | metadata source |
+|---|---|---|---|---|
+| IR 400+6k | FaultHist time word 1 | fault event time, as HR 12 (year / month bytes) | When the fault started: year (low byte, minus 2000) and month (high byte), as HR 12. | firmware trace |
+| IR 401+6k | FaultHist time word 2 | fault event time, as HR 13 (day / hour bytes) | When the fault started: day (low byte) and hour (high byte), as HR 13. | firmware trace |
+| IR 402+6k | FaultHist time word 3 | fault event time, as HR 14 (minute / second bytes) | When the fault started: minute (low byte) and second (high byte), as HR 14. | firmware trace |
+| IR 403+6k | FaultHist code | fault bit number (bit of IR 60/61) | Which fault started: its bit number in IR 60/61. | firmware trace |
+| IR 404+6k, 405+6k | FaultHist spare | written 0 | Always written 0. | firmware trace |
+| IR 600-899 | (unidentified table) | 300 words, cleared at boot | 300 words cleared at boot. No writer found, so the meaning is not established. | firmware trace |
+| IR 1000+6k | WarnHist time word 1 | warning event time, as HR 12 | When the warning started: year and month, as IR 400+6k. | firmware trace |
+| IR 1001+6k | WarnHist time word 2 | warning event time, as HR 13 | When the warning started: day and hour, as IR 401+6k. | firmware trace |
+| IR 1002+6k | WarnHist time word 3 | warning event time, as HR 14 | When the warning started: minute and second, as IR 402+6k. | firmware trace |
+| IR 1003+6k | WarnHist code | warning bit number (bit of IR 62/63) | Which warning started: its bit number in IR 62/63. | firmware trace |
+| IR 1004+6k, 1005+6k | WarnHist spare | written 0 | Always written 0. | firmware trace |
+
+## Behavior
+
+- **Two lists of 20 events, newest first:** faults at IR 400-519, warnings at IR 1000-1119, 6 registers per entry. The 12000XP
+  and 6000XP serve both; the 18kPV serves neither.
+- **An entry records when an event started, never when it ended.** A bit that stays set logs once.
+- **An empty entry is all zeros,** so count the entries with a non-zero word.
+- **IR 60-63 are live, not latched.** A fault or warning disappears from them when its cause ends; this list is the only record.
+
+### What an entry holds
+
+| word | content |
+|---|---|
+| +0 | HR 12 at the event: low byte year − 2000, high byte month |
+| +1 | HR 13: low day, high hour |
+| +2 | HR 14: low minute, high second |
+| +3 | bit number of IR 60/61 (fault table) or IR 62/63 (warning table) |
+| +4, +5 | 0 |
+
+The time is the RTC copy at `0x20007168`, taken in the pass that saw the edge. Emulated: an event at
+2026-12-20 12:30:17 gave `0c1a 0c14 111e 0005 0000 0000`, the same three words HR 12-14 returned.
+
+The time words copy the RTC bytes in the same order HR 12-14 serve them; how a reader splits them into year, month, day and so on
+follows [HR 12-14](HR012_014-Time.md). The code is the **bit number** of the fault or warning word, the same number the 6000XP LCD
+shows as its 2-digit code ([docs/12](../../12-6000xp.md)).
+
+## 12000XP
+
+> Firmware: `ceaa-07xx`.
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 400+6k | FaultHist time word 1 | — | 1 | 0 | no | medium | no |
+| IR 401+6k | FaultHist time word 2 | — | 1 | 0 | no | medium | no |
+| IR 402+6k | FaultHist time word 3 | — | 1 | 0 | no | medium | no |
+| IR 403+6k | FaultHist code | — | 1 | 0 | no | medium | no |
+| IR 404+6k, 405+6k | FaultHist spare | — | 1 | 0 | no | medium | no |
+| IR 600-899 | (unidentified table) | — | — | — | no | low | no |
+| IR 1000+6k | WarnHist time word 1 | — | 1 | 0 | no | medium | no |
+| IR 1001+6k | WarnHist time word 2 | — | 1 | 0 | no | medium | no |
+| IR 1002+6k | WarnHist time word 3 | — | 1 | 0 | no | medium | no |
+| IR 1003+6k | WarnHist code | — | 1 | 0 | no | medium | no |
+| IR 1004+6k, 1005+6k | WarnHist spare | — | 1 | 0 | no | medium | no |
+
+The tables, writer and saver are described with the 6000XP's under [Evidence](#where-the-data-comes-from); the two images behave the
+same unless a difference is named there.
+
+### Why these ratings
+
+| field | basis |
+|---|---|
+| IR 400-519, 1000-1119 | **medium:** firmware trace: table serve and writer emulated with injected events (`tools/hist_inject.py`). They read 0 on the real-unit capture, which polls only IR 0-380 and 5000+ |
+| IR 600-899 | **low:** served, but no writer found; reads 0 in emulation |
+
+## 18kPV
+
+> Firmware: `FAAB-1Bxx_20240528_App`. Checks: `python3 tools/hist_inject.py 18kpv` (16 checks, all pass).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 400+6k | FaultHist time word 1 | — | — | — | no | n/a (not served) | no |
+| IR 401+6k | FaultHist time word 2 | — | — | — | no | n/a (not served) | no |
+| IR 402+6k | FaultHist time word 3 | — | — | — | no | n/a (not served) | no |
+| IR 403+6k | FaultHist code | — | — | — | no | n/a (not served) | no |
+| IR 404+6k, 405+6k | FaultHist spare | — | — | — | no | n/a (not served) | no |
+| IR 600-899 | (unidentified table) | — | — | — | no | n/a (not served) | no |
+| IR 1000+6k | WarnHist time word 1 | — | — | — | no | n/a (not served) | no |
+| IR 1001+6k | WarnHist time word 2 | — | — | — | no | n/a (not served) | no |
+| IR 1002+6k | WarnHist time word 3 | — | — | — | no | n/a (not served) | no |
+| IR 1003+6k | WarnHist code | — | — | — | no | n/a (not served) | no |
+| IR 1004+6k, 1005+6k | WarnHist spare | — | — | — | no | n/a (not served) | no |
+
+**None of these ranges is served.** The 18kPV's func-04 handler (`sub_0801c5a8`) has none of the
+ARM images' pre-dispatch ranges. It accepts a read only if it ends at or below IR 500, or lies within
+IR 5000-5126, with a count of 1-127; anything else gets **exception 3**.
+- IR 400-499 read 0: the serializer never writes that part of the buffer.
+- IR 500-519, 600-899 and 1000-1119 get exception 3.
+- (IR 186-245 aren't always 0 either: they echo HR 186-245, see [IR 153-235](IR153_235-beyond-spec.md#18kpv).)
+
+The 18kPV keeps [its own history, for the LCD only](#the-18kpvs-own-history-lcd-only).
+
+<a id="6000xp-serving-ccaa-xx12xx"></a>
+
+## 6000XP
+
+> Firmware: `ccaa-xx12xx_comm_250806`.
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 400+6k | FaultHist time word 1 | — | 1 | 0 | no | medium | no |
+| IR 401+6k | FaultHist time word 2 | — | 1 | 0 | no | medium | no |
+| IR 402+6k | FaultHist time word 3 | — | 1 | 0 | no | medium | no |
+| IR 403+6k | FaultHist code | — | 1 | 0 | no | medium | no |
+| IR 404+6k, 405+6k | FaultHist spare | — | 1 | 0 | no | medium | no |
+| IR 600-899 | (unidentified table) | — | — | — | no | low | no |
+| IR 1000+6k | WarnHist time word 1 | — | 1 | 0 | no | medium | no |
+| IR 1001+6k | WarnHist time word 2 | — | 1 | 0 | no | medium | no |
+| IR 1002+6k | WarnHist time word 3 | — | 1 | 0 | no | medium | no |
+| IR 1003+6k | WarnHist code | — | 1 | 0 | no | medium | no |
+| IR 1004+6k, 1005+6k | WarnHist spare | — | 1 | 0 | no | medium | no |
+
+The table bases, writer and caller are in [Where the data comes from](#where-the-data-comes-from).
+The history needs bit 7 of `0x200071a8`, which no input register serves. On a cold emulated boot every
+history register reads 0.
+
+### Why these ratings (6000XP)
+
+| field | basis |
+|---|---|
+| IR 400-519, 1000-1119 | **medium:** firmware trace + writer emulated with injected events (`tools/hist_inject.py`). The LCD history page isn't traced, and no manual or Modbus PDF entry exists |
+| IR 600-899 | **low:** as the 12000XP |
+
+## Evidence
+
+No vendor document or screen names these registers.
+
+### Where the data comes from
 
 The function-`0x04` read handler checks these ranges **before** it calls the per-register getter
 (6000XP `0x08036248`-`0x080363ea`; 12000XP `0x0801f16a`-`0x0801f2b0`). The getter-only sweep in
@@ -24,9 +157,6 @@ Modbus (`tests/arm_sim_modbus.py` `ModbusDsp`). Every range maps one register to
 
 ### The history writer (6000XP `0x080134a8` / `0x08013580`; 12000XP `0x0801a4ac` / `0x0801a584`)
 
-> Correction (2026-12): the 12000XP addresses listed here before, `0x0801a538` / `0x0801a610`, are the
-> entry-store sequences inside these two functions, not their entry points.
-
 The caller (`0x08013908`) passes the fault word (IR 60/61, `0x20006bcc`) to the first writer and the
 warning word (IR 62/63, `0x20006bd0`) to the second. For each bit that is set now but wasn't set in the
 copy from the last call:
@@ -44,7 +174,7 @@ Two more readers of the tables, from static reading only:
   It is part of the save record described under
   [Saving](#saving-to-non-volatile-memory-6000xp-static-reading--emulation).
 
-## How events start, end and get logged (injected events, 2026-12)
+### How events start, end and get logged (injected events)
 
 **Method.** `tools/hist_inject.py 6000xp|12000xp` boots the factory image, waits until the history is
 armed, then writes synthetic bits into the source words that the fault/warning builder combines each
@@ -94,19 +224,6 @@ Checked on both: DSP warning bit 8 (6000XP) / bit 9 (12000XP) is masked; ARM-own
 - The last-seen copies (`0x2000724c` / `0x20007250`) are zeroed when the task starts, so every bit
   that is already set when the history arms is logged once after each boot.
 
-**What an entry holds.**
-
-| word | content |
-|---|---|
-| +0 | HR 12 at the event: low byte year − 2000, high byte month |
-| +1 | HR 13: low day, high hour |
-| +2 | HR 14: low minute, high second |
-| +3 | bit number of IR 60/61 (fault table) or IR 62/63 (warning table) |
-| +4, +5 | 0 |
-
-The time is the RTC copy at `0x20007168`, taken in the pass that saw the edge. Emulated: an event at
-2026-12-20 12:30:17 gave `0c1a 0c14 111e 0005 0000 0000`, the same three words HR 12-14 returned.
-
 ### Saving to non-volatile memory (6000XP static reading + emulation)
 
 Each new entry also schedules a save:
@@ -126,7 +243,7 @@ Each new entry also schedules a save:
   traced, and the emulator doesn't model the store, so a restart has not been demonstrated.
 - The 12000XP's saver was not read; only the set-and-clear of its pending bit was seen.
 
-**Not established.**
+### Not established
 
 - IR 0 stayed `0x00` throughout. The injected bits alone don't move the state machine, so this run
   says nothing about how IR 0 reacts to a real fault.
@@ -134,29 +251,7 @@ Each new entry also schedules a save:
 - After the 22-event loop the fault word read bit 0 set; source A bit 0 is masked, so it came from
   another source. Not traced.
 
-## Provenance & confidence
-
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (12000XP); FAAB-1Bxx (18kPV, see [18kPV](#18kpv)); ccaa-xx12xx (6000XP, see [6000XP](#6000xp)).
-
-### Summary (for downstream register maps)
-
-Entry `k` = 0 (newest) … 19 (oldest).
-
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 400+6k | FaultHist time word 1 | fault event time, as HR 12 (year / month bytes) | — | 1 | 0 | no | medium (firmware trace: table serve and writer emulated with injected events, `tools/hist_inject.py`; 0 on the real-unit capture, which polls only IR 0-380 and 5000+) | no | n/a (not served: IR 400-499 read 0, and a read ending past IR 500 gets exception 3; the 18kPV keeps its history for the LCD only) | no | medium (firmware trace + writer emulated with injected events, `tools/hist_inject.py`; LCD history page not traced; no manual or Modbus PDF entry) | firmware trace | no | no | no |
-| IR 401+6k | FaultHist time word 2 | fault event time, as HR 13 (day / hour bytes) | — | 1 | 0 | no | medium (as IR 400) | no | n/a (not served: IR 400-499 read 0, and a read ending past IR 500 gets exception 3; the 18kPV keeps its history for the LCD only) | no | medium (as IR 400) | firmware trace | no | no | no |
-| IR 402+6k | FaultHist time word 3 | fault event time, as HR 14 (minute / second bytes) | — | 1 | 0 | no | medium (as IR 400) | no | n/a (not served: IR 400-499 read 0, and a read ending past IR 500 gets exception 3; the 18kPV keeps its history for the LCD only) | no | medium (as IR 400) | firmware trace | no | no | no |
-| IR 403+6k | FaultHist code | fault bit number (bit of IR 60/61) | — | 1 | 0 | no | medium (as IR 400) | no | n/a (not served: IR 400-499 read 0, and a read ending past IR 500 gets exception 3; the 18kPV keeps its history for the LCD only) | no | medium (as IR 400) | firmware trace | no | no | no |
-| IR 404+6k, 405+6k | FaultHist spare | written 0 | — | 1 | 0 | no | medium (as IR 400) | no | n/a (not served: IR 400-499 read 0, and a read ending past IR 500 gets exception 3; the 18kPV keeps its history for the LCD only) | no | medium (as IR 400) | firmware trace | no | no | no |
-| IR 600-899 | (unidentified table) | 300 words, cleared at boot | — | — | — | no | low (served; no writer found; reads 0 in emulation) | no | n/a (not served: exception 3) | no | low (as the 12000XP) | firmware trace | no | no | no |
-| IR 1000+6k | WarnHist time word 1 | warning event time, as HR 12 | — | 1 | 0 | no | medium (as IR 400) | no | n/a (not served: exception 3; the 18kPV keeps its history for the LCD only) | no | medium (as IR 400) | firmware trace | no | no | no |
-| IR 1001+6k | WarnHist time word 2 | warning event time, as HR 13 | — | 1 | 0 | no | medium (as IR 400) | no | n/a (not served: exception 3; the 18kPV keeps its history for the LCD only) | no | medium (as IR 400) | firmware trace | no | no | no |
-| IR 1002+6k | WarnHist time word 3 | warning event time, as HR 14 | — | 1 | 0 | no | medium (as IR 400) | no | n/a (not served: exception 3; the 18kPV keeps its history for the LCD only) | no | medium (as IR 400) | firmware trace | no | no | no |
-| IR 1003+6k | WarnHist code | warning bit number (bit of IR 62/63) | — | 1 | 0 | no | medium (as IR 400) | no | n/a (not served: exception 3; the 18kPV keeps its history for the LCD only) | no | medium (as IR 400) | firmware trace | no | no | no |
-| IR 1004+6k, 1005+6k | WarnHist spare | written 0 | — | 1 | 0 | no | medium (as IR 400) | no | n/a (not served: exception 3; the 18kPV keeps its history for the LCD only) | no | medium (as IR 400) | firmware trace | no | no | no |
-
-### Trace evidence
+### Trace evidence (12000XP and 6000XP)
 
 - **Serve, both images:** each table was seeded with `tag<<12 | index` and read back.
   - IR 400-519 returned `0x2000`-`0x2077`; IR 1000-1119 returned `0x3000`-`0x3077`.
@@ -164,26 +259,11 @@ Entry `k` = 0 (newest) … 19 (oldest).
   - IR 154-169 returned words 0x22-0x31 of the struct.
   - IR 520 and IR 900+ are outside the tables.
 - **Writer, both images:** emulated end to end with injected events
-  ([How events start, end and get logged](#how-events-start-end-and-get-logged-injected-events-2026-12)).
+  ([How events start, end and get logged](#how-events-start-end-and-get-logged-injected-events)).
 
-### 6000XP
+### The 18kPV's own history (LCD only)
 
-The table bases, writer and caller are in [Where the data comes from](#where-the-data-comes-from).
-The history needs bit 7 of `0x200071a8`, which no input register serves. On a cold emulated boot every
-history register reads 0.
-
-### 18kPV
-
-> Image `FAAB-1Bxx_20240528_App`. Checks: `python3 tools/hist_inject.py 18kpv` (16 checks, all pass).
-
-**None of these ranges is served.** The 18kPV's func-04 handler (`sub_0801c5a8`) has none of the
-ARM images' pre-dispatch ranges. It accepts a read only if it ends at or below IR 500, or lies within
-IR 5000-5126, with a count of 1-127; anything else gets **exception 3**.
-- IR 400-499 read 0: the serializer never writes that part of the buffer.
-- IR 500-519, 600-899 and 1000-1119 get exception 3.
-- (IR 186-245 aren't always 0 either: they echo HR 186-245, see [IR 153-235](IR153_235-beyond-spec.md#18kpv).)
-
-**The 18kPV keeps its own history, for the LCD only.** The fault and alarm record pages show the last
+The fault and alarm record pages show the last
 20 events from a different table (`0x200086ec`; layout in
 [IR 60-63](IR060_063-FaultCode_WarningCode.md#18kpv)). Driving its writer with injected words shows how it
 differs from the 6000XP and 12000XP:
@@ -208,15 +288,13 @@ although bit 5 is still set. Only record 0's flag is reliable.
 **Not established:** the writer skips everything while `0x20009aef` = 0 and `0x20009aee` = 1;
 what sets those bytes wasn't traced.
 
-### Terminology / discrepancies
-
-- The time words copy the RTC bytes in the same order HR 12-14 serve them; how a reader splits them
-  into year, month, day and so on follows [HR 12-14](HR012_014-Time.md).
-- The code is the **bit number** of the fault or warning word, the same number the 6000XP LCD shows
-  as its 2-digit code ([docs/12](../../12-6000xp.md)).
-
 ## Test coverage
 
 `tools/hist_inject.py 6000xp|12000xp` checks the writer's behaviour on each image (needs the private images; not
 part of `make test`). To reproduce the serve mapping, seed the tables and read them through `ModbusDsp`; the steps are in
 [docs/57](../../57-6000xp-modbus-surface.md#modbus-surface-black-box-emulated-2026-12).
+
+## History
+
+- 2026-12, **corrected:** the 12000XP writer addresses first listed, `0x0801a538` / `0x0801a610`, are the entry-store sequences inside
+  the two functions, not their entry points.

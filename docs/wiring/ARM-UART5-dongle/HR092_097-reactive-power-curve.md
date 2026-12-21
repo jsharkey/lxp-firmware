@@ -1,64 +1,105 @@
 # HR 92-97 — reactive-power curve (PF / Q(V)) parameters
 
-> **Dongle Modbus**, holding register (func `0x03`/`0x06`). Authoritative. See the [index](registers.md). Spec-only (`idx`) group documented under T26.
+> **Dongle Modbus**, holding registers (func `0x03`/`0x06`). Authoritative. [Index](registers.md) · [write order and cross-register rules](write-order.md) (they win over any fixed write range here) · [method and rating scale](provenance.md) · [all fields](fields.md)
 
-| reg | name | unit | note |
+## Fields
+
+| reg | field | name | description | metadata source |
+|---|---|---|---|---|
+| HR 92 | LockInGridVForPFCurve | cos φ(P) lock-in voltage | Lock-in grid voltage (0.1 V) of the cos φ(P) curve, by the Modbus PDF. Served only on the 18kPV (writes 0-3000, default 2415); the 12000XP serves constant 0 and the 6000XP doesn't serve it. How the 18kPV uses it is not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 93 | LockOutGridVForPFCurve | cos φ(P) lock-out voltage | Lock-out grid voltage (0.1 V) of the cos φ(P) curve, by the Modbus PDF. 18kPV only (writes 0-3000, default 2300); constant 0 on the 12000XP, not served on the 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 94 | LockInPowerForQVCurve | Q(V) lock-in power | Lock-in power (%) of the Q(V) curve, by the Modbus PDF. 18kPV only (writes 0-100, default 20); constant 0 on the 12000XP, not served on the 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 95 | LockOutPowerForQVCurve | Q(V) lock-out power | Lock-out power (%) of the Q(V) curve, by the Modbus PDF. 18kPV only (writes 0-100, default 5); constant 0 on the 12000XP, not served on the 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 96 | DelayTimeForQVCurve | Q(V) time delay | Q(V) response delay, in the Modbus PDF's undefined "main period" unit. 18kPV only (any word accepted, default 0); constant 0 on the 12000XP, not served on the 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 97 | DelayTimeForOverFDerate | over-frequency derate delay | Delay of the over-frequency active-power derate (an active-power parameter, not reactive), in "main period" units, by the Modbus PDF. 18kPV only (writes 0-1000, default 0); constant 0 on the 12000XP, not served on the 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+
+## Behavior
+
+- **Only the 18kPV serves these.** The 12000XP and 6000XP return a constant 0.
+- **What they are for, by the Modbus PDF:** the lock-in/lock-out points and delays of the cos φ(P) and Q(V) grid-code curves,
+  which set when the inverter trims power factor, or injects or absorbs reactive power, as grid voltage moves.
+- **HR 97 is an active-power setting,** the delay of the over-frequency derate, despite this file's grouping.
+- **HR 96 and 97 are in "main periods",** a unit the Modbus PDF doesn't define.
+- **No model shows any of them on a screen.**
+
+## 12000XP
+
+> Firmware: `ceaa-07xx`.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 92 | LockInGridVForPFCurve | V | 0.1 | 1 | no | low | — |
+| HR 93 | LockOutGridVForPFCurve | V | 0.1 | 1 | no | low | — |
+| HR 94 | LockInPowerForQVCurve | % | 1 | 0 | no | low | — |
+| HR 95 | LockOutPowerForQVCurve | % | 1 | 0 | no | low | — |
+| HR 96 | DelayTimeForQVCurve | main period (unit undefined) | 1 | 0 | no | low | — |
+| HR 97 | DelayTimeForOverFDerate | main period (unit undefined) | 1 | 0 | no | low | — |
+
+- **Served from:** nothing. The getter returns a constant 0 for all six without reading RAM, so there is nothing to persist.
+- **Shown as:** nothing: no screen and no label string.
+- **Writes:** untested (these registers aren't in the T24 sweep).
+
+### Why these ratings
+
+| field | basis |
+|---|---|
+| HR 92-97 | **low:** Modbus PDF only (p.19-20), and constant 0 on `ceaa-07xx`. The 12000XP manual doesn't mention them (LCD §14 and Monitor Center §16, pp.65-72; searched: reactive, power factor, Q(V), lock-in); it has only the spec sheet's PF 0.99 (p.4) |
+
+## 18kPV
+
+> Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 92 98 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 92 | LockInGridVForPFCurve | V | 0.1 | 1 | no | medium | 0-3000 (2415) |
+| HR 93 | LockOutGridVForPFCurve | V | 0.1 | 1 | no | medium | 0-3000 (2300) |
+| HR 94 | LockInPowerForQVCurve | % | 1 | 0 | no | medium | 0-100 (20) |
+| HR 95 | LockOutPowerForQVCurve | % | 1 | 0 | no | medium | 0-100 (5) |
+| HR 96 | DelayTimeForQVCurve | main period (unit undefined) | 1 | 0 | no | medium | any word (0) |
+| HR 97 | DelayTimeForOverFDerate | main period (unit undefined) | 1 | 0 | no | medium | 0-1000 (0) |
+
+| reg | served from | writes accepted | Modbus PDF range |
 |---|---|---|---|
-| HR 92 | LockInGridVForPFCurve | 0.1 V (2300-3000) | cos φ(P) curve lock-in grid voltage |
-| HR 93 | LockOutGridVForPFCurve | 0.1 V (1500-3000) | cos φ(P) curve lock-out grid voltage |
-| HR 94 | LockInPowerForQVCurve | % (0-100) | Q(V) curve lock-in power |
-| HR 95 | LockOutPowerForQVCurve | % (0-100) | Q(V) curve lock-out power |
-| HR 96 | DelayTimeForQVCurve | main period (0-2000) | Q(V) response delay |
-| HR 97 | DelayTimeForOverFDerate | main period (0-1000) | over-frequency load-reduction delay (an active-power parameter, not reactive) |
+| HR 92 | u16 `0x20008984` | 0-3000 | 2300-3000 |
+| HR 93 | u16 `0x20008986` | 0-3000 | 1500-3000 |
+| HR 94 | u16 `0x20008988` | 0-100 | 0-100 |
+| HR 95 | u16 `0x2000898a` | 0-100 | 0-100 |
+| HR 96 | u16 `0x2000898c` | 0-65535 | 0-2000 |
+| HR 97 | u16 `0x2000898e` | 0-1000 | 0-1000 |
 
-> **Correction:** this table used to give placeholder names with no units.
-> The names, units and ranges above are the Modbus PDF's (p.19-20). **On
-> ceaa-07xx none of HR 92-97 is served:** every one reads constant 0 (`reads=[]`).
+- **Stored** in the settings struct. Writes above the accepted range are refused.
+- **Shown as:** nothing. None of the `51xx` settings VPs reads `0x20008984`-`0x2000898f` (`tools/dwin_vp_trace.py --settings`),
+  and the Advanced page's grid-regulation block shows only the trip levels.
 
-Reactive-power grid-support **curve parameters** — the voltage lock-in / lock-out
-points and delays for the PF(P) / Q(V) grid-code response (the reactive counterpart of
-the active-power derate curve). They tune *when* the inverter trims power factor or
-injects/absorbs reactive power as grid voltage moves, per the configured grid standard.
+### Why these ratings (18kPV)
 
-## Classification / provenance
+| field | basis |
+|---|---|
+| HR 92-97 | **medium:** firmware trace + Modbus PDF; no LCD field. The 18kPV manual has no setting for them (searched: power factor, reactive, Q(V), cos φ, lock-in, derate, delay). It only gives the reactive adjust range ±0.8 on the spec sheet (p.1) and describes frequency-watt in general terms (p.29) |
 
-**Persisted grid-code setpoints, default off (0).** On the canonical 07 image both
-the factory and ours read **0** for HR 92-97 in the bare-boot state (no grid-support
-curve provisioned) — they are *not* in the T23 "known-diff: no HR default" set, i.e.
-the factory's own power-on value is also 0 (see
-[`regsweep_expected.py`](../../../tests/regsweep_expected.py); the group is in the
-"match" bucket of the [T23 scoreboard](regsweep-scoreboard.md)). Our firmware does not
-yet carry these in its persistence map ([`settings_map.h`](../../../include/inv/settings_map.h)),
-so they are a **settings-defaults gap** (T03/T12) should a grid standard that uses them
-be selected — not a live or computed register. The exact curve encoding is driven by
-the selected `OutputStandard` (HR 16 Language / grid-code), a T19/T26 follow-on.
+<a id="6000xp-serving-ccaa-xx12xx"></a>
 
-> **Correction (ceaa-07xx trace):** the factory's 0 for HR 92-97 is not a stored
-> default. The holding getter reads **no RAM** for any of them (`reads=[]`), so
-> they are constants on this image, and the T23 "match" is trivially 0 == 0.
-> Calling them "persisted grid-code setpoints" and a "settings-defaults gap" is
-> unsupported for the 12000XP: there is nothing to persist. The link to
-> HR 16 / an `OutputStandard` above is also unsupported. HR 16 is `Language`
-> per the Modbus PDF, and no trace ties it to these registers.
+## 6000XP
 
-## Provenance & confidence
+> Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 92 | LockInGridVForPFCurve | — | — | — | no | n/a (not served) | — |
+| HR 93 | LockOutGridVForPFCurve | — | — | — | no | n/a (not served) | — |
+| HR 94 | LockInPowerForQVCurve | — | — | — | no | n/a (not served) | — |
+| HR 95 | LockOutPowerForQVCurve | — | — | — | no | n/a (not served) | — |
+| HR 96 | DelayTimeForQVCurve | — | — | — | no | n/a (not served) | — |
+| HR 97 | DelayTimeForOverFDerate | — | — | — | no | n/a (not served) | — |
 
-### Summary (for downstream register maps)
+- **Served from:** nothing. The getter returns a constant 0 for all six without reading RAM.
+- **Shown as:** nothing. None is on the emulated segment LCD (`tools/seg6k.py`).
 
-| reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 92 | LockInGridVForPFCurve | cos φ(P) lock-in voltage | V | 0.1 | 1 | no | low | no | medium (firmware: u16 `0x20008984`, writes 0-3000; no LCD field) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 93 | LockOutGridVForPFCurve | cos φ(P) lock-out voltage | V | 0.1 | 1 | no | low | no | medium (firmware: u16 `0x20008986`, writes 0-3000; no LCD field) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 94 | LockInPowerForQVCurve | Q(V) lock-in power | % | 1 | 0 | no | low | no | medium (firmware: u16 `0x20008988`, writes 0-100; no LCD field) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 95 | LockOutPowerForQVCurve | Q(V) lock-out power | % | 1 | 0 | no | low | no | medium (firmware: u16 `0x2000898a`, writes 0-100; no LCD field) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 96 | DelayTimeForQVCurve | Q(V) time delay | main period (unit undefined) | 1 | 0 | no | low | no | medium (firmware: u16 `0x2000898c`, writes 0-65535; no LCD field) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 97 | DelayTimeForOverFDerate | over-frequency derate delay | main period (unit undefined) | 1 | 0 | no | low | no | medium (firmware: u16 `0x2000898e`, writes 0-1000; no LCD field) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+**Why these ratings (6000XP):** not served, so there is no factory field to rate.
 
-All six **read constant 0 on ceaa-07xx** (not served).
+## Evidence
 
-### Labels & descriptions
+### Labels by source
 
 | field | source | label | what it says (our words) |
 |---|---|---|---|
@@ -70,41 +111,25 @@ All six **read constant 0 on ceaa-07xx** (not served).
 | HR 97 DelayTimeForOverFDerate | Modbus PDF p.20 | `DelayTimeForOverFDerate` | delay before over-frequency load reduction, "main period", 0-1000 |
 | HR 92-97 | others | — | silent (no screen on any model; no manual, Lux or Monitor Center entry) |
 
-| field | description | vs Monitor Center |
-|---|---|---|
-| HR 92 LockInGridVForPFCurve | Lock-in grid voltage (0.1 V) of the cos φ(P) curve, by the Modbus PDF. Served only on the 18kPV (writes 0-3000, default 2415); the 12000XP serves constant 0 and the 6000XP doesn't serve it. How the 18kPV uses it is not traced. | — (silent) |
-| HR 93 LockOutGridVForPFCurve | Lock-out grid voltage (0.1 V) of the cos φ(P) curve, by the Modbus PDF. 18kPV only (writes 0-3000, default 2300); constant 0 on the 12000XP, not served on the 6000XP. | — (silent) |
-| HR 94 LockInPowerForQVCurve | Lock-in power (%) of the Q(V) curve, by the Modbus PDF. 18kPV only (writes 0-100, default 20); constant 0 on the 12000XP, not served on the 6000XP. | — (silent) |
-| HR 95 LockOutPowerForQVCurve | Lock-out power (%) of the Q(V) curve, by the Modbus PDF. 18kPV only (writes 0-100, default 5); constant 0 on the 12000XP, not served on the 6000XP. | — (silent) |
-| HR 96 DelayTimeForQVCurve | Q(V) response delay, in the Modbus PDF's undefined "main period" unit. 18kPV only (any word accepted, default 0); constant 0 on the 12000XP, not served on the 6000XP. | — (silent) |
-| HR 97 DelayTimeForOverFDerate | Delay of the over-frequency active-power derate (an active-power parameter, not reactive), in "main period" units, by the Modbus PDF. 18kPV only (writes 0-1000, default 0); constant 0 on the 12000XP, not served on the 6000XP. | — (silent) |
+| field | our description vs the Monitor Center |
+|---|---|
 
-### Per-source detail
+The Monitor Center is silent on: HR 92 LockInGridVForPFCurve, HR 93 LockOutGridVForPFCurve, HR 94 LockInPowerForQVCurve, HR 95 LockOutPowerForQVCurve, HR 96 DelayTimeForQVCurve, HR 97 DelayTimeForOverFDerate.
 
-| field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
-|---|---|---|---|---|---|
-| HR 92-93 | name / unit / range | `LockInGridVForPFCurve` 0.1 V 2300-3000; `LockOutGridVForPFCurve` 0.1 V 1500-3000 (Modbus PDF p.19) | no screen, no label string; no RAM to read | not mentioned (12000XP manual LCD §14, Monitor Center §16 pp.65-72; searched: reactive, power factor, Q(V), lock-in; only the spec sheet's PF 0.99, 12000XP manual p.4) | low (constant 0 on ceaa-07xx) |
-| HR 94-95 | name / unit / range | `LockInPowerForQVCurve` / `LockOutPowerForQVCurve`, %, 0-100 (Modbus PDF p.19-20) | — | not mentioned | low (constant 0) |
-| HR 96-97 | name / unit / range | `DelayTimeForQVCurve` 0-2000, `DelayTimeForOverFDerate` 0-1000, both in "main period" (Modbus PDF p.20) | — | not mentioned | low (constant 0) |
+### Trace evidence (12000XP)
 
-### Trace evidence
+- **Modbus end:** holding getter `sub_0801d48c` cases 92-97 read no RAM (`reads=[]`). Boot and probe both give 0
+  (`/home/user/trace/hr_ram.txt`). With no RAM there is nothing for `tools/ramxref.py` to cross-reference.
+- **Factory vs ours:** both read 0 at boot, so the group is in the "match" bucket of the
+  [T23 scoreboard](regsweep-scoreboard.md) ([`regsweep_expected.py`](../../../tests/regsweep_expected.py)). That match is only
+  0 == 0. Our firmware doesn't carry these in its persistence map ([`settings_map.h`](../../../include/inv/settings_map.h)).
+- **HMI end and render check:** none, as there is no screen.
+- **No link to a grid-standard setting is traced.** HR 16 is `Language` by the Modbus PDF.
 
-- **Modbus end:** holding getter `sub_0801d48c` cases 92-97 read no RAM. Boot and probe both 0 (`/home/user/trace/hr_ram.txt`). The write verdict is untested: these registers are not in the T24 sweep, and with no RAM there is nothing for `tools/ramxref.py` to cross-reference.
-- **HMI end:** none.
-- **Render check:** not applicable.
+### Conflicts
 
-### 18kPV
-
-> Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 92 98 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
-
-HR 92-97 are stored in the settings struct (`0x20008984`-`0x2000898e`). The factory defaults are 2415, 2300, 20, 5, 0 and 0. Writes accept the ranges in the summary and refuse anything above. No LCD variable carries them: none of the `51xx` settings VPs reads `0x20008984`-`0x2000898f` (`tools/dwin_vp_trace.py --settings`), and the Advanced page's grid-regulation block shows only the trip levels.
-
-They stay **medium** (firmware trace + Modbus PDF). The 18kPV manual has no setting for them (searched: power factor, reactive, Q(V), cos φ, lock-in, derate, delay). It only gives the reactive adjust range ±0.8 on the spec sheet (18kPV manual p.1) and describes frequency-watt in general terms (p.29).
-
-### Terminology / discrepancies
-
-- HR 97 is an over-frequency **active-power** derate delay, not a reactive-curve parameter, despite this file's grouping.
-- "Main period" is undefined in the Modbus PDF.
+- **12000XP rating:** HR 92-97 are rated low, although a register that serves a constant 0 is
+  [n/a (not served)](provenance.md#confidence-scale) by the rating scale, as on the 6000XP.
 
 ## Test coverage
 
@@ -117,20 +142,10 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   vector yet (they are off by default and grid-code-gated); add one with the grid-code
   work if a standard that drives the reactive curve is wired (hand-off).
 
-### 6000XP serving (ccaa-xx12xx)
+## History
 
-> Generated with the 6000XP columns (2026-12) from an emulated read of every register through the
-> 6000XP's own Modbus code (`tools/reg_ram_trace.py`: IR getter `sub_08035088`, HR getter `sub_0803468c`,
-> and the func-03/04 handler `sub_0803604c` for the ranges it serves itself) on `ccaa-xx12xx_comm_250806`.
-> No row here is shown on the emulated segment LCD (`tools/seg6k.py`), so each rating rests on the
-> 6000XP manual v1.7.3 and this read. The **code default** is the value an emulated boot serves with a blank config store, not
-> necessarily what a shipped unit holds. Method: [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home).
-
-| reg | field | served from (6000XP RAM) | code default | 6000XP manual |
-|---|---|---|---|---|
-| HR 92 | LockInGridVForPFCurve | not served (constant, no RAM read) | `0` | silent |
-| HR 93 | LockOutGridVForPFCurve | not served (constant, no RAM read) | `0` | silent |
-| HR 94 | LockInPowerForQVCurve | not served (constant, no RAM read) | `0` | silent |
-| HR 95 | LockOutPowerForQVCurve | not served (constant, no RAM read) | `0` | silent |
-| HR 96 | DelayTimeForQVCurve | not served (constant, no RAM read) | `0` | silent |
-| HR 97 | DelayTimeForOverFDerate | not served (constant, no RAM read) | `0` | silent |
+- **Corrected:** the field names here used to be placeholders with no units. The names, units and ranges are now the Modbus PDF's
+  (p.19-20).
+- **Corrected:** the 12000XP's 0 was described as a persisted grid-code setpoint, off by default and selected by an
+  `OutputStandard` in HR 16, and as a settings-defaults gap (T03/T12) in our firmware. The trace shows constants with nothing
+  to persist.
