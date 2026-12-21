@@ -392,6 +392,35 @@ HR 25-40, 42-53 and 59-62 now rate **n/a (unused)** on the 12000XP under the [ne
 - **DSP:** all 32 registers store both test values and move no byte. Sweep: each value written on its own fresh boot of ceaa-07xx, then DSP config blocks 0-11 built and compared over the full 64-byte frame, residue offsets included; control HR 21 bit 1 moves block 0 `0x2c` in the same run.
 - The old ratings (including the Monitor Center highs on HR 25-28 and HR 60) stay in the cells. Their meaning is still documented in the Labels & descriptions rows; on the 12000XP the field just has no effect.
 
+### 6000XP: the DSP discards the trip times (2026-12)
+
+The 6000XP does send its trip times to the DSP. The question was what the DSP does with them. The answer is nothing: its config parser has no case for the block that carries them, nor for the block carrying the trip points. So the "main period" has no unit to find on this model either.
+
+**1. Where the ARM puts them.**
+- Image: `ccaa-xx12xx_comm_250806`. Harness: `tools/dsppush6k.py` (filler `sub_08020a50`).
+- **Block 10** carries the trip times raw, BE16, at frame offsets `0x15` HR 27, `0x17` HR 32, `0x19` HR 36, `0x1b` HR 40, `0x1d` HR 31, `0x1f` HR 35, `0x21` HR 39, `0x27` HR 45, `0x29` HR 44, `0x2b` HR 49, `0x2d` HR 48. HR 31 = `0x1234` and HR 44 = `0x0abc` land byte for byte, so the ARM sends the register value unchanged.
+- **Block 8** carries HR 23 (`0x1a`), HR 24 (`0x19`), HR 28, 29, 30, 33, 34, 38, 42 and 43.
+- Every grid-protection field the sweep sees move lands in block 8 or 10 and nowhere else.
+
+**2. The DSP drops blocks 8 and 10.**
+- Image: `CCAA-xxxx12_dsp_251010_3`, decompiled with Ghidra and the C28x module ([docs/56 §5 setup](../../56-6000xp-dsp-ingest-vs-12000xp.md#ghidra-setup-used)).
+- The parser is `FUN_003ee572`, called as `FUN_003ee572(0x14)` from `FUN_003eea74`. It reads the block id from its receive buffer `0x98c0` at `+0x14`.
+- The machine code tests that id against 0, 1, 2, 3, 4, 5, 6, 7 and 9 in turn (`BF 0x3ee6a7,NEQ` at `0x3ee57c`, then `CMPB AL,#n` at `0x3ee6a7` … `0x3eea4c`). When the test for 9 fails it branches straight to the function's return (`0x3eea72`). There is no comparison with 8 or 10, so those blocks are received and ignored. The decompile agrees: it has branches for ids 0-7 and 9 only. (The `CMPB AL,#8` at `0x3ee5ed` tests a field inside block 0, not the block id.)
+- The DSP block-9 branch reads BE16 + byte + BE32, which is the exact shape of the ARM's block 9 (`00 00 02 00 00 00 00`), so the ids line up one to one.
+- No other function reads that receive buffer. The other code nearby is the transmit copy into `0x98fc` (`FUN_003f5165`) and a buffer clear (`FUN_003f515e`).
+
+**3. The ARM doesn't use the trip times itself.**
+- RAM: `0x200068c2`-`0x200068cc` (HR 32, 36, 40, 31, 35, 39) and `0x200068da`-`0x200068e2` (HR 45, 49, 44, 48), found by writing test values.
+- `tools/ramxref.py` and a scan for loads through the settings base pointer list four functions only: the defaults writer `sub_08014d28`, the block filler `sub_08020a50`, the Modbus getter `sub_0803468c` and the Modbus writer `sub_08036524`.
+- The block-8 points (HR 28-30, 33, 34, 38, 42, 43) have the same four readers.
+- **HR 23 and HR 24 are the exception.** `sub_0801f092` reads their bytes (`0x200068b1`/`b2`), so connect and reconnect time are live on the ARM even though the DSP ignores block 8.
+
+**What changes:**
+- On the 6000XP, the trip times and trip points are **sent but ignored**: the ARM packs them into blocks 8 and 10, and this DSP release discards both. As on the 12000XP, the "main period" has no behaviour to measure here, and the unit stays unproven outside the 18kPV.
+- The 6000XP ARM defaults are HR 31 500, HR 32 2000, HR 35 10, HR 36 100, HR 39 0, HR 40 8, HR 44 10, HR 45 215, HR 48/49 0. They give no hint at the unit either.
+- **Ratings are unchanged.** Part 2 of the [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12) asks that no config-block byte moves. Here bytes do move, but the DSP parser discards the blocks. Whether that receive-side proof can stand in for part 2 is an owner decision.
+- Only one 6000XP DSP release is in lxp-factory, so a later release could start parsing blocks 8 and 10.
+
 ### Never used on the 6000XP (2026-12)
 
 HR 25, 26, 37, 52 and 53 now rate **n/a (unused)** on the 6000XP. Unlike the 12000XP, the 6000XP **pushes** most of this block to the DSP (HR 27-36, 38-40, 42-45, 48, 49, trip times included; HR 46, 47, 50, 51 store only one test value). Only these five move nothing and have no reader beyond the defaults, the sanitizer and the Modbus getter/writer. Rule: [never used](provenance.md#never-used-fields-owner-decision-2026-12). Method and evidence: [provenance.md, 6000XP pass](provenance.md#never-used-fields-owner-decision-2026-12).
@@ -400,7 +429,7 @@ HR 25, 26, 37, 52 and 53 now rate **n/a (unused)** on the 6000XP. Unlike the 120
 
 - Modbus PDF wording swaps "level" and "class" for the same protection tier (p.16-17). Both mean stage 1/2/3.
 - Modbus PDF HR 27/28 describe themselves as a *voltage* range though they're the frequency (0.01 Hz) connect limits (p.15). Copy-paste in the Modbus PDF; the fw bounds (45-65 Hz) confirm frequency.
-- "Main period" is never defined in the Modbus PDF. On the 12000XP (no HMI field) the times can't be converted to seconds from this evidence, and no code there consumes them: they never reach the DSP and nothing on the ARM reads them ([trace](#12000xp-trip-times-have-no-consumer-2026-12)). A real 12000XP still holds the 50 Hz default set on a 60 Hz grid, so its values don't help either ([Real-unit capture](#real-unit-capture-12000xp)). On the 18kPV the LCD and the 18kPV manual figure show them as seconds at 0.01 s (see 18kPV); whether the 12000XP uses the same unit is not proven. The Lux manual's "grid cycles" are explained on the 18kPV: the factory presets were worked out as cycle counts and stored as 0.01 s ([trace](#18kpv-trip-time-unit-firmware-trace-2026-12)).
+- "Main period" is never defined in the Modbus PDF. On the 12000XP (no HMI field) the times can't be converted to seconds from this evidence, and no code there consumes them: they never reach the DSP and nothing on the ARM reads them ([trace](#12000xp-trip-times-have-no-consumer-2026-12)). A real 12000XP still holds the 50 Hz default set on a 60 Hz grid, so its values don't help either ([Real-unit capture](#real-unit-capture-12000xp)). On the 18kPV the LCD and the 18kPV manual figure show them as seconds at 0.01 s (see 18kPV); whether the 12000XP uses the same unit is not proven. On the 6000XP the ARM sends them to the DSP raw, but the DSP config parser discards that block, so there is nothing to measure there either ([trace](#6000xp-the-dsp-discards-the-trip-times-2026-12)). The Lux manual's "grid cycles" are explained on the 18kPV: the factory presets were worked out as cycle counts and stored as 0.01 s ([trace](#18kpv-trip-time-unit-firmware-trace-2026-12)).
 - HR 59 value 7 (`QV_Dynamic`): the Modbus PDF lists it, the 12000XP factory rejects it (the 18kPV accepts 0-7).
 - HR 46-51 boot 0 under set B is outside the writer's window (4501-5999 / 5001-6499). Most likely 0 means "level unused", but that's not proven.
 

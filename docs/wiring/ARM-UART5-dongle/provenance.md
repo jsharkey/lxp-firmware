@@ -287,7 +287,7 @@ A served field, or a bit or bit-field of a served word, rates **n/a (unused)** o
   - Fields the LCD shows, by part 3: HR 12-14, 20, 147, 176, 178, 227, 228.
   - Fields with a real consumer, e.g. HR 180, which the AFCI check `sub_080255f8` compares.
   - HR 120 bit 0: the packer `sub_0801e80a` copies its whole low byte.
-- **Follow-up:** unlike the 12000XP, the 6000XP pushes its grid trip times (HR 31/32, 35/36, 39/40, 44/45, 48/49) to the DSP, so the "main period" unit can be traced in the 6000XP DSP image (`CCAA-xxxx12`).
+- **Follow-up:** unlike the 12000XP, the 6000XP pushes its grid trip times (HR 31/32, 35/36, 39/40, 44/45, 48/49) to the DSP, so the "main period" unit can be traced in the 6000XP DSP image (`CCAA-xxxx12`). **Done (2026-12):** the DSP parser has no case for blocks 8 or 10, so it discards the trip times and trip points ([trace](HR025_062-grid-protection.md#6000xp-the-dsp-discards-the-trip-times-2026-12)). Ratings unchanged until the owner decides whether receive-side proof can meet part 2.
   - HR 226 bit 15: its second byte `0x20006bdf` isn't traced.
 
 - Another model's use, or non-use, of the same register is never evidence.
