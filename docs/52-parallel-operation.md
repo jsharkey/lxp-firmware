@@ -526,4 +526,4 @@ after 24 records, even when the next address is contiguous. The `docs/07` recipe
 `outlandnish/ghidra-tms320c28x` module, Ghidra 12.1.2 (direct release-asset URL;
 the GitHub release page and API were refused here). Function names above
 (`FUN_000xxxxx`) are Ghidra's for this image. They are **not** the xx07 names used
-in older DSP docs.
+in older DSP docs. A working download and the 6000XP DSP's hex layout are in docs/56 §5.

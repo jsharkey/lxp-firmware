@@ -111,8 +111,8 @@ IR 19 (PF, low) is not in the table: its RAM (6k `0x20006b02`) is written outsid
 
 | what | 12000XP | 6000XP | note |
 |---|---|---|---|
-| **IR 65 / IR 66** (radiator temps) | IR 65 ← tag 0 `+0x20`, IR 66 ← `+0x22` | IR 65 ← `+0x22`, IR 66 ← `+0x20` | **swapped** relative to the wire. The bank offsets match (`+0x1e` → IR 65, `+0x1c` → IR 66 on both), but the two parsers store the two frame words into them the other way round. Which DSP sensor is at which frame offset depends on each DSP image (`CEAA-xx09` vs `CCAA-xxxx12`), not checked. |
-| **IR 105** | no writer; constant 0 live ([IR081_106](wiring/ARM-UART5-dongle/IR081_106-BMS.md)) | tag 1 `+0x17` → `0x20006a82` | **live on the 6000XP**: a DSP word, served ÷10 in the Modbus PDF's `BMS_FW_UPD_STATE` slot. Meaning not traced. |
+| **IR 65 / IR 66** (radiator temps) | IR 65 ← tag 0 `+0x20`, IR 66 ← `+0x22` | IR 65 ← `+0x22`, IR 66 ← `+0x20` | **swapped** relative to the wire. The bank offsets match (`+0x1e` → IR 65, `+0x1c` → IR 66 on both), but the two parsers store the two frame words into them the other way round. The DSPs swap them too: on both units IR 65 ends up as the channel owning over-temperature bits 0/2/4 (§5). Which physical sensor that is, is not proven. |
+| **IR 105** | no writer; constant 0 live ([IR081_106](wiring/ARM-UART5-dongle/IR081_106-BMS.md)) | tag 1 `+0x17` → `0x20006a82` | **live on the 6000XP**: a DSP word, served ÷10 in the Modbus PDF's `BMS_FW_UPD_STATE` slot. The 12000XP DSP sends constant 0 there; the 6000XP DSP sends a second battery-side voltage beside IR 107's (§5, meaning inferred). |
 | **IR 1/2 (PV voltage)** | tag 13 `+0x15/+0x17` → `0x2000cea8/aa` | tag 13 not decoded; IR 1/2/3 from `0x20006e16/18/2c` | the 6000XP's PV block `0x20006e0c` is parsed by `sub_080272f8` from the **USART1** frame `0x20004e58` (the 6000XP-only link of [IR064_067](wiring/ARM-UART5-dongle/IR064_067-temperatures.md#6000xp), probably the MPPT, inferred). The same block holds IR 64/67. |
 | tag 14 | `+0x15/+0x19` BE32 → `0x2000cee8/ec` | not decoded | no IR reads them |
 | IR 94 | u16 bank `+0xc4` ← header `+0x0f` BE16 | u32 at `0x20006b1c` ← header `+0x10`, `+0x0f` as bytes | width differs; meaning open on both |
@@ -199,15 +199,116 @@ running mode in the frame header and random fields (mostly small). What they sho
 whole path for the inputs tried. They don't prove equality for every possible input, so a register
 whose runs never vary is left alone.
 
+## 5. The DSP side: both DSPs build the frame with the same code
+
+Ghidra (12.1.2 + the `outlandnish/ghidra-tms320c28x` module, setup below) on both DSP images:
+`CEAA-xx09_vE_260113` (12000XP) and `CCAA-xxxx12_dsp_251010_3` (6000XP).
+
+**The 6000XP DSP is a different, smaller chip.** Its flash sits at word `0x3E8000`-`0x3F7FFF` with the
+reset branch at `0x3F7FF6` (F2803x-class C28x; the 12000XP's is the F28377D at `0x80000`). It sends
+the frame on its **SCI-A** (`0x7050` block), where the 12000XP's DSP uses SCI-B. The code that builds
+the frame is nonetheless the same, routine for routine:
+
+| step | 12000XP DSP (`CEAA-xx09`) | 6000XP DSP (`CCAA-xxxx12`) |
+|---|---|---|
+| frame header (`0x49`, type 1, mode `+4`, fault BE32 `+5`, warn BE32 `+9`, …) | `FUN_000968b3` | `FUN_003ef3b4` |
+| tag records from `+0x14` | `FUN_00092110` | `FUN_003eeab6` |
+| two-thermistor averager (tag 0 `+0x20`/`+0x22`) | `FUN_0009cd3f` | `FUN_003f12d0` |
+| over-temperature alarm bits | `FUN_00098199` | `FUN_003ede02` |
+
+Differences in the header: the declared length byte (`+3`) is `0x36` vs `0x2c`; `+0x0d/+0x0e` is
+one byte plus 0 on the 12000XP and a BE16 on the 6000XP; the status word at `+0x11/+0x12`
+collects one more bit on the 6000XP. The rest matches.
+
+**Tag records.** `tools/dsp_tagdiff.py` lines up the two builders field by field. **Tags 0-12 have
+the same fields at the same offsets, built the same way** (BE16 of one DSP variable, BE32 of one, a
+constant, or the same small expression), with these exceptions:
+
+| tag | offset | 12000XP | 6000XP | meaning |
+|---|---|---|---|---|
+| 0 | `+0x15…+0x19`, `+0x1e` | `"CEAA"`, `9`, `3` | `"CCAA"`, `0x12`, `8` | firmware ID and version (`xx09` / `xxxx12`); a check that the images are what their names say |
+| 1 | `+0x17` BE16 | constant 0 | a live variable | **IR 105**, below |
+| 1, 2 | `+0x29…+0x2c` | two BE16 / two bytes | one BE32 | the unserved tail fields of §2's table (the ARMs decode them to match) |
+| 4 | `+0x23` | low half of a 32-bit variable | a 16-bit variable | same wire shape |
+| 4 | `+0x2d/+0x2e` | the adopt bits' high half | absent | the 6000XP has no tag 15 for the ARM to pair it with (docs/52 §5) |
+| 5 | `+0x1b`, `+0x20…` | as docs/52 | one field fewer, one more loop word | no IR reads them |
+| 13, 14, 15 | | full records | tag 13 short and different, tags 14/15 absent | the 6000XP's ARM decodes none of them (its PV comes over USART1, §2) |
+
+So the frame fields behind every IR in §2's table come from DSP code of the same form on both
+units. That is the DSP-side half of "fed the same way": the ARM decodes the same offsets (§2), and
+the DSPs fill those offsets the same way.
+
+### IR 65/66: the ARM swap restores the same sensor role
+
+Both DSPs average two thermistor channels over 8 samples in one routine. The first channel goes to
+tag 0 `+0x20` and the second to `+0x22`, on both units. The over-temperature routine then gives
+each channel its own alarm bits. On the 12000XP, the `+0x20` channel owns bits 0/2/4 and the
+`+0x22` channel bits 1/3/5. **On the 6000XP it is the other way round: `+0x22` owns bits 0/2/4.**
+The 6000XP's ARM swaps the two words (§2), so on both units **IR 65 is the channel with bits
+0/2/4 and IR 66 the one with bits 1/3/5**. The ARM swap undoes the DSP's.
+
+What this does not settle: which physical sensor each channel is.
+- The two chips read different ADC channels.
+- The two alarm-bit pairs are merged before they leave the DSP (bits 2|3 into one flag,
+  bits 0/1/4/5 into another), so nothing downstream tells them apart.
+- The thresholds differ. On the 12000XP the bits-0/2/4 channel trips at 75/81 °C (bits-1/3/5 at
+  95/105 °C). On the 6000XP both channels trip at 87/95 °C. Only the 6000XP's bits-0/2/4 channel
+  also drives a power derating from 56 °C.
+
+The evidence is consistent with IR 65/66 naming the same sensor role on both units, but it can't
+prove that. Rule A doesn't apply as written: the two ARM paths differ, so the rows stay as they are.
+The decision is listed below.
+
+### IR 105: a second battery-voltage reading (6000XP only)
+
+On the 12000XP the DSP sends constant 0 at tag 1 `+0x17`. That is why IR 105 reads 0 there,
+although its ARM has no writer for it. The 6000XP DSP sends a live variable there. It is built the
+same way as IR 107's source (tag 1 `+0x15`, `Vbat_Inv`): a rounded average of one ADC accumulator,
+in the same 0.01 V units, which IR 105 serves ÷10, the same as IR 107.
+
+The 6000XP DSP uses the two together:
+- One check compares them. When they differ by 2.00 V or more, it
+  holds off a step that it otherwise takes after 10 agreeing passes. That step calls a routine
+  with argument 1 and sets a status bit. The step is inferred to be closing a relay.
+- When the low two bits of one setting the DSP receives are 1, the DSP overwrites IR 107's value with
+  IR 105's.
+
+**Inferred meaning:** the battery voltage on the other side of a battery relay or contactor,
+checked against `Vbat_Inv` before the relay closes. This rests on the code alone. Neither the LCD
+nor the manual names it, so the 6000XP row stays low.
+
+### Ghidra setup used
+
+```bash
+python3 tools/dsp_hex2bin.py CEAA-xx09_vE_260113.hex xx09.bin
+python3 tools/dsp_hex2bin.py CCAA-xxxx12_dsp_251010_3.hex xx12.bin --byte-addressed --base 0x3e8000
+```
+
+- **Ghidra:** release asset `ghidra_12.1.2_PUBLIC_20260605.zip`
+  (`github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.1.2_build/…`). The release
+  page and API are refused here; the date in the file name was found by probing.
+- **C28x module:** git clone, `support/sleigh` on both `.slaspec` files, and
+  `gradle -PGHIDRA_INSTALL_DIR=… buildExtension` for the analyzers (copy the jar into
+  `Processors/TMS320C28x/lib`).
+- **Import:** `analyzeHeadless … -loader BinaryLoader -loader-baseAddr 0x80000` (12000XP) or
+  `0x3e8000` (6000XP). The base is in words. Use `-processor TMS320C28x:LE:32:default`, preScripts
+  `SetupF28377D.java CPU1` (12000XP) or `tools/ghidra/SetupF2803x.java` (6000XP), then
+  `SeedFunctions.java`.
+- **Decompile:** `tools/ghidra/DecAll.java` with `DEC_OUT=…` set (keep the output outside the repo),
+  then `python3 tools/dsp_tagdiff.py all12.c FUN_00092110 all6.c FUN_003eeab6`.
+- **Function names** are Ghidra's for these imports. The 12000XP names match docs/52's.
+
 ## Open (hand-off)
 
-1. **6000XP DSP side.** Confirm that `CCAA-xxxx12_dsp_251010_3` builds the `0x49` frame with the
-   same tag layout (as docs/52 §8 did for `CEAA-xx09`: `FUN_000968b3` + `FUN_00092110` →
-   `FUN_0009d051`). Needs the Ghidra C28x setup of docs/52's appendix. This would settle the IR 65/66
-   swap too, and what IR 105 carries.
-2. **End-to-end 6000XP wire test.** Port `test_usart2_frame_reaches_modbus` to the 6000XP addresses
+1. ~~**6000XP DSP side.**~~ Done in §5: the builders match, IR 105 is traced (inferred meaning),
+   and the IR 65/66 role is consistent but not proven.
+2. **IR 65/66 rating (owner decision).** §5 shows that on both units IR 65 is the
+   bits-0/2/4 thermistor channel and IR 66 the bits-1/3/5 one: the ARM swap undoes a DSP swap. Rule A
+   requires the ARMs to feed the IR "the same exact way", and they don't (they read opposite frame
+   offsets). Should a role match proven across DSP+ARM count as kind 1?
+3. **End-to-end 6000XP wire test.** Port `test_usart2_frame_reaches_modbus` to the 6000XP addresses
    above (feed a CRC'd frame on USART2, read IR 12/15/18/20 back).
-3. **USART1 peer** (6000XP PV, IR 1-3/64/67): which CPU sends frame `0x20004e58`.
+4. **USART1 peer** (6000XP PV, IR 1-3/64/67): which CPU sends frame `0x20004e58`.
 
 ## Test coverage
 

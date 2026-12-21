@@ -118,7 +118,9 @@ same tag/offset layout as the 12000XP's `sub_08025ab8` for every served field ex
 (the two temperature words are stored the other way round) and IR 105 (6000XP only). Tags 13/14
 (PV) aren't decoded: the 6000XP's PV comes over its USART1 instead. Full tables, method and
 open items: [docs/56](../56-6000xp-dsp-ingest-vs-12000xp.md) (`tools/tag49_map.py`). Static for
-the ISR→distributor links, dynamic for the parser; the 6000XP DSP's own frame builder is not checked.
+the ISR→distributor links, dynamic for the parser. The DSP side is checked too (docs/56 §5, Ghidra):
+the 6000XP's DSP is an F2803x-class part that sends this frame on its SCI-A, built by code of the
+same form as the 12000XP DSP's, with tags 0-12 field for field alike.
 
 ## Factory RX buffer (ceaa-07xx)
 

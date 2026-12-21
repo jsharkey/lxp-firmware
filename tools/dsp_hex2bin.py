@@ -21,13 +21,18 @@ filled with 0xFFFF, written little-endian (what Ghidra's BinaryLoader expects
 for TMS320C28x:LE:32). The image stays private: write it outside the repo or
 under reference/ (gitignored).
 
-Usage: python3 tools/dsp_hex2bin.py IN.hex OUT.bin [--base 0x80000]
+The 6000XP DSP image (CCAA-xxxx12_dsp_251010_3.hex, an F2803x-class part with
+flash at word 0x3E8000) uses a simpler layout: the record address is a byte
+address (= word x 2, ELA records 0x007D/0x007E), words still high byte first.
+Convert it with  --byte-addressed --base 0x3e8000  (docs/56 section 5).
+
+Usage: python3 tools/dsp_hex2bin.py IN.hex OUT.bin [--base 0x80000] [--byte-addressed]
 """
 import argparse
 import struct
 
 
-def convert(path, base=0x80000):
+def convert(path, base=0x80000, byte_addressed=False):
     mem = {}
     ela = 0
     run_start = None
@@ -49,6 +54,10 @@ def convert(path, base=0x80000):
             if rtype != 0:
                 continue
             full = (ela << 16) | addr
+            if byte_addressed:
+                for i in range(0, n - 1, 2):
+                    mem[(full + i) // 2] = (data[i] << 8) | data[i + 1]
+                continue
             if run_start is None or full != last + 0x20 or count == 24:
                 run_start, count = full, 0
             word = run_start + (full - run_start) // 2
@@ -66,8 +75,10 @@ def main():
     ap.add_argument("hex")
     ap.add_argument("out")
     ap.add_argument("--base", type=lambda s: int(s, 0), default=0x80000)
+    ap.add_argument("--byte-addressed", action="store_true",
+                    help="record addresses are byte addresses (6000XP CCAA layout)")
     a = ap.parse_args()
-    words, filled = convert(a.hex, a.base)
+    words, filled = convert(a.hex, a.base, a.byte_addressed)
     with open(a.out, "wb") as fh:
         fh.write(struct.pack("<%dH" % len(words), *words))
     print("words 0x%x..0x%x, %d filled" % (a.base, a.base + len(words), filled))
