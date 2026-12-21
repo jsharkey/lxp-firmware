@@ -10,7 +10,10 @@ writes only stdout.
   python3 tools/parity6k.py classify [N]   # DSP frames -> state classifier
   python3 tools/parity6k.py power [N]      #  ... -> classifier -> power calculation
   python3 tools/parity6k.py energy [N]     #  ... -> power -> energy integrator
+  python3 tools/parity6k.py energy [N] --settings export   # same, with feed-in settings on
+  python3 tools/parity6k.py energy [N] --settings accouple # same, with AC Couple engaged
   python3 tools/parity6k.py can [N]        # BMS CAN frames -> each image's CAN1 RX path
+  python3 tools/parity6k.py can [N] --limits  # ... + the charge/discharge-current ramp (IR 81/82)
   python3 tools/parity6k.py legs PCAP...   # rule B: line vs per-leg sums in a real capture
 
 How each run works:
@@ -27,6 +30,35 @@ How each run works:
     queue the same random frames for each BMS ID, let each image's CAN1_RX0 ISR
     and consumer task run, and compare the RAM each register is served from
     (the getter transforms are the same on both, tools/reg_ram_trace.py).
+  * --settings NAME (classify/power/energy): before every run, write the same
+    settings into both images' own settings block (and, for accouple, the
+    controller's engaged flag), so branches the default runs never take are
+    exercised. Values are read back through each image's HR getter at start.
+      export    HR 21 b15 FeedInGridEn + HR 110 b10 hybrid mode + HR 103 = 100 %:
+                the power calculation's export branch (12k 0x08019804, 6k
+                0x08012798) then serves the surplus as IR 26, which the
+                integrator turns into IR 36/56. With none of them set IR 26 is
+                never written, which is why it read 0 in every earlier run.
+      accouple  HR 179 b11 ACCoupleEn + the AC-couple controller's "engaged"
+                flag bit 6 (12k 0x2000d9c8, 6k 0x200072cc; the controller itself
+                is not run): sets IR 77 bit 2, and the power calculation then
+                filters the Smart Load port power (DSP tag 3 +0x2b BE32) into
+                IR 153 (and IR 233/234).
+    The byte distribution is widened to full-range bytes for these runs, so
+    signed s32 fields take both signs and powers cross the 100 W export floor.
+  * can --limits: as can, but 0x351 carries realistic limits (charge V 48.0-60.0 V,
+    charge/discharge current 0-200.0 A, discharge V 40.0-48.0 V) and, after the
+    frames, each image's own code runs the steps the plain run leaves out, which
+    gate the IR 81/82 ramp (sub_08033c10 / sub_080194f4):
+      - DSP frames (tags 0-12, running mode 0x10) through the distributor, which
+        set the "tag-1 record fresh" bit (12k 0x2000da3c bit 2);
+      - the BMS aggregator (fn_FreedWON 0x080359dc / sub_0801b390) 200 times: its
+        BMS-online bit (12k 0x2000d7c3 bit 0) is set only after 150 passes;
+      - the ramp until IR 81 and IR 82 hold still (+-2 per pass toward the
+        aggregator's targets, at most 6000 passes).
+    The ramp's starting point depends on how often the RTOS ran it during the
+    settle, which differs by image, so mid-ramp values are not compared; the
+    settled ones are.
   * A register passes only if it agrees on every run AND varies (non-zero or
     more than one value); agreement on constants proves nothing.
 
@@ -40,6 +72,10 @@ Addresses (all per image, nothing transfers; docs/56 §1):
   energy integrator      sub_080365b0        sub_0801c158   (holds 0x36EE81)
   energy struct          0x2000c95c          0x200064ac
   IR getter              sub_0801deec        sub_08035088
+  BMS aggregator         sub_080359dc        sub_0801b390
+  IR 81/82 ramp          sub_08033c10        sub_080194f4
+  HR getter              sub_0801d48c        sub_0803468c
+  settings block         0x2000c85c          0x200063ac
 """
 import os
 import random
@@ -53,10 +89,12 @@ sys.path.insert(0, os.path.join(ROOT, "tests"))
 
 CFG = {
     "12k": dict(img="reference/ceaa-07xx_vE_260214.bin", fbuf=0x2000af60, ctr=0x2000da3e,
-                dist=0x0802677a, get=0x0801deec, energy=0x2000c95c,
+                dist=0x0802677a, get=0x0801deec, energy=0x2000c95c, hrget=0x0801d48c,
+                settings=0x2000c85c, acflag=0x2000d9c8, bmsagg=0x080359dc, ramp=0x08033c10,
                 fn=dict(classify=0x0801a678, power=0x08018d44, energy=0x080365b0)),
     "6k": dict(img="reference/ccaa-xx12xx_comm_250806.bin", fbuf=0x20004af0, ctr=0x20007342,
-               dist=0x0802098a, get=0x08035088, energy=0x200064ac,
+               dist=0x0802098a, get=0x08035088, energy=0x200064ac, hrget=0x0803468c,
+               settings=0x200063ac, acflag=0x200072cc, bmsagg=0x0801b390, ramp=0x080194f4,
                fn=dict(classify=0x08013674, power=0x08011dd8, energy=0x0801c158)),
 }
 MODES = (0x04, 0x10, 0x20, 0x40, 0x14, 0x0c, 0x11)       # running states (IR000-State)
@@ -73,6 +111,15 @@ REGS = {
             101, 102, 103, 104, 106],
 }
 CAN_IDS = (0x351, 0x355, 0x356, 0x359, 0x35a, 0x35c)
+# --settings: (settings-block offset, width, OR mask) writes, then the HR reads
+# that must show them, then extra registers to compare.
+SETTINGS = {
+    "export": dict(writes=[(0x13, 4, 0x04008000), (0x9c, 2, None, 1000)],
+                   expect={21: 0x8000, 110: 0x0400, 103: 100}, acflag=False,
+                   regs=[26, 27, 77, 170]),
+    "accouple": dict(writes=[(0x23, 4, 1 << 11)], expect={179: 0x0800}, acflag=True,
+                     regs=[26, 77, 153, 170, 232, 233, 234]),
+}
 PIPE = {"classify": ["classify"], "power": ["classify", "power"],
         "energy": ["classify", "power", "energy"]}
 
@@ -124,6 +171,29 @@ def frames(seed, mode, classify=False):
     return out
 
 
+def apply_settings(k, sim, name):
+    """Write one --settings scenario into image k's settings block (every run)."""
+    c, sc = CFG[k], SETTINGS[name]
+    for w in sc["writes"]:
+        off, width, mask = w[0], w[1], w[2]
+        a = c["settings"] + off
+        cur = int.from_bytes(sim.uc.mem_read(a, width), "little")
+        val = (cur | mask) if mask is not None else w[3]
+        sim.uc.mem_write(a, val.to_bytes(width, "little"))
+    if sc["acflag"]:
+        b = sim.uc.mem_read(c["acflag"], 1)[0] | 0x40
+        sim.uc.mem_write(c["acflag"], bytes([b]))
+
+
+def check_settings(k, sim, name):
+    got = {r: sim.call(CFG[k]["hrget"], (r,)) & 0xFFFF for r in SETTINGS[name]["expect"]}
+    for r, want in SETTINGS[name]["expect"].items():
+        if got[r] & want != want:
+            sys.exit("%s: HR %d reads 0x%04x after --settings %s, expected bits 0x%04x"
+                     % (k, r, got[r], name, want))
+    return got
+
+
 def dsp_run(k, sim, frs, fns, regs, iters=3):
     c = CFG[k]
     for f in frs:
@@ -154,9 +224,19 @@ def report(regs, runs, extra=()):
         print("| %s | %d/%d | %d | %s | %s |" % (r, ag, len(h), moved, verdict, bad or ""))
 
 
-def cmd_dsp(which, n):
-    regs = REGS[which]
+def cmd_dsp(which, n, settings=None):
+    global rnd_bytes
+    regs = list(REGS[which])
     sims = {k: boot(k)[0] for k in CFG}
+    if settings:
+        regs += [r for r in SETTINGS[settings]["regs"] if r not in regs]
+        rnd_bytes = lambda R, n: bytearray(R.randrange(256) for _ in range(n))  # noqa: E731
+        for k, sim in sims.items():
+            apply_settings(k, sim, settings)
+            got = check_settings(k, sim, settings)
+            print("%s --settings %s: %s" % (k, settings,
+                  ", ".join("HR %d = 0x%04x" % kv for kv in sorted(got.items()))))
+        print()
     runs = {r: [] for r in regs}
     subs = {"sub+0x%x" % o: [] for o in SUB} if which == "energy" else {}
     floor = QUANTUM - 200000
@@ -165,6 +245,8 @@ def cmd_dsp(which, n):
                      classify=(which == "classify"))
         out, sub = {}, {}
         for k, sim in sims.items():
+            if settings:
+                apply_settings(k, sim, settings)
             if subs:
                 for o in SUB:
                     sim.uc.mem_write(CFG[k]["energy"] + o, struct.pack("<I", floor))
@@ -195,7 +277,74 @@ def served_ram(k, regs):
     return m
 
 
-def cmd_can(n):
+def limits_frame(R):
+    return struct.pack("<HHHH", R.randrange(480, 601), R.randrange(0, 2001),
+                       R.randrange(0, 2001), R.randrange(400, 481))
+
+
+class _Paused:
+    """Run direct calls inside a sim whose RTOS is running, then resume it as it was.
+
+    ArmSim.call() resets SP to its STACK_TOP and leaves PC at its stop address, so
+    the scheduler would resume from a broken context. Save the core registers and
+    the stack area call() uses, and put both back afterwards."""
+    SAVE = 0x2000
+
+    def __init__(self, sim):
+        self.sim = sim
+
+    def __enter__(self):
+        import arm_sim
+        from unicorn import arm_const as A
+        uc = self.sim.uc
+        self.top = arm_sim.STACK_TOP
+        self.names = ["R%d" % i for i in range(13)] + ["LR", "PC", "XPSR", "PRIMASK",
+                                                       "BASEPRI", "FAULTMASK"]
+        self.ctl = uc.reg_read(A.UC_ARM_REG_CONTROL)
+        self.sp = (uc.reg_read(A.UC_ARM_REG_MSP), uc.reg_read(A.UC_ARM_REG_PSP))
+        self.regs = {n: uc.reg_read(getattr(A, "UC_ARM_REG_" + n)) for n in self.names}
+        self.stack = bytes(uc.mem_read(self.top - self.SAVE, self.SAVE))
+        uc.reg_write(A.UC_ARM_REG_CONTROL, 0)        # calls run on MSP, privileged
+        return self
+
+    def __exit__(self, *exc):
+        from unicorn import arm_const as A
+        uc = self.sim.uc
+        uc.mem_write(self.top - self.SAVE, self.stack)
+        uc.reg_write(A.UC_ARM_REG_CONTROL, 0)
+        uc.reg_write(A.UC_ARM_REG_MSP, self.sp[0])
+        uc.reg_write(A.UC_ARM_REG_PSP, self.sp[1])
+        uc.reg_write(A.UC_ARM_REG_CONTROL, self.ctl)
+        for n, v in self.regs.items():
+            uc.reg_write(getattr(A, "UC_ARM_REG_" + n), v)
+        return False
+
+
+def settle_limits(k, sim, seed):
+    """can --limits: the gating steps, then the IR 81/82 ramp until it holds still."""
+    with _Paused(sim):
+        _settle_limits(k, sim, seed)
+
+
+def _settle_limits(k, sim, seed):
+    c = CFG[k]
+    for f in frames(seed, 0x10):
+        sim.uc.mem_write(c["fbuf"], f)
+        sim.uc.mem_write(c["ctr"], b"\x54\x00")
+        sim.call(c["dist"], ())
+    for _ in range(200):
+        sim.call(c["bmsagg"], ())
+    last, still = None, 0
+    for _ in range(6000):
+        sim.call(c["ramp"], ())
+        cur = tuple(sim.call(c["get"], (r,)) & 0xFFFF for r in (81, 82))
+        still = still + 1 if cur == last else 0
+        last = cur
+        if still >= 5:
+            break
+
+
+def cmd_can(n, limits=False):
     regs = REGS["can"]
     ram = {k: served_ram(k, regs) for k in CFG}
     sims = {k: boot(k, rtos=True) for k in CFG}
@@ -203,11 +352,15 @@ def cmd_can(n):
     for i in range(n):
         R = random.Random(900 + i)
         pay = [(cid, bytes(rnd_bytes(R, 8))) for cid in CAN_IDS]
+        if limits:
+            pay = [(cid, limits_frame(R) if cid == 0x351 else d) for cid, d in pay]
         out = {}
         for k, (sim, bat) in sims.items():
             for cid, d in pay:
                 bat.send(cid, d)
                 bat.settle(insn=6_000_000)
+            if limits:
+                settle_limits(k, sim, 900 + i)
             out[k] = {r: tuple(int.from_bytes(sim.uc.mem_read(a, w), "little") for a, w in ram[k][r])
                       for r in regs}
         for r in regs:
@@ -252,9 +405,18 @@ def main():
     if which == "legs":
         cmd_legs(sys.argv[2:])
     elif which == "can":
-        cmd_can(int(sys.argv[2]) if len(sys.argv) > 2 else 8)
+        args = [a for a in sys.argv[2:] if a != "--limits"]
+        cmd_can(int(args[0]) if args else 8, limits="--limits" in sys.argv)
     else:
-        cmd_dsp(which, int(sys.argv[2]) if len(sys.argv) > 2 else 70)
+        args = sys.argv[2:]
+        settings = None
+        if "--settings" in args:
+            i = args.index("--settings")
+            settings = args[i + 1]
+            if settings not in SETTINGS:
+                sys.exit("--settings: one of " + ", ".join(SETTINGS))
+            del args[i:i + 2]
+        cmd_dsp(which, int(args[0]) if args else 70, settings)
 
 
 if __name__ == "__main__":

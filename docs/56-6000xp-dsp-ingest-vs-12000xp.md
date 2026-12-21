@@ -155,7 +155,7 @@ captures). The kind-1 rows are from §2 (`tools/tag49_map.py`). **Same** means e
 varying across runs. **Not exercised** means constant on both (usually 0), which is never lifted.
 **Differs** means at least one run disagreed, so the register is not fed the same way.
 
-### Lifted (54 rows: 52, then IR 65/66 after §5)
+### Lifted (57 rows: 52, then IR 65/66 after §5, then IR 26, 36, 56/57 in §4.1)
 
 | kind | registers | 6000XP rating now |
 |---|---|---|
@@ -172,6 +172,7 @@ varying across runs. **Not exercised** means constant on both (usually 0), which
 | 2 | IR 99, 100 | high |
 | 2 | IR 87, 96 | medium |
 | 4, DSP field swapped on both sides (§5; added later) | IR 65, 66 | very high (were medium) |
+| 3, power calculation + energy integrator with `--settings export` (70 runs each; added later, §4.1) | IR 26 (was high, LCD traced), 36, 56/57 | very high |
 
 **Rule B** also holds for IR 12 and IR 20, which are now `6000XP traced: yes (per-leg rule: …)`. In
 24 real-unit polls, IR 193 + IR 194 − IR 12 is −6 to +10 counts (≤ 0.42%), and IR 127 + IR 128 − IR 20
@@ -188,11 +189,57 @@ is −1 to +11 (≤ 0.46%). Their legs are LCD-traced on the 6000XP (`Grid1/Grid
 | IR 27 (to user), IR 212, IR 37/58 (energy to user), sub-accumulator `+0xb6` | differ | the grid-import path isn't computed the same way. Its input is not traced |
 | IR 95 (battery status) | differs, 11/12 | 12k `17`, 6k `16` once |
 | IR 77 bits 1, 2, 4 | not exercised | only bit 0 changed in 300 runs |
-| IR 19, 26, 36/56, 153, 232, 233/234 | not exercised | always 0 on both: PF, export, AC couple, smart load need inputs or settings these runs don't set |
-| IR 81, 82, 84-86, 88, 89 | not exercised | constant on both; the other `0x351` fields (charge/discharge current, discharge V) aren't consumed in this harness, as docs/wiring/ARM-CAN1-BMS notes |
+| IR 19, 232 | not exercised | always 0 on both: PF and smart load need inputs or settings these runs don't set (IR 26, 36/56 are now lifted with `--settings export`, §4.1) |
+| IR 153, 233/234 (AC couple) | differs, 0/70 with `--settings accouple` | the two ARMs take opposite signs of the same frame field (tag 3 `+0x2b`), §4.1 |
+| IR 81, 82 | differs with `can --limits` (6/12, 7/12) | now exercised on both, see §4.2; cause of the mismatches not isolated |
+| IR 84-86, 88, 89 | not exercised | constant on both, also with `--limits`. IR 84 doesn't follow the `0x351` discharge-voltage field on either image (12000XP: from BMS-record `0x2000c534`, feed not traced). IR 88/89 are served from a separate copy (12k `0x2000d712/d714`, 6k `0x2000704a/4c`) that the harness never refreshes |
 | IR 13 / 121 by rule B | no data | the real unit has no generator; rule A still lifts both |
 | IR 582 | differs | 12k tag 5 word, 6k a byte from elsewhere |
 | IR 140-152 (AFCI), IR 71, IR 5000+ | not tested | the AFCI and per-pack paths aren't driven by these harnesses |
+
+### 4.1 Runs with settings on (`--settings`, added 2026-12)
+
+The default runs leave every setting at its emulated boot value, so branches gated on a setting were
+never taken. `tools/parity6k.py power|energy N --settings NAME` writes the same settings into both
+images' own settings block before every run (12k `0x2000c85c`, 6k `0x200063ac`; checked by reading
+the HRs back through each image's HR getter) and widens the random bytes to full range, so signed
+fields take both signs.
+
+**`export`** sets HR 21 bit 15 (FeedInGridEn), HR 110 bit 10 (hybrid mode) and HR 103 = 100 %. These
+gate the power calculation's export branch (12k `0x08019804`, 6k `0x08012798`, the same code with the
+same settings offsets), the only writer of the IR 26 slot. Result over 70 runs: **IR 26** same in
+70/70, non-zero in 13 (power run); **IR 36** and **IR 56** same in 70/70, non-zero in 57, with every
+sub-accumulator residual equal (energy run). IR 16, 17, 24, 27, 77, 170 and the other energy counters
+also agree in these runs, but IR 27, 37 and 58 already failed the default runs, and one mismatch
+disqualifies a register, so they stay as they are. **Lifted:** IR 26, 36, 56/57.
+
+**`accouple`** sets HR 179 bit 11 (ACCoupleEn) and the AC-couple controller's engaged flag (bit 6 of
+12k `0x2000d9c8` / 6k `0x200072cc`; the controller itself isn't run). IR 77 bit 2 then sets on both,
+but **IR 153, 233 and 234 differ in every run**, and IR 26, 36, 56 and 170, which take the AC-couple
+power into their balance, differ in some. Both ARMs store DSP tag 3 `+0x2b` (BE32) in their bank (12k
+`+0x88`, 6k `+0x78`). The 12000XP filters it into IR 153 when it is **negative**, negated (`× −1.0`,
+`0x08018db2`); the 6000XP when it is **positive**, as is (`0x08011e40`). Whether the 6000XP DSP sends
+this field with the opposite sign, so the same physical inflow reaches IR 153 on both, isn't checked:
+the DSPs aren't emulated and §5 didn't compare that field. **Not lifted.** Detail:
+[IR153_235](wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#the-6000xp-reads-the-smart-load-port-power-with-the-opposite-sign-2026-12).
+
+### 4.2 The IR 81/82 current-limit ramp (`can --limits`, added 2026-12)
+
+In the plain `can` runs IR 81/82 read 0 on both images. They're served from a ramped copy (12k
+`0x2000d7bc/be`, written only by `sub_08033c10`; 6k `sub_080194f4`) that moves ±2 per pass toward
+the targets the BMS aggregator copies from `0x351` (12k `0x2000d7b8/ba`). In lithium mode the ramp
+runs only if the DSP's tag-1 record is fresh (12k `0x2000da3c` bit 2) and the aggregator has set its
+BMS-online bit (12k `0x2000d7c3` bit 0, set after **150 aggregator passes**). The plain harness
+gives neither. `can --limits` sends realistic `0x351` values, then (with the RTOS context saved and
+put back) pushes DSP frames through the distributor, runs the aggregator 200 times and runs the ramp
+until IR 81/82 hold still.
+
+Result over 12 runs: IR 81 agrees in 6, IR 82 in 7; both vary. The 12000XP ramps IR 82 to its target
+(301 in run 0), but holds IR 81 at 87 against a target of 872, so some cap or gate applies that we
+haven't identified. In the same run the 6000XP's aggregator never set its online bit, so its ramp
+didn't run. The 6000XP's own current ratings may also cap these values differently, which would be
+a real difference; that isn't checked. **Not lifted.** The other `can` registers give the same
+verdicts with `--limits` as without (IR 95 differs again, 10/12).
 
 The power and energy runs drive the real distributor → tag parser → classifier → calculation, with a
 running mode in the frame header and random fields (mostly small). What they show is equality of the

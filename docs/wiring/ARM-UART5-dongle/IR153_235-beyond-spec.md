@@ -121,6 +121,30 @@ If any of these fails, the firmware writes 0. Nothing is mis-detected. To see th
 block on the factory HMI, the gate (IR 77 bit 2) must be set; a non-zero slot is
 not enough.
 
+### The 6000XP reads the Smart Load port power with the opposite sign (2026-12)
+
+`tools/parity6k.py power|energy N --settings accouple` sets HR 179 bit 11 (ACCoupleEn) and the
+controller's engaged flag bit 6 on both images (12000XP `0x2000d9c8`, 6000XP `0x200072cc`; the
+AC-couple controller itself is not run), then pushes the same DSP frames. IR 77 bit 2 sets on both
+(the classifiers' gates match instruction for instruction: 12k `0x0801a86a`, 6k `0x08013848`), but
+IR 153, 233 and 234 **differ in every run**: wherever one image serves a non-zero AC-couple power,
+the other serves 0.
+
+The cause is in the power calculation's AC-couple filter. Both ARMs store the same frame field, DSP
+tag 3 `+0x2b` BE32 (`tools/tag49_map.py`), in their bank: 12000XP `0x2000ce5c+0x88`, 6000XP
+`0x20006a78+0x78`. Then:
+
+| | 12000XP `sub_08018d44` | 6000XP `sub_08011dd8` |
+|---|---|---|
+| filter input | `bank+0x88` when **< 0**, negated (`0x08018db2`-`0x08018dc6`, × −1.0) | `bank+0x78` when **≥ 1**, as is (`0x08011e40`-`0x08011e4c`) |
+| otherwise | float `0x2000d9b0` (the filter state) forced to 0 | float `0x200072b8` (the filter state) forced to 0 |
+
+So the 12000XP counts power flowing **into** the port when the DSP sends a negative value, and the
+6000XP when it sends a positive one. Whether the 6000XP's DSP also flips the sign of this field (so the
+same physical inflow reaches IR 153 on both) is not checked: the DSPs are not emulated, and docs/56 §5
+didn't compare tag 3 `+0x2b`. Under rule A the rows are **not lifted**; the 6000XP stays low for
+IR 153/233/234. The 12000XP's ratings are unchanged.
+
 ## Smart Load port controllers vs the manual (dynamic test)
 
 *("The manual" in this section is the 12000XP manual.)*
@@ -240,7 +264,7 @@ hardware:
 | bank word | positive part feeds | negative part feeds |
 |---|---|---|
 | `+0x70` inverter AC power | Pinv (IR 16) | Prec (IR 17) |
-| `+0x7c` grid power | Ptouser, grid import (IR 27) | nothing seen. Ptogrid (IR 26, slot `0x2000d11c`, which IR 36/56-57 integrate) has an unidentified writer and stayed 0 in every case, as the 12000XP manual expects ("should be 0 … off-grid inverter", p.50 Fig 14.9) |
+| `+0x7c` grid power | Ptouser, grid import (IR 27) | nothing seen. Ptogrid (IR 26, slot `0x2000d11c`, which IR 36/56-57 integrate) stayed 0 in every case here, as the 12000XP manual expects; its writer is the power calculation's export branch, gated on the feed-in settings ([IR026_027 Trace evidence](IR026_027-Ptogrid_Ptouser.md#trace-evidence), 2026-12), which these probes left off. The 12000XP manual expects ("should be 0 … off-grid inverter", p.50 Fig 14.9) |
 | `+0x64` EPS-port power | Peps_port (IR 211). **Off-grid** also Peps (IR 24) | — |
 
 Derived values:
