@@ -240,15 +240,88 @@ vector tables + reset stubs + VTOR literals; high.)* RAM-layout deltas between
 
 ## 6. Next (hand-off)
 
-- **6000XP:** EG4 `ccaa-xx15xx_260519` vs Lux `ccaa-xx15xx_260520`. Same version
-  number, different CRCs, one day apart: the cleanest EG4-vs-Lux pair there is.
-  Neither image has been fetched yet: EG4 recordId 262, Lux 1422; DSP EG4 264 =
-  Lux 1423, same CRC.
+- ✅ **6000XP:** EG4 `ccaa-xx15xx_260519` vs Lux `ccaa-xx15xx_260520`: done, §7.
 - **18kPV:** EG4 and Lux share `FAAB-27xx_20260330_App` (same CRC). The Para075
   differs (EG4 `xx27_20260330` vs Lux `xx28_20260414`). Since the 1Bxx reference
   is identical on both, no 18kPV deep dive is needed for the reference itself.
 - 12000XP: decode the DSP xx09 vs xx08 delta properly (C28x disassembly).
 
+§7 follows the sources.
+
 Sources for the model names (web, not rating signals): Luxpower SNA-US 12K and
 LXP-LB-US 12K spec sheets (luxpowertek.com), the EG4 12000XP / 18kPV / 6000XP
 spec sheets, solarpowerstore.ca ("Luxpower or EG4?"), diysolarforum.com threads.
+
+## 7. 6000XP: EG4 `ccaa-xx15xx_260519` vs Lux `ccaa-xx15xx_260520` (release `ccaa-1E1515`)
+
+The pair both servers list today for `SNA_US_6000`. The version numbers match (com
+`v2 = 21`, MPPT `CBAA-1E` `v3 = 30`), the dates are one day apart, and the CRCs differ.
+
+| part | EG4 (recordId) | Lux (recordId) | result |
+|---|---|---|---|
+| MPPT | `CBAA-1Exxxx_260214` (233) | same name (1426) | ✅ byte-identical (hex `cmp`) |
+| DSP | `CCAA-xxxx15_260519` (264) | same name (1423) | ✅ byte-identical (hex `cmp`) |
+| com | `ccaa-xx15xx_260519` (262) | `ccaa-xx15xx_260520` (1422) | **App differs in 3 bytes** |
+
+**Packaging.** EG4's com file is **App-only**: `0x08005000–0x0802b0d7`,
+`0x08031800–0x0803bcff`, `0x0803f600–0x0803f7ff`, 198 616 bytes. Lux's adds
+`0x08000000–0x080029ff` plus the block `0x08004e00–0x08004fff`, 209 880 bytes.
+That added range is **byte-identical to the bootloader in the researched
+`ccaa-xx12xx_comm_250806`**, and the 512-byte `0x08004e00` block is all `0xFF`.
+It is the same "App only vs bootloader + App" packaging split as the 12000XP's
+07 vs 05 files (§5).
+
+**The whole App delta is 3 bytes, all in one HMI routine** (`tools/hex2bin.py` of
+both + byte compare from `0x08005000`):
+
+| addr | EG4 260519 | Lux 260520 |
+|---|---|---|
+| `0x08007e0c` | `cmp r0, #22` | `cmp r0, #23` |
+| `0x08007e56` | `cmp r0, #22` | `cmp r0, #23` |
+| `0x08007e60` | `movs r0, #21` | `movs r0, #22` |
+
+The routine is the front-panel **setting 03 Lithium-brand stepper**, the value
+that becomes HR 0 bits 10-14. With battery type = lithium (edit byte
+`0x2000aacd` = 2), Up moves the edit value at `0x2000aace` (min/max
+`0x2000aae9`/`0x2000aaea`) and, once it lands in [limit, 30), jumps it to 30.
+Down from that range sets it to limit − 1. So:
+
+- **EG4 260519:** the panel offers brands **0–21, 30, 31**.
+- **Lux 260520:** the panel offers **0–22, 30, 31**. Brand **22** becomes reachable.
+
+**Proof.** The identical routine sits at `0x08007df6` in the researched
+`ccaa-xx12xx_comm_250806`, with the EG4 bounds (22/21) and RAM `0x20007476`
+(value) / `0x20007475` (battery type) / `0x20007491`/`0x20007492` (min/max). Driven
+in `tools/seg6k.py`'s emulated segment LCD on that image, setting 03 → Enter ×2
+shows the boot brand **6** in the battery area. Up then steps 7 … **21 → 30** → 31 →
+0 (wrap), and Down steps 31 → 30 → **21**. *(Dynamic on `ccaa-xx12xx`. Applying it
+to the two `15xx` builds is static: same routine, same instruction shape, only the
+RAM base and the bounds differ. High.)*
+
+**What brand 22 is.** EG4's changelog for this release (`EG4_ceaa-1E1515`,
+2026-07-06) leads with *"Added support for BASCO battery protocol (Battery Brand
+Setting 22)"*. Luxpower's `DEFAULT` changelog for `ccaa-1E1515` (2026-06-29) does
+not mention BASCO. So **the build EG4 serves cannot pick the BASCO brand from the
+front panel, and Luxpower's rebuild a day later can.** Everything else in the App,
+the Modbus write path included, is byte-identical. Whatever BASCO support the
+firmware has is the same in both, and brand 22 can still be set over Modbus/app
+(HR 0 bits 10-14; on `ccaa-xx12xx` that field accepts 0-31, see
+[`HR000_001`](wiring/ARM-UART5-dongle/HR000_001-model-code.md)). That 15xx accepts
+22 over Modbus is inferred from the identical code, not run. Logged as
+[docs/31 Q30](31-factory-quirks.md).
+
+**Inference, not proven:** the Lux 260520 build looks like a one-line rebuild that
+widens the panel range for the new brand. EG4 published the 260519 build from the
+day before. Nothing in the images says whether that was deliberate.
+
+**Context: how far `15xx` is from the researched `12xx`.** Same matcher as §3a,
+`ccaa-xx12xx` (whole flat, bootloader included) vs EG4 `ccaa-xx15xx`: 510 identical
+functions, 83 changed, weighted similarity **0.938**. That is about the same
+distance as 12000XP Lux 06 → EG4 07. The 6000XP com has almost no ASCII, so there
+is no string diff to lean on. No `12xx` App address transfers to `15xx`; the brand
+stepper alone shows RAM moved `0x200074xx` → `0x2000aaxx`.
+
+**For the project:** for the 6000XP, EG4 and Luxpower firmware are the same
+product. Even their newest builds differ only in which brand indexes the front
+panel can step to. A 6000XP target of ours should let the panel reach every
+supported brand (the Lux behaviour), unless the decision in Q30 says otherwise.

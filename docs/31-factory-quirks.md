@@ -780,3 +780,19 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Verdict:** still to decide, leaning fix. In a real system the values come from a peer's own
   validated settings, so this only bites with mismatched firmware or a corrupted frame. Our firmware has
   no parallel support yet. If it gets it, validate adopted values with the dongle writer's limits.
+
+## Q30 — 6000XP EG4 `ccaa-xx15xx_260519`: the front panel can't select battery brand 22 (BASCO)
+
+- **Area:** 6000XP setting 03 Lithium brand (HR 0 bits 10-14, [`HR000_001`](wiring/ARM-UART5-dongle/HR000_001-model-code.md))
+- **Observed:** the panel's brand stepper offers 0-21, then jumps to 30, 31. EG4's `ccaa-xx15xx_260519`
+  has the same 22/21 bounds as `ccaa-xx12xx`, so brands 22-29 can't be reached from the keys.
+  Luxpower's `ccaa-xx15xx_260520` (same release, one day later) differs in exactly those 3 bytes:
+  bounds 23/22, so brand 22 is reachable.
+- **Expected:** EG4's changelog for this release (`EG4_ceaa-1E1515`) adds the "BASCO battery
+  protocol (Battery Brand Setting 22)". An installer following it can't pick 22 on the panel.
+- **Evidence:** `0x08007e0c`/`0x08007e56`/`0x08007e60` in both 15xx images (byte compare, the only App
+  delta); the same routine at `0x08007df6` in `ccaa-xx12xx`, driven dynamically with `tools/seg6k.py`
+  (Up: 21 → 30; Down: 30 → 21). See [docs/54](54-luxpower-vs-eg4-firmware.md) §7.
+- **Verdict:** fix in our firmware: let the panel reach every brand the battery code supports (the
+  Lux 260520 behaviour). Brand 22 stays settable over Modbus on both builds (the write path is
+  byte-identical).
