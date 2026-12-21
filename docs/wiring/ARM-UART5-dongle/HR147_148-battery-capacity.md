@@ -77,7 +77,7 @@ Nothing else changes. No row anywhere shows HR 148, HR 150/151 or HR 106-109.
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | HR 147 | Battery capacity | battery capacity (HMI: Lead-acid Capacity) | Ah | 1 | 0 | yes | very high (HMI `Lead-acid Capacity` Ah + 12000XP manual p.66, Fig 14.7 p.49 + Modbus PDF); range medium (firmware/HMI only) | no | n/a (not served: reads constant 0, writes refused) | yes | very high (LCD trace: lead-acid boot, setting 03 with HR 0 bits 10-14 = 31 (`CU5`, custom): the next view (area 3, battery) shows u16 `0x2000641c`: seeded 87/456/1234 show `87`/`456`/`1.23` (1 Ah; thousands auto-range) (`tools/seg6k.py capacity`); 6000XP manual p.40 setting 3: lead-acid battery capacity in Ah; Modbus PDF agrees (battery capacity, Ah); served from u16 `0x2000641c` raw; writes (`tools/write6k.py`) accept 1-65535 (no upper limit)) | HMI trace | — | — | — |
-| HR 148 | Battery nominal Voltage | battery nominal voltage | V | 0.1 | 1 | no | low | no | n/a (not served: reads constant 0, writes refused) | no | medium (firmware bounds + Modbus PDF: writes accept 40.0-59.0 V (0.1 V) (`tools/write6k.py`); served from u16 `0x2000641e` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 148 | Battery nominal Voltage | battery nominal voltage | V | 0.1 | 1 | no | low | no | n/a (not served: reads constant 0, writes refused) | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-15 moves (tools/dsppush6k.py, HR 21 b1 control); ccaa-xx12xx; was medium (firmware bounds + Modbus PDF: writes accept 40.0-59.0 V (0.1 V) (`tools/write6k.py`); served from u16 `0x2000641e` raw; 6000XP manual silent)) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 
 ### Labels & descriptions
 
@@ -122,6 +122,10 @@ Nothing else changes. No row anywhere shows HR 148, HR 150/151 or HR 106-109.
 > Image `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 147 149 --writes --defaults`; method and rating scale in [provenance.md](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence).
 
 HR 147/148 read constant 0 and every write is refused on FAAB-1Bxx. The 18kPV LCD does have a `Lead capacity(Ah)` field on the Advanced page (18kPV manual p.50 text and figure), but it is served by another register: the HR bank serializer reads nothing for HR 147. The LCD's `Bat capacity` field (Data › Battery) is BMS data; see [`IR081_106`](IR081_106-BMS.md#18kpv) IR 97.
+
+### Never used on the 6000XP (2026-12)
+
+HR 148 now rates **n/a (unused)** on the 6000XP. The sanitizer resets it to 48.0 V when it falls outside 40.0-60.0 V, and the defaults set 48.0 V; nothing else reads it, and no DSP byte moves. HR 147 is shown on the LCD and keeps its rating. Rule: [never used](provenance.md#never-used-fields-owner-decision-2026-12). Method and evidence: [provenance.md, 6000XP pass](provenance.md#never-used-fields-owner-decision-2026-12).
 
 ### Terminology / discrepancies
 

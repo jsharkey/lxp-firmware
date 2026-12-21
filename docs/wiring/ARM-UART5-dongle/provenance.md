@@ -267,7 +267,29 @@ A served field, or a bit or bit-field of a served word, rates **n/a (unused)** o
 - A clean DSP sweep alone, without the static half, doesn't meet the bar: the ARM might act on the value locally.
 - A static "no reader" alone doesn't either: block copies into a DSP frame aren't resolved by the tool.
 - A sweep where one of the two values doesn't store proves nothing.
-- A model without its own DSP image or push harness (currently the 18kPV and the 6000XP) can't meet part 2. Its "no reader" findings stay at their current rating.
+- A model without a push harness (currently the 18kPV) can't meet part 2. Its "no reader" findings stay at their current rating.
+
+**6000XP pass (2026-12, `ccaa-xx12xx_comm_250806`).** Part 2 uses [`tools/dsppush6k.py`](../../../tools/dsppush6k.py).
+- **The harness.** The 6000XP's ARM builds the same type-1 config frame as the 12000XP's: builder `sub_0802176a` (`0x41`, type 1, length `0x2c`) and per-block filler `sub_08020a50(buf, 0x14, id)`. Blocks 0-10 carry fields; 11-15 hold only their id. Each write starts from the same fully booted snapshot that `tools/write6k.py` uses, then blocks 0-15 are filled into a buffer pre-set to `0xa5` and compared over `0x200` bytes. Controls: HR 21 bit 1 moves block 0 `0x2c`, as on the 12000XP, and an HR 68 window moves block 4 `0x17`/`0x18`. The "changed" marker (block 0 `0x26`, blocks 3-6 `0x16`) moves only when a pushed bit changes, so a dead bit leaves it alone.
+- **The sweep.** All 213 served 6000XP HR fields were run: 128 push, 86 move nothing, and 22 store only one test value.
+- **The static half.** For the 86, readers come from `ramxref` plus a literal-pool scan of every struct base from `0x20004000` to `0x20008000` with its offsets. The storage-only functions are:
+  - the getter `sub_0803468c` and writer `sub_08036524`;
+  - the defaults writers `sub_08014d28`, `sub_080151f8` and the grid-standard `0x08014f56` (constant stores only);
+  - the sanitizer `sub_080157ec` (compare-and-clamp).
+
+  For bits, every load of the word was read for its mask. Packed copies count as readers: the peer-frame packer `sub_0801e80a`, and `sub_0802725c`.
+- **Result.** 33 cells moved to n/a:
+  - HR 21 bits 0, 2, 3, 7, 8, 13, 14;
+  - HR 110 bits 1, 2, 4, 12-13;
+  - HR 179 bits 1, 3, 4, 5, 6, 7, 9, 10;
+  - HR 25, 26, 37, 52, 53, 64-66, 106-109, 148, 225.
+- **Excluded:**
+  - Fields the LCD shows, by part 3: HR 12-14, 20, 147, 176, 178, 227, 228.
+  - Fields with a real consumer, e.g. HR 180, which the AFCI check `sub_080255f8` compares.
+  - HR 120 bit 0: the packer `sub_0801e80a` copies its whole low byte.
+- **Follow-up:** unlike the 12000XP, the 6000XP pushes its grid trip times (HR 31/32, 35/36, 39/40, 44/45, 48/49) to the DSP, so the "main period" unit can be traced in the 6000XP DSP image (`CCAA-xxxx12`).
+  - HR 226 bit 15: its second byte `0x20006bdf` isn't traced.
+
 - Another model's use, or non-use, of the same register is never evidence.
 
 **Cell format:**
