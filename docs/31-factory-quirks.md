@@ -810,3 +810,18 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   writes on both; on 1Bxx, `tools/write6k.py 19 --18kpv`. See [docs/54](54-luxpower-vs-eg4-firmware.md) §8a.
 - **Verdict:** open. What bits 4-5 mean is unknown. Until it's traced, our firmware keeps the field
   reserved and doesn't copy either range.
+
+## Q32 — 6000XP manual v1.3+ lists two defaults that `All to Default` doesn't load
+
+- **Area:** 6000XP settings 19 `PV Off Grid` (HR 110 bit 0) and 26 `N-PE Connect` (HR 226 bit 4).
+- **Observed:** the 6000XP manual v1.7.3 gives setting 19 default disable (p.45) and setting 26 default
+  enable (p.47). The firmware's factory restore loads the opposite on every grid-type selector:
+  HR 110 bit 0 = 1 and HR 226 bit 4 = 0. That matches the Lux SNA-US 6000 manual (pp.32, 35) and, for
+  setting 19, the EG4 manual v1.1.7.
+- **Expected:** the published default is the one the restore loads.
+- **Evidence:** `ccaa-xx12xx` `0x080151f8` (`All to Default`), emulated HR 11 = 2; see
+  [provenance.md](wiring/ARM-UART5-dongle/provenance.md#6000xp-factory-restore-defaults). Not checked
+  on `ccaa-xx15xx` or on a real unit.
+- **Verdict:** our firmware follows the traced restore defaults (PV off-grid on, inner N-PE bond off)
+  and documents the manual mismatch. An installer who relies on the manual's "enable" for N-PE must
+  set it by hand.

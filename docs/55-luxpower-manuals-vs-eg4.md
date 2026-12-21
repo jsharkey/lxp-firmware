@@ -30,13 +30,13 @@ order and mostly the same ranges. The specification tables agree (MPPT 120-385 V
 |---|---|---|---|---|
 | 02 PV input mode | S / P / **`dc` DC source input** | S / P only | the LCD shows `dc` for value 0 ([HR 20](wiring/ARM-UART5-dongle/HR020-PVInputModel.md)) | **Lux** |
 | 03 battery brand examples | **0 Standard**, 2 Pylon, 6 Luxpower protocol, 8 Dyness | 0 EG4, 2 Pylon, 6 LuxPower, 8 Dyness | the panel shows numbers only. The firmware's own brand list (12000XP HMI) calls 0 `Standard` | Lux matches the firmware's naming; EG4 relabels 0 |
-| 04 UPS output default | 230 V / 50 Hz | 240 V / 60 Hz | cold-boot code values 220 V / 50 Hz (`tools/write6k.py`), which are not the shipped defaults | unresolved; Lux looks copied from a 230 V model |
+| 04 UPS output default | 230 V / 50 Hz | 240 V / 60 Hz | [factory restore](wiring/ARM-UART5-dongle/provenance.md#6000xp-factory-restore-defaults) loads 240 V / 60 Hz on grid-type selectors 1-2 (the US profiles), 220 V / 50 Hz on non-US ones; 230 V only behind an untraced flag | **EG4** (for a US unit; the shipped selector is inferred) |
 | 09 max discharge current | **0-110 A, default 110 A** | 10-140 A, default 140 A | HR 102 `DischgCurr` writes accept **0-110**, cold boot 110 | **Lux** (EG4's web-settings chapter, v1.1.7-v1.6.3, also says 1-110 A; [docs/53](53-6000xp-manual-revisions.md)) |
-| 19 PV off-grid default | Enable | Disable (Enable in EG4 v1.1.7) | not checked | — |
+| 19 PV off-grid default | Enable | Disable (Enable in EG4 v1.1.7) | [factory restore](wiring/ARM-UART5-dongle/provenance.md#6000xp-factory-restore-defaults) sets HR 110 bit 0 | **Lux** ([Q32](31-factory-quirks.md)) |
 | 21 parallel phase names | P1 R / P2 S / P3 T | U / V / W | — | wording (EG4 renamed in v1.6.0) |
 | **23** | **`CT Offset`: External Grid CT enable/disable (default disable, "latest version only"); Internal CT offset −200…200 W, default 20 W** | *missing* (no EG4 revision describes 23) | the LCD's setting 23 `CT SET` serves **HR 119** `wCT_PowerOffset`, signed 1 W, writes accept −199…199 ([HR114_119](wiring/ARM-UART5-dongle/HR114_119-clear-and-derate.md)) | **Lux fills a gap**; range ±200 vs ±199 |
-| 26 N-PE bond default | Disable | Enable | not checked | — |
-| 27 PV isolation default | Enable | Disable (Enable in EG4 v1.1.7) | not checked | — |
+| 26 N-PE bond default | Disable | Enable | [factory restore](wiring/ARM-UART5-dongle/provenance.md#6000xp-factory-restore-defaults) clears HR 226 bit 4 | **Lux** ([Q32](31-factory-quirks.md)) |
+| 27 PV isolation default | Enable | Disable (Enable in EG4 v1.1.7) | [factory restore](wiring/ARM-UART5-dongle/provenance.md#6000xp-factory-restore-defaults) clears HR 21 bit 12 | **EG4** |
 | 28 RSD | the row repeats setting 27's text (a copy error) | Enable/Disable, default Enable | — | EG4 |
 | 29 AFCI | adds a `Clear AFCI Fault` sub-item | enable/disable only | HR 179 bit 2 `AFCIAlarmClr` exists | Lux names the sub-item |
 | 30 GEN Boost default | Disable | none given | — | — |
@@ -125,7 +125,8 @@ EG4's `Para master loss`. Lux also lists `AC over load` and `Auto test failure`;
     (EG4 v1.7.3 is wrong) and the six `AC Charge Based On` values.
   - 18kPV: a battery-brand list, the full Rule 21 table and the 140 V start-up voltage.
 - **They also carry errors:** setting 28 repeats setting 27's text, W002 is mislabelled, and the
-  6000XP UPS default is plausibly a 230 V carry-over. So a Lux manual can't override the
+  6000XP defaults for settings 4 and 27 disagree with the firmware's factory restore (EG4's
+  defaults for 19 and 26 do too, see Q32). So a Lux manual can't override the
   firmware, and is weaker than a trace.
 - **Rule adopted (2026-12):** see
   [provenance.md › LuxPower twin manuals](wiring/ARM-UART5-dongle/provenance.md#luxpower-twin-manuals-owner-decision-2026-12).

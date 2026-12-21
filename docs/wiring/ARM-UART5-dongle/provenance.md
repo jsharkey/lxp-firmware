@@ -406,6 +406,28 @@ so every bit is served. Which bit means what still rests on the Modbus PDF. Each
 an emulated boot serves when the config store is blank. That is evidence about the firmware's built-in
 defaults, not about what a shipped unit holds.
 
+#### 6000XP factory-restore defaults
+
+The firmware also has its own defaults routine, `All to Default`, and that routine (not the
+blank-store boot) is the evidence for a 6000XP **default**. In `ccaa-xx12xx` it is `0x080151f8`,
+called at power-on (the init sequence at `0x080157cc`) and from the HR 11 write handler when bit 1 is
+set (`0x08036eca`). It writes the settings block, then calls the grid-profile loader `0x08014f56`,
+which picks the EPS output from the grid-type selector, HR 0 bits 0-4:
+
+| selector (HR 0 b0-4) | HR 90 | HR 91 |
+|---|---|---|
+| 1, 2 | 240 V | 60 Hz |
+| 3, 4 | 127 V | 60 Hz |
+| anything else | 220 V (230 V if byte `0x20006bdb` = 1; that flag's meaning is not traced) | 50 Hz |
+
+On every selector it writes HR 21 = `0x0381` and HR 110 = `0x0081` as whole words, rebuilds the word
+behind HR 226 from zero (only bits 5-6 survive), and sets HR 20 = 4 and HR 119 = 20. Method: an
+emulated func-06 write of HR 0 (selectors 0, 1, 2, 3, 4, 5, 8), then HR 11 = 2 (the
+`tools/write6k.py` harness), reading HR 0-255 back. A prefill of all ones gave the same HR 21, HR 110
+and HR 226 bit 4, so these values are written, not inherited. **Inferred, not captured:** a US unit
+ships on selector 1 or 2, the only 240 V / 60 Hz profiles (the 12000XP unit we captured was on 1). No
+6000XP capture of HR 0 exists.
+
 **The segment-LCD trace (what makes a 6000XP row traced).** The 6000XP's front panel is a **segment
 LCD** (icons, digit fields and a 2-digit code field; settings are numbered 1-32, 6000XP manual
 pp.37-52), not a text menu, which fits the com image carrying no menu strings
