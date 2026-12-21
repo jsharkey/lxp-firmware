@@ -796,3 +796,17 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Verdict:** fix in our firmware: let the panel reach every brand the battery code supports (the
   Lux 260520 behaviour). Brand 22 stays settable over Modbus on both builds (the write path is
   byte-identical).
+
+## Q31 — 18kPV: HR 19 writes cap at 15, Lux `FAAB-1Exx_20241217_V4` widens it to 127
+
+- **Area:** 18kPV dongle HR 19 (reserved in the EG4 Modbus PDF).
+- **Observed:** on `FAAB-1Bxx_20240528` and EG4 `FAAB-1Exx_20241120_V3`, an HR 19 write above 15 is
+  refused (exception 3). In 1Exx V3 the routine stores bits 4-5 of the value into a second byte, but no
+  accepted value can set them. 1Bxx's routine has a different layout and wasn't traced that far. Luxpower's `FAAB-1Exx_20241217_V4` changes only this bound
+  (`cmp #0x10` → `#0x80`). It accepts 0-127 and stores bits 4-5.
+- **Expected:** a write range that matches the fields the routine stores. As shipped by EG4, bits 4-5
+  are dead.
+- **Evidence:** `0x08023efc` in both 1Exx images, the HR 19 case of `0x0802320c`. Emulated func-06
+  writes on both; on 1Bxx, `tools/write6k.py 19 --18kpv`. See [docs/54](54-luxpower-vs-eg4-firmware.md) §8a.
+- **Verdict:** open. What bits 4-5 mean is unknown. Until it's traced, our firmware keeps the field
+  reserved and doesn't copy either range.

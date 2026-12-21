@@ -189,16 +189,28 @@ difference**. IR 5 does not follow the brand: under brand 6, Lux 06 still serves
 77. The SOH byte is a real 07 code change. It fits EG4 changelog #8, SOH reporting.
 *(Dynamic, both images; high for the brand link, medium for the #8 attribution.)*
 
-### 3c. DSP: EG4 `CEAA-xx09_vE_260113` vs Lux `CEAA-xx08_vE_260128` — open
+### 3c. DSP: EG4 `CEAA-xx09_vE_260113` vs Lux `CEAA-xx08_vE_260128` — diverged, not decoded
 
 EG4's xx09 is dated **before** Lux's xx08, so the numbering is per stream, not a
-timeline. An 8-word shingle Jaccard (address-sensitive, a weak metric on C28x)
-gives Lux 06↔07 0.33, 07↔08 0.41, 06↔08 0.27, but **xx09 ↔ any Lux DSP ≈ 0.12–0.13**.
-That hints that xx09 diverges more than consecutive Lux DSPs do. The metric can't
-separate real change from relocation, though, so **this is unresolved**. (xx09 is
-a vendor-format hex read with `tools/dsp_hex2bin.py`; the Lux DSPs are the
-archiver's re-emitted hex, with byte address = 2 × word address and each word
-high byte first. The first words agree, so the conversions line up.)
+timeline. The first pass here used an 8-word shingle Jaccard, which is address-sensitive.
+It gave xx09 ↔ any Lux DSP ≈ 0.12. §9 redoes this with a sequence alignment, which
+tolerates relocation:
+
+- xx09 is **closest to Lux xx08 (0.55)**, and its similarity rises steadily toward
+  xx08: xx03 0.52, xx05 0.52, xx06 0.53, xx07 0.54, xx08 0.55.
+- Consecutive Lux DSPs score 0.84–0.97.
+
+So xx09 descends from the Lux line near xx08 but has moved much further than one
+Lux step. What changed is **not decoded** (no C28x disassembly). The two files are in
+different hex layouts:
+
+- xx09 is the vendor layout (ELA `0x0008`–`0x000A`, word addresses, records of 0x20
+  bytes advancing 0x20), read with `tools/dsp_hex2bin.py`.
+- Every server copy (EG4's and Lux's) is the archiver's re-emitted hex (ELA `0x0010`+,
+  byte address = 2 × word address), each word high byte first.
+
+Both convert to 0x80000-based word maps whose first ~0xC00 words agree, so the
+conversions line up.
 
 ## 4. What this means for the project
 
@@ -241,10 +253,13 @@ vector tables + reset stubs + VTOR literals; high.)* RAM-layout deltas between
 ## 6. Next (hand-off)
 
 - ✅ **6000XP:** EG4 `ccaa-xx15xx_260519` vs Lux `ccaa-xx15xx_260520`: done, §7.
-- **18kPV:** EG4 and Lux share `FAAB-27xx_20260330_App` (same CRC). The Para075
-  differs (EG4 `xx27_20260330` vs Lux `xx28_20260414`). Since the 1Bxx reference
-  is identical on both, no 18kPV deep dive is needed for the reference itself.
-- 12000XP: decode the DSP xx09 vs xx08 delta properly (C28x disassembly).
+- ✅ **18kPV close pairs:** done, §8. The 1Bxx reference is identical on both servers.
+  EG4 and Lux also share `FAAB-27xx_20260330_App` (same CRC). The Para075 differs
+  (EG4 `xx27_20260330` vs Lux `xx28_20260414`; not compared).
+- ✅ **12000XP:** every shared com version is identical. The only EG4-only com
+  (`07xx`) is §3. The DSP pairs are in §9.
+- Open: decode the DSP xx09 vs xx08 delta (needs C28x disassembly), and what HR 19
+  bits 4-5 do on the 18kPV (§8a).
 
 §7 follows the sources.
 
@@ -325,3 +340,168 @@ stepper alone shows RAM moved `0x200074xx` → `0x2000aaxx`.
 product. Even their newest builds differ only in which brand indexes the front
 panel can step to. A 6000XP target of ours should let the panel reach every
 supported brand (the Lux behaviour), unless the decision in Q30 says otherwise.
+
+## 8. 18kPV: the closest EG4 ↔ Lux App pairs
+
+All the App builds the two servers share are byte-identical (§2). The close pairs
+below are the ones where the version names or dates differ.
+
+| EG4 App | Lux App | gap | App delta |
+|---|---|---|---|
+| `FAAB-1Exx_20241120_V3` (rec 133) | `FAAB-1Exx_20241217_V4` (rec 1115) | 27 d | **3 bytes** (§8a) |
+| `FAAB-20xx_20250402_V0C_App(5950-6010Hz)` (rec 169) | `FAAB-20xx_20250225_V0B` (rec 1151) | 36 d, EG4 later | **4 bytes** (§8b) |
+| `FAAB-21xx_20250429` (rec 186) | `FAAB-21xx_20250521_LUMA` (rec 1220) | 22 d | **1 function** (§8c) |
+| `FAAB-11xx_20230701` (rec 14) | `FAAB-10xx_20230701` (rec 696) | same day | 18 functions + 2 new (§8d) |
+
+Method: byte compare of the flat Apps, then a capstone disassembly at each delta. The
+18kPV RAM and register facts come from `tools/trace18k.py` and `tools/write6k.py
+--18kpv` on the `FAAB-1Bxx` reference. They are carried to the other builds by the
+identical code shape, which is an inference.
+
+### 8a. 1Exx V3 (EG4) → V4 (Lux): HR 19 write range, plus the build byte
+
+- **`0x08023efc`: `cmp r6,#0x10` (V3) → `#0x80` (V4).** This is the HR 19 case of
+  the dongle HR write routine `0x0802320c`, which is called from `0x0802295c`. The
+  value's bits 0-3 go to byte `0x20008a49` and bits 4-5 to `0x20008a15`. The case
+  also marks the settings dirty (`0x20009f08 |= 0x2000`).
+- **Run in the emulator** (both images, mode 0, a frame that passes the routine's
+  register-echo gate):
+  - V3 refuses any value ≥ 0x10, so bits 4-5 can never be set.
+  - V4 accepts 0x00-0x7F and stores bits 4-5 (0x10 → 1, 0x20 → 2, 0x30 → 3).
+  - V4 refuses 0x80.
+
+  *(Dynamic, both images: high.)*
+- On the `1Bxx` reference, HR 19 likewise accepts only 0-15. The EG4 Modbus PDF
+  leaves HR 19 reserved, so **what bits 4-5 control is open**.
+- This exact check sits only in 1Exx (EG4 `0x10`, Lux `0x80`) and in Lux
+  `FAAB-1Fxx_20250113` (`0x80`). Later builds use a different layout, not traced.
+- **`0x080548d0` and `0x08056516`: `movs r0,#3` → `#4`.** This constant goes into two
+  frame builders. Inferred to be the build number (V3 → V4). *(Static: medium.)*
+
+Logged as [docs/31 Q31](31-factory-quirks.md).
+
+### 8b. 20xx V0B (Lux) → V0C (EG4): the grid-connect frequency window
+
+- **`0x08023a8a` and `0x08023a94`** are in the grid-profile defaults loader (around
+  `0x08022e1c`), in the branch taken when `[0x20008d40+0x4d] == 4` and bit 7 of
+  `[0x20008c40+1]` is set. Which grid code that selects isn't traced.
+  - **Lux V0B** stores 5900 to settings `+0x5e` and 6100 to `+0x5c`.
+  - **EG4 V0C** stores 5950 / 6010, the same as the normal branch.
+- On `1Bxx`, `+0x5e`/`+0x5c` from the settings base `0x200088ec` are **HR 27
+  `GridFreqConnLow` / HR 28 `GridFreqConnHigh`** (`trace18k hr 25 29 --defaults`).
+  So for that profile, Lux allows reconnection at **59.00-61.00 Hz** and EG4 at
+  **59.50-60.10 Hz**. 59.5-60.1 Hz is the IEEE 1547 default enter-service window, and
+  it's exactly what EG4's file name says (`5950-6010Hz`). *(Static, with the
+  register mapping carried from 1Bxx: high for the values, medium for which grid
+  code.)*
+- **`0x08049786` and `0x0804b3b0`: `movs #0xb` → `#0xc`.** Inferred to be the build
+  number (V0B → V0C).
+
+This is a deliberate EG4 variant, not a quirk.
+
+### 8c. 21xx EG4 vs Lux `_LUMA`: the PV-present threshold
+
+The matcher pairs all 554 functions. 549 are identical. Four more differ only by
+shifted PC-relative offsets (normalised score 1.000). **One function really changed:
+`0x0805e2ac`** (0.924). The 47817 differing bytes are that change shifting the code
+after it.
+
+- The function tests three signed words: **IR 1-3, the PV1-3 voltages (0.1 V)**.
+  On 1Bxx the same function is at `0x08021758` and reads `0x200099e2/e4/e6`, which
+  `trace18k ir` maps to IR 1/2/3.
+- It sets bit n of a mask for each string above the threshold:
+  - **EG4:** `> 1400` (above 140.0 V; the same as the 140.0 V floor of HR 22
+    `StartPVVolt` writes).
+  - **LUMA:** `>= 1101` (110.1 V and up).
+- It then sets a flag (`0x2000a42f = 1`) when a string allowed by **HR 20
+  `PVInputModel`** (byte `+0x18` of the settings block) is in the mask:
+
+  | HR 20 | strings tested |
+  |---|---|
+  | 0 | none (flag set unconditionally) |
+  | 1 | PV2, PV3 |
+  | 2 | PV1, PV3 |
+  | 3 | PV1, PV2 |
+  | 4 | PV3 |
+  | 5 | PV2 |
+  | 6 | PV1 |
+  | 7 | none |
+
+  This logic is identical in both builds.
+
+**Reading (inference):** the LUMA build (LUMA Energy is Puerto Rico's grid operator)
+counts a PV string as present from about 110 V instead of 140 V. What uses the flag
+isn't traced. *(Static: high for the thresholds and the IR mapping, low for what the
+flag drives.)*
+
+### 8d. 10xx (Lux) → 11xx (EG4), same day: EG4 got the brand-17 BMS parser first
+
+- Weighted function similarity **0.996**: 467 identical, 18 changed, and 2 EG4-only
+  functions (31 and 338 insns). No new strings.
+- The changed functions cluster in the battery-brand CAN code (the ones that hold
+  the `FreedWON`, `eTower` and `HINAESS` strings).
+- **The new 338-insn function `0x0802d450`** is a CAN-ID switch over
+  **0x311–0x314, 0x319, 0x320, 0x322–0x324**. That's the per-pack range EG4 packs
+  send ([docs/34](34-multi-battery-can.md)). It's called from the BMS task
+  (`0x0802d790`) only when **Lithium brand == 17** (HR 0 bits 10-14) and the frame's
+  flags & `0x300` == `0x300`.
+- Brand case values in each image:
+  - **Lux 10xx:** 0 1 2 5 6 8 11 14 18-21 26. No 17, and no `movw #0x311`.
+  - **EG4 11xx:** the same plus 17.
+  - **Every later build** of both vendors (1Bxx onward): adds 17, plus 9, 30 and 31.
+
+**So EG4 shipped the brand-17 per-pack parser first, as an EG4-only 11xx; Luxpower
+merged it from 1Bxx on.** *(Static: high for the gating and ID list, medium for "EG4
+per-pack frames"; which battery brand 17 names on the 18kPV is not established. The
+12000XP HMI list calls 17 `OKSolar`, but the 18kPV LCD shows only numbers.)*
+
+### 8e. Summary
+
+On the 18kPV, too, EG4 and Luxpower ship one firmware line. Within a release the
+vendor builds differ by single constants:
+
+- a register write range (1Exx)
+- a grid-code frequency window (20xx)
+- a PV threshold for one market (21xx LUMA)
+
+The one bigger fork (11xx) was an EG4-first feature that Luxpower later merged.
+
+## 9. 12000XP DSP close pairs
+
+All the 12000XP com versions the two servers share are byte-identical (§2). The DSP
+has two vendor-specific numbers on each side:
+
+- EG4 has `CEAA-xx04_vE_241204` and `xx09_vE_260113`.
+- Lux has `xx03_DSP_vE_241106`, `xx06_vE_250221` and `xx08_vE_260128`.
+- `xx05` and `xx07` are identical on both servers (and so on both sides).
+
+Method:
+- Each hex is converted to a word map. The server copies use the archiver layout;
+  xx09 uses `tools/dsp_hex2bin.py`, see §3c.
+- Each map is written as one word per line and aligned with GNU `diff`.
+- Similarity = 1 − (deleted + inserted) / (words A + words B).
+- The image sizes are about 68k words each.
+
+| pair | similarity |
+|---|---|
+| Lux xx05 → Lux xx06 | 0.970 |
+| Lux xx06 → Lux xx07 | 0.859 |
+| Lux xx07 → Lux xx08 | 0.839 |
+| Lux xx03 → xx05 | 0.890 |
+| **EG4 xx04 vs Lux xx03** (28 d earlier) | **0.911** |
+| **EG4 xx04 vs xx05** (15 d later) | **0.925** |
+| **EG4 xx09 vs Lux xx08** (15 d later) | **0.551** |
+| EG4 xx09 vs Lux xx07 / xx06 / xx05 / xx03 | 0.536 / 0.533 / 0.517 / 0.522 |
+
+**Reading:**
+- **EG4's xx04 sits between Lux xx03 and the shared xx05**: it is closer to both than
+  they are to each other. Lux skipped the number 04, which fits one DSP line with an
+  EG4-only interim build.
+- **xx09 is the outlier:** closest to Lux xx08, but much further from it than any
+  one Lux step. It goes with the EG4-only `ceaa-07xx` com (§3), which also forked from
+  the Lux line.
+
+What changed inside either DSP is not decoded (no C28x disassembler here).
+*(Static, alignment metric: medium. Relocation inflates the distance, but the same
+metric is applied to every pair, so the ordering holds.)*
+
