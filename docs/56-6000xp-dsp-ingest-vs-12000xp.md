@@ -193,7 +193,7 @@ is −1 to +11 (≤ 0.46%). Their legs are LCD-traced on the 6000XP (`Grid1/Grid
 | IR 95 (battery status) | differs, 11/12 | 12k `17`, 6k `16` once |
 | IR 77 bits 1, 2, 4 | not exercised | only bit 0 changed in 300 runs |
 | IR 19, 232 | not exercised | always 0 on both: PF and smart load need inputs or settings these runs don't set (IR 26, 36/56 are now lifted with `--settings export`, §4.1) |
-| IR 153, 233/234 (AC couple) | differs, 0/70 with `--settings accouple`; same, 70/70 with `--dsp-sign` | the two ARMs take opposite signs of the same frame field (tag 3 `+0x2b`), §4.1, and the two DSPs send it with opposite signs (§5). No rule A kind covers that yet: owner decision |
+| IR 153, 233/234 (AC couple) | differs, 0/70 with `--settings accouple`; same, 70/70 with `--dsp-sign` | the two ARMs take opposite signs of the same frame field (tag 3 `+0x2b`), §4.1, and the two DSPs send it with opposite signs (§5). No rule A kind covers that; raised instead to high (provisional) by owner override, as on the 12000XP |
 | IR 81, 82 | differs with `can --limits` (6/12, 7/12) | now exercised on both, see §4.2; cause of the mismatches not isolated |
 | IR 84-86, 88, 89 | not exercised | constant on both, also with `--limits`. IR 84 doesn't follow the `0x351` discharge-voltage field on either image (12000XP: from BMS-record `0x2000c534`, feed not traced). IR 88/89 are served from a separate copy (12k `0x2000d712/d714`, 6k `0x2000704a/4c`) that the harness never refreshes |
 | IR 13 / 121 by rule B | no data | the real unit has no generator; rule A still lifts both |
@@ -343,6 +343,9 @@ meaning matches follows from how each DSP uses the variable, not from a capture.
 as kind 4 (a swap on both sides that cancels), but rule A has no kind for a sign flip, so the rows are
 not lifted. Even with such a kind, the 12000XP's own rating for IR 153/233/234 is high only by a
 provisional owner override (evidence medium), so the carry-over would need an owner decision either way.
+**Owner decision (2026-12):** IR 153, 233 and 234-235 are raised to **high (provisional)** on the 6000XP
+by user override, as on the 12000XP, pending a real-unit test
+([provenance.md, User overrides](wiring/ARM-UART5-dongle/provenance.md#user-overrides)).
 
 ### IR 65/66: the ARM swap restores the same sensor role
 
