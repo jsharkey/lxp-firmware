@@ -8,6 +8,12 @@
 | IR 13 | VacS | 0.1 V | 0-65535 | `BANK+0x28` — on the 12000XP this is the word the HMI shows as **`Vgen`** (generator voltage); same RAM as IR 121 |
 | IR 14 | VacT | (spec 0.1 V) | 0-65535 | `BANK+0xb6` **with bit 10 overwritten** by the ARM gen-charge-active flag — a status/flags word on this image, not a voltage (see below) |
 
+> **18kPV: IR 14 holds the grid on/off count, and only that.** It is one 16-bit counter that goes up
+> each time the DSP's operating state switches between grid-tied and off-grid. The 18kPV LCD row
+> `OCP/Grid OnOff Cnt` shows **two registers side by side**: the first value is IR 67 (OCP count,
+> [IR 64-67](IR064_067-temperatures.md#dsp-source-ir-67-is-one-16-bit-ocp-trip-counter-2026-12)),
+> the second is IR 14. Neither register packs both counts. See [18kPV › DSP source](#dsp-source-ir-14-is-one-16-bit-grid-onoff-counter-2026-12).
+
 ## Where the data comes from
 
 **The USART2 bank — the safety CPU's own grid-voltage measurement**, relayed to
@@ -40,7 +46,7 @@ offset `BANK+0x28` is also read for generator voltage (IR 121).
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | IR 12 | VacR | Grid voltage | V | 0.1 | 1 | yes | very high (HMI `Vgrid` 0.1 V + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (LCD `Vgrid` 0.1 V, and home VP `5034` 0.1 V proven to carry IR 12 + 18kPV manual p.30 home figure grid voltage `237.6V` + Modbus PDF p.8) | yes (per-leg rule: IR 193 + IR 194 (`Grid1`/`Grid2 Voltage`, LCD area 8, 6000XP manual p.38) equal IR 12 within 0.42% on the real-unit captures (`tools/parity6k.py legs`)) | very high (ARM-parity rule A, kind 1: both `0x49` tag parsers store it from tag 2 `+0x17` (BE16) and both getters apply the same transform (`tools/tag49_map.py`); and per-leg rule: IR 193 + IR 194 (`Grid1`/`Grid2 Voltage`, LCD area 8, 6000XP manual p.38) equal IR 12 within 0.42% on the real-unit captures (`tools/parity6k.py legs`); the 12000XP's rating carried over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results))); was: low (Modbus PDF only: served from u16 `0x20006a98` raw; the 6000XP manual's LCD lists per-leg `Grid1`/`Grid2 Voltage` only (p.38 area 8), not the line voltage) | HMI trace | yes (area 6, grid V (grid branch)) | yes (grid V, VP `5034`) | no |
 | IR 13 | VacS | **Generator voltage** on 12000XP (Modbus PDF: S-phase mains voltage) | V | 0.1 | 1 | yes | high (name: HMI `Vgen` + 12000XP manual p.50 generator voltage agree; the Modbus PDF's S-phase meaning does not apply, resolved by the trace); very high (unit: HMI 0.1 V + 12000XP manual + Modbus PDF) | no | high (low byte, name: LCD Data › Other `NoDis/chgReason`, from the same byte `0x20009b27`, split into two decimal digits + 18kPV manual v2.4.2 p.76 Data › Other figure, same label and place; the Modbus PDF's VacS meaning doesn't apply on this image; raw reason codes, not decoded); the high byte (`0x20009b28`) reaches no LCD field. Was low | no | high (ARM-parity rule A, kind 1: both `0x49` tag parsers store it from tag 2 `+0x23` (BE16) and both getters apply the same transform (`tools/tag49_map.py`); the 12000XP's rating carried over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results))); was: medium (generator voltage, as on the 12000XP: served from u16 `0x20006aa0`, the same RAM as IR 121 (firmware trace), and 6000XP manual p.38 LCD area 8 cycles `Gen1/Gen2 Voltage`; the Modbus PDF's S-phase meaning does not apply; LCD trace: the area 8 Gen1/Gen2 V pages show IR 195/196, not this RAM, which no LCD page follows) | HMI trace | yes (area 6, V in the generator branch: the same RAM as IR 121) | no | no (LCD trace: the area 8 Gen1/Gen2 V pages show IR 195/196, not this RAM) |
-| IR 14 | VacT | T-phase mains voltage (Modbus PDF) — **status/flags word** on 12000XP | — | 1 | 0 | no | conflict (firmware uses it as a flags word; Modbus PDF says T-phase voltage; no HMI row, 12000XP manual silent) | yes | high (name: LCD `Grid OnOff Cnt`, a count + 18kPV manual v2.4.2 p.76 Data › Other figure, same label and place (also v2.1 p.81, v1.3.0 p.57); the Modbus PDF's VacT meaning doesn't apply on this image; raw count, no unit) | no | low (Modbus PDF only: served from u16 `0x20006b0e` + u16 `0x200072ce`; the 12000XP uses this slot as a flags word, the 18kPV as a grid on/off count; the 6000XP's use is not traced) | HMI trace | no | no | no |
+| IR 14 | VacT | T-phase mains voltage (Modbus PDF) — **status/flags word** on 12000XP — **grid on/off count only** on 18kPV (one u16; the OCP count is IR 67) | — | 1 | 0 | no | conflict (firmware uses it as a flags word; Modbus PDF says T-phase voltage; no HMI row, 12000XP manual silent) | yes | high (name: LCD `Grid OnOff Cnt`, a count + 18kPV manual v2.4.2 p.76 Data › Other figure, same label and place (also v2.1 p.81, v1.3.0 p.57) (`OCP/Grid OnOff Cnt`: the second of its two values; the first is IR 67); the Modbus PDF's VacT meaning doesn't apply on this image; raw count, no unit. DSP trace (2026-12): one u16 counter of grid-tied ↔ off-grid state changes, sent whole; not packed with the OCP count) | no | low (Modbus PDF only: served from u16 `0x20006b0e` + u16 `0x200072ce`; the 12000XP uses this slot as a flags word, the 18kPV as a grid on/off count; the 6000XP's use is not traced) | HMI trace | no | no | no |
 
 ### Labels & descriptions
 
@@ -62,7 +68,7 @@ offset `BANK+0x28` is also read for generator voltage (IR 121).
 |  | 18kPV manual v2.4.2 p.76; LCD Menu Map p.15 | `NoDis/chgReason` (Data › Other figure); `NoDis/chgReason` (glossary) | manufacturer's debug data |
 |  | Monitor Center Overview p.12 | `GenVolt(V)` (Chart › Gen Side) | voltage of the generator on the inverter (12000XP and 6000XP meaning only; IR 121 carries the same value) |
 | IR 14 VacT | Modbus PDF p.8 | `VacT` | T-phase mains voltage, 0.1 V |
-|  | 18kPV LCD | `OCP/Grid OnOff Cnt` Data › Other (p16), second value | a raw count |
+|  | 18kPV LCD | `OCP/Grid OnOff Cnt` Data › Other (p16), second value (the `Grid OnOff` half of the label; the `OCP` half is IR 67) | a raw count |
 |  | 18kPV manual v2.4.2 p.76; LCD Menu Map p.15 | `OCP/Grid OnOff Cnt` (Data › Other figure); `OCP/Grid OnOffCnt` (glossary) | count of on-grid / off-grid switches |
 |  | others | — | silent (no 12000XP or 6000XP screen; no 12000XP, 6000XP or Lux manual entry; no Monitor Center item) |
 
@@ -70,7 +76,7 @@ offset `BANK+0x28` is also read for generator voltage (IR 121).
 |---|---|---|
 | IR 12 VacR | Grid voltage (L1-L2 on these split-phase units), 0.1 V per count, 1 dp. On the 12000XP it is the safety CPU's own grid sample; the 6000XP serves the same value (its LCD shows only the per-leg IR 193/194). | corrects: the glossaries call `Vacr` the voltage of the AC output; on these models it is the grid-port voltage (`Vgrid`), and the backup output is IR 20 |
 | IR 13 VacS | Not an S-phase voltage on these models. 12000XP and 6000XP: the generator-port voltage, 0.1 V, 1 dp (the same RAM as IR 121). 18kPV: a packed byte pair; the low byte is the no-discharge / no-charge reason shown as two digits on the LCD (codes not decoded), the high byte reaches no screen. | narrows: `GenVolt` is this register's meaning on the 12000XP and 6000XP only; which register the site reads (IR 13 or IR 121) isn't known |
-| IR 14 VacT | Not a T-phase voltage on these models. 12000XP: a status word with bit 10 = generator charging active (set by the ARM) and bit 11 a confirmation flag the generator-charge logic tests; the other bits aren't traced. 18kPV: a count of grid on/off switches, raw. 6000XP: served, not traced. | — (silent) |
+| IR 14 VacT | Not a T-phase voltage on these models. 12000XP: a status word with bit 10 = generator charging active (set by the ARM) and bit 11 a confirmation flag the generator-charge logic tests; the other bits aren't traced. 18kPV: a count of grid on/off switches (the DSP's state moving between grid-tied and off-grid, either way), one u16, raw, wraps at 65535. It holds only that count; the OCP count printed next to it on the LCD is IR 67. 6000XP: served, not traced. | — (silent) |
 
 ### Per-source detail
 
@@ -101,6 +107,27 @@ offset `BANK+0x28` is also read for generator voltage (IR 121).
 | IR 14 | u16 `0x20009a34` | `5081` | Data › Other (p16) `OCP/Grid OnOff Cnt`, **second** value (x 436; the first, VP `5080`, is the OCP count), u16 5.0 |
 
 On the 18kPV, IR 14 is a grid on/off event counter. The Modbus PDF calls it the T-phase voltage, and on the 12000XP it is a status/flags word.
+
+#### DSP source: IR 14 is one 16-bit grid on/off counter (2026-12)
+
+Same images and method as the IR 67 trace ([IR 64-67](IR064_067-temperatures.md#dsp-source-ir-67-is-one-16-bit-ocp-trip-counter-2026-12),
+which also covers the DSP setup). DSP addresses are Ghidra word addresses for `fAAB-xx1C_Para375_20240619`; `FAAB-xx1C_Para075_20240619` matches.
+
+| hop | where | what happens to the value | evidence |
+|---|---|---|---|
+| DSP counter | word `0x1043b` | adds 1 (`INC` at `0x91566`, in `FUN_00090976`) when the state byte `0x10428` and a second state byte `0x10429` (by its use, the previous state; inferred) disagree on being in a grid-tied state (bit 7 or bit 6 set in one, both clear in the other) | static; the only write in Ghidra's reference list for `0x1043b` |
+| DSP frame | tag-5 record, bytes 3–4 | the record builder `FUN_0009717c` sends it big-endian (`0x976b6`/`0x976bd`) | static |
+| ARM RAM | u16 `0x20009a34` | the parser `sub_08021b9c` stores `hi*256 + lo` (`0x080229d2`) | **dynamic** (Unicorn, numbered frame: tag 5 bytes 3/4 → `0x20009a34`) |
+| IR 14 / LCD | IR 14; VP `5081` | served and shown as that u16, unchanged | trace18k (above) |
+
+- **No code clears it.** It is a free-running u16 that wraps 65535 → 0 and presumably starts at 0 when the DSP boots
+  (not checked), so it counts since the last DSP reset. One full off-grid-and-back cycle adds 2.
+- Which state codes bits 6 and 7 of `0x10428` stand for isn't decoded here. "Grid-tied" follows the label (`Grid OnOff`)
+  and the manual's glossary (switches between on-grid and off-grid), not a decoded state table.
+- **The DSP's event log packs it; the dongle doesn't.** One DSP event-log record type (`FUN_00093861`) stores
+  `0x1043b` in a high byte over the state byte `0x10428`. That record doesn't reach IR 14. IR 14 is the whole counter.
+- **Rating:** unchanged at **high**. The DSP trace confirms the LCD + manual reading and rules out packing.
+
 
 **Home-page grid voltage (deeper trace, this pass).** `trace18k.py` lists only VP `5032` for IR 12,
 because its same-RAM probe also writes the gate byte `0x20009b25` non-zero. Seeding the RAM with the
@@ -177,6 +204,7 @@ filler `sub_08033d4c`, emulated):
 - Modbus PDF `VacR` "R-phase mains voltage" vs HMI `Vgrid` vs 12000XP manual "grid voltage" — same quantity. On the split-phase 12000XP the per-leg values are separate rows (`VgridL1N`/`VgridL2N`, IR 193/194), so `Vgrid` is presumably the L1-L2 voltage — inferred from the layout, not measured.
 - Modbus PDF `VacS` vs HMI/12000XP manual `Vgen` — **meaning differs on this model**; downstream maps for the 12000XP should label IR 13 as generator voltage (duplicate of IR 121), not "grid L2".
 - Modbus PDF `VacT` — no T phase on a split-phase unit; firmware repurposes the slot as a flags word.
+- **18kPV `OCP/Grid OnOff Cnt` is two registers, not one.** The LCD label (and the 18kPV manual's figure) joins two names because the row shows two values: **IR 67 = OCP count**, **IR 14 = grid on/off count**. Each is a whole u16. Don't decode IR 14 as a packed pair, and don't look for the OCP count in it ([DSP source](#dsp-source-ir-14-is-one-16-bit-grid-onoff-counter-2026-12)).
 
 ## Test coverage
 

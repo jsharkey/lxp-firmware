@@ -9,6 +9,13 @@
 | IR 66 | Tradiator2 | 1 °C (s16) | — | USART2 bank `BANK+0x1c`, ÷10 — HMI/manual **`T2`** (motherboard) |
 | IR 67 | Tbat | 1 °C (s16) | — | **not served on ceaa-07xx — constant 0** |
 
+> **18kPV: IR 67 holds the OCP count, and only that.** It is one 16-bit counter of the DSP's
+> hardware over-current trips, not a temperature. The 18kPV LCD row `OCP/Grid OnOff Cnt` shows
+> **two registers side by side**: the first value is IR 67 (OCP count), the second is IR 14
+> (grid on/off count, [IR 12-14](IR012_014-VacR_VacS_VacT.md#18kpv)). The combined label does
+> **not** mean the two counts are packed into one register. Each is a separate full u16, traced
+> end to end through the ARM and the DSP (2026-12). See [18kPV › DSP source](#dsp-source-ir-67-is-one-16-bit-ocp-trip-counter-2026-12).
+
 ## Where the data comes from
 
 **Radiator temps (IR 65/66): the USART2 bank** at `BANK+0x1e`/`+0x1c`
@@ -66,7 +73,7 @@ E025 is set after 50 consecutive passes that meet one of these conditions (count
 | IR 64 | Tinner | Internal ring temperature | °C | 1 (signed) | 0 | no | n/a (reads constant 0 on ceaa-07xx) | yes | high (name: LCD `T0` + 18kPV LCD Menu Map p.15 glossary `T0/T1(°C)`: T0 is the test point on the low-voltage board (BDC(L)), + 18kPV manual v2.4.2 p.76 figure, same label and place; the Modbus PDF's `Tinner` internal-ring name is set aside); very high (unit: LCD 0.1 °C, served = that RAM ÷ 10, + the figure's `(°C)` + the Menu Map's °C + Modbus PDF 1 °C). Was medium | no | medium (name and unit rest on the 12000XP analogy + Modbus PDF: served s16 A `+0x1c` = `0x20006e28` ÷ 10 from the USART1 frame; the 6000XP manual gives NTC limits (p.56 W013, p.59 E025) but no reading; see [6000XP](#6000xp)) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
 | IR 65 | Tradiator1 | Radiator temperature 1 (HMI `T1`, I/O board) | °C | 1 (signed) | 0 | yes | very high (HMI `T1:` 0.1 °C + 12000XP manual p.51 + Modbus PDF; name: high — wording differs) | yes | high (name: LCD `T1` + 18kPV LCD Menu Map p.15 glossary `T0/T1(°C)`: T1 is the transformer test point (BDC(TF)); the Modbus PDF's `Tradiator1` is set aside); very high (unit: as IR 64). Was medium | no | very high (ARM-parity rule A, kind 4: the ARMs read opposite frame offsets (IR 65 ← 6000XP frame `+0x22` / 12000XP `+0x20`) and the two DSPs swap the same pair the other way, so on both units this IR is the thermistor channel owning over-temperature bits 0/2/4 ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#ir-6566-the-arm-swap-restores-the-same-sensor-role) §5); the 12000XP's rating carried over, name: high — wording differs; the physical sensor on the 6000XP board is not proven); was: medium (name and unit rest on the 12000XP analogy + Modbus PDF: served s16 B `+0x1e` = `0x20006a96` ÷ 10, the 12000XP's T1 layout; the 6000XP manual gives NTC limits (p.56 W013, p.59 E025) but no reading; see [6000XP](#6000xp)) | HMI trace | no | no | no |
 | IR 66 | Tradiator2 | Radiator temperature 2 (HMI `T2`, motherboard) | °C | 1 (signed) | 0 | yes | very high (HMI `T2:` 0.1 °C + 12000XP manual p.51 + Modbus PDF; name: high — wording differs) | yes | high (name: LCD `T2` + 18kPV LCD Menu Map p.15 glossary `T2/T3(°C)`: T2 is the inverter-board test point (INV); the Modbus PDF's `Tradiator2` is set aside); very high (unit: as IR 64). Was medium | no | very high (ARM-parity rule A, kind 4: the ARMs read opposite frame offsets (IR 66 ← 6000XP frame `+0x20` / 12000XP `+0x22`) and the two DSPs swap the same pair the other way, so on both units this IR is the thermistor channel owning over-temperature bits 1/3/5 ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#ir-6566-the-arm-swap-restores-the-same-sensor-role) §5); the 12000XP's rating carried over, name: high — wording differs; the physical sensor on the 6000XP board is not proven); was: medium (name and unit rest on the 12000XP analogy + Modbus PDF: served s16 B `+0x1c` = `0x20006a94` ÷ 10, the 12000XP's T2 layout; the 6000XP manual gives NTC limits (p.56 W013, p.59 E025) but no reading; see [6000XP](#6000xp)) | HMI trace | no | no | no |
-| IR 67 | Tbat | Battery temperature | °C | 1 (signed) | 0 | no | n/a (reads constant 0 on ceaa-07xx) | yes | high (name: LCD `OCP` count, from `0x20009a32` + 18kPV manual v2.4.2 p.76 Data › Other figure, same label and place (also v2.1 p.81, v1.3.0 p.57) (`OCP/Grid OnOff Cnt`); the Modbus PDF's battery-temperature meaning doesn't apply on this image; raw count, no unit) | no | medium (live here, unlike the 12000XP: s16 A `+0x1e` = `0x20006e2a` ÷ 10 from the USART1 frame, a temperature by the plausibility check; which sensor, so whether it is the battery temperature, is not traced; see [6000XP](#6000xp)) | HMI trace | no | no | no |
+| IR 67 | Tbat | Battery temperature (Modbus PDF) — **OCP count only** on 18kPV (one u16; the grid on/off count is IR 14) | °C | 1 (signed) | 0 | no | n/a (reads constant 0 on ceaa-07xx) | yes | high (name: LCD `OCP` count, from `0x20009a32` + 18kPV manual v2.4.2 p.76 Data › Other figure, same label and place (also v2.1 p.81, v1.3.0 p.57) (`OCP/Grid OnOff Cnt`: the first of its two values; the second is IR 14); the Modbus PDF's battery-temperature meaning doesn't apply on this image; raw count, no unit. DSP trace (2026-12): one u16 counter of ePWM1 cycle-by-cycle trips, sent whole; not packed with the grid on/off count) | no | medium (live here, unlike the 12000XP: s16 A `+0x1e` = `0x20006e2a` ÷ 10 from the USART1 frame, a temperature by the plausibility check; which sensor, so whether it is the battery temperature, is not traced; see [6000XP](#6000xp)) | HMI trace | no | no | no |
 
 `decimals = 0` because the register itself carries whole degrees; the HMI's 1 dp
 comes from the unscaled RAM, which is not reachable over Modbus.
@@ -89,7 +96,7 @@ comes from the unscaled RAM, which is not reachable over Modbus.
 |  | 18kPV LCD | `T2/T3(°C)` Data › Other (p16), first value | 0.1 °C reading |
 |  | 18kPV manual v2.4.2 p.76 (incl. LCD Menu Map p.15) | `T2/T3(°C)`; Menu Map glossary | T2 is the inverter (INV) board test point |
 | IR 67 Tbat | Modbus PDF p.9 | `Tbat` | battery temperature, °C |
-|  | 18kPV LCD | `OCP/Grid OnOff Cnt` Data › Other (p16), first value | raw count, u16 |
+|  | 18kPV LCD | `OCP/Grid OnOff Cnt` Data › Other (p16), first value (the `OCP` half of the label; the `Grid OnOff` half is IR 14) | raw count, u16 |
 |  | 18kPV manual v2.4.2 p.76 (incl. LCD Menu Map p.15) | `OCP/Grid OnOff Cnt` (figure); Menu Map glossary `OCP/Grid OnOffCnt` | the glossary describes only the on-grid/off-grid switch count, not the OCP value |
 | IR 64-67 | 6000XP manual v1.7.3 p.56, p.59 | `Over temperature` (W013) and `Temperature too high` (E025) rows | NTC limits (warning above 87 °C; fault above 92 °C or an open NTC, about −25 °C); no reading of any sensor |
 |  | Monitor Center | — | silent (its temperature items, p.9 `Min. Temp` / `Max. Temp`, are battery cell temperatures: IR 103/104) |
@@ -99,7 +106,7 @@ comes from the unscaled RAM, which is not reachable over Modbus.
 | IR 64 Tinner | A board temperature in whole °C, signed (the inverter holds it at 0.1 °C; the register truncates). 12000XP: not served (constant 0). 18kPV: the LCD's T0, the low-voltage (BDC) board, so not the Modbus PDF's "internal ring". 6000XP: a temperature from the USART1 frame; which sensor isn't traced. | — (silent) |
 | IR 65 Tradiator1 | Power-stage temperature in whole °C, signed. 12000XP: HMI and manual `T1`, the I/O board; 18kPV: LCD `T1`, the transformer (BDC(TF)) point; 6000XP: the thermistor channel in the same role as the 12000XP's (physical sensor not proven). The manual's warning/fault limits aren't checked on the ARM: the over-temperature bits come in already set from another processor. | — (silent) |
 | IR 66 Tradiator2 | Power-stage temperature in whole °C, signed. 12000XP: HMI and manual `T2`, the motherboard; 18kPV: LCD `T2`, the inverter board; 6000XP: the same role as the 12000XP's channel (physical sensor not proven). Limits not checked on the ARM, as for IR 65. | — (silent) |
-| IR 67 Tbat | Model-dependent. 12000XP: not served (constant 0). 18kPV: not a temperature but the LCD's OCP event count (raw, no unit). 6000XP: a temperature from the USART1 frame; whether it's the battery's isn't traced. Battery cell temperatures come from the BMS on IR 103/104. | — (silent) |
+| IR 67 Tbat | Model-dependent. 12000XP: not served (constant 0). 18kPV: not a temperature but the OCP count: one 16-bit counter of the DSP's hardware over-current (cycle-by-cycle) trips, raw, no unit, wraps at 65535. It holds only that count; the grid on/off count printed next to it on the LCD is IR 14. 6000XP: a temperature from the USART1 frame; whether it's the battery's isn't traced. Battery cell temperatures come from the BMS on IR 103/104. | — (silent) |
 
 ### Per-source detail
 
@@ -134,12 +141,62 @@ comes from the unscaled RAM, which is not reachable over Modbus.
 | IR 67 | u16 `0x20009a32` | `5080` | p16 `OCP/Grid OnOff Cnt`, first value, u16 5.0 |
 
 - **Scale:** the LCD keeps 0.1 °C, while the register serves whole °C. All four IR 64-66 temperatures are live on the 18kPV (IR 64 reads 0 on the 12000XP).
-- **IR 67:** it also reads the battery-temperature candidates `0x200099d6` / `0x200098fe` (chosen by bit 1 of `0x200088ed`), but seeding them leaves IR 67 unchanged. Only `0x20009a32` reaches it, and that's the LCD's OCP event counter. On this image IR 67 is not the battery temperature the Modbus PDF documents. It is rated **high** and 18kPV-traced: v2.7.6 never mentions an OCP counter, but the older revisions' Data › Other figure (18kPV manual v2.4.2 p.76; also v2.1 p.81, v1.3.0 p.57) labels `OCP/Grid OnOff Cnt` in the same place as LCD p16. LCD + manual agree, so the Modbus PDF's battery-temperature meaning is set aside on this image ([provenance.md](provenance.md#confidence-scale)).
+- **IR 67:** it also reads the battery-temperature candidates `0x200099d6` / `0x200098fe` (chosen by bit 1 of `0x200088ed`), but seeding them leaves IR 67 unchanged. Only `0x20009a32` reaches it, and that's the LCD's OCP event counter (the DSP's u16 over-current trip count, [below](#dsp-source-ir-67-is-one-16-bit-ocp-trip-counter-2026-12)). On this image IR 67 is not the battery temperature the Modbus PDF documents. It is rated **high** and 18kPV-traced: v2.7.6 never mentions an OCP counter, but the older revisions' Data › Other figure (18kPV manual v2.4.2 p.76; also v2.1 p.81, v1.3.0 p.57) labels `OCP/Grid OnOff Cnt` in the same place as LCD p16. LCD + manual agree, so the Modbus PDF's battery-temperature meaning is set aside on this image ([provenance.md](provenance.md#confidence-scale)).
 - **IR 64-66 on the 18kPV, before the Menu Map:** the LCD trace is solid (same RAM, `T0/T1/T2` at 0.1 °C), but the 18kPV manual's own text has no Data › Other description; the only temperature hit is the *Temperature fault* in §12.4 (p.70), which names no sensor.
 
 - **Older 18kPV manual revisions** ([provenance.md](provenance.md#older-18kpv-manual-revisions)): their Data › Other figure (18kPV manual v2.4.2 p.76; also v2.1 p.81 and v1.3.0 p.57, where the degree sign didn't render) labels `T0/T1(°C)` and `T2/T3(°C)` in the same place as LCD p16. That's manual agreement on the **unit**: with the LCD's 0.1 °C (the register is that ÷ 10) and the Modbus PDF's 1 °C, IR 64-66 unit is **very high** (was medium). The name stayed medium then: the manual repeats the LCD's generic `T0`/`T1`/`T2` and no revision says which sensor each one is, so the Modbus PDF's names (internal ring, radiator 1/2) still rest on the Modbus PDF alone. Untraced.
 
 - **18kPV LCD Menu Map (2026-12):** the 18kPV manual links this map from its p.52 QR code, and it counts as part of the manual ([provenance.md](provenance.md#the-18kpv-lcd-menu-map)). Its glossary covers IR 64-66: the p.15 glossary names the sensors: T0 is the low-voltage board BDC(L), T1 the transformer BDC(TF), T2 the inverter (INV) board. That is a manual signal for the **name**, so with the LCD the name is **high**. The Modbus PDF's names (`Tinner`, `Tradiator1/2`) describe different places and are set aside, which caps the name at high.
+
+#### DSP source: IR 67 is one 16-bit OCP trip counter (2026-12)
+
+> **Question:** the LCD label `OCP/Grid OnOff Cnt` names two counts. Does IR 67 hold both, packed
+> into one word (for example one count per byte)?
+>
+> **Answer: no.** IR 67 is one full 16-bit counter, the OCP count. The grid on/off count is a
+> separate counter that reaches the dongle as **IR 14**. The LCD prints the two registers next to
+> each other under one label.
+
+Images: ARM `FAAB-1Bxx_20240528_App`; DSP `fAAB-xx1C_Para375_20240619` and
+`FAAB-xx1C_Para075_20240619` (the DSP pair of the same release, in the private
+`lxp-factory/18kpv/dsp-firmware/`). The DSPs were decompiled with Ghidra 12.1.2 + `ghidra-tms320c28x`
+([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#ghidra-setup-used) recipe, base `0x80000`,
+`SetupF28377D.java CPU1`). DSP addresses are Ghidra's word addresses for that import.
+
+**The path, hop by hop:**
+
+| hop | where | what happens to the value | evidence |
+|---|---|---|---|
+| DSP counter | word `0x10417` | the DSP's control code tests ePWM1's trip-zone flag register (`0x4093`) for bit 1, the cycle-by-cycle (CBC) trip flag. If it is set, it clears the flag through `0x4097` and adds 1 to `0x10417` (`INC` at `0x84fe1`, in `FUN_00084f95`) | static; Ghidra's reference list for `0x10417` has exactly 3 entries: this one write and two reads |
+| DSP frame | tag-5 record, bytes 5–6 | the record builder `FUN_0009717c` (tag 5) sends `0x10417` as big-endian high byte then low byte (the two reads, `0x976c4`/`0x976cc`). The same record carries the grid on/off count `0x1043b` in bytes 3–4 | static |
+| ARM RAM | u16 `0x20009a32` | the frame parser `sub_08021b9c` stores bytes 5–6 as `hi*256 + lo` (`0x080229f4`), and bytes 3–4 into `0x20009a34` (IR 14) | **dynamic**: the parser emulated in Unicorn with a numbered frame. Tag 5 puts bytes 5/6 in `0x20009a32` and 3/4 in `0x20009a34`; tag values 0–4 and 6–7 (the ones tried) touch neither |
+| IR 67 / LCD | IR 67; VP `5080` | served and shown as that u16, unchanged | trace18k (above) |
+
+**What the count means:**
+- It counts **ePWM1 cycle-by-cycle trip events**. ePWM1's trip setup (`FUN_000992ad`) enables the
+  CBC trip inputs TZ1–TZ3 and sets the trip action to force both outputs low. A cycle-by-cycle trip
+  is the usual pulse-by-pulse hardware current limit, which fits the label `OCP`. Which comparator
+  or board signal drives TZ1–TZ3 is **not traced**, so "over-current" rests on the label and the
+  trip type.
+- It goes up by at most 1 per pass of the control routine that checks the flag. So it counts passes
+  that found a trip latched, not separate fault episodes: one long over-current burst can add many.
+- **No code clears it or writes any other value.** It is a free-running u16, wrapping 65535 → 0. It
+  presumably starts at 0 when the DSP boots (C start-up zeroing, not checked), so it is a count since
+  the last DSP reset, not a lifetime total.
+- The same check also feeds a second, separate counter (`0x1034e`) that sets a flag bit (`0x80` of
+  `0x10349`) after 10,000 trips and starts again. Nothing shows that one on the dongle.
+- **Para075 matches Para375**: same increment on the same flag and the same tag-5 layout. The two
+  images differ byte-wise, but these routines decompile alike.
+
+**Where packing *does* exist, so it isn't confused with IR 67:** the DSP's own event-log records
+(`FUN_00093861` and its neighbours, written through `FUN_0009b9af`) pack a counter into a high byte
+over a state byte (`0x10428`): the grid on/off count `0x1043b` in one record type, another counter
+(`0x10418`) in another. Neither the ARM nor the dongle reads those records as IR 14 or IR 67. The
+dongle registers carry the counters whole.
+
+**Rating:** unchanged at **high**. The DSP trace is firmware evidence. It confirms the LCD + manual
+reading (one count, the OCP one) and rules out packing, but it doesn't change the rating signals
+([provenance.md](provenance.md#confidence-scale)).
 
 ### 6000XP
 
@@ -169,6 +226,7 @@ comes from the unscaled RAM, which is not reachable over Modbus.
 - **Resolution loss:** the inverter has the temperature at 0.1 °C; Modbus truncates to whole °C (toward zero, so −0.9 °C reads 0).
 - The Modbus PDF's range column (0-65535) contradicts its own "signed" marking; treat as s16.
 - **Thresholds (12000XP):** the ARM doesn't check the 12000XP manual's T1/T2 warning/fault limits (p.51). `tools/ramxref.py` on `0x2000ce7a`/`0x2000ce78` finds four users: the IR getter, the Other-tab filler, the bank writer `sub_08025ab8`, and `sub_080172d0`. That last one is a fan-speed hysteresis (static read, `0x0801794a…0x080179a2`): it writes 100 to two fan-demand bytes when T2 ≥ 80.0 °C or T1 ≥ 73.0 °C (or bank `+0xd4` bit 13 is set), and 0 once T2 < 70.0 °C and T1 < 63.0 °C. Those are not the manual's 87/90/95/105 °C, so the warning/fault limits live elsewhere (DSP/safety side) and stay medium (manual only). **Extended (2026-12):** the over-temperature bits themselves (W013/E025) are relayed on every model, and the 18kPV and 6000XP ARM don't check the limits either. See [who raises them](#over-temperature-warning-and-fault-who-raises-them).
+- **18kPV `OCP/Grid OnOff Cnt` is two registers, not one.** The LCD label (and the 18kPV manual's figure) joins two names because the row shows two values: **IR 67 = OCP count**, **IR 14 = grid on/off count**. Each is a whole u16. Don't decode IR 67 as a packed pair, and don't map the grid on/off count to IR 67 ([DSP source](#dsp-source-ir-67-is-one-16-bit-ocp-trip-counter-2026-12)).
 - Earlier "range 0-65535" in this file's top table dropped; earlier "Tbat likely BMS/CAN1" and "Tinner not yet traced" corrected to *constant 0*.
 
 ## Test coverage
