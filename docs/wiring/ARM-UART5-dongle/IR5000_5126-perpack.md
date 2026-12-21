@@ -113,7 +113,7 @@ the Modbus getters do not read.
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (12000XP); FAAB-1Bxx (18kPV, see [18kPV](#18kpv)).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (12000XP); FAAB-1Bxx (18kPV, see [18kPV](#18kpv)); ccaa-xx12xx (6000XP, method in [provenance.md](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 > **None of the documents covers this bank:** the Modbus PDF stops well short of
 > IR 5000, neither the 12000XP manual nor the 18kPV manual has a per-pack screen or table (searched "pack", "Battery_ID", "cell voltage": only the 12000XP Battery-tab aggregate rows, 12000XP manual p.49), and no factory HMI Data-menu row
 > sources the per-pack array (`tools/hmi_data_trace.py` lists none). Everything below
@@ -225,7 +225,8 @@ list (Monitor tab, *Battery Information*).
 
 **Served, with the same layout as the 12000XP.** The func-04 handler (`sub_0801c5a8`) answers
 IR 5000-5126 by re-running the IR serializer with start 5000. Anything from 500 to 4999, or above
-5126, gets an exception (IR 186-499 read 0).
+5126, gets exception 3. (IR 186-245 echo HR 186-245 and IR 246-499 read 0; see
+[IR 153-235](IR153_235-beyond-spec.md#18kpv).)
 - **Layout:** the per-pack table starts at `0x20005298`, with a **0x36-byte stride**. Slots are at 5000 / 5030 / 5060 / 5090, with 27 registers used per slot and 5027-5029 empty. The first register of each slot is gated by `0x20009a9a`.
 - **Fields:** they come from consecutive table words in the same order the 12000XP doc lists (pack voltage at slot +8 = `0x200052a8`, SOC/SOH bytes at +10, cell min/max at +12…+15, the ASCII id at +19…+26).
 - **Ratings:** no LCD page shows the per-pack data (no shadow filler reads the table at `0x20005298`), and the 18kPV manual and the Modbus PDF do not cover it, so the rows stay *low*. The match with the 12000XP is structural, not an 18kPV source.

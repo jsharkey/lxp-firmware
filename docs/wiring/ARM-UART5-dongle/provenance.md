@@ -58,6 +58,22 @@ It shows `Pgen` (VP `5056`) as whole `W`, the last home power field whose format
 The other fields (PV `0.4V 0W` …, battery `78% 53.6V 1066W`, UPS `381W 242.4V 60.00Hz`, house `0W`, energy panel)
 render as on the first photo.
 
+### 6000XP panel photos
+
+Two photos of **physical 6000XP** home screens, supplied by the repo owner (2026-12) and kept privately in
+`lxp-factory/6000xp/photos/`. Neither firmware build is recorded. They count as **LCD** evidence for the
+fields they show: values a running unit puts on the panel, in the layout the emulated `ccaa-xx12xx`
+render gives. Cite them as "6000XP panel photo 1" and "6000XP panel photo 2"; the field-by-field check is in
+[docs/57](../../57-6000xp-modbus-surface.md#real-unit-check-two-6000xp-panel-photos).
+
+| photo | file | shows |
+|---|---|---|
+| 1 | `6000XP-LCD-home-ccaa-xx12xx-2026-12.jpg` | split-phase, lithium, generator input, UPS enabled, Normal: PV1 `353 V`, battery `53.5 V`, GEN `0 Hz`, UPS2 `120 V`, load `5 %` (L2) |
+| 2 | `6000XP-LCD-home-STA11-bypass-2026-12.jpg` | single-phase 230 V, status `STA : 11` (bypass): GRIDA `234 V`, UPS `234 V`, load `3.25 kW` / `65 %`, battery `49.9 V`, PV1 `181 V` |
+
+They confirm format and placement (unit, decimals, which area) on a real unit. The ratings already rest on
+the emulated LCD trace and the manual, so the photos are cited in those cells but move none of them.
+
 ### Older 18kPV manual revisions
 
 `lxp-factory/18kpv/` also holds three older revisions of the same 18kPV user manual. They are the

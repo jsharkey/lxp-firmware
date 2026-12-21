@@ -825,3 +825,35 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Verdict:** our firmware follows the traced restore defaults (PV off-grid on, inner N-PE bond off)
   and documents the manual mismatch. An installer who relies on the manual's "enable" for N-PE must
   set it by hand.
+
+## Q33 — Fault/warning history logs event starts only, and never logs bit 31
+
+- **What:** the factory fault and warning histories (IR 400-519, IR 1000-1119) record a timestamped entry
+  when a bit of IR 60/61 or IR 62/63 **rises**. Nothing is recorded when it clears, so a reader can't tell
+  how long an event lasted from the history; poll IR 60-63 for that. IR 60-63 themselves aren't latched.
+- **Also:** bit 31 of either word is shown in IR 61/63 but never logged (the writer loops over bits 0-30).
+  Bits set at the moment the history arms, about 45 task-loop builder passes after boot, are logged then,
+  once per boot.
+- **Layout:** newest-first list of 20 six-word entries, shifted on each new event; no head pointer.
+- **Evidence:** `tools/hist_inject.py` on the 6000XP and 12000XP images (all checks pass on both; re-run on 2026-12-21 against current `main`: 22 and 21 checks pass).
+  Each new entry also schedules a save to non-volatile memory (6000XP, static reading). Details:
+  [IR400_1119-event-history.md](wiring/ARM-UART5-dongle/IR400_1119-event-history.md#how-events-start-end-and-get-logged-injected-events-2026-12).
+- **Our firmware:** doesn't serve these ranges yet. If it does, matching the factory means rising-edge only
+  and skipping bit 31, or else documenting the difference.
+- **Status:** confirmed in emulation (6000XP and 12000XP); no real-unit check.
+
+## Q34 — 18kPV IR 186-245 return holding-register values
+
+- **What:** on the 18kPV (`FAAB-1Bxx`), IR 186-245 aren't 0. They return HR 186-245 as of the last
+  holding-register read. Both serializers fill the same 500-word buffer (`0x20005d58`): the IR one
+  writes words 0-185 and the HR one words 0-245. The func-04 handler copies any window that ends at
+  or below IR 500.
+- **Also:** IR 246-499 read 0. Reads ending past IR 500 (outside 5000-5126) get exception 3. The
+  6000XP / 12000XP history ranges (IR 400-519, 1000-1119) don't exist; the 18kPV's history is on its
+  LCD only.
+- **Evidence:** `tools/hist_inject.py 18kpv` (16 checks pass, re-run 2026-12-21), which calls the firmware's own handler and HR serializer.
+  Earlier docs said IR 186-499 always read 0; that was a cold boot with no HR read. Details:
+  [IR153_235-beyond-spec.md](wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#18kpv).
+- **Our firmware:** a client polling IR 0-239 in one block from an 18kPV gets settings in 186-239. Don't
+  read anything into them.
+- **Status:** confirmed in emulation; no real-unit check.

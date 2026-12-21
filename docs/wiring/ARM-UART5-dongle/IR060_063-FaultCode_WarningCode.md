@@ -107,7 +107,7 @@ see [`IR006-InternalFault`](IR006-InternalFault.md) and
 
 ## Provenance & confidence
 
-> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv).
+> Method and rating scale: [provenance.md](provenance.md). Firmware: ceaa-07xx (07 image); 18kPV columns: FAAB-1Bxx, see [18kPV](#18kpv); 6000XP columns: ccaa-xx12xx, see [6000XP serving](#6000xp-serving-ccaa-xx12xx).
 
 ### Summary (for downstream register maps)
 
@@ -296,10 +296,19 @@ the bank serializer and the filler, and compares. For the record path, see below
   - +1 = active (1);
   - +2…+7 = RTC year, month, day, hour, minute, second (binary; the same bytes HR 12-14 serve);
   - +8 = a u16 context value (`0x20009a0c` when the new bits include bit 19 *Vbus over range*, `0x20009a0e` for bit 21 *PV volt high*, else 0).
-- **For each bit that turns off**, it clears +1 in the matching records.
+- **For each bit that turns off**, it clears +1 in the matching records (records 0-18 only).
 - **Counter:** a u16 event counter at +0xC8 saturates at 0xFFFF. Any new record sets config-dirty bit 10 (`0x20009a1c |= 0x400`), so the history is persisted.
 - **What the LCD shows (from the filler):** the code as VP word *n*·5 (an icon variable mapping value 0-31 to icons 276-307 for faults, 308-339 for alarms in the `48_*.icl` library: one text per bit), and the 6 time bytes as a hex variable (`--␣::` separators, mode `0x86`). The counter, VP `5364`/`53C9`, blanks the unused rows.
 - **Emulated:** RTC 24-05-28 12:34:56, then fault words `0x20` → `0x80020` → `0x80000` → `0`. Record 0 was code 19 (`0x13`), time bytes `18 05 1c 0c 22 38`, context `0x1234`. Record 1 was code 5. The count was 2 and bit 10 was set.
+- **Injected events (2026-12, `tools/hist_inject.py 18kpv`):** depth 20, newest first; bit 31 is
+  logged; bits rising together are logged lowest first. The active flag (+1) is **not** moved by the
+  shift, so only record 0's flag reliably belongs to its event. Comparison with the 6000XP / 12000XP
+  history: [IR 400-519 / 1000-1119](IR400_1119-event-history.md#18kpv).
+- **Where the words come from (static reading):** both are rebuilt from each DSP status frame
+  (`0x2000952c`) at `0x08024870`-`0x08024a3e`, then ARM conditions set or clear single bits in place.
+  Fault bit 0 (`M3 Rx failure`) is set when the DSP-frame timeout counter `0x20009a76` passes 100
+  (`0x08024b18`) and cleared when the next frame arrives (`0x08022f34`); the record writer runs right
+  after both. So, as on the other two models, the words follow their causes and aren't latched.
 
 **Fault bits on the 18kPV** (status = p48 label next to the bit icon, record = icon 276+bit;
 both read from the LCD's own images):
@@ -391,6 +400,13 @@ The 18kPV names settle the E017 question on the 12000XP side: bit 17 is
 `M8 Tx failure`, "DSP fails to receive data from M8". In the 18kPV manual (p.70), M8 is the CPU whose grid samples are
 compared with the DSP's (bit 27), i.e. the redundant/safety CPU. That fits the
 repo's reading of E017 as the safety-link loss.
+
+### 6000XP and 12000XP: live, not latched (injected events, 2026-12)
+
+**Set and cleared live, not latched** (6000XP and 12000XP, injected events): each bit follows its source on the next
+task-loop pass, both ways. Each rising edge is also logged with a timestamp in the fault or warning
+history; see [IR 400-519 / 1000-1119](IR400_1119-event-history.md#how-events-start-end-and-get-logged-injected-events-2026-12).
+Fault bit 31 is shown here but never logged.
 
 ### Terminology / discrepancies
 
