@@ -588,6 +588,13 @@ score is not enough. Three kinds count:
    give the same served value on every run, with the value non-zero in a meaningful share of runs.
    For energy counters, the integrator's sub-accumulator residuals must match too.
    Evidence: `tools/parity6k.py classify|power|energy`.
+4. **Same DSP field, swapped on both sides** (owner decision, 2026-12, for IR 65/66). The two ARMs
+   read the register from different frame offsets, but the two DSPs' own frame builders swap the
+   same two fields, so the same DSP quantity reaches the same IR end to end. The DSP side has to be
+   shown from both DSP images (same routine computes the pair, same downstream role for each
+   field). Evidence: `tools/tag49_map.py` for the ARMs, Ghidra + `tools/dsp_tagdiff.py` for the
+   DSPs ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md) §5). This one rests on static DSP
+   evidence: the DSPs are not emulated.
 
 A register the runs never exercise (always 0 on both) is **not** lifted: agreement on zeros proves
 nothing. One mismatch in any run disqualifies the register, and the mismatch is recorded. The

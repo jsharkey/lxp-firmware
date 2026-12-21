@@ -155,7 +155,7 @@ captures). The kind-1 rows are from §2 (`tools/tag49_map.py`). **Same** means e
 varying across runs. **Not exercised** means constant on both (usually 0), which is never lifted.
 **Differs** means at least one run disagreed, so the register is not fed the same way.
 
-### Lifted (52 rows)
+### Lifted (54 rows: 52, then IR 65/66 after §5)
 
 | kind | registers | 6000XP rating now |
 |---|---|---|
@@ -171,6 +171,7 @@ varying across runs. **Not exercised** means constant on both (usually 0), which
 | 2, BMS CAN (12 runs) | IR 5 high byte (SOH), 83, 101-104, 106 | very high |
 | 2 | IR 99, 100 | high |
 | 2 | IR 87, 96 | medium |
+| 4, DSP field swapped on both sides (§5; added later) | IR 65, 66 | very high (were medium) |
 
 **Rule B** also holds for IR 12 and IR 20, which are now `6000XP traced: yes (per-leg rule: …)`. In
 24 real-unit polls, IR 193 + IR 194 − IR 12 is −6 to +10 counts (≤ 0.42%), and IR 127 + IR 128 − IR 20
@@ -183,7 +184,6 @@ is −1 to +11 (≤ 0.46%). Their legs are LCD-traced on the 6000XP (`Grid1/Grid
 |---|---|---|
 | IR 0 (state) | differs, 250/300 | with `BANK+1 = 8` the 12000XP maps unknown modes to `0x08` (PV Charge), the 6000XP doesn't (e.g. 12k `0x08`, 6k `0x0c`) |
 | IR 61 (fault high word) | differs, 269/300 | fault bit 16 is set locally by the 12000XP and not by the 6000XP |
-| IR 65, 66 | differs | tag 0 words swapped (§2) |
 | IR 7, 8 (PV power), IR 28/29 | differ / not exercised | 6000XP PV comes over USART1 (§2) |
 | IR 27 (to user), IR 212, IR 37/58 (energy to user), sub-accumulator `+0xb6` | differ | the grid-import path isn't computed the same way. Its input is not traced |
 | IR 95 (battery status) | differs, 11/12 | 12k `17`, 6k `16` once |
@@ -256,8 +256,10 @@ What this does not settle: which physical sensor each channel is.
   also drives a power derating from 56 °C.
 
 The evidence is consistent with IR 65/66 naming the same sensor role on both units, but it can't
-prove that. Rule A doesn't apply as written: the two ARM paths differ, so the rows stay as they are.
-The decision is listed below.
+prove that. Rule A as first written didn't cover it (the two ARM paths differ). **Owner decision
+(2026-12): it counts, as rule A kind 4** (provenance.md), so the 6000XP's IR 65/66 rows take the
+12000XP's rating: medium → very high (name high), with the caveat that the physical sensor is not
+proven.
 
 ### IR 105: a second battery-voltage reading (6000XP only)
 
@@ -302,10 +304,7 @@ python3 tools/dsp_hex2bin.py CCAA-xxxx12_dsp_251010_3.hex xx12.bin --byte-addres
 
 1. ~~**6000XP DSP side.**~~ Done in §5: the builders match, IR 105 is traced (inferred meaning),
    and the IR 65/66 role is consistent but not proven.
-2. **IR 65/66 rating (owner decision).** §5 shows that on both units IR 65 is the
-   bits-0/2/4 thermistor channel and IR 66 the bits-1/3/5 one: the ARM swap undoes a DSP swap. Rule A
-   requires the ARMs to feed the IR "the same exact way", and they don't (they read opposite frame
-   offsets). Should a role match proven across DSP+ARM count as kind 1?
+2. ~~**IR 65/66 rating.**~~ Decided: rule A kind 4, lifted to the 12000XP's rating (§5).
 3. **End-to-end 6000XP wire test.** Port `test_usart2_frame_reaches_modbus` to the 6000XP addresses
    above (feed a CRC'd frame on USART2, read IR 12/15/18/20 back).
 4. **USART1 peer** (6000XP PV, IR 1-3/64/67): which CPU sends frame `0x20004e58`.
