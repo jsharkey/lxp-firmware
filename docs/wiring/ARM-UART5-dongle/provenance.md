@@ -522,6 +522,13 @@ model's self-check). The panel is decoded through the firmware's own tables: the
   state texts (the LCD shows only the hex number), and the IR 60-63 fault and warning bit names. IR 195/196 are high
   but not marked traced: the Modbus PDF leaves them unnamed, so the shared name/unit/scale cells are `—`.
 
+**Where the untraced rows' data comes from** ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md), 2026-12). Most
+6000XP low IR rows are fed from the DSP's `0x49` frame on USART2. The 6000XP's own tag parser stores
+each of them from the same tag and frame offset as the 12000XP's (emulated on both images), and the
+6000XP's powers and energy counters are computed by functions that match the 12000XP's. Under the rule above, that
+is **not a rating signal**: no 6000XP row was re-rated for it. docs/56 lists the rows and the
+options for an owner decision.
+
 **How the untraced 6000XP rows are rated** (the scale above, with the manual as the only rating signal):
 
 - **medium**: the register is served and the 6000XP manual names the quantity or setting, i.e. an LCD-area

@@ -107,6 +107,19 @@ It is a safety interlock, not a passive monitor.
   redundancy differently from the 18kPV (`fAAB`); the 12000XP external-safety-CPU
   arrangement is not fully resolved.
 
+## 6000XP (ccaa-xx12xx): the same link and frame
+
+`ccaa-xx12xx_comm_250806.bin` receives the same `0x49`/type-1 frame on its USART2
+(`0x40004400`, vector 54 → `sub_0801cfc4`), through the same chain: assemblers
+`sub_0801cd9e`/`sub_0801ce70` (opcode-identical to the 12000XP's `sub_0801bb0e`/`sub_0801bbe0`),
+frame buffer `0x20004af0`, distributor `sub_0802098a` (trust counter `0x20007342` ≥ `0x54`),
+tag parser `sub_0801fec4`, bank `0x20006a78`. Run on a marker frame, its tag parser decodes the
+same tag/offset layout as the 12000XP's `sub_08025ab8` for every served field except IR 65/66
+(the two temperature words are stored the other way round) and IR 105 (6000XP only). Tags 13/14
+(PV) aren't decoded: the 6000XP's PV comes over its USART1 instead. Full tables, method and
+open items: [docs/56](../56-6000xp-dsp-ingest-vs-12000xp.md) (`tools/tag49_map.py`). Static for
+the ISR→distributor links, dynamic for the parser; the 6000XP DSP's own frame builder is not checked.
+
 ## Factory RX buffer (ceaa-07xx)
 
 Per-frame linear RX buffer **64 B** at `0x2000af60` (`sub_0801bb0e`, guard
