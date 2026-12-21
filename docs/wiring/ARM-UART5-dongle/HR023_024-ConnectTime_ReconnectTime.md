@@ -9,9 +9,10 @@
 
 ## Side-effects of writing
 
-**Grid-sync timing for the DSP** — persisted to config flash and pushed to the DSP
-in the config snapshot over USART3 ([`docs/08`](../../08-arm-dsp-config-protocol.md)).
-Govern how long the unit waits before (re)connecting to the grid.
+**Grid-connect delays.** Persisted to config flash on every model. *(Corrected 2026-12:)* the
+12000XP does **not** push them to the DSP and nothing on it acts on them (stored-only). The
+6000XP pushes them in config block 8, and only the newer DSP `CCAA-xxxx15` uses them,
+as its connect/reconnect delay ([details](#never-used-on-the-12000xp-used-on-the-newer-6000xp-2026-12)).
 
 **Factory storage is one byte each** (`0x2000cd61` / `0x2000cd62`), so the
 factory accepts only **1-255 s** — narrower than the Modbus PDF's 30-600 / 0-900 (see
@@ -25,8 +26,8 @@ below). A stored `0` is replaced by the default on config load (30 s / 60 s).
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 23 | ConnectTime | grid connection waiting time | s | 1 | 0 | no | high (Monitor Center Overview p.22, p.40 "Connect Time(s)"; was medium: firmware trace + black-box: served, 1-255, default 30; name and unit from the Modbus PDF; its 30-600 range doesn't hold, see discrepancies) | no | high (Monitor Center Overview p.22, p.40 "Connect Time(s)"; was medium: firmware trace + Modbus PDF: u16 `0x200088fe`, writes 0-600; no LCD field, 18kPV manual silent; Lux LXP-LB-US 12K manual p.45 Rule 21 enter service `Connection delay time` in s, default 300, 1-600, agrees on name, unit and the 600 s ceiling; firmware also accepts 0; 300 s is the Rule 21 profile default) | no | high (Monitor Center Overview p.22, p.40 "Connect Time(s)"; was medium: firmware bounds + Modbus PDF: writes accept 1-255 s (`tools/write6k.py`); served from byte `0x200068b1` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 24 | ReconnectTime | grid reconnection waiting time | s | 1 | 0 | no | high (Monitor Center Overview p.22, p.40 "Reconnect Time(s)"; was medium: firmware trace + black-box: served, 1-255, default 60; name and unit from the Modbus PDF; its 0-900 range doesn't hold, see discrepancies) | yes | very high (LCD Advanced › `Reconnect time(S)`, s16 3.0 + 18kPV manual p.50 Advanced figure `Reconnect time(S)` + Modbus PDF `ReconnectTime` s; writes 0-3600) | no | high (Monitor Center Overview p.22, p.40 "Reconnect Time(s)"; was medium: firmware bounds + Modbus PDF: writes accept 1-255 s (`tools/write6k.py`); served from byte `0x200068b2` raw; 6000XP manual silent) | HMI trace | — | — | — |
+| HR 23 | ConnectTime | grid connection waiting time | s | 1 | 0 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-15 moves (full frames, HR 21 b1 control); ceaa-07xx; was high (Monitor Center Overview p.22, p.40 "Connect Time(s)"; was medium: firmware trace + black-box: served, 1-255, default 30; name and unit from the Modbus PDF; its 30-600 range doesn't hold, see discrepancies)) | no | high (Monitor Center Overview p.22, p.40 "Connect Time(s)"; was medium: firmware trace + Modbus PDF: u16 `0x200088fe`, writes 0-600; no LCD field, 18kPV manual silent; Lux LXP-LB-US 12K manual p.45 Rule 21 enter service `Connection delay time` in s, default 300, 1-600, agrees on name, unit and the 600 s ceiling; firmware also accepts 0; 300 s is the Rule 21 profile default) | no | high (Monitor Center Overview p.22, p.40 "Connect Time(s)"; was medium: firmware bounds + Modbus PDF: writes accept 1-255 s (`tools/write6k.py`); served from byte `0x200068b1` raw; 6000XP manual silent); used: on ccaa-xx15xx + CCAA-xxxx15 it rides block 8 into a DSP connect/reconnect timer (on ccaa-xx12xx + CCAA-xxxx12 block 8 is dropped, so it has no effect there) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 24 | ReconnectTime | grid reconnection waiting time | s | 1 | 0 | no | n/a (unused: ARM readers only defaults, sanitizer, getter, writer; no byte of DSP blocks 0-15 moves (full frames, HR 21 b1 control); ceaa-07xx; was high (Monitor Center Overview p.22, p.40 "Reconnect Time(s)"; was medium: firmware trace + black-box: served, 1-255, default 60; name and unit from the Modbus PDF; its 0-900 range doesn't hold, see discrepancies)) | yes | very high (LCD Advanced › `Reconnect time(S)`, s16 3.0 + 18kPV manual p.50 Advanced figure `Reconnect time(S)` + Modbus PDF `ReconnectTime` s; writes 0-3600) | no | high (Monitor Center Overview p.22, p.40 "Reconnect Time(s)"; was medium: firmware bounds + Modbus PDF: writes accept 1-255 s (`tools/write6k.py`); served from byte `0x200068b2` raw; 6000XP manual silent); used: on ccaa-xx15xx + CCAA-xxxx15 it rides block 8 into a DSP connect/reconnect timer (on ccaa-xx12xx + CCAA-xxxx12 block 8 is dropped, so it has no effect there) | HMI trace | — | — | — |
 
 Served on ceaa-07xx (real RAM, writable), but on no HMI screen and not in the
 12000XP manual, so name and unit rest on the Modbus PDF alone. Use the **factory range 1-255**
@@ -97,6 +98,18 @@ Raised from medium to high under the [Monitor Center rule](provenance.md#monitor
 - **HR 23** `ConnectTime`, 6000XP: Monitor Center Overview p.22, p.40 "Connect Time(s)".
 - **HR 24** `ReconnectTime`, 12000XP: Monitor Center Overview p.22, p.40 "Reconnect Time(s)".
 - **HR 24** `ReconnectTime`, 6000XP: Monitor Center Overview p.22, p.40 "Reconnect Time(s)".
+
+### Never used on the 12000XP; used on the newer 6000XP (2026-12)
+
+**12000XP (`ceaa-07xx`): n/a (unused)** under the [never used](provenance.md#never-used-fields-owner-decision-2026-12) rule. The old high ratings (Monitor Center) stay in the cells as "was …".
+- Readers of `0x2000cd61`/`cd62`: the defaults writer `sub_08012f06`, the sanitizer `sub_08013808` (`0` → 30 / 60), the getter `sub_0801d48c` and the writer `sub_0801f596`. Other loads of the block base use offsets `+0x44` and up.
+- A single-write sweep over DSP blocks 0-15, full frames, each value on its own fresh boot (HR 23 and HR 24 each 29 vs 200 and 1 vs 255): no byte moves. Block 9 `0x17`-`0x1b` is clock residue and is left out. Control: HR 21 bit 1 moves block 0 `0x2c`.
+- No HMI field (see Trace evidence). So the 12000XP's grid-connect delay, if it has one, comes from the DSP's own settings, as with the trip points and times in [HR025_062](HR025_062-grid-protection.md#12000xp-trip-times-have-no-consumer-2026-12). The [push matrix](../ARM-USART3-DSP/hr-push-matrix.md) listed HR 23 as ARM-local; it is stored-only.
+
+**6000XP: ratings kept, because the newest release uses them.**
+- `ccaa-xx12xx` + `CCAA-xxxx12`: the ARM readers are storage only (defaults `sub_08014d28`, sanitizer `sub_080157ec`, getter, writer) plus the block-8 staging `0x0801f0da`, and that DSP drops block 8. On that release they would meet the receive-side rule.
+- `ccaa-xx15xx` + `CCAA-xxxx15`: u16 fields at `+0x94`/`+0x96` (base `0x20009df8`). The readers are the same roles: defaults `sub_08014e98`, sanitizer `sub_08015b00`, getter `sub_08036750`, writer `sub_08038750`, staging `0x08020ee4`. The DSP parses them into `0x9b0a`, and `FUN_003f0872` sets a timer limit to 50 × HR 23, or × HR 24 when state bit `0x9ac5 & 0x80` is set. When the count reaches it, the routine sets `0x9ac5 |= 0x40`. In `FUN_003f3412` that bit gates whether a requested mode (`0x9ae0` high byte, values `0x10`/`4`) is copied into `0x9961`'s high byte, so the delay holds back that mode change. `FUN_003f0872` runs from the code at `0x3f147e`, which `FUN_003f5180` registers as a task (slot 2, period `0x12c`) on the path from the reset vector (`0x3e9033` → `FUN_003f52c8` → `FUN_003f540e` → `FUN_003f5170` → `FUN_003f5180`).
+- Under part 4 of the rule, a release that uses a field reverses the rating for that release. The newest 6000XP set uses them, so the cells keep their ratings, with the release split noted. Meanings of the bits and modes are inferred; a 20 ms tick is inferred from the × 50.
 
 ### 6000XP: where they go (2026-12)
 

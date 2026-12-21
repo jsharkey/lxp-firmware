@@ -446,7 +446,7 @@ HR 25, 26, 37, 52 and 53 now rate **n/a (unused)** on the 6000XP. *Update:* HR 2
 
 **What changes:**
 - **6000XP ratings: HR 59-62 move to n/a (unused).** The proof is receive-side on `ccaa-xx12xx` + `CCAA-xxxx12`, where block 8 is dropped, under the amended part 2 of the [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12). HR 60's was high (Monitor Center), the other three were medium. On `ccaa-xx15xx` + `CCAA-xxxx15` the block is parsed but the field is never read. The owner accepted that as proof (2026-12, the parsed-but-never-read branch of [part 2](provenance.md#never-used-fields-owner-decision-2026-12)), so the cells hold on both releases.
-- HR 23/24 on the 6000XP keep their ratings. Their first stated reason (an ARM reader) was wrong, and the real use is on the xx15 DSP.
+- HR 23/24 on the 6000XP keep their ratings. Their first stated reason (an ARM reader) was wrong, and the real use is on the xx15 DSP. *(Follow-up: they rate n/a on the 12000XP; see [HR023_024](HR023_024-ConnectTime_ReconnectTime.md#never-used-on-the-12000xp-used-on-the-newer-6000xp-2026-12).)*
 - HR 63 rides in the same dead word on the 6000XP (block 8 `0x15`). *Done (2026-12):* it now rates n/a on the 6000XP and the 12000XP ([HR063](HR063-PowerSoftStartSlope.md#never-used-on-the-12000xp-or-6000xp-2026-12)).
 - **Physical cross-check (suggested):** set HR 60 to 10 % on a loaded 6000XP and a 12000XP. If the trace is right, output power isn't capped on either.
 
