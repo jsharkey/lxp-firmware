@@ -34,6 +34,17 @@ charge/discharge gate work and is a hand-off.
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | HR 104 | DischgChgSWCMD | discharge/charge switch command | enum | 1 | 0 | no | low | no | low (served from `0x20009b20`, but every write is refused) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 104 DischgChgSWCMD | Modbus PDF p.20 | `DischgChgSWCMD` | command, 0-2: 0 nothing, 1 switch discharging to charging, 2 switch charging to discharging |
+|  | others | — | silent (no HMI/LCD field on any model; no manual, Lux or Monitor Center entry; the Monitor Center's `Forced Discharge` settings are HR 82-89) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 104 DischgChgSWCMD | Per the Modbus PDF, a one-shot command to flip the battery's power direction (0 none, 1 discharge→charge, 2 charge→discharge). No model shows it acting: the 12000XP and 6000XP serve a constant 0, and the 18kPV holds a value (0 at boot) but refuses every write. The effect is not traced. | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

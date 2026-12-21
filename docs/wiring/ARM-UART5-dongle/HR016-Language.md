@@ -21,6 +21,17 @@ no inter-processor effect. (Panel: [`docs/wiring/ARM-LCD`](../../wiring/ARM-LCD-
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | HR 16 | Language | Language (0 English, 1 German) | enum | 1 | 0 | no | low (Modbus PDF only; stored but no visible effect, 12000XP manual silent) | no | medium (firmware trace + Modbus PDF: byte `0x200088fb`, accepts 0-1; no LCD variable, 18kPV manual silent) | no | low (Modbus PDF only: served from byte `0x200063bb` raw; 6000XP manual silent; writes (`tools/write6k.py`): every value is refused (exception 2, illegal address: not writable)) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 16 Language | Modbus PDF p.14 | `Language` | 0 English, 1 German; range 0-1 |
+|  | others | — | silent (no panel item or manual entry on any model; the web pages' own language switch in the 6000XP manuals is not this) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 16 Language | Display-language code, per the Modbus PDF 0 English / 1 German. Stored and served, but no panel reads it (12000XP default 1 on an English-only panel), so the value names are unproven. Writes: the 18kPV takes 0-1 and the 6000XP refuses every write; the 12000XP boot check keeps 0-5. | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

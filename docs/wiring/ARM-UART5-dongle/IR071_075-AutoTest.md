@@ -36,6 +36,29 @@ progress/results back to the dongle.
 | IR 74 | uwAutoTestTripValue | measured trip value | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | no | low (served from `0x20009a28`; no LCD field) | no | low (Modbus PDF only: served from u16 `0x200070fe` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
 | IR 75 | uwAutoTestTripTime | measured trip time | ms | 1 | 0 | no | low | no | low (served from `0x20009a2a`; no LCD field) | no | low (Modbus PDF only: served from u16 `0x200070fc` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 71 b0-3 AutoTestStart | Modbus PDF p.10 | `AutoTestStart` | 0 not activated, 1 activated |
+| IR 71 b4-7 ubAutoTestStatus | Modbus PDF p.10 | `ubAutoTestStatus` | 0 waiting, 1 testing, 2 test fail, 3 V test OK, 4 F test OK, 5 test pass |
+| IR 71 b8-11 ubAutoTestStep | Modbus PDF p.10 | `ubAutoTestStep` | which test is running: 1 V1L, 2 V1H, 3 F1L, 4 F1H, 5 V2L, 6 V2H, 7 F2L, 8 F2H |
+| IR 72 wAutoTestLimit | Modbus PDF p.10 | `wAutoTestLimit` | the step's voltage limit (steps 1, 2, 5, 6; 0.1 V) or frequency limit (steps 3, 4, 7, 8; 0.01 Hz) |
+| IR 73 uwAutoTestDefaultTime | Modbus PDF p.10 | `uwAutoTestDefaultTime` | ms, no description |
+| IR 74 uwAutoTestTripValue | Modbus PDF p.10 | `uwAutoTestTripValue` | 0.1 V / 0.01 Hz by step; its text repeats IR 72's "limit" wording |
+| IR 75 uwAutoTestTripTime | Modbus PDF p.10 | `uwAutoTestTripTime` | ms, no description |
+| IR 71-75 | others | — | silent (no HMI/LCD field on any model; no EG4 or Lux manual entry; no Monitor Center item. The only AutoTest labels on screens and in manuals are the W005 warning bit's, in [IR 60-63](IR060_063-FaultCode_WarningCode.md)) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 71 b0-3 AutoTestStart | Grid-protection self-test start flag: 0 not started, 1 started. On the 12000XP this nibble serves the same byte as HR 98 AutoTestStart, so it mirrors the start command. | — (silent) |
+| IR 71 b4-7 ubAutoTestStatus | Self-test status code, values as the Modbus PDF lists them (0 waiting … 5 test pass); the values aren't traced (no writer found, nothing renders them). | — (silent) |
+| IR 71 b8-11 ubAutoTestStep | Which voltage (V) or frequency (F) trip test runs, 1-8 (V1L, V1H, F1L, F1H, V2L, V2H, F2L, F2H) per the Modbus PDF; not traced. | — (silent) |
+| IR 72 wAutoTestLimit | The current step's trip limit, raw: 0.1 V on voltage steps, 0.01 Hz on frequency steps, per the Modbus PDF; not traced. | — (silent) |
+| IR 73 uwAutoTestDefaultTime | The current step's default (set) trip time in ms, raw; meaning from the Modbus PDF name only. | — (silent) |
+| IR 74 uwAutoTestTripValue | The value at which the step actually tripped, raw, 0.1 V or 0.01 Hz by step; meaning from the Modbus PDF name only. | — (silent) |
+| IR 75 uwAutoTestTripTime | The time the step took to trip, in ms, raw; meaning from the Modbus PDF name only. | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

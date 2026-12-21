@@ -154,6 +154,47 @@ Registers for the pack at base `B` = 5000 + 30·slot (shown for slot 0).
 | IR 5018 | PP_S4_W2 | version/protocol | — | 1 | 0 | no | low | no | low (served from `0x200052bc` (pack slot 0); no LCD field) | no | low (gated: IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-table state (`0x20007308`, `0x2000730e`) is set; the pack table was not followed; 6000XP manual silent) | firmware trace | no | no | no |
 | IR 5019-5026 | PP_S5/S6 | ASCII pack id (2 chars/reg, low byte first) | text | — | — | no | high (Monitor Center Overview p.9 Battery Information "Battery ID", the name of the battery; was medium: firmware trace + live capture: ASCII pack name; no HMI, manual or Modbus PDF) | no | low (served: ASCII bytes `0x200052be…cd`; no LCD field) | no | low (gated: IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-table state (`0x20007308`, `0x2000730e`) is set; the pack table was not followed; 6000XP manual silent) | firmware trace | no | no | no |
 
+### Labels & descriptions
+
+Every row is one pack's field (slot 0 shown; slots 1-3 repeat at +30). No Modbus PDF entry, HMI/LCD row
+or model manual covers the bank, so the only vendor source is the Monitor Center Overview's per-battery
+list (Monitor tab, *Battery Information*).
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 5008 PP_S2_W0 | Monitor Center Overview p.9 | `Total Voltage` | the battery's total voltage, one entry per battery |
+| IR 5009 PP_S2_W1 | Monitor Center Overview p.9 | `Current` | the battery's charge/discharge current |
+| IR 5010 PP_S2_W2 | Monitor Center Overview p.9 | `SOC`, `SOH` | the battery's state of charge and state of health |
+| IR 5011 PP_S2_W3 | Monitor Center Overview p.9 | `Cycle Count` | how many full charge-discharge cycles the battery has done (under *Show all parameters*) |
+| IR 5012 PP_S3_W0 | Monitor Center Overview p.9 | `Max. Temp` | worded as the number of the hottest cell |
+| IR 5013 PP_S3_W1 | Monitor Center Overview p.9 | `Min. Temp` | worded as the number of the coolest cell |
+| IR 5014 PP_S3_W2 | Monitor Center Overview p.9 | `Max. Volt` | worded as the number of the highest-voltage cell |
+| IR 5015 PP_S3_W3 | Monitor Center Overview p.9 | `Min. Volt` | worded as the number of the lowest-voltage cell |
+| IR 5019-5026 PP_S5/S6 | Monitor Center Overview p.9 | `Battery ID` | the battery's name |
+| IR 5000-5007, 5016-5018 | all | — | silent (no document or screen names them) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 5000-5001 PP_S0_W0/W1 | Unknown pack words from CAN `0x400` bytes 0-3; zero in the live capture. | — (silent) |
+| IR 5002 PP_S0_W2 | Pack status/flags word (CAN `0x400` bytes 4 and 7); bit meanings not traced. | — (silent) |
+| IR 5003 PP_S0_W3 | Probably the pack's capacity in Ah (280 per pack, summing to IR 97); arithmetic match only. | — (silent) |
+| IR 5004 PP_S1_W0 | The pack's charge-voltage reference, 0.1 V (equals IR 83 live). | — (silent) |
+| IR 5005 PP_S1_W1 | Probably the pack's charge-current limit, 0.1 A (two packs sum to IR 81); arithmetic match only. | — (silent) |
+| IR 5006 PP_S1_W2 | Probably the pack's discharge-current limit, 0.1 A (two packs sum to IR 82); arithmetic match only. | — (silent) |
+| IR 5007 PP_S1_W3 | An unidentified limit (450 live; no aggregate register matches). | — (silent) |
+| IR 5008 PP_S2_W0 | The pack's own voltage, 0.01 V (finer than the aggregate IR 4's 0.1 V). | adds: the 0.01 V scale |
+| IR 5009 PP_S2_W1 | The pack's current, signed; 0.1 A is probable, but scale and sign were not exercised (0 at idle). | adds: signed field; its scale isn't traced |
+| IR 5010 PP_S2_W2 | The pack's SOC in the low byte and SOH in the high byte, whole %. | adds: the byte packing |
+| IR 5011 PP_S2_W3 | Probably the pack's cycle count (the larger pack value equals IR 106); what counts as one cycle is not traced. | agrees (meaning); its full-cycle definition isn't traced |
+| IR 5012 PP_S3_W0 | The pack's highest cell temperature, 0.1 °C (its max across packs equals IR 103); sign not exercised. | corrects: it holds the temperature, not a cell number |
+| IR 5013 PP_S3_W1 | The pack's lowest cell temperature, 0.1 °C (its min across packs equals IR 104); sign not exercised. | corrects: it holds the temperature, not a cell number |
+| IR 5014 PP_S3_W2 | The pack's highest cell voltage, in mV (tracks IR 101). | corrects: it holds the voltage, not a cell number |
+| IR 5015 PP_S3_W3 | The pack's lowest cell voltage, in mV (tracks IR 102). | corrects: it holds the voltage, not a cell number |
+| IR 5016 PP_S4_W0 | Per-pack status/flags word (differs between packs); meaning not traced. | — (silent) |
+| IR 5017 PP_S4_W1 | Probably the pack firmware version (`0x0101` live). | — (silent) |
+| IR 5018 PP_S4_W2 | Probably a version/protocol word (`0x0203` live). | — (silent) |
+| IR 5019-5026 PP_S5/S6 | The pack's name as ASCII, two characters per register, low byte first (e.g. `Battery_ID_01`); battery-sourced, not built into any image. IR 5026 is a tail byte, not always 0. | adds: the encoding |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI | 12000XP manual | firmware trace / live | rating |

@@ -36,6 +36,17 @@ A diagnostic/trouble code distinct from the main fault bitfield (IR 60/61 — se
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | IR 6 | InternalFault | Internal DTC (safety-CPU diagnostic word) | — (raw code) | 1 | 0 | no | medium (firmware trace + Modbus PDF p.8 name only: no HMI row reads the source RAM, 12000XP manual silent; code values undefined) | no | low (Modbus PDF only: served from bytes `0x20009b2a`/`0x20009628`, no LCD VP reads them; 18kPV manual silent) | no | medium (ARM-parity rule A, kind 3: the same DSP frames through both images' state classifier give the same served value in 300/300 runs, non-zero in 259 (`tools/parity6k.py classify`); the 12000XP's rating carried over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results))); was: low (Modbus PDF only: served from byte `0x20006bd5` + u16 `0x20006b22`; 6000XP manual silent) | firmware trace | no | no | no |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 6 InternalFault | Modbus PDF p.8 | `InternalFault` | 0-65535; points to an internal DTC table the document doesn't contain |
+|  | others | — | silent (no HMI/LCD field on any model; no EG4 or Lux manual entry; the `E026` `Internal Fault` code is a FaultCode bit, IR 60-61; the Monitor Center Overview's `Internal Sample` chart, p.12, holds bus and battery voltages, not this word) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 6 InternalFault | A raw 16-bit internal diagnostic word, no scaling. On the 12000XP it is a word the safety CPU sends in its telemetry bank, copied unchanged, and it reads 0 whenever the undocumented HR 18 selector is non-zero (HR 18 boots 0). No source defines its codes. The 6000XP serves the same value from the same inputs (parity runs); the 18kPV's source isn't traced past the RAM read. | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

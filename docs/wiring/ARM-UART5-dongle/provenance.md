@@ -776,6 +776,46 @@ status LED colour. The icon VPs
 - Modbus PDF "PV1 voltage" vs 12000XP manual "MPPT1 voltage" — same quantity (PV input 1 = MPPT 1).
 ```
 
+### Labels & descriptions (2026-12)
+
+Each file carries a `### Labels & descriptions` section right after the Summary table. It records
+**what every source calls each field and what it says the field does**, then the **description we
+chose**. It changes no rating: confidence stays in the Summary. Two tables:
+
+```markdown
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 24 ReconnectTime | Modbus PDF p.15 | `ReconnectTime` | reconnection waiting time, 0-900 s |
+|  | 18kPV LCD | `Reconnect time(S)` Advanced (p43) | editable, whole seconds |
+|  | 18kPV manual p.50 | `Reconnect time(S)` (Advanced figure) | label only |
+|  | Monitor Center Overview p.22, p.40 | `Reconnect Time(s)` | the wait after an abnormal grid event before trying to reconnect |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 24 ReconnectTime | Reconnect delay, in whole seconds: ... | adds: the per-model range and default |
+```
+
+- **Sources, in this order**, one row each where the source names or describes the field: Modbus
+  PDF; 12000XP HMI; 12000XP manual; 18kPV LCD; 18kPV manual (incl. the LCD Menu Map); 6000XP LCD;
+  6000XP manual; LuxPower twin manual(s); Monitor Center (the Overview, or a manual's Monitor Center
+  chapter: name which). Leave out a silent source; if every source but the Modbus PDF is silent, say
+  so in one row (`others | — | silent`).
+- **Labels are verbatim**, in backticks, with the page or screen where they appear (they are the
+  interface vocabulary, which may cross over from `lxp-factory`). **Descriptions are always in our
+  own words**, short: never paste a vendor sentence (see `lxp-factory/AGENTS.md`).
+- **The chosen description** says what the field is and does, in 1-3 sentences: meaning, unit,
+  and anything a register-map user needs (range or encoding, per-model differences, what it gates or
+  is gated by). It must not claim more than the evidence in the file supports; where a vendor
+  description isn't backed by our trace, say so ("not traced") rather than repeat it as fact.
+- **vs Monitor Center** is one of: `agrees`; `adds: ...` (we know more, e.g. range, encoding,
+  per-model behaviour); `corrects: ...` (the Monitor Center text is wrong for this register, e.g. a
+  unit); `narrows: ...` (it describes a broader feature than the register holds); or `— (silent)`.
+- Fields that no model serves get one description row ("not served on any model; Modbus PDF
+  meaning: ...") and only the Modbus PDF label row.
+- `tools/dongle_fields.py` reads only the Summary table; this section doesn't feed `fields.md`.
+
 Rules for the summary table:
 
 - `scale` is the factor from the raw register to the unit (`0.1` for 0.1 V).

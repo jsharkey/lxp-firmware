@@ -32,6 +32,36 @@ prints them directly at 0.1 W, 1 dp (`1234.5W`); the IR getters divide by 10
 downstream. The overview shows one battery-power figure in whole watts, the same
 number the register carries.
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 10 Pcharge | Modbus PDF p.8 | `Pcharge` | charging power (into the battery), 1 W |
+|  | 12000XP HMI | `Pchg:` Data › Battery p1; overview area 4 battery power (no label, arrows into the battery) | 0.1 W, 1 dp on the Data tab (the internal value); whole W on the overview |
+|  | 12000XP manual p.49, p.44 | `Pchg` (Battery tab); area 4 `Battery information and data` | battery charge power |
+|  | Lux SNA-US 12K manual p.28 | `Battery (1)` (Data page) | the page carries the battery charge power |
+|  | 18kPV LCD | `Pchg` Data › Battery (p13); home (p8) battery power | whole W |
+|  | 18kPV manual p.47, p.30; LCD Menu Map p.14 | home page battery charging/discharging power; home figure `5117W`; `Pchg` (glossary) | charge power, in W |
+|  | 6000XP LCD | area 3 (battery), page 3 (no label), with a charge-flow icon | kW, 2 dp |
+|  | 6000XP manual p.38 | area 3 `Power (kW)` (lithium cycle) | battery power; direction not stated |
+|  | Monitor Center Overview p.12, p.10 | `Charge Power(W)` (Chart › Battery); `Battery` (Input & Output Power chart, B) | the total power going into the battery, in W |
+|  | Monitor Center chapters: 6000XP manual v1.1.7 p.29 (v1.6.3 p.37) | `Charge Power (W)` | battery charging power |
+| IR 11 Pdischarge | Modbus PDF p.8 | `Pdischarge` | discharge power (out of the battery), 1 W |
+|  | 12000XP HMI | `Pdischg:` Data › Battery p1; overview area 4 battery power (arrows out of the battery) | as IR 10 |
+|  | 12000XP manual p.49, p.44 | `Pdischg` (Battery tab); area 4 | battery discharge power |
+|  | Lux SNA-US 12K manual p.28 | `Battery (1)` (Data page) | the page carries the battery discharge power |
+|  | 18kPV LCD | `Pdischg` Data › Battery (p13); home (p8) battery power | whole W |
+|  | 18kPV manual p.47, p.30; LCD Menu Map p.14 | home page battery charging/discharging power; home figure; `Pdischg` (glossary) | discharge power, in W |
+|  | 6000XP LCD | area 3 (battery), page 3, with a discharge-flow icon | kW, 2 dp |
+|  | 6000XP manual p.38 | area 3 `Power (kW)` | as IR 10 |
+|  | Monitor Center Overview p.12, p.10 | `Discharge Power(W)` (Chart › Battery); `Battery` (Input & Output Power chart, B) | the total power coming out of the battery, in W |
+|  | Monitor Center chapters: 6000XP manual v1.1.7 p.29 (v1.6.3 p.37) | `Discharge Power (W)` | battery discharging power |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 10 Pcharge | Battery charging power, 1 W per count, 0 dp, unsigned (0 while discharging). The inverter holds it at 0.1 W and the register is that ÷ 10, truncated. Which current it is computed from on the 12000XP (BMS or the inverter's sample) isn't traced; on the 18kPV it is published only in modes that charge (see IR 0). | adds: the 1 W scale and the split into two unsigned registers |
+| IR 11 Pdischarge | Battery discharging power, 1 W per count, 0 dp, unsigned (0 while charging); same handling as IR 10. On the 18kPV it is published only in battery-discharge modes. | adds: the 1 W scale and the split into two unsigned registers |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

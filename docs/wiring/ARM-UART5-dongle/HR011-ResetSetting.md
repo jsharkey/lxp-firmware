@@ -68,6 +68,49 @@ BMS charge/discharge switch requests, bit 7 → `SCB->AIRCR` reboot. Bits 1/2/3/
 | HR 11 bit 7 | ResetSetting.InvReboot | Restart inverter | — (command) | — | — | no | high (Monitor Center: 12000XP manual §16 p.66 `Restart inverter` and Monitor Center Overview p.20, p.28 "Restart Inverter"; was medium: 12000XP manual p.66 Monitor Center `Restart inverter` + firmware trace `SYSRESETREQ`; no HMI item) | yes | very high (LCD Basic › `Restart inverter` › `Reset` › `Yes` sets the same reboot request `0x20009b14` + 18kPV manual p.47 text and figure `Restart Inverter` + Modbus PDF) | no | n/a (not served: constant 0 on ccaa-xx12xx) | HMI trace | — | — | — |
 | HR 11 bits 8-15 | ResetSetting.rsvd | reserved | — | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only; bit 8 latches into `0x2000988c` like bits 4-6; 9-15 do nothing) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 11 bit 0 EnergyRecordClr | Modbus PDF p.13 | `ResetSetting.EnergyRecordClr` | resets the energy and running-time records |
+|  | others | — | silent |
+| HR 11 bit 1 AlltoDefault | Modbus PDF p.13 | `ResetSetting.AlltoDefault` | puts the system settings back to defaults |
+|  | 12000XP manual §16.6 p.71 (Monitor Center chapter) | `All to Default` | resets every inverter setting to default |
+|  | 18kPV manual v2.4.2 p.53 (Installer Settings) | `Reset` | resets all settings to default |
+|  | 6000XP manual v1.6.3 p.27, p.32 (Monitor Center chapters) | `Reset`; `All to Default` | resets all settings to factory values (the 6000XP doesn't serve HR 11) |
+|  | Monitor Center Overview p.26, p.41 | `Reset`; `All to Default` | puts all settings back to default / manufacturer settings |
+| HR 11 bit 2 AdjRatioClr | Modbus PDF p.13 | `ResetSetting.AdjRatioClr` | correction coefficients back to their default (1) |
+|  | others | — | silent |
+| HR 11 bit 3 FaultRecordClr | Modbus PDF p.13 | `ResetSetting.FaultRecordClr` | clears the fault record |
+|  | others | — | silent |
+| HR 11 bit 4 MonitorData | Modbus PDF p.13 | `ResetSetting.MonitorData` | clears the offline monitoring records |
+|  | others | — | silent |
+| HR 11 bit 5 BMSChgSWOn | Modbus PDF p.13 | `ResetSetting. BMSChgSWOn` | 1 turns on the battery charge switch |
+|  | others | — | silent |
+| HR 11 bit 6 BMSDischgSWOn | Modbus PDF p.13 | `ResetSetting. BMSDischgSWOn` | 1 turns on the battery discharge switch |
+|  | others | — | silent |
+| HR 11 bit 7 InvReboot | Modbus PDF p.13 | `ResetSetting. InvReboot` | 1 restarts the inverter |
+|  | 12000XP manual §16.1 p.66 (Monitor Center chapter) | `Restart inverter` | restarts the inverter |
+|  | 18kPV LCD | `Restart inverter` › `Reset` › `Yes` Basic (p20, p31) | confirmation overlay `Restart inverter?` |
+|  | 18kPV manual p.47; LCD Menu Map p.17 | `Restart Inverter` | restarts the system; power may drop meanwhile |
+|  | Lux LXP-LB-US 12K manual PDF page 39 (18kPV) | `Restart inverter` | the same Basic-page item |
+|  | 6000XP manual v1.6.3 p.27 (Monitor Center chapter) | `Restart Inverter` | restarts the inverter (the 6000XP doesn't serve HR 11) |
+|  | Monitor Center Overview p.20, p.28; 18kPV manual v2.4.2 p.48 | `Restart Inverter` | restarts the inverter |
+| HR 11 bits 8-15 rsvd | Modbus PDF p.14 | `ResetSetting.rsvd` | reserved |
+|  | others | — | silent |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 11 bit 0 EnergyRecordClr | Write 1 to clear the energy and running-time counters. Traced on the 18kPV (zeroes the day and total energy blocks IR 28-59 read); the 12000XP handler isn't traced. The register reads back a constant (12000XP 0, 18kPV 1). 6000XP: not served. | — (silent) |
+| HR 11 bit 1 AlltoDefault | Write 1 to restore the settings defaults (both images re-run the defaults routine and save). It is a command, not a stored bit. 6000XP: not served. | agrees |
+| HR 11 bit 2 AdjRatioClr | Write 1 to put the correction-coefficient table back to 1.0 (18kPV traced; 12000XP not traced). | — (silent) |
+| HR 11 bit 3 FaultRecordClr | Write 1 to clear the fault record; on the 18kPV the alarm record is kept. 12000XP not traced. | — (silent) |
+| HR 11 bit 4 MonitorData | Write 1 to clear offline monitoring records, per the Modbus PDF; on the 18kPV it only latches a pending-command bit, handler not traced. | — (silent) |
+| HR 11 bit 5 BMSChgSWOn | Write 1 to ask the BMS to turn its charge switch on, per the Modbus PDF; handler not traced on either image. | — (silent; the Overview's `Restart battery module` is a different action) |
+| HR 11 bit 6 BMSDischgSWOn | Write 1 to ask the BMS to turn its discharge switch on, per the Modbus PDF; handler not traced. | — (silent) |
+| HR 11 bit 7 InvReboot | Write 1 to reboot the inverter (12000XP: a Cortex-M system reset; 18kPV: the same reboot request the LCD's `Restart inverter` sets). 6000XP: not served. | agrees |
+| HR 11 bits 8-15 rsvd | Reserved. On the 18kPV bit 8 latches a pending-command bit like bits 4-6; 9-15 do nothing. | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

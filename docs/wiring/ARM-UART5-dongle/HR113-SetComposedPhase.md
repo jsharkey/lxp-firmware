@@ -26,6 +26,24 @@ space, unrelated meaning (the "space split", [index](registers.md)).
 
 Enum (register value → HMI text, all four rendered): `0` → `NULL`, `1` → `U phase`, `2` → `V phase`, `3` → `W phase`.
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 113 SetComposedPhase | Modbus PDF p.21 | `SetComposedPhase` | composed phase in a parallel system, 1-3: 1 R, 2 S, 3 T |
+|  | 12000XP HMI | `Set Composed Phase:` Settings › Application p4/4 | 0 `NULL`, 1 `U phase`, 2 `V phase`, 3 `W phase` |
+|  | 12000XP manual p.55 | `Set Composed Phase` (Fig 14.21) | Phase U / V / W, default Phase U; standby or fault only |
+|  | 18kPV LCD | `Phase` drop-down, parallel page (p56-p61) | 1 `U phase`, 2 `V phase`, 3 `W phase` |
+|  | 18kPV manual p.30, p.31, p.51 | `Phase` | the unit's output phase code; detected from the grid and shown once connected |
+|  | 6000XP LCD | setting 21 `PHAS` view | 1/2/3 `P1`/`P2`/`P3` (with type `3PH`) |
+|  | 6000XP manual p.46 | setting 21 `P1` / `P2` / `P3` | parallel phase, default P1 |
+|  | Monitor Center Overview p.21, p.29-30 | `Set Composed Phase` | for ≥ 3 units in a three-phase system: on grid the unit detects, records and uses the phase it sees, overriding the setting; off grid it uses the setting; a wrong set (two U, no W) raises an error |
+|  | Monitor Center: 12000XP manual §16 p.67-68; 18kPV manual v2.4.2 p.43, p.48; 6000XP manual v1.6.3 p.29 | `Set Composed Phase` | as the Overview; the 12000XP chapter adds standby or fault only |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 113 SetComposedPhase | This unit's output phase in a three-phase parallel system, enum 1 = U (R), 2 = V (S), 3 = W (T); 0 is an unset placeholder. 12000XP and 6000XP: writes need HR 112 = 3 (then 1-3) or HR 112 = 1 (then only 1), and an HR 112 write of 0/1 forces it to 1; default 1. 18kPV: writes are acknowledged but don't change the stored phase. The grid-detection override and the wrong-phase error are not traced. | adds: codes, the HR 112 gate and the 18kPV write quirk; its detect-and-override behaviour is not traced |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

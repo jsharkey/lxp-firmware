@@ -32,6 +32,41 @@ Enum values for HR 90 (register value → 12000XP HMI text), **all six rendered*
 `208` → `208/120 V`, `220` → `220/110 V`, `230` → `230/115 V`, `240` → `240/120 V`,
 `200` → `200/100 V`, `127` → `127/220 V`. HR 91: `50` → `50Hz`, `60` → `60Hz`.
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 90 EPSVoltageSet | Modbus PDF p.19 | `EPSVoltageSet` | off-grid output voltage level, 1 V: 230, 240, 277, 208 |
+|  | 12000XP HMI | `EPS Voltage Set:` Settings › Application p1/4, row 1 | six options, each rendered: `208/120 V`, `220/110 V`, `230/115 V`, `240/120 V`, `200/100 V`, `127/220 V` |
+|  | 12000XP manual p.54 | `EPS Voltage Set` (Application tab, page 1/3) | sets the output voltage; the same six options, 110/220 marked default |
+|  | 6000XP LCD | setting `04`, UPS area, first view | shows the volts HR 90 serves (208/220/230/240/200/127) |
+|  | 6000XP manual p.40 | setting 4 `UPS Output Voltage and Frequency`, `AC Output Voltage:` | 200, 208, 220, 230, 240 VAC, default 240 |
+|  | Lux SNA-US 12K manual p.32 (12000XP) | `Application` page 1 | LOAD output voltage options 240, 230, 220, 208, 200 |
+|  | Lux SNA-US 6000 manual p.28 (6000XP) | setting 4 `UPS Output voltage and frequency`, `AC Output voltage` | 200, 208, 220, 230, 240 V, default 230 |
+|  | 12000XP manual p.67 (§16 Monitor Center) | `EPS Voltage Set(V)` | set to suit the rated grid voltage |
+|  | 6000XP manual v1.6.3 p.24, p.28; v1.1.7 p.18, p.21 (End User / Installer Settings) | `EPS Voltage Set(V)` | the inverter's output voltage |
+|  | 18kPV manual v2.4.2 p.47 (Installer Settings, a Monitor Center chapter) | `EPS Voltage Set(V)` | the inverter's output voltage; no values |
+|  | Monitor Center Overview p.20, p.28 | `EPS Voltage Set(V)` | set to suit the (rated) grid voltage; p.28 options 202, 208, 220, 230, 240 |
+| HR 91 EPSFreqSet | Modbus PDF p.19 | `EPSFreqSet` | off-grid output frequency, 1 Hz: 50, 60 |
+|  | 12000XP HMI | `EPS Frequency Set:` Settings › Application p1/4, row 2 | `50Hz` / `60Hz`, both rendered |
+|  | 12000XP manual p.54 | `EPS Frequency Set` (Application tab, page 1/3) | sets the output frequency; 60Hz marked default |
+|  | 18kPV LCD | `Grid Freq` Advanced page (p43 editable; shown on p44, p45) | icon `50` / `60` |
+|  | 18kPV manual p.50 | `Grid Frequency` (Advanced Settings; figure `Grid Freq`) | the rated grid frequency; set 60 Hz by hand when there is no grid and the loads are 60 Hz |
+|  | 18kPV LCD Menu Map | `Grid Freq` | the grid's frequency in Hz |
+|  | 6000XP LCD | setting `04`, UPS area, second view | `50.0` / `60.0` |
+|  | 6000XP manual p.40 | setting 4, `AC Output Frequency:` | 50, 60 Hz, default 60 |
+|  | Lux SNA-US 12K manual p.32 (12000XP) | `Application` page 1 | LOAD output frequency 50 or 60 Hz |
+|  | Lux SNA-US 6000 manual p.28 (6000XP) | `AC Output frequency` | 50 Hz (default) or 60 Hz |
+|  | 12000XP manual p.67 (§16 Monitor Center) | `EPS Frequency Set(Hz)` | the inverter's output frequency |
+|  | 6000XP manual v1.6.3 p.24, p.28; v1.1.7 p.18, p.21 (End User / Installer Settings) | `EPS Frequency Set(Hz)` | the inverter's output frequency |
+|  | 18kPV manual v2.4.2 p.49 (Installer Settings, a Monitor Center chapter) | `Grid Frequency` | same meaning as the v2.7.6 text |
+|  | Monitor Center Overview p.22, p.40 | `Grid Frequency(Hz)` / `Grid Frequency` | the rated grid frequency (the 18kPV's wording for this register); follows a 50 Hz grid by itself, set 60 Hz by hand with no grid and 60 Hz loads |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 90 EPSVoltageSet | Off-grid (EPS) output voltage, in whole volts, from a fixed option list that differs by model. 12000XP: 208, 220, 230, 240, 200, 127 (127 is the L-N value of the three-phase 127/220 V option; default 220 at cold boot); 6000XP: the same six (default 240 on a US profile; 127 isn't in its manual); 18kPV: 202, 208, 220, 230, 240 (default 230). Other values, including the Modbus PDF's 277, are refused. | corrects: the Overview's p.28 list (with 202) is the 18kPV's; the 12000XP and 6000XP take 200 and 127 instead. Adds: the per-model defaults |
+| HR 91 EPSFreqSet | Off-grid output frequency, 50 or 60 Hz; other values are refused. On the 18kPV the same register is the LCD's rated `Grid Freq`, and writing 60 also reloads the 60 Hz grid-protection table (HR 25-62) and HR 21. Default 50 at cold boot on the 12000XP and 6000XP (60 on a 6000XP US profile). | adds: the 12000XP/6000XP EPS meaning (the Overview lists no EPS frequency setting) and the 18kPV table reload. Its "follows a 50 Hz grid automatically" is not traced |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

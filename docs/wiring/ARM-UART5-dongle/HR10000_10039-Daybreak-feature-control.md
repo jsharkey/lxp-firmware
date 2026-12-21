@@ -96,6 +96,15 @@ returns `0`, and a **write-single** to HR 10000 or HR 10016 is refused with
 factory unit is therefore harmless. ⚠️ The real UART5 task is ~ inferred to behave
 the same (T02).
 
+### Labels & descriptions
+
+Source for every field: **Daybreak (ours)**, [`docs/51`](../../51-daybreak-feature-flags.md). No vendor document, screen or Monitor Center page names these registers.
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 10000-10007 FEAT_EN[0..7] | Running Daybreak feature-enable mask, 128 feature IDs (feature *n* = bit `n % 16` of word `n / 16`); default 0 = pure factory mirror. A write is validated as a whole mask (supported IDs only, bit 0 reserved, `requires`/`conflict` rules) and refused with exception 3 if invalid; RAM-only until `FEAT_CMD = SAVE`. Design only, not implemented. | — (silent) |
+| HR 10016 FEAT_CMD | Daybreak control-plane command, write-only (reads 0): `0x5341` SAVE, `0x524C` RELOAD, `0x434C` CLEAR; any other value gives exception 3. Design only, not implemented. | — (silent) |
+
 ## Test coverage
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._

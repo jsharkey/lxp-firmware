@@ -38,6 +38,23 @@ persists all four, ours currently persists only the two upper limits.
 | HR 108 | TemprLowerLimitChg | Lead-acid charge low-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | no | medium (firmware: s16 `0x200089f4`, default 0; writes: any signed value up to 100 = 10.0 °C (`tools/write6k.py --18kpv`); no LCD field) | no | medium (firmware bounds + Modbus PDF: writes accept a signed value up to 100 = 10.0 °C (0.1 °C), a low-temperature limit (`tools/write6k.py`); served from u16 `0x2000644f` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 | HR 109 | TemprUpperLimitChg | Lead-acid charge high-temperature limit | °C | 0.1 (int16 signed) | 1 | no | medium (unit/sign), low (name) | no | medium (firmware: s16 `0x200089f6`, default 400 = 40.0 °C, writes 300-32767; no LCD field) | no | medium (firmware bounds + Modbus PDF: writes accept 300-32767 = 30.0 °C and up (0.1 °C), a high-temperature limit (`tools/write6k.py`); served from u16 `0x20006451` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 106 TemprLowerLimitDischg | Modbus PDF p.20 | `TemprLowerLimitDischg` | lead-acid low-temperature limit for discharge, 0.1 °C, 0-65536 |
+| HR 107 TemprUpperLimitDischg | Modbus PDF p.20 | `TemprUpperLimitDischg` | lead-acid high-temperature limit for discharge, 0.1 °C, 0-65536 |
+| HR 108 TemprLowerLimitChg | Modbus PDF p.20 | `TemprLowerLimitChg` | lead-acid low-temperature limit for charge, 0.1 °C, 0-65536 |
+| HR 109 TemprUpperLimitChg | Modbus PDF p.20 | `TemprUpperLimitChg` | lead-acid high-temperature limit for charge, 0.1 °C, 0-65536 |
+| HR 106-109 | others | — | silent (no screen on any model; no EG4 or Lux manual entry; not in the Monitor Center Overview) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 106 TemprLowerLimitDischg | Lowest battery temperature for discharge (lead-acid, per the Modbus PDF), signed 0.1 °C. Default −20.0 °C; writes take any negative value up to +10.0 °C on all three models. What the inverter does at the limit is not traced. | — (silent) |
+| HR 107 TemprUpperLimitDischg | Highest battery temperature for discharge, signed 0.1 °C. Default 55.0 °C; writes take 30.0 °C and up (raw 300-32767). Effect not traced. | — (silent) |
+| HR 108 TemprLowerLimitChg | Lowest battery temperature for charge, signed 0.1 °C. Default 0.0 °C; writes take any negative value up to +10.0 °C. Effect not traced. | — (silent) |
+| HR 109 TemprUpperLimitChg | Highest battery temperature for charge, signed 0.1 °C. Default 40.0 °C; writes take 30.0 °C and up (raw 300-32767). Effect not traced. | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

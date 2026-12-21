@@ -26,6 +26,21 @@ window and transfer timing (and relates to generator handling, cf.
 
 Enum (register value → HMI text, both rendered): `0` → `APL`, `1` → `UPS`. `2` (GEN) does not exist on this image.
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 146 LineMode | Modbus PDF p.23 | `LineMode` | 0 APL (90-280 V, 20 ms), 1 UPS (170-280 V, 10 ms), 2 GEN (90-280 V, 20 ms) |
+|  | 12000XP HMI | `AC Input Range:` Settings › Application p1/4 | 0 `APL`, 1 `UPS` |
+|  | 12000XP manual p.54 | `AC Input Range` (Fig 14.19) | `UPS: 170-280` / `APL: 90-280`, APL default, APL switches over more slowly |
+|  | 6000XP LCD | setting 13 `AC In` | bit 0 clear `APL`, set `UPS` |
+|  | 6000XP manual p.43 | setting 13 `AC In` | `APL` 90-280 V / `UPS` 170-280 V |
+|  | Monitor Center: 12000XP manual §16 p.67; 6000XP manual v1.6.3 p.28 | `AC Input Range` | sets the AC-input voltage range; slower switch-over with APL |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 146 LineMode | AC input voltage window / line mode: 0 = APL (wide, 90-280 V), 1 = UPS (narrow, 170-280 V, faster transfer). 12000XP and 6000XP store one bit, so only 0-1 are writable (the Modbus PDF's 2 = GEN can't be stored); default APL. The 18kPV doesn't serve it (reads 0). The 20/10 ms transfer times are the Modbus PDF's, not traced. | adds: the codes, the 0-1 limit and 18kPV absence (Overview silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

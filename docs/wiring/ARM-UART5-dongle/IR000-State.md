@@ -133,6 +133,25 @@ Output-priority is a *holding* register —
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | IR 0 | State | Operating state (working mode) | — (enum) | 1 | 0 | yes | very high (name: HMI `Status:` + 12000XP manual p.51/p.76 + Modbus PDF; enum texts: very high for 14 Modbus PDF codes, `0x01`/`0x11`/`0x19` high, unlisted codes medium) | yes | high (name: LCD `Status` raw number + 18kPV manual p.31 status reads `0` in standby; code `0x00` very high with the Modbus PDF; `0x01`, `0x02` and the 11 running codes of Table 9 **medium**: the 18kPV firmware writes or dispatches on each with matching behaviour + Modbus PDF (were low); `0x60` low, an 18kPV-only code with no name in any document; see [18kPV](#18kpv)) | yes | high (LCD trace: area 1 (status line) shows `STA nn` by default, nn = the state byte in hex (seeded 37 → `25`, 86 → `56`), the form of the manual's status-code table; 6000XP manual p.54 §13.1 status-code table: `00` standby, `02` FW updating, `08` PV charge, `10` battery on-grid, `11` bypass, `14` PV+battery on-grid, `19` PV charge+bypass, `20` AC charge, `40` battery off-grid, `80` PV off-grid, `C0` PV+battery off-grid, `88` PV charge off-grid (hex, as the Modbus PDF's codes); p.37 area 1 shows the status by default; served from byte `0x20006bd4` raw; `tools/seg6k.py`) | HMI trace | yes (area 3: state text, shown when no fault or warning is active) | yes (user override: downstream shows it as the status LED colour; evidence alone: no, the state number is on Data › Other only) | yes (area 1, `STA nn` by default; LCD traced) |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 0 State | Modbus PDF p.7, pp.26-27 | `State` (operating mode table, Table 9) | the working mode as a code; 15 codes listed |
+|  | 12000XP HMI | `Status:` Data › Other row 1 | rendered as text (`Standby`, `PVCharge`, `BatGridOn` …); an unknown code shows a dash line |
+|  | 12000XP manual p.51, p.76, p.45 | `Status` (Other tab); Table 17.3 `STATUS DESCRIPTIONS`; Fig 14.3 `Inverter Status` | the inverter's current status; the code table adds Bypass and PV Charge + Bypass and leaves out Fault |
+|  | Lux SNA-US 12K manual p.26, p.30 | `Inverter Status Display`; `Other` (Data page) | the status text in the overview's status box (e.g. PVCharge); the Other page carries the current status |
+|  | 18kPV LCD | `Status` Data › Other (p16) | the raw code as a number, no text |
+|  | 18kPV manual p.31; LCD Menu Map p.15 | inverter status `0` (parallel setup step); `Status` (glossary) | standby reads 0; the glossary calls it the inverter's work mode |
+|  | 6000XP LCD | `STA nn` area 1 (status line) | the code in hex, shown by default |
+|  | 6000XP manual p.54, p.37 | §13.1 `STATUS CODES`; area 1 | the code table (00, 02, 08, 10, 11, 14, 19, 20, 40, 80, C0, 88), each with an explanation |
+|  | Lux SNA-US 6000 manual p.26 | `Inverter Status Display` (`running status 40`) | the running status shows as a code |
+|  | Monitor Center Overview p.6 | `Status` (System Information, C) | the state the inverter is in, as a colour: grey offline, green normal, orange notice or warning, red fault |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 0 State | The inverter's operating state as a one-byte code (high byte 0), per the Modbus PDF's Table 9; the running codes are built from mode bits (PV on-grid, PV charge, battery on-grid, AC charge, battery off-grid, PV off-grid). 12000XP: the DSP's mode byte relayed by the safety CPU, passed through except that the ARM forces `0x02` during an update and merges a PV-charge flag; it adds `0x11` Bypass and `0x19` PV Charge + Bypass, and a fault does not change it. 18kPV: copied from a telemetry frame, set to `0x01` on DSP link loss and `0x02` during an update; it also sends `0x60`, which no document names. The 18kPV LCD shows the number only; the 6000XP shows it in hex. | adds: the code table and per-model behaviour. Its status colours also reflect warnings, faults and the cloud link, which aren't IR 0 values; how the site picks the colour isn't traced |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

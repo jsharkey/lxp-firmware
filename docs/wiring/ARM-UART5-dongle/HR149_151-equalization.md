@@ -31,10 +31,29 @@ with provisioned equalization voltage/interval while ours boots `0`, a
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | HR 149 | EqualizationVolt | equalization voltage | V | 0.1 | 1 | yes | high (name: HMI `Vchgref` in the equalize stage + 12000XP manual p.68); very high (unit: HMI 0.1 V + 12000XP manual + Modbus PDF); range conflict (factory accepts 48.0-59.0 V, 12000XP manual 50-59 V) | no | n/a (not served: reads constant 0, writes refused) | no | high (Monitor Center: 6000XP manual v1.6.3 p.29 web setting (Installer Settings, a Monitor Center chapter); was medium: 6000XP manual v1.6.3 p.29 (Installer Settings › Charge, also v1.1.7-v1.6.0; dropped from v1.7.x) `Equalization Voltage(V)`, lead-acid, 50-59 V, 0 when a lithium battery runs in lead-acid mode; firmware bounds: writes accept 48.0-59.0 V (0.1 V) (`tools/write6k.py`), a lower floor than the manual's 50 V; served from u16 `0x20006424` raw; LCD untraced) | HMI trace | — | — | — |
-| HR 150 | EqualizationInterval | equalization interval | day | 1 | 0 | no | medium (12000XP manual p.68 only; no HMI field) | no | n/a (not served: reads constant 0; writes acknowledged and not stored) | no | high (Monitor Center: 6000XP manual v1.6.3 p.29 web setting (Installer Settings, a Monitor Center chapter); was medium: 6000XP manual v1.6.3 p.29 `Equalization Period(Days)`, 0-365 days for lead-acid (also v1.1.7-v1.6.0; dropped from v1.7.x); firmware bounds agree: writes accept 0-365 days (`tools/write6k.py`); served from u16 `0x20006426` raw; LCD untraced) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 151 | EqualizationTime | equalization duration | h | 1 | 0 | no | medium (12000XP manual p.68 only; no HMI field) | no | n/a (not served: reads constant 0; writes acknowledged and not stored) | no | high (Monitor Center: 6000XP manual v1.6.3 p.29 web setting (Installer Settings, a Monitor Center chapter); was medium: 6000XP manual v1.6.3 p.29 `Equalization Time(Hours)`, 0-24 h for lead-acid (also v1.1.7-v1.6.0; dropped from v1.7.x); firmware bounds agree: writes accept 0-24 h (`tools/write6k.py`); served from u16 `0x20006428` raw; LCD untraced) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 150 | EqualizationInterval | equalization interval | day | 1 | 0 | no | high (Monitor Center: 12000XP manual §16.3 p.68 web setting `Equalization Period(Days)` (its Monitor Center chapter); was medium: 12000XP manual p.68 only; no HMI field) | no | n/a (not served: reads constant 0; writes acknowledged and not stored) | no | high (Monitor Center: 6000XP manual v1.6.3 p.29 web setting (Installer Settings, a Monitor Center chapter); was medium: 6000XP manual v1.6.3 p.29 `Equalization Period(Days)`, 0-365 days for lead-acid (also v1.1.7-v1.6.0; dropped from v1.7.x); firmware bounds agree: writes accept 0-365 days (`tools/write6k.py`); served from u16 `0x20006426` raw; LCD untraced) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 151 | EqualizationTime | equalization duration | h | 1 | 0 | no | high (Monitor Center: 12000XP manual §16.3 p.68 web setting `Equalization Time(Hours)` (its Monitor Center chapter); was medium: 12000XP manual p.68 only; no HMI field) | no | n/a (not served: reads constant 0; writes acknowledged and not stored) | no | high (Monitor Center: 6000XP manual v1.6.3 p.29 web setting (Installer Settings, a Monitor Center chapter); was medium: 6000XP manual v1.6.3 p.29 `Equalization Time(Hours)`, 0-24 h for lead-acid (also v1.1.7-v1.6.0; dropped from v1.7.x); firmware bounds agree: writes accept 0-24 h (`tools/write6k.py`); served from u16 `0x20006428` raw; LCD untraced) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 
 None of the three has a settings field on the 12000XP's own screen, even with the battery type set to **lead-acid** (2026-12 re-crawl of every Settings and Data page). §14 of the 12000XP manual has no equalization item either; only the web portal does. **HR 149's value does render, though:** in lead-acid mode, during the equalization charge stage, Data › Battery `Vchgref` (and IR 83) shows HR 149 (see Trace evidence). That traced render, plus the 12000XP manual and the Modbus PDF, lifts HR 149 to high/very high. HR 150/151 only drive the stage machine that starts and ends that stage. Their meaning is now firmware-traced and agrees with both documents, but no screen shows them, so they stay medium: the 12000XP manual (portal §16.3, p.68) is their only rating signal. Searched again 2026-12 for an HMI field: no Settings or Data row, hidden or mode-dependent, reads `+0x7a`/`+0x7c` (`ramxref` + the lead-acid re-crawl below), and the stage machine's day counter isn't shown either.
+
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 149 EqualizationVolt | Modbus PDF p.23 | `EqualizationVolt` | cell balancing voltage, 500-590, no unit printed |
+|  | 12000XP HMI | Data › Battery p1 `Vchgref:` (lead-acid equalize stage only) | the equalize-stage charge target, 0.1 V |
+|  | Monitor Center: 12000XP manual §16 p.68; 6000XP manual v1.6.3 p.29 | `Equalization Voltage(V)` | lead-acid 50-59 V; set 0 for lithium in lead-acid mode |
+| HR 150 EqualizationInterval | Modbus PDF p.23 | `EqualizationInterval` | equalization interval, days, 0-365 |
+|  | Monitor Center: 12000XP manual §16 p.68; 6000XP manual v1.6.3 p.29 | `Equalization Period(Days)` | lead-acid 0-365 days; 0 for lithium in lead-acid mode |
+| HR 151 EqualizationTime | Modbus PDF p.23 | `EqualizationTime` | equilibrium duration, hours, 0-24 |
+|  | Monitor Center: 12000XP manual §16 p.68; 6000XP manual v1.6.3 p.29 | `Equalization Time(Hours)` | lead-acid 0-24 h; 0 for lithium in lead-acid mode |
+| HR 149-151 | others | — | silent (no settings screen on any model; 18kPV manual, 6000XP manual v1.7.3 and the Monitor Center Overview have no equalization setting) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 149 EqualizationVolt | Lead-acid equalization charge voltage, 0.1 V: the charge target during the equalize stage (shown then as `Vchgref` / IR 83). 12000XP and 6000XP accept 48.0-59.0 V (0 refused), default 58.8 V; the 18kPV doesn't serve it. | corrects: 0 (the chapters' lithium setting) is refused and the floor is 48.0 V, not 50; adds: the IR 83 link |
+| HR 150 EqualizationInterval | Days between equalization cycles, counted from a date stamp written when HR 151 is set (the date link is inferred). 12000XP and 6000XP accept 0-365, default 30; the 18kPV doesn't serve it. | agrees on unit and range; adds: the default and the stage-machine link |
+| HR 151 EqualizationTime | Length of the equalize stage in hours (the hour rate isn't measured); 0 disables equalization. 12000XP and 6000XP accept 0-24, default 0; the 18kPV doesn't serve it. | agrees; adds: 0 disables, default 0 |
 
 ### Per-source detail
 
@@ -77,6 +96,8 @@ Raised from medium to high under the [Monitor Center rule](provenance.md#monitor
 - **HR 149** `EqualizationVolt`, 6000XP: 6000XP manual v1.6.3 p.29 web setting (Installer Settings, a Monitor Center chapter).
 - **HR 150** `EqualizationInterval`, 6000XP: 6000XP manual v1.6.3 p.29 web setting (Installer Settings, a Monitor Center chapter).
 - **HR 151** `EqualizationTime`, 6000XP: 6000XP manual v1.6.3 p.29 web setting (Installer Settings, a Monitor Center chapter).
+- **HR 150** `EqualizationInterval`, 12000XP: 12000XP manual §16.3 p.68 web setting `Equalization Period(Days)` (its Monitor Center chapter).
+- **HR 151** `EqualizationTime`, 12000XP: 12000XP manual §16.3 p.68 web setting `Equalization Time(Hours)` (its Monitor Center chapter).
 
 ## Test coverage
 

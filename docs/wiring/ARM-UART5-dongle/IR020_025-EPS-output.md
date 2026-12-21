@@ -42,6 +42,63 @@ is at [`IR127_138-EPS-split-phase`](IR127_138-EPS-split-phase.md).
 | IR 24 | Peps | EPS active power | W | 1 | 0 | yes | very high (HMI `Peps` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (name and unit: the panel photo shows the home page's UPS block power as `0W`, whole watts, beside `252.9V` / `59.99Hz` (VP `505F` = reg) + 18kPV manual v2.4.2 p.59 Chart glossary `P Backup Output(W)` + Modbus PDF `Peps` 1 W; resolved by a photo of a physical unit, see 18kPV. The photo's value is 0, so it shows the format, not a magnitude) | no | very high (ARM-parity rule A, kind 3: the same DSP frames through both images' classifier and power calculation give the same served value in 70/70 runs, non-zero in 10 (`tools/parity6k.py power`); the 12000XP's rating carried over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results))); was: low (Modbus PDF only: served from u32 `0x20006b94` ÷ 10; the 6000XP manual's LCD lists per-leg UPS1/UPS2 kW only (p.38 area 5), not a total) | HMI trace | yes (area 5, EPS W) | yes (UPS W, VP `505F`) | no |
 | IR 25 | Seps | EPS apparent power | VA | 1 | 0 | yes | very high (HMI `Seps` VA + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (LCD `Sups` `VA` + 18kPV manual v2.4.2 p.76 Data › UPS figure `Sups` + v2.4.2 p.59 Chart glossary `S Backup Output(VA)`, load apparent power + Modbus PDF) | no | very high (ARM-parity rule A, kind 3: the same DSP frames through both images' classifier and power calculation give the same served value in 70/70 runs, non-zero in 10 (`tools/parity6k.py power`); the 12000XP's rating carried over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results))); was: low (Modbus PDF only: served from u16 `0x20006bbc` raw; 6000XP manual silent) | HMI trace | no | no | no |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 20 VepsR | Modbus PDF p.8 | `VepsR` | R-phase off-grid output voltage, 0.1 V |
+|  | 12000XP HMI | `Veps:` Data › UPS p1; overview area 5 middle line (no label) | 0.1 V, 1 dp; the overview rounds to whole V |
+|  | 12000XP manual p.50, p.44 | `Veps` (UPS tab); area 5 `UPS/EPS output` | load voltage |
+|  | Lux SNA-US 12K manual p.29 | `UPS (1)` (Data page) | the page carries the load voltage |
+|  | 18kPV LCD | `Vups` Data › UPS (p15); home (p8) UPS block | 0.1 V, 1 dp |
+|  | 18kPV manual p.30; LCD Menu Map p.14 | home figure `237.4V` by the UPS socket; `Vups` (glossary) | the L1-L2 voltage at the load terminals, RMS |
+|  | Monitor Center Overview p.12, p.14 | `V Backup Output r(V)` (Chart › Backup Output); `Vo/Po/So` (Data History) | calls it the load's rated voltage; the history trio is for checking the load type and overload |
+|  | Monitor Center chapters: 18kPV manual v2.4.2 p.59, p.61; 6000XP manual v1.1.7 p.29, p.31 (v1.6.3 p.37, p.39) | `V Backup Output(V)` / `V Backup Output r (V)`; `Vo/Po/So` | as the Overview |
+| IR 21 VepsS | Modbus PDF p.8 | `VepsS` | S-phase off-grid output voltage, 0.1 V |
+|  | 12000XP HMI | `Run_Trace:` (high byte) and `NextStatus:` (low byte), Data › Other | two plain integers |
+|  | 12000XP manual p.51 | `Run_Trace`; `NextStatus` (Other tab) | an engineering debug value; the inverter's next status |
+|  | 18kPV LCD | `ExitReason1/2` Data › Other (p16), first value | a raw code |
+|  | 18kPV manual v2.4.2 p.76; LCD Menu Map p.15 | `ExitReason1/2` (Data › Other figure); `ExitReason1/2` (glossary) | manufacturer's debug data; the map says the monitoring site shows the pair as `Vepss` and `Vepst` |
+| IR 22 VepsT | Modbus PDF p.8 | `VepsT` | T-phase off-grid output voltage, 0.1 V |
+|  | 12000XP HMI | `ExitReason2:` Data › Other (upper 12 bits only) | a plain integer |
+|  | 12000XP manual p.51 | `ExitReason2` (Other tab) | engineering debug, normally blank |
+|  | 18kPV LCD | `ExitReason1/2` Data › Other (p16), second value | a raw code |
+|  | 18kPV manual v2.4.2 p.76; LCD Menu Map p.15 | `ExitReason1/2`; `ExitReason1/2` | as IR 21 |
+| IR 23 Feps | Modbus PDF p.8 | `Feps` | off-grid output frequency, 0.01 Hz |
+|  | 12000XP HMI | `Feps:` Data › UPS p1; overview area 5 bottom line | 1 dp (Data tab truncates, overview rounds) |
+|  | 12000XP manual p.50, p.44 | `Feps` (UPS tab); area 5 | load frequency |
+|  | Lux SNA-US 12K manual p.29 | `UPS (1)` (Data page) | the page carries the load frequency |
+|  | 18kPV LCD | `Fups` Data › UPS (p15); home (p8) UPS block | 2 dp |
+|  | 18kPV manual p.30; LCD Menu Map p.14 | home figure `49.99Hz`; `Fups` (glossary) | frequency at the load terminals, Hz |
+|  | 6000XP LCD | area 5 (UPS), page 2 (no label) | 1 dp |
+|  | 6000XP manual p.38 | `UPS1 Hz` (area 5 cycle) | one frequency for both legs (no UPS2 Hz) |
+|  | Monitor Center Overview p.12 | `F Backup Output(Hz)` (Chart › Backup Output) | the frequency at the load |
+|  | Monitor Center chapters: 18kPV manual v2.4.2 p.59; 6000XP manual v1.1.7 p.29 (v1.6.3 p.37) | `F Backup Output(Hz)` / `F Backup Output (Hz)` | as the Overview |
+| IR 24 Peps | Modbus PDF p.8 | `Peps` | off-grid inverter power, 1 W |
+|  | 12000XP HMI | `Peps:` Data › UPS p1; overview area 5 top line | 0.1 W, 1 dp on the Data tab; whole W (rounded) on the overview |
+|  | 12000XP manual p.50, p.44 | `Peps` (UPS tab); area 5 | active power of the load |
+|  | Lux SNA-US 12K manual p.29 | `UPS (1)` (Data page) | the page carries the load's active power |
+|  | 18kPV LCD | home (p8) UPS block power (no label; not the p15 `Pups` field) | whole W on a real unit |
+|  | Monitor Center Overview p.12, p.14 | `P Backup Output(W)` (Chart › Backup Output); `Vo/Po/So` (Data History) | the power delivered to the load |
+|  | Monitor Center chapters: 18kPV manual v2.4.2 p.59, p.61; 6000XP manual v1.1.7 p.29, p.31 (v1.6.3 p.37, p.39) | `P Backup Output(W)` / `P Backup Output (W)`; `Vo/Po/So` | as the Overview |
+| IR 25 Seps | Modbus PDF p.8 | `Seps` | off-grid apparent power, 1 VA |
+|  | 12000XP HMI | `Seps:` Data › UPS p1 | shown with a tenth that is always 0 |
+|  | 12000XP manual p.50 | `Seps` (UPS tab) | apparent power of the load |
+|  | Lux SNA-US 12K manual p.29 | `UPS (1)` (Data page) | the page carries the load's apparent power |
+|  | 18kPV LCD | `Sups` Data › UPS (p15) | whole VA |
+|  | 18kPV manual v2.4.2 p.76; LCD Menu Map p.14 | `Sups` (Data › UPS figure); `Sups` (glossary) | apparent power at the load terminals, VA |
+|  | Monitor Center Overview p.12, p.14 | `S Backup Output(VA)` (Chart › Backup Output); `Vo/Po/So` (Data History) | the apparent power delivered to the load |
+|  | Monitor Center chapters: 18kPV manual v2.4.2 p.59, p.61; 6000XP manual v1.1.7 p.29, p.31 (v1.6.3 p.37, p.39) | `S Backup Output(VA)` / `S Backup Output (VA)`; `Vo/Po/So` | as the Overview |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 20 VepsR | EPS (backup / UPS) output voltage, L1-L2, 0.1 V per count, 1 dp. It is the measured output, not a setting. On-grid it reads a volt or two under the grid voltage; off-grid it is the inverter's own output. The 6000XP serves it but shows only the per-leg IR 127/128. | corrects: the glossaries call it the load's rated voltage; it is the measured EPS output voltage |
+| IR 21 VepsS | Not an EPS voltage on these models. 12000XP (and 6000XP, same parsing): high byte `Run_Trace`, low byte `NextStatus`, two debug codes. 18kPV: `ExitReason1`, a raw debug code. No source lists the values. | — (silent; the 18kPV LCD Menu Map says the site labels it `Vepss`) |
+| IR 22 VepsT | Not an EPS voltage on these models. 12000XP: `ExitReason2`'s upper 12 bits with a second status field spliced into the low nibble (that nibble isn't explained). 18kPV: `ExitReason2` whole. 6000XP: the low nibble is an access level its LCD menu checks; the rest isn't traced. | — (silent; the 18kPV LCD Menu Map says the site labels it `Vepst`) |
+| IR 23 Feps | EPS output frequency, 0.01 Hz per count. The 12000XP and 6000XP screens show 1 dp, the 18kPV's 2 dp. | adds: the 0.01 Hz scale |
+| IR 24 Peps | EPS output active power, 1 W per count, 0 dp (internal 0.1 W ÷ 10, truncated). On the 12000XP it is non-zero only off-grid; on-grid, power on the EPS port goes to IR 211 instead. It is one of the two terms of IR 170 (total load). | adds: the 1 W scale and that it reads 0 on-grid |
+| IR 25 Seps | EPS output apparent power, 1 VA per count. On the 12000XP, like IR 24, it carries the load off-grid and reads 0 on-grid (monitoring log). | adds: the 1 VA scale |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

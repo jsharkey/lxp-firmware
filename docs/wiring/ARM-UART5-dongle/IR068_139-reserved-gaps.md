@@ -63,6 +63,35 @@ them (except the SN, Settings › Basic).
 | IR 115-119 | (blank in Modbus PDF) | SN[0..9] mirror of HR 2-6 | ASCII | — | — | yes | high (HMI `SN:` Settings › Basic, rendered from the same RAM + 12000XP manual p.59; Modbus PDF blank) | yes | high (LCD `SN:` status bar and Device Info `Serial number`, 10 chars, same RAM as HR 2-6 + 18kPV manual p.52 figure; Modbus PDF blank) | no | high (LCD trace: home screen, area 1 information page (Up/Down) `Sn-` shows these bytes (the HR 2-6 RAM) as the serial number; not marked traced: the Modbus PDF leaves the rows unnamed; served from bytes `0x200063ad`…`0x200063b6`, the same RAM as HR 2-6 (firmware trace), and 6000XP manual p.37 LCD area 1 cycles the inverter serial number; `tools/seg6k.py`) | HMI trace | no | no | yes (manual only, untraced: p.37 LCD area 1, serial number) |
 | IR 139 | (blank in Modbus PDF) | not served (constant 0) | — | — | — | no | low | no | low (served from `0x2000983c`; no LCD field) | no | n/a (not served: constant 0 on ccaa-xx12xx) | firmware trace | no | no | no |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 68, 76, 78, 79, 80, 139 | Modbus PDF p.10, p.12 | — (blank rows) | no name, unit or description |
+|  | others | — | silent (no HMI/LCD field on any model; no EG4 or Lux manual entry; no Monitor Center item) |
+| IR 114 Pload_home (ours) | Modbus PDF p.11 | — (blank row) | no name |
+|  | 18kPV LCD | no text label: home-page house icon, power VP `504D` | whole W |
+|  | 18kPV manual p.47 | home-page description | the home page shows the load's power |
+| IR 115-119 SN mirror | Modbus PDF p.11 | — (blank rows; the SN is named only at HR 2-6, p.13) | no name |
+|  | 12000XP HMI | `SN:` Settings › Basic | 10 characters, same bytes as HR 2-6 |
+|  | 12000XP manual p.59 | `SN:` (Basic tab, Fig 14.29) | the inverter serial number |
+|  | 18kPV LCD | `SN:` status bar; Device Info `Serial number` | 10 characters, same RAM as HR 2-6 |
+|  | 18kPV manual p.52 | Device Info figure | the serial number |
+|  | 6000XP LCD | `Sn-` home screen, area 1 information page | the HR 2-6 bytes as the serial number |
+|  | 6000XP manual p.37 | `Inverter Serial Number` (LCD area 1, General Information) | one of the items area 1 cycles through |
+|  | Monitor Center Overview p.6-7, p.16 | `Serial Number` (Event History header; Devices page) | inverters are listed and identified by serial number |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 68 | Status bits for the 12000XP's UART4 peripherals: bit 0 is set while AFCI frames arrive and cleared on timeout; other bits come from the UART4 meter code. Per-bit meaning not established; 18kPV and 6000XP serve RAM, not traced. | — (silent) |
+| IR 76 | Internal status bits (12000XP: bit 0 set from an HMI handler, bits 2-3 follow fault bits). Meaning not established. | — (silent) |
+| IR 78 | Not served on the 12000XP or 6000XP (constant 0); the 18kPV serves RAM whose meaning isn't traced. | — (silent) |
+| IR 79 | BMS pack-group count (12000XP firmware): low byte = highest CAN pack index ÷ 4, plus 1 (minimum 1), i.e. how many 4-pack groups the per-pack bank IR 5000+ exposes; bit 8 set once packs are enumerated. Not traced on the 18kPV or 6000XP. | — (silent) |
+| IR 80 | Packed echo of HR 0 bits (12000XP firmware): bits 0-1 = HR 0 bits 8-9, bits 2-6 = HR 0 bits 10-14, plus two more fields. Reading those HR 0 bits as battery type and lithium brand is a hypothesis, not traced. | — (silent) |
+| IR 114 Pload_home (ours) | 18kPV: the home page's load power in whole W (without the EPS term). Not served on the 12000XP or 6000XP (constant 0). | — (silent) |
+| IR 115-119 | Read-only copy of the 10-character inverter serial number, the same bytes as HR 2-6: 2 ASCII characters per register, low byte first (IR 115 = SN[0] \| SN[1]<<8 … IR 119 = SN[8] \| SN[9]<<8). | agrees (it names the serial number only) |
+| IR 139 | Not served on the 12000XP or 6000XP (constant 0); the 18kPV serves RAM whose meaning isn't traced. | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

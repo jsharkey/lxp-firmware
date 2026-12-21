@@ -52,6 +52,37 @@ Not characterised: no boundary vectors for HR 166-169 in `wrsem_expected.py`, no
 | HR 168 | ACChgBatCurrent | AC charge battery current | A | 1 | 0 | yes | very high (HMI `AC Charge Battery Current` 1 A + 12000XP manual p.55, p.68 + Modbus PDF) | no | n/a (not served: reads constant 0, writes refused) | yes | very high (LCD trace: setting 06 (second view `Iac nnA` (digits `1ac`): seeding u16 `0x2000643c` with 456/5678/271 shows 45/567/27 A (= register × 1)); 6000XP manual p.41 setting 6 `Ic` AC charge current 0-125 A, default 30 A (= emulated code default 30); served from u16 `0x2000643c` ÷ 10; Modbus PDF agrees; `tools/seg6k.py`; writes (`tools/write6k.py`) accept 0-110 A, not the manual's 125 A; the older manual's web setting `AC Charge Battery Current(A)` (v1.6.3 p.29, also v1.1.7-v1.6.0) gives 0-100 A, a third range) | HMI trace | — | — | — |
 | HR 169 | OngridEOD_Voltage | on-grid EOD voltage | V | 0.1 | 1 | yes | very high (HMI `On Grid EOD Volt` 0.1 V + 12000XP manual p.58, p.70 + Modbus PDF; range medium) | yes | very high (LCD `On-grid Cut-off(V)` 0.1 V + 18kPV manual p.48 + Modbus PDF; writes 400-560) | yes | very high (LCD trace: setting 12 with discharge control by voltage (HR 120 bit 4 clear), area 3 (battery): seeding u16 `0x20006453` with 456/271 shows 45.6/27.1 (register × 0.1 V); 6000XP manual p.43 setting 12 `Eod` end-of-discharge voltage up to 58 V, default 42 V (= emulated code default 420); Modbus PDF agrees; served from u16 `0x20006453` raw; `tools/seg6k.py`; writes (`tools/write6k.py`) accept HR 100 up to 58.0 V, the manual's top) | HMI trace | — | — | — |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 166 BatLowtoUtilityVoltage | Modbus PDF p.24 | `BatLowtoUtilityVoltage` | battery voltage at which the load moves to the grid, used when discharge control is by voltage or both; 0.1 V, 44.4-51.4 V |
+| HR 167 BatLowtoUtilitySOC | Modbus PDF p.24 | `BatLowtoUtilitySOC` | SOC at which the load moves to the grid, used when discharge control is by SOC or both; %, 0-100 |
+| HR 168 ACChgBatCurrent | Modbus PDF p.25 | `ACCharge Bat Current` | charge current from AC, A, 0-140 |
+|  | 12000XP HMI | `AC Charge Battery Current:` Settings › Charge p2/4 row 2 | editable, whole amps |
+|  | 12000XP manual p.55 (Fig 14.22) | `AC Chg Battery Current` | 30 A in the figure; 0-250 A |
+|  | 6000XP LCD | setting 06, second view `Iac nnA` | whole amps |
+|  | 6000XP manual p.41 | setting 6 `Ic` / `AC Charge Current:` | AC charge current, 0-125 A, default 30 A |
+|  | Lux SNA-US 6000 manual p.23 | `AC Charge Battery Current(A)` | web setting, 0-250 A |
+|  | Monitor Center: 12000XP manual §16.3 p.68; 6000XP manual v1.1.7 p.19, p.22, v1.6.3 p.25, p.29 | `AC Charge Battery Current(A)` | current used when charging the battery from AC (the grid); 0-100 A |
+| HR 169 OngridEOD_Voltage | Modbus PDF p.25 | `OngridEOD_Voltage` | 0.1 V, 40.0-56.0 V; active when TakeLoadTogether is on |
+|  | 12000XP HMI | `On Grid EOD Volt:` Settings › DisCharge p1/3 (Use Volt) | editable, 0.1 V |
+|  | 12000XP manual p.58 (Fig 14.26) | `On Grid EOD Volt` | 42.0 V in the figure |
+|  | 18kPV LCD | `On-grid Cut-off(V)` discharge page (p22, p30) | editable, 0.1 V |
+|  | 18kPV manual p.48; LCD Menu Map p.18 | `On-Grid Cut-off(V)`; `On-Grid Cut-off (%)/(V)` | voltage (and SOC) at which on-grid discharge ends |
+|  | 6000XP LCD | setting 12 (area 3, voltage control) | editable, 0.1 V |
+|  | 6000XP manual p.43 | setting 12 `Eod` | end-of-discharge voltage, up to 58 V, default 42 V |
+|  | Lux SNA-US 6000 manual p.23; Lux LXP-LB-US 12K manual p.36 | `On-grid Cut-Off Volt(V)`; `On-grid Cut-off(V)` | on-grid end-of-discharge voltage |
+|  | Monitor Center Overview p.25, p.37; 18kPV manual v2.4.2 p.52 | `On-Grid Cut-Off SOC(%)/Volt(V)` | while on grid and discharging into the load, discharge stops once the battery falls below this voltage (or SOC) |
+|  | Monitor Center: 12000XP manual §16.4 p.70; 6000XP manual v1.1.7 p.24, v1.6.3 p.31 | `On Grid EOD Voltage(V)` | at this voltage the inverter stops discharging and runs the loads from AC |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 166 BatLowtoUtilityVoltage | not served on any model; Modbus PDF meaning: battery voltage at which the load is handed to the grid. | — (silent) |
+| HR 167 BatLowtoUtilitySOC | not served on any model; Modbus PDF meaning: battery SOC at which the load is handed to the grid. | — (silent) |
+| HR 168 ACChgBatCurrent | Battery charge-current limit while charging from AC, in whole amps (stored internally as 0.1 A, served ÷ 10); default 30 A. 12000XP HMI max is a runtime model limit (250 A seen); 6000XP writes accept 0-110 A; the manuals give 0-100, 0-125 and 0-250 A. Not served on the 18kPV. | adds: the per-model limits (the Monitor Center chapters' 0-100 A is narrower than both firmwares) and that the 18kPV doesn't serve it |
+| HR 169 OngridEOD_Voltage | On-grid end-of-discharge voltage, 0.1 V: while grid-connected, battery discharge stops at this voltage (the SOC twin is HR 105), used when discharge control is by voltage. Bounded below by HR 100 (and 40.0 V); max 58.0 V on the 12000XP HMI and 6000XP, 56.0 V on 18kPV writes; default 42.0 V (12000XP, 6000XP), 40.0 V (18kPV). The Modbus PDF's TakeLoadTogether gate is not traced. | adds: the per-model range and default, the HR 100 floor and the HR 105 SOC twin |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

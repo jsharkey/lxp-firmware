@@ -43,6 +43,33 @@ ARM reads the battery directly, not via the DSP or safety CPU.
 | IR 5 low byte | SOC | State of charge | % | 1 | 0 | yes | very high (HMI `SOC:` 1 % + 12000XP manual p.49 + Modbus PDF) | yes | very high (LCD `SOC/SOH` first value and home `%`, 0 dp + 18kPV manual p.47 home shows battery SOC, p.30 figure `75%` + Modbus PDF) | yes | very high (LCD trace: area 3 (battery) page 2 of 4; seeding `0x200070d0` (the register's low byte) with 37/86 shows 37/86 (= register low byte × 1); seeding the high byte `0x200070d1` alone changes nothing (SOH isn't shown); 6000XP manual p.38 LCD area 3 (battery cycle, lithium) SOC (%); served from byte `0x200070d1` + byte `0x200070d0`; Modbus PDF agrees; `tools/seg6k.py`) | HMI trace | yes (area 4, battery %) | yes (battery %, VP `5012`; SOC icon VP `5015`) | yes (area 3 (battery), page 2; LCD traced) |
 | IR 5 high byte | SOH | State of health | % | 1 | 0 | yes | very high (lithium: HMI `SOH:` + 12000XP manual p.49 + Modbus PDF); medium otherwise — see detail | yes | very high (name: LCD `SOC/SOH` second value + 18kPV manual v2.4.2 p.76 Data › Battery figure `SOC/SOH` + Modbus PDF); very high (unit: LCD `%` + 18kPV LCD Menu Map p.14 glossary `SOC/SOH` in % + Modbus PDF; was medium) | no | very high (ARM-parity rule A, kind 2: the same BMS CAN frames through both images' CAN1 receive path give the same served value in 12/12 runs, varying in 10 (`tools/parity6k.py can`); the 12000XP's rating carried over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results))); was: low (Modbus PDF only: served from byte `0x200070d1` + byte `0x200070d0`; 6000XP manual silent) | HMI trace | no | no | no |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 5 low byte SOC | Modbus PDF p.8 | `SOC` | battery capacity, 0-100 % |
+|  | 12000XP HMI | `SOC:` Data › Battery p1; overview area 4 `NN%` (no label) | whole %, lithium only on the overview |
+|  | 12000XP manual p.49, p.44 | `SOC` (Battery tab); area 4 `Battery information and data` | the battery's remaining charge |
+|  | Lux SNA-US 12K manual p.28 | `Battery (1)` (Data page) | the page carries the battery's remaining charge |
+|  | 18kPV LCD | `SOC/SOH` Data › Battery (p13), first value; home (p8) `%` | whole % |
+|  | 18kPV manual p.47, p.30; v2.4.2 p.76; LCD Menu Map p.14 | home page battery SOC; home figure `75%`; `SOC/SOH` (Data › Battery figure); `SOC/SOH` (glossary) | state of charge, in % |
+|  | Lux LXP-LB-US 12K manual p.33 | `Home Page` | the home diagram shows battery SOC |
+|  | 6000XP LCD | area 3 (battery), page 2 (no label) | whole % |
+|  | 6000XP manual p.38 | area 3 `SOC (%)` (lithium cycle) | one of the battery area's readings |
+|  | Monitor Center Overview p.12, p.10, p.14 | `SOC(%)` (Chart › Battery); `SOC` (Input & Output Power chart, E); `Vb/SOC` (Data History) | battery state of charge, charted over the day; the history pair is for spotting over-charge or over-discharge |
+|  | Monitor Center chapters: 18kPV manual v2.4.2 p.59, p.61; 6000XP manual v1.1.7 p.29, p.31 (v1.6.3 p.37, p.39) | `SOC(%)` / `SOC (%)`; `Vb/SOC` | as the Overview |
+| IR 5 high byte SOH | Modbus PDF p.8 | `SOH` | state of health, 0-100 % |
+|  | 12000XP HMI | `SOH:` Data › Battery p1 | whole % |
+|  | 12000XP manual p.49 | `SOH` (Battery tab) | battery health |
+|  | Lux SNA-US 12K manual p.28 | `Battery (1)` (Data page) | the page carries the battery health |
+|  | 18kPV LCD | `SOC/SOH` Data › Battery (p13), second value | whole % |
+|  | 18kPV manual v2.4.2 p.76; LCD Menu Map p.14 | `SOC/SOH` (Data › Battery figure); `SOC/SOH` (glossary) | state of health, in % |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 5 low byte SOC | Battery state of charge, whole %, 0-100, in the low byte (SOH is the high byte). On a lithium battery with BMS comms it is the BMS's value from CAN; on lead-acid the 12000XP estimates it from the battery voltage; with no battery it is 0 (12000XP trace; the other models' lead-acid path isn't traced). | adds: the byte packing and the per-battery-type source |
+| IR 5 high byte SOH | Battery state of health, whole %, from the BMS (CAN), in the high byte. On the 12000XP it is refreshed only on lithium with BMS comms; on lead-acid or no battery it keeps its last value. | — (silent: the Overview's `SOH` p.9 is a per-battery row of the battery list, not this inverter-level byte) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

@@ -62,6 +62,35 @@ spec-aligned interpretation (`WARN_FW_VERSION_MISMATCH`, `inv/faults.h`), noted 
 | HR 10 low | Cntl Ver | Control-CPU (DSP) FW version | — | 1 | 0 (shown as 2 hex digits) | yes | high (HMI `FW:` last 2 chars + 12000XP manual p.59 `FW:`; the manual names only the whole string, so no Modbus PDF boost) | yes | high (LCD Device info › `Build version` last 2 chars = this byte as hex + 18kPV manual p.52 `Build version` row; the manual names only the whole string, so no Modbus PDF boost) | yes | high (LCD trace: home screen, area 1 information page (Up/Down) firmware version, phase `SOFC`: seeding `0x20006a79` with `0x31` shows `SOFC 31` (hex); which CPU it is rests on the Modbus PDF; 6000XP manual p.37 LCD area 1 cycles the firmware version (whole string; which byte is which is not stated); served from byte `0x20006a79` (probe `0x1234` → `0x0134`); `tools/seg6k.py`; writes (`tools/write6k.py`): every value is refused (exception 4: not writable)) | HMI trace | — | — | — |
 | HR 10 high | FWVer | FW version code | — | 1 | 0 | no | low (constant 1; Modbus PDF only) | no | low (high byte of u16 `0x20009a0a`, reads `0x01` in emulation; meaning from the Modbus PDF only; no LCD field) | no | low (Modbus PDF only: served from byte `0x20006a79` (probe `0x1234` → `0x0134`); 6000XP manual silent; writes (`tools/write6k.py`): every value is refused (exception 4: not writable)) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 9 low Slave Ver | Modbus PDF p.13 | `Slave Ver` | redundant-CPU firmware version, 0-255 |
+|  | 6000XP LCD | `SOFB` area 1 firmware page | first two hex digits |
+| HR 9 high Com Ver | Modbus PDF p.13 | `Com Ver` | communication-CPU firmware version, 0-255 |
+|  | 12000XP HMI | `FW:` Settings › Basic | `ceaa-07xx`: the `07` is this value, from a separate build constant |
+|  | 18kPV LCD | `Build version` Device info (p24, p32) | chars 5-6 `1B`, a separate constant equal to this value |
+|  | 6000XP LCD | `SOFB` area 1 firmware page | last two hex digits |
+| HR 10 low Cntl Ver | Modbus PDF p.13 | `Cntl Ver` | control-CPU firmware version, 0-255 |
+|  | 12000XP HMI | `FW:` Settings › Basic | last two characters, in hex |
+|  | 18kPV LCD | `Build version` Device info (p24, p32) | last two characters, in hex |
+|  | 6000XP LCD | `SOFC` area 1 firmware page | this byte in hex |
+| HR 9-10 (whole version) | 12000XP manual p.59 (Fig 14.29) | `FW:` | displays the inverter firmware version, one string |
+|  | 18kPV manual p.52 (Device Info figure); LCD Menu Map p.19 | `Firmware version`, `Build version`; `Firmware Version`, `Build Version` | read-only version rows; not split per CPU |
+|  | 6000XP manual p.37 | — (LCD area 1) | the area cycles through, among others, the firmware version |
+|  | Lux SNA-US 12K manual p.38 (12000XP) | `FW` (Basic page) | the firmware version; `cEaa` = US build, `cFaa` = EU build |
+|  | Monitor Center Overview p.19, p.28 | `Firmware version` | shows the inverter's current firmware version |
+| HR 10 high FWVer | Modbus PDF p.13 | `FWVer` | firmware version code, 0-255 |
+|  | others | — | silent |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 9 low Slave Ver | Redundant (safety) CPU firmware version byte, read-only. 12000XP: constant 0 (not served); 18kPV: served, 0 in emulation; 6000XP: shown on the LCD's `SOFB` page. | narrows: the Overview shows one version string; this is one CPU's byte |
+| HR 9 high Com Ver | Communication (ARM) CPU firmware version byte, read-only, a build constant: `0x07` on ceaa-07xx, `0x1B` on FAAB-1Bxx, `0x12` on ccaa-xx12xx. The panel prints the same number from its own constant. | narrows: as for HR 9 low |
+| HR 10 low Cntl Ver | Control (DSP) CPU firmware version byte, read-only; on the 12000XP relayed from the DSP via the safety CPU. Panels print it as two hex digits at the end of the version string. | narrows: as for HR 9 low |
+| HR 10 high FWVer | "FW version code" per the Modbus PDF; a constant 1 on the 12000XP and 18kPV. Meaning not traced; no panel shows it. | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

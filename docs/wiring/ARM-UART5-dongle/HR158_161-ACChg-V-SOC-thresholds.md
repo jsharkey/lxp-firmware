@@ -54,6 +54,55 @@ persist to the config flash (slot-0 offsets) is not pinned in `SETTINGS_MAP`.
 | HR 160 | ACChgStartSOC | AC charge start SOC | % | 1 | 0 | yes | very high (HMI `AC Charge Battery SOC` `Start:` + 12000XP manual p.56 + Modbus PDF; rendered) | yes | very high (LCD `Start AC charge SOC(%)` + 18kPV manual p.47 figure, p.56 + Modbus PDF; writes 0-90) | yes | very high (LCD trace: setting 14 (with AC charge by SOC, the first value in area 3 (battery): seeding byte `0x20006442` with 37 shows `37`); 6000XP manual p.44 setting 14 AC charge start SOC 1-90 %; served from byte `0x20006442` raw; Modbus PDF agrees; `tools/seg6k.py`; writes (`tools/write6k.py`) accept 1 % up to HR 161 (90 % with the defaults), the manual's 1-90 %) | HMI trace | — | — | — |
 | HR 161 | ACChgEndSOC | AC charge end SOC | % | 1 | 0 | yes | very high (HMI `End:` + 12000XP manual p.56 + Modbus PDF; rendered) | no | n/a (not served: reads constant 0, writes refused; the LCD's `Stop AC charge SOC(%)` is HR 67) | yes | very high (LCD trace: setting 14 (with AC charge by SOC, the second value in area 3 (battery): seeding byte `0x20006443` with 86 shows `86`); 6000XP manual p.44 setting 14 AC charge end SOC 20-100 %; served from byte `0x20006443` raw; Modbus PDF agrees; `tools/seg6k.py`; writes (`tools/write6k.py`) accept 20-100 %, the manual's range) | HMI trace | — | — | — |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 158 ACChgStartVolt | Modbus PDF p.24 | `ACChgStartVolt` | battery voltage at which AC charging starts, used in the by-voltage mode; 0.1 V, 384-520 |
+|  | 12000XP HMI | `AC Charge Battery Voltage:` › `Start:` Settings › Charge p2 (voltage modes) | 0.1 V, one decimal |
+|  | 12000XP manual p.56; p.68-69 (§16.3, Monitor Center chapter) | `AC Chg Based On: According to Bat Volt`; `AC Charge Start Battery Voltage(V)` | AC charge starts at this voltage, 38.4-57 V |
+|  | 18kPV LCD | `Start AC charge Volt (V)` AC-charge page (p21, p29) | 0.1 V |
+|  | 18kPV manual p.47 figure; LCD Menu Map p.10, p.17 | `Start AC charge Volt (V)`; `Start AC Charge SOC(%)/Volt(V)` | the threshold at which grid charging begins |
+|  | 18kPV manual p.56 (Monitor Center working modes) | `Start/Stop AC charge SOC (%)/Volt (V)` | start and stop points for grid charging |
+|  | 6000XP LCD | setting 14 `AcCh`, first value in area 3 (by-voltage) | 0.1 V |
+|  | 6000XP manual v1.7.3 p.44; v1.6.3 p.30 (Installer Settings, Monitor Center chapter) | `Start Voltage` (setting 14); `AC Charge Start Battery Voltage(V)` | 35.4-52 V (v1.7.3); 38.4-57 V (v1.6.3) |
+|  | Lux SNA-US 6000 manual PDF page 28, 35 (6000XP) | `AC Charge Start Battery Voltage`; `Start Voltage` | charging starts below it; LCD range 35.4-52 V |
+|  | Monitor Center Overview p.23, p.33 | `Start AC Charge SOC(%)/Volt(V)`; `Start/Stop AC Charge Volt(V)` | the voltage at which grid charging starts; p.23 also gives a by-voltage range of 50-59 V |
+| HR 159 ACChgEndVolt | Modbus PDF p.24 | `ACChgEndVolt` | battery voltage at which AC charging cuts off, by-voltage mode; 0.1 V, 480-590 |
+|  | 12000XP HMI | `AC Charge Battery Voltage:` › `End:` Settings › Charge p2 | 0.1 V, one decimal |
+|  | 12000XP manual p.56; p.69 (§16.3, Monitor Center chapter) | `AC Chg Based On: According to Bat Volt` (end voltage); `AC Charge End Battery Voltage(V)` | AC charge stops at this voltage, 48-59 V |
+|  | 18kPV LCD | `Stop AC charge Volt (V)` (p21, p29) | 0.1 V |
+|  | 18kPV manual p.47; LCD Menu Map p.10, p.17 | `Stop AC charge Volt (V)`; `Stop AC Charge SOC(%)/Volt(V)` | target battery voltage for grid charging |
+|  | 18kPV manual p.56 (Monitor Center working modes) | `Start/Stop AC charge SOC (%)/Volt (V)` | as HR 158 |
+|  | 6000XP LCD | setting 14 `AcCh`, second value in area 3 (by-voltage) | 0.1 V |
+|  | 6000XP manual v1.7.3 p.44; v1.6.3 p.30 (Installer Settings, Monitor Center chapter) | `End Voltage` (setting 14); `AC Charge End Battery Voltage(V)` | 48-59 V |
+|  | Lux SNA-US 6000 manual PDF page 28, 35 (6000XP) | `AC Charge End Battery Voltage`; `End Voltage` | charging stops above it; 48-59 V |
+|  | Monitor Center Overview p.23, p.33 | `Stop AC Charge SOC (%)/Volt(V)`; `Start/Stop AC Charge Volt(V)` | the voltage at which grid charging stops |
+| HR 160 ACChgStartSOC | Modbus PDF p.24 | `ACChgStartSOC` | SOC at which AC charging starts, by-SOC mode; 0-90 % |
+|  | 12000XP HMI | `AC Charge Battery SOC :` › `Start:` Settings › Charge p2 (SOC modes) | whole % |
+|  | 12000XP manual p.56; p.68-69 (§16.3, Monitor Center chapter) | `AC Chg Based On: According to Bat SOC`; `AC Charge Start Battery SOC(%)` | AC charge starts at this SOC, 1-90 % |
+|  | 18kPV LCD | `Start AC charge SOC(%)` (p21, p29) | whole % |
+|  | 18kPV manual p.47 figure; LCD Menu Map p.10, p.17 | `Start AC charge SOC(%)`; `Start AC Charge SOC(%)/Volt(V)` | the threshold at which grid charging begins |
+|  | 18kPV manual p.56 (Monitor Center working modes) | `Start/Stop AC charge SOC (%)/Volt (V)` | as HR 158 |
+|  | 6000XP LCD | setting 14 `AcCh`, first value in area 3 (by-SOC) | whole % |
+|  | 6000XP manual v1.7.3 p.44; v1.6.3 p.30 (Installer Settings, Monitor Center chapter) | `Start SOC` (setting 14); `AC Charge Start Battery SOC(%)` | 1-90 % (v1.7.3); 0-90 % (v1.6.3) |
+|  | Lux SNA-US 6000 manual PDF page 28, 35 (6000XP) | `AC Charge Start Battery SOC`; `Start Soc` | charging starts below it; 1-90 % |
+|  | Monitor Center Overview p.23, p.33 | `Start AC Charge SOC(%)/Volt(V)`; `Start/Stop AC Charge SOC(%)` | the SOC at which grid charging starts |
+| HR 161 ACChgEndSOC | Modbus PDF p.24 | `ACChgEndSOC` | SOC at which AC charging stops, by-SOC mode; 20-100 % |
+|  | 12000XP HMI | `AC Charge Battery SOC :` › `End:` Settings › Charge p2 | whole % |
+|  | 12000XP manual p.56; p.69 (§16.3, Monitor Center chapter) | `AC Chg Based On: According to Bat SOC` (stop SOC); `AC Charge End Battery SOC(%)` | AC charge stops at this SOC, 20-100 % |
+|  | 6000XP LCD | setting 14 `AcCh`, second value in area 3 (by-SOC) | whole % |
+|  | 6000XP manual v1.7.3 p.44; v1.6.3 p.30 (Installer Settings, Monitor Center chapter) | `End SOC` (setting 14); `AC Charge End Battery SOC(%)` | 20-100 % |
+|  | Lux SNA-US 6000 manual PDF page 28, 35 (6000XP) | `AC Charge End Battery SOC`; `End Soc` | charging stops above it; 20-100 % |
+|  | Monitor Center Overview p.23, p.33 | `Stop AC Charge SOC (%)/Volt(V)`; `Start/Stop AC Charge SOC(%)` | the SOC at which grid charging stops (on the 18kPV that setting is HR 67, not this register) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 158 ACChgStartVolt | Battery voltage, 0.1 V, at or below which AC (grid) charging starts when charging is by voltage (12000XP AC Chg Based On 2 or 4). Range: 12000XP 38.4 V up to HR 159 (at most 57.0 V), default 46.4 V; 6000XP the same writes; 18kPV 40.0-54.0 V, boot 40.0 V, used when HR 120 bit 1 is set in voltage mode (HR 179 b9). | adds: unit, per-model range and default, and the HR 120 mode that enables it. corrects: the Overview's 50-59 V by-voltage range fits neither the firmware nor the manuals for the start value |
+| HR 159 ACChgEndVolt | Battery voltage, 0.1 V, at which AC charging stops in the by-voltage modes. Range: 12000XP from HR 158 (at least 48.0 V) to 59.0 V, default 48.0 V; 6000XP 48.0-59.0 V; 18kPV 42.0-59.0 V, boot 56.0 V. | adds: unit, per-model range and default |
+| HR 160 ACChgStartSOC | SOC, whole %, at or below which AC charging starts when charging is by SOC (12000XP mode 3 or 5). Range: 12000XP 1 % up to HR 161 (at most 90 %), default 20 %; 6000XP 1 % up to HR 161; 18kPV 0-90 %, boot 5 %, used when HR 120 bit 1 is set in SOC mode. | adds: per-model range and default, and the HR 120 mode that enables it |
+| HR 161 ACChgEndSOC | SOC, whole %, at which AC charging stops in the by-SOC modes. Range: 12000XP from HR 160 (at least 20 %) to 100 %, default 100 %; 6000XP 20-100 %. Not served on the 18kPV, whose stop SOC is HR 67. | adds: per-model range and default. narrows: on the 18kPV the Overview's `Stop AC Charge SOC` is HR 67 |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

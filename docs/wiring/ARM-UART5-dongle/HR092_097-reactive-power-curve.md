@@ -58,6 +58,27 @@ the selected `OutputStandard` (HR 16 Language / grid-code), a T19/T26 follow-on.
 
 All six **read constant 0 on ceaa-07xx** (not served).
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 92 LockInGridVForPFCurve | Modbus PDF p.19 | `LockInGridVForPFCurve` | cos φ(P) curve lock-in voltage, 0.1 V, 2300-3000 |
+| HR 93 LockOutGridVForPFCurve | Modbus PDF p.19 | `LockOutGridVForPFCurve` | cos φ(P) curve lock-out voltage, 0.1 V, 1500-3000 |
+| HR 94 LockInPowerForQVCurve | Modbus PDF p.19 | `LockInPowerForQVCurve` | Q(V) lock-in power, %, 0-100 |
+| HR 95 LockOutPowerForQVCurve | Modbus PDF p.20 | `LockOutPowerForQVCurve` | Q(V) lock-out power, %, 0-100 |
+| HR 96 DelayTimeForQVCurve | Modbus PDF p.20 | `DelayTimeForQVCurve` | Q(V) time delay, "main period", 0-2000 |
+| HR 97 DelayTimeForOverFDerate | Modbus PDF p.20 | `DelayTimeForOverFDerate` | delay before over-frequency load reduction, "main period", 0-1000 |
+| HR 92-97 | others | — | silent (no screen on any model; no manual, Lux or Monitor Center entry) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 92 LockInGridVForPFCurve | Lock-in grid voltage (0.1 V) of the cos φ(P) curve, by the Modbus PDF. Served only on the 18kPV (writes 0-3000, default 2415); the 12000XP serves constant 0 and the 6000XP doesn't serve it. How the 18kPV uses it is not traced. | — (silent) |
+| HR 93 LockOutGridVForPFCurve | Lock-out grid voltage (0.1 V) of the cos φ(P) curve, by the Modbus PDF. 18kPV only (writes 0-3000, default 2300); constant 0 on the 12000XP, not served on the 6000XP. | — (silent) |
+| HR 94 LockInPowerForQVCurve | Lock-in power (%) of the Q(V) curve, by the Modbus PDF. 18kPV only (writes 0-100, default 20); constant 0 on the 12000XP, not served on the 6000XP. | — (silent) |
+| HR 95 LockOutPowerForQVCurve | Lock-out power (%) of the Q(V) curve, by the Modbus PDF. 18kPV only (writes 0-100, default 5); constant 0 on the 12000XP, not served on the 6000XP. | — (silent) |
+| HR 96 DelayTimeForQVCurve | Q(V) response delay, in the Modbus PDF's undefined "main period" unit. 18kPV only (any word accepted, default 0); constant 0 on the 12000XP, not served on the 6000XP. | — (silent) |
+| HR 97 DelayTimeForOverFDerate | Delay of the over-frequency active-power derate (an active-power parameter, not reactive), in "main period" units, by the Modbus PDF. 18kPV only (writes 0-1000, default 0); constant 0 on the 12000XP, not served on the 6000XP. | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

@@ -39,6 +39,16 @@ applies) are separate — [`HR152_157-ACFirst-windows`](HR152_157-ACFirst-window
 
 Enum `0` battery first, `1` PV first, `2` AC first: **Modbus PDF only**. No value was rendered or can be: the 12000XP HMI has no output-priority setting.
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 145 OutputPrioConfig | Modbus PDF p.23 | `OutputPrioConfig` | output priority, 0-3: 0 battery first, 1 PV first, 2 AC first |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 145 OutputPrioConfig | not served on any model; Modbus PDF meaning: output-priority enum (0 battery first, 1 PV first, 2 AC first). Priorities are set instead through working modes and the AC-first / charge-first windows, which are other registers. | — |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

@@ -37,6 +37,59 @@ accumulated.** This is the per-leg detail of the aggregate EPS output at
 | IR 135/136 | EepsL1N_all (L/H pair, u32) | EPS L1-N energy total | kWh | 0.1 | 1 | yes | very high (HMI `EepsL1N_all` + 12000XP manual p.51 + Modbus PDF p.12) | yes | very high (name: LCD `EupsL1N_all` + 18kPV manual v2.4.2 p.76 Data › UPS figure `EupsL1N_all` + Modbus PDF); very high (unit: LCD 0.1 kWh + 18kPV LCD Menu Map p.14 glossary `EupsL1N_all` in kWh + Modbus PDF; was medium) | no | very high (ARM-parity rule A, kind 3: the same DSP frames through both images' power calculation and energy integrator (sub-accumulator residuals equal too) give the same served value in 70/70 runs, non-zero in 67 (`tools/parity6k.py energy`); the 12000XP's rating carried over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results))); was: low (Modbus PDF only: served from `0x2000651e` (all registers live); 6000XP manual silent) | HMI trace | no | no | no |
 | IR 137/138 | EepsL2N_all (L/H pair, u32) | EPS L2-N energy total | kWh | 0.1 | 1 | yes | very high (HMI `EepsL2N_all` + 12000XP manual p.51 + Modbus PDF p.12) | yes | very high (name: LCD `EupsL2N_all` + 18kPV manual v2.4.2 p.76 Data › UPS figure `EupsL2N_all` + Modbus PDF); very high (unit: LCD 0.1 kWh + 18kPV LCD Menu Map p.14 glossary `EupsL2N_all` in kWh + Modbus PDF; was medium) | no | very high (ARM-parity rule A, kind 3: the same DSP frames through both images' power calculation and energy integrator (sub-accumulator residuals equal too) give the same served value in 70/70 runs, non-zero in 67 (`tools/parity6k.py energy`); the 12000XP's rating carried over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results))); was: low (Modbus PDF only: served from `0x20006522` (all registers live); 6000XP manual silent) | HMI trace | no | no | no |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 127-128 EPSVoltL1N / L2N | Modbus PDF p.11 | `EPSVoltL1N` / `EPSVoltL2N` | EPS L1-N / L2-N voltage, 0.1 V |
+|  | 12000XP HMI | `VepsL1N:` / `VepsL2N:` Data › UPS p1 | 0.1 V, 1 dp |
+|  | 12000XP manual p.50 (Fig 14.10) | `VepsL1N` / `VepsL2N` | load-side L1-N / L2-N voltage |
+|  | 18kPV LCD | `VupsL1N` / `VupsL2N` Data › UPS (p15) | 0.1 V, 1 dp |
+|  | 18kPV manual v2.4.2 p.76 (Data › UPS figure); LCD Menu Map p.14 | `VupsL1N` / `VupsL2N` | each leg-to-neutral voltage at the load terminals, Vrms |
+|  | 6000XP LCD | area 5 (UPS) pages 1 / 4 | whole volts |
+|  | 6000XP manual p.38 (LCD area 5) | `UPS1 V` / `UPS2 V` | UPS1 = L1, UPS2 = L2 |
+|  | Lux SNA-US 12K manual PDF page 33 (12000XP) | UPS (1) page | lists L1-N and L2-N load voltages |
+| IR 129-130 Peps_L1N / L2N | Modbus PDF p.11 | `Peps_L1N` / `Peps_L2N` | EPS L1-N / L2-N active power, W |
+|  | 12000XP HMI | `PepsL1N:` / `PepsL2N:` Data › UPS p1 | shown at 0.1 W from the RAM |
+|  | 12000XP manual p.50 | `PepsL1N` / `PepsL2N` | per-leg active power of the load |
+|  | 18kPV LCD | `PupsL1N` / `PupsL2N` Data › UPS (p15) | whole W |
+|  | 18kPV manual v2.4.2 p.76; LCD Menu Map p.14 | `PupsL1N` / `PupsL2N` | per-leg real power at the load terminals, W |
+|  | 6000XP LCD | area 5 (UPS) pages 3 / 5 | kW, 2 dp |
+|  | 6000XP manual p.38 (LCD area 5) | `UPS1 kW` / `UPS2 kW` | per-leg UPS output power |
+|  | Lux SNA-US 12K manual PDF page 33 (12000XP) | UPS (1) page | lists L1-N and L2-N load active power |
+|  | Monitor Center Overview p.7 (Monitor › System Information, EPS) | `EPS L1N` / `L2N` | watts consumed on each output line |
+| IR 131-132 Seps_L1N / L2N | Modbus PDF p.11-12 | `Seps_L1N` / `Seps_L2N` | EPS L1-N / L2-N apparent power, VA |
+|  | 12000XP HMI | `SepsL1N:` / `SepsL2N:` Data › UPS p1 | VA |
+|  | 12000XP manual p.50 | `SepsL1N` / `SepsL2N` | per-leg apparent power of the load |
+|  | 18kPV LCD | `SupsL1N` / `SupsL2N` Data › UPS (p15) | whole VA |
+|  | 18kPV manual v2.4.2 p.76; LCD Menu Map p.14 | `SupsL1N` / `SupsL2N` | per-leg apparent power at the load terminals, VA |
+|  | Lux SNA-US 12K manual PDF page 33 (12000XP) | UPS (1) page | lists L1-N and L2-N load apparent power |
+| IR 133-134 EepsL1N_day / L2N_day | Modbus PDF p.12 | `EepsL1N_day` / `EepsL2N_day` | per-leg EPS energy today, 0.1 kWh |
+|  | 12000XP HMI | `EepsL1N_day:` / `EepsL2N_day:` Data › UPS p2 | 0.1 kWh |
+|  | 12000XP manual p.51 (Fig 14.11) | `EepsL1N_day` / `EepsL2N_day` | per-leg load output for the day |
+|  | 18kPV LCD | `EupsL1N_day` / `EupsL2N_day` Data › UPS (p15) | 0.1 kWh |
+|  | 18kPV manual v2.4.2 p.76; LCD Menu Map p.14 | `EupsL1N_day` / `EupsL2N_day` | per-leg energy delivered today, kWh |
+|  | Lux SNA-US 12K manual PDF page 34 (12000XP) | UPS (2) page | lists per-leg daily load output |
+| IR 135-138 EepsL1N_all / L2N_all | Modbus PDF p.12 | `EepsL1N_all L/H` / `EepsL2N_all L/H` | per-leg lifetime EPS energy, 0.1 kWh, low then high word |
+|  | 12000XP HMI | `EepsL1N_all:` / `EepsL2N_all:` Data › UPS p2 | 0.1 kWh |
+|  | 12000XP manual p.51 | `EepsL1N_all` / `EepsL2N_all` | per-leg lifetime load output (the L2N line says "L1-N", a typo) |
+|  | 18kPV LCD | `EupsL1N_all` / `EupsL2N_all` Data › UPS (p15) | 0.1 kWh |
+|  | 18kPV manual v2.4.2 p.76; LCD Menu Map p.14 | `EupsL1N_all` / `EupsL2N_all` | per-leg energy delivered over the lifetime, kWh |
+|  | Lux SNA-US 12K manual PDF page 34 (12000XP) | UPS (2) page | lists per-leg lifetime load output |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 127 EPSVoltL1N | Backup (EPS/UPS) output voltage, L1 to neutral, 0.1 V, at the load terminals. | — (silent) |
+| IR 128 EPSVoltL2N | Backup output voltage, L2 to neutral, 0.1 V. | — (silent) |
+| IR 129 Peps_L1N | Active power on the backup output's L1 leg, whole W (the 12000XP computes it in 0.1 W and serves it ÷ 10, truncated). | adds: unit and scale; it says only "watts on each line" |
+| IR 130 Peps_L2N | Active power on the backup output's L2 leg, whole W. | adds: unit and scale |
+| IR 131 Seps_L1N | Apparent power on the backup output's L1 leg, VA. | — (silent) |
+| IR 132 Seps_L2N | Apparent power on the backup output's L2 leg, VA. | — (silent) |
+| IR 133 EepsL1N_day | Energy delivered on the backup output's L1 leg today, 0.1 kWh. | — (silent) |
+| IR 134 EepsL2N_day | Energy delivered on the backup output's L2 leg today, 0.1 kWh. | — (silent) |
+| IR 135/136 EepsL1N_all | Lifetime energy on the backup output's L1 leg, 0.1 kWh, u32 as low word (135) then high word (136). | — (silent) |
+| IR 137/138 EepsL2N_all | Lifetime energy on the backup output's L2 leg, 0.1 kWh, u32 as low word (137) then high word (138). | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

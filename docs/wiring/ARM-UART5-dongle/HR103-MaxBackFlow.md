@@ -24,6 +24,21 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | HR 103 | MaxBackFlow | Export (feed-in) power percent | % | 1 | 0 | yes | very high (name/unit: HMI `Export Power Percent` 1 % traced, Application p3 + Lux SNA-US 12K manual p.33 Application (3) percentage of output to the grid + Modbus PDF `MaxBackFlow` feed-in limit, %; 12000XP manual silent); range as in the detail table (HMI editor 0-100 vs Modbus write 0-255; Lux manual gives no range) | yes | very high (LCD `Max Export to Grid(kW)` 0.1 kW + 18kPV manual p.51, p.62 + Modbus PDF meaning; the Modbus PDF's % unit is superseded by the rendering, default 120 = 12.0 kW) | no | low (Modbus PDF only: served from u16 `0x20006448` ÷ 10; 6000XP manual silent; writes (`tools/write6k.py`): 0..255; anything else gets exception 3, illegal value) | HMI trace | — | — | — |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 103 MaxBackFlow | Modbus PDF p.20 | `MaxBackFlow` | feed-in grid power setting, %, 0-100 |
+|  | 12000XP HMI | `Export Power Percent:` Settings › Application p3/4 (Hybrid Setting) | 1 %, editor 0-100, next to `Export to Grid` |
+|  | 18kPV LCD | `Max Export to Grid(kW)` export page (p56, p60) | 0.1 kW entry, default 12.0 |
+|  | 18kPV manual p.51, p.62 | `Max Export to Grid(kW)` | the most power allowed out to the grid; needs `Export to Grid` on and a value above 0 |
+|  | Lux SNA-US 12K manual p.33 (12000XP) | — (Application (3) prose) | the share of output that may go to the grid |
+|  | Monitor Center Overview p.20, p.29; 18kPV manual v2.4.2 p.43, p.47 | `Grid Sell Back Power(kW)` | with Grid Sell Back on, the cap on power fed to the grid |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 103 MaxBackFlow | Export (feed-in) power cap, active only while export is enabled (HR 21 bit 15; clearing it zeroes HR 103 on the 12000XP). Unit differs per model: 12000XP whole % (HMI 0-100; the Modbus write accepts 0-255), 18kPV 0.1 kW (default 120 = 12.0 kW). 6000XP serves it (0-255 accepted) but no screen or manual shows it, so its unit isn't traced. | corrects: on the 12000XP the field is a %, not kW; agrees for the 18kPV. Adds: the HR 21 link and ranges |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

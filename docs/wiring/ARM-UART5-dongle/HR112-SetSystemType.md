@@ -30,6 +30,26 @@ between inverters uses a CAN bus; a mismatch raises E008/E009/E010
 Enum (register value → HMI text, all four rendered): `0` → `Not Parallel`, `1` → `Single phase`,
 `2` → `NULL` (placeholder; not a real option), `3` → `Three  phase` (two spaces in the factory string).
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 112 SetSystemType | Modbus PDF p.20-21 | `SetSystemType` | system type: 0 non-parallel, 1 single-phase parallel (master), 2 slave, 3 three-phase parallel (master); range printed `0,1,2` |
+|  | 12000XP HMI | `Set System Type:` Settings › Application p4/4 (Parallel Setting) | 0 `Not Parallel`, 1 `Single phase`, 2 `NULL`, 3 `Three  phase` |
+|  | 12000XP manual p.55 | `Set System Type` (Fig 14.21) | Not Parallel / Single Phase Parallel / Three Phase Parallel, default Not Parallel; standby or fault only |
+|  | 18kPV LCD | `Role` drop-down, parallel page (p56, p60) | 0 `2 x 208 master`, 1 `1 phase master`, 2 `Slave`, 3 `3 phase master` |
+|  | 18kPV manual p.51, p.31, p.70, p.72; LCD Menu Map | `Role` | master or slave, one master per system, default `1 phase master`; 3-phase and 2x208 masters need several units |
+|  | 6000XP LCD | setting 21 `Para` | 0 `noPL`, 1 `1PH`, 3 `3PH` |
+|  | 6000XP manual p.46 | setting 21 `NoPL` / `1PH` / `3PH` | parallel type, default NoPL |
+|  | Monitor Center Overview p.21, p.29 | `Set System Type` | one unit is master (`1 Phase Master` or `3 Phase Master`), the rest slaves; slave is the default |
+|  | Monitor Center: 12000XP manual §16 p.67 | `Set System Type` | `No Parallel` single unit, `Single Phase Parallel` split-phase, `Three Phase Parallel`; standby or fault only |
+|  | Monitor Center: 18kPV manual v2.4.2 p.43, p.48 | `Set Slaves or Master` / `Set System Type` | as the Overview |
+|  | Monitor Center: 6000XP manual v1.6.3 p.28 | `Set System Type` | `1 Phase Master` for single phase, `3 Phase Master` for three phase |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 112 SetSystemType | Parallel role / system type, enum, with per-model value sets. 12000XP and 6000XP: 0 not parallel (default), 1 single-phase parallel, 3 three-phase parallel; 2 (slave) is refused. 18kPV: 0 `2 x 208 master`, 1 `1 phase master` (also a single unit), 2 slave, 3 `3 phase master`; a write of 0 is refused (4 stores 0). On the 12000XP a write also sets HR 110 bit 3, HR 113, HR 176 and HR 177. | corrects: "slave by default" holds on no traced model (12000XP/6000XP default 0 = not parallel and have no slave value); adds: the codes, per-model sets and side-effects. The 12000XP chapter's standby-only rule is not enforced on the Modbus path |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

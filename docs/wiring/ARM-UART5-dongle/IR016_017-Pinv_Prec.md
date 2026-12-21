@@ -23,6 +23,30 @@
 | IR 16 | Pinv | Inverter output power (inverted power) | W | 1 | 0 | yes | very high (HMI `Pinv` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (name: LCD `Pinv` + 18kPV manual v2.4.2 p.76 Data › Grid figure `Pinv` + Modbus PDF); very high (unit: LCD `W` + 18kPV LCD Menu Map p.14 glossary `Pinv` in W + Modbus PDF; was medium) | no | very high (ARM-parity rule A, kind 3: the same DSP frames through both images' classifier and power calculation give the same served value in 70/70 runs, non-zero in 12 (`tools/parity6k.py power`); the 12000XP's rating carried over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results))); was: low (Modbus PDF only: served from u32 `0x20006b64` ÷ 10; 6000XP manual silent) | HMI trace | no (user override: never on home; evidence alone: yes, area 6 flow-arrow choice) | no (user override: never on home; evidence alone: yes, inverter flow arrow VP `5045`) | no |
 | IR 17 | Prec | AC-charging rectified power | W | 1 | 0 | yes | very high (HMI `Prec` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (name: LCD `Prec` + 18kPV manual v2.4.2 p.76 Data › Grid figure `Prec` + Modbus PDF); very high (unit: LCD `W` + 18kPV LCD Menu Map p.14 glossary `Prec` in W + Modbus PDF; was medium) | no | very high (ARM-parity rule A, kind 3: the same DSP frames through both images' classifier and power calculation give the same served value in 70/70 runs, non-zero in 8 (`tools/parity6k.py power`); the 12000XP's rating carried over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results))); was: low (Modbus PDF only: served from u32 `0x20006b70` ÷ 10; 6000XP manual silent) | HMI trace | no (user override: never on home; evidence alone: yes, area 6 flow-arrow choice) | no (user override: never on home; evidence alone: yes, inverter flow arrow VP `5045`) | no |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 16 Pinv | Modbus PDF p.8 | `Pinv` | inverter output power (grid port), 1 W |
+|  | 12000XP HMI | `Pinv:` Data › Grid p1 | 0.1 W, 1 dp (the internal value) |
+|  | 12000XP manual p.50 | `Pinv` (Grid tab) | inverted power |
+|  | Lux SNA-US 12K manual p.29 | `Grid (1)` (Data page) | the page carries the inverter power |
+|  | 18kPV LCD | `Pinv` Data › Grid (p14) | whole W |
+|  | 18kPV manual v2.4.2 p.76; LCD Menu Map p.14 | `Pinv` (Data › Grid figure); `Pinv` (glossary) | the power the inverter turns from DC into AC, in W |
+|  | others | — | silent (6000XP screen and manuals; no Monitor Center chart item: its `E_inv` p.13 is the energy counter, IR 31 and IR 46-47) |
+| IR 17 Prec | Modbus PDF p.8 | `Prec` | AC-charging rectified power, 1 W |
+|  | 12000XP HMI | `Prec:` Data › Grid p1 | 0.1 W, 1 dp |
+|  | 12000XP manual p.50 | `Prec` (Grid tab) | rectified power |
+|  | Lux SNA-US 12K manual p.29 | `Grid (1)` (Data page) | the page carries the rectified power |
+|  | 18kPV LCD | `Prec` Data › Grid (p14) | whole W |
+|  | 18kPV manual v2.4.2 p.76; LCD Menu Map p.14 | `Prec` (Data › Grid figure); `Prec` (glossary) | rectifier power in W (the map's "DC to AC" wording is backwards for a rectifier) |
+|  | others | — | silent (6000XP; no Monitor Center chart item: its `E_rec` p.13 is the energy counter, IR 32 and IR 48-49) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 16 Pinv | Power the inverter delivers on its AC side (DC → AC), 1 W per count, 0 dp. Held internally at 0.1 W, register = ÷ 10 truncated. On the 12000XP it is the positive half of one signed safety-CPU power word, so it is 0 whenever IR 17 is non-zero; the 18kPV publishes it only in modes that invert (see IR 0). | — (silent) |
+| IR 17 Prec | Power the inverter draws from the AC side to charge the battery (AC → DC, rectifying), 1 W per count, 0 dp. On the 12000XP it is the negative half of the same signed word as IR 16, so never non-zero together with IR 16; the 18kPV publishes it in AC-charge modes. | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

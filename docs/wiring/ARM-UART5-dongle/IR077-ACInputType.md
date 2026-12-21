@@ -54,6 +54,36 @@ through USART2 (the bits above name the frame fields to feed).
 | IR 77 bit 5 | — | always set by `sub_0801a678` (boot `0x20`) | bool | — | — | no | low | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | no | low (Modbus PDF only: served from u16 `0x20006b3a` raw; 6000XP manual silent) | firmware trace | no | no | no |
 | IR 77 bits 6-15 | — | not traced | bitfield | — | — | no | low | no | low (bit not traced on 18kPV; see [18kPV](#18kpv)) | no | low (Modbus PDF only: served from u16 `0x20006b3a` raw; 6000XP manual silent) | firmware trace | no | no | no |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 77 bit 0 ACInputType | Modbus PDF p.10 | `ACInputType` | 0 or 1: 0 grid, 1 generator ("for 12KHybrid") |
+|  | 12000XP HMI | no text label: home overview area 6, pylon or generator icon | rendered: bit 0 clear → pylon with grid V/F, set → generator icon with generator V/F |
+|  | 12000XP manual p.44 | `Grid and Generator information` (Table 14.1, area 6) | the area shows grid voltage, frequency and power, or the generator's voltage, frequency and input power |
+|  | 18kPV LCD | no text label: home page (p8) icon VP `5031` | value 0 draws the grid pylon (icon 49), 1 the generator (icon 102) |
+|  | 18kPV manual p.30 | home-screen figure | shows the grid state only; no generator icon described |
+|  | 6000XP LCD | no text label: grid area (area 8), icon 34.04 / 34.08 | bit 0 clear lights 34.04, set lights 34.08 |
+|  | 6000XP manual p.38-39 | `Grid and Generator information` (area 8); `GRIDA` (Utility) / `GRIDB` (Generator) | the area cycles grid and generator readings; GRIDA means utility data is shown, GRIDB generator data |
+| IR 77 bit 2 | 12000XP HMI | no text label: home-screen AC-couple block | drawn only while bit 2 is set |
+|  | 12000XP manual p.43-44 | `AC Couple` | the smart port takes an existing on-grid inverter; coupling starts and stops on SOC/voltage limits |
+|  | 18kPV LCD | no text label: home-page AC-couple icon VP `505A` (icon 382) | drawn from the same setting bit as this one |
+|  | 18kPV manual p.50, p.29 | `AC couple` (Advanced figure checkbox) | the AC-couple enable; p.29 describes AC coupling through the GEN port |
+|  | Monitor Center Overview p.26, p.39 | `AC Couple Enable/Disable` | the enable for an existing on-grid system on the GEN terminal (the setting, HR 179 b11; on the 18kPV this bit mirrors it) |
+| IR 77 bit 4 | 12000XP manual p.43 | `Smart Load` (§13.1) | the smart port powers a load once PV and SOC/voltage reach the start limits, and drops it at the end limits |
+|  | Monitor Center Overview p.26 | `Smart Load Enable/Disable` | the enable that turns the GEN terminal into a smart-load output (the setting, HR 179 b13, not this engaged bit) |
+| IR 77 bits 1, 3, 5, 6-15 | others | — | silent (no Modbus PDF row: the PDF gives the register as 0/1 only) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 77 bit 0 ACInputType | Which AC source the inverter is showing on its AC-input terminal: 0 grid, 1 generator. The whole word carries other flags (it reads `0x20` at boot on the 12000XP), so mask bit 0. On the 12000XP it's set from the safety-bank status words; the end-to-end path from a live generator input isn't traced. | — (silent) |
+| IR 77 bit 1 | AC-couple power present: bit 2 set and the AC-couple power slot (IR 153) non-zero (12000XP firmware trace). Not traced on the 18kPV. | — (silent) |
+| IR 77 bit 2 | AC Couple active. 12000XP: the HR 179 b11 AC-couple enable AND the AC-couple controller engaged (start/end SOC or voltage limits, state gates); it gates the home-screen AC-couple block. 18kPV: a plain copy of the HR 179 b11 enable. 6000XP: served, not traced. | narrows: the Monitor Center item is the enable setting; on the 12000XP this bit is the engaged state, on the 18kPV the enable itself |
+| IR 77 bit 3 | Smart-load power present: bit 4 set and the smart-load power slot (IR 232) non-zero (12000XP firmware trace). | — (silent) |
+| IR 77 bit 4 | Smart Load active (12000XP): the HR 179 b13 enable AND the smart-load controller engaged (start/end SOC or voltage, PV threshold). No screen element shows it. | narrows: the Monitor Center item is the enable setting, not the engaged state |
+| IR 77 bit 5 | Set on every pass of the 12000XP's status routine, hence the `0x20` boot value; meaning not traced. | — (silent) |
+| IR 77 bits 6-15 | Not traced on any model. | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

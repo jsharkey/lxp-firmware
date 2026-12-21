@@ -21,6 +21,25 @@ measurement, relayed over USART2 ([`docs/33`](../../33-usart2-telemetry-bank.md)
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | IR 15 | Fac | Grid frequency | Hz | 0.01 | 2 (HMI shows 1) | yes | very high (HMI `Fgrid` + 12000XP manual p.50 + Modbus PDF p.8; register 0.01 Hz, HMI shows 0.1 Hz) | yes | very high (LCD `Fgrid` 0.01 Hz 2 dp, and home VP `5035` proven to carry IR 15 + 18kPV manual p.30 home figure grid `49.99Hz` + Modbus PDF p.8) | yes | very high (LCD trace: area 8 (grid/generator) page 3 of 9; seeding `0x20006ac4` with 456/5678/271 shows 4.6/56.8/2.7 (= register × 0.01); 6000XP manual p.38 LCD area 8 (grid/generator cycle) `Grid Hz`; served from u16 `0x20006ac4` raw; Modbus PDF agrees; `tools/seg6k.py`) | HMI trace | yes (area 6, grid Hz (grid branch)) | yes (grid Hz, VP `5035`) | yes (area 8 (grid/generator), page 3; LCD traced) |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 15 Fac | Modbus PDF p.8 | `Fac` | mains frequency, 0.01 Hz |
+|  | 12000XP HMI | `Fgrid:` Data › Grid p1; overview area 6 `xx.xHz` (grid branch, no label) | 1 dp: the Data tab truncates, the overview rounds |
+|  | 12000XP manual p.50, p.44 | `Fgrid` (Grid tab); area 6 `Grid and Generator information` | grid frequency |
+|  | Lux SNA-US 12K manual p.29 | `Grid (1)` (Data page) | the page carries the grid frequency |
+|  | 18kPV LCD | `Fgrid` Data › Grid (p14); home (p8) beside the pylon | 2 dp |
+|  | 18kPV manual p.30; LCD Menu Map p.14 | home figure `49.99Hz` beside the pylon; `Fgrid` (glossary) | grid frequency, in Hz |
+|  | 6000XP LCD | area 8 (grid/generator), page 3 (no label) | 1 dp |
+|  | 6000XP manual p.38 | `Grid Hz` (area 8 cycle) | one of the grid area's readings |
+|  | Monitor Center Overview p.14 | `Vac/Fac` (Data History) | the grid voltage and frequency, used to judge the grid and whether the voltage/frequency window suits it |
+|  | Monitor Center chapters: 18kPV manual v2.4.2 p.61; 6000XP manual v1.1.7 p.31 (v1.6.3 p.39) | `Vac/Fac` | as the Overview |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 15 Fac | Grid frequency, 0.01 Hz per count. The 12000XP and 6000XP screens show 1 dp, the 18kPV's 2 dp; the register always carries 0.01 Hz. On the 12000XP it is the safety CPU's own grid sample. | adds: the 0.01 Hz scale |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

@@ -92,6 +92,118 @@ Verified by `test_energy_counter_integrands_and_mode_gates` (all ten counters ×
 
 32-bit pairs: value = `IR[L] + 65536 × IR[H]` (×0.1 kWh), L at the lower register number.
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 28, 40/41 Epv1 | Modbus PDF p.8, p.9 | `Epv1_day`; `Epv1_all L` / `Epv1_all H` | PV1 generation today; lifetime, as a low/high word pair; 0.1 kWh |
+|  | 12000XP HMI | `Epv1_day:` / `Epv1_all:` Data › Solar | 0.1 kWh, 1 dp; the total switches to MWh when large |
+|  | 12000XP manual p.49 | `Epv1_day` / `Epv1_all` (Solar tab) | MPPT 1 generation in one day / in total |
+|  | Lux SNA-US 12K manual p.28 | `Solar` (Data page) | the page carries PV1's daily and total generation |
+|  | 18kPV LCD | `Epv1_day` / `Epv1_all` Data › Solar (p12) | kWh, 1 dp |
+|  | 18kPV manual v2.4.2 p.76; LCD Menu Map p.14 | `Epv1_day` / `Epv1_all` (Data › Solar figure; glossary) | energy made by PV string 1 today / over the unit's life, kWh |
+|  | 6000XP LCD | area 2 (PV), pages 5 / 7 (no label) | kWh, 1 dp, auto-ranged |
+|  | 6000XP manual p.37 | `PV1 Energy (day)` / `PV1 Energy (total to-date)` (area 2 cycle) | as the label says |
+|  | Monitor Center Overview p.13 | `E_pv1(kWh)` (Data › Energy) | energy from PV string 1, charted by day, month or year |
+|  | Monitor Center chapters: 18kPV manual v2.4.2 p.60; 6000XP manual v1.1.7 p.30 (v1.6.3 p.38) | `E_pv1(kWh)` | as the Overview |
+| IR 29, 42/43 Epv2 | Modbus PDF p.8, p.9 | `Epv2_day`; `Epv2_all L` / `Epv2_all H` | PV2 generation today / lifetime, 0.1 kWh |
+|  | 12000XP HMI | `Epv2_day:` / `Epv2_all:` Data › Solar | as Epv1 |
+|  | 12000XP manual p.49 | `Epv2_day` / `Epv2_all` (Solar tab) | MPPT 2 generation in one day / in total |
+|  | Lux SNA-US 12K manual p.28 | `Solar` (Data page) | the page carries PV2's daily and total generation |
+|  | 18kPV LCD | `Epv2_day` / `Epv2_all` Data › Solar (p12) | kWh, 1 dp |
+|  | 18kPV manual v2.4.2 p.76; LCD Menu Map p.14 | `Epv2_day` / `Epv2_all` | energy made by PV string 2, kWh |
+|  | 6000XP LCD | area 2 (PV), pages 6 / 8 (no label) | kWh, 1 dp, auto-ranged |
+|  | 6000XP manual p.37 | `PV2 Energy (day)` / `PV2 Energy (total to-date)` | as the label says |
+|  | Monitor Center Overview p.13 | `E_pv2(kWh)` (Data › Energy) | energy from PV string 2 |
+|  | Monitor Center chapters: 18kPV manual v2.4.2 p.60; 6000XP manual v1.1.7 p.30 (v1.6.3 p.38) | `E_pv2(kWh)` | as the Overview |
+| IR 30, 44/45 Epv3 | Modbus PDF p.8, p.9 | `Epv3_day`; `Epv3_all L` / `Epv3_all H` | PV3 generation today / lifetime, 0.1 kWh |
+|  | 18kPV LCD | `Epv3_day` / `Epv3_all` Data › Solar (p12) | kWh, 1 dp |
+|  | 18kPV manual v2.4.2 p.76; LCD Menu Map p.14 | `Epv3_day` / `Epv3_all` | energy made by PV string 3, kWh |
+|  | others | — | silent per string: the Monitor Center glossaries stop at string 2 (the Overview's `E_pv_all(kWh)`, p.13, is the whole array) |
+| IR 31, 46/47 Einv | Modbus PDF p.8, p.9 | `Einv_day`; `Einv_all L` / `Einv_all H` | inverter output energy today / lifetime, 0.1 kWh |
+|  | 12000XP HMI | `Einv_day:` / `Einv_all:` Data › Grid p2 | 0.1 kWh, 1 dp |
+|  | 12000XP manual p.50 | `Einv_day` (Grid tab; `Einv_all` in the figure only) | the inverted energy in a day |
+|  | Lux SNA-US 12K manual p.29 | `Grid (2)` (Data page) | the page carries the inverter's output for the day |
+|  | 18kPV LCD | `Einv_day` / `Einv_all` Data › Grid (p14) | kWh, 1 dp |
+|  | 18kPV manual v2.4.2 p.76; LCD Menu Map p.14 | `Einv_day` / `Einv_all` | energy made by the inverter today / over its life, kWh |
+|  | Monitor Center Overview p.13 | `E_inv(kWh)` (Data › Energy) | energy put out through the AC output |
+|  | Monitor Center chapters: 18kPV manual v2.4.2 p.60; 6000XP manual v1.1.7 p.30 (v1.6.3 p.38) | `E_inv(kWh)` | as the Overview |
+| IR 32, 48/49 Erec | Modbus PDF p.8, p.9 | `Erec_day`; `Erec_all L` / `Erec_all H` | AC-charging rectified energy today / lifetime, 0.1 kWh |
+|  | 12000XP HMI | `Erec_day:` / `Erec_all:` Data › Grid p2 | 0.1 kWh, 1 dp |
+|  | 12000XP manual p.50 | `Erec_day` (Grid tab; `Erec_all` in the figure only) | the rectified energy in a day |
+|  | Lux SNA-US 12K manual p.29 | `Grid (2)` (Data page) | the page carries the day's rectified energy |
+|  | 18kPV LCD | `Erec_day` / `Erec_all` Data › Grid (p14) | kWh, 1 dp |
+|  | 18kPV manual v2.4.2 p.76; LCD Menu Map p.14 | `Erec_day` / `Erec_all` | energy made by the rectifier today / over its life, kWh |
+|  | Monitor Center Overview p.13 | `E_rec(kWh)` (Data › Energy) | energy taken in for AC charging |
+|  | Monitor Center chapters: 18kPV manual v2.4.2 p.60; 6000XP manual v1.1.7 p.30 (v1.6.3 p.38) | `E_rec(kWh)` | as the Overview |
+| IR 33, 50/51 Echg | Modbus PDF p.8, p.9 | `Echg_day`; `Echg_all L` / `Echg_all H` | energy charged today / lifetime, 0.1 kWh |
+|  | 12000XP HMI | `Echg_day:` / `Echg_all:` Data › Battery p2 | 0.1 kWh, 1 dp |
+|  | 12000XP manual p.49 | `Echg_day` / `Echg_all` (Battery tab) | charge in a day (worded "power") / total charge |
+|  | Lux SNA-US 12K manual p.28 | `Battery (2)` (Data page) | the page carries the day's and the total charge |
+|  | 18kPV LCD | `Echg_day` / `Echg_all` Data › Battery (p13); home (p8) `Charge Energy` `Today:` / `Total:` | kWh, 1 dp |
+|  | 18kPV manual p.47; LCD Menu Map p.14 | home page battery charged energy, daily and accumulated; `Echg_day` / `Echg_All` (glossary) | energy used to charge the batteries today / over the unit's life |
+|  | Monitor Center Overview p.13, p.5, p.10 | `E_charge(kWh)` (Data › Energy); §2.2 `BATTERY DISCHARGE/CHARGE` (Monitor tab); `Battery Charged` (Energy Overview) | energy used for battery charging; the Monitor tab gives today's and the since-commissioning total |
+|  | Monitor Center chapters: 18kPV manual v2.4.2 p.60, p.57; 6000XP manual v1.1.7 p.30 (v1.6.3 p.38) | `E_charge(kWh)`; `Battery Discharging/Charging` | as the Overview |
+| IR 34, 52/53 Edischg | Modbus PDF p.8, p.9 | `Edischg_day`; `Edischg_all L` / `Edischg_all H` | energy discharged today / lifetime, 0.1 kWh |
+|  | 12000XP HMI | `Edischg_day:` / `Edischg_all:` Data › Battery p2 | 0.1 kWh, 1 dp |
+|  | 12000XP manual p.49 | `Edischg_day` / `Edischg_all` (Battery tab) | discharge in a day / in total (worded "power") |
+|  | Lux SNA-US 12K manual p.28 | `Battery (2)` (Data page) | the page carries the day's and the total discharge |
+|  | 18kPV LCD | `Edischg_day` / `Edischg_all` Data › Battery (p13) | kWh, 1 dp |
+|  | 18kPV manual p.47; LCD Menu Map p.14 | home page battery discharged energy, daily and accumulated; `Edischg_day` / `Edischg_All` (glossary) | energy the batteries discharged today / over the unit's life |
+|  | Monitor Center Overview p.13, p.5, p.10 | `E_discharge(kWh)`; §2.2 `BATTERY DISCHARGE/CHARGE`; `Battery Discharged` | energy put out by battery discharge; today's and the total on the Monitor tab |
+|  | Monitor Center chapters: 18kPV manual v2.4.2 p.60, p.57; 6000XP manual v1.1.7 p.30 (v1.6.3 p.38) | `E_discharge(kWh)`; `Battery Discharging/Charging` | as the Overview |
+| IR 35, 54/55 Eeps | Modbus PDF p.8, p.9 | `Eeps_day`; `Eeps_all L` / `Eeps_all H` | off-grid output energy today / lifetime, 0.1 kWh |
+|  | 12000XP HMI | `Eeps_day:` / `Eeps_all:` Data › UPS p2 | 0.1 kWh, 1 dp |
+|  | 12000XP manual p.51 | `Eeps_day` / `Eeps_all` (UPS tab) | the load's (L1-L2) output energy in a day / in total |
+|  | Lux SNA-US 12K manual p.30 | `UPS (2)` (Data page) | the page carries the load's daily and total output |
+|  | 18kPV LCD | `Eups_day` / `Eups_all` Data › UPS (p15) | kWh, 1 dp |
+|  | 18kPV manual v2.4.2 p.76; LCD Menu Map p.14 | `Eups_day` / `Eups_all` | energy delivered to the load terminals today / over the unit's life |
+|  | Monitor Center Overview p.13 | `E_backupPower(kWh)` (Data › Energy) | energy delivered to the load |
+|  | Monitor Center chapters: 18kPV manual v2.4.2 p.60; 6000XP manual v1.1.7 p.30 (v1.6.3 p.38) | `E_ebackupPower(kWh)` (18kPV); `E_backupPower(kWh)` (6000XP) | as the Overview |
+| IR 36, 56/57 Etogrid | Modbus PDF p.8, p.9 | `Etogrid_day`; `Etogrid_all L` / `Etogrid_all H` | energy exported to the grid today / lifetime, 0.1 kWh |
+|  | 12000XP HMI | `Eexport_day:` / `Eexport_all:` Data › Grid p2 | 0.1 kWh, 1 dp |
+|  | 12000XP manual p.50 | `Eexport_day` / `Eexport_all` (Grid tab) | energy exported to the grid in a day / in total; should be 0 on this off-grid inverter |
+|  | Lux SNA-US 12K manual p.29 | `Grid (2)` (Data page) | the page carries the day's and the total export |
+|  | 18kPV LCD | `Eexport_day` / `Eexport_all` Data › Grid (p14); home (p8) `Export` `Today:` / `Total:` | kWh, 1 dp |
+|  | 18kPV manual p.47; LCD Menu Map p.14 | home page grid exported energy, daily and accumulated; `Eexport_day` / `Eexport_all` | energy exported to the grid today / over the unit's life |
+|  | Monitor Center Overview p.13, p.5, p.10 | `EnergyToGrid(kWh)` (Data › Energy); §2.3 `FEED-IN ENERGY/IMPORT` (Monitor tab); `Export to Grid` (Energy Overview) | energy fed into the grid; today's and the since-commissioning total |
+|  | Monitor Center chapters: 18kPV manual v2.4.2 p.60, p.57; 6000XP manual v1.1.7 p.30 | `EnergyToGrid(kWh)`; `Feed-in Energy/Import` | as the Overview |
+| IR 37, 58/59 Etouser | Modbus PDF p.8, p.9 | `Etouser_day`; `Etouser_all L` / `Etouser_all H` | energy imported from the grid today / lifetime, 0.1 kWh |
+|  | 12000XP HMI | `Eimport_day:` / `Eimport_all:` Data › Grid p2 | 0.1 kWh, 1 dp |
+|  | 12000XP manual p.50 | `Eimport_day` / `Eimport_all` (Grid tab) | energy imported from the grid in a day / in total |
+|  | Lux SNA-US 12K manual p.29 | `Grid (2)` (Data page) | the page carries the day's and the total import |
+|  | 18kPV LCD | `Eimport_day` / `Eimport_all` Data › Grid (p14) | kWh, 1 dp |
+|  | 18kPV manual p.47; LCD Menu Map p.14 | home page grid imported energy, daily and accumulated; `Eimport_day` / `Eimport_all` | energy imported from the grid today / over the unit's life |
+|  | 6000XP LCD | area 8 (grid/generator), pages 8 / 9 (no label) | kWh, 1 dp, auto-ranged |
+|  | 6000XP manual p.38 | `Grid Energy (day)` / `Grid Energy (total to-date)` (area 8 cycle) | as the label says |
+|  | Monitor Center Overview p.13, p.5, p.10 | `EnergyFrom Grid(kWh)` (Data › Energy); §2.3 `FEED-IN ENERGY/IMPORT` (Monitor tab); `Import to User` (Energy Overview) | energy imported from the grid; today's and the since-commissioning total |
+|  | Monitor Center chapters: 18kPV manual v2.4.2 p.60, p.57; 6000XP manual v1.1.7 p.30 (v1.6.3 p.38) | `EnergyToUser(kWh)`; `Feed-in Energy/Import` | as the Overview |
+
+All daily counters are u16 and restart each day; each lifetime counter is a u32 split low word (even register) / high word (odd register), and HR 11 can clear them. Both count in 0.1 kWh.
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 28 Epv1_day | PV input 1 energy today, 0.1 kWh per count. Served on all three models. | adds: the 0.1 kWh scale and the daily reset |
+| IR 29 Epv2_day | PV input 2 energy today, 0.1 kWh per count. Served on all three models. | adds: the 0.1 kWh scale and the daily reset |
+| IR 30 Epv3_day | PV input 3 energy today, 0.1 kWh per count. Live on the 18kPV only; the 12000XP and 6000XP serve a constant 0. | — (silent per string) |
+| IR 31 Einv_day | Energy the inverter delivered on its AC side today, the running integral of Pinv (IR 16), 0.1 kWh per count. It counts only in some states: 12000XP primary modes `0x04` and `0x10`; 18kPV states `0x04`, `0x0C`, `0x10`, `0x14`. | adds: the scale and the state gating |
+| IR 32 Erec_day | Energy drawn from the AC side to charge the battery today, the integral of Prec (IR 17), 0.1 kWh per count. The 12000XP counts it only in primary mode `0x10`, not in `0x20` (AC charge); the 18kPV in `0x20` and `0x28`. | adds: the scale and the state gating (the 12000XP doesn't count it in AC-charge mode) |
+| IR 33 Echg_day | Battery charge energy today, the integral of the charge power (IR 10), 0.1 kWh per count; counted only in certain states (12000XP primary modes `0x08`, `0x10`, `0x19`, `0x40`; 18kPV: the charging states). | adds: the scale and the state gating |
+| IR 34 Edischg_day | Battery discharge energy today, the integral of the discharge power (IR 11), 0.1 kWh per count; counted only in certain states (12000XP primary modes `0x08`, `0x10`, `0x19`, `0x40`; 18kPV: `0x10`, `0x14`, `0x40`, `0xC0`). | adds: the scale and the state gating |
+| IR 35 Eeps_day | EPS (backup / UPS) output energy today, the integral of Peps (IR 24), 0.1 kWh per count; counted only off-grid (12000XP primary modes `0x40`, `0x80`; 18kPV `0x40`, `0x80`, `0x88`, `0xC0`). | adds: the scale and that only off-grid output counts |
+| IR 36 Etogrid_day | Energy exported to the grid today, the integral of Ptogrid (IR 26), 0.1 kWh per count. 12000XP: counted in primary modes `0x04`, `0x10`, `0x11`, `0x19`; 18kPV: in any state while the export power is over 100 W. | adds: the scale and the gating |
+| IR 37 Etouser_day | Energy imported from the grid today, the integral of Ptouser (IR 27), 0.1 kWh per count. Same gating as IR 36 on each model. | adds: the scale and the gating |
+| IR 40/41 Epv1_all | PV input 1 lifetime energy, u32 in 0.1 kWh (IR 40 low word, IR 41 high word). Served on all three models. | adds: the scale and the word pairing |
+| IR 42/43 Epv2_all | PV input 2 lifetime energy, u32 in 0.1 kWh (IR 42 low, IR 43 high). | adds: the scale and the word pairing |
+| IR 44/45 Epv3_all | PV input 3 lifetime energy, u32 in 0.1 kWh (IR 44 low, IR 45 high). Live on the 18kPV only. | — (silent per string) |
+| IR 46/47 Einv_all | Inverter AC-side output energy over the unit's life, u32 in 0.1 kWh (IR 46 low, IR 47 high); same gating as IR 31. | adds: the scale, the word pairing and the gating |
+| IR 48/49 Erec_all | Lifetime AC-charging (rectifier) energy, u32 in 0.1 kWh (IR 48 low, IR 49 high); same gating as IR 32. | adds: the scale, the word pairing and the gating |
+| IR 50/51 Echg_all | Lifetime battery charge energy, u32 in 0.1 kWh (IR 50 low, IR 51 high); same gating as IR 33. | adds: the scale and the word pairing |
+| IR 52/53 Edischg_all | Lifetime battery discharge energy, u32 in 0.1 kWh (IR 52 low, IR 53 high); same gating as IR 34. | adds: the scale and the word pairing |
+| IR 54/55 Eeps_all | Lifetime EPS output energy, u32 in 0.1 kWh (IR 54 low, IR 55 high); off-grid only, as IR 35. | adds: the scale and the word pairing |
+| IR 56/57 Etogrid_all | Lifetime grid export energy, u32 in 0.1 kWh (IR 56 low, IR 57 high); same gating as IR 36. | adds: the scale and the word pairing |
+| IR 58/59 Etouser_all | Lifetime grid import energy, u32 in 0.1 kWh (IR 58 low, IR 59 high); same gating as IR 37. | adds: the scale and the word pairing |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

@@ -25,6 +25,18 @@ dongle's word+byte-swapped encoding.
 | IR 69 | RunningTime L | Running time (low word of u32) | s | 1 | 0 | no | medium (firmware trace + Modbus PDF; no HMI field, 12000XP manual silent) | no | low (served from u32 `0x20007f9c`; no LCD field; 18kPV manual silent) | no | medium (ARM-parity rule A, kind 3: the same DSP frames through both images' power calculation and energy integrator (sub-accumulator residuals equal too) give the same served value in 70/70 runs, non-zero in 70 (`tools/parity6k.py energy`); the 12000XP's rating carried over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results))); was: low (Modbus PDF only: served from u32 `0x200064b2` low half; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
 | IR 70 | RunningTime H | Running time (high word of u32) | s | 1 | 0 | no | medium (as IR 69) | no | low (as IR 69) | no | medium (ARM-parity rule A, kind 3: the same DSP frames through both images' power calculation and energy integrator (sub-accumulator residuals equal too) give the same served value in 70/70 runs, non-zero in 70 (`tools/parity6k.py energy`) (the high half of the same u32 as IR 69); the 12000XP's rating carried over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results))); was: low (Modbus PDF only: served from u32 `0x200064b2` high half; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 69-70 RunningTime | Modbus PDF p.10 | `RunningTime L` / `RunningTime H` | run time, in seconds, as a low/high word pair |
+|  | others | — | silent (no HMI/LCD field on any model; no EG4 or Lux manual entry; the Monitor Center Overview's `GEN Runtime` p.7 is the generator's run time, not this counter) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 69 RunningTime L | Low word of a u32 run-time counter in seconds (IR 70 is the high word). On the 12000XP it counts up once a second only while the operating state is 3 or above, so standby, fault and programming time don't count; HR 11's energy/run-time reset clears it. 18kPV and 6000XP serve a u32 the same way; their writers' state gating isn't traced. | — (silent) |
+| IR 70 RunningTime H | High word of the same u32 run-time counter as IR 69. | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

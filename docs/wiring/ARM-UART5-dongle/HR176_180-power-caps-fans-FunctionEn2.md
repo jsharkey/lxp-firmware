@@ -125,6 +125,130 @@ slope bit kept, so a 10 % written over Modbus or the HMI would not survive a reb
 
 Bits 7-15 have no name in the Modbus PDF — the names above are ours, from the HMI labels.
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 176 MaxGridInputPower | Modbus PDF p.25 | `MaxGridInputPower` | maximum grid input power, W, no range |
+|  | 12000XP HMI | `Max Grid In Power:` Settings › Common p2/2 row 4 | editable, 0.1 kW |
+|  | 12000XP manual p.4 (spec table) | `MAX. AC INPUT POWER` | 24000 W spec value; doesn't name a setting |
+|  | 6000XP LCD | setting 35 `P-grd` (area 5) | 0.1 kW |
+|  | Monitor Center Overview p.21, p.28; 18kPV manual v2.4.2 p.48 | `Max. AC Input Power(kW)` | the inverter trims its charge power from the measured load so the AC input stays under this limit |
+| HR 177 GenRatePower | Modbus PDF p.25 | `GenRatePower` | generator rated power, W |
+|  | 12000XP HMI | `Max. Gen Input Power:` Settings › Charge p3/4 | editable, whole watts, 500 W steps |
+|  | 12000XP manual p.57 (Fig 14.24) | `Max. Gen Input Power` | caps generator draw (to 90 % of its rating); 15000 W in the figure |
+|  | 18kPV LCD | `Gen rated power(kW)` generator page (p50) | editable, 0.1 kW |
+|  | 18kPV manual p.49; LCD Menu Map p.10, p.17 | `Gen Rated Power(kW)` | generator's rated output in kW; the text calls it the generator peak-shaving power |
+|  | 6000XP LCD | setting 18 `GEN nnnn` | whole watts |
+|  | 6000XP manual p.45 | setting 18 `Max Generator Input Power` | 0-7369 W, default 7369 |
+|  | Monitor Center: 12000XP manual §16.3 p.69; 6000XP manual v1.1.7 p.20, p.23, v1.6.3 p.25, p.30 | `Max. Generator Input Power(W)` | caps the power taken from the generator (90 % of its capacity); 0-15,000 W (12000XP) or 0-7,370 W (6000XP) single, 0-65,534 W parallel |
+|  | Monitor Center Overview p.24, p.38, p.39; 18kPV manual v2.4.2 p.45, p.51 | `Gen Rated Power(kW)` | battery charge power is limited from the measured load and the generator's power limit |
+| HR 178 lo bit 0 Fan1Slope / hi bit 0 Fan2Slope | Modbus PDF p.25 | — (row number only) | no name |
+|  | 12000XP HMI | `Fan1 Slope:` / `Fan2 Slope:` Settings › Other rows 2-3 | checkbox |
+|  | 12000XP manual p.59 (Fig 14.27) | `Fan1 – Fan5 Slope` | turns a custom fan-speed slope on or off per fan |
+|  | 6000XP manual p.47 | setting 24 `Fan Speed Setting` › `Fan1/2 Slope` | enable/disable, default disable |
+|  | Lux SNA-US 6000 manual p.34 | `Fan1 Speed New Slope` | fan slope option, default disable |
+|  | Monitor Center: 12000XP manual §16.5 p.71 | `Fan speed slope 1 – 5` | choose the default or a new slope |
+| HR 178 lo bits 1-7 Fan1MaxSpeed / hi bits 1-7 Fan2MaxSpeed | Modbus PDF p.25 | — (row number only) | no name |
+|  | 12000XP HMI | `Fan1 Max Speed:` / `Fan2 Max Speed:` Settings › Other rows 2-3 | editable %, 5 % steps |
+|  | 12000XP manual p.59 (Fig 14.27) | `Fan1 – Fan5 Max Speed` | each fan's top speed; 70 % default, 0-100 % |
+|  | 6000XP LCD | setting 24 `FAN1 nnn` / `FAN2 nnn` views | % |
+|  | 6000XP manual p.47 | setting 24 `Fan Speed Setting` | fan speed 20-100 %, default 70 % |
+|  | Lux SNA-US 6000 manual p.34 | `Fan1 Speed Percent` / `Fan2 Speed Percent` | fan speed setting |
+|  | Monitor Center: 12000XP manual §16.5 p.71; 6000XP manual v1.1.7 p.24, v1.6.3 p.32 | `Fan 1 – 5 Max Speed` (12000XP); `Fan 1 Max Speed(%)` / `Fan 2 Max Speed(%)` (6000XP) | sets the cooling fan's maximum speed; 10-100 % (12000XP), 50-100 % (6000XP) |
+| HR 179 b0 ACCTDirection | Modbus PDF p.25 | `uFunctionEn2.ACCTDirection` | 0 normal, 1 reversed |
+|  | 12000XP HMI | `CT Direction Reversed:` Application p3 (only with `Grid CT Connection` on) | checkbox |
+|  | 18kPV LCD | `CT direction reversed` settings page p19 | checkbox |
+|  | 18kPV manual p.50 | `CT direction reversed` | tick it when both CTs are fitted the wrong way round |
+| HR 179 b1 PVCTDirection | Modbus PDF p.25 | `uFunctionEn2.PVCTDirection` | 0 normal, 1 reversed |
+|  | others | — | silent (no screen on any model; no manual or Monitor Center entry) |
+| HR 179 b2 AFCIAlarmClr | Modbus PDF p.25 | `uFunctionEn2.AFCIAlarmClr` | 0 nothing, 1 clear |
+|  | 12000XP HMI | `PV Arc Fault Clear: Clear` Application p1 | action button |
+|  | 12000XP manual p.54 (Fig 14.19) | `PV Arc Fault Clear: Clear` | clears a PV arc fault |
+|  | 18kPV LCD | `PV Arc fault clear` p19 | checkbox |
+|  | 18kPV manual p.50; LCD Menu Map p.12, p.19 | `PV Arc Fault Clear` | clears the PV arc-fault records |
+|  | 6000XP manual p.55 | warning 02 `AFCI High` | arc fault is cleared on the LCD |
+|  | Lux SNA-US 6000 manual p.36 | setting 29 `AFCI Protection` › `Clear AFCI Fault` | LCD clear item |
+|  | Monitor Center Overview p.20, p.29; 12000XP manual §16.2 p.67; 18kPV manual v2.4.2 p.48; 6000XP manual v1.1.7 p.21, v1.6.3 p.28 | `PV Arc Fault Clear` | clears the stored PV arc-fault records |
+| HR 179 b3 BatWakeupEn | Modbus PDF p.25 | `uFunctionEn2.BatWakeupEn` | 0 disable, 1 enable |
+|  | 6000XP manual p.45 | setting 17 `Battery Wakeup` | enable/disable |
+|  | Lux SNA-US 6000 manual p.32 | `Battery Wakeup` | LCD item |
+| HR 179 b4 VoltWattEn | Modbus PDF p.25 | `uFunctionEn2.VoltWattEn` | 0 disable, 1 enable |
+|  | others | — | silent |
+| HR 179 b5 TriptimeUnit | Modbus PDF p.25 | `uFunctionEn2.TriptimeUnit` | 0 disable, 1 enable |
+|  | others | — | silent |
+| HR 179 b6 ActPowerCMDEn | Modbus PDF p.25 | `uFunctionEn2.ActPowerCMDEn` | 0 disable, 1 enable |
+|  | others | — | silent |
+| HR 179 b7 GridPeakShavingEn | 18kPV LCD | `Grid peak-shaving` smart-load page (p52) | checkbox |
+|  | 18kPV manual p.49, p.55; LCD Menu Map p.11, p.18 | `Grid Peak-Shaving` | turns grid peak-shaving on |
+|  | Monitor Center Overview p.25, p.32; 18kPV manual v2.4.2 p.53 | `Grid Peak-Shaving` | limits grid draw during set periods to avoid demand charges |
+| HR 179 b8 GenBoostEn | 12000XP HMI | `Generator Boost Enable:` Charge p3 | checkbox |
+|  | 6000XP manual p.49 | setting 30 `GEN Boost` | enable/disable |
+|  | Lux SNA-US 6000 manual p.15, p.36 | `Generator Boost`; setting 30 `GEN BOOST` | enable/disable, default disable |
+|  | Monitor Center Overview p.24, p.38, p.39; 12000XP manual §16.3 p.69; 18kPV manual v2.4.2 p.45, p.51; 6000XP manual v1.6.3 p.25, p.30 | `Generator Boost Enable/Disable` / `Generator Boost` | lets PV and battery add power when the generator alone can't carry the loads |
+| HR 179 b9 ACChgOperatingMode | 18kPV LCD | `Operating Mode` `Use SOC %` / `Use Bat V`, AC-charge page (p21, p29) | two-icon choice |
+|  | 18kPV manual p.47; LCD Menu Map p.10, p.17 | `Operating Mode`; `Operating Mode (SOC/V)` | choose SOC or battery voltage as the AC-charge threshold |
+| HR 179 b10 DischgOperatingMode | 18kPV LCD | `Operating Mode` `Use SOC %` / `Use Bat V`, discharge page (p22) | two-icon choice |
+|  | 18kPV manual p.48; LCD Menu Map p.11, p.18 | `Operating Mode`; `Operating Mode (SOC/V)` | choose SOC or battery voltage to control discharge |
+| HR 179 b11 ACCoupleEn | 12000XP HMI | `AC Couple Enable:` DisCharge p3 | checkbox |
+|  | 12000XP manual p.59 (p.43 text) | `AC Couple Enable: Disable \| Enable` | turn on when an existing grid-tie inverter feeds the smart-load port |
+|  | 18kPV LCD | `AC couple` p19; home-page AC-couple icon | checkbox |
+|  | 18kPV manual p.29, p.49, p.50; LCD Menu Map p.19 | `AC Couple` | enables AC coupling |
+|  | 6000XP manual p.24, p.51 | setting 32 `AC Couple` | enable/disable, default disable |
+|  | Monitor Center Overview p.26, p.39; 12000XP manual §16.4 p.70; 18kPV manual v2.4.2 p.53; 6000XP manual v1.6.3 p.31 | `AC Couple Enable/Disable` / `AC Couple` | must be on when an existing grid-tie system is wired to the GEN terminal |
+| HR 179 b12 PVArcEn | 12000XP HMI | `PV Arc:` Application p1 | checkbox |
+|  | 12000XP manual p.54 (Fig 14.19) | `PV Arc: Disable \| Enable` | AFCI on/off |
+|  | 18kPV LCD | `PV Arc` p19 | checkbox |
+|  | 18kPV manual p.50; LCD Menu Map p.12, p.19 | `PV Arc` | PV arc-fault detection |
+|  | 6000XP manual p.48 | setting 29 `AFCI Protection` | enable/disable, default enable |
+|  | Monitor Center Overview p.20, p.29; 12000XP manual §16.2 p.67; 18kPV manual v2.4.2 p.48; 6000XP manual v1.1.7 p.21, v1.6.3 p.28 | `PV Arc` | detects arc faults on the PV inputs to protect the inverter |
+| HR 179 b13 SmartLoadEn | 12000XP HMI | `Smart Load Enable:` DisCharge p2 | checkbox |
+|  | 12000XP manual p.58 (p.43 text) | `Smart Load Enable: Disable \| Enable` | smart-load port on/off |
+|  | 18kPV LCD | `Smart load` p19 | checkbox |
+|  | 18kPV manual p.49, p.50; LCD Menu Map p.19 | `Smart Load` | GEN terminal reused as a smart-load output |
+|  | 6000XP manual p.49 | setting 31 `Smart Load` | enable/disable, default disable |
+|  | Monitor Center Overview p.26, p.40; 12000XP manual §16.4 p.71; 18kPV manual v2.4.2 p.53; 6000XP manual v1.6.3 p.26, p.31 | `Smart Load Enable/Disable` / `Smart Load` | GEN terminal becomes a smart-load output driven by the smart-load settings |
+| HR 179 b14 RSDDisable | 12000XP HMI | `RSD Enable:` Application p1 (checkbox shows the inverse of the bit) | checkbox |
+|  | 12000XP manual p.54 (Fig 14.19) | `RSD Enable: Enable \| Disable` | rapid shutdown on/off |
+|  | 18kPV LCD | `RSD disable` p19 | checkbox |
+|  | 18kPV manual p.50; LCD Menu Map p.12, p.19 | `RSD Disable` / `RSD Disabler` | turns rapid shutdown off |
+|  | 6000XP manual p.48 | setting 28 `RSD Function` | enable/disable, default enable |
+|  | Monitor Center Overview p.20, p.29; 12000XP manual §16.2 p.67; 18kPV manual v2.4.2 p.48; 6000XP manual v1.1.7 p.21, v1.6.3 p.28 | `RSD` | rapid-shutdown detection on the PV inputs |
+| HR 179 b15 GridAlwaysOn | 12000XP HMI | `Grid Always On:` DisCharge p2 | checkbox |
+|  | 12000XP manual p.58 | `Grid Always On: Disable \| Enable` | smart-load port option |
+|  | 18kPV LCD | `On Grid always on` smart-load page (p52) | checkbox |
+|  | 18kPV manual p.49; LCD Menu Map p.11, p.18 | `On Grid Always On` / `On-Grid Always On` | smart load stays on whenever the grid is up |
+|  | 6000XP manual p.49 | setting 31 `Grid On` | enable/disable, default disable |
+|  | Monitor Center Overview p.26, p.40; 12000XP manual §16.4 p.71; 18kPV manual v2.4.2 p.53; 6000XP manual v1.6.3 p.26, p.31 | `On Grid Always On` / `Grid Always On` | smart load is powered whenever grid power is present |
+| HR 180 AFCIArcThreshold | Modbus PDF p.25 | `AFCIArcThreshold` | arc threshold, no unit or range |
+|  | others | — | silent (no screen on any model; no manual or Monitor Center entry) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 176 MaxGridInputPower | Cap on power drawn from the grid (AC input), in **0.1 kW** (not the Modbus PDF's W) on the 12000XP and 6000XP. Writes are bounded by a runtime limit: 12000XP 24.0 kW standalone (999.0 kW once parallel, HR 112 ≠ 0), 6000XP 8.0 kW. The 18kPV accepts any word, scale not traced. How the firmware enforces the cap (e.g. by trimming charge power) is not traced. | adds: the 0.1 kW scale and the per-model write limits; its charge-trimming behaviour is not traced |
+| HR 177 GenRatePower | Generator input-power cap. **Unit differs by model:** whole watts on the 12000XP (default 15000, max 15000 single / 65534 parallel) and 6000XP (0-7370 W); **0.1 kW** on the 18kPV (default 12.0 kW). On the 12000XP it is pushed to the DSP. The "90 % of the generator" behaviour the manuals describe is not traced. | corrects: the Overview's kW holds only for the 18kPV; the 12000XP and 6000XP serve watts. Adds: per-model range |
+| HR 178 lo bit 0 Fan1Slope | Fan 1 custom-cap enable: when set, the fan task caps fan 1 at `Fan1MaxSpeed`; when clear, the cap is 100 %. 12000XP and 6000XP; the 18kPV doesn't serve HR 178. | adds: what the bit does in the fan task (the 12000XP chapter's "default or new slope" doesn't say) |
+| HR 178 lo bits 1-7 Fan1MaxSpeed | Fan 1 maximum speed, integer % (`byte >> 1`). 12000XP: 10-100 % on HMI and Modbus (HMI in 5 % steps); a boot below 11 % resets to 70 %. 6000XP writes accept 20-100 %, default 70 %. Not served on the 18kPV. | corrects: the 6000XP chapters' 50-100 % is narrower than the 6000XP's 20-100 % writes. Adds: the bit packing and the boot reset |
+| HR 178 hi bit 0 Fan2Slope | Fan 2 custom-cap enable, same as fan 1 (high byte). | adds: as Fan1Slope |
+| HR 178 hi bits 1-7 Fan2MaxSpeed | Fan 2 maximum speed, integer %, same rules as fan 1 (high byte). | corrects: as Fan1MaxSpeed |
+| HR 179 b0 ACCTDirection | Grid (AC) CT direction: 1 = reversed, for CTs fitted backwards. 12000XP: shown only while Grid CT Connection (HR 226 b2) is on. | — (silent) |
+| HR 179 b1 PVCTDirection | PV CT direction (Modbus PDF: 0 normal, 1 reversed). Stored on every model but on no screen; its effect is not traced. | — (silent) |
+| HR 179 b2 AFCIAlarmClr | PV arc-fault clear, write 1 to clear: the 12000XP firmware clears the latched arc fault (IR 144) and resets the bit, so it reads back 0. | adds: write-1, self-clearing |
+| HR 179 b3 BatWakeupEn | Battery wake-up enable (Modbus PDF meaning; 6000XP LCD setting 17). The 12000XP `Battery Wake up` entry doesn't touch this bit; the effect is not traced. | — (silent) |
+| HR 179 b4 VoltWattEn | Volt-watt enable per the Modbus PDF only; stored, on no screen, effect not traced. | — (silent) |
+| HR 179 b5 TriptimeUnit | Trip-time unit flag per the Modbus PDF only (its 0/1 text reads disable/enable); stored, on no screen, effect not traced. | — (silent) |
+| HR 179 b6 ActPowerCMDEn | Active-power command enable per the Modbus PDF only; stored, on no screen, effect not traced. | — (silent) |
+| HR 179 b7 GridPeakShavingEn | 18kPV: grid peak-shaving enable (also gates writes to HR 206/232). The 12000XP and 6000XP store the bit but no screen shows it. | narrows: the Overview's peak-shaving feature also spans power, SOC/volt and time settings in other registers |
+| HR 179 b8 GenBoostEn | Generator boost enable: lets PV and battery supplement the generator. 12000XP and 6000XP (bit 8); the 18kPV stores it but no LCD field shows it. The boost behaviour itself is not traced. | agrees (behaviour not traced) |
+| HR 179 b9 ACChgOperatingMode | 18kPV: AC-charge threshold type, 0 = SOC, 1 = battery voltage. The 12000XP and 6000XP store the bit but no screen shows it. | — (silent) |
+| HR 179 b10 DischgOperatingMode | 18kPV: discharge control type, 0 = SOC, 1 = battery voltage. The 12000XP and 6000XP store the bit but no screen shows it (the 12000XP uses HR 120 bits 4-5). | — (silent) |
+| HR 179 b11 ACCoupleEn | AC-couple enable for a grid-tie inverter on the GEN/smart-load port; on the 12000XP it turns on the AC-couple controller (IR 77 b2, IR 153). Can't be set together with b13 (write refused, exception 3). | adds: the b11/b13 exclusion and the runtime link |
+| HR 179 b12 PVArcEn | PV arc-fault (AFCI) detection enable. On the 12000XP a Modbus write can't set it (HMI only). 6000XP manual default is enable, but the emulated code default is 0. | adds: the 12000XP write restriction |
+| HR 179 b13 SmartLoadEn | Smart-load enable: GEN port used as a smart-load output; on the 12000XP it turns on the smart-load controller (IR 77 b4, IR 232). Exclusive with b11. | adds: the b11/b13 exclusion and the runtime link |
+| HR 179 b14 RSDDisable | Rapid shutdown **disable**: 1 = RSD off, 0 = RSD on (default). A switch labelled "RSD Enable" must invert it. | adds: the inverted polarity |
+| HR 179 b15 GridAlwaysOn | Smart-load port stays powered whenever the grid is present (12000XP dynamic test: engages the port on-grid). | agrees |
+| HR 180 AFCIArcThreshold | AFCI arc threshold, raw in the AFCI board's arc units (same as IR 145-148): an arc reading above it latches IR 144. Default 150 (12000XP, 6000XP), 100 (18kPV); any word accepted; 12000XP boot resets a value < 1 (signed) to 150. | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

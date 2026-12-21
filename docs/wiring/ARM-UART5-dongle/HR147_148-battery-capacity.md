@@ -79,6 +79,25 @@ Nothing else changes. No row anywhere shows HR 148, HR 150/151 or HR 106-109.
 | HR 147 | Battery capacity | battery capacity (HMI: Lead-acid Capacity) | Ah | 1 | 0 | yes | very high (HMI `Lead-acid Capacity` Ah + 12000XP manual p.66, Fig 14.7 p.49 + Modbus PDF); range medium (firmware/HMI only) | no | n/a (not served: reads constant 0, writes refused) | yes | very high (LCD trace: lead-acid boot, setting 03 with HR 0 bits 10-14 = 31 (`CU5`, custom): the next view (area 3, battery) shows u16 `0x2000641c`: seeded 87/456/1234 show `87`/`456`/`1.23` (1 Ah; thousands auto-range) (`tools/seg6k.py capacity`); 6000XP manual p.40 setting 3: lead-acid battery capacity in Ah; Modbus PDF agrees (battery capacity, Ah); served from u16 `0x2000641c` raw; writes (`tools/write6k.py`) accept 1-65535 (no upper limit)) | HMI trace | — | — | — |
 | HR 148 | Battery nominal Voltage | battery nominal voltage | V | 0.1 | 1 | no | low | no | n/a (not served: reads constant 0, writes refused) | no | medium (firmware bounds + Modbus PDF: writes accept 40.0-59.0 V (0.1 V) (`tools/write6k.py`); served from u16 `0x2000641e` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 147 Battery capacity | Modbus PDF p.23 | `Battery capacity` | battery capacity for unmatched batteries, Ah, 0-10000 |
+|  | 12000XP HMI | `Lead-acid Capacity:` Settings › Common p1/2 (lead-acid only); `Customized Capacity` (index `Custom`); Data › Battery p2 `BatCapacity` | 50-1550 Ah list + `Custom`; whole Ah; Data shows 1 dp |
+|  | 12000XP manual p.49 | `BatCapacity` (Fig 14.7, Data › Battery p2) | label with Ah |
+|  | 6000XP LCD | setting 03, capacity view (with `CU5`) | whole Ah |
+|  | 6000XP manual p.40 | setting 3 `Battery` | lead-acid step 2: enter the battery capacity (Ah) |
+|  | Monitor Center Overview p.19, p.37 | `Battery Type` | for a battery without comms, pick its capacity after the type; a type change resets other settings |
+|  | Monitor Center: 12000XP manual §16 p.66; 6000XP manual v1.6.3 p.27 | `Lead-acid Capacity` | total capacity of the lead-acid bank |
+| HR 148 Battery nominal Voltage | Modbus PDF p.23 | `Battery nominal Voltage` | rated voltage for unmatched batteries, 0.1 V, 400-590 |
+|  | others | — | silent (no screen on any model; no manual entry) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 147 Battery capacity | Battery capacity in whole Ah for a battery without BMS comms (lead-acid). On the 12000XP and 6000XP it is normally set from the `Lead-acid Capacity` index in HR 0 bits 10-14 (50 × (n + 1) Ah; 31 = custom, then HR 147 is set directly); a direct write takes 1-65535 and is overwritten by the next HR 0 change unless the index is custom. Selecting lead-acid loads 350 Ah. In lead-acid mode IR 97 reads it back. The 18kPV doesn't serve it. | adds: the HR 0 index link, the custom path, the range and default |
+| HR 148 Battery nominal Voltage | Nominal voltage, 0.1 V, of a battery without BMS comms (Modbus PDF meaning). Served on the 12000XP and 6000XP (writes 40.0-59.0 V, default 48.0 V); no screen shows it and its use isn't traced. The 18kPV doesn't serve it. | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

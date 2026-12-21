@@ -75,6 +75,22 @@ deliberately does **not** wire it into the loop, matching the factory's dormancy
 
 Each slot field is a 2-bit sub-field (`Time<k>` at bits `2·(k mod 8)` … `+1` of HR `126 + k div 8`); publish as 48 enum sub-fields if needed.
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 126-131 OptimalChg_DisChg.Time0-Time47 | Modbus PDF p.21-22 | `OptimalChg_DisChg.Time0` … `OptimalChg_DisChg.Time47` | one 2-bit mark per half-hour of the day: 0 no action, 1 charge, 2 discharge |
+|  | others | — | silent (no HMI/LCD field on any model; no manual or Lux entry; the Monitor Center's `Weekly Set` is a different scheduler, two periods per day per working mode) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 126 OptimalChg_DisChg.Time0-Time7 | Half-hour marks for 00:00-04:00, two bits per slot, least-significant slot first (0 none, 1 charge, 2 discharge, per the Modbus PDF). Stored and read back on all three models; whether any model acts on it is not settled (12000XP dormancy disputed, see above; 18kPV and 6000XP consumers not traced). | — (silent) |
+| HR 127 OptimalChg_DisChg.Time8-Time15 | As HR 126, for 04:00-08:00. | — (silent) |
+| HR 128 OptimalChg_DisChg.Time16-Time23 | As HR 126, for 08:00-12:00. | — (silent) |
+| HR 129 OptimalChg_DisChg.Time24-Time31 | As HR 126, for 12:00-16:00. | — (silent) |
+| HR 130 OptimalChg_DisChg.Time32-Time39 | As HR 126, for 16:00-20:00. | — (silent) |
+| HR 131 OptimalChg_DisChg.Time40-Time47 | As HR 126, for 20:00-00:00. | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

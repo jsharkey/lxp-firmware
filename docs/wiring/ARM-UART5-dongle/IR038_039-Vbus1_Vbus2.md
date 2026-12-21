@@ -24,6 +24,30 @@ register — [`IR120-VBusP`](IR120-VBusP.md).
 | IR 38 | Vbus1 | DC bus 1 voltage | V | 0.1 | 1 | yes | very high (HMI `Vbus1:` 0.1 V + 12000XP manual p.51 + Modbus PDF) | yes | very high (name: LCD `Vbus1/Vbus2` first value + 18kPV manual v2.4.2 p.76 Data › Other figure `Vbus1/Vbus2` + Modbus PDF); very high (unit: LCD 0.1 V + 18kPV LCD Menu Map p.15 glossary `Vbus1/Vbus2` in V (bus voltage) + Modbus PDF; was medium) | no | very high (ARM-parity rule A, kind 1: both `0x49` tag parsers store it from tag 1 `+0x1b` (BE16) and both getters apply the same transform (`tools/tag49_map.py`); the 12000XP's rating carried over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results))); was: low (Modbus PDF only: served from u16 `0x20006a84` raw; 6000XP manual fault E017/E019 (p.58-59) mention BUS1/BUS2 voltage, but no reading of it) | HMI trace | no | no | no |
 | IR 39 | Vbus2 | DC bus 2 voltage | V | 0.1 | 1 | yes | very high (HMI `Vbus2:` 0.1 V + 12000XP manual p.51 + Modbus PDF) | yes | very high (name: LCD `Vbus1/Vbus2` second value + 18kPV manual v2.4.2 p.76 Data › Other figure `Vbus1/Vbus2` + Modbus PDF); very high (unit: LCD 0.1 V + 18kPV LCD Menu Map p.15 glossary `Vbus1/Vbus2` in V (bus voltage) + Modbus PDF; was medium) | no | very high (ARM-parity rule A, kind 1: both `0x49` tag parsers store it from tag 1 `+0x1d` (BE16) and both getters apply the same transform (`tools/tag49_map.py`); the 12000XP's rating carried over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results))); was: low (Modbus PDF only: served from u16 `0x20006a86` raw; 6000XP manual fault E019 (p.59) mentions BUS2 voltage, but no reading of it) | HMI trace | no | no | no |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 38 Vbus1 | Modbus PDF p.9 | `Vbus1` | bus 1 voltage, 0.1 V |
+|  | 12000XP HMI | `Vbus1:` Data › Other | 0.1 V, 1 dp |
+|  | 12000XP manual p.51 | `Vbus1` (Other tab) | voltage of BUS1 |
+|  | Lux SNA-US 12K manual p.30 | `Other` (Data page) | the page carries the BUS1 voltage |
+|  | 18kPV LCD | `Vbus1/Vbus2` Data › Other (p16), first value | 0.1 V, 1 dp |
+|  | 18kPV manual v2.4.2 p.76; LCD Menu Map p.15 | `Vbus1/Vbus2` (Data › Other figure); `Vbus1/Vbus2` (glossary) | the voltage on the inverter's internal BUS1 |
+|  | Monitor Center Overview p.12 | `vBus1(V)` (Chart › Internal Sample 1) | the first sample of the high-voltage bus |
+| IR 39 Vbus2 | Modbus PDF p.9 | `Vbus2` | bus 2 voltage, 0.1 V |
+|  | 12000XP HMI | `Vbus2:` Data › Other | 0.1 V, 1 dp |
+|  | 12000XP manual p.51 | `Vbus2` (Other tab) | voltage of BUS2 |
+|  | Lux SNA-US 12K manual p.30 | `Other` (Data page) | the page carries the BUS2 voltage |
+|  | 18kPV LCD | `Vbus1/Vbus2` Data › Other (p16), second value | 0.1 V, 1 dp |
+|  | 18kPV manual v2.4.2 p.76; LCD Menu Map p.15 | `Vbus1/Vbus2`; `Vbus1/Vbus2` | the voltage on the internal BUS2 |
+|  | Monitor Center Overview p.12 | `vBus2(V)` (Chart › Internal Sample 1) | the second sample of the high-voltage bus |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 38 Vbus1 | Internal DC bus 1 voltage, 0.1 V per count, 1 dp; a diagnostic reading. On the 12000XP it comes from the safety CPU's bank (the 6000XP parses it the same way). Which physical bus "1" is, no source says. On the 18kPV, in the state the emulator boots in, the same RAM also feeds the LCD's `VbusN` value. | agrees (adds the 0.1 V scale) |
+| IR 39 Vbus2 | Internal DC bus 2 voltage, 0.1 V per count, 1 dp; same source as IR 38. The half-bus voltage is IR 120. | agrees (adds the 0.1 V scale) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

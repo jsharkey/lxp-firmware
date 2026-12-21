@@ -95,6 +95,93 @@ Packing for every window register (68-73, 76-81, 84-89): **low byte = hour, high
 
 The `unit`/`scale` columns give the Modbus PDF's `%` for HR 66/74/82, which is the 12000XP behaviour (HR 66; 74/82 are not served there). On the 18kPV the same registers are **0.1 kW** (scale 0.1, unit kW, 1 decimal), proven through the LCD; see [18kPV](#18kpv).
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 64 ChargePowerPercentCMD | Modbus PDF p.18 | `ChargePowerPercentCMD` | charging power as a percentage, 0-100 % |
+|  | others | — | silent (no HMI/LCD field on any model; no manual, Lux or Monitor Center entry) |
+| HR 65 DischgPowerPercentCMD | Modbus PDF p.18 | `DischgPowerPercentCMD` | discharging power as a percentage, 0-100 % |
+|  | others | — | silent (as HR 64) |
+| HR 66 ACChgPowerCMD | Modbus PDF p.18 | `ACChgPowerCMD` | AC-charge percentage, 0-100 % |
+|  | 18kPV LCD | `AC charge power(kW)` Charge page (p21) | two digits and one decimal, kW |
+|  | 18kPV manual p.47; LCD Menu Map p.10, p.17 | `AC charge power (kW)`; `AC Charge Power (kW)` | caps the power drawn from the grid for charging |
+|  | 18kPV manual p.54, p.56 (Monitor Center working modes) | `AC Charge Power(kW)` | most power to take from the grid for charging |
+|  | Monitor Center Overview p.23, p.33 | `AC Charge Power (kW)`; `AC Charge Power(kW)` | the maximum grid charging power |
+| HR 67 ACChgSOCLimit | Modbus PDF p.18 | `ACChgSOCLimit` | AC-charging SOC limit, 0-100 % |
+|  | 18kPV LCD | `Stop AC charge SOC(%)` (p21) | whole % |
+|  | 18kPV manual p.47; LCD Menu Map p.10, p.17 | `Stop AC Charge SOC (%)`; `Stop AC Charge SOC(%)/Volt(V)` | the SOC grid charging aims for |
+|  | 18kPV manual p.56 (Monitor Center working modes) | `Start/Stop AC charge SOC (%)/Volt (V)` | start and stop points for grid charging |
+|  | Lux LXP-LB-US 12K manual PDF page 39 (18kPV) | `Stop AC Charge SOC(%)` | target SOC of utility charging |
+|  | Monitor Center Overview p.23, p.33 | `Stop AC Charge SOC (%)/Volt(V)`; `Start/Stop AC Charge SOC(%)` | the SOC at which grid charging stops |
+| HR 68-73 ACChgStart/End{Hour,Minute}{,1,2} | Modbus PDF p.18 | `ACChgStartHour` … `ACChgEndMinute2` | AC charging start/end time, hour 0-23, minute 0-59, three windows |
+|  | 12000XP HMI | `AC Charge Time:` › `P1 Start:` / `End:`, `P2`, `P3`, Settings › Charge p2/4 (time modes) | `HH:MM`, hour from the low byte |
+|  | 12000XP manual p.56 (Fig 14.23); p.68-69 (§16.3, Monitor Center chapter) | `AC Chg Based On: According to time`; `AC Charge Start Time (1 – 3)`, `AC Charge End Time (1 – 3)` | up to three periods, 00:00-23:59; AC charges in any of them |
+|  | 18kPV LCD | `Time 1`-`Time 3` start/end, Charge page (p21) | two-digit hour and minute |
+|  | 18kPV manual p.47; LCD Menu Map p.10, p.17 | `AC Charge Start Time 1-3`, `AC Charge End Time 1-3` | up to three periods for grid charging |
+|  | 18kPV manual p.56 (Monitor Center working modes) | `T1/T2/T3 Start and End` | the periods in which grid charging may run |
+|  | 6000XP manual v1.7.3 p.44; v1.6.3 p.29 (Installer Settings, Monitor Center chapter) | `Start Time1-3` / `End Time1-3` (setting 14); `AC Charge Start Time 1-3`, `AC Charge End Time 1-3` | 00:00-23:59, default 00:00-00:00 |
+|  | Lux SNA-US 6000 manual PDF page 35 (6000XP) | `Setting AC Charge time of 1 start` / `1 end` (setting 14) | 00:00-23:59, default 00:00-00:00 |
+|  | Monitor Center Overview p.23, p.33 | `AC Charge Start Time 1-3`, `AC Charge End Time 1-3`; `T1/T2/T3 Start/End` | when grid charging starts and stops; p.23 adds that inside a period AC charges only while SOC and voltage are within the start/stop limits |
+| HR 74 ChgFirstPowerCMD | Modbus PDF p.18 | `ChgFirstPowerCMD` | charging-priority percentage, 0-100 % |
+|  | 18kPV LCD | `Charge first power(kW)` Charge first (PV) page (p26) | two digits and one decimal, kW |
+|  | 18kPV manual p.48; LCD Menu Map p.10, p.17 | `PV Charge Priority power (kW)`; `Charge First Power (kW)` | caps PV charging power |
+|  | 18kPV manual p.57 (Monitor Center working modes) | `PV Charge Power(kW)` | most power to charge the battery from solar |
+|  | Lux LXP-LB-US 12K manual PDF page 39 (18kPV) | `charge first power(kW)` | limits PV charge power |
+|  | Monitor Center Overview p.23, p.34 | `PV Charge Power(kW)` | the maximum solar charging power |
+| HR 75 ChgFirstSOCLimit | Modbus PDF p.18 | `ChgFirstSOCLimit` | charging-priority SOC limit, 0-100 % |
+|  | 12000XP HMI | `PVChg First Stop SOC` Settings › Application p2 | whole %, renders up to `101%` |
+|  | 18kPV LCD | `Stop charge first SOC(%)` (p26) | whole % |
+|  | 18kPV manual p.48; LCD Menu Map p.10, p.17 | `Stop PV Charge Priority SOC(%)`; `Stop Charge first SOC(%)/Volt(V)` | target SOC of PV charge priority |
+|  | 18kPV manual p.57 (Monitor Center working modes) | `PV Charge Priority Stop SOC (%)` | stop point of the mode, by SOC |
+|  | Lux LXP-LB-US 12K manual PDF page 39 (18kPV) | `Charge first SOC(%)` | target SOC for PV charge first |
+|  | Monitor Center Overview p.23, p.34 | `PV Charge Priority Stop SOC (%)`; `PV Charge Priority Stop SOC(%)/Volt` | charge-first mode ends when SOC reaches it |
+| HR 76-81 ChgFirstStart/End{Hour,Minute}{,1,2} | Modbus PDF p.18-19 | `ChgFirstStartHour` … `ChgFirstEndMinute2` | charging-priority start/end time, three windows |
+|  | 18kPV LCD | `Time 1`-`Time 3` start/end (p26) | two-digit hour and minute |
+|  | 18kPV manual p.48; LCD Menu Map p.10, p.17 | `Charge First Start Time 1-3`, `Charge First End Time 1-3` | up to three periods for PV charging first |
+|  | 18kPV manual p.57 (Monitor Center working modes) | `T1/T2/T3` | three start/stop times for the mode |
+|  | Monitor Center Overview p.23, p.34 | `Battery Priority Start Time 1-3`, `Battery Priority End Time 1-3`; `T1/T2/T3 Start/End` | when the charge-first setting starts and ends |
+| HR 82 ForcedDischgPowerCMD | Modbus PDF p.19 | `ForcedDischgPowerCMD` | forced-discharge percentage, 0-100 % |
+|  | 18kPV LCD | `Forced discharge` › `Discharge power(kW)` Discharge page (p22) | two digits and one decimal, kW |
+|  | 18kPV manual p.48, p.63; LCD Menu Map p.11, p.18 | `Discharge power (kW)`; `Discharge Power(kW)` | the power the battery is forced out at |
+|  | 18kPV manual p.58 (Monitor Center working modes) | `Forced Discharge Power(kW)` | upper limit of battery discharge power |
+|  | Monitor Center Overview p.25, p.35 | `Forced Discharge Power(kW)` | the forced-discharge power limit |
+| HR 83 ForcedDischgSOCLimit | Modbus PDF p.19 | `ForcedDischgSOCLimit` | forced-discharge SOC limit, 0-100 % |
+|  | 18kPV LCD | `Stop discharge SOC(%)` (p22) | whole % |
+|  | 18kPV manual p.48; LCD Menu Map p.11, p.18 | `Stop discharge` value; `Stop Discharge SOC(%)/Volt(V)` | forced discharge runs until SOC (or voltage) reaches it |
+|  | 18kPV manual p.58 (Monitor Center working modes) | `Stop Discharge SOC (%)` | ends the forced discharge at this SOC |
+|  | Monitor Center Overview p.25, p.35 | `Stop Discharge SOC(%)/Volt(V)`; `Stop Discharge SOC(%)/Volt` | below this SOC the forced discharge stops |
+| HR 84-89 ForcedDischgStart/End{Hour,Minute}{,1,2} | Modbus PDF p.19 | `ForcedDischgStartHour` … `ForcedDischgEndMinute2` | forced-discharge start/end time, three windows |
+|  | 18kPV LCD | `Time 1`-`Time 3` start/end (p22) | two-digit hour and minute |
+|  | 18kPV manual p.48; LCD Menu Map p.11, p.18 | the programmed period; `Discharge Start Time 1-3`, `Discharge End Time 1-3` | up to three forced-discharge periods |
+|  | 18kPV manual p.58 (Monitor Center working modes) | `T1/T2/T3` | three start/stop times for the mode |
+|  | Monitor Center Overview p.25, p.35 | `Forced Discharge Start Time 1-3`, `Forced Discharge End Time 1-3`; `T1/T2/T3 Start/End` | when forced discharge starts and ends |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 64 ChargePowerPercentCMD | Per the Modbus PDF, a charge-power setting in %. All three models store it and accept 0-100 (boot 100 on the 12000XP); no consumer is traced on any model, so its effect is unknown. | — (silent) |
+| HR 65 DischgPowerPercentCMD | Per the Modbus PDF, a discharge-power setting in %. Stored on all three models, writes 0-100; no consumer traced. | — (silent) |
+| HR 66 ACChgPowerCMD | Grid (AC) charging power limit. On the 18kPV the register is 0.1 kW (raw 120 = 12.0 kW), capped at the rated power, and the firmware turns it into % of rated internally. The 12000XP and 6000XP store 0-100 with no traced consumer, so their unit isn't proven (the Modbus PDF says %); don't apply the 18kPV's kW scaling to them. | adds: the 18kPV's 0.1 kW encoding and rated-power cap; the Overview's kW isn't borne out on the 12000XP or 6000XP |
+| HR 67 ACChgSOCLimit | 18kPV only: the SOC, whole %, at which grid charging stops; writes 6-100. Not served on the 12000XP or 6000XP (reads 0), which use HR 161 for this. | agrees (18kPV). narrows: on the 12000XP and 6000XP the Overview's `Stop AC Charge SOC` is HR 161 |
+| HR 68 lo ACChgStartHour | Start hour (0-23) of AC-charge window P1 (T1), low byte of HR 68. On the 12000XP the windows apply in the time modes of AC Chg Based On (HR 120 = 1, 4, 5) and are pushed to the DSP, which does the time gating. Served on all three models. The Overview's "only while SOC and voltage are within the limits" condition is, on the 12000XP HMI and manual, the combined modes 4/5 (mode 1 is time only); how the 18kPV and 6000XP combine windows with limits is not traced. | adds: packing, the HR 120 mode gating and the DSP push |
+| HR 68 hi ACChgStartMinute | Start minute (0-59) of window P1, high byte of HR 68. Otherwise as HR 68 lo. | adds: packing |
+| HR 69 lo ACChgEndHour | End hour of window P1, low byte of HR 69. Otherwise as HR 68 lo. | adds: packing |
+| HR 69 hi ACChgEndMinute | End minute of window P1, high byte of HR 69. Otherwise as HR 68 lo. | adds: packing |
+| HR 70 lo ACChgStartHour1 | Start hour of window P2 (T2), low byte of HR 70. Otherwise as HR 68 lo. | adds: packing |
+| HR 70 hi ACChgStartMinute1 | Start minute of window P2, high byte of HR 70. Otherwise as HR 68 lo. | adds: packing |
+| HR 71 lo ACChgEndHour1 | End hour of window P2, low byte of HR 71. Otherwise as HR 68 lo. | adds: packing |
+| HR 71 hi ACChgEndMinute1 | End minute of window P2, high byte of HR 71. Otherwise as HR 68 lo. | adds: packing |
+| HR 72 lo ACChgStartHour2 | Start hour of window P3 (T3), low byte of HR 72. Otherwise as HR 68 lo. | adds: packing |
+| HR 72 hi ACChgStartMinute2 | Start minute of window P3, high byte of HR 72. Otherwise as HR 68 lo. | adds: packing |
+| HR 73 lo ACChgEndHour2 | End hour of window P3, low byte of HR 73. Otherwise as HR 68 lo. | adds: packing |
+| HR 73 hi ACChgEndMinute2 | End minute of window P3, high byte of HR 73. Otherwise as HR 68 lo. | adds: packing |
+| HR 74 ChgFirstPowerCMD | 18kPV only: PV charge-first (charge priority) power limit, 0.1 kW, capped at the rated power. Not served on the 12000XP or 6000XP. | adds: the 0.1 kW encoding and cap |
+| HR 75 ChgFirstSOCLimit | SOC, whole %, at which PV charge-first ends. 12000XP: shown as `PVChg First Stop SOC`, accepts 1-101 (boot 101); its voltage partner is HR 201. 6000XP: accepts 1-101, no LCD field. 18kPV: accepts 0-100. What 101 means is not traced on the 12000XP (it renders as `101%`). | adds: per-model range and the HR 201 voltage partner |
+| HR 76-81 ChgFirstStart/End{Hour,Minute}{,1,2} | 18kPV only: the three PV charge-first windows, start/end each packed low byte hour, high byte minute. Not served on the 12000XP or 6000XP. | agrees; the Overview's p.23 label `Battery Priority` is the same mode under another name |
+| HR 82 ForcedDischgPowerCMD | 18kPV only: forced-discharge power limit, 0.1 kW, capped at the rated power. Not served on the 12000XP or 6000XP. | adds: the 0.1 kW encoding and cap |
+| HR 83 ForcedDischgSOCLimit | 18kPV only: the SOC, whole %, at which forced discharge stops; writes 0-100. Not served on the 12000XP or 6000XP. | agrees on the SOC form (this register holds no voltage) |
+| HR 84-89 ForcedDischgStart/End{Hour,Minute}{,1,2} | 18kPV only: the three forced-discharge windows, packed low byte hour, high byte minute. Not served on the 12000XP or 6000XP. | adds: packing |
+
 ### Per-source detail (12000XP)
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |
@@ -200,7 +287,7 @@ high byte = minute**.
 |  | unit / decimals | %, 0-100 (Modbus PDF p.18) | 2.1 digits, `kW` | kW | very high (as HR 66) |
 | HR 75 | name / unit | `ChgFirstSOCLimit`, % (Modbus PDF p.18) | p26 `Stop charge first SOC(%)`, 3.0 | "Stop PV Charge Priority SOC(%)" (p.48); "PV Charge Priority Stop SOC (%)" (p.57) | very high |
 | HR 76-81 | name / packing | charge-first windows 1-3 (Modbus PDF p.18) | p26 `Time 1-3`, 2.0 + 2.0 | up to three PV-charge time periods (p.48); T1/T2/T3 (p.57) | very high |
-| HR 82 | name | `ForcedDischgPowerCMD` (Modbus PDF p.18) | p22 `Discharge power(kW)` | forced discharge at "Discharge power (kW)" (p.48); "Forced Discharge Power(kW)" (p.58); "Discharge power (kW)" (p.63) | very high |
+| HR 82 | name | `ForcedDischgPowerCMD` (Modbus PDF p.19) | p22 `Discharge power(kW)` | forced discharge at "Discharge power (kW)" (p.48); "Forced Discharge Power(kW)" (p.58); "Discharge power (kW)" (p.63) | very high |
 |  | unit / decimals | %, 0-100 (Modbus PDF p.18) | 2.1 digits, `kW` | kW | very high (as HR 66) |
 | HR 83 | name / unit | `ForcedDischgSOCLimit`, % (Modbus PDF p.19) | p22 `Stop discharge SOC(%)`, 3.0 | discharge until the "Stop discharge" value (p.48); "Stop Discharge SOC (%)" (p.58) | very high |
 | HR 84-89 | name / packing | forced-discharge windows 1-3 (Modbus PDF p.19) | p22 `Time 1-3`, 2.0 + 2.0 | the programmed period (p.48); T1/T2/T3 start and stop times (p.58) | very high |

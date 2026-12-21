@@ -129,8 +129,8 @@ AC Couple Start SOC 0 … min(End, 101); Start PV Power 0-25.5 kW; Gen Cool Time
 | HR 232 | PeakShavingPower2 | Grid peak-shaving power 2 (18kPV) | kW | 0.1 | 1 | no | n/a (not served: reads constant 0 on ceaa-07xx) | yes | high (LCD `Power2(kW)` + 18kPV manual p.55 "Grid Peak-Shaving Power2(kW)"; **writes need HR 179 bit 7**, then 0-255) | no | n/a (not served: constant 0 on ccaa-xx12xx) | HMI trace | — | — | — |
 | HR 234 | (unknown) | runtime word `0x2000d178` | — | 1 | 0 | no | low (firmware trace only) | no | low (served from `0x20008a52`; writes refused) | no | low (Modbus PDF only: served from u16 `0x20006bc8` raw; 6000XP manual silent; writes (`tools/write6k.py`): any word) | firmware trace | — | — | — |
 | HR 237 | GenCoolTime | Generator cool-down time | min | 0.1 | 1 | yes | high (Monitor Center Overview p.24, p.38 "Generator Cool-Down Time(Min)", in minutes as the render shows; was medium: HMI `Gen Cool Time:` render only; 12000XP manual silent, incl. Fig 14.24 and §16.3) | no | low (firmware only: byte `0x20008a4f`, default 4, writes 1-255; no LCD field, 18kPV manual silent) | no | low (Modbus PDF only: served from u32 `0x20006918` bits 24-31; 6000XP manual silent; writes (`tools/write6k.py`): 0..255; anything else gets exception 3, illegal value) | HMI trace | — | — | — |
-| HR 246 lo b0 | Fan3Slope | Fan 3 slope enable | bool | — | — | no | medium (firmware trace + 12000XP manual text "Fan1 – Fan5", p.59; on no HMI page by fixed layout, absent from 12000XP manual Fig 14.27, not read by the fan task — stored and served only) | no | n/a (not served: reads constant 0, writes refused) | no | n/a (not served: constant 0 on ccaa-xx12xx) | firmware trace | — | — | — |
-| HR 246 lo b1-7 | Fan3MaxSpeed | Fan 3 max speed | % | 1 | 0 | no | medium (same; write range 10-100 probed) | no | n/a (not served: reads constant 0, writes refused) | no | n/a (not served: constant 0 on ccaa-xx12xx) | firmware trace | — | — | — |
+| HR 246 lo b0 | Fan3Slope | Fan 3 slope enable | bool | — | — | no | high (Monitor Center: 12000XP manual §16.5 p.71 `Fan speed slope 1 – 5` (its Monitor Center chapter); was medium: firmware trace + 12000XP manual text "Fan1 – Fan5", p.59; on no HMI page by fixed layout, absent from 12000XP manual Fig 14.27, not read by the fan task — stored and served only) | no | n/a (not served: reads constant 0, writes refused) | no | n/a (not served: constant 0 on ccaa-xx12xx) | firmware trace | — | — | — |
+| HR 246 lo b1-7 | Fan3MaxSpeed | Fan 3 max speed | % | 1 | 0 | no | high (Monitor Center: 12000XP manual §16.5 p.71 `Fan 1 – 5 Max Speed`, 10-100 %, as the write range probed (its Monitor Center chapter); was medium: same; write range 10-100 probed) | no | n/a (not served: reads constant 0, writes refused) | no | n/a (not served: constant 0 on ccaa-xx12xx) | firmware trace | — | — | — |
 | HR 246 hi b0 | Fan4Slope | Fan 4 slope enable | bool | — | — | yes | high (seeded render + 12000XP manual Fig 14.27 row; Modbus PDF silent) | no | n/a (not served: reads constant 0, writes refused) | no | n/a (not served: constant 0 on ccaa-xx12xx) | HMI trace | — | — | — |
 | HR 246 hi b1-7 | Fan4MaxSpeed | Fan 4 max speed | % | 1 | 0 | yes | high (seeded render + 12000XP manual Fig 14.27; write range 10-100 = 12000XP manual p.71; Modbus PDF silent) | no | n/a (not served: reads constant 0, writes refused) | no | n/a (not served: constant 0 on ccaa-xx12xx) | HMI trace | — | — | — |
 | HR 247 b0 | Fan5Slope | Fan 5 slope enable | bool | — | — | yes | high (seeded render + 12000XP manual Fig 14.27 row; Modbus PDF silent) | no | n/a (not served: reads constant 0, writes refused) | no | n/a (not served: constant 0 on ccaa-xx12xx) | HMI trace | — | — | — |
@@ -139,6 +139,219 @@ AC Couple Start SOC 0 … min(End, 101); Start PV Power 0-25.5 kW; Gen Cool Time
 | HR 254 | RecoveryThresholdVolt | Discharge recovery threshold voltage | V | 0.1 | 1 | yes | high name, medium default (Monitor Center: 12000XP manual §16.4 p.70 resume margin above the cut-off voltage, and Monitor Center Overview p.37 "Volt Hysteresis(V)"; default stays medium: the manual's +2 V is not the boot 3.0 V; was medium: HMI render only; 12000XP manual names only a +2 V resume behaviour (p.58, p.70), not the field, and boot is 3.0 V) | no | n/a (not served: reads constant 0, writes refused) | no | high (Monitor Center: 6000XP manual v1.6.3 p.26, p.31 On Grid EOD resume margin (End User / Installer Settings, a Monitor Center chapter); was medium: 6000XP manual v1.6.3 p.26 and p.31 (On Grid EOD, also v1.3-v1.6.0): discharge resumes when the battery is above EOD voltage + 3 V, and v1.7.3 p.2 spec table: lead-acid low-DC cut-off return voltage = cut-off + 3 V; both give a 3 V margin, which is the code default 30 (3.0 V); the manual gives the margin, not a setting for it; served from byte `0x20006918` raw; LCD untraced; writes (`tools/write6k.py`): 10..250; anything else gets exception 3, illegal value) | HMI trace | — | — | — |
 | HR 255 | (unknown) | runtime byte `0x2000d190` | — | 1 | 0 | no | low (firmware trace only) | no | n/a (not served: reads constant 0, writes refused) | no | low (Modbus PDF only: served from byte `0x20006bdd` raw; 6000XP manual silent; writes (`tools/write6k.py`): every value is refused (exception 3, illegal value)) | firmware trace | — | — | — |
 | other 199-252 | — | not served | — | — | — | no | n/a (reads constant 0 on ceaa-07xx) | — | — | no | n/a (not served: constant 0 on ccaa-xx12xx) | firmware trace | no | no | no |
+
+### Labels & descriptions
+
+The Modbus PDF names nothing in this block, so it appears once, on the first row. Rows for 18kPV-only registers list only 18kPV sources and the Monitor Center.
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 199-255 (all) | Modbus PDF p.26 | — | holding table ends at HR 198 (`MaxGenChgBatCurr`); no row for any register here |
+| HR 201 PVChgFirstStopVolt | 12000XP HMI | `PVChg First Stop Volt:` Application p2 | editable, 0.1 V |
+|  | 18kPV LCD | `Stop charge first Volt(V)` Charge › Charge first (PV) (p26, p33) | editable, 0.1 V |
+|  | 18kPV manual p.48 (+ p.48 figure) | `Stop PV Charge Priority Volt(V)` | battery voltage that is the target for PV charge priority |
+|  | 18kPV LCD Menu Map PDF p.10, p.17 | `Stop Charge first SOC(%)/Volt(V)` | threshold where PV charging of the battery stops |
+|  | Lux LXP-LB-US 12K manual p.35 (18kPV) | `Charge first Volt(V)` | target battery voltage for PV charge first |
+|  | Monitor Center Overview p.23, p.34 | `PV Charge Priority Stop Volt (V)`; `PV Charge Priority Stop SOC(%)/Volt` | charge-first mode ends when the battery reaches this voltage |
+|  | Monitor Center: 18kPV manual v2.4.2 p.45, p.51 (Installer Settings) | `PV Charge Priority Stop SOC (%)/Volt (V)` | battery charging stops once SOC or voltage goes past the limit |
+| HR 202 ForcedDischgStopVolt | 18kPV LCD | `Stop discharge Volt(V)` Discharge › Forced discharge (p22, p30) | editable, 0.1 V |
+|  | 18kPV manual p.48, p.58 (+ p.48 figure) | `Stop discharge` (p.48); `Stop Discharge Volt(V)` (p.58, Working Mode section) | forced discharge runs until the battery reaches this voltage |
+|  | 18kPV LCD Menu Map PDF p.11, p.18 | `Stop Discharge SOC(%)/Volt(V)` | thresholds that end forced discharge |
+|  | Lux LXP-LB-US 12K manual p.36 (18kPV) | `Stop discharge` | forced discharge stops at this SOC or voltage |
+|  | Monitor Center Overview p.25, p.35 | `Stop Discharge SOC(%)/Volt(V)`; `Stop Discharge SOC(%)/Volt` | forced discharge stops when the battery falls to the set point |
+|  | Monitor Center: 18kPV manual v2.4.2 p.46 | `Stop Discharge SOC(%)/Volt(V)` | same |
+| HR 203 GridRegulation | 18kPV LCD | `Grid regulation` drop-down, Advanced (p43-p45) | 32 options, 0 `UL1741&IEEE1547` … 31 `Regulation6` |
+|  | 18kPV manual p.31, p.50 (+ p.50 figure) | `Grid Regulation` (p.50) | p.31: choose grid type and regulation on the Advanced page and keep them consistent; p.50: pick the grid safety standard |
+|  | 18kPV LCD Menu Map PDF p.12, p.19 | `Grid Regulation` | selects the grid regulation |
+|  | Lux LXP-LB-US 12K manual p.14 (18kPV) | `Grid type and regulation selection` | US standards it passed (IEEE 1547, Rule 21, HECO 14H), chosen on the Advanced page |
+|  | Monitor Center Overview p.22, p.40 | `Grid Regulation` | select the grid safety regulation |
+|  | Monitor Center: 18kPV manual v2.4.2 p.49 | `Grid Regulation` | same |
+| HR 204 BatCapacityMirror | 12000XP HMI | `Lead-acid Capacity:` Common p1 (writes it, as HR 147); `BatCapacity` Data › Battery p2 (renders it) | battery capacity |
+|  | 12000XP manual p.66 (§16, Monitor Center chapter) | `Lead-acid Capacity` | total capacity of a lead-acid bank; no unit |
+|  | 18kPV LCD | `Lead capacity(Ah)` Advanced (p43-p45) | editable, Ah |
+|  | 18kPV manual p.50 (+ p.50 figure) | `Battery type` | with lead-acid selected, enter the battery capacity |
+|  | 18kPV LCD Menu Map PDF p.12, p.19 | `Lead Capacity (Ah)` | capacity of the lead-acid battery |
+|  | 6000XP LCD | setting 03 custom-capacity view | shows the value in Ah (`87`/`456`/`1.23`) |
+|  | 6000XP manual p.40 setting 3 | `Battery Capacity (Ah)` | step 2 of lead-acid setup: enter the capacity |
+|  | Lux LXP-LB-US 12K manual p.36 (18kPV) | `Battery type` | with lead-acid selected, enter the capacity |
+|  | Monitor Center Overview p.19, p.37 | `Battery Type` | for batteries without communications, choose a battery capacity |
+|  | Monitor Center: 18kPV manual v2.4.2 p.47; 6000XP manual v1.1.7 p.20, v1.6.3 p.27 | `Lead-acid Capacity` | total capacity of the lead-acid bank |
+| HR 205 GridType | 18kPV LCD | `Grid type`, Advanced (p43-p45) | 0 `240V/120V`, 1 `208V/120V`, 2 `240V`, 3 `230V`, 4 `200V/100V` |
+|  | 18kPV manual p.31, p.50 (+ p.50 figure) | `Grid type` (p.50) | 240/120 V or 220/208 (p.50) |
+|  | 18kPV LCD Menu Map PDF p.12, p.19 | `Grid Type` | split phase 240/120 VAC, three phase, etc. |
+|  | Lux LXP-LB-US 12K manual p.14, p.36 (18kPV) | `Grid type` | 240/120 V or 208/120 V |
+|  | Monitor Center Overview p.22, p.40 | `Grid Type` | pick the grid type, e.g. split phase 240/120 or 208/120 V |
+|  | Monitor Center: 18kPV manual v2.4.2 p.49 | `Grid Type` | same |
+| HR 206 / HR 232 PeakShavingPower1/2 | 18kPV LCD | `Power1(kW)` / `Power2(kW)` Discharge › Grid peak-shaving (p52, p53) | editable, 0.1 kW |
+|  | 18kPV manual p.49 (+ p.49 figure), p.55 | `Grid peak-shaving Power(kW)` (p.49); `Grid Peak-Shaving Power(kW)/Grid Peak-Shaving Power2(kW)` (p.55, Working Mode section) | most power the inverter may draw from the grid |
+|  | 18kPV LCD Menu Map PDF p.11, p.18 | `Peak-Shaving Power (kW)` | the same limit |
+|  | Lux LXP-LB-US 12K manual p.32 (18kPV) | `Grid peak-shaving power(kW)` | max grid draw; must be set above 0.2 kW |
+|  | Monitor Center Overview p.25, p.32 | `Grid Peak-Shaving Power 1-2(kW)`; `Grid Peak-Shaving Power(kW)/Grid Peak-Shaving Power2(kW)` | the maximum power drawn from the grid |
+|  | Monitor Center: 18kPV manual v2.4.2 p.53 | `Grid Peak-Shaving Power(kW)` | same |
+| HR 207 / HR 218 PeakShavingStartSOC1/2 | 18kPV LCD | `Start SOC1(%)` / `Start SOC2(%)` (p52, p53) | editable, 1 % |
+|  | 18kPV manual p.49, p.55 | `Grid peak-shaving Start SOC/Volt` (p.49); `Start Peak-Shaving SOC 1(%)/Start Peak-Shaving SOC 2(%)` (p.55) | SOC at which peak-shaving starts |
+|  | 18kPV LCD Menu Map PDF p.11, p.18 | `Start SOC1/Volt1`; `Start SOC2/Volt2` | set 1 = where peak-shaving starts; set 2 = where it **stops**, above set 1 + 5 % |
+|  | Monitor Center Overview p.25, p.32 | `Start Peak-Shaving Volt(V)/SOC(%) 1-2`; `Start Peak-Shaving SOC 1(%)/Start Peak-Shaving SOC 2(%)` | the start point of peak-shaving (one per set) |
+|  | Monitor Center: 18kPV manual v2.4.2 p.53 | `Start Peak-Shaving Volt/SOC 1(V)`; `Start Peak-Shaving Volt/SOC 2(V)` | set 1 starts peak-shaving, set 2 stops it |
+| HR 208 / HR 219 PeakShavingStartVolt1/2 | 18kPV LCD | `Start Volt1(V)` / `Start Volt2(V)` (p52, p53) | editable, 0.1 V |
+|  | 18kPV manual p.49, p.55 | `Grid peak-shaving Start SOC/Volt` (p.49); `Start Peak-Shaving Volt 1(V)/Start Peak-Shaving Volt 2(V)` (p.55) | battery voltage at which peak-shaving starts |
+|  | 18kPV LCD Menu Map PDF p.11, p.18 | `Start SOC1/Volt1`; `Start SOC2/Volt2` | as for HR 207/218 |
+|  | Monitor Center Overview p.25, p.32 | `Start Peak-Shaving Volt(V)/SOC(%) 1-2`; `Start Peak-Shaving Volt 1(V)/Start Peak-Shaving Volt 2(V)` | as for HR 207/218 |
+|  | Monitor Center: 18kPV manual v2.4.2 p.53 | `Start Peak-Shaving Volt/SOC 1(V)`; `Start Peak-Shaving Volt/SOC 2(V)` | as for HR 207/218 |
+| HR 209-212 PeakShavingT1/T2 Start/End | 18kPV LCD | `Time1` start/end, `Time2` start/end (p52, p53) | hh:mm |
+|  | 18kPV manual p.55 (+ p.49 figure) | `T1/T2 Start`; `T1/T2 End` | the two peak-shaving time windows |
+|  | 18kPV LCD Menu Map PDF p.11, p.18 | `Peak-Shaving Start Time1-2`; `Peak-Shaving End Time1-2` | when grid charging is halted / resumes |
+|  | Monitor Center Overview p.26, p.32 | `Peak-Shaving Start Time 1-2`, `Peak-Shaving End Time 1-2`; `T1/T2 Start/End` | time of day grid charging is halted, and when it resumes |
+|  | Monitor Center: 18kPV manual v2.4.2 p.53 | `Peak-Shaving Start Time 1-2`; `Peak-Shaving End Time 1-2` | same |
+| HR 213 / HR 215 SmartLoadStartVolt / SOC | 12000XP HMI | `Smart Load Start Volt:` (Volt mode) / `Smart Load Start SOC:` (SOC mode), DisCharge p2 | 0.1 V / 1 % |
+|  | 12000XP manual p.58 (Fig 14.25) | `Smart Load Start Volt` (54V); `Smart Load Start SOC` (90%) | the point where smart load turns on |
+|  | 18kPV LCD | `Smart load start Volt(V)` / `Smart load start SOC(%)` Discharge › Smart load (p52, p53) | 0.1 V / 1 % |
+|  | 18kPV manual p.49 figure | same labels | figure only; text silent |
+|  | 18kPV LCD Menu Map PDF p.11, p.18 | `Smart Load Start Volt(V)/SOC(%)` | the upper battery threshold that turns the smart load on |
+|  | 6000XP manual p.50 setting 31 | `Smart Load On Range` | Volt 40-59 V (default 54 V), SOC 0-100 % (default 90 %) |
+|  | Lux SNA-US 12K manual p.37 (12000XP) | `Discharge (2)` | voltage / SOC at which smart load takes effect |
+|  | Lux LXP-LB-US 12K manual p.32 (18kPV) | `Smart load start SOC` | worked example: on at 90 % |
+|  | Lux SNA-US 6000 manual p.16, p.37 (6000XP) | `Smart Load Start SOC(%)`, `Smart Load Start Volt(V)` (p.16 web); `Smart Load On Volt/Soc` (p.37 setting 31) | VOL 40-59 V (54 V), SOC 0-100 % (90 %) |
+|  | Monitor Center Overview p.26, p.40 | `Smart Load Start SOC (%) / Volt (V)` | the high battery limit that turns smart load on |
+|  | Monitor Center: 12000XP manual §16.4 p.71; 18kPV manual v2.4.2 p.53; 6000XP manual v1.6.3 p.26, p.31 | `Smart Load Start Volt(V)`, `Smart Load Start SOC(%)` (12000XP); `Smart Load Start SOC (%) / Volt (V)` (18kPV, 6000XP) | same |
+| HR 214 / HR 216 SmartLoadEndVolt / SOC | 12000XP HMI | `Smart Load End Volt:` / `Smart Load End SOC:` DisCharge p2 | 0.1 V / 1 % |
+|  | 12000XP manual p.58 (Fig 14.25) | `Smart Load End Volt` (48V); `Smart Load End SOC` (60%) | the point where smart load turns off |
+|  | 18kPV LCD | `Smart load end Volt(V)` / `Smart load end SOC(%)` (p52, p53) | 0.1 V / 1 % |
+|  | 18kPV manual p.49 figure | same labels | figure only |
+|  | 18kPV LCD Menu Map PDF p.11, p.18 | `Smart Load End Volt(V)/SOC(%)` | the lower battery threshold that turns it off |
+|  | 6000XP manual p.50 setting 31 | `Smart Load Off Range` | Volt 40-59 V (default 48 V), SOC 0-100 % (default 60 %) |
+|  | Lux SNA-US 12K manual p.37 (12000XP) | `Discharge (2)` | smart load end voltage / SOC |
+|  | Lux LXP-LB-US 12K manual p.32 (18kPV) | `Smart load end SOC` | worked example: off below 85 % |
+|  | Lux SNA-US 6000 manual p.16, p.38 (6000XP) | `Smart Load End SOC(%)`, `Smart Load End Volt(V)` (p.16); `Smart Load Off Volt/Soc` (p.38) | VOL 40-59 V (48 V), SOC 0-100 % (60 %) |
+|  | Monitor Center Overview p.26, p.40 | `Smart Load Stop SOC (%) / Volt (V)` | the low battery limit that turns smart load off |
+|  | Monitor Center: 12000XP manual §16.4 p.71; 18kPV manual v2.4.2 p.53; 6000XP manual v1.6.3 p.26, p.31 | `Smart Load End Volt(V)`, `Smart Load End SOC(%)` (12000XP); `Smart Load Stop SOC (%) / Volt (V)` (18kPV, 6000XP) | same |
+| HR 217 SmartLoadStartPVPower | 12000XP HMI | `Start PV Power:` DisCharge p2 | 0.1 kW (`0.5kW` at boot) |
+|  | 12000XP manual p.58 (Fig 14.25) | `Start PV Power` (0.5kW) | smart load acts once PV power is above this |
+|  | 18kPV LCD | `Start PV power (kW)` (p52, p53) | 0.1 kW |
+|  | 18kPV manual p.49 figure | same label | figure only |
+|  | 18kPV LCD Menu Map PDF p.11, p.18 | `Start PV Power (kW)` | the least PV power for smart load to run |
+|  | 6000XP manual p.50 setting 31 | `PV Power Range` | 0-25.5 kW, default printed `.05kW` |
+|  | Lux SNA-US 12K manual p.37 (12000XP) | `Discharge (2)` | smart load acts once PV is above the value |
+|  | Lux LXP-LB-US 12K manual p.32 (18kPV) | `Start PV power` | example 300 W: on above it, off below it |
+|  | Lux SNA-US 6000 manual p.16, p.37 (6000XP) | `Start PV Power(kW)` [0,25.5]; `Smart Load PV Power` | 0-25.5 kW, default 0.5 kW |
+|  | Monitor Center Overview p.26, p.40 | `Start PV Power (kW)` | the least PV power for smart load output |
+|  | Monitor Center: 12000XP manual §16.4 p.71; 18kPV manual v2.4.2 p.53; 6000XP manual v1.6.3 p.26, p.31 | `Start PV Power(kW)` (12000XP); `Start PV Power (kW)` | same |
+| HR 220 / HR 222 ACCoupleStartSOC / Volt | 12000XP HMI | `AC Couple Start SOC:` (SOC mode) / `AC Couple Start Volt:` (Volt mode), DisCharge p3 | 1 % / 0.1 V |
+|  | 12000XP manual p.59 (Fig 14.28) | `AC Couple Start SOC` (50%); `AC Couple Start Volt` (50.0V) | start point for AC coupling |
+|  | 18kPV LCD | `Start SOC(%)` / `Start Volt(V)` Charge › AC couple (p50, p51) | 1 % / 0.1 V |
+|  | 18kPV manual p.29 (+ p.49 figure) | `Start SOC/Voltage (%/V)` | where the AC-coupled inverters turn on when off-grid (50-70 % suggested) |
+|  | 18kPV LCD Menu Map PDF p.10, p.17 | `Start SOC(%)`; `Start Volt(V)` (under `AC Couple`) | threshold at which AC-coupled power starts charging the battery off-grid |
+|  | 6000XP manual p.24, p.51 setting 32 | `Start SOC/Voltage (%/V)` (p.24); `AC Couple Start Range` (p.51) | Volt 40-59 V (50 V), SOC 0-101 % (50 %) |
+|  | Lux SNA-US 12K manual p.37 (12000XP) | `Discharge (3)` | start SOC and start voltage for AC coupling |
+|  | Lux LXP-LB-US 12K manual p.21 (18kPV) | `Start SOC(%)` | where the AC-coupled inverters turn on off-grid |
+|  | Lux SNA-US 6000 manual p.16, p.39 (6000XP) | `AC Couple Start SOC(%)`, `AC Couple Start Volt(V)` (p.16); `AC couple Start Volt/Soc` (p.39) | VOL 40-59 V (50 V), SOC 0-101 % (50 %) |
+|  | Monitor Center Overview p.26, p.39 | `AC Couple Start Volt(V)/SOC (%)` | AC coupling starts at this voltage / SOC |
+|  | Monitor Center: 12000XP manual §16.4 p.70; 18kPV manual v2.4.2 p.46, p.53; 6000XP manual v1.6.3 p.26, p.31 | `AC Couple Start Volt(V)`, `AC Couple Start SOC(%)` (12000XP); `AC Couple Start Volt(V)/SOC (%)` | same |
+| HR 221 / HR 223 ACCoupleEndSOC / Volt | 12000XP HMI | `AC Couple End SOC:` / `AC Couple End Volt:` DisCharge p3 | 1 % / 0.1 V |
+|  | 12000XP manual p.59 (Fig 14.28) | `AC Couple End SOC` (90%); `AC Couple End Volt` (54.0V) | end point for AC coupling |
+|  | 18kPV LCD | `End SOC(%)` / `End Volt(V)` Charge › AC couple (p50, p51) | 1 % / 0.1 V |
+|  | 18kPV manual p.29 (+ p.49 figure) | `End SOC/Voltage (%/V)` | where the AC-coupled inverters shut down when off-grid (90 % suggested) |
+|  | 18kPV LCD Menu Map PDF p.10, p.17 | `End SOC(%)`; `End Volt(V)` (under `AC Couple`) | threshold at which AC-coupled charging stops off-grid |
+|  | 6000XP manual p.25, p.52 setting 32 | `End SOC/Voltage (%/V)` (p.25); `AC Couple End Range` (p.52) | Volt 40-59 V (54 V), SOC 0-101 % (90 %) |
+|  | Lux SNA-US 12K manual p.37 (12000XP) | `Discharge (3)` | cut-off SOC for AC coupling |
+|  | Lux LXP-LB-US 12K manual p.21 (18kPV) | `End SOC(%)` | where the AC-coupled inverters shut down off-grid |
+|  | Lux SNA-US 6000 manual p.16, p.40 (6000XP) | `AC Couple End SOC(%)`, `AC Couple End Volt(V)` (p.16); `AC couple End Volt/Soc` (p.40) | VOL 40-59 V (54 V), SOC 0-101 % (90 %) |
+|  | Monitor Center Overview p.26, p.39 | `AC Couple Stop Volt(V)/SOC (%)` | AC coupling stops at this voltage / SOC |
+|  | Monitor Center: 12000XP manual §16.4 p.70-71; 18kPV manual v2.4.2 p.46, p.53; 6000XP manual v1.6.3 p.26, p.31 | `AC Couple End Volt(V)`, `AC Couple End SOC(%)` (12000XP); `AC Couple End Volt(V)/SOC (%)` (p.46, v1.6.3 p.26); `AC Couple Stop Volt(V)/SOC (%)` (p.53, v1.6.3 p.31) | same |
+| HR 224, 225, 229, 234, 255 (unknown) | others | — | silent: no HMI/LCD field, manual or Monitor Center entry names them |
+| HR 226 b2 GridCTConnection | 12000XP HMI | `Grid CT Connection:` checkbox, Application p3 | checking it shows the `CT Sample Ratio` and `CT Direction Reversed` rows |
+|  | Lux SNA-US 12K manual p.33 (12000XP) | `Application (3)` | enables the CT function on the grid side; CT ratio 1000:1 default |
+|  | others | — | silent (12000XP manual, 18kPV and 6000XP sources, Monitor Center Overview) |
+| HR 226 b3 RunWithoutGrid | 18kPV LCD | `Run without grid` checkbox, Advanced (p19) | on/off |
+|  | 18kPV manual p.50 figure | same checkbox | figure only; text silent |
+|  | 18kPV LCD Menu Map PDF p.12, p.19 | `Run without Grid` | for a true off-grid system; clears the "No AC Connection" warning |
+|  | Monitor Center: 18kPV manual v2.4.2 p.48 (Installer Settings) | `Run Without Grid` | for off-grid use with no AC input |
+| HR 226 b4 NPEConnectInner | 12000XP HMI | `N-PE Connect (Inner):` checkbox, Application p1 | on/off |
+|  | 12000XP manual p.54 | `N-PE Connect (Inner)` | turns the inverter's internal neutral-ground bond on or off (static, not dynamic) |
+|  | 6000XP manual p.47 setting 26 | `Neutral-Ground Bonding Function` | internal N-G bond; standby needed to change; default printed Enable |
+|  | Lux SNA-US 12K manual p.32 (12000XP) | `Application (1)` | lists N-PE enable on the first Application page |
+|  | Lux SNA-US 6000 manual p.35 (6000XP) | `N-PE Connect Function` | Enable / Disable (default) |
+|  | Monitor Center: 12000XP manual §16 p.67; 6000XP manual v1.1.7 p.21, v1.6.3 p.28 | `N-PE Bond` (12000XP p.67, 6000XP v1.6.3); `N-PE Connect (Inner)` (6000XP v1.1.7) | bonds AC neutral to ground inside the inverter |
+| HR 226 b15 GenQuickChargeStart | 12000XP HMI | `Gen Quick Charge Start:` checkbox, Charge p3 | on/off, drawn from runtime byte `0x2000d192` |
+|  | others | — | silent (12000XP manual incl. Fig 14.24 and §16.3; see the note under the second table) |
+| HR 227 SystemChargeSOCLimit | 12000XP HMI | `System Charge SOC Limit:` Charge p1 | 1 %, boot `101%` |
+|  | 6000XP LCD | setting 36 `batChg`, second view, area 3 | shows the % value |
+|  | Monitor Center Overview p.21, p.37 | `System Charge SOC Limit(%)` | the SOC the battery is never charged past; a whole-system cap |
+| HR 228 SystemChargeVoltLimit | 12000XP HMI | `System Charge Volt Limit:` Charge p1 | 0.1 V, boot `59.5V` |
+|  | 6000XP LCD | setting 36 `batChg`, first view, area 3 | shows register × 0.1 V |
+|  | Monitor Center Overview p.21, p.37 | `System Charge Volt Limit(V)` | the voltage the battery is never charged past; a whole-system cap |
+| HR 237 GenCoolTime | 12000XP HMI | `Gen Cool Time:` Charge p3 | 0.1 min, 1 dp (`4.2Min` from 42) |
+|  | Monitor Center Overview p.24, p.38, p.39 | `Generator Cool-Down Time(Min)` | p.24 and p.39: a rest period before the generator's output is taken again; p.38: how long the generator runs unloaded after the battery hits its stop point, before shutdown |
+|  | Monitor Center: 18kPV manual v2.4.2 p.45, p.51 | `Generator Cool-Down Time (Min)` | the rest period before the generator output is re-engaged |
+| HR 246 lo Fan3 (slope b0, max speed b1-7) | 12000XP HMI | `Fan3 Max Speed:` / `Fan3 Slope:` field-table entries 23/24 | labels exist, but no page draws them |
+|  | 12000XP manual p.59 | `Fan1 – Fan5 Slope`; `Fan1 – Fan5 Max Speed` | per-fan slope enable and maximum speed; Fig 14.27 has no Fan3 row |
+|  | Lux SNA-US 12K manual p.38 (12000XP) | `Other` | max speed and slope curve for five fans |
+|  | Monitor Center: 12000XP manual §16.5 p.71 | `Fan 1 – 5 Max Speed`; `Fan speed slope 1 – 5` | max speed 10-100 %; slope default or new |
+| HR 246 hi / HR 247 lo Fan4, Fan5 (slope b0, max speed b1-7) | 12000XP HMI | `Fan4 Slope:` / `Fan4 Max Speed:` (Other row 4); `Fan5 Slope:` / `Fan5 Max Speed:` (row 5) | checkbox + % |
+|  | 12000XP manual p.59 (Fig 14.27) | `Fan1 – Fan5 Slope`; `Fan1 – Fan5 Max Speed` | per-fan slope enable and maximum speed (range printed 10-100 % for slope, 0-100 % for speed) |
+|  | Lux SNA-US 12K manual p.38 (12000XP) | `Other` | max speed and slope curve for five fans |
+|  | Monitor Center: 12000XP manual §16.5 p.71 | `Fan 1 – 5 Max Speed`; `Fan speed slope 1 – 5` | max speed 10-100 %; slope default or new |
+| HR 253 RecoveryThresholdSOC | 12000XP HMI | `Recovery Threshold SOC:` DisCharge p1 (SOC mode) | 1 %, boot `10%` |
+|  | 12000XP manual p.58 | — (no field) | resume rule after a cut-off, given as behaviour only |
+|  | 6000XP manual v1.7.3 p.2 (spec table) | — (no field) | cut-off return SOC = cut-off SOC + 10 % |
+|  | Monitor Center Overview p.37 | `SOC Hysteresis(%)` | a second SOC threshold that widens the band in which charging and discharging trigger |
+|  | Monitor Center: 12000XP manual §16.4 p.70; 6000XP manual v1.6.3 p.26, p.31 | `Discharge Cut-off SOC(%)` (12000XP); `On Grid EOD Voltage(V)/SOC(%)`, `On Grid EOD SOC(%)` (6000XP) | 12000XP: force-charge 3 %, discharge back after 5 %; 6000XP: discharge resumes above EOD SOC + 10 % |
+| HR 254 RecoveryThresholdVolt | 12000XP HMI | `Recovery Threshold Volt:` DisCharge p1 (Volt mode) | 0.1 V, boot 3.0 V |
+|  | 12000XP manual p.58 | — (no field) | force charge of +2 V after the cut-off voltage |
+|  | 6000XP manual v1.7.3 p.2 (spec table) | — (no field) | lead-acid cut-off return voltage = cut-off + 3 V |
+|  | Monitor Center Overview p.37 | `Volt Hysteresis(V)` | a second voltage threshold that widens the band in which charging and discharging trigger |
+|  | Monitor Center: 12000XP manual §16.4 p.70; 6000XP manual v1.6.3 p.26, p.31 | `Discharge Cut-off Voltage(V)` (12000XP); `On Grid EOD Voltage(V)/SOC(%)`, `On Grid EOD Voltage(V)` (6000XP) | 12000XP: force charge +2 V, discharge only above 48 V; 6000XP: discharge resumes above EOD voltage + 3 V |
+| other 199-252 | others | — | silent |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 201 PVChgFirstStopVolt | Battery voltage that ends PV-charge-first (charge priority), 0.1 V. 12000XP editor 40.0-59.5 V, boot 59.5 V; 18kPV writes 48.0-59.0 V; 6000XP writes 40.0-59.5 V. Its SOC partner is HR 75. What the inverter does on reaching it is not traced. | adds: per-model ranges and the HR 75 partner |
+| HR 202 ForcedDischgStopVolt | 18kPV only: the battery voltage at which forced discharge stops, 0.1 V, writes 40.0-56.0 V. Not served on the 12000XP or 6000XP. The stop behaviour is not traced. | agrees; adds: 18kPV only, range |
+| HR 203 GridRegulation | 18kPV only: the grid safety standard, an enum 0-31 (0 `UL1741&IEEE1547`, 1 `HECO`, 2 `USA(rule21)`, … 31 `Regulation6`). Writes are gated by HR 1 bit 3: set → only 0, 1, 2, 5, 6; clear → 3, 4, 7-31. | adds: encoding and the HR 1 bit 3 gate |
+| HR 204 BatCapacityMirror | Battery capacity in Ah (unit medium on the 12000XP). On the 12000XP and 6000XP it reads the same RAM as HR 147 (12000XP `Lead-acid Capacity`); on the 18kPV it is a separate store (`Lead capacity(Ah)`, writes 50-5000), HR 147 not being served there. 6000XP writes 1-65535. | adds: it mirrors HR 147 on two models; the per-model ranges |
+| HR 205 GridType | 18kPV only: grid type enum, 0 240V/120V, 1 208V/120V, 2 240V, 3 230V, 4 200V/100V. Writes gated by HR 1 bit 3 (set → 0-1, clear → 3-4; 2 never accepted); writing 0 also sets HR 90 EPS voltage to 240. | adds: encoding, gate and the HR 90 side-effect |
+| HR 206 PeakShavingPower1 | 18kPV only: grid peak-shaving power limit for set 1, 0.1 kW, 0-25.5 kW. Writes are refused unless peak-shaving (HR 179 bit 7) is enabled. How the limit is enforced is not traced. | adds: unit, range and the HR 179 b7 write gate |
+| HR 207 PeakShavingStartSOC1 | 18kPV only: battery SOC that starts peak-shaving for set 1, 1 %, writes 11-100. | adds: range |
+| HR 208 PeakShavingStartVolt1 | 18kPV only: battery voltage that starts peak-shaving for set 1, 0.1 V, writes 40.1-59.0 V. | adds: range |
+| HR 209 PeakShavingT1Start | 18kPV only: start of peak-shaving window 1, low byte hour (≤ 23), high byte minute (≤ 59). What the window does (the Overview: halts grid charging) is not traced. | adds: byte encoding |
+| HR 210 PeakShavingT1End | 18kPV only: end of window 1, same encoding as HR 209. | adds: byte encoding |
+| HR 211 PeakShavingT2Start | 18kPV only: start of window 2, same encoding. | adds: byte encoding |
+| HR 212 PeakShavingT2End | 18kPV only: end of window 2, same encoding. | adds: byte encoding |
+| HR 213 SmartLoadStartVolt | Smart load turns on when battery voltage is at or above this (Volt mode, HR 120), 0.1 V. Default 54.0 V on all three models; 12000XP editor ≥ max(HR 214 + 2.0 V, 40.0 V), ≤ 59.0 V; 18kPV writes 50.0-59.0 V; 6000XP writes HR 214 + 2.0 V to 59.0 V. | agrees; adds: the ≥ comparison, cross-bound with HR 214, per-model ranges |
+| HR 214 SmartLoadEndVolt | Smart load turns off when battery voltage drops below this (stays on at exactly the value), 0.1 V. Default 48.0 V; 18kPV writes 40.0-52.0 V; 6000XP writes 40.0 V to HR 213 − 2.0 V. | agrees; adds: the < comparison and ranges |
+| HR 215 SmartLoadStartSOC | Smart load on-threshold in SOC mode, 1 %, default 90. 12000XP editor ≥ HR 216 + 5, ≤ 100; 18kPV writes 65-100; 6000XP writes HR 216 + 5 to 100. | agrees; adds: cross-bound and ranges |
+| HR 216 SmartLoadEndSOC | Smart load off-threshold in SOC mode (off below it), 1 %, default 60. 18kPV writes 0-85; 6000XP writes 0 to HR 215 − 5. | agrees; adds: cross-bound and ranges |
+| HR 217 SmartLoadStartPVPower | Least PV power for smart load, 0.1 kW, 0-25.5 kW, default 0.5 kW. On the 12000XP the load stays engaged while ⌊PV / 100 W⌋ > HR 217 (600 W on, 599 W off at the default), not checked in Battery or PV off-grid. The 6000XP manual's `.05kW` default is a misprint for 0.5 kW. | agrees; adds: the strict comparison and off-grid exception |
+| HR 218 PeakShavingStartSOC2 | 18kPV only: peak-shaving SOC for set 2, 1 %, writes 11-100. Sources differ on its role (the Overview: a second start point; the Menu Map and v2.4.2: where peak-shaving stops); the role is not traced. | conflicts with the Menu Map / v2.4.2 on start vs stop; not settled |
+| HR 219 PeakShavingStartVolt2 | 18kPV only: peak-shaving voltage for set 2, 0.1 V, writes 40.1-59.0 V; role as for HR 218 (not traced). | as HR 218 |
+| HR 220 ACCoupleStartSOC | AC coupling starts when SOC is at or below this (SOC mode), 1 %, default 50 (12000XP, 6000XP). 12000XP editor 0 … min(HR 221, 101); 18kPV writes 0-100; 6000XP writes 0 to HR 221. On the 12000XP the controller acts only in Battery off-grid, unless HR 21 b15 export is on. | agrees; adds: ≤ comparison, off-grid-only engagement, ranges |
+| HR 221 ACCoupleEndSOC | AC coupling stops when SOC is at or above this, 1 %, default 90 (12000XP, 6000XP; 6000XP writes HR 220-101). On the 18kPV the default is 255 and writes are 101-255; whether that means "off" is not settled. | agrees; adds: ≥ comparison; the 18kPV's odd 101-255 range |
+| HR 222 ACCoupleStartVolt | AC coupling starts when battery voltage is at or below this (Volt mode), 0.1 V, default 50.0 V. 12000XP editor 40.0 V … min(HR 223, 59.0 V); 18kPV writes 40.0-59.5 V; 6000XP writes 40.0 V to HR 223. | agrees; adds: ≤ comparison, ranges |
+| HR 223 ACCoupleEndVolt | AC coupling stops when battery voltage is at or above this, 0.1 V, default 54.0 V (12000XP, 6000XP; 6000XP writes HR 222 to 59.0 V). The 18kPV accepts 61.5-80.0 V, above the other models' range; why is not traced. | agrees; adds: ≥ comparison and the 18kPV range |
+| HR 224 (unknown) | Served, meaning unknown. 12000XP: runtime word `0x2000d0ea`; 18kPV and 6000XP serve a RAM word and refuse every write. | — (silent) |
+| HR 225 (unknown) | Served, meaning unknown: settings word `+0x2c` on the 12000XP; the 18kPV and 6000XP store any word written. | — (silent) |
+| HR 226 b2 GridCTConnection | Enables the grid-side CT (12000XP `Grid CT Connection`; checking it shows the CT ratio and direction rows). It also reaches the DSP, where (static analysis only) it turns on grid-CT sharing in a parallel system. Stored on the 18kPV and 6000XP with no screen. | — (silent) |
+| HR 226 b3 RunWithoutGrid | 18kPV `Run without grid` checkbox (Advanced page); the 18kPV sources say it is for systems with no AC input, which is not traced. Not in the 12000XP trace; the 6000XP stores it, no screen. | agrees (v2.4.2 Installer Settings) |
+| HR 226 b4 NPEConnectInner | Turns the inverter's internal neutral-to-ground bond on or off (a fixed bond, per the manuals; the relay action is not traced). 6000XP factory restore leaves it clear (off), which agrees with Lux p.35 and not with the 6000XP manual v1.7.3's "Enable" default. No 18kPV screen. | agrees (12000XP §16, 6000XP v1.1.7/v1.6.3); Overview silent |
+| HR 226 b15 GenQuickChargeStart | 12000XP `Gen Quick Charge Start` flag. Not a stored setting: bit 15 is filled from runtime byte `0x2000d192` bit 0, written by the quick-charge editor and by firmware. What it starts is not traced. Stored on the 18kPV and 6000XP with no screen. | — (silent; see note) |
+| HR 227 SystemChargeSOCLimit | Whole-system cap on battery SOC during charging, 1 %, 10-101, where 101 (the default) means no limit. 12000XP and 6000XP (LCD setting 36); 18kPV stores a byte (default 101, writes 10-255) with no screen. Enforcement is not traced. | adds: the 101 = off sentinel and range |
+| HR 228 SystemChargeVoltLimit | Whole-system cap on battery voltage during charging, 0.1 V, 40.0-59.5 V, default 59.5 V on all three models. Enforcement is not traced. | adds: unit, range and default |
+| HR 229 (unknown) | Served, meaning unknown: settings word `+0x84` on the 12000XP (boot 360); 6000XP accepts 1-65535; not served on the 18kPV. | — (silent) |
+| HR 232 PeakShavingPower2 | 18kPV only: grid peak-shaving power limit for set 2, 0.1 kW, 0-25.5 kW; writes need HR 179 bit 7, as HR 206. | adds: unit, range, write gate |
+| HR 234 (unknown) | Served, meaning unknown: runtime word `0x2000d178` on the 12000XP; the 18kPV refuses writes, the 6000XP takes any word. | — (silent) |
+| HR 237 GenCoolTime | Generator cool-down time, in 0.1 min (12000XP renders `4.2Min` from 42; editor 0-99.9 min). The 18kPV stores a byte (default 4, writes 1-255) and the 6000XP 0-255, both with no screen. Which cool-down meaning applies is not traced. | adds: the 0.1 min scale; the Overview gives two different meanings (p.24/p.39 vs p.38) |
+| HR 246 lo b0 Fan3Slope | Fan 3 slope enable (bit 0 of HR 246 low byte), 12000XP only. Stored, served and validated, but the fan task never reads it and no HMI page draws it: no effect on this model. | — (silent; 12000XP §16.5 names fans 1-5 as a range) |
+| HR 246 lo b1-7 Fan3MaxSpeed | Fan 3 max speed, 1 %, 10-100 (write-probed), 12000XP only; no effect, as Fan3Slope. | — (as above) |
+| HR 246 hi b0 Fan4Slope | Fan 4 slope enable (bit 0 of HR 246 high byte), 12000XP only. HR 246 is accepted only if both bytes have a max speed of 10-100 %. | agrees (12000XP §16.5); Overview silent |
+| HR 246 hi b1-7 Fan4MaxSpeed | Fan 4 max speed, 1 %, 10-100, 12000XP only. | agrees (12000XP §16.5 range 10-100); Overview silent |
+| HR 247 b0 Fan5Slope | Fan 5 slope enable (bit 0 of HR 247), 12000XP only. HR 247 checks and stores only its low byte. | agrees (12000XP §16.5); Overview silent |
+| HR 247 b1-7 Fan5MaxSpeed | Fan 5 max speed, 1 %, 10-100, 12000XP only. | agrees (12000XP §16.5); Overview silent |
+| HR 253 RecoveryThresholdSOC | SOC margin above the discharge cut-off that must be regained before discharge resumes, 1 %. Boot 10 % on the 12000XP and 6000XP (= 6000XP manual's +10 %); editor / writes 2-100 %. Not the Modbus PDF's `BatLowBack*` (HR 163/165). Not served on the 18kPV. | narrows: the Overview frames it as a general charge/discharge hysteresis; the 12000XP manual's +5 % resume doesn't match the 10 % default |
+| HR 254 RecoveryThresholdVolt | Voltage margin above the discharge cut-off before discharge resumes, 0.1 V. Boot 3.0 V on the 12000XP and 6000XP (= 6000XP manual's +3 V); range 1.0-25.0 V. Not served on the 18kPV. | narrows: as HR 253; the 12000XP manual's +2 V doesn't match the 3.0 V default |
+| HR 255 (unknown) | Served, meaning unknown: runtime byte `0x2000d190` on the 12000XP; the 6000XP refuses every write; not served on the 18kPV. | — (silent) |
+| other 199-252 | not served on the 12000XP or 6000XP (constant 0); the 18kPV serves RAM behind 200, 233, 236, 241, 242, 244 and 245, which nothing names. Modbus PDF meaning: none (its table ends at HR 198). | — (silent) |
+
+Not cited as HR 226 b15: the Overview's Monitor-tab buttons `GEN Quick Start` (runs the generator about 20 minutes) and `Start Quick Charge` (an hour of AC charging, inverter in bypass) (p.7; also 6000XP manual v1.1.7 p.27, 18kPV manual v2.4.2 p.57). Either could be what `Gen Quick Charge Start` triggers; the trace doesn't show which.
 
 ### Per-source detail
 
@@ -286,6 +499,8 @@ Raised from medium to high under the [Monitor Center rule](provenance.md#monitor
 - **HR 253** `RecoveryThresholdSOC`, 6000XP: 6000XP manual v1.6.3 p.26, p.31 On Grid EOD resume margin (End User / Installer Settings, a Monitor Center chapter).
 - **HR 254** `RecoveryThresholdVolt`, 12000XP: 12000XP manual §16.4 p.70 resume margin above the cut-off voltage, and Monitor Center Overview p.37 "Volt Hysteresis(V)". Default stays medium: the manual's +2 V is not the boot 3.0 V.
 - **HR 254** `RecoveryThresholdVolt`, 6000XP: 6000XP manual v1.6.3 p.26, p.31 On Grid EOD resume margin (End User / Installer Settings, a Monitor Center chapter).
+- **HR 246 lo b0** `Fan3Slope`, 12000XP: 12000XP manual §16.5 p.71 `Fan speed slope 1 – 5` (its Monitor Center chapter).
+- **HR 246 lo b1-7** `Fan3MaxSpeed`, 12000XP: 12000XP manual §16.5 p.71 `Fan 1 – 5 Max Speed`, 10-100 %, as the write range probed (its Monitor Center chapter).
 
 ## Test coverage
 

@@ -41,6 +41,24 @@ are **dormant placeholders** on this image (the "12K BT" sensor is not wired on 
 | IR 111 | T4 | reserved | °C | 0.1 | 1 | no | n/a (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | n/a (Modbus PDF only; not served: reads 0) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
 | IR 112 | T5 | reserved | °C | 0.1 | 1 | no | n/a (Modbus PDF only; reads constant 0 on ceaa-07xx) | no | n/a (Modbus PDF only; not served: reads 0) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 108 T1 | Modbus PDF p.11 | `T1` | "12K BT" temperature, 0.1 °C |
+|  | 18kPV LCD | `T3` Data › Other (p16), second value of `T2/T3(°C)` | 0.1 °C, 1 dp |
+|  | 18kPV manual v2.4.2 p.76 (Data › Other figure); LCD Menu Map p.15 | `T2/T3(°C)` | T3 is the temperature test point on the DC high-voltage board (BDC(H)), in °C |
+|  | others | — | silent (no 12000XP/6000XP screen or manual entry; Monitor Center Overview silent) |
+| IR 109-112 T2-T5 | Modbus PDF p.11 | `T2` … `T5` | reserved, 0.1 °C |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 108 T1 | 18kPV only: the T3 temperature test point on the DC high-voltage (BDC(H)) board, signed 0.1 °C, served raw. Constant 0 on the 12000XP and 6000XP (no sensor read). The Modbus PDF's `T1` "12K BT" name doesn't match the LCD and is set aside; not the HMI `T1` row (that is IR 65). | — (silent) |
+| IR 109 T2 | not served on any model (reads 0); Modbus PDF meaning: reserved temperature slot, 0.1 °C | — (silent) |
+| IR 110 T3 | not served on any model (reads 0); Modbus PDF meaning: reserved temperature slot, 0.1 °C | — (silent) |
+| IR 111 T4 | not served on any model (reads 0); Modbus PDF meaning: reserved temperature slot, 0.1 °C | — (silent) |
+| IR 112 T5 | not served on any model (reads 0); Modbus PDF meaning: reserved temperature slot, 0.1 °C | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

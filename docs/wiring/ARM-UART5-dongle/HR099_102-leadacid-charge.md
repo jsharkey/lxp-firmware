@@ -54,6 +54,63 @@ p.37 parallel set-up says so for discharge). The manual's parallel range of 0-44
 
 Ranges disagree between sources for every field — see the detail; take the **factory-enforced** Modbus range from the T24 sweep, not the Modbus PDF.
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 99 ChargeVoltRef | Modbus PDF p.20 | `ChargeVoltRef` | lead-acid charge (given) voltage, 0.1 V, 500-590 |
+|  | 12000XP HMI | `Lead-Acid Charge Voltage:` Settings › Charge p1/4 | 0.1 V, default 57.4 V, editor 48.0-59.0 V |
+|  | 12000XP manual p.55 | `Lead-Acid Charge Voltage` (Fig 14.22) | label and default 57.4 V |
+|  | 18kPV LCD | `Absorb voltage(V)` lead-acid page (p26, p33) | 0.1 V entry |
+|  | 18kPV manual p.48 | `Absorb voltage(V)` (Charge-page figure, `Lead-acid` block) | label only |
+|  | 6000XP LCD | setting 07 (lead-acid only), area 3 | 0.1 V |
+|  | 6000XP manual p.41 | `ConChr` | lead-acid CV voltage, 50.0-59.0 V, default 56.4 V |
+|  | Monitor Center: 12000XP manual §16 p.68; 6000XP manual v1.6.3 p.24, p.29 | `Charge Voltage(V)` | the lead-acid (bulk) charge voltage, 50-59 V |
+| HR 100 CutVoltForDischg | Modbus PDF p.20 | `CutVoltForDischg` | lead-acid discharge cut-off voltage, 0.1 V, 400-500 |
+|  | 12000XP HMI | `Discharge Cut-off Volt:` Settings › DisCharge p1/3 (with `Discharge Control: Use Vol`) | 0.1 V |
+|  | 12000XP manual p.58 | `Discharge Cut-off Volt` (Fig 14.26) | label, default 42.0 V |
+|  | 18kPV LCD | `Off-grid Cut-off(V)` discharge page (p22, p30) | 0.1 V entry |
+|  | 18kPV manual p.48 | `Off-grid Cut-off (V)` | the off-grid discharge stop point (SOC and voltage variants described together) |
+|  | 6000XP LCD | setting 11 (voltage discharge control), area 3 | 0.1 V |
+|  | 6000XP manual p.42 | `CutOFF` | cut-off voltage from 40.0 V up to the on-grid EOD voltage, default 42 V |
+|  | Monitor Center Overview p.25, p.37 | `Off-Grid Cut-Off SOC(%)/Volt(V)` | battery stops discharging below this point while off grid |
+|  | Monitor Center: 12000XP manual §16 p.70; 6000XP manual v1.6.3 p.31 | `Discharge Cut-off Voltage(V)` | off-grid stop voltage, 40-56 V; the 12000XP text adds a forced +2 V recharge when the grid is present |
+| HR 101 ChargeCurr | Modbus PDF p.20 | `ChargeCurr` | recharging current, unit printed `%A`, 0-140 |
+|  | 12000XP HMI | `Charge Current Limit:` Settings › Charge p1/4 | whole A, default 250 A |
+|  | 12000XP manual p.55 | `Charge Current Limit` (Fig 14.22) | label, 250 A |
+|  | 18kPV LCD | `Bat charge current limit(A)` charge page (p21, p29) | whole A |
+|  | 18kPV manual p.47; LCD Menu Map | `Bat. charge current limit (A)`; `Bat Charge Current Limit (A)` | the maximum battery charge current |
+|  | 6000XP LCD | setting 06 `Ic nnA` | whole A |
+|  | 6000XP manual p.41 | `Ic` | maximum charge current (utility + solar), 0-125 A, default 125 A |
+|  | Monitor Center Overview p.23, p.37 | `Charge Current Limit (Adc)` | the charge-current ceiling for the whole system |
+|  | Monitor Center: 12000XP manual §16 p.68; 18kPV manual v2.4.2 p.44, p.50; 6000XP manual v1.6.3 p.24, p.29 | `Charge Current Limit(Adc)` / `Charge Current Limit (Amps DC)` | system charge-current limit; 12000XP range 0-250 A single, 0-4480 A parallel |
+| HR 102 DischgCurr | Modbus PDF p.20 | `DischgCurr` | discharge current, unit printed `%A`, 0-140 |
+|  | 12000XP HMI | `Discharge Current Limit:` Settings › DisCharge p1/3 | whole A, default 250 A |
+|  | 12000XP manual p.58 | `Discharge Current Limit` (Fig 14.26) | label, 250 A |
+|  | 18kPV LCD | `Discharge current limit(A)` discharge page (p22, p30) | whole A |
+|  | 18kPV manual p.48, p.62 | `Discharge current limit(A)` | the maximum battery discharge current |
+|  | 6000XP LCD | setting 09 `Id nnA` | whole A |
+|  | 6000XP manual p.42 | `Id` | maximum discharge current 10-140 A, default 140 A |
+|  | Lux SNA-US 6000 manual p.29 (6000XP) | `Id` | 0-110 A, default 110 A |
+|  | Monitor Center Overview p.25, p.37 | `Discharge Current Limit (Adc)` | the maximum discharge current while the grid is up |
+|  | Monitor Center: 12000XP manual §16 p.70; 18kPV manual v2.4.2 p.52; 6000XP manual v1.6.3 p.26, p.30 | `Discharge Current Limit(Adc)` | discharge-current limit; 12000XP 1-250 A, 6000XP 1-110 A single battery, 1-4480 A parallel |
+| HR 144 FloatChargeVolt | Modbus PDF p.23 | `FloatChargeVolt` | float voltage, 0.1 V, 500-560 |
+|  | 12000XP HMI | `Lead-Acid Floating Voltage:` Settings › Charge p1/4 (lead-acid battery type only) | 0.1 V |
+|  | 12000XP manual p.55 | `Lead-Acid Floating Voltage` (Fig 14.22) | label, default 54.0 V |
+|  | 18kPV LCD | `Float voltage(V)` lead-acid page (p26, p33) | 0.1 V entry |
+|  | 18kPV manual p.48; LCD Menu Map | `Float voltage(V)`; `Float Voltage (V)` | label only |
+|  | 6000XP LCD | setting 08 (lead-acid only), area 3 | 0.1 V |
+|  | 6000XP manual p.42 | `FloChr` | lead-acid float voltage 50.0-56.0 V, default 54.0 V |
+|  | Monitor Center: 12000XP manual §16 p.68; 6000XP manual v1.6.3 p.29 | `Floating Voltage(V)` | lead-acid float voltage, must sit below the charge voltage; 50-58 V (12000XP) / 50-56 V (6000XP) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 99 ChargeVoltRef | Lead-acid charge (absorb/CV) voltage, 0.1 V. It is also the ceiling on a BMS pack's own charge-voltage request (IR 83 = min(pack limit, HR 99)), so it matters with lithium too. Default 57.4 V (56.4 V after selecting lead-acid); write range is per model (12000XP up to 59.0 V with no floor at 50 V; 18kPV 54.0-59.0 V; 6000XP 48.0-59.0 V). | — (Overview silent); the manual chapters' "lead-acid charge voltage" narrows it: it misses the BMS-ceiling role |
+| HR 100 CutVoltForDischg | Off-grid discharge cut-off voltage, 0.1 V, used when discharge control is by voltage. Default 42.0 V; the 12000XP accepts 40.0-49.9 V, the 18kPV only its default 40.0 V, the 6000XP 40.0 V up to the lower of HR 169 / HR 162. | adds: the scale, per-model write range and the voltage-mode gate. The 12000XP chapter's forced +2 V recharge is not traced |
+| HR 101 ChargeCurr | Battery charge-current limit, whole amps (the 12000XP holds it internally in 0.1 A); applies to lithium as well as lead-acid. 12000XP and 18kPV 0-250 A (12000XP default 250), 6000XP 0-110 A (default 110). In a battery-shared parallel system the 12000XP master's value is a system total, capped at 3520 A. | agrees (system-wide limit); adds: unit, per-model range, the parallel 3520 A cap (the 12000XP chapter's 4480 A isn't accepted) |
+| HR 102 DischgCurr | Battery discharge-current limit, whole amps. 12000XP and 18kPV accept up to 250 A (12000XP default 250), 6000XP 0-110 A (default 110). Parallel behaviour as HR 101. | adds: unit and per-model range. Its "while the grid is on" condition is not traced |
+| HR 144 FloatChargeVolt | Lead-acid float voltage, 0.1 V, at or below the charge voltage (HR 99). Default 54.0 V. Writes are refused unless the battery type is lead-acid (12000XP, 6000XP); then 48.0 V up to HR 99 (12000XP also ≤ 58.0 V); the 18kPV accepts 50.0-55.0 V. | — (Overview silent); the manual chapters agree on float ≤ charge voltage; we add the battery-type gate and the 48.0 V floor |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

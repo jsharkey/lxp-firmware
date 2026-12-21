@@ -24,6 +24,17 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | IR 19 | PF | Power factor (encoded: 0-1000 = x/1000, 1000-2000 = (1000-x)/1000) | — | 0.001 | 3 | no | medium (firmware trace + Modbus PDF p.8 only: no HMI row, 12000XP manual silent; encoding low) | no | low (Modbus PDF only: served from u16 `0x200099fa`, no LCD VP reads it; 18kPV manual silent) | no | low (Modbus PDF only: served from u16 `0x20006b02` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 19 PF | Modbus PDF p.8 | `PF` | power factor, 0.001 steps, 0-2000: up to 1000 reads as x/1000, above 1000 as (1000 − x)/1000 |
+|  | others | — | silent (no HMI/LCD field on any model; the manuals give power factor only as a spec-sheet rating; no Monitor Center item) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 19 PF | Power factor in 0.001 steps, encoded in two ranges per the Modbus PDF (0-1000 = x/1000; 1000-2000 = (1000 − x)/1000, the upper range taken as the other sign). The 12000XP passes the safety CPU's bank word through untouched, so the encoding is the sender's; no screen decodes it and the encoding is untested. 18kPV and 6000XP: served raw, source not traced. | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

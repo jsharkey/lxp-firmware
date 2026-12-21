@@ -32,6 +32,25 @@ Served on ceaa-07xx (real RAM, writable), but on no HMI screen and not in the
 12000XP manual, so name and unit rest on the Modbus PDF alone. Use the **factory range 1-255**
 for write validation; default 30 / 60.
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 23 ConnectTime | Modbus PDF p.15 | `ConnectTime` | grid connection waiting time, 30-600 s |
+|  | Lux LXP-LB-US 12K manual p.45 (18kPV) | `Connection delay time` | Rule 21 enter-service delay: default 300 s, adjustable 1-600 s |
+|  | Monitor Center Overview p.22, p.40 | `Connect Time(s)` | how long the inverter waits to connect once PV is ready and the grid is inside the connect voltage and frequency window |
+|  | others | — | silent (no screen on any model; no EG4 manual entry) |
+| HR 24 ReconnectTime | Modbus PDF p.15 | `ReconnectTime` | reconnection waiting time, 0-900 s |
+|  | 18kPV LCD | `Reconnect time(S)` Advanced grid-regulation page (p43; shown on p44, p45) | editable, whole seconds |
+|  | 18kPV manual p.50 | `Reconnect time(S)` (Advanced figure) | label only, next to `Grid regulation` |
+|  | Lux LXP-LB-US 12K manual p.45 (18kPV) | `Reconnection delay time` | Rule 21 table: default 300 s, adjustable 1-600 s |
+|  | Monitor Center Overview p.22, p.40 | `Reconnect Time(s)` | after an abnormal grid event (voltage or frequency swings), the wait before the inverter tries to reconnect |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 23 ConnectTime | Grid connect delay, in whole seconds: how long the grid must sit inside the connect window (HR 25-28) before the inverter first connects. The 12000XP and 6000XP store it in one byte (1-255 s; 12000XP default 30, a stored 0 becomes 30 at load); the 18kPV takes 0-600 s. | adds: the per-model range and default, and the link to HR 25-28. Its "once PV is ready" condition isn't traced |
+| HR 24 ReconnectTime | Reconnect delay, in whole seconds: how long the inverter waits after a grid trip before reconnecting. 12000XP and 6000XP: one byte, 1-255 s (default 60); 18kPV: 0-3600 s (the Lux manual's 1-600 is narrower than the firmware). | adds: the per-model range and default |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

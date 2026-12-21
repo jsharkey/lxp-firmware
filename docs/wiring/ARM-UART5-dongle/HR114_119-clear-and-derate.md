@@ -44,6 +44,36 @@ serves a constant 0 for 114-118.
 | HR 118 | VbatStartDerating | Lead-acid discharge derate start voltage | V | 0.1 | 1 | no | n/a (not served: reads constant 0 on ceaa-07xx) | yes | very high (LCD Charge › Lead-acid `Start derate Volt(V)` 0.1 V + 18kPV manual p.48 + Modbus PDF; writes 400-529) | no | n/a (not served: constant 0 on ccaa-xx12xx) | HMI trace | — | — | — |
 | HR 119 | wCT_PowerOffset | CT power offset | W | 1 (int16 signed) | 0 | yes | very high (HMI `CT Power Offset` 1 W signed + 12000XP manual p.59 + Modbus PDF); range medium (HMI only) | no | medium (firmware: s16 `0x20008a3a`, default −400 W; writes accept any word; no LCD field; 18kPV manual silent) | yes | very high (name/unit: LCD trace: setting 23 `CT SET`, third view `CT nnn`: seeding u16 `0x200063db` with 200 / −100 (65436) shows `200` / `-100` (signed, 1 W, as the Modbus PDF); 1000 overflows the 3-digit field (`A00`); served from u16 `0x200063db` raw; 6000XP manual silent (setting 23 is not in the v1.7.3 manual's list), but Lux SNA-US 6000 manual p.33 setting 23 `CT Offset` › `Internal CT Offset`, −200~200 W, default 20 W (= emulated code default 20 and the [factory restore](provenance.md#6000xp-factory-restore-defaults) value) names it: LCD + Lux manual + Modbus PDF agree on name and signed 1 W; `tools/seg6k.py`; writes (`tools/write6k.py`): -199..199 signed; anything else gets exception 3, illegal value); range medium (Lux manual −200~200 W vs firmware writes −199~199 W, one step apart at each edge; the Modbus PDF's ±1000 W doesn't apply; the LCD edit range is untraced) | HMI trace | — | — | — |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 114 ClearFunction | Modbus PDF p.21 | `ClearFunction` | write 1 to clear the parallel-connection fault code |
+|  | others | — | silent (no screen, no manual entry) |
+| HR 115 OVFDerateStartPoint | Modbus PDF p.21 | `OVFDerateStartPoint` | over-frequency derating start point, 0.01 Hz, 5000-5200 |
+|  | others | — | silent (no screen, no manual entry) |
+| HR 116 PtoUserStartdischg | Modbus PDF p.21 | `PtoUserStartdischg` | grid-to-user power above which the battery is used, 1 W, from 50 W |
+|  | 18kPV LCD | `Discharge start power(W)` discharge page (p22, p30) | whole W entry |
+|  | 18kPV manual p.48; LCD Menu Map | `Discharge start power(W)` / `Discharge Start Power (W)` | battery starts discharging once grid import passes it; minimum 50 |
+|  | Lux LXP-LB-US 12K manual p.36 (18kPV) | `Discharge start power(W)` | minimum 50 |
+|  | Monitor Center Overview p.25, p.37; 18kPV manual v2.4.2 p.52 | `Start Discharge P_Import(W)` | battery takes the load once grid import exceeds it; default 100 W, adjustable 50-100 |
+| HR 118 VbatStartDerating | Modbus PDF p.21 | `VbatStartDerating` | lead-acid: cut discharge power along a curve below this voltage; above the cut-off + 2 V |
+|  | 18kPV LCD | `Start derate Volt(V)` Charge › Lead-acid block (p26, p33) | 0.1 V entry |
+|  | 18kPV manual p.48; LCD Menu Map | `Start derate Volt(V)` / `Start Derate Volt(V)` | the lead-acid derating voltage |
+| HR 119 wCT_PowerOffset | Modbus PDF p.21 | `wCT_PowerOffset` | signed CT power compensation, 1 W, ±1000 W, import positive |
+|  | 12000XP HMI | `CT Power Offset:` Settings › Other row 1 | signed whole W, −200..+200 in 5 W steps |
+|  | 12000XP manual p.59 | `CT Power Offset` (Fig 14.27) | configure the CT power offset, 0 W |
+|  | 6000XP LCD | setting 23 `CT SET`, view `CT nnn` | signed whole W |
+|  | Lux SNA-US 6000 manual p.33 (6000XP) | setting 23 `CT Offset` › `Internal CT Offset` | −200~200 W, default 20 W |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 114 ClearFunction | Write-only command: 1 clears the parallel-system fault code (Modbus PDF meaning). Served on the 18kPV only, where only 1 is accepted and nothing is stored; the 12000XP and 6000XP read a constant 0. The clear's effect is not traced. | — (silent) |
+| HR 115 OVFDerateStartPoint | Over-frequency power-derate start frequency, 0.01 Hz. Served on the 18kPV only (default 50.25 Hz, writes 50.01-51.99 Hz); 12000XP and 6000XP read 0. The derate behaviour itself is not traced. | — (silent; the 18kPV v2.4.2 chapter's `OVF Load Derate Enable` is a separate on/off) |
+| HR 116 PtoUserStartdischg | Grid import power, whole W, above which the battery starts discharging to cover load. Served on the 18kPV only (12000XP and 6000XP read 0); the 18kPV accepts any word. | adds: 18kPV only and the write range. Its default 100 W and 50-100 W range are not enforced on the Modbus path; default not traced |
+| HR 118 VbatStartDerating | Lead-acid battery voltage, 0.1 V, below which discharge power is derated. Served on the 18kPV only (writes 40.0-52.9 V); 12000XP and 6000XP read 0. The derate curve is not traced. | — (silent) |
+| HR 119 wCT_PowerOffset | Signed offset, whole W, added to the grid CT power reading (import positive). 12000XP: HMI −200..+200 in 5 W steps, Modbus −199..+199; 6000XP: −199..+199, default 20; 18kPV: any word, default −400. | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

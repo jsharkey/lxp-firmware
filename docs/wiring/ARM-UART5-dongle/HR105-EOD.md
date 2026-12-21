@@ -25,6 +25,26 @@ SOCLowLimitForEPSDischg (index-only).
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | HR 105 | EOD | On-grid end-of-discharge SOC | % | 1 | 0 | yes | very high (HMI `On Grid EOD SOC` 1 % + 12000XP manual p.70 + Modbus PDF); range medium (HMI only) | yes | very high (LCD `On-grid Cut-off(%)` 1 % + 18kPV manual p.48 + Modbus PDF `EOD`; writes 0-90) | yes | very high (LCD trace: setting 12 (area 3 (battery) shows the byte: seeded 1/2/37/86 → 1/2/37/86 %); 6000XP manual p.43 setting 12 `Eod` end-of-discharge SOC up to 90 %, default 15 % (= emulated code default 15); served from byte `0x2000644a` raw; Modbus PDF agrees; `tools/seg6k.py`; writes (`tools/write6k.py`) accept from the higher of 10 % and HR 125 up to 100 %; the manual's top is 90 %) | HMI trace | — | — | — |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 105 EOD | Modbus PDF p.20 | `EOD` | the SOC at which discharge is cut, 10-90 % |
+|  | 12000XP HMI | `On Grid EOD SOC :` Settings › DisCharge p1/3 (shown when Discharge Control = Use SOC) | editable, whole % |
+|  | 12000XP manual p.70 (§16.4, Monitor Center chapter) | `On Grid EOD SOC(%)` | the SOC at which the inverter changes over to on-grid operation (the p.58 LCD figure shows only the Volt sibling) |
+|  | 18kPV LCD | `On-grid Cut-off(%)` discharge page (p22, p30) | editable, whole % |
+|  | 18kPV manual p.48; LCD Menu Map p.18 | `On-grid Cut-off (%)`; `On-Grid Cut-off (%)/(V)` | when to stop discharging while on-grid, by SOC or voltage |
+|  | 6000XP LCD | setting 12 `Eod` (area 3) | shows the byte as % |
+|  | 6000XP manual v1.7.3 p.43 | `Eod` setting 12 (Battery Discharge Cutoff) | end-of-discharge SOC, from the off-grid cut-off up to 90 %, default 15 % |
+|  | 6000XP manual v1.6.3 p.31 (Installer Settings, Monitor Center chapter) | `On Grid EOD SOC(%)` | stop discharging at this SOC and power the loads from AC; resume once SOC is 10 % above it |
+|  | Lux LXP-LB-US 12K manual PDF page 40 (18kPV) | `On-grid Cut-off(%)` | end-of-discharge SOC while on-grid |
+|  | Lux SNA-US 6000 manual PDF page 27, 34 (6000XP) | `On-grid CutOff SOC(%)` (portal); `Eod` setting 12 (LCD) | on-grid discharge floor; LCD range from the off-grid cut-off to 90 %, default 15 % |
+|  | Monitor Center Overview p.25, p.37 | `On-Grid Cut-Off SOC(%)/Volt(V)` | while on-grid and discharging to the load, discharge stops below this SOC (or voltage) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 105 EOD | On-grid end-of-discharge SOC, whole %: while the grid is present the battery stops discharging at this SOC. The floor is the off-grid cut-off HR 125 (at least 10 %); the top is 100 % on the 12000XP and 6000XP firmware and 90 % on the 18kPV (the Modbus PDF and 6000XP manual say 90). Defaults: 15 % (12000XP, 6000XP), 10 % (18kPV). Only the SOC form is this register; the voltage form is HR 169, and which is used follows Discharge Control (HR 120 bits 4-5). The 6000XP manual's 10 % resume hysteresis is not traced. | adds: the HR 125 floor, per-model range and default, and that the Volt form is a separate register (HR 169) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

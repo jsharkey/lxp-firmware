@@ -42,8 +42,83 @@ currents are scaled. (A further `uFunctionEn2` word is HR 179, index-only.)
 | HR 110 bit 7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | Buzzer enable | bool | — | — | yes | high (HMI `Buzzer Enable:` checkbox, Common p2, rendered both ways + 12000XP manual p.53 Fig 14.18 `Buzzer Enable` Enable/Disable, default Enable; Modbus PDF silent on the bit) | no | low (stored; no LCD field) | yes | high (LCD trace: on the home screen icon 26.08 is lit exactly while this bit is set (seeding byte `0x200063c1` bit 7; code `0x0800f95e`), and setting 05's views light the same icon (flashing while selected) and no other setting's do (code `0x0800f926`: screen modes 0x32/0x33); 6000XP manual p.41 setting 5 `Buzzer Enable`, default enable (= the short-boot code default, bit set; the full emulated boot holds it clear); served from u32 `0x200063bf` high half; `tools/seg6k.py icons`; writes (`tools/write6k.py`): this bit can be set and cleared) | HMI trace | — | — | — |
 | HR 110 bit 10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | Hybrid mode enable | bool | — | — | no | medium (HMI `Hybrid Mode:` checkbox, Application p3, rendered both ways; 12000XP manual names "hybrid mode" only in the status table (p.76), not as a setting; Modbus PDF silent) | no | low (stored; no LCD field) | no | low (Modbus PDF only: served from u32 `0x200063bf` high half; 6000XP manual silent; writes (`tools/write6k.py`): this bit can be set and cleared) | HMI trace | — | — | — |
 | HR 110 bits 12-13 | FunctionEn1.PVCTSampleRatio | PV CT sample ratio (0 = 1/1000, 1 = 1/3000) | enum | — | — | no | low | no | low (stored; no LCD field; 18kPV manual silent) | no | low (Modbus PDF only: served from u32 `0x200063bf` high half; 6000XP manual silent; writes (`tools/write6k.py`): this field accepts 0..3 with the rest of the word at its boot value) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 110 bit 14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | Green function (EPS idle power saving) enable | bool | — | — | yes | high (HMI `Green Function Enable:` checkbox, Common p1, rendered both ways + 12000XP manual p.53 Fig 14.17 `Green Function Enable` Disable/Enable, default Disable; Modbus PDF silent on the bit) | no | low (stored; no LCD field) | no | medium (6000XP manual p.45 setting 20 `Power Save Function`: Green Function, default disabled; served from u32 `0x200063bf` high half; LCD untraced; writes (`tools/write6k.py`): this bit can be set and cleared) | HMI trace | — | — | — |
-| HR 110 bit 15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | Battery ECO enable | bool | — | — | yes | high (HMI `Battery ECO Enable:` checkbox, Common p1, rendered both ways + 12000XP manual p.53 Fig 14.17 and p.66 `Battery ECO Enable` Disable/Enable; Modbus PDF silent on the bit) | no | low (stored; no LCD field) | no | medium (6000XP manual p.45 setting 20 `Power Save Function`: ECO Mode, default disabled; served from u32 `0x200063bf` high half; LCD untraced; writes (`tools/write6k.py`): this bit can be set and cleared) | HMI trace | — | — | — |
+| HR 110 bit 14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | Green function (EPS idle power saving) enable | bool | — | — | yes | high (HMI `Green Function Enable:` checkbox, Common p1, rendered both ways + 12000XP manual p.53 Fig 14.17 `Green Function Enable` Disable/Enable, default Disable; Modbus PDF silent on the bit) | no | low (stored; no LCD field) | no | high (Monitor Center: 6000XP manual v1.6.3 p.27 web setting `Green Function Enable` (a Monitor Center chapter); was medium: 6000XP manual p.45 setting 20 `Power Save Function`: Green Function, default disabled; served from u32 `0x200063bf` high half; LCD untraced; writes (`tools/write6k.py`): this bit can be set and cleared) | HMI trace | — | — | — |
+| HR 110 bit 15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | Battery ECO enable | bool | — | — | yes | high (HMI `Battery ECO Enable:` checkbox, Common p1, rendered both ways + 12000XP manual p.53 Fig 14.17 and p.66 `Battery ECO Enable` Disable/Enable; Modbus PDF silent on the bit) | no | low (stored; no LCD field) | no | high (Monitor Center: 6000XP manual v1.6.3 p.27 web setting `Battery ECO Enable` (a Monitor Center chapter); was medium: 6000XP manual p.45 setting 20 `Power Save Function`: ECO Mode, default disabled; served from u32 `0x200063bf` high half; LCD untraced; writes (`tools/write6k.py`): this bit can be set and cleared) | HMI trace | — | — | — |
+
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 110 bit 0 ubPVGridOffEn | Modbus PDF p.20 | `FunctionEn1.ubPVGridOffEn` | 0 disable / 1 enable |
+|  | 12000XP HMI | `PV Grid Off:` checkbox, Settings › Application p1/4 | checkbox |
+|  | 12000XP manual p.54 | `PV Grid Off` (Fig 14.19) | Disable / Enable |
+|  | 18kPV LCD | `No Battery` checkbox, Basic (p19) | checkbox |
+|  | 18kPV manual p.50; LCD Menu Map | `No Battery` | run off grid with no battery installed |
+|  | 6000XP manual p.45 | setting 19 `PV Off-Grid` | enable / disable, default disable (v1.1.7 printed enable) |
+|  | Lux SNA-US 6000 manual p.32 (6000XP) | setting 19 | default enable |
+|  | Monitor Center Overview p.20, p.28 | `No Batteries` | lets the unit go off grid on solar alone, with no battery |
+|  | Monitor Center: 12000XP manual §16 p.67; 18kPV manual v2.4.2 p.47; 6000XP manual v1.6.3 p.28 | `PV Grid Off` | off-grid output from PV with no battery; output may be unstable |
+| HR 110 bit 1 ubFastZeroExport | Modbus PDF p.20 | `FunctionEn1.ubFastZeroExport` | 0 disable / 1 enable |
+|  | 18kPV LCD | `Zero Export` checkbox, export page (p56-p61) | checkbox |
+|  | 18kPV manual p.51, p.62; LCD Menu Map | `Zero Export` | stop export to the grid |
+|  | Monitor Center Overview p.20, p.29; 18kPV manual v2.4.2 p.43, p.48 | `Fast Zero Export` | adjust output faster than the normal 5 s step to avoid export |
+| HR 110 bit 2 ubMicroGridEn | Modbus PDF p.20 | `FunctionEn1.ubMicroGridEn` | 0 disable / 1 enable |
+|  | 18kPV LCD | `Micro-grid` checkbox, Basic (p19) | checkbox |
+|  | 18kPV manual p.50; LCD Menu Map | `Micro-grid` / `Micro-Grid` | for a generator wired to the grid terminal |
+|  | Monitor Center Overview p.21, p.38, p.39 | `Micro-Grid` | only with a generator on the grid terminal: charge from that AC and export nothing |
+| HR 110 bit 3 ubBatShared | Modbus PDF p.20 | `FunctionEn1. ubBatShared` | 0 disable / 1 enable |
+|  | 12000XP HMI | `Battery Shared:` checkbox, Settings › Application p4/4 | checkbox |
+|  | 12000XP manual p.55 | `Battery Shared` (Fig 14.21; also p.40) | Disabled / Enabled, default Disabled |
+|  | 18kPV LCD | `Share battery` checkbox, parallel page (p56) | checkbox |
+|  | 18kPV manual p.51, p.31 | `Share battery` | enable on every paralleled unit on one battery bank |
+|  | 6000XP manual p.46, p.27 | setting 21 `Battery Share` | default disable |
+|  | Monitor Center Overview p.21 | `Share Battery` | parallel units on one bank; the master broadcasts the battery data |
+|  | Monitor Center: 12000XP manual §16 p.67; 18kPV manual v2.4.2 p.43, p.48; 6000XP manual v1.6.3 p.28 | `Battery Shared` / `Share Battery` | as the Overview; 6000XP: the unit wired to the battery broadcasts its data |
+| HR 110 bit 4 ubChgLastEn | Modbus PDF p.20 | `FunctionEn1. ubChgLastEn` | 0 disable / 1 enable |
+|  | 18kPV LCD | `Charge last` checkbox, Basic (p19) | checkbox |
+|  | 18kPV manual p.50; LCD Menu Map | `Charge last` / `Charge Last` | solar to loads and export first, battery last |
+|  | Monitor Center Overview p.23, p.37 | `Charge Last` | battery gets the lowest charge priority, for oversized PV |
+| HR 110 bits 5-6 CTSampleRatio | Modbus PDF p.20 | `FunctionEn1. CTSampleRatio` | 0 = 1/1000, 1 = 1/3000 |
+|  | 12000XP HMI | `CT Sample Ratio:` Settings › Application p3/4 (only with `Grid CT Connection` on) | 0 `1000:1`, 1 `3000:1`, 2 `2000:1`, 3 `-` |
+|  | 18kPV LCD | `CT ratio` drop-down, Basic (p19, p46, p54) | 0 `1/1000`, 1 `1/3000`, 2 `1:2000` |
+|  | 18kPV manual p.26; LCD Menu Map | `CT Ratio` | three CT winding ratios, 1000:1, 2000:1, 3000:1 |
+|  | Lux SNA-US 12K manual p.33 (12000XP) | — (Application (3) prose) | CT ratio 1000:1 default, or 2000:1 / 3000:1 |
+|  | Monitor Center Overview p.19, p.30; 18kPV manual v2.4.2 p.47 | `Measurement` | pick meter type or CT sample ratio to match the installed device; default 1000/1 |
+| HR 110 bit 7 | Modbus PDF | — | not listed |
+|  | 12000XP HMI | `Buzzer Enable:` checkbox, Settings › Common p2/2 | checkbox |
+|  | 12000XP manual p.53 | `Buzzer Enable` (Fig 14.18) | alarm (incl. key beeps) on/off, default Enable |
+|  | 6000XP LCD | setting 05 / home icon 26.08 | icon lit while set |
+|  | 6000XP manual p.41 | setting 5 `Buzzer Enable` | default enable |
+|  | Monitor Center: 12000XP manual §16 p.66; 6000XP manual v1.6.3 p.27 | `Buzzer Enable` | alarm buzzer on/off |
+| HR 110 bit 10 | Modbus PDF | — | not listed |
+|  | 12000XP HMI | `Hybrid Mode:` checkbox, Settings › Application p3/4 (Hybrid Setting) | checkbox |
+|  | 12000XP manual p.76 | — | "hybrid mode" appears only in the status table, not as a setting |
+| HR 110 bits 12-13 PVCTSampleRatio | Modbus PDF p.20 | `FunctionEn1. PVCTSampleRatio` | 0 = 1/1000, 1 = 1/3000 |
+|  | others | — | silent |
+| HR 110 bit 14 | Modbus PDF | — | not listed |
+|  | 12000XP HMI | `Green Function Enable:` checkbox, Settings › Common p1/2 | checkbox |
+|  | 12000XP manual p.53 | `Green Function Enable` (Fig 14.17) | EPS idle power saving, default Disable |
+|  | 6000XP manual p.45 | setting 20 `Power Save Function` (Green Function) | default disabled |
+|  | Monitor Center: 6000XP manual v1.6.3 p.27 | `Green Function Enable` | cut output if the load stays under 60 W for over 10 min |
+| HR 110 bit 15 | Modbus PDF | — | not listed |
+|  | 12000XP HMI | `Battery ECO Enable:` checkbox, Settings › Common p1/2 | checkbox |
+|  | 12000XP manual p.53 | `Battery ECO Enable` (Fig 14.17) | go to bypass once On-Grid EOD is reached with AC charge off |
+|  | 6000XP manual p.45 | setting 20 `Power Save Function` (ECO Mode) | default disabled |
+|  | Monitor Center: 12000XP manual §16 p.66; 6000XP manual v1.6.3 p.27 | `Battery ECO Enable` | bypass at On-Grid EOD with AC charge off, until recharged; switch-over up to 15 ms |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 110 bit 0 ubPVGridOffEn | Battery-less off-grid enable: lets the unit supply its output from PV alone with no battery. Served and writable on all three models; cold-boot/factory-restore default is set (enabled). | agrees |
+| HR 110 bit 1 ubFastZeroExport | Fast zero-export enable: tightens export control (18kPV LCD `Zero Export`). On the 18kPV only; the 12000XP and 6000XP store the bit but no screen shows it. The 5 s vs fast adjustment timing is not traced. | adds: which models show it |
+| HR 110 bit 2 ubMicroGridEn | Micro-grid enable, for a generator wired to the grid terminal. Shown on the 18kPV only; stored on the others. The "charge from it and never export" behaviour is not traced. | agrees on meaning; behaviour not traced |
+| HR 110 bit 3 ubBatShared | Battery-shared enable for a parallel system on one battery bank. On the 12000XP, writing HR 112 = 1 or 3 sets it and HR 112 = 0 clears it, and with HR 112 ≠ 0 it widens the HR 101/102 limits to system totals. The master-broadcast behaviour is not traced. | adds: the HR 112 side-effect and the HR 101/102 link |
+| HR 110 bit 4 ubChgLastEn | Charge-last enable: battery charging gets the lowest priority for solar. Shown on the 18kPV only; stored on the others. Priority behaviour not traced. | agrees |
+| HR 110 bits 5-6 CTSampleRatio | Grid CT winding ratio, 2-bit enum: 0 = 1000:1, 1 = 3000:1, 2 = 2000:1 (3 has no option). The 12000XP shows it only while `Grid CT Connection` (HR 226 b2) is on; the 6000XP accepts 0-2. | narrows: the Overview's `Measurement` also covers the meter type, which is not this field; adds: the numeric codes and value 2 |
+| HR 110 bit 7 | Buzzer (alarm) enable, not named by the Modbus PDF. 12000XP and 6000XP show it; the 18kPV stores it only. | agrees (manual chapters; Overview silent) |
+| HR 110 bit 10 | Hybrid-mode enable, not named by the Modbus PDF; 12000XP HMI only. Static code needs it set together with HR 21 bit 15 for export (not driven). | — (silent) |
+| HR 110 bits 12-13 PVCTSampleRatio | PV-side CT ratio per the Modbus PDF (0 = 1000:1, 1 = 3000:1). No model shows it; the 6000XP accepts 0-3. | — (silent) |
+| HR 110 bit 14 | Green function (idle power saving) enable, not named by the Modbus PDF. 12000XP HMI and 6000XP manual. The 60 W / 10 min cut-off is not traced. | agrees (6000XP chapter); its threshold not traced |
+| HR 110 bit 15 | Battery ECO enable: bypass once the battery reaches On-Grid EOD with AC charging off. Not named by the Modbus PDF. 12000XP HMI and 6000XP manual. The bypass behaviour is not traced. | agrees (manual chapters) |
 
 ### Per-source detail
 
@@ -111,6 +186,8 @@ Raised from medium to high under the [Monitor Center rule](provenance.md#monitor
 
 - **HR 110 bit 0** `FunctionEn1.ubPVGridOffEn`, 6000XP: Monitor Center Overview p.20, p.28 "No Batteries" (off-grid on solar alone); 6000XP manual v1.6.3 p.28 web setting `PV Grid Off`.
 - **HR 110 bit 3** `FunctionEn1.ubBatShared`, 6000XP: Monitor Center Overview p.21 "Share Battery".
+- **HR 110 bit 14** `FunctionEn1 bit 14 (unnamed in the Modbus PDF)`, 6000XP: 6000XP manual v1.6.3 p.27 web setting `Green Function Enable` (a Monitor Center chapter).
+- **HR 110 bit 15** `FunctionEn1 bit 15 (unnamed in the Modbus PDF)`, 6000XP: 6000XP manual v1.6.3 p.27 web setting `Battery ECO Enable` (a Monitor Center chapter).
 
 ## Test coverage
 

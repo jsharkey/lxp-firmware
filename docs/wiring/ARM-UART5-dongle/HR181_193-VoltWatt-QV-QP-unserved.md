@@ -54,6 +54,49 @@ accepted (and silently dropped) or rejected is not tested.
 | HR 192 | P4_QP | Q(P) P4 | % | 1 | 0 | no | n/a (reads constant 0 on ceaa-07xx) | no | medium (firmware + Modbus PDF: `0x2000899d`, writes 0-100; no LCD field; 18kPV manual silent) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 | HR 193 | UVFIncreaseRatio | under-frequency loading slope | %Pm/Hz | 1 | 0 | no | n/a (reads constant 0 on ceaa-07xx) | no | medium (firmware + Modbus PDF: `0x200089a3`, writes 0-100; no LCD field; 18kPV manual silent) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 181 VoltWatt_V1 | Modbus PDF p.25 | `VoltWatt_V1` | volt-watt V1, 0.1 V, 1.05-1.09 Vn, default 1.06 Vn |
+|  | Lux LXP-LB-US 12K manual p.50 (18kPV) | `V1` (Voltage-Watt table) | voltage above which output power follows the grid voltage; default 106 %Vnom, 105-109 %Vnom |
+| HR 182 VoltWatt_V2 | Modbus PDF p.25 | `VoltWatt_V2` | volt-watt V2, 0.1 V, from V1 + 0.01 Vn up to 1.10 Vn, default 1.10 Vn |
+|  | Lux LXP-LB-US 12K manual p.50 (18kPV) | `V2` (Voltage-Watt table) | second curve voltage, default 1.1 Un, 1.04-1.10 Vn |
+| HR 183 VoltWatt_DelayTime | Modbus PDF p.25 | `VoltWatt_DelayTime` | volt-watt delay, 500-60000 ms, default 10000 ms |
+|  | Lux LXP-LB-US 12K manual p.50 (18kPV) | `Open Loop Response Time` (Voltage-Watt table) | default 10 s, 0.5-60 s |
+| HR 184 VoltWatt_P2 | Modbus PDF p.25 | `VoltWatt_P2` | volt-watt P2, %, 0-200 |
+|  | Lux LXP-LB-US 12K manual p.50 (18kPV) | `P2` (Voltage-Watt table) | the minimum power at V2, which should be near 0; not adjustable |
+| HR 185 Vref_QV | Modbus PDF p.25 | `Vref_QV` | Q(V) reference voltage, 0.1 V |
+|  | Lux LXP-LB-US 12K manual p.47 (18kPV) | `Vref` (Q(V) table) | default 100 %Vnom, 95-105 %Vnom |
+| HR 186 Vref_filtertime | Modbus PDF p.25 | `Vref_filtertime` | reference filter time, s, 300-5000 |
+|  | Lux LXP-LB-US 12K manual p.47 (18kPV) | `Vref adjustment time constant` (Q(V) table) | default 300 s, 300-5000 s |
+| HR 187 Q3_QV | Modbus PDF p.26 | `Q3_QV` | Q(V) point Q3, % |
+|  | Lux LXP-LB-US 12K manual p.47 (18kPV) | `Q3` (Q(V) table) | reactive power at V3, default 0, ±60 % of nameplate apparent power |
+| HR 188 Q4_QV | Modbus PDF p.26 | `Q4_QV` | Q(V) point Q4, % |
+|  | Lux LXP-LB-US 12K manual p.47 (18kPV) | `Q4` (Q(V) table) | reactive power at V4, default 44 % of nameplate apparent power, ±60 %; same magnitude as Q1 |
+| HR 189 P1_QP | Modbus PDF p.26 | `P1_QP` | Q(P) point P1, % |
+| HR 190 P2_QP | Modbus PDF p.26 | `P2_QP` | Q(P) point P2, % |
+| HR 191 P3_QP | Modbus PDF p.26 | `P3_QP` | Q(P) point P3, % |
+| HR 192 P4_QP | Modbus PDF p.26 | `P4_QP` | Q(P) point P4, % |
+| HR 193 UVFIncreaseRatio | Modbus PDF p.26 | `UVFIncreaseRatio` | under-frequency loading slope, %Pm/Hz, 1-100 |
+| HR 181-193 | others | — | silent (no screen on any model; no EG4 manual or Monitor Center entry) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 181 VoltWatt_V1 | Volt-watt curve start voltage (0.1 V): above it the 18kPV cuts output power with rising grid voltage (Lux meaning; the curve itself is not traced). 18kPV only: writes 2520-2616 (1.05-1.09 × 240 V), default 2544; constant 0 on the 12000XP and 6000XP. | — (silent) |
+| HR 182 VoltWatt_V2 | Volt-watt curve end voltage (0.1 V), where power reaches P2. 18kPV only: writes 2568-2640 with the defaults loaded (the floor follows V1), default 2640; constant 0 on the 12000XP and 6000XP. | — (silent) |
+| HR 183 VoltWatt_DelayTime | Volt-watt response time, in ms. 18kPV only: default 10000, any word accepted (the 500-60000 window isn't enforced); constant 0 on the 12000XP and 6000XP. | — (silent) |
+| HR 184 VoltWatt_P2 | Output power (%) at V2, the bottom of the volt-watt curve. 18kPV only: writes 0-200, default 20; constant 0 on the 12000XP and 6000XP. | — (silent) |
+| HR 185 Vref_QV | Q(V) reference voltage (0.1 V), the centre of the Q(V) curve (Lux meaning). 18kPV only: any word accepted; constant 0 on the 12000XP and 6000XP. | — (silent) |
+| HR 186 Vref_filtertime | Time constant (s) for the Q(V) reference-voltage adjustment. 18kPV only: writes 0-8000; constant 0 on the 12000XP and 6000XP. | — (silent) |
+| HR 187 Q3_QV | Q(V) curve point Q3, reactive power in %. 18kPV only: writes 0-80 (no negative values); constant 0 on the 12000XP and 6000XP. | — (silent) |
+| HR 188 Q4_QV | Q(V) curve point Q4, reactive power in %. 18kPV only: writes 0-80; constant 0 on the 12000XP and 6000XP. | — (silent) |
+| HR 189 P1_QP | Q(P) curve power point P1, %. 18kPV only: writes 0-100; constant 0 on the 12000XP and 6000XP. Which Lux Q(P) point it is isn't traced. | — (silent) |
+| HR 190 P2_QP | Q(P) curve power point P2, %. 18kPV only: writes 0-100; constant 0 on the 12000XP and 6000XP. | — (silent) |
+| HR 191 P3_QP | Q(P) curve power point P3, %. 18kPV only: writes 0-100; constant 0 on the 12000XP and 6000XP. | — (silent) |
+| HR 192 P4_QP | Q(P) curve power point P4, %. 18kPV only: writes 0-100; constant 0 on the 12000XP and 6000XP. | — (silent) |
+| HR 193 UVFIncreaseRatio | Under-frequency loading slope, %Pm per Hz (Modbus PDF meaning). 18kPV only: writes 0-100 (the Modbus PDF says 1-100); constant 0 on the 12000XP and 6000XP. | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

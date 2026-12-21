@@ -71,6 +71,36 @@ E025 is set after 50 consecutive passes that meet one of these conditions (count
 `decimals = 0` because the register itself carries whole degrees; the HMI's 1 dp
 comes from the unscaled RAM, which is not reachable over Modbus.
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 64 Tinner | Modbus PDF p.9 | `Tinner` | internal ring temperature, °C |
+|  | 18kPV LCD | `T0/T1(°C)` Data › Other (p16), first value | 0.1 °C reading |
+|  | 18kPV manual v2.4.2 p.76 (incl. LCD Menu Map p.15) | `T0/T1(°C)` (Data › Other figure); Menu Map glossary `T0/T1(°C)` | T0 is the test point on the low-voltage board, BDC(L) |
+| IR 65 Tradiator1 | Modbus PDF p.9 | `Tradiator1` | radiator temperature 1, °C |
+|  | 12000XP HMI | `T1:` Data › Other, row 7 left | 0.1 °C, signed |
+|  | 12000XP manual p.51 | `T1` (Other Tab, Fig 14.13) | I/O-board temperature, highest value; normal below 87 °C, warning above 87, fault at 95 or more |
+|  | 18kPV LCD | `T0/T1(°C)` Data › Other (p16), second value | 0.1 °C reading |
+|  | 18kPV manual v2.4.2 p.76 (incl. LCD Menu Map p.15) | `T0/T1(°C)`; Menu Map glossary | T1 is the transformer test point, BDC(TF) |
+| IR 66 Tradiator2 | Modbus PDF p.9 | `Tradiator2` | radiator temperature 2, °C |
+|  | 12000XP HMI | `T2:` Data › Other, row 7 right | 0.1 °C, signed |
+|  | 12000XP manual p.51 | `T2` (Other Tab, Fig 14.13) | motherboard temperature, highest value; normal below 90 °C, warning above 90, fault at 105 or more |
+|  | 18kPV LCD | `T2/T3(°C)` Data › Other (p16), first value | 0.1 °C reading |
+|  | 18kPV manual v2.4.2 p.76 (incl. LCD Menu Map p.15) | `T2/T3(°C)`; Menu Map glossary | T2 is the inverter (INV) board test point |
+| IR 67 Tbat | Modbus PDF p.9 | `Tbat` | battery temperature, °C |
+|  | 18kPV LCD | `OCP/Grid OnOff Cnt` Data › Other (p16), first value | raw count, u16 |
+|  | 18kPV manual v2.4.2 p.76 (incl. LCD Menu Map p.15) | `OCP/Grid OnOff Cnt` (figure); Menu Map glossary `OCP/Grid OnOffCnt` | the glossary describes only the on-grid/off-grid switch count, not the OCP value |
+| IR 64-67 | 6000XP manual v1.7.3 p.56, p.59 | `Over temperature` (W013) and `Temperature too high` (E025) rows | NTC limits (warning above 87 °C; fault above 92 °C or an open NTC, about −25 °C); no reading of any sensor |
+|  | Monitor Center | — | silent (its temperature items, p.9 `Min. Temp` / `Max. Temp`, are battery cell temperatures: IR 103/104) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 64 Tinner | A board temperature in whole °C, signed (the inverter holds it at 0.1 °C; the register truncates). 12000XP: not served (constant 0). 18kPV: the LCD's T0, the low-voltage (BDC) board, so not the Modbus PDF's "internal ring". 6000XP: a temperature from the USART1 frame; which sensor isn't traced. | — (silent) |
+| IR 65 Tradiator1 | Power-stage temperature in whole °C, signed. 12000XP: HMI and manual `T1`, the I/O board; 18kPV: LCD `T1`, the transformer (BDC(TF)) point; 6000XP: the thermistor channel in the same role as the 12000XP's (physical sensor not proven). The manual's warning/fault limits aren't checked on the ARM: the over-temperature bits come in already set from another processor. | — (silent) |
+| IR 66 Tradiator2 | Power-stage temperature in whole °C, signed. 12000XP: HMI and manual `T2`, the motherboard; 18kPV: LCD `T2`, the inverter board; 6000XP: the same role as the 12000XP's channel (physical sensor not proven). Limits not checked on the ARM, as for IR 65. | — (silent) |
+| IR 67 Tbat | Model-dependent. 12000XP: not served (constant 0). 18kPV: not a temperature but the LCD's OCP event count (raw, no unit). 6000XP: a temperature from the USART1 frame; whether it's the battery's isn't traced. Battery cell temperatures come from the BMS on IR 103/104. | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

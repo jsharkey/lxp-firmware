@@ -322,6 +322,82 @@ The matching load power is `Peps + max(0, Pinv − Prec + Ptouser − Ptogrid �
 | IR 233 | Eaccouple_day | AC-couple energy today | kWh | 0.1 | 1 | no | high (user override, provisional: published pending a real-unit test; evidence alone: medium (firmware trace: the energy routine integrates IR 153's slot into it; no HMI row, manual silent)) | no | n/a (not served: IR 186-499 read 0 on the 18kPV) | no | low (Modbus PDF only: served from u16 `0x200064e6` raw; 6000XP manual silent) | firmware trace (placement only) | no | no | no |
 | IR 234-235 | Eaccouple_all (L/H pair, u32) | AC-couple energy total | kWh | 0.1 | 1 | no | high (user override, provisional: published pending a real-unit test; evidence alone: medium (firmware trace, as IR 233)) | no | n/a (not served: IR 186-499 read 0 on the 18kPV) | no | low (Modbus PDF only: served from `0x20006526` (all registers live); 6000XP manual silent) | firmware trace (placement only) | no | no | no |
 
+### Labels & descriptions
+
+The Modbus PDF is silent on every register here (its input table ends at IR 152, p.12), so no row cites it.
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 153 Paccouple | 12000XP HMI | no text label: home-screen AC-couple block (PV + string-inverter icon, `NNNNW`) | whole watts, drawn only while AC couple is engaged |
+|  | 12000XP manual p.43 | `AC COUPLING` (§13.2) | an existing grid-tied PV system feeds the Smart Load port, up to 62.5 A; no power reading named |
+|  | 18kPV LCD | `Pgen` Data › Grid (p14); home AC-couple block VP `5056` (p8) | same RAM; whole `W` on the AC-couple screenshot |
+|  | 18kPV manual p.28 | `AC COUPLING INSTALLATION CONNECTION` (§7.6) | AC-coupled PV comes in on the GEN port once `AC couple` is enabled; no power reading named |
+|  | Monitor Center Overview p.12 | `pACoupling(W)` (Chart glossary) | total power taken from the AC-coupled system |
+|  | Monitor Center Overview p.10 | `AC Couple/Generator` (Input & Output Power chart) | one chart line for AC-couple or generator power |
+| IR 170 Pload (LOAD) | 12000XP HMI | `Pload:` Data › LOAD row 4 | 1 W |
+|  | others | — | silent (the 12000XP manual's `Pload` is the Grid-tab row, a different value with no IR; no 18kPV or 6000XP screen shows IR 170) |
+| IR 171 *Eload_day* | 18kPV LCD | `Consumption` `Today:` home (p8, VP `5051`; label from the panel photo); also on Data › Grid (p14) | kWh, 1 dp |
+|  | 18kPV manual p.47 | home screen text | the right side shows daily and total load consumption |
+|  | 18kPV LCD Menu Map p.7, p.14 | `Eload_day` (Grid page) | energy delivered to the inverter's load today |
+|  | 18kPV manual v2.4.2 p.57 (Monitor Center chapter) | `Consumption` | the property's energy use today and since commissioning |
+|  | Monitor Center Overview p.5, p.10 | `Consumption` (Monitor tab; Energy Overview) | the site's energy use today and since commissioning; per day/month/year in the Energy Overview |
+| IR 172-173 *Eload_all* | 18kPV LCD | `Consumption` `Total:` home (p8, VP `5052`/`5053`); also on Data › Grid (p14) | kWh, 1 dp |
+|  | 18kPV manual p.47 | home screen text | as IR 171 (accumulated) |
+|  | 18kPV LCD Menu Map p.7, p.14 | `Eload_all` (Grid page) | energy delivered to the inverter's load over its lifetime |
+|  | 18kPV manual v2.4.2 p.57 (Monitor Center chapter) | `Consumption` | as IR 171 (since commissioning) |
+|  | Monitor Center Overview p.5, p.10 | `Consumption` | as IR 171 (since commissioning; Total view) |
+| IR 174 | others | — | silent |
+| IR 175 | 18kPV LCD | `EPS overload clear in:` … `S` alarm page (p49) top bar, VP `50B9` | shown only while W028 is set |
+|  | 18kPV manual p.72 | `Off-grid overload` (alarm table) | overload on the LOAD terminal; no countdown |
+|  | 18kPV LCD Menu Map p.9, p.16 | `Offgrid overload` | as the manual; no countdown |
+| IR 193 VgridL1N | 12000XP HMI | `VgridL1N:` Data › Grid p1 | 0.1 V |
+|  | 12000XP manual p.50 | `VgridL1N` (Grid tab, Fig 14.9) | split-phase L1-N voltage |
+|  | 18kPV LCD Menu Map p.7, p.14 | `VgridL1N` | grid L1-N RMS voltage (an 18kPV LCD row; the 18kPV serves it at IR 140, not IR 193) |
+|  | 6000XP LCD | area 8 (grid/generator) page 1 of 9 | register × 0.1, whole volts |
+|  | 6000XP manual p.38 | `Grid1 Voltage` (LCD area 8 cycle) | grid leg 1 voltage |
+| IR 194 VgridL2N | 12000XP HMI | `VgridL2N:` Data › Grid p1 | 0.1 V |
+|  | 12000XP manual p.50 | `VgridL2N` (Grid tab, Fig 14.9) | split-phase L2-N voltage |
+|  | 18kPV LCD Menu Map p.7, p.14 | `VgridL2N` | grid L2-N RMS voltage (an 18kPV LCD row; served at IR 141 there) |
+|  | 6000XP LCD | area 8 (grid/generator) page 2 of 9 | register × 0.1, whole volts |
+|  | 6000XP manual p.38 | `Grid2 Voltage` (LCD area 8 cycle) | grid leg 2 voltage |
+| IR 195 | 6000XP LCD | area 8 (grid/generator) page 4 of 9 | register × 0.1, whole volts |
+|  | 6000XP manual p.38 | `Gen1 Voltage` (LCD area 8 cycle) | generator leg 1 voltage |
+| IR 196 | 6000XP LCD | area 8 (grid/generator) page 5 of 9 | register × 0.1, whole volts |
+|  | 6000XP manual p.38 | `Gen2 Voltage` (LCD area 8 cycle) | generator leg 2 voltage |
+| IR 197-204, 210, 213 | others | — | silent |
+| IR 211 Peps_port | 12000XP HMI | `Peps_port:` Data › LOAD row 2 | 1 W |
+|  | others | — | silent |
+| IR 212 Pgrid_side | 12000XP HMI | `Pgrid_side:` Data › LOAD row 3 | 1 W |
+|  | others | — | silent |
+| IR 232 Psmart | 12000XP HMI | `Psmart:` Data › LOAD row 1 | 1 W |
+|  | 12000XP manual p.43 | `SMART LOAD` (§13.1) | when the Smart Load port switches on and off; no power reading named |
+|  | others | — | silent (the Monitor Center covers the Smart Load settings, not its power) |
+| IR 233 Eaccouple_day | Monitor Center Overview p.10 | `AC couple/Generator` (Energy Overview) | AC-couple or generator energy, per day/month/year |
+|  | others | — | silent (no HMI row, no manual text) |
+| IR 234-235 Eaccouple_all | Monitor Center Overview p.10 | `AC couple/Generator` (Energy Overview, Total) | as IR 233, totals per year |
+|  | others | — | silent |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 153 Paccouple | Power coming in from an AC-coupled PV inverter, whole W, never negative. 12000XP: the filtered inbound part of the Smart Load port's power, non-zero only while AC Couple is enabled and engaged (IR 77 bit 2). 18kPV: the GEN-port power (IR 123's RAM) while the `AC couple` setting is on, zeroed below 135 W. 6000XP: served (u32 ÷10) but its meaning there is not traced. | agrees (meaning); adds: the per-model port, gating and 135 W floor. The p.10 chart line also covers the generator, which is IR 123, not IR 153 |
+| IR 170 Pload (LOAD) | Total load power, whole W, clamped at 0: on the 12000XP, Peps (IR 24) plus the Grid-tab on-grid load, minus AC-couple inflow, filtered; on the 18kPV, one of three branches (grid, AC couple, generator), unfiltered, and the figure IR 171-173 integrate. 6000XP: served, meaning not traced. | — (not cited: the Chart glossary's `pLoad(W)` isn't tied to this register) |
+| IR 171 *Eload_day* | 18kPV only: load energy today, 0.1 kWh, the inverter's own integral of IR 170 (ticks with IR 170 ≤ 100 W are skipped). Reads 0 on the 12000XP and 6000XP. | agrees; adds: it integrates IR 170, and the 100 W floor. Whether the Monitor Center reads this register or computes its own figure is not traced |
+| IR 172-173 *Eload_all* | 18kPV only: lifetime load energy, 0.1 kWh, u32 (IR 172 low word, IR 173 high), same integral as IR 171. Reads 0 on the 12000XP and 6000XP. | agrees; adds: as IR 171 |
+| IR 174 | Status bits (bit 15 set at boot, bit 8 copies an internal flag); meaning not traced. | — (silent) |
+| IR 175 | 18kPV only: seconds left before the inverter retries after an EPS (off-grid) overload, shown on the alarm page only while W028 is active. Reads 0 on the 12000XP and 6000XP. | — (silent) |
+| IR 193 VgridL1N | Split-phase grid L1-N voltage, 0.1 V. Served by the 12000XP and 6000XP; the 18kPV serves this at IR 140 and reads 0 here. | — (silent) |
+| IR 194 VgridL2N | Split-phase grid L2-N voltage, 0.1 V. Served by the 12000XP and 6000XP; the 18kPV serves this at IR 141 and reads 0 here. | — (silent) |
+| IR 195 | On the 6000XP, the generator leg-1 voltage, 0.1 V (the LCD page the manual calls `Gen1 Voltage`). On the 12000XP a raw split-phase word whose meaning is not traced. Reads 0 on the 18kPV. | — (silent) |
+| IR 196 | On the 6000XP, the generator leg-2 voltage, 0.1 V (`Gen2 Voltage`). On the 12000XP a raw split-phase word, meaning not traced. Reads 0 on the 18kPV. | — (silent) |
+| IR 197-204 | Eight internal power slots, whole W (÷10 from 0.1 W); which powers they are is not traced. Not on the 18kPV. | — (silent) |
+| IR 210 | Internal word served through a transform we haven't decoded; meaning not traced. Not on the 18kPV. | — (silent) |
+| IR 211 Peps_port | Power out of the EPS (backup) port, whole W, on-grid and off-grid; the total port output that Psmart is capped at, minus Psmart. Not on the 18kPV. | — (silent) |
+| IR 212 Pgrid_side | Grid-side load, whole W: the on-grid load less Psmart and Peps_port, clamped at 0. Not on the 18kPV. | — (silent) |
+| IR 213 | Internal word, raw; meaning not traced. Not on the 18kPV. | — (silent) |
+| IR 232 Psmart | Power out of the Smart Load port, whole W: the filtered outbound part of the port's signed power, non-zero only while Smart Load is engaged (IR 77 bit 4), capped at the total port output. Not on the 18kPV; 6000XP served, meaning not traced. | — (silent) |
+| IR 233 Eaccouple_day | 12000XP: AC-couple energy today, 0.1 kWh, the inverter's own integral of IR 153. Not on the 18kPV; 6000XP served, meaning not traced. | narrows: the Monitor Center lumps AC couple with the generator; this register is the AC-couple part only (generator energy is IR 124-126) |
+| IR 234-235 Eaccouple_all | 12000XP: lifetime AC-couple energy, 0.1 kWh, u32 (IR 234 low word, IR 235 high), same integral as IR 233. Not on the 18kPV; 6000XP served, meaning not traced. | narrows: as IR 233 |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

@@ -42,6 +42,42 @@ space split:** IR 113 (this status) ≠ HR 113 (SetComposedPhase).
 | IR 113 b2-3 | SingleOrThreePhase | parallel phase (1 R/U, 2 S/V, 3 T/W) | enum | 1 | 0 | yes | high (HMI `Parallel Phase` U/V/W rendered + 12000XP manual p.51 U/V/W; numeric codes from HMI + Modbus PDF) | yes | very high (LCD home `Phase` digit, same RAM + 18kPV manual p.30 figure and text 1 U / 2 V / 3 W + Modbus PDF p.11 1 R / 2 S / 3 T) | yes | high (LCD trace: home screen, area 1 information page (Up/Down) parallel info (`0x0800db92`) shows `SINGLE`, or `1P`/`3P` + `H`/`S` + phase + count; the phase (`P1`-`P3`) from bank B `0x20006b35` is the byte the packer at `0x08013440` copies into this field. Seeding mode 1, host, phase 2, count 3 shows `1P-HP2 3` and IR 113 reads `0x0308`. One hop: the seed is the shared source byte, not IR 113's RAM; 6000XP manual p.27: area 1's parallel info shows the phase `P1` (also setting 21, p.46: P1-P3); served from u16 `0x20006b38` raw; `tools/seg6k.py`) | HMI trace | no | yes (parallel box `Phase`) | yes (manual only, untraced: p.37 LCD area 1 (parallel info, p.27), phase) |
 | IR 113 b8-15 | ParallelNum | number of parallel inverters | count | 1 | 0 | yes | very high (HMI `Parallel Num` + 12000XP manual p.51 + Modbus PDF p.11) | yes | very high (LCD home `Pnum`, same RAM + 18kPV manual p.30 figure and text + Modbus PDF p.11) | yes | very high (ARM-parity rule A, kind 3: the same DSP frames through both images' state classifier give the same served value in 300/300 runs, non-zero in 300 (`tools/parity6k.py classify`); the 12000XP's rating carried over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results))); was: high (LCD trace: home screen, area 1 information page (Up/Down) parallel info (`0x0800db92`) shows `SINGLE`, or `1P`/`3P` + `H`/`S` + phase + count; the count from bank B `0x20006b36` is the byte the packer at `0x08013440` copies into this field. Seeding mode 1, host, phase 2, count 3 shows `1P-HP2 3` and IR 113 reads `0x0308`. One hop: the seed is the shared source byte, not IR 113's RAM; 6000XP manual p.27: area 1's parallel info ends with the number of inverters in parallel; served from u16 `0x20006b38` raw; `tools/seg6k.py`) | HMI trace | no | yes (parallel box `Pnum`) | yes (manual only, untraced: p.37 LCD area 1 (parallel info, p.27), count) |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 113 b0-1 MasterOrSlave | Modbus PDF p.11 | `MasterOrSlave` | parallel role: 1 master, 2 slave |
+|  | 12000XP HMI | `Parallel Role:` Data › Parallel | `Master` / `Slave`, from the bank role byte (not the register's packed bits) |
+|  | 12000XP manual p.51 (Fig 14.12) | `Parallel Role` | the unit's role in a parallel system |
+|  | 18kPV LCD | `Role :` home page parallel box (p8) | `P` or `S` (also `N` / `D`, undocumented) |
+|  | 18kPV manual p.30 | `Role` (Parallel Information Display) | P = master, S = slave |
+|  | 6000XP LCD | home, area 1 info page | `H` (host) or `S` (slave) in `1P-H…` / `1P-S…` |
+|  | 6000XP manual p.27 | `1P-H:P1: 1` / `1P-S:P1: …` | how to check host vs slave on the home display |
+|  | Lux LXP-LB-US 12K manual PDF page 31 (18kPV) | `Role` | P primary / S subordinate |
+| IR 113 b2-3 SingleOrThreePhase | Modbus PDF p.11 | `SingleOrThreePhase` | phase 1 R, 2 S, 3 T |
+|  | 12000XP HMI | `Parallel Phase:` Data › Parallel | `U phase` / `V phase` / `W phase` for 1/2/3 |
+|  | 12000XP manual p.51 (Fig 14.12) | `Parallel Phase` | the leg (U, V or W) in a three-phase system |
+|  | 18kPV LCD | `Phase :` home page parallel box (p8) | digit 1-3 |
+|  | 18kPV manual p.30 | `Phase` | 1 U, 2 V, 3 W |
+|  | 6000XP LCD | home, area 1 info page | `P1`-`P3` |
+|  | 6000XP manual p.27 (also p.46 setting 21) | `P1` / `Parallel Phase` | the phase the unit is assigned to |
+|  | Lux LXP-LB-US 12K manual PDF page 31 (18kPV) | `Phaes` | 1-3 = R/S/T phase |
+| IR 113 b8-15 ParallelNum | Modbus PDF p.11 | `ParallelNum` | number of parallel machines, 1-255 (bits printed "8~16") |
+|  | 12000XP HMI | `Parallel Num:` Data › Parallel | plain count |
+|  | 12000XP manual p.51 | `Parallel Num` | number of inverters in parallel |
+|  | 18kPV LCD | `Pnum :` home page parallel box (p8) | 2-digit count |
+|  | 18kPV manual p.30 | `Pnum` | 01-10, number of parallel units |
+|  | 6000XP LCD | home, area 1 info page | trailing count in `1P-HP2 3` |
+|  | 6000XP manual p.27 | `1P-S:P1: "X"` | X = inverters in parallel |
+|  | Lux LXP-LB-US 12K manual PDF page 31 (18kPV); Lux SNA-US 12K manual PDF page 34 (12000XP) | `Pnum`; `Parallel` page | number of parallel units |
+|  | Monitor Center Overview | — | silent (it covers the HR 112 `Set System Type` setting, not this status) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 113 b0-1 MasterOrSlave | Parallel role status. 18kPV: 1 master / 2 slave from the configured role. 12000XP and 6000XP: a master reports its HR 112 system type (0, 1 or 3) and any other role reports 2, so decode 2 as "not master". What a standalone unit's peer sends is not traced. | — (silent) |
+| IR 113 b2-3 SingleOrThreePhase | The leg this unit is assigned to in a parallel system: 1 = U (R), 2 = V (S), 3 = W (T). Despite the name it isn't single-vs-three-phase. | — (silent) |
+| IR 113 b8-15 ParallelNum | Number of inverters in the parallel system, a plain count in the high byte (bits 8-15). The 18kPV manual allows 1-10 units, the 6000XP up to 16. | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

@@ -52,6 +52,27 @@ Write acceptance and bounds are not black-box tested.
 | HR 174 | SOCCurve_SOC2 | SOC curve SOC 2 | % | 1 | 0 | no | n/a (reads constant 0 on ceaa-07xx) | no | n/a (not served: reads constant 0, writes refused) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 | HR 175 | SOCCurve_InnerResistance | battery inner resistance | mΩ | 1 | 0 | no | n/a (reads constant 0 on ceaa-07xx) | no | n/a (not served: reads constant 0, writes refused) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 170 (unnamed) | Modbus PDF p.25 | — (row number only) | no name, unit or meaning |
+|  | others | — | silent (no screen on any model; no manual, Lux or Monitor Center entry) |
+| HR 171 SOCCurve_BatVolt1 | Modbus PDF p.25 | `SOCCurve_BatVolt1` | first voltage point of a voltage-to-SOC curve; 0.1 V, 40.0-60.0 V |
+| HR 172 SOCCurve_BatVolt2 | Modbus PDF p.25 | `SOCCurve_BatVolt 2` | second voltage point; 0.1 V, 40.0-60.0 V |
+| HR 173 SOCCurve_SOC1 | Modbus PDF p.25 | `SOCCurve_SOC1` | SOC paired with voltage point 1; %, 0-100 |
+| HR 174 SOCCurve_SOC2 | Modbus PDF p.25 | `SOCCurve_SOC2` | SOC paired with voltage point 2; %, 0-100 |
+| HR 175 SOCCurve_InnerResistance | Modbus PDF p.25 | `SOCCurve_InnerResistance` | battery internal resistance for the curve; mΩ, 0-100 |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 170 (unnamed) | Service-only relay-override command word (our name, e.g. `RelayOverrideCmd`), served raw. On the 12000XP its bits drive relays directly (bit 0 PB3, bit 1 PA12, bit 4 PB2+PC6) only while the manual/AutoTest flag is set; the 18kPV and 6000XP serve and accept a word, but what it drives there is not traced. Not a user setting. | — (silent) |
+| HR 171 SOCCurve_BatVolt1 | not served on any model; Modbus PDF meaning: voltage of the first point on a voltage-to-SOC estimation curve. | — (silent) |
+| HR 172 SOCCurve_BatVolt2 | not served on any model; Modbus PDF meaning: voltage of the second curve point. | — (silent) |
+| HR 173 SOCCurve_SOC1 | not served on any model; Modbus PDF meaning: SOC at the first curve point. | — (silent) |
+| HR 174 SOCCurve_SOC2 | not served on any model; Modbus PDF meaning: SOC at the second curve point. | — (silent) |
+| HR 175 SOCCurve_InnerResistance | not served on any model; Modbus PDF meaning: battery internal resistance used with the curve, mΩ. | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

@@ -24,6 +24,17 @@ above 6553.5 A-equivalent would wrap (not a practical concern).
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | IR 18 | IinvRMS | Inverter current RMS | A | 0.01 | 2 (effective resolution 0.1 A) | no | medium (firmware trace + Modbus PDF p.8 only: no HMI row, 12000XP manual silent) | no | low (Modbus PDF only: served from u16 `0x200099f6`, no LCD VP reads it; 18kPV manual silent) | no | medium (ARM-parity rule A, kind 1: both `0x49` tag parsers store it from tag 2 `+0x21` (BE16) and both getters apply the same transform (`tools/tag49_map.py`); the 12000XP's rating carried over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results))); was: low (Modbus PDF only: served from u16 `0x20006a9c` (probe `0x1234` → `0xb608`); 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 18 IinvRMS | Modbus PDF p.8 | `IinvRMS` | inverter current RMS, 0.01 A |
+|  | others | — | silent (no HMI/LCD field on any model; no EG4 or Lux manual entry; no Monitor Center item) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 18 IinvRMS | Inverter output current, RMS, in 0.01 A per count. The 12000XP serves a 0.1 A word from the safety CPU's bank × 10, so the last digit is always 0 (0.1 A resolution); the 6000XP does the same. The 18kPV serves it from RAM whose source isn't traced. Which point of the circuit it measures isn't traced beyond the name. | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

@@ -35,6 +35,20 @@ See [`docs/31`](../../31-factory-quirks.md) "OSS behaviour decisions".
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | HR 15 | Com Addr | Modbus slave address | — | 1 | 0 | no | medium (firmware trace + black-box + Modbus PDF; no HMI field, 12000XP manual silent) | yes | very high (LCD Advanced › `MODBUS addr`, editable u8 + 18kPV manual p.50 Advanced figure `MODBUS addr` + Modbus PDF `Com Addr`; writes 0-150) | no | medium (firmware bounds + Modbus PDF: writes accept 0-150, a slave-address window (`tools/write6k.py`); served from byte `0x200063ac` raw; 6000XP manual silent) | HMI trace | — | — | — |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 15 Com Addr | Modbus PDF p.14 | `Com Addr` | communication address (glossed "mailing address"), 0-150 |
+|  | 18kPV LCD | `MODBUS addr` Advanced (p19, p54; shown on p27, p46, p55) | editable whole number |
+|  | 18kPV manual p.50 (Advanced figure); LCD Menu Map p.19 | `MODBUS addr`; `MODBUS Addr.` | the address of the Modbus link |
+|  | 18kPV manual v2.4.2 p.46 (Installer Settings, a Monitor Center chapter) | `MODBUS Addr` | the RS-485 address; each inverter sharing a bus needs its own; 0-150 |
+|  | others | — | silent (no 12000XP or 6000XP screen or manual entry; the DIP-switch address in the manuals is the parallel address) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 15 Com Addr | The inverter's own Modbus (RS-485 / dongle) slave address; it answers on this address after a write. Writes take 0-150 (151+ refused); the 12000XP stores one byte, default 1, and turns a stored 0 (or 0xFF) into 1 at boot. | adds: the default and the 0 → 1 boot rule |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

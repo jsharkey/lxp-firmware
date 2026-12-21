@@ -26,6 +26,25 @@ PV inputs are wired. **Open:** its exact offset in the DSP config block.
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | HR 20 | PVInputModel | PV input mode (0 DC source input, 3 both MPPTs on one string, 4 two independent strings) | enum | 1 | 0 | yes | high (HMI `PV Input Mode:` 0/3/4 + 12000XP manual p.53 three options; name also Modbus PDF, but its value-0 meaning differs, so no boost) | no | medium (values 0-7 **medium**: LCD option icons 50-57 = the Modbus PDF's "For 12KHybrid" list, but the 18kPV manual figure shows the drop-down closed and the text lists no options; name alone very high: LCD Advanced › `PV input` + 18kPV manual p.50 Advanced figure + Modbus PDF; writes 0-7) | yes | very high (LCD trace: setting 02, PV area: value 0 shows `dc`, 3 shows `P`, 4 shows `S` (1, 2, 5, 6 show nothing); 0/3/4 are the Modbus PDF's DC source / one string on both MPPTs / two independent strings, and S/P are the manual's (its default S = 4, which the [factory restore](provenance.md#6000xp-factory-restore-defaults) trace confirms: `All to Default` writes 4; the blank-store code default is 0 = `dc`); value 0 `dc` also in Lux SNA-US 6000 manual p.27 setting 2 (`dc`: DC source input), which the EG4 manual omits, so every offered value has LCD + manual + Modbus PDF; 6000XP manual p.40 setting 2 `PV Input Mode`: S (two independent strings) / P (one string for both MPPTs), default S; the code values are not given; served from byte `0x200063c4` raw; `tools/seg6k.py`; writes (`tools/write6k.py`) accept 0-4: the LCD's `dc`/`P`/`S` (0, 3, 4) and 1-2, which it shows as blank) | HMI trace | — | — | — |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 20 PVInputModel | Modbus PDF p.14 | `PVInputModel` | 0 no PV, 1 PV1, 2 PV2, 3 two parallel PV, 4 two separate PV; a separate 0-7 list "for 12KHybrid" |
+|  | 12000XP HMI | `PV Input Mode:` Settings › Common p1/2 | 0 `DC source input`, 3 `Same for 2 MPPTs`, 4 `PV1,PV2,independent`; 1-2 `NULL` |
+|  | 12000XP manual p.37, p.53 (Fig 14.17) | `PV Input Mode` | `DC source input` \| `Two MPPT connect to same string` \| `Two MPPT connect to different strings` (default); DC source caps the MPPT at 120 V at startup |
+|  | 18kPV LCD | `PV input` Advanced (p19, p54) | 0 `No PV panel`, 1-3 one input only, 4-6 two independent inputs, 7 `PV1,PV2,PV3 independent` |
+|  | 18kPV manual p.50 (Advanced figure); LCD Menu Map p.19 | `PV input`; `PV Input` | how many PV strings feed the inverter and how; no options listed |
+|  | 6000XP LCD | setting 02, PV area | 0 `dc`, 3 `P`, 4 `S` |
+|  | 6000XP manual p.40 setting 2 | `PV Input Mode` | S two independent strings (default), P one string for both MPPTs |
+|  | Lux SNA-US 12K manual p.32 (12000XP); Lux SNA-US 6000 manual p.27 (6000XP) | Common page; `PV input mode` | DC source, PV1/PV2 independent, PV1/PV2 parallel; the 6000 manual adds `dc` |
+|  | Monitor Center Overview p.19, p.30; 12000XP manual §16.1 p.66; 18kPV manual v2.4.2 p.46 | `PV Input Mode` | how the solar modules are connected |
+|  | 6000XP manual v1.6.3 p.27 (Installer Settings, a Monitor Center chapter) | `PV Input Mode` | 0 DC source mode, 3 both MPPTs on the same string, 4 MPPTs on different strings |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 20 PVInputModel | How the PV inputs are wired, sent to the DSP. 12000XP and 6000XP: 0 DC source input, 3 both MPPTs on one string, 4 two independent strings (the manuals' default); 1-2 have no label (12000XP resets them to 4 at boot). 18kPV: the three-input 0-7 list (0 no PV … 7 all three independent). | adds: the per-model value tables. The 6000XP v1.6.3 code list agrees with the LCD trace |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

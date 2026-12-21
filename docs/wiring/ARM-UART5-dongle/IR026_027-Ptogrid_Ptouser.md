@@ -25,6 +25,36 @@ ARM-side and surfaced separately (IR 126 bit 8) — it is **not** pushed to the 
 | IR 26 | Ptogrid | Export power to grid (HMI `Pexport`) | W | 1 | 0 | yes | very high (HMI `Pexport` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (name: LCD `Pexport` + 18kPV manual p.47 home-screen grid export power + Modbus PDF; unit: LCD Data `W` 0 dp + the panel photo's home grid power `10527W` + 18kPV manual p.30 home figure `2W` + Modbus PDF 1 W; resolved by a photo of a physical unit, see 18kPV) | yes | high (LCD trace: area 8 (grid/generator) page 7 of 9; seeding `0x20006b6c` with 456/5678/87654 shows 0.04/0.56/8.76 (= register × 0.001); IR 27 feeds the same page; each lights its own flow icon; 6000XP manual p.38 LCD area 8 (grid/generator cycle) `Grid Power`, one reading for both directions; served from u32 `0x20006b6c` ÷ 10; `tools/seg6k.py`) | HMI trace | yes (area 6, W with outbound arrows) | yes (grid W, VP `503A`) | yes (area 8 (grid/generator), page 7; LCD traced) |
 | IR 27 | Ptouser | Import power from grid (HMI `Pimport`) | W | 1 | 0 | yes | very high (HMI `Pimport` 1 W + 12000XP manual p.50 + Modbus PDF p.8) | yes | very high (name: LCD `Pimport` + 18kPV manual p.47 home-screen grid import power + Modbus PDF; unit: LCD Data `W` 0 dp + the panel photo's home grid power `10527W` + 18kPV manual p.30 home figure `2W` + Modbus PDF 1 W; resolved by a photo of a physical unit, see 18kPV) | yes | high (LCD trace: area 8 (grid/generator) page 7 of 9; seeding `0x20006b68` with 456/5678/87654 shows 0.04/0.56/8.76 (= register × 0.001); IR 26 feeds the same page; each lights its own flow icon; 6000XP manual p.38 LCD area 8 (grid/generator cycle) `Grid Power` (one value; taken as import, the 6000XP is off-grid/non-export); served from u32 `0x20006b68` ÷ 10; `tools/seg6k.py`) | HMI trace | yes (area 6, W with inbound arrows) | yes (grid W, VP `503A`) | yes (area 8 (grid/generator), page 7; LCD traced) |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 26 Ptogrid | Modbus PDF p.8 | `Ptogrid` | export power to the grid, 1 W |
+|  | 12000XP HMI | `Pexport:` Data › Grid p1; overview area 6 power with arrows toward the pylon (only when import is 0) | 0.1 W, 1 dp on the Data tab; whole W on the overview |
+|  | 12000XP manual p.50, p.44 | `Pexport` (Grid tab); area 6 | power from the inverter to the grid; should read 0 on this off-grid inverter |
+|  | Lux SNA-US 12K manual p.29 | `Grid (1)` (Data page) | the page carries the power the inverter sends to the grid |
+|  | 18kPV LCD | `Pexport` Data › Grid (p14); home (p8) grid power | whole W |
+|  | 18kPV manual p.47, p.30; LCD Menu Map p.14 | home page grid import/export power; home figure `2W` beside the pylon; `Pexport` (glossary) | power exported to the grid, in W |
+|  | 6000XP LCD | area 8 (grid/generator), page 7 (no label), with its own flow icon | kW, 2 dp |
+|  | 6000XP manual p.38 | `Grid Power` (area 8 cycle) | one grid power reading; direction not stated |
+|  | Monitor Center Overview p.12, p.14, p.10 | `pToGrid(W)` (Chart › AC Side); `PtoGrid/PtoUser` (Data History); `Grid` (Input & Output Power chart, C) | the power being exported to the grid; the history pair is for checking that the CT is wired right |
+|  | Monitor Center chapters: 18kPV manual v2.4.2 p.59, p.61; 6000XP manual v1.1.7 p.29 | `pToGrid` / `pToGrid (W)`; `PtoGrid/PtoUser` | power fed into the grid |
+| IR 27 Ptouser | Modbus PDF p.8 | `Ptouser` | import power from the grid, 1 W |
+|  | 12000XP HMI | `Pimport:` Data › Grid p1; overview area 6 power with arrows toward the inverter (shown whenever non-zero) | as IR 26 |
+|  | 12000XP manual p.50, p.44 | `Pimport` (Grid tab); area 6 | power from the grid into the inverter |
+|  | Lux SNA-US 12K manual p.29 | `Grid (1)` (Data page) | the page carries the power the grid sends to the inverter |
+|  | 18kPV LCD | `Pimport` Data › Grid (p14); home (p8) grid power | whole W |
+|  | 18kPV manual p.47, p.30; LCD Menu Map p.14 | home page grid import/export power; home figure; `Pimport` (glossary) | power imported from the grid, in W |
+|  | 6000XP LCD | area 8 (grid/generator), page 7, with its own flow icon | kW, 2 dp |
+|  | 6000XP manual p.38 | `Grid Power` (area 8 cycle) | as IR 26 |
+|  | Monitor Center Overview p.12, p.14, p.10 | `pFromGrid(W)` (Chart › AC Side); `PtoGrid/PtoUser` (Data History); `Grid` (Input & Output Power chart, C) | the power being drawn from the grid |
+|  | Monitor Center chapters: 18kPV manual v2.4.2 p.61; 6000XP manual v1.1.7 p.29 (v1.6.3 p.37) | `PtoGrid/PtoUser`; `pFromGrid (W)` | power fed from the grid to the inverter |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 26 Ptogrid | Power exported to the grid, 1 W per count, 0 dp, unsigned (internal 0.1 W ÷ 10, truncated). On the 12000XP it stayed 0 in every emulated case: export lowers the load figure (IR 170) instead (not checked on hardware). Import and export never show together. | adds: the 1 W scale and the 12000XP's always-0 export |
+| IR 27 Ptouser | Power imported from the grid, 1 W per count, 0 dp, unsigned; on the 12000XP the positive half of one signed grid-power word. With a generator on the AC input (IR 77 bit 0 = 1) the 12000XP reports generator draw here too. | adds: the 1 W scale, and that the 12000XP reports generator draw here too |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

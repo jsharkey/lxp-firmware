@@ -35,6 +35,20 @@ Not served on the 12000XP: **reads constant 65 on ceaa-07xx** (not a voltage) an
 is not writable. A downstream map should mark it unsupported / read-only-ignored
 for this model.
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 22 StartPVVolt | Modbus PDF p.15 | `StartPVVolt` | PV voltage at which the inverter starts working, 0.1 V, 900-5000 |
+|  | 12000XP manual p.4 | — (spec table) | a fixed minimum startup voltage of 100 VDC; a product spec, not a setting |
+|  | 18kPV LCD | `Vpv start (V)` Advanced (p19, p54; shown on p27, p46, p55) | editable, one decimal |
+|  | 18kPV manual p.50 (Advanced figure); LCD Menu Map p.19 | `Vpv start (V)`; `Vpv Start (V)` | the lowest PV voltage the inverter accepts |
+|  | Monitor Center Overview p.19, p.30 | `Start PV Volt (V)` | the PV voltage at which the MPPT starts using solar for loads and charging |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 22 StartPVVolt | PV start voltage, in 0.1 V. Served on the 18kPV only: writes take 1400-4500 (140.0-450.0 V), narrower than the Modbus PDF's 900-5000. The 12000XP and 6000XP serve a constant 65 here and the 12000XP refuses writes, so the setting isn't reachable through this register on those models. | adds: the 18kPV range; narrows: on the 12000XP and 6000XP this register doesn't hold it |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

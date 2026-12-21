@@ -76,6 +76,33 @@ registers.
 | HR 164 | BatLowSOC | Battery low-warning SOC | % | 1 | 0 | yes | very high (HMI `Battery Warning SOC` + 12000XP manual p.70 + Modbus PDF; range: conflict, HMI max 100 vs manual 90) | no | n/a (not served: reads constant 0, writes refused) | yes | very high (LCD trace: setting 34 `batLow` (not in the v1.7.3 manual's list) with discharge control by SOC, area 3 (battery): seeding byte `0x20006432` with 37/86 shows 37/86 %; 6000XP manual p.2 spec table: low-DC warning SOC 20 %, configurable (= emulated code default 20); Modbus PDF agrees; served from byte `0x20006432` raw; `tools/seg6k.py`; writes (`tools/write6k.py`) accept HR 125 up to 100 %; Lux SNA-US 6000 manual p.23 web `Battery Warning SOC(%)` [0,90]: its top differs from the writes' 100 %, noted) | HMI trace | — | — | — |
 | HR 165 | BatLowBackSOC | Battery low-warning recovery SOC | % | 1 | 0 | no | n/a (not served: reads constant 0 on ceaa-07xx) | no | n/a (not served: reads constant 0, writes refused) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 162 BatLowVoltage | Modbus PDF p.24 | `BatLowVoltage` | battery under-voltage alarm point, used when discharge control is by voltage or both; 0.1 V, 40.0-50.0 V |
+|  | 12000XP HMI | `Battery Warning Volt:` Settings › DisCharge p1/3 row 3 (Use Vol) | editable, 0.1 V |
+|  | 12000XP manual p.58 (Fig 14.26) | `Battery Warning Volt` | LCD shows a low-battery warning at this voltage; 44.0 V in the figure |
+|  | 6000XP LCD | setting 34 (area 3, voltage control) | editable, 0.1 V |
+|  | 6000XP manual p.1 (spec table) | `LOW DC WARNING VOLTAGE (LEAD-ACID)` | lead-acid low-DC warning voltage, configurable |
+|  | Lux SNA-US 6000 manual p.23 | `Battery Warning Voltage(V)` | web setting, range 40-56 V |
+|  | Monitor Center: 12000XP manual §16.4 p.70; 6000XP manual v1.1.7 p.23, v1.6.3 p.30 | `Battery Warning Voltage(V)` | the inverter raises a low-battery warning when the voltage falls to this value; 40-56 V (12000XP), 40-50 V (6000XP v1.1.7) |
+| HR 163 BatLowBackVoltage | Modbus PDF p.24 | `BatLowBackVoltage` | recovery point for the under-voltage alarm; 0.1 V, 42.0-52.0 V |
+| HR 164 BatLowSOC | Modbus PDF p.24 | `BatLowSOC` | battery under-voltage alarm point, used when discharge control is by SOC or both; %, 0-90 |
+|  | 12000XP HMI | `Battery Warning SOC :` Settings › DisCharge p1/3 row 3 (Use SOC) | editable, integer % |
+|  | 6000XP LCD | setting 34 `batLow` (area 3, SOC control) | editable, integer % |
+|  | 6000XP manual p.2 (spec table) | `LOW DC WARNING SOC` | low-DC warning SOC, 20 %, configurable |
+|  | Lux SNA-US 6000 manual p.23 | `Battery Warning SOC(%)` | web setting, range 0-90 % |
+|  | Monitor Center: 12000XP manual §16.4 p.70; 6000XP manual v1.1.7 p.23, v1.6.3 p.30 | `Battery Warning SOC(%)` | the inverter raises a low-battery warning when SOC falls to this value; 0-90 % |
+| HR 165 BatLowBackSOC | Modbus PDF p.24 | `BatLowBackSOC` | recovery point for the SOC alarm; %, 20-100 |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 162 BatLowVoltage | Low-battery **warning** voltage (not the discharge cut-off, which is HR 100), 0.1 V, used when discharge control (HR 120 bits 4-5) is by voltage. Writes accept `max(40.0 V, HR 100)` to 56.0 V on the 12000XP and 6000XP (default 44.0 V); not served on the 18kPV. The alarm path that consumes it is not traced. | adds: the dynamic lower bound (HR 100) and that the 18kPV doesn't serve it; the warning action itself is not traced |
+| HR 163 BatLowBackVoltage | not served on any model; Modbus PDF meaning: voltage at which the under-voltage alarm clears. | — (silent) |
+| HR 164 BatLowSOC | Low-battery **warning** SOC (not the cut-off, which is HR 125), integer %, used when discharge control is by SOC. Writes accept `HR 125` to 100 % on the 12000XP and 6000XP (default 20 %), wider than the manuals' 0-90 %; not served on the 18kPV. The alarm path is not traced. | adds: the dynamic lower bound (HR 125) and the 100 % top the firmware accepts; the warning action itself is not traced |
+| HR 165 BatLowBackSOC | not served on any model; Modbus PDF meaning: SOC at which the SOC alarm clears. | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

@@ -141,6 +141,68 @@ region when `end_v > start_v + 30`.
 | HR 197 | GenChgEndSOC | generator charge end battery SOC | % | 1 | 0 | yes | very high (HMI `Gen Charge End Bat SOC` + 12000XP manual p.57 + Modbus PDF) | yes | very high (LCD `Charge end SOC(%)` + 18kPV manual p.49 figure and text + Modbus PDF; writes 11-100) | yes | very high (LCD trace: setting 25 (with generator charge by SOC, the second value in area 3 (battery): seeding byte `0x2000645d` with 1/2/37/86 shows 1/2/37/86); 6000XP manual p.47 setting 25 generator charge end SOC 20-100 %; served from byte `0x2000645d` raw; Modbus PDF agrees; `tools/seg6k.py`; writes (`tools/write6k.py`) accept 20-100 %, the manual's range) | HMI trace | — | — | — |
 | HR 198 | MaxGenChgBatCurr | generator charge battery current | A | 1 | 0 | yes | very high (HMI `Gen Charge Bat Current` 1 A + 12000XP manual p.57 + Modbus PDF; range: Modbus PDF 60 A vs HMI + manual 250 A) | yes | very high (LCD generator page `Charge current limit(A)` 1 A + 18kPV manual p.49 figure and text + Modbus PDF; writes 0-4000) | yes | very high (LCD trace: setting 06 (third view `Igc nnA` (digits `19c`): seeding u16 `0x2000645e` with 456/5678/271 shows 45/567/27 A (= register × 1)); 6000XP manual p.41 setting 6 `Ic` generator charge current 0-110 A, default 30 A (= emulated code default 30); served from u16 `0x2000645e` ÷ 10; Modbus PDF agrees; `tools/seg6k.py`; writes (`tools/write6k.py`) accept 1-110 A (0 is refused), the manual's top; the older manual's web setting `Generator Charge Battery Current(A)` (v1.6.3 p.30, also v1.1.7-v1.6.0) gives 0-60 A) | HMI trace | — | — | — |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 194 GenChgStartVolt | Modbus PDF p.26 | `GenChgStartVolt` | battery voltage that starts generator charging, used when generator charge is by voltage; 0.1 V, 38.4-52.0 V |
+|  | 12000XP HMI | `Gen Charge Start Bat Volt:` Settings › Charge p3/4 (Use Vol) | editable, 0.1 V |
+|  | 12000XP manual p.57 (Fig 14.24) | `Gen Charge Start Bat Volt` | 46.4 V in the figure |
+|  | 18kPV LCD | `Charge start Volt(V)` generator page (p50; shown p51) | editable, 0.1 V |
+|  | 18kPV manual p.49 (also p.28); LCD Menu Map p.10, p.17 | `Charge start Volt(V)`; `Charge Start Volt(V)/SOC(%)` | the generator starts charging when the battery falls below it |
+|  | 6000XP LCD | setting 25, first value (voltage mode) | 0.1 V |
+|  | 6000XP manual p.47 | setting 25 | generator charge start voltage, 38.4-52 V |
+|  | Lux SNA-US 6000 manual p.14 | `Charge Start Volt(V)` | web setting |
+|  | Monitor Center Overview p.24, p.38, p.39; 18kPV manual v2.4.2 p.45, p.51 | `Charge Starts Volt(V)/SOC(%)` / `Charge Start Volt(V)` | with generator auto-start, the dry contact starts the generator below this voltage (after a 2-minute warm-up) |
+|  | Monitor Center: 12000XP manual §16.3 p.69; 6000XP manual v1.1.7 p.19, p.23, v1.6.3 p.25, p.30 | `Generator Charge Start Battery Voltage(V)` | starts the generator (via dry contacts) below this voltage; 38.4-57 V |
+| HR 195 GenChgEndVolt | Modbus PDF p.26 | `GenChgEndVolt` | battery voltage that ends generator charging; 0.1 V, 48.0-59.0 V |
+|  | 12000XP HMI | `Gen Charge End Bat Volt:` Settings › Charge p3/4 (Use Vol) | editable, 0.1 V |
+|  | 12000XP manual p.57 (Fig 14.24) | `Gen Charge End Bat Volt` | figure value garbled |
+|  | 18kPV LCD | `Charge end Volt(V)` generator page (p50) | editable, 0.1 V |
+|  | 18kPV manual p.49 (also p.28); LCD Menu Map p.10, p.17 | `Charge end Volt(V)`; `Charge End Volt(V)/SOC(%)` | generator charging stops once the battery reaches it |
+|  | 6000XP LCD | setting 25, second value (voltage mode) | 0.1 V |
+|  | 6000XP manual p.47 | setting 25 | generator charge end voltage, 48-59 V |
+|  | Lux SNA-US 6000 manual p.14 | `Charge End Volt(V)` | web setting |
+|  | Monitor Center Overview p.24, p.38, p.39; 18kPV manual v2.4.2 p.45, p.51 | `Charge End Volt(V)/SOC(%)` / `Charge End Volt(V)` | with auto-start, the dry contact stops the generator above this voltage, after a cool-down |
+|  | Monitor Center: 12000XP manual §16.3 p.69; 6000XP manual v1.1.7 p.19, p.23, v1.6.3 p.25, p.30 | `Generator Charge End Battery Voltage(V)` | stops the generator above this voltage; 48-59 V |
+| HR 196 GenChgStartSOC | Modbus PDF p.26 | `GenChgStartSOC` | SOC that starts generator charging, used when generator charge is by SOC; %, 0-90 |
+|  | 12000XP HMI | `Gen Charge Start Bat SOC :` Settings › Charge p3/4 (Use SOC) | editable, integer % |
+|  | 12000XP manual p.57 (Fig 14.24) | `Gen Charge Start Bat SOC` | 20 % in the figure |
+|  | 18kPV LCD | `Charge start SOC(%)` generator page (p50) | editable, integer % |
+|  | 18kPV manual p.49 (also p.28); LCD Menu Map p.10, p.17 | `Charge start SOC(%)`; `Charge Start Volt(V)/SOC(%)` | the generator starts charging below it |
+|  | 6000XP LCD | setting 25, first value (SOC mode) | integer % |
+|  | 6000XP manual p.47 | setting 25 | generator charge start SOC, 1-90 % |
+|  | Lux SNA-US 6000 manual p.14 | `Charge Start SOC(%)` | web setting |
+|  | Monitor Center Overview p.24, p.38, p.39; 18kPV manual v2.4.2 p.45, p.51 | `Charge Starts Volt(V)/SOC(%)` / `Charge Start SOC(%)` | with auto-start, the dry contact starts the generator below this SOC |
+|  | Monitor Center: 12000XP manual §16.3 p.69; 6000XP manual v1.1.7 p.19, p.23, v1.6.3 p.25, p.30 | `Generator Charge Start Battery SOC(%)` | starts the generator below this SOC; 0-90 % |
+| HR 197 GenChgEndSOC | Modbus PDF p.26 | `GenChgEndSOC` | SOC that ends generator charging; %, 20-100 |
+|  | 12000XP HMI | `Gen Charge End Bat SOC :` Settings › Charge p3/4 (Use SOC) | editable, integer % |
+|  | 12000XP manual p.57 (Fig 14.24) | `Gen Charge End Bat SOC` | 100 % in the figure |
+|  | 18kPV LCD | `Charge end SOC(%)` generator page (p50) | editable, integer % |
+|  | 18kPV manual p.49 (also p.28); LCD Menu Map p.10, p.17 | `Charge end SOC(%)`; `Charge End Volt(V)/SOC(%)` | generator charging stops at it |
+|  | 6000XP LCD | setting 25, second value (SOC mode) | integer % |
+|  | 6000XP manual p.47 | setting 25 | generator charge end SOC, 20-100 % |
+|  | Lux SNA-US 6000 manual p.14 | `Charge End SOC(%)` | web setting |
+|  | Monitor Center Overview p.24, p.38, p.39; 18kPV manual v2.4.2 p.45, p.51 | `Charge End Volt(V)/SOC(%)` / `Charge End SOC(%)` | with auto-start, the dry contact stops the generator above this SOC, after a cool-down |
+|  | Monitor Center: 12000XP manual §16.3 p.69; 6000XP manual v1.1.7 p.19, p.23, v1.6.3 p.25, p.30 | `Generator Charge End Battery SOC(%)` | stops the generator above this SOC; 20-100 % |
+| HR 198 MaxGenChgBatCurr | Modbus PDF p.26 | `MaxGenChgBatCurr` | charge current from the generator, A, 0-60 |
+|  | 12000XP HMI | `Gen Charge Bat Current:` Settings › Charge p3/4 | editable, whole amps |
+|  | 12000XP manual p.57 (Fig 14.24) | `Gen Charge Bat Current` | 30 A in the figure; 0-250 A |
+|  | 18kPV LCD | `Charge current limit(A)` generator page (p50) | editable, whole amps |
+|  | 18kPV manual p.49 | `Charge current limit(A)` | maximum generator charge current |
+|  | 6000XP LCD | setting 06, third view `Igc nnA` | whole amps |
+|  | 6000XP manual p.41 | setting 6 `Ic` | generator charge current 0-110 A, default 30 A |
+|  | Monitor Center Overview p.24, p.38, p.39; 18kPV manual v2.4.2 p.45, p.51 | `Batt Charge Current Limitation(Adc)` / `Batt Charge Current Limit(Adc)` | limit on battery charge current from the generator |
+|  | Monitor Center: 12000XP manual §16.3 p.69; 6000XP manual v1.1.7 p.19, p.23, v1.6.3 p.25, p.30 | `Generator Charge Battery Current(A)` | generator charging current; 0-250 A (12000XP), 0-60 A (6000XP) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 194 GenChgStartVolt | Generator-charge start voltage, 0.1 V, used when generator charge is by voltage (HR 120 bit 7 = 0): the ARM gate starts generator charging when the battery drops below it. 12000XP Modbus writes 38.4-51.9 V (HMI to 57.0 V); 18kPV 40.0-54.0 V; 6000XP 38.4 V up to HR 195. Defaults 46.4 V (12000XP, 6000XP), 40.0 V (18kPV). Whether this drives the dry-contact generator start (and the warm-up) is not traced. | adds: the per-model range and the HR 120 bit 7 selector; the dry-contact start and warm-up are not traced |
+| HR 195 GenChgEndVolt | Generator-charge end voltage, 0.1 V: charging stops once the battery is at or above it **and** the DSP confirms (two status bits), so it can run past it. 12000XP and 6000XP 48.0-59.0 V; 18kPV 42.0-59.0 V. Defaults 48.0 V (12000XP, 6000XP), 56.0 V (18kPV). The dry-contact stop and cool-down are not traced. | adds: the DSP-confirmed stop and the per-model range; the dry-contact stop and cool-down are not traced |
+| HR 196 GenChgStartSOC | Generator-charge start SOC, integer %, used when generator charge is by SOC (HR 120 bit 7 = 1): charging starts when SOC drops below it. Must stay below HR 197; 12000XP writes 1-90 (0 refused); 18kPV 0-99; 6000XP 1 % up to HR 197. Defaults 20 % (12000XP, 6000XP), 10 % (18kPV). | adds: the per-model range, the HR 197 ordering, and that a 0 write is refused on the 12000XP |
+| HR 197 GenChgEndSOC | Generator-charge end SOC, integer %: charging stops at or above it once the DSP confirms. 20-100 % (12000XP, 6000XP); 18kPV 11-100 above HR 196. Default 100 %. | adds: the DSP-confirmed stop and the per-model range |
+| HR 198 MaxGenChgBatCurr | Battery charge-current limit while charging from the generator, in whole amps (stored as 0.1 A on the 12000XP and 6000XP, served ÷ 10). Default 30 A (12000XP, 6000XP), 60 A (18kPV). Writes: 12000XP ≥ 1 A, HMI to its runtime limit (250 A seen); 6000XP 1-110 A; 18kPV 0-4000. Pushed to the DSP on the 12000XP. | adds: the per-model range (the Overview gives none; the 6000XP chapter's 0-60 A is narrower than its 110 A writes) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

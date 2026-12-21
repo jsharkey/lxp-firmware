@@ -42,6 +42,36 @@ offset `BANK+0x28` is also read for generator voltage (IR 121).
 | IR 13 | VacS | **Generator voltage** on 12000XP (Modbus PDF: S-phase mains voltage) | V | 0.1 | 1 | yes | high (name: HMI `Vgen` + 12000XP manual p.50 generator voltage agree; the Modbus PDF's S-phase meaning does not apply, resolved by the trace); very high (unit: HMI 0.1 V + 12000XP manual + Modbus PDF) | no | high (low byte, name: LCD Data › Other `NoDis/chgReason`, from the same byte `0x20009b27`, split into two decimal digits + 18kPV manual v2.4.2 p.76 Data › Other figure, same label and place; the Modbus PDF's VacS meaning doesn't apply on this image; raw reason codes, not decoded); the high byte (`0x20009b28`) reaches no LCD field. Was low | no | high (ARM-parity rule A, kind 1: both `0x49` tag parsers store it from tag 2 `+0x23` (BE16) and both getters apply the same transform (`tools/tag49_map.py`); the 12000XP's rating carried over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results))); was: medium (generator voltage, as on the 12000XP: served from u16 `0x20006aa0`, the same RAM as IR 121 (firmware trace), and 6000XP manual p.38 LCD area 8 cycles `Gen1/Gen2 Voltage`; the Modbus PDF's S-phase meaning does not apply; LCD trace: the area 8 Gen1/Gen2 V pages show IR 195/196, not this RAM, which no LCD page follows) | HMI trace | yes (area 6, V in the generator branch: the same RAM as IR 121) | no | no (LCD trace: the area 8 Gen1/Gen2 V pages show IR 195/196, not this RAM) |
 | IR 14 | VacT | T-phase mains voltage (Modbus PDF) — **status/flags word** on 12000XP | — | 1 | 0 | no | conflict (firmware uses it as a flags word; Modbus PDF says T-phase voltage; no HMI row, 12000XP manual silent) | yes | high (name: LCD `Grid OnOff Cnt`, a count + 18kPV manual v2.4.2 p.76 Data › Other figure, same label and place (also v2.1 p.81, v1.3.0 p.57); the Modbus PDF's VacT meaning doesn't apply on this image; raw count, no unit) | no | low (Modbus PDF only: served from u16 `0x20006b0e` + u16 `0x200072ce`; the 12000XP uses this slot as a flags word, the 18kPV as a grid on/off count; the 6000XP's use is not traced) | HMI trace | no | no | no |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 12 VacR | Modbus PDF p.8 | `VacR` | R-phase mains voltage, 0.1 V |
+|  | 12000XP HMI | `Vgrid:` Data › Grid p1; overview area 6 under the pylon (no label) | 0.1 V, 1 dp on both |
+|  | 12000XP manual p.50, p.44 | `Vgrid` (Grid tab); area 6 `Grid and Generator information` | grid voltage |
+|  | Lux SNA-US 12K manual p.29 | `Grid (1)` (Data page) | the page carries the grid voltage |
+|  | 18kPV LCD | `Vgrid` Data › Grid (p14); home (p8) beside the pylon | 0.1 V, 1 dp |
+|  | 18kPV manual p.30; LCD Menu Map p.14 | home figure `237.6V` beside the pylon; `Vgrid` (glossary) | the grid's L1-L2 voltage, RMS |
+|  | Monitor Center Overview p.12, p.14 | `Vacr(V)` (Chart › AC Side); `Vac/Fac` (Data History) | calls it the voltage of the AC output; the history pair is for judging the grid and the voltage/frequency window |
+|  | Monitor Center chapters: 18kPV manual v2.4.2 p.59, p.61; 6000XP manual v1.1.7 p.29, p.31 (v1.6.3 p.37, p.39) | `Vacr` / `Vacr (V)`; `Vac/Fac` | as the Overview; the 18kPV chapter reads the `r` as phase U |
+| IR 13 VacS | Modbus PDF p.8 | `VacS` | S-phase mains voltage, 0.1 V |
+|  | 12000XP HMI | `Vgen:` Data › Grid p1; overview area 6 voltage under the generator icon | 0.1 V, 1 dp |
+|  | 12000XP manual p.50 | `Vgen` (Grid tab) | generator voltage |
+|  | Lux SNA-US 12K manual p.29 | `Grid (1)` (Data page) | the page carries the generator voltage |
+|  | 18kPV LCD | `NoDis/chgReason` Data › Other (p16) | two digits from the low byte only |
+|  | 18kPV manual v2.4.2 p.76; LCD Menu Map p.15 | `NoDis/chgReason` (Data › Other figure); `NoDis/chgReason` (glossary) | manufacturer's debug data |
+|  | Monitor Center Overview p.12 | `GenVolt(V)` (Chart › Gen Side) | voltage of the generator on the inverter (12000XP and 6000XP meaning only; IR 121 carries the same value) |
+| IR 14 VacT | Modbus PDF p.8 | `VacT` | T-phase mains voltage, 0.1 V |
+|  | 18kPV LCD | `OCP/Grid OnOff Cnt` Data › Other (p16), second value | a raw count |
+|  | 18kPV manual v2.4.2 p.76; LCD Menu Map p.15 | `OCP/Grid OnOff Cnt` (Data › Other figure); `OCP/Grid OnOffCnt` (glossary) | count of on-grid / off-grid switches |
+|  | others | — | silent (no 12000XP or 6000XP screen; no 12000XP, 6000XP or Lux manual entry; no Monitor Center item) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 12 VacR | Grid voltage (L1-L2 on these split-phase units), 0.1 V per count, 1 dp. On the 12000XP it is the safety CPU's own grid sample; the 6000XP serves the same value (its LCD shows only the per-leg IR 193/194). | corrects: the glossaries call `Vacr` the voltage of the AC output; on these models it is the grid-port voltage (`Vgrid`), and the backup output is IR 20 |
+| IR 13 VacS | Not an S-phase voltage on these models. 12000XP and 6000XP: the generator-port voltage, 0.1 V, 1 dp (the same RAM as IR 121). 18kPV: a packed byte pair; the low byte is the no-discharge / no-charge reason shown as two digits on the LCD (codes not decoded), the high byte reaches no screen. | narrows: `GenVolt` is this register's meaning on the 12000XP and 6000XP only; which register the site reads (IR 13 or IR 121) isn't known |
+| IR 14 VacT | Not a T-phase voltage on these models. 12000XP: a status word with bit 10 = generator charging active (set by the ARM) and bit 11 a confirmation flag the generator-charge logic tests; the other bits aren't traced. 18kPV: a count of grid on/off switches, raw. 6000XP: served, not traced. | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

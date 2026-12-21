@@ -58,6 +58,29 @@ its §2 "parsed but not mapped" list predates this sweep and is stale for these 
 | IR 568-576 | — | UART4 meter raw values | — | — | — | no | low (firmware trace only; no document, no screen) | no | n/a (not served: exception) | no | low (Modbus PDF only: served from `0x20006fa0`…`0x20006fc0` (9 addresses) (all registers live); 6000XP manual silent) | firmware trace | no | no | no |
 | all other IR 521-598 | — | see table above | — | — | — | no | low (firmware trace only; no document, no screen) | no | n/a (not served: exception) | no | low (Modbus PDF only: served from `0x20006a8c`…`0x2000746a` (59 addresses) (57 of 67 registers live); 6000XP manual silent) | firmware trace | no | no | no |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 554 VbusN | 12000XP HMI | `VbusN:` Data › Other (row after `VbusP`) | 0.1 V reading |
+|  | 12000XP manual p.51 | `VbusN` (Other tab, Fig 14.13) | the negative BUS voltage |
+|  | 18kPV LCD Menu Map p.15 | `VbusP/VbusN` | positive / negative half of BUS1 (an 18kPV LCD row; the 18kPV doesn't serve IR 554) |
+|  | Lux SNA-US 12K manual p.30 (12000XP) | Other page text | negative BUS voltage, label not printed |
+|  | others | — | silent (not in the Modbus PDF; the Monitor Center Overview's Chart glossary p.12 lists `vBus1`, `vBus2` and `vBusP` but no negative-bus entry) |
+| IR 582 ExitReason1 | 12000XP HMI | `ExitReason1:` Data › Other | shown as 32-bit hex |
+|  | 12000XP manual p.51 | `ExitReason1` (Other tab) | engineering debug value, blank unless something is wrong |
+|  | 18kPV LCD Menu Map p.15 | `ExitReason1/2` | manufacturer debug data; says the monitoring software calls them `Vepss` / `Vepst` (an 18kPV LCD row; the 18kPV serves its exit reasons at IR 21/22) |
+|  | others | — | silent (not in the Modbus PDF; nothing in the Monitor Center Overview) |
+| IR 568-576 | others | — | silent (no document or screen names them) |
+| all other IR 521-598 | others | — | silent (no document or screen names them) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 554 VbusN | Negative-half DC bus voltage, 0.1 V raw (the HMI's `VbusN` row reads the same RAM). Served by the 12000XP and 6000XP only; the 18kPV refuses IR 500-4999. | — (silent) |
+| IR 582 ExitReason1 | Engineering exit-reason code, raw u16 with no unit; the HMI prints it as hex. Partner of ExitReason2 (IR 22). 12000XP and 6000XP only. What the codes mean is not traced. | — (silent) |
+| IR 568-576 | Raw 32-bit values from the UART4 meter response block (low word only), cleared with the AFCI block when the meter link drops. Which meter quantity each holds is not traced. | — (silent) |
+| all other IR 521-598 | Undocumented engineering/diagnostic raws (safety-CPU bank words and 32-bit powers ÷10, BMS bytes, ARM flag bytes); RAM source and transform are traced per register in the table above, meaning is not, except IR 583 (signed Smart Load port power, W) and IR 597 bit 2 (Smart Load port engaged). | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

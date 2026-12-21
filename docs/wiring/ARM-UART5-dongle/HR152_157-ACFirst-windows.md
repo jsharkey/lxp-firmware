@@ -44,6 +44,35 @@ This controls *when* AC-first applies. The Modbus PDF's separate *priority mode*
 | HR 157 lo | ACFirstEndHour2 | AC First P3 end hour | h | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | n/a (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | yes | very high (LCD trace: setting 15, `P3 hhmm` end time: with bytes `0x20006410`…`0x2000641b` seeded 1…12, the twelve views show P1 `0102`/`0304`, P2 `0506`/`0708`, P3 `0910`/`1112`, so byte `0x2000641a` (this register's low byte) is the hour; 6000XP manual p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3; Modbus PDF agrees; served from u16 `0x2000641a` raw; `tools/seg6k.py`; writes (`tools/write6k.py`): this byte accepts 0..23 with the rest of the word at its boot value) | HMI trace | — | — | — |
 | HR 157 hi | ACFirstEndMinute2 | AC First P3 end minute | min | 1 | 0 | yes | very high (HMI `AC First` P1-P3 + 12000XP manual p.54 + Modbus PDF) | no | n/a (not served on FAAB-1B: reads 0, writes ignored or refused; no LCD field; 18kPV manual silent) | yes | very high (LCD trace: setting 15, `P3 hhmm` end time: with bytes `0x20006410`…`0x2000641b` seeded 1…12, the twelve views show P1 `0102`/`0304`, P2 `0506`/`0708`, P3 `0910`/`1112`, so byte `0x2000641b` (this register's high byte) is the minute; 6000XP manual p.44 setting 15 `AC Input Load Timer`: grid supplies the load in start/end times 1-3; Modbus PDF agrees; served from u16 `0x2000641a` raw; `tools/seg6k.py`; writes (`tools/write6k.py`): this byte accepts 0..59 with the rest of the word at its boot value) | HMI trace | — | — | — |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 152-157 ACFirstStart/End{Hour,Minute}{,1,2} | Modbus PDF p.23-24 | `ACFirstStartHour` … `ACFirstEndMinute2` | AC load start/end time, hour 0-23 and minute 0-59, three windows |
+|  | 12000XP HMI | `AC First` page, Settings › Application p2/4: `P1 Start:` / `End:`, `P2`, `P3` | `HH:MM`, hour from the low byte |
+|  | 12000XP manual p.54 (Fig 14.20) | `AC First: Start 00:00 - End 00:00` | the time when only AC powers the loads and all PV charges the battery, 00:00-23:59 |
+|  | 12000XP manual p.67 (§16.2, Monitor Center chapter); p.72 | `AC first Start Time (1 – 3)`, `AC first End Time (1 – 3)`; working mode `AC First Mode` | start and end of the AC-only-to-loads period, three of them; the mode has grid power the loads before battery or PV |
+|  | 6000XP LCD | setting 15, `P1`-`P3` `hhmm` start/end | shows hour then minute |
+|  | 6000XP manual v1.7.3 p.44 | `AC Input Load Timer Settings` (setting 15) | start/end times 1-3 in which the grid supplies the load, default 00:00-00:00 |
+|  | 6000XP manual v1.6.3 p.24, p.28 (End User / Installer Settings, Monitor Center chapters) | `AC first Start Time 1, 2, 3` / `AC first End Time 1, 2, 3` (p.24); `AC first Start Time 1-3` / `AC first Stop Time 1-3` (p.28) | the periods in which the inverter passes grid power through to the loads |
+|  | Lux SNA-US 12K manual PDF page 27 (12000XP); Lux SNA-US 6000 manual PDF page 27 (6000XP) | `AC First` | in the set time AC carries the load first and solar charges the battery |
+|  | others | — | silent (18kPV LCD, 18kPV manuals, Lux 18kPV twin; the Monitor Center Overview has no AC First setting) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 152 lo ACFirstStartHour | Start hour (0-23) of AC-First window P1, the low byte of HR 152. Inside a window (start inclusive, end exclusive, wrapping past midnight) the grid takes the loads; on the 12000XP the ARM's window verdict is IR 126 bit 8. What the power stages then do is not traced here. Served on the 12000XP and 6000XP; not on the 18kPV (reads 0). | — (silent) |
+| HR 152 hi ACFirstStartMinute | Start minute (0-59) of window P1, the high byte of HR 152. Otherwise as HR 152 lo. | — (silent) |
+| HR 153 lo ACFirstEndHour | End hour (0-23) of window P1, low byte of HR 153. Otherwise as HR 152 lo. | — (silent) |
+| HR 153 hi ACFirstEndMinute | End minute (0-59) of window P1, high byte of HR 153. Otherwise as HR 152 lo. | — (silent) |
+| HR 154 lo ACFirstStartHour1 | Start hour of window P2, low byte of HR 154. Otherwise as HR 152 lo. | — (silent) |
+| HR 154 hi ACFirstStartMinute1 | Start minute of window P2, high byte of HR 154. Otherwise as HR 152 lo. | — (silent) |
+| HR 155 lo ACFirstEndHour1 | End hour of window P2, low byte of HR 155. Otherwise as HR 152 lo. | — (silent) |
+| HR 155 hi ACFirstEndMinute1 | End minute of window P2, high byte of HR 155. Otherwise as HR 152 lo. | — (silent) |
+| HR 156 lo ACFirstStartHour2 | Start hour of window P3, low byte of HR 156. Otherwise as HR 152 lo. | — (silent) |
+| HR 156 hi ACFirstStartMinute2 | Start minute of window P3, high byte of HR 156. Otherwise as HR 152 lo. | — (silent) |
+| HR 157 lo ACFirstEndHour2 | End hour of window P3, low byte of HR 157. Otherwise as HR 152 lo. | — (silent) |
+| HR 157 hi ACFirstEndMinute2 | End minute of window P3, high byte of HR 157. Otherwise as HR 152 lo. | — (silent) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

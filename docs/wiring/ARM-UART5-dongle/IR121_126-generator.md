@@ -68,6 +68,46 @@ is a parallel telemetry copy, not the word the IR 126 getter reads.)
 | IR 125 | Egen_all L | (Modbus PDF: total generator energy low) — ARM health word `d890` bits 0-15 | bitfield | — | — | no | conflict (meaning: health word) | no | high (Monitor Center Overview p.10 Energy Overview "AC couple/Generator" energy (Total); was medium: u32 `0x20008598`, the lifetime word of the same Pgen integrator; + Modbus PDF. VPs `5058`/`5059` not displayed. Was low) | no | low (Modbus PDF only: served from u32 `0x200071a8` low half; the 12000XP serves a health word here, the Modbus PDF says generator energy; the 6000XP's use is not traced) | firmware trace | no | no | no |
 | IR 126 | Egen_all H | (Modbus PDF: total generator energy high) — `d890` bits 16-31; bit 8 = AC-First window active | bitfield | — | — | no | conflict (meaning: health word; bit 8: medium, black-box + firmware) | no | high (Monitor Center Overview p.10 Energy Overview "AC couple/Generator" energy (Total); was medium: as IR 125) | no | low (Modbus PDF only: served from u32 `0x200071a8` high half; the 12000XP serves a health word here, the Modbus PDF says generator energy; the 6000XP's use is not traced) | firmware trace | no | no | no |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 121 GenVolt | Modbus PDF p.11 | `GenVolt` | generator voltage, 0.1 V |
+|  | 12000XP HMI | `Vgen:` Data › Grid p1; overview area 6 (generator branch) | 0.1 V, 1 dp |
+|  | 12000XP manual p.50 (Fig 14.9), p.44 | `Vgen` | generator voltage |
+|  | 18kPV LCD | `Vgen` Data › Grid (p14) | 0.1 V, 1 dp |
+|  | 18kPV manual v2.4.2 p.76 (Data › Grid figure); LCD Menu Map p.14 | `Vgen` | generator L1-L2 voltage, Vrms |
+|  | 6000XP manual p.38 (LCD area 8) | `Gen1 Voltage` / `Gen2 Voltage` | per-leg generator voltages in the grid/generator cycle (not this RAM on the LCD) |
+|  | Lux SNA-US 12K manual PDF page 33 (12000XP) | Grid (1) page | lists generator voltage |
+|  | Monitor Center Overview p.12 (Data › Chart, Gen Side) | `GenVolt(V)` | voltage of the generator connected to the inverter |
+| IR 122 GenFreq | Modbus PDF p.11 | `GenFreq` | generator frequency, 0.01 Hz |
+|  | 12000XP HMI | `Fgen:` Data › Grid p1; overview area 6 | Data tab truncates to 0.1 Hz, overview rounds |
+|  | 12000XP manual p.50 (Fig 14.9) | `Fgen` | generator frequency |
+|  | 18kPV LCD | `Fgen` Data › Grid (p14) | 0.01 Hz, 2 dp |
+|  | 18kPV manual v2.4.2 p.76; LCD Menu Map p.14 | `Fgen` | generator frequency in Hz |
+|  | 6000XP LCD | area 8 page 6 of 9 | 0.1 Hz shown |
+|  | 6000XP manual p.38 (LCD area 8) | `Gen Hz` | generator frequency |
+|  | Lux SNA-US 12K manual PDF page 33 (12000XP) | Grid (1) page | lists generator frequency |
+|  | Monitor Center Overview p.12 (Data › Chart, Gen Side) | `GenFreq(Hz)` | frequency of the generator connected to the inverter |
+| IR 123 GenPower | Modbus PDF p.11 | `GenPower` | generator power, W |
+|  | 18kPV LCD | `Pgen` Data › Grid (p14); home grid-block W (generator input); home `Pgen` W (AC couple on) | whole W on the home page |
+|  | 12000XP manual p.44 | area 6 generator input power | that figure is IR 27's word, not IR 123 |
+|  | Monitor Center Overview p.12 (Data › Chart, Gen Side); p.10 (Input & Output Power) | `GenPower(W)`; `AC Couple/Generator` | power drawn from the generator; a power curve for AC couple / generator |
+| IR 124 Egen_day | Modbus PDF p.11 | `Egen_day` | generator energy today, 0.1 kWh |
+|  | Monitor Center Overview p.10 (Energy Overview, Month view) | `AC couple/Generator` | per-day AC-couple/generator energy |
+| IR 125-126 Egen_all L/H | Modbus PDF p.11 | `Egen_all L` / `Egen_all H` | lifetime generator energy, low / high word, 0.1 kWh |
+|  | Monitor Center Overview p.10 (Energy Overview, Total) | `AC couple/Generator` | lifetime AC-couple/generator energy |
+|  | others | — | silent (no LCD build or EG4 manual shows a generator energy) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 121 GenVolt | Generator-port voltage, 0.1 V. On the 12000XP it is the same word as IR 13 (VacS): the generator input shares the S-phase sense. | adds: scale; the IR 13 mirror on the 12000XP |
+| IR 122 GenFreq | Generator frequency, 0.01 Hz (served raw; LCDs show it at 0.1 Hz or 0.01 Hz). | adds: scale |
+| IR 123 GenPower | 18kPV: GEN-port power in whole W, the generator's power on generator input and the AC-coupled power while AC couple is on (which of the two the RAM carries in mixed cases is not proven). 12000XP: a free-running uptime-seconds counter, not power (its generator power is IR 27 while IR 77 bit 0 = 1). 6000XP: not traced. | narrows: holds on the 18kPV only; corrects it for the 12000XP |
+| IR 124 Egen_day | 18kPV: today's GEN-port energy in 0.1 kWh, counted while a generator is the AC input or AC coupling is engaged, above 100 W. 12000XP: two status bytes, not energy. 6000XP: not traced. | narrows: 18kPV only; adds: the gates. That the Monitor Center chart reads this register is not traced |
+| IR 125 Egen_all L | 18kPV: low word of the lifetime GEN-port energy, 0.1 kWh (same integrator as IR 124). 12000XP: low half of the ARM health word `d890`. 6000XP: not traced. | narrows: 18kPV only |
+| IR 126 Egen_all H | 18kPV: high word of the lifetime GEN-port energy. 12000XP: high half of `d890`; bit 8 = AC-First window active. 6000XP: not traced. | narrows: 18kPV only |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

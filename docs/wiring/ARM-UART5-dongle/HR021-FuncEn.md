@@ -48,6 +48,86 @@ mode/standby. **Open:** per-bit mapping into the DSP config block.
 | HR 21 bit 14 | FuncEn.DCIEn | DCI enable | bool | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only: stored in bit 14 of `0x200088fc`; no LCD field, 18kPV manual silent) | no | low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent; writes (`tools/write6k.py`): this bit can be set and cleared) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 | HR 21 bit 15 | FuncEn.FeedInGridEn | Export to grid enable | bool | — | — | yes | very high (name: HMI `Export to Grid:` checkbox, Application p3, render-traced on the served word + Lux SNA-US 12K manual p.33 Application (3) export-to-grid enable + Modbus PDF `FeedInGridEn`); high (values: rendered checked/unchecked = 1/0 + Lux manual enable item, no default given; Modbus PDF 0/1); 12000XP manual silent | yes | very high (LCD Advanced › `Export to Grid` checkbox + 18kPV manual p.51 text and Advanced figure + Modbus PDF `FeedInGridEn`) | no | low (Modbus PDF only: served from u32 `0x200063bf` low half; 6000XP manual silent; writes (`tools/write6k.py`): this bit can be set and cleared) | HMI trace | — | — | — |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 21 bit 0 EPSEn | Modbus PDF p.14 | `FuncEn.EPSEn` | off-grid mode enable |
+|  | 18kPV LCD | `Offgrid output` Advanced (p19); home-page UPS icon | checkbox; the UPS icon turns green when set |
+|  | 18kPV manual p.50; LCD Menu Map p.19 | `Off-grid output`; `Offgrid Output` | when on, the inverter supplies backup power if the grid is lost |
+|  | Lux LXP-LB-US 12K manual PDF page 40 (18kPV) | `Offgrid output` | the same Advanced item |
+|  | Monitor Center Overview p.20, p.28; 18kPV manual v2.4.2 p.47 | `Power Backup` | keeps the LOAD output alive through a grid outage; it says this is the web name of the LCD's `Off-Grid Output` |
+| HR 21 bit 1 OVFLoadDerateEn | Modbus PDF p.14 | `FuncEn.OVFLoadDerateEn` | over-frequency load reduction enable |
+|  | others | — | silent |
+| HR 21 bit 2 DRMSEn | Modbus PDF p.14 | `FuncEn.DRMSEn` | DRMS enable |
+|  | others | — | silent |
+| HR 21 bit 3 LVRTEn | Modbus PDF p.14 | `FuncEn.LVRTEn` | low-voltage ride-through enable |
+|  | others | — | silent |
+| HR 21 bit 4 AntiIslandEn | Modbus PDF p.14 | `FuncEn.AntiIslandEn` | anti-islanding enable |
+|  | others | — | silent |
+| HR 21 bit 5 NeutralDetectEn | Modbus PDF p.14 | `FuncEn.NeutralDetectEn` | zero-ground detection enable |
+|  | Monitor Center Overview p.19, p.30; 18kPV manual v2.4.2 p.46 | `Neutral Detect Enable`; `Neutral Detect Enable/Disable` | checks that the grid neutral and ground are connected; faults if not |
+| HR 21 bit 6 GridOnPowerSSEn | Modbus PDF p.14 | `FuncEn.GridOnPowerSSEn` | soft start of power when grid-connected |
+|  | others | — | silent |
+| HR 21 bit 7 ACChargeEn | Modbus PDF p.14 | `FuncEn.ACChargeEn` | AC charge enable |
+|  | 18kPV LCD | `AC charge` Charge (p21, p29) | checkbox |
+|  | 18kPV manual p.47; LCD Menu Map p.17 | `AC Charge` | lets the grid charge the battery |
+|  | 6000XP manual p.44 setting 14 | `AC Charge Setting` | AC charging must be enabled first, then its limits and periods |
+|  | Monitor Center Overview p.23, p.33 | `AC Charge Enable` | turn on before setting AC charge power, SOC/volt limits and periods |
+| HR 21 bit 8 SWSeamlesslyEn | Modbus PDF p.14 | `FuncEn.SWSeamlesslyEn` | seamless switching to off-grid enable |
+|  | 18kPV LCD | `Seamless switch` Advanced (p19) | checkbox |
+|  | 18kPV manual p.50; LCD Menu Map p.19 | `Seamless switch`; `Seamless Switch` | needed for the load to move to backup power without a gap |
+|  | Monitor Center Overview p.20, p.28; 18kPV manual v2.4.2 p.47 | `Seamless EPS Switching` | switch to EPS without a gap on an outage; advises turning it off where grid voltage wobbles |
+| HR 21 bit 9 SetToStandby | Modbus PDF p.14 | `FuncEn.SetToStandby` | 0 Standby, 1 Power on |
+|  | 12000XP HMI | `Normal/Standby:` Settings › Common p1/2 | `Standby` / `Normal` |
+|  | 12000XP manual p.53 (Fig 14.17) | `Normal/Standby` | `Standby` \| `Normal` (default); in Standby PV and battery stop and, with grid present, the bypass relay powers the loads |
+|  | 18kPV LCD | `Standby:` Basic (p20, p28, p31) | checkbox, ticked when the bit is 0 |
+|  | 18kPV manual p.47; LCD Menu Map p.17 | `Standby` | choose normal or standby; standby stops charging, discharging and feed-in |
+|  | Lux LXP-LB-US 12K manual PDF page 39 (18kPV) | `Standby:` | the same Basic item |
+|  | Monitor Center Overview p.20, p.28; 12000XP manual §16.1 p.66; 18kPV manual v2.4.2 p.48; 6000XP manual v1.6.3 p.27 | `Normal/Standby`; `Normal / Standby` | Standby stops feed-in, charge and discharge; Normal runs the system automatically |
+| HR 21 bit 10 ForcedDischgEn | Modbus PDF p.15 | `FuncEn.ForcedDischgEn` | forced discharge enable |
+|  | 18kPV LCD | `Forced discharge` Discharge (p22, p30) | checkbox |
+|  | 18kPV manual p.48; LCD Menu Map p.18 | `Forced discharge`; `Forced Discharge` | discharge the battery at a set power in set periods until a stop SOC or voltage |
+|  | Monitor Center Overview p.25, p.35 | `Forced Discharge Enable/Disable` | the same, with power and periods set alongside |
+| HR 21 bit 11 ForcedChgEn | Modbus PDF p.15 | `FuncEn.ForcedChgEn` | force charge enable |
+|  | 18kPV LCD | `Charge first(PV)` Charge (p26, p33) | checkbox |
+|  | 18kPV manual p.48; LCD Menu Map p.17 | `Charge first (PV)`; `Charge First PV` | PV charges the battery first |
+|  | Monitor Center Overview p.23, p.34 | `PV Charge Priority` | solar charges the battery before loads and export, in up to three periods ("charge first" periods) |
+| HR 21 bit 12 ISOEn | Modbus PDF p.15 | `FuncEn.ISOEn` | ISO enabled |
+|  | 12000XP HMI | `ISO Enable:` Settings › Common p1/2 | checkbox |
+|  | 12000XP manual p.53 (Fig 14.17) | `ISO Enable` | `Disable` (default) \| `Enable`; detects PV insulation below the safety limit |
+|  | 6000XP manual p.48 setting 27 | `PV Isolation Protection` | enable/disable, default disable |
+|  | Lux SNA-US 12K manual p.32 (12000XP) | Common page | insulation impedance check enable |
+|  | 6000XP manual v1.6.3 p.27 (Installer Settings, a Monitor Center chapter) | `ISO Enable` | turns a PV ground-fault interrupter on or off |
+| HR 21 bit 13 GFCIEn | Modbus PDF p.15 | `FuncEn.GFCIEn` | GFCI enable |
+|  | others | — | silent |
+| HR 21 bit 14 DCIEn | Modbus PDF p.15 | `FuncEn.DCIEn` | DCI enable |
+|  | others | — | silent |
+| HR 21 bit 15 FeedInGridEn | Modbus PDF p.15 | `FuncEn.FeedInGridEn` | 0 disable, 1 enable |
+|  | 12000XP HMI | `Export to Grid:` Settings › Application p3/4 | checkbox |
+|  | 18kPV LCD | `Export to Grid` Advanced, export section (p56-p61) | checkbox |
+|  | 18kPV manual p.51; LCD Menu Map p.19 | `Export to Grid` | allows export; with it off the inverter avoids exporting; a max export power goes with it |
+|  | Lux SNA-US 12K manual p.33 (12000XP) | Application (3) page | export-to-grid enable |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 21 bit 0 EPSEn | Off-grid (backup) output enable: on the 18kPV it is the LCD's `Offgrid output` and lights the UPS icon. The 12000XP and 6000XP store and serve it, but no 12000XP reader was found (factory default set). | agrees (18kPV); its LOAD-output behaviour is not traced |
+| HR 21 bit 1 OVFLoadDerateEn | Over-frequency derate enable, per the Modbus PDF. Live on the 12000XP (pushed to the DSP); stored on the 18kPV; no panel field. Effect not traced. | — (silent) |
+| HR 21 bit 2 DRMSEn | DRMS (demand response) enable, per the Modbus PDF. Stored on every model; no 12000XP reader; no panel field. | — (silent) |
+| HR 21 bit 3 LVRTEn | Low-voltage ride-through enable, per the Modbus PDF. Stored on every model; no 12000XP reader; no panel field. | — (silent) |
+| HR 21 bit 4 AntiIslandEn | Anti-islanding enable, per the Modbus PDF. Live on the 12000XP (pushed to the DSP); no panel field. Effect not traced. | — (silent) |
+| HR 21 bit 5 NeutralDetectEn | Neutral / ground connection check enable, per the Modbus PDF. Stored on every model; no 12000XP reader; no panel field. | agrees on the meaning; that the web setting writes this bit is not traced |
+| HR 21 bit 6 GridOnPowerSSEn | Grid-connect power soft-start enable, per the Modbus PDF. Live on the 12000XP (pushed to the DSP); no panel field. | — (silent) |
+| HR 21 bit 7 ACChargeEn | Lets the grid charge the battery: the 18kPV LCD's `AC charge`. The 12000XP ignores it (its AC charge follows HR 120 bits 1-3), though its defaults set it. | adds: the 12000XP ignores it |
+| HR 21 bit 8 SWSeamlesslyEn | Seamless switch to backup output on an outage: the 18kPV LCD's `Seamless switch`. No 12000XP reader (factory default set). | agrees (18kPV) |
+| HR 21 bit 9 SetToStandby | Run state: 0 Standby, 1 Normal (the Modbus PDF's "power on"). On the 18kPV the `Standby:` box is ticked when the bit is 0. The 12000XP boot check forces it back to 1, so Standby doesn't survive a reboot there. | adds: the coding and the reboot behaviour |
+| HR 21 bit 10 ForcedDischgEn | Forced discharge enable: the 18kPV LCD's `Forced discharge`. Live on the 12000XP, though the windows bits 10/11 enable (HR 74-89) aren't served there; a 6000XP write that sets it reads back clear. The 12000XP boot check clears bits 10 and 11 if both are set. | agrees (18kPV) |
+| HR 21 bit 11 ForcedChgEn | PV-first ("charge first") charging enable, the 18kPV LCD's `Charge first(PV)`, despite the Modbus PDF's "force charge" name. Live on the 12000XP; see bit 10 for the both-set rule. | agrees with the LCD; corrects the Modbus PDF's wording |
+| HR 21 bit 12 ISOEn | PV insulation-resistance check enable (12000XP `ISO Enable`, 6000XP `PV Isolation Protection`); default off. Live on the 12000XP (pushed to the DSP). | corrects: the 6000XP v1.6.3 web text calls it a ground-fault interrupter, which is a separate bit (13) in the Modbus PDF |
+| HR 21 bit 13 GFCIEn | GFCI (ground-fault current) enable, per the Modbus PDF. Live on the 12000XP (pushed to the DSP); no panel field. | — (silent) |
+| HR 21 bit 14 DCIEn | DC-injection check enable, per the Modbus PDF. Stored on every model; no 12000XP reader; no panel field. | — (silent) |
+| HR 21 bit 15 FeedInGridEn | Export-to-grid enable, the `Export to Grid` checkbox on the 12000XP HMI and 18kPV LCD: 1 allows export. On the 12000XP it is cleared by the regional defaults. | — (no item we can tie to this bit) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

@@ -21,6 +21,22 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | IR 120 | VBusP | Positive half-bus voltage | V | 0.1 | 1 | yes | very high (HMI `VbusP` 0.1 V + 12000XP manual p.51 + Modbus PDF p.11) | yes | very high (name: LCD `VbusP/VbusN` first value + 18kPV manual v2.4.2 p.76 Data › Other figure `VbusP/VbusN` + Modbus PDF); very high (unit: LCD 0.1 V + 18kPV LCD Menu Map p.15 glossary `VbusP/VbusN` in V (bus voltage) + Modbus PDF; was medium) | no | very high (ARM-parity rule A, kind 1: both `0x49` tag parsers store it from tag 1 `+0x25` (BE16) and both getters apply the same transform (`tools/tag49_map.py`); the 12000XP's rating carried over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results))); was: low (Modbus PDF only: served from u16 `0x20006a88` raw; 6000XP manual silent) | HMI trace | no | no | no |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 120 VBusP | Modbus PDF p.11 | `VBusP` | half of the DC bus voltage, 0.1 V |
+|  | 12000XP HMI | `VbusP:` Data › Other, row 6 left | 0.1 V, 1 dp |
+|  | 12000XP manual p.51 (Fig 14.13) | `VbusP` | the positive bus voltage |
+|  | 18kPV LCD | `VbusP/VbusN` Data › Other (p16), first value | 0.1 V, 1 dp |
+|  | 18kPV manual v2.4.2 p.76 (Data › Other figure); LCD Menu Map p.15 | `VbusP/VbusN` | positive half of the BUS1 voltage (VbusN the negative half), in V |
+|  | Lux SNA-US 12K manual PDF page 34 (12000XP) | Other page | lists a positive bus voltage among the page's readings |
+|  | Monitor Center Overview p.12 (Data › Chart, Internal Sample 1) | `vBusP(V)` | the total high-voltage (bus) sample |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 120 VBusP | Positive half of the inverter's split DC bus, in 0.1 V, relayed from the USART2 bank and served raw. The negative half (`VbusN`) is not in IR 0-199 (12000XP serves it as IR 554). | corrects: it calls this the *total* bus sample; the Modbus PDF, 12000XP manual and LCD Menu Map all say the positive half (a live magnitude isn't traced) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

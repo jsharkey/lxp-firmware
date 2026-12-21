@@ -123,6 +123,36 @@ The word ratings were high before the re-rating pass. They're very high now beca
 "error"/"alarm" wording differences are terminology only: all three sources mean the same
 32-bit fault/warning word, and every fault bit's label and all warning bits' labels except bit 9 (table-traced) have now been rendered on the 12000XP (below).
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 60-61 FaultCode | Modbus PDF p.9 (Table 10 pp.27-28) | `FaultCode L` / `FaultCode H` | low and high words; bits per the fault-code table |
+|  | 12000XP HMI | `FaultCode:` Data › Other row 3; Notice › Fault Status | 32-bit hex, high word first; Fault Status names each set bit |
+|  | 12000XP manual p.51-52, pp.74-75 | `FaultCode` (Other Tab, Fig 14.13); `Fault Status Tab` (Fig 14.14); Table 17.1 E000-E031 | the inverter's error code; the tab shows the active fault code; the table names each E-code |
+|  | 18kPV LCD | `FaultCode` Data › Other (p16); Fault status (p48); Fault record (p17, p39) | 4-byte hex; one icon per bit by name; the last 20 events with time |
+|  | 18kPV manual pp.69-70 | `Faults on the LCD and Fault List` | fault names with causes; a red dot marks an active one |
+|  | 6000XP LCD | no text label: area 4 code field, fault icon | the number of the set fault bit, 2 digits; several set bits cycle |
+|  | 6000XP manual pp.57-59 (§13.3) | `FAULT CODES` | codes 00-31 with causes; shown as the 2-digit code with the fault icon (p.38 area 4) |
+|  | Lux SNA-US 12K manual p.30-31 (12000XP) | `Other` page; `Fault` page | the inverter error code; the Fault page shows the active fault code |
+|  | Monitor Center Overview p.6-7, p.15 | `Status` (red = fault); `Event History` (`Fault` events) | the status colour shows a fault; fault events are listed with a timeline |
+| IR 62-63 WarningCode | Modbus PDF p.9 (Table 10 pp.27-28) | `WarningCode L` / `WarningCode H` | low and high words; bits per the warning-code table |
+|  | 12000XP HMI | `AlarmCode:` Data › Other row 4; Notice › Alarm Status | 32-bit hex, high word first; Alarm Status names each set bit |
+|  | 12000XP manual p.51-52, pp.74-75 | `AlarmCode` (Other Tab); `Alarm Status Tab` (Fig 14.15); W000-W031 | the inverter's alarm code; the tab shows the active alarm; the table names each W-code |
+|  | 18kPV LCD | `AlarmCode` Data › Other (p16); Alarm status (p49); Alarm record (p18, p40) | as for the fault word |
+|  | 18kPV manual pp.71-72 | `Alarm on the LCD and Alarm List` | alarm names with causes; a yellow dot marks an active one |
+|  | 6000XP LCD | no text label: area 4 code field, warning icon | the number of the set warning bit, shown only while no fault bit is set |
+|  | 6000XP manual pp.55-56 (§13.2) | `WARNING CODES` | codes 00-31 with causes; the 2-digit code with the warning icon |
+|  | Lux SNA-US 12K manual p.30-31 (12000XP) | `Other` page; `Alarm` page | the inverter alarm code; the Alarm page shows the active alarm |
+|  | Monitor Center Overview p.6-7, p.15 | `Status` (orange = `Notice` or `Warning`); `Event History` (`Notice` events) | the status colour shows a warning-level event; such events are listed with a timeline |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 60 FaultCode L | Low word (bits 0-15) of the 32-bit fault word: bit n set = the fault with that number active (bit 16 = E016) (the Modbus PDF's Table 10 numbering, which every model's screen follows). The word comes mostly from another processor over a serial link; on the 12000XP bits 0 and 17 are set by the ARM itself. Per-bit names and model differences are in the bit tables below. | adds: the bit-level encoding (the Monitor Center shows only a fault status and event list) |
+| IR 61 FaultCode H | High word (bits 16-31) of the same fault word as IR 60. | adds: as IR 60 |
+| IR 62 WarningCode L | Low word (bits 0-15) of the 32-bit warning word, which the 12000XP and 18kPV screens call `AlarmCode`: bit n set = the warning with that number (bit 8 = W008). On the 12000XP bits 0-9 are computed by the ARM (e.g. W008, firmware-version mismatch) and the rest relayed. | adds: the bit-level encoding; the Monitor Center calls these events `Notice` or `Warning` |
+| IR 63 WarningCode H | High word (bits 16-31) of the same warning word as IR 62. | adds: as IR 62 |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

@@ -34,6 +34,46 @@ threshold registers (voltage vs SOC) are active.
 | HR 120 bit 6 | stSysEnable.OnGridEODType | On-grid EOD by (0 voltage, 1 SOC) | enum | — | — | no | low | no | low (stored; no LCD field) | no | low (Modbus PDF only: served from u16 `0x200063df` raw; 6000XP manual silent; writes (`tools/write6k.py`): this bit can be set and cleared) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 | HR 120 bit 7 | stSysEnable.GenChargeType | Generator charge type (0 voltage, 1 SOC) | enum | — | — | yes | very high (HMI `Generator Charge Type` + 12000XP manual p.57 + Modbus PDF) | no | low (stored; no LCD field) | yes | very high (LCD trace: setting 25 (`GENC`: bit 7 clear shows `VOL`, set shows `SOC`); 6000XP manual p.47 setting 25 generator charge control `VOL` or `SOC`, default VOL (emulated code default has the bit set); served from u16 `0x200063df` raw; Modbus PDF agrees; `tools/seg6k.py`; writes (`tools/write6k.py`): this bit can be set and cleared) | HMI trace | — | — | — |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 120 bit 0 HalfHourACChrStartEn | Modbus PDF p.21 | `stSysEnable.bit.HalfHourACChrStartEn` | 0 disable, 1 enable, default 0 |
+|  | others | — | silent (no HMI/LCD field on any model; no manual, Lux or Monitor Center entry) |
+| HR 120 bits 1-3 ACChargeType | Modbus PDF p.21 | `stSysEnable.bit.ACChargeType` | 0 disable, 1 by time, 2 by voltage, 3 by SOC |
+|  | 12000XP HMI | `AC Chg Based On:` Settings › Charge p2/4 | six options: `Disable`, `According to time`, `According to Bat Volt`, `According to Bat SOC`, `Battery Volt and Time`, `Battery SOC  and Time` |
+|  | 12000XP manual p.55-57; p.68 (§16.3, Monitor Center chapter) | `AC Chg Based On`; `AC Charge Based On` | the same six options; each picks which time windows and start/end limits apply |
+|  | 18kPV LCD | `According to SOC/Volt` checkbox, AC-charge page (p21) | a single on/off box (bit 1 only) |
+|  | 18kPV manual p.47 figure; LCD Menu Map p.10, p.17 | `According to SOC/Volt` | AC charging governed by SOC (lithium) or voltage (lead-acid) |
+|  | 18kPV manual p.56 (Monitor Center working modes) | `AC Charge Based On (SOC/Volt/Time)` | choose voltage points, SOC or time for grid charging |
+|  | 6000XP LCD | setting 14 `AcCh`: `dIS`, `TIME`, `VOL`, `SOC`, `U-T`, `S-T` | shows the 0-5 value |
+|  | 6000XP manual v1.7.3 p.44; v1.6.3 p.29 (Installer Settings, Monitor Center chapter) | `AC Charge Setting` (setting 14); `AC Charge Based On` | charge by voltage, SOC or start/end times; v1.6.3 lists Time, Voltage, SOC, Voltage and Time, SOC and Time |
+|  | Lux SNA-US 6000 manual PDF page 27, 35 (6000XP) | `AC Charge Based On` (portal); setting 14 `DIS`/`TIM`/`VOL`/`SOC` (LCD) | the LCD list has four options, no combined modes |
+|  | Monitor Center Overview p.23, p.33 | `AC Charge Based On`; `AC Charge Based On (SOC/Volt/Time)` | pick time, voltage or SOC as what governs grid charging |
+| HR 120 bits 4-5 DischgCtrlType | Modbus PDF p.21 | `stSysEnable.bit.DischgCtrlType` | 0 by voltage, 1 by SOC, 2 both |
+|  | 12000XP HMI | `Discharge Control:` Settings › DisCharge p1/3 | `Use Vol` / `Use SOC` |
+|  | 12000XP manual p.58; p.70 (§16.4, Monitor Center chapter) | `Discharge Control: Use Vol \| Use SOC`; `Discharge Control` | voltage for lead-acid, SOC for a communicating lithium battery |
+|  | 6000XP LCD | setting 10 `TEOd`: `VOL` / `SOC` | bit 4 only |
+|  | 6000XP manual v1.7.3 p.42; v1.6.3 p.30 (Installer Settings, Monitor Center chapter) | `TEOd: Discharge Control Type (Volt/SOC)`; `Discharge Control` | selects voltage or SOC as the discharge trigger |
+|  | Lux SNA-US 6000 manual PDF page 27, 34 (6000XP) | `Discharge Control` Volt/SOC (portal); `TEOd` (LCD) | same choice |
+|  | Monitor Center Overview p.25, p.37 | `Batt Discharge Control` | SOC with a closed-loop lithium battery, VOLT for lead-acid or no communication |
+| HR 120 bit 6 OnGridEODType | Modbus PDF p.21 | `stSysEnable.bit.OnGridEODType` | 0 by voltage, 1 by SOC |
+|  | others | — | silent (no HMI/LCD field; the manuals and Monitor Center tie the on-grid cut-off's SOC/Volt form to Discharge Control) |
+| HR 120 bit 7 GenChargeType | Modbus PDF p.21 | `stSysEnable.bit. GenChargeType` | 0 by battery voltage, 1 by battery SOC |
+|  | 12000XP HMI | `Generator Charge Type:` Settings › Charge p3/4 | `Use Vol` / `Use SOC` |
+|  | 12000XP manual p.57; p.69 (§16.3, Monitor Center chapter) | `Generator Charge Type: Use Vol \| Use SOC`; `Generator Charge Type` | generator charging follows battery voltage or SOC |
+|  | 6000XP LCD | setting 25 `GENC`: `VOL` / `SOC` | bit 7 |
+|  | 6000XP manual v1.7.3 p.47; v1.6.3 p.30 (Installer Settings, Monitor Center chapter) | `Generator Charge Control Type: VOL or SOC`; `Generator Charge Type` | default VOL |
+|  | Lux SNA-US 6000 manual PDF page 18 (6000XP) | `Generator Charge Type` | portal setting, lead-acid by voltage, lithium by SOC |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 120 bit 0 HalfHourACChrStartEn | Per the Modbus PDF, the enable for the half-hour schedule table HR 126-131. Stored on every model; no reader is traced on any of them (on the 12000XP it is also masked out of the DSP push). | — (silent) |
+| HR 120 bits 1-3 ACChargeType | What decides grid (AC) charging: 0 off, 1 time windows HR 68-73, 2 battery voltage HR 158/159, 3 SOC HR 160/161, 4 voltage and time, 5 SOC and time (4 and 5 are on the 12000XP and 6000XP, not in the Modbus PDF). The 12000XP folds 6+ to 1 at boot. On the 18kPV only bit 1 is used: 1 starts charging from the SOC/voltage start threshold (HR 160 / HR 158), 0 charges whenever below the stop limit; values 2-7 act as 0. | adds: the numeric codes, the combined modes 4/5, and the 18kPV's one-bit meaning. narrows: on the 18kPV the Monitor Center's SOC/Volt/Time choice isn't this register |
+| HR 120 bits 4-5 DischgCtrlType | Whether the discharge limits are read as battery voltage (0) or SOC (1); it also switches which threshold rows the 12000XP HMI shows. The Modbus PDF's 2 (both) isn't offered: the 12000XP rewrites it at boot, and the 6000XP LCD shows bit 4 only. Stored but not shown on the 18kPV, whose `Operating Mode` selector is another setting. | adds: the codes and the per-model handling of 2 |
+| HR 120 bit 6 OnGridEODType | Per the Modbus PDF, whether the on-grid end-of-discharge (HR 105 / HR 169) uses SOC or voltage. No model shows or reads it on the ARM side; the 12000XP's On Grid EOD row follows bits 4-5 instead. Reaches the DSP in the 12000XP config push; DSP use not traced. | — (silent) |
+| HR 120 bit 7 GenChargeType | Whether generator charging starts and stops on battery voltage (0) or SOC (1), switching the start/end limits between their voltage and SOC forms (Modbus PDF HR 194-197). Shown on the 12000XP and 6000XP; stored but not shown on the 18kPV. | — (silent: the Overview's generator page names only the start/end Volt/SOC limits) |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

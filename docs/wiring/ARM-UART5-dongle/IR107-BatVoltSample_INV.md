@@ -31,6 +31,21 @@ same run). On lead-acid systems IR 4 Vbat is the same bank ÷ 10 value (see
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | IR 107 | BatVoltSample_INV | Inverter-sampled battery voltage | V | 0.1 | 1 | yes | very high (HMI `Vbat_Inv` 0.1 V + 12000XP manual p.49 + Modbus PDF p.11) | yes | very high (name: LCD `Vbat_Inv` + 18kPV manual v2.4.2 p.76 Data › Battery figure `Vbat_Inv` + Modbus PDF); very high (unit: LCD 0.1 V + 18kPV LCD Menu Map p.14 glossary `Vbat_Inv` in V + Modbus PDF; was medium) | no | very high (ARM-parity rule A, kind 1: both `0x49` tag parsers store it from tag 1 `+0x15` (BE16) and both getters apply the same transform (`tools/tag49_map.py`); the 12000XP's rating carried over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results))); was: low (Modbus PDF only: served from u16 `0x20006a80` ÷ 10; 6000XP manual silent) | HMI trace | no | no | no |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 107 BatVoltSample_INV | Modbus PDF p.11 | `BatVoltSample_INV` | battery voltage as the inverter samples it, 0.1 V |
+|  | 12000XP HMI | `Vbat_Inv:` Data › Battery p1 | shown at 0.1 V, 1 dp |
+|  | 12000XP manual p.49 (Fig 14.7) | `Vbat_Inv` | the inverter's own battery-voltage sample |
+|  | 18kPV LCD | `Vbat_Inv` Data › Battery (p13) | 0.1 V, 1 dp |
+|  | 18kPV manual v2.4.2 p.76 (Data › Battery figure); LCD Menu Map p.14 | `Vbat_Inv` | battery voltage in V, from the inverter's sampling (as opposed to the BMS reading) |
+|  | Monitor Center Overview p.12 (Data › Chart, Internal Sample 1) | `Vbat_Inv(V)` | a battery voltage sample taken after the boost stage |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 107 BatVoltSample_INV | Pack voltage as measured by the inverter itself (not the BMS figure), in 0.1 V. The register is the USART2 bank word (0.01 V) divided by 10; on lead-acid systems IR 4 Vbat serves the same value. | corrects: its "after boost" doesn't fit — the same sample doubles as IR 4 Vbat on lead-acid, i.e. a pack-side voltage; adds: scale and source |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

@@ -39,6 +39,25 @@ HR 112 ≠ 0 and HR 110 bit 3 is set. A slave then serves the master's voltage o
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | IR 4 | Vbat | Battery voltage | V | 0.1 | 1 | yes | very high (HMI `Vbat:` 0.1 V + 12000XP manual p.49 + Modbus PDF; source switch by battery type: medium, firmware trace only) | yes | very high (LCD `Vbat` 0.1 V + 18kPV manual p.30 home-screen figure, battery `51.9V` + Modbus PDF) | yes | very high (LCD trace: area 3 (battery) page 1 of 4; seeding `0x200070d2` with 456/5678/271 shows 45.6/999/27.1 (= register × 0.1); 5678 clamps to `999`; 6000XP manual p.38 LCD area 3 (battery cycle, lithium) battery voltage (V); served from u16 `0x200070d2` raw; Modbus PDF agrees; `tools/seg6k.py`) | HMI trace | yes (area 4, battery V) | yes (battery V, VP `5013`) | yes (area 3 (battery), page 1; LCD traced) |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 4 Vbat | Modbus PDF p.8 | `Vbat` | battery voltage, 0.1 V |
+|  | 12000XP HMI | `Vbat:` Data › Battery p1; overview area 4 (no label) | 0.1 V, 1 dp on both |
+|  | 12000XP manual p.49, p.44 | `Vbat` (Battery tab); area 4 `Battery information and data` | battery voltage, listed apart from the inverter-sampled `Vbat_Inv` |
+|  | Lux SNA-US 12K manual p.28 | `Battery (1)` (Data page) | the page carries the battery voltage |
+|  | 18kPV LCD | `Vbat` Data › Battery (p13); home (p8) under the SOC | 0.1 V, 1 dp |
+|  | 18kPV manual p.30; LCD Menu Map p.14 | home figure `51.9V` beside the battery icon; `Vbat` (glossary) | battery voltage in V, taken from the BMS or, in lead-acid mode, the inverter |
+|  | 6000XP LCD | area 3 (battery), page 1 (no label) | 0.1 V, 1 dp (clamps at `999`) |
+|  | 6000XP manual p.38 | area 3 `Voltage (V)` (lithium cycle) | the battery area cycles voltage, SOC, power and capacity |
+|  | Monitor Center Overview p.12, p.14 | `vBat(V)` (Chart › Battery); `Vb/SOC` (Data History) | battery voltage; the history pair is for spotting over-charge or over-discharge |
+|  | Monitor Center chapters: 6000XP manual v1.1.7 p.29, p.31 (v1.6.3 p.37, p.39); 18kPV manual v2.4.2 p.61 | `vBat (V)`; `Vb/SOC` | as the Overview |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 4 Vbat | Battery voltage, 0.1 V per count, 1 dp. On the 12000XP the source follows the battery type: lithium with BMS comms → the BMS pack voltage (rounded to 0.1 V); lead-acid → the inverter's own sample (the same value as IR 107); no battery → 0. A battery-sharing parallel slave serves the master's value. The 18kPV LCD Menu Map describes the same BMS / lead-acid split; on the 18kPV and 6000XP the switch isn't traced. | adds: the 0.1 V scale and the battery-type source switch |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

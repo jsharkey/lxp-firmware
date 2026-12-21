@@ -62,6 +62,43 @@ serves none of 138-143.
 | HR 142 | ForcedDischgPowerCMD | Forced-discharge power percent | % | 0.1 | 1 | no | n/a (not served: reads constant 0 on ceaa-07xx) | no | n/a (not served: reads constant 0, writes refused) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 | HR 143 | ActivePowerPercentCMD | Active power percent | % | 0.1 | 1 | no | n/a (not served: reads constant 0 on ceaa-07xx) | no | n/a (not served: reads constant 0, writes refused) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 132 BatCellVoltLow | Modbus PDF p.22 | `BatCellVoltLow` | battery cell voltage lower limit, 0.1 V, 0-200 |
+| HR 132 BatCellVoltHigh | Modbus PDF p.22 | `BatCellVoltHigh` | battery cell voltage upper limit, 0.1 V, 0-200 |
+| HR 133 BatCellSerialNum | Modbus PDF p.23 | `BatCellSerialNum` | number of cells in series, 0-200 |
+| HR 133 BatCellParaNum | Modbus PDF p.23 | `BatCellParaNum` | number of cells in parallel, 0-200 |
+| HR 134 UVFDerateStartPoint | Modbus PDF p.23 | `UVFDerateStartPoint` | under-frequency load-reduction start point, 0.01 Hz, 4500-5000 |
+| HR 135 UVFDerateEndPoint | Modbus PDF p.23 | `UVFDerateEndPoint` | under-frequency derating end point, 0.01 Hz, 4500-5000 |
+| HR 136 OVFDerateRatio | Modbus PDF p.23 | `OVFDerateRatio` | load-shedding slope, %Pm/Hz, 1-100 (described as under-frequency) |
+| HR 137 SpecLoadCompensate | Modbus PDF p.23 | `SpecLoadCompensate` | maximum compensation for a specific load, W, 0-65535 |
+| HR 138 ChargePowerPercentCMD | Modbus PDF p.23 | `ChargePowerPercentCMD` | charging power percentage, 0.1 %, 0-1000 |
+| HR 139 DischgPowerPercentCMD | Modbus PDF p.23 | `DischgPowerPercentCMD` | discharge power percentage, 0.1 %, 0-1000 |
+| HR 140 ACChgPowerCMD | Modbus PDF p.23 | `ACChgPowerCMD` | AC charge percentage, 0.1 %, 0-1000 |
+| HR 141 ChgFirstPowerCMD | Modbus PDF p.23 | `ChgFirstPowerCMD` | charge-priority percentage, 0.1 %, 0-1000 |
+| HR 142 ForcedDischgPowerCMD | Modbus PDF p.23 | `ForcedDischgPowerCMD` | forced-discharge percentage, 0.1 %, 0-1000 |
+| HR 143 ActivePowerPercentCMD | Modbus PDF p.23 | `ActivePowerPercentCMD` | inverter active-power percentage, 0.1 %, 0-1000 |
+| HR 132-137 | others | — | silent (no screen on any model; no EG4 or Lux manual entry; not in the Monitor Center Overview) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 132 BatCellVoltLow | Cell voltage lower limit per the Modbus PDF, 0.1 V; which byte of HR 132 it is is unstated. Served on the 18kPV only (default 0, every write refused); 12000XP and 6000XP read 0. | — (silent) |
+| HR 132 BatCellVoltHigh | Cell voltage upper limit per the Modbus PDF, 0.1 V, the other byte of HR 132. As BatCellVoltLow. | — (silent) |
+| HR 133 BatCellSerialNum | Cells in series, a count, inferred to be the low byte (boot `0x010F` = 15 series / 1 parallel). Served on all three models: 6000XP writes take 15-16, 18kPV 1-200 (and rewrite HR 99/100); no screen shows it. | — (silent) |
+| HR 133 BatCellParaNum | Cells (strings) in parallel, a count, the high byte. 6000XP writes take 1-10, 18kPV 1-200; no screen. | — (silent) |
+| HR 134 UVFDerateStartPoint | Under-frequency derate start frequency, 0.01 Hz. Served on the 18kPV only (writes 0-6000); 12000XP and 6000XP read 0. Derate behaviour not traced. | — (silent) |
+| HR 135 UVFDerateEndPoint | Under-frequency derate end frequency, 0.01 Hz, held at or below HR 134 on the 18kPV; 12000XP and 6000XP read 0. | — (silent) |
+| HR 136 OVFDerateRatio | Frequency-derate slope, %Pm/Hz (the Modbus PDF's name says over-frequency, its text under-frequency). Served on the 18kPV only, as a byte taking 0-100. | — (silent) |
+| HR 137 SpecLoadCompensate | Special-load compensation cap, W (Modbus PDF meaning). Served on the 18kPV only; writes are acknowledged but not stored. | — (silent) |
+| HR 138 ChargePowerPercentCMD | not served on any model; Modbus PDF meaning: charge power command, 0.1 % | — |
+| HR 139 DischgPowerPercentCMD | not served on any model; Modbus PDF meaning: discharge power command, 0.1 % | — |
+| HR 140 ACChgPowerCMD | not served on any model; Modbus PDF meaning: AC-charge power command, 0.1 % | — |
+| HR 141 ChgFirstPowerCMD | not served on any model; Modbus PDF meaning: charge-first (PV charge priority) power command, 0.1 % | — |
+| HR 142 ForcedDischgPowerCMD | not served on any model; Modbus PDF meaning: forced-discharge power command, 0.1 % | — |
+| HR 143 ActivePowerPercentCMD | not served on any model; Modbus PDF meaning: active-power command, 0.1 % | — |
+
 ### Per-source detail
 
 | field | attribute | Modbus PDF | factory HMI (traced) | 12000XP manual | rating |

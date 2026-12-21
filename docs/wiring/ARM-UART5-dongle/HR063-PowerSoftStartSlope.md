@@ -34,7 +34,20 @@ is **0-1000 ‰/min**, not the Modbus PDF's 1-4000.
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 63 | PowerSoftStartSlope | power soft-start (loading) rate | ‰/min | 1 (factory resolution 10) | 0 | no | conflict (range/scale: factory 0-1000 in steps of 10 vs Modbus PDF 1-4000; no HMI field, 12000XP manual silent); name medium (served setting, firmware trace + Modbus PDF); unit low (Modbus PDF only) | no | medium (name: firmware trace + Modbus PDF + Lux LXP-LB-US 12K manual p.45 Rule 21 enter service `Ramp rate`, the output-power rise at start-up; u16 `0x20008950`, writes 0-60000, pushed raw into an outbound frame; no LCD field, 18kPV manual silent); unit medium (Lux gives %Pn/min, default 20, adjustable 6-6000 (its min/max columns are swapped); the firmware's 60000 ceiling = 6000 %Pn/min at 0.1 %/min, i.e. the Modbus PDF's ‰/min, not its 'percent per minute' wording); range: the firmware's ceiling agrees with Lux, the Modbus PDF's 1-4000 does not hold; the firmware also accepts 0-59 | no | low (Modbus PDF only: served from byte `0x200068b4` (probe `0x1234` → `0x0208`); 6000XP manual silent; writes (`tools/write6k.py`) accept 0-1000 and store it rounded down to a multiple of 10, as on the 12000XP; the Modbus PDF's 1-4000 doesn't match, so the row stays low) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 63 | PowerSoftStartSlope | power soft-start (loading) rate | ‰/min | 1 (factory resolution 10) | 0 | no | conflict (range/scale: factory 0-1000 in steps of 10 vs Modbus PDF 1-4000; no HMI field, 12000XP manual silent); name medium (served setting, firmware trace + Modbus PDF); unit low (Modbus PDF only) | no | high name, medium unit (Monitor Center: 18kPV manual v2.4.2 p.50 web setting `Power Soft Start Slope(%/min)` (Installer Settings, a Monitor Center chapter); unit stays medium: %/min there, but the stored scale (‰ or %) isn't traced; was medium: name: firmware trace + Modbus PDF + Lux LXP-LB-US 12K manual p.45 Rule 21 enter service `Ramp rate`, the output-power rise at start-up; u16 `0x20008950`, writes 0-60000, pushed raw into an outbound frame; no LCD field, 18kPV manual silent); unit medium (Lux gives %Pn/min, default 20, adjustable 6-6000 (its min/max columns are swapped); the firmware's 60000 ceiling = 6000 %Pn/min at 0.1 %/min, i.e. the Modbus PDF's ‰/min, not its 'percent per minute' wording); range: the firmware's ceiling agrees with Lux, the Modbus PDF's 1-4000 does not hold; the firmware also accepts 0-5) | no | low (Modbus PDF only: served from byte `0x200068b4` (probe `0x1234` → `0x0208`); 6000XP manual silent; writes (`tools/write6k.py`) accept 0-1000 and store it rounded down to a multiple of 10, as on the 12000XP; the Modbus PDF's 1-4000 doesn't match, so the row stays low) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+
+### Labels & descriptions
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| HR 63 PowerSoftStartSlope | Modbus PDF p.18 | `PowerSoftStartSlope` | loading rate: output-power rise per minute, ‰/min, 1-4000 (its text says percent) |
+|  | Lux LXP-LB-US 12K manual p.45 (18kPV) | `Ramp rate` | Rule 21 enter-service table: output-power rise at normal start-up, default 20 %Pn/min, adjustable 6-6000 (min/max columns swapped) |
+|  | 18kPV manual v2.4.2 p.50 (Installer Settings, a Monitor Center chapter) | `Power Soft Start Slope(%/min)` | how fast the inverter brings grid input back after an outage |
+|  | others | — | silent (no screen on any model; 12000XP, 18kPV v2.7.6 and 6000XP manuals and the Monitor Center Overview don't mention it) |
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| HR 63 PowerSoftStartSlope | Soft-start (ramp) rate of the inverter's output power. The 12000XP and 6000XP keep it in one byte as value ÷ 10: writes 0-1000, read back in steps of 10, default 100; the 12000XP has no consumer for it. The 18kPV stores 0-60000 as written and copies it into an outbound control frame. The unit is unsettled: the Modbus PDF says ‰/min, the 18kPV v2.4.2 label %/min and Lux %Pn/min. | adds: the per-model encoding and range. The v2.4.2 "after an outage" reading is not traced, and its %/min unit doesn't settle the ‰ vs % question |
 
 ### Per-source detail
 
@@ -65,6 +78,12 @@ HR 63 is stored as a u16 at `0x20008950` (boot 0 in the cold emulator). It accep
 - Modbus PDF unit "‰/min" next to a description of "percent power increase per minute". The two are inconsistent by a factor of 10, and nothing on the 12000XP or 18kPV decides which is right.
 - **Range/resolution (12000XP):** Modbus PDF 1-4000 vs factory 0-1000 in steps of 10. A write of e.g. 255 reads back as 250. Ours boots 0 (known-diff above); to match, ours needs default 100 and the ÷10 byte store.
 - **Range (18kPV):** 0-60000 accepted, stored as written (no ÷10 quantisation), so the two models handle the register differently.
+
+### Monitor Center (2026-12)
+
+Raised from medium to high under the [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12) (owner decision, 2026-12): a concept a Monitor Center document defines, expands on or mentions raises a medium field to high. The per-source tables above predate it.
+
+- **HR 63** `PowerSoftStartSlope`, 18kPV: 18kPV manual v2.4.2 p.50 web setting `Power Soft Start Slope(%/min)` (Installer Settings, a Monitor Center chapter). Unit stays medium: %/min there, but the stored scale (‰ or %) isn't traced.
 
 ## Test coverage
 

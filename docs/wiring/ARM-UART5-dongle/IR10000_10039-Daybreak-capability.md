@@ -67,6 +67,19 @@ On the factory `ceaa-07xx` image (USART3 register slave, dynamic, 2026-11-08), a
 read of IR 10000–10047 returns all `0`. That makes the magic a clean discriminator
 (docs/51 §2.2). ⚠️ The real UART5 task is ~ inferred to behave the same (T02).
 
+### Labels & descriptions
+
+Source for every field: **Daybreak (ours)**, [`docs/51`](../../51-daybreak-feature-flags.md). No vendor document, screen or Monitor Center page names these registers.
+
+| field | description | vs Monitor Center |
+|---|---|---|
+| IR 10000-10001 DAYBREAK_MAGIC | Magic words `0x4441`, `0x5942` (ASCII `"DAYB"`) that identify our firmware with Daybreak built in; a factory unit reads `0, 0`. Design only, not implemented. | — (silent) |
+| IR 10002 DAYBREAK_SCHEMA | Daybreak register-schema version, `major << 8 \| minor`; `major` changes only on an incompatible block-0 change. Design only. | — (silent) |
+| IR 10003 DAYBREAK_CTL_STATUS | Control-plane status bits: b0 safe mode, b1 running state differs from saved, b2 last `FEAT_EN`/`FEAT_CMD` write refused, b3 last SAVE failed, b4 saved store degraded; b5-15 reserved. Design only. | — (silent) |
+| IR 10008-10015 FEAT_SUPPORTED[0..7] | Mask of features compiled into this build and applicable to this variant; constant per image and variant. Design only. | — (silent) |
+| IR 10016-10023 FEAT_ACTIVE[0..7] | Mask of features enabled and actually running now (subset of `FEAT_EN` and SUPPORTED); recomputed each scheduler tick. Design only. | — (silent) |
+| IR 10024-10031 FEAT_SAVED[0..7] | Feature mask in the newest complete saved snapshot, i.e. what the next boot loads. Design only. | — (silent) |
+
 ## Test coverage
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
