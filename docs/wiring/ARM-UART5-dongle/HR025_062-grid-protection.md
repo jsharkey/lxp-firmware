@@ -277,10 +277,34 @@ registers in this range are **exactly default set B**:
   APL/UPS) instead. The grid-code tables are kept from the hybrid platform, where the 18kPV uses and
   shows them ([18kPV](#18kpv)).
 - **So the 18kPV's 0.01 s trip-time unit can't be tested on this unit:** its trip times were never
-  set for a real grid code. Whether the DSP reads these fields at all on the 12000XP is open (a DSP
-  image trace would settle it).
+  set for a real grid code. **They never reach the DSP** ([12000XP: no consumer](#12000xp-trip-times-have-no-consumer-2026-12)), so on the 12000XP these fields are stored and served only.
 - Catalogued as [docs/31 Q24](../../31-factory-quirks.md). Ratings are unchanged. Downstream maps may want to mark HR 25-62 as "no observed effect" on the
   12000XP rather than publishing 50 Hz limits as if they were enforced.
+
+### 12000XP: trip times have no consumer (2026-12)
+
+The question was what the Modbus PDF's "main period" means on the 12000XP. The 18kPV answer (0.01 s) doesn't carry over, because no 12000XP image has the 18kPV's preset table. The trace shows that no code on the 12000XP ever acts on these values, so the "unit" has no behaviour to measure.
+
+**1. The ARM never sends them to the DSP.**
+- Image: `ceaa-07xx_vE_260214`. Harness: the `tools/dsp_push_matrix.py` method, with each value written on its own fresh boot and every config block built afterwards.
+- Every one of HR 25-40 and 42-53 stores both of two different test values. None of them changes a single byte of any config block 0-11, across the full 64-byte frame, not only the 0x15-0x34 payload the standard sweep compares. HR 41 is inert, as before.
+- Control in the same run: HR 21 = 1 vs 2 moves block 0 `0x2c`, its known slot.
+- So the DSP config push carries none of the grid-connect points, trip points or trip times.
+
+**2. Nothing on the ARM reads the trip times either.**
+- `tools/ramxref.py 0x2000cd5c 0x2000cda0` lists six functions: the defaults writer `sub_08012cd8`, the sanitizer `sub_08013808`, the flash validator `sub_08016652`, the getter `sub_0801d48c`, the writer `sub_0801f438`, and `sub_0801319a`, which writes `cd65` only.
+- The sanitizer reads only the byte fields `cd5c`-`cd64` and the PF word `cd9e`. None of the trip-time words (`cd72`-`cd7c`, `cd8a`-`cd94`) has a reader other than the Modbus getter.
+- The other code that loads the block's base address (`0x2000cd5c`) uses offsets `+0x6c` and up, which are fields past this block.
+
+**3. The DSP has no copy to act on.**
+- The 12000XP DSP (`CEAA-xx09_vE_260113`, decompiled with Ghidra and the C28x module, [docs/56 §5 setup](../../56-6000xp-dsp-ingest-vs-12000xp.md#ghidra-setup-used)) gets its settings only through those config blocks. So it cannot see HR 25-53.
+- It raises W018 (grid frequency out of range) from its own internal flag word (`0xAFA1` bits `0x400`/`0x800`, in `FUN_0009752b`), not from any Modbus-set limit. Of the 12000XP's ARM default values (1955, 2530, 4700, 5050, 2645, 2760, 5200), none appears as a compared limit in the DSP decompile. The only hit is one unrelated assignment, `0xAF31 = 5200`, so the default set isn't duplicated on the DSP as a constant table either.
+- How the DSP times its own grid trips (probably by `AC Input Range`, HR 146, which does reach block 0 `0x1a`) was not traced further.
+
+**What changes:**
+- On the 12000XP, the trip times (and the other HR 25-53 points) are **stored-only**: written, saved to flash and served back, with no effect anywhere on the ARM or the DSP. The "main period" has no unit to prove on this model, and IR/HR ratings for its unit stay as they are.
+- This supports the off-grid inference above (docs/31 Q24): the unit's grid acceptance is decided elsewhere.
+- If the bit-level and field-level "never used" rule you were considering is adopted, these rows are candidates for it. Under the current rules n/a means not served, so ratings are unchanged.
 
 ### 18kPV
 
@@ -359,7 +383,7 @@ The Lux 18kPV manual (p.46/50) says trip times are entered as a count of grid cy
 
 - Modbus PDF wording swaps "level" and "class" for the same protection tier (p.16-17). Both mean stage 1/2/3.
 - Modbus PDF HR 27/28 describe themselves as a *voltage* range though they're the frequency (0.01 Hz) connect limits (p.15). Copy-paste in the Modbus PDF; the fw bounds (45-65 Hz) confirm frequency.
-- "Main period" is never defined in the Modbus PDF. On the 12000XP (no HMI field) the times can't be converted to seconds from this evidence. A real 12000XP still holds the 50 Hz default set on a 60 Hz grid, so its values don't help either ([Real-unit capture](#real-unit-capture-12000xp)). On the 18kPV the LCD and the 18kPV manual figure show them as seconds at 0.01 s (see 18kPV); whether the 12000XP uses the same unit is not proven. The Lux manual's "grid cycles" are explained on the 18kPV: the factory presets were worked out as cycle counts and stored as 0.01 s ([trace](#18kpv-trip-time-unit-firmware-trace-2026-12)).
+- "Main period" is never defined in the Modbus PDF. On the 12000XP (no HMI field) the times can't be converted to seconds from this evidence, and no code there consumes them: they never reach the DSP and nothing on the ARM reads them ([trace](#12000xp-trip-times-have-no-consumer-2026-12)). A real 12000XP still holds the 50 Hz default set on a 60 Hz grid, so its values don't help either ([Real-unit capture](#real-unit-capture-12000xp)). On the 18kPV the LCD and the 18kPV manual figure show them as seconds at 0.01 s (see 18kPV); whether the 12000XP uses the same unit is not proven. The Lux manual's "grid cycles" are explained on the 18kPV: the factory presets were worked out as cycle counts and stored as 0.01 s ([trace](#18kpv-trip-time-unit-firmware-trace-2026-12)).
 - HR 59 value 7 (`QV_Dynamic`): the Modbus PDF lists it, the 12000XP factory rejects it (the 18kPV accepts 0-7).
 - HR 46-51 boot 0 under set B is outside the writer's window (4501-5999 / 5001-6499). Most likely 0 means "level unused", but that's not proven.
 

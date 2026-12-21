@@ -51,6 +51,7 @@ the swept candidate list.
   live): HR 16, 113, 145. *(2026-12: 145 is not writable at all, and `0x1e` is a constant 3 — [block-00](block-00-output-priority.md).)*
 - **ARM-local** (writable, pushes nothing — effect evaluated ARM-side): HR 11, 15,
   23, 59–66, 75, 126, 147, 148.
+- **HR 25-40, 42-53 (grid connect/trip points and trip times)** push nothing either (2026-12 single-write sweep on ceaa-07xx, blocks 0-11, full 64-byte frames; HR 41 inert). Unlike the ARM-local rows, nothing on the ARM reads the trip times: they are stored and served only ([HR025_062](../ARM-UART5-dongle/HR025_062-grid-protection.md#12000xp-trip-times-have-no-consumer-2026-12)).
 
 Our firmware emits all 30 reproducible fields byte-for-byte; routing is locked
 ours==factory by [`test_dsp_push.py`](../../../tests/test_dsp_push.py)

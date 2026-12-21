@@ -296,6 +296,7 @@ python3 tools/dsp_hex2bin.py CCAA-xxxx12_dsp_251010_3.hex xx12.bin --byte-addres
   `0x3e8000` (6000XP). The base is in words. Use `-processor TMS320C28x:LE:32:default`, preScripts
   `SetupF28377D.java CPU1` (12000XP) or `tools/ghidra/SetupF2803x.java` (6000XP), then
   `SeedFunctions.java`.
+- **Script path:** give `-scriptPath` the module's `ghidra_scripts` and `tools/ghidra` joined with `;` (a `:` makes Ghidra report `Script not found`).
 - **Decompile:** `tools/ghidra/DecAll.java` with `DEC_OUT=…` set (keep the output outside the repo),
   then `python3 tools/dsp_tagdiff.py all12.c FUN_00092110 all6.c FUN_003eeab6`.
 - **Function names** are Ghidra's for these imports. The 12000XP names match docs/52's.
