@@ -260,6 +260,8 @@ A served field, or a bit or bit-field of a served word, rates **n/a (unused)** o
 
    For a bit, each remaining reader of the word is shown to mask the bit out: its `ubfx`/`tst`/`ands`/`lsrs` never selects it.
 2. **DSP, black-box.** Two different values are each written on a fresh boot, then every ARM → DSP config block is built (blocks 0-11, the full 64-byte frame). Not one byte may differ, residue offsets included. A control register in the same run must move its known byte (HR 21 bit 1 → block 0 `0x2c` on the 12000XP). For a bit, the two values are the boot word and the boot word with that bit flipped.
+
+   **Or, receive-side (amended 2026-12, owner decision):** the bytes move, but every block they land in is shown to be discarded by that model's DSP. The DSP image's config parser is decompiled and its machine code read, and it has no case for those block ids. It must also be shown to be the DSP's only reader of the receive buffer. The cell then names the DSP image as well as the ARM image. Example: 6000XP blocks 8 and 10, which `CCAA-xxxx12` drops ([trace](HR025_062-grid-protection.md#6000xp-the-dsp-discards-the-trip-times-2026-12)).
 3. **No reachable HMI/LCD field** shows or edits it. If a panel shows it, the user can see it, and that counts as a use.
 4. **Release named.** The cell names the image checked, e.g. `ceaa-07xx`. A later release that starts using the field reverses the rating for that release.
 
@@ -287,7 +289,7 @@ A served field, or a bit or bit-field of a served word, rates **n/a (unused)** o
   - Fields the LCD shows, by part 3: HR 12-14, 20, 147, 176, 178, 227, 228.
   - Fields with a real consumer, e.g. HR 180, which the AFCI check `sub_080255f8` compares.
   - HR 120 bit 0: the packer `sub_0801e80a` copies its whole low byte.
-- **Follow-up:** unlike the 12000XP, the 6000XP pushes its grid trip times (HR 31/32, 35/36, 39/40, 44/45, 48/49) to the DSP, so the "main period" unit can be traced in the 6000XP DSP image (`CCAA-xxxx12`). **Done (2026-12):** the DSP parser has no case for blocks 8 or 10, so it discards the trip times and trip points ([trace](HR025_062-grid-protection.md#6000xp-the-dsp-discards-the-trip-times-2026-12)). Ratings unchanged until the owner decides whether receive-side proof can meet part 2.
+- **Follow-up:** unlike the 12000XP, the 6000XP pushes its grid trip times (HR 31/32, 35/36, 39/40, 44/45, 48/49) to the DSP, so the "main period" unit can be traced in the 6000XP DSP image (`CCAA-xxxx12`). **Done (2026-12):** the DSP parser has no case for blocks 8 or 10, so it discards the trip times and trip points ([trace](HR025_062-grid-protection.md#6000xp-the-dsp-discards-the-trip-times-2026-12)). The owner accepted receive-side proof for part 2, and HR 27-36, 38-40, 42-45, 48 and 49 moved to n/a on the 6000XP.
   - HR 226 bit 15: its second byte `0x20006bdf` isn't traced.
 
 - Another model's use, or non-use, of the same register is never evidence.
