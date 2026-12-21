@@ -22,7 +22,7 @@
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 103 | MaxBackFlow | Export (feed-in) power percent | % | 1 | 0 | no | medium (HMI `Export Power Percent` 1 % traced, 12000XP manual silent) | yes | very high (LCD `Max Export to Grid(kW)` 0.1 kW + 18kPV manual p.51, p.62 + Modbus PDF meaning; the Modbus PDF's % unit is superseded by the rendering, default 120 = 12.0 kW) | no | low (Modbus PDF only: served from u16 `0x20006448` ÷ 10; 6000XP manual silent; writes (`tools/write6k.py`): 0..255; anything else gets exception 3, illegal value) | HMI trace | — | — | — |
+| HR 103 | MaxBackFlow | Export (feed-in) power percent | % | 1 | 0 | yes | very high (name/unit: HMI `Export Power Percent` 1 % traced, Application p3 + Lux SNA-US 12K manual p.33 Application (3) percentage of output to the grid + Modbus PDF `MaxBackFlow` feed-in limit, %; 12000XP manual silent); range as in the detail table (HMI editor 0-100 vs Modbus write 0-255; Lux manual gives no range) | yes | very high (LCD `Max Export to Grid(kW)` 0.1 kW + 18kPV manual p.51, p.62 + Modbus PDF meaning; the Modbus PDF's % unit is superseded by the rendering, default 120 = 12.0 kW) | no | low (Modbus PDF only: served from u16 `0x20006448` ÷ 10; 6000XP manual silent; writes (`tools/write6k.py`): 0..255; anything else gets exception 3, illegal value) | HMI trace | — | — | — |
 
 ### Per-source detail
 
