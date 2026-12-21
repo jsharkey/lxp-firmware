@@ -155,7 +155,7 @@ captures). The kind-1 rows are from §2 (`tools/tag49_map.py`). **Same** means e
 varying across runs. **Not exercised** means constant on both (usually 0), which is never lifted.
 **Differs** means at least one run disagreed, so the register is not fed the same way.
 
-### Lifted (57 rows: 52, then IR 65/66 after §5, then IR 26, 36, 56/57 in §4.1)
+### Lifted (59 rows: 52, then IR 65/66 after §5, then IR 26, 36, 56/57 in §4.1, then IR 27, 212 in §4.3)
 
 | kind | registers | 6000XP rating now |
 |---|---|---|
@@ -173,6 +173,8 @@ varying across runs. **Not exercised** means constant on both (usually 0), which
 | 2 | IR 87, 96 | medium |
 | 4, DSP field swapped on both sides (§5; added later) | IR 65, 66 | very high (were medium) |
 | 3, power calculation + energy integrator with `--settings export` (70 runs each; added later, §4.1) | IR 26 (was high, LCD traced), 36, 56/57 | very high |
+| 3, power calculation with each DSP's own version byte (70 runs, also with `--settings export`; added later, §4.3) | IR 27 (was high, LCD traced) | very high |
+| 3 | IR 212 | medium (the 12000XP's) |
 
 **Rule B** also holds for IR 12 and IR 20, which are now `6000XP traced: yes (per-leg rule: …)`. In
 24 real-unit polls, IR 193 + IR 194 − IR 12 is −6 to +10 counts (≤ 0.42%), and IR 127 + IR 128 − IR 20
@@ -186,11 +188,12 @@ is −1 to +11 (≤ 0.46%). Their legs are LCD-traced on the 6000XP (`Grid1/Grid
 | IR 0 (state) | differs, 250/300 | with `BANK+1 = 8` the 12000XP maps unknown modes to `0x08` (PV Charge), the 6000XP doesn't (e.g. 12k `0x08`, 6k `0x0c`) |
 | IR 61 (fault high word) | differs, 269/300 | fault bit 16 is set locally by the 12000XP and not by the 6000XP |
 | IR 7, 8 (PV power), IR 28/29 | differ / not exercised | 6000XP PV comes over USART1 (§2) |
-| IR 27 (to user), IR 212, IR 37/58 (energy to user), sub-accumulator `+0xb6` | differ | the grid-import path isn't computed the same way. Its input is not traced |
+| IR 170 (load) | same, 70/70, non-zero in 27 (§4.3) | the 12000XP's rating is low (owner override), so rule A has nothing to carry over |
+| IR 37/58 (energy to user), sub-accumulator `+0xb6` | same, 70/70 (§4.3) | already very high on the 6000XP (LCD traced); the parity result is extra evidence, no change |
 | IR 95 (battery status) | differs, 11/12 | 12k `17`, 6k `16` once |
 | IR 77 bits 1, 2, 4 | not exercised | only bit 0 changed in 300 runs |
 | IR 19, 232 | not exercised | always 0 on both: PF and smart load need inputs or settings these runs don't set (IR 26, 36/56 are now lifted with `--settings export`, §4.1) |
-| IR 153, 233/234 (AC couple) | differs, 0/70 with `--settings accouple` | the two ARMs take opposite signs of the same frame field (tag 3 `+0x2b`), §4.1 |
+| IR 153, 233/234 (AC couple) | differs, 0/70 with `--settings accouple`; same, 70/70 with `--dsp-sign` | the two ARMs take opposite signs of the same frame field (tag 3 `+0x2b`), §4.1, and the two DSPs send it with opposite signs (§5). No rule A kind covers that yet: owner decision |
 | IR 81, 82 | differs with `can --limits` (6/12, 7/12) | now exercised on both, see §4.2; cause of the mismatches not isolated |
 | IR 84-86, 88, 89 | not exercised | constant on both, also with `--limits`. IR 84 doesn't follow the `0x351` discharge-voltage field on either image (12000XP: from BMS-record `0x2000c534`, feed not traced). IR 88/89 are served from a separate copy (12k `0x2000d712/d714`, 6k `0x2000704a/4c`) that the harness never refreshes |
 | IR 13 / 121 by rule B | no data | the real unit has no generator; rule A still lifts both |
@@ -220,7 +223,8 @@ power into their balance, differ in some. Both ARMs store DSP tag 3 `+0x2b` (BE3
 `+0x88`, 6k `+0x78`). The 12000XP filters it into IR 153 when it is **negative**, negated (`× −1.0`,
 `0x08018db2`); the 6000XP when it is **positive**, as is (`0x08011e40`). Whether the 6000XP DSP sends
 this field with the opposite sign, so the same physical inflow reaches IR 153 on both, isn't checked:
-the DSPs aren't emulated and §5 didn't compare that field. **Not lifted.** Detail:
+the DSPs aren't emulated and §5 didn't compare that field. **Not lifted.** (Since checked: it does,
+see [§5, tag 3 `+0x2b`](#tag-3-0x2b-the-two-dsps-use-opposite-signs-2026-12); still not lifted.) Detail:
 [IR153_235](wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#the-6000xp-reads-the-smart-load-port-power-with-the-opposite-sign-2026-12).
 
 ### 4.2 The IR 81/82 current-limit ramp (`can --limits`, added 2026-12)
@@ -245,6 +249,31 @@ The power and energy runs drive the real distributor → tag parser → classifi
 running mode in the frame header and random fields (mostly small). What they show is equality of the
 whole path for the inputs tried. They don't prove equality for every possible input, so a register
 whose runs never vary is left alone.
+
+### 4.3 The DSP version byte picks the 6000XP's grid-power source (2026-12)
+
+The default runs had IR 27, 37, 58, 170 and 212 and sub-accumulator `+0xb6` differing (51-54 of 70
+runs agreed), while the `--settings` runs, with full-range random bytes, agreed. The settings weren't
+the cause: the same runs with no setting changed agree too. The cause is in the 6000XP's tag-3 parse
+(`sub_0801fec4`, `0x08020182`-`0x0802019c`). It stores the grid power (bank `+0x6c`, the 12000XP's
+`+0x7c`) from frame `+0x27` only when bank byte `+0x07` is ≥ 2. Otherwise it derives it as bank
+`+0x54` − `+0x60` (tag 3 `+0x19` − `+0x21`) at `0x0802018e`. The 12000XP's parser always stores
+`+0x27` (`0x08025ddc`). Bank `+0x07` is tag 0 frame `+0x1e` (`tools/tag49_map.py`), which both DSPs
+send as a **constant**: 3 on `CEAA-xx09`, 8 on `CCAA-xxxx12` (§5, `tools/dsp_tagdiff.py`). So the real
+6000XP DSP always selects the `+0x27` branch. The "mostly small" random bytes often put 0 or 1 there,
+which tested a branch the shipped pair never takes.
+
+`tools/parity6k.py` now gives each image its own DSP's byte (`CFG[...]["dspver"]`). Results, 70 runs
+each, default and `--settings export`: **IR 27** same, non-zero in 21 (17 with export); **IR 170** same,
+non-zero in 27 (22); **IR 212** same, non-zero in 14 (12); **IR 37, 58** and sub-accumulator `+0xb6`
+same, with equal residuals. No other row changes: classify is unchanged, and IR 7/8 still differ (PV
+over USART1). **Lifted:** IR 27 to very high, IR 212 to medium, each the 12000XP's rating. IR 170 is
+the same calculation, but its 12000XP rating is low, so nothing carries over.
+
+**The LCD's load figure.** On the 6000XP, as on the 12000XP, the home screen's area 7 (the house icon)
+shows the Grid-tab `Pload`, power-block `+0x70` (6000XP `0x20006ba4`), which no register serves. It
+isn't IR 170. Method: `tools/seg6k.py`'s `trace_one` seeding every word of the power block
+`0x20006b34`-`0x20006bc0`. Only `0x20006ba4` moves area 7, on pages 0-9, × 0.0001 (kW, two decimals).
 
 ## 5. The DSP side: both DSPs build the frame with the same code
 
@@ -284,6 +313,36 @@ constant, or the same small expression), with these exceptions:
 So the frame fields behind every IR in §2's table come from DSP code of the same form on both
 units. That is the DSP-side half of "fed the same way": the ARM decodes the same offsets (§2), and
 the DSPs fill those offsets the same way.
+
+### Tag 3 `+0x2b`: the two DSPs use opposite signs (2026-12)
+
+Tag 3 `+0x2b` (BE32) is the DSP variable `0xac36` on `CEAA-xx09` and `0x9728` on `CCAA-xxxx12`. It is
+the 8-sample average of the Smart Load port power: on the 12000XP the sum of two per-leg terms
+(`0xac38` + `0xac3a`, from `0xac12`/`0xac14`); on the 6000XP one term (`0x96fa` = `0x96fc` + `0x96fe`).
+Both DSPs then fold this quantity into their output and grid powers, behind the same kind of gate
+(an enable bit and a relay/status bit; 12000XP `0xae05` bit 0 with `0xadc1` bit 8, 6000XP `0x9b06` bit 0
+with `0x9ac4` bit 3; state not 2, not 8, ≥ 2). They fold it in with **opposite signs**:
+
+| | 12000XP DSP | 6000XP DSP |
+|---|---|---|
+| per-leg output | `0xac1a += 0xac12`, `0xac1c += 0xac14` | `0x9702 -= 0x96fc`, `0x9704 -= 0x96fe` |
+| total output | `0xac02 += 0xac10` | `0x96f0 -= 0x96fa` |
+| grid, states `0x04/0x10/0x11/0x19`, second gate bit 7 | `+= 0xac12`, `+= 0xac14` | `-= 0x96fc`, `-= 0x96fe` |
+
+The output and grid fields these feed are the same quantities on both units (tag 3 `+0x19`/`+0x21`/
+`+0x27`, lifted by rule A). So for one physical flow, the 6000XP DSP's Smart Load power is the
+negative of the 12000XP DSP's. The 6000XP ARM filters the positive part into IR 153 and the 12000XP
+ARM the negated negative part (§4.1), so the two flips cancel, and the same physical AC-coupled
+inflow reaches IR 153 on both. `tools/parity6k.py … --settings accouple --dsp-sign` models the DSP
+side by negating the field in the 6000XP's frame. Then IR 26, 27, 77, 153, 170, 211, 212, 233, 234,
+36 and 37 all agree in 70/70 power and energy runs, residuals included (IR 153 non-zero in 37, IR 233/234
+in 64).
+
+What this rests on: the DSP side is **static** (Ghidra decompiles, both images), and that the physical
+meaning matches follows from how each DSP uses the variable, not from a capture. It is the same shape
+as kind 4 (a swap on both sides that cancels), but rule A has no kind for a sign flip, so the rows are
+not lifted. Even with such a kind, the 12000XP's own rating for IR 153/233/234 is high only by a
+provisional owner override (evidence medium), so the carry-over would need an owner decision either way.
 
 ### IR 65/66: the ARM swap restores the same sensor role
 
@@ -344,6 +403,8 @@ python3 tools/dsp_hex2bin.py CCAA-xxxx12_dsp_251010_3.hex xx12.bin --byte-addres
   `SetupF28377D.java CPU1` (12000XP) or `tools/ghidra/SetupF2803x.java` (6000XP), then
   `SeedFunctions.java`.
 - **Script path:** give `-scriptPath` the module's `ghidra_scripts` and `tools/ghidra` joined with `;` (a `:` makes Ghidra report `Script not found`).
+- **Module install (2026-12):** after `buildExtension`, unzip `dist/*.zip` and copy its `c28x/data`,
+  `c28x/lib`, `Module.manifest` and `extension.properties` into `Ghidra/Processors/TMS320C28x/`.
 - **Decompile:** `tools/ghidra/DecAll.java` with `DEC_OUT=…` set (keep the output outside the repo),
   then `python3 tools/dsp_tagdiff.py all12.c FUN_00092110 all6.c FUN_003eeab6`.
 - **Reference dumps (2026-12):** `tools/ghidra/DumpRefs.java` (`REF_OUT=…`) lists every instruction with its function and resolved references, and `tools/ghidra/Gaps.java` (`GAP_OUT=…`, run `-process <bin> -noanalysis -readOnly`) force-disassembles the leftover non-blank words. Together they answer "does anything read this RAM word?" (used for HR 59-62 on `CCAA-xxxx15`: `dsp_hex2bin.py CCAA-xxxx15_260519.hex xx15.bin --byte-addressed --base 0x3e8000`, imported as the 6000XP above).

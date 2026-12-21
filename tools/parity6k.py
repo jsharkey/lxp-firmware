@@ -12,6 +12,8 @@ writes only stdout.
   python3 tools/parity6k.py energy [N]     #  ... -> power -> energy integrator
   python3 tools/parity6k.py energy [N] --settings export   # same, with feed-in settings on
   python3 tools/parity6k.py energy [N] --settings accouple # same, with AC Couple engaged
+  python3 tools/parity6k.py energy [N] --settings accouple --dsp-sign  # ... with the 6000XP
+                                           # DSP's sign for the Smart Load port power
   python3 tools/parity6k.py can [N]        # BMS CAN frames -> each image's CAN1 RX path
   python3 tools/parity6k.py can [N] --limits  # ... + the charge/discharge-current ramp (IR 81/82)
   python3 tools/parity6k.py legs PCAP...   # rule B: line vs per-leg sums in a real capture
@@ -23,6 +25,11 @@ How each run works:
     the image's USART2 frame buffer, warm the frame-trust counter, and call the
     image's own distributor (which calls its tag parser). Then call the matched
     functions and read every register through the image's IR getter.
+    Each image gets its own DSP's tag-0 version byte at frame +0x1e (12000XP
+    CEAA-xx09: 3, 6000XP CCAA-xxxx12: 8, docs/56 §5): the 6000XP's tag parser
+    takes the grid power from tag 3 +0x27 only when that byte is >= 2 and
+    otherwise derives it (0x0802018e), so a random byte there would test a
+    branch the real DSP never selects (docs/56 §4.3).
     The energy run seeds the integrator's 13 u32 sub-accumulators
     (struct +0xa2..+0xd2, same offsets on both) 200000 counts under the
     0x36EE80 quantum, so a run crosses it, and also compares the residuals.
@@ -46,6 +53,11 @@ How each run works:
                 IR 153 (and IR 233/234).
     The byte distribution is widened to full-range bytes for these runs, so
     signed s32 fields take both signs and powers cross the 100 W export floor.
+  * --dsp-sign (with any of the above): negate tag 3 +0x2b (BE32, the Smart
+    Load port power) in the 6000XP's copy of each frame. That models the DSP
+    side: the 6000XP DSP subtracts this quantity where the 12000XP DSP adds it
+    (output and grid power, docs/56 §5), so the same physical flow reaches the
+    wire with opposite signs. Static DSP evidence, not a capture.
   * can --limits: as can, but 0x351 carries realistic limits (charge V 48.0-60.0 V,
     charge/discharge current 0-200.0 A, discharge V 40.0-48.0 V) and, after the
     frames, each image's own code runs the steps the plain run leaves out, which
@@ -88,11 +100,11 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, "tests"))
 
 CFG = {
-    "12k": dict(img="reference/ceaa-07xx_vE_260214.bin", fbuf=0x2000af60, ctr=0x2000da3e,
+    "12k": dict(img="reference/ceaa-07xx_vE_260214.bin", fbuf=0x2000af60, ctr=0x2000da3e, dspver=3,
                 dist=0x0802677a, get=0x0801deec, energy=0x2000c95c, hrget=0x0801d48c,
                 settings=0x2000c85c, acflag=0x2000d9c8, bmsagg=0x080359dc, ramp=0x08033c10,
                 fn=dict(classify=0x0801a678, power=0x08018d44, energy=0x080365b0)),
-    "6k": dict(img="reference/ccaa-xx12xx_comm_250806.bin", fbuf=0x20004af0, ctr=0x20007342,
+    "6k": dict(img="reference/ccaa-xx12xx_comm_250806.bin", fbuf=0x20004af0, ctr=0x20007342, dspver=8,
                dist=0x0802098a, get=0x08035088, energy=0x200064ac, hrget=0x0803468c,
                settings=0x200063ac, acflag=0x200072cc, bmsagg=0x0801b390, ramp=0x080194f4,
                fn=dict(classify=0x08013674, power=0x08011dd8, energy=0x0801c158)),
@@ -104,7 +116,7 @@ QUANTUM = 0x36ee80
 REGS = {
     "classify": [0, 6, 60, 61, 62, 63, 77, 113],
     "power": [0, 7, 8, 10, 11, 16, 17, 19, 24, 25, 26, 27, 129, 130, 131, 132,
-              153, 211, 212, 232],
+              153, 170, 211, 212, 232],
     "energy": [28, 29, 31, 32, 33, 34, 35, 36, 37, 46, 48, 50, 52, 54, 56, 58,
                69, 133, 134, 135, 137, 233, 234],
     "can": [4, 5, 81, 82, 83, 84, 85, 86, 87, 88, 89, 95, 96, 97, 98, 99, 100,
@@ -194,9 +206,24 @@ def check_settings(k, sim, name):
     return got
 
 
+DSP_SIGN = False
+
+
+def own_frame(k, f):
+    """Image k's copy of a frame: its DSP's version byte, and with --dsp-sign its sign."""
+    f = bytearray(f)
+    if f[0x14] == 0:
+        f[0x1e] = CFG[k]["dspver"]
+    if DSP_SIGN and k == "6k" and f[0x14] == 3:
+        v = struct.unpack(">i", bytes(f[0x2b:0x2f]))[0]
+        f[0x2b:0x2f] = struct.pack(">i", -v if v != -2 ** 31 else 2 ** 31 - 1)
+    return bytes(f)
+
+
 def dsp_run(k, sim, frs, fns, regs, iters=3):
     c = CFG[k]
     for f in frs:
+        f = own_frame(k, f)
         sim.uc.mem_write(c["fbuf"], f)
         sim.uc.mem_write(c["ctr"], b"\x54\x00")
         sim.call(c["dist"], ())
@@ -408,7 +435,9 @@ def main():
         args = [a for a in sys.argv[2:] if a != "--limits"]
         cmd_can(int(args[0]) if args else 8, limits="--limits" in sys.argv)
     else:
-        args = sys.argv[2:]
+        global DSP_SIGN
+        args = [a for a in sys.argv[2:] if a != "--dsp-sign"]
+        DSP_SIGN = "--dsp-sign" in sys.argv
         settings = None
         if "--settings" in args:
             i = args.index("--settings")
