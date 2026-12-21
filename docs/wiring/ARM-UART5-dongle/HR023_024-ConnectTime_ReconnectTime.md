@@ -98,6 +98,13 @@ Raised from medium to high under the [Monitor Center rule](provenance.md#monitor
 - **HR 24** `ReconnectTime`, 12000XP: Monitor Center Overview p.22, p.40 "Reconnect Time(s)".
 - **HR 24** `ReconnectTime`, 6000XP: Monitor Center Overview p.22, p.40 "Reconnect Time(s)".
 
+### 6000XP: where they go (2026-12)
+
+- **ARM.** On `ccaa-xx12xx` the two bytes (`0x200068b1`/`b2`) have no ARM consumer. The only reader outside the defaults, sanitizer, getter and writer is the block-8 staging routine `0x0801f0da`, which the filler calls. It puts HR 24 at block 8 `0x19` and HR 23 at `0x1a`. An earlier note called them "live on the ARM"; that came from `ramxref` filing the routine under the preceding `sub_0801f092` ([correction](HR025_062-grid-protection.md#6000xp-the-dsp-discards-the-trip-times-2026-12)).
+- **`ccaa-xx15xx_260519` widens them.** HR 23 and 24 are u16s at settings `+0x94`/`+0x96` (base `0x20009df8`), and fill block 8 `0x19`-`0x1c` as two BE16s (HR 24 first).
+- **DSP.** `CCAA-xxxx12` drops block 8, so on that release neither value is used. `CCAA-xxxx15` parses `0x19`-`0x1c` into `0x9b0a`. `FUN_003f0872` then sets a timer's count limit (`0x9683`) to 50 × HR 23, or × HR 24 when state bit `0x9ac5 & 0x80` is set. Fifty counts a second suggests a 20 ms tick (inferred), so on that release they act as connect/reconnect delays in seconds. Ratings are unchanged.
+- Full trace: [HR 59-62 section](HR025_062-grid-protection.md#hr-59-62-never-used-on-either-model-2026-12).
+
 ## Test coverage
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._

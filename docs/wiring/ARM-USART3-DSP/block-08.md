@@ -41,3 +41,17 @@ word `0xABE4` is a live value that could differ at runtime, but since the DSP ne
 reads it here that does not affect behaviour. Proven by
 [`tests/test_dsp_push.py`](../../../tests/test_dsp_push.py)
 `::test_ours_calibration_gains_match_factory`, `make test-sim`.
+
+## 6000XP block 8 (2026-12): a different block
+
+The 6000XP's block 8 shares only the id with the 12000XP's. It carries settings (sweep: `tools/dsppush6k.py`; static on `ccaa-xx15xx`):
+
+| off | content |
+|---|---|
+| `0x15` | HR 63 (u8) |
+| `0x16` / `0x17` / `0x18` | HR 59 / HR 61 / HR 60 (u8 each) |
+| `0x19`-`0x1c` | HR 24, HR 23: one byte each at `0x19`/`0x1a` on `ccaa-xx12xx`; BE16 each on `ccaa-xx15xx` |
+| `0x1d`/`0x1e` | HR 62 (BE16) |
+| `0x1f`- | grid trip points (HR 28-30, 33, 34, 38, 42, 43) |
+
+DSP `CCAA-xxxx12` has no block-8 case and drops it. `CCAA-xxxx15` reads only `0x15`-`0x1c`: `0x9b08` (HR 63/59/61/60), which nothing reads, and `0x9b0a` (HR 23/24), a connect/reconnect timer. Trace: [HR025_062](../ARM-UART5-dongle/HR025_062-grid-protection.md#hr-59-62-never-used-on-either-model-2026-12).

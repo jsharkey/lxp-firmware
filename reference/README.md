@@ -60,6 +60,15 @@ the 12000XP or back.** Tag every 18kPV address with the image.
 | why this one | the com image of the `ccaa-1C1212` firmware triple (MPPT `CBAA-1C`, DSP `CCAA-xxxx12`) in `lxp-factory/6000xp/` |
 | used by | the `6000XP` columns and `### 6000XP serving` sections of `docs/wiring/ARM-UART5-dongle/`, `tools/reg_ram_trace.py` (6000XP mode: IR getter `sub_08035088`, HR getter `sub_0803468c`, handler `sub_0803604c`), `tools/seg6k.py` (segment-LCD emulation) |
 
+### Second 6000XP image (ccaa-xx15xx, static use only)
+
+| | value |
+|---|---|
+| file | `reference/ccaa-xx15xx_260519.bin` (`tools/hex2bin.py` from the private `lxp-factory/6000xp/ccaa-xx15xx_260519.hex`) |
+| md5 (flat .bin) | `7b15dc80e4a568991a52e581d126bdfb` |
+| why | the com image of the newer `ccaa-1E1515` triple (DSP `CCAA-xxxx15`) |
+| used by | the HR 59-62 / block-8 trace in [`HR025_062`](../docs/wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#hr-59-62-never-used-on-either-model-2026-12) (static: settings base `0x20009df8`, HR getter `0x08036750`, block-8 staging `0x08020ee4`). No emulator harness targets it yet |
+
 **No 6000XP address transfers to the 12000XP or back**, even though the code is a
 close sibling ([`docs/12`](../docs/12-6000xp.md)). Tag every 6000XP address with the image.
 
