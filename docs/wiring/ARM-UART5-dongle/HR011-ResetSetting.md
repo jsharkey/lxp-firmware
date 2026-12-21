@@ -59,13 +59,13 @@ BMS charge/discharge switch requests, bit 7 → `SCB->AIRCR` reboot. Bits 1/2/3/
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | HR 11 bit 0 | ResetSetting.EnergyRecordClr | Clear energy + running-time records | — (command) | — | — | no | low (Modbus PDF only; per-bit handler not traced) | no | medium (firmware trace + Modbus PDF: clears the five 0x100-byte energy blocks `0x20007cec`-`0x200085eb`; no LCD key, 18kPV manual silent) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 11 bit 1 | ResetSetting.AlltoDefault | Restore settings to defaults | — (command) | — | — | no | medium (12000XP manual p.71 Monitor Center *Reset* › `All to Default` + firmware trace; no HMI item) | no | medium (firmware trace + Modbus PDF: re-runs the settings defaults, e.g. writes `0x200088fa`, `0x200088fc`; no LCD key, 18kPV manual silent) | no | n/a (not served: constant 0 on ccaa-xx12xx) | firmware trace | — | — | — |
+| HR 11 bit 1 | ResetSetting.AlltoDefault | Restore settings to defaults | — (command) | — | — | no | high (Monitor Center: 12000XP manual §16.6 p.71 `All to Default` and Monitor Center Overview p.26 "Reset", p.41 "All to Default"; was medium: 12000XP manual p.71 Monitor Center *Reset* › `All to Default` + firmware trace; no HMI item) | no | high (Monitor Center Overview p.26 "Reset", p.41 "All to Default"; was medium: firmware trace + Modbus PDF: re-runs the settings defaults, e.g. writes `0x200088fa`, `0x200088fc`; no LCD key, 18kPV manual silent) | no | n/a (not served: constant 0 on ccaa-xx12xx) | firmware trace | — | — | — |
 | HR 11 bit 2 | ResetSetting.AdjRatioClr | Correction coefficients to default | — (command) | — | — | no | low (Modbus PDF only) | no | medium (firmware trace + Modbus PDF: writes `0x400` (1.0) to the correction-coefficient table from `0x200089c0`; no LCD key) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 | HR 11 bit 3 | ResetSetting.FaultRecordClr | Clear fault record | — (command) | — | — | no | low (Modbus PDF only) | no | medium (firmware trace + Modbus PDF: clears the fault record `0x200086ec`-`0x200087eb` only, not the alarm record; no LCD key) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 | HR 11 bit 4 | ResetSetting.MonitorData | Clear offline monitoring records | — (command) | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only; latched into the pending-command word `0x2000988c`; its handler wasn't traced) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 | HR 11 bit 5 | ResetSetting.BMSChgSWOn | Turn on BMS charge switch | — (command) | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only; latched into `0x2000988c`; handler not traced) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 | HR 11 bit 6 | ResetSetting.BMSDischgSWOn | Turn on BMS discharge switch | — (command) | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only; latched into `0x2000988c`; handler not traced) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 11 bit 7 | ResetSetting.InvReboot | Restart inverter | — (command) | — | — | no | medium (12000XP manual p.66 Monitor Center `Restart inverter` + firmware trace `SYSRESETREQ`; no HMI item) | yes | very high (LCD Basic › `Restart inverter` › `Reset` › `Yes` sets the same reboot request `0x20009b14` + 18kPV manual p.47 text and figure `Restart Inverter` + Modbus PDF) | no | n/a (not served: constant 0 on ccaa-xx12xx) | HMI trace | — | — | — |
+| HR 11 bit 7 | ResetSetting.InvReboot | Restart inverter | — (command) | — | — | no | high (Monitor Center: 12000XP manual §16 p.66 `Restart inverter` and Monitor Center Overview p.20, p.28 "Restart Inverter"; was medium: 12000XP manual p.66 Monitor Center `Restart inverter` + firmware trace `SYSRESETREQ`; no HMI item) | yes | very high (LCD Basic › `Restart inverter` › `Reset` › `Yes` sets the same reboot request `0x20009b14` + 18kPV manual p.47 text and figure `Restart Inverter` + Modbus PDF) | no | n/a (not served: constant 0 on ccaa-xx12xx) | HMI trace | — | — | — |
 | HR 11 bits 8-15 | ResetSetting.rsvd | reserved | — | — | — | no | low (Modbus PDF only) | no | low (Modbus PDF only; bit 8 latches into `0x2000988c` like bits 4-6; 9-15 do nothing) | no | n/a (not served: constant 0 on ccaa-xx12xx) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
 
 ### Per-source detail
@@ -110,6 +110,14 @@ No LCD key does what bits 0-6 do: none of the other `517E`/`517F` bits re-runs t
 
 - 12000XP: the manual describes bits 1 and 7 only as Monitor Center actions (`All to Default`, `Restart inverter`), which reach the inverter through the dongle. It doesn't name the register, so the link to HR 11 rests on the Modbus PDF and the firmware trace. Per-bit handlers for bits 0/2/3/4/5/6 are still untraced on the 12000XP image.
 - 18kPV: Modbus PDF `InvReboot` = LCD `Restart inverter` = 18kPV manual `Restart Inverter`.
+
+### Monitor Center (2026-12)
+
+Raised from medium to high under the [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12) (owner decision, 2026-12): a concept a Monitor Center document defines, expands on or mentions raises a medium field to high. The per-source tables above predate it.
+
+- **HR 11 bit 1** `ResetSetting.AlltoDefault`, 12000XP: 12000XP manual §16.6 p.71 `All to Default` and Monitor Center Overview p.26 "Reset", p.41 "All to Default".
+- **HR 11 bit 1** `ResetSetting.AlltoDefault`, 18kPV: Monitor Center Overview p.26 "Reset", p.41 "All to Default".
+- **HR 11 bit 7** `ResetSetting.InvReboot`, 12000XP: 12000XP manual §16 p.66 `Restart inverter` and Monitor Center Overview p.20, p.28 "Restart Inverter".
 
 ## Test coverage
 

@@ -25,8 +25,8 @@ below). A stored `0` is replaced by the default on config load (30 s / 60 s).
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HR 23 | ConnectTime | grid connection waiting time | s | 1 | 0 | no | medium (firmware trace + black-box: served, 1-255, default 30; name and unit from the Modbus PDF; its 30-600 range doesn't hold, see discrepancies) | no | medium (firmware trace + Modbus PDF: u16 `0x200088fe`, writes 0-600; no LCD field, 18kPV manual silent; Lux LXP-LB-US 12K manual p.45 Rule 21 enter service `Connection delay time` in s, default 300, 1-600, agrees on name, unit and the 600 s ceiling; firmware also accepts 0; 300 s is the Rule 21 profile default) | no | medium (firmware bounds + Modbus PDF: writes accept 1-255 s (`tools/write6k.py`); served from byte `0x200068b1` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
-| HR 24 | ReconnectTime | grid reconnection waiting time | s | 1 | 0 | no | medium (firmware trace + black-box: served, 1-255, default 60; name and unit from the Modbus PDF; its 0-900 range doesn't hold, see discrepancies) | yes | very high (LCD Advanced › `Reconnect time(S)`, s16 3.0 + 18kPV manual p.50 Advanced figure `Reconnect time(S)` + Modbus PDF `ReconnectTime` s; writes 0-3600) | no | medium (firmware bounds + Modbus PDF: writes accept 1-255 s (`tools/write6k.py`); served from byte `0x200068b2` raw; 6000XP manual silent) | HMI trace | — | — | — |
+| HR 23 | ConnectTime | grid connection waiting time | s | 1 | 0 | no | high (Monitor Center Overview p.22, p.40 "Connect Time(s)"; was medium: firmware trace + black-box: served, 1-255, default 30; name and unit from the Modbus PDF; its 30-600 range doesn't hold, see discrepancies) | no | high (Monitor Center Overview p.22, p.40 "Connect Time(s)"; was medium: firmware trace + Modbus PDF: u16 `0x200088fe`, writes 0-600; no LCD field, 18kPV manual silent; Lux LXP-LB-US 12K manual p.45 Rule 21 enter service `Connection delay time` in s, default 300, 1-600, agrees on name, unit and the 600 s ceiling; firmware also accepts 0; 300 s is the Rule 21 profile default) | no | high (Monitor Center Overview p.22, p.40 "Connect Time(s)"; was medium: firmware bounds + Modbus PDF: writes accept 1-255 s (`tools/write6k.py`); served from byte `0x200068b1` raw; 6000XP manual silent) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — |
+| HR 24 | ReconnectTime | grid reconnection waiting time | s | 1 | 0 | no | high (Monitor Center Overview p.22, p.40 "Reconnect Time(s)"; was medium: firmware trace + black-box: served, 1-255, default 60; name and unit from the Modbus PDF; its 0-900 range doesn't hold, see discrepancies) | yes | very high (LCD Advanced › `Reconnect time(S)`, s16 3.0 + 18kPV manual p.50 Advanced figure `Reconnect time(S)` + Modbus PDF `ReconnectTime` s; writes 0-3600) | no | high (Monitor Center Overview p.22, p.40 "Reconnect Time(s)"; was medium: firmware bounds + Modbus PDF: writes accept 1-255 s (`tools/write6k.py`); served from byte `0x200068b2` raw; 6000XP manual silent) | HMI trace | — | — | — |
 
 Served on ceaa-07xx (real RAM, writable), but on no HMI screen and not in the
 12000XP manual, so name and unit rest on the Modbus PDF alone. Use the **factory range 1-255**
@@ -68,6 +68,16 @@ Writes: HR 23 accepts 0-600 and HR 24 accepts 0-3600; both refuse anything above
 
 - **Range discrepancy (12000XP):** Modbus PDF 30-600 s and 0-900 s vs factory 1-255 s (one-byte store). Rated medium rather than conflict: only the Modbus PDF disagrees, and the firmware range is black-box confirmed. The 18kPV stores 16 bits and takes 0-600 / 0-3600. The T24 verdicts already show this. [docs/31 Q11](../../31-factory-quirks.md) used to call HR 24 precondition-gated. **The static trace disagrees:** HR 24 accepts 1-255 in any state; the sweep's probes (0 / 900 / 901) just all fall outside that window. Confirmed black-box (2026-12): fresh-boot factory writes of HR 23 = 0/1/255/256 and HR 24 = 1/60/255/256 give reject:3 / accept / accept / reject:3 and accept ×3 / reject:3. Q11 is corrected, and our validator now enforces 1-255 for both.
 - Ours stores HR 23 as one byte too ([`settings_map.h`](../../../include/inv/settings_map.h)), so it matches the factory width.
+
+### Monitor Center (2026-12)
+
+Raised from medium to high under the [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12) (owner decision, 2026-12): a concept a Monitor Center document defines, expands on or mentions raises a medium field to high. The per-source tables above predate it.
+
+- **HR 23** `ConnectTime`, 12000XP: Monitor Center Overview p.22, p.40 "Connect Time(s)".
+- **HR 23** `ConnectTime`, 18kPV: Monitor Center Overview p.22, p.40 "Connect Time(s)".
+- **HR 23** `ConnectTime`, 6000XP: Monitor Center Overview p.22, p.40 "Connect Time(s)".
+- **HR 24** `ReconnectTime`, 12000XP: Monitor Center Overview p.22, p.40 "Reconnect Time(s)".
+- **HR 24** `ReconnectTime`, 6000XP: Monitor Center Overview p.22, p.40 "Reconnect Time(s)".
 
 ## Test coverage
 

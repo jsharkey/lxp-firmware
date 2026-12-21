@@ -85,8 +85,9 @@ How to use them:
   old figure differs from the V18 LCD (e.g. it lacks the Grid page's `Pgen`), the V18 LCD wins and
   the difference is a note, not a conflict.
 - The v2.4.2/2.1 *Installer Settings* chapter describes the **web** settings pages. It is manual text
-  for a setting's name, unit and purpose, but it isn't an LCD figure: a setting with no LCD field
-  stays at **medium** with it (one rating signal plus the firmware trace).
+  for a setting's name, unit and purpose, but it isn't an LCD figure. It is also a Monitor Center
+  document, so since 2026-12 it raises a medium setting to **high**
+  ([Monitor Center documents](#monitor-center-documents-owner-decision-2026-12)).
 
 The **Trace** is what makes an HMI observation count for a *register*: the label
 `Vpv1:` on screen is evidence for **IR 1** only because the IR 1 getter and the
@@ -131,8 +132,9 @@ p.27"). In 1.1.7, 1.6.3 and 1.7.2 the printed page is also PDF page − 3. The f
   v1.7.1 "removed redundant EG4 Monitor Center information". Before that, two sections (*End User
   Settings* and *Installer Settings*; v1.6.3 §6-7, pp.24-32) defined each **web** setting by name,
   with ranges and some enum values. Like the 18kPV's *Installer Settings* chapter, this is manual text
-  for a setting's name, unit and purpose. A setting with no LCD field stays at **medium** with it.
-  It added a rating signal for HR 21 bit 9 (`Normal / Standby`), HR 149-151 (equalization) and HR 0
+  for a setting's name, unit and purpose. On its own (no LCD field) it gives **medium**, and as a
+  Monitor Center document it raises that medium to **high**
+  ([Monitor Center documents](#monitor-center-documents-owner-decision-2026-12)). It added a rating signal for HR 21 bit 9 (`Normal / Standby`), HR 149-151 (equalization) and HR 0
   bits 10-14 (`Lead-acid Capacity`, a selection; the LCD then traced it). The resume margins
   "EOD + 3 V" / "EOD SOC + 10 %" (v1.3-v1.6.3) match the HR 253/254 code defaults, and so does
   v1.7.3's own spec table (p.2), which the HR 253/254 cells had missed.
@@ -153,7 +155,7 @@ p.27"). In 1.1.7, 1.6.3 and 1.7.2 the printed page is also PDF page − 3. The f
 
 ### Which sources can earn which rating
 
-**Only the Manual PDF and the HMI/LCD (traced) are rating signals.** "Manual" means the model's own user manual (any revision), for the 18kPV the LCD Menu Map it links, and the **LuxPower twin's manual** under the rule below; nothing else (owner decision, 2026-12). The Modbus
+**Only the Manual PDF and the HMI/LCD (traced) are rating signals.** "Manual" means the model's own user manual (any revision), for the 18kPV the LCD Menu Map it links, and the **LuxPower twin's manual** under the rule below; nothing else (owner decision, 2026-12). The one addition is the **Monitor Center** rule below, which can raise a medium to a high. The Modbus
 PDF is the register list we start from and a source of hints for where to look,
 but it is not evidence on its own: it was written for another model and is often
 wrong about units, ranges and which registers are served. It can only **boost a
@@ -211,6 +213,41 @@ manual p.N" (printed page). The comparison of the 6000XP and 18kPV manuals with 
 - **Lux text can be wrong too** (e.g. its 6000XP setting 28 repeats setting 27, and it labels W002
   "AFCI Com failure"). It never overrides a trace.
 
+### Monitor Center documents (owner decision, 2026-12)
+
+The Monitor Center is EG4's cloud site. Its *Remote Set* and *Working Mode* pages write the holding
+registers through the dongle, and its *Monitor* and *Data* tabs show the input registers. **A concept
+that a Monitor Center document defines, expands on or merely mentions is enough to raise a medium
+field to high**, on any model. The Monitor Center documents are:
+
+| document | where | cite as |
+|---|---|---|
+| **EG4 Monitor Center Overview** v1.1.0 (EG4, 2026; 55 pages; covers every EG4 hybrid model) | `lxp-factory/monitor-center/EG4-Monitor-Center-Overview.pdf` (md5 `5f80a4fc53c2ac1adba30380c9d6ce1a`) | "Monitor Center Overview p.N" (printed page = PDF page − 2) |
+| the **Monitor Center chapter of the model's own manual** | 12000XP manual §16 *Monitor Center Settings* (pp.65-73); 18kPV manual v2.4.2 / v2.1 *Installer Settings* and Monitor Center glossaries; 6000XP manual v1.1.7-v1.6.3 *End User Settings* / *Installer Settings* | the manual page, as usual |
+
+How to apply it:
+
+- **Medium → high only.** It doesn't lift a low (that would need a second rule), doesn't settle a
+  conflict, and never by itself makes a very high (that still needs the HMI/LCD, the manual and the
+  Modbus PDF to agree).
+- **Same concept.** The Monitor Center item must be the same setting or quantity the register holds,
+  tied to it by meaning (as for glossaries): e.g. *Grid Sell Back* is HR 21 bit 15 FeedInGridEn. A
+  nearby word isn't enough. Note a wording difference under *Terminology / discrepancies*.
+- **It doesn't repair a missing link.** A field that is medium because the register ↔ field link
+  isn't proven (e.g. HR 9's `07` digit and the register are separate constants, or IR 113 on the
+  6000XP, whose register isn't what the LCD shows) stays medium.
+- **Per attribute.** It raises the attributes it speaks to. The name/meaning always; the unit only
+  where it states one that agrees (e.g. *AC Charge Power (kW)* doesn't settle a 0-100 range read as
+  %, so that unit stays medium); a value list only where it gives one (e.g. *EPS Voltage Set* options
+  202, 208, 220, 230, 240, p.28).
+- **The Overview covers several models** and warns that some features exist only on some. It counts
+  for a model wherever that model serves the register and our trace ties the register to the concept.
+- **Traced keeps its meaning.** A row raised by this rule is traced only where its high rests on an
+  HMI/LCD trace (a medium "HMI render, manual silent" row becomes traced; a firmware-only row doesn't).
+- **Cell wording:** `high (Monitor Center Overview p.N "<label>"; <the earlier evidence>)`, and the
+  file's `### Monitor Center (2026-12)` note lists what was raised.
+- The **EG4 Connect app guide** (below) is not a Monitor Center document and is still not a signal.
+
 ## Confidence scale
 
 Rate each **attribute** of each field separately (name, unit/scale, values/enum,
@@ -222,7 +259,7 @@ manual. One model's manual is never evidence for another model; the LuxPower twi
 |---|---|
 | **very high** | HMI/LCD (traced) and the model's Manual PDF agree, **and** the Modbus PDF agrees too (unit/precision differences proven through the rendering, as above, don't block it) |
 | **high** | HMI/LCD (traced) and the model's Manual PDF agree; the Modbus PDF is silent, or disagrees only on something the rendering proves |
-| **medium** | one rating signal only: HMI/LCD (traced) with the manual silent (whatever the Modbus PDF says), or the manual with no traced HMI/LCD field. Also HMI/LCD + manual agreeing when the RAM link to the register isn't proven, or firmware trace / black-box test + Modbus PDF (or a live dongle capture standing in for it) only. These can't reach high without the manual or HMI/LCD |
+| **medium** | one rating signal only: HMI/LCD (traced) with the manual silent (whatever the Modbus PDF says), or the manual with no traced HMI/LCD field. Also HMI/LCD + manual agreeing when the RAM link to the register isn't proven, or firmware trace / black-box test + Modbus PDF (or a live dongle capture standing in for it) only. These can't reach high without the manual or HMI/LCD, or a [Monitor Center](#monitor-center-documents-owner-decision-2026-12) description of the same concept |
 | **low** | Modbus PDF only (inferred, not traced), or served but only partly usable (e.g. a served word whose bits nothing can set, or a served byte the vendor fills with a constant) |
 | **n/a** | the register is **never served** by this model's factory image: the getter reads no RAM and returns a constant, the read is refused with an exception, or the slot is Daybreak-only. Not a confidence statement: there is no factory field to be right or wrong about. Keep the reason in the cell, e.g. `n/a (not served: constant 0 on ceaa-07xx)`. An `n/a` row is never traced |
 | **conflict** | the HMI/LCD and the manual disagree, or the field's meaning (not just its unit/precision) disagrees with the Modbus PDF and the model's own HMI/LCD and manual don't both settle it: say how |
@@ -336,8 +373,10 @@ manual** (owner decision, 2026-12). Cite it as "18kPV LCD Menu Map p.N" (PDF pag
   Both cover several models. The app guide has 12000XP-specific statements (§10.4: off-grid models
   have no CT or peak-shaving settings and do offer *Output Priority*; §6.6: the 12000XP's advanced operating modes are
   AC First and AC Charge). They describe some fields the 12000XP manual leaves out (e.g. System
-  Charge SOC/Volt Limit, generator cool-down). They are **not** the model's manual, so they aren't
-  rating signals unless the owner decides otherwise. Note: the app's *Output Priority* conflicts
+  Charge SOC/Volt Limit, generator cool-down). **The Monitor Center overview became a rating signal
+  in 2026-12** ([Monitor Center documents](#monitor-center-documents-owner-decision-2026-12)); it is now
+  kept as `lxp-factory/monitor-center/EG4-Monitor-Center-Overview.pdf`. The app guide is still
+  **not** a rating signal. Note: the app's *Output Priority* conflicts
   with HR 145 being unserved on ceaa-07xx.
 
 A field is **traced** when the HMI/LCD attribute is backed by a firmware trace
