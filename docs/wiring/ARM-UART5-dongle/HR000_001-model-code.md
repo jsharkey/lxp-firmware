@@ -209,6 +209,14 @@ single fields into LCD variables:
 - **On the 12000XP, HR 1 bits 0 and 1-2 have other uses** (the AFCI poll, a UART4 task test). The field names in the summary are the 12000XP's; the 18kPV cells say what the bits are on that image.
 - **Writes:** HR 1 accepts any word. HR 0 accepts writes too, with a validator on some bit fields (`trace18k.py --writes` byte scan: low byte up to 244, high byte up to 254); not analysed further.
 
+### Checked against the never-used rule (2026-12)
+
+HR 0 b15 and HR 1 b3 were listed as "no reader" on the 12000XP, but neither meets the [never used](provenance.md#never-used-fields-owner-decision-2026-12) bar, so both stay **low**:
+- HR 0 with b15 flipped (`0x9ac0` vs `0x1ac0`) moves block 0 `0x17` and block 5 `0x2a`. Whether that comes from the bit or from what an HR 0 write recomputes isn't separated. Either way, it isn't "no effect".
+- HR 1 with b3 flipped (`0x000b` vs `0x0003`) moves block 0 `0x16`, a known Modbus-buffer residue offset. That's inconclusive rather than clean.
+
+Sweep: each value written on its own fresh boot of ceaa-07xx, then DSP config blocks 0-11 built and compared over the full 64-byte frame, residue offsets included; control HR 21 bit 1 moves block 0 `0x2c` in the same run.
+
 ### Terminology / discrepancies
 
 - **The Modbus PDF has no HR 0 or HR 1.** The field names in this file are ours. The 12000XP

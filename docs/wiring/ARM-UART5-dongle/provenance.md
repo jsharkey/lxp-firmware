@@ -248,6 +248,33 @@ How to apply it:
   file's `### Monitor Center (2026-12)` note lists what was raised.
 - The **EG4 Connect app guide** (below) is not a Monitor Center document and is still not a signal.
 
+### Never used fields (owner decision, 2026-12)
+
+A served field, or a bit or bit-field of a served word, rates **n/a (unused)** on a model when the evidence shows that nothing in that model's firmware acts on it. The bar has four parts, and every one must hold on that model's own image:
+
+1. **ARM, static.** Every reader of the field's RAM is listed: `tools/ramxref.py`, plus a literal-pool search for the struct base, so that base-plus-offset accesses through a loaded pointer are caught too. Each reader is one of:
+   - the Modbus getter or writer;
+   - the factory-defaults writer;
+   - the config load, save or flash check;
+   - a sanitizer that only keeps the stored value in range.
+
+   For a bit, each remaining reader of the word is shown to mask the bit out: its `ubfx`/`tst`/`ands`/`lsrs` never selects it.
+2. **DSP, black-box.** Two different values are each written on a fresh boot, then every ARM → DSP config block is built (blocks 0-11, the full 64-byte frame). Not one byte may differ, residue offsets included. A control register in the same run must move its known byte (HR 21 bit 1 → block 0 `0x2c` on the 12000XP). For a bit, the two values are the boot word and the boot word with that bit flipped.
+3. **No reachable HMI/LCD field** shows or edits it. If a panel shows it, the user can see it, and that counts as a use.
+4. **Release named.** The cell names the image checked, e.g. `ceaa-07xx`. A later release that starts using the field reverses the rating for that release.
+
+**What doesn't count:**
+- A clean DSP sweep alone, without the static half, doesn't meet the bar: the ARM might act on the value locally.
+- A static "no reader" alone doesn't either: block copies into a DSP frame aren't resolved by the tool.
+- A sweep where one of the two values doesn't store proves nothing.
+- A model without its own DSP image or push harness (currently the 18kPV and the 6000XP) can't meet part 2. Its "no reader" findings stay at their current rating.
+- Another model's use, or non-use, of the same register is never evidence.
+
+**Cell format:**
+- `n/a (unused: <what was checked>; was <old rating>: <old reason>)`. The old rating stays visible, as for overrides, so the meaning evidence isn't lost.
+- `traced` is `no`.
+- The Labels & descriptions rows keep the field's meaning, and say it has no effect on that model.
+
 ## Confidence scale
 
 Rate each **attribute** of each field separately (name, unit/scale, values/enum,
@@ -261,7 +288,7 @@ manual. One model's manual is never evidence for another model; the LuxPower twi
 | **high** | HMI/LCD (traced) and the model's Manual PDF agree; the Modbus PDF is silent, or disagrees only on something the rendering proves |
 | **medium** | one rating signal only: HMI/LCD (traced) with the manual silent (whatever the Modbus PDF says), or the manual with no traced HMI/LCD field. Also HMI/LCD + manual agreeing when the RAM link to the register isn't proven, or firmware trace / black-box test + Modbus PDF (or a live dongle capture standing in for it) only. These can't reach high without the manual or HMI/LCD, or a [Monitor Center](#monitor-center-documents-owner-decision-2026-12) description of the same concept |
 | **low** | Modbus PDF only (inferred, not traced), or served but only partly usable (e.g. a served word whose bits nothing can set, or a served byte the vendor fills with a constant) |
-| **n/a** | the register is **never served** by this model's factory image: the getter reads no RAM and returns a constant, the read is refused with an exception, or the slot is Daybreak-only. Not a confidence statement: there is no factory field to be right or wrong about. Keep the reason in the cell, e.g. `n/a (not served: constant 0 on ceaa-07xx)`. An `n/a` row is never traced |
+| **n/a** | the register is **never served** by this model's factory image: the getter reads no RAM and returns a constant, the read is refused with an exception, or the slot is Daybreak-only. **Or it is served but [never used](#never-used-fields-owner-decision-2026-12)**: proven to have no effect anywhere in that model's firmware. Not a confidence statement: there is no factory field to be right or wrong about, or nothing it controls. Keep the reason in the cell, e.g. `n/a (not served: constant 0 on ceaa-07xx)` or `n/a (unused: …; was low: …)`. An `n/a` row is never traced |
 | **conflict** | the HMI/LCD and the manual disagree, or the field's meaning (not just its unit/precision) disagrees with the Modbus PDF and the model's own HMI/LCD and manual don't both settle it: say how |
 
 A **figure in the Manual PDF** that pictures the model's own HMI/LCD page counts as
