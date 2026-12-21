@@ -269,7 +269,7 @@ A served field, or a bit or bit-field of a served word, rates **n/a (unused)** o
 - A clean DSP sweep alone, without the static half, doesn't meet the bar: the ARM might act on the value locally.
 - A static "no reader" alone doesn't either: block copies into a DSP frame aren't resolved by the tool.
 - A sweep where one of the two values doesn't store proves nothing.
-- A model without a push harness (currently the 18kPV) can't meet part 2. Its "no reader" findings stay at their current rating.
+- A model without a push harness can't meet part 2. All three models now have one (the 18kPV since 2026-12).
 
 **6000XP pass (2026-12, `ccaa-xx12xx_comm_250806`).** Part 2 uses [`tools/dsppush6k.py`](../../../tools/dsppush6k.py).
 - **The harness.** The 6000XP's ARM builds the same type-1 config frame as the 12000XP's: builder `sub_0802176a` (`0x41`, type 1, length `0x2c`) and per-block filler `sub_08020a50(buf, 0x14, id)`. Blocks 0-10 carry fields; 11-15 hold only their id. Each write starts from the same fully booted snapshot that `tools/write6k.py` uses, then blocks 0-15 are filled into a buffer pre-set to `0xa5` and compared over `0x200` bytes. Controls: HR 21 bit 1 moves block 0 `0x2c`, as on the 12000XP, and an HR 68 window moves block 4 `0x17`/`0x18`. The "changed" marker (block 0 `0x26`, blocks 3-6 `0x16`) moves only when a pushed bit changes, so a dead bit leaves it alone.
@@ -291,6 +291,21 @@ A served field, or a bit or bit-field of a served word, rates **n/a (unused)** o
   - HR 120 bit 0: the packer `sub_0801e80a` copies its whole low byte.
 - **Follow-up:** unlike the 12000XP, the 6000XP pushes its grid trip times (HR 31/32, 35/36, 39/40, 44/45, 48/49) to the DSP, so the "main period" unit can be traced in the 6000XP DSP image (`CCAA-xxxx12`). **Done (2026-12):** the DSP parser has no case for blocks 8 or 10, so it discards the trip times and trip points ([trace](HR025_062-grid-protection.md#6000xp-the-dsp-discards-the-trip-times-2026-12)). The owner accepted receive-side proof for part 2, and HR 27-36, 38-40, 42-45, 48 and 49 moved to n/a on the 6000XP.
   - HR 226 bit 15: its second byte `0x20006bdf` isn't traced.
+
+**18kPV pass (2026-12, `FAAB-1Bxx_20240528_App`).** Part 2 uses [`tools/dsppush18k.py`](../../../tools/dsppush18k.py).
+- **The harness.** The 18kPV's ARM builds a different frame from the other two models. The sender `sub_08024320` clears a fixed 0x28-byte buffer at `0x2000922c`, writes header `0x43` and three status bytes, then calls the per-block filler `sub_08023064(4)`. The filler stores the block id (`0x20009aec`) at byte 4 and that block's big-endian fields at 5-`0x24`. The sender advances the id, wrapping at 8, so there are blocks 0-7. Each write starts from `tools/write6k.py`'s `Writer18k` snapshot (model code 6, sanitizer run, factory defaults); then blocks 0-7 are filled into the buffer pre-set to `0xa5` and compared over `0x40` bytes. Control: HR 21 bit 1 moves block 5 `0x8`, where the filler packs HR 21's low byte.
+- **The sweep.** All 247 served, assessed 18kPV HR fields were run: 132 push, 85 move nothing, and 30 store only one test value.
+- **Part 3 first.** Of the 85, every field the LCD traces (the `18kPV traced` column is yes) fails part 3. That leaves 23.
+- **The static half.** Readers come from `ramxref` plus a literal-pool scan of every struct base from `0x20008000` to `0x2000a000`. The storage-only functions are the serializer `sub_0803ab14`, the writer `sub_0801c704`, the sanitizer `sub_08017d54` where it only stores a constant or clamps, and the grid-standard defaults `sub_08016d04` (constant stores only).
+- **Result.** 2 cells moved to n/a: HR 180 (AFCI arc threshold) and HR 185 (Q(V) `Vref`).
+- **Excluded (real readers):**
+  - HR 16, 64, 227: the block filler `sub_08023064` reads them, behind a condition the snapshot doesn't meet. A different state could push them.
+  - HR 106-109: `sub_080125d8` loads and compares them, so they're live.
+  - HR 120 bits 0, 4-5, 6, 7 and HR 225: code at `0x080254f8`, `0x08026d92`, `0x08027f98` (HR 120) and `0x0802528c`, `0x08027902` (HR 225), in or after the DSP-receive task `sub_080245cc`, copies the whole byte or word into another struct (`+0x45`, `+6`), and packed copies count as readers. `sub_0800fe50` and the LCD code also read HR 120.
+  - HR 126-131: `sub_0800f908` reads them.
+  - HR 133: the writer recomputes HR 99/100 from it, so a write has an effect.
+  - HR 228: `sub_0800d4c6` reads it.
+- **Not tested:** the 30 one-value fields, and receive-side proof, since no 18kPV DSP image is in lxp-factory.
 
 - Another model's use, or non-use, of the same register is never evidence.
 
