@@ -34,7 +34,7 @@ A diagnostic/trouble code distinct from the main fault bitfield (IR 60/61 — se
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 6 | InternalFault | Internal DTC (safety-CPU diagnostic word) | — (raw code) | 1 | 0 | no | medium (firmware trace + Modbus PDF p.8 name only: no HMI row reads the source RAM, 12000XP manual silent; code values undefined) | no | low (Modbus PDF only: served from bytes `0x20009b2a`/`0x20009628`, no LCD VP reads them; 18kPV manual silent) | no | low (Modbus PDF only: served from byte `0x20006bd5` + u16 `0x20006b22`; 6000XP manual silent) | firmware trace | no | no | no |
+| IR 6 | InternalFault | Internal DTC (safety-CPU diagnostic word) | — (raw code) | 1 | 0 | no | medium (firmware trace + Modbus PDF p.8 name only: no HMI row reads the source RAM, 12000XP manual silent; code values undefined) | no | low (Modbus PDF only: served from bytes `0x20009b2a`/`0x20009628`, no LCD VP reads them; 18kPV manual silent) | no | medium (ARM-parity rule A, kind 3: the same DSP frames through both images' state classifier give the same served value in 300/300 runs, non-zero in 259 (`tools/parity6k.py classify`); the 12000XP's rating carried over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results))); was: low (Modbus PDF only: served from byte `0x20006bd5` + u16 `0x20006b22`; 6000XP manual silent) | firmware trace | no | no | no |
 
 ### Per-source detail
 

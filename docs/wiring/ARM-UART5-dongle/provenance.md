@@ -392,6 +392,8 @@ The 6000XP is rated **separately** (added 2026-12), on its own image `ccaa-xx12x
 `lxp-factory/6000xp/`, see [`reference/README.md`](../../../reference/README.md)) and its own manual
 (v1.7.3). Its firmware is a close sibling of the 12000XP's ([`docs/12`](../../12-6000xp.md)), but no
 12000XP evidence is carried over: a shared code base is a reason to look, not a rating signal.
+The two exceptions are the [6000XP lift rules](#6000xp-lift-rules-owner-decision-2026-12) below,
+where the evidence is a proven-identical data path or the 6000XP's own displayed per-leg values.
 
 **What was run.** Every register in every Summary row was read through the 6000XP's own Modbus code in
 the emulator: `tools/reg_ram_trace.py` with `LXP_FACTORY_IMAGE=reference/ccaa-xx12xx_comm_250806.bin`.
@@ -522,13 +524,6 @@ model's self-check). The panel is decoded through the firmware's own tables: the
   state texts (the LCD shows only the hex number), and the IR 60-63 fault and warning bit names. IR 195/196 are high
   but not marked traced: the Modbus PDF leaves them unnamed, so the shared name/unit/scale cells are `—`.
 
-**Where the untraced rows' data comes from** ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md), 2026-12). Most
-6000XP low IR rows are fed from the DSP's `0x49` frame on USART2. The 6000XP's own tag parser stores
-each of them from the same tag and frame offset as the 12000XP's (emulated on both images), and the
-6000XP's powers and energy counters are computed by functions that match the 12000XP's. Under the rule above, that
-is **not a rating signal**: no 6000XP row was re-rated for it. docs/56 lists the rows and the
-options for an owner decision.
-
 **How the untraced 6000XP rows are rated** (the scale above, with the manual as the only rating signal):
 
 - **medium**: the register is served and the 6000XP manual names the quantity or setting, i.e. an LCD-area
@@ -569,6 +564,54 @@ options for an owner decision.
   low to medium: HR 121 (0-80 %), HR 228 (40.0-59.5 V) and HR 135 (at most HR 134). It also corrected
   HR 133 (each byte 1-200) and added the HR 0 pair refusals. Most remaining 18kPV low rows are flag bits
   that accept any word, so writes can't lift them.
+
+#### 6000XP lift rules (owner decision, 2026-12)
+
+Two rules can **raise** a 6000XP row. Neither ever lowers one: a rating the 6000XP earns on its own
+sources stands, whatever the 12000XP has. Both apply wherever the 6000XP row rates **below** the
+12000XP's (low or medium, or high under a 12000XP very high).
+
+**Rule A: ARM-parity carry-over.** Where the 6000XP's ARM firmware feeds an input register in exactly
+the same way as the 12000XP's, the 6000XP row may take the 12000XP's rating for it, attribute by
+attribute (no higher than the 12000XP's). "Exactly the same way" needs **dynamic** evidence on both
+images, for that register's own value. A similar-looking function or a matching code-similarity
+score is not enough. Three kinds count:
+
+1. **Same DSP frame field.** Both images' `0x49` tag parsers store the register's RAM from the same
+   tag, frame offset and width, and both IR getters apply the same transform to it.
+   Evidence: `tools/tag49_map.py` and `tools/reg_ram_trace.py`.
+2. **Same battery CAN field.** The same CAN frames, pushed into both images through their own CAN1
+   receive path, give the same served value, and the value varies across the runs.
+   Evidence: `tools/parity6k.py can`.
+3. **Same calculation.** The same DSP frames, pushed through both images' real distributor and tag
+   parser, then the matched calculation (state classifier, power calculation, energy integrator),
+   give the same served value on every run, with the value non-zero in a meaningful share of runs.
+   For energy counters, the integrator's sub-accumulator residuals must match too.
+   Evidence: `tools/parity6k.py classify|power|energy`.
+
+A register the runs never exercise (always 0 on both) is **not** lifted: agreement on zeros proves
+nothing. One mismatch in any run disqualifies the register, and the mismatch is recorded. The
+meaning, unit and scale then come from the 12000XP's HMI and manual. The cell says so, and
+names the evidence: `<rating> (ARM-parity with the 12000XP, kind N: …; docs/56 §4)`. `6000XP traced`
+stays `no`, since no 6000XP display was involved. Per-row evidence and the full list of rows tested,
+with the reason each one passed or failed: [docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md) §4.
+
+**Rule B: per-leg sums.** A split-phase line value (L1-L2) whose two per-leg (L-N) registers are
+displayed on the 6000XP's LCD counts as **effectively displayed** there. If the 6000XP manual names the
+per-leg values, it counts as **named by the manual**. The 6000XP manual's **UPS** is the same concept
+as the Modbus PDF's and the 12000XP's **EPS** (backup output). The line value need not be computed as
+the sum on the ARM, but it must **equal the sum of its legs within measurement noise (about 1%)**
+on a real-unit read. A row that qualifies is marked `yes (per-leg rule: …)` in `6000XP traced` and
+rated on the LCD + manual (high), or very high where the Modbus PDF also agrees.
+
+- **Real-unit evidence so far** (real-unit captures `12000xp-normal.pcap` and `12000xp-init.pcap`,
+  24 polls with all three registers): IR 193 + IR 194 − IR 12 is −6 to +10 counts (at most 0.42%);
+  IR 127 + IR 128 − IR 20 is −1 to +11 counts (at most 0.46%). `tools/parity6k.py legs PCAP` prints these. There is no 6000XP capture, so this rests on the shared frame
+  layout (rule A kind 1: IR 12/20/127/128/193/194 come from the same tag fields on both). Generator
+  voltage (IR 13/121 vs IR 195/196) reads 0 throughout (no generator), so rule B doesn't cover it yet.
+- **Powers and energies are not sums on the ARM.** The 6000XP's total EPS power is filtered on its own
+  (`new = 0.95·old + 0.05·input`, `sub_08011dd8`), not leg 1 + leg 2, and the captures read 0 for it.
+  Rule B doesn't cover them; rule A may.
 
 **Settings 16 and 23** are missing from the v1.7.3 manual (the list skips from 15 to 17 and from 22 to 24).
 LCD area 9 (p.38) says the panel shows AC Charge, Charge First and Force Discharge settings, but no

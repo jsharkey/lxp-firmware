@@ -19,7 +19,7 @@
 
 | reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence | metadata source | 12000XP home | 18kPV home | 6000XP home |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| IR 120 | VBusP | Positive half-bus voltage | V | 0.1 | 1 | yes | very high (HMI `VbusP` 0.1 V + 12000XP manual p.51 + Modbus PDF p.11) | yes | very high (name: LCD `VbusP/VbusN` first value + 18kPV manual v2.4.2 p.76 Data › Other figure `VbusP/VbusN` + Modbus PDF); very high (unit: LCD 0.1 V + 18kPV LCD Menu Map p.15 glossary `VbusP/VbusN` in V (bus voltage) + Modbus PDF; was medium) | no | low (Modbus PDF only: served from u16 `0x20006a88` raw; 6000XP manual silent) | HMI trace | no | no | no |
+| IR 120 | VBusP | Positive half-bus voltage | V | 0.1 | 1 | yes | very high (HMI `VbusP` 0.1 V + 12000XP manual p.51 + Modbus PDF p.11) | yes | very high (name: LCD `VbusP/VbusN` first value + 18kPV manual v2.4.2 p.76 Data › Other figure `VbusP/VbusN` + Modbus PDF); very high (unit: LCD 0.1 V + 18kPV LCD Menu Map p.15 glossary `VbusP/VbusN` in V (bus voltage) + Modbus PDF; was medium) | no | very high (ARM-parity rule A, kind 1: both `0x49` tag parsers store it from tag 1 `+0x25` (BE16) and both getters apply the same transform (`tools/tag49_map.py`); the 12000XP's rating carried over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results))); was: low (Modbus PDF only: served from u16 `0x20006a88` raw; 6000XP manual silent) | HMI trace | no | no | no |
 
 ### Per-source detail
 
