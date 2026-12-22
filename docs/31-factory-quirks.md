@@ -586,6 +586,9 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Area:** 12000XP AFCI (PV arc) board on UART4 → IR 140-152 / W001-W002
   ([`IR140_152-AFCI`](wiring/ARM-UART5-dongle/IR140_152-AFCI.md),
   [`HR176_180`](wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md))
+- **Versions (item 1 only):** a regression in EG4's 07. Over the emulated register server, 12000XP `ceaa-03`, `-04`, `-05` and
+  Luxpower's `ceaa-06` keep bit 12; **`ceaa-07`** strips it, as do `ciaa-06`, `-0B` and `-0C`. The 6000XP `ccaa-xx12` and
+  18kPV `FAAB-1B` keep it (emulated), and so does `ccaa-xx15` (static).
 - **Observed** (ceaa-07xx, emulated, fake AFCI board on UART4):
   1. **HR 179 bit 12 (PV Arc) is stripped on every Modbus write.** The HR 179 write
      case `0x08021614` always does `bics #0x1000` before storing. Writing `0x1000`
@@ -593,6 +596,17 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
      (bit 2), or a change to Generator Boost, Smart Load or another bit. The task then
      stops polling and zeroes IR 140-152. Only the HMI (`PV Arc:` editor
      `sub_08008954`) can enable it. The PDF documents HR 179 as a writable bitfield.
+     - **One instruction causes it.** With `0x0802161c` replaced by NOPs, 16 test writes (each other bit in turn, and no change) all keep bit 12; stock clears it
+       in all 16, and `ceaa-06` keeps it in all 16.
+     - **It persists.** Bit 12 is still 0 after the config-flash save and a cold boot (`ceaa-06` keeps it).
+     - **Arc warnings stop.** After a Generator Boost write, arcs of 900 on CH2/CH4 raise no IR 144 or W002, and polling
+       stops. The patched image raises both.
+     - **No other register sets it.** Writing 0, 1, `0x1000` and `0xffff` to each of HR 0-699 never turned bit 12 on. Only
+       HR 179 and the HR 11 reset (`0xffff`) turned it off.
+     - **An open HMI page is stale.** Settings › Application keeps showing the old tick until it is left and reopened.
+     - **Parallel units (static, not run):** the settings sync `sub_08024d34` copies the bit from the received settings, so a
+       cleared host may clear the others.
+     - **Not tested:** real hardware, whether the Monitor Center writes HR 179 this way, and any arc handling in the DSP.
   2. **Default channel mask `0x0A`.** The arc compare is masked with
      `0x2000c88e` (the unpublished HR 602, default 10, write range 1-15), so only
      CH2 and CH4 can latch IR 144 / W002. An arc on CH1 or CH3 above the threshold
@@ -606,7 +620,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
      block and raises W001.
 - **Evidence:** `tests/test_arm_sim_factory_only.py`
   `test_afci_uart4_poll_threshold_latch_and_clear` (items 1, 2 at the default mask,
-  and the clear). Items 3 and 4: HR write probe and static (`sub_0803d90c`,
+  and the clear). The item 1 sub-points and the version comparison came from scratch scripts, not committed. Items 3 and 4: HR write probe and static (`sub_0803d90c`,
   `0x08013e9a`, `sub_0803dd04` @`0x0803df40`).
 - **Our firmware:**
   1. Fix: accept bit 12 from the dongle, and don't let an `AFCIAlarmClr` write

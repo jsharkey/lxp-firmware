@@ -19,6 +19,10 @@ The genuine findings are **spec deviations and availability quirks**, now logged
 as [`docs/31`](31-factory-quirks.md) Q12–Q14, plus the *intended* command surface
 (HR 11 reboot / HR 15 address move).
 
+> **Port correction (2026-12):** USART3 is the register server's real port, not a stand-in, and the UART5 ISR and its
+> 200-byte ring feed a battery parser instead ([evidence](wiring/ARM-UART5-dongle/README.md)). The two UART5 entries in the
+> chain below are therefore not part of this path. The rest of the audit stands.
+>
 > **Scope / port note.** This audit is of the **EG4 Modbus register server** —
 > the code that parses a dongle-format frame and serves functions
 > `0x03/0x04/0x06/0x10`. The authoritative physical port for the external dongle

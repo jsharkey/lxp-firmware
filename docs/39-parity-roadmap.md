@@ -1004,6 +1004,10 @@ Each card keeps its original heading and ID.
 ### T01 — Move the dongle Modbus slave to UART5 (ours + harness)
 **Status:** ✅ `[x] claude/019chjb 2026-11-06` · **Layer:** sim (common) · **Unblocks:** T08, all hardware use
 
+> ⚠️ **Premise corrected (2026-12), needs a decision:** on `ceaa-07xx` the register server is on **USART3** and UART5 is the
+> battery RS-485 port ([evidence](wiring/ARM-UART5-dongle/README.md)). So our firmware probably serves Modbus on the wrong
+> port. Not changed yet. Confirm the dongle connector's wiring on a board first.
+>
 > **Done.** Ours now serves Modbus on **UART5** (`src/uart/uart5.c`, PC12/PD2,
 > RS-485 DE on PA15), rebound in `src/modbus/modbus_port.c`; USART3 is the DSP
 > link's alone (`src/dsp/dsp_link_port.c` brings it up). The harness

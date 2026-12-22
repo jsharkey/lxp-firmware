@@ -17,6 +17,9 @@ observable that motivated the dig (§3).
 > placeholder (`src/dsp/dsp_link_port.c`) for the factory. The factory uses
 > **separate UARTs**, as shown below. This file supersedes that draft.
 
+> ❌ **The retraction below is itself wrong for `ceaa-07xx` (2026-12):** §1's USART3 reading was right. Evidence:
+> [ARM-UART5 README](wiring/ARM-UART5-dongle/README.md).
+>
 > **Superseded — dongle attribution (see [`docs/26`](26-dongle-firmware.md)).**
 > §1 below concluded the external dongle talks to a register slave on **USART3**
 > and that **"UART5 at 9600 is unlikely to be the dongle."** That attribution is

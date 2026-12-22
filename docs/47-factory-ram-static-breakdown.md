@@ -74,7 +74,7 @@ the size). Peripheral bases confirm each link.
 | USART2 `0x40004400` (DSP telemetry) | **64 B** (`0x2000af60`, `cmp #0x40`) | polled | our `uart2.c` RX **256 B** | ✅ ours larger |
 | USART3 `0x40004800` (ARM↔DSP) | **800 B** (`0x2000a304`, `cmp #0x320`) | polled | our `uart3.c` RX/TX **256 B/256 B** | ⚠️ see note |
 | UART4 `0x40004c00` (role TBD, SOF `0x01`) | **200 B** (`0x2000bd84`, `cmp #0xc8`) | polled | (not implemented) | — feature gap |
-| UART5 `0x40005000` (dongle Modbus) | **200 B** (`0x2000bb80`, `cmp #0xc8`) | polled | our `uart5.c` RX/TX **256 B/256 B** | ✅ ours larger |
+| UART5 `0x40005000` (battery RS-485, not the dongle: [correction](wiring/ARM-UART5-dongle/README.md)) | **200 B** (`0x2000bb80`, `cmp #0xc8`) | polled | our `uart5.c` RX/TX **256 B/256 B** | ✅ ours larger |
 | CAN1 `0x40006400` (BMS) | **4000 B = 200 frames × 20 B** (`0x20008020`) | HW mailbox | our `can_port.c`: **drain HW FIFO immediately, no SW queue** | ⚠️ see note |
 
 Factory serial RX are **per-frame linear accumulate** buffers (index resets on

@@ -1,5 +1,25 @@
 # ARM UART5 ↔ external "dongle" (ESP32-C3 datalogger)
 
+> ⚠️ **Corrected (2026-12): on `ceaa-07xx` the dongle's register server is on USART3, and UART5 is the
+> battery RS-485 port.** The port claims further down this page are the earlier reading. The register files
+> in this directory are unaffected: the registers are the same, only the port differs.
+>
+> **Proven, static** (`ceaa-07xx_vE_260214`):
+> - UART5's ISR `sub_0801c022` stores bytes in the buffer at `0x2000bb80`. Its only reader is `sub_0801bf2e`, called
+>   only from the task `sub_0802c5be`. That task runs when HR 0 says lithium battery, and hands each byte to one of
+>   five parsers chosen by battery brand (HR 0 bits 10-14). It never reaches the register server.
+> - The task's transmitter `sub_0802c27c` polls the battery as master. For several brands (`sub_0803ca08`) the frame starts
+>   `0x7E` and uses commands `0x42`/`0x44`/`0x92`, the Pylontech RS-485 set. The task sets 115200 baud for brand 2 and 9600 for the rest.
+> - The register server (`sub_0802d9b2` → `sub_0802d928` → `sub_0801ef68` / `sub_0801f438`) reads only the frame at
+>   `0x2000a304`, which only USART3's ISR `sub_0801b9e4` fills (through `sub_0801b6be`). It replies through
+>   `sub_0801b648`, also USART3. USART3 runs at **19200**, the rate EG4's Modbus PDF gives.
+>
+> **Dynamic:** register reads and writes on USART3 are answered, with or without the display and full task set running.
+>
+> **Inferred:** that the physical dongle connector is wired to USART3 (no board trace or bus capture).
+> **Not checked:** other images, and `sub_0802afe2`, the handler named below. In the 07 image nothing calls or points to
+> that address, so it probably comes from an older image.
+
 > **Register surface:** [`registers.md`](registers.md) (in this directory) is the
 > authoritative dongle Modbus register map — one file per register/group
 > (`IR001_003-Vpv1_Vpv3`, `HR022-StartPVVolt`, …) alongside this wire doc.

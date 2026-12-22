@@ -51,6 +51,9 @@ Six processors have been identified: four on the inverter main/power boards, the
 BMS in the battery pack, and the external datalogger dongle. (Per-link detail —
 ports, pins, framing — lives in [`docs/wiring/`](docs/wiring/README.md).)
 
+> ⚠️ **Port correction (2026-12, `ceaa-07xx`):** the dongle's Modbus server is on **USART3** at 19200 baud. The **UART5** link
+> drawn below is the battery RS-485 port. [Evidence](docs/wiring/ARM-UART5-dongle/README.md).
+
 ```
                              +------------------------------+
                              |  EG4 datalogger / cloud      |

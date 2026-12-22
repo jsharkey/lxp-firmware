@@ -152,6 +152,11 @@ control-logic changes — tracked here as follow-ups to confirm by disassembly):
 | #14 W04 warning not clearing on lithium→lead-acid type change | fault-state logic fix |
 | #15 Generator cannot charge while Smart Load active | mode-interlock logic fix |
 
+## Regression: HR 179 writes clear PV Arc
+
+New in `ceaa-07`, and not in the changelog: any Modbus write to HR 179 turns PV Arc (bit 12) off. `ceaa-03` to `-06` keep
+it. See [docs/31 Q20](31-factory-quirks.md).
+
 ## Other string deltas (not in the 0607→0709 changelog)
 
 High-confidence additions that likely arrived in 06xx *(❌ wrong for Luxpower's 06xx: all three are absent from `ceaa-06xx_vE_260117`, see [`docs/54`](54-luxpower-vs-eg4-firmware.md) §3a)*:

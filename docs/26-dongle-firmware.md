@@ -1,5 +1,9 @@
 # The external "dongle" firmware — what it proves about the ARM UART
 
+> ❌ **The port conclusion here is wrong for `ceaa-07xx` (2026-12).** The register server is on **USART3** at 19200, and UART5
+> is the battery RS-485 port. Evidence: [ARM-UART5 README](wiring/ARM-UART5-dongle/README.md). The analysis of the
+> dongle's own firmware stands.
+
 > **Authoritative wiring:** the UART5↔dongle link is distilled in [`docs/wiring/ARM-UART5-dongle/README.md`](wiring/ARM-UART5-dongle/README.md). This doc remains the dongle-firmware analysis.
 
 Status: **analyzed from the attached dongle image** (`abbc426d-E_V2_12.bin`).

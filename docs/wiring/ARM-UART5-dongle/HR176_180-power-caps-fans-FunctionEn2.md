@@ -24,7 +24,7 @@
 | HR 179 b9 | ACChgOperatingMode | AC-charge control by (0 SOC, 1 battery voltage) (18kPV) | 18kPV: AC-charge threshold type, 0 = SOC, 1 = battery voltage. Generator charging start/stop follows it too (HR 194-197). The 12000XP and 6000XP store the bit but no screen shows it. | HMI trace |
 | HR 179 b10 | DischgOperatingMode | Discharge control by (0 SOC, 1 battery voltage) (18kPV) | 18kPV: discharge control type, 0 = SOC, 1 = battery voltage. The 12000XP and 6000XP store the bit but no screen shows it (the 12000XP uses HR 120 bits 4-5). | HMI trace |
 | HR 179 b11 | ACCoupleEn | AC couple enable | AC-couple enable for a grid-tie inverter on the GEN/smart-load port; on the 12000XP it turns on the AC-couple controller (IR 77 b2, IR 153). Can't be set together with b13 (write refused, exception 3). | HMI trace |
-| HR 179 b12 | PVArcEn | PV arc (AFCI) enable | PV arc-fault (AFCI) detection enable. On the 12000XP a Modbus write can't set it (HMI only). 6000XP manual default is enable, but the emulated code default is 0. | HMI trace |
+| HR 179 b12 | PVArcEn | PV arc (AFCI) enable | PV arc-fault (AFCI) detection enable. On 12000XP firmware ceaa-07 a Modbus write can't set it (HMI only), and any HR 179 write turns it off; ceaa-03 to -06 accept it. 6000XP manual default is enable, but the emulated code default is 0. | HMI trace |
 | HR 179 b13 | SmartLoadEn | Smart load enable | Smart-load enable: GEN port used as a smart-load output; on the 12000XP it turns on the smart-load controller (IR 77 b4, IR 232). Exclusive with b11. | HMI trace |
 | HR 179 b14 | RSDDisable | Rapid shutdown **disable** (0 = RSD enabled) | Rapid shutdown **disable**: 1 = RSD off, 0 = RSD on (default). A switch labelled "RSD Enable" must invert it. | HMI trace |
 | HR 179 b15 | GridAlwaysOn | Smart-load port grid always on | Smart-load port stays powered whenever the grid is present (12000XP dynamic test: engages the port on-grid). | HMI trace |
@@ -140,7 +140,8 @@ bits 7-15 are ours, from the HMI and LCD labels.
   > 100** to 70 % and keeps the slope bit (static; not exercised on a persisted value).
 - **HR 179 with bits 11 and 13 both set** gets exception 3 (`0x08021658`) and the register keeps its value. Each bit
   alone is accepted.
-- **HR 179 bit 12** can't be set over Modbus, only on the HMI.
+- **HR 179 bit 12** can't be set over Modbus on `ceaa-07`, only on the HMI, and any accepted HR 179 write clears it. `ceaa-03` to
+  `-06` store it as written ([docs/31 Q20](../../31-factory-quirks.md)).
 - **HR 179 shares its RAM word with HR 226:** a write to one should leave the other half alone (untested).
 - **HR 180** takes 0-65535 with no check (write case `0x08021696`; 0, 1, 149-151, 32767, 32768 and 65535 all read back). At
   boot the sanitizer `0x08013e9a` resets a value `< 1` as s16 (0 or ≥ 32768) to 150. Until then the compare is signed, so 0

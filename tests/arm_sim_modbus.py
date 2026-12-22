@@ -4,6 +4,11 @@ Black-box Modbus-RTU "masters" that talk to a firmware image over one UART the
 way a real peer would: frame a request, feed the bytes in on that UART, let the
 firmware's own loop/ISR parse them and transmit a reply, and capture that reply.
 
+CORRECTION (2026-12): on ceaa-07xx, USART3 *is* the port the register server uses,
+and UART5 is the battery RS-485 port, so ModbusDsp is the right master for the
+factory and not a stand-in. Evidence: docs/wiring/ARM-UART5-dongle/README.md. The
+class names and the port reasoning below predate that.
+
 Two masters, one per physical link -- pick the one that matches the port the
 image actually serves; there is **no auto-detection**:
 

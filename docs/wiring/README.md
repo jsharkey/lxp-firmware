@@ -17,6 +17,9 @@ is noted when only one side is proven) · **~** strong inference · **?** open.
 
 ## System block diagram
 
+> ⚠️ **Port correction (2026-12, `ceaa-07xx`):** the dongle's register server is on **USART3**, and **UART5** is the battery
+> RS-485 port. Evidence: [ARM-UART5 README](ARM-UART5-dongle/README.md). Directory names are unchanged.
+
 > 🗺️ The full system block diagram now lives in the **[top-level README](../../README.md#system-block-diagram)** —
 > kept there to stay prominent, and in one place so a second copy can't drift out of date.
 > Per-link detail (ports, pins, framing, direction) is in the per-wire docs indexed below.
@@ -36,9 +39,9 @@ is noted when only one side is proven) · **~** strong inference · **?** open.
 
 | Link doc | ARM port (base) | pins | peer | electrical / baud | framing | direction | conf. |
 |---|---|---|---|---|---|---|---|
-| [ARM-USART3](ARM-USART3-DSP/README.md) | USART3 `0x40004800` | PB10/PB11 | **Control DSP** (SCI-B) | TTL, 19200 8N1 | EG4 type-1 block (BE, SN-less) + `0x21/22/23` bootloader | ARM→DSP config/boot; DSP→ARM `0x49` telem | ✔ |
+| [ARM-USART3](ARM-USART3-DSP/README.md) | USART3 `0x40004800` | PB10/PB11 | **dongle** (inferred; earlier read as the control DSP) | 19200 8N1 | EG4 Modbus (LE + 10-byte SN) + `0x21/22/23` update | dongle = master, ARM = slave | ✔ ARM side / ~ peer |
 | [ARM-USART2](ARM-USART2-safety.md) | USART2 `0x40004400` | PA2/PA3 (DE PC2) | **redundant/safety CPU** | RS-485, 19200, **RX-only** | EG4 type-1 (BE, CRC-16) | safety CPU→ARM | ✔ |
-| [ARM-UART5](ARM-UART5-dongle/README.md) | UART5 `0x40005000` | PC12/PD2 (DE PA15) | external **dongle** (ESP32-C3) | RS-485, 9600 8N1 | EG4 Modbus (LE + 10-byte SN) | dongle = master, ARM = slave | ✔ |
+| [ARM-UART5](ARM-UART5-dongle/README.md) | UART5 `0x40005000` | PC12/PD2 (DE PA15) | **battery BMS** over RS-485 (earlier read as the dongle) | RS-485, 9600 or 115200 by battery brand | per brand, incl. Pylontech `0x7E` ASCII | ARM = master | ✔ ARM side (static) |
 | [ARM-CAN1](ARM-CAN1-BMS.md) | CAN1 `0x40006400` | PB8/PB9 (remap) | **battery BMS** (HC32F460) | CAN, ~500 kbit/s *(unconfirmed)* | classic 11-bit, SMA/Pylontech family | BMS→ARM `0x3xx`; ARM→BMS `0x30x/0x400` | ✔ pins / ~ baud |
 | [ARM-SPI1](ARM-SPI1-flash.md) | SPI1 | PA5/PA6/PA7, CS PA4 | **config NOR flash** | SPI master | SPI NOR cmds; 6-slot journaled store | ARM ↔ flash (read+write) | ✔ (ARM) |
 | [ARM-LCD](ARM-LCD-panel.md) | GPIO (GPIOB) | PB12/13/14/15 | **graphic LCD** panel | bit-banged 4-wire serial | MIPI-DCS, 240×160 1bpp | ARM→panel | ✔ |
@@ -92,7 +95,8 @@ table cell even where a correction note follows.
   (commit `896f4aa`). `docs/22`'s table cell still prints "PV voltage = DSP
   telemetry, verbatim"; that cell is stale — the correction block below it and
   [`ARM-USART2.md`](ARM-USART2-safety.md) are right.
-- **The external dongle is UART5, not USART3.** USART3 is the ARM↔DSP link.
+- ❌ **Reversed (2026-12), see the note at the top of this page:** the dongle is on USART3. Earlier reading:
+  **The external dongle is UART5, not USART3.** USART3 is the ARM↔DSP link.
   Earlier `docs/25`/`docs/22-modbus-multiplexing` drafts put the dongle on
   USART3; retracted. See [`ARM-UART5.md`](ARM-UART5-dongle/README.md).
 - **The ARM↔DSP link is the EG4 *type-1 block* protocol, not standard Modbus.**

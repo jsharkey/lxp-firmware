@@ -1,5 +1,9 @@
 # ARM USART3 ↔ Control DSP (SCI-B)
 
+> ⚠️ **Corrected (2026-12): on `ceaa-07xx` USART3 carries the EG4 Modbus register server**, at 19200 baud, so its peer is
+> most likely the **dongle**, not the DSP. This also settles the "USART3 peer is unknown" part of the note below. Evidence:
+> [ARM-UART5 README](../ARM-UART5-dongle/README.md).
+
 > ⚠️ **Contested: USART2 also transmits the DSP config (2026-12, [docs/52](../../52-parallel-operation.md) §8).**
 > In the emulator, `ceaa-07xx_vE_260214.bin` sends its `0x41` config blocks (0, 2, 5, 7, 9) out of
 > **USART2** (`0x40004404`; the firmware arms TXEIE itself), and USART3 carried only the Modbus reply
