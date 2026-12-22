@@ -24,19 +24,44 @@
 | IR 5016 | PP_S4_W0 | status/flags | Per-pack status/flags word (differs between packs); meaning not traced. | firmware trace |
 | IR 5017 | PP_S4_W1 | firmware/version | Probably the pack firmware version (`0x0101` live). | firmware trace |
 | IR 5018 | PP_S4_W2 | version/protocol | Probably a version/protocol word (`0x0203` live). | firmware trace |
-| IR 5019-5026 | PP_S5/S6 | ASCII pack id (2 chars/reg, low byte first) | The pack's name as ASCII, two characters per register, low byte first (e.g. `Battery_ID_01`); battery-sourced, not built into any image. IR 5026 is a tail byte, not always 0. | firmware trace |
+| IR 5019-5026 | PP_S5/S6 | ASCII pack id (2 chars/reg, low byte first) | The pack's name as ASCII, two characters per register, low byte first (e.g. `Battery_ID_01`); battery-sourced, not built into any image. The high byte of IR 5026 isn't text: it's the pack number, from 0. | firmware trace |
 
 ## Behavior
 
 - **One block of 30 registers per pack**, 27 used. The fields listed are for the pack at base 5000; the others are at
   **5030 / 5060 / 5090**: register = 5000 + 30 × slot + field.
-- **A slot reads 0** when its pack isn't present, on the 12000XP. With more than 4 packs, the slots page through them there.
+- **A slot reads 0** when its pack isn't present. With more than 4 packs, the slots page through them on every model
+  ([Paging](#paging)).
+- **Each slot says which pack it holds:** the high byte of its last register (IR 5026 / 5056 / 5086 / 5116) is the pack
+  number, from 0. The inverter writes it, not the battery.
 - **The meanings come from one live 12000XP capture**, by comparing with aggregate registers. No panel and no Modbus PDF row
   names the fields; the Monitor Center names nine of them.
-- **The 18kPV serves the same layout.** The 6000XP answers these addresses too, but its pack table wasn't followed.
+- **The 18kPV serves the same layout.** So does the 6000XP.
 - **For the aggregate battery** use [IR 5](IR005-SOC_SOH.md) and [IR 81-106](IR081_106-BMS.md), which work with any pack.
 - **What fills the bank on a real stack isn't known:** only CAN `0x4xx` frames do, and their sender hasn't been seen
   ([Conflicts](#conflicts)).
+
+### Paging
+
+| | 12000XP (`ceaa-07xx`) | 6000XP (`ccaa-xx12xx`) | 18kPV (`FAAB-1Bxx`) |
+|---|---|---|---|
+| what shows the next 4 packs | serving IR 5000 when the last per-pack register served was 5001-5126 | the same | any read that starts in 5000-5126 |
+| repeated reads at 5008 | stay on the page | stay on the page | turn the page |
+| most packs ever visible | 28 (32 are stored; the page index wraps at 28) | 28 | 32 |
+| blank pages in the lap | none | none | with some pack counts, e.g. 1 in 3 with 8 packs |
+| page position | one for the whole ARM: standard-Modbus and dongle-framed reads move the same one | the same | the same |
+
+- **To follow every pack,** read all four slots in one request (5000-5119), file each by its pack number, and repeat. An empty
+  slot reads pack number 0 too, so test the pack voltage first. Another reader, such as the Wi-Fi dongle, takes pages away from
+  you, so vary the interval between reads.
+- **All slots read 0 while the battery reports more packs (IR 96) than are sending `0x4xx`** (12000XP, emulated: 6 reported,
+  3 sending). An empty bank doesn't prove there are no packs.
+- **Evidence:** ✅ emulated on all three images by `python3 tools/perpack_probe.py`: synthetic CAN frames through each image's own
+  parser, then reads through its own Modbus handlers, with 8, 28 and 32 packs. The frames carry 0 where the pack number goes,
+  so it can only come from the firmware. That the dongle and RS485 *ports* share the position is inferred from the single RAM
+  index; the probe varies the framing, not the port. ⚠️ No capture has more than two packs.
+- **Other versions (static only):** the pack-number store is the same in `FAAB-11xx`, `-1Exx`, `-20xx` and `-21xx`, and the wrap at
+  28 is in `ccaa-xx15xx` and `ceaa-06xx`.
 
 ## 12000XP
 
@@ -79,12 +104,14 @@ input register = 5000 + 30*pack_slot + field      field = 0..26 (27 u16 per pack
 
 - **30 register slots per pack**, 27 used; four pack slots visible per poll at bases
   **5000 / 5030 / 5060 / 5090**.
-- A page index cycles for **>4 packs** (pack index is 5 bits → up to 32 packs page
-  through 5000-5126). A slot reads **0** when that pack is not present.
+- A page index cycles for **>4 packs** ([Paging](#paging)). The pack index is 5 bits, so 32 packs are stored, but only 28 are
+  ever shown. A slot reads **0** when that pack is not present.
 - Served by the getter `sub_08020cc0`, gated by a pack-present bitmask
   (`0x2000a770`) and page count (`0x2000a8ae`), from a per-pack array
   (`0x2000691c`, stride `0x36`). Machine-readable map:
   [`include/inv/perpack_map.h`](../../../include/inv/perpack_map.h).
+- Those addresses are the 05-series image's. In `ceaa-07xx`: getter `0x080232b4`, parser `0x08022bc8`, array `0x20009790`,
+  page index `0x2000db29`, presence mask `0x2000d8a4`.
 
 ### Field layout (per pack) — structure and meaning both confirmed
 
@@ -116,7 +143,7 @@ same capture, the rest are best-read from magnitude.
 | 17 | 5017 | `0x480` (4) | b2:3 | firmware/version (`0x0101`) |
 | 18 | 5018 | `0x480` (4) | b4:5 | version/protocol (`0x0203`) |
 | 19-25 | 5019-5025 | `0x4A0`/`0x4C0` (5,6) | b0:7 / b0:5 | **ASCII pack id** (`"Battery_ID_0N"`) |
-| 26 | 5026 | `0x4C0` (6) | b6 (u8, hi 0) | (string tail / zero) |
+| 26 | 5026 | `0x4C0` (6) | b6 (lo); hi = pack index from the CAN id | last ID character (lo) ‖ **pack number, from 0** (hi) |
 
 The subtype/byte→field mapping is from the inverter's `0x4xx` parser. `perpack_map.h` keeps the **structural** names
 (`PP_S<subtype>_W<word>`) as the stable index and carries the meanings in comments.
@@ -168,7 +195,7 @@ Addressing has no document either, but the static read, harness and live capture
 | IR 5012, 5013 | "Max. Temp", "Min. Temp" (worded as the cell number) | **high:** live 80 & 70 / 60 & 60; IR 103 = 80 is the max and IR 104 = 60 the min (0.1 °C, very high on the aggregate). Sign not exercised |
 | IR 5014, 5015 | "Max. Volt", "Min. Volt" (worded as the cell number) | **high:** live 3402-3403 & 3376-3377 / 3399-3400 & 3379-3380; IR 101 / 102 track the max / min |
 | IR 5016-5018 | — | **low:** best read from magnitude only |
-| IR 5019-5026 | "Battery ID", the name of the battery | **high** for the ASCII name: live byte pairs, low byte first, spell it, last character in 5025 (`'1'`/`'2'`). IR 5026 alone: low (0 / `0x0100` live) |
+| IR 5019-5026 | "Battery ID", the name of the battery | **high** for the ASCII name: live byte pairs, low byte first, spell it, last character in 5025 (`'1'`/`'2'`). IR 5026's high byte is the pack number: written by the parser (emulated), and 0 / 1 on the live packs |
 
 ## 18kPV
 
@@ -203,7 +230,7 @@ IR 246-499 read 0; see [IR 153-235](IR153_235-beyond-spec.md#18kpv).)
 ### Where the data comes from (18kPV)
 
 The per-pack table starts at `0x20005298`, with a **0x36-byte stride**. Slots are at 5000 / 5030 / 5060 / 5090, with 27 registers
-used per slot and 5027-5029 empty. The first register of each slot is gated by `0x20009a9a`. Slot 0:
+used per slot and 5027-5029 empty. `0x20009a9a` is the page index ([Paging](#paging)). Slot 0 on the first page:
 
 | reg | served from |
 |---|---|
@@ -211,7 +238,10 @@ used per slot and 5027-5029 empty. The first register of each slot is gated by `
 | IR 5002 | `0x2000529c` |
 | IR 5003 | `0x2000529d` |
 | IR 5004-5018 | one u16 each, `0x200052a0` + 2 × (reg − 5004), up to `0x200052bc` (so pack voltage, IR 5008, is `0x200052a8`) |
-| IR 5019-5026 | ASCII bytes `0x200052be…cd` |
+| IR 5019-5026 | ASCII bytes `0x200052be…cc`; the last byte, `0x200052cd`, is the pack number |
+
+CAN `0x4xx` fills it, as on the 12000XP: the parser `sub_0802e564` takes the pack from the low 5 bits of the id and stores it as
+the pack number (`0x0802eb72`, subtype 6). A new set is served once pack 0's subtype 6 comes round again.
 
 The words come in the 12000XP's order: pack voltage at slot +8, SOC/SOH bytes at +10, cell min/max at +12…+15, the ASCII id at
 +19…+26.
@@ -219,7 +249,8 @@ The words come in the 12000XP's order: pack voltage at slot +8, SOC/SOH bytes at
 ### Why these ratings (18kPV)
 
 All rows are **low**. No LCD page shows the per-pack data (no shadow filler reads the table), and the 18kPV manual and the
-Modbus PDF don't cover it. The match with the 12000XP is structural, not an 18kPV source.
+Modbus PDF don't cover it. The match with the 12000XP is structural (same CAN ids and
+byte order into the same registers, emulated), not an 18kPV source for what the fields mean.
 
 <a id="6000xp-serving-ccaa-xx12xx"></a>
 
@@ -249,12 +280,13 @@ Modbus PDF don't cover it. The match with the 12000XP is structural, not an 18kP
 | IR 5018 | PP_S4_W2 | — | 1 | 0 | no | low | no |
 | IR 5019-5026 | PP_S5/S6 | text | — | — | no | low | no |
 
-IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-table state (`0x20007308`, `0x2000730e`) is set. The
-pack table was not followed, so where each field comes from isn't known. The units above are the 12000XP's.
+IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-table state (`0x20007308`, `0x2000730e`) is set. CAN
+`0x4xx` frames fill the table as on the 12000XP (emulated for the pack voltage, pack number and paging, [Paging](#paging)); the other
+fields weren't followed one by one. The units above are the 12000XP's.
 
 ### Why these ratings (6000XP)
 
-All rows are **low:** served through a gated reader that wasn't followed. The 6000XP manual is silent, and no row is shown on the
+All rows are **low:** the layout is the 12000XP's, but nothing on the 6000XP says what the fields mean. The 6000XP manual is silent, and no row is shown on the
 emulated segment LCD (`tools/seg6k.py`).
 
 ## Evidence
@@ -315,7 +347,7 @@ observed**, and needs a CAN capture. See
 - IR 5003, 5005 and 5006 are named from arithmetic matches on two identical packs, so they are still "prob."
 - IR 5007 (450) reads like a 45.0 V discharge cut-off, but IR 84 = 0, so it is unpinned.
 - IR 5016 reads `0x0103` / `0x0202` on pack 0 (alternating) and 0 on pack 1: per-pack status, meaning unknown.
-- IR 5026 is the string's tail byte, but pack 1 reads `0x0100` live, so its high byte is not always 0.
+- IR 5026's low byte is the string's last character. Its high byte is the pack number, which is why pack 1 reads `0x0100` live.
 - The structural names (`PP_S<subtype>_W<word>`) are ours; there is no vendor name for any field.
 
 ### Conflicts
@@ -327,9 +359,11 @@ observed**, and needs a CAN capture. See
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
 - **IR 5000-5007, 5030-5037:** [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) `test_per_pack_telemetry_reaches_modbus` (**factory image only** — these are dormant across the EG4 battery line, so there is no ours-side behaviour to hold to a shared contract).
+- **IR 5008, 5026 and their other three slots:** no test. [`tools/perpack_probe.py`](../../../tools/perpack_probe.py) checks the pack number and paging on all three factory images.
 
 ## History
 
 - 2026-12, [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12): IR 5008, IR 5010, IR 5011, IR 5012, IR 5013, IR 5014, IR 5015, IR 5019-5026 on the 12000XP went from medium to high.
 - Field 3 (IR 5003) was "charge-current limit, prob.", field 5 (IR 5005) "discharge-current limit, prob." and field 6 (IR 5006) an unnamed limit. Their values match IR 97, IR 81 and IR 82 instead.
-- Field 26 (IR 5026) was described as "u8, hi 0".
+- Field 26 (IR 5026) was described as "u8, hi 0", then as a string tail that isn't always 0. Its high byte is the pack number.
+- "Up to 32 packs page through" was wrong for the 12000XP and 6000XP, which show 28.

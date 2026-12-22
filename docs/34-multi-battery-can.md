@@ -197,10 +197,14 @@ one **27 × u16** record (stride `0x36`); `sub_08014dc6` reads every field
 | 16–18 | 5016–5018 | `0x480` | 4 | b0:1, b2:3, b4:5 | u16 LE ×3 |
 | 19–22 | 5019–5022 | `0x4A0` | 5 | b0:1, b2:3, b4:5, b6:7 | u16 LE ×4 |
 | 23–25 | 5023–5025 | `0x4C0` | 6 | b0:1, b2:3, b4:5 | u16 LE ×3 |
-| 26 | 5026 | `0x4C0` | 6 | b6 | u8 (hi byte 0) |
+| 26 | 5026 | `0x4C0` | 6 | b6 | lo byte; hi byte = pack number (corrected, see below) |
 
 (The CAN id encodes `0x400 | subtype<<5 | pack`; subtype 7 writes none of these 27
-fields. The pack index is 5 bits, so up to 32 packs page through 5000–5126.)
+fields. The pack index is 5 bits, so 32 packs are stored.)
+
+> **Corrected 2026-12:** only the first **28** packs are ever shown, the high byte of IR 5026 is the
+> **pack number**, and what turns the page differs by model. See
+> [Paging](wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#paging).
 
 ### Field *semantics* are not yet pinned — and why
 
