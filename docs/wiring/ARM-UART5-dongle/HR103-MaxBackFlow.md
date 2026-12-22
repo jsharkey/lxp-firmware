@@ -20,7 +20,7 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 103 | MaxBackFlow | % | 1 | 0 | yes | very high | HMI 0-100; Modbus write 0-255 |
+| HR 103 | MaxBackFlow | % | 1 | 0 | yes | low (user override) | HMI 0-100; Modbus write 0-255 |
 
 - **Served from:** u16 `0x2000c8f8` ÷ 10 (stored in 0.1 %, so HR 103 = 50 stores 500).
 - **Shown as:** `Export Power Percent:`, Settings › Application p3/4 (Hybrid Setting) row 3, `47%`.
@@ -31,6 +31,7 @@
 
 **Why this rating**
 
+- **low by user override: never publish** ([overrides](provenance.md#user-overrides)). **Evidence alone: very high**, below.
 - **Name and unit, very high:** the traced HMI row, the Lux SNA-US 12K manual p.33 (a percentage of the output
   sent to the grid) and the Modbus PDF (feed-in limit, %) agree. The 12000XP manual is silent.
 - **Range, conflict:** see [Conflicts](#conflicts).
@@ -66,14 +67,14 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 103 | MaxBackFlow | — | — | — | no | low | 0-255 (0) |
+| HR 103 | MaxBackFlow | — | — | — | no | low (user override) | 0-255 (0) |
 
 - **Served from:** u16 `0x20006448` ÷ 10.
 - **Shown as:** nothing. It isn't on the emulated segment LCD, and the 6000XP manual v1.7.3 is silent.
 - **Writes** (`tools/write6k.py`): 0-255; anything else gets exception 3.
 - **Default:** 0 is what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
-**Why this rating:** the Modbus PDF is the only source for the name, and its % isn't confirmed on this model.
+**Why this rating:** **low by user override: never publish** ([overrides](provenance.md#user-overrides)). **Evidence alone: low:** the Modbus PDF is the only source for the name, and its % isn't confirmed on this model.
 
 ## Evidence
 
@@ -123,6 +124,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12, [user override](provenance.md#user-overrides): the 12000XP (was very high) and 6000XP (low on evidence too) are never published.
 - 2026-12: 12000XP name and unit raised from medium to very high, once the LuxPower twin manual counted as a
   manual source ([rule](provenance.md#luxpower-twin-manuals-owner-decision-2026-12)).
 - 18kPV raised from conflict to very high: the % vs kW difference with the Modbus PDF stopped counting once the

@@ -56,7 +56,7 @@
 | HR 21 bit 12 | FuncEn.ISOEn | bool | — | — | yes | very high | 0-1 (0) |
 | HR 21 bit 13 | FuncEn.GFCIEn | bool | — | — | no | low | 0-1 (0) |
 | HR 21 bit 14 | FuncEn.DCIEn | bool | — | — | no | n/a (unused) | — |
-| HR 21 bit 15 | FuncEn.FeedInGridEn | bool | — | — | yes | very high | 0-1 (0) |
+| HR 21 bit 15 | FuncEn.FeedInGridEn | bool | — | — | yes | low (user override) | 0-1 (0) |
 
 **Served from:** the low half of the u32 at `0x2000c86f` (settings `+0x13`), unmodified. The high half is
 [HR 110](HR110-FunctionEn1.md).
@@ -91,7 +91,7 @@
 | bits 1, 4, 6, 10, 11, 13 | **low:** Modbus PDF only (p.14-15). They have a consumer, which shows that a bit is live, not what it means |
 | bit 9 | **very high** (name, values, default): HMI, rendered both ways + 12000XP manual p.53 (Fig 14.17, `Normal` is the default), p.66 + Modbus PDF p.14 |
 | bit 12 | **very high** (name, values, default): HMI, rendered both ways + 12000XP manual p.53 (Fig 14.17, PV insulation detection, `Disable` is the default) + Modbus PDF p.15 |
-| bit 15 | **Name very high:** HMI, render-traced on the served word + Lux SNA-US 12K manual p.33 (Application (3), export-to-grid enable) + Modbus PDF p.15. **Values high:** rendered checked/unchecked = 1/0 + the Lux manual's enable item, which gives no default; Modbus PDF 0/1. The 12000XP manual is silent (its Application tab predates the 4th page; searched: export, feed-in, zero, Hybrid) |
+| bit 15 | **low by user override: never publish** ([overrides](provenance.md#user-overrides)). **Evidence alone: very high.** **Name very high:** HMI, render-traced on the served word + Lux SNA-US 12K manual p.33 (Application (3), export-to-grid enable) + Modbus PDF p.15. **Values high:** rendered checked/unchecked = 1/0 + the Lux manual's enable item, which gives no default; Modbus PDF 0/1. The 12000XP manual is silent (its Application tab predates the 4th page; searched: export, feed-in, zero, Hybrid) |
 
 The defaults of the bits without a screen field are **medium** (firmware only).
 
@@ -173,7 +173,7 @@ the settings filler `sub_08035600` copies single bits into LCD variables. Each b
 | HR 21 bit 12 | FuncEn.ISOEn | bool | — | — | no | high | 0-1 (0) |
 | HR 21 bit 13 | FuncEn.GFCIEn | bool | — | — | no | n/a (unused) | — |
 | HR 21 bit 14 | FuncEn.DCIEn | bool | — | — | no | n/a (unused) | — |
-| HR 21 bit 15 | FuncEn.FeedInGridEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 15 | FuncEn.FeedInGridEn | bool | — | — | no | low (user override) | 0-1 (0) |
 
 **Served from:** the low half of the u32 at `0x200063bf`. The boot default is `897` (`0x0381`: bits 0, 7, 8 and 9 set).
 
@@ -355,6 +355,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12, [user override](provenance.md#user-overrides): bit 15 on the 12000XP (was very high) and 6000XP (low on evidence too) is never published.
 - 2026-12, [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12): 12000XP bits 0, 2, 3, 5, 7, 8 and 14 went from
   low to n/a (unused).
 - 2026-12, same rule: 6000XP bits 0, 2, 3, 8, 13 and 14 went from low to n/a (unused), and bit 7 from high. Bit 7's high had come

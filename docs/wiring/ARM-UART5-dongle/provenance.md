@@ -367,7 +367,7 @@ dongle) counts as a second rating signal, alongside the manual. Name it as such.
 The repo owner can set a rating on either model by decision, where the evidence doesn't reach
 it yet. Two uses so far:
 - **Provisional boost:** publish a field downstream ahead of a real-unit test.
-- **Demotion:** retire a field downstream because a derived value replaces it.
+- **Demotion:** retire a field downstream because a derived value replaces it, or because the setting shouldn't be offered.
 
 An override is written as
 `<rating> (user override[, provisional]: <reason>; evidence alone: <evidence rating> (<why>))`,
@@ -387,6 +387,8 @@ test disagrees. Every override is listed here:
 | IR 170 Pload, **18kPV** | high | low | publish IR 170 directly (owner decision, 2026-12). The 18kPV integrates IR 170 into its own Consumption energy IR 171-173 (high on evidence, LCD home `Consumption`), so the power and that energy agree. Accepted knowing it differs from the LCD's power figures (IR 114 + IR 24), exactly except while AC couple is enabled ([IR 153-235](IR153_235-beyond-spec.md#does-ir-170-match-what-the-lcd-draws-emulated)). The equation is proven by emulation; the evidence-alone rating is low because no LCD field shows IR 170 and no manual defines it |
 | HR 201 PVChgFirstStopVolt, **6000XP** | high | low | publish the PV-charge-priority stop voltage on the 6000XP (owner decision, 2026-12). The same register is display-traced to this setting on the 12000XP and 18kPV, the 6000XP accepts a fitting 40.0-59.5 V, and the Monitor Center Overview p.23 names the setting. Not raised on evidence because the 6000XP has no LCD field for it, its manual is silent and the Modbus PDF has no row |
 | HR 237 GenCoolTime, **6000XP** | high | low | publish the generator cool-down time on the 6000XP (owner decision, 2026-12). Its ARM runs the same timers with the same 0.1 min scale as the 12000XP, whose HMI shows the setting ([trace](HR199_255-beyond-spec.md#generator-cool-down)). Not raised on evidence because the 6000XP has no LCD field for it and its manual is silent |
+| HR 110 bit 10 hybrid mode, **12000XP**, **6000XP** | low | medium; 6000XP low | **never publish** (owner decision, 2026-12): the firmware refuses it on the grid selector our readings show (HR 0 bits 0-4 = 1), and the EG4 manuals don't offer it. It is locked out, not unused ([trace](HR110-FunctionEn1.md#is-hybrid-mode-dead-12000xp-and-6000xp)) |
+| HR 21 bit 15 FeedInGridEn, HR 103 MaxBackFlow, **12000XP**, **6000XP** | low | very high; 6000XP low | **never publish** (owner decision, 2026-12): the 12000XP manual (p.43) says the unit can't sell back, and normal export needs hybrid mode, which is locked out. Still writable: with AC couple on, HR 21 bit 15 alone keeps AC-coupled PV connected while the grid is present, so surplus could reach the grid ([trace](HR110-FunctionEn1.md#is-hybrid-mode-dead-12000xp-and-6000xp)). The 18kPV keeps its ratings, and export telemetry (IR 26, 36, 56-57) isn't affected |
 
 Home-column overrides ([the home columns](#the-home-columns-12000xp-home-18kpv-home)), owner decisions 2026-12:
 

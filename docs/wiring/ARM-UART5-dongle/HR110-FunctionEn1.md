@@ -42,7 +42,7 @@
 | HR 110 bit 4 | FunctionEn1.ubChgLastEn | bool | — | — | no | low | 0-1 |
 | HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | enum | — | — | yes | high | 0-2 (0) |
 | HR 110 bit 7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | yes | high | 0-1 (1) |
-| HR 110 bit 10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | medium | 0-1 |
+| HR 110 bit 10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low (user override) | 0-1 |
 | HR 110 bits 12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | low | 0-1 per the Modbus PDF |
 | HR 110 bit 14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | bool | — | — | yes | high | 0-1 (0) |
 | HR 110 bit 15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | yes | high | 0-1 |
@@ -80,7 +80,7 @@
 | bit 3 | **very high:** HMI `Battery Shared` + 12000XP manual p.55 (Fig 14.21; also p.40, p.67), default Disabled + Modbus PDF p.20 |
 | bits 5-6 | **high:** HMI `CT Sample Ratio:`, all codes rendered + Lux SNA-US 12K manual p.33, Application (3): CT ratio 1000:1 (default), 2000:1 or 3000:1. The Modbus PDF's 0/1 agrees but omits 2, so no boost. The 12000XP manual is silent (searched: CT ratio, CT sample, 3000) |
 | bit 7 | **high:** HMI + 12000XP manual p.53 (Fig 14.18), alarm incl. key beeps, default Enable (also p.37 first power-up, p.66). The Modbus PDF is silent on the bit |
-| bit 10 | **medium:** HMI only. The 12000XP manual names "hybrid mode" only in the status table (p.76), not as a setting, and the Modbus PDF is silent |
+| bit 10 | **low by user override: never publish** ([overrides](provenance.md#user-overrides)). **Evidence alone: medium:** HMI only. The 12000XP manual names "hybrid mode" only in the status table (p.76), not as a setting, and the Modbus PDF is silent |
 | bit 14 | **high:** HMI + 12000XP manual p.53 (Fig 14.17), EPS idle power saving, default Disable. The Modbus PDF is silent on the bit |
 | bit 15 | **high:** HMI + 12000XP manual p.53 (Fig 14.17) and p.66: bypass once On-Grid EOD is reached with AC charge off. The Modbus PDF is silent on the bit |
 | bits 1, 2, 4, 12-13 | **low:** Modbus PDF p.20 only. On no 12000XP screen, and the 12000XP manual doesn't mention them (searched: zero export, micro-grid, charge last, CT ratio) |
@@ -144,7 +144,7 @@ Bits 7-15 reach no VP. That includes the Modbus PDF's PV CT ratio at bits 12-13;
 | HR 110 bit 4 | FunctionEn1.ubChgLastEn | bool | — | — | no | n/a (unused) | — |
 | HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | enum | — | — | no | low | 0-2 (0) |
 | HR 110 bit 7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | yes | high | 0-1 (1) |
-| HR 110 bit 10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low | 0-1 (0) |
+| HR 110 bit 10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low (user override) | 0-1 (0) |
 | HR 110 bits 12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | n/a (unused) | — |
 | HR 110 bit 14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | bool | — | — | no | high | 0-1 (0) |
 | HR 110 bit 15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | no | high | 0-1 (0) |
@@ -182,7 +182,7 @@ From `tools/write6k.py`:
 | bit 3 | **high:** 6000XP manual p.46 setting 21 + Monitor Center Overview p.21 "Share Battery". LCD untraced |
 | bits 5-6 | **low:** Modbus PDF only |
 | bit 7 | **high:** LCD trace + 6000XP manual p.41 setting 5 |
-| bit 10 | **low:** the Modbus PDF doesn't name it and the 6000XP manual is silent. It isn't only stored: the ARM and DSP read it, but it is [locked out on selector 1](#is-hybrid-mode-dead-12000xp-and-6000xp) |
+| bit 10 | **low by user override: never publish** ([overrides](provenance.md#user-overrides)). **Evidence alone: low:** the Modbus PDF doesn't name it and the 6000XP manual is silent. It isn't only stored: the ARM and DSP read it, but it is [locked out on selector 1](#is-hybrid-mode-dead-12000xp-and-6000xp) |
 | bit 14 | **high:** 6000XP manual p.45 setting 20 + manual v1.6.3 p.27 web setting `Green Function Enable` (a Monitor Center chapter). LCD untraced |
 | bit 15 | **high:** 6000XP manual p.45 setting 20 + manual v1.6.3 p.27 web setting `Battery ECO Enable` (a Monitor Center chapter). LCD untraced |
 | bits 1, 2, 4, 12-13 | **n/a (unused):** the word `0x200063bf` is read only for HR 110 bits 0, 3, 5-7, 10, 14 and 15. The LCD neither reads nor edits these, and no byte of DSP blocks 0-15 moves (`tools/dsppush6k.py`, HR 21 b1 control). [Rule and method](provenance.md#never-used-fields-owner-decision-2026-12) |
@@ -332,6 +332,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12, [user override](provenance.md#user-overrides): bit 10 on the 12000XP (was medium) and 6000XP (low on evidence too) is never published.
 - 2026-12: a first version of "Is Hybrid Mode dead?" said 6000XP selector 5 turns hybrid mode on. The field tested there is HR 19
   bits 9-12, not HR 0.
 - 2026-12: the 12000XP section said export needs Hybrid Mode, full stop. HR 21 bit 15 also acts alone in AC coupling. The 6000XP
