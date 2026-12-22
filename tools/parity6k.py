@@ -14,6 +14,8 @@ writes only stdout.
   python3 tools/parity6k.py energy [N] --settings accouple # same, with AC Couple engaged
   python3 tools/parity6k.py energy [N] --settings accouple --dsp-sign  # ... with the 6000XP
                                            # DSP's sign for the Smart Load port power
+  python3 tools/parity6k.py engage [N]     # DSP frames + settings -> the AC-couple controller
+                                           # -> classifier (IR 77 bit 2); engaged flag not forced
   python3 tools/parity6k.py can [N]        # BMS CAN frames -> each image's CAN1 RX path
   python3 tools/parity6k.py can [N] --limits  # ... + the charge/discharge-current ramp (IR 81/82)
   python3 tools/parity6k.py can [N] --limits --brand B --seed S  # ... with lithium brand B
@@ -36,6 +38,14 @@ How each run works:
     The energy run seeds the integrator's 13 u32 sub-accumulators
     (struct +0xa2..+0xd2, same offsets on both) 200000 counts under the
     0x36EE80 quantum, so a run crosses it, and also compares the residuals.
+  * engage: N random sequences of 12 steps. Per step both images get the same settings
+    (HR 21 b15, HR 120 b4-5, HR 179 b11, HR 220-223, checked through each HR getter),
+    the same DSP frames (tag 0 = running state, tag 1 = battery voltage) through the
+    distributor, and the same BMS SOC and online bit (seeded in RAM). Then each image's
+    own AC-couple controller and classifier run. The controller's latches carry over
+    between steps, so the hysteresis is exercised. IR 77 bit 2 is compared between the
+    images and with a model of the rules. Unlike --settings accouple, nothing writes
+    the engaged flag except the controller.
   * can: boot each image under its RTOS with tests/arm_sim_can.py's bxCAN model,
     queue the same random frames for each BMS ID, let each image's CAN1_RX0 ISR
     and consumer task run, and compare the RAM each register is served from
@@ -94,6 +104,8 @@ Addresses (all per image, nothing transfers; docs/56 §1):
   BMS aggregator         sub_080359dc        sub_0801b390
   IR 81/82 ramp          sub_08033c10        sub_080194f4
   HR getter              sub_0801d48c        sub_0803468c
+  AC-couple controller   sub_08035724        sub_0801afd4
+  BMS SOC, online bit    0x2000d7b0, +0x13   0x200070d0, +0x13
   settings block         0x2000c85c          0x200063ac
 """
 import os
@@ -110,12 +122,12 @@ CFG = {
     "12k": dict(img="reference/ceaa-07xx_vE_260214.bin", fbuf=0x2000af60, ctr=0x2000da3e, dspver=3,
                 dist=0x0802677a, get=0x0801deec, energy=0x2000c95c, hrget=0x0801d48c,
                 settings=0x2000c85c, acflag=0x2000d9c8, bmsagg=0x080359dc, ramp=0x08033c10,
-                link=0x2000db3c, fresh=(0x2000da3c, 0x04), vbat=0x2000ce66,
+                link=0x2000db3c, fresh=(0x2000da3c, 0x04), vbat=0x2000ce66, accouple=0x08035724, bms=0x2000d7b0,
                 fn=dict(classify=0x0801a678, power=0x08018d44, energy=0x080365b0)),
     "6k": dict(img="reference/ccaa-xx12xx_comm_250806.bin", fbuf=0x20004af0, ctr=0x20007342, dspver=8,
                dist=0x0802098a, get=0x08035088, energy=0x200064ac, hrget=0x0803468c,
                settings=0x200063ac, acflag=0x200072cc, bmsagg=0x0801b390, ramp=0x080194f4,
-               link=0x2000745d, fresh=(0x20007340, 0x02), vbat=0x20006a80,
+               link=0x2000745d, fresh=(0x20007340, 0x02), vbat=0x20006a80, accouple=0x0801afd4, bms=0x200070d0,
                fn=dict(classify=0x08013674, power=0x08011dd8, energy=0x0801c158)),
 }
 MODES = (0x04, 0x10, 0x20, 0x40, 0x14, 0x0c, 0x11)       # running states (IR000-State)
@@ -298,6 +310,92 @@ def cmd_dsp(which, n, settings=None):
     report(regs, runs, extra=subs.keys())
 
 
+def _engage_step(k, sim, st):
+    """One control pass of image k with the inputs in st; returns IR 77."""
+    c, uc = CFG[k], sim.uc
+    s = c["settings"]
+
+    def field(off, width, mask, val):
+        cur = int.from_bytes(uc.mem_read(s + off, width), "little")
+        uc.mem_write(s + off, ((cur & ~mask) | (val & mask)).to_bytes(width, "little"))
+    field(0x13, 4, 1 << 15, st["export"] << 15)
+    field(0x23, 4, 1 << 11 | 1 << 13, st["en"] << 11)
+    field(0x33, 2, 3 << 4, st["sel"] << 4)
+    uc.mem_write(s + 0x4e, struct.pack("<HHBB", st["v0"], st["v1"], st["s0"], st["s1"]))
+    hr = {r: sim.call(c["hrget"], (r,)) & 0xFFFF for r in (21, 120, 179, 220, 221, 222, 223)}
+    got = (hr[21] >> 15 & 1, hr[179] >> 11 & 1, hr[120] >> 4 & 3, hr[222], hr[223], hr[220], hr[221])
+    want = tuple(st[x] for x in ("export", "en", "sel", "v0", "v1", "s0", "s1"))
+    if got != want:
+        sys.exit("%s: settings read back %r, wrote %r" % (k, got, want))
+    for t in (0, 1):
+        f = bytearray(0x40)
+        f[0], f[1], f[0x14], f[4] = 0x49, 1, t, st["mode"]
+        if t == 1:
+            f[0x15:0x17] = struct.pack(">H", st["vbat"])
+        uc.mem_write(c["fbuf"], own_frame(k, f))
+        uc.mem_write(c["ctr"], b"\x54\x00")
+        sim.call(c["dist"], ())
+    if struct.unpack("<H", uc.mem_read(c["vbat"], 2))[0] != st["vbat"]:
+        sys.exit("%s: the tag 1 frame did not reach the battery voltage" % k)
+    uc.mem_write(c["bms"], bytes([st["soc"]]))
+    b = uc.mem_read(c["bms"] + 0x13, 1)[0]
+    uc.mem_write(c["bms"] + 0x13, bytes([b & 0xFE | st["bms"]]))
+    sim.call(c["accouple"], ())
+    sim.call(c["fn"]["classify"], ())
+    return sim.call(c["get"], (77,)) & 0xFFFF
+
+
+def cmd_engage(n):
+    """IR 77 bit 2 with each image's own AC-couple controller deciding "engaged"."""
+    sims = {k: boot(k)[0] for k in CFG}
+    if any(sim.uc.mem_read(CFG[k]["bms"] + 0x14 + 0x13, 1)[0] & 1 for k, sim in sims.items()):
+        sys.exit("second BMS record online at boot")
+    tot = agree = ok = on = edges = 0
+    branch, bad = {}, []
+    for i in range(n):
+        R = random.Random(7000 + i)
+        st = dict(sel=i % 2, en=1, export=int(R.random() < 0.3),
+                  v0=R.randrange(400, 520), s0=R.randrange(5, 60), bms=1)
+        st.update(v1=st["v0"] + R.randrange(5, 60), s1=st["s0"] + R.randrange(2, 40))
+        last = None
+        lv = ls = 0                                   # the model's two latches
+        for j in range(12):
+            st["mode"] = R.choice((0x40,) * 5 + MODES + (0x19, 0x80))
+            st["vbat"] = R.choice((st["v0"], st["v1"], R.randrange(st["v0"], st["v1"]))) * 10 \
+                + R.choice((-1, 0, 9, 10))
+            st["soc"] = R.choice((st["s0"], st["s1"], R.randrange(st["s0"], st["s1"]))) + R.choice((-1, 0, 1))
+            st["en"] = 0 if j and R.random() < 0.1 else 1
+            st["bms"] = 0 if R.random() < 0.1 else 1
+            r = {k: _engage_step(k, sim, st) for k, sim in sims.items()}
+            v = st["vbat"] // 10
+            if not st["en"]:
+                lv = ls = 0
+            else:
+                lv = 0 if st["sel"] else int(v < st["v1"] if lv else v <= st["v0"])
+                ls = 0 if not st["sel"] or not st["bms"] else \
+                    int(st["soc"] < st["s1"] if ls else st["soc"] <= st["s0"])
+            off, ongrid = st["mode"] == 0x40, st["mode"] in (0x10, 0x04, 0x11, 0x19)
+            want = int(st["en"] and ((lv or ls) and off or st["export"] and ongrid))
+            a, b = (r[k] >> 2 & 1 for k in ("12k", "6k"))
+            tot, agree, ok, on = tot + 1, agree + (a == b), ok + (a == b == want), on + b
+            edges += last is not None and last != b
+            last = b
+            why = ("disabled" if not st["en"] else "off-grid " + ("SOC" if st["sel"] else "voltage") if off
+                   else "on-grid, export on" if ongrid and st["export"] else "on-grid, export off" if ongrid
+                   else "other state")
+            h = branch.setdefault(why, [0, 0])
+            h[b] += 1
+            if not a == b == want and len(bad) < 5:
+                bad.append((i, j, a, b, want, dict(st)))
+    print("steps %d: IR 77 bit 2 agrees 12000XP/6000XP %d, both match the rules %d; set %d, transitions %d"
+          % (tot, agree, ok, on, edges))
+    print("| case | bit clear | bit set |\n|---|---|---|")
+    for w, (z, o) in sorted(branch.items()):
+        print("| %s | %d | %d |" % (w, z, o))
+    for b in bad:
+        print("mismatch", b)
+
+
 def served_ram(k, regs):
     """{reg: [(addr, width)]}: the RAM each register's getter reads (reg_ram_trace)."""
     import subprocess
@@ -462,12 +560,14 @@ def cmd_legs(pcaps):
 
 
 def main():
-    if len(sys.argv) < 2 or sys.argv[1] not in ("classify", "power", "energy", "can", "legs"):
+    if len(sys.argv) < 2 or sys.argv[1] not in ("classify", "power", "energy", "engage", "can", "legs"):
         print(__doc__)
         sys.exit(2)
     which = sys.argv[1]
     if which == "legs":
         cmd_legs(sys.argv[2:])
+    elif which == "engage":
+        cmd_engage(int(sys.argv[2]) if len(sys.argv) > 2 else 70)
     elif which == "can":
         args = [a for a in sys.argv[2:] if a != "--limits"]
         opt = {"--brand": None, "--seed": 0}

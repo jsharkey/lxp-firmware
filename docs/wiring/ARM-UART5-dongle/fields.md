@@ -15,10 +15,10 @@ to a very high.
 firmware trace and rated high or very high).
 18kPV: 502 assessed, 228 traced (an LCD field backed by a
 firmware trace through the DWIN VP shadow; see provenance.md).
-6000XP: 507 assessed, 108 traced (a segment-LCD field or setting whose
+6000XP: 507 assessed, 110 traced (a segment-LCD field or setting whose
 digits follow the seeded register RAM in tools/seg6k.py; see provenance.md).
 Main overview (home) page: 26 fields on the 12000XP, 43 on the 18kPV,
-38 on the 6000XP (the `12000XP home` / `18kPV home` / `6000XP home` columns;
+40 on the 6000XP (the `12000XP home` / `18kPV home` / `6000XP home` columns;
 the 6000XP's from its manual, LCD-traced where marked; see provenance.md).
 The three `write tranche` columns give the order a holding-register writer must
 follow on each model (write lower tranches first; `—` = not writable). They come
@@ -100,7 +100,7 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | IR 76 | (blank in Modbus PDF) | internal status bits | — | — | — | no | low | no | low | no | low | firmware trace | no | no | no | — | — | — | [IR068_139-reserved-gaps](IR068_139-reserved-gaps.md) |
 | IR 77 bit 0 | ACInputType | AC input source (0 = Grid, 1 = Generator) | enum | 1 | 0 | yes | high | no | medium | yes | high | HMI trace | yes (area 6, pylon / generator icon) | yes (pylon / generator icon, VP `5031`) | yes (area 8: icon 34.04 / 34.08, traced; GRIDA/GRIDB p.39) | — | — | — | [IR077-ACInputType](IR077-ACInputType.md) |
 | IR 77 bit 1 | — | AC-couple power present (bit 2 ∧ IR 153 ≠ 0) | bool | — | — | no | medium | no | low | no | low | firmware trace | no | yes (AC-couple block arrow VP `50AA`, from the same bit of `0x200098e1`) | no | — | — | — | [IR077-ACInputType](IR077-ACInputType.md) |
-| IR 77 bit 2 | — | AC Couple active (HR 179 b11 ∧ controller engaged); gates the home-screen AC-couple block | bool | — | — | yes | high | yes | high | no | low | HMI trace | yes (shows the AC-couple block) | yes (AC-couple block icon VP `505A`, icon 382, from the same setting bit `0x200089b7` bit 3) | no | — | — | — | [IR077-ACInputType](IR077-ACInputType.md) |
+| IR 77 bit 2 | — | AC Couple active (HR 179 b11 ∧ controller engaged); gates the home-screen AC-couple block | bool | — | — | yes | high | yes | high | yes | high | HMI trace | yes (shows the AC-couple block) | yes (AC-couple block icon VP `505A`, icon 382, from the same setting bit `0x200089b7` bit 3) | yes (area 8: adds the AC-couple power page, page 10; LCD traced) | — | — | — | [IR077-ACInputType](IR077-ACInputType.md) |
 | IR 77 bit 3 | — | Smart-load power present (bit 4 ∧ IR 232 ≠ 0) | bool | — | — | no | low | no | low | no | low | firmware trace | no | no | no | — | — | — | [IR077-ACInputType](IR077-ACInputType.md) |
 | IR 77 bit 4 | — | Smart Load active (HR 179 b13 ∧ engaged) | bool | — | — | no | medium | no | low | no | low | firmware trace | no | no | no | — | — | — | [IR077-ACInputType](IR077-ACInputType.md) |
 | IR 77 bit 5 | — | always set by `sub_0801a678` (boot `0x20`) | bool | — | — | no | low | no | low | no | low | firmware trace | no | no | no | — | — | — | [IR077-ACInputType](IR077-ACInputType.md) |
@@ -171,7 +171,7 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | IR 145 | AFCI_ArcCH1 | real-time arc level CH1 | raw | 1 | 0 | no | medium | yes | high | no | medium | HMI trace | no | no | no | — | — | — | [IR140_152-AFCI](IR140_152-AFCI.md) |
 | IR 146-148 | AFCI_ArcCH2-4 | real-time arc level CH2..CH4 | raw | 1 | 0 | no | medium | no | low | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no | — | — | — | [IR140_152-AFCI](IR140_152-AFCI.md) |
 | IR 149-152 | AFCI_MaxArcCH1-4 | max arc level CH1..CH4 | raw | 1 | 0 | no | medium | no | low | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no | — | — | — | [IR140_152-AFCI](IR140_152-AFCI.md) |
-| IR 153 | Paccouple | AC-couple power (into the Smart Load port, AC Couple active) | W | 1 | 0 | no | high (user override, provisional) | no | high (user override, provisional) | no | high (user override, provisional) | firmware trace + HMI render (untraced) | yes (AC-couple block W, while IR 77 bit 2) | yes (AC-couple block W, VP `5056`, beside icon VP `505A`; drawn only while AC couple is enabled) | no | — | — | — | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
+| IR 153 | Paccouple | AC-couple power (into the Smart Load port, AC Couple active) | W | 1 | 0 | no | high (user override, provisional) | no | high (user override, provisional) | yes | high (user override, provisional) | firmware trace + HMI render (untraced) | yes (AC-couple block W, while IR 77 bit 2) | yes (AC-couple block W, VP `5056`, beside icon VP `505A`; drawn only while AC couple is enabled) | yes (area 8 (grid/generator), page 10, only while IR 77 bit 2 is set; LCD traced) | — | — | — | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
 | IR 170 | Pload (LOAD) | total load power (Peps + on-grid load) | W | 1 | 0 | no | low (user override) | no | high (user override) | no | low | firmware trace + HMI label (untraced) | no | no | no | — | — | — | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
 | IR 171 | *Eload_day* | load (consumption) energy today | kWh | 0.1 | 1 | no | n/a (not served) | yes | high | no | n/a (not served) | HMI trace | no | yes (`Consumption` Today, VP `5051`) | no | — | — | — | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
 | IR 172-173 | *Eload_all* (L/H pair, u32) | load (consumption) energy total | kWh | 0.1 | 1 | no | n/a (not served) | yes | high | no | n/a (not served) | HMI trace | no | yes (`Consumption` Total, VP `5052`) | no | — | — | — | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |

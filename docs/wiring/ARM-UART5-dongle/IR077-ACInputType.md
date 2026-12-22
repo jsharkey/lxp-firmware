@@ -8,7 +8,7 @@
 |---|---|---|---|---|
 | IR 77 bit 0 | ACInputType | AC input source (0 = Grid, 1 = Generator) | Which AC source the inverter is showing on its AC-input terminal: 0 grid, 1 generator. The whole word carries other flags (it reads `0x20` at boot on the 12000XP), so mask bit 0. On the 12000XP it's set from the safety-bank status words; the end-to-end path from a live generator input isn't traced. | HMI trace |
 | IR 77 bit 1 | — | AC-couple power present (bit 2 ∧ IR 153 ≠ 0) | AC-couple power present: bit 2 set and the AC-couple power slot (IR 153) non-zero (12000XP firmware trace). Not traced on the 18kPV. | firmware trace |
-| IR 77 bit 2 | — | AC Couple active (HR 179 b11 ∧ controller engaged); gates the home-screen AC-couple block | AC Couple active. 12000XP: the HR 179 b11 AC-couple enable AND the AC-couple controller engaged (start/end SOC or voltage limits, state gates); it gates the home-screen AC-couple block. 18kPV: a plain copy of the HR 179 b11 enable. 6000XP: served, not traced. | HMI trace |
+| IR 77 bit 2 | — | AC Couple active (HR 179 b11 ∧ controller engaged); gates the home-screen AC-couple block | AC Couple active. 12000XP: the HR 179 b11 AC-couple enable AND the AC-couple controller engaged (start/end SOC or voltage limits, state gates); it gates the home-screen AC-couple block. 18kPV: a plain copy of the HR 179 b11 enable. 6000XP: as the 12000XP; it adds the AC-couple power page to the LCD's grid area. | HMI trace |
 | IR 77 bit 3 | — | Smart-load power present (bit 4 ∧ IR 232 ≠ 0) | Smart-load power present: bit 4 set and the smart-load power slot (IR 232) non-zero (12000XP firmware trace). | firmware trace |
 | IR 77 bit 4 | — | Smart Load active (HR 179 b13 ∧ engaged) | Smart Load active (12000XP): the HR 179 b13 enable AND the smart-load controller engaged (start/end SOC or voltage, PV threshold). No screen element shows it. | firmware trace |
 | IR 77 bit 5 | — | always set by `sub_0801a678` (boot `0x20`) | Set on every pass of the 12000XP's status routine, hence the `0x20` boot value; meaning not traced. | firmware trace |
@@ -20,8 +20,8 @@
   status flags and reads `0x20` at boot on the 12000XP.
 - **Bit 0 means the same on all three models.**
 - **Bit 2 differs.** On the 12000XP it says AC Couple is enabled **and engaged**. On the 18kPV it is a copy of the enable setting
-  (HR 179 bit 11). On the 6000XP it isn't traced.
-- **Bits 1 and 3-5 have a traced source only on the 12000XP;** bits 6-15 on no model.
+  (HR 179 bit 11). On the 6000XP it means what it does on the 12000XP: enabled **and engaged**.
+- **Bits 1 and 3-5 are rated only on the 12000XP;** bits 6-15 on no model.
 
 ## 12000XP
 
@@ -149,7 +149,7 @@ IR 77 is put together by the bank serializer (emulated, each byte seeded alone):
 |---|---|---|---|---|---|---|---|
 | IR 77 bit 0 | ACInputType | enum | 1 | 0 | yes | high | yes (area 8: icon 34.04 / 34.08, traced; GRIDA/GRIDB p.39) |
 | IR 77 bit 1 | — | bool | — | — | no | low | no |
-| IR 77 bit 2 | — | bool | — | — | no | low | no |
+| IR 77 bit 2 | — | bool | — | — | yes | high | yes (area 8: adds the AC-couple power page, page 10; LCD traced) |
 | IR 77 bit 3 | — | bool | — | — | no | low | no |
 | IR 77 bit 4 | — | bool | — | — | no | low | no |
 | IR 77 bit 5 | — | bool | — | — | no | low | no |
@@ -160,7 +160,10 @@ IR 77 is put together by the bank serializer (emulated, each byte seeded alone):
 - **Served from:** u16 `0x20006b3a` raw, all bits.
 - **Bit 0 is shown** in the grid area (area 8) as an icon: 34.08 while set, 34.04 while clear (code `0x08006d7c`). Seeding `0x20006b3a` from
   the boot value `0x20` to `0x21` swaps the two (`tools/seg6k.py icons`).
-- **Bit 2** adds a page to the grid area's cycle (9 → 10, code `0x08006d34`); not traced further.
+- **Bit 2** is set by the state classifier `sub_08013674` (`0x08013848`-`0x0801387a`) when HR 179 b11 is on **and** the AC-couple
+  controller `sub_0801afd4` has engaged (`0x200072cc` bit 6); otherwise it is cleared. Same conditions as the 12000XP.
+- **Bit 2 on the LCD:** it adds a tenth page to the grid area's cycle (code `0x08006d34`). That page (`0x08006ff4`) draws
+  `0x20006bb0`, the RAM of [IR 153](IR153_235-beyond-spec.md#6000xp) (AC-couple power), in kW. [Trace](#trace-evidence-6000xp).
 - **Bits 1 and 3-15** aren't shown.
 
 ### Why these ratings (6000XP)
@@ -168,7 +171,8 @@ IR 77 is put together by the bank serializer (emulated, each byte seeded alone):
 | field | basis |
 |---|---|
 | bit 0 | **high:** LCD trace + 6000XP manual p.39, whose figures show `GRIDA` (utility) or `GRIDB` (generator) as the AC input + the Modbus PDF for the bit's meaning. Not very high, because the glass layout is unknown, so which icon is which label isn't shown |
-| bits 1-15 | **low:** the 6000XP manual is silent, and the Modbus PDF gives no meaning for these bits |
+| bit 2 | **high** by [rule A](provenance.md#6000xp-lift-rules-owner-decision-2026-12), kind 3, which carries the 12000XP's rating over: same value on both images in 840/840 steps, set in 196 (`tools/parity6k.py engage`). Also LCD traced: the bit adds the AC-couple power page (`tools/seg6k.py accouple`). The 6000XP manual p.24 describes the same behaviour, engaging below the start SOC or voltage, but names neither the page nor a status bit |
+| bits 1, 3-15 | **low:** the 6000XP manual is silent, and the Modbus PDF gives no meaning for these bits |
 
 ## Evidence
 
@@ -185,6 +189,7 @@ IR 77 is put together by the bank serializer (emulated, each byte seeded alone):
 |  | 6000XP manual p.38-39 | `Grid and Generator information` (area 8); `GRIDA` (Utility) / `GRIDB` (Generator) | the area cycles grid and generator readings; GRIDA means utility data is shown, GRIDB generator data |
 | IR 77 bit 2 | 12000XP HMI | no text label: home-screen AC-couple block | drawn only while bit 2 is set |
 |  | 12000XP manual p.43-44 | `AC Couple` | the smart port takes an existing on-grid inverter; coupling starts and stops on SOC/voltage limits |
+|  | 6000XP LCD | no text label: grid area (area 8), page 10 | the page exists only while bit 2 is set, and shows the AC-couple power |
 |  | 18kPV LCD | no text label: home-page AC-couple icon VP `505A` (icon 382) | drawn from the same setting bit as this one |
 |  | 18kPV manual p.50, p.29 | `AC couple` (Advanced figure checkbox) | the AC-couple enable; p.29 describes AC coupling through the GEN port |
 |  | Monitor Center Overview p.26, p.39 | `AC Couple Enable/Disable` | the enable for an existing on-grid system on the GEN terminal (the setting, HR 179 b11; on the 18kPV this bit mirrors it) |
@@ -194,7 +199,7 @@ IR 77 is put together by the bank serializer (emulated, each byte seeded alone):
 
 | field | our description vs the Monitor Center |
 |---|---|
-| IR 77 bit 2 | narrows: the Monitor Center item is the enable setting; on the 12000XP this bit is the engaged state, on the 18kPV the enable itself |
+| IR 77 bit 2 | narrows: the Monitor Center item is the enable setting; on the 12000XP and 6000XP this bit is the engaged state, on the 18kPV the enable itself |
 | IR 77 bit 4 | narrows: the Monitor Center item is the enable setting, not the engaged state |
 
 The Monitor Center is silent on IR 77 bits 0, 1, 3, 5 and 6-15.
@@ -218,6 +223,39 @@ The Monitor Center is silent on IR 77 bits 0, 1, 3, 5 and 6-15.
 - **Not a match:** `trace18k.py`'s same-RAM proof pairs IR 77 with VP `50AA`, an animation on the home page. That is a ÷100 artefact of the
   mixed word.
 
+### Trace evidence (6000XP)
+
+Bit 2, image `ccaa-xx12xx_comm_250806`:
+
+- **Same controller (static).** 6000XP `sub_0801afd4` and 12000XP `sub_08035724` decode to the same 136 instructions, apart from RAM
+  addresses, the battery-voltage offset in the bank (`+8` / `+0xa`) and which bit says the tag 1 record is fresh (1 / 2). The newer
+  `ccaa-xx15xx_260519` has it too, at `0x0801b488`, with no other difference; its classifier wasn't checked.
+- **Same result (dynamic).** `python3 tools/parity6k.py engage`: 70 random sequences of 12 steps. Both images get the same settings,
+  DSP frames (running state, battery voltage) and BMS SOC, then run their own controller and classifier; nothing forces the engaged flag.
+  Bit 2 agrees in 840/840 steps and matches the rules in the table below in all of them, with 226 changes of state. As a check on the test,
+  a 6000XP image patched to engage in the wrong state fails it.
+
+| case | steps clear | steps set |
+|---|---|---|
+| HR 179 b11 off | 75 | 0 |
+| Battery off-grid (state `0x40`), HR 220/221 SOC limits | 104 | 66 |
+| Battery off-grid, HR 222/223 voltage limits | 102 | 68 |
+| on-grid (`0x04`, `0x10`, `0x11`, `0x19`), HR 21 b15 export on | 0 | 62 |
+| on-grid, export off | 145 | 0 |
+| any other state | 218 | 0 |
+
+- **Whole firmware and LCD (dynamic).** `python3 tools/seg6k.py accouple` runs the image under its RTOS, whose own control task calls the
+  controller. State `0x40`, HR 222/223 = 50.0 / 54.0 V, AC-couple power held at 567 W:
+
+| HR 179 b11 | battery | IR 77 | LCD grid area |
+|---|---|---|---|
+| off | 49.0 V | `0x20` | 9 pages |
+| on | 53.0 V | `0x20` | 9 pages |
+| on | 49.0 V | `0x26` | 10 pages, the last showing `0.56` (`1.23` for 1234 W) |
+
+- **Not covered:** no DSP is emulated and no real unit with an AC-coupled inverter was read. The manual's delay of about 5 minutes (p.24)
+  isn't in the ARM controller.
+
 ### Conflicts
 
 - **Whole-word range:** the Modbus PDF implies a plain 0/1 register, but the firmware serves a flags word. Masking bit 0 gives the PDF's enum.
@@ -230,7 +268,9 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - **Bits 1-4:** [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py)
   `test_ac_couple_controller_and_ir153` (bit 2 thresholds and state gate, bits
   1/2 with inbound power) and `test_smart_load_controller_and_ir232` (bit 4
-  thresholds, PV gate, off-grid bypass). Factory-only oracles.
+  thresholds, PV gate, off-grid bypass). Factory-only oracles, 12000XP image.
+- **Bit 2 on the 6000XP:** no test yet; the evidence is two tool runs, `tools/parity6k.py engage` and
+  `tools/seg6k.py accouple`.
 - **Whole-surface parity (T23):** IR 77 is read on both images in
   [`test_regsweep.py`](../../../tests/test_regsweep.py) /
   [`regsweep_expected.py`](../../../tests/regsweep_expected.py) and tracked as a
@@ -239,6 +279,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12: 6000XP bit 2 raised from low to high (rule A plus LCD trace).
 - 2026-12: 18kPV bit 2 raised from low to high, once its source was found to be HR 179 bit 11.
 - 18kPV bit 0 raised from low to medium on the LCD trace.
 - IR 77 was first thought to follow HR 146 LineMode; the T27 writes ruled that out.
