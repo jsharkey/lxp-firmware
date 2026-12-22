@@ -78,7 +78,9 @@
   ([docs/31 Q8](../../31-factory-quirks.md)).
 - **Bits 10 and 11:** the boot sanitiser clears both if both are set. They are pushed to the DSP, but the windows they enable
   (HR 74-89) aren't served on this image.
-- **Bit 15:** the regional-defaults routine `sub_08012f06` clears it.
+- **Bit 15:** the regional-defaults routine `sub_08012f06` clears it on grid-default selector 1 or 5. The Modbus write is still accepted on
+  selector 1 (emulated). Normal export also needs HR 110 bit 10, which selector 1 refuses, but with AC couple on this bit acts alone
+  ([details](HR110-FunctionEn1.md#is-hybrid-mode-dead-12000xp-and-6000xp)).
 - **Defaults:** `sub_0801319a` sets bits 0, 7, 8 and 9, so HR 21 = `0x0381` (897, also the boot read).
 
 ### Why these ratings

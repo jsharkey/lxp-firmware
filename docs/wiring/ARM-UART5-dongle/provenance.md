@@ -554,8 +554,11 @@ behind HR 226 from zero (only bits 5-6 survive), and sets HR 20 = 4 and HR 119 =
 emulated func-06 write of HR 0 (selectors 0, 1, 2, 3, 4, 5, 8), then HR 11 = 2 (the
 `tools/write6k.py` harness), reading HR 0-255 back. A prefill of all ones gave the same HR 21, HR 110
 and HR 226 bit 4, so these values are written, not inherited. **Inferred, not captured:** a US unit
-ships on selector 1 or 2, the only 240 V / 60 Hz profiles (the 12000XP unit we captured was on 1). No
-6000XP capture of HR 0 exists.
+ships on selector 1 or 2, the only 240 V / 60 Hz profiles (the 12000XP unit we captured was on 1). We
+have no 6000XP capture of our own, but a public one agrees: a raw register dump of two paralleled
+6000XPs reads HR 0 = 6849 (`0x1ac1`, selector 1) on both, with HR 21 = `0x1381` and HR 110 = `0x0089`,
+so hybrid mode and export are off ([lxp-bridge-go issue 38](https://github.com/jgulick48/lxp-bridge-go/issues/38),
+third-party, field units rather than new ones).
 
 **The segment-LCD trace (what makes a 6000XP row traced).** The 6000XP's front panel is a **segment
 LCD** (icons, digit fields and a 2-digit code field; settings are numbered 1-32, 6000XP manual

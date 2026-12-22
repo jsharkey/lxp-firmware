@@ -66,8 +66,9 @@
   ([`docs/08`](../../08-arm-dsp-config-protocol.md)). The CT ratios affect how metering currents are scaled.
 - **HR 112 changes bit 3:** writing SetSystemType 1 or 3 sets it, writing 0 clears it ([HR112](HR112-SetSystemType.md)).
 - **A region/grid-code default routine** (`sub_08012f06`) sets or clears bit 0.
-- **Export needs Hybrid Mode:** `sub_08018d44` tests the word against mask `0x04008000`, i.e. HR 21 bit 15 (`Export to Grid`) **and** bit 10
-  both set (static read, behaviour not driven).
+- **Normal export needs Hybrid Mode:** `sub_08018d44` tests the word against mask `0x04008000`, i.e. HR 21 bit 15 (`Export to Grid`) **and**
+  bit 10 both set, plus HR 103 ≠ 0, before it serves export power (static read, behaviour not driven). HR 21 bit 15 also has a
+  use without bit 10, in AC coupling: see [Is Hybrid Mode dead?](#is-hybrid-mode-dead-12000xp-and-6000xp).
 - **Defaults:** bit 0 is set at cold boot (`PV Grid Off` checked on the factory screen); that is the image's default, not a commissioned
   unit's. The defaults of bits 3, 7 and 14 are the 12000XP manual's, and the CT ratio's is the Lux SNA-US 12K manual's.
 
@@ -181,7 +182,7 @@ From `tools/write6k.py`:
 | bit 3 | **high:** 6000XP manual p.46 setting 21 + Monitor Center Overview p.21 "Share Battery". LCD untraced |
 | bits 5-6 | **low:** Modbus PDF only |
 | bit 7 | **high:** LCD trace + 6000XP manual p.41 setting 5 |
-| bit 10 | **low:** stored only; the Modbus PDF doesn't name it and the 6000XP manual is silent |
+| bit 10 | **low:** the Modbus PDF doesn't name it and the 6000XP manual is silent. It isn't only stored: the ARM and DSP read it, but it is [locked out on selector 1](#is-hybrid-mode-dead-12000xp-and-6000xp) |
 | bit 14 | **high:** 6000XP manual p.45 setting 20 + manual v1.6.3 p.27 web setting `Green Function Enable` (a Monitor Center chapter). LCD untraced |
 | bit 15 | **high:** 6000XP manual p.45 setting 20 + manual v1.6.3 p.27 web setting `Battery ECO Enable` (a Monitor Center chapter). LCD untraced |
 | bits 1, 2, 4, 12-13 | **n/a (unused):** the word `0x200063bf` is read only for HR 110 bits 0, 3, 5-7, 10, 14 and 15. The LCD neither reads nor edits these, and no byte of DSP blocks 0-15 moves (`tools/dsppush6k.py`, HR 21 b1 control). [Rule and method](provenance.md#never-used-fields-owner-decision-2026-12) |
@@ -292,6 +293,31 @@ The Monitor Center is silent on: HR 110 bit 10, HR 110 bits 12-13 PVCTSampleRati
 - **Bit 0 default (6000XP):** manual v1.7.3 p.45 says disable; the code default, the factory restore, manual v1.1.7 and the Lux manual say enable.
 - **Bit 7 default (6000XP):** the manual (enable) matches the short-boot code default, but the full emulated boot holds the bit clear.
 
+### Is Hybrid Mode dead? (12000XP and 6000XP)
+
+**No: the code is live, but locked out on grid-default selector 1** (HR 0 bits 0-4), the value on the one 12000XP and the two
+6000XPs we have readings from. Images: 12000XP com `ceaa-07xx`, DSP `CEAA-xx09`; 6000XP com `ccaa-xx12xx`, DSP `CCAA-xxxx12`.
+
+| | 12000XP | 6000XP |
+|---|---|---|
+| write gate (emulated) | setting bit 10 is refused (exception 3) on selector 1 or 5 (`0x08020cbc`); accepted on 0 and 2 | refused on selector 1 only (`0x08037d84`); accepted on 0, 2 and 5 |
+| panel | the Hybrid Setting page isn't in the menu on selector 1 or 5 (`sub_0800cd9c`; rendered: 3 Application pages on 1, 4 on 0) | the LCD's hybrid/export/percent views are skipped on selector 1 (`0x08009d2e`, static) |
+| regional defaults | selector 1 or 5 clears bit 10, HR 21 bit 15 and HR 103 (`0x08012fca`, static) | selector 5 turns bit 10 and HR 21 bit 15 **on**, at 50 % (`0x0801517a`, static) |
+| ARM reader | power calculation `sub_08018d44` (`0x08019650`, `0x08019804`) | power calculation (`0x080125f4`) |
+| sent to the DSP | config block 0 `0x1c` bit 5; HR 21 bit 15 is bit 0 of the same byte | same |
+| DSP readers of bit 5 (static) | flags word `0xae04`: grid power loop, status codes, on-grid transition checks (e.g. `0x9740a`, `0x980a1`, `0x987d7`) | flags word `0x9b05`: seven functions (e.g. `0x3ef6a8`, `0x3ef7f8`, `0x3f237c`) |
+
+- **Not `n/a (unused)`:** both ARMs and both DSPs read it, so the [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12)
+  doesn't apply.
+- **Hardware:** firmware can't show whether these units have the hardware to run on-grid in hybrid mode. Defaults that turn it on
+  for another selector suggest the code serves other markets' variants (inferred).
+- **HR 21 bit 15 is not locked, and has a use of its own.** On selector 1 both ARMs accept writes to it and to HR 103 (emulated).
+  With HR 179 bit 11 (AC couple) on, both DSPs test it, without bit 10, in the grid-present states `0x04`, `0x10`, `0x11` and
+  `0x19`, before they switch an output that looks like the AC-couple/Smart Load port relay (`FUN_0009c718`; 6000XP `FUN_003efda0`;
+  static, the output isn't traced to a part). The 12000XP ARM's [AC-couple controller](IR153_235-beyond-spec.md#ir-153--ac-couple-power)
+  has the same condition. So it lets AC-coupled PV connect while the grid is present; surplus reaching the grid is inferred, not tested.
+- **Don't change the selector to unlock bit 10:** it also reloads the grid-protection limits ([HR 0](HR000_001-model-code.md)).
+
 ## Test coverage
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
@@ -303,5 +329,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12: the 12000XP section said export needs Hybrid Mode, full stop. HR 21 bit 15 also acts alone in AC coupling. The 6000XP
+  rating note called bit 10 "stored only"; its ARM and DSP read it.
 - 2026-12, [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12): HR 110 bit 0, bit 3, bit 14, bit 15 on the 6000XP went from medium to high.
 - 2026-12, [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12): HR 110 bit 1, bit 2, bit 4, bits 12-13 on the 6000XP went from low to n/a (unused).
