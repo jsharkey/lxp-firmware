@@ -553,7 +553,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   PDF documents all three as % 0-100.
 - **Same pattern, found in the fan-out:**
   - HR 103 (MaxBackFlow): the LCD's `Max Export to Grid(kW)` shows it as 0.1 kW, default 120 = 12.0 kW. The PDF says %.
-  - HR 177 (GenRatePower): the LCD's `Gen rated power(kW)` shows it as 0.1 kW, default 120. The 12000XP serves watts, default 15000. The 18kPV manual (p.49) also calls the setting kW.
+  - HR 177 (GenRatePower): the LCD's `Gen rated power(kW)` shows it as 0.1 kW, default 120. The 12000XP serves watts, default 15000. The 18kPV manual (p.49) also calls the setting kW. The ARM's generator over-limit check confirms it without the LCD: 100 W per count ([HR 177](wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#generator-over-limit-warning-18kpv)).
 
   Under the re-rated provenance scale (only the 18kPV manual and LCD count as rating
   signals; a Modbus PDF unit difference doesn't count once the LCD rendering proves
