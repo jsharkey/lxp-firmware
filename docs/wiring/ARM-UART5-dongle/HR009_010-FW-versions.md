@@ -165,7 +165,7 @@ The Monitor Center is silent on: HR 10 high FWVer.
 ### Trace evidence (12000XP)
 
 - **Modbus end:** holding getter `sub_0801d48c` case 9 = `mov r0,#0x700` (constant: high 7, low 0); case 10 = `ldrb [0x2000ce5c+2]` + `0x100` (DSP version byte from the USART2 bank in the low byte, constant 1 in the high byte). Boot reads: HR 9 = `0x0700`, HR 10 = `0x0100`.
-- **HMI end:** Settings › Basic `FW:` row = model code (`ceaa`, HR 7-8) + `-` + `07` + the bank byte as hex.
+- **HMI end:** Settings › Basic `FW:` row = firmware family code (`ceaa`, [HR 7-8](HR007_008-FW-code.md)) + `-` + `07` + the bank byte as hex.
 - **Render check:** seeded `0x2000ce5e = 0x34` → `FW: ceaa-0734` (default/blank `ceaa-0700`).
 
 The manual's single `FW` string is the model code, the ARM version and the DSP version joined together. The Modbus PDF

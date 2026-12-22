@@ -11,11 +11,11 @@ Ratings rest on each model's own Manual PDF (and its LuxPower twin's manual
 where the EG4 manual is silent) and HMI/LCD; the Modbus PDF only lifts a high
 to a very high.
 
-507 fields. 12000XP: 201 traced (an HMI attribute backed by a
+508 fields. 12000XP: 202 traced (an HMI attribute backed by a
 firmware trace and rated high or very high).
-18kPV: 502 assessed, 228 traced (an LCD field backed by a
+18kPV: 503 assessed, 229 traced (an LCD field backed by a
 firmware trace through the DWIN VP shadow; see provenance.md).
-6000XP: 507 assessed, 110 traced (a segment-LCD field or setting whose
+6000XP: 508 assessed, 111 traced (a segment-LCD field or setting whose
 digits follow the seeded register RAM in tools/seg6k.py; see provenance.md).
 Main overview (home) page: 26 fields on the 12000XP, 43 on the 18kPV,
 40 on the 6000XP (the `12000XP home` / `18kPV home` / `6000XP home` columns;
@@ -242,6 +242,7 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | HR 1 b15 | — | — | — | — | — | no | low | — | — | no | low | firmware trace | — | — | — | 1 | 1.1 | 1 | [HR000_001-model-code](HR000_001-model-code.md) |
 | HR 1 b3 | — | — | — | — | — | no | low | — | — | yes | medium | firmware trace | — | — | — | 1 | 1.1 | 1 | [HR000_001-model-code](HR000_001-model-code.md) |
 | HR 2-6 | SN[0..9] | Serial number (10 ASCII chars, SN[2n-2] low byte / SN[2n-1] high byte of HR n) | — (ASCII) | — | — | yes | very high | yes | very high | yes | very high | HMI trace | — | — | — | — | 6 | — | [HR002_006-SN](HR002_006-SN.md) |
+| HR 7-8 | FWCode[0..3] | Firmware family code (4 ASCII chars, two per register, low byte first) | — (ASCII) | — | — | yes | high | yes | high | yes | high | HMI trace | — | — | — | — | — | — | [HR007_008-FW-code](HR007_008-FW-code.md) |
 | HR 9 high | Com Ver | Communication-CPU (ARM) FW version | — | 1 | 0 | no | medium | no | medium | yes | high | HMI trace | — | — | — | — | — | — | [HR009_010-FW-versions](HR009_010-FW-versions.md) |
 | HR 9 low | Slave Ver | Redundant-CPU FW version | — | 1 | 0 | no | n/a (not served) | no | medium | yes | high | HMI trace | — | — | — | — | — | — | [HR009_010-FW-versions](HR009_010-FW-versions.md) |
 | HR 10 high | FWVer | FW version code | — | 1 | 0 | no | low | no | low | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — | — | — | — | [HR009_010-FW-versions](HR009_010-FW-versions.md) |
