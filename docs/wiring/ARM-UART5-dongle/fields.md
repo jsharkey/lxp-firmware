@@ -15,7 +15,7 @@ to a very high.
 firmware trace and rated high or very high).
 18kPV: 501 assessed, 228 traced (an LCD field backed by a
 firmware trace through the DWIN VP shadow; see provenance.md).
-6000XP: 506 assessed, 104 traced (a segment-LCD field or setting whose
+6000XP: 506 assessed, 107 traced (a segment-LCD field or setting whose
 digits follow the seeded register RAM in tools/seg6k.py; see provenance.md).
 Main overview (home) page: 26 fields on the 12000XP, 43 on the 18kPV,
 38 on the 6000XP (the `12000XP home` / `18kPV home` / `6000XP home` columns;
@@ -280,8 +280,8 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | HR 21 bit 8 | FuncEn.SWSeamlesslyEn | Seamless off-grid switching enable | bool | — | — | no | n/a (unused) | yes | very high | no | n/a (unused) | HMI trace | — | — | — | 6 | 3.4 | 6 | [HR021-FuncEn](HR021-FuncEn.md) |
 | HR 21 bit 9 | FuncEn.SetToStandby | Normal/Standby (0 Standby, 1 Normal) | enum | — | — | yes | very high | yes | very high | no | high | HMI trace | — | — | — | 6 | 3.4 | 6 | [HR021-FuncEn](HR021-FuncEn.md) |
 | HR 22 | StartPVVolt | PV start voltage | V | 0.1 | 1 | no | n/a (not served) | yes | very high | no | n/a (not served) | HMI trace | — | — | — | — | 6 | — | [HR022-StartPVVolt](HR022-StartPVVolt.md) |
-| HR 23 | ConnectTime | grid connection waiting time | s | 1 | 0 | no | n/a (unused) | no | high | no | high | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — | 6 | 6 | 6 | [HR023_024-ConnectTime_ReconnectTime](HR023_024-ConnectTime_ReconnectTime.md) |
-| HR 24 | ReconnectTime | grid reconnection waiting time | s | 1 | 0 | no | n/a (unused) | yes | very high | no | high | HMI trace | — | — | — | 6 | 6 | 6 | [HR023_024-ConnectTime_ReconnectTime](HR023_024-ConnectTime_ReconnectTime.md) |
+| HR 23 | ConnectTime | grid connection waiting time | s | 1 | 0 | no | n/a (unused) | no | high | no | low (user override) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — | 6 | 6 | 6 | [HR023_024-ConnectTime_ReconnectTime](HR023_024-ConnectTime_ReconnectTime.md) |
+| HR 24 | ReconnectTime | grid reconnection waiting time | s | 1 | 0 | no | n/a (unused) | yes | very high | no | low (user override) | HMI trace | — | — | — | 6 | 6 | 6 | [HR023_024-ConnectTime_ReconnectTime](HR023_024-ConnectTime_ReconnectTime.md) |
 | HR 25 | GridVoltConnLow | grid-connect voltage range, low | V | 0.1 | 1 | no | n/a (unused) | no | high | no | n/a (unused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — | 6 | 6 | 6 | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
 | HR 26 | GridVoltConnHigh | grid-connect voltage range, high | V | 0.1 | 1 | no | n/a (unused) | no | high | no | n/a (unused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — | 6 | 6 | 6 | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
 | HR 27 | GridFreqConnLow | grid-connect frequency range, low | Hz | 0.01 | 2 | no | n/a (unused) | no | high | no | n/a (unused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — | 6 | 6 | 6 | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
@@ -372,7 +372,7 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | HR 110 bit 4 | FunctionEn1.ubChgLastEn | Charge-last enable | bool | — | — | no | low | yes | very high | no | n/a (unused) | HMI trace | — | — | — | 3 | 3.3 | 3 | [HR110-FunctionEn1](HR110-FunctionEn1.md) |
 | HR 110 bit 7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | Buzzer enable | bool | — | — | yes | high | no | low | yes | high | HMI trace | — | — | — | 3 | 3.3 | 3 | [HR110-FunctionEn1](HR110-FunctionEn1.md) |
 | HR 110 bits 12-13 | FunctionEn1.PVCTSampleRatio | PV CT sample ratio (0 = 1/1000, 1 = 1/3000) | enum | — | — | no | low | no | low | no | n/a (unused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — | 3 | 3.3 | 3 | [HR110-FunctionEn1](HR110-FunctionEn1.md) |
-| HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | CT sample ratio (0 = 1/1000, 1 = 1/3000) | enum | — | — | yes | high | yes | very high | no | low | HMI trace | — | — | — | 3 | 3.3 | 3 | [HR110-FunctionEn1](HR110-FunctionEn1.md) |
+| HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | CT sample ratio (0 = 1/1000, 1 = 1/3000) | enum | — | — | yes | high | yes | very high | yes | high | HMI trace | — | — | — | 3 | 3.3 | 3 | [HR110-FunctionEn1](HR110-FunctionEn1.md) |
 | HR 112 | SetSystemType | Parallel system type | — (enum) | 1 | 0 | yes | very high | yes | very high | yes | very high | HMI trace | — | — | — | 2 | 6 | 2 | [HR112-SetSystemType](HR112-SetSystemType.md) |
 | HR 113 | SetComposedPhase | Composed (output) phase in a parallel system | — (enum) | 1 | 0 | yes | very high | yes | very high | yes | very high | HMI trace | — | — | — | 3 | — | 3 | [HR113-SetComposedPhase](HR113-SetComposedPhase.md) |
 | HR 114 | ClearFunction | Clear parallel fault code (command) | — | 1 | 0 | no | n/a (not served) | no | medium | no | n/a (not served) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — | — | — | — | [HR114_119-clear-and-derate](HR114_119-clear-and-derate.md) |
@@ -452,7 +452,7 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | HR 178 hi bits 1-7 | Fan2MaxSpeed | Fan 2 max speed | % | 1 | 0 | yes | high | no | n/a (not served) | yes | very high | HMI trace | — | — | — | 6 | — | 6 | [HR176_180-power-caps-fans-FunctionEn2](HR176_180-power-caps-fans-FunctionEn2.md) |
 | HR 178 lo bit 0 | Fan1Slope | Fan 1 slope enable | — | 1 | 0 | yes | high | no | n/a (not served) | no | medium | HMI trace | — | — | — | 6 | — | 6 | [HR176_180-power-caps-fans-FunctionEn2](HR176_180-power-caps-fans-FunctionEn2.md) |
 | HR 178 lo bits 1-7 | Fan1MaxSpeed | Fan 1 max speed | % | 1 | 0 | yes | high | no | n/a (not served) | yes | very high | HMI trace | — | — | — | 6 | — | 6 | [HR176_180-power-caps-fans-FunctionEn2](HR176_180-power-caps-fans-FunctionEn2.md) |
-| HR 179 b0 | ACCTDirection | AC CT direction reversed | enum | — | — | no | medium | yes | very high | no | low | HMI trace | — | — | — | 3 | 3.2 | 3 | [HR176_180-power-caps-fans-FunctionEn2](HR176_180-power-caps-fans-FunctionEn2.md) |
+| HR 179 b0 | ACCTDirection | AC CT direction reversed | enum | — | — | no | medium | yes | very high | yes | medium | HMI trace | — | — | — | 3 | 3.2 | 3 | [HR176_180-power-caps-fans-FunctionEn2](HR176_180-power-caps-fans-FunctionEn2.md) |
 | HR 179 b1 | PVCTDirection | PV CT direction | enum | — | — | no | low | no | low | no | n/a (unused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — | 3 | 3.2 | 3 | [HR176_180-power-caps-fans-FunctionEn2](HR176_180-power-caps-fans-FunctionEn2.md) |
 | HR 179 b10 | DischgOperatingMode | Discharge control by (0 SOC, 1 battery voltage) (18kPV) | enum | — | — | no | low | yes | high | no | n/a (unused) | HMI trace | — | — | — | 3 | 3.2 | 3 | [HR176_180-power-caps-fans-FunctionEn2](HR176_180-power-caps-fans-FunctionEn2.md) |
 | HR 179 b11 | ACCoupleEn | AC couple enable | bool | — | — | yes | high | yes | high | no | high | HMI trace | — | — | — | 3 | 3.2 | 3 | [HR176_180-power-caps-fans-FunctionEn2](HR176_180-power-caps-fans-FunctionEn2.md) |
@@ -513,7 +513,7 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | HR 224 | (unknown) | runtime word `0x2000d0ea` | — | 1 | 0 | no | low | no | low | no | low | firmware trace | — | — | — | — | — | — | [HR199_255-beyond-spec](HR199_255-beyond-spec.md) |
 | HR 225 | (unknown) | settings word `+0x2c` | — | 1 | 0 | no | low | no | low | no | n/a (unused) | firmware trace | — | — | — | 6 | 6 | 6 | [HR199_255-beyond-spec](HR199_255-beyond-spec.md) |
 | HR 226 b15 | GenQuickChargeStart | Generator quick charge start | bool | — | — | no | medium | no | low | no | low | firmware trace | — | — | — | 3 | 6 | 3 | [HR199_255-beyond-spec](HR199_255-beyond-spec.md) |
-| HR 226 b2 | GridCTConnection | Grid CT connection | bool | — | — | yes | high | no | low | no | low | HMI trace | — | — | — | 3 | 6 | 3 | [HR199_255-beyond-spec](HR199_255-beyond-spec.md) |
+| HR 226 b2 | GridCTConnection | Grid CT connection | bool | — | — | yes | high | no | low | yes | high | HMI trace | — | — | — | 3 | 6 | 3 | [HR199_255-beyond-spec](HR199_255-beyond-spec.md) |
 | HR 226 b3 | RunWithoutGrid | Run without grid (18kPV) | bool | — | — | no | low | yes | high | no | low | HMI trace | — | — | — | 3 | 6 | 3 | [HR199_255-beyond-spec](HR199_255-beyond-spec.md) |
 | HR 226 b4 | NPEConnectInner | N-PE connect (inner) | bool | — | — | yes | high | no | low | no | high | HMI trace | — | — | — | 3 | 6 | 3 | [HR199_255-beyond-spec](HR199_255-beyond-spec.md) |
 | HR 227 | SystemChargeSOCLimit | System charge SOC limit | % | 1 | 0 | yes | high | no | low | yes | high | HMI trace | — | — | — | 6 | 6 | 6 | [HR199_255-beyond-spec](HR199_255-beyond-spec.md) |

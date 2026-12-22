@@ -142,7 +142,7 @@ Bits 7-15 reach no VP. That includes the Modbus PDF's PV CT ratio at bits 12-13;
 | HR 110 bit 2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | n/a (unused) | — |
 | HR 110 bit 3 | FunctionEn1.ubBatShared | bool | — | — | no | high | 0-1 (0) |
 | HR 110 bit 4 | FunctionEn1.ubChgLastEn | bool | — | — | no | n/a (unused) | — |
-| HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | enum | — | — | no | low | 0-2 (0) |
+| HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | enum | — | — | yes | high | 0-2 (0) |
 | HR 110 bit 7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | yes | high | 0-1 (1) |
 | HR 110 bit 10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low (user override) | 0-1 (0) |
 | HR 110 bits 12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | n/a (unused) | — |
@@ -157,11 +157,12 @@ Bits 7-15 reach no VP. That includes the Modbus PDF's PV CT ratio at bits 12-13;
 |---|---|---|
 | 0 | p.45 setting 19 `PV Off-Grid` enable/disable, default disable | — |
 | 3 | p.46 setting 21 `Battery Share`, default disable; p.27 commissioning | — |
+| 5-6 | — | setting 23 `CT SET`, third view: `CT r` with `11000` / `13000` / `12000` for 0 / 1 / 2 (seeded byte `0x200063c1` bits 5-6) |
 | 7 | p.41 setting 5 `Buzzer Enable`, default enable | home screen: icon 26.08 on while the bit is set, off while clear (byte `0x200063c1` bit 7, code `0x0800f95e`). Settings menu: setting 05's views draw the same icon, flashing while selected (`0x0800f926`, screen modes 0x32/0x33), and no other setting does |
 | 14 | p.45 setting 20 `Power Save Function`: Green Function, default disabled | — |
 | 15 | p.45 setting 20 `Power Save Function`: ECO Mode, default disabled | — |
 
-The manual is silent on the other bits. They light nothing on the home screen (`tools/seg6k.py icons`), and the views of settings 05, 19, 20
+The manual is silent on the other bits. Apart from bits 5-6, they light nothing on the home screen (`tools/seg6k.py icons`), and the views of settings 05, 19, 20
 and 21 show no change when their bits are flipped.
 
 ### Writes and side-effects (6000XP)
@@ -180,7 +181,7 @@ From `tools/write6k.py`:
 |---|---|
 | bit 0 | **high:** 6000XP manual p.45 setting 19 + Monitor Center Overview p.20, p.28 "No Batteries" (off-grid on solar alone); manual v1.6.3 p.28 web setting `PV Grid Off` describes it as battery-less off-grid. LCD untraced. **Default enable:** the factory restore sets the bit, which agrees with the Lux SNA-US 6000 manual p.32 setting 19 and EG4 v1.1.7 p.49, so Lux wins over v1.7.3 p.45's disable (v1.3 changed it; see [Q32](../../31-factory-quirks.md)) |
 | bit 3 | **high:** 6000XP manual p.46 setting 21 + Monitor Center Overview p.21 "Share Battery". LCD untraced |
-| bits 5-6 | **low:** Modbus PDF only |
+| bits 5-6 | **high:** LCD setting 23 `CT SET`, all three values rendered + Monitor Center Overview's CT sample ratio (`1000/1`) + Modbus PDF for 0 and 1. The EG4 manual is silent. Pushed to the DSP in block 0 `0x1a`. Was low, as the LCD view had been missed |
 | bit 7 | **high:** LCD trace + 6000XP manual p.41 setting 5 |
 | bit 10 | **low by user override: never publish** ([overrides](provenance.md#user-overrides)). **Evidence alone: low:** the Modbus PDF doesn't name it and the 6000XP manual is silent. It isn't only stored: the ARM and DSP read it, but it is [locked out on selector 1](#is-hybrid-mode-dead-12000xp-and-6000xp) |
 | bit 14 | **high:** 6000XP manual p.45 setting 20 + manual v1.6.3 p.27 web setting `Green Function Enable` (a Monitor Center chapter). LCD untraced |

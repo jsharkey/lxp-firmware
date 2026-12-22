@@ -31,7 +31,7 @@
 | HR 223 | ACCoupleEndVolt | AC couple end voltage | AC coupling stops when battery voltage is at or above this, 0.1 V, default 54.0 V (12000XP, 6000XP; 6000XP writes HR 222 to 59.0 V). The 18kPV accepts 61.5-80.0 V, above the other models' range; why is not traced. | HMI trace |
 | HR 224 | (unknown) | runtime word `0x2000d0ea` | Served, meaning unknown. 12000XP: runtime word `0x2000d0ea`; 18kPV and 6000XP serve a RAM word and refuse every write. | firmware trace |
 | HR 225 | (unknown) | settings word `+0x2c` | Served, meaning unknown: settings word `+0x2c` on the 12000XP; the 18kPV and 6000XP store any word written. | firmware trace |
-| HR 226 b2 | GridCTConnection | Grid CT connection | Enables the grid-side CT (12000XP `Grid CT Connection`; checking it shows the CT ratio and direction rows). It also reaches the DSP, where (static analysis only) it turns on grid-CT sharing in a parallel system. Stored on the 18kPV and 6000XP with no screen. | HMI trace |
+| HR 226 b2 | GridCTConnection | Grid CT connection | Enables the grid-side CT (12000XP `Grid CT Connection`; checking it shows the CT ratio and direction rows). It also reaches the DSP, where (static analysis only) it turns on grid-CT sharing in a parallel system. The 6000XP's LCD shows it under setting 23 (`CT SET`). Stored on the 18kPV with no screen. | HMI trace |
 | HR 226 b3 | RunWithoutGrid | Run without grid (18kPV) | 18kPV `Run without grid` checkbox (Advanced page); the 18kPV sources say it is for systems with no AC input, which is not traced. Not in the 12000XP trace; the 6000XP stores it, no screen. | HMI trace |
 | HR 226 b4 | NPEConnectInner | N-PE connect (inner) | Turns the inverter's internal neutral-to-ground bond on or off (a fixed bond, per the manuals; the relay action is not traced). 6000XP factory restore leaves it clear (off), which agrees with Lux p.35 and not with the 6000XP manual v1.7.3's "Enable" default. No 18kPV screen. | HMI trace |
 | HR 226 b15 | GenQuickChargeStart | Generator quick charge start | 12000XP `Gen Quick Charge Start` flag. Not a stored setting: bit 15 is filled from runtime byte `0x2000d192` bit 0, written by the quick-charge editor and by firmware. What it starts is not traced. Stored on the 18kPV and 6000XP with no screen. | firmware trace |
@@ -397,7 +397,7 @@ the same label counts as manual agreement even when the text skips it.
 | HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | no | high | HR 222 to 590 (540) |
 | HR 224 | (unknown) | — | 1 | 0 | no | low | writes refused (0) |
 | HR 225 | (unknown) | — | 1 | 0 | no | n/a (unused) | any word (0) |
-| HR 226 b2 | GridCTConnection | bool | — | — | no | low | 0-1 (0) |
+| HR 226 b2 | GridCTConnection | bool | — | — | yes | high | 0-1 (0) |
 | HR 226 b3 | RunWithoutGrid | bool | — | — | no | low | 0-1 (0) |
 | HR 226 b4 | NPEConnectInner | bool | — | — | no | high | 0-1 (0) |
 | HR 226 b15 | GenQuickChargeStart | bool | — | — | no | low | 0-1 (0) |
@@ -456,6 +456,7 @@ SNA-US 6000 manual gives 0-25.5 kW, default 0.5 kW (p.37 setting 31 `Smart Load 
 | reg | field | LCD trace |
 |---|---|---|
 | HR 204 | BatCapacityMirror | setting 03, custom-capacity view: seeded 87/456/1234 show `87`/`456`/`1.23` Ah (`tools/seg6k.py capacity`, see [HR 147](HR147_148-battery-capacity.md#6000xp-serving-ccaa-xx12xx)) |
+| HR 226 b2 | GridCTConnection | setting 23 `CT SET`, first view `CT-EH`: the bit toggles the enable/disable icon |
 | HR 227 | SystemChargeSOCLimit | setting 36 `batChg`, second view, area 3 (battery): seeding byte `0x2000692e` (bits 16-23 of the same u32) with 37/86 shows 37/86 (%; code default 101) |
 | HR 228 | SystemChargeVoltLimit | setting 36 `batChg`, first view, area 3 (battery): seeding the low byte of u32 `0x2000692c` with 37/86 shows 54.9/59.8 (register × 0.1 V; code default 595 = 59.5) |
 
@@ -483,7 +484,8 @@ Only HR 204, 227 and 228 are traced on the LCD.
 | HR 220-223 | **high:** 6000XP manual p.51-52 setting 32 + Monitor Center Overview p.26, p.39 `AC Couple Start Volt(V)/SOC (%)`, `AC Couple Stop Volt(V)/SOC (%)` |
 | HR 224, 229, 234, 255 | **low:** served, meaning unknown, 6000XP manual silent |
 | HR 225 | **n/a (unused)** by the [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12) on ccaa-xx12xx: no ARM reader besides the getter and writer, and no byte of DSP blocks 0-15 moves (`tools/dsppush6k.py`, HR 21 b1 control) |
-| HR 226 b2, b3, b15 | **low:** served, 6000XP manual silent |
+| HR 226 b2 | **high:** LCD setting 23 `CT SET`, icon follows the bit + Lux SNA-US 6000 manual p.33 setting 23 `External Grid CT`, disable (default) / enable. The EG4 manual is silent. Pushed to the DSP in block 0 `0x1b`. Was low, as the LCD view had been missed |
+| HR 226 b3, b15 | **low:** served, 6000XP manual silent |
 | HR 226 b4 | **high:** 6000XP manual p.47 setting 26 + its Monitor Center chapters: v1.1.7 p.21 (to v1.3.1) names the web setting `N-PE Connect (Inner)`; v1.6.0 on calls it `N-PE Bond`; Lux SNA-US 6000 manual p.35 setting 26 calls it `N-PE Connect Function`.<br>**Default disable:** the [factory restore](provenance.md#6000xp-factory-restore-defaults) (`All to Default`) rebuilds the word at `0x200063cf` from zero, keeping only HR 226 bits 5-6, so bit 4 is clear on every grid-type selector. That agrees with Lux p.35, so Lux wins over the enable of the 6000XP manual p.47 ([Q32](../../31-factory-quirks.md)) |
 | HR 227, 228 | **high:** LCD trace (setting 36) + Monitor Center Overview p.21, p.37 `System Charge SOC Limit(%)` / `System Charge Volt Limit(V)`. 6000XP manual silent |
 | HR 237 | **high (user override: publish the cool-down time as on the 12000XP; evidence alone: low (served, 6000XP manual silent, no LCD field)).** The ARM runs the same timers as the 12000XP's ([trace](#generator-cool-down)) |

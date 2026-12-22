@@ -301,7 +301,7 @@ The page our LCD trace calls p19 carries the checkboxes the manual shows on its 
 | HR 178 lo bits 1-7 | Fan1MaxSpeed | % | 1 | 0 | yes | very high | 20-100 (70) |
 | HR 178 hi bit 0 | Fan2Slope | — | 1 | 0 | no | medium | 0-1 (0) |
 | HR 178 hi bits 1-7 | Fan2MaxSpeed | % | 1 | 0 | yes | very high | 20-100 (70) |
-| HR 179 b0 | ACCTDirection | enum | — | — | no | low | 0-1 (0) |
+| HR 179 b0 | ACCTDirection | enum | — | — | yes | medium | 0-1 (0) |
 | HR 179 b1 | PVCTDirection | enum | — | — | no | n/a (unused) | 0-1 (0) |
 | HR 179 b2 | AFCIAlarmClr | enum | — | — | no | high | 0-1 (0) |
 | HR 179 b3 | BatWakeupEn | enum | — | — | no | n/a (unused) | 0-1 (0) |
@@ -366,7 +366,7 @@ The manual is silent on HR 179 bits 0, 1, 4-7, 9 and 10.
 | HR 178 slope bits | **medium:** 6000XP manual p.47 only; not traced on the LCD |
 | HR 178 speeds | **very high:** LCD trace (setting 24) + 6000XP manual p.47 + Modbus PDF |
 | HR 179 b2, b8, b11-b15 | **high:** 6000XP manual (table above) + Monitor Center Overview (b2, b12, b14 p.20, p.29; b8 p.24, p.39; b11 p.26, p.39; b13, b15 p.26, p.40). Not traced on the LCD. For b2, the Lux SNA-US 6000 manual p.36 setting 29 names the LCD item the EG4 manual omits (`AFCI Protection` › `Clear AFCI Fault`); for b8, its p.36 setting 30 gives default disable (= emulated default 0) and p.15 has the web `Generator Boost` |
-| HR 179 b0 | **low:** Modbus PDF only |
+| HR 179 b0 | **medium:** LCD setting 23 `CT SET`, fourth view `CT REV`: the bit toggles the icon. No manual names it on this model |
 | HR 179 b1, b3-b7, b9, b10 | **n/a (unused):** the word is read for bits 0, 2, 8, 11-15, 18 and 20-22 (and the DSP filler reads the high half), never for these eight. The LCD neither reads nor edits them, and no byte of DSP blocks 0-15 moves (`tools/dsppush6k.py`, HR 21 b1 control). [Rule and method](provenance.md#never-used-fields-owner-decision-2026-12) |
 | HR 180 | **low:** Modbus PDF only, but it has a real consumer, the AFCI check `sub_080255f8` |
 
