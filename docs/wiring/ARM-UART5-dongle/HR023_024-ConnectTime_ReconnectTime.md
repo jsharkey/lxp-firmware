@@ -21,8 +21,9 @@
 
 - **Persisted to config flash on every model.**
 - **No effect on the 12000XP:** the values are stored, but nothing acts on them.
-- **On the 6000XP the effect depends on the release:** only the newer DSP `CCAA-xxxx15` uses them, as its connect and reconnect
-  delays ([details](#6000xp-where-they-go)).
+- **On the 6000XP the effect depends on the release and the grid selector:** only the newer DSP `CCAA-xxxx15` uses them, as its connect
+  and reconnect delays, and only while HR 0 bits 0-4 are 3 or 4 ([details](#6000xp-where-they-go)).
+- **Not published on the 12000XP or 6000XP** (owner decision, 2026-12, [overrides](provenance.md#user-overrides)).
 
 ## 12000XP
 
@@ -37,9 +38,8 @@
 - **Shown as:** nothing. They are on no HMI screen and have no label string.
 - **Writes:** 1-255 are accepted in any state. 0 and 256 and up get exception 3. Use 1-255 for write validation.
 - **A stored 0** is replaced by the default (30 s / 60 s) on config load.
-- **Side-effects:** none beyond config flash. They aren't pushed to the DSP. If the 12000XP has a grid-connect delay, it comes
-  from the DSP's own settings, as the trip points and times do
-  ([HR025_062](HR025_062-grid-protection.md#12000xp-trip-times-have-no-consumer)).
+- **Side-effects:** none beyond config flash. They aren't pushed to the DSP. The newest DSP `CEAA-xx09` has a
+  connect/reconnect delay timer, but nothing sets its delays ([trace](#12000xp-dsp-a-timer-nothing-feeds)).
 
 ### Why these ratings
 
@@ -82,8 +82,8 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 23 | ConnectTime | s | 1 | 0 | no | high | 1-255 (0) |
-| HR 24 | ReconnectTime | s | 1 | 0 | no | high | 1-255 (60) |
+| HR 23 | ConnectTime | s | 1 | 0 | no | low (user override) | 1-255 (0) |
+| HR 24 | ReconnectTime | s | 1 | 0 | no | low (user override) | 1-255 (60) |
 
 ### Where each register lives (6000XP)
 
@@ -101,7 +101,7 @@
 
 | field | basis |
 |---|---|
-| HR 23, 24 | **high:** Monitor Center Overview p.22, p.40 (`Connect Time(s)`, `Reconnect Time(s)`) + firmware bounds + Modbus PDF; 6000XP manual silent. They have no effect on `ccaa-xx12xx`, but the newest release uses them, and part 4 of the [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12) keeps the rating when a release does |
+| HR 23, 24 | **low by user override: don't publish** ([overrides](provenance.md#user-overrides)). **Evidence alone: high:** Monitor Center Overview p.22, p.40 (`Connect Time(s)`, `Reconnect Time(s)`) + firmware bounds + Modbus PDF; 6000XP manual silent. They have no effect on `ccaa-xx12xx`, but the newest release uses them, and part 4 of the [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12) keeps the rating when a release does |
 
 ## Evidence
 
@@ -161,6 +161,28 @@ our validator enforces 1-255 for both.
 - **Lux `ceaa-06xx_vE_260117`** (static only; flat md5 `9ee5203e46612da601ad87483843d6d8`): HR 23/24 are the bytes `0x2000d219`/`d21a`. The getter's HR 23/24 cases are at `0x08032448`, from base `0x2000d214`. Their readers are only the defaults writer `sub_08012576`, the sanitizer `sub_08012ec0`, the getter `sub_08032000` and the writer `sub_080341ce`. There is no block-8 staging like the 6000XP's, so nothing carries them to the DSP.
 - So no 12000XP build on either server acts on HR 23/24. A later release could still change that; recheck when one appears.
 
+### 12000XP DSP: a timer nothing feeds
+
+Static analysis (Ghidra C28x decompile, 2026-12-22) of `CEAA-xx09_vE_260113`, the DSP of release `EG4_ceaa-0709` (ARM `07`, DSP `09`):
+
+- **The timer:** `FUN_0009b2f5` is the counterpart of the 6000XP `CCAA-xxxx15`'s `FUN_003f0872`. It counts at `0xab81` up to a limit at
+  `0xab82` = 50 × one of two bytes in the long at `0xae0a`: the top byte while state bit `0xadc0 & 0x80` is set, else bits 16-23. When it
+  expires it sets `0xadc0 |= 0x40`, which `FUN_0009673b` needs before it copies a requested mode (`0xade8` high byte, `0x10` or `4`) into
+  `0xb05f`. It is called from `0x9b488`, in the task registered from `0x9b42f`.
+- **It is gated:** only with `0xae00 & 0x1f` (HR 0 bits 0-4, block 0 `0x18`) equal to 8 or 16. With any other selector the bit is set at
+  once and there is no delay.
+- **Nothing writes `0xae0a`:** all resolved references are the timer's two reads. The config parser `FUN_00092f59` (blocks 0-9) and the
+  settings defaults `FUN_00099731` skip it, none of the 537 `.cinit` records covers it, `tools/ghidra/Gaps.java` finds no other
+  reference, and every pointer loaded with `0xae00` is used only for reads at offsets 0-4.
+- **Inferred:** the delays are therefore whatever that RAM holds at power-up, probably 0 (no delay). It looks like the DSP half of a
+  feature whose ARM half hasn't shipped in `ceaa-07xx`.
+- **Older DSPs have no such timer:** in `CEAA-xx03_DSP_vE_241106` (`FUN_0009707b`) and `CEAA-xx08_vE_260128` (`FUN_0009732e`) the same mode
+  copy has no wait bit.
+- **ARM re-check on `ceaa-07xx`** (emulated, 5 vs 200, fresh boot each): HR 23 and 24 store and read back, and no byte of blocks 0-15 moves
+  with HR 0 bits 0-4 at 0, 1, 8 or 16. About 50 s of steady running after boot reads neither byte.
+- **Recheck on a newer release:** an EG4 forum post (March 2026) mentions a beta `ceaa-00080a`, by the naming ARM `08` with DSP `0A`. It
+  isn't on either update server (checked 2026-12-22).
+
 ### 6000XP: where they go
 
 **`ccaa-xx12xx` + `CCAA-xxxx12`: no effect.**
@@ -169,7 +191,7 @@ our validator enforces 1-255 for both.
   routine `0x0801f0da`, which the filler calls. It puts HR 24 at block 8 `0x19` and HR 23 at `0x1a`. `ramxref` files that routine under
   the preceding `sub_0801f092`, which can make the two bytes look live on the ARM
   ([HR025_062](HR025_062-grid-protection.md#6000xp-the-dsp-discards-the-trip-times)).
-- The DSP drops block 8. On its own, this release would meet the never-used rule's receive-side case.
+- The DSP drops block 8, and it has no wait bit: its mode copy `FUN_003f3342` tests none. On its own, this release would meet the never-used rule's receive-side case.
 
 **`ccaa-xx15xx_260519` + `CCAA-xxxx15`: connect and reconnect delays.**
 
@@ -178,6 +200,8 @@ our validator enforces 1-255 for both.
   `sub_08038750`, staging `0x08020ee4`.
 - **DSP timer:** the DSP parses them into `0x9b0a`. `FUN_003f0872` sets a timer's count limit (`0x9683`) to 50 × HR 23, or × HR 24 when
   state bit `0x9ac5 & 0x80` is set. When the count reaches it, the routine sets `0x9ac5 |= 0x40`.
+- **It is gated by the grid selector:** the delay runs only while `0x9b00 & 0x1f` (HR 0 bits 0-4, block 0 `0x18`) is 3 or 4. Otherwise the
+  routine sets `0x9ac5 |= 0x40` at once, so there is no delay. Our unit readings show selector 1.
 - **What it holds back:** in `FUN_003f3412` that bit gates whether a requested mode (`0x9ae0` high byte, values `0x10`/`4`) is copied
   into `0x9961`'s high byte, so the delay holds back that mode change.
 - **It runs:** `FUN_003f0872` runs from the code at `0x3f147e`, which `FUN_003f5180` registers as a task (slot 2, period `0x12c`) on the
