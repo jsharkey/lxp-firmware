@@ -371,7 +371,7 @@ the same label counts as manual agreement even when the text skips it.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 201 | PVChgFirstStopVolt | V | 0.1 | 1 | no | low | 400-595 (595) |
+| HR 201 | PVChgFirstStopVolt | V | 0.1 | 1 | no | high (user override) | 400-595 (595) |
 | HR 202 | ForcedDischgStopVolt | — | — | — | no | n/a (not served) | — |
 | HR 203 | GridRegulation | — | — | — | no | n/a (not served) | — |
 | HR 204 | BatCapacityMirror | Ah | 1 | 0 | yes | high | 1-65535 (150) |
@@ -474,7 +474,7 @@ Only HR 204, 227 and 228 are traced on the LCD.
 
 | field | basis |
 |---|---|
-| HR 201 | **low:** Monitor Center Overview p.23 `PV Charge Priority Stop Volt (V)` + firmware bounds: writes accept 40.0-59.5 V. No LCD field, 6000XP manual silent. The Modbus PDF has no row past HR 198, so the bounds have nothing to agree with, and the [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12) doesn't lift a low |
+| HR 201 | **high by user override** (owner decision, 2026-12; [overrides](provenance.md#user-overrides)). **Evidence alone: low.** Monitor Center Overview p.23 `PV Charge Priority Stop Volt (V)` + firmware bounds: writes accept 40.0-59.5 V. No LCD field, 6000XP manual silent. The Modbus PDF has no row past HR 198, so the bounds have nothing to agree with, and the [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12) doesn't lift a low |
 | HR 202, 203, 205-212, 218, 219, 232, 246, 247, other 199-252 | **n/a (not served):** constant 0 on ccaa-xx12xx |
 | HR 204 | **high:** LCD trace (setting 03) + 6000XP manual p.40 setting 3 |
 | HR 213-216 | **high:** 6000XP manual p.50 setting 31 + Monitor Center Overview p.26, p.40 `Smart Load Start SOC (%) / Volt (V)`, `Smart Load Stop SOC (%) / Volt (V)` |
@@ -787,3 +787,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - 18kPV: an early probe saw every HR 203 / 205 write of a US value refused, because the emulator boots with HR 1 bit 3 clear.
 - 2026-12, **corrected:** HR 228 on the 18kPV and HR 201 on the 6000XP went from high to low. Their medium rested on "firmware
   bounds + Modbus PDF", but the PDF has no row for either, so the Monitor Center rule had no medium to raise.
+- 2026-12: HR 201 on the 6000XP went from low to high by user override.
