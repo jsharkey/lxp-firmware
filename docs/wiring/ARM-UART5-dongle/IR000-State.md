@@ -6,7 +6,7 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 0 | State | Operating state (working mode) | The inverter's operating state as a one-byte code (high byte 0), per the Modbus PDF's Table 9; the running codes are built from mode bits (PV on-grid, PV charge, battery on-grid, AC charge, battery off-grid, PV off-grid). 12000XP: the DSP's mode byte relayed by the safety CPU, passed through except that the ARM forces `0x02` during an update and merges a PV-charge flag; it adds `0x11` Bypass and `0x19` PV Charge + Bypass, and a fault does not change it. 18kPV: copied from a telemetry frame, set to `0x01` on DSP link loss and `0x02` during an update; it also sends `0x60`, which no document names. The 18kPV LCD shows the number only; the 6000XP shows it in hex. | HMI trace |
+| IR 0 | State | Operating state (working mode) | The inverter's operating state as a one-byte code (high byte 0), per the Modbus PDF's Table 9; the running codes are built from mode bits (PV on-grid, PV charge, battery on-grid, AC charge, battery off-grid, PV off-grid). 12000XP: the DSP's mode byte relayed by the safety CPU, passed through except that the ARM forces `0x02` during an update and merges a PV-charge flag; it adds `0x11` Bypass and `0x19` PV Charge + Bypass, and a fault does not change it. 18kPV: the DSP's own state, `0x01` on a fault; the ARM also sets `0x01` on DSP link loss and `0x02` during an update. It adds `0x60`, off-grid with AC-coupled charging, which no document names. The 18kPV LCD shows the number only; the 6000XP shows it in hex. | HMI trace |
 
 ## Behavior
 
@@ -160,17 +160,17 @@ The LCD renders every code as a bare number.
 | code | Modbus PDF (Table 9) | 18kPV firmware behaviour | 18kPV rating |
 |---|---|---|---|
 | `0x00` | Standby | no flows published; LEDs 1 and 2 off | very high (manual p.31 + Modbus PDF) |
-| `0x01` | Fault | **DSP:** entered when its fault word (sent as FaultCode) is non-zero. Also written by the ARM with E000 on link loss; fault-LED branch; no flows | medium (firmware + Modbus PDF; the manual ties red to "fault", but not to this code) |
-| `0x02` | Programming | **DSP:** entered on the ARM's update request, then jumps to the boot code after 1000 passes. Also written by the ARM's update state machine; no flows | medium (firmware + Modbus PDF) |
-| `0x04` `0x08` `0x0C` `0x80` `0x88` | PV on-grid / PV charge / PV charge + on-grid / PV off-grid / PV charge + off-grid | PV group ([power groups](#where-the-18kpvs-ir-0-comes-from-static-trace--emulated)) | medium (firmware + Modbus PDF) |
-| `0x10` `0x14` | Battery on-grid / PV + battery on-grid | battery-discharge group | medium |
-| `0x20` `0x28` | AC charge / PV + AC charge | rectifier-charge group | medium |
-| `0x40` `0xC0` | Battery off-grid / PV + battery off-grid | off-grid discharge group | medium |
-| `0x60` | — | a group of its own: Prec + Pcharge + Peps, **PV forced to 0**; excluded from Erec and Eeps. **DSP:** off-grid with AC-coupled power charging the battery ([trace](#0x60-off-grid-with-ac-coupled-charging)) | low (the trace settles the meaning, but no document lists the code; the name is ours) |
+| `0x01` | Fault | **DSP:** entered when its fault word (sent as FaultCode) is non-zero. Also written by the ARM with E000 on link loss; fault-LED branch; no flows | high (user override: the DSP state machine enters it as named; evidence alone: medium (firmware + Modbus PDF; the manual ties red to "fault", but not to this code)) |
+| `0x02` | Programming | **DSP:** entered on the ARM's update request, then jumps to the boot code after 1000 passes. Also written by the ARM's update state machine; no flows | high (user override: the DSP state machine enters it as named; evidence alone: medium (firmware + Modbus PDF)) |
+| `0x04` `0x08` `0x0C` `0x80` `0x88` | PV on-grid / PV charge / PV charge + on-grid / PV off-grid / PV charge + off-grid | PV group ([power groups](#where-the-18kpvs-ir-0-comes-from-static-trace--emulated)) | high (user override: the DSP state machine enters it as named; evidence alone: medium (firmware + Modbus PDF)) |
+| `0x10` `0x14` | Battery on-grid / PV + battery on-grid | battery-discharge group | high (as above) |
+| `0x20` `0x28` | AC charge / PV + AC charge | rectifier-charge group | high (as above) |
+| `0x40` `0xC0` | Battery off-grid / PV + battery off-grid | off-grid discharge group | high (as above) |
+| `0x60` | — | a group of its own: Prec + Pcharge + Peps, **PV forced to 0**; excluded from Erec and Eeps. **DSP:** off-grid with AC-coupled power charging the battery ([trace](#0x60-off-grid-with-ac-coupled-charging)) | high (user override: the trace settles the meaning; evidence alone: low (no document lists the code; the name is ours)) |
 | `0x11` `0x19` | — (12000XP: Bypass / PV charge + bypass) | never sent: no DSP state has these codes, and the ARM never writes them | n/a (not served) |
 
-The DSP trace agrees with Table 9 on every one of its 14 codes, but it is still firmware evidence, so the scale keeps the running codes at
-medium until a manual, the LCD, a real-unit reading or an owner override adds a second signal.
+The DSP trace agrees with Table 9 on every one of its 14 codes, but it is still firmware evidence, so the scale alone stops at
+medium. The owner raised these 13 codes and `0x60` to high (2026-12, [User overrides](provenance.md#user-overrides)). Not checked on a real unit.
 
 Still open: the LED colours on a real unit.
 
@@ -180,8 +180,8 @@ Still open: the LED colours on a real unit.
 |---|---|
 | IR 0 name | **high:** LCD `Status` raw number + 18kPV manual p.31: the parallel-configuration steps say to put the unit in standby and check that the inverter status reads `0` |
 | `0x00` | **very high:** the same manual step + Modbus PDF Standby |
-| `0x01`, `0x02` and the 11 running codes of Table 9 | **medium:** the firmware writes or dispatches on each with matching behaviour, and the DSP's own state machine enters each under the conditions its name states + Modbus PDF |
-| `0x60` | **low:** firmware trace only; no document lists the code |
+| `0x01`, `0x02` and the 11 running codes of Table 9 | **high** by user override; evidence alone **medium:** the firmware writes or dispatches on each with matching behaviour, and the DSP's own state machine enters each under the conditions its name states + Modbus PDF |
+| `0x60` | **high** by user override; evidence alone **low:** firmware trace only; no document lists the code |
 | `0x11`, `0x19` | **n/a (not served):** neither processor has them |
 
 No 18kPV manual page lists the other codes (searched: status, working mode, mode code, Standby; the lists on p.69-70 are
@@ -401,7 +401,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - 2026-12: a short-lived owner override that raised the mode bits to high was withdrawn.
 - 18kPV: `0x01`, `0x02` and the 11 running codes raised from low to medium by the firmware trace.
 - 18kPV: the DSP state machine decoded (2026-12). It confirms Table 9, explains `0x60` as off-grid AC-coupled charging, and moves `0x11` / `0x19`
-  from low to n/a. No other rating changed.
+  from low to n/a. On that trace the owner raised `0x01`, `0x02`, the 11 running codes and `0x60` to high (user override).
 - **Corrected:** T06b's "pure pass-through" claim on the 12000XP holds only in the normal case; see Classifier exceptions.
 - **Corrected** in [`docs/18`](../../18-power-path-relays.md) / [`docs/16`](../../16-arm-io-map.md): a relay-gating draft read `State == 2` as
   AC-First output priority.
