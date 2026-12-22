@@ -218,7 +218,7 @@ getter returns a constant for that register.
 |---|---|---|---|---|
 | 0-1 | model code (not in the Modbus PDF) | packed | HMI Basic `Model:` = HR 1/HR 0 in hex; HR 0 battery type / Lithium Type / power-rating code, HR 1 UART4 AFCI poll | [→](HR000_001-model-code.md) |
 | 2-6 | SN[0..9] | ASCII | device serial number | [→](HR002_006-SN.md) |
-| 7-8 | — | | rsvd | — |
+| 7-8 | FWCode[0..3] (not named in the Modbus PDF) | ASCII | firmware family code, `ceaa` / `ccaa` / `FAAB` | [→](HR007_008-FW-code.md) |
 | 9 | Slave Ver / Com Ver | 0-255 | redundant-CPU / comm-CPU FW ver | [→](HR009_010-FW-versions.md) |
 | 10 | Cntl Ver / FWVer | 0-255 | control-CPU (DSP) FW ver / code | [→](HR009_010-FW-versions.md) |
 | 11 | ResetSetting | bits | clear records / defaults / reboot / BMS switch | [→](HR011-ResetSetting.md) |
