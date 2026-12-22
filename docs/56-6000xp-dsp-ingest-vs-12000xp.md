@@ -193,9 +193,9 @@ is −1 to +11 (≤ 0.46%). Their legs are LCD-traced on the 6000XP (`Grid1/Grid
 | IR 170 (load) | same, 70/70, non-zero in 27 (§4.3) | the 12000XP's rating is low (owner override), so rule A has nothing to carry over |
 | IR 37/58 (energy to user), sub-accumulator `+0xb6` | same, 70/70 (§4.3) | already very high on the 6000XP (LCD traced); the parity result is extra evidence, no change |
 | IR 95 (battery status) | differs, 11/12 | 12k `17`, 6k `16` once. It agreed in 12/12 with `can --limits --brand 1`, where it varied in only 2; the plain-run mismatch stands |
-| IR 77 bits 1, 4 | not exercised | only bit 0 changed in 300 runs |
+| IR 77 bits 1, 3, 4 | not exercised | only bit 0 changed in 300 runs. Since exercised with settings on: bits 3 and 4 agree ([trace](wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#ir-232-on-the-6000xp)) |
 | IR 77 bit 2 | same, 840/840 with `engage` | not exercised by the `classify` runs; **lifted** once each image's own AC-couple controller was run, §4.1 |
-| IR 19, 232 | not exercised | always 0 on both: PF and smart load need inputs or settings these runs don't set (IR 26, 36/56 are now lifted with `--settings export`, §4.1) |
+| IR 19, 232 | not exercised | IR 232 since exercised: with `--settings smartload` it differs, and with `--dsp-sign` too it agrees in 70/70, like IR 153 ([trace](wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#ir-232-on-the-6000xp)). In these runs always 0 on both: PF and smart load need inputs or settings these runs don't set (IR 26, 36/56 are now lifted with `--settings export`, §4.1) |
 | IR 153, 233/234 (AC couple) | differs, 0/70 with `--settings accouple`; same, 70/70 with `--dsp-sign` | the two ARMs take opposite signs of the same frame field (tag 3 `+0x2b`), §4.1, and the two DSPs send it with opposite signs (§5). No rule A kind covers that; raised instead to high (provisional) by owner override, as on the 12000XP |
 | IR 98 | same, 12/12 with `can --limits --brand 1` | the 12000XP's own evidence is medium, so rule A gives medium; high on both by owner override |
 | IR 85, 86, 88, 89 | not exercised | constant on both in the plain runs. IR 88/89 are served from a separate copy (12k `0x2000d712/d714`, 6k `0x2000704a/4c`) that the harness never refreshes |

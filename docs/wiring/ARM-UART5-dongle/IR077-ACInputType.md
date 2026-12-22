@@ -9,8 +9,8 @@
 | IR 77 bit 0 | ACInputType | AC input source (0 = Grid, 1 = Generator) | Which AC source the inverter is showing on its AC-input terminal: 0 grid, 1 generator. The whole word carries other flags (it reads `0x20` at boot on the 12000XP), so mask bit 0. On the 12000XP it's set from the safety-bank status words; the end-to-end path from a live generator input isn't traced. | HMI trace |
 | IR 77 bit 1 | — | AC-couple power present (bit 2 ∧ IR 153 ≠ 0) | AC-couple power present: bit 2 set and the AC-couple power slot (IR 153) non-zero (12000XP firmware trace). Not traced on the 18kPV. | firmware trace |
 | IR 77 bit 2 | — | AC Couple active (HR 179 b11 ∧ controller engaged); gates the home-screen AC-couple block | AC Couple active. 12000XP: the HR 179 b11 AC-couple enable AND the AC-couple controller engaged (start/end SOC or voltage limits, state gates); it gates the home-screen AC-couple block. 18kPV: a plain copy of the HR 179 b11 enable. 6000XP: as the 12000XP; it adds the AC-couple power page to the LCD's grid area. | HMI trace |
-| IR 77 bit 3 | — | Smart-load power present (bit 4 ∧ IR 232 ≠ 0) | Smart-load power present: bit 4 set and the smart-load power slot (IR 232) non-zero (12000XP firmware trace). | firmware trace |
-| IR 77 bit 4 | — | Smart Load active (HR 179 b13 ∧ engaged) | Smart Load active (12000XP): the HR 179 b13 enable AND the smart-load controller engaged (start/end SOC or voltage, PV threshold). No screen element shows it. | firmware trace |
+| IR 77 bit 3 | — | Smart-load power present (bit 4 ∧ IR 232 ≠ 0) | Smart-load power present: bit 4 set and the smart-load power slot (IR 232) non-zero (12000XP `07xx` and 6000XP firmware trace). | firmware trace |
+| IR 77 bit 4 | — | Smart Load active (HR 179 b13 ∧ engaged) | Smart Load active (12000XP `07xx` and 6000XP): the HR 179 b13 enable AND the smart-load controller engaged (start/end SOC or voltage, PV threshold). No screen element shows it. | firmware trace |
 | IR 77 bit 5 | — | always set by `sub_0801a678` (boot `0x20`) | Set on every pass of the 12000XP's status routine, hence the `0x20` boot value; meaning not traced. | firmware trace |
 | IR 77 bits 6-15 | — | not traced | Not traced on any model. | firmware trace |
 
@@ -21,7 +21,9 @@
 - **Bit 0 means the same on all three models.**
 - **Bit 2 differs.** On the 12000XP it says AC Couple is enabled **and engaged**. On the 18kPV it is a copy of the enable setting
   (HR 179 bit 11). On the 6000XP it means what it does on the 12000XP: enabled **and engaged**.
-- **Bits 1 and 3-5 are rated only on the 12000XP;** bits 6-15 on no model.
+- **Bits 1 and 3-5 work the same on the 12000XP and 6000XP;** they aren't traced on the 18kPV, and bits 6-15 on no model.
+- **12000XP firmware before `07xx` doesn't have the Smart Load flags** and reads 0 here
+  ([trace](IR153_235-beyond-spec.md#older-12000xp-firmware)). A 0 in bit 4 then doesn't mean Smart Load is off.
 
 ## 12000XP
 
@@ -33,7 +35,7 @@
 | IR 77 bit 1 | — | bool | — | — | no | medium | no |
 | IR 77 bit 2 | — | bool | — | — | yes | high | yes (shows the AC-couple block) |
 | IR 77 bit 3 | — | bool | — | — | no | low | no |
-| IR 77 bit 4 | — | bool | — | — | no | medium | no |
+| IR 77 bit 4 | — | bool | — | — | no | high (user override, provisional) | no |
 | IR 77 bit 5 | — | bool | — | — | no | low | no |
 | IR 77 bits 6-15 | — | bitfield | — | — | no | low | no |
 
@@ -96,7 +98,7 @@ Both controllers were driven through their real thresholds over Modbus
 | bit 1 | **medium:** dynamic firmware trace; no document (see [Conflicts](#conflicts)) |
 | bit 2 | **high:** rendered HMI AC-couple block + 12000XP manual §13.2 p.43 and p.59 (Fig 14.28, DisCharge p3) agree on what engaged means and when it switches. The differences: no ~5 min delay, the start compare is ≤, and the manual doesn't state the state gates |
 | bit 3 | **low:** dynamic firmware trace; no document |
-| bit 4 | **medium:** firmware trace + 12000XP manual §13.1 p.43 (on when PV exceeds Start PV and SOC/voltage reaches start, off at the end limit or when PV drops). No screen element shows it |
+| bit 4 | **high by user override, provisional** (owner decision, 2026-12), pending a real-unit test with a smart load running ([overrides](provenance.md#user-overrides)). **Evidence alone: medium:** firmware trace + 12000XP manual §13.1 p.43 (on when PV exceeds Start PV and SOC/voltage reaches start, off at the end limit or when PV drops). No screen element shows it |
 | bits 5, 6-15 | **low:** bit 5 is set on every pass, meaning unknown; bits 6-15 not traced |
 | whole word | **conflict** on its range: see [Conflicts](#conflicts) |
 
@@ -151,7 +153,7 @@ IR 77 is put together by the bank serializer (emulated, each byte seeded alone):
 | IR 77 bit 1 | — | bool | — | — | no | low | no |
 | IR 77 bit 2 | — | bool | — | — | yes | high | yes (area 8: adds the AC-couple power page, page 10; LCD traced) |
 | IR 77 bit 3 | — | bool | — | — | no | low | no |
-| IR 77 bit 4 | — | bool | — | — | no | low | no |
+| IR 77 bit 4 | — | bool | — | — | no | high (user override, provisional) | no |
 | IR 77 bit 5 | — | bool | — | — | no | low | no |
 | IR 77 bits 6-15 | — | bitfield | — | — | no | low | no |
 
@@ -164,6 +166,9 @@ IR 77 is put together by the bank serializer (emulated, each byte seeded alone):
   controller `sub_0801afd4` has engaged (`0x200072cc` bit 6); otherwise it is cleared. Same conditions as the 12000XP.
 - **Bit 2 on the LCD:** it adds a tenth page to the grid area's cycle (code `0x08006d34`). That page (`0x08006ff4`) draws
   `0x20006bb0`, the RAM of [IR 153](IR153_235-beyond-spec.md#6000xp) (AC-couple power), in kW. [Trace](#trace-evidence-6000xp).
+- **Bits 1-5 are built like the 12000XP's** (`sub_08013674`, `0x08013848`-`0x08013902`): bits 2 and 4 are the HR 179 enable AND the
+  engaged flag (`0x200072cc` bits 6 and 5), bits 1 and 3 add a non-zero IR 153 / IR 232, bit 5 is always set. Both images agree on bits
+  3 and 4 in 600/600 steps with the Smart Load controllers running ([trace](IR153_235-beyond-spec.md#ir-232-on-the-6000xp)).
 - **Bits 1 and 3-15** aren't shown.
 
 ### Why these ratings (6000XP)
@@ -172,7 +177,8 @@ IR 77 is put together by the bank serializer (emulated, each byte seeded alone):
 |---|---|
 | bit 0 | **high:** LCD trace + 6000XP manual p.39, whose figures show `GRIDA` (utility) or `GRIDB` (generator) as the AC input + the Modbus PDF for the bit's meaning. Not very high, because the glass layout is unknown, so which icon is which label isn't shown |
 | bit 2 | **high** by [rule A](provenance.md#6000xp-lift-rules-owner-decision-2026-12), kind 3, which carries the 12000XP's rating over: same value on both images in 840/840 steps, set in 196 (`tools/parity6k.py engage`). Also LCD traced: the bit adds the AC-couple power page (`tools/seg6k.py accouple`). The 6000XP manual p.24 describes the same behaviour, engaging below the start SOC or voltage, but names neither the page nor a status bit |
-| bits 1, 3-15 | **low:** the 6000XP manual is silent, and the Modbus PDF gives no meaning for these bits |
+| bit 4 | **high by user override, provisional** (owner decision, 2026-12), pending a real-unit test with a smart load running ([overrides](provenance.md#user-overrides)). **Evidence alone: medium:** firmware trace + 6000XP manual p.50 (setting 31, Smart Load by SOC or voltage and PV power), the same basis as on the 12000XP. No LCD element shows it |
+| bits 1, 3, 5-15 | **low:** the 6000XP manual is silent, and the Modbus PDF gives no meaning for these bits. Bit 3 also needs the DSP sign, like IR 232 |
 
 ## Evidence
 
@@ -271,6 +277,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   thresholds, PV gate, off-grid bypass). Factory-only oracles, 12000XP image.
 - **Bit 2 on the 6000XP:** no test yet; the evidence is two tool runs, `tools/parity6k.py engage` and
   `tools/seg6k.py accouple`.
+- **Bits 3 and 4 on the 6000XP:** no test yet; `tools/parity6k.py port` probes both images.
 - **Whole-surface parity (T23):** IR 77 is read on both images in
   [`test_regsweep.py`](../../../tests/test_regsweep.py) /
   [`regsweep_expected.py`](../../../tests/regsweep_expected.py) and tracked as a
@@ -279,6 +286,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12: bit 4 raised to high by user override on the 12000XP and 6000XP. On evidence the 6000XP had gone from low to medium,
+  once its source was traced.
 - 2026-12: 6000XP bit 2 raised from low to high (rule A plus LCD trace).
 - 2026-12: 18kPV bit 2 raised from low to high, once its source was found to be HR 179 bit 11.
 - 18kPV bit 0 raised from low to medium on the LCD trace.

@@ -11,7 +11,7 @@ Ratings rest on each model's own Manual PDF (and its LuxPower twin's manual
 where the EG4 manual is silent) and HMI/LCD; the Modbus PDF only lifts a high
 to a very high.
 
-507 fields. 12000XP: 200 traced (an HMI attribute backed by a
+507 fields. 12000XP: 201 traced (an HMI attribute backed by a
 firmware trace and rated high or very high).
 18kPV: 502 assessed, 228 traced (an LCD field backed by a
 firmware trace through the DWIN VP shadow; see provenance.md).
@@ -102,7 +102,7 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | IR 77 bit 1 | — | AC-couple power present (bit 2 ∧ IR 153 ≠ 0) | bool | — | — | no | medium | no | low | no | low | firmware trace | no | yes (AC-couple block arrow VP `50AA`, from the same bit of `0x200098e1`) | no | — | — | — | [IR077-ACInputType](IR077-ACInputType.md) |
 | IR 77 bit 2 | — | AC Couple active (HR 179 b11 ∧ controller engaged); gates the home-screen AC-couple block | bool | — | — | yes | high | yes | high | yes | high | HMI trace | yes (shows the AC-couple block) | yes (AC-couple block icon VP `505A`, icon 382, from the same setting bit `0x200089b7` bit 3) | yes (area 8: adds the AC-couple power page, page 10; LCD traced) | — | — | — | [IR077-ACInputType](IR077-ACInputType.md) |
 | IR 77 bit 3 | — | Smart-load power present (bit 4 ∧ IR 232 ≠ 0) | bool | — | — | no | low | no | low | no | low | firmware trace | no | no | no | — | — | — | [IR077-ACInputType](IR077-ACInputType.md) |
-| IR 77 bit 4 | — | Smart Load active (HR 179 b13 ∧ engaged) | bool | — | — | no | medium | no | low | no | low | firmware trace | no | no | no | — | — | — | [IR077-ACInputType](IR077-ACInputType.md) |
+| IR 77 bit 4 | — | Smart Load active (HR 179 b13 ∧ engaged) | bool | — | — | no | high (user override, provisional) | no | low | no | high (user override, provisional) | firmware trace | no | no | no | — | — | — | [IR077-ACInputType](IR077-ACInputType.md) |
 | IR 77 bit 5 | — | always set by `sub_0801a678` (boot `0x20`) | bool | — | — | no | low | no | low | no | low | firmware trace | no | no | no | — | — | — | [IR077-ACInputType](IR077-ACInputType.md) |
 | IR 77 bits 6-15 | — | not traced | bitfield | — | — | no | low | no | low | no | low | firmware trace | no | no | no | — | — | — | [IR077-ACInputType](IR077-ACInputType.md) |
 | IR 78 | (blank in Modbus PDF) | not served (constant 0) | — | — | — | no | n/a (not served) | no | low | no | n/a (not served) | firmware trace | no (user override: not on home; evidence alone: no) | no (user override: not on home; evidence alone: no, only a `trace18k.py` lead for icon VP `50AC`) | no | — | — | — | [IR068_139-reserved-gaps](IR068_139-reserved-gaps.md) |
@@ -186,7 +186,7 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | IR 211 | Peps_port | EPS-port power | W | 1 | 0 | no | medium | no | n/a (not served) | no | medium | firmware trace + HMI label (untraced) | no | no | no | — | — | — | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
 | IR 212 | Pgrid_side | grid-side power | W | 1 | 0 | no | medium | no | n/a (not served) | no | medium | firmware trace + HMI label (untraced) | no | no | no | — | — | — | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
 | IR 213 | — | c06e | — | — | — | no | low | no | n/a (not served) | no | low | firmware trace | no | no | no | — | — | — | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
-| IR 232 | Psmart | smart-port power | W | 1 | 0 | no | medium | no | n/a (not served) | no | low | firmware trace + HMI label (untraced) | no | no | no | — | — | — | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
+| IR 232 | Psmart | smart-port power | W | 1 | 0 | yes | high | no | n/a (not served) | no | high (user override, provisional) | HMI trace | no | no | no | — | — | — | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
 | IR 233 | Eaccouple_day | AC-couple energy today | kWh | 0.1 | 1 | no | high (user override, provisional) | no | n/a (not served) | no | high (user override, provisional) | firmware trace (placement only) | no | no | no | — | — | — | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
 | IR 234-235 | Eaccouple_all (L/H pair, u32) | AC-couple energy total | kWh | 0.1 | 1 | no | high (user override, provisional) | no | n/a (not served) | no | high (user override, provisional) | firmware trace (placement only) | no | no | no | — | — | — | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
 | IR 400+6k | FaultHist time word 1 | fault event time, as HR 12 (year / month bytes) | — | 1 | 0 | no | medium | no | n/a (not served) | no | medium | firmware trace | no | no | no | — | — | — | [IR400_1119-event-history](IR400_1119-event-history.md) |
