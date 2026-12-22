@@ -122,6 +122,14 @@ bits 7-15 are ours, from the HMI and LCD labels.
   That matches the 12000XP manual's "0-15,000 W single, 0-65,534 W parallel". Writing HR 112 = 1/3 also *sets*
   HR 176 = 9990 and HR 177 = 65534; writing HR 112 = 0 restores 240 / 15000. Dynamic: standalone HR 176 = 5000 and
   HR 177 = 40000 are refused, and both are stored with HR 112 = 1 (`tools/parallel_probe.py limits`).
+- **HR 177's 500 W step is only the HMI's; nothing rounds the value.** All emulated on ceaa-07xx, standalone:
+  - Modbus stores any whole watt from 0 to 15000 as written (1, 249, 501, 1234, 5250, 7777, 14999 read back unchanged), and
+    1234 and 5250 go to the DSP unchanged. A value over the maximum is refused and the old one kept (5250, then 15001 or
+    40000: still 5250), not clamped.
+  - The HMI editor (`sub_08006a38`, step argument 500 from `sub_08008f44`) opens at the exact stored value and adds or
+    subtracts 500, clamped to 0 and the maximum: 5250 → 5750 → 6250; 1234 → 734 → 234 → 0; 14800 → 15000. It stores only on
+    Enter, and Enter with no change keeps 5250. An off-step value returns to multiples of 500 only after reaching either end.
+  - The sanitizer (`0x08013bc2`) replaces only a value over the maximum, with the maximum (static).
 - **DSP push:** HR 177 goes out in config **block 3 @0x19** (BE16; fresh-boot diff of 10000 vs 12000). HR 176 goes to no
   block, and no push of the fan bytes was found.
 - **HR 178** (probed over the dongle write path, fresh boot per value) is accepted only if **both** bytes have
