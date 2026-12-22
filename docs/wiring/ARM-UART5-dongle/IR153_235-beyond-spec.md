@@ -232,7 +232,7 @@ still after an IR 0-1 read (`tools/hist_inject.py 18kpv`).
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 153 | Paccouple | W | 1 | 0 | no | high (user override, provisional) | no |
+| IR 153 | Paccouple | W | 1 | 0 | yes | high (user override, provisional) | yes (area 8 (grid/generator), page 10, only while IR 77 bit 2 is set; LCD traced) |
 | IR 170 | Pload (LOAD) | W | 1 | 0 | no | low | no |
 | IR 171 | *Eload_day* | — | — | — | no | n/a (not served) | no |
 | IR 172-173 | *Eload_all* (L/H pair, u32) | — | — | — | no | n/a (not served) | no |
@@ -277,6 +277,7 @@ IR 171-173 and 175 read a constant 0 (no RAM read). The LCD truncates the area 8
 
 | reg | field | LCD trace |
 |---|---|---|
+| IR 153 | Paccouple | area 8 (grid/generator) page 10, present only while [IR 77 bit 2](IR077-ACInputType.md#trace-evidence-6000xp) is set; holding `0x20006bb0` at 5670/12340 shows 0.56/1.23 (= register in kW, truncated) (`tools/seg6k.py accouple`) |
 | IR 193 | VgridL1N | area 8 (grid/generator) page 1 of 9; seeding `0x20006aa4` with 456/5678/271 shows 45/567/27 (= register × 0.1) |
 | IR 194 | VgridL2N | area 8 (grid/generator) page 2 of 9; seeding `0x20006aa6` with 456/5678/271 shows 45/567/27 (= register × 0.1) |
 | IR 195 | GenVoltL1N | area 8 (grid/generator) page 4 of 9; seeding `0x20006abc` with 456/5678/271 shows 45/567/27 (= register × 0.1) = Gen1 V |
@@ -288,7 +289,7 @@ IR 171-173 and 175 read a constant 0 (no RAM read). The LCD truncates the area 8
 
 | field | basis |
 |---|---|
-| IR 153, 233, 234-235 | **high by user override, provisional** (owner decision, 2026-12): published as on the 12000XP, pending a real-unit test with an AC-coupled inverter ([overrides](provenance.md#user-overrides)). **Evidence alone: low.** The two ARMs agree in 70/70 runs only once the DSPs' opposite signs are modelled, which rule A doesn't cover ([trace](#the-6000xp-reads-the-smart-load-port-power-with-the-opposite-sign)) |
+| IR 153, 233, 234-235 | **high by user override, provisional** (owner decision, 2026-12): published as on the 12000XP, pending a real-unit test with an AC-coupled inverter ([overrides](provenance.md#user-overrides)). **Evidence alone: low.** The two ARMs agree in 70/70 runs only once the DSPs' opposite signs are modelled, which rule A doesn't cover ([trace](#the-6000xp-reads-the-smart-load-port-power-with-the-opposite-sign)). Since then, IR 153 is LCD traced: the panel shows it in kW on a page that exists only while AC couple is engaged, which supports the meaning and the 1 W unit. The rating stays with the override; the DSP's sign is still static evidence |
 | IR 170 | **low.** Same served value as the 12000XP in 70/70 power runs, non-zero in 27 (`tools/parity6k.py power`), so it uses the 12000XP's equation; rule A lifts nothing, because the 12000XP's own rating is low by override. The LCD's area 7 load figure is `0x20006ba4`, the unserved Grid-tab `Pload` (`tools/seg6k.py`), not IR 170 ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#43-the-dsp-version-byte-picks-the-6000xps-grid-power-source-2026-12)) |
 | IR 193, 194 | **high:** LCD trace + 6000XP manual p.38 (`Grid1` = L1, `Grid2` = L2). The Modbus PDF's input table ends at IR 152, so it is silent |
 | IR 195, 196 | **high:** LCD trace + 6000XP manual p.38, where the cycle order (Grid1 V, Grid2 V, Grid Hz, Gen1 V, Gen2 V, Gen Hz, …) makes these pages `Gen1 Voltage` and `Gen2 Voltage`. The Modbus PDF's input table ends at IR 152, so it is silent |
@@ -305,6 +306,7 @@ The Modbus PDF is silent on every register here, so no row cites it.
 | field | source | label | what it says (our words) |
 |---|---|---|---|
 | IR 153 Paccouple | 12000XP HMI | no text label: home-screen AC-couple block (PV + string-inverter icon, `NNNNW`) | whole watts, drawn only while AC couple is engaged |
+|  | 6000XP LCD | no text label: area 8 (grid/generator) page 10 | kW, two decimals; the page exists only while AC couple is engaged |
 |  | 12000XP manual p.43 | `AC COUPLING` (§13.2) | an existing grid-tied PV system feeds the Smart Load port, up to 62.5 A; no power reading named |
 |  | 18kPV LCD | `Pgen` Data › Grid (p14); home AC-couple block VP `5056` (p8) | same RAM; whole `W` on the AC-couple screenshot |
 |  | 18kPV manual p.28 | `AC COUPLING INSTALLATION CONNECTION` (§7.6) | AC-coupled PV comes in on the GEN port once `AC couple` is enabled; no power reading named |

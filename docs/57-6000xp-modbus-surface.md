@@ -1,7 +1,7 @@
 # 57 — 6000XP Modbus surface, and two real-panel photos
 
 **Status: ✅ Modbus read limits, constant registers, the address-space sweep and the HR boundary sweep done
-(emulated); ✅ two real panel photos checked against the emulated LCD; ⚠️ one open tool discrepancy (IR 153).**
+(emulated); ✅ two real panel photos checked against the emulated LCD; ✅ IR 153's LCD page found.**
 
 Image: `ccaa-xx12xx_comm_250806` (flat md5 `b7935ab74339cdff8e984a276c377974`; bootloader at `0x08000000`,
 App at `0x08005000`; private, `lxp-factory/6000xp/`, see [`reference/README.md`](../reference/README.md)).
@@ -137,20 +137,19 @@ percentage, so the base isn't visible in the image.
 (`0x20006bc4`, index mark 1) and L2 (`0x20006bc6`, index mark 2). **No input register serves any of the
 three.** That fits both photos: photo 1's `5 %` has mark 2, photo 2's `65 %` has none.
 
-## Open: is IR 153 drawn on the 6000XP?
+## IR 153 is drawn on the 6000XP, while AC couple is engaged
 
-The two tools disagree.
+✅ Settled 2026-12. Two tools had disagreed, and both were right:
 
 - `tools/lcd6k.py` (branch, not landed) pins area 8's cycle counter (`0x2000748e`) to each value from 0 to 9.
-  At 9 it draws IR 153's RAM (`0x20006bb0`) in `kW`, as a tenth item. Re-run on 2026-12-21: `trace ir 153 154`
-  still reports `@ grid item 9`.
-- `tools/seg6k.py trace ir 153 154 --pages=14` (main) steps the page tick the way the firmware does. It
-  finds IR 153 on no page, and main's area 8 rows count 9 pages.
+  At 9 it draws IR 153's RAM (`0x20006bb0`) in `kW`, as a tenth item.
+- `tools/seg6k.py trace ir 153 154 --pages=14` steps the page tick the way the firmware does. In the boot
+  state it finds IR 153 on no page, and area 8 has 9 pages.
 
-So the renderer has a branch for IR 153, but in the default boot state nothing showed that the page cycle
-reaches it. What would lift the limit to 10 (an AC-couple or generator setting, for example) isn't traced.
-Main's IR 153 rating (low, Modbus PDF only) stands. Lifting it needs that condition found and the item seen
-with seg6k.
+**IR 77 bit 2** raises the limit from 9 to 10 (`0x08006d34`). It is set only while AC couple (HR 179 bit 11) is
+enabled and its controller has engaged, which the boot state never does. `tools/seg6k.py accouple` engages it
+through the firmware's own controller, and the tenth page then shows IR 153. Trace:
+[IR077](wiring/ARM-UART5-dongle/IR077-ACInputType.md#trace-evidence-6000xp).
 
 ## Tools
 
