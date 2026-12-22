@@ -184,8 +184,8 @@ which also covers the DSP setup). DSP addresses are Ghidra word addresses for `f
 
 - **No code clears it.** It is a free-running u16 that wraps 65535 → 0 and presumably starts at 0 when the DSP boots
   (not checked), so it counts since the last DSP reset. One full off-grid-and-back cycle adds 2.
-- Which state codes bits 6 and 7 of `0x10428` stand for isn't decoded here. "Grid-tied" follows the label (`Grid OnOff`)
-  and the manual's glossary (switches between on-grid and off-grid), not a decoded state table.
+- **Bits 6 and 7 are the off-grid states** (`0x40`, `0x60`, `0x80`, `0x88`, `0xC0`), decoded in
+  [IR 0](IR000-State.md#the-18kpv-dsps-state-machine-static-trace--emulated). So the counter steps each time the unit enters or leaves off-grid operation.
 - **The DSP's event log packs it; the dongle doesn't.** One DSP event-log record type (`FUN_00093861`) stores
   `0x1043b` in a high byte over the state byte `0x10428`. That record doesn't reach IR 14. IR 14 is the whole counter.
 
