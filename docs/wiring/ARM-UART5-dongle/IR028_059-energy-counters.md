@@ -55,7 +55,7 @@
 | IR 33 | Echg_day | kWh | 0.1 | 1 | yes | very high | no |
 | IR 34 | Edischg_day | kWh | 0.1 | 1 | yes | very high | no |
 | IR 35 | Eeps_day | kWh | 0.1 | 1 | yes | very high | no |
-| IR 36 | Etogrid_day | kWh | 0.1 | 1 | yes | very high | no |
+| IR 36 | Etogrid_day | kWh | 0.1 | 1 | yes | low (user override) | no |
 | IR 37 | Etouser_day | kWh | 0.1 | 1 | yes | very high | no |
 | IR 40/41 | Epv1_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | no |
 | IR 42/43 | Epv2_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | no |
@@ -65,7 +65,7 @@
 | IR 50/51 | Echg_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | no |
 | IR 52/53 | Edischg_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | no |
 | IR 54/55 | Eeps_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | no |
-| IR 56/57 | Etogrid_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | no |
+| IR 56/57 | Etogrid_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | low (user override) | no |
 | IR 58/59 | Etouser_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | no |
 
 ### Where the data comes from
@@ -139,6 +139,7 @@ Verified by `test_energy_counter_integrands_and_mode_gates` (all ten counters ×
 | field | basis |
 |---|---|
 | IR 28, 29, 31-37, 40-43, 46-59 | **very high,** name and unit: HMI row in 0.1 kWh + 12000XP manual (both in the table above) + Modbus PDF p.8 (today) / p.9 (lifetime). `Einv_all` and `Erec_all` are in the manual's Fig 14.9 but not described in its text |
+| IR 36, 56/57 | **low by user override** ([overrides](provenance.md#user-overrides)). **Evidence alone: very high**, as the row above |
 | the L/H order of the pairs | **medium:** getter trace + Modbus PDF p.9. The HMI shows only the whole u32, and the 12000XP manual is silent on the split |
 | IR 30, 44/45 | **n/a (not served):** constant 0 on ceaa-07xx (`reads=[]`). Only the Modbus PDF names them here |
 
@@ -247,7 +248,7 @@ Monitor Center Energy glossary (v2.4.2 p.60; v2.1 p.62, v1.3.0 p.45).
 | IR 33 | Echg_day | kWh | 0.1 | 1 | no | very high | no |
 | IR 34 | Edischg_day | kWh | 0.1 | 1 | no | very high | no |
 | IR 35 | Eeps_day | kWh | 0.1 | 1 | no | very high | no |
-| IR 36 | Etogrid_day | kWh | 0.1 | 1 | no | very high | no |
+| IR 36 | Etogrid_day | kWh | 0.1 | 1 | no | low (user override) | no |
 | IR 37 | Etouser_day | kWh | 0.1 | 1 | yes | very high | yes (area 8 (grid/generator), page 8; LCD traced) |
 | IR 40/41 | Epv1_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | yes (area 2 (PV), page 7; LCD traced) |
 | IR 42/43 | Epv2_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | yes (area 2 (PV), page 8; LCD traced) |
@@ -257,7 +258,7 @@ Monitor Center Energy glossary (v2.4.2 p.60; v2.1 p.62, v1.3.0 p.45).
 | IR 50/51 | Echg_all (L/H pair, u32) | kWh | 0.1 | 1 | no | very high | no |
 | IR 52/53 | Edischg_all (L/H pair, u32) | kWh | 0.1 | 1 | no | very high | no |
 | IR 54/55 | Eeps_all (L/H pair, u32) | kWh | 0.1 | 1 | no | very high | no |
-| IR 56/57 | Etogrid_all (L/H pair, u32) | kWh | 0.1 | 1 | no | very high | no |
+| IR 56/57 | Etogrid_all (L/H pair, u32) | kWh | 0.1 | 1 | no | low (user override) | no |
 | IR 58/59 | Etouser_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | yes (area 8 (grid/generator), page 9; LCD traced) |
 
 ### Where each register lives (6000XP)
@@ -294,7 +295,7 @@ Monitor Center Energy glossary (v2.4.2 p.60; v2.1 p.62, v1.3.0 p.45).
 |---|---|
 | IR 28, 29, 37, 40-43, 58/59 | **very high:** LCD trace + 6000XP manual (both in the table above) + Modbus PDF |
 | IR 31-35, 46-55 | **very high:** the 12000XP's rating carries over by ARM-parity rule A, kind 3 ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results)). The same DSP frames through both images' power calculation and energy integrator (sub-accumulator residuals equal too) give the same served value in 70/70 runs (`tools/parity6k.py energy`). Runs with a non-zero value: Einv 63, Erec 69, Echg 69, Edischg 67, Eeps 67. On this model alone the only source is the Modbus PDF |
-| IR 36, 56/57 | **very high:** the same rule, run with the same feed-in settings on both (HR 21 b15, HR 110 b10, HR 103): 70/70 runs equal, non-zero in 57 (`tools/parity6k.py energy --settings export`) |
+| IR 36, 56/57 | **low by user override** ([overrides](provenance.md#user-overrides)). **Evidence alone: very high:** the same rule, run with the same feed-in settings on both (HR 21 b15, HR 110 b10, HR 103): 70/70 runs equal, non-zero in 57 (`tools/parity6k.py energy --settings export`) |
 | IR 30, 44/45 | **n/a (not served):** constant 0 on ccaa-xx12xx |
 
 ## Evidence
@@ -483,6 +484,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12, [user override](provenance.md#user-overrides): IR 36 and IR 56-57 on the 12000XP and 6000XP went from very high to low.
 - 2026-12: IR 31-36 and IR 46-57 on the 6000XP went from low to very high, by ARM-parity rule A.
 - 18kPV, PV1, PV2, Einv, Erec and Eups: name and unit went from medium to very high, with the older manual revisions' figure and glossary.
 - 18kPV, charge, discharge, export and import: the unit went from medium to very high, with the older revisions' Energy glossary.

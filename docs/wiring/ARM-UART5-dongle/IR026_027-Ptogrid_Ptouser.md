@@ -25,7 +25,7 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 26 | Ptogrid | W | 1 | 0 | yes | very high | yes (area 6, W with outbound arrows) |
+| IR 26 | Ptogrid | W | 1 | 0 | yes | low (user override) | yes (area 6, W with outbound arrows) |
 | IR 27 | Ptouser | W | 1 | 0 | yes | very high | yes (area 6, W with inbound arrows) |
 
 ### Where the data comes from
@@ -50,7 +50,7 @@
 
 | field | basis |
 |---|---|
-| IR 26 | **very high:** HMI `Pexport` + 12000XP manual p.50 (Fig 14.9, `0.0W`) + Modbus PDF p.8. All three say inverter → grid, in W. The manual expects it to read 0 on this off-grid unit |
+| IR 26 | **low by user override** ([overrides](provenance.md#user-overrides)). **Evidence alone: very high:** HMI `Pexport` + 12000XP manual p.50 (Fig 14.9, `0.0W`) + Modbus PDF p.8. All three say inverter → grid, in W. The manual expects it to read 0 on this off-grid unit |
 | IR 27 | **very high:** HMI `Pimport` + 12000XP manual p.50 (Fig 14.9, `0.0W`) + Modbus PDF p.8. All three say grid → inverter, in W |
 
 ## 18kPV
@@ -89,7 +89,7 @@ A physical FAAB-1Bxx panel shows them as whole `W`: `10527W` grid, `0W` house
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 26 | Ptogrid | W | 1 | 0 | yes | very high | yes (area 8 (grid/generator), page 7; LCD traced) |
+| IR 26 | Ptogrid | W | 1 | 0 | yes | low (user override) | yes (area 8 (grid/generator), page 7; LCD traced) |
 | IR 27 | Ptouser | W | 1 | 0 | yes | very high | yes (area 8 (grid/generator), page 7; LCD traced) |
 
 ### Where each register lives (6000XP)
@@ -108,7 +108,7 @@ A physical FAAB-1Bxx panel shows them as whole `W`: `10527W` grid, `0W` house
 
 ### Why these ratings (6000XP)
 
-Both are **very high** through ARM-parity rule A, kind 3: the same DSP frames through both images' state classifier and power
+IR 26 is **low by user override** ([overrides](provenance.md#user-overrides)). On the evidence alone, both are **very high** through ARM-parity rule A, kind 3: the same DSP frames through both images' state classifier and power
 calculation give the same served value, so the 12000XP's rating carries over
 ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results)). The LCD trace and the 6000XP manual p.38
 (`Grid Power`) agree.
@@ -171,6 +171,11 @@ serve 0. That float is set at only two places:
 - **Dynamic check:** `tools/parity6k.py power|energy N --settings export` sets those HRs on both images (read back through each
   HR getter). IR 26, 36 and 56 then move and agree, and IR 36/56-57 integrate IR 26. The default emulator settings meet none of
   the conditions, so IR 26 stays 0 there.
+- **AC-couple path (emulated, 12000XP, HR 0 = `0x1ac1`, HR 110 bit 10 off, state `0x11`, grid word held at -1 kW):** IR 26 reads
+  about 920 W (its filter still settling) with HR 179 bit 11 and HR 21 bit 15 both on, and 0 with either or both off. So a 0
+  doesn't prove that nothing flows to the grid.
+- **Real 12000XP:** the [dongle captures](provenance.md#real-unit-dongle-captures) read IR 26, 36 and 56-57 = 0 with
+  IR 58-59 = 6323 (632.3 kWh imported). That unit has no PV, so it had little to export.
 
 ## Test coverage
 
@@ -181,6 +186,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12, [user override](provenance.md#user-overrides): IR 26 on the 12000XP and 6000XP went from very high to low.
 - 2026-12: IR 26 and IR 27 on the 6000XP raised from high to very high by ARM-parity rule A. The 6000XP manual's one
   `Grid Power` value was first taken as import only, until the LCD trace showed both registers feed it.
 - 2026-12: IR 26's writer on the 12000XP was called unidentified, because every emulated case read 0.
