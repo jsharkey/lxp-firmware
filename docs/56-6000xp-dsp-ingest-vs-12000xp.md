@@ -193,7 +193,8 @@ is −1 to +11 (≤ 0.46%). Their legs are LCD-traced on the 6000XP (`Grid1/Grid
 | IR 170 (load) | same, 70/70, non-zero in 27 (§4.3) | the 12000XP's rating is low (owner override), so rule A has nothing to carry over |
 | IR 37/58 (energy to user), sub-accumulator `+0xb6` | same, 70/70 (§4.3) | already very high on the 6000XP (LCD traced); the parity result is extra evidence, no change |
 | IR 95 (battery status) | differs, 11/12 | 12k `17`, 6k `16` once. It agreed in 12/12 with `can --limits --brand 1`, where it varied in only 2; the plain-run mismatch stands |
-| IR 77 bits 1, 2, 4 | not exercised | only bit 0 changed in 300 runs. Since exercised with settings on: bits 3 and 4 agree ([trace](wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#ir-232-on-the-6000xp)) |
+| IR 77 bits 1, 3, 4 | not exercised | only bit 0 changed in 300 runs. Since exercised with settings on: bits 3 and 4 agree ([trace](wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#ir-232-on-the-6000xp)) |
+| IR 77 bit 2 | same, 840/840 with `engage` | not exercised by the `classify` runs; **lifted** once each image's own AC-couple controller was run, §4.1 |
 | IR 19, 232 | not exercised | IR 232 since exercised: with `--settings smartload` it differs, and with `--dsp-sign` too it agrees in 70/70, like IR 153 ([trace](wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#ir-232-on-the-6000xp)). In these runs always 0 on both: PF and smart load need inputs or settings these runs don't set (IR 26, 36/56 are now lifted with `--settings export`, §4.1) |
 | IR 153, 233/234 (AC couple) | differs, 0/70 with `--settings accouple`; same, 70/70 with `--dsp-sign` | the two ARMs take opposite signs of the same frame field (tag 3 `+0x2b`), §4.1, and the two DSPs send it with opposite signs (§5). No rule A kind covers that; raised instead to high (provisional) by owner override, as on the 12000XP |
 | IR 98 | same, 12/12 with `can --limits --brand 1` | the 12000XP's own evidence is medium, so rule A gives medium; high on both by owner override |
@@ -219,7 +220,7 @@ also agree in these runs, but IR 27, 37 and 58 already failed the default runs, 
 disqualifies a register, so they stay as they are. **Lifted:** IR 26, 36, 56/57.
 
 **`accouple`** sets HR 179 bit 11 (ACCoupleEn) and the AC-couple controller's engaged flag (bit 6 of
-12k `0x2000d9c8` / 6k `0x200072cc`; the controller itself isn't run). IR 77 bit 2 then sets on both,
+12k `0x2000d9c8` / 6k `0x200072cc`; the controller itself isn't run here; see `engage` below). IR 77 bit 2 then sets on both,
 but **IR 153, 233 and 234 differ in every run**, and IR 26, 36, 56 and 170, which take the AC-couple
 power into their balance, differ in some. Both ARMs store DSP tag 3 `+0x2b` (BE32) in their bank (12k
 `+0x88`, 6k `+0x78`). The 12000XP filters it into IR 153 when it is **negative**, negated (`× −1.0`,
@@ -228,6 +229,10 @@ this field with the opposite sign, so the same physical inflow reaches IR 153 on
 the DSPs aren't emulated and §5 didn't compare that field. **Not lifted.** (Since checked: it does,
 see [§5, tag 3 `+0x2b`](#tag-3-0x2b-the-two-dsps-use-opposite-signs-2026-12); still not lifted.) Detail:
 [IR153_235](wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#the-6000xp-reads-the-smart-load-port-power-with-the-opposite-sign).
+
+**`parity6k.py engage`** (added 2026-12) runs the controller that `--settings accouple` bypasses: 12k `sub_08035724`,
+6k `sub_0801afd4`. IR 77 bit 2 is the same on both images in 840/840 steps, set in 196. **Lifted:** IR 77 bit 2, to high. Detail:
+[IR077](wiring/ARM-UART5-dongle/IR077-ACInputType.md#trace-evidence-6000xp).
 
 ### 4.2 The IR 81/82 current-limit ramp (`can --limits`, added 2026-12)
 

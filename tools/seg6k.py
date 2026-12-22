@@ -53,6 +53,9 @@ Usage:
   python3 tools/seg6k.py capacity [--jobs=N]
         # lead-acid boot: set HR 0 bits 10-14 to each index 0-31, open setting 03 and read
         # its capacity views; index 31 (custom) is repeated with HR 147's RAM seeded
+  python3 tools/seg6k.py accouple
+        # HR 179 b11 on/off and battery voltages around the start limit, off-grid: the
+        # firmware's own controller decides "engaged"; prints IR 77 and the grid area's pages
   python3 tools/seg6k.py trace ir 0 256 [--jobs=N]
         # per register: seed it (three probes), cycle the pages, report every area whose
         # digits follow the seed, with the page, the digits and the transform
@@ -816,8 +819,38 @@ def capacity_main(jobs):
             print("idx %2d  HR147=%-5s  views=%s" % (idx, "-" if cap is None else cap, views))
 
 
+def _accouple_worker(case):
+    en, vbat, watts = case
+    h = Seg6k().boot()
+    u, s = h.sim.uc, 0x200063ac                       # settings block
+    hr179 = int.from_bytes(u.mem_read(s + 0x23, 4), "little") & ~0x2800
+    hr120 = int.from_bytes(u.mem_read(s + 0x33, 2), "little") & ~0x30       # Use Volt
+    h.seed = {s + 0x23: (4, hr179 | en << 11), s + 0x33: (2, hr120),
+              s + 0x4e: (2, 500), s + 0x50: (2, 540),  # HR 222/223: 50.0 / 54.0 V
+              0x20006a78: (1, 0x40), 0x20006a80: (2, vbat), 0x20007340: (2, 0x16),
+              0x20006bb0: (4, watts * 10)}             # IR 153's RAM
+    h._run(3 * STEP)
+    grid = [a["grid"].strip() for a, _ in h.cycle(20)]
+    return (int.from_bytes(u.mem_read(0x20006b3a, 2), "little"),
+            u.mem_read(0x200072cc, 1)[0] >> 6 & 1, grid, h.check_shadow())
+
+
+def accouple_main():
+    """IR 77 bit 2 end to end. Held: running state 0x40, battery voltage, the "tag 1 fresh"
+    bits (no DSP here), the settings and the AC-couple power. Not held: the engaged flag."""
+    from multiprocessing import Pool
+    cases = [(0, 4900, 567), (1, 5300, 567), (1, 4900, 567), (1, 4900, 1234)]
+    with Pool(2) as pool:
+        for (en, v, w), (ir77, eng, grid, ok) in zip(cases, pool.map(_accouple_worker, cases, 1)):
+            print("HR 179 b11=%d  %.1f V  %4d W: IR 77=0x%02x engaged=%d  grid area: %s  (pin model ok: %s)"
+                  % (en, v / 100, w, ir77, eng, " ".join(grid), ok))
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if args and args[0] == "accouple":
+        accouple_main()
+        return
     if args and args[0] == "capacity":
         capacity_main(int(next((a.split("=")[1] for a in sys.argv if a.startswith("--jobs=")), "4")))
         return
