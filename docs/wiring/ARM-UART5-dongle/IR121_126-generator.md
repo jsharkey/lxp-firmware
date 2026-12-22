@@ -10,8 +10,9 @@
 | IR 122 | GenFreq | Generator frequency | Generator frequency, 0.01 Hz (served raw; LCDs show it at 0.1 Hz or 0.01 Hz). | HMI trace |
 | IR 123 | GenPower | (Modbus PDF: generator power) — uptime seconds counter on 12000XP | 18kPV: GEN-port power in whole W, the generator's power on generator input and the AC-coupled power while AC couple is on (which of the two the RAM carries in mixed cases is not proven). 12000XP: a free-running uptime-seconds counter, not power (its generator power is IR 27 while IR 77 bit 0 = 1). 6000XP: not traced. | firmware trace |
 | IR 124 | Egen_day | (Modbus PDF: daily generator energy) — two status bytes on 12000XP | 18kPV: today's GEN-port energy in 0.1 kWh, counted while a generator is the AC input or AC coupling is engaged, above 100 W. 12000XP: two status bytes, not energy. 6000XP: not traced. | firmware trace |
-| IR 125 | Egen_all L | (Modbus PDF: total generator energy low) — ARM health word `d890` bits 0-15 | 18kPV: low word of the lifetime GEN-port energy, 0.1 kWh (same integrator as IR 124). 12000XP: low half of the ARM health word `d890`. 6000XP: not traced. | firmware trace |
-| IR 126 | Egen_all H | (Modbus PDF: total generator energy high) — `d890` bits 16-31; bit 8 = AC-First window active | 18kPV: high word of the lifetime GEN-port energy. 12000XP: high half of `d890`; bit 8 = AC-First window active. 6000XP: not traced. | firmware trace |
+| IR 125 | Egen_all L | (Modbus PDF: total generator energy low) — ARM health word `d890` bits 0-15 | 18kPV: low word of the lifetime GEN-port energy, 0.1 kWh (same integrator as IR 124). 12000XP and 6000XP: low half of the ARM flag word (`0x2000d890` / `0x200071a8`), not energy. | firmware trace |
+| IR 126 | Egen_all H | (Modbus PDF: total generator energy high) — `d890` bits 16-31; bit 8 = AC-First window active | 18kPV: high word of the lifetime GEN-port energy. 12000XP and 6000XP: high half of the ARM flag word (`0x2000d890` / `0x200071a8`), not energy; bit 8 is the next row. | firmware trace |
+| IR 126 b8 | ACFirstActive | AC First window active | 12000XP and 6000XP: 1 while the inverter's clock is inside any of the three AC First windows (HR 152-157), 0 otherwise. It compares only the clock and the windows, so it doesn't say that the grid is carrying the loads. 18kPV: no such flag; the bit is part of the lifetime GEN-port energy. | firmware trace |
 
 ## Behavior
 
@@ -22,8 +23,10 @@
   |---|---|---|---|
   | IR 123 | uptime-seconds counter | GEN-port power, 1 W | served, not traced |
   | IR 124 | two status bytes | energy today, 0.1 kWh | served, not traced |
-  | IR 125/126 | health/status word `0x2000d890` | lifetime energy, u32 L/H, 0.1 kWh | served, not traced |
+  | IR 125/126 | health/status word `0x2000d890` | lifetime energy, u32 L/H, 0.1 kWh | flag word `0x200071a8` |
 
+- **IR 126 bit 8 is *AC First window active*** on the 12000XP and 6000XP: the clock (HR 12-14) is inside an AC First window
+  ([HR 152-157](HR152_157-ACFirst-windows.md), [trace](#ac-first-window-active-ir-126-bit-8)).
 - **Generator power on the 12000XP** is IR 27 (`Ptouser`) while IR 77 bit 0 = 1, the word the overview prints in its generator
   branch.
 - **IR 121 = IR 13** on the 12000XP and 6000XP: both are served from the same RAM.
@@ -41,6 +44,7 @@
 | IR 124 | Egen_day | — | — | — | no | conflict | no |
 | IR 125 | Egen_all L | bitfield | — | — | no | conflict | no |
 | IR 126 | Egen_all H | bitfield | — | — | no | conflict | no |
+| IR 126 b8 | ACFirstActive | — | — | — | no | high (user override) | no |
 
 ### Where the data comes from
 
@@ -73,7 +77,8 @@
 | IR 122 | **very high,** name and unit: HMI `Fgen` + 12000XP manual p.50 (Fig 14.9) + Modbus PDF p.11. 0.01 Hz is proven through the HMI's ÷ 10 |
 | IR 123 | **conflict** on the meaning: a seconds counter in every mode (emulated with grid, generator input and AC couple active), not the Modbus PDF's generator power in W. No screen shows it |
 | IR 124 | **conflict** on the meaning: two status bytes, not the Modbus PDF's 0.1 kWh |
-| IR 125, 126 | **conflict** on the meaning: a health word, not the Modbus PDF's 32-bit 0.1 kWh. IR 126 bit 8 on its own: medium (black-box + firmware) |
+| IR 125, 126 | **conflict** on the meaning: a health word, not the Modbus PDF's 32-bit 0.1 kWh |
+| IR 126 b8 | **high by user override** ([overrides](provenance.md#user-overrides)). **Evidence alone: medium:** firmware trace + black-box ([trace](#ac-first-window-active-ir-126-bit-8)). No HMI page or manual shows it, and the Modbus PDF calls the register energy |
 
 The 12000XP manual mentions no generator energy, and Data › Grid p2 has no Egen rows. Its area 6 generator input power (p.44) is IR 27's
 word (`0x2000d118`), not IR 123.
@@ -90,6 +95,7 @@ word (`0x2000d118`), not IR 123.
 | IR 124 | Egen_day | kWh | 0.1 | 1 | no | high | no |
 | IR 125 | Egen_all L | kWh | 0.1 | 1 | no | high | no |
 | IR 126 | Egen_all H | kWh | 0.1 | 1 | no | high | no |
+| IR 126 b8 | ACFirstActive | — | — | — | no | n/a (not served) | no |
 
 ### Where the data comes from (18kPV)
 
@@ -139,8 +145,9 @@ its p.52 QR code.
 | IR 122 | GenFreq | Hz | 0.01 | 2 (LCD shows 1) | yes | very high | yes (area 8 (grid/generator), page 6; LCD traced) |
 | IR 123 | GenPower | — | — | — | no | low | no |
 | IR 124 | Egen_day | — | — | — | no | low | no |
-| IR 125 | Egen_all L | — | — | — | no | low | no |
-| IR 126 | Egen_all H | — | — | — | no | low | no |
+| IR 125 | Egen_all L | bitfield | — | — | no | conflict | no |
+| IR 126 | Egen_all H | bitfield | — | — | no | conflict | no |
+| IR 126 b8 | ACFirstActive | — | — | — | no | high (user override) | no |
 
 ### Where each register lives (6000XP)
 
@@ -154,8 +161,11 @@ its p.52 QR code.
 
 LCD facts are from the emulated segment LCD (`tools/seg6k.py`); areas are the manual's p.37 LCD areas.
 
-**IR 123-126 aren't traced here.** The Modbus PDF says generator power and energy, and the 12000XP serves a counter and status words. Which of
+**IR 123 and 124 aren't traced here.** The Modbus PDF says generator power and energy, and the 12000XP serves a counter and status bytes. Which of
 the two holds on the 6000XP isn't known, so no unit is given.
+
+**IR 125/126 are a flag word, as on the 12000XP.** Known bits of `0x200071a8`: 3 (reset request), 7 (event history armed), 16 (one-chip LCD
+board) and 24 (AC First window active, IR 126 bit 8).
 
 ### Why these ratings (6000XP)
 
@@ -163,7 +173,9 @@ the two holds on the 6000XP isn't known, so no unit is given.
 |---|---|
 | IR 121 | **very high:** the 12000XP's rating carries over by ARM-parity rule A, kind 1 ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results)): both `0x49` tag parsers store it from tag 2 `+0x23` (BE16), and both getters apply the same transform (`tools/tag49_map.py`) |
 | IR 122 | **very high:** LCD trace + 6000XP manual p.38 `Gen Hz` + Modbus PDF. [6000XP panel photo](provenance.md#6000xp-panel-photos) 1 shows `GEN` `0 Hz`, with no decimal point at zero |
-| IR 123-126 | **low:** Modbus PDF only |
+| IR 123, 124 | **low:** Modbus PDF only |
+| IR 125, 126 | **conflict** on the meaning: the ARM's flag word, not the Modbus PDF's 32-bit 0.1 kWh |
+| IR 126 b8 | **high by user override** ([overrides](provenance.md#user-overrides)). **Evidence alone: medium:** firmware trace + black-box ([trace](#ac-first-window-active-ir-126-bit-8)), as on the 12000XP. The LCD and the manual don't show it. No real-unit check |
 
 ## Evidence
 
@@ -206,6 +218,28 @@ the two holds on the 6000XP isn't known, so no unit is given.
 | IR 124 Egen_day | narrows: 18kPV only; adds: the gates. That the Monitor Center chart reads this register is not traced |
 | IR 125 Egen_all L | narrows: 18kPV only |
 | IR 126 Egen_all H | narrows: 18kPV only |
+
+The Monitor Center is silent on: IR 126 b8 ACFirstActive.
+
+### AC First window active (IR 126 bit 8)
+
+The 12000XP and 6000XP run the same evaluator. It is the same code instruction for instruction, and only the RAM addresses and one
+literal-load encoding differ:
+
+| image | evaluator | clock | windows | per-window mask | verdict |
+|---|---|---|---|---|---|
+| 12000XP `ceaa-07xx_vE_260214` | `sub_080352d0` | `0x2000d850` | `0x2000c8c0` | `0x2000dbc2` | `0x2000d890` bit 24 |
+| 6000XP `ccaa-xx12xx_comm_250806` | `sub_0801aba8` | `0x20007168` | `0x20006410` | `0x20007511` | `0x200071a8` bit 24 |
+| 6000XP `ccaa-xx15xx_260519` | `sub_0801b040` | `0x2000a7b8` | `0x2000995c` | `0x2000ab6c` | `0x2000a7f8` bit 24 |
+
+- **Served:** IR 126 is the high half of the verdict word, so its bit 24 is IR 126 bit 8.
+- **Black-box:** `tools/acfirst_window.py 6000xp` (and `6000xp-15`) writes the windows and the clock over Modbus. All three windows give
+  05:59 clear, 06:00 set, 07:59 set, 08:00 clear, a 23:00-01:00 window wraps midnight, and no window leaves the bit clear.
+  IR 126 bit 8 is the only bit of IR 0-255 that follows the window.
+- **Clock and windows only.** The evaluator reads no grid, load or battery state, so the bit means "inside a window", not "the grid is
+  carrying the loads". The window edge cases are in [HR 152-157](HR152_157-ACFirst-windows.md#behavior).
+- **Where it goes next (6000XP):** the caller `sub_0801ad48` copies it to `0x200071d4` bit 4, the counterpart of the 12000XP's
+  `0x2000da3a` bit 4.
 
 ### Trace evidence (12000XP)
 
@@ -316,12 +350,15 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 - **IR 124-126 on the 18kPV (no test yet):** the Egen gates are reproduced by `tools/emu18k_power.py steps`.
 - **IR 122 (Fgen):** safety-CPU telemetry — [`arm_sim_contract.py`](../../../tests/arm_sim_contract.py) `SAFETY_TELEMETRY` (`gen_freq`), asserted by `test_safety_cpu_telemetry_reaches_modbus`.
+- **IR 126 bit 8 (AC-First active), 12000XP and 6000XP:** [`test_timewindow.py`](../../../tests/test_timewindow.py) `test_acfirst_factory_matches_spec` (profiles `ceaa07`, `ccaa12`, `ccaa15`): the factory evaluator alone, every window vector.
 - **IR 126 bit 8 (AC-First active):** [`test_arm_sim.py`](../../../tests/test_arm_sim.py) `test_modbus_acfirst_window_tracks_rtc` — the only externally observable AC-First signal, swept across the window edges vs the RTC.
 - **IR 121 (Vgen):** the live mirror of IR 13 — [`test_arm_sim.py`](../../../tests/test_arm_sim.py) `test_gen_volt_mirrors_grid_s` feeds a USART2 tag-2 frame and asserts IR 121 == IR 13 == the fed grid_s, on **both** images (factory oracle + ours).
 - **IR 123 / 124 / 125 (Modbus PDF GenPower, Egen day/all; on ceaa-07xx a seconds counter, two status bytes, and the low half of `d890`):** _no focused test; a parity test should target the real sources named in the correction above — test welcome._
 
 ## History
 
+- 2026-12: IR 126 bit 8 became a field of its own, high by user override on the 12000XP and 6000XP. The 6000XP was traced for it; its
+  IR 125 and 126 went from low to conflict, as they are a flag word there too.
 - 2026-12: IR 121, IR 122 on the 18kPV went from medium to very high. The names rose with the older manual revisions' Data › Grid figure,
   and the units with the LCD Menu Map.
 - 2026-12, [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12): IR 124, IR 125, IR 126 on the 18kPV went from medium to high.

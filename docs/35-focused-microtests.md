@@ -101,6 +101,8 @@ by default (`profile="auto"`), **identifies the right one by probing** the image
 |---|---|---|---|---|---|---|
 | `ceaa05` | `reference/ceaa-05xx_com_vE_250325.bin` (05-series) | `0x0801ece8` → `sub_0801eb4c` | `0x2000a718` (+1 min, +2 hr) | `0x20009854+0x64` | bit 24 of `0x2000a758` | via `tools/emu_acfirst.py` |
 | `ceaa07` | ceaa-07xx (07-series) | `sub_080352d0` | `0x2000d850` | `0x2000c85c+0x64` | bit 24 of `0x2000d890` | **✔ green on `ceaa-07xx_vE_260214`** |
+| `ccaa12` | 6000XP `ccaa-xx12xx_comm_250806` | `sub_0801aba8` | `0x20007168` | `0x200063ac+0x64` | bit 24 of `0x200071a8` | **✔ green** (AC-First only) |
+| `ccaa15` | 6000XP `ccaa-xx15xx_260519` | `sub_0801b040` | `0x2000a7b8` | `0x200098f8+0x64` | bit 24 of `0x2000a7f8` | **✔ green** (AC-First only) |
 
 ## Does the AC-First evaluator test any other windows? No — but there's a family.
 

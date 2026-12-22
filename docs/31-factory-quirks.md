@@ -866,3 +866,13 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   use is static reading. Details: [Paging](wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#paging).
 - **Our firmware:** if we serve this bank, keep the layout and the pack number. A fixed page per pack would need new registers.
 - **Status:** confirmed in emulation; no real unit with more than two packs.
+
+## Q36 — An AC First window that leaves out one minute is active all day
+
+- **What:** a window normally includes its start and excludes its end. But 00:00-23:59, or any end one minute before the start (07:01-07:00),
+  is active for the whole day, the last minute included. The likely reason is that 23:59 is the latest end a user can enter.
+- **Evidence:** the evaluator's two special cases (`start + 0x59f == end`, `start == end + 1`) in `sub_080352d0` (`ceaa-07xx_vE_260214`),
+  `sub_0801aba8` (`ccaa-xx12xx_comm_250806`) and `sub_0801b040` (`ccaa-xx15xx_260519`), each called in emulation at the excluded minute.
+- **Our firmware:** `acfirst_window_active()` doesn't do this, so it turns AC First off for that minute. Still to decide; copying the factory
+  looks right, since nobody wants a one-minute gap.
+- **Status:** confirmed in emulation on both models; no real-unit check.
