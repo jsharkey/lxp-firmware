@@ -318,6 +318,10 @@ pp.69-72) lists faults and alarms by name, with no bit numbers.
 | 30 | Meter reverse connection | `Grid Boss Com failure` | same | lists "Meter reversed" (no bit given) | **conflict** (LCD vs Modbus PDF + 18kPV manual) |
 | 31 | DCV high | `Offgrid dcv high` | same | Off-grid dcv high | very high |
 
+**Warning bit 10 is the generator over-limit warning.** The ARM sets it after about 60 s of generator power above HR 177 + 500 W
+and clears it at the next check under the limit ([HR 177](HR176_180-power-caps-fans-FunctionEn2.md#generator-over-limit-warning-18kpv)).
+Its rating stays medium because the 18kPV manual doesn't list it. The 12000XP and 6000XP ARMs have no such check.
+
 ### Differences from the 12000XP
 
 - Faults 2 and 3 are reserved (12000XP: `BatOnMosFail`, `CT Fail`).

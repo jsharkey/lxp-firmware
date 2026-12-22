@@ -7,7 +7,7 @@
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
 | HR 176 | MaxGridInputPower | Max grid input power | Cap on power drawn from the grid (AC input), in **0.1 kW** (not the Modbus PDF's W) on the 12000XP and 6000XP. Writes are bounded by a runtime limit: 12000XP 24.0 kW standalone (999.0 kW once parallel, HR 112 ≠ 0), 6000XP 8.0 kW. The 18kPV accepts any word, scale not traced. How the firmware enforces the cap (e.g. by trimming charge power) is not traced. | HMI trace |
-| HR 177 | GenRatePower | Max generator input power | Generator input-power cap. **Unit differs by model:** whole watts on the 12000XP (default 15000, max 15000 single / 65534 parallel) and 6000XP (0-7370 W); **0.1 kW** on the 18kPV (default 12.0 kW). On the 12000XP it is pushed to the DSP. The "90 % of the generator" behaviour the manuals describe is not traced. | HMI trace |
+| HR 177 | GenRatePower | Max generator input power | Generator input-power cap. **Unit differs by model:** whole watts on the 12000XP (default 15000, max 15000 single / 65534 parallel) and 6000XP (0-7370 W); **0.1 kW** on the 18kPV (default 12.0 kW), where any word is accepted and the ARM raises warning bit 10 (`AC over load`) after 60 s of generator power above the setting + 500 W. The 12000XP and 6000XP ARMs have no such check. All three push it to the DSP (the 18kPV only in generator or Micro-grid mode). The "90 % of the generator" behaviour the manuals describe is not traced. | HMI trace |
 | HR 178 lo bit 0 | Fan1Slope | Fan 1 slope enable | Fan 1 custom-cap enable: when set, the fan task caps fan 1 at `Fan1MaxSpeed`; when clear, the cap is 100 %. 12000XP and 6000XP; the 18kPV doesn't serve HR 178. | HMI trace |
 | HR 178 lo bits 1-7 | Fan1MaxSpeed | Fan 1 max speed | Fan 1 maximum speed, integer % (`byte >> 1`). 12000XP: 10-100 % on HMI and Modbus (HMI in 5 % steps); a boot below 11 % resets to 70 %. 6000XP writes accept 20-100 %, default 70 %. Not served on the 18kPV. | HMI trace |
 | HR 178 hi bit 0 | Fan2Slope | Fan 2 slope enable | Fan 2 custom-cap enable, same as fan 1 (high byte). | HMI trace |
@@ -47,6 +47,9 @@ bits 7-15 are ours, from the HMI and LCD labels.
 
 - **HR 177's unit depends on the model:** 1 W on the 12000XP and 6000XP, 0.1 kW on the 18kPV, like HR 66/74/82
   and HR 103 ([Q17](../../31-factory-quirks.md)).
+- **Only the 18kPV ARM checks generator power against HR 177** ([18kPV](#generator-over-limit-warning-18kpv)). The 12000XP
+  and 6000XP ARMs only store it and pass it on ([evidence](#no-generator-over-limit-check-on-the-xps)). What any of the
+  three DSPs does with the limit is not traced.
 - **HR 176 is in 0.1 kW, not the Modbus PDF's W**, on the 12000XP and 6000XP. No scale is traced on the 18kPV.
 - **HR 179 bits 11 and 13 exclude each other.** The 12000XP and 6000XP refuse a word with both set.
 - **HR 179 bit 14 is a disable flag:** a switch labelled "RSD Enable" must invert it.
@@ -164,7 +167,7 @@ TIM1 CCR1-4 (`sub_0803357c`…`sub_080335d0`, compare < 4801), the four fan PWM 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 176 | MaxGridInputPower | kW | — | — | no | high name, medium unit | any word (65535) |
-| HR 177 | GenRatePower | kW | 0.1 | 1 | yes | very high | (120 = 12.0 kW) |
+| HR 177 | GenRatePower | kW | 0.1 | 1 | yes | very high | any word (120 = 12.0 kW) |
 | HR 178 lo bit 0 | Fan1Slope | — | — | — | no | n/a (not served) | — |
 | HR 178 lo bits 1-7 | Fan1MaxSpeed | — | — | — | no | n/a (not served) | — |
 | HR 178 hi bit 0 | Fan2Slope | — | — | — | no | n/a (not served) | — |
@@ -218,12 +221,40 @@ Bits 1, 3-6 and 8 reach only the raw word VP `5154`, which no LCD field displays
 `Use SOC %` is ticked at 0 and the right `Use Bat V` at 1. The LCD writes them back the same way: in the apply
 `sub_08038018`, toggling `510E` bit 0 moves only bit 9, and `510F` bit 0 only bit 10. Bit 7 also gates writes to HR 206/232.
 
+### Generator over-limit warning (18kPV)
+
+The 20 ms control task `sub_08014194` runs `sub_08012fec`, which compares a measured power with HR 177. It is the generator's
+power, not the load's.
+
+- **Which power:** with a generator as the AC input (`0x20009b25` = 1, IR 77 bit 0), the GEN-port power u32 `0x20009858`
+  (IR 123's RAM). With Micro-grid on (HR 110 bit 2, a generator wired to the grid terminals) and bit 2 of `0x200098d5`
+  clear, the grid-port power `0x20009878` (IR 27's RAM). Otherwise it never trips.
+- **Limit:** `HR 177 × 1000 + 5000` in 0.1 W (@`0x08013004`), i.e. HR 177 + 500 W.
+- **Trip:** 3001 checks in a row over the limit (about 60 s) set bit 2 of `0x20009619`, which is **warning bit 10** (IR 62),
+  `AC over load` on the LCD ([IR 60-63](IR060_063-FaultCode_WarningCode.md#18kpv)). The next check at or under the limit
+  clears it, and any dip restarts the 60 s. Emulated at HR 177 = 120: 12500 W never trips; 12501 W trips on call 3001
+  (`tools/genlimit18k.py --time`).
+- **What the ARM does with the warning:** it serves, shows and logs it, and copies warning bits 8-11 into the low nibble of
+  byte `0x25` of the DSP config frame (@`0x080244d6`). A static search of the warning word's readers found no ARM code that
+  opens a relay, drops the load or cuts power because of bit 10.
+- **The limit goes to the DSP as well**, warning or not: config block 3 bytes `0x1c`-`0x1d` (BE16) carry HR 177 when the AC
+  input is a generator or Micro-grid is on, and **HR 176 otherwise** (@`0x08023940`; emulated by changing each register in
+  each state). The shared slot suggests HR 176 is in 0.1 kW here too; that is a lead, not a rating.
+- **Open:** what the DSP does with the limit or the nibble. The 18kPV manual v2.4.2 (PDF p.49) says battery charging is
+  limited by the load and the generator limit; that is not traced.
+- **Other App builds:** the same `× 1000 + 5000` instructions are in 1Exx (V3, V4), 20xx (V0B, V0C) and 21xx (both). They are
+  not in 10xx or 11xx, where HR 177 was not traced.
+
+**HR 177 writes:** any word is accepted, stored and read back (`trace18k.py hr 177 178 --writes --defaults`, plus every value
+0-399), so the firmware gives no useful maximum. The 18kPV manual v2.4.2 bounds the generator input instead: generator
+capacity 6-21.6 kW (PDF p.26), up to 90 A (PDF p.28).
+
 ### Why these ratings (18kPV)
 
 | field | basis |
 |---|---|
 | HR 176 | **name high:** Monitor Center Overview p.21, p.28 `Max. AC Input Power(kW)`. **Unit medium:** kW per the Overview, but the firmware accepts any word and no scale is traced. No LCD VP reads `0x20008a12` (every shadow filler checked), and the 18kPV manual has no grid-input-power cap (searched: max grid, grid input, import) |
-| HR 177 | **very high:** the register equals VP `5131` (same-RAM seed), and the LCD formats it with one decimal next to `Gen rated power(kW)`. The 18kPV manual p.49 figure has the same label, and its text calls it the generator peak-shaving power. The Modbus PDF agrees on the meaning; its W is noted, not a conflict |
+| HR 177 | **very high:** the register equals VP `5131` (same-RAM seed), and the LCD formats it with one decimal next to `Gen rated power(kW)`. The 18kPV manual p.49 figure has the same label, and its text calls it the generator peak-shaving power. The Modbus PDF agrees on the meaning; its W is noted, not a conflict. The unit also holds without the LCD, which got other power units wrong ([Q16](../../31-factory-quirks.md)): the over-limit check compares HR 177 × 1000 with IR 123's RAM, which is 0.1 W (served ÷ 10 as whole watts, settled by a [panel photo](provenance.md#18kpv-ac-couple-screenshot)), so one count is 100 W (`tools/genlimit18k.py`) |
 | HR 179 b0, b2 | **very high:** LCD trace + 18kPV manual p.50 (Advanced page) with the same label (b0 also its text) + a Modbus PDF row with the same meaning |
 | HR 179 b7, b9-b15 | **high:** LCD trace + 18kPV manual (b7 p.49, p.55; b9 p.47; b10 p.48; b11 p.29, p.49, p.50; b12-b14 p.50; b13 and b15 p.49). No Modbus PDF row |
 | HR 179 b1, b3-b6, b8 | **low:** stored in `0x200089b6`, on no LCD field |
@@ -296,7 +327,7 @@ The manual is silent on HR 179 bits 0, 1, 4-7, 9 and 10.
 - **HR 176** accepts 0-80 (8.0 kW): the limit is RAM `0x20006b42`, which boot fills with 80.
 - **HR 177** accepts 0-7370 W: the limit is RAM `0x20006b44`, which boot fills with 7370. The older manual's web setting
   `Max. Generator Input Power(W)` (v1.6.3 p.30, also v1.1.7-v1.6.0) gives 0-7,370 W for one inverter, exactly that limit,
-  and 0-65,534 W in parallel.
+  and 0-65,534 W in parallel. It is pushed to the DSP in config block 3 @`0x19` (BE16; `tools/dsppush6k.py 177=5000,6000`).
 - **HR 178** accepts 20-100 % per fan, the manual's range (the byte 40-201 with the slope bit free).
 - **HR 179** bits can each be set and cleared, but a word with bits 11 and 13 both set is refused.
 - **HR 180** accepts any word.
@@ -468,6 +499,25 @@ The Monitor Center is silent on: HR 179 b0 ACCTDirection, HR 179 b1 PVCTDirectio
   check: bits 18+0 set → `CT Direction Reversed` checked; bit 18 only → unchecked. None of the 95 static page-draw calls to
   `sub_08010760` passes its id 0x22, so a static search misses it.
 
+### No generator over-limit check on the XPs
+
+`tools/genlimit_xp.py` boots each factory image under its RTOS and keeps the DSP telemetry showing a generator on the AC input
+(IR 77 bit 0 = 1; IR 27 carries the generator's power). With HR 177 = 1000 W it logs every read of HR 177, of its
+parallel-sync copy and of IR 27's RAM, and watches IR 60-63. Emulated, on both models:
+
+- **Same result over and under the limit.** 5000 W and 500 W give the same readers and the same fault and warning words, over
+  72 s in state `0x10` and 66 s in state `0x11`. The only bits that appear are the harness's missing links (fault 0,
+  warning 0) and warning bit 6, set from the start.
+- **What reads HR 177 in those runs:** only the parallel-settings sync (12000XP `sub_080243c0` @`0x0802464c`/`0x0802468c`,
+  copy at `0x2000d35a`; 6000XP `sub_0801e7a0` @`0x0801ea28`/`0x0801ea68`, copy at `0x20006da6`). Static search adds the
+  screen, the sanitizer and the Modbus getter and writer. None of them looks at power.
+- **Any limiting is therefore the DSP's.** Both send HR 177 in config block 3 @`0x19`. The 12000XP manual (p.57) says the
+  inverter holds the generator to 90 % of its capability; that is not traced.
+- **Warnings the DSP could still raise:** warning bits 10-31 are relayed from its frames on the 12000XP. Bit 10 is unnamed on
+  the XPs: the 12000XP HMI has the placeholder `WarnCode10`, and both manuals skip code 10. The nearest named one is W028,
+  inverter / EPS overload, which is about the output, not the generator.
+- **Not covered:** the DSP images, other inverter states, and real hardware.
+
 ### Boot values (12000XP)
 
 - **HR 178:** the factory-default init `sub_0801319a` writes `0x8D` (70 %, slope set) to all five fan bytes, which is what the
@@ -479,6 +529,9 @@ The Monitor Center is silent on: HR 179 b0 ACCTDirection, HR 179 b1 PVCTDirectio
   the runtime maximum `0x2000d0f2`, which was 0 in that run. A later boot reads 15000 there. It isn't a register difference.
 
 ### Conflicts
+
+- **HR 177's unit on the 18kPV:** the EG4 manuals and the LCD say kW; the LuxPower LXP-LB-US 12K manual (UM-LXPUS02001E01,
+  2025-10-11, PDF p.39) says `Gen peak shaving power(W)`. The firmware's arithmetic settles it as 0.1 kW.
 
 - **12000XP fan ranges, manual vs itself:** p.59 gives Max Speed 0-100 % (and a 10-100 % range under the Slope checkbox); p.71
   gives 10-100 % (portal field hint `[10, 100]`). The firmware accepts 10-100 on both the HMI and Modbus paths, so p.71 is right.
@@ -493,7 +546,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - **HR 178:** [`tests/test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) `test_fan_cfg_write_validator` — factory oracle: the per-byte 10-100 % write range, slope bit free, reject = exception 3 with nothing stored, and the byte → RAM placement (shared with HR 246/247). Factory-only: our firmware's write validator is not checked against it yet.
 - **HR 180 (and HR 179 bits 2/12):** [`tests/test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) `test_afci_uart4_poll_threshold_latch_and_clear`. Factory oracle checks: HR 180 reads 150 at boot; an arc of 151 latches IR 144 and 150 does not; a Modbus write cannot set HR 179 bit 12; HR 179 bit 2 clears the latch and self-clears. The HR 180 write range was probed by hand (above), not in a test.
 - **HR 179 bits 11/13 (and HR 120 bits 4-5, HR 213/214/217, HR 222/223 as controller inputs):** [`tests/test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) `test_ac_couple_controller_and_ir153` / `test_smart_load_controller_and_ir232`. They check the runtime effect of each enable, and that writing b11|b13 together is refused with the register unchanged.
-- HR 176, 177, 179 (other bits): **no test yet.** They are not in `wrsem_expected.py`, `SETTINGS_MAP`, or any contract.
+- HR 177: no test yet; `tools/genlimit18k.py` and `tools/genlimit_xp.py` are hand-run probes.
+- HR 176, 179 (other bits): **no test yet.** They are not in `wrsem_expected.py`, `SETTINGS_MAP`, or any contract.
 
 ## History
 
