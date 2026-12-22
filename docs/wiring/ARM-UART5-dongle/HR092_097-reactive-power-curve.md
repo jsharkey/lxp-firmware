@@ -28,22 +28,22 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 92 | LockInGridVForPFCurve | V | 0.1 | 1 | no | low | — |
-| HR 93 | LockOutGridVForPFCurve | V | 0.1 | 1 | no | low | — |
-| HR 94 | LockInPowerForQVCurve | % | 1 | 0 | no | low | — |
-| HR 95 | LockOutPowerForQVCurve | % | 1 | 0 | no | low | — |
-| HR 96 | DelayTimeForQVCurve | main period (unit undefined) | 1 | 0 | no | low | — |
-| HR 97 | DelayTimeForOverFDerate | main period (unit undefined) | 1 | 0 | no | low | — |
+| HR 92 | LockInGridVForPFCurve | — | — | — | no | n/a (not served) | — |
+| HR 93 | LockOutGridVForPFCurve | — | — | — | no | n/a (not served) | — |
+| HR 94 | LockInPowerForQVCurve | — | — | — | no | n/a (not served) | — |
+| HR 95 | LockOutPowerForQVCurve | — | — | — | no | n/a (not served) | — |
+| HR 96 | DelayTimeForQVCurve | — | — | — | no | n/a (not served) | — |
+| HR 97 | DelayTimeForOverFDerate | — | — | — | no | n/a (not served) | — |
 
 - **Served from:** nothing. The getter returns a constant 0 for all six without reading RAM, so there is nothing to persist.
 - **Shown as:** nothing: no screen and no label string.
-- **Writes:** untested (these registers aren't in the T24 sweep).
+- **Writes:** refused. Every value tried (21 from 0 to 0xffff, emulated `sub_0801f438`) gets exception 2 and changes no RAM.
 
 ### Why these ratings
 
 | field | basis |
 |---|---|
-| HR 92-97 | **low:** Modbus PDF only (p.19-20), and constant 0 on `ceaa-07xx`. The 12000XP manual doesn't mention them (LCD §14 and Monitor Center §16, pp.65-72; searched: reactive, power factor, Q(V), lock-in); it has only the spec sheet's PF 0.99 (p.4) |
+| HR 92-97 | **n/a (not served):** constant 0 on `ceaa-07xx`, writes refused. Modbus PDF only (p.19-20). The 12000XP manual doesn't mention them (LCD §14 and Monitor Center §16, pp.65-72; searched: reactive, power factor, Q(V), lock-in); it has only the spec sheet's PF 0.99 (p.4) |
 
 ## 18kPV
 
@@ -126,11 +126,6 @@ The Monitor Center is silent on: HR 92 LockInGridVForPFCurve, HR 93 LockOutGridV
 - **HMI end and render check:** none, as there is no screen.
 - **No link to a grid-standard setting is traced.** HR 16 is `Language` by the Modbus PDF.
 
-### Conflicts
-
-- **12000XP rating:** HR 92-97 are rated low, although a register that serves a constant 0 is
-  [n/a (not served)](provenance.md#confidence-scale) by the rating scale, as on the 6000XP.
-
 ## Test coverage
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
@@ -144,6 +139,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12: 12000XP HR 92-97 went from low to n/a (not served): proven to read a constant 0 whatever the state, and to refuse writes.
 - **Corrected:** the field names here used to be placeholders with no units. The names, units and ranges are now the Modbus PDF's
   (p.19-20).
 - **Corrected:** the 12000XP's 0 was described as a persisted grid-code setpoint, off by default and selected by an

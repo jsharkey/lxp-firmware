@@ -10,8 +10,8 @@
 
 ## Behavior
 
-- **Don't use it.** No model gives it a visible effect: the 12000XP and 6000XP serve a constant 0, and the 18kPV
-  refuses every write.
+- **Don't use it.** No model gives it a visible effect: the 12000XP and 6000XP serve a constant 0. The 12000XP and the 18kPV
+  refuse every write.
 - **The meaning comes only from the Modbus PDF** (p.20): a one-shot command that switches the battery's power direction.
   0 = no action, 1 = switch from discharging to charging, 2 = switch from charging to discharging.
 - **Not the same as** the `Forced Discharge` settings (HR 82-89) or `AC Charge`.
@@ -22,10 +22,11 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 104 | DischgChgSWCMD | enum | 1 | 0 | no | low | 0-2 per the Modbus PDF; reads constant 0 |
+| HR 104 | DischgChgSWCMD | — | — | — | no | n/a (not served) | — |
 
 - **Served from:** nothing. The holding getter `sub_0801d48c` reads no RAM for it (`reads=[]`) and returns a constant 0,
   so the command has no observable state and no consumer is visible.
+- **Writes:** refused. Every value tried (21 from 0 to 0xffff, emulated `sub_0801f438`) gets exception 2 and changes no RAM.
 - **Shown as:** nothing. No HMI field; the 12000XP manual (§14, §16) doesn't mention it.
 - **In our firmware:** it also reads 0, so it is in the T23 **match** bucket
   ([`regsweep-scoreboard.md`](regsweep-scoreboard.md) / [`regsweep_expected.py`](../../../tests/regsweep_expected.py)), not a
@@ -37,7 +38,7 @@
 
 | field | basis |
 |---|---|
-| HR 104 | **low:** Modbus PDF only, for the name and the values. No value is rendered or consumed |
+| HR 104 | **n/a (not served):** constant 0, writes refused. The name and the values are in the Modbus PDF only |
 
 ## 18kPV
 
@@ -100,11 +101,6 @@ The Monitor Center is silent on: HR 104 DischgChgSWCMD.
 
 - The Modbus PDF describes a direction *switch*, not a "forced discharge" or "forced charge" mode.
 
-### Conflicts
-
-- **12000XP rating:** HR 104 is rated low there although it reads a constant 0 with no RAM behind it. The 6000XP, which
-  behaves the same, is rated n/a (not served).
-
 ## Test coverage
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
@@ -116,6 +112,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12: 12000XP HR 104 went from low to n/a (not served): proven to read a constant 0 whatever the state, and to refuse writes.
 - The non-zero values used to be called "forced discharge" and "forced charge" here. The Modbus PDF's wording is a direction
   switch.
 - This file used to say the command is consumed by the power-control path. That is unproven on `ceaa-07xx`: the getter

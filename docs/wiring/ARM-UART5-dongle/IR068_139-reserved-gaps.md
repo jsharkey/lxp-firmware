@@ -33,12 +33,12 @@
 |---|---|---|---|---|---|---|---|
 | IR 68 | (blank in Modbus PDF) | — | — | — | no | low | no |
 | IR 76 | (blank in Modbus PDF) | — | — | — | no | low | no |
-| IR 78 | (blank in Modbus PDF) | — | — | — | no | low | no (user override: not on home; evidence alone: no) |
+| IR 78 | (blank in Modbus PDF) | — | — | — | no | n/a (not served) | no (user override: not on home; evidence alone: no) |
 | IR 79 | (blank in Modbus PDF) | — | 1 | 0 | no | low | no |
 | IR 80 | (blank in Modbus PDF) | — | — | — | no | low | no (user override: not on home; evidence alone: no) |
-| IR 114 | *Pload_home* (ours) | W | 1 | 0 | no | low | no |
+| IR 114 | *Pload_home* (ours) | — | — | — | no | n/a (not served) | no |
 | IR 115-119 | (blank in Modbus PDF) | ASCII | — | — | yes | high | no |
-| IR 139 | (blank in Modbus PDF) | — | — | — | no | low | no |
+| IR 139 | (blank in Modbus PDF) | — | — | — | no | n/a (not served) | no |
 
 ### Where the data comes from
 
@@ -75,7 +75,7 @@ Only the serial number is on a screen or in the 12000XP manual. None of these is
 |---|---|
 | IR 68, 76, 79 | **low:** firmware trace only; the meaning isn't established, or for IR 79 rests on the firmware alone |
 | IR 80 | **low:** the packing is firmware-proven, but the meaning of the HR 0 bits isn't. The 12000XP manual has Battery Type and Lithium Type only as settings (Settings › Common), not as a shown value |
-| IR 78, 114, 139 | **low:** constant 0 (see [Conflicts](#conflicts)) |
+| IR 78, 114, 139 | **n/a (not served):** the getter reads no memory for them and returns a constant 0 |
 | IR 115-119 | **high:** HMI `SN:` Settings › Basic, rendered from the same RAM + 12000XP manual p.59 (Basic tab, Fig 14.29). The Modbus PDF names the SN only at HR 2-6 (p.13). **Encoding high:** seeded and read back |
 
 ## 18kPV
@@ -194,11 +194,6 @@ The Monitor Center is silent on: IR 68, IR 76, IR 78, IR 79, IR 80, IR 114 Pload
 - **IR 115-119 render and read:** seeded `0x2000c85d..c866 = "AB12345678"`. Settings › Basic (keys `PA11,PC9,PA11,PC9`) showed `SN: AB12345678`, and the IR getter, called with the same seed, returned IR 115-119 = `0x4241 0x3231 0x3433 0x3635 0x3837` (`AB`, `12`, `34`, `56`, `78`, low byte first).
 - No render or black-box test for the others (IR 68, 76, 79, 80). None appears on a Data row (`tools/hmi_data_trace.py`), and the 12000XP manual doesn't describe them.
 
-### Conflicts
-
-- **IR 78, 114 and 139 on the 12000XP** read a constant 0, the same as on the 6000XP, but are rated `low` here and
-  `n/a (not served)` there.
-
 ## Test coverage
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
@@ -211,4 +206,5 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 ## History
 
 - 2026-12: 18kPV IR 114 raised from low to high, once the home page's house-icon power was traced to it.
+- 2026-12: 12000XP IR 78, 114 and 139 went from low to n/a (not served): proven to be a constant 0 whatever the state.
 - 12000XP IR 115-119 raised from medium to high (HMI + 12000XP manual).
