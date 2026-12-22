@@ -7,7 +7,7 @@
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
 | HR 176 | MaxGridInputPower | Max grid input power | Cap on power drawn from the grid (AC input), in **0.1 kW** (not the Modbus PDF's W) on the 12000XP and 6000XP. Writes are bounded by a runtime limit: 12000XP 24.0 kW standalone (999.0 kW once parallel, HR 112 ≠ 0), 6000XP 8.0 kW. The 18kPV accepts any word, scale not traced. How the firmware enforces the cap (e.g. by trimming charge power) is not traced. | HMI trace |
-| HR 177 | GenRatePower | Max generator input power | Generator input-power cap. **Unit differs by model:** whole watts on the 12000XP (default 15000, max 15000 single / 65534 parallel) and 6000XP (0-7370 W); **0.1 kW** on the 18kPV (default 12.0 kW), where any word is accepted and the ARM raises warning bit 10 (`AC over load`) after 60 s of generator power above the setting + 500 W. The 12000XP and 6000XP ARMs have no such check. All three push it to the DSP (the 18kPV only in generator or Micro-grid mode). The "90 % of the generator" behaviour the manuals describe is not traced. | HMI trace |
+| HR 177 | GenRatePower | Max generator input power | Generator input-power cap. **Unit differs by model:** whole watts on the 12000XP (default 15000, max 15000 single / 65534 parallel) and 6000XP (0-7370 W); **0.1 kW** on the 18kPV (default 12.0 kW), where any word is accepted and the ARM raises warning bit 10 (`AC over load`) after 60 s of generator power above the setting + 500 W. The 12000XP and 6000XP give no warning: their DSPs hold AC charging to 95 % of the setting minus the load, and with Generator Boost on (HR 179 bit 8) add battery/PV power to hold the generator at the setting. With boost off, load above the setting is not limited. The 18kPV's DSP is not traced. | HMI trace |
 | HR 178 lo bit 0 | Fan1Slope | Fan 1 slope enable | Fan 1 custom-cap enable: when set, the fan task caps fan 1 at `Fan1MaxSpeed`; when clear, the cap is 100 %. 12000XP and 6000XP; the 18kPV doesn't serve HR 178. | HMI trace |
 | HR 178 lo bits 1-7 | Fan1MaxSpeed | Fan 1 max speed | Fan 1 maximum speed, integer % (`byte >> 1`). 12000XP: 10-100 % on HMI and Modbus (HMI in 5 % steps); a boot below 11 % resets to 70 %. 6000XP writes accept 20-100 %, default 70 %. Not served on the 18kPV. | HMI trace |
 | HR 178 hi bit 0 | Fan2Slope | Fan 2 slope enable | Fan 2 custom-cap enable, same as fan 1 (high byte). | HMI trace |
@@ -20,7 +20,7 @@
 | HR 179 b5 | TriptimeUnit | trip-time unit | Trip-time unit flag per the Modbus PDF only (its 0/1 text reads disable/enable); stored, on no screen. On the 18kPV ARM the bit is never tested: only the factory-default loader touches it (clears it), and trip times run in 0.01 s whatever it holds ([trace](HR025_062-grid-protection.md#18kpv-trip-time-unit-firmware-trace)). A DSP-side effect is not ruled out. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 179 b6 | ActPowerCMDEn | active-power command enable | Active-power command enable per the Modbus PDF only; stored, on no screen, effect not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 179 b7 | GridPeakShavingEn | Grid peak-shaving enable (18kPV) | 18kPV: grid peak-shaving enable (also gates writes to HR 206/232). The 12000XP and 6000XP store the bit but no screen shows it. | HMI trace |
-| HR 179 b8 | GenBoostEn | Generator boost enable | Generator boost enable: lets PV and battery supplement the generator. 12000XP and 6000XP (bit 8); the 18kPV stores it but no LCD field shows it. The boost behaviour itself is not traced. | HMI trace |
+| HR 179 b8 | GenBoostEn | Generator boost enable | Generator boost enable: lets PV and battery supplement the generator. 12000XP and 6000XP (bit 8); the 18kPV stores it but no LCD field shows it. On the 12000XP and 6000XP, the DSP then adds inverter power whenever the generator would exceed HR 177. | HMI trace |
 | HR 179 b9 | ACChgOperatingMode | AC-charge control by (0 SOC, 1 battery voltage) (18kPV) | 18kPV: AC-charge threshold type, 0 = SOC, 1 = battery voltage. The 12000XP and 6000XP store the bit but no screen shows it. | HMI trace |
 | HR 179 b10 | DischgOperatingMode | Discharge control by (0 SOC, 1 battery voltage) (18kPV) | 18kPV: discharge control type, 0 = SOC, 1 = battery voltage. The 12000XP and 6000XP store the bit but no screen shows it (the 12000XP uses HR 120 bits 4-5). | HMI trace |
 | HR 179 b11 | ACCoupleEn | AC couple enable | AC-couple enable for a grid-tie inverter on the GEN/smart-load port; on the 12000XP it turns on the AC-couple controller (IR 77 b2, IR 153). Can't be set together with b13 (write refused, exception 3). | HMI trace |
@@ -48,8 +48,10 @@ bits 7-15 are ours, from the HMI and LCD labels.
 - **HR 177's unit depends on the model:** 1 W on the 12000XP and 6000XP, 0.1 kW on the 18kPV, like HR 66/74/82
   and HR 103 ([Q17](../../31-factory-quirks.md)).
 - **Only the 18kPV ARM checks generator power against HR 177** ([18kPV](#generator-over-limit-warning-18kpv)). The 12000XP
-  and 6000XP ARMs only store it and pass it on ([evidence](#no-generator-over-limit-check-on-the-xps)). What any of the
-  three DSPs does with the limit is not traced.
+  and 6000XP ARMs only store it and pass it on ([evidence](#no-generator-over-limit-check-on-the-xps)).
+- **On the 12000XP and 6000XP the DSP applies HR 177** ([trace](#what-the-xp-dsps-do-with-hr-177)): it always caps AC charging
+  from the generator, and caps the generator's total power only with Generator Boost (HR 179 bit 8) on. The 18kPV's DSP is
+  not traced.
 - **HR 176 is in 0.1 kW, not the Modbus PDF's W**, on the 12000XP and 6000XP. No scale is traced on the 18kPV.
 - **HR 179 bits 11 and 13 exclude each other.** The 12000XP and 6000XP refuse a word with both set.
 - **HR 179 bit 14 is a disable flag:** a switch labelled "RSD Enable" must invert it.
@@ -510,12 +512,48 @@ parallel-sync copy and of IR 27's RAM, and watches IR 60-63. Emulated, on both m
 - **What reads HR 177 in those runs:** only the parallel-settings sync (12000XP `sub_080243c0` @`0x0802464c`/`0x0802468c`,
   copy at `0x2000d35a`; 6000XP `sub_0801e7a0` @`0x0801ea28`/`0x0801ea68`, copy at `0x20006da6`). Static search adds the
   screen, the sanitizer and the Modbus getter and writer. None of them looks at power.
-- **Any limiting is therefore the DSP's.** Both send HR 177 in config block 3 @`0x19`. The 12000XP manual (p.57) says the
-  inverter holds the generator to 90 % of its capability; that is not traced.
+- **The limiting is the DSP's** ([next section](#what-the-xp-dsps-do-with-hr-177)). Both send HR 177 in config block 3 @`0x19`.
 - **Warnings the DSP could still raise:** warning bits 10-31 are relayed from its frames on the 12000XP. Bit 10 is unnamed on
   the XPs: the 12000XP HMI has the placeholder `WarnCode10`, and both manuals skip code 10. The nearest named one is W028,
   inverter / EPS overload, which is about the output, not the generator.
-- **Not covered:** the DSP images, other inverter states, and real hardware.
+- **Not covered:** other inverter states, and real hardware.
+
+### What the XP DSPs do with HR 177
+
+Images `CEAA-xx09_vE_260113` (12000XP) and `CCAA-xxxx12_dsp_251010_3` (6000XP), decompiled in Ghidra
+([setup](../../56-6000xp-dsp-ingest-vs-12000xp.md#ghidra-setup-used)). The two do the same thing. The DSP's own functions were
+then run in Ghidra's C28x emulator, from the ARM's block 3 to the resulting power (`tools/ghidra/EmuGenLimit.java`).
+
+| step | 12000XP | 6000XP |
+|---|---|---|
+| block 3 parser; HR 177 stored (DSP default 7370) | `FUN_00092f59` → `0xae1d` | `FUN_003ee572` → `0x9b13` |
+| per-unit copy: ÷ the parallel unit count | `FUN_00096e38` → `0xb30b` | `FUN_003f1e9e` → `0x9c53` |
+| 1. AC-charge power cap | `FUN_0009a32e` | `FUN_003f228b` |
+| 2. inverter output controller | `FUN_000980a1` | `FUN_003f237c` |
+| 3. battery power command | `FUN_0009740a` | `FUN_003f278d` |
+| "generator is the AC source" bit | `0xadc1` bit 3 | `0x9ac4` bit 8 |
+| Generator Boost, HR 179 bit 8 (block 0 @`0x1b` bit 7) | `0xae04` bit 15 | `0x9b05` bit 15 |
+
+Those three are the only readers of the per-unit copy. The stored value's other readers are the parser's change check, the
+parallel sync and the telemetry echo. None of them raises a warning or fault.
+
+1. **AC charging, always on.** With a generator as the source, charge power ≤ **95 % of HR 177 − load** (`HR 177 × 19 / 2` in
+   0.1 W), and at most 15 kW on the 12000XP or 7 kW on the 6000XP before the load is taken off. At or above 95 % load,
+   charging stops. Emulated at HR 177 = 5000: 4750 W with no load, 2750 W at 2000 W, 0 W at 6000 W.
+2. **Total generator power, only with Generator Boost on.** The controller adds inverter power (battery or PV) until the
+   generator is back at HR 177 (100 %, plus the HR 119 CT offset). Emulated with a 6000 W load and HR 177 = 3000:
+   generator 3000 W and inverter 3000 W with boost on; **generator 6000 W and inverter 0 W with boost off**.
+   It also needs a battery voltage of 40-60 V to have been seen (`0xb2c0` / `0x9c07` bit 0) and status bit 5 of
+   `0xadd2` / `0x9ad2`, which looks like the end of a start-up ramp; with either clear the generator carries everything.
+   One more status bit (`0xadd3` / `0x9ad3` bit 8, not named) turns it off when set. It runs in states `0x04` and `0x10`.
+3. **Battery command.** `FUN_0009740a` / `FUN_003f278d` compute the matching battery power from the same balance, in state
+   `0x10` (static only).
+
+- **The manuals say 90 %** (12000XP p.57, 6000XP v1.6.3 "Max. Generator Input Power"); the code uses 95 % for charging and 100 %
+  for boost.
+- **Limits of this trace:** the emulation holds the other limits (battery current, ratings) open and models the AC side as
+  "generator = load − inverter output". It shows the control targets, not dynamics or a real unit's accuracy. Other DSP
+  versions, including `CCAA-xxxx15`, were not checked.
 
 ### Boot values (12000XP)
 
