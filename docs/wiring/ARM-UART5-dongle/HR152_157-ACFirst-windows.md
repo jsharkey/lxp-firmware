@@ -6,7 +6,7 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 152 lo | ACFirstStartHour | AC First P1 start hour | Start hour (0-23) of AC-First window P1, the low byte of HR 152. Inside a window (start inclusive, end exclusive, wrapping past midnight) the grid takes the loads; on the 12000XP the ARM's window verdict is IR 126 bit 8. What the power stages then do is not traced here. Served on the 12000XP and 6000XP; not on the 18kPV (reads 0). | HMI trace |
+| HR 152 lo | ACFirstStartHour | AC First P1 start hour | Start hour (0-23) of AC-First window P1, the low byte of HR 152. Inside a window (start inclusive, end exclusive, wrapping past midnight) the grid takes the loads; on the 12000XP and 6000XP the ARM's window verdict is IR 126 bit 8. What the power stages then do is not traced here. Served on the 12000XP and 6000XP; not on the 18kPV (reads 0). | HMI trace |
 | HR 152 hi | ACFirstStartMinute | AC First P1 start minute | Start minute (0-59) of window P1, the high byte of HR 152. Otherwise as HR 152 lo. | HMI trace |
 | HR 153 lo | ACFirstEndHour | AC First P1 end hour | End hour (0-23) of window P1, low byte of HR 153. Otherwise as HR 152 lo. | HMI trace |
 | HR 153 hi | ACFirstEndMinute | AC First P1 end minute | End minute (0-59) of window P1, high byte of HR 153. Otherwise as HR 152 lo. | HMI trace |
@@ -31,6 +31,8 @@
 
 - **HR 75 or HR 201 hands the PV from the battery to the loads**, with hybrid mode on ([trace](HR064_089-charge-discharge-schedule.md#what-hr-75-and-hr-201-stop-on-the-xps)).
 - **Inside a window the grid takes the loads.** The start is included, the end isn't, and a window can wrap past midnight.
+  Equal start and end means no window. A window that leaves out one minute (00:00-23:59, or an end one minute before the start) is active
+  all day, that minute included ([Q36](../../31-factory-quirks.md)).
 - **Not served on the 18kPV,** where a write to HR 152 or 155 is still acknowledged and then dropped.
 - **They set when AC First applies, not the output priority.** The Modbus PDF's priority mode is
   [HR 145](HR145-OutputPrioConfig.md) (value 2).
@@ -158,6 +160,9 @@
 
 **Writes** (`tools/write6k.py`, the other byte of the word at its boot value): hour 0-23, minute 0-59.
 
+**Evaluated on the ARM against the clock,** as on the 12000XP: `sub_0801aba8` is the same code, and its verdict is IR 126 bit 8
+([trace](IR121_126-generator.md#ac-first-window-active-ir-126-bit-8)).
+
 ### Why these ratings (6000XP)
 
 | field | basis |
@@ -201,7 +206,7 @@ The Monitor Center is silent on: HR 152 lo ACFirstStartHour, HR 152 hi ACFirstSt
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
-- **Evaluated vs RTC (HR 152-157):** [`test_timewindow.py`](../../../tests/test_timewindow.py) / [`timewindow_contract.py`](../../../tests/timewindow_contract.py) `acfirst` (all three slots, midnight wrap, start-incl/end-excl edges).
+- **Evaluated vs RTC (HR 152-157):** [`test_timewindow.py`](../../../tests/test_timewindow.py) / [`timewindow_contract.py`](../../../tests/timewindow_contract.py) `acfirst` (all three slots, midnight wrap, start-incl/end-excl edges), on the 12000XP and both 6000XP images.
 - **DSP push (HR 152-157 → config block 5):** [`test_dsp_push.py`](../../../tests/test_dsp_push.py) / [`dsppush_contract.py`](../../../tests/dsppush_contract.py) `DSP_PUSH`.
 - **End-to-end over the wire (HR 152/153 → IR 126 bit 8):** [`test_arm_sim.py`](../../../tests/test_arm_sim.py) `test_modbus_acfirst_window_tracks_rtc`.
 - **Pure predicate:** [`test_acfirst.c`](../../../tests/test_acfirst.c).

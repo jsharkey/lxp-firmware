@@ -214,7 +214,7 @@ class OursBackend:
 # and sets an "active now" flag -- no boot. Addresses were recovered by finding
 # the `now = 60*hour + minute` sites in the image and the window offset each loops
 # over (see docs/35). Variants cover the 05-series (ceaa05) and 07-series
-# (ceaa07) images; `profile="auto"` probes which one the given image matches.
+# (ceaa07) 12000XP images and the 6000XP's (ccaa12, ccaa15); `profile="auto"` probes which one the given image matches.
 EVALUATORS = {
     # AC-First load windows (HR 152-157), surfaced as IR 126 bit 8.
     "acfirst": [
@@ -226,6 +226,14 @@ EVALUATORS = {
              eval_entry=0x080352D0, settings=0x2000C85C, win_off=0x64,
              rtc=0x2000D850, win_timer=None, enable=None,
              result=("statusbit", 0x2000D890, 24)),
+        dict(variant="ccaa12",                        # 6000XP ccaa-xx12xx -- verified
+             eval_entry=0x0801ABA8, settings=0x200063AC, win_off=0x64,
+             rtc=0x20007168, win_timer=None, enable=None,
+             result=("statusbit", 0x200071A8, 24)),
+        dict(variant="ccaa15",                        # 6000XP ccaa-xx15xx -- verified
+             eval_entry=0x0801B040, settings=0x200098F8, win_off=0x64,
+             rtc=0x2000A7B8, win_timer=None, enable=None,
+             result=("statusbit", 0x2000A7F8, 24)),
     ],
     # AC-charge windows (HR 68-73), gated by ACChargeType (stSysEnable, config
     # +0x33 bits 1-3); evaluator sub_08034590 writes a per-window mask at dbb7.

@@ -11,11 +11,11 @@ Ratings rest on each model's own Manual PDF (and its LuxPower twin's manual
 where the EG4 manual is silent) and HMI/LCD; the Modbus PDF only lifts a high
 to a very high.
 
-506 fields. 12000XP: 201 traced (an HMI attribute backed by a
+507 fields. 12000XP: 201 traced (an HMI attribute backed by a
 firmware trace and rated high or very high).
-18kPV: 501 assessed, 228 traced (an LCD field backed by a
+18kPV: 502 assessed, 228 traced (an LCD field backed by a
 firmware trace through the DWIN VP shadow; see provenance.md).
-6000XP: 506 assessed, 108 traced (a segment-LCD field or setting whose
+6000XP: 507 assessed, 108 traced (a segment-LCD field or setting whose
 digits follow the seeded register RAM in tools/seg6k.py; see provenance.md).
 Main overview (home) page: 26 fields on the 12000XP, 43 on the 18kPV,
 38 on the 6000XP (the `12000XP home` / `18kPV home` / `6000XP home` columns;
@@ -148,8 +148,9 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | IR 122 | GenFreq | Generator frequency | Hz | 0.01 | 2 (HMI shows 1); 18kPV: 2; 6000XP: 2 (LCD shows 1) | yes | very high | yes | very high | yes | very high | HMI trace | yes (area 6, generator Hz (generator branch)) | no | yes (area 8 (grid/generator), page 6; LCD traced) | — | — | — | [IR121_126-generator](IR121_126-generator.md) |
 | IR 123 | GenPower | (Modbus PDF: generator power) — uptime seconds counter on 12000XP | s; 18kPV: W; 6000XP: — | 1; 6000XP: — | 0; 6000XP: — | no | conflict | no | high (user override) | no | low | firmware trace | no | yes (grid-block W, VP `503A`, while the AC input is a generator; `Pgen` W, VP `5056`, while AC couple is enabled) | no | — | — | — | [IR121_126-generator](IR121_126-generator.md) |
 | IR 124 | Egen_day | (Modbus PDF: daily generator energy) — two status bytes on 12000XP | —; 18kPV: kWh | —; 18kPV: 0.1 | —; 18kPV: 1 | no | conflict | no | high | no | low | firmware trace | no | no | no | — | — | — | [IR121_126-generator](IR121_126-generator.md) |
-| IR 125 | Egen_all L | (Modbus PDF: total generator energy low) — ARM health word `d890` bits 0-15 | bitfield; 18kPV: kWh; 6000XP: — | —; 18kPV: 0.1 | —; 18kPV: 1 | no | conflict | no | high | no | low | firmware trace | no | no | no | — | — | — | [IR121_126-generator](IR121_126-generator.md) |
-| IR 126 | Egen_all H | (Modbus PDF: total generator energy high) — `d890` bits 16-31; bit 8 = AC-First window active | bitfield; 18kPV: kWh; 6000XP: — | —; 18kPV: 0.1 | —; 18kPV: 1 | no | conflict | no | high | no | low | firmware trace | no | no | no | — | — | — | [IR121_126-generator](IR121_126-generator.md) |
+| IR 125 | Egen_all L | (Modbus PDF: total generator energy low) — ARM health word `d890` bits 0-15 | bitfield; 18kPV: kWh | —; 18kPV: 0.1 | —; 18kPV: 1 | no | conflict | no | high | no | conflict | firmware trace | no | no | no | — | — | — | [IR121_126-generator](IR121_126-generator.md) |
+| IR 126 | Egen_all H | (Modbus PDF: total generator energy high) — `d890` bits 16-31; bit 8 = AC-First window active | bitfield; 18kPV: kWh | —; 18kPV: 0.1 | —; 18kPV: 1 | no | conflict | no | high | no | conflict | firmware trace | no | no | no | — | — | — | [IR121_126-generator](IR121_126-generator.md) |
+| IR 126 b8 | ACFirstActive | AC First window active | — | — | — | no | high (user override) | no | n/a (not served) | no | high (user override) | firmware trace | no | no | no | — | — | — | [IR121_126-generator](IR121_126-generator.md) |
 | IR 127 | EPSVoltL1N | EPS L1-N voltage | V | 0.1 | 1 | yes | very high | yes | very high | yes | very high | HMI trace | no | no | yes (area 5 (UPS), page 1; LCD traced) | — | — | — | [IR127_138-EPS-split-phase](IR127_138-EPS-split-phase.md) |
 | IR 128 | EPSVoltL2N | EPS L2-N voltage | V | 0.1 | 1 | yes | very high | yes | very high | yes | very high | HMI trace | no | no | yes (area 5 (UPS), page 4; LCD traced) | — | — | — | [IR127_138-EPS-split-phase](IR127_138-EPS-split-phase.md) |
 | IR 129 | Peps_L1N | EPS L1-N active power | W | 1 | 0 | yes | very high | yes | very high | yes | very high | HMI trace | no | no | yes (area 5 (UPS), page 3; LCD traced) | — | — | — | [IR127_138-EPS-split-phase](IR127_138-EPS-split-phase.md) |
