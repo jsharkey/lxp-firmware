@@ -17,6 +17,8 @@
   acknowledges them and stores nothing.
 - **HR 10 low (the DSP version) should be shown as two hex digits**, as every panel does (`0x34` → `34`).
 - **HR 9 high is a constant of each image:** `0x07` on `ceaa-07xx`, `0x1B` on `FAAB-1Bxx`, `0x12` on `ccaa-xx12xx`.
+- **HR 9 high decides how to read HR 176:** its unit changed from W to 0.1 kW at `0x07` (12000XP) and `0x12` (6000XP)
+  ([table](HR176_180-power-caps-fans-FunctionEn2.md#hr-176-and-177-by-firmware-version)). Older images serve `0x03`-`0x06` (12000XP) and `0x0D`, `0x10` (6000XP) here.
 - **HR 9 low is always 0 on the 12000XP.** The 18kPV and 6000XP serve it from RAM.
 - **HR 10 high reads 1 on every model**, and its meaning isn't traced.
 

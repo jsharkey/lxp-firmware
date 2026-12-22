@@ -144,7 +144,7 @@ HR 214 = 480). The rule here wins; those files point back to this one.
 |---|---|---|---|
 | 12000XP, 6000XP | HR 144 FloatChargeVolt | refused unless HR 0 bits 8-9 = 1 (lead-acid); then 480 .. min(HR 99, 580) | HR 0, HR 99 |
 | 12000XP, 6000XP | HR 113 SetComposedPhase (tranche 3) | HR 112 = 3: 1-3; HR 112 = 1: 1 only; otherwise refused | HR 112 |
-| 12000XP, 6000XP | HR 176, HR 177 | capped by a model-derived runtime limit (`0x2000d0f0` / `0x2000d0f2` on the 12000XP); a parallel HR 112 overwrites both (9990 / 65534) | HR 0, HR 112 |
+| 12000XP, 6000XP | HR 176, HR 177 | capped by a model-derived runtime limit (`0x2000d0f0` / `0x2000d0f2` on the 12000XP); a parallel HR 112 overwrites both (9990 / 65534). ⚠️ These are `ceaa-07xx` / `ccaa-xx12xx` values: HR 176 is whole W on older firmware ([table](HR176_180-power-caps-fans-FunctionEn2.md#hr-176-and-177-by-firmware-version)) | HR 0, HR 112 |
 | 12000XP | HR 119 | setting HR 226 bit 2 (Grid CT connection) writes HR 119 = 0 | HR 226 |
 | 18kPV | HR 207, HR 218 PeakShavingStartSOC1/2 | HR 105 + 1 .. 100; checked only when these are written | HR 105 |
 | 18kPV | HR 208, HR 219 PeakShavingStartVolt1/2 | HR 169 + 1 .. 590; checked only when these are written | HR 169 |

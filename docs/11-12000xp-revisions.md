@@ -77,7 +77,7 @@ changelog feature it implements:
 | #1 Generator Charge Time Scheduling | `Gen Charge Time:` |
 | #2 Generator Quick Start (20-min cycle) | `Gen Quick Charge Start:` |
 | #3 Generator Warm-Up & Cool-Down | `Gen Cool Time:` |
-| #4 Max AC Input Power Limiting | `Max Grid In Power:` |
+| #4 Max AC Input Power Limiting | `Max Grid In Power:` (⚠️ also changed **HR 176 from W to 0.1 kW**: [table](wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#hr-176-and-177-by-firmware-version)) |
 | #6 Quick Charge Function | `Quick Charge Start:`, `System Charge SOC Limit:`, `System Charge Volt Limit:` |
 | #7 Configurable Discharge Resume SOC (+5% / +2V) | `Recovery Threshold SOC:`, `Recovery Threshold Volt:` |
 | #9 Battery Warning Buzzer | `Buzzer On ExCfg Enable:` |

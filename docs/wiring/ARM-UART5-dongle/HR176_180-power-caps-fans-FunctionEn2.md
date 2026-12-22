@@ -2,6 +2,18 @@
 
 > **Dongle Modbus**, holding registers (func `0x03`/`0x06`). Authoritative. [Index](registers.md) · [write order and cross-register rules](write-order.md) (they win over any fixed write range here) · [method and rating scale](provenance.md) · [all fields](fields.md)
 
+> ⚠️ **HR 176's unit changed in a firmware update. Read HR 9 (high byte) before scaling or writing it.**
+>
+> | model | HR 9 high | HR 176 unit | 24 kW / 8 kW is |
+> |---|---|---|---|
+> | 12000XP | `0x03`-`0x06` | **1 W** | 24000 / 8000 |
+> | 12000XP | `0x07` | **0.1 kW** | 240 / 80 |
+> | 6000XP | `0x0D`, `0x10` | **1 W** | — / 8000 |
+> | 6000XP | `0x12`, `0x15` | **0.1 kW** | — / 80 |
+>
+> The register gives no error when the wrong scale is written low: 240 on an older 12000XP is accepted and
+> means **240 W**, not 24 kW. Other versions weren't checked. Details: [by firmware version](#hr-176-and-177-by-firmware-version).
+
 ## Fields
 
 | reg | field | name | description | metadata source |
@@ -66,8 +78,8 @@ bits 7-15 are ours, from the HMI and LCD labels.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 176 | MaxGridInputPower | kW | 0.1 | 1 | yes | high | 0-240 single, 0-9990 parallel (240) |
-| HR 177 | GenRatePower | W | 1 | 0 | yes | very high | 0-15000 single, 0-65534 parallel (15000) |
+| HR 176 | MaxGridInputPower | kW | 0.1 | 1 | yes | high | 0-240 single, 0-9990 parallel (240); **before `07xx`: whole W, 0-24000 (24000)** |
+| HR 177 | GenRatePower | W | 1 | 0 | yes | very high | 0-15000 single, 0-65534 parallel (15000); before `07xx`: 0-18000 single |
 | HR 178 lo bit 0 | Fan1Slope | — | 1 | 0 | yes | high | 0-1 |
 | HR 178 lo bits 1-7 | Fan1MaxSpeed | % | 1 | 0 | yes | high | 10-100 (70) |
 | HR 178 hi bit 0 | Fan2Slope | — | 1 | 0 | yes | high | 0-1 |
@@ -317,7 +329,7 @@ The page our LCD trace calls p19 carries the checkboxes the manual shows on its 
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 176 | MaxGridInputPower | kW | 0.1 | 1 | yes | high | 0-80 (80) |
+| HR 176 | MaxGridInputPower | kW | 0.1 | 1 | yes | high | 0-80 (80); **before `xx12xx`: whole W (9000)** |
 | HR 177 | GenRatePower | W | 1 | 0 | yes | very high | 0-7370 (7370) |
 | HR 178 lo bit 0 | Fan1Slope | — | 1 | 0 | no | medium | 0-1 (0) |
 | HR 178 lo bits 1-7 | Fan1MaxSpeed | % | 1 | 0 | yes | very high | 20-100 (70) |
