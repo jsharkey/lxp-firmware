@@ -29,6 +29,7 @@
   | P2 | HR 154 | HR 155 |
   | P3 | HR 156 | HR 157 |
 
+- **HR 75 or HR 201 hands the PV from the battery to the loads**, with hybrid mode on ([trace](HR064_089-charge-discharge-schedule.md#what-hr-75-and-hr-201-stop-on-the-xps)).
 - **Inside a window the grid takes the loads.** The start is included, the end isn't, and a window can wrap past midnight.
 - **Not served on the 18kPV,** where a write to HR 152 or 155 is still acknowledged and then dropped.
 - **They set when AC First applies, not the output priority.** The Modbus PDF's priority mode is
@@ -63,8 +64,9 @@
 - **Persisted to config flash.**
 - **Evaluated on the ARM against the clock** ([HR 12-14](HR012_014-Time.md)): `sub_080352d0` reads the RTC and walks the
   three windows. A window is active if `start ≤ now < end`, with midnight wrap.
-- **The verdict is IR 126 bit 8** ("AC-First window active now"). It stays on the ARM and isn't pushed to the DSP; the
-  window settings themselves go out in config block 5 ([Test coverage](#test-coverage)). Full trace, with the black-box
+- **The verdict is IR 126 bit 8** ("AC-First window active now"). It also goes to the DSP, in bit 4 of every config
+  frame's header byte `0x0e` ([frame header](../ARM-USART3-DSP/frame-header.md)); the window settings go out in config block 5
+  ([Test coverage](#test-coverage)). Full trace, with the black-box
   test: [`docs/25`](../../25-modbus-register-spaces.md) §3.
 - **The windows alone decide AC First.** HR 145 isn't served here (reads 0).
 
@@ -207,4 +209,5 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12, **corrected:** the window verdict was said to stay on the ARM. It is in the header of every ARM → DSP config frame.
 - 2026-12: 12000XP range raised from high to very high, once the HMI editor limits were traced.

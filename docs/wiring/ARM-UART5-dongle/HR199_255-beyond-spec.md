@@ -6,7 +6,7 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 201 | PVChgFirstStopVolt | PV-charge-first stop voltage | Battery voltage that ends PV-charge-first (charge priority), 0.1 V. 12000XP editor 40.0-59.5 V, boot 59.5 V; 18kPV writes 48.0-59.0 V; 6000XP writes 40.0-59.5 V. Its SOC partner is HR 75. What the inverter does on reaching it is not traced. | HMI trace |
+| HR 201 | PVChgFirstStopVolt | PV-charge-first stop voltage | Battery voltage that ends PV-charge-first (charge priority), 0.1 V. 12000XP editor 40.0-59.5 V, boot 59.5 V; 18kPV writes 48.0-59.0 V; 6000XP writes 40.0-59.5 V. Its SOC partner is HR 75. On the 12000XP and 6000XP it acts only inside an AC First window (HR 152-157), where PV then powers the loads instead of the battery, which needs hybrid mode ([trace](HR064_089-charge-discharge-schedule.md#what-hr-75-and-hr-201-stop-on-the-xps)); see HR 75 for the firmware that ignores it. | HMI trace |
 | HR 202 | ForcedDischgStopVolt | Forced-discharge stop voltage (18kPV) | 18kPV only: the battery voltage at which forced discharge stops, 0.1 V, writes 40.0-56.0 V. Not served on the 12000XP or 6000XP. The stop behaviour is not traced. | HMI trace |
 | HR 203 | GridRegulation | Grid regulation / safety standard (18kPV) | 18kPV only: the grid safety standard, an enum 0-31 (0 `UL1741&IEEE1547`, 1 `HECO`, 2 `USA(rule21)`, … 31 `Regulation6`). Writes are gated by HR 1 bit 3: set → only 0, 1, 2, 5, 6; clear → 3, 4, 7-31. | HMI trace |
 | HR 204 | BatCapacityMirror | battery capacity (mirror of HR 147) | Battery capacity in Ah (unit medium on the 12000XP). On the 12000XP and 6000XP it reads the same RAM as HR 147 (12000XP `Lead-acid Capacity`); on the 18kPV it is a separate store (`Lead capacity(Ah)`, writes 50-5000), HR 147 not being served there. 6000XP writes 1-65535. | HMI trace |
@@ -77,7 +77,7 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 201 | PVChgFirstStopVolt | V | 0.1 | 1 | yes | high | 400-595 (595 = 59.5 V) |
+| HR 201 | PVChgFirstStopVolt | V | 0.1 | 1 | yes | low (user override) | 400-595 (595 = 59.5 V) |
 | HR 202 | ForcedDischgStopVolt | — | — | — | no | n/a (not served) | — |
 | HR 203 | GridRegulation | — | — | — | no | n/a (not served) | — |
 | HR 204 | BatCapacityMirror | Ah | 1 | 0 | yes | high | (150) |
@@ -208,7 +208,7 @@ boot 101; see [`HR064_089`](HR064_089-charge-discharge-schedule.md).)
 
 | field | basis |
 |---|---|
-| HR 201 | **high:** HMI render + Monitor Center Overview p.23 `PV Charge Priority Stop Volt (V)`. The 12000XP manual is silent (its Application tab, p.54, shows only AC First on p2; Fig 14.20 and §16.2 have no PVChg row) |
+| HR 201 | **low by user override: never publish** ([overrides](provenance.md#user-overrides)). **Evidence alone: high:** HMI render + Monitor Center Overview p.23 `PV Charge Priority Stop Volt (V)`. The 12000XP manual is silent (its Application tab, p.54, shows only AC First on p2; Fig 14.20 and §16.2 have no PVChg row) |
 | HR 202, 203, 205-212, 218, 219, 232, other 199-252 | **n/a (not served):** constant 0 on ceaa-07xx |
 | HR 204 | **Name, high:** the same RAM as HR 147, which HMI `Lead-acid Capacity` writes and `BatCapacity` shows + 12000XP manual p.66 (§16.1 `Lead-acid Capacity`). **Unit Ah, medium,** as for HR 147: the manual gives none |
 | HR 213, 214 | **high, name, unit and default:** HMI in 0.1 V + 12000XP manual p.58 (Fig 14.25), p.71 (54 V / 48 V = boot 540/480) |
@@ -372,7 +372,7 @@ the same label counts as manual agreement even when the text skips it.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 201 | PVChgFirstStopVolt | V | 0.1 | 1 | no | high (user override) | 400-595 (595) |
+| HR 201 | PVChgFirstStopVolt | V | 0.1 | 1 | no | low (user override) | 400-595 (595) |
 | HR 202 | ForcedDischgStopVolt | — | — | — | no | n/a (not served) | — |
 | HR 203 | GridRegulation | — | — | — | no | n/a (not served) | — |
 | HR 204 | BatCapacityMirror | Ah | 1 | 0 | yes | high | 1-65535 (150) |
@@ -475,7 +475,7 @@ Only HR 204, 227 and 228 are traced on the LCD.
 
 | field | basis |
 |---|---|
-| HR 201 | **high by user override** (owner decision, 2026-12; [overrides](provenance.md#user-overrides)). **Evidence alone: low.** Monitor Center Overview p.23 `PV Charge Priority Stop Volt (V)` + firmware bounds: writes accept 40.0-59.5 V. No LCD field, 6000XP manual silent. The Modbus PDF has no row past HR 198, so the bounds have nothing to agree with, and the [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12) doesn't lift a low |
+| HR 201 | **low by user override: never publish** ([overrides](provenance.md#user-overrides)). **Evidence alone: low:** Monitor Center Overview p.23 `PV Charge Priority Stop Volt (V)` + firmware bounds: writes accept 40.0-59.5 V. No LCD field, 6000XP manual silent. The Modbus PDF has no row past HR 198, so the bounds have nothing to agree with, and the [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12) doesn't lift a low |
 | HR 202, 203, 205-212, 218, 219, 232, 246, 247, other 199-252 | **n/a (not served):** constant 0 on ccaa-xx12xx |
 | HR 204 | **high:** LCD trace (setting 03) + 6000XP manual p.40 setting 3 |
 | HR 213-216 | **high:** 6000XP manual p.50 setting 31 + Monitor Center Overview p.26, p.40 `Smart Load Start SOC (%) / Volt (V)`, `Smart Load Stop SOC (%) / Volt (V)` |
@@ -819,6 +819,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12, [user override](provenance.md#user-overrides): HR 201 on the 12000XP (high on evidence) and 6000XP is never published. It
+  replaces the earlier override that published it on the 6000XP.
 - 2026-12, [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12): HR 201, HR 227, HR 228, HR 237 on the 12000XP went from medium to high.
 - 2026-12, [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12): HR 246 lo b0, lo b1-7 on the 12000XP went from high to n/a (unused).
 - 2026-12, [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12): HR 253, HR 254 on the 12000XP went from medium to high name, medium default.

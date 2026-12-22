@@ -17,7 +17,7 @@
 | HR 21 bit 8 | FuncEn.SWSeamlesslyEn | Seamless off-grid switching enable | Seamless switch to backup output on an outage: the 18kPV LCD's `Seamless switch`. No 12000XP reader (factory default set). | HMI trace |
 | HR 21 bit 9 | FuncEn.SetToStandby | Normal/Standby (0 Standby, 1 Normal) | Run state: 0 Standby, 1 Normal (the Modbus PDF's "power on"). On the 18kPV the `Standby:` box is ticked when the bit is 0. The 12000XP boot check forces it back to 1, so Standby doesn't survive a reboot there. | HMI trace |
 | HR 21 bit 10 | FuncEn.ForcedDischgEn | Forced discharge enable | Forced discharge enable: the 18kPV LCD's `Forced discharge`. Live on the 12000XP, though the windows bits 10/11 enable (HR 74-89) aren't served there; a 6000XP write that sets it reads back clear. The 12000XP boot check clears bits 10 and 11 if both are set. | HMI trace |
-| HR 21 bit 11 | FuncEn.ForcedChgEn | Forced charge enable | PV-first ("charge first") charging enable, the 18kPV LCD's `Charge first(PV)`, despite the Modbus PDF's "force charge" name. Live on the 12000XP; see bit 10 for the both-set rule. | HMI trace |
+| HR 21 bit 11 | FuncEn.ForcedChgEn | Forced charge enable | PV-first ("charge first") charging enable, the 18kPV LCD's `Charge first(PV)`, despite the Modbus PDF's "force charge" name. The 12000XP and 6000XP pass it to their DSPs, which never act on it; their PV charge priority is AC First (HR 152-157). See bit 10 for the both-set rule. | HMI trace |
 | HR 21 bit 12 | FuncEn.ISOEn | ISO (PV insulation) detection enable | PV insulation-resistance check enable (12000XP `ISO Enable`, 6000XP `PV Isolation Protection`); default off. Live on the 12000XP (pushed to the DSP). | HMI trace |
 | HR 21 bit 13 | FuncEn.GFCIEn | GFCI enable | GFCI (ground-fault current) enable, per the Modbus PDF. Live on the 12000XP (pushed to the DSP); no panel field. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 21 bit 14 | FuncEn.DCIEn | DCI enable | DC-injection check enable, per the Modbus PDF. Stored on every model; no 12000XP reader; no panel field. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
@@ -320,7 +320,7 @@ with a single bit flipped, all nine DSP config blocks built and diffed, payload 
   `Disable` value), not by this bit.
 - Bits 0, 7 and 8 are set by the factory defaults (`0x0381`, also read back from a real unit in
   `lxp-factory/dongle-packet-dumps/12000xp-init.pcap`), yet nothing acts on them.
-- Bits 10/11 are live (pushed, and the sanitiser keeps them exclusive), but the windows they
+- Bits 10/11 reach the DSP (and the sanitiser keeps them exclusive), but [it doesn't act on them](#bits-10-and-11-do-nothing-on-the-xp-dsps), and the windows they
   enable (HR 74-89) are not served on this image. The 12000XP manual's Monitor Center working-mode
   list (p.72, Fig 16.7) offers only AC Charge, AC First and Self Consumption.
 - **Wider sweep, to the never-used rule's bar:** each bit flipped from the boot word `0x0200`, each value written on its own fresh
@@ -330,6 +330,18 @@ with a single bit flipped, all nine DSP config blocks built and diffed, payload 
 - ⚠️ **Parity note (ours, not verified here; [docs/31 Q25](../../31-factory-quirks.md)):** [`src/dsp/dsp_slots.c`](../../../src/dsp/dsp_slots.c)
   gates the AC-charge slot-active mask on bit 7. The factory doesn't read bit 7, so ours may differ
   when bit 7 is clear. This wasn't run against our image (no ARM toolchain in that session).
+
+### Bits 10 and 11 do nothing on the XP DSPs
+
+Both ARMs push bit 10 as `0x20` and bit 11 as `0x40` of block 0 `0x2c`. The DSP stores that word at `0xae05` (12000XP, `CEAA-xx09`)
+or `0x9b06` (6000XP, `CCAA-xxxx12`). Every resolved reader was listed from the decompiled images:
+
+- the control code tests only bits 0, 1 and 7 (and 8 on the 6000XP) of the word;
+- everything else handles the whole word: the parser's change check, the parallel sync, the telemetry echo and the reset.
+
+So setting bit 11 doesn't turn PV charge priority on. On both models that is [AC First](HR064_089-charge-discharge-schedule.md#what-hr-75-and-hr-201-stop-on-the-xps).
+The rating stays low rather than n/a (unused), because the [rule](provenance.md#never-used-fields-owner-decision-2026-12) counts
+the sync and echo copies as readers.
 
 ### Names and terminology
 
@@ -355,6 +367,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12: bits 10 and 11 were traced into the 12000XP and 6000XP DSPs: stored, never acted on. Ratings unchanged.
 - 2026-12, [user override](provenance.md#user-overrides): bit 15 on the 12000XP (was very high) and 6000XP (low on evidence too) is never published.
 - 2026-12, [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12): 12000XP bits 0, 2, 3, 5, 7, 8 and 14 went from
   low to n/a (unused).
