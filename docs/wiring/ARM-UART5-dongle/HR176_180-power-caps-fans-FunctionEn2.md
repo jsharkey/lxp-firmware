@@ -295,6 +295,19 @@ capacity 6-21.6 kW (PDF p.26), up to 90 A (PDF p.28).
 
 <a id="generator-boost-18kpv"></a>
 
+### PV arc-fault clear stays set (18kPV)
+
+**HR 179 bit 2 doesn't clear itself while the 18kPV runs**, unlike the 12000XP. On `FAAB-1Bxx`, the only code that touches the bit
+(`0x200089b6`, bit 2), besides the Modbus writer and serializer, is:
+
+- the boot settings loader `sub_08017d54` (`0x08017f1c`), which clears a stored 1;
+- the factory-default loader `sub_08016590`, which clears it;
+- the LCD handler `sub_08038018` (`0x0803939e`), which copies the checkbox into it.
+
+So a Modbus write of 1 reads back 1 until a restart, a factory reset, the LCD, or a write of 0. The bit reaches the DSP inside FunctionEn2
+(block 7 bytes `0x11`-`0x12`), but in `FAAB-xx1C_Para075_20240619` no code tests it, so what acts on it isn't traced. It could be the safety
+processor. Whether a bit left at 1 holds off a later arc fault is therefore unknown: write 0 after the clear.
+
 ### Generator boost (18kPV)
 
 - **ARM:** `sub_08010780` tests the bit (@`0x0801094a`, byte `0x200089b7` bit 0). Boost goes active (`0x200098dc` bit 4) when the

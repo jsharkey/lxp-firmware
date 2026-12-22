@@ -40,7 +40,7 @@
 | HR 56 | V2L | Q(V) curve undervoltage 2 | Q(V) curve under-voltage point 2, 0.1 V. Writes 0-2299, default 1920. 18kPV only; the 12000XP and 6000XP serve constant 0. How the 18kPV uses it is not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 57 | V1H | Q(V) curve overvoltage 1 | Q(V) curve over-voltage point 1, 0.1 V. Writes 0-3200, default 2520. 18kPV only; the 12000XP and 6000XP serve constant 0. How the 18kPV uses it is not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 58 | V2H | Q(V) curve overvoltage 2 | Q(V) curve over-voltage point 2, 0.1 V. Writes 2301-3200, default 2600. 18kPV only; the 12000XP and 6000XP serve constant 0. How the 18kPV uses it is not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 59 | ReactivePowerCMDType | reactive-power command mode | Selects how reactive power is commanded: 0 unity PF, 1 fixed PF, 2 default PF curve, 3 custom PF curve, 4/5 capacitive/inductive reactive %, 6 Q(V) curve, 7 Q(V) dynamic (Modbus PDF meanings; no screen renders them). The 12000XP and 6000XP accept 0-6 (the 12000XP resets a stored 7 to 0); the 18kPV accepts 0-7. Default 0. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 59 | ReactivePowerCMDType | reactive-power command mode | Selects how reactive power is commanded: 0 unity PF, 1 fixed PF, 2 default PF curve, 3 custom PF curve, 4/5 capacitive/inductive reactive %, 6 Q(V) curve, 7 Q(V) dynamic (Modbus PDF meanings; no screen renders them). The 18kPV DSP acts on all of them but 3, which it ignores ([trace](#hr-59-on-the-18kpv-what-the-dsp-does-with-each-mode)). The 12000XP and 6000XP accept 0-6 (the 12000XP resets a stored 7 to 0); the 18kPV accepts 0-7. Default 0. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 60 | ActivePowerPercentCMD | active-power limit | Cap on the inverter's active output power, in whole % of rated (0-100, default 100; a stored value above 100 loads as 100 on the 12000XP). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 61 | ReactivePowerPercentCMD | reactive-power setpoint | Reactive-power setpoint in whole % (Lux: of nameplate apparent power). Writes: 12000XP and 6000XP 0-60 (12000XP default 0), 18kPV 0-80. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 62 | PFCMD | power-factor setpoint | Power-factor setpoint at 0.001: 750-1000 one way, 1750-2000 the other (the Modbus PDF says under- / over-excited). The 12000XP and 6000XP accept both bands; the 18kPV took 750-1000 with its defaults loaded. Default 1000 (PF 1.000). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
@@ -267,7 +267,7 @@ grid standard holds different ones. The 0.06 s trip-time default is short for a 
 | HR 28 | **high:** Overview p.22, p.40 "Grid Freq Connect High(Hz)" + firmware bounds + Modbus PDF. Lux p.45 `Applicable frequency high`, default 60.1 Hz, adjustable 60.1-61.0, inside the accepted range; V0C loads 60.10 and V0B 61.00 in one profile (docs/54 §8b) |
 | HR 41 | **high:** Monitor Center: 18kPV manual v2.4.2 p.50 web setting `Grid Volt Mov Avg High(V)` + firmware bounds + Modbus PDF |
 | HR 54-58 | **medium:** firmware bounds + Modbus PDF only |
-| HR 59 | **high:** Monitor Center: 18kPV manual v2.4.2 p.49 web setting `Reactive Power Type` + firmware bounds + Modbus PDF |
+| HR 59 | **high:** Monitor Center: 18kPV manual v2.4.2 p.49 web setting `Reactive Power Type` (its screenshot shows option `0 - Unit power factor`) + firmware bounds + Modbus PDF + the [DSP trace](#hr-59-on-the-18kpv-what-the-dsp-does-with-each-mode), which confirms the meaning of every value but 3 |
 | HR 60 | **high:** Overview p.22, p.41 "Active Power Percent(%)", with an 18kPV example (100 % = 12 kW output) + firmware bounds + Modbus PDF. Lux p.50 active power limit mode `Maximum Active Power(%)`, default 100, 0-100, agrees on name, unit, range and default |
 | HR 61 | **high:** Monitor Center: 18kPV manual v2.4.2 p.49 web setting `Reactive Power Percent (%)` + firmware bounds + Modbus PDF. Lux p.48 `Constant Reactive Power`, % of nameplate apparent power, default 44, 0-60, agrees on meaning and unit; its range lies inside the firmware's 0-80 |
 | HR 62 | **high:** Monitor Center: 18kPV manual v2.4.2 p.49 web setting `PF CMD` + firmware bounds + Modbus PDF. Lux p.46 `Constant Power Factor`, default 1, 0.8-1, agrees on meaning and default (1000 = 1.000); its floor is 0.8 against the firmware's 0.750 |
@@ -471,7 +471,7 @@ Connect Low(Hz)" / "High(Hz)") and HR 60 (p.22, p.41 "Active Power Percent(%)").
 | HR 57 V1H | Modbus PDF p.17 | `V1H` | Q(V) curve overvoltage point 1, 0.1 V |
 | HR 58 V2H | Modbus PDF p.17 | `V2H` | Q(V) curve overvoltage point 2, 0.1 V |
 | HR 59 ReactivePowerCMDType | Modbus PDF p.17 | `ReactivePowerCMDType` | reactive-power command type 0-7: unity PF, fixed PF, default PF curve (US: Q(P)), custom PF curve, capacitive Q %, inductive Q %, Q(V) curve, Q(V) dynamic |
-|  | 18kPV manual v2.4.2 p.49 (Installer Settings) | `Reactive Power Type` | label only |
+|  | 18kPV manual v2.4.2 p.49 (Installer Settings) | `Reactive Power Type` | the screenshot shows one option, `0 - Unit power factor` |
 | HR 60 ActivePowerPercentCMD | Modbus PDF p.17 | `ActivePowerPercentCMD` | active-power percentage setting, %, 0-100 |
 |  | Lux LXP-LB-US 12K manual p.50 (18kPV) | `Maximum Active Power(%)` | Rule 21 active power limit mode: default 100, 0-100 |
 |  | 18kPV manual v2.4.2 p.49 (Installer Settings) | `Active Power Percent (%)` | the inverter's maximum AC output, as a percentage |
@@ -503,7 +503,7 @@ Connect Low(Hz)" / "High(Hz)") and HR 60 (p.22, p.41 "Active Power Percent(%)").
 | HR 47 GridFreqLimit2High | adds: the three levels, each with its own trip time (HR 49), the scale and the write limits |
 | HR 50 GridFreqLimit3Low | adds: the three levels, each with its own trip time (HR 52), the scale and the write limits |
 | HR 51 GridFreqLimit3High | adds: the three levels, each with its own trip time (HR 53), the scale and the write limits |
-| HR 59 ReactivePowerCMDType | adds: everything but the label (v2.4.2 gives the label only) |
+| HR 59 ReactivePowerCMDType | adds: values 1-7 (v2.4.2 gives the label and option 0) |
 | HR 60 ActivePowerPercentCMD | agrees. Adds: the range and default |
 | HR 61 ReactivePowerPercentCMD | adds: everything but the label (v2.4.2 gives the label only) |
 | HR 62 PFCMD | adds: everything but the label (v2.4.2 gives the label only) |
@@ -652,6 +652,32 @@ one test value, so the sweep proves nothing for them. The ARM defaults give no h
 - **HR 63** rides in the same dead word on the 6000XP (block 8 `0x15`) and is unused on both models ([HR063](HR063-PowerSoftStartSlope.md#never-used-on-the-12000xp-or-6000xp)).
 - **Physical cross-check (suggested):** set HR 60 to 10 % on a loaded 6000XP and a 12000XP. If the trace is right, output power isn't capped on either.
 
+### HR 59 on the 18kPV: what the DSP does with each mode
+
+**Question:** do the Modbus PDF's meanings for HR 59 hold on the 18kPV? No LCD page shows the register. **Answer:** yes, for every
+value but 3, which the DSP skips.
+
+- **ARM → DSP.** `tools/dsppush18k.py` on `FAAB-1Bxx`: HR 59 moves block 0 byte `0x10`, HR 60 `0x11`, HR 61 `0x12`, HR 62 `0x14`, and HR 1
+  bits 0-7 byte `0x8`.
+- **DSP** (decompiled as in [docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#ghidra-setup-used), image `FAAB-xx1C_Para075_20240619`; word addresses). The block-0 case of
+  `FUN_000966c1` stores the mode at `0x116ce`, HR 61 at `0x116cc`, HR 62 at `0x116cf` and HR 1 at `0x116c1`. `FUN_00089fd5` branches on the
+  mode and sets the reactive command:
+
+| HR 59 | what the DSP does | Modbus PDF |
+|---|---|---|
+| 0 | power factor 1.000, reactive command 0 | unity PF: **agrees** |
+| 1 | power factor from HR 62: 750-1000 gives one sign, 1750-1999 the other; anything else gives PF 1 | fixed PF: **agrees** |
+| 2 | reactive power follows output power: a built-in line on non-US units, a settable three-point curve (`FUN_00089f4e`) with HR 1 bit 3 set | default PF curve (US: Q(P)): **agrees** |
+| 3 | nothing: an explicit test (`0x8a27d`) skips every branch, so the last command is held | custom PF curve: **not implemented** |
+| 4 | a constant HR 61 % of rated, same sign as HR 62 1750-1999; 0 or above 80 gives none | capacitive %: **agrees** |
+| 5 | the same with the other sign, as HR 62 750-1000 | inductive %: **agrees** |
+| 6 | reactive power from the grid voltage against four voltage points (`FUN_00089c11`) | Q(V) curve: **agrees** |
+| 7 | the same around a moving average of the grid voltage (`FUN_00089da4`); returns 0 unless HR 1 bit 3 is set | QV_Dynamic: **agrees** |
+
+- **Not settled:** which sign leaves the inverter as leading or lagging. High grid voltage in mode 6 gives the same internal sign as mode 4,
+  so the PDF's "capacitive" and "inductive" may be named from the grid's side. A power-quality meter on a real unit would tell.
+- Static reading only; no real unit was tested in these modes.
+
 ### Names and terminology
 
 - Modbus PDF wording swaps "level" and "class" for the same protection tier (p.16-17). Both mean stage 1/2/3.
@@ -681,6 +707,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   61 and 62 from medium; the trip times from low. For the 19 trip cells in DSP blocks 8 and 10, and then HR 59-62, the owner extended the rule to accept
   receive-side proof.
 - 2026-12, [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12): 18kPV HR 25-28, 41 and 59-62 from medium to high.
+- 2026-12: the 18kPV's HR 59 values were first taken from the Modbus PDF alone; the DSP trace now backs all but 3.
 - The file first said the DSP enforces these limits from the config snapshot ([`docs/08`](../../08-arm-dsp-config-protocol.md),
   [`docs/10`](../../10-dsp-config-field-map.md)), with the offsets still open. On the 12000XP and 6000XP the DSP never acts on them.
 - HR 41 and 54-58 were first listed as live on the 12000XP; the trace found no RAM behind them.
