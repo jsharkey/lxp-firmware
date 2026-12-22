@@ -16,6 +16,9 @@ writes only stdout.
                                            # DSP's sign for the Smart Load port power
   python3 tools/parity6k.py can [N]        # BMS CAN frames -> each image's CAN1 RX path
   python3 tools/parity6k.py can [N] --limits  # ... + the charge/discharge-current ramp (IR 81/82)
+  python3 tools/parity6k.py can [N] --limits --brand B --seed S  # ... with lithium brand B
+                                           # (HR 0 b10-14); S offsets the run seeds, so
+                                           # slices can run side by side
   python3 tools/parity6k.py legs PCAP...   # rule B: line vs per-leg sums in a real capture
 
 How each run works:
@@ -58,19 +61,23 @@ How each run works:
     side: the 6000XP DSP subtracts this quantity where the 12000XP DSP adds it
     (output and grid power, docs/56 §5), so the same physical flow reaches the
     wire with opposite signs. Static DSP evidence, not a capture.
-  * can --limits: as can, but 0x351 carries realistic limits (charge V 48.0-60.0 V,
-    charge/discharge current 0-200.0 A, discharge V 40.0-48.0 V) and, after the
+  * can --limits: as can, but the frames carry realistic values: 0x351 charge V
+    48.0-60.0 V, charge/discharge current 0-200.0 A, discharge V 40.0-48.0 V;
+    0x355 SOC and SOH 0-100 % (SOC at 90 or more in half the runs). After the
     frames, each image's own code runs the steps the plain run leaves out, which
     gate the IR 81/82 ramp (sub_08033c10 / sub_080194f4):
-      - DSP frames (tags 0-12, running mode 0x10) through the distributor, which
-        set the "tag-1 record fresh" bit (12k 0x2000da3c bit 2);
+      - DSP frames (tags 0-12, running mode 0x10) through the distributor;
       - the BMS aggregator (fn_FreedWON 0x080359dc / sub_0801b390) 200 times: its
-        BMS-online bit (12k 0x2000d7c3 bit 0) is set only after 150 passes;
+        BMS-online bit is set only after 150 passes with the link up;
       - the ramp until IR 81 and IR 82 hold still (+-2 per pass toward the
-        aggregator's targets, at most 6000 passes).
-    The ramp's starting point depends on how often the RTOS ran it during the
-    settle, which differs by image, so mid-ramp values are not compared; the
-    settled ones are.
+        limit, at most 6000 passes).
+    Three inputs that other tasks refresh on a real unit are held for these
+    calls, the same way on both images (CFG "link", "fresh", "vbat"): the BMS
+    link-alive flag (without it the 6000XP's online bit never sets), the "tag-1
+    record fresh" bit, and the battery voltage, 48.0-59.9 V, drawn per run: the
+    ramp tapers the charge limit near full. The direct calls wait for a point
+    where the RTOS is not inside an interrupt; there they would silently do
+    nothing.
   * A register passes only if it agrees on every run AND varies (non-zero or
     more than one value); agreement on constants proves nothing.
 
@@ -103,10 +110,12 @@ CFG = {
     "12k": dict(img="reference/ceaa-07xx_vE_260214.bin", fbuf=0x2000af60, ctr=0x2000da3e, dspver=3,
                 dist=0x0802677a, get=0x0801deec, energy=0x2000c95c, hrget=0x0801d48c,
                 settings=0x2000c85c, acflag=0x2000d9c8, bmsagg=0x080359dc, ramp=0x08033c10,
+                link=0x2000db3c, fresh=(0x2000da3c, 0x04), vbat=0x2000ce66,
                 fn=dict(classify=0x0801a678, power=0x08018d44, energy=0x080365b0)),
     "6k": dict(img="reference/ccaa-xx12xx_comm_250806.bin", fbuf=0x20004af0, ctr=0x20007342, dspver=8,
                dist=0x0802098a, get=0x08035088, energy=0x200064ac, hrget=0x0803468c,
                settings=0x200063ac, acflag=0x200072cc, bmsagg=0x0801b390, ramp=0x080194f4,
+               link=0x2000745d, fresh=(0x20007340, 0x02), vbat=0x20006a80,
                fn=dict(classify=0x08013674, power=0x08011dd8, energy=0x0801c158)),
 }
 MODES = (0x04, 0x10, 0x20, 0x40, 0x14, 0x0c, 0x11)       # running states (IR000-State)
@@ -309,6 +318,11 @@ def limits_frame(R):
                        R.randrange(0, 2001), R.randrange(400, 481))
 
 
+def soc_frame(R):
+    soc = R.choice((R.randrange(0, 90), R.randrange(90, 101)))
+    return struct.pack("<HHHH", soc, R.randrange(0, 101), soc * 100, 0)
+
+
 class _Paused:
     """Run direct calls inside a sim whose RTOS is running, then resume it as it was.
 
@@ -347,22 +361,41 @@ class _Paused:
         return False
 
 
-def settle_limits(k, sim, seed):
+def _callable(k, sim):
+    """False while the RTOS is inside an interrupt: call() then returns its argument."""
+    return all(sim.call(CFG[k]["get"], (r,)) & 0xFFFF != r for r in (97, 98, 113))
+
+
+def settle_limits(k, sim, bat, seed):
     """can --limits: the gating steps, then the IR 81/82 ramp until it holds still."""
-    with _Paused(sim):
-        _settle_limits(k, sim, seed)
+    for _ in range(200):
+        with _Paused(sim):
+            if _callable(k, sim):
+                _settle_limits(k, sim, seed)
+                return
+        bat.settle(insn=30_011)
+    raise RuntimeError("%s: no point to run direct calls at" % k)
 
 
 def _settle_limits(k, sim, seed):
-    c = CFG[k]
+    c, uc = CFG[k], sim.uc
     for f in frames(seed, 0x10):
-        sim.uc.mem_write(c["fbuf"], f)
-        sim.uc.mem_write(c["ctr"], b"\x54\x00")
+        uc.mem_write(c["fbuf"], f)
+        uc.mem_write(c["ctr"], b"\x54\x00")
         sim.call(c["dist"], ())
+    vbat = struct.pack("<H", random.Random(seed).randrange(4800, 5991))
+
+    def hold():
+        for a, bit in ((c["link"], 1), c["fresh"]):
+            uc.mem_write(a, bytes([uc.mem_read(a, 1)[0] | bit]))
+        uc.mem_write(c["vbat"], vbat)
+
     for _ in range(200):
+        hold()
         sim.call(c["bmsagg"], ())
     last, still = None, 0
     for _ in range(6000):
+        hold()
         sim.call(c["ramp"], ())
         cur = tuple(sim.call(c["get"], (r,)) & 0xFFFF for r in (81, 82))
         still = still + 1 if cur == last else 0
@@ -371,23 +404,27 @@ def _settle_limits(k, sim, seed):
             break
 
 
-def cmd_can(n, limits=False):
+def cmd_can(n, limits=False, brand=None, seed0=0):
     regs = REGS["can"]
     ram = {k: served_ram(k, regs) for k in CFG}
     sims = {k: boot(k, rtos=True) for k in CFG}
     runs = {r: [] for r in regs}
-    for i in range(n):
+    if brand is not None:                # HR 0: battery type 2 (lithium), this brand
+        for k, (sim, _) in sims.items():
+            sim.uc.mem_write(CFG[k]["settings"] + 0xc, bytes([2 | brand << 2]))
+    for i in range(seed0, seed0 + n):
         R = random.Random(900 + i)
         pay = [(cid, bytes(rnd_bytes(R, 8))) for cid in CAN_IDS]
         if limits:
-            pay = [(cid, limits_frame(R) if cid == 0x351 else d) for cid, d in pay]
+            real = {0x351: limits_frame(R), 0x355: soc_frame(R)}
+            pay = [(cid, real.get(cid, d)) for cid, d in pay]
         out = {}
         for k, (sim, bat) in sims.items():
             for cid, d in pay:
                 bat.send(cid, d)
-                bat.settle(insn=6_000_000)
+                bat.settle(insn=1_500_000 if limits else 6_000_000)
             if limits:
-                settle_limits(k, sim, 900 + i)
+                settle_limits(k, sim, bat, 900 + i)
             out[k] = {r: tuple(int.from_bytes(sim.uc.mem_read(a, w), "little") for a, w in ram[k][r])
                       for r in regs}
         for r in regs:
@@ -433,7 +470,14 @@ def main():
         cmd_legs(sys.argv[2:])
     elif which == "can":
         args = [a for a in sys.argv[2:] if a != "--limits"]
-        cmd_can(int(args[0]) if args else 8, limits="--limits" in sys.argv)
+        opt = {"--brand": None, "--seed": 0}
+        for o in opt:
+            if o in args:
+                i = args.index(o)
+                opt[o] = int(args[i + 1])
+                del args[i:i + 2]
+        cmd_can(int(args[0]) if args else 8, limits="--limits" in sys.argv,
+                brand=opt["--brand"], seed0=opt["--seed"])
     else:
         global DSP_SIGN
         args = [a for a in sys.argv[2:] if a != "--dsp-sign"]

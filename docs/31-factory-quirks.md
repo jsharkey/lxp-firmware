@@ -110,22 +110,18 @@ read back what it produced — see each entry's *How found*.
   the dongle reads is then **10× low** against the register's declared 0.01 A.
 - **Expected:** one consistent unit end to end — the pack's wire unit and the
   register's declared unit agree, or the inverter rescales between them.
-- **Unresolved:** we have not confirmed which label is right. The two dongle-side
-  sources (the EG4 Modbus PDF and the IR doc) agree on 0.01 A; the lone 0.1 A is
-  the RE-derived battery-map note, which could itself be mislabeled. Resolving it
-  needs a live-bus reading (a known pack current vs the register) or a deeper read
-  of the pack's current getter. Until then neither physical unit is asserted in
-  tests — the BMS tests check the integer passes through 1:1, not its scale.
-- **Our firmware:** matches the factory (1:1 forward); no rescale added pending
-  the resolution above.
+- **Resolved (2026-12): 0.1 A.** All three inverters pass the pack's 0.1 A value on unscaled, the 18kPV LCD shows that same value
+  as 0.1 A, and the PDF's 0.01 A is wrong for IR 81/82 in the same table too
+  ([IR 98 is 0.1 A](wiring/ARM-UART5-dongle/IR081_106-BMS.md#ir-98-is-01-a)). So the PDF's label is the mistake, not the
+  value. A real-unit reading under load is still missing.
+- **Our firmware:** matches the factory (1:1 forward); no rescale needed.
 - **How found:** cross-checking the Modbus PDF (IR 98 = 0.01 A) against
   `bms_can_map.h` (0x356 current = 0.1 A) while sweeping the BMS block.
-- **Status:** suspected. **Test (T11c):** no new test — this is a unit-label
+- **Status:** a documentation error in the Modbus PDF. **Test (T11c):** no new test — this is a unit-label
   question, not a value bug. The **1:1 pass-through** both images perform (IR 98 =
   raw 0x356 current) is already locked for both by
   [`test_arm_sim.py`](../tests/test_arm_sim.py)
-  `test_can_battery_telemetry_reaches_modbus`. Which physical unit is correct
-  (0.01 A vs 0.1 A) stays open pending a live-bus reading; no scale is asserted.
+  `test_can_battery_telemetry_reaches_modbus`; no scale is asserted.
 
 ## Q5 — `OptimalChg_DisChg` (HR 126-131) is defined but never evaluated
 

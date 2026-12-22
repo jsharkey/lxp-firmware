@@ -68,11 +68,9 @@ separate hard clamp. Reimplemented as the pure function
 [`inv_bms_charge_volt_ref()`](../../src/bms/bms_limits.c)
 ([`include/inv/bms_limits.h`](../../include/inv/bms_limits.h)), wired in `on_can_frame`.
 
-The pack's other `0x351` fields (max charge/discharge current → IR 81/82,
-discharge-voltage limit → IR 84) are **not published** on this image: they stay `0`
-under the same sweep even with the RTOS running (T02 done) and all `0x351` fields
-fed over 30M instructions, while the aggregate consumer clearly runs (IR 83 moves).
-So it is a genuine map gap on this image, not an RTOS-task-gating artifact — see
+The pack's other `0x351` fields are published too: max charge/discharge current as IR 81/82, through a slow
+ramp that needs the BMS link up and fresh DSP data, and the discharge-voltage limit as IR 84, with some battery
+protocols only. A plain harness run meets neither condition, so they read 0 there; see
 [`IR081_106-BMS`](ARM-UART5-dongle/IR081_106-BMS.md#working-charge-voltage-derivation-t11a).
 
 ## Inverter → battery TX (T11b)

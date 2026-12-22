@@ -155,7 +155,7 @@ captures). The kind-1 rows are from §2 (`tools/tag49_map.py`). **Same** means e
 varying across runs. **Not exercised** means constant on both (usually 0), which is never lifted.
 **Differs** means at least one run disagreed, so the register is not fed the same way.
 
-### Lifted (59 rows: 52, then IR 65/66 after §5, then IR 26, 36, 56/57 in §4.1, then IR 27, 212 in §4.3)
+### Lifted (62 rows: 52, then IR 65/66 after §5, then IR 26, 36, 56/57 in §4.1, then IR 27, 212 in §4.3, then IR 81, 82, 84 in §4.2)
 
 | kind | registers | 6000XP rating now |
 |---|---|---|
@@ -171,6 +171,8 @@ varying across runs. **Not exercised** means constant on both (usually 0), which
 | 2, BMS CAN (12 runs) | IR 5 high byte (SOH), 83, 101-104, 106 | very high |
 | 2 | IR 99, 100 | high |
 | 2 | IR 87, 96 | medium |
+| 2, with `can --limits` (24 runs, IR 84 12; added later, §4.2) | IR 81, 84 | very high |
+| 2, the same runs | IR 82 | high (the 12000XP's) |
 | 4, DSP field swapped on both sides (§5; added later) | IR 65, 66 | very high (were medium) |
 | 3, power calculation + energy integrator with `--settings export` (70 runs each; added later, §4.1) | IR 26 (was high, LCD traced), 36, 56/57 | very high |
 | 3, power calculation with each DSP's own version byte (70 runs, also with `--settings export`; added later, §4.3) | IR 27 (was high, LCD traced) | very high |
@@ -190,12 +192,12 @@ is −1 to +11 (≤ 0.46%). Their legs are LCD-traced on the 6000XP (`Grid1/Grid
 | IR 7, 8 (PV power), IR 28/29 | differ / not exercised | 6000XP PV comes over USART1 (§2) |
 | IR 170 (load) | same, 70/70, non-zero in 27 (§4.3) | the 12000XP's rating is low (owner override), so rule A has nothing to carry over |
 | IR 37/58 (energy to user), sub-accumulator `+0xb6` | same, 70/70 (§4.3) | already very high on the 6000XP (LCD traced); the parity result is extra evidence, no change |
-| IR 95 (battery status) | differs, 11/12 | 12k `17`, 6k `16` once |
+| IR 95 (battery status) | differs, 11/12 | 12k `17`, 6k `16` once. It agreed in 12/12 with `can --limits --brand 1`, where it varied in only 2; the plain-run mismatch stands |
 | IR 77 bits 1, 2, 4 | not exercised | only bit 0 changed in 300 runs |
 | IR 19, 232 | not exercised | always 0 on both: PF and smart load need inputs or settings these runs don't set (IR 26, 36/56 are now lifted with `--settings export`, §4.1) |
 | IR 153, 233/234 (AC couple) | differs, 0/70 with `--settings accouple`; same, 70/70 with `--dsp-sign` | the two ARMs take opposite signs of the same frame field (tag 3 `+0x2b`), §4.1, and the two DSPs send it with opposite signs (§5). No rule A kind covers that; raised instead to high (provisional) by owner override, as on the 12000XP |
-| IR 81, 82 | differs with `can --limits` (6/12, 7/12) | now exercised on both, see §4.2; cause of the mismatches not isolated |
-| IR 84-86, 88, 89 | not exercised | constant on both, also with `--limits`. IR 84 doesn't follow the `0x351` discharge-voltage field on either image (12000XP: from BMS-record `0x2000c534`, feed not traced). IR 88/89 are served from a separate copy (12k `0x2000d712/d714`, 6k `0x2000704a/4c`) that the harness never refreshes |
+| IR 98 | same, 12/12 with `can --limits --brand 1` | the 12000XP's own evidence is medium, so rule A gives medium; high on both by owner override |
+| IR 85, 86, 88, 89 | not exercised | constant on both in the plain runs. IR 88/89 are served from a separate copy (12k `0x2000d712/d714`, 6k `0x2000704a/4c`) that the harness never refreshes |
 | IR 13 / 121 by rule B | no data | the real unit has no generator; rule A still lifts both |
 | IR 582 | differs | 12k tag 5 word, 6k a byte from elsewhere |
 | IR 140-152 (AFCI), IR 71, IR 5000+ | not tested | the AFCI and per-pack paths aren't driven by these harnesses |
@@ -232,18 +234,32 @@ see [§5, tag 3 `+0x2b`](#tag-3-0x2b-the-two-dsps-use-opposite-signs-2026-12); s
 In the plain `can` runs IR 81/82 read 0 on both images. They're served from a ramped copy (12k
 `0x2000d7bc/be`, written only by `sub_08033c10`; 6k `sub_080194f4`) that moves ±2 per pass toward
 the targets the BMS aggregator copies from `0x351` (12k `0x2000d7b8/ba`). In lithium mode the ramp
-runs only if the DSP's tag-1 record is fresh (12k `0x2000da3c` bit 2) and the aggregator has set its
-BMS-online bit (12k `0x2000d7c3` bit 0, set after **150 aggregator passes**). The plain harness
-gives neither. `can --limits` sends realistic `0x351` values, then (with the RTOS context saved and
-put back) pushes DSP frames through the distributor, runs the aggregator 200 times and runs the ramp
-until IR 81/82 hold still.
+runs only if the DSP's tag-1 record is fresh (12k `0x2000da3c` bit 2, 6k `0x20007340` bit 1) and the
+aggregator has set its BMS-online bit (12k `0x2000d7c3`, 6k `0x200070e3`, bit 0), which takes **150
+aggregator passes with the BMS link-alive flag set** (12k `0x2000db3c`, 6k `0x2000745d`, bit 0).
+`can --limits` sends realistic `0x351` and `0x355` values, runs DSP frames through the distributor
+and the aggregator 200 times, then the ramp until IR 81/82 hold still.
 
-Result over 12 runs: IR 81 agrees in 6, IR 82 in 7; both vary. The 12000XP ramps IR 82 to its target
-(301 in run 0), but holds IR 81 at 87 against a target of 872, so some cap or gate applies that we
-haven't identified. In the same run the 6000XP's aggregator never set its online bit, so its ramp
-didn't run. The 6000XP's own current ratings may also cap these values differently, which would be
-a real difference; that isn't checked. **Not lifted.** The other `can` registers give the same
-verdicts with `--limits` as without (IR 95 differs again, 10/12).
+| run | IR 81 | IR 82 | IR 83 | IR 84 | IR 98 |
+|---|---|---|---|---|---|
+| `--limits --brand 1` (12 runs) | same 12/12 | same 12/12 | same 12/12 | 0 on both | same 12/12, non-zero in 10 |
+| `--limits --brand 7` (12 runs) | same 12/12 | same 12/12 | same 12/12 | same 12/12 | 0 on both |
+
+Every value marked same varied, across random limits, SOC, SOH and battery voltages of 48.0-59.9 V, so the
+near-full taper was exercised too. **Lifted:** IR 81, 82, 84. (`--brand` sets the lithium brand, HR 0
+bits 10-14: brand 1 fills IR 98 and not IR 84, brand 7 the reverse.)
+
+**What is held for these runs:** the link-alive flag, the tag-1 fresh bit and the battery voltage, the same
+way on both images. Other tasks refresh them on a real unit; the harness doesn't run long enough or
+model the timers. So the runs prove the decoding, the targets and the ramp, not how each model decides
+that the link is lost.
+
+**Superseded result:** a first version (12 runs) agreed on IR 81 in only 6 and IR 82 in 7. It left the
+link-alive flag to the harness, so the 6000XP's online bit never set and its ramp didn't run, while the
+12000XP held IR 81 at 87 against a target of 872. That "cap" is the 12000XP's near-full taper at its lowest
+step (872 × 0.1). The 6000XP has the same taper with the same constants; the one difference found is that it treats
+lithium brands 30 and up like lead-acid.
+[IR081_106](wiring/ARM-UART5-dongle/IR081_106-BMS.md#how-ir-81-82-and-84-are-fed) has the formula.
 
 The power and energy runs drive the real distributor → tag parser → classifier → calculation, with a
 running mode in the frame header and random fields (mostly small). What they show is equality of the
