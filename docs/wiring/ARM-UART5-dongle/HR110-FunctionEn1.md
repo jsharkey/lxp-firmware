@@ -296,14 +296,16 @@ The Monitor Center is silent on: HR 110 bit 10, HR 110 bits 12-13 PVCTSampleRati
 
 ### Is Hybrid Mode dead? (12000XP and 6000XP)
 
-**No: the code is live, but locked out on grid-default selector 1** (HR 0 bits 0-4), the value on the one 12000XP and the two
+**No: the code is live, but refused on grid-default selector 1** (HR 0 bits 0-4), the value on the one 12000XP and the two
 6000XPs we have readings from. Images: 12000XP com `ceaa-07xx`, DSP `CEAA-xx09`; 6000XP com `ccaa-xx12xx`, DSP `CCAA-xxxx12`.
 
 | | 12000XP | 6000XP |
 |---|---|---|
-| write gate (emulated) | setting bit 10 is refused (exception 3) on selector 1 or 5 (`0x08020cbc`); accepted on 0 and 2 | refused on selector 1 only (`0x08037d84`); accepted on 0, 2 and 5 |
+| write gate (emulated) | setting bit 10 is refused (exception 3) on selector 1 or 5 (`0x08020cbc`); accepted on 0 and 2 | refused on selector 1 only (`0x08037d84`); accepted on 0, 2, 5 and 8. `xx15xx` refuses 1 and 5 (`0x0803a1be`, static) |
+| changing the selector to 1 or 5 with bit 10 on (emulated) | clears it (`0x08012fca`) | **`xx12xx` leaves it on.** `xx15xx` clears it (`0x08015240`, static) |
+| routes that skip the gate (static) | parallel sync adopts a peer's bit (`0x08024dd2`); the panel's own setter has no check (`sub_0800867c`), but its page is hidden; the settings check at boot doesn't clear a stored bit (emulated) | parallel sync (`0x0801f1e6`) |
 | panel | the Hybrid Setting page isn't in the menu on selector 1 or 5 (`sub_0800cd9c`; rendered: 3 Application pages on 1, 4 on 0) | the LCD's hybrid/export/percent views are skipped on selector 1 (`0x08009d2e`, static) |
-| defaults | selector 1 or 5 clears bit 10, HR 21 bit 15 and HR 103 (`0x08012fca`, static) | nothing on the selector. HR 19 (device type) bits 9-12 = 5 turns bit 10 and HR 21 bit 15 **on**, at 50 % (`0x08015170`, static); a 6000XP is device type 38, where that field is 0 |
+| defaults | selector 1 or 5 clears bit 10, HR 21 bit 15 and HR 103 (`0x08012fca`, static) | `xx12xx`: nothing on the selector. HR 19 (device type) bits 9-12 = 5 turns bit 10 and HR 21 bit 15 **on**, at 50 % (`0x08015170`, static); a 6000XP is device type 38, where that field is 0 |
 | ARM reader | power calculation `sub_08018d44` (`0x08019650`, `0x08019804`) | power calculation (`0x080125f4`) |
 | sent to the DSP | config block 0 `0x1c` bit 5; HR 21 bit 15 is bit 0 of the same byte | same |
 | DSP readers of bit 5 (static) | flags word `0xae04`: grid power loop, status codes, on-grid transition checks (e.g. `0x9740a`, `0x980a1`, `0x987d7`) | flags word `0x9b05`: seven functions (e.g. `0x3ef6a8`, `0x3ef7f8`, `0x3f237c`) |
@@ -333,6 +335,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12: "Is Hybrid Mode dead?" gained the selector-change test and the routes around the write gate. "Locked out on selector 1" has
+  one exception over Modbus: on 6000XP `xx12` firmware, bit 10 set on another selector stays on after changing to 1.
 - 2026-12, [user override](provenance.md#user-overrides): bit 10 on the 12000XP (was medium) and 6000XP (low on evidence too) is never published.
 - 2026-12: a first version of "Is Hybrid Mode dead?" said 6000XP selector 5 turns hybrid mode on. The field tested there is HR 19
   bits 9-12, not HR 0.

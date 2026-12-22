@@ -154,7 +154,7 @@ write lands byte-exactly there). A window is active iff **`start ≤ now < end`*
 |---|---|---|
 | `0x2000dbc2` per-window flag (bit *i* = window *i*) | `sub_080352d0` | `sub_080352d0` |
 | **bit 24 of `0x2000d890`** — "any AC-First window active" | `sub_080352d0` tail | **only** `sub_08035474` |
-| **bit 4 of `0x2000da3a`** — telemetry mirror | `sub_08035474` | **only** `sub_08018d44` |
+| **bit 4 of `0x2000da3a`** — telemetry mirror | `sub_08035474` | `sub_08018d44`, and `sub_080273b4` (whole word, to the DSP) |
 
 `sub_08018d44` is a telemetry **value computation** into a RAM status bank
 (`0x2000d9b0…`, with float scaling) — not a UART/DSP frame builder. That bank is
@@ -166,11 +166,11 @@ sub_080352d0 → 0x2000dbc2 → 0x2000d890 bit24 → 0x2000da3a bit4 → telemet
  (RTC vs HR152-157)      (aggregate)      (mirror, sub_08035474)  (sub_08018d44)  (Modbus slave)
 ```
 
-**Not pushed to the DSP.** bit 24 and its mirror each have exactly one reader
-(above); neither is a DSP-frame builder, and the DSP-bound traffic is register
-data + the streamed clock, not the ARM's derived verdict. Matches
-[`docs/08`](08-arm-dsp-config-protocol.md)/[`docs/14`](14-arm-gpio-relay-acfirst.md),
-now re-proven in ceaa-07xx from the comparison site forward.
+**Pushed to the DSP too (corrected 2026-12).** An earlier version said the verdict
+never leaves the ARM. The config-frame builder `sub_080273b4` copies the whole word
+`0x2000da3a` into header bytes `0x0d`/`0x0e` of every frame, so bit 4 (window active)
+and bit 6 (the HR 75/201 stop) reach the DSP
+([trace](wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#what-hr-75-and-hr-201-stop-on-the-xps)).
 
 **Black-box confirmation.** Over the register slave (`tests/arm_sim_modbus.py`):
 set window 0 = 06:00-08:00 (`HR 152/153`), set the clock over the wire

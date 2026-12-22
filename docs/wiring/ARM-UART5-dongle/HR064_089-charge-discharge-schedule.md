@@ -23,7 +23,7 @@
 | HR 73 lo | ACChgEndHour2 | AC charge P3 end hour | End hour of window P3, low byte of HR 73. Otherwise as HR 68 lo. | HMI trace |
 | HR 73 hi | ACChgEndMinute2 | AC charge P3 end minute | End minute of window P3, high byte of HR 73. Otherwise as HR 68 lo. | HMI trace |
 | HR 74 | ChgFirstPowerCMD | charge-priority (PV charge first) power (not served on 12000XP; 18kPV: 0.1 kW) | 18kPV only: PV charge-first (charge priority) power limit, 0.1 kW, capped at the rated power. Not served on the 12000XP or 6000XP. | HMI trace |
-| HR 75 | ChgFirstSOCLimit | PV-charge-first stop SOC (HMI `PVChg First Stop SOC`) | SOC, whole %, at which PV charge-first ends. 12000XP: shown as `PVChg First Stop SOC`, accepts 1-101 (boot 101); its voltage partner is HR 201. 6000XP: accepts 1-101, no LCD field. 18kPV: accepts 0-100. What 101 means is not traced on the 12000XP (it renders as `101%`). | HMI trace |
+| HR 75 | ChgFirstSOCLimit | PV-charge-first stop SOC (HMI `PVChg First Stop SOC`) | SOC, whole %, at which PV charge-first ends. 12000XP: shown as `PVChg First Stop SOC`, accepts 1-101 (boot 101); its voltage partner is HR 201. 6000XP: accepts 1-101, no LCD field. 18kPV: accepts 0-100. On the 12000XP and 6000XP it acts only inside an AC First window (HR 152-157): from there PV powers the loads instead of the battery, which needs hybrid mode (HR 110 bit 10); 101 never stops. With HR 0 bits 0-4 = 1 or 5 (hybrid mode locked out) the 12000XP and newer 6000XP firmware ignore it, and older 6000XP firmware wastes the PV. | HMI trace |
 | HR 76-81 | ChgFirstStart/End{Hour,Minute}{,1,2} | charge-priority windows (not served on 12000XP) | 18kPV only: the three PV charge-first windows, start/end each packed low byte hour, high byte minute. Not served on the 12000XP or 6000XP. | HMI trace |
 | HR 82 | ForcedDischgPowerCMD | forced-discharge power (not served on 12000XP; 18kPV: 0.1 kW) | 18kPV only: forced-discharge power limit, 0.1 kW, capped at the rated power. Not served on the 12000XP or 6000XP. | HMI trace |
 | HR 83 | ForcedDischgSOCLimit | forced-discharge SOC limit (not served on 12000XP) | 18kPV only: the SOC, whole %, at which forced discharge stops; writes 0-100. Not served on the 12000XP or 6000XP. | HMI trace |
@@ -50,6 +50,8 @@
   the kW scaling to HR 66 on the 12000XP or 6000XP: they take 0-100, and its unit isn't proven there.
 - **Only the 18kPV serves all 26 registers.** The 12000XP and 6000XP serve HR 64-66, 68-73 and 75; the rest read 0.
 - **HR 64-66 have no traced consumer on the 12000XP and are unused on the 6000XP.** HR 64 and 65 have none on the 18kPV either.
+- **On the 12000XP and 6000XP, PV charge priority is AC First.** HR 75 and HR 201 end it, and only inside an AC First window
+  ([trace](#what-hr-75-and-hr-201-stop-on-the-xps)). HR 21 bit 11 and HR 74, 76-81 are the 18kPV's way to set it.
 - **HR 75 = 101 is accepted on the 12000XP and 6000XP (1-101, 0 refused) but refused on the 18kPV (0-100).**
 - **On the 12000XP the AC-charge windows apply only in the time modes** of [HR 120](HR120-SysEnable.md) bits 1-3 (1, 4, 5).
 
@@ -76,7 +78,7 @@
 | HR 73 lo | ACChgEndHour2 | h | 1 | 0 | yes | very high | 0-23 |
 | HR 73 hi | ACChgEndMinute2 | min | 1 | 0 | yes | very high | 0-59 |
 | HR 74 | ChgFirstPowerCMD | — | — | — | no | n/a (not served) | — |
-| HR 75 | ChgFirstSOCLimit | % | 1 | 0 | yes | high | 1-101 (101) |
+| HR 75 | ChgFirstSOCLimit | % | 1 | 0 | yes | low (user override) | 1-101 (101) |
 | HR 76-81 | ChgFirstStart/End{Hour,Minute}{,1,2} | — | — | — | no | n/a (not served) | — |
 | HR 82 | ForcedDischgPowerCMD | — | — | — | no | n/a (not served) | — |
 | HR 83 | ForcedDischgSOCLimit | — | — | — | no | n/a (not served) | — |
@@ -99,6 +101,81 @@
 - **HR 75's low half-word is HR 201** `PVChg First Stop Volt` ([`HR199_255`](HR199_255-beyond-spec.md)). HR 75 is not the
   Charge p1 `System Charge SOC Limit`, which is HR 227 in the word at `0x2000cddc` (HR 228 is its other half).
   Seeding both words, p1 showed the `0x2000cddc` values.
+
+### What HR 75 and HR 201 stop on the XPs
+
+**AC First is the XPs' PV charge priority.** Inside a window (HR 152-157) the grid carries the loads and all PV charges the
+battery (12000XP manual p.67; 6000XP manual, status code 14). At HR 75 or HR 201 the battery stops taking PV, so that PV can power the
+loads instead. That second half needs hybrid mode (HR 110 bit 10), so **with hybrid mode off a limit can only waste PV**.
+
+| step | 12000XP (`ceaa-07xx`) | 6000XP (`ccaa-xx12xx`) |
+|---|---|---|
+| ARM evaluator | `sub_08035474` | `sub_0801ad48` |
+| window active | `0x2000da3a` bit 4 | `0x200071d4` bit 4 |
+| keep charging | `0x2000da3a` bit 6 | `0x200071d4` bit 16 |
+| sent in every config frame's [header](../ARM-USART3-DSP/frame-header.md) | `0x0e` bits 4 and 6 | `0x0e` bit 4, `0x09` bit 0 |
+| DSP battery power command | `FUN_0009740a` (`CEAA-xx09`) | `FUN_003f278d` (`CCAA-xxxx12`) |
+| DSP inverter output allowance | `FUN_000980a1` | `FUN_003f237c` |
+
+- **"Keep charging" clears** only inside a window, when the battery is at the limit: SOC ≥ HR 75, or voltage ≥ HR 201.
+  Outside a window it is always set. HR 120 picks SOC (bits 1-3 = 3 or 5, or bits 4-5 = 1) or voltage (anything else). SOC mode
+  also needs the BMS online, and voltage mode a fresh DSP record; without them it keeps charging.
+- **101 never stops:** SOC 100 doesn't reach it. This was run on both ARMs.
+
+**What the DSP does** (its own functions, run in Ghidra's C28x emulator; both models give the same numbers). Seeded with 3000 W of PV
+all going into the battery, the inverter idle and the grid carrying a 1000 W load:
+
+| hybrid mode | keep charging | battery command | inverter output allowed | so the PV |
+|---|---|---|---|---|
+| off | yes | charge 3050 W | 0 W | charges the battery |
+| off | no | charge 50 W | **0 W** | has no outlet, so it must be throttled (inferred) |
+| on | yes | charge 3050 W | 1000 W | charges the battery |
+| on | no | charge 50 W | 1000 W | powers the loads beside the grid |
+
+- **End to end:** the same numbers come out when the settings are written over Modbus to the factory ARM, and the frames it
+  then builds go through the DSP's own frame parser. SOC 80 against HR 75 = 80, AC First window open:
+
+  | HR 0 selector, HR 110 bit 10 | 12000XP `07xx`: battery / inverter | 6000XP `xx12`: battery / inverter |
+  |---|---|---|
+  | 1, bit refused | 3050 W / 0 W (limit skipped) | **50 W / 0 W** |
+  | 2, bit off | **50 W / 0 W** | **50 W / 0 W** |
+  | 0, 2 or 8, bit on | 50 W / 1000 W | 50 W / 1000 W |
+  | 5 | bit refused: 3050 W / 0 W (limit skipped) | bit accepted: 50 W / 1000 W |
+  | bit on at 2, then selector 1 | bit cleared: 3050 W / 0 W | **bit stays on:** 50 W / 1000 W |
+
+- **No other setting makes the limit useful.** Three other things can open the inverter output with hybrid mode off: HR 18 = 2,
+  HR 17 bit 0 with HR 18 = 5 (12000XP, static), and Generator Boost (HR 179 bit 8) while a generator is running. The battery command ignores the
+  limit in every one. In 4000 random mixes of settings, PV and load per model, the limit changed the battery command and the inverter
+  could output in 493 (12000XP) and 478 (6000XP), and hybrid mode was on in all of them.
+- **The allowance is a hard limit.** The DSP's current loop clamps its command to it on every pass (12000XP `0x90c17`, 6000XP
+  `0x3e9b88`). In 4000 random loop states per model the command never passed it; at allowance 0 the most was a fixed 50 counts.
+- **So the PV throttling is inferred from the energy balance:** neither the battery nor the inverter may take it. The MPPT loop
+  itself wasn't run. The limit still does one thing without hybrid mode: it stops the battery filling past that SOC or voltage.
+- **The inverter is synchronised but idle, not off.** With the grid healthy and the battery connected, AC First picks state `0x10`
+  (on-grid) with hybrid mode on or off, not bypass (`0x11`). While charging, the DSP aims for about 50 W *into* the inverter, so the
+  loads run on the grid. With PV present, IR 0 then reads `0x14`, the code the 6000XP manual gives for AC First.
+- **This is how the Monitor Center describes it:** "If there is excess solar power after charging batteries, the excess solar will
+  power the loads along with grid power" (Overview, PV Charge Priority). The 18kPV manual adds that Off-Grid mode must be disabled
+  for it.
+
+**Which firmware skips the limits.** Hybrid mode is refused on grid selector 1, and on most images also 5 (HR 0 bits 0-4;
+[HR 110](HR110-FunctionEn1.md#is-hybrid-mode-dead-12000xp-and-6000xp)). Newer images also skip both limits there and always keep charging:
+
+| image | has HR 75/201 | skips them on selector 1 or 5 |
+|---|---|---|
+| 12000XP `ceaa-06xx_vE_260117` (Lux) | no (HR 75 and HR 201 read 0) | — |
+| 12000XP `ceaa-07xx_vE_260214` | yes | yes (`0x08035496`) |
+| 6000XP `ccaa-xx12xx_comm_250806` | yes | **no** |
+| 6000XP `ccaa-xx15xx_260519`, `_260520` | yes | yes (`0x0801b200`) |
+
+- **So the models don't differ; the 6000XP `xx12` image is just older.** The skip reads as a fix for the wasted PV (inferred; no changelog
+  mentions it). `xx15xx` was read statically, the others were run.
+- **On a 6000XP with `xx12` firmware and selector 1,** a limit below 101 in an AC First window throttles PV once the battery reaches it.
+- **The one 12000XP and two 6000XPs we have readings from are on selector 1.** The 12000XP capture reads HR 75 = 0, which `07xx` can't
+  hold, so it ran firmware from before the setting.
+- **HR 21 bit 11 changes none of this** ([HR 21](HR021-FuncEn.md#bits-10-and-11-do-nothing-on-the-xp-dsps)).
+- **Rerun:** `python3 tools/acfirst_stop.py 12000xp` (or `6000xp`) for the ARM, `tools/ghidra/EmuAcFirst.java` for the DSP. For the end-to-end
+  table, pass it the output of `python3 tools/acfirst_hybrid.py 12k` (or `6k`).
 
 ### Writes and side-effects
 
@@ -141,7 +218,7 @@ Traced register-exact through the ARM config builder in `ceaa-07xx_vE_260214.bin
 | HR 64, HR 65 | **medium:** black-box + Modbus PDF p.18: served, and the write range 0-100 matches. No Settings field reads them, and the 12000XP manual is silent, LCD (§14.7) and portal list (§16.3, p.68) alike (searched: power percent, charge power, discharge power, percent) |
 | HR 66 | **name high:** Monitor Center Overview p.23, p.33 "AC Charge Power (kW)". **Unit medium:** the Overview gives kW, while the black-box range 0-100 matches the Modbus PDF's % but would also fit 0.1 kW. Otherwise as HR 64 |
 | HR 68-73 | **very high:** HMI `P1`-`P3` `Start:`/`End:`, all six rendered, + 12000XP manual p.56 (Fig 14.23, three periods, 00:00-23:59), p.68 (starts) and p.69 (ends) + Modbus PDF p.18. The packing is render-proven; the PDF doesn't state the byte order |
-| HR 75 | **high:** Monitor Center Overview p.23, p.34 "PV Charge Priority Stop SOC (%)" + HMI `PVChg First Stop SOC`, rendered, + Modbus PDF name. The 12000XP manual is silent (searched: PVChg, PV charge first, charge first, charge priority, stop SOC): it describes an older revision, whose Application p2 lists only AC First (p.54). **Range medium:** HMI only (editor max 101); the PDF's 0-100 is a range difference only |
+| HR 75 | **low by user override: never publish** ([overrides](provenance.md#user-overrides)). **Evidence alone: high:** Monitor Center Overview p.23, p.34 "PV Charge Priority Stop SOC (%)" + HMI `PVChg First Stop SOC`, rendered, + Modbus PDF name. The 12000XP manual is silent (searched: PVChg, PV charge first, charge first, charge priority, stop SOC): it describes an older revision, whose Application p2 lists only AC First (p.54). **Range medium:** HMI only (editor max 101); the PDF's 0-100 is a range difference only |
 | HR 67, HR 74, HR 76-89 | **n/a (not served):** constant 0; Modbus PDF only |
 
 ## 18kPV
@@ -254,7 +331,7 @@ difference only and doesn't block very high.
 | HR 73 lo | ACChgEndHour2 | h | 1 | 0 | no | high | 0-23 (0) |
 | HR 73 hi | ACChgEndMinute2 | min | 1 | 0 | no | high | 0-59 (0) |
 | HR 74 | ChgFirstPowerCMD | — | — | — | no | n/a (not served) | — |
-| HR 75 | ChgFirstSOCLimit | % | 1 | 0 | no | high | 1-101 (101) |
+| HR 75 | ChgFirstSOCLimit | % | 1 | 0 | no | low (user override) | 1-101 (101) |
 | HR 76-81 | ChgFirstStart/End{Hour,Minute}{,1,2} | — | — | — | no | n/a (not served) | — |
 | HR 82 | ForcedDischgPowerCMD | — | — | — | no | n/a (not served) | — |
 | HR 83 | ForcedDischgSOCLimit | — | — | — | no | n/a (not served) | — |
@@ -273,6 +350,7 @@ difference only and doesn't block very high.
 - **HR 64-66 are stored but unused.** They hold 100 by default. The boot sanitizer resets a value above 100: HR 64 and 66 to
   100, HR 65 to 0.
 - **Window writes** were tried one byte at a time, with the rest of the word at its boot value.
+- **What HR 75 does:** as on the 12000XP, except that `ccaa-xx12xx` doesn't skip it on grid selector 1 or 5 ([trace](#what-hr-75-and-hr-201-stop-on-the-xps)).
 - **LCD:** none of these is shown on the emulated segment LCD (`tools/seg6k.py`), so the windows are untraced there.
 - **Not served** (constant 0, no RAM read): HR 67, 74, 76-81, 82, 83 and 84-89.
 
@@ -282,7 +360,7 @@ difference only and doesn't block very high.
 |---|---|
 | HR 64-66 | **n/a (unused):** only the defaults, the sanitizer, the getter and the writer touch these bytes, and no byte of DSP blocks 0-15 moves (`tools/dsppush6k.py`, HR 21 b1 control). [Rule and method](provenance.md#never-used-fields-owner-decision-2026-12). Evidence for HR 66 apart from that rule: name high (Monitor Center Overview p.23, p.33 "AC Charge Power (kW)"), unit medium (the Overview gives kW, but 0-100 fits % or 0.1 kW) |
 | HR 68-73 | **high:** 6000XP manual p.44 setting 14 + Monitor Center Overview p.23 "AC Charge Start Time 1-3" / "AC Charge End Time 1-3", p.33 T1/T2/T3 |
-| HR 75 | **high:** Monitor Center Overview p.23, p.34 "PV Charge Priority Stop SOC (%)" + firmware bounds + Modbus PDF |
+| HR 75 | **low by user override: never publish** ([overrides](provenance.md#user-overrides)). **Evidence alone: high:** Monitor Center Overview p.23, p.34 "PV Charge Priority Stop SOC (%)" + firmware bounds + Modbus PDF |
 | HR 67, HR 74, HR 76-89 | **n/a (not served):** constant 0 on ccaa-xx12xx |
 
 ## Evidence
@@ -470,6 +548,8 @@ sanitizer itself.
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
+- **HR 75 / HR 201 in AC First:** no automated test. Emulation tools only: `tools/acfirst_stop.py` and `tools/acfirst_hybrid.py`
+  (both ARMs) and `tools/ghidra/EmuAcFirst.java` (both DSPs).
 - **Writability + DSP push (HR 64-73):** [`test_dsp_push.py`](../../../tests/test_dsp_push.py) / [`dsppush_contract.py`](../../../tests/dsppush_contract.py) — `WRITABLE_64_89`/`INERT_64_89` pin which registers store, and `DSP_PUSH` pins that HR 68-73 (AC-charge windows) push to config block 4 while HR 66 (power) is stored but not pushed.
 - **AC-charge windows vs RTC (HR 68-73):** [`test_timewindow.py`](../../../tests/test_timewindow.py) / [`timewindow_contract.py`](../../../tests/timewindow_contract.py) `acchg` — the factory evaluator profile (`0x08034590`) runs on the committed `ceaa-07xx_vE_260214.bin`, where these tests **pass** (`test_acchg_factory_*`); they skip cleanly on images that lack it, e.g. the older 05-series image (see [`docs/41`](../../41-charge-discharge-schedule-gates.md), [`docs/39`](../../39-parity-roadmap.md) T15).
 - **HR 67 + HR 74-89:** contract-asserted **inert** in the factory image (a dongle write does not store) — see `INERT_64_89`.
@@ -478,6 +558,12 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12, [user override](provenance.md#user-overrides): HR 75 on the 12000XP and 6000XP (high on evidence) is never published.
+- 2026-12: the hybrid-mode dependency was checked end to end (ARM frames through the DSP parser, random settings, output clamp). It
+  holds. New: 6000XP `xx12` firmware keeps hybrid mode on when the selector changes to 1.
+- 2026-12, **corrected:** HR 75/201 hand the PV from the battery to the loads, which needs hybrid mode. An earlier version said only that
+  PV charging drops to about 50 W, and that skipping the limits on selector 1 or 5 was a 12000XP trait; newer 6000XP firmware does it too.
+- 2026-12: HR 75's effect on the 12000XP and 6000XP was traced: it ends PV charging inside AC First windows. Ratings unchanged.
 - 2026-12, [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12): HR 66 on the 12000XP went from medium to high name, medium unit.
 - 2026-12, [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12): HR 75 on the 12000XP went from medium to high.
 - 2026-12, [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12): HR 64, HR 65 on the 6000XP went from medium to n/a (unused).

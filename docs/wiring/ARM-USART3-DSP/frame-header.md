@@ -64,6 +64,9 @@ header. Verified ours==factory by
 
 ## Open
 
-- The live id/status subfields (`0x05-0x08` id, `0x0d-0x0e`/`0x13` status) are not
+- **Decoded in `0x0d-0x0e`** (12000XP, the word `0x2000da3a`): bit 4 = AC First window active, bit 6 = keep charging from PV
+  (cleared by HR 75/201). The 6000XP sends the same two at `0x0e` bit 4 and `0x09` bit 0
+  ([trace](../ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#what-hr-75-and-hr-201-stop-on-the-xps)).
+- The other live id/status subfields (`0x05-0x08` id, the rest of `0x0d-0x0e`, `0x13` status) are not
   decoded, so our header matches only the **idle** state (all three read 0). Stamping
   them to match a *running* factory needs their source structs mapped — a follow-up.
