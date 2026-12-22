@@ -100,7 +100,8 @@ So 1 means "start AC charging from the SOC/voltage start threshold", and 0 charg
 limit. Values 2-7 can only arrive over Modbus. Where the time windows gate AC charging isn't traced.
 
 **Bits 4-5 aren't the LCD's `Operating Mode: Use SOC % / Use Bat V` selector** (18kPV manual p.47, p.48), though the name sounds
-like it. The selector is VP `510E` bit 0, and seeding HR 120 doesn't move it.
+like it. The selectors are HR 179 bits: b9 on the charge page (VP `510E` bit 0) and b10 on the discharge page (VP `510F`
+bit 0) ([trace](HR176_180-power-caps-fans-FunctionEn2.md#18kpv)). Seeding HR 120 moves neither.
 
 ### Why these ratings (18kPV)
 
@@ -224,9 +225,6 @@ says `According to Bat Voltage`; the HMI string is `According to Bat Volt`.
 ### Conflicts
 
 - **6000XP bit 7 default:** the manual (p.47) says VOL, but the emulated code default has the bit set (SOC).
-- **18kPV `Operating Mode` selector:** this file's trace puts it at VP `510E` bit 0 for both pages.
-  [HR176_180](HR176_180-power-caps-fans-FunctionEn2.md#18kpv) puts the charge page's at `510E` bit 0 (HR 179 b9) and the
-  discharge page's at `510F` bit 0 (HR 179 b10).
 
 ## Test coverage
 
@@ -244,3 +242,5 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   Modbus-PDF-only value.
 - 2026-12: the 18kPV's ACChargeType value 1 was settled by a static trace of the AC-charge evaluator. Until then the LCD
   checkbox and the Modbus PDF's "by time" stood against each other.
+- 2026-12, **corrected:** this file put the 18kPV's `Operating Mode` selector at VP `510E` bit 0 for both pages. The discharge
+  page's is `510F` bit 0.

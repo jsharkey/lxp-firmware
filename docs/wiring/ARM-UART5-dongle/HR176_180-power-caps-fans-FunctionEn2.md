@@ -215,7 +215,8 @@ TIM1 CCR1-4 (`sub_0803357c`…`sub_080335d0`, compare < 4801), the four fan PWM 
 | 15 GridAlwaysOn | `510F` bit 2 | p52 `On Grid always on` (18kPV manual p.49 figure) |
 
 Bits 1, 3-6 and 8 reach only the raw word VP `5154`, which no LCD field displays. For bits 9 and 10 the left icon
-`Use SOC %` is ticked at 0 and the right `Use Bat V` at 1. Bit 7 also gates writes to HR 206/232.
+`Use SOC %` is ticked at 0 and the right `Use Bat V` at 1. The LCD writes them back the same way: in the apply
+`sub_08038018`, toggling `510E` bit 0 moves only bit 9, and `510F` bit 0 only bit 10. Bit 7 also gates writes to HR 206/232.
 
 ### Why these ratings (18kPV)
 

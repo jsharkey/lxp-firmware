@@ -6,25 +6,24 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 11 bit 0 | ResetSetting.EnergyRecordClr | Clear energy + running-time records | Write 1 to clear the energy and running-time counters. Traced on the 18kPV (zeroes the day and total energy blocks IR 28-59 read); the 12000XP handler isn't traced. The register reads back a constant (12000XP 0, 18kPV 1). 6000XP: not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 1 | ResetSetting.AlltoDefault | Restore settings to defaults | Write 1 to restore the settings defaults (both images re-run the defaults routine and save). It is a command, not a stored bit. 6000XP: not served. | firmware trace |
-| HR 11 bit 2 | ResetSetting.AdjRatioClr | Correction coefficients to default | Write 1 to put the correction-coefficient table back to 1.0 (18kPV traced; 12000XP not traced). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 3 | ResetSetting.FaultRecordClr | Clear fault record | Write 1 to clear the fault record; on the 18kPV the alarm record is kept. 12000XP not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 4 | ResetSetting.MonitorData | Clear offline monitoring records | Write 1 to clear offline monitoring records, per the Modbus PDF; on the 18kPV it only latches a pending-command bit, handler not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 5 | ResetSetting.BMSChgSWOn | Turn on BMS charge switch | Write 1 to ask the BMS to turn its charge switch on, per the Modbus PDF; handler not traced on either image. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 6 | ResetSetting.BMSDischgSWOn | Turn on BMS discharge switch | Write 1 to ask the BMS to turn its discharge switch on, per the Modbus PDF; handler not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 7 | ResetSetting.InvReboot | Restart inverter | Write 1 to reboot the inverter (12000XP: a Cortex-M system reset; 18kPV: the same reboot request the LCD's `Restart inverter` sets). 6000XP: not served. | HMI trace |
-| HR 11 bits 8-15 | ResetSetting.rsvd | reserved | Reserved. On the 18kPV bit 8 latches a pending-command bit like bits 4-6; 9-15 do nothing. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 0 | ResetSetting.EnergyRecordClr | Clear energy + running-time records | Write 1 to clear the energy and running-time counters. Traced on the 18kPV (zeroes the day and total energy blocks IR 28-59 read) and the 6000XP (the same counters and the running time); the 12000XP handler isn't traced. The register reads back a constant (12000XP and 6000XP 0, 18kPV 1). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 1 | ResetSetting.AlltoDefault | Restore settings to defaults | Write 1 to restore the settings defaults (all three images re-run the defaults routine and save). It is a command, not a stored bit. | firmware trace |
+| HR 11 bit 2 | ResetSetting.AdjRatioClr | Correction coefficients to default | Write 1 to put the correction-coefficient table back to 1.0 (18kPV and 6000XP traced; 12000XP not traced). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 3 | ResetSetting.FaultRecordClr | Clear fault record | Write 1 to clear the fault record; on the 18kPV the alarm record is kept, on the 6000XP the warning history is cleared too. 12000XP not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 4 | ResetSetting.MonitorData | Clear offline monitoring records | Write 1 to clear offline monitoring records, per the Modbus PDF; on the 18kPV it only latches a pending-command bit, handler not traced. No effect on the 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 5 | ResetSetting.BMSChgSWOn | Turn on BMS charge switch | Write 1 to ask the BMS to turn its charge switch on, per the Modbus PDF; handler not traced on the 12000XP or 18kPV. No effect on the 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 6 | ResetSetting.BMSDischgSWOn | Turn on BMS discharge switch | Write 1 to ask the BMS to turn its discharge switch on, per the Modbus PDF; handler not traced on the 12000XP or 18kPV. No effect on the 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 bit 7 | ResetSetting.InvReboot | Restart inverter | Write 1 to reboot the inverter (12000XP and 6000XP: a Cortex-M system reset; 18kPV: the same reboot request the LCD's `Restart inverter` sets). | HMI trace |
+| HR 11 bits 8-15 | ResetSetting.rsvd | reserved | Reserved. On the 18kPV bit 8 latches a pending-command bit like bits 4-6; 9-15 do nothing. No effect on the 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ## Behavior
 
 - **A one-shot command, not a stored value.** Each bit you write as 1 triggers an action, so map it as buttons, not
   switches.
-- **The read value is a constant:** 0 on the 12000XP, 1 on the 18kPV.
-- **A write of 0 is refused on the 18kPV.**
-- **On the 6000XP it is rated not served:** it reads a constant 0. Whether writes act there is under [Conflicts](#conflicts).
-- **Only bits 1 and 7 have a traced handler on both the 12000XP and the 18kPV.** Bits 0, 2 and 3 are traced on the 18kPV
-  only; bits 4-6 on neither.
+- **The read value is a constant:** 0 on the 12000XP and 6000XP, 1 on the 18kPV.
+- **A write of 0 is refused on the 18kPV and the 6000XP.**
+- **Bits 1 and 7 have a traced handler on all three models.** Bits 0, 2 and 3 are traced on the 18kPV and 6000XP only. Bits 4-6
+  aren't traced on the 12000XP or 18kPV, and do nothing on the 6000XP.
 
 ## 12000XP
 
@@ -127,26 +126,42 @@ record, restore); only the older v2.4.2 lists one (p.53 `Reset`, Installer Setti
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 11 bit 0 | ResetSetting.EnergyRecordClr | — | — | — | no | n/a (not served) | — |
-| HR 11 bit 1 | ResetSetting.AlltoDefault | — | — | — | no | n/a (not served) | — |
-| HR 11 bit 2 | ResetSetting.AdjRatioClr | — | — | — | no | n/a (not served) | — |
-| HR 11 bit 3 | ResetSetting.FaultRecordClr | — | — | — | no | n/a (not served) | — |
-| HR 11 bit 4 | ResetSetting.MonitorData | — | — | — | no | n/a (not served) | — |
-| HR 11 bit 5 | ResetSetting.BMSChgSWOn | — | — | — | no | n/a (not served) | — |
-| HR 11 bit 6 | ResetSetting.BMSDischgSWOn | — | — | — | no | n/a (not served) | — |
-| HR 11 bit 7 | ResetSetting.InvReboot | — | — | — | no | n/a (not served) | — |
-| HR 11 bits 8-15 | ResetSetting.rsvd | — | — | — | no | n/a (not served) | — |
+| HR 11 bit 0 | ResetSetting.EnergyRecordClr | — (command) | — | — | no | medium | 0-1 (reads 0) |
+| HR 11 bit 1 | ResetSetting.AlltoDefault | — (command) | — | — | no | high | 0-1 (reads 0) |
+| HR 11 bit 2 | ResetSetting.AdjRatioClr | — (command) | — | — | no | medium | 0-1 (reads 0) |
+| HR 11 bit 3 | ResetSetting.FaultRecordClr | — (command) | — | — | no | medium | 0-1 (reads 0) |
+| HR 11 bit 4 | ResetSetting.MonitorData | — (command) | — | — | no | n/a (unused) | 0-1 (reads 0) |
+| HR 11 bit 5 | ResetSetting.BMSChgSWOn | — (command) | — | — | no | n/a (unused) | 0-1 (reads 0) |
+| HR 11 bit 6 | ResetSetting.BMSDischgSWOn | — (command) | — | — | no | n/a (unused) | 0-1 (reads 0) |
+| HR 11 bit 7 | ResetSetting.InvReboot | — (command) | — | — | no | high | 0-1 (reads 0) |
+| HR 11 bits 8-15 | ResetSetting.rsvd | — | — | — | no | n/a (unused) | — |
 
-**Not served:** the whole register reads a constant 0 with no RAM behind it (writes: see [Conflicts](#conflicts)).
+### Writes and side-effects (6000XP)
 
-- **Shown as:** nothing on the emulated segment LCD (`tools/seg6k.py`), and the 6000XP manual v1.7.3 is silent.
-- **Older 6000XP manuals** (v1.6.3, Monitor Center chapters) list `Reset`, `All to Default` and `Restart Inverter`.
+- **It reads back a constant 0**, with no RAM behind it.
+- **A write of 0 is refused** (exception 3). Any nonzero value is accepted.
+- **Nothing on the front panel does this:** no field on the emulated segment LCD (`tools/seg6k.py`), and the 6000XP manual
+  v1.7.3 is silent.
+
+Effect of a single-bit write (write handler `sub_08036524`, HR 11 case at `0x08036e7e`):
+
+| bit | effect |
+|---|---|
+| 0 | zeroes the energy counters (IR 28, 29, 31-37, 40-43, 46-59) and the running time (IR 69/70), then queues a save |
+| 1 | runs the defaults routine `0x080151f8` ([what it writes](provenance.md#6000xp-factory-restore-defaults)), then queues a save |
+| 2 | writes `0x400` (1.0) to the 31-word correction-coefficient table at `0x20006462`, then queues a save |
+| 3 | zeroes the fault history (`0x200066ac`, IR 400-519) and the warning history (`0x200067ac`, IR 1000-1119), then queues their saves. The 18kPV keeps its alarm record |
+| 4-6, 8-15 | nothing: the write is acknowledged, but no RAM or peripheral is written |
+| 7 | restarts the ARM ([trace](#restart-trace-6000xp)) |
 
 ### Why these ratings (6000XP)
 
 | field | basis |
 |---|---|
-| all bits | **n/a (not served):** constant 0 |
+| HR 11 bits 0, 2, 3 | **medium:** firmware trace + Modbus PDF p.13. 6000XP manual silent |
+| HR 11 bit 1 | **high:** firmware trace + Monitor Center Overview p.26 `Reset`, p.41 `All to Default` + Modbus PDF p.13. The older 6000XP manual v1.6.3 (Monitor Center chapters) lists `Reset` and `All to Default` too |
+| HR 11 bit 7 | **high:** firmware trace to the CPU reset + Monitor Center Overview p.20, p.28 `Restart inverter` + Modbus PDF p.13. The older 6000XP manual v1.6.3 lists `Restart Inverter` too |
+| HR 11 bits 4-6, 8-15 | **n/a (unused):** on `ccaa-xx12xx` the handler tests only bits 0-3 and 7. A write of any other bit stores nothing, so no code, DSP block or LCD field can see it. Rule: [never used](provenance.md#never-used-fields-owner-decision-2026-12) |
 
 ## Evidence
 
@@ -221,16 +236,22 @@ after the action. It sits behind an explicit writable-register allow-list rather
 - **Accepted and ignored:** bits 1-4 (defaults, adj-ratio, fault and monitor records), rather than faked (docs/23 open
   items). See [`docs/31`](../../31-factory-quirks.md) "OSS behaviour decisions".
 
+### Restart trace (6000XP)
+
+Emulated on `ccaa-xx12xx_comm_250806`, from the write to the reset:
+
+1. The write handler sets bit 3 of the flag word `0x200071a8` (`0x08036f5c`).
+2. Once the pending-save byte `0x20007499` is 0, the save task sets bit 25 of the same word (`0x0803352e`).
+3. The super-loop then runs its shutdown steps and calls `0x0801b990`, which writes `0x05FA0004` (`SYSRESETREQ`) to
+   `SCB->AIRCR` (`0xE000ED0C`).
+
+With the flag set, a booted App (`tools/seg6k.py`) reached `0x0801b990` within 6 million instructions. The same run without the
+flag didn't in 30 million. So the restart waits for any pending save, and what the DSP does meanwhile isn't traced.
+
 ### Names and terminology
 
 - 12000XP: the manual describes bits 1 and 7 only as Monitor Center actions (`All to Default`, `Restart inverter`), which reach the inverter through the dongle. It doesn't name the register, so the link to HR 11 rests on the Modbus PDF and the firmware trace.
 - 18kPV: Modbus PDF `InvReboot` = LCD `Restart inverter` = 18kPV manual `Restart Inverter`.
-
-### Conflicts
-
-- **6000XP, bit 1:** this file rates the register not served, from its constant-0 read. But
-  [provenance.md](provenance.md#6000xp-factory-restore-defaults) traces a 6000XP HR 11 write handler that runs `All to Default`
-  when bit 1 is set (`0x08036eca`), and drives it with HR 11 = 2.
 
 ## Test coverage
 
@@ -243,3 +264,5 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 - 2026-12, [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12): HR 11 bit 1, bit 7 on the 12000XP went from medium to high.
 - 2026-12, [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12): HR 11 bit 1 on the 18kPV went from medium to high.
+- 2026-12, **corrected:** the 6000XP was rated n/a (not served) on every bit, from its constant-0 read. Emulated writes act on
+  bits 0-3 and 7, so bits 0, 2 and 3 are now medium, bits 1 and 7 high, and the rest n/a (unused).

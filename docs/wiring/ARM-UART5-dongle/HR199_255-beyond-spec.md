@@ -264,7 +264,7 @@ boot 101; see [`HR064_089`](HR064_089-charge-discharge-schedule.md).)
 | HR 226 b4 | NPEConnectInner | bool | — | — | no | low | 0-1 |
 | HR 226 b15 | GenQuickChargeStart | bool | — | — | no | low | 0-1 |
 | HR 227 | SystemChargeSOCLimit | % | 1 | 0 | no | low | 10-255 (101) |
-| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | no | high | 400-595 (595) |
+| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | no | low | 400-595 (595) |
 | HR 229 | (unknown) | — | — | — | no | n/a (not served) | — |
 | HR 232 | PeakShavingPower2 | kW | 0.1 | 1 | yes | high | 0-255, only while HR 179 b7 is set |
 | HR 234 | (unknown) | — | 1 | 0 | no | low | writes refused |
@@ -360,7 +360,7 @@ the same label counts as manual agreement even when the text skips it.
 | HR 226 b2, b4, b15 | **low:** stored, no LCD field |
 | HR 226 b3 | **high:** LCD checkbox, bit traced + 18kPV manual p.50, whose second Advanced-page figure shows the same checkbox. The text doesn't define it |
 | HR 227, 237 | **low:** firmware only (served and range-checked). No LCD field, and the 18kPV manual is silent (searched: system charge, charge limit, cool, cool-down, quick charge) |
-| HR 228 | **high:** Monitor Center Overview p.21, p.37 `System Charge Volt Limit(V)` + firmware bounds: writes 400-595 (`tools/write6k.py --18kpv`) = 40.0-59.5 V, a battery-voltage window that fits a charge-voltage limit (see [Conflicts](#conflicts)). No LCD field, 18kPV manual silent |
+| HR 228 | **low:** Monitor Center Overview p.21, p.37 `System Charge Volt Limit(V)` + firmware bounds: writes 400-595 (`tools/write6k.py --18kpv`) = 40.0-59.5 V, a battery-voltage window that fits a charge-voltage limit. No LCD field, 18kPV manual silent. The Modbus PDF has no row past HR 198, so the bounds have nothing to agree with, and the [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12) doesn't lift a low |
 | HR 229, 246, 247, 253-255 | **n/a (not served):** constant 0, writes refused |
 
 <a id="6000xp-serving-ccaa-xx12xx"></a>
@@ -371,7 +371,7 @@ the same label counts as manual agreement even when the text skips it.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 201 | PVChgFirstStopVolt | V | 0.1 | 1 | no | high | 400-595 (595) |
+| HR 201 | PVChgFirstStopVolt | V | 0.1 | 1 | no | low | 400-595 (595) |
 | HR 202 | ForcedDischgStopVolt | — | — | — | no | n/a (not served) | — |
 | HR 203 | GridRegulation | — | — | — | no | n/a (not served) | — |
 | HR 204 | BatCapacityMirror | Ah | 1 | 0 | yes | high | 1-65535 (150) |
@@ -474,7 +474,7 @@ Only HR 204, 227 and 228 are traced on the LCD.
 
 | field | basis |
 |---|---|
-| HR 201 | **high:** Monitor Center Overview p.23 `PV Charge Priority Stop Volt (V)` + firmware bounds: writes accept 40.0-59.5 V (see [Conflicts](#conflicts)). 6000XP manual silent |
+| HR 201 | **low:** Monitor Center Overview p.23 `PV Charge Priority Stop Volt (V)` + firmware bounds: writes accept 40.0-59.5 V. No LCD field, 6000XP manual silent. The Modbus PDF has no row past HR 198, so the bounds have nothing to agree with, and the [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12) doesn't lift a low |
 | HR 202, 203, 205-212, 218, 219, 232, 246, 247, other 199-252 | **n/a (not served):** constant 0 on ccaa-xx12xx |
 | HR 204 | **high:** LCD trace (setting 03) + 6000XP manual p.40 setting 3 |
 | HR 213-216 | **high:** 6000XP manual p.50 setting 31 + Monitor Center Overview p.26, p.40 `Smart Load Start SOC (%) / Volt (V)`, `Smart Load Stop SOC (%) / Volt (V)` |
@@ -764,9 +764,6 @@ needs.
   how long the generator runs unloaded before shutdown (p.38). Not traced which applies.
 - **HR 237 on the 12000XP, range:** the HMI editor allows 0-999 (99.9 min), but the value is served from a single byte, which
   holds at most 255.
-- **HR 228 on the 18kPV and HR 201 on the 6000XP:** the evidence besides the Monitor Center was given as "firmware
-  bounds + Modbus PDF" (medium). The Modbus PDF has no row past HR 198, so it can't support either, and the Monitor Center
-  rule only raises a medium.
 - **Number of served registers on the 12000XP:** the trace summary counted 26 served and 31 constant 0, but the
   lists in the 12000XP section give 24 and 33.
 
@@ -788,3 +785,5 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - 2026-12, [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12): HR 225 on the 6000XP went from low to n/a (unused).
 - 18kPV: a note here put the `Run without grid` checkbox (HR 226 b3) on the Basic page. It is on the Advanced page.
 - 18kPV: an early probe saw every HR 203 / 205 write of a US value refused, because the emulator boots with HR 1 bit 3 clear.
+- 2026-12, **corrected:** HR 228 on the 18kPV and HR 201 on the 6000XP went from high to low. Their medium rested on "firmware
+  bounds + Modbus PDF", but the PDF has no row for either, so the Monitor Center rule had no medium to raise.

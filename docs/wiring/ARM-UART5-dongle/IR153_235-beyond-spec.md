@@ -217,8 +217,8 @@ still after an IR 0-1 read (`tools/hist_inject.py 18kpv`).
 | IR 172-173 | *Eload_all* (L/H pair, u32) | — | — | — | no | n/a (not served) | no |
 | IR 174 | — | — | — | — | no | low | no |
 | IR 175 | — | — | — | — | no | n/a (not served) | no |
-| IR 193 | VgridL1N | V | 0.1 | 1 | yes | very high | yes (area 8 (grid/generator), page 1; LCD traced) |
-| IR 194 | VgridL2N | V | 0.1 | 1 | yes | very high | yes (area 8 (grid/generator), page 2; LCD traced) |
+| IR 193 | VgridL1N | V | 0.1 | 1 | yes | high | yes (area 8 (grid/generator), page 1; LCD traced) |
+| IR 194 | VgridL2N | V | 0.1 | 1 | yes | high | yes (area 8 (grid/generator), page 2; LCD traced) |
 | IR 195 | — | V | 0.1 | 1 | no | high | yes (area 8 (grid/generator), page 4; Gen1 V; LCD traced) |
 | IR 196 | — | V | 0.1 | 1 | no | high | yes (area 8 (grid/generator), page 5; Gen2 V; LCD traced) |
 | IR 197-204 | — | W | 1 | 0 | no | low | no |
@@ -269,7 +269,7 @@ IR 171-173 and 175 read a constant 0 (no RAM read). The LCD truncates the area 8
 |---|---|
 | IR 153, 233, 234-235 | **high by user override, provisional** (owner decision, 2026-12): published as on the 12000XP, pending a real-unit test with an AC-coupled inverter ([overrides](provenance.md#user-overrides)). **Evidence alone: low.** The two ARMs agree in 70/70 runs only once the DSPs' opposite signs are modelled, which rule A doesn't cover ([trace](#the-6000xp-reads-the-smart-load-port-power-with-the-opposite-sign)) |
 | IR 170 | **low.** Same served value as the 12000XP in 70/70 power runs, non-zero in 27 (`tools/parity6k.py power`), so it uses the 12000XP's equation; rule A lifts nothing, because the 12000XP's own rating is low by override. The LCD's area 7 load figure is `0x20006ba4`, the unserved Grid-tab `Pload` (`tools/seg6k.py`), not IR 170 ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#43-the-dsp-version-byte-picks-the-6000xps-grid-power-source-2026-12)) |
-| IR 193, 194 | **very high:** LCD trace + 6000XP manual p.38 (`Grid1` = L1, `Grid2` = L2) + *"Modbus PDF agrees"* (see [Conflicts](#conflicts)) |
+| IR 193, 194 | **high:** LCD trace + 6000XP manual p.38 (`Grid1` = L1, `Grid2` = L2). The Modbus PDF's input table ends at IR 152, so it is silent |
 | IR 195, 196 | **high:** LCD trace + 6000XP manual p.38, where the cycle order (Grid1 V, Grid2 V, Grid Hz, Gen1 V, Gen2 V, Gen Hz, …) makes these pages `Gen1 Voltage` and `Gen2 Voltage`. Not marked traced, because no shared field name exists |
 | IR 211 | **medium** by rule A, kind 3: same value as the 12000XP in 70/70 runs, non-zero in 37 (`tools/parity6k.py power`; [docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results)) |
 | IR 212 | **medium** by rule A, kind 3: same value in 70/70 runs, non-zero in 14, and in 70/70 with `--settings export`, each image given its own DSP's tag-0 version byte ([docs/56 §4.3](../../56-6000xp-dsp-ingest-vs-12000xp.md#43-the-dsp-version-byte-picks-the-6000xps-grid-power-source-2026-12)) |
@@ -854,8 +854,6 @@ owner published the three rows at high (provisional) instead, as on the 12000XP.
 
 ### Conflicts
 
-- **6000XP IR 193/194:** the ratings cite the Modbus PDF as agreeing, but its input table ends at IR 152, so it can't. On
-  the LCD trace and the manual alone the scale gives **high**. Not changed here; to be decided.
 - [`docs/33`](../../33-usart2-telemetry-bank.md) §2's "parsed but not mapped" list is stale for `+0x14, +0x16, +0x18, +0x26,
   +0x2a, +0x2c…+0x3e, +0x40/+0x42, +0x44/+0x46, +0x50/+0x52, +0x56/+0x58, +0x64…+0xa8, +0xb0, +0xc0` (its sweep stopped at
   IR 159). These are served at IR 193-196 and in IR 521-598.
@@ -888,3 +886,5 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   on the panel screenshot.
 - 2026-12, 6000XP: IR 211 and 212 raised from low to medium by rule A. IR 153 and 233-235 first stayed low under rule A, until
   the DSP sign was found; then the owner override raised them.
+- 2026-12, **corrected:** IR 193 and 194 on the 6000XP went from very high to high. The very high cited the Modbus PDF, which has
+  no row for them.

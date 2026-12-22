@@ -346,7 +346,7 @@ manual. One model's manual is never evidence for another model; the LuxPower twi
 | **high** | HMI/LCD (traced) and the model's Manual PDF agree; the Modbus PDF is silent, or disagrees only on something the rendering proves |
 | **medium** | one rating signal only: HMI/LCD (traced) with the manual silent (whatever the Modbus PDF says), or the manual with no traced HMI/LCD field. Also HMI/LCD + manual agreeing when the RAM link to the register isn't proven, or firmware trace / black-box test + Modbus PDF (or a live dongle capture standing in for it) only. These can't reach high without the manual or HMI/LCD, or a [Monitor Center](#monitor-center-documents-owner-decision-2026-12) description of the same concept |
 | **low** | Modbus PDF only (inferred, not traced), or served but only partly usable (e.g. a served word whose bits nothing can set, or a served byte the vendor fills with a constant) |
-| **n/a** | the register is **never served** by this model's factory image: the getter reads no RAM and returns a constant, the read is refused with an exception, or the slot is Daybreak-only. **Or it is served but [never used](#never-used-fields-owner-decision-2026-12)**: proven to have no effect anywhere in that model's firmware. Not a confidence statement: there is no factory field to be right or wrong about, or nothing it controls. The cell says which, `n/a (not served)` or `n/a (unused)`; the reason goes under *Why these ratings*. A command register whose writes act isn't `n/a` just because it reads back a constant (12000XP HR 11). An `n/a` row is never traced |
+| **n/a** | the register is **never served** by this model's factory image: the getter reads no RAM and returns a constant, the read is refused with an exception, or the slot is Daybreak-only. **Or it is served but [never used](#never-used-fields-owner-decision-2026-12)**: proven to have no effect anywhere in that model's firmware. Not a confidence statement: there is no factory field to be right or wrong about, or nothing it controls. The cell says which, `n/a (not served)` or `n/a (unused)`; the reason goes under *Why these ratings*. A command register whose writes act isn't `n/a` just because it reads back a constant (12000XP and 6000XP HR 11). An `n/a` row is never traced |
 | **conflict** | the HMI/LCD and the manual disagree, or the field's meaning (not just its unit/precision) disagrees with the Modbus PDF and the model's own HMI/LCD and manual don't both settle it: say how |
 
 A **figure in the Manual PDF** that pictures the model's own HMI/LCD page counts as
@@ -684,8 +684,9 @@ model's self-check). The panel is decoded through the firmware's own tables: the
   handler `sub_0801c704`. It starts from `tools/trace18k.py`'s boot (model code 6, the settings
   sanitizer) with the factory defaults loaded; `--no-defaults` keeps the blank store. A refused write
   sets `0x20009a7d`, and the read-back is the HR serializer `sub_0803ab14`. Run over HR 0-255, it agrees
-  with the ladder results already in the 18kPV cells. The window rule above lifted three 18kPV rows from
-  low to medium: HR 121 (0-80 %), HR 228 (40.0-59.5 V) and HR 135 (at most HR 134). It also corrected
+  with the ladder results already in the 18kPV cells. The window rule above lifted two 18kPV rows from
+  low to medium: HR 121 (0-80 %) and HR 135 (at most HR 134). HR 228 (40.0-59.5 V) doesn't qualify, since the
+  Modbus PDF has no row for it. It also corrected
   HR 133 (each byte 1-200) and added the HR 0 pair refusals. Most remaining 18kPV low rows are flag bits
   that accept any word, so writes can't lift them.
 
