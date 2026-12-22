@@ -857,3 +857,16 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Our firmware:** a client polling IR 0-239 in one block from an 18kPV gets settings in 186-239. Don't
   read anything into them.
 - **Status:** confirmed in emulation; no real-unit check.
+
+## Q35 — Per-pack bank: reads turn the page, packs 29-32 never show, 18kPV pages past its table
+
+- **What:** with more than four packs, IR 5000-5126 shows four at a time and *reading it* moves on to the next four. The position
+  is shared by every client, so two readers take pages from each other.
+- **12000XP and 6000XP:** 32 packs are stored but the page index wraps at 28, so packs 29-32 never show.
+- **18kPV:** the page count is too high for some pack counts. With 8 packs, one page in three is blank. With 26 or more
+  it runs past the 32-pack table and zeroes the 216 bytes after it, the CRC-32 table at `0x20005958`. That table is rebuilt
+  before every CRC (`sub_0802fa98`), so no lasting harm is expected.
+- **Evidence:** `tools/perpack_probe.py` on `ceaa-07xx_vE_260214`, `ccaa-xx12xx_comm_250806` and `FAAB-1Bxx_20240528`; the CRC table's
+  use is static reading. Details: [Paging](wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#paging).
+- **Our firmware:** if we serve this bank, keep the layout and the pack number. A fixed page per pack would need new registers.
+- **Status:** confirmed in emulation; no real unit with more than two packs.

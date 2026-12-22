@@ -49,7 +49,7 @@
 #define IR_PERPACK_STRIDE   30u     /* register slots per pack (bases 5000/30/60/90)*/
 #define IR_PERPACK_FIELDS   27u     /* u16 fields populated per pack                */
 #define IR_PERPACK_MAX      5126u   /* last register of the range                   */
-#define IR_PERPACK_MAX_PACKS 32u    /* pack index is 5 bits                         */
+#define IR_PERPACK_MAX_PACKS 32u    /* pack index is 5 bits; the XPs only show 28   */
 
 /* Input register for pack `p` (0-based), field index `f` (0..26). */
 #define IR_PERPACK(p, f)    (IR_PERPACK_BASE + IR_PERPACK_STRIDE * (p) + (f))
@@ -57,8 +57,8 @@
 /*
  * Field index within a pack's record, named STRUCTURALLY as PP_S<subtype>_W<word>.
  * The comment gives the source CAN subtype frame bytes (all little-endian u16,
- * except PP_S0_W2 which is a split pair lo=byte4/hi=byte7, and PP_S6_W3 which is a
- * single byte with the high byte 0). "field index" is also "register - 5000" for
+ * except PP_S0_W2 which is a split pair lo=byte4/hi=byte7, and PP_S6_W3 whose
+ * low byte is byte6 and high byte is the pack number, written by the parser). "field index" is also "register - 5000" for
  * the pack at base 5000.
  */
 enum pp_field {
@@ -88,7 +88,7 @@ enum pp_field {
     PP_S6_W0 = 23,   /* 0x4C0 s6 b[0:1]  -- ASCII pack id (cont.) */
     PP_S6_W1 = 24,   /* 0x4C0 s6 b[2:3]  -- ASCII pack id (cont.) */
     PP_S6_W2 = 25,   /* 0x4C0 s6 b[4:5]  -- ASCII pack id (tail) */
-    PP_S6_W3 = 26    /* 0x4C0 s6 b[6]    -- u8; string tail / zero */
+    PP_S6_W3 = 26    /* 0x4C0 s6 b[6]    -- ASCII pack id (tail) in lo; pack number in hi */
 };
 
 /* One pack's served record. Index with enum pp_field; all native u16 as served. */
