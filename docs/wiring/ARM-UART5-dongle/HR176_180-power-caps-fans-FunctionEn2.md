@@ -6,7 +6,7 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 176 | MaxGridInputPower | Max grid input power | Cap on power drawn from the grid (AC input), in **0.1 kW** (not the Modbus PDF's W) on the 12000XP and 6000XP. Writes are bounded by a runtime limit: 12000XP 24.0 kW standalone (999.0 kW once parallel, HR 112 ≠ 0), 6000XP 8.0 kW. The 18kPV accepts any word, scale not traced. How the firmware enforces the cap (e.g. by trimming charge power) is not traced. | HMI trace |
+| HR 176 | MaxGridInputPower | Max grid input power | Cap on power drawn from the grid (AC input), in **0.1 kW** (not the Modbus PDF's W) on the 12000XP from ceaa-07xx and the 6000XP from ccaa-xx12xx; older firmware of both keeps whole W. Writes are bounded by a runtime limit: 12000XP 24.0 kW standalone (999.0 kW once parallel, HR 112 ≠ 0), 6000XP 8.0 kW. The 18kPV accepts any word, scale not traced. How the firmware enforces the cap (e.g. by trimming charge power) is not traced. | HMI trace |
 | HR 177 | GenRatePower | Max generator input power | Generator input-power cap. **Unit differs by model:** whole watts on the 12000XP (default 15000, max 15000 single / 65534 parallel) and 6000XP (0-7370 W); **0.1 kW** on the 18kPV (default 12.0 kW), where any word is accepted and the ARM raises warning bit 10 (`AC over load`) after 60 s of generator power above the setting + 500 W. The 12000XP and 6000XP give no warning: their DSPs hold AC charging to 95 % of the setting minus the load, and with Generator Boost on (HR 179 bit 8) add battery/PV power to hold the generator at the setting. With boost off, load above the setting is not limited. The 18kPV's DSP is not traced. | HMI trace |
 | HR 178 lo bit 0 | Fan1Slope | Fan 1 slope enable | Fan 1 custom-cap enable: when set, the fan task caps fan 1 at `Fan1MaxSpeed`; when clear, the cap is 100 %. 12000XP and 6000XP; the 18kPV doesn't serve HR 178. | HMI trace |
 | HR 178 lo bits 1-7 | Fan1MaxSpeed | Fan 1 max speed | Fan 1 maximum speed, integer % (`byte >> 1`). 12000XP: 10-100 % on HMI and Modbus (HMI in 5 % steps); a boot below 11 % resets to 70 %. 6000XP writes accept 20-100 %, default 70 %. Not served on the 18kPV. | HMI trace |
@@ -52,7 +52,9 @@ bits 7-15 are ours, from the HMI and LCD labels.
 - **On the 12000XP and 6000XP the DSP applies HR 177** ([trace](#what-the-xp-dsps-do-with-hr-177)): it always caps AC charging
   from the generator, and caps the generator's total power only with Generator Boost (HR 179 bit 8) on. The 18kPV's DSP is
   not traced.
-- **HR 176 is in 0.1 kW, not the Modbus PDF's W**, on the 12000XP and 6000XP. No scale is traced on the 18kPV.
+- **HR 176 is in 0.1 kW, not the Modbus PDF's W**, on the 12000XP and 6000XP images rated here. No scale is traced on the 18kPV.
+- **Older firmware keeps HR 176 in whole W, and allows a higher HR 177 on the 12000XP** ([by version](#hr-176-and-177-by-firmware-version)).
+  A register map has to pick the scale by HR 9's high byte: 0.1 kW from `0x07` (12000XP) and `0x12` (6000XP).
 - **HR 179 bits 11 and 13 exclude each other.** The 12000XP and 6000XP refuse a word with both set.
 - **HR 179 bit 14 is a disable flag:** a switch labelled "RSD Enable" must invert it.
 - **HR 179 bit 2 is write-1-to-clear** on the 12000XP and always reads back 0 once handled.
@@ -114,6 +116,25 @@ bits 7-15 are ours, from the HMI and LCD labels.
 | 13 | `Smart Load Enable:` DisCharge p2 | drawer `sub_08009f82`; **rendered** |
 | 14 | `RSD Enable:` Application p1, **inverted: bit set = RSD disabled** | drawer `sub_08008930` (`>>14 & 1 ^ 1`); editor `sub_08008900` sets the bit when the box is cleared; **rendered both ways** |
 | 15 | `Grid Always On:` DisCharge p2 | drawer `sub_0800a014`; **rendered** |
+
+### HR 176 and 177 by firmware version
+
+Measured in emulation (2026-12) with func 03/06 on each com image's USART3 slave, standalone (HR 112 = 0). A value over
+the maximum is refused and the old one kept.
+
+| com image | HR 9 high | HR 176 default | HR 176 accepted | HR 177 accepted |
+|---|---|---|---|---|
+| `ceaa-03xx_241104`, `-04xx_241219`, `-05xx_250325`, `-06xx_260117` (Lux) | `0x03`-`0x06` | **24000** | 0-24000 (**W**) | 0-**18000** |
+| `ceaa-07xx_260214` | `0x07` | **240** | 0-240 (**0.1 kW**) | 0-**15000** |
+| 6000XP `ccaa-xx0Dxx_240809`, `-xx10xx_250322` | `0x0D`, `0x10` | **9000** | 8000 yes, 8001 no (**W**) | not probed |
+| 6000XP `ccaa-xx12xx_250806`, `-xx15xx_260519` | `0x12`, `0x15` | **80** | 80 yes, 81 no (**0.1 kW**) | not probed on `0x15` |
+
+- The unit on the old images is inferred from the default and limit (24000 = the manual's 24000 W spec), the Modbus PDF's W,
+  and a real 12000XP that serves 24000 and 18000 (owner report, 2026-12, firmware version not recorded). Their HMI has no
+  `Max Grid In Power:` field to render it.
+- 6000XP `ccaa-xx0Cxx_240204` reads 0 on HR 176; it probably predates the setting.
+- With HR 112 = 1 the 03-06 images store HR 176 = 24001 and HR 177 = 65534 too.
+- EG4's 12000XP manual lowered the HR 177 limit from 18000 to 15000 W in v1.1.4 (2024-12), before the firmware did.
 
 ### Writes and side-effects
 
@@ -613,6 +634,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12: added HR 176/177 by firmware version. The 0.1 kW scale had been stated for all 12000XP and 6000XP firmware.
 - 2026-12: HR 179 b8 on the 18kPV went from low to high. It was rated on the missing LCD field alone; the 18kPV manual v2.4.2 and the Overview
   both name it, and the ARM and DSP both use it.
 - 2026-12, [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12) (owner decision): raised from medium to

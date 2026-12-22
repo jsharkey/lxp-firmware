@@ -172,7 +172,7 @@ Result: **529 of 543 registers read the same.** The 14 that differ:
 | HR 75 | 0 | 101 | 07-new `PVChg First Stop SOC` (served as HR 75) |
 | HR 201 | 0 | 595 | 07-new `PVChg First Stop Volt` |
 | HR 253 / 254 | 0 / 0 | 10 / 30 | 07-new `Recovery Threshold SOC / Volt` (changelog #7) |
-| HR 176 | **24000** | **240** | Lux 06: W (as the Modbus PDF says); EG4 07: **0.1 kW**, the new `Max Grid In Power` (changelog #4) |
+| HR 176 | **24000** | **240** | Lux 06: W (as the Modbus PDF says); EG4 07: **0.1 kW**, the new `Max Grid In Power` (changelog #4). Every version: [HR 176-180](wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#hr-176-and-177-by-firmware-version) |
 | IR 77 | 0 | 32 | 07's `sub_0801a678` always sets bit 5 ([`IR077`](wiring/ARM-UART5-dongle/IR077-ACInputType.md)) |
 | IR 125 | `0x0901` | `0x8901` | health word `d890` bit 15 (07's new `sub_08035474` area) |
 
