@@ -15,15 +15,17 @@
 ## Behavior
 
 - **Same units on every model:** 0.1 V, whole % and whole A.
-- **HR 120 bit 7 picks the pair in use:** 0 = by voltage (HR 194/195), 1 = by SOC (HR 196/197). See
-  [HR 120](HR120-SysEnable.md).
+- **HR 120 bit 7 picks the pair in use on the 12000XP and 6000XP:** 0 = by voltage (HR 194/195), 1 = by SOC (HR 196/197). See
+  [HR 120](HR120-SysEnable.md). **On the 18kPV it is HR 179 bit 9, the other way round:** 0 = by SOC, 1 = by voltage
+  ([trace](HR120-SysEnable.md#generator-charge-type-on-the-18kpv)).
 - **Generator charging starts below the start value and stops at or above the end value.** On the 12000XP the stop also
   needs the DSP to confirm, so charging can run past the end value ([gate](#the-generator-charge-startstop-gate-t16)).
 - **Ranges and defaults differ per model.** The largest difference is HR 194: 38.4-51.9 V over the 12000XP's Modbus,
   40.0-54.0 V on the 18kPV and 38.4 V up to HR 195 on the 6000XP.
 - **Start and end limit each other:** HR 197 stays above HR 196 on the 18kPV, and HR 194 and HR 196 are capped by the end value on
   the 6000XP and in the 12000XP's HMI editors.
-- **The generator's dry-contact start and stop, warm-up and cool-down aren't traced** on any model.
+- **Cool-down is traced on the 18kPV** ([HR 237](HR199_255-beyond-spec.md#generator-cool-down)), as is its start/stop evaluator
+  `sub_080130dc`. The dry-contact warm-up isn't traced on any model.
 
 ## 12000XP
 

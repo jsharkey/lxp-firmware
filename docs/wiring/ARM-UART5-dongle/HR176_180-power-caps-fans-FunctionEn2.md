@@ -20,8 +20,8 @@
 | HR 179 b5 | TriptimeUnit | trip-time unit | Trip-time unit flag per the Modbus PDF only (its 0/1 text reads disable/enable); stored, on no screen. On the 18kPV ARM the bit is never tested: only the factory-default loader touches it (clears it), and trip times run in 0.01 s whatever it holds ([trace](HR025_062-grid-protection.md#18kpv-trip-time-unit-firmware-trace)). A DSP-side effect is not ruled out. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 179 b6 | ActPowerCMDEn | active-power command enable | Active-power command enable per the Modbus PDF only; stored, on no screen, effect not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 179 b7 | GridPeakShavingEn | Grid peak-shaving enable (18kPV) | 18kPV: grid peak-shaving enable (also gates writes to HR 206/232). The 12000XP and 6000XP store the bit but no screen shows it. | HMI trace |
-| HR 179 b8 | GenBoostEn | Generator boost enable | Generator boost enable: lets PV and battery supplement the generator. 12000XP and 6000XP (bit 8); the 18kPV stores it but no LCD field shows it. On the 12000XP and 6000XP, the DSP then adds inverter power whenever the generator would exceed HR 177. | HMI trace |
-| HR 179 b9 | ACChgOperatingMode | AC-charge control by (0 SOC, 1 battery voltage) (18kPV) | 18kPV: AC-charge threshold type, 0 = SOC, 1 = battery voltage. The 12000XP and 6000XP store the bit but no screen shows it. | HMI trace |
+| HR 179 b8 | GenBoostEn | Generator boost enable | Generator boost enable: lets PV and battery supplement the generator. On the 12000XP and 6000XP, the DSP then adds inverter power whenever the generator would exceed HR 177. The 18kPV uses it too, but has no LCD field for it, and needs release FAAB-1818 (2024-02) or later. | HMI trace |
+| HR 179 b9 | ACChgOperatingMode | AC-charge control by (0 SOC, 1 battery voltage) (18kPV) | 18kPV: AC-charge threshold type, 0 = SOC, 1 = battery voltage. Generator charging start/stop follows it too (HR 194-197). The 12000XP and 6000XP store the bit but no screen shows it. | HMI trace |
 | HR 179 b10 | DischgOperatingMode | Discharge control by (0 SOC, 1 battery voltage) (18kPV) | 18kPV: discharge control type, 0 = SOC, 1 = battery voltage. The 12000XP and 6000XP store the bit but no screen shows it (the 12000XP uses HR 120 bits 4-5). | HMI trace |
 | HR 179 b11 | ACCoupleEn | AC couple enable | AC-couple enable for a grid-tie inverter on the GEN/smart-load port; on the 12000XP it turns on the AC-couple controller (IR 77 b2, IR 153). Can't be set together with b13 (write refused, exception 3). | HMI trace |
 | HR 179 b12 | PVArcEn | PV arc (AFCI) enable | PV arc-fault (AFCI) detection enable. On the 12000XP a Modbus write can't set it (HMI only). 6000XP manual default is enable, but the emulated code default is 0. | HMI trace |
@@ -190,7 +190,7 @@ TIM1 CCR1-4 (`sub_0803357c`…`sub_080335d0`, compare < 4801), the four fan PWM 
 | HR 179 b5 | TriptimeUnit | enum | — | — | no | low | 0-1 (0) |
 | HR 179 b6 | ActPowerCMDEn | enum | — | — | no | low | 0-1 (1) |
 | HR 179 b7 | GridPeakShavingEn | bool | — | — | yes | high | 0-1 (0) |
-| HR 179 b8 | GenBoostEn | bool | — | — | no | low | 0-1 (0) |
+| HR 179 b8 | GenBoostEn | bool | — | — | no | high | 0-1 (0) |
 | HR 179 b9 | ACChgOperatingMode | enum | — | — | yes | high | 0-1 (0) |
 | HR 179 b10 | DischgOperatingMode | enum | — | — | yes | high | 0-1 (0) |
 | HR 179 b11 | ACCoupleEn | bool | — | — | yes | high | 0-1 (0) |
@@ -259,6 +259,20 @@ power, not the load's.
 0-399), so the firmware gives no useful maximum. The 18kPV manual v2.4.2 bounds the generator input instead: generator
 capacity 6-21.6 kW (PDF p.26), up to 90 A (PDF p.28).
 
+<a id="generator-boost-18kpv"></a>
+
+### Generator boost (18kPV)
+
+- **ARM:** `sub_08010780` tests the bit (@`0x0801094a`, byte `0x200089b7` bit 0). Boost goes active (`0x200098dc` bit 4) when the
+  bit is set **and** either the AC input is a generator (`0x20009b25` = 1, IR 77 bit 0) or Micro-grid is on (HR 110 bit 2) with
+  bit 2 of `0x200098d5` clear. Emulated over boost × generator × Micro-grid × AC couple: active only in those cases.
+- **While active,** the two AC-charge evaluators (`sub_0800f908`, `sub_0800fe50`) drop their own charge requests, so ordinary AC
+  charging stands aside. The AC-couple path at `0x08010a0c` also runs only with boost off (static).
+- **DSP:** the raw bit rides config block 7 byte `0x11` (`tools/dsppush18k.py 179:0x100`). The *active* flag rides block 4 byte
+  `0x1a` bit 4, which the DSP (`FAAB-xx1C_Para075`) unpacks into `0x11543` bit 13 (@`0x96afb`) and tests in 18 places. What
+  the DSP then does with the power isn't traced on this model.
+- **Release:** the vendor's release notes introduce Gen Boost in FAAB-1818 (2024-02-26). The image rated here is later.
+
 ### Why these ratings (18kPV)
 
 | field | basis |
@@ -267,7 +281,8 @@ capacity 6-21.6 kW (PDF p.26), up to 90 A (PDF p.28).
 | HR 177 | **very high:** the register equals VP `5131` (same-RAM seed), and the LCD formats it with one decimal next to `Gen rated power(kW)`. The 18kPV manual p.49 figure has the same label, and its text calls it the generator peak-shaving power. The Modbus PDF agrees on the meaning; its W is noted, not a conflict. The unit also holds without the LCD, which got other power units wrong ([Q16](../../31-factory-quirks.md)): the over-limit check compares HR 177 × 1000 with IR 123's RAM, which is 0.1 W (served ÷ 10 as whole watts, settled by a [panel photo](provenance.md#18kpv-ac-couple-screenshot)), so one count is 100 W (`tools/genlimit18k.py`) |
 | HR 179 b0, b2 | **very high:** LCD trace + 18kPV manual p.50 (Advanced page) with the same label (b0 also its text) + a Modbus PDF row with the same meaning |
 | HR 179 b7, b9-b15 | **high:** LCD trace + 18kPV manual (b7 p.49, p.55; b9 p.47; b10 p.48; b11 p.29, p.49, p.50; b12-b14 p.50; b13 and b15 p.49). No Modbus PDF row |
-| HR 179 b1, b3-b6, b8 | **low:** stored in `0x200089b6`, on no LCD field |
+| HR 179 b8 | **high:** 18kPV manual v2.4.2 p.45, p.51 `Generator Boost` + Monitor Center Overview p.24, p.38, p.39 + firmware trace ([below](#generator-boost-18kpv)). Not marked traced: no LCD field shows it |
+| HR 179 b1, b3-b6 | **low:** stored in `0x200089b6`, on no LCD field |
 | HR 180 | **n/a (unused):** the only ARM code touching `0x20008a1a` is the sanitizer, which stores the default 100, plus the Modbus writer and serializer. Two different values move no byte of any ARM → DSP config block 0-7 (`tools/dsppush18k.py`, HR 21 b1 control). No LCD field; the manual has no arc threshold (searched: arc, AFCI, threshold). Rule: [never used](provenance.md#never-used-fields-owner-decision-2026-12) |
 
 The page our LCD trace calls p19 carries the checkboxes the manual shows on its Advanced tab.
@@ -465,7 +480,7 @@ The manual is silent on HR 179 bits 0, 1, 4-7, 9 and 10.
 | HR 178 hi bits 1-7 Fan2MaxSpeed | corrects: as Fan1MaxSpeed |
 | HR 179 b2 AFCIAlarmClr | adds: write-1, self-clearing |
 | HR 179 b7 GridPeakShavingEn | narrows: the Overview's peak-shaving feature also spans power, SOC/volt and time settings in other registers |
-| HR 179 b8 GenBoostEn | agrees (behaviour not traced) |
+| HR 179 b8 GenBoostEn | agrees; adds: when it goes active on the 18kPV |
 | HR 179 b11 ACCoupleEn | adds: the b11/b13 exclusion and the runtime link |
 | HR 179 b12 PVArcEn | adds: the 12000XP write restriction |
 | HR 179 b13 SmartLoadEn | adds: the b11/b13 exclusion and the runtime link |
@@ -597,6 +612,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12: HR 179 b8 on the 18kPV went from low to high. It was rated on the missing LCD field alone; the 18kPV manual v2.4.2 and the Overview
+  both name it, and the ARM and DSP both use it.
 - 2026-12, [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12) (owner decision): raised from medium to
   high: HR 176 on all three models (18kPV: name only) and HR 179 b2, b8, b11-b15 on the 6000XP.
 - 2026-12, [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12): HR 179 b1, b3-b7, b9, b10 on the 6000XP (were low; b3

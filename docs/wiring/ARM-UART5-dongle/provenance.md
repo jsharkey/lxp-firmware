@@ -324,7 +324,8 @@ A served field, or a bit or bit-field of a served word, rates **n/a (unused)** o
   - HR 126-131: `sub_0800f908` reads them.
   - HR 133: the writer recomputes HR 99/100 from it, so a write has an effect.
   - HR 228: `sub_0800d4c6` reads it.
-- **Not tested:** the 30 one-value fields, and receive-side proof, since no 18kPV DSP image is in lxp-factory.
+- **HR 120 bit 7, followed up (2026-12):** the copies above are a settings sync, and no code acts on the bit ([trace](HR120-SysEnable.md#generator-charge-type-on-the-18kpv)). It stays low, because this rule counts copies as readers.
+- **Not tested:** the 30 one-value fields, and receive-side proof. No 18kPV DSP image was in lxp-factory at the time; `FAAB-xx1C` (Para075 and Para375) is there now.
 
 - Another model's use, or non-use, of the same register is never evidence.
 
@@ -385,6 +386,7 @@ test disagrees. Every override is listed here:
 | IR 123 GenPower, **18kPV** | high | medium | publish IR 123 on the 18kPV (owner decision, 2026-12). It is the GEN-port power: the home page prints it in the grid block while the AC input is a generator, and (as IR 153) in the AC-couple block while AC couple is enabled; both render whole `W` on real panels. Not raised on evidence because the 18kPV manual names no generator reading |
 | IR 170 Pload, **18kPV** | high | low | publish IR 170 directly (owner decision, 2026-12). The 18kPV integrates IR 170 into its own Consumption energy IR 171-173 (high on evidence, LCD home `Consumption`), so the power and that energy agree. Accepted knowing it differs from the LCD's power figures (IR 114 + IR 24), exactly except while AC couple is enabled ([IR 153-235](IR153_235-beyond-spec.md#does-ir-170-match-what-the-lcd-draws-emulated)). The equation is proven by emulation; the evidence-alone rating is low because no LCD field shows IR 170 and no manual defines it |
 | HR 201 PVChgFirstStopVolt, **6000XP** | high | low | publish the PV-charge-priority stop voltage on the 6000XP (owner decision, 2026-12). The same register is display-traced to this setting on the 12000XP and 18kPV, the 6000XP accepts a fitting 40.0-59.5 V, and the Monitor Center Overview p.23 names the setting. Not raised on evidence because the 6000XP has no LCD field for it, its manual is silent and the Modbus PDF has no row |
+| HR 237 GenCoolTime, **6000XP** | high | low | publish the generator cool-down time on the 6000XP (owner decision, 2026-12). Its ARM runs the same timers with the same 0.1 min scale as the 12000XP, whose HMI shows the setting ([trace](HR199_255-beyond-spec.md#generator-cool-down)). Not raised on evidence because the 6000XP has no LCD field for it and its manual is silent |
 
 Home-column overrides ([the home columns](#the-home-columns-12000xp-home-18kpv-home)), owner decisions 2026-12:
 
@@ -728,6 +730,14 @@ meaning, unit and scale then come from the 12000XP's HMI and manual. The cell sa
 names the evidence: `<rating> (ARM-parity with the 12000XP, kind N: …; docs/56 §4)`. `6000XP traced`
 stays `no`, since no 6000XP display was involved. Per-row evidence and the full list of rows tested,
 with the reason each one passed or failed: [docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md) §4.
+
+<a id="parity-from-the-6000xp"></a>
+
+**Rule A in reverse: IR 195/196 on the 12000XP** (owner decision, 2026-12). Rule A carries ratings from the 12000XP to the 6000XP
+only. For these two rows it was applied the other way, because the 6000XP is the model whose LCD and manual name them. The bar
+was higher than kind 1 alone: the same tag 11 frame fields on both ARMs, **and** the same measuring routine in both DSP images
+([trace](IR153_235-beyond-spec.md#ir-195-and-196-on-the-12000xp)). `12000XP traced` stays `no`. This is not a general rule: another row needs its own
+decision.
 
 **Rule B: per-leg sums.** A split-phase line value (L1-L2) whose two per-leg (L-N) registers are
 displayed on the 6000XP's LCD counts as **effectively displayed** there. If the 6000XP manual names the

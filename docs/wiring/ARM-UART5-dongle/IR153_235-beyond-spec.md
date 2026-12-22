@@ -19,8 +19,8 @@ Names in *italics*, and *Paccouple* / *Eaccouple*, are ours, not a vendor name.
 | IR 175 | — | EPS-overload recovery countdown (18kPV) | 18kPV only: seconds left before the inverter retries after an EPS (off-grid) overload, shown on the alarm page only while W028 is active. Reads 0 on the 12000XP and 6000XP. | firmware trace + LCD |
 | IR 193 | VgridL1N | grid L1-N voltage | Split-phase grid L1-N voltage, 0.1 V. Served by the 12000XP and 6000XP; the 18kPV serves this at IR 140 and reads 0 here. | HMI trace |
 | IR 194 | VgridL2N | grid L2-N voltage | Split-phase grid L2-N voltage, 0.1 V. Served by the 12000XP and 6000XP; the 18kPV serves this at IR 141 and reads 0 here. | HMI trace |
-| IR 195 | — | split-phase word bank+0x44 | On the 6000XP, the generator leg-1 voltage, 0.1 V (the LCD page the manual calls `Gen1 Voltage`). On the 12000XP a raw split-phase word whose meaning is not traced. Reads 0 on the 18kPV. | HMI trace |
-| IR 196 | — | split-phase word bank+0x46 | On the 6000XP, the generator leg-2 voltage, 0.1 V (`Gen2 Voltage`). On the 12000XP a raw split-phase word, meaning not traced. Reads 0 on the 18kPV. | HMI trace |
+| IR 195 | GenVoltL1N | Generator leg 1 voltage (L1-N) | Generator leg-1 voltage, 0.1 V, on the 12000XP and 6000XP. The 6000XP shows it on the LCD page the manual calls `Gen1 Voltage`; the 12000XP has no screen for it, but its DSP measures it with the same code. Under 10.0 V reads 0. Not served on the 18kPV (reads 0). | HMI trace |
+| IR 196 | GenVoltL2N | Generator leg 2 voltage (L2-N) | Generator leg-2 voltage, 0.1 V, as IR 195 (6000XP LCD page `Gen2 Voltage`). Not served on the 18kPV (reads 0). | HMI trace |
 | IR 197-204 | — | power slots d124/d134/d130/d140/d12c/d13c/d128/d138 | Eight internal power slots, whole W (÷10 from 0.1 W); which powers they are is not traced. Not on the 18kPV. | firmware trace |
 | IR 210 | — | d178 (transformed) | Internal word served through a transform we haven't decoded; meaning not traced. Not on the 18kPV. | firmware trace |
 | IR 211 | Peps_port | EPS-port power | Power out of the EPS (backup) port, whole W, on-grid and off-grid; the total port output that Psmart is capped at, minus Psmart. Not on the 18kPV. | firmware trace + HMI label (untraced) |
@@ -64,8 +64,8 @@ Names in *italics*, and *Paccouple* / *Eaccouple*, are ours, not a vendor name.
 | IR 175 | — | — | — | — | no | n/a (not served) | no |
 | IR 193 | VgridL1N | V | 0.1 | 1 | yes | high | no |
 | IR 194 | VgridL2N | V | 0.1 | 1 | yes | high | no |
-| IR 195 | — | — | — | — | no | low | no |
-| IR 196 | — | — | — | — | no | low | no |
+| IR 195 | GenVoltL1N | V | 0.1 | 1 | no | high | no |
+| IR 196 | GenVoltL2N | V | 0.1 | 1 | no | high | no |
 | IR 197-204 | — | W | 1 | 0 | no | low | no |
 | IR 210 | — | — | — | — | no | low | no |
 | IR 211 | Peps_port | W | 1 | 0 | no | medium | no |
@@ -127,7 +127,28 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 | IR 232 | **medium (HMI only).** Sign, gating and cap were read back over Modbus and match the manual's Smart Load rules (p.43), but the manual has no `Psmart` definition, so the two don't agree on the *field* |
 | IR 233-235 | **high by user override, provisional**, pending a real-unit test ([overrides](provenance.md#user-overrides)). **Evidence alone: medium:** firmware trace only; no HMI row and no manual text |
 | IR 197-204 | **low:** the ÷10 → 1 W transform is proven, the meaning unknown; no Data row reads these slots |
-| IR 174, 195, 196, 210, 213 | **low:** meaning not established |
+| IR 195, 196 | **high** by [ARM/DSP parity with the 6000XP](provenance.md#parity-from-the-6000xp) (owner decision, 2026-12): the same DSP routine, scale and frame field feed them on both models ([trace](#ir-195-and-196-on-the-12000xp)). No HMI row and no 12000XP manual text |
+| IR 174, 210, 213 | **low:** meaning not established |
+
+<a id="ir-195-and-196-on-the-12000xp"></a>
+
+### IR 195 and 196 on the 12000XP: the 6000XP's generator legs
+
+Both links of the chain match the 6000XP, whose LCD shows the two words as `Gen1 Voltage` and `Gen2 Voltage`:
+
+| step | 12000XP (DSP `CEAA-xx09`, ARM `ceaa-07xx`) | 6000XP (DSP `CCAA-xxxx12`, ARM `ccaa-xx12xx`) |
+|---|---|---|
+| DSP measures | `FUN_0009c640`: legs `0xabe1`, `0xabe2`; generator voltage `0xabd1` | `FUN_003f091d`: legs `0x96dd`, `0x96de`; generator voltage `0x96cd` |
+| DSP sends | tag 11 `+0x29`, `+0x2b`, BE16 (`FUN_00092110`) | same (`FUN_003eeab6`) |
+| ARM stores | `0x2000cea0`, `0x2000cea2`, raw | `0x20006abc`, `0x20006abe`, raw |
+| ARM serves | IR 195, 196, raw | same |
+
+- **The DSP routine is the same, step for step:** square root of the averaged input (`FUN_0009c5f7` / `FUN_003f4556`, the same
+  algorithm), times a calibration gain, shifted right by 10; under 100 counts (10.0 V) becomes 0; and all three read 0 without samples.
+- **The third output pins the meaning on the 12000XP itself.** It goes out as tag 2 `+0x23`, which is IR 13 and **IR 121
+  `GenVolt`**, very high on this model. So the legs are measured beside a proven generator voltage, not a grid or EPS one.
+- **Limits:** static on the DSP side. No capture with a generator running has been compared, so a check that
+  IR 195 + IR 196 ≈ IR 121 on a real unit is still worth having.
 
 ## 18kPV
 
@@ -143,8 +164,8 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 | IR 175 | — | s | 1 | 0 | no | medium | no |
 | IR 193 | VgridL1N | — | — | — | no | n/a (not served) | no |
 | IR 194 | VgridL2N | — | — | — | no | n/a (not served) | no |
-| IR 195 | — | — | — | — | no | n/a (not served) | no |
-| IR 196 | — | — | — | — | no | n/a (not served) | no |
+| IR 195 | GenVoltL1N | — | — | — | no | n/a (not served) | no |
+| IR 196 | GenVoltL2N | — | — | — | no | n/a (not served) | no |
 | IR 197-204 | — | — | — | — | no | n/a (not served) | no |
 | IR 210 | — | — | — | — | no | n/a (not served) | no |
 | IR 211 | Peps_port | — | — | — | no | n/a (not served) | no |
@@ -219,8 +240,8 @@ still after an IR 0-1 read (`tools/hist_inject.py 18kpv`).
 | IR 175 | — | — | — | — | no | n/a (not served) | no |
 | IR 193 | VgridL1N | V | 0.1 | 1 | yes | high | yes (area 8 (grid/generator), page 1; LCD traced) |
 | IR 194 | VgridL2N | V | 0.1 | 1 | yes | high | yes (area 8 (grid/generator), page 2; LCD traced) |
-| IR 195 | — | V | 0.1 | 1 | no | high | yes (area 8 (grid/generator), page 4; Gen1 V; LCD traced) |
-| IR 196 | — | V | 0.1 | 1 | no | high | yes (area 8 (grid/generator), page 5; Gen2 V; LCD traced) |
+| IR 195 | GenVoltL1N | V | 0.1 | 1 | yes | high | yes (area 8 (grid/generator), page 4; Gen1 V; LCD traced) |
+| IR 196 | GenVoltL2N | V | 0.1 | 1 | yes | high | yes (area 8 (grid/generator), page 5; Gen2 V; LCD traced) |
 | IR 197-204 | — | W | 1 | 0 | no | low | no |
 | IR 210 | — | — | — | — | no | low | no |
 | IR 211 | Peps_port | W | 1 | 0 | no | medium | no |
@@ -239,8 +260,8 @@ still after an IR 0-1 read (`tools/hist_inject.py 18kpv`).
 | IR 174 | — | u16 `0x20006b3c` raw | silent |
 | IR 193 | VgridL1N | u16 `0x20006aa4` raw | p.38 LCD area 8 (grid/generator cycle) `Grid1 Voltage` (Grid1 = L1) |
 | IR 194 | VgridL2N | u16 `0x20006aa6` raw | p.38 LCD area 8 (grid/generator cycle) `Grid2 Voltage` (Grid2 = L2) |
-| IR 195 | — | u16 `0x20006abc` raw | p.38 LCD area 8 `Gen1 Voltage` (LCD trace below) |
-| IR 196 | — | u16 `0x20006abe` raw | p.38 LCD area 8 `Gen2 Voltage` (LCD trace below) |
+| IR 195 | GenVoltL1N | u16 `0x20006abc` raw | p.38 LCD area 8 `Gen1 Voltage` (LCD trace below) |
+| IR 196 | GenVoltL2N | u16 `0x20006abe` raw | p.38 LCD area 8 `Gen2 Voltage` (LCD trace below) |
 | IR 197-204 | — | `0x20006b74`…`0x20006b90` (8 addresses) (all registers live) | silent |
 | IR 210 | — | u16 `0x20006bc8` (probe `0x1234` → `0x4430`) | silent |
 | IR 211 | Peps_port | u32 `0x20006ba0` ÷ 10 | silent |
@@ -258,8 +279,8 @@ IR 171-173 and 175 read a constant 0 (no RAM read). The LCD truncates the area 8
 |---|---|---|
 | IR 193 | VgridL1N | area 8 (grid/generator) page 1 of 9; seeding `0x20006aa4` with 456/5678/271 shows 45/567/27 (= register × 0.1) |
 | IR 194 | VgridL2N | area 8 (grid/generator) page 2 of 9; seeding `0x20006aa6` with 456/5678/271 shows 45/567/27 (= register × 0.1) |
-| IR 195 | — | area 8 (grid/generator) page 4 of 9; seeding `0x20006abc` with 456/5678/271 shows 45/567/27 (= register × 0.1) = Gen1 V |
-| IR 196 | — | area 8 (grid/generator) page 5 of 9; seeding `0x20006abe` with 456/5678/271 shows 45/567/27 (= register × 0.1) = Gen2 V |
+| IR 195 | GenVoltL1N | area 8 (grid/generator) page 4 of 9; seeding `0x20006abc` with 456/5678/271 shows 45/567/27 (= register × 0.1) = Gen1 V |
+| IR 196 | GenVoltL2N | area 8 (grid/generator) page 5 of 9; seeding `0x20006abe` with 456/5678/271 shows 45/567/27 (= register × 0.1) = Gen2 V |
 
 ### Why these ratings (6000XP)
 
@@ -270,7 +291,7 @@ IR 171-173 and 175 read a constant 0 (no RAM read). The LCD truncates the area 8
 | IR 153, 233, 234-235 | **high by user override, provisional** (owner decision, 2026-12): published as on the 12000XP, pending a real-unit test with an AC-coupled inverter ([overrides](provenance.md#user-overrides)). **Evidence alone: low.** The two ARMs agree in 70/70 runs only once the DSPs' opposite signs are modelled, which rule A doesn't cover ([trace](#the-6000xp-reads-the-smart-load-port-power-with-the-opposite-sign)) |
 | IR 170 | **low.** Same served value as the 12000XP in 70/70 power runs, non-zero in 27 (`tools/parity6k.py power`), so it uses the 12000XP's equation; rule A lifts nothing, because the 12000XP's own rating is low by override. The LCD's area 7 load figure is `0x20006ba4`, the unserved Grid-tab `Pload` (`tools/seg6k.py`), not IR 170 ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#43-the-dsp-version-byte-picks-the-6000xps-grid-power-source-2026-12)) |
 | IR 193, 194 | **high:** LCD trace + 6000XP manual p.38 (`Grid1` = L1, `Grid2` = L2). The Modbus PDF's input table ends at IR 152, so it is silent |
-| IR 195, 196 | **high:** LCD trace + 6000XP manual p.38, where the cycle order (Grid1 V, Grid2 V, Grid Hz, Gen1 V, Gen2 V, Gen Hz, …) makes these pages `Gen1 Voltage` and `Gen2 Voltage`. Not marked traced, because no shared field name exists |
+| IR 195, 196 | **high:** LCD trace + 6000XP manual p.38, where the cycle order (Grid1 V, Grid2 V, Grid Hz, Gen1 V, Gen2 V, Gen Hz, …) makes these pages `Gen1 Voltage` and `Gen2 Voltage`. The Modbus PDF's input table ends at IR 152, so it is silent |
 | IR 211 | **medium** by rule A, kind 3: same value as the 12000XP in 70/70 runs, non-zero in 37 (`tools/parity6k.py power`; [docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results)) |
 | IR 212 | **medium** by rule A, kind 3: same value in 70/70 runs, non-zero in 14, and in 70/70 with `--settings export`, each image given its own DSP's tag-0 version byte ([docs/56 §4.3](../../56-6000xp-dsp-ingest-vs-12000xp.md#43-the-dsp-version-byte-picks-the-6000xps-grid-power-source-2026-12)) |
 | IR 174, 197-204, 210, 213, 232 | **low:** served, but the 6000XP manual is silent and no LCD field shows them |
@@ -315,9 +336,9 @@ The Modbus PDF is silent on every register here, so no row cites it.
 |  | 18kPV LCD Menu Map p.7, p.14 | `VgridL2N` | grid L2-N RMS voltage (an 18kPV LCD row; served at IR 141 there) |
 |  | 6000XP LCD | area 8 (grid/generator) page 2 of 9 | register × 0.1, whole volts |
 |  | 6000XP manual p.38 | `Grid2 Voltage` (LCD area 8 cycle) | grid leg 2 voltage |
-| IR 195 | 6000XP LCD | area 8 (grid/generator) page 4 of 9 | register × 0.1, whole volts |
+| IR 195 GenVoltL1N | 6000XP LCD | area 8 (grid/generator) page 4 of 9 | register × 0.1, whole volts |
 |  | 6000XP manual p.38 | `Gen1 Voltage` (LCD area 8 cycle) | generator leg 1 voltage |
-| IR 196 | 6000XP LCD | area 8 (grid/generator) page 5 of 9 | register × 0.1, whole volts |
+| IR 196 GenVoltL2N | 6000XP LCD | area 8 (grid/generator) page 5 of 9 | register × 0.1, whole volts |
 |  | 6000XP manual p.38 | `Gen2 Voltage` (LCD area 8 cycle) | generator leg 2 voltage |
 | IR 197-204, 210, 213 | others | — | silent |
 | IR 211 Peps_port | 12000XP HMI | `Peps_port:` Data › LOAD row 2 | 1 W |
@@ -341,7 +362,7 @@ The Modbus PDF is silent on every register here, so no row cites it.
 | IR 233 Eaccouple_day | narrows: the Monitor Center lumps AC couple with the generator; this register is the AC-couple part only (generator energy is IR 124-126) |
 | IR 234-235 Eaccouple_all | narrows: as IR 233 |
 
-The Monitor Center is silent on: IR 174, IR 175, IR 193 VgridL1N, IR 194 VgridL2N, IR 195, IR 196, IR 197-204, IR 210, IR 211 Peps_port, IR 212 Pgrid_side, IR 213, IR 232 Psmart.
+The Monitor Center is silent on: IR 174, IR 175, IR 193 VgridL1N, IR 194 VgridL2N, IR 195 GenVoltL1N, IR 196 GenVoltL2N, IR 197-204, IR 210, IR 211 Peps_port, IR 212 Pgrid_side, IR 213, IR 232 Psmart.
 
 ### Names and terminology
 
@@ -888,3 +909,5 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   the DSP sign was found; then the owner override raised them.
 - 2026-12, **corrected:** IR 193 and 194 on the 6000XP went from very high to high. The very high cited the Modbus PDF, which has
   no row for them.
+- 2026-12: IR 195 and 196 got the names `GenVoltL1N` and `GenVoltL2N`. On the 12000XP they went from low to high by parity with the
+  6000XP; on the 6000XP they are now marked traced, which had waited only for a name.

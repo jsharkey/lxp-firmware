@@ -10,7 +10,7 @@
 | HR 120 bits 1-3 | stSysEnable.ACChargeType | AC charge based on (0-5) | What decides grid (AC) charging: 0 off, 1 time windows HR 68-73, 2 battery voltage HR 158/159, 3 SOC HR 160/161, 4 voltage and time, 5 SOC and time (4 and 5 are on the 12000XP and 6000XP, not in the Modbus PDF). The 12000XP folds 6+ to 1 at boot. On the 18kPV only bit 1 is used: 1 starts charging from the SOC/voltage start threshold (HR 160 / HR 158), 0 charges whenever below the stop limit; values 2-7 act as 0. | HMI trace |
 | HR 120 bits 4-5 | stSysEnable.DischgCtrlType | Discharge control (0 voltage, 1 SOC) | Whether the discharge limits are read as battery voltage (0) or SOC (1); it also switches which threshold rows the 12000XP HMI shows. The Modbus PDF's 2 (both) isn't offered: the 12000XP rewrites it at boot, and the 6000XP LCD shows bit 4 only. Stored but not shown on the 18kPV, whose `Operating Mode` selector is another setting. | HMI trace |
 | HR 120 bit 6 | stSysEnable.OnGridEODType | On-grid EOD by (0 voltage, 1 SOC) | Per the Modbus PDF, whether the on-grid end-of-discharge (HR 105 / HR 169) uses SOC or voltage. No model shows or reads it on the ARM side; the 12000XP's On Grid EOD row follows bits 4-5 instead. Reaches the DSP in the 12000XP config push; DSP use not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 120 bit 7 | stSysEnable.GenChargeType | Generator charge type (0 voltage, 1 SOC) | Whether generator charging starts and stops on battery voltage (0) or SOC (1), switching the start/end limits between their voltage and SOC forms (Modbus PDF HR 194-197). Shown on the 12000XP and 6000XP; stored but not shown on the 18kPV. | HMI trace |
+| HR 120 bit 7 | stSysEnable.GenChargeType | Generator charge type (0 voltage, 1 SOC) | Whether generator charging starts and stops on battery voltage (0) or SOC (1), switching the start/end limits between their voltage and SOC forms (Modbus PDF HR 194-197). Shown on the 12000XP and 6000XP. On the 18kPV it is stored but has no effect: HR 179 bit 9 makes this choice there. | HMI trace |
 
 ## Behavior
 
@@ -108,7 +108,31 @@ bit 0) ([trace](HR176_180-power-caps-fans-FunctionEn2.md#18kpv)). Seeding HR 120
 | field | basis |
 |---|---|
 | bits 1-3 | **high** (values 0, 1): LCD checkbox + 18kPV manual p.47 figure (Charge page), the same checkbox next to `AC charge`, with no text for it. The firmware uses value 1 the way the label says. The Modbus PDF's 1 = by time doesn't apply on this image ([scale](provenance.md#confidence-scale)). The Monitor Center chapter (p.56) offers "AC Charge Based On (SOC/Volt/Time)", but that is the web portal, not this register. **Values 2-7 low:** not offered, act as 0 |
-| bits 0, 4-5, 6, 7 | **low:** stored, but on no LCD field. The 18kPV manual has nothing on generator charge type, on-grid EOD type or half-hour AC charge |
+| bits 0, 4-5, 6 | **low:** stored, but on no LCD field. The 18kPV manual has nothing on on-grid EOD type or half-hour AC charge |
+| bit 7 | **low:** stored, but nothing acts on it ([trace](#generator-charge-type-on-the-18kpv)). It can't be raised as a generator charge type, because the 18kPV makes that choice with HR 179 bit 9. n/a (unused) isn't claimed: the byte is copied for settings sync, and the [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12) counts copies as readers |
+
+<a id="generator-charge-type-on-the-18kpv"></a>
+
+### Generator charge type on the 18kPV: HR 179 bit 9, not HR 120 bit 7
+
+The start/stop evaluator `sub_080130dc` picks SOC or voltage from **HR 179 bit 9** (`0x200089b7` bit 1, the AC-charge page's
+`Operating Mode`), so one selector covers both grid and generator charging. Emulated with HR 194-197 = 50.0 V, 56.0 V, 30 %, 80 %;
+flipping HR 120 bit 7 changed none of the eight results:
+
+| state | battery | HR 179 b9 = 0 (SOC) | HR 179 b9 = 1 (voltage) |
+|---|---|---|---|
+| generator running | 85 %, 52.0 V | stops | keeps running |
+| generator running | 50 %, 57.0 V | keeps running | stops |
+| generator idle | 20 %, 53.0 V | starts | stays off |
+| generator idle | 50 %, 49.0 V | stays off | starts |
+
+- **Every access to the byte `0x20008a48`** (literal-pool scan of the whole image): `sub_0800fe50` and the LCD filler take bits 1-3
+  only; the sanitizer (`0x08018798`) and the LCD apply (`0x0803851e`) keep bit 7 unchanged; the Modbus serializer and writer.
+- **The remaining accesses are a settings sync.** `0x08026d46` compares the byte with a shadow copy (`0x200093d5`) and on a change
+  queues it as a parameter record (`0x2000962c`), and `sub_08026e44` stores the same record when one is received. It looks like
+  the link between paralleled units (inferred). Nothing else reads the shadow.
+- **DSP config:** no byte of blocks 0-7 moves with bit 7 (`tools/dsppush18k.py 120=0,0x80`). The queued record does pass through
+  the DSP, which hands it on (`FUN_00093b29`).
 
 <a id="6000xp-serving-ccaa-xx12xx"></a>
 
@@ -237,6 +261,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12: HR 120 bit 7 on the 18kPV was traced and stays low. HR 179 bit 9 is the selector the firmware uses.
 - 2026-12, [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12): HR 120 bit 0 on the 12000XP went from low to n/a (unused).
 - 12000XP: DischgCtrlType value 2 went from conflict to low. The model's own sources agree that it doesn't exist, so it is a
   Modbus-PDF-only value.

@@ -40,7 +40,7 @@
 | HR 229 | (unknown) | settings word `+0x84` | Served, meaning unknown: settings word `+0x84` on the 12000XP (boot 360); 6000XP accepts 1-65535; not served on the 18kPV. | firmware trace |
 | HR 232 | PeakShavingPower2 | Grid peak-shaving power 2 (18kPV) | 18kPV only: grid peak-shaving power limit for set 2, 0.1 kW, 0-25.5 kW; writes need HR 179 bit 7, as HR 206. | HMI trace |
 | HR 234 | (unknown) | runtime word `0x2000d178` | Served, meaning unknown: runtime word `0x2000d178` on the 12000XP; the 18kPV refuses writes, the 6000XP takes any word. | firmware trace |
-| HR 237 | GenCoolTime | Generator cool-down time | Generator cool-down time, in 0.1 min (12000XP renders `4.2Min` from 42; editor 0-99.9 min). The 18kPV stores a byte (default 4, writes 1-255) and the 6000XP 0-255, both with no screen. Which cool-down meaning applies is not traced. | HMI trace |
+| HR 237 | GenCoolTime | Generator cool-down time | Generator cool-down time, in 0.1 min on every model (12000XP renders `4.2Min` from 42; editor 0-99.9 min). On the 18kPV it is how long the inverter keeps off the AC input after a generator run ends, on top of a fixed 2 min unloaded run; values under 4 act as 4 (0.4 min), and it needs release FAAB-1818 or later. The XPs run the same two timers. The 18kPV stores a byte (default 4, writes 1-255) and the 6000XP 0-255, both with no screen. | HMI trace |
 | HR 246 lo b0 | Fan3Slope | Fan 3 slope enable | Fan 3 slope enable (bit 0 of HR 246 low byte), 12000XP only. Stored, served and validated, but the fan task never reads it and no HMI page draws it: no effect on this model. | firmware trace |
 | HR 246 lo b1-7 | Fan3MaxSpeed | Fan 3 max speed | Fan 3 max speed, 1 %, 10-100 (write-probed), 12000XP only; no effect, as Fan3Slope. | firmware trace |
 | HR 246 hi b0 | Fan4Slope | Fan 4 slope enable | Fan 4 slope enable (bit 0 of HR 246 high byte), 12000XP only. HR 246 is accepted only if both bytes have a max speed of 10-100 %. | HMI trace |
@@ -268,7 +268,7 @@ boot 101; see [`HR064_089`](HR064_089-charge-discharge-schedule.md).)
 | HR 229 | (unknown) | — | — | — | no | n/a (not served) | — |
 | HR 232 | PeakShavingPower2 | kW | 0.1 | 1 | yes | high | 0-255, only while HR 179 b7 is set |
 | HR 234 | (unknown) | — | 1 | 0 | no | low | writes refused |
-| HR 237 | GenCoolTime | min | 0.1 | 1 | no | low | 1-255 (4) |
+| HR 237 | GenCoolTime | min | 0.1 | 1 | no | high | 1-255 (4) |
 | HR 246 lo b0 | Fan3Slope | — | — | — | no | n/a (not served) | — |
 | HR 246 lo b1-7 | Fan3MaxSpeed | — | — | — | no | n/a (not served) | — |
 | HR 246 hi b0 | Fan4Slope | — | — | — | no | n/a (not served) | — |
@@ -359,7 +359,8 @@ the same label counts as manual agreement even when the text skips it.
 | HR 225 | **low:** stored, meaning unknown, no LCD field |
 | HR 226 b2, b4, b15 | **low:** stored, no LCD field |
 | HR 226 b3 | **high:** LCD checkbox, bit traced + 18kPV manual p.50, whose second Advanced-page figure shows the same checkbox. The text doesn't define it |
-| HR 227, 237 | **low:** firmware only (served and range-checked). No LCD field, and the 18kPV manual is silent (searched: system charge, charge limit, cool, cool-down, quick charge) |
+| HR 227 | **low:** firmware only (served and range-checked). No LCD field, and the 18kPV manual is silent (searched: system charge, charge limit, quick charge) |
+| HR 237 | **high:** 18kPV manual v2.4.2 p.45, p.51 `Generator Cool-Down Time (Min)` + Monitor Center Overview p.24, p.38, p.39 + DSP trace ([below](#generator-cool-down)), which also gives the 0.1 min scale. No LCD field |
 | HR 228 | **low:** Monitor Center Overview p.21, p.37 `System Charge Volt Limit(V)` + firmware bounds: writes 400-595 (`tools/write6k.py --18kpv`) = 40.0-59.5 V, a battery-voltage window that fits a charge-voltage limit. No LCD field, 18kPV manual silent. The Modbus PDF has no row past HR 198, so the bounds have nothing to agree with, and the [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12) doesn't lift a low |
 | HR 229, 246, 247, 253-255 | **n/a (not served):** constant 0, writes refused |
 
@@ -405,7 +406,7 @@ the same label counts as manual agreement even when the text skips it.
 | HR 229 | (unknown) | — | 1 | 0 | no | low | 1-65535 (360) |
 | HR 232 | PeakShavingPower2 | — | — | — | no | n/a (not served) | — |
 | HR 234 | (unknown) | — | 1 | 0 | no | low | any word (0) |
-| HR 237 | GenCoolTime | min | 0.1 | 1 | no | low | 0-255 (0) |
+| HR 237 | GenCoolTime | min | 0.1 | 1 | no | high (user override) | 0-255 (0) |
 | HR 246 lo b0 | Fan3Slope | — | — | — | no | n/a (not served) | — |
 | HR 246 lo b1-7 | Fan3MaxSpeed | — | — | — | no | n/a (not served) | — |
 | HR 246 hi b0 | Fan4Slope | — | — | — | no | n/a (not served) | — |
@@ -485,7 +486,7 @@ Only HR 204, 227 and 228 are traced on the LCD.
 | HR 226 b2, b3, b15 | **low:** served, 6000XP manual silent |
 | HR 226 b4 | **high:** 6000XP manual p.47 setting 26 + its Monitor Center chapters: v1.1.7 p.21 (to v1.3.1) names the web setting `N-PE Connect (Inner)`; v1.6.0 on calls it `N-PE Bond`; Lux SNA-US 6000 manual p.35 setting 26 calls it `N-PE Connect Function`.<br>**Default disable:** the [factory restore](provenance.md#6000xp-factory-restore-defaults) (`All to Default`) rebuilds the word at `0x200063cf` from zero, keeping only HR 226 bits 5-6, so bit 4 is clear on every grid-type selector. That agrees with Lux p.35, so Lux wins over the enable of the 6000XP manual p.47 ([Q32](../../31-factory-quirks.md)) |
 | HR 227, 228 | **high:** LCD trace (setting 36) + Monitor Center Overview p.21, p.37 `System Charge SOC Limit(%)` / `System Charge Volt Limit(V)`. 6000XP manual silent |
-| HR 237 | **low:** served, 6000XP manual silent |
+| HR 237 | **high (user override: publish the cool-down time as on the 12000XP; evidence alone: low (served, 6000XP manual silent, no LCD field)).** The ARM runs the same timers as the 12000XP's ([trace](#generator-cool-down)) |
 | HR 253, 254 | **high:** the 6000XP manual gives the margin twice: v1.6.3 p.26, p.31 (On Grid EOD, in its Monitor Center chapter; also v1.3-v1.6.0) resumes discharge above EOD SOC + 10 % or EOD voltage + 3 V, and v1.7.3 p.2 (table above) the same. Both equal the emulated defaults, 10 % and 3.0 V. It gives the margin, not a setting for it |
 
 ## Evidence
@@ -629,6 +630,7 @@ Only HR 204, 227 and 228 are traced on the LCD.
 |  | 6000XP LCD | setting 36 `batChg`, first view, area 3 | shows register × 0.1 V |
 |  | Monitor Center Overview p.21, p.37 | `System Charge Volt Limit(V)` | the voltage the battery is never charged past; a whole-system cap |
 | HR 237 GenCoolTime | 12000XP HMI | `Gen Cool Time:` Charge p3 | 0.1 min, 1 dp (`4.2Min` from 42) |
+|  | 18kPV manual v2.4.2 p.45, p.51 | `Generator Cool-Down Time (Min)` | how long to let the generator cool before it is used again |
 |  | Monitor Center Overview p.24, p.38, p.39 | `Generator Cool-Down Time(Min)` | p.24 and p.39: a rest period before the generator's output is taken again; p.38: how long the generator runs unloaded after the battery hits its stop point, before shutdown |
 |  | Monitor Center: 18kPV manual v2.4.2 p.45, p.51 | `Generator Cool-Down Time (Min)` | the rest period before the generator output is re-engaged |
 | HR 246 lo Fan3 (slope b0, max speed b1-7) | 12000XP HMI | `Fan3 Max Speed:` / `Fan3 Slope:` field-table entries 23/24 | labels exist, but no page draws them |
@@ -682,7 +684,7 @@ Only HR 204, 227 and 228 are traced on the LCD.
 | HR 227 SystemChargeSOCLimit | adds: the 101 = off sentinel and range |
 | HR 228 SystemChargeVoltLimit | adds: unit, range and default |
 | HR 232 PeakShavingPower2 | adds: unit, range, write gate |
-| HR 237 GenCoolTime | adds: the 0.1 min scale; the Overview gives two different meanings (p.24/p.39 vs p.38) |
+| HR 237 GenCoolTime | adds: the 0.1 min scale; the Overview gives two different meanings (p.24/p.39 vs p.38), and the 18kPV follows the first |
 | HR 246 lo b0 Fan3Slope | — (silent; 12000XP §16.5 names fans 1-5 as a range) |
 | HR 246 lo b1-7 Fan3MaxSpeed | — (as above) |
 | HR 246 hi b0 Fan4Slope | agrees (12000XP §16.5); Overview silent |
@@ -756,12 +758,52 @@ needs.
   Grid on (on-grid states).
 - **No engage delay on the ARM:** a controller engages on the next control pass.
 
+<a id="generator-cool-down"></a>
+
+### Generator cool-down (HR 237)
+
+**Every model scales it the same way: one count is 6 s (0.1 min).**
+
+| model | where the timer runs | scale |
+|---|---|---|
+| 12000XP (`ceaa-07xx`) | ARM `sub_0801887c`, limit `0x2000d954`, counter `0x2000d95c` | HR 237 × 300 ticks of 20 ms |
+| 6000XP (`ccaa-xx12xx`; same code in `ccaa-xx15xx`) | ARM @`0x0801190c`, limit `0x2000725c`, counter `0x20007264`; not pushed to the DSP | HR 237 × 300 ticks of 20 ms |
+| 18kPV (`FAAB-1Bxx` + DSP `FAAB-xx1C`) | DSP `0x83878`, value `0x11737`, counter `0x10056` | HR 237 × 60 000 ticks of 100 µs |
+
+**The 18kPV sequence.** The ARM starts and stops the generator; the DSP applies HR 237.
+
+1. **Stop condition met.** `sub_080130dc` sees SOC or voltage reach the end limit and sets `0x200098dd` bit 4 (@`0x080133e4`). It
+   goes to the DSP as config block 5 byte `0xb` bit 4 and lands in `0x11544` bit 9.
+2. **Unloaded run.** The DSP sets `0x1034a` bit 10 (@`0x83871`, if its own inverter-ready checks pass), and its AC-input check
+   `FUN_00090382` then reports the input as not usable. Once the inverter's state shows it off the input (`0x20009aff` bits 6-7), the
+   ARM counts a fixed 6000 ticks (2 min, @`0x080134ea`), ends the generator run and clears the bit.
+3. **Hold.** From that moment the DSP counts HR 237 × 60 000 ticks before it clears `0x1034a` bit 10. Until then it won't take the
+   AC input, so a generator that is still spinning down isn't picked up again.
+
+So on the 18kPV HR 237 is the **rest before the input is used again**, the meaning in the 18kPV manual and the Overview's p.24 and
+p.39. The unloaded run (Overview p.38) exists too, but its 2 min are fixed.
+
+- **Value path:** block 3 byte `0x20` (`tools/dsppush18k.py 237=1,3`), stored by the DSP parser `FUN_000966c1` @`0x969f5`, which
+  raises anything under 4 to 4. So writes of 1-3 act as 0.4 min.
+- **Tick:** `0x83878` is in the routine loaded at `0x837ae` that runs from RAM `0xbfae`. The ePWM1 interrupt calls it on every second
+  pass (toggle `0x10029`). TBPRD is 1500, up-down, one interrupt per period, on a 60 MHz ePWM clock: 20 kHz, halved to 10 kHz. The
+  120 MHz system clock behind that is the one the firmware passes to its own timer setup.
+- **When the hold applies:** the check uses the flag with Micro-grid on (HR 110 bit 2) or with `0x10be9` bit 15 set, which looks
+  like "input is the generator port" (inferred).
+- **Other DSP builds:** `Para375` xx1C has the same code at `0x83879`, and `Para375` xx27 has the same timer at `0x83921`. It wasn't
+  found by pattern in xx17 or xx18, which weren't followed further, although the release notes introduce the setting in FAAB-1818.
+- **The XPs** run the same pair of timers in the same order: a fixed 6000 ticks, then HR 237. What each phase holds off isn't traced
+  there, so the 18kPV reading is likely but not shown for them.
+- **Method:** static Ghidra decompile and disassembly (setup as [docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#ghidra-setup-used)). The auto-analysis leaves
+  `0x837ae` undisassembled; `tools/ghidra/Gaps.java` recovers it. No DSP was emulated and no unit was timed.
+
 ### Conflicts
 
 - **HR 218 and 219, start or stop:** the 18kPV manual p.55 and the Monitor Center Overview call set 2 a second start point;
   the LCD Menu Map and 18kPV manual v2.4.2 say it is where peak-shaving stops. The role isn't traced.
 - **HR 237, two meanings:** the Overview gives a rest period before the generator's output is taken again (p.24, p.39), and
-  how long the generator runs unloaded before shutdown (p.38). Not traced which applies.
+  how long the generator runs unloaded before shutdown (p.38). The 18kPV trace settles it as the rest
+  ([trace](#generator-cool-down)); on the XPs it is still open.
 - **HR 237 on the 12000XP, range:** the HMI editor allows 0-999 (99.9 min), but the value is served from a single byte, which
   holds at most 255.
 - **Number of served registers on the 12000XP:** the trace summary counted 26 served and 31 constant 0, but the
@@ -788,3 +830,6 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - 2026-12, **corrected:** HR 228 on the 18kPV and HR 201 on the 6000XP went from high to low. Their medium rested on "firmware
   bounds + Modbus PDF", but the PDF has no row for either, so the Monitor Center rule had no medium to raise.
 - 2026-12: HR 201 on the 6000XP went from low to high by user override.
+- 2026-12, **corrected:** HR 237 on the 18kPV went from low to high. This file called the 18kPV manual silent; v2.4.2 names the setting
+  on p.45 and p.51. The DSP trace added the scale and the meaning.
+- 2026-12: HR 237 on the 6000XP went from low to high by user override.

@@ -15,7 +15,7 @@ to a very high.
 firmware trace and rated high or very high).
 18kPV: 501 assessed, 228 traced (an LCD field backed by a
 firmware trace through the DWIN VP shadow; see provenance.md).
-6000XP: 506 assessed, 102 traced (a segment-LCD field or setting whose
+6000XP: 506 assessed, 104 traced (a segment-LCD field or setting whose
 digits follow the seeded register RAM in tools/seg6k.py; see provenance.md).
 Main overview (home) page: 26 fields on the 12000XP, 43 on the 18kPV,
 38 on the 6000XP (the `12000XP home` / `18kPV home` / `6000XP home` columns;
@@ -178,8 +178,8 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | IR 175 | — | EPS-overload recovery countdown (18kPV) | s | 1 | 0 | no | n/a (not served) | no | medium | no | n/a (not served) | firmware trace + LCD | no | no | no | — | — | — | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
 | IR 193 | VgridL1N | grid L1-N voltage | V | 0.1 | 1 | yes | high | no | n/a (not served) | yes | high | HMI trace | no | no | yes (area 8 (grid/generator), page 1; LCD traced) | — | — | — | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
 | IR 194 | VgridL2N | grid L2-N voltage | V | 0.1 | 1 | yes | high | no | n/a (not served) | yes | high | HMI trace | no | no | yes (area 8 (grid/generator), page 2; LCD traced) | — | — | — | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
-| IR 195 | — | split-phase word bank+0x44 | —; 6000XP: V | —; 6000XP: 0.1 | —; 6000XP: 1 | no | low | no | n/a (not served) | no | high | HMI trace | no | no | yes (area 8 (grid/generator), page 4; Gen1 V; LCD traced) | — | — | — | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
-| IR 196 | — | split-phase word bank+0x46 | —; 6000XP: V | —; 6000XP: 0.1 | —; 6000XP: 1 | no | low | no | n/a (not served) | no | high | HMI trace | no | no | yes (area 8 (grid/generator), page 5; Gen2 V; LCD traced) | — | — | — | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
+| IR 195 | GenVoltL1N | Generator leg 1 voltage (L1-N) | V | 0.1 | 1 | no | high | no | n/a (not served) | yes | high | HMI trace | no | no | yes (area 8 (grid/generator), page 4; Gen1 V; LCD traced) | — | — | — | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
+| IR 196 | GenVoltL2N | Generator leg 2 voltage (L2-N) | V | 0.1 | 1 | no | high | no | n/a (not served) | yes | high | HMI trace | no | no | yes (area 8 (grid/generator), page 5; Gen2 V; LCD traced) | — | — | — | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
 | IR 197-204 | — | power slots d124/d134/d130/d140/d12c/d13c/d128/d138 | W | 1 | 0 | no | low | no | n/a (not served) | no | low | firmware trace | no | no | no | — | — | — | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
 | IR 210 | — | d178 (transformed) | — | — | — | no | low | no | n/a (not served) | no | low | firmware trace | no | no | no | — | — | — | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
 | IR 211 | Peps_port | EPS-port power | W | 1 | 0 | no | medium | no | n/a (not served) | no | medium | firmware trace + HMI label (untraced) | no | no | no | — | — | — | [IR153_235-beyond-spec](IR153_235-beyond-spec.md) |
@@ -466,7 +466,7 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | HR 179 b5 | TriptimeUnit | trip-time unit | enum | — | — | no | low | no | low | no | n/a (unused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — | 3 | 3.2 | 3 | [HR176_180-power-caps-fans-FunctionEn2](HR176_180-power-caps-fans-FunctionEn2.md) |
 | HR 179 b6 | ActPowerCMDEn | active-power command enable | enum | — | — | no | low | no | low | no | n/a (unused) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — | 3 | 3.2 | 3 | [HR176_180-power-caps-fans-FunctionEn2](HR176_180-power-caps-fans-FunctionEn2.md) |
 | HR 179 b7 | GridPeakShavingEn | Grid peak-shaving enable (18kPV) | bool | — | — | no | low | yes | high | no | n/a (unused) | HMI trace | — | — | — | 3 | 3.2 | 3 | [HR176_180-power-caps-fans-FunctionEn2](HR176_180-power-caps-fans-FunctionEn2.md) |
-| HR 179 b8 | GenBoostEn | Generator boost enable | bool | — | — | yes | high | no | low | no | high | HMI trace | — | — | — | 3 | 3.2 | 3 | [HR176_180-power-caps-fans-FunctionEn2](HR176_180-power-caps-fans-FunctionEn2.md) |
+| HR 179 b8 | GenBoostEn | Generator boost enable | bool | — | — | yes | high | no | high | no | high | HMI trace | — | — | — | 3 | 3.2 | 3 | [HR176_180-power-caps-fans-FunctionEn2](HR176_180-power-caps-fans-FunctionEn2.md) |
 | HR 179 b9 | ACChgOperatingMode | AC-charge control by (0 SOC, 1 battery voltage) (18kPV) | enum | — | — | no | low | yes | high | no | n/a (unused) | HMI trace | — | — | — | 3 | 3.2 | 3 | [HR176_180-power-caps-fans-FunctionEn2](HR176_180-power-caps-fans-FunctionEn2.md) |
 | HR 180 | AFCIArcThreshold | AFCI arc threshold | — | 1 | 0 | no | medium | no | n/a (unused) | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — | 6 | 6 | 6 | [HR176_180-power-caps-fans-FunctionEn2](HR176_180-power-caps-fans-FunctionEn2.md) |
 | HR 181 | VoltWatt_V1 | volt-watt V1 | V | 0.1 | 1 | no | n/a (not served) | no | medium | no | n/a (not served) | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — | — | 4 volt-watt | — | [HR181_193-VoltWatt-QV-QP-unserved](HR181_193-VoltWatt-QV-QP-unserved.md) |
@@ -521,7 +521,7 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | HR 229 | (unknown) | settings word `+0x84` | — | 1 | 0 | no | low | no | n/a (not served) | no | low | firmware trace | — | — | — | 6 | — | 6 | [HR199_255-beyond-spec](HR199_255-beyond-spec.md) |
 | HR 232 | PeakShavingPower2 | Grid peak-shaving power 2 (18kPV) | kW | 0.1 | 1 | no | n/a (not served) | yes | high | no | n/a (not served) | HMI trace | — | — | — | — | 5 | — | [HR199_255-beyond-spec](HR199_255-beyond-spec.md) |
 | HR 234 | (unknown) | runtime word `0x2000d178` | — | 1 | 0 | no | low | no | low | no | low | firmware trace | — | — | — | 6 | — | 6 | [HR199_255-beyond-spec](HR199_255-beyond-spec.md) |
-| HR 237 | GenCoolTime | Generator cool-down time | min | 0.1 | 1 | yes | high | no | low | no | low | HMI trace | — | — | — | 6 | 6 | 6 | [HR199_255-beyond-spec](HR199_255-beyond-spec.md) |
+| HR 237 | GenCoolTime | Generator cool-down time | min | 0.1 | 1 | yes | high | no | high | no | high (user override) | HMI trace | — | — | — | 6 | 6 | 6 | [HR199_255-beyond-spec](HR199_255-beyond-spec.md) |
 | HR 246 hi b0 | Fan4Slope | Fan 4 slope enable | bool | — | — | yes | high | no | n/a (not served) | no | n/a (not served) | HMI trace | — | — | — | 6 | — | — | [HR199_255-beyond-spec](HR199_255-beyond-spec.md) |
 | HR 246 hi b1-7 | Fan4MaxSpeed | Fan 4 max speed | % | 1 | 0 | yes | high | no | n/a (not served) | no | n/a (not served) | HMI trace | — | — | — | 6 | — | — | [HR199_255-beyond-spec](HR199_255-beyond-spec.md) |
 | HR 246 lo b0 | Fan3Slope | Fan 3 slope enable | bool | — | — | no | n/a (unused) | no | n/a (not served) | no | n/a (not served) | firmware trace | — | — | — | 6 | — | — | [HR199_255-beyond-spec](HR199_255-beyond-spec.md) |

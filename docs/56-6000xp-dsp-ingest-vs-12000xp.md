@@ -90,7 +90,7 @@ Result for the fields an IR is served from (BE16 unless noted; the 12k bank offs
 | 5 | +0x1b u8 | `0x2000bb6c` | `0x20005a60` | IR 22 | low |
 | 11 | +0x15 / +0x17 | `0x2000ce88` / `ce8a` | `0x20006aa4` / `6aa6` | IR 193 / 194 | very high, LCD traced |
 | 11 | +0x19 / +0x1b | `0x2000ce8c` / `ce8e` | `0x20006aa8` / `6aaa` | IR 127 / 128 | very high, LCD traced |
-| 11 | +0x29 / +0x2b | `0x2000cea0` / `cea2` | `0x20006abc` / `6abe` | IR 195 / 196 | high (LCD shows them; no Modbus PDF name) |
+| 11 | +0x29 / +0x2b | `0x2000cea0` / `cea2` | `0x20006abc` / `6abe` | IR 195 / 196 (`GenVoltL1N` / `GenVoltL2N`) | high (LCD shows them; no Modbus PDF name) |
 
 On both images the IR getter applies **the same transform** to each of these (`reg_ram_trace.py`: raw,
 ÷10 for IR 107/65/66, ×10 for IR 18), so the register value is the frame word in both.
@@ -289,6 +289,7 @@ the frame is nonetheless the same, routine for routine:
 |---|---|---|
 | frame header (`0x49`, type 1, mode `+4`, fault BE32 `+5`, warn BE32 `+9`, …) | `FUN_000968b3` | `FUN_003ef3b4` |
 | tag records from `+0x14` | `FUN_00092110` | `FUN_003eeab6` |
+| generator voltage and its two legs (tag 2 `+0x23`, tag 11 `+0x29`/`+0x2b`) | `FUN_0009c640` | `FUN_003f091d` |
 | two-thermistor averager (tag 0 `+0x20`/`+0x22`) | `FUN_0009cd3f` | `FUN_003f12d0` |
 | over-temperature alarm bits | `FUN_00098199` | `FUN_003ede02` |
 
