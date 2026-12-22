@@ -302,20 +302,23 @@ The Monitor Center is silent on: HR 110 bit 10, HR 110 bits 12-13 PVCTSampleRati
 |---|---|---|
 | write gate (emulated) | setting bit 10 is refused (exception 3) on selector 1 or 5 (`0x08020cbc`); accepted on 0 and 2 | refused on selector 1 only (`0x08037d84`); accepted on 0, 2 and 5 |
 | panel | the Hybrid Setting page isn't in the menu on selector 1 or 5 (`sub_0800cd9c`; rendered: 3 Application pages on 1, 4 on 0) | the LCD's hybrid/export/percent views are skipped on selector 1 (`0x08009d2e`, static) |
-| regional defaults | selector 1 or 5 clears bit 10, HR 21 bit 15 and HR 103 (`0x08012fca`, static) | selector 5 turns bit 10 and HR 21 bit 15 **on**, at 50 % (`0x0801517a`, static) |
+| defaults | selector 1 or 5 clears bit 10, HR 21 bit 15 and HR 103 (`0x08012fca`, static) | nothing on the selector. HR 19 (device type) bits 9-12 = 5 turns bit 10 and HR 21 bit 15 **on**, at 50 % (`0x08015170`, static); a 6000XP is device type 38, where that field is 0 |
 | ARM reader | power calculation `sub_08018d44` (`0x08019650`, `0x08019804`) | power calculation (`0x080125f4`) |
 | sent to the DSP | config block 0 `0x1c` bit 5; HR 21 bit 15 is bit 0 of the same byte | same |
 | DSP readers of bit 5 (static) | flags word `0xae04`: grid power loop, status codes, on-grid transition checks (e.g. `0x9740a`, `0x980a1`, `0x987d7`) | flags word `0x9b05`: seven functions (e.g. `0x3ef6a8`, `0x3ef7f8`, `0x3f237c`) |
 
 - **Not `n/a (unused)`:** both ARMs and both DSPs read it, so the [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12)
   doesn't apply.
-- **Hardware:** firmware can't show whether these units have the hardware to run on-grid in hybrid mode. Defaults that turn it on
-  for another selector suggest the code serves other markets' variants (inferred).
+- **Hardware:** firmware can't show whether these units have the hardware to run on-grid in hybrid mode. The only defaults that turn it
+  on are for another device type, so the code is likely shared with a different product (inferred).
 - **HR 21 bit 15 is not locked, and has a use of its own.** On selector 1 both ARMs accept writes to it and to HR 103 (emulated).
   With HR 179 bit 11 (AC couple) on, both DSPs test it, without bit 10, in the grid-present states `0x04`, `0x10`, `0x11` and
   `0x19`, before they switch an output that looks like the AC-couple/Smart Load port relay (`FUN_0009c718`; 6000XP `FUN_003efda0`;
   static, the output isn't traced to a part). The 12000XP ARM's [AC-couple controller](IR153_235-beyond-spec.md#ir-153--ac-couple-power)
-  has the same condition. So it lets AC-coupled PV connect while the grid is present; surplus reaching the grid is inferred, not tested.
+  has the same condition. Emulated on the 12000XP with HR 0 = `0x1ac1`, bit 10 off and HR 179 bit 11 on: IR 77 bit 2 (AC couple engaged)
+  sets in states `0x04`, `0x10`, `0x11` and `0x19` with HR 21 bit 15 on, and in none of them with it off. So it lets AC-coupled PV
+  stay connected while the grid is present. Surplus reaching the grid is inferred, but the [export reading](IR026_027-Ptogrid_Ptouser.md)
+  (IR 26) has its own branch for exactly this case, on both models. HR 103 isn't tested on this path.
 - **Don't change the selector to unlock bit 10:** it also reloads the grid-protection limits ([HR 0](HR000_001-model-code.md)).
 
 ## Test coverage
@@ -329,6 +332,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12: a first version of "Is Hybrid Mode dead?" said 6000XP selector 5 turns hybrid mode on. The field tested there is HR 19
+  bits 9-12, not HR 0.
 - 2026-12: the 12000XP section said export needs Hybrid Mode, full stop. HR 21 bit 15 also acts alone in AC coupling. The 6000XP
   rating note called bit 10 "stored only"; its ARM and DSP read it.
 - 2026-12, [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12): HR 110 bit 0, bit 3, bit 14, bit 15 on the 6000XP went from medium to high.

@@ -68,6 +68,21 @@ The defaults routine `sub_08012a9c` writes every field one at a time, which give
 [provenance.md](provenance.md#real-unit-dongle-captures)). They differ in HR 0 bits 0-4 and bit 15, and in HR 1 bits 1-3. Bits
 0-4 = 1 still selects grid default set B.
 
+**What each selector value (HR 0 bits 0-4) sets**, read back after an emulated HR 0 write on both images. The names are ours; no screen,
+manual or document names the values:
+
+| selector | HR 90 / HR 91 | also |
+|---|---|---|
+| 1 | 240 V / 60 Hz | locks out hybrid mode ([HR 110](HR110-FunctionEn1.md#is-hybrid-mode-dead-12000xp-and-6000xp)); 12000XP clears HR 110 bit 0 |
+| 2 | 240 V / 60 Hz | hybrid mode allowed |
+| 3, 4 | 127 V / 60 Hz | |
+| 5 | 220 V / 50 Hz | 12000XP locks out hybrid mode, as on 1 |
+| 8 | 220 V / 50 Hz | grid default set A (tighter frequency limits) |
+| 0 | 220 V / 50 Hz | the image's own default |
+
+So 1 and 2 are the same supply, with and without hybrid mode. Selector 1 reads as "North American off-grid" (inferred). The one
+12000XP and two 6000XPs we have readings from are on 1.
+
 **HR 0:**
 
 | bits | field (ours) | default | real unit | what uses it |
