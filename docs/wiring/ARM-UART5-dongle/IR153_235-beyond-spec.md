@@ -26,7 +26,7 @@ Names in *italics*, and *Paccouple* / *Eaccouple*, are ours, not a vendor name.
 | IR 211 | Peps_port | EPS-port power | Power out of the EPS (backup) port, whole W, on-grid and off-grid; the total port output that Psmart is capped at, minus Psmart. Not on the 18kPV. | firmware trace + HMI label (untraced) |
 | IR 212 | Pgrid_side | grid-side power | Grid-side load, whole W: the on-grid load less Psmart and Peps_port, clamped at 0. Not on the 18kPV. | firmware trace + HMI label (untraced) |
 | IR 213 | — | c06e | Internal word, raw; meaning not traced. Not on the 18kPV. | firmware trace |
-| IR 232 | Psmart | smart-port power | Power out of the Smart Load port, whole W: the filtered outbound part of the port's signed power, non-zero only while Smart Load is engaged (IR 77 bit 4), capped at the total port output. Not on the 18kPV; 6000XP served, meaning not traced. | firmware trace + HMI label (untraced) |
+| IR 232 | Psmart | smart-port power | Power out of the Smart Load port, whole W: the filtered outbound part of the port's signed power, non-zero only while Smart Load is engaged (IR 77 bit 4), capped at the total port output. Not on the 18kPV. 6000XP: the same calculation, on a port power its DSP sends with the opposite sign. | HMI trace |
 | IR 233 | Eaccouple_day | AC-couple energy today | 12000XP: AC-couple energy today, 0.1 kWh, the inverter's own integral of IR 153; the same on the 6000XP (parity with the DSP sign modelled, docs/56 §5). Not on the 18kPV. | firmware trace (placement only) |
 | IR 234-235 | Eaccouple_all (L/H pair, u32) | AC-couple energy total | 12000XP: lifetime AC-couple energy, 0.1 kWh, u32 (IR 234 low word, IR 235 high), same integral as IR 233; the same on the 6000XP. Not on the 18kPV. | firmware trace (placement only) |
 
@@ -71,7 +71,7 @@ Names in *italics*, and *Paccouple* / *Eaccouple*, are ours, not a vendor name.
 | IR 211 | Peps_port | W | 1 | 0 | no | medium | no |
 | IR 212 | Pgrid_side | W | 1 | 0 | no | medium | no |
 | IR 213 | — | — | — | — | no | low | no |
-| IR 232 | Psmart | W | 1 | 0 | no | medium | no |
+| IR 232 | Psmart | W | 1 | 0 | yes | high | no |
 | IR 233 | Eaccouple_day | kWh | 0.1 | 1 | no | high (user override, provisional) | no |
 | IR 234-235 | Eaccouple_all (L/H pair, u32) | kWh | 0.1 | 1 | no | high (user override, provisional) | no |
 
@@ -124,7 +124,7 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 | IR 171-173, 175 | **n/a:** constant 0 |
 | IR 193, 194 | **high:** HMI + 12000XP manual p.50 (Fig 14.9), name and unit |
 | IR 211, 212 | **medium (HMI only)** |
-| IR 232 | **medium (HMI only).** Sign, gating and cap were read back over Modbus and match the manual's Smart Load rules (p.43), but the manual has no `Psmart` definition, so the two don't agree on the *field* |
+| IR 232 | **high:** the HMI's `Psmart:` row (1 W, same RAM) + the Lux SNA-US 12K manual p.41, whose specification table gives *smart load power* as a share of the total output and the Smart Load port's own output, both in W. The EG4 manual names no such power, so the [twin manual](provenance.md#luxpower-twin-manuals-owner-decision-2026-12) fills the gap. It names the quantity and unit, not a live reading, much as a spec table names HR 164 on the 6000XP. Sign, gating and cap were read back over Modbus and match the EG4 manual's Smart Load rules (p.43) |
 | IR 233-235 | **high by user override, provisional**, pending a real-unit test ([overrides](provenance.md#user-overrides)). **Evidence alone: medium:** firmware trace only; no HMI row and no manual text |
 | IR 197-204 | **low:** the ÷10 → 1 W transform is proven, the meaning unknown; no Data row reads these slots |
 | IR 195, 196 | **high** by [ARM/DSP parity with the 6000XP](provenance.md#parity-from-the-6000xp) (owner decision, 2026-12): the same DSP routine, scale and frame field feed them on both models ([trace](#ir-195-and-196-on-the-12000xp)). No HMI row and no 12000XP manual text |
@@ -294,7 +294,8 @@ IR 171-173 and 175 read a constant 0 (no RAM read). The LCD truncates the area 8
 | IR 195, 196 | **high:** LCD trace + 6000XP manual p.38, where the cycle order (Grid1 V, Grid2 V, Grid Hz, Gen1 V, Gen2 V, Gen Hz, …) makes these pages `Gen1 Voltage` and `Gen2 Voltage`. The Modbus PDF's input table ends at IR 152, so it is silent |
 | IR 211 | **medium** by rule A, kind 3: same value as the 12000XP in 70/70 runs, non-zero in 37 (`tools/parity6k.py power`; [docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results)) |
 | IR 212 | **medium** by rule A, kind 3: same value in 70/70 runs, non-zero in 14, and in 70/70 with `--settings export`, each image given its own DSP's tag-0 version byte ([docs/56 §4.3](../../56-6000xp-dsp-ingest-vs-12000xp.md#43-the-dsp-version-byte-picks-the-6000xps-grid-power-source-2026-12)) |
-| IR 174, 197-204, 210, 213, 232 | **low:** served, but the 6000XP manual is silent and no LCD field shows them |
+| IR 174, 197-204, 210, 213 | **low:** served, but the 6000XP manual is silent and no LCD field shows them |
+| IR 232 | **low:** the 6000XP manual names no smart load power and no LCD field shows it. Its ARM does compute the 12000XP's `Psmart` ([trace](#ir-232-on-the-6000xp)), but only once the DSPs' opposite signs are modelled, which no rule A kind covers. The same gap as IR 153, which the owner raised by override |
 
 ## Evidence
 
@@ -347,6 +348,7 @@ The Modbus PDF is silent on every register here, so no row cites it.
 |  | others | — | silent |
 | IR 232 Psmart | 12000XP HMI | `Psmart:` Data › LOAD row 1 | 1 W |
 |  | 12000XP manual p.43 | `SMART LOAD` (§13.1) | when the Smart Load port switches on and off; no power reading named |
+|  | Lux SNA-US 12K manual p.41 (12000XP) | `smart load power`, `Max. Smart load Port Output` (specification table) | the rated output covers load and smart load power together; the port alone can put out 6000 W L-N, 12000 W L-L |
 |  | others | — | silent (the Monitor Center covers the Smart Load settings, not its power) |
 | IR 233 Eaccouple_day | Monitor Center Overview p.10 | `AC couple/Generator` (Energy Overview) | AC-couple or generator energy, per day/month/year |
 |  | others | — | silent (no HMI row, no manual text) |
@@ -873,6 +875,36 @@ opposite signs (the 12000XP DSP adds it where the 6000XP DSP subtracts it), so f
 That is static DSP evidence, and no rule A kind covers a sign flipped on both sides, so rule A lifts nothing. The
 owner published the three rows at high (provisional) instead, as on the 12000XP.
 
+<a id="ir-232-on-the-6000xp"></a>
+
+### IR 232 on the 6000XP: the same calculation
+
+The outbound half works like the inbound one above. Images: `ceaa-07xx` and `ccaa-xx12xx`.
+
+| step | 12000XP | 6000XP |
+|---|---|---|
+| engage (thresholds, PV gate, HR 179 b15) | `sub_08035590` → `0x2000d9c8` bit 5 | `0x0801ae40` → `0x200072cc` bit 5, the same tests in the same order |
+| filter, only while engaged | `bank+0x88` when **> 0** → float `0x2000d9b4` | `bank+0x78` when **< 0**, negated → float `0x200072bc` (`0x08011e9a`-`0x08011efc`) |
+| served | `0x2000d164` ÷ 10 | `0x20006bb4` ÷ 10 |
+
+- **Whole path from DSP frames** (`tools/parity6k.py power 70 --settings smartload --dsp-sign`, engaged flag forced):
+  IR 232 and IR 77 agree in 70/70 runs, IR 232 non-zero in 17. IR 211 and 212, which subtract it, agree too.
+- **With the engage controllers run for real** (`tools/parity6k.py port 300`, two seeds): random settings, battery, PV, mode and
+  port power, many right at a threshold. IR 232 and IR 77 bits 3 and 4 agree in 600/600 steps (IR 232 non-zero in 104), and
+  neither image breaks the rules documented [above](#smart-load-port-controllers-vs-the-manual-dynamic-test).
+- **Control:** without the DSP sign, IR 232 and IR 77 bit 3 differ, so the result rests on the
+  [static DSP finding](../../56-6000xp-dsp-ingest-vs-12000xp.md#tag-3-0x2b-the-two-dsps-use-opposite-signs-2026-12). Bit 4 doesn't use it.
+- **Not covered:** the runs write PV power and battery values into each image's RAM, and no real unit with a smart load has been read.
+- **`ccaa-xx15xx`** has the same engage and flag code and serves IR 232 from its matching slot (static).
+
+### Older 12000XP firmware
+
+The Smart Load *readings* are new in `07xx`; the *settings* aren't. `ceaa-06xx` has the engage controller (`0x0801ebc6`), but no
+`Psmart:` label, and no read of the engaged bit like the ones `07xx` uses for IR 232 and IR 77 bit 4 was found (static, by code
+pattern). IR 77 reads 0 there ([docs/54](../../54-luxpower-vs-eg4-firmware.md)), and the real-unit captures, from a unit whose HR 9 is
+`0x0200`, read IR 77 = 0 and IR 232 = 0 in every poll. So before `07xx`, expect 0 whatever the port does. IR 232 itself couldn't be
+probed on `06xx`: the emulated image didn't answer.
+
 ### Conflicts
 
 - [`docs/33`](../../33-usart2-telemetry-bank.md) §2's "parsed but not mapped" list is stale for `+0x14, +0x16, +0x18, +0x26,
@@ -889,6 +921,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   readback, HR 179 b11|b13 refusal) and `test_smart_load_controller_and_ir232`
   (Smart Load threshold, PV gate, off-grid bypass, readback and total-output cap).
   Both are factory-only oracles; our firmware does not serve these registers yet.
+  The 6000XP has no test, only a probe: `tools/parity6k.py port` (engage controllers, IR 232, IR 77 b3/b4, both images).
 - **IR 170, 211, 212 (and IR 16/17/24/27, Grid-tab `Pload`):** `test_load_power_derivation`
   in [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py)
   (factory-only oracle: signed bank words → each load value, on-grid and off-grid).
@@ -911,3 +944,5 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   no row for them.
 - 2026-12: IR 195 and 196 got the names `GenVoltL1N` and `GenVoltL2N`. On the 12000XP they went from low to high by parity with the
   6000XP; on the 6000XP they are now marked traced, which had waited only for a name.
+- 2026-12: IR 232 on the 12000XP raised from medium to high on the Lux SNA-US 12K manual's specification table. On the 6000XP its
+  meaning is now traced, but the rating stays low.

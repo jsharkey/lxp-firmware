@@ -749,9 +749,10 @@ register/setting located, a factory oracle, then ours.
   [`docs/11`](11-12000xp-revisions.md). **Open:** config-flash persistence for 162/164,
   and the RTOS resume *control* path that reads them (reuses `dischg_gate`, T15).
 - **#11 Smart Load display** — the `Psmart`/`Peps_port`/`Pgrid_side` strings are a
-  **debug-trace** table (with `Fgrid`/`Vgen`/`Pinv`/`Run_Trace`…), not clean Modbus
-  registers, so the monitoring IRs for them still need a separate source hunt. Lower
-  priority than the register features.
+  **debug-trace** table (with `Fgrid`/`Vgen`/`Pinv`/`Run_Trace`…). The IRs are since
+  found: Psmart = IR 232, Peps_port = IR 211, Pgrid_side = IR 212
+  ([IR 153-235](wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md)). Our firmware doesn't
+  serve them yet. Lower priority than the register features.
 - **#6 Quick Charge** (`Quick Charge Start`, `System Charge SOC/Volt Limit`) — **not
   spec-mapped.** The EG4 protocol register table (lxp-factory) runs to HR 198 and its
   170-198 slots are SOCCurve / grid-support (VoltWatt/QV/QP) / gen-charge — none of the

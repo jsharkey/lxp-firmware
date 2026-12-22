@@ -14,6 +14,9 @@ writes only stdout.
   python3 tools/parity6k.py energy [N] --settings accouple # same, with AC Couple engaged
   python3 tools/parity6k.py energy [N] --settings accouple --dsp-sign  # ... with the 6000XP
                                            # DSP's sign for the Smart Load port power
+  python3 tools/parity6k.py power [N] --settings smartload --dsp-sign  # Smart Load engaged
+  python3 tools/parity6k.py port [N]       # the Smart Load engage controller itself, then
+                                           # classifier -> power: IR 77 bits 1-4, 153, 232
   python3 tools/parity6k.py can [N]        # BMS CAN frames -> each image's CAN1 RX path
   python3 tools/parity6k.py can [N] --limits  # ... + the charge/discharge-current ramp (IR 81/82)
   python3 tools/parity6k.py can [N] --limits --brand B --seed S  # ... with lithium brand B
@@ -54,6 +57,9 @@ How each run works:
                 is not run): sets IR 77 bit 2, and the power calculation then
                 filters the Smart Load port power (DSP tag 3 +0x2b BE32) into
                 IR 153 (and IR 233/234).
+      smartload HR 179 b13 SmartLoadEn + the Smart Load controller's "engaged" flag
+                bit 5 of the same word: sets IR 77 bit 4, and the power calculation
+                then filters the outbound part of the same field into IR 232.
     The byte distribution is widened to full-range bytes for these runs, so
     signed s32 fields take both signs and powers cross the 100 W export floor.
   * --dsp-sign (with any of the above): negate tag 3 +0x2b (BE32, the Smart
@@ -61,6 +67,14 @@ How each run works:
     side: the 6000XP DSP subtracts this quantity where the 12000XP DSP adds it
     (output and grid power, docs/56 §5), so the same physical flow reaches the
     wire with opposite signs. Static DSP evidence, not a capture.
+  * port: the Smart Load controller (12k sub_08035590, 6k 0x0801ae40) is run for
+    real, not forced. N random steps of battery voltage, SOC, PV, mode, port power,
+    total output and settings (HR 120 volt/SOC, 179 b13/b15, 213-217), half of them
+    on or next to a threshold, are written into each image's own RAM; then the
+    controller, the classifier and the power calculation run. The port power goes in
+    with each DSP's own sign (docs/56 §5). Both images are compared with each other
+    AND with a small model written from the documented rules (model_port), so a
+    fault shared by both would show too. The latch carries over between steps.
   * can --limits: as can, but the frames carry realistic values: 0x351 charge V
     48.0-60.0 V, charge/discharge current 0-200.0 A, discharge V 40.0-48.0 V;
     0x355 SOC and SOH 0-100 % (SOC at 90 or more in half the runs). After the
@@ -111,11 +125,15 @@ CFG = {
                 dist=0x0802677a, get=0x0801deec, energy=0x2000c95c, hrget=0x0801d48c,
                 settings=0x2000c85c, acflag=0x2000d9c8, bmsagg=0x080359dc, ramp=0x08033c10,
                 link=0x2000db3c, fresh=(0x2000da3c, 0x04), vbat=0x2000ce66,
+                bank=0x2000ce5c, port=0x88, out=0x64, pv=(0x2000cef0, 0x2000cef4),
+                soc=0x2000d7b0, smartctl=0x08035590, portsign=1,
                 fn=dict(classify=0x0801a678, power=0x08018d44, energy=0x080365b0)),
     "6k": dict(img="reference/ccaa-xx12xx_comm_250806.bin", fbuf=0x20004af0, ctr=0x20007342, dspver=8,
                dist=0x0802098a, get=0x08035088, energy=0x200064ac, hrget=0x0803468c,
                settings=0x200063ac, acflag=0x200072cc, bmsagg=0x0801b390, ramp=0x080194f4,
                link=0x2000745d, fresh=(0x20007340, 0x02), vbat=0x20006a80,
+               bank=0x20006a78, port=0x78, out=0x54, pv=(0x20006e20, 0x20006e24),
+               soc=0x200070d0, smartctl=0x0801ae40, portsign=-1,
                fn=dict(classify=0x08013674, power=0x08011dd8, energy=0x0801c158)),
 }
 MODES = (0x04, 0x10, 0x20, 0x40, 0x14, 0x0c, 0x11)       # running states (IR000-State)
@@ -136,10 +154,12 @@ CAN_IDS = (0x351, 0x355, 0x356, 0x359, 0x35a, 0x35c)
 # that must show them, then extra registers to compare.
 SETTINGS = {
     "export": dict(writes=[(0x13, 4, 0x04008000), (0x9c, 2, None, 1000)],
-                   expect={21: 0x8000, 110: 0x0400, 103: 100}, acflag=False,
+                   expect={21: 0x8000, 110: 0x0400, 103: 100}, flag=0,
                    regs=[26, 27, 77, 170]),
-    "accouple": dict(writes=[(0x23, 4, 1 << 11)], expect={179: 0x0800}, acflag=True,
+    "accouple": dict(writes=[(0x23, 4, 1 << 11)], expect={179: 0x0800}, flag=0x40,
                      regs=[26, 77, 153, 170, 232, 233, 234]),
+    "smartload": dict(writes=[(0x23, 4, 1 << 13)], expect={179: 0x2000}, flag=0x20,
+                      regs=[26, 77, 153, 170, 211, 212, 232]),
 }
 PIPE = {"classify": ["classify"], "power": ["classify", "power"],
         "energy": ["classify", "power", "energy"]}
@@ -201,8 +221,8 @@ def apply_settings(k, sim, name):
         cur = int.from_bytes(sim.uc.mem_read(a, width), "little")
         val = (cur | mask) if mask is not None else w[3]
         sim.uc.mem_write(a, val.to_bytes(width, "little"))
-    if sc["acflag"]:
-        b = sim.uc.mem_read(c["acflag"], 1)[0] | 0x40
+    if sc["flag"]:
+        b = sim.uc.mem_read(c["acflag"], 1)[0] | sc["flag"]
         sim.uc.mem_write(c["acflag"], bytes([b]))
 
 
@@ -296,6 +316,115 @@ def cmd_dsp(which, n, settings=None):
             subs["sub+0x%x" % o].append((sub["12k"][o], sub["6k"][o]))
     runs.update(subs)
     report(regs, runs, extra=subs.keys())
+
+
+def port_steps(n, seed=0):
+    """Random settings/physics steps; half the values sit on or beside a threshold."""
+    R = random.Random(seed)
+    cfg = None
+    for i in range(n):
+        if i % 25 == 0:            # a new settings set; the latch carries over
+            lo, los = R.randrange(400, 570), R.randrange(0, 95)
+            cfg = dict(en=R.random() < .92, always=R.random() < .25, soc_mode=R.random() < .5,
+                       v_on=R.randrange(lo + 20, 591), v_off=lo,
+                       s_on=R.randrange(los + 5, 101), s_off=los, pv_min=R.randrange(0, 60))
+        near = lambda v, sp: max(0, v + R.randrange(-sp, sp + 1))
+        vb = near(R.choice((cfg["v_on"], cfg["v_off"])) * 10, 12) if R.random() < .5 \
+            else R.randrange(4000, 6000)
+        soc = min(100, near(R.choice((cfg["s_on"], cfg["s_off"])), 1)) if R.random() < .5 \
+            else R.randrange(0, 101)
+        pv = near((cfg["pv_min"] + 1) * 1000, 3) if R.random() < .5 else R.randrange(0, 120000)
+        pv1 = R.randrange(0, pv + 1)
+        yield dict(cfg, vbat=vb, soc=soc, bms=R.random() < .9, pv=(pv1, pv - pv1),
+                   mode=R.choice((0x04, 0x10, 0x11, 0x19, 0x14, 0x0c, 0x40, 0x80)),
+                   port=R.choice((0, R.randrange(-60000, 60000), R.randrange(5000, 120000))),
+                   out=R.randrange(0, 120000))
+
+
+class model_port:
+    """The documented Smart Load rules (IR153_235 'port controllers'), not the images."""
+    latch_v = latch_s = False
+
+    def step(self, p):
+        if not p["en"]:
+            self.latch_v = self.latch_s = False
+            return False
+        v = p["vbat"] // 10
+        self.latch_v = not p["soc_mode"] and (v >= p["v_off"] if self.latch_v else v >= p["v_on"])
+        self.latch_s = p["soc_mode"] and p["bms"] and \
+            (p["soc"] >= p["s_off"] if self.latch_s else p["soc"] >= p["s_on"])
+        if (self.latch_v or self.latch_s) and \
+                (sum(p["pv"]) // 1000 > p["pv_min"] or p["mode"] in (0x40, 0x80)):
+            return True
+        return p["always"] and p["mode"] in (0x04, 0x10, 0x11, 0x19)
+
+
+def port_seed(k, sim, p):
+    c = CFG[k]
+
+    def w(a, v, n):
+        sim.uc.mem_write(a, (v & ((1 << 8 * n) - 1)).to_bytes(n, "little"))
+
+    def field(off, n, mask, v):
+        a = c["settings"] + off
+        w(a, int.from_bytes(sim.uc.mem_read(a, n), "little") & ~mask | v, n)
+    field(0x23, 4, 0xa800, p["en"] << 13 | p["always"] << 15)
+    field(0x33, 2, 0x30, p["soc_mode"] << 4)
+    for off, n, key in ((0x46, 2, "v_on"), (0x48, 2, "v_off"), (0x4a, 1, "s_on"),
+                        (0x4b, 1, "s_off"), (0x4c, 1, "pv_min")):
+        w(c["settings"] + off, p[key], n)
+    w(c["bank"], p["mode"], 1)
+    w(c["vbat"], p["vbat"], 2)
+    w(c["bank"] + c["port"], c["portsign"] * p["port"], 4)
+    w(c["bank"] + c["out"], p["out"], 4)
+    for a, v in zip(c["pv"], p["pv"]):
+        w(a, v, 4)
+    w(c["soc"], p["soc"], 1)
+    for a in (c["soc"] + 0x13, c["soc"] + 0x14 + 0x13):      # this unit's / the shared BMS record
+        b = sim.uc.mem_read(a, 1)[0]
+        w(a, b & 0xfe | (p["bms"] and a == c["soc"] + 0x13), 1)
+    a, m = c["fresh"]
+    w(a, sim.uc.mem_read(a, 1)[0] | m, 1)
+
+
+def cmd_port(n, passes=6):
+    sims = {k: boot(k)[0] for k in CFG}
+    regs = [77, 153, 232]
+    runs = {r: [] for r in regs}
+    model, bad, tally, hrbad = model_port(), [], {"on": 0, "flow": 0, "capped": 0}, 0
+    for i, p in enumerate(port_steps(n)):
+        want, out = model.step(p), {}
+        for k, sim in sims.items():
+            c = CFG[k]
+            port_seed(k, sim, p)
+            if i % 25 == 0:        # the RAM written is what the HRs serve
+                hr = [sim.call(c["hrget"], (r,)) & 0xffff for r in (213, 214, 215, 216, 217)]
+                hrbad += hr != [p[x] for x in ("v_on", "v_off", "s_on", "s_off", "pv_min")]
+                hrbad += (sim.call(c["hrget"], (179,)) >> 13 & 1) != p["en"]
+            sim.call(c["smartctl"], ())
+            for _ in range(passes):
+                port_seed(k, sim, p)
+                for fn in PIPE["power"][:1]:      # the classifier calls the power calc
+                    sim.call(c["fn"][fn], ())
+            out[k] = {r: sim.call(c["get"], (r,)) & 0xffff for r in regs}
+            b4, b3 = out[k][77] >> 4 & 1, out[k][77] >> 3 & 1
+            if b4 != want:
+                bad.append((i, k, "bit 4", b4, int(want)))
+            if out[k][232] and not (want and p["port"] > 0):
+                bad.append((i, k, "IR 232 non-zero", out[k][232], 0))
+            if b3 != (b4 and p["port"] > 0 and p["out"] > 0) and out[k][232] > 0:
+                bad.append((i, k, "bit 3", b3, None))
+        for r in regs:
+            runs[r].append((out["12k"][r], out["6k"][r]))
+        tally["on"] += want
+        tally["flow"] += out["12k"][232] > 0
+        tally["capped"] += bool(want and p["port"] > p["out"])
+    print("%d steps: engaged in %d, IR 232 non-zero in %d, port above total output in %d; "
+          "settings read back wrong: %d\n" % (n, tally["on"], tally["flow"], tally["capped"], hrbad))
+    for b in (3, 4):
+        runs["77 bit %d" % b] = [(x >> b & 1, y >> b & 1) for x, y in runs[77]]
+    report(regs, runs, extra=("77 bit 3", "77 bit 4"))
+    print("\nagainst the documented rules: %d mismatches %s" % (len(bad), bad[:5] or ""))
 
 
 def served_ram(k, regs):
@@ -462,12 +591,14 @@ def cmd_legs(pcaps):
 
 
 def main():
-    if len(sys.argv) < 2 or sys.argv[1] not in ("classify", "power", "energy", "can", "legs"):
+    if len(sys.argv) < 2 or sys.argv[1] not in ("classify", "power", "energy", "port", "can", "legs"):
         print(__doc__)
         sys.exit(2)
     which = sys.argv[1]
     if which == "legs":
         cmd_legs(sys.argv[2:])
+    elif which == "port":
+        cmd_port(int(sys.argv[2]) if len(sys.argv) > 2 else 1000)
     elif which == "can":
         args = [a for a in sys.argv[2:] if a != "--limits"]
         opt = {"--brand": None, "--seed": 0}
