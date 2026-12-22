@@ -115,7 +115,7 @@ functions from [`docs/07`](07-dsp-ac-first-mode.md) (they store into the
 | off | w | → |
 |----|---|---|
 | 0x15 | 2 | `0xAD54` (mask) |
-| 0x17 / 0x19 / 0x1B | 2·3 | →`FUN_0009C0C4` (0x19 = rsv) |
+| 0x17 / 0x19 / 0x1B | 2·3 | →`FUN_0009C0C4` (0x19 = HR 177, not reserved) |
 | 0x1D / 0x1F / 0x21 | 2·3 | →`FUN_0009C118` (0x1F = rsv) |
 | 0x23 / 0x25 / 0x26 | 2+1+1 | →`FUN_0009CC77` (0x25 = rsv byte; 0x26 = u8 arg) |
 | 0x27 | 1 | flag: if ==1, clears `0xB254/0xB255/0xAE2D` |

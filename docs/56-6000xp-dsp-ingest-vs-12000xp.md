@@ -411,6 +411,11 @@ python3 tools/dsp_hex2bin.py CCAA-xxxx12_dsp_251010_3.hex xx12.bin --byte-addres
 - **Decompile:** `tools/ghidra/DecAll.java` with `DEC_OUT=…` set (keep the output outside the repo),
   then `python3 tools/dsp_tagdiff.py all12.c FUN_00092110 all6.c FUN_003eeab6`.
 - **Reference dumps (2026-12):** `tools/ghidra/DumpRefs.java` (`REF_OUT=…`) lists every instruction with its function and resolved references, and `tools/ghidra/Gaps.java` (`GAP_OUT=…`, run `-process <bin> -noanalysis -readOnly`) force-disassembles the leftover non-blank words. Together they answer "does anything read this RAM word?" (used for HR 59-62 on `CCAA-xxxx15`: `dsp_hex2bin.py CCAA-xxxx15_260519.hex xx15.bin --byte-addressed --base 0x3e8000`, imported as the 6000XP above).
+- **Emulate (2026-12):** `tools/ghidra/EmuGenLimit.java` runs DSP functions in Ghidra's p-code emulator; it needs the module's
+  Java classes (the built jar), not just the `.sla`. Check a "discarded" argument in the disassembly: the decompiler drops
+  `AH`/`AR4` arguments of some calls.
+- **Without GitHub release access (2026-12):** Kali's `ghidra` 12.2 package and JDK 25 also work, with `javac` for the
+  analyzers. The module's `tms320c28x_fpu.sinc` then needs macro parameter `round` renamed.
 - **Function names** are Ghidra's for these imports. The 12000XP names match docs/52's.
 
 ## Open (hand-off)
