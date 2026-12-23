@@ -94,7 +94,7 @@
 
 | field | basis |
 |---|---|
-| HR 16 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 16 | **low:** Modbus PDF only. Black-box: changing it altered no RAM and no DSP frame byte in 100 random states (`tools/xr60_trace.py unused`) |
 
 ## GridBOSS
 

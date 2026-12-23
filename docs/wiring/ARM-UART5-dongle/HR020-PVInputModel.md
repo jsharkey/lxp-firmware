@@ -136,7 +136,7 @@
 
 | field | basis |
 |---|---|
-| HR 20 | **low:** the DSP uses it to choose which PV inputs are treated as joined (📖). The list of values is from the Modbus PDF only |
+| HR 20 | **low:** the list of values is from the Modbus PDF only. Black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): the DSP works out from the voltages which PV inputs are joined, and all eight values gave the same answer. It compares the setting with that answer, but both outcomes are the same |
 
 ## Evidence
 

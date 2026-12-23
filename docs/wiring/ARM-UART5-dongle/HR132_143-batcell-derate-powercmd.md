@@ -169,7 +169,7 @@ None has an LCD field. The 18kPV manual has no cell-count, cell-voltage, under-f
 | HR 133 low byte (inferred) | BatCellSerialNum | — | 1 | 0 | no | low | 1-200 (0) |
 | HR 133 high byte (inferred) | BatCellParaNum | — | 1 | 0 | no | low | 1-200 (0) |
 | HR 134 | UVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | 0-6000 (0) |
-| HR 135 | UVFDerateEndPoint | Hz | 0.01 | 2 | no | low | 0 (0) |
+| HR 135 | UVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | 0 to HR 134 (0) |
 | HR 136 | OVFDerateRatio | — | — | — | no | medium name, low unit | 0-100 (0) |
 | HR 137 | SpecLoadCompensate | W | 1 | 0 | no | low | any value; not stored (0) |
 | HR 138 | ChargePowerPercentCMD | — | — | — | no | n/a (not served) | — |
@@ -202,7 +202,7 @@ None has an LCD field. The 18kPV manual has no cell-count, cell-voltage, under-f
 |---|---|
 | HR 132 (byte order unstated), HR 133 low byte (inferred), HR 133 high byte (inferred), HR 137 | **low:** Modbus PDF only; the register is served and its use is not traced |
 | HR 134 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): with HR 21 bit 1 on, the output changes once the frequency falls below this value, 0.01 Hz |
-| HR 135 | **low:** Modbus PDF only for the meaning. It must not exceed HR 134; it reaches no DSP settings frame that was found |
+| HR 135 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py response`): for grid type 8, below HR 134 power rises in a straight line and reaches full output at this frequency. Raise HR 134 first, or the write is refused |
 | HR 136 | **medium name, low unit:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): sets how steeply power falls above HR 115. **The unit does not fit the Modbus PDF:** in the branch run, 40 gives about 67 % of rated power per Hz, i.e. value ÷ 60 of rated power per Hz |
 | HR 138 to HR 143 | **n/a (not served):** the register answers a constant and reads no RAM |
 

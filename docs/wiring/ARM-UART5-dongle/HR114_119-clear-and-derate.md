@@ -122,7 +122,7 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 114 | ClearFunction | — | 1 | 0 | no | low | 1 (0) |
+| HR 114 | ClearFunction | — | 1 | 0 | no | medium | 1 (0) |
 | HR 115 | OVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | 5001-5199 (5025) |
 | HR 116 | PtoUserStartdischg | W | 1 | 0 | no | medium | any value (100) |
 | HR 118 | VbatStartDerating | V | 0.1 | 1 | no | medium | 750-1029 (750) |
@@ -142,7 +142,7 @@
 
 | field | basis |
 |---|---|
-| HR 114 | **low:** writing 1 sets a clear request in the DSP (📖). What it clears is not shown |
+| HR 114 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): writing 1 clears some latched bits of the DSP fault and warning words. Which faults they are is not worked out |
 | HR 115 | **medium:** the write limits (50.01-51.99) are an over-frequency range in 0.01 Hz |
 | HR 116 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): discharge starts once the grid import is above this value less 50 W |
 | HR 118 | **medium:** limits 75.0-102.9 V fit the roughly 100 V battery |

@@ -6,7 +6,7 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 126 | OptimalChg_DisChg.Time0-Time7 | half-hour charge/discharge marks 00:00-04:00 (2 bits/slot) | Half-hour marks for 00:00-04:00, two bits per slot, least-significant slot first (0 none, 1 charge, 2 discharge, per the Modbus PDF). Stored and read back on all three models; whether any model acts on it is not settled (12000XP dormancy disputed, see above; 18kPV and 6000XP consumers not traced). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 126 | OptimalChg_DisChg.Time0-Time7 | half-hour charge/discharge marks 00:00-04:00 (2 bits/slot) | Half-hour marks for 00:00-04:00, two bits per slot, least-significant slot first (0 none, 1 charge, 2 discharge, per the Modbus PDF). Stored and read back on all four models. The XR 60 acts on mark 1 only; whether the others act on it is not settled (12000XP dormancy disputed, see above; 18kPV and 6000XP consumers not traced). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 127 | OptimalChg_DisChg.Time8-Time15 | half-hour charge/discharge marks 04:00-08:00 (2 bits/slot) | As HR 126, for 04:00-08:00. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 128 | OptimalChg_DisChg.Time16-Time23 | half-hour charge/discharge marks 08:00-12:00 (2 bits/slot) | As HR 126, for 08:00-12:00. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 129 | OptimalChg_DisChg.Time24-Time31 | half-hour charge/discharge marks 12:00-16:00 (2 bits/slot) | As HR 126, for 12:00-16:00. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
@@ -19,8 +19,8 @@
   Modbus PDF. Slot *k* covers minutes `[30·k, 30·k+30)`.
 - **Packing:** 8 slots per register, least-significant first. `Time<k>` is bits `2·(k mod 8)` and `+1` of HR `126 + k div 8`,
   so `Time0` is bits 0-1 of HR 126 and `Time7` bits 14-15. Publish 48 enum sub-fields if you need the slots.
-- **All three models store it and read it back.** Whether any model acts on it isn't settled
-  ([12000XP](#conflicts); the 18kPV and 6000XP consumers aren't traced).
+- **All four models store it and read it back.** The XR 60 acts on mark 1 only: AC charge in that half hour. Whether the others act
+  on it isn't settled ([12000XP](#conflicts); the 18kPV and 6000XP consumers aren't traced).
 - **The "126 trap":** HR 126 is this table, while **IR 126 is an unrelated status word** (generator energy / AC-First active
   bit) in the other register space ([`docs/25`](../../25-modbus-register-spaces.md)).
 
@@ -112,12 +112,12 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 126 | OptimalChg_DisChg.Time0-Time7 | enum ×8 | 1 | 0 | no | low | any value (0) |
-| HR 127 | OptimalChg_DisChg.Time8-Time15 | enum ×8 | 1 | 0 | no | low | any value (0) |
-| HR 128 | OptimalChg_DisChg.Time16-Time23 | enum ×8 | 1 | 0 | no | low | any value (0) |
-| HR 129 | OptimalChg_DisChg.Time24-Time31 | enum ×8 | 1 | 0 | no | low | any value (0) |
-| HR 130 | OptimalChg_DisChg.Time32-Time39 | enum ×8 | 1 | 0 | no | low | any value (0) |
-| HR 131 | OptimalChg_DisChg.Time40-Time47 | enum ×8 | 1 | 0 | no | low | any value (0) |
+| HR 126 | OptimalChg_DisChg.Time0-Time7 | enum ×8 | 1 | 0 | no | medium | any value (0) |
+| HR 127 | OptimalChg_DisChg.Time8-Time15 | enum ×8 | 1 | 0 | no | medium | any value (0) |
+| HR 128 | OptimalChg_DisChg.Time16-Time23 | enum ×8 | 1 | 0 | no | medium | any value (0) |
+| HR 129 | OptimalChg_DisChg.Time24-Time31 | enum ×8 | 1 | 0 | no | medium | any value (0) |
+| HR 130 | OptimalChg_DisChg.Time32-Time39 | enum ×8 | 1 | 0 | no | medium | any value (0) |
+| HR 131 | OptimalChg_DisChg.Time40-Time47 | enum ×8 | 1 | 0 | no | medium | any value (0) |
 
 ### Where each register lives (XR 60)
 
@@ -134,7 +134,7 @@
 
 | field | basis |
 |---|---|
-| HR 126 to HR 131 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 126 to HR 131 | **medium:** black-box on the ARM (`tools/xr60_trace.py armonly`): in all 48 slots, mark 1 asks for AC charge in its own half hour and no other. It needs HR 21 bit 7, and HR 120 bits 1-3 = 1 turns it off. **Marks 2 and 3 do nothing**, so the PDF's 2 = discharge does not hold here |
 
 ## GridBOSS
 

@@ -417,7 +417,7 @@ difference only and doesn't block very high.
 
 | field | basis |
 |---|---|
-| HR 64 | **low:** Modbus PDF only. It is in none of the settings frames the DSP gets at the defaults, so any effect is on the ARM and is not traced |
+| HR 64 | **low:** Modbus PDF only. Black-box: changing it altered no RAM and no DSP frame byte in 100 random states (`tools/xr60_trace.py unused`), so it looks unused |
 | HR 65 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): sets the discharge power limit, % |
 | HR 66 | **medium:** read by the routine that checks the AC-charge time windows (`0x08069714`), and the manual names the setting in kW. Black-box (`tools/xr60_trace.py scales`): 0.1 kW, turned into a percentage of the unit's limit ([how](#power-settings-hr-66-74-82-xr-60)) |
 | HR 67 | **medium:** percentage limits that must stay above HR 160 (start SOC); the manual names the pair |

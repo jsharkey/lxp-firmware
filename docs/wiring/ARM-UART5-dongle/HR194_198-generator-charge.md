@@ -167,7 +167,7 @@ manual's p.37 LCD areas):
 | HR 195 | GenChgEndVolt | V | 0.1 | 1 | no | medium | 800-1180 (1050) |
 | HR 196 | GenChgStartSOC | % | 1 | 0 | no | medium | 0-99 (10) |
 | HR 197 | GenChgEndSOC | % | 1 | 0 | no | medium | 11-100 (100) |
-| HR 198 | MaxGenChgBatCurr | A | — | — | no | low | 0-2240 (60) |
+| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | no | medium | 0-2240 (60) |
 
 ### Where each register lives (XR 60)
 
@@ -185,7 +185,7 @@ manual's p.37 LCD areas):
 |---|---|
 | HR 194, HR 195 | **medium:** the generator-charge code compares it with the battery voltage, IR 107 |
 | HR 196, HR 197 | **medium:** the generator-charge code compares it with SOC |
-| HR 198 | **low:** Modbus PDF only; limits of 0-2240 leave the scale open |
+| HR 198 | **medium:** black-box on the ARM (`tools/xr60_trace.py armonly`): with the generator as the source, the charge power sent to the DSP is this many amps × battery voltage (60 at 90.0 V = 30 % of 18.0 kW). It does nothing on grid |
 
 ## GridBOSS
 

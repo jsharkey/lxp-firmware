@@ -4,10 +4,10 @@
 Each test writes holding registers over Modbus on the emulated ARM (FCAA-07xx), hands the ARM's settings frames to the
 DSP's own parser (FCAA-xx09, tools/dsp_emu.py), seeds the readings and calls one DSP routine. Nothing is patched.
 
-  python3 tools/xr60_behave.py            all groups, one process each, about 40 s on 4 cores
-  python3 tools/xr60_behave.py GROUP...   grid, reactive, active, switches, readings, offgrid
+  python3 tools/xr60_behave.py            all groups, one process each, about 1 min on 4 cores
+  python3 tools/xr60_behave.py GROUP...   grid, reactive, active, switches, readings, offgrid, response, enables, peak
 
-Same setup as tools/xr60_dsp.py. Percentages are of the 18.0 kW rating. Results: docs/61.
+Same setup as tools/xr60_dsp.py. Percentages are of the 18.0 kW rating. Results: docs/61, docs/63.
 """
 import os
 import struct
@@ -15,7 +15,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 import subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from dsp_emu import DspSim
+from dsp_emu import DspSim, DspError
 from xr60_dsp import arm, blocks, put, STUB
 
 RATED = 180000                                   # 18.0 kW in 0.1 W
@@ -399,7 +399,301 @@ def readings(r):
         bus(4000, 4000, 4490), bus(4000, 4000, 4510), bus(4000, 4490, 0), bus(4000, 4510, 0)))
 
 
-GROUPS = {"grid": grid, "reactive": reactive, "active": active, "switches": switches, "readings": readings, "offgrid": offgrid}
+# ---------------------------------------------------------------- lock-in / lock-out points and filter times
+def response(r):
+    d = r.d
+
+    def lock92(v93, seq):
+        r.load([(59, 2), (92, 2415), (93, v93)])
+        r.set({STATE: 4, 0x127db: 10, 0x119dd: 80, 0x11a5c: 0, 0x11a5e: 0, SYSTYPE: 0, COUNTRY: 8})
+        d.wl(0x119de, 90000)
+        o = []
+        for v in seq:
+            d.w(0x11880, v)
+            for _ in range(4):
+                d.call(0x8a25a)
+            o.append(d.r(0x11697))
+        return o
+    seq = (2400, 2430, 2390, 2310, 2290, 2240)
+    print("HR 59=2, grid type 8, HR 92=2415: mode on at %s V" % ", ".join("%.1f" % (v / 10) for v in seq))
+    for v in (2300, 2250):
+        print("  HR 93=%d: %s" % (v, lock92(v, seq)))
+
+    def lock94(a, b, seq, mode=6):
+        r.load([(59, mode), (94, a), (95, b)])
+        r.set({STATE: 4, 0x127db: 10, 0x11880: 2300, 0x11a5c: 0, 0x11a5e: 0, SYSTYPE: 0, COUNTRY: 8, 0x11698: 0})
+        d.wl(0x119de, 90000)
+        o = []
+        for p in seq:
+            r.set({0x119dd: p, 0x1169a: 0, 0x1169b: 0})
+            d.wl(0x11774, 0)                    # its 256-call average starts afresh
+            for _ in range(260):
+                d.call(0x8a25a)
+            o.append(d.r(0x11698))
+        return o
+    seq = (3, 15, 22, 6, 4)
+    print("HR 59=6 and 7, grid type 8: Q(V) on at output %s %%" % ", ".join(map(str, seq)))
+    for a, b in ((20, 5), (14, 5), (20, 8)):
+        print("  HR 94=%d HR 95=%d: %s" % (a, b, lock94(a, b, seq)))
+    print("  HR 94=20 HR 95=5, HR 59=7: %s" % lock94(20, 5, seq, 7))
+
+    def delay(n):
+        r.load([(59, 6), (96, n)])
+        r.set({STATE: 4, SYSTYPE: 0, 0x11683: 0})
+        for i in range(1, 200):
+            if abs(s32(d.call(0x89e11, al=2000))) > 1000:
+                return i
+
+    def filt96(n, f):
+        r.load([(59, 6), (96, n)])
+        r.set({STATE: 4, SYSTYPE: 8, COUNTRY: 0, 0x127db: 10, 0x119dd: 80, 0x11880: 2300, 0x11a5c: 0, 0x11a5e: 0, 0x11895: f})
+        d.wl(0x119de, 90000)
+        for _ in range(3):
+            d.call(0x8a25a)
+        return round(1 / r.f32(0x11780) - 1, 1)
+    print("HR 96: calls before Q(V) starts for 0, 20, 100: %s; with system-type bit 3 set, filter 1/(1+x), x for 1, 10 at 50 Hz: %s, at 60 Hz: %s" % (
+        [delay(n) for n in (0, 20, 100)], [filt96(n, 5000) for n in (1, 10)], [filt96(n, 6000) for n in (1, 10)]))
+
+    def filt97(n):
+        r.load([r.bit(21, 1, 1), (97, n)])
+        r.set({STATE: 4, SYSTYPE: 8, COUNTRY: 0, 0x11a5e: 0, 0x116a2: 5000})
+        d.wl(0x119a6, 90000)
+        for _ in range(3):
+            d.call(0x8a809, xar4=0, xar5=0, al=5100)
+        return round(1 / r.f32(0x11792) - 1, 1)
+    print("HR 97: frequency-derating filter 1/(1+x), x for 0, 5, 20, 50: %s" % [filt97(n) for n in (0, 5, 20, 50)])
+
+    def vref(n, f):
+        r.load([(59, 7), (186, n)])
+        r.set({STATE: 4, SYSTYPE: 8, 0x12b2b: 0, 0x11895: f})
+        r.wf(0x11766, 2300.)
+        for i in range(1, 400):
+            d.call(0x8a007, al=2400)
+            if i > 1 and d.rl(0x1176c) == 0:
+                return i - 1
+    print("HR 186: calls (one per mains cycle) the DSP holds a new Vref for 1, 2, 5 at 50 Hz: %s, at 60 Hz: %s" % (
+        [vref(n, 5000) for n in (1, 2, 5)], [vref(n, 6000) for n in (1, 2, 5)]))
+
+    def ramp(regs, f, over):
+        r.load([r.bit(21, 1, 1)] + regs)
+        r.set({STATE: 0x10, SYSTYPE: 0, COUNTRY: 8, 0x11a5e: 0, 0x11a5d: 0})
+        d.w(0x116fd, *[0] * 12)
+        d.wl(0x119a6, 90000)
+        for k in range(60):
+            d.call(0x8d382, al=f)
+            if k == 16:                         # the delay HR 97 sets has run out
+                d.w(0x11a5d, d.r(0x11a5d) | (0x800 if over else 0x8000))
+        return pct(r.f32(0x1180a))
+    fo, fu = (5030, 5050, 5100, 5140), (4940, 4920, 4900, 4870)
+    print("grid type 8, discharging at 50 %%: power target in %% at %s Hz" % ", ".join("%.2f" % (f / 100) for f in fo))
+    for x in (5150, 5200):
+        print("  HR 115=5025 HR 124=%d: %s" % (x, [ramp([(124, x)], f, 1) for f in fo]))
+    print("  at %s Hz" % ", ".join("%.2f" % (f / 100) for f in fu))
+    for x in (4900, 4850):
+        print("  HR 134=4980 HR 135=%d: %s" % (x, [ramp([(134, 4980), (135, x)], f, 0) for f in fu]))
+
+
+# ---------------------------------------------------------------- enables that were only read before
+def enables(r):
+    d = r.d
+
+    def seamless(b8, b0, volt):
+        v = r.cur[21] & ~0x101 | b8 << 8 | b0
+        r.load([(21, v)])
+        r.set({0x12b3c: 0, 0x11ec5: 0, 0x11a5f: 0, 0x11dca: 0, 0x11afc: 0, 0x11afb: 0, 0x11a5e: 0, 0x11b80: volt})
+        d.call(0x8dc2f)
+        eps = d.r(0x12ac7) & 1
+        for _ in range(60):
+            d.call(0x9f941)
+        return "off-grid enable %d, fast grid-loss flag %d" % (eps, d.r(0x11dca) >> 8 & 1)
+    for a in ((1, 1, 0), (1, 1, 3000), (0, 1, 0), (1, 0, 0)):
+        print("HR 21 b8=%d b0=%d, grid sample %d: %s" % (*a, seamless(*a)))
+
+    d.hook(0xa1f97, 0x975db, 0xa1ddc, 0x94c85, 0x94d5d)
+
+    def island(on):
+        r.load([r.bit(21, 4, on)])
+        r.set({STATE: 4, 0x11a5e: 0, 0x12b38: 10, 0x12b7a: 0, 0x11dc7: 0, 0x11ac7: 0, 0x11ac9: 0, 0x11dec: 0, 0x11a42: 0})
+        for a in range(0x11dde, 0x11de6, 2):
+            d.wl(a, 250000)
+        d.wl(0x11b22, 0)
+        t, dt = 0, 2000000
+        for _ in range(300):                    # a mains period that keeps drifting
+            dt += 800
+            t += dt
+            d.wl(0x5004, t)
+            d.w(0x5017, 2)
+            d.call(0xb713)
+        return d.r(0x11dec), r.f32(0x11e46) != 0
+    print("HR 21 b4 (anti-islanding): gain and whether a disturbance is added: off %s, on %s" % (island(0), island(1)))
+
+    def standby(b9, cmd):
+        r.load([r.bit(21, 9, b9)])
+        fr = [0x43, cmd] + [0] * 46
+        d.w(0x12d80, *fr)
+        crc = d.call(0xa061b, al=48, xar4=0x12d80) & 0xffff
+        ring = 0x12b80 + 100
+        d.w(ring, *fr, crc >> 8, crc & 255)
+        r.set({0x12adb: 9, 0x12c17: 0, 0x1550: 0x2000, 0x11eb3: 1, 0x12c2a: 0, 0x12c2e: 60000, 0x1a804: 2, 0x12eae: 50})
+        d.w(0x12ea8, 0, 50, 50, 0)
+        d.wl(0x12eac, ring)
+        d.wl(0x1263a, 0x1a800)
+        try:
+            d.call(0x9d170, limit=30000)        # the receive task never returns: stop it after one frame
+        except DspError:
+            pass
+        return d.r(0x12adb)
+    print("run flag (9 = not written) with the ARM's run command 1 / 0: HR 21 b9=0: %d %d; b9=1: %d %d" % (
+        standby(0, 0x80), standby(0, 0), standby(1, 0x80), standby(1, 0)))
+
+    def nobat(fn, on, pv=1):
+        r.load([r.bit(110, 0, on)])
+        r.set({0x12818: 0, 0x12adb: 1, 0x12820: 0, 0x12821: 0, 0x11ec7: 0, 0x11a5c: 0, 0x11a5e: 0, 0x11a5f: 0, 0x11dc7: 0x2000,
+               0x11dc8: 0, 0x127cf: 0, 0x127ce: pv, 0x127df: 10, 0x127dc: 13, 0x127db: 10, 0x12ac7: 1, STATE: 0, 0x12824: 0,
+               0x12825: 0, 0x11ec6: 0, 0x11ec3: 0, 0x12827: 0, 0x12828: 0, 0x1281e: 0})
+        d.call(fn)
+        return "%x" % d.r(STATE)
+    print("no grid, no battery, PV good: next state, HR 110 b0 = 0 / 1: %s; the same without PV: %s" % tuple(
+        ", ".join("%s / %s" % (nobat(f, 0, pv), nobat(f, 1, pv)) for f in (0x9a57f, 0x9a78b)) for pv in (1, 3)))
+
+    def share(on):
+        r.load([r.bit(110, 3, on)])
+        r.set({0x12c1c: 0x7f, 0x11ec7: 0x100, 0x1222f: 1, 0x11f00: 0, 0x12c27: 0, 0x11ec4: 0})
+        d.call(0x9d41b)
+        return d.r(0x11ec4) >> 4 & 1
+    print("HR 110 b3 (battery shared): shared-battery flag in the parallel data: off %d, on %d" % (share(0), share(1)))
+
+    def ct(on):
+        r.load([r.bit(179, 0, on)])
+        r.set({0x12c1b: 0, SYSTYPE: 1, STATE: 4, 0x12b09: 1024, 0x12b3a: 0})
+        d.wl(0x12b46, 100000)
+        d.w(0x11d00, *[1000] * 0x60)
+        for a, x in ((0x11d66, 30000000), (0x11d6a, 20000000), (0x11d6e, 0)):
+            d.wl(a, x)
+        d.call(0x88035)
+        return [s32(d.rl(a)) for a in (0x119be, 0x119c0)]
+    print("HR 179 b0 (CT direction), 0.1 W grid power words: off %s, on %s" % (ct(0), ct(1)))
+
+    def wiring(m, v):
+        r.load([(20, m)])
+        r.set({0x12add: 0, 0x12adc: 0, 0x12680: 0, 0x12681: 0, 0x12682: 0, 0x12683: 0, 0x12687: 0, 0x12684: 0, 0x127e3: 0,
+               0x127ce: 0, 0x12c1d: 0, 0x12b3c: 0, 0x11f08: 0, 0x12824: 0, 0x12b2c: 5500})
+        for a, x in zip((0x12706, 0x12708, 0x1270a), v):
+            r.wf(a, x)
+        d.call(0x94df5)
+        return d.r(0x127e3)
+    h, lo = 3000., 0.
+    print("HR 20 = 0..7: PV input code with all three, 1+2, 2+3, 1+3 and only 1 live")
+    print("  " + "  ".join("%d:%s" % (m, [wiring(m, v) for v in ((h, h, h), (h, h, lo), (lo, h, h), (h, lo, h), (h, lo, lo))]) for m in range(8)))
+    r.load()
+    clear = []
+    for regs in ([], [(114, 1)]):
+        r.load(regs)
+        r.set({0x12c1c: 0x7f, 0x11ec7: 0x100, 0x1222f: 1, 0x11f00: 0})
+        for a in (0x12820, 0x12821, 0x12824):
+            d.w(a, 0xffff)
+        d.call(0x9d41b)
+        clear.append(["%04x" % d.r(a) for a in (0x12820, 0x12821, 0x12824)])
+    print("fault words 0x12820, 0x12821, 0x12824 seeded ffff: without a write %s, after HR 114 = 1 %s" % tuple(clear))
+
+    def island_ok(on):
+        r.load([r.bit(21, 0, on)])
+        r.set({0x12b3c: 0, 0x12824: 0, 0x12825: 0, 0x11f08: 0, 0x11f1b: 0, 0x11fbe: 0, 0x11ec7: 0})
+        d.call(0x8dc2f)
+        return d.call(0x98e95) & 0xffff
+    print("HR 21 b0: off-grid running allowed: off %d, on %d" % (island_ok(0), island_ok(1)))
+
+
+# ---------------------------------------------------------------- peak shaving and Gen Boost, ARM and DSP
+def peak(r):
+    d, s = r.d, r.s
+
+    def load(regs, soc=30, gen=0, fn=0x0806a0c0):
+        """The settings, then the ARM's own routine at 09:00, then its frames into the DSP."""
+        w = r.w
+        w.snap = r.s0
+        for reg, v in regs:
+            x = w.write(reg, v)
+            if x["exception"] is not None or x["error"]:
+                raise RuntimeError("HR %d = %d refused" % (reg, v))
+            w.snap = s.snapshot()
+        s.restore(w.snap)
+        w.snap = r.s0
+        for a, v in ((0x2000eb70, bytes([soc])), (0x2000e9f0, struct.pack("<H", 1000)), (0x2000e669, bytes([0, 9])),
+                     (0x2000eb95, bytes([gen]))):
+            s.uc.mem_write(a, v)
+        for _ in range(2):
+            s.uc.mem_write(0x2000ea66, bytes(2))
+            s.call(fn, ())
+        f = blocks(s)
+        d.restore()
+        for b in f:
+            put(d, b)
+        r.rated()
+
+    def shave(p, on=1, b8=0):
+        v = r.cur[179] & ~0x180 | on << 7 | b8 << 8
+        if not on:
+            return [(179, v)]
+        return [(179, v), (206, p), (207, 60), (209, 8), (210, 10)]
+
+    def charge(regs, imp, st, gen=0, rating=0, **k):
+        load(regs, gen=gen, **k)
+        flags = d.r(0x127c8)
+        r.set({0x1213b: 1, STATE: st, SYSTYPE: 1, 0x127c8: flags | 3, 0x127c9: 0, 0x11a5e: 0x20 if gen else 0, 0x11a5f: 0,
+               0x11a5d: 0x40, 0x11a62: 0, 0x12db2: 0, 0x11ec7: 0})
+        if rating:
+            d.wl(0x12b5c, rating * 10)
+        for a, x in ((0x119a6, 0), (0x119b0, 60000), (0x119e8, 60000), (0x11a1a, 0), (0x119f0, 0), (0x12794, 0), (0x12790, 60000),
+                     (0x12b5e, 260000), (0x12796, 0)):
+            d.wl(a, x)
+        for a in (0x12730, 0x12732, 0x12734):
+            r.wf(a, 0.)
+        d.w(0x116af, 100)
+        acc = -imp * 10
+        d.call(0x8aef0, al=acc & 0xffff, ah=acc >> 16 & 0xffff)
+        return round(r.f32(0x11992 if st == 0x20 else 0x12788) / 10)
+    imports = (4000, 6000, 8000, 10000)
+    print("charging the battery at 6000 W: charge power allowed (W) at a grid import of %s W" % ", ".join(map(str, imports)))
+    for st in (0xc, 0x20):
+        for n, regs, soc in (("off", shave(0, 0), 30), ("HR 206=50", shave(50), 30), ("HR 206=80", shave(80), 30), ("HR 206=100", shave(100), 30),
+                             ("HR 206=80, SOC above HR 207", shave(80), 70)):
+            print("  state %x, %-28s %s" % (st, n, [min(18000, charge(regs, g, st, soc=soc)) for g in imports]))
+
+    def start(regs, imp, soc=30):
+        load(regs, soc=soc)
+        r.set({STATE: 4, 0x1213b: 1, 0x11a5d: 0, 0x11a5f: 0, 0x11a5e: 0, 0x11ec7: 0})
+        for a, x in ((0x119c0, imp * 10), (0x119a6, 0), (0x119b0, 0)):
+            d.wl(a, x)
+        for _ in range(205):
+            d.call(0x8ce09)
+        return d.r(0x11a5d) >> 4 & 1
+    imports = (3000, 4700, 4900, 7700, 7900)
+    print("battery discharge started at a grid import of %s W" % ", ".join(map(str, imports)))
+    for n, regs in (("off", shave(0, 0)), ("HR 206=50", shave(50)), ("HR 206=80", shave(80))):
+        print("  %-10s %s" % (n, [start(regs, g) for g in imports]))
+    imports = (4000, 6000, 8000)
+    print("generator running, HR 206=50, charge power allowed (W) at a generator load of %s W" % ", ".join(map(str, imports)))
+    for b8 in (0, 1):
+        for rate in (7000, 9000):
+            print("  HR 179 b8=%d, generator limit %d W: %s" % (b8, rate, [charge(shave(50, 1, b8), g, 0xc, 1, rate) for g in imports]))
+    for on in (0, 1):
+        load([r.bit(110, 4, on)], fn=0x08068c02)
+        flags = d.r(0x127c8)
+        o = []
+        for exp in (0, 3000, 6000):
+            r.set({0x1213b: 1, STATE: 0xc, SYSTYPE: 1, 0x127c8: flags & ~1 | 2, 0x127c9: 0, 0x11a5e: 0, 0x11a5f: 0, 0x11a5d: 0,
+                   0x11a62: 0, 0x12db2: 0, 0x11ec7: 0})
+            for a, x in ((0x119a6, 0), (0x119b0, 20000), (0x119de, 20000), (0x12794, 0), (0x12790, 20000), (0x12b5e, 180000), (0x12796, 0)):
+                d.wl(a, x)
+            d.w(0x116af, 100)
+            d.call(0x8aef0, al=exp * 10 & 0xffff, ah=exp * 10 >> 16)
+            o.append(round(r.f32(0x12788) / 10))
+        print("HR 110 b4=%d (charge last): charge power allowed (W) while exporting 0, 3000, 6000 W, charging 2000 W: %s" % (on, o))
+
+
+GROUPS = {"grid": grid, "reactive": reactive, "active": active, "switches": switches, "readings": readings, "offgrid": offgrid,
+          "response": response, "enables": enables, "peak": peak}
 
 
 def main(names):

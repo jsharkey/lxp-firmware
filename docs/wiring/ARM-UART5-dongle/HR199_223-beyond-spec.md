@@ -306,20 +306,20 @@ Only HR 204 is traced on the LCD.
 | HR 203 | GridRegulation | enum | — | — | no | low | 3-4, 7-65535 (0) |
 | HR 204 | BatCapacityMirror | Ah | 1 | 0 | no | low | 50-5000 (0) |
 | HR 205 | GridType | enum | — | — | no | low | only 3,4 (0) |
-| HR 206 | PeakShavingPower1 | kW | 0.1 | 1 | no | low | 0-255 while HR 179 bit 7 is set, else refused (0) |
-| HR 207 | PeakShavingStartSOC1 | % | 1 | 0 | no | low | 11-100 (50) |
-| HR 208 | PeakShavingStartVolt1 | V | 0.1 | 1 | no | low name, medium unit | 751-1180 (1000) |
-| HR 209 | PeakShavingT1Start | hh:mm | — | — | no | low | hour 0-23, minute 0-59 (0) |
-| HR 210 | PeakShavingT1End | hh:mm | — | — | no | low | hour 0-23, minute 0-59 (0) |
-| HR 211 | PeakShavingT2Start | hh:mm | — | — | no | low | hour 0-23, minute 0-59 (0) |
-| HR 212 | PeakShavingT2End | hh:mm | — | — | no | low | hour 0-23, minute 0-59 (0) |
+| HR 206 | PeakShavingPower1 | kW | 0.1 | 1 | no | medium | 0-255 while HR 179 bit 7 is set, else refused (0) |
+| HR 207 | PeakShavingStartSOC1 | % | 1 | 0 | no | medium | 11-100 (50) |
+| HR 208 | PeakShavingStartVolt1 | V | 0.1 | 1 | no | medium | 751-1180 (1000) |
+| HR 209 | PeakShavingT1Start | hh:mm | — | — | no | medium | hour 0-23, minute 0-59 (0) |
+| HR 210 | PeakShavingT1End | hh:mm | — | — | no | medium | hour 0-23, minute 0-59 (0) |
+| HR 211 | PeakShavingT2Start | hh:mm | — | — | no | medium | hour 0-23, minute 0-59 (0) |
+| HR 212 | PeakShavingT2End | hh:mm | — | — | no | medium | hour 0-23, minute 0-59 (0) |
 | HR 213 | SmartLoadStartVolt | V | 0.1 | 1 | no | low name, medium unit | 850-1180 (1000) |
 | HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | no | low name, medium unit | 750-950 (800) |
 | HR 215 | SmartLoadStartSOC | % | 1 | 0 | no | medium | 65-100 (90) |
 | HR 216 | SmartLoadEndSOC | % | 1 | 0 | no | medium | 0-85 (60) |
 | HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | no | medium | 0-255 (5) |
-| HR 218 | PeakShavingStartSOC2 | % | 1 | 0 | no | low | 10-100 (50) |
-| HR 219 | PeakShavingStartVolt2 | V | 0.1 | 1 | no | low name, medium unit | 751-1180 (1000) |
+| HR 218 | PeakShavingStartSOC2 | % | 1 | 0 | no | medium | 10-100 (50) |
+| HR 219 | PeakShavingStartVolt2 | V | 0.1 | 1 | no | medium | 751-1180 (1000) |
 | HR 220 | ACCoupleStartSOC | % | 1 | 0 | no | medium | 0-100 (100) |
 | HR 221 | ACCoupleEndSOC | % | 1 | 0 | no | medium | 101-255 (255) |
 | HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | no | low name, medium unit | 750-1130 (750) |
@@ -361,11 +361,12 @@ Only HR 204 is traced on the LCD.
 | HR 201 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. The firmware does read it in the PV-first routine, which gives the 0.1 V scale |
 | HR 202 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. The firmware does read it in the forced-discharge routine, which gives the 0.1 V scale |
 | HR 203 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Black-box: a write reloads the grid-protection registers (HR 23-58 and more), which fits |
-| HR 204, HR 209, HR 210, HR 211, HR 212 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Served; its use is not traced |
+| HR 204 | **low:** the name comes from our work on other models, and no XR 60 document gives it. It reaches the DSP, which uses it in a battery capacity calculation (📖); not run |
+| HR 209, HR 210, HR 211, HR 212 | **medium:** black-box on the ARM (`tools/xr60_trace.py armonly`): peak shaving runs inside these two windows, end time excluded. The manual's Peak Limit block has a start and end time |
 | HR 205 | **low:** the name comes from our work on other models, and no XR 60 document gives it. The DSP takes different voltage thresholds from it (📖), and writing 4 changes HR 90, which fits |
-| HR 206 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Writes are refused until HR 179 bit 7 is set, then 0-255 is accepted |
-| HR 207, HR 218 | **low:** the name comes from our work on other models, and no XR 60 document gives it. The write limits follow HR 105, so it is a state of charge in %; its use is not traced |
-| HR 208, HR 219 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. The write limits keep it above the discharge cut-off voltage HR 169, which gives the 0.1 V scale |
+| HR 206 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py peak`): in 0.1 kW, the grid import to stay under in window 1. The battery starts discharging 200 W below it, and charging is cut to keep import 400 W below it. The meaning fits the manual's Peak Limit block. Writes are refused until HR 179 bit 7 is set |
+| HR 207, HR 218 | **medium:** black-box on the ARM (`tools/xr60_trace.py armonly`): peak shaving starts at or below this SOC and stops 5 points above it, in window 1 and window 2. The manual's Peak Limit block has a SOC threshold |
+| HR 208, HR 219 | **medium:** black-box on the ARM (`tools/xr60_trace.py armonly`): with HR 179 bit 10 set, peak shaving starts at or below this battery voltage and stops 2.0 V above it, in window 1 and window 2 |
 | HR 213, HR 214 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. The firmware does compare it with the battery voltage in the smart-load routine, which gives the 0.1 V scale |
 | HR 215, HR 216 | **medium:** black-box (`tools/xr60_trace.py settings`): the smart load goes on at the start SOC and off at the end SOC. The manual names both |
 | HR 217 | **medium:** black-box (`tools/xr60_trace.py settings`): the smart load also needs this much PV power, and 12 means 1200 W, so the scale is 0.1 kW. The manual names the setting |

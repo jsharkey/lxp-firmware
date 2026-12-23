@@ -15,7 +15,7 @@
 
 ## Behavior
 
-- **Only the 18kPV serves these.** The 12000XP and 6000XP return a constant 0.
+- **Only the 18kPV and the XR 60 serve these.** The 12000XP and 6000XP return a constant 0.
 - **What they are for, by the Modbus PDF:** the lock-in/lock-out points and delays of the cos φ(P) and Q(V) grid-code curves,
   which set when the inverter trims power factor, or injects or absorbs reactive power, as grid voltage moves.
 - **HR 97 is an active-power setting,** the delay of the over-frequency derate, despite this file's grouping.
@@ -104,11 +104,11 @@
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 92 | LockInGridVForPFCurve | V | 0.1 | 1 | no | medium | 0-3000 (2415) |
-| HR 93 | LockOutGridVForPFCurve | V | 0.1 | 1 | no | low | 0-3000 (2300) |
-| HR 94 | LockInPowerForQVCurve | % | 1 | 0 | no | low | 0-100 (20) |
-| HR 95 | LockOutPowerForQVCurve | % | 1 | 0 | no | low | 0-100 (5) |
-| HR 96 | DelayTimeForQVCurve | main period (unit undefined) | 1 | 0 | no | low | any value (0) |
-| HR 97 | DelayTimeForOverFDerate | main period (unit undefined) | 1 | 0 | no | low | 0-1000 (0) |
+| HR 93 | LockOutGridVForPFCurve | V | 0.1 | 1 | no | medium | 0-3000 (2300) |
+| HR 94 | LockInPowerForQVCurve | % | 1 | 0 | no | medium | 0-100 (20) |
+| HR 95 | LockOutPowerForQVCurve | % | 1 | 0 | no | medium | 0-100 (5) |
+| HR 96 | DelayTimeForQVCurve | main period (unit undefined) | 1 | 0 | no | medium name, low unit | any value (0) |
+| HR 97 | DelayTimeForOverFDerate | mains cycles | 1 | 0 | no | medium | 0-1000 (0) |
 
 ### Where each register lives (XR 60)
 
@@ -126,9 +126,10 @@
 | field | basis |
 |---|---|
 | HR 92 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py reactive`): in mode 2 with grid type 8 the curve starts only above this grid voltage, 0.1 V |
-| HR 93 | **low:** the DSP uses it as the switch-off voltage that goes with HR 92 (📖), which fits the Modbus PDF; the switch-off was not run |
-| HR 94, HR 95 | **low:** the DSP compares them with the output power in % to switch the Q(V) modes on and off, for grid type 8 only (📖). That fits the Modbus PDF, but it was not run |
-| HR 96, HR 97 | **low:** the DSP turns each into a response filter, for Q(V) (HR 96) and over-frequency derating (HR 97), not into a plain delay (📖). The unit is open |
+| HR 93 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py response`): with HR 59 = 2 and grid type 8, the mode starts above HR 92 and stops below this voltage |
+| HR 94, HR 95 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py response`): with grid type 8, the Q(V) modes start when the output passes HR 94 % and stop below HR 95 %. Other grid types ignore both |
+| HR 96 | **medium name, low unit:** black-box on the ARM and DSP together (`tools/xr60_behave.py response`): it delays Q(V) by that many calls, one per mains cycle, and the ARM's SunSpec table turns it into seconds as mains cycles too (300 = 5.00 s at 60 Hz, 6.00 s at 50 Hz). With bit 3 of the DSP's system type set it is a filter that settles in about that many **seconds** instead, so the unit depends on the grid standard |
+| HR 97 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py response`): a filter 1/(1 + HR 97/5) on the frequency-derating limit, run once per mains cycle, so it settles in about HR 97 cycles. For grid type 8 it is read as a plain delay (📖) |
 
 ## GridBOSS
 

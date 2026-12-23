@@ -193,9 +193,9 @@ Writes were tried with the rest of the word at its boot value (`tools/write6k.py
 
 | field | basis |
 |---|---|
-| HR 120 bit 0 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 120 bit 0 | **low:** Modbus PDF only. Black-box: changing it altered no RAM and no DSP frame byte in 100 random states (`tools/xr60_trace.py unused`). The half-hour marks (HR 126-131) work without it |
 | HR 120 bits 1-3 | **medium:** black-box: some values of these bits stop the AC-charge time windows from applying |
-| HR 120 bits 4-5, HR 120 bit 6, HR 120 bit 7 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 120 bits 4-5, HR 120 bit 6, HR 120 bit 7 | **low:** Modbus PDF only. Black-box: changing it altered no RAM and no DSP frame byte in 100 random states (`tools/xr60_trace.py unused`), so they look unused |
 
 ## GridBOSS
 
