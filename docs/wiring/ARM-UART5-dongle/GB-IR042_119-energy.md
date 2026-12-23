@@ -8,34 +8,35 @@ devices but count different things, so a wrong device type gives believable numb
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 42 | Eload_day | Non-backup load energy today | Today's energy delivered to the non-backup load port, L1 + L2, 0.1 kWh per count. | firmware trace |
-| IR 44 | Eups_day | Backup load energy today | Today's energy delivered to the backup load (UPS) port, L1 + L2, 0.1 kWh per count. | firmware trace |
-| IR 46 | Eexport_day | Grid export energy today | Today's energy sent to the grid, L1 + L2, 0.1 kWh per count. | firmware trace |
-| IR 48 | Eimport_day | Grid import energy today | Today's energy taken from the grid, L1 + L2, 0.1 kWh per count. | firmware trace |
-| IR 50 | Egen_day | Generator energy today | Today's energy taken from the generator, L1 + L2, 0.1 kWh per count. | firmware trace |
-| IR 52 | Eport1_load_day | Smart port 1 smart-load energy today | Today's energy delivered by smart port 1 while it is a smart load, L1 + L2, 0.1 kWh per count. | firmware trace |
-| IR 54 | Eport2_load_day | Smart port 2 smart-load energy today | Today's energy delivered by smart port 2 while it is a smart load, L1 + L2, 0.1 kWh per count. | firmware trace |
-| IR 56 | Eport3_load_day | Smart port 3 smart-load energy today | Today's energy delivered by smart port 3 while it is a smart load, L1 + L2, 0.1 kWh per count. | firmware trace |
-| IR 58 | Eport4_load_day | Smart port 4 smart-load energy today | Today's energy delivered by smart port 4 while it is a smart load, L1 + L2, 0.1 kWh per count. | firmware trace |
-| IR 60 | Eport1_ac_day | Smart port 1 AC-couple energy today | Today's energy taken in by smart port 1 while it is an AC couple, L1 + L2, 0.1 kWh per count. | firmware trace |
-| IR 62 | Eport2_ac_day | Smart port 2 AC-couple energy today | Today's energy taken in by smart port 2 while it is an AC couple, L1 + L2, 0.1 kWh per count. | firmware trace |
-| IR 64 | Eport3_ac_day | Smart port 3 AC-couple energy today | Today's energy taken in by smart port 3 while it is an AC couple, L1 + L2, 0.1 kWh per count. | firmware trace |
-| IR 66 | Eport4_ac_day | Smart port 4 AC-couple energy today | Today's energy taken in by smart port 4 while it is an AC couple, L1 + L2, 0.1 kWh per count. | firmware trace |
-| IR 68/69 | Eload_all | Non-backup load energy, lifetime | Lifetime energy delivered to the non-backup load port, L1 + L2, 0.1 kWh per count. 32-bit, low word first. | firmware trace |
-| IR 72/73 | Eups_all | Backup load energy, lifetime | Lifetime energy delivered to the backup load (UPS) port, L1 + L2, 0.1 kWh per count. 32-bit, low word first. | firmware trace |
-| IR 76/77 | Eexport_all | Grid export energy, lifetime | Lifetime energy sent to the grid, L1 + L2, 0.1 kWh per count. 32-bit, low word first. | firmware trace |
-| IR 80/81 | Eimport_all | Grid import energy, lifetime | Lifetime energy taken from the grid, L1 + L2, 0.1 kWh per count. 32-bit, low word first. | firmware trace |
-| IR 84/85 | Egen_all | Generator energy, lifetime | Lifetime energy taken from the generator, L1 + L2, 0.1 kWh per count. 32-bit, low word first. | firmware trace |
-| IR 88/89 | Eport1_load_all | Smart port 1 smart-load energy, lifetime | Lifetime energy delivered by smart port 1 while it is a smart load, L1 + L2, 0.1 kWh per count. 32-bit, low word first. | firmware trace |
-| IR 92/93 | Eport2_load_all | Smart port 2 smart-load energy, lifetime | Lifetime energy delivered by smart port 2 while it is a smart load, L1 + L2, 0.1 kWh per count. 32-bit, low word first. | firmware trace |
-| IR 96/97 | Eport3_load_all | Smart port 3 smart-load energy, lifetime | Lifetime energy delivered by smart port 3 while it is a smart load, L1 + L2, 0.1 kWh per count. 32-bit, low word first. | firmware trace |
-| IR 100/101 | Eport4_load_all | Smart port 4 smart-load energy, lifetime | Lifetime energy delivered by smart port 4 while it is a smart load, L1 + L2, 0.1 kWh per count. 32-bit, low word first. | firmware trace |
-| IR 104/105 | Eport1_ac_all | Smart port 1 AC-couple energy, lifetime | Lifetime energy taken in by smart port 1 while it is an AC couple, L1 + L2, 0.1 kWh per count. 32-bit, low word first. | firmware trace |
-| IR 108/109 | Eport2_ac_all | Smart port 2 AC-couple energy, lifetime | Lifetime energy taken in by smart port 2 while it is an AC couple, L1 + L2, 0.1 kWh per count. 32-bit, low word first. | firmware trace |
-| IR 112/113 | Eport3_ac_all | Smart port 3 AC-couple energy, lifetime | Lifetime energy taken in by smart port 3 while it is an AC couple, L1 + L2, 0.1 kWh per count. 32-bit, low word first. | firmware trace |
-| IR 116/117 | Eport4_ac_all | Smart port 4 AC-couple energy, lifetime | Lifetime energy taken in by smart port 4 while it is an AC couple, L1 + L2, 0.1 kWh per count. 32-bit, low word first. | firmware trace |
+| IR 42 | EloadNB_day | Non-backup load energy today | Today's energy delivered to the non-backup load port, L1 + L2. | firmware trace |
+| IR 44 | Eups_day | Backup load energy today | Today's energy delivered to the backup load (UPS) port, L1 + L2. | firmware trace |
+| IR 46 | Eexport_day | Grid export energy today | Today's energy sent to the grid, L1 + L2. | firmware trace |
+| IR 48 | Eimport_day | Grid import energy today | Today's energy taken from the grid, L1 + L2. | firmware trace |
+| IR 50 | Egen_day | Generator energy today | Today's energy at the GEN port, from the same power as GenPower. L1 + L2, from Pgen_L1 and Pgen_L2: this device has no GenPower. | firmware trace |
+| IR 52 | Eport1_load_day | Smart port 1 smart-load energy today | Today's energy delivered by smart port 1 while it is a smart load, L1 + L2. | firmware trace |
+| IR 54 | Eport2_load_day | Smart port 2 smart-load energy today | Today's energy delivered by smart port 2 while it is a smart load, L1 + L2. | firmware trace |
+| IR 56 | Eport3_load_day | Smart port 3 smart-load energy today | Today's energy delivered by smart port 3 while it is a smart load, L1 + L2. | firmware trace |
+| IR 58 | Eport4_load_day | Smart port 4 smart-load energy today | Today's energy delivered by smart port 4 while it is a smart load, L1 + L2. | firmware trace |
+| IR 60 | Eport1_ac_day | Smart port 1 AC-couple energy today | Today's energy taken in by smart port 1 while it is an AC couple, L1 + L2. | firmware trace |
+| IR 62 | Eport2_ac_day | Smart port 2 AC-couple energy today | Today's energy taken in by smart port 2 while it is an AC couple, L1 + L2. | firmware trace |
+| IR 64 | Eport3_ac_day | Smart port 3 AC-couple energy today | Today's energy taken in by smart port 3 while it is an AC couple, L1 + L2. | firmware trace |
+| IR 66 | Eport4_ac_day | Smart port 4 AC-couple energy today | Today's energy taken in by smart port 4 while it is an AC couple, L1 + L2. | firmware trace |
+| IR 68/69 | EloadNB_all | Non-backup load energy, lifetime | Lifetime energy delivered to the non-backup load port, L1 + L2. | firmware trace |
+| IR 72/73 | Eups_all | Backup load energy, lifetime | Lifetime energy delivered to the backup load (UPS) port, L1 + L2. | firmware trace |
+| IR 76/77 | Eexport_all | Grid export energy, lifetime | Lifetime energy sent to the grid, L1 + L2. | firmware trace |
+| IR 80/81 | Eimport_all | Grid import energy, lifetime | Lifetime energy taken from the grid, L1 + L2. | firmware trace |
+| IR 84/85 | Egen_all | Generator energy lifetime | Lifetime energy at the GEN port, counted as Egen_day. L1 + L2. | firmware trace |
+| IR 88/89 | Eport1_load_all | Smart port 1 smart-load energy, lifetime | Lifetime energy delivered by smart port 1 while it is a smart load, L1 + L2. | firmware trace |
+| IR 92/93 | Eport2_load_all | Smart port 2 smart-load energy, lifetime | Lifetime energy delivered by smart port 2 while it is a smart load, L1 + L2. | firmware trace |
+| IR 96/97 | Eport3_load_all | Smart port 3 smart-load energy, lifetime | Lifetime energy delivered by smart port 3 while it is a smart load, L1 + L2. | firmware trace |
+| IR 100/101 | Eport4_load_all | Smart port 4 smart-load energy, lifetime | Lifetime energy delivered by smart port 4 while it is a smart load, L1 + L2. | firmware trace |
+| IR 104/105 | Eport1_ac_all | Smart port 1 AC-couple energy, lifetime | Lifetime energy taken in by smart port 1 while it is an AC couple, L1 + L2. | firmware trace |
+| IR 108/109 | Eport2_ac_all | Smart port 2 AC-couple energy, lifetime | Lifetime energy taken in by smart port 2 while it is an AC couple, L1 + L2. | firmware trace |
+| IR 112/113 | Eport3_ac_all | Smart port 3 AC-couple energy, lifetime | Lifetime energy taken in by smart port 3 while it is an AC couple, L1 + L2. | firmware trace |
+| IR 116/117 | Eport4_ac_all | Smart port 4 AC-couple energy, lifetime | Lifetime energy taken in by smart port 4 while it is an AC couple, L1 + L2. | firmware trace |
 
 ## Behavior
 
@@ -78,9 +79,10 @@ devices but count different things, so a wrong device type gives believable numb
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis, plus readings from other owners' units where a basis says so ([live-report rule](provenance.md#live-reports-from-other-owners-units-owner-decision-2026-12)). Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| IR 42 | Eload_day | kWh | 0.1 | 1 | no | medium | read-only |
+| IR 42 | EloadNB_day | kWh | 0.1 | 1 | no | medium | read-only |
 | IR 44 | Eups_day | kWh | 0.1 | 1 | no | high | read-only |
 | IR 46 | Eexport_day | kWh | 0.1 | 1 | no | high | read-only |
 | IR 48 | Eimport_day | kWh | 0.1 | 1 | no | high | read-only |
@@ -93,7 +95,7 @@ devices but count different things, so a wrong device type gives believable numb
 | IR 62 | Eport2_ac_day | kWh | 0.1 | 1 | no | medium | read-only |
 | IR 64 | Eport3_ac_day | kWh | 0.1 | 1 | no | medium | read-only |
 | IR 66 | Eport4_ac_day | kWh | 0.1 | 1 | no | medium | read-only |
-| IR 68/69 | Eload_all | kWh | 0.1 | 1 | no | high | read-only |
+| IR 68/69 | EloadNB_all | kWh | 0.1 | 1 | no | high | read-only |
 | IR 72/73 | Eups_all | kWh | 0.1 | 1 | no | high | read-only |
 | IR 76/77 | Eexport_all | kWh | 0.1 | 1 | no | high | read-only |
 | IR 80/81 | Eimport_all | kWh | 0.1 | 1 | no | high | read-only |

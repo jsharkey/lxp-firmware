@@ -100,8 +100,8 @@ Every file's field and model tables are collected into **[`fields.md`](fields.md
 scale, decimals, traced, confidence and metadata source. That is the table to
 apply to downstream register maps. The notes below give the headline only.
 
-The tables are moving to structured data, one group of registers at a time ([`data/`](data/README.md)). For the registers already
-there, [`by-register.md`](generated/by-register.md) shows every number across the devices, [`by-field.md`](generated/by-field.md)
+The tables come from structured data ([`data/`](data/README.md)). From the same data,
+[`by-register.md`](generated/by-register.md) shows every number across the devices, [`by-field.md`](generated/by-field.md)
 where each device keeps a field, [`settings.md`](generated/settings.md) the ranges, options and linked limits,
 and [`fault-codes.md`](generated/fault-codes.md) what each fault and warning bit means.
 

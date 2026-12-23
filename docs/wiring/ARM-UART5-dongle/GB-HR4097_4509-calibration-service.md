@@ -6,17 +6,18 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 4097-4121 | CalibVI | Voltage and current calibration | The gain behind IR 1-25: HR 4096 + n is IR n. Reads as gain × 1024. ⚠️ A write is a reference reading, not a gain. | black-box test |
-| HR 4122-4137 | CalibPower | Power calibration | The gain behind each power, L1 then L2: grid, non-backup load, generator, backup load, smart ports 1-4. Same encoding. | black-box test |
-| HR 4500 | ManualOutputs | Manual output control | While 1, the generator control stops and HR 4501-4509 can be written. | black-box test |
-| HR 4501 | GridRelay | Grid relay | Reads the relay's output pin. Writing 0 or 1 asks for open or closed. | black-box test |
-| HR 4502 | GenRelay | Generator relay | As HR 4501. | black-box test |
-| HR 4503-4506 | PortRelay | Smart port relays (ports 1-4) | As HR 4501, one register per port. | black-box test |
-| HR 4507 | RestartManual | Save and restart (command) | Writing 1 does what HR 320 does. Reads 0. | black-box test |
-| HR 4508 | GenStartOutput | Generator start output | The output the generator control switches (GPIOE pin 1). | black-box test |
-| HR 4509 | OutputD6 | (unknown output) | GPIOD pin 6. Not decoded. | black-box test |
+| HR 4097-4121 | CalibVI | Voltage and current calibration | The gain behind IR 1-25: HR 4096 + n is IR n. Reads as gain × 1024. Reads 922-1229. ⚠️ A write is a reference reading, not a gain, and is refused if the gain would leave 0.90-1.20. | black-box test |
+| HR 4122-4137 | CalibPower | Power calibration | The gain behind each power, L1 then L2: grid, non-backup load, generator, backup load, smart ports 1-4. Same encoding. Reads 922-1229. ⚠️ A write is a reference reading, not a gain, and is refused if the gain would leave 0.90-1.20. | black-box test |
+| HR 4500 | ManualOutputs | Manual output control | While 1, the generator control stops and HR 4501-4509 can be written. 0 after a restart. | black-box test |
+| HR 4501 | GridRelay | Grid relay | Reads the relay's output pin. Writing 0 or 1 asks for open or closed. Refused unless HR 4500 is set. | black-box test |
+| HR 4502 | GenRelay | Generator relay | As GridRelay, for the generator relay. Refused unless HR 4500 is set. | black-box test |
+| HR 4503-4506 | PortRelay | Smart port relays (ports 1-4) | As GridRelay, one register per port. Refused unless HR 4500 is set. | black-box test |
+| HR 4507 | RestartManual | Save and restart (command) | Writing 1 does what HR 320 does. Reads 0. Refused unless HR 4500 is set. | black-box test |
+| HR 4508 | GenStartOutput | Generator start output | The output the generator control switches (GPIOE pin 1). Refused unless HR 4500 is set. | black-box test |
+| HR 4509 | OutputD6 | Unknown output | GPIOD pin 6. Not decoded. Refused unless HR 4500 is set. | black-box test |
 
 ## Behavior
 
@@ -31,17 +32,18 @@
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 4097-4121 | CalibVI | — | — | — | no | low | read: 922-1229 (1024) |
-| HR 4122-4137 | CalibPower | — | — | — | no | low | read: 922-1229 (1024) |
-| HR 4500 | ManualOutputs | bool | 1 | 0 | no | low | 0-1 (0) |
-| HR 4501 | GridRelay | bool | 1 | 0 | no | low | 0-1; needs HR 4500 = 1 |
-| HR 4502 | GenRelay | bool | 1 | 0 | no | low | 0-1; needs HR 4500 = 1 |
-| HR 4503-4506 | PortRelay | bool | 1 | 0 | no | low | 0-1; needs HR 4500 = 1 |
-| HR 4507 | RestartManual | — | — | — | no | low | 1; needs HR 4500 = 1 |
-| HR 4508 | GenStartOutput | bool | 1 | 0 | no | low | 0-1; needs HR 4500 = 1 |
-| HR 4509 | OutputD6 | bool | 1 | 0 | no | low | 0-1; needs HR 4500 = 1 |
+| HR 4097-4121 | CalibVI | — | — | — | no | low | (1024) |
+| HR 4122-4137 | CalibPower | — | — | — | no | low | (1024) |
+| HR 4500 | ManualOutputs | bool | 1 | 0 | no | low | Modbus 0-1 (0) |
+| HR 4501 | GridRelay | bool | 1 | 0 | no | low | Modbus 0-1 |
+| HR 4502 | GenRelay | bool | 1 | 0 | no | low | Modbus 0-1 |
+| HR 4503-4506 | PortRelay | bool | 1 | 0 | no | low | Modbus 0-1 |
+| HR 4507 | RestartManual | — | — | — | no | low | write-only command |
+| HR 4508 | GenStartOutput | bool | 1 | 0 | no | low | Modbus 0-1 |
+| HR 4509 | OutputD6 | bool | 1 | 0 | no | low | Modbus 0-1 |
 
 - **Gains** are words at `0x2000A548`-`0x2000A598`. HR 4500 is the runtime byte `0x2000B77A`, so it is 0 after a restart.
 

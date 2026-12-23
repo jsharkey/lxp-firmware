@@ -3017,6 +3017,1133 @@ HoldWord255:
   topic: debug
   source: firmware trace
 
+# --- GridBOSS: readings
+SmartPortMode_input:
+  name: Smart port modes (read-only copy)
+  description: The same byte as HR 20, served as an input register.
+  topic: smart-port
+  source: black-box test
+Vgrid:
+  name: Grid voltage, L1-L2
+  description: RMS voltage between L1 and L2 at the grid. Measured on its own input, not added up from the two legs.
+  topic: grid
+  source: firmware trace
+Vups:
+  name: Backup (UPS) output voltage, L1-L2
+  description: RMS voltage between L1 and L2 at the backup (UPS) output. Measured on its own input, not added up from the
+    two legs.
+  topic: eps
+  source: firmware trace
+Vgrid_L1:
+  name: Grid voltage, L1
+  description: RMS voltage of L1 to neutral at the grid.
+  topic: grid
+  source: firmware trace
+Vgrid_L2:
+  name: Grid voltage, L2
+  description: RMS voltage of L2 to neutral at the grid.
+  topic: grid
+  source: firmware trace
+Vups_L1:
+  name: Backup (UPS) output voltage, L1
+  description: RMS voltage of L1 to neutral at the backup (UPS) output.
+  topic: eps
+  source: firmware trace
+Vups_L2:
+  name: Backup (UPS) output voltage, L2
+  description: RMS voltage of L2 to neutral at the backup (UPS) output.
+  topic: eps
+  source: firmware trace
+Vgen_L1:
+  name: Generator voltage, L1
+  description: RMS voltage of L1 to neutral at the generator.
+  topic: generator
+  source: firmware trace
+Vgen_L2:
+  name: Generator voltage, L2
+  description: RMS voltage of L2 to neutral at the generator.
+  topic: generator
+  source: firmware trace
+Igrid_L1:
+  name: Grid current, L1
+  description: "RMS current in L1 of the grid port. Never negative: it doesn't show the direction."
+  topic: grid
+  source: firmware trace
+Igrid_L2:
+  name: Grid current, L2
+  description: "RMS current in L2 of the grid port. Never negative: it doesn't show the direction."
+  topic: grid
+  source: firmware trace
+Iload_L1:
+  name: Non-backup load current, L1
+  description: "RMS current in L1 of the non-backup load port. Never negative: it doesn't show the direction."
+  topic: load
+  source: firmware trace
+Iload_L2:
+  name: Non-backup load current, L2
+  description: "RMS current in L2 of the non-backup load port. Never negative: it doesn't show the direction."
+  topic: load
+  source: firmware trace
+Igen_L1:
+  name: Generator current, L1
+  description: "RMS current in L1 of the generator port. Never negative: it doesn't show the direction."
+  topic: generator
+  source: firmware trace
+Igen_L2:
+  name: Generator current, L2
+  description: "RMS current in L2 of the generator port. Never negative: it doesn't show the direction."
+  topic: generator
+  source: firmware trace
+Iups_L1:
+  name: Backup load current, L1
+  description: "RMS current in L1 of the backup load (UPS) port. Never negative: it doesn't show the direction."
+  topic: eps
+  source: firmware trace
+Iups_L2:
+  name: Backup load current, L2
+  description: "RMS current in L2 of the backup load (UPS) port. Never negative: it doesn't show the direction."
+  topic: eps
+  source: firmware trace
+Iport1_L1:
+  name: Smart port 1 current, L1
+  description: "RMS current in L1 of smart port 1. Never negative: it doesn't show the direction."
+  topic: smart-port
+  source: firmware trace
+Iport1_L2:
+  name: Smart port 1 current, L2
+  description: "RMS current in L2 of smart port 1. Never negative: it doesn't show the direction."
+  topic: smart-port
+  source: firmware trace
+Iport2_L1:
+  name: Smart port 2 current, L1
+  description: "RMS current in L1 of smart port 2. Never negative: it doesn't show the direction."
+  topic: smart-port
+  source: firmware trace
+Iport2_L2:
+  name: Smart port 2 current, L2
+  description: "RMS current in L2 of smart port 2. Never negative: it doesn't show the direction."
+  topic: smart-port
+  source: firmware trace
+Iport3_L1:
+  name: Smart port 3 current, L1
+  description: "RMS current in L1 of smart port 3. Never negative: it doesn't show the direction."
+  topic: smart-port
+  source: firmware trace
+Iport3_L2:
+  name: Smart port 3 current, L2
+  description: "RMS current in L2 of smart port 3. Never negative: it doesn't show the direction."
+  topic: smart-port
+  source: firmware trace
+Iport4_L1:
+  name: Smart port 4 current, L1
+  description: "RMS current in L1 of smart port 4. Never negative: it doesn't show the direction."
+  topic: smart-port
+  source: firmware trace
+Iport4_L2:
+  name: Smart port 4 current, L2
+  description: "RMS current in L2 of smart port 4. Never negative: it doesn't show the direction."
+  topic: smart-port
+  source: firmware trace
+Pgrid_L1:
+  name: Grid power, L1
+  description: "Active power of L1 at the grid port, signed: positive is import (from the grid), negative is export. Under
+    80 W it reads 0."
+  signed: true
+  topic: grid
+  source: firmware trace
+Pgrid_L2:
+  name: Grid power, L2
+  description: "Active power of L2 at the grid port, signed: positive is import (from the grid), negative is export. Under
+    80 W it reads 0."
+  signed: true
+  topic: grid
+  source: firmware trace
+Pload_L1:
+  name: Non-backup load power, L1
+  description: Active power of L1 at the non-backup load port. Never negative. Under 80 W it reads 0.
+  signed: true
+  topic: load
+  source: firmware trace
+Pload_L2:
+  name: Non-backup load power, L2
+  description: Active power of L2 at the non-backup load port. Never negative. Under 80 W it reads 0.
+  signed: true
+  topic: load
+  source: firmware trace
+Pgen_L1:
+  name: Generator power, L1
+  description: Active power of L1 at the generator port. Never negative; 0 while the generator relay is open. Under 80 W it
+    reads 0.
+  signed: true
+  topic: generator
+  source: firmware trace
+Pgen_L2:
+  name: Generator power, L2
+  description: Active power of L2 at the generator port. Never negative; 0 while the generator relay is open. Under 80 W it
+    reads 0.
+  signed: true
+  topic: generator
+  source: firmware trace
+Pups_L1:
+  name: Backup load power, L1
+  description: Active power of L1 at the backup load (UPS) port. Never negative. Under 80 W it reads 0.
+  signed: true
+  topic: eps
+  source: firmware trace
+Pups_L2:
+  name: Backup load power, L2
+  description: Active power of L2 at the backup load (UPS) port. Never negative. Under 80 W it reads 0.
+  signed: true
+  topic: eps
+  source: firmware trace
+Pport1_L1:
+  name: Smart port 1 power, L1
+  description: "Active power of L1 at smart port 1, signed by its mode: a smart load reads 0 or positive (out of the unit),
+    an AC couple 0 or negative (into it). Under 80 W it reads 0."
+  signed: true
+  topic: smart-port
+  source: firmware trace
+Pport1_L2:
+  name: Smart port 1 power, L2
+  description: "Active power of L2 at smart port 1, signed by its mode: a smart load reads 0 or positive (out of the unit),
+    an AC couple 0 or negative (into it). Under 80 W it reads 0."
+  signed: true
+  topic: smart-port
+  source: firmware trace
+Pport2_L1:
+  name: Smart port 2 power, L1
+  description: "Active power of L1 at smart port 2, signed by its mode: a smart load reads 0 or positive (out of the unit),
+    an AC couple 0 or negative (into it). Under 80 W it reads 0."
+  signed: true
+  topic: smart-port
+  source: firmware trace
+Pport2_L2:
+  name: Smart port 2 power, L2
+  description: "Active power of L2 at smart port 2, signed by its mode: a smart load reads 0 or positive (out of the unit),
+    an AC couple 0 or negative (into it). Under 80 W it reads 0."
+  signed: true
+  topic: smart-port
+  source: firmware trace
+Pport3_L1:
+  name: Smart port 3 power, L1
+  description: "Active power of L1 at smart port 3, signed by its mode: a smart load reads 0 or positive (out of the unit),
+    an AC couple 0 or negative (into it). Under 80 W it reads 0."
+  signed: true
+  topic: smart-port
+  source: firmware trace
+Pport3_L2:
+  name: Smart port 3 power, L2
+  description: "Active power of L2 at smart port 3, signed by its mode: a smart load reads 0 or positive (out of the unit),
+    an AC couple 0 or negative (into it). Under 80 W it reads 0."
+  signed: true
+  topic: smart-port
+  source: firmware trace
+Pport4_L1:
+  name: Smart port 4 power, L1
+  description: "Active power of L1 at smart port 4, signed by its mode: a smart load reads 0 or positive (out of the unit),
+    an AC couple 0 or negative (into it). Under 80 W it reads 0."
+  signed: true
+  topic: smart-port
+  source: firmware trace
+Pport4_L2:
+  name: Smart port 4 power, L2
+  description: "Active power of L2 at smart port 4, signed by its mode: a smart load reads 0 or positive (out of the unit),
+    an AC couple 0 or negative (into it). Under 80 W it reads 0."
+  signed: true
+  topic: smart-port
+  source: firmware trace
+EloadNB_day:
+  name: Non-backup load energy today
+  description: Today's energy delivered to the non-backup load port, L1 + L2.
+  topic: energy
+  source: firmware trace
+Eups_day:
+  name: Backup load energy today
+  description: Today's energy delivered to the backup load (UPS) port, L1 + L2.
+  topic: energy
+  source: firmware trace
+Eexport_day:
+  name: Grid export energy today
+  description: Today's energy sent to the grid, L1 + L2.
+  topic: energy
+  source: firmware trace
+Eimport_day:
+  name: Grid import energy today
+  description: Today's energy taken from the grid, L1 + L2.
+  topic: energy
+  source: firmware trace
+Eport1_load_day:
+  name: Smart port 1 smart-load energy today
+  description: Today's energy delivered by smart port 1 while it is a smart load, L1 + L2.
+  topic: energy
+  source: firmware trace
+Eport2_load_day:
+  name: Smart port 2 smart-load energy today
+  description: Today's energy delivered by smart port 2 while it is a smart load, L1 + L2.
+  topic: energy
+  source: firmware trace
+Eport3_load_day:
+  name: Smart port 3 smart-load energy today
+  description: Today's energy delivered by smart port 3 while it is a smart load, L1 + L2.
+  topic: energy
+  source: firmware trace
+Eport4_load_day:
+  name: Smart port 4 smart-load energy today
+  description: Today's energy delivered by smart port 4 while it is a smart load, L1 + L2.
+  topic: energy
+  source: firmware trace
+Eport1_ac_day:
+  name: Smart port 1 AC-couple energy today
+  description: Today's energy taken in by smart port 1 while it is an AC couple, L1 + L2.
+  topic: energy
+  source: firmware trace
+Eport2_ac_day:
+  name: Smart port 2 AC-couple energy today
+  description: Today's energy taken in by smart port 2 while it is an AC couple, L1 + L2.
+  topic: energy
+  source: firmware trace
+Eport3_ac_day:
+  name: Smart port 3 AC-couple energy today
+  description: Today's energy taken in by smart port 3 while it is an AC couple, L1 + L2.
+  topic: energy
+  source: firmware trace
+Eport4_ac_day:
+  name: Smart port 4 AC-couple energy today
+  description: Today's energy taken in by smart port 4 while it is an AC couple, L1 + L2.
+  topic: energy
+  source: firmware trace
+EloadNB_all:
+  name: Non-backup load energy, lifetime
+  description: Lifetime energy delivered to the non-backup load port, L1 + L2.
+  words: 2
+  topic: energy
+  source: firmware trace
+Eups_all:
+  name: Backup load energy, lifetime
+  description: Lifetime energy delivered to the backup load (UPS) port, L1 + L2.
+  words: 2
+  topic: energy
+  source: firmware trace
+Eexport_all:
+  name: Grid export energy, lifetime
+  description: Lifetime energy sent to the grid, L1 + L2.
+  words: 2
+  topic: energy
+  source: firmware trace
+Eimport_all:
+  name: Grid import energy, lifetime
+  description: Lifetime energy taken from the grid, L1 + L2.
+  words: 2
+  topic: energy
+  source: firmware trace
+Eport1_load_all:
+  name: Smart port 1 smart-load energy, lifetime
+  description: Lifetime energy delivered by smart port 1 while it is a smart load, L1 + L2.
+  words: 2
+  topic: energy
+  source: firmware trace
+Eport2_load_all:
+  name: Smart port 2 smart-load energy, lifetime
+  description: Lifetime energy delivered by smart port 2 while it is a smart load, L1 + L2.
+  words: 2
+  topic: energy
+  source: firmware trace
+Eport3_load_all:
+  name: Smart port 3 smart-load energy, lifetime
+  description: Lifetime energy delivered by smart port 3 while it is a smart load, L1 + L2.
+  words: 2
+  topic: energy
+  source: firmware trace
+Eport4_load_all:
+  name: Smart port 4 smart-load energy, lifetime
+  description: Lifetime energy delivered by smart port 4 while it is a smart load, L1 + L2.
+  words: 2
+  topic: energy
+  source: firmware trace
+Eport1_ac_all:
+  name: Smart port 1 AC-couple energy, lifetime
+  description: Lifetime energy taken in by smart port 1 while it is an AC couple, L1 + L2.
+  words: 2
+  topic: energy
+  source: firmware trace
+Eport2_ac_all:
+  name: Smart port 2 AC-couple energy, lifetime
+  description: Lifetime energy taken in by smart port 2 while it is an AC couple, L1 + L2.
+  words: 2
+  topic: energy
+  source: firmware trace
+Eport3_ac_all:
+  name: Smart port 3 AC-couple energy, lifetime
+  description: Lifetime energy taken in by smart port 3 while it is an AC couple, L1 + L2.
+  words: 2
+  topic: energy
+  source: firmware trace
+Eport4_ac_all:
+  name: Smart port 4 AC-couple energy, lifetime
+  description: Lifetime energy taken in by smart port 4 while it is an AC couple, L1 + L2.
+  words: 2
+  topic: energy
+  source: firmware trace
+FactoryTestResult:
+  name: Factory-test progress
+  description: "Bits set during the factory test (HR 18 not 0): 0 CAN frames received, 1 grid relay closed, 2 generator
+    relay closed."
+  topic: status
+  source: firmware trace
+Fpll:
+  name: Phase-lock frequency
+  description: Frequency the unit's own sampling is locked to. Never 0, so it doesn't show that a source is present.
+  topic: status
+  source: firmware trace
+Fgrid:
+  name: Grid frequency
+  description: Measured frequency at the grid port; 0 when there is no grid.
+  topic: status
+  source: firmware trace
+Port1RelayCloseCount:
+  name: Smart port 1 relay closings
+  description: Times the relay of smart port 1 has been told to close since the last restart.
+  topic: smart-port
+  source: firmware trace
+Port2RelayCloseCount:
+  name: Smart port 2 relay closings
+  description: Times the relay of smart port 2 has been told to close since the last restart.
+  topic: smart-port
+  source: firmware trace
+Port3RelayCloseCount:
+  name: Smart port 3 relay closings
+  description: Times the relay of smart port 3 has been told to close since the last restart.
+  topic: smart-port
+  source: firmware trace
+Port4RelayCloseCount:
+  name: Smart port 4 relay closings
+  description: Times the relay of smart port 4 has been told to close since the last restart.
+  topic: smart-port
+  source: firmware trace
+GridRelayCloseCount:
+  name: Grid relay closings
+  description: Times the grid relay has been told to close.
+  topic: debug
+  source: firmware trace
+GenRelayCloseCount:
+  name: Generator relay closings
+  description: Times the generator relay has been told to close.
+  topic: generator
+  source: firmware trace
+Port1TripCount:
+  name: Smart port 1 trips
+  description: Over-current trips of smart port 1. On IAAB-16, load shedding counts here too.
+  topic: smart-port
+  source: firmware trace
+Port2TripCount:
+  name: Smart port 2 trips
+  description: Over-current trips of smart port 2. On IAAB-16, load shedding counts here too.
+  topic: smart-port
+  source: firmware trace
+Port3TripCount:
+  name: Smart port 3 trips
+  description: Over-current trips of smart port 3. On IAAB-16, load shedding counts here too.
+  topic: smart-port
+  source: firmware trace
+Port4TripCount:
+  name: Smart port 4 trips
+  description: Over-current trips of smart port 4. On IAAB-16, load shedding counts here too.
+  topic: smart-port
+  source: firmware trace
+GridOCPCount:
+  name: Grid port over-current trips
+  description: Grid port over-current trips.
+  topic: debug
+  source: firmware trace
+GenOCPCount:
+  name: Generator over-current trips
+  description: Generator over-current trips.
+  topic: generator
+  source: firmware trace
+NBLoadOCPCount:
+  name: Non-backup load over-current trips
+  description: Non-backup load over-current trips.
+  topic: load
+  source: firmware trace
+BackupOCPCount:
+  name: Backup load over-current trips
+  description: Backup load over-current trips.
+  topic: eps
+  source: firmware trace
+Port1OpenReason:
+  name: Smart port 1 last opening
+  description: "Why the relay of smart port 1 last opened: branch in the low byte, reason in the high byte."
+  topic: smart-port
+  source: firmware trace
+Port2OpenReason:
+  name: Smart port 2 last opening
+  description: "Why the relay of smart port 2 last opened: branch in the low byte, reason in the high byte."
+  topic: smart-port
+  source: firmware trace
+Port3OpenReason:
+  name: Smart port 3 last opening
+  description: "Why the relay of smart port 3 last opened: branch in the low byte, reason in the high byte."
+  topic: smart-port
+  source: firmware trace
+Port4OpenReason:
+  name: Smart port 4 last opening
+  description: "Why the relay of smart port 4 last opened: branch in the low byte, reason in the high byte."
+  topic: smart-port
+  source: firmware trace
+GridOpenReason:
+  name: Grid relay last opening
+  description: Why the grid relay last opened, packed the same way.
+  topic: debug
+  source: firmware trace
+GenOpenReason:
+  name: Generator relay last opening
+  description: Why the generator relay last opened, packed the same way.
+  topic: generator
+  source: firmware trace
+VlegA_imbalance:
+  name: Leg voltage at the largest imbalance, first leg
+  description: First leg voltage kept from the moment the two legs differed most.
+  topic: debug
+  source: firmware trace
+VlegB_imbalance:
+  name: Leg voltage at the largest imbalance, second leg
+  description: Second leg voltage from the same moment.
+  topic: debug
+  source: firmware trace
+VlegA_max:
+  name: Highest leg voltage, first leg
+  description: Highest value seen on the first leg.
+  topic: debug
+  source: firmware trace
+VlegB_max:
+  name: Highest leg voltage, second leg
+  description: Highest value seen on the second leg.
+  topic: debug
+  source: firmware trace
+PLLState:
+  name: Phase-lock state
+  description: State of the phase lock to the grid.
+  topic: debug
+  source: firmware trace
+GridLost:
+  name: No grid
+  description: 1 when there is no voltage at the grid port, 0 when there is.
+  topic: debug
+  source: firmware trace
+GenLost:
+  name: No generator
+  description: 1 when there is no voltage at the generator port, 0 when there is.
+  topic: generator
+  source: firmware trace
+GridFreqKnown:
+  name: Grid frequency recognised
+  description: 1 once the grid was recognised as 50 or 60 Hz.
+  topic: debug
+  source: firmware trace
+GenFreqKnown:
+  name: Generator frequency recognised
+  description: 1 once the generator was recognised as 50 or 60 Hz.
+  topic: generator
+  source: firmware trace
+ACSource_copy:
+  name: Selected AC source (copy)
+  description: The same byte as IR 126.
+  values:
+    1: grid
+    2: generator
+  topic: debug
+  source: firmware trace
+VgridAvg:
+  name: Average grid voltage
+  description: Grid voltage averaged over 200 samples.
+  topic: debug
+  source: firmware trace
+GridIs60Hz:
+  name: Grid is 60 Hz
+  description: Which of the two frequencies the grid was recognised as.
+  values:
+    0: 50 Hz
+    1: 60 Hz
+  topic: debug
+  source: firmware trace
+GenIs60Hz:
+  name: Generator is 60 Hz
+  description: Which of the two frequencies the generator was recognised as.
+  values:
+    0: 50 Hz
+    1: 60 Hz
+  topic: generator
+  source: firmware trace
+GridFrequency_copy:
+  name: Nominal frequency setting
+  description: The same bit as HR 318.
+  values:
+    0: 50 Hz
+    1: 60 Hz
+  topic: debug
+  source: firmware trace
+InverterStatusWord:
+  name: Status word from the inverters
+  description: Bits the master inverter sends over CAN about all its units; several steer the relays. 2 when nothing is
+    received. The per-register file has a table of them.
+  topic: debug
+  source: firmware trace
+ACSource_bits:
+  name: Selected AC source (bits)
+  description: The same choice as IR 126.
+  values:
+    1: grid
+    2: generator
+  topic: debug
+  source: firmware trace
+GridRelayOn:
+  name: Grid relay closed
+  description: 1 while the firmware holds the grid relay closed. Not a contact reading.
+  topic: debug
+  source: firmware trace
+GenRelayOn:
+  name: Generator relay closed
+  description: 1 while the firmware holds the generator relay closed. Not a contact reading.
+  topic: generator
+  source: firmware trace
+PortRelayOn:
+  name: Smart port relays closed
+  description: "One bit per port, 1-4: 1 while the firmware holds that port's relay closed. Not a contact reading."
+  topic: smart-port
+  source: firmware trace
+SourceBits:
+  name: Source state bits
+  description: The per-register file has a list of them.
+  topic: debug
+  source: firmware trace
+BatterySOC:
+  name: Battery state of charge
+  description: Battery SOC received from the inverter.
+  topic: battery
+  source: firmware trace
+BatteryVoltage:
+  name: Battery voltage
+  description: Battery voltage received from the inverter.
+  signed: true
+  topic: battery
+  source: firmware trace
+PVPower:
+  name: Total PV power
+  description: PV power received from the inverter. Low 16 bits only, so it wraps at 65 536 W.
+  topic: pv
+  source: firmware trace
+ACCoupleRequest:
+  name: AC-couple ports asked to be on
+  description: "AC-couple port 1-4 is asked to close: bits 0-3 apply without grid, bits 4-7 with the grid relay closed."
+  topic: debug
+  source: firmware trace
+PortRelayOn_copy:
+  name: Copy of IR 579
+  description: Same word as IR 579.
+  topic: smart-port
+  source: firmware trace
+CommWaitBits:
+  name: Inverter data still missing
+  description: A bit is 1 until the matching data arrives from the inverter. Bits 8-15 hold update and generator states.
+  topic: debug
+  source: firmware trace
+InverterModel_L:
+  name: Inverter's model code, low word
+  description: "The inverter's own HR 0, received over CAN. Bits 8-9 are its battery type: 0
+    none, 1 lead-acid, 2 lithium."
+  topic: debug
+  source: firmware trace
+BatteryPermission:
+  name: Battery charge and discharge permission
+  description: "OR of one byte from each of up to three inverters. Bit 0: the battery may charge. Bit 1: it may discharge."
+  topic: battery
+  source: firmware trace
+GenWarmUpDone:
+  name: Generator warm-up done
+  description: 1 once the generator has given good output for the time in HR 226.
+  topic: generator
+  source: firmware trace
+SettingsVersion:
+  name: Settings layout version
+  description: 7 on IAAB-16, 5 on IAAB-13.
+  topic: debug
+  source: firmware trace
+SamplesPerCycle:
+  name: Samples per cycle in use
+  description: 320 at 60 Hz, 384 at 50 Hz.
+  topic: debug
+  source: firmware trace
+SamplesPerCycle_grid:
+  name: Samples per cycle, grid
+  description: The same number for the grid.
+  topic: debug
+  source: firmware trace
+SamplesPerCycle_gen:
+  name: Samples per cycle, generator
+  description: The same number for the generator.
+  topic: generator
+  source: firmware trace
+SamplingTimer:
+  name: Sampling timer
+  description: Timer value behind IR 128; 6250 at start.
+  topic: debug
+  source: firmware trace
+ClockChipState:
+  name: Clock chip state
+  description: State bits of the clock-chip driver; bit 7 is an error.
+  topic: debug
+  source: firmware trace
+Constant596:
+  name: Constant 1
+  description: Always 1. The name is ours.
+  topic: debug
+  source: firmware trace
+UpdateReady:
+  name: Update handshake done
+  description: Set to 1 during a firmware update.
+  topic: debug
+  source: firmware trace
+UpdateState:
+  name: Update state
+  description: 1 or 2 while a firmware update is running.
+  topic: debug
+  source: firmware trace
+BusbarOverLimit:
+  name: Busbar over its limit
+  description: "Nonzero while the busbar check (HR 2101 bit 0) is tripped: bit 1 first stage, bit 2 second."
+  topic: debug
+  source: firmware trace
+SystemBits:
+  name: Other system state bits
+  description: The per-register file has a table of them.
+  topic: debug
+  source: firmware trace
+
+# --- GridBOSS: settings of its own
+ServiceFlag:
+  name: Service flag
+  description: When set at boot it turns off an abnormal-voltage check and doubles the energy-save limit. The name is ours.
+  topic: device
+  source: firmware trace
+FactoryTest:
+  name: Factory test mode
+  description: Nonzero puts the unit in a factory test that drives the relays from HR 170. Lost at a restart. Never write
+    it.
+  topic: device
+  source: firmware trace
+DeviceType:
+  name: Device type
+  description: Always 50 on this device.
+  topic: device
+  source: firmware trace
+BrandCode:
+  name: Brand or region code
+  description: Twice the code written to HR 19. Code 1 changes a set of defaults.
+  topic: device
+  source: firmware trace
+SmartPort1Mode:
+  name: Smart port 1 mode
+  description: What smart port 1 is used for. Changing it switches off the port's enable.
+  values:
+    0: unused
+    1: smart load
+    2: AC couple
+  topic: smart-port
+  source: firmware trace
+SmartPort2Mode:
+  name: Smart port 2 mode
+  description: As SmartPort1Mode, for smart port 2.
+  values:
+    0: unused
+    1: smart load
+    2: AC couple
+  topic: smart-port
+  source: firmware trace
+SmartPort3Mode:
+  name: Smart port 3 mode
+  description: As SmartPort1Mode, for smart port 3.
+  values:
+    0: unused
+    1: smart load
+    2: AC couple
+  topic: smart-port
+  source: firmware trace
+SmartPort4Mode:
+  name: Smart port 4 mode
+  description: As SmartPort1Mode, for smart port 4.
+  values:
+    0: unused
+    1: smart load
+    2: AC couple
+  topic: smart-port
+  source: firmware trace
+SmartPortMode_alias:
+  name: Smart port modes (second address)
+  description: The same byte as HR 20, read and write.
+  topic: smart-port
+  source: black-box test
+LeftoverWord98:
+  name: Leftover word 98
+  description: Reads 0 and stores nothing but 0. The name is ours.
+  topic: debug
+  source: black-box test
+HistoryDays:
+  name: Send stored history (command)
+  description: Days of stored records to send again, 1-90. Goes back to 0 by itself.
+  topic: debug
+  source: firmware trace
+LeftoverWord117:
+  name: Leftover word 117
+  description: Reads 0 and stores nothing but 0. The name is ours.
+  topic: debug
+  source: black-box test
+LeftoverWord122:
+  name: Leftover word 122
+  description: Stored and read back; nothing uses it. The name is ours.
+  topic: debug
+  source: black-box test
+RegionFlags:
+  name: Region and service flags
+  description: Bit 0 says 60 Hz, bit 1 marks two of the grid standards, bit 2 keeps HR 17 across a restart. Writes have no
+    effect.
+  topic: debug
+  source: firmware trace
+GenSOCVoltEnable:
+  name: Generator start by SOC or voltage
+  description: Lets battery SOC or voltage start and stop the generator, using the thresholds in HR 194-197.
+  topic: generator
+  source: firmware trace
+GenRemoteStart:
+  name: Generator remote start
+  description: Write 1 to start the generator, 0 to stop it. Goes back to 0 by itself after the time in HR 228. A command,
+    not a stored setting.
+  topic: generator
+  source: firmware trace
+GenWarmUpTime:
+  name: Generator warm-up time
+  description: How long the generator's output must be good before the generator relay closes.
+  topic: generator
+  source: firmware trace
+GenCoolDownTime:
+  name: Generator cool-down time
+  description: How long the generator keeps running after the stop condition.
+  topic: generator
+  source: firmware trace
+GenRemoteOffTime:
+  name: Generator remote auto turn-off time
+  description: Run time after which a remote start (HR 225) ends by itself.
+  topic: generator
+  source: firmware trace
+SmartLoadEnable:
+  name: Smart load enable (ports 1-4)
+  description: One bit per port. Only a port in smart-load mode keeps its bit.
+  topic: smart-port
+  source: firmware trace
+SmartLoadGridAlwaysOn:
+  name: Smart load on whenever grid is present (ports 1-4)
+  description: One bit per port. Keeps the port on while the grid is connected, whatever the SOC, voltage, PV or time.
+  topic: smart-port
+  source: firmware trace
+ACCoupleEnable:
+  name: AC couple enable (ports 1-4)
+  description: One bit per port. Only a port in AC-couple mode keeps its bit.
+  topic: smart-port
+  source: firmware trace
+SheddingEnable:
+  name: Smart load shedding mode (ports 1-4)
+  description: One bit per port. Also uses PV power (HR 254-257) to switch the port.
+  topic: smart-port
+  source: firmware trace
+SheddingStartPVPower:
+  name: Shedding start PV power (ports 1-4)
+  description: PV power from which the shedding thresholds below replace the normal smart-load ones.
+  topic: smart-port
+  source: firmware trace
+SheddingStartSOC:
+  name: Shedding start SOC (ports 1-4)
+  description: As the smart load start SOC, used while PV is at or above HR 254-257.
+  topic: smart-port
+  source: firmware trace
+SheddingEndSOC:
+  name: Shedding end SOC (ports 1-4)
+  description: As the smart load end SOC, used while PV is at or above HR 254-257.
+  topic: smart-port
+  source: firmware trace
+SheddingStartVolt:
+  name: Shedding start voltage (ports 1-4)
+  description: As the smart load start voltage, used while PV is at or above HR 254-257.
+  topic: smart-port
+  source: firmware trace
+SheddingEndVolt:
+  name: Shedding end voltage (ports 1-4)
+  description: As the smart load end voltage, used while PV is at or above HR 254-257.
+  topic: smart-port
+  source: firmware trace
+GridFrequency:
+  name: Nominal grid frequency
+  description: The firmware overwrites it when it detects or receives another value.
+  values:
+    0: 50 Hz
+    1: 60 Hz
+  topic: smart-port
+  source: firmware trace
+LeftoverWord319:
+  name: Leftover word 319
+  description: Stored and served; no reader found. The name is ours.
+  topic: smart-port
+  source: black-box test
+RestartRequest:
+  name: Save and restart (command)
+  description: Writing 1 saves the energy counters and then restarts the unit, like HR 11 bit 7. Nothing is cleared.
+    Changing some settings raises it too.
+  topic: smart-port
+  source: firmware trace
+BusbarRating:
+  name: Busbar current rating
+  description: The busbar's rated current. The protection acts when the measured current goes over 80 % of it.
+  topic: smart-port
+  source: firmware trace
+PendingSaveMask:
+  name: Settings waiting to be saved
+  description: Bits set when a setting changes and still has to be written to storage. Writes are acknowledged and ignored.
+  topic: smart-port
+  source: firmware trace
+SmartPort_alias:
+  name: Smart port settings (second address)
+  description: "The same settings as HR 224-319: HR 2003 + n is HR 224 + n. HR 2032 can be read but not written."
+  topic: smart-port
+  source: black-box test
+BusbarRating_alias:
+  name: Second address of HR 321
+  description: Same word as HR 321.
+  topic: smart-port
+  source: black-box test
+RestartRequest_alias:
+  name: Second address of HR 320
+  description: Same byte as HR 320.
+  topic: smart-port
+  source: black-box test
+BusbarProtectionEn:
+  name: Busbar (NEC) protection enable
+  description: Turns on the 80 % busbar check against HR 321. Cleared while HR 2102 bit 0 is set.
+  topic: smart-load
+  source: firmware trace
+SmartLoadBySOCVolt:
+  name: Smart load based on SOC/Volt (ports 1-4)
+  description: One bit per port. The port follows its start and end SOC or voltage and ignores the time windows.
+  topic: smart-load
+  source: firmware trace
+SmartLoadByTimeAndSOCVolt:
+  name: Smart load based on Time + SOC/Volt (ports 1-4)
+  description: One bit per port. The port is on only inside a time window and while SOC or voltage is above the end value.
+  topic: smart-load
+  source: firmware trace
+InverterCommBypass:
+  name: Run without inverter data
+  description: Hides warning W000, bypasses the generator SOC and voltage control, fixes AC couple to on with grid and off
+    without, and forces the busbar protection off.
+  topic: smart-load
+  source: firmware trace
+GridWarningOff:
+  name: Hide grid warnings
+  description: Stops the no-grid warning W016 and, on IAAB-16, clears W017 and W018.
+  topic: smart-load
+  source: firmware trace
+ShedPriority:
+  name: Smart-load shedding order
+  description: "Four bits per port, port 1 lowest. Bits 0-1 are the rank: the highest rank is shed first. Bit 2 marks a port
+    to shed only after the unmarked ones."
+  topic: smart-load
+  source: firmware trace
+ShedPowerLimit:
+  name: Smart-load total power limit
+  description: When the smart loads together draw more than this, ports are switched off one at a time.
+  topic: smart-load
+  source: firmware trace
+LastSave_YearMonth:
+  name: "Last save: year, month"
+  description: "Packed like HR 12: year low, month high."
+  topic: smart-load
+  source: firmware trace
+LastSave_DayHour:
+  name: "Last save: day, hour"
+  description: "Packed like HR 13: day low, hour high."
+  topic: smart-load
+  source: firmware trace
+LastSave_MinuteSecond:
+  name: "Last save: minute, second"
+  description: "Packed like HR 14: minute low, second high."
+  topic: smart-load
+  source: firmware trace
+CalibVI:
+  name: Voltage and current calibration
+  description: "The gain behind IR 1-25: HR 4096 + n is IR n. Reads as gain × 1024."
+  topic: calibration
+  source: black-box test
+CalibPower:
+  name: Power calibration
+  description: "The gain behind each power, L1 then L2: grid, non-backup load, generator, backup load, smart ports 1-4. Same
+    encoding."
+  topic: calibration
+  source: black-box test
+ManualOutputs:
+  name: Manual output control
+  description: While 1, the generator control stops and HR 4501-4509 can be written.
+  topic: calibration
+  source: black-box test
+GridRelay:
+  name: Grid relay
+  description: Reads the relay's output pin. Writing 0 or 1 asks for open or closed.
+  topic: calibration
+  source: black-box test
+GenRelay:
+  name: Generator relay
+  description: As GridRelay, for the generator relay.
+  topic: generator
+  source: black-box test
+PortRelay:
+  name: Smart port relays (ports 1-4)
+  description: As GridRelay, one register per port.
+  topic: smart-port
+  source: black-box test
+RestartManual:
+  name: Save and restart (command)
+  description: Writing 1 does what HR 320 does. Reads 0.
+  topic: calibration
+  source: black-box test
+GenStartOutput:
+  name: Generator start output
+  description: The output the generator control switches (GPIOE pin 1).
+  topic: generator
+  source: black-box test
+OutputD6:
+  name: Unknown output
+  description: GPIOD pin 6. Not decoded.
+  topic: calibration
+  source: black-box test
+SmartLoadT1StartHour:
+  name: Smart load window 1 start, hour (ports 1-4)
+  description: The hour that time window 1 starts, for smart ports 1-4 in order. The start is included and the end isn't.
+    00:00 to 00:00 is never active.
+  topic: smart-load
+  source: firmware trace
+SmartLoadT1StartMinute:
+  name: Smart load window 1 start, minute (ports 1-4)
+  description: The minute that time window 1 starts, for smart ports 1-4 in order.
+  topic: smart-load
+  source: firmware trace
+SmartLoadT1EndHour:
+  name: Smart load window 1 end, hour (ports 1-4)
+  description: The hour that time window 1 ends, for smart ports 1-4 in order.
+  topic: smart-load
+  source: firmware trace
+SmartLoadT1EndMinute:
+  name: Smart load window 1 end, minute (ports 1-4)
+  description: The minute that time window 1 ends, for smart ports 1-4 in order.
+  topic: smart-load
+  source: firmware trace
+SmartLoadT2StartHour:
+  name: Smart load window 2 start, hour (ports 1-4)
+  description: The hour that time window 2 starts, for smart ports 1-4 in order.
+  topic: smart-load
+  source: firmware trace
+SmartLoadT2StartMinute:
+  name: Smart load window 2 start, minute (ports 1-4)
+  description: The minute that time window 2 starts, for smart ports 1-4 in order.
+  topic: smart-load
+  source: firmware trace
+SmartLoadT2EndHour:
+  name: Smart load window 2 end, hour (ports 1-4)
+  description: The hour that time window 2 ends, for smart ports 1-4 in order.
+  topic: smart-load
+  source: firmware trace
+SmartLoadT2EndMinute:
+  name: Smart load window 2 end, minute (ports 1-4)
+  description: The minute that time window 2 ends, for smart ports 1-4 in order.
+  topic: smart-load
+  source: firmware trace
+SmartLoadT3StartHour:
+  name: Smart load window 3 start, hour (ports 1-4)
+  description: The hour that time window 3 starts, for smart ports 1-4 in order.
+  topic: smart-load
+  source: firmware trace
+SmartLoadT3StartMinute:
+  name: Smart load window 3 start, minute (ports 1-4)
+  description: The minute that time window 3 starts, for smart ports 1-4 in order.
+  topic: smart-load
+  source: firmware trace
+SmartLoadT3EndHour:
+  name: Smart load window 3 end, hour (ports 1-4)
+  description: The hour that time window 3 ends, for smart ports 1-4 in order.
+  topic: smart-load
+  source: firmware trace
+SmartLoadT3EndMinute:
+  name: Smart load window 3 end, minute (ports 1-4)
+  description: The minute that time window 3 ends, for smart ports 1-4 in order.
+  topic: smart-load
+  source: firmware trace
+ACCoupleT1StartHour:
+  name: AC couple window 1 start, hour (ports 1-4)
+  description: The hour that time window 1 starts, for smart ports 1-4 in order. The start is included and the end isn't.
+    00:00 to 00:00 is never active.
+  topic: ac-couple
+  source: firmware trace
+ACCoupleT1StartMinute:
+  name: AC couple window 1 start, minute (ports 1-4)
+  description: The minute that time window 1 starts, for smart ports 1-4 in order.
+  topic: ac-couple
+  source: firmware trace
+ACCoupleT1EndHour:
+  name: AC couple window 1 end, hour (ports 1-4)
+  description: The hour that time window 1 ends, for smart ports 1-4 in order.
+  topic: ac-couple
+  source: firmware trace
+ACCoupleT1EndMinute:
+  name: AC couple window 1 end, minute (ports 1-4)
+  description: The minute that time window 1 ends, for smart ports 1-4 in order.
+  topic: ac-couple
+  source: firmware trace
+ACCoupleT2StartHour:
+  name: AC couple window 2 start, hour (ports 1-4)
+  description: The hour that time window 2 starts, for smart ports 1-4 in order.
+  topic: ac-couple
+  source: firmware trace
+ACCoupleT2StartMinute:
+  name: AC couple window 2 start, minute (ports 1-4)
+  description: The minute that time window 2 starts, for smart ports 1-4 in order.
+  topic: ac-couple
+  source: firmware trace
+ACCoupleT2EndHour:
+  name: AC couple window 2 end, hour (ports 1-4)
+  description: The hour that time window 2 ends, for smart ports 1-4 in order.
+  topic: ac-couple
+  source: firmware trace
+ACCoupleT2EndMinute:
+  name: AC couple window 2 end, minute (ports 1-4)
+  description: The minute that time window 2 ends, for smart ports 1-4 in order.
+  topic: ac-couple
+  source: firmware trace
+ACCoupleT3StartHour:
+  name: AC couple window 3 start, hour (ports 1-4)
+  description: The hour that time window 3 starts, for smart ports 1-4 in order.
+  topic: ac-couple
+  source: firmware trace
+ACCoupleT3StartMinute:
+  name: AC couple window 3 start, minute (ports 1-4)
+  description: The minute that time window 3 starts, for smart ports 1-4 in order.
+  topic: ac-couple
+  source: firmware trace
+ACCoupleT3EndHour:
+  name: AC couple window 3 end, hour (ports 1-4)
+  description: The hour that time window 3 ends, for smart ports 1-4 in order.
+  topic: ac-couple
+  source: firmware trace
+ACCoupleT3EndMinute:
+  name: AC couple window 3 end, minute (ports 1-4)
+  description: The minute that time window 3 ends, for smart ports 1-4 in order.
+  topic: ac-couple
+  source: firmware trace
+
 # --- settings
 MaxBackFlow:
   name: Export (feed-in) power limit

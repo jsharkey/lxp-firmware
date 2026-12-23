@@ -205,8 +205,8 @@ def scope_of(lists):
 
 
 # the registers the data covers on each model
-SCOPES = {m: scope_of(FILES_YAML["gridboss"] if m == old.GB
-                      else [r for f, r in FILES_YAML["moved"].items() if not f.startswith("GB-")] + FILES_YAML["pending"])
+SCOPES = {m: scope_of([r for f, r in FILES_YAML["moved"].items() if m == old.GB or not f.startswith("GB-")] + FILES_YAML["pending"]
+                      + (FILES_YAML["pending_gridboss"] if m == old.GB else []))
           for m in MODELS}
 SCOPE = {space: set().union(*(s[space] for s in SCOPES.values())) for space in ("IR", "HR")}
 
@@ -275,6 +275,44 @@ def follows(data, reg):
     return sorted({r for limit in found for k in ("min", "max") for r, _ in terms(limit[k]) if r is not None})
 
 
+def followed(data, key):
+    """The same for a key of models/, every copy of the field included."""
+    regs, bits = parse_key(key)
+    return () if bits else sorted({to for reg in regs for to in follows(data, reg)})
+
+
+def moved_number(data, space, reg, version):
+    """Where a register is on a firmware whose HR 9 high byte is version: its number there, or None."""
+    for move in (m for m in data.get("renumbered", []) if m["version"] == version and m["space"] == space):
+        if reg in old.expand(str(move["not_served"])):
+            return None
+        for run, first in move["at"].items():
+            if reg in old.expand(run):
+                return first + reg - min(old.expand(run))
+    return reg
+
+
+def check_renumbered(name, data, fields):
+    """Errors in a model's list of registers that have another number on other firmware."""
+    errors = []
+    for move in data.get("renumbered", []):
+        where = f"{name}: renumbered: 0x{move.get('version', 0):02X}"
+        if set(move) - {"version", "space", "at", "not_served", "note"} or not {"version", "space", "at", "not_served"} <= set(move):
+            errors.append(f"{where}: needs version, space, at and not_served, and maybe a note")
+            continue
+        runs = [old.expand(r) for r in [*move["at"], str(move["not_served"])]]
+        if sum(map(len, runs)) != len(set().union(*runs)):
+            errors.append(f"{where}: a register is listed twice")
+        held = {r + i for key, e in entries(data, move["space"]) for r in parse_key(key)[0]
+                for i in range(fields.get(e.get("field"), {}).get("words", 1))}
+        there = [n for r in held for n in [moved_number(data, move["space"], r, move["version"])] if n is not None]
+        if any(not old.expand(r) & held for r in move["at"]):
+            errors.append(f"{where}: moves registers this model doesn't use")
+        if len(there) != len(set(there)):
+            errors.append(f"{where}: two registers land on one number")
+    return errors
+
+
 def load():
     """(fields, {model: file}, errors)."""
     errors = []
@@ -294,7 +332,7 @@ def load():
         data = models[m] = read_yaml(name)
         if data["model"] != m:
             errors.append(f"{name}: model must be {m}")
-        errors += check_limits(name, data.get("limits") or {})
+        errors += check_limits(name, data.get("limits") or {}) + check_renumbered(name, data, fields)
         for space, scope in SCOPES[m].items():
             words, bits = {}, {}
             for key, e in entries(data, space):
@@ -489,7 +527,7 @@ def row_places(reg, file, seen):
         return space, [(r, tuple(range(8, 16) if r in seen else range(8))) for r in regs]
     if rest == "other bits":
         return space, [(r, tuple(sorted(set(range(16)) - set().union(*seen[r])))) for r in regs]
-    half, bits = re.fullmatch(r"(low|lo|high|hi|)(?: byte)?(?: \(inferred\))? ?(?:(?:bits? |b)([\d-]+))?", rest).groups()
+    half, bits = re.fullmatch(r"(low|lo|high|hi|)(?: byte)?(?: \(inferred\))? ?(?:(?:bits? |b)([\d, -]+))?", rest).groups()
     bits = parse_bits(bits) if bits else tuple(range(8)) if half else None
     if half[:1] == "h":
         bits = tuple(b + 8 for b in bits)
@@ -546,10 +584,12 @@ def read_docs(scopes=None):
                     if scopes and reg not in scopes[m][space]:
                         continue
                     key = (m, space, reg, bits)
-                    if bits is None and r[6] == "n/a (not served)" or bits is None and r[6] == "n/a (unused)" and (m == old.GB or space == "IR"):
+                    if name.startswith("GB-") and not NAMELESS.fullmatch(field):
+                        pass  # has an entry, whatever its rating
+                    elif bits is None and r[6] == "n/a (not served)" or bits is None and r[6] == "n/a (unused)" and (m == old.GB or space == "IR"):
                         out[key[:3] + (None,)] = "not_served" if "served" in r[6] else "always_0"
                         continue
-                    if bits is None and r[6] == "—":
+                    elif bits is None and r[6] == "—":
                         out[key[:3] + (None,)] = "not_assessed"
                         continue
                     while isinstance(out.get(key), dict):  # another meaning, by another setting
@@ -711,12 +751,17 @@ def cell(fields, data, space, reg):
 
 
 def render_by_register(fields, models):
+    moves = [f"- **{m}, HR 9 high byte 0x{x['version']:02X}:** " + "; ".join(
+                 f"{x['space']} {run} is at {x['space']} {first}-{first + len(old.expand(run)) - 1}" for run, first in x["at"].items())
+             + f"; {x['space']} {x['not_served']} isn't served." + (f" {x['note']}" if "note" in x else "")
+             for m in MODELS for x in models[m].get("renumbered", [])]
     head = ["# By register", "",
             "**Generated** by [`tools/dongle_data.py`](../../../../tools/dongle_data.py). Do not edit by hand.", "",
             "What each number holds on each model. ⚠️ marks a number that means different things; an unconfirmed name",
             "doesn't count. 📏 marks the same field with another unit, scale or",
             "codes on some model or firmware. A `—` isn't served.",
-            "`…` isn't in the data yet, so it can't be compared. `400+6k x20` is a block of 6 registers, 20 times.", "",
+            "`…` isn't in our docs on that model, so it can't be compared. `400+6k x20` is a block of 6 registers, 20 times.", "",
+            "⚠️ Some numbers depend on the firmware. The table has the newest one's:", "", *moves, "",
             "| reg | | " + " | ".join(MODELS) + " |", "|" + "---|" * (len(MODELS) + 2)]
     for space, scope in SCOPE.items():
         blocks = {}  # register -> the first copy, for the copies in a repeating block
@@ -804,8 +849,8 @@ def render_settings(fields, models):
                 notes = [f"Needs {e['needs']}."] if "needs" in e else []
                 notes += [f"When {e['when']}."] if "when" in e else []
                 notes += [e["note"]] if "note" in e else []
-                if follows(models[m], reg) and not parse_key(key)[1]:
-                    notes.append("Follows " + ", ".join(f"HR {n}" for n in follows(models[m], reg)) + ": see Linked limits.")
+                if followed(models[m], key):
+                    notes.append("Follows " + ", ".join(f"HR {n}" for n in followed(models[m], key)) + ": see Linked limits.")
                 since = f" from HR 9 high = 0x{e['since']:02X}" if "since" in e else ""
                 out.append("| " + " | ".join([m + since] + limits(e) + [rating_text(e), str(models[m].get("tranche", {}).get(reg, "—")),
                                                                        " ".join(notes)]) + " |")
@@ -824,11 +869,11 @@ def render_settings(fields, models):
             "highest value on its left and ends at the lowest on its right. Registers in one group check each other, so a write can be",
             "refused until its neighbour moves: [`write-order.md`](../write-order.md#how-a-writer-uses-this) has the order. A",
             "*one-sided* limit is checked only when that register is written.", "",
-            "| group | register | " + " | ".join(old.MODELS) + " |", "|" + "---|" * (2 + len(old.MODELS))]
-    groups = {(g, r): None for m in old.MODELS for g, x in models[m].get("limits", {}).items() for r in x}
+            "| group | register | " + " | ".join(MODELS) + " |", "|" + "---|" * (2 + len(MODELS))]
+    groups = {(g, r): None for m in MODELS for g, x in models[m].get("limits", {}).items() for r in x}
     for g, r in sorted(groups, key=lambda x: (x[0] == ONE_SIDED, list(groups).index(x))):
         row = []
-        for m in old.MODELS:
+        for m in MODELS:
             limit = models[m].get("limits", {}).get(g, {}).get(r)
             ends = [", ".join(map(str, v if isinstance(v, list) else [v])) for v in limit.values()] if limit else []
             row.append(f"{ends[0]} … {ends[1]}" if ends else "—")
@@ -866,14 +911,24 @@ def described(fields, fid, notes, codes=()):
         out.append("; ".join(f"{'Bits' if '-' in str(p['bits']) else 'Bit'} {p['bits']}: {p['name']}" for p in f["parts"].values()) + ".")
     if f.get("high_first"):
         out.append("The high word comes first.")
-    return " ".join(out + [f"**{m}:** {n}" for m, n in notes])
+    return " ".join(out + [f"**{m}:** {n}" if m else n for m, n in notes])
 
 
 def doc_tables(name, fields, models, body):
     """{section: table} of one moved file. body: {section: text}, to see whether it has a GridBOSS section."""
-    space = re.search(r"[IH]R", name)[0]
-    regs = {n for _, n in old.reg_numbers(FILES_YAML["moved"][name])}
     here = [old.GB] if name.startswith("GB-") else MODELS if old.GB in body else old.MODELS
+    held, out = scope_of([FILES_YAML["moved"][name]]), {}
+    for space in sorted(held, key=lambda s: s not in name):  # the space the file is named after comes first
+        if held[space]:
+            for section, rows in space_rows(space, held[space], here, fields, models).items():
+                out.setdefault(section, rows[:1]).extend(rows[1:])
+    return {k: "\n".join(["| " + " | ".join(v[0]) + " |", "|" + "---|" * len(v[0])]
+                         + ["| " + " | ".join(c.replace("|", "\\|") for c in row) + " |" for row in v[1:]])
+            for k, v in out.items()}
+
+
+def space_rows(space, regs, here, fields, models):
+    """{section: [header, row, ...]} for the registers of one space in a moved file."""
     rows = {}  # (first register, bits, key, field) -> {model: entry}
     for m in here:
         for key, e in entries(models[m], space):
@@ -920,6 +975,8 @@ def doc_tables(name, fields, models, body):
                  for m, e in rows[r].items()]
         absent = [(m, "Not served.") for m, why in unused.get(r, {}).items() if why == "n/a (not served)"]
         absent += [(m, "Always 0.") for m, why in unused.get(r, {}).items() if why == "n/a (unused)"]
+        if here == [old.GB]:  # the whole file is about it
+            notes = [("", n) for _, n in notes]
         notes = [n for n in notes if n[1]] + [("/".join(m for m, x in absent if x == why), why)
                                               for why in dict.fromkeys(x for _, x in absent)]
         out["Fields"].append(label[r] + ([("all" if sure == old.MODELS else ", ".join(sure))] if split else [])
@@ -927,6 +984,10 @@ def doc_tables(name, fields, models, body):
                                 next(iter(rows[r].values())).get("source", f["source"])])
     for run, why in empty:
         rest = [m for m in here if why[m] != "not_served"]
+        if here == [old.GB]:
+            out["Fields"].append([f"{space} {run}", "—", "unnamed", {"always_0": "Always 0.", "not_assessed": "Not assessed.",
+                                                                     "not_served": "Not served."}[why[old.GB]], "firmware trace"])
+            continue
         what = ["not served", "Not served on any model: reads 0."] if not rest else [
             "unnamed", " ".join(["Nothing names it."] + [f"**{'/'.join(ms)}:** {text}" for ms, text in (
                 ([m for m in here if why[m] == "not_served"], "Not served."), ([m for m in here if why[m] == "always_0"], "Always 0."),
@@ -938,15 +999,13 @@ def doc_tables(name, fields, models, body):
         for r in order:
             if m in rows[r]:
                 c, e = doc_cells(m, space, rows[r][m], fields[r[3]]), rows[r][m]
-                end = c["home"] if last == "home" else range_cell(m, e, follows(models[m], parse_key(r[2])[0][0]) if not r[1] else ()) if space == "HR" else "read-only"
+                end = c["home"] if last == "home" else range_cell(m, e, followed(models[m], r[2])) if space == "HR" else "read-only"
                 out[m].append(label[r] + [c[k] for k in ("unit", "scale", "decimals", "traced", "confidence")] + [end])
             elif m in unused.get(r, {}):
                 out[m].append(label[r] + ["—", "—", "—", "no", unused[r][m], "no" if last == "home" else "—"])
         out[m] += [[f"{space} {run}", "—", "—", "—", "—", "no", {"not_served": "n/a (not served)", "always_0": "n/a (unused)", "not_assessed": "—"}[why[m]],
                     "no" if last == "home" else "—"] for run, why in empty]
-    return {k: "\n".join(["| " + " | ".join(v[0]) + " |", "|" + "---|" * len(v[0])]
-                         + ["| " + " | ".join(c.replace("|", "\\|") for c in row) + " |" for row in v[1:]])
-            for k, v in out.items()}
+    return out
 
 
 def render_doc(name, fields, models):
@@ -995,6 +1054,8 @@ def render_json(fields, models):
                     r["options" if space == "HR" else "values"] = options(fields[e["field"]], e)
                 regs.append(r)
         out["models"][m] = {"firmware": data["firmware"], "registers": regs, "limits": data.get("limits", {})}
+        if "renumbered" in data:
+            out["models"][m]["renumbered"] = data["renumbered"]
     return json.dumps(out, indent=1, ensure_ascii=False) + "\n"
 
 

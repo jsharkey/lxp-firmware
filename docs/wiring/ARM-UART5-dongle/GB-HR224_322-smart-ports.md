@@ -12,44 +12,61 @@ Each port's mode is in [HR 20](GB-HR020-SmartPortMode.md). Set it first.
 
 Where a row lists four registers or four bits, they are smart ports 1, 2, 3, 4 in that order.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 224 bit 0 | GenSOCVoltEnable | Generator start by SOC or voltage | Lets battery SOC or voltage start and stop the generator, using the thresholds in HR 194-197. | firmware trace |
-| HR 225 | GenRemoteStart | Generator remote start | Write 1 to start the generator, 0 to stop it. Goes back to 0 by itself after the time in HR 228. A command, not a stored setting. | firmware trace |
-| HR 226 | GenWarmUpTime | Generator warm-up time | How long the generator's output must be good before the generator relay closes, s. | firmware trace |
-| HR 227 | GenCoolDownTime | Generator cool-down time | How long the generator keeps running after the stop condition, s. | firmware trace |
-| HR 228 | GenRemoteOffTime | Generator remote auto turn-off time | Run time after which a remote start (HR 225) ends by itself, minutes. | firmware trace |
-| HR 229 bits 0-3 | SmartLoadEnable | Smart load enable (ports 1-4) | One bit per port. Only a port in smart-load mode keeps its bit. | firmware trace |
-| HR 229 bits 4-7 | SmartLoadGridAlwaysOn | Smart load on whenever grid is present (ports 1-4) | One bit per port. Keeps the port on while the grid is connected, whatever the SOC, voltage, PV or time. | firmware trace |
-| HR 229 bits 8-11 | ACCoupleEnable | AC couple enable (ports 1-4) | One bit per port. Only a port in AC-couple mode keeps its bit. | firmware trace |
-| HR 229 bits 12-15 | SheddingEnable | Smart load shedding mode (ports 1-4) | One bit per port. Also uses PV power (HR 254-257) to switch the port. | firmware trace |
-| HR 230-233 lo | SmartLoadStartSOC | Smart load start SOC (ports 1-4) | The port turns on at or above this SOC, %. | firmware trace |
-| HR 230-233 hi | SmartLoadEndSOC | Smart load end SOC (ports 1-4) | The port turns off at or below this SOC, %. | firmware trace |
-| HR 234, 236, 238, 240 | SmartLoadStartVolt | Smart load start voltage (ports 1-4) | The port turns on at or above this battery voltage, 0.1 V. | firmware trace |
-| HR 235, 237, 239, 241 | SmartLoadEndVolt | Smart load end voltage (ports 1-4) | The port turns off at or below this battery voltage, 0.1 V. | firmware trace |
-| HR 242-245 lo | ACCoupleStartSOC | AC couple start SOC (ports 1-4) | The port turns on at or below this SOC, %. | firmware trace |
-| HR 242-245 hi | ACCoupleEndSOC | AC couple end SOC (ports 1-4) | The port turns off at or above this SOC, %. | firmware trace |
-| HR 246, 248, 250, 252 | ACCoupleStartVolt | AC couple start voltage (ports 1-4) | The port turns on at or below this battery voltage, 0.1 V. | firmware trace |
-| HR 247, 249, 251, 253 | ACCoupleEndVolt | AC couple end voltage (ports 1-4) | The port turns off at or above this battery voltage, 0.1 V. | firmware trace |
-| HR 254-257 | SheddingStartPVPower | Shedding start PV power (ports 1-4) | PV power from which the shedding thresholds below replace the normal smart-load ones, 0.1 kW. | firmware trace |
-| HR 258-261 lo | SheddingStartSOC | Shedding start SOC (ports 1-4) | As the smart load start SOC, used while PV is at or above HR 254-257. | firmware trace |
-| HR 258-261 hi | SheddingEndSOC | Shedding end SOC (ports 1-4) | As the smart load end SOC, used while PV is at or above HR 254-257. | firmware trace |
+| HR 224 b0 | GenSOCVoltEnable | Generator start by SOC or voltage | Lets battery SOC or voltage start and stop the generator, using the thresholds in HR 194-197. | firmware trace |
+| HR 225 | GenRemoteStart | Generator remote start | Write 1 to start the generator, 0 to stop it. Goes back to 0 by itself after the time in HR 228. A command, not a stored setting. Keeps the low byte of a larger value. | firmware trace |
+| HR 226 | GenWarmUpTime | Generator warm-up time | How long the generator's output must be good before the generator relay closes. | firmware trace |
+| HR 227 | GenCoolDownTime | Generator cool-down time | How long the generator keeps running after the stop condition. | firmware trace |
+| HR 228 | GenRemoteOffTime | Generator remote auto turn-off time | Run time after which a remote start (HR 225) ends by itself. | firmware trace |
+| HR 229 b0-3 | SmartLoadEnable | Smart load enable (ports 1-4) | One bit per port. Only a port in smart-load mode keeps its bit. An enable for the wrong port mode is acknowledged and dropped. | firmware trace |
+| HR 229 b4-7 | SmartLoadGridAlwaysOn | Smart load on whenever grid is present (ports 1-4) | One bit per port. Keeps the port on while the grid is connected, whatever the SOC, voltage, PV or time. | firmware trace |
+| HR 229 b8-11 | ACCoupleEnable | AC couple enable (ports 1-4) | One bit per port. Only a port in AC-couple mode keeps its bit. An enable for the wrong port mode is acknowledged and dropped. | firmware trace |
+| HR 229 b12-15 | SheddingEnable | Smart load shedding mode (ports 1-4) | One bit per port. Also uses PV power (HR 254-257) to switch the port. | firmware trace |
+| HR 230-233 b0-7 | SmartLoadStartSOC | Smart load start SOC | The smart load goes on at or above this SOC, when it goes by SOC. One per smart port, 1-4 in order. At least 5 above the end SOC, in the same register. | firmware trace |
+| HR 230-233 b8-15 | SmartLoadEndSOC | Smart load end SOC | The smart load goes off below this SOC, when it goes by SOC. At least 5 below the start SOC. At exactly the end value the port goes off. | firmware trace |
+| HR 234, 236, 238, 240 | SmartLoadStartVolt | Smart load start voltage | The smart load goes on at or above this battery voltage, when it goes by voltage. One per smart port, 1-4 in order. Write first the half that widens the gap. | firmware trace |
+| HR 235, 237, 239, 241 | SmartLoadEndVolt | Smart load end voltage | The smart load goes off below this battery voltage, when it goes by voltage. At exactly the end value the port goes off. | firmware trace |
+| HR 242-245 b0-7 | ACCoupleStartSOC | AC couple start SOC | AC coupling goes on at or below this SOC, when it goes by SOC. One per smart port, 1-4 in order. At least 5 below the end SOC, in the same register. | firmware trace |
+| HR 242-245 b8-15 | ACCoupleEndSOC | AC couple end SOC | AC coupling goes off at or above this SOC, when it goes by SOC. At least 5 above the start SOC. An end above 100 is accepted but never reached. | firmware trace |
+| HR 246, 248, 250, 252 | ACCoupleStartVolt | AC couple start voltage | AC coupling goes on at or below this battery voltage, when it goes by voltage. One per smart port, 1-4 in order. | firmware trace |
+| HR 247, 249, 251, 253 | ACCoupleEndVolt | AC couple end voltage | AC coupling goes off at or above this battery voltage, when it goes by voltage. | firmware trace |
+| HR 254-257 | SheddingStartPVPower | Shedding start PV power (ports 1-4) | PV power from which the shedding thresholds below replace the normal smart-load ones. Keeps the low byte of a larger value. | firmware trace |
+| HR 258-261 b0-7 | SheddingStartSOC | Shedding start SOC (ports 1-4) | As the smart load start SOC, used while PV is at or above HR 254-257. At least 5 above the end SOC, in the same register. | firmware trace |
+| HR 258-261 b8-15 | SheddingEndSOC | Shedding end SOC (ports 1-4) | As the smart load end SOC, used while PV is at or above HR 254-257. | firmware trace |
 | HR 262, 264, 266, 268 | SheddingStartVolt | Shedding start voltage (ports 1-4) | As the smart load start voltage, used while PV is at or above HR 254-257. | firmware trace |
 | HR 263, 265, 267, 269 | SheddingEndVolt | Shedding end voltage (ports 1-4) | As the smart load end voltage, used while PV is at or above HR 254-257. | firmware trace |
-| HR 270-275 | SmartLoad1Windows | Smart load port 1 time windows (lo hour, hi minute) | Start and end of windows 1, 2 and 3, in that order. | firmware trace |
-| HR 276-281 | SmartLoad2Windows | Smart load port 2 time windows (lo hour, hi minute) | As port 1. | firmware trace |
-| HR 282-287 | SmartLoad3Windows | Smart load port 3 time windows (lo hour, hi minute) | As port 1. | firmware trace |
-| HR 288-293 | SmartLoad4Windows | Smart load port 4 time windows (lo hour, hi minute) | As port 1. | firmware trace |
-| HR 294-299 | ACCouple1Windows | AC couple port 1 time windows (lo hour, hi minute) | Start and end of windows 1, 2 and 3, in that order. | firmware trace |
-| HR 300-305 | ACCouple2Windows | AC couple port 2 time windows (lo hour, hi minute) | As port 1. | firmware trace |
-| HR 306-311 | ACCouple3Windows | AC couple port 3 time windows (lo hour, hi minute) | As port 1. | firmware trace |
-| HR 312-317 | ACCouple4Windows | AC couple port 4 time windows (lo hour, hi minute) | As port 1. | firmware trace |
-| HR 318 | GridFrequency | Nominal grid frequency (0 50 Hz, 1 60 Hz) | Nominal frequency, 0 for 50 Hz and 1 for 60 Hz. The firmware overwrites it when it detects or receives another value. | firmware trace |
-| HR 319 | (unknown) | settings word `+0xF6` | Stored and served; no reader found. | black-box test |
+| HR 270, 276, 282, 288 b0-7 | SmartLoadT1StartHour | Smart load window 1 start, hour (ports 1-4) | The hour that time window 1 starts, for smart ports 1-4 in order. The start is included and the end isn't. 00:00 to 00:00 is never active. | firmware trace |
+| HR 270, 276, 282, 288 b8-15 | SmartLoadT1StartMinute | Smart load window 1 start, minute (ports 1-4) | The minute that time window 1 starts, for smart ports 1-4 in order. | firmware trace |
+| HR 271, 277, 283, 289 b0-7 | SmartLoadT1EndHour | Smart load window 1 end, hour (ports 1-4) | The hour that time window 1 ends, for smart ports 1-4 in order. | firmware trace |
+| HR 271, 277, 283, 289 b8-15 | SmartLoadT1EndMinute | Smart load window 1 end, minute (ports 1-4) | The minute that time window 1 ends, for smart ports 1-4 in order. | firmware trace |
+| HR 272, 278, 284, 290 b0-7 | SmartLoadT2StartHour | Smart load window 2 start, hour (ports 1-4) | The hour that time window 2 starts, for smart ports 1-4 in order. | firmware trace |
+| HR 272, 278, 284, 290 b8-15 | SmartLoadT2StartMinute | Smart load window 2 start, minute (ports 1-4) | The minute that time window 2 starts, for smart ports 1-4 in order. | firmware trace |
+| HR 273, 279, 285, 291 b0-7 | SmartLoadT2EndHour | Smart load window 2 end, hour (ports 1-4) | The hour that time window 2 ends, for smart ports 1-4 in order. | firmware trace |
+| HR 273, 279, 285, 291 b8-15 | SmartLoadT2EndMinute | Smart load window 2 end, minute (ports 1-4) | The minute that time window 2 ends, for smart ports 1-4 in order. | firmware trace |
+| HR 274, 280, 286, 292 b0-7 | SmartLoadT3StartHour | Smart load window 3 start, hour (ports 1-4) | The hour that time window 3 starts, for smart ports 1-4 in order. | firmware trace |
+| HR 274, 280, 286, 292 b8-15 | SmartLoadT3StartMinute | Smart load window 3 start, minute (ports 1-4) | The minute that time window 3 starts, for smart ports 1-4 in order. | firmware trace |
+| HR 275, 281, 287, 293 b0-7 | SmartLoadT3EndHour | Smart load window 3 end, hour (ports 1-4) | The hour that time window 3 ends, for smart ports 1-4 in order. | firmware trace |
+| HR 275, 281, 287, 293 b8-15 | SmartLoadT3EndMinute | Smart load window 3 end, minute (ports 1-4) | The minute that time window 3 ends, for smart ports 1-4 in order. | firmware trace |
+| HR 294, 300, 306, 312 b0-7 | ACCoupleT1StartHour | AC couple window 1 start, hour (ports 1-4) | The hour that time window 1 starts, for smart ports 1-4 in order. The start is included and the end isn't. 00:00 to 00:00 is never active. | firmware trace |
+| HR 294, 300, 306, 312 b8-15 | ACCoupleT1StartMinute | AC couple window 1 start, minute (ports 1-4) | The minute that time window 1 starts, for smart ports 1-4 in order. | firmware trace |
+| HR 295, 301, 307, 313 b0-7 | ACCoupleT1EndHour | AC couple window 1 end, hour (ports 1-4) | The hour that time window 1 ends, for smart ports 1-4 in order. | firmware trace |
+| HR 295, 301, 307, 313 b8-15 | ACCoupleT1EndMinute | AC couple window 1 end, minute (ports 1-4) | The minute that time window 1 ends, for smart ports 1-4 in order. | firmware trace |
+| HR 296, 302, 308, 314 b0-7 | ACCoupleT2StartHour | AC couple window 2 start, hour (ports 1-4) | The hour that time window 2 starts, for smart ports 1-4 in order. | firmware trace |
+| HR 296, 302, 308, 314 b8-15 | ACCoupleT2StartMinute | AC couple window 2 start, minute (ports 1-4) | The minute that time window 2 starts, for smart ports 1-4 in order. | firmware trace |
+| HR 297, 303, 309, 315 b0-7 | ACCoupleT2EndHour | AC couple window 2 end, hour (ports 1-4) | The hour that time window 2 ends, for smart ports 1-4 in order. | firmware trace |
+| HR 297, 303, 309, 315 b8-15 | ACCoupleT2EndMinute | AC couple window 2 end, minute (ports 1-4) | The minute that time window 2 ends, for smart ports 1-4 in order. | firmware trace |
+| HR 298, 304, 310, 316 b0-7 | ACCoupleT3StartHour | AC couple window 3 start, hour (ports 1-4) | The hour that time window 3 starts, for smart ports 1-4 in order. | firmware trace |
+| HR 298, 304, 310, 316 b8-15 | ACCoupleT3StartMinute | AC couple window 3 start, minute (ports 1-4) | The minute that time window 3 starts, for smart ports 1-4 in order. | firmware trace |
+| HR 299, 305, 311, 317 b0-7 | ACCoupleT3EndHour | AC couple window 3 end, hour (ports 1-4) | The hour that time window 3 ends, for smart ports 1-4 in order. | firmware trace |
+| HR 299, 305, 311, 317 b8-15 | ACCoupleT3EndMinute | AC couple window 3 end, minute (ports 1-4) | The minute that time window 3 ends, for smart ports 1-4 in order. | firmware trace |
+| HR 318 | GridFrequency | Nominal grid frequency | The firmware overwrites it when it detects or receives another value. 0 = 50 Hz; 1 = 60 Hz. | firmware trace |
+| HR 319 | LeftoverWord319 | Leftover word 319 | Stored and served; no reader found. The name is ours. | black-box test |
 | HR 320 | RestartRequest | Save and restart (command) | Writing 1 saves the energy counters and then restarts the unit, like HR 11 bit 7. Nothing is cleared. Changing some settings raises it too. | firmware trace |
-| HR 321 | BusbarRating | Busbar current rating | The busbar's rated current, A. The protection acts when the measured current goes over 80 % of it. | firmware trace |
+| HR 321 | BusbarRating | Busbar current rating | The busbar's rated current. The protection acts when the measured current goes over 80 % of it. IAAB-13 accepts 0-8000. | firmware trace |
 | HR 322 | PendingSaveMask | Settings waiting to be saved | Bits set when a setting changes and still has to be written to storage. Writes are acknowledged and ignored. | firmware trace |
-| HR 2003-2098 | SmartPort_alias | Second address of HR 224-319 | HR 2003 + n is HR 224 + n. HR 2032 can be read but not written. | black-box test |
+| HR 2003-2098 | SmartPort_alias | Smart port settings (second address) | The same settings as HR 224-319: HR 2003 + n is HR 224 + n. HR 2032 can be read but not written. Ranges and defaults as at the first address. | black-box test |
 | HR 2099 | BusbarRating_alias | Second address of HR 321 | Same word as HR 321. | black-box test |
 | HR 2100 | RestartRequest_alias | Second address of HR 320 | Same byte as HR 320. | black-box test |
 
@@ -90,46 +107,63 @@ Where a row lists four registers or four bits, they are smart ports 1, 2, 3, 4 i
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 224 bit 0 | GenSOCVoltEnable | bool | 1 | 0 | no | high | 0-1 (0) |
-| HR 225 | GenRemoteStart | bool | 1 | 0 | no | high | 0-1 (0); write also takes any word, low byte kept |
-| HR 226 | GenWarmUpTime | s | 1 | 0 | no | high | 30-600 (120) |
-| HR 227 | GenCoolDownTime | s | 1 | 0 | no | high name, medium unit | 30-600 (120) |
-| HR 228 | GenRemoteOffTime | min | 1 | 0 | no | high | 5-30 (20) |
-| HR 229 bits 0-3 | SmartLoadEnable | bits | 1 | 0 | no | high | 0-15 (0) |
-| HR 229 bits 4-7 | SmartLoadGridAlwaysOn | bits | 1 | 0 | no | high | 0-15 (0) |
-| HR 229 bits 8-11 | ACCoupleEnable | bits | 1 | 0 | no | high | 0-15 (0) |
-| HR 229 bits 12-15 | SheddingEnable | bits | 1 | 0 | no | high | 0-15 (0) |
-| HR 230-233 lo | SmartLoadStartSOC | % | 1 | 0 | no | high | end + 5 to 100 (90) |
-| HR 230-233 hi | SmartLoadEndSOC | % | 1 | 0 | no | high | 0 to start − 5 (60) |
-| HR 234, 236, 238, 240 | SmartLoadStartVolt | V | 0.1 | 1 | no | high | end + 20 to 590 (540) |
-| HR 235, 237, 239, 241 | SmartLoadEndVolt | V | 0.1 | 1 | no | high | 400 to start − 20 (480) |
-| HR 242-245 lo | ACCoupleStartSOC | % | 1 | 0 | no | high | 0 to end − 5 (50) |
-| HR 242-245 hi | ACCoupleEndSOC | % | 1 | 0 | no | high | start + 5 to 255 (90) |
-| HR 246, 248, 250, 252 | ACCoupleStartVolt | V | 0.1 | 1 | no | high | 400 to end − 20 (500) |
-| HR 247, 249, 251, 253 | ACCoupleEndVolt | V | 0.1 | 1 | no | high | start + 20 to 590 (540) |
-| HR 254-257 | SheddingStartPVPower | kW | 0.1 | 1 | no | high | 0-255 (0); write also takes any word, low byte kept |
-| HR 258-261 lo | SheddingStartSOC | % | 1 | 0 | no | high | end + 5 to 100 (90) |
-| HR 258-261 hi | SheddingEndSOC | % | 1 | 0 | no | high | 0 to start − 5 (60) |
-| HR 262, 264, 266, 268 | SheddingStartVolt | V | 0.1 | 1 | no | high | end + 20 to 590 (540) |
-| HR 263, 265, 267, 269 | SheddingEndVolt | V | 0.1 | 1 | no | high | 400 to start − 20 (480) |
-| HR 270-275 | SmartLoad1Windows | hh:mm | — | — | no | high | hour 0-23, minute 0-59 (00:00) |
-| HR 276-281 | SmartLoad2Windows | hh:mm | — | — | no | high | hour 0-23, minute 0-59 (00:00) |
-| HR 282-287 | SmartLoad3Windows | hh:mm | — | — | no | high | hour 0-23, minute 0-59 (00:00) |
-| HR 288-293 | SmartLoad4Windows | hh:mm | — | — | no | high | hour 0-23, minute 0-59 (00:00) |
-| HR 294-299 | ACCouple1Windows | hh:mm | — | — | no | high | hour 0-23, minute 0-59 (00:00) |
-| HR 300-305 | ACCouple2Windows | hh:mm | — | — | no | high | hour 0-23, minute 0-59 (00:00) |
-| HR 306-311 | ACCouple3Windows | hh:mm | — | — | no | high | hour 0-23, minute 0-59 (00:00) |
-| HR 312-317 | ACCouple4Windows | hh:mm | — | — | no | high | hour 0-23, minute 0-59 (00:00) |
-| HR 318 | GridFrequency | enum | 1 | 0 | no | low | 0-1 (1) |
-| HR 319 | (unknown) | — | — | — | no | n/a (inherited) | any word (0) |
-| HR 320 | RestartRequest | bool | 1 | 0 | no | low | 0-1 (0) |
-| HR 321 | BusbarRating | A | 1 | 0 | no | high | 50-5000 (240) |
-| HR 322 | PendingSaveMask | bits | 1 | 0 | no | low | writes ignored (0) |
-| HR 2003-2098 | SmartPort_alias | — | — | — | no | medium | as HR 224-319 |
-| HR 2099 | BusbarRating_alias | A | 1 | 0 | no | high | as HR 321 |
-| HR 2100 | RestartRequest_alias | bool | 1 | 0 | no | low | as HR 320 |
+| HR 224 b0 | GenSOCVoltEnable | bool | 1 | 0 | no | high | Modbus 0-1 (0) |
+| HR 225 | GenRemoteStart | bool | 1 | 0 | no | high | Modbus 0-1 (0) |
+| HR 226 | GenWarmUpTime | s | 1 | 0 | no | high | Modbus 30-600 (120) |
+| HR 227 | GenCoolDownTime | s | 1 | 0 | no | high name, medium unit | Modbus 30-600 (120) |
+| HR 228 | GenRemoteOffTime | min | 1 | 0 | no | high | Modbus 5-30 (20) |
+| HR 229 b0-3 | SmartLoadEnable | bits | 1 | 0 | no | high | Modbus 0-15 (0) |
+| HR 229 b4-7 | SmartLoadGridAlwaysOn | bits | 1 | 0 | no | high | Modbus 0-15 (0) |
+| HR 229 b8-11 | ACCoupleEnable | bits | 1 | 0 | no | high | Modbus 0-15 (0) |
+| HR 229 b12-15 | SheddingEnable | bits | 1 | 0 | no | high | Modbus 0-15 (0) |
+| HR 230-233 b0-7 | SmartLoadStartSOC | % | 1 | 0 | no | high | Modbus 5-100 (90) |
+| HR 230-233 b8-15 | SmartLoadEndSOC | % | 1 | 0 | no | high | Modbus 0-95 (60) |
+| HR 234, 236, 238, 240 | SmartLoadStartVolt | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 235, HR 237, HR 239, HR 241 (540) |
+| HR 235, 237, 239, 241 | SmartLoadEndVolt | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 234, HR 236, HR 238, HR 240 (480) |
+| HR 242-245 b0-7 | ACCoupleStartSOC | % | 1 | 0 | no | high | Modbus 0-250 (50) |
+| HR 242-245 b8-15 | ACCoupleEndSOC | % | 1 | 0 | no | high | Modbus 5-255 (90) |
+| HR 246, 248, 250, 252 | ACCoupleStartVolt | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 247, HR 249, HR 251, HR 253 (500) |
+| HR 247, 249, 251, 253 | ACCoupleEndVolt | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 246, HR 248, HR 250, HR 252 (540) |
+| HR 254-257 | SheddingStartPVPower | kW | 0.1 | 1 | no | high | Modbus 0-255 (0) |
+| HR 258-261 b0-7 | SheddingStartSOC | % | 1 | 0 | no | high | Modbus 5-100 (90) |
+| HR 258-261 b8-15 | SheddingEndSOC | % | 1 | 0 | no | high | Modbus 0-95 (60) |
+| HR 262, 264, 266, 268 | SheddingStartVolt | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 263, HR 265, HR 267, HR 269 (540) |
+| HR 263, 265, 267, 269 | SheddingEndVolt | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 262, HR 264, HR 266, HR 268 (480) |
+| HR 270, 276, 282, 288 b0-7 | SmartLoadT1StartHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 270, 276, 282, 288 b8-15 | SmartLoadT1StartMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 271, 277, 283, 289 b0-7 | SmartLoadT1EndHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 271, 277, 283, 289 b8-15 | SmartLoadT1EndMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 272, 278, 284, 290 b0-7 | SmartLoadT2StartHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 272, 278, 284, 290 b8-15 | SmartLoadT2StartMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 273, 279, 285, 291 b0-7 | SmartLoadT2EndHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 273, 279, 285, 291 b8-15 | SmartLoadT2EndMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 274, 280, 286, 292 b0-7 | SmartLoadT3StartHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 274, 280, 286, 292 b8-15 | SmartLoadT3StartMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 275, 281, 287, 293 b0-7 | SmartLoadT3EndHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 275, 281, 287, 293 b8-15 | SmartLoadT3EndMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 294, 300, 306, 312 b0-7 | ACCoupleT1StartHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 294, 300, 306, 312 b8-15 | ACCoupleT1StartMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 295, 301, 307, 313 b0-7 | ACCoupleT1EndHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 295, 301, 307, 313 b8-15 | ACCoupleT1EndMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 296, 302, 308, 314 b0-7 | ACCoupleT2StartHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 296, 302, 308, 314 b8-15 | ACCoupleT2StartMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 297, 303, 309, 315 b0-7 | ACCoupleT2EndHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 297, 303, 309, 315 b8-15 | ACCoupleT2EndMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 298, 304, 310, 316 b0-7 | ACCoupleT3StartHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 298, 304, 310, 316 b8-15 | ACCoupleT3StartMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 299, 305, 311, 317 b0-7 | ACCoupleT3EndHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 299, 305, 311, 317 b8-15 | ACCoupleT3EndMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 318 | GridFrequency | enum | 1 | 0 | no | low | Modbus 0-1 (1) |
+| HR 319 | LeftoverWord319 | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) |
+| HR 320 | RestartRequest | bool | 1 | 0 | no | low | Modbus 0-1 (0) |
+| HR 321 | BusbarRating | A | 1 | 0 | no | high | Modbus 50-5000 (240) |
+| HR 322 | PendingSaveMask | bits | 1 | 0 | no | low | any value; not stored (0) |
+| HR 2003-2098 | SmartPort_alias | — | — | — | no | medium | — |
+| HR 2099 | BusbarRating_alias | A | 1 | 0 | no | high | Modbus 50-5000 (240) |
+| HR 2100 | RestartRequest_alias | bool | 1 | 0 | no | low | Modbus 0-1 |
 
 ### Where each register lives
 

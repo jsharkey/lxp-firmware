@@ -8,12 +8,13 @@ setting at a number with no other known meaning.
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 20 bits 0-1 | SmartPort1Mode | Smart port 1 mode (0 unused, 1 smart load, 2 AC couple) | What smart port 1 is used for: 0 unused, 1 smart load, 2 AC couple. Changing it switches off the port's enable in HR 229. | firmware trace |
-| HR 20 bits 2-3 | SmartPort2Mode | Smart port 2 mode (0 unused, 1 smart load, 2 AC couple) | As bits 0-1, for smart port 2. | firmware trace |
-| HR 20 bits 4-5 | SmartPort3Mode | Smart port 3 mode (0 unused, 1 smart load, 2 AC couple) | As bits 0-1, for smart port 3. | firmware trace |
-| HR 20 bits 6-7 | SmartPort4Mode | Smart port 4 mode (0 unused, 1 smart load, 2 AC couple) | As bits 0-1, for smart port 4. | firmware trace |
+| HR 20 b0-1 | SmartPort1Mode | Smart port 1 mode | What smart port 1 is used for. Changing it switches off the port's enable. 0 = unused; 1 = smart load; 2 = AC couple. No code handles a 3, though a write takes it. | firmware trace |
+| HR 20 b2-3 | SmartPort2Mode | Smart port 2 mode | As SmartPort1Mode, for smart port 2. 0 = unused; 1 = smart load; 2 = AC couple. | firmware trace |
+| HR 20 b4-5 | SmartPort3Mode | Smart port 3 mode | As SmartPort1Mode, for smart port 3. 0 = unused; 1 = smart load; 2 = AC couple. | firmware trace |
+| HR 20 b6-7 | SmartPort4Mode | Smart port 4 mode | As SmartPort1Mode, for smart port 4. 0 = unused; 1 = smart load; 2 = AC couple. | firmware trace |
 | HR 2002 | SmartPortMode_alias | Smart port modes (second address) | The same byte as HR 20, read and write. | black-box test |
 | IR 131 | SmartPortMode_input | Smart port modes (read-only copy) | The same byte as HR 20, served as an input register. | black-box test |
 
@@ -37,13 +38,14 @@ setting at a number with no other known meaning.
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 20 bits 0-1 | SmartPort1Mode | enum | 1 | 0 | no | high | 0-2 (0); write also takes 3 |
-| HR 20 bits 2-3 | SmartPort2Mode | enum | 1 | 0 | no | high | 0-2 (0); write also takes 3 |
-| HR 20 bits 4-5 | SmartPort3Mode | enum | 1 | 0 | no | high | 0-2 (0); write also takes 3 |
-| HR 20 bits 6-7 | SmartPort4Mode | enum | 1 | 0 | no | high | 0-2 (0); write also takes 3 |
-| HR 2002 | SmartPortMode_alias | bits | 1 | 0 | no | high | as HR 20 |
+| HR 20 b0-1 | SmartPort1Mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3 (0) |
+| HR 20 b2-3 | SmartPort2Mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3 (0) |
+| HR 20 b4-5 | SmartPort3Mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3 (0) |
+| HR 20 b6-7 | SmartPort4Mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3 (0) |
+| HR 2002 | SmartPortMode_alias | bits | 1 | 0 | no | high | — |
 | IR 131 | SmartPortMode_input | bits | 1 | 0 | no | high | read-only |
 
 - **Served from:** byte `0x2000A59A` (settings struct `+0x1B2`), raw. IAAB-13: `0x20007062`, the same offset.

@@ -6,12 +6,13 @@ The Modbus PDF reserves HR 17-19 on the inverters. On a GridBOSS, only the devic
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 17 | (unnamed) | service flag | Unnamed flag. When set at boot it turns off an abnormal-voltage check and doubles the energy-save limit. | firmware trace |
+| HR 17 | ServiceFlag | Service flag | When set at boot it turns off an abnormal-voltage check and doubles the energy-save limit. The name is ours. Read from a copy taken at boot, so a write shows after a restart. | firmware trace |
 | HR 18 | FactoryTest | Factory test mode | Nonzero puts the unit in a factory test that drives the relays from HR 170. Lost at a restart. Never write it. | firmware trace |
-| HR 19 low | DeviceType | Device type | Always 50 on a GridBOSS. | firmware trace |
-| HR 19 high | BrandCode | Brand or region code | Twice the code written to HR 19. Code 1 changes a set of defaults. | firmware trace |
+| HR 19 b0-7 | DeviceType | Device type | Always 50 on this device. | firmware trace |
+| HR 19 b8-15 | BrandCode | Brand or region code | Twice the code written to HR 19. Code 1 changes a set of defaults. Written as the whole register: 1 reads back 0x0232. From 16 up a write is refused. | firmware trace |
 
 ## Behavior
 
@@ -24,12 +25,13 @@ The Modbus PDF reserves HR 17-19 on the inverters. On a GridBOSS, only the devic
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 17 | (unnamed) | bool | 1 | 0 | no | low | 0-1 (0) |
-| HR 18 | FactoryTest | enum | 1 | 0 | no | low | 0-10 (0) |
-| HR 19 low | DeviceType | code | 1 | 0 | no | medium | read-only (50) |
-| HR 19 high | BrandCode | code | 0.5 | 0 | no | low | write 0-15 to HR 19 (0) |
+| HR 17 | ServiceFlag | bool | 1 | 0 | no | low | Modbus 0-1 (0) |
+| HR 18 | FactoryTest | enum | 1 | 0 | no | low | Modbus 0-10 (0) |
+| HR 19 b0-7 | DeviceType | code | 1 | 0 | no | medium | read-only (50) |
+| HR 19 b8-15 | BrandCode | code | 0.5 | 0 | no | low | Modbus 0-15 (0) |
 
 ### Where each register lives
 

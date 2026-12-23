@@ -8,23 +8,24 @@ The rest of this block, HR 2002-2100, repeats lower registers: [HR 20](GB-HR020-
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 2000 | (unnamed) | unused word | Refuses every write. | firmware trace |
-| HR 2001 | (unnamed) | unused word | Refuses every write. | firmware trace |
-| HR 2101 bit 0 | BusbarProtectionEn | Busbar (NEC) protection enable | Turns on the 80 % busbar check against HR 321. Cleared while HR 2102 bit 0 is set. | firmware trace |
-| HR 2101 bits 1-4 | SmartLoadBySOCVolt | Smart load based on SOC/Volt (ports 1-4) | One bit per port. The port follows its start and end SOC or voltage and ignores the time windows. | firmware trace |
-| HR 2101 bits 5-8 | SmartLoadByTimeAndSOCVolt | Smart load based on Time + SOC/Volt (ports 1-4) | One bit per port. The port is on only inside a time window and while SOC or voltage is above the end value. | firmware trace |
-| HR 2102 bit 0 | InverterCommBypass | Run without inverter data | Hides warning W000, bypasses the generator SOC and voltage control, fixes AC couple to on with grid and off without, and forces the busbar protection off. | firmware trace |
-| HR 2102 bit 1 | GridWarningOff | Hide grid warnings | Stops the no-grid warning W016 and, on IAAB-16, clears W017 and W018. | firmware trace |
-| HR 2103 | ShedPriority | Smart-load shedding order | Four bits per port, port 1 lowest. Bits 0-1 are the rank: the highest rank is shed first. Bit 2 marks a port to shed only after the unmarked ones. | firmware trace |
-| HR 2104 | ShedPowerLimit | Smart-load total power limit | When the smart loads together draw more than this, ports are switched off one at a time. | firmware trace |
-| HR 2105 | LastSave_YearMonth | Last save: year, month | Packed like HR 12: year low, month high. | firmware trace |
-| HR 2106 | LastSave_DayHour | Last save: day, hour | Packed like HR 13: day low, hour high. | firmware trace |
-| HR 2107 | LastSave_MinuteSecond | Last save: minute, second | Packed like HR 14: minute low, second high. | firmware trace |
+| HR 2101 b0 | BusbarProtectionEn | Busbar (NEC) protection enable | Turns on the 80 % busbar check against HR 321. Cleared while HR 2102 bit 0 is set. | firmware trace |
+| HR 2101 b1-4 | SmartLoadBySOCVolt | Smart load based on SOC/Volt (ports 1-4) | One bit per port. The port follows its start and end SOC or voltage and ignores the time windows. | firmware trace |
+| HR 2101 b5-8 | SmartLoadByTimeAndSOCVolt | Smart load based on Time + SOC/Volt (ports 1-4) | One bit per port. The port is on only inside a time window and while SOC or voltage is above the end value. | firmware trace |
+| HR 2102 b0 | InverterCommBypass | Run without inverter data | Hides warning W000, bypasses the generator SOC and voltage control, fixes AC couple to on with grid and off without, and forces the busbar protection off. | firmware trace |
+| HR 2102 b1 | GridWarningOff | Hide grid warnings | Stops the no-grid warning W016 and, on IAAB-16, clears W017 and W018. | firmware trace |
+| HR 2103 | ShedPriority | Smart-load shedding order | Four bits per port, port 1 lowest. Bits 0-1 are the rank: the highest rank is shed first. Bit 2 marks a port to shed only after the unmarked ones. The default is 0x3210. The ranks must all differ. Needs IAAB-16. | firmware trace |
+| HR 2104 | ShedPowerLimit | Smart-load total power limit | When the smart loads together draw more than this, ports are switched off one at a time. Needs IAAB-16. | firmware trace |
+| HR 2105 | LastSave_YearMonth | Last save: year, month | Packed like HR 12: year low, month high. Needs IAAB-16. | firmware trace |
+| HR 2106 | LastSave_DayHour | Last save: day, hour | Packed like HR 13: day low, hour high. Needs IAAB-16. | firmware trace |
+| HR 2107 | LastSave_MinuteSecond | Last save: minute, second | Packed like HR 14: minute low, second high. Needs IAAB-16. | firmware trace |
+| HR 2000-2001 | — | unnamed | Not assessed. | firmware trace |
 
 ## Behavior
 
+- **HR 2000 and 2001** read 0 and refuse every write, and nothing in the firmware reads them.
 - **Smart load based on (HR 2101).** The manual's choices are two bits per port. For port 1, with start 80 and end 40:
 
   | choice | bit 1 | bit 5 | inside a window | outside |
@@ -51,20 +52,20 @@ The rest of this block, HR 2002-2100, repeats lower registers: [HR 20](GB-HR020-
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 2000 | (unnamed) | — | — | — | no | — | writes refused (0) |
-| HR 2001 | (unnamed) | — | — | — | no | — | writes refused (0) |
-| HR 2101 bit 0 | BusbarProtectionEn | bool | 1 | 0 | no | medium | 0-1 (0) |
-| HR 2101 bits 1-4 | SmartLoadBySOCVolt | bits | 1 | 0 | no | high | 0-15 (0) |
-| HR 2101 bits 5-8 | SmartLoadByTimeAndSOCVolt | bits | 1 | 0 | no | high | 0-15 (0) |
-| HR 2102 bit 0 | InverterCommBypass | bool | 1 | 0 | no | low | 0-1 (0) |
-| HR 2102 bit 1 | GridWarningOff | bool | 1 | 0 | no | low | 0-1 (0) |
-| HR 2103 | ShedPriority | bits | 1 | 0 | no | low | ranks must all differ (0x3210) |
-| HR 2104 | ShedPowerLimit | kW | 0.1 | 1 | no | medium | 10-65535 (800) |
-| HR 2105 | LastSave_YearMonth | — | — | — | no | low | writes ignored (0) |
-| HR 2106 | LastSave_DayHour | — | — | — | no | low | writes ignored (0) |
-| HR 2107 | LastSave_MinuteSecond | — | — | — | no | low | writes ignored (0) |
+| HR 2101 b0 | BusbarProtectionEn | bool | 1 | 0 | no | medium | Modbus 0-1 (0) |
+| HR 2101 b1-4 | SmartLoadBySOCVolt | bits | 1 | 0 | no | high | Modbus 0-15 (0) |
+| HR 2101 b5-8 | SmartLoadByTimeAndSOCVolt | bits | 1 | 0 | no | high | Modbus 0-15 (0) |
+| HR 2102 b0 | InverterCommBypass | bool | 1 | 0 | no | low | Modbus 0-1 (0) |
+| HR 2102 b1 | GridWarningOff | bool | 1 | 0 | no | low | Modbus 0-1 (0) |
+| HR 2103 | ShedPriority | bits | 1 | 0 | no | low | (12816) |
+| HR 2104 | ShedPowerLimit | kW | 0.1 | 1 | no | medium | Modbus 10-65535 (800) |
+| HR 2105 | LastSave_YearMonth | — | — | — | no | low | any value; not stored (0) |
+| HR 2106 | LastSave_DayHour | — | — | — | no | low | any value; not stored (0) |
+| HR 2107 | LastSave_MinuteSecond | — | — | — | no | low | any value; not stored (0) |
+| HR 2000-2001 | — | — | — | — | no | — | — |
 
 ### Where each register lives
 
