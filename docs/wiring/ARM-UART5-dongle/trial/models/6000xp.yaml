@@ -1,4 +1,4 @@
-# TRIAL (see ../README.md): IR 121-126, 140-152 and 193-194 only.
+# TRIAL (see ../README.md): IR 121-126, 140-152 and 193-194, and HR 103, 120 and 176, only.
 model: 6000XP
 firmware: ccaa-xx12xx_comm_250806
 IR:
@@ -25,3 +25,15 @@ IR:
   152: {field: AFCI_MaxArcCH4, unit: raw, scale: 1, decimals: 0, rating: medium}
   193: {field: VgridL1N, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, home: "area 8 (grid/generator), page 1; LCD traced"}
   194: {field: VgridL2N, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, home: "area 8 (grid/generator), page 2; LCD traced"}
+HR:
+  103: {field: MaxBackFlow, rating: low, override: low, range: {write: 0-255}, default: 0, note: "No screen or manual shows it, so its unit isn't traced."}
+  120 b0: {field: stSysEnable_HalfHourACChrStartEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
+  120 b1-3: {field: stSysEnable_ACChargeType, unit: enum, rating: very high, traced: true, range: {screen: 0-5, write: 0-7}, default: 0, note: "The screen shows 6 and 7 as time windows."}
+  120 b4-5: {field: stSysEnable_DischgCtrlType, unit: enum, rating: very high, traced: true, range: {screen: 0-1, write: 0-3}, default: 1, note: "The screen follows bit 4 only."}
+  120 b6: {field: stSysEnable_OnGridEODType, unit: enum, rating: low, range: {write: 0-1}, default: 0}
+  120 b7: {field: stSysEnable_GenChargeType, unit: enum, rating: very high, traced: true, range: {write: 0-1}, default: 1, note: "The default is the emulated code's; the manual says voltage."}
+  176:
+    {field: MaxGridInputPower, unit: kW, scale: 0.1, decimals: 1, rating: high, traced: true, range: {manual: 0-90, write: 0-80}, default: 80, since: 0x12,
+     older: {versions: "0x0D, 0x10", unit: W, scale: 1, range: {write: 0-8000}, default: 9000},
+     note: "The limit is worked out as it runs. The manual's 9 kW is its spec table's (PDF p.4), not a setting's range."}
+tranche: {103: 6, 120: 6, 176: 5}

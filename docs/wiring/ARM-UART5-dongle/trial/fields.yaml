@@ -7,7 +7,7 @@
 #     topic:       the prose file that owns it
 #     source:      metadata source, as in fields.md
 #     words: 2     a 32-bit value, low word at the lower number
-#     values:      what each code means
+#     values:      what each code means; a model can give its own
 #     parts:       named bytes or bits inside the field: {bits, name}
 #     was:         the name in fields.md, where it differs
 
@@ -189,3 +189,55 @@ ACSource:
   values: {1: grid, 2: generator}
   topic: grid
   source: firmware trace
+
+# --- settings
+MaxBackFlow:
+  name: Export (feed-in) power limit
+  description: Cap on the power sent out to the grid. It only matters while export is enabled (HR 21 bit 15).
+  topic: grid
+  source: HMI trace
+MaxGridInputPower:
+  name: Max grid input power
+  description: Cap on the power drawn from the grid. How the firmware keeps to it is not traced.
+  topic: grid
+  source: HMI trace
+stSysEnable_HalfHourACChrStartEn:
+  name: Half-hour AC-charge start enable
+  description: By the Modbus PDF, the enable for the half-hour schedule table in HR 126-131. No reader is traced.
+  topic: ac-charge
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+  was: stSysEnable.HalfHourACChrStartEn
+stSysEnable_ACChargeType:
+  name: AC charge based on
+  description: What decides when the battery charges from the grid.
+  values:
+    0: "off"  # bare, YAML reads it as false
+    1: time windows (HR 68-73)
+    2: battery voltage (HR 158/159)
+    3: SOC (HR 160/161)
+    4: voltage and time
+    5: SOC and time
+  topic: ac-charge
+  source: HMI trace
+  was: stSysEnable.ACChargeType
+stSysEnable_DischgCtrlType:
+  name: Discharge control
+  description: Whether the discharge limits are read as battery voltage or as SOC.
+  values: &volt_soc {0: voltage, 1: SOC}
+  topic: battery
+  source: HMI trace
+  was: stSysEnable.DischgCtrlType
+stSysEnable_OnGridEODType:
+  name: On-grid end of discharge based on
+  description: By the Modbus PDF, whether the on-grid end of discharge uses SOC (HR 105) or voltage (HR 169). No screen shows it.
+  values: *volt_soc
+  topic: battery
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+  was: stSysEnable.OnGridEODType
+stSysEnable_GenChargeType:
+  name: Generator charge based on
+  description: Whether generator charging starts and stops on battery voltage or on SOC (HR 194-197).
+  values: *volt_soc
+  topic: generator
+  source: HMI trace
+  was: stSysEnable.GenChargeType
