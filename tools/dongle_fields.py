@@ -36,8 +36,20 @@ follow; "—" = not writable, and for every IR field; "?" = writable, order not
 assessed). They are merged by register
 number, so every field of a register gets that register's tranche.
 
-    python3 tools/dongle_fields.py            # regenerate fields.md
-    python3 tools/dongle_fields.py --check    # fail if fields.md is stale or a
+The GridBOSS (IAAB) shares some registers with the inverters and gives other numbers a
+different meaning, so it is kept out of fields.md and gets its own fields-gridboss.md:
+
+  * an inverter file may have an optional "## GridBOSS" section after "## XR 60", for
+    registers that mean the same thing there;
+  * a "GB-*.md" file holds registers that are the GridBOSS's alone, or whose number means
+    something else on it. Its only model section is "## GridBOSS".
+
+Each register the GridBOSS serves (GB_SERVED) may be claimed by one file only, an unserved
+one by none, and an inverter file that covers a number a GB- file owns must link to that
+file. Served registers that no file covers yet are listed in fields-gridboss.md.
+
+    python3 tools/dongle_fields.py            # regenerate both tables
+    python3 tools/dongle_fields.py --check    # fail if either is stale or a
                                               # file breaks the layout
 """
 import glob
@@ -48,6 +60,7 @@ import sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 DIR = os.path.join(ROOT, "docs", "wiring", "ARM-UART5-dongle")
 OUT = os.path.join(DIR, "fields.md")
+OUT_GB = os.path.join(DIR, "fields-gridboss.md")
 ORDER = os.path.join(DIR, "write-order.md")
 HOME = ("yes", "no", "—")
 
@@ -66,10 +79,25 @@ SPLIT_COLS = FIELD_COLS[:2] + ["models"] + FIELD_COLS[2:]  # a file with registe
 OTHER = "n/a (other meaning)"  # fields.md only: this model has another row for the register
 MODEL_COLS = {"HR": ["reg", "field", "unit", "scale", "decimals", "traced", "confidence", "range (default)"],
               "IR": ["reg", "field", "unit", "scale", "decimals", "traced", "confidence", "home"]}
+# the GridBOSS: optional in an inverter file, the only model in a GB-*.md file
+GB = "GridBOSS"
+GB_SECTIONS = ["Fields", "Behavior", GB, "Evidence", "Test coverage", "History"]
+GB_COLS = MODEL_COLS["HR"]  # no home column: it has no screen
+GB_HEADER = ["reg", "field", "name", "unit", "scale", "decimals", "traced", "confidence",
+             "range (default)", "metadata source", "file"]
+# registers IAAB-16xx_20250925_APP_preENC fills in (docs/58-gridboss-iaab.md, sections 4 and 5)
+GB_SERVED = {
+    "HR": "0-8, 10, 12-136, 144, 158-160, 169-170, 176-177, 179-198, 201-322, 2000-2107, 4097-4137, 4500",
+    "IR": "0-42, 44, 46, 48, 50, 52, 54, 56, 58, 60, 62, 64, 66, 68-69, 72-73, 76-77, 80-81, 84-85, "
+          "88-89, 92-93, 96-97, 100-101, 104-105, 108-109, 112-113, 116-117, 120-131, 500-519, "
+          "555-593, 595, 597-599"}
 RATING = r"(?:very high|high|medium|low|conflict)"
 # "—" (not yet assessed), "high", "high name, medium unit", "high (user override, provisional)", "n/a (unused)"
 CONFIDENCE = re.compile(rf"(?:{RATING}(?: [a-z/]+(?:, {RATING} [a-z/]+)+)?"
                         r"(?: \(user override(?:, provisional)?\))?|n/a \((?:not served|unused)\)|—)")
+# "n/a (inherited)": served from the settings block shared with the inverters, but unused here
+GB_CONFIDENCE = re.compile(CONFIDENCE.pattern + r"|n/a \(inherited\)")
+NUMBERS = r"\d+(?:-\d+)?(?:(?:, | ?/ ?)\d+(?:-\d+)?)*"
 
 
 def split_row(line):
@@ -84,6 +112,30 @@ def reg_key(reg):
         m2 = re.search(r"(\d+)", reg)
         return (2, int(m2.group(1)) if m2 else 99999, reg)
     return (0 if m.group(1) == "IR" else 1, int(m.group(2)), reg)
+
+
+def expand(numbers):
+    """{76, 77, 78, 80} from "76-78, 80"."""
+    out = set()
+    for a, b in re.findall(r"(\d+)(?:-(\d+))?", numbers):
+        out |= set(range(int(a), int(b or a) + 1))
+    return out
+
+
+def reg_numbers(reg):
+    """{("HR", 20)} from a reg cell such as "HR 20 bits 0-1", "HR 76-81" or "IR 5, IR 7"."""
+    return {(s, n) for s, nums in re.findall(rf"\b(IR|HR) ({NUMBERS})", reg) for n in expand(nums)}
+
+
+def ranges(numbers):
+    """"76-78, 80" from {76, 77, 78, 80}."""
+    out = []
+    for n in sorted(numbers):
+        if out and out[-1][1] == n - 1:
+            out[-1][1] = n
+        else:
+            out.append([n, n])
+    return ", ".join(f"{a}-{b}" if a != b else str(a) for a, b in out)
 
 
 def find_table(text, cols):
@@ -145,56 +197,81 @@ def check_split(f, fields, applies):
     return errors
 
 
+def model_table(f, model, body, cols, fields, confidence, own=None):
+    """(rows, errors) of one model's table; rows is None if it can't be used. own: the fields
+    the table must list, if not all of them."""
+    rows = find_table(body, cols)
+    if rows is None:
+        return None, [f"{f}: '## {model}' has no table with columns {' | '.join(cols)}"]
+    bad = [r for r in rows if len(r) != len(cols)]
+    if bad:
+        return None, [f"{f}: {model}: wrong number of cells: {bad[0][:2]}"]
+    if [r[:2] for r in rows] != [r[:2] for r in (fields if own is None else own)]:
+        return None, [f"{f}: {model}: must list the same reg/field rows as '## Fields', in order"
+                      + ("" if own is None else " (only those whose models cell names it)")]
+    return rows, [f"{f}: {model}: confidence must be a bare rating: {r[0]}: {r[6][:60]}"
+                  for r in rows if not confidence.fullmatch(r[6])]
+
+
 def collect_by_model(f, text):
-    """(cells in COLS order, errors) of a file in the by-model layout."""
+    """(cells in COLS order, GridBOSS cells in GB_HEADER order, errors) of one register file."""
     errors = []
     parts = re.split(r"^## (.+)$", text, flags=re.M)
     names, bodies = parts[1::2], dict(zip(parts[1::2], parts[2::2]))
-    if names != SECTIONS:
-        return [], [f"{f}: sections must be {', '.join(SECTIONS)}; found {', '.join(names)}"]
+    gb_file = f.startswith("GB-")
+    want = GB_SECTIONS if gb_file else SECTIONS
+    if names != want and (gb_file or [n for n in names if n != GB] != want
+                          or names.index(GB) != names.index(MODELS[-1]) + 1 or names.count(GB) > 1):
+        note = "" if gb_file else f" (optionally {GB} after {MODELS[-1]})"
+        return [], [], [f"{f}: sections must be {', '.join(want)}{note}; found {', '.join(names)}"]
     for h in re.findall(r"^#+ .*\b20\d\d-\d\d\b.*$", text, re.M):
         errors.append(f"{f}: date in heading (put it in History): {h}")
-    space = f[:2]
     fields = find_table(bodies["Fields"], FIELD_COLS)
     applies = None
     if not fields:
-        split = find_table(bodies["Fields"], SPLIT_COLS)
+        split = None if gb_file else find_table(bodies["Fields"], SPLIT_COLS)
         if not split:
-            return [], errors + [f"{f}: '## Fields' has no table with columns {' | '.join(FIELD_COLS)}"
-                                 " (optionally with models after field)"]
+            return [], [], errors + [f"{f}: '## Fields' has no table with columns {' | '.join(FIELD_COLS)}"
+                                     + ("" if gb_file else " (optionally with models after field)")]
         if any(len(r) != len(SPLIT_COLS) for r in split):
-            return [], errors + [f"{f}: '## Fields': wrong number of cells"]
+            return [], [], errors + [f"{f}: '## Fields': wrong number of cells"]
         parsed = [parse_models(r[2]) for r in split]
         errors += [f"{f}: {r[0]}: {e}" for r, (_, e) in zip(split, parsed) if e]
         fields, applies = [r[:2] + r[3:] for r in split], [a for a, _ in parsed]
         errors += check_split(f, fields, applies)
-    cols = MODEL_COLS[space]
+    if any(len(r) != len(FIELD_COLS) for r in fields):
+        return [], [], errors + [f"{f}: '## Fields': wrong number of cells"]
+    gb = []
+    if GB in bodies:
+        own = fields
+        if applies:  # the models column doesn't name the GridBOSS: its table picks one meaning per register
+            picked = [r[:2] for r in find_table(bodies[GB], GB_COLS) or []]
+            own = [r for r in fields if r[:2] in picked]
+            for reg in sorted({r[0] for r in own if [o[0] for o in own].count(r[0]) > 1}):
+                errors.append(f"{f}: {reg}: more than one meaning for {GB}")
+        rows, errs = model_table(f, GB, bodies[GB], GB_COLS, own, GB_CONFIDENCE)
+        errors += errs
+        gb = [[reg, field, name] + r[2:] + [source]
+              for (reg, field, name, _, source), r in zip(own, rows or [])]
+    if gb_file:
+        return [], gb, errors
+    space = f[:2]
     models = []
     for m in MODELS:
-        rows = find_table(bodies[m], cols)
+        own = [r for r, a in zip(fields, applies) if m in a] if applies else None
+        rows, errs = model_table(f, m, bodies[m], MODEL_COLS[space], fields, CONFIDENCE, own)
+        errors += errs
         if rows is None:
-            errors.append(f"{f}: '## {m}' has no table with columns {' | '.join(cols)}")
             continue
-        bad = [r for r in rows if len(r) != len(cols)]
-        if bad:
-            errors.append(f"{f}: {m}: wrong number of cells: {bad[0][:2]}")
-        elif [r[:2] for r in rows] != [r[:2] for i, r in enumerate(fields) if not applies or m in applies[i]]:
-            errors.append(f"{f}: {m}: must list the same reg/field rows as '## Fields', in order"
-                          + (" (only those whose models cell names it)" if applies else ""))
-        else:
-            if applies:  # line the rows up with '## Fields' again
-                own = iter(rows)
-                rows = [next(own) if m in a else r[:2] + ["—", "—", "—", "no", OTHER, "no" if space == "IR" else "—"]
-                        for r, a in zip(fields, applies)]
-                for r, a in zip(rows, applies):
-                    if a.get(m) is False and r[6] != "low":
-                        errors.append(f"{f}: {m}: {r[0]} is marked unconfirmed, so it must be rated low")
-            models.append(rows)
-            for r in rows:
-                if r[6] != OTHER and not CONFIDENCE.fullmatch(r[6]):
-                    errors.append(f"{f}: {m}: confidence must be a bare rating: {r[0]}: {r[6][:60]}")
-    if len(models) != len(MODELS) or any(len(r) != len(FIELD_COLS) for r in fields):
-        return [], errors or [f"{f}: '## Fields': wrong number of cells"]
+        if applies:  # line the rows up with '## Fields' again
+            left = iter(rows)
+            rows = [next(left) if m in a else r[:2] + ["—", "—", "—", "no", OTHER, "no" if space == "IR" else "—"]
+                    for r, a in zip(fields, applies)]
+            errors += [f"{f}: {m}: {r[0]} is marked unconfirmed, so it must be rated low"
+                       for r, a in zip(rows, applies) if a.get(m) is False and r[6] != "low"]
+        models.append(rows)
+    if len(models) != len(MODELS):
+        return [], gb, errors
     out = []
     for i, (reg, field, name, _, source) in enumerate(fields):
         per = [rows[i] for rows in models]
@@ -202,7 +279,7 @@ def collect_by_model(f, text):
         out.append([reg, field, name] + [merge([r[c] for r in per], ratings) for c in (2, 3, 4)]
                    + [x for r in per for x in (r[5], r[6])] + [source]
                    + [r[7] if space == "IR" else "—" if reg.startswith("HR") else "no" for r in per])
-    return out, errors
+    return out, gb, errors
 
 
 def check_cells(cells, f):
@@ -221,18 +298,51 @@ def check_cells(cells, f):
     return errors
 
 
+def check_gridboss(gb_rows, inverter_rows, texts):
+    """(the served registers no file covers, errors) of the GridBOSS ownership rules."""
+    served = {(space, n) for space, nums in GB_SERVED.items() for n in expand(nums)}
+    owner, errors = {}, []
+    for _, c, f in gb_rows:
+        label, regs = " | ".join(c)[:70], reg_numbers(c[0])
+        if not regs:
+            errors.append(f"{f}: {GB}: no register number in: {label}")
+        if c[7].startswith("n/a") and not c[6].lower().startswith("no"):
+            errors.append(f"{f}: {GB}: an n/a field can't be traced: {label}")
+        if c[7] == "n/a (not served)":
+            errors += [f"{f}: {GB}: {s} {n} is served but marked not served: {label}"
+                       for s, n in sorted(regs & served)]
+            continue
+        errors += [f"{f}: {GB}: {s} {n} isn't served (GB_SERVED): {label}" for s, n in sorted(regs - served)]
+        for reg in sorted(regs & served):
+            if owner.setdefault(reg, f) != f:
+                errors.append(f"{f}: {GB}: {reg[0]} {reg[1]} already belongs to {owner[reg]}")
+    missing = set()
+    for _, c, f in inverter_rows:
+        for s, n in sorted(reg_numbers(c[0])):
+            gb_file = owner.get((s, n), "")
+            if gb_file.startswith("GB-") and f"]({gb_file}" not in texts[f] and (f, gb_file) not in missing:
+                missing.add((f, gb_file))
+                errors.append(f"{f}: must link to {gb_file}, which owns {s} {n} on the {GB}")
+    return served - set(owner), errors
+
+
 def collect():
-    rows, errors = [], []
-    for path in sorted(glob.glob(os.path.join(DIR, "[IH]R*.md"))):
+    rows, gb_rows, errors, texts = [], [], [], {}
+    paths = [p for g in ("[IH]R*.md", "GB-*.md") for p in sorted(glob.glob(os.path.join(DIR, g)))]
+    for path in paths:
         f = os.path.basename(path)
-        text = open(path, encoding="utf-8").read()
-        new, errs = collect_by_model(f, text)
+        with open(path, encoding="utf-8") as h:
+            texts[f] = h.read()
+        new, gb, errs = collect_by_model(f, texts[f])
         errors += errs
         for cells in new:
             errors += check_cells(cells, f)
             rows.append((reg_key(cells[0]), cells, f))
+        gb_rows += [(reg_key(c[0]), c, f) for c in gb]
     rows.sort(key=lambda r: r[0])
-    return rows, errors
+    gb_rows.sort(key=lambda r: r[0][:2])  # keep a file's own order within a register
+    uncovered, errs = check_gridboss(gb_rows, rows, texts)
+    return rows, gb_rows, uncovered, errors + errs
 
 
 def tranches():
@@ -320,24 +430,54 @@ def render(rows, table):
     return "\n".join(out) + "\n"
 
 
+def render_gridboss(rows, uncovered):
+    total = sum(len(expand(n)) for n in GB_SERVED.values())
+    out = [
+        "# GridBOSS register fields",
+        "",
+        "**Generated** by [`tools/dongle_fields.py`](../../../tools/dongle_fields.py) from the",
+        "`## GridBOSS` section of every register file that has one. Do not edit by hand; edit the",
+        "owning file (last column) and regenerate.",
+        "",
+        "⚠️ **Separate from [`fields.md`](fields.md) on purpose.** Many numbers mean something else on a",
+        "GridBOSS, so never apply an inverter's field to it, or the reverse. Firmware:",
+        "`IAAB-16xx_20250925_APP_preENC` ([`docs/58`](../../58-gridboss-iaab.md)). Ratings follow",
+        "[`provenance.md`](provenance.md); `n/a (inherited)` means the register is served but does",
+        "nothing on this device.",
+        "",
+        f"**Coverage:** {total - len(uncovered)} of the {total} served registers are documented here.",
+        "Not covered yet:",
+        "",
+    ]
+    for space in ("IR", "HR"):
+        out.append(f"- **{space}:** {ranges(n for s, n in uncovered if s == space) or 'none'}")
+    out += ["", "| " + " | ".join(GB_HEADER) + " |", "|" + "---|" * len(GB_HEADER)]
+    out += ["| " + " | ".join(c) + f" | [{f[:-3]}]({f}) |" for _, c, f in rows]
+    return "\n".join(out) + "\n"
+
+
 def main():
     if any(a in ("-h", "--help") for a in sys.argv[1:]):
         print(__doc__)
         sys.exit(0)
-    rows, errors = collect()
+    rows, gb_rows, uncovered, errors = collect()
     table, terr = tranches()
     errors += terr
     for e in errors:
         print("error:", e, file=sys.stderr)
-    text = render(rows, table)
-    if "--check" in sys.argv:
-        cur = open(OUT, encoding="utf-8").read() if os.path.exists(OUT) else ""
-        if cur != text:
-            print("error: fields.md is stale; run tools/dongle_fields.py", file=sys.stderr)
-            errors.append("stale")
-        sys.exit(1 if errors else 0)
-    open(OUT, "w", encoding="utf-8").write(text)
-    print(f"wrote {os.path.relpath(OUT, ROOT)}: {len(rows)} fields")
+    outputs = [(OUT, render(rows, table), len(rows)),
+               (OUT_GB, render_gridboss(gb_rows, uncovered), len(gb_rows))]
+    for path, text, count in outputs:
+        name = os.path.basename(path)
+        if "--check" in sys.argv:
+            cur = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
+            if cur != text:
+                print(f"error: {name} is stale; run tools/dongle_fields.py", file=sys.stderr)
+                errors.append("stale")
+        else:
+            with open(path, "w", encoding="utf-8") as h:
+                h.write(text)
+            print(f"wrote {os.path.relpath(path, ROOT)}: {count} fields")
     sys.exit(1 if errors else 0)
 
 

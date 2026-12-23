@@ -89,7 +89,8 @@ the 18kPV, an SN-less high-byte-first form is also parsed.
 | 177 | same offset, one byte, tested values accepted up to 255 | same offset, one word |
 
 ⚠️ **HR 20 must not be written with inverter code.** The community map (section 6) calls it the smart-port mode, two bits
-per port. The firmware fits that (a full byte, also served as IR 131 and HR 2002) but the bits aren't traced here.
+per port, and the firmware confirms it. Authoritative:
+[GB-HR020](wiring/ARM-UART5-dongle/GB-HR020-SmartPortMode.md).
 
 **Not served here but served on the 18kPV:** HR 9, 137, 200. **Unserved on both** (12000XP/6000XP features): among others
 HR 145-157 and 162-168.
@@ -131,7 +132,8 @@ shape, not traced.** Registers run port 1 to port 4 unless noted.
 | 294-317 | same | same | a second set of the same |
 | 318, 320 | byte | 0-1 | flags |
 | 321 | word | 50 and up (999 accepted, 1000 refused) | — |
-| 225, 229, 319, 322 | — | — | not identified |
+| 229 | 2 bytes | — | port enables: smart load in bits 0-3, AC couple in bits 8-11 ([GB-HR020](wiring/ARM-UART5-dongle/GB-HR020-SmartPortMode.md#hr-229-as-far-as-hr-20-shows-it)) |
+| 225, 319, 322 | — | — | not identified |
 
 - The voltage limits were swept on HR 234, 247 and 262 and match the changelog's 40-59 V. The other half of each pair
   refused every test value on a fresh boot, which points to a start/stop ordering check.
@@ -192,8 +194,12 @@ vendor Modbus document for the GridBOSS. Rate a name resting on this alone no hi
 
 - ⬜ Teach `reg_ram_trace.py` and `write6k.py` this image, so the tables above can be regenerated.
 - ⬜ Trace IR 0-131 back to where the ARM measures or receives each value.
-- ⬜ Decode HR 224-322 from the per-port controller (`0x08033D60`, called with a port number 0-3), and HR 20's bits.
+- ✅ HR 20's bits ([GB-HR020](wiring/ARM-UART5-dongle/GB-HR020-SmartPortMode.md)).
+- ⬜ Decode HR 224-322 from the per-port controllers, called with a port number 0-3: `0x08033D60` (smart load) and `0x08034A74`
+  (AC couple).
 - ⬜ Settle used against inherited for HR 0-223, by running the consumers rather than scanning for them.
 - ⬜ Decode IR 500-599, HR 2000-2001, 2101-2107, 4097-4137 and 4500.
-- ⬜ Decide how the authoritative register files should carry a device whose numbers mean something else.
+- ✅ How the register files carry a device whose numbers mean something else: [one file per
+  meaning](wiring/ARM-UART5-dongle/provenance.md#gridboss-files).
+- ⬜ Fill in the registers [`fields-gridboss.md`](wiring/ARM-UART5-dongle/fields-gridboss.md) lists as not covered.
 - ⬜ Get a capture from a real unit. There is no screen firmware to trace names and units against.

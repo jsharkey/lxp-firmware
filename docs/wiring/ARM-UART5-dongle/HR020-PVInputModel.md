@@ -10,6 +10,7 @@
 
 ## Behavior
 
+- ⚠️ **Not on a GridBOSS.** HR 20 there is the [smart-port mode](GB-HR020-SmartPortMode.md).
 - **The value list depends on the model.** The 12000XP and 6000XP have two PV inputs and use 0, 3 and 4. The 18kPV has three and
   uses 0-7, so the same number means different things:
 

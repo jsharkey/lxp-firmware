@@ -901,3 +901,16 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   itself isn't located. Background: [docs/58](58-gridboss-iaab.md).
 - **Verdict:** write HR 253 instead. We don't reimplement this device, so there is nothing to replicate.
 - **Status:** confirmed in emulation on both images; no real-unit check.
+
+## Q38 — GridBOSS HR 229 accepts a port enable it then drops
+
+- **What:** HR 229 holds each smart port's enable bits, bits 0-3 for smart load and 8-11 for AC couple (names inferred). A write that
+  sets the bit for a mode the port isn't in gets a normal reply, but the bit stays 0. Changing the mode in HR 20 also clears the
+  enable, and changing it back doesn't restore it.
+- **Expected:** an exception, as for other refused values.
+- **Evidence:** func-06 writes through the factory write handlers in emulation (`0x0800EDC0` in `IAAB-16xx_20250925_APP_preENC`,
+  `0x0800EFFC` in `IAAB-13xx_MIDBOX_M3_20250306_App`): with every port in mode 0 or 3, writing `0x0F0F` reads back 0; in mode 1 it reads
+  `0x000F`, in mode 2 `0x0F00`. See [GB-HR020](wiring/ARM-UART5-dongle/GB-HR020-SmartPortMode.md).
+- **Verdict:** write the mode first, then the enable, and read HR 229 back. We don't reimplement this device, so there is nothing to
+  replicate.
+- **Status:** confirmed in emulation on both images; no real-unit check.

@@ -19,6 +19,8 @@
 
 ## Behavior
 
+- ⚠️ **Not on a GridBOSS.** IR 131 there is a copy of the [smart-port mode](GB-HR020-SmartPortMode.md), and IR 128-130
+  look like frequencies ([docs/58](../../58-gridboss-iaab.md#5-input-registers)).
 - **Same units on every model:** 0.1 V, 1 W, 1 VA, 0.1 kWh. The totals (IR 135-138) are u32 pairs, low word first.
 - **Per-leg detail of the EPS output.** The aggregate values are [IR 20-25](IR020_025-EPS-output.md).
 - **Powers are truncated to whole watts** (0.1 W internally ÷ 10), so a panel can show a decimal the register doesn't carry.

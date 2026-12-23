@@ -951,6 +951,27 @@ has no `models` column.
 - `## Behavior` starts with a small *meaning by model* table.
 - In `fields.md` the other models show `n/a (other meaning)` on the row.
 
+### GridBOSS files
+
+The GridBOSS shares some registers with the inverters and reuses other numbers. The rule is **one file per meaning, not per number**:
+
+| on the GridBOSS the register | goes in |
+|---|---|
+| means the same as on an inverter | an optional `## GridBOSS` section in the inverter file, after `## XR 60` |
+| means something else, or exists only there | a `GB-` file (`GB-HR020-SmartPortMode.md`) with the sections Fields, Behavior, GridBOSS, Evidence, Test coverage and History |
+
+- ✅ **Same table as a holding register's**, for input registers too: `range (default)` is `read-only`, and there is no `home`.
+- ✅ **One owner.** Each register the image serves is claimed by at most one file, and an unserved one by none. The served list is
+  `GB_SERVED` in `tools/dongle_fields.py`.
+- ✅ **A pointer.** An inverter file that covers a number a `GB-` file owns must link to it.
+- **`n/a (inherited)`** (GridBOSS only): served from the settings block it shares with the inverters, but nothing on the GridBOSS acts
+  on it. The [never used](#never-used-fields-owner-decision-2026-12) bar applies; a static scan that finds no reader isn't enough. Until
+  it is met, rate the field `—`.
+- **Field names** are ours, since no vendor Modbus document covers the device. Give the community map's key under *Labels by source*.
+  The community map isn't a rating signal; the GridBOSS manual is.
+- **[`fields-gridboss.md`](fields-gridboss.md)** collects these tables and lists the served registers no file covers yet. `fields.md`
+  stays inverters only.
+
 ### Table columns
 
 - `scale` is the factor from the raw register to the unit (`0.1` for 0.1 V).

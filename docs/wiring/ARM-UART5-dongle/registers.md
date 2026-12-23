@@ -63,6 +63,15 @@ items read 0. Register *meanings* come from the spec; where the ceaa-07xx factor
 getter disagrees with the superset label, the per-register file flags it (the
 clearest case is IR 90-94, see [`docs/33`](../../33-usart2-telemetry-bank.md)).
 
+**The GridBOSS** (`IAAB`) isn't an inverter variant. It keeps most of the inverters' holding registers, but its input registers
+and some settings reuse the same numbers for other things ([`docs/58`](../../58-gridboss-iaab.md)). ⚠️ **The index below is for
+inverters.** GridBOSS meanings are in the `GB-` files, and in the `## GridBOSS` section of a file whose registers mean the same on
+both ([layout](provenance.md#gridboss-files)). [`fields-gridboss.md`](fields-gridboss.md) lists what is documented so far and what isn't.
+
+| GridBOSS register | name | doc |
+|---|---|---|
+| HR 20, HR 2002, IR 131 | SmartPortMode | [→](GB-HR020-SmartPortMode.md) |
+
 ## Confidence and the combined field table
 
 Every per-register file has the same sections ([layout](provenance.md#by-model-layout)): the fields, one section per
@@ -228,7 +237,7 @@ getter returns a constant for that register.
 | 15 | Com Addr | 0-150 | Modbus slave address | [→](HR015-ComAddr.md) |
 | 16 | Language | 0-1 | PDF 0 English / 1 German — **no effect** on ceaa-07xx (English-only panel) | [→](HR016-Language.md) |
 | 17-19 | — | | rsvd | — |
-| 20 | PVInputModel | 0/3/4 | 12000XP uses 0 DC source input, 3 same for 2 MPPTs, 4 PV1/PV2 independent | [→](HR020-PVInputModel.md) |
+| 20 | PVInputModel | 0/3/4 | 12000XP uses 0 DC source input, 3 same for 2 MPPTs, 4 PV1/PV2 independent. ⚠️ GridBOSS: [smart-port mode](GB-HR020-SmartPortMode.md) | [→](HR020-PVInputModel.md) |
 | 21 | FuncEn | bits | traced: bit 9 Normal/Standby (forced to Normal at boot), bit 12 ISO; most others PDF-only | [→](HR021-FuncEn.md) |
 | 22 | StartPVVolt | 0.1 V (900-5000) | PV start voltage — not served (constant, write rejected) | [→](HR022-StartPVVolt.md) |
 | 23-24 | ConnectTime / ReconnectTime | s | grid connect / reconnect wait; factory range 1-255 (PDF wider) | [→](HR023_024-ConnectTime_ReconnectTime.md) |

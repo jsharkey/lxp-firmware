@@ -166,7 +166,8 @@ the authoritative file is invisible to the next agent.
   you write or change a test that touches a register, update that section (see
   **Build & test** above).
 - Those files share a [by-model layout](docs/wiring/ARM-UART5-dongle/provenance.md#by-model-layout): fixed sections, one table
-  per inverter model. `python3 tools/dongle_fields.py --check` enforces it.
+  per inverter model. `python3 tools/dongle_fields.py --check` enforces it. GridBOSS registers follow
+  [one file per meaning](docs/wiring/ARM-UART5-dongle/provenance.md#gridboss-files).
 - Leave a breadcrumb: when you move a fact into one of these subdirs, point the
   old numbered doc at it (the existing "Authoritative wiring:" / "Dongle
   registers:" banners are the pattern).
