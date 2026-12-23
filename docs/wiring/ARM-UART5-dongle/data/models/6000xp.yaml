@@ -81,7 +81,7 @@ IR:
   84: {field: DischgCutVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, note: "Only some battery protocols fill it in; it reads 0 with the others, EG4-LL included."}
   85: {field: BatStatus0_BMS, scale: 1, decimals: 0, rating: low, note: "Not traced."}
   86: {field: BatStatus1_BMS, scale: 1, decimals: 0, rating: low, note: "Not traced."}
-  87: {field: BatStatus2_BMS, unit: bits, scale: 1, decimals: 0, rating: medium}
+  87: {field: BatStatus2_BMS, unit: bits, scale: 1, decimals: 0, rating: high, note: "Bit 15 = charging allowed, bit 14 = discharging allowed, bits 13 and 12 = the battery asks for a forced charge. Bits 0-7 aren't settled."}
   88: {field: BatStatus3_BMS, unit: bits, scale: 1, decimals: 0, rating: low, note: "Not traced."}
   89: {field: BatStatus4_BMS, unit: bits, scale: 1, decimals: 0, rating: low, note: "Not traced."}
   90: {field: BatStatus5_BMS, scale: 1, decimals: 0, rating: low, unconfirmed: true}
@@ -90,7 +90,7 @@ IR:
   93: {field: BatStatus8_BMS, scale: 1, decimals: 0, rating: low, unconfirmed: true}
   94: {field: BatStatus9_BMS, scale: 1, decimals: 0, rating: low, unconfirmed: true}
   95: {field: BatStatus_INV, unit: bits, scale: 1, decimals: 0, rating: low}
-  96: {field: BatParallelNum, unit: count, scale: 1, decimals: 0, rating: medium}
+  96: {field: BatParallelNum, unit: count, scale: 1, decimals: 0, rating: high}
   97: {field: BatCapacity, unit: Ah, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 3 (battery), page 4; LCD traced"}
   98: {field: BatCurrent_BMS, unit: A, scale: 0.1, decimals: 1, rating: high, note: "Reads 0 with some battery protocols."}
   99: {field: FaultCode_BMS, unit: bits, scale: 1, decimals: 0, rating: high}
@@ -147,8 +147,8 @@ IR:
   196: {field: GenVoltL2N, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, home: "area 8 (grid/generator), page 5; Gen2 V; LCD traced"}
   197-204: {field: PowerSlot, unit: W, scale: 1, decimals: 0, rating: low}
   210: {field: Word210, rating: low}
-  211: {field: Peps_port, unit: W, scale: 1, decimals: 0, rating: medium}
-  212: {field: Pgrid_side, unit: W, scale: 1, decimals: 0, rating: medium}
+  211: {field: Peps_port, unit: W, scale: 1, decimals: 0, rating: high}
+  212: {field: Pgrid_side, unit: W, scale: 1, decimals: 0, rating: high}
   213: {field: Word213, rating: low}
   232: {field: Psmart, unit: W, scale: 1, decimals: 0, rating: low, override: high, provisional: true, note: "Filtered. 0 unless Smart Load is engaged (IR 77 bit 4). Never more than the total port output. The rating waits for a test on a real unit."}
   233: {field: Eaccouple_day, unit: kWh, scale: 0.1, decimals: 1, rating: low, override: high, provisional: true, note: "The rating waits for a test on a real unit."}
@@ -176,18 +176,18 @@ IR:
   5005+30k x4: {field: PackMaxChgCurr, unit: A, scale: 0.1, decimals: 1, rating: medium}
   5006+30k x4: {field: PackMaxDischgCurr, unit: A, scale: 0.1, decimals: 1, rating: medium}
   5007+30k x4: {field: PackDischgCutVolt, unit: V, scale: 0.1, decimals: 1, rating: medium}
-  5008+30k x4: {field: PackVolt, unit: V, scale: 0.01, decimals: 2, rating: medium}
-  5009+30k x4: {field: PackCurrent, unit: A, scale: 0.1, decimals: 1, rating: medium}
-  5010+30k x4: {field: PackSOC_SOH, unit: "%", scale: 1, decimals: 0, rating: medium}
-  5011+30k x4: {field: PackCycles, unit: count, scale: 1, decimals: 0, rating: medium}
-  5012+30k x4: {field: PackMaxCellTemp, unit: °C, scale: 0.1, decimals: 1, rating: medium}
-  5013+30k x4: {field: PackMinCellTemp, unit: °C, scale: 0.1, decimals: 1, rating: medium}
-  5014+30k x4: {field: PackMaxCellVolt, unit: V, scale: 0.001, decimals: 3, rating: medium}
-  5015+30k x4: {field: PackMinCellVolt, unit: V, scale: 0.001, decimals: 3, rating: medium}
-  5016+30k x4: {field: PackCellTempSensors, scale: 1, decimals: 0, rating: medium}
-  5017+30k x4: {field: PackCellNumbers, scale: 1, decimals: 0, rating: medium}
-  5018+30k x4: {field: PackFirmware, scale: 1, decimals: 0, rating: medium}
-  5019+30k x4: {field: PackName, unit: ASCII, rating: medium}
+  5008+30k x4: {field: PackVolt, unit: V, scale: 0.01, decimals: 2, rating: high}
+  5009+30k x4: {field: PackCurrent, unit: A, scale: 0.1, decimals: 1, rating: high}
+  5010+30k x4: {field: PackSOC_SOH, unit: "%", scale: 1, decimals: 0, rating: high}
+  5011+30k x4: {field: PackCycles, unit: count, scale: 1, decimals: 0, rating: high}
+  5012+30k x4: {field: PackMaxCellTemp, unit: °C, scale: 0.1, decimals: 1, rating: high}
+  5013+30k x4: {field: PackMinCellTemp, unit: °C, scale: 0.1, decimals: 1, rating: high}
+  5014+30k x4: {field: PackMaxCellVolt, unit: V, scale: 0.001, decimals: 3, rating: high}
+  5015+30k x4: {field: PackMinCellVolt, unit: V, scale: 0.001, decimals: 3, rating: high}
+  5016+30k x4: {field: PackCellTempSensors, scale: 1, decimals: 0, rating: high}
+  5017+30k x4: {field: PackCellNumbers, scale: 1, decimals: 0, rating: high}
+  5018+30k x4: {field: PackFirmware, scale: 1, decimals: 0, rating: high}
+  5019+30k x4: {field: PackName, unit: ASCII, rating: high}
 not_served: {IR: "9, 30, 44-45, 78, 108-112, 114, 139, 171-173, 175", HR: "22, 41, 54-58, 67, 74, 76-89, 92-97, 104, 114-116, 118, 121, 124, 132, 134-143, 145, 163, 165-167, 171-175, 181-193, 199-200, 202-203, 205-212, 218-219, 230-233, 235-236, 238-246, 248-252"}
 HR:
   0: {field: ModelLow, unit: hex, scale: 1, decimals: 0, rating: high, traced: true, default: 0x9a80, note: "Writes are checked field by field. A change of battery type or power rating rewrites other settings, so write it first."}

@@ -2096,11 +2096,11 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 ## HR 114: Clear parallel fault (command)
 
-`ClearFunction`. Writing 1 clears the fault code of the parallel system, by the Modbus PDF.
+`ClearFunction`. Writing 1 clears the fault code of the parallel system, by the Modbus PDF. EG4's site has it as the Clear Function button.
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | — | — | — | — | write-only command | — | medium | — |  |
+| 18kPV | — | — | — | — | write-only command | — | high | — |  |
 | XR 60 | — | — | — | — | write-only command | 0 | medium | 6 | It clears some fault and warning bits; which ones isn't worked out. |
 | GridBOSS | — | — | — | — | 0-0 | 0 | n/a (inherited) | — |  |
 
@@ -3598,9 +3598,9 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 |---|---|---|---|---|---|---|---|---|---|
 | GridBOSS | 1 min | — | — | — | 5-30 | 20 | high | — |  |
 
-## HR 229: Unknown setting 229
+## HR 229: Offline timeout (by EG4's name)
 
-`HoldWord229`. A holding register of unknown meaning. The name is ours.
+`HoldWord229`. EG4 calls it HOLD_OFFLINE_TIMEOUT, and its site shows the raw number divided by 10. The unit and what it acts on aren't known.
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
@@ -3664,9 +3664,9 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 18kPV | 0.1 kW | — | 0-255 | 0-255 | 0-255 | — | high | 5 | Needs HR 179 bit 7. How the limit is held isn't traced. |
 | XR 60 | 0.1 kW | — | — | 0-540 | 0-255 | 0 | medium | 5 | Needs HR 179 bit 7. |
 
-## HR 234: Unknown setting 234
+## HR 234: Quick charge minutes (by EG4's name)
 
-`HoldWord234`. A holding register of unknown meaning. The name is ours.
+`HoldWord234`. EG4 calls it SNA_HOLD_QUICK_CHARGE_MINUTE. What it does isn't traced.
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
@@ -4165,7 +4165,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 ## HR 2103: Smart-load shedding order
 
-`ShedPriority`. Four bits per port, port 1 lowest. Bits 0-1 are the rank: the highest rank is shed first. Bit 2 marks a port to shed only after the unmarked ones.
+`ShedPriority`. Four bits per port, port 1 lowest. Bits 0-1 are the rank: 0 highest priority, 1 high, 2 low, 3 lowest, and the lowest priority is shed first. Bit 2 marks a port to shed only after the unmarked ones.
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|

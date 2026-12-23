@@ -9,24 +9,24 @@ IR:
   5: {field: Vgrid_L2, unit: V, scale: 0.1, decimals: 1, rating: high}
   6: {field: Vups_L1, unit: V, scale: 0.1, decimals: 1, rating: high}
   7: {field: Vups_L2, unit: V, scale: 0.1, decimals: 1, rating: high}
-  8: {field: Vgen_L1, unit: V, scale: 0.1, decimals: 1, rating: medium}
-  9: {field: Vgen_L2, unit: V, scale: 0.1, decimals: 1, rating: medium}
-  10: {field: Igrid_L1, unit: A, scale: 0.1, decimals: 1, rating: medium}
-  11: {field: Igrid_L2, unit: A, scale: 0.1, decimals: 1, rating: medium}
-  12: {field: Iload_L1, unit: A, scale: 0.1, decimals: 1, rating: medium}
-  13: {field: Iload_L2, unit: A, scale: 0.1, decimals: 1, rating: medium}
-  14: {field: Igen_L1, unit: A, scale: 0.1, decimals: 1, rating: medium}
-  15: {field: Igen_L2, unit: A, scale: 0.1, decimals: 1, rating: medium}
+  8: {field: Vgen_L1, unit: V, scale: 0.1, decimals: 1, rating: high}
+  9: {field: Vgen_L2, unit: V, scale: 0.1, decimals: 1, rating: high}
+  10: {field: Igrid_L1, unit: A, scale: 0.1, decimals: 1, rating: high}
+  11: {field: Igrid_L2, unit: A, scale: 0.1, decimals: 1, rating: high}
+  12: {field: Iload_L1, unit: A, scale: 0.1, decimals: 1, rating: high}
+  13: {field: Iload_L2, unit: A, scale: 0.1, decimals: 1, rating: high}
+  14: {field: Igen_L1, unit: A, scale: 0.1, decimals: 1, rating: high}
+  15: {field: Igen_L2, unit: A, scale: 0.1, decimals: 1, rating: high}
   16: {field: Iups_L1, unit: A, scale: 0.1, decimals: 1, rating: high}
   17: {field: Iups_L2, unit: A, scale: 0.1, decimals: 1, rating: high}
   18: {field: Iport1_L1, unit: A, scale: 0.1, decimals: 1, rating: high}
   19: {field: Iport1_L2, unit: A, scale: 0.1, decimals: 1, rating: high}
-  20: {field: Iport2_L1, unit: A, scale: 0.1, decimals: 1, rating: medium}
-  21: {field: Iport2_L2, unit: A, scale: 0.1, decimals: 1, rating: medium}
-  22: {field: Iport3_L1, unit: A, scale: 0.1, decimals: 1, rating: medium}
-  23: {field: Iport3_L2, unit: A, scale: 0.1, decimals: 1, rating: medium}
-  24: {field: Iport4_L1, unit: A, scale: 0.1, decimals: 1, rating: medium}
-  25: {field: Iport4_L2, unit: A, scale: 0.1, decimals: 1, rating: medium}
+  20: {field: Iport2_L1, unit: A, scale: 0.1, decimals: 1, rating: high}
+  21: {field: Iport2_L2, unit: A, scale: 0.1, decimals: 1, rating: high}
+  22: {field: Iport3_L1, unit: A, scale: 0.1, decimals: 1, rating: high}
+  23: {field: Iport3_L2, unit: A, scale: 0.1, decimals: 1, rating: high}
+  24: {field: Iport4_L1, unit: A, scale: 0.1, decimals: 1, rating: high}
+  25: {field: Iport4_L2, unit: A, scale: 0.1, decimals: 1, rating: high}
   26: {field: Pgrid_L1, unit: W, scale: 1, decimals: 0, rating: high}
   27: {field: Pgrid_L2, unit: W, scale: 1, decimals: 0, rating: high}
   28: {field: Pload_L1, unit: W, scale: 1, decimals: 0, rating: high}
@@ -35,45 +35,45 @@ IR:
   31: {field: Pgen_L2, unit: W, scale: 1, decimals: 0, rating: high}
   32: {field: Pups_L1, unit: W, scale: 1, decimals: 0, rating: high}
   33: {field: Pups_L2, unit: W, scale: 1, decimals: 0, rating: high}
-  34: {field: Pport1_L1, unit: W, scale: 1, decimals: 0, rating: medium}
-  35: {field: Pport1_L2, unit: W, scale: 1, decimals: 0, rating: medium}
-  36: {field: Pport2_L1, unit: W, scale: 1, decimals: 0, rating: medium}
-  37: {field: Pport2_L2, unit: W, scale: 1, decimals: 0, rating: medium}
-  38: {field: Pport3_L1, unit: W, scale: 1, decimals: 0, rating: medium}
-  39: {field: Pport3_L2, unit: W, scale: 1, decimals: 0, rating: medium}
-  40: {field: Pport4_L1, unit: W, scale: 1, decimals: 0, rating: medium}
-  41: {field: Pport4_L2, unit: W, scale: 1, decimals: 0, rating: medium}
-  42: {field: EloadNB_day, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
+  34: {field: Pport1_L1, unit: W, scale: 1, decimals: 0, rating: high}
+  35: {field: Pport1_L2, unit: W, scale: 1, decimals: 0, rating: high}
+  36: {field: Pport2_L1, unit: W, scale: 1, decimals: 0, rating: high}
+  37: {field: Pport2_L2, unit: W, scale: 1, decimals: 0, rating: high}
+  38: {field: Pport3_L1, unit: W, scale: 1, decimals: 0, rating: high}
+  39: {field: Pport3_L2, unit: W, scale: 1, decimals: 0, rating: high}
+  40: {field: Pport4_L1, unit: W, scale: 1, decimals: 0, rating: high}
+  41: {field: Pport4_L2, unit: W, scale: 1, decimals: 0, rating: high}
+  42: {field: EloadNB_day, unit: kWh, scale: 0.1, decimals: 1, rating: high}
   44: {field: Eups_day, unit: kWh, scale: 0.1, decimals: 1, rating: high}
   46: {field: Eexport_day, unit: kWh, scale: 0.1, decimals: 1, rating: high}
   48: {field: Eimport_day, unit: kWh, scale: 0.1, decimals: 1, rating: high}
-  50: {field: Egen_day, unit: kWh, scale: 0.1, decimals: 1, rating: medium, note: "L1 + L2, from Pgen_L1 and Pgen_L2: this device has no GenPower."}
-  52: {field: Eport1_load_day, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
-  54: {field: Eport2_load_day, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
-  56: {field: Eport3_load_day, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
-  58: {field: Eport4_load_day, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
+  50: {field: Egen_day, unit: kWh, scale: 0.1, decimals: 1, rating: high, note: "L1 + L2, from Pgen_L1 and Pgen_L2: this device has no GenPower."}
+  52: {field: Eport1_load_day, unit: kWh, scale: 0.1, decimals: 1, rating: high}
+  54: {field: Eport2_load_day, unit: kWh, scale: 0.1, decimals: 1, rating: high}
+  56: {field: Eport3_load_day, unit: kWh, scale: 0.1, decimals: 1, rating: high}
+  58: {field: Eport4_load_day, unit: kWh, scale: 0.1, decimals: 1, rating: high}
   60: {field: Eport1_ac_day, unit: kWh, scale: 0.1, decimals: 1, rating: high}
-  62: {field: Eport2_ac_day, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
-  64: {field: Eport3_ac_day, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
-  66: {field: Eport4_ac_day, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
+  62: {field: Eport2_ac_day, unit: kWh, scale: 0.1, decimals: 1, rating: high}
+  64: {field: Eport3_ac_day, unit: kWh, scale: 0.1, decimals: 1, rating: high}
+  66: {field: Eport4_ac_day, unit: kWh, scale: 0.1, decimals: 1, rating: high}
   68: {field: EloadNB_all, unit: kWh, scale: 0.1, decimals: 1, rating: high}
   72: {field: Eups_all, unit: kWh, scale: 0.1, decimals: 1, rating: high}
   76: {field: Eexport_all, unit: kWh, scale: 0.1, decimals: 1, rating: high}
   80: {field: Eimport_all, unit: kWh, scale: 0.1, decimals: 1, rating: high}
-  84: {field: Egen_all, unit: kWh, scale: 0.1, decimals: 1, rating: medium, note: "L1 + L2."}
-  88: {field: Eport1_load_all, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
-  92: {field: Eport2_load_all, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
-  96: {field: Eport3_load_all, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
-  100: {field: Eport4_load_all, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
+  84: {field: Egen_all, unit: kWh, scale: 0.1, decimals: 1, rating: high, note: "L1 + L2."}
+  88: {field: Eport1_load_all, unit: kWh, scale: 0.1, decimals: 1, rating: high}
+  92: {field: Eport2_load_all, unit: kWh, scale: 0.1, decimals: 1, rating: high}
+  96: {field: Eport3_load_all, unit: kWh, scale: 0.1, decimals: 1, rating: high}
+  100: {field: Eport4_load_all, unit: kWh, scale: 0.1, decimals: 1, rating: high}
   104: {field: Eport1_ac_all, unit: kWh, scale: 0.1, decimals: 1, rating: high}
-  108: {field: Eport2_ac_all, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
-  112: {field: Eport3_ac_all, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
-  116: {field: Eport4_ac_all, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
-  122: {field: FaultCode, unit: bits, scale: 1, decimals: 0, rating: medium, source: firmware trace, note: "Only bits 0 and 4-13 are used. Bits 4-13 are the E codes of manual v2.0.8. The bit table is in topics/gridboss-status.md, not in fault-codes.md."}
-  124: {field: WarningCode, unit: bits, scale: 1, decimals: 0, rating: medium, source: firmware trace, note: "The bit is the W number of manual v2.0.8. The bit table is in topics/gridboss-status.md, not in fault-codes.md."}
+  108: {field: Eport2_ac_all, unit: kWh, scale: 0.1, decimals: 1, rating: high}
+  112: {field: Eport3_ac_all, unit: kWh, scale: 0.1, decimals: 1, rating: high}
+  116: {field: Eport4_ac_all, unit: kWh, scale: 0.1, decimals: 1, rating: high}
+  122: {field: FaultCode, unit: bits, scale: 1, decimals: 0, rating: high, source: firmware trace, note: "Only bits 0 and 4-13 are used. Bits 4-13 are the E codes of manual v2.0.8. The bit table is in topics/gridboss-status.md, not in fault-codes.md."}
+  124: {field: WarningCode, unit: bits, scale: 1, decimals: 0, rating: high, source: firmware trace, note: "The bit is the W number of manual v2.0.8. The bit table is in topics/gridboss-status.md, not in fault-codes.md."}
   126: {field: ACSource, unit: code, scale: 1, decimals: 0, rating: medium}
   127: {field: FactoryTestResult, unit: bits, scale: 1, decimals: 0, rating: low}
-  128: {field: Fpll, unit: Hz, scale: 0.01, decimals: 2, rating: medium}
+  128: {field: Fpll, unit: Hz, scale: 0.01, decimals: 2, rating: high}
   129: {field: Fgrid, unit: Hz, scale: 0.01, decimals: 2, rating: high}
   130: {field: GenFreq, unit: Hz, scale: 0.01, decimals: 2, rating: high, source: firmware trace, note: "0 when there is no generator, or under 38.00 Hz."}
   131: {field: SmartPortMode_input, unit: bits, scale: 1, decimals: 0, rating: high}

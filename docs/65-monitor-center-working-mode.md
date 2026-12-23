@@ -336,6 +336,30 @@ get the register back:
 from 20/20. 🟡 On the XPs they fit our IR 232, 211 and 212 by name. All three read 0 here, on a unit with no smart load, so there is no value to check. That we serve none of
 them on the 18kPV is as expected: we traced an older image.
 
+## What the data pages gave the ratings
+
+Applied 2026-12, under [the rule for data pages](wiring/ARM-UART5-dongle/provenance.md#monitor-center-documents-owner-decision-2026-12). Every row also needed our own trace to say the same.
+
+| model | register | what the site has |
+|---|---|---|
+| GridBOSS | IR 8-15, 20-25, 34-41 | generator voltage, the other currents, smart port power, per leg |
+| GridBOSS | IR 42, 50-58, 62-66 and the lifetime counters of the same | non-backup, generator, smart load and AC-couple energy; the Energy page heads today's in kWh |
+| GridBOSS | IR 122, 124, 128 | fault code, warning code, phase-lock frequency |
+| 12000XP, 18kPV, 6000XP | IR 5008-5026 | the battery panel: volts, amps, SOC, SOH, cycles, highest and lowest temperature and cell voltage with their cell numbers, firmware version |
+| 12000XP, 6000XP | IR 87, 96, 98 | the BMS's charge, discharge and force-charge permits; number of batteries; battery current |
+| 12000XP, 6000XP | IR 211, 212 | `epsLoadPower`, `gridLoadPower` in W |
+| 12000XP | IR 19 (name only), 77 b1, 153, 233-235 | power factor, the AC-couple flow, its watts, its energy in the usage sum |
+| 18kPV | IR 77 b0, 123, 153, 175, HR 114 | the generator in place of the grid, generator watts, AC-couple watts, the overload countdown, a `Clear Function` button that always sends 1 |
+| 18kPV | IR 0 = `0x04`, `0x0C`, `0x10`, `0x14` | `PV Grid on`, `PV Charge + Grid on`, `Battery Grid on`, `PV&Battery Grid on`, printed beside the code in the stored history |
+
+- **Six user overrides became unnecessary** and were retired: IR 98 on both XPs, IR 153 on the 12000XP and 18kPV, IR 233-235 on the 12000XP and IR 123 on the 18kPV.
+- **Real units still haven't confirmed the AC-couple figures.** The site shows what EG4 means by them, not that the values are right.
+- **Arc-fault columns raised nothing.** The site has currents, a flag word, arc and peak arc levels, but shows them for the 18kPV's series only. There our trace has grid
+  voltages and limits in IR 140-143, and on the XPs, where the trace fits the names, the site hides them.
+- **Nothing here settles** IR 126 or IR 500-599 on the GridBOSS, or any low rating: the rule lifts a medium only. HR 2103, the shedding order, is the clearest case: the site's
+  options fit the trace and it stays low.
+- **The XR 60 gains nothing.** The GridBOSS manual (v2.0.8 p.60) says it doesn't appear in the Monitor Center.
+
 ## What the signed-in site doesn't give (2026-12-23)
 
 Tried with `eg4_session.js inputs` and `hunt`, so nobody needs to repeat them:

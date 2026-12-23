@@ -91,7 +91,7 @@ IR:
   74: {field: uwAutoTestTripValue, unit: V or Hz, scale: "0.1 V / 0.01 Hz (by step)", decimals: "1 / 2", rating: low}
   75: {field: uwAutoTestTripTime, unit: ms, scale: 1, decimals: 0, rating: low, note: "Latched from a 1 ms counter at the trip."}
   76: {field: StatusBits76, rating: low, unconfirmed: true}
-  77 b0: {field: ACInputType, unit: enum, scale: 1, decimals: 0, rating: medium, home: "pylon / generator icon, VP `5031`"}
+  77 b0: {field: ACInputType, unit: enum, scale: 1, decimals: 0, rating: high, home: "pylon / generator icon, VP `5031`"}
   77 b1: {field: ACCoupleFlow, unit: bool, rating: low, home: "AC-couple block arrow VP `50AA`, from the same bit of `0x200098e1`", note: "The LCD draws its AC-couple arrow from this bit. What sets it isn't traced."}
   77 b2: {field: ACCoupleActive, unit: bool, rating: high, traced: true, home: "AC-couple block icon VP `505A`, icon 382, from the same setting bit `0x200089b7` bit 3", note: "A copy of the enable setting (HR 179 bit 11) only."}
   77 b3: {field: SmartLoadFlow, unit: bool, rating: low, unconfirmed: true}
@@ -126,7 +126,7 @@ IR:
   120: {field: VBusP, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true}
   121: {field: GenVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true}
   122: {field: GenFreq, unit: Hz, scale: 0.01, decimals: 2, rating: very high, traced: true}
-  123: {field: GenPower, unit: W, scale: 1, decimals: 0, rating: medium, override: high, home: "grid-block W, VP `503A`, while the AC input is a generator; `Pgen` W, VP `5056`, while AC couple is enabled", note: "The generator's power on generator input, the AC-coupled power while AC couple is on. Which of the two it carries in mixed cases isn't proven."}
+  123: {field: GenPower, unit: W, scale: 1, decimals: 0, rating: high, home: "grid-block W, VP `503A`, while the AC input is a generator; `Pgen` W, VP `5056`, while AC couple is enabled", note: "The generator's power on generator input, the AC-coupled power while AC couple is on. Which of the two it carries in mixed cases isn't proven."}
   124: {field: Egen_day, unit: kWh, scale: 0.1, decimals: 1, rating: high, note: "Counted while a generator is the AC input or AC coupling is engaged, above 100 W."}
   125: {field: Egen_all, unit: kWh, scale: 0.1, decimals: 1, rating: high, note: "Counted as IR 124."}
   127: {field: EPSVoltL1N, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true}
@@ -154,12 +154,12 @@ IR:
   150: {field: AFCI_MaxArcCH2, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
   151: {field: AFCI_MaxArcCH3, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
   152: {field: AFCI_MaxArcCH4, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
-  153: {field: Paccouple, unit: W, scale: 1, decimals: 0, rating: medium, override: high, home: "AC-couple block W, VP `5056`, beside icon VP `505A`; drawn only while AC couple is enabled", provisional: true, note: "The GEN port's power, unfiltered, while the AC couple setting is on. Under 135 W it reads 0. The rating waits for a test on a real unit."}
+  153: {field: Paccouple, unit: W, scale: 1, decimals: 0, rating: high, home: "AC-couple block W, VP `5056`, beside icon VP `505A`; drawn only while AC couple is enabled", note: "The GEN port's power, unfiltered, while the AC couple setting is on. Under 135 W it reads 0. Not checked on a real unit yet."}
   170: {field: Pload, unit: W, scale: 1, decimals: 0, rating: low, override: high, note: "Worked out for one of three cases: grid, AC couple or generator. Differs from the load power that the LCD shows."}
   171: {field: Eload_day, unit: kWh, scale: 0.1, decimals: 1, rating: high, traced: true, home: "`Consumption` Today, VP `5051`", note: "Doesn't count while Pload is 100 W or less."}
   172: {field: Eload_all, unit: kWh, scale: 0.1, decimals: 1, rating: high, traced: true, home: "`Consumption` Total, VP `5052`"}
   174: {field: StatusBits174, rating: low, unconfirmed: true}
-  175: {field: EpsRetryCountdown, unit: s, scale: 1, decimals: 0, rating: medium, note: "The LCD shows it on the alarm page while W028 is active."}
+  175: {field: EpsRetryCountdown, unit: s, scale: 1, decimals: 0, rating: high, note: "The LCD shows it on the alarm page while W028 is active."}
   5000+30k x4: {field: PackProtection, unit: bits, scale: 1, decimals: 0, rating: low}
   5001+30k x4: {field: PackAlarm, unit: bits, scale: 1, decimals: 0, rating: low}
   5002+30k x4: {field: PackStatus, unit: bits, scale: 1, decimals: 0, rating: medium}
@@ -168,18 +168,18 @@ IR:
   5005+30k x4: {field: PackMaxChgCurr, unit: A, scale: 0.1, decimals: 1, rating: medium}
   5006+30k x4: {field: PackMaxDischgCurr, unit: A, scale: 0.1, decimals: 1, rating: medium}
   5007+30k x4: {field: PackDischgCutVolt, unit: V, scale: 0.1, decimals: 1, rating: medium}
-  5008+30k x4: {field: PackVolt, unit: V, scale: 0.01, decimals: 2, rating: medium}
-  5009+30k x4: {field: PackCurrent, unit: A, scale: 0.1, decimals: 1, rating: medium}
-  5010+30k x4: {field: PackSOC_SOH, unit: "%", scale: 1, decimals: 0, rating: medium}
-  5011+30k x4: {field: PackCycles, unit: count, scale: 1, decimals: 0, rating: medium}
-  5012+30k x4: {field: PackMaxCellTemp, unit: °C, scale: 0.1, decimals: 1, rating: medium}
-  5013+30k x4: {field: PackMinCellTemp, unit: °C, scale: 0.1, decimals: 1, rating: medium}
-  5014+30k x4: {field: PackMaxCellVolt, unit: V, scale: 0.001, decimals: 3, rating: medium}
-  5015+30k x4: {field: PackMinCellVolt, unit: V, scale: 0.001, decimals: 3, rating: medium}
-  5016+30k x4: {field: PackCellTempSensors, scale: 1, decimals: 0, rating: medium}
-  5017+30k x4: {field: PackCellNumbers, scale: 1, decimals: 0, rating: medium}
-  5018+30k x4: {field: PackFirmware, scale: 1, decimals: 0, rating: medium}
-  5019+30k x4: {field: PackName, unit: ASCII, rating: medium}
+  5008+30k x4: {field: PackVolt, unit: V, scale: 0.01, decimals: 2, rating: high}
+  5009+30k x4: {field: PackCurrent, unit: A, scale: 0.1, decimals: 1, rating: high}
+  5010+30k x4: {field: PackSOC_SOH, unit: "%", scale: 1, decimals: 0, rating: high}
+  5011+30k x4: {field: PackCycles, unit: count, scale: 1, decimals: 0, rating: high}
+  5012+30k x4: {field: PackMaxCellTemp, unit: °C, scale: 0.1, decimals: 1, rating: high}
+  5013+30k x4: {field: PackMinCellTemp, unit: °C, scale: 0.1, decimals: 1, rating: high}
+  5014+30k x4: {field: PackMaxCellVolt, unit: V, scale: 0.001, decimals: 3, rating: high}
+  5015+30k x4: {field: PackMinCellVolt, unit: V, scale: 0.001, decimals: 3, rating: high}
+  5016+30k x4: {field: PackCellTempSensors, scale: 1, decimals: 0, rating: high}
+  5017+30k x4: {field: PackCellNumbers, scale: 1, decimals: 0, rating: high}
+  5018+30k x4: {field: PackFirmware, scale: 1, decimals: 0, rating: high}
+  5019+30k x4: {field: PackName, unit: ASCII, rating: high}
 not_served: {IR: "85-95, 109-112, 193-204, 210-213, 232-235, 400-519, 521-598, 600-899, 1000-1119", HR: "138-143, 145-157, 161-168, 171-175, 178, 229, 246, 253-255"}
 not_assessed: {HR: "199-200, 230-231, 233, 235-236, 238-245, 248-252"}
 HR:
@@ -354,7 +354,7 @@ HR:
   110 b15: {field: FunctionEn1_b15, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Stored, but on no screen."}
   112: {field: SetSystemType, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 1-4, screen: 0-3, site: 1-4}, screen_wider: true, values: {0: "2 x 208 master", 1: "1-phase master", 2: "slave", 3: "3-phase master"}, note: "A single unit uses 1, the manual's default. A write of 0 is refused, but 4 stores 0."}
   113: {field: SetComposedPhase, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: ignored, site: 1-3}, note: "The inverter finds its phase by itself."}
-  114: {field: ClearFunction, scale: 1, decimals: 0, rating: medium, range: {write: command}}
+  114: {field: ClearFunction, scale: 1, decimals: 0, rating: high, range: {write: command}}
   115: {field: OVFDerateStartPoint, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 5001-6699, pdf: 5000-5200}, default: 5025}
   116: {field: PtoUserStartdischg, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 1-65535, manual: 50-100}, note: "The v2.7.6 manual gives only the minimum, 50; the range is v2.4.2's. While HR 117 is still at its default, -50, a write of 0 is accepted too."}
   118: {field: VbatStartDerating, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 400-569, site: 0-1000}}

@@ -497,13 +497,16 @@ The segment LCD (`tools/seg6k.py`) shows none of the values, only the warning co
 |  | 18kPV LCD (IR 145 only) | `StatusPre` (lo byte) / `SubStatus` (hi byte) Data › Other (p16) | raw digits |
 |  | 18kPV manual v2.4.2 p.76; LCD Menu Map p.15 (IR 145 only) | `StatusPre` / `SubStatus` | previous / subsequent status, manufacturer debug data |
 | IR 149-152 AFCI_MaxArcCH1-4 | Modbus PDF p.12 | `AFCI_MaxArcCH1` … `AFCI_MaxArcCH4` | maximum arc level, no unit |
-|  | others | — | silent (no screen, manual or Monitor Center entry shows a per-channel value; the Monitor Center Overview p.20, p.29 covers only the `PV Arc` / `PV Arc Fault Clear` settings, HR 179) |
+|  | others | — | silent (no screen or manual shows a per-channel value; the Monitor Center Overview p.20, p.29 covers only the `PV Arc` / `PV Arc Fault Clear` settings, HR 179) |
 
 | field | our description vs the Monitor Center |
 |---|---|
 | IR 144 b0-3 AFCIFlag.ArcAlarmCH1-4 | — (silent; its PV Arc Fault Clear text describes HR 179 bit 2, which empties this latch) |
 
-The Monitor Center is silent on: IR 140 AFCI_CurrCH1, IR 141 AFCI_CurrCH2, IR 142 AFCI_CurrCH3, IR 143 AFCI_CurrCH4, IR 144 b4-7 AFCIFlag.SelfTestResultCH1-4, IR 145 AFCI_ArcCH1, IR 146-148 AFCI_ArcCH2-4, IR 149-152 AFCI_MaxArcCH1-4.
+The Monitor Center documents above are silent on: IR 140 AFCI_CurrCH1, IR 141 AFCI_CurrCH2, IR 142 AFCI_CurrCH3, IR 143 AFCI_CurrCH4, IR 144 b4-7 AFCIFlag.SelfTestResultCH1-4, IR 145 AFCI_ArcCH1, IR 146-148 AFCI_ArcCH2-4, IR 149-152 AFCI_MaxArcCH1-4.
+
+The site's data page has all of them, with the Modbus PDF's names (`afciCurrCh1` … in mA, a flag word, `arc` and `max arc` levels), but it shows those columns for the 18kPV's
+series only. There our trace has other things in IR 140-143, and it hides them on the XPs, where the trace fits. So nothing is raised.
 
 #### Trace evidence (12000XP)
 

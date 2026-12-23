@@ -86,32 +86,32 @@ devices but count different things, so a wrong device type gives believable numb
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| IR 42 | EloadNB_day | kWh | 0.1 | 1 | no | medium | read-only |
+| IR 42 | EloadNB_day | kWh | 0.1 | 1 | no | high | read-only |
 | IR 44 | Eups_day | kWh | 0.1 | 1 | no | high | read-only |
 | IR 46 | Eexport_day | kWh | 0.1 | 1 | no | high | read-only |
 | IR 48 | Eimport_day | kWh | 0.1 | 1 | no | high | read-only |
-| IR 50 | Egen_day | kWh | 0.1 | 1 | no | medium | read-only |
-| IR 52 | Eport1_load_day | kWh | 0.1 | 1 | no | medium | read-only |
-| IR 54 | Eport2_load_day | kWh | 0.1 | 1 | no | medium | read-only |
-| IR 56 | Eport3_load_day | kWh | 0.1 | 1 | no | medium | read-only |
-| IR 58 | Eport4_load_day | kWh | 0.1 | 1 | no | medium | read-only |
+| IR 50 | Egen_day | kWh | 0.1 | 1 | no | high | read-only |
+| IR 52 | Eport1_load_day | kWh | 0.1 | 1 | no | high | read-only |
+| IR 54 | Eport2_load_day | kWh | 0.1 | 1 | no | high | read-only |
+| IR 56 | Eport3_load_day | kWh | 0.1 | 1 | no | high | read-only |
+| IR 58 | Eport4_load_day | kWh | 0.1 | 1 | no | high | read-only |
 | IR 60 | Eport1_ac_day | kWh | 0.1 | 1 | no | high | read-only |
-| IR 62 | Eport2_ac_day | kWh | 0.1 | 1 | no | medium | read-only |
-| IR 64 | Eport3_ac_day | kWh | 0.1 | 1 | no | medium | read-only |
-| IR 66 | Eport4_ac_day | kWh | 0.1 | 1 | no | medium | read-only |
+| IR 62 | Eport2_ac_day | kWh | 0.1 | 1 | no | high | read-only |
+| IR 64 | Eport3_ac_day | kWh | 0.1 | 1 | no | high | read-only |
+| IR 66 | Eport4_ac_day | kWh | 0.1 | 1 | no | high | read-only |
 | IR 68/69 | EloadNB_all | kWh | 0.1 | 1 | no | high | read-only |
 | IR 72/73 | Eups_all | kWh | 0.1 | 1 | no | high | read-only |
 | IR 76/77 | Eexport_all | kWh | 0.1 | 1 | no | high | read-only |
 | IR 80/81 | Eimport_all | kWh | 0.1 | 1 | no | high | read-only |
-| IR 84/85 | Egen_all | kWh | 0.1 | 1 | no | medium | read-only |
-| IR 88/89 | Eport1_load_all | kWh | 0.1 | 1 | no | medium | read-only |
-| IR 92/93 | Eport2_load_all | kWh | 0.1 | 1 | no | medium | read-only |
-| IR 96/97 | Eport3_load_all | kWh | 0.1 | 1 | no | medium | read-only |
-| IR 100/101 | Eport4_load_all | kWh | 0.1 | 1 | no | medium | read-only |
+| IR 84/85 | Egen_all | kWh | 0.1 | 1 | no | high | read-only |
+| IR 88/89 | Eport1_load_all | kWh | 0.1 | 1 | no | high | read-only |
+| IR 92/93 | Eport2_load_all | kWh | 0.1 | 1 | no | high | read-only |
+| IR 96/97 | Eport3_load_all | kWh | 0.1 | 1 | no | high | read-only |
+| IR 100/101 | Eport4_load_all | kWh | 0.1 | 1 | no | high | read-only |
 | IR 104/105 | Eport1_ac_all | kWh | 0.1 | 1 | no | high | read-only |
-| IR 108/109 | Eport2_ac_all | kWh | 0.1 | 1 | no | medium | read-only |
-| IR 112/113 | Eport3_ac_all | kWh | 0.1 | 1 | no | medium | read-only |
-| IR 116/117 | Eport4_ac_all | kWh | 0.1 | 1 | no | medium | read-only |
+| IR 108/109 | Eport2_ac_all | kWh | 0.1 | 1 | no | high | read-only |
+| IR 112/113 | Eport3_ac_all | kWh | 0.1 | 1 | no | high | read-only |
+| IR 116/117 | Eport4_ac_all | kWh | 0.1 | 1 | no | high | read-only |
 
 <!-- End of the generated part. -->
 
@@ -126,11 +126,11 @@ devices but count different things, so a wrong device type gives believable numb
 | field | basis |
 |---|---|
 | IR 44, 46, 48, 60, 68/69, 72/73, 76/77, 80/81, 104/105 | **high:** firmware trace and black-box runs on both images, and on a real IAAB-1600 each matched the site's value for the same counter ([below](#live-readings); [live-report rule](../provenance.md#live-reports-from-other-owners-units-owner-decision-2026-12)) |
-| the rest | **medium** on firmware trace and black-box runs that agree on both images. They read 0 on that unit, or the site has no field for them (the generator). The GridBOSS manual doesn't describe energy counters, there is no screen to trace, and no vendor Modbus document. The [Monitor Center Overview](../provenance.md#monitor-center-documents-owner-decision-2026-12) has grid import, export and backup energy (p.13), but it doesn't say whether the site takes them from the GridBOSS or from the inverters, so nothing is raised |
+| the rest | **high** (Monitor Center scripts: the Energy page's list for the GridBOSS has `E_nonBackup(kWh)`, `E_gen(kWh)`, `E_smartLoad1(kWh)`-`4` and `E_ACcouple1(kWh)`-`4`, and the data page has the lifetime ones, such as `eGenAll`; firmware trace and black-box runs that agree on both images) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)). The lifetime fields have no unit there, but one count adds to today's and to the lifetime register alike. These read 0 on the live unit |
 | which port | proven: each counter adds up the power behind the matching IR 26-41 register, whose port is [identified there](gridboss-voltages-powers.md#why-these-ratings-ir-26-41) |
 | 0.1 kWh | proven: one count is 7 200 000 steps of 0.1 W, taken twice a second, which is 360 kJ. The half second is confirmed by the clock, which the same task moves on by one second every two passes |
 | import and export | the site calls IR 46 and 76/77 energy to the grid, and IR 48 and 80/81 energy from it |
-| IR 50, IR 84/85 | the community map calls these unknown. The trace is the only source for the numbers; EG4's data page has generator energy, by name |
+| IR 50, IR 84/85 | the community map calls these unknown. The trace is the only source for the numbers; EG4's data page and Energy page have generator energy, by name |
 
 ## Evidence
 
@@ -144,6 +144,7 @@ devices but count different things, so a wrong device type gives believable numb
 | IR 68-117 | community map | lifetime versions | same, 32-bit, 0.1 kWh, labelled L1 |
 | IR 50, IR 84/85 | community map | — | unknown |
 | IR 42-117 | EG4's GridBOSS data page | `eLoadTodayL1`, `eGenTodayL1`, `eGenTotalL1` … | every quantity in our map, generator energy included. L1 names only, headed without a leg ("eNBU Day"). No register numbers |
+| IR 42-66 | EG4's Energy page, its list for the GridBOSS | `E_nonBackup(kWh)`, `E_backup(kWh)`, `E_toGrid(kWh)`, `E_toUser(kWh)`, `E_gen(kWh)`, `E_smartLoad1(kWh)` …, `E_ACcouple1(kWh)` … | the same quantities, in kWh |
 
 ### How a count is made
 
@@ -215,3 +216,4 @@ Lifetime totals were kept in every case.
 
 - [docs/62](../../../62-gridboss-iaab.md) first gave these the community map's names and left open whether they held L1 or both legs.
 - 2026-12: nine counters went from medium to high on another owner's live readings, which also confirmed that L2 reads 0.
+- 2026-12: the other seventeen counters went from medium to high on EG4's data page and Energy page. This file said that the site has no field for generator energy; it has.

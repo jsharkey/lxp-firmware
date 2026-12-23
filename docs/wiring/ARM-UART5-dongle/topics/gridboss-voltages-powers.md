@@ -113,24 +113,24 @@ easiest to mix up: on an inverter they are export and import, here they are the 
 | IR 5 | Vgrid_L2 | V | 0.1 | 1 | no | high | read-only |
 | IR 6 | Vups_L1 | V | 0.1 | 1 | no | high | read-only |
 | IR 7 | Vups_L2 | V | 0.1 | 1 | no | high | read-only |
-| IR 8 | Vgen_L1 | V | 0.1 | 1 | no | medium | read-only |
-| IR 9 | Vgen_L2 | V | 0.1 | 1 | no | medium | read-only |
-| IR 10 | Igrid_L1 | A | 0.1 | 1 | no | medium | read-only |
-| IR 11 | Igrid_L2 | A | 0.1 | 1 | no | medium | read-only |
-| IR 12 | Iload_L1 | A | 0.1 | 1 | no | medium | read-only |
-| IR 13 | Iload_L2 | A | 0.1 | 1 | no | medium | read-only |
-| IR 14 | Igen_L1 | A | 0.1 | 1 | no | medium | read-only |
-| IR 15 | Igen_L2 | A | 0.1 | 1 | no | medium | read-only |
+| IR 8 | Vgen_L1 | V | 0.1 | 1 | no | high | read-only |
+| IR 9 | Vgen_L2 | V | 0.1 | 1 | no | high | read-only |
+| IR 10 | Igrid_L1 | A | 0.1 | 1 | no | high | read-only |
+| IR 11 | Igrid_L2 | A | 0.1 | 1 | no | high | read-only |
+| IR 12 | Iload_L1 | A | 0.1 | 1 | no | high | read-only |
+| IR 13 | Iload_L2 | A | 0.1 | 1 | no | high | read-only |
+| IR 14 | Igen_L1 | A | 0.1 | 1 | no | high | read-only |
+| IR 15 | Igen_L2 | A | 0.1 | 1 | no | high | read-only |
 | IR 16 | Iups_L1 | A | 0.1 | 1 | no | high | read-only |
 | IR 17 | Iups_L2 | A | 0.1 | 1 | no | high | read-only |
 | IR 18 | Iport1_L1 | A | 0.1 | 1 | no | high | read-only |
 | IR 19 | Iport1_L2 | A | 0.1 | 1 | no | high | read-only |
-| IR 20 | Iport2_L1 | A | 0.1 | 1 | no | medium | read-only |
-| IR 21 | Iport2_L2 | A | 0.1 | 1 | no | medium | read-only |
-| IR 22 | Iport3_L1 | A | 0.1 | 1 | no | medium | read-only |
-| IR 23 | Iport3_L2 | A | 0.1 | 1 | no | medium | read-only |
-| IR 24 | Iport4_L1 | A | 0.1 | 1 | no | medium | read-only |
-| IR 25 | Iport4_L2 | A | 0.1 | 1 | no | medium | read-only |
+| IR 20 | Iport2_L1 | A | 0.1 | 1 | no | high | read-only |
+| IR 21 | Iport2_L2 | A | 0.1 | 1 | no | high | read-only |
+| IR 22 | Iport3_L1 | A | 0.1 | 1 | no | high | read-only |
+| IR 23 | Iport3_L2 | A | 0.1 | 1 | no | high | read-only |
+| IR 24 | Iport4_L1 | A | 0.1 | 1 | no | high | read-only |
+| IR 25 | Iport4_L2 | A | 0.1 | 1 | no | high | read-only |
 | IR 26 | Pgrid_L1 | W | 1 (signed) | 0 | no | high | read-only |
 | IR 27 | Pgrid_L2 | W | 1 (signed) | 0 | no | high | read-only |
 | IR 28 | Pload_L1 | W | 1 (signed) | 0 | no | high | read-only |
@@ -139,14 +139,14 @@ easiest to mix up: on an inverter they are export and import, here they are the 
 | IR 31 | Pgen_L2 | W | 1 (signed) | 0 | no | high | read-only |
 | IR 32 | Pups_L1 | W | 1 (signed) | 0 | no | high | read-only |
 | IR 33 | Pups_L2 | W | 1 (signed) | 0 | no | high | read-only |
-| IR 34 | Pport1_L1 | W | 1 (signed) | 0 | no | medium | read-only |
-| IR 35 | Pport1_L2 | W | 1 (signed) | 0 | no | medium | read-only |
-| IR 36 | Pport2_L1 | W | 1 (signed) | 0 | no | medium | read-only |
-| IR 37 | Pport2_L2 | W | 1 (signed) | 0 | no | medium | read-only |
-| IR 38 | Pport3_L1 | W | 1 (signed) | 0 | no | medium | read-only |
-| IR 39 | Pport3_L2 | W | 1 (signed) | 0 | no | medium | read-only |
-| IR 40 | Pport4_L1 | W | 1 (signed) | 0 | no | medium | read-only |
-| IR 41 | Pport4_L2 | W | 1 (signed) | 0 | no | medium | read-only |
+| IR 34 | Pport1_L1 | W | 1 (signed) | 0 | no | high | read-only |
+| IR 35 | Pport1_L2 | W | 1 (signed) | 0 | no | high | read-only |
+| IR 36 | Pport2_L1 | W | 1 (signed) | 0 | no | high | read-only |
+| IR 37 | Pport2_L2 | W | 1 (signed) | 0 | no | high | read-only |
+| IR 38 | Pport3_L1 | W | 1 (signed) | 0 | no | high | read-only |
+| IR 39 | Pport3_L2 | W | 1 (signed) | 0 | no | high | read-only |
+| IR 40 | Pport4_L1 | W | 1 (signed) | 0 | no | high | read-only |
+| IR 41 | Pport4_L2 | W | 1 (signed) | 0 | no | high | read-only |
 
 <!-- End of the generated part. -->
 
@@ -166,7 +166,8 @@ easiest to mix up: on an inverter they are export and import, here they are the 
 |---|---|
 | IR 1, IR 2, IR 3 | **high:** the Monitor Center page in manual v2.0.8 p.60 shows the grid, generator and backup-load voltage ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)) |
 | IR 4-7, IR 16-19 | **high:** firmware trace, and on a real IAAB-1600 each followed the site's value for the same field ([below](#live-readings); [live-report rule](../provenance.md#live-reports-from-other-owners-units-owner-decision-2026-12)) |
-| IR 8-15, IR 20-25 | **medium:** firmware trace, and the manual's over-current limits for the currents. The live readings don't settle these ([why](#live-readings)) |
+| IR 8-9 | **high** (Monitor Center GridBOSS data page `vGenL1`, `vGenL2`; firmware trace). **V:** the page in manual v2.0.8 p.60 gives the generator's voltage in Vac ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)). The [live readings](#live-readings) don't settle these |
+| IR 10-15, IR 20-25 | **high** (Monitor Center GridBOSS data page: grid, generator, NBU and smart port 2-4 current per leg; firmware trace). **A:** the manual's over-current limits come out at the traced 0.1 A ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)) |
 | which port (currents) | proven against the manual: the over-current check reads the eight pairs and raises its fault bits in the order of the manual's E004-E011 (below) |
 | which source (voltages) | proven by the power products: each voltage is multiplied by a current already identified |
 | 0.1 A | proven: the over-current limits come out at the manual's figures (one exception, below) |
@@ -184,7 +185,7 @@ easiest to mix up: on an inverter they are export and import, here they are the 
 | field | basis |
 |---|---|
 | IR 26-33 | **high:** the Monitor Center page in manual v2.0.8 p.60 shows the watts of the grid, the generator, the backup load by leg and the non-backup load ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)). For all but the backup load the page shows both legs together |
-| IR 34-41 | **medium:** the page has smart-port information by port, but its figure shows only unused ports, so no power reading is documented |
+| IR 34-41 | **high** (Monitor Center GridBOSS data page `pSP1L1` … `pSP4L2`; firmware trace). **W:** the page in manual v2.0.8 p.60 gives the other ports' power in W, and all sixteen words come from one loop with one scale ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)) |
 | which port | proven: each power is the product of a current identified by its over-current fault ([gridboss-voltages-powers](#which-current-is-which)) and its own voltage |
 | 1 W | firmware trace: 0.1 V × 0.1 A × 0.1 is 0.1 W, and the serializer divides by 10 |
 | grid sign | **positive is import.** The energy routine (`0x08032214`), run with 3600 W and then -3600 W per leg, counts only in IR 48 and then only in IR 46. And on a real IAAB-1600 the site showed IR 46 as energy to the grid and IR 48 as energy from it ([live readings](gridboss-energy.md#live-readings); [live-report rule](../provenance.md#live-reports-from-other-owners-units-owner-decision-2026-12)). The relay logic agrees: with the grid relay open the firmware keeps positive values only |
@@ -204,11 +205,13 @@ easiest to mix up: on an inverter they are export and import, here they are the 
 | IR 10-25 | manual §10.2 (PDF pp.62-63) | `E004` … `E011` | an over-current fault for each of the eight ports, with its limit |
 | IR 1-9 | community map (`pylxpweb` 0.9.40) | `gridRmsVolt`, `upsRmsVolt`, `genRmsVolt`, `gridL1RmsVolt` … `genL2RmsVolt` | same order, 0.1 V |
 | IR 10-25 | community map | `gridL1RmsCurr`, `loadL1RmsCurr`, `genL1RmsCurr`, `upsL1RmsCurr` …, then the smart ports | same order, 0.1 A |
+| IR 4-25 | EG4's GridBOSS data page | `gridL1Curr`, `genL1Curr`, `NBU L1Curr`, `SP2L1Curr`, `vGenL1` … | every voltage and current in our map, per leg. No units and no register numbers |
 
 #### Monitor Center
 
 - **Manual v2.0.8 §10 (p.60)** describes the main page and pictures it: `Grid` with W, Vac and Hz; `Generator` with W, Vac and Hz; `Backup Load` with W for each leg, V and Hz. IR 1, 2 and 3 went from medium to high.
 - The figure's voltages (about 240 V) are L1-L2.
+- **The [data page](../../../65-monitor-center-working-mode.md#the-gridbosss-stored-data-page)** names the generator voltages and every current. IR 8-15 and 20-25 went from medium to high.
 
 #### Live readings
 
@@ -220,9 +223,9 @@ easiest to mix up: on an inverter they are export and import, here they are the 
 | 6, 7 | backup L1, L2 voltage | 121.6-122.6 V | 8, 7 | 16 of 16, unique | high |
 | 16, 17 | backup L1, L2 current | 11.2-27.6 A | 12, 13 | 16 and 15 of 16, unique | high |
 | 18, 19 | smart port 1 L1, L2 current | 1.3-2.6 A | 2, 2 | 16 of 16, unique | high |
-| 8, 9, 12-15 | generator voltage and current, load current | 0.6-1.8, idle inputs | 1 or 2 | 16 of 16, but others fit too | no change |
-| 10, 11 | grid current | 9-12 A locally | — | the site always shows 0 | no change |
-| 20-25 | smart ports 2-4 current | — | — | not read locally | no change |
+| 8, 9, 12-15 | generator voltage and current, load current | 0.6-1.8, idle inputs | 1 or 2 | 16 of 16, but others fit too | no change from this |
+| 10, 11 | grid current | 9-12 A locally | — | the site always shows 0 | no change from this |
+| 20-25 | smart ports 2-4 current | — | — | not read locally | no change from this |
 
 - ⚠️ **The site's grid current is always 0**, while the register follows the leg power. Don't check IR 10 and 11 against the site.
 - **IR 1 and 2** matched too, with 10 and 8 different values. They were high already.
@@ -274,10 +277,12 @@ This also settles the smart-port numbering for the measurements: the firmware's 
 | IR 30-31, IR 34-41 | same page | `Generator`, `Smart Ports` | generator information; smart-port information by port, 1-4 left to right |
 | IR 28-29 | manual (PDF p.27) | `NON-BACKUP LOADS PORT` | passes grid power straight through, with no relay |
 | IR 26-41 | community map (`pylxpweb` 0.9.40) | `gridL1ActivePower`, `loadL1ActivePower` … | same order, W, signed; grid positive is import |
+| IR 26-41 | EG4's GridBOSS data page | `pSP1L1` … `pSP4L2` and the like | power of every port, per leg. No units |
 
 #### Monitor Center (IR 26-41)
 
 - **Manual v2.0.8 §10 (p.60)**: `Grid` W, `Generator` W, `Backup Load` as `EPS L1N` and `EPS L2N` W, `Non-backup Load` W. IR 26-33 went from medium to high.
+- **The [data page](../../../65-monitor-center-working-mode.md#the-gridbosss-stored-data-page)** names the power of each smart port. IR 34-41 went from medium to high.
 
 #### How each power is made
 
@@ -340,9 +345,11 @@ One relay output at a time showed which pin gates what. All are on GPIOE: grid 1
 - [docs/62](../../../62-gridboss-iaab.md) first gave these the community map's names, untraced.
 - 2026-12: IR 1-3 went from medium to high; medium was first called the ceiling.
 - 2026-12: IR 4-7 and 16-19 went from medium to high on another owner's live readings.
+- 2026-12: IR 8-15 and 20-25 went from medium to high on EG4's GridBOSS data page.
 
 ### IR 26-41 — powers
 
 - [docs/62](../../../62-gridboss-iaab.md) first gave these the community map's names, untraced.
 - 2026-12: IR 26-33 went from medium to high; medium was first called the ceiling.
 - 2026-12: the grid sign, first called inferred, is settled by the site's labels for the two energy counters it feeds.
+- 2026-12: IR 34-41 went from medium to high on the same page.

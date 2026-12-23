@@ -151,16 +151,16 @@ answer zeros there.
 | IR 5006+30k | PP_S1_W2 | A | 0.1 | 1 | no | medium | no |
 | IR 5007+30k | PP_S1_W3 | V | 0.1 | 1 | no | medium | no |
 | IR 5008+30k | PP_S2_W0 | V | 0.01 | 2 | no | high | no |
-| IR 5009+30k | PP_S2_W1 | A | 0.1 (signed) | 1 | no | medium | no |
+| IR 5009+30k | PP_S2_W1 | A | 0.1 (signed) | 1 | no | high | no |
 | IR 5010+30k | PP_S2_W2 | % | 1 | 0 | no | high | no |
 | IR 5011+30k | PP_S2_W3 | count | 1 | 0 | no | high | no |
 | IR 5012+30k | PP_S3_W0 | °C | 0.1 | 1 | no | high | no |
 | IR 5013+30k | PP_S3_W1 | °C | 0.1 | 1 | no | high | no |
 | IR 5014+30k | PP_S3_W2 | V | 0.001 | 3 | no | high | no |
 | IR 5015+30k | PP_S3_W3 | V | 0.001 | 3 | no | high | no |
-| IR 5016+30k | PP_S4_W0 | — | 1 | 0 | no | medium | no |
-| IR 5017+30k | PP_S4_W1 | — | 1 | 0 | no | medium | no |
-| IR 5018+30k | PP_S4_W2 | — | 1 | 0 | no | medium | no |
+| IR 5016+30k | PP_S4_W0 | — | 1 | 0 | no | high | no |
+| IR 5017+30k | PP_S4_W1 | — | 1 | 0 | no | high | no |
+| IR 5018+30k | PP_S4_W2 | — | 1 | 0 | no | high | no |
 | IR 5019-5026+30k | PP_S5/S6 | ASCII | — | — | no | high | no |
 
 <!-- End of the generated part. -->
@@ -268,12 +268,12 @@ Addressing has no document either, but the static read, harness and live capture
 | IR 5005, 5006 | — | **medium:** battery firmware + live 200 / 200 and 2000 / 2000; IR 81 = 400 and IR 82 = 4000 are the sums |
 | IR 5007 | — | **medium:** battery firmware sends 450 for a 16-cell pack; live 450 / 450. IR 84 = 0 there |
 | IR 5008 | "Total Voltage" | **high:** live 5430 / 5429 against IR 4 = 542 (0.1 V), so 0.01 V |
-| IR 5009 | "Current" | **medium:** the Monitor Center names it and the battery firmware gives 0.1 A, signed; live 0 / 0 at idle, so neither scale nor sign is exercised |
+| IR 5009 | "Current" | **high** (Monitor Center Overview p.9 "Current", and the `Battery` panel of the site's live-data page gives it in A; the battery firmware gives 0.1 A, signed). Live 0 / 0 at idle, so neither scale nor sign has been seen on a real unit |
 | IR 5010 | "SOC" and "SOH" | **high:** live `0x6464` = 100 % / 100 %, as IR 5 |
 | IR 5011 | "Cycle Count" | **high:** live 9 / 8; IR 106 = 9 is the larger |
 | IR 5012, 5013 | "Max. Temp", "Min. Temp" (worded as the cell number) | **high:** live 80 & 70 / 60 & 60; IR 103 = 80 is the max and IR 104 = 60 the min (0.1 °C, very high on the aggregate). Sign not exercised |
 | IR 5014, 5015 | "Max. Volt", "Min. Volt" (worded as the cell number) | **high:** live 3402-3403 & 3376-3377 / 3399-3400 & 3379-3380; IR 101 / 102 track the max / min |
-| IR 5016-5018 | — | **medium:** battery firmware + live: 5016 = `0x0103` / `0x0202` / 0, 5017 = `0x0101`, 5018 = `0x0203`, all possible sensor, cell and version numbers |
+| IR 5016-5018 | — | **high** (Monitor Center `Battery` panel of the site's live-data page: `Min/Max Temp / Cell n`, `Min/Max Volt / Cell n` and the pack's firmware version; battery firmware + live: 5016 = `0x0103` / `0x0202` / 0, 5017 = `0x0101`, 5018 = `0x0203`, all possible sensor, cell and version numbers) |
 | IR 5019-5026 | "Battery ID", the name of the battery | **high** for the ASCII name: live byte pairs, low byte first, spell it, last character in 5025 (`'1'`/`'2'`). IR 5026's high byte is the pack number: written by the parser (emulated), and 0 / 1 on the live packs |
 
 ## 18kPV
@@ -290,18 +290,18 @@ Addressing has no document either, but the static read, harness and live capture
 | IR 5005+30k | PP_S1_W1 | A | 0.1 | 1 | no | medium | no |
 | IR 5006+30k | PP_S1_W2 | A | 0.1 | 1 | no | medium | no |
 | IR 5007+30k | PP_S1_W3 | V | 0.1 | 1 | no | medium | no |
-| IR 5008+30k | PP_S2_W0 | V | 0.01 | 2 | no | medium | no |
-| IR 5009+30k | PP_S2_W1 | A | 0.1 (signed) | 1 | no | medium | no |
-| IR 5010+30k | PP_S2_W2 | % | 1 | 0 | no | medium | no |
-| IR 5011+30k | PP_S2_W3 | count | 1 | 0 | no | medium | no |
-| IR 5012+30k | PP_S3_W0 | °C | 0.1 | 1 | no | medium | no |
-| IR 5013+30k | PP_S3_W1 | °C | 0.1 | 1 | no | medium | no |
-| IR 5014+30k | PP_S3_W2 | V | 0.001 | 3 | no | medium | no |
-| IR 5015+30k | PP_S3_W3 | V | 0.001 | 3 | no | medium | no |
-| IR 5016+30k | PP_S4_W0 | — | 1 | 0 | no | medium | no |
-| IR 5017+30k | PP_S4_W1 | — | 1 | 0 | no | medium | no |
-| IR 5018+30k | PP_S4_W2 | — | 1 | 0 | no | medium | no |
-| IR 5019-5026+30k | PP_S5/S6 | ASCII | — | — | no | medium | no |
+| IR 5008+30k | PP_S2_W0 | V | 0.01 | 2 | no | high | no |
+| IR 5009+30k | PP_S2_W1 | A | 0.1 (signed) | 1 | no | high | no |
+| IR 5010+30k | PP_S2_W2 | % | 1 | 0 | no | high | no |
+| IR 5011+30k | PP_S2_W3 | count | 1 | 0 | no | high | no |
+| IR 5012+30k | PP_S3_W0 | °C | 0.1 | 1 | no | high | no |
+| IR 5013+30k | PP_S3_W1 | °C | 0.1 | 1 | no | high | no |
+| IR 5014+30k | PP_S3_W2 | V | 0.001 | 3 | no | high | no |
+| IR 5015+30k | PP_S3_W3 | V | 0.001 | 3 | no | high | no |
+| IR 5016+30k | PP_S4_W0 | — | 1 | 0 | no | high | no |
+| IR 5017+30k | PP_S4_W1 | — | 1 | 0 | no | high | no |
+| IR 5018+30k | PP_S4_W2 | — | 1 | 0 | no | high | no |
+| IR 5019-5026+30k | PP_S5/S6 | ASCII | — | — | no | high | no |
 
 <!-- End of the generated part. -->
 
@@ -332,10 +332,12 @@ The words come in the 12000XP's order: pack voltage at slot +8, SOC/SOH bytes at
 
 ### Why these ratings (18kPV)
 
-- **medium** (IR 5002-5026): the [battery firmware](#what-the-battery-sends) gives the meaning and unit, and its frames read back unchanged through
+- **high** (IR 5008-5026): Monitor Center Overview p.9 and the battery panel of the site's live-data page show each of these per pack
+  ([labels](#labels-by-source)), on top of the evidence below.
+- **medium** (IR 5002-5007): the [battery firmware](#what-the-battery-sends) gives the meaning and unit, and its frames read back unchanged through
   the 18kPV's own parser and Modbus handler (✅ emulated) ([rule](../provenance.md#battery-firmware-owner-decision-2026-12)).
 - **low** (IR 5000-5001): the bit meanings are inferred from the common battery protocol.
-- **Not higher:** no LCD page shows the per-pack data (no shadow filler reads the table), and the 18kPV manual and the Modbus PDF don't cover it.
+- **Not very high:** no LCD page shows the per-pack data (no shadow filler reads the table), and the 18kPV manual and the Modbus PDF don't cover it.
 
 <a id="6000xp-serving-ccaa-xx12xx"></a>
 
@@ -353,18 +355,18 @@ The words come in the 12000XP's order: pack voltage at slot +8, SOC/SOH bytes at
 | IR 5005+30k | PP_S1_W1 | A | 0.1 | 1 | no | medium | no |
 | IR 5006+30k | PP_S1_W2 | A | 0.1 | 1 | no | medium | no |
 | IR 5007+30k | PP_S1_W3 | V | 0.1 | 1 | no | medium | no |
-| IR 5008+30k | PP_S2_W0 | V | 0.01 | 2 | no | medium | no |
-| IR 5009+30k | PP_S2_W1 | A | 0.1 (signed) | 1 | no | medium | no |
-| IR 5010+30k | PP_S2_W2 | % | 1 | 0 | no | medium | no |
-| IR 5011+30k | PP_S2_W3 | count | 1 | 0 | no | medium | no |
-| IR 5012+30k | PP_S3_W0 | °C | 0.1 | 1 | no | medium | no |
-| IR 5013+30k | PP_S3_W1 | °C | 0.1 | 1 | no | medium | no |
-| IR 5014+30k | PP_S3_W2 | V | 0.001 | 3 | no | medium | no |
-| IR 5015+30k | PP_S3_W3 | V | 0.001 | 3 | no | medium | no |
-| IR 5016+30k | PP_S4_W0 | — | 1 | 0 | no | medium | no |
-| IR 5017+30k | PP_S4_W1 | — | 1 | 0 | no | medium | no |
-| IR 5018+30k | PP_S4_W2 | — | 1 | 0 | no | medium | no |
-| IR 5019-5026+30k | PP_S5/S6 | ASCII | — | — | no | medium | no |
+| IR 5008+30k | PP_S2_W0 | V | 0.01 | 2 | no | high | no |
+| IR 5009+30k | PP_S2_W1 | A | 0.1 (signed) | 1 | no | high | no |
+| IR 5010+30k | PP_S2_W2 | % | 1 | 0 | no | high | no |
+| IR 5011+30k | PP_S2_W3 | count | 1 | 0 | no | high | no |
+| IR 5012+30k | PP_S3_W0 | °C | 0.1 | 1 | no | high | no |
+| IR 5013+30k | PP_S3_W1 | °C | 0.1 | 1 | no | high | no |
+| IR 5014+30k | PP_S3_W2 | V | 0.001 | 3 | no | high | no |
+| IR 5015+30k | PP_S3_W3 | V | 0.001 | 3 | no | high | no |
+| IR 5016+30k | PP_S4_W0 | — | 1 | 0 | no | high | no |
+| IR 5017+30k | PP_S4_W1 | — | 1 | 0 | no | high | no |
+| IR 5018+30k | PP_S4_W2 | — | 1 | 0 | no | high | no |
+| IR 5019-5026+30k | PP_S5/S6 | ASCII | — | — | no | high | no |
 
 <!-- End of the generated part. -->
 
@@ -375,10 +377,12 @@ IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-tab
 
 ### Why these ratings (6000XP)
 
-- **medium** (IR 5002-5026): the [battery firmware](#what-the-battery-sends) gives the meaning and unit, and its frames read back unchanged through
+- **high** (IR 5008-5026): Monitor Center Overview p.9 and the battery panel of the site's live-data page show each of these per pack
+  ([labels](#labels-by-source)), on top of the evidence below.
+- **medium** (IR 5002-5007): the [battery firmware](#what-the-battery-sends) gives the meaning and unit, and its frames read back unchanged through
   the 6000XP's own parser and Modbus handler (✅ emulated) ([rule](../provenance.md#battery-firmware-owner-decision-2026-12)).
 - **low** (IR 5000-5001): the bit meanings are inferred from the common battery protocol.
-- **Not higher:** the 6000XP manual is silent, and no row is shown on the emulated segment LCD (`tools/seg6k.py`).
+- **Not very high:** the 6000XP manual is silent, and no row is shown on the emulated segment LCD (`tools/seg6k.py`).
 
 ## XR 60
 
@@ -456,21 +460,27 @@ IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-tab
 | IR 5014 PP_S3_W2 | Monitor Center Overview p.9 | `Max. Volt` | worded as the number of the highest-voltage cell |
 | IR 5015 PP_S3_W3 | Monitor Center Overview p.9 | `Min. Volt` | worded as the number of the lowest-voltage cell |
 | IR 5019-5026 PP_S5/S6 | Monitor Center Overview p.9 | `Battery ID` | the battery's name |
-| IR 5000-5007, 5016-5018 | all | — | silent (no document or screen names them) |
+| IR 5009 PP_S2_W1 | Monitor Center live-data page, battery panel | `Current` | the pack's current, in A |
+| IR 5016 PP_S4_W0 | same panel | `Min/Max Temp / Cell n` | the sensor number after each of the pack's two temperatures |
+| IR 5017 PP_S4_W1 | same panel | `Min/Max Volt / Cell n` | the cell number after each of the pack's two voltages |
+| IR 5018 PP_S4_W2 | same panel | firmware version | such as 2.04, a number either side of the dot |
+| IR 5000-5007 | all | — | silent (no document or screen names them; the panel's `Full Cap` is for the whole bank) |
 
 | field | our description vs the Monitor Center |
 |---|---|
 | IR 5008 PP_S2_W0 | adds: the 0.01 V scale |
-| IR 5009 PP_S2_W1 | adds: signed field; its scale isn't traced |
+| IR 5009 PP_S2_W1 | adds: signed field, 0.1 A from the battery firmware |
 | IR 5010 PP_S2_W2 | adds: the byte packing |
 | IR 5011 PP_S2_W3 | agrees (meaning); its full-cycle definition isn't traced |
 | IR 5012 PP_S3_W0 | corrects: it holds the temperature, not a cell number |
 | IR 5013 PP_S3_W1 | corrects: it holds the temperature, not a cell number |
 | IR 5014 PP_S3_W2 | corrects: it holds the voltage, not a cell number |
 | IR 5015 PP_S3_W3 | corrects: it holds the voltage, not a cell number |
+| IR 5016, 5017 | corrects the Overview: its "cell number" wording belongs to these two registers |
+| IR 5018 PP_S4_W2 | agrees |
 | IR 5019-5026 PP_S5/S6 | adds: the encoding |
 
-The Monitor Center is silent on: IR 5000-5001 PP_S0_W0/W1, IR 5002 PP_S0_W2, IR 5003 PP_S0_W3, IR 5004 PP_S1_W0, IR 5005 PP_S1_W1, IR 5006 PP_S1_W2, IR 5007 PP_S1_W3, IR 5016 PP_S4_W0, IR 5017 PP_S4_W1, IR 5018 PP_S4_W2.
+The Monitor Center is silent on: IR 5000-5001 PP_S0_W0/W1, IR 5002 PP_S0_W2, IR 5003 PP_S0_W3, IR 5004 PP_S1_W0, IR 5005 PP_S1_W1, IR 5006 PP_S1_W2, IR 5007 PP_S1_W3.
 
 ### Trace evidence (12000XP)
 
@@ -518,3 +528,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - Field 3 (IR 5003) was "charge-current limit, prob.", field 5 (IR 5005) "discharge-current limit, prob." and field 6 (IR 5006) an unnamed limit. Their values match IR 97, IR 81 and IR 82 instead.
 - Field 26 (IR 5026) was described as "u8, hi 0", then as a string tail that isn't always 0. Its high byte is the pack number.
 - "Up to 32 packs page through" was wrong for the 12000XP and 6000XP, which show 28.
+- 2026-12, [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12): IR 5008-5026 on the 18kPV and 6000XP, and IR 5009 and 5016-5018 on the 12000XP, went from medium to high.

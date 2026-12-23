@@ -304,7 +304,7 @@ Both links of the chain match the 6000XP, whose LCD shows the two words as `Gen1
 |---|---|---|---|---|---|---|---|
 | IR 121 | GenVolt | V | 0.1 | 1 | yes | very high | no |
 | IR 122 | GenFreq | Hz | 0.01 | 2 | yes | very high | no |
-| IR 123 | GenPower | W | 1 | 0 | no | high (user override) | yes (grid-block W, VP `503A`, while the AC input is a generator; `Pgen` W, VP `5056`, while AC couple is enabled) |
+| IR 123 | GenPower | W | 1 | 0 | no | high | yes (grid-block W, VP `503A`, while the AC input is a generator; `Pgen` W, VP `5056`, while AC couple is enabled) |
 | IR 124 | Egen_day | kWh | 0.1 | 1 | no | high | no |
 | IR 125/126 | Egen_all | kWh | 0.1 | 1 | no | high | no |
 | IR 195 | GenVoltL1N | — | — | — | no | n/a (not served) | no |
@@ -352,7 +352,7 @@ Both links of the chain match the 6000XP, whose LCD shows the two words as `Gen1
 |---|---|
 | IR 121 | **very high.** **Name:** LCD `Vgen` + 18kPV manual v2.4.2 p.76 (Data › Grid figure, row 3, same label and place; also v2.1 p.81, v1.3.0 p.57) + Modbus PDF. **Unit:** LCD 0.1 V + [18kPV LCD Menu Map](../provenance.md#the-18kpv-lcd-menu-map) p.14 glossary (`Vgen` in Vrms) + Modbus PDF |
 | IR 122 | **very high.** **Name:** LCD `Fgen` + the same v2.4.2 figure (`Fgen`) + Modbus PDF. **Unit:** LCD 0.01 Hz + LCD Menu Map p.14 (`Fgen` in Hz) + Modbus PDF |
-| IR 123 | **high by user override** (owner decision, 2026-12), to publish it. **Evidence alone: medium. Name:** LCD `Pgen` + Modbus PDF; the 18kPV manual has no generator reading in its home figure (p.30) or home text (p.47; v2.4.2 and v2.1 say the same). **Unit:** 1 W, from the LCD alone. VP `503A` carries IR 123's value on generator input, and the [panel photo](../provenance.md#18kpv-panel-photo) shows that field as whole `W`. The AC-couple block shows the same number as whole `W` on the [second panel photo](../provenance.md#18kpv-ac-couple-screenshot) |
+| IR 123 | **high** (Monitor Center data page `GenPower(r)(W)`, shown for this model, and Overview p.12 `GenPower(W)`; LCD `Pgen` + Modbus PDF) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)). The 18kPV manual has no generator reading in its home figure (p.30) or home text (p.47; v2.4.2 and v2.1 say the same). **Unit:** 1 W, on the LCD and on the site. VP `503A` carries IR 123's value on generator input, and the [panel photo](../provenance.md#18kpv-panel-photo) shows that field as whole `W`. The AC-couple block shows the same number as whole `W` on the [second panel photo](../provenance.md#18kpv-ac-couple-screenshot) |
 | IR 124 | **high:** Monitor Center Overview p.10 (Energy Overview, `AC couple/Generator`, Month view = per day) + firmware trace, emulated (the day word of the Pgen integrator, 0.1 kWh steps) + Modbus PDF. No LCD build shows it; 18kPV manual silent |
 | IR 125, 126 | **high:** Monitor Center Overview p.10 (the same item, Total) + firmware trace (the lifetime word of the same integrator) + Modbus PDF. Not displayed; 18kPV manual silent |
 
@@ -795,6 +795,7 @@ exception 3, illegal value):
 |  | 18kPV LCD | `Pgen` Data › Grid (p14); home grid-block W (generator input); home `Pgen` W (AC couple on) | whole W on the home page |
 |  | 12000XP manual p.44 | area 6 generator input power | that figure is IR 27's word, not IR 123 |
 |  | Monitor Center Overview p.12 (Data › Chart, Gen Side); p.10 (Input & Output Power) | `GenPower(W)`; `AC Couple/Generator` | power drawn from the generator; a power curve for AC couple / generator |
+|  | Monitor Center data page | `GenPower(r)(W)` | shown for the 18kPV series |
 | IR 124 Egen_day | Modbus PDF p.11 | `Egen_day` | generator energy today, 0.1 kWh |
 |  | Monitor Center Overview p.10 (Energy Overview, Month view) | `AC couple/Generator` | per-day AC-couple/generator energy |
 | IR 125-126 Egen_all L/H | Modbus PDF p.11 | `Egen_all L` / `Egen_all H` | lifetime generator energy, low / high word, 0.1 kWh |
@@ -1355,6 +1356,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - **Corrected:** IR 123-125 on the 12000XP were described as ARM-computed generator power and energy, with IR 125 a persisted accumulator read
   back from config flash and IR 126 only doubling as a status word. The getter disassembly showed a seconds counter and status words.
 - **Corrected:** IR 121 was noted as only sharing a source with VacS, by inference; a fed frame proved the live mirror.
+- 2026-12, [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12): IR 123's evidence on the 18kPV went from medium to high, so its user override was retired.
 
 ### HR 194-198 — generator charge settings
 

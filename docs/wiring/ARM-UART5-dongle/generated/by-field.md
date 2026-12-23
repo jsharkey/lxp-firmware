@@ -24,7 +24,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `Pinv` | Power from DC to AC that the inverter puts out on its AC side. | **IR 16** | **IR 16** | **IR 16** | IR 16 | — | [inverter-power](../topics/inverter-power.md) |
 | `Prec` | Power that the inverter draws from its AC side to charge the battery. | **IR 17** | **IR 17** | **IR 17** | IR 17 | — | [inverter-power](../topics/inverter-power.md) |
 | `IinvRMS` | Inverter output current, RMS. Which point of the circuit it measures isn't traced. | IR 18 | IR 18 | IR 18 | IR 18 | — | [inverter-power](../topics/inverter-power.md) |
-| `PF` | Power factor, encoded in two ranges by the Modbus PDF: 0-1000 is x / 1000, and 1000-2000 is (1000 - x) / 1000, taken as the other sign. No screen shows it, and the encoding is untested. | IR 19 | IR 19 | IR 19 | IR 19 | — | [inverter-power](../topics/inverter-power.md) |
+| `PF` | Power factor, encoded in two ranges by the Modbus PDF: 0-1000 is x / 1000, and 1000-2000 is (1000 - x) / 1000, taken as the other sign. The encoding is untested on the inverters with a screen. | IR 19 | IR 19 | IR 19 | IR 19 | — | [inverter-power](../topics/inverter-power.md) |
 | `VepsR` | Measured output voltage of the backup (EPS, UPS) port, L1-L2. Not a setting. | **IR 20** | **IR 20** | **IR 20** | IR 20 | — | [off-grid-output](../topics/off-grid-output.md) |
 | `RunTrace_NextStatus` | Two debug codes. No source lists the values. | **IR 21** | — | **IR 21** | — | — | [off-grid-output](../topics/off-grid-output.md) |
 | `ExitReason2` | A raw debug code. No source lists the values. | IR 22 | **IR 22** | — | IR 22 | — | [off-grid-output](../topics/off-grid-output.md) |
@@ -62,8 +62,8 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `Epv3_all` | Energy from PV input 3 over the unit's life. | — | **IR 44** | — | IR 44 | — | [energy](../topics/energy.md) |
 | `VacT` | The Modbus PDF's name. No model is known to serve it. | — | — | IR 14? | — | — | [grid](../topics/grid.md) |
 | `VepsT` | The Modbus PDF's name. No model is known to serve it. | — | — | IR 22? | — | — | [off-grid-output](../topics/off-grid-output.md) |
-| `FaultCode` | One bit per active fault; 0 is no fault. Bit 16 is code E016. On the inverters, bits follow their cause and don't latch. What a bit means depends on the model. generated/fault-codes.md lists them. | **IR 60** | **IR 60** | **IR 60** | IR 60 | IR 122 | [faults](../topics/faults.md), [gridboss-status](../topics/gridboss-status.md) |
-| `WarningCode` | One bit per active warning; 0 is no warning. Bit 8 is code W008. On the inverters, bits follow their cause and don't latch. What a bit means depends on the model. generated/fault-codes.md lists them. | **IR 62** | **IR 62** | **IR 62** | IR 62 | IR 124 | [faults](../topics/faults.md), [gridboss-status](../topics/gridboss-status.md) |
+| `FaultCode` | One bit per active fault; 0 is no fault. Bit 16 is code E016. On the inverters, bits follow their cause and don't latch. What a bit means depends on the model. generated/fault-codes.md lists them. | **IR 60** | **IR 60** | **IR 60** | IR 60 | **IR 122** | [faults](../topics/faults.md), [gridboss-status](../topics/gridboss-status.md) |
+| `WarningCode` | One bit per active warning; 0 is no warning. Bit 8 is code W008. On the inverters, bits follow their cause and don't latch. What a bit means depends on the model. generated/fault-codes.md lists them. | **IR 62** | **IR 62** | **IR 62** | IR 62 | **IR 124** | [faults](../topics/faults.md), [gridboss-status](../topics/gridboss-status.md) |
 | `Tradiator1` | A power-stage temperature, without its decimal. The place it is measured depends on the model. | **IR 65** | **IR 65** | **IR 65** | IR 65 | — | [temperatures-fans](../topics/temperatures-fans.md) |
 | `Tradiator2` | Another power-stage temperature, without its decimal. The place it is measured depends on the model. | **IR 66** | **IR 66** | **IR 66** | IR 66 | — | [temperatures-fans](../topics/temperatures-fans.md) |
 | `Uart4Status` | Status bits of the devices on UART4. Bit 0 is set while frames arrive from the AFCI board; the others come from the meter code. The name is ours. | IR 68 | IR 68? | IR 68? | IR 68? | — | [diagnostics](../topics/diagnostics.md) |
@@ -76,8 +76,8 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `uwAutoTestTripValue` | The value at which the step tripped. The unit follows the step (IR 71 bits 8-11). | IR 74 | IR 74 | IR 74 | IR 74 | — | [grid-protection](../topics/grid-protection.md) |
 | `uwAutoTestTripTime` | How long the step took to trip. | IR 75 | IR 75 | IR 75 | IR 75 | — | [grid-protection](../topics/grid-protection.md) |
 | `StatusBits76` | Internal status bits of unknown meaning. The name is ours. | IR 76 | IR 76? | IR 76? | IR 76? | — | [diagnostics](../topics/diagnostics.md) |
-| `ACInputType` | Which source is on the AC input. Mask the bit: the rest of the word holds other flags. | **IR 77 b0** | IR 77 b0 | **IR 77 b0** | IR 77 b0 | — | [ac-couple-smart-load](../topics/ac-couple-smart-load.md) |
-| `ACCoupleFlow` | Set while AC couple is active and its power (IR 153) isn't 0. The name is ours. | IR 77 b1 | IR 77 b1 | IR 77 b1 | IR 77 b1 | — | [ac-couple-smart-load](../topics/ac-couple-smart-load.md) |
+| `ACInputType` | Which source is on the AC input. Mask the bit: the rest of the word holds other flags. | **IR 77 b0** | **IR 77 b0** | **IR 77 b0** | IR 77 b0 | — | [ac-couple-smart-load](../topics/ac-couple-smart-load.md) |
+| `ACCoupleFlow` | Set while AC couple is active and its power (IR 153) isn't 0. The name is ours. | **IR 77 b1** | IR 77 b1 | IR 77 b1 | IR 77 b1 | — | [ac-couple-smart-load](../topics/ac-couple-smart-load.md) |
 | `ACCoupleActive` | Whether AC couple is on. The name is ours. | **IR 77 b2** | **IR 77 b2** | **IR 77 b2** | IR 77 b2 | — | [ac-couple-smart-load](../topics/ac-couple-smart-load.md) |
 | `SmartLoadFlow` | Set while Smart Load is active and its power (IR 232) isn't 0. The name is ours. | IR 77 b3 | IR 77 b3? | IR 77 b3 | IR 77 b3 | — | [ac-couple-smart-load](../topics/ac-couple-smart-load.md) |
 | `SmartLoadActive` | Whether Smart Load is on. The name is ours. | **IR 77 b4** | IR 77 b4? | **IR 77 b4** | IR 77 b4 | — | [ac-couple-smart-load](../topics/ac-couple-smart-load.md) |
@@ -91,14 +91,14 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `DischgCutVolt` | The voltage at which discharging stops, as the BMS reports it. | **IR 84** | **IR 84** | **IR 84** | IR 84 | — | [bms](../topics/bms.md) |
 | `BatStatus0_BMS` | A status word that the Modbus PDF gives to the BMS. | IR 85 | — | IR 85 | IR 85 | — | [bms](../topics/bms.md) |
 | `BatStatus1_BMS` | A status word that the Modbus PDF gives to the BMS. | IR 86 | — | IR 86 | IR 86 | — | [bms](../topics/bms.md) |
-| `BatStatus2_BMS` | The Modbus PDF only calls it BMS status 2. Where it is traced, the high byte is the request flags of the battery's CAN frame 0x35C. | IR 87 | — | IR 87 | IR 87 | — | [bms](../topics/bms.md) |
+| `BatStatus2_BMS` | What the battery allows the inverter to do. The Modbus PDF only calls it BMS status 2. | **IR 87** | — | **IR 87** | IR 87 | — | [bms](../topics/bms.md) |
 | `BatStatus3_BMS` | The Modbus PDF only calls it BMS status 3. Where it is traced, it holds the same bits as FaultCode_BMS (IR 99). | IR 88 | — | IR 88 | IR 88 | — | [bms](../topics/bms.md) |
 | `BatStatus4_BMS` | The Modbus PDF only calls it BMS status 4. Where it is traced, it holds the same bits as WarningCode_BMS (IR 100). | IR 89 | — | IR 89 | IR 89 | — | [bms](../topics/bms.md) |
 | `SafetyWord1` | A status word from the safety processor, not from the battery. Its meaning isn't known. | IR 90 | — | — | — | — | [bms](../topics/bms.md) |
 | `SafetyWord2` | A status word from the safety processor, not from the battery. Its meaning isn't known. | IR 92 | — | — | — | — | [bms](../topics/bms.md) |
 | `SafetyWord3` | A status word from the safety processor, not from the battery. Its meaning isn't known. | IR 94 | — | — | — | — | [bms](../topics/bms.md) |
 | `BatStatus_INV` | The inverter's own summary of the battery state, as bits. | **IR 95** | — | IR 95 | IR 95 | — | [bms](../topics/bms.md) |
-| `BatParallelNum` | How many packs the BMS reports in parallel. | IR 96 | IR 96 | IR 96 | IR 96 | — | [bms](../topics/bms.md) |
+| `BatParallelNum` | How many packs the BMS reports in parallel. | **IR 96** | IR 96 | **IR 96** | IR 96 | — | [bms](../topics/bms.md) |
 | `BatCapacity` | Capacity of the whole battery bank. | **IR 97** | **IR 97** | **IR 97** | IR 97 | — | [bms](../topics/bms.md) |
 | `BatCurrent_BMS` | Battery current as the BMS reports it. Positive is charging. The Modbus PDF's 0.01 A is wrong. | **IR 98** | **IR 98** | **IR 98** | IR 98 | — | [bms](../topics/bms.md) |
 | `FaultCode_BMS` | The BMS's own fault and protection bits, passed on raw. Screens call it BMSEvent1. | **IR 99** | **IR 99** | **IR 99** | IR 99 | — | [bms](../topics/bms.md) |
@@ -145,13 +145,13 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `Eload_all` | Energy used by the load over the unit's life. The inverter's own sum of Pload. The name is ours. | — | **IR 172** | — | IR 172 | — | [load-power](../topics/load-power.md) |
 | `StatusBits174` | Internal status bits of unknown meaning. The name is ours. | IR 174 | IR 174? | IR 174? | — | — | [diagnostics](../topics/diagnostics.md) |
 | `DspSettingsFail` | How often the ARM gave up after sending its settings to the DSP 8 times without a match. Known from the code only. The name is ours. | — | — | — | IR 174 | — | [diagnostics](../topics/diagnostics.md) |
-| `EpsRetryCountdown` | Seconds until the inverter tries again after an overload of the backup (EPS) output. The name is ours. | — | IR 175 | — | IR 175 | — | [off-grid-output](../topics/off-grid-output.md) |
+| `EpsRetryCountdown` | Seconds until the inverter tries again after an overload of the backup (EPS) output. The name is ours. | — | **IR 175** | — | IR 175 | — | [off-grid-output](../topics/off-grid-output.md) |
 | `GenVoltL1N` | Generator voltage, L1 to neutral. Reads 0 under 10.0 V. | **IR 195** | — | **IR 195** | — | — | [generator](../topics/generator.md) |
 | `GenVoltL2N` | Generator voltage, L2 to neutral. Reads 0 under 10.0 V. | **IR 196** | — | **IR 196** | — | — | [generator](../topics/generator.md) |
 | `PowerSlot` | Eight internal powers. Which ones isn't traced. The name is ours. | IR 197-204 | — | IR 197-204 | — | — | [diagnostics](../topics/diagnostics.md) |
 | `Word210` | An internal word, changed on the way out in a way that isn't decoded. The name is ours. | IR 210 | — | IR 210 | IR 210 | — | [diagnostics](../topics/diagnostics.md) |
-| `Peps_port` | Power out of the backup (EPS) port, on-grid and off-grid. | IR 211 | — | IR 211 | — | — | [load-power](../topics/load-power.md) |
-| `Pgrid_side` | Load on the grid side: the on-grid load without the smart load (Psmart) and the EPS port (Peps_port). Never negative. | IR 212 | — | IR 212 | — | — | [load-power](../topics/load-power.md) |
+| `Peps_port` | Power out of the backup (EPS) port, on-grid and off-grid. | **IR 211** | — | **IR 211** | — | — | [load-power](../topics/load-power.md) |
+| `Pgrid_side` | Load on the grid side: the on-grid load without the smart load (Psmart) and the EPS port (Peps_port). Never negative. | **IR 212** | — | **IR 212** | — | — | [load-power](../topics/load-power.md) |
 | `Word213` | An internal word of unknown meaning. The name is ours. | IR 213 | — | IR 213 | — | — | [diagnostics](../topics/diagnostics.md) |
 | `Psmart` | Power out of the port that feeds the smart load. | **IR 232** | — | **IR 232** | IR 232 | — | [ac-couple-smart-load](../topics/ac-couple-smart-load.md) |
 | `Eaccouple_day` | Energy from the AC-coupled PV inverter today. The inverter's own sum of Paccouple. The name is ours. | **IR 233** | — | **IR 233** | IR 233 | — | [ac-couple-smart-load](../topics/ac-couple-smart-load.md) |
@@ -178,23 +178,23 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `PackMaxChgCurr` | The battery pack's charge-current limit. | IR 5005+30k x4 | IR 5005+30k x4 | IR 5005+30k x4 | IR 5005+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
 | `PackMaxDischgCurr` | The battery pack's discharge-current limit. | IR 5006+30k x4 | IR 5006+30k x4 | IR 5006+30k x4 | IR 5006+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
 | `PackDischgCutVolt` | The battery pack's discharge cut-off voltage. Fixed per cell count. | IR 5007+30k x4 | IR 5007+30k x4 | IR 5007+30k x4 | IR 5007+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
-| `PackVolt` | The battery pack's own voltage, finer than Vbat (IR 4). 0 means the slot is empty. | **IR 5008+30k x4** | IR 5008+30k x4 | IR 5008+30k x4 | IR 5008+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
-| `PackCurrent` | The battery pack's current. Positive is charging. | IR 5009+30k x4 | IR 5009+30k x4 | IR 5009+30k x4 | IR 5009+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
-| `PackSOC_SOH` | The battery pack's state of charge and state of health. | **IR 5010+30k x4** | IR 5010+30k x4 | IR 5010+30k x4 | IR 5010+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
-| `PackCycles` | The battery pack's cycle count. | **IR 5011+30k x4** | IR 5011+30k x4 | IR 5011+30k x4 | IR 5011+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
-| `PackMaxCellTemp` | The battery pack's highest cell temperature, in steps of 1 °C. How it shows a negative value isn't tested. | **IR 5012+30k x4** | IR 5012+30k x4 | IR 5012+30k x4 | IR 5012+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
-| `PackMinCellTemp` | The battery pack's lowest cell temperature, in steps of 1 °C. How it shows a negative value isn't tested. | **IR 5013+30k x4** | IR 5013+30k x4 | IR 5013+30k x4 | IR 5013+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
-| `PackMaxCellVolt` | The battery pack's highest cell voltage. | **IR 5014+30k x4** | IR 5014+30k x4 | IR 5014+30k x4 | IR 5014+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
-| `PackMinCellVolt` | The battery pack's lowest cell voltage. | **IR 5015+30k x4** | IR 5015+30k x4 | IR 5015+30k x4 | IR 5015+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
-| `PackCellTempSensors` | Which temperature sensors read highest and lowest, counted from 1. | IR 5016+30k x4 | IR 5016+30k x4 | IR 5016+30k x4 | IR 5016+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
-| `PackCellNumbers` | Which cells have the highest and lowest voltage, counted from 1. | IR 5017+30k x4 | IR 5017+30k x4 | IR 5017+30k x4 | IR 5017+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
-| `PackFirmware` | The battery's firmware version: 0x0203 is Z02T03. | IR 5018+30k x4 | IR 5018+30k x4 | IR 5018+30k x4 | IR 5018+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
-| `PackName` | The battery pack's name in ASCII, two characters per register, the first in the low byte. Some batteries send their serial number, so treat it as private. The high byte of the last register isn't text: it is the pack number, from 0. | **IR 5019+30k x4** | IR 5019+30k x4 | IR 5019+30k x4 | IR 5019+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
+| `PackVolt` | The battery pack's own voltage, finer than Vbat (IR 4). 0 means the slot is empty. | **IR 5008+30k x4** | **IR 5008+30k x4** | **IR 5008+30k x4** | IR 5008+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
+| `PackCurrent` | The battery pack's current. Positive is charging. | **IR 5009+30k x4** | **IR 5009+30k x4** | **IR 5009+30k x4** | IR 5009+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
+| `PackSOC_SOH` | The battery pack's state of charge and state of health. | **IR 5010+30k x4** | **IR 5010+30k x4** | **IR 5010+30k x4** | IR 5010+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
+| `PackCycles` | The battery pack's cycle count. | **IR 5011+30k x4** | **IR 5011+30k x4** | **IR 5011+30k x4** | IR 5011+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
+| `PackMaxCellTemp` | The battery pack's highest cell temperature, in steps of 1 °C. How it shows a negative value isn't tested. | **IR 5012+30k x4** | **IR 5012+30k x4** | **IR 5012+30k x4** | IR 5012+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
+| `PackMinCellTemp` | The battery pack's lowest cell temperature, in steps of 1 °C. How it shows a negative value isn't tested. | **IR 5013+30k x4** | **IR 5013+30k x4** | **IR 5013+30k x4** | IR 5013+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
+| `PackMaxCellVolt` | The battery pack's highest cell voltage. | **IR 5014+30k x4** | **IR 5014+30k x4** | **IR 5014+30k x4** | IR 5014+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
+| `PackMinCellVolt` | The battery pack's lowest cell voltage. | **IR 5015+30k x4** | **IR 5015+30k x4** | **IR 5015+30k x4** | IR 5015+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
+| `PackCellTempSensors` | Which temperature sensors read highest and lowest, counted from 1. | **IR 5016+30k x4** | **IR 5016+30k x4** | **IR 5016+30k x4** | IR 5016+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
+| `PackCellNumbers` | Which cells have the highest and lowest voltage, counted from 1. | **IR 5017+30k x4** | **IR 5017+30k x4** | **IR 5017+30k x4** | IR 5017+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
+| `PackFirmware` | The battery's firmware version: 0x0203 is Z02T03. | **IR 5018+30k x4** | **IR 5018+30k x4** | **IR 5018+30k x4** | IR 5018+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
+| `PackName` | The battery pack's name in ASCII, two characters per register, the first in the low byte. Some batteries send their serial number, so treat it as private. The high byte of the last register isn't text: it is the pack number, from 0. | **IR 5019+30k x4** | **IR 5019+30k x4** | **IR 5019+30k x4** | IR 5019+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
 | `GenVolt` | Voltage at the generator port. | **IR 121** | **IR 121** | **IR 121** | IR 121 | **IR 3** | [generator](../topics/generator.md), [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
 | `GenFreq` | Frequency at the generator port. | **IR 122** | **IR 122** | **IR 122** | IR 122 | **IR 130** | [generator](../topics/generator.md), [gridboss-status](../topics/gridboss-status.md) |
 | `GenPower` | Power at the GEN port. The port also carries AC-coupled PV, so it isn't always a generator's. | — | **IR 123** | IR 123? | IR 123 | — | [generator](../topics/generator.md) |
-| `Egen_day` | Today's energy at the GEN port, from the same power as GenPower. | — | **IR 124** | IR 124? | IR 124 | IR 50 | [generator](../topics/generator.md), [gridboss-energy](../topics/gridboss-energy.md) |
-| `Egen_all` | Lifetime energy at the GEN port, counted as Egen_day. | — | **IR 125** | — | IR 125 | IR 84 | [generator](../topics/generator.md), [gridboss-energy](../topics/gridboss-energy.md) |
+| `Egen_day` | Today's energy at the GEN port, from the same power as GenPower. | — | **IR 124** | IR 124? | IR 124 | **IR 50** | [generator](../topics/generator.md), [gridboss-energy](../topics/gridboss-energy.md) |
+| `Egen_all` | Lifetime energy at the GEN port, counted as Egen_day. | — | **IR 125** | — | IR 125 | **IR 84** | [generator](../topics/generator.md), [gridboss-energy](../topics/gridboss-energy.md) |
 | `VgridL1N` | Split-phase grid voltage, L1 to neutral. | **IR 193** | **IR 140** | **IR 193** | IR 140 | — | [grid](../topics/grid.md), [arc-fault](../topics/arc-fault.md) |
 | `VgridL2N` | Split-phase grid voltage, L2 to neutral. | **IR 194** | **IR 141** | **IR 194** | IR 141 | — | [grid](../topics/grid.md), [arc-fault](../topics/arc-fault.md) |
 | `ACFirstActive` | 1 while the inverter's clock is inside any AC First window (HR 152-157). It compares only the clock and the windows, so it doesn't say that the grid is carrying the loads. | **IR 126 b8** | — | **IR 126 b8** | — | — | [generator](../topics/generator.md) |
@@ -396,7 +396,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `FunctionEn1_b15` | Switches to bypass once the battery is down to the on-grid cut-off while AC charging is off. The Modbus PDF doesn't name this bit. | **HR 110 b15** | HR 110 b15 | **HR 110 b15** | HR 110 b15 | HR 110 b15 | [function-switches](../topics/function-switches.md) |
 | `SetSystemType` | This unit's role in a parallel system. The codes depend on the model. | **HR 112** | **HR 112** | **HR 112** | HR 112 | HR 112 | [parallel](../topics/parallel.md) |
 | `SetComposedPhase` | This unit's output phase in a three-phase parallel system. 0 is unset. | **HR 113** | **HR 113** | **HR 113** | HR 113 | HR 113 | [parallel](../topics/parallel.md) |
-| `ClearFunction` | Writing 1 clears the fault code of the parallel system, by the Modbus PDF. | — | HR 114 | — | HR 114 | HR 114 | [discharge-limits](../topics/discharge-limits.md) |
+| `ClearFunction` | Writing 1 clears the fault code of the parallel system, by the Modbus PDF. EG4's site has it as the Clear Function button. | — | **HR 114** | — | HR 114 | HR 114 | [discharge-limits](../topics/discharge-limits.md) |
 | `OVFDerateStartPoint` | Power falls above this grid frequency. | — | HR 115 | — | HR 115 | HR 115 | [discharge-limits](../topics/discharge-limits.md) |
 | `PtoUserStartdischg` | The battery starts discharging for the loads once the grid import is above this. | — | **HR 116** | — | HR 116 | HR 116 | [discharge-limits](../topics/discharge-limits.md) |
 | `VbatStartDerating` | Below this voltage the discharge power of a lead-acid battery is reduced. | — | **HR 118** | — | HR 118 | HR 118 | [discharge-limits](../topics/discharge-limits.md) |
@@ -520,9 +520,9 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `GenQuickChargeStart` | A command or state flag. What it starts isn't traced. | HR 226 b15 | HR 226 b15 | HR 226 b15 | HR 226 b15 | — | [function-switches-2](../topics/function-switches-2.md) |
 | `SystemChargeSOCLimit` | Charging stops at this SOC, whatever the source, when it goes by SOC. 101 means no limit. | **HR 227** | HR 227 | **HR 227** | HR 227 | — | [battery-setup](../topics/battery-setup.md) |
 | `SystemChargeVoltLimit` | Charging stops at this battery voltage, whatever the source, when it goes by voltage. | **HR 228** | HR 228 | **HR 228** | HR 228 | — | [battery-setup](../topics/battery-setup.md) |
-| `HoldWord229` | A holding register of unknown meaning. The name is ours. | HR 229 | — | HR 229 | — | — | [diagnostics](../topics/diagnostics.md) |
+| `HoldWord229` | EG4 calls it HOLD_OFFLINE_TIMEOUT, and its site shows the raw number divided by 10. The unit and what it acts on aren't known. | HR 229 | — | HR 229 | — | — | [diagnostics](../topics/diagnostics.md) |
 | `PeakShavingPower2` | The most power to take from the grid while peak shaving, set 2. | — | **HR 232** | — | HR 232 | — | [grid-power](../topics/grid-power.md) |
-| `HoldWord234` | A holding register of unknown meaning. The name is ours. | HR 234 | HR 234 | HR 234 | HR 234 | — | [diagnostics](../topics/diagnostics.md) |
+| `HoldWord234` | EG4 calls it SNA_HOLD_QUICK_CHARGE_MINUTE. What it does isn't traced. | HR 234 | HR 234 | HR 234 | HR 234 | — | [diagnostics](../topics/diagnostics.md) |
 | `GenCoolTime` | How long to leave the generator's input alone after a run has ended. A fixed unloaded run of 2 minutes comes before it. | **HR 237** | **HR 237** | **HR 237** | HR 237 | — | [generator](../topics/generator.md) |
 | `Fan3Slope` | Holds fan 3 to its speed limit. While it is off, the limit is 100 %. | HR 246 b0 | — | — | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
 | `Fan3MaxSpeed` | The highest speed of fan 3, while its custom limit is on. | HR 246 b1-7 | — | — | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
@@ -540,24 +540,24 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `Vgrid_L2` | RMS voltage of L2 to neutral at the grid. | — | — | — | — | **IR 5** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
 | `Vups_L1` | RMS voltage of L1 to neutral at the backup (UPS) output. | — | — | — | — | **IR 6** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
 | `Vups_L2` | RMS voltage of L2 to neutral at the backup (UPS) output. | — | — | — | — | **IR 7** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
-| `Vgen_L1` | RMS voltage of L1 to neutral at the generator. | — | — | — | — | IR 8 | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
-| `Vgen_L2` | RMS voltage of L2 to neutral at the generator. | — | — | — | — | IR 9 | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
-| `Igrid_L1` | RMS current in L1 of the grid port. Never negative: it doesn't show the direction. | — | — | — | — | IR 10 | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
-| `Igrid_L2` | RMS current in L2 of the grid port. Never negative: it doesn't show the direction. | — | — | — | — | IR 11 | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
-| `Iload_L1` | RMS current in L1 of the non-backup load port. Never negative: it doesn't show the direction. | — | — | — | — | IR 12 | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
-| `Iload_L2` | RMS current in L2 of the non-backup load port. Never negative: it doesn't show the direction. | — | — | — | — | IR 13 | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
-| `Igen_L1` | RMS current in L1 of the generator port. Never negative: it doesn't show the direction. | — | — | — | — | IR 14 | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
-| `Igen_L2` | RMS current in L2 of the generator port. Never negative: it doesn't show the direction. | — | — | — | — | IR 15 | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
+| `Vgen_L1` | RMS voltage of L1 to neutral at the generator. | — | — | — | — | **IR 8** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
+| `Vgen_L2` | RMS voltage of L2 to neutral at the generator. | — | — | — | — | **IR 9** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
+| `Igrid_L1` | RMS current in L1 of the grid port. Never negative: it doesn't show the direction. | — | — | — | — | **IR 10** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
+| `Igrid_L2` | RMS current in L2 of the grid port. Never negative: it doesn't show the direction. | — | — | — | — | **IR 11** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
+| `Iload_L1` | RMS current in L1 of the non-backup load port. Never negative: it doesn't show the direction. | — | — | — | — | **IR 12** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
+| `Iload_L2` | RMS current in L2 of the non-backup load port. Never negative: it doesn't show the direction. | — | — | — | — | **IR 13** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
+| `Igen_L1` | RMS current in L1 of the generator port. Never negative: it doesn't show the direction. | — | — | — | — | **IR 14** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
+| `Igen_L2` | RMS current in L2 of the generator port. Never negative: it doesn't show the direction. | — | — | — | — | **IR 15** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
 | `Iups_L1` | RMS current in L1 of the backup load (UPS) port. Never negative: it doesn't show the direction. | — | — | — | — | **IR 16** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
 | `Iups_L2` | RMS current in L2 of the backup load (UPS) port. Never negative: it doesn't show the direction. | — | — | — | — | **IR 17** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
 | `Iport1_L1` | RMS current in L1 of smart port 1. Never negative: it doesn't show the direction. | — | — | — | — | **IR 18** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
 | `Iport1_L2` | RMS current in L2 of smart port 1. Never negative: it doesn't show the direction. | — | — | — | — | **IR 19** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
-| `Iport2_L1` | RMS current in L1 of smart port 2. Never negative: it doesn't show the direction. | — | — | — | — | IR 20 | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
-| `Iport2_L2` | RMS current in L2 of smart port 2. Never negative: it doesn't show the direction. | — | — | — | — | IR 21 | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
-| `Iport3_L1` | RMS current in L1 of smart port 3. Never negative: it doesn't show the direction. | — | — | — | — | IR 22 | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
-| `Iport3_L2` | RMS current in L2 of smart port 3. Never negative: it doesn't show the direction. | — | — | — | — | IR 23 | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
-| `Iport4_L1` | RMS current in L1 of smart port 4. Never negative: it doesn't show the direction. | — | — | — | — | IR 24 | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
-| `Iport4_L2` | RMS current in L2 of smart port 4. Never negative: it doesn't show the direction. | — | — | — | — | IR 25 | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
+| `Iport2_L1` | RMS current in L1 of smart port 2. Never negative: it doesn't show the direction. | — | — | — | — | **IR 20** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
+| `Iport2_L2` | RMS current in L2 of smart port 2. Never negative: it doesn't show the direction. | — | — | — | — | **IR 21** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
+| `Iport3_L1` | RMS current in L1 of smart port 3. Never negative: it doesn't show the direction. | — | — | — | — | **IR 22** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
+| `Iport3_L2` | RMS current in L2 of smart port 3. Never negative: it doesn't show the direction. | — | — | — | — | **IR 23** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
+| `Iport4_L1` | RMS current in L1 of smart port 4. Never negative: it doesn't show the direction. | — | — | — | — | **IR 24** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
+| `Iport4_L2` | RMS current in L2 of smart port 4. Never negative: it doesn't show the direction. | — | — | — | — | **IR 25** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
 | `Pgrid_L1` | Active power of L1 at the grid port, signed: positive is import (from the grid), negative is export. Under 80 W it reads 0. | — | — | — | — | **IR 26** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
 | `Pgrid_L2` | Active power of L2 at the grid port, signed: positive is import (from the grid), negative is export. Under 80 W it reads 0. | — | — | — | — | **IR 27** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
 | `Pload_L1` | Active power of L1 at the non-backup load port. Never negative. Under 80 W it reads 0. | — | — | — | — | **IR 28** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
@@ -566,40 +566,40 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `Pgen_L2` | Active power of L2 at the generator port. Never negative; 0 while the generator relay is open. Under 80 W it reads 0. | — | — | — | — | **IR 31** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
 | `Pups_L1` | Active power of L1 at the backup load (UPS) port. Never negative. Under 80 W it reads 0. | — | — | — | — | **IR 32** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
 | `Pups_L2` | Active power of L2 at the backup load (UPS) port. Never negative. Under 80 W it reads 0. | — | — | — | — | **IR 33** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
-| `Pport1_L1` | Active power of L1 at smart port 1, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | — | — | — | — | IR 34 | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
-| `Pport1_L2` | Active power of L2 at smart port 1, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | — | — | — | — | IR 35 | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
-| `Pport2_L1` | Active power of L1 at smart port 2, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | — | — | — | — | IR 36 | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
-| `Pport2_L2` | Active power of L2 at smart port 2, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | — | — | — | — | IR 37 | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
-| `Pport3_L1` | Active power of L1 at smart port 3, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | — | — | — | — | IR 38 | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
-| `Pport3_L2` | Active power of L2 at smart port 3, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | — | — | — | — | IR 39 | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
-| `Pport4_L1` | Active power of L1 at smart port 4, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | — | — | — | — | IR 40 | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
-| `Pport4_L2` | Active power of L2 at smart port 4, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | — | — | — | — | IR 41 | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
-| `EloadNB_day` | Today's energy delivered to the non-backup load port, L1 + L2. | — | — | — | — | IR 42 | [gridboss-energy](../topics/gridboss-energy.md) |
+| `Pport1_L1` | Active power of L1 at smart port 1, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | — | — | — | — | **IR 34** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
+| `Pport1_L2` | Active power of L2 at smart port 1, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | — | — | — | — | **IR 35** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
+| `Pport2_L1` | Active power of L1 at smart port 2, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | — | — | — | — | **IR 36** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
+| `Pport2_L2` | Active power of L2 at smart port 2, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | — | — | — | — | **IR 37** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
+| `Pport3_L1` | Active power of L1 at smart port 3, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | — | — | — | — | **IR 38** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
+| `Pport3_L2` | Active power of L2 at smart port 3, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | — | — | — | — | **IR 39** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
+| `Pport4_L1` | Active power of L1 at smart port 4, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | — | — | — | — | **IR 40** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
+| `Pport4_L2` | Active power of L2 at smart port 4, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | — | — | — | — | **IR 41** | [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
+| `EloadNB_day` | Today's energy delivered to the non-backup load port, L1 + L2. | — | — | — | — | **IR 42** | [gridboss-energy](../topics/gridboss-energy.md) |
 | `Eups_day` | Today's energy delivered to the backup load (UPS) port, L1 + L2. | — | — | — | — | **IR 44** | [gridboss-energy](../topics/gridboss-energy.md) |
 | `Eexport_day` | Today's energy sent to the grid, L1 + L2. | — | — | — | — | **IR 46** | [gridboss-energy](../topics/gridboss-energy.md) |
 | `Eimport_day` | Today's energy taken from the grid, L1 + L2. | — | — | — | — | **IR 48** | [gridboss-energy](../topics/gridboss-energy.md) |
-| `Eport1_load_day` | Today's energy delivered by smart port 1 while it is a smart load, L1 + L2. | — | — | — | — | IR 52 | [gridboss-energy](../topics/gridboss-energy.md) |
-| `Eport2_load_day` | Today's energy delivered by smart port 2 while it is a smart load, L1 + L2. | — | — | — | — | IR 54 | [gridboss-energy](../topics/gridboss-energy.md) |
-| `Eport3_load_day` | Today's energy delivered by smart port 3 while it is a smart load, L1 + L2. | — | — | — | — | IR 56 | [gridboss-energy](../topics/gridboss-energy.md) |
-| `Eport4_load_day` | Today's energy delivered by smart port 4 while it is a smart load, L1 + L2. | — | — | — | — | IR 58 | [gridboss-energy](../topics/gridboss-energy.md) |
+| `Eport1_load_day` | Today's energy delivered by smart port 1 while it is a smart load, L1 + L2. | — | — | — | — | **IR 52** | [gridboss-energy](../topics/gridboss-energy.md) |
+| `Eport2_load_day` | Today's energy delivered by smart port 2 while it is a smart load, L1 + L2. | — | — | — | — | **IR 54** | [gridboss-energy](../topics/gridboss-energy.md) |
+| `Eport3_load_day` | Today's energy delivered by smart port 3 while it is a smart load, L1 + L2. | — | — | — | — | **IR 56** | [gridboss-energy](../topics/gridboss-energy.md) |
+| `Eport4_load_day` | Today's energy delivered by smart port 4 while it is a smart load, L1 + L2. | — | — | — | — | **IR 58** | [gridboss-energy](../topics/gridboss-energy.md) |
 | `Eport1_ac_day` | Today's energy taken in by smart port 1 while it is an AC couple, L1 + L2. | — | — | — | — | **IR 60** | [gridboss-energy](../topics/gridboss-energy.md) |
-| `Eport2_ac_day` | Today's energy taken in by smart port 2 while it is an AC couple, L1 + L2. | — | — | — | — | IR 62 | [gridboss-energy](../topics/gridboss-energy.md) |
-| `Eport3_ac_day` | Today's energy taken in by smart port 3 while it is an AC couple, L1 + L2. | — | — | — | — | IR 64 | [gridboss-energy](../topics/gridboss-energy.md) |
-| `Eport4_ac_day` | Today's energy taken in by smart port 4 while it is an AC couple, L1 + L2. | — | — | — | — | IR 66 | [gridboss-energy](../topics/gridboss-energy.md) |
+| `Eport2_ac_day` | Today's energy taken in by smart port 2 while it is an AC couple, L1 + L2. | — | — | — | — | **IR 62** | [gridboss-energy](../topics/gridboss-energy.md) |
+| `Eport3_ac_day` | Today's energy taken in by smart port 3 while it is an AC couple, L1 + L2. | — | — | — | — | **IR 64** | [gridboss-energy](../topics/gridboss-energy.md) |
+| `Eport4_ac_day` | Today's energy taken in by smart port 4 while it is an AC couple, L1 + L2. | — | — | — | — | **IR 66** | [gridboss-energy](../topics/gridboss-energy.md) |
 | `EloadNB_all` | Lifetime energy delivered to the non-backup load port, L1 + L2. | — | — | — | — | **IR 68** | [gridboss-energy](../topics/gridboss-energy.md) |
 | `Eups_all` | Lifetime energy delivered to the backup load (UPS) port, L1 + L2. | — | — | — | — | **IR 72** | [gridboss-energy](../topics/gridboss-energy.md) |
 | `Eexport_all` | Lifetime energy sent to the grid, L1 + L2. | — | — | — | — | **IR 76** | [gridboss-energy](../topics/gridboss-energy.md) |
 | `Eimport_all` | Lifetime energy taken from the grid, L1 + L2. | — | — | — | — | **IR 80** | [gridboss-energy](../topics/gridboss-energy.md) |
-| `Eport1_load_all` | Lifetime energy delivered by smart port 1 while it is a smart load, L1 + L2. | — | — | — | — | IR 88 | [gridboss-energy](../topics/gridboss-energy.md) |
-| `Eport2_load_all` | Lifetime energy delivered by smart port 2 while it is a smart load, L1 + L2. | — | — | — | — | IR 92 | [gridboss-energy](../topics/gridboss-energy.md) |
-| `Eport3_load_all` | Lifetime energy delivered by smart port 3 while it is a smart load, L1 + L2. | — | — | — | — | IR 96 | [gridboss-energy](../topics/gridboss-energy.md) |
-| `Eport4_load_all` | Lifetime energy delivered by smart port 4 while it is a smart load, L1 + L2. | — | — | — | — | IR 100 | [gridboss-energy](../topics/gridboss-energy.md) |
+| `Eport1_load_all` | Lifetime energy delivered by smart port 1 while it is a smart load, L1 + L2. | — | — | — | — | **IR 88** | [gridboss-energy](../topics/gridboss-energy.md) |
+| `Eport2_load_all` | Lifetime energy delivered by smart port 2 while it is a smart load, L1 + L2. | — | — | — | — | **IR 92** | [gridboss-energy](../topics/gridboss-energy.md) |
+| `Eport3_load_all` | Lifetime energy delivered by smart port 3 while it is a smart load, L1 + L2. | — | — | — | — | **IR 96** | [gridboss-energy](../topics/gridboss-energy.md) |
+| `Eport4_load_all` | Lifetime energy delivered by smart port 4 while it is a smart load, L1 + L2. | — | — | — | — | **IR 100** | [gridboss-energy](../topics/gridboss-energy.md) |
 | `Eport1_ac_all` | Lifetime energy taken in by smart port 1 while it is an AC couple, L1 + L2. | — | — | — | — | **IR 104** | [gridboss-energy](../topics/gridboss-energy.md) |
-| `Eport2_ac_all` | Lifetime energy taken in by smart port 2 while it is an AC couple, L1 + L2. | — | — | — | — | IR 108 | [gridboss-energy](../topics/gridboss-energy.md) |
-| `Eport3_ac_all` | Lifetime energy taken in by smart port 3 while it is an AC couple, L1 + L2. | — | — | — | — | IR 112 | [gridboss-energy](../topics/gridboss-energy.md) |
-| `Eport4_ac_all` | Lifetime energy taken in by smart port 4 while it is an AC couple, L1 + L2. | — | — | — | — | IR 116 | [gridboss-energy](../topics/gridboss-energy.md) |
+| `Eport2_ac_all` | Lifetime energy taken in by smart port 2 while it is an AC couple, L1 + L2. | — | — | — | — | **IR 108** | [gridboss-energy](../topics/gridboss-energy.md) |
+| `Eport3_ac_all` | Lifetime energy taken in by smart port 3 while it is an AC couple, L1 + L2. | — | — | — | — | **IR 112** | [gridboss-energy](../topics/gridboss-energy.md) |
+| `Eport4_ac_all` | Lifetime energy taken in by smart port 4 while it is an AC couple, L1 + L2. | — | — | — | — | **IR 116** | [gridboss-energy](../topics/gridboss-energy.md) |
 | `FactoryTestResult` | Bits set during the factory test (HR 18 not 0): 0 CAN frames received, 1 grid relay closed, 2 generator relay closed. | — | — | — | — | IR 127 | [gridboss-status](../topics/gridboss-status.md) |
-| `Fpll` | Frequency the unit's own sampling is locked to. Never 0, so it doesn't show that a source is present. | — | — | — | — | IR 128 | [gridboss-status](../topics/gridboss-status.md) |
+| `Fpll` | Frequency the unit's own sampling is locked to. Never 0, so it doesn't show that a source is present. | — | — | — | — | **IR 128** | [gridboss-status](../topics/gridboss-status.md) |
 | `Fgrid` | Measured frequency at the grid port; 0 when there is no grid. | — | — | — | — | **IR 129** | [gridboss-status](../topics/gridboss-status.md) |
 | `Port1RelayCloseCount` | Times the relay of smart port 1 has been told to close since the last restart. | — | — | — | — | IR 500 | [gridboss-status](../topics/gridboss-status.md) |
 | `Port2RelayCloseCount` | Times the relay of smart port 2 has been told to close since the last restart. | — | — | — | — | IR 501 | [gridboss-status](../topics/gridboss-status.md) |
@@ -702,7 +702,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `SmartLoadByTimeAndSOCVolt` | One bit per port. The port is on only inside a time window and while SOC or voltage is above the end value. | — | — | — | — | **HR 2101 b5-8** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `InverterCommBypass` | Hides warning W000, bypasses the generator SOC and voltage control, fixes AC couple to on with grid and off without, and forces the busbar protection off. | — | — | — | — | HR 2102 b0 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `GridWarningOff` | Stops the no-grid warning W016 and, on IAAB-16, clears W017 and W018. | — | — | — | — | HR 2102 b1 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
-| `ShedPriority` | Four bits per port, port 1 lowest. Bits 0-1 are the rank: the highest rank is shed first. Bit 2 marks a port to shed only after the unmarked ones. | — | — | — | — | HR 2103 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
+| `ShedPriority` | Four bits per port, port 1 lowest. Bits 0-1 are the rank: 0 highest priority, 1 high, 2 low, 3 lowest, and the lowest priority is shed first. Bit 2 marks a port to shed only after the unmarked ones. | — | — | — | — | HR 2103 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `ShedPowerLimit` | When the smart loads together draw more than this, ports are switched off one at a time. | — | — | — | — | HR 2104 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `LastSave_YearMonth` | Packed like HR 12: year low, month high. | — | — | — | — | HR 2105 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `LastSave_DayHour` | Packed like HR 13: day low, hour high. | — | — | — | — | HR 2106 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |

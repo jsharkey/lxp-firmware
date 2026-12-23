@@ -604,7 +604,8 @@ same place in the tag, and both getters apply the same transform (`tools/tag49_m
 | IR 12 VacR | corrects: the glossaries call `Vacr` the voltage of the AC output; on these models it is the grid-port voltage (`Vgrid`), and the backup output is IR 20 |
 | IR 13 VacS | narrows: `GenVolt` is this register's meaning on the 12000XP and 6000XP only; which register the site reads (IR 13 or IR 121) isn't known |
 
-The Monitor Center is silent on: IR 14 VacT.
+The Monitor Center's documents are silent on IR 14. Its data page heads it `Vact(V)`, the Modbus PDF's name, which is wrong on our models
+([docs/65](../../../65-monitor-center-working-mode.md#the-live-data-page-and-the-stored-history)).
 
 #### Trace evidence (12000XP)
 

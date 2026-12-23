@@ -112,7 +112,7 @@ IinvRMS:
 PF:
   name: Power factor
   description: "Power factor, encoded in two ranges by the Modbus PDF: 0-1000 is x / 1000, and 1000-2000 is (1000 - x) /
-    1000, taken as the other sign. No screen shows it, and the encoding is untested."
+    1000, taken as the other sign. The encoding is untested on the inverters with a screen."
   topic: inverter-power
   source: EG4-18KPV-12LV-Modbus-Protocol.pdf
 VepsR:
@@ -479,9 +479,8 @@ BatStatus1_BMS:
   topic: bms
   source: EG4-18KPV-12LV-Modbus-Protocol.pdf
 BatStatus2_BMS:
-  name: BMS request flags
-  description: The Modbus PDF only calls it BMS status 2. Where it is traced, the high byte is the request flags of the
-    battery's CAN frame 0x35C.
+  name: BMS charge and discharge permits
+  description: What the battery allows the inverter to do. The Modbus PDF only calls it BMS status 2.
   topic: bms
   source: black-box test
 BatStatus3_BMS:
@@ -2247,7 +2246,8 @@ SetComposedPhase:
   source: HMI trace
 ClearFunction:
   name: Clear parallel fault (command)
-  description: Writing 1 clears the fault code of the parallel system, by the Modbus PDF.
+  description: Writing 1 clears the fault code of the parallel system, by the Modbus PDF. EG4's site has it as the Clear
+    Function button.
   topic: discharge-limits
   source: EG4-18KPV-12LV-Modbus-Protocol.pdf
 OVFDerateStartPoint:
@@ -2949,8 +2949,9 @@ SystemChargeVoltLimit:
   topic: battery-setup
   source: HMI trace
 HoldWord229:
-  name: Unknown setting 229
-  description: A holding register of unknown meaning. The name is ours.
+  name: Offline timeout (by EG4's name)
+  description: EG4 calls it HOLD_OFFLINE_TIMEOUT, and its site shows the raw number divided by 10. The unit and what it acts on
+    aren't known.
   topic: diagnostics
   source: firmware trace
 PeakShavingPower2:
@@ -2959,8 +2960,8 @@ PeakShavingPower2:
   topic: grid-power
   source: HMI trace
 HoldWord234:
-  name: Unknown setting 234
-  description: A holding register of unknown meaning. The name is ours.
+  name: Quick charge minutes (by EG4's name)
+  description: EG4 calls it SNA_HOLD_QUICK_CHARGE_MINUTE. What it does isn't traced.
   topic: diagnostics
   source: firmware trace
 GenCoolTime:
@@ -3951,8 +3952,8 @@ GridWarningOff:
   source: firmware trace
 ShedPriority:
   name: Smart-load shedding order
-  description: "Four bits per port, port 1 lowest. Bits 0-1 are the rank: the highest rank is shed first. Bit 2 marks a port
-    to shed only after the unmarked ones."
+  description: "Four bits per port, port 1 lowest. Bits 0-1 are the rank: 0 highest priority, 1 high, 2 low, 3
+    lowest, and the lowest priority is shed first. Bit 2 marks a port to shed only after the unmarked ones."
   topic: gridboss-smart-ports
   source: firmware trace
 ShedPowerLimit:

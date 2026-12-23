@@ -224,11 +224,11 @@ HR 9's high byte is the version. We have only these three images:
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| IR 122/123 | FaultCode | bits | 1 | 0 | no | medium | read-only |
-| IR 124/125 | WarningCode | bits | 1 | 0 | no | medium | read-only |
+| IR 122/123 | FaultCode | bits | 1 | 0 | no | high | read-only |
+| IR 124/125 | WarningCode | bits | 1 | 0 | no | high | read-only |
 | IR 126 | ACSource | code | 1 | 0 | no | medium | read-only |
 | IR 127 | FactoryTestResult | bits | 1 | 0 | no | low | read-only |
-| IR 128 | Fpll | Hz | 0.01 | 2 | no | medium | read-only |
+| IR 128 | Fpll | Hz | 0.01 | 2 | no | high | read-only |
 | IR 129 | Fgrid | Hz | 0.01 | 2 | no | high | read-only |
 | IR 130 | GenFreq | Hz | 0.01 | 2 | no | high | read-only |
 | IR 500 | Port1RelayCloseCount | count | 1 | 0 | no | low | read-only |
@@ -307,11 +307,11 @@ HR 9's high byte is the version. We have only these three images:
 | field | basis |
 |---|---|
 | IR 0, 120, 121 | the serializer reads a RAM byte for each, and a scan of both images finds nothing that writes it. A write through a computed address could escape the scan |
-| FaultCode, WarningCode | **medium:** the detection code was run on both images, and its conditions match the manual's codes (v2.0.8 §12.2-12.3; v1.1.6 PDF p.62-63). The manual doesn't say the codes are readable over Modbus. Ratings per bit are in the tables above |
+| FaultCode, WarningCode | **high** (Monitor Center GridBOSS data page `Fault Code`, `Warning Code`; the detection code was run on both images, and its conditions match the manual's codes, v2.0.8 §12.2-12.3; v1.1.6 PDF p.62-63) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)). This is the word's rating, not the bits'. Ratings per bit are in the tables above |
 | ACSource | **medium:** proven by running the selector; no document names the register |
 | FactoryTestResult | **low:** read from the code only |
 | Fgrid, GenFreq | **high:** scale proven in emulation, and the Monitor Center page in manual v2.0.8 p.60 shows the grid's and the generator's frequency ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)) |
-| Fpll | **medium:** scale proven in emulation; no document shows it |
+| Fpll | **high** (Monitor Center GridBOSS data page `phaseLockFreq`; scale proven in emulation). **Hz:** manual v2.0.8 p.60 gives the page's other two frequencies in Hz, and all three have one scale ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)) |
 
 ### IR 500-599 — relay states, trip counters, battery and PV data
 
@@ -337,6 +337,7 @@ HR 9's high byte is the version. We have only these three images:
 | IR 0, IR 120-127 | community map (`pylxpweb` 0.9.40) | — | not listed |
 | IR 128 | community map | `phaseLockFreq` | phase-lock loop frequency, 0.01 Hz |
 | IR 128-130 | EG4's GridBOSS data page | `phaseLockFreq`, `gridFreq`, `genFreq` | the same three names, no register numbers |
+| IR 122-125 | EG4's GridBOSS data page | `Fault Code`, `Warning Code` | the two codes. No list of bits |
 | IR 120-121 | EG4's GridBOSS data page | `internalFault` | 🟡 our guess, by position before the fault code and by elimination. The page has no register numbers, and our images keep both at 0 |
 | IR 129 | community map | `gridFreq` | grid frequency, 0.01 Hz |
 | IR 130 | community map | `genFreq` | generator frequency, 0.01 Hz |
@@ -346,6 +347,7 @@ HR 9's high byte is the version. We have only these three images:
 #### Monitor Center
 
 - **Manual v2.0.8 §10 (p.60)** shows `Hz` for the grid and the generator. IR 129 and 130 went from medium to high.
+- **The [data page](../../../65-monitor-center-working-mode.md#the-gridbosss-stored-data-page)** has the two codes and the phase-lock frequency. IR 122, 124 and 128 went from medium to high.
 
 #### Where each value comes from
 
@@ -521,6 +523,7 @@ Cleared as data arrives: 0 per-inverter SOC, 1 per-inverter voltage, 2 link sett
 - [docs/62](../../../62-gridboss-iaab.md) first listed IR 0 as a byte and IR 120-127 as unnamed, and gave IR 128-130 the community map's names.
 - 2026-12: the codes follow manual v2.0.8, whose numbers are the bit numbers. The file first used v1.1.6's, and read the RSD warning as an exception to the rule. IR 129 and 130 went from medium to high.
 - 2026-12: fault bit 4 and warning bit 6 were inferred from the manual's order; the inverter's DSP image now shows what sets both.
+- 2026-12: IR 122, 124 and 128 went from medium to high on EG4's GridBOSS data page.
 
 ### IR 500-599 — relay states, trip counters, battery and PV data
 

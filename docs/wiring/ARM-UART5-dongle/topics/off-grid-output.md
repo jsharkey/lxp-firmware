@@ -266,7 +266,7 @@ The manual's Monitor Center chapter also has both settings (§16.2, p.67, Fig 16
 | IR 134 | EepsL2N_day | kWh | 0.1 | 1 | yes | very high | no |
 | IR 135/136 | EepsL1N_all | kWh | 0.1 | 1 | yes | very high | no |
 | IR 137/138 | EepsL2N_all | kWh | 0.1 | 1 | yes | very high | no |
-| IR 175 | EpsRetryCountdown | s | 1 | 0 | no | medium | no |
+| IR 175 | EpsRetryCountdown | s | 1 | 0 | no | high | no |
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
@@ -398,7 +398,7 @@ HR 145 reads a constant 0 and every write is refused.
 
 | field | basis |
 |---|---|
-| IR 175 | **medium:** LCD only, proven by seeding. The 18kPV manual names the `Off-grid overload` alarm (W028) but no countdown |
+| IR 175 | **high** (Monitor Center live-data page: an EPS overload recovery time that counts down each second; the LCD's countdown, proven by seeding) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)). The 18kPV manual names the `Off-grid overload` alarm (W028) but no countdown |
 
 <a id="6000xp-serving-ccaa-xx12xx"></a>
 
@@ -893,7 +893,8 @@ The 18kPV serves IR 22 as one plain u16
 | IR 129 Peps_L1N | adds: unit and scale; it says only "watts on each line" |
 | IR 130 Peps_L2N | adds: unit and scale |
 
-The Monitor Center is silent on: IR 127 EPSVoltL1N, IR 128 EPSVoltL2N, IR 131 Seps_L1N, IR 132 Seps_L2N, IR 133 EepsL1N_day, IR 134 EepsL2N_day, IR 135/136 EepsL1N_all, IR 137/138 EepsL2N_all.
+The Monitor Center documents above are silent on: IR 127 EPSVoltL1N, IR 128 EPSVoltL2N, IR 131 Seps_L1N, IR 132 Seps_L2N, IR 133 EepsL1N_day, IR 134 EepsL2N_day, IR 135/136 EepsL1N_all, IR 137/138 EepsL2N_all. The site's data page has them, as `epsVoltL1N(V)`, `sEpsL1N(VA)`,
+`eEpsL1NDay(kWh)` and so on, and agrees.
 
 #### Trace evidence (12000XP, IR 127-138)
 
@@ -999,6 +1000,7 @@ The Modbus PDF is silent on every register here, so no row cites it.
 | IR 175 | 18kPV LCD | `EPS overload clear in:` … `S` alarm page (p49) top bar, VP `50B9` | shown only while W028 is set |
 |  | 18kPV manual p.72 | `Off-grid overload` (alarm table) | overload on the LOAD terminal; no countdown |
 |  | 18kPV LCD Menu Map p.9, p.16 | `Offgrid overload` | as the manual; no countdown |
+|  | Monitor Center live-data page | `EPS overload recovery time` | a countdown in seconds, only when the unit has one running |
 
 #### IR 175: the EPS-overload recovery countdown
 

@@ -79,7 +79,7 @@
 | HR 2101 b5-8 | SmartLoadByTimeAndSOCVolt | Smart load based on Time + SOC/Volt (ports 1-4) | One bit per port. The port is on only inside a time window and while SOC or voltage is above the end value. | firmware trace |
 | HR 2102 b0 | InverterCommBypass | Run without inverter data | Hides warning W000, bypasses the generator SOC and voltage control, fixes AC couple to on with grid and off without, and forces the busbar protection off. | firmware trace |
 | HR 2102 b1 | GridWarningOff | Hide grid warnings | Stops the no-grid warning W016 and, on IAAB-16, clears W017 and W018. | firmware trace |
-| HR 2103 | ShedPriority | Smart-load shedding order | Four bits per port, port 1 lowest. Bits 0-1 are the rank: the highest rank is shed first. Bit 2 marks a port to shed only after the unmarked ones. The default is 0x3210. The ranks must all differ. Needs IAAB-16. | firmware trace |
+| HR 2103 | ShedPriority | Smart-load shedding order | Four bits per port, port 1 lowest. Bits 0-1 are the rank: 0 highest priority, 1 high, 2 low, 3 lowest, and the lowest priority is shed first. Bit 2 marks a port to shed only after the unmarked ones. The default is 0x3210. The ranks must all differ. Needs IAAB-16. | firmware trace |
 | HR 2104 | ShedPowerLimit | Smart-load total power limit | When the smart loads together draw more than this, ports are switched off one at a time. Needs IAAB-16. | firmware trace |
 | HR 2105 | LastSave_YearMonth | Last save: year, month | Packed like HR 12: year low, month high. Needs IAAB-16. | firmware trace |
 | HR 2106 | LastSave_DayHour | Last save: day, hour | Packed like HR 13: day low, hour high. Needs IAAB-16. | firmware trace |
@@ -357,7 +357,7 @@ The port settings are one struct at `0x2000A5E8`, `+0x200` from HR 0's. Offsets 
 | BusbarProtectionEn | **medium:** gates the check behind the manual's error E003 |
 | SmartLoadBySOCVolt, SmartLoadByTimeAndSOCVolt | **high:** the controller was run with all four bit pairs, in and out of the window, with and without grid. The manual's Monitor Center chapter (v2.0.8 §10.1) lists `Smart load based on` with `Time`, `SOC/Volt` and `Time + SOC/Volt` ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)) |
 | ShedPowerLimit | **medium:** run in emulation on IAAB-16, and manual v2.0.8 §12.3 describes W003 as going over the configured load-shedding power limit. The unit is firmware-proven |
-| ShedPriority | **low:** run in emulation on IAAB-16 with a clear result, but only the vendor's changelog mentions a priority |
+| ShedPriority | **low:** run in emulation on IAAB-16 with a clear result. The site offers `Smart Load Priority` for each port, from `Highest` to `Lowest` ([docs/65](../../../65-monitor-center-working-mode.md#the-gridboss)), but the [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12) lifts only a medium |
 | HR 2102 | **low:** read from the code; bit 0's effect on W000 and on the smart loads was run. The cloud's name for bit 0 is a separate-panel mode, for bit 1 running without grid; cloud names aren't a rating signal |
 | HR 2105-2107 | **low:** read from the code |
 | HR 2000, 2001 | **—:** nothing reads them |

@@ -22,24 +22,24 @@ codes on some model or firmware. A `—` isn't served.
 | IR 5 | ⚠️ | b0-7 `SOC`, 1 %, very high<br>b8-15 `SOH`, 1 %, very high | b0-7 `SOC`, 1 %, very high<br>b8-15 `SOH`, 1 %, very high | b0-7 `SOC`, 1 %, very high<br>b8-15 `SOH`, 1 %, very high | b0-7 `SOC`, 1 %, medium<br>b8-15 `SOH`, 1 %, medium | `Vgrid_L2`, 0.1 V, high |
 | IR 6 | ⚠️ | `InternalFault`, raw, medium | `InternalFault`, raw, low | `InternalFault`, raw, medium | `InternalFault`, raw, low | `Vups_L1`, 0.1 V, high |
 | IR 7 | ⚠️ | `Ppv1`, 1 W, very high | `Ppv1`, 1 W, very high | `Ppv1`, 1 W, very high | `Ppv1`, 1 W, medium | `Vups_L2`, 0.1 V, high |
-| IR 8 | ⚠️ | `Ppv2`, 1 W, very high | `Ppv2`, 1 W, very high | `Ppv2`, 1 W, very high | `Ppv2`, 1 W, medium | `Vgen_L1`, 0.1 V, medium |
-| IR 9 | ⚠️ | — | `Ppv3`, 1 W, very high | — | `Ppv3`, 1 W, medium | `Vgen_L2`, 0.1 V, medium |
-| IR 10 | ⚠️ | `Pcharge`, 1 W, very high | `Pcharge`, 1 W, very high | `Pcharge`, 1 W, very high | `Pcharge`, 1 W, medium | `Igrid_L1`, 0.1 A, medium |
-| IR 11 | ⚠️ | `Pdischarge`, 1 W, very high | `Pdischarge`, 1 W, very high | `Pdischarge`, 1 W, very high | `Pdischarge`, 1 W, medium | `Igrid_L2`, 0.1 A, medium |
-| IR 12 | ⚠️ | `VacR`, 0.1 V, very high | `VacR`, 0.1 V, very high | `VacR`, 0.1 V, very high | `VacR`, 0.1 V, medium | `Iload_L1`, 0.1 A, medium |
-| IR 13 | ⚠️ | `GenVoltMirror`, 0.1 V, high | b0-7 `NoDisChgReason`, 1 , high | `GenVoltMirror`, 0.1 V, high | `NoDisChgReason`, low | `Iload_L2`, 0.1 A, medium |
-| IR 14 | ⚠️ | `StatusFlags`, bits, low | `GridOnOffCount`, 1 , high | `VacT` (unconfirmed), 1 , low | `GridOnOffCount`, 1 count, low | `Igen_L1`, 0.1 A, medium |
-| IR 15 | ⚠️ | `Fac`, 0.01 Hz, very high | `Fac`, 0.01 Hz, very high | `Fac`, 0.01 Hz, very high | `Fac`, 0.01 Hz, medium | `Igen_L2`, 0.1 A, medium |
+| IR 8 | ⚠️ | `Ppv2`, 1 W, very high | `Ppv2`, 1 W, very high | `Ppv2`, 1 W, very high | `Ppv2`, 1 W, medium | `Vgen_L1`, 0.1 V, high |
+| IR 9 | ⚠️ | — | `Ppv3`, 1 W, very high | — | `Ppv3`, 1 W, medium | `Vgen_L2`, 0.1 V, high |
+| IR 10 | ⚠️ | `Pcharge`, 1 W, very high | `Pcharge`, 1 W, very high | `Pcharge`, 1 W, very high | `Pcharge`, 1 W, medium | `Igrid_L1`, 0.1 A, high |
+| IR 11 | ⚠️ | `Pdischarge`, 1 W, very high | `Pdischarge`, 1 W, very high | `Pdischarge`, 1 W, very high | `Pdischarge`, 1 W, medium | `Igrid_L2`, 0.1 A, high |
+| IR 12 | ⚠️ | `VacR`, 0.1 V, very high | `VacR`, 0.1 V, very high | `VacR`, 0.1 V, very high | `VacR`, 0.1 V, medium | `Iload_L1`, 0.1 A, high |
+| IR 13 | ⚠️ | `GenVoltMirror`, 0.1 V, high | b0-7 `NoDisChgReason`, 1 , high | `GenVoltMirror`, 0.1 V, high | `NoDisChgReason`, low | `Iload_L2`, 0.1 A, high |
+| IR 14 | ⚠️ | `StatusFlags`, bits, low | `GridOnOffCount`, 1 , high | `VacT` (unconfirmed), 1 , low | `GridOnOffCount`, 1 count, low | `Igen_L1`, 0.1 A, high |
+| IR 15 | ⚠️ | `Fac`, 0.01 Hz, very high | `Fac`, 0.01 Hz, very high | `Fac`, 0.01 Hz, very high | `Fac`, 0.01 Hz, medium | `Igen_L2`, 0.1 A, high |
 | IR 16 | ⚠️ | `Pinv`, 1 W, very high | `Pinv`, 1 W, very high | `Pinv`, 1 W, very high | `Pinv`, 1 W, medium | `Iups_L1`, 0.1 A, high |
 | IR 17 | ⚠️ | `Prec`, 1 W, very high | `Prec`, 1 W, very high | `Prec`, 1 W, very high | `Prec`, 1 W, medium | `Iups_L2`, 0.1 A, high |
 | IR 18 | ⚠️ | `IinvRMS`, 0.01 A, medium | `IinvRMS`, 0.01 A, low | `IinvRMS`, 0.01 A, medium | `IinvRMS`, 0.01 A, medium | `Iport1_L1`, 0.1 A, high |
-| IR 19 | ⚠️ | `PF`, 0.001 , medium | `PF`, 0.001 , low | `PF`, 0.001 , low | `PF`, 0.001 , medium | `Iport1_L2`, 0.1 A, high |
-| IR 20 | ⚠️ | `VepsR`, 0.1 V, very high | `VepsR`, 0.1 V, very high | `VepsR`, 0.1 V, very high | `VepsR`, 0.1 V, medium | `Iport2_L1`, 0.1 A, medium |
-| IR 21 | ⚠️ | `RunTrace_NextStatus`, 1 , high | `ExitReason1`, 1 , high | `RunTrace_NextStatus`, 1 , high | `ExitReason1`, low | `Iport2_L2`, 0.1 A, medium |
-| IR 22 | ⚠️ | `ExitReason2`, 1 , medium | `ExitReason2`, 1 , high | `VepsT` (unconfirmed), 1 , low | `ExitReason2`, low | `Iport3_L1`, 0.1 A, medium |
-| IR 23 | ⚠️ | `Feps`, 0.01 Hz, very high | `Feps`, 0.01 Hz, very high | `Feps`, 0.01 Hz, very high | `Feps`, 0.01 Hz, medium | `Iport3_L2`, 0.1 A, medium |
-| IR 24 | ⚠️ | `Peps`, 1 W, very high | `Peps`, 1 W, very high | `Peps`, 1 W, very high | `Peps`, 1 W, medium | `Iport4_L1`, 0.1 A, medium |
-| IR 25 | ⚠️ | `Seps`, 1 VA, very high | `Seps`, 1 VA, very high | `Seps`, 1 VA, very high | `Seps`, 1 VA, medium | `Iport4_L2`, 0.1 A, medium |
+| IR 19 | ⚠️ | `PF`, 0.001 , high name, low scale | `PF`, 0.001 , low | `PF`, 0.001 , low | `PF`, 0.001 , medium | `Iport1_L2`, 0.1 A, high |
+| IR 20 | ⚠️ | `VepsR`, 0.1 V, very high | `VepsR`, 0.1 V, very high | `VepsR`, 0.1 V, very high | `VepsR`, 0.1 V, medium | `Iport2_L1`, 0.1 A, high |
+| IR 21 | ⚠️ | `RunTrace_NextStatus`, 1 , high | `ExitReason1`, 1 , high | `RunTrace_NextStatus`, 1 , high | `ExitReason1`, low | `Iport2_L2`, 0.1 A, high |
+| IR 22 | ⚠️ | `ExitReason2`, 1 , medium | `ExitReason2`, 1 , high | `VepsT` (unconfirmed), 1 , low | `ExitReason2`, low | `Iport3_L1`, 0.1 A, high |
+| IR 23 | ⚠️ | `Feps`, 0.01 Hz, very high | `Feps`, 0.01 Hz, very high | `Feps`, 0.01 Hz, very high | `Feps`, 0.01 Hz, medium | `Iport3_L2`, 0.1 A, high |
+| IR 24 | ⚠️ | `Peps`, 1 W, very high | `Peps`, 1 W, very high | `Peps`, 1 W, very high | `Peps`, 1 W, medium | `Iport4_L1`, 0.1 A, high |
+| IR 25 | ⚠️ | `Seps`, 1 VA, very high | `Seps`, 1 VA, very high | `Seps`, 1 VA, very high | `Seps`, 1 VA, medium | `Iport4_L2`, 0.1 A, high |
 | IR 26 | ⚠️ | `Ptogrid`, 1 W, low (user override) | `Ptogrid`, 1 W, very high | `Ptogrid`, 1 W, low (user override) | `Ptogrid`, 1 W, medium | `Pgrid_L1`, 1 W, high |
 | IR 27 | ⚠️ | `Ptouser`, 1 W, very high | `Ptouser`, 1 W, very high | `Ptouser`, 1 W, very high | `Ptouser`, 1 W, medium | `Pgrid_L2`, 1 W, high |
 | IR 28 | ⚠️ | `Epv1_day`, 0.1 kWh, very high | `Epv1_day`, 0.1 kWh, very high | `Epv1_day`, 0.1 kWh, very high | `Epv1_day`, 0.1 kWh, medium | `Pload_L1`, 1 W, high |
@@ -48,15 +48,15 @@ codes on some model or firmware. A `—` isn't served.
 | IR 31 | ⚠️ | `Einv_day`, 0.1 kWh, very high | `Einv_day`, 0.1 kWh, very high | `Einv_day`, 0.1 kWh, very high | `Einv_day`, 0.1 kWh, medium | `Pgen_L2`, 1 W, high |
 | IR 32 | ⚠️ | `Erec_day`, 0.1 kWh, very high | `Erec_day`, 0.1 kWh, very high | `Erec_day`, 0.1 kWh, very high | `Erec_day`, 0.1 kWh, medium | `Pups_L1`, 1 W, high |
 | IR 33 | ⚠️ | `Echg_day`, 0.1 kWh, very high | `Echg_day`, 0.1 kWh, very high | `Echg_day`, 0.1 kWh, very high | `Echg_day`, 0.1 kWh, medium | `Pups_L2`, 1 W, high |
-| IR 34 | ⚠️ | `Edischg_day`, 0.1 kWh, very high | `Edischg_day`, 0.1 kWh, very high | `Edischg_day`, 0.1 kWh, very high | `Edischg_day`, 0.1 kWh, medium | `Pport1_L1`, 1 W, medium |
-| IR 35 | ⚠️ | `Eeps_day`, 0.1 kWh, very high | `Eeps_day`, 0.1 kWh, very high | `Eeps_day`, 0.1 kWh, very high | `Eeps_day`, 0.1 kWh, medium | `Pport1_L2`, 1 W, medium |
-| IR 36 | ⚠️ | `Etogrid_day`, 0.1 kWh, low (user override) | `Etogrid_day`, 0.1 kWh, very high | `Etogrid_day`, 0.1 kWh, low (user override) | `Etogrid_day`, 0.1 kWh, medium | `Pport2_L1`, 1 W, medium |
-| IR 37 | ⚠️ | `Etouser_day`, 0.1 kWh, very high | `Etouser_day`, 0.1 kWh, very high | `Etouser_day`, 0.1 kWh, very high | `Etouser_day`, 0.1 kWh, medium | `Pport2_L2`, 1 W, medium |
-| IR 38 | ⚠️ | `Vbus1`, 0.1 V, very high | `Vbus1`, 0.1 V, very high | `Vbus1`, 0.1 V, very high | `Vbus1`, 0.1 V, medium | `Pport3_L1`, 1 W, medium |
-| IR 39 | ⚠️ | `Vbus2`, 0.1 V, very high | `Vbus2`, 0.1 V, very high | `Vbus2`, 0.1 V, very high | `Vbus2`, 0.1 V, medium | `Pport3_L2`, 1 W, medium |
-| IR 40 | ⚠️ | `Epv1_all` low word, 0.1 kWh, very high | `Epv1_all` low word, 0.1 kWh, very high | `Epv1_all` low word, 0.1 kWh, very high | `Epv1_all` low word, 0.1 kWh, medium | `Pport4_L1`, 1 W, medium |
-| IR 41 | ⚠️ | `Epv1_all` high word, 0.1 kWh, very high | `Epv1_all` high word, 0.1 kWh, very high | `Epv1_all` high word, 0.1 kWh, very high | `Epv1_all` high word, 0.1 kWh, medium | `Pport4_L2`, 1 W, medium |
-| IR 42 | ⚠️ | `Epv2_all` low word, 0.1 kWh, very high | `Epv2_all` low word, 0.1 kWh, very high | `Epv2_all` low word, 0.1 kWh, very high | `Epv2_all` low word, 0.1 kWh, medium | `EloadNB_day`, 0.1 kWh, medium |
+| IR 34 | ⚠️ | `Edischg_day`, 0.1 kWh, very high | `Edischg_day`, 0.1 kWh, very high | `Edischg_day`, 0.1 kWh, very high | `Edischg_day`, 0.1 kWh, medium | `Pport1_L1`, 1 W, high |
+| IR 35 | ⚠️ | `Eeps_day`, 0.1 kWh, very high | `Eeps_day`, 0.1 kWh, very high | `Eeps_day`, 0.1 kWh, very high | `Eeps_day`, 0.1 kWh, medium | `Pport1_L2`, 1 W, high |
+| IR 36 | ⚠️ | `Etogrid_day`, 0.1 kWh, low (user override) | `Etogrid_day`, 0.1 kWh, very high | `Etogrid_day`, 0.1 kWh, low (user override) | `Etogrid_day`, 0.1 kWh, medium | `Pport2_L1`, 1 W, high |
+| IR 37 | ⚠️ | `Etouser_day`, 0.1 kWh, very high | `Etouser_day`, 0.1 kWh, very high | `Etouser_day`, 0.1 kWh, very high | `Etouser_day`, 0.1 kWh, medium | `Pport2_L2`, 1 W, high |
+| IR 38 | ⚠️ | `Vbus1`, 0.1 V, very high | `Vbus1`, 0.1 V, very high | `Vbus1`, 0.1 V, very high | `Vbus1`, 0.1 V, medium | `Pport3_L1`, 1 W, high |
+| IR 39 | ⚠️ | `Vbus2`, 0.1 V, very high | `Vbus2`, 0.1 V, very high | `Vbus2`, 0.1 V, very high | `Vbus2`, 0.1 V, medium | `Pport3_L2`, 1 W, high |
+| IR 40 | ⚠️ | `Epv1_all` low word, 0.1 kWh, very high | `Epv1_all` low word, 0.1 kWh, very high | `Epv1_all` low word, 0.1 kWh, very high | `Epv1_all` low word, 0.1 kWh, medium | `Pport4_L1`, 1 W, high |
+| IR 41 | ⚠️ | `Epv1_all` high word, 0.1 kWh, very high | `Epv1_all` high word, 0.1 kWh, very high | `Epv1_all` high word, 0.1 kWh, very high | `Epv1_all` high word, 0.1 kWh, medium | `Pport4_L2`, 1 W, high |
+| IR 42 | ⚠️ | `Epv2_all` low word, 0.1 kWh, very high | `Epv2_all` low word, 0.1 kWh, very high | `Epv2_all` low word, 0.1 kWh, very high | `Epv2_all` low word, 0.1 kWh, medium | `EloadNB_day`, 0.1 kWh, high |
 | IR 43 |  | `Epv2_all` high word, 0.1 kWh, very high | `Epv2_all` high word, 0.1 kWh, very high | `Epv2_all` high word, 0.1 kWh, very high | `Epv2_all` high word, 0.1 kWh, medium | — |
 | IR 44 | ⚠️ | — | `Epv3_all` low word, 0.1 kWh, very high | — | `Epv3_all` low word, 0.1 kWh, medium | `Eups_day`, 0.1 kWh, high |
 | IR 45 |  | — | `Epv3_all` high word, 0.1 kWh, very high | — | `Epv3_all` high word, 0.1 kWh, medium | — |
@@ -64,23 +64,23 @@ codes on some model or firmware. A `—` isn't served.
 | IR 47 |  | `Einv_all` high word, 0.1 kWh, very high | `Einv_all` high word, 0.1 kWh, very high | `Einv_all` high word, 0.1 kWh, very high | `Einv_all` high word, 0.1 kWh, medium | — |
 | IR 48 | ⚠️ | `Erec_all` low word, 0.1 kWh, very high | `Erec_all` low word, 0.1 kWh, very high | `Erec_all` low word, 0.1 kWh, very high | `Erec_all` low word, 0.1 kWh, medium | `Eimport_day`, 0.1 kWh, high |
 | IR 49 |  | `Erec_all` high word, 0.1 kWh, very high | `Erec_all` high word, 0.1 kWh, very high | `Erec_all` high word, 0.1 kWh, very high | `Erec_all` high word, 0.1 kWh, medium | — |
-| IR 50 | ⚠️ | `Echg_all` low word, 0.1 kWh, very high | `Echg_all` low word, 0.1 kWh, very high | `Echg_all` low word, 0.1 kWh, very high | `Echg_all` low word, 0.1 kWh, medium | `Egen_day`, 0.1 kWh, medium |
+| IR 50 | ⚠️ | `Echg_all` low word, 0.1 kWh, very high | `Echg_all` low word, 0.1 kWh, very high | `Echg_all` low word, 0.1 kWh, very high | `Echg_all` low word, 0.1 kWh, medium | `Egen_day`, 0.1 kWh, high |
 | IR 51 |  | `Echg_all` high word, 0.1 kWh, very high | `Echg_all` high word, 0.1 kWh, very high | `Echg_all` high word, 0.1 kWh, very high | `Echg_all` high word, 0.1 kWh, medium | — |
-| IR 52 | ⚠️ | `Edischg_all` low word, 0.1 kWh, very high | `Edischg_all` low word, 0.1 kWh, very high | `Edischg_all` low word, 0.1 kWh, very high | `Edischg_all` low word, 0.1 kWh, medium | `Eport1_load_day`, 0.1 kWh, medium |
+| IR 52 | ⚠️ | `Edischg_all` low word, 0.1 kWh, very high | `Edischg_all` low word, 0.1 kWh, very high | `Edischg_all` low word, 0.1 kWh, very high | `Edischg_all` low word, 0.1 kWh, medium | `Eport1_load_day`, 0.1 kWh, high |
 | IR 53 |  | `Edischg_all` high word, 0.1 kWh, very high | `Edischg_all` high word, 0.1 kWh, very high | `Edischg_all` high word, 0.1 kWh, very high | `Edischg_all` high word, 0.1 kWh, medium | — |
-| IR 54 | ⚠️ | `Eeps_all` low word, 0.1 kWh, very high | `Eeps_all` low word, 0.1 kWh, very high | `Eeps_all` low word, 0.1 kWh, very high | `Eeps_all` low word, 0.1 kWh, medium | `Eport2_load_day`, 0.1 kWh, medium |
+| IR 54 | ⚠️ | `Eeps_all` low word, 0.1 kWh, very high | `Eeps_all` low word, 0.1 kWh, very high | `Eeps_all` low word, 0.1 kWh, very high | `Eeps_all` low word, 0.1 kWh, medium | `Eport2_load_day`, 0.1 kWh, high |
 | IR 55 |  | `Eeps_all` high word, 0.1 kWh, very high | `Eeps_all` high word, 0.1 kWh, very high | `Eeps_all` high word, 0.1 kWh, very high | `Eeps_all` high word, 0.1 kWh, medium | — |
-| IR 56 | ⚠️ | `Etogrid_all` low word, 0.1 kWh, low (user override) | `Etogrid_all` low word, 0.1 kWh, very high | `Etogrid_all` low word, 0.1 kWh, low (user override) | `Etogrid_all` low word, 0.1 kWh, medium | `Eport3_load_day`, 0.1 kWh, medium |
+| IR 56 | ⚠️ | `Etogrid_all` low word, 0.1 kWh, low (user override) | `Etogrid_all` low word, 0.1 kWh, very high | `Etogrid_all` low word, 0.1 kWh, low (user override) | `Etogrid_all` low word, 0.1 kWh, medium | `Eport3_load_day`, 0.1 kWh, high |
 | IR 57 |  | `Etogrid_all` high word, 0.1 kWh, low (user override) | `Etogrid_all` high word, 0.1 kWh, very high | `Etogrid_all` high word, 0.1 kWh, low (user override) | `Etogrid_all` high word, 0.1 kWh, medium | — |
-| IR 58 | ⚠️ | `Etouser_all` low word, 0.1 kWh, very high | `Etouser_all` low word, 0.1 kWh, very high | `Etouser_all` low word, 0.1 kWh, very high | `Etouser_all` low word, 0.1 kWh, medium | `Eport4_load_day`, 0.1 kWh, medium |
+| IR 58 | ⚠️ | `Etouser_all` low word, 0.1 kWh, very high | `Etouser_all` low word, 0.1 kWh, very high | `Etouser_all` low word, 0.1 kWh, very high | `Etouser_all` low word, 0.1 kWh, medium | `Eport4_load_day`, 0.1 kWh, high |
 | IR 59 |  | `Etouser_all` high word, 0.1 kWh, very high | `Etouser_all` high word, 0.1 kWh, very high | `Etouser_all` high word, 0.1 kWh, very high | `Etouser_all` high word, 0.1 kWh, medium | — |
 | IR 60 | ⚠️ | `FaultCode` low word, bits, very high | `FaultCode` low word, bits, very high | `FaultCode` low word, bits, very high low word, high high word | `FaultCode` low word, bits, medium | `Eport1_ac_day`, 0.1 kWh, high |
 | IR 61 |  | `FaultCode` high word, bits, very high | `FaultCode` high word, bits, very high | `FaultCode` high word, bits, very high low word, high high word | `FaultCode` high word, bits, medium | — |
-| IR 62 | ⚠️ | `WarningCode` low word, bits, very high | `WarningCode` low word, bits, very high | `WarningCode` low word, bits, very high | `WarningCode` low word, bits, medium | `Eport2_ac_day`, 0.1 kWh, medium |
+| IR 62 | ⚠️ | `WarningCode` low word, bits, very high | `WarningCode` low word, bits, very high | `WarningCode` low word, bits, very high | `WarningCode` low word, bits, medium | `Eport2_ac_day`, 0.1 kWh, high |
 | IR 63 |  | `WarningCode` high word, bits, very high | `WarningCode` high word, bits, very high | `WarningCode` high word, bits, very high | `WarningCode` high word, bits, medium | — |
-| IR 64 | ⚠️ | — | `Tinner`, 1 °C, high | `Tinner`, 1 °C, medium | `Tinner`, 1 °C, low name, medium unit | `Eport3_ac_day`, 0.1 kWh, medium |
+| IR 64 | ⚠️ | — | `Tinner`, 1 °C, high | `Tinner`, 1 °C, medium | `Tinner`, 1 °C, low name, medium unit | `Eport3_ac_day`, 0.1 kWh, high |
 | IR 65 |  | `Tradiator1`, 1 °C, very high | `Tradiator1`, 1 °C, high | `Tradiator1`, 1 °C, very high | `Tradiator1`, 1 °C, low name, medium unit | — |
-| IR 66 | ⚠️ | `Tradiator2`, 1 °C, very high | `Tradiator2`, 1 °C, high | `Tradiator2`, 1 °C, very high | `Tradiator2`, 1 °C, low name, medium unit | `Eport4_ac_day`, 0.1 kWh, medium |
+| IR 66 | ⚠️ | `Tradiator2`, 1 °C, very high | `Tradiator2`, 1 °C, high | `Tradiator2`, 1 °C, very high | `Tradiator2`, 1 °C, low name, medium unit | `Eport4_ac_day`, 0.1 kWh, high |
 | IR 67 | ⚠️ | — | `OcpCount`, 1 , high | `Tbat`, 1 °C, medium | `OcpCount`, 1 count, low | — |
 | IR 68 | ⚠️ | `Uart4Status`, low | `Uart4Status` (unconfirmed), low | `Uart4Status` (unconfirmed), low | `Uart4Status` (unconfirmed), low | `EloadNB_all` low word, 0.1 kWh, high |
 | IR 69 | ⚠️ | `RunningTime` low word, 1 s, medium | `RunningTime` low word, 1 s, low | `RunningTime` low word, 1 s, medium | `RunningTime` low word, 1 s, medium | `EloadNB_all` high word, 0.1 kWh, high |
@@ -91,57 +91,57 @@ codes on some model or firmware. A `—` isn't served.
 | IR 74 |  | `uwAutoTestTripValue`, 0.1 V / 0.01 Hz (by step), low | `uwAutoTestTripValue`, 0.1 V / 0.01 Hz (by step), low | `uwAutoTestTripValue`, 0.1 V / 0.01 Hz (by step), low | `uwAutoTestTripValue`, 0.1 V / 0.01 Hz (by step), medium | — |
 | IR 75 |  | `uwAutoTestTripTime`, 1 ms, low | `uwAutoTestTripTime`, 1 ms, low | `uwAutoTestTripTime`, 1 ms, low | `uwAutoTestTripTime`, 1 ms, medium | — |
 | IR 76 | ⚠️ | `StatusBits76`, low | `StatusBits76` (unconfirmed), low | `StatusBits76` (unconfirmed), low | `StatusBits76` (unconfirmed), low | `Eexport_all` low word, 0.1 kWh, high |
-| IR 77 | ⚠️ | b0 `ACInputType`, 1 , high<br>b1 `ACCoupleFlow`, medium<br>b2 `ACCoupleActive`, high<br>b3 `SmartLoadFlow`, low<br>b4 `SmartLoadActive`, high (user override, provisional)<br>b5 `StatusBit77_5`, low<br>b6-15 `StatusBits77_6`, bits, low | b0 `ACInputType`, 1 , medium<br>b1 `ACCoupleFlow`, low<br>b2 `ACCoupleActive`, high<br>b3 `SmartLoadFlow` (unconfirmed), low<br>b4 `SmartLoadActive` (unconfirmed), low<br>b5 `StatusBit77_5` (unconfirmed), low<br>b6-15 `StatusBits77_6`, bits, low | b0 `ACInputType`, 1 , high<br>b1 `ACCoupleFlow`, low<br>b2 `ACCoupleActive`, high<br>b3 `SmartLoadFlow`, low<br>b4 `SmartLoadActive`, high (user override, provisional)<br>b5 `StatusBit77_5`, low<br>b6-15 `StatusBits77_6`, bits, low | b0 `ACInputType`, 1 , medium<br>b1 `ACCoupleFlow`, medium<br>b2 `ACCoupleActive`, medium<br>b3 `SmartLoadFlow`, medium<br>b4 `SmartLoadActive`, medium<br>b5 `StatusBit77_5` (unconfirmed), low<br>b6-15 `StatusBits77_6`, bits, low | `Eexport_all` high word, 0.1 kWh, high |
+| IR 77 | ⚠️ | b0 `ACInputType`, 1 , high<br>b1 `ACCoupleFlow`, high<br>b2 `ACCoupleActive`, high<br>b3 `SmartLoadFlow`, low<br>b4 `SmartLoadActive`, high (user override, provisional)<br>b5 `StatusBit77_5`, low<br>b6-15 `StatusBits77_6`, bits, low | b0 `ACInputType`, 1 , high<br>b1 `ACCoupleFlow`, low<br>b2 `ACCoupleActive`, high<br>b3 `SmartLoadFlow` (unconfirmed), low<br>b4 `SmartLoadActive` (unconfirmed), low<br>b5 `StatusBit77_5` (unconfirmed), low<br>b6-15 `StatusBits77_6`, bits, low | b0 `ACInputType`, 1 , high<br>b1 `ACCoupleFlow`, low<br>b2 `ACCoupleActive`, high<br>b3 `SmartLoadFlow`, low<br>b4 `SmartLoadActive`, high (user override, provisional)<br>b5 `StatusBit77_5`, low<br>b6-15 `StatusBits77_6`, bits, low | b0 `ACInputType`, 1 , medium<br>b1 `ACCoupleFlow`, medium<br>b2 `ACCoupleActive`, medium<br>b3 `SmartLoadFlow`, medium<br>b4 `SmartLoadActive`, medium<br>b5 `StatusBit77_5` (unconfirmed), low<br>b6-15 `StatusBits77_6`, bits, low | `Eexport_all` high word, 0.1 kWh, high |
 | IR 78 | ⚠️ | — | `Word78`, low | — | `HardwareStraps`, low | — |
 | IR 79 |  | `BatPackGroups`, 1 , low | `BatPackGroups` (unconfirmed), 1 , low | `BatPackGroups` (unconfirmed), 1 , low | `BatPackGroups`, 1 , low | — |
 | IR 80 | ⚠️ | `BatTypeEcho`, low | `BatTypeEcho` (unconfirmed), low | `BatTypeEcho` (unconfirmed), low | `BatTypeEcho`, low | `Eimport_all` low word, 0.1 kWh, high |
 | IR 81 | ⚠️ | `MaxChgCurr`, 0.1 A, very high | `MaxChgCurr`, 0.1 A, very high | `MaxChgCurr`, 0.1 A, very high | `MaxChgCurr`, 0.1 A, medium | `Eimport_all` high word, 0.1 kWh, high |
 | IR 82 |  | `MaxDischgCurr`, 0.1 A, high | `MaxDischgCurr`, 0.1 A, very high | `MaxDischgCurr`, 0.1 A, high | `MaxDischgCurr`, 0.1 A, medium | — |
 | IR 83 |  | `ChargeVoltRef`, 0.1 V, very high | `ChargeVoltRef`, 0.1 V, very high | `ChargeVoltRef`, 0.1 V, very high | `ChargeVoltRef`, 0.1 V, medium | — |
-| IR 84 | ⚠️ | `DischgCutVolt`, 0.1 V, very high | `DischgCutVolt`, 0.1 V, very high | `DischgCutVolt`, 0.1 V, very high | `DischgCutVolt`, 0.1 V, medium | `Egen_all` low word, 0.1 kWh, medium |
-| IR 85 | ⚠️ | `BatStatus0_BMS`, 1 , low | — | `BatStatus0_BMS`, 1 , low | `BatStatus0_BMS`, 1 , low | `Egen_all` high word, 0.1 kWh, medium |
+| IR 84 | ⚠️ | `DischgCutVolt`, 0.1 V, very high | `DischgCutVolt`, 0.1 V, very high | `DischgCutVolt`, 0.1 V, very high | `DischgCutVolt`, 0.1 V, medium | `Egen_all` low word, 0.1 kWh, high |
+| IR 85 | ⚠️ | `BatStatus0_BMS`, 1 , low | — | `BatStatus0_BMS`, 1 , low | `BatStatus0_BMS`, 1 , low | `Egen_all` high word, 0.1 kWh, high |
 | IR 86 |  | `BatStatus1_BMS`, 1 , low | — | `BatStatus1_BMS`, 1 , low | `BatStatus1_BMS`, 1 , low | — |
-| IR 87 |  | `BatStatus2_BMS`, bits, medium | — | `BatStatus2_BMS`, bits, medium | `BatStatus2_BMS`, bits, low | — |
-| IR 88 | ⚠️ | `BatStatus3_BMS`, bits, medium | — | `BatStatus3_BMS`, bits, low | `BatStatus3_BMS`, bits, low | `Eport1_load_all` low word, 0.1 kWh, medium |
-| IR 89 | ⚠️ | `BatStatus4_BMS`, bits, medium | — | `BatStatus4_BMS`, bits, low | `BatStatus4_BMS`, bits, low | `Eport1_load_all` high word, 0.1 kWh, medium |
+| IR 87 |  | `BatStatus2_BMS`, bits, high | — | `BatStatus2_BMS`, bits, high | `BatStatus2_BMS`, bits, low | — |
+| IR 88 | ⚠️ | `BatStatus3_BMS`, bits, medium | — | `BatStatus3_BMS`, bits, low | `BatStatus3_BMS`, bits, low | `Eport1_load_all` low word, 0.1 kWh, high |
+| IR 89 | ⚠️ | `BatStatus4_BMS`, bits, medium | — | `BatStatus4_BMS`, bits, low | `BatStatus4_BMS`, bits, low | `Eport1_load_all` high word, 0.1 kWh, high |
 | IR 90 | ⚠️ | `SafetyWord1` high word, 1 , low | — | `BatStatus5_BMS` (unconfirmed), 1 , low | `BatStatus5_BMS`, 1 , low | — |
 | IR 91 | ⚠️ | `SafetyWord1` low word, 1 , low | — | `BatStatus6_BMS` (unconfirmed), 1 , low | `BatStatus6_BMS`, 1 , low | — |
-| IR 92 | ⚠️ | `SafetyWord2` high word, 1 , low | — | `BatStatus7_BMS` (unconfirmed), 1 , low | `BatStatus7_BMS`, 1 , low | `Eport2_load_all` low word, 0.1 kWh, medium |
-| IR 93 | ⚠️ | `SafetyWord2` low word, 1 , low | — | `BatStatus8_BMS` (unconfirmed), 1 , low | `BatStatus8_BMS`, 1 , low | `Eport2_load_all` high word, 0.1 kWh, medium |
+| IR 92 | ⚠️ | `SafetyWord2` high word, 1 , low | — | `BatStatus7_BMS` (unconfirmed), 1 , low | `BatStatus7_BMS`, 1 , low | `Eport2_load_all` low word, 0.1 kWh, high |
+| IR 93 | ⚠️ | `SafetyWord2` low word, 1 , low | — | `BatStatus8_BMS` (unconfirmed), 1 , low | `BatStatus8_BMS`, 1 , low | `Eport2_load_all` high word, 0.1 kWh, high |
 | IR 94 | ⚠️ | `SafetyWord3`, 1 , low | — | `BatStatus9_BMS` (unconfirmed), 1 , low | `BatStatus9_BMS`, 1 , low | — |
 | IR 95 |  | `BatStatus_INV`, bits, high | — | `BatStatus_INV`, bits, low | `BatStatus_INV`, bits, low | — |
-| IR 96 | ⚠️ | `BatParallelNum`, 1 count, medium | `BatParallelNum`, 1 count, low | `BatParallelNum`, 1 count, medium | `BatParallelNum`, 1 count, medium | `Eport3_load_all` low word, 0.1 kWh, medium |
-| IR 97 | ⚠️ | `BatCapacity`, 1 Ah, very high | `BatCapacity`, 1 Ah, very high | `BatCapacity`, 1 Ah, very high | `BatCapacity`, 1 Ah, medium name, low unit | `Eport3_load_all` high word, 0.1 kWh, medium |
+| IR 96 | ⚠️ | `BatParallelNum`, 1 count, high | `BatParallelNum`, 1 count, low | `BatParallelNum`, 1 count, high | `BatParallelNum`, 1 count, medium | `Eport3_load_all` low word, 0.1 kWh, high |
+| IR 97 | ⚠️ | `BatCapacity`, 1 Ah, very high | `BatCapacity`, 1 Ah, very high | `BatCapacity`, 1 Ah, very high | `BatCapacity`, 1 Ah, medium name, low unit | `Eport3_load_all` high word, 0.1 kWh, high |
 | IR 98 |  | `BatCurrent_BMS`, 0.1 A, high | `BatCurrent_BMS`, 0.1 A, very high | `BatCurrent_BMS`, 0.1 A, high | `BatCurrent_BMS`, 0.1 A, medium | — |
 | IR 99 |  | `FaultCode_BMS`, bits, high | `FaultCode_BMS`, bits, very high | `FaultCode_BMS`, bits, high | `FaultCode_BMS`, bits, medium | — |
-| IR 100 | ⚠️ | `WarningCode_BMS`, bits, high | `WarningCode_BMS`, bits, very high | `WarningCode_BMS`, bits, high | `WarningCode_BMS`, bits, medium | `Eport4_load_all` low word, 0.1 kWh, medium |
-| IR 101 | ⚠️ | `MaxCellVolt_BMS`, 0.001 V, very high | `MaxCellVolt_BMS`, 0.001 V, very high | `MaxCellVolt_BMS`, 0.001 V, very high | `MaxCellVolt_BMS`, 0.001 V, medium | `Eport4_load_all` high word, 0.1 kWh, medium |
+| IR 100 | ⚠️ | `WarningCode_BMS`, bits, high | `WarningCode_BMS`, bits, very high | `WarningCode_BMS`, bits, high | `WarningCode_BMS`, bits, medium | `Eport4_load_all` low word, 0.1 kWh, high |
+| IR 101 | ⚠️ | `MaxCellVolt_BMS`, 0.001 V, very high | `MaxCellVolt_BMS`, 0.001 V, very high | `MaxCellVolt_BMS`, 0.001 V, very high | `MaxCellVolt_BMS`, 0.001 V, medium | `Eport4_load_all` high word, 0.1 kWh, high |
 | IR 102 |  | `MinCellVolt_BMS`, 0.001 V, very high | `MinCellVolt_BMS`, 0.001 V, very high | `MinCellVolt_BMS`, 0.001 V, very high | `MinCellVolt_BMS`, 0.001 V, medium | — |
 | IR 103 |  | `MaxCellTemp_BMS`, 0.1 °C, very high | `MaxCellTemp_BMS`, 0.1 °C, very high | `MaxCellTemp_BMS`, 0.1 °C, very high | `MaxCellTemp_BMS`, 0.1 °C, medium | — |
 | IR 104 | ⚠️ | `MinCellTemp_BMS`, 0.1 °C, very high | `MinCellTemp_BMS`, 0.1 °C, very high | `MinCellTemp_BMS`, 0.1 °C, very high | `MinCellTemp_BMS`, 0.1 °C, medium | `Eport1_ac_all` low word, 0.1 kWh, high |
 | IR 105 | ⚠️ | `DspWord105`, low | `BMSFWUpdateState` (unconfirmed), low | `DspWord105`, low | `BMSFWUpdateState` (unconfirmed), low | `Eport1_ac_all` high word, 0.1 kWh, high |
 | IR 106 |  | `CycleCnt_BMS`, 1 count, very high | `CycleCnt_BMS`, 1 count, very high | `CycleCnt_BMS`, 1 count, very high | `CycleCnt_BMS`, 1 count, low | — |
 | IR 107 |  | `BatVoltSample_INV`, 0.1 V, very high | `BatVoltSample_INV`, 0.1 V, very high | `BatVoltSample_INV`, 0.1 V, very high | `BatVoltSample_INV`, 0.1 V, medium | — |
-| IR 108 | ⚠️ | — | `T1`, 0.1 °C, high | — | `T1`, 0.1 °C, low name, medium unit | `Eport2_ac_all` low word, 0.1 kWh, medium |
-| IR 109 |  | — | — | — | — | `Eport2_ac_all` high word, 0.1 kWh, medium |
+| IR 108 | ⚠️ | — | `T1`, 0.1 °C, high | — | `T1`, 0.1 °C, low name, medium unit | `Eport2_ac_all` low word, 0.1 kWh, high |
+| IR 109 |  | — | — | — | — | `Eport2_ac_all` high word, 0.1 kWh, high |
 | IR 110-111 |  | — | — | — | — | — |
-| IR 112 |  | — | — | — | — | `Eport3_ac_all` low word, 0.1 kWh, medium |
-| IR 113 | ⚠️ | b0-1 `MasterOrSlave`, 1 , conflict<br>b2-3 `SingleOrThreePhase`, 1 , high<br>b8-15 `ParallelNum`, 1 count, very high | b0-1 `MasterOrSlave`, 1 , very high<br>b2-3 `SingleOrThreePhase`, 1 , very high<br>b8-15 `ParallelNum`, 1 count, very high | b0-1 `MasterOrSlave`, 1 , medium<br>b2-3 `SingleOrThreePhase`, 1 , high<br>b8-15 `ParallelNum`, 1 count, very high | b0-1 `MasterOrSlave`, 1 , medium<br>b2-3 `SingleOrThreePhase`, 1 , medium<br>b8-15 `ParallelNum`, 1 count, medium | `Eport3_ac_all` high word, 0.1 kWh, medium |
+| IR 112 |  | — | — | — | — | `Eport3_ac_all` low word, 0.1 kWh, high |
+| IR 113 | ⚠️ | b0-1 `MasterOrSlave`, 1 , conflict<br>b2-3 `SingleOrThreePhase`, 1 , high<br>b8-15 `ParallelNum`, 1 count, very high | b0-1 `MasterOrSlave`, 1 , very high<br>b2-3 `SingleOrThreePhase`, 1 , very high<br>b8-15 `ParallelNum`, 1 count, very high | b0-1 `MasterOrSlave`, 1 , medium<br>b2-3 `SingleOrThreePhase`, 1 , high<br>b8-15 `ParallelNum`, 1 count, very high | b0-1 `MasterOrSlave`, 1 , medium<br>b2-3 `SingleOrThreePhase`, 1 , medium<br>b8-15 `ParallelNum`, 1 count, medium | `Eport3_ac_all` high word, 0.1 kWh, high |
 | IR 114 |  | — | `Pload_home`, 1 W, high | — | `Pload_home`, 1 W, low | — |
 | IR 115 |  | `SerialNumber` word 1 of 5, ASCII, high | `SerialNumber` word 1 of 5, ASCII, high | `SerialNumber` word 1 of 5, ASCII, high | `SerialNumber` word 1 of 5, ASCII, low | — |
-| IR 116 | ⚠️ | `SerialNumber` word 2 of 5, ASCII, high | `SerialNumber` word 2 of 5, ASCII, high | `SerialNumber` word 2 of 5, ASCII, high | `SerialNumber` word 2 of 5, ASCII, low | `Eport4_ac_all` low word, 0.1 kWh, medium |
-| IR 117 | ⚠️ | `SerialNumber` word 3 of 5, ASCII, high | `SerialNumber` word 3 of 5, ASCII, high | `SerialNumber` word 3 of 5, ASCII, high | `SerialNumber` word 3 of 5, ASCII, low | `Eport4_ac_all` high word, 0.1 kWh, medium |
+| IR 116 | ⚠️ | `SerialNumber` word 2 of 5, ASCII, high | `SerialNumber` word 2 of 5, ASCII, high | `SerialNumber` word 2 of 5, ASCII, high | `SerialNumber` word 2 of 5, ASCII, low | `Eport4_ac_all` low word, 0.1 kWh, high |
+| IR 117 | ⚠️ | `SerialNumber` word 3 of 5, ASCII, high | `SerialNumber` word 3 of 5, ASCII, high | `SerialNumber` word 3 of 5, ASCII, high | `SerialNumber` word 3 of 5, ASCII, low | `Eport4_ac_all` high word, 0.1 kWh, high |
 | IR 118 |  | `SerialNumber` word 4 of 5, ASCII, high | `SerialNumber` word 4 of 5, ASCII, high | `SerialNumber` word 4 of 5, ASCII, high | `SerialNumber` word 4 of 5, ASCII, low | — |
 | IR 119 |  | `SerialNumber` word 5 of 5, ASCII, high | `SerialNumber` word 5 of 5, ASCII, high | `SerialNumber` word 5 of 5, ASCII, high | `SerialNumber` word 5 of 5, ASCII, low | — |
 | IR 120 |  | `VBusP`, 0.1 V, very high | `VBusP`, 0.1 V, very high | `VBusP`, 0.1 V, very high | `VBusP`, 0.1 V, low name, medium unit | always 0 |
 | IR 121 |  | `GenVolt`, 0.1 V, very high | `GenVolt`, 0.1 V, very high | `GenVolt`, 0.1 V, very high | `GenVolt`, 0.1 V, medium | always 0 |
-| IR 122 | ⚠️ | `GenFreq`, 0.01 Hz, very high | `GenFreq`, 0.01 Hz, very high | `GenFreq`, 0.01 Hz, very high | `GenFreq`, 0.01 Hz, medium | `FaultCode` low word, bits, medium |
-| IR 123 | ⚠️ | `UptimeSeconds`, 1 s, medium | `GenPower`, 1 W, high (user override) | `GenPower` (unconfirmed), low | `GenPower`, 1 W, medium | `FaultCode` high word, bits, medium |
-| IR 124 | ⚠️ | `StatusBytes`, bits, low | `Egen_day`, 0.1 kWh, high | `Egen_day` (unconfirmed), low | `Egen_day`, 0.1 kWh, medium | `WarningCode` low word, bits, medium |
-| IR 125 | ⚠️ | `ArmFlags` low word, bits, low | `Egen_all` low word, 0.1 kWh, high | `ArmFlags` low word, bits, low | `Egen_all` low word, 0.1 kWh, medium | `WarningCode` high word, bits, medium |
+| IR 122 | ⚠️ | `GenFreq`, 0.01 Hz, very high | `GenFreq`, 0.01 Hz, very high | `GenFreq`, 0.01 Hz, very high | `GenFreq`, 0.01 Hz, medium | `FaultCode` low word, bits, high |
+| IR 123 | ⚠️ | `UptimeSeconds`, 1 s, medium | `GenPower`, 1 W, high | `GenPower` (unconfirmed), low | `GenPower`, 1 W, medium | `FaultCode` high word, bits, high |
+| IR 124 | ⚠️ | `StatusBytes`, bits, low | `Egen_day`, 0.1 kWh, high | `Egen_day` (unconfirmed), low | `Egen_day`, 0.1 kWh, medium | `WarningCode` low word, bits, high |
+| IR 125 | ⚠️ | `ArmFlags` low word, bits, low | `Egen_all` low word, 0.1 kWh, high | `ArmFlags` low word, bits, low | `Egen_all` low word, 0.1 kWh, medium | `WarningCode` high word, bits, high |
 | IR 126 | ⚠️ | `ArmFlags` high word, bits, low<br>b8 `ACFirstActive`, high (user override) | `Egen_all` high word, 0.1 kWh, high | `ArmFlags` high word, bits, low<br>b8 `ACFirstActive`, high (user override) | `Egen_all` high word, 0.1 kWh, medium | `ACSource`, code, medium |
 | IR 127 | ⚠️ | `EPSVoltL1N`, 0.1 V, very high | `EPSVoltL1N`, 0.1 V, very high | `EPSVoltL1N`, 0.1 V, very high | `EPSVoltL1N`, 0.1 V, medium | `FactoryTestResult`, bits, low |
-| IR 128 | ⚠️ | `EPSVoltL2N`, 0.1 V, very high | `EPSVoltL2N`, 0.1 V, very high | `EPSVoltL2N`, 0.1 V, very high | `EPSVoltL2N`, 0.1 V, medium | `Fpll`, 0.01 Hz, medium |
+| IR 128 | ⚠️ | `EPSVoltL2N`, 0.1 V, very high | `EPSVoltL2N`, 0.1 V, very high | `EPSVoltL2N`, 0.1 V, very high | `EPSVoltL2N`, 0.1 V, medium | `Fpll`, 0.01 Hz, high |
 | IR 129 | ⚠️ | `Peps_L1N`, 1 W, very high | `Peps_L1N`, 1 W, very high | `Peps_L1N`, 1 W, very high | `Peps_L1N`, 1 W, medium | `Fgrid`, 0.01 Hz, high |
 | IR 130 | ⚠️ | `Peps_L2N`, 1 W, very high | `Peps_L2N`, 1 W, very high | `Peps_L2N`, 1 W, very high | `Peps_L2N`, 1 W, medium | `GenFreq`, 0.01 Hz, high |
 | IR 131 | ⚠️ | `Seps_L1N`, 1 VA, very high | `Seps_L1N`, 1 VA, very high | `Seps_L1N`, 1 VA, very high | `Seps_L1N`, 1 VA, medium | `SmartPortMode_input`, bits, high |
@@ -166,26 +166,26 @@ codes on some model or firmware. A `—` isn't served.
 | IR 150 | ⚠️ | `AFCI_MaxArcCH2`, raw, medium | `AFCI_MaxArcCH2` (unconfirmed), raw, low | `AFCI_MaxArcCH2`, raw, medium | `DspStartFlags`, low | — |
 | IR 151 | ⚠️ | `AFCI_MaxArcCH3`, raw, medium | `AFCI_MaxArcCH3` (unconfirmed), raw, low | `AFCI_MaxArcCH3`, raw, medium | `ParallelStartReason`, low | — |
 | IR 152 | ⚠️ | `AFCI_MaxArcCH4`, raw, medium | `AFCI_MaxArcCH4` (unconfirmed), raw, low | `AFCI_MaxArcCH4`, raw, medium | `ArmEventCount`, 1 count, low | — |
-| IR 153 |  | `Paccouple`, 1 W, high (user override, provisional) | `Paccouple`, 1 W, high (user override, provisional) | `Paccouple`, 1 W, high (user override, provisional) | `Paccouple`, 1 W, medium | — |
+| IR 153 |  | `Paccouple`, 1 W, high | `Paccouple`, 1 W, high | `Paccouple`, 1 W, high (user override, provisional) | `Paccouple`, 1 W, medium | — |
 | IR 170 |  | `Pload`, 1 W, low (user override) | `Pload`, 1 W, high (user override) | `Pload`, 1 W, low | `Pload`, 1 W, low name, medium unit | — |
 | IR 171 |  | — | `Eload_day`, 0.1 kWh, high | — | `Eload_day`, 0.1 kWh, low name, medium unit | — |
 | IR 172 |  | — | `Eload_all` low word, 0.1 kWh, high | — | `Eload_all` low word, 0.1 kWh, low name, medium unit | — |
 | IR 173 |  | — | `Eload_all` high word, 0.1 kWh, high | — | `Eload_all` high word, 0.1 kWh, low name, medium unit | — |
 | IR 174 | ⚠️ | `StatusBits174`, low | `StatusBits174` (unconfirmed), low | `StatusBits174` (unconfirmed), low | `DspSettingsFail`, low | — |
-| IR 175 |  | — | `EpsRetryCountdown`, 1 s, medium | — | `EpsRetryCountdown`, 1 s, low | — |
+| IR 175 |  | — | `EpsRetryCountdown`, 1 s, high | — | `EpsRetryCountdown`, 1 s, low | — |
 | IR 193 |  | `VgridL1N`, 0.1 V, high | — | `VgridL1N`, 0.1 V, high | — | — |
 | IR 194 |  | `VgridL2N`, 0.1 V, high | — | `VgridL2N`, 0.1 V, high | — | — |
 | IR 195 |  | `GenVoltL1N`, 0.1 V, high | — | `GenVoltL1N`, 0.1 V, high | — | — |
 | IR 196 |  | `GenVoltL2N`, 0.1 V, high | — | `GenVoltL2N`, 0.1 V, high | — | — |
 | IR 197-204 |  | `PowerSlot`, 1 W, low | — | `PowerSlot`, 1 W, low | — | — |
 | IR 210 |  | `Word210`, low | — | `Word210`, low | `Word210`, low | — |
-| IR 211 |  | `Peps_port`, 1 W, medium | — | `Peps_port`, 1 W, medium | — | — |
-| IR 212 |  | `Pgrid_side`, 1 W, medium | — | `Pgrid_side`, 1 W, medium | — | — |
+| IR 211 |  | `Peps_port`, 1 W, high | — | `Peps_port`, 1 W, high | — | — |
+| IR 212 |  | `Pgrid_side`, 1 W, high | — | `Pgrid_side`, 1 W, high | — | — |
 | IR 213 |  | `Word213`, low | — | `Word213`, low | — | — |
 | IR 232 |  | `Psmart`, 1 W, high | — | `Psmart`, 1 W, high (user override, provisional) | `Psmart`, 1 W, medium | — |
-| IR 233 |  | `Eaccouple_day`, 0.1 kWh, high (user override, provisional) | — | `Eaccouple_day`, 0.1 kWh, high (user override, provisional) | `Eaccouple_day`, 0.1 kWh, low | — |
-| IR 234 |  | `Eaccouple_all` low word, 0.1 kWh, high (user override, provisional) | — | `Eaccouple_all` low word, 0.1 kWh, high (user override, provisional) | `Eaccouple_all` low word, 0.1 kWh, low | — |
-| IR 235 |  | `Eaccouple_all` high word, 0.1 kWh, high (user override, provisional) | — | `Eaccouple_all` high word, 0.1 kWh, high (user override, provisional) | `Eaccouple_all` high word, 0.1 kWh, low | — |
+| IR 233 |  | `Eaccouple_day`, 0.1 kWh, high | — | `Eaccouple_day`, 0.1 kWh, high (user override, provisional) | `Eaccouple_day`, 0.1 kWh, low | — |
+| IR 234 |  | `Eaccouple_all` low word, 0.1 kWh, high | — | `Eaccouple_all` low word, 0.1 kWh, high (user override, provisional) | `Eaccouple_all` low word, 0.1 kWh, low | — |
+| IR 235 |  | `Eaccouple_all` high word, 0.1 kWh, high | — | `Eaccouple_all` high word, 0.1 kWh, high (user override, provisional) | `Eaccouple_all` high word, 0.1 kWh, low | — |
 | IR 400+6k x20 |  | `FaultHistTime1`, 1 , medium | — | `FaultHistTime1`, 1 , medium | — | — |
 | IR 401+6k x20 |  | `FaultHistTime2`, 1 , medium | — | `FaultHistTime2`, 1 , medium | — | — |
 | IR 402+6k x20 |  | `FaultHistTime3`, 1 , medium | — | `FaultHistTime3`, 1 , medium | — | — |
@@ -248,25 +248,25 @@ codes on some model or firmware. A `—` isn't served.
 | IR 5005+30k x4 |  | `PackMaxChgCurr`, 0.1 A, medium | `PackMaxChgCurr`, 0.1 A, medium | `PackMaxChgCurr`, 0.1 A, medium | `PackMaxChgCurr`, low | — |
 | IR 5006+30k x4 |  | `PackMaxDischgCurr`, 0.1 A, medium | `PackMaxDischgCurr`, 0.1 A, medium | `PackMaxDischgCurr`, 0.1 A, medium | `PackMaxDischgCurr`, low | — |
 | IR 5007+30k x4 |  | `PackDischgCutVolt`, 0.1 V, medium | `PackDischgCutVolt`, 0.1 V, medium | `PackDischgCutVolt`, 0.1 V, medium | `PackDischgCutVolt`, low | — |
-| IR 5008+30k x4 |  | `PackVolt`, 0.01 V, high | `PackVolt`, 0.01 V, medium | `PackVolt`, 0.01 V, medium | `PackVolt`, low | — |
-| IR 5009+30k x4 |  | `PackCurrent`, 0.1 A, medium | `PackCurrent`, 0.1 A, medium | `PackCurrent`, 0.1 A, medium | `PackCurrent`, low | — |
-| IR 5010+30k x4 |  | `PackSOC_SOH`, 1 %, high | `PackSOC_SOH`, 1 %, medium | `PackSOC_SOH`, 1 %, medium | `PackSOC_SOH`, low | — |
-| IR 5011+30k x4 |  | `PackCycles`, 1 count, high | `PackCycles`, 1 count, medium | `PackCycles`, 1 count, medium | `PackCycles`, low | — |
-| IR 5012+30k x4 |  | `PackMaxCellTemp`, 0.1 °C, high | `PackMaxCellTemp`, 0.1 °C, medium | `PackMaxCellTemp`, 0.1 °C, medium | `PackMaxCellTemp`, low | — |
-| IR 5013+30k x4 |  | `PackMinCellTemp`, 0.1 °C, high | `PackMinCellTemp`, 0.1 °C, medium | `PackMinCellTemp`, 0.1 °C, medium | `PackMinCellTemp`, low | — |
-| IR 5014+30k x4 |  | `PackMaxCellVolt`, 0.001 V, high | `PackMaxCellVolt`, 0.001 V, medium | `PackMaxCellVolt`, 0.001 V, medium | `PackMaxCellVolt`, low | — |
-| IR 5015+30k x4 |  | `PackMinCellVolt`, 0.001 V, high | `PackMinCellVolt`, 0.001 V, medium | `PackMinCellVolt`, 0.001 V, medium | `PackMinCellVolt`, low | — |
-| IR 5016+30k x4 |  | `PackCellTempSensors`, 1 , medium | `PackCellTempSensors`, 1 , medium | `PackCellTempSensors`, 1 , medium | `PackCellTempSensors`, low | — |
-| IR 5017+30k x4 |  | `PackCellNumbers`, 1 , medium | `PackCellNumbers`, 1 , medium | `PackCellNumbers`, 1 , medium | `PackCellNumbers`, low | — |
-| IR 5018+30k x4 |  | `PackFirmware`, 1 , medium | `PackFirmware`, 1 , medium | `PackFirmware`, 1 , medium | `PackFirmware`, low | — |
-| IR 5019+30k x4 |  | `PackName` word 1 of 8, ASCII, high | `PackName` word 1 of 8, ASCII, medium | `PackName` word 1 of 8, ASCII, medium | `PackName` word 1 of 8, low | — |
-| IR 5020+30k x4 |  | `PackName` word 2 of 8, ASCII, high | `PackName` word 2 of 8, ASCII, medium | `PackName` word 2 of 8, ASCII, medium | `PackName` word 2 of 8, low | — |
-| IR 5021+30k x4 |  | `PackName` word 3 of 8, ASCII, high | `PackName` word 3 of 8, ASCII, medium | `PackName` word 3 of 8, ASCII, medium | `PackName` word 3 of 8, low | — |
-| IR 5022+30k x4 |  | `PackName` word 4 of 8, ASCII, high | `PackName` word 4 of 8, ASCII, medium | `PackName` word 4 of 8, ASCII, medium | `PackName` word 4 of 8, low | — |
-| IR 5023+30k x4 |  | `PackName` word 5 of 8, ASCII, high | `PackName` word 5 of 8, ASCII, medium | `PackName` word 5 of 8, ASCII, medium | `PackName` word 5 of 8, low | — |
-| IR 5024+30k x4 |  | `PackName` word 6 of 8, ASCII, high | `PackName` word 6 of 8, ASCII, medium | `PackName` word 6 of 8, ASCII, medium | `PackName` word 6 of 8, low | — |
-| IR 5025+30k x4 |  | `PackName` word 7 of 8, ASCII, high | `PackName` word 7 of 8, ASCII, medium | `PackName` word 7 of 8, ASCII, medium | `PackName` word 7 of 8, low | — |
-| IR 5026+30k x4 |  | `PackName` word 8 of 8, ASCII, high | `PackName` word 8 of 8, ASCII, medium | `PackName` word 8 of 8, ASCII, medium | `PackName` word 8 of 8, low | — |
+| IR 5008+30k x4 |  | `PackVolt`, 0.01 V, high | `PackVolt`, 0.01 V, high | `PackVolt`, 0.01 V, high | `PackVolt`, low | — |
+| IR 5009+30k x4 |  | `PackCurrent`, 0.1 A, high | `PackCurrent`, 0.1 A, high | `PackCurrent`, 0.1 A, high | `PackCurrent`, low | — |
+| IR 5010+30k x4 |  | `PackSOC_SOH`, 1 %, high | `PackSOC_SOH`, 1 %, high | `PackSOC_SOH`, 1 %, high | `PackSOC_SOH`, low | — |
+| IR 5011+30k x4 |  | `PackCycles`, 1 count, high | `PackCycles`, 1 count, high | `PackCycles`, 1 count, high | `PackCycles`, low | — |
+| IR 5012+30k x4 |  | `PackMaxCellTemp`, 0.1 °C, high | `PackMaxCellTemp`, 0.1 °C, high | `PackMaxCellTemp`, 0.1 °C, high | `PackMaxCellTemp`, low | — |
+| IR 5013+30k x4 |  | `PackMinCellTemp`, 0.1 °C, high | `PackMinCellTemp`, 0.1 °C, high | `PackMinCellTemp`, 0.1 °C, high | `PackMinCellTemp`, low | — |
+| IR 5014+30k x4 |  | `PackMaxCellVolt`, 0.001 V, high | `PackMaxCellVolt`, 0.001 V, high | `PackMaxCellVolt`, 0.001 V, high | `PackMaxCellVolt`, low | — |
+| IR 5015+30k x4 |  | `PackMinCellVolt`, 0.001 V, high | `PackMinCellVolt`, 0.001 V, high | `PackMinCellVolt`, 0.001 V, high | `PackMinCellVolt`, low | — |
+| IR 5016+30k x4 |  | `PackCellTempSensors`, 1 , high | `PackCellTempSensors`, 1 , high | `PackCellTempSensors`, 1 , high | `PackCellTempSensors`, low | — |
+| IR 5017+30k x4 |  | `PackCellNumbers`, 1 , high | `PackCellNumbers`, 1 , high | `PackCellNumbers`, 1 , high | `PackCellNumbers`, low | — |
+| IR 5018+30k x4 |  | `PackFirmware`, 1 , high | `PackFirmware`, 1 , high | `PackFirmware`, 1 , high | `PackFirmware`, low | — |
+| IR 5019+30k x4 |  | `PackName` word 1 of 8, ASCII, high | `PackName` word 1 of 8, ASCII, high | `PackName` word 1 of 8, ASCII, high | `PackName` word 1 of 8, low | — |
+| IR 5020+30k x4 |  | `PackName` word 2 of 8, ASCII, high | `PackName` word 2 of 8, ASCII, high | `PackName` word 2 of 8, ASCII, high | `PackName` word 2 of 8, low | — |
+| IR 5021+30k x4 |  | `PackName` word 3 of 8, ASCII, high | `PackName` word 3 of 8, ASCII, high | `PackName` word 3 of 8, ASCII, high | `PackName` word 3 of 8, low | — |
+| IR 5022+30k x4 |  | `PackName` word 4 of 8, ASCII, high | `PackName` word 4 of 8, ASCII, high | `PackName` word 4 of 8, ASCII, high | `PackName` word 4 of 8, low | — |
+| IR 5023+30k x4 |  | `PackName` word 5 of 8, ASCII, high | `PackName` word 5 of 8, ASCII, high | `PackName` word 5 of 8, ASCII, high | `PackName` word 5 of 8, low | — |
+| IR 5024+30k x4 |  | `PackName` word 6 of 8, ASCII, high | `PackName` word 6 of 8, ASCII, high | `PackName` word 6 of 8, ASCII, high | `PackName` word 6 of 8, low | — |
+| IR 5025+30k x4 |  | `PackName` word 7 of 8, ASCII, high | `PackName` word 7 of 8, ASCII, high | `PackName` word 7 of 8, ASCII, high | `PackName` word 7 of 8, low | — |
+| IR 5026+30k x4 |  | `PackName` word 8 of 8, ASCII, high | `PackName` word 8 of 8, ASCII, high | `PackName` word 8 of 8, ASCII, high | `PackName` word 8 of 8, low | — |
 | HR 0 | 📏 | `ModelLow`, 1 hex, high<br>b0-4 `GridDefaultSel`, medium<br>b5-7 `PowerRatingCode`, high<br>b8-9 `BatteryType`, high<br>b10-14 `LithiumType`, high<br>b10-14 `LeadAcidCapacity`, high<br>b15 `ModelLow_b15`, low | `ModelLow`, 1 hex, high<br>b0-4 `GridDefaultSel`, high<br>b5-7 `PowerRatingCode`, high<br>b8-9 `BatteryType`, high<br>b10-14 `LithiumType`, high<br>b10-14 `LeadAcidCapacity`, low<br>b15 `ModelLow_b15`, — | `ModelLow`, 1 hex, high<br>b0-4 `GridDefaultSel`, low<br>b5-7 `PowerRatingCode`, low<br>b8-9 `BatteryType`, high<br>b10-14 `LithiumType`, high<br>b10-14 `LeadAcidCapacity`, high<br>b15 `ModelLow_b15`, low | `ModelLow`, 1 hex, low<br>b0-4 `GridDefaultSel`, low<br>b5-7 `PowerRatingCode`, low<br>b8-9 `BatteryType`, low<br>b10-14 `LithiumType`, low<br>b10-14 `LeadAcidCapacity`, low<br>b15 `ModelLow_b15`, low | `ModelLow`, 1 hex, low<br>b0-4 `GridDefaultSel`, low<br>b5-7 `PowerRatingCode`, —<br>b8-9 `BatteryType`, —<br>b10-14 `LithiumType`, —<br>b10-14 `LeadAcidCapacity`, —<br>b15 `ModelLow_b15`, — |
 | HR 1 | 📏 | `ModelHigh`, 1 hex, high<br>b0 `AFCIPollEn`, medium<br>b1-2 `MeterBrand`, low<br>b3 `ModelHigh_b3`, low<br>b15 `ModelHigh_b15`, low | `ModelHigh`, 1 hex, high<br>b0 `AFCIPollEn`, high<br>b1-2 `MeterBrand`, high<br>b3 `ModelHigh_b3`, high<br>b15 `ModelHigh_b15`, — | `ModelHigh`, 1 hex, high<br>b0 `AFCIPollEn`, low<br>b1-2 `MeterBrand`, low<br>b3 `ModelHigh_b3`, medium<br>b15 `ModelHigh_b15`, low | `ModelHigh`, 1 hex, low<br>b0 `AFCIPollEn`, low<br>b1-2 `MeterBrand`, low<br>b3 `ModelHigh_b3`, low<br>b15 `ModelHigh_b15`, low | `ModelHigh`, 1 hex, low<br>b0 `AFCIPollEn`, —<br>b1-2 `MeterBrand`, —<br>b3 `ModelHigh_b3`, low<br>b15 `ModelHigh_b15`, — |
 | HR 2 |  | `SN` word 1 of 5, ASCII, very high | `SN` word 1 of 5, ASCII, very high | `SN` word 1 of 5, ASCII, very high | `SN` word 1 of 5, ASCII, low | `SN` word 1 of 5, ASCII, high |
@@ -381,7 +381,7 @@ codes on some model or firmware. A `—` isn't served.
 | HR 111 |  | … | … | … | … | `HistoryDays`, 1 days, low |
 | HR 112 | 📏 | `SetSystemType`, 1 , very high | `SetSystemType`, 1 , very high | `SetSystemType`, 1 , very high | `SetSystemType`, 1 , low | `SetSystemType`, n/a (inherited) |
 | HR 113 |  | `SetComposedPhase`, 1 , very high | `SetComposedPhase`, 1 , very high | `SetComposedPhase`, 1 , very high | `SetComposedPhase`, 1 , low | `SetComposedPhase`, n/a (inherited) |
-| HR 114 |  | — | `ClearFunction`, 1 , medium | — | `ClearFunction`, 1 , medium | `ClearFunction`, n/a (inherited) |
+| HR 114 |  | — | `ClearFunction`, 1 , high | — | `ClearFunction`, 1 , medium | `ClearFunction`, n/a (inherited) |
 | HR 115 |  | — | `OVFDerateStartPoint`, 0.01 Hz, medium | — | `OVFDerateStartPoint`, 0.01 Hz, medium | `OVFDerateStartPoint`, n/a (inherited) |
 | HR 116 |  | — | `PtoUserStartdischg`, 1 W, very high | — | `PtoUserStartdischg`, 1 W, medium | `PtoUserStartdischg`, n/a (inherited) |
 | HR 117 |  | … | … | … | … | `LeftoverWord117`, n/a (inherited) |

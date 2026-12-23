@@ -19,7 +19,7 @@
 | IR 16 | Pinv | Inverter output power | Power from DC to AC that the inverter puts out on its AC side. **12000XP:** The positive half of one signed word, so it is 0 while Prec isn't. **18kPV:** Non-zero only in states that invert. | HMI trace |
 | IR 17 | Prec | AC-charging power | Power that the inverter draws from its AC side to charge the battery. **12000XP:** The negative half of the word Pinv comes from. **18kPV:** Non-zero only in states that charge from AC. | HMI trace |
 | IR 18 | IinvRMS | Inverter output current | Inverter output current, RMS. Which point of the circuit it measures isn't traced. **12000XP:** Moves in steps of 0.1 A. **18kPV:** Its source isn't traced. **6000XP:** Moves in steps of 0.1 A. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 19 | PF | Power factor | Power factor, encoded in two ranges by the Modbus PDF: 0-1000 is x / 1000, and 1000-2000 is (1000 - x) / 1000, taken as the other sign. No screen shows it, and the encoding is untested. **12000XP:** The safety CPU's word, passed on untouched. **18kPV:** Its source isn't traced. **6000XP:** Its source isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 19 | PF | Power factor | Power factor, encoded in two ranges by the Modbus PDF: 0-1000 is x / 1000, and 1000-2000 is (1000 - x) / 1000, taken as the other sign. The encoding is untested on the inverters with a screen. **12000XP:** The safety CPU's word, passed on untouched. **18kPV:** Its source isn't traced. **6000XP:** Its source isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 38 | Vbus1 | DC bus 1 voltage | Voltage of internal DC bus 1. A diagnostic reading; no source says which physical bus it is. **18kPV:** In the state the emulator boots in, the same RAM feeds the LCD's VbusN. | HMI trace |
 | IR 39 | Vbus2 | DC bus 2 voltage | Voltage of internal DC bus 2. A diagnostic reading. The half-bus voltage is IR 120. | HMI trace |
 | IR 120 | VBusP | Positive half-bus voltage | Voltage of the positive half of the DC bus. **12000XP:** The negative half is IR 554. | HMI trace |
@@ -87,7 +87,7 @@
 | IR 16 | Pinv | W | 1 | 0 | yes | very high | no (user override: never on home; evidence alone: yes, area 6 flow-arrow choice) |
 | IR 17 | Prec | W | 1 | 0 | yes | very high | no (user override: never on home; evidence alone: yes, area 6 flow-arrow choice) |
 | IR 18 | IinvRMS | A | 0.01 | 2 | no | medium | no |
-| IR 19 | PF | — | 0.001 | 3 | no | medium | no |
+| IR 19 | PF | — | 0.001 | 3 | no | high name, low scale | no |
 | IR 38 | Vbus1 | V | 0.1 | 1 | yes | very high | no |
 | IR 39 | Vbus2 | V | 0.1 | 1 | yes | very high | no |
 | IR 120 | VBusP | V | 0.1 | 1 | yes | very high | no |
@@ -148,7 +148,7 @@
 
 | field | basis |
 |---|---|
-| IR 19 | **medium:** firmware trace + Modbus PDF p.8. There is no HMI row, and the 12000XP manual has power factor only as a spec-sheet rating (searched: power factor, PF). **Encoding low:** Modbus PDF only; nothing in the ARM decodes it |
+| IR 19 | **high name** (Monitor Center data page `PF(r)`; firmware trace + Modbus PDF p.8) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)). No HMI row, and the 12000XP manual has power factor only as a spec-sheet rating. **Low scale:** the encoding is the Modbus PDF's alone, and nothing in the ARM decodes it |
 
 ### IR 38-39 — Vbus1 / Vbus2
 
@@ -581,12 +581,9 @@ Neither is shown on the emulated segment LCD (`tools/seg6k.py`).
 |  | Lux SNA-US 12K manual p.29 | `Grid (1)` (Data page) | the page carries the rectified power |
 |  | 18kPV LCD | `Prec` Data › Grid (p14) | whole W |
 |  | 18kPV manual v2.4.2 p.76; LCD Menu Map p.14 | `Prec` (Data › Grid figure); `Prec` (glossary) | rectifier power in W (the map's "DC to AC" wording is backwards for a rectifier) |
-|  | others | — | silent (6000XP; no Monitor Center chart item: its `E_rec` p.13 is the energy counter, IR 32 and IR 48-49) |
+|  | others | — | silent (6000XP; no item in the Monitor Center's chart glossary: its `E_rec` p.13 is the energy counter, IR 32 and IR 48-49) |
 
-| field | our description vs the Monitor Center |
-|---|---|
-
-The Monitor Center is silent on: IR 16 Pinv, IR 17 Prec.
+The Monitor Center's data page has both, as `Pinv(r)(W)` and `Prec(r)(W)`, and agrees.
 
 #### Trace evidence (12000XP)
 
@@ -623,12 +620,10 @@ The Monitor Center is silent on IR 18.
 | field | source | label | what it says (our words) |
 |---|---|---|---|
 | IR 19 PF | Modbus PDF p.8 | `PF` | power factor, 0.001 steps, 0-2000: up to 1000 reads as x/1000, above 1000 as (1000 − x)/1000 |
-|  | others | — | silent (no HMI/LCD field on any model; the manuals give power factor only as a spec-sheet rating; no Monitor Center item) |
+|  | others | — | silent (no HMI/LCD field on any model; the manuals give power factor only as a spec-sheet rating) |
+|  | Monitor Center data page | `PF(r)` | shown for every model, no explanation of the number |
 
-| field | our description vs the Monitor Center |
-|---|---|
-
-The Monitor Center is silent on: IR 19 PF.
+The Monitor Center's data page agrees on the name and doesn't explain the encoding.
 
 #### Trace evidence (12000XP, IR 19)
 
@@ -793,6 +788,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 ### IR 19 — PF (power factor)
 
 No corrections recorded.
+- 2026-12, [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12): the name of IR 19 on the 12000XP went from medium to high. Its scale is now rated apart, as low.
 
 ### IR 38-39 — Vbus1 / Vbus2
 

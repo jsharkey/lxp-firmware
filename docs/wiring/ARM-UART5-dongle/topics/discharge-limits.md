@@ -19,7 +19,7 @@
 |---|---|---|---|---|
 | HR 104 | DischgChgSWCMD | Switch between charge and discharge (command) | Flips the direction of the battery power, by the Modbus PDF. No model takes a write or shows an effect. 0 = none; 1 = discharge to charge; 2 = charge to discharge. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 105 | EOD | On-grid discharge cut-off SOC | With the grid present, the battery stops discharging at this SOC. The voltage form is HR 169. **12000XP:** HR 120 bits 4-5 choose between this and the voltage. **18kPV:** HR 179 bit 10 chooses between this and the voltage. **6000XP:** HR 120 bits 4-5 choose between this and the voltage. | HMI trace |
-| HR 114 | ClearFunction | Clear parallel fault (command) | Writing 1 clears the fault code of the parallel system, by the Modbus PDF. **XR 60:** It clears some fault and warning bits; which ones isn't worked out. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 114 | ClearFunction | Clear parallel fault (command) | Writing 1 clears the fault code of the parallel system, by the Modbus PDF. EG4's site has it as the Clear Function button. **XR 60:** It clears some fault and warning bits; which ones isn't worked out. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 115 | OVFDerateStartPoint | Over-frequency derating, start | Power falls above this grid frequency. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 116 | PtoUserStartdischg | Grid import that starts discharge | The battery starts discharging for the loads once the grid import is above this. **18kPV:** The v2.7.6 manual gives only the minimum, 50; the range is v2.4.2's. While HR 117 is still at its default, -50, a write of 0 is accepted too. **XR 60:** Discharge starts 50 W below it. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 118 | VbatStartDerating | Discharge derating, start voltage | Below this voltage the discharge power of a lead-acid battery is reduced. **12000XP/6000XP:** Not served. | HMI trace |
@@ -285,7 +285,7 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 |---|---|---|---|---|---|---|---|
 | HR 104 | DischgChgSWCMD | enum | 1 | 0 | no | low | read-only (0) |
 | HR 105 | EOD | % | 1 | 0 | yes | very high | manual 0-90; Modbus 0-90; follows HR 125; Monitor Center 0-90 (10) |
-| HR 114 | ClearFunction | — | 1 | 0 | no | medium | write-only command |
+| HR 114 | ClearFunction | — | 1 | 0 | no | high | write-only command |
 | HR 115 | OVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | Modbus 5001-6699; follows HR 124; PDF 5000-5200 (5025) |
 | HR 116 | PtoUserStartdischg | W | 1 | 0 | yes | very high | manual 50-100; Modbus 1-65535; follows HR 117 |
 | HR 118 | VbatStartDerating | V | 0.1 | 1 | yes | very high | Modbus 400-569; follows HR 99; Monitor Center 0-1000 |
@@ -389,7 +389,8 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 | field | basis |
 |---|---|
 | HR 119 | **high** (Monitor Center 18kPV Working Mode page `CT Power Offset(W)`, -1000 to 1000 W, the Modbus PDF's range too; firmware + Modbus PDF). No LCD field |
-| HR 114, HR 115 | **medium:** firmware + Modbus PDF. No LCD field: no `51xx` settings VP reads their RAM (`tools/dwin_vp_trace.py --settings`). The 18kPV manual is silent (searched: clear, parallel fault, derate, over-frequency, frequency-watt settings, CT offset/compensation) |
+| HR 114 | **high** (Monitor Center 18kPV *Remote Set* page: a `Clear Function` button that always sends 1; firmware + Modbus PDF) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)). What it clears is the Modbus PDF's alone. No LCD field |
+| HR 115 | **medium:** firmware + Modbus PDF. No LCD field: no `51xx` settings VP reads its RAM (`tools/dwin_vp_trace.py --settings`). The 18kPV manual is silent (searched: clear, parallel fault, derate, over-frequency, frequency-watt settings, CT offset/compensation) |
 | HR 116 | **very high:** LCD, 1 W + 18kPV manual p.48 (Discharge Setting: the battery starts discharging once grid import exceeds it, minimum 50) + Modbus PDF `PtoUserStartdischg` ("50 W-") |
 | HR 118 | **very high:** LCD, 0.1 V + 18kPV manual p.48 (Charge page figure, `Lead-acid` block, as on LCD p26) + Modbus PDF. The manual's text only says to follow the battery maker's recommendation |
 
@@ -983,6 +984,7 @@ The Monitor Center is silent on: HR 104 DischgChgSWCMD.
 | field | source | label | what it says (our words) |
 |---|---|---|---|
 | HR 114 ClearFunction | Modbus PDF p.21 | `ClearFunction` | write 1 to clear the parallel-connection fault code |
+|  | Monitor Center 18kPV *Remote Set* page (the older one) | `Clear Function` | a button; the value sent is fixed at 1 |
 |  | others | — | silent (no screen, no manual entry) |
 | HR 115 OVFDerateStartPoint | Modbus PDF p.21 | `OVFDerateStartPoint` | over-frequency derating start point, 0.01 Hz, 5000-5200 |
 |  | others | — | silent (no screen, no manual entry) |
@@ -1005,7 +1007,7 @@ The Monitor Center is silent on: HR 104 DischgChgSWCMD.
 | HR 115 OVFDerateStartPoint | — (silent; the 18kPV v2.4.2 chapter's `OVF Load Derate Enable` is a separate on/off) |
 | HR 116 PtoUserStartdischg | adds: 18kPV only and the write range. Its default 100 W and 50-100 W range are not enforced on the Modbus path; default not traced |
 
-The Monitor Center documents above are silent on: HR 114 ClearFunction, HR 118 VbatStartDerating, HR 119 wCT_PowerOffset. The [Working Mode pages](../../../65-monitor-center-working-mode.md) have HR 119 as `CT Power Offset(W)`.
+The Monitor Center documents above are silent on: HR 118 VbatStartDerating, HR 119 wCT_PowerOffset. The [Working Mode pages](../../../65-monitor-center-working-mode.md) have HR 119 as `CT Power Offset(W)`.
 
 #### Trace evidence (12000XP, HR 114-119)
 
@@ -1157,6 +1159,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   backing field to default.
 - An earlier version placed the 18kPV's HR 118 on the Debug page. It is on Charge › Lead-acid (p26/p33).
 - 2026-12: the GridBOSS section was added.
+- 2026-12, [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12): HR 114 on the 18kPV went from medium to high.
 
 ### HR 253-254 — recovery margin
 

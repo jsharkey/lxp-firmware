@@ -563,10 +563,8 @@ and the 6000XP manual v1.7.3 is silent.
 | IR 64-67 | 6000XP manual v1.7.3 p.56, p.59 | `Over temperature` (W013) and `Temperature too high` (E025) rows | NTC limits (warning above 87 °C; fault above 92 °C or an open NTC, about −25 °C); no reading of any sensor |
 |  | Monitor Center | — | silent (its temperature items, p.9 `Min. Temp` / `Max. Temp`, are battery cell temperatures: IR 103/104) |
 
-| field | our description vs the Monitor Center |
-|---|---|
-
-The Monitor Center is silent on: IR 64 Tinner, IR 65 Tradiator1, IR 66 Tradiator2, IR 67 Tbat.
+The Monitor Center's data page has all four in ℃, as `Tinner`, `Tradiator1`, `Tradiator2` and `tBat`. The names are the Modbus PDF's, so they settle nothing about which
+sensor each is. On the 18kPV `tBat` is wrong: IR 67 is a trip count there ([docs/65](../../../65-monitor-center-working-mode.md#the-live-data-page-and-the-stored-history)).
 
 #### Over-temperature warning and fault: who raises them
 

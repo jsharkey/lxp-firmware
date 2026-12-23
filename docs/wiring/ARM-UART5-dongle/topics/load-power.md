@@ -41,8 +41,8 @@ in [`diagnostics`](diagnostics.md).
 | IR 170 | Pload | W | 1 | 0 | no | low (user override) | no |
 | IR 171 | Eload_day | — | — | — | no | n/a (not served) | no |
 | IR 172/173 | Eload_all | — | — | — | no | n/a (not served) | no |
-| IR 211 | Peps_port | W | 1 | 0 | no | medium | no |
-| IR 212 | Pgrid_side | W | 1 | 0 | no | medium | no |
+| IR 211 | Peps_port | W | 1 | 0 | no | high | no |
+| IR 212 | Pgrid_side | W | 1 | 0 | no | high | no |
 
 <!-- End of the generated part. -->
 
@@ -70,7 +70,7 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 |---|---|
 | IR 170 | **low by user override: never publish on the 12000XP** ([overrides](../provenance.md#user-overrides)). It is easily confused with the home-screen house figure. Downstream derives load power from the terms of this equation, which the energy counters also integrate, so power and energy agree. **Evidence alone: medium (HMI only).** The manual has no LOAD-tab definitions: its Data menu lists only Solar, Battery, Grid, UPS, Parallel and Other (pp.49-51). It describes both addends (Fig 14.2 areas 5 and 7) but never the sum |
 | IR 171-173, 175 | **n/a:** constant 0 |
-| IR 211, 212 | **medium (HMI only)** |
+| IR 211, 212 | **high** (Monitor Center live-data page `epsLoadPower`, `gridLoadPower`, in W, shown on this model from firmware 06; the HMI's `Peps_port:` and `Pgrid_side:` rows) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)). The manual is silent. Both read 0 on the site for the unit we could see, so no value was compared |
 
 ## 18kPV
 
@@ -114,8 +114,8 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 | IR 170 | Pload | W | 1 | 0 | no | low | no |
 | IR 171 | Eload_day | — | — | — | no | n/a (not served) | no |
 | IR 172/173 | Eload_all | — | — | — | no | n/a (not served) | no |
-| IR 211 | Peps_port | W | 1 | 0 | no | medium | no |
-| IR 212 | Pgrid_side | W | 1 | 0 | no | medium | no |
+| IR 211 | Peps_port | W | 1 | 0 | no | high | no |
+| IR 212 | Pgrid_side | W | 1 | 0 | no | high | no |
 
 <!-- End of the generated part. -->
 
@@ -138,8 +138,8 @@ IR 171-173 and 175 read a constant 0 (no RAM read). The LCD truncates the area 8
 | field | basis |
 |---|---|
 | IR 170 | **low.** Same served value as the 12000XP in 70/70 power runs, non-zero in 27 (`tools/parity6k.py power`), so it uses the 12000XP's equation; rule A lifts nothing, because the 12000XP's own rating is low by override. The LCD's area 7 load figure is `0x20006ba4`, the unserved Grid-tab `Pload` (`tools/seg6k.py`), not IR 170 ([docs/56](../../../56-6000xp-dsp-ingest-vs-12000xp.md#43-the-dsp-version-byte-picks-the-6000xps-grid-power-source-2026-12)) |
-| IR 211 | **medium** by rule A, kind 3: same value as the 12000XP in 70/70 runs, non-zero in 37 (`tools/parity6k.py power`; [docs/56](../../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results)) |
-| IR 212 | **medium** by rule A, kind 3: same value in 70/70 runs, non-zero in 14, and in 70/70 with `--settings export`, each image given its own DSP's tag-0 version byte ([docs/56 §4.3](../../../56-6000xp-dsp-ingest-vs-12000xp.md#43-the-dsp-version-byte-picks-the-6000xps-grid-power-source-2026-12)) |
+| IR 211 | **high** (Monitor Center live-data page `epsLoadPower`, in W, shown on this model from firmware 12) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)); **medium** by rule A, kind 3: same value as the 12000XP in 70/70 runs, non-zero in 37 (`tools/parity6k.py power`; [docs/56](../../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results)) |
+| IR 212 | **high** (Monitor Center live-data page `gridLoadPower`, in W, shown on this model from firmware 12) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)); **medium** by rule A, kind 3: same value in 70/70 runs, non-zero in 14, and in 70/70 with `--settings export`, each image given its own DSP's tag-0 version byte ([docs/56 §4.3](../../../56-6000xp-dsp-ingest-vs-12000xp.md#43-the-dsp-version-byte-picks-the-6000xps-grid-power-source-2026-12)) |
 
 ## XR 60
 
@@ -196,8 +196,10 @@ The Modbus PDF is silent on every register here, so no row cites it.
 |  | 18kPV manual v2.4.2 p.57 (Monitor Center chapter) | `Consumption` | as IR 171 (since commissioning) |
 |  | Monitor Center Overview p.5, p.10 | `Consumption` | as IR 171 (since commissioning; Total view) |
 | IR 211 Peps_port | 12000XP HMI | `Peps_port:` Data › LOAD row 2 | 1 W |
+|  | Monitor Center live-data page | `epsLoadPower` | W |
 |  | others | — | silent |
 | IR 212 Pgrid_side | 12000XP HMI | `Pgrid_side:` Data › LOAD row 3 | 1 W |
+|  | Monitor Center live-data page | `gridLoadPower` | W |
 |  | others | — | silent |
 
 | field | our description vs the Monitor Center |
@@ -431,4 +433,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
-_Nothing yet._
+- 2026-12, [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12): IR 211 and 212 on the 12000XP and 6000XP went from medium to high.

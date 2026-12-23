@@ -126,7 +126,7 @@
   },
   "PF": {
    "name": "Power factor",
-   "description": "Power factor, encoded in two ranges by the Modbus PDF: 0-1000 is x / 1000, and 1000-2000 is (1000 - x) / 1000, taken as the other sign. No screen shows it, and the encoding is untested.",
+   "description": "Power factor, encoded in two ranges by the Modbus PDF: 0-1000 is x / 1000, and 1000-2000 is (1000 - x) / 1000, taken as the other sign. The encoding is untested on the inverters with a screen.",
    "topic": "inverter-power",
    "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
   },
@@ -580,8 +580,8 @@
    "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
   },
   "BatStatus2_BMS": {
-   "name": "BMS request flags",
-   "description": "The Modbus PDF only calls it BMS status 2. Where it is traced, the high byte is the request flags of the battery's CAN frame 0x35C.",
+   "name": "BMS charge and discharge permits",
+   "description": "What the battery allows the inverter to do. The Modbus PDF only calls it BMS status 2.",
    "topic": "bms",
    "source": "black-box test"
   },
@@ -2781,7 +2781,7 @@
   },
   "ClearFunction": {
    "name": "Clear parallel fault (command)",
-   "description": "Writing 1 clears the fault code of the parallel system, by the Modbus PDF.",
+   "description": "Writing 1 clears the fault code of the parallel system, by the Modbus PDF. EG4's site has it as the Clear Function button.",
    "topic": "discharge-limits",
    "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
   },
@@ -3594,8 +3594,8 @@
    "source": "HMI trace"
   },
   "HoldWord229": {
-   "name": "Unknown setting 229",
-   "description": "A holding register of unknown meaning. The name is ours.",
+   "name": "Offline timeout (by EG4's name)",
+   "description": "EG4 calls it HOLD_OFFLINE_TIMEOUT, and its site shows the raw number divided by 10. The unit and what it acts on aren't known.",
    "topic": "diagnostics",
    "source": "firmware trace"
   },
@@ -3606,8 +3606,8 @@
    "source": "HMI trace"
   },
   "HoldWord234": {
-   "name": "Unknown setting 234",
-   "description": "A holding register of unknown meaning. The name is ours.",
+   "name": "Quick charge minutes (by EG4's name)",
+   "description": "EG4 calls it SNA_HOLD_QUICK_CHARGE_MINUTE. What it does isn't traced.",
    "topic": "diagnostics",
    "source": "firmware trace"
   },
@@ -4760,7 +4760,7 @@
   },
   "ShedPriority": {
    "name": "Smart-load shedding order",
-   "description": "Four bits per port, port 1 lowest. Bits 0-1 are the rank: the highest rank is shed first. Bit 2 marks a port to shed only after the unmarked ones.",
+   "description": "Four bits per port, port 1 lowest. Bits 0-1 are the rank: 0 highest priority, 1 high, 2 low, 3 lowest, and the lowest priority is shed first. Bit 2 marks a port to shed only after the unmarked ones.",
    "topic": "gridboss-smart-ports",
    "source": "firmware trace"
   },
@@ -5338,7 +5338,10 @@
      "field": "PF",
      "scale": 0.001,
      "decimals": 3,
-     "rating": "medium",
+     "rating": {
+      "name": "high",
+      "scale": "low"
+     },
      "note": "The safety CPU's word, passed on untouched.",
      "high": false
     },
@@ -6151,8 +6154,8 @@
      "mask": 2,
      "field": "ACCoupleFlow",
      "unit": "bool",
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -6314,8 +6317,9 @@
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "note": "Bit 15 = charging allowed, bit 14 = discharging allowed, bits 13 and 12 = the battery asks for a forced charge. Bits 0-7 aren't settled.",
+     "high": true
     },
     {
      "space": "IR",
@@ -6393,9 +6397,9 @@
      "unit": "count",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "note": "From the battery's CAN frame 0x359.",
-     "high": false
+     "high": true
     },
     {
      "space": "IR",
@@ -6954,11 +6958,9 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "override": "high",
+     "rating": "high",
      "home": "AC-couple block W, while IR 77 bit 2",
-     "provisional": true,
-     "note": "The filtered inbound power of the Smart Load port. 0 unless AC couple is enabled and engaged (IR 77 bit 2). The rating waits for a test on a real unit.",
+     "note": "The filtered inbound power of the Smart Load port. 0 unless AC couple is enabled and engaged (IR 77 bit 2). Not checked on a real unit yet.",
      "high": true
     },
     {
@@ -7068,8 +7070,8 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -7079,8 +7081,8 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -7111,10 +7113,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "override": "high",
-     "provisional": true,
-     "note": "The rating waits for a test on a real unit.",
+     "rating": "high",
+     "note": "Not checked on a real unit yet.",
      "high": true
     },
     {
@@ -7125,10 +7125,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "override": "high",
-     "provisional": true,
-     "note": "The rating waits for a test on a real unit.",
+     "rating": "high",
+     "note": "Not checked on a real unit yet.",
      "high": true
     },
     {
@@ -8087,8 +8085,8 @@
      "unit": "A",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -8205,8 +8203,8 @@
      "field": "PackCellTempSensors",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -8221,8 +8219,8 @@
      "field": "PackCellNumbers",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -8237,8 +8235,8 @@
      "field": "PackFirmware",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -14397,9 +14395,9 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "home": "pylon / generator icon, VP `5031`",
-     "high": false,
+     "high": true,
      "values": {
       "0": "grid",
       "1": "generator"
@@ -14826,8 +14824,7 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "override": "high",
+     "rating": "high",
      "home": "grid-block W, VP `503A`, while the AC input is a generator; `Pgen` W, VP `5056`, while AC couple is enabled",
      "note": "The generator's power on generator input, the AC-coupled power while AC couple is on. Which of the two it carries in mixed cases isn't proven.",
      "high": true
@@ -15151,11 +15148,9 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "override": "high",
+     "rating": "high",
      "home": "AC-couple block W, VP `5056`, beside icon VP `505A`; drawn only while AC couple is enabled",
-     "provisional": true,
-     "note": "The GEN port's power, unfiltered, while the AC couple setting is on. Under 135 W it reads 0. The rating waits for a test on a real unit.",
+     "note": "The GEN port's power, unfiltered, while the AC couple setting is on. Under 135 W it reads 0. Not checked on a real unit yet.",
      "high": true
     },
     {
@@ -15215,9 +15210,9 @@
      "unit": "s",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "note": "The LCD shows it on the alarm page while W028 is active.",
-     "high": false
+     "high": true
     },
     {
      "space": "IR",
@@ -15369,8 +15364,8 @@
      "unit": "V",
      "scale": 0.01,
      "decimals": 2,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -15386,8 +15381,8 @@
      "unit": "A",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -15403,8 +15398,8 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -15420,8 +15415,8 @@
      "unit": "count",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -15437,8 +15432,8 @@
      "unit": "°C",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -15454,8 +15449,8 @@
      "unit": "°C",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -15471,8 +15466,8 @@
      "unit": "V",
      "scale": 0.001,
      "decimals": 3,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -15488,8 +15483,8 @@
      "unit": "V",
      "scale": 0.001,
      "decimals": 3,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -15504,8 +15499,8 @@
      "field": "PackCellTempSensors",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -15520,8 +15515,8 @@
      "field": "PackCellNumbers",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -15536,8 +15531,8 @@
      "field": "PackFirmware",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -15551,8 +15546,8 @@
      ],
      "field": "PackName",
      "unit": "ASCII",
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "HR",
@@ -19156,11 +19151,11 @@
      "field": "ClearFunction",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "command"
      },
-     "high": false,
+     "high": true,
      "tranche": "—"
     },
     {
@@ -22702,8 +22697,9 @@
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "note": "Bit 15 = charging allowed, bit 14 = discharging allowed, bits 13 and 12 = the battery asks for a forced charge. Bits 0-7 aren't settled.",
+     "high": true
     },
     {
      "space": "IR",
@@ -22803,8 +22799,8 @@
      "unit": "count",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -23464,8 +23460,8 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -23475,8 +23471,8 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -24465,8 +24461,8 @@
      "unit": "V",
      "scale": 0.01,
      "decimals": 2,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -24482,8 +24478,8 @@
      "unit": "A",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -24499,8 +24495,8 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -24516,8 +24512,8 @@
      "unit": "count",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -24533,8 +24529,8 @@
      "unit": "°C",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -24550,8 +24546,8 @@
      "unit": "°C",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -24567,8 +24563,8 @@
      "unit": "V",
      "scale": 0.001,
      "decimals": 3,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -24584,8 +24580,8 @@
      "unit": "V",
      "scale": 0.001,
      "decimals": 3,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -24600,8 +24596,8 @@
      "field": "PackCellTempSensors",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -24616,8 +24612,8 @@
      "field": "PackCellNumbers",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -24632,8 +24628,8 @@
      "field": "PackFirmware",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -24647,8 +24643,8 @@
      ],
      "field": "PackName",
      "unit": "ASCII",
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "HR",
@@ -37721,8 +37717,8 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -37732,8 +37728,8 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -37743,8 +37739,8 @@
      "unit": "A",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -37754,8 +37750,8 @@
      "unit": "A",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -37765,8 +37761,8 @@
      "unit": "A",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -37776,8 +37772,8 @@
      "unit": "A",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -37787,8 +37783,8 @@
      "unit": "A",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -37798,8 +37794,8 @@
      "unit": "A",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -37853,8 +37849,8 @@
      "unit": "A",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -37864,8 +37860,8 @@
      "unit": "A",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -37875,8 +37871,8 @@
      "unit": "A",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -37886,8 +37882,8 @@
      "unit": "A",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -37897,8 +37893,8 @@
      "unit": "A",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -37908,8 +37904,8 @@
      "unit": "A",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -38007,8 +38003,8 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -38018,8 +38014,8 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -38029,8 +38025,8 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -38040,8 +38036,8 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -38051,8 +38047,8 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -38062,8 +38058,8 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -38073,8 +38069,8 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -38084,8 +38080,8 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -38095,8 +38091,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -38139,9 +38135,9 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "high",
      "note": "L1 + L2, from Pgen_L1 and Pgen_L2: this device has no GenPower.",
-     "high": false
+     "high": true
     },
     {
      "space": "IR",
@@ -38151,8 +38147,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -38162,8 +38158,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -38173,8 +38169,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -38184,8 +38180,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -38206,8 +38202,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -38217,8 +38213,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -38228,8 +38224,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -38283,9 +38279,9 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "high",
      "note": "L1 + L2.",
-     "high": false
+     "high": true
     },
     {
      "space": "IR",
@@ -38295,8 +38291,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -38306,8 +38302,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -38317,8 +38313,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -38328,8 +38324,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -38350,8 +38346,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -38361,8 +38357,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -38372,8 +38368,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -38383,10 +38379,10 @@
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "source": "firmware trace",
      "note": "Only bits 0 and 4-13 are used. Bits 4-13 are the E codes of manual v2.0.8. The bit table is in topics/gridboss-status.md, not in fault-codes.md.",
-     "high": false
+     "high": true
     },
     {
      "space": "IR",
@@ -38396,10 +38392,10 @@
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "source": "firmware trace",
      "note": "The bit is the W number of manual v2.0.8. The bit table is in topics/gridboss-status.md, not in fault-codes.md.",
-     "high": false
+     "high": true
     },
     {
      "space": "IR",
@@ -38435,8 +38431,8 @@
      "unit": "Hz",
      "scale": 0.01,
      "decimals": 2,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",

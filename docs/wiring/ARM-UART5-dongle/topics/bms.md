@@ -17,7 +17,7 @@
 | IR 84 | DischgCutVolt | all | Discharge cut-off voltage | The voltage at which discharging stops, as the BMS reports it. **12000XP:** Only some battery protocols fill it in; it reads 0 with the others, EG4-LL included. Lead-acid: always 30.0 V. **6000XP:** Only some battery protocols fill it in; it reads 0 with the others, EG4-LL included. **XR 60:** Filled in for battery brands 0 and 21. | HMI trace |
 | IR 85 | BatStatus0_BMS | all | BMS status 0 | A status word that the Modbus PDF gives to the BMS. **12000XP:** Never filled in: reads 0. **6000XP:** Not traced. **XR 60:** From the battery's CAN frame 0x35A, on battery brand 21 only. **18kPV:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 86 | BatStatus1_BMS | all | BMS status 1 | A status word that the Modbus PDF gives to the BMS. **12000XP:** Never filled in: reads 0. **6000XP:** Not traced. **XR 60:** From the battery's CAN frame 0x35A, on battery brand 21 only. **18kPV:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 87 | BatStatus2_BMS | all | BMS request flags | The Modbus PDF only calls it BMS status 2. Where it is traced, the high byte is the request flags of the battery's CAN frame 0x35C. **XR 60:** From the battery's CAN frame 0x35A, on battery brand 21 only. **18kPV:** Not served. | black-box test |
+| IR 87 | BatStatus2_BMS | all | BMS charge and discharge permits | What the battery allows the inverter to do. The Modbus PDF only calls it BMS status 2. **12000XP:** Bit 15 = charging allowed, bit 14 = discharging allowed, bits 13 and 12 = the battery asks for a forced charge. Bits 0-7 aren't settled. **6000XP:** Bit 15 = charging allowed, bit 14 = discharging allowed, bits 13 and 12 = the battery asks for a forced charge. Bits 0-7 aren't settled. **XR 60:** From the battery's CAN frame 0x35A, on battery brand 21 only. **18kPV:** Not served. | black-box test |
 | IR 88 | BatStatus3_BMS | all | BMS protection bits (copy) | The Modbus PDF only calls it BMS status 3. Where it is traced, it holds the same bits as FaultCode_BMS (IR 99). **6000XP:** Not traced. **XR 60:** From the battery's CAN frame 0x35A, on battery brand 21 only. **18kPV:** Not served. | black-box test |
 | IR 89 | BatStatus4_BMS | all | BMS alarm bits (copy) | The Modbus PDF only calls it BMS status 4. Where it is traced, it holds the same bits as WarningCode_BMS (IR 100). **6000XP:** Not traced. **XR 60:** From the battery's CAN frame 0x35A, on battery brand 21 only. **18kPV:** Not served. | black-box test |
 | IR 90-91 | SafetyWord1 | 12000XP, 18kPV | Safety processor word 1 | A status word from the safety processor, not from the battery. Its meaning isn't known. The high word comes first. **12000XP:** Seen on two real units: IR 90 bit 0 is set while AC charging, and IR 90 bits 2, 3 and 13 are clear while off-grid. **18kPV:** Not served. | firmware trace |
@@ -77,14 +77,14 @@
 | IR 84 | DischgCutVolt | V | 0.1 | 1 | yes | very high | no |
 | IR 85 | BatStatus0_BMS | — | 1 | 0 | no | low | no |
 | IR 86 | BatStatus1_BMS | — | 1 | 0 | no | low | no |
-| IR 87 | BatStatus2_BMS | bits | 1 | 0 | no | medium | no |
+| IR 87 | BatStatus2_BMS | bits | 1 | 0 | no | high | no |
 | IR 88 | BatStatus3_BMS | bits | 1 | 0 | no | medium | no |
 | IR 89 | BatStatus4_BMS | bits | 1 | 0 | no | medium | no |
 | IR 90-91 | SafetyWord1 | — | 1 | 0 | no | low | no |
 | IR 92-93 | SafetyWord2 | — | 1 | 0 | no | low | no |
 | IR 94 | SafetyWord3 | — | 1 | 0 | no | low | no |
 | IR 95 | BatStatus_INV | bits | 1 | 0 | yes | high | no |
-| IR 96 | BatParallelNum | count | 1 | 0 | no | medium | no |
+| IR 96 | BatParallelNum | count | 1 | 0 | no | high | no |
 | IR 97 | BatCapacity | Ah | 1 | 0 | yes | very high | no |
 | IR 98 | BatCurrent_BMS | A | 0.1 (signed) | 1 | no | high | no |
 | IR 99 | FaultCode_BMS | bits | 1 | 0 | yes | high | no |
@@ -181,13 +181,13 @@ Of the ten "BMS status words", three come from the battery, five from the **safe
 | IR 83 | **very high** (name, unit): HMI `Vchgref:` + 12000XP manual p.49 ("charge cut-off voltage") + Modbus PDF p.10. **Meaning as a working value: high** ([derivation](#working-charge-voltage-derivation-t11a)); the HMI shows the same working value |
 | IR 84 | **very high** (name, unit): HMI `Vcut:` + 12000XP manual p.49 + Modbus PDF p.10. It reads 0 live and in the harness |
 | IR 85, 86 | **low:** Modbus PDF p.10 only, never non-zero (harness or live) |
-| IR 87 | **medium:** black-box (`0x35C` byte0 → high byte); no bit table in the Modbus PDF, no HMI row |
+| IR 87 | **high** (Monitor Center live-data page: `BMS Charge` and `BMS Discharge` as Allowed or Forbidden, and `BMS Force Charge`; black-box: `0x35C` byte 0 comes out in the high byte, [bits](#ir-87-the-bms-permits)) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)). The low byte's meaning is open |
 | IR 88, 89 | **medium:** black-box (identical to IR 99/100); no bit table, no HMI row |
 | IR 90-94 | **low:** firmware trace only: safety-CPU words whose meaning isn't known. The Modbus PDF's BMS status doesn't apply here |
 | IR 95 | **high:** HMI `BatState:` (same byte) + 12000XP manual p.49 `BatState`; the wording differs from the Modbus PDF. **Bit values medium:** black-box only |
-| IR 96 | **medium:** black-box (`0x359` module count) + Modbus PDF p.10; live 2 with two packs. No HMI row, not in the manual |
+| IR 96 | **high** (Monitor Center Overview p.8 `Total Battery`; black-box: the `0x359` module count + Modbus PDF p.10; live 2 with two packs) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)). No HMI row, not in the manual |
 | IR 97 | **very high** (name, unit): HMI `BatCapacity:` rendered in Ah + 12000XP manual p.49 + Modbus PDF p.10 |
-| IR 98 | **high by user override** ([overrides](../provenance.md#user-overrides)). **Evidence alone: medium:** black-box (`0x356` current, passed 1:1) + Modbus PDF p.10 for the meaning; no HMI row, not in the manual. **Scale 0.1 A:** [IR 98 is 0.1 A](#ir-98-is-01-a) |
+| IR 98 | **high** (Monitor Center data page `BatCurrent(A)`; black-box: the `0x356` current, passed 1:1 + Modbus PDF p.10 for the meaning) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)). No HMI row, not in the manual. **Scale 0.1 A:** [IR 98 is 0.1 A](#ir-98-is-01-a) |
 | IR 99, 100 | **high:** HMI `BMSEvent1:` / `BMSEvent2:` rendered + 12000XP manual p.49; the name wording differs from the Modbus PDF (`FaultCode_BMS` / `WarningCode_BMS`). **Bit values medium:** the `0x359` protection and alarm bits, black-box only |
 | IR 101, 102 | **very high** (name, unit): HMI `Vcellmax:` / `Vcellmin:` + 12000XP manual p.49 + Modbus PDF p.11 |
 | IR 103, 104 | **very high** (name, unit, sign): HMI `Tcellmax:` / `Tcellmin:`, minus sign proven on screen + 12000XP manual p.49 + Modbus PDF p.11 |
@@ -290,7 +290,7 @@ home screen (p.30, p.47), the settings pages (pp.47-52) and the fault/alarm list
 | IR 84 | DischgCutVolt | V | 0.1 | 1 | no | very high | no |
 | IR 85 | BatStatus0_BMS | — | 1 | 0 | no | low | no |
 | IR 86 | BatStatus1_BMS | — | 1 | 0 | no | low | no |
-| IR 87 | BatStatus2_BMS | bits | 1 | 0 | no | medium | no |
+| IR 87 | BatStatus2_BMS | bits | 1 | 0 | no | high | no |
 | IR 88 | BatStatus3_BMS | bits | 1 | 0 | no | low | no |
 | IR 89 | BatStatus4_BMS | bits | 1 | 0 | no | low | no |
 | IR 90 | BatStatus5_BMS | — | 1 | 0 | no | low | no |
@@ -299,7 +299,7 @@ home screen (p.30, p.47), the settings pages (pp.47-52) and the fault/alarm list
 | IR 93 | BatStatus8_BMS | — | 1 | 0 | no | low | no |
 | IR 94 | BatStatus9_BMS | — | 1 | 0 | no | low | no |
 | IR 95 | BatStatus_INV | bits | 1 | 0 | no | low | no |
-| IR 96 | BatParallelNum | count | 1 | 0 | no | medium | no |
+| IR 96 | BatParallelNum | count | 1 | 0 | no | high | no |
 | IR 97 | BatCapacity | Ah | 1 | 0 | yes | very high | yes (area 3 (battery), page 4; LCD traced) |
 | IR 98 | BatCurrent_BMS | A | 0.1 (signed) | 1 | no | high | no |
 | IR 99 | FaultCode_BMS | bits | 1 | 0 | no | high | no |
@@ -352,9 +352,10 @@ home screen (p.30, p.47), the settings pages (pp.47-52) and the fault/alarm list
 | IR 97 | **very high:** LCD trace + 6000XP manual p.38 + Modbus PDF |
 | IR 81, 83, 84, 101-104, 106 | **very high** by ARM-parity rule A, kind 2 (IR 81: 24/24 runs with `can --limits`; IR 84: 12/12 with lithium brand 7) |
 | IR 82 | **high** by the same rule (24/24 with `can --limits`) |
-| IR 98 | **high by user override** ([overrides](../provenance.md#user-overrides)). **Evidence alone: medium** by the same rule (12/12 with lithium brand 1, varying in 10): the 12000XP's own evidence is medium |
+| IR 98 | **high** (Monitor Center data page `BatCurrent(A)`; medium by the same rule, 12/12 with lithium brand 1, varying in 10) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)) |
 | IR 99, 100 | **high** by the same rule |
-| IR 87, 96 | **medium** by the same rule |
+| IR 87 | **high** (Monitor Center live-data page `BMS Charge`, `BMS Discharge`, `BMS Force Charge`; medium by the same rule) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)) |
+| IR 96 | **high** (Monitor Center Overview p.8 `Total Battery`; medium by the same rule) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)) |
 | IR 85, 86, 88-95 | **low:** Modbus PDF only |
 | IR 105 | **low:** the Modbus PDF's name doesn't fit; the DSP trace gives a meaning that is only inferred |
 
@@ -485,6 +486,7 @@ home screen (p.30, p.47), the settings pages (pp.47-52) and the fault/alarm list
 |  | 18kPV manual v2.4.2 p.76 (incl. LCD Menu Map p.14) | `Vchgref/Vcut` (figure); Menu Map glossary | as IR 83 |
 |  | Lux SNA-US 12K manual p.28 (12000XP) | Battery (1) page | lists the discharge cut-off voltage |
 | IR 85-94 BatStatus0-9_BMS | Modbus PDF p.10 | `BatStatus0_BMS` … `BatStatus9_BMS` | BMS status information; no bit table |
+| IR 87 BatStatus2_BMS | Monitor Center live-data page (lithium) | `BMS Charge`, `BMS Discharge`; `BMS Force Charge` | Allowed or Forbidden; ON or OFF. No register number |
 |  | others | — | silent |
 | IR 95 BatStatus_INV | Modbus PDF p.10 | `BatStatus_INV` | the inverter's summary of the lithium battery's status |
 |  | 12000XP HMI | `BatState:` Data › Battery p1 | plain decimal integer |
@@ -504,6 +506,7 @@ home screen (p.30, p.47), the settings pages (pp.47-52) and the fault/alarm list
 | IR 98 BatCurrent_BMS | Modbus PDF p.10 | `BatCurrent_BMS` | battery current, signed, 0.01 A |
 |  | 18kPV LCD | `Ibat` Data › Battery (p13) | signed, 0.1 A; from this register only with a lithium battery on brands 0-29 |
 |  | 18kPV manual v2.4.2 p.76 (incl. LCD Menu Map p.14) | `Ibat` (figure); Menu Map glossary | battery current in A, from the BMS reading |
+|  | Monitor Center data page | `BatCurrent(A)` | battery current, for a lithium battery |
 | IR 99 FaultCode_BMS | Modbus PDF p.10 | `FaultCode_BMS` | no description |
 |  | 12000XP HMI | `BMSEvent1:` Data › Battery p2 | decimal integer |
 |  | 12000XP manual p.49 | `BMSEvent1` | BMS event 1 |
@@ -564,7 +567,25 @@ home screen (p.30, p.47), the settings pages (pp.47-52) and the fault/alarm list
 | IR 104 MinCellTemp_BMS | corrects: as IR 103 |
 | IR 106 CycleCnt_BMS | adds: the bank-wide value is the highest pack count (12000XP live); the Overview lists it per battery |
 
-The Monitor Center is silent on: IR 81 MaxChgCurr, IR 82 MaxDischgCurr, IR 83 ChargeVoltRef, IR 84 DischgCutVolt, IR 85 BatStatus0_BMS, IR 86 BatStatus1_BMS, IR 87 BatStatus2_BMS, IR 88 BatStatus3_BMS, IR 89 BatStatus4_BMS, IR 90-91 BatStatus5/6_BMS, IR 92-93 BatStatus7/8_BMS, IR 94 BatStatus9_BMS, IR 95 BatStatus_INV, IR 98 BatCurrent_BMS, IR 99 FaultCode_BMS, IR 100 WarningCode_BMS, IR 105 BMSFWUpdateState.
+The documents above are silent on IR 81-95, 98-100 and 105. The site's [data and live pages](../../../65-monitor-center-working-mode.md#what-the-data-pages-gave-the-ratings) aren't: they have `MaxChgCurr(A)`,
+`MaxDischgCurr(A)`, `ChargeVoltRef(V)`, `DischgCutVolt(V)`, `BatStatusInv`, `BatCurrent(A)`, `BMSEvent1`, `BMSEvent2` and `BMSFWUpdateState`. The `BatStatus` columns are only
+the Modbus PDF's names again.
+
+<a id="ir-87-the-bms-permits"></a>
+### IR 87: the BMS permits
+
+The site shows three BMS states for a lithium battery, and the high byte of IR 87 carries the battery's CAN frame `0x35C`, whose byte 0 is the same three things:
+
+| bit | meaning | seen |
+|---|---|---|
+| 15 | charging allowed | clear in only a few samples, below |
+| 14 | discharging allowed | set in every sample |
+| 13, 12 | force charge asked for, two levels | clear in every sample |
+
+- **`0xC003` on the `ceaa-0507`:** the site showed Allowed, Allowed and OFF at that time.
+- **`0x4000` on the `ceaa-0202`,** twice for some twelve minutes in the stored history: SOC was 100 %, the battery's charge limit (IR 81) 0 and its discharge limit 40 A. So
+  bit 15 is the charge permit. Otherwise it read `0xC000`.
+- 🟡 **Bits 13 and 12** have not been seen set on a real unit. Their meaning comes from the CAN frame.
 
 ### Working charge-voltage derivation (T11a)
 
@@ -740,3 +761,4 @@ is [0.1 A](#ir-98-is-01-a), while our decoder's comments still say 0.01 A; the v
   ([how they are fed](#how-ir-81-82-and-84-are-fed)).
 - The lead-acid Data › Battery page first rendered empty. That was a harness bug, since fixed (an exception taken inside an IT block,
   docs/28).
+- 2026-12, [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12): IR 87 and 96 on the 12000XP and 6000XP went from medium to high. IR 98's evidence there went from medium to high too, so its user override was retired.

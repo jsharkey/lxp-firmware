@@ -26,24 +26,24 @@ Not covered yet:
 | IR 5 | Vgrid_L2 | Grid voltage, L2 | V | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
 | IR 6 | Vups_L1 | Backup (UPS) output voltage, L1 | V | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
 | IR 7 | Vups_L2 | Backup (UPS) output voltage, L2 | V | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
-| IR 8 | Vgen_L1 | Generator voltage, L1 | V | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
-| IR 9 | Vgen_L2 | Generator voltage, L2 | V | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
-| IR 10 | Igrid_L1 | Grid current, L1 | A | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
-| IR 11 | Igrid_L2 | Grid current, L2 | A | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
-| IR 12 | Iload_L1 | Non-backup load current, L1 | A | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
-| IR 13 | Iload_L2 | Non-backup load current, L2 | A | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
-| IR 14 | Igen_L1 | Generator current, L1 | A | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
-| IR 15 | Igen_L2 | Generator current, L2 | A | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
+| IR 8 | Vgen_L1 | Generator voltage, L1 | V | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
+| IR 9 | Vgen_L2 | Generator voltage, L2 | V | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
+| IR 10 | Igrid_L1 | Grid current, L1 | A | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
+| IR 11 | Igrid_L2 | Grid current, L2 | A | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
+| IR 12 | Iload_L1 | Non-backup load current, L1 | A | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
+| IR 13 | Iload_L2 | Non-backup load current, L2 | A | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
+| IR 14 | Igen_L1 | Generator current, L1 | A | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
+| IR 15 | Igen_L2 | Generator current, L2 | A | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
 | IR 16 | Iups_L1 | Backup load current, L1 | A | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
 | IR 17 | Iups_L2 | Backup load current, L2 | A | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
 | IR 18 | Iport1_L1 | Smart port 1 current, L1 | A | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
 | IR 19 | Iport1_L2 | Smart port 1 current, L2 | A | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
-| IR 20 | Iport2_L1 | Smart port 2 current, L1 | A | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
-| IR 21 | Iport2_L2 | Smart port 2 current, L2 | A | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
-| IR 22 | Iport3_L1 | Smart port 3 current, L1 | A | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
-| IR 23 | Iport3_L2 | Smart port 3 current, L2 | A | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
-| IR 24 | Iport4_L1 | Smart port 4 current, L1 | A | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
-| IR 25 | Iport4_L2 | Smart port 4 current, L2 | A | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
+| IR 20 | Iport2_L1 | Smart port 2 current, L1 | A | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
+| IR 21 | Iport2_L2 | Smart port 2 current, L2 | A | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
+| IR 22 | Iport3_L1 | Smart port 3 current, L1 | A | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
+| IR 23 | Iport3_L2 | Smart port 3 current, L2 | A | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
+| IR 24 | Iport4_L1 | Smart port 4 current, L1 | A | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
+| IR 25 | Iport4_L2 | Smart port 4 current, L2 | A | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
 | IR 26 | Pgrid_L1 | Grid power, L1 | W | 1 (signed) | 0 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
 | IR 27 | Pgrid_L2 | Grid power, L2 | W | 1 (signed) | 0 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
 | IR 28 | Pload_L1 | Non-backup load power, L1 | W | 1 (signed) | 0 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
@@ -52,46 +52,46 @@ Not covered yet:
 | IR 31 | Pgen_L2 | Generator power, L2 | W | 1 (signed) | 0 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
 | IR 32 | Pups_L1 | Backup load power, L1 | W | 1 (signed) | 0 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
 | IR 33 | Pups_L2 | Backup load power, L2 | W | 1 (signed) | 0 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
-| IR 34 | Pport1_L1 | Smart port 1 power, L1 | W | 1 (signed) | 0 | no | medium | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
-| IR 35 | Pport1_L2 | Smart port 1 power, L2 | W | 1 (signed) | 0 | no | medium | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
-| IR 36 | Pport2_L1 | Smart port 2 power, L1 | W | 1 (signed) | 0 | no | medium | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
-| IR 37 | Pport2_L2 | Smart port 2 power, L2 | W | 1 (signed) | 0 | no | medium | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
-| IR 38 | Pport3_L1 | Smart port 3 power, L1 | W | 1 (signed) | 0 | no | medium | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
-| IR 39 | Pport3_L2 | Smart port 3 power, L2 | W | 1 (signed) | 0 | no | medium | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
-| IR 40 | Pport4_L1 | Smart port 4 power, L1 | W | 1 (signed) | 0 | no | medium | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
-| IR 41 | Pport4_L2 | Smart port 4 power, L2 | W | 1 (signed) | 0 | no | medium | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
-| IR 42 | EloadNB_day | Non-backup load energy today | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
+| IR 34 | Pport1_L1 | Smart port 1 power, L1 | W | 1 (signed) | 0 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
+| IR 35 | Pport1_L2 | Smart port 1 power, L2 | W | 1 (signed) | 0 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
+| IR 36 | Pport2_L1 | Smart port 2 power, L1 | W | 1 (signed) | 0 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
+| IR 37 | Pport2_L2 | Smart port 2 power, L2 | W | 1 (signed) | 0 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
+| IR 38 | Pport3_L1 | Smart port 3 power, L1 | W | 1 (signed) | 0 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
+| IR 39 | Pport3_L2 | Smart port 3 power, L2 | W | 1 (signed) | 0 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
+| IR 40 | Pport4_L1 | Smart port 4 power, L1 | W | 1 (signed) | 0 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
+| IR 41 | Pport4_L2 | Smart port 4 power, L2 | W | 1 (signed) | 0 | no | high | read-only | firmware trace | [gridboss-voltages-powers](topics/gridboss-voltages-powers.md) |
+| IR 42 | EloadNB_day | Non-backup load energy today | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
 | IR 44 | Eups_day | Backup load energy today | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
 | IR 46 | Eexport_day | Grid export energy today | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
 | IR 48 | Eimport_day | Grid import energy today | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
-| IR 50 | Egen_day | Generator energy today | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
-| IR 52 | Eport1_load_day | Smart port 1 smart-load energy today | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
-| IR 54 | Eport2_load_day | Smart port 2 smart-load energy today | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
-| IR 56 | Eport3_load_day | Smart port 3 smart-load energy today | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
-| IR 58 | Eport4_load_day | Smart port 4 smart-load energy today | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
+| IR 50 | Egen_day | Generator energy today | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
+| IR 52 | Eport1_load_day | Smart port 1 smart-load energy today | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
+| IR 54 | Eport2_load_day | Smart port 2 smart-load energy today | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
+| IR 56 | Eport3_load_day | Smart port 3 smart-load energy today | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
+| IR 58 | Eport4_load_day | Smart port 4 smart-load energy today | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
 | IR 60 | Eport1_ac_day | Smart port 1 AC-couple energy today | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
-| IR 62 | Eport2_ac_day | Smart port 2 AC-couple energy today | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
-| IR 64 | Eport3_ac_day | Smart port 3 AC-couple energy today | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
-| IR 66 | Eport4_ac_day | Smart port 4 AC-couple energy today | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
+| IR 62 | Eport2_ac_day | Smart port 2 AC-couple energy today | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
+| IR 64 | Eport3_ac_day | Smart port 3 AC-couple energy today | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
+| IR 66 | Eport4_ac_day | Smart port 4 AC-couple energy today | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
 | IR 68/69 | EloadNB_all | Non-backup load energy, lifetime | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
 | IR 72/73 | Eups_all | Backup load energy, lifetime | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
 | IR 76/77 | Eexport_all | Grid export energy, lifetime | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
 | IR 80/81 | Eimport_all | Grid import energy, lifetime | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
-| IR 84/85 | Egen_all | Generator energy lifetime | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
-| IR 88/89 | Eport1_load_all | Smart port 1 smart-load energy, lifetime | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
-| IR 92/93 | Eport2_load_all | Smart port 2 smart-load energy, lifetime | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
-| IR 96/97 | Eport3_load_all | Smart port 3 smart-load energy, lifetime | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
-| IR 100/101 | Eport4_load_all | Smart port 4 smart-load energy, lifetime | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
+| IR 84/85 | Egen_all | Generator energy lifetime | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
+| IR 88/89 | Eport1_load_all | Smart port 1 smart-load energy, lifetime | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
+| IR 92/93 | Eport2_load_all | Smart port 2 smart-load energy, lifetime | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
+| IR 96/97 | Eport3_load_all | Smart port 3 smart-load energy, lifetime | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
+| IR 100/101 | Eport4_load_all | Smart port 4 smart-load energy, lifetime | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
 | IR 104/105 | Eport1_ac_all | Smart port 1 AC-couple energy, lifetime | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
-| IR 108/109 | Eport2_ac_all | Smart port 2 AC-couple energy, lifetime | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
-| IR 112/113 | Eport3_ac_all | Smart port 3 AC-couple energy, lifetime | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
-| IR 116/117 | Eport4_ac_all | Smart port 4 AC-couple energy, lifetime | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
+| IR 108/109 | Eport2_ac_all | Smart port 2 AC-couple energy, lifetime | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
+| IR 112/113 | Eport3_ac_all | Smart port 3 AC-couple energy, lifetime | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
+| IR 116/117 | Eport4_ac_all | Smart port 4 AC-couple energy, lifetime | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [gridboss-energy](topics/gridboss-energy.md) |
 | IR 120-121 | — | unnamed | — | — | — | no | n/a (unused) | — | firmware trace | [gridboss-status](topics/gridboss-status.md) |
-| IR 122/123 | FaultCode | Active faults | bits | 1 | 0 | no | medium | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
-| IR 124/125 | WarningCode | Active warnings | bits | 1 | 0 | no | medium | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
+| IR 122/123 | FaultCode | Active faults | bits | 1 | 0 | no | high | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
+| IR 124/125 | WarningCode | Active warnings | bits | 1 | 0 | no | high | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
 | IR 126 | ACSource | Selected AC source | code | 1 | 0 | no | medium | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
 | IR 127 | FactoryTestResult | Factory-test progress | bits | 1 | 0 | no | low | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
-| IR 128 | Fpll | Phase-lock frequency | Hz | 0.01 | 2 | no | medium | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
+| IR 128 | Fpll | Phase-lock frequency | Hz | 0.01 | 2 | no | high | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
 | IR 129 | Fgrid | Grid frequency | Hz | 0.01 | 2 | no | high | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
 | IR 130 | GenFreq | Generator frequency | Hz | 0.01 | 2 | no | high | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
 | IR 131 | SmartPortMode_input | Smart port modes (read-only copy) | bits | 1 | 0 | no | high | read-only | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |

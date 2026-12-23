@@ -41,8 +41,8 @@
 | HR 170 | RelayOverrideCmd | Relay override (service command) | A service word whose bits drive relays directly. It isn't a user setting. The name is ours. **12000XP:** Works only in the manual test mode: bit 0 is PB3, bit 1 PA12, bit 4 PB2 and PC6. **18kPV:** What it drives isn't traced. **6000XP:** What it drives isn't traced. **XR 60:** What uses it isn't traced. **GridBOSS:** Works only while HR 18 isn't 0: bit 0 selects the grid, bit 1 the generator, and others override relays. | firmware trace |
 | HR 224 | HoldWord224 | Unknown setting 224 | A holding register of unknown meaning. The name is ours. **12000XP:** A runtime word. What a write does isn't known. **18kPV:** Refuses every write. **6000XP:** Refuses every write. | firmware trace |
 | HR 225 | HoldWord225 | Unknown setting 225 | A holding register of unknown meaning. The name is ours. **12000XP:** A stored setting. **18kPV:** Stores any word. **6000XP:** Stores any word. Nothing reads it. **XR 60:** Stores any word. | firmware trace |
-| HR 229 | HoldWord229 | Unknown setting 229 | A holding register of unknown meaning. The name is ours. **12000XP:** A stored setting. **18kPV/XR 60:** Not served. | firmware trace |
-| HR 234 | HoldWord234 | Unknown setting 234 | A holding register of unknown meaning. The name is ours. **12000XP:** A runtime word. **18kPV:** Refuses every write. | firmware trace |
+| HR 229 | HoldWord229 | Offline timeout (by EG4's name) | EG4 calls it HOLD_OFFLINE_TIMEOUT, and its site shows the raw number divided by 10. The unit and what it acts on aren't known. **12000XP:** A stored setting. **18kPV/XR 60:** Not served. | firmware trace |
+| HR 234 | HoldWord234 | Quick charge minutes (by EG4's name) | EG4 calls it SNA_HOLD_QUICK_CHARGE_MINUTE. What it does isn't traced. **12000XP:** A runtime word. **18kPV:** Refuses every write. | firmware trace |
 | HR 255 | HoldWord255 | Unknown setting 255 | A holding register of unknown meaning. The name is ours. **12000XP:** A runtime byte. **6000XP:** A runtime byte. Refuses every write. **18kPV/XR 60:** Not served. | firmware trace |
 | HR 171-175 | — | not served | Not served on any model: reads 0. | firmware trace |
 | HR 199-200 | — | unnamed | Nothing names it. **12000XP/6000XP/GridBOSS:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
@@ -301,7 +301,8 @@ the 12000XP's own Settings-menu features, the "appended 07-new block" of [`docs/
 
 | field | basis |
 |---|---|
-| HR 224, 225, 229, 234, 255 | **low:** firmware trace only, meaning unknown |
+| HR 224, 225, 255 | **low:** firmware trace only, meaning unknown |
+| HR 229, 234 | **low:** EG4's bare parameter name and a register that is served; what they do isn't traced |
 
 ### IR 154-231 — unnamed and internal
 
@@ -1078,17 +1079,20 @@ The Modbus PDF names nothing in this block, so it appears once, on the first row
 | field | source | label | what it says (our words) |
 |---|---|---|---|
 | HR 224-255 (all) | Modbus PDF p.26 | — | holding table ends at HR 198 (`MaxGenChgBatCurr`); no row for any register here |
-| HR 224, 225, 229, 234, 255 (unknown) | others | — | silent: no HMI/LCD field, manual or Monitor Center entry names them |
+| HR 229 | Monitor Center live read of a 12000XP | `HOLD_OFFLINE_TIMEOUT` | the parameter's name only. Raw 360 is shown as 36 |
+| HR 234 | Monitor Center live read of a 12000XP | `SNA_HOLD_QUICK_CHARGE_MINUTE` | the parameter's name only. 0 there |
+| HR 224, 225, 255 (unknown); others for 229, 234 | others | — | silent: no HMI/LCD field, manual or Monitor Center entry names them |
 | other 224-252 | others | — | silent |
 
-The Monitor Center is silent on: HR 224 (unknown), HR 225 (unknown), HR 226 b2 GridCTConnection, HR 229 (unknown), HR 234 (unknown), HR 255 (unknown), other 224-252.
+The Monitor Center is silent on: HR 224 (unknown), HR 225 (unknown), HR 226 b2 GridCTConnection, HR 255 (unknown), other 224-252.
 
 The Modbus PDF names nothing in this block, so it appears once, on the first row. Rows for 18kPV-only registers list only
 18kPV sources and the Monitor Center.
 
 #### Names and terminology (HR 224-255)
 
-- **HR 224, 225, 229, 234, 255:** no HMI field, Modbus PDF row or manual entry names them.
+- **HR 224, 225, 255:** no HMI field, Modbus PDF row or manual entry names them.
+- 🟡 **HR 229 and HR 234** have EG4's parameter names only, which say what they are about but not what they do.
 
 #### Conflicts
 
@@ -1106,7 +1110,8 @@ The Modbus PDF is silent on every register here, so no row cites it.
 | IR 174 | others | — | silent |
 | IR 197-204, 210, 213 | others | — | silent |
 
-The Monitor Center is silent on: IR 174, IR 175, IR 193 VgridL1N, IR 194 VgridL2N, IR 195 GenVoltL1N, IR 196 GenVoltL2N, IR 197-204, IR 210, IR 211 Peps_port, IR 212 Pgrid_side, IR 213, IR 232 Psmart.
+The Monitor Center documents are silent on: IR 174, IR 193 VgridL1N, IR 194 VgridL2N, IR 195 GenVoltL1N, IR 196 GenVoltL2N, IR 197-204, IR 210, IR 213. The live-data page has IR 175, 211, 212 and 232
+([docs/65](../../../65-monitor-center-working-mode.md#what-the-data-pages-gave-the-ratings)).
 
 #### Trace evidence (12000XP, IR 154-231)
 
@@ -1193,6 +1198,7 @@ No corrections recorded.
 - 2026-12, [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12): HR 225 on the 6000XP went from low to n/a (unused).
 - The two halves of this block were one file, `HR199_255-beyond-spec.md`, until the GridBOSS smart-port map showed that the numbers
   stop meaning the same thing at HR 224.
+- 2026-12: HR 229 and HR 234 got EG4's names from a live read. No rating changed.
 
 ### IR 154-231 — unnamed and internal
 

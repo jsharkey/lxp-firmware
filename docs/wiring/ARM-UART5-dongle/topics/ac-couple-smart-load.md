@@ -24,10 +24,10 @@
 | IR 77 b4 | SmartLoadActive | 12000XP, 18kPV (unconfirmed), 6000XP, XR 60 | Smart Load active | Whether Smart Load is on. The name is ours. **12000XP:** Enabled (HR 179 bit 13) and engaged. 0 also when the firmware is older than 07xx, which has no Smart Load flags. The rating waits for a test on a real unit. **6000XP:** Enabled (HR 179 bit 13) and engaged. The rating waits for a test on a real unit. **XR 60:** A copy of the enable setting (HR 179 bit 13) only. | firmware trace |
 | IR 77 b5 | StatusBit77_5 | 12000XP, 18kPV (unconfirmed), 6000XP, XR 60 (unconfirmed) | Status bit 5 | Set on every pass of the status routine. Its meaning isn't known. The name is ours. **12000XP:** So the word reads 0x20 at boot. | firmware trace |
 | IR 77 b6-15 | StatusBits77_6 | all | Status bits 6-15 | Not traced on any model. The name is ours. | firmware trace |
-| IR 153 | Paccouple | all | AC-couple power | Power coming in from an AC-coupled PV inverter. Never negative. The name is ours. **12000XP:** The filtered inbound power of the Smart Load port. 0 unless AC couple is enabled and engaged (IR 77 bit 2). The rating waits for a test on a real unit. **18kPV:** The GEN port's power, unfiltered, while the AC couple setting is on. Under 135 W it reads 0. The rating waits for a test on a real unit. **6000XP:** The filtered inbound power of the Smart Load port. 0 unless AC couple is enabled and engaged (IR 77 bit 2). The rating waits for a test on a real unit. **XR 60:** The power flowing in at the generator port with AC couple on, above about 135 W. | firmware trace + HMI render (untraced) |
+| IR 153 | Paccouple | all | AC-couple power | Power coming in from an AC-coupled PV inverter. Never negative. The name is ours. **12000XP:** The filtered inbound power of the Smart Load port. 0 unless AC couple is enabled and engaged (IR 77 bit 2). Not checked on a real unit yet. **18kPV:** The GEN port's power, unfiltered, while the AC couple setting is on. Under 135 W it reads 0. Not checked on a real unit yet. **6000XP:** The filtered inbound power of the Smart Load port. 0 unless AC couple is enabled and engaged (IR 77 bit 2). The rating waits for a test on a real unit. **XR 60:** The power flowing in at the generator port with AC couple on, above about 135 W. | firmware trace + HMI render (untraced) |
 | IR 232 | Psmart | all | Smart load power | Power out of the port that feeds the smart load. **12000XP:** Filtered. 0 unless Smart Load is engaged (IR 77 bit 4). Never more than the total port output. **6000XP:** Filtered. 0 unless Smart Load is engaged (IR 77 bit 4). Never more than the total port output. The rating waits for a test on a real unit. **XR 60:** The power flowing out of the generator port. It shows with Smart Load off too, so check IR 77 bit 4 first. **18kPV:** Not served. | HMI trace |
-| IR 233 | Eaccouple_day | all | AC-couple energy today | Energy from the AC-coupled PV inverter today. The inverter's own sum of Paccouple. The name is ours. **12000XP:** The rating waits for a test on a real unit. **6000XP:** The rating waits for a test on a real unit. **XR 60:** Always 0 as far as found: this model doesn't count AC-coupled energy. **18kPV:** Not served. | firmware trace (placement only) |
-| IR 234/235 | Eaccouple_all | all | AC-couple energy lifetime | Energy from the AC-coupled PV inverter over the unit's life. The inverter's own sum of Paccouple. The name is ours. **12000XP:** The rating waits for a test on a real unit. **6000XP:** The rating waits for a test on a real unit. **XR 60:** Always 0 as far as found: this model doesn't count AC-coupled energy. **18kPV:** Not served. | firmware trace (placement only) |
+| IR 233 | Eaccouple_day | all | AC-couple energy today | Energy from the AC-coupled PV inverter today. The inverter's own sum of Paccouple. The name is ours. **12000XP:** Not checked on a real unit yet. **6000XP:** The rating waits for a test on a real unit. **XR 60:** Always 0 as far as found: this model doesn't count AC-coupled energy. **18kPV:** Not served. | firmware trace (placement only) |
+| IR 234/235 | Eaccouple_all | all | AC-couple energy lifetime | Energy from the AC-coupled PV inverter over the unit's life. The inverter's own sum of Paccouple. The name is ours. **12000XP:** Not checked on a real unit yet. **6000XP:** The rating waits for a test on a real unit. **XR 60:** Always 0 as far as found: this model doesn't count AC-coupled energy. **18kPV:** Not served. | firmware trace (placement only) |
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
@@ -87,16 +87,16 @@ in [`diagnostics`](diagnostics.md).
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 77 b0 | ACInputType | enum | 1 | 0 | yes | high | yes (area 6, pylon / generator icon) |
-| IR 77 b1 | ACCoupleFlow | bool | — | — | no | medium | no |
+| IR 77 b1 | ACCoupleFlow | bool | — | — | no | high | no |
 | IR 77 b2 | ACCoupleActive | bool | — | — | yes | high | yes (shows the AC-couple block) |
 | IR 77 b3 | SmartLoadFlow | bool | — | — | no | low | no |
 | IR 77 b4 | SmartLoadActive | bool | — | — | no | high (user override, provisional) | no |
 | IR 77 b5 | StatusBit77_5 | bool | — | — | no | low | no |
 | IR 77 b6-15 | StatusBits77_6 | bits | — | — | no | low | no |
-| IR 153 | Paccouple | W | 1 | 0 | no | high (user override, provisional) | yes (AC-couple block W, while IR 77 bit 2) |
+| IR 153 | Paccouple | W | 1 | 0 | no | high | yes (AC-couple block W, while IR 77 bit 2) |
 | IR 232 | Psmart | W | 1 | 0 | yes | high | no |
-| IR 233 | Eaccouple_day | kWh | 0.1 | 1 | no | high (user override, provisional) | no |
-| IR 234/235 | Eaccouple_all | kWh | 0.1 | 1 | no | high (user override, provisional) | no |
+| IR 233 | Eaccouple_day | kWh | 0.1 | 1 | no | high | no |
+| IR 234/235 | Eaccouple_all | kWh | 0.1 | 1 | no | high | no |
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
@@ -172,7 +172,7 @@ Both controllers were driven through their real thresholds over Modbus
 | field | basis |
 |---|---|
 | bit 0 | **high:** the rendered HMI proves the encoding, the 12000XP manual p.44 (Table 14.1 / Fig 14.2, area 6) has the same two states, and the Modbus PDF p.10 has the same encoding ("for 12K hybrid"). Not very high, because the manual gives no code |
-| bit 1 | **medium:** dynamic firmware trace; no document (see [Conflicts](#conflicts)) |
+| bit 1 | **high** (Monitor Center live-data page: one flag, `_12KAcCoupleInverterFlow`, draws the AC-couple inverter with its watts, `acCouplePower`; dynamic firmware trace: set while IR 153 isn't 0) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)). No screen or manual shows the bit |
 | bit 2 | **high:** rendered HMI AC-couple block + 12000XP manual §13.2 p.43 and p.59 (Fig 14.28, DisCharge p3) agree on what engaged means and when it switches. The differences: no ~5 min delay, the start compare is ≤, and the manual doesn't state the state gates |
 | bit 3 | **low:** dynamic firmware trace; no document |
 | bit 4 | **high by user override, provisional** (owner decision, 2026-12), pending a real-unit test with a smart load running ([overrides](../provenance.md#user-overrides)). **Evidence alone: medium:** firmware trace + 12000XP manual §13.1 p.43 (on when PV exceeds Start PV and SOC/voltage reaches start, off at the end limit or when PV drops). No screen element shows it |
@@ -237,9 +237,9 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 
 | field | basis |
 |---|---|
-| IR 153 | **high by user override, provisional**, pending a real-unit test with an AC-coupled inverter ([overrides](../provenance.md#user-overrides)). **Evidence alone: medium.** Firmware trace + HMI render, but the block has no text label, and no document names the value. The 12000XP manual describes the feature (p.43 §13.2; terminal "Smart Load/AC Coupling" p.30 Fig 10.5; port p.18 Fig 8.1, p.20; enabled on DisCharge p3, p.59 Fig 14.28, and in the Monitor Center, p.70 Fig 16.4), and the engage rules match it with [the exceptions listed](#smart-load-port-controllers-vs-the-manual-dynamic-test), but its home-screen figure (Fig 14.2, p.44) has no such area. High on evidence would need the manual to define an AC-couple power reading, or an HMI label |
+| IR 153 | **high** (Monitor Center live-data page: `acCouplePower` in W beside the AC-couple inverter, on this model; data page `acCouplePower(W)`; firmware trace + HMI render) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)). Not checked on a real unit yet. The HMI block has no text label. The 12000XP manual describes the feature (p.43 §13.2; terminal "Smart Load/AC Coupling" p.30 Fig 10.5; port p.18 Fig 8.1, p.20; enabled on DisCharge p3, p.59 Fig 14.28, and in the Monitor Center, p.70 Fig 16.4), and the engage rules match it with [the exceptions listed](#smart-load-port-controllers-vs-the-manual-dynamic-test), but its home-screen figure (Fig 14.2, p.44) has no such area. |
 | IR 232 | **high:** the HMI's `Psmart:` row (1 W, same RAM) + the Lux SNA-US 12K manual p.41, whose specification table gives *smart load power* as a share of the total output and the Smart Load port's own output, both in W. The EG4 manual names no such power, so the [twin manual](../provenance.md#luxpower-twin-manuals-owner-decision-2026-12) fills the gap. It names the quantity and unit, not a live reading, much as a spec table names HR 164 on the 6000XP. Sign, gating and cap were read back over Modbus and match the EG4 manual's Smart Load rules (p.43) |
-| IR 233-235 | **high by user override, provisional**, pending a real-unit test ([overrides](../provenance.md#user-overrides)). **Evidence alone: medium:** firmware trace only; no HMI row and no manual text |
+| IR 233-235 | **high** (Monitor Center live-data page, a calculation for the 12000XP and 6000XP only: the usage of today and of all time adds `eACCouple`, in kWh; firmware trace) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)). Not checked on a real unit yet. The site shows that line to its own staff. There is no HMI row and no manual text |
 
 ## 18kPV
 
@@ -247,14 +247,14 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 77 b0 | ACInputType | enum | 1 | 0 | no | medium | yes (pylon / generator icon, VP `5031`) |
+| IR 77 b0 | ACInputType | enum | 1 | 0 | no | high | yes (pylon / generator icon, VP `5031`) |
 | IR 77 b1 | ACCoupleFlow | bool | — | — | no | low | yes (AC-couple block arrow VP `50AA`, from the same bit of `0x200098e1`) |
 | IR 77 b2 | ACCoupleActive | bool | — | — | yes | high | yes (AC-couple block icon VP `505A`, icon 382, from the same setting bit `0x200089b7` bit 3) |
 | IR 77 b3 | SmartLoadFlow | bool | — | — | no | low | no |
 | IR 77 b4 | SmartLoadActive | bool | — | — | no | low | no |
 | IR 77 b5 | StatusBit77_5 | bool | — | — | no | low | no |
 | IR 77 b6-15 | StatusBits77_6 | bits | — | — | no | low | no |
-| IR 153 | Paccouple | W | 1 | 0 | no | high (user override, provisional) | yes (AC-couple block W, VP `5056`, beside icon VP `505A`; drawn only while AC couple is enabled) |
+| IR 153 | Paccouple | W | 1 | 0 | no | high | yes (AC-couple block W, VP `5056`, beside icon VP `505A`; drawn only while AC couple is enabled) |
 | IR 232 | Psmart | — | — | — | no | n/a (not served) | no |
 | IR 233 | Eaccouple_day | — | — | — | no | n/a (not served) | no |
 | IR 234/235 | Eaccouple_all | — | — | — | no | n/a (not served) | no |
@@ -298,7 +298,7 @@ IR 77 is put together by the bank serializer (emulated, each byte seeded alone):
 
 | field | basis |
 |---|---|
-| bit 0 | **medium:** the LCD trace gives both states from the same RAM, and the Modbus PDF agrees on the encoding. The 18kPV manual pictures only the grid state (home-screen figure p.30: pylon with grid V/Hz) and never mentions a generator icon (searched "icon", "home screen", "generator" in §9, in every revision). So it isn't marked traced |
+| bit 0 | **high** (Monitor Center live-data page: for this model one flag, `_12KUsingGenerator`, swaps the grid's volts, hertz and watts for the generator's; the LCD trace gives both states from the same RAM, and the Modbus PDF agrees on the encoding) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)). The 18kPV manual pictures only the grid state (p.30), so it isn't marked traced |
 | bit 2 | **high:** LCD icon VP `505A` from the same bit ([seeding](#trace-evidence-18kpv)) + 18kPV manual p.50 (Advanced figure, `AC couple` checkbox) and p.29 (AC-coupling text), the same evidence as HR 179 b11. The block is drawn on the [AC-couple screenshot](../provenance.md#18kpv-ac-couple-screenshot), with AC couple running. No Modbus PDF row |
 | bits 1, 3-15 | **low:** not traced. Bit 1's source `0x200098e1` also feeds VP `5051`/`50AA`, but neither proves a meaning; bits 3-15 reach no LCD field |
 
@@ -363,7 +363,7 @@ the same label counts as manual agreement even when the text skips it.
 
 | field | basis |
 |---|---|
-| IR 153 | **high by user override, provisional** (owner decision, 2026-12), pending a real-unit reading against the dongle; undone if that disagrees ([overrides](../provenance.md#user-overrides)). **Evidence alone: medium.** The name has one signal, the LCD (`Pgen` label and the AC-couple block); the 18kPV manual describes the feature (p.28) but shows no value, and its home figure (p.30) has no such number. The unit, 1 W, is on the panel itself ([screenshot](#the-ac-couple-block-on-the-18kpv-home-page-screenshot--lcd-files)). IR 123 agrees: IR 153 carries its number, and in generator mode the home page prints IR 123 in a field the [panel photo](../provenance.md#18kpv-panel-photo) shows as whole `W` ([IR 121-126](generator.md#18kpv)) |
+| IR 153 | **high** (Monitor Center live-data page: `acCouplePower` in W, on this model; data page `acCouplePower(W)`; the LCD's `Pgen` label and AC-couple block) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)). Not checked on a real unit yet. The 18kPV manual describes the feature (p.28) but shows no value, and its home figure (p.30) has no such number. The unit, 1 W, is on the panel itself ([screenshot](#the-ac-couple-block-on-the-18kpv-home-page-screenshot--lcd-files)). IR 123 agrees: IR 153 carries its number, and in generator mode the home page prints IR 123 in a field the [panel photo](../provenance.md#18kpv-panel-photo) shows as whole `W` ([IR 121-126](generator.md#18kpv)) |
 
 <a id="6000xp-serving-ccaa-xx12xx"></a>
 
@@ -638,6 +638,8 @@ SNA-US 6000 manual gives 0-25.5 kW, default 0.5 kW (p.37 setting 31 `Smart Load 
 |  | Monitor Center Overview p.26, p.39 | `AC Couple Enable/Disable` | the enable for an existing on-grid system on the GEN terminal (the setting, HR 179 b11; on the 18kPV this bit mirrors it) |
 | IR 77 bit 4 | 12000XP manual p.43 | `Smart Load` (§13.1) | the smart port powers a load once PV and SOC/voltage reach the start limits, and drops it at the end limits |
 |  | Monitor Center Overview p.26 | `Smart Load Enable/Disable` | the enable that turns the GEN terminal into a smart-load output (the setting, HR 179 b13, not this engaged bit) |
+| IR 77 bit 0 | Monitor Center live-data page | `_12KUsingGenerator` (not visible) | shows the generator in place of the grid |
+| IR 77 bit 1 | Monitor Center live-data page | `_12KAcCoupleInverterFlow` (not visible) | draws the AC-couple inverter and its watts |
 | IR 77 bits 1, 3, 5, 6-15 | others | — | silent (no Modbus PDF row: the PDF gives the register as 0/1 only) |
 
 | field | our description vs the Monitor Center |
@@ -645,7 +647,7 @@ SNA-US 6000 manual gives 0-25.5 kW, default 0.5 kW (p.37 setting 31 `Smart Load 
 | IR 77 bit 2 | narrows: the Monitor Center item is the enable setting; on the 12000XP and 6000XP this bit is the engaged state, on the 18kPV the enable itself |
 | IR 77 bit 4 | narrows: the Monitor Center item is the enable setting, not the engaged state |
 
-The Monitor Center is silent on IR 77 bits 0, 1, 3, 5 and 6-15.
+The Monitor Center is silent on IR 77 bits 3, 5 and 6-15.
 
 #### Trace evidence (12000XP)
 
@@ -702,7 +704,7 @@ Bit 2, image `ccaa-xx12xx_comm_250806`:
 #### Conflicts
 
 - **Whole-word range:** the Modbus PDF implies a plain 0/1 register, but the firmware serves a flags word. Masking bit 0 gives the PDF's enum.
-- **12000XP bits 1 and 3:** the same kind of evidence (dynamic firmware trace, no document), but bit 1 is rated medium and bit 3 low.
+- **12000XP bits 1 and 3:** the same kind of firmware evidence, but the site draws the flow of bit 1 only, so bit 1 is high and bit 3 low.
 
 ### HR 213-217, 220-223 — smart load and AC couple thresholds
 
@@ -826,6 +828,7 @@ The Modbus PDF is silent on every register here, so no row cites it.
 |  | 18kPV manual p.28 | `AC COUPLING INSTALLATION CONNECTION` (§7.6) | AC-coupled PV comes in on the GEN port once `AC couple` is enabled; no power reading named |
 |  | Monitor Center Overview p.12 | `pACoupling(W)` (Chart glossary) | total power taken from the AC-coupled system |
 |  | Monitor Center Overview p.10 | `AC Couple/Generator` (Input & Output Power chart) | one chart line for AC-couple or generator power |
+|  | Monitor Center live-data page; data page | `acCouplePower`; `acCouplePower(W)` | the watts beside the AC-couple inverter |
 | IR 232 Psmart | 12000XP HMI | `Psmart:` Data › LOAD row 1 | 1 W |
 |  | 12000XP manual p.43 | `SMART LOAD` (§13.1) | when the Smart Load port switches on and off; no power reading named |
 |  | Lux SNA-US 12K manual p.41 (12000XP) | `smart load power`, `Max. Smart load Port Output` (specification table) | the rated output covers load and smart load power together; the port alone can put out 6000 W L-N, 12000 W L-L |
@@ -833,6 +836,7 @@ The Modbus PDF is silent on every register here, so no row cites it.
 | IR 233 Eaccouple_day | Monitor Center Overview p.10 | `AC couple/Generator` (Energy Overview) | AC-couple or generator energy, per day/month/year |
 |  | others | — | silent (no HMI row, no manual text) |
 | IR 234-235 Eaccouple_all | Monitor Center Overview p.10 | `AC couple/Generator` (Energy Overview, Total) | as IR 233, totals per year |
+| IR 233-235 | Monitor Center live-data page, usage calculation | `eACCouple` | on the 12000XP and 6000XP, a term of today's and of all-time usage, in kWh |
 |  | others | — | silent |
 
 | field | our description vs the Monitor Center |
@@ -1195,6 +1199,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - 2026-12: 18kPV bit 2 raised from low to high, once its source was found to be HR 179 bit 11.
 - 18kPV bit 0 raised from low to medium on the LCD trace.
 - IR 77 was first thought to follow HR 146 LineMode; the T27 writes ruled that out.
+- 2026-12, [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12): bit 0 on the 18kPV and bit 1 on the 12000XP went from medium to high.
 
 ### HR 213-217, 220-223 — smart load and AC couple thresholds
 
@@ -1211,3 +1216,5 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   the DSP sign was found; then the owner override raised them.
 - 2026-12: IR 232 on the 12000XP raised from medium to high on the Lux SNA-US 12K manual's specification table. On the 6000XP its
   meaning is now traced; the evidence stays low, and the owner override raised it to high.
+- 2026-12, [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12): the evidence for IR 153 on the 12000XP and 18kPV, and for IR 233-235 on the 12000XP, went from medium to high, so those user overrides were retired. The
+  6000XP's stay: its evidence is low.
