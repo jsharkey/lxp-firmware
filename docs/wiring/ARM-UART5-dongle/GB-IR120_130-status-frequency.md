@@ -44,7 +44,7 @@
   | bit | manual | meaning | confidence |
   |---|---|---|---|
   | 0 | W000 | no parallel CAN traffic from the inverter | proven |
-  | 3 | — | an AC-couple port that should be closed isn't (the manual's `AC CP` LED fault) | inferred |
+  | 3 | — | IAAB-16: a smart load is held off by the [total power limit](GB-HR2000_2107-smart-load-options.md). IAAB-13 never sets it | proven on IAAB-16, read on IAAB-13 |
   | 6 | W001 | rapid shutdown (RSD) is active | inferred |
   | 15 | W015 | generator voltage or frequency out of range | proven |
   | 16 (IR 125 bit 0) | W016 | no AC on the grid port | proven |
@@ -129,7 +129,7 @@
 | bit | code | condition | emulated |
 |---|---|---|---|
 | 0 | `0x08030896` | 801 passes without a CAN frame of the expected type | both images |
-| 3 | `0x08039130` | an AC-couple port was asked to close and its feedback still reads open after repeated tries | no |
+| 3 | `0x08039130` | IAAB-16: smart loads together over HR 2104, so a port was switched off. IAAB-13 has no such limit, and a scan finds nothing there that sets the bit | IAAB-16 |
 | 6 | `0x080303E8` | bit 10 of the status word in a type 2 frame from the inverter | both images; that it means RSD is inferred |
 | 15 | `0x08036054` | 251 passes out of range, and the source just moved from generator to grid | both images |
 | 16 | `0x0802D92C` | the grid voltage collapses while the grid was present | both images |
@@ -164,4 +164,5 @@ In the factory test (HR 18 not 0) the choice follows HR 170 instead: bit 0 selec
 
 ## History
 
+- This file first gave IR 124 bit 3 as an AC-couple port that doesn't close. The code only looks at smart-load ports (mode 1).
 - [docs/61](../../61-gridboss-iaab.md) first listed IR 0 as a byte and IR 120-127 as unnamed, and gave IR 128-130 the community map's names.

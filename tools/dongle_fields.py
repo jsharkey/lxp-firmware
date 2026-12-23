@@ -87,10 +87,10 @@ GB_HEADER = ["reg", "field", "name", "unit", "scale", "decimals", "traced", "con
              "range (default)", "metadata source", "file"]
 # registers IAAB-16xx_20250925_APP_preENC fills in (docs/61-gridboss-iaab.md, sections 4 and 5)
 GB_SERVED = {
-    "HR": "0-8, 10, 12-136, 144, 158-160, 169-170, 176-177, 179-198, 201-322, 2000-2107, 4097-4137, 4500",
+    "HR": "0-136, 144, 158-160, 169-170, 176-177, 179-198, 201-322, 2000-2107, 4097-4137, 4500",
     "IR": "0-42, 44, 46, 48, 50, 52, 54, 56, 58, 60, 62, 64, 66, 68-69, 72-73, 76-77, 80-81, 84-85, "
           "88-89, 92-93, 96-97, 100-101, 104-105, 108-109, 112-113, 116-117, 120-131, 500-519, "
-          "555-593, 595, 597-599"}
+          "555-593, 595-599"}
 RATING = r"(?:very high|high|medium|low|conflict)"
 # "—" (not yet assessed), "high", "high name, medium unit", "high (user override, provisional)", "n/a (unused)"
 CONFIDENCE = re.compile(rf"(?:{RATING}(?: [a-z/]+(?:, {RATING} [a-z/]+)+)?"

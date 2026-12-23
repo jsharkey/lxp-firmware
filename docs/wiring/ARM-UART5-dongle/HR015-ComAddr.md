@@ -108,6 +108,23 @@ See [`docs/31`](../../31-factory-quirks.md) "OSS behaviour decisions".
 |---|---|
 | HR 15 | **medium:** black-box: the firmware answers this address and broadcast 0 only |
 
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/61](../../61-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 15 | Com Addr | — | 1 | 0 | no | medium | 0-150 (1) |
+
+- **Same as the inverters.** Stored at `0x2000A3F6`; 151 and up are refused, and the change is saved.
+- The frame dispatcher (`0x0800E5DC`) answers frames sent to this address or to 0.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| Com Addr | **medium:** write limits run on both images, and the dispatcher compares the frame's address with this byte |
+
 ## Evidence
 
 ### Labels by source

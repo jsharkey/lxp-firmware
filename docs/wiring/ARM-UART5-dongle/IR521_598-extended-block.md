@@ -13,6 +13,7 @@
 
 ## Behavior
 
+- ⚠️ **GridBOSS:** these numbers are relay states, counters and battery data there ([GB-IR500_599](GB-IR500_599-diagnostics.md)).
 - **Only IR 554 (`VbusN`) and IR 582 (`ExitReason1`) are identified fields.** Treat the rest as internal diagnostics, except
   IR 583 (signed Smart Load port power, W) and IR 597 bit 2 (Smart Load port engaged).
 - **None of the block is in the Modbus PDF**, whose input table ends at IR 152 (p.12).

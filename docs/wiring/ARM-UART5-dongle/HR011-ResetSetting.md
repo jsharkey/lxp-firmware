@@ -193,6 +193,44 @@ Effect of a single-bit write (write handler `sub_08036524`, HR 11 case at `0x080
 | HR 11 bit 1 | **medium:** black-box: writing it reloads the factory defaults at once |
 | HR 11 bit 2, HR 11 bit 3, HR 11 bit 4, HR 11 bit 5, HR 11 bit 6, HR 11 bit 7, HR 11 bits 8-15 | **low:** accepted and queued; its effect is not shown. The register itself always reads 1 |
 
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/61](../../61-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 11 bit 0 | ResetSetting.EnergyRecordClr | — (command) | — | — | no | medium | write-only command |
+| HR 11 bit 1 | ResetSetting.AlltoDefault | — (command) | — | — | no | medium | write-only command |
+| HR 11 bit 2 | ResetSetting.AdjRatioClr | — (command) | — | — | no | low | write-only command |
+| HR 11 bit 3 | ResetSetting.FaultRecordClr | — (command) | — | — | no | low | write-only command |
+| HR 11 bit 4 | ResetSetting.MonitorData | — (command) | — | — | no | — | write-only command |
+| HR 11 bit 5 | ResetSetting.BMSChgSWOn | — (command) | — | — | no | — | write-only command |
+| HR 11 bit 6 | ResetSetting.BMSDischgSWOn | — (command) | — | — | no | — | write-only command |
+| HR 11 bit 7 | ResetSetting.InvReboot | — (command) | — | — | no | medium | write-only command |
+| HR 11 bits 8-15 | ResetSetting.rsvd | — | — | — | no | — | write-only command |
+
+- **Reads a constant 1.** Writing 0 is refused.
+- **What each bit does here:**
+
+  | bit | effect |
+  |---|---|
+  | 0 | clears the energy counters ([GB-IR042_119](GB-IR042_119-energy.md)) |
+  | 1 | restores the defaults, **smart-port settings included** (HR 20 and HR 224 up), and saves |
+  | 2 | puts the measurement correction ratios back to their default |
+  | 3 | clears two stored record blocks (likely fault and warning history) |
+  | 7 | asks for a reboot |
+  | 4-6, 8-15 | accepted; only latched in a pending word, with no effect found |
+
+- ⚠️ **Bit 1 turns every smart port off**, because the default mode is unused.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| bits 0, 1, 7 | **medium:** written one at a time in emulation. Bits 0 and 1 changed the memory and save flags they should; bit 7 set the reboot request, and the reset itself wasn't run |
+| bits 2, 3 | **low:** the clear was seen or read in the code, but which records bit 3 covers is inferred |
+| bits 4-6, 8-15 | **—:** only a pending word changes |
+
 ## Evidence
 
 ### Labels by source

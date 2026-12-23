@@ -107,6 +107,24 @@
 |---|---|
 | HR 7-8 | **medium:** serves `FCAA`, the family code in the image's own file name |
 
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/61](../../61-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 7-8 | FWCode[0..3] | ASCII | — | — | no | medium | read-only (`IAAB`) |
+
+- **Reads `IAAB`** (HR 7 = `0x4149`, HR 8 = `0x4241`). This is the simplest way to tell a GridBOSS from an inverter.
+- **Writes are acknowledged and change nothing**, on every one of 47 test values.
+- The code can also serve a second string, chosen by a flag (`0x2000B79E`) that nothing sets.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| FWCode | **medium:** read in emulation from both images, and it matches the family code in the vendor's file names |
+
 ## Evidence
 
 ### Labels by source

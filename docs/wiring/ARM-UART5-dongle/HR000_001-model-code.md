@@ -321,6 +321,42 @@ The Modbus PDF has no HR 0 or HR 1 row, so nothing here can reach very high.
 | HR 0 b15 | **low:** the Modbus PDF has no row for it; the firmware reads parts of this word (see the bit rows) |
 | HR 1, HR 1 b0, HR 1 b1-2, HR 1 b3, HR 1 b15 | **low:** the Modbus PDF has no row for it; its use is not traced |
 
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/61](../../61-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 0 | Model (low word) | — (hex) | 1 | 0 | no | low | writable, bits 8-9 not 3 (0) |
+| HR 0 b0-4 | GridDefaultSel | enum | — | — | no | low | 0-20, or 0-4 with HR 1 b3 set (0) |
+| HR 0 b5-7 | PowerRatingCode | — | — | — | no | — | 0-7 (0) |
+| HR 0 b8-9 | BatteryType | enum | — | — | no | — | 0-2 (0) |
+| HR 0 b10-14 | LithiumType | — | — | — | no | — | 0-31 (0) |
+| HR 0 b10-14 | LeadAcidCapacity | — | — | — | no | — | 0-31 (0) |
+| HR 0 b15 | — | — | — | — | no | — | 0-1 (0) |
+| HR 1 | Model (high word) | — (hex) | 1 | 0 | no | low | any value (0) |
+| HR 1 b0 | AFCIPollEn | — | — | — | no | — | 0-1 (0) |
+| HR 1 b1-2 | — | — | — | — | no | — | 0-3 (0) |
+| HR 1 b3 | — | — | — | — | no | low | 0-1 (0) |
+| HR 1 b15 | — | — | — | — | no | — | 0-1 (0) |
+
+### Behavior on a GridBOSS
+
+- **Stored at** `0x2000A3E8` and `0x2000A3EA`.
+- ⚠️ **An accepted HR 0 write asks for a reboot.** Don't write this pair from a config.
+- **Refused:** HR 0 bits 0-4 above 20 (above 4 when HR 1 bit 3 is set), and bits 8-9 = 3. HR 1 takes any word.
+- **Bits 0-4 pick the grid standard:** the loader `0x0801AA60` fills in the grid limits (HR 29-53) from them. The table isn't decoded.
+- **The battery and lithium bits** are stored. The GridBOSS has no battery of its own and we found nothing that uses them, but the search was static, so
+  they are unrated rather than called inherited.
+- The first boot sets bits 5-7 to 6 and HR 1 bit 0 to 1 (`0x0801BA64`), so expect a nonzero code on a real unit.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| HR 0, HR 0 b0-4, HR 1, HR 1 b3 | **low:** read from the code and the write limits run on both images; the GridBOSS manual doesn't describe the model code |
+| the rest | **—:** no reader found, not enough to call them unused |
+
 ## Evidence
 
 ### Labels by source

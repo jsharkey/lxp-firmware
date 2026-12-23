@@ -254,6 +254,41 @@ manual wins.
 | HR 21 bit 14 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): the DCI (DC injection) fault is raised only while it is set |
 | HR 21 bit 15 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): clearing it sets the export limit to 0, and the ARM also zeroes HR 103 |
 
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/61](../../61-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 21 bit 0 | FuncEn.EPSEn | bool | — | — | no | — | 0-1 (1) |
+| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | — | 0-1 (0) |
+| HR 21 bit 2 | FuncEn.DRMSEn | bool | — | — | no | — | 0-1 (1) |
+| HR 21 bit 3 | FuncEn.LVRTEn | bool | — | — | no | — | 0-1 (0) |
+| HR 21 bit 4 | FuncEn.AntiIslandEn | bool | — | — | no | — | 0-1 (1) |
+| HR 21 bit 5 | FuncEn.NeutralDetectEn | bool | — | — | no | — | 0-1 (0) |
+| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | — | 0-1 (1) |
+| HR 21 bit 7 | FuncEn.ACChargeEn | bool | — | — | no | — | 0-1 (0) |
+| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | bool | — | — | no | — | 0-1 (0) |
+| HR 21 bit 9 | FuncEn.SetToStandby | enum | — | — | no | — | 0-1 (1) |
+| HR 21 bit 10 | FuncEn.ForcedDischgEn | bool | — | — | no | — | 0-1 (0) |
+| HR 21 bit 11 | FuncEn.ForcedChgEn | bool | — | — | no | — | 0-1 (0) |
+| HR 21 bit 12 | FuncEn.ISOEn | bool | — | — | no | — | 0-1 (1) |
+| HR 21 bit 13 | FuncEn.GFCIEn | bool | — | — | no | — | 0-1 (1) |
+| HR 21 bit 14 | FuncEn.DCIEn | bool | — | — | no | — | 0-1 (1) |
+| HR 21 bit 15 | FuncEn.FeedInGridEn | bool | — | — | no | — | 0-1 (1) |
+
+- ⚠️ **No bit was found to control anything on a GridBOSS, standby included.** The word is stored at `0x2000A3F8` and saved.
+  - **Bit 9** (standby on an inverter) is copied to a flag that nothing reads, and every boot sets it back to 1.
+  - **Bit 0** going from 0 to 1 asks for a **reboot**.
+  - **Bit 15** going from 1 to 0 clears another setting (`0x2000A490`).
+- **Don't publish these as switches.** A standby or export switch here would look as if it worked.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| all bits | **—:** a static scan found only the defaults, start-up and write code touching the word. That is short of the proof `n/a (inherited)` needs. The side-effects of bits 0 and 15 were run in emulation |
+
 ## Evidence
 
 ### Labels by source

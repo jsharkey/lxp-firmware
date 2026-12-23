@@ -158,6 +158,30 @@ Emulated boot: HR 9 = `4608` (`0x1200`), HR 10 = `256` (`0x0100`). **Writes** (`
 | HR 9 high | **medium:** serves 7, matching the image's own file name (`FCAA-07xx`) |
 | HR 10 low, HR 10 high | **low:** Modbus PDF only; filled from another CPU at run time |
 
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/61](../../61-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 9 low | Slave Ver | — | 1 | 0 | no | n/a (unused) | read-only (0) |
+| HR 9 high | Com Ver | hex | 1 | 0 | no | medium | read-only (0x16) |
+| HR 10 low | Cntl Ver | — | 1 | 0 | no | n/a (unused) | read-only (0) |
+| HR 10 high | FWVer | — | 1 | 0 | no | low | read-only (1) |
+
+- **HR 9 high is the version to check:** `0x16` on IAAB-16, `0x13` on IAAB-13. Read it as hex, like the file name. The input registers from IR 555 up
+  move between those versions ([GB-IR500_599](GB-IR500_599-diagnostics.md)).
+- **HR 9 low is a constant 0 and HR 10 low a byte nothing writes.** The GridBOSS has no redundant CPU or DSP image.
+- Writes to both registers are acknowledged and ignored.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| HR 9 high | **medium:** a build constant that matches the version in both file names |
+| HR 9 low, HR 10 low | **n/a (unused):** a constant, and a byte with no writer |
+| HR 10 high | **low:** a constant 1, as on the inverters; meaning not traced |
+
 ## Evidence
 
 ### Labels by source

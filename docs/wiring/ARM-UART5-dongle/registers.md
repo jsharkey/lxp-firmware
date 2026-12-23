@@ -75,7 +75,11 @@ both ([layout](provenance.md#gridboss-files)). [`fields-gridboss.md`](fields-gri
 | IR 26-41 | powers of every port, by leg | [→](GB-IR026_041-powers.md) |
 | IR 42-117 | energy counters, today and lifetime, both legs together | [→](GB-IR042_119-energy.md) |
 | IR 0, IR 120-130 | fault and warning bits, selected source, PLL, grid and generator frequency; IR 0, 120 and 121 are always 0 | [→](GB-IR120_130-status-frequency.md) |
+| HR 0-16, HR 21 | as on the inverters: model code, serial number, `IAAB`, version, resets, clock, address. ⚠️ HR 21 seems to do nothing | in each file's `## GridBOSS` |
+| HR 17-19 | service flag, factory test, device type 50 | [→](GB-HR017_019-test-mode-device-type.md) |
 | HR 224-322, HR 2003-2100 | smart-port thresholds and time windows, port enables, generator timing, busbar rating | [→](GB-HR224_322-smart-ports.md) |
+| HR 2000-2001, HR 2101-2107 | what a smart load is based on, busbar switch, load shedding by total power | [→](GB-HR2000_2107-smart-load-options.md) |
+| IR 500-599 | relay states, battery SOC and voltage, PV power, trip counters; ⚠️ IR 555 and up move by one between versions | [→](GB-IR500_599-diagnostics.md) |
 
 ## Confidence and the combined field table
 
@@ -241,7 +245,7 @@ getter returns a constant for that register.
 | 12-14 | Time year…second | — | real-time clock | [→](HR012_014-Time.md) |
 | 15 | Com Addr | 0-150 | Modbus slave address | [→](HR015-ComAddr.md) |
 | 16 | Language | 0-1 | PDF 0 English / 1 German — **no effect** on ceaa-07xx (English-only panel) | [→](HR016-Language.md) |
-| 17-19 | — | | rsvd | — |
+| 17-19 | — | | rsvd. GridBOSS: [test mode, device type](GB-HR017_019-test-mode-device-type.md) | — |
 | 20 | PVInputModel | 0/3/4 | 12000XP uses 0 DC source input, 3 same for 2 MPPTs, 4 PV1/PV2 independent. ⚠️ GridBOSS: [smart-port mode](GB-HR020-SmartPortMode.md) | [→](HR020-PVInputModel.md) |
 | 21 | FuncEn | bits | traced: bit 9 Normal/Standby (forced to Normal at boot), bit 12 ISO; most others PDF-only | [→](HR021-FuncEn.md) |
 | 22 | StartPVVolt | 0.1 V (900-5000) | PV start voltage — not served (constant, write rejected) | [→](HR022-StartPVVolt.md) |

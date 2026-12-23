@@ -1,0 +1,255 @@
+# IR 500-599 on a GridBOSS — relay states, trip counters, battery and PV data
+
+> **Dongle Modbus**, input registers (func `0x04`, read-only), **GridBOSS only**. Authoritative. [Index](registers.md) · [method and rating scale](provenance.md) · [all GridBOSS fields](fields-gridboss.md)
+
+⚠️ **From IR 555 up, the numbers depend on the firmware version.** This file uses IAAB-16's. On IAAB-13 the same value is **one register higher**: the smart-port
+relays are IR 579 on IAAB-16 and IR 580 on IAAB-13. Check HR 9 (high byte `0x16` or `0x13`) first. IR 500-519 are the same on both.
+
+On an inverter these numbers are something else, or aren't served ([IR521_598](IR521_598-extended-block.md)).
+
+## Fields
+
+| reg | field | name | description | metadata source |
+|---|---|---|---|---|
+| IR 500 | Port1RelayCount | Smart port 1 relay closings | Times the relay of smart port 1 has been told to close since the last restart. | firmware trace |
+| IR 501 | Port2RelayCount | Smart port 2 relay closings | Times the relay of smart port 2 has been told to close since the last restart. | firmware trace |
+| IR 502 | Port3RelayCount | Smart port 3 relay closings | Times the relay of smart port 3 has been told to close since the last restart. | firmware trace |
+| IR 503 | Port4RelayCount | Smart port 4 relay closings | Times the relay of smart port 4 has been told to close since the last restart. | firmware trace |
+| IR 504 | GridRelayCount | Grid relay closings | Times the grid relay has been told to close. | firmware trace |
+| IR 505 | GenRelayCount | Generator relay closings | Times the generator relay has been told to close. | firmware trace |
+| IR 506 | Port1TripCount | Smart port 1 trips | Over-current trips of smart port 1. On IAAB-16, load shedding counts here too. | firmware trace |
+| IR 507 | Port2TripCount | Smart port 2 trips | Over-current trips of smart port 2. On IAAB-16, load shedding counts here too. | firmware trace |
+| IR 508 | Port3TripCount | Smart port 3 trips | Over-current trips of smart port 3. On IAAB-16, load shedding counts here too. | firmware trace |
+| IR 509 | Port4TripCount | Smart port 4 trips | Over-current trips of smart port 4. On IAAB-16, load shedding counts here too. | firmware trace |
+| IR 510 | GridOCPCount | Grid port over-current trips | Grid port over-current trips. | firmware trace |
+| IR 511 | GenOCPCount | Generator over-current trips | Generator over-current trips. | firmware trace |
+| IR 512 | NBLoadOCPCount | Non-backup load over-current trips | Non-backup load over-current trips. | firmware trace |
+| IR 513 | BackupOCPCount | Backup load over-current trips | Backup load over-current trips. | firmware trace |
+| IR 514 | Port1OpenReason | Smart port 1 last opening | Why the relay of smart port 1 last opened: branch in the low byte, reason in the high byte. | firmware trace |
+| IR 515 | Port2OpenReason | Smart port 2 last opening | Why the relay of smart port 2 last opened: branch in the low byte, reason in the high byte. | firmware trace |
+| IR 516 | Port3OpenReason | Smart port 3 last opening | Why the relay of smart port 3 last opened: branch in the low byte, reason in the high byte. | firmware trace |
+| IR 517 | Port4OpenReason | Smart port 4 last opening | Why the relay of smart port 4 last opened: branch in the low byte, reason in the high byte. | firmware trace |
+| IR 518 | GridOpenReason | Grid relay last opening | Why the grid relay last opened, packed the same way. | firmware trace |
+| IR 519 | GenOpenReason | Generator relay last opening | Why the generator relay last opened, packed the same way. | firmware trace |
+| IR 555-559 | (unnamed) | unused | Always 0. | firmware trace |
+| IR 560 | VlegA_imbalance | Leg voltage at the largest imbalance, first leg | First leg voltage kept from the moment the two legs differed most. | firmware trace |
+| IR 561 | VlegB_imbalance | Leg voltage at the largest imbalance, second leg | Second leg voltage from the same moment. | firmware trace |
+| IR 562 | VlegA_max | Highest leg voltage, first leg | Highest value seen on the first leg. | firmware trace |
+| IR 563 | VlegB_max | Highest leg voltage, second leg | Highest value seen on the second leg. | firmware trace |
+| IR 564-566 | (unnamed) | unused | Always 0. | firmware trace |
+| IR 567 | PLLState | Phase-lock state | State of the phase lock to the grid. | firmware trace |
+| IR 568 | GridLost | No grid | 1 when there is no voltage at the grid port, 0 when there is. | firmware trace |
+| IR 569 | GenLost | No generator | 1 when there is no voltage at the generator port, 0 when there is. | firmware trace |
+| IR 570 | GridFreqKnown | Grid frequency recognised | 1 once the grid was recognised as 50 or 60 Hz. | firmware trace |
+| IR 571 | GenFreqKnown | Generator frequency recognised | 1 once the generator was recognised as 50 or 60 Hz. | firmware trace |
+| IR 572 | ACSource_copy | Selected AC source | Same byte as IR 126: 1 grid, 2 generator. | firmware trace |
+| IR 573 | VgridAvg | Average grid voltage | Grid voltage averaged over 200 samples. | firmware trace |
+| IR 574 | GridIs60Hz | Grid is 60 Hz | 0 for 50 Hz, 1 for 60 Hz. | firmware trace |
+| IR 575 | GenIs60Hz | Generator is 60 Hz | 0 for 50 Hz, 1 for 60 Hz. | firmware trace |
+| IR 576 | GridFrequency_copy | Nominal frequency setting | Same bit as HR 318: 0 for 50 Hz, 1 for 60 Hz. | firmware trace |
+| IR 577 | InverterStatusWord | Status word from the inverter | Bits received from the inverter over CAN that steer the relays. 2 when nothing is received. | firmware trace |
+| IR 578 bits 0-1 | ACSource_bits | Selected AC source | 1 grid, 2 generator. | firmware trace |
+| IR 578 bit 10 | GridRelayOn | Grid relay closed | 1 while the feedback of the grid relay reads closed. | firmware trace |
+| IR 578 bit 11 | GenRelayOn | Generator relay closed | 1 while the feedback of the generator relay reads closed. | firmware trace |
+| IR 578 other bits | SystemBits | Other system state bits | See the table below. | firmware trace |
+| IR 579 bits 0-3 | PortRelayOn | Smart port relays closed | One bit per port, 1-4: 1 while the feedback of that port's relay reads closed. | firmware trace |
+| IR 579 bits 4-15 | SourceBits | Source state bits | See the table below. | firmware trace |
+| IR 580 | BatterySOC | Battery state of charge | Battery SOC received from the inverter, %. | firmware trace |
+| IR 581 | BatteryVoltage | Battery voltage | Battery voltage received from the inverter, 0.1 V per count, signed. | firmware trace |
+| IR 582 | PVPower | Total PV power | PV power received from the inverter, W. Low 16 bits only, so it wraps at 65 536 W. | firmware trace |
+| IR 583 | ACCoupleRequest | AC-couple ports asked to be on | AC-couple port 1-4 is asked to close: bits 0-3 apply without grid, bits 4-7 with the grid relay closed. | firmware trace |
+| IR 584 | PortRelayOn_copy | Copy of IR 579 | Same word as IR 579. | firmware trace |
+| IR 585 | CommWaitBits | Inverter data still missing | A bit is 1 until the matching data arrives from the inverter. Bits 8-15 hold update and generator states. | firmware trace |
+| IR 586 | InverterWord1 | Word from the inverter | Received over CAN; meaning not traced. | firmware trace |
+| IR 587 | InverterBits2 | Bits from the inverters | OR of one byte from each of up to three inverters. Bit 1 steers the generator. | firmware trace |
+| IR 588 | GenWarmUpDone | Generator warm-up done | 1 once the generator has given good output for the time in HR 226. | firmware trace |
+| IR 589 | SettingsVersion | Settings layout version | 7 on IAAB-16. | firmware trace |
+| IR 590 | SamplesPerCycle | Samples per cycle in use | 320 at 60 Hz, 384 at 50 Hz. | firmware trace |
+| IR 591 | SamplesPerCycle_grid | Samples per cycle, grid | The same number for the grid. | firmware trace |
+| IR 592 | SamplesPerCycle_gen | Samples per cycle, generator | The same number for the generator. | firmware trace |
+| IR 593 | SamplingTimer | Sampling timer | Timer value behind IR 128; 6250 at start. | firmware trace |
+| IR 595 | ClockChipState | Clock chip state | State bits of the clock-chip driver; bit 7 is an error. | firmware trace |
+| IR 596 | (unnamed) | constant | Always 1. | firmware trace |
+| IR 597 | UpdateReady | Update handshake done | Set to 1 during a firmware update. | firmware trace |
+| IR 598 | UpdateState | Update state | 1 or 2 while a firmware update is running. | firmware trace |
+| IR 599 | BusbarOverLimit | Busbar over its limit | IAAB-16 (IAAB-13 packs its bits differently). Nonzero while the busbar check (HR 2101 bit 0) is tripped: bit 1 first stage, bit 2 second. | firmware trace |
+
+## Behavior
+
+- **The useful ones:**
+
+  | what | IAAB-16 | IAAB-13 |
+  |---|---|---|
+  | smart port 1-4 relay closed | IR 579 bits 0-3 | IR 580 bits 0-3 |
+  | grid / generator relay closed | IR 578 bits 10 / 11 | IR 579 bits 10 / 11 |
+  | battery SOC, voltage, PV power | IR 580, 581, 582 | IR 581, 582, 583 |
+  | no grid / no generator | IR 568 / 569 | IR 569 / 570 |
+
+- **The relay bits are real feedback,** an input pin per relay, not the command. HR 229 says what is enabled, IR 579 says what is closed.
+- **Battery and PV values come from the inverter** over CAN, so they are 0 until it sends them and go stale when the link drops. Warning W000 (IR 124 bit 0) shows a lost link.
+- **The counters start at 0 at every restart.** We found no code that saves them.
+- **IR 578, other bits:**
+
+  | bit | meaning | confidence |
+  |---|---|---|
+  | 2-3 | frequency of the selected source: 1 for 50 Hz, 2 for 60 Hz | read |
+  | 4 | locked to the selected source | inferred |
+  | 5, 9 | not decoded | — |
+  | 6 | no usable source, or the generator is still warming up | inferred |
+  | 7 | firmware update running | inferred |
+  | 8 | busbar over its limit, second stage | read |
+  | 12 | status received from the inverter | read |
+  | 13, 14 | an AC-couple port is asked on: 13 for bits 4-7 of IR 583, 14 for bits 0-3 | read |
+  | 15 | generator start output on | inferred |
+
+- **IR 579, other bits:** 4 any AC-couple port closed; 5 no grid; 6 no generator; 7 grid signal missing; 8 generator signal missing; 9 grid voltage out of range (W017);
+  10 grid frequency out of range (W018); 11 source change in progress (inferred); 12 generator out of range; 13-15 not used.
+- **Opening reasons (IR 514-519).** Low byte: which part of the logic. High byte:
+
+  | code | grid and generator relays | smart ports |
+  |---|---|---|
+  | 1 | an internal state, not decoded | — |
+  | 2 | the other source is selected | — |
+  | 3, 4 | asked by the inverter's status word (IR 577) | — |
+  | 5 | rapid shutdown | port not in use |
+  | 7, 8 (grid) / 6 (generator) | over-current | — |
+  | 9 | — | AC couple refused by the inverter |
+  | 10 | — | port fault, or update running |
+  | 11, 12 | factory-test branch | the same |
+  | 13 | — | smart load no longer wanted |
+  | 14, 15 | — | AC couple no longer wanted (14 on grid, 15 off grid) |
+  | 16 | — | AC couple conditions not met |
+
+  These are read from the code around each call and not run, so treat them as inferred.
+
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/61](../../61-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| IR 500 | Port1RelayCount | count | 1 | 0 | no | low | read-only |
+| IR 501 | Port2RelayCount | count | 1 | 0 | no | low | read-only |
+| IR 502 | Port3RelayCount | count | 1 | 0 | no | low | read-only |
+| IR 503 | Port4RelayCount | count | 1 | 0 | no | low | read-only |
+| IR 504 | GridRelayCount | count | 1 | 0 | no | low | read-only |
+| IR 505 | GenRelayCount | count | 1 | 0 | no | low | read-only |
+| IR 506 | Port1TripCount | count | 1 | 0 | no | low | read-only |
+| IR 507 | Port2TripCount | count | 1 | 0 | no | low | read-only |
+| IR 508 | Port3TripCount | count | 1 | 0 | no | low | read-only |
+| IR 509 | Port4TripCount | count | 1 | 0 | no | low | read-only |
+| IR 510 | GridOCPCount | count | 1 | 0 | no | low | read-only |
+| IR 511 | GenOCPCount | count | 1 | 0 | no | low | read-only |
+| IR 512 | NBLoadOCPCount | count | 1 | 0 | no | low | read-only |
+| IR 513 | BackupOCPCount | count | 1 | 0 | no | low | read-only |
+| IR 514 | Port1OpenReason | code | 1 | 0 | no | low | read-only |
+| IR 515 | Port2OpenReason | code | 1 | 0 | no | low | read-only |
+| IR 516 | Port3OpenReason | code | 1 | 0 | no | low | read-only |
+| IR 517 | Port4OpenReason | code | 1 | 0 | no | low | read-only |
+| IR 518 | GridOpenReason | code | 1 | 0 | no | low | read-only |
+| IR 519 | GenOpenReason | code | 1 | 0 | no | low | read-only |
+| IR 555-559 | (unnamed) | — | — | — | no | n/a (unused) | read-only |
+| IR 560 | VlegA_imbalance | — | — | — | no | low | read-only |
+| IR 561 | VlegB_imbalance | — | — | — | no | low | read-only |
+| IR 562 | VlegA_max | — | — | — | no | low | read-only |
+| IR 563 | VlegB_max | — | — | — | no | low | read-only |
+| IR 564-566 | (unnamed) | — | — | — | no | n/a (unused) | read-only |
+| IR 567 | PLLState | code | 1 | 0 | no | low | read-only |
+| IR 568 | GridLost | bool | 1 | 0 | no | medium | read-only |
+| IR 569 | GenLost | bool | 1 | 0 | no | medium | read-only |
+| IR 570 | GridFreqKnown | bool | 1 | 0 | no | low | read-only |
+| IR 571 | GenFreqKnown | bool | 1 | 0 | no | low | read-only |
+| IR 572 | ACSource_copy | code | 1 | 0 | no | medium | read-only |
+| IR 573 | VgridAvg | — | — | — | no | low | read-only |
+| IR 574 | GridIs60Hz | bool | 1 | 0 | no | low | read-only |
+| IR 575 | GenIs60Hz | bool | 1 | 0 | no | low | read-only |
+| IR 576 | GridFrequency_copy | enum | 1 | 0 | no | low | read-only |
+| IR 577 | InverterStatusWord | bits | 1 | 0 | no | low | read-only |
+| IR 578 bits 0-1 | ACSource_bits | code | 1 | 0 | no | medium | read-only |
+| IR 578 bit 10 | GridRelayOn | bool | 1 | 0 | no | medium | read-only |
+| IR 578 bit 11 | GenRelayOn | bool | 1 | 0 | no | medium | read-only |
+| IR 578 other bits | SystemBits | bits | 1 | 0 | no | low | read-only |
+| IR 579 bits 0-3 | PortRelayOn | bits | 1 | 0 | no | medium | read-only |
+| IR 579 bits 4-15 | SourceBits | bits | 1 | 0 | no | low | read-only |
+| IR 580 | BatterySOC | % | 1 | 0 | no | medium | read-only |
+| IR 581 | BatteryVoltage | V | 0.1 | 1 | no | medium | read-only |
+| IR 582 | PVPower | W | 1 | 0 | no | medium | read-only |
+| IR 583 | ACCoupleRequest | bits | 1 | 0 | no | low | read-only |
+| IR 584 | PortRelayOn_copy | bits | 1 | 0 | no | medium | read-only |
+| IR 585 | CommWaitBits | bits | 1 | 0 | no | low | read-only |
+| IR 586 | InverterWord1 | — | — | — | no | low | read-only |
+| IR 587 | InverterBits2 | bits | 1 | 0 | no | low | read-only |
+| IR 588 | GenWarmUpDone | bool | 1 | 0 | no | low | read-only |
+| IR 589 | SettingsVersion | — | 1 | 0 | no | low | read-only |
+| IR 590 | SamplesPerCycle | count | 1 | 0 | no | low | read-only |
+| IR 591 | SamplesPerCycle_grid | count | 1 | 0 | no | low | read-only |
+| IR 592 | SamplesPerCycle_gen | count | 1 | 0 | no | low | read-only |
+| IR 593 | SamplingTimer | count | 1 | 0 | no | low | read-only |
+| IR 595 | ClockChipState | bits | 1 | 0 | no | low | read-only |
+| IR 596 | (unnamed) | — | — | — | no | n/a (unused) | read-only |
+| IR 597 | UpdateReady | bool | 1 | 0 | no | low | read-only |
+| IR 598 | UpdateState | code | 1 | 0 | no | low | read-only |
+| IR 599 | BusbarOverLimit | bits | 1 | 0 | no | low | read-only |
+
+### Why these ratings
+
+| field | basis |
+|---|---|
+| relay states | **medium:** each feedback input was set in emulation, on both images, and raised exactly its own bit. The input that belongs to each port is known from the relay command and the port's own mode, energy and trip code |
+| BatterySOC, BatteryVoltage, PVPower | **medium:** the smart-port controllers compare them with settings whose units the manual gives (%, V, W); the manual (PDF p.52) says the Monitor Center shows all three, taken from the inverter |
+| GridLost, GenLost | **medium:** they decided the source in the selector runs ([GB-IR120_130](GB-IR120_130-status-frequency.md#source-selection)) and match the manual's W016 |
+| ACSource copies | **medium:** as IR 126 |
+| the rest | **low:** read from the code; no document describes them |
+| `n/a (unused)` | a constant, or RAM that a scan of the image finds no writer for |
+
+## Evidence
+
+### Where each value comes from (IAAB-16)
+
+| register | source | set by |
+|---|---|---|
+| IR 500-503, 504, 505 | `0x2000B16C`-`B172`, `0x2000B71C`, `0x2000B71E` | `0x080279C0`, with each close command |
+| IR 506-509 | `0x2000B174`-`B17A` | `0x080387A8`, and `0x08039130` when it sheds a port |
+| IR 510-513 | `0x2000B720`-`B726` | `0x080387A8` |
+| IR 514-519 | `0x2000B5B0`-`B5B7`, `0x2000B7C1`-`B7C4` | `0x080275A8(relay, branch, reason)` |
+| IR 560-563 | `0x2000B0D2`-`B0D8` | `0x0802E588` |
+| IR 568, 569 | `0x200000BE`, `0x200000BF` | grid and generator detection |
+| IR 577 | `0x2000B17C` | CAN, `0x080303E8`; reset to 2 in `0x08030896` |
+| IR 578 | `0x2000B530` = `B528` OR `B52C` | `0x080279C0`, `0x08038FB8` |
+| IR 579, 584 | `0x2000B540` = `B538` OR `B53C` | the same two |
+| IR 580, 581 | `0x2000B788`, `0x2000B684` | CAN, `0x080301BC` |
+| IR 582 | `0x2000B518`, received value × 10 | CAN, `0x080303E8` |
+| IR 583 | `0x2000B524` | `0x08034A74` |
+| IR 585 | `0x2000B598` | `0x0801CA60` and the CAN code |
+| IR 588 | `0x2000B79D` | `0x08039960` |
+| IR 597, 598 | `0x2000B7A1`, `0x2000B7A0` | `0x0802FF08`, `0x0800DC5C` |
+| IR 599 | `0x2000B308` | `0x080396C4` |
+
+### Relay feedback
+
+All six are bits of the input port at `0x4001180C`. Setting one at a time gave the same result on both images:
+
+| relay | input | word before the OR |
+|---|---|---|
+| grid | `0x0800` | IR 578 bit 10 |
+| generator | `0x2000` | IR 578 bit 11 |
+| smart port 1, 2, 3, 4 | `0x0100`, `0x0080`, `0x8000`, `0x4000` | IR 579 bits 0, 1, 2, 3 |
+
+The run stops at the packed words. That the serializer sends their OR is read from the code (`0x080280B8` on), and the serializer itself passes the word through unchanged.
+
+### The one-register shift
+
+The serializers of both images were traced register by register. IAAB-16's IR 555-599 match IAAB-13's IR 556-600 one for one. Logged as
+[Q43](../../31-factory-quirks.md#q43--gridboss-ir-555-and-up-move-by-one-between-versions).
+
+### Bits 0-7 of IR 585
+
+Cleared as data arrives: 0 per-inverter SOC, 1 per-inverter voltage, 2 link settling, 3 start-up delay, 5 SOC, 6 the frame behind IR 586, 7 battery voltage.
+
+## Test coverage
+
+- **None.** The checks above ran in throwaway scripts on the private images. We have no GridBOSS firmware of our own to test.
+
+## History
+
+- [docs/61](../../61-gridboss-iaab.md) first listed IR 594, 596 and 600 as IAAB-13 only and IR 555, 595 and 597 as IAAB-16 only. That was the shift seen from outside.

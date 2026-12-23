@@ -262,18 +262,8 @@ that path is read, not run.
 
 ### HR 2101 and HR 2102
 
-Not claimed here: the manual lists `Smart load based on` with `Empty`, `Time` and `SOC/Volt`, and HR 2101 looks like that choice, but not
-every combination makes sense yet. Observed for port 1, start 80, end 40:
-
-| HR 2101 | inside a window | outside |
-|---|---|---|
-| neither bit (default) | with grid: on. Without: on from 40, start ignored | off |
-| bit 1 | on at 80, off at 40 | the same |
-| bit 5 | on from 40, start ignored | off |
-| bits 1 and 5 | on from 40, start ignored | the same |
-
-Ports 2-4 use bits 2-4 and 6-8. Bit 0 enables the busbar protection. HR 2102 bit 0 bypasses the generator's SOC/voltage control
-and hides the CAN warning W000 from IR 124; bit 1 stops the no-grid warning W016 in IAAB-16 ([status](GB-IR120_130-status-frequency.md)).
+What a smart load is based on (time, or SOC and voltage), the busbar switch and the options that bypass the generator control now have their own file:
+[GB-HR2000_2107](GB-HR2000_2107-smart-load-options.md). So does load shedding by total power, which can also switch a smart load off.
 
 ### Conflicts
 

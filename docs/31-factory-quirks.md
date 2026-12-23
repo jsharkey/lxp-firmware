@@ -953,3 +953,23 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   although the manual allows it. We don't reimplement this device, so there is nothing to replicate.
 - **Status:** confirmed in emulation on both images; no real-unit check. See
   [GB-IR120_130](wiring/ARM-UART5-dongle/GB-IR120_130-status-frequency.md).
+
+## Q42 — GridBOSS HR 2000 and 2001 refuse every write
+
+- **What:** both registers are served and have a write path that would store the value, save it and reboot, but the check in front of it always says no.
+- **Expected:** a range check, as for the other settings, or no write path.
+- **Evidence:** the checks at `0x0801974E` and `0x08019752` of `IAAB-16xx_20250925_APP_preENC` return 0 for any input. Func-06 writes of 47 values were all refused in
+  emulation, on `IAAB-13xx_MIDBOX_M3_20250306_App` too. Nothing reads the two words except the serializer.
+- **Verdict:** likely unfinished settings (guess). Leave them alone. We don't reimplement this device, so there is nothing to replicate.
+- **Status:** confirmed in emulation on both images; no real-unit check. See [GB-HR2000_2107](wiring/ARM-UART5-dongle/GB-HR2000_2107-smart-load-options.md).
+
+## Q43 — GridBOSS IR 555 and up move by one between versions
+
+- **What:** IR 555-599 of IAAB-16 hold what IR 556-600 hold on IAAB-13. A reader built for one version gets a plausible neighbour on the other: the battery SOC of IAAB-16
+  (IR 580) is the smart-port relay word on IAAB-13.
+- **Expected:** a register keeps its number, as IR 0-131 and IR 500-519 do.
+- **Evidence:** both input serializers (`0x08021CE0` in `IAAB-16xx_20250925_APP_preENC`, `0x080201BC` in `IAAB-13xx_MIDBOX_M3_20250306_App`) traced register by
+  register. The 20 sources we could match between the images by their code all sit one register lower on IAAB-16.
+- **Verdict:** likely a removed register, with the rest moving up (inferred). Read HR 9 first and choose the map from its high byte. We haven't seen the versions between
+  or after these two.
+- **Status:** confirmed in emulation on both images; no real-unit check. See [GB-IR500_599](wiring/ARM-UART5-dongle/GB-IR500_599-diagnostics.md).

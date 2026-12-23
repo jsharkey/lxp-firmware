@@ -96,6 +96,22 @@
 |---|---|
 | HR 16 | **low:** Modbus PDF only; the register is served and its use is not traced |
 
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/61](../../61-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 16 | Language | enum | 1 | 0 | no | — | 0-1 (0) |
+
+- **Stored and saved, and nothing found that reads it.** The GridBOSS has no screen. Leave it out of a config.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| Language | **—:** the search for a reader was static, so it isn't called inherited yet |
+
 ## Evidence
 
 ### Labels by source

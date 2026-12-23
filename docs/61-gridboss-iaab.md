@@ -12,7 +12,7 @@ documented under [`wiring/ARM-UART5-dongle/`](wiring/ARM-UART5-dongle/registers.
 - ✅ **Input registers 0-131 are a different map.** The numbers are the same, the quantities aren't.
 - ✅ **HR 224-322 are smart-port settings**, and collide with what the inverters serve there. HR 2002-2100 serve the same
   settings at numbers that don't collide with any register we have documented.
-- ✅ IR 0-131 is traced to its sources. ⬜ Nothing here was checked on a real unit.
+- ✅ IR 0-131 and 500-599, HR 0-21 and HR 2000-2107 are traced to their sources. ⬜ Nothing here was checked on a real unit.
 
 Everything below is static analysis or emulation. The images are private (`lxp-factory/gridboss/`); no address transfers
 to another model.
@@ -34,12 +34,12 @@ to another model.
 | settings struct (HR 0) | `0x2000A3E8` | `0x20006EB0` |
 
 - The bootloader isn't in either file. The update server lists no DSP image for this device type (`POWER_HUB`).
-- HR 7-8 read `IAAB`. HR 19 boots to 50.
+- HR 7-8 read `IAAB`, HR 9 the version in its high byte (`0x16`, `0x13`). HR 19 boots to 50.
 - The vendor's changelog pairs IAAB-16 with inverter firmware FAAB-2525. It bases IAAB-16 on IAAB-13.
 
-**The two versions agree.** Both serve the same 285 holding registers below 500 and the same 93 input registers below 500.
-All 269 holding registers that live in the settings struct have the same offset in both. In the IR 500 block, IR 594, 596
-and 600 are served by IAAB-13 only, and IR 555, 595 and 597 by IAAB-16 only.
+**The two versions mostly agree.** Both serve the same 285 RAM-backed holding registers below 500 and the same 93 input registers below 500.
+All 269 holding registers that live in the settings struct have the same offset in both. ⚠️ **IR 555-599 are shifted:**
+each value is one register higher on IAAB-13 ([Q43](31-factory-quirks.md#q43--gridboss-ir-555-and-up-move-by-one-between-versions)). HR 2103-2107 work on IAAB-16 only.
 
 ## 2. Method
 
@@ -76,7 +76,7 @@ the 18kPV, an SN-less high-byte-first form is also parsed.
 |---|---|
 | 0-223 | **Same block.** Every register served by both has the same struct offset, or for the 13 outside the struct (7, 8, 10, 12-14, 17, 18, 98, 104, 111, 114, 170) the same access shape. The exceptions are HR 19, 20 and 177 |
 | 224-322 | **Different.** Smart-port settings (below) |
-| 2000-2107 | 99 of the 108 serve the same RAM as a lower register (below). `FAAB-1Bxx` has no such block; newer FAAB images weren't checked |
+| 2000-2107 | 99 of the 108 serve the same RAM as a lower register (below), and HR 2101-2107 are new settings. `FAAB-1Bxx` has no such block; newer FAAB images weren't checked |
 | 4097-4137 | 41 words from struct offset `0x160` up. Not decoded |
 | 4500 | one byte, `0x2000B77A`. Not decoded |
 
@@ -84,7 +84,7 @@ the 18kPV, an SN-less high-byte-first form is also parsed.
 
 | HR | here | 18kPV |
 |---|---|---|
-| 19 | device-type byte only | the device type combined with bits of HR 1 |
+| 19 | device type 50, with a brand code × 512 on top | the device type combined with bits of HR 1 |
 | 20 | byte at struct `+0x1B2`, accepts 0-255 | PV input mode at `+0x18`, accepts 0-7 |
 | 177 | same offset, one byte, tested values accepted up to 255 | same offset, one word |
 
@@ -92,7 +92,8 @@ the 18kPV, an SN-less high-byte-first form is also parsed.
 per port, and the firmware confirms it. Authoritative:
 [GB-HR020](wiring/ARM-UART5-dongle/GB-HR020-SmartPortMode.md).
 
-**Not served here but served on the 18kPV:** HR 9, 137, 200. **Unserved on both** (12000XP/6000XP features): among others
+**Not served here but served on the 18kPV:** HR 137, 200. (An earlier version of this note listed HR 9 too. It is served, but as a constant, which our
+scan of RAM reads missed. HR 11 is a constant 1.) **Unserved on both** (12000XP/6000XP features): among others
 HR 145-157 and 162-168.
 
 **Write limits.** 179 of the 200 shared registers accepted the same subset of the 27 test values. Below HR 224 the ones
@@ -133,7 +134,7 @@ Decoded since this note was first written. Authoritative:
 | 2003-2098 | HR 224-319, in order |
 | 2099 | HR 321 |
 | 2100 | HR 320 |
-| 2000, 2001, 2101-2107 | nothing lower; not decoded |
+| 2000, 2001, 2101-2107 | nothing lower; see [GB-HR2000_2107](wiring/ARM-UART5-dongle/GB-HR2000_2107-smart-load-options.md) |
 
 - **Writes reach the same storage.** For 87 of the 99, the boot state accepts a nonzero test value on the lower register.
   Writing it at the alias then shows at both numbers for 86.
@@ -145,14 +146,15 @@ This block gives the port settings, HR 20 included, numbers that mean nothing el
 
 ## 5. Input registers
 
-93 registers are served in IR 0-131 and 63 in IR 500-599.
+93 registers are served in IR 0-131 and 64 in IR 500-599.
 
 Shape and scale are proven in the emulator. **IR 0-130 are traced** to their sources
 ([GB-IR001_025](wiring/ARM-UART5-dongle/GB-IR001_025-voltages-currents.md),
 [GB-IR026_041](wiring/ARM-UART5-dongle/GB-IR026_041-powers.md),
 [GB-IR042_119](wiring/ARM-UART5-dongle/GB-IR042_119-energy.md),
 [GB-IR120_130](wiring/ARM-UART5-dongle/GB-IR120_130-status-frequency.md)). The community map's names hold, except that its "L1" energies are
-both legs together and it lacks the generator's, and it doesn't list the faults, warnings and source at IR 122-126. IR 500-599 aren't decoded yet.
+both legs together and it lacks the generator's, and it doesn't list the faults, warnings and source at IR 122-126.
+IR 500-599 hold the relay states and the inverter's battery and PV values ([GB-IR500_599](wiring/ARM-UART5-dongle/GB-IR500_599-diagnostics.md)).
 
 | IR | firmware | meaning (community map) | the same numbers on an inverter |
 |---|---|---|---|
@@ -167,7 +169,7 @@ both legs together and it lacks the generator's, and it doesn't list the faults,
 | 126-127 | bytes | — (ours: selected source, factory test) | generator, EPS L1/L2 |
 | 128-130 | words, raw | frequency, 0.01 Hz: PLL, grid, generator | EPS L1/L2 |
 | 131 | byte | same RAM as HR 20 | EPS L1/L2 |
-| 500-599 | mixed | — | IR 521-598 [extended block](wiring/ARM-UART5-dongle/IR521_598-extended-block.md) on the XPs |
+| 500-599 | mixed | — (ours: relay states, counters, battery and PV data) | IR 521-598 [extended block](wiring/ARM-UART5-dongle/IR521_598-extended-block.md) on the XPs |
 
 **Corrections to the community map, for this image:**
 
@@ -188,11 +190,13 @@ vendor Modbus document for the GridBOSS. Rate a name resting on this alone no hi
 - ✅ IR 1-41, traced to the ADC. The GridBOSS measures everything itself; it has no DSP.
 - ✅ IR 42-119, the energy counters: L1 + L2 together, with a generator counter the community map lacks.
 - ✅ IR 0 and 120-130: the manual's E and W codes as bits, the selected source and three frequencies.
-- ⬜ Trace three fault and warning bits further: IR 122 bit 4 (old inverter firmware), IR 124 bits 3 and 6.
+- ✅ IR 124 bit 3 is load shedding by total power (HR 2104), not an AC-couple fault.
+- ⬜ Trace two fault and warning bits further: IR 122 bit 4 (old inverter firmware) and IR 124 bit 6.
 - ✅ HR 20's bits ([GB-HR020](wiring/ARM-UART5-dongle/GB-HR020-SmartPortMode.md)).
 - ✅ HR 224-322, by running the per-port controllers ([GB-HR224_322](wiring/ARM-UART5-dongle/GB-HR224_322-smart-ports.md)).
 - ⬜ Settle used against inherited for HR 0-223, by running the consumers rather than scanning for them.
-- ⬜ Decode IR 500-599, HR 2000-2001, 2101-2107, 4097-4137 and 4500.
+- ✅ HR 0-21, IR 500-599, HR 2000-2001 and 2101-2107.
+- ⬜ Decode HR 4097-4137 and 4500.
 - ✅ How the register files carry a device whose numbers mean something else: [one file per
   meaning](wiring/ARM-UART5-dongle/provenance.md#gridboss-files).
 - ⬜ Fill in the registers [`fields-gridboss.md`](wiring/ARM-UART5-dongle/fields-gridboss.md) lists as not covered.
@@ -202,9 +206,9 @@ vendor Modbus document for the GridBOSS. Rate a name resting on this alone no hi
 
 1. ⬜ **Decide what it may publish.** Its rule 3 takes only high and very high, and without a screen to trace nothing here can pass medium.
    It needs a real-unit check or an owner override.
-2. ⬜ **HR 0-21 and the commands:** serial number, firmware version, clock, HR 11 resets, standby. The shared `common/core.yaml` reads these. It also reads
-   HR 9, which isn't served here, and HR 226, which means something else here.
-3. ⬜ **IR 500-599:** leads are relay and over-current counters (IR 504-513) and relay state (IR 580-588). A live on/off state for the smart ports
-   would be the most useful find.
-4. ⬜ **HR 2101-2107:** HR 2101 looks like the manual's `Smart load based on` choice, without which the start and end thresholds can't be explained fully.
+2. ✅ **HR 0-21 and the commands.** Serial number, version, clock, address and HR 11 work as on the inverters. ⚠️ Two parts of the shared
+   `common/core.yaml` don't fit: the standby switch (HR 21 bit 9) seems to do nothing here, and HR 226 is the generator warm-up time.
+3. ✅ **IR 500-599.** IR 579 bits 0-3 are the live smart-port relays, and battery SOC, voltage and PV power are at IR 580-582. ⚠️ On IAAB-13 all of these are one
+   register higher, so a config must check HR 9 or support IAAB-16 only.
+4. ✅ **HR 2101-2107.** HR 2101 is the manual's `Smart load based on`, plus the busbar switch.
 5. ⬜ **Used or inherited, for the rest of HR 0-223.** An unused setting should be left out, not published.
