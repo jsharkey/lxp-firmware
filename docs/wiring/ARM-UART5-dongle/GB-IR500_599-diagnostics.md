@@ -48,7 +48,7 @@ On an inverter these numbers are something else, or aren't served ([IR521_598](I
 | IR 574 | GridIs60Hz | Grid is 60 Hz | 0 for 50 Hz, 1 for 60 Hz. | firmware trace |
 | IR 575 | GenIs60Hz | Generator is 60 Hz | 0 for 50 Hz, 1 for 60 Hz. | firmware trace |
 | IR 576 | GridFrequency_copy | Nominal frequency setting | Same bit as HR 318: 0 for 50 Hz, 1 for 60 Hz. | firmware trace |
-| IR 577 | InverterStatusWord | Status word from the inverter | Bits received from the inverter over CAN that steer the relays. 2 when nothing is received. | firmware trace |
+| IR 577 | InverterStatusWord | Status word from the inverters | Bits the master inverter sends over CAN about all its units; several steer the relays. See the table below. 2 when nothing is received. | firmware trace |
 | IR 578 bits 0-1 | ACSource_bits | Selected AC source | 1 grid, 2 generator. | firmware trace |
 | IR 578 bit 10 | GridRelayOn | Grid relay closed | 1 while the firmware holds the grid relay closed. Not a contact reading. | firmware trace |
 | IR 578 bit 11 | GenRelayOn | Generator relay closed | 1 while the firmware holds the generator relay closed. Not a contact reading. | firmware trace |
@@ -61,8 +61,8 @@ On an inverter these numbers are something else, or aren't served ([IR521_598](I
 | IR 583 | ACCoupleRequest | AC-couple ports asked to be on | AC-couple port 1-4 is asked to close: bits 0-3 apply without grid, bits 4-7 with the grid relay closed. | firmware trace |
 | IR 584 | PortRelayOn_copy | Copy of IR 579 | Same word as IR 579. | firmware trace |
 | IR 585 | CommWaitBits | Inverter data still missing | A bit is 1 until the matching data arrives from the inverter. Bits 8-15 hold update and generator states. | firmware trace |
-| IR 586 | InverterWord1 | Word from the inverter | Received over CAN; meaning not traced. | firmware trace |
-| IR 587 | InverterBits2 | Bits from the inverters | OR of one byte from each of up to three inverters. Bit 1 steers the generator. | firmware trace |
+| IR 586 | InverterModel_L | Inverter's model code, low word | The inverter's own [HR 0](HR000_001-model-code.md), received over CAN. Bits 8-9 are its battery type: 0 none, 1 lead-acid, 2 lithium. | firmware trace |
+| IR 587 | BatteryPermission | Battery charge and discharge permission | OR of one byte from each of up to three inverters. Bit 0: the battery may charge. Bit 1: it may discharge. | firmware trace |
 | IR 588 | GenWarmUpDone | Generator warm-up done | 1 once the generator has given good output for the time in HR 226. | firmware trace |
 | IR 589 | SettingsVersion | Settings layout version | 7 on IAAB-16, 5 on IAAB-13. | firmware trace |
 | IR 590 | SamplesPerCycle | Samples per cycle in use | 320 at 60 Hz, 384 at 50 Hz. | firmware trace |
@@ -127,13 +127,31 @@ HR 9's high byte is the version. We have only these three images:
 
 - **IR 579, other bits:** 4 any AC-couple port closed; 5 no grid; 6 no generator; 7 grid signal missing; 8 generator signal missing; 9 grid voltage out of range (W017);
   10 grid frequency out of range (W018); 11 source change in progress (inferred); 12 generator out of range; 13-15 not used.
+- **IR 577, the inverters' status word.** The master 18kPV builds it from its own state and that of the other units. "Read" means read from the inverter's DSP code:
+
+  | bit | meaning on the inverter side | what the GridBOSS does with it | confidence |
+  |---|---|---|---|
+  | 0 | a unit's grid check fails | opens the grid relay (reason 3) | read |
+  | 1 | the master isn't in step with the grid relay's source yet; also the value used with no link | holds back a relay step | inferred |
+  | 2 | every unit needed for the phase layout runs off-grid | opens the grid relay (reason 4); lets AC-couple ports close | read |
+  | 3 | a unit is tied to a source, not off-grid | clears a wait state | read |
+  | 4 | a measured level in a unit is close to its limit (which one isn't traced) | AC-couple ports stay open (reason 9) | read; the quantity is open |
+  | 5 | a unit shares its battery data with the others | — | read |
+  | 6 | the units' phase or type settings don't fit together | — | read |
+  | 7, 9 | not decoded | — | — |
+  | 8 | every unit has seen this GridBOSS and is set up for it | — | read |
+  | 11 | the check behind bit 6 has run | — | read |
+  | 12-14 | battery permission bits, for units that share one battery | — | read |
+  | 15 | a unit's flag that rapid shutdown clears; what sets it isn't traced | used with bit 2 when both sources are missing | — |
+
 - **Opening reasons (IR 514-519).** Low byte: which part of the logic. High byte:
 
   | code | grid and generator relays | smart ports |
   |---|---|---|
   | 1 | an internal state, not decoded | — |
   | 2 | the other source is selected | — |
-  | 3, 4 | asked by the inverter's status word (IR 577) | — |
+  | 3 | an inverter reports the grid as not acceptable (IR 577 bit 0) | — |
+  | 4 | all inverters have gone off-grid (IR 577 bit 2) | — |
   | 5 | rapid shutdown | port not in use |
   | 7, 8 (grid) / 6 (generator) | over-current | — |
   | 9 | — | AC couple refused by the inverter |
@@ -200,8 +218,8 @@ HR 9's high byte is the version. We have only these three images:
 | IR 583 | ACCoupleRequest | bits | 1 | 0 | no | low | read-only |
 | IR 584 | PortRelayOn_copy | bits | 1 | 0 | no | medium | read-only |
 | IR 585 | CommWaitBits | bits | 1 | 0 | no | low | read-only |
-| IR 586 | InverterWord1 | — | — | — | no | low | read-only |
-| IR 587 | InverterBits2 | bits | 1 | 0 | no | low | read-only |
+| IR 586 | InverterModel_L | — (hex) | 1 | 0 | no | low | read-only |
+| IR 587 | BatteryPermission | bits | 1 | 0 | no | low | read-only |
 | IR 588 | GenWarmUpDone | bool | 1 | 0 | no | low | read-only |
 | IR 589 | SettingsVersion | — | 1 | 0 | no | low | read-only |
 | IR 590 | SamplesPerCycle | count | 1 | 0 | no | low | read-only |
@@ -266,6 +284,22 @@ The run stops at the packed words. That the serializer sends their OR is read fr
 
 - **Manual v2.0.8 §10 (p.60)** shows the battery's SOC, voltage and watts and the total solar power. IR 580, 581 and 582 went from medium to high.
 
+### The inverter's side of the link
+
+Read from the 18kPV's control-DSP image `fAAB-xx25_Para375_20250925` (EG4 record 194), the version the vendor pairs with IAAB-16. Static analysis only; the frame layout is in
+[docs/62](../../62-gridboss-iaab.md#the-can-link-to-the-inverters). Addresses are DSP words.
+
+| register | sent as | what the inverter puts there |
+|---|---|---|
+| IR 577 | class 2, frame 0, word 0 | `0x11686`, one bit per check over all units (`0x98030`-`0x99300`) |
+| IR 582 | class 2, frame 5, word 0 | PV power / 10 |
+| IR 586 | class 4, frame 1, word 0 | `0x12100`, the first word of the ARM's config block 0. Flipping HR 0 bit 0 on the emulated 18kPV ARM (FAAB-1Bxx) changes exactly that word. The DSP reads bits 8-9 as 1 lead-acid, 2 lithium, as HR 0 has them |
+| IR 587 | class 4, frame 4, byte 0 | `0x11f87`, a battery byte from the ARM. In `0x90089` bit 0 gates charging and bit 1 gates discharging; bit 1's result is cleared when the battery falls to its cut-off voltage. Where the ARM gets the byte isn't traced |
+
+- **The generator logic fits.** As the code reads, the GridBOSS gives up its battery-driven generator request when IR 586 bits 8-9 say there is none, or when IR 587 allows neither charging nor discharging (`0x0803373E`, `0x0803376C`).
+- **The inverter reads our relay bits the same way.** It stores IR 578 and 579 from the GridBOSS's class 2, frame 1, and treats IR 578 bits 10 and 11 as "a source is connected" (`0x97496`, `0x940CA`).
+- **These stay low** because the [rating rules](provenance.md) don't count inverter firmware as a signal.
+
 ### The one-register shift
 
 ✅ **Proven on both images** (`tools/gridboss_ir_layout.py`). Logged as [Q43](../../31-factory-quirks.md#q43--gridboss-ir-555-and-up-move-by-one-between-versions).
@@ -313,3 +347,4 @@ Cleared as data arrives: 0 per-inverter SOC, 1 per-inverter voltage, 2 link sett
 - An earlier version of this file put the shift down to a removed register, and listed IAAB-13's IR 600 as if it could be read. Both were wrong.
 - 2026-12, **corrected:** the relay bits were called real feedback from input pins. They read the output register, so they show the command.
 - 2026-12: IR 580-582 went from medium to high.
+- 2026-12: IR 577, 586 and 587 were decoded from the inverter's DSP image. IR 586 was `InverterWord1` and IR 587 `InverterBits2`. Reasons 3 and 4 got their meaning from the same trace.

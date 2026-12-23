@@ -216,6 +216,20 @@ Its sister projects [`eg4_web_monitor`](https://github.com/joyfulhouse/eg4_web_m
 **They count, on strict terms** ([live-report rule](wiring/ARM-UART5-dongle/provenance.md#live-reports-from-other-owners-units-owner-decision-2026-12)): the reading must have been compared with the site's own value, and the match
 must not be chance. The defaults above don't qualify, since a default matching a default proves little.
 
+### The CAN link to the inverters
+
+Read on both ends: IAAB-16 (`0x08030794`) and the 18kPV control DSP `fAAB-xx25_Para375_20250925`, where the parallel bus is **CAN-B** (`0x4A000`). Not captured on a wire.
+
+| ID bits | content |
+|---|---|
+| 0-11 | from the sender's serial number |
+| 12-15 | unit number |
+| 16-19 | sender: 1 master or single inverter, 2 other inverter, 4 GridBOSS |
+| 20-23 | frame number |
+| 24-27 | class: 2 live data, 3 addressing, 4 settings and battery, 5 other |
+
+Eight data bytes, four little-endian words. What each register takes from it is in [GB-IR500_599](wiring/ARM-UART5-dongle/GB-IR500_599-diagnostics.md#the-inverters-side-of-the-link).
+
 ## 7. Next steps
 
 **What would raise the ratings further**, in order of value:
@@ -226,9 +240,14 @@ must not be chance. The defaults above don't qualify, since a default matching a
 3. ⬜ **Owner decision: vendor changelogs and the cloud's parameter names.** They describe HR 2102, HR 2103 and HR 2101 bit 0, which rate low or medium only because no manual does.
 4. ⬜ **IAAB-14 or a version after IAAB-16.** Neither vendor server has one today. Settings were compared on two images only, and the IR layout differs between every version we have looked at.
 
+5. ⬜ **Owner decision: inverter firmware as a signal.** The 18kPV's DSP image shows what IR 577, 586 and 587 mean, and backs up IR 122 bit 4, IR 124 bit 6 and the relay bits. Battery
+   firmware already counts for medium in the same way ([rule](wiring/ARM-UART5-dongle/provenance.md#battery-firmware-owner-decision-2026-12)).
+
 **Still open in the firmware:**
 
-- ⬜ IR 122 bit 4 and IR 124 bit 6: what the inverter puts in the bits they come from. That needs the inverter's image, not this one.
+- ✅ IR 122 bit 4 and IR 124 bit 6: settled from the inverter's DSP image ([GB-IR120_130](wiring/ARM-UART5-dongle/GB-IR120_130-status-frequency.md#fault-bits)).
+- ✅ The 18kPV's LCD has nothing to add: one "Grid Boss" setting, one fault and one alarm, and no GridBOSS readings.
+- ⬜ IR 577 bits 7, 9 and 15, and which level sets bit 4.
 - ⬜ HR 4509's output, and HR 123 bit 1.
 - ⬜ The generic tools (`reg_ram_trace.py`, `write6k.py`) don't know this image yet.
 

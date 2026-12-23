@@ -31,7 +31,7 @@
   | bit | value | manual v2.0.8 | meaning | confidence |
   |---|---|---|---|---|
   | 0 | 0x0001 | — | the model setting in HR 0/1 isn't valid | inferred |
-  | 4 | 0x0010 | E004 | inverter firmware doesn't match the GridBOSS | inferred |
+  | 4 | 0x0010 | E004 | inverter firmware doesn't match the GridBOSS | read, on both ends |
   | 5 | 0x0020 | E005 | busbar current over 80 % of the [HR 321](GB-HR224_322-smart-ports.md) rating | traced |
   | 6 | 0x0040 | E006 | grid port over-current | proven |
   | 7 | 0x0080 | E007 | non-backup load over-current | proven |
@@ -45,7 +45,7 @@
   |---|---|---|---|
   | 0 | W000 | no parallel CAN traffic from the inverter | proven |
   | 3 | W003 | IAAB-16: a smart load is held off by the [total power limit](GB-HR2000_2107-smart-load-options.md). IAAB-13 never sets it | proven on IAAB-16, read on IAAB-13 |
-  | 6 | W006 | rapid shutdown (RSD) is active | inferred; the code number now fits |
+  | 6 | W006 | rapid shutdown (RSD) is active on an inverter | read, on both ends |
   | 15 | W015 | generator voltage or frequency out of range | proven |
   | 16 (IR 125 bit 0) | W016 | no AC on the grid port | proven |
   | 17 (IR 125 bit 1) | W017 | grid voltage out of range | proven |
@@ -127,7 +127,9 @@
 - **IAAB-13 also needs more than 10 V on both legs of the port.** IAAB-16 dropped that test.
 - **Bit 5** (`0x080396C4`): only with the busbar protection on (HR 2101 bit 0). It compares 5 x current with 40 x HR 321, in 0.1 A, which is 80 %.
 - **Bit 4** (`0x0803099E`): set when any of three words received from the inverter lacks bit 8. E002 fits because the bits around it run in the manual's order, and
-  because the "Hybrid" LED blinks for it. (E002 is v1.1.6's number; v2.0.8 has it as E004, the bit number.) What the inverter puts in that bit isn't traced.
+  because the "Hybrid" LED blinks for it. (E002 is v1.1.6's number; v2.0.8 has it as E004, the bit number.) The 18kPV's DSP (`fAAB-xx25_Para375`) sets that bit once at start-up and never clears it (`0x9F637`),
+  so it only says "this firmware knows the GridBOSS". The 2024 images
+  `xx1C` don't have that instruction, so an inverter on them should raise E004.
 - **Bit 0** (`0x0801BA64`): set at start-up when either of two checks on the HR 0/1 words fails.
 
 ### Warning bits
@@ -136,7 +138,7 @@
 |---|---|---|---|
 | 0 | `0x08030896` | 801 passes without a CAN frame of the expected type | both images |
 | 3 | `0x08039130` | IAAB-16: smart loads together over HR 2104, so a port was switched off. IAAB-13 has no such limit, and a scan finds nothing there that sets the bit | IAAB-16 |
-| 6 | `0x080303E8` | bit 10 of the status word in a type 2 frame from the inverter | both images; that it means RSD is inferred |
+| 6 | `0x080303E8` | bit 10 of the status word in a type 2 frame from the inverter | both images. The 18kPV's DSP sets it when any unit has its own warning bit 6 (`0x97FFE`), which is W006 `RSD Active` on the inverters ([IR060_063](IR060_063-FaultCode_WarningCode.md)). The same DSP word's bit 14 is W014, more than one master, so the numbering holds |
 | 15 | `0x08036054` | 251 passes out of range, and the source just moved from generator to grid | both images |
 | 16 | `0x0802D92C` | the grid voltage collapses while the grid was present | both images |
 | 17 | `0x08035268` | outside the level 1-3 limits of HR 29-40 for the set time | both images: levels 1-3 set to 211.2/264.0, 180.0/270.0 and 120.0/288.0 V, 60 passes. 290 V and 100 V trip, 240 V doesn't |
@@ -173,3 +175,4 @@ In the factory test (HR 18 not 0) the choice follows HR 170 instead: bit 0 selec
 - This file first gave IR 124 bit 3 as an AC-couple port that doesn't close. The code only looks at smart-load ports (mode 1).
 - [docs/62](../../62-gridboss-iaab.md) first listed IR 0 as a byte and IR 120-127 as unnamed, and gave IR 128-130 the community map's names.
 - 2026-12: the codes follow manual v2.0.8, whose numbers are the bit numbers. The file first used v1.1.6's, and read the RSD warning as an exception to the rule. IR 129 and 130 went from medium to high.
+- 2026-12: fault bit 4 and warning bit 6 were inferred from the manual's order; the inverter's DSP image now shows what sets both.
