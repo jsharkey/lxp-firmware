@@ -1,4 +1,4 @@
-# TRIAL (see ../README.md): IR 121-126, 140-152 and 193-194 only.
+# TRIAL (see ../README.md): IR 121-126, 140-152 and 193-194, and HR 103, 120 and 176, only.
 model: XR 60
 firmware: FCAA-07xx_M3_App_20260713
 IR:
@@ -21,3 +21,12 @@ IR:
   151: {field: ParallelStartReason, rating: low}
   152: {field: AFCI_MaxArcCH4, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
 not_served: {IR: 193-194}
+HR:
+  103: {field: MaxBackFlow, unit: kW, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-4095}, default: 120, needs: HR 21 bit 15, note: "Clearing HR 21 bit 15, or setting HR 110 bit 1 or 2, zeroes it."}
+  120 b0: {field: stSysEnable_HalfHourACChrStartEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
+  120 b1-3: {field: stSysEnable_ACChargeType, unit: enum, rating: medium, range: {write: 0-7}, default: 0, note: "Some values stop the AC-charge time windows from applying."}
+  120 b4-5: {field: stSysEnable_DischgCtrlType, unit: enum, rating: low, range: {write: 0-3}, default: 0}
+  120 b6: {field: stSysEnable_OnGridEODType, unit: enum, rating: low, range: {write: 0-1}, default: 0}
+  120 b7: {field: stSysEnable_GenChargeType, unit: enum, rating: low, range: {write: 0-1}, default: 0}
+  176: {field: MaxGridInputPower, unit: kW, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-65535}, default: 65535, note: "65535 is no limit."}
+tranche: {103: 5, 120: 6, 176: 6}

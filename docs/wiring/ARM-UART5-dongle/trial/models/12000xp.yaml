@@ -1,4 +1,4 @@
-# TRIAL (see ../README.md): IR 121-126, 140-152 and 193-194 only.
+# TRIAL (see ../README.md): IR 121-126, 140-152 and 193-194, and HR 103, 120 and 176, only.
 model: 12000XP
 firmware: ceaa-07xx
 IR:
@@ -24,3 +24,15 @@ IR:
   152: {field: AFCI_MaxArcCH4, unit: raw, scale: 1, decimals: 0, rating: medium}
   193: {field: VgridL1N, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true}
   194: {field: VgridL2N, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true}
+HR:
+  103: {field: MaxBackFlow, unit: "%", scale: 1, decimals: 0, rating: very high, override: low, traced: true, range: {screen: 0-100, write: 0-255}, note: "Clearing HR 21 bit 15 on the screen zeroes it."}
+  120 b0: {field: stSysEnable_HalfHourACChrStartEn, unit: bool, rating: unused}
+  120 b1-3: {field: stSysEnable_ACChargeType, unit: enum, rating: very high, traced: true, range: {screen: 0-5}, default: 0, note: "6 and 7 become 1 at boot."}
+  120 b4-5: {field: stSysEnable_DischgCtrlType, unit: enum, rating: very high, traced: true, range: {screen: 0-1}, default: 1, note: "2 and 3 become 0 or 1 at boot, by battery type. Also switches the On Grid EOD row on the screen."}
+  120 b6: {field: stSysEnable_OnGridEODType, unit: enum, rating: low, range: {write: 0-1}, default: 0, note: "Reaches the DSP; its use there is not traced."}
+  120 b7: {field: stSysEnable_GenChargeType, unit: enum, rating: very high, traced: true, range: {screen: 0-1}, default: 1}
+  176:
+    {field: MaxGridInputPower, unit: kW, scale: 0.1, decimals: 1, rating: high, traced: true, range: {screen: 0-240, manual: 0-240, write: 0-240, parallel: 0-9990}, default: 240, since: 0x07,
+     older: {versions: 0x03-0x06, unit: W, scale: 1, range: {write: 0-24000}, default: 24000},
+     note: "The limit is worked out as it runs. Setting HR 112 to a parallel type also sets this to 9990."}
+tranche: {103: 6, 120: 6, 176: 5}
