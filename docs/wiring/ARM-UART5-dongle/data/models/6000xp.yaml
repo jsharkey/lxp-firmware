@@ -2,6 +2,54 @@
 model: 6000XP
 firmware: ccaa-xx12xx_comm_250806
 IR:
+  0: {field: State, unit: enum, scale: 1, decimals: 0, rating: high, traced: true, home: "area 1, `STA nn` by default; LCD traced", more_values: {0x11: bypass, 0x19: PV charge and bypass}, note: "The LCD shows the code in hex."}
+  1: {field: Vpv1, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 2 (PV), page 1; LCD traced"}
+  2: {field: Vpv2, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 2 (PV), page 2; LCD traced"}
+  3: {field: Vpv3, unit: V, scale: 0.1, decimals: 1, rating: low, note: "A RAM value with no PV3 input behind it: this model has two."}
+  4: {field: Vbat, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 3 (battery), page 1; LCD traced", note: "The switch by battery type isn't traced."}
+  5 b0-7: {field: SOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, home: "area 3 (battery), page 2; LCD traced"}
+  5 b8-15: {field: SOH, unit: "%", scale: 1, decimals: 0, rating: very high}
+  6: {field: InternalFault, unit: raw, scale: 1, decimals: 0, rating: medium, note: "The same value as the 12000XP from the same inputs."}
+  7: {field: Ppv1, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 2 (PV), page 3; LCD traced"}
+  8: {field: Ppv2, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 2 (PV), page 4; LCD traced"}
+  10: {field: Pcharge, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 3 (battery), page 3; LCD traced"}
+  11: {field: Pdischarge, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 3 (battery), page 3; LCD traced"}
+  12: {field: VacR, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: "per-leg rule: IR 193 + IR 194 (`Grid1`/`Grid2 Voltage`, LCD area 8, 6000XP manual p.38) equal IR 12 within 0.42% on the real-unit captures (`tools/parity6k.py legs`)", note: "The LCD shows only the two legs (IR 193 and 194)."}
+  13: {field: GenVoltMirror, unit: V, scale: 0.1, decimals: 1, rating: high, home_note: "LCD trace: the area 8 Gen1/Gen2 V pages show IR 195/196, not this RAM"}
+  14: {field: VacT, scale: 1, decimals: 0, rating: low, unconfirmed: true}
+  15: {field: Fac, unit: Hz, scale: 0.01, decimals: 2, screen_decimals: 1, rating: very high, traced: true, home: "area 8 (grid/generator), page 3; LCD traced"}
+  16: {field: Pinv, unit: W, scale: 1, decimals: 0, rating: very high}
+  17: {field: Prec, unit: W, scale: 1, decimals: 0, rating: very high}
+  18: {field: IinvRMS, unit: A, scale: 0.01, decimals: 2, rating: medium, note: "Moves in steps of 0.1 A."}
+  19: {field: PF, scale: 0.001, decimals: 3, rating: low, note: "Its source isn't traced."}
+  20: {field: VepsR, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: "per-leg rule: IR 127 + IR 128 (`UPS1`/`UPS2 V`, LCD area 5, 6000XP manual p.38; UPS = EPS) equal IR 20 within 0.46% on the real-unit captures (`tools/parity6k.py legs`)", note: "The LCD shows only the two legs (IR 127 and 128)."}
+  21: {field: RunTrace_NextStatus, scale: 1, decimals: 0, rating: high}
+  22: {field: VepsT, scale: 1, decimals: 0, rating: low, unconfirmed: true, note: "The low four bits are an access level that the LCD menu checks, so it isn't a plain voltage."}
+  23: {field: Feps, unit: Hz, scale: 0.01, decimals: 2, screen_decimals: 1, rating: very high, traced: true, home: "area 5 (UPS), page 2; LCD traced"}
+  24: {field: Peps, unit: W, scale: 1, decimals: 0, rating: very high}
+  25: {field: Seps, unit: VA, scale: 1, decimals: 0, rating: very high}
+  26: {field: Ptogrid, unit: W, scale: 1, decimals: 0, rating: very high, override: low, traced: true, home: "area 8 (grid/generator), page 7; LCD traced", note: "0 unless export is on (HR 21 bit 15), hybrid mode is on (HR 110 bit 10), HR 103 isn't 0 and the surplus is over 100 W; or AC couple is engaged; or HR 17 bit 0 is set."}
+  27: {field: Ptouser, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 8 (grid/generator), page 7; LCD traced"}
+  28: {field: Epv1_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 2 (PV), page 5; LCD traced"}
+  29: {field: Epv2_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 2 (PV), page 6; LCD traced"}
+  31: {field: Einv_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high}
+  32: {field: Erec_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high}
+  33: {field: Echg_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high}
+  34: {field: Edischg_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high}
+  35: {field: Eeps_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high}
+  36: {field: Etogrid_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, override: low}
+  37: {field: Etouser_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 8 (grid/generator), page 8; LCD traced"}
+  38: {field: Vbus1, unit: V, scale: 0.1, decimals: 1, rating: very high}
+  39: {field: Vbus2, unit: V, scale: 0.1, decimals: 1, rating: very high}
+  40: {field: Epv1_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 2 (PV), page 7; LCD traced"}
+  42: {field: Epv2_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 2 (PV), page 8; LCD traced"}
+  46: {field: Einv_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high}
+  48: {field: Erec_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high}
+  50: {field: Echg_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high}
+  52: {field: Edischg_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high}
+  54: {field: Eeps_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high}
+  56: {field: Etogrid_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, override: low}
+  58: {field: Etouser_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 8 (grid/generator), page 9; LCD traced"}
   121: {field: GenVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, home_note: "LCD trace: the area 8 Gen1/Gen2 V pages show IR 195/196, not this RAM", note: "The same RAM as IR 13. Which leg or line it is isn't traced."}
   122: {field: GenFreq, unit: Hz, scale: 0.01, decimals: 2, screen_decimals: 1, rating: very high, traced: true, home: "area 8 (grid/generator), page 6; LCD traced"}
   # Served, but the names are only the Modbus PDF's and nothing confirms them here.
@@ -25,6 +73,7 @@ IR:
   152: {field: AFCI_MaxArcCH4, unit: raw, scale: 1, decimals: 0, rating: medium}
   193: {field: VgridL1N, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, home: "area 8 (grid/generator), page 1; LCD traced"}
   194: {field: VgridL2N, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, home: "area 8 (grid/generator), page 2; LCD traced"}
+not_served: {IR: "9, 30, 44-45"}
 HR:
   103: {field: MaxBackFlow, rating: low, override: low, range: {write: 0-255}, default: 0, note: "No screen or manual shows it, so its unit isn't traced."}
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}

@@ -6,6 +6,63 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 
 | field | what it is | 12000XP | 18kPV | 6000XP | XR 60 | GridBOSS |
 |---|---|---|---|---|---|---|
+| `State` | The operating mode as one code, in the low byte. The running codes are built from mode bits. Publish the code and a text for it; don't decode the bits. | **IR 0** | **IR 0** | **IR 0** | IR 0 | — |
+| `Vpv1` | Voltage of PV input 1 (MPPT 1). | **IR 1** | **IR 1** | **IR 1** | IR 1 | — |
+| `Vpv2` | Voltage of PV input 2 (MPPT 2). | **IR 2** | **IR 2** | **IR 2** | IR 2 | — |
+| `Vbat` | Battery voltage. Where it comes from can depend on the battery type: the BMS on lithium, the inverter's own sample on lead-acid. | **IR 4** | **IR 4** | **IR 4** | IR 4 | — |
+| `SOC` | Battery state of charge, 0-100. The BMS's value on a lithium battery that talks to the inverter. | **IR 5 b0-7** | **IR 5 b0-7** | **IR 5 b0-7** | IR 5 b0-7 | — |
+| `SOH` | Battery state of health, from the BMS. | **IR 5 b8-15** | **IR 5 b8-15** | **IR 5 b8-15** | IR 5 b8-15 | — |
+| `InternalFault` | A raw internal diagnostic word. No source defines its codes. | IR 6 | IR 6 | IR 6 | IR 6 | — |
+| `Ppv1` | Power of PV input 1 (MPPT 1). | **IR 7** | **IR 7** | **IR 7** | IR 7 | — |
+| `Ppv2` | Power of PV input 2 (MPPT 2). | **IR 8** | **IR 8** | **IR 8** | IR 8 | — |
+| `Pcharge` | Power into the battery. 0 while discharging. | **IR 10** | **IR 10** | **IR 10** | IR 10 | — |
+| `Pdischarge` | Power out of the battery. 0 while charging. | **IR 11** | **IR 11** | **IR 11** | IR 11 | — |
+| `VacR` | Grid voltage. L1-L2 on a split-phase unit. | **IR 12** | **IR 12** | **IR 12** | IR 12 | — |
+| `GenVoltMirror` | The same word as GenVolt (IR 121), so publish only one of them. | **IR 13** | — | **IR 13** | — | — |
+| `StatusFlags` | A status word. Bit 10 is generator charging active; bit 11 is a confirmation flag that the generator-charge logic tests. The other bits aren't traced. | IR 14 | — | — | — | — |
+| `Fac` | Grid frequency. | **IR 15** | **IR 15** | **IR 15** | IR 15 | — |
+| `Pinv` | Power from DC to AC that the inverter puts out on its AC side. | **IR 16** | **IR 16** | **IR 16** | IR 16 | — |
+| `Prec` | Power that the inverter draws from its AC side to charge the battery. | **IR 17** | **IR 17** | **IR 17** | IR 17 | — |
+| `IinvRMS` | Inverter output current, RMS. Which point of the circuit it measures isn't traced. | IR 18 | IR 18 | IR 18 | IR 18 | — |
+| `PF` | Power factor, encoded in two ranges by the Modbus PDF: 0-1000 is x / 1000, and 1000-2000 is (1000 - x) / 1000, taken as the other sign. No screen shows it, and the encoding is untested. | IR 19 | IR 19 | IR 19 | IR 19 | — |
+| `VepsR` | Measured output voltage of the backup (EPS, UPS) port, L1-L2. Not a setting. | **IR 20** | **IR 20** | **IR 20** | IR 20 | — |
+| `RunTrace_NextStatus` | Two debug codes. No source lists the values. | **IR 21** | — | **IR 21** | — | — |
+| `ExitReason2` | A raw debug code. No source lists the values. | IR 22 | **IR 22** | — | IR 22 | — |
+| `Feps` | Frequency of the backup (EPS) output. | **IR 23** | **IR 23** | **IR 23** | IR 23 | — |
+| `Peps` | Active power of the backup (EPS) output. One of the two terms of the total load (IR 170). | **IR 24** | **IR 24** | **IR 24** | IR 24 | — |
+| `Seps` | Apparent power of the backup (EPS) output. | **IR 25** | **IR 25** | **IR 25** | IR 25 | — |
+| `Ptogrid` | Power sent to the grid. 0 while importing. | IR 26 | **IR 26** | IR 26 | IR 26 | — |
+| `Ptouser` | Power drawn from the grid. 0 while exporting. | **IR 27** | **IR 27** | **IR 27** | IR 27 | — |
+| `Epv1_day` | Energy from PV input 1 today. | **IR 28** | **IR 28** | **IR 28** | IR 28 | — |
+| `Epv2_day` | Energy from PV input 2 today. | **IR 29** | **IR 29** | **IR 29** | IR 29 | — |
+| `Einv_day` | Energy the inverter put out on its AC side today. Pinv added up, in some operating states only. | **IR 31** | **IR 31** | **IR 31** | IR 31 | — |
+| `Erec_day` | Energy drawn from the AC side to charge the battery today. Prec added up, in some operating states only. | **IR 32** | **IR 32** | **IR 32** | IR 32 | — |
+| `Echg_day` | Energy into the battery today. Pcharge added up, in some operating states only. | **IR 33** | **IR 33** | **IR 33** | IR 33 | — |
+| `Edischg_day` | Energy out of the battery today. Pdischarge added up, in some operating states only. | **IR 34** | **IR 34** | **IR 34** | IR 34 | — |
+| `Eeps_day` | Energy from the backup (EPS) output today. Peps added up, in some operating states only. | **IR 35** | **IR 35** | **IR 35** | IR 35 | — |
+| `Etogrid_day` | Energy sent to the grid today. Ptogrid added up, in some operating states only. | IR 36 | **IR 36** | IR 36 | IR 36 | — |
+| `Etouser_day` | Energy drawn from the grid today. Ptouser added up, in some operating states only. | **IR 37** | **IR 37** | **IR 37** | IR 37 | — |
+| `Vbus1` | Voltage of internal DC bus 1. A diagnostic reading; no source says which physical bus it is. | **IR 38** | **IR 38** | **IR 38** | IR 38 | — |
+| `Vbus2` | Voltage of internal DC bus 2. A diagnostic reading. The half-bus voltage is IR 120. | **IR 39** | **IR 39** | **IR 39** | IR 39 | — |
+| `Epv1_all` | Energy from PV input 1 over the unit's life. | **IR 40** | **IR 40** | **IR 40** | IR 40 | — |
+| `Epv2_all` | Energy from PV input 2 over the unit's life. | **IR 42** | **IR 42** | **IR 42** | IR 42 | — |
+| `Einv_all` | Energy the inverter put out on its AC side over the unit's life. Counted in the same states as Einv_day. | **IR 46** | **IR 46** | **IR 46** | IR 46 | — |
+| `Erec_all` | Energy drawn from the AC side to charge the battery over the unit's life. Counted in the same states as Erec_day. | **IR 48** | **IR 48** | **IR 48** | IR 48 | — |
+| `Echg_all` | Energy into the battery over the unit's life. Counted in the same states as Echg_day. | **IR 50** | **IR 50** | **IR 50** | IR 50 | — |
+| `Edischg_all` | Energy out of the battery over the unit's life. Counted in the same states as Edischg_day. | **IR 52** | **IR 52** | **IR 52** | IR 52 | — |
+| `Eeps_all` | Energy from the backup (EPS) output over the unit's life. Counted in the same states as Eeps_day. | **IR 54** | **IR 54** | **IR 54** | IR 54 | — |
+| `Etogrid_all` | Energy sent to the grid over the unit's life. Counted in the same states as Etogrid_day. | IR 56 | **IR 56** | IR 56 | IR 56 | — |
+| `Etouser_all` | Energy drawn from the grid over the unit's life. Counted in the same states as Etouser_day. | **IR 58** | **IR 58** | **IR 58** | IR 58 | — |
+| `Vpv3` | Voltage of PV input 3 (MPPT 3). | — | **IR 3** | IR 3 | IR 3 | — |
+| `Ppv3` | Power of PV input 3 (MPPT 3). | — | **IR 9** | — | IR 9 | — |
+| `NoDisChgReason` | Two debug codes for why the battery may not discharge or charge. | — | **IR 13 b0-7** | — | IR 13 | — |
+| `GridOnOffCount` | How often the unit has switched between grid-tied and off-grid, counting both ways. Wraps at 65535. | — | **IR 14** | — | IR 14 | — |
+| `ExitReason1` | A raw debug code. No source lists the values. | — | **IR 21** | — | — | — |
+| `Epv3_day` | Energy from PV input 3 today. | — | **IR 30** | — | IR 30 | — |
+| `Epv3_all` | Energy from PV input 3 over the unit's life. | — | **IR 44** | — | IR 44 | — |
+| `VacT` | The Modbus PDF's name. No model is known to serve it. | — | — | IR 14? | — | — |
+| `VepsT` | The Modbus PDF's name. No model is known to serve it. | — | — | IR 22? | — | — |
+| `VepsS` | The Modbus PDF's name. No model is known to serve it. | — | — | — | IR 21? | — |
 | `GenVolt` | Voltage at the generator port. | **IR 121** | **IR 121** | **IR 121** | IR 121 | — |
 | `GenFreq` | Frequency at the generator port. | **IR 122** | **IR 122** | **IR 122** | IR 122 | — |
 | `GenPower` | Power at the GEN port. The port also carries AC-coupled PV, so it isn't always a generator's. | — | **IR 123** | IR 123? | IR 123 | — |

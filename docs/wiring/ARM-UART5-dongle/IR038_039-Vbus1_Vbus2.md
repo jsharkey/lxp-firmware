@@ -4,10 +4,11 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 38 | Vbus1 | DC bus 1 voltage | Internal DC bus 1 voltage, 0.1 V per count, 1 dp; a diagnostic reading. On the 12000XP it comes from the safety CPU's bank (the 6000XP parses it the same way). Which physical bus "1" is, no source says. On the 18kPV, in the state the emulator boots in, the same RAM also feeds the LCD's `VbusN` value. | HMI trace |
-| IR 39 | Vbus2 | DC bus 2 voltage | Internal DC bus 2 voltage, 0.1 V per count, 1 dp; same source as IR 38. The half-bus voltage is IR 120. | HMI trace |
+| IR 38 | Vbus1 | DC bus 1 voltage | Voltage of internal DC bus 1. A diagnostic reading; no source says which physical bus it is. **18kPV:** In the state the emulator boots in, the same RAM feeds the LCD's VbusN. | HMI trace |
+| IR 39 | Vbus2 | DC bus 2 voltage | Voltage of internal DC bus 2. A diagnostic reading. The half-bus voltage is IR 120. | HMI trace |
 
 ## Behavior
 
@@ -20,6 +21,7 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 38 | Vbus1 | V | 0.1 | 1 | yes | very high | no |
@@ -42,6 +44,7 @@ Both come from the USART2 safety bank ([`docs/33`](../../33-usart2-telemetry-ban
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 38 40` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 38 | Vbus1 | V | 0.1 | 1 | yes | very high | no |
@@ -71,6 +74,7 @@ the home screen (p.30, p.47) and the settings pages (pp.47-52). Its one DC-bus m
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 38 | Vbus1 | V | 0.1 | 1 | no | very high | no |
@@ -95,6 +99,7 @@ Neither is shown on the emulated segment LCD (`tools/seg6k.py`).
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 38 | Vbus1 | V | 0.1 | 1 | no | medium | no |

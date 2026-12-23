@@ -4,10 +4,11 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 5 low byte | SOC | State of charge | Battery state of charge, whole %, 0-100, in the low byte (SOH is the high byte). On a lithium battery with BMS comms it is the BMS's value from CAN; on lead-acid the 12000XP estimates it from the battery voltage; with no battery it is 0 (12000XP trace; the other models' lead-acid path isn't traced). | HMI trace |
-| IR 5 high byte | SOH | State of health | Battery state of health, whole %, from the BMS (CAN), in the high byte. On the 12000XP it is refreshed only on lithium with BMS comms; on lead-acid or no battery it keeps its last value. | HMI trace |
+| IR 5 b0-7 | SOC | Battery state of charge | Battery state of charge, 0-100. The BMS's value on a lithium battery that talks to the inverter. **12000XP:** Lead-acid: estimated from the battery voltage. No battery: 0. | HMI trace |
+| IR 5 b8-15 | SOH | Battery state of health | Battery state of health, from the BMS. **12000XP:** Refreshed only on lithium with a BMS link. Otherwise it keeps its last value. | HMI trace |
 
 ## Behavior
 
@@ -22,10 +23,11 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 5 low byte | SOC | % | 1 | 0 | yes | very high | yes (area 4, battery %) |
-| IR 5 high byte | SOH | % | 1 | 0 | yes | very high | no |
+| IR 5 b0-7 | SOC | % | 1 | 0 | yes | very high | yes (area 4, battery %) |
+| IR 5 b8-15 | SOH | % | 1 | 0 | yes | very high | no |
 
 - **Served from:** the battery-summary block, `0x2000d7b0` (SOC) and `0x2000d7b1` (SOH). Our firmware's name for the
   register is `IR_SOC_SOH` ([`modbus_map.h`](../../../include/inv/modbus_map.h)).
@@ -60,10 +62,11 @@ lithium branch runs.
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 5 6` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 5 low byte | SOC | % | 1 | 0 | yes | very high | yes (battery %, VP `5012`; SOC icon VP `5015`) |
-| IR 5 high byte | SOH | % | 1 | 0 | yes | very high | no |
+| IR 5 b0-7 | SOC | % | 1 | 0 | yes | very high | yes (battery %, VP `5012`; SOC icon VP `5015`) |
+| IR 5 b8-15 | SOH | % | 1 | 0 | yes | very high | no |
 
 | reg | RAM | VP | LCD |
 |---|---|---|---|
@@ -89,10 +92,11 @@ numbers next to `%`.
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 5 low byte | SOC | % | 1 | 0 | yes | very high | yes (area 3 (battery), page 2; LCD traced) |
-| IR 5 high byte | SOH | % | 1 | 0 | no | very high | no |
+| IR 5 b0-7 | SOC | % | 1 | 0 | yes | very high | yes (area 3 (battery), page 2; LCD traced) |
+| IR 5 b8-15 | SOH | % | 1 | 0 | no | very high | no |
 
 - **Served from:** byte `0x200070d0` (SOC) and byte `0x200070d1` (SOH).
 - **Shown as:** SOC only, on LCD area 3 (battery), page 2 of 4.
@@ -108,10 +112,11 @@ numbers next to `%`.
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 5 low byte | SOC | % | 1 | 0 | no | medium | no |
-| IR 5 high byte | SOH | % | 1 | 0 | no | medium | no |
+| IR 5 b0-7 | SOC | % | 1 | 0 | no | medium | no |
+| IR 5 b8-15 | SOH | % | 1 | 0 | no | medium | no |
 
 ### Where each register lives (XR 60)
 

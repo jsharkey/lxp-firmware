@@ -4,9 +4,10 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 18 | IinvRMS | Inverter current RMS | Inverter output current, RMS, in 0.01 A per count. The 12000XP serves a 0.1 A word from the safety CPU's bank × 10, so the last digit is always 0 (0.1 A resolution); the 6000XP does the same. The 18kPV serves it from RAM whose source isn't traced. Which point of the circuit it measures isn't traced beyond the name. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 18 | IinvRMS | Inverter output current | Inverter output current, RMS. Which point of the circuit it measures isn't traced. **12000XP:** Moves in steps of 0.1 A. **18kPV:** Its source isn't traced. **6000XP:** Moves in steps of 0.1 A. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ## Behavior
 
@@ -19,9 +20,10 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 18 | IinvRMS | A | 0.01 | 2 (effective resolution 0.1 A) | no | medium | no |
+| IR 18 | IinvRMS | A | 0.01 | 2 | no | medium | no |
 
 - **Served from:** u16 `0x2000ce80` (`BANK+0x24` in the USART2 bank, [`docs/33`](../../33-usart2-telemetry-bank.md)) × 10,
   truncated to 16 bits (`smulbb`). The bank word is 0.1 A and the register presents it at the Modbus PDF's 0.01 A.
@@ -38,6 +40,7 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 6 60` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 18 | IinvRMS | A | 0.01 | 2 | no | low | no |
@@ -57,9 +60,10 @@
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 18 | IinvRMS | A | 0.01 | 2 (effective resolution 0.1 A) | no | medium | no |
+| IR 18 | IinvRMS | A | 0.01 | 2 | no | medium | no |
 
 - **Served from:** u16 `0x20006a9c` × 10 (probe `0x1234` → `0xb608`), as on the 12000XP.
 - **Shown as:** nothing on the emulated segment LCD (`tools/seg6k.py`). The 6000XP manual v1.7.3 is silent.
@@ -74,6 +78,7 @@
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 18 | IinvRMS | A | 0.01 | 2 | no | medium | no |

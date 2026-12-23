@@ -3,10 +3,30 @@
 #   moved:   the file's tables are generated from fields.yaml and models/. Edit the data, never the table.
 #   pending: in the data, but the file's hand-written tables still rule. --check compares the two.
 #
-# A register in neither list is only in its per-register file.
+#   gridboss: the GridBOSS registers in the data. It has a list of its own because many numbers mean something else there, so its
+#            files move separately.
+#
+# A register in no list is only in its per-register file.
 moved:
+  IR000-State.md: IR 0
+  IR001_003-Vpv1_Vpv3.md: IR 1-3
+  IR004-Vbat.md: IR 4
+  IR005-SOC_SOH.md: IR 5
+  IR006-InternalFault.md: IR 6
+  IR007_009-Ppv1_Ppv3.md: IR 7-9
+  IR010_011-Pcharge_Pdischarge.md: IR 10-11
+  IR012_014-VacR_VacS_VacT.md: IR 12-14
+  IR015-Fac.md: IR 15
+  IR016_017-Pinv_Prec.md: IR 16-17
+  IR018-IinvRMS.md: IR 18
+  IR019-PF.md: IR 19
+  IR020_025-EPS-output.md: IR 20-25
+  IR026_027-Ptogrid_Ptouser.md: IR 26-27
+  IR028_059-energy-counters.md: IR 28-37, IR 40-59
+  IR038_039-Vbus1_Vbus2.md: IR 38-39
   IR121_126-generator.md: IR 121-126
   IR140_152-AFCI.md: IR 140-152
   HR103-MaxBackFlow.md: HR 103
   HR120-SysEnable.md: HR 120
 pending: [IR 193-194, HR 176]
+gridboss: [IR 121-126, IR 140-152, IR 193-194, HR 103, HR 120, HR 176]

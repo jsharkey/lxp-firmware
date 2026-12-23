@@ -2,6 +2,57 @@
 model: XR 60
 firmware: FCAA-07xx_M3_App_20260713
 IR:
+  0: {field: State, unit: enum, scale: 1, decimals: 0, rating: medium}
+  1: {field: Vpv1, unit: V, scale: 0.1, decimals: 1, rating: medium}
+  2: {field: Vpv2, unit: V, scale: 0.1, decimals: 1, rating: medium}
+  3: {field: Vpv3, unit: V, scale: 0.1, decimals: 1, rating: medium}
+  4: {field: Vbat, unit: V, scale: 0.1, decimals: 1, rating: medium}
+  5 b0-7: {field: SOC, unit: "%", scale: 1, decimals: 0, rating: medium}
+  5 b8-15: {field: SOH, unit: "%", scale: 1, decimals: 0, rating: medium}
+  6: {field: InternalFault, unit: raw, scale: 1, decimals: 0, rating: low}
+  7: {field: Ppv1, unit: W, scale: 1, decimals: 0, rating: medium}
+  8: {field: Ppv2, unit: W, scale: 1, decimals: 0, rating: medium}
+  9: {field: Ppv3, unit: W, scale: 1, decimals: 0, rating: medium}
+  10: {field: Pcharge, unit: W, scale: 1, decimals: 0, rating: medium}
+  11: {field: Pdischarge, unit: W, scale: 1, decimals: 0, rating: medium}
+  12: {field: VacR, unit: V, scale: 0.1, decimals: 1, rating: medium}
+  13: {field: NoDisChgReason, rating: low, note: "Low byte: why discharging isn't allowed. High byte: why charging isn't. The codes are listed under XR 60 in the IR 12-14 file."}
+  14: {field: GridOnOffCount, unit: count, scale: 1, decimals: 0, rating: low}
+  15: {field: Fac, unit: Hz, scale: 0.01, decimals: 2, rating: medium}
+  16: {field: Pinv, unit: W, scale: 1, decimals: 0, rating: medium}
+  17: {field: Prec, unit: W, scale: 1, decimals: 0, rating: medium}
+  18: {field: IinvRMS, unit: A, scale: 0.01, decimals: 2, rating: medium}
+  19: {field: PF, scale: 0.001, decimals: 3, rating: medium}
+  20: {field: VepsR, unit: V, scale: 0.1, decimals: 1, rating: medium}
+  21: {field: VepsS, rating: low, unconfirmed: true}
+  22: {field: ExitReason2, rating: low, note: "Bits 4-7 are set on leaving on-grid running, bits 12-15 on leaving off-grid."}
+  23: {field: Feps, unit: Hz, scale: 0.01, decimals: 2, rating: {name: low, unit: medium}}
+  24: {field: Peps, unit: W, scale: 1, decimals: 0, rating: medium}
+  25: {field: Seps, unit: VA, scale: 1, decimals: 0, rating: low}
+  26: {field: Ptogrid, unit: W, scale: 1, decimals: 0, rating: medium}
+  27: {field: Ptouser, unit: W, scale: 1, decimals: 0, rating: medium}
+  28: {field: Epv1_day, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
+  29: {field: Epv2_day, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
+  30: {field: Epv3_day, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
+  31: {field: Einv_day, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
+  32: {field: Erec_day, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
+  33: {field: Echg_day, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
+  34: {field: Edischg_day, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
+  35: {field: Eeps_day, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
+  36: {field: Etogrid_day, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
+  37: {field: Etouser_day, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
+  38: {field: Vbus1, unit: V, scale: 0.1, decimals: 1, rating: medium}
+  39: {field: Vbus2, unit: V, scale: 0.1, decimals: 1, rating: medium}
+  40: {field: Epv1_all, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
+  42: {field: Epv2_all, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
+  44: {field: Epv3_all, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
+  46: {field: Einv_all, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
+  48: {field: Erec_all, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
+  50: {field: Echg_all, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
+  52: {field: Edischg_all, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
+  54: {field: Eeps_all, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
+  56: {field: Etogrid_all, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
+  58: {field: Etouser_all, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
   121: {field: GenVolt, unit: V, scale: 0.1, decimals: 1, rating: {name: low, unit: medium}}
   122: {field: GenFreq, unit: Hz, scale: 0.01, decimals: 2, rating: low}
   123: {field: GenPower, unit: W, scale: 1, decimals: 0, rating: medium, note: "The power that the generator energy counters add up."}

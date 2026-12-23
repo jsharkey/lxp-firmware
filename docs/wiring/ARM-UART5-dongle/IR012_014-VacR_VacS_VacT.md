@@ -4,14 +4,16 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | models | name | description | metadata source |
 |---|---|---|---|---|---|
-| IR 12 | VacR | all | Grid voltage | Grid voltage (L1-L2 on these split-phase units), 0.1 V per count, 1 dp. On the 12000XP it is the safety CPU's own grid sample; the 6000XP serves the same value (its LCD shows only the per-leg IR 193/194). | HMI trace |
-| IR 13 | GenVoltMirror | 12000XP, 6000XP | Generator voltage (copy of IR 121) | Generator-port voltage, 0.1 V, 1 dp. It is the same RAM as IR 121 (`GenVolt`), so publish only one of them. | HMI trace |
-| IR 13 | NoDisChgReason | 18kPV, XR 60 | No-discharge / no-charge reason | A packed byte pair. 18kPV: the low byte is the no-discharge / no-charge reason, shown as two digits on the LCD (codes not decoded); the high byte reaches no screen. XR 60: low byte = why discharging isn't allowed, high byte = why charging isn't ([codes](#ir-13-codes-xr-60)). | HMI trace |
-| IR 14 | VacT | 6000XP (unconfirmed) | T-phase mains voltage | The Modbus PDF's name; no model is known to serve it. Served on the 6000XP, not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 14 | StatusFlags | 12000XP | Status flags | A status word. Bit 10 = generator charging active (set by the ARM); bit 11 = a confirmation flag the generator-charge logic tests. The other bits aren't traced. | firmware trace |
-| IR 14 | GridOnOffCount | 18kPV, XR 60 | Grid on/off count | A count of grid on/off switches (the DSP's state moving between grid-tied and off-grid, either way), one u16, raw, wraps at 65535. The OCP count printed next to it on the LCD is IR 67. | HMI trace |
+| IR 12 | VacR | all | Grid voltage | Grid voltage. L1-L2 on a split-phase unit. **12000XP:** The safety CPU's own sample. **6000XP:** The LCD shows only the two legs (IR 193 and 194). | HMI trace |
+| IR 13 | GenVoltMirror | 12000XP, 6000XP | Generator voltage (copy) | The same word as GenVolt (IR 121), so publish only one of them. | HMI trace |
+| IR 13 | NoDisChgReason | XR 60 | No-discharge / no-charge reason | Two debug codes for why the battery may not discharge or charge. **XR 60:** Low byte: why discharging isn't allowed. High byte: why charging isn't. The codes are listed under XR 60 in the IR 12-14 file. | HMI trace |
+| IR 13 b0-7 | NoDisChgReason | 18kPV | No-discharge / no-charge reason | Two debug codes for why the battery may not discharge or charge. **18kPV:** Both reasons are here, as the two decimal digits that the LCD shows. No screen shows the high byte, so it has no name. The codes aren't decoded. | HMI trace |
+| IR 14 | StatusFlags | 12000XP | Status flags | A status word. Bit 10 is generator charging active; bit 11 is a confirmation flag that the generator-charge logic tests. The other bits aren't traced. | firmware trace |
+| IR 14 | GridOnOffCount | 18kPV, XR 60 | Grid on/off count | How often the unit has switched between grid-tied and off-grid, counting both ways. Wraps at 65535. | HMI trace |
+| IR 14 | VacT | 6000XP (unconfirmed) | T-phase mains voltage | The Modbus PDF's name. No model is known to serve it. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 `models` says where a row applies; a register with two meanings has two rows ([rules](provenance.md#registers-whose-meaning-differs)).
 
@@ -36,6 +38,7 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 12 | VacR | V | 0.1 | 1 | yes | very high | yes (area 6, grid V (grid branch)) |
@@ -71,10 +74,11 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 12 15` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 12 | VacR | V | 0.1 | 1 | yes | very high | yes (grid V, VP `5034`) |
-| IR 13 | NoDisChgReason | — | 1 | 0 | no | high | no |
+| IR 13 b0-7 | NoDisChgReason | — | 1 | 0 | no | high | no |
 | IR 14 | GridOnOffCount | — | 1 | 0 | yes | high | no |
 
 ### Where the data comes from (18kPV)
@@ -106,6 +110,7 @@
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 12 | VacR | V | 0.1 | 1 | yes (per-leg rule: IR 193 + IR 194 (`Grid1`/`Grid2 Voltage`, LCD area 8, 6000XP manual p.38) equal IR 12 within 0.42% on the real-unit captures (`tools/parity6k.py legs`)) | very high | no |
@@ -140,6 +145,7 @@ same place in the tag, and both getters apply the same transform (`tools/tag49_m
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 12 | VacR | V | 0.1 | 1 | no | medium | no |

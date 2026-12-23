@@ -4,10 +4,11 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 10 | Pcharge | Battery charge power | Battery charging power, 1 W per count, 0 dp, unsigned (0 while discharging). The inverter holds it at 0.1 W and the register is that ÷ 10, truncated. Which current it is computed from on the 12000XP (BMS or the inverter's sample) isn't traced; on the 18kPV it is published only in modes that charge (see IR 0). | HMI trace |
-| IR 11 | Pdischarge | Battery discharge power | Battery discharging power, 1 W per count, 0 dp, unsigned (0 while charging); same handling as IR 10. On the 18kPV it is published only in battery-discharge modes. | HMI trace |
+| IR 10 | Pcharge | Battery charge power | Power into the battery. 0 while discharging. **12000XP:** Whether it uses the BMS's current or the inverter's isn't traced. **18kPV:** Non-zero only in states that charge. | HMI trace |
+| IR 11 | Pdischarge | Battery discharge power | Power out of the battery. 0 while charging. **18kPV:** Non-zero only in states that discharge. | HMI trace |
 
 ## Behavior
 
@@ -22,6 +23,7 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 10 | Pcharge | W | 1 | 0 | yes | very high | yes (area 4, battery W while charging) |
@@ -54,6 +56,7 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 10 12` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 10 | Pcharge | W | 1 | 0 | yes | very high | yes (battery W, VP `5018`) |
@@ -82,6 +85,7 @@ shows it as `19W`, whole watts.
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 10 | Pcharge | W | 1 | 0 | yes | very high | yes (area 3 (battery), page 3; LCD traced) |
@@ -113,6 +117,7 @@ Each register lights its own flow icon (charge or discharge). The LCD shows kW w
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 10 | Pcharge | W | 1 | 0 | no | medium | no |

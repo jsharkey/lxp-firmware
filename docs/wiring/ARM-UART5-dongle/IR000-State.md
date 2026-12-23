@@ -4,9 +4,10 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 0 | State | Operating state (working mode) | The inverter's operating state as a one-byte code (high byte 0), per the Modbus PDF's Table 9; the running codes are built from mode bits (PV on-grid, PV charge, battery on-grid, AC charge, battery off-grid, PV off-grid). 12000XP: the DSP's mode byte relayed by the safety CPU, passed through except that the ARM forces `0x02` during an update and merges a PV-charge flag; it adds `0x11` Bypass and `0x19` PV Charge + Bypass, and a fault does not change it. 18kPV: the DSP's own state, `0x01` on a fault; the ARM also sets `0x01` on DSP link loss and `0x02` during an update. It adds `0x60`, off-grid with AC-coupled charging, which no document names. The 18kPV LCD shows the number only; the 6000XP shows it in hex. | HMI trace |
+| IR 0 | State | Operating state | The operating mode as one code, in the low byte. The running codes are built from mode bits. Publish the code and a text for it; don't decode the bits. `0x00` = standby; `0x01` = fault; `0x02` = firmware update; `0x04` = PV on-grid; `0x08` = PV charge; `0x0C` = PV charge and on-grid; `0x10` = battery on-grid; `0x14` = PV and battery on-grid; `0x20` = AC charge; `0x28` = PV and AC charge; `0x40` = battery off-grid; `0x80` = PV off-grid; `0x88` = PV charge and off-grid; `0xC0` = PV and battery off-grid. **12000XP:** Also `0x11` = bypass; `0x19` = PV charge and bypass. The DSP's mode, relayed by the safety CPU. A fault doesn't change it; read FaultCode instead. **18kPV:** Also `0x60` = off-grid with AC-coupled charging. The DSP's own state: fault when FaultCode isn't 0 or the DSP link is lost. No document names 0x60; its name is ours. The LCD shows the number only. **6000XP:** Also `0x11` = bypass; `0x19` = PV charge and bypass. The LCD shows the code in hex. | HMI trace |
 
 ## Behavior
 
@@ -70,9 +71,10 @@ fields.
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 0 | State | — (enum) | 1 | 0 | yes | very high | yes (area 3: state text, shown when no fault or warning is active) |
+| IR 0 | State | enum | 1 | 0 | yes | very high | yes (area 3: state text, shown when no fault or warning is active) |
 
 ### Where the data comes from
 
@@ -136,9 +138,10 @@ The HMI texts were read off the screen through the shared status-text lookup: ev
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 0 1` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 0 | State | — (enum) | 1 | 0 | yes | high | yes (user override: downstream shows it as the status LED colour; evidence alone: no, the state number is on Data › Other only) |
+| IR 0 | State | enum | 1 | 0 | yes | high | yes (user override: downstream shows it as the status LED colour; evidence alone: no, the state number is on Data › Other only) |
 
 | reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
 |---|---|---|---|
@@ -196,9 +199,10 @@ FaultCode/WarningCode). The 12000XP's Table 17.3 is not evidence for the 18kPV.
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 0 | State | — (enum) | 1 | 0 | yes | high | yes (area 1, `STA nn` by default; LCD traced) |
+| IR 0 | State | enum | 1 | 0 | yes | high | yes (area 1, `STA nn` by default; LCD traced) |
 
 ### Where each register lives (6000XP)
 
@@ -222,9 +226,10 @@ FaultCode/WarningCode). The 12000XP's Table 17.3 is not evidence for the 18kPV.
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 0 | State | — (enum) | 1 | 0 | no | medium | no |
+| IR 0 | State | enum | 1 | 0 | no | medium | no |
 
 ### Where each register lives (XR 60)
 

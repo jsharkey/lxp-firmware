@@ -12,6 +12,314 @@
 #     was:         the name in fields.md, where it differs
 #     aka:         lxp-esphome's ID, where it differs
 
+# --- live readings, IR 0-59
+State:
+  name: Operating state
+  description: The operating mode as one code, in the low byte. The running codes are built from mode bits. Publish the code
+    and a text for it; don't decode the bits.
+  values: {0x00: standby, 0x01: fault, 0x02: firmware update, 0x04: PV on-grid, 0x08: PV charge, 0x0C: PV charge and on-grid,
+    0x10: battery on-grid, 0x14: PV and battery on-grid, 0x20: AC charge, 0x28: PV and AC charge, 0x40: battery off-grid,
+    0x80: PV off-grid, 0x88: PV charge and off-grid, 0xC0: PV and battery off-grid}
+  topic: status
+  source: HMI trace
+Vpv1:
+  name: PV1 voltage
+  description: Voltage of PV input 1 (MPPT 1).
+  topic: pv
+  source: HMI trace
+Vpv2:
+  name: PV2 voltage
+  description: Voltage of PV input 2 (MPPT 2).
+  topic: pv
+  source: HMI trace
+Vbat:
+  name: Battery voltage
+  description: "Battery voltage. Where it comes from can depend on the battery type: the BMS on lithium, the inverter's own
+    sample on lead-acid."
+  topic: battery
+  source: HMI trace
+SOC:
+  name: Battery state of charge
+  description: Battery state of charge, 0-100. The BMS's value on a lithium battery that talks to the inverter.
+  topic: battery
+  source: HMI trace
+SOH:
+  name: Battery state of health
+  description: Battery state of health, from the BMS.
+  topic: battery
+  source: HMI trace
+InternalFault:
+  name: Internal diagnostic word
+  description: A raw internal diagnostic word. No source defines its codes.
+  topic: debug
+  source: firmware trace
+Ppv1:
+  name: PV1 power
+  description: Power of PV input 1 (MPPT 1).
+  topic: pv
+  source: HMI trace
+Ppv2:
+  name: PV2 power
+  description: Power of PV input 2 (MPPT 2).
+  topic: pv
+  source: HMI trace
+Pcharge:
+  name: Battery charge power
+  description: Power into the battery. 0 while discharging.
+  topic: battery
+  source: HMI trace
+Pdischarge:
+  name: Battery discharge power
+  description: Power out of the battery. 0 while charging.
+  topic: battery
+  source: HMI trace
+VacR:
+  name: Grid voltage
+  description: Grid voltage. L1-L2 on a split-phase unit.
+  topic: grid
+  source: HMI trace
+GenVoltMirror:
+  name: Generator voltage (copy)
+  description: The same word as GenVolt (IR 121), so publish only one of them.
+  topic: generator
+  source: HMI trace
+StatusFlags:
+  name: Status flags
+  description: A status word. Bit 10 is generator charging active; bit 11 is a confirmation flag that the generator-charge
+    logic tests. The other bits aren't traced.
+  topic: debug
+  source: firmware trace
+Fac:
+  name: Grid frequency
+  description: Grid frequency.
+  topic: grid
+  source: HMI trace
+Pinv:
+  name: Inverter output power
+  description: Power from DC to AC that the inverter puts out on its AC side.
+  topic: inverter
+  source: HMI trace
+Prec:
+  name: AC-charging power
+  description: Power that the inverter draws from its AC side to charge the battery.
+  topic: inverter
+  source: HMI trace
+IinvRMS:
+  name: Inverter output current
+  description: Inverter output current, RMS. Which point of the circuit it measures isn't traced.
+  topic: inverter
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+PF:
+  name: Power factor
+  description: "Power factor, encoded in two ranges by the Modbus PDF: 0-1000 is x / 1000, and 1000-2000 is (1000 - x) /
+    1000, taken as the other sign. No screen shows it, and the encoding is untested."
+  topic: inverter
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+VepsR:
+  name: EPS output voltage
+  description: Measured output voltage of the backup (EPS, UPS) port, L1-L2. Not a setting.
+  topic: eps
+  source: HMI trace
+RunTrace_NextStatus:
+  name: Run trace and next status
+  description: Two debug codes. No source lists the values.
+  parts:
+    NextStatus: {bits: 0-7, name: Next status}
+    RunTrace: {bits: 8-15, name: Run trace}
+  topic: debug
+  source: HMI trace
+ExitReason2:
+  name: Exit reason 2
+  description: A raw debug code. No source lists the values.
+  topic: debug
+  source: HMI trace
+Feps:
+  name: EPS output frequency
+  description: Frequency of the backup (EPS) output.
+  topic: eps
+  source: HMI trace
+Peps:
+  name: EPS active power
+  description: Active power of the backup (EPS) output. One of the two terms of the total load (IR 170).
+  topic: eps
+  source: HMI trace
+Seps:
+  name: EPS apparent power
+  description: Apparent power of the backup (EPS) output.
+  topic: eps
+  source: HMI trace
+Ptogrid:
+  name: Export power
+  description: Power sent to the grid. 0 while importing.
+  topic: grid
+  source: HMI trace
+Ptouser:
+  name: Import power
+  description: Power drawn from the grid. 0 while exporting.
+  topic: grid
+  source: HMI trace
+Epv1_day:
+  name: PV1 energy today
+  description: Energy from PV input 1 today.
+  topic: energy
+  source: HMI trace
+Epv2_day:
+  name: PV2 energy today
+  description: Energy from PV input 2 today.
+  topic: energy
+  source: HMI trace
+Einv_day:
+  name: Inverter output energy today
+  description: Energy the inverter put out on its AC side today. Pinv added up, in some operating states only.
+  topic: energy
+  source: HMI trace
+Erec_day:
+  name: AC-charging energy today
+  description: Energy drawn from the AC side to charge the battery today. Prec added up, in some operating states only.
+  topic: energy
+  source: HMI trace
+Echg_day:
+  name: Battery charge energy today
+  description: Energy into the battery today. Pcharge added up, in some operating states only.
+  topic: energy
+  source: HMI trace
+Edischg_day:
+  name: Battery discharge energy today
+  description: Energy out of the battery today. Pdischarge added up, in some operating states only.
+  topic: energy
+  source: HMI trace
+Eeps_day:
+  name: EPS output energy today
+  description: Energy from the backup (EPS) output today. Peps added up, in some operating states only.
+  topic: energy
+  source: HMI trace
+Etogrid_day:
+  name: Export energy today
+  description: Energy sent to the grid today. Ptogrid added up, in some operating states only.
+  topic: energy
+  source: HMI trace
+Etouser_day:
+  name: Import energy today
+  description: Energy drawn from the grid today. Ptouser added up, in some operating states only.
+  topic: energy
+  source: HMI trace
+Vbus1:
+  name: DC bus 1 voltage
+  description: Voltage of internal DC bus 1. A diagnostic reading; no source says which physical bus it is.
+  topic: debug
+  source: HMI trace
+Vbus2:
+  name: DC bus 2 voltage
+  description: Voltage of internal DC bus 2. A diagnostic reading. The half-bus voltage is IR 120.
+  topic: debug
+  source: HMI trace
+Epv1_all:
+  name: PV1 energy lifetime
+  description: Energy from PV input 1 over the unit's life.
+  words: 2
+  topic: energy
+  source: HMI trace
+Epv2_all:
+  name: PV2 energy lifetime
+  description: Energy from PV input 2 over the unit's life.
+  words: 2
+  topic: energy
+  source: HMI trace
+Einv_all:
+  name: Inverter output energy lifetime
+  description: Energy the inverter put out on its AC side over the unit's life. Counted in the same states as Einv_day.
+  words: 2
+  topic: energy
+  source: HMI trace
+Erec_all:
+  name: AC-charging energy lifetime
+  description: Energy drawn from the AC side to charge the battery over the unit's life. Counted in the same states as
+    Erec_day.
+  words: 2
+  topic: energy
+  source: HMI trace
+Echg_all:
+  name: Battery charge energy lifetime
+  description: Energy into the battery over the unit's life. Counted in the same states as Echg_day.
+  words: 2
+  topic: energy
+  source: HMI trace
+Edischg_all:
+  name: Battery discharge energy lifetime
+  description: Energy out of the battery over the unit's life. Counted in the same states as Edischg_day.
+  words: 2
+  topic: energy
+  source: HMI trace
+Eeps_all:
+  name: EPS output energy lifetime
+  description: Energy from the backup (EPS) output over the unit's life. Counted in the same states as Eeps_day.
+  words: 2
+  topic: energy
+  source: HMI trace
+Etogrid_all:
+  name: Export energy lifetime
+  description: Energy sent to the grid over the unit's life. Counted in the same states as Etogrid_day.
+  words: 2
+  topic: energy
+  source: HMI trace
+Etouser_all:
+  name: Import energy lifetime
+  description: Energy drawn from the grid over the unit's life. Counted in the same states as Etouser_day.
+  words: 2
+  topic: energy
+  source: HMI trace
+Vpv3:
+  name: PV3 voltage
+  description: Voltage of PV input 3 (MPPT 3).
+  topic: pv
+  source: HMI trace
+Ppv3:
+  name: PV3 power
+  description: Power of PV input 3 (MPPT 3).
+  topic: pv
+  source: HMI trace
+NoDisChgReason:
+  name: No-discharge / no-charge reason
+  description: Two debug codes for why the battery may not discharge or charge.
+  topic: debug
+  source: HMI trace
+GridOnOffCount:
+  name: Grid on/off count
+  description: How often the unit has switched between grid-tied and off-grid, counting both ways. Wraps at 65535.
+  topic: debug
+  source: HMI trace
+ExitReason1:
+  name: Exit reason 1
+  description: A raw debug code. No source lists the values.
+  topic: debug
+  source: HMI trace
+Epv3_day:
+  name: PV3 energy today
+  description: Energy from PV input 3 today.
+  topic: energy
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+Epv3_all:
+  name: PV3 energy lifetime
+  description: Energy from PV input 3 over the unit's life.
+  words: 2
+  topic: energy
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+VacT:
+  name: T-phase mains voltage
+  description: The Modbus PDF's name. No model is known to serve it.
+  topic: grid
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+VepsT:
+  name: EPS voltage T
+  description: The Modbus PDF's name. No model is known to serve it.
+  topic: eps
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+VepsS:
+  name: EPS voltage S
+  description: The Modbus PDF's name. No model is known to serve it.
+  topic: eps
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+
 # --- generator
 GenVolt:
   name: Generator voltage
