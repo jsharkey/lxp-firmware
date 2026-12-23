@@ -87,7 +87,7 @@ Where a row lists four registers or four bits, they are smart ports 1, 2, 3, 4 i
 
 ## GridBOSS
 
-> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/58](../../58-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/60](../../60-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
@@ -288,5 +288,5 @@ Ports 2-4 use bits 2-4 and 6-8. Bit 0 enables the busbar protection. HR 2102 bit
 
 ## History
 
-- [docs/58](../../58-gridboss-iaab.md) first listed the block with untraced names, read `PS` as peak shaving, and gave HR 321 an upper limit
+- [docs/60](../../60-gridboss-iaab.md) first listed the block with untraced names, read `PS` as peak shaving, and gave HR 321 an upper limit
   of 999. The limit is 5000.

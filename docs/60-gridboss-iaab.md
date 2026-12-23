@@ -1,6 +1,6 @@
-# 58 — GridBOSS (IAAB): a first look at its Modbus registers against the 18kPV
+# 60 — GridBOSS (IAAB): a first look at its Modbus registers against the 18kPV
 
-**Question.** Is the EG4 GridBOSS worth adding as a fourth device, and how close are its registers to the ones
+**Question.** Is the EG4 GridBOSS worth adding as another device, and how close are its registers to the ones
 documented under [`wiring/ARM-UART5-dongle/`](wiring/ARM-UART5-dongle/registers.md)?
 
 **Short answer.**

@@ -56,7 +56,7 @@ easiest to mix up: on an inverter they are export and import, here they are the 
 
 ## GridBOSS
 
-> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/58](../../58-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/60](../../60-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
@@ -155,4 +155,4 @@ One relay output at a time showed which pin gates what. All are on GPIOE: grid 1
 
 ## History
 
-- [docs/58](../../58-gridboss-iaab.md) first gave these the community map's names, untraced.
+- [docs/60](../../60-gridboss-iaab.md) first gave these the community map's names, untraced.

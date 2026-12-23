@@ -85,7 +85,7 @@ GB_SECTIONS = ["Fields", "Behavior", GB, "Evidence", "Test coverage", "History"]
 GB_COLS = MODEL_COLS["HR"]  # no home column: it has no screen
 GB_HEADER = ["reg", "field", "name", "unit", "scale", "decimals", "traced", "confidence",
              "range (default)", "metadata source", "file"]
-# registers IAAB-16xx_20250925_APP_preENC fills in (docs/58-gridboss-iaab.md, sections 4 and 5)
+# registers IAAB-16xx_20250925_APP_preENC fills in (docs/60-gridboss-iaab.md, sections 4 and 5)
 GB_SERVED = {
     "HR": "0-8, 10, 12-136, 144, 158-160, 169-170, 176-177, 179-198, 201-322, 2000-2107, 4097-4137, 4500",
     "IR": "0-42, 44, 46, 48, 50, 52, 54, 56, 58, 60, 62, 64, 66, 68-69, 72-73, 76-77, 80-81, 84-85, "
@@ -441,7 +441,7 @@ def render_gridboss(rows, uncovered):
         "",
         "⚠️ **Separate from [`fields.md`](fields.md) on purpose.** Many numbers mean something else on a",
         "GridBOSS, so never apply an inverter's field to it, or the reverse. Firmware:",
-        "`IAAB-16xx_20250925_APP_preENC` ([`docs/58`](../../58-gridboss-iaab.md)). Ratings follow",
+        "`IAAB-16xx_20250925_APP_preENC` ([`docs/60`](../../60-gridboss-iaab.md)). Ratings follow",
         "[`provenance.md`](provenance.md); `n/a (inherited)` means the register is served but does",
         "nothing on this device.",
         "",
