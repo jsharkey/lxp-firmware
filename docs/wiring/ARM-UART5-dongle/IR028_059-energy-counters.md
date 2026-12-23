@@ -9,7 +9,7 @@
 |---|---|---|---|---|
 | IR 28 | Epv1_day | PV1 energy today | Energy from PV input 1 today. | HMI trace |
 | IR 29 | Epv2_day | PV2 energy today | Energy from PV input 2 today. | HMI trace |
-| IR 30 | Epv3_day | PV3 energy today | Energy from PV input 3 today. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 30 | Epv3_day | PV3 energy today | Energy from PV input 3 today. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 31 | Einv_day | Inverter output energy today | Energy the inverter put out on its AC side today. Pinv added up, in some operating states only. **12000XP:** Counted in states 0x04 and 0x10. **18kPV:** Counted in states 0x04, 0x0C, 0x10 and 0x14. | HMI trace |
 | IR 32 | Erec_day | AC-charging energy today | Energy drawn from the AC side to charge the battery today. Prec added up, in some operating states only. **12000XP:** Counted in state 0x10 only, not in 0x20 (AC charge). **18kPV:** Counted in states 0x20 and 0x28. | HMI trace |
 | IR 33 | Echg_day | Battery charge energy today | Energy into the battery today. Pcharge added up, in some operating states only. **12000XP:** Counted in states 0x08, 0x10, 0x19 and 0x40. **18kPV:** Counted in the charging states. | HMI trace |
@@ -19,7 +19,7 @@
 | IR 37 | Etouser_day | Import energy today | Energy drawn from the grid today. Ptouser added up, in some operating states only. **12000XP:** Counted in states 0x04, 0x10, 0x11 and 0x19. **18kPV:** Counted in any state while the power is over 100 W. | HMI trace |
 | IR 40/41 | Epv1_all | PV1 energy lifetime | Energy from PV input 1 over the unit's life. | HMI trace |
 | IR 42/43 | Epv2_all | PV2 energy lifetime | Energy from PV input 2 over the unit's life. | HMI trace |
-| IR 44/45 | Epv3_all | PV3 energy lifetime | Energy from PV input 3 over the unit's life. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 44/45 | Epv3_all | PV3 energy lifetime | Energy from PV input 3 over the unit's life. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 46/47 | Einv_all | Inverter output energy lifetime | Energy the inverter put out on its AC side over the unit's life. Counted in the same states as Einv_day. | HMI trace |
 | IR 48/49 | Erec_all | AC-charging energy lifetime | Energy drawn from the AC side to charge the battery over the unit's life. Counted in the same states as Erec_day. | HMI trace |
 | IR 50/51 | Echg_all | Battery charge energy lifetime | Energy into the battery over the unit's life. Counted in the same states as Echg_day. | HMI trace |

@@ -741,6 +741,340 @@ HardwareStraps:
   topic: debug
   source: firmware trace
 
+# --- beyond the Modbus PDF: IR 153 up, history and battery packs
+Paccouple:
+  name: AC-couple power
+  description: Power coming in from an AC-coupled PV inverter. Never negative. The name is ours.
+  topic: ac-couple
+  source: firmware trace + HMI render (untraced)
+Pload:
+  name: Load power
+  description: Total load power. Never negative.
+  topic: load
+  source: firmware trace + HMI label (untraced)
+Eload_day:
+  name: Load energy today
+  description: Energy used by the load today. The inverter's own sum of Pload. The name is ours.
+  topic: energy
+  source: HMI trace
+Eload_all:
+  name: Load energy lifetime
+  description: Energy used by the load over the unit's life. The inverter's own sum of Pload. The name is ours.
+  words: 2
+  topic: energy
+  source: HMI trace
+StatusBits174:
+  name: Internal status bits
+  description: Internal status bits of unknown meaning. The name is ours.
+  topic: debug
+  source: firmware trace
+DspSettingsFail:
+  name: DSP settings failures
+  description: How often the ARM gave up after sending its settings to the DSP 8 times without a match. Known from the code
+    only. The name is ours.
+  topic: debug
+  source: firmware trace
+EpsRetryCountdown:
+  name: EPS overload retry countdown
+  description: Seconds until the inverter tries again after an overload of the backup (EPS) output. The name is ours.
+  topic: eps
+  source: firmware trace + LCD
+GenVoltL1N:
+  name: Generator L1 voltage
+  description: Generator voltage, L1 to neutral. Reads 0 under 10.0 V.
+  topic: generator
+  source: HMI trace
+GenVoltL2N:
+  name: Generator L2 voltage
+  description: Generator voltage, L2 to neutral. Reads 0 under 10.0 V.
+  topic: generator
+  source: HMI trace
+PowerSlot:
+  name: Internal power
+  description: Eight internal powers. Which ones isn't traced. The name is ours.
+  topic: debug
+  source: firmware trace
+Word210:
+  name: Unknown word 210
+  description: An internal word, changed on the way out in a way that isn't decoded. The name is ours.
+  topic: debug
+  source: firmware trace
+Peps_port:
+  name: EPS port power
+  description: Power out of the backup (EPS) port, on-grid and off-grid.
+  topic: eps
+  source: firmware trace + HMI label (untraced)
+Pgrid_side:
+  name: Grid-side load power
+  description: "Load on the grid side: the on-grid load without the smart load (Psmart) and the EPS port (Peps_port). Never
+    negative."
+  topic: load
+  source: firmware trace + HMI label (untraced)
+Word213:
+  name: Unknown word 213
+  description: An internal word of unknown meaning. The name is ours.
+  topic: debug
+  source: firmware trace
+Psmart:
+  name: Smart load power
+  description: Power out of the port that feeds the smart load.
+  topic: smart-load
+  source: HMI trace
+Eaccouple_day:
+  name: AC-couple energy today
+  description: Energy from the AC-coupled PV inverter today. The inverter's own sum of Paccouple. The name is ours.
+  topic: energy
+  source: firmware trace (placement only)
+Eaccouple_all:
+  name: AC-couple energy lifetime
+  description: Energy from the AC-coupled PV inverter over the unit's life. The inverter's own sum of Paccouple. The name is
+    ours.
+  words: 2
+  topic: energy
+  source: firmware trace (placement only)
+FaultHistTime1:
+  name: "Fault history: year and month"
+  description: "When the fault started: year and month, packed as in HR 12. Entry 0 is the newest."
+  was: FaultHist time word 1
+  parts:
+    FaultHistYear: {bits: 0-7, name: Year minus 2000}
+    FaultHistMonth: {bits: 8-15, name: Month}
+  topic: history
+  source: firmware trace
+FaultHistTime2:
+  name: "Fault history: day and hour"
+  description: "When the fault started: day and hour, packed as in HR 13. Entry 0 is the newest."
+  was: FaultHist time word 2
+  parts:
+    FaultHistDay: {bits: 0-7, name: Day}
+    FaultHistHour: {bits: 8-15, name: Hour}
+  topic: history
+  source: firmware trace
+FaultHistTime3:
+  name: "Fault history: minute and second"
+  description: "When the fault started: minute and second, packed as in HR 14. Entry 0 is the newest."
+  was: FaultHist time word 3
+  parts:
+    FaultHistMinute: {bits: 0-7, name: Minute}
+    FaultHistSecond: {bits: 8-15, name: Second}
+  topic: history
+  source: firmware trace
+FaultHistCode:
+  name: "Fault history: code"
+  description: "Which fault started: its bit number in FaultCode (IR 60/61). An empty entry is all zeros, and 0 is also a
+    valid code, so test the time words."
+  was: FaultHist code
+  topic: history
+  source: firmware trace
+FaultHistSpare:
+  name: "Fault history: spare"
+  description: Always 0.
+  was: FaultHist spare
+  topic: history
+  source: firmware trace
+WarnHistTime1:
+  name: "Warning history: year and month"
+  description: "When the warning started: year and month, packed as in HR 12. Entry 0 is the newest."
+  was: WarnHist time word 1
+  parts:
+    WarnHistYear: {bits: 0-7, name: Year minus 2000}
+    WarnHistMonth: {bits: 8-15, name: Month}
+  topic: history
+  source: firmware trace
+WarnHistTime2:
+  name: "Warning history: day and hour"
+  description: "When the warning started: day and hour, packed as in HR 13. Entry 0 is the newest."
+  was: WarnHist time word 2
+  parts:
+    WarnHistDay: {bits: 0-7, name: Day}
+    WarnHistHour: {bits: 8-15, name: Hour}
+  topic: history
+  source: firmware trace
+WarnHistTime3:
+  name: "Warning history: minute and second"
+  description: "When the warning started: minute and second, packed as in HR 14. Entry 0 is the newest."
+  was: WarnHist time word 3
+  parts:
+    WarnHistMinute: {bits: 0-7, name: Minute}
+    WarnHistSecond: {bits: 8-15, name: Second}
+  topic: history
+  source: firmware trace
+WarnHistCode:
+  name: "Warning history: code"
+  description: "Which warning started: its bit number in WarningCode (IR 62/63). An empty entry is all zeros, and 0 is also
+    a valid code, so test the time words."
+  was: WarnHist code
+  topic: history
+  source: firmware trace
+WarnHistSpare:
+  name: "Warning history: spare"
+  description: Always 0.
+  was: WarnHist spare
+  topic: history
+  source: firmware trace
+UnknownTable:
+  name: Unknown table
+  description: 300 words that are cleared at boot. Nothing was found that writes them. The name is ours.
+  topic: debug
+  source: firmware trace
+VbusN:
+  name: Negative half-bus voltage
+  description: Voltage of the negative half of the DC bus.
+  topic: debug
+  source: HMI trace
+MeterRaw:
+  name: Meter raw values
+  description: Raw values from the meter on UART4, the low word of each. Which quantity each one holds isn't traced. The
+    name is ours.
+  topic: debug
+  source: firmware trace
+EngineeringWord:
+  name: Internal engineering word
+  description: "An internal word, for diagnosis only. The register file lists where each comes from. Two are understood: IR 583 is the
+    signed Smart Load port power in W, and bit 2 of IR 597 says that the port has engaged. The name is ours."
+  topic: debug
+  source: firmware trace
+PackProtection:
+  name: "Pack: active protections"
+  description: The battery pack's active protections, with the bits of its CAN frame 0x359.
+  was: PP_S0_W0
+  topic: pack
+  source: firmware trace + battery firmware
+PackAlarm:
+  name: "Pack: active alarms"
+  description: The battery pack's active alarms, with the bits of its CAN frame 0x359.
+  was: PP_S0_W1
+  topic: pack
+  source: firmware trace + battery firmware
+PackStatus:
+  name: "Pack: count and permits"
+  description: How many packs the stack has, and whether this pack may be charged and discharged.
+  was: PP_S0_W2
+  parts:
+    PackCount: {bits: 0-7, name: Number of packs}
+    PackDischargeAllowed: {bits: 14, name: Discharging allowed}
+    PackChargeAllowed: {bits: 15, name: Charging allowed}
+  topic: pack
+  source: firmware trace + battery firmware
+PackCapacity:
+  name: "Pack: capacity"
+  description: The battery pack's capacity.
+  was: PP_S0_W3
+  topic: pack
+  source: firmware trace + battery firmware
+PackChargeVolt:
+  name: "Pack: charge voltage"
+  description: The voltage the battery pack asks to be charged to. Fixed per cell count.
+  was: PP_S1_W0
+  topic: pack
+  source: firmware trace
+PackMaxChgCurr:
+  name: "Pack: charge-current limit"
+  description: The battery pack's charge-current limit.
+  was: PP_S1_W1
+  topic: pack
+  source: firmware trace + battery firmware
+PackMaxDischgCurr:
+  name: "Pack: discharge-current limit"
+  description: The battery pack's discharge-current limit.
+  was: PP_S1_W2
+  topic: pack
+  source: firmware trace + battery firmware
+PackDischgCutVolt:
+  name: "Pack: discharge cut-off voltage"
+  description: The battery pack's discharge cut-off voltage. Fixed per cell count.
+  was: PP_S1_W3
+  topic: pack
+  source: firmware trace + battery firmware
+PackVolt:
+  name: "Pack: voltage"
+  description: The battery pack's own voltage, finer than Vbat (IR 4). 0 means the slot is empty.
+  was: PP_S2_W0
+  topic: pack
+  source: firmware trace
+PackCurrent:
+  name: "Pack: current"
+  description: The battery pack's current. Positive is charging.
+  was: PP_S2_W1
+  signed: true
+  topic: pack
+  source: firmware trace + battery firmware
+PackSOC_SOH:
+  name: "Pack: state of charge and health"
+  description: The battery pack's state of charge and state of health.
+  was: PP_S2_W2
+  parts:
+    PackSOC: {bits: 0-7, name: State of charge}
+    PackSOH: {bits: 8-15, name: State of health}
+  topic: pack
+  source: firmware trace
+PackCycles:
+  name: "Pack: cycle count"
+  description: The battery pack's cycle count.
+  was: PP_S2_W3
+  topic: pack
+  source: firmware trace + battery firmware
+PackMaxCellTemp:
+  name: "Pack: highest cell temperature"
+  description: The battery pack's highest cell temperature, in steps of 1 °C. How it shows a negative value isn't tested.
+  was: PP_S3_W0
+  topic: pack
+  source: firmware trace
+PackMinCellTemp:
+  name: "Pack: lowest cell temperature"
+  description: The battery pack's lowest cell temperature, in steps of 1 °C. How it shows a negative value isn't tested.
+  was: PP_S3_W1
+  topic: pack
+  source: firmware trace
+PackMaxCellVolt:
+  name: "Pack: highest cell voltage"
+  description: The battery pack's highest cell voltage.
+  was: PP_S3_W2
+  topic: pack
+  source: firmware trace
+PackMinCellVolt:
+  name: "Pack: lowest cell voltage"
+  description: The battery pack's lowest cell voltage.
+  was: PP_S3_W3
+  topic: pack
+  source: firmware trace
+PackCellTempSensors:
+  name: "Pack: hottest and coldest sensor"
+  description: Which temperature sensors read highest and lowest, counted from 1.
+  was: PP_S4_W0
+  parts:
+    PackMaxTempSensor: {bits: 0-7, name: Hottest sensor}
+    PackMinTempSensor: {bits: 8-15, name: Coldest sensor}
+  topic: pack
+  source: firmware trace + battery firmware
+PackCellNumbers:
+  name: "Pack: highest and lowest cell"
+  description: Which cells have the highest and lowest voltage, counted from 1.
+  was: PP_S4_W1
+  parts:
+    PackMaxCell: {bits: 0-7, name: Highest cell}
+    PackMinCell: {bits: 8-15, name: Lowest cell}
+  topic: pack
+  source: firmware trace + battery firmware
+PackFirmware:
+  name: "Pack: firmware version"
+  description: "The battery's firmware version: 0x0203 is Z02T03."
+  was: PP_S4_W2
+  parts:
+    PackFirmwareT: {bits: 0-7, name: Number after T}
+    PackFirmwareZ: {bits: 8-15, name: Number after Z}
+  topic: pack
+  source: firmware trace + battery firmware
+PackName:
+  name: "Pack: name"
+  description: "The battery pack's name in ASCII, two characters per register, the first in the low byte. Some batteries
+    send their serial number, so treat it as private. The high byte of the last register isn't text: it is the pack number,
+    from 0."
+  words: 8
+  was: PP_S5/S6
+  topic: pack
+  source: firmware trace
+
 # --- generator
 GenVolt:
   name: Generator voltage

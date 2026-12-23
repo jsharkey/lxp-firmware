@@ -154,7 +154,33 @@ IR:
   150: {field: AFCI_MaxArcCH2, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
   151: {field: AFCI_MaxArcCH3, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
   152: {field: AFCI_MaxArcCH4, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
-not_served: {IR: "85-95, 109-112, 193-194"}
+  153: {field: Paccouple, unit: W, scale: 1, decimals: 0, rating: medium, override: high, home: "AC-couple block W, VP `5056`, beside icon VP `505A`; drawn only while AC couple is enabled", provisional: true, note: "The GEN port's power, unfiltered, while the AC couple setting is on. Under 135 W it reads 0. The rating waits for a test on a real unit."}
+  170: {field: Pload, unit: W, scale: 1, decimals: 0, rating: low, override: high, note: "Worked out for one of three cases: grid, AC couple or generator. Differs from the load power that the LCD shows."}
+  171: {field: Eload_day, unit: kWh, scale: 0.1, decimals: 1, rating: high, traced: true, home: "`Consumption` Today, VP `5051`", note: "Doesn't count while Pload is 100 W or less."}
+  172: {field: Eload_all, unit: kWh, scale: 0.1, decimals: 1, rating: high, traced: true, home: "`Consumption` Total, VP `5052`"}
+  174: {field: StatusBits174, rating: low, unconfirmed: true}
+  175: {field: EpsRetryCountdown, unit: s, scale: 1, decimals: 0, rating: medium, note: "The LCD shows it on the alarm page while W028 is active."}
+  5000+30k x4: {field: PackProtection, unit: bits, scale: 1, decimals: 0, rating: low}
+  5001+30k x4: {field: PackAlarm, unit: bits, scale: 1, decimals: 0, rating: low}
+  5002+30k x4: {field: PackStatus, unit: bits, scale: 1, decimals: 0, rating: medium}
+  5003+30k x4: {field: PackCapacity, unit: Ah, scale: 1, decimals: 0, rating: medium}
+  5004+30k x4: {field: PackChargeVolt, unit: V, scale: 0.1, decimals: 1, rating: medium}
+  5005+30k x4: {field: PackMaxChgCurr, unit: A, scale: 0.1, decimals: 1, rating: medium}
+  5006+30k x4: {field: PackMaxDischgCurr, unit: A, scale: 0.1, decimals: 1, rating: medium}
+  5007+30k x4: {field: PackDischgCutVolt, unit: V, scale: 0.1, decimals: 1, rating: medium}
+  5008+30k x4: {field: PackVolt, unit: V, scale: 0.01, decimals: 2, rating: medium}
+  5009+30k x4: {field: PackCurrent, unit: A, scale: 0.1, decimals: 1, rating: medium}
+  5010+30k x4: {field: PackSOC_SOH, unit: "%", scale: 1, decimals: 0, rating: medium}
+  5011+30k x4: {field: PackCycles, unit: count, scale: 1, decimals: 0, rating: medium}
+  5012+30k x4: {field: PackMaxCellTemp, unit: °C, scale: 0.1, decimals: 1, rating: medium}
+  5013+30k x4: {field: PackMinCellTemp, unit: °C, scale: 0.1, decimals: 1, rating: medium}
+  5014+30k x4: {field: PackMaxCellVolt, unit: V, scale: 0.001, decimals: 3, rating: medium}
+  5015+30k x4: {field: PackMinCellVolt, unit: V, scale: 0.001, decimals: 3, rating: medium}
+  5016+30k x4: {field: PackCellTempSensors, scale: 1, decimals: 0, rating: medium}
+  5017+30k x4: {field: PackCellNumbers, scale: 1, decimals: 0, rating: medium}
+  5018+30k x4: {field: PackFirmware, scale: 1, decimals: 0, rating: medium}
+  5019+30k x4: {field: PackName, unit: ASCII, rating: medium}
+not_served: {IR: "85-95, 109-112, 193-204, 210-213, 232-235, 400-519, 521-598, 600-899, 1000-1119"}
 HR:
   103: {field: MaxBackFlow, unit: kW, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 0-255, write: 0-255}, default: 120, needs: HR 21 bit 15, note: "Clearing HR 21 bit 15, or setting HR 110 bit 1, zeroes it."}
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}

@@ -9,19 +9,20 @@
 
 Entry `k` = 0 (newest) … 19 (oldest).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 400+6k | FaultHist time word 1 | fault event time, as HR 12 (year / month bytes) | When the fault started: year (low byte, minus 2000) and month (high byte), as HR 12. | firmware trace |
-| IR 401+6k | FaultHist time word 2 | fault event time, as HR 13 (day / hour bytes) | When the fault started: day (low byte) and hour (high byte), as HR 13. | firmware trace |
-| IR 402+6k | FaultHist time word 3 | fault event time, as HR 14 (minute / second bytes) | When the fault started: minute (low byte) and second (high byte), as HR 14. | firmware trace |
-| IR 403+6k | FaultHist code | fault bit number (bit of IR 60/61) | Which fault started: its bit number in IR 60/61. | firmware trace |
-| IR 404+6k, 405+6k | FaultHist spare | written 0 | Always written 0. | firmware trace |
-| IR 600-899 | (unidentified table) | 300 words, cleared at boot | 300 words cleared at boot. No writer found, so the meaning is not established. | firmware trace |
-| IR 1000+6k | WarnHist time word 1 | warning event time, as HR 12 | When the warning started: year and month, as IR 400+6k. | firmware trace |
-| IR 1001+6k | WarnHist time word 2 | warning event time, as HR 13 | When the warning started: day and hour, as IR 401+6k. | firmware trace |
-| IR 1002+6k | WarnHist time word 3 | warning event time, as HR 14 | When the warning started: minute and second, as IR 402+6k. | firmware trace |
-| IR 1003+6k | WarnHist code | warning bit number (bit of IR 62/63) | Which warning started: its bit number in IR 62/63. | firmware trace |
-| IR 1004+6k, 1005+6k | WarnHist spare | written 0 | Always written 0. | firmware trace |
+| IR 400+6k | FaultHist time word 1 | Fault history: year and month | When the fault started: year and month, packed as in HR 12. Entry 0 is the newest. Bits 0-7: Year minus 2000; Bits 8-15: Month. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 401+6k | FaultHist time word 2 | Fault history: day and hour | When the fault started: day and hour, packed as in HR 13. Entry 0 is the newest. Bits 0-7: Day; Bits 8-15: Hour. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 402+6k | FaultHist time word 3 | Fault history: minute and second | When the fault started: minute and second, packed as in HR 14. Entry 0 is the newest. Bits 0-7: Minute; Bits 8-15: Second. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 403+6k | FaultHist code | Fault history: code | Which fault started: its bit number in FaultCode (IR 60/61). An empty entry is all zeros, and 0 is also a valid code, so test the time words. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 404-405+6k | FaultHist spare | Fault history: spare | Always 0. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 600-899 | UnknownTable | Unknown table | 300 words that are cleared at boot. Nothing was found that writes them. The name is ours. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 1000+6k | WarnHist time word 1 | Warning history: year and month | When the warning started: year and month, packed as in HR 12. Entry 0 is the newest. Bits 0-7: Year minus 2000; Bits 8-15: Month. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 1001+6k | WarnHist time word 2 | Warning history: day and hour | When the warning started: day and hour, packed as in HR 13. Entry 0 is the newest. Bits 0-7: Day; Bits 8-15: Hour. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 1002+6k | WarnHist time word 3 | Warning history: minute and second | When the warning started: minute and second, packed as in HR 14. Entry 0 is the newest. Bits 0-7: Minute; Bits 8-15: Second. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 1003+6k | WarnHist code | Warning history: code | Which warning started: its bit number in WarningCode (IR 62/63). An empty entry is all zeros, and 0 is also a valid code, so test the time words. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 1004-1005+6k | WarnHist spare | Warning history: spare | Always 0. **18kPV/XR 60:** Not served. | firmware trace |
 
 ## Behavior
 
@@ -52,19 +53,20 @@ shows as its 2-digit code ([docs/12](../../12-6000xp.md)).
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 400+6k | FaultHist time word 1 | — | 1 | 0 | no | medium | no |
 | IR 401+6k | FaultHist time word 2 | — | 1 | 0 | no | medium | no |
 | IR 402+6k | FaultHist time word 3 | — | 1 | 0 | no | medium | no |
 | IR 403+6k | FaultHist code | — | 1 | 0 | no | medium | no |
-| IR 404+6k, 405+6k | FaultHist spare | — | 1 | 0 | no | medium | no |
-| IR 600-899 | (unidentified table) | — | — | — | no | low | no |
+| IR 404-405+6k | FaultHist spare | — | 1 | 0 | no | medium | no |
+| IR 600-899 | UnknownTable | — | — | — | no | low | no |
 | IR 1000+6k | WarnHist time word 1 | — | 1 | 0 | no | medium | no |
 | IR 1001+6k | WarnHist time word 2 | — | 1 | 0 | no | medium | no |
 | IR 1002+6k | WarnHist time word 3 | — | 1 | 0 | no | medium | no |
 | IR 1003+6k | WarnHist code | — | 1 | 0 | no | medium | no |
-| IR 1004+6k, 1005+6k | WarnHist spare | — | 1 | 0 | no | medium | no |
+| IR 1004-1005+6k | WarnHist spare | — | 1 | 0 | no | medium | no |
 
 The tables, writer and saver are described with the 6000XP's under [Evidence](#where-the-data-comes-from); the two images behave the
 same unless a difference is named there.
@@ -80,19 +82,20 @@ same unless a difference is named there.
 
 > Firmware: `FAAB-1Bxx_20240528_App`. Checks: `python3 tools/hist_inject.py 18kpv` (16 checks, all pass).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 400+6k | FaultHist time word 1 | — | — | — | no | n/a (not served) | no |
 | IR 401+6k | FaultHist time word 2 | — | — | — | no | n/a (not served) | no |
 | IR 402+6k | FaultHist time word 3 | — | — | — | no | n/a (not served) | no |
 | IR 403+6k | FaultHist code | — | — | — | no | n/a (not served) | no |
-| IR 404+6k, 405+6k | FaultHist spare | — | — | — | no | n/a (not served) | no |
-| IR 600-899 | (unidentified table) | — | — | — | no | n/a (not served) | no |
+| IR 404-405+6k | FaultHist spare | — | — | — | no | n/a (not served) | no |
+| IR 600-899 | UnknownTable | — | — | — | no | n/a (not served) | no |
 | IR 1000+6k | WarnHist time word 1 | — | — | — | no | n/a (not served) | no |
 | IR 1001+6k | WarnHist time word 2 | — | — | — | no | n/a (not served) | no |
 | IR 1002+6k | WarnHist time word 3 | — | — | — | no | n/a (not served) | no |
 | IR 1003+6k | WarnHist code | — | — | — | no | n/a (not served) | no |
-| IR 1004+6k, 1005+6k | WarnHist spare | — | — | — | no | n/a (not served) | no |
+| IR 1004-1005+6k | WarnHist spare | — | — | — | no | n/a (not served) | no |
 
 **None of these ranges is served.** The 18kPV's func-04 handler (`sub_0801c5a8`) has none of the
 ARM images' pre-dispatch ranges. It accepts a read only if it ends at or below IR 500, or lies within
@@ -109,19 +112,20 @@ The 18kPV keeps [its own history, for the LCD only](#the-18kpvs-own-history-lcd-
 
 > Firmware: `ccaa-xx12xx_comm_250806`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 400+6k | FaultHist time word 1 | — | 1 | 0 | no | medium | no |
 | IR 401+6k | FaultHist time word 2 | — | 1 | 0 | no | medium | no |
 | IR 402+6k | FaultHist time word 3 | — | 1 | 0 | no | medium | no |
 | IR 403+6k | FaultHist code | — | 1 | 0 | no | medium | no |
-| IR 404+6k, 405+6k | FaultHist spare | — | 1 | 0 | no | medium | no |
-| IR 600-899 | (unidentified table) | — | — | — | no | low | no |
+| IR 404-405+6k | FaultHist spare | — | 1 | 0 | no | medium | no |
+| IR 600-899 | UnknownTable | — | — | — | no | low | no |
 | IR 1000+6k | WarnHist time word 1 | — | 1 | 0 | no | medium | no |
 | IR 1001+6k | WarnHist time word 2 | — | 1 | 0 | no | medium | no |
 | IR 1002+6k | WarnHist time word 3 | — | 1 | 0 | no | medium | no |
 | IR 1003+6k | WarnHist code | — | 1 | 0 | no | medium | no |
-| IR 1004+6k, 1005+6k | WarnHist spare | — | 1 | 0 | no | medium | no |
+| IR 1004-1005+6k | WarnHist spare | — | 1 | 0 | no | medium | no |
 
 The table bases, writer and caller are in [Where the data comes from](#where-the-data-comes-from).
 The history needs bit 7 of `0x200071a8`, which no input register serves. On a cold emulated boot every
@@ -138,19 +142,20 @@ history register reads 0.
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 400+6k | FaultHist time word 1 | — | — | — | no | n/a (not served) | no |
 | IR 401+6k | FaultHist time word 2 | — | — | — | no | n/a (not served) | no |
 | IR 402+6k | FaultHist time word 3 | — | — | — | no | n/a (not served) | no |
 | IR 403+6k | FaultHist code | — | — | — | no | n/a (not served) | no |
-| IR 404+6k, 405+6k | FaultHist spare | — | — | — | no | n/a (not served) | no |
-| IR 600-899 | (unidentified table) | — | — | — | no | n/a (not served) | no |
+| IR 404-405+6k | FaultHist spare | — | — | — | no | n/a (not served) | no |
+| IR 600-899 | UnknownTable | — | — | — | no | n/a (not served) | no |
 | IR 1000+6k | WarnHist time word 1 | — | — | — | no | n/a (not served) | no |
 | IR 1001+6k | WarnHist time word 2 | — | — | — | no | n/a (not served) | no |
 | IR 1002+6k | WarnHist time word 3 | — | — | — | no | n/a (not served) | no |
 | IR 1003+6k | WarnHist code | — | — | — | no | n/a (not served) | no |
-| IR 1004+6k, 1005+6k | WarnHist spare | — | — | — | no | n/a (not served) | no |
+| IR 1004-1005+6k | WarnHist spare | — | — | — | no | n/a (not served) | no |
 
 ### Where each register lives (XR 60)
 

@@ -4,27 +4,31 @@
 
 ## Fields
 
+Slot `k` = 0 … 3, one battery pack each ([paging](#paging) with more than 4).
+
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 5000-5001 | PP_S0_W0/W1 | protection bits / alarm bits | IR 5000 = active protections, IR 5001 = active alarms, both with the bits of CAN `0x359` ([bits](#protection-and-alarm-bits)). Zero in the live capture, as with no alarm. | firmware trace + battery firmware |
-| IR 5002 | PP_S0_W2 | pack count / charge and discharge permits | Low byte = number of packs in the stack. High byte: bit 7 = charging allowed, bit 6 = discharging allowed (`0xc002` live = 2 packs, both allowed). | firmware trace + battery firmware |
-| IR 5003 | PP_S0_W3 | pack capacity | The pack's capacity, whole Ah (280 live). | firmware trace + battery firmware |
-| IR 5004 | PP_S1_W0 | charge-voltage reference | The pack's charge-voltage reference, 0.1 V (equals IR 83 live). | firmware trace |
-| IR 5005 | PP_S1_W1 | charge-current limit | The pack's charge-current limit, 0.1 A. | firmware trace + battery firmware |
-| IR 5006 | PP_S1_W2 | discharge-current limit | The pack's discharge-current limit, 0.1 A. | firmware trace + battery firmware |
-| IR 5007 | PP_S1_W3 | discharge cut-off voltage | The pack's discharge cut-off voltage, 0.1 V: fixed per cell count, 45.0 V for 16 cells (450 live). | firmware trace + battery firmware |
-| IR 5008 | PP_S2_W0 | pack voltage | The pack's own voltage, 0.01 V (finer than the aggregate IR 4's 0.1 V). | firmware trace |
-| IR 5009 | PP_S2_W1 | pack current (s16) | The pack's current, signed, 0.1 A. Positive is charging, as IR 98 (read from the battery firmware). | firmware trace + battery firmware |
-| IR 5010 | PP_S2_W2 | SOC (lo byte) / SOH (hi byte) | The pack's SOC in the low byte and SOH in the high byte, whole %. | firmware trace |
-| IR 5011 | PP_S2_W3 | cycle count | The pack's cycle count (the larger pack value equals IR 106); what counts as one cycle is not traced. | firmware trace + battery firmware |
-| IR 5012 | PP_S3_W0 | max cell temperature | The pack's highest cell temperature, 0.1 °C (its max across packs equals IR 103); sign not exercised. | firmware trace |
-| IR 5013 | PP_S3_W1 | min cell temperature | The pack's lowest cell temperature, 0.1 °C (its min across packs equals IR 104); sign not exercised. | firmware trace |
-| IR 5014 | PP_S3_W2 | max cell voltage | The pack's highest cell voltage, in mV (tracks IR 101). | firmware trace |
-| IR 5015 | PP_S3_W3 | min cell voltage | The pack's lowest cell voltage, in mV (tracks IR 102). | firmware trace |
-| IR 5016 | PP_S4_W0 | max / min temperature sensor number | Which temperature sensor reads highest (low byte) and lowest (high byte), numbered from 1. | firmware trace + battery firmware |
-| IR 5017 | PP_S4_W1 | max / min cell number | Which cell has the highest (low byte) and lowest (high byte) voltage, numbered from 1. | firmware trace + battery firmware |
-| IR 5018 | PP_S4_W2 | battery firmware version | The two numbers of the battery's firmware version: high byte `Zxx`, low byte `Txx` (`0x0203` live = Z02T03). | firmware trace + battery firmware |
-| IR 5019-5026 | PP_S5/S6 | ASCII pack id (2 chars/reg, low byte first) | The pack's name as ASCII, two characters per register, low byte first. The battery firmware sends `Battery_ID_` plus the pack's number, or on some images the pack's stored **serial number** when it has a valid one, so treat it as private. The high byte of IR 5026 isn't text: it's the pack number, from 0. | firmware trace |
+| IR 5000+30k | PP_S0_W0 | Pack: active protections | The battery pack's active protections, with the bits of its CAN frame 0x359. | firmware trace + battery firmware |
+| IR 5001+30k | PP_S0_W1 | Pack: active alarms | The battery pack's active alarms, with the bits of its CAN frame 0x359. | firmware trace + battery firmware |
+| IR 5002+30k | PP_S0_W2 | Pack: count and permits | How many packs the stack has, and whether this pack may be charged and discharged. Bits 0-7: Number of packs; Bit 14: Discharging allowed; Bit 15: Charging allowed. | firmware trace + battery firmware |
+| IR 5003+30k | PP_S0_W3 | Pack: capacity | The battery pack's capacity. | firmware trace + battery firmware |
+| IR 5004+30k | PP_S1_W0 | Pack: charge voltage | The voltage the battery pack asks to be charged to. Fixed per cell count. | firmware trace |
+| IR 5005+30k | PP_S1_W1 | Pack: charge-current limit | The battery pack's charge-current limit. | firmware trace + battery firmware |
+| IR 5006+30k | PP_S1_W2 | Pack: discharge-current limit | The battery pack's discharge-current limit. | firmware trace + battery firmware |
+| IR 5007+30k | PP_S1_W3 | Pack: discharge cut-off voltage | The battery pack's discharge cut-off voltage. Fixed per cell count. | firmware trace + battery firmware |
+| IR 5008+30k | PP_S2_W0 | Pack: voltage | The battery pack's own voltage, finer than Vbat (IR 4). 0 means the slot is empty. | firmware trace |
+| IR 5009+30k | PP_S2_W1 | Pack: current | The battery pack's current. Positive is charging. | firmware trace + battery firmware |
+| IR 5010+30k | PP_S2_W2 | Pack: state of charge and health | The battery pack's state of charge and state of health. Bits 0-7: State of charge; Bits 8-15: State of health. | firmware trace |
+| IR 5011+30k | PP_S2_W3 | Pack: cycle count | The battery pack's cycle count. | firmware trace + battery firmware |
+| IR 5012+30k | PP_S3_W0 | Pack: highest cell temperature | The battery pack's highest cell temperature, in steps of 1 °C. How it shows a negative value isn't tested. | firmware trace |
+| IR 5013+30k | PP_S3_W1 | Pack: lowest cell temperature | The battery pack's lowest cell temperature, in steps of 1 °C. How it shows a negative value isn't tested. | firmware trace |
+| IR 5014+30k | PP_S3_W2 | Pack: highest cell voltage | The battery pack's highest cell voltage. | firmware trace |
+| IR 5015+30k | PP_S3_W3 | Pack: lowest cell voltage | The battery pack's lowest cell voltage. | firmware trace |
+| IR 5016+30k | PP_S4_W0 | Pack: hottest and coldest sensor | Which temperature sensors read highest and lowest, counted from 1. Bits 0-7: Hottest sensor; Bits 8-15: Coldest sensor. | firmware trace + battery firmware |
+| IR 5017+30k | PP_S4_W1 | Pack: highest and lowest cell | Which cells have the highest and lowest voltage, counted from 1. Bits 0-7: Highest cell; Bits 8-15: Lowest cell. | firmware trace + battery firmware |
+| IR 5018+30k | PP_S4_W2 | Pack: firmware version | The battery's firmware version: 0x0203 is Z02T03. Bits 0-7: Number after T; Bits 8-15: Number after Z. | firmware trace + battery firmware |
+| IR 5019-5026+30k | PP_S5/S6 | Pack: name | The battery pack's name in ASCII, two characters per register, the first in the low byte. Some batteries send their serial number, so treat it as private. The high byte of the last register isn't text: it is the pack number, from 0. | firmware trace |
 
 ## Behavior
 
@@ -130,27 +134,29 @@ answer zeros there.
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 5000-5001 | PP_S0_W0/W1 | — | 1 | 0 | no | low | no |
-| IR 5002 | PP_S0_W2 | bitfield | 1 | 0 | no | medium | no |
-| IR 5003 | PP_S0_W3 | Ah | 1 | 0 | no | medium | no |
-| IR 5004 | PP_S1_W0 | V | 0.1 | 1 | no | medium | no |
-| IR 5005 | PP_S1_W1 | A | 0.1 | 1 | no | medium | no |
-| IR 5006 | PP_S1_W2 | A | 0.1 | 1 | no | medium | no |
-| IR 5007 | PP_S1_W3 | V | 0.1 | 1 | no | medium | no |
-| IR 5008 | PP_S2_W0 | V | 0.01 | 2 | no | high | no |
-| IR 5009 | PP_S2_W1 | A | 0.1 | 1 | no | medium | no |
-| IR 5010 | PP_S2_W2 | % | 1 | 0 | no | high | no |
-| IR 5011 | PP_S2_W3 | count | 1 | 0 | no | high | no |
-| IR 5012 | PP_S3_W0 | °C | 0.1 | 1 | no | high | no |
-| IR 5013 | PP_S3_W1 | °C | 0.1 | 1 | no | high | no |
-| IR 5014 | PP_S3_W2 | V | 0.001 | 3 | no | high | no |
-| IR 5015 | PP_S3_W3 | V | 0.001 | 3 | no | high | no |
-| IR 5016 | PP_S4_W0 | — | 1 | 0 | no | medium | no |
-| IR 5017 | PP_S4_W1 | — | 1 | 0 | no | medium | no |
-| IR 5018 | PP_S4_W2 | — | 1 | 0 | no | medium | no |
-| IR 5019-5026 | PP_S5/S6 | text | — | — | no | high | no |
+| IR 5000+30k | PP_S0_W0 | bits | 1 | 0 | no | low | no |
+| IR 5001+30k | PP_S0_W1 | bits | 1 | 0 | no | low | no |
+| IR 5002+30k | PP_S0_W2 | bits | 1 | 0 | no | medium | no |
+| IR 5003+30k | PP_S0_W3 | Ah | 1 | 0 | no | medium | no |
+| IR 5004+30k | PP_S1_W0 | V | 0.1 | 1 | no | medium | no |
+| IR 5005+30k | PP_S1_W1 | A | 0.1 | 1 | no | medium | no |
+| IR 5006+30k | PP_S1_W2 | A | 0.1 | 1 | no | medium | no |
+| IR 5007+30k | PP_S1_W3 | V | 0.1 | 1 | no | medium | no |
+| IR 5008+30k | PP_S2_W0 | V | 0.01 | 2 | no | high | no |
+| IR 5009+30k | PP_S2_W1 | A | 0.1 (signed) | 1 | no | medium | no |
+| IR 5010+30k | PP_S2_W2 | % | 1 | 0 | no | high | no |
+| IR 5011+30k | PP_S2_W3 | count | 1 | 0 | no | high | no |
+| IR 5012+30k | PP_S3_W0 | °C | 0.1 | 1 | no | high | no |
+| IR 5013+30k | PP_S3_W1 | °C | 0.1 | 1 | no | high | no |
+| IR 5014+30k | PP_S3_W2 | V | 0.001 | 3 | no | high | no |
+| IR 5015+30k | PP_S3_W3 | V | 0.001 | 3 | no | high | no |
+| IR 5016+30k | PP_S4_W0 | — | 1 | 0 | no | medium | no |
+| IR 5017+30k | PP_S4_W1 | — | 1 | 0 | no | medium | no |
+| IR 5018+30k | PP_S4_W2 | — | 1 | 0 | no | medium | no |
+| IR 5019-5026+30k | PP_S5/S6 | ASCII | — | — | no | high | no |
 
 The factory firmware **serves** this bank, and a production-12000XP capture (same `ceaa`/V2.06 family) shows the dongle
 **polling and uploading it every cycle** alongside IR 0-380. Two records are **populated** (bases 5000/5030), named
@@ -265,27 +271,29 @@ Addressing has no document either, but the static read, harness and live capture
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 5000 5127` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 5000-5001 | PP_S0_W0/W1 | — | 1 | 0 | no | low | no |
-| IR 5002 | PP_S0_W2 | bitfield | 1 | 0 | no | medium | no |
-| IR 5003 | PP_S0_W3 | Ah | 1 | 0 | no | medium | no |
-| IR 5004 | PP_S1_W0 | V | 0.1 | 1 | no | medium | no |
-| IR 5005 | PP_S1_W1 | A | 0.1 | 1 | no | medium | no |
-| IR 5006 | PP_S1_W2 | A | 0.1 | 1 | no | medium | no |
-| IR 5007 | PP_S1_W3 | V | 0.1 | 1 | no | medium | no |
-| IR 5008 | PP_S2_W0 | V | 0.01 | 2 | no | medium | no |
-| IR 5009 | PP_S2_W1 | A | 0.1 | 1 | no | medium | no |
-| IR 5010 | PP_S2_W2 | % | 1 | 0 | no | medium | no |
-| IR 5011 | PP_S2_W3 | count | 1 | 0 | no | medium | no |
-| IR 5012 | PP_S3_W0 | °C | 0.1 | 1 | no | medium | no |
-| IR 5013 | PP_S3_W1 | °C | 0.1 | 1 | no | medium | no |
-| IR 5014 | PP_S3_W2 | V | 0.001 | 3 | no | medium | no |
-| IR 5015 | PP_S3_W3 | V | 0.001 | 3 | no | medium | no |
-| IR 5016 | PP_S4_W0 | — | 1 | 0 | no | medium | no |
-| IR 5017 | PP_S4_W1 | — | 1 | 0 | no | medium | no |
-| IR 5018 | PP_S4_W2 | — | 1 | 0 | no | medium | no |
-| IR 5019-5026 | PP_S5/S6 | text | — | — | no | medium | no |
+| IR 5000+30k | PP_S0_W0 | bits | 1 | 0 | no | low | no |
+| IR 5001+30k | PP_S0_W1 | bits | 1 | 0 | no | low | no |
+| IR 5002+30k | PP_S0_W2 | bits | 1 | 0 | no | medium | no |
+| IR 5003+30k | PP_S0_W3 | Ah | 1 | 0 | no | medium | no |
+| IR 5004+30k | PP_S1_W0 | V | 0.1 | 1 | no | medium | no |
+| IR 5005+30k | PP_S1_W1 | A | 0.1 | 1 | no | medium | no |
+| IR 5006+30k | PP_S1_W2 | A | 0.1 | 1 | no | medium | no |
+| IR 5007+30k | PP_S1_W3 | V | 0.1 | 1 | no | medium | no |
+| IR 5008+30k | PP_S2_W0 | V | 0.01 | 2 | no | medium | no |
+| IR 5009+30k | PP_S2_W1 | A | 0.1 (signed) | 1 | no | medium | no |
+| IR 5010+30k | PP_S2_W2 | % | 1 | 0 | no | medium | no |
+| IR 5011+30k | PP_S2_W3 | count | 1 | 0 | no | medium | no |
+| IR 5012+30k | PP_S3_W0 | °C | 0.1 | 1 | no | medium | no |
+| IR 5013+30k | PP_S3_W1 | °C | 0.1 | 1 | no | medium | no |
+| IR 5014+30k | PP_S3_W2 | V | 0.001 | 3 | no | medium | no |
+| IR 5015+30k | PP_S3_W3 | V | 0.001 | 3 | no | medium | no |
+| IR 5016+30k | PP_S4_W0 | — | 1 | 0 | no | medium | no |
+| IR 5017+30k | PP_S4_W1 | — | 1 | 0 | no | medium | no |
+| IR 5018+30k | PP_S4_W2 | — | 1 | 0 | no | medium | no |
+| IR 5019-5026+30k | PP_S5/S6 | ASCII | — | — | no | medium | no |
 
 **Served, with the same layout as the 12000XP.** The func-04 handler (`sub_0801c5a8`) answers IR 5000-5126 by re-running the IR
 serializer with start 5000. Anything from 500 to 4999, or above 5126, gets exception 3. (IR 186-245 echo HR 186-245 and
@@ -321,27 +329,29 @@ The words come in the 12000XP's order: pack voltage at slot +8, SOC/SOH bytes at
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 5000-5001 | PP_S0_W0/W1 | — | 1 | 0 | no | low | no |
-| IR 5002 | PP_S0_W2 | bitfield | 1 | 0 | no | medium | no |
-| IR 5003 | PP_S0_W3 | Ah | 1 | 0 | no | medium | no |
-| IR 5004 | PP_S1_W0 | V | 0.1 | 1 | no | medium | no |
-| IR 5005 | PP_S1_W1 | A | 0.1 | 1 | no | medium | no |
-| IR 5006 | PP_S1_W2 | A | 0.1 | 1 | no | medium | no |
-| IR 5007 | PP_S1_W3 | V | 0.1 | 1 | no | medium | no |
-| IR 5008 | PP_S2_W0 | V | 0.01 | 2 | no | medium | no |
-| IR 5009 | PP_S2_W1 | A | 0.1 | 1 | no | medium | no |
-| IR 5010 | PP_S2_W2 | % | 1 | 0 | no | medium | no |
-| IR 5011 | PP_S2_W3 | count | 1 | 0 | no | medium | no |
-| IR 5012 | PP_S3_W0 | °C | 0.1 | 1 | no | medium | no |
-| IR 5013 | PP_S3_W1 | °C | 0.1 | 1 | no | medium | no |
-| IR 5014 | PP_S3_W2 | V | 0.001 | 3 | no | medium | no |
-| IR 5015 | PP_S3_W3 | V | 0.001 | 3 | no | medium | no |
-| IR 5016 | PP_S4_W0 | — | 1 | 0 | no | medium | no |
-| IR 5017 | PP_S4_W1 | — | 1 | 0 | no | medium | no |
-| IR 5018 | PP_S4_W2 | — | 1 | 0 | no | medium | no |
-| IR 5019-5026 | PP_S5/S6 | text | — | — | no | medium | no |
+| IR 5000+30k | PP_S0_W0 | bits | 1 | 0 | no | low | no |
+| IR 5001+30k | PP_S0_W1 | bits | 1 | 0 | no | low | no |
+| IR 5002+30k | PP_S0_W2 | bits | 1 | 0 | no | medium | no |
+| IR 5003+30k | PP_S0_W3 | Ah | 1 | 0 | no | medium | no |
+| IR 5004+30k | PP_S1_W0 | V | 0.1 | 1 | no | medium | no |
+| IR 5005+30k | PP_S1_W1 | A | 0.1 | 1 | no | medium | no |
+| IR 5006+30k | PP_S1_W2 | A | 0.1 | 1 | no | medium | no |
+| IR 5007+30k | PP_S1_W3 | V | 0.1 | 1 | no | medium | no |
+| IR 5008+30k | PP_S2_W0 | V | 0.01 | 2 | no | medium | no |
+| IR 5009+30k | PP_S2_W1 | A | 0.1 (signed) | 1 | no | medium | no |
+| IR 5010+30k | PP_S2_W2 | % | 1 | 0 | no | medium | no |
+| IR 5011+30k | PP_S2_W3 | count | 1 | 0 | no | medium | no |
+| IR 5012+30k | PP_S3_W0 | °C | 0.1 | 1 | no | medium | no |
+| IR 5013+30k | PP_S3_W1 | °C | 0.1 | 1 | no | medium | no |
+| IR 5014+30k | PP_S3_W2 | V | 0.001 | 3 | no | medium | no |
+| IR 5015+30k | PP_S3_W3 | V | 0.001 | 3 | no | medium | no |
+| IR 5016+30k | PP_S4_W0 | — | 1 | 0 | no | medium | no |
+| IR 5017+30k | PP_S4_W1 | — | 1 | 0 | no | medium | no |
+| IR 5018+30k | PP_S4_W2 | — | 1 | 0 | no | medium | no |
+| IR 5019-5026+30k | PP_S5/S6 | ASCII | — | — | no | medium | no |
 
 IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-table state (`0x20007308`, `0x2000730e`) is set. CAN
 `0x4xx` frames fill the table as on the 12000XP (emulated for every word, [Paging](#paging)). The units above are the battery firmware's.
@@ -357,27 +367,29 @@ IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-tab
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 5000-5001 | PP_S0_W0/W1 | — | — | — | no | low | no |
-| IR 5002 | PP_S0_W2 | — | — | — | no | low | no |
-| IR 5003 | PP_S0_W3 | — | — | — | no | low | no |
-| IR 5004 | PP_S1_W0 | — | — | — | no | low | no |
-| IR 5005 | PP_S1_W1 | — | — | — | no | low | no |
-| IR 5006 | PP_S1_W2 | — | — | — | no | low | no |
-| IR 5007 | PP_S1_W3 | — | — | — | no | low | no |
-| IR 5008 | PP_S2_W0 | — | — | — | no | low | no |
-| IR 5009 | PP_S2_W1 | — | — | — | no | low | no |
-| IR 5010 | PP_S2_W2 | — | — | — | no | low | no |
-| IR 5011 | PP_S2_W3 | — | — | — | no | low | no |
-| IR 5012 | PP_S3_W0 | — | — | — | no | low | no |
-| IR 5013 | PP_S3_W1 | — | — | — | no | low | no |
-| IR 5014 | PP_S3_W2 | — | — | — | no | low | no |
-| IR 5015 | PP_S3_W3 | — | — | — | no | low | no |
-| IR 5016 | PP_S4_W0 | — | — | — | no | low | no |
-| IR 5017 | PP_S4_W1 | — | — | — | no | low | no |
-| IR 5018 | PP_S4_W2 | — | — | — | no | low | no |
-| IR 5019-5026 | PP_S5/S6 | — | — | — | no | low | no |
+| IR 5000+30k | PP_S0_W0 | — | — | — | no | low | no |
+| IR 5001+30k | PP_S0_W1 | — | — | — | no | low | no |
+| IR 5002+30k | PP_S0_W2 | — | — | — | no | low | no |
+| IR 5003+30k | PP_S0_W3 | — | — | — | no | low | no |
+| IR 5004+30k | PP_S1_W0 | — | — | — | no | low | no |
+| IR 5005+30k | PP_S1_W1 | — | — | — | no | low | no |
+| IR 5006+30k | PP_S1_W2 | — | — | — | no | low | no |
+| IR 5007+30k | PP_S1_W3 | — | — | — | no | low | no |
+| IR 5008+30k | PP_S2_W0 | — | — | — | no | low | no |
+| IR 5009+30k | PP_S2_W1 | — | — | — | no | low | no |
+| IR 5010+30k | PP_S2_W2 | — | — | — | no | low | no |
+| IR 5011+30k | PP_S2_W3 | — | — | — | no | low | no |
+| IR 5012+30k | PP_S3_W0 | — | — | — | no | low | no |
+| IR 5013+30k | PP_S3_W1 | — | — | — | no | low | no |
+| IR 5014+30k | PP_S3_W2 | — | — | — | no | low | no |
+| IR 5015+30k | PP_S3_W3 | — | — | — | no | low | no |
+| IR 5016+30k | PP_S4_W0 | — | — | — | no | low | no |
+| IR 5017+30k | PP_S4_W1 | — | — | — | no | low | no |
+| IR 5018+30k | PP_S4_W2 | — | — | — | no | low | no |
+| IR 5019-5026+30k | PP_S5/S6 | — | — | — | no | low | no |
 
 ### Where each register lives (XR 60)
 

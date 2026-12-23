@@ -327,7 +327,7 @@ def doc_cells(m, space, e, f, word=None):
     if "screen_decimals" in e:
         dec += f" ({SCREEN[m]} shows {e['screen_decimals']})"
     home = f"yes ({e['home']})" if "home" in e else f"no ({e['home_note']})" if "home_note" in e else "no"
-    return {"unit": e.get("unit", "—"), "scale": str(e.get("scale", "—")) + (" (signed)" if f.get("signed") else ""), "decimals": dec,
+    return {"unit": e.get("unit", "—"), "scale": str(e.get("scale", "—")) + (" (signed)" if f.get("signed") and "scale" in e else ""), "decimals": dec,
             "traced": "no" if not traced else "yes" if traced is True else f"yes ({traced})",
             "confidence": rating_text(e, word), "home": home if space == "IR" else "—"}
 
@@ -472,6 +472,9 @@ def read_docs(scopes=None):
                     key = (m, space, reg, bits)
                     if r[6] == "n/a (not served)" or r[6] == "n/a (unused)" and (m == old.GB or space == "IR"):
                         out[key[:3] + (None,)] = "not_served" if "served" in r[6] else "always_0"
+                        continue
+                    if r[6] == "—":
+                        out[key[:3] + (None,)] = "not_assessed"
                         continue
                     while isinstance(out.get(key), dict):  # another meaning, by another setting
                         key += ("or",)
@@ -627,17 +630,36 @@ def render_by_register(fields, models):
             "What each number holds on each model. ⚠️ marks a number that means different things; an unconfirmed name",
             "doesn't count. 📏 marks the same field with another unit, scale or",
             "codes on some model or firmware. A `—` isn't served.",
-            "`…` isn't in the data yet, so it can't be compared.", "",
+            "`…` isn't in the data yet, so it can't be compared. `400+6k x20` is a block of 6 registers, 20 times.", "",
             "| reg | | " + " | ".join(MODELS) + " |", "|" + "---|" * (len(MODELS) + 2)]
     for space, scope in SCOPE.items():
+        blocks = {}  # register -> the first copy, for the copies in a repeating block
+        for m in MODELS:
+            for key, e in entries(models[m], space):
+                at, _ = parse_key(key)
+                if "+" in str(key):
+                    words, step = fields[e["field"]].get("words", 1), int(re.search(r"\+(\d+)k", key)[1])
+                    copies = int(re.search(r" x(\d+)", key)[1])
+                    for first in (r + i for r in parse_key(re.sub(r"\+.*", "", key))[0] for i in range(words)):
+                        blocks.update({first + step * k: (first, f"{first}+{step}k x{copies}") for k in range(copies)})
+        last = None
         for reg in sorted(scope):
+            if blocks.get(reg, (reg,))[0] != reg:
+                continue
             cells = [cell(fields, models[m], space, reg) for m in MODELS]
             here = [e for m in MODELS for k, e in entries(models[m], space) if reg in parse_key(k)[0]]
             units = {(e.get("unit"), e["scale"]) for e in here if e.get("scale") and not e.get("unconfirmed")}
             differs = len(units) > 1 or any("older" in e or "values" in e for e in here)
             sure = {frozenset(i for i, maybe in ids if not maybe) for _, ids in cells if ids}
             clash = len(sure - {frozenset()}) > 1
-            head.append(f"| {space} {reg} | {'⚠️' if clash else '📏' if differs else ''} | " + " | ".join(t for t, _ in cells) + " |")
+            row = f"{'⚠️' if clash else '📏' if differs else ''} | " + " | ".join(t for t, _ in cells) + " |"
+            if last and row == last[2] and reg == last[1] + 1 and reg not in blocks:  # a run of equal registers
+                head.pop()
+                last = (last[0], reg, row)
+            else:
+                last = (reg, reg, row)
+            run = blocks[reg][1] if reg in blocks else f"{last[0]}-{reg}" if last[0] < reg else reg
+            head.append(f"| {space} {run} | {row}")
     return "\n".join(head) + "\n"
 
 
@@ -731,13 +753,12 @@ EDIT_NOTE = "<!-- Generated from data/ by tools/dongle_data.py. Edit the data, n
 
 
 def reg_cell(space, key, words, high_first=False):
+    """The reg cell of a table row; a repeating block is "400+6k", and the file says how often it repeats."""
     regs, bits = parse_key(key)
-    text = f"{space} {key if len(regs) > 1 else regs[0]}".replace(f" {bits_text(bits)}" if bits else "\0", "")
-    if words == 2 and not high_first:  # "a/b" means low word first
-        text += f"/{regs[0] + 1}"
-    elif words > 1:
-        text += f"-{regs[0] + words - 1}"
-    return text + (f" {bits_text(bits)}" if bits else "")
+    where, _, every = re.sub(r" x\d+| b\d.*", "", str(key)).partition("+")
+    if words > 1:  # "a/b" means low word first
+        where = f"{regs[0]}{'/' if words == 2 and not high_first else '-'}{regs[0] + words - 1}"
+    return f"{space} {where}" + (f"+{every}" if every else "") + (f" {bits_text(bits)}" if bits else "")
 
 
 def codes_text(values):
@@ -753,7 +774,7 @@ def described(fields, fid, notes):
     if "values" in f:
         out.append(codes_text(f["values"]))
     if "parts" in f:
-        out.append("; ".join(f"Bits {p['bits']}: {p['name']}" for p in f["parts"].values()) + ".")
+        out.append("; ".join(f"{'Bits' if '-' in str(p['bits']) else 'Bit'} {p['bits']}: {p['name']}" for p in f["parts"].values()) + ".")
     if f.get("high_first"):
         out.append("The high word comes first.")
     return " ".join(out + [f"**{m}:** {n}" for m, n in notes])
@@ -803,8 +824,12 @@ def doc_tables(name, fields, models, body):
                     f"Also {codes_text(e['more_values'])}" if "more_values" in e else "",
                     f"Refused unless {e['needs']} is set." if "needs" in e else "", e.get("note", "")) if x))
                  for m, e in rows[r].items()]
+        absent = [(m, "Not served.") for m, why in unused.get(r, {}).items() if why == "n/a (not served)"]
+        absent += [(m, "Always 0.") for m, why in unused.get(r, {}).items() if why == "n/a (unused)"]
+        notes = [n for n in notes if n[1]] + [("/".join(m for m, x in absent if x == why), why)
+                                              for why in dict.fromkeys(x for _, x in absent)]
         out["Fields"].append(label[r] + ([("all" if sure == old.MODELS else ", ".join(sure))] if split else [])
-                             + [f["name"], described(fields, r[3], [n for n in notes if n[1]]),
+                             + [f["name"], described(fields, r[3], notes),
                                 next(iter(rows[r].values())).get("source", f["source"])])
     for run in empty:
         out["Fields"].append([f"{space} {run}", "—"] + (["all"] if split else [])

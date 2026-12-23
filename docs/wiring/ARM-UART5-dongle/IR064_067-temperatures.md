@@ -7,10 +7,10 @@
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | models | name | description | metadata source |
 |---|---|---|---|---|---|
-| IR 64 | Tinner | all | Internal temperature | A board temperature, without its decimal. Which sensor it is depends on the model. **18kPV:** The LCD's T0: the low-voltage (BDC) board. **6000XP:** Which sensor it is isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 64 | Tinner | all | Internal temperature | A board temperature, without its decimal. Which sensor it is depends on the model. **18kPV:** The LCD's T0: the low-voltage (BDC) board. **6000XP:** Which sensor it is isn't traced. **12000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 65 | Tradiator1 | all | Radiator temperature 1 | A power-stage temperature, without its decimal. The place it is measured depends on the model. **12000XP:** The I/O board, T1 on the HMI and in the manual. **18kPV:** The LCD's T1: the transformer, BDC(TF). **6000XP:** Plays the same role as the 12000XP's. The sensor itself isn't proven. | HMI trace |
 | IR 66 | Tradiator2 | all | Radiator temperature 2 | Another power-stage temperature, without its decimal. The place it is measured depends on the model. **12000XP:** The motherboard, T2 on the HMI and in the manual. **18kPV:** The LCD's T2: the inverter board. **6000XP:** Plays the same role as the 12000XP's. The sensor itself isn't proven. **XR 60:** It drives the cooling fan like the other three. Which part it measures isn't known. | HMI trace |
-| IR 67 | OcpCount | 12000XP, 18kPV, XR 60 | Over-current trip count | How often the hardware over-current protection has tripped. Wraps at 65535. | HMI trace |
+| IR 67 | OcpCount | 12000XP, 18kPV, XR 60 | Over-current trip count | How often the hardware over-current protection has tripped. Wraps at 65535. **12000XP:** Not served. | HMI trace |
 | IR 67 | Tbat | 6000XP | Battery temperature | The Modbus PDF's name for this temperature. The battery's own cell temperatures are IR 103 and 104. **6000XP:** Whether it is the battery's isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 `models` says where a row applies; a register with two meanings has two rows ([rules](provenance.md#registers-whose-meaning-differs)).

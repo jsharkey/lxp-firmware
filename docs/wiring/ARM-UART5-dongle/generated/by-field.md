@@ -57,7 +57,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `Ppv3` | Power of PV input 3 (MPPT 3). | — | **IR 9** | — | IR 9 | — |
 | `NoDisChgReason` | Two debug codes for why the battery may not discharge or charge. | — | **IR 13 b0-7** | — | IR 13 | — |
 | `GridOnOffCount` | How often the unit has switched between grid-tied and off-grid, counting both ways. Wraps at 65535. | — | **IR 14** | — | IR 14 | — |
-| `ExitReason1` | A raw debug code. No source lists the values. | — | **IR 21** | — | IR 21 | — |
+| `ExitReason1` | A raw debug code. No source lists the values. | **IR 582** | **IR 21** | IR 582 | IR 21 | — |
 | `Epv3_day` | Energy from PV input 3 today. | — | **IR 30** | — | IR 30 | — |
 | `Epv3_all` | Energy from PV input 3 over the unit's life. | — | **IR 44** | — | IR 44 | — |
 | `VacT` | The Modbus PDF's name. No model is known to serve it. | — | — | IR 14? | — | — |
@@ -139,6 +139,57 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `BatStatus8_BMS` | A status word that the Modbus PDF gives to the BMS. | — | — | IR 93? | IR 93 | — |
 | `BatStatus9_BMS` | A status word that the Modbus PDF gives to the BMS. | — | — | IR 94? | IR 94 | — |
 | `HardwareStraps` | Hardware version bits, read from the code only: bits 0-1, 3-4 and 6-8 come from DSP pins, bits 12-14 from an ARM analog input. | — | — | — | IR 78 | — |
+| `Paccouple` | Power coming in from an AC-coupled PV inverter. Never negative. The name is ours. | **IR 153** | **IR 153** | **IR 153** | IR 153 | — |
+| `Pload` | Total load power. Never negative. | IR 170 | **IR 170** | IR 170 | IR 170 | — |
+| `Eload_day` | Energy used by the load today. The inverter's own sum of Pload. The name is ours. | — | **IR 171** | — | IR 171 | — |
+| `Eload_all` | Energy used by the load over the unit's life. The inverter's own sum of Pload. The name is ours. | — | **IR 172** | — | IR 172 | — |
+| `StatusBits174` | Internal status bits of unknown meaning. The name is ours. | IR 174 | IR 174? | IR 174? | — | — |
+| `DspSettingsFail` | How often the ARM gave up after sending its settings to the DSP 8 times without a match. Known from the code only. The name is ours. | — | — | — | IR 174 | — |
+| `EpsRetryCountdown` | Seconds until the inverter tries again after an overload of the backup (EPS) output. The name is ours. | — | IR 175 | — | IR 175 | — |
+| `GenVoltL1N` | Generator voltage, L1 to neutral. Reads 0 under 10.0 V. | **IR 195** | — | **IR 195** | — | — |
+| `GenVoltL2N` | Generator voltage, L2 to neutral. Reads 0 under 10.0 V. | **IR 196** | — | **IR 196** | — | — |
+| `PowerSlot` | Eight internal powers. Which ones isn't traced. The name is ours. | IR 197-204 | — | IR 197-204 | — | — |
+| `Word210` | An internal word, changed on the way out in a way that isn't decoded. The name is ours. | IR 210 | — | IR 210 | IR 210 | — |
+| `Peps_port` | Power out of the backup (EPS) port, on-grid and off-grid. | IR 211 | — | IR 211 | — | — |
+| `Pgrid_side` | Load on the grid side: the on-grid load without the smart load (Psmart) and the EPS port (Peps_port). Never negative. | IR 212 | — | IR 212 | — | — |
+| `Word213` | An internal word of unknown meaning. The name is ours. | IR 213 | — | IR 213 | — | — |
+| `Psmart` | Power out of the port that feeds the smart load. | **IR 232** | — | **IR 232** | IR 232 | — |
+| `Eaccouple_day` | Energy from the AC-coupled PV inverter today. The inverter's own sum of Paccouple. The name is ours. | **IR 233** | — | **IR 233** | IR 233 | — |
+| `Eaccouple_all` | Energy from the AC-coupled PV inverter over the unit's life. The inverter's own sum of Paccouple. The name is ours. | **IR 234** | — | **IR 234** | IR 234 | — |
+| `FaultHistTime1` | When the fault started: year and month, packed as in HR 12. Entry 0 is the newest. | IR 400+6k x20 | — | IR 400+6k x20 | — | — |
+| `FaultHistTime2` | When the fault started: day and hour, packed as in HR 13. Entry 0 is the newest. | IR 401+6k x20 | — | IR 401+6k x20 | — | — |
+| `FaultHistTime3` | When the fault started: minute and second, packed as in HR 14. Entry 0 is the newest. | IR 402+6k x20 | — | IR 402+6k x20 | — | — |
+| `FaultHistCode` | Which fault started: its bit number in FaultCode (IR 60/61). An empty entry is all zeros, and 0 is also a valid code, so test the time words. | IR 403+6k x20 | — | IR 403+6k x20 | — | — |
+| `FaultHistSpare` | Always 0. | IR 404-405+6k x20 | — | IR 404-405+6k x20 | — | — |
+| `WarnHistTime1` | When the warning started: year and month, packed as in HR 12. Entry 0 is the newest. | IR 1000+6k x20 | — | IR 1000+6k x20 | — | — |
+| `WarnHistTime2` | When the warning started: day and hour, packed as in HR 13. Entry 0 is the newest. | IR 1001+6k x20 | — | IR 1001+6k x20 | — | — |
+| `WarnHistTime3` | When the warning started: minute and second, packed as in HR 14. Entry 0 is the newest. | IR 1002+6k x20 | — | IR 1002+6k x20 | — | — |
+| `WarnHistCode` | Which warning started: its bit number in WarningCode (IR 62/63). An empty entry is all zeros, and 0 is also a valid code, so test the time words. | IR 1003+6k x20 | — | IR 1003+6k x20 | — | — |
+| `WarnHistSpare` | Always 0. | IR 1004-1005+6k x20 | — | IR 1004-1005+6k x20 | — | — |
+| `UnknownTable` | 300 words that are cleared at boot. Nothing was found that writes them. The name is ours. | IR 600-899 | — | IR 600-899 | — | — |
+| `VbusN` | Voltage of the negative half of the DC bus. | **IR 554** | — | **IR 554** | — | — |
+| `MeterRaw` | Raw values from the meter on UART4, the low word of each. Which quantity each one holds isn't traced. The name is ours. | IR 568-576 | — | IR 568-576 | — | — |
+| `EngineeringWord` | An internal word, for diagnosis only. The register file lists where each comes from. Two are understood: IR 583 is the signed Smart Load port power in W, and bit 2 of IR 597 says that the port has engaged. The name is ours. | IR 521-553, 555-567, 577-581, 583-598 | — | IR 521-553, 555-567, 577-581, 583-598 | — | — |
+| `PackProtection` | The battery pack's active protections, with the bits of its CAN frame 0x359. | IR 5000+30k x4 | IR 5000+30k x4 | IR 5000+30k x4 | IR 5000+30k x4 | — |
+| `PackAlarm` | The battery pack's active alarms, with the bits of its CAN frame 0x359. | IR 5001+30k x4 | IR 5001+30k x4 | IR 5001+30k x4 | IR 5001+30k x4 | — |
+| `PackStatus` | How many packs the stack has, and whether this pack may be charged and discharged. | IR 5002+30k x4 | IR 5002+30k x4 | IR 5002+30k x4 | IR 5002+30k x4 | — |
+| `PackCapacity` | The battery pack's capacity. | IR 5003+30k x4 | IR 5003+30k x4 | IR 5003+30k x4 | IR 5003+30k x4 | — |
+| `PackChargeVolt` | The voltage the battery pack asks to be charged to. Fixed per cell count. | IR 5004+30k x4 | IR 5004+30k x4 | IR 5004+30k x4 | IR 5004+30k x4 | — |
+| `PackMaxChgCurr` | The battery pack's charge-current limit. | IR 5005+30k x4 | IR 5005+30k x4 | IR 5005+30k x4 | IR 5005+30k x4 | — |
+| `PackMaxDischgCurr` | The battery pack's discharge-current limit. | IR 5006+30k x4 | IR 5006+30k x4 | IR 5006+30k x4 | IR 5006+30k x4 | — |
+| `PackDischgCutVolt` | The battery pack's discharge cut-off voltage. Fixed per cell count. | IR 5007+30k x4 | IR 5007+30k x4 | IR 5007+30k x4 | IR 5007+30k x4 | — |
+| `PackVolt` | The battery pack's own voltage, finer than Vbat (IR 4). 0 means the slot is empty. | **IR 5008+30k x4** | IR 5008+30k x4 | IR 5008+30k x4 | IR 5008+30k x4 | — |
+| `PackCurrent` | The battery pack's current. Positive is charging. | IR 5009+30k x4 | IR 5009+30k x4 | IR 5009+30k x4 | IR 5009+30k x4 | — |
+| `PackSOC_SOH` | The battery pack's state of charge and state of health. | **IR 5010+30k x4** | IR 5010+30k x4 | IR 5010+30k x4 | IR 5010+30k x4 | — |
+| `PackCycles` | The battery pack's cycle count. | **IR 5011+30k x4** | IR 5011+30k x4 | IR 5011+30k x4 | IR 5011+30k x4 | — |
+| `PackMaxCellTemp` | The battery pack's highest cell temperature, in steps of 1 °C. How it shows a negative value isn't tested. | **IR 5012+30k x4** | IR 5012+30k x4 | IR 5012+30k x4 | IR 5012+30k x4 | — |
+| `PackMinCellTemp` | The battery pack's lowest cell temperature, in steps of 1 °C. How it shows a negative value isn't tested. | **IR 5013+30k x4** | IR 5013+30k x4 | IR 5013+30k x4 | IR 5013+30k x4 | — |
+| `PackMaxCellVolt` | The battery pack's highest cell voltage. | **IR 5014+30k x4** | IR 5014+30k x4 | IR 5014+30k x4 | IR 5014+30k x4 | — |
+| `PackMinCellVolt` | The battery pack's lowest cell voltage. | **IR 5015+30k x4** | IR 5015+30k x4 | IR 5015+30k x4 | IR 5015+30k x4 | — |
+| `PackCellTempSensors` | Which temperature sensors read highest and lowest, counted from 1. | IR 5016+30k x4 | IR 5016+30k x4 | IR 5016+30k x4 | IR 5016+30k x4 | — |
+| `PackCellNumbers` | Which cells have the highest and lowest voltage, counted from 1. | IR 5017+30k x4 | IR 5017+30k x4 | IR 5017+30k x4 | IR 5017+30k x4 | — |
+| `PackFirmware` | The battery's firmware version: 0x0203 is Z02T03. | IR 5018+30k x4 | IR 5018+30k x4 | IR 5018+30k x4 | IR 5018+30k x4 | — |
+| `PackName` | The battery pack's name in ASCII, two characters per register, the first in the low byte. Some batteries send their serial number, so treat it as private. The high byte of the last register isn't text: it is the pack number, from 0. | **IR 5019+30k x4** | IR 5019+30k x4 | IR 5019+30k x4 | IR 5019+30k x4 | — |
 | `GenVolt` | Voltage at the generator port. | **IR 121** | **IR 121** | **IR 121** | IR 121 | — |
 | `GenFreq` | Frequency at the generator port. | **IR 122** | **IR 122** | **IR 122** | IR 122 | — |
 | `GenPower` | Power at the GEN port. The port also carries AC-coupled PV, so it isn't always a generator's. | — | **IR 123** | IR 123? | IR 123 | — |
