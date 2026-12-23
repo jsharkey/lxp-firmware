@@ -133,14 +133,17 @@ The scripts set these ranges for it. Run as `FCAA-0709`, our image's release:
 
 ## The GridBOSS
 
-Its page (`workingMode/midbox`) isn't saved, but four scripts for it and for the older *Remote Set* page are public. The site's name for it is Midbox.
+The site's name for it is Midbox. The first notes here came from four public scripts. Since 2026-12-23 we also have its page (`workingMode/midbox`) and
+that page's own scripts, in `lxp-factory/firmware_archive/eg4_tour/`. The account has no GridBOSS, so the page holds names, labels and ranges but no values.
 
 - ✅ **Trip times:** the script divides them by 100, or by 10 with `FUNC_TRIP_TIME_UNIT` on. That is our trace of HR 179 bit 5, so that bit and the 12
   trip times went to high.
-- **It reads HR 0-319.** So the site doesn't use the registers at 2000 and up in this script.
+- **It reads HR 0-380 and HR 2032-2158.** Correction: the older script stops at HR 319, and this note used to conclude that the site doesn't use HR 2000 and up.
 - **Names without a range:** the grid trip points (HR 29-53), the generator's warm-up, cool-down and remote-off times, and the per-port switches.
 - 🟡 Smart port mode 3 is `INV` on the smaller GridBOSS Mini. An `EV Charger` option with the same number is commented out. Our image has no code for 3.
-- **Load shedding by total power (HR 2103, 2104) isn't in these scripts.**
+- **The shedding order is on the page:** `BIT_SMART_LOAD_SHEDDING_PRIORITY_1` to `_4`, each 0 Highest, 1 High, 2 Low or 3 Lowest. ✅ This fits our trace of HR 2103,
+  a rank per port where the highest number is shed first. The page has no name that we can tie to the power limit, HR 2104.
+- **New ranges:** generator warm-up 30-600 s, remote auto turn-off 5-20 min, WattNode CT size 0-6000 A per leg.
 
 Its ranges for a 48 V system. With XR 60s as the inverters, all the port voltages become 70-120 V:
 
@@ -152,7 +155,8 @@ Its ranges for a 48 V system. With XR 60s as the inverters, all the port voltage
 | HR 262-269 shedding start and end | ⚠️ 40-52 V, 48-59 V | 42-59 V, 40-57 V |
 
 ⚠️ **The shedding pair looks swapped on the site.** The firmware wants the start above the end, as for a smart load, and its defaults are 54 V and
-48 V. The site can't enter that start. It looks as if the AC couple limits were copied.
+48 V. The site can't enter that start. It looks as if the AC couple limits were copied. ✅ The page contradicts itself: its own hint says the start must be at least
+2 V above the end, but its limits are 40-52 V for the start and 48-59 V for the end.
 
 ## When settings appeared
 
@@ -170,7 +174,8 @@ The site shows some settings only from a certain firmware on. That dates them, b
 | 18kPV | 2A/2B | second and third limits for each charge and discharge window |
 
 From 0A (12000XP) and 2A (18kPV) the site also reads HR 1000-1017, and it reads HR 600-639 on the 18kPV. We have no ARM images that new, so what they
-hold is open.
+hold is open. By EG4's names, HR 1000-1017 belong to an
+arc-fault detector ([below](#a-live-read-of-a-12000xp-2026-12-23)).
 
 ## EG4's names by register
 
@@ -250,6 +255,25 @@ Tied by meaning, each to a setting that our own trace has at that register. Hour
 | `_12K_HOLD_GRID_PEAK_SHAVING_POWER_2` | `PeakShavingPower2` | — | HR 232 | — | HR 232 |
 | `_12K_HOLD_GEN_COOL_DOWN_TIME` | `GenCoolTime` | HR 237 | HR 237 | HR 237 | HR 237 |
 
+## A live read of a 12000XP (2026-12-23)
+
+The owner read one 12000XP on `ceaa-0507` through the site (`eg4_session.js names` in `lxp-factory`). The site answers each block of registers with both the raw
+words and EG4's names for them, so the table above can be checked against a real unit.
+
+✅ **All 47 names that could be compared agree** with the register and scale we had tied them to, 41 of them with a value other than zero. A zero proves little.
+
+New names. 🟡 The read shows the block, not the register, unless one is given:
+
+| registers | EG4's names | what we take from it |
+|---|---|---|
+| HR 229 | `HOLD_OFFLINE_TIMEOUT` | our `HoldWord229`. The raw word is 360 and the site shows 36, and no other word in the block fits. The unit isn't given |
+| HR 370-379 | `HOLD_SMART_LOAD_START_HOUR_1` and so on, `BIT_LITHIUM_TYPE_2` | three smart-load time windows and a second lithium brand. All zero on this unit |
+| HR 600-639 | `HOLD_BATT_VOLT_SAMPLE_DISABLE`, `FUNC_FREQUENCY_SELF_ADAPTATION_EN`, `FUNC_BATTERY_WARNING_BUZZER_EN` | HR 602 read 10, and the site has no name for it |
+| HR 1000-1017 | `HOLD_AFCI_SOFTWARE_VERSION`, `HOLD_AFCI_ALGORITHM_VERSION`, `HOLD_FONRICH_AFCI_OTA_0` to `_13`, `BIT_AFCI_BRAND` | an arc-fault detector from Fonrich, with its own updates. All zero here |
+
+- **A name in an answer doesn't mean the unit has the setting.** The site decodes the same words for other models too, such as the `FUNC_LSP_…` names of the 100 kW LSP. An
+  all-zero block may simply not exist on this firmware.
+
 ## Doing it again
 
 With `lxp-factory` checked out beside this repo:
@@ -264,8 +288,5 @@ For a newly saved page, add it to `PAGES` in the tool.
 
 - **The pages leave out what the owner's account can't see**, such as the grid-protection and reactive-power settings. The site's scripts name
   many of them, but their labels and ranges are on the older *Remote Set* pages.
-- **No register numbers turned up in any script.** They only show the blocks that the site reads.
-- **More script names may exist.** About 330 likely names were tried. Six more files turned up, all now in the factory repo; the scripts behind the
-  live-data page weren't among them.
-- **A page saved after pressing *Read*** (the live page, not its source) would show each name with its value. Next to a register dump taken at the
-  same time, that would tie names to registers directly.
+- **Reading one register at a time** (`names --each`) would tie every name to its register, not just to a block. Only a 12000XP was online for the first read.
+- **The live-data page's scripts** are now in `lxp-factory/firmware_archive/eg4_tour/scripts/`. They haven't been studied. The history page lists 179 live values by EG4's name.
