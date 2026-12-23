@@ -237,9 +237,8 @@ lists none), so no field is *traced* in the provenance.md sense.
 - **high:** firmware trace + live capture + the Monitor Center Overview p.9 (Battery Information, per battery).
 - **medium:** firmware trace, and the live value matches a traced aggregate register or what the battery firmware builds. provenance.md has no signal for this
   case; the live match stands in for the Modbus PDF. It is not a real-unit *display* reading.
-- **low:** the capture doesn't exercise the field.
-- **Battery firmware isn't a rating signal of its own:** it says what an EG4 battery sends, and lifts a row here only where the live
-  capture agrees with it.
+- **low:** the capture doesn't exercise the field, and the bit meanings are inferred.
+- **Battery firmware** counts as evidence up to medium ([rule](provenance.md#battery-firmware-owner-decision-2026-12)).
 
 Addressing has no document either, but the static read, harness and live capture agree on it. Live values are pack 1 / pack 2.
 
@@ -267,24 +266,24 @@ Addressing has no document either, but the static read, harness and live capture
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 5000-5001 | PP_S0_W0/W1 | — | 1 | 0 | no | low | no |
-| IR 5002 | PP_S0_W2 | bitfield | 1 | 0 | no | low | no |
-| IR 5003 | PP_S0_W3 | Ah | 1 | 0 | no | low | no |
-| IR 5004 | PP_S1_W0 | V | 0.1 | 1 | no | low | no |
-| IR 5005 | PP_S1_W1 | A | 0.1 | 1 | no | low | no |
-| IR 5006 | PP_S1_W2 | A | 0.1 | 1 | no | low | no |
-| IR 5007 | PP_S1_W3 | — | — | — | no | low | no |
-| IR 5008 | PP_S2_W0 | V | 0.01 | 2 | no | low | no |
-| IR 5009 | PP_S2_W1 | A | 0.1 (prob.) | 1 | no | low | no |
-| IR 5010 | PP_S2_W2 | % | 1 | 0 | no | low | no |
-| IR 5011 | PP_S2_W3 | count | 1 | 0 | no | low | no |
-| IR 5012 | PP_S3_W0 | °C | 0.1 | 1 | no | low | no |
-| IR 5013 | PP_S3_W1 | °C | 0.1 | 1 | no | low | no |
-| IR 5014 | PP_S3_W2 | V | 0.001 | 3 | no | low | no |
-| IR 5015 | PP_S3_W3 | V | 0.001 | 3 | no | low | no |
-| IR 5016 | PP_S4_W0 | — | 1 | 0 | no | low | no |
-| IR 5017 | PP_S4_W1 | — | 1 | 0 | no | low | no |
-| IR 5018 | PP_S4_W2 | — | 1 | 0 | no | low | no |
-| IR 5019-5026 | PP_S5/S6 | text | — | — | no | low | no |
+| IR 5002 | PP_S0_W2 | bitfield | 1 | 0 | no | medium | no |
+| IR 5003 | PP_S0_W3 | Ah | 1 | 0 | no | medium | no |
+| IR 5004 | PP_S1_W0 | V | 0.1 | 1 | no | medium | no |
+| IR 5005 | PP_S1_W1 | A | 0.1 | 1 | no | medium | no |
+| IR 5006 | PP_S1_W2 | A | 0.1 | 1 | no | medium | no |
+| IR 5007 | PP_S1_W3 | V | 0.1 | 1 | no | medium | no |
+| IR 5008 | PP_S2_W0 | V | 0.01 | 2 | no | medium | no |
+| IR 5009 | PP_S2_W1 | A | 0.1 | 1 | no | medium | no |
+| IR 5010 | PP_S2_W2 | % | 1 | 0 | no | medium | no |
+| IR 5011 | PP_S2_W3 | count | 1 | 0 | no | medium | no |
+| IR 5012 | PP_S3_W0 | °C | 0.1 | 1 | no | medium | no |
+| IR 5013 | PP_S3_W1 | °C | 0.1 | 1 | no | medium | no |
+| IR 5014 | PP_S3_W2 | V | 0.001 | 3 | no | medium | no |
+| IR 5015 | PP_S3_W3 | V | 0.001 | 3 | no | medium | no |
+| IR 5016 | PP_S4_W0 | — | 1 | 0 | no | medium | no |
+| IR 5017 | PP_S4_W1 | — | 1 | 0 | no | medium | no |
+| IR 5018 | PP_S4_W2 | — | 1 | 0 | no | medium | no |
+| IR 5019-5026 | PP_S5/S6 | text | — | — | no | medium | no |
 
 **Served, with the same layout as the 12000XP.** The func-04 handler (`sub_0801c5a8`) answers IR 5000-5126 by re-running the IR
 serializer with start 5000. Anything from 500 to 4999, or above 5126, gets exception 3. (IR 186-245 echo HR 186-245 and
@@ -311,12 +310,10 @@ The words come in the 12000XP's order: pack voltage at slot +8, SOC/SOH bytes at
 
 ### Why these ratings (18kPV)
 
-All rows are **low**. No LCD page shows the per-pack data (no shadow filler reads the table), and the 18kPV manual and the
-Modbus PDF don't cover it. The match with the 12000XP is structural (same CAN ids and
-byte order into the same registers, emulated), not an 18kPV source for what the fields mean. The
-[battery's own frames](#what-the-battery-sends) read back unchanged here (✅ emulated), but battery firmware isn't a rating signal.
-
-<a id="6000xp-serving-ccaa-xx12xx"></a>
+- **medium** (IR 5002-5026): the [battery firmware](#what-the-battery-sends) gives the meaning and unit, and its frames read back unchanged through
+  the 18kPV's own parser and Modbus handler (✅ emulated) ([rule](provenance.md#battery-firmware-owner-decision-2026-12)).
+- **low** (IR 5000-5001): the bit meanings are inferred from the common battery protocol.
+- **Not higher:** no LCD page shows the per-pack data (no shadow filler reads the table), and the 18kPV manual and the Modbus PDF don't cover it.
 
 ## 6000XP
 
@@ -325,33 +322,34 @@ byte order into the same registers, emulated), not an 18kPV source for what the 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 5000-5001 | PP_S0_W0/W1 | — | 1 | 0 | no | low | no |
-| IR 5002 | PP_S0_W2 | bitfield | 1 | 0 | no | low | no |
-| IR 5003 | PP_S0_W3 | Ah | 1 | 0 | no | low | no |
-| IR 5004 | PP_S1_W0 | V | 0.1 | 1 | no | low | no |
-| IR 5005 | PP_S1_W1 | A | 0.1 | 1 | no | low | no |
-| IR 5006 | PP_S1_W2 | A | 0.1 | 1 | no | low | no |
-| IR 5007 | PP_S1_W3 | — | — | — | no | low | no |
-| IR 5008 | PP_S2_W0 | V | 0.01 | 2 | no | low | no |
-| IR 5009 | PP_S2_W1 | A | 0.1 (prob.) | 1 | no | low | no |
-| IR 5010 | PP_S2_W2 | % | 1 | 0 | no | low | no |
-| IR 5011 | PP_S2_W3 | count | 1 | 0 | no | low | no |
-| IR 5012 | PP_S3_W0 | °C | 0.1 | 1 | no | low | no |
-| IR 5013 | PP_S3_W1 | °C | 0.1 | 1 | no | low | no |
-| IR 5014 | PP_S3_W2 | V | 0.001 | 3 | no | low | no |
-| IR 5015 | PP_S3_W3 | V | 0.001 | 3 | no | low | no |
-| IR 5016 | PP_S4_W0 | — | 1 | 0 | no | low | no |
-| IR 5017 | PP_S4_W1 | — | 1 | 0 | no | low | no |
-| IR 5018 | PP_S4_W2 | — | 1 | 0 | no | low | no |
-| IR 5019-5026 | PP_S5/S6 | text | — | — | no | low | no |
+| IR 5002 | PP_S0_W2 | bitfield | 1 | 0 | no | medium | no |
+| IR 5003 | PP_S0_W3 | Ah | 1 | 0 | no | medium | no |
+| IR 5004 | PP_S1_W0 | V | 0.1 | 1 | no | medium | no |
+| IR 5005 | PP_S1_W1 | A | 0.1 | 1 | no | medium | no |
+| IR 5006 | PP_S1_W2 | A | 0.1 | 1 | no | medium | no |
+| IR 5007 | PP_S1_W3 | V | 0.1 | 1 | no | medium | no |
+| IR 5008 | PP_S2_W0 | V | 0.01 | 2 | no | medium | no |
+| IR 5009 | PP_S2_W1 | A | 0.1 | 1 | no | medium | no |
+| IR 5010 | PP_S2_W2 | % | 1 | 0 | no | medium | no |
+| IR 5011 | PP_S2_W3 | count | 1 | 0 | no | medium | no |
+| IR 5012 | PP_S3_W0 | °C | 0.1 | 1 | no | medium | no |
+| IR 5013 | PP_S3_W1 | °C | 0.1 | 1 | no | medium | no |
+| IR 5014 | PP_S3_W2 | V | 0.001 | 3 | no | medium | no |
+| IR 5015 | PP_S3_W3 | V | 0.001 | 3 | no | medium | no |
+| IR 5016 | PP_S4_W0 | — | 1 | 0 | no | medium | no |
+| IR 5017 | PP_S4_W1 | — | 1 | 0 | no | medium | no |
+| IR 5018 | PP_S4_W2 | — | 1 | 0 | no | medium | no |
+| IR 5019-5026 | PP_S5/S6 | text | — | — | no | medium | no |
 
 IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-table state (`0x20007308`, `0x2000730e`) is set. CAN
-`0x4xx` frames fill the table as on the 12000XP (emulated for every word, [Paging](#paging)). The units above are the 12000XP's.
+`0x4xx` frames fill the table as on the 12000XP (emulated for every word, [Paging](#paging)). The units above are the battery firmware's.
 
 ### Why these ratings (6000XP)
 
-All rows are **low:** the layout is the 12000XP's, but nothing on the 6000XP says what the fields mean. The
-[battery's own frames](#what-the-battery-sends) read back unchanged here (✅ emulated), but battery firmware isn't a rating signal. The 6000XP manual is silent, and no row is shown on the
-emulated segment LCD (`tools/seg6k.py`).
+- **medium** (IR 5002-5026): the [battery firmware](#what-the-battery-sends) gives the meaning and unit, and its frames read back unchanged through
+  the 6000XP's own parser and Modbus handler (✅ emulated) ([rule](provenance.md#battery-firmware-owner-decision-2026-12)).
+- **low** (IR 5000-5001): the bit meanings are inferred from the common battery protocol.
+- **Not higher:** the 6000XP manual is silent, and no row is shown on the emulated segment LCD (`tools/seg6k.py`).
 
 ## XR 60
 
@@ -407,7 +405,7 @@ emulated segment LCD (`tools/seg6k.py`).
 
 | field | basis |
 |---|---|
-| IR 5000-5001 to IR 5019-5026 | **low:** the words an EG4-LL battery builds read back unchanged (✅ emulated), so the layout is the other models'. No XR 60 document names them, no capture exists, and the XR 60's own battery, about 100 V, may send something else. The firmware itself uses the low byte of IR 5010 as a percentage (📖) |
+| IR 5000-5001 to IR 5019-5026 | **low:** the words an EG4-LL battery builds read back unchanged (✅ emulated), so the layout is the other models'. No XR 60 document names them, no capture exists, and the XR 60's own battery, about 100 V, may send something else, so battery firmware doesn't count here ([rule](provenance.md#battery-firmware-owner-decision-2026-12)). The firmware itself uses the low byte of IR 5010 as a percentage (📖) |
 
 ## Evidence
 
@@ -479,6 +477,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12, [battery firmware rule](provenance.md#battery-firmware-owner-decision-2026-12): IR 5002-5026 on the 18kPV and 6000XP went from low to medium.
 - 2026-12: the battery side was found, so nine 12000XP rows went from low to medium. IR 5016 and 5017 were "status" and "firmware version"; they are
   sensor and cell numbers. The bank was called dormant with EG4 batteries; it isn't.
 - 2026-12, [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12): IR 5008, IR 5010, IR 5011, IR 5012, IR 5013, IR 5014, IR 5015, IR 5019-5026 on the 12000XP went from medium to high.

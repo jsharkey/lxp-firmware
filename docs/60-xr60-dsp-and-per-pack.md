@@ -102,8 +102,9 @@ What each word means is in [IR 5000-5126](wiring/ARM-UART5-dongle/IR5000_5126-pe
 
 - **XR 60:** a rating still needs a document's meaning plus fitting firmware behaviour. IR 60, 61 and 63 and eight settings (HR 66, 74, 82, 101-103, 176, 177) reached
   medium; the undocumented words above stay low however clear the code is.
-- **IR 5000-5126:** battery firmware isn't one of the agreed rating signals. It lifted 12000XP rows to medium where the live capture agrees.
-  The other models have no capture, so theirs stay low.
+- **IR 5000-5126:** battery firmware counts as evidence up to medium
+  ([owner decision](wiring/ARM-UART5-dongle/provenance.md#battery-firmware-owner-decision-2026-12)), so IR 5002-5026 are at least medium on the 12000XP, 18kPV and
+  6000XP. IR 5000-5001 stay low, because their bit meanings are inferred. The XR 60 stays low: its battery is about 100 V.
 
 ## Reproduce
 

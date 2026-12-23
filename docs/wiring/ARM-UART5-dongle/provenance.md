@@ -171,7 +171,7 @@ p.27"). In 1.1.7, 1.6.3 and 1.7.2 the printed page is also PDF page − 3. The f
 
 ### Which sources can earn which rating
 
-**Only the Manual PDF and the HMI/LCD (traced) are rating signals.** "Manual" means the model's own user manual (any revision), for the 18kPV the LCD Menu Map it links, and the **LuxPower twin's manual** under the rule below; nothing else (owner decision, 2026-12). The one addition is the **Monitor Center** rule below, which can raise a medium to a high. The Modbus
+**Only the Manual PDF and the HMI/LCD (traced) are rating signals.** "Manual" means the model's own user manual (any revision), for the 18kPV the LCD Menu Map it links, and the **LuxPower twin's manual** under the rule below; nothing else (owner decision, 2026-12). There are two additions below: the **Monitor Center** rule, which can raise a medium to a high, and the **battery firmware** rule, which can give a medium. The Modbus
 PDF is the register list we start from and a source of hints for where to look,
 but it is not evidence on its own: it was written for another model and is often
 wrong about units, ranges and which registers are served. It can only **boost a
@@ -264,6 +264,17 @@ How to apply it:
   file's `### Monitor Center (2026-12)` note lists what was raised.
 - The **EG4 Connect app guide** (below) is not a Monitor Center document and is still not a signal.
 
+### Battery firmware (owner decision, 2026-12)
+
+For a register that passes on what a battery sent, the **EG4 battery's own firmware** is rating evidence for the field's meaning and unit.
+Used for [IR 5000-5126](IR5000_5126-perpack.md#what-the-battery-sends).
+
+- **It gives medium,** together with a firmware trace showing that the inverter serves the battery's value unchanged. It doesn't stand in for the
+  manual or the HMI/LCD, so it can't reach high.
+- **It must show the meaning.** A field whose meaning is only inferred from a common protocol stays low (IR 5000-5001).
+- **Models:** 12000XP, 18kPV and 6000XP, whose 48 V class batteries these images are for. **Not the XR 60:** its battery is about 100 V, and
+  may send something else.
+
 ### Never used fields (owner decision, 2026-12)
 
 A served field, or a bit or bit-field of a served word, rates **n/a (unused)** on a model when the evidence shows that nothing in that model's firmware acts on it. The bar has four parts, and every one must hold on that model's own image:
@@ -345,7 +356,7 @@ manual. One model's manual is never evidence for another model; the LuxPower twi
 |---|---|
 | **very high** | HMI/LCD (traced) and the model's Manual PDF agree, **and** the Modbus PDF agrees too (unit/precision differences proven through the rendering, as above, don't block it) |
 | **high** | HMI/LCD (traced) and the model's Manual PDF agree; the Modbus PDF is silent, or disagrees only on something the rendering proves |
-| **medium** | one rating signal only: HMI/LCD (traced) with the manual silent (whatever the Modbus PDF says), or the manual with no traced HMI/LCD field. Also HMI/LCD + manual agreeing when the RAM link to the register isn't proven, or firmware trace / black-box test + Modbus PDF (or a live dongle capture standing in for it) only. These can't reach high without the manual or HMI/LCD, or a [Monitor Center](#monitor-center-documents-owner-decision-2026-12) description of the same concept |
+| **medium** | one rating signal only: HMI/LCD (traced) with the manual silent (whatever the Modbus PDF says), or the manual with no traced HMI/LCD field. Also HMI/LCD + manual agreeing when the RAM link to the register isn't proven, or firmware trace / black-box test + Modbus PDF (or a live dongle capture, or [battery firmware](#battery-firmware-owner-decision-2026-12), standing in for it) only. These can't reach high without the manual or HMI/LCD, or a [Monitor Center](#monitor-center-documents-owner-decision-2026-12) description of the same concept |
 | **low** | Modbus PDF only (inferred, not traced), or served but only partly usable (e.g. a served word whose bits nothing can set, or a served byte the vendor fills with a constant) |
 | **n/a** | the register is **never served** by this model's factory image: the getter reads no RAM and returns a constant, the read is refused with an exception, or the slot is Daybreak-only. **Or it is served but [never used](#never-used-fields-owner-decision-2026-12)**: proven to have no effect anywhere in that model's firmware. Not a confidence statement: there is no factory field to be right or wrong about, or nothing it controls. The cell says which, `n/a (not served)` or `n/a (unused)`; the reason goes under *Why these ratings*. A command register whose writes act isn't `n/a` just because it reads back a constant (12000XP and 6000XP HR 11). An `n/a` row is never traced |
 | **conflict** | the HMI/LCD and the manual disagree, or the field's meaning (not just its unit/precision) disagrees with the Modbus PDF and the model's own HMI/LCD and manual don't both settle it: say how |
@@ -801,7 +812,8 @@ decision (2026-12) **no 18kPV evidence or rating is carried over**.
   one the name implies, not a finding.
 - **Assumption behind the battery rows:** the field meanings of CAN frames `0x351`, `0x355`, `0x356`, `0x359`, `0x373` and
   `0x379` are those of the common low-voltage battery protocol. The trace proves which frame bytes reach which register.
-- **Not used:** the Monitor Center documents, which don't mention the XR 60.
+- **Not used:** the Monitor Center documents, which don't mention the XR 60, and [battery firmware](#battery-firmware-owner-decision-2026-12), whose
+  images are for lower-voltage batteries.
 - **Defaults and ranges** are those after the firmware's own factory reset (HR 11 = 2) in the emulator. Ranges are for one
   register at a time, so a limit that follows another register is shown at that register's default. HR 0 was 0, so limits
   set by the power rating may differ on a real unit. HR 66, 74, 82 and 103 were also run at the 18.0 kW rating.
