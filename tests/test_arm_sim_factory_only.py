@@ -431,11 +431,9 @@ def test_usart2_dsp_version_reaches_hr10_low():
 # stride 0x36), marks the pack present (0x2000a770 / count 0x2000a8ae), and the
 # serializer routes INPUT registers 5000-5126 to a separate getter (sub_08020cc0)
 # that serves it -- 30 slots/pack (bases 5000/5030/5060/5090), paged for >4 packs.
-# NOTE: this bank is fed ONLY by CAN 0x4xx. The attached EG4-LL pack emits per-pack
-# telemetry on 0x3xx (parsed to internal scalars, not served), so the bank is
-# DORMANT with that pack. This test therefore drives the FIRMWARE PATH with
-# synthetic 0x4xx frames -- it proves the 0x4xx -> array -> 5000-register serving
-# chain works, not that this battery feeds it (it does not; docs/34 §2b).
+# NOTE: this bank is fed ONLY by CAN 0x4xx, which EG4 batteries send when polled with
+# id 0x405 (docs/60). This test drives the FIRMWARE PATH with synthetic frames;
+# tools/perpack_fields.py does the same with frames from a battery's own builder.
 def _inject_pack(bat, pack, subtype, data8):
     bat.send(0x400 | (subtype << 5) | (pack & 0x1F), bytes(data8))
 
@@ -446,8 +444,8 @@ def test_per_pack_telemetry_reaches_modbus():
     back over the dongle -- pack 0 in the 5000 block, pack 1 in the 5030 block,
     fields in frame order (reg 5000 = pack-0 subtype-0 bytes[0:2], 5001 = bytes[2:4],
     5004 = subtype-1 bytes[0:2]); a changed snapshot reads back new values (live, not
-    cached). Factory-only. NB this proves the serving PATH, not that the attached
-    EG4-LL pack feeds it -- that pack emits 0x3xx, leaving this bank dormant (docs/34)."""
+    cached). Factory-only. NB this proves the serving PATH;
+    what a battery puts in the frames is docs/60."""
     import struct as _s
     from arm_sim_modbus import ModbusDsp
     from arm_sim_can import CanBattery

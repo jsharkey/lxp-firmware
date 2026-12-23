@@ -82,7 +82,7 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 103 | MaxBackFlow | kW | — | — | no | medium name, low unit | 0-4095 (120) |
+| HR 103 | MaxBackFlow | kW | 0.1 | 1 | no | medium | 0-4095 (120) |
 
 ### Where each register lives (XR 60)
 
@@ -94,7 +94,7 @@
 
 | field | basis |
 |---|---|
-| HR 103 | **medium name, low unit:** the manual names a maximum export power in kW; the scale is open |
+| HR 103 | **medium:** the manual names a maximum export power in kW. Black-box (`tools/xr60_trace.py scales`): 0.1 kW, sent to the DSP as a percentage that reaches 100 at 180 on an 18.0 kW unit |
 
 ## Evidence
 

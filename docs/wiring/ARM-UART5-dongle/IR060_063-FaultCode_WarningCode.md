@@ -397,10 +397,10 @@ field, shows the **number of a set bit**, in the manual's numbering.
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 60 | FaultCode L | — (bitfield) | 1 | 0 | no | low | no |
-| IR 61 | FaultCode H | — (bitfield) | 1 | 0 | no | low | no |
+| IR 60 | FaultCode L | — (bitfield) | 1 | 0 | no | medium | no |
+| IR 61 | FaultCode H | — (bitfield) | 1 | 0 | no | medium | no |
 | IR 62 | WarningCode L | — (bitfield) | 1 | 0 | no | medium | no |
-| IR 63 | WarningCode H | — (bitfield) | 1 | 0 | no | low | no |
+| IR 63 | WarningCode H | — (bitfield) | 1 | 0 | no | medium | no |
 
 ### Where each register lives (XR 60)
 
@@ -411,13 +411,94 @@ field, shows the **number of a set bit**, in the manual's numbering.
 | IR 62 | `0x2000e376` u32 |
 | IR 63 | `0x2000e376` u32 |
 
+### Bit names and ratings (XR 60)
+
+The DSP decides most bits and sends them in the header of every frame. The ARM copies them into IR 60-63 and adds bits 0-7 of both
+words and warnings 8 and 9 itself.
+
+- ✅ **The bit positions are proven** by running the ARM's own receive code on one bit at a time (`tools/xr60_trace.py faults`).
+- 📖 **What sets each bit is read from the code,** mostly the DSP image `FCAA-xx09_DSP_260715`. It hasn't been run.
+- **Three bits are hidden.** The ARM moves fault 14, fault 22 and warning 24 to a flag byte (`0x2000e386`), so no register shows them.
+- **Warnings 16-18 are removed while HR 226 bit 3 is on** (run without grid).
+- **Names** are the manual's (troubleshooting tables, which give no bit numbers). `—` means that source has no name, or none that fits.
+- **Medium** = what sets the bit fits the manual's or the Modbus PDF's meaning. **Low** = no name, no fit, or nothing found that sets it.
+- **Fault 10:** the Modbus PDF calls it multiple masters; the code compares ratings, as the manual says.
+- **Fault 23:** the manual gives 30 V, but the firmware default is 10.0 V.
+
+**Faults**
+
+| bit | what sets it | manual name | Modbus PDF (Table 10) | rating |
+|---|---|---|---|---|
+| 0 | ARM: no valid DSP frame | M3 Rx failure | Internal comm fault 1 | medium |
+| 1 | ARM: invalid model code (`0x08021a38`) | Model fault | Model fault | medium |
+| 2-7 | nothing sets them | — | — | n/a |
+| 8 | parallel CAN counters timed out | Para Comm error | Parallel CAN comm lost | medium |
+| 9 | no master seen for 200 counts | Para master loss | Master lost | medium |
+| 10 | the parallel units' model or rating fields differ | Para rating Diff | Multiple masters | medium |
+| 11 | the parallel units' grid-regulation settings differ | — | AC input inconsistent | low |
+| 12 | off-grid output below 30.0 V with high current | EPS short circuit | UPS short | medium |
+| 13 | relayed; the DSP condition wasn't found | — | Reverse current on UPS | low |
+| 14 | DC bus voltage jumps between two samples. **Hidden:** never reaches IR 60 | Bus short circuit | BUS short | medium |
+| 15 | wrong parallel phase assignment, 50 counts | Para Phase set error | Grid phases inconsistent | medium |
+| 16 | relay self-test fails after 5 retries | Relay fault | Relay check | medium |
+| 17 | frames from the M8 processor lost | M8 Tx failure | Internal comm fault 2 | medium |
+| 18 | frames from the ARM lost | M3 Tx failure | Internal comm fault 3 | medium |
+| 19 | DC bus sum or either half over its limit | Vbus over range | BUS voltage high | medium |
+| 20 | grid voltage or status wrong at step 6 of the relay test | EPS connect fault | EPS connection fault | medium |
+| 21 | a PV input at or above its limit, 26 counts | PV volt high | PV voltage high | medium |
+| 22 | over 100 hardware over-current trips. **Hidden:** never reaches IR 61 | Hard over curr | Over-current | medium |
+| 23 | neutral-to-ground voltage above HR 242 (0.1 V, at least 5.0 V, default 10.0 V), 100 counts | Neutral fault | Neutral fault | medium |
+| 24 | all three PV inputs below 30.0 V with more than 5.0 A | PV short circuit | PV short | medium |
+| 25 | over- or under-temperature | Temperature fault | Radiator temp out of range | medium |
+| 26 | a PV input reads 50.0 V above the DC bus, 100 counts | Bus sample fault | Internal fault | medium |
+| 27 | grid voltage from the DSP and from the M8 differ by over 50.0 V, 200 counts | Inconsistent | Main/redundant CPU sample inconsistent | medium |
+| 28 | parallel units disagree on an on/off-grid or generator flag, 50 counts | — | — | low |
+| 29 | parallel sync signal lost | Para sync loss | — | medium |
+| 30 | GridBOSS voltage over 100.0 V above the inverter's own | — | — | low |
+| 31 | the M8 reports that it receives nothing | M8 Rx fault | Internal comm fault 4 | medium |
+
+**Warnings**
+
+| bit | what sets it | manual name | Modbus PDF (Table 10) | rating |
+|---|---|---|---|---|
+| 0 | ARM: battery messages lost | Bat com failure | Battery comm failure | medium |
+| 1 | ARM: AFCI board messages lost | AFCI com failure | AFCI comm failure | medium |
+| 2 | ARM: arc detected | AFCI high | AFCI high | medium |
+| 3 | ARM: meter messages lost | Meter com failure | Meter comm failure | medium |
+| 4 | ARM: battery permits neither charge nor discharge for 6 messages | — | Charge/discharge forbidden by battery | medium |
+| 5 | ARM: grid self-test state 2 (Italian grid codes) | — | Auto test failed | low |
+| 6 | ARM: rapid-shutdown input active | RSD Active | — | medium |
+| 7 | ARM: an optional RS485 device is silent (HR 233 bit 11 on) | — | LCD comm failure | low |
+| 8 | ARM: firmware identity mismatch, 6 times | Fwm mismatch | FW version mismatch | medium |
+| 9 | ARM: a fan is stuck | Fan stuck | Fan stuck | medium |
+| 10, 11 | nothing sets them | — | — (bit 11: Parallel number out of range) | n/a |
+| 12 | parallel units see grid on only some phases, or disagree about the grid | — | — | low |
+| 13 | parallel: no unit is set as master | Para no BM set | — | medium |
+| 14 | parallel: more than one master | Para multi BM set | — | medium |
+| 15 | relayed; nothing found that sets it | — | Battery reverse connection | low |
+| 16 | no grid voltage | — | Grid power outage | medium |
+| 17 | grid voltage out of range | — | Grid voltage out of range | medium |
+| 18 | grid frequency out of range | — | Grid frequency out of range | medium |
+| 19 | relayed; nothing found that sets it | — | — | low |
+| 20 | PV insulation low | — | PV insulation low | medium |
+| 21 | leakage current trip | Trip by GFCI high | Leakage current high | medium |
+| 22 | DC injection trip | Trip by DCI high | DCI high | medium |
+| 23 | some PV inputs shorted | PV short circuit | PV short | medium |
+| 24 | leakage-current module fault. **Hidden:** never reaches IR 63 | GFCI module fault | — | medium |
+| 25 | battery at or above 118.1 V | — | Battery voltage high | medium |
+| 26 | battery below its cut-off | — | Battery voltage low | medium |
+| 27 | battery below 55.1 V | Bat open | Battery open circuit | medium |
+| 28 | off-grid overload | Off-grid overload | EPS overload | medium |
+| 29 | off-grid over-voltage | Off-grid overvolt | EPS voltage high | medium |
+| 30 | meter reversed | Meter reversed | Meter reverse connection | medium |
+| 31 | the DSP only ever clears it | Off-grid dcv high | DCV high | low |
+
 ### Why these ratings (XR 60)
 
 | field | basis |
 |---|---|
-| IR 60, IR 61 | **low:** Modbus PDF only; the individual bits are not traced |
-| IR 62 | **medium:** bit 0 clears whenever a valid battery frame is parsed, which fits the manual's battery communication warning. The other bits are not traced |
-| IR 63 | **low:** Modbus PDF only; the individual bits are not traced |
+| IR 60, IR 61 | **medium:** the bit positions are black-box, and what the DSP and ARM code sets most bits for fits the manual's fault names and the Modbus PDF. Each bit has its own rating above |
+| IR 62, IR 63 | **medium:** as IR 60 and 61, against the manual's warning names. Bit 0 also clears whenever a valid battery frame is parsed (black-box) |
 
 ## Evidence
 

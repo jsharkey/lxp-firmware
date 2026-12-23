@@ -9,8 +9,8 @@
 | IR 64 | Tinner | all | Internal ring temperature | A board temperature in whole °C, signed (the inverter holds it at 0.1 °C; the register truncates). 12000XP: not served (constant 0). 18kPV: the LCD's T0, the low-voltage (BDC) board, so not the Modbus PDF's "internal ring". 6000XP: a temperature from the USART1 frame; which sensor isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 65 | Tradiator1 | all | Radiator temperature 1 (HMI `T1`, I/O board) | Power-stage temperature in whole °C, signed. 12000XP: HMI and manual `T1`, the I/O board; 18kPV: LCD `T1`, the transformer (BDC(TF)) point; 6000XP: the thermistor channel in the same role as the 12000XP's (physical sensor not proven). The manual's warning/fault limits aren't checked on the ARM: the over-temperature bits come in already set from another processor. | HMI trace |
 | IR 66 | Tradiator2 | all | Radiator temperature 2 (HMI `T2`, motherboard) | Power-stage temperature in whole °C, signed. 12000XP: HMI and manual `T2`, the motherboard; 18kPV: LCD `T2`, the inverter board; 6000XP: the same role as the 12000XP's channel (physical sensor not proven). Limits not checked on the ARM, as for IR 65. | HMI trace |
-| IR 67 | Tbat | 12000XP, 6000XP, XR 60 (unconfirmed) | Battery temperature | 12000XP: not served (constant 0). 6000XP: a temperature from the USART1 frame; whether it's the battery's isn't traced. XR 60: served, not traced. Battery cell temperatures come from the BMS on IR 103/104. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 67 | OcpCount | 18kPV | Over-current trip count | One 16-bit counter of the DSP's hardware over-current (cycle-by-cycle) trips, raw, no unit, wraps at 65535. The grid on/off count printed next to it on the LCD is IR 14. | HMI trace |
+| IR 67 | Tbat | 12000XP, 6000XP | Battery temperature | 12000XP: not served (constant 0). 6000XP: a temperature from the USART1 frame; whether it's the battery's isn't traced. Battery cell temperatures come from the BMS on IR 103/104. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 67 | OcpCount | 18kPV, XR 60 | Over-current trip count | One 16-bit counter of the DSP's hardware over-current (cycle-by-cycle) trips, raw, no unit, wraps at 65535. The grid on/off count printed next to it on the LCD is IR 14. | HMI trace |
 
 `models` says where a row applies; a register with two meanings has two rows ([rules](provenance.md#registers-whose-meaning-differs)).
 
@@ -19,7 +19,7 @@
 - **Temperatures are signed whole °C.** The inverter holds them at 0.1 °C, and the register divides by 10, dropping the
   fraction. The screens' extra decimal isn't reachable over Modbus. Treat the registers as s16: the Modbus PDF marks them
   signed, though its range column prints 0-65535.
-- **IR 67 isn't a temperature on the 18kPV.** There it is the over-current (OCP) trip count, a plain unsigned 16-bit counter with
+- **IR 67 isn't a temperature on the 18kPV or XR 60.** There it is the over-current (OCP) trip count, a plain unsigned 16-bit counter with
   no unit. Don't decode it as a packed pair: the grid on/off count is IR 14
   ([IR 12-14](IR012_014-VacR_VacS_VacT.md#18kpv)).
 - **IR 64 and 67 are served on the 18kPV and 6000XP only.** The 12000XP reads a constant 0.
@@ -163,7 +163,7 @@ The 6000XP manual gives NTC limits (p.56 W013, p.59 E025) but no reading of any 
 | IR 64 | Tinner | °C | 1 (signed) | 0 | no | low | no |
 | IR 65 | Tradiator1 | °C | 1 (signed) | 0 | no | low | no |
 | IR 66 | Tradiator2 | °C | 1 (signed) | 0 | no | low | no |
-| IR 67 | Tbat | °C | — | — | no | low | no |
+| IR 67 | OcpCount | count | 1 | 0 | no | low | no |
 
 ### Where each register lives (XR 60)
 
@@ -179,7 +179,7 @@ The 6000XP manual gives NTC limits (p.56 W013, p.59 E025) but no reading of any 
 | field | basis |
 |---|---|
 | IR 64, IR 65, IR 66 | **low:** Modbus PDF only. The firmware divides a signed telemetry word by 10, consistent with whole °C, but nothing ties it to a sensor |
-| IR 67 | **low:** Modbus PDF only; a DSP telemetry word served raw, so its scale is open |
+| IR 67 | **low:** firmware only: the DSP adds one per hardware over-current (PWM trip) event (📖). No document names it |
 
 ## Evidence
 

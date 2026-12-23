@@ -371,7 +371,7 @@ difference only and doesn't block very high.
 |---|---|---|---|---|---|---|---|
 | HR 64 | ChargePowerPercentCMD | % | 1 | 0 | no | low | 0-100 (100) |
 | HR 65 | DischgPowerPercentCMD | % | 1 | 0 | no | low | 0-100 (100) |
-| HR 66 | ACChgPowerCMD | kW | — | — | no | medium name, low unit | 0-50 (50) |
+| HR 66 | ACChgPowerCMD | kW | 0.1 | 1 | no | medium | 0 to the rated limit, 165 at 18 kW (50) |
 | HR 67 | ACChgSOCLimit | % | 1 | 0 | no | medium | 6-100 (100) |
 | HR 68 lo | ACChgStartHour | h | 1 | 0 | no | medium | 0-23 (0) |
 | HR 68 hi | ACChgStartMinute | min | 1 | 0 | no | medium | 0-59 (0) |
@@ -385,10 +385,10 @@ difference only and doesn't block very high.
 | HR 72 hi | ACChgStartMinute2 | min | 1 | 0 | no | medium | 0-59 (0) |
 | HR 73 lo | ACChgEndHour2 | h | 1 | 0 | no | medium | 0-23 (0) |
 | HR 73 hi | ACChgEndMinute2 | min | 1 | 0 | no | medium | 0-59 (0) |
-| HR 74 | ChgFirstPowerCMD | kW | — | — | no | medium name, low unit | 0 (50) |
+| HR 74 | ChgFirstPowerCMD | kW | 0.1 | 1 | no | medium | 0 to the rated limit, 165 at 18 kW (50) |
 | HR 75 | ChgFirstSOCLimit | % | 1 | 0 | no | medium | 0-100 (100) |
 | HR 76-81 | ChgFirstStart/End{Hour,Minute}{,1,2} | h / min | 1 | 0 | no | medium | hour 0-23, minute 0-59 (varies) |
-| HR 82 | ForcedDischgPowerCMD | kW | — | — | no | medium name, low unit | 0 (50) |
+| HR 82 | ForcedDischgPowerCMD | kW | 0.1 | 1 | no | medium | 0 to the rated limit, 165 at 18 kW (50) |
 | HR 83 | ForcedDischgSOCLimit | % | 1 | 0 | no | medium | 0-100 (20) |
 | HR 84-89 | ForcedDischgStart/End{Hour,Minute}{,1,2} | h / min | 1 | 0 | no | medium | hour 0-23, minute 0-59 (0) |
 
@@ -418,15 +418,28 @@ difference only and doesn't block very high.
 | field | basis |
 |---|---|
 | HR 64, HR 65 | **low:** Modbus PDF only; the register is served and its use is not traced |
-| HR 66 | **medium name, low unit:** read by the routine that checks the AC-charge time windows (`0x08069714`); the manual names the setting in kW, but the 0-50 limit doesn't settle the scale |
+| HR 66 | **medium:** read by the routine that checks the AC-charge time windows (`0x08069714`), and the manual names the setting in kW. Black-box (`tools/xr60_trace.py scales`): 0.1 kW, turned into a percentage of the unit's limit ([how](#power-settings-hr-66-74-82-xr-60)) |
 | HR 67 | **medium:** percentage limits that must stay above HR 160 (start SOC); the manual names the pair |
 | HR 68 lo to HR 73 hi | **medium:** black-box: the firmware switches AC charge on when the clock (HR 13/14) is inside this window |
-| HR 74 | **medium name, low unit:** read by the PV-first routine (`0x08069100`). The scale is open: with no rated power in the emulator only 0 was accepted |
+| HR 74 | **medium:** read by the PV-first routine (`0x08069100`); scale as HR 66 |
 | HR 75 | **medium:** black-box (`tools/xr60_trace.py settings`): PV-first charging stops at this SOC |
 | HR 76-81 | **medium:** black-box: the firmware switches PV-first charging on when the clock (HR 13/14) is inside this window |
-| HR 82 | **medium name, low unit:** read by the forced-discharge routine (`0x08068c02`). The scale is open: with no rated power in the emulator only 0 was accepted |
+| HR 82 | **medium:** read by the forced-discharge routine (`0x08068c02`); scale as HR 66 |
 | HR 83 | **medium:** black-box (`tools/xr60_trace.py settings`): forced discharge stops at this SOC and resumes 5 % higher |
 | HR 84-89 | **medium:** black-box: the firmware switches the forced-discharge window flag on when the clock (HR 13/14) is inside this window |
+
+### Power settings HR 66, 74, 82 (XR 60)
+
+✅ The ARM sends the DSP a percentage: `raw × 100 ÷ limit`, and refuses anything above the limit. The limit follows the unit's rated
+power code, which the ARM builds from HR 0 / HR 1 data. With the code whose rating is 18.0 kW in the DSP's table, the limit is 165:
+
+| raw | 20 | 45 | 80 | 100 | 150 | 165 | 166 |
+|---|---|---|---|---|---|---|---|
+| sent, % | 12 | 27 | 48 | 61 | 91 | 100 | refused |
+
+- **0.1 kW** follows from the limit (165 = 16.5 kW, against 16 kW of rated output on the spec sheet) and the DSP's rated-power table.
+- ❓ That a production XR 60 uses the 18.0 kW code is inferred from the spec sheet. Other codes have limits of 50-155.
+- Before the rated power is set, the limit is 50.
 
 ## Evidence
 

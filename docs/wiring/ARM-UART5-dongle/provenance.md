@@ -804,11 +804,12 @@ decision (2026-12) **no 18kPV evidence or rating is carried over**.
 - **Not used:** the Monitor Center documents, which don't mention the XR 60.
 - **Defaults and ranges** are those after the firmware's own factory reset (HR 11 = 2) in the emulator. Ranges are for one
   register at a time, so a limit that follows another register is shown at that register's default. HR 0 was 0, so limits
-  set by the power rating may differ on a real unit.
+  set by the power rating may differ on a real unit. HR 66, 74, 82 and 103 were also run at the 18.0 kW rating.
 
 Tools: `tools/reg_ram_trace.py` (RAM behind each register), `tools/xr60_trace.py` (battery CAN, DSP telemetry, energy
 counters, power words, and what the settings switch) and `tools/write6k.py --xr60` (write limits and defaults). Results:
-[`docs/59`](../../59-xr60-firmware-findings.md). Code comparisons were read by hand; the basis cells give the addresses. The emulator runs the ARM only, and no real XR 60 has
+[`docs/59`](../../59-xr60-firmware-findings.md) and, for the DSP image `FCAA-xx09_DSP_260715`, [`docs/60`](../../60-xr60-dsp-and-per-pack.md). The DSP was
+read, not run, so on its own it supports a rating only where a document gives the same meaning. Code comparisons were read by hand; the basis cells give the addresses. The emulator runs the ARM only, and no real XR 60 has
 been captured.
 
 ## The home columns (`12000XP home`, `18kPV home`)

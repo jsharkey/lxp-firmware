@@ -423,8 +423,8 @@ The manual is silent on HR 179 bits 0, 1, 4-7, 9 and 10.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 176 | MaxGridInputPower | kW | — | — | no | low | any value (65535) |
-| HR 177 | GenRatePower | W | — | — | no | medium name, low unit | any value (120) |
+| HR 176 | MaxGridInputPower | kW | 0.1 | 1 | no | medium | any value (65535) |
+| HR 177 | GenRatePower | kW | 0.1 | 1 | no | medium | any value (120) |
 | HR 178 lo bit 0 | Fan1Slope | — | — | — | no | n/a (not served) | — |
 | HR 178 lo bits 1-7 | Fan1MaxSpeed | — | — | — | no | n/a (not served) | — |
 | HR 178 hi bit 0 | Fan2Slope | — | — | — | no | n/a (not served) | — |
@@ -461,8 +461,8 @@ The manual is silent on HR 179 bits 0, 1, 4-7, 9 and 10.
 
 | field | basis |
 |---|---|
-| HR 176 | **low:** Modbus PDF only; any value is accepted, so the scale is open |
-| HR 177 | **medium name, low unit:** the manual names a rated generator power in W; any value is accepted, so the scale is open |
+| HR 176 | **medium:** Modbus PDF + firmware: the ARM sends it raw (black-box) and the DSP multiplies it by 100 W (📖), so 0.1 kW. 65535 is no limit |
+| HR 177 | **medium:** the manual names a rated generator power. Black-box (`tools/xr60_trace.py scales`): it is sent in the same place as HR 176, instead of it, while the generator is the source, so it has the same 0.1 kW scale |
 | HR 178 lo bit 0, HR 178 lo bits 1-7, HR 178 hi bit 0, HR 178 hi bits 1-7 | **n/a (not served):** the register answers a constant and reads no RAM |
 | HR 179 b0, HR 179 b1, HR 179 b2, HR 179 b3, HR 179 b4, HR 179 b5, HR 179 b6 | **low:** Modbus PDF only; the register is served and its use is not traced |
 | HR 179 b7, HR 179 b8 | **low:** the Modbus PDF does not name this bit; the name comes from other models and its use is not traced |

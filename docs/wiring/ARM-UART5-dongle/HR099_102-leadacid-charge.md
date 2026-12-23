@@ -174,8 +174,8 @@ All five are **very high:** LCD trace + 6000XP manual (table above) + Modbus PDF
 |---|---|---|---|---|---|---|---|
 | HR 99 | ChargeVoltRef | V | 0.1 | 1 | no | medium | 1000-1180 (1050) |
 | HR 100 | CutVoltForDischg | V | 0.1 | 1 | no | medium | 750 (750) |
-| HR 101 | ChargeCurr | A | — | — | no | low | 0-2240 (120) |
-| HR 102 | DischgCurr | A | — | — | no | low | 0-2240 (120) |
+| HR 101 | ChargeCurr | A | 1 | 0 | no | medium | 0-2240 (120) |
+| HR 102 | DischgCurr | A | 1 | 0 | no | medium | 0-2240 (120) |
 | HR 144 | FloatChargeVolt | V | 0.1 | 1 | no | medium | 800-1050 (1000) |
 
 ### Where each register lives (XR 60)
@@ -194,7 +194,7 @@ All five are **very high:** LCD trace + 6000XP manual (table above) + Modbus PDF
 |---|---|
 | HR 99 | **medium:** limits 100.0-118.0 V fit the roughly 100 V battery in the manual |
 | HR 100 | **medium:** default 75.0 V, below the roughly 100 V battery in the manual; the write limit is tied to HR 169 |
-| HR 101, HR 102 | **low:** Modbus PDF only; limits of 0-2240 leave the scale open |
+| HR 101, HR 102 | **medium:** Modbus PDF + black-box (`tools/xr60_trace.py scales`): whole A. The ARM sends the DSP the smallest of this setting, an inverter limit (120 A in the emulator) and, unless the battery type is lead-acid, the battery's own limit. The 0-2240 write range is far above any of them |
 | HR 144 | **medium:** limits 80.0-105.0 V fit the roughly 100 V battery, below the charge voltage |
 
 ## Evidence

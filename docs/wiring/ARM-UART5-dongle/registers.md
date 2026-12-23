@@ -123,7 +123,7 @@ Policy and rationale: [`docs/51`](../../51-daybreak-feature-flags.md).
 | **200–399** | factory, beyond-spec | **in use** (IR); reserved (HR) | live 12000XP capture: factory serves non-zero **IR 174, 193–194, 199–200, 203–204**, and the dongle uploads **IR 0–380** every cycle (`tools/lxp_pcap.py --reg 127/254`, [`docs/34`](../../34-multi-battery-can.md)); factory `0x06` probed to HR 260 ([`docs/44`](../../44-dongle-modbus-crash-surface.md)) |
 | **400–4094** | factory growth reserve | ⛔ never allocate; **in use** IR 400-519, 521-598, 600-899, 1000-1119 | headroom for the factory's still-growing map (spec 152 → live 204 → polled 380). The factory serves an extended IR block at 521-598 ([`IR521_598-extended-block.md`](IR521_598-extended-block.md)). Its read handler also serves the fault history IR 400-519, the warning history IR 1000-1119 and a 300-word table at IR 600-899 straight from RAM ([`IR400_1119-event-history.md`](IR400_1119-event-history.md); found 2026-12, on the 12000XP and the 6000XP) |
 | **4095–4999** | factory **read-guard band** | ⛔ never allocate | factory read path rejects HR reads with `start+count` landing in `[4095, 5000)` → exception 2 (docs/44; re-measured: HR 4094 ×8 → exception 2). Ours must keep that answer (parity). IR side: reserved for symmetry. |
-| **5000–5999** | factory **battery bank** | in use 5000–5126 (IR); rest reserved | [`IR5000_5126-perpack.md`](IR5000_5126-perpack.md); 30-register stride per pack, so reserve room for more packs. HR 5000–5999 reserved for symmetry (per-pack settings, if the factory ever adds them). |
+| **5000–5999** | factory **battery bank** | in use 5000–5126 (IR), 5000–5017 (HR, XR 60 and 18kPV); rest reserved | [`IR5000_5126-perpack.md`](IR5000_5126-perpack.md); 30-register stride per pack, so reserve room for more packs. HR 5018–5999 reserved: HR 5000–5017 hold per-pack settings on the XR 60 and 18kPV. |
 | **6000–9999** | factory growth reserve | ⛔ never allocate | — |
 | **10000–10999** | **Daybreak window**: 25 blocks × 40 | allocated (⬜ not implemented) | block *k* = **10000 + 40·k**, the same *k* in IR (telemetry) and HR (settings/commands). See below. |
 | **11000–19999** | Daybreak growth reserve | reserved | for Daybreak features that outgrow 25 blocks; same 40-block rule |
@@ -210,7 +210,7 @@ getter returns a constant for that register.
 | 521-598 | *(beyond the PDF)* | various | extended block (e.g. IR 554 VbusN, IR 582 ExitReason1) | [→](IR521_598-extended-block.md) |
 | 600-899 | — | | 300-word table, cleared at boot; writer not found | [→](IR400_1119-event-history.md) |
 | 1000-1119 | WarnHist[0..19] | — | **warning history**, same layout with the warning bit | [→](IR400_1119-event-history.md) |
-| **5000-5126** | **per-pack battery bank** | — | **undocumented**; CAN-`0x4xx`-fed, **dormant across the EG4 battery line (3 models checked)** | [→](IR5000_5126-perpack.md) |
+| **5000-5126** | **per-pack battery bank** | — | **undocumented**; filled by EG4 batteries over CAN `0x4xx`; HR 5000-5017 is a separate block on the XR 60 and 18kPV | [→](IR5000_5126-perpack.md) |
 | **10000-10039** | **Daybreak capability / feature status** | — | **Daybreak-only** (block 0): `"DAYB"` magic, schema, SUPPORTED / ACTIVE / SAVED feature masks; ⬜ not implemented (T29) | [→](IR10000_10039-Daybreak-capability.md) |
 | 10040-10999 | Daybreak feature blocks 1-24 | — | **Daybreak-only**, exception 2 unless the owning feature is ACTIVE ([`docs/51`](../../51-daybreak-feature-flags.md)) | — |
 

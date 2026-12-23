@@ -18,6 +18,12 @@
                     Modbus, seeds the clock / SOC / battery voltage / PV power, runs the routine that
                     uses them and prints its output flag.
 
+  faults            DSP header -> IR 60-63: sets one header bit at a time and runs the ARM's receive code.
+                    Three bits show in no register (flag byte 0x2000e386).
+  scales            what the kW and A settings become in the settings frame for the DSP, with the rated
+                    power code set to 12 (18.0 kW in the DSP's table) and the battery type to lithium.
+  sochold           HR 5000-5017: which writes are accepted, and the byte each one lands in.
+
 A register that follows a field in every run is proven to carry it. One that is missing is only "not
 shown here": other code may gate or compute it.
 
@@ -281,9 +287,109 @@ def cmd_settings(_):
     show("  PV first HR 75=60", xs, run(PVF, 0x2000eb27, [step(soc=x) for x in xs]), "%")
 
 
+def cmd_faults(_):
+    from unicorn.arm_const import UC_ARM_REG_PC, UC_ARM_REG_R4, UC_ARM_REG_R5, UC_ARM_REG_R6
+    w = WriterXR()
+    s = w.sim
+
+    def go(frame):
+        s.restore(w.snap)
+        s.uc.mem_write(FRAME, bytes(frame))
+        s.uc.mem_write(0x2000e376, bytes(17))
+        for r, v in ((UC_ARM_REG_R4, 0x2000eb7e), (UC_ARM_REG_R5, 0x2000eb52), (UC_ARM_REG_R6, FRAME)):
+            s.uc.reg_write(r, v)
+        s.uc.emu_start(0x0801c208 | 1, 0x0801c56a, count=200000)       # inside the receive task 0x0801c130
+        assert s.uc.reg_read(UC_ARM_REG_PC) == 0x0801c56a, "stopped early"
+        b = w.bank("ir")
+        return b[60] | b[61] << 16, b[62] | b[63] << 16, s.rbytes(0x2000e386, 1)[0]
+    base = [0] * 50
+    base[0], base[8] = 0x44, 5
+    b0 = go(base)
+    bits = lambda x: [i for i in range(32) if x >> i & 1]
+    for off in (4, 5, 6, 7, 0x2e, 0x2f):
+        for bit in range(8):
+            f = list(base)
+            f[off] |= 1 << bit
+            flt, wrn, hid = (x ^ y for x, y in zip(go(f), b0))
+            print("  header byte 0x%02x bit %d: %s" % (off, bit, "; ".join(
+                "%s %s" % (n, bits(v)) for n, v in (("fault", flt), ("warning", wrn), ("hidden flag", hid)) if v)
+                or "nothing"))
+
+
+def cmd_scales(_):
+    w = WriterXR()
+    s = w.sim
+
+    def frame(t):
+        s.uc.mem_write(0x2000eb54, bytes([t]))
+        s.uc.mem_write(0x2000df80, bytes(80))
+        s.call(0x0801b154, (4,))
+        return s.rbytes(0x2000df80 + 4, 64)
+    code = 12
+    s.restore(w.snap)
+    a, b = s.rbytes(0x2000d570, 1)[0], s.rbytes(0x2000d573, 1)[0]
+    s.uc.mem_write(0x2000d570, bytes([a & 0x1f | (code & 7) << 5]))
+    s.uc.mem_write(0x2000d573, bytes([b & 0xfe | code >> 3]))
+    s.uc.mem_write(0x2000ebb7, bytes([code]))
+    s.call(0x08021a38, ())
+    s.uc.mem_write(0x2000ebb7, bytes([code]))
+    w.snap = s.snapshot()
+
+    def row(reg, vals, get, unit):
+        out = []
+        for v in vals:
+            r = w.write(reg, v)
+            if r["exception"] is not None or r["error"]:
+                out.append("%d refused" % v)
+            else:
+                out.append("%d -> %s" % (v, get()))
+        print("  HR %d (%s): %s" % (reg, unit, ", ".join(out)))
+    for reg, addr in ((66, 0x20000106), (74, 0x20000108), (82, 0x20000109)):
+        row(reg, (20, 45, 80, 100, 150, 165, 166), lambda a=addr: (frame(0), s.rbytes(a, 1)[0])[1], "% of rated")
+    row(103, (20, 90, 120, 180), lambda: (frame(6), s.rbytes(0x20000105, 1)[0])[1], "% of rated")
+    row(176, (50, 100, 200), lambda: struct.unpack_from(">H", frame(3), 0x18)[0], "word sent, x 100 W in the DSP")
+
+    def generator():
+        s.uc.mem_write(0x2000eb95, b"\1")
+        return struct.unpack_from(">H", frame(3), 0x18)[0]
+    row(177, (50, 100, 200), generator, "same word, sent instead while the generator is the source")
+
+    def amps(cap):
+        o = s.rbytes(BRAND, 1)[0]
+        s.uc.mem_write(BRAND, bytes([o & ~3 | 2]))
+        for off in (0x64, 0x6c):
+            s.uc.mem_write(0x2000c26c + off, struct.pack("<H", cap))
+        f = frame(5)
+        return [i / 10 for i in struct.unpack_from(">2H", f, 0x12)]
+    for reg in (101, 102):
+        for cap in (300, 2000):
+            row(reg, (20, 50, 100), lambda c=cap: amps(c), "A sent [charge, discharge], battery limit %d A" % (cap // 10))
+
+
+def cmd_sochold(_):
+    w = WriterXR()
+    s = w.sim
+    for reg in (5000, 5001, 5015, 5016, 5017):
+        out = []
+        for v in (0x3264, 0xffff, 0x6564, 0x6465, 0):
+            s.restore(w.snap)
+            f = bytes([0, 6]) + bytes(10) + struct.pack("<HH", reg, v)
+            f += struct.pack("<H", w.crc(f))
+            s.wbytes(w.REPLY, bytes(280))
+            s.wbytes(w.REQ, f)
+            s.call(w.DISPATCH, (w.REQ, len(f), 0))
+            if s.rbytes(w.REPLY, 2)[1] & 0x80:
+                out.append("%04x refused" % v)
+                continue
+            soc = {i: x for i, x in enumerate(s.rbytes(0x2000e53c, 32)) if x != 0xff}
+            out.append("%04x -> packs %s, words %s" % (v, soc, s.rbytes(0x2000e93e, 4).hex()))
+        print("  HR %d: %s" % (reg, "; ".join(out)))
+
+
 def main():
     args = sys.argv[1:]
-    cmds = {"can": cmd_can, "dsp": cmd_dsp, "power": cmd_power, "energy": cmd_energy, "settings": cmd_settings}
+    cmds = {"can": cmd_can, "dsp": cmd_dsp, "power": cmd_power, "energy": cmd_energy, "settings": cmd_settings,
+            "faults": cmd_faults, "scales": cmd_scales, "sochold": cmd_sochold}
     if not args or args[0] not in cmds:
         sys.exit(__doc__)
     cmds[args[0]]([int(a) for a in args[1:]])

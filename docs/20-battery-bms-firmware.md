@@ -131,7 +131,7 @@ summary, min/max cell voltage & temp, module counts, capacity, version, serial).
 How the inverter treats them is decoded in
 [the ingest map below](#what-the-inverter-does-with-the-extended-frames); the short
 version is **only the aggregate block reaches the dongle** (IR 81–106). Full
-dormant-`0x4xx`-bank and CAN firmware-update findings in
+`0x4xx`-bank and CAN firmware-update findings in
 [`docs/34` — multi-battery CAN](34-multi-battery-can.md) (§2b).
 
 Immediately after the table sits the manufacturer-name payload `EG4/LUX`
@@ -156,7 +156,7 @@ where each lands. Across all three EG4 packs (which emit the same families —
 | **aggregate** `0x351/355/356/359/35a/35b/35c/35e/35f` | `sub_08021694` + `sub_08021a1c` | the input-register image | **✔ served** — [IR 81–106](wiring/ARM-UART5-dongle/IR081_106-BMS.md), IR 5 |
 | **extended** `0x311–0x321` | `sub_08021b68` | fixed scalar RAM (`0x2000a87e…0x2000a8a2`, `0x2000a9b2…0x2000a9c2`) | ✗ — consumed only by internal CAN re-forwarders (`sub_0802138e`/`sub_08021850`), **not** read by the Modbus getters |
 | **cell / stack detail** `0x370–0x381` (min/max cell V & T, module counts, capacity, SW/HW version, serial) | **none** | — | ✗ — **not parsed at all**; the ARM has no `0x370–0x381` dispatch (verified: zero CAN-id compares in that range). Received on the bus and dropped. |
-| **per-pack bank** (CAN `0x400|sub<<5|pack`) | `sub_080205d4` → IR 5000–5126 | per-pack array `0x2000691c` | ✗ — real path, but **no EG4 pack emits `0x4xx`** (docs/34 §2b), so dormant |
+| **per-pack bank** (CAN `0x400|sub<<5|pack`) | `sub_080205d4` → IR 5000–5126 | per-pack array `0x2000691c` | **✔ served** — EG4 packs send these frames when polled with `0x405` ([docs/60](60-xr60-dsp-and-per-pack.md#2-who-fills-ir-5000-5126)) |
 
 So beyond the aggregate pack summary, **no per-battery or per-cell detail is
 reachable from this inverter** — the richest frames (`0x370–0x381`: cell min/max

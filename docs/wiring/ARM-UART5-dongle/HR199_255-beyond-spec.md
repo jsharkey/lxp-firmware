@@ -599,11 +599,12 @@ Only HR 204, 227 and 228 are traced on the LCD.
 | HR 220, HR 221 | **medium:** black-box (`tools/xr60_trace.py settings`): AC couple goes on at or below the start SOC and off at the end SOC, which is how the manual describes the Existing PV Link |
 | HR 222, HR 223 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. The firmware does compare it with the battery voltage in the AC-couple routine, which gives the 0.1 V scale |
 | HR 224, HR 225 | **low:** served, but the meaning is not traced |
-| HR 226 b2, HR 226 b3, HR 226 b4, HR 226 b15, HR 227, HR 228 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Served; its use is not traced |
+| HR 226 b3 | **low:** the name comes from our work on other models, and no XR 60 document gives it. While it is on, the ARM drops the grid warnings 16-18 from IR 63 |
+| HR 226 b2, HR 226 b4, HR 226 b15, HR 227, HR 228 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Served; its use is not traced |
 | HR 229 | **n/a (not served):** the register answers a constant and reads no RAM |
 | HR 232 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Served; its use is not traced |
 | HR 234 | **low:** served, but the meaning is not traced |
-| HR 237 | **medium name, low unit:** the manual names a generator cooldown time in minutes; limits 1-255 leave the scale open |
+| HR 237 | **medium name, low unit:** the manual names a generator cooldown time in minutes; limits 1-255 leave the scale open. The DSP treats anything under 4 as 4 (📖) |
 | HR 246 lo b0, HR 246 lo b1-7, HR 246 hi b0, HR 246 hi b1-7, HR 247 b0, HR 247 b1-7 | **n/a (not served):** the register answers a constant and reads no RAM |
 | HR 253 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Served; its use is not traced |
 | HR 254 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Its limits of 20-100 look like a percentage, not a voltage |

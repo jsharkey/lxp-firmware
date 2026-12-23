@@ -2,16 +2,10 @@
  * Per-pack battery telemetry — undocumented Modbus input registers 5000-5126.
  * (docs/34 §2b; factory getter sub_08020cc0, CAN parser sub_080205d4.)
  *
- * NOTE — fed ONLY by CAN 0x4xx (sub_080205d4); populated on a live stack, feed
- * unexplained. The inverter serves this bank from a per-pack array filled ONLY by CAN
- * 0x4xx frames -- re-confirmed in the harness (aggregate-only and the EG4-LL 0x3xx/
- * 0x37x frames both leave it all-zero). A production-12000XP capture (docs/34 §2d)
- * shows the bank POPULATED with two real packs, which pins the field semantics in the
- * enum below. BUT the capture's packs are EG4-LL (BATT_IN280-Z03T13), whose bench
- * image emits no 0x4xx in its static TX table, and the ASCII Battery_ID is not a code
- * literal in any image -- so HOW the live stack emits the 0x4xx this bank needs is an
- * OPEN question (likely a master-mode per-pack emitter; needs a CAN capture). docs/34
- * §2d. Field addressing + semantics below are solid; the battery-side feed is not.
+ * Fed ONLY by CAN 0x4xx (sub_080205d4). EG4 batteries send those frames when the inverter
+ * polls with an all-zero CAN id 0x405 (docs/60): tools/perpack_fields.py runs a battery's
+ * own frame builder into the factory parser and reads every word back. A production-12000XP
+ * capture (docs/34 §2d) shows the bank populated with two real packs.
  *
  * Beyond the aggregate BMS block (IR 81-106), the factory serves PER-PACK battery
  * telemetry on a separate high register range that no public EG4 map lists. The
@@ -33,7 +27,7 @@
  * carries the live register values. The structural PP_S<sub>_W<word> names stay as
  * the stable index; each field's confirmed meaning is in the trailing comment.
  * Meanings tagged [xref IRnn] are cross-checked against a known-scale aggregate
- * register in the same capture; others are the best read from magnitude ("prob.").
+ * register in the same capture; the others come from the battery firmware (docs/60).
  */
 #ifndef INV_PERPACK_MAP_H
 #define INV_PERPACK_MAP_H
@@ -62,18 +56,18 @@
  * the pack at base 5000.
  */
 enum pp_field {
-    PP_S0_W0 =  0,   /* 0x400 s0 b[0:1]  -- (zero in capture) */
-    PP_S0_W1 =  1,   /* 0x400 s0 b[2:3]  -- (zero in capture) */
-    PP_S0_W2 =  2,   /* 0x400 s0 lo=b4,hi=b7 (split) -- status/flags (0xc002) */
-    PP_S0_W3 =  3,   /* 0x400 s0 b[5:6]  -- charge-current limit, prob. (0.1 A) */
+    PP_S0_W0 =  0,   /* 0x400 s0 b[0:1]  -- protection bits, as CAN 0x359 (zero in capture) */
+    PP_S0_W1 =  1,   /* 0x400 s0 b[2:3]  -- alarm bits, as CAN 0x359 (zero in capture) */
+    PP_S0_W2 =  2,   /* 0x400 s0 lo=b4,hi=b7 (split) -- pack count | permits: b7 charge, b6 discharge */
+    PP_S0_W3 =  3,   /* 0x400 s0 b[5:6]  -- capacity, Ah */
     PP_S1_W0 =  4,   /* 0x420 s1 b[0:1]  -- charge-voltage ref, 0.1 V [xref IR83] */
-    PP_S1_W1 =  5,   /* 0x420 s1 b[2:3]  -- discharge-current limit, prob. (0.1 A) */
-    PP_S1_W2 =  6,   /* 0x420 s1 b[4:5]  -- limit, prob. */
-    PP_S1_W3 =  7,   /* 0x420 s1 b[6:7]  -- limit, prob. */
+    PP_S1_W1 =  5,   /* 0x420 s1 b[2:3]  -- charge-current limit, 0.1 A */
+    PP_S1_W2 =  6,   /* 0x420 s1 b[4:5]  -- discharge-current limit, 0.1 A */
+    PP_S1_W3 =  7,   /* 0x420 s1 b[6:7]  -- discharge cut-off voltage, 0.1 V */
     PP_S2_W0 =  8,   /* 0x440 s2 b[0:1]  -- pack voltage, 0.01 V [xref IR4@0.1V] */
     PP_S2_W1 =  9,   /* 0x440 s2 b[2:3]  -- pack current, signed 0.1 A */
     PP_S2_W2 = 10,   /* 0x440 s2 b[4:5]  -- SOC(lo)|SOH(hi), % [xref IR5] */
-    PP_S2_W3 = 11,   /* 0x440 s2 b[6:7]  -- cycle count, prob. */
+    PP_S2_W3 = 11,   /* 0x440 s2 b[6:7]  -- cycle count */
     PP_S3_W0 = 12,   /* 0x460 s3 b[0:1]  -- max cell temp [xref IR103] */
     PP_S3_W1 = 13,   /* 0x460 s3 b[2:3]  -- min cell temp [xref IR104] */
     PP_S3_W2 = 14,   /* 0x460 s3 b[4:5]  -- max cell voltage, mV [xref IR101] */

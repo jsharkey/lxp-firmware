@@ -7,12 +7,11 @@
 | reg | field | models | name | description | metadata source |
 |---|---|---|---|---|---|
 | IR 12 | VacR | all | Grid voltage | Grid voltage (L1-L2 on these split-phase units), 0.1 V per count, 1 dp. On the 12000XP it is the safety CPU's own grid sample; the 6000XP serves the same value (its LCD shows only the per-leg IR 193/194). | HMI trace |
-| IR 13 | VacS | XR 60 (unconfirmed) | S-phase mains voltage | The Modbus PDF's name; no model is known to serve it. The XR 60 packs two bytes here, so it probably isn't a voltage there either. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 13 | GenVoltMirror | 12000XP, 6000XP | Generator voltage (copy of IR 121) | Generator-port voltage, 0.1 V, 1 dp. It is the same RAM as IR 121 (`GenVolt`), so publish only one of them. | HMI trace |
-| IR 13 | NoDisChgReason | 18kPV | No-discharge / no-charge reason | A packed byte pair. The low byte is the no-discharge / no-charge reason, shown as two digits on the LCD (codes not decoded); the high byte reaches no screen. | HMI trace |
-| IR 14 | VacT | 6000XP (unconfirmed), XR 60 (unconfirmed) | T-phase mains voltage | The Modbus PDF's name; no model is known to serve it. Served on the 6000XP and XR 60, not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 13 | NoDisChgReason | 18kPV, XR 60 | No-discharge / no-charge reason | A packed byte pair. 18kPV: the low byte is the no-discharge / no-charge reason, shown as two digits on the LCD (codes not decoded); the high byte reaches no screen. XR 60: low byte = why discharging isn't allowed, high byte = why charging isn't ([codes](#ir-13-codes-xr-60)). | HMI trace |
+| IR 14 | VacT | 6000XP (unconfirmed) | T-phase mains voltage | The Modbus PDF's name; no model is known to serve it. Served on the 6000XP, not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 14 | StatusFlags | 12000XP | Status flags | A status word. Bit 10 = generator charging active (set by the ARM); bit 11 = a confirmation flag the generator-charge logic tests. The other bits aren't traced. | firmware trace |
-| IR 14 | GridOnOffCount | 18kPV | Grid on/off count | A count of grid on/off switches (the DSP's state moving between grid-tied and off-grid, either way), one u16, raw, wraps at 65535. The OCP count printed next to it on the LCD is IR 67. | HMI trace |
+| IR 14 | GridOnOffCount | 18kPV, XR 60 | Grid on/off count | A count of grid on/off switches (the DSP's state moving between grid-tied and off-grid, either way), one u16, raw, wraps at 65535. The OCP count printed next to it on the LCD is IR 67. | HMI trace |
 
 `models` says where a row applies; a register with two meanings has two rows ([rules](provenance.md#registers-whose-meaning-differs)).
 
@@ -24,8 +23,8 @@
 
   | | 12000XP | 18kPV | 6000XP | XR 60 |
   |---|---|---|---|---|
-  | IR 13 | generator voltage, 0.1 V (= IR 121) | packed byte pair, low byte = no-discharge / no-charge reason | generator voltage, 0.1 V (= IR 121) | two packed bytes, meaning unknown |
-  | IR 14 | status flags | grid on/off event count | served, not traced | served, not traced |
+  | IR 13 | generator voltage, 0.1 V (= IR 121) | packed byte pair, low byte = no-discharge / no-charge reason | generator voltage, 0.1 V (= IR 121) | low byte = no-discharge reason, high byte = no-charge reason |
+  | IR 14 | status flags | grid on/off event count | served, not traced | grid on/off event count |
 
 - **Per-leg grid voltages** are elsewhere: IR 193/194 on the 12000XP and 6000XP, IR 140/141 on the 18kPV
   ([IR 153-235](IR153_235-beyond-spec.md)).
@@ -143,8 +142,8 @@ same place in the tag, and both getters apply the same transform (`tools/tag49_m
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 12 | VacR | V | 0.1 | 1 | no | medium | no |
-| IR 13 | VacS | — | — | — | no | low | no |
-| IR 14 | VacT | — | — | — | no | low | no |
+| IR 13 | NoDisChgReason | — | — | — | no | low | no |
+| IR 14 | GridOnOffCount | count | 1 | 0 | no | low | no |
 
 ### Where each register lives (XR 60)
 
@@ -159,8 +158,21 @@ same place in the tag, and both getters apply the same transform (`tools/tag49_m
 | field | basis |
 |---|---|
 | IR 12 | **medium:** the firmware compares it with the grid voltage trip points HR 29 and HR 30, so it is a grid voltage on their 0.1 V scale |
-| IR 13 | **low:** served, but packed from two separate bytes, so it is not a voltage. Meaning unknown |
-| IR 14 | **low:** served from a DSP telemetry word whose meaning is not traced; the Modbus PDF name (a phase voltage) is unconfirmed on this split-phase model |
+| IR 13 | **low:** firmware only (📖 DSP code; the path to the register is black-box). No document names it |
+| IR 14 | **low:** firmware only: the DSP adds one each time it moves between grid-tied and off-grid, either way. No document names it |
+
+### IR 13 codes (XR 60)
+
+📖 Read from the DSP code. 0 = allowed.
+
+| code | low byte: discharging isn't allowed because | high byte: charging isn't allowed because |
+|---|---|---|
+| 1 | the battery or a limit has turned it off | the battery or a limit has turned it off |
+| 2 | low battery voltage cut-off | a DSP status flag, not decoded |
+| 3 | a second PV / battery bus flag, not decoded | the power stage isn't ready |
+| 4 | the same DSP status flag as the high byte's 2 | the battery voltage reading is too high |
+| 5 | the grid or parallel state | — |
+| 6 | the power stage isn't ready | — |
 
 ## Evidence
 

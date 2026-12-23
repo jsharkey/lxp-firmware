@@ -5,6 +5,11 @@ stacked packs (per-pack ID, firmware rev, voltage, SOC/SOH, DC current, min/max
 cell temp/voltage), and does it reach the dongle Modbus? And can the battery be
 **flash-updated over CAN**?
 
+> **Corrected 2026-12.** This note concludes that EG4 batteries send no CAN `0x4xx`, so that IR 5000-5126 is dormant with them. **That is
+> wrong.** Every EG4 battery image we have contains a builder for those frames, and answers the inverter's `0x405` poll with them
+> ([docs/60](60-xr60-dsp-and-per-pack.md#2-who-fills-ir-5000-5126)). Answer 2, §2b's "dormant" update, §2c's resolution and §2d's search are kept as history. The register
+> layout, the framing and the live capture stand.
+
 Short answers, from static RE of both ends plus harness probes:
 
 1. **Yes — the master emits per-pack + extended-stack telemetry frames** over
@@ -94,6 +99,8 @@ frames are **received and buffered** but **not published to any Modbus register*
   *is* a non-register path is the **DSP** bootloader/config protocol on USART3
   [`docs/05`](05-dsp-link.md)/[`docs/08`](08-arm-dsp-config-protocol.md), reached
   by the ARM as master — not something the UART5 dongle issues for BMS data.)
+
+> **Corrected 2026-12: wrong.** EG4 battery images do send `0x4xx`, when the inverter polls with CAN `0x405`. See [docs/60](60-xr60-dsp-and-per-pack.md#2-who-fills-ir-5000-5126).
 
 **Conclusion (final — see [§2b](#2b-the-per-pack-register-bank-ir-50005126--real-but-dormant-on-this-pack)).**
 The per-battery data genuinely crosses the single CAN link and reaches the
@@ -247,6 +254,8 @@ by CAN `0x4xx` via `sub_080205d4` → array `0x2000691c` → `sub_08020cc0`), pr
 serve per-pack values when `0x4xx` frames are injected. Whether it is *fed* was the
 open question — now resolved below.
 
+> **Corrected 2026-12: wrong.** EG4 battery images do send `0x4xx`, when the inverter polls with CAN `0x405`. See [docs/60](60-xr60-dsp-and-per-pack.md#2-who-fills-ir-5000-5126).
+
 ### Update (battery image decoded): the 5000 bank is DORMANT *on a single bench EG4-LL unit* (but a live stack populates it — §2d, unexplained)
 
 With the battery image (`BATT_IN280-Z03T13.bin`) decoded, a **single bench unit**
@@ -276,6 +285,8 @@ firmware feature for a *different* battery protocol** (one that streams per-pack
 telemetry on CAN `0x4xx`); it would light up with such a pack, but sits unused
 here. So "undocumented per-pack registers exist" is true of the **firmware**; "this
 inverter+battery surface per-pack data to the dongle" is **false** for this pack.
+
+> **Corrected 2026-12: wrong.** EG4 battery images do send `0x4xx`, when the inverter polls with CAN `0x405`. See [docs/60](60-xr60-dsp-and-per-pack.md#2-who-fills-ir-5000-5126).
 
 **Checked three EG4 battery models — none emit `0x4xx`.** To rule out that the
 `0x4xx` bank is for some *other* EG4 pack, three battery images were scanned:
@@ -331,6 +342,8 @@ piece above. But neither selection routes the EG4 pack's data into the 5000 bank
   `0x42xx` frames it *can* build are a **different** family (`& 0xf00 = 0x200`,
   docs/20), not the bank's `0x4xx`. So no battery-side preset makes an EG4 pack
   stream the per-pack frames either.
+
+> **Corrected 2026-12: wrong.** EG4 battery images do send `0x4xx`, when the inverter polls with CAN `0x405`. See [docs/60](60-xr60-dsp-and-per-pack.md#2-who-fills-ir-5000-5126).
 
 **Resolution.** Picking a protocol does **not** make the attached EG4 pack's
 per-pack detail reach IR 5000-5126. The bank is a **Pylontech-family** feature
@@ -516,6 +529,9 @@ So §2b's structural map and the field semantics here **stand**; the earlier hea
 on a live 2-pack stack; the `0x4xx` source is inferred, not yet observed on the bus."
 
 ### Battery-side search for the master-mode `0x4xx` emitter — not found (narrows the resolution)
+
+> **Corrected 2026-12: it is there.** The builder is at file offset `0x7d34` of `BATT_IN280-Z03T13`. It adds `0x400`, `0x420` … `0x4c0` to the pack
+> number with `add.w`, which this search's patterns didn't cover ([docs/60](60-xr60-dsp-and-per-pack.md#2-who-fills-ir-5000-5126)).
 
 The "runtime master-mode emitter" branch above predicts the EG4-LL battery, when it
 is the stack master, builds per-member CAN ids `0x400|sub<<5|pack` in a loop. A

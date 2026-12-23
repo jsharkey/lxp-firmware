@@ -1,4 +1,4 @@
-# IR 5000-5126 — per-pack battery bank (undocumented; `0x4xx`-fed; live-but-unexplained)
+# IR 5000-5126 — per-pack battery bank (undocumented; sent by EG4 batteries on CAN `0x4xx`)
 
 > **Dongle Modbus**, input registers (func `0x04`, read-only). Authoritative. [Index](registers.md) · [method and rating scale](provenance.md) · [all fields](fields.md)
 
@@ -6,25 +6,25 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 5000-5001 | PP_S0_W0/W1 | (unknown) | Unknown pack words from CAN `0x400` bytes 0-3; zero in the live capture. | firmware trace |
-| IR 5002 | PP_S0_W2 | pack status/flags | Pack status/flags word (CAN `0x400` bytes 4 and 7); bit meanings not traced. | firmware trace |
-| IR 5003 | PP_S0_W3 | pack capacity (prob.) | Probably the pack's capacity in Ah (280 per pack, summing to IR 97); arithmetic match only. | firmware trace |
+| IR 5000-5001 | PP_S0_W0/W1 | protection bits / alarm bits | IR 5000 = active protections, IR 5001 = active alarms, both with the bits of CAN `0x359` ([bits](#protection-and-alarm-bits)). Zero in the live capture, as with no alarm. | firmware trace + battery firmware |
+| IR 5002 | PP_S0_W2 | pack count / charge and discharge permits | Low byte = number of packs in the stack. High byte: bit 7 = charging allowed, bit 6 = discharging allowed (`0xc002` live = 2 packs, both allowed). | firmware trace + battery firmware |
+| IR 5003 | PP_S0_W3 | pack capacity | The pack's capacity, whole Ah (280 live). | firmware trace + battery firmware |
 | IR 5004 | PP_S1_W0 | charge-voltage reference | The pack's charge-voltage reference, 0.1 V (equals IR 83 live). | firmware trace |
-| IR 5005 | PP_S1_W1 | charge-current limit (prob.) | Probably the pack's charge-current limit, 0.1 A (two packs sum to IR 81); arithmetic match only. | firmware trace |
-| IR 5006 | PP_S1_W2 | discharge-current limit (prob.) | Probably the pack's discharge-current limit, 0.1 A (two packs sum to IR 82); arithmetic match only. | firmware trace |
-| IR 5007 | PP_S1_W3 | (limit, unpinned) | An unidentified limit (450 live; no aggregate register matches). | firmware trace |
+| IR 5005 | PP_S1_W1 | charge-current limit | The pack's charge-current limit, 0.1 A. | firmware trace + battery firmware |
+| IR 5006 | PP_S1_W2 | discharge-current limit | The pack's discharge-current limit, 0.1 A. | firmware trace + battery firmware |
+| IR 5007 | PP_S1_W3 | discharge cut-off voltage | The pack's discharge cut-off voltage, 0.1 V: fixed per cell count, 45.0 V for 16 cells (450 live). | firmware trace + battery firmware |
 | IR 5008 | PP_S2_W0 | pack voltage | The pack's own voltage, 0.01 V (finer than the aggregate IR 4's 0.1 V). | firmware trace |
-| IR 5009 | PP_S2_W1 | pack current (s16) | The pack's current, signed; 0.1 A is probable, but scale and sign were not exercised (0 at idle). | firmware trace |
+| IR 5009 | PP_S2_W1 | pack current (s16) | The pack's current, signed, 0.1 A. Which sign is charging was not traced. | firmware trace + battery firmware |
 | IR 5010 | PP_S2_W2 | SOC (lo byte) / SOH (hi byte) | The pack's SOC in the low byte and SOH in the high byte, whole %. | firmware trace |
-| IR 5011 | PP_S2_W3 | cycle count (prob.) | Probably the pack's cycle count (the larger pack value equals IR 106); what counts as one cycle is not traced. | firmware trace |
+| IR 5011 | PP_S2_W3 | cycle count | The pack's cycle count (the larger pack value equals IR 106); what counts as one cycle is not traced. | firmware trace + battery firmware |
 | IR 5012 | PP_S3_W0 | max cell temperature | The pack's highest cell temperature, 0.1 °C (its max across packs equals IR 103); sign not exercised. | firmware trace |
 | IR 5013 | PP_S3_W1 | min cell temperature | The pack's lowest cell temperature, 0.1 °C (its min across packs equals IR 104); sign not exercised. | firmware trace |
 | IR 5014 | PP_S3_W2 | max cell voltage | The pack's highest cell voltage, in mV (tracks IR 101). | firmware trace |
 | IR 5015 | PP_S3_W3 | min cell voltage | The pack's lowest cell voltage, in mV (tracks IR 102). | firmware trace |
-| IR 5016 | PP_S4_W0 | status/flags | Per-pack status/flags word (differs between packs); meaning not traced. | firmware trace |
-| IR 5017 | PP_S4_W1 | firmware/version | Probably the pack firmware version (`0x0101` live). | firmware trace |
-| IR 5018 | PP_S4_W2 | version/protocol | Probably a version/protocol word (`0x0203` live). | firmware trace |
-| IR 5019-5026 | PP_S5/S6 | ASCII pack id (2 chars/reg, low byte first) | The pack's name as ASCII, two characters per register, low byte first (e.g. `Battery_ID_01`); battery-sourced, not built into any image. The high byte of IR 5026 isn't text: it's the pack number, from 0. | firmware trace |
+| IR 5016 | PP_S4_W0 | max / min temperature sensor number | Which temperature sensor reads highest (low byte) and lowest (high byte), numbered from 1. | firmware trace + battery firmware |
+| IR 5017 | PP_S4_W1 | max / min cell number | Which cell has the highest (low byte) and lowest (high byte) voltage, numbered from 1. | firmware trace + battery firmware |
+| IR 5018 | PP_S4_W2 | battery firmware version | The two numbers of the battery's firmware version: high byte `Zxx`, low byte `Txx` (`0x0203` live = Z02T03). | firmware trace + battery firmware |
+| IR 5019-5026 | PP_S5/S6 | ASCII pack id (2 chars/reg, low byte first) | The pack's name as ASCII, two characters per register, low byte first. The battery firmware sends `Battery_ID_` plus the pack's number, or on some images the pack's stored **serial number** when it has a valid one, so treat it as private. The high byte of IR 5026 isn't text: it's the pack number, from 0. | firmware trace |
 
 ## Behavior
 
@@ -34,34 +34,95 @@
   ([Paging](#paging)).
 - **Each slot says which pack it holds:** the high byte of its last register (IR 5026 / 5056 / 5086 / 5116) is the pack
   number, from 0. The inverter writes it, not the battery.
-- **The meanings come from one live 12000XP capture**, by comparing with aggregate registers. No panel and no Modbus PDF row
-  names the fields; the Monitor Center names nine of them.
-- **The 18kPV serves the same layout.** So does the 6000XP.
+- **The meanings come from both ends:** a live 12000XP capture compared with aggregate registers, and the
+  [battery firmware that builds the frames](#what-the-battery-sends). No panel and no Modbus PDF row names the fields; the Monitor
+  Center names nine of them.
+- **The 18kPV, 6000XP and XR 60 serve the same layout.**
 - **For the aggregate battery** use [IR 5](IR005-SOC_SOH.md) and [IR 81-106](IR081_106-BMS.md), which work with any pack.
-- **What fills the bank on a real stack isn't known:** only CAN `0x4xx` frames do, and their sender hasn't been seen
-  ([Conflicts](#conflicts)).
+- **EG4 batteries fill it on request.** Every inverter image polls with an all-zero CAN frame `0x405`, and the master pack answers
+  with seven `0x4xx` frames per pack ([details](#what-the-battery-sends)).
+- **The 18kPV and XR 60 also have holding registers at 5000,** which are something else ([HR 5000-5017](#holding-registers-5000-5017)).
 
 ### Paging
 
-| | 12000XP (`ceaa-07xx`) | 6000XP (`ccaa-xx12xx`) | 18kPV (`FAAB-1Bxx`) |
-|---|---|---|---|
-| what shows the next 4 packs | serving IR 5000 when the last per-pack register served was 5001-5126 | the same | any read that starts in 5000-5126 |
-| repeated reads at 5008 | stay on the page | stay on the page | turn the page |
-| most packs ever visible | 28 (32 are stored; the page index wraps at 28) | 28 | 32 |
-| blank pages in the lap | none | none | with some pack counts, e.g. 1 in 3 with 8 packs |
-| page position | one for the whole ARM: standard-Modbus and dongle-framed reads move the same one | the same | the same |
+| | 12000XP (`ceaa-07xx`) | 6000XP (`ccaa-xx12xx`) | 18kPV (`FAAB-1Bxx`) | XR 60 (`FCAA-07xx`) |
+|---|---|---|---|---|
+| what shows the next 4 packs | serving IR 5000 when the last per-pack register served was 5001-5126 | the same | any read that starts in 5000-5126 | as the 18kPV |
+| repeated reads at 5008 | stay on the page | stay on the page | turn the page | turn the page |
+| most packs ever visible | 28 (32 are stored; the page index wraps at 28) | 28 | 32 | 32 |
+| blank pages in the lap | none | none | with some pack counts, e.g. 1 in 3 with 8 packs | as the 18kPV |
+| a single pack | shown | shown | reads 0 | reads 0 |
+| page position | one for the whole ARM: standard-Modbus and dongle-framed reads move the same one | the same | the same | one index; only the dongle framing was tried |
 
 - **To follow every pack,** read all four slots in one request (5000-5119), file each by its pack number, and repeat. An empty
   slot reads pack number 0 too, so test the pack voltage first. Another reader, such as the Wi-Fi dongle, takes pages away from
   you, so vary the interval between reads.
 - **All slots read 0 while the battery reports more packs (IR 96) than are sending `0x4xx`** (12000XP, emulated: 6 reported,
   3 sending). An empty bank doesn't prove there are no packs.
-- **Evidence:** ✅ emulated on all three images by `python3 tools/perpack_probe.py`: synthetic CAN frames through each image's own
+- **Evidence:** ✅ emulated on all four images by `python3 tools/perpack_probe.py`: synthetic CAN frames through each image's own
   parser, then reads through its own Modbus handlers, with 8, 28 and 32 packs. The frames carry 0 where the pack number goes,
   so it can only come from the firmware. That the dongle and RS485 *ports* share the position is inferred from the single RAM
   index; the probe varies the framing, not the port. ⚠️ No capture has more than two packs.
+- **A single pack reading 0** on the 18kPV and XR 60 is from the emulator (two or more packs show); a real unit may differ.
 - **Other versions (static only):** the pack-number store is the same in `FAAB-11xx`, `-1Exx`, `-20xx` and `-21xx`, and the wrap at
   28 is in `ccaa-xx15xx` and `ceaa-06xx`.
+
+### What the battery sends
+
+The frames come from the battery's own firmware. ✅ `python3 tools/perpack_fields.py` runs the builder of two EG4 images
+(`IN280-Z03T13`, the pack model in the live capture, and `LL100-Z02T19`), passes its frames to each inverter image's own parser, and reads
+the same words back over Modbus on all four models.
+
+- **The request:** the inverter sends CAN id `0x405` with eight zero bytes. ✅ All four images contain that sender. 📖 The battery answers
+  one all-zero `0x405` with one full set. The 12000XP and 6000XP send `0x307` instead for lithium brands 2 and 17 (HR 0 bits 10-14);
+  the 18kPV and XR 60 send it every 600 passes of their battery task.
+- **The answer:** the master sends `0x400 | subtype << 5 | pack` for itself (pack 0) and each slave.
+- 📖 A builder for the same seven ids is in all eight EG4 battery images we have: `AW280`, `IN280`, `LL100`, `SC100`, `LP100`, `WM314`, `LA100`, `EC100`.
+- **Units** come from the battery's `0x351` builder, which reads the same internal registers with the same scaling for the two current limits,
+  and from how the builder converts the others.
+
+| register | what the battery puts there |
+|---|---|
+| IR 5004, 5007 | constants for the cell count: 56.0 / 45.0 V (16 cells), 53.5 / 42.5 V (15), 28.0 / 23.2 V (8), 14.0 / 10.0 V (4) |
+| IR 5005, 5006 | its charge / discharge current limit in A × 10 |
+| IR 5008, 5009 | voltage in 10 mV; current in 10 mA ÷ 10 |
+| IR 5012, 5013 | whole °C × 10, so they move in steps of 1 °C |
+| IR 5019-5026 | 16 characters. `IN280-Z03T13` sends its stored serial number when that starts with 25 to 39, otherwise `Battery_ID_` and the pack number from 01. The inverter keeps 15 characters |
+
+`WM314`, and the same family by layout, differs a little: IR 5002's low byte is a communication state, not a pack count.
+
+#### Protection and alarm bits
+
+IR 5000 (protection) and IR 5001 (alarm) use the bit order of CAN `0x359`. Which battery conditions reach them was read from the bit masks:
+
+| bit | meaning | sent by the two images run |
+|---|---|---|
+| 1 | over-voltage | yes |
+| 2 | under-voltage | no, although other EG4 images send it |
+| 3 | over-temperature | yes |
+| 4 | under-temperature | yes |
+| 7 | discharge over-current | protection yes; alarm on `LL100` only |
+| 8 | charge over-current | protection yes; alarm on `LL100` only |
+| 11 | system error | `WM314` family only |
+
+❓ The meanings are those of the common low-voltage battery protocol for `0x359`; the masks fit them.
+
+### Holding registers 5000-5017
+
+**These are not the input registers above.** Function 03 at 5000 reads a separate block on the XR 60 and 18kPV. The 12000XP and 6000XP
+answer zeros there.
+
+| register | XR 60 |
+|---|---|
+| HR 5000-5015 | one percentage per pack, two packs per register, low byte first: HR 5000 = packs 0 and 1, HR 5015 = packs 30 and 31. Each byte accepts 0-100, or 255 for not set (the default) |
+| HR 5016, 5017 | two 16-bit words; any value except 0 is accepted |
+
+- ✅ Reads, limits and byte positions were run on the XR 60 (`tools/xr60_trace.py sochold`).
+- 📖 A write is passed on to the batteries: HR 5000-5015 in CAN `0x501`-`0x504` (eight packs each), HR 5016/5017 in `0x505`.
+- 📖 The XR 60 also copies each pack's SOC into this block, so the percentages are probably SOC values (❓), such as a calibration
+  target. No EG4 battery image we have reads these frames.
+- 📖 18kPV: the function-03 handler has the same block and the image has the `0x501`/`0x502` senders. It wasn't run.
+- ⚠️ **Don't write them.** What a battery does with them isn't known.
 
 ## 12000XP
 
@@ -70,30 +131,30 @@
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 5000-5001 | PP_S0_W0/W1 | — | 1 | 0 | no | low | no |
-| IR 5002 | PP_S0_W2 | bitfield | 1 | 0 | no | low | no |
-| IR 5003 | PP_S0_W3 | Ah | 1 | 0 | no | low | no |
+| IR 5002 | PP_S0_W2 | bitfield | 1 | 0 | no | medium | no |
+| IR 5003 | PP_S0_W3 | Ah | 1 | 0 | no | medium | no |
 | IR 5004 | PP_S1_W0 | V | 0.1 | 1 | no | medium | no |
-| IR 5005 | PP_S1_W1 | A | 0.1 | 1 | no | low | no |
-| IR 5006 | PP_S1_W2 | A | 0.1 | 1 | no | low | no |
-| IR 5007 | PP_S1_W3 | — | — | — | no | low | no |
+| IR 5005 | PP_S1_W1 | A | 0.1 | 1 | no | medium | no |
+| IR 5006 | PP_S1_W2 | A | 0.1 | 1 | no | medium | no |
+| IR 5007 | PP_S1_W3 | V | 0.1 | 1 | no | medium | no |
 | IR 5008 | PP_S2_W0 | V | 0.01 | 2 | no | high | no |
-| IR 5009 | PP_S2_W1 | A | 0.1 (prob.) | 1 | no | low | no |
+| IR 5009 | PP_S2_W1 | A | 0.1 | 1 | no | medium | no |
 | IR 5010 | PP_S2_W2 | % | 1 | 0 | no | high | no |
 | IR 5011 | PP_S2_W3 | count | 1 | 0 | no | high | no |
 | IR 5012 | PP_S3_W0 | °C | 0.1 | 1 | no | high | no |
 | IR 5013 | PP_S3_W1 | °C | 0.1 | 1 | no | high | no |
 | IR 5014 | PP_S3_W2 | V | 0.001 | 3 | no | high | no |
 | IR 5015 | PP_S3_W3 | V | 0.001 | 3 | no | high | no |
-| IR 5016 | PP_S4_W0 | — | 1 | 0 | no | low | no |
-| IR 5017 | PP_S4_W1 | — | 1 | 0 | no | low | no |
-| IR 5018 | PP_S4_W2 | — | 1 | 0 | no | low | no |
+| IR 5016 | PP_S4_W0 | — | 1 | 0 | no | medium | no |
+| IR 5017 | PP_S4_W1 | — | 1 | 0 | no | medium | no |
+| IR 5018 | PP_S4_W2 | — | 1 | 0 | no | medium | no |
 | IR 5019-5026 | PP_S5/S6 | text | — | — | no | high | no |
 
 The factory firmware **serves** this bank, and a production-12000XP capture (same `ceaa`/V2.06 family) shows the dongle
 **polling and uploading it every cycle** alongside IR 0-380. Two records are **populated** (bases 5000/5030), named
 `Battery_ID_01` / `Battery_ID_02`, with a valid Modbus CRC. The bank isn't in the EG4 18kPV-12LV Modbus PDF or in
 `modbus_map.h`'s 0-152 map. It was recovered from the factory `ceaa-07xx` image: full analysis in
-[`docs/34` §2b](../../34-multi-battery-can.md), live capture and the open feed question in
+[`docs/34` §2b](../../34-multi-battery-can.md), live capture in
 [`docs/34` §2d](../../34-multi-battery-can.md#2d-live-capture-the-5000-bank-is-populated-on-a-production-12000xp).
 
 ### Addressing
@@ -120,28 +181,28 @@ straight byte copy). Fields are sourced from CAN frames
 `id = 0x400 | (subtype<<5) | pack`. The **meaning** column is from the production
 capture ([`docs/34` §2d](../../34-multi-battery-can.md#2d-live-capture-the-5000-bank-is-populated-on-a-production-12000xp));
 **bold** meanings are cross-checked against a known-scale aggregate register in the
-same capture, the rest are best-read from magnitude.
+same capture, the rest come from the [battery firmware](#what-the-battery-sends) and fit the capture.
 
 | field | reg (pack@5000) | CAN id (subtype) | source bytes | meaning (scale) |
 |---|---|---|---|---|
-| 0-1 | 5000-5001 | `0x400` (0) | b0:1, b2:3 | (zero in capture) |
-| 2 | 5002 | `0x400` (0) | b4 (lo) ‖ b7 (hi) — split pair | status/flags (`0xc002`) |
-| 3 | 5003 | `0x400` (0) | b5:6 | pack capacity, prob. (Ah; 280 per pack, sum = IR97 560) |
+| 0-1 | 5000-5001 | `0x400` (0) | b0:1, b2:3 | protection bits, alarm bits (zero in capture) |
+| 2 | 5002 | `0x400` (0) | b4 (lo) ‖ b7 (hi) — split pair | pack count (lo) ‖ charge / discharge permits (hi) (`0xc002`) |
+| 3 | 5003 | `0x400` (0) | b5:6 | pack capacity (Ah; 280 per pack, sum = IR97 560) |
 | 4 | 5004 | `0x420` (1) | b0:1 | **charge-voltage ref (0.1 V, = IR83)** |
-| 5 | 5005 | `0x420` (1) | b2:3 | charge-current limit, prob. (0.1 A; 200 per pack, sum = IR81 400) |
-| 6 | 5006 | `0x420` (1) | b4:5 | discharge-current limit, prob. (0.1 A; 2000 per pack, sum = IR82 4000) |
-| 7 | 5007 | `0x420` (1) | b6:7 | limit, prob. (450 — reads like 45.0 V discharge cut-off, but IR84 = 0; unpinned) |
+| 5 | 5005 | `0x420` (1) | b2:3 | charge-current limit (0.1 A; 200 per pack, sum = IR81 400) |
+| 6 | 5006 | `0x420` (1) | b4:5 | discharge-current limit (0.1 A; 2000 per pack, sum = IR82 4000) |
+| 7 | 5007 | `0x420` (1) | b6:7 | discharge cut-off voltage (0.1 V; 450 = 45.0 V) |
 | 8 | 5008 | `0x440` (2) | b0:1 | **pack voltage (0.01 V; aggregate IR4=0.1 V)** |
-| 9 | 5009 | `0x440` (2) | b2:3 | pack current (signed; 0.1 A, prob.; 0 live) |
+| 9 | 5009 | `0x440` (2) | b2:3 | pack current (signed; 0.1 A; 0 live) |
 | 10 | 5010 | `0x440` (2) | b4:5 | **SOC (lo) ‖ SOH (hi), % (= IR5)** |
-| 11 | 5011 | `0x440` (2) | b6:7 | cycle count, prob. |
+| 11 | 5011 | `0x440` (2) | b6:7 | cycle count |
 | 12 | 5012 | `0x460` (3) | b0:1 | **max cell temp (= IR103)** |
 | 13 | 5013 | `0x460` (3) | b2:3 | **min cell temp (= IR104)** |
 | 14 | 5014 | `0x460` (3) | b4:5 | **max cell voltage (mV, = IR101)** |
 | 15 | 5015 | `0x460` (3) | b6:7 | **min cell voltage (mV, = IR102)** |
-| 16 | 5016 | `0x480` (4) | b0:1 | status/flags (differs per pack) |
-| 17 | 5017 | `0x480` (4) | b2:3 | firmware/version (`0x0101`) |
-| 18 | 5018 | `0x480` (4) | b4:5 | version/protocol (`0x0203`) |
+| 16 | 5016 | `0x480` (4) | b0:1 | number of the hottest (lo) ‖ coolest (hi) sensor |
+| 17 | 5017 | `0x480` (4) | b2:3 | number of the highest (lo) ‖ lowest (hi) cell |
+| 18 | 5018 | `0x480` (4) | b4:5 | battery firmware version (`0x0203` = Z02T03) |
 | 19-25 | 5019-5025 | `0x4A0`/`0x4C0` (5,6) | b0:7 / b0:5 | **ASCII pack id** (`"Battery_ID_0N"`) |
 | 26 | 5026 | `0x4C0` (6) | b6 (lo); hi = pack index from the CAN id | last ID character (lo) ‖ **pack number, from 0** (hi) |
 
@@ -156,14 +217,15 @@ input registers 5000-5126 → dongle.
 
 - **Proven:** the addressing, the dongle framing and the `0x4xx` → 5000 fill path (firmware + harness, with synthetic
   frames: `tests/test_arm_sim_factory_only.py::test_per_pack_telemetry_reaches_modbus`).
-- **Not proven:** that the live packs emit `0x4xx`. See [what fills the bank](#what-fills-the-bank-on-a-live-stack).
+- **Also proven (emulated):** the live packs' battery image builds these frames ([what the battery sends](#what-the-battery-sends)). Nobody
+  has watched the CAN bus of a real stack.
 
 ### Contrast with the live battery surface
 
 | what | register(s) | live? |
 |---|---|---|
 | aggregate pack SOC/SOH, V/I/T, limits, faults, cell min/max | [IR 5](IR005-SOC_SOH.md), [IR 81-106](IR081_106-BMS.md) | ✔ yes, any pack (CAN `0x351/355/356/359`) |
-| **per-pack** V/SOC/cell detail, one block per stacked pack | **IR 5000-5126** (this doc) | ✔ populated on a live 2-pack stack (§2d); needs CAN `0x4xx`, whose source on that stack is not yet observed |
+| **per-pack** V/SOC/cell detail, one block per stacked pack | **IR 5000-5126** (this doc) | ✔ populated on a live 2-pack stack (§2d); needs CAN `0x4xx`, which EG4 batteries send when polled |
 
 ### Why these ratings
 
@@ -173,28 +235,29 @@ Battery-tab aggregate rows, 12000XP manual p.49). No factory HMI Data-menu row s
 lists none), so no field is *traced* in the provenance.md sense.
 
 - **high:** firmware trace + live capture + the Monitor Center Overview p.9 (Battery Information, per battery).
-- **medium:** firmware trace, and the live value matches a traced aggregate register. provenance.md has no signal for this
+- **medium:** firmware trace, and the live value matches a traced aggregate register or what the battery firmware builds. provenance.md has no signal for this
   case; the live match stands in for the Modbus PDF. It is not a real-unit *display* reading.
-- **low:** magnitude or arithmetic only. The capture has two **identical-model** packs, so "sum" and "2 × one pack" can't be
-  told apart for the limit and capacity rows.
+- **low:** the capture doesn't exercise the field.
+- **Battery firmware isn't a rating signal of its own:** it says what an EG4 battery sends, and lifts a row here only where the live
+  capture agrees with it.
 
 Addressing has no document either, but the static read, harness and live capture agree on it. Live values are pack 1 / pack 2.
 
 | field | Monitor Center | basis |
 |---|---|---|
-| IR 5000-5001 | — | **low:** 0 live |
-| IR 5002 | — | **low:** status or flags by magnitude only (`0xc002` live) |
-| IR 5003 | — | **low:** arithmetic only. Live 280 / 280; IR 97 = 560 Ah is the sum, and the packs are a 280 Ah model |
+| IR 5000-5001 | — | **low:** protection and alarm bits by the battery firmware, but 0 live |
+| IR 5002 | — | **medium:** battery firmware + live `0xc002` = 2 packs, both permits; IR 96 = 2 |
+| IR 5003 | — | **medium:** battery firmware + live 280 / 280; IR 97 = 560 Ah is the sum, and the packs are a 280 Ah model |
 | IR 5004 | — | **medium:** firmware trace + live 560 / 560 = IR 83 (0.1 V, very high in [IR081_106](IR081_106-BMS.md)) |
-| IR 5005, 5006 | — | **low:** arithmetic only. Live 200 / 200 and 2000 / 2000; IR 81 = 400 and IR 82 = 4000 are the sums |
-| IR 5007 | — | **low:** live 450 / 450, no aggregate match (IR 84 = 0) |
+| IR 5005, 5006 | — | **medium:** battery firmware + live 200 / 200 and 2000 / 2000; IR 81 = 400 and IR 82 = 4000 are the sums |
+| IR 5007 | — | **medium:** battery firmware sends 450 for a 16-cell pack; live 450 / 450. IR 84 = 0 there |
 | IR 5008 | "Total Voltage" | **high:** live 5430 / 5429 against IR 4 = 542 (0.1 V), so 0.01 V |
-| IR 5009 | "Current" | **low:** live 0 / 0 at idle, and aggregate IR 98 also 0, so scale and sign aren't exercised |
+| IR 5009 | "Current" | **medium:** the Monitor Center names it and the battery firmware gives 0.1 A, signed; live 0 / 0 at idle, so neither scale nor sign is exercised |
 | IR 5010 | "SOC" and "SOH" | **high:** live `0x6464` = 100 % / 100 %, as IR 5 |
 | IR 5011 | "Cycle Count" | **high:** live 9 / 8; IR 106 = 9 is the larger |
 | IR 5012, 5013 | "Max. Temp", "Min. Temp" (worded as the cell number) | **high:** live 80 & 70 / 60 & 60; IR 103 = 80 is the max and IR 104 = 60 the min (0.1 °C, very high on the aggregate). Sign not exercised |
 | IR 5014, 5015 | "Max. Volt", "Min. Volt" (worded as the cell number) | **high:** live 3402-3403 & 3376-3377 / 3399-3400 & 3379-3380; IR 101 / 102 track the max / min |
-| IR 5016-5018 | — | **low:** best read from magnitude only |
+| IR 5016-5018 | — | **medium:** battery firmware + live: 5016 = `0x0103` / `0x0202` / 0, 5017 = `0x0101`, 5018 = `0x0203`, all possible sensor, cell and version numbers |
 | IR 5019-5026 | "Battery ID", the name of the battery | **high** for the ASCII name: live byte pairs, low byte first, spell it, last character in 5025 (`'1'`/`'2'`). IR 5026's high byte is the pack number: written by the parser (emulated), and 0 / 1 on the live packs |
 
 ## 18kPV
@@ -250,7 +313,8 @@ The words come in the 12000XP's order: pack voltage at slot +8, SOC/SOH bytes at
 
 All rows are **low**. No LCD page shows the per-pack data (no shadow filler reads the table), and the 18kPV manual and the
 Modbus PDF don't cover it. The match with the 12000XP is structural (same CAN ids and
-byte order into the same registers, emulated), not an 18kPV source for what the fields mean.
+byte order into the same registers, emulated), not an 18kPV source for what the fields mean. The
+[battery's own frames](#what-the-battery-sends) read back unchanged here (✅ emulated), but battery firmware isn't a rating signal.
 
 <a id="6000xp-serving-ccaa-xx12xx"></a>
 
@@ -281,12 +345,12 @@ byte order into the same registers, emulated), not an 18kPV source for what the 
 | IR 5019-5026 | PP_S5/S6 | text | — | — | no | low | no |
 
 IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-table state (`0x20007308`, `0x2000730e`) is set. CAN
-`0x4xx` frames fill the table as on the 12000XP (emulated for the pack voltage, pack number and paging, [Paging](#paging)); the other
-fields weren't followed one by one. The units above are the 12000XP's.
+`0x4xx` frames fill the table as on the 12000XP (emulated for every word, [Paging](#paging)). The units above are the 12000XP's.
 
 ### Why these ratings (6000XP)
 
-All rows are **low:** the layout is the 12000XP's, but nothing on the 6000XP says what the fields mean. The 6000XP manual is silent, and no row is shown on the
+All rows are **low:** the layout is the 12000XP's, but nothing on the 6000XP says what the fields mean. The
+[battery's own frames](#what-the-battery-sends) read back unchanged here (✅ emulated), but battery firmware isn't a rating signal. The 6000XP manual is silent, and no row is shown on the
 emulated segment LCD (`tools/seg6k.py`).
 
 ## XR 60
@@ -343,7 +407,7 @@ emulated segment LCD (`tools/seg6k.py`).
 
 | field | basis |
 |---|---|
-| IR 5000-5001, IR 5002, IR 5003, IR 5004, IR 5005, IR 5006, IR 5007, IR 5008, IR 5009, IR 5010, IR 5011, IR 5012, IR 5013, IR 5014, IR 5015, IR 5016, IR 5017, IR 5018, IR 5019-5026 | **low:** served from a table in RAM; its contents are not traced, so the names are carried only as a guide |
+| IR 5000-5001 to IR 5019-5026 | **low:** the words an EG4-LL battery builds read back unchanged (✅ emulated), so the layout is the other models'. No XR 60 document names them, no capture exists, and the XR 60's own battery, about 100 V, may send something else. The firmware itself uses the low byte of IR 5010 as a percentage (📖) |
 
 ## Evidence
 
@@ -387,38 +451,36 @@ The Monitor Center is silent on: IR 5000-5001 PP_S0_W0/W1, IR 5002 PP_S0_W2, IR 
 
 On the inverter side the bank is fed **only by CAN `0x4xx`**, keyed to the id `0x400|sub<<5|pack`. In the harness, aggregate-only
 traffic and the EG4-LL `0x3xx`/`0x37x` frames both leave it all-zero. The `0x311-0x321`/`0x370-0x381` extended frames an EG4-LL
-*does* send go to internal scalars via `sub_08021b68`, which the Modbus getters do not read.
+also sends go to internal scalars via `sub_08021b68`, which the Modbus getters do not read.
 
-The capture's packs are EG4-LL `BATT_IN280-Z03T13`, whose bench image emits **no `0x4xx`** in its static TX table (§2b). The ASCII
-`Battery_ID` is **not a code literal in any image** (inverter `ceaa-07xx_vE_260214.bin`, battery `BATT_IN280-Z03T13.bin`, or the
-ESP32 dongle), and the dongle is a dumb relay. So the name is battery-sourced runtime/NV data (a configured pack name), not an
-ARM- or dongle-made label, and it reached the inverter as `0x4xx`.
-
-The likely sender is a **master-mode per-pack emitter** that a single bench unit never fires. That is **inferred, not
-observed**, and needs a CAN capture. See
-[`docs/34` §2d](../../34-multi-battery-can.md#2d-live-capture-the-5000-bank-is-populated-on-a-production-12000xp).
+The sender is the battery's request-driven builder at `0x7d34` in the `IN280-Z03T13` file, started by an all-zero `0x405`
+([what the battery sends](#what-the-battery-sends)). Two live details fit it: the values, and `Battery_ID_01` / `Battery_ID_02`, which the builder
+writes one character at a time, so a string search never finds it. **Not observed:** the CAN bus of a real stack.
 
 ### Names and terminology
 
-- IR 5003, 5005 and 5006 are named from arithmetic matches on two identical packs, so they are still "prob."
-- IR 5007 (450) reads like a 45.0 V discharge cut-off, but IR 84 = 0, so it is unpinned.
-- IR 5016 reads `0x0103` / `0x0202` on pack 0 (alternating) and 0 on pack 1: per-pack status, meaning unknown.
+- IR 5007 (450) is the battery's 45.0 V discharge cut-off, though IR 84 reads 0 on the same system.
+- IR 5016 reads `0x0103` / `0x0202` on pack 0 (alternating): sensors 3 and 1, then 2 and 2. Pack 1 reads 0, which the builder should not
+  send (its numbers start at 1), so that pack's value is unexplained.
 - IR 5026's low byte is the string's last character. Its high byte is the pack number, which is why pack 1 reads `0x0100` live.
 - The structural names (`PP_S<subtype>_W<word>`) are ours; there is no vendor name for any field.
 
 ### Conflicts
 
-- **The source of `0x4xx`:** the live bank is populated, but the image of the pack model in that stack sends no `0x4xx`. Not resolved.
+- **The source of `0x4xx`:** resolved in 2026-12. Earlier searches reported that no EG4 image sends it; they missed the builder.
 
 ## Test coverage
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../AGENTS.md))._
 
-- **IR 5000-5007, 5030-5037:** [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) `test_per_pack_telemetry_reaches_modbus` (**factory image only** — these are dormant across the EG4 battery line, so there is no ours-side behaviour to hold to a shared contract).
-- **IR 5008, 5026 and their other three slots:** no test. [`tools/perpack_probe.py`](../../../tools/perpack_probe.py) checks the pack number and paging on all three factory images.
+- **IR 5000-5007, 5030-5037:** [`test_arm_sim_factory_only.py`](../../../tests/test_arm_sim_factory_only.py) `test_per_pack_telemetry_reaches_modbus` (**factory image only**: our firmware doesn't serve this bank).
+- **IR 5008, 5026 and their other three slots:** no test. [`tools/perpack_probe.py`](../../../tools/perpack_probe.py) checks the pack number and paging on all four factory images, and
+  [`tools/perpack_fields.py`](../../../tools/perpack_fields.py) every word, from a battery's own builder.
 
 ## History
 
+- 2026-12: the battery side was found, so nine 12000XP rows went from low to medium. IR 5016 and 5017 were "status" and "firmware version"; they are
+  sensor and cell numbers. The bank was called dormant with EG4 batteries; it isn't.
 - 2026-12, [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12): IR 5008, IR 5010, IR 5011, IR 5012, IR 5013, IR 5014, IR 5015, IR 5019-5026 on the 12000XP went from medium to high.
 - Field 3 (IR 5003) was "charge-current limit, prob.", field 5 (IR 5005) "discharge-current limit, prob." and field 6 (IR 5006) an unnamed limit. Their values match IR 97, IR 81 and IR 82 instead.
 - Field 26 (IR 5026) was described as "u8, hi 0", then as a string tail that isn't always 0. Its high byte is the pack number.

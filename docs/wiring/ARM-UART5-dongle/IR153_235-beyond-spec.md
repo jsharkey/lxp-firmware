@@ -16,7 +16,7 @@ Names in *italics*, and *Paccouple* / *Eaccouple*, are ours, not a vendor name.
 | IR 171 | *Eload_day* | load (consumption) energy today | 18kPV only: load energy today, 0.1 kWh, the inverter's own integral of IR 170 (ticks with IR 170 ≤ 100 W are skipped). Reads 0 on the 12000XP and 6000XP. | HMI trace |
 | IR 172-173 | *Eload_all* (L/H pair, u32) | load (consumption) energy total | 18kPV only: lifetime load energy, 0.1 kWh, u32 (IR 172 low word, IR 173 high), same integral as IR 171. Reads 0 on the 12000XP and 6000XP. | HMI trace |
 | IR 174 | — | status bits d0e8 | Status bits (bit 15 set at boot, bit 8 copies an internal flag); meaning not traced. | firmware trace |
-| IR 175 | — | EPS-overload recovery countdown (18kPV) | 18kPV only: seconds left before the inverter retries after an EPS (off-grid) overload, shown on the alarm page only while W028 is active. Reads 0 on the 12000XP and 6000XP. | firmware trace + LCD |
+| IR 175 | — | EPS-overload recovery countdown (18kPV, XR 60) | 18kPV and XR 60: seconds left before the inverter retries after an EPS (off-grid) overload; the 18kPV shows it on the alarm page only while W028 is active. Reads 0 on the 12000XP and 6000XP. | firmware trace + LCD |
 | IR 193 | VgridL1N | grid L1-N voltage | Split-phase grid L1-N voltage, 0.1 V. Served by the 12000XP and 6000XP; the 18kPV serves this at IR 140 and reads 0 here. | HMI trace |
 | IR 194 | VgridL2N | grid L2-N voltage | Split-phase grid L2-N voltage, 0.1 V. Served by the 12000XP and 6000XP; the 18kPV serves this at IR 141 and reads 0 here. | HMI trace |
 | IR 195 | GenVoltL1N | Generator leg 1 voltage (L1-N) | Generator leg-1 voltage, 0.1 V, on the 12000XP and 6000XP. The 6000XP shows it on the LCD page the manual calls `Gen1 Voltage`; the 12000XP has no screen for it, but its DSP measures it with the same code. Under 10.0 V reads 0. Not served on the 18kPV (reads 0). | HMI trace |
@@ -309,7 +309,7 @@ IR 171-173 and 175 read a constant 0 (no RAM read). The LCD truncates the area 8
 | IR 171 | *Eload_day* | kWh | 0.1 | 1 | no | low name, medium unit | no |
 | IR 172-173 | *Eload_all* (L/H pair, u32) | kWh | 0.1 | 1 | no | low name, medium unit | no |
 | IR 174 | — | — | — | — | no | low | no |
-| IR 175 | — | — | — | — | no | low | no |
+| IR 175 | — | s | 1 | 0 | no | low | no |
 | IR 193 | VgridL1N | — | — | — | no | n/a (not served) | no |
 | IR 194 | VgridL2N | — | — | — | no | n/a (not served) | no |
 | IR 195 | GenVoltL1N | — | — | — | no | n/a (not served) | no |
@@ -353,9 +353,10 @@ IR 171-173 and 175 read a constant 0 (no RAM read). The LCD truncates the area 8
 | IR 153 | **low:** served as a 0.1 W word ÷ 10; its source is not traced |
 | IR 170 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. Its 0.1 W word adds up in the energy counter IR 171, in every state |
 | IR 171, IR 172-173 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. Black-box: it counts 0.1 kWh from IR 170's word, in every state |
-| IR 174, IR 175 | **low:** served, but the meaning is not traced on this model |
+| IR 174 | **low:** a word the ARM computes or counts itself, or other bytes when `0x2000eb9f` is 1. The meaning isn't established |
+| IR 175 | **low:** firmware only: the DSP counts it down after an off-grid overload, and only while warning 28 is set (📖). No document names it |
 | IR 193, IR 194, IR 195, IR 196, IR 197-204 | **n/a (not served):** the register answers a constant and reads no RAM |
-| IR 210 | **low:** served, but the meaning is not traced on this model |
+| IR 210 | **low:** nothing in the image was found to write its word, so it probably always reads 0 (📖) |
 | IR 211, IR 212, IR 213 | **n/a (not served):** the register answers a constant and reads no RAM |
 | IR 232 | **low:** served as the sum of two 0.1 W words ÷ 10; which port they belong to is not traced |
 | IR 233, IR 234-235 | **low:** served raw; what counts it is not traced |

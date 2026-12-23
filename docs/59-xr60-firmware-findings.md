@@ -21,7 +21,7 @@ packed as downloaded and unpacked, with checksums and the manual.
 - ✅ **`_ENC` files are compressed, not encrypted:** 4 KB blocks of an LZF/FastLZ-style scheme. `unpack_enc.py` in
   `lxp-factory` unpacks them. It was checked on `FAAB-27`, which EG4 ships both ways.
 - ❓ A 96-byte block after the payload is probably a signature.
-- Only the ARM image is analysed here. The DSP image is unpacked but not looked at.
+- Only the ARM image is analysed here. The DSP image is in [docs/60](60-xr60-dsp-and-per-pack.md).
 
 ## Operating states and energy
 
@@ -124,7 +124,7 @@ Compared with what the per-register files say for another model:
 
 | register | XR 60 | elsewhere |
 |---|---|---|
-| IR 13 | two packed bytes, meaning open | generator voltage (12000XP, 6000XP) |
+| IR 13 | no-discharge and no-charge reasons ([docs/60](60-xr60-dsp-and-per-pack.md)) | generator voltage (12000XP, 6000XP) |
 | IR 90-94 | battery CAN status bytes | safety-CPU words (12000XP); not served (18kPV) |
 | IR 123-126 | generator power and energy | uptime, status and flag words (12000XP) |
 | IR 126 b8 | part of the energy total | AC First window active (12000XP, 6000XP) |
@@ -133,11 +133,13 @@ Compared with what the per-register files say for another model:
 
 ## Not found
 
-- What IR 13, 14, 21, 22, 174, 175 and 210 hold, and most fault and warning bits (IR 60-63).
-- The table behind IR 5000-5126, and HR 500-611 and 1000-1020.
-- Scales of HR 66, 74, 82, 101-103, 176, 177, 198 and 237.
+[docs/60](60-xr60-dsp-and-per-pack.md) has since answered most of the first version of this list: the fault bits, IR 13, 14, 22, 67, 142-145 and
+175, the table behind IR 5000-5126, and the scales of HR 66, 74, 82, 101-103, 176 and 177. Still open:
+
+- What IR 21 and 174 hold, and HR 500-611 and 1000-1020.
+- Scales of HR 198 and 237.
 - Safe write order between coupled holding registers.
-- Limits that depend on the power rating in HR 0, which was 0 in the emulator.
+- Limits that depend on the power rating, which was 0 in the emulator, beyond the settings in docs/60.
 
 A capture of the dongle traffic of a real XR 60, with the app's readings beside it, would settle most scales.
 

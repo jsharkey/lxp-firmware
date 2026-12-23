@@ -10,8 +10,8 @@
 | IR 21 | VepsS | XR 60 (unconfirmed) | EPS voltage S | The Modbus PDF's name; no model is known to serve it. Served on the XR 60, not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 21 | RunTrace_NextStatus | 12000XP, 6000XP | Run trace and next status | Two debug codes: high byte `Run_Trace`, low byte `NextStatus`. No source lists the values. | HMI trace |
 | IR 21 | ExitReason1 | 18kPV | Exit reason 1 | A raw debug code from the DSP. No source lists the values. | HMI trace |
-| IR 22 | VepsT | 6000XP (unconfirmed), XR 60 (unconfirmed) | EPS voltage T | The Modbus PDF's name; no model is known to serve it. 6000XP: the low nibble is an access level its LCD menu checks, so it isn't a plain voltage; the rest isn't traced. XR 60: not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 22 | ExitReason2 | 12000XP, 18kPV | Exit reason 2 | A raw debug code. 18kPV: the whole word. 12000XP: the upper 12 bits only; a second status field, not explained, is spliced into the low nibble. No source lists the values. | HMI trace |
+| IR 22 | VepsT | 6000XP (unconfirmed) | EPS voltage T | The Modbus PDF's name; no model is known to serve it. 6000XP: the low nibble is an access level its LCD menu checks, so it isn't a plain voltage; the rest isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 22 | ExitReason2 | 12000XP, 18kPV, XR 60 | Exit reason 2 | A raw debug code. 18kPV: the whole word. 12000XP: the upper 12 bits only; a second status field, not explained, is spliced into the low nibble. XR 60: bits 4-7 are set on leaving on-grid running, bits 12-15 on leaving off-grid. No source lists the values. | HMI trace |
 | IR 23 | Feps | all | EPS output frequency | EPS output frequency, 0.01 Hz per count. The 12000XP and 6000XP screens show 1 dp, the 18kPV's 2 dp. | HMI trace |
 | IR 24 | Peps | all | EPS active power | EPS output active power, 1 W per count, 0 dp (internal 0.1 W ÷ 10, truncated). On the 12000XP it is non-zero only off-grid; on-grid, power on the EPS port goes to IR 211 instead. It is one of the two terms of IR 170 (total load). | HMI trace |
 | IR 25 | Seps | all | EPS apparent power | EPS output apparent power, 1 VA per count. On the 12000XP, like IR 24, it carries the load off-grid and reads 0 on-grid (monitoring log). | HMI trace |
@@ -27,8 +27,8 @@
 
   | | 12000XP | 18kPV | 6000XP | XR 60 |
   |---|---|---|---|---|
-  | IR 21 | `Run_Trace` (high byte), `NextStatus` (low byte) | `ExitReason1` | as the 12000XP | served, not traced |
-  | IR 22 | `ExitReason2` upper 12 bits + an unexplained low nibble | `ExitReason2` | low nibble = access level, rest not traced | served, not traced |
+  | IR 21 | `Run_Trace` (high byte), `NextStatus` (low byte) | `ExitReason1` | as the 12000XP | a DSP code word; what writes it wasn't found |
+  | IR 22 | `ExitReason2` upper 12 bits + an unexplained low nibble | `ExitReason2` | low nibble = access level, rest not traced | bits 4-7 = why it left on-grid, bits 12-15 = why it left off-grid |
 
 - **IR 20 isn't zero on-grid.** It is the voltage at the load port, whatever feeds it. Don't use it to tell whether EPS is
   active: use IR 0, or on the 12000XP IR 21's `NextStatus` byte `0x40` ([details](#ir-20-on-grid)).
@@ -171,7 +171,7 @@ both images handle the same DSP frames alike ([docs/56](../../56-6000xp-dsp-inge
 |---|---|---|---|---|---|---|---|
 | IR 20 | VepsR | V | 0.1 | 1 | no | low | no |
 | IR 21 | VepsS | — | — | — | no | low | no |
-| IR 22 | VepsT | — | — | — | no | low | no |
+| IR 22 | ExitReason2 | — | — | — | no | low | no |
 | IR 23 | Feps | Hz | 0.01 | 2 | no | low | no |
 | IR 24 | Peps | W | 1 | 0 | no | medium | no |
 | IR 25 | Seps | VA | 1 | 0 | no | low | no |
@@ -192,7 +192,8 @@ both images handle the same DSP frames alike ([docs/56](../../56-6000xp-dsp-inge
 | field | basis |
 |---|---|
 | IR 20 | **low:** Modbus PDF only; a DSP telemetry word served raw |
-| IR 21, IR 22 | **low:** served from a DSP telemetry word whose meaning is not traced; the Modbus PDF name (a phase voltage) is unconfirmed on this split-phase model |
+| IR 21 | **low:** a DSP code word that its debug print also shows, so not a voltage. What writes it wasn't found |
+| IR 22 | **low:** firmware only (📖 DSP code): bits 4-7 are set on leaving on-grid or grid-charge running (1, 3, 7, 10, 11), bits 12-15 on leaving off-grid (4, 5, 6, 12). What each value means isn't decoded, and no document names it |
 | IR 23 | **low:** Modbus PDF only. It is filled from the same telemetry word as IR 15 |
 | IR 24 | **medium:** `0x0806b47c` copies the word that feeds the EPS energy counter (IR 35); the energy counters give its unit: the word behind it adds up to 0.1 kWh in the matching counter. If the power flows don't add up, the firmware shows an estimate instead |
 | IR 25 | **low:** Modbus PDF only. It follows its own word (`0x2000e80c`), not IR 24's |

@@ -11,15 +11,15 @@ handlers, and checks what a client needs to know to follow more than 4 packs:
   start     whether a read starting past 5000 turns the page too
   shared    whether the standard-Modbus and dongle framings share one page index
   reach     which of 32 packs are ever visible
-  overrun   (18kPV) whether paging runs off the end of the pack table
+  overrun   (18kPV, XR 60) whether paging runs off the end of the pack table
 
 Usage:
-  python3 tools/perpack_probe.py [12000xp|6000xp|18kpv ...]     (default: all, in parallel)
+  python3 tools/perpack_probe.py [12000xp|6000xp|18kpv|xr60 ...]     (default: all, in parallel)
 
 Images: $LXP_FACTORY_DIR (default ../lxp-factory), the vendor .hex files. Nothing is written
 to the repo. Findings: docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md.
 
-What this doesn't show: whether a real battery sends these frames.
+What this doesn't show: what the words mean (tools/perpack_fields.py), or a real battery on a bus.
 """
 import os, struct, subprocess, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -30,6 +30,7 @@ IMAGES = {
     "12000xp": "12000xp/arm-firmware/ceaa-07xx_vE_260214_Br7k5_2.hex",
     "6000xp": "6000xp/ccaa-xx12xx_comm_250806.hex",
     "18kpv": "18kpv/FAAB-1Bxx_20240528_App.hex",
+    "xr60": None,                          # reference/ image, through write6k.WriterXR
 }
 REQ, OUT = 0x2000F000, 0x2000F200         # scratch for a request and (XP) its reply
 FIELD_V, FIELD_NUM = 8, 26
@@ -46,7 +47,7 @@ class XP:
     ADDR = {"12000xp": dict(handler=0x0801EF68, mode=0x2000DB6D),
             "6000xp": dict(handler=0x0803604C, mode=0x200074B6)}
 
-    def __init__(self, model, path, packs):
+    def __init__(self, model, path, packs, data=payload, subs=(2, 6)):
         from arm_sim import ArmSim
         from arm_sim_can import CanBattery
         self.a = self.ADDR[model]
@@ -64,8 +65,8 @@ class XP:
             if p % 8 == 0:                 # keep the BMS link from timing out
                 bat.send_soc_soh(77, 96)
                 bat.send_alarms(0, 0, pack_count=packs)
-            for sub in (2, 6):
-                bat.send(0x400 | sub << 5 | p, payload(p, sub))
+            for sub in subs:
+                bat.send(0x400 | sub << 5 | p, data(p, sub))
         for _ in range(12):
             s.run(1_000_000)
             if not bat._rx:
@@ -93,7 +94,7 @@ class KPV:
     TABLE = 0x20005298
     STD, DONGLE, TX = 0x0801C448, 0x0801C5A8, 0x200075B8
 
-    def __init__(self, model, path, packs):
+    def __init__(self, model, path, packs, data=payload, subs=(2, 6)):
         from arm_sim import ArmSim
         self.sim = s = ArmSim.from_hex(path)
         try:
@@ -103,9 +104,9 @@ class KPV:
         slot = self.QUEUE + 0x14 * s.rbytes(self.QIDX, 1)[0]
         for _ in range(3):                 # the bank is committed when pack 0 comes round again
             for p in range(packs):
-                for sub in (2, 6):
+                for sub in subs:
                     s.w32(slot, 0x400 | sub << 5 | p)
-                    s.wbytes(slot + 0x0B, payload(p, sub))
+                    s.wbytes(slot + 0x0B, data(p, sub))
                     s.call(self.PARSER)
 
     def read(self, start, count, std=True):
@@ -117,6 +118,34 @@ class KPV:
             s.wbytes(REQ, bytes([1, 4]) + bytes(10) + struct.pack("<HH", start, count))
         s.call(self.STD if std else self.DONGLE, (REQ,))
         return reply(s.rbytes(self.TX, 280), count, std)
+
+
+class XR60:
+    """XR 60: the parser takes a queued frame, as on the 18kPV; one dispatcher for the dongle framing."""
+    PARSER, QUEUE, QIDX = 0x080344DC, 0x20007054, 0x2000EA82
+    TABLE = 0x20007FF4
+
+    def __init__(self, model, path, packs, data=payload, subs=(2, 6)):
+        from write6k import WriterXR
+        self.w = w = WriterXR()
+        self.sim = s = w.sim
+        s.restore(w.snap)
+        s.wbytes(self.QIDX, b"\0")
+        for _ in range(3):
+            for p in range(packs):
+                for sub in subs:
+                    s.w32(self.QUEUE, 0x400 | sub << 5 | p)
+                    s.wbytes(self.QUEUE + 0x0B, data(p, sub))
+                    s.call(self.PARSER)
+
+    def read(self, start, count, std=False):
+        w, s = self.w, self.sim                    # dongle framing only
+        f = bytes([0, 4]) + bytes(10) + struct.pack("<HH", start, count)
+        f += struct.pack("<H", w.crc(f))
+        s.wbytes(w.REPLY, bytes(280))
+        s.wbytes(w.REQ, f)
+        s.call(w.DISPATCH, (w.REQ, len(f), 0))
+        return reply(s.rbytes(w.REPLY, 280), count, False)
 
 
 def reply(b, count, std):
@@ -134,8 +163,8 @@ def packs_in(regs):
 
 
 def probe(model):
-    path = os.path.join(FACTORY, IMAGES[model])
-    make = lambda n: (KPV if model == "18kpv" else XP)(model, path, n)
+    path = os.path.join(FACTORY, IMAGES[model] or "")
+    make = lambda n: {"18kpv": KPV, "xr60": XR60}.get(model, XP)(model, path, n)
     ok = True
 
     def show(what, val, good=True):
@@ -153,20 +182,22 @@ def probe(model):
          (snap, "turns the page" if len(set(snap)) > 1 else "page stays"))
     m = make(8)
     alt = [[v for v, _ in packs_in(m.read(5000, 120, std=(i % 2 == 0)))] for i in range(4)]
-    show("shared", "standard/dongle alternating: %s" % " ".join(map(str, alt)))
+    show("shared", "%s: %s" % ("dongle framing only" if model == "xr60" else "standard/dongle alternating",
+                               " ".join(map(str, alt))))
     m = make(28)
     seen = {v for _ in range(16) for v, _ in packs_in(m.read(5000, 120))}
     show("reach", "28 packs fed: %d visible" % len(seen), seen == set(range(28)))
     m = make(32)
     seen = {v for _ in range(16) for v, _ in packs_in(m.read(5000, 120))}
     show("reach", "32 packs fed: %d visible (%d-%d)" % (len(seen), min(seen), max(seen)))
-    if model == "18kpv":
+    if model in ("18kpv", "xr60"):
+        table = {"18kpv": KPV, "xr60": XR60}[model].TABLE
         for n in (25, 26, 28):             # RAM after the 32-pack table, across one lap
             m = make(n)
-            m.sim.wbytes(KPV.TABLE + 32 * 0x36, b"\xAA" * (4 * 0x36))
+            m.sim.wbytes(table + 32 * 0x36, b"\xAA" * (4 * 0x36))
             for _ in range(12):
                 m.read(5000, 120)
-            left = m.sim.rbytes(KPV.TABLE + 32 * 0x36, 4 * 0x36).count(0xAA)
+            left = m.sim.rbytes(table + 32 * 0x36, 4 * 0x36).count(0xAA)
             show("overrun", "%d packs: %d of %d bytes past the table cleared" %
                  (n, 4 * 0x36 - left, 4 * 0x36))
     return ok
