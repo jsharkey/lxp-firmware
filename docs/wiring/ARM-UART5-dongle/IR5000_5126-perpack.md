@@ -14,7 +14,7 @@
 | IR 5006 | PP_S1_W2 | discharge-current limit | The pack's discharge-current limit, 0.1 A. | firmware trace + battery firmware |
 | IR 5007 | PP_S1_W3 | discharge cut-off voltage | The pack's discharge cut-off voltage, 0.1 V: fixed per cell count, 45.0 V for 16 cells (450 live). | firmware trace + battery firmware |
 | IR 5008 | PP_S2_W0 | pack voltage | The pack's own voltage, 0.01 V (finer than the aggregate IR 4's 0.1 V). | firmware trace |
-| IR 5009 | PP_S2_W1 | pack current (s16) | The pack's current, signed, 0.1 A. Which sign is charging was not traced. | firmware trace + battery firmware |
+| IR 5009 | PP_S2_W1 | pack current (s16) | The pack's current, signed, 0.1 A. Positive is charging, as IR 98 (read from the battery firmware). | firmware trace + battery firmware |
 | IR 5010 | PP_S2_W2 | SOC (lo byte) / SOH (hi byte) | The pack's SOC in the low byte and SOH in the high byte, whole %. | firmware trace |
 | IR 5011 | PP_S2_W3 | cycle count | The pack's cycle count (the larger pack value equals IR 106); what counts as one cycle is not traced. | firmware trace + battery firmware |
 | IR 5012 | PP_S3_W0 | max cell temperature | The pack's highest cell temperature, 0.1 °C (its max across packs equals IR 103); sign not exercised. | firmware trace |
@@ -78,6 +78,8 @@ the same words back over Modbus on all four models.
   the 18kPV and XR 60 send it every 600 passes of their battery task.
 - **The answer:** the master sends `0x400 | subtype << 5 | pack` for itself (pack 0) and each slave.
 - 📖 A builder for the same seven ids is in all eight EG4 battery images we have: `AW280`, `IN280`, `LL100`, `SC100`, `LP100`, `WM314`, `LA100`, `EC100`.
+- **Sign of the current** (IR 5009): 📖 the same internal register and ÷10 as the total the battery sends in `0x356` (IR 98), where positive is
+  charging. Not checked on a battery under load.
 - **Units** come from the battery's `0x351` builder, which reads the same internal registers with the same scaling for the two current limits,
   and from how the builder converts the others.
 
