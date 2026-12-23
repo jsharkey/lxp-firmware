@@ -14,6 +14,9 @@
   energy            which power word each energy counter integrates, and in which operating states
                     (IR 0): seeds one word and one state, runs the integrator sub_08067d6c. Also
                     prints the clock evidence for its 0.5 s period.
+  settings          what the time-window, SOC, voltage and PV-power settings switch: writes them over
+                    Modbus, seeds the clock / SOC / battery voltage / PV power, runs the routine that
+                    uses them and prints its output flag.
 
 A register that follows a field in every run is proven to carry it. One that is missing is only "not
 shown here": other code may gate or compute it.
@@ -200,9 +203,87 @@ def cmd_power(_):
         print("   ", ", ".join("IR %d = %d" % (i, b[i]) for i in (7, 8, 9, 10, 11, 16, 17, 24, 25) if b[i]) or "all 0")
 
 
+def cmd_settings(_):
+    w = WriterXR()
+    s, base = w.sim, w.snap
+
+    def setup(**regs):
+        """The defaults plus these holding registers, written over Modbus."""
+        w.snap = base
+        for reg, val in regs.items():
+            r = w.write(int(reg[2:]), val)
+            if r["exception"] is not None or r["error"]:
+                raise RuntimeError("%s = %d refused" % (reg, val))
+            w.snap = s.snapshot()
+
+    def run(fn, flag, steps, passes=3):
+        """Flag after each step in turn (state is kept between steps)."""
+        s.restore(w.snap)
+        out = []
+        for soc, volt, pv, clock, gen in steps:
+            for _ in range(passes):
+                s.uc.mem_write(0x2000ea66, b"\0\0")          # no battery or grid fault
+                s.uc.mem_write(STATE, b"\x04")
+                s.uc.mem_write(0x2000eb70, bytes([soc]))
+                s.uc.mem_write(0x2000e9f0, struct.pack("<H", volt))
+                s.uc.mem_write(0x2000e82c, struct.pack("<III", pv * 10, 0, 0))
+                s.uc.mem_write(0x2000e669, bytes([clock[1], clock[0]]))
+                s.uc.mem_write(0x2000eb95, bytes([gen]))
+                s.call(fn, ())
+            out.append(s.rbytes(flag, 1)[0])
+        return out
+
+    def step(soc=50, volt=900, pv=0, clock=(12, 30), gen=0):
+        return soc, volt, pv, clock, gen
+
+    def show(name, xs, flags, unit=""):
+        print("%-44s %s" % (name, "  ".join("%s%s:%s" % (x, unit, f) for x, f in zip(xs, flags))))
+
+    b = lambda *n: sum(1 << i for i in n)
+    hm = lambda h, m: h | m << 8
+    SMART, ACC, FDIS, PVF, ACC_CHG = 0x0806aa5c, 0x0806a87c, 0x08068c02, 0x08069100, 0x08069714
+    print("time windows 12:10-12:40 (flag bit = window 1/2/3 or on/off)")
+    clocks = [(12, 9), (12, 10), (12, 39), (12, 40), (12, 41), (11, 30)]
+    names = ["%02d:%02d" % c for c in clocks]
+    en = {"HR21": 0xf255 | b(7, 10, 11)}
+    for title, fn, flag, first in (("AC charge", ACC_CHG, 0x2000eb28, 68), ("PV first", PVF, 0x2000eb26, 76),
+                                   ("forced discharge", FDIS, 0x2000eb24, 84)):
+        for k in range(3):
+            regs = {"HR%d" % (first + 2 * k): hm(12, 10), "HR%d" % (first + 2 * k + 1): hm(12, 40)}
+            setup(**en, **regs)
+            show("  %s, HR %d/%d" % (title, first + 2 * k, first + 2 * k + 1), names,
+                 [run(fn, flag, [step(clock=c)])[0] for c in clocks])
+    print("SOC and voltage points, stepped in this order")
+    xs = [50, 89, 90, 95, 61, 60]
+    setup(HR179=68 | b(13), HR215=90, HR216=60)
+    show("  smart load HR 215=90 216=60, HR 179 b13=1", xs, run(SMART, 0x2000eb36, [step(soc=x, pv=5000) for x in xs]), "%")
+    setup(HR179=68, HR215=90, HR216=60)
+    show("  the same, HR 179 b13=0", xs, run(SMART, 0x2000eb36, [step(soc=x, pv=5000) for x in xs]), "%")
+    xs = [900, 999, 1000, 801, 800]
+    setup(HR179=68 | b(13, 10), HR213=1000, HR214=800)
+    show("  smart load HR 213=1000 214=800, b10=1", xs, run(SMART, 0x2000eb36, [step(volt=x, pv=5000) for x in xs]))
+    xs = [0, 1100, 1199, 1200, 1300]
+    setup(HR179=68 | b(13), HR215=90, HR216=60, HR217=12)
+    show("  smart load HR 217=12, SOC 95, PV power", xs, [run(SMART, 0x2000eb36, [step(soc=95, pv=x)])[0] for x in xs], "W")
+    setup(HR179=68 | b(13, 15), HR215=90, HR216=60)
+    show("  smart load HR 179 b15=1, SOC 10, generator", [0, 1], [run(SMART, 0x2000eb36, [step(soc=10, gen=g)])[0] for g in (0, 1)])
+    xs = [80, 41, 40, 60, 79, 80]
+    setup(HR220=40, HR221=80, HR179=68 | b(11))
+    show("  AC couple HR 220=40 221=80 (0x80 = on)", xs, [f & 0x80 for f in run(ACC, 0x2000ea68, [step(soc=x) for x in xs])], "%")
+    xs = [800, 751, 750, 900, 999, 1000]
+    setup(HR222=750, HR223=1000, HR179=68 | b(11, 10))
+    show("  AC couple HR 222=750 223=1000, b10=1", xs, [f & 0x80 for f in run(ACC, 0x2000ea68, [step(volt=x) for x in xs])])
+    xs = [50, 31, 30, 34, 35]
+    setup(HR83=30)
+    show("  forced discharge HR 83=30", xs, run(FDIS, 0x200000f9, [step(soc=x) for x in xs]), "%")
+    xs = [50, 59, 60, 61]
+    setup(HR75=60)
+    show("  PV first HR 75=60", xs, run(PVF, 0x2000eb27, [step(soc=x) for x in xs]), "%")
+
+
 def main():
     args = sys.argv[1:]
-    cmds = {"can": cmd_can, "dsp": cmd_dsp, "power": cmd_power, "energy": cmd_energy}
+    cmds = {"can": cmd_can, "dsp": cmd_dsp, "power": cmd_power, "energy": cmd_energy, "settings": cmd_settings}
     if not args or args[0] not in cmds:
         sys.exit(__doc__)
     cmds[args[0]]([int(a) for a in args[1:]])

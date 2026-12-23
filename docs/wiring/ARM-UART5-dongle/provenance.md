@@ -807,8 +807,8 @@ decision (2026-12) **no 18kPV evidence or rating is carried over**.
   set by the power rating may differ on a real unit.
 
 Tools: `tools/reg_ram_trace.py` (RAM behind each register), `tools/xr60_trace.py` (battery CAN, DSP telemetry, energy
-counters, power words) and `tools/write6k.py --xr60` (write limits and defaults). The time-window runs and code comparisons
-used one-off scripts; the basis cells give the routine addresses. The emulator runs the ARM only, and no real XR 60 has
+counters, power words, and what the settings switch) and `tools/write6k.py --xr60` (write limits and defaults). Results:
+[`docs/59`](../../59-xr60-firmware-findings.md). Code comparisons were read by hand; the basis cells give the addresses. The emulator runs the ARM only, and no real XR 60 has
 been captured.
 
 ## The home columns (`12000XP home`, `18kPV home`)

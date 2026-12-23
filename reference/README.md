@@ -79,7 +79,7 @@ close sibling ([`docs/12`](../docs/12-6000xp.md)). Tag every 6000XP address with
 | file | `reference/FCAA-07xx_M3_App_20260713.bin` (`tools/hex2bin.py` from the private `lxp-factory/xr60/FCAA-07xx_M3_App_20260713.hex`) |
 | md5 (flat .bin) | `e21bec8080e6ba19fc9b4db569d21e96` |
 | layout | App vectors at **`0x0800C800`**, top `0x0807F800` |
-| used by | [`docs/58`](../docs/58-xr60-modbus-feasibility.md), `tools/reg_ram_trace.py` (bank mode), `tools/xr60_trace.py`, `tools/write6k.py --xr60` |
+| used by | [`docs/58`](../docs/58-xr60-modbus-feasibility.md), [`docs/59`](../docs/59-xr60-firmware-findings.md), `tools/reg_ram_trace.py` (bank mode), `tools/xr60_trace.py`, `tools/write6k.py --xr60` |
 
 ## Our own open firmware
 

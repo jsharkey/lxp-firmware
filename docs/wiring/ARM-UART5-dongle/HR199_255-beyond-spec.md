@@ -513,7 +513,7 @@ Only HR 204, 227 and 228 are traced on the LCD.
 | HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | no | low name, medium unit | 750-950 (800) |
 | HR 215 | SmartLoadStartSOC | % | 1 | 0 | no | medium | 65-100 (90) |
 | HR 216 | SmartLoadEndSOC | % | 1 | 0 | no | medium | 0-85 (60) |
-| HR 217 | SmartLoadStartPVPower | kW | — | — | no | medium name, low unit | 0-255 (5) |
+| HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | no | medium | 0-255 (5) |
 | HR 218 | PeakShavingStartSOC2 | % | 1 | 0 | no | low | 10-100 (50) |
 | HR 219 | PeakShavingStartVolt2 | V | 0.1 | 1 | no | low | 751-1180 (1000) |
 | HR 220 | ACCoupleStartSOC | % | 1 | 0 | no | medium | 0-100 (100) |
@@ -593,10 +593,10 @@ Only HR 204, 227 and 228 are traced on the LCD.
 | HR 202 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. The firmware does read it in the forced-discharge routine, which gives the 0.1 V scale |
 | HR 203 to HR 212 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Served; its use is not traced |
 | HR 213, HR 214 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. The firmware does compare it with the battery voltage in the smart-load routine, which gives the 0.1 V scale |
-| HR 215, HR 216 | **medium:** the smart-load routine compares it with SOC, and the manual names a start and end SOC for the smart load |
-| HR 217 | **medium name, low unit:** the manual names a PV power threshold in kW for the smart load; the scale is open |
+| HR 215, HR 216 | **medium:** black-box (`tools/xr60_trace.py settings`): the smart load goes on at the start SOC and off at the end SOC. The manual names both |
+| HR 217 | **medium:** black-box (`tools/xr60_trace.py settings`): the smart load also needs this much PV power, and 12 means 1200 W, so the scale is 0.1 kW. The manual names the setting |
 | HR 218, HR 219 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Served; its use is not traced |
-| HR 220, HR 221 | **medium:** switches on at or below the start SOC and off at or above the end SOC, which is how the manual describes the Existing PV Link |
+| HR 220, HR 221 | **medium:** black-box (`tools/xr60_trace.py settings`): AC couple goes on at or below the start SOC and off at the end SOC, which is how the manual describes the Existing PV Link |
 | HR 222, HR 223 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. The firmware does compare it with the battery voltage in the AC-couple routine, which gives the 0.1 V scale |
 | HR 224, HR 225 | **low:** served, but the meaning is not traced |
 | HR 226 b2, HR 226 b3, HR 226 b4, HR 226 b15, HR 227, HR 228 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Served; its use is not traced |

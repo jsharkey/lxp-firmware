@@ -1,7 +1,8 @@
 # 58 — XR 60 (`FCAA`) as a fourth model: Modbus feasibility
 
 **Status: feasible. ✅ Modbus server, IR/HR serializers and write path found and run in the emulator;
-register numbering compared with the 18kPV. `[ ]` No per-register file has an XR 60 section yet.**
+register numbering compared with the 18kPV. The XR 60 is now in the per-register tables;
+what its own firmware shows is in [docs/59](59-xr60-firmware-findings.md).**
 
 Image: `FCAA-07xx_M3_App_20260713` (flat md5 `e21bec8080e6ba19fc9b4db569d21e96`, App at `0x0800c800`; private,
 `lxp-factory/xr60/`). Compared with the 18kPV reference `FAAB-1Bxx_20240528` and the newer `FAAB-27xx_20260330`.
@@ -68,10 +69,10 @@ Across HR 0-365 with 22 sample values each, accept/reject verdicts equal `1Bxx` 
 
 The XR 60 is now the fourth model in every per-register file and in
 [`fields.md`](wiring/ARM-UART5-dongle/fields.md), rated on its own firmware and manual only
-([rules](wiring/ARM-UART5-dongle/provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)). Open:
+([rules](wiring/ARM-UART5-dongle/provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)). Findings: [docs/59](59-xr60-firmware-findings.md). Open:
 
 1. **A real capture** from an XR 60, to check scales, above all IR 4, the currents, temperatures and energy counters.
-2. **Scales of the power and current settings** (HR 66, 74, 82, 101-103, 176, 177, 198, 217, 237).
+2. **Scales of the power and current settings** (HR 66, 74, 82, 101-103, 176, 177, 198, 237).
 3. **Bit meanings** of IR 60-63 and most of HR 21, 110, 120 and 179, and the per-pack table at IR 5000.
 4. **Write order** between coupled holding registers.
 5. **Owner decision:** whether matching 18kPV behaviour may lift a rating, as the 6000XP lift rules do.

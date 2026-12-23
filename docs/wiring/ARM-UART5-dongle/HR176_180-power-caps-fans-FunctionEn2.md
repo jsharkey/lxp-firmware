@@ -444,7 +444,7 @@ The manual is silent on HR 179 bits 0, 1, 4-7, 9 and 10.
 | HR 179 b12 | PVArcEn | bool | — | — | no | low | 0-1 (0) |
 | HR 179 b13 | SmartLoadEn | bool | — | — | no | medium | 0-1 (0) |
 | HR 179 b14 | RSDDisable | bool | — | — | no | low | 0-1 (0) |
-| HR 179 b15 | GridAlwaysOn | bool | — | — | no | low | 0-1 (0) |
+| HR 179 b15 | GridAlwaysOn | bool | — | — | no | medium | 0-1 (0) |
 | HR 180 | AFCIArcThreshold | — | — | — | no | low | any value; not stored (0) |
 
 ### Where each register lives (XR 60)
@@ -470,8 +470,9 @@ The manual is silent on HR 179 bits 0, 1, 4-7, 9 and 10.
 | HR 179 b10 | **low:** the Modbus PDF does not name this bit. The forced-discharge and smart-load routines do use SOC when it is clear and battery voltage when it is set |
 | HR 179 b11 | **medium:** the routine that compares SOC with HR 220/221 runs only when it is set (`0x0806a87c`), and the manual names the feature (Existing PV Link) |
 | HR 179 b12 | **low:** the Modbus PDF does not name this bit; the name comes from other models and its use is not traced |
-| HR 179 b13 | **medium:** the routine that compares SOC with HR 215/216 runs when it is set (`0x0806aa5c`), and the manual names the feature (smart load) |
-| HR 179 b14, HR 179 b15 | **low:** the Modbus PDF does not name this bit; the name comes from other models and its use is not traced |
+| HR 179 b13 | **medium:** black-box (`tools/xr60_trace.py settings`): the smart load works only when it is set. The manual names the feature |
+| HR 179 b14 | **low:** the Modbus PDF does not name this bit; the name comes from other models and its use is not traced |
+| HR 179 b15 | **medium:** black-box (`tools/xr60_trace.py settings`): it keeps the smart load on whatever the SOC, unless the generator is the source. The manual names it (Smart Load Grid Always On) |
 | HR 180 | **low:** accepts writes but always reads 0 |
 
 ## Evidence

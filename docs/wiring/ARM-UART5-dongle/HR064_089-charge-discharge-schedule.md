@@ -422,10 +422,10 @@ difference only and doesn't block very high.
 | HR 67 | **medium:** percentage limits that must stay above HR 160 (start SOC); the manual names the pair |
 | HR 68 lo to HR 73 hi | **medium:** black-box: the firmware switches AC charge on when the clock (HR 13/14) is inside this window |
 | HR 74 | **medium name, low unit:** read by the PV-first routine (`0x08069100`). The scale is open: with no rated power in the emulator only 0 was accepted |
-| HR 75 | **medium:** the PV-first routine compares it with SOC |
+| HR 75 | **medium:** black-box (`tools/xr60_trace.py settings`): PV-first charging stops at this SOC |
 | HR 76-81 | **medium:** black-box: the firmware switches PV-first charging on when the clock (HR 13/14) is inside this window |
 | HR 82 | **medium name, low unit:** read by the forced-discharge routine (`0x08068c02`). The scale is open: with no rated power in the emulator only 0 was accepted |
-| HR 83 | **medium:** the forced-discharge routine compares it with SOC |
+| HR 83 | **medium:** black-box (`tools/xr60_trace.py settings`): forced discharge stops at this SOC and resumes 5 % higher |
 | HR 84-89 | **medium:** black-box: the firmware switches the forced-discharge window flag on when the clock (HR 13/14) is inside this window |
 
 ## Evidence
