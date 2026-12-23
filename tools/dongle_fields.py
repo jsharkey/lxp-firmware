@@ -21,8 +21,14 @@ followed by the others, e.g. "%; 18kPV: kW". Rows are sorted IR then HR by regis
 each linked back to the file that owns it. It is the hand-off for downstream register
 maps (e.g. the lxp-esphome TSVs).
 
+A register that holds a different quantity on some model gets one row per meaning. Its file's
+"## Fields" then has a "models" column ("all", or the models the row applies to, e.g.
+"18kPV, 6000XP (unconfirmed), XR 60"), and each model's table lists only its own rows. In
+fields.md the other models show "n/a (other meaning)" on that row.
+
 It also checks the layout: section order, the same fields in the same order in every
-table, a bare rating in each confidence cell, and no dates in headings.
+table (or, with a "models" column, exactly the model's own rows, with every register covered
+once per model), a bare rating in each confidence cell, and no dates in headings.
 
 Four more columns, "12000XP / 18kPV / 6000XP / XR 60 write tranche", come from the
 per-register table of write-order.md (the order a holding-register writer must
@@ -56,6 +62,8 @@ HOMES = [COLS.index(f"{m.lower()} home") for m in MODELS]
 TRANCHE_HEADER = [f"{m} write tranche" for m in MODELS]
 SECTIONS = ["Fields", "Behavior"] + MODELS + ["Evidence", "Test coverage", "History"]
 FIELD_COLS = ["reg", "field", "name", "description", "metadata source"]
+SPLIT_COLS = FIELD_COLS[:2] + ["models"] + FIELD_COLS[2:]  # a file with registers whose meaning differs
+OTHER = "n/a (other meaning)"  # fields.md only: this model has another row for the register
 MODEL_COLS = {"HR": ["reg", "field", "unit", "scale", "decimals", "traced", "confidence", "range (default)"],
               "IR": ["reg", "field", "unit", "scale", "decimals", "traced", "confidence", "home"]}
 RATING = r"(?:very high|high|medium|low|conflict)"
@@ -102,6 +110,41 @@ def merge(values, ratings):
                                if v != base and (v != "—" or not r.startswith(("n/a", "—")))])
 
 
+def parse_models(cell):
+    """({model: confirmed} of a "models" cell, error or None)."""
+    if cell == "all":
+        return dict.fromkeys(MODELS, True), None
+    out = {}
+    for part in cell.split(","):
+        m = re.fullmatch(r"(.+?)( \(unconfirmed\))?", part.strip())
+        if not m or m.group(1) not in MODELS or m.group(1) in out:
+            return {}, f"bad models cell: {cell}"
+        out[m.group(1)] = not m.group(2)
+    if list(out) != [m for m in MODELS if m in out]:
+        return {}, f"models must be in the order {', '.join(MODELS)}: {cell}"
+    return out, None
+
+
+def registers(reg):
+    """The register numbers of a reg cell ("IR 126 b8", "IR 40/41", "HR 76-81")."""
+    m = re.match(r"(?:IR|HR) (\d+)(?:([-/])(\d+))?", reg)
+    return set(range(int(m.group(1)), int(m.group(3) or m.group(1)) + 1)) if m else set()
+
+
+def check_split(f, fields, applies):
+    """Errors in a file whose rows apply to some models only."""
+    errors = []
+    every = set().union(*(registers(r[0]) for r in fields))
+    for m in MODELS:
+        own = [r[0] for r, a in zip(fields, applies) if m in a]
+        for reg in sorted({r for r in own if own.count(r) > 1}):
+            errors.append(f"{f}: {reg}: more than one meaning for {m}")
+        missing = every - set().union(set(), *(registers(r) for r in own))
+        if missing:
+            errors.append(f"{f}: no row covers {f[:2]} {', '.join(map(str, sorted(missing)))} for {m}")
+    return errors
+
+
 def collect_by_model(f, text):
     """(cells in COLS order, errors) of a file in the by-model layout."""
     errors = []
@@ -113,8 +156,18 @@ def collect_by_model(f, text):
         errors.append(f"{f}: date in heading (put it in History): {h}")
     space = f[:2]
     fields = find_table(bodies["Fields"], FIELD_COLS)
+    applies = None
     if not fields:
-        return [], errors + [f"{f}: '## Fields' has no table with columns {' | '.join(FIELD_COLS)}"]
+        split = find_table(bodies["Fields"], SPLIT_COLS)
+        if not split:
+            return [], errors + [f"{f}: '## Fields' has no table with columns {' | '.join(FIELD_COLS)}"
+                                 " (optionally with models after field)"]
+        if any(len(r) != len(SPLIT_COLS) for r in split):
+            return [], errors + [f"{f}: '## Fields': wrong number of cells"]
+        parsed = [parse_models(r[2]) for r in split]
+        errors += [f"{f}: {r[0]}: {e}" for r, (_, e) in zip(split, parsed) if e]
+        fields, applies = [r[:2] + r[3:] for r in split], [a for a, _ in parsed]
+        errors += check_split(f, fields, applies)
     cols = MODEL_COLS[space]
     models = []
     for m in MODELS:
@@ -125,12 +178,20 @@ def collect_by_model(f, text):
         bad = [r for r in rows if len(r) != len(cols)]
         if bad:
             errors.append(f"{f}: {m}: wrong number of cells: {bad[0][:2]}")
-        elif [r[:2] for r in rows] != [r[:2] for r in fields]:
-            errors.append(f"{f}: {m}: must list the same reg/field rows as '## Fields', in order")
+        elif [r[:2] for r in rows] != [r[:2] for i, r in enumerate(fields) if not applies or m in applies[i]]:
+            errors.append(f"{f}: {m}: must list the same reg/field rows as '## Fields', in order"
+                          + (" (only those whose models cell names it)" if applies else ""))
         else:
+            if applies:  # line the rows up with '## Fields' again
+                own = iter(rows)
+                rows = [next(own) if m in a else r[:2] + ["—", "—", "—", "no", OTHER, "no" if space == "IR" else "—"]
+                        for r, a in zip(fields, applies)]
+                for r, a in zip(rows, applies):
+                    if a.get(m) is False and r[6] != "low":
+                        errors.append(f"{f}: {m}: {r[0]} is marked unconfirmed, so it must be rated low")
             models.append(rows)
             for r in rows:
-                if not CONFIDENCE.fullmatch(r[6]):
+                if r[6] != OTHER and not CONFIDENCE.fullmatch(r[6]):
                     errors.append(f"{f}: {m}: confidence must be a bare rating: {r[0]}: {r[6][:60]}")
     if len(models) != len(MODELS) or any(len(r) != len(FIELD_COLS) for r in fields):
         return [], errors or [f"{f}: '## Fields': wrong number of cells"]
@@ -216,7 +277,7 @@ def render(rows, table):
     traced, traced18, traced6k, _ = yes(TRACED)
     home, home18, home6k, _ = yes(HOMES)
     _, assessed18, assessed6k, assessedxr = [
-        sum(1 for _, c, _ in rows if c[i] not in ("—", "-", "")) for i in TRACED]
+        sum(1 for _, c, _ in rows if c[i] not in ("—", "-", "") and c[i + 1] != OTHER) for i in TRACED]
     out = [
         "# Dongle register fields — combined provenance table",
         "",
@@ -227,6 +288,7 @@ def render(rows, table):
         "[`provenance.md`](provenance.md). Firmware: ceaa-07xx (12000XP),",
         "FAAB-1Bxx (18kPV), ccaa-xx12xx (6000XP) and FCAA-07xx (XR 60); `—` in a",
         "model's column = not yet assessed on that model.",
+        f"`{OTHER}`: the register holds something else on that model, which has its own row.",
         "Ratings rest on each model's own Manual PDF (and its LuxPower twin's manual",
         "where the EG4 manual is silent) and HMI/LCD; the Modbus PDF only lifts a high",
         "to a very high.",

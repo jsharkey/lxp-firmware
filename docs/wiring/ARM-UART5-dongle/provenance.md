@@ -906,7 +906,8 @@ Rules (✅ = enforced by `tools/dongle_fields.py --check`):
   `high (user override, provisional)`, `n/a (not served)`, `n/a (unused)` or `—` (not yet assessed). The reasons, including an override's
   evidence-alone rating, go under *Why these ratings*.
 - ✅ **No dates in headings**, so links to them stay valid.
-- ✅ **Every model table lists the same fields** as `## Fields`, in the same order.
+- ✅ **Every model table lists the same fields** as `## Fields`, in the same order, except where
+  [meanings differ](#registers-whose-meaning-differs).
 - **Each fact has one home.** A rating is stated once, in its model's section.
 - **Only History says what used to be true.** Everywhere else states what holds now.
 - **A unit, scale or decimals belongs to a model.** Write `—` where it isn't known on that model. In `fields.md` a
@@ -914,6 +915,23 @@ Rules (✅ = enforced by `tools/dongle_fields.py --check`):
   `6000XP: —` there means that model serves the field but its unit isn't known.
 - **`<a id="6000xp-serving-ccaa-xx12xx"></a>`** above `## 6000XP` keeps lxp-esphome's existing links working. Drop it once
   those point at `#6000xp`.
+
+### Registers whose meaning differs
+
+A register that holds a **different quantity** on some model gets **one row per meaning** (on trial in
+[IR 121-126](IR121_126-generator.md), 2026-12; the other files still have one row per register).
+
+- **`## Fields` gets a `models` column** after `field`: `all`, or the models the row applies to. Each model's table lists only
+  its own rows. ✅ Every register must have a row for every model, and only one per model.
+- **Split only on evidence.** A model whose register isn't traced stays on the Modbus PDF's row, as `6000XP (unconfirmed)`.
+  ✅ It must then be rated low.
+- **The Modbus PDF's name stays with the meaning it describes.** Other meanings get a name of ours.
+- **Don't split** for a different unit, scale, range or source of the same quantity. The model tables hold those.
+- **Rating a split-off row:** the Modbus PDF names another quantity, so it neither supports the row nor conflicts with it. Rate the row
+  on what is left; firmware trace + black-box is medium, as for IR 126 bit 8. `conflict` stays for a register where the sources disagree
+  and none settles it.
+- `## Behavior` starts with a small *meaning by model* table.
+- In `fields.md` the other models show `n/a (other meaning)` on the row.
 
 ### Table columns
 

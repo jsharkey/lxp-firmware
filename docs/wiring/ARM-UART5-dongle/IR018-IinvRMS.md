@@ -75,7 +75,7 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 18 | IinvRMS | A | 0.01 | 2 (effective resolution 0.1 A) | no | low | no |
+| IR 18 | IinvRMS | A | 0.01 | 2 | no | low | no |
 
 ### Where each register lives (XR 60)
 

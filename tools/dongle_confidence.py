@@ -7,6 +7,7 @@ tools/dongle_fields.py) and prints a compact Markdown table of the
 
     ✅ very high · 🟢 high · 🟡 medium · 🔴 low · ⚠️ conflict · ⚪ not yet assessed
     (blank) n/a: the register is never served by that model's factory image
+    · the register holds something else on that model, which has its own row
 
 A cell rated per attribute (e.g. "very high name, medium unit") is shown by its
 first rating; fields.md has the full wording. Consecutive plain registers in the
@@ -29,9 +30,11 @@ FIELDS = os.path.join(ROOT, "docs", "wiring", "ARM-UART5-dongle", "fields.md")
 # order matters: "very high" must match before "high"
 EMOJI = [("very high", "✅"), ("high", "🟢"), ("medium", "🟡"),
          ("low", "🔴"), ("conflict", "⚠️"), ("not yet assessed", "⚪"),
+         ("n/a (other meaning)", "·"),
          ("n/a", "")]  # never served by the factory image: left blank
 LEGEND = ("✅ very high · 🟢 high · 🟡 medium · 🔴 low · ⚠️ conflict · "
-          "⚪ not yet assessed · blank = n/a (never served by the factory image)")
+          "⚪ not yet assessed · blank = n/a (never served by the factory image)"
+          "; a lone · = another meaning on that model, see its own row")
 MODELS = ["12000XP", "18kPV", "6000XP", "XR 60"]
 PLAIN = re.compile(r"^(IR|HR) (\d+)$")
 

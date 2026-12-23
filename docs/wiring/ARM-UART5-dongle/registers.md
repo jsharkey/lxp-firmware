@@ -198,7 +198,7 @@ getter returns a constant for that register.
 | 114 | — | | reads 0 | [→](IR068_139-reserved-gaps.md) |
 | 115-119 | — | ASCII | mirror of the serial number (HR 2-6) — PDF blank | [→](IR068_139-reserved-gaps.md) |
 | 120 | VBusP | 0.1 V | half-bus voltage | [→](IR120-VBusP.md) |
-| 121-126 | GenVolt / GenFreq, (GenPower, Egen day/all) | 0.1 V / 0.01 Hz | generator V/F traced; **IR 123-126 are status/counter words on 12000XP, not gen power/energy** (IR 126 bit 8 = AC-First active) | [→](IR121_126-generator.md) |
+| 121-126 | GenVolt / GenFreq, (GenPower, Egen day/all) | 0.1 V / 0.01 Hz | generator V/F traced; **IR 123-126 are generator power/energy on the 18kPV and XR 60 only**; uptime, status and flag words on the 12000XP (IR 126 bit 8 = AC-First active there and on the 6000XP) | [→](IR121_126-generator.md) |
 | 127-138 | EPS split-phase V/P/S/E (L1N/L2N) | — | split-phase EPS detail | [→](IR127_138-EPS-split-phase.md) |
 | 139 | — | | reads 0 | [→](IR068_139-reserved-gaps.md) |
 | 140-143 | AFCI_CurrCH1-4 | mA | arc-fault current (from the UART4 AFCI board) | [→](IR140_152-AFCI.md) |

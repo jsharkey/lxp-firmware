@@ -88,7 +88,7 @@ and 0 when the gate is non-zero. `trace18k.py`'s probe misses this link because 
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 15 | Fac | Hz | 0.01 | 2 (HMI shows 1) | no | medium | no |
+| IR 15 | Fac | Hz | 0.01 | 2 | no | medium | no |
 
 ### Where each register lives (XR 60)
 

@@ -162,7 +162,7 @@ both images handle the same DSP frames alike ([docs/56](../../56-6000xp-dsp-inge
 | IR 20 | VepsR | V | 0.1 | 1 | no | low | no |
 | IR 21 | VepsS | — | — | — | no | low | no |
 | IR 22 | VepsT | — | — | — | no | low | no |
-| IR 23 | Feps | Hz | 0.01 | 1 (HMI) / 2 (register) | no | low | no |
+| IR 23 | Feps | Hz | 0.01 | 1 / 2 (register) | no | low | no |
 | IR 24 | Peps | W | 1 | 0 | no | medium | no |
 | IR 25 | Seps | VA | 1 | 0 | no | low | no |
 

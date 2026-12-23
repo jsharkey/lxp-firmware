@@ -140,7 +140,7 @@ Emulated boot: HR 9 = `4608` (`0x1200`), HR 10 = `256` (`0x0100`). **Writes** (`
 |---|---|---|---|---|---|---|---|
 | HR 9 low | Slave Ver | — | 1 | 0 | no | low | any value; not stored |
 | HR 9 high | Com Ver | — | 1 | 0 | no | medium | any value; not stored |
-| HR 10 low | Cntl Ver | — | 1 | 0 (shown as 2 hex digits) | no | low | any value; not stored |
+| HR 10 low | Cntl Ver | — | 1 | 0 | no | low | any value; not stored |
 | HR 10 high | FWVer | — | 1 | 0 | no | low | any value; not stored |
 
 ### Where each register lives (XR 60)
