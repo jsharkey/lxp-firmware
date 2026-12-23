@@ -984,3 +984,21 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   back as data (`tools/gridboss_ir_layout.py`). The handlers (`0x0800EC34`, `0x0800ED1C`) skip the copy when the start is 500 or more and still send.
 - **Verdict:** a bug. IAAB-13 and IAAB-16 serve IR 500-599 and refuse reads past 600. A client must check HR 9 before it reads this range.
 - **Status:** confirmed in emulation; no real-unit check.
+
+## Q45 — GridBOSS HR 4113 reads the wrong gain
+
+- **What:** HR 4097-4137 are the calibration gains. HR 4113, the gain of IR 17 (backup load current, L2), reads back the gain of IR 16. Its write reaches the right place.
+- **Expected:** a register reads what it writes, as the other 40 do.
+- **Evidence:** the HR serializer `0x0801EBD0` in `IAAB-16xx_20250925_APP_preENC` reads `0x2000A566` for both HR 4112 and HR 4113; the gain itself is at `0x2000A568`. In emulation a write to HR 4113 changed
+  `0x2000A568` and the readback stayed at 1024.
+- **Verdict:** a copy-and-paste slip (inferred). Harmless outside a calibration bench. We don't reimplement this device, so there is nothing to replicate.
+- **Status:** confirmed in emulation; no real-unit check. See [GB-HR4097_4509](wiring/ARM-UART5-dongle/GB-HR4097_4509-calibration-service.md).
+
+## Q46 — GridBOSS over-current trips after about five minutes, not one
+
+- **What:** the per-port over-current fault needs 18 750 passes of its task over the limit at 60 Hz (15 000 at 50 Hz).
+- **Expected:** the manual (v2.0.8 §12.2) says "for more than 1 minute".
+- **Evidence:** `0x080387A8` in `IAAB-16xx_20250925_APP_preENC`; the count was seen in emulation. The event that runs it is raised when the sample counter `0x2000B5E4` wraps (`0x0802A690`),
+  which is 320 samples at 60 Hz and 384 at 50 Hz: once per grid cycle. 18 750 cycles are 5 minutes 12 seconds, and 15 000 are 5 minutes. The same routine clears the fault after 3750 passes (3000), about one minute. Load shedding (`0x08039130`) runs in the same step with the same counts, and the vendor's changelog calls that 5 minutes.
+- **Verdict:** the trip and clear counts may be swapped, or the manual is wrong (guess). Don't rely on the fault to protect a circuit within a minute; the breakers do that. We don't reimplement this device, so there is nothing to replicate.
+- **Status:** both counts are confirmed in emulation; no real-unit check.

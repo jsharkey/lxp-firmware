@@ -108,6 +108,22 @@ stored value has no effect.
 |---|---|
 | HR 63 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): the power limit climbs by exactly this many ‰ of rated power per minute, at 50 and 60 Hz. HR 21 bit 6 turns the ramp on |
 
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 63 | PowerSoftStartSlope | — | — | — | no | n/a (inherited) | 0-60000 (1000) |
+
+- **Left over from the inverters' settings block.** Leave it out of a config.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| all | **n/a (inherited):** no code acts on it ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
+
 ## Evidence
 
 ### Labels by source
@@ -164,3 +180,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - 2026-12, [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12): HR 63 on the 12000XP went from conflict to n/a (unused).
 - 2026-12, [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12): HR 63 on the 18kPV went from medium to high name, medium unit.
 - 2026-12, [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12): HR 63 on the 6000XP went from low to n/a (unused).
+- 2026-12: the GridBOSS section was added.

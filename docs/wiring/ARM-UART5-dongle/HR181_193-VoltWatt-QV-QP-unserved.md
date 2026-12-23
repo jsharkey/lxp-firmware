@@ -22,7 +22,7 @@
 
 ## Behavior
 
-- **Served only on the 18kPV.** The 12000XP and 6000XP return a constant 0 for all of HR 181-193.
+- **Served only on the 18kPV and the XR 60.** The 12000XP and 6000XP return a constant 0 for all of HR 181-193.
 - **They are grid-support curve settings:** volt-watt (HR 181-184), Q(V) (185-188), Q(P) (189-192) and the under-frequency loading
   slope (193). The volt-watt enable is `uFunctionEn2.VoltWattEn`, HR 179 bit 4
   ([HR176_180](HR176_180-power-caps-fans-FunctionEn2.md)).
@@ -163,8 +163,8 @@ reconnect time and the HV/LV/HF/LF trip points, and its only reactive-power ment
 | HR 182 | VoltWatt_V2 | V | 0.1 | 1 | no | medium | 2568-2640 (2640) |
 | HR 183 | VoltWatt_DelayTime | — | — | — | no | medium name, low unit | any value (10000) |
 | HR 184 | VoltWatt_P2 | % | 1 | 0 | no | medium | 0-200, 1001-1200 (20) |
-| HR 185 | Vref_QV | — | — | — | no | low | any value (0) |
-| HR 186 | Vref_filtertime | s | 1 | 0 | no | low | 0-8000 (0) |
+| HR 185 | Vref_QV | V | 0.1 | 1 | no | medium | any value (0) |
+| HR 186 | Vref_filtertime | s | 1 | 0 | no | medium | 0-8000 (0) |
 | HR 187 | Q3_QV | % | 1 | 0 | no | medium | 0-80, 100-180 (0) |
 | HR 188 | Q4_QV | % | 1 | 0 | no | low | 0-80 (0) |
 | HR 189 | P1_QP | % | 1 | 0 | no | medium | 0-100 (0) |
@@ -198,12 +198,40 @@ reconnect time and the HV/LV/HF/LF trip points, and its only reactive-power ment
 | HR 181, HR 182 | **medium:** limits of 252.0-264.0 V are 105-110 % of the 240 V output, where a volt-watt curve sits |
 | HR 183 | **medium name, low unit:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): slows the Volt-Watt response. The DSP uses it as a filter, not a plain delay, so the ms is not confirmed |
 | HR 184 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): the power limit at HR 182, % of rated power; it falls in a straight line from 100 % at HR 181 |
-| HR 185 | **low:** Modbus PDF only; it is in none of the settings frames the DSP gets |
-| HR 186 | **low:** the DSP uses it as a filter time in the second Q(V) mode, HR 59 = 7 (📖); not run |
+| HR 185 | **medium:** black-box on the ARM (`tools/xr60_trace.py armonly`): the SunSpec Volt-VAr model (705) reports it as VRef in % of the nominal grid voltage (2300 at 240.0 V = 95 %), which gives the 0.1 V scale. The DSP never gets it, so it does not move the curve |
+| HR 186 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py response`): with HR 59 = 7 the DSP holds each new reference voltage for exactly this many seconds |
 | HR 187 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py reactive`): the reactive power at the last point of the Q(P) curve, % of rated power |
 | HR 188, HR 192 | **low:** Modbus PDF only. They reach the DSP, but changing them changed nothing: its Q(P) curve stops at the third point |
 | HR 189, HR 190, HR 191 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py reactive`): the load points of the Q(P) curve, % of rated power. The matching reactive powers are HR 121, HR 54 and HR 187 |
 | HR 193 | **medium name, low unit:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): sets the under-frequency slope below HR 134, with the same odd unit as HR 136: 20 gives about 33 % of rated power per Hz |
+
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 181 | VoltWatt_V1 | — | — | — | no | n/a (inherited) | 2520-2616 (2544) |
+| HR 182 | VoltWatt_V2 | — | — | — | no | n/a (inherited) | 2568-2640 (2640) |
+| HR 183 | VoltWatt_DelayTime | — | — | — | no | n/a (inherited) | any word (10) |
+| HR 184 | VoltWatt_P2 | — | — | — | no | n/a (inherited) | 0-200 (20) |
+| HR 185 | Vref_QV | — | — | — | no | n/a (inherited) | any word (2400) |
+| HR 186 | Vref_filtertime | — | — | — | no | n/a (inherited) | 0-8000 (300) |
+| HR 187 | Q3_QV | — | — | — | no | n/a (inherited) | 0-80 (0) |
+| HR 188 | Q4_QV | — | — | — | no | n/a (inherited) | 0-80 (44) |
+| HR 189 | P1_QP | — | — | — | no | n/a (inherited) | 0-100 (0) |
+| HR 190 | P2_QP | — | — | — | no | n/a (inherited) | 0-100 (50) |
+| HR 191 | P3_QP | — | — | — | no | n/a (inherited) | 0-100 (100) |
+| HR 192 | P4_QP | — | — | — | no | n/a (inherited) | 0-100 (100) |
+| HR 193 | UVFIncreaseRatio | — | — | — | no | n/a (inherited) | 0-100 (20) |
+
+- **Left over from the inverters' settings block.** Leave it out of a config.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| all | **n/a (inherited):** no code acts on it ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
 
 ## Evidence
 
@@ -262,3 +290,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 ## History
 
 - 2026-12, [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12): HR 185 on the 18kPV went from medium to n/a (unused).
+- 2026-12: the GridBOSS section was added.

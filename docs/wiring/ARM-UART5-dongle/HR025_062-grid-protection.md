@@ -505,6 +505,66 @@ Connect Low(Hz)" / "High(Hz)") and HR 60 (p.22, p.41 "Active Power Percent(%)").
 | HR 61 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py reactive`): sets the reactive power in modes 4 and 5, % of rated power |
 | HR 62 | **medium:** the write limits (750-1000 and 1750-2000) are the Modbus PDF's power-factor encoding |
 
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 25 | GridVoltConnLow | — | — | — | no | n/a (inherited) | 0-2399 (2200) |
+| HR 26 | GridVoltConnHigh | — | — | — | no | n/a (inherited) | 2401-3200 (2520) |
+| HR 27 | GridFreqConnLow | — | — | — | no | n/a (inherited) | 4500-5999 (5950) |
+| HR 28 | GridFreqConnHigh | — | — | — | no | n/a (inherited) | 5001-6700 (6010) |
+| HR 29 | GridVoltLimit1Low | V | 0.1 | 1 | no | medium | 1200-2399 (2112) |
+| HR 30 | GridVoltLimit1High | V | 0.1 | 1 | no | medium | 2401-2880 (2640) |
+| HR 31 | GridVoltLimit1LowTime | s | 0.01 | 2 | no | medium | 1-65535 (2100) |
+| HR 32 | GridVoltLimit1HighTime | s | 0.01 | 2 | no | medium | 1-65535 (1300) |
+| HR 33 | GridVoltLimit2Low | V | 0.1 | 1 | no | medium | 1200-2112 (1200) |
+| HR 34 | GridVoltLimit2High | V | 0.1 | 1 | no | medium | 2640-2880 (2880) |
+| HR 35 | GridVoltLimit2LowTime | s | 0.01 | 2 | no | medium | 1-65535 (200) |
+| HR 36 | GridVoltLimit2HighTime | s | 0.01 | 2 | no | medium | 1-65535 (16) |
+| HR 37 | GridVoltLimit3Low | V | 0.1 | 1 | no | medium | 0-1200 (1200) |
+| HR 38 | GridVoltLimit3High | V | 0.1 | 1 | no | medium | 2880-3200 (2880) |
+| HR 39 | GridVoltLimit3LowTime | s | 0.01 | 2 | no | medium | 1-65535 (200) |
+| HR 40 | GridVoltLimit3HighTime | s | 0.01 | 2 | no | medium | 1-65535 (16) |
+| HR 41 | GridVoltMovAvgHigh | V | 0.1 | 1 | no | medium | 2401-3200 (2640) |
+| HR 42 | GridFreqLimit1Low | Hz | 0.01 | 2 | no | medium | 5650-5999 (5850) |
+| HR 43 | GridFreqLimit1High | Hz | 0.01 | 2 | no | medium | 5001-6200 (6120) |
+| HR 44 | GridFreqLimit1LowTime | s | 0.01 | 2 | no | medium | 1-65535 (30000) |
+| HR 45 | GridFreqLimit1HighTime | s | 0.01 | 2 | no | medium | 1-65535 (30000) |
+| HR 46 | GridFreqLimit2Low | Hz | 0.01 | 2 | no | medium | 5650-5850 (5650) |
+| HR 47 | GridFreqLimit2High | Hz | 0.01 | 2 | no | medium | 6120-6200 (6200) |
+| HR 48 | GridFreqLimit2LowTime | s | 0.01 | 2 | no | medium | 1-65535 (16) |
+| HR 49 | GridFreqLimit2HighTime | s | 0.01 | 2 | no | medium | 1-65535 (16) |
+| HR 50 | GridFreqLimit3Low | Hz | 0.01 | 2 | no | medium | 4500-5650 (5650) |
+| HR 51 | GridFreqLimit3High | Hz | 0.01 | 2 | no | medium | 6200-6700 (6200) |
+| HR 52 | GridFreqLimit3LowTime | s | 0.01 | 2 | no | medium | 1-65535 (16) |
+| HR 53 | GridFreqLimit3HighTime | s | 0.01 | 2 | no | medium | 1-65535 (16) |
+| HR 54 | MaxQPercentForQV | — | — | — | no | n/a (inherited) | 0-80 (44) |
+| HR 55 | V1L | — | — | — | no | n/a (inherited) | any word (2352) |
+| HR 56 | V2L | — | — | — | no | n/a (inherited) | 0-2399 (2208) |
+| HR 57 | V1H | — | — | — | no | n/a (inherited) | 0-3200 (2448) |
+| HR 58 | V2H | — | — | — | no | n/a (inherited) | 2401-3200 (2592) |
+| HR 59 | ReactivePowerCMDType | — | — | — | no | n/a (inherited) | 0-7 (0) |
+| HR 60 | ActivePowerPercentCMD | — | — | — | no | n/a (inherited) | 0-100 (100) |
+| HR 61 | ReactivePowerPercentCMD | — | — | — | no | n/a (inherited) | 0-80, 100 (100) |
+| HR 62 | PFCMD | — | — | — | no | n/a (inherited) | 750-1000, 1750-2000 (1000) |
+
+- **HR 29-53 are live: the GridBOSS runs its own grid protection.** `0x08035268` checks the voltage and `0x08035A68` the frequency, each against three levels. Tripping raises warnings W017 and W018 ([GB-IR120_130](GB-IR120_130-status-frequency.md)).
+- **Trip times are 0.01 s**, or 0.1 s with [HR 179 bit 5](HR176_180-power-caps-fans-FunctionEn2.md#gridboss) set. The defaults read that way are the IEEE 1547 times: 21 s, 13 s, 2 s and 0.16 s for voltage, 300 s and 0.16 s for frequency.
+- **The defaults above are for a 240 V, 60 Hz US setup.** [HR 203 and HR 205](HR199_223-beyond-spec.md#gridboss) reload the whole set, so read the unit's own values.
+- **HR 37 and 38** also set the accepted generator voltage ([Q41](../../31-factory-quirks.md#q41--gridboss-generator-limits-differ-from-the-manual)).
+- **The connection window (HR 25-28) is not used.** Neither is anything from HR 54 up.
+- ⚠️ **Don't offer these for writing.** They are the grid code's protection limits.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| HR 29-53 | **medium:** both checks were run in emulation on both images, and GridBOSS manual v2.0.8 §12.3 (p.71) describes W017 and W018 by the three limits, their times and `Grid Volt Mov Avg High`. Its Monitor Center chapter doesn't list them |
+| trip-time unit | **medium:** the count is in passes. 10 ms a pass is inferred from HR 24 and from the match with the IEEE 1547 times |
+| the other served fields | **n/a (inherited):** no code acts on it ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
+
 ## Evidence
 
 ### Labels by source
@@ -822,3 +882,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - The 12000XP's 50 Hz defaults were first assumed to be overridden on a provisioned unit. The capture shows a real unit holding them.
 - 2026-12: HR 23/24 were first said to have an ARM reader (`sub_0801f092`) on the 6000XP; that code belongs to the block-8 filler.
 - 2026-12: only one 6000XP DSP release was available at first; `CCAA-xxxx15_260519` was checked later and changed nothing here.
+- 2026-12: the GridBOSS section was added.

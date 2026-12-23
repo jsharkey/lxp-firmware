@@ -417,7 +417,7 @@ difference only and doesn't block very high.
 
 | field | basis |
 |---|---|
-| HR 64 | **low:** Modbus PDF only. It is in none of the settings frames the DSP gets at the defaults, so any effect is on the ARM and is not traced |
+| HR 64 | **low:** Modbus PDF only. Black-box: changing it altered no RAM and no DSP frame byte in 100 random states (`tools/xr60_trace.py unused`), so it looks unused |
 | HR 65 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): sets the discharge power limit, % |
 | HR 66 | **medium:** read by the routine that checks the AC-charge time windows (`0x08069714`), and the manual names the setting in kW. Black-box (`tools/xr60_trace.py scales`): 0.1 kW, turned into a percentage of the unit's limit ([how](#power-settings-hr-66-74-82-xr-60)) |
 | HR 67 | **medium:** percentage limits that must stay above HR 160 (start SOC); the manual names the pair |
@@ -441,6 +441,43 @@ power code, which the ARM builds from HR 0 / HR 1 data. With the code whose rati
 - **0.1 kW** follows from the limit (165 = 16.5 kW, against 16 kW of rated output on the spec sheet) and the DSP's rated-power table.
 - ❓ That a production XR 60 uses the 18.0 kW code is inferred from the spec sheet. Other codes have limits of 50-155.
 - Before the rated power is set, the limit is 50.
+
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 64 | ChargePowerPercentCMD | — | — | — | no | n/a (inherited) | 0-100 (100) |
+| HR 65 | DischgPowerPercentCMD | — | — | — | no | n/a (inherited) | 0-100 (100) |
+| HR 66 | ACChgPowerCMD | — | — | — | no | n/a (inherited) | 0-50 (50) |
+| HR 67 | ACChgSOCLimit | — | — | — | no | n/a (inherited) | 1-100 (100) |
+| HR 68 lo | ACChgStartHour | — | — | — | no | n/a (inherited) | hour 0-23 (0) |
+| HR 68 hi | ACChgStartMinute | — | — | — | no | n/a (inherited) | minute 0-59 (0) |
+| HR 69 lo | ACChgEndHour | — | — | — | no | n/a (inherited) | hour 0-23 (0) |
+| HR 69 hi | ACChgEndMinute | — | — | — | no | n/a (inherited) | minute 0-59 (0) |
+| HR 70 lo | ACChgStartHour1 | — | — | — | no | n/a (inherited) | hour 0-23 (0) |
+| HR 70 hi | ACChgStartMinute1 | — | — | — | no | n/a (inherited) | minute 0-59 (0) |
+| HR 71 lo | ACChgEndHour1 | — | — | — | no | n/a (inherited) | hour 0-23 (0) |
+| HR 71 hi | ACChgEndMinute1 | — | — | — | no | n/a (inherited) | minute 0-59 (0) |
+| HR 72 lo | ACChgStartHour2 | — | — | — | no | n/a (inherited) | hour 0-23 (0) |
+| HR 72 hi | ACChgStartMinute2 | — | — | — | no | n/a (inherited) | minute 0-59 (0) |
+| HR 73 lo | ACChgEndHour2 | — | — | — | no | n/a (inherited) | hour 0-23 (0) |
+| HR 73 hi | ACChgEndMinute2 | — | — | — | no | n/a (inherited) | minute 0-59 (0) |
+| HR 74 | ChgFirstPowerCMD | — | — | — | no | n/a (inherited) | 50 (50) |
+| HR 75 | ChgFirstSOCLimit | — | — | — | no | n/a (inherited) | 0-100 (100) |
+| HR 76-81 | ChgFirstStart/End{Hour,Minute}{,1,2} | — | — | — | no | n/a (inherited) | hour 0-23, minute 0-59 (0) |
+| HR 82 | ForcedDischgPowerCMD | — | — | — | no | n/a (inherited) | 50 (50) |
+| HR 83 | ForcedDischgSOCLimit | — | — | — | no | n/a (inherited) | 0-100 (20) |
+| HR 84-89 | ForcedDischgStart/End{Hour,Minute}{,1,2} | — | — | — | no | n/a (inherited) | hour 0-23, minute 0-59 (0) |
+
+- **Left over from the inverters' settings block.** Leave it out of a config.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| all | **n/a (inherited):** no code acts on it ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
 
 ## Evidence
 
@@ -654,3 +691,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - 2026-12: HR 69, 71 and 73 and HR 120 mode 3 on the 12000XP became render-proven. Older emulator runs blanked the screen for a
   non-zero *End* word, several windows together, or mode 3; the current `tools/arm_sim.py` renders all of them. HR 120 value 3 was
   medium until then.
+- 2026-12: the GridBOSS section was added.

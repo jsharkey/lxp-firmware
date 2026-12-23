@@ -151,6 +151,26 @@
 | HR 166, HR 167, HR 168 | **n/a (not served):** the register answers a constant and reads no RAM |
 | HR 169 | **medium:** limits 75.0-118.0 V fit the roughly 100 V battery |
 
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 166 | BatLowtoUtilityVoltage | — | — | — | no | n/a (not served) | — |
+| HR 167 | BatLowtoUtilitySOC | — | — | — | no | n/a (not served) | — |
+| HR 168 | ACChgBatCurrent | — | — | — | no | n/a (not served) | — |
+| HR 169 | OngridEOD_Voltage | — | — | — | no | n/a (inherited) | 400-560 (0) |
+
+- **Left over from the inverters' settings block.** Leave it out of a config.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| the served fields | **n/a (inherited):** no code acts on it ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
+| the rest | **n/a (not served):** the settings serializer never fills this number in |
+
 ## Evidence
 
 ### Labels by source
@@ -212,3 +232,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 - 12000XP: HR 169's range was rated conflict against the Modbus PDF. Under the current scale it is HMI only (medium).
 - HR 166/167 were called the 18kPV's thresholds. The 18kPV doesn't serve them either.
+- 2026-12: the GridBOSS section was added.

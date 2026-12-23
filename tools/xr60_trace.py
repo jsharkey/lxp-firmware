@@ -22,6 +22,11 @@
                     Three bits show in no register (flag byte 0x2000e386).
   scales            what the kW and A settings become in the settings frame for the DSP, with the rated
                     power code set to 12 (18.0 kW in the DSP's table) and the battery type to lithium.
+  armonly           settings the ARM applies itself: half-hour slots (HR 126-131), peak shaving windows, Gen Boost,
+                    charge last, system charge limit, generator charge current, HR 60 enable, SunSpec model 705.
+  unused            settings that change nothing on the ARM: runs the main-loop routines from random states
+                    with two values of one setting and compares all RAM and the DSP settings frames. Two
+                    settings known to act are included as a control. About 40 s on 4 cores.
   sochold           HR 5000-5017: which writes are accepted, and the byte each one lands in.
 
 A register that follows a field in every run is proven to carry it. One that is missing is only "not
@@ -386,10 +391,207 @@ def cmd_sochold(_):
         print("  HR %d: %s" % (reg, "; ".join(out)))
 
 
+def rated_rig():
+    from xr60_dsp import arm
+    w = arm()
+    s, base, cur = w.sim, w.snap, w.bank()
+
+    def load(*regs):
+        w.snap = base
+        for r, v in regs:
+            x = w.write(r, v)
+            if x["exception"] is not None or x["error"]:
+                sys.exit("HR %d = %d refused" % (r, v))
+            w.snap = s.snapshot()
+        s.restore(w.snap)
+
+    def frame(t):
+        s.uc.mem_write(0x2000eb54, bytes([t]))
+        s.uc.mem_write(0x2000df80, bytes(80))
+        s.call(0x0801b154, (4,))
+        return bytes(s.rbytes(0x2000df80, 64))
+
+    def bit(reg, b, on):
+        return reg, cur[reg] & ~(1 << b) | on << b
+    return s, cur, load, frame, bit
+
+
+def cmd_armonly(_):
+    s, cur, load, frame, bit = rated_rig()
+    put, get = s.uc.mem_write, lambda a: s.rbytes(a, 1)[0]
+    hm = lambda h, m: h | m << 8
+
+    def state(soc=50, volt=1000, clock=(12, 0), gen=0, fn=(), n=1):
+        for _ in range(n):
+            put(0x2000ea66, bytes(2))
+            put(0x2000eb70, bytes([soc]))
+            put(0x2000e9f0, struct.pack("<H", volt))
+            put(0x2000e669, bytes([clock[1], clock[0]]))
+            put(0x2000eb95, bytes([gen]))
+            put(0x2000e8b4, struct.pack("<I", 180000))
+            for f in fn:
+                s.call(f, ())
+
+    slot_fn = (0x08069550, 0x08069714)
+    wrong = 0
+    for i in range(48):
+        load(bit(21, 7, 1), (126 + i // 8, 1 << 2 * (i % 8)))
+        on = []
+        for m in range(0, 1440, 15):
+            state(clock=divmod(m, 60), fn=slot_fn)
+            if get(0x2000eb29) & 0x10:
+                on.append(m)
+        wrong += on != [30 * i, 30 * i + 15]
+    print("HR 126-131: a slot marked 1 requests AC charge in its own half hour and no other: %d of 48 slots wrong" % wrong)
+    for en, kind, mark in ((1, 0, 1), (0, 0, 1), (1, 1, 1), (1, 2, 1), (1, 0, 2), (1, 0, 3)):
+        load(bit(21, 7, en), (120, cur[120] & ~14 | kind << 1), (129, mark))
+        state(clock=(12, 0), fn=slot_fn, n=2)
+        print("  HR 21 b7=%d, HR 120 b1-3=%d, mark %d: request %d" % (en, kind, mark, get(0x2000eb29) >> 4 & 1))
+
+    peak = [bit(179, 7, 1), (206, 50), (232, 80), (207, 60), (218, 40), (209, hm(8, 0)), (210, hm(10, 0)), (211, hm(18, 0)),
+            (212, hm(20, 0)), (208, 1000), (219, 900)]
+
+    def shave(regs, clock, seq, volts=False):
+        load(*regs)
+        for x in seq:
+            state(clock=clock, fn=(0x0806a0c0,), n=2, **({"volt": x, "soc": 20} if volts else {"soc": x}))
+        return "%d" % (get(0x2000ea68) >> 4 & 1), frame(3)[27]
+    print("peak shaving, T1 08:00-10:00 HR 206=50 HR 207=60 HR 208=1000, T2 18:00-20:00 HR 232=80 HR 218=40 HR 219=900: (active, limit sent)")
+    print("  SOC 30: " + "  ".join("%d:%02d %s" % (*c, shave(peak, c, [30])) for c in ((7, 59), (8, 0), (9, 59), (10, 0), (18, 0), (20, 0))))
+    print("  09:00, SOC sequence: " + "  ".join("%s %s" % (q, shave(peak, (9, 0), q)) for q in ([61], [60], [60, 64], [60, 65])))
+    print("  19:00, SOC sequence: " + "  ".join("%s %s" % (q, shave(peak, (19, 0), q)) for q in ([41], [40], [40, 44], [40, 45])))
+    v = [(179, cur[179] | 0x480)] + peak[1:]
+    print("  HR 179 b10=1, 09:00, 0.1 V: " + "  ".join("%s %s" % (q, shave(v, (9, 0), q, True)) for q in ([1001], [1000], [1000, 1019], [1000, 1020])))
+    print("  HR 179 b10=1, 19:00, 0.1 V: " + "  ".join("%s %s" % (q, shave(v, (19, 0), q, True)) for q in ([901], [900])))
+    print("  HR 179 b7 cleared again: %s" % (shave(peak + [bit(179, 7, 0)], (9, 0), [30]),))
+    for g in (0, 1):
+        for on in (0, 1):
+            load(bit(179, 8, on))
+            state(gen=g, fn=(0x0806a0c0,), n=2)
+            print("  Gen Boost: generator %d, HR 179 b8=%d: flag %d" % (g, on, get(0x2000ea68) >> 4 & 1))
+    for on in (0, 1):
+        load(bit(110, 4, on))
+        state(fn=(0x08068c02,), n=2)
+        print("HR 110 b4=%d (charge last): flag to the DSP %d" % (on, frame(4)[26] >> 3 & 1))
+
+    def limit(regs, seq):
+        load(*regs)
+        out = []
+        for soc, volt in seq:
+            s.call(0x08067568, (soc, volt))
+            out.append("%d:%d" % (volt if volt != 999 else soc, get(0x2000eb91) & 1))
+        return " ".join(out)
+    print("HR 227=80, charge allowed by SOC: " + limit([(227, 80)], [(x, 999) for x in (79, 80, 79, 76, 75, 79, 80)]))
+    print("HR 227 default, SOC 100: " + limit([], [(100, 999)]))
+    print("HR 228=1050 with HR 179 b9=1, by 0.1 V: " + limit([bit(179, 9, 1), (228, 1050)], [(50, x) for x in (1049, 1050, 1031, 1030, 1049)]))
+    for a in (20, 60, 100, 500):
+        out = []
+        for g, volt in ((1, 900), (1, 1000), (0, 1000)):
+            load((198, a))
+            state(volt=volt, gen=g)
+            out.append("%s %.1f V: %d" % ("generator" if g else "grid", volt / 10, frame(0)[22]))
+        print("HR 198=%d, charge power sent, %% of 18.0 kW: %s" % (a, "; ".join(out)))
+    for on in (0, 1):
+        load((60, 40), bit(179, 6, on))
+        put(0x20000103, bytes([200]))
+        print("HR 60=40, HR 179 b6=%d: active power sent %d %%" % (on, frame(0)[17]))
+
+    def sun(regs, hz=6000):
+        load(*regs)
+        put(0x2000e64c, struct.pack("<HH", 2400, hz))
+        s.call(0x080709ec, ())
+        w = lambda o: struct.unpack("<H", s.rbytes(0x200086b4 + o, 2))[0]
+        return "Ena %d VRef %d %% VRefAutoEna %d VRefAutoTms %d RspTms %.2f s" % (
+            get(0x200086b4 + 0x1b9), w(0x1ca), get(0x200086b4 + 0x1ce), w(0x1cf), w(0x1d1) / 100)
+    print("SunSpec model 705, 240.0 V nominal")
+    for n, r, hz in (("HR 59=6", [(59, 6)], 6000), ("HR 59=7", [(59, 7)], 6000), ("HR 185=2300", [(185, 2300)], 6000), ("HR 186=2000", [(186, 2000)], 6000),
+                     ("HR 96=300, 60 Hz", [(96, 300)], 6000), ("HR 96=300, 50 Hz", [(96, 300)], 5000)):
+        print("  %-18s %s" % (n, sun(r, hz)))
+
+
+# the main loop's settings users, in its order (0x08071cd0), then the slower group and the charge limit
+LOOP = (0x8066f40, 0x8068a58, 0x8068810, 0x806c9bc, 0x806caec, 0x806ad0c, 0x8069550, 0x8069714, 0x8069100, 0x8068c02, 0x806a0c0,
+        0x806aa5c, 0x806a87c, 0x806a438, 0x806b47c, 0x806c694, 0x806d2a4, 0x806d888, 0x80670d6, 0x80532a8, 0x8067248, 0x8067d6c,
+        0x806b354, 0x8071a3c, 0x806c190)
+# name: (settings byte, width, mask or None for the whole field, two values)
+DIFF = {"HR 16": (0x57f, 1, None, (0, 1)), "HR 64": (0x58c, 1, None, (100, 20)), "HR 120 b0": (0x6cc, 1, 1, (0, 1)),
+        "HR 120 b4-5": (0x6cc, 1, 0x30, (0, 0x10)), "HR 120 b6": (0x6cc, 1, 0x40, (0, 0x40)), "HR 120 b7": (0x6cc, 1, 0x80, (0, 0x80)),
+        "HR 185": (0x61a, 2, None, (0, 2400)), "HR 225": (0x682, 2, None, (0, 500)), "HR 234": (0x6d6, 2, None, (0, 50)),
+        "HR 253": (0x6ec, 1, None, (5, 80)), "HR 254": (0x6ea, 2, None, (20, 100)), "HR 21 b2": (0x580, 2, 4, (0, 4)),
+        "HR 179 b1": (0x63a, 2, 2, (0, 2)), "HR 179 b2": (0x63a, 2, 4, (0, 4)), "HR 179 b3": (0x63a, 2, 8, (0, 8)),
+        "HR 227 (control)": (0x6d2, 1, None, (101, 60)), "HR 179 b7 (control)": (0x63a, 2, 0x80, (0, 0x80))}
+
+
+def diff_job(name, runs=100):
+    s, _, load, frame, _ = rated_rig()
+    load()
+    snap = s.snapshot()
+    off, width, mask, vals = DIFF[name]
+    addr, put = 0x2000d000 + off, s.uc.mem_write
+    ram, frames, errors = {}, {}, 0
+    windows = (bytes((0, 0, 23, 59)), bytes(4), bytes((8, 0, 16, 0)))
+    for seed in range(runs):
+        got = []
+        for val in vals:
+            s.restore(snap)
+            r = random.Random(seed)
+            soc, volt = r.choice((5, 15, 30, 55, 70, 95, 100)), r.choice((760, 850, 950, 1005, 1100))
+            put(0x2000eb70, bytes([soc]))
+            put(0x2000e9f0, struct.pack("<H", volt))
+            put(0x2000e668, bytes((r.randrange(60), r.randrange(60), r.randrange(24))))
+            put(0x2000eb95, bytes([r.randrange(2)]))
+            put(0x2000eb6b, bytes([r.choice((0, 4, 8, 0x10, 0x14, 0x20, 0x28, 0x40, 0x88))]))
+            put(0x2000e82c, struct.pack("<III", r.randrange(60000), 0, 0))
+            put(0x2000ea66, bytes((r.choice((0, 0, 0, 8, 0x20)), 0)))
+            sw = struct.unpack("<H", s.rbytes(0x2000d63a, 2))[0]
+            for b in (7, 8, 9, 10, 11, 13):
+                sw = sw & ~(1 << b) | r.randrange(2) << b
+            put(0x2000d63a, struct.pack("<H", sw))
+            en = struct.unpack("<H", s.rbytes(0x2000d580, 2))[0] | r.choice((0, 0x80, 0x400, 0xc80))
+            put(0x2000d580, struct.pack("<H", en))
+            put(0x2000d571, bytes([r.choice((1, 2, 2))]))
+            put(0x2000e8b4, struct.pack("<I", 180000))
+            k = r.randrange(3)
+            put(0x2000d6a5, windows[k] + windows[(k + 1) % 3])
+            put(0x2000d590, windows[k])
+            put(0x2000d6cc, bytes([r.choice((0, 2, 4, 6, 8, 10)) | r.choice((0, 0xf1))]))
+            put(0x2000d68a, bytes((r.choice((20, 60)), r.choice((30, 90)))))
+            if mask:
+                val |= int.from_bytes(s.rbytes(addr, width), "little") & ~mask
+            put(addr, val.to_bytes(width, "little"))
+            for _ in range(2):
+                for f in LOOP:
+                    try:
+                        s.call(f, ())
+                    except Exception:                               # noqa: BLE001 - counted and printed
+                        errors += 1
+                s.call(0x08067568, (soc, volt))
+            got.append((bytes(s.rbytes(0x20000000, 0xf000)), [frame(t) for t in range(9)]))
+        (ra, fa), (rb, fb) = got
+        for i in range(0xf000):
+            if ra[i] != rb[i] and not off <= i - 0xd000 < off + width:
+                ram[i] = ram.get(i, 0) + 1
+        for t in range(9):
+            for i in range(64):
+                if fa[t][i] != fb[t][i]:
+                    frames[t, i] = frames.get((t, i), 0) + 1
+    return "  %-20s RAM bytes changed: %s; frame bytes (block, offset): %s; emulator errors %d" % (
+        name, " ".join("0x%08x" % (0x20000000 + i) for i in sorted(ram)[:8]) or "none", sorted(frames) or "none", errors)
+
+
+def cmd_unused(_):
+    from multiprocessing import Pool
+    print("100 random states each. A setting that is only copied to the DSP shows a frame byte and no RAM.")
+    with Pool(min(4, os.cpu_count() or 1)) as p:
+        for line in p.imap(diff_job, DIFF):
+            print(line, flush=True)
+
+
 def main():
     args = sys.argv[1:]
     cmds = {"can": cmd_can, "dsp": cmd_dsp, "power": cmd_power, "energy": cmd_energy, "settings": cmd_settings,
-            "faults": cmd_faults, "scales": cmd_scales, "sochold": cmd_sochold}
+            "faults": cmd_faults, "scales": cmd_scales, "sochold": cmd_sochold,
+            "armonly": cmd_armonly, "unused": cmd_unused}
     if not args or args[0] not in cmds:
         sys.exit(__doc__)
     cmds[args[0]]([int(a) for a in args[1:]])

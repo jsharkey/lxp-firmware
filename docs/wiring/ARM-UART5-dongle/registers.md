@@ -75,10 +75,13 @@ both ([layout](provenance.md#gridboss-files)). [`fields-gridboss.md`](fields-gri
 | IR 26-41 | powers of every port, by leg | [→](GB-IR026_041-powers.md) |
 | IR 42-117 | energy counters, today and lifetime, both legs together | [→](GB-IR042_119-energy.md) |
 | IR 0, IR 120-130 | fault and warning bits, selected source, PLL, grid and generator frequency; IR 0, 120 and 121 are always 0 | [→](GB-IR120_130-status-frequency.md) |
-| HR 0-16, HR 21 | as on the inverters: model code, serial number, `IAAB`, version, resets, clock, address. ⚠️ HR 21 seems to do nothing | in each file's `## GridBOSS` |
+| HR 0-16, HR 21 | as on the inverters: model code, serial number, `IAAB`, version, resets, clock, address. ⚠️ HR 21 does nothing | in each file's `## GridBOSS` |
+| HR 22-223 | the inverters' settings block. Live here: HR 24, 29-53, 110 bit 2, 170, 177, 179 bits 5, 9 and 10, 194-198, 203, 205 ([list](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)); the rest does nothing | in each file's `## GridBOSS` |
+| HR 98, 111, 117, 122, 123 | leftovers no inverter file names | [→](GB-HR098_123-leftover-settings.md) |
 | HR 17-19 | service flag, factory test, device type 50 | [→](GB-HR017_019-test-mode-device-type.md) |
 | HR 224-322, HR 2003-2100 | smart-port thresholds and time windows, port enables, generator timing, busbar rating | [→](GB-HR224_322-smart-ports.md) |
 | HR 2000-2001, HR 2101-2107 | what a smart load is based on, busbar switch, load shedding by total power | [→](GB-HR2000_2107-smart-load-options.md) |
+| HR 4097-4137, HR 4500-4509 | calibration gains, manual relay control. ⚠️ Don't write | [→](GB-HR4097_4509-calibration-service.md) |
 | IR 500-599 | relay states, battery SOC and voltage, PV power, trip counters; ⚠️ IR 555 and up are one higher on IAAB-13, and IAAB-11 has the data at IR 132-166 | [→](GB-IR500_599-diagnostics.md) |
 
 ## Confidence and the combined field table

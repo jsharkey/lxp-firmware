@@ -97,6 +97,22 @@ HR 104 reads a constant 0 (no RAM read) and isn't on the segment LCD (`tools/seg
 |---|---|
 | HR 104 | **low:** served, but every write is refused |
 
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 104 | DischgChgSWCMD | — | — | — | no | n/a (inherited) | 0 only (0) |
+
+- **Left over from the inverters' settings block.** Leave it out of a config.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| all | **n/a (inherited):** no code acts on it ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
+
 ## Evidence
 
 ### Labels by source
@@ -137,3 +153,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   switch.
 - This file used to say the command is consumed by the power-control path. That is unproven on `ceaa-07xx`: the getter
   doesn't even store it.
+- 2026-12: the GridBOSS section was added.

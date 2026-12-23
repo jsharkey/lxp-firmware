@@ -76,33 +76,33 @@ devices but count different things, so a wrong device type gives believable numb
 
 ## GridBOSS
 
-> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis, plus readings from other owners' units where a basis says so ([live-report rule](provenance.md#live-reports-from-other-owners-units-owner-decision-2026-12)). Addresses are IAAB-16's.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | IR 42 | Eload_day | kWh | 0.1 | 1 | no | medium | read-only |
-| IR 44 | Eups_day | kWh | 0.1 | 1 | no | medium | read-only |
-| IR 46 | Eexport_day | kWh | 0.1 | 1 | no | medium | read-only |
-| IR 48 | Eimport_day | kWh | 0.1 | 1 | no | medium | read-only |
+| IR 44 | Eups_day | kWh | 0.1 | 1 | no | high | read-only |
+| IR 46 | Eexport_day | kWh | 0.1 | 1 | no | high | read-only |
+| IR 48 | Eimport_day | kWh | 0.1 | 1 | no | high | read-only |
 | IR 50 | Egen_day | kWh | 0.1 | 1 | no | medium | read-only |
 | IR 52 | Eport1_load_day | kWh | 0.1 | 1 | no | medium | read-only |
 | IR 54 | Eport2_load_day | kWh | 0.1 | 1 | no | medium | read-only |
 | IR 56 | Eport3_load_day | kWh | 0.1 | 1 | no | medium | read-only |
 | IR 58 | Eport4_load_day | kWh | 0.1 | 1 | no | medium | read-only |
-| IR 60 | Eport1_ac_day | kWh | 0.1 | 1 | no | medium | read-only |
+| IR 60 | Eport1_ac_day | kWh | 0.1 | 1 | no | high | read-only |
 | IR 62 | Eport2_ac_day | kWh | 0.1 | 1 | no | medium | read-only |
 | IR 64 | Eport3_ac_day | kWh | 0.1 | 1 | no | medium | read-only |
 | IR 66 | Eport4_ac_day | kWh | 0.1 | 1 | no | medium | read-only |
-| IR 68/69 | Eload_all | kWh | 0.1 | 1 | no | medium | read-only |
-| IR 72/73 | Eups_all | kWh | 0.1 | 1 | no | medium | read-only |
-| IR 76/77 | Eexport_all | kWh | 0.1 | 1 | no | medium | read-only |
-| IR 80/81 | Eimport_all | kWh | 0.1 | 1 | no | medium | read-only |
+| IR 68/69 | Eload_all | kWh | 0.1 | 1 | no | high | read-only |
+| IR 72/73 | Eups_all | kWh | 0.1 | 1 | no | high | read-only |
+| IR 76/77 | Eexport_all | kWh | 0.1 | 1 | no | high | read-only |
+| IR 80/81 | Eimport_all | kWh | 0.1 | 1 | no | high | read-only |
 | IR 84/85 | Egen_all | kWh | 0.1 | 1 | no | medium | read-only |
 | IR 88/89 | Eport1_load_all | kWh | 0.1 | 1 | no | medium | read-only |
 | IR 92/93 | Eport2_load_all | kWh | 0.1 | 1 | no | medium | read-only |
 | IR 96/97 | Eport3_load_all | kWh | 0.1 | 1 | no | medium | read-only |
 | IR 100/101 | Eport4_load_all | kWh | 0.1 | 1 | no | medium | read-only |
-| IR 104/105 | Eport1_ac_all | kWh | 0.1 | 1 | no | medium | read-only |
+| IR 104/105 | Eport1_ac_all | kWh | 0.1 | 1 | no | high | read-only |
 | IR 108/109 | Eport2_ac_all | kWh | 0.1 | 1 | no | medium | read-only |
 | IR 112/113 | Eport3_ac_all | kWh | 0.1 | 1 | no | medium | read-only |
 | IR 116/117 | Eport4_ac_all | kWh | 0.1 | 1 | no | medium | read-only |
@@ -115,10 +115,11 @@ devices but count different things, so a wrong device type gives believable numb
 
 | field | basis |
 |---|---|
-| all | **medium** on firmware trace and black-box runs that agree on both images. The manual doesn't describe energy counters, there is no screen to trace, and no vendor Modbus document |
+| IR 44, 46, 48, 60, 68/69, 72/73, 76/77, 80/81, 104/105 | **high:** firmware trace and black-box runs on both images, and on a real IAAB-1600 each matched the site's value for the same counter ([below](#live-readings); [live-report rule](provenance.md#live-reports-from-other-owners-units-owner-decision-2026-12)) |
+| the rest | **medium** on firmware trace and black-box runs that agree on both images. They read 0 on that unit, or the site has no field for them (the generator). The GridBOSS manual doesn't describe energy counters, there is no screen to trace, and no vendor Modbus document. The [Monitor Center Overview](provenance.md#monitor-center-documents-owner-decision-2026-12) has grid import, export and backup energy (p.13), but it doesn't say whether the site takes them from the GridBOSS or from the inverters, so nothing is raised |
 | which port | proven: each counter adds up the power behind the matching IR 26-41 register, whose port is [identified there](GB-IR026_041-powers.md#why-these-ratings) |
 | 0.1 kWh | proven: one count is 7 200 000 steps of 0.1 W, taken twice a second, which is 360 kJ. The half second is confirmed by the clock, which the same task moves on by one second every two passes |
-| import and export | as sure as the grid power's sign, which is inferred |
+| import and export | the site calls IR 46 and 76/77 energy to the grid, and IR 48 and 80/81 energy from it |
 | IR 50, IR 84/85 | the community map calls these unknown. The trace is the only source |
 
 ## Evidence
@@ -152,6 +153,24 @@ devices but count different things, so a wrong device type gives believable numb
 | 70 W on each leg | counted as 140 W |
 | lifetime at 65535, one more count | carries into the high word |
 
+### Live readings
+
+[pylxpweb live report](https://github.com/joyfulhouse/pylxpweb/blob/f634bdfde672148efedb9ddfd77592e66db04430/docs/registers/live/REPORT.md), IAAB-1600, 16 uploads against local reads. All nine matched every time.
+
+| IR | site field | different values |
+|---|---|---|
+| 44 | backup load, today | 14 |
+| 72/73 | backup load, lifetime | 14 |
+| 46, 48 | to grid, from grid, today | 1 each, not zero |
+| 76/77, 80/81 | to grid, from grid, lifetime | 1 each |
+| 60, 104/105 | AC couple port 1, today and lifetime | 1 each |
+| 68/69 | non-backup load, lifetime | 1 |
+
+- **The single values are long numbers that differ from each other** ([another reading of the same unit](https://github.com/joyfulhouse/pylxpweb/blob/bad771df981b565ef5feaca78823cc6d2728e00e/docs/registers/live-codex/input.csv) lists them), so a chance match is out.
+- **The report held these back** because it compared L1 + L2 and couldn't tell how the sum was split. Here that is settled: the firmware puts the whole sum in the first register and serves 0 in the second. The
+  site showed 0 for every L2 field, as predicted.
+- **The local values did come off the unit.** The tool takes a whole refresh from one source, and in the same refreshes the grid current differed from the site's.
+
 ### Reset and saving
 
 | function | what it does |
@@ -184,3 +203,4 @@ Lifetime totals were kept in every case.
 ## History
 
 - [docs/62](../../62-gridboss-iaab.md) first gave these the community map's names and left open whether they held L1 or both legs.
+- 2026-12: nine counters went from medium to high on another owner's live readings, which also confirmed that L2 reads 0.

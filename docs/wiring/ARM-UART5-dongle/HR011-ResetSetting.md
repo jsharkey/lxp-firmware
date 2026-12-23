@@ -227,7 +227,7 @@ Effect of a single-bit write (write handler `sub_08036524`, HR 11 case at `0x080
 
 | field | basis |
 |---|---|
-| bits 0, 1, 7 | **medium:** written one at a time in emulation. Bits 0 and 1 changed the memory and save flags they should; bit 7 set the reboot request, and the reset itself wasn't run |
+| bits 0, 1, 7 | **medium:** written one at a time in emulation. Bits 0 and 1 changed the memory and save flags they should; bit 7 set the reboot request, which saves the energy counters and then raises GPIOE pin 2 ([trace](GB-HR224_322-smart-ports.md#hr-320-is-a-restart)); the reset itself wasn't run |
 | bits 2, 3 | **low:** the clear was seen or read in the code, but which records bit 3 covers is inferred |
 | bits 4-6, 8-15 | **—:** only a pending word changes |
 

@@ -115,6 +115,22 @@
 |---|---|
 | HR 113 | **low:** Modbus PDF only; the write limits fit an enum |
 
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 113 | SetComposedPhase | — | — | — | no | n/a (inherited) | 17 only (17) |
+
+- **Left over from the inverters' settings block.** Leave it out of a config.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| all | **n/a (inherited):** no code acts on it ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
+
 ## Evidence
 
 ### Labels by source
@@ -154,3 +170,4 @@ _No automated test exercises this register yet — a focused test is welcome._
 ## History
 
 None recorded.
+- 2026-12: the GridBOSS section was added.

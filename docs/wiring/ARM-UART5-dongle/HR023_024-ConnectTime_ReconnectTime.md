@@ -125,6 +125,25 @@
 |---|---|
 | HR 23, HR 24 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py grid`): they set the countdown before connecting to the grid, two half-second counts per unit. HR 24 is the one used after a fault, HR 23 otherwise |
 
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 23 | ConnectTime | — | — | — | no | n/a (inherited) | 0-600 (300) |
+| HR 24 | ReconnectTime | s | 1 | 0 | no | high | 0-3600 (300) |
+
+- **HR 24 is live.** After the grid comes back, `0x08036160` counts HR 24 × 100 passes before the relay logic (`0x080278FC`) may close the grid relay again. In emulation 1, 30 and 300 took 100, 3000 and 30 000 passes.
+- **HR 23 does nothing here.** The first connection after a start doesn't use it.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| HR 24 | **high:** the countdown was run in emulation, the shared settings block and the Modbus PDF give the name, and the Monitor Center Overview p.22 and p.40 describe `Reconnect Time(s)`. Seconds fit a pass of 10 ms, as the trip times do |
+| the other served fields | **n/a (inherited):** no code acts on it ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
+
 ## Evidence
 
 ### Labels by source
@@ -254,3 +273,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - 2026-12, **corrected:** [docs/31 Q11](../../31-factory-quirks.md) called HR 24 precondition-gated. It accepts 1-255 in any state.
 - **Corrected:** on the 6000XP's `ccaa-xx12xx` the two bytes were called live on the ARM. `ramxref` had filed the block-8 staging
   routine under the wrong function.
+- 2026-12: the GridBOSS section was added.

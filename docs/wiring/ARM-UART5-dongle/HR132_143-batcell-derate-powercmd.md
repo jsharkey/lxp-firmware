@@ -169,7 +169,7 @@ None has an LCD field. The 18kPV manual has no cell-count, cell-voltage, under-f
 | HR 133 low byte (inferred) | BatCellSerialNum | — | 1 | 0 | no | low | 1-200 (0) |
 | HR 133 high byte (inferred) | BatCellParaNum | — | 1 | 0 | no | low | 1-200 (0) |
 | HR 134 | UVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | 0-6000 (0) |
-| HR 135 | UVFDerateEndPoint | Hz | 0.01 | 2 | no | low | 0 (0) |
+| HR 135 | UVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | 0 to HR 134 (0) |
 | HR 136 | OVFDerateRatio | — | — | — | no | medium name, low unit | 0-100 (0) |
 | HR 137 | SpecLoadCompensate | W | 1 | 0 | no | low | any value; not stored (0) |
 | HR 138 | ChargePowerPercentCMD | — | — | — | no | n/a (not served) | — |
@@ -202,9 +202,39 @@ None has an LCD field. The 18kPV manual has no cell-count, cell-voltage, under-f
 |---|---|
 | HR 132 (byte order unstated), HR 133 low byte (inferred), HR 133 high byte (inferred), HR 137 | **low:** Modbus PDF only; the register is served and its use is not traced |
 | HR 134 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): with HR 21 bit 1 on, the output changes once the frequency falls below this value, 0.01 Hz |
-| HR 135 | **low:** Modbus PDF only for the meaning. It must not exceed HR 134; it reaches no DSP settings frame that was found |
+| HR 135 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py response`): for grid type 8, below HR 134 power rises in a straight line and reaches full output at this frequency. Raise HR 134 first, or the write is refused |
 | HR 136 | **medium name, low unit:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): sets how steeply power falls above HR 115. **The unit does not fit the Modbus PDF:** in the branch run, 40 gives about 67 % of rated power per Hz, i.e. value ÷ 60 of rated power per Hz |
 | HR 138 to HR 143 | **n/a (not served):** the register answers a constant and reads no RAM |
+
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 132 (byte order unstated) | BatCellVoltLow | — | — | — | no | n/a (inherited) | 0 only (0) |
+| HR 132 (byte order unstated) | BatCellVoltHigh | — | — | — | no | n/a (inherited) | 0 only (0) |
+| HR 133 low byte (inferred) | BatCellSerialNum | — | — | — | no | n/a (inherited) | low byte 0-200 (0) |
+| HR 133 high byte (inferred) | BatCellParaNum | — | — | — | no | n/a (inherited) | low byte 0-200 (0) |
+| HR 134 | UVFDerateStartPoint | — | — | — | no | n/a (inherited) | 5696-6000 (5996) |
+| HR 135 | UVFDerateEndPoint | — | — | — | no | n/a (inherited) | 0-5996 (5696) |
+| HR 136 | OVFDerateRatio | — | — | — | no | n/a (inherited) | 0-100 (20) |
+| HR 137 | SpecLoadCompensate | — | — | — | no | n/a (not served) | — |
+| HR 138 | ChargePowerPercentCMD | — | — | — | no | n/a (not served) | — |
+| HR 139 | DischgPowerPercentCMD | — | — | — | no | n/a (not served) | — |
+| HR 140 | ACChgPowerCMD | — | — | — | no | n/a (not served) | — |
+| HR 141 | ChgFirstPowerCMD | — | — | — | no | n/a (not served) | — |
+| HR 142 | ForcedDischgPowerCMD | — | — | — | no | n/a (not served) | — |
+| HR 143 | ActivePowerPercentCMD | — | — | — | no | n/a (not served) | — |
+
+- **Left over from the inverters' settings block.** Leave it out of a config.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| the served fields | **n/a (inherited):** no code acts on it ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
+| the rest | **n/a (not served):** the settings serializer never fills this number in |
 
 ## Evidence
 
@@ -273,3 +303,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   listed as higher-resolution variants of HR 60 / 64-66 / 74 / 82, which is only an inference from the names.
 - 12000XP: HR 132 and HR 134-143 were once called "default-off settings" or "idle commands". They have no backing field.
 - 18kPV: HR 133's write range was first given as roughly 3-198 per byte, from a 3-step sample. The full scan shows 1-200.
+- 2026-12: the GridBOSS section was added.

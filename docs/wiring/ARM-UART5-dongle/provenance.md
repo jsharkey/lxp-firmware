@@ -239,7 +239,7 @@ field to high**, on any model. The Monitor Center documents are:
 | document | where | cite as |
 |---|---|---|
 | **EG4 Monitor Center Overview** v1.1.0 (EG4, 2026; 55 pages; covers every EG4 hybrid model) | `lxp-factory/monitor-center/EG4-Monitor-Center-Overview.pdf` (md5 `5f80a4fc53c2ac1adba30380c9d6ce1a`) | "Monitor Center Overview p.N" (printed page = PDF page − 2) |
-| the **Monitor Center chapter of the model's own manual** | 12000XP manual §16 *Monitor Center Settings* (pp.65-73); 18kPV manual v2.4.2 / v2.1 *Installer Settings* and Monitor Center glossaries; 6000XP manual v1.1.7-v1.6.3 *End User Settings* / *Installer Settings* | the manual page, as usual |
+| the **Monitor Center chapter of the model's own manual** | 12000XP manual §16 *Monitor Center Settings* (pp.65-73); 18kPV manual v2.4.2 / v2.1 *Installer Settings* and Monitor Center glossaries; 6000XP manual v1.1.7-v1.6.3 *End User Settings* / *Installer Settings*; GridBOSS manual v2.0.8 §10 (pp.60-65), v2.0.2 and v1.2.2 §9, v1.1.6 §8 | the manual page, as usual |
 
 How to apply it:
 
@@ -263,6 +263,31 @@ How to apply it:
 - **Cell wording:** `high (Monitor Center Overview p.N "<label>"; <the earlier evidence>)`, and the
   file's `### Monitor Center (2026-12)` note lists what was raised.
 - The **EG4 Connect app guide** (below) is not a Monitor Center document and is still not a signal.
+
+### Live reports from other owners' units (owner decision, 2026-12)
+
+**A published reading from someone else's GridBOSS counts as a rating signal.** With our firmware trace it gives medium. **Where the reading was compared with what EG4's own site or app
+showed for the same field, it raises medium to high**, as a [Monitor Center document](#monitor-center-documents-owner-decision-2026-12) does. The rule covers the GridBOSS only.
+
+Every one of these must hold:
+
+- **A named model and firmware**, and a link that won't move (a commit, not a branch).
+- **Read off the unit**, not a register map, a code comment or a name list. If the tool could have filled the value from the cloud, that must be ruled out.
+- **A match that can't be chance:** several different values, a setting that was changed and moved the register, or one value too specific to coincide, such as a five-digit energy total. A zero, a default or a
+  value that another field matches as well doesn't count.
+- **More than a relabelled word, for a holding register.** The site shows the raw word under its own name, and it also prints names that don't apply to the device. So one matching value proves only the
+  name. It takes a change, or a truth known another way (the clock against the time of day).
+- **Our trace says the same.** A report never overrides a trace, repairs a missing link, or carries over to a register it didn't read (port 1 isn't evidence for port 2).
+
+A register that qualifies is raised attribute by attribute. The row isn't *traced*, and very high stays out of reach.
+
+**Sources used**, at pylxpweb commit `f634bdf` and eg4_web_monitor commit `87431ae`:
+
+| source | unit | what was done |
+|---|---|---|
+| [`REPORT.md` and `observations.yaml`](https://github.com/joyfulhouse/pylxpweb/blob/f634bdfde672148efedb9ddfd77592e66db04430/docs/registers/live/REPORT.md) | IAAB-1600 | 16 cloud uploads against local Modbus reads of the same moment, 2026-12-21 |
+| [`const/midbox.py`](https://github.com/joyfulhouse/eg4_web_monitor/blob/87431ae796b3c8ca2fbdb25f8399d8e45ca9bde6/custom_components/eg4_web_monitor/const/midbox.py), module notes | IAAB-1300 | settings changed one at a time in the site or app, registers read before and after |
+| [`gridboss.md`](https://github.com/joyfulhouse/eg4_web_monitor/blob/87431ae796b3c8ca2fbdb25f8399d8e45ca9bde6/llmwiki/40-hardware/gridboss.md), generator section | an owner's unit, firmware not stated | site values against raw registers, before and after a change. Second-hand: we couldn't open the issue it quotes |
 
 ### Battery firmware (owner decision, 2026-12)
 
@@ -820,7 +845,7 @@ decision (2026-12) **no 18kPV evidence or rating is carried over**.
 
 Tools: `tools/reg_ram_trace.py` (RAM behind each register), `tools/xr60_trace.py` (battery CAN, DSP telemetry, energy
 counters, power words, and what the settings switch) and `tools/write6k.py --xr60` (write limits and defaults). Results:
-[`docs/59`](../../59-xr60-firmware-findings.md) and, for the DSP image `FCAA-xx09_DSP_260715`, [`docs/60`](../../60-xr60-dsp-and-per-pack.md) and [`docs/61`](../../61-xr60-dsp-emulator.md).
+[`docs/59`](../../59-xr60-firmware-findings.md) and, for the DSP image `FCAA-xx09_DSP_260715`, [`docs/60`](../../60-xr60-dsp-and-per-pack.md) and [`docs/61`](../../61-xr60-dsp-emulator.md) and [`docs/63`](../../63-xr60-settings-traced.md).
 
 **The DSP is run too** (2026-12): `tools/xr60_dsp.py` and `tools/xr60_behave.py` write a register over Modbus on the ARM, pass the
 ARM's own frames to the DSP's own parser and call one DSP routine at a time. That counts as a black-box run, so it can carry a
@@ -968,8 +993,14 @@ The GridBOSS shares some registers with the inverters and reuses other numbers. 
 - **`n/a (inherited)`** (GridBOSS only): served from the settings block it shares with the inverters, but nothing on the GridBOSS acts
   on it. The [never used](#never-used-fields-owner-decision-2026-12) bar applies; a static scan that finds no reader isn't enough. Until
   it is met, rate the field `—`.
+- **The bar here:** part 2 (DSP) doesn't apply, because the device has no DSP. Its CAN frames are checked instead, and every register's writes are run for side-effects
+  ([how it was met](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)).
+- **High is the ceiling.** There is no screen to trace and no vendor Modbus document. Medium comes from the GridBOSS manual, or from the firmware plus the Modbus PDF where the register is the inverters'; the
+  [Monitor Center rule](#monitor-center-documents-owner-decision-2026-12) and the [live-report rule](#live-reports-from-other-owners-units-owner-decision-2026-12) lift it to high.
+- **Manual editions.** Cite the version, because section and fault numbers moved: v2.0.8 (AW-03, 83 pages) is the reference. Its fault codes are the bit numbers; v1.1.6's are two lower. All are in `lxp-factory/gridboss/`.
+- **Not rating signals:** the vendor's changelogs and the cloud's parameter names. Quote them as labels or context. Other owners' readings do count, on [these terms](#live-reports-from-other-owners-units-owner-decision-2026-12).
 - **Field names** are ours, since no vendor Modbus document covers the device. Give the community map's key under *Labels by source*.
-  The community map isn't a rating signal; the GridBOSS manual is.
+  The community map's names aren't a rating signal; the GridBOSS manual is, and so are readings that meet the live-report rule.
 - **[`fields-gridboss.md`](fields-gridboss.md)** collects these tables and lists the served registers no file covers yet. `fields.md`
   stays inverters only.
 

@@ -122,7 +122,7 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 114 | ClearFunction | — | 1 | 0 | no | low | 1 (0) |
+| HR 114 | ClearFunction | — | 1 | 0 | no | medium | 1 (0) |
 | HR 115 | OVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | 5001-5199 (5025) |
 | HR 116 | PtoUserStartdischg | W | 1 | 0 | no | medium | any value (100) |
 | HR 118 | VbatStartDerating | V | 0.1 | 1 | no | medium | 750-1029 (750) |
@@ -142,11 +142,31 @@
 
 | field | basis |
 |---|---|
-| HR 114 | **low:** writing 1 sets a clear request in the DSP (📖). What it clears is not shown |
+| HR 114 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): writing 1 clears some latched bits of the DSP fault and warning words. Which faults they are is not worked out |
 | HR 115 | **medium:** the write limits (50.01-51.99) are an over-frequency range in 0.01 Hz |
 | HR 116 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): discharge starts once the grid import is above this value less 50 W |
 | HR 118 | **medium:** limits 75.0-102.9 V fit the roughly 100 V battery |
 | HR 119 | **medium:** signed ±9999, and the manual names a CT power offset in W |
+
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 114 | ClearFunction | — | — | — | no | n/a (inherited) | 0 only (0) |
+| HR 115 | OVFDerateStartPoint | — | — | — | no | n/a (inherited) | 5001-6303 (6004) |
+| HR 116 | PtoUserStartdischg | — | — | — | no | n/a (inherited) | any word (0) |
+| HR 118 | VbatStartDerating | — | — | — | no | n/a (inherited) | 400-529 (0) |
+| HR 119 | wCT_PowerOffset | — | — | — | no | n/a (inherited) | 0-9999, 55537-65535 (0) |
+
+- **Left over from the inverters' settings block.** Leave it out of a config.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| all | **n/a (inherited):** no code acts on it ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
 
 ## Evidence
 
@@ -212,3 +232,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - An earlier version described HR 114-118 on the 12000XP as default-off derate settings that power up at 0. There is no
   backing field to default.
 - An earlier version placed the 18kPV's HR 118 on the Debug page. It is on Charge › Lead-acid (p26/p33).
+- 2026-12: the GridBOSS section was added.

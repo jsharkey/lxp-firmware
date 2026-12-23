@@ -167,7 +167,7 @@ manual's p.37 LCD areas):
 | HR 195 | GenChgEndVolt | V | 0.1 | 1 | no | medium | 800-1180 (1050) |
 | HR 196 | GenChgStartSOC | % | 1 | 0 | no | medium | 0-99 (10) |
 | HR 197 | GenChgEndSOC | % | 1 | 0 | no | medium | 11-100 (100) |
-| HR 198 | MaxGenChgBatCurr | A | — | — | no | low | 0-2240 (60) |
+| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | no | medium | 0-2240 (60) |
 
 ### Where each register lives (XR 60)
 
@@ -185,7 +185,30 @@ manual's p.37 LCD areas):
 |---|---|
 | HR 194, HR 195 | **medium:** the generator-charge code compares it with the battery voltage, IR 107 |
 | HR 196, HR 197 | **medium:** the generator-charge code compares it with SOC |
-| HR 198 | **low:** Modbus PDF only; limits of 0-2240 leave the scale open |
+| HR 198 | **medium:** black-box on the ARM (`tools/xr60_trace.py armonly`): with the generator as the source, the charge power sent to the DSP is this many amps × battery voltage (60 at 90.0 V = 30 % of 18.0 kW). It does nothing on grid |
+
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis, plus readings from other owners' units where a basis says so ([live-report rule](provenance.md#live-reports-from-other-owners-units-owner-decision-2026-12)). Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 194 | GenChgStartVolt | V | 0.1 | 1 | no | high | 400-570, below HR 195 |
+| HR 195 | GenChgEndVolt | V | 0.1 | 1 | no | high | 420-590, above HR 194 |
+| HR 196 | GenChgStartSOC | % | 1 | 0 | no | high | 0-95, below HR 197 |
+| HR 197 | GenChgEndSOC | % | 1 | 0 | no | high | 5-100, above HR 196 |
+| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | no | high | 0-4000 |
+
+- **HR 194-197 start and stop the generator**, in `0x080335D4`: start at or below the start value, stop at or above the end value. HR 224 bit 0 turns this on, and HR 179 bit 9 picks voltage (194, 195) or SOC (196, 197).
+- **HR 198 is passed on, not used.** `0x0802FE2C` sends it to the inverters over CAN as it is stored.
+- **No default is given:** the emulated start leaves them 0, and we haven't traced where a real unit gets its values.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| HR 194-197 | **high:** the generator control was run in emulation, and GridBOSS manual v2.0.8 §10.1 (its Monitor Center chapter) has `Charge Start/End Volt` 40-59 V and `Charge Start/End SOC` |
+| HR 198 | **high:** traced to the CAN frame, and §10.1 has `Batt Charge Current Limit(Adc)` 0-250. The scale is from a live unit: its owner changed the limit from 60 to 40 on the site, and the raw register followed ([live-report rule](provenance.md#live-reports-from-other-owners-units-owner-decision-2026-12); a second-hand quote, firmware not stated). The firmware accepts up to 4000 |
 
 ## Evidence
 
@@ -407,3 +430,5 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 ## History
 
 - 2026-11-08: the shadow gates were reimplemented in our firmware (T16).
+- 2026-12: the GridBOSS section was added.
+- 2026-12, GridBOSS: HR 198's unit went from medium to high on an owner's before-and-after reading.

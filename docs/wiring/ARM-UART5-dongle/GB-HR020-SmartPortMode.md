@@ -39,12 +39,12 @@ setting at a number with no other known meaning.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 20 bits 0-1 | SmartPort1Mode | enum | 1 | 0 | no | medium | 0-2 (0); write also takes 3 |
-| HR 20 bits 2-3 | SmartPort2Mode | enum | 1 | 0 | no | medium | 0-2 (0); write also takes 3 |
-| HR 20 bits 4-5 | SmartPort3Mode | enum | 1 | 0 | no | medium | 0-2 (0); write also takes 3 |
-| HR 20 bits 6-7 | SmartPort4Mode | enum | 1 | 0 | no | medium | 0-2 (0); write also takes 3 |
-| HR 2002 | SmartPortMode_alias | bits | 1 | 0 | no | medium | as HR 20 |
-| IR 131 | SmartPortMode_input | bits | 1 | 0 | no | medium | read-only |
+| HR 20 bits 0-1 | SmartPort1Mode | enum | 1 | 0 | no | high | 0-2 (0); write also takes 3 |
+| HR 20 bits 2-3 | SmartPort2Mode | enum | 1 | 0 | no | high | 0-2 (0); write also takes 3 |
+| HR 20 bits 4-5 | SmartPort3Mode | enum | 1 | 0 | no | high | 0-2 (0); write also takes 3 |
+| HR 20 bits 6-7 | SmartPort4Mode | enum | 1 | 0 | no | high | 0-2 (0); write also takes 3 |
+| HR 2002 | SmartPortMode_alias | bits | 1 | 0 | no | high | as HR 20 |
+| IR 131 | SmartPortMode_input | bits | 1 | 0 | no | high | read-only |
 
 - **Served from:** byte `0x2000A59A` (settings struct `+0x1B2`), raw. IAAB-13: `0x20007062`, the same offset.
 - **Writes:** 0-255 accepted, 256 and up refused. HR 2002 behaves the same.
@@ -56,7 +56,7 @@ setting at a number with no other known meaning.
 
 | field | basis |
 |---|---|
-| all | **medium** is the ceiling here: the manual is the one rating signal. The device has no screen to trace, and there is no vendor Modbus document |
+| all | **high:** the firmware trace, plus the setting in the manual's own Monitor Center chapter ([Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12); [what was raised](#monitor-center)). Very high is out of reach without a screen or a vendor Modbus document |
 | layout | proven: the firmware picks out bits 0-1, 2-3, 4-5 and 6-7 and treats them as four ports |
 | values 0, 1, 2 | the manual lists the three modes in this order but gives no codes. The firmware agrees with 1 = smart load and 2 = AC couple by the direction of the power it counts (inferred: positive is out). The community map gives the same codes |
 | port numbers | inferred: the firmware's ports 0-3 are taken as the printed 1-4. The community map says the same. Not checked against the terminals |
@@ -70,6 +70,11 @@ setting at a number with no other known meaning.
 | HR 20 SmartPort1Mode-SmartPort4Mode | GridBOSS manual v1.1.6 §8.1 (PDF pp.53-56) | `Smart Port Mode` | `Unused` \| `Smart Load` \| `AC Couple`, set for each of ports 1-4 from the Monitor Center; default `Unused` |
 |  | community map (`pylxpweb` 0.9.40) | `BIT_MIDBOX_SP_MODE_1` … `_4` | two bits per port, port 1 lowest; 0 off, 1 smart load, 2 AC couple |
 | HR 2002, IR 131 | others | — | silent |
+
+### Monitor Center
+
+- **GridBOSS manual v2.0.8 §10.1** (p.61; v1.1.6 §8.1) has `Smart Port Mode`, with `Unused`, `Smart Load` and `AC Couple`, for each port. HR 20 and its two copies went from medium to high.
+- The manual gives no codes. Those come from the firmware.
 
 ### How the firmware uses it
 
@@ -116,3 +121,4 @@ couples. From a fresh boot, on both images:
 ## History
 
 - [docs/62](../../62-gridboss-iaab.md) first listed the bits as untraced.
+- 2026-12: medium to high. This file first called medium the ceiling, which overlooked the [Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12).

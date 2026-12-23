@@ -193,9 +193,29 @@ Writes were tried with the rest of the word at its boot value (`tools/write6k.py
 
 | field | basis |
 |---|---|
-| HR 120 bit 0 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 120 bit 0 | **low:** Modbus PDF only. Black-box: changing it altered no RAM and no DSP frame byte in 100 random states (`tools/xr60_trace.py unused`). The half-hour marks (HR 126-131) work without it |
 | HR 120 bits 1-3 | **medium:** black-box: some values of these bits stop the AC-charge time windows from applying |
-| HR 120 bits 4-5, HR 120 bit 6, HR 120 bit 7 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 120 bits 4-5, HR 120 bit 6, HR 120 bit 7 | **low:** Modbus PDF only. Black-box: changing it altered no RAM and no DSP frame byte in 100 random states (`tools/xr60_trace.py unused`), so they look unused |
+
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 120 bit 0 | stSysEnable.HalfHourACChrStartEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 120 bits 1-3 | stSysEnable.ACChargeType | — | — | — | no | n/a (inherited) | 0-7 (0) |
+| HR 120 bits 4-5 | stSysEnable.DischgCtrlType | — | — | — | no | n/a (inherited) | 0-3 (0) |
+| HR 120 bit 6 | stSysEnable.OnGridEODType | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 120 bit 7 | stSysEnable.GenChargeType | — | — | — | no | n/a (inherited) | 0-1 (0) |
+
+- **The byte is stored and nothing acts on it.** The generator's voltage or SOC choice is HR 179 bit 9 here, not bit 7.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| all | **n/a (inherited):** no code acts on it ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
 
 ## Evidence
 
@@ -295,3 +315,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   checkbox and the Modbus PDF's "by time" stood against each other.
 - 2026-12, **corrected:** this file put the 18kPV's `Operating Mode` selector at VP `510E` bit 0 for both pages. The discharge
   page's is `510F` bit 0.
+- 2026-12: the GridBOSS section was added.

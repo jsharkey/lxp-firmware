@@ -169,6 +169,23 @@ captured.
 | HR 90 | **medium:** accepts only 202, 208, 220, 230 and 240 |
 | HR 91 | **medium:** accepts only 50 and 60 |
 
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 90 | EPSVoltageSet | — | — | — | no | n/a (inherited) | 202, 208, 220, 230, 240 (240) |
+| HR 91 | EPSFreqSet | — | — | — | no | n/a (inherited) | 50, 60 (60) |
+
+- **Left over from the inverters' settings block.** Leave it out of a config.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| all | **n/a (inherited):** no code acts on it ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
+
 ## Evidence
 
 ### Labels by source
@@ -239,3 +256,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - 2026-12, **corrected:** the DSP push byte was recorded as `277→1`. The write of 277 had been refused, and the byte showed the
   default 220.
 - 2026-12: HR 91's link to the 18kPV LCD (VP `5113`) was found.
+- 2026-12: the GridBOSS section was added.

@@ -332,10 +332,10 @@ Only HR 227 and 228 are traced on the LCD.
 | HR 226 b3 | RunWithoutGrid | bool | — | — | no | low | 0-1 (0) |
 | HR 226 b4 | NPEConnectInner | bool | — | — | no | low | 0-1 (0) |
 | HR 226 b15 | GenQuickChargeStart | bool | — | — | no | low | 0-1 (0) |
-| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | no | low | 10-255 (101) |
-| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | no | low | 750-1180 (1180) |
+| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | no | low name, medium unit | 10-255 (101) |
+| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | no | low name, medium unit | 750-1180 (1180) |
 | HR 229 | (unknown) | — | — | — | no | n/a (not served) | — |
-| HR 232 | PeakShavingPower2 | kW | 0.1 | 1 | no | low | 0-255 while HR 179 bit 7 is set, else refused (0) |
+| HR 232 | PeakShavingPower2 | kW | 0.1 | 1 | no | medium | 0-255 while HR 179 bit 7 is set, else refused (0) |
 | HR 234 | (unknown) | — | — | — | no | low | writes refused (0) |
 | HR 237 | GenCoolTime | min | 0.1 | 1 | no | medium | 1-255 (4) |
 | HR 246 lo b0 | Fan3Slope | — | — | — | no | n/a (not served) | — |
@@ -374,14 +374,15 @@ Only HR 227 and 228 are traced on the LCD.
 |---|---|
 | HR 224, HR 225 | **low:** served, but the meaning is not traced |
 | HR 226 b3 | **low:** the name comes from our work on other models, and no XR 60 document gives it. While it is on, the ARM drops the grid warnings 16-18 from IR 63 |
-| HR 226 b2, HR 226 b4, HR 226 b15, HR 227, HR 228 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Served; its use is not traced |
+| HR 226 b2, HR 226 b4, HR 226 b15 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Served; its use is not traced |
+| HR 227, HR 228 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. Black-box (`tools/xr60_trace.py armonly`): charging stops at this SOC (HR 227) or, with HR 179 bit 9 set, at this battery voltage (HR 228), and resumes 5 points or 2.0 V below. At the default of 101 it never stops |
 | HR 229 | **n/a (not served):** the register answers a constant and reads no RAM |
-| HR 232 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Writes are refused until HR 179 bit 7 is set, then 0-255 is accepted |
+| HR 232 | **medium:** black-box on the ARM (`tools/xr60_trace.py armonly`): the same limit as HR 206, for peak-shaving window 2. Writes are refused until HR 179 bit 7 is set |
 | HR 234 | **low:** served, but the meaning is not traced |
 | HR 237 | **medium:** the manual names a generator cooldown time in minutes, and the DSP counts it as value × 60 000 ticks of 100 µs, so 0.1 min (📖, [below](#generator-cool-down)). It treats anything under 4 as 4 |
 | HR 246 lo b0, HR 246 lo b1-7, HR 246 hi b0, HR 246 hi b1-7, HR 247 b0, HR 247 b1-7 | **n/a (not served):** the register answers a constant and reads no RAM |
-| HR 253 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Served; its use is not traced |
-| HR 254 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Its limits of 20-100 look like a percentage, not a voltage |
+| HR 253 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Black-box: changing it altered no RAM and no DSP frame byte in 100 random states (`tools/xr60_trace.py unused`) |
+| HR 254 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Its limits of 20-100 look like a percentage, not a voltage. Black-box: changing it altered no RAM and no DSP frame byte in 100 random states (`tools/xr60_trace.py unused`) |
 | HR 255 | **n/a (not served):** the register answers a constant and reads no RAM |
 | other 224-252 | not assessed: outside the factory register range |
 

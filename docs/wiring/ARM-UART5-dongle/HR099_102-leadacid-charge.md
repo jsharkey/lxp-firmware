@@ -197,6 +197,26 @@ All five are **very high:** LCD trace + 6000XP manual (table above) + Modbus PDF
 | HR 101, HR 102 | **medium:** Modbus PDF + black-box (`tools/xr60_trace.py scales`): whole A. The ARM sends the DSP the smallest of this setting, an inverter limit (120 A in the emulator) and, unless the battery type is lead-acid, the battery's own limit. The 0-2240 write range is far above any of them |
 | HR 144 | **medium:** limits 80.0-105.0 V fit the roughly 100 V battery, below the charge voltage |
 
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 99 | ChargeVoltRef | — | — | — | no | n/a (inherited) | 540-590 (550) |
+| HR 100 | CutVoltForDischg | — | — | — | no | n/a (inherited) | 400 (400) |
+| HR 101 | ChargeCurr | — | — | — | no | n/a (inherited) | 0-104 (104) |
+| HR 102 | DischgCurr | — | — | — | no | n/a (inherited) | 0-104 (104) |
+| HR 144 | FloatChargeVolt | — | — | — | no | n/a (inherited) | 500-550 (540) |
+
+- **Left over from the inverters' settings block.** Leave it out of a config.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| all | **n/a (inherited):** no code acts on it ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
+
 ## Evidence
 
 ### Labels by source
@@ -322,3 +342,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - 2026-12: HR 144's "rejects every value" on the 12000XP (docs/31 Q11) is explained: the unit was booted with a lithium battery
   type.
 - 12000XP HR 101 and 102: the Modbus PDF's 0-140 A was once counted as a conflict; it is only noted.
+- 2026-12: the GridBOSS section was added.

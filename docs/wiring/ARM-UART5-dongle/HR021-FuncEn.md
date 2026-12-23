@@ -210,16 +210,16 @@ manual wins.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 21 bit 0 | FuncEn.EPSEn | bool | — | — | no | low | 0-1 (1) |
+| HR 21 bit 0 | FuncEn.EPSEn | bool | — | — | no | medium | 0-1 (1) |
 | HR 21 bit 1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | medium | 0-1 (0) |
 | HR 21 bit 2 | FuncEn.DRMSEn | bool | — | — | no | low | 0-1 (1) |
 | HR 21 bit 3 | FuncEn.LVRTEn | bool | — | — | no | medium | 0-1 (0) |
-| HR 21 bit 4 | FuncEn.AntiIslandEn | bool | — | — | no | low | 0-1 (1) |
+| HR 21 bit 4 | FuncEn.AntiIslandEn | bool | — | — | no | medium | 0-1 (1) |
 | HR 21 bit 5 | FuncEn.NeutralDetectEn | bool | — | — | no | medium | 0-1 (0) |
 | HR 21 bit 6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | medium | 0-1 (1) |
 | HR 21 bit 7 | FuncEn.ACChargeEn | bool | — | — | no | medium | 0-1 (0) |
-| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | bool | — | — | no | low | 0-1 (0) |
-| HR 21 bit 9 | FuncEn.SetToStandby | enum | — | — | no | low | 0-1 (1) |
+| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | bool | — | — | no | medium | 0-1 (0) |
+| HR 21 bit 9 | FuncEn.SetToStandby | enum | — | — | no | medium | 0-1 (1) |
 | HR 21 bit 10 | FuncEn.ForcedDischgEn | bool | — | — | no | medium | 0-1 (0) |
 | HR 21 bit 11 | FuncEn.ForcedChgEn | bool | — | — | no | medium | 0-1 (0) |
 | HR 21 bit 12 | FuncEn.ISOEn | bool | — | — | no | medium | 0-1 (1) |
@@ -237,16 +237,16 @@ manual wins.
 
 | field | basis |
 |---|---|
-| HR 21 bit 0 | **low:** the DSP reads it as its off-grid enable (📖), which fits the Modbus PDF, but it was not run |
+| HR 21 bit 0 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): off-grid running is allowed only while it is set, and bit 8 does nothing without it |
 | HR 21 bit 1 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): power falls with frequency only while it is set |
-| HR 21 bit 2 | **low:** Modbus PDF only; it reaches the DSP, but nothing there was found to read it |
+| HR 21 bit 2 | **low:** Modbus PDF only. It reaches the DSP, but nothing there was found to read it, and it changes nothing else on the ARM (`tools/xr60_trace.py unused`) |
 | HR 21 bit 3 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): the DSP enters its ride-through state on a low or high grid voltage only while it is set |
-| HR 21 bit 4 | **low:** the DSP adds an anti-islanding disturbance to its output while it is set (📖); not run |
+| HR 21 bit 4 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): the DSP adds a disturbance to its frequency only while it is set, and only when the mains period drifts. That is how anti-islanding works |
 | HR 21 bit 5 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): the neutral fault can only be raised while it is set. The limit is HR 242 |
 | HR 21 bit 6 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): turns the HR 63 power ramp on |
 | HR 21 bit 7 | **medium:** black-box on the ARM: inside its time window, the AC charge request (`0x08069714`) is raised only while this bit is set |
-| HR 21 bit 8 | **low:** the DSP reads it in its grid-loss transfer code (📖), which fits the Modbus PDF; not run |
-| HR 21 bit 9 | **low:** with it clear the DSP drops its run flag and stops (📖), which fits 0 = standby; not run |
+| HR 21 bit 8 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): the fast grid-loss check, 40 calls of the sampling routine, runs only while bits 8 and 0 are both set. The transfer itself was not run |
+| HR 21 bit 9 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): with it clear the DSP keeps its run flag at 0 even when the ARM orders a run, so 0 = standby and 1 = on |
 | HR 21 bit 10 | **medium:** black-box on the ARM: inside its time window, the forced discharge request (`0x08068c02`) is raised only while this bit is set |
 | HR 21 bit 11 | **medium:** black-box on the ARM: inside its time window, the PV first request (`0x08069100`) is raised only while this bit is set |
 | HR 21 bit 12 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): with it clear the DSP skips the insulation (ISO) self-test |
@@ -260,22 +260,22 @@ manual wins.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 21 bit 0 | FuncEn.EPSEn | bool | — | — | no | — | 0-1 (1) |
-| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | — | 0-1 (0) |
-| HR 21 bit 2 | FuncEn.DRMSEn | bool | — | — | no | — | 0-1 (1) |
-| HR 21 bit 3 | FuncEn.LVRTEn | bool | — | — | no | — | 0-1 (0) |
-| HR 21 bit 4 | FuncEn.AntiIslandEn | bool | — | — | no | — | 0-1 (1) |
-| HR 21 bit 5 | FuncEn.NeutralDetectEn | bool | — | — | no | — | 0-1 (0) |
-| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | — | 0-1 (1) |
-| HR 21 bit 7 | FuncEn.ACChargeEn | bool | — | — | no | — | 0-1 (0) |
-| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | bool | — | — | no | — | 0-1 (0) |
-| HR 21 bit 9 | FuncEn.SetToStandby | enum | — | — | no | — | 0-1 (1) |
-| HR 21 bit 10 | FuncEn.ForcedDischgEn | bool | — | — | no | — | 0-1 (0) |
-| HR 21 bit 11 | FuncEn.ForcedChgEn | bool | — | — | no | — | 0-1 (0) |
-| HR 21 bit 12 | FuncEn.ISOEn | bool | — | — | no | — | 0-1 (1) |
-| HR 21 bit 13 | FuncEn.GFCIEn | bool | — | — | no | — | 0-1 (1) |
-| HR 21 bit 14 | FuncEn.DCIEn | bool | — | — | no | — | 0-1 (1) |
-| HR 21 bit 15 | FuncEn.FeedInGridEn | bool | — | — | no | — | 0-1 (1) |
+| HR 21 bit 0 | FuncEn.EPSEn | — | — | — | no | n/a (inherited) | 0-1 (1) |
+| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 21 bit 2 | FuncEn.DRMSEn | — | — | — | no | n/a (inherited) | 0-1 (1) |
+| HR 21 bit 3 | FuncEn.LVRTEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 21 bit 4 | FuncEn.AntiIslandEn | — | — | — | no | n/a (inherited) | 0-1 (1) |
+| HR 21 bit 5 | FuncEn.NeutralDetectEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | — | — | — | no | n/a (inherited) | 0-1 (1) |
+| HR 21 bit 7 | FuncEn.ACChargeEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 21 bit 9 | FuncEn.SetToStandby | — | — | — | no | n/a (inherited) | 0-1 (1) |
+| HR 21 bit 10 | FuncEn.ForcedDischgEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 21 bit 11 | FuncEn.ForcedChgEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 21 bit 12 | FuncEn.ISOEn | — | — | — | no | n/a (inherited) | 0-1 (1) |
+| HR 21 bit 13 | FuncEn.GFCIEn | — | — | — | no | n/a (inherited) | 0-1 (1) |
+| HR 21 bit 14 | FuncEn.DCIEn | — | — | — | no | n/a (inherited) | 0-1 (1) |
+| HR 21 bit 15 | FuncEn.FeedInGridEn | — | — | — | no | n/a (inherited) | 0-1 (1) |
 
 - ⚠️ **No bit was found to control anything on a GridBOSS, standby included.** The word is stored at `0x2000A3F8` and saved.
   - **Bit 9** (standby on an inverter) is copied to a flag that nothing reads, and every boot sets it back to 1.
@@ -287,7 +287,7 @@ manual wins.
 
 | field | basis |
 |---|---|
-| all bits | **—:** a static scan found only the defaults, start-up and write code touching the word. That is short of the proof `n/a (inherited)` needs. The side-effects of bits 0 and 15 were run in emulation |
+| all bits | **n/a (inherited):** only the defaults, start-up, firmware-update and write code touches the word, in both images ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). The side-effects of bits 0 and 15 were run in emulation; HR 103, which bit 15 clears, is unused too |
 
 ## Evidence
 
@@ -463,3 +463,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - An earlier version said that several Application-tab toggles live in FuncEn. That isn't true for HR 21.
 - An earlier version put the 18kPV's `Offgrid output` and `Seamless switch` on a "Basic" page and `Forced discharge` on "Advanced".
 - The per-bit mapping into the DSP config block was listed as open. The bit table under Evidence answers it.
+- 2026-12: the GridBOSS bits went from — to n/a (inherited).

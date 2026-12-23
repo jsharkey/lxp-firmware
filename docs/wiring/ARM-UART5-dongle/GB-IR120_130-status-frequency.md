@@ -13,8 +13,8 @@
 | IR 0 | (unnamed) | always 0 | Always 0. Not an operating mode on this device. | firmware trace |
 | IR 120 | (unnamed) | always 0 | Always 0. | firmware trace |
 | IR 121 | (unnamed) | always 0 | Always 0. | firmware trace |
-| IR 122/123 | FaultCode | Active faults | One bit per active fault, 32-bit, low word first; 0 is no fault. The manual's E003-E011 are bits 5-13. Only bits 0 and 4-13 are used. | firmware trace |
-| IR 124/125 | WarningCode | Active warnings | One bit per active warning, 32-bit, low word first; 0 is no warning. Bit 0 and bits 15-18 are the manual's W000 and W015-W018. | firmware trace |
+| IR 122/123 | FaultCode | Active faults | One bit per active fault, 32-bit, low word first; 0 is no fault. Bits 4-13 are the E codes of manual v2.0.8. Only bits 0 and 4-13 are used. | firmware trace |
+| IR 124/125 | WarningCode | Active warnings | One bit per active warning, 32-bit, low word first; 0 is no warning. The bit is the W number of manual v2.0.8. | firmware trace |
 | IR 126 | ACSource | Selected AC source | Which source the unit has selected: 1 grid, 2 generator. 1 is also the fallback, so it doesn't prove the grid is up. | firmware trace |
 | IR 127 | FactoryTestResult | Factory-test progress | Bits set during the factory test (HR 18 not 0): 0 CAN frames received, 1 grid relay closed, 2 generator relay closed. | firmware trace |
 | IR 128 | Fpll | Phase-lock frequency | Frequency the unit's own sampling is locked to, 0.01 Hz per count. Never 0, so it doesn't show that a source is present. | firmware trace |
@@ -28,30 +28,30 @@
   the high half; IR 125 does carry three warnings.
 - **Faults, IR 122:**
 
-  | bit | value | manual | meaning | confidence |
+  | bit | value | manual v2.0.8 | meaning | confidence |
   |---|---|---|---|---|
   | 0 | 0x0001 | — | the model setting in HR 0/1 isn't valid | inferred |
-  | 4 | 0x0010 | E002 | inverter firmware too old for the GridBOSS | inferred |
-  | 5 | 0x0020 | E003 | busbar current over 80 % of the [HR 321](GB-HR224_322-smart-ports.md) rating | traced |
-  | 6 | 0x0040 | E004 | grid port over-current | proven |
-  | 7 | 0x0080 | E005 | non-backup load over-current | proven |
-  | 8 | 0x0100 | E006 | generator over-current | proven |
-  | 9 | 0x0200 | E007 | backup load over-current | proven |
-  | 10-13 | 0x0400-0x2000 | E008-E011 | smart port 1-4 over-current | proven |
+  | 4 | 0x0010 | E004 | inverter firmware doesn't match the GridBOSS | inferred |
+  | 5 | 0x0020 | E005 | busbar current over 80 % of the [HR 321](GB-HR224_322-smart-ports.md) rating | traced |
+  | 6 | 0x0040 | E006 | grid port over-current | proven |
+  | 7 | 0x0080 | E007 | non-backup load over-current | proven |
+  | 8 | 0x0100 | E008 | generator over-current | proven |
+  | 9 | 0x0200 | E009 | backup load over-current | proven |
+  | 10-13 | 0x0400-0x2000 | E010-E013 | smart port 1-4 over-current | proven |
 
 - **Warnings, IR 124 (bits 0-15) and IR 125 (bits 16-18):**
 
-  | bit | manual | meaning | confidence |
+  | bit | manual v2.0.8 | meaning | confidence |
   |---|---|---|---|
   | 0 | W000 | no parallel CAN traffic from the inverter | proven |
-  | 3 | — | IAAB-16: a smart load is held off by the [total power limit](GB-HR2000_2107-smart-load-options.md). IAAB-13 never sets it | proven on IAAB-16, read on IAAB-13 |
-  | 6 | W001 | rapid shutdown (RSD) is active | inferred |
+  | 3 | W003 | IAAB-16: a smart load is held off by the [total power limit](GB-HR2000_2107-smart-load-options.md). IAAB-13 never sets it | proven on IAAB-16, read on IAAB-13 |
+  | 6 | W006 | rapid shutdown (RSD) is active | inferred; the code number now fits |
   | 15 | W015 | generator voltage or frequency out of range | proven |
   | 16 (IR 125 bit 0) | W016 | no AC on the grid port | proven |
   | 17 (IR 125 bit 1) | W017 | grid voltage out of range | proven |
   | 18 (IR 125 bit 2) | W018 | grid frequency out of range | proven |
 
-- **The warning bit is the manual's W number, except for W001,** which is bit 6. The fault bit is the E number plus 2.
+- **The bit number is the manual's code number**, for faults and warnings, in v2.0.8. ⚠️ **Older manuals number the faults two lower:** v1.1.6 calls bit 5 `E003`, and it calls the RSD warning `W001`. Say which numbering you show.
 - **To tell whether the grid is there, use IR 129 or IR 1,** not IR 126 or IR 128. IR 126 falls back to 1 when neither source is usable, and IR 128 keeps
   running without any source.
 - ⚠️ **W016 needs the grid to go away.** The bit is set when the grid is lost. A unit that starts with no grid doesn't set it.
@@ -73,18 +73,19 @@
 | IR 126 | ACSource | code | 1 | 0 | no | medium | read-only |
 | IR 127 | FactoryTestResult | bits | 1 | 0 | no | low | read-only |
 | IR 128 | Fpll | Hz | 0.01 | 2 | no | medium | read-only |
-| IR 129 | Fgrid | Hz | 0.01 | 2 | no | medium | read-only |
-| IR 130 | Fgen | Hz | 0.01 | 2 | no | medium | read-only |
+| IR 129 | Fgrid | Hz | 0.01 | 2 | no | high | read-only |
+| IR 130 | Fgen | Hz | 0.01 | 2 | no | high | read-only |
 
 ### Why these ratings
 
 | field | basis |
 |---|---|
 | IR 0, 120, 121 | the serializer reads a RAM byte for each, and a scan of both images finds nothing that writes it. A write through a computed address could escape the scan |
-| FaultCode, WarningCode | **medium:** the detection code was run on both images, and its conditions match the manual's codes (PDF p.62-63). The manual doesn't say the codes are readable over Modbus. Ratings per bit are in the tables above |
+| FaultCode, WarningCode | **medium:** the detection code was run on both images, and its conditions match the manual's codes (v2.0.8 §12.2-12.3; v1.1.6 PDF p.62-63). The manual doesn't say the codes are readable over Modbus. Ratings per bit are in the tables above |
 | ACSource | **medium:** proven by running the selector; no document names the register |
 | FactoryTestResult | **low:** read from the code only |
-| frequencies | **medium:** scale proven in emulation; the community map gives the same names and scale. The manual lists grid frequency as a reading, without a register |
+| Fgrid, Fgen | **high:** scale proven in emulation, and the Monitor Center page in manual v2.0.8 p.60 shows the grid's and the generator's frequency ([Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12)) |
+| Fpll | **medium:** scale proven in emulation; no document shows it |
 
 ## Evidence
 
@@ -96,7 +97,12 @@
 | IR 128 | community map | `phaseLockFreq` | phase-lock loop frequency, 0.01 Hz |
 | IR 129 | community map | `gridFreq` | grid frequency, 0.01 Hz |
 | IR 130 | community map | `genFreq` | generator frequency, 0.01 Hz |
-| IR 122-125 | GridBOSS manual v1.1.6 | `E002`-`E011`, `W000`-`W018` | the codes and their causes, not a register |
+| IR 122-125 | GridBOSS manual v2.0.8 | `E004`-`E013`; `W000`, `W003`, `W006`, `W015`-`W018` | the codes and their causes, not a register |
+|  | GridBOSS manual v1.1.6 | `E002`-`E011`, `W000`-`W018` | the same faults numbered two lower; RSD as `W001`; no load-shedding warning |
+
+### Monitor Center
+
+- **Manual v2.0.8 §10 (p.60)** shows `Hz` for the grid and the generator. IR 129 and 130 went from medium to high.
 
 ### Where each value comes from
 
@@ -116,12 +122,12 @@
 ### Fault bits
 
 - **Bits 6-13** (`0x080387A8`). In emulation, 500 A on one leg of one port sets exactly the bit in the table, on both images, for all 16 legs. It took
-  18 750 passes at 60 Hz; the manual says one minute. How long a pass lasts hasn't been measured. The limits are in
+  18 750 passes at 60 Hz; the manual says one minute. The routine runs once per grid cycle, so that is about 5 minutes ([Q46](../../31-factory-quirks.md#q46--gridboss-over-current-trips-after-about-five-minutes-not-one)). The limits are in
   [GB-IR001_025](GB-IR001_025-voltages-currents.md).
 - **IAAB-13 also needs more than 10 V on both legs of the port.** IAAB-16 dropped that test.
 - **Bit 5** (`0x080396C4`): only with the busbar protection on (HR 2101 bit 0). It compares 5 x current with 40 x HR 321, in 0.1 A, which is 80 %.
 - **Bit 4** (`0x0803099E`): set when any of three words received from the inverter lacks bit 8. E002 fits because the bits around it run in the manual's order, and
-  because the "Hybrid" LED blinks for it. What the inverter puts in that bit isn't traced.
+  because the "Hybrid" LED blinks for it. (E002 is v1.1.6's number; v2.0.8 has it as E004, the bit number.) What the inverter puts in that bit isn't traced.
 - **Bit 0** (`0x0801BA64`): set at start-up when either of two checks on the HR 0/1 words fails.
 
 ### Warning bits
@@ -166,3 +172,4 @@ In the factory test (HR 18 not 0) the choice follows HR 170 instead: bit 0 selec
 
 - This file first gave IR 124 bit 3 as an AC-couple port that doesn't close. The code only looks at smart-load ports (mode 1).
 - [docs/62](../../62-gridboss-iaab.md) first listed IR 0 as a byte and IR 120-127 as unnamed, and gave IR 128-130 the community map's names.
+- 2026-12: the codes follow manual v2.0.8, whose numbers are the bit numbers. The file first used v1.1.6's, and read the RSD warning as an exception to the rule. IR 129 and 130 went from medium to high.
