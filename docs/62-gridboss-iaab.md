@@ -39,7 +39,7 @@ to another model.
 
 **The two versions mostly agree.** Both serve the same 285 RAM-backed holding registers below 500 and the same 93 input registers below 500.
 All 269 holding registers that live in the settings struct have the same offset in both. ⚠️ **IR 555-599 are shifted:**
-each value is one register higher on IAAB-13 ([Q43](31-factory-quirks.md#q43--gridboss-ir-555-and-up-move-by-one-between-versions)). HR 2103-2107 work on IAAB-16 only.
+each value is one register higher on IAAB-13, because it writes one more zero register before them ([Q43](31-factory-quirks.md#q43--gridboss-ir-555-and-up-move-by-one-between-versions)). HR 2103-2107 work on IAAB-16 only.
 
 ## 2. Method
 
@@ -209,6 +209,7 @@ vendor Modbus document for the GridBOSS. Rate a name resting on this alone no hi
 2. ✅ **HR 0-21 and the commands.** Serial number, version, clock, address and HR 11 work as on the inverters. ⚠️ Two parts of the shared
    `common/core.yaml` don't fit: the standby switch (HR 21 bit 9) seems to do nothing here, and HR 226 is the generator warm-up time.
 3. ✅ **IR 500-599.** IR 579 bits 0-3 are the live smart-port relays, and battery SOC, voltage and PV power are at IR 580-582. ⚠️ On IAAB-13 all of these are one
-   register higher, so a config must check HR 9 or support IAAB-16 only.
+   register higher, and on IAAB-11 they are at IR 144-147 while IR 500 and up return junk, so a config must
+   [check HR 9](wiring/ARM-UART5-dongle/GB-IR500_599-diagnostics.md#which-layout-a-unit-has) or support IAAB-16 only.
 4. ✅ **HR 2101-2107.** HR 2101 is the manual's `Smart load based on`, plus the busbar switch.
 5. ⬜ **Used or inherited, for the rest of HR 0-223.** An unused setting should be left out, not published.

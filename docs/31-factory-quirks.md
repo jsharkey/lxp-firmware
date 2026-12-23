@@ -965,11 +965,22 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 
 ## Q43 — GridBOSS IR 555 and up move by one between versions
 
-- **What:** IR 555-599 of IAAB-16 hold what IR 556-600 hold on IAAB-13. A reader built for one version gets a plausible neighbour on the other: the battery SOC of IAAB-16
-  (IR 580) is the smart-port relay word on IAAB-13.
+- **What:** IR 555-599 of IAAB-16 hold what IAAB-13 puts at IR 556-600. A reader built for one version gets a plausible neighbour on the other: the battery SOC of IAAB-16
+  (IR 580) is the smart-port relay word on IAAB-13. IAAB-13's IR 600 can't be read, because func `0x04` refuses start + count above 600.
 - **Expected:** a register keeps its number, as IR 0-131 and IR 500-519 do.
-- **Evidence:** both input serializers (`0x08021CE0` in `IAAB-16xx_20250925_APP_preENC`, `0x080201BC` in `IAAB-13xx_MIDBOX_M3_20250306_App`) traced register by
-  register. The 20 sources we could match between the images by their code all sit one register lower on IAAB-16.
-- **Verdict:** likely a removed register, with the rest moving up (inferred). Read HR 9 first and choose the map from its high byte. We haven't seen the versions between
-  or after these two.
-- **Status:** confirmed in emulation on both images; no real-unit check. See [GB-IR500_599](wiring/ARM-UART5-dongle/GB-IR500_599-diagnostics.md).
+- **Evidence:** the two input serializers (`0x08021CE0` in `IAAB-16xx_20250925_APP_preENC`, `0x080201BC` in `IAAB-13xx_MIDBOX_M3_20250306_App`) are the same instructions except
+  for RAM addresses and the limit of a loop that writes zeros after IR 519: 35 registers on IAAB-16, 36 on IAAB-13. Func-04 frames through both dispatchers show the shift, and matching
+  the variables by their other uses agrees for all 35 that have any (`tools/gridboss_ir_layout.py`).
+- **Verdict:** a filler count changed; no register was removed (an earlier version of this entry guessed that). Likely a fix, since 36 made the block one longer than its read window
+  (inferred). Choose the map from HR 9's high byte, and only for versions we have looked at.
+- **Status:** confirmed in emulation on both images; no real-unit check. See [GB-IR500_599](wiring/ARM-UART5-dongle/GB-IR500_599-diagnostics.md#which-layout-a-unit-has).
+
+## Q44 — GridBOSS IAAB-11 answers reads from IR 500 up with leftover data
+
+- **What:** `IAAB-11xx_MIDBOX_M3_20241113_App` has no registers from IR 500 up, but a func `0x04` read there gets a normal reply. The data bytes are never written, so they are
+  whatever the reply buffer held before.
+- **Expected:** exception 3, as for other refused reads, or zeros.
+- **Evidence:** reads of IR 500-600 through the frame dispatcher (`0x0800E734`), both frame forms, with the reply buffer filled with a marker first: no exception, and the marker came
+  back as data (`tools/gridboss_ir_layout.py`). The handlers (`0x0800EC34`, `0x0800ED1C`) skip the copy when the start is 500 or more and still send.
+- **Verdict:** a bug. IAAB-13 and IAAB-16 serve IR 500-599 and refuse reads past 600. A client must check HR 9 before it reads this range.
+- **Status:** confirmed in emulation; no real-unit check.

@@ -3,7 +3,8 @@
 > **Dongle Modbus**, input registers (func `0x04`, read-only), **GridBOSS only**. Authoritative. [Index](registers.md) · [method and rating scale](provenance.md) · [all GridBOSS fields](fields-gridboss.md)
 
 ⚠️ **From IR 555 up, the numbers depend on the firmware version.** This file uses IAAB-16's. On IAAB-13 the same value is **one register higher**: the smart-port
-relays are IR 579 on IAAB-16 and IR 580 on IAAB-13. Check HR 9 (high byte `0x16` or `0x13`) first. IR 500-519 are the same on both.
+relays are IR 579 on IAAB-16 and IR 580 on IAAB-13. IR 500-519 are the same on both. IAAB-11 has none of this at IR 500: its version of the data is at IR 132-166.
+See [which layout a unit has](#which-layout-a-unit-has) before reading any of it.
 
 On an inverter these numbers are something else, or aren't served ([IR521_598](IR521_598-extended-block.md)).
 
@@ -63,7 +64,7 @@ On an inverter these numbers are something else, or aren't served ([IR521_598](I
 | IR 586 | InverterWord1 | Word from the inverter | Received over CAN; meaning not traced. | firmware trace |
 | IR 587 | InverterBits2 | Bits from the inverters | OR of one byte from each of up to three inverters. Bit 1 steers the generator. | firmware trace |
 | IR 588 | GenWarmUpDone | Generator warm-up done | 1 once the generator has given good output for the time in HR 226. | firmware trace |
-| IR 589 | SettingsVersion | Settings layout version | 7 on IAAB-16. | firmware trace |
+| IR 589 | SettingsVersion | Settings layout version | 7 on IAAB-16, 5 on IAAB-13. | firmware trace |
 | IR 590 | SamplesPerCycle | Samples per cycle in use | 320 at 60 Hz, 384 at 50 Hz. | firmware trace |
 | IR 591 | SamplesPerCycle_grid | Samples per cycle, grid | The same number for the grid. | firmware trace |
 | IR 592 | SamplesPerCycle_gen | Samples per cycle, generator | The same number for the generator. | firmware trace |
@@ -72,9 +73,31 @@ On an inverter these numbers are something else, or aren't served ([IR521_598](I
 | IR 596 | (unnamed) | constant | Always 1. | firmware trace |
 | IR 597 | UpdateReady | Update handshake done | Set to 1 during a firmware update. | firmware trace |
 | IR 598 | UpdateState | Update state | 1 or 2 while a firmware update is running. | firmware trace |
-| IR 599 | BusbarOverLimit | Busbar over its limit | IAAB-16 (IAAB-13 packs its bits differently). Nonzero while the busbar check (HR 2101 bit 0) is tripped: bit 1 first stage, bit 2 second. | firmware trace |
+| IR 599 | BusbarOverLimit | Busbar over its limit | IAAB-16 only: IAAB-13 fills it in at IR 600, which can't be read. Nonzero while the busbar check (HR 2101 bit 0) is tripped: bit 1 first stage, bit 2 second. | firmware trace |
 
 ## Behavior
+
+### Which layout a unit has
+
+HR 9's high byte is the version. We have only these three images:
+
+| HR 9 high | version | this file's IR 555-599 are at | IR 500-519 |
+|---|---|---|---|
+| `0x16` | IAAB-16 | the same numbers | as listed |
+| `0x13` | IAAB-13 | one higher, IR 556-599. The last one (IR 599 here) can't be read | as listed |
+| `0x11` | IAAB-11 | IR 132-166 ([map](#iaab-11)) | not served |
+
+- ⚠️ **IAAB-11 answers reads from IR 500 up without filling them in.** There is no exception: the reply carries whatever was in the buffer
+  ([Q44](../../31-factory-quirks.md#q44--gridboss-iaab-11-answers-reads-from-ir-500-up-with-leftover-data)). Check HR 9 before trusting anything here.
+- **Don't guess for another version.** The vendor's changelog names an IAAB-14, which we couldn't get. Don't treat "below `0x16`" as "one higher".
+- **A check that doesn't need the version** (inferred from both images, not tried on a unit): read IR 590 and IR 593 on a unit that serves the block.
+
+  | layout | IR 590 | IR 593 |
+  |---|---|---|
+  | IAAB-16 | 320 or 384 (samples per cycle) | sampling timer, 6250 at start |
+  | IAAB-13 | 5 (settings version) | 320 or 384 (samples per cycle) |
+
+### What the values mean
 
 - **The useful ones:**
 
@@ -239,8 +262,36 @@ The run stops at the packed words. That the serializer sends their OR is read fr
 
 ### The one-register shift
 
-The serializers of both images were traced register by register. IAAB-16's IR 555-599 match IAAB-13's IR 556-600 one for one. Logged as
-[Q43](../../31-factory-quirks.md#q43--gridboss-ir-555-and-up-move-by-one-between-versions).
+✅ **Proven on both images** (`tools/gridboss_ir_layout.py`). Logged as [Q43](../../31-factory-quirks.md#q43--gridboss-ir-555-and-up-move-by-one-between-versions).
+
+1. **The cause is one number.** The two input serializers are the same code, instruction for instruction, apart from RAM addresses and one loop limit. After IR 519 a loop
+   writes zeros as filler: 35 registers on IAAB-16 (`cmp r1, #0x23` at `0x08022AD6`), 36 on IAAB-13 (`cmp r1, #0x24` at `0x08020FB2`). No register was added or removed.
+2. **It shows in real frames.** Each source was given its own value and every register was read with func `0x04` through the frame dispatcher, in both frame forms.
+   Each came back with the value of the RAM traced to it, one register apart between the versions.
+3. **They are the same variables.** Each RAM address was matched by the other code that uses it, with no order or shift assumed. All 35 registers from IR 555 up that
+   have such uses match one register higher on IAAB-13, and none match at the same number. (IR 579 and 584 share one source, so those two can't be told apart.)
+   The match is weak for IR 582, 589 and 599; IR 589's source also sits at the same settings offset in both.
+4. **IR 555-559 and 564-566** have no other uses to match. They are part of the same 12-word array as IR 560-563, so they move with it.
+
+**Why it may have changed (inferred):** with 36 filler registers the block is 101 long, but the read window holds 100. IAAB-13 refuses any read that includes IR 600. One less filler makes
+it fit exactly.
+
+### IAAB-11
+
+From `IAAB-11xx_MIDBOX_M3_20241113_App` (EG4 record 87, flat md5 `4345a2af031a020f0afd94cfaffb39ad`). Its input serializer (`0x0801FF10`) has no IR 500 branch and goes on after
+IR 131 instead, up to IR 166.
+
+| IAAB-11 | here (IAAB-16) | basis |
+|---|---|---|
+| IR 132-142 | IR 567-577 | matched by code |
+| IR 143, 144 | IR 578, 579 | weak match, and their neighbours fit. Bits not checked |
+| IR 145-148 | IR 580-583 (SOC, voltage, PV power, AC-couple request) | matched by code |
+| IR 149-151 | — | no match, not decoded |
+| IR 152-160 | IR 585-593 | matched by code |
+| IR 161, 163 | IR 594, 596 | an input pin and a constant, by position |
+| IR 162, 164-166 | IR 595, 597-599 | matched by code, weak for IR 164 and 166 |
+
+The counters and opening reasons of IR 500-519 and the leg voltages of IR 560-563 have no counterpart in that range.
 
 ### Bits 0-7 of IR 585
 
@@ -248,8 +299,9 @@ Cleared as data arrives: 0 per-inverter SOC, 1 per-inverter voltage, 2 link sett
 
 ## Test coverage
 
-- **None.** The checks above ran in throwaway scripts on the private images. We have no GridBOSS firmware of our own to test.
+- **None.** `tools/gridboss_ir_layout.py` reruns the version comparison; the other checks ran in throwaway scripts on the private images. We have no GridBOSS firmware of our own to test.
 
 ## History
 
 - [docs/62](../../62-gridboss-iaab.md) first listed IR 594, 596 and 600 as IAAB-13 only and IR 555, 595 and 597 as IAAB-16 only. That was the shift seen from outside.
+- An earlier version of this file put the shift down to a removed register, and listed IAAB-13's IR 600 as if it could be read. Both were wrong.

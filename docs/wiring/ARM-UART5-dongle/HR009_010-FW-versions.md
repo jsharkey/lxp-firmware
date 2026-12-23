@@ -169,8 +169,8 @@ Emulated boot: HR 9 = `4608` (`0x1200`), HR 10 = `256` (`0x0100`). **Writes** (`
 | HR 10 low | Cntl Ver | — | 1 | 0 | no | n/a (unused) | read-only (0) |
 | HR 10 high | FWVer | — | 1 | 0 | no | low | read-only (1) |
 
-- **HR 9 high is the version to check:** `0x16` on IAAB-16, `0x13` on IAAB-13. Read it as hex, like the file name. The input registers from IR 555 up
-  move between those versions ([GB-IR500_599](GB-IR500_599-diagnostics.md)).
+- **HR 9 high is the version to check:** `0x16` on IAAB-16, `0x13` on IAAB-13, `0x11` on IAAB-11. Read it as hex, like the file name. The input registers from IR 555 up
+  move between those versions ([which layout a unit has](GB-IR500_599-diagnostics.md#which-layout-a-unit-has)).
 - **HR 9 low is a constant 0 and HR 10 low a byte nothing writes.** The GridBOSS has no redundant CPU or DSP image.
 - Writes to both registers are acknowledged and ignored.
 

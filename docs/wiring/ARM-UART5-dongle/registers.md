@@ -79,7 +79,7 @@ both ([layout](provenance.md#gridboss-files)). [`fields-gridboss.md`](fields-gri
 | HR 17-19 | service flag, factory test, device type 50 | [→](GB-HR017_019-test-mode-device-type.md) |
 | HR 224-322, HR 2003-2100 | smart-port thresholds and time windows, port enables, generator timing, busbar rating | [→](GB-HR224_322-smart-ports.md) |
 | HR 2000-2001, HR 2101-2107 | what a smart load is based on, busbar switch, load shedding by total power | [→](GB-HR2000_2107-smart-load-options.md) |
-| IR 500-599 | relay states, battery SOC and voltage, PV power, trip counters; ⚠️ IR 555 and up move by one between versions | [→](GB-IR500_599-diagnostics.md) |
+| IR 500-599 | relay states, battery SOC and voltage, PV power, trip counters; ⚠️ IR 555 and up are one higher on IAAB-13, and IAAB-11 has the data at IR 132-166 | [→](GB-IR500_599-diagnostics.md) |
 
 ## Confidence and the combined field table
 
