@@ -148,6 +148,26 @@
 | HR 118 | **medium:** limits 75.0-102.9 V fit the roughly 100 V battery |
 | HR 119 | **medium:** signed ±9999, and the manual names a CT power offset in W |
 
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 114 | ClearFunction | — | — | — | no | n/a (inherited) | 0 only (0) |
+| HR 115 | OVFDerateStartPoint | — | — | — | no | n/a (inherited) | 5001-6303 (6004) |
+| HR 116 | PtoUserStartdischg | — | — | — | no | n/a (inherited) | any word (0) |
+| HR 118 | VbatStartDerating | — | — | — | no | n/a (inherited) | 400-529 (0) |
+| HR 119 | wCT_PowerOffset | — | — | — | no | n/a (inherited) | 0-9999, 55537-65535 (0) |
+
+- **Left over from the inverters' settings block.** Leave it out of a config.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| all | **n/a (inherited):** no code acts on it ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
+
 ## Evidence
 
 ### Labels by source
@@ -212,3 +232,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - An earlier version described HR 114-118 on the 12000XP as default-off derate settings that power up at 0. There is no
   backing field to default.
 - An earlier version placed the 18kPV's HR 118 on the Debug page. It is on Charge › Lead-acid (p26/p33).
+- 2026-12: the GridBOSS section was added.

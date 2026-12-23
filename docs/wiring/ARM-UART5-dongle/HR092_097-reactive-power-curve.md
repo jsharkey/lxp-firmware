@@ -130,6 +130,27 @@
 | HR 94, HR 95 | **low:** the DSP compares them with the output power in % to switch the Q(V) modes on and off, for grid type 8 only (📖). That fits the Modbus PDF, but it was not run |
 | HR 96, HR 97 | **low:** the DSP turns each into a response filter, for Q(V) (HR 96) and over-frequency derating (HR 97), not into a plain delay (📖). The unit is open |
 
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 92 | LockInGridVForPFCurve | — | — | — | no | n/a (inherited) | 0-3000 (0) |
+| HR 93 | LockOutGridVForPFCurve | — | — | — | no | n/a (inherited) | 0-3000 (0) |
+| HR 94 | LockInPowerForQVCurve | — | — | — | no | n/a (inherited) | 0-100 (0) |
+| HR 95 | LockOutPowerForQVCurve | — | — | — | no | n/a (inherited) | 0-100 (0) |
+| HR 96 | DelayTimeForQVCurve | — | — | — | no | n/a (inherited) | any word (5) |
+| HR 97 | DelayTimeForOverFDerate | — | — | — | no | n/a (inherited) | 0-1000 (0) |
+
+- **Left over from the inverters' settings block.** Leave it out of a config.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| all | **n/a (inherited):** no code acts on it ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
+
 ## Evidence
 
 ### Labels by source
@@ -178,3 +199,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - **Corrected:** the 12000XP's 0 was described as a persisted grid-code setpoint, off by default and selected by an
   `OutputStandard` in HR 16, and as a settings-defaults gap (T03/T12) in our firmware. The trace shows constants with nothing
   to persist.
+- 2026-12: the GridBOSS section was added.

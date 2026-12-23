@@ -102,7 +102,7 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 16 | Language | enum | 1 | 0 | no | — | 0-1 (0) |
+| HR 16 | Language | — | — | — | no | n/a (inherited) | 0-1 (0) |
 
 - **Stored and saved, and nothing found that reads it.** The GridBOSS has no screen. Leave it out of a config.
 
@@ -110,7 +110,7 @@
 
 | field | basis |
 |---|---|
-| Language | **—:** the search for a reader was static, so it isn't called inherited yet |
+| Language | **n/a (inherited):** no code reads it, in either image ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)) |
 
 ## Evidence
 
@@ -142,3 +142,4 @@ _No automated test exercises this register yet — a focused test is welcome._
 ## History
 
 No corrections recorded.
+- 2026-12: on the GridBOSS, — became n/a (inherited).

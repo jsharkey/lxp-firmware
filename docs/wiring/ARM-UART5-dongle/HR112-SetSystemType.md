@@ -145,6 +145,22 @@ Writes accept 0, 1 and 3; anything else gets exception 3. The value is persisted
 |---|---|
 | HR 112 | **low:** Modbus PDF only for the values. The value reaches the DSP as the parallel-role bits, and the write limits fit an enum |
 
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 112 | SetSystemType | — | — | — | no | n/a (inherited) | 17 only (17) |
+
+- **Left over from the inverters' settings block.** Leave it out of a config.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| all | **n/a (inherited):** no code acts on it ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
+
 ## Evidence
 
 ### Labels by source
@@ -192,3 +208,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 - 12000XP: the write path was once described as loading a parallel-role constant into settings `+0xa9`. That word is HR 177
   GenRatePower ([docs/52](../../52-parallel-operation.md)).
+- 2026-12: the GridBOSS section was added.

@@ -103,6 +103,22 @@
 |---|---|
 | HR 105 | **medium:** percentage limits, and HR 125 may not exceed it |
 
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 105 | EOD | — | — | — | no | n/a (inherited) | 0-90 (10) |
+
+- **Left over from the inverters' settings block.** Leave it out of a config.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| all | **n/a (inherited):** no code acts on it ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
+
 ## Evidence
 
 ### Labels by source
@@ -151,3 +167,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 ## History
 
 - `On Grid EOD Volt` (default 42.0 V) was listed as HR 105's LCD field. That row is HR 169.
+- 2026-12: the GridBOSS section was added.

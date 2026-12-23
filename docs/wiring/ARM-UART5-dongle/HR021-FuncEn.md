@@ -260,22 +260,22 @@ manual wins.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 21 bit 0 | FuncEn.EPSEn | bool | — | — | no | — | 0-1 (1) |
-| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | — | 0-1 (0) |
-| HR 21 bit 2 | FuncEn.DRMSEn | bool | — | — | no | — | 0-1 (1) |
-| HR 21 bit 3 | FuncEn.LVRTEn | bool | — | — | no | — | 0-1 (0) |
-| HR 21 bit 4 | FuncEn.AntiIslandEn | bool | — | — | no | — | 0-1 (1) |
-| HR 21 bit 5 | FuncEn.NeutralDetectEn | bool | — | — | no | — | 0-1 (0) |
-| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | — | 0-1 (1) |
-| HR 21 bit 7 | FuncEn.ACChargeEn | bool | — | — | no | — | 0-1 (0) |
-| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | bool | — | — | no | — | 0-1 (0) |
-| HR 21 bit 9 | FuncEn.SetToStandby | enum | — | — | no | — | 0-1 (1) |
-| HR 21 bit 10 | FuncEn.ForcedDischgEn | bool | — | — | no | — | 0-1 (0) |
-| HR 21 bit 11 | FuncEn.ForcedChgEn | bool | — | — | no | — | 0-1 (0) |
-| HR 21 bit 12 | FuncEn.ISOEn | bool | — | — | no | — | 0-1 (1) |
-| HR 21 bit 13 | FuncEn.GFCIEn | bool | — | — | no | — | 0-1 (1) |
-| HR 21 bit 14 | FuncEn.DCIEn | bool | — | — | no | — | 0-1 (1) |
-| HR 21 bit 15 | FuncEn.FeedInGridEn | bool | — | — | no | — | 0-1 (1) |
+| HR 21 bit 0 | FuncEn.EPSEn | — | — | — | no | n/a (inherited) | 0-1 (1) |
+| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 21 bit 2 | FuncEn.DRMSEn | — | — | — | no | n/a (inherited) | 0-1 (1) |
+| HR 21 bit 3 | FuncEn.LVRTEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 21 bit 4 | FuncEn.AntiIslandEn | — | — | — | no | n/a (inherited) | 0-1 (1) |
+| HR 21 bit 5 | FuncEn.NeutralDetectEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | — | — | — | no | n/a (inherited) | 0-1 (1) |
+| HR 21 bit 7 | FuncEn.ACChargeEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 21 bit 9 | FuncEn.SetToStandby | — | — | — | no | n/a (inherited) | 0-1 (1) |
+| HR 21 bit 10 | FuncEn.ForcedDischgEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 21 bit 11 | FuncEn.ForcedChgEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 21 bit 12 | FuncEn.ISOEn | — | — | — | no | n/a (inherited) | 0-1 (1) |
+| HR 21 bit 13 | FuncEn.GFCIEn | — | — | — | no | n/a (inherited) | 0-1 (1) |
+| HR 21 bit 14 | FuncEn.DCIEn | — | — | — | no | n/a (inherited) | 0-1 (1) |
+| HR 21 bit 15 | FuncEn.FeedInGridEn | — | — | — | no | n/a (inherited) | 0-1 (1) |
 
 - ⚠️ **No bit was found to control anything on a GridBOSS, standby included.** The word is stored at `0x2000A3F8` and saved.
   - **Bit 9** (standby on an inverter) is copied to a flag that nothing reads, and every boot sets it back to 1.
@@ -287,7 +287,7 @@ manual wins.
 
 | field | basis |
 |---|---|
-| all bits | **—:** a static scan found only the defaults, start-up and write code touching the word. That is short of the proof `n/a (inherited)` needs. The side-effects of bits 0 and 15 were run in emulation |
+| all bits | **n/a (inherited):** only the defaults, start-up, firmware-update and write code touches the word, in both images ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). The side-effects of bits 0 and 15 were run in emulation; HR 103, which bit 15 clears, is unused too |
 
 ## Evidence
 
@@ -463,3 +463,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - An earlier version said that several Application-tab toggles live in FuncEn. That isn't true for HR 21.
 - An earlier version put the 18kPV's `Offgrid output` and `Seamless switch` on a "Basic" page and `Forced discharge` on "Advanced".
 - The per-bit mapping into the DSP config block was listed as open. The bit table under Evidence answers it.
+- 2026-12: the GridBOSS bits went from — to n/a (inherited).

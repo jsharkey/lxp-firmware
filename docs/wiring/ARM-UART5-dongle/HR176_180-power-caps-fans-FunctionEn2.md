@@ -479,6 +479,50 @@ The manual is silent on HR 179 bits 0, 1, 4-7, 9 and 10.
 | HR 179 b15 | **medium:** black-box (`tools/xr60_trace.py settings`): it keeps the smart load on whatever the SOC, unless the generator is the source. The manual names it (Smart Load Grid Always On) |
 | HR 180 | **low:** accepts writes but always reads 0 |
 
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 176 | MaxGridInputPower | — | — | — | no | n/a (inherited) | any word (0) |
+| HR 177 | GenRatePower | kW | 0.1 | 1 | no | high | 0-255 |
+| HR 178 lo bit 0 | Fan1Slope | — | — | — | no | n/a (not served) | — |
+| HR 178 lo bits 1-7 | Fan1MaxSpeed | — | — | — | no | n/a (not served) | — |
+| HR 178 hi bit 0 | Fan2Slope | — | — | — | no | n/a (not served) | — |
+| HR 178 hi bits 1-7 | Fan2MaxSpeed | — | — | — | no | n/a (not served) | — |
+| HR 179 b0 | ACCTDirection | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 179 b1 | PVCTDirection | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 179 b2 | AFCIAlarmClr | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 179 b3 | BatWakeupEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 179 b4 | VoltWattEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 179 b5 | TriptimeUnit | enum | — | — | no | medium | 0-1 (0) |
+| HR 179 b6 | ActPowerCMDEn | — | — | — | no | n/a (inherited) | 0-1 (1) |
+| HR 179 b7 | GridPeakShavingEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 179 b8 | GenBoostEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 179 b9 | ACChgOperatingMode | enum | — | — | no | high | 0-1 (0) |
+| HR 179 b10 | DischgOperatingMode | enum | — | — | no | high | 0-1 (0) |
+| HR 179 b11 | ACCoupleEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 179 b12 | PVArcEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 179 b13 | SmartLoadEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 179 b14 | RSDDisable | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 179 b15 | GridAlwaysOn | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 180 | AFCIArcThreshold | — | — | — | no | n/a (inherited) | any word (0) |
+
+- **HR 177** is the generator's rated power. `0x0802FE2C` sends it, with HR 198, to the inverters over CAN. Only the low byte exists here, so 25.5 kW is the most it can hold.
+- **HR 179 bit 9** picks what starts and stops the generator and the AC-couple ports: 0 SOC, 1 battery voltage. **Bit 10** does the same for the smart loads. **Bit 5** makes every grid trip time ten times longer.
+- **The other HR 179 bits do nothing.** Bit 2 is cleared at every start.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| HR 177 | **high:** traced to the CAN frame; GridBOSS manual v2.0.8 §10.1 (its Monitor Center chapter) has `Gen Rated Power(kW)` 0-25.5, and the 0.1 kW scale is what makes the byte fit that range |
+| HR 179 b9, b10 | **high:** both controllers were run in emulation with each value, and §10.1 has the choice of control by voltage or SOC |
+| HR 179 b5 | **medium:** the ×10 is in both protection routines, and the Modbus PDF names the bit |
+| the other served fields | **n/a (inherited):** no code acts on it ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
+| the rest | **n/a (not served):** the settings serializer never fills this number in |
+
 ## Evidence
 
 ### Labels by source
@@ -730,3 +774,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   medium, from the manual's setting 17) and HR 180 on the 18kPV (was medium) became n/a.
 - 2026-12, **corrected:** HR 179 b0 *is* shown on the 12000XP HMI. An earlier version said no 07 screen shows it.
 - Earlier versions called the 18kPV's LCD page p19 "Basic"; the manual shows it as the Advanced tab.
+- 2026-12: the GridBOSS section was added.

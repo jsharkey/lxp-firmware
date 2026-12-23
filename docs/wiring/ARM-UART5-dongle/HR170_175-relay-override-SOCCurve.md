@@ -135,6 +135,28 @@
 | HR 170 | **low:** the Modbus PDF does not name it; its use is not traced |
 | HR 171 to HR 175 | **n/a (not served):** the register answers a constant and reads no RAM |
 
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 170 | (unnamed) | bits | — | — | no | low | any word (0) |
+| HR 171 | SOCCurve_BatVolt1 | — | — | — | no | n/a (not served) | — |
+| HR 172 | SOCCurve_BatVolt2 | — | — | — | no | n/a (not served) | — |
+| HR 173 | SOCCurve_SOC1 | — | — | — | no | n/a (not served) | — |
+| HR 174 | SOCCurve_SOC2 | — | — | — | no | n/a (not served) | — |
+| HR 175 | SOCCurve_InnerResistance | — | — | — | no | n/a (not served) | — |
+
+- **Factory test only.** While [HR 18](GB-HR017_019-test-mode-device-type.md) is not 0, bit 0 selects the grid and bit 1 the generator as the source, and other bits override relays. Otherwise the word is ignored. Don't publish it.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| HR 170 | **low:** the source choice was run in emulation, the relay bits are read from the code, and no document describes it |
+| the rest | **n/a (not served):** the settings serializer never fills this number in |
+
 ## Evidence
 
 ### Labels by source
@@ -172,3 +194,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 ## History
 
 No corrections recorded.
+- 2026-12: the GridBOSS section was added.

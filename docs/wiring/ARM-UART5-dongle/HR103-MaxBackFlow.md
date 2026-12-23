@@ -96,6 +96,22 @@
 |---|---|
 | HR 103 | **medium:** the manual names a maximum export power in kW. Black-box (`tools/xr60_trace.py scales`): 0.1 kW, sent to the DSP as a percentage that reaches 100 at 180 on an 18.0 kW unit |
 
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 103 | MaxBackFlow | — | — | — | no | n/a (inherited) | 0-255 (120) |
+
+- **Nothing uses it.** A write to HR 21 with bit 15 clear sets it to 0, as on the inverters.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| all | **n/a (inherited):** no code acts on it ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
+
 ## Evidence
 
 ### Labels by source
@@ -149,3 +165,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   manual source ([rule](provenance.md#luxpower-twin-manuals-owner-decision-2026-12)).
 - 18kPV raised from conflict to very high: the % vs kW difference with the Modbus PDF stopped counting once the
   rendering proved the unit.
+- 2026-12: the GridBOSS section was added.

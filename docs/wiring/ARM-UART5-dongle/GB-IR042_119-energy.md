@@ -115,7 +115,7 @@ devices but count different things, so a wrong device type gives believable numb
 
 | field | basis |
 |---|---|
-| all | **medium** on firmware trace and black-box runs that agree on both images. The manual doesn't describe energy counters, there is no screen to trace, and no vendor Modbus document |
+| all | **medium** on firmware trace and black-box runs that agree on both images. The GridBOSS manual doesn't describe energy counters, there is no screen to trace, and no vendor Modbus document. The [Monitor Center Overview](provenance.md#monitor-center-documents-owner-decision-2026-12) has grid import, export and backup energy (p.13), but it doesn't say whether the site takes them from the GridBOSS or from the inverters, so nothing is raised |
 | which port | proven: each counter adds up the power behind the matching IR 26-41 register, whose port is [identified there](GB-IR026_041-powers.md#why-these-ratings) |
 | 0.1 kWh | proven: one count is 7 200 000 steps of 0.1 W, taken twice a second, which is 360 kJ. The half second is confirmed by the clock, which the same task moves on by one second every two passes |
 | import and export | as sure as the grid power's sign, which is inferred |

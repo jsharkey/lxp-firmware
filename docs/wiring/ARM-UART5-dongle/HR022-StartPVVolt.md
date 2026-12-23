@@ -92,6 +92,22 @@ The 18kPV manual's "unit startup voltage 100 VDC" (p.18) is the voltage at which
 |---|---|
 | HR 22 | **medium:** its write limits, 100.0-370.0 V, suit a PV start voltage (the manual gives 150 V as this unit's start voltage) |
 
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 22 | StartPVVolt | — | — | — | no | n/a (inherited) | 1400-4500 (1400) |
+
+- **Nothing uses it.** The GridBOSS has no solar input. Leave it out of a config.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| all | **n/a (inherited):** no code acts on it ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
+
 ## Evidence
 
 ### Labels by source
@@ -136,3 +152,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 - **Corrected:** HR 22 was described as persisted and pushed to the DSP on the 12000XP. That is the Modbus PDF's intent; the
   `ceaa-07xx` trace found no RAM behind the register.
+- 2026-12: the GridBOSS section was added.

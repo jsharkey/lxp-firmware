@@ -136,6 +136,27 @@
 |---|---|
 | HR 126 to HR 131 | **low:** Modbus PDF only; the register is served and its use is not traced |
 
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 126 | OptimalChg_DisChg.Time0-Time7 | — | — | — | no | n/a (inherited) | any word (0) |
+| HR 127 | OptimalChg_DisChg.Time8-Time15 | — | — | — | no | n/a (inherited) | any word (0) |
+| HR 128 | OptimalChg_DisChg.Time16-Time23 | — | — | — | no | n/a (inherited) | any word (0) |
+| HR 129 | OptimalChg_DisChg.Time24-Time31 | — | — | — | no | n/a (inherited) | any word (0) |
+| HR 130 | OptimalChg_DisChg.Time32-Time39 | — | — | — | no | n/a (inherited) | any word (0) |
+| HR 131 | OptimalChg_DisChg.Time40-Time47 | — | — | — | no | n/a (inherited) | any word (0) |
+
+- **Left over from the inverters' settings block.** Leave it out of a config.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| all | **n/a (inherited):** no code acts on it ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
+
 ## Evidence
 
 ### Labels by source
@@ -210,3 +231,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 - 2026-12: this file used to call the table dormant on the 12000XP outright. A static read of `sub_08034590` found a consumer, so
   the question is open again.
+- 2026-12: the GridBOSS section was added.

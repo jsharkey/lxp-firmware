@@ -61,14 +61,14 @@ easiest to mix up: on an inverter they are export and import, here they are the 
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| IR 26 | Pgrid_L1 | W | 1 | 0 | no | medium | read-only |
-| IR 27 | Pgrid_L2 | W | 1 | 0 | no | medium | read-only |
-| IR 28 | Pload_L1 | W | 1 | 0 | no | medium | read-only |
-| IR 29 | Pload_L2 | W | 1 | 0 | no | medium | read-only |
-| IR 30 | Pgen_L1 | W | 1 | 0 | no | medium | read-only |
-| IR 31 | Pgen_L2 | W | 1 | 0 | no | medium | read-only |
-| IR 32 | Pups_L1 | W | 1 | 0 | no | medium | read-only |
-| IR 33 | Pups_L2 | W | 1 | 0 | no | medium | read-only |
+| IR 26 | Pgrid_L1 | W | 1 | 0 | no | high | read-only |
+| IR 27 | Pgrid_L2 | W | 1 | 0 | no | high | read-only |
+| IR 28 | Pload_L1 | W | 1 | 0 | no | high | read-only |
+| IR 29 | Pload_L2 | W | 1 | 0 | no | high | read-only |
+| IR 30 | Pgen_L1 | W | 1 | 0 | no | high | read-only |
+| IR 31 | Pgen_L2 | W | 1 | 0 | no | high | read-only |
+| IR 32 | Pups_L1 | W | 1 | 0 | no | high | read-only |
+| IR 33 | Pups_L2 | W | 1 | 0 | no | high | read-only |
 | IR 34 | Pport1_L1 | W | 1 | 0 | no | medium | read-only |
 | IR 35 | Pport1_L2 | W | 1 | 0 | no | medium | read-only |
 | IR 36 | Pport2_L1 | W | 1 | 0 | no | medium | read-only |
@@ -80,13 +80,14 @@ easiest to mix up: on an inverter they are export and import, here they are the 
 
 - **Served from:** signed 32-bit words in 0.1 W, divided by 10. L1 is `0x2000B4D8`-`0x2000B4F4` and L2 `0x2000B4F8`-`0x2000B514`, each in the order grid, load,
   generator, UPS, ports 1-4. IAAB-13: `0x20007EA8` and `0x20007EC8`.
-- **Calibrated** by 16 factors at `0x2000A57A`-`0x2000A598`, / 1024, like the voltages and currents.
+- **Calibrated** by 16 factors at `0x2000A57A`-`0x2000A598`, / 1024, like the voltages and currents. They are [HR 4122-4137](GB-HR4097_4509-calibration-service.md), in the order of IR 26-41 by port but L1, L2 within each.
 
 ### Why these ratings
 
 | field | basis |
 |---|---|
-| all | **medium** is the ceiling: there is no screen to trace and no vendor Modbus document |
+| IR 26-33 | **high:** the Monitor Center page in manual v2.0.8 p.60 shows the watts of the grid, the generator, the backup load by leg and the non-backup load ([Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12)). For all but the backup load the page shows both legs together |
+| IR 34-41 | **medium:** the page has smart-port information by port, but its figure shows only unused ports, so no power reading is documented |
 | which port | proven: each power is the product of a current identified by its over-current fault ([GB-IR001_025](GB-IR001_025-voltages-currents.md#which-current-is-which)) and its own voltage |
 | 1 W | firmware trace: 0.1 V × 0.1 A × 0.1 is 0.1 W, and the serializer divides by 10 |
 | grid sign | inferred, strongly: the non-backup port sits on the grid side of the relay, so with the relay open the grid can only supply, and there the firmware keeps positive values only. The community map says the same |
@@ -104,6 +105,10 @@ easiest to mix up: on an inverter they are export and import, here they are the 
 | IR 30-31, IR 34-41 | same page | `Generator`, `Smart Ports` | generator information; smart-port information by port, 1-4 left to right |
 | IR 28-29 | manual (PDF p.27) | `NON-BACKUP LOADS PORT` | passes grid power straight through, with no relay |
 | IR 26-41 | community map (`pylxpweb` 0.9.40) | `gridL1ActivePower`, `loadL1ActivePower` … | same order, W, signed; grid positive is import |
+
+### Monitor Center
+
+- **Manual v2.0.8 §10 (p.60)**: `Grid` W, `Generator` W, `Backup Load` as `EPS L1N` and `EPS L2N` W, `Non-backup Load` W. IR 26-33 went from medium to high.
 
 ### How each power is made
 
@@ -156,3 +161,4 @@ One relay output at a time showed which pin gates what. All are on GPIOE: grid 1
 ## History
 
 - [docs/62](../../62-gridboss-iaab.md) first gave these the community map's names, untraced.
+- 2026-12: IR 26-33 went from medium to high; medium was first called the ceiling.

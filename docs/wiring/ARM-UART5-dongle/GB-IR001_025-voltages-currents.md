@@ -51,9 +51,9 @@ device type gives believable numbers. Check it first.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| IR 1 | Vgrid | V | 0.1 | 1 | no | medium | read-only |
-| IR 2 | Vups | V | 0.1 | 1 | no | medium | read-only |
-| IR 3 | Vgen | V | 0.1 | 1 | no | medium | read-only |
+| IR 1 | Vgrid | V | 0.1 | 1 | no | high | read-only |
+| IR 2 | Vups | V | 0.1 | 1 | no | high | read-only |
+| IR 3 | Vgen | V | 0.1 | 1 | no | high | read-only |
 | IR 4 | Vgrid_L1 | V | 0.1 | 1 | no | medium | read-only |
 | IR 5 | Vgrid_L2 | V | 0.1 | 1 | no | medium | read-only |
 | IR 6 | Vups_L1 | V | 0.1 | 1 | no | medium | read-only |
@@ -80,14 +80,15 @@ device type gives believable numbers. Check it first.
 - **Served from:** 25 unsigned words at `0x2000B6BA`-`0x2000B6EA`, raw. The order in RAM matches the registers except that IR 2 is
   `0x2000B6BE` and IR 3 is `0x2000B6BC`. IAAB-13: `0x20008082`-`0x200080B2`, with the same swap.
 - **Each value** is an RMS, `sqrt(sum of squares / samples)`, times a calibration factor / 1024. The factors are words at
-  `0x2000A548`-`0x2000A578`, and the calibration write accepts them from about 0.9 to 1.2.
+  `0x2000A548`-`0x2000A578`, 0.90 to 1.20, one per register: [HR 4097-4121](GB-HR4097_4509-calibration-service.md) for IR 1-25.
 - **Measured by this CPU.** The GridBOSS has no separate DSP. The ARM's own ADC samples feed every value here.
 
 ### Why these ratings
 
 | field | basis |
 |---|---|
-| all | **medium** is the ceiling: there is no screen to trace and no vendor Modbus document |
+| IR 1, IR 2, IR 3 | **high:** the Monitor Center page in manual v2.0.8 p.60 shows the grid, generator and backup-load voltage ([Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12)) |
+| IR 4-25 | **medium:** firmware trace, and the manual's over-current limits for the currents. No Monitor Center document shows a leg voltage or a port current |
 | which port (currents) | proven against the manual: the over-current check reads the eight pairs and raises its fault bits in the order of the manual's E004-E011 (below) |
 | which source (voltages) | proven by the power products: each voltage is multiplied by a current already identified |
 | 0.1 A | proven: the over-current limits come out at the manual's figures (one exception, below) |
@@ -105,6 +106,11 @@ device type gives believable numbers. Check it first.
 | IR 10-25 | manual §10.2 (PDF pp.62-63) | `E004` … `E011` | an over-current fault for each of the eight ports, with its limit |
 | IR 1-9 | community map (`pylxpweb` 0.9.40) | `gridRmsVolt`, `upsRmsVolt`, `genRmsVolt`, `gridL1RmsVolt` … `genL2RmsVolt` | same order, 0.1 V |
 | IR 10-25 | community map | `gridL1RmsCurr`, `loadL1RmsCurr`, `genL1RmsCurr`, `upsL1RmsCurr` …, then the smart ports | same order, 0.1 A |
+
+### Monitor Center
+
+- **Manual v2.0.8 §10 (p.60)** describes the main page and pictures it: `Grid` with W, Vac and Hz; `Generator` with W, Vac and Hz; `Backup Load` with W for each leg, V and Hz. IR 1, 2 and 3 went from medium to high.
+- The figure's voltages (about 240 V) are L1-L2.
 
 ### From ADC to register
 
@@ -149,3 +155,4 @@ This also settles the smart-port numbering for the measurements: the firmware's 
 ## History
 
 - [docs/62](../../62-gridboss-iaab.md) first gave these the community map's names, untraced.
+- 2026-12: IR 1-3 went from medium to high; medium was first called the ceiling.

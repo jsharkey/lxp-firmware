@@ -156,6 +156,25 @@
 |---|---|
 | HR 106 to HR 109 | **medium:** the firmware compares it with a temperature, with a 5.0 °C margin |
 
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 106 | TemprLowerLimitDischg | — | — | — | no | n/a (inherited) | 0-100, 32768-65535 (0) |
+| HR 107 | TemprUpperLimitDischg | — | — | — | no | n/a (inherited) | 300-32767 (0) |
+| HR 108 | TemprLowerLimitChg | — | — | — | no | n/a (inherited) | 0-100, 32768-65535 (0) |
+| HR 109 | TemprUpperLimitChg | — | — | — | no | n/a (inherited) | 300-32767 (0) |
+
+- **Left over from the inverters' settings block.** Leave it out of a config.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| all | **n/a (inherited):** no code acts on it ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
+
 ## Evidence
 
 ### Labels by source
@@ -217,3 +236,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - HR 109's settings offset is `+0xa5` (T03 probe); docs/23 had `+0xa4`.
 - HR 108 was first listed as a visible defaults gap in ours like HR 106. The factory boots it at 0, as ours does.
 - The intro first said the inverter inhibits charge or discharge outside the window. No trace shows that on any model.
+- 2026-12: the GridBOSS section was added.

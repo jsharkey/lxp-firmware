@@ -50,10 +50,10 @@ On an inverter these numbers are something else, or aren't served ([IR521_598](I
 | IR 576 | GridFrequency_copy | Nominal frequency setting | Same bit as HR 318: 0 for 50 Hz, 1 for 60 Hz. | firmware trace |
 | IR 577 | InverterStatusWord | Status word from the inverter | Bits received from the inverter over CAN that steer the relays. 2 when nothing is received. | firmware trace |
 | IR 578 bits 0-1 | ACSource_bits | Selected AC source | 1 grid, 2 generator. | firmware trace |
-| IR 578 bit 10 | GridRelayOn | Grid relay closed | 1 while the feedback of the grid relay reads closed. | firmware trace |
-| IR 578 bit 11 | GenRelayOn | Generator relay closed | 1 while the feedback of the generator relay reads closed. | firmware trace |
+| IR 578 bit 10 | GridRelayOn | Grid relay closed | 1 while the firmware holds the grid relay closed. Not a contact reading. | firmware trace |
+| IR 578 bit 11 | GenRelayOn | Generator relay closed | 1 while the firmware holds the generator relay closed. Not a contact reading. | firmware trace |
 | IR 578 other bits | SystemBits | Other system state bits | See the table below. | firmware trace |
-| IR 579 bits 0-3 | PortRelayOn | Smart port relays closed | One bit per port, 1-4: 1 while the feedback of that port's relay reads closed. | firmware trace |
+| IR 579 bits 0-3 | PortRelayOn | Smart port relays closed | One bit per port, 1-4: 1 while the firmware holds that port's relay closed. Not a contact reading. | firmware trace |
 | IR 579 bits 4-15 | SourceBits | Source state bits | See the table below. | firmware trace |
 | IR 580 | BatterySOC | Battery state of charge | Battery SOC received from the inverter, %. | firmware trace |
 | IR 581 | BatteryVoltage | Battery voltage | Battery voltage received from the inverter, 0.1 V per count, signed. | firmware trace |
@@ -103,12 +103,12 @@ HR 9's high byte is the version. We have only these three images:
 
   | what | IAAB-16 | IAAB-13 |
   |---|---|---|
-  | smart port 1-4 relay closed | IR 579 bits 0-3 | IR 580 bits 0-3 |
-  | grid / generator relay closed | IR 578 bits 10 / 11 | IR 579 bits 10 / 11 |
+  | smart port 1-4 relay commanded closed | IR 579 bits 0-3 | IR 580 bits 0-3 |
+  | grid / generator relay commanded closed | IR 578 bits 10 / 11 | IR 579 bits 10 / 11 |
   | battery SOC, voltage, PV power | IR 580, 581, 582 | IR 581, 582, 583 |
   | no grid / no generator | IR 568 / 569 | IR 569 / 570 |
 
-- **The relay bits are real feedback,** an input pin per relay, not the command. HR 229 says what is enabled, IR 579 says what is closed.
+- ⚠️ **The relay bits are what the firmware commands, not feedback.** They read back the output pins that drive the relays, so a relay that is stuck or fails to close doesn't show. HR 229 says what is enabled, IR 579 says what is being held closed. To check that a port really carries power, use its current (IR 10-25).
 - **Battery and PV values come from the inverter** over CAN, so they are 0 until it sends them and go stale when the link drops. Warning W000 (IR 124 bit 0) shows a lost link.
 - **The counters start at 0 at every restart.** We found no code that saves them.
 - **IR 578, other bits:**
@@ -194,9 +194,9 @@ HR 9's high byte is the version. We have only these three images:
 | IR 578 other bits | SystemBits | bits | 1 | 0 | no | low | read-only |
 | IR 579 bits 0-3 | PortRelayOn | bits | 1 | 0 | no | medium | read-only |
 | IR 579 bits 4-15 | SourceBits | bits | 1 | 0 | no | low | read-only |
-| IR 580 | BatterySOC | % | 1 | 0 | no | medium | read-only |
-| IR 581 | BatteryVoltage | V | 0.1 | 1 | no | medium | read-only |
-| IR 582 | PVPower | W | 1 | 0 | no | medium | read-only |
+| IR 580 | BatterySOC | % | 1 | 0 | no | high | read-only |
+| IR 581 | BatteryVoltage | V | 0.1 | 1 | no | high | read-only |
+| IR 582 | PVPower | W | 1 | 0 | no | high | read-only |
 | IR 583 | ACCoupleRequest | bits | 1 | 0 | no | low | read-only |
 | IR 584 | PortRelayOn_copy | bits | 1 | 0 | no | medium | read-only |
 | IR 585 | CommWaitBits | bits | 1 | 0 | no | low | read-only |
@@ -218,8 +218,8 @@ HR 9's high byte is the version. We have only these three images:
 
 | field | basis |
 |---|---|
-| relay states | **medium:** each feedback input was set in emulation, on both images, and raised exactly its own bit. The input that belongs to each port is known from the relay command and the port's own mode, energy and trip code |
-| BatterySOC, BatteryVoltage, PVPower | **medium:** the smart-port controllers compare them with settings whose units the manual gives (%, V, W); the manual (PDF p.52) says the Monitor Center shows all three, taken from the inverter |
+| relay states | **medium:** each output pin was set in emulation, on both images, and raised exactly its own bit. The pin that belongs to each port is known from the relay command and the port's own mode, energy and trip code |
+| BatterySOC, BatteryVoltage, PVPower | **high:** the smart-port controllers compare them with settings whose units the manual gives (%, V, W); the manual (v2.0.8 p.60; v1.1.6 PDF p.52) says the Monitor Center shows all three, taken from the inverter ([Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12)) |
 | GridLost, GenLost | **medium:** they decided the source in the selector runs ([GB-IR120_130](GB-IR120_130-status-frequency.md#source-selection)) and match the manual's W016 |
 | ACSource copies | **medium:** as IR 126 |
 | the rest | **low:** read from the code; no document describes them |
@@ -248,17 +248,23 @@ HR 9's high byte is the version. We have only these three images:
 | IR 597, 598 | `0x2000B7A1`, `0x2000B7A0` | `0x0802FF08`, `0x0800DC5C` |
 | IR 599 | `0x2000B308` | `0x080396C4` |
 
-### Relay feedback
+### Relay outputs
 
-All six are bits of the input port at `0x4001180C`. Setting one at a time gave the same result on both images:
+All six are bits of `0x4001180C`, GPIOE's **output** register: the port's base is `0x40011800`, inputs are read at `+0x08`, and the relays are switched through the set and
+reset registers at `+0x10` and `+0x14`. The close code writes pin 11 to `0x40011810` and tests the same pin at `0x4001180C` (`0x08028518`). Setting one at a time gave the same
+result on both images:
 
-| relay | input | word before the OR |
+| relay | pin mask | word before the OR |
 |---|---|---|
 | grid | `0x0800` | IR 578 bit 10 |
 | generator | `0x2000` | IR 578 bit 11 |
 | smart port 1, 2, 3, 4 | `0x0100`, `0x0080`, `0x8000`, `0x4000` | IR 579 bits 0, 1, 2, 3 |
 
 The run stops at the packed words. That the serializer sends their OR is read from the code (`0x080280B8` on), and the serializer itself passes the word through unchanged.
+
+### Monitor Center
+
+- **Manual v2.0.8 §10 (p.60)** shows the battery's SOC, voltage and watts and the total solar power. IR 580, 581 and 582 went from medium to high.
 
 ### The one-register shift
 
@@ -305,3 +311,5 @@ Cleared as data arrives: 0 per-inverter SOC, 1 per-inverter voltage, 2 link sett
 
 - [docs/62](../../62-gridboss-iaab.md) first listed IR 594, 596 and 600 as IAAB-13 only and IR 555, 595 and 597 as IAAB-16 only. That was the shift seen from outside.
 - An earlier version of this file put the shift down to a removed register, and listed IAAB-13's IR 600 as if it could be read. Both were wrong.
+- 2026-12, **corrected:** the relay bits were called real feedback from input pins. They read the output register, so they show the command.
+- 2026-12: IR 580-582 went from medium to high.

@@ -12,7 +12,10 @@ documented under [`wiring/ARM-UART5-dongle/`](wiring/ARM-UART5-dongle/registers.
 - ✅ **Input registers 0-131 are a different map.** The numbers are the same, the quantities aren't.
 - ✅ **HR 224-322 are smart-port settings**, and collide with what the inverters serve there. HR 2002-2100 serve the same
   settings at numbers that don't collide with any register we have documented.
-- ✅ IR 0-131 and 500-599, HR 0-21 and HR 2000-2107 are traced to their sources. ⬜ Nothing here was checked on a real unit.
+- ✅ **Every register the image serves is now documented.** Of the inverters' settings block, the GridBOSS acts on HR 24, 29-53, 177, 194-198, 203, 205 and four single bits; the rest is
+  [left over](#which-shared-settings-does-the-gridboss-use).
+- ✅ **The settings and readings that the manual's Monitor Center chapter shows rate high** ([rule](wiring/ARM-UART5-dongle/provenance.md#monitor-center-documents-owner-decision-2026-12)). ⬜ Nothing here
+  was checked on a real unit.
 
 Everything below is static analysis or emulation. The images are private (`lxp-factory/gridboss/`); no address transfers
 to another model.
@@ -51,8 +54,8 @@ each value is one register higher on IAAB-13, because it writes one more zero re
 4. Func-06 writes of 27 values per register went through both images' write handlers.
 5. Input scaling was read by seeding the source RAM with 1000, -1000 and 123456.
 
-The scripts were throwaway and aren't in `tools/`. Extending `reg_ram_trace.py` and `write6k.py` to this image is the
-first step of any follow-up.
+Most scripts were throwaway. [`tools/gridboss_regs.py`](../tools/gridboss_regs.py) keeps the register → RAM map and the list of
+every reader, for both images.
 
 ## 3. Framing and read limits
 
@@ -77,8 +80,8 @@ the 18kPV, an SN-less high-byte-first form is also parsed.
 | 0-223 | **Same block.** Every register served by both has the same struct offset, or for the 13 outside the struct (7, 8, 10, 12-14, 17, 18, 98, 104, 111, 114, 170) the same access shape. The exceptions are HR 19, 20 and 177 |
 | 224-322 | **Different.** Smart-port settings (below) |
 | 2000-2107 | 99 of the 108 serve the same RAM as a lower register (below), and HR 2101-2107 are new settings. `FAAB-1Bxx` has no such block; newer FAAB images weren't checked |
-| 4097-4137 | 41 words from struct offset `0x160` up. Not decoded |
-| 4500 | one byte, `0x2000B77A`. Not decoded |
+| 4097-4137 | 41 calibration gains, from struct offset `0x160` up ([GB-HR4097_4509](wiring/ARM-UART5-dongle/GB-HR4097_4509-calibration-service.md)) |
+| 4500-4509 | manual control of the relays and outputs, same file. HR 4501-4509 read output pins, which our first scan of RAM reads missed |
 
 **The three exceptions below 224:**
 
@@ -102,15 +105,33 @@ here.
 
 ### Which shared settings does the GridBOSS use?
 
-🚧 **A lead, not a result.** A static scan for loads from a literal struct address, outside the serializer and the write
-handler, found a reader for 52 of the 173 in-struct registers in HR 0-223:
+**Used:**
 
-> 0, 1, 15, 19-21, 24, 29-53, 66, 74, 82, 103, 110, 112, 113, 120, 123, 158, 160, 177, 179, 194-198, 204, 205
+| HR | what the GridBOSS does with it |
+|---|---|
+| 24 | waits this long before it reconnects to the grid |
+| 29-53 | its own grid voltage and frequency protection |
+| 110 bit 2 | micro-grid: widens the frequency limits |
+| 170 | relay override, in the factory test only |
+| 177, 198 | passed to the inverters over CAN |
+| 179 bits 5, 9, 10 | trip-time unit; SOC or voltage control for the generator and AC couple, and for smart loads |
+| 194-197 | generator start and stop |
+| 203, 205 | reload the grid limits from a table |
 
-It misses pointer and block-copy accesses, so "no reader found" doesn't prove a register unused. The same scan on the
-18kPV finds readers for the charge/discharge schedule windows (HR 68-73, 76-81, 84-89), and here it finds none. That
-suggests much of the block is inherited and inert. For HR 224-322 it finds a reader for every in-struct register but
-HR 319.
+HR 0, 1, 12-15, 17-20, 111 and 123 are used too. **Everything else from HR 16 to HR 223 is `n/a (inherited)`**, on this evidence (the
+[never-used bar](wiring/ARM-UART5-dongle/provenance.md#never-used-fields-owner-decision-2026-12)):
+
+1. **Direct readers.** `gridboss_regs.py users` lists every load from the register's RAM, in both images. What is left after the serializer, the write handler, the defaults and the start-up checks is the table above.
+   For HR 110, 120 and 179 each reader's bit mask was read as well.
+2. **Pointer readers.** `gridboss_regs.py ptrs` lists the 17 call sites on IAAB-16 (24 on IAAB-13) where an argument register holds an address in the block. On IAAB-16 they are the serial-number copies, the config save and
+   checksum, the Modbus write, and calls where the address is only left over in the register. None copies settings to another module.
+3. **No DSP, and CAN checked instead.** The GridBOSS has no DSP to send settings to. Nine functions between `0x0802F400` and `0x08030200` send CAN frames. The only settings they read are HR 20, 177 and 198.
+4. **Side-effects of a write.** About 660 values were written to each register in emulation, with every changed byte of RAM recorded. This is what found HR 110 bit 2, HR 203 and HR 205, whose readers are in the write
+   handler and look like housekeeping. The same runs give the ranges and defaults in the `## GridBOSS` tables.
+5. **No screen.**
+
+- **Defaults** are those of a 240 V, 60 Hz US unit: the grid-standard loader (`0x0801AA60`) and the defaults writer (`0x0801A350`), run in emulation.
+- **What could still be wrong:** a read through an address the scan can't work out. Nothing suggests one.
 
 ### HR 224-322, the smart ports
 
@@ -124,7 +145,7 @@ Decoded since this note was first written. Authoritative:
 | 230-253 | smart load and AC couple thresholds |
 | 254-269 | shedding mode: PV power and its own thresholds |
 | 270-293 / 294-317 | smart load / AC couple time windows |
-| 318-322 | nominal frequency, unknown, clear records, busbar rating, save mask |
+| 318-322 | nominal frequency, unknown, restart request, busbar rating, save mask |
 
 ### HR 2000-2107, the same settings again
 
@@ -184,32 +205,41 @@ The names marked "community map" come from the MIT-licensed package `pylxpweb` 0
 (`registers/gridboss.py`, `constants/registers.py`), which credits live units and the vendor's cloud API. We found no
 vendor Modbus document for the GridBOSS. Rate a name resting on this alone no higher than low or medium.
 
+Its sister projects [`eg4_web_monitor`](https://github.com/joyfulhouse/eg4_web_monitor) and [`pylxpweb`](https://github.com/joyfulhouse/pylxpweb) also hold live results from other people's units. They agree with our trace:
+
+- **IAAB-1600, read against the vendor's cloud:** IR 1, 2, 4-7, 16-19, 32 and 33 match, and the grid power follows IR 26/27.
+- **IAAB-1300, written over Modbus and seen in the cloud:** HR 229's enable, grid-always-on and shedding bits, HR 2101 bits 1-4, the SOC pairs with start in the low byte, HR 254-257 at 0.1 kW, HR 194/195 at 0.1 V.
+- **Defaults on a real unit** equal our emulated ones for HR 23-53: 300 s, 220.0-252.0 V, 59.50-60.10 Hz, 211.2-264.0 V, 58.50-61.20 Hz.
+
+⚠️ These are third-party reports. They aren't a rating signal, and no rating here rests on them.
+
 ## 7. Next steps
 
-- ⬜ Teach `reg_ram_trace.py` and `write6k.py` this image, so the tables above can be regenerated.
-- ✅ IR 1-41, traced to the ADC. The GridBOSS measures everything itself; it has no DSP.
-- ✅ IR 42-119, the energy counters: L1 + L2 together, with a generator counter the community map lacks.
-- ✅ IR 0 and 120-130: the manual's E and W codes as bits, the selected source and three frequencies.
-- ✅ IR 124 bit 3 is load shedding by total power (HR 2104), not an AC-couple fault.
-- ⬜ Trace two fault and warning bits further: IR 122 bit 4 (old inverter firmware) and IR 124 bit 6.
-- ✅ HR 20's bits ([GB-HR020](wiring/ARM-UART5-dongle/GB-HR020-SmartPortMode.md)).
-- ✅ HR 224-322, by running the per-port controllers ([GB-HR224_322](wiring/ARM-UART5-dongle/GB-HR224_322-smart-ports.md)).
-- ⬜ Settle used against inherited for HR 0-223, by running the consumers rather than scanning for them.
-- ✅ HR 0-21, IR 500-599, HR 2000-2001 and 2101-2107.
-- ⬜ Decode HR 4097-4137 and 4500.
-- ✅ How the register files carry a device whose numbers mean something else: [one file per
-  meaning](wiring/ARM-UART5-dongle/provenance.md#gridboss-files).
-- ⬜ Fill in the registers [`fields-gridboss.md`](wiring/ARM-UART5-dongle/fields-gridboss.md) lists as not covered.
-- ⬜ Get a capture from a real unit. There is no screen firmware to trace names and units against.
+**What would raise the ratings further**, in order of value:
+
+1. ⬜ **A capture from a real unit.** One dongle read of IR 0-131, IR 500-599 and HR 0-322, with the app's screens photographed at the same moment, would settle the currents, leg voltages, energy counters,
+   smart-port powers, the sign of the grid power and most of IR 500-599. It is also the only route to very high.
+2. ⬜ **Owner decision: other people's live units.** The reports in section 6 meet a "live capture" in substance. Counting them would help the energy counters and the leg voltages.
+3. ⬜ **Owner decision: vendor changelogs and the cloud's parameter names.** They describe HR 2102, HR 2103 and HR 2101 bit 0, which rate low or medium only because no manual does.
+4. ⬜ **IAAB-14 or a version after IAAB-16.** Neither vendor server has one today. Settings were compared on two images only, and the IR layout differs between every version we have looked at.
+
+**Still open in the firmware:**
+
+- ⬜ IR 122 bit 4 and IR 124 bit 6: what the inverter puts in the bits they come from. That needs the inverter's image, not this one.
+- ⬜ HR 4509's output, and HR 123 bit 1.
+- ⬜ The generic tools (`reg_ram_trace.py`, `write6k.py`) don't know this image yet.
 
 **Before an `lxp-esphome` config can use this device**, in order:
 
-1. ⬜ **Decide what it may publish.** Its rule 3 takes only high and very high, and without a screen to trace nothing here can pass medium.
-   It needs a real-unit check or an owner override.
+1. ✅ **What it may publish.** Its rule 3 takes only high and very high. That now covers the port modes, all smart-port and generator settings, the busbar rating, the voltage, power and frequency of the grid, the
+   generator and the backup output, and the battery's SOC and voltage. ⚠️ Currents, leg voltages, energy counters, smart-port powers and relay states are still medium.
 2. ✅ **HR 0-21 and the commands.** Serial number, version, clock, address and HR 11 work as on the inverters. ⚠️ Two parts of the shared
-   `common/core.yaml` don't fit: the standby switch (HR 21 bit 9) seems to do nothing here, and HR 226 is the generator warm-up time.
-3. ✅ **IR 500-599.** IR 579 bits 0-3 are the live smart-port relays, and battery SOC, voltage and PV power are at IR 580-582. ⚠️ On IAAB-13 all of these are one
+   `common/core.yaml` don't fit: the standby switch (HR 21 bit 9) does nothing here, and HR 226 is the generator warm-up time.
+3. ✅ **IR 500-599.** IR 579 bits 0-3 are the smart-port relay commands (not feedback), and battery SOC, voltage and PV power are at IR 580-582. ⚠️ On IAAB-13 all of these are one
    register higher, and on IAAB-11 they are at IR 144-147 while IR 500 and up return junk, so a config must
    [check HR 9](wiring/ARM-UART5-dongle/GB-IR500_599-diagnostics.md#which-layout-a-unit-has) or support IAAB-16 only.
 4. ✅ **HR 2101-2107.** HR 2101 is the manual's `Smart load based on`, plus the busbar switch.
-5. ⬜ **Used or inherited, for the rest of HR 0-223.** An unused setting should be left out, not published.
+5. ✅ **Used or inherited, for HR 0-223.** [Settled](#which-shared-settings-does-the-gridboss-use). ⚠️ Never expose HR 203, HR 205, HR 110, HR 320, HR 2100 or HR 4097 up: they change the grid protection, restart
+   the unit, or alter its calibration.
+
+**Corrected here in 2026-12:** HR 320 was read as a clear-energy command (it restarts the unit), the relay bits of IR 578/579 as feedback (they are the command), and medium was called the ceiling for this device.

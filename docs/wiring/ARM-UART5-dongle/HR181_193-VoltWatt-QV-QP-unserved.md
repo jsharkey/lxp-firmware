@@ -205,6 +205,34 @@ reconnect time and the HV/LV/HF/LF trip points, and its only reactive-power ment
 | HR 189, HR 190, HR 191 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py reactive`): the load points of the Q(P) curve, % of rated power. The matching reactive powers are HR 121, HR 54 and HR 187 |
 | HR 193 | **medium name, low unit:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): sets the under-frequency slope below HR 134, with the same odd unit as HR 136: 20 gives about 33 % of rated power per Hz |
 
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 181 | VoltWatt_V1 | — | — | — | no | n/a (inherited) | 2520-2616 (2544) |
+| HR 182 | VoltWatt_V2 | — | — | — | no | n/a (inherited) | 2568-2640 (2640) |
+| HR 183 | VoltWatt_DelayTime | — | — | — | no | n/a (inherited) | any word (10) |
+| HR 184 | VoltWatt_P2 | — | — | — | no | n/a (inherited) | 0-200 (20) |
+| HR 185 | Vref_QV | — | — | — | no | n/a (inherited) | any word (2400) |
+| HR 186 | Vref_filtertime | — | — | — | no | n/a (inherited) | 0-8000 (300) |
+| HR 187 | Q3_QV | — | — | — | no | n/a (inherited) | 0-80 (0) |
+| HR 188 | Q4_QV | — | — | — | no | n/a (inherited) | 0-80 (44) |
+| HR 189 | P1_QP | — | — | — | no | n/a (inherited) | 0-100 (0) |
+| HR 190 | P2_QP | — | — | — | no | n/a (inherited) | 0-100 (50) |
+| HR 191 | P3_QP | — | — | — | no | n/a (inherited) | 0-100 (100) |
+| HR 192 | P4_QP | — | — | — | no | n/a (inherited) | 0-100 (100) |
+| HR 193 | UVFIncreaseRatio | — | — | — | no | n/a (inherited) | 0-100 (20) |
+
+- **Left over from the inverters' settings block.** Leave it out of a config.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| all | **n/a (inherited):** no code acts on it ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
+
 ## Evidence
 
 ### Labels by source
@@ -262,3 +290,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 ## History
 
 - 2026-12, [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12): HR 185 on the 18kPV went from medium to n/a (unused).
+- 2026-12: the GridBOSS section was added.

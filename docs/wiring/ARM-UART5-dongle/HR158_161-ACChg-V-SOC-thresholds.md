@@ -177,6 +177,26 @@ gives no ranges or defaults.
 | HR 160 | **medium:** percentage limits that must stay below HR 67 (end SOC); the manual names the pair |
 | HR 161 | **n/a (not served):** the register answers a constant and reads no RAM |
 
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 158 | ACChgStartVolt | — | — | — | no | n/a (inherited) | raised to 385 or more at start |
+| HR 159 | ACChgEndVolt | — | — | — | no | n/a (inherited) | 480-590 (0) |
+| HR 160 | ACChgStartSOC | — | — | — | no | n/a (inherited) | 5-90 |
+| HR 161 | ACChgEndSOC | — | — | — | no | n/a (not served) | — |
+
+- **Left over from the inverters' settings block.** Leave it out of a config.
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| the served fields | **n/a (inherited):** no code acts on it ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
+| the rest | **n/a (not served):** the settings serializer never fills this number in |
+
 ## Evidence
 
 ### Labels by source
@@ -253,3 +273,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 ## History
 
 - 12000XP: a blank screen was once seen in the SOC mode render. It no longer reproduces.
+- 2026-12: the GridBOSS section was added.

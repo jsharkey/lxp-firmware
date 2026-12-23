@@ -239,7 +239,7 @@ field to high**, on any model. The Monitor Center documents are:
 | document | where | cite as |
 |---|---|---|
 | **EG4 Monitor Center Overview** v1.1.0 (EG4, 2026; 55 pages; covers every EG4 hybrid model) | `lxp-factory/monitor-center/EG4-Monitor-Center-Overview.pdf` (md5 `5f80a4fc53c2ac1adba30380c9d6ce1a`) | "Monitor Center Overview p.N" (printed page = PDF page − 2) |
-| the **Monitor Center chapter of the model's own manual** | 12000XP manual §16 *Monitor Center Settings* (pp.65-73); 18kPV manual v2.4.2 / v2.1 *Installer Settings* and Monitor Center glossaries; 6000XP manual v1.1.7-v1.6.3 *End User Settings* / *Installer Settings* | the manual page, as usual |
+| the **Monitor Center chapter of the model's own manual** | 12000XP manual §16 *Monitor Center Settings* (pp.65-73); 18kPV manual v2.4.2 / v2.1 *Installer Settings* and Monitor Center glossaries; 6000XP manual v1.1.7-v1.6.3 *End User Settings* / *Installer Settings*; GridBOSS manual v2.0.8 §10 (pp.60-65), v2.0.2 and v1.2.2 §9, v1.1.6 §8 | the manual page, as usual |
 
 How to apply it:
 
@@ -968,6 +968,12 @@ The GridBOSS shares some registers with the inverters and reuses other numbers. 
 - **`n/a (inherited)`** (GridBOSS only): served from the settings block it shares with the inverters, but nothing on the GridBOSS acts
   on it. The [never used](#never-used-fields-owner-decision-2026-12) bar applies; a static scan that finds no reader isn't enough. Until
   it is met, rate the field `—`.
+- **The bar here:** part 2 (DSP) doesn't apply, because the device has no DSP. Its CAN frames are checked instead, and every register's writes are run for side-effects
+  ([how it was met](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)).
+- **High is the ceiling.** There is no screen to trace and no vendor Modbus document. Medium comes from the GridBOSS manual, or from the firmware plus the Modbus PDF where the register is the inverters'; the
+  [Monitor Center rule](#monitor-center-documents-owner-decision-2026-12) lifts it to high.
+- **Manual editions.** Cite the version, because section and fault numbers moved: v2.0.8 (AW-03, 83 pages) is the reference. Its fault codes are the bit numbers; v1.1.6's are two lower. All are in `lxp-factory/gridboss/`.
+- **Not rating signals:** the vendor's changelogs, the cloud's parameter names, and reads from other people's units. Quote them as labels or context.
 - **Field names** are ours, since no vendor Modbus document covers the device. Give the community map's key under *Labels by source*.
   The community map isn't a rating signal; the GridBOSS manual is.
 - **[`fields-gridboss.md`](fields-gridboss.md)** collects these tables and lists the served registers no file covers yet. `fields.md`

@@ -46,12 +46,12 @@ Where a row lists four registers or four bits, they are smart ports 1, 2, 3, 4 i
 | HR 312-317 | ACCouple4Windows | AC couple port 4 time windows (lo hour, hi minute) | As port 1. | firmware trace |
 | HR 318 | GridFrequency | Nominal grid frequency (0 50 Hz, 1 60 Hz) | Nominal frequency, 0 for 50 Hz and 1 for 60 Hz. The firmware overwrites it when it detects or receives another value. | firmware trace |
 | HR 319 | (unknown) | settings word `+0xF6` | Stored and served; no reader found. | black-box test |
-| HR 320 | ClearEnergyRecords | Clear energy records (command) | Appears to clear the energy counters when set to 1. Not tested as a whole; don't write it. | firmware trace |
+| HR 320 | RestartRequest | Save and restart (command) | Writing 1 saves the energy counters and then restarts the unit, like HR 11 bit 7. Nothing is cleared. Changing some settings raises it too. | firmware trace |
 | HR 321 | BusbarRating | Busbar current rating | The busbar's rated current, A. The protection acts when the measured current goes over 80 % of it. | firmware trace |
 | HR 322 | PendingSaveMask | Settings waiting to be saved | Bits set when a setting changes and still has to be written to storage. Writes are acknowledged and ignored. | firmware trace |
 | HR 2003-2098 | SmartPort_alias | Second address of HR 224-319 | HR 2003 + n is HR 224 + n. HR 2032 can be read but not written. | black-box test |
 | HR 2099 | BusbarRating_alias | Second address of HR 321 | Same word as HR 321. | black-box test |
-| HR 2100 | ClearEnergyRecords_alias | Second address of HR 320 | Same byte as HR 320. | black-box test |
+| HR 2100 | RestartRequest_alias | Second address of HR 320 | Same byte as HR 320. | black-box test |
 
 ## Behavior
 
@@ -83,6 +83,7 @@ Where a row lists four registers or four bits, they are smart ports 1, 2, 3, 4 i
 - **After turning off, a smart load stays off** for 15 000 control passes, about 5 minutes if a pass is 20 ms (inferred).
 - **Generator sequence:** start, then warm-up (HR 226) with good output, then the relay closes. Stop, then cool-down (HR 227), then
   the generator is released.
+- ⚠️ **HR 320 restarts the unit.** So do some other writes: any accepted one to [HR 203](HR199_223-beyond-spec.md#gridboss), and a change of bits 5-6 of [HR 110](HR110-FunctionEn1.md#gridboss).
 - **HR 319, 320 and 322 aren't settings to publish.** Leave them alone.
 
 ## GridBOSS
@@ -91,44 +92,44 @@ Where a row lists four registers or four bits, they are smart ports 1, 2, 3, 4 i
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 224 bit 0 | GenSOCVoltEnable | bool | 1 | 0 | no | medium | 0-1 (0) |
-| HR 225 | GenRemoteStart | bool | 1 | 0 | no | medium | 0-1 (0); write also takes any word, low byte kept |
-| HR 226 | GenWarmUpTime | s | 1 | 0 | no | medium | 30-600 (120) |
-| HR 227 | GenCoolDownTime | s | 1 | 0 | no | medium | 30-600 (120) |
-| HR 228 | GenRemoteOffTime | min | 1 | 0 | no | medium | 5-30 (20) |
-| HR 229 bits 0-3 | SmartLoadEnable | bits | 1 | 0 | no | medium | 0-15 (0) |
-| HR 229 bits 4-7 | SmartLoadGridAlwaysOn | bits | 1 | 0 | no | medium | 0-15 (0) |
-| HR 229 bits 8-11 | ACCoupleEnable | bits | 1 | 0 | no | medium | 0-15 (0) |
-| HR 229 bits 12-15 | SheddingEnable | bits | 1 | 0 | no | medium | 0-15 (0) |
-| HR 230-233 lo | SmartLoadStartSOC | % | 1 | 0 | no | medium | end + 5 to 100 (90) |
-| HR 230-233 hi | SmartLoadEndSOC | % | 1 | 0 | no | medium | 0 to start − 5 (60) |
-| HR 234, 236, 238, 240 | SmartLoadStartVolt | V | 0.1 | 1 | no | medium | end + 20 to 590 (540) |
-| HR 235, 237, 239, 241 | SmartLoadEndVolt | V | 0.1 | 1 | no | medium | 400 to start − 20 (480) |
-| HR 242-245 lo | ACCoupleStartSOC | % | 1 | 0 | no | medium | 0 to end − 5 (50) |
-| HR 242-245 hi | ACCoupleEndSOC | % | 1 | 0 | no | medium | start + 5 to 255 (90) |
-| HR 246, 248, 250, 252 | ACCoupleStartVolt | V | 0.1 | 1 | no | medium | 400 to end − 20 (500) |
-| HR 247, 249, 251, 253 | ACCoupleEndVolt | V | 0.1 | 1 | no | medium | start + 20 to 590 (540) |
-| HR 254-257 | SheddingStartPVPower | kW | 0.1 | 1 | no | medium | 0-255 (0); write also takes any word, low byte kept |
-| HR 258-261 lo | SheddingStartSOC | % | 1 | 0 | no | medium | end + 5 to 100 (90) |
-| HR 258-261 hi | SheddingEndSOC | % | 1 | 0 | no | medium | 0 to start − 5 (60) |
-| HR 262, 264, 266, 268 | SheddingStartVolt | V | 0.1 | 1 | no | medium | end + 20 to 590 (540) |
-| HR 263, 265, 267, 269 | SheddingEndVolt | V | 0.1 | 1 | no | medium | 400 to start − 20 (480) |
-| HR 270-275 | SmartLoad1Windows | hh:mm | — | — | no | medium | hour 0-23, minute 0-59 (00:00) |
-| HR 276-281 | SmartLoad2Windows | hh:mm | — | — | no | medium | hour 0-23, minute 0-59 (00:00) |
-| HR 282-287 | SmartLoad3Windows | hh:mm | — | — | no | medium | hour 0-23, minute 0-59 (00:00) |
-| HR 288-293 | SmartLoad4Windows | hh:mm | — | — | no | medium | hour 0-23, minute 0-59 (00:00) |
-| HR 294-299 | ACCouple1Windows | hh:mm | — | — | no | medium | hour 0-23, minute 0-59 (00:00) |
-| HR 300-305 | ACCouple2Windows | hh:mm | — | — | no | medium | hour 0-23, minute 0-59 (00:00) |
-| HR 306-311 | ACCouple3Windows | hh:mm | — | — | no | medium | hour 0-23, minute 0-59 (00:00) |
-| HR 312-317 | ACCouple4Windows | hh:mm | — | — | no | medium | hour 0-23, minute 0-59 (00:00) |
+| HR 224 bit 0 | GenSOCVoltEnable | bool | 1 | 0 | no | high | 0-1 (0) |
+| HR 225 | GenRemoteStart | bool | 1 | 0 | no | high | 0-1 (0); write also takes any word, low byte kept |
+| HR 226 | GenWarmUpTime | s | 1 | 0 | no | high | 30-600 (120) |
+| HR 227 | GenCoolDownTime | s | 1 | 0 | no | high name, medium unit | 30-600 (120) |
+| HR 228 | GenRemoteOffTime | min | 1 | 0 | no | high | 5-30 (20) |
+| HR 229 bits 0-3 | SmartLoadEnable | bits | 1 | 0 | no | high | 0-15 (0) |
+| HR 229 bits 4-7 | SmartLoadGridAlwaysOn | bits | 1 | 0 | no | high | 0-15 (0) |
+| HR 229 bits 8-11 | ACCoupleEnable | bits | 1 | 0 | no | high | 0-15 (0) |
+| HR 229 bits 12-15 | SheddingEnable | bits | 1 | 0 | no | high | 0-15 (0) |
+| HR 230-233 lo | SmartLoadStartSOC | % | 1 | 0 | no | high | end + 5 to 100 (90) |
+| HR 230-233 hi | SmartLoadEndSOC | % | 1 | 0 | no | high | 0 to start − 5 (60) |
+| HR 234, 236, 238, 240 | SmartLoadStartVolt | V | 0.1 | 1 | no | high | end + 20 to 590 (540) |
+| HR 235, 237, 239, 241 | SmartLoadEndVolt | V | 0.1 | 1 | no | high | 400 to start − 20 (480) |
+| HR 242-245 lo | ACCoupleStartSOC | % | 1 | 0 | no | high | 0 to end − 5 (50) |
+| HR 242-245 hi | ACCoupleEndSOC | % | 1 | 0 | no | high | start + 5 to 255 (90) |
+| HR 246, 248, 250, 252 | ACCoupleStartVolt | V | 0.1 | 1 | no | high | 400 to end − 20 (500) |
+| HR 247, 249, 251, 253 | ACCoupleEndVolt | V | 0.1 | 1 | no | high | start + 20 to 590 (540) |
+| HR 254-257 | SheddingStartPVPower | kW | 0.1 | 1 | no | high | 0-255 (0); write also takes any word, low byte kept |
+| HR 258-261 lo | SheddingStartSOC | % | 1 | 0 | no | high | end + 5 to 100 (90) |
+| HR 258-261 hi | SheddingEndSOC | % | 1 | 0 | no | high | 0 to start − 5 (60) |
+| HR 262, 264, 266, 268 | SheddingStartVolt | V | 0.1 | 1 | no | high | end + 20 to 590 (540) |
+| HR 263, 265, 267, 269 | SheddingEndVolt | V | 0.1 | 1 | no | high | 400 to start − 20 (480) |
+| HR 270-275 | SmartLoad1Windows | hh:mm | — | — | no | high | hour 0-23, minute 0-59 (00:00) |
+| HR 276-281 | SmartLoad2Windows | hh:mm | — | — | no | high | hour 0-23, minute 0-59 (00:00) |
+| HR 282-287 | SmartLoad3Windows | hh:mm | — | — | no | high | hour 0-23, minute 0-59 (00:00) |
+| HR 288-293 | SmartLoad4Windows | hh:mm | — | — | no | high | hour 0-23, minute 0-59 (00:00) |
+| HR 294-299 | ACCouple1Windows | hh:mm | — | — | no | high | hour 0-23, minute 0-59 (00:00) |
+| HR 300-305 | ACCouple2Windows | hh:mm | — | — | no | high | hour 0-23, minute 0-59 (00:00) |
+| HR 306-311 | ACCouple3Windows | hh:mm | — | — | no | high | hour 0-23, minute 0-59 (00:00) |
+| HR 312-317 | ACCouple4Windows | hh:mm | — | — | no | high | hour 0-23, minute 0-59 (00:00) |
 | HR 318 | GridFrequency | enum | 1 | 0 | no | low | 0-1 (1) |
-| HR 319 | (unknown) | — | 1 | 0 | no | — | any word (0) |
-| HR 320 | ClearEnergyRecords | bool | 1 | 0 | no | low | 0-1 (0) |
-| HR 321 | BusbarRating | A | 1 | 0 | no | medium | 50-5000 (240) |
+| HR 319 | (unknown) | — | — | — | no | n/a (inherited) | any word (0) |
+| HR 320 | RestartRequest | bool | 1 | 0 | no | low | 0-1 (0) |
+| HR 321 | BusbarRating | A | 1 | 0 | no | high | 50-5000 (240) |
 | HR 322 | PendingSaveMask | bits | 1 | 0 | no | low | writes ignored (0) |
 | HR 2003-2098 | SmartPort_alias | — | — | — | no | medium | as HR 224-319 |
-| HR 2099 | BusbarRating_alias | A | 1 | 0 | no | medium | as HR 321 |
-| HR 2100 | ClearEnergyRecords_alias | bool | 1 | 0 | no | low | as HR 320 |
+| HR 2099 | BusbarRating_alias | A | 1 | 0 | no | high | as HR 321 |
+| HR 2100 | RestartRequest_alias | bool | 1 | 0 | no | low | as HR 320 |
 
 ### Where each register lives
 
@@ -171,18 +172,18 @@ The port settings are one struct at `0x2000A5E8`, `+0x200` from HR 0's. Offsets 
 
 ### Why these ratings
 
-**Medium** is the ceiling: the GridBOSS manual is the one rating signal ([why](GB-HR020-SmartPortMode.md#why-these-ratings)).
+**High** is the ceiling: there is no screen to trace and no vendor Modbus document. Manual pages are v2.0.8's; its §10.1 is the Monitor Center chapter ([Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12)).
 
 | field | basis |
 |---|---|
-| HR 224, 226, 228 | **medium:** manual p.55 names them, and the code does what it says |
-| HR 225 | **medium:** manual p.55; the auto-off timer that clears it is HR 228 |
-| HR 227 | **medium:** the manual p.26 describes a cool-down time but lists no setting for it. The code counts it after the stop |
-| HR 229-317 | **medium:** manual pp.52-54 names each setting, and the two controllers were run through every one of them, on all four ports |
+| HR 224, 226, 228 | **high:** §10.1 names them, and the code does what it says |
+| HR 225 | **high:** §10.1 names it; the auto-off timer that clears it is HR 228 |
+| HR 227 | **high name, medium unit:** the code counts it after the stop. The GridBOSS manual (p.32) describes a cool-down but lists no setting; the Monitor Center Overview has `Generator Cool-Down Time` (p.24), in minutes for the inverters. Seconds here are firmware only |
+| HR 229-317 | **high:** §10.1 (pp.61-64) names each setting, and the two controllers were run through every one of them, on all four ports |
 | HR 318 | **low:** not in the manual. The meaning itself is firmware-proven: the write path stores 60 for 1 and 50 for 0 |
-| HR 319 | **—:** nothing to go on |
-| HR 320 | **low:** static reading of the code that uses it |
-| HR 321 | **medium:** the manual's error E003 trips above 80 % of the busbar setting, which is the comparison in the code |
+| HR 319 | **n/a (inherited):** no code acts on it ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). The cloud calls it `npe_relay_en` |
+| HR 320 | **low:** run in emulation ([below](#hr-320-is-a-restart)), but no document names the register |
+| HR 321 | **high:** the manual's NEC error trips above 80 % of the busbar setting, which is the comparison in the code, and the Monitor Center Overview p.30 has `Busbar PCS Rating(A)` with the same 80 % |
 | HR 322 | **low:** firmware only |
 
 ## Evidence
@@ -215,6 +216,12 @@ Manual: GridBOSS manual v1.1.6, printed page numbers. Community map: `pylxpweb` 
 |  | community map | `HOLD_MIDBOX_SL_n_START_HOUR_k`, `HOLD_MIDBOX_AC_COUPLE_n_…` | — |
 | HR 321 BusbarRating | manual, error E003 | `busbar current setting value` | trips when the load is over 80 % of it |
 | HR 318, 319, 320, 322 | all | — | silent |
+
+### Monitor Center
+
+- **GridBOSS manual v2.0.8 §10.1** (pp.61-65; the same labels in v1.1.6 §8.1) names HR 224-226, 228 and 229-317. All went from medium to high.
+- **Monitor Center Overview** p.30 `Busbar PCS Rating(A)` raised HR 321 and HR 2099, and p.24 `Generator Cool-Down Time` raised the name of HR 227.
+- **Not raised:** HR 2003-2098 stay medium as a block, because part of it is HR 319. HR 318 has no medium to raise.
 
 ### Controller runs
 
@@ -249,7 +256,7 @@ that path is read, not run.
 | `0x0801AA60` | applies the nominal frequency |
 
 - **HR 224:** `0x080335D4` starts on the SOC/voltage request only with bit 0 set. The thresholds are HR 196 (start) and 197 (end) for
-  SOC, and HR 194 and 195 for voltage (194 inferred from the pair).
+  SOC, and HR 194 and 195 for voltage. Run in emulation with start 20 and end 90: on at 20 %, off at 90 %; and with 46.0 and 56.0 V: on at 46.0, off at 56.0. With bit 0 clear it never starts ([HR 194-198](HR194_198-generator-charge.md#gridboss)).
 - **HR 226:** a counter runs up to HR 226 × 100 while the generator's output is good, and only then sets the ready flag
   `0x2000B79D`. **HR 227:** once a stop is asked for, `0x080335D4` counts to HR 227 × 50 before it drops the start output. Reading both as
   seconds means passes of 10 and 20 ms, which fits the manual's 30-600 s.
@@ -259,6 +266,20 @@ that path is read, not run.
 - **HR 321:** `0x080396C4` compares the summed current on each leg with 0.8 × HR 321. It runs only while HR 2101 bit 0 is set, and that
   bit is 0 by default.
 - **HR 322:** each accepted setting ORs in the bit of its group: 1 for the main block, 4 for the port settings.
+
+### HR 320 is a restart
+
+Emulated on IAAB-16 with known energy counters, then the energy pass and the save routine (`0x0801E240`) with the flash write stubbed:
+
+| write | flag `0x2000B7A5` | blocks saved | counters | then |
+|---|---|---|---|---|
+| HR 320 = 1, or HR 2100 = 1 | 1 | the three energy blocks | unchanged | `0x2000B7A4` = 1 |
+| HR 11 = `0x80` (restart) | 1 | the same | unchanged | the same |
+| HR 11 = 1 (clear energy) | 0 | the same | zeroed | nothing |
+| HR 110, bit 5 or 6 changed | 1 | settings and energy | unchanged | `0x2000B7A4` = 1 |
+| HR 203, any accepted value | 1 | settings and energy | unchanged | the same |
+
+With `0x2000B7A4` set, `0x0802805A` raises GPIOE pin 2. That this pin resets the board is inferred, from HR 11 bit 7 ending in the same place.
 
 ### HR 2101 and HR 2102
 
@@ -281,3 +302,5 @@ What a smart load is based on (time, or SOC and voltage), the busbar switch and 
 
 - [docs/62](../../62-gridboss-iaab.md) first listed the block with untraced names, read `PS` as peak shaving, and gave HR 321 an upper limit
   of 999. The limit is 5000.
+- 2026-12, **corrected:** HR 320 was called a clear-energy command. It saves the counters and restarts the unit.
+- 2026-12: most settings went from medium to high, and HR 319 from — to n/a (inherited).

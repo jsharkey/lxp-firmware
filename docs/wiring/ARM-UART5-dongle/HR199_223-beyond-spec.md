@@ -31,7 +31,7 @@ HR 224-255 continue in [HR224_255-beyond-spec](HR224_255-beyond-spec.md).
 | HR 221 | ACCoupleEndSOC | AC couple end SOC | AC coupling stops when SOC is at or above this, 1 %, default 90 (12000XP, 6000XP; 6000XP writes HR 220-101). On the 18kPV the default is 255 and writes are 101-255; whether that means "off" is not settled. | HMI trace |
 | HR 222 | ACCoupleStartVolt | AC couple start voltage | AC coupling starts when battery voltage is at or below this (Volt mode), 0.1 V, default 50.0 V. 12000XP editor 40.0 V … min(HR 223, 59.0 V); 18kPV writes 40.0-59.5 V; 6000XP writes 40.0 V to HR 223. | HMI trace |
 | HR 223 | ACCoupleEndVolt | AC couple end voltage | AC coupling stops when battery voltage is at or above this, 0.1 V, default 54.0 V (12000XP, 6000XP; 6000XP writes HR 222 to 59.0 V). The 18kPV accepts 61.5-80.0 V, above the other models' range; why is not traced. | HMI trace |
-| other 199-200 | — | not served | not served on the 12000XP or 6000XP (constant 0); the 18kPV serves RAM behind 200, which nothing names. Modbus PDF meaning: none (its table ends at HR 198). | firmware trace |
+| HR 199-200 | — | not served | not served on the 12000XP or 6000XP (constant 0); the 18kPV serves RAM behind 200, which nothing names. Modbus PDF meaning: none (its table ends at HR 198). | firmware trace |
 
 ## Behavior
 
@@ -77,7 +77,7 @@ HR 224-255 continue in [HR224_255-beyond-spec](HR224_255-beyond-spec.md).
 | HR 221 | ACCoupleEndSOC | % | 1 | 0 | yes | high | (90) |
 | HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | yes | high | 400 to min(HR 223, 590) (500) |
 | HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | yes | high | (540) |
-| other 199-200 | — | — | — | — | no | n/a (not served) | — |
+| HR 199-200 | — | — | — | — | no | n/a (not served) | — |
 
 The ranges are the HMI editors' bounds, the only known limits. The defaults are the 07 boot values.
 
@@ -147,7 +147,7 @@ the 12000XP's own Settings-menu features, the "appended 07-new block" of [`docs/
 | HR 221 | ACCoupleEndSOC | % | 1 | 0 | yes | high | 101-255 (255) |
 | HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | yes | high | 400-595 |
 | HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | yes | high | 615-800 |
-| other 199-200 | — | — | — | — | — | — | — |
+| HR 199-200 | — | — | — | — | — | — | — |
 
 ### Where each register lives (18kPV)
 
@@ -245,7 +245,7 @@ the same label counts as manual agreement even when the text skips it.
 | HR 221 | ACCoupleEndSOC | % | 1 | 0 | no | high | HR 220 to 101 (90) |
 | HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | no | high | 400 to HR 223 (500) |
 | HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | no | high | HR 222 to 590 (540) |
-| other 199-200 | — | — | — | — | no | n/a (not served) | — |
+| HR 199-200 | — | — | — | — | no | n/a (not served) | — |
 
 ### Where each register lives (6000XP)
 
@@ -324,7 +324,7 @@ Only HR 204 is traced on the LCD.
 | HR 221 | ACCoupleEndSOC | % | 1 | 0 | no | medium | 101-255 (255) |
 | HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | no | low name, medium unit | 750-1130 (750) |
 | HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | no | low name, medium unit | 800-1180 (1180) |
-| other 199-200 | — | — | — | — | — | — | — |
+| HR 199-200 | — | — | — | — | — | — | — |
 
 ### Where each register lives (XR 60)
 
@@ -371,7 +371,49 @@ Only HR 204 is traced on the LCD.
 | HR 217 | **medium:** black-box (`tools/xr60_trace.py settings`): the smart load also needs this much PV power, and 12 means 1200 W, so the scale is 0.1 kW. The manual names the setting |
 | HR 220, HR 221 | **medium:** black-box (`tools/xr60_trace.py settings`): AC couple goes on at or below the start SOC and off at the end SOC, which is how the manual describes the Existing PV Link |
 | HR 222, HR 223 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. The firmware does compare it with the battery voltage in the AC-couple routine, which gives the 0.1 V scale |
-| other 199-200 | not assessed: outside the factory register range |
+| HR 199-200 | not assessed: outside the factory register range |
+
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 201 | PVChgFirstStopVolt | — | — | — | no | n/a (inherited) | 480-590 (0) |
+| HR 202 | ForcedDischgStopVolt | — | — | — | no | n/a (inherited) | 400-560 (0) |
+| HR 203 | GridRegulation | enum | — | — | no | low | 0-2, 5, 6 (0) |
+| HR 204 | BatCapacityMirror | — | — | — | no | n/a (inherited) | 50-850 (0) |
+| HR 205 | GridType | enum | — | — | no | low | 0-1 (0) |
+| HR 206 | PeakShavingPower1 | — | — | — | no | n/a (inherited) | 0 only (0) |
+| HR 207 | PeakShavingStartSOC1 | — | — | — | no | n/a (inherited) | 11-100 (0) |
+| HR 208 | PeakShavingStartVolt1 | — | — | — | no | n/a (inherited) | 400-590 (0) |
+| HR 209 | PeakShavingT1Start | — | — | — | no | n/a (inherited) | hour 0-23, minute 0-59 (0) |
+| HR 210 | PeakShavingT1End | — | — | — | no | n/a (inherited) | hour 0-23, minute 0-59 (0) |
+| HR 211 | PeakShavingT2Start | — | — | — | no | n/a (inherited) | hour 0-23, minute 0-59 (0) |
+| HR 212 | PeakShavingT2End | — | — | — | no | n/a (inherited) | hour 0-23, minute 0-59 (0) |
+| HR 213 | SmartLoadStartVolt | — | — | — | no | n/a (inherited) | 400-590 (0) |
+| HR 214 | SmartLoadEndVolt | — | — | — | no | n/a (inherited) | 0 only (0) |
+| HR 215 | SmartLoadStartSOC | — | — | — | no | n/a (inherited) | 5-100 (0) |
+| HR 216 | SmartLoadEndSOC | — | — | — | no | n/a (inherited) | 0 only (0) |
+| HR 217 | SmartLoadStartPVPower | — | — | — | no | n/a (inherited) | 0-255 (0) |
+| HR 218 | PeakShavingStartSOC2 | — | — | — | no | n/a (inherited) | 11-100 (0) |
+| HR 219 | PeakShavingStartVolt2 | — | — | — | no | n/a (inherited) | 400-590 (0) |
+| HR 220 | ACCoupleStartSOC | — | — | — | no | n/a (inherited) | 0 only (0) |
+| HR 221 | ACCoupleEndSOC | — | — | — | no | n/a (inherited) | 0-100 (0) |
+| HR 222 | ACCoupleStartVolt | — | — | — | no | n/a (inherited) | 0 only (0) |
+| HR 223 | ACCoupleEndVolt | — | — | — | no | n/a (inherited) | 0-590 (0) |
+| HR 199-200 | — | — | — | — | no | n/a (not served) | — |
+
+- ⚠️ **HR 203 and HR 205 are live, and a write changes the grid protection.** Each reloads HR 25-62 from a built-in table: HR 203 picks the grid standard (it also changes HR 0), and HR 205 picks 240 V (0) or 208 V (1). In emulation HR 205 = 1 moved the level-1 low limit from 211.2 to 183.0 V.
+- ⚠️ **Any accepted write to HR 203 also restarts the unit**, even with the value it already had ([HR 320](GB-HR224_322-smart-ports.md)).
+- **The rest do nothing.** Among them are the inverters' own AC-couple and smart-load thresholds; the GridBOSS has its own set in [HR 230-317](GB-HR224_322-smart-ports.md).
+
+### Why these ratings (GridBOSS)
+
+| field | basis |
+|---|---|
+| HR 203, HR 205 | **low:** the effect was run in emulation, but the names come from the 18kPV screen. The Modbus PDF and the GridBOSS manual don't have them, so the Monitor Center Overview's `Grid Type` has no medium to raise |
+| the other served fields | **n/a (inherited):** no code acts on it ([how this was checked](../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
 
 ## Evidence
 
@@ -491,7 +533,7 @@ Only HR 204 is traced on the LCD.
 |  | Lux SNA-US 6000 manual p.16, p.40 (6000XP) | `AC Couple End SOC(%)`, `AC Couple End Volt(V)` (p.16); `AC couple End Volt/Soc` (p.40) | VOL 40-59 V (54 V), SOC 0-101 % (90 %) |
 |  | Monitor Center Overview p.26, p.39 | `AC Couple Stop Volt(V)/SOC (%)` | AC coupling stops at this voltage / SOC |
 |  | Monitor Center: 12000XP manual §16.4 p.70-71; 18kPV manual v2.4.2 p.46, p.53; 6000XP manual v1.6.3 p.26, p.31 | `AC Couple End Volt(V)`, `AC Couple End SOC(%)` (12000XP); `AC Couple End Volt(V)/SOC (%)` (p.46, v1.6.3 p.26); `AC Couple Stop Volt(V)/SOC (%)` (p.53, v1.6.3 p.31) | same |
-| other 199-200 | others | — | silent |
+| HR 199-200 | others | — | silent |
 
 | field | our description vs the Monitor Center |
 |---|---|
@@ -583,3 +625,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - 2026-12: HR 201 on the 6000XP went from low to high by user override.
 - The two halves of this block were one file, `HR199_255-beyond-spec.md`, until the GridBOSS smart-port map showed that the numbers
   stop meaning the same thing at HR 224.
+- 2026-12: the GridBOSS section was added.
