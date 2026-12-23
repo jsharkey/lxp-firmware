@@ -12,7 +12,7 @@ documented under [`wiring/ARM-UART5-dongle/`](wiring/ARM-UART5-dongle/registers.
 - ✅ **Input registers 0-131 are a different map.** The numbers are the same, the quantities aren't.
 - ✅ **HR 224-322 are smart-port settings**, and collide with what the inverters serve there. HR 2002-2100 serve the same
   settings at numbers that don't collide with any register we have documented.
-- ⬜ No input register is traced to its source yet, and nothing here was checked on a real unit.
+- ✅ IR 0-131 is traced to its sources. ⬜ Nothing here was checked on a real unit.
 
 Everything below is static analysis or emulation. The images are private (`lxp-factory/gridboss/`); no address transfers
 to another model.
@@ -197,3 +197,14 @@ vendor Modbus document for the GridBOSS. Rate a name resting on this alone no hi
   meaning](wiring/ARM-UART5-dongle/provenance.md#gridboss-files).
 - ⬜ Fill in the registers [`fields-gridboss.md`](wiring/ARM-UART5-dongle/fields-gridboss.md) lists as not covered.
 - ⬜ Get a capture from a real unit. There is no screen firmware to trace names and units against.
+
+**Before an `lxp-esphome` config can use this device**, in order:
+
+1. ⬜ **Decide what it may publish.** Its rule 3 takes only high and very high, and without a screen to trace nothing here can pass medium.
+   It needs a real-unit check or an owner override.
+2. ⬜ **HR 0-21 and the commands:** serial number, firmware version, clock, HR 11 resets, standby. The shared `common/core.yaml` reads these. It also reads
+   HR 9, which isn't served here, and HR 226, which means something else here.
+3. ⬜ **IR 500-599:** leads are relay and over-current counters (IR 504-513) and relay state (IR 580-588). A live on/off state for the smart ports
+   would be the most useful find.
+4. ⬜ **HR 2101-2107:** HR 2101 looks like the manual's `Smart load based on` choice, without which the start and end thresholds can't be explained fully.
+5. ⬜ **Used or inherited, for the rest of HR 0-223.** An unused setting should be left out, not published.
