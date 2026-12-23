@@ -420,13 +420,13 @@ rating included. Every row that cited the Overview was rated again:
 | 18kPV | HR 227, 228 system charge limits | low → medium | its own pages have both; only the write limits and the default tie them to the registers |
 | 18kPV | HR 20 PV input mode | high → very high | the LCD, the Modbus PDF and its own page have the same eight codes |
 | 12000XP | HR 75 PV charge priority stop, evidence alone | high → very high | HMI, Modbus PDF and its own page. The owner's override still keeps it low |
-| 6000XP | HR 176 grid input limit, HR 227, 228 system charge limits, HR 110 b5-6 CT ratio, HR 0, 1 model code | high → medium | the panel shows them, but its manual is silent and no page was fetched for it |
+| 6000XP | HR 176 grid input limit, HR 227, 228 system charge limits, HR 110 b5-6 CT ratio, HR 0, 1 model code | high → medium | the panel shows them, but its manual is silent and no page was fetched for it. The owner has since put all but HR 0 and 1 back to high by override |
 | 6000XP | HR 23, 24 connect times and HR 75, evidence alone | high → medium | firmware and Modbus PDF only. All three were already kept low by an override |
 | 12000XP | HR 66 AC charge power, name | high → medium | not on its pages |
 | GridBOSS | HR 24 reconnect time, HR 110 b2 micro-grid, HR 321 and 2099 busbar rating, HR 227 cool-down (name) | high → medium | not in its manual's settings or on its page |
 
 - **Unchanged, on better evidence:** the rest have the setting in the model's own manual chapter or on its own page. For example HR 25-28 and HR 60 on the 18kPV are in its manual v2.4.2 (p.49).
-- **To get the 6000XP rows back:** its settings page, fetched with a 6000XP selected. The scripts have rules for a 6000XP, including one that shows the maximum AC input power from
+- **To get the 6000XP rows back on evidence:** its settings page, fetched with a 6000XP selected. The scripts have rules for a 6000XP, including one that shows the maximum AC input power from
   firmware 12, but they came with other models' pages.
 
 ## What the signed-in site doesn't give (2026-12-23)

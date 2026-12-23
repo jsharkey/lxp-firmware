@@ -388,7 +388,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `FunctionEn1_ubMicroGridEn` | For a generator wired to the grid terminal. | HR 110 b2 | **HR 110 b2** | HR 110 b2 | HR 110 b2 | HR 110 b2 | [function-switches](../topics/function-switches.md) |
 | `FunctionEn1_ubBatShared` | The units of a parallel system share one battery bank. | **HR 110 b3** | **HR 110 b3** | **HR 110 b3** | HR 110 b3 | HR 110 b3 | [function-switches](../topics/function-switches.md) |
 | `FunctionEn1_ubChgLastEn` | Battery charging gets PV power last. | HR 110 b4 | **HR 110 b4** | HR 110 b4 | HR 110 b4 | HR 110 b4 | [function-switches](../topics/function-switches.md) |
-| `FunctionEn1_CTSampleRatio` | The winding ratio of the grid CT. | **HR 110 b5-6** | **HR 110 b5-6** | HR 110 b5-6 | HR 110 b5-6 | HR 110 b5-6 | [function-switches](../topics/function-switches.md) |
+| `FunctionEn1_CTSampleRatio` | The winding ratio of the grid CT. | **HR 110 b5-6** | **HR 110 b5-6** | **HR 110 b5-6** | HR 110 b5-6 | HR 110 b5-6 | [function-switches](../topics/function-switches.md) |
 | `FunctionEn1_b7` | Enables the buzzer. The Modbus PDF doesn't name this bit. | **HR 110 b7** | HR 110 b7 | **HR 110 b7** | HR 110 b7 | HR 110 b7 | [function-switches](../topics/function-switches.md) |
 | `FunctionEn1_b10` | Enables hybrid mode. The Modbus PDF doesn't name this bit. | HR 110 b10 | HR 110 b10 | HR 110 b10 | HR 110 b10 | HR 110 b10 | [function-switches](../topics/function-switches.md) |
 | `FunctionEn1_PVCTSampleRatio` | The winding ratio of a CT on the PV side, by the Modbus PDF. | HR 110 b12-13 | HR 110 b12-13 | HR 110 b12-13 | HR 110 b12-13 | HR 110 b12-13 | [function-switches](../topics/function-switches.md) |
@@ -518,8 +518,8 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `RunWithoutGrid` | For a system with no AC input. | HR 226 b3 | **HR 226 b3** | HR 226 b3 | HR 226 b3 | — | [function-switches-2](../topics/function-switches-2.md) |
 | `NPEConnectInner` | Turns the internal bond between neutral and ground on or off. It is a fixed bond, by the manuals. | **HR 226 b4** | HR 226 b4 | **HR 226 b4** | HR 226 b4 | — | [function-switches-2](../topics/function-switches-2.md) |
 | `GenQuickChargeStart` | A command or state flag. What it starts isn't traced. | HR 226 b15 | HR 226 b15 | HR 226 b15 | HR 226 b15 | — | [function-switches-2](../topics/function-switches-2.md) |
-| `SystemChargeSOCLimit` | Charging stops at this SOC, whatever the source, when it goes by SOC. 101 means no limit. | **HR 227** | HR 227 | HR 227 | HR 227 | — | [battery-setup](../topics/battery-setup.md) |
-| `SystemChargeVoltLimit` | Charging stops at this battery voltage, whatever the source, when it goes by voltage. | **HR 228** | HR 228 | HR 228 | HR 228 | — | [battery-setup](../topics/battery-setup.md) |
+| `SystemChargeSOCLimit` | Charging stops at this SOC, whatever the source, when it goes by SOC. 101 means no limit. | **HR 227** | HR 227 | **HR 227** | HR 227 | — | [battery-setup](../topics/battery-setup.md) |
+| `SystemChargeVoltLimit` | Charging stops at this battery voltage, whatever the source, when it goes by voltage. | **HR 228** | HR 228 | **HR 228** | HR 228 | — | [battery-setup](../topics/battery-setup.md) |
 | `HoldWord229` | EG4 calls it HOLD_OFFLINE_TIMEOUT, and its site shows the raw number divided by 10. The unit and what it acts on aren't known. | HR 229 | — | HR 229 | — | — | [diagnostics](../topics/diagnostics.md) |
 | `PeakShavingPower2` | The most power to take from the grid while peak shaving, set 2. | — | **HR 232** | — | HR 232 | — | [grid-power](../topics/grid-power.md) |
 | `HoldWord234` | EG4 calls it SNA_HOLD_QUICK_CHARGE_MINUTE. What it does isn't traced. | HR 234 | HR 234 | HR 234 | HR 234 | — | [diagnostics](../topics/diagnostics.md) |
@@ -741,7 +741,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `ACCoupleT3EndHour` | The hour that time window 3 ends, for smart ports 1-4 in order. | — | — | — | — | **HR 299, 305, 311, 317 b0-7** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `ACCoupleT3EndMinute` | The minute that time window 3 ends, for smart ports 1-4 in order. | — | — | — | — | **HR 299, 305, 311, 317 b8-15** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `MaxBackFlow` | Cap on the power sent out to the grid. It only matters while export is enabled (HR 21 bit 15). | HR 103 | **HR 103** | HR 103 | HR 103 | HR 103 | [grid-power](../topics/grid-power.md) |
-| `MaxGridInputPower` | Cap on the power drawn from the grid. How the firmware keeps to it is not traced. | **HR 176** | **HR 176** | HR 176 | HR 176 | HR 176 | [grid-power](../topics/grid-power.md) |
+| `MaxGridInputPower` | Cap on the power drawn from the grid. How the firmware keeps to it is not traced. | **HR 176** | **HR 176** | **HR 176** | HR 176 | HR 176 | [grid-power](../topics/grid-power.md) |
 | `stSysEnable_HalfHourACChrStartEn` | By the Modbus PDF, the enable for the half-hour schedule table in HR 126-131. No reader is traced. | HR 120 b0 | HR 120 b0 | HR 120 b0 | HR 120 b0 | HR 120 b0 | [function-switches](../topics/function-switches.md) |
 | `stSysEnable_ACChargeType` | What decides when the battery charges from the grid. | **HR 120 b1-3** | — | **HR 120 b1-3** | HR 120 b1-3 | HR 120 b1-3 | [function-switches](../topics/function-switches.md) |
 | `ACChargeWaitForStart` | Whether charging from the grid waits until the battery falls to the start threshold (HR 160 or HR 158). These are the Modbus PDF's ACChargeType bits, with another meaning. | — | **HR 120 b1-3** | — | — | — | [function-switches](../topics/function-switches.md) |

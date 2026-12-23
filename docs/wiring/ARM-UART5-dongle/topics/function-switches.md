@@ -434,7 +434,7 @@ flipping HR 120 bit 7 changed none of the eight results:
 | HR 110 b2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | n/a (unused) | — |
 | HR 110 b3 | FunctionEn1.ubBatShared | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 110 b4 | FunctionEn1.ubChgLastEn | bool | — | — | no | n/a (unused) | — |
-| HR 110 b5-6 | FunctionEn1.CTSampleRatio | enum | — | — | no | medium | LCD 0-2; Modbus 0-2 (0) |
+| HR 110 b5-6 | FunctionEn1.CTSampleRatio | enum | — | — | no | high (user override) | LCD 0-2; Modbus 0-2 (0) |
 | HR 110 b7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | yes | high | Modbus 0-1 (1) |
 | HR 110 b10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low (user override) | Modbus 0-1 (0) |
 | HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | n/a (unused) | — |
@@ -515,7 +515,7 @@ From `tools/write6k.py`:
 |---|---|
 | bit 0 | **high:** 6000XP manual p.45 setting 19 + manual v1.6.3 p.28 web setting `PV Grid Off` (a Monitor Center chapter), described as battery-less off-grid. LCD untraced. **Default enable:** the factory restore sets the bit, which agrees with the Lux SNA-US 6000 manual p.32 setting 19 and EG4 v1.1.7 p.49, so Lux wins over v1.7.3 p.45's disable (v1.3 changed it; see [Q32](../../../31-factory-quirks.md)) |
 | bit 3 | **high:** 6000XP manual p.46 setting 21 + manual v1.6.3 p.28 web setting `Battery Shared` (a Monitor Center chapter). LCD untraced |
-| bits 5-6 | **medium:** LCD setting 23 `CT SET`, all three values rendered + Modbus PDF for 0 and 1. The EG4 and Lux manuals are silent on a ratio. Pushed to the DSP in block 0 `0x1a`. Was low, as the LCD view had been missed |
+| bits 5-6 | **high by user override** ([overrides](../provenance.md#user-overrides)). **Evidence alone: medium:** LCD setting 23 `CT SET`, all three values rendered + Modbus PDF for 0 and 1. The EG4 and Lux manuals are silent on a ratio. Pushed to the DSP in block 0 `0x1a`. Was low, as the LCD view had been missed |
 | bit 7 | **high:** LCD trace + 6000XP manual p.41 setting 5 |
 | bit 10 | **low by user override: never publish** ([overrides](../provenance.md#user-overrides)). **Evidence alone: low:** the Modbus PDF doesn't name it and the 6000XP manual is silent. It isn't only stored: the ARM and DSP read it, but it is [locked out on selector 1](#is-hybrid-mode-dead-12000xp-and-6000xp) |
 | bit 14 | **high:** 6000XP manual p.45 setting 20 + manual v1.6.3 p.27 web setting `Green Function Enable` (a Monitor Center chapter). LCD untraced |
@@ -1134,7 +1134,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 ## History
 
 - 2026-12, the [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12) was narrowed (owner decision): the Overview is background only, and a page fetched for a
-  model counts like its manual. HR 110 bits 5-6 on the 6000XP and bit 2 on the GridBOSS went from high to medium.
+  model counts like its manual. HR 110 bits 5-6 on the 6000XP and bit 2 on the GridBOSS went from high to medium. The 6000XP's is high again by user override.
 
 ### HR 21 — FuncEn (function-enable bitfield)
 

@@ -1989,7 +1989,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 |---|---|---|---|---|---|---|---|---|---|
 | 12000XP | option | 0-2 | — | — | 0-2 | 0 | high | 3 | The screen shows it only while HR 226 bit 2 (grid CT connection) is on. |
 | 18kPV | option | 0-2 | — | 0-2 | 0-2 | 0 | very high | 3.3 | The CT that comes with it is 3000:1. |
-| 6000XP | option | 0-2 | — | — | 0-2 | 0 | medium | 3 |  |
+| 6000XP | option | 0-2 | — | — | 0-2 | 0 | high (user override) | 3 |  |
 | XR 60 | option | — | — | — | 0-3 | 0 | medium name, low unit | 3.3 | Codes 1, 2 and 3 scale as 3 : 2 : 1, so the ratio of each code is still open. |
 | GridBOSS | — | — | — | — | 0-3 | 1 | n/a (inherited) | — | ⚠️ Changing it restarts the unit. |
 
@@ -2715,7 +2715,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP from HR 9 high = 0x07 | 0.1 kW | 0-240 | 0-240 | — | 0-240 (0-9990 in parallel) | 240 | high | 5 | The limit is worked out as it runs. Setting HR 112 to a parallel type also sets this to 9990. |
 | 12000XP, HR 9 high 0x03-0x06 | 1 W | — | — | — | 0-24000 | 24000 |  |  |  |
 | 18kPV | 0.1 kW | — | — | 0-65535 | 0-65535 | 65535 | high | 6 | 65535 is no limit. |
-| 6000XP from HR 9 high = 0x12 | 0.1 kW | — | 0-90 | — | 0-80 | 80 | medium | 5 | The limit is worked out as it runs. The manual's 9 kW is its spec table's (PDF p.4), not a setting's range. |
+| 6000XP from HR 9 high = 0x12 | 0.1 kW | — | 0-90 | — | 0-80 | 80 | high (user override) | 5 | The limit is worked out as it runs. The manual's 9 kW is its spec table's (PDF p.4), not a setting's range. |
 | 6000XP, HR 9 high 0x0D, 0x10 | 1 W | — | — | — | 0-8000 | 9000 |  |  |  |
 | XR 60 | 0.1 kW | — | — | — | 0-65535 | 65535 | medium | 6 | 65535 is no limit. |
 | GridBOSS | — | — | — | — | 0-65535 | 0 | n/a (inherited) | — |  |
@@ -3568,7 +3568,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 |---|---|---|---|---|---|---|---|---|---|
 | 12000XP | 1 % | 10-101 | — | 10-101 | 10-101 | 101 | high | 6 | Whether the limit is held isn't traced. |
 | 18kPV | 1 % | — | — | 10-101 | 10-255 | 101 | medium | 6 | No screen shows it. |
-| 6000XP | 1 % | — | — | — | 10-101 | 101 | medium | 6 | Setting 36 on the screen. Whether the limit is held isn't traced. |
+| 6000XP | 1 % | — | — | — | 10-101 | 101 | high (user override) | 6 | Setting 36 on the screen. Whether the limit is held isn't traced. |
 | XR 60 | 1 % | — | — | — | 10-255 | 101 | low name, medium unit | 6 | Charging starts again 5 points below it. |
 
 ## HR 227: Generator cool-down time
@@ -3587,7 +3587,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 |---|---|---|---|---|---|---|---|---|---|
 | 12000XP | 0.1 V | 400-595 | — | 400-595 | 400-595 | 595 | high | 6 | Whether the limit is held isn't traced. |
 | 18kPV | 0.1 V | — | — | 400-595 | 400-595 | 595 | medium | 6 | No screen shows it. |
-| 6000XP | 0.1 V | — | — | — | 400-595 | 595 | medium | 6 | Setting 36 on the screen. Whether the limit is held isn't traced. |
+| 6000XP | 0.1 V | — | — | — | 400-595 | 595 | high (user override) | 6 | Setting 36 on the screen. Whether the limit is held isn't traced. |
 | XR 60 | 0.1 V | — | — | 750-1180 | 750-1180 | 1180 | low name, medium unit | 6 | Used with HR 179 bit 9 set. Charging starts again 2.0 V below it. |
 
 ## HR 228: Generator remote auto turn-off time

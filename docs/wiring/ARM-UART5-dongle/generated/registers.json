@@ -27033,12 +27033,13 @@
      "field": "FunctionEn1_CTSampleRatio",
      "unit": "enum",
      "rating": "medium",
+     "override": "high",
      "range": {
       "write": "0-2",
       "screen": "0-2"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 3,
      "offer": [
       0,
@@ -28174,6 +28175,7 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "medium",
+     "override": "high",
      "range": {
       "manual": "0-90",
       "write": "0-80"
@@ -28190,7 +28192,7 @@
       "default": 9000
      },
      "note": "The limit is worked out as it runs. The manual's 9 kW is its spec table's (PDF p.4), not a setting's range.",
-     "high": false,
+     "high": true,
      "tranche": 5,
      "offer": [
       0,
@@ -29125,12 +29127,13 @@
      "scale": 1,
      "decimals": 0,
      "rating": "medium",
+     "override": "high",
      "range": {
       "write": "10-101"
      },
      "default": 101,
      "note": "Setting 36 on the screen. Whether the limit is held isn't traced.",
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       10,
@@ -29146,12 +29149,13 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "medium",
+     "override": "high",
      "range": {
       "write": "400-595"
      },
      "default": 595,
      "note": "Setting 36 on the screen. Whether the limit is held isn't traced.",
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       400,

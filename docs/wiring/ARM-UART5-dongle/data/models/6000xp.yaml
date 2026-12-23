@@ -311,7 +311,7 @@ HR:
   110 b2: {field: FunctionEn1_ubMicroGridEn, unit: bool, rating: unused}
   110 b3: {field: FunctionEn1_ubBatShared, unit: bool, rating: high, range: {write: 0-1}, default: 0}
   110 b4: {field: FunctionEn1_ubChgLastEn, unit: bool, rating: unused}
-  110 b5-6: {field: FunctionEn1_CTSampleRatio, unit: enum, rating: medium, range: {write: 0-2, screen: 0-2}, default: 0, values: {0: "1000:1", 1: "3000:1", 2: "2000:1"}}
+  110 b5-6: {field: FunctionEn1_CTSampleRatio, unit: enum, rating: medium, override: high, range: {write: 0-2, screen: 0-2}, default: 0, values: {0: "1000:1", 1: "3000:1", 2: "2000:1"}}
   110 b7: {field: FunctionEn1_b7, unit: bool, rating: high, traced: true, range: {write: 0-1}, default: 1}
   110 b10: {field: FunctionEn1_b10, unit: bool, rating: low, override: low, range: {write: 0-1}, default: 0, note: "Never published: the owner's decision."}
   110 b12-13: {field: FunctionEn1_PVCTSampleRatio, unit: enum, rating: unused}
@@ -363,7 +363,7 @@ HR:
   169: {field: OngridEOD_Voltage, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 400-580, manual: 400-580}, default: 420}
   170: {field: RelayOverrideCmd, unit: bits, scale: 1, decimals: 0, rating: low, range: {write: 0-65535}, default: 0, note: "What it drives isn't traced."}
   176:
-    {field: MaxGridInputPower, unit: kW, scale: 0.1, decimals: 1, rating: medium, range: {manual: 0-90, write: 0-80}, default: 80, since: 0x12,
+    {field: MaxGridInputPower, unit: kW, scale: 0.1, decimals: 1, rating: medium, override: high, range: {manual: 0-90, write: 0-80}, default: 80, since: 0x12,
      older: {versions: "0x0D, 0x10", unit: W, scale: 1, range: {write: 0-8000}, default: 9000},
      note: "The limit is worked out as it runs. The manual's 9 kW is its spec table's (PDF p.4), not a setting's range."}
   177: {field: GenRatePower, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-7370, manual: 0-7369, site: 0-7370}, default: 7370, note: "The limit is worked out as it runs."}
@@ -410,8 +410,8 @@ HR:
   226 b3: {field: RunWithoutGrid, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "No screen shows it."}
   226 b4: {field: NPEConnectInner, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "The factory restore leaves it off. The v1.7.3 manual gives Enable as the default, the LuxPower manual Disable."}
   226 b15: {field: GenQuickChargeStart, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Stored. No screen shows it."}
-  227: {field: SystemChargeSOCLimit, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 10-101}, default: 101, note: "Setting 36 on the screen. Whether the limit is held isn't traced."}
-  228: {field: SystemChargeVoltLimit, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 400-595}, default: 595, note: "Setting 36 on the screen. Whether the limit is held isn't traced."}
+  227: {field: SystemChargeSOCLimit, unit: "%", scale: 1, decimals: 0, rating: medium, override: high, range: {write: 10-101}, default: 101, note: "Setting 36 on the screen. Whether the limit is held isn't traced."}
+  228: {field: SystemChargeVoltLimit, unit: V, scale: 0.1, decimals: 1, rating: medium, override: high, range: {write: 400-595}, default: 595, note: "Setting 36 on the screen. Whether the limit is held isn't traced."}
   229: {field: HoldWord229, scale: 1, decimals: 0, rating: low, range: {write: 1-65535}, default: 360}
   234: {field: HoldWord234, scale: 1, decimals: 0, rating: low, range: {write: 0-65535}, default: 0}
   237: {field: GenCoolTime, unit: min, scale: 0.1, decimals: 1, rating: low, override: high, range: {write: 0-255}, default: 0, note: "No screen shows it. What each timer holds off isn't traced."}

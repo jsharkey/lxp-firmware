@@ -382,7 +382,7 @@ the same label counts as manual agreement even when the text skips it.
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 103 | MaxBackFlow | — | — | — | no | low (user override) | Modbus 0-255 (0) |
-| HR 176 | MaxGridInputPower | kW | 0.1 | 1 | no | medium | manual 0-90; Modbus 0-80 (80); **before HR 9 high byte 0x12: whole W, Modbus 0-8000 (9000)** |
+| HR 176 | MaxGridInputPower | kW | 0.1 | 1 | no | high (user override) | manual 0-90; Modbus 0-80 (80); **before HR 9 high byte 0x12: whole W, Modbus 0-8000 (9000)** |
 | HR 206 | PeakShavingPower1 | — | — | — | no | n/a (not served) | — |
 | HR 207 | PeakShavingStartSOC1 | — | — | — | no | n/a (not served) | — |
 | HR 208 | PeakShavingStartVolt1 | — | — | — | no | n/a (not served) | — |
@@ -463,7 +463,7 @@ calculation give the same served value, so the 12000XP's rating carries over
 
 | field | basis |
 |---|---|
-| HR 176 | **medium:** LCD trace (setting 35 `P-grd`), in kW. The 6000XP manual is silent, and no Monitor Center page was fetched for this model. The Modbus PDF's W is contradicted by the LCD, as by the 12000XP HMI |
+| HR 176 | **high by user override** ([overrides](../provenance.md#user-overrides)). **Evidence alone: medium:** LCD trace (setting 35 `P-grd`), in kW. The 6000XP manual is silent, and no Monitor Center page was fetched for this model. The Modbus PDF's W is contradicted by the LCD, as by the 12000XP HMI |
 
 ### HR 232 — peak-shaving power 2
 
@@ -839,7 +839,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 ## History
 
 - 2026-12, the [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12) was narrowed (owner decision): the Overview is background only, and a page fetched for a
-  model counts like its manual. HR 176 on the 6000XP went from high to medium. On the 12000XP it stays high, on the site's script for that model.
+  model counts like its manual. HR 176 on the 6000XP went from high to medium, then back to high by user override. On the 12000XP it stays high, on the site's script for that model.
 
 ### IR 26-27 — Ptogrid / Ptouser
 

@@ -620,8 +620,8 @@ the same label counts as manual agreement even when the text skips it.
 | HR 150 | EqualizationInterval | d | 1 | 0 | no | high | manual 0-365; Modbus 0-365 (30) |
 | HR 151 | EqualizationTime | h | 1 | 0 | no | high | manual 0-24; Modbus 0-24 (0) |
 | HR 204 | BatCapacityMirror | Ah | 1 | 0 | yes | high | Modbus 1-65535 (150) |
-| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | no | medium | Modbus 10-101 (101) |
-| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | no | medium | Modbus 400-595 (595) |
+| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | no | high (user override) | Modbus 10-101 (101) |
+| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | no | high (user override) | Modbus 400-595 (595) |
 | HR 138-143 | — | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->
@@ -803,7 +803,7 @@ Only HR 227 and 228 are traced on the LCD.
 
 | field | basis |
 |---|---|
-| HR 227, 228 | **medium:** LCD trace (setting 36) only. The 6000XP manual is silent, and no Monitor Center page was fetched for this model ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)) |
+| HR 227, 228 | **high by user override** ([overrides](../provenance.md#user-overrides)). **Evidence alone: medium:** LCD trace (setting 36) only. The 6000XP manual is silent, and no Monitor Center page was fetched for this model ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)) |
 
 ## XR 60
 
@@ -1449,7 +1449,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 ## History
 
 - 2026-12, the [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12) was narrowed (owner decision): the Overview is background only, and a page fetched for a
-  model counts like its manual. HR 227 and 228 went from high to medium on the 6000XP and from low to medium on the 18kPV.
+  model counts like its manual. HR 227 and 228 went from high to medium on the 6000XP (then back to high by user override) and from low to medium on the 18kPV.
 
 ### HR 147-148 — battery capacity / nominal voltage
 
