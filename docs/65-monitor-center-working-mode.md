@@ -340,8 +340,11 @@ them on the 18kPV is as expected: we traced an older image.
 
 Tried with `eg4_session.js inputs` and `hunt`, so nobody needs to repeat them:
 
-- **Raw input registers:** `remoteRead/readInput` answered HTTP 400 to a register range and to every name tried, even `INPUT_HP_TEST_RESULT_1`, which a site
-  script expects back. No saved page calls it, so its accepted names are unknown.
+- **Raw input registers: `noPermission`.** Three endpoints read input registers; this account may not use any. `remoteRead/readMultiInput` (a register range)
+  and `remoteRead/readSingle` (`cmdType 4`) both answer `noPermission`; `remoteRead/readInput` wants a range *and* a named `inputParam` together and still 400s.
+  Holding reads (`remoteRead/read`) work, so reading input registers is a maintenance/installer permission this owner-level account lacks. Diagnosed with
+  `eg4_session.js inputprobe` (full logs in `lxp-factory/firmware_archive/eg4_inputs/probe_*.json`). The route to raw input registers is a dongle packet
+  capture or the inverter's local RS485, not this site.
 - **Setting templates** (`template/list`): none for the XR 60, FlexBOSS 18 or 21, 12kPV, 18kPV or 12000XP.
 - **Firmware:** the lists by model add no files. They do confirm that `FCAA` is `FLEX_BOSS_100` and `IAAB` is `POWER_HUB`.
 - **Dongle settings:** `readDatalogParam/read` answers `FIRMWARE_VERSION` and `INPUT_INTERVAL`, and refuses four guesses. The dongle on the online 12000XP runs `V2.07` and
@@ -362,5 +365,6 @@ For a newly saved page, add it to `PAGES` in the tool.
 - **The pages leave out what the owner's account can't see**, such as the grid-protection and reactive-power settings. The site's scripts name
   many of them, but their labels and ranges are on the older *Remote Set* pages.
 - **The same read of an 18kPV** (`names --each`) would settle its own registers and the HR 226 question. Only a 12000XP was online.
-- **The 18kPV's `BatStatus5` and `BatStatusInv`** come from a register we haven't found ([bms](wiring/ARM-UART5-dongle/topics/bms.md#conflicts)).
+- **The 18kPV's `BatStatus5` and `BatStatusInv`** come from a register we haven't found ([bms](wiring/ARM-UART5-dongle/topics/bms.md#conflicts)). The monitor
+  site can't help: it won't serve input-register reads to this account (above). A dongle packet capture of the 18kPV is the way.
 - **The GridBOSS's live page** wasn't saved: the site only loads that part for an account with a GridBOSS. Its stored-data page was ([above](#the-gridbosss-stored-data-page)).
