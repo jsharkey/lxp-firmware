@@ -5,6 +5,7 @@ GridBOSS (IAAB) register map and its consumers (read-only RE tool).
   python3 tools/gridboss_regs.py map hr [lo hi]     # register -> RAM, boot and default value
   python3 tools/gridboss_regs.py map ir [lo hi]
   python3 tools/gridboss_regs.py users [lo hi]      # HR -> code that reads its RAM
+                                                    # lo and hi are both included
   python3 tools/gridboss_regs.py ptrs               # places that take a pointer into the settings struct
 
 map    runs the image's own bank serializer in the emulator and gives each RAM read to the
@@ -185,14 +186,14 @@ def main():
     lo, hi = span()
     if sys.argv[1] == "map":
         for r in sorted(src):
-            if lo <= r < hi:
+            if lo <= r <= hi:
                 print("%s%-4d boot=%-5d default=%-5s %s" % (space.upper(), r, val[r], dfl.get(r, "-"),
                       " ".join("0x%08x/%d" % x for x in src[r])))
         return
     loads, stores, _ = scan()
     fn = {A["hr"], A["ir"], A["write"], A["defaults"]}
     for r in sorted(src):
-        if lo <= r < hi:
+        if lo <= r <= hi:
             u = defaultdict(list)
             for a, s in src[r]:
                 for x in range(s):
