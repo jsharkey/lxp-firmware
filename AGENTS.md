@@ -168,6 +168,11 @@ the authoritative file is invisible to the next agent.
 - Those files share a [by-model layout](docs/wiring/ARM-UART5-dongle/provenance.md#by-model-layout): fixed sections, one table
   per inverter model. `python3 tools/dongle_fields.py --check` enforces it. GridBOSS registers follow
   [one file per meaning](docs/wiring/ARM-UART5-dongle/provenance.md#gridboss-files).
+- **Some of those files have generated tables.** They are moving to data, a group at a time:
+  [`data/files.yaml`](docs/wiring/ARM-UART5-dongle/data/files.yaml) lists the ones that have. There, change a unit, scale, rating,
+  range or description in [`data/`](docs/wiring/ARM-UART5-dongle/data/README.md), never in the table; the text around the tables is
+  still written by hand. In every other file, edit the table as before. Either way, run `make dongle-docs` and commit what it
+  changes. `make test` fails if a table and its data disagree.
 - Leave a breadcrumb: when you move a fact into one of these subdirs, point the
   old numbered doc at it (the existing "Authoritative wiring:" / "Dongle
   registers:" banners are the pattern).

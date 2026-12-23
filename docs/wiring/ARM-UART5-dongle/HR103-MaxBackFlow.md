@@ -4,9 +4,10 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 103 | MaxBackFlow | Export (feed-in) power percent | Export (feed-in) power cap, active only while export is enabled (HR 21 bit 15; clearing it zeroes HR 103 on the 12000XP). Unit differs per model: 12000XP whole % (HMI 0-100; the Modbus write accepts 0-255), 18kPV 0.1 kW (default 120 = 12.0 kW). 6000XP serves it (0-255 accepted) but no screen or manual shows it, so its unit isn't traced. | HMI trace |
+| HR 103 | MaxBackFlow | Export (feed-in) power limit | Cap on the power sent out to the grid. It only matters while export is enabled (HR 21 bit 15). **12000XP:** Clearing HR 21 bit 15 on the screen zeroes it. **18kPV:** Refused unless HR 21 bit 15 is set. Clearing HR 21 bit 15, or setting HR 110 bit 1, zeroes it. **6000XP:** No screen or manual shows it, so its unit isn't traced. **XR 60:** Refused unless HR 21 bit 15 is set. Clearing HR 21 bit 15, or setting HR 110 bit 1 or 2, zeroes it. | HMI trace |
 
 ## Behavior
 
@@ -18,9 +19,10 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 103 | MaxBackFlow | % | 1 | 0 | yes | low (user override) | HMI 0-100; Modbus write 0-255 |
+| HR 103 | MaxBackFlow | % | 1 | 0 | yes | low (user override) | HMI 0-100; Modbus 0-255 |
 
 - **Served from:** u16 `0x2000c8f8` ÷ 10 (stored in 0.1 %, so HR 103 = 50 stores 500).
 - **Shown as:** `Export Power Percent:`, Settings › Application p3/4 (Hybrid Setting) row 3, `47%`.
@@ -41,9 +43,10 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 103 104 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 103 | MaxBackFlow | kW | 0.1 | 1 | yes | very high | 0-255 (120 = 12.0 kW) |
+| HR 103 | MaxBackFlow | kW | 0.1 | 1 | yes | very high | manual 0-255; Modbus 0-255 (120) |
 
 - **Served from:** byte `0x20008994`; same byte as VP `5114` high byte.
 - **Shown as:** `Max Export to Grid(kW)`, u8 2.1 digits, on the export page (p56, p60 editable; p57, p61, p31 shown).
@@ -65,9 +68,10 @@
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 103 | MaxBackFlow | — | — | — | no | low (user override) | 0-255 (0) |
+| HR 103 | MaxBackFlow | — | — | — | no | low (user override) | Modbus 0-255 (0) |
 
 - **Served from:** u16 `0x20006448` ÷ 10.
 - **Shown as:** nothing. It isn't on the emulated segment LCD, and the 6000XP manual v1.7.3 is silent.
@@ -80,9 +84,10 @@
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 103 | MaxBackFlow | kW | 0.1 | 1 | no | medium | 0-4095 (120) |
+| HR 103 | MaxBackFlow | kW | 0.1 | 1 | no | medium | Modbus 0-4095 (120) |
 
 ### Where each register lives (XR 60)
 
@@ -100,9 +105,10 @@
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 103 | MaxBackFlow | — | — | — | no | n/a (inherited) | 0-255 (120) |
+| HR 103 | MaxBackFlow | — | — | — | no | n/a (inherited) | Modbus 0-255 (120) |
 
 - **Nothing uses it.** A write to HR 21 with bit 15 clear sets it to 0, as on the inverters.
 

@@ -1,4 +1,4 @@
-# TRIAL (see ../README.md): IR 121-126, 140-152 and 193-194, and HR 103, 120 and 176, only.
+# Which register holds what on this model. See ../README.md; ../files.yaml says which registers are covered.
 model: 18kPV
 firmware: FAAB-1Bxx_20240528_App
 IR:
@@ -26,11 +26,74 @@ HR:
   103: {field: MaxBackFlow, unit: kW, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 0-255, write: 0-255}, default: 120, needs: HR 21 bit 15, note: "Clearing HR 21 bit 15, or setting HR 110 bit 1, zeroes it."}
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
   120 b1-3:
-    {field: stSysEnable_ACChargeType, unit: enum, rating: high, traced: true, range: {screen: 0-1, write: 0-7}, default: 0,
-     values: {0: charge whenever below the stop limit, 1: wait for the start threshold (HR 160 or HR 158)},
+    {field: ACChargeWaitForStart, unit: enum, rating: high, traced: true, range: {screen: 0-1, write: 0-7}, default: 0,
      note: "2-7 act as 0. HR 179 bit 9 picks SOC or voltage."}
   120 b4-5: {field: stSysEnable_DischgCtrlType, unit: enum, rating: low, range: {write: 0-3}, default: 0, note: "Stored, not shown. HR 179 bit 10 is the discharge page's selector."}
   120 b6: {field: stSysEnable_OnGridEODType, unit: enum, rating: low, range: {write: 0-1}, default: 0}
   120 b7: {field: stSysEnable_GenChargeType, unit: enum, rating: low, range: {write: 0-1}, default: 0, note: "Stored, but nothing acts on it. HR 179 bit 9 makes this choice."}
   176: {field: MaxGridInputPower, unit: kW, rating: {name: high, unit: medium}, range: {write: 0-65535}, default: 65535}
 tranche: {103: 5, 120: 6, 176: 6}
+limits:
+  soc-cutoff:
+    125: {min: 0, max: HR 105}
+    105: {min: HR 125, max: 90}
+  volt-cutoff:
+    100: {min: 400, max: HR 169}
+    169: {min: [400, HR 100], max: 560}
+  float:
+    144: {min: 500, max: [HR 99, 580]}
+    99: {min: [500, HR 144], max: 590}
+  ac-chg-volt:
+    158: {min: 400, max: HR 159 - 20}
+    159: {min: HR 158 + 20, max: 590}
+  ac-chg-soc:
+    160: {min: 0, max: HR 67 - 1}
+    67: {min: HR 160 + 1, max: 100}
+  gen-chg-volt:
+    194: {min: 400, max: HR 195 - 20}
+    195: {min: HR 194 + 20, max: 590}
+  gen-chg-soc:
+    196: {min: 0, max: HR 197 - 1}
+    197: {min: HR 196 + 1, max: 100}
+  smart-load-volt:
+    214: {min: 400, max: HR 213 - 20}
+    213: {min: HR 214 + 20, max: 590}
+  smart-load-soc:
+    216: {min: 0, max: HR 215 - 5}
+    215: {min: HR 216 + 5, max: 100}
+  grid-uv:
+    37: {min: 0, max: HR 33}
+    33: {min: HR 37, max: HR 29}
+    29: {min: HR 33, max: 2299}
+  grid-ov:
+    30: {min: 2301, max: HR 34}
+    34: {min: HR 30, max: HR 38}
+    38: {min: HR 34, max: 3200}
+  grid-uf:
+    50: {min: 4500, max: HR 46}
+    46: {min: HR 50, max: HR 42}
+    42: {min: HR 46, max: 5999}
+  grid-of:
+    43: {min: 5001, max: HR 47}
+    47: {min: HR 43, max: HR 51}
+    51: {min: HR 47, max: 6700}
+  ovf-derate:
+    115: {min: 5001, max: HR 124 - 1}
+    124: {min: HR 115 + 1, max: 6700}
+  uvf-derate:
+    135: {min: 0, max: HR 134}
+    134: {min: HR 135, max: 6000}
+  dischg-start:
+    117: {min: 0, max: HR 116 - 1}
+    116: {min: HR 117 + 1, max: 65535}
+  volt-watt:
+    181: {min: 2520, max: HR 182 - 24}
+    182: {min: HR 181 + 24, max: 2640}
+  one-sided:
+    207: {min: HR 105 + 1, max: 100}
+    218: {min: HR 105 + 1, max: 100}
+    208: {min: HR 169 + 1, max: 590}
+    219: {min: HR 169 + 1, max: 590}
+    221: {min: HR 220 + 1, max: 255}
+    223: {min: HR 222 + 20, max: 800}
+    118: {min: 400, max: HR 99 - 21}

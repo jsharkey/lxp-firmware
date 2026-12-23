@@ -314,6 +314,17 @@
    "source": "HMI trace",
    "was": "stSysEnable.ACChargeType"
   },
+  "ACChargeWaitForStart": {
+   "name": "AC charge waits for the start threshold",
+   "description": "Whether charging from the grid waits until the battery falls to the start threshold (HR 160 or HR 158). These are the Modbus PDF's ACChargeType bits, with another meaning.",
+   "values": {
+    "0": "charge whenever below the stop limit",
+    "1": "wait for the start threshold"
+   },
+   "topic": "ac-charge",
+   "source": "HMI trace",
+   "aka": "stSysEnable_ACChargeType"
+  },
   "stSysEnable_DischgCtrlType": {
    "name": "Discharge control",
    "description": "Whether the discharge limits are read as battery voltage or as SOC.",
@@ -766,7 +777,171 @@
       240
      ]
     }
-   ]
+   ],
+   "limits": {
+    "soc-cutoff": {
+     "125": {
+      "min": 0,
+      "max": [
+       "HR 105",
+       "HR 164"
+      ]
+     },
+     "105": {
+      "min": [
+       10,
+       "HR 125"
+      ],
+      "max": 100
+     },
+     "164": {
+      "min": "HR 125",
+      "max": 100
+     }
+    },
+    "volt-cutoff": {
+     "100": {
+      "min": 400,
+      "max": [
+       "HR 162",
+       "HR 169"
+      ]
+     },
+     "162": {
+      "min": [
+       400,
+       "HR 100"
+      ],
+      "max": 560
+     },
+     "169": {
+      "min": [
+       400,
+       "HR 100"
+      ],
+      "max": 580
+     }
+    },
+    "ac-chg-volt": {
+     "158": {
+      "min": 384,
+      "max": [
+       "HR 159",
+       570
+      ]
+     },
+     "159": {
+      "min": [
+       480,
+       "HR 158"
+      ],
+      "max": 590
+     }
+    },
+    "ac-chg-soc": {
+     "160": {
+      "min": 1,
+      "max": [
+       "HR 161",
+       90
+      ]
+     },
+     "161": {
+      "min": [
+       20,
+       "HR 160"
+      ],
+      "max": 100
+     }
+    },
+    "gen-chg-volt": {
+     "194": {
+      "min": 384,
+      "max": [
+       "HR 195",
+       570
+      ]
+     },
+     "195": {
+      "min": [
+       480,
+       "HR 194"
+      ],
+      "max": 590
+     }
+    },
+    "gen-chg-soc": {
+     "196": {
+      "min": 1,
+      "max": [
+       "HR 197",
+       90
+      ]
+     },
+     "197": {
+      "min": [
+       20,
+       "HR 196"
+      ],
+      "max": 100
+     }
+    },
+    "smart-load-volt": {
+     "214": {
+      "min": 400,
+      "max": "HR 213 - 20"
+     },
+     "213": {
+      "min": "HR 214 + 20",
+      "max": 590
+     }
+    },
+    "smart-load-soc": {
+     "216": {
+      "min": 0,
+      "max": "HR 215 - 5"
+     },
+     "215": {
+      "min": "HR 216 + 5",
+      "max": 100
+     }
+    },
+    "ac-couple-soc": {
+     "220": {
+      "min": 0,
+      "max": [
+       "HR 221",
+       100
+      ]
+     },
+     "221": {
+      "min": "HR 220",
+      "max": 101
+     }
+    },
+    "ac-couple-volt": {
+     "222": {
+      "min": 400,
+      "max": [
+       "HR 223",
+       580
+      ]
+     },
+     "223": {
+      "min": "HR 222",
+      "max": 590
+     }
+    },
+    "one-sided": {
+     "144": {
+      "min": 480,
+      "max": [
+       "HR 99",
+       580
+      ]
+     }
+    }
+   }
   },
   "18kPV": {
    "firmware": "FAAB-1Bxx_20240528_App",
@@ -1038,7 +1213,7 @@
      "register": 120,
      "words": 1,
      "mask": 14,
-     "field": "stSysEnable_ACChargeType",
+     "field": "ACChargeWaitForStart",
      "unit": "enum",
      "rating": "high",
      "traced": true,
@@ -1056,7 +1231,7 @@
      ],
      "options": {
       "0": "charge whenever below the stop limit",
-      "1": "wait for the start threshold (HR 160 or HR 158)"
+      "1": "wait for the start threshold"
      }
     },
     {
@@ -1151,7 +1326,234 @@
       65535
      ]
     }
-   ]
+   ],
+   "limits": {
+    "soc-cutoff": {
+     "125": {
+      "min": 0,
+      "max": "HR 105"
+     },
+     "105": {
+      "min": "HR 125",
+      "max": 90
+     }
+    },
+    "volt-cutoff": {
+     "100": {
+      "min": 400,
+      "max": "HR 169"
+     },
+     "169": {
+      "min": [
+       400,
+       "HR 100"
+      ],
+      "max": 560
+     }
+    },
+    "float": {
+     "144": {
+      "min": 500,
+      "max": [
+       "HR 99",
+       580
+      ]
+     },
+     "99": {
+      "min": [
+       500,
+       "HR 144"
+      ],
+      "max": 590
+     }
+    },
+    "ac-chg-volt": {
+     "158": {
+      "min": 400,
+      "max": "HR 159 - 20"
+     },
+     "159": {
+      "min": "HR 158 + 20",
+      "max": 590
+     }
+    },
+    "ac-chg-soc": {
+     "160": {
+      "min": 0,
+      "max": "HR 67 - 1"
+     },
+     "67": {
+      "min": "HR 160 + 1",
+      "max": 100
+     }
+    },
+    "gen-chg-volt": {
+     "194": {
+      "min": 400,
+      "max": "HR 195 - 20"
+     },
+     "195": {
+      "min": "HR 194 + 20",
+      "max": 590
+     }
+    },
+    "gen-chg-soc": {
+     "196": {
+      "min": 0,
+      "max": "HR 197 - 1"
+     },
+     "197": {
+      "min": "HR 196 + 1",
+      "max": 100
+     }
+    },
+    "smart-load-volt": {
+     "214": {
+      "min": 400,
+      "max": "HR 213 - 20"
+     },
+     "213": {
+      "min": "HR 214 + 20",
+      "max": 590
+     }
+    },
+    "smart-load-soc": {
+     "216": {
+      "min": 0,
+      "max": "HR 215 - 5"
+     },
+     "215": {
+      "min": "HR 216 + 5",
+      "max": 100
+     }
+    },
+    "grid-uv": {
+     "37": {
+      "min": 0,
+      "max": "HR 33"
+     },
+     "33": {
+      "min": "HR 37",
+      "max": "HR 29"
+     },
+     "29": {
+      "min": "HR 33",
+      "max": 2299
+     }
+    },
+    "grid-ov": {
+     "30": {
+      "min": 2301,
+      "max": "HR 34"
+     },
+     "34": {
+      "min": "HR 30",
+      "max": "HR 38"
+     },
+     "38": {
+      "min": "HR 34",
+      "max": 3200
+     }
+    },
+    "grid-uf": {
+     "50": {
+      "min": 4500,
+      "max": "HR 46"
+     },
+     "46": {
+      "min": "HR 50",
+      "max": "HR 42"
+     },
+     "42": {
+      "min": "HR 46",
+      "max": 5999
+     }
+    },
+    "grid-of": {
+     "43": {
+      "min": 5001,
+      "max": "HR 47"
+     },
+     "47": {
+      "min": "HR 43",
+      "max": "HR 51"
+     },
+     "51": {
+      "min": "HR 47",
+      "max": 6700
+     }
+    },
+    "ovf-derate": {
+     "115": {
+      "min": 5001,
+      "max": "HR 124 - 1"
+     },
+     "124": {
+      "min": "HR 115 + 1",
+      "max": 6700
+     }
+    },
+    "uvf-derate": {
+     "135": {
+      "min": 0,
+      "max": "HR 134"
+     },
+     "134": {
+      "min": "HR 135",
+      "max": 6000
+     }
+    },
+    "dischg-start": {
+     "117": {
+      "min": 0,
+      "max": "HR 116 - 1"
+     },
+     "116": {
+      "min": "HR 117 + 1",
+      "max": 65535
+     }
+    },
+    "volt-watt": {
+     "181": {
+      "min": 2520,
+      "max": "HR 182 - 24"
+     },
+     "182": {
+      "min": "HR 181 + 24",
+      "max": 2640
+     }
+    },
+    "one-sided": {
+     "207": {
+      "min": "HR 105 + 1",
+      "max": 100
+     },
+     "218": {
+      "min": "HR 105 + 1",
+      "max": 100
+     },
+     "208": {
+      "min": "HR 169 + 1",
+      "max": 590
+     },
+     "219": {
+      "min": "HR 169 + 1",
+      "max": 590
+     },
+     "221": {
+      "min": "HR 220 + 1",
+      "max": 255
+     },
+     "223": {
+      "min": "HR 222 + 20",
+      "max": 800
+     },
+     "118": {
+      "min": 400,
+      "max": "HR 99 - 21"
+     }
+    }
+   }
   },
   "6000XP": {
    "firmware": "ccaa-xx12xx_comm_250806",
@@ -1573,7 +1975,171 @@
       80
      ]
     }
-   ]
+   ],
+   "limits": {
+    "soc-cutoff": {
+     "125": {
+      "min": 0,
+      "max": [
+       "HR 105",
+       "HR 164"
+      ]
+     },
+     "105": {
+      "min": [
+       10,
+       "HR 125"
+      ],
+      "max": 100
+     },
+     "164": {
+      "min": "HR 125",
+      "max": 100
+     }
+    },
+    "volt-cutoff": {
+     "100": {
+      "min": 400,
+      "max": [
+       "HR 162",
+       "HR 169"
+      ]
+     },
+     "162": {
+      "min": [
+       400,
+       "HR 100"
+      ],
+      "max": 560
+     },
+     "169": {
+      "min": [
+       400,
+       "HR 100"
+      ],
+      "max": 580
+     }
+    },
+    "ac-chg-volt": {
+     "158": {
+      "min": 384,
+      "max": [
+       "HR 159",
+       570
+      ]
+     },
+     "159": {
+      "min": [
+       480,
+       "HR 158"
+      ],
+      "max": 590
+     }
+    },
+    "ac-chg-soc": {
+     "160": {
+      "min": 1,
+      "max": [
+       "HR 161",
+       90
+      ]
+     },
+     "161": {
+      "min": [
+       20,
+       "HR 160"
+      ],
+      "max": 100
+     }
+    },
+    "gen-chg-volt": {
+     "194": {
+      "min": 384,
+      "max": [
+       "HR 195",
+       570
+      ]
+     },
+     "195": {
+      "min": [
+       480,
+       "HR 194"
+      ],
+      "max": 590
+     }
+    },
+    "gen-chg-soc": {
+     "196": {
+      "min": 1,
+      "max": [
+       "HR 197",
+       90
+      ]
+     },
+     "197": {
+      "min": [
+       20,
+       "HR 196"
+      ],
+      "max": 100
+     }
+    },
+    "smart-load-volt": {
+     "214": {
+      "min": 400,
+      "max": "HR 213 - 20"
+     },
+     "213": {
+      "min": "HR 214 + 20",
+      "max": 590
+     }
+    },
+    "smart-load-soc": {
+     "216": {
+      "min": 0,
+      "max": "HR 215 - 5"
+     },
+     "215": {
+      "min": "HR 216 + 5",
+      "max": 100
+     }
+    },
+    "ac-couple-soc": {
+     "220": {
+      "min": 0,
+      "max": [
+       "HR 221",
+       100
+      ]
+     },
+     "221": {
+      "min": "HR 220",
+      "max": 101
+     }
+    },
+    "ac-couple-volt": {
+     "222": {
+      "min": 400,
+      "max": [
+       "HR 223",
+       580
+      ]
+     },
+     "223": {
+      "min": "HR 222",
+      "max": 590
+     }
+    },
+    "one-sided": {
+     "144": {
+      "min": 480,
+      "max": [
+       "HR 99",
+       580
+      ]
+     }
+    }
+   }
   },
   "XR 60": {
    "firmware": "FCAA-07xx_M3_App_20260713",
@@ -1939,7 +2505,234 @@
       65535
      ]
     }
-   ]
+   ],
+   "limits": {
+    "soc-cutoff": {
+     "125": {
+      "min": 0,
+      "max": "HR 105"
+     },
+     "105": {
+      "min": "HR 125",
+      "max": 100
+     }
+    },
+    "volt-cutoff": {
+     "100": {
+      "min": 750,
+      "max": "HR 169"
+     },
+     "169": {
+      "min": "HR 100",
+      "max": 1180
+     }
+    },
+    "float": {
+     "144": {
+      "min": 800,
+      "max": "HR 99"
+     },
+     "99": {
+      "min": "HR 144",
+      "max": 1180
+     }
+    },
+    "ac-chg-volt": {
+     "158": {
+      "min": 750,
+      "max": "HR 159 - 50"
+     },
+     "159": {
+      "min": "HR 158 + 50",
+      "max": 1180
+     }
+    },
+    "ac-chg-soc": {
+     "160": {
+      "min": 0,
+      "max": [
+       "HR 67 - 1",
+       90
+      ]
+     },
+     "67": {
+      "min": "HR 160 + 1",
+      "max": 100
+     }
+    },
+    "gen-chg-volt": {
+     "194": {
+      "min": 750,
+      "max": "HR 195 - 50"
+     },
+     "195": {
+      "min": "HR 194 + 50",
+      "max": 1180
+     }
+    },
+    "gen-chg-soc": {
+     "196": {
+      "min": 0,
+      "max": "HR 197 - 1"
+     },
+     "197": {
+      "min": "HR 196 + 1",
+      "max": 100
+     }
+    },
+    "smart-load-volt": {
+     "214": {
+      "min": 750,
+      "max": "HR 213 - 50"
+     },
+     "213": {
+      "min": "HR 214 + 50",
+      "max": 1180
+     }
+    },
+    "smart-load-soc": {
+     "216": {
+      "min": 0,
+      "max": "HR 215 - 5"
+     },
+     "215": {
+      "min": "HR 216 + 5",
+      "max": 100
+     }
+    },
+    "ac-couple-volt": {
+     "222": {
+      "min": 750,
+      "max": "HR 223 - 50"
+     },
+     "223": {
+      "min": "HR 222 + 50",
+      "max": 1180
+     }
+    },
+    "grid-uv": {
+     "37": {
+      "min": 0,
+      "max": "HR 33"
+     },
+     "33": {
+      "min": "HR 37",
+      "max": "HR 29"
+     },
+     "29": {
+      "min": "HR 33",
+      "max": 2299
+     }
+    },
+    "grid-ov": {
+     "30": {
+      "min": 2301,
+      "max": "HR 34"
+     },
+     "34": {
+      "min": "HR 30",
+      "max": "HR 38"
+     },
+     "38": {
+      "min": "HR 34",
+      "max": 3200
+     }
+    },
+    "grid-uf": {
+     "50": {
+      "min": 4500,
+      "max": "HR 46"
+     },
+     "46": {
+      "min": "HR 50",
+      "max": "HR 42"
+     },
+     "42": {
+      "min": "HR 46",
+      "max": 5999
+     }
+    },
+    "grid-of": {
+     "43": {
+      "min": 5001,
+      "max": "HR 47"
+     },
+     "47": {
+      "min": "HR 43",
+      "max": "HR 51"
+     },
+     "51": {
+      "min": "HR 47",
+      "max": 6700
+     }
+    },
+    "ovf-derate": {
+     "115": {
+      "min": 5001,
+      "max": "HR 124 - 1"
+     },
+     "124": {
+      "min": "HR 115 + 1",
+      "max": 6700
+     }
+    },
+    "uvf-derate": {
+     "135": {
+      "min": 0,
+      "max": "HR 134"
+     },
+     "134": {
+      "min": "HR 135",
+      "max": 6000
+     }
+    },
+    "dischg-start": {
+     "117": {
+      "min": 0,
+      "max": "HR 116 - 1"
+     },
+     "116": {
+      "min": "HR 117 + 1",
+      "max": 65535
+     }
+    },
+    "volt-watt": {
+     "181": {
+      "min": 2520,
+      "max": "HR 182 - 24"
+     },
+     "182": {
+      "min": "HR 181 + 24",
+      "max": 2640
+     }
+    },
+    "one-sided": {
+     "118": {
+      "min": "HR 100",
+      "max": "HR 99 - 21"
+     },
+     "207": {
+      "min": "HR 105 + 1",
+      "max": 100
+     },
+     "218": {
+      "min": "HR 105",
+      "max": 100
+     },
+     "208": {
+      "min": "HR 169 + 1",
+      "max": 1180
+     },
+     "219": {
+      "min": "HR 169 + 1",
+      "max": 1180
+     },
+     "221": {
+      "min": "HR 220 + 1",
+      "max": 255
+     }
+    }
+   }
   },
   "GridBOSS": {
    "firmware": "IAAB-16xx_20250925_APP_preENC",
@@ -1976,8 +2769,147 @@
      "decimals": 0,
      "rating": "medium",
      "high": false
+    },
+    {
+     "space": "HR",
+     "register": 103,
+     "words": 1,
+     "field": "MaxBackFlow",
+     "rating": "inherited",
+     "range": {
+      "write": "0-255"
+     },
+     "default": 120,
+     "high": false,
+     "offer": [
+      0,
+      255
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 120,
+     "words": 1,
+     "mask": 1,
+     "field": "stSysEnable_HalfHourACChrStartEn",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 120,
+     "words": 1,
+     "mask": 14,
+     "field": "stSysEnable_ACChargeType",
+     "rating": "inherited",
+     "range": {
+      "write": "0-7"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      7
+     ],
+     "options": {
+      "0": "off",
+      "1": "time windows (HR 68-73)",
+      "2": "battery voltage (HR 158/159)",
+      "3": "SOC (HR 160/161)",
+      "4": "voltage and time",
+      "5": "SOC and time"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 120,
+     "words": 1,
+     "mask": 48,
+     "field": "stSysEnable_DischgCtrlType",
+     "rating": "inherited",
+     "range": {
+      "write": "0-3"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      3
+     ],
+     "options": {
+      "0": "voltage",
+      "1": "SOC"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 120,
+     "words": 1,
+     "mask": 64,
+     "field": "stSysEnable_OnGridEODType",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "voltage",
+      "1": "SOC"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 120,
+     "words": 1,
+     "mask": 128,
+     "field": "stSysEnable_GenChargeType",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "HR 179 bit 9 makes this choice.",
+     "high": false,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "voltage",
+      "1": "SOC"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 176,
+     "words": 1,
+     "field": "MaxGridInputPower",
+     "rating": "inherited",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      65535
+     ]
     }
-   ]
+   ],
+   "limits": {}
   }
  }
 }

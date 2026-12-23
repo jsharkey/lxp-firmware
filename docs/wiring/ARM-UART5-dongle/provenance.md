@@ -941,6 +941,8 @@ Every `IR*`/`HR*` file has the same sections, in this order. Good examples:
 | `## Test coverage` | as before |
 | `## History` | old ratings and corrections, one line each |
 
+In the files that [have moved to the data](data/README.md), these tables are generated: edit `data/`, not the table.
+
 Rules (✅ = enforced by `tools/dongle_fields.py --check`):
 
 - ✅ **A confidence cell holds only the rating**, e.g. `high`, `high name, medium unit`,

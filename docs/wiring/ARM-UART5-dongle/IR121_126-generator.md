@@ -4,19 +4,18 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | models | name | description | metadata source |
 |---|---|---|---|---|---|
-| IR 121 | GenVolt | all | Generator voltage | Generator-port voltage, 0.1 V. On the 12000XP it is the same word as IR 13 (VacS): the generator input shares the S-phase sense. | HMI trace |
-| IR 122 | GenFreq | all | Generator frequency | Generator frequency, 0.01 Hz (served raw; LCDs show it at 0.1 Hz or 0.01 Hz). | HMI trace |
-| IR 123 | GenPower | 18kPV, 6000XP (unconfirmed), XR 60 | Generator power | GEN-port power in whole W. 18kPV: the generator's power on generator input and the AC-coupled power while AC couple is on (which of the two the RAM carries in mixed cases is not proven). XR 60: the power that the generator energy counters add up. | firmware trace |
-| IR 123 | UptimeSeconds | 12000XP | Uptime counter | A free-running seconds counter that wraps at 65536. It isn't generator power, which on the 12000XP is IR 27 while IR 77 bit 0 = 1. | firmware trace |
-| IR 124 | Egen_day | 18kPV, 6000XP (unconfirmed), XR 60 | Generator energy today | Today's GEN-port energy in 0.1 kWh. 18kPV: counted while a generator is the AC input or AC coupling is engaged, above 100 W. XR 60: counted while the generator flag is set. | firmware trace |
-| IR 124 | StatusBytes | 12000XP | Status bytes | Two unrelated status bytes: high, a byte from the safety processor whose meaning is open; low, the failure bits of the settings-flash writer. | firmware trace |
-| IR 125 | Egen_all L | 18kPV, XR 60 | Generator energy lifetime, low word | Low word of the lifetime GEN-port energy, 0.1 kWh, counted as IR 124. | firmware trace |
-| IR 125 | ArmFlags L | 12000XP, 6000XP | ARM flag word, bits 0-15 | Low half of the communication CPU's own flag word (`0x2000d890` / `0x200071a8`). Only some bits are known. | firmware trace |
-| IR 126 | Egen_all H | 18kPV, XR 60 | Generator energy lifetime, high word | High word of the lifetime GEN-port energy. | firmware trace |
-| IR 126 | ArmFlags H | 12000XP, 6000XP | ARM flag word, bits 16-31 | High half of the same flag word. Bit 8 is the next row; only some others are known. | firmware trace |
-| IR 126 b8 | ACFirstActive | 12000XP, 6000XP | AC First window active | 1 while the inverter's clock is inside any of the three AC First windows (HR 152-157), 0 otherwise. It compares only the clock and the windows, so it doesn't say that the grid is carrying the loads. | firmware trace |
+| IR 121 | GenVolt | all | Generator voltage | Voltage at the generator port. **12000XP:** The same word as IR 13: the generator input shares the S-phase sense. **6000XP:** The same RAM as IR 13. Which leg or line it is isn't traced. | HMI trace |
+| IR 122 | GenFreq | all | Generator frequency | Frequency at the generator port. | HMI trace |
+| IR 123 | UptimeSeconds | 12000XP | Uptime counter | Free-running seconds counter that wraps at 65536. | firmware trace |
+| IR 123 | GenPower | 18kPV, 6000XP (unconfirmed), XR 60 | Generator power | Power at the GEN port. The port also carries AC-coupled PV, so it isn't always a generator's. **18kPV:** The generator's power on generator input, the AC-coupled power while AC couple is on. Which of the two it carries in mixed cases isn't proven. **XR 60:** The power that the generator energy counters add up. | firmware trace |
+| IR 124 | StatusBytes | 12000XP | Status bytes | Two unrelated status bytes. Bits 8-15: A byte from the safety processor; meaning open; Bits 0-7: Failure bits of the settings-flash writer. | firmware trace |
+| IR 124 | Egen_day | 18kPV, 6000XP (unconfirmed), XR 60 | Generator energy today | Today's energy at the GEN port, from the same power as GenPower. **18kPV:** Counted while a generator is the AC input or AC coupling is engaged, above 100 W. **XR 60:** Counted while the generator flag is set. | firmware trace |
+| IR 125/126 | ArmFlags | 12000XP, 6000XP | ARM flag word | The communication CPU's own flag word. Only some bits are known. | firmware trace |
+| IR 125/126 | Egen_all | 18kPV, XR 60 | Generator energy lifetime | Lifetime energy at the GEN port, counted as Egen_day. **18kPV:** Counted as IR 124. **XR 60:** Counted as IR 124. | firmware trace |
+| IR 126 b8 | ACFirstActive | 12000XP, 6000XP | AC First window active | 1 while the inverter's clock is inside any AC First window (HR 152-157). It compares only the clock and the windows, so it doesn't say that the grid is carrying the loads. | firmware trace |
 
 `models` says where a row applies; a register with two meanings has two rows ([rules](provenance.md#registers-whose-meaning-differs)).
 
@@ -45,14 +44,14 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 121 | GenVolt | V | 0.1 | 1 | yes | very high | yes (area 6, generator V (generator branch)) |
 | IR 122 | GenFreq | Hz | 0.01 | 2 (HMI shows 1) | yes | very high | yes (area 6, generator Hz (generator branch)) |
 | IR 123 | UptimeSeconds | s | 1 | 0 | no | medium | no |
 | IR 124 | StatusBytes | bitfield | — | — | no | low | no |
-| IR 125 | ArmFlags L | bitfield | — | — | no | low | no |
-| IR 126 | ArmFlags H | bitfield | — | — | no | low | no |
+| IR 125/126 | ArmFlags | bitfield | — | — | no | low | no |
 | IR 126 b8 | ACFirstActive | — | — | — | no | high (user override) | no |
 
 ### Where the data comes from
@@ -96,14 +95,14 @@ word (`0x2000d118`), not IR 123.
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 121 127` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 121 | GenVolt | V | 0.1 | 1 | yes | very high | no |
 | IR 122 | GenFreq | Hz | 0.01 | 2 | yes | very high | no |
 | IR 123 | GenPower | W | 1 | 0 | no | high (user override) | yes (grid-block W, VP `503A`, while the AC input is a generator; `Pgen` W, VP `5056`, while AC couple is enabled) |
 | IR 124 | Egen_day | kWh | 0.1 | 1 | no | high | no |
-| IR 125 | Egen_all L | kWh | 0.1 | 1 | no | high | no |
-| IR 126 | Egen_all H | kWh | 0.1 | 1 | no | high | no |
+| IR 125/126 | Egen_all | kWh | 0.1 | 1 | no | high | no |
 
 ### Where the data comes from (18kPV)
 
@@ -147,14 +146,14 @@ its p.52 QR code.
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 121 | GenVolt | V | 0.1 | 1 | no | very high | no (LCD trace: the area 8 Gen1/Gen2 V pages show IR 195/196, not this RAM) |
 | IR 122 | GenFreq | Hz | 0.01 | 2 (LCD shows 1) | yes | very high | yes (area 8 (grid/generator), page 6; LCD traced) |
 | IR 123 | GenPower | — | — | — | no | low | no |
 | IR 124 | Egen_day | — | — | — | no | low | no |
-| IR 125 | ArmFlags L | bitfield | — | — | no | low | no |
-| IR 126 | ArmFlags H | bitfield | — | — | no | low | no |
+| IR 125/126 | ArmFlags | bitfield | — | — | no | low | no |
 | IR 126 b8 | ACFirstActive | — | — | — | no | high (user override) | no |
 
 ### Where each register lives (6000XP)
@@ -189,14 +188,14 @@ board) and 24 (AC First window active, IR 126 bit 8).
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 121 | GenVolt | V | 0.1 | 1 | no | low name, medium unit | no |
 | IR 122 | GenFreq | Hz | 0.01 | 2 | no | low | no |
 | IR 123 | GenPower | W | 1 | 0 | no | medium | no |
 | IR 124 | Egen_day | kWh | 0.1 | 1 | no | medium | no |
-| IR 125 | Egen_all L | kWh | 0.1 | 1 | no | medium | no |
-| IR 126 | Egen_all H | kWh | 0.1 | 1 | no | medium | no |
+| IR 125/126 | Egen_all | kWh | 0.1 | 1 | no | medium | no |
 
 ### Where each register lives (XR 60)
 

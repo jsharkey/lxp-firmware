@@ -1,0 +1,12 @@
+# Which per-register files have moved to the data.
+#
+#   moved:   the file's tables are generated from fields.yaml and models/. Edit the data, never the table.
+#   pending: in the data, but the file's hand-written tables still rule. --check compares the two.
+#
+# A register in neither list is only in its per-register file.
+moved:
+  IR121_126-generator.md: IR 121-126
+  IR140_152-AFCI.md: IR 140-152
+  HR103-MaxBackFlow.md: HR 103
+  HR120-SysEnable.md: HR 120
+pending: [IR 193-194, HR 176]
