@@ -211,7 +211,7 @@ Tied by meaning, each to a setting that our own trace has at that register. Hour
 | `BIT_GENERATOR_CHARGE_TYPE` | `stSysEnable_GenChargeType` | HR 120 b7 | — | HR 120 b7 | — |
 | `HOLD_SOC_LOW_LIMIT_EPS_DISCHG` | `SOCLowLimitForEPSDischg` | HR 125 | HR 125 | HR 125 | HR 125 |
 | `HOLD_FLOATING_VOLTAGE` | `FloatChargeVolt` | HR 144 | HR 144 | HR 144 | HR 144 |
-| `_12K_HOLD_LEAD_CAPACITY` | `BatteryCapacity` | HR 147 | — | HR 147 | — |
+| `_12K_HOLD_LEAD_CAPACITY` | `BatCapacityMirror` | HR 204 ([live read](#a-live-read-of-a-12000xp-2026-12-23)) | — | HR 147, not checked live | — |
 | `HOLD_EQUALIZATION_VOLTAGE` | `EqualizationVolt` | HR 149 | — | HR 149 | — |
 | `HOLD_EQUALIZATION_PERIOD` | `EqualizationInterval` | HR 150 | — | HR 150 | — |
 | `HOLD_EQUALIZATION_TIME` | `EqualizationTime` | HR 151 | — | HR 151 | — |
@@ -257,22 +257,46 @@ Tied by meaning, each to a setting that our own trace has at that register. Hour
 
 ## A live read of a 12000XP (2026-12-23)
 
-The owner read one 12000XP on `ceaa-0507` through the site (`eg4_session.js names` in `lxp-factory`). The site answers each block of registers with both the raw
-words and EG4's names for them, so the table above can be checked against a real unit.
+The owner read one 12000XP on `ceaa-0507` through the site, one register at a time (`eg4_session.js names --each` in `lxp-factory`). The site answers with the raw
+word and EG4's names for it, so each name is tied to its register by a real unit. HR 0, 2 and 7 gave an error alone; they hold parts of longer values.
 
-✅ **All 47 names that could be compared agree** with the register and scale we had tied them to, 41 of them with a value other than zero. A zero proves little.
+✅ **46 of the 47 names we could compare sit on the register we had.** The other is a correction: `_12K_HOLD_LEAD_CAPACITY` is HR 204, the copy of the battery
+capacity, not HR 147. HR 147 holds the same number (150 Ah here), but the site has no name for it.
 
-New names. 🟡 The read shows the block, not the register, unless one is given:
+✅ **HR 602 read 10.** That is the default we traced for the arc-alarm channel mask, `0b1010`, so on this unit only channels 2 and 4 can raise the alarm. The site has no
+name for it, so an owner can't see or change it there.
 
-| registers | EG4's names | what we take from it |
+Names for registers that were unknown to us, or that no EG4 source had named. The tie is ✅, the meaning is 🟡 from the name alone:
+
+| register | EG4's name | note |
 |---|---|---|
-| HR 229 | `HOLD_OFFLINE_TIMEOUT` | our `HoldWord229`. The raw word is 360 and the site shows 36, and no other word in the block fits. The unit isn't given |
-| HR 370-379 | `HOLD_SMART_LOAD_START_HOUR_1` and so on, `BIT_LITHIUM_TYPE_2` | three smart-load time windows and a second lithium brand. All zero on this unit |
-| HR 600-639 | `HOLD_BATT_VOLT_SAMPLE_DISABLE`, `FUNC_FREQUENCY_SELF_ADAPTATION_EN`, `FUNC_BATTERY_WARNING_BUZZER_EN` | HR 602 read 10, and the site has no name for it |
-| HR 1000-1017 | `HOLD_AFCI_SOFTWARE_VERSION`, `HOLD_AFCI_ALGORITHM_VERSION`, `HOLD_FONRICH_AFCI_OTA_0` to `_13`, `BIT_AFCI_BRAND` | an arc-fault detector from Fonrich, with its own updates. All zero here |
+| HR 122 | `HOLD_MAINTENANCE_COUNT` | 0 |
+| HR 145 | `HOLD_OUTPUT_CONFIGURATION` | 0. The firmware doesn't serve it here |
+| HR 163, 165 | `HOLD_BATTERY_WARNING_RECOVERY_VOLTAGE`, `..._SOC` | 0. Served on no model |
+| HR 166, 167 | `HOLD_BATTERY_LOW_TO_UTILITY_VOLTAGE`, `..._SOC` | 0. Served on no model |
+| HR 229 | `HOLD_OFFLINE_TIMEOUT` | our `HoldWord229`. Raw 360, shown as 36, so a scale of 0.1. The unit isn't given. On a GridBOSS HR 229 is the port switches |
+| HR 234 | `SNA_HOLD_QUICK_CHARGE_MINUTE` | our `HoldWord234`. 0. The firmware refuses writes, which would fit a count of minutes left |
+| HR 261 | `HOLD_DISCHG_RECOVERY_LAG_SOC`, `..._VOLT` | 0. Both names come from the one word |
+| HR 370-375 | `HOLD_SMART_LOAD_START_HOUR_1`, `..._MINUTE_1` and so on | three smart-load windows, start then end, hour and minute in one word. All zero |
+| HR 376 | `BIT_LITHIUM_TYPE_2` | a second lithium brand. 0 |
+| HR 601 | `HOLD_BATT_VOLT_SAMPLE_DISABLE` | 0 |
+| HR 603 | `FUNC_FREQUENCY_SELF_ADAPTATION_EN` | off |
+| HR 606 | `FUNC_BATTERY_WARNING_BUZZER_EN` | off |
+| HR 1000 | `BIT_AFCI_BRAND` | 0. HR 1000-1017 are for an arc-fault detector with its own updates |
+| HR 1001 | `BIT_FONRICH_SUPPORT_OTA`, `BIT_FONRICH_OTA_STATUS` | 0. Fonrich is the detector's maker |
+| HR 1002, 1003 | `HOLD_AFCI_SOFTWARE_VERSION`, `HOLD_AFCI_ALGORITHM_VERSION` | 0 |
+| HR 1004-1017 | `HOLD_FONRICH_AFCI_OTA_0` to `_13` | 0 |
 
-- **A name in an answer doesn't mean the unit has the setting.** The site decodes the same words for other models too, such as the `FUNC_LSP_…` names of the 100 kW LSP. An
-  all-zero block may simply not exist on this firmware.
+- **A name in an answer doesn't mean the unit has the setting.** The site decodes the same word for other models too: HR 229 also comes back as the GridBOSS's
+  port switches, and HR 215-221 as the 100 kW LSP's. A register that reads zero may simply not exist on this firmware.
+- ⚠️ **HR 226 read 0, yet the site showed `FUNC_RUN_WITHOUT_GRID_12K` as on.** So on this model the site shows some bit upside down, or doesn't take it from this word.
+  Don't trust the site's *Grid Loss Warning Clear* switch on a 12000XP until it's explained. Its hint on the 18kPV page says that it stops the "No AC Connection" and
+  "AC V/F out of range" warnings, which fits our XR 60 trace of bit 3 (warnings 16-18).
+
+The site's stored history adds one more:
+
+- ✅ **The history's load figure is calculated:** `pLoad` = `pToUser` + `pinv` - `prec` - `pToGrid`, within 2 W in 1561 of 1565 samples, from an 18kPV and
+  two 12000XPs. The backup (EPS) output isn't a term in it.
 
 ## Doing it again
 
@@ -288,5 +312,5 @@ For a newly saved page, add it to `PAGES` in the tool.
 
 - **The pages leave out what the owner's account can't see**, such as the grid-protection and reactive-power settings. The site's scripts name
   many of them, but their labels and ranges are on the older *Remote Set* pages.
-- **Reading one register at a time** (`names --each`) would tie every name to its register, not just to a block. Only a 12000XP was online for the first read.
+- **The same read of an 18kPV** (`names --each`) would settle its own registers and the HR 226 question. Only a 12000XP was online.
 - **The live-data page's scripts** are now in `lxp-factory/firmware_archive/eg4_tour/scripts/`. They haven't been studied. The history page lists 179 live values by EG4's name.
