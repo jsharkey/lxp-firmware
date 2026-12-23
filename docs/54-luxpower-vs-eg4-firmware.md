@@ -519,7 +519,9 @@ Checked 2026-12-23 against LuxPower's US catalogue of 2026-11-17, its downloads 
 - The scripts' `isGenMbUs18K` tests the same device type, 18 kW power code, machine type and battery voltage class as `Flex100`. It differs in the brand
   number (0, not 4) and also asks for the US version.
 - `MB` probably means a medium-voltage battery, as `LB` and `HB` mean low and high. ❓ That is a guess.
-- LuxPower's catalogue, downloads index and update server have no such model, and no `FCAA` firmware.
+- LuxPower's catalogue and downloads index have no such model.
+- LuxPower's main and EU update servers know the XR 60's device type, `FLEX_BOSS_100`, but list no files under it, and neither has any `FCAA` firmware
+  (checked 2026-12-23). Only EG4's server does: releases `FCAA-0608` and `FCAA-0709`.
 
 **The nearest published model is the GEN2-LB-US 18K,** which has a 48 V battery and firmware `FDAA`:
 
