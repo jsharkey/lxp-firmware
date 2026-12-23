@@ -76,6 +76,30 @@ The differences that matter most:
 Smaller ones: a few SOC and voltage settings start one step lower on the site than a write allows. The smart load takes 0-100 % and
 40-59 V for both ends there, where a write stops the start 5 % or 2 V short of the bottom and the end 5 % or 2 V short of the top.
 
+## The 6000XP, from the 12000XP's page
+
+The 6000XP has no page of its own: the site's scripts send it to the 12000XP's. So the saved page can be run as if the selected unit were a
+6000XP on 12/12 firmware, the generation of our `ccaa-xx12xx` image. `python3 tools/monitor_center.py --6000xp` does that.
+
+🟡 **This is weaker than a page saved for a real 6000XP.** What the scripts set by model is EG4's own answer. The rest is as the server
+wrote it for the 12000XP. So these ranges aren't in the data, and they raise no rating.
+
+The scripts give the 6000XP these limits of its own:
+
+| register | the site | the 6000XP manual | a write |
+|---|---|---|---|
+| HR 101 charge current | 0-140 A | 0-125 A | 0-110 A |
+| HR 102 discharge current | 0-140 A | 10-140 A | 0-110 A |
+| HR 168 AC charge battery current | 0-125 A | 0-125 A | 0-110 A |
+| HR 177 generator input power | 0-7370 W | 0-7369 W | ✅ 0-7370 W |
+| HR 198 generator charge current | 0-110 A | 0-110 A | ✅ up to 110 A |
+
+- **HR 102:** the manual's 140 A isn't a one-off slip, as we had it. The scripts use 140 A for EG4's units and 110 A for the others.
+  Our image still refuses more than 110 A.
+- **All 50 settings compared with a write:** 24 are the same, 15 are narrower on the site and 11 go further.
+- **What it shows:** AC couple is a use of the generator port there, not of the smart load port as on the 12000XP. The system charge limits, the
+  generator cool-down time and the generator schedule are hidden on 0F/0F and shown on 12/12.
+
 ## When settings appeared
 
 The site shows some settings only from a certain firmware on. That dates them, by the two bytes of the version (HR 9 high byte first). 🟡 for all:

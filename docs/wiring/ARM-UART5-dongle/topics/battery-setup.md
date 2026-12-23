@@ -19,7 +19,7 @@
 | HR 99 | ChargeVoltRef | Charge voltage | The lead-acid charge (absorb) voltage. **12000XP:** It also caps the charge voltage that a lithium battery asks for (IR 83). Choosing lead-acid sets it to 56.4 V. | HMI trace |
 | HR 100 | CutVoltForDischg | Off-grid discharge cut-off voltage | Off grid, the battery stops discharging at this voltage. It counts only when discharge is controlled by voltage. | HMI trace |
 | HR 101 | ChargeCurr | Charge current limit | The most battery charging current, for lithium and lead-acid. **12000XP:** With a shared battery, the master's value is for the whole system. **XR 60:** The inverter and battery limits are far below the write range. | HMI trace |
-| HR 102 | DischgCurr | Discharge current limit | The most battery discharging current. **12000XP:** With a shared battery, the master's value is for the whole system. **6000XP:** The manual's top of 140 A looks like a mistake. **XR 60:** The inverter and battery limits are far below the write range. | HMI trace |
+| HR 102 | DischgCurr | Discharge current limit | The most battery discharging current. **12000XP:** With a shared battery, the master's value is for the whole system. **6000XP:** EG4's Monitor Center scripts also give 140 A, but a write above 110 is refused. **XR 60:** The inverter and battery limits are far below the write range. | HMI trace |
 | HR 106 | TemprLowerLimitDischg | Discharge temperature, lowest | The lowest battery temperature for discharging. It is for lead-acid batteries, by the Modbus PDF. **18kPV:** What it does isn't traced. **XR 60:** The firmware compares it with a temperature, with a margin of 5 °C. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 107 | TemprUpperLimitDischg | Discharge temperature, highest | The highest battery temperature for discharging. It is for lead-acid batteries, by the Modbus PDF. **18kPV:** What it does isn't traced. **XR 60:** The firmware compares it with a temperature, with a margin of 5 °C. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 108 | TemprLowerLimitChg | Charge temperature, lowest | The lowest battery temperature for charging. It is for lead-acid batteries, by the Modbus PDF. **18kPV:** What it does isn't traced. **XR 60:** The firmware compares it with a temperature, with a margin of 5 °C. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
@@ -681,7 +681,8 @@ All five are **very high:** LCD trace + 6000XP manual (table above) + Modbus PDF
 
 - **HR 102 range:** it rests on the firmware and the Lux SNA-US 6000 manual p.29 (setting 9 `Id`, 0-110 A, default 110 A), which
   match the writes and the code default. The older EG4 manual's web setting `Discharge Current Limit(Adc)` (v1.6.3 p.30, also
-  v1.1.7-v1.6.0) gives 1-110 A for a single battery. EG4 v1.7.3's 10-140 A with default 140 A is a noted manual error.
+  v1.1.7-v1.6.0) gives 1-110 A for a single battery. EG4 v1.7.3 has 10-140 A with default 140 A. EG4's
+  Monitor Center scripts use the same 140 A ([docs/65](../../../65-monitor-center-working-mode.md#the-6000xp-from-the-12000xps-page)), so it isn't a slip, but this image refuses more than 110.
 
 **LCD trace** (`tools/seg6k.py`; areas are the manual's p.37 LCD areas):
 

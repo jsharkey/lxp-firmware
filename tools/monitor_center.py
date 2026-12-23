@@ -7,6 +7,7 @@ range into raw register values and compares it with data/models/*.yaml.
     python3 tools/monitor_center.py            # one line per setting: what the site allows, and what a write accepts
     python3 tools/monitor_center.py --apply    # put the site's ranges in the data (the `site` range)
     python3 tools/monitor_center.py --check    # fail if the data's `site` ranges aren't what the pages give
+    python3 tools/monitor_center.py --6000xp   # the same list for the 12000XP's page run as a 6000XP
     python3 tools/monitor_center.py --names    # EG4's parameter names by register, as a table
 
 The pages are private (lxp-factory/monitor-center; --pages to point elsewhere) and give no register numbers: NAMES below ties EG4's
@@ -19,9 +20,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import dongle_data as D  # noqa: E402
 
-# model: (page, firmware to render it as; None = the saved unit's own, which is our reference image)
-PAGES = {"12000XP": ("EG4-Monitor-Center-WorkingMode-12000XP.html", ("07", "09")),
+# model: (page, unit to render it as; None = the saved unit itself, which runs our reference image)
+PAGES = {"12000XP": ("EG4-Monitor-Center-WorkingMode-12000XP.html", ("SlaveVersion=0x07", "FwVersion=0x09")),
          "18kPV": ("EG4-Monitor-Center-WorkingMode-18kPV.html", None)}
+# The 6000XP uses the 12000XP's page, so that one is run as a 6000XP. Weaker than its own page: whatever the scripts don't set is as the
+# server wrote it for the 12000XP. Listed by --6000xp only, and never put in the data.
+STAND_IN = {"6000XP": (PAGES["12000XP"][0], ("DeviceType=3", "Standard=ccaa", "SlaveVersion=0x12", "FwVersion=0x12", "PowerRating=4", "UsVersion=1"))}
 OTHER_MODEL = "snaProEu612k"      # a hidden copy of a setting, for another inverter
 NAMES = {
     "MODEL_BIT_BATTERY_TYPE": "BatteryType", "MODEL_BIT_LITHIUM_TYPE": "LithiumType", "MODEL_BIT_LEAD_ACID_TYPE": "LeadAcidCapacity",
@@ -38,13 +42,13 @@ NAMES = {
     "HOLD_CT_POWER_OFFSET": "wCT_PowerOffset", "HOLD_SOC_LOW_LIMIT_EPS_DISCHG": "SOCLowLimitForEPSDischg",
     "BIT_AC_CHARGE_TYPE": "stSysEnable_ACChargeType", "BIT_GENERATOR_CHARGE_TYPE": "stSysEnable_GenChargeType",
     "HOLD_FLOATING_VOLTAGE": "FloatChargeVolt",
-    "_12K_HOLD_LEAD_CAPACITY": {"12000XP": "BatteryCapacity", "18kPV": "BatCapacityMirror"},
+    "_12K_HOLD_LEAD_CAPACITY": {"12000XP": "BatteryCapacity", "6000XP": "BatteryCapacity", "18kPV": "BatCapacityMirror"},
     "HOLD_EQUALIZATION_VOLTAGE": "EqualizationVolt", "HOLD_EQUALIZATION_PERIOD": "EqualizationInterval",
     "HOLD_EQUALIZATION_TIME": "EqualizationTime",
     "HOLD_AC_CHARGE_START_BATTERY_VOLTAGE": "ACChgStartVolt", "HOLD_AC_CHARGE_END_BATTERY_VOLTAGE": "ACChgEndVolt",
     "HOLD_AC_CHARGE_START_BATTERY_SOC": "ACChgStartSOC", "HOLD_AC_CHARGE_END_BATTERY_SOC": "ACChgEndSOC",
     "HOLD_BATTERY_WARNING_VOLTAGE": "BatLowVoltage", "HOLD_BATTERY_WARNING_SOC": "BatLowSOC",
-    "HOLD_AC_CHARGE_BATTERY_CURRENT": {"12000XP": "ACChgBatCurrent"}, "HOLD_ON_GRID_EOD_VOLTAGE": "OngridEOD_Voltage",
+    "HOLD_AC_CHARGE_BATTERY_CURRENT": {"12000XP": "ACChgBatCurrent", "6000XP": "ACChgBatCurrent"}, "HOLD_ON_GRID_EOD_VOLTAGE": "OngridEOD_Voltage",
     "HOLD_MAX_AC_INPUT_POWER": "MaxGridInputPower", "HOLD_MAX_GENERATOR_INPUT_POWER": "GenRatePower",
     "BIT_FAN_1_MAX_SPEED": "Fan1MaxSpeed", "BIT_FAN_2_MAX_SPEED": "Fan2MaxSpeed",
     "OFF_GRID_HOLD_GEN_CHG_START_VOLT": "GenChgStartVolt", "OFF_GRID_HOLD_GEN_CHG_END_VOLT": "GenChgEndVolt",
@@ -65,11 +69,11 @@ NAMES = {
 
 
 def render(pages, model):
-    page, firmware = PAGES[model]
+    page, unit = {**PAGES, **STAND_IN}[model]
     with tempfile.TemporaryDirectory() as tmp:
         out = os.path.join(tmp, "page.json")
         subprocess.run(["node", os.path.join(HERE, "monitor_center_render.js"), os.path.join(pages, page),
-                        os.path.join(pages, "site-scripts"), out, *(firmware or ())], check=True)
+                        os.path.join(pages, "site-scripts"), out, *(unit or ())], check=True)
         with open(out) as f:
             return json.load(f)["controls"]
 
@@ -140,12 +144,15 @@ def main():
     p.add_argument("--pages", default=os.path.join(HERE, "..", "..", "lxp-factory", "monitor-center"))
     for a in ("--apply", "--check", "--names"):
         p.add_argument(a, action="store_true")
+    p.add_argument("--6000xp", dest="stand_in", action="store_true")
     a = p.parse_args()
+    if a.stand_in and (a.apply or a.check or a.names):
+        p.error("--6000xp only lists")
     if not os.path.isdir(a.pages):
         sys.exit(f"no pages in {a.pages} (they are private: see docs/65)")
     fields, models, _ = D.load()
     bad, names = 0, {}
-    for model in PAGES:
+    for model in STAND_IN if a.stand_in else PAGES:
         ranges = site_ranges(render(a.pages, model), model, fields, models[model])
         known = {(k, e["field"]): e for k, e in D.entries(models[model], "HR")}
         for (key, field), (name, text) in ranges.items():

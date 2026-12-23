@@ -1,13 +1,13 @@
 // Run a saved EG4 Monitor Center settings page offline and list its controls as JSON.
 //
-//   node tools/monitor_center_render.js PAGE.html SITE-SCRIPTS OUT.json [SLAVE FW]
+//   node tools/monitor_center_render.js PAGE.html SITE-SCRIPTS OUT.json [NAME=VALUE ...]
 //
 // PAGE.html is a saved view-source window or the plain page. SITE-SCRIPTS holds the site's js/ and lib/ folders.
-// SLAVE and FW (hex, as in ceaa-0709) render the page as if the unit ran that firmware. Only local files are
-// served and every other request is refused, so nothing reaches the site. Needs Playwright. The pages and scripts are
+// NAME=VALUE renders the page as if the unit were another one: SlaveVersion=0x07 sets the page's currentSlaveVersion,
+// and so on. Only local files are served and every other request is refused, so nothing reaches the site. Needs Playwright. The pages and scripts are
 // private (lxp-factory/monitor-center); tools/monitor_center.py calls this.
 const {chromium} = require('playwright'), fs = require('fs'), path = require('path');
-const [, , page, scripts, out, slave, fw] = process.argv;
+const [, , page, scripts, out, ...unit] = process.argv;
 
 (async () => {
   const browser = await chromium.launch();
@@ -19,9 +19,10 @@ const [, , page, scripts, out, slave, fw] = process.argv;
     html = await p.evaluate(() => [...document.querySelectorAll('td.line-content')].map(td => td.textContent.replace(/\n$/, '')).join('\n'));
     await p.close();
   }
-  if (slave) {
-    const set = (name, v) => { html = html.replace(new RegExp(`(\\b${name} = )\\d+;`), `$1${parseInt(v, 16)};`); };
-    set('currentSlaveVersion', slave); set('currentFwVersion', fw);
+  for (const u of unit) {                                // the page declares each one as unknown, then sets it once
+    const [name, v] = u.split('='), at = new RegExp(`(\\n\\s*current${name} = )[^;\\n]*`, 'g');
+    if ((html.match(at) || []).length != 1) throw new Error(`current${name} isn't set exactly once`);
+    html = html.replace(at, `$1${isNaN(v) ? `'${v}'` : Number(v)}`);
   }
   const tab = await ctx.newPage(), errors = [];
   tab.on('pageerror', e => errors.push(e.message));
@@ -47,7 +48,7 @@ const [, , page, scripts, out, slave, fw] = process.argv;
         min: e.getAttribute('min'), max: e.getAttribute('max'), shown: e.getAttribute('placeholder'), hidden,
         options: e.tagName == 'SELECT' ? [...e.options].map(o => [o.value, o.text]) : null});
     }
-    const names = ['currentStandard', 'currentSlaveVersion', 'currentFwVersion', 'currentUsVersion'];
+    const names = ['currentDeviceType', 'currentPowerRating', 'currentStandard', 'currentSlaveVersion', 'currentFwVersion', 'currentUsVersion'];
     return {unit: Object.fromEntries(names.map(n => [n, eval(n)])), controls};
   });
   await browser.close();

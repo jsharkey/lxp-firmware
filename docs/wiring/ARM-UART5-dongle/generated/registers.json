@@ -26756,7 +26756,7 @@
       "manual": "10-140"
      },
      "default": 110,
-     "note": "The manual's top of 140 A looks like a mistake.",
+     "note": "EG4's Monitor Center scripts also give 140 A, but a write above 110 is refused.",
      "high": true,
      "tranche": 6,
      "offer": [

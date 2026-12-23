@@ -1832,7 +1832,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 |---|---|---|---|---|---|---|---|---|---|
 | 12000XP | 1 A | — | 1-250 | 0-250 | 0-250 (0-3520 in parallel) | 250 | very high | 6 | With a shared battery, the master's value is for the whole system. |
 | 18kPV | 1 A | — | 0-250 | 0-4000 | 0-250 | — | very high | 6 |  |
-| 6000XP | 1 A | — | 10-140 | — | 0-110 | 110 | very high | 6 | The manual's top of 140 A looks like a mistake. |
+| 6000XP | 1 A | — | 10-140 | — | 0-110 | 110 | very high | 6 | EG4's Monitor Center scripts also give 140 A, but a write above 110 is refused. |
 | XR 60 | 1 A | — | — | — | 0-2240 | 120 | medium | 6 | The inverter and battery limits are far below the write range. |
 | GridBOSS | — | — | — | — | 0-104 | 104 | n/a (inherited) | — |  |
 
