@@ -49,18 +49,18 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 152 b0-7 | ACFirstStartHour | h | 1 | 0 | yes | very high | HMI 0-23; manual 0-23 (0) |
-| HR 152 b8-15 | ACFirstStartMinute | min | 1 | 0 | yes | very high | HMI 0-59; manual 0-59 (0) |
-| HR 153 b0-7 | ACFirstEndHour | h | 1 | 0 | yes | very high | HMI 0-23; manual 0-23 (0) |
-| HR 153 b8-15 | ACFirstEndMinute | min | 1 | 0 | yes | very high | HMI 0-59; manual 0-59 (0) |
-| HR 154 b0-7 | ACFirstStartHour1 | h | 1 | 0 | yes | very high | HMI 0-23; manual 0-23 (0) |
-| HR 154 b8-15 | ACFirstStartMinute1 | min | 1 | 0 | yes | very high | HMI 0-59; manual 0-59 (0) |
-| HR 155 b0-7 | ACFirstEndHour1 | h | 1 | 0 | yes | very high | HMI 0-23; manual 0-23 (0) |
-| HR 155 b8-15 | ACFirstEndMinute1 | min | 1 | 0 | yes | very high | HMI 0-59; manual 0-59 (0) |
-| HR 156 b0-7 | ACFirstStartHour2 | h | 1 | 0 | yes | very high | HMI 0-23; manual 0-23 (0) |
-| HR 156 b8-15 | ACFirstStartMinute2 | min | 1 | 0 | yes | very high | HMI 0-59; manual 0-59 (0) |
-| HR 157 b0-7 | ACFirstEndHour2 | h | 1 | 0 | yes | very high | HMI 0-23; manual 0-23 (0) |
-| HR 157 b8-15 | ACFirstEndMinute2 | min | 1 | 0 | yes | very high | HMI 0-59; manual 0-59 (0) |
+| HR 152 b0-7 | ACFirstStartHour | h | 1 | 0 | yes | very high | HMI 0-23; manual 0-23; Monitor Center 0-23 (0) |
+| HR 152 b8-15 | ACFirstStartMinute | min | 1 | 0 | yes | very high | HMI 0-59; manual 0-59; Monitor Center 0-59 (0) |
+| HR 153 b0-7 | ACFirstEndHour | h | 1 | 0 | yes | very high | HMI 0-23; manual 0-23; Monitor Center 0-23 (0) |
+| HR 153 b8-15 | ACFirstEndMinute | min | 1 | 0 | yes | very high | HMI 0-59; manual 0-59; Monitor Center 0-59 (0) |
+| HR 154 b0-7 | ACFirstStartHour1 | h | 1 | 0 | yes | very high | HMI 0-23; manual 0-23; Monitor Center 0-23 (0) |
+| HR 154 b8-15 | ACFirstStartMinute1 | min | 1 | 0 | yes | very high | HMI 0-59; manual 0-59; Monitor Center 0-59 (0) |
+| HR 155 b0-7 | ACFirstEndHour1 | h | 1 | 0 | yes | very high | HMI 0-23; manual 0-23; Monitor Center 0-23 (0) |
+| HR 155 b8-15 | ACFirstEndMinute1 | min | 1 | 0 | yes | very high | HMI 0-59; manual 0-59; Monitor Center 0-59 (0) |
+| HR 156 b0-7 | ACFirstStartHour2 | h | 1 | 0 | yes | very high | HMI 0-23; manual 0-23; Monitor Center 0-23 (0) |
+| HR 156 b8-15 | ACFirstStartMinute2 | min | 1 | 0 | yes | very high | HMI 0-59; manual 0-59; Monitor Center 0-59 (0) |
+| HR 157 b0-7 | ACFirstEndHour2 | h | 1 | 0 | yes | very high | HMI 0-23; manual 0-23; Monitor Center 0-23 (0) |
+| HR 157 b8-15 | ACFirstEndMinute2 | min | 1 | 0 | yes | very high | HMI 0-59; manual 0-59; Monitor Center 0-59 (0) |
 
 <!-- End of the generated part. -->
 

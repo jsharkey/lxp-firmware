@@ -190,56 +190,56 @@ The rest of this block, HR 2002-2100, repeats lower registers: [HR 20](#hr-20--s
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 20 b0-1 | SmartPort1Mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3 (0) |
-| HR 20 b2-3 | SmartPort2Mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3 (0) |
-| HR 20 b4-5 | SmartPort3Mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3 (0) |
-| HR 20 b6-7 | SmartPort4Mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3 (0) |
+| HR 20 b0-1 | SmartPort1Mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3; Monitor Center 0-2 (0) |
+| HR 20 b2-3 | SmartPort2Mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3; Monitor Center 0-2 (0) |
+| HR 20 b4-5 | SmartPort3Mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3; Monitor Center 0-2 (0) |
+| HR 20 b6-7 | SmartPort4Mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3; Monitor Center 0-2 (0) |
 | HR 224 b0 | GenSOCVoltEnable | bool | 1 | 0 | no | high | Modbus 0-1 (0) |
 | HR 225 | GenRemoteStart | bool | 1 | 0 | no | high | Modbus 0-1 (0) |
-| HR 226 | GenWarmUpTime | s | 1 | 0 | no | high | Modbus 30-600 (120) |
+| HR 226 | GenWarmUpTime | s | 1 | 0 | no | high | Modbus 30-600; Monitor Center 30-600 (120) |
 | HR 227 | GenCoolDownTime | s | 1 | 0 | no | medium | Modbus 30-600 (120) |
-| HR 228 | GenRemoteOffTime | min | 1 | 0 | no | high | Modbus 5-30 (20) |
+| HR 228 | GenRemoteOffTime | min | 1 | 0 | no | high | Modbus 5-30; Monitor Center 5-20 (20) |
 | HR 229 b0-3 | SmartLoadEnable | bits | 1 | 0 | no | high | Modbus 0-15 (0) |
 | HR 229 b4-7 | SmartLoadGridAlwaysOn | bits | 1 | 0 | no | high | Modbus 0-15 (0) |
 | HR 229 b8-11 | ACCoupleEnable | bits | 1 | 0 | no | high | Modbus 0-15 (0) |
 | HR 229 b12-15 | SheddingEnable | bits | 1 | 0 | no | high | Modbus 0-15 (0) |
-| HR 230-233 b0-7 | SmartLoadStartSOC | % | 1 | 0 | no | high | Modbus 5-100 (90) |
-| HR 230-233 b8-15 | SmartLoadEndSOC | % | 1 | 0 | no | high | Modbus 0-95 (60) |
+| HR 230-233 b0-7 | SmartLoadStartSOC | % | 1 | 0 | no | high | Modbus 5-100; Monitor Center 0-100 (90) |
+| HR 230-233 b8-15 | SmartLoadEndSOC | % | 1 | 0 | no | high | Modbus 0-95; Monitor Center 0-100 (60) |
 | HR 234, 236, 238, 240 | SmartLoadStartVolt | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 235, HR 237, HR 239, HR 241; Monitor Center 400-590 (540) |
 | HR 235, 237, 239, 241 | SmartLoadEndVolt | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 234, HR 236, HR 238, HR 240; Monitor Center 400-590 (480) |
-| HR 242-245 b0-7 | ACCoupleStartSOC | % | 1 | 0 | no | high | Modbus 0-250 (50) |
-| HR 242-245 b8-15 | ACCoupleEndSOC | % | 1 | 0 | no | high | Modbus 5-255 (90) |
+| HR 242-245 b0-7 | ACCoupleStartSOC | % | 1 | 0 | no | high | Modbus 0-250; Monitor Center 0-100 (50) |
+| HR 242-245 b8-15 | ACCoupleEndSOC | % | 1 | 0 | no | high | Modbus 5-255; Monitor Center 0-100 (90) |
 | HR 246, 248, 250, 252 | ACCoupleStartVolt | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 247, HR 249, HR 251, HR 253; Monitor Center 400-520 (500) |
 | HR 247, 249, 251, 253 | ACCoupleEndVolt | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 246, HR 248, HR 250, HR 252; Monitor Center 480-590 (540) |
-| HR 254-257 | SheddingStartPVPower | kW | 0.1 | 1 | no | high | Modbus 0-255 (0) |
-| HR 258-261 b0-7 | SheddingStartSOC | % | 1 | 0 | no | high | Modbus 5-100 (90) |
-| HR 258-261 b8-15 | SheddingEndSOC | % | 1 | 0 | no | high | Modbus 0-95 (60) |
+| HR 254-257 | SheddingStartPVPower | kW | 0.1 | 1 | no | high | Modbus 0-255; Monitor Center 0-255 (0) |
+| HR 258-261 b0-7 | SheddingStartSOC | % | 1 | 0 | no | high | Modbus 5-100; Monitor Center 0-100 (90) |
+| HR 258-261 b8-15 | SheddingEndSOC | % | 1 | 0 | no | high | Modbus 0-95; Monitor Center 0-100 (60) |
 | HR 262, 264, 266, 268 | SheddingStartVolt | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 263, HR 265, HR 267, HR 269; Monitor Center 400-520 (540) |
 | HR 263, 265, 267, 269 | SheddingEndVolt | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 262, HR 264, HR 266, HR 268; Monitor Center 480-590 (480) |
-| HR 270, 276, 282, 288 b0-7 | SmartLoadT1StartHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
-| HR 270, 276, 282, 288 b8-15 | SmartLoadT1StartMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
-| HR 271, 277, 283, 289 b0-7 | SmartLoadT1EndHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
-| HR 271, 277, 283, 289 b8-15 | SmartLoadT1EndMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
-| HR 272, 278, 284, 290 b0-7 | SmartLoadT2StartHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
-| HR 272, 278, 284, 290 b8-15 | SmartLoadT2StartMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
-| HR 273, 279, 285, 291 b0-7 | SmartLoadT2EndHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
-| HR 273, 279, 285, 291 b8-15 | SmartLoadT2EndMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
-| HR 274, 280, 286, 292 b0-7 | SmartLoadT3StartHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
-| HR 274, 280, 286, 292 b8-15 | SmartLoadT3StartMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
-| HR 275, 281, 287, 293 b0-7 | SmartLoadT3EndHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
-| HR 275, 281, 287, 293 b8-15 | SmartLoadT3EndMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
-| HR 294, 300, 306, 312 b0-7 | ACCoupleT1StartHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
-| HR 294, 300, 306, 312 b8-15 | ACCoupleT1StartMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
-| HR 295, 301, 307, 313 b0-7 | ACCoupleT1EndHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
-| HR 295, 301, 307, 313 b8-15 | ACCoupleT1EndMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
-| HR 296, 302, 308, 314 b0-7 | ACCoupleT2StartHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
-| HR 296, 302, 308, 314 b8-15 | ACCoupleT2StartMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
-| HR 297, 303, 309, 315 b0-7 | ACCoupleT2EndHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
-| HR 297, 303, 309, 315 b8-15 | ACCoupleT2EndMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
-| HR 298, 304, 310, 316 b0-7 | ACCoupleT3StartHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
-| HR 298, 304, 310, 316 b8-15 | ACCoupleT3StartMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
-| HR 299, 305, 311, 317 b0-7 | ACCoupleT3EndHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
-| HR 299, 305, 311, 317 b8-15 | ACCoupleT3EndMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 270, 276, 282, 288 b0-7 | SmartLoadT1StartHour | h | 1 | 0 | no | high | Modbus 0-23; Monitor Center 0-23 (0) |
+| HR 270, 276, 282, 288 b8-15 | SmartLoadT1StartMinute | min | 1 | 0 | no | high | Modbus 0-59; Monitor Center 0-59 (0) |
+| HR 271, 277, 283, 289 b0-7 | SmartLoadT1EndHour | h | 1 | 0 | no | high | Modbus 0-23; Monitor Center 0-23 (0) |
+| HR 271, 277, 283, 289 b8-15 | SmartLoadT1EndMinute | min | 1 | 0 | no | high | Modbus 0-59; Monitor Center 0-59 (0) |
+| HR 272, 278, 284, 290 b0-7 | SmartLoadT2StartHour | h | 1 | 0 | no | high | Modbus 0-23; Monitor Center 0-23 (0) |
+| HR 272, 278, 284, 290 b8-15 | SmartLoadT2StartMinute | min | 1 | 0 | no | high | Modbus 0-59; Monitor Center 0-59 (0) |
+| HR 273, 279, 285, 291 b0-7 | SmartLoadT2EndHour | h | 1 | 0 | no | high | Modbus 0-23; Monitor Center 0-23 (0) |
+| HR 273, 279, 285, 291 b8-15 | SmartLoadT2EndMinute | min | 1 | 0 | no | high | Modbus 0-59; Monitor Center 0-59 (0) |
+| HR 274, 280, 286, 292 b0-7 | SmartLoadT3StartHour | h | 1 | 0 | no | high | Modbus 0-23; Monitor Center 0-23 (0) |
+| HR 274, 280, 286, 292 b8-15 | SmartLoadT3StartMinute | min | 1 | 0 | no | high | Modbus 0-59; Monitor Center 0-59 (0) |
+| HR 275, 281, 287, 293 b0-7 | SmartLoadT3EndHour | h | 1 | 0 | no | high | Modbus 0-23; Monitor Center 0-23 (0) |
+| HR 275, 281, 287, 293 b8-15 | SmartLoadT3EndMinute | min | 1 | 0 | no | high | Modbus 0-59; Monitor Center 0-59 (0) |
+| HR 294, 300, 306, 312 b0-7 | ACCoupleT1StartHour | h | 1 | 0 | no | high | Modbus 0-23; Monitor Center 0-23 (0) |
+| HR 294, 300, 306, 312 b8-15 | ACCoupleT1StartMinute | min | 1 | 0 | no | high | Modbus 0-59; Monitor Center 0-59 (0) |
+| HR 295, 301, 307, 313 b0-7 | ACCoupleT1EndHour | h | 1 | 0 | no | high | Modbus 0-23; Monitor Center 0-23 (0) |
+| HR 295, 301, 307, 313 b8-15 | ACCoupleT1EndMinute | min | 1 | 0 | no | high | Modbus 0-59; Monitor Center 0-59 (0) |
+| HR 296, 302, 308, 314 b0-7 | ACCoupleT2StartHour | h | 1 | 0 | no | high | Modbus 0-23; Monitor Center 0-23 (0) |
+| HR 296, 302, 308, 314 b8-15 | ACCoupleT2StartMinute | min | 1 | 0 | no | high | Modbus 0-59; Monitor Center 0-59 (0) |
+| HR 297, 303, 309, 315 b0-7 | ACCoupleT2EndHour | h | 1 | 0 | no | high | Modbus 0-23; Monitor Center 0-23 (0) |
+| HR 297, 303, 309, 315 b8-15 | ACCoupleT2EndMinute | min | 1 | 0 | no | high | Modbus 0-59; Monitor Center 0-59 (0) |
+| HR 298, 304, 310, 316 b0-7 | ACCoupleT3StartHour | h | 1 | 0 | no | high | Modbus 0-23; Monitor Center 0-23 (0) |
+| HR 298, 304, 310, 316 b8-15 | ACCoupleT3StartMinute | min | 1 | 0 | no | high | Modbus 0-59; Monitor Center 0-59 (0) |
+| HR 299, 305, 311, 317 b0-7 | ACCoupleT3EndHour | h | 1 | 0 | no | high | Modbus 0-23; Monitor Center 0-23 (0) |
+| HR 299, 305, 311, 317 b8-15 | ACCoupleT3EndMinute | min | 1 | 0 | no | high | Modbus 0-59; Monitor Center 0-59 (0) |
 | HR 318 | GridFrequency | enum | 1 | 0 | no | low | Modbus 0-1 (1) |
 | HR 319 | LeftoverWord319 | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) |
 | HR 320 | RestartRequest | bool | 1 | 0 | no | low | Modbus 0-1 (0) |

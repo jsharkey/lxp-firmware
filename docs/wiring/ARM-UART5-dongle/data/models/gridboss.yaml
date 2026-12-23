@@ -181,10 +181,10 @@ HR:
   18: {field: FactoryTest, unit: enum, scale: 1, decimals: 0, rating: low, range: {write: 0-10}, default: 0}
   19 b0-7: {field: DeviceType, unit: code, scale: 1, decimals: 0, rating: medium, range: {write: none}, default: 50}
   19 b8-15: {field: BrandCode, unit: code, scale: 0.5, decimals: 0, rating: low, range: {write: 0-15}, default: 0, note: "Written as the whole register: 1 reads back 0x0232. From 16 up a write is refused."}
-  20 b0-1: {field: SmartPort1Mode, unit: enum, scale: 1, decimals: 0, rating: high, range: {write: 0-3, manual: 0-2}, default: 0, note: "No code handles a 3, though a write takes it."}
-  20 b2-3: {field: SmartPort2Mode, unit: enum, scale: 1, decimals: 0, rating: high, range: {write: 0-3, manual: 0-2}, default: 0}
-  20 b4-5: {field: SmartPort3Mode, unit: enum, scale: 1, decimals: 0, rating: high, range: {write: 0-3, manual: 0-2}, default: 0}
-  20 b6-7: {field: SmartPort4Mode, unit: enum, scale: 1, decimals: 0, rating: high, range: {write: 0-3, manual: 0-2}, default: 0}
+  20 b0-1: {field: SmartPort1Mode, unit: enum, scale: 1, decimals: 0, rating: high, range: {write: 0-3, manual: 0-2, site: 0-2}, default: 0, note: "No code handles a 3, though a write takes it."}
+  20 b2-3: {field: SmartPort2Mode, unit: enum, scale: 1, decimals: 0, rating: high, range: {write: 0-3, manual: 0-2, site: 0-2}, default: 0}
+  20 b4-5: {field: SmartPort3Mode, unit: enum, scale: 1, decimals: 0, rating: high, range: {write: 0-3, manual: 0-2, site: 0-2}, default: 0}
+  20 b6-7: {field: SmartPort4Mode, unit: enum, scale: 1, decimals: 0, rating: high, range: {write: 0-3, manual: 0-2, site: 0-2}, default: 0}
   21 b0: {field: FuncEn_EPSEn, rating: inherited, range: {write: 0-1}, default: 1}
   21 b1: {field: FuncEn_OVFLoadDerateEn, rating: inherited, range: {write: 0-1}, default: 0}
   21 b2: {field: FuncEn_DRMSEn, rating: inherited, range: {write: 0-1}, default: 1}
@@ -357,7 +357,7 @@ HR:
   169: {field: OngridEOD_Voltage, rating: inherited, range: {write: 400-560}, default: 0}
   170: {field: RelayOverrideCmd, unit: bits, rating: low, range: {write: 0-65535}, default: 0, note: "Works only while HR 18 isn't 0: bit 0 selects the grid, bit 1 the generator, and others override relays."}
   176: {field: MaxGridInputPower, rating: inherited, range: {write: 0-65535}, default: 0}
-  177: {field: GenRatePower, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-255, manual: 0-255}, note: "Sent to the inverters. Only the low byte is kept, so 25.5 kW is the most."}
+  177: {field: GenRatePower, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-255, manual: 0-255, site: 0-255}, note: "Sent to the inverters. Only the low byte is kept, so 25.5 kW is the most."}
   179 b0: {field: ACCTDirection, rating: inherited, range: {write: 0-1}, default: 0}
   179 b1: {field: PVCTDirection, rating: inherited, range: {write: 0-1}, default: 0}
   179 b2: {field: AFCIAlarmClr, rating: inherited, range: {write: 0-1}, default: 0, note: "Cleared at every start."}
@@ -391,8 +391,8 @@ HR:
   194: {field: GenChgStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 400-570, site: 400-570}, note: "Must stay below HR 195."}
   195: {field: GenChgEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 420-590, site: 420-590}, note: "Must stay above HR 194."}
   196: {field: GenChgStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-95}, note: "Must stay below HR 197."}
-  197: {field: GenChgEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 5-100}, note: "Must stay above HR 196."}
-  198: {field: MaxGenChgBatCurr, unit: A, scale: 1, decimals: 0, rating: high, range: {write: 0-4000, manual: 0-250}, note: "Sent to the inverters."}
+  197: {field: GenChgEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 5-100, site: 0-100}, note: "Must stay above HR 196."}
+  198: {field: MaxGenChgBatCurr, unit: A, scale: 1, decimals: 0, rating: high, range: {write: 0-4000, manual: 0-250, site: 0-250}, note: "Sent to the inverters."}
   201: {field: PVChgFirstStopVolt, rating: inherited, range: {write: 480-590}, default: 0}
   202: {field: ForcedDischgStopVolt, rating: inherited, range: {write: 400-560}, default: 0}
   203: {field: GridRegulation, unit: enum, rating: low, range: {write: "0-2, 5-6"}, default: 0, note: "An accepted write also restarts the unit, even with the value it already had. It changes HR 0 and HR 25-62."}
@@ -422,50 +422,50 @@ HR:
   223: {field: ACCoupleEndVolt, rating: inherited, range: {write: 0-590}, default: 0}
   224 b0: {field: GenSOCVoltEnable, unit: bool, scale: 1, decimals: 0, rating: high, range: {write: 0-1}, default: 0}
   225: {field: GenRemoteStart, unit: bool, scale: 1, decimals: 0, rating: high, range: {write: 0-1}, default: 0, note: "Keeps the low byte of a larger value."}
-  226: {field: GenWarmUpTime, unit: s, scale: 1, decimals: 0, rating: high, range: {write: 30-600}, default: 120}
+  226: {field: GenWarmUpTime, unit: s, scale: 1, decimals: 0, rating: high, range: {write: 30-600, site: 30-600}, default: 120}
   227: {field: GenCoolDownTime, unit: s, scale: 1, decimals: 0, rating: medium, range: {write: 30-600}, default: 120}
-  228: {field: GenRemoteOffTime, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 5-30}, default: 20}
+  228: {field: GenRemoteOffTime, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 5-30, site: 5-20}, default: 20}
   229 b0-3: {field: SmartLoadEnable, unit: bits, scale: 1, decimals: 0, rating: high, range: {write: 0-15}, default: 0, note: "An enable for the wrong port mode is acknowledged and dropped."}
   229 b4-7: {field: SmartLoadGridAlwaysOn, unit: bits, scale: 1, decimals: 0, rating: high, range: {write: 0-15}, default: 0}
   229 b8-11: {field: ACCoupleEnable, unit: bits, scale: 1, decimals: 0, rating: high, range: {write: 0-15}, default: 0, note: "An enable for the wrong port mode is acknowledged and dropped."}
   229 b12-15: {field: SheddingEnable, unit: bits, scale: 1, decimals: 0, rating: high, range: {write: 0-15}, default: 0}
-  230-233 b0-7: {field: SmartLoadStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 5-100}, default: 90, source: firmware trace, note: "One per smart port, 1-4 in order. At least 5 above the end SOC, in the same register."}
-  230-233 b8-15: {field: SmartLoadEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-95}, default: 60, source: firmware trace, note: "At least 5 below the start SOC. At exactly the end value the port goes off."}
+  230-233 b0-7: {field: SmartLoadStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 5-100, site: 0-100}, default: 90, source: firmware trace, note: "One per smart port, 1-4 in order. At least 5 above the end SOC, in the same register."}
+  230-233 b8-15: {field: SmartLoadEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-95, site: 0-100}, default: 60, source: firmware trace, note: "At least 5 below the start SOC. At exactly the end value the port goes off."}
   234, 236, 238, 240: {field: SmartLoadStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 420-590, site: 400-590}, default: 540, source: firmware trace, note: "One per smart port, 1-4 in order. Write first the half that widens the gap."}
   235, 237, 239, 241: {field: SmartLoadEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 400-570, site: 400-590}, default: 480, source: firmware trace, note: "At exactly the end value the port goes off."}
-  242-245 b0-7: {field: ACCoupleStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-250}, default: 50, source: firmware trace, note: "One per smart port, 1-4 in order. At least 5 below the end SOC, in the same register."}
-  242-245 b8-15: {field: ACCoupleEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 5-255}, default: 90, source: firmware trace, note: "At least 5 above the start SOC. An end above 100 is accepted but never reached."}
+  242-245 b0-7: {field: ACCoupleStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-250, site: 0-100}, default: 50, source: firmware trace, note: "One per smart port, 1-4 in order. At least 5 below the end SOC, in the same register."}
+  242-245 b8-15: {field: ACCoupleEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 5-255, site: 0-100}, default: 90, source: firmware trace, note: "At least 5 above the start SOC. An end above 100 is accepted but never reached."}
   246, 248, 250, 252: {field: ACCoupleStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 400-570, site: 400-520}, default: 500, source: firmware trace, note: "One per smart port, 1-4 in order."}
   247, 249, 251, 253: {field: ACCoupleEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 420-590, site: 480-590}, default: 540, source: firmware trace}
-  254-257: {field: SheddingStartPVPower, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-255}, default: 0, note: "Keeps the low byte of a larger value."}
-  258-261 b0-7: {field: SheddingStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 5-100}, default: 90, note: "At least 5 above the end SOC, in the same register."}
-  258-261 b8-15: {field: SheddingEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-95}, default: 60}
+  254-257: {field: SheddingStartPVPower, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-255, site: 0-255}, default: 0, note: "Keeps the low byte of a larger value."}
+  258-261 b0-7: {field: SheddingStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 5-100, site: 0-100}, default: 90, note: "At least 5 above the end SOC, in the same register."}
+  258-261 b8-15: {field: SheddingEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-95, site: 0-100}, default: 60}
   262, 264, 266, 268: {field: SheddingStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 420-590, site: 400-520}, default: 540}
   263, 265, 267, 269: {field: SheddingEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 400-570, site: 480-590}, default: 480}
-  270, 276, 282, 288 b0-7: {field: SmartLoadT1StartHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
-  270, 276, 282, 288 b8-15: {field: SmartLoadT1StartMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
-  271, 277, 283, 289 b0-7: {field: SmartLoadT1EndHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
-  271, 277, 283, 289 b8-15: {field: SmartLoadT1EndMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
-  272, 278, 284, 290 b0-7: {field: SmartLoadT2StartHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
-  272, 278, 284, 290 b8-15: {field: SmartLoadT2StartMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
-  273, 279, 285, 291 b0-7: {field: SmartLoadT2EndHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
-  273, 279, 285, 291 b8-15: {field: SmartLoadT2EndMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
-  274, 280, 286, 292 b0-7: {field: SmartLoadT3StartHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
-  274, 280, 286, 292 b8-15: {field: SmartLoadT3StartMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
-  275, 281, 287, 293 b0-7: {field: SmartLoadT3EndHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
-  275, 281, 287, 293 b8-15: {field: SmartLoadT3EndMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
-  294, 300, 306, 312 b0-7: {field: ACCoupleT1StartHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
-  294, 300, 306, 312 b8-15: {field: ACCoupleT1StartMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
-  295, 301, 307, 313 b0-7: {field: ACCoupleT1EndHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
-  295, 301, 307, 313 b8-15: {field: ACCoupleT1EndMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
-  296, 302, 308, 314 b0-7: {field: ACCoupleT2StartHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
-  296, 302, 308, 314 b8-15: {field: ACCoupleT2StartMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
-  297, 303, 309, 315 b0-7: {field: ACCoupleT2EndHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
-  297, 303, 309, 315 b8-15: {field: ACCoupleT2EndMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
-  298, 304, 310, 316 b0-7: {field: ACCoupleT3StartHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
-  298, 304, 310, 316 b8-15: {field: ACCoupleT3StartMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
-  299, 305, 311, 317 b0-7: {field: ACCoupleT3EndHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
-  299, 305, 311, 317 b8-15: {field: ACCoupleT3EndMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
+  270, 276, 282, 288 b0-7: {field: SmartLoadT1StartHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23, site: 0-23}, default: 0}
+  270, 276, 282, 288 b8-15: {field: SmartLoadT1StartMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59, site: 0-59}, default: 0}
+  271, 277, 283, 289 b0-7: {field: SmartLoadT1EndHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23, site: 0-23}, default: 0}
+  271, 277, 283, 289 b8-15: {field: SmartLoadT1EndMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59, site: 0-59}, default: 0}
+  272, 278, 284, 290 b0-7: {field: SmartLoadT2StartHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23, site: 0-23}, default: 0}
+  272, 278, 284, 290 b8-15: {field: SmartLoadT2StartMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59, site: 0-59}, default: 0}
+  273, 279, 285, 291 b0-7: {field: SmartLoadT2EndHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23, site: 0-23}, default: 0}
+  273, 279, 285, 291 b8-15: {field: SmartLoadT2EndMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59, site: 0-59}, default: 0}
+  274, 280, 286, 292 b0-7: {field: SmartLoadT3StartHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23, site: 0-23}, default: 0}
+  274, 280, 286, 292 b8-15: {field: SmartLoadT3StartMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59, site: 0-59}, default: 0}
+  275, 281, 287, 293 b0-7: {field: SmartLoadT3EndHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23, site: 0-23}, default: 0}
+  275, 281, 287, 293 b8-15: {field: SmartLoadT3EndMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59, site: 0-59}, default: 0}
+  294, 300, 306, 312 b0-7: {field: ACCoupleT1StartHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23, site: 0-23}, default: 0}
+  294, 300, 306, 312 b8-15: {field: ACCoupleT1StartMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59, site: 0-59}, default: 0}
+  295, 301, 307, 313 b0-7: {field: ACCoupleT1EndHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23, site: 0-23}, default: 0}
+  295, 301, 307, 313 b8-15: {field: ACCoupleT1EndMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59, site: 0-59}, default: 0}
+  296, 302, 308, 314 b0-7: {field: ACCoupleT2StartHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23, site: 0-23}, default: 0}
+  296, 302, 308, 314 b8-15: {field: ACCoupleT2StartMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59, site: 0-59}, default: 0}
+  297, 303, 309, 315 b0-7: {field: ACCoupleT2EndHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23, site: 0-23}, default: 0}
+  297, 303, 309, 315 b8-15: {field: ACCoupleT2EndMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59, site: 0-59}, default: 0}
+  298, 304, 310, 316 b0-7: {field: ACCoupleT3StartHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23, site: 0-23}, default: 0}
+  298, 304, 310, 316 b8-15: {field: ACCoupleT3StartMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59, site: 0-59}, default: 0}
+  299, 305, 311, 317 b0-7: {field: ACCoupleT3EndHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23, site: 0-23}, default: 0}
+  299, 305, 311, 317 b8-15: {field: ACCoupleT3EndMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59, site: 0-59}, default: 0}
   318: {field: GridFrequency, unit: enum, scale: 1, decimals: 0, rating: low, range: {write: 0-1}, default: 1}
   319: {field: LeftoverWord319, rating: inherited, range: {write: 0-65535}, default: 0}
   320: {field: RestartRequest, unit: bool, scale: 1, decimals: 0, rating: low, range: {write: 0-1}, default: 0}

@@ -94,7 +94,7 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 20 | PVInputModel | enum | 1 | 0 | yes | high | HMI 0, 3, 4; Modbus 0-7; kept at boot 0, 3, 4 (4) |
+| HR 20 | PVInputModel | enum | 1 | 0 | yes | high | HMI 0, 3, 4; Modbus 0-7; kept at boot 0, 3, 4; Monitor Center 0, 3, 4 (4) |
 | HR 22 | StartPVVolt | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->

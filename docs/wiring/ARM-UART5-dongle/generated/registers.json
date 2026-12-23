@@ -8979,7 +8979,8 @@
      "range": {
       "write": "0-7",
       "screen": "0, 3, 4",
-      "boot": "0, 3, 4"
+      "boot": "0, 3, 4",
+      "site": "0, 3, 4"
      },
      "default": 4,
      "note": "Any other value becomes 4 at boot.",
@@ -10018,7 +10019,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "0-23"
+      "write": "0-23",
+      "site": "0-23"
      },
      "note": "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5).",
      "high": true,
@@ -10040,7 +10042,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "0-59"
+      "write": "0-59",
+      "site": "0-59"
      },
      "note": "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5).",
      "high": true,
@@ -10062,7 +10065,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "0-23"
+      "write": "0-23",
+      "site": "0-23"
      },
      "note": "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5).",
      "high": true,
@@ -10084,7 +10088,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "0-59"
+      "write": "0-59",
+      "site": "0-59"
      },
      "note": "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5).",
      "high": true,
@@ -10106,7 +10111,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "0-23"
+      "write": "0-23",
+      "site": "0-23"
      },
      "note": "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5).",
      "high": true,
@@ -10128,7 +10134,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "0-59"
+      "write": "0-59",
+      "site": "0-59"
      },
      "note": "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5).",
      "high": true,
@@ -10150,7 +10157,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "0-23"
+      "write": "0-23",
+      "site": "0-23"
      },
      "note": "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5).",
      "high": true,
@@ -10172,7 +10180,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "0-59"
+      "write": "0-59",
+      "site": "0-59"
      },
      "note": "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5).",
      "high": true,
@@ -10194,7 +10203,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "0-23"
+      "write": "0-23",
+      "site": "0-23"
      },
      "note": "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5).",
      "high": true,
@@ -10216,7 +10226,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "0-59"
+      "write": "0-59",
+      "site": "0-59"
      },
      "note": "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5).",
      "high": true,
@@ -10238,7 +10249,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "0-23"
+      "write": "0-23",
+      "site": "0-23"
      },
      "note": "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5).",
      "high": true,
@@ -10260,7 +10272,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "0-59"
+      "write": "0-59",
+      "site": "0-59"
      },
      "note": "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5).",
      "high": true,
@@ -10939,7 +10952,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "screen": "0-1"
+      "screen": "0-1",
+      "site": "0-1"
      },
      "default": 1,
      "note": "2 and 3 become 0 or 1 at boot, by battery type. Also switches the On Grid EOD row on the screen.",
@@ -11175,7 +11189,8 @@
      "traced": true,
      "range": {
       "write": "0-1",
-      "screen": "0-1"
+      "screen": "0-1",
+      "site": "0-1"
      },
      "default": 0,
      "high": true,
@@ -11201,8 +11216,7 @@
      "traced": true,
      "range": {
       "write": "1-65535",
-      "pdf": "0-10000",
-      "site": "1-65535"
+      "pdf": "0-10000"
      },
      "default": 150,
      "note": "It follows the capacity index in HR 0 bits 10-14. Set it directly only when that index is 31, custom. Choosing lead-acid sets 350.",
@@ -11315,7 +11329,8 @@
      "traced": true,
      "range": {
       "screen": "0-23",
-      "manual": "0-23"
+      "manual": "0-23",
+      "site": "0-23"
      },
      "default": 0,
      "note": "IR 126 bit 8 shows that a window is active.",
@@ -11339,7 +11354,8 @@
      "traced": true,
      "range": {
       "screen": "0-59",
-      "manual": "0-59"
+      "manual": "0-59",
+      "site": "0-59"
      },
      "default": 0,
      "high": true,
@@ -11362,7 +11378,8 @@
      "traced": true,
      "range": {
       "screen": "0-23",
-      "manual": "0-23"
+      "manual": "0-23",
+      "site": "0-23"
      },
      "default": 0,
      "high": true,
@@ -11385,7 +11402,8 @@
      "traced": true,
      "range": {
       "screen": "0-59",
-      "manual": "0-59"
+      "manual": "0-59",
+      "site": "0-59"
      },
      "default": 0,
      "high": true,
@@ -11408,7 +11426,8 @@
      "traced": true,
      "range": {
       "screen": "0-23",
-      "manual": "0-23"
+      "manual": "0-23",
+      "site": "0-23"
      },
      "default": 0,
      "high": true,
@@ -11431,7 +11450,8 @@
      "traced": true,
      "range": {
       "screen": "0-59",
-      "manual": "0-59"
+      "manual": "0-59",
+      "site": "0-59"
      },
      "default": 0,
      "high": true,
@@ -11454,7 +11474,8 @@
      "traced": true,
      "range": {
       "screen": "0-23",
-      "manual": "0-23"
+      "manual": "0-23",
+      "site": "0-23"
      },
      "default": 0,
      "high": true,
@@ -11477,7 +11498,8 @@
      "traced": true,
      "range": {
       "screen": "0-59",
-      "manual": "0-59"
+      "manual": "0-59",
+      "site": "0-59"
      },
      "default": 0,
      "high": true,
@@ -11500,7 +11522,8 @@
      "traced": true,
      "range": {
       "screen": "0-23",
-      "manual": "0-23"
+      "manual": "0-23",
+      "site": "0-23"
      },
      "default": 0,
      "high": true,
@@ -11523,7 +11546,8 @@
      "traced": true,
      "range": {
       "screen": "0-59",
-      "manual": "0-59"
+      "manual": "0-59",
+      "site": "0-59"
      },
      "default": 0,
      "high": true,
@@ -11546,7 +11570,8 @@
      "traced": true,
      "range": {
       "screen": "0-23",
-      "manual": "0-23"
+      "manual": "0-23",
+      "site": "0-23"
      },
      "default": 0,
      "high": true,
@@ -11569,7 +11594,8 @@
      "traced": true,
      "range": {
       "screen": "0-59",
-      "manual": "0-59"
+      "manual": "0-59",
+      "site": "0-59"
      },
      "default": 0,
      "high": true,
@@ -12452,7 +12478,8 @@
      "rating": "high",
      "traced": true,
      "range": {
-      "write": "1-65535"
+      "write": "1-65535",
+      "site": "1-65535"
      },
      "default": 150,
      "note": "The same store as HR 147. The Ah is rated only medium: the manual gives no unit.",
@@ -17562,7 +17589,8 @@
      "traced": true,
      "range": {
       "write": "0-23",
-      "manual": "0-23"
+      "manual": "0-23",
+      "site": "0-23"
      },
      "high": true,
      "tranche": 6,
@@ -17584,7 +17612,8 @@
      "traced": true,
      "range": {
       "write": "0-59",
-      "manual": "0-59"
+      "manual": "0-59",
+      "site": "0-59"
      },
      "high": true,
      "tranche": 6,
@@ -17606,7 +17635,8 @@
      "traced": true,
      "range": {
       "write": "0-23",
-      "manual": "0-23"
+      "manual": "0-23",
+      "site": "0-23"
      },
      "high": true,
      "tranche": 6,
@@ -17628,7 +17658,8 @@
      "traced": true,
      "range": {
       "write": "0-59",
-      "manual": "0-59"
+      "manual": "0-59",
+      "site": "0-59"
      },
      "high": true,
      "tranche": 6,
@@ -17650,7 +17681,8 @@
      "traced": true,
      "range": {
       "write": "0-23",
-      "manual": "0-23"
+      "manual": "0-23",
+      "site": "0-23"
      },
      "high": true,
      "tranche": 6,
@@ -17672,7 +17704,8 @@
      "traced": true,
      "range": {
       "write": "0-59",
-      "manual": "0-59"
+      "manual": "0-59",
+      "site": "0-59"
      },
      "high": true,
      "tranche": 6,
@@ -17694,7 +17727,8 @@
      "traced": true,
      "range": {
       "write": "0-23",
-      "manual": "0-23"
+      "manual": "0-23",
+      "site": "0-23"
      },
      "high": true,
      "tranche": 6,
@@ -17716,7 +17750,8 @@
      "traced": true,
      "range": {
       "write": "0-59",
-      "manual": "0-59"
+      "manual": "0-59",
+      "site": "0-59"
      },
      "high": true,
      "tranche": 6,
@@ -17738,7 +17773,8 @@
      "traced": true,
      "range": {
       "write": "0-23",
-      "manual": "0-23"
+      "manual": "0-23",
+      "site": "0-23"
      },
      "high": true,
      "tranche": 6,
@@ -17760,7 +17796,8 @@
      "traced": true,
      "range": {
       "write": "0-59",
-      "manual": "0-59"
+      "manual": "0-59",
+      "site": "0-59"
      },
      "high": true,
      "tranche": 6,
@@ -17782,7 +17819,8 @@
      "traced": true,
      "range": {
       "write": "0-23",
-      "manual": "0-23"
+      "manual": "0-23",
+      "site": "0-23"
      },
      "high": true,
      "tranche": 6,
@@ -17804,7 +17842,8 @@
      "traced": true,
      "range": {
       "write": "0-59",
-      "manual": "0-59"
+      "manual": "0-59",
+      "site": "0-59"
      },
      "high": true,
      "tranche": 6,
@@ -17871,7 +17910,8 @@
      "traced": true,
      "range": {
       "write": "0-23",
-      "manual": "0-23"
+      "manual": "0-23",
+      "site": "0-23"
      },
      "high": true,
      "tranche": 6,
@@ -17893,7 +17933,8 @@
      "traced": true,
      "range": {
       "write": "0-59",
-      "manual": "0-59"
+      "manual": "0-59",
+      "site": "0-59"
      },
      "high": true,
      "tranche": 6,
@@ -17915,7 +17956,8 @@
      "traced": true,
      "range": {
       "write": "0-23",
-      "manual": "0-23"
+      "manual": "0-23",
+      "site": "0-23"
      },
      "high": true,
      "tranche": 6,
@@ -17937,7 +17979,8 @@
      "traced": true,
      "range": {
       "write": "0-59",
-      "manual": "0-59"
+      "manual": "0-59",
+      "site": "0-59"
      },
      "high": true,
      "tranche": 6,
@@ -17959,7 +18002,8 @@
      "traced": true,
      "range": {
       "write": "0-23",
-      "manual": "0-23"
+      "manual": "0-23",
+      "site": "0-23"
      },
      "high": true,
      "tranche": 6,
@@ -17981,7 +18025,8 @@
      "traced": true,
      "range": {
       "write": "0-59",
-      "manual": "0-59"
+      "manual": "0-59",
+      "site": "0-59"
      },
      "high": true,
      "tranche": 6,
@@ -18003,7 +18048,8 @@
      "traced": true,
      "range": {
       "write": "0-23",
-      "manual": "0-23"
+      "manual": "0-23",
+      "site": "0-23"
      },
      "high": true,
      "tranche": 6,
@@ -18025,7 +18071,8 @@
      "traced": true,
      "range": {
       "write": "0-59",
-      "manual": "0-59"
+      "manual": "0-59",
+      "site": "0-59"
      },
      "high": true,
      "tranche": 6,
@@ -18047,7 +18094,8 @@
      "traced": true,
      "range": {
       "write": "0-23",
-      "manual": "0-23"
+      "manual": "0-23",
+      "site": "0-23"
      },
      "high": true,
      "tranche": 6,
@@ -18069,7 +18117,8 @@
      "traced": true,
      "range": {
       "write": "0-59",
-      "manual": "0-59"
+      "manual": "0-59",
+      "site": "0-59"
      },
      "high": true,
      "tranche": 6,
@@ -18091,7 +18140,8 @@
      "traced": true,
      "range": {
       "write": "0-23",
-      "manual": "0-23"
+      "manual": "0-23",
+      "site": "0-23"
      },
      "high": true,
      "tranche": 6,
@@ -18113,7 +18163,8 @@
      "traced": true,
      "range": {
       "write": "0-59",
-      "manual": "0-59"
+      "manual": "0-59",
+      "site": "0-59"
      },
      "high": true,
      "tranche": 6,
@@ -18180,7 +18231,8 @@
      "traced": true,
      "range": {
       "write": "0-23",
-      "manual": "0-23"
+      "manual": "0-23",
+      "site": "0-23"
      },
      "high": true,
      "tranche": 6,
@@ -18202,7 +18254,8 @@
      "traced": true,
      "range": {
       "write": "0-59",
-      "manual": "0-59"
+      "manual": "0-59",
+      "site": "0-59"
      },
      "high": true,
      "tranche": 6,
@@ -18224,7 +18277,8 @@
      "traced": true,
      "range": {
       "write": "0-23",
-      "manual": "0-23"
+      "manual": "0-23",
+      "site": "0-23"
      },
      "high": true,
      "tranche": 6,
@@ -18246,7 +18300,8 @@
      "traced": true,
      "range": {
       "write": "0-59",
-      "manual": "0-59"
+      "manual": "0-59",
+      "site": "0-59"
      },
      "high": true,
      "tranche": 6,
@@ -18268,7 +18323,8 @@
      "traced": true,
      "range": {
       "write": "0-23",
-      "manual": "0-23"
+      "manual": "0-23",
+      "site": "0-23"
      },
      "high": true,
      "tranche": 6,
@@ -18290,7 +18346,8 @@
      "traced": true,
      "range": {
       "write": "0-59",
-      "manual": "0-59"
+      "manual": "0-59",
+      "site": "0-59"
      },
      "high": true,
      "tranche": 6,
@@ -18312,7 +18369,8 @@
      "traced": true,
      "range": {
       "write": "0-23",
-      "manual": "0-23"
+      "manual": "0-23",
+      "site": "0-23"
      },
      "high": true,
      "tranche": 6,
@@ -18334,7 +18392,8 @@
      "traced": true,
      "range": {
       "write": "0-59",
-      "manual": "0-59"
+      "manual": "0-59",
+      "site": "0-59"
      },
      "high": true,
      "tranche": 6,
@@ -18356,7 +18415,8 @@
      "traced": true,
      "range": {
       "write": "0-23",
-      "manual": "0-23"
+      "manual": "0-23",
+      "site": "0-23"
      },
      "high": true,
      "tranche": 6,
@@ -18378,7 +18438,8 @@
      "traced": true,
      "range": {
       "write": "0-59",
-      "manual": "0-59"
+      "manual": "0-59",
+      "site": "0-59"
      },
      "high": true,
      "tranche": 6,
@@ -18400,7 +18461,8 @@
      "traced": true,
      "range": {
       "write": "0-23",
-      "manual": "0-23"
+      "manual": "0-23",
+      "site": "0-23"
      },
      "high": true,
      "tranche": 6,
@@ -18422,7 +18484,8 @@
      "traced": true,
      "range": {
       "write": "0-59",
-      "manual": "0-59"
+      "manual": "0-59",
+      "site": "0-59"
      },
      "high": true,
      "tranche": 6,
@@ -20822,7 +20885,8 @@
      "rating": "high",
      "traced": true,
      "range": {
-      "write": "0-23"
+      "write": "0-23",
+      "site": "0-23"
      },
      "note": "What the window does isn't traced. The Monitor Center Overview says that grid charging halts inside it.",
      "high": true,
@@ -20844,7 +20908,8 @@
      "rating": "high",
      "traced": true,
      "range": {
-      "write": "0-59"
+      "write": "0-59",
+      "site": "0-59"
      },
      "high": true,
      "tranche": 6,
@@ -20865,7 +20930,8 @@
      "rating": "high",
      "traced": true,
      "range": {
-      "write": "0-23"
+      "write": "0-23",
+      "site": "0-23"
      },
      "high": true,
      "tranche": 6,
@@ -20886,7 +20952,8 @@
      "rating": "high",
      "traced": true,
      "range": {
-      "write": "0-59"
+      "write": "0-59",
+      "site": "0-59"
      },
      "high": true,
      "tranche": 6,
@@ -20907,7 +20974,8 @@
      "rating": "high",
      "traced": true,
      "range": {
-      "write": "0-23"
+      "write": "0-23",
+      "site": "0-23"
      },
      "high": true,
      "tranche": 6,
@@ -20928,7 +20996,8 @@
      "rating": "high",
      "traced": true,
      "range": {
-      "write": "0-59"
+      "write": "0-59",
+      "site": "0-59"
      },
      "high": true,
      "tranche": 6,
@@ -20949,7 +21018,8 @@
      "rating": "high",
      "traced": true,
      "range": {
-      "write": "0-23"
+      "write": "0-23",
+      "site": "0-23"
      },
      "high": true,
      "tranche": 6,
@@ -20970,7 +21040,8 @@
      "rating": "high",
      "traced": true,
      "range": {
-      "write": "0-59"
+      "write": "0-59",
+      "site": "0-59"
      },
      "high": true,
      "tranche": 6,
@@ -39827,7 +39898,8 @@
      "rating": "high",
      "range": {
       "write": "0-3",
-      "manual": "0-2"
+      "manual": "0-2",
+      "site": "0-2"
      },
      "default": 0,
      "note": "No code handles a 3, though a write takes it.",
@@ -39854,7 +39926,8 @@
      "rating": "high",
      "range": {
       "write": "0-3",
-      "manual": "0-2"
+      "manual": "0-2",
+      "site": "0-2"
      },
      "default": 0,
      "high": true,
@@ -39880,7 +39953,8 @@
      "rating": "high",
      "range": {
       "write": "0-3",
-      "manual": "0-2"
+      "manual": "0-2",
+      "site": "0-2"
      },
      "default": 0,
      "high": true,
@@ -39906,7 +39980,8 @@
      "rating": "high",
      "range": {
       "write": "0-3",
-      "manual": "0-2"
+      "manual": "0-2",
+      "site": "0-2"
      },
      "default": 0,
      "high": true,
@@ -42899,7 +42974,8 @@
      "rating": "high",
      "range": {
       "write": "0-255",
-      "manual": "0-255"
+      "manual": "0-255",
+      "site": "0-255"
      },
      "note": "Sent to the inverters. Only the low byte is kept, so 25.5 kW is the most.",
      "high": true,
@@ -43496,7 +43572,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "5-100"
+      "write": "5-100",
+      "site": "0-100"
      },
      "note": "Must stay above HR 196.",
      "high": true,
@@ -43516,7 +43593,8 @@
      "rating": "high",
      "range": {
       "write": "0-4000",
-      "manual": "0-250"
+      "manual": "0-250",
+      "site": "0-250"
      },
      "note": "Sent to the inverters.",
      "high": true,
@@ -43995,7 +44073,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "30-600"
+      "write": "30-600",
+      "site": "30-600"
      },
      "default": 120,
      "high": true,
@@ -44033,7 +44112,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "5-30"
+      "write": "5-30",
+      "site": "5-20"
      },
      "default": 20,
      "high": true,
@@ -44141,7 +44221,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "5-100"
+      "write": "5-100",
+      "site": "0-100"
      },
      "default": 90,
      "source": "firmware trace",
@@ -44169,7 +44250,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-95"
+      "write": "0-95",
+      "site": "0-100"
      },
      "default": 60,
      "source": "firmware trace",
@@ -44253,7 +44335,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-250"
+      "write": "0-250",
+      "site": "0-100"
      },
      "default": 50,
      "source": "firmware trace",
@@ -44281,7 +44364,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "5-255"
+      "write": "5-255",
+      "site": "0-100"
      },
      "default": 90,
      "source": "firmware trace",
@@ -44363,7 +44447,8 @@
      "decimals": 1,
      "rating": "high",
      "range": {
-      "write": "0-255"
+      "write": "0-255",
+      "site": "0-255"
      },
      "default": 0,
      "note": "Keeps the low byte of a larger value.",
@@ -44390,7 +44475,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "5-100"
+      "write": "5-100",
+      "site": "0-100"
      },
      "default": 90,
      "note": "At least 5 above the end SOC, in the same register.",
@@ -44417,7 +44503,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-95"
+      "write": "0-95",
+      "site": "0-100"
      },
      "default": 60,
      "high": true,
@@ -44495,7 +44582,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-23"
+      "write": "0-23",
+      "site": "0-23"
      },
      "default": 0,
      "high": true,
@@ -44521,7 +44609,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-59"
+      "write": "0-59",
+      "site": "0-59"
      },
      "default": 0,
      "high": true,
@@ -44547,7 +44636,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-23"
+      "write": "0-23",
+      "site": "0-23"
      },
      "default": 0,
      "high": true,
@@ -44573,7 +44663,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-59"
+      "write": "0-59",
+      "site": "0-59"
      },
      "default": 0,
      "high": true,
@@ -44599,7 +44690,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-23"
+      "write": "0-23",
+      "site": "0-23"
      },
      "default": 0,
      "high": true,
@@ -44625,7 +44717,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-59"
+      "write": "0-59",
+      "site": "0-59"
      },
      "default": 0,
      "high": true,
@@ -44651,7 +44744,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-23"
+      "write": "0-23",
+      "site": "0-23"
      },
      "default": 0,
      "high": true,
@@ -44677,7 +44771,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-59"
+      "write": "0-59",
+      "site": "0-59"
      },
      "default": 0,
      "high": true,
@@ -44703,7 +44798,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-23"
+      "write": "0-23",
+      "site": "0-23"
      },
      "default": 0,
      "high": true,
@@ -44729,7 +44825,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-59"
+      "write": "0-59",
+      "site": "0-59"
      },
      "default": 0,
      "high": true,
@@ -44755,7 +44852,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-23"
+      "write": "0-23",
+      "site": "0-23"
      },
      "default": 0,
      "high": true,
@@ -44781,7 +44879,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-59"
+      "write": "0-59",
+      "site": "0-59"
      },
      "default": 0,
      "high": true,
@@ -44807,7 +44906,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-23"
+      "write": "0-23",
+      "site": "0-23"
      },
      "default": 0,
      "high": true,
@@ -44833,7 +44933,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-59"
+      "write": "0-59",
+      "site": "0-59"
      },
      "default": 0,
      "high": true,
@@ -44859,7 +44960,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-23"
+      "write": "0-23",
+      "site": "0-23"
      },
      "default": 0,
      "high": true,
@@ -44885,7 +44987,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-59"
+      "write": "0-59",
+      "site": "0-59"
      },
      "default": 0,
      "high": true,
@@ -44911,7 +45014,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-23"
+      "write": "0-23",
+      "site": "0-23"
      },
      "default": 0,
      "high": true,
@@ -44937,7 +45041,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-59"
+      "write": "0-59",
+      "site": "0-59"
      },
      "default": 0,
      "high": true,
@@ -44963,7 +45068,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-23"
+      "write": "0-23",
+      "site": "0-23"
      },
      "default": 0,
      "high": true,
@@ -44989,7 +45095,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-59"
+      "write": "0-59",
+      "site": "0-59"
      },
      "default": 0,
      "high": true,
@@ -45015,7 +45122,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-23"
+      "write": "0-23",
+      "site": "0-23"
      },
      "default": 0,
      "high": true,
@@ -45041,7 +45149,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-59"
+      "write": "0-59",
+      "site": "0-59"
      },
      "default": 0,
      "high": true,
@@ -45067,7 +45176,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-23"
+      "write": "0-23",
+      "site": "0-23"
      },
      "default": 0,
      "high": true,
@@ -45093,7 +45203,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-59"
+      "write": "0-59",
+      "site": "0-59"
      },
      "default": 0,
      "high": true,

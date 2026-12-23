@@ -14,7 +14,7 @@ authoritative. The files are private: `lxp-factory/monitor-center/`.
 - **It gives no register numbers.** The site's server turns a name into a register, so a name counts for a register only where our own
   trace has the same setting.
 - **The scripts matter more than the page.** They replace many ranges and fill in most option lists when the page loads, by model and by
-  firmware. The ranges below are the ones after that. [`tools/monitor_center.py`](../tools/monitor_center.py) runs the saved page offline to
+  firmware. The ranges below are the ones after that. [`tools/monitor_center.py`](../tools/monitor_center.py) runs the page offline to
   get them. The 12000XP one is run as `ceaa-0709`, our reference image, as the saved unit's firmware is older and shows less.
 - **It isn't one firmware's truth.** One page serves every firmware of a family, so a range can be wider or newer than our images.
 
@@ -49,14 +49,24 @@ The same translation also names the LCD's `Regulation1` to `Regulation5` ([grid]
 
 ## Ranges, as a source of their own
 
-The site's range now stands beside the screen's, the manual's and the Modbus one for 148 settings (50 on the 12000XP, 58 on the 18kPV,
-27 on the XR 60, 8 on the GridBOSS and 5 on the 6000XP): the *site* column in
-[`settings.md`](wiring/ARM-UART5-dongle/generated/settings.md), and "Monitor Center" in the topic files. Against what a write accepts, for the two models whose own page was saved:
+The site's range now stands beside the screen's, the manual's and the Modbus one for 259 settings (77 on the 12000XP, 102 on the 18kPV,
+48 on the GridBOSS, 27 on the XR 60 and 5 on the 6000XP): the *site* column in
+[`settings.md`](wiring/ARM-UART5-dongle/generated/settings.md), and "Monitor Center" in the topic files. A GridBOSS setting that each
+port has counts once. Against what a write accepts, for the three models whose own page we have:
 
 | model | settings | same | site narrower | site goes further | nothing to compare |
 |---|---|---|---|---|---|
-| 12000XP | 50 | 28 | 14 | 6 | 2 |
+| 12000XP | 53 | 29 | 15 | 6 | 3 |
 | 18kPV | 58 | 32 | 4 | 21 | 1 |
+| GridBOSS | 24 | 5 | 9 | 10 | 0 |
+| hours and minutes of the time windows, all three | 92 | 80 | 0 | 0 | 12 |
+
+**Where they come from:**
+
+- **12000XP and 18kPV:** the saved Working Mode page. The copies fetched on 2026-12-23 give the same ranges.
+- **GridBOSS:** its own page, fetched the same day ([below](#the-gridboss)).
+- **12000XP HR 20, HR 120 b4-5 and HR 146:** the older *Remote Set* page, as Working Mode doesn't have them.
+- **The time windows:** 0-23 h and 0-59 min everywhere, as a write takes where we know that.
 
 The site and the firmware giving the same odd limits, such as 38.4-57.0 V, is good evidence that the name, the unit and the scale are right.
 
@@ -78,6 +88,26 @@ The differences that matter most:
 
 Smaller ones: a few SOC and voltage settings start one step lower on the site than a write allows. The smart load takes 0-100 % and
 40-59 V for both ends there, where a write stops the start 5 % or 2 V short of the bottom and the end 5 % or 2 V short of the top.
+
+### Ranges we left out
+
+- **The Remote Set pages' other ranges.** About 15 per model differ from Working Mode, such as 0-140 A charge current on the 12000XP against 0-250 A.
+  That page sets its limits only once a unit is picked, so what we have are its defaults. Working Mode was run for our own firmware.
+- **18kPV HR 116, start discharge import:** the site gives only a minimum, 50 W, as the manual does.
+- **The 18kPV's weekly schedule** (`remoteSetWeekly`): per day, two windows each of AC charge, charge first, forced discharge and peak shaving, all with 0-25.5 kW,
+  0-100 % and 40-59 V. We know no registers for it.
+- **Settings on a register we have only as a live-read name on the 12000XP,** so not in the data:
+
+| register | setting | the site |
+|---|---|---|
+| HR 120 | `BIT_SMART_LOAD_BASED_ON` (which bits isn't known) | 0-3 |
+| HR 256-259 | two generator time windows | 0-23 h, 0-59 min |
+| HR 370-375 | three smart-load time windows | 0-23 h, 0-59 min |
+| HR 601 | `HOLD_BATT_VOLT_SAMPLE_DISABLE` | 0-2 |
+
+- **Settings with no known register:** the battery calibration day counts (0-255), a state of charge per battery module (0-100 %, sixteen of them), the
+  WattNode CT sizes (0-6000 A), and on the 18kPV the off-grid windows, a second generator charge pair and the
+  separate power, SOC and voltage limits per charge and discharge window.
 
 ## The 6000XP, from the 12000XP's page
 
@@ -141,16 +171,27 @@ that page's own scripts, in `lxp-factory/firmware_archive/eg4_tour/`. The accoun
 - ✅ **Trip times:** the script divides them by 100, or by 10 with `FUNC_TRIP_TIME_UNIT` on. That is our trace of HR 179 bit 5, so that bit and the 12
   trip times went to high.
 - **It reads HR 0-380 and HR 2032-2158.** Correction: the older script stops at HR 319, and this note used to conclude that the site doesn't use HR 2000 and up.
-- **Names without a range:** the grid trip points (HR 29-53), the generator's warm-up, cool-down and remote-off times, and the per-port switches.
+- **Names without a range:** the grid trip points (HR 29-53), the generator's cool-down time and the per-port switches.
 - 🟡 Smart port mode 3 is `INV` on the smaller GridBOSS Mini. An `EV Charger` option with the same number is commented out. Our image has no code for 3.
 - **The shedding order is on the page:** `BIT_SMART_LOAD_SHEDDING_PRIORITY_1` to `_4`, each 0 Highest, 1 High, 2 Low or 3 Lowest. ✅ This fits our trace of HR 2103,
   a rank per port where the highest number is shed first. The page has no name that we can tie to the power limit, HR 2104.
-- **New ranges:** generator warm-up 30-600 s, remote auto turn-off 5-20 min, WattNode CT size 0-6000 A per leg.
+- **The page also has the inverters' settings,** for the units behind the GridBOSS. Those aren't its own registers, so they aren't in its data.
 
-Its ranges for a 48 V system. With XR 60s as the inverters, all the port voltages become 70-120 V:
+Its ranges for a 48 V system. With XR 60s as the inverters, all the port voltages become 70-120 V. The six time windows per port are 0-23 h and
+0-59 min, ✅ as a write takes:
 
 | registers | the site | a write |
 |---|---|---|
+| HR 20 smart port modes | 0-2 | 0-3 |
+| HR 177 generator rated power | 0-25.5 kW | ✅ the same |
+| HR 197 generator charge end SOC | 0-100 % | 5-100 % |
+| HR 198 generator charge current | 0-250 A | 0-4000 A |
+| HR 226 generator warm-up | 30-600 s | ✅ the same |
+| HR 228 generator remote auto turn-off | 5-20 min | 5-30 min |
+| HR 230-233 smart load start and end SOC | 0-100 %, 0-100 % | 5-100 %, 0-95 % |
+| HR 242-245 AC couple start and end SOC | 0-100 %, 0-100 % | 0-250 %, 5-255 % |
+| HR 254-257 shedding start PV power | 0-25.5 kW | ✅ the same |
+| HR 258-261 shedding start and end SOC | 0-100 %, 0-100 % | 5-100 %, 0-95 % |
 | HR 194, 195 generator charge start and end | 40-57 V, 42-59 V | ✅ the same |
 | HR 234-241 smart load start and end | 40-59 V, 40-59 V | 42-59 V, 40-57 V |
 | HR 246-253 AC couple start and end | 40-52 V, 48-59 V | 40-57 V, 42-59 V |
@@ -159,6 +200,8 @@ Its ranges for a 48 V system. With XR 60s as the inverters, all the port voltage
 ⚠️ **The shedding pair looks swapped on the site.** The firmware wants the start above the end, as for a smart load, and its defaults are 54 V and
 48 V. The site can't enter that start. It looks as if the AC couple limits were copied. ✅ The page contradicts itself: its own hint says the start must be at least
 2 V above the end, but its limits are 40-52 V for the start and 48-59 V for the end.
+
+⚠️ **The generator charge start SOC (HR 196) has the voltage's limits on the page,** 40-57. That is plainly a slip, so it isn't recorded. A write takes 0-95 %.
 
 ### The GridBOSS's stored-data page
 
@@ -194,7 +237,7 @@ arc-fault detector ([below](#a-live-read-of-a-12000xp-2026-12-23)).
 
 ## EG4's names by register
 
-Tied by meaning, each to a setting that our own trace has at that register. Hours, minutes and on/off switches are left out. The 6000XP and XR 60 columns come from the other models' pages, run as those units.
+Tied by meaning, each to a setting that our own trace has at that register. The time windows, on/off switches and the GridBOSS's names are left out; the tool has them. The 6000XP and XR 60 columns come from the other models' pages, run as those units.
 
 | EG4's name | our field | 12000XP | 18kPV | 6000XP | XR 60 |
 |---|---|---|---|---|---|
@@ -203,7 +246,7 @@ Tied by meaning, each to a setting that our own trace has at that register. Hour
 | `MODEL_BIT_LEAD_ACID_TYPE` | `LeadAcidCapacity` | HR 0 b10-14 | — | HR 0 b10-14 | — |
 | `MODEL_BIT_MEASUREMENT` | `AFCIPollEn` | — | HR 1 b0 | — | HR 1 b0 |
 | `MODEL_BIT_METER_BRAND` | `MeterBrand` | — | HR 1 b1-2 | — | HR 1 b1-2 |
-| `HOLD_PV_INPUT_MODE` | `PVInputModel` | — | HR 20 | — | HR 20 |
+| `HOLD_PV_INPUT_MODE` | `PVInputModel` | HR 20 | HR 20 | — | HR 20 |
 | `HOLD_START_PV_VOLT` | `StartPVVolt` | — | HR 22 | — | HR 22 |
 | `HOLD_AC_CHARGE_POWER_CMD` | `ACChgPowerCMD` | — | HR 66 | — | HR 66 |
 | `HOLD_AC_CHARGE_SOC_LIMIT` | `ACChgSOCLimit` | — | HR 67 | — | HR 67 |
@@ -223,10 +266,12 @@ Tied by meaning, each to a setting that our own trace has at that register. Hour
 | `HOLD_VBAT_START_DERATING` | `VbatStartDerating` | — | HR 118 | — | HR 118 |
 | `HOLD_CT_POWER_OFFSET` | `wCT_PowerOffset` | HR 119 | HR 119 | HR 119 | HR 119 |
 | `BIT_AC_CHARGE_TYPE` | `stSysEnable_ACChargeType` | HR 120 b1-3 | — | HR 120 b1-3 | HR 120 b1-3 |
+| `BIT_DISCHG_CONTROL_TYPE` | `stSysEnable_DischgCtrlType` | HR 120 b4-5 | — | — | — |
 | `BIT_GENERATOR_CHARGE_TYPE` | `stSysEnable_GenChargeType` | HR 120 b7 | — | HR 120 b7 | — |
 | `HOLD_SOC_LOW_LIMIT_EPS_DISCHG` | `SOCLowLimitForEPSDischg` | HR 125 | HR 125 | HR 125 | HR 125 |
 | `HOLD_FLOATING_VOLTAGE` | `FloatChargeVolt` | HR 144 | HR 144 | HR 144 | HR 144 |
 | `_12K_HOLD_LEAD_CAPACITY` | `BatCapacityMirror` | HR 204 ([live read](#a-live-read-of-a-12000xp-2026-12-23)) | — | HR 147, not checked live | — |
+| `HOLD_LINE_MODE_INPUT` | `LineMode` | HR 146 | — | — | — |
 | `HOLD_EQUALIZATION_VOLTAGE` | `EqualizationVolt` | HR 149 | — | HR 149 | — |
 | `HOLD_EQUALIZATION_PERIOD` | `EqualizationInterval` | HR 150 | — | HR 150 | — |
 | `HOLD_EQUALIZATION_TIME` | `EqualizationTime` | HR 151 | — | HR 151 | — |
@@ -406,7 +451,7 @@ With `lxp-factory` checked out beside this repo:
 - `--check` fails if the data no longer matches the pages, and `--apply` updates it. Run `make dongle-docs` after that.
 - `--names` prints the table above.
 
-For a newly saved page, add it to `PAGES` in the tool.
+The pages run side by side, about 10 s in all. For a newly saved page, add it to `PAGES` in the tool, or its settings' names to `NAMES`, `TIMES` or `GRIDBOSS`.
 
 ## Still open
 

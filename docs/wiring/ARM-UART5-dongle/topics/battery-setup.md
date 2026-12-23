@@ -139,12 +139,12 @@ fields below. Check the device type before you write any of them.
 | HR 136 | OVFDerateRatio | — | — | — | no | n/a (not served) | — |
 | HR 137 | SpecLoadCompensate | — | — | — | no | n/a (not served) | — |
 | HR 144 | FloatChargeVolt | V | 0.1 | 1 | yes | very high | manual 500-580; Modbus 480-580; follows HR 99; Monitor Center 500-580 (540) |
-| HR 147 | Battery capacity | Ah | 1 | 0 | yes | very high | Modbus 1-65535; PDF 0-10000; Monitor Center 1-65535 (150) |
+| HR 147 | Battery capacity | Ah | 1 | 0 | yes | very high | Modbus 1-65535; PDF 0-10000 (150) |
 | HR 148 | Battery nominal Voltage | V | 0.1 | 1 | no | low | Modbus 400-590 (480) |
 | HR 149 | EqualizationVolt | V | 0.1 | 1 | yes | high | manual 500-590; Modbus 480-590; Monitor Center 500-590 (588) |
 | HR 150 | EqualizationInterval | d | 1 | 0 | no | high | manual 0-365; Modbus 0-365; Monitor Center 0-365 (30) |
 | HR 151 | EqualizationTime | h | 1 | 0 | no | high | manual 0-24; Modbus 0-24; Monitor Center 0-24 (0) |
-| HR 204 | BatCapacityMirror | Ah | 1 | 0 | yes | high | Modbus 1-65535 (150) |
+| HR 204 | BatCapacityMirror | Ah | 1 | 0 | yes | high | Modbus 1-65535; Monitor Center 1-65535 (150) |
 | HR 227 | SystemChargeSOCLimit | % | 1 | 0 | yes | high | HMI 10-101; Modbus 10-101; Monitor Center 10-101 (101) |
 | HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | yes | high | HMI 400-595; Modbus 400-595; Monitor Center 400-595 (595) |
 | HR 138-143 | — | — | — | — | no | n/a (not served) | — |

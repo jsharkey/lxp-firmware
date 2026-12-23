@@ -96,7 +96,7 @@ in [`diagnostics`](diagnostics.md).
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 146 | LineMode | enum | 1 | 0 | yes | very high | HMI 0-1; Modbus 0-1 (0) |
+| HR 146 | LineMode | enum | 1 | 0 | yes | very high | HMI 0-1; Modbus 0-1; Monitor Center 0-1 (0) |
 | HR 203 | GridRegulation | — | — | — | no | n/a (not served) | — |
 | HR 205 | GridType | — | — | — | no | n/a (not served) | — |
 

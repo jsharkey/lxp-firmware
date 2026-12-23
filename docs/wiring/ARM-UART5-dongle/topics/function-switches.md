@@ -118,7 +118,7 @@
 | HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | yes | high | Modbus 0-1 |
 | HR 120 b0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | n/a (unused) | — |
 | HR 120 b1-3 | stSysEnable.ACChargeType | enum | — | — | yes | very high | HMI 0-5; Monitor Center 0-5 (0) |
-| HR 120 b4-5 | stSysEnable.DischgCtrlType | enum | — | — | yes | very high | HMI 0-1 (1) |
+| HR 120 b4-5 | stSysEnable.DischgCtrlType | enum | — | — | yes | very high | HMI 0-1; Monitor Center 0-1 (1) |
 | HR 120 b6 | stSysEnable.OnGridEODType | enum | — | — | no | low | Modbus 0-1 (0) |
 | HR 120 b7 | stSysEnable.GenChargeType | enum | — | — | yes | very high | HMI 0-1; Monitor Center 0-1 (1) |
 

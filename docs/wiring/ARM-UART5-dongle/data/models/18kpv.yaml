@@ -282,46 +282,46 @@ HR:
   65: {field: DischgPowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, note: "What uses it isn't traced."}
   66: {field: ACChgPowerCMD, unit: kW, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 0-255, write: 0-120, site: 0-255}, note: "A write goes up to the rated power: 120 on the 12 kW model."}
   67: {field: ACChgSOCLimit, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 1-100, manual: 0-100, site: 0-100}}
-  68 b0-7: {field: ACChgStartHour, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23}}
-  68 b8-15: {field: ACChgStartMinute, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59}}
-  69 b0-7: {field: ACChgEndHour, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23}}
-  69 b8-15: {field: ACChgEndMinute, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59}}
-  70 b0-7: {field: ACChgStartHour1, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23}}
-  70 b8-15: {field: ACChgStartMinute1, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59}}
-  71 b0-7: {field: ACChgEndHour1, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23}}
-  71 b8-15: {field: ACChgEndMinute1, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59}}
-  72 b0-7: {field: ACChgStartHour2, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23}}
-  72 b8-15: {field: ACChgStartMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59}}
-  73 b0-7: {field: ACChgEndHour2, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23}}
-  73 b8-15: {field: ACChgEndMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59}}
+  68 b0-7: {field: ACChgStartHour, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23, site: 0-23}}
+  68 b8-15: {field: ACChgStartMinute, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
+  69 b0-7: {field: ACChgEndHour, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23, site: 0-23}}
+  69 b8-15: {field: ACChgEndMinute, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
+  70 b0-7: {field: ACChgStartHour1, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23, site: 0-23}}
+  70 b8-15: {field: ACChgStartMinute1, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
+  71 b0-7: {field: ACChgEndHour1, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23, site: 0-23}}
+  71 b8-15: {field: ACChgEndMinute1, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
+  72 b0-7: {field: ACChgStartHour2, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23, site: 0-23}}
+  72 b8-15: {field: ACChgStartMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
+  73 b0-7: {field: ACChgEndHour2, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23, site: 0-23}}
+  73 b8-15: {field: ACChgEndMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
   74: {field: ChgFirstPowerCMD, unit: kW, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 0-255, write: 0-120, site: 0-255}, note: "A write goes up to the rated power: 120 on the 12 kW model."}
   75: {field: ChgFirstSOCLimit, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-100, manual: 0-100, site: 0-100}}
-  76 b0-7: {field: ChgFirstStartHour, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23}}
-  76 b8-15: {field: ChgFirstStartMinute, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59}}
-  77 b0-7: {field: ChgFirstEndHour, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23}}
-  77 b8-15: {field: ChgFirstEndMinute, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59}}
-  78 b0-7: {field: ChgFirstStartHour1, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23}}
-  78 b8-15: {field: ChgFirstStartMinute1, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59}}
-  79 b0-7: {field: ChgFirstEndHour1, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23}}
-  79 b8-15: {field: ChgFirstEndMinute1, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59}}
-  80 b0-7: {field: ChgFirstStartHour2, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23}}
-  80 b8-15: {field: ChgFirstStartMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59}}
-  81 b0-7: {field: ChgFirstEndHour2, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23}}
-  81 b8-15: {field: ChgFirstEndMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59}}
+  76 b0-7: {field: ChgFirstStartHour, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23, site: 0-23}}
+  76 b8-15: {field: ChgFirstStartMinute, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
+  77 b0-7: {field: ChgFirstEndHour, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23, site: 0-23}}
+  77 b8-15: {field: ChgFirstEndMinute, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
+  78 b0-7: {field: ChgFirstStartHour1, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23, site: 0-23}}
+  78 b8-15: {field: ChgFirstStartMinute1, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
+  79 b0-7: {field: ChgFirstEndHour1, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23, site: 0-23}}
+  79 b8-15: {field: ChgFirstEndMinute1, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
+  80 b0-7: {field: ChgFirstStartHour2, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23, site: 0-23}}
+  80 b8-15: {field: ChgFirstStartMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
+  81 b0-7: {field: ChgFirstEndHour2, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23, site: 0-23}}
+  81 b8-15: {field: ChgFirstEndMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
   82: {field: ForcedDischgPowerCMD, unit: kW, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 0-255, write: 0-120, site: 0-255}, note: "A write goes up to the rated power: 120 on the 12 kW model."}
   83: {field: ForcedDischgSOCLimit, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-100, manual: 0-100, site: 0-100}}
-  84 b0-7: {field: ForcedDischgStartHour, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23}}
-  84 b8-15: {field: ForcedDischgStartMinute, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59}}
-  85 b0-7: {field: ForcedDischgEndHour, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23}}
-  85 b8-15: {field: ForcedDischgEndMinute, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59}}
-  86 b0-7: {field: ForcedDischgStartHour1, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23}}
-  86 b8-15: {field: ForcedDischgStartMinute1, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59}}
-  87 b0-7: {field: ForcedDischgEndHour1, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23}}
-  87 b8-15: {field: ForcedDischgEndMinute1, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59}}
-  88 b0-7: {field: ForcedDischgStartHour2, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23}}
-  88 b8-15: {field: ForcedDischgStartMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59}}
-  89 b0-7: {field: ForcedDischgEndHour2, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23}}
-  89 b8-15: {field: ForcedDischgEndMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59}}
+  84 b0-7: {field: ForcedDischgStartHour, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23, site: 0-23}}
+  84 b8-15: {field: ForcedDischgStartMinute, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
+  85 b0-7: {field: ForcedDischgEndHour, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23, site: 0-23}}
+  85 b8-15: {field: ForcedDischgEndMinute, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
+  86 b0-7: {field: ForcedDischgStartHour1, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23, site: 0-23}}
+  86 b8-15: {field: ForcedDischgStartMinute1, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
+  87 b0-7: {field: ForcedDischgEndHour1, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23, site: 0-23}}
+  87 b8-15: {field: ForcedDischgEndMinute1, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
+  88 b0-7: {field: ForcedDischgStartHour2, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23, site: 0-23}}
+  88 b8-15: {field: ForcedDischgStartMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
+  89 b0-7: {field: ForcedDischgEndHour2, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23, site: 0-23}}
+  89 b8-15: {field: ForcedDischgEndMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
   90: {field: EPSVoltageSet, unit: V, scale: 1, decimals: 0, rating: high, range: {write: "202, 208, 220, 230, 240"}, default: 230, values: {202: "202 V", 208: "208 V", 220: "220 V", 230: "230 V", 240: "240 V"}}
   91: {field: EPSFreqSet, unit: Hz, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: "50, 60", write: "50, 60"}, default: 50, note: "⚠️ Writing 60 also reloads the 60 Hz grid protection (HR 25-62) and HR 21. The screen calls it Grid Freq."}
   92: {field: LockInGridVForPFCurve, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-3000, pdf: 2300-3000}, default: 2415, note: "How it is used isn't traced."}
@@ -434,14 +434,14 @@ HR:
   206: {field: PeakShavingPower1, unit: kW, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 0-255, manual: 0-255, site: 0-255}, needs: HR 179 bit 7, note: "How the limit is held isn't traced."}
   207: {field: PeakShavingStartSOC1, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 1-100, manual: 0-100, site: 0-100}}
   208: {field: PeakShavingStartVolt1, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 401-590, manual: 480-590, site: 400-590}}
-  209 b0-7: {field: PeakShavingT1StartHour, unit: h, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-23}, note: "What the window does isn't traced. The Monitor Center Overview says that grid charging halts inside it."}
-  209 b8-15: {field: PeakShavingT1StartMinute, unit: min, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-59}}
-  210 b0-7: {field: PeakShavingT1EndHour, unit: h, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-23}}
-  210 b8-15: {field: PeakShavingT1EndMinute, unit: min, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-59}}
-  211 b0-7: {field: PeakShavingT2StartHour, unit: h, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-23}}
-  211 b8-15: {field: PeakShavingT2StartMinute, unit: min, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-59}}
-  212 b0-7: {field: PeakShavingT2EndHour, unit: h, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-23}}
-  212 b8-15: {field: PeakShavingT2EndMinute, unit: min, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-59}}
+  209 b0-7: {field: PeakShavingT1StartHour, unit: h, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-23, site: 0-23}, note: "What the window does isn't traced. The Monitor Center Overview says that grid charging halts inside it."}
+  209 b8-15: {field: PeakShavingT1StartMinute, unit: min, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-59, site: 0-59}}
+  210 b0-7: {field: PeakShavingT1EndHour, unit: h, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-23, site: 0-23}}
+  210 b8-15: {field: PeakShavingT1EndMinute, unit: min, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-59, site: 0-59}}
+  211 b0-7: {field: PeakShavingT2StartHour, unit: h, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-23, site: 0-23}}
+  211 b8-15: {field: PeakShavingT2StartMinute, unit: min, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-59, site: 0-59}}
+  212 b0-7: {field: PeakShavingT2EndHour, unit: h, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-23, site: 0-23}}
+  212 b8-15: {field: PeakShavingT2EndMinute, unit: min, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-59, site: 0-59}}
   213: {field: SmartLoadStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 420-590, manual: 400-590, site: 400-590}, default: 540}
   214: {field: SmartLoadEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 400-570, manual: 400-590, site: 400-590}}
   215: {field: SmartLoadStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 5-100, manual: 0-100, site: 0-100}}

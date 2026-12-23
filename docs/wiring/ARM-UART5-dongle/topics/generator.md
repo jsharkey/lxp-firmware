@@ -726,12 +726,12 @@ exception 3, illegal value):
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 177 | GenRatePower | kW | 0.1 | 1 | no | high | manual 0-255; Modbus 0-255 |
+| HR 177 | GenRatePower | kW | 0.1 | 1 | no | high | manual 0-255; Modbus 0-255; Monitor Center 0-255 |
 | HR 194 | GenChgStartVolt | V | 0.1 | 1 | no | high | Modbus 400-570; Monitor Center 400-570 |
 | HR 195 | GenChgEndVolt | V | 0.1 | 1 | no | high | Modbus 420-590; Monitor Center 420-590 |
 | HR 196 | GenChgStartSOC | % | 1 | 0 | no | high | Modbus 0-95 |
-| HR 197 | GenChgEndSOC | % | 1 | 0 | no | high | Modbus 5-100 |
-| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | no | high | manual 0-250; Modbus 0-4000 |
+| HR 197 | GenChgEndSOC | % | 1 | 0 | no | high | Modbus 5-100; Monitor Center 0-100 |
+| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | no | high | manual 0-250; Modbus 0-4000; Monitor Center 0-250 |
 
 <!-- End of the generated part. -->
 

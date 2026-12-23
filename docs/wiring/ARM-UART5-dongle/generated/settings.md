@@ -481,7 +481,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | option | 0, 3, 4 | — | — | 0-7; boot 0, 3, 4 | 4 | high | 6 | Any other value becomes 4 at boot. |
+| 12000XP | option | 0, 3, 4 | — | 0, 3, 4 | 0-7; boot 0, 3, 4 | 4 | high | 6 | Any other value becomes 4 at boot. |
 | 18kPV | option | — | — | 0-7 | 0-7 | — | very high | 6 |  |
 | 6000XP | option | 0, 3, 4 | — | — | 0-4 | 4 | very high | 6 | The screen shows other values as blank. |
 | XR 60 | option | — | — | — | 0-7 | 0 | low | 6 | The names are the Modbus PDF's. No value was seen to change anything. |
@@ -495,7 +495,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | option | — | 0-2 | — | 0-3 | 0 | high | — | No code handles a 3, though a write takes it. |
+| GridBOSS | option | — | 0-2 | 0-2 | 0-3 | 0 | high | — | No code handles a 3, though a write takes it. |
 
 - **GridBOSS:** 0 = unused; 1 = smart load; 2 = AC couple
 
@@ -505,7 +505,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | option | — | 0-2 | — | 0-3 | 0 | high | — |  |
+| GridBOSS | option | — | 0-2 | 0-2 | 0-3 | 0 | high | — |  |
 
 - **GridBOSS:** 0 = unused; 1 = smart load; 2 = AC couple
 
@@ -515,7 +515,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | option | — | 0-2 | — | 0-3 | 0 | high | — |  |
+| GridBOSS | option | — | 0-2 | 0-2 | 0-3 | 0 | high | — |  |
 
 - **GridBOSS:** 0 = unused; 1 = smart load; 2 = AC couple
 
@@ -525,7 +525,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | option | — | 0-2 | — | 0-3 | 0 | high | — |  |
+| GridBOSS | option | — | 0-2 | 0-2 | 0-3 | 0 | high | — |  |
 
 - **GridBOSS:** 0 = unused; 1 = smart load; 2 = AC couple
 
@@ -1270,8 +1270,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 h | — | — | — | 0-23 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
-| 18kPV | 1 h | — | 0-23 | — | 0-23 | — | very high | 6 |  |
+| 12000XP | 1 h | — | — | 0-23 | 0-23 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
+| 18kPV | 1 h | — | 0-23 | 0-23 | 0-23 | — | very high | 6 |  |
 | 6000XP | 1 h | — | — | — | 0-23 | 0 | high | 6 |  |
 | XR 60 | 1 h | — | — | — | 0-23 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
@@ -1282,8 +1282,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 min | — | — | — | 0-59 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
-| 18kPV | 1 min | — | 0-59 | — | 0-59 | — | very high | 6 |  |
+| 12000XP | 1 min | — | — | 0-59 | 0-59 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
+| 18kPV | 1 min | — | 0-59 | 0-59 | 0-59 | — | very high | 6 |  |
 | 6000XP | 1 min | — | — | — | 0-59 | 0 | high | 6 |  |
 | XR 60 | 1 min | — | — | — | 0-59 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
@@ -1294,8 +1294,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 h | — | — | — | 0-23 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
-| 18kPV | 1 h | — | 0-23 | — | 0-23 | — | very high | 6 |  |
+| 12000XP | 1 h | — | — | 0-23 | 0-23 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
+| 18kPV | 1 h | — | 0-23 | 0-23 | 0-23 | — | very high | 6 |  |
 | 6000XP | 1 h | — | — | — | 0-23 | 0 | high | 6 |  |
 | XR 60 | 1 h | — | — | — | 0-23 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
@@ -1306,8 +1306,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 min | — | — | — | 0-59 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
-| 18kPV | 1 min | — | 0-59 | — | 0-59 | — | very high | 6 |  |
+| 12000XP | 1 min | — | — | 0-59 | 0-59 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
+| 18kPV | 1 min | — | 0-59 | 0-59 | 0-59 | — | very high | 6 |  |
 | 6000XP | 1 min | — | — | — | 0-59 | 0 | high | 6 |  |
 | XR 60 | 1 min | — | — | — | 0-59 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
@@ -1318,8 +1318,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 h | — | — | — | 0-23 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
-| 18kPV | 1 h | — | 0-23 | — | 0-23 | — | very high | 6 |  |
+| 12000XP | 1 h | — | — | 0-23 | 0-23 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
+| 18kPV | 1 h | — | 0-23 | 0-23 | 0-23 | — | very high | 6 |  |
 | 6000XP | 1 h | — | — | — | 0-23 | 0 | high | 6 |  |
 | XR 60 | 1 h | — | — | — | 0-23 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
@@ -1330,8 +1330,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 min | — | — | — | 0-59 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
-| 18kPV | 1 min | — | 0-59 | — | 0-59 | — | very high | 6 |  |
+| 12000XP | 1 min | — | — | 0-59 | 0-59 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
+| 18kPV | 1 min | — | 0-59 | 0-59 | 0-59 | — | very high | 6 |  |
 | 6000XP | 1 min | — | — | — | 0-59 | 0 | high | 6 |  |
 | XR 60 | 1 min | — | — | — | 0-59 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
@@ -1342,8 +1342,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 h | — | — | — | 0-23 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
-| 18kPV | 1 h | — | 0-23 | — | 0-23 | — | very high | 6 |  |
+| 12000XP | 1 h | — | — | 0-23 | 0-23 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
+| 18kPV | 1 h | — | 0-23 | 0-23 | 0-23 | — | very high | 6 |  |
 | 6000XP | 1 h | — | — | — | 0-23 | 0 | high | 6 |  |
 | XR 60 | 1 h | — | — | — | 0-23 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
@@ -1354,8 +1354,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 min | — | — | — | 0-59 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
-| 18kPV | 1 min | — | 0-59 | — | 0-59 | — | very high | 6 |  |
+| 12000XP | 1 min | — | — | 0-59 | 0-59 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
+| 18kPV | 1 min | — | 0-59 | 0-59 | 0-59 | — | very high | 6 |  |
 | 6000XP | 1 min | — | — | — | 0-59 | 0 | high | 6 |  |
 | XR 60 | 1 min | — | — | — | 0-59 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
@@ -1366,8 +1366,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 h | — | — | — | 0-23 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
-| 18kPV | 1 h | — | 0-23 | — | 0-23 | — | very high | 6 |  |
+| 12000XP | 1 h | — | — | 0-23 | 0-23 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
+| 18kPV | 1 h | — | 0-23 | 0-23 | 0-23 | — | very high | 6 |  |
 | 6000XP | 1 h | — | — | — | 0-23 | 0 | high | 6 |  |
 | XR 60 | 1 h | — | — | — | 0-23 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
@@ -1378,8 +1378,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 min | — | — | — | 0-59 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
-| 18kPV | 1 min | — | 0-59 | — | 0-59 | — | very high | 6 |  |
+| 12000XP | 1 min | — | — | 0-59 | 0-59 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
+| 18kPV | 1 min | — | 0-59 | 0-59 | 0-59 | — | very high | 6 |  |
 | 6000XP | 1 min | — | — | — | 0-59 | 0 | high | 6 |  |
 | XR 60 | 1 min | — | — | — | 0-59 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
@@ -1390,8 +1390,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 h | — | — | — | 0-23 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
-| 18kPV | 1 h | — | 0-23 | — | 0-23 | — | very high | 6 |  |
+| 12000XP | 1 h | — | — | 0-23 | 0-23 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
+| 18kPV | 1 h | — | 0-23 | 0-23 | 0-23 | — | very high | 6 |  |
 | 6000XP | 1 h | — | — | — | 0-23 | 0 | high | 6 |  |
 | XR 60 | 1 h | — | — | — | 0-23 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
@@ -1402,8 +1402,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 min | — | — | — | 0-59 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
-| 18kPV | 1 min | — | 0-59 | — | 0-59 | — | very high | 6 |  |
+| 12000XP | 1 min | — | — | 0-59 | 0-59 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
+| 18kPV | 1 min | — | 0-59 | 0-59 | 0-59 | — | very high | 6 |  |
 | 6000XP | 1 min | — | — | — | 0-59 | 0 | high | 6 |  |
 | XR 60 | 1 min | — | — | — | 0-59 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
@@ -1436,7 +1436,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 h | — | 0-23 | — | 0-23 | — | very high | 6 |  |
+| 18kPV | 1 h | — | 0-23 | 0-23 | 0-23 | — | very high | 6 |  |
 | XR 60 | 1 h | — | — | — | 0-23 | — | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
 
@@ -1446,7 +1446,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 min | — | 0-59 | — | 0-59 | — | very high | 6 |  |
+| 18kPV | 1 min | — | 0-59 | 0-59 | 0-59 | — | very high | 6 |  |
 | XR 60 | 1 min | — | — | — | 0-59 | — | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
 
@@ -1456,7 +1456,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 h | — | 0-23 | — | 0-23 | — | very high | 6 |  |
+| 18kPV | 1 h | — | 0-23 | 0-23 | 0-23 | — | very high | 6 |  |
 | XR 60 | 1 h | — | — | — | 0-23 | — | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
 
@@ -1466,7 +1466,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 min | — | 0-59 | — | 0-59 | — | very high | 6 |  |
+| 18kPV | 1 min | — | 0-59 | 0-59 | 0-59 | — | very high | 6 |  |
 | XR 60 | 1 min | — | — | — | 0-59 | — | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
 
@@ -1476,7 +1476,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 h | — | 0-23 | — | 0-23 | — | very high | 6 |  |
+| 18kPV | 1 h | — | 0-23 | 0-23 | 0-23 | — | very high | 6 |  |
 | XR 60 | 1 h | — | — | — | 0-23 | — | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
 
@@ -1486,7 +1486,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 min | — | 0-59 | — | 0-59 | — | very high | 6 |  |
+| 18kPV | 1 min | — | 0-59 | 0-59 | 0-59 | — | very high | 6 |  |
 | XR 60 | 1 min | — | — | — | 0-59 | — | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
 
@@ -1496,7 +1496,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 h | — | 0-23 | — | 0-23 | — | very high | 6 |  |
+| 18kPV | 1 h | — | 0-23 | 0-23 | 0-23 | — | very high | 6 |  |
 | XR 60 | 1 h | — | — | — | 0-23 | — | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
 
@@ -1506,7 +1506,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 min | — | 0-59 | — | 0-59 | — | very high | 6 |  |
+| 18kPV | 1 min | — | 0-59 | 0-59 | 0-59 | — | very high | 6 |  |
 | XR 60 | 1 min | — | — | — | 0-59 | — | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
 
@@ -1516,7 +1516,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 h | — | 0-23 | — | 0-23 | — | very high | 6 |  |
+| 18kPV | 1 h | — | 0-23 | 0-23 | 0-23 | — | very high | 6 |  |
 | XR 60 | 1 h | — | — | — | 0-23 | — | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
 
@@ -1526,7 +1526,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 min | — | 0-59 | — | 0-59 | — | very high | 6 |  |
+| 18kPV | 1 min | — | 0-59 | 0-59 | 0-59 | — | very high | 6 |  |
 | XR 60 | 1 min | — | — | — | 0-59 | — | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
 
@@ -1536,7 +1536,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 h | — | 0-23 | — | 0-23 | — | very high | 6 |  |
+| 18kPV | 1 h | — | 0-23 | 0-23 | 0-23 | — | very high | 6 |  |
 | XR 60 | 1 h | — | — | — | 0-23 | — | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
 
@@ -1546,7 +1546,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 min | — | 0-59 | — | 0-59 | — | very high | 6 |  |
+| 18kPV | 1 min | — | 0-59 | 0-59 | 0-59 | — | very high | 6 |  |
 | XR 60 | 1 min | — | — | — | 0-59 | — | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
 
@@ -1576,7 +1576,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 h | — | 0-23 | — | 0-23 | — | very high | 6 |  |
+| 18kPV | 1 h | — | 0-23 | 0-23 | 0-23 | — | very high | 6 |  |
 | XR 60 | 1 h | — | — | — | 0-23 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
 
@@ -1586,7 +1586,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 min | — | 0-59 | — | 0-59 | — | very high | 6 |  |
+| 18kPV | 1 min | — | 0-59 | 0-59 | 0-59 | — | very high | 6 |  |
 | XR 60 | 1 min | — | — | — | 0-59 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
 
@@ -1596,7 +1596,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 h | — | 0-23 | — | 0-23 | — | very high | 6 |  |
+| 18kPV | 1 h | — | 0-23 | 0-23 | 0-23 | — | very high | 6 |  |
 | XR 60 | 1 h | — | — | — | 0-23 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
 
@@ -1606,7 +1606,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 min | — | 0-59 | — | 0-59 | — | very high | 6 |  |
+| 18kPV | 1 min | — | 0-59 | 0-59 | 0-59 | — | very high | 6 |  |
 | XR 60 | 1 min | — | — | — | 0-59 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
 
@@ -1616,7 +1616,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 h | — | 0-23 | — | 0-23 | — | very high | 6 |  |
+| 18kPV | 1 h | — | 0-23 | 0-23 | 0-23 | — | very high | 6 |  |
 | XR 60 | 1 h | — | — | — | 0-23 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
 
@@ -1626,7 +1626,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 min | — | 0-59 | — | 0-59 | — | very high | 6 |  |
+| 18kPV | 1 min | — | 0-59 | 0-59 | 0-59 | — | very high | 6 |  |
 | XR 60 | 1 min | — | — | — | 0-59 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
 
@@ -1636,7 +1636,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 h | — | 0-23 | — | 0-23 | — | very high | 6 |  |
+| 18kPV | 1 h | — | 0-23 | 0-23 | 0-23 | — | very high | 6 |  |
 | XR 60 | 1 h | — | — | — | 0-23 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
 
@@ -1646,7 +1646,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 min | — | 0-59 | — | 0-59 | — | very high | 6 |  |
+| 18kPV | 1 min | — | 0-59 | 0-59 | 0-59 | — | very high | 6 |  |
 | XR 60 | 1 min | — | — | — | 0-59 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
 
@@ -1656,7 +1656,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 h | — | 0-23 | — | 0-23 | — | very high | 6 |  |
+| 18kPV | 1 h | — | 0-23 | 0-23 | 0-23 | — | very high | 6 |  |
 | XR 60 | 1 h | — | — | — | 0-23 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
 
@@ -1666,7 +1666,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 min | — | 0-59 | — | 0-59 | — | very high | 6 |  |
+| 18kPV | 1 min | — | 0-59 | 0-59 | 0-59 | — | very high | 6 |  |
 | XR 60 | 1 min | — | — | — | 0-59 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
 
@@ -1676,7 +1676,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 h | — | 0-23 | — | 0-23 | — | very high | 6 |  |
+| 18kPV | 1 h | — | 0-23 | 0-23 | 0-23 | — | very high | 6 |  |
 | XR 60 | 1 h | — | — | — | 0-23 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
 
@@ -1686,7 +1686,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 min | — | 0-59 | — | 0-59 | — | very high | 6 |  |
+| 18kPV | 1 min | — | 0-59 | 0-59 | 0-59 | — | very high | 6 |  |
 | XR 60 | 1 min | — | — | — | 0-59 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
 
@@ -2185,7 +2185,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | option | 0-1 | — | — | — | 1 | very high | 6 | 2 and 3 become 0 or 1 at boot, by battery type. Also switches the On Grid EOD row on the screen. |
+| 12000XP | option | 0-1 | — | 0-1 | — | 1 | very high | 6 | 2 and 3 become 0 or 1 at boot, by battery type. Also switches the On Grid EOD row on the screen. |
 | 18kPV | option | — | — | — | 0-3 | 0 | low | 6 | Stored, not shown. HR 179 bit 10 is the discharge page's selector. |
 | 6000XP | option | 0-1 | — | — | 0-3 | 1 | very high | 6 | The screen follows bit 4 only. |
 | XR 60 | option | — | — | — | 0-3 | 0 | low | 6 |  |
@@ -2452,7 +2452,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | option | 0-1 | — | — | 0-1 | 0 | very high | 6 |  |
+| 12000XP | option | 0-1 | — | 0-1 | 0-1 | 0 | very high | 6 |  |
 | 6000XP | option | 0-1 | — | — | 0-1 | 0 | very high | 6 |  |
 
 - **12000XP, 6000XP:** 0 = APL (wide); 1 = UPS (narrow)
@@ -2463,7 +2463,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 Ah | — | — | 1-65535 | 1-65535; pdf 0-10000 | 150 | very high | 6 | It follows the capacity index in HR 0 bits 10-14. Set it directly only when that index is 31, custom. Choosing lead-acid sets 350. |
+| 12000XP | 1 Ah | — | — | — | 1-65535; pdf 0-10000 | 150 | very high | 6 | It follows the capacity index in HR 0 bits 10-14. Set it directly only when that index is 31, custom. Choosing lead-acid sets 350. |
 | 6000XP | 1 Ah | — | — | — | 1-65535; pdf 0-10000 | 150 | very high | 6 | Used only when the capacity index in HR 0 bits 10-14 is 31, custom. |
 
 ## HR 148: Battery nominal voltage
@@ -2508,7 +2508,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 h | 0-23 | 0-23 | — | — | 0 | very high | 6 | IR 126 bit 8 shows that a window is active. |
+| 12000XP | 1 h | 0-23 | 0-23 | 0-23 | — | 0 | very high | 6 | IR 126 bit 8 shows that a window is active. |
 | 6000XP | 1 h | — | 0-23 | — | 0-23 | 0 | very high | 6 | IR 126 bit 8 shows that a window is active. |
 
 ## HR 152 b8-15: AC First P1 start, minute
@@ -2517,7 +2517,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 min | 0-59 | 0-59 | — | — | 0 | very high | 6 |  |
+| 12000XP | 1 min | 0-59 | 0-59 | 0-59 | — | 0 | very high | 6 |  |
 | 6000XP | 1 min | — | 0-59 | — | 0-59 | 0 | very high | 6 |  |
 
 ## HR 153 b0-7: AC First P1 end, hour
@@ -2526,7 +2526,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 h | 0-23 | 0-23 | — | — | 0 | very high | 6 |  |
+| 12000XP | 1 h | 0-23 | 0-23 | 0-23 | — | 0 | very high | 6 |  |
 | 6000XP | 1 h | — | 0-23 | — | 0-23 | 0 | very high | 6 |  |
 
 ## HR 153 b8-15: AC First P1 end, minute
@@ -2535,7 +2535,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 min | 0-59 | 0-59 | — | — | 0 | very high | 6 |  |
+| 12000XP | 1 min | 0-59 | 0-59 | 0-59 | — | 0 | very high | 6 |  |
 | 6000XP | 1 min | — | 0-59 | — | 0-59 | 0 | very high | 6 |  |
 
 ## HR 154 b0-7: AC First P2 start, hour
@@ -2544,7 +2544,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 h | 0-23 | 0-23 | — | — | 0 | very high | 6 |  |
+| 12000XP | 1 h | 0-23 | 0-23 | 0-23 | — | 0 | very high | 6 |  |
 | 6000XP | 1 h | — | 0-23 | — | 0-23 | 0 | very high | 6 |  |
 
 ## HR 154 b8-15: AC First P2 start, minute
@@ -2553,7 +2553,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 min | 0-59 | 0-59 | — | — | 0 | very high | 6 |  |
+| 12000XP | 1 min | 0-59 | 0-59 | 0-59 | — | 0 | very high | 6 |  |
 | 6000XP | 1 min | — | 0-59 | — | 0-59 | 0 | very high | 6 |  |
 
 ## HR 155 b0-7: AC First P2 end, hour
@@ -2562,7 +2562,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 h | 0-23 | 0-23 | — | — | 0 | very high | 6 |  |
+| 12000XP | 1 h | 0-23 | 0-23 | 0-23 | — | 0 | very high | 6 |  |
 | 6000XP | 1 h | — | 0-23 | — | 0-23 | 0 | very high | 6 |  |
 
 ## HR 155 b8-15: AC First P2 end, minute
@@ -2571,7 +2571,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 min | 0-59 | 0-59 | — | — | 0 | very high | 6 |  |
+| 12000XP | 1 min | 0-59 | 0-59 | 0-59 | — | 0 | very high | 6 |  |
 | 6000XP | 1 min | — | 0-59 | — | 0-59 | 0 | very high | 6 |  |
 
 ## HR 156 b0-7: AC First P3 start, hour
@@ -2580,7 +2580,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 h | 0-23 | 0-23 | — | — | 0 | very high | 6 |  |
+| 12000XP | 1 h | 0-23 | 0-23 | 0-23 | — | 0 | very high | 6 |  |
 | 6000XP | 1 h | — | 0-23 | — | 0-23 | 0 | very high | 6 |  |
 
 ## HR 156 b8-15: AC First P3 start, minute
@@ -2589,7 +2589,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 min | 0-59 | 0-59 | — | — | 0 | very high | 6 |  |
+| 12000XP | 1 min | 0-59 | 0-59 | 0-59 | — | 0 | very high | 6 |  |
 | 6000XP | 1 min | — | 0-59 | — | 0-59 | 0 | very high | 6 |  |
 
 ## HR 157 b0-7: AC First P3 end, hour
@@ -2598,7 +2598,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 h | 0-23 | 0-23 | — | — | 0 | very high | 6 |  |
+| 12000XP | 1 h | 0-23 | 0-23 | 0-23 | — | 0 | very high | 6 |  |
 | 6000XP | 1 h | — | 0-23 | — | 0-23 | 0 | very high | 6 |  |
 
 ## HR 157 b8-15: AC First P3 end, minute
@@ -2607,7 +2607,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 min | 0-59 | 0-59 | — | — | 0 | very high | 6 |  |
+| 12000XP | 1 min | 0-59 | 0-59 | 0-59 | — | 0 | very high | 6 |  |
 | 6000XP | 1 min | — | 0-59 | — | 0-59 | 0 | very high | 6 |  |
 
 ## HR 158: AC charge start voltage
@@ -2730,7 +2730,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 18kPV | 0.1 kW | — | 0-216 | 0-65535 | 0-65535 | 120 | very high | 6 | Warning bit 10 comes on after 60 s at 500 W above it. The manual's range is the most that the generator input takes, 21.6 kW. |
 | 6000XP | 1 W | — | 0-7369 | 0-7370 | 0-7370 | 7370 | very high | 5 | The limit is worked out as it runs. |
 | XR 60 | 0.1 kW | — | — | — | 0-65535 | 120 | medium | 6 | Sent to the DSP in place of HR 176 while the generator is the source. |
-| GridBOSS | 0.1 kW | — | 0-255 | — | 0-255 | — | high | — | Sent to the inverters. Only the low byte is kept, so 25.5 kW is the most. |
+| GridBOSS | 0.1 kW | — | 0-255 | 0-255 | 0-255 | — | high | — | Sent to the inverters. Only the low byte is kept, so 25.5 kW is the most. |
 
 ## HR 178 b0: Fan 1 custom limit, enable
 
@@ -3156,7 +3156,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 18kPV | 1 % | — | 0-100 | 0-100 | 1-100 | 100 | very high | 4 gen-chg-soc | Follows HR 196: see Linked limits. |
 | 6000XP | 1 % | — | 20-100 | — | 20-100 | 100 | very high | 4 gen-chg-soc | Follows HR 196: see Linked limits. |
 | XR 60 | 1 % | — | — | — | 1-100 | 100 | medium | 4 gen-chg-soc | Follows HR 196: see Linked limits. |
-| GridBOSS | 1 % | — | — | — | 5-100 | — | high | — | Must stay above HR 196. |
+| GridBOSS | 1 % | — | — | 0-100 | 5-100 | — | high | — | Must stay above HR 196. |
 
 ## HR 198: Generator charge current
 
@@ -3168,7 +3168,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 18kPV | 1 A | — | 0-250 | 0-4000 | 0-4000 | 60 | very high | 6 | The manual's 250 A is its highest charge current (v2.7.6 p.2), not a range for this setting. |
 | 6000XP | 1 A | — | 0-110 | 0-110 | 1-110 | 30 | very high | 6 |  |
 | XR 60 | 1 A | — | — | — | 0-2240 | 60 | medium | 6 | Does nothing on the grid. |
-| GridBOSS | 1 A | — | 0-250 | — | 0-4000 | — | high | — | Sent to the inverters. |
+| GridBOSS | 1 A | — | 0-250 | 0-250 | 0-4000 | — | high | — | Sent to the inverters. |
 
 ## HR 201: PV charge priority, stop voltage
 
@@ -3212,7 +3212,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 Ah | — | — | — | 1-65535 | 150 | high | 6 | The same store as HR 147. The Ah is rated only medium: the manual gives no unit. |
+| 12000XP | 1 Ah | — | — | 1-65535 | 1-65535 | 150 | high | 6 | The same store as HR 147. The Ah is rated only medium: the manual gives no unit. |
 | 18kPV | 1 Ah | — | — | 50-5000 | 50-5000 | — | high | 2.4 | A store of its own: HR 147 isn't served. |
 | 6000XP | 1 Ah | — | — | — | 1-65535 | 150 | high | 6 | The same store as HR 147. |
 | XR 60 | 1 Ah | — | — | — | 50-5000 | 0 | low | 6 |  |
@@ -3268,7 +3268,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 h | — | — | — | 0-23 | — | high | 6 | What the window does isn't traced. The Monitor Center Overview says that grid charging halts inside it. |
+| 18kPV | 1 h | — | — | 0-23 | 0-23 | — | high | 6 | What the window does isn't traced. The Monitor Center Overview says that grid charging halts inside it. |
 | XR 60 | 1 h | — | — | — | 0-23 | 0 | medium | 6 | Peak shaving runs inside the window; the end isn't included. |
 | GridBOSS | — | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
 
@@ -3278,7 +3278,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 min | — | — | — | 0-59 | — | high | 6 |  |
+| 18kPV | 1 min | — | — | 0-59 | 0-59 | — | high | 6 |  |
 | XR 60 | 1 min | — | — | — | 0-59 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
 
@@ -3288,7 +3288,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 h | — | — | — | 0-23 | — | high | 6 |  |
+| 18kPV | 1 h | — | — | 0-23 | 0-23 | — | high | 6 |  |
 | XR 60 | 1 h | — | — | — | 0-23 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
 
@@ -3298,7 +3298,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 min | — | — | — | 0-59 | — | high | 6 |  |
+| 18kPV | 1 min | — | — | 0-59 | 0-59 | — | high | 6 |  |
 | XR 60 | 1 min | — | — | — | 0-59 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
 
@@ -3308,7 +3308,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 h | — | — | — | 0-23 | — | high | 6 |  |
+| 18kPV | 1 h | — | — | 0-23 | 0-23 | — | high | 6 |  |
 | XR 60 | 1 h | — | — | — | 0-23 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
 
@@ -3318,7 +3318,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 min | — | — | — | 0-59 | — | high | 6 |  |
+| 18kPV | 1 min | — | — | 0-59 | 0-59 | — | high | 6 |  |
 | XR 60 | 1 min | — | — | — | 0-59 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
 
@@ -3328,7 +3328,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 h | — | — | — | 0-23 | — | high | 6 |  |
+| 18kPV | 1 h | — | — | 0-23 | 0-23 | — | high | 6 |  |
 | XR 60 | 1 h | — | — | — | 0-23 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
 
@@ -3338,7 +3338,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 min | — | — | — | 0-59 | — | high | 6 |  |
+| 18kPV | 1 min | — | — | 0-59 | 0-59 | — | high | 6 |  |
 | XR 60 | 1 min | — | — | — | 0-59 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
 
@@ -3558,7 +3558,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 s | — | — | — | 30-600 | 120 | high | — |  |
+| GridBOSS | 1 s | — | — | 30-600 | 30-600 | 120 | high | — |  |
 
 ## HR 227: System charge limit, SOC
 
@@ -3596,7 +3596,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 min | — | — | — | 5-30 | 20 | high | — |  |
+| GridBOSS | 1 min | — | — | 5-20 | 5-30 | 20 | high | — |  |
 
 ## HR 229: Offline timeout (by EG4's name)
 
@@ -3645,7 +3645,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 % | — | — | — | 5-100 | 90 | high | — | One per smart port, 1-4 in order. At least 5 above the end SOC, in the same register. |
+| GridBOSS | 1 % | — | — | 0-100 | 5-100 | 90 | high | — | One per smart port, 1-4 in order. At least 5 above the end SOC, in the same register. |
 
 ## HR 230-233 b8-15: Smart load end SOC
 
@@ -3653,7 +3653,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 % | — | — | — | 0-95 | 60 | high | — | At least 5 below the start SOC. At exactly the end value the port goes off. |
+| GridBOSS | 1 % | — | — | 0-100 | 0-95 | 60 | high | — | At least 5 below the start SOC. At exactly the end value the port goes off. |
 
 ## HR 232: Grid peak shaving, power 2
 
@@ -3708,7 +3708,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 % | — | — | — | 0-250 | 50 | high | — | One per smart port, 1-4 in order. At least 5 below the end SOC, in the same register. |
+| GridBOSS | 1 % | — | — | 0-100 | 0-250 | 50 | high | — | One per smart port, 1-4 in order. At least 5 below the end SOC, in the same register. |
 
 ## HR 242-245 b8-15: AC couple end SOC
 
@@ -3716,7 +3716,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 % | — | — | — | 5-255 | 90 | high | — | At least 5 above the start SOC. An end above 100 is accepted but never reached. |
+| GridBOSS | 1 % | — | — | 0-100 | 5-255 | 90 | high | — | At least 5 above the start SOC. An end above 100 is accepted but never reached. |
 
 ## HR 246 b0: Fan 3 custom limit, enable
 
@@ -3814,7 +3814,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 0.1 kW | — | — | — | 0-255 | 0 | high | — | Keeps the low byte of a larger value. |
+| GridBOSS | 0.1 kW | — | — | 0-255 | 0-255 | 0 | high | — | Keeps the low byte of a larger value. |
 
 ## HR 255: Unknown setting 255
 
@@ -3831,7 +3831,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 % | — | — | — | 5-100 | 90 | high | — | At least 5 above the end SOC, in the same register. |
+| GridBOSS | 1 % | — | — | 0-100 | 5-100 | 90 | high | — | At least 5 above the end SOC, in the same register. |
 
 ## HR 258-261 b8-15: Shedding end SOC (ports 1-4)
 
@@ -3839,7 +3839,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 % | — | — | — | 0-95 | 60 | high | — |  |
+| GridBOSS | 1 % | — | — | 0-100 | 0-95 | 60 | high | — |  |
 
 ## HR 262, 264, 266, 268: Shedding start voltage (ports 1-4)
 
@@ -3863,7 +3863,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 h | — | — | — | 0-23 | 0 | high | — |  |
+| GridBOSS | 1 h | — | — | 0-23 | 0-23 | 0 | high | — |  |
 
 ## HR 270, 276, 282, 288 b8-15: Smart load window 1 start, minute (ports 1-4)
 
@@ -3871,7 +3871,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 min | — | — | — | 0-59 | 0 | high | — |  |
+| GridBOSS | 1 min | — | — | 0-59 | 0-59 | 0 | high | — |  |
 
 ## HR 271, 277, 283, 289 b0-7: Smart load window 1 end, hour (ports 1-4)
 
@@ -3879,7 +3879,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 h | — | — | — | 0-23 | 0 | high | — |  |
+| GridBOSS | 1 h | — | — | 0-23 | 0-23 | 0 | high | — |  |
 
 ## HR 271, 277, 283, 289 b8-15: Smart load window 1 end, minute (ports 1-4)
 
@@ -3887,7 +3887,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 min | — | — | — | 0-59 | 0 | high | — |  |
+| GridBOSS | 1 min | — | — | 0-59 | 0-59 | 0 | high | — |  |
 
 ## HR 272, 278, 284, 290 b0-7: Smart load window 2 start, hour (ports 1-4)
 
@@ -3895,7 +3895,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 h | — | — | — | 0-23 | 0 | high | — |  |
+| GridBOSS | 1 h | — | — | 0-23 | 0-23 | 0 | high | — |  |
 
 ## HR 272, 278, 284, 290 b8-15: Smart load window 2 start, minute (ports 1-4)
 
@@ -3903,7 +3903,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 min | — | — | — | 0-59 | 0 | high | — |  |
+| GridBOSS | 1 min | — | — | 0-59 | 0-59 | 0 | high | — |  |
 
 ## HR 273, 279, 285, 291 b0-7: Smart load window 2 end, hour (ports 1-4)
 
@@ -3911,7 +3911,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 h | — | — | — | 0-23 | 0 | high | — |  |
+| GridBOSS | 1 h | — | — | 0-23 | 0-23 | 0 | high | — |  |
 
 ## HR 273, 279, 285, 291 b8-15: Smart load window 2 end, minute (ports 1-4)
 
@@ -3919,7 +3919,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 min | — | — | — | 0-59 | 0 | high | — |  |
+| GridBOSS | 1 min | — | — | 0-59 | 0-59 | 0 | high | — |  |
 
 ## HR 274, 280, 286, 292 b0-7: Smart load window 3 start, hour (ports 1-4)
 
@@ -3927,7 +3927,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 h | — | — | — | 0-23 | 0 | high | — |  |
+| GridBOSS | 1 h | — | — | 0-23 | 0-23 | 0 | high | — |  |
 
 ## HR 274, 280, 286, 292 b8-15: Smart load window 3 start, minute (ports 1-4)
 
@@ -3935,7 +3935,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 min | — | — | — | 0-59 | 0 | high | — |  |
+| GridBOSS | 1 min | — | — | 0-59 | 0-59 | 0 | high | — |  |
 
 ## HR 275, 281, 287, 293 b0-7: Smart load window 3 end, hour (ports 1-4)
 
@@ -3943,7 +3943,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 h | — | — | — | 0-23 | 0 | high | — |  |
+| GridBOSS | 1 h | — | — | 0-23 | 0-23 | 0 | high | — |  |
 
 ## HR 275, 281, 287, 293 b8-15: Smart load window 3 end, minute (ports 1-4)
 
@@ -3951,7 +3951,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 min | — | — | — | 0-59 | 0 | high | — |  |
+| GridBOSS | 1 min | — | — | 0-59 | 0-59 | 0 | high | — |  |
 
 ## HR 294, 300, 306, 312 b0-7: AC couple window 1 start, hour (ports 1-4)
 
@@ -3959,7 +3959,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 h | — | — | — | 0-23 | 0 | high | — |  |
+| GridBOSS | 1 h | — | — | 0-23 | 0-23 | 0 | high | — |  |
 
 ## HR 294, 300, 306, 312 b8-15: AC couple window 1 start, minute (ports 1-4)
 
@@ -3967,7 +3967,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 min | — | — | — | 0-59 | 0 | high | — |  |
+| GridBOSS | 1 min | — | — | 0-59 | 0-59 | 0 | high | — |  |
 
 ## HR 295, 301, 307, 313 b0-7: AC couple window 1 end, hour (ports 1-4)
 
@@ -3975,7 +3975,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 h | — | — | — | 0-23 | 0 | high | — |  |
+| GridBOSS | 1 h | — | — | 0-23 | 0-23 | 0 | high | — |  |
 
 ## HR 295, 301, 307, 313 b8-15: AC couple window 1 end, minute (ports 1-4)
 
@@ -3983,7 +3983,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 min | — | — | — | 0-59 | 0 | high | — |  |
+| GridBOSS | 1 min | — | — | 0-59 | 0-59 | 0 | high | — |  |
 
 ## HR 296, 302, 308, 314 b0-7: AC couple window 2 start, hour (ports 1-4)
 
@@ -3991,7 +3991,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 h | — | — | — | 0-23 | 0 | high | — |  |
+| GridBOSS | 1 h | — | — | 0-23 | 0-23 | 0 | high | — |  |
 
 ## HR 296, 302, 308, 314 b8-15: AC couple window 2 start, minute (ports 1-4)
 
@@ -3999,7 +3999,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 min | — | — | — | 0-59 | 0 | high | — |  |
+| GridBOSS | 1 min | — | — | 0-59 | 0-59 | 0 | high | — |  |
 
 ## HR 297, 303, 309, 315 b0-7: AC couple window 2 end, hour (ports 1-4)
 
@@ -4007,7 +4007,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 h | — | — | — | 0-23 | 0 | high | — |  |
+| GridBOSS | 1 h | — | — | 0-23 | 0-23 | 0 | high | — |  |
 
 ## HR 297, 303, 309, 315 b8-15: AC couple window 2 end, minute (ports 1-4)
 
@@ -4015,7 +4015,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 min | — | — | — | 0-59 | 0 | high | — |  |
+| GridBOSS | 1 min | — | — | 0-59 | 0-59 | 0 | high | — |  |
 
 ## HR 298, 304, 310, 316 b0-7: AC couple window 3 start, hour (ports 1-4)
 
@@ -4023,7 +4023,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 h | — | — | — | 0-23 | 0 | high | — |  |
+| GridBOSS | 1 h | — | — | 0-23 | 0-23 | 0 | high | — |  |
 
 ## HR 298, 304, 310, 316 b8-15: AC couple window 3 start, minute (ports 1-4)
 
@@ -4031,7 +4031,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 min | — | — | — | 0-59 | 0 | high | — |  |
+| GridBOSS | 1 min | — | — | 0-59 | 0-59 | 0 | high | — |  |
 
 ## HR 299, 305, 311, 317 b0-7: AC couple window 3 end, hour (ports 1-4)
 
@@ -4039,7 +4039,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 h | — | — | — | 0-23 | 0 | high | — |  |
+| GridBOSS | 1 h | — | — | 0-23 | 0-23 | 0 | high | — |  |
 
 ## HR 299, 305, 311, 317 b8-15: AC couple window 3 end, minute (ports 1-4)
 
@@ -4047,7 +4047,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 min | — | — | — | 0-59 | 0 | high | — |  |
+| GridBOSS | 1 min | — | — | 0-59 | 0-59 | 0 | high | — |  |
 
 ## HR 318: Nominal grid frequency
 

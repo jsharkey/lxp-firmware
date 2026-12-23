@@ -242,7 +242,7 @@ HR:
   14 b8-15: {field: Time_Second, unit: s, scale: 1, decimals: 0, rating: very high, traced: true, range: {pdf: 0-59}}
   15: {field: ComAddr, scale: 1, decimals: 0, rating: medium, range: {write: 0-150, boot: 1-150}, default: 1, note: "A 0 becomes 1 at boot."}
   16: {field: Language, unit: enum, scale: 1, decimals: 0, rating: low, range: {boot: 0-5}, default: 1}
-  20: {field: PVInputModel, unit: enum, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-7, screen: "0, 3, 4", boot: "0, 3, 4"}, default: 4, values: {0: "DC source input", 3: "both MPPTs on one string", 4: "two separate strings"}, note: "Any other value becomes 4 at boot."}
+  20: {field: PVInputModel, unit: enum, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-7, screen: "0, 3, 4", boot: "0, 3, 4", site: "0, 3, 4"}, default: 4, values: {0: "DC source input", 3: "both MPPTs on one string", 4: "two separate strings"}, note: "Any other value becomes 4 at boot."}
   21 b0: {field: FuncEn_EPSEn, unit: bool, rating: unused}
   21 b1: {field: FuncEn_OVFLoadDerateEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Reaches the DSP. Its effect isn't traced."}
   21 b2: {field: FuncEn_DRMSEn, unit: bool, rating: unused}
@@ -297,18 +297,18 @@ HR:
   64: {field: ChargePowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, default: 100, note: "What uses it isn't traced."}
   65: {field: DischgPowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, default: 100, note: "What uses it isn't traced."}
   66: {field: ACChgPowerCMD, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, default: 100, note: "What uses it isn't traced, and its unit isn't proven. Don't read it as 0.1 kW."}
-  68 b0-7: {field: ACChgStartHour, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23}, note: "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5)."}
-  68 b8-15: {field: ACChgStartMinute, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59}, note: "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5)."}
-  69 b0-7: {field: ACChgEndHour, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23}, note: "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5)."}
-  69 b8-15: {field: ACChgEndMinute, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59}, note: "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5)."}
-  70 b0-7: {field: ACChgStartHour1, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23}, note: "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5)."}
-  70 b8-15: {field: ACChgStartMinute1, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59}, note: "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5)."}
-  71 b0-7: {field: ACChgEndHour1, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23}, note: "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5)."}
-  71 b8-15: {field: ACChgEndMinute1, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59}, note: "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5)."}
-  72 b0-7: {field: ACChgStartHour2, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23}, note: "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5)."}
-  72 b8-15: {field: ACChgStartMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59}, note: "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5)."}
-  73 b0-7: {field: ACChgEndHour2, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23}, note: "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5)."}
-  73 b8-15: {field: ACChgEndMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59}, note: "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5)."}
+  68 b0-7: {field: ACChgStartHour, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, site: 0-23}, note: "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5)."}
+  68 b8-15: {field: ACChgStartMinute, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, site: 0-59}, note: "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5)."}
+  69 b0-7: {field: ACChgEndHour, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, site: 0-23}, note: "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5)."}
+  69 b8-15: {field: ACChgEndMinute, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, site: 0-59}, note: "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5)."}
+  70 b0-7: {field: ACChgStartHour1, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, site: 0-23}, note: "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5)."}
+  70 b8-15: {field: ACChgStartMinute1, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, site: 0-59}, note: "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5)."}
+  71 b0-7: {field: ACChgEndHour1, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, site: 0-23}, note: "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5)."}
+  71 b8-15: {field: ACChgEndMinute1, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, site: 0-59}, note: "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5)."}
+  72 b0-7: {field: ACChgStartHour2, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, site: 0-23}, note: "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5)."}
+  72 b8-15: {field: ACChgStartMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, site: 0-59}, note: "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5)."}
+  73 b0-7: {field: ACChgEndHour2, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, site: 0-23}, note: "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5)."}
+  73 b8-15: {field: ACChgEndMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, site: 0-59}, note: "Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5)."}
   75: {field: ChgFirstSOCLimit, unit: "%", scale: 1, decimals: 0, rating: very high, override: low, traced: true, range: {write: 1-101, site: 1-101}, default: 101, note: "Never published: the owner's decision. It acts only inside an AC First window (HR 152-157) and needs hybrid mode (HR 110 bit 10). 101 never stops."}
   90: {field: EPSVoltageSet, unit: V, scale: 1, decimals: 0, rating: high, traced: true, range: {screen: "127, 200, 208, 220, 230, 240", write: "127, 200, 208, 220, 230, 240"}, default: 220, values: {127: "127/220 V", 200: "200/100 V", 208: "208/120 V", 220: "220/110 V", 230: "230/115 V", 240: "240/120 V"}, note: "127 is per phase, for the three-phase 127/220 V option."}
   91: {field: EPSFreqSet, unit: Hz, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: "50, 60", write: "50, 60"}, default: 50, note: "A cold boot reads 50, but the manual says 60."}
@@ -338,7 +338,7 @@ HR:
   119: {field: wCT_PowerOffset, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: -200..200, write: -199..199, site: -199..199}, default: 0, screen_wider: true, note: "The screen goes in steps of 5 W."}
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, unit: bool, rating: unused}
   120 b1-3: {field: stSysEnable_ACChargeType, unit: enum, rating: very high, traced: true, range: {screen: 0-5, site: 0-5}, default: 0, note: "6 and 7 become 1 at boot."}
-  120 b4-5: {field: stSysEnable_DischgCtrlType, unit: enum, rating: very high, traced: true, range: {screen: 0-1}, default: 1, note: "2 and 3 become 0 or 1 at boot, by battery type. Also switches the On Grid EOD row on the screen."}
+  120 b4-5: {field: stSysEnable_DischgCtrlType, unit: enum, rating: very high, traced: true, range: {screen: 0-1, site: 0-1}, default: 1, note: "2 and 3 become 0 or 1 at boot, by battery type. Also switches the On Grid EOD row on the screen."}
   120 b6: {field: stSysEnable_OnGridEODType, unit: enum, rating: low, range: {write: 0-1}, default: 0, note: "Reaches the DSP; its use there is not traced."}
   120 b7: {field: stSysEnable_GenChargeType, unit: enum, rating: very high, traced: true, range: {screen: 0-1, site: 0-1}, default: 1}
   125: {field: SOCLowLimitForEPSDischg, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-100, manual: 0-90, write: 0-100, site: 0-90}, default: 15}
@@ -351,24 +351,24 @@ HR:
   133 b0-7: {field: BatCellSerialNum, scale: 1, decimals: 0, rating: low, default: 15, byte_order: inferred}
   133 b8-15: {field: BatCellParaNum, scale: 1, decimals: 0, rating: low, default: 1, byte_order: inferred}
   144: {field: FloatChargeVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 500-580, write: 480-580, site: 500-580}, default: 540, note: "Refused unless the battery type is lead-acid."}
-  146: {field: LineMode, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-1, screen: 0-1}, default: 0}
-  147: {field: BatteryCapacity, unit: Ah, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 1-65535, pdf: 0-10000, site: 1-65535}, default: 150, note: "It follows the capacity index in HR 0 bits 10-14. Set it directly only when that index is 31, custom. Choosing lead-acid sets 350."}
+  146: {field: LineMode, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-1, screen: 0-1, site: 0-1}, default: 0}
+  147: {field: BatteryCapacity, unit: Ah, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 1-65535, pdf: 0-10000}, default: 150, note: "It follows the capacity index in HR 0 bits 10-14. Set it directly only when that index is 31, custom. Choosing lead-acid sets 350."}
   148: {field: BatteryNominalVoltage, unit: V, scale: 0.1, decimals: 1, rating: low, range: {write: 400-590}, default: 480, note: "What uses it isn't traced."}
   149: {field: EqualizationVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 480-590, manual: 500-590, site: 500-590}, default: 588, note: "0 is refused, though the manual asks for it with lithium."}
   150: {field: EqualizationInterval, unit: d, scale: 1, decimals: 0, rating: high, range: {write: 0-365, manual: 0-365, site: 0-365}, default: 30}
   151: {field: EqualizationTime, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-24, manual: 0-24, site: 0-24}, default: 0}
-  152 b0-7: {field: ACFirstStartHour, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-23, manual: 0-23}, default: 0, note: "IR 126 bit 8 shows that a window is active."}
-  152 b8-15: {field: ACFirstStartMinute, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-59, manual: 0-59}, default: 0}
-  153 b0-7: {field: ACFirstEndHour, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-23, manual: 0-23}, default: 0}
-  153 b8-15: {field: ACFirstEndMinute, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-59, manual: 0-59}, default: 0}
-  154 b0-7: {field: ACFirstStartHour1, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-23, manual: 0-23}, default: 0}
-  154 b8-15: {field: ACFirstStartMinute1, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-59, manual: 0-59}, default: 0}
-  155 b0-7: {field: ACFirstEndHour1, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-23, manual: 0-23}, default: 0}
-  155 b8-15: {field: ACFirstEndMinute1, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-59, manual: 0-59}, default: 0}
-  156 b0-7: {field: ACFirstStartHour2, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-23, manual: 0-23}, default: 0}
-  156 b8-15: {field: ACFirstStartMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-59, manual: 0-59}, default: 0}
-  157 b0-7: {field: ACFirstEndHour2, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-23, manual: 0-23}, default: 0}
-  157 b8-15: {field: ACFirstEndMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-59, manual: 0-59}, default: 0}
+  152 b0-7: {field: ACFirstStartHour, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-23, manual: 0-23, site: 0-23}, default: 0, note: "IR 126 bit 8 shows that a window is active."}
+  152 b8-15: {field: ACFirstStartMinute, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-59, manual: 0-59, site: 0-59}, default: 0}
+  153 b0-7: {field: ACFirstEndHour, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-23, manual: 0-23, site: 0-23}, default: 0}
+  153 b8-15: {field: ACFirstEndMinute, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-59, manual: 0-59, site: 0-59}, default: 0}
+  154 b0-7: {field: ACFirstStartHour1, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-23, manual: 0-23, site: 0-23}, default: 0}
+  154 b8-15: {field: ACFirstStartMinute1, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-59, manual: 0-59, site: 0-59}, default: 0}
+  155 b0-7: {field: ACFirstEndHour1, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-23, manual: 0-23, site: 0-23}, default: 0}
+  155 b8-15: {field: ACFirstEndMinute1, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-59, manual: 0-59, site: 0-59}, default: 0}
+  156 b0-7: {field: ACFirstStartHour2, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-23, manual: 0-23, site: 0-23}, default: 0}
+  156 b8-15: {field: ACFirstStartMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-59, manual: 0-59, site: 0-59}, default: 0}
+  157 b0-7: {field: ACFirstEndHour2, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-23, manual: 0-23, site: 0-23}, default: 0}
+  157 b8-15: {field: ACFirstEndMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-59, manual: 0-59, site: 0-59}, default: 0}
   158: {field: ACChgStartVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {screen: 384-570, manual: 384-570, write: 384-570, site: 384-570}, default: 464}
   159: {field: ACChgEndVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {screen: 480-590, manual: 480-590, write: 480-590, site: 480-590}, default: 480}
   160: {field: ACChgStartSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 1-90, manual: 1-90, write: 1-90, site: 1-90}, default: 20}
@@ -410,7 +410,7 @@ HR:
   197: {field: GenChgEndSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 20-100, screen: 20-100, manual: 20-100, site: 20-100}, default: 100, note: "The stop also waits for the DSP to confirm, so charging can run past it."}
   198: {field: MaxGenChgBatCurr, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {manual: 0-250, write: 1-250, site: 0-250}, default: 30, note: "The 250 A is worked out as it runs."}
   201: {field: PVChgFirstStopVolt, unit: V, scale: 0.1, decimals: 1, rating: high, override: low, traced: true, range: {write: 400-595, screen: 400-595, site: 400-595}, default: 595, note: "Acts only inside an AC First window (HR 152-157) and in hybrid mode. There, PV above this voltage supplies the loads instead of the battery."}
-  204: {field: BatCapacityMirror, unit: Ah, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 1-65535}, default: 150, note: "The same store as HR 147. The Ah is rated only medium: the manual gives no unit."}
+  204: {field: BatCapacityMirror, unit: Ah, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 1-65535, site: 1-65535}, default: 150, note: "The same store as HR 147. The Ah is rated only medium: the manual gives no unit."}
   213: {field: SmartLoadStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 420-590, site: 400-590}, default: 540}
   214: {field: SmartLoadEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 400-570, site: 400-590}, default: 480, note: "At exactly this voltage it stays on."}
   215: {field: SmartLoadStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 5-100, site: 0-100}, default: 90}

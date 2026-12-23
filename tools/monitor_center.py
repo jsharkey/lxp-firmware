@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """EG4's Monitor Center settings pages against our register data.
 
-Runs the saved Working Mode pages offline (tools/monitor_center_render.js, so with the ranges the site's own scripts set), turns each
+Runs the pages fetched for each model offline (tools/monitor_center_render.js, so with the ranges the site's own scripts set), turns each
 range into raw register values and compares it with data/models/*.yaml.
 
     python3 tools/monitor_center.py            # one line per setting: what the site allows, and what a write accepts
@@ -9,29 +9,47 @@ range into raw register values and compares it with data/models/*.yaml.
     python3 tools/monitor_center.py --check    # fail if the data's `site` ranges aren't what the pages give
     python3 tools/monitor_center.py --names    # EG4's parameter names by register, as a table
 
-The pages are private (lxp-factory/monitor-center; --pages to point elsewhere) and give no register numbers: NAMES below ties EG4's
-parameter names to our fields by meaning. Hours, minutes and on/off switches are left out. Needs PyYAML, Node and Playwright.
+The pages are private (the lxp-factory checkout; --factory to point elsewhere) and give no register numbers: NAMES, TIMES and GRIDBOSS below
+tie EG4's parameter names to our fields by meaning. On/off switches are left out. Needs PyYAML, Node and Playwright.
 """
 import argparse, json, os, re, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import dongle_data as D  # noqa: E402
 
+SAVED, TOUR = "monitor-center", os.path.join("firmware_archive", "eg4_tour")      # the owner's saved pages, and the ones a script fetched later
 # model: (page, unit to render it as; None = the saved unit itself, which runs our reference image)
-PAGES = {"12000XP": ("EG4-Monitor-Center-WorkingMode-12000XP.html", ("SlaveVersion=0x07", "FwVersion=0x09")),
-         "18kPV": ("EG4-Monitor-Center-WorkingMode-18kPV.html", None)}
+PAGES = {"12000XP": (SAVED + "/EG4-Monitor-Center-WorkingMode-12000XP.html", ("SlaveVersion=0x07", "FwVersion=0x09")),
+         "18kPV": (SAVED + "/EG4-Monitor-Center-WorkingMode-18kPV.html", None),
+         # fetched without a GridBOSS on the account, so run as one
+         "GridBOSS": (TOUR + "/pages/maintain_workingMode_midbox@ceaa-0507_type11_power7.html", ("DeviceType=9",))}
+# The older Remote Set page: only for the settings that Working Mode lacks, as it sets its limits only once a unit is picked.
+OLD_PAGES = {"12000XP": (TOUR + "/pages/maintain_remoteSetOffGrid@ceaa-0507_type11_power7.html", None)}
 # Models that share another one's page: that page, run as if the unit were theirs. Whatever the scripts don't set is as the server wrote it
 # for the page's own model, so only a range that comes out different is taken as this model's ("own" in the list) and goes in the data.
 STAND_IN = {"6000XP": ("12000XP", ("DeviceType=3", "Standard=ccaa", "SlaveVersion=0x12", "FwVersion=0x12", "PowerRating=4", "UsVersion=1")),
             "XR 60": ("18kPV", ("DeviceType=6", "SubDeviceType=0", "PowerRating=12", "Dtc=1", "MachineType=1", "VoltClass=1", "Odm=4",
                                 "Standard=FCAA", "SlaveVersion=0x07", "FwVersion=0x09", "UsVersion=1"))}
-# The GridBOSS page isn't saved, but the scripts set its ranges by input name, for a 48 V system: {input: field}.
-GRIDBOSS = {"smartPortStartVolt1Input": "SmartLoadStartVolt", "smartPortEndVolt1Input": "SmartLoadEndVolt",
-            "acCoupleStartVolt1Input": "ACCoupleStartVolt", "acCoupleEndVolt1Input": "ACCoupleEndVolt",
-            "smartPortPsStartVolt1Input": "SheddingStartVolt", "smartPortPsEndVolt1Input": "SheddingEndVolt",
-            "chargeStartVoltInput": "GenChgStartVolt", "chargeEndVoltInput": "GenChgEndVolt"}
+# The GridBOSS's own settings, # being the port. Its page also has the inverters' settings, which aren't its registers. Left out: the generator
+# charge start SOC, which the page gives the voltage's range (40-57).
+GRIDBOSS = {
+    "MIDBOX_HOLD_SL_START_SOC_#": "SmartLoadStartSOC", "MIDBOX_HOLD_SL_END_SOC_#": "SmartLoadEndSOC",
+    "MIDBOX_HOLD_SL_START_VOLT_#": "SmartLoadStartVolt", "MIDBOX_HOLD_SL_END_VOLT_#": "SmartLoadEndVolt",
+    "MIDBOX_HOLD_AC_START_SOC_#": "ACCoupleStartSOC", "MIDBOX_HOLD_AC_END_SOC_#": "ACCoupleEndSOC",
+    "MIDBOX_HOLD_AC_START_VOLT_#": "ACCoupleStartVolt", "MIDBOX_HOLD_AC_END_VOLT_#": "ACCoupleEndVolt",
+    "MIDBOX_HOLD_SL_START_PV_P_#": "SheddingStartPVPower",
+    "MIDBOX_HOLD_SL_PS_START_SOC_#": "SheddingStartSOC", "MIDBOX_HOLD_SL_PS_END_SOC_#": "SheddingEndSOC",
+    "MIDBOX_HOLD_SL_PS_START_VOLT_#": "SheddingStartVolt", "MIDBOX_HOLD_SL_PS_END_VOLT_#": "SheddingEndVolt",
+    "HOLD_MAX_GENERATOR_INPUT_POWER": "GenRatePower", "OFF_GRID_HOLD_MAX_GEN_CHG_BAT_CURR": "MaxGenChgBatCurr",
+    "OFF_GRID_HOLD_GEN_CHG_START_VOLT": "GenChgStartVolt", "OFF_GRID_HOLD_GEN_CHG_END_VOLT": "GenChgEndVolt",
+    "OFF_GRID_HOLD_GEN_CHG_END_SOC": "GenChgEndSOC",
+    "MIDBOX_HOLD_GEN_WARN_UP_TIME": "GenWarmUpTime", "MIDBOX_HOLD_GEN_REMOTE_TURN_OFF_TIME": "GenRemoteOffTime",
+    **{f"BIT_MIDBOX_SP_MODE_{n}": f"SmartPort{n}Mode" for n in range(1, 5)},
+    **{f"HOLD_MIDBOX_{a}_#_{end.upper()}_{unit.upper()}_{n}": f"{b}T{n}{end}{unit}" for a, b in (("SL", "SmartLoad"), ("AC_COUPLE", "ACCouple"))
+       for n in (1, 2, 3) for end in ("Start", "End") for unit in ("Hour", "Minute")}}
 OTHER_MODEL = "snaProEu612k"      # a hidden copy of a setting, for another inverter
 NAMES = {
     "MODEL_BIT_BATTERY_TYPE": "BatteryType", "MODEL_BIT_LITHIUM_TYPE": "LithiumType", "MODEL_BIT_LEAD_ACID_TYPE": "LeadAcidCapacity",
@@ -48,7 +66,7 @@ NAMES = {
     "HOLD_CT_POWER_OFFSET": "wCT_PowerOffset", "HOLD_SOC_LOW_LIMIT_EPS_DISCHG": "SOCLowLimitForEPSDischg",
     "BIT_AC_CHARGE_TYPE": "stSysEnable_ACChargeType", "BIT_GENERATOR_CHARGE_TYPE": "stSysEnable_GenChargeType",
     "HOLD_FLOATING_VOLTAGE": "FloatChargeVolt",
-    "_12K_HOLD_LEAD_CAPACITY": {"12000XP": "BatteryCapacity", "6000XP": "BatteryCapacity", "18kPV": "BatCapacityMirror", "XR 60": "BatCapacityMirror"},
+    "_12K_HOLD_LEAD_CAPACITY": {"12000XP": "BatCapacityMirror", "6000XP": "BatteryCapacity", "18kPV": "BatCapacityMirror", "XR 60": "BatCapacityMirror"},
     "HOLD_EQUALIZATION_VOLTAGE": "EqualizationVolt", "HOLD_EQUALIZATION_PERIOD": "EqualizationInterval",
     "HOLD_EQUALIZATION_TIME": "EqualizationTime",
     "HOLD_AC_CHARGE_START_BATTERY_VOLTAGE": "ACChgStartVolt", "HOLD_AC_CHARGE_END_BATTERY_VOLTAGE": "ACChgEndVolt",
@@ -71,15 +89,24 @@ NAMES = {
     "_12K_HOLD_AC_COUPLE_START_VOLT": "ACCoupleStartVolt", "_12K_HOLD_AC_COUPLE_END_VOLT": "ACCoupleEndVolt",
     "HOLD_SYSTEM_CHARGE_SOC_LIMIT": "SystemChargeSOCLimit", "HOLD_SYSTEM_CHARGE_VOLT_LIMIT": "SystemChargeVoltLimit",
     "_12K_HOLD_GEN_COOL_DOWN_TIME": "GenCoolTime",
+    "HOLD_LINE_MODE_INPUT": "LineMode", "BIT_DISCHG_CONTROL_TYPE": "stSysEnable_DischgCtrlType",
 }
+# The time windows. The peak-shaving ones have a plain number for a name.
+TIMES = {f"HOLD_{a}_{end.upper()}_{unit.upper()}{n and '_' + n}": f"{b}{end}{unit}{n}"
+         for a, b in (("AC_CHARGE", "ACChg"), ("AC_FIRST", "ACFirst"), ("FORCED_CHARGE", "ChgFirst"), ("FORCED_DISCHARGE", "ForcedDischg"))
+         for n in ("", "1", "2") for end in ("Start", "End") for unit in ("Hour", "Minute")}
+TIMES.update({f"LSP_HOLD_DIS_CHG_POWER_TIME_{37 + i}": "PeakShavingT" + t for i, t in enumerate(
+    f"{n}{end}{unit}" for n in (1, 2) for end in ("Start", "End") for unit in ("Hour", "Minute"))})
 
 
-def render(pages, model):
-    page, unit = PAGES[model] if model in PAGES else (PAGES[STAND_IN[model][0]][0], STAND_IN[model][1])
+def render(factory, page, unit):
     with tempfile.TemporaryDirectory() as tmp:
-        out = os.path.join(tmp, "page.json")
-        subprocess.run(["node", os.path.join(HERE, "monitor_center_render.js"), os.path.join(pages, page),
-                        os.path.join(pages, "site-scripts"), out, *(unit or ())], check=True)
+        out, scripts = os.path.join(tmp, "page.json"), os.path.join(factory, SAVED, "site-scripts")
+        if page.startswith(TOUR):                       # these came with newer scripts, but not the libraries
+            os.symlink(os.path.join(factory, TOUR, "scripts"), os.path.join(tmp, "js"))
+            os.symlink(os.path.join(scripts, "lib"), os.path.join(tmp, "lib"))
+            scripts = tmp
+        subprocess.run(["node", os.path.join(HERE, "monitor_center_render.js"), os.path.join(factory, page), scripts, out, *(unit or ())], check=True)
         with open(out) as f:
             return json.load(f)["controls"]
 
@@ -97,7 +124,7 @@ def compress(codes):
     return ", ".join(f"{a}-{b}" if a < b else str(a) for a, b in runs)
 
 
-def raw(control, entry, signed):
+def raw(control, entry):
     """The raw range of one control as (low, high) or a set of codes; None if it gives none."""
     if control["options"]:
         codes = {int(v) for v, _ in control["options"] if re.fullmatch(r"\d+", v)}
@@ -108,16 +135,22 @@ def raw(control, entry, signed):
     return tuple(int(Decimal(x) / Decimal(str(entry.get("scale", 1)))) for x in m.groups())
 
 
-def site_ranges(controls, model, fields, data):
-    """{(key, field): (EG4 names, range text)}"""
+def names(model):
+    """[(EG4's name, our field)]"""
+    if model == D.old.GB:
+        return [(n.replace("#", p), f) for n, f in GRIDBOSS.items() for p in ("1234" if "#" in n else "1")]
+    return [(n, f.get(model) if isinstance(f, dict) else f) for n, f in {**NAMES, **TIMES}.items()]
+
+
+def site_ranges(controls, model, data):
+    """{(key, field): (EG4 name, range text)}"""
     out = {}
-    for name, field in NAMES.items():
-        field = field.get(model) if isinstance(field, dict) else field
-        found = [(k, e) for k, e in D.entries(data, "HR") if e["field"] == field]
+    for name, field in names(model):
+        found = [(k, e) for k, e in D.entries(data, "HR") if e["field"] == field and e["rating"] != "inherited"]
         here = [c for c in controls if c["name"] == name and OTHER_MODEL not in " ".join(c["hidden"])]
         for key, e in found:
-            got = [r for r in (raw(c, e, False) for c in here) if r]
-            shown = [r for c, r in ((c, raw(c, e, False)) for c in here) if r and not c["hidden"]] or got
+            got = [r for r in (raw(c, e) for c in here) if r]
+            shown = [r for c, r in ((c, raw(c, e)) for c in here) if r and not c["hidden"]] or got
             if not shown:
                 continue
             if isinstance(shown[0], set):
@@ -125,7 +158,8 @@ def site_ranges(controls, model, fields, data):
             else:                                       # shown in two places with two ranges: the wider
                 lo, hi = min(r[0] for r in shown), max(r[1] for r in shown)
                 text = f"{lo}..{hi}" if lo < 0 else f"{lo}-{hi}"
-            out[key, field] = (name, text)
+            if out.setdefault((key, field), (name, text))[1] != text:
+                sys.exit(f"{model} HR {key} {field}: {name} gives {text}, not {out[key, field][1]} as {out[key, field][0]} does")
     return out
 
 
@@ -140,31 +174,21 @@ def own(controls, base):
     return {n for n in a if a[n] != b.get(n)}
 
 
-def gridboss(pages, data):
-    """The GridBOSS ranges, read from the script that sets them."""
-    with open(os.path.join(pages, "site-scripts", "js", "maintain", "remoteSet", "remoteSet.js"), encoding="utf-8", errors="replace") as f:
-        text = f.read()
-    text = text[text.index("currentDeviceType == 9 && isFlexBoss100_master"):]
-    text = text[re.search(r"\}\s*else\s*\{", text).end():]        # the branch for a 48 V system
-    out = {}
-    for name, field in GRIDBOSS.items():
-        m = re.search(r"\$\('[^']*#" + name + r"\b[^\n]*\[([\d.]+), ([\d.]+)\]", text)
-        for key, e in D.entries(data, "HR"):
-            if e["field"] == field and "scale" in e:       # one without is only inherited from the inverters
-                out[key, field] = (name, "{}-{}".format(*(int(Decimal(x) / Decimal(str(e["scale"]))) for x in m.groups())))
-    return out
-
-
-def all_ranges(pages, fields, models):
+def all_ranges(factory, models):
     """{model: (every range, the ones that go in the data)}"""
-    controls = {m: render(pages, m) for m in [*PAGES, *STAND_IN]}
+    jobs = {m: p for m, p in PAGES.items()}
+    jobs.update({m: (PAGES[base][0], unit) for m, (base, unit) in STAND_IN.items()})
+    jobs.update({("old", m): p for m, p in OLD_PAGES.items()})
+    with ThreadPoolExecutor(4) as pool:
+        controls = dict(zip(jobs, pool.map(lambda j: render(factory, *j), jobs.values())))
+    for m in OLD_PAGES:
+        have = {c["name"] for c in controls[m]}
+        controls[m] += [c for c in controls.pop(("old", m)) if c["name"] not in have]
     out = {}
     for m, cs in controls.items():
-        ranges = site_ranges(cs, m, fields, models[m])
+        ranges = site_ranges(cs, m, models[m])
         mine = own(cs, controls[STAND_IN[m][0]]) if m in STAND_IN else None
         out[m] = ranges, {k: v for k, v in ranges.items() if mine is None or v[0] in mine}
-    g = gridboss(pages, models[D.old.GB])
-    out[D.old.GB] = g, g
     return out
 
 
@@ -186,19 +210,20 @@ def apply(model, ranges):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--pages", default=os.path.join(HERE, "..", "..", "lxp-factory", "monitor-center"))
+    p.add_argument("--factory", default=os.path.join(HERE, "..", "..", "lxp-factory"), help="the lxp-factory checkout")
     for a in ("--apply", "--check", "--names"):
         p.add_argument(a, action="store_true")
     a = p.parse_args()
-    if not os.path.isdir(a.pages):
-        sys.exit(f"no pages in {a.pages} (they are private: see docs/65)")
-    fields, models, _ = D.load()
-    bad, names = 0, {}
-    for model, (listed, ranges) in all_ranges(a.pages, fields, models).items():
+    factory = os.path.abspath(a.factory)
+    if not os.path.isdir(os.path.join(factory, SAVED)):
+        sys.exit(f"no pages in {factory} (they are private: see docs/65)")
+    _, models, _ = D.load()
+    bad, table, inverters = 0, {}, [m for m in [*PAGES, *STAND_IN] if m != D.old.GB]
+    for model, (listed, ranges) in all_ranges(factory, models).items():
         known = {(k, e["field"]): e for k, e in D.entries(models[model], "HR")}
         for (key, field), (name, text) in (ranges if a.check or a.apply else listed).items():
-            if model != D.old.GB:
-                names.setdefault((name, field), {})[model] = key
+            if model != D.old.GB and name not in TIMES:
+                table.setdefault((name, field), {})[model] = key
             r = known[key, field].get("range", {})
             if a.check and r.get("site") != text:
                 bad += 1
@@ -215,9 +240,9 @@ def main():
             bad += len(extra)
             print(f"{model}: a site range that no page gives: {extra}")
     if a.names:
-        print("| EG4's name | our field | " + " | ".join([*PAGES, *STAND_IN]) + " |\n|" + "---|" * (2 + len(PAGES) + len(STAND_IN)))
-        for (name, field), at in sorted(names.items(), key=lambda x: int(re.match(r"\d+", str(min(x[1].values(), key=str)))[0])):
-            print(f"| `{name}` | `{field}` | " + " | ".join(f"HR {at[m]}" if m in at else "—" for m in [*PAGES, *STAND_IN]) + " |")
+        print("| EG4's name | our field | " + " | ".join(inverters) + " |\n|" + "---|" * (2 + len(inverters)))
+        for (name, field), at in sorted(table.items(), key=lambda x: int(re.match(r"\d+", str(min(x[1].values(), key=str)))[0])):
+            print(f"| `{name}` | `{field}` | " + " | ".join(f"HR {at[m]}" if m in at else "—" for m in inverters) + " |")
     if a.check:
         print(f"{bad} differences")
     sys.exit(bool(bad))
