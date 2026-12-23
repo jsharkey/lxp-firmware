@@ -3052,6 +3052,517 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | XR 60 | 1 A | — | — | 0-2240 | 60 | medium | 6 | Does nothing on the grid. |
 | GridBOSS | 1 A | — | 0-250 | 0-4000 | — | high | — | Sent to the inverters. |
 
+## HR 201: PV charge priority, stop voltage
+
+`PVChgFirstStopVolt`. Charging the battery from PV before supplying the loads stops at this battery voltage. The SOC form is HR 75.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 V | 400-595 | — | 400-595 | 595 | low (user override) | 6 | Acts only inside an AC First window (HR 152-157) and in hybrid mode. There, PV above this voltage supplies the loads instead of the battery. |
+| 18kPV | 0.1 V | — | 480-590 | 480-590 | — | high | 6 |  |
+| 6000XP | 0.1 V | — | — | 400-595 | 595 | low (user override) | 6 | Acts only inside an AC First window (HR 152-157) and in hybrid mode. There, PV above this voltage supplies the loads instead of the battery. |
+| XR 60 | 0.1 V | — | — | 800-1180 | 1050 | low name, medium unit | 6 |  |
+| GridBOSS | — | — | — | 480-590 | 0 | n/a (inherited) | — |  |
+
+## HR 202: Forced discharge stop voltage
+
+`ForcedDischgStopVolt`. Forced discharge stops when the battery falls to this voltage.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 0.1 V | — | 400-560 | 400-560 | — | high | 6 | What it does isn't traced. |
+| XR 60 | 0.1 V | — | — | 750-1180 | 750 | low name, medium unit | 6 |  |
+| GridBOSS | — | — | — | 400-560 | 0 | n/a (inherited) | — |  |
+
+## HR 203: Grid regulation
+
+`GridRegulation`. The grid safety standard. A write reloads the grid-protection settings.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | option | 0-31 | — | 0-31 | — | high | 2.2 | With HR 1 bit 3 set, a write takes only 0, 1, 2, 5 and 6; with it clear, 3, 4 and from 7 on, without a check at 31. |
+| XR 60 | option | — | — | 3-4, 7-65535 | 0 | low | 2.2 | With HR 1 bit 3 clear, the default. A write from 7 on isn't checked. |
+| GridBOSS | option | — | — | 0-2, 5-6 | 0 | low | — | An accepted write also restarts the unit, even with the value it already had. It changes HR 0 and HR 25-62. |
+
+- **18kPV:** 0 = UL 1741 & IEEE 1547; 1 = HECO (Hawaii); 2 = California Rule 21; 3 = South Africa; 4 = General; 5 = LUMA (Puerto Rico); 6 = KIUC (Kauai); 7 = VDE 0126; 8 = AS 4777 (Australia); 9 = New Zealand; 10 = CGC (China); 11 = G99 (UK); 12 = G98 (UK); 13 = VDE-AR-N 4105 (Germany); 14 = CEI 0-21 (Italy); 15 = EN 50438; 16 = EN 50438 (Finland); 17 = Japan; 18 = PEA (Thailand); 19 = MEA (Thailand); 20 = EN 50438 (Ireland); 21 = Czech Republic; 22 = Barbados; 23 = CEI 0-21 Areti (Italy); 24 = EN 50549; 25 = Denmark; 26 = Regulation 1; 27 = Regulation 2; 28 = Regulation 3; 29 = Regulation 4; 30 = Regulation 5; 31 = Regulation 6
+- **XR 60:** 3 = South Africa; 4 = General; 7 = VDE 0126; 8 = AS 4777 (Australia); 9 = New Zealand; 10 = CGC (China); 11 = G99 (UK); 12 = G98 (UK); 13 = VDE-AR-N 4105 (Germany); 14 = CEI 0-21 (Italy); 15 = EN 50438; 16 = EN 50438 (Finland); 17 = Japan; 18 = PEA (Thailand); 19 = MEA (Thailand); 20 = EN 50438 (Ireland); 21 = Czech Republic; 22 = Barbados; 23 = CEI 0-21 Areti (Italy); 24 = EN 50549; 25 = Denmark; 26 = Regulation 1; 27 = Regulation 2; 28 = Regulation 3; 29 = Regulation 4; 30 = Regulation 5; 31 = Regulation 6
+- **GridBOSS:** 0 = UL 1741 & IEEE 1547; 1 = HECO (Hawaii); 2 = California Rule 21; 5 = LUMA (Puerto Rico); 6 = KIUC (Kauai)
+
+## HR 204: Lead-acid battery capacity (HR 204)
+
+`BatCapacityMirror`. The capacity of a lead-acid battery bank. On some models it is the same store as HR 147.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 Ah | — | — | 1-65535 | 150 | high | 6 | The same store as HR 147. The Ah is rated only medium: the manual gives no unit. |
+| 18kPV | 1 Ah | — | — | 50-5000 | — | high | 2.4 | A store of its own: HR 147 isn't served. |
+| 6000XP | 1 Ah | — | — | 1-65535 | 150 | high | 6 | The same store as HR 147. |
+| XR 60 | 1 Ah | — | — | 50-5000 | 0 | low | 6 |  |
+| GridBOSS | — | — | — | 50-850 | 0 | n/a (inherited) | — |  |
+
+## HR 205: Grid type
+
+`GridType`. The nominal voltage and layout of the grid.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | option | 0-4 | — | 0-1, 3-4 | — | high | 2.1 | With HR 1 bit 3 set, a write takes 0 and 1; with it clear, 3 and 4. It never takes 2. Writing 0 also sets HR 90 to 240. |
+| XR 60 | option | — | — | 3-4 | 0 | low | 2.1 | With HR 1 bit 3 set, a write takes 0 and 1; with it clear, 3 and 4. Writing 4 also changes HR 90. |
+| GridBOSS | option | — | — | 0-1 | 0 | low | — | Reloads HR 25-62: 0 for 240 V, 1 for 208 V. |
+
+- **18kPV:** 0 = 240/120 V; 1 = 208/120 V; 2 = 240 V; 3 = 230 V; 4 = 200/100 V
+- **XR 60:** 3 = 230 V; 4 = 200/100 V
+- **GridBOSS:** 0 = 240/120 V; 1 = 208/120 V
+
+## HR 206: Grid peak shaving, power 1
+
+`PeakShavingPower1`. The most power to take from the grid while peak shaving, set 1.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 0.1 kW | — | 0-255 | 0-255 | — | high | 5 | Needs HR 179 bit 7. How the limit is held isn't traced. |
+| XR 60 | 0.1 kW | — | — | 0-255 | 0 | medium | 5 | Needs HR 179 bit 7. The battery starts discharging 200 W below it, and charging is cut to stay 400 W below it. |
+| GridBOSS | — | — | — | — | 0 | n/a (inherited) | — |  |
+
+## HR 207: Grid peak shaving, start SOC 1
+
+`PeakShavingStartSOC1`. Peak shaving starts at or below this SOC, when it goes by SOC, set 1.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 % | — | 0-100 | 1-100 | — | high | 5 | Follows HR 105: see Linked limits. |
+| XR 60 | 1 % | — | — | 1-100 | 50 | medium | 5 | Stops 5 points above it. Follows HR 105: see Linked limits. |
+| GridBOSS | — | — | — | 11-100 | 0 | n/a (inherited) | — |  |
+
+## HR 208: Grid peak shaving, start voltage 1
+
+`PeakShavingStartVolt1`. Peak shaving starts at or below this battery voltage, when it goes by voltage, set 1.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 0.1 V | — | 480-590 | 401-590 | — | high | 5 | Follows HR 169: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 751-1180 | 1000 | medium | 5 | Stops 2.0 V above it. HR 179 bit 10 selects voltage. Follows HR 169: see Linked limits. |
+| GridBOSS | — | — | — | 400-590 | 0 | n/a (inherited) | — |  |
+
+## HR 209 b0-7: Peak shaving window 1 start, hour
+
+`PeakShavingT1StartHour`. The hour that peak-shaving window 1 starts.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 h | — | — | 0-23 | — | high | 6 | What the window does isn't traced. The Monitor Center Overview says that grid charging halts inside it. |
+| XR 60 | 1 h | — | — | 0-23 | 0 | medium | 6 | Peak shaving runs inside the window; the end isn't included. |
+| GridBOSS | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
+
+## HR 209 b8-15: Peak shaving window 1 start, minute
+
+`PeakShavingT1StartMinute`. The minute that peak-shaving window 1 starts.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 min | — | — | 0-59 | — | high | 6 |  |
+| XR 60 | 1 min | — | — | 0-59 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
+
+## HR 210 b0-7: Peak shaving window 1 end, hour
+
+`PeakShavingT1EndHour`. The hour that peak-shaving window 1 ends.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 h | — | — | 0-23 | — | high | 6 |  |
+| XR 60 | 1 h | — | — | 0-23 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
+
+## HR 210 b8-15: Peak shaving window 1 end, minute
+
+`PeakShavingT1EndMinute`. The minute that peak-shaving window 1 ends.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 min | — | — | 0-59 | — | high | 6 |  |
+| XR 60 | 1 min | — | — | 0-59 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
+
+## HR 211 b0-7: Peak shaving window 2 start, hour
+
+`PeakShavingT2StartHour`. The hour that peak-shaving window 2 starts.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 h | — | — | 0-23 | — | high | 6 |  |
+| XR 60 | 1 h | — | — | 0-23 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
+
+## HR 211 b8-15: Peak shaving window 2 start, minute
+
+`PeakShavingT2StartMinute`. The minute that peak-shaving window 2 starts.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 min | — | — | 0-59 | — | high | 6 |  |
+| XR 60 | 1 min | — | — | 0-59 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
+
+## HR 212 b0-7: Peak shaving window 2 end, hour
+
+`PeakShavingT2EndHour`. The hour that peak-shaving window 2 ends.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 h | — | — | 0-23 | — | high | 6 |  |
+| XR 60 | 1 h | — | — | 0-23 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
+
+## HR 212 b8-15: Peak shaving window 2 end, minute
+
+`PeakShavingT2EndMinute`. The minute that peak-shaving window 2 ends.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 min | — | — | 0-59 | — | high | 6 |  |
+| XR 60 | 1 min | — | — | 0-59 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
+
+## HR 213: Smart load start voltage
+
+`SmartLoadStartVolt`. The smart load goes on at or above this battery voltage, when it goes by voltage.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 V | — | — | 420-590 | 540 | high | 4 smart-load-volt | Follows HR 214: see Linked limits. |
+| 18kPV | 0.1 V | — | 400-590 | 420-590 | 540 | high | 4 smart-load-volt | Follows HR 214: see Linked limits. |
+| 6000XP | 0.1 V | — | 400-590 | 420-590 | 540 | high | 4 smart-load-volt | Follows HR 214: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 800-1180 | 1000 | low name, medium unit | 4 smart-load-volt | Follows HR 214: see Linked limits. |
+| GridBOSS | — | — | — | 400-590 | 0 | n/a (inherited) | — |  |
+
+## HR 214: Smart load end voltage
+
+`SmartLoadEndVolt`. The smart load goes off below this battery voltage, when it goes by voltage.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 V | — | — | 400-570 | 480 | high | 4 smart-load-volt | At exactly this voltage it stays on. Follows HR 213: see Linked limits. |
+| 18kPV | 0.1 V | — | 400-590 | 400-570 | — | high | 4 smart-load-volt | Follows HR 213: see Linked limits. |
+| 6000XP | 0.1 V | — | 400-590 | 400-570 | 480 | high | 4 smart-load-volt | Follows HR 213: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 750-1130 | 800 | low name, medium unit | 4 smart-load-volt | Follows HR 213: see Linked limits. |
+| GridBOSS | — | — | — | — | 0 | n/a (inherited) | — |  |
+
+## HR 215: Smart load start SOC
+
+`SmartLoadStartSOC`. The smart load goes on at or above this SOC, when it goes by SOC.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 % | — | — | 5-100 | 90 | high | 4 smart-load-soc | Follows HR 216: see Linked limits. |
+| 18kPV | 1 % | — | 0-100 | 5-100 | — | high | 4 smart-load-soc | Follows HR 216: see Linked limits. |
+| 6000XP | 1 % | — | 0-100 | 5-100 | 90 | high | 4 smart-load-soc | Follows HR 216: see Linked limits. |
+| XR 60 | 1 % | — | — | 5-100 | 90 | medium | 4 smart-load-soc | Follows HR 216: see Linked limits. |
+| GridBOSS | — | — | — | 5-100 | 0 | n/a (inherited) | — |  |
+
+## HR 216: Smart load end SOC
+
+`SmartLoadEndSOC`. The smart load goes off below this SOC, when it goes by SOC.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 % | — | — | 0-95 | 60 | high | 4 smart-load-soc | At exactly this SOC it stays on. Follows HR 215: see Linked limits. |
+| 18kPV | 1 % | — | 0-100 | 0-95 | — | high | 4 smart-load-soc | Follows HR 215: see Linked limits. |
+| 6000XP | 1 % | — | 0-100 | 0-95 | 60 | high | 4 smart-load-soc | Follows HR 215: see Linked limits. |
+| XR 60 | 1 % | — | — | 0-95 | 60 | medium | 4 smart-load-soc | Follows HR 215: see Linked limits. |
+| GridBOSS | — | — | — | — | 0 | n/a (inherited) | — |  |
+
+## HR 217: Smart load start PV power
+
+`SmartLoadStartPVPower`. The smart load also needs this much PV power.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 kW | 0-255 | — | 0-255 | 5 | high | 6 | Stays on while the PV power, in whole steps of 100 W, is above it: 600 W is on and 599 W off at the default. Not checked in Battery or PV off-grid. |
+| 18kPV | 0.1 kW | — | 0-255 | 0-255 | — | high | 6 |  |
+| 6000XP | 0.1 kW | — | 0-255 | 0-255 | 5 | high | 6 | The manual prints the default as .05 kW, a misprint. |
+| XR 60 | 0.1 kW | — | — | 0-255 | 5 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-255 | 0 | n/a (inherited) | — |  |
+
+## HR 218: Grid peak shaving, start SOC 2
+
+`PeakShavingStartSOC2`. Peak shaving starts at or below this SOC, when it goes by SOC, set 2. Some sources call it the SOC at which peak shaving stops.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 % | — | 0-100 | 1-100 | — | high | 5 | Follows HR 105: see Linked limits. |
+| XR 60 | 1 % | — | — | 0-100 | 50 | medium | 5 | Stops 5 points above it. Follows HR 105: see Linked limits. |
+| GridBOSS | — | — | — | 11-100 | 0 | n/a (inherited) | — |  |
+
+## HR 219: Grid peak shaving, start voltage 2
+
+`PeakShavingStartVolt2`. Peak shaving starts at or below this battery voltage, when it goes by voltage, set 2. Some sources call it the voltage at which peak shaving stops.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 0.1 V | — | 480-590 | 401-590 | — | high | 5 | Follows HR 169: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 751-1180 | 1000 | medium | 5 | Stops 2.0 V above it. HR 179 bit 10 selects voltage. Follows HR 169: see Linked limits. |
+| GridBOSS | — | — | — | 400-590 | 0 | n/a (inherited) | — |  |
+
+## HR 220: AC couple start SOC
+
+`ACCoupleStartSOC`. AC coupling goes on at or below this SOC, when it goes by SOC.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 % | — | 0-99 | 0-101 | 50 | high | 4 ac-couple-soc | Works only in Battery off-grid, unless HR 21 bit 15 (export) is on. The 99 % is the manual's advice; its portal picture shows a range that ends at 80 %. Follows HR 221: see Linked limits. |
+| 18kPV | 1 % | — | 0-99 | 0-100 | 100 | high | 4 ac-couple-soc | The factory default is above the manual's range. The 99 % is the newest manual's advice for frequency shifting; an older portal picture ends at 80 %. |
+| 6000XP | 1 % | — | 0-101 | 0-101 | 50 | high | 4 ac-couple-soc | Follows HR 221: see Linked limits. |
+| XR 60 | 1 % | — | — | 0-100 | 100 | medium | 4 ac-couple-soc |  |
+| GridBOSS | — | — | — | — | 0 | n/a (inherited) | — |  |
+
+## HR 221: AC couple end SOC
+
+`ACCoupleEndSOC`. AC coupling goes off at or above this SOC, when it goes by SOC.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 % | — | 0-100 | 0-101 | 90 | high | 4 ac-couple-soc | Follows HR 220: see Linked limits. |
+| 18kPV | 1 % | — | 0-100 | 1-255 | 255 | high | 5 | The factory default is 255. Whether that means off isn't settled. Follows HR 220: see Linked limits. |
+| 6000XP | 1 % | — | 0-101 | 0-101 | 90 | high | 4 ac-couple-soc | What 101 means isn't traced. Follows HR 220: see Linked limits. |
+| XR 60 | 1 % | — | — | 1-255 | 255 | medium | 5 | Follows HR 220: see Linked limits. |
+| GridBOSS | — | — | — | 0-100 | 0 | n/a (inherited) | — |  |
+
+## HR 222: AC couple start voltage
+
+`ACCoupleStartVolt`. AC coupling goes on at or below this battery voltage, when it goes by voltage.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 V | — | 400-595 | 400-590 | 500 | high | 4 ac-couple-volt | Follows HR 223: see Linked limits. |
+| 18kPV | 0.1 V | — | 400-520 | 400-595 | 595 | high | 4 ac-couple-volt | The factory default is 59.5 V. |
+| 6000XP | 0.1 V | — | 400-590 | 400-590 | 500 | high | 4 ac-couple-volt | Follows HR 223: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 750-1130 | 750 | low name, medium unit | 4 ac-couple-volt | Follows HR 223: see Linked limits. |
+| GridBOSS | — | — | — | — | 0 | n/a (inherited) | — |  |
+
+## HR 223: AC couple end voltage
+
+`ACCoupleEndVolt`. AC coupling goes off at or above this battery voltage, when it goes by voltage.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 V | — | 420-800 | 400-590 | 540 | high | 4 ac-couple-volt | Follows HR 222: see Linked limits. |
+| 18kPV | 0.1 V | — | 400-560 | 420-800 | 800 | high | 5 | The factory default is 80.0 V. Why it goes so high isn't traced. Follows HR 222: see Linked limits. |
+| 6000XP | 0.1 V | — | 400-590 | 400-590 | 540 | high | 4 ac-couple-volt | Follows HR 222: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 800-1180 | 1180 | low name, medium unit | 4 ac-couple-volt | Follows HR 222: see Linked limits. |
+| GridBOSS | — | — | — | 0-590 | 0 | n/a (inherited) | — |  |
+
+## HR 224: Unknown setting 224
+
+`HoldWord224`. A holding register of unknown meaning. The name is ours.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | — | 0 | low | — | A runtime word. What a write does isn't known. |
+| 18kPV | — | — | — | read-only | — | low | — | Refuses every write. |
+| 6000XP | — | — | — | read-only | 0 | low | — | Refuses every write. |
+| XR 60 | — | — | — | — | 0 | low | — |  |
+
+## HR 225: Unknown setting 225
+
+`HoldWord225`. A holding register of unknown meaning. The name is ours.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | — | 0 | low | 6 | A stored setting. |
+| 18kPV | — | — | — | 0-65535 | — | low | 6 | Stores any word. |
+| 6000XP | — | — | — | 0-65535 | 0 | n/a (unused) | 6 | Stores any word. Nothing reads it. |
+| XR 60 | — | — | — | 0-65535 | 0 | low | 6 | Stores any word. |
+
+## HR 226 b2: Grid CT connected
+
+`GridCTConnection`. Says that a current transformer measures the grid connection.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | 0-1 | — | 0-1 | 0 | high | 3 | Shows the CT ratio and direction rows on the screen. In a parallel system it also makes the units share their CT readings (DSP code, not run). |
+| 18kPV | bool | — | — | 0-1 | — | low | 6 | Stored. No screen shows it. |
+| 6000XP | bool | — | — | 0-1 | 0 | high | 3 | Setting 23 on the screen. |
+| XR 60 | bool | — | — | 0-1 | 0 | low | 6 |  |
+
+## HR 226 b3: Run without grid
+
+`RunWithoutGrid`. For a system with no AC input.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | 0-1 | 0 | low | 3 | No screen shows it. |
+| 18kPV | bool | 0-1 | — | 0-1 | — | high | 6 | What it does isn't traced. |
+| 6000XP | bool | — | — | 0-1 | 0 | low | 3 | No screen shows it. |
+| XR 60 | bool | — | — | 0-1 | 0 | low | 6 | While on, warnings 16-18 are kept out of IR 63. |
+
+## HR 226 b4: Neutral-ground bond
+
+`NPEConnectInner`. Turns the internal bond between neutral and ground on or off. It is a fixed bond, by the manuals.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | 0-1 | — | 0-1 | 0 | high | 3 |  |
+| 18kPV | bool | — | — | 0-1 | — | low | 6 | Stored. No screen shows it. |
+| 6000XP | bool | — | — | 0-1 | 0 | high | 3 | The factory restore leaves it off. The v1.7.3 manual gives Enable as the default, the LuxPower manual Disable. |
+| XR 60 | bool | — | — | 0-1 | 0 | low | 6 |  |
+
+## HR 226 b15: Generator quick charge, start
+
+`GenQuickChargeStart`. A command or state flag. What it starts isn't traced.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | 0-1 | — | 0-1 | 0 | medium | 3 | Read from a runtime byte that the screen and the firmware both write, not from a stored setting. |
+| 18kPV | bool | — | — | 0-1 | — | low | 6 | Stored. No screen shows it. |
+| 6000XP | bool | — | — | 0-1 | 0 | low | 3 | Stored. No screen shows it. |
+| XR 60 | bool | — | — | 0-1 | 0 | low | 6 |  |
+
+## HR 227: System charge limit, SOC
+
+`SystemChargeSOCLimit`. Charging stops at this SOC, whatever the source, when it goes by SOC. 101 means no limit.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 % | 10-101 | — | 10-101 | 101 | high | 6 | Whether the limit is held isn't traced. |
+| 18kPV | 1 % | — | — | 10-255 | 101 | low | 6 | No screen shows it. |
+| 6000XP | 1 % | — | — | 10-101 | 101 | high | 6 | Setting 36 on the screen. Whether the limit is held isn't traced. |
+| XR 60 | 1 % | — | — | 10-255 | 101 | low name, medium unit | 6 | Charging starts again 5 points below it. |
+
+## HR 228: System charge limit, voltage
+
+`SystemChargeVoltLimit`. Charging stops at this battery voltage, whatever the source, when it goes by voltage.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 V | 400-595 | — | 400-595 | 595 | high | 6 | Whether the limit is held isn't traced. |
+| 18kPV | 0.1 V | — | — | 400-595 | 595 | low | 6 | No screen shows it. |
+| 6000XP | 0.1 V | — | — | 400-595 | 595 | high | 6 | Setting 36 on the screen. Whether the limit is held isn't traced. |
+| XR 60 | 0.1 V | — | — | 750-1180 | 1180 | low name, medium unit | 6 | Used with HR 179 bit 9 set. Charging starts again 2.0 V below it. |
+
+## HR 229: Unknown setting 229
+
+`HoldWord229`. A holding register of unknown meaning. The name is ours.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | — | 360 | low | 6 | A stored setting. |
+| 6000XP | — | — | — | 1-65535 | 360 | low | 6 |  |
+
+## HR 232: Grid peak shaving, power 2
+
+`PeakShavingPower2`. The most power to take from the grid while peak shaving, set 2.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 0.1 kW | — | 0-255 | 0-255 | — | high | 5 | Needs HR 179 bit 7. How the limit is held isn't traced. |
+| XR 60 | 0.1 kW | — | — | 0-255 | 0 | medium | 5 | Needs HR 179 bit 7. |
+
+## HR 234: Unknown setting 234
+
+`HoldWord234`. A holding register of unknown meaning. The name is ours.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | — | 0 | low | 6 | A runtime word. |
+| 18kPV | — | — | — | read-only | — | low | — | Refuses every write. |
+| 6000XP | — | — | — | 0-65535 | 0 | low | 6 |  |
+| XR 60 | — | — | — | — | 0 | low | 5 |  |
+
+## HR 237: Generator cool-down time
+
+`GenCoolTime`. How long to leave the generator's input alone after a run has ended. A fixed unloaded run of 2 minutes comes before it.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 min | 0-999 | — | 0-255 | 0 | high | 6 | The screen goes to 99.9 min, but only one byte is stored. What each timer holds off isn't traced. |
+| 18kPV | 0.1 min | — | 1-255 | 1-255 | 4 | high | 6 | Values under 4 act as 4 (0.4 min). Needs release FAAB-1818 or later. No screen shows it. |
+| 6000XP | 0.1 min | — | — | 0-255 | 0 | high (user override) | 6 | No screen shows it. What each timer holds off isn't traced. |
+| XR 60 | 0.1 min | — | — | 1-255 | 4 | medium | 6 | Values under 4 act as 4 (0.4 min). |
+
+## HR 246 b0: Fan 3 custom limit, enable
+
+`Fan3Slope`. Holds fan 3 to its speed limit. While it is off, the limit is 100 %.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | 0-1 | 1 | n/a (unused) | 6 | The fan task never reads it, and no screen shows it. |
+
+## HR 246 b1-7: Fan 3 speed limit
+
+`Fan3MaxSpeed`. The highest speed of fan 3, while its custom limit is on.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 % | — | — | 10-100 | 70 | n/a (unused) | 6 | As its enable bit: no effect. HR 246 is refused unless both of its bytes hold a speed of 10-100 %. |
+
+## HR 246 b8: Fan 4 custom limit, enable
+
+`Fan4Slope`. Holds fan 4 to its speed limit. While it is off, the limit is 100 %.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | 0-1 | — | 0-1 | 1 | high | 6 |  |
+
+## HR 246 b9-15: Fan 4 speed limit
+
+`Fan4MaxSpeed`. The highest speed of fan 4, while its custom limit is on.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 % | 10-100 | 10-100 | 10-100 | 70 | high | 6 | HR 246 is refused unless both of its bytes hold a speed of 10-100 %. |
+
+## HR 247 b0: Fan 5 custom limit, enable
+
+`Fan5Slope`. Holds fan 5 to its speed limit. While it is off, the limit is 100 %.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | 0-1 | — | 0-1 | 1 | high | 6 |  |
+| 18kPV | — | — | — | — | — | n/a (not served) | — |  |
+| 6000XP | — | — | — | — | — | n/a (not served) | — |  |
+| XR 60 | — | — | — | — | — | n/a (not served) | — |  |
+
+## HR 247 b1-7: Fan 5 speed limit
+
+`Fan5MaxSpeed`. The highest speed of fan 5, while its custom limit is on.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 % | 10-100 | 10-100 | 10-100 | 70 | high | 6 | Only the low byte of HR 247 is checked and stored. |
+| 18kPV | — | — | — | — | — | n/a (not served) | — |  |
+| 6000XP | — | — | — | — | — | n/a (not served) | — |  |
+| XR 60 | — | — | — | — | — | n/a (not served) | — |  |
+
+## HR 253: Discharge recovery margin, SOC
+
+`RecoveryThresholdSOC`. How far the SOC must rise above the discharge cut-off before discharging starts again. It isn't the Modbus PDF's BatLowBackSOC (HR 165).
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 % | 2-100 | — | 2-100 | 10 | high name, medium default | 6 | The manual gives a margin of 5 %. |
+| 6000XP | 1 % | — | — | 2-100 | 10 | high | 6 | The manual gives the same 10 % as a fixed margin, not as a setting. |
+| XR 60 | 1 % | — | — | 5-80 | 5 | low | 6 | Changing it changed nothing. |
+
+## HR 254: Discharge recovery margin, voltage
+
+`RecoveryThresholdVolt`. How far the battery voltage must rise above the discharge cut-off before discharging starts again. It isn't the Modbus PDF's BatLowBackVoltage (HR 163).
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 V | 10-250 | — | 10-250 | 30 | high name, medium default | 6 | The manual gives a margin of 2 V. |
+| 6000XP | 0.1 V | — | — | 10-250 | 30 | high | 6 | The manual gives the same 3 V as a fixed margin, not as a setting. |
+| XR 60 | — | — | — | 20-100 | 20 | low | 6 | Its limits look like a percentage, not a voltage. Changing it changed nothing. |
+
+## HR 255: Unknown setting 255
+
+`HoldWord255`. A holding register of unknown meaning. The name is ours.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | — | 0 | low | — | A runtime byte. |
+| 6000XP | — | — | — | read-only | 0 | low | — | A runtime byte. Refuses every write. |
+
 ## Linked limits
 
 The window a Modbus write accepts, with the other registers at their current values. A window starts at the
@@ -3079,9 +3590,9 @@ refused until its neighbour moves: [`write-order.md`](../write-order.md#how-a-wr
 | smart-load-volt | HR 213 | HR 214 + 20 … 590 | HR 214 + 20 … 590 | HR 214 + 20 … 590 | HR 214 + 50 … 1180 |
 | smart-load-soc | HR 216 | 0 … HR 215 - 5 | 0 … HR 215 - 5 | 0 … HR 215 - 5 | 0 … HR 215 - 5 |
 | smart-load-soc | HR 215 | HR 216 + 5 … 100 | HR 216 + 5 … 100 | HR 216 + 5 … 100 | HR 216 + 5 … 100 |
-| ac-couple-soc | HR 220 | 0 … HR 221, 100 | — | 0 … HR 221, 100 | — |
+| ac-couple-soc | HR 220 | 0 … HR 221, 101 | — | 0 … HR 221, 101 | — |
 | ac-couple-soc | HR 221 | HR 220 … 101 | — | HR 220 … 101 | — |
-| ac-couple-volt | HR 222 | 400 … HR 223, 580 | — | 400 … HR 223, 580 | 750 … HR 223 - 50 |
+| ac-couple-volt | HR 222 | 400 … HR 223, 590 | — | 400 … HR 223, 590 | 750 … HR 223 - 50 |
 | ac-couple-volt | HR 223 | HR 222 … 590 | — | HR 222 … 590 | HR 222 + 50 … 1180 |
 | float | HR 144 | — | 500 … HR 99 | — | 800 … HR 99 |
 | float | HR 99 | — | 500, HR 144 … 590 | — | HR 144 … 1180 |

@@ -2731,6 +2731,292 @@ MaxGenChgBatCurr:
   topic: generator
   source: HMI trace
 
+# --- settings beyond the Modbus PDF: grid type, peak shaving, smart load and AC couple, charge limits (HR 199-255)
+PVChgFirstStopVolt:
+  name: PV charge priority, stop voltage
+  description: Charging the battery from PV before supplying the loads stops at this battery voltage. The SOC form is HR 75.
+  topic: charge
+  source: HMI trace
+ForcedDischgStopVolt:
+  name: Forced discharge stop voltage
+  description: Forced discharge stops when the battery falls to this voltage.
+  topic: discharge
+  source: HMI trace
+GridRegulation:
+  name: Grid regulation
+  description: The grid safety standard. A write reloads the grid-protection settings.
+  values:
+    0: "UL 1741 & IEEE 1547"
+    1: HECO (Hawaii)
+    2: California Rule 21
+    3: South Africa
+    4: General
+    5: LUMA (Puerto Rico)
+    6: KIUC (Kauai)
+    7: VDE 0126
+    8: AS 4777 (Australia)
+    9: New Zealand
+    10: CGC (China)
+    11: G99 (UK)
+    12: G98 (UK)
+    13: VDE-AR-N 4105 (Germany)
+    14: CEI 0-21 (Italy)
+    15: EN 50438
+    16: EN 50438 (Finland)
+    17: Japan
+    18: PEA (Thailand)
+    19: MEA (Thailand)
+    20: EN 50438 (Ireland)
+    21: Czech Republic
+    22: Barbados
+    23: CEI 0-21 Areti (Italy)
+    24: EN 50549
+    25: Denmark
+    26: Regulation 1
+    27: Regulation 2
+    28: Regulation 3
+    29: Regulation 4
+    30: Regulation 5
+    31: Regulation 6
+  topic: grid-protection
+  source: HMI trace
+BatCapacityMirror:
+  name: Lead-acid battery capacity (HR 204)
+  description: The capacity of a lead-acid battery bank. On some models it is the same store as HR 147.
+  topic: battery-setup
+  source: HMI trace
+GridType:
+  name: Grid type
+  description: The nominal voltage and layout of the grid.
+  values:
+    0: 240/120 V
+    1: 208/120 V
+    2: 240 V
+    3: 230 V
+    4: 200/100 V
+  topic: grid
+  source: HMI trace
+PeakShavingPower1:
+  name: Grid peak shaving, power 1
+  description: The most power to take from the grid while peak shaving, set 1.
+  topic: grid
+  source: HMI trace
+PeakShavingStartSOC1:
+  name: Grid peak shaving, start SOC 1
+  description: Peak shaving starts at or below this SOC, when it goes by SOC, set 1.
+  topic: grid
+  source: HMI trace
+PeakShavingStartSOC2:
+  name: Grid peak shaving, start SOC 2
+  description: Peak shaving starts at or below this SOC, when it goes by SOC, set 2. Some sources call it the SOC at which
+    peak shaving stops.
+  topic: grid
+  source: HMI trace
+PeakShavingStartVolt1:
+  name: Grid peak shaving, start voltage 1
+  description: Peak shaving starts at or below this battery voltage, when it goes by voltage, set 1.
+  topic: grid
+  source: HMI trace
+PeakShavingStartVolt2:
+  name: Grid peak shaving, start voltage 2
+  description: Peak shaving starts at or below this battery voltage, when it goes by voltage, set 2. Some sources call it
+    the voltage at which peak shaving stops.
+  topic: grid
+  source: HMI trace
+PeakShavingT1StartHour:
+  name: Peak shaving window 1 start, hour
+  description: The hour that peak-shaving window 1 starts.
+  topic: grid
+  source: HMI trace
+PeakShavingT1StartMinute:
+  name: Peak shaving window 1 start, minute
+  description: The minute that peak-shaving window 1 starts.
+  topic: grid
+  source: HMI trace
+PeakShavingT1EndHour:
+  name: Peak shaving window 1 end, hour
+  description: The hour that peak-shaving window 1 ends.
+  topic: grid
+  source: HMI trace
+PeakShavingT1EndMinute:
+  name: Peak shaving window 1 end, minute
+  description: The minute that peak-shaving window 1 ends.
+  topic: grid
+  source: HMI trace
+PeakShavingT2StartHour:
+  name: Peak shaving window 2 start, hour
+  description: The hour that peak-shaving window 2 starts.
+  topic: grid
+  source: HMI trace
+PeakShavingT2StartMinute:
+  name: Peak shaving window 2 start, minute
+  description: The minute that peak-shaving window 2 starts.
+  topic: grid
+  source: HMI trace
+PeakShavingT2EndHour:
+  name: Peak shaving window 2 end, hour
+  description: The hour that peak-shaving window 2 ends.
+  topic: grid
+  source: HMI trace
+PeakShavingT2EndMinute:
+  name: Peak shaving window 2 end, minute
+  description: The minute that peak-shaving window 2 ends.
+  topic: grid
+  source: HMI trace
+SmartLoadStartVolt:
+  name: Smart load start voltage
+  description: The smart load goes on at or above this battery voltage, when it goes by voltage.
+  topic: smart-load
+  source: HMI trace
+SmartLoadEndVolt:
+  name: Smart load end voltage
+  description: The smart load goes off below this battery voltage, when it goes by voltage.
+  topic: smart-load
+  source: HMI trace
+SmartLoadStartSOC:
+  name: Smart load start SOC
+  description: The smart load goes on at or above this SOC, when it goes by SOC.
+  topic: smart-load
+  source: HMI trace
+SmartLoadEndSOC:
+  name: Smart load end SOC
+  description: The smart load goes off below this SOC, when it goes by SOC.
+  topic: smart-load
+  source: HMI trace
+SmartLoadStartPVPower:
+  name: Smart load start PV power
+  description: The smart load also needs this much PV power.
+  topic: smart-load
+  source: HMI trace
+ACCoupleStartSOC:
+  name: AC couple start SOC
+  description: AC coupling goes on at or below this SOC, when it goes by SOC.
+  topic: ac-couple
+  source: HMI trace
+ACCoupleEndSOC:
+  name: AC couple end SOC
+  description: AC coupling goes off at or above this SOC, when it goes by SOC.
+  topic: ac-couple
+  source: HMI trace
+ACCoupleStartVolt:
+  name: AC couple start voltage
+  description: AC coupling goes on at or below this battery voltage, when it goes by voltage.
+  topic: ac-couple
+  source: HMI trace
+ACCoupleEndVolt:
+  name: AC couple end voltage
+  description: AC coupling goes off at or above this battery voltage, when it goes by voltage.
+  topic: ac-couple
+  source: HMI trace
+HoldWord224:
+  name: Unknown setting 224
+  description: A holding register of unknown meaning. The name is ours.
+  topic: debug
+  source: firmware trace
+HoldWord225:
+  name: Unknown setting 225
+  description: A holding register of unknown meaning. The name is ours.
+  topic: debug
+  source: firmware trace
+GridCTConnection:
+  name: Grid CT connected
+  description: Says that a current transformer measures the grid connection.
+  topic: grid
+  source: HMI trace
+RunWithoutGrid:
+  name: Run without grid
+  description: For a system with no AC input.
+  topic: grid
+  source: HMI trace
+NPEConnectInner:
+  name: Neutral-ground bond
+  description: Turns the internal bond between neutral and ground on or off. It is a fixed bond, by the manuals.
+  topic: inverter
+  source: HMI trace
+GenQuickChargeStart:
+  name: Generator quick charge, start
+  description: A command or state flag. What it starts isn't traced.
+  topic: generator
+  source: firmware trace
+SystemChargeSOCLimit:
+  name: System charge limit, SOC
+  description: Charging stops at this SOC, whatever the source, when it goes by SOC. 101 means no limit.
+  topic: charge
+  source: HMI trace
+SystemChargeVoltLimit:
+  name: System charge limit, voltage
+  description: Charging stops at this battery voltage, whatever the source, when it goes by voltage.
+  topic: charge
+  source: HMI trace
+HoldWord229:
+  name: Unknown setting 229
+  description: A holding register of unknown meaning. The name is ours.
+  topic: debug
+  source: firmware trace
+PeakShavingPower2:
+  name: Grid peak shaving, power 2
+  description: The most power to take from the grid while peak shaving, set 2.
+  topic: grid
+  source: HMI trace
+HoldWord234:
+  name: Unknown setting 234
+  description: A holding register of unknown meaning. The name is ours.
+  topic: debug
+  source: firmware trace
+GenCoolTime:
+  name: Generator cool-down time
+  description: How long to leave the generator's input alone after a run has ended. A fixed unloaded run of 2 minutes comes
+    before it.
+  topic: generator
+  source: HMI trace
+Fan3Slope:
+  name: Fan 3 custom limit, enable
+  description: Holds fan 3 to its speed limit. While it is off, the limit is 100 %.
+  topic: inverter
+  source: firmware trace
+Fan3MaxSpeed:
+  name: Fan 3 speed limit
+  description: The highest speed of fan 3, while its custom limit is on.
+  topic: inverter
+  source: firmware trace
+Fan4Slope:
+  name: Fan 4 custom limit, enable
+  description: Holds fan 4 to its speed limit. While it is off, the limit is 100 %.
+  topic: inverter
+  source: HMI trace
+Fan4MaxSpeed:
+  name: Fan 4 speed limit
+  description: The highest speed of fan 4, while its custom limit is on.
+  topic: inverter
+  source: HMI trace
+Fan5Slope:
+  name: Fan 5 custom limit, enable
+  description: Holds fan 5 to its speed limit. While it is off, the limit is 100 %.
+  topic: inverter
+  source: HMI trace
+Fan5MaxSpeed:
+  name: Fan 5 speed limit
+  description: The highest speed of fan 5, while its custom limit is on.
+  topic: inverter
+  source: HMI trace
+RecoveryThresholdSOC:
+  name: Discharge recovery margin, SOC
+  description: How far the SOC must rise above the discharge cut-off before discharging starts again. It isn't the Modbus
+    PDF's BatLowBackSOC (HR 165).
+  topic: discharge
+  source: HMI trace
+RecoveryThresholdVolt:
+  name: Discharge recovery margin, voltage
+  description: How far the battery voltage must rise above the discharge cut-off before discharging starts again. It isn't
+    the Modbus PDF's BatLowBackVoltage (HR 163).
+  topic: discharge
+  source: HMI trace
+HoldWord255:
+  name: Unknown setting 255
+  description: A holding register of unknown meaning. The name is ours.
+  topic: debug
+  source: firmware trace
+
 # --- settings
 MaxBackFlow:
   name: Export (feed-in) power limit

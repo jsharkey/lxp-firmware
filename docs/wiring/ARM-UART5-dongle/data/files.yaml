@@ -84,5 +84,7 @@ moved:
   HR176_180-power-caps-fans-FunctionEn2.md: HR 176-180
   HR181_193-VoltWatt-QV-QP-unserved.md: HR 181-193
   HR194_198-generator-charge.md: HR 194-198
+  HR199_223-beyond-spec.md: HR 199-223
+  HR224_255-beyond-spec.md: HR 224-255
 pending: []
-gridboss: [IR 121-126, IR 140-152, IR 193-194, HR 0-16, HR 21-97, HR 99-102, HR 103, HR 104-110, HR 112-116, HR 118-119, HR 121, HR 124-143, HR 120, HR 144, HR 158-161, HR 166-198]
+gridboss: [IR 121-126, IR 140-152, IR 193-194, HR 0-16, HR 21-97, HR 99-102, HR 103, HR 104-110, HR 112-116, HR 118-119, HR 121, HR 124-143, HR 120, HR 144, HR 158-161, HR 166-223]

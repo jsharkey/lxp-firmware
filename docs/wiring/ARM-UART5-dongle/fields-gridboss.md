@@ -419,30 +419,34 @@ Not covered yet:
 | HR 196 | GenChgStartSOC | Generator charge start SOC | % | 1 | 0 | no | high | Modbus 0-95 | HMI trace | [HR194_198-generator-charge](HR194_198-generator-charge.md) |
 | HR 197 | GenChgEndSOC | Generator charge end SOC | % | 1 | 0 | no | high | Modbus 5-100 | HMI trace | [HR194_198-generator-charge](HR194_198-generator-charge.md) |
 | HR 198 | MaxGenChgBatCurr | Generator charge current | A | 1 | 0 | no | high | manual 0-250; Modbus 0-4000 | HMI trace | [HR194_198-generator-charge](HR194_198-generator-charge.md) |
-| HR 199-200 | — | not served | — | — | — | no | n/a (not served) | — | firmware trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
-| HR 201 | PVChgFirstStopVolt | PV-charge-first stop voltage | — | — | — | no | n/a (inherited) | 480-590 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
-| HR 202 | ForcedDischgStopVolt | Forced-discharge stop voltage (18kPV) | — | — | — | no | n/a (inherited) | 400-560 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
-| HR 203 | GridRegulation | Grid regulation / safety standard (18kPV) | enum | — | — | no | low | 0-2, 5, 6 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
-| HR 204 | BatCapacityMirror | battery capacity (mirror of HR 147) | — | — | — | no | n/a (inherited) | 50-850 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
-| HR 205 | GridType | Grid type (18kPV) | enum | — | — | no | low | 0-1 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
-| HR 206 | PeakShavingPower1 | Grid peak-shaving power 1 (18kPV) | — | — | — | no | n/a (inherited) | 0 only (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
-| HR 207 | PeakShavingStartSOC1 | Peak-shaving start SOC 1 (18kPV) | — | — | — | no | n/a (inherited) | 11-100 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
-| HR 208 | PeakShavingStartVolt1 | Peak-shaving start voltage 1 (18kPV) | — | — | — | no | n/a (inherited) | 400-590 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
-| HR 209 | PeakShavingT1Start | Peak-shaving window 1 start (lo hour, hi minute) (18kPV) | — | — | — | no | n/a (inherited) | hour 0-23, minute 0-59 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
-| HR 210 | PeakShavingT1End | Peak-shaving window 1 end (lo hour, hi minute) (18kPV) | — | — | — | no | n/a (inherited) | hour 0-23, minute 0-59 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
-| HR 211 | PeakShavingT2Start | Peak-shaving window 2 start (lo hour, hi minute) (18kPV) | — | — | — | no | n/a (inherited) | hour 0-23, minute 0-59 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
-| HR 212 | PeakShavingT2End | Peak-shaving window 2 end (lo hour, hi minute) (18kPV) | — | — | — | no | n/a (inherited) | hour 0-23, minute 0-59 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
-| HR 213 | SmartLoadStartVolt | Smart load start voltage | — | — | — | no | n/a (inherited) | 400-590 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
-| HR 214 | SmartLoadEndVolt | Smart load end voltage | — | — | — | no | n/a (inherited) | 0 only (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
-| HR 215 | SmartLoadStartSOC | Smart load start SOC | — | — | — | no | n/a (inherited) | 5-100 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
-| HR 216 | SmartLoadEndSOC | Smart load end SOC | — | — | — | no | n/a (inherited) | 0 only (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
-| HR 217 | SmartLoadStartPVPower | Smart load start PV power | — | — | — | no | n/a (inherited) | 0-255 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
-| HR 218 | PeakShavingStartSOC2 | Peak-shaving start SOC 2 (18kPV) | — | — | — | no | n/a (inherited) | 11-100 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
-| HR 219 | PeakShavingStartVolt2 | Peak-shaving start voltage 2 (18kPV) | — | — | — | no | n/a (inherited) | 400-590 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
-| HR 220 | ACCoupleStartSOC | AC couple start SOC | — | — | — | no | n/a (inherited) | 0 only (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
-| HR 221 | ACCoupleEndSOC | AC couple end SOC | — | — | — | no | n/a (inherited) | 0-100 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
-| HR 222 | ACCoupleStartVolt | AC couple start voltage | — | — | — | no | n/a (inherited) | 0 only (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
-| HR 223 | ACCoupleEndVolt | AC couple end voltage | — | — | — | no | n/a (inherited) | 0-590 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 199-200 | — | unnamed | — | — | — | no | n/a (not served) | — | firmware trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 201 | PVChgFirstStopVolt | PV charge priority, stop voltage | — | — | — | no | n/a (inherited) | Modbus 480-590 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 202 | ForcedDischgStopVolt | Forced discharge stop voltage | — | — | — | no | n/a (inherited) | Modbus 400-560 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 203 | GridRegulation | Grid regulation | enum | — | — | no | low | Modbus 0-2, 5-6 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 204 | BatCapacityMirror | Lead-acid battery capacity (HR 204) | — | — | — | no | n/a (inherited) | Modbus 50-850 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 205 | GridType | Grid type | enum | — | — | no | low | Modbus 0-1 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 206 | PeakShavingPower1 | Grid peak shaving, power 1 | — | — | — | no | n/a (inherited) | (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 207 | PeakShavingStartSOC1 | Grid peak shaving, start SOC 1 | — | — | — | no | n/a (inherited) | Modbus 11-100 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 208 | PeakShavingStartVolt1 | Grid peak shaving, start voltage 1 | — | — | — | no | n/a (inherited) | Modbus 400-590 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 209 b0-7 | PeakShavingT1StartHour | Peak shaving window 1 start, hour | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 209 b8-15 | PeakShavingT1StartMinute | Peak shaving window 1 start, minute | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 210 b0-7 | PeakShavingT1EndHour | Peak shaving window 1 end, hour | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 210 b8-15 | PeakShavingT1EndMinute | Peak shaving window 1 end, minute | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 211 b0-7 | PeakShavingT2StartHour | Peak shaving window 2 start, hour | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 211 b8-15 | PeakShavingT2StartMinute | Peak shaving window 2 start, minute | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 212 b0-7 | PeakShavingT2EndHour | Peak shaving window 2 end, hour | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 212 b8-15 | PeakShavingT2EndMinute | Peak shaving window 2 end, minute | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 213 | SmartLoadStartVolt | Smart load start voltage | — | — | — | no | n/a (inherited) | Modbus 400-590 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 214 | SmartLoadEndVolt | Smart load end voltage | — | — | — | no | n/a (inherited) | (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 215 | SmartLoadStartSOC | Smart load start SOC | — | — | — | no | n/a (inherited) | Modbus 5-100 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 216 | SmartLoadEndSOC | Smart load end SOC | — | — | — | no | n/a (inherited) | (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 217 | SmartLoadStartPVPower | Smart load start PV power | — | — | — | no | n/a (inherited) | Modbus 0-255 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 218 | PeakShavingStartSOC2 | Grid peak shaving, start SOC 2 | — | — | — | no | n/a (inherited) | Modbus 11-100 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 219 | PeakShavingStartVolt2 | Grid peak shaving, start voltage 2 | — | — | — | no | n/a (inherited) | Modbus 400-590 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 220 | ACCoupleStartSOC | AC couple start SOC | — | — | — | no | n/a (inherited) | (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 221 | ACCoupleEndSOC | AC couple end SOC | — | — | — | no | n/a (inherited) | Modbus 0-100 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 222 | ACCoupleStartVolt | AC couple start voltage | — | — | — | no | n/a (inherited) | (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
+| HR 223 | ACCoupleEndVolt | AC couple end voltage | — | — | — | no | n/a (inherited) | Modbus 0-590 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
 | HR 224 bit 0 | GenSOCVoltEnable | Generator start by SOC or voltage | bool | 1 | 0 | no | high | 0-1 (0) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
 | HR 225 | GenRemoteStart | Generator remote start | bool | 1 | 0 | no | high | 0-1 (0); write also takes any word, low byte kept | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
 | HR 226 | GenWarmUpTime | Generator warm-up time | s | 1 | 0 | no | high | 30-600 (120) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |

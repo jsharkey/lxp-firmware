@@ -3342,6 +3342,335 @@
    "topic": "generator",
    "source": "HMI trace"
   },
+  "PVChgFirstStopVolt": {
+   "name": "PV charge priority, stop voltage",
+   "description": "Charging the battery from PV before supplying the loads stops at this battery voltage. The SOC form is HR 75.",
+   "topic": "charge",
+   "source": "HMI trace"
+  },
+  "ForcedDischgStopVolt": {
+   "name": "Forced discharge stop voltage",
+   "description": "Forced discharge stops when the battery falls to this voltage.",
+   "topic": "discharge",
+   "source": "HMI trace"
+  },
+  "GridRegulation": {
+   "name": "Grid regulation",
+   "description": "The grid safety standard. A write reloads the grid-protection settings.",
+   "values": {
+    "0": "UL 1741 & IEEE 1547",
+    "1": "HECO (Hawaii)",
+    "2": "California Rule 21",
+    "3": "South Africa",
+    "4": "General",
+    "5": "LUMA (Puerto Rico)",
+    "6": "KIUC (Kauai)",
+    "7": "VDE 0126",
+    "8": "AS 4777 (Australia)",
+    "9": "New Zealand",
+    "10": "CGC (China)",
+    "11": "G99 (UK)",
+    "12": "G98 (UK)",
+    "13": "VDE-AR-N 4105 (Germany)",
+    "14": "CEI 0-21 (Italy)",
+    "15": "EN 50438",
+    "16": "EN 50438 (Finland)",
+    "17": "Japan",
+    "18": "PEA (Thailand)",
+    "19": "MEA (Thailand)",
+    "20": "EN 50438 (Ireland)",
+    "21": "Czech Republic",
+    "22": "Barbados",
+    "23": "CEI 0-21 Areti (Italy)",
+    "24": "EN 50549",
+    "25": "Denmark",
+    "26": "Regulation 1",
+    "27": "Regulation 2",
+    "28": "Regulation 3",
+    "29": "Regulation 4",
+    "30": "Regulation 5",
+    "31": "Regulation 6"
+   },
+   "topic": "grid-protection",
+   "source": "HMI trace"
+  },
+  "BatCapacityMirror": {
+   "name": "Lead-acid battery capacity (HR 204)",
+   "description": "The capacity of a lead-acid battery bank. On some models it is the same store as HR 147.",
+   "topic": "battery-setup",
+   "source": "HMI trace"
+  },
+  "GridType": {
+   "name": "Grid type",
+   "description": "The nominal voltage and layout of the grid.",
+   "values": {
+    "0": "240/120 V",
+    "1": "208/120 V",
+    "2": "240 V",
+    "3": "230 V",
+    "4": "200/100 V"
+   },
+   "topic": "grid",
+   "source": "HMI trace"
+  },
+  "PeakShavingPower1": {
+   "name": "Grid peak shaving, power 1",
+   "description": "The most power to take from the grid while peak shaving, set 1.",
+   "topic": "grid",
+   "source": "HMI trace"
+  },
+  "PeakShavingStartSOC1": {
+   "name": "Grid peak shaving, start SOC 1",
+   "description": "Peak shaving starts at or below this SOC, when it goes by SOC, set 1.",
+   "topic": "grid",
+   "source": "HMI trace"
+  },
+  "PeakShavingStartSOC2": {
+   "name": "Grid peak shaving, start SOC 2",
+   "description": "Peak shaving starts at or below this SOC, when it goes by SOC, set 2. Some sources call it the SOC at which peak shaving stops.",
+   "topic": "grid",
+   "source": "HMI trace"
+  },
+  "PeakShavingStartVolt1": {
+   "name": "Grid peak shaving, start voltage 1",
+   "description": "Peak shaving starts at or below this battery voltage, when it goes by voltage, set 1.",
+   "topic": "grid",
+   "source": "HMI trace"
+  },
+  "PeakShavingStartVolt2": {
+   "name": "Grid peak shaving, start voltage 2",
+   "description": "Peak shaving starts at or below this battery voltage, when it goes by voltage, set 2. Some sources call it the voltage at which peak shaving stops.",
+   "topic": "grid",
+   "source": "HMI trace"
+  },
+  "PeakShavingT1StartHour": {
+   "name": "Peak shaving window 1 start, hour",
+   "description": "The hour that peak-shaving window 1 starts.",
+   "topic": "grid",
+   "source": "HMI trace"
+  },
+  "PeakShavingT1StartMinute": {
+   "name": "Peak shaving window 1 start, minute",
+   "description": "The minute that peak-shaving window 1 starts.",
+   "topic": "grid",
+   "source": "HMI trace"
+  },
+  "PeakShavingT1EndHour": {
+   "name": "Peak shaving window 1 end, hour",
+   "description": "The hour that peak-shaving window 1 ends.",
+   "topic": "grid",
+   "source": "HMI trace"
+  },
+  "PeakShavingT1EndMinute": {
+   "name": "Peak shaving window 1 end, minute",
+   "description": "The minute that peak-shaving window 1 ends.",
+   "topic": "grid",
+   "source": "HMI trace"
+  },
+  "PeakShavingT2StartHour": {
+   "name": "Peak shaving window 2 start, hour",
+   "description": "The hour that peak-shaving window 2 starts.",
+   "topic": "grid",
+   "source": "HMI trace"
+  },
+  "PeakShavingT2StartMinute": {
+   "name": "Peak shaving window 2 start, minute",
+   "description": "The minute that peak-shaving window 2 starts.",
+   "topic": "grid",
+   "source": "HMI trace"
+  },
+  "PeakShavingT2EndHour": {
+   "name": "Peak shaving window 2 end, hour",
+   "description": "The hour that peak-shaving window 2 ends.",
+   "topic": "grid",
+   "source": "HMI trace"
+  },
+  "PeakShavingT2EndMinute": {
+   "name": "Peak shaving window 2 end, minute",
+   "description": "The minute that peak-shaving window 2 ends.",
+   "topic": "grid",
+   "source": "HMI trace"
+  },
+  "SmartLoadStartVolt": {
+   "name": "Smart load start voltage",
+   "description": "The smart load goes on at or above this battery voltage, when it goes by voltage.",
+   "topic": "smart-load",
+   "source": "HMI trace"
+  },
+  "SmartLoadEndVolt": {
+   "name": "Smart load end voltage",
+   "description": "The smart load goes off below this battery voltage, when it goes by voltage.",
+   "topic": "smart-load",
+   "source": "HMI trace"
+  },
+  "SmartLoadStartSOC": {
+   "name": "Smart load start SOC",
+   "description": "The smart load goes on at or above this SOC, when it goes by SOC.",
+   "topic": "smart-load",
+   "source": "HMI trace"
+  },
+  "SmartLoadEndSOC": {
+   "name": "Smart load end SOC",
+   "description": "The smart load goes off below this SOC, when it goes by SOC.",
+   "topic": "smart-load",
+   "source": "HMI trace"
+  },
+  "SmartLoadStartPVPower": {
+   "name": "Smart load start PV power",
+   "description": "The smart load also needs this much PV power.",
+   "topic": "smart-load",
+   "source": "HMI trace"
+  },
+  "ACCoupleStartSOC": {
+   "name": "AC couple start SOC",
+   "description": "AC coupling goes on at or below this SOC, when it goes by SOC.",
+   "topic": "ac-couple",
+   "source": "HMI trace"
+  },
+  "ACCoupleEndSOC": {
+   "name": "AC couple end SOC",
+   "description": "AC coupling goes off at or above this SOC, when it goes by SOC.",
+   "topic": "ac-couple",
+   "source": "HMI trace"
+  },
+  "ACCoupleStartVolt": {
+   "name": "AC couple start voltage",
+   "description": "AC coupling goes on at or below this battery voltage, when it goes by voltage.",
+   "topic": "ac-couple",
+   "source": "HMI trace"
+  },
+  "ACCoupleEndVolt": {
+   "name": "AC couple end voltage",
+   "description": "AC coupling goes off at or above this battery voltage, when it goes by voltage.",
+   "topic": "ac-couple",
+   "source": "HMI trace"
+  },
+  "HoldWord224": {
+   "name": "Unknown setting 224",
+   "description": "A holding register of unknown meaning. The name is ours.",
+   "topic": "debug",
+   "source": "firmware trace"
+  },
+  "HoldWord225": {
+   "name": "Unknown setting 225",
+   "description": "A holding register of unknown meaning. The name is ours.",
+   "topic": "debug",
+   "source": "firmware trace"
+  },
+  "GridCTConnection": {
+   "name": "Grid CT connected",
+   "description": "Says that a current transformer measures the grid connection.",
+   "topic": "grid",
+   "source": "HMI trace"
+  },
+  "RunWithoutGrid": {
+   "name": "Run without grid",
+   "description": "For a system with no AC input.",
+   "topic": "grid",
+   "source": "HMI trace"
+  },
+  "NPEConnectInner": {
+   "name": "Neutral-ground bond",
+   "description": "Turns the internal bond between neutral and ground on or off. It is a fixed bond, by the manuals.",
+   "topic": "inverter",
+   "source": "HMI trace"
+  },
+  "GenQuickChargeStart": {
+   "name": "Generator quick charge, start",
+   "description": "A command or state flag. What it starts isn't traced.",
+   "topic": "generator",
+   "source": "firmware trace"
+  },
+  "SystemChargeSOCLimit": {
+   "name": "System charge limit, SOC",
+   "description": "Charging stops at this SOC, whatever the source, when it goes by SOC. 101 means no limit.",
+   "topic": "charge",
+   "source": "HMI trace"
+  },
+  "SystemChargeVoltLimit": {
+   "name": "System charge limit, voltage",
+   "description": "Charging stops at this battery voltage, whatever the source, when it goes by voltage.",
+   "topic": "charge",
+   "source": "HMI trace"
+  },
+  "HoldWord229": {
+   "name": "Unknown setting 229",
+   "description": "A holding register of unknown meaning. The name is ours.",
+   "topic": "debug",
+   "source": "firmware trace"
+  },
+  "PeakShavingPower2": {
+   "name": "Grid peak shaving, power 2",
+   "description": "The most power to take from the grid while peak shaving, set 2.",
+   "topic": "grid",
+   "source": "HMI trace"
+  },
+  "HoldWord234": {
+   "name": "Unknown setting 234",
+   "description": "A holding register of unknown meaning. The name is ours.",
+   "topic": "debug",
+   "source": "firmware trace"
+  },
+  "GenCoolTime": {
+   "name": "Generator cool-down time",
+   "description": "How long to leave the generator's input alone after a run has ended. A fixed unloaded run of 2 minutes comes before it.",
+   "topic": "generator",
+   "source": "HMI trace"
+  },
+  "Fan3Slope": {
+   "name": "Fan 3 custom limit, enable",
+   "description": "Holds fan 3 to its speed limit. While it is off, the limit is 100 %.",
+   "topic": "inverter",
+   "source": "firmware trace"
+  },
+  "Fan3MaxSpeed": {
+   "name": "Fan 3 speed limit",
+   "description": "The highest speed of fan 3, while its custom limit is on.",
+   "topic": "inverter",
+   "source": "firmware trace"
+  },
+  "Fan4Slope": {
+   "name": "Fan 4 custom limit, enable",
+   "description": "Holds fan 4 to its speed limit. While it is off, the limit is 100 %.",
+   "topic": "inverter",
+   "source": "HMI trace"
+  },
+  "Fan4MaxSpeed": {
+   "name": "Fan 4 speed limit",
+   "description": "The highest speed of fan 4, while its custom limit is on.",
+   "topic": "inverter",
+   "source": "HMI trace"
+  },
+  "Fan5Slope": {
+   "name": "Fan 5 custom limit, enable",
+   "description": "Holds fan 5 to its speed limit. While it is off, the limit is 100 %.",
+   "topic": "inverter",
+   "source": "HMI trace"
+  },
+  "Fan5MaxSpeed": {
+   "name": "Fan 5 speed limit",
+   "description": "The highest speed of fan 5, while its custom limit is on.",
+   "topic": "inverter",
+   "source": "HMI trace"
+  },
+  "RecoveryThresholdSOC": {
+   "name": "Discharge recovery margin, SOC",
+   "description": "How far the SOC must rise above the discharge cut-off before discharging starts again. It isn't the Modbus PDF's BatLowBackSOC (HR 165).",
+   "topic": "discharge",
+   "source": "HMI trace"
+  },
+  "RecoveryThresholdVolt": {
+   "name": "Discharge recovery margin, voltage",
+   "description": "How far the battery voltage must rise above the discharge cut-off before discharging starts again. It isn't the Modbus PDF's BatLowBackVoltage (HR 163).",
+   "topic": "discharge",
+   "source": "HMI trace"
+  },
+  "HoldWord255": {
+   "name": "Unknown setting 255",
+   "description": "A holding register of unknown meaning. The name is ours.",
+   "topic": "debug",
+   "source": "firmware trace"
+  },
   "MaxBackFlow": {
    "name": "Export (feed-in) power limit",
    "description": "Cap on the power sent out to the grid. It only matters while export is enabled (HR 21 bit 15).",
@@ -10720,6 +11049,655 @@
       1,
       250
      ]
+    },
+    {
+     "space": "HR",
+     "register": 201,
+     "words": 1,
+     "field": "PVChgFirstStopVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "override": "low",
+     "traced": true,
+     "range": {
+      "write": "400-595",
+      "screen": "400-595"
+     },
+     "default": 595,
+     "note": "Acts only inside an AC First window (HR 152-157) and in hybrid mode. There, PV above this voltage supplies the loads instead of the battery.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      400,
+      595
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 204,
+     "words": 1,
+     "field": "BatCapacityMirror",
+     "unit": "Ah",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 150,
+     "note": "The same store as HR 147. The Ah is rated only medium: the manual gives no unit.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 213,
+     "words": 1,
+     "field": "SmartLoadStartVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "420-590"
+     },
+     "default": 540,
+     "high": true,
+     "tranche": "4 smart-load-volt",
+     "offer": [
+      420,
+      590
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 214,
+     "words": 1,
+     "field": "SmartLoadEndVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "400-570"
+     },
+     "default": 480,
+     "note": "At exactly this voltage it stays on.",
+     "high": true,
+     "tranche": "4 smart-load-volt",
+     "offer": [
+      400,
+      570
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 215,
+     "words": 1,
+     "field": "SmartLoadStartSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "5-100"
+     },
+     "default": 90,
+     "high": true,
+     "tranche": "4 smart-load-soc",
+     "offer": [
+      5,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 216,
+     "words": 1,
+     "field": "SmartLoadEndSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-95"
+     },
+     "default": 60,
+     "note": "At exactly this SOC it stays on.",
+     "high": true,
+     "tranche": "4 smart-load-soc",
+     "offer": [
+      0,
+      95
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 217,
+     "words": 1,
+     "field": "SmartLoadStartPVPower",
+     "unit": "kW",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-255",
+      "screen": "0-255"
+     },
+     "default": 5,
+     "note": "Stays on while the PV power, in whole steps of 100 W, is above it: 600 W is on and 599 W off at the default. Not checked in Battery or PV off-grid.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      255
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 220,
+     "words": 1,
+     "field": "ACCoupleStartSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "manual": "0-99",
+      "write": "0-101"
+     },
+     "default": 50,
+     "note": "Works only in Battery off-grid, unless HR 21 bit 15 (export) is on. The 99 % is the manual's advice; its portal picture shows a range that ends at 80 %.",
+     "high": true,
+     "tranche": "4 ac-couple-soc",
+     "offer": [
+      0,
+      99
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 221,
+     "words": 1,
+     "field": "ACCoupleEndSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "manual": "0-100",
+      "write": "0-101"
+     },
+     "default": 90,
+     "high": true,
+     "tranche": "4 ac-couple-soc",
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 222,
+     "words": 1,
+     "field": "ACCoupleStartVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "manual": "400-595",
+      "write": "400-590"
+     },
+     "default": 500,
+     "high": true,
+     "tranche": "4 ac-couple-volt",
+     "offer": [
+      400,
+      590
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 223,
+     "words": 1,
+     "field": "ACCoupleEndVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "manual": "420-800",
+      "write": "400-590"
+     },
+     "default": 540,
+     "high": true,
+     "tranche": "4 ac-couple-volt",
+     "offer": [
+      420,
+      590
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 224,
+     "words": 1,
+     "field": "HoldWord224",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "default": 0,
+     "note": "A runtime word. What a write does isn't known.",
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 225,
+     "words": 1,
+     "field": "HoldWord225",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "default": 0,
+     "note": "A stored setting.",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
+     "register": 226,
+     "words": 1,
+     "mask": 4,
+     "field": "GridCTConnection",
+     "unit": "bool",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-1",
+      "screen": "0-1"
+     },
+     "default": 0,
+     "note": "Shows the CT ratio and direction rows on the screen. In a parallel system it also makes the units share their CT readings (DSP code, not run).",
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 226,
+     "words": 1,
+     "mask": 8,
+     "field": "RunWithoutGrid",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "No screen shows it.",
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 226,
+     "words": 1,
+     "mask": 16,
+     "field": "NPEConnectInner",
+     "unit": "bool",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-1",
+      "screen": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 226,
+     "words": 1,
+     "mask": 32768,
+     "field": "GenQuickChargeStart",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1",
+      "screen": "0-1"
+     },
+     "default": 0,
+     "note": "Read from a runtime byte that the screen and the firmware both write, not from a stored setting.",
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 227,
+     "words": 1,
+     "field": "SystemChargeSOCLimit",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "10-101",
+      "screen": "10-101"
+     },
+     "default": 101,
+     "note": "Whether the limit is held isn't traced.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      10,
+      101
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 228,
+     "words": 1,
+     "field": "SystemChargeVoltLimit",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "400-595",
+      "screen": "400-595"
+     },
+     "default": 595,
+     "note": "Whether the limit is held isn't traced.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      400,
+      595
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 229,
+     "words": 1,
+     "field": "HoldWord229",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "default": 360,
+     "note": "A stored setting.",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
+     "register": 234,
+     "words": 1,
+     "field": "HoldWord234",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "default": 0,
+     "note": "A runtime word.",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
+     "register": 237,
+     "words": 1,
+     "field": "GenCoolTime",
+     "unit": "min",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-255",
+      "screen": "0-999"
+     },
+     "default": 0,
+     "screen_wider": true,
+     "note": "The screen goes to 99.9 min, but only one byte is stored. What each timer holds off isn't traced.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      255
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 246,
+     "words": 1,
+     "mask": 1,
+     "field": "Fan3Slope",
+     "unit": "bool",
+     "rating": "unused",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "note": "The fan task never reads it, and no screen shows it.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 246,
+     "words": 1,
+     "mask": 254,
+     "field": "Fan3MaxSpeed",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "unused",
+     "range": {
+      "write": "10-100"
+     },
+     "default": 70,
+     "note": "As its enable bit: no effect. HR 246 is refused unless both of its bytes hold a speed of 10-100 %.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      10,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 246,
+     "words": 1,
+     "mask": 256,
+     "field": "Fan4Slope",
+     "unit": "bool",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-1",
+      "screen": "0-1"
+     },
+     "default": 1,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 246,
+     "words": 1,
+     "mask": 65024,
+     "field": "Fan4MaxSpeed",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "10-100",
+      "screen": "10-100",
+      "manual": "10-100"
+     },
+     "default": 70,
+     "note": "HR 246 is refused unless both of its bytes hold a speed of 10-100 %.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      10,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 247,
+     "words": 1,
+     "mask": 1,
+     "field": "Fan5Slope",
+     "unit": "bool",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-1",
+      "screen": "0-1"
+     },
+     "default": 1,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 247,
+     "words": 1,
+     "mask": 254,
+     "field": "Fan5MaxSpeed",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "10-100",
+      "screen": "10-100",
+      "manual": "10-100"
+     },
+     "default": 70,
+     "note": "Only the low byte of HR 247 is checked and stored.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      10,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 253,
+     "words": 1,
+     "field": "RecoveryThresholdSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": {
+      "name": "high",
+      "default": "medium"
+     },
+     "traced": true,
+     "range": {
+      "write": "2-100",
+      "screen": "2-100"
+     },
+     "default": 10,
+     "note": "The manual gives a margin of 5 %.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      2,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 254,
+     "words": 1,
+     "field": "RecoveryThresholdVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": {
+      "name": "high",
+      "default": "medium"
+     },
+     "traced": true,
+     "range": {
+      "write": "10-250",
+      "screen": "10-250"
+     },
+     "default": 30,
+     "note": "The manual gives a margin of 2 V.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      10,
+      250
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 255,
+     "words": 1,
+     "field": "HoldWord255",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "default": 0,
+     "note": "A runtime byte.",
+     "high": false,
+     "tranche": "—"
     }
    ],
    "limits": {
@@ -10855,7 +11833,7 @@
       "min": 0,
       "max": [
        "HR 221",
-       100
+       101
       ]
      },
      "221": {
@@ -10868,7 +11846,7 @@
       "min": 400,
       "max": [
        "HR 223",
-       580
+       590
       ]
      },
      "223": {
@@ -18186,6 +19164,860 @@
       0,
       250
      ]
+    },
+    {
+     "space": "HR",
+     "register": 201,
+     "words": 1,
+     "field": "PVChgFirstStopVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "480-590",
+      "manual": "480-590"
+     },
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      480,
+      590
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 202,
+     "words": 1,
+     "field": "ForcedDischgStopVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "400-560",
+      "manual": "400-560"
+     },
+     "note": "What it does isn't traced.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      400,
+      560
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 203,
+     "words": 1,
+     "field": "GridRegulation",
+     "unit": "enum",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-31",
+      "screen": "0-31"
+     },
+     "note": "With HR 1 bit 3 set, a write takes only 0, 1, 2, 5 and 6; with it clear, 3, 4 and from 7 on, without a check at 31.",
+     "high": true,
+     "tranche": 2.2,
+     "offer": [
+      0,
+      31
+     ],
+     "options": {
+      "0": "UL 1741 & IEEE 1547",
+      "1": "HECO (Hawaii)",
+      "2": "California Rule 21",
+      "3": "South Africa",
+      "4": "General",
+      "5": "LUMA (Puerto Rico)",
+      "6": "KIUC (Kauai)",
+      "7": "VDE 0126",
+      "8": "AS 4777 (Australia)",
+      "9": "New Zealand",
+      "10": "CGC (China)",
+      "11": "G99 (UK)",
+      "12": "G98 (UK)",
+      "13": "VDE-AR-N 4105 (Germany)",
+      "14": "CEI 0-21 (Italy)",
+      "15": "EN 50438",
+      "16": "EN 50438 (Finland)",
+      "17": "Japan",
+      "18": "PEA (Thailand)",
+      "19": "MEA (Thailand)",
+      "20": "EN 50438 (Ireland)",
+      "21": "Czech Republic",
+      "22": "Barbados",
+      "23": "CEI 0-21 Areti (Italy)",
+      "24": "EN 50549",
+      "25": "Denmark",
+      "26": "Regulation 1",
+      "27": "Regulation 2",
+      "28": "Regulation 3",
+      "29": "Regulation 4",
+      "30": "Regulation 5",
+      "31": "Regulation 6"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 204,
+     "words": 1,
+     "field": "BatCapacityMirror",
+     "unit": "Ah",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "50-5000"
+     },
+     "note": "A store of its own: HR 147 isn't served.",
+     "high": true,
+     "tranche": 2.4,
+     "offer": [
+      50,
+      5000
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 205,
+     "words": 1,
+     "field": "GridType",
+     "unit": "enum",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "screen": "0-4",
+      "write": "0-1, 3-4"
+     },
+     "screen_wider": true,
+     "note": "With HR 1 bit 3 set, a write takes 0 and 1; with it clear, 3 and 4. It never takes 2. Writing 0 also sets HR 90 to 240.",
+     "high": true,
+     "tranche": 2.1,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "240/120 V",
+      "1": "208/120 V",
+      "2": "240 V",
+      "3": "230 V",
+      "4": "200/100 V"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 206,
+     "words": 1,
+     "field": "PeakShavingPower1",
+     "unit": "kW",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-255",
+      "manual": "0-255"
+     },
+     "needs": "HR 179 bit 7",
+     "note": "How the limit is held isn't traced.",
+     "high": true,
+     "tranche": 5,
+     "offer": [
+      0,
+      255
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 207,
+     "words": 1,
+     "field": "PeakShavingStartSOC1",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "1-100",
+      "manual": "0-100"
+     },
+     "high": true,
+     "tranche": 5,
+     "offer": [
+      1,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 208,
+     "words": 1,
+     "field": "PeakShavingStartVolt1",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "401-590",
+      "manual": "480-590"
+     },
+     "high": true,
+     "tranche": 5,
+     "offer": [
+      480,
+      590
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 209,
+     "words": 1,
+     "mask": 255,
+     "field": "PeakShavingT1StartHour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-23"
+     },
+     "note": "What the window does isn't traced. The Monitor Center Overview says that grid charging halts inside it.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 209,
+     "words": 1,
+     "mask": 65280,
+     "field": "PeakShavingT1StartMinute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-59"
+     },
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 210,
+     "words": 1,
+     "mask": 255,
+     "field": "PeakShavingT1EndHour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-23"
+     },
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 210,
+     "words": 1,
+     "mask": 65280,
+     "field": "PeakShavingT1EndMinute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-59"
+     },
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 211,
+     "words": 1,
+     "mask": 255,
+     "field": "PeakShavingT2StartHour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-23"
+     },
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 211,
+     "words": 1,
+     "mask": 65280,
+     "field": "PeakShavingT2StartMinute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-59"
+     },
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 212,
+     "words": 1,
+     "mask": 255,
+     "field": "PeakShavingT2EndHour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-23"
+     },
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 212,
+     "words": 1,
+     "mask": 65280,
+     "field": "PeakShavingT2EndMinute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-59"
+     },
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 213,
+     "words": 1,
+     "field": "SmartLoadStartVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "420-590",
+      "manual": "400-590"
+     },
+     "default": 540,
+     "high": true,
+     "tranche": "4 smart-load-volt",
+     "offer": [
+      420,
+      590
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 214,
+     "words": 1,
+     "field": "SmartLoadEndVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "400-570",
+      "manual": "400-590"
+     },
+     "high": true,
+     "tranche": "4 smart-load-volt",
+     "offer": [
+      400,
+      570
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 215,
+     "words": 1,
+     "field": "SmartLoadStartSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "5-100",
+      "manual": "0-100"
+     },
+     "high": true,
+     "tranche": "4 smart-load-soc",
+     "offer": [
+      5,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 216,
+     "words": 1,
+     "field": "SmartLoadEndSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-95",
+      "manual": "0-100"
+     },
+     "high": true,
+     "tranche": "4 smart-load-soc",
+     "offer": [
+      0,
+      95
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 217,
+     "words": 1,
+     "field": "SmartLoadStartPVPower",
+     "unit": "kW",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-255",
+      "manual": "0-255"
+     },
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      255
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 218,
+     "words": 1,
+     "field": "PeakShavingStartSOC2",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "1-100",
+      "manual": "0-100"
+     },
+     "high": true,
+     "tranche": 5,
+     "offer": [
+      1,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 219,
+     "words": 1,
+     "field": "PeakShavingStartVolt2",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "401-590",
+      "manual": "480-590"
+     },
+     "high": true,
+     "tranche": 5,
+     "offer": [
+      480,
+      590
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 220,
+     "words": 1,
+     "field": "ACCoupleStartSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-100",
+      "manual": "0-99"
+     },
+     "default": 100,
+     "note": "The factory default is above the manual's range. The 99 % is the newest manual's advice for frequency shifting; an older portal picture ends at 80 %.",
+     "high": true,
+     "tranche": "4 ac-couple-soc",
+     "offer": [
+      0,
+      99
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 221,
+     "words": 1,
+     "field": "ACCoupleEndSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "1-255",
+      "manual": "0-100"
+     },
+     "default": 255,
+     "note": "The factory default is 255. Whether that means off isn't settled.",
+     "high": true,
+     "tranche": 5,
+     "offer": [
+      1,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 222,
+     "words": 1,
+     "field": "ACCoupleStartVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "400-595",
+      "manual": "400-520"
+     },
+     "default": 595,
+     "note": "The factory default is 59.5 V.",
+     "high": true,
+     "tranche": "4 ac-couple-volt",
+     "offer": [
+      400,
+      520
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 223,
+     "words": 1,
+     "field": "ACCoupleEndVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "420-800",
+      "manual": "400-560"
+     },
+     "default": 800,
+     "note": "The factory default is 80.0 V. Why it goes so high isn't traced.",
+     "high": true,
+     "tranche": 5,
+     "offer": [
+      420,
+      560
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 224,
+     "words": 1,
+     "field": "HoldWord224",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "none"
+     },
+     "note": "Refuses every write.",
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 225,
+     "words": 1,
+     "field": "HoldWord225",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-65535"
+     },
+     "note": "Stores any word.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 226,
+     "words": 1,
+     "mask": 4,
+     "field": "GridCTConnection",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "note": "Stored. No screen shows it.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 226,
+     "words": 1,
+     "mask": 8,
+     "field": "RunWithoutGrid",
+     "unit": "bool",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-1",
+      "screen": "0-1"
+     },
+     "note": "What it does isn't traced.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 226,
+     "words": 1,
+     "mask": 16,
+     "field": "NPEConnectInner",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "note": "Stored. No screen shows it.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 226,
+     "words": 1,
+     "mask": 32768,
+     "field": "GenQuickChargeStart",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "note": "Stored. No screen shows it.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 227,
+     "words": 1,
+     "field": "SystemChargeSOCLimit",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "10-255"
+     },
+     "default": 101,
+     "note": "No screen shows it.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      10,
+      255
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 228,
+     "words": 1,
+     "field": "SystemChargeVoltLimit",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "low",
+     "range": {
+      "write": "400-595"
+     },
+     "default": 595,
+     "note": "No screen shows it.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      400,
+      595
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 232,
+     "words": 1,
+     "field": "PeakShavingPower2",
+     "unit": "kW",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-255",
+      "manual": "0-255"
+     },
+     "needs": "HR 179 bit 7",
+     "note": "How the limit is held isn't traced.",
+     "high": true,
+     "tranche": 5,
+     "offer": [
+      0,
+      255
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 234,
+     "words": 1,
+     "field": "HoldWord234",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "none"
+     },
+     "note": "Refuses every write.",
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 237,
+     "words": 1,
+     "field": "GenCoolTime",
+     "unit": "min",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "range": {
+      "write": "1-255",
+      "manual": "1-255"
+     },
+     "default": 4,
+     "note": "Values under 4 act as 4 (0.4 min). Needs release FAAB-1818 or later. No screen shows it.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      255
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 247,
+     "words": 1,
+     "mask": 1,
+     "field": "Fan5Slope",
+     "rating": "not_served",
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 247,
+     "words": 1,
+     "mask": 254,
+     "field": "Fan5MaxSpeed",
+     "rating": "not_served",
+     "high": false,
+     "tranche": "—"
     }
    ],
    "limits": {
@@ -25409,6 +27241,540 @@
       1,
       110
      ]
+    },
+    {
+     "space": "HR",
+     "register": 201,
+     "words": 1,
+     "field": "PVChgFirstStopVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "low",
+     "override": "low",
+     "range": {
+      "write": "400-595"
+     },
+     "default": 595,
+     "note": "Acts only inside an AC First window (HR 152-157) and in hybrid mode. There, PV above this voltage supplies the loads instead of the battery.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      400,
+      595
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 204,
+     "words": 1,
+     "field": "BatCapacityMirror",
+     "unit": "Ah",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 150,
+     "note": "The same store as HR 147.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 213,
+     "words": 1,
+     "field": "SmartLoadStartVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "range": {
+      "manual": "400-590",
+      "write": "420-590"
+     },
+     "default": 540,
+     "high": true,
+     "tranche": "4 smart-load-volt",
+     "offer": [
+      420,
+      590
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 214,
+     "words": 1,
+     "field": "SmartLoadEndVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "range": {
+      "manual": "400-590",
+      "write": "400-570"
+     },
+     "default": 480,
+     "high": true,
+     "tranche": "4 smart-load-volt",
+     "offer": [
+      400,
+      570
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 215,
+     "words": 1,
+     "field": "SmartLoadStartSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "manual": "0-100",
+      "write": "5-100"
+     },
+     "default": 90,
+     "high": true,
+     "tranche": "4 smart-load-soc",
+     "offer": [
+      5,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 216,
+     "words": 1,
+     "field": "SmartLoadEndSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "manual": "0-100",
+      "write": "0-95"
+     },
+     "default": 60,
+     "high": true,
+     "tranche": "4 smart-load-soc",
+     "offer": [
+      0,
+      95
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 217,
+     "words": 1,
+     "field": "SmartLoadStartPVPower",
+     "unit": "kW",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "range": {
+      "write": "0-255",
+      "manual": "0-255"
+     },
+     "default": 5,
+     "note": "The manual prints the default as .05 kW, a misprint.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      255
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 220,
+     "words": 1,
+     "field": "ACCoupleStartSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "manual": "0-101",
+      "write": "0-101"
+     },
+     "default": 50,
+     "high": true,
+     "tranche": "4 ac-couple-soc",
+     "offer": [
+      0,
+      101
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 221,
+     "words": 1,
+     "field": "ACCoupleEndSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "manual": "0-101",
+      "write": "0-101"
+     },
+     "default": 90,
+     "note": "What 101 means isn't traced.",
+     "high": true,
+     "tranche": "4 ac-couple-soc",
+     "offer": [
+      0,
+      101
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 222,
+     "words": 1,
+     "field": "ACCoupleStartVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "range": {
+      "manual": "400-590",
+      "write": "400-590"
+     },
+     "default": 500,
+     "high": true,
+     "tranche": "4 ac-couple-volt",
+     "offer": [
+      400,
+      590
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 223,
+     "words": 1,
+     "field": "ACCoupleEndVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "range": {
+      "manual": "400-590",
+      "write": "400-590"
+     },
+     "default": 540,
+     "high": true,
+     "tranche": "4 ac-couple-volt",
+     "offer": [
+      400,
+      590
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 224,
+     "words": 1,
+     "field": "HoldWord224",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "none"
+     },
+     "default": 0,
+     "note": "Refuses every write.",
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 225,
+     "words": 1,
+     "field": "HoldWord225",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "unused",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "Stores any word. Nothing reads it.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 226,
+     "words": 1,
+     "mask": 4,
+     "field": "GridCTConnection",
+     "unit": "bool",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Setting 23 on the screen.",
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 226,
+     "words": 1,
+     "mask": 8,
+     "field": "RunWithoutGrid",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "No screen shows it.",
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 226,
+     "words": 1,
+     "mask": 16,
+     "field": "NPEConnectInner",
+     "unit": "bool",
+     "rating": "high",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "The factory restore leaves it off. The v1.7.3 manual gives Enable as the default, the LuxPower manual Disable.",
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 226,
+     "words": 1,
+     "mask": 32768,
+     "field": "GenQuickChargeStart",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Stored. No screen shows it.",
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 227,
+     "words": 1,
+     "field": "SystemChargeSOCLimit",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "10-101"
+     },
+     "default": 101,
+     "note": "Setting 36 on the screen. Whether the limit is held isn't traced.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      10,
+      101
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 228,
+     "words": 1,
+     "field": "SystemChargeVoltLimit",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "400-595"
+     },
+     "default": 595,
+     "note": "Setting 36 on the screen. Whether the limit is held isn't traced.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      400,
+      595
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 229,
+     "words": 1,
+     "field": "HoldWord229",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 360,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 234,
+     "words": 1,
+     "field": "HoldWord234",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 237,
+     "words": 1,
+     "field": "GenCoolTime",
+     "unit": "min",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "low",
+     "override": "high",
+     "range": {
+      "write": "0-255"
+     },
+     "default": 0,
+     "note": "No screen shows it. What each timer holds off isn't traced.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      255
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 247,
+     "words": 1,
+     "mask": 1,
+     "field": "Fan5Slope",
+     "rating": "not_served",
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 247,
+     "words": 1,
+     "mask": 254,
+     "field": "Fan5MaxSpeed",
+     "rating": "not_served",
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 253,
+     "words": 1,
+     "field": "RecoveryThresholdSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "write": "2-100"
+     },
+     "default": 10,
+     "note": "The manual gives the same 10 % as a fixed margin, not as a setting.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      2,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 254,
+     "words": 1,
+     "field": "RecoveryThresholdVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "range": {
+      "write": "10-250"
+     },
+     "default": 30,
+     "note": "The manual gives the same 3 V as a fixed margin, not as a setting.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      10,
+      250
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 255,
+     "words": 1,
+     "field": "HoldWord255",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "none"
+     },
+     "default": 0,
+     "note": "A runtime byte. Refuses every write.",
+     "high": false,
+     "tranche": "—"
     }
    ],
    "limits": {
@@ -25544,7 +27910,7 @@
       "min": 0,
       "max": [
        "HR 221",
-       100
+       101
       ]
      },
      "221": {
@@ -25557,7 +27923,7 @@
       "min": 400,
       "max": [
        "HR 223",
-       580
+       590
       ]
      },
      "223": {
@@ -32677,6 +35043,874 @@
       0,
       2240
      ]
+    },
+    {
+     "space": "HR",
+     "register": 201,
+     "words": 1,
+     "field": "PVChgFirstStopVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": {
+      "name": "low",
+      "unit": "medium"
+     },
+     "range": {
+      "write": "800-1180"
+     },
+     "default": 1050,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      800,
+      1180
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 202,
+     "words": 1,
+     "field": "ForcedDischgStopVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": {
+      "name": "low",
+      "unit": "medium"
+     },
+     "range": {
+      "write": "750-1180"
+     },
+     "default": 750,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      750,
+      1180
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 203,
+     "words": 1,
+     "field": "GridRegulation",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "3-4, 7-65535"
+     },
+     "default": 0,
+     "note": "With HR 1 bit 3 clear, the default. A write from 7 on isn't checked.",
+     "high": false,
+     "tranche": 2.2,
+     "offer": [
+      3,
+      4
+     ],
+     "options": {
+      "3": "South Africa",
+      "4": "General",
+      "7": "VDE 0126",
+      "8": "AS 4777 (Australia)",
+      "9": "New Zealand",
+      "10": "CGC (China)",
+      "11": "G99 (UK)",
+      "12": "G98 (UK)",
+      "13": "VDE-AR-N 4105 (Germany)",
+      "14": "CEI 0-21 (Italy)",
+      "15": "EN 50438",
+      "16": "EN 50438 (Finland)",
+      "17": "Japan",
+      "18": "PEA (Thailand)",
+      "19": "MEA (Thailand)",
+      "20": "EN 50438 (Ireland)",
+      "21": "Czech Republic",
+      "22": "Barbados",
+      "23": "CEI 0-21 Areti (Italy)",
+      "24": "EN 50549",
+      "25": "Denmark",
+      "26": "Regulation 1",
+      "27": "Regulation 2",
+      "28": "Regulation 3",
+      "29": "Regulation 4",
+      "30": "Regulation 5",
+      "31": "Regulation 6"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 204,
+     "words": 1,
+     "field": "BatCapacityMirror",
+     "unit": "Ah",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "50-5000"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      50,
+      5000
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 205,
+     "words": 1,
+     "field": "GridType",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "3-4"
+     },
+     "default": 0,
+     "note": "With HR 1 bit 3 set, a write takes 0 and 1; with it clear, 3 and 4. Writing 4 also changes HR 90.",
+     "high": false,
+     "tranche": 2.1,
+     "offer": [
+      3,
+      4
+     ],
+     "options": {
+      "3": "230 V",
+      "4": "200/100 V"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 206,
+     "words": 1,
+     "field": "PeakShavingPower1",
+     "unit": "kW",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "0-255"
+     },
+     "default": 0,
+     "needs": "HR 179 bit 7",
+     "note": "The battery starts discharging 200 W below it, and charging is cut to stay 400 W below it.",
+     "high": false,
+     "tranche": 5,
+     "offer": [
+      0,
+      255
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 207,
+     "words": 1,
+     "field": "PeakShavingStartSOC1",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "1-100"
+     },
+     "default": 50,
+     "note": "Stops 5 points above it.",
+     "high": false,
+     "tranche": 5,
+     "offer": [
+      1,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 208,
+     "words": 1,
+     "field": "PeakShavingStartVolt1",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "751-1180"
+     },
+     "default": 1000,
+     "note": "Stops 2.0 V above it. HR 179 bit 10 selects voltage.",
+     "high": false,
+     "tranche": 5,
+     "offer": [
+      751,
+      1180
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 209,
+     "words": 1,
+     "mask": 255,
+     "field": "PeakShavingT1StartHour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-23"
+     },
+     "default": 0,
+     "note": "Peak shaving runs inside the window; the end isn't included.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 209,
+     "words": 1,
+     "mask": 65280,
+     "field": "PeakShavingT1StartMinute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-59"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 210,
+     "words": 1,
+     "mask": 255,
+     "field": "PeakShavingT1EndHour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-23"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 210,
+     "words": 1,
+     "mask": 65280,
+     "field": "PeakShavingT1EndMinute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-59"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 211,
+     "words": 1,
+     "mask": 255,
+     "field": "PeakShavingT2StartHour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-23"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 211,
+     "words": 1,
+     "mask": 65280,
+     "field": "PeakShavingT2StartMinute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-59"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 212,
+     "words": 1,
+     "mask": 255,
+     "field": "PeakShavingT2EndHour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-23"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 212,
+     "words": 1,
+     "mask": 65280,
+     "field": "PeakShavingT2EndMinute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-59"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 213,
+     "words": 1,
+     "field": "SmartLoadStartVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": {
+      "name": "low",
+      "unit": "medium"
+     },
+     "range": {
+      "write": "800-1180"
+     },
+     "default": 1000,
+     "high": false,
+     "tranche": "4 smart-load-volt",
+     "offer": [
+      800,
+      1180
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 214,
+     "words": 1,
+     "field": "SmartLoadEndVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": {
+      "name": "low",
+      "unit": "medium"
+     },
+     "range": {
+      "write": "750-1130"
+     },
+     "default": 800,
+     "high": false,
+     "tranche": "4 smart-load-volt",
+     "offer": [
+      750,
+      1130
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 215,
+     "words": 1,
+     "field": "SmartLoadStartSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "5-100"
+     },
+     "default": 90,
+     "high": false,
+     "tranche": "4 smart-load-soc",
+     "offer": [
+      5,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 216,
+     "words": 1,
+     "field": "SmartLoadEndSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-95"
+     },
+     "default": 60,
+     "high": false,
+     "tranche": "4 smart-load-soc",
+     "offer": [
+      0,
+      95
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 217,
+     "words": 1,
+     "field": "SmartLoadStartPVPower",
+     "unit": "kW",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "0-255"
+     },
+     "default": 5,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      255
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 218,
+     "words": 1,
+     "field": "PeakShavingStartSOC2",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-100"
+     },
+     "default": 50,
+     "note": "Stops 5 points above it.",
+     "high": false,
+     "tranche": 5,
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 219,
+     "words": 1,
+     "field": "PeakShavingStartVolt2",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "751-1180"
+     },
+     "default": 1000,
+     "note": "Stops 2.0 V above it. HR 179 bit 10 selects voltage.",
+     "high": false,
+     "tranche": 5,
+     "offer": [
+      751,
+      1180
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 220,
+     "words": 1,
+     "field": "ACCoupleStartSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-100"
+     },
+     "default": 100,
+     "high": false,
+     "tranche": "4 ac-couple-soc",
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 221,
+     "words": 1,
+     "field": "ACCoupleEndSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "1-255"
+     },
+     "default": 255,
+     "high": false,
+     "tranche": 5,
+     "offer": [
+      1,
+      255
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 222,
+     "words": 1,
+     "field": "ACCoupleStartVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": {
+      "name": "low",
+      "unit": "medium"
+     },
+     "range": {
+      "write": "750-1130"
+     },
+     "default": 750,
+     "high": false,
+     "tranche": "4 ac-couple-volt",
+     "offer": [
+      750,
+      1130
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 223,
+     "words": 1,
+     "field": "ACCoupleEndVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": {
+      "name": "low",
+      "unit": "medium"
+     },
+     "range": {
+      "write": "800-1180"
+     },
+     "default": 1180,
+     "high": false,
+     "tranche": "4 ac-couple-volt",
+     "offer": [
+      800,
+      1180
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 224,
+     "words": 1,
+     "field": "HoldWord224",
+     "rating": "low",
+     "default": 0,
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 225,
+     "words": 1,
+     "field": "HoldWord225",
+     "rating": "low",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "Stores any word.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 226,
+     "words": 1,
+     "mask": 4,
+     "field": "GridCTConnection",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 226,
+     "words": 1,
+     "mask": 8,
+     "field": "RunWithoutGrid",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "While on, warnings 16-18 are kept out of IR 63.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 226,
+     "words": 1,
+     "mask": 16,
+     "field": "NPEConnectInner",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 226,
+     "words": 1,
+     "mask": 32768,
+     "field": "GenQuickChargeStart",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 227,
+     "words": 1,
+     "field": "SystemChargeSOCLimit",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": {
+      "name": "low",
+      "unit": "medium"
+     },
+     "range": {
+      "write": "10-255"
+     },
+     "default": 101,
+     "note": "Charging starts again 5 points below it.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      10,
+      255
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 228,
+     "words": 1,
+     "field": "SystemChargeVoltLimit",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": {
+      "name": "low",
+      "unit": "medium"
+     },
+     "range": {
+      "write": "750-1180"
+     },
+     "default": 1180,
+     "note": "Used with HR 179 bit 9 set. Charging starts again 2.0 V below it.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      750,
+      1180
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 232,
+     "words": 1,
+     "field": "PeakShavingPower2",
+     "unit": "kW",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "0-255"
+     },
+     "default": 0,
+     "needs": "HR 179 bit 7",
+     "high": false,
+     "tranche": 5,
+     "offer": [
+      0,
+      255
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 234,
+     "words": 1,
+     "field": "HoldWord234",
+     "rating": "low",
+     "default": 0,
+     "high": false,
+     "tranche": 5
+    },
+    {
+     "space": "HR",
+     "register": 237,
+     "words": 1,
+     "field": "GenCoolTime",
+     "unit": "min",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "1-255"
+     },
+     "default": 4,
+     "note": "Values under 4 act as 4 (0.4 min).",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      1,
+      255
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 247,
+     "words": 1,
+     "mask": 1,
+     "field": "Fan5Slope",
+     "rating": "not_served",
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 247,
+     "words": 1,
+     "mask": 254,
+     "field": "Fan5MaxSpeed",
+     "rating": "not_served",
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 253,
+     "words": 1,
+     "field": "RecoveryThresholdSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "5-80"
+     },
+     "default": 5,
+     "note": "Changing it changed nothing.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      5,
+      80
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 254,
+     "words": 1,
+     "field": "RecoveryThresholdVolt",
+     "rating": "low",
+     "range": {
+      "write": "20-100"
+     },
+     "default": 20,
+     "note": "Its limits look like a percentage, not a voltage. Changing it changed nothing.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      20,
+      100
+     ]
     }
    ],
    "limits": {
@@ -37093,6 +40327,426 @@
      "offer": [
       0,
       250
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 201,
+     "words": 1,
+     "field": "PVChgFirstStopVolt",
+     "rating": "inherited",
+     "range": {
+      "write": "480-590"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      480,
+      590
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 202,
+     "words": 1,
+     "field": "ForcedDischgStopVolt",
+     "rating": "inherited",
+     "range": {
+      "write": "400-560"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      400,
+      560
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 203,
+     "words": 1,
+     "field": "GridRegulation",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-2, 5-6"
+     },
+     "default": 0,
+     "note": "An accepted write also restarts the unit, even with the value it already had. It changes HR 0 and HR 25-62.",
+     "high": false,
+     "offer": [
+      0,
+      2
+     ],
+     "options": {
+      "0": "UL 1741 & IEEE 1547",
+      "1": "HECO (Hawaii)",
+      "2": "California Rule 21",
+      "5": "LUMA (Puerto Rico)",
+      "6": "KIUC (Kauai)"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 204,
+     "words": 1,
+     "field": "BatCapacityMirror",
+     "rating": "inherited",
+     "range": {
+      "write": "50-850"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      50,
+      850
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 205,
+     "words": 1,
+     "field": "GridType",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Reloads HR 25-62: 0 for 240 V, 1 for 208 V.",
+     "high": false,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "240/120 V",
+      "1": "208/120 V"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 206,
+     "words": 1,
+     "field": "PeakShavingPower1",
+     "rating": "inherited",
+     "default": 0,
+     "high": false
+    },
+    {
+     "space": "HR",
+     "register": 207,
+     "words": 1,
+     "field": "PeakShavingStartSOC1",
+     "rating": "inherited",
+     "range": {
+      "write": "11-100"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      11,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 208,
+     "words": 1,
+     "field": "PeakShavingStartVolt1",
+     "rating": "inherited",
+     "range": {
+      "write": "400-590"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      400,
+      590
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 209,
+     "words": 1,
+     "mask": 255,
+     "field": "PeakShavingT1StartHour",
+     "rating": "inherited",
+     "range": {
+      "write": "0-23"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 209,
+     "words": 1,
+     "mask": 65280,
+     "field": "PeakShavingT1StartMinute",
+     "rating": "inherited",
+     "range": {
+      "write": "0-59"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 210,
+     "words": 1,
+     "mask": 255,
+     "field": "PeakShavingT1EndHour",
+     "rating": "inherited",
+     "range": {
+      "write": "0-23"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 210,
+     "words": 1,
+     "mask": 65280,
+     "field": "PeakShavingT1EndMinute",
+     "rating": "inherited",
+     "range": {
+      "write": "0-59"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 211,
+     "words": 1,
+     "mask": 255,
+     "field": "PeakShavingT2StartHour",
+     "rating": "inherited",
+     "range": {
+      "write": "0-23"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 211,
+     "words": 1,
+     "mask": 65280,
+     "field": "PeakShavingT2StartMinute",
+     "rating": "inherited",
+     "range": {
+      "write": "0-59"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 212,
+     "words": 1,
+     "mask": 255,
+     "field": "PeakShavingT2EndHour",
+     "rating": "inherited",
+     "range": {
+      "write": "0-23"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 212,
+     "words": 1,
+     "mask": 65280,
+     "field": "PeakShavingT2EndMinute",
+     "rating": "inherited",
+     "range": {
+      "write": "0-59"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 213,
+     "words": 1,
+     "field": "SmartLoadStartVolt",
+     "rating": "inherited",
+     "range": {
+      "write": "400-590"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      400,
+      590
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 214,
+     "words": 1,
+     "field": "SmartLoadEndVolt",
+     "rating": "inherited",
+     "default": 0,
+     "high": false
+    },
+    {
+     "space": "HR",
+     "register": 215,
+     "words": 1,
+     "field": "SmartLoadStartSOC",
+     "rating": "inherited",
+     "range": {
+      "write": "5-100"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      5,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 216,
+     "words": 1,
+     "field": "SmartLoadEndSOC",
+     "rating": "inherited",
+     "default": 0,
+     "high": false
+    },
+    {
+     "space": "HR",
+     "register": 217,
+     "words": 1,
+     "field": "SmartLoadStartPVPower",
+     "rating": "inherited",
+     "range": {
+      "write": "0-255"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      255
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 218,
+     "words": 1,
+     "field": "PeakShavingStartSOC2",
+     "rating": "inherited",
+     "range": {
+      "write": "11-100"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      11,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 219,
+     "words": 1,
+     "field": "PeakShavingStartVolt2",
+     "rating": "inherited",
+     "range": {
+      "write": "400-590"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      400,
+      590
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 220,
+     "words": 1,
+     "field": "ACCoupleStartSOC",
+     "rating": "inherited",
+     "default": 0,
+     "high": false
+    },
+    {
+     "space": "HR",
+     "register": 221,
+     "words": 1,
+     "field": "ACCoupleEndSOC",
+     "rating": "inherited",
+     "range": {
+      "write": "0-100"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 222,
+     "words": 1,
+     "field": "ACCoupleStartVolt",
+     "rating": "inherited",
+     "default": 0,
+     "high": false
+    },
+    {
+     "space": "HR",
+     "register": 223,
+     "words": 1,
+     "field": "ACCoupleEndVolt",
+     "rating": "inherited",
+     "range": {
+      "write": "0-590"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      590
      ]
     }
    ],

@@ -17,6 +17,7 @@ A file that hasn't moved keeps its hand-written tables, and those stay authorita
 
 Run tools/dongle_fields.py afterwards ("make dongle-docs" runs both). Needs PyYAML (pip install pyyaml).
 """
+import functools
 import glob
 import json
 import os
@@ -55,7 +56,7 @@ SCREEN = {"12000XP": "HMI", "18kPV": "LCD", "6000XP": "LCD"}
 ONE_SIDED = "one-sided"  # the limits group whose references don't check back
 
 
-class Loader(yaml.SafeLoader):
+class Loader(getattr(yaml, "CSafeLoader", yaml.SafeLoader)):  # the C one is about 10 times faster
     """SafeLoader that refuses a key given twice, which plain YAML silently overwrites."""
 
 
@@ -83,6 +84,7 @@ def parse_bits(text):
     return tuple(sorted(old.expand(str(text).lstrip("b"))))
 
 
+@functools.lru_cache(maxsize=None)  # the reports ask for the same few thousand keys over and over
 def parse_key(key):
     """(registers, bits or None) of a models/ key: 144, "144 b0-3", "230-233 b0-7" (one copy of the
     field in each), "234, 236" or "400+6k x100" (a copy every 6 registers, 100 times)."""
@@ -123,9 +125,11 @@ def rating_text(e, word=None):
 
 
 def is_high(e):
-    """Whether every rated attribute is high or very high, after any override."""
+    """Whether every rated attribute is high or very high, after any override. A doubtful default doesn't count:
+    the register reads and writes the same without it."""
     r = e.get("override") or e["rating"]
-    return r not in list(NOT_RATED) and all(RATINGS.index(v) >= RATINGS.index("high") for v in (r.values() if isinstance(r, dict) else [r]))
+    parts = [v for k, v in r.items() if k != "default"] if isinstance(r, dict) else [r]
+    return r not in list(NOT_RATED) and all(RATINGS.index(v) >= RATINGS.index("high") for v in parts)
 
 
 def span(text):
@@ -137,6 +141,11 @@ def span(text):
         return int(lo), int(hi)
     found = [int(x) for x in re.findall(r"\d+", str(text))]
     return found[0], found[-1]
+
+
+def codes(text):
+    """The raw values in a range, its gaps left out."""
+    return set(range(span(text)[0], span(text)[1] + 1)) if ".." in text else old.expand(text)
 
 
 def check_setting(where, space, e):
@@ -152,7 +161,7 @@ def check_setting(where, space, e):
                                           for k, v in r.items()):
             errors.append(f"{where}: {what}bad range")
         elif "screen" in r and "write" in r and r["write"] not in WRITE_WORDS:
-            wider = not (span(r["write"])[0] <= span(r["screen"])[0] and span(r["screen"])[1] <= span(r["write"])[1])
+            wider = not codes(r["screen"]) <= codes(r["write"])
             if wider and not e.get("screen_wider"):
                 errors.append(f"{where}: {what}the screen offers more than a write accepts")
             elif e.get("screen_wider") and not wider:
@@ -181,8 +190,9 @@ def options(f, e):
     """{code: meaning} a control should show on this model. With screen_wider that includes a code that only
     the inverter's own screen can set."""
     values = e.get("values") or {**f.get("values", {}), **e.get("more_values", {})}
-    lo, hi = (span(e["range"]["screen"]) if e.get("screen_wider") else offer(e)) or (0, 65535)
-    return {k: v for k, v in values.items() if lo <= k <= hi}
+    known = [v for k, v in e.get("range", {}).items() if v not in WRITE_WORDS
+             and (k == "screen" if e.get("screen_wider") else k not in ("parallel", "unknown"))]
+    return {k: v for k, v in values.items() if all(k in codes(r) for r in known)}
 
 
 FILES_YAML = read_yaml("files.yaml")
@@ -891,7 +901,11 @@ def doc_tables(name, fields, models, body):
     on = {r: [m for m in inverters if m in rows[r] or m in unused.get(r, {})] for r in order}
     # registers no model uses get rows of their own, without a field
     served = set().union(*map(covers, order))
-    empty = [run for run in re.split(r", ", old.ranges(regs - served)) if run]
+    groups = {}  # why each model doesn't use them -> registers
+    for reg in regs - served:
+        groups.setdefault(tuple(next((k for k in ABSENT if reg in numbers(models[m], k, space)), "not_served") for m in here), set()).add(reg)
+    empty = sorted(((run, dict(zip(here, why))) for why, some in groups.items() for run in old.ranges(some).split(", ")),
+                   key=lambda x: int(re.match(r"\d+", x[0])[0]))
     split = any(on[r] != inverters or any(e.get("unconfirmed") for e in rows[r].values()) for r in order)
     out = {"Fields": [old.SPLIT_COLS if split else old.FIELD_COLS]}
     for r in order:
@@ -911,9 +925,13 @@ def doc_tables(name, fields, models, body):
         out["Fields"].append(label[r] + ([("all" if sure == old.MODELS else ", ".join(sure))] if split else [])
                              + [f["name"], described(fields, r[3], notes, codes),
                                 next(iter(rows[r].values())).get("source", f["source"])])
-    for run in empty:
-        out["Fields"].append([f"{space} {run}", "—"] + (["all"] if split else [])
-                             + ["not served", "Not served on any model: reads 0.", "firmware trace"])
+    for run, why in empty:
+        rest = [m for m in here if why[m] != "not_served"]
+        what = ["not served", "Not served on any model: reads 0."] if not rest else [
+            "unnamed", " ".join(["Nothing names it."] + [f"**{'/'.join(ms)}:** {text}" for ms, text in (
+                ([m for m in here if why[m] == "not_served"], "Not served."), ([m for m in here if why[m] == "always_0"], "Always 0."),
+                ([m for m in here if why[m] == "not_assessed"], "Not assessed.")) if ms])]
+        out["Fields"].append([f"{space} {run}", "—"] + (["all"] if split else []) + what + ["firmware trace"])
     for m in here:
         last = "home" if space == "IR" and m != old.GB else "range"
         out[m] = [old.MODEL_COLS["IR"] if last == "home" else old.GB_COLS]
@@ -924,7 +942,8 @@ def doc_tables(name, fields, models, body):
                 out[m].append(label[r] + [c[k] for k in ("unit", "scale", "decimals", "traced", "confidence")] + [end])
             elif m in unused.get(r, {}):
                 out[m].append(label[r] + ["—", "—", "—", "no", unused[r][m], "no" if last == "home" else "—"])
-        out[m] += [[f"{space} {run}", "—", "—", "—", "—", "no", "n/a (not served)", "no" if last == "home" else "—"] for run in empty]
+        out[m] += [[f"{space} {run}", "—", "—", "—", "—", "no", {"not_served": "n/a (not served)", "always_0": "n/a (unused)", "not_assessed": "—"}[why[m]],
+                    "no" if last == "home" else "—"] for run, why in empty]
     return {k: "\n".join(["| " + " | ".join(v[0]) + " |", "|" + "---|" * len(v[0])]
                          + ["| " + " | ".join(c.replace("|", "\\|") for c in row) + " |" for row in v[1:]])
             for k, v in out.items()}

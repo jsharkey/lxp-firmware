@@ -407,3 +407,46 @@ codes on some model or firmware. A `—` isn't served.
 | HR 196 |  | `GenChgStartSOC`, 1 %, very high | `GenChgStartSOC`, 1 %, very high | `GenChgStartSOC`, 1 %, very high | `GenChgStartSOC`, 1 %, medium | `GenChgStartSOC`, 1 %, high |
 | HR 197 |  | `GenChgEndSOC`, 1 %, very high | `GenChgEndSOC`, 1 %, very high | `GenChgEndSOC`, 1 %, very high | `GenChgEndSOC`, 1 %, medium | `GenChgEndSOC`, 1 %, high |
 | HR 198 |  | `MaxGenChgBatCurr`, 1 A, very high | `MaxGenChgBatCurr`, 1 A, very high | `MaxGenChgBatCurr`, 1 A, very high | `MaxGenChgBatCurr`, 1 A, medium | `MaxGenChgBatCurr`, 1 A, high |
+| HR 199-200 |  | — | not assessed | — | not assessed | — |
+| HR 201 |  | `PVChgFirstStopVolt`, 0.1 V, low (user override) | `PVChgFirstStopVolt`, 0.1 V, high | `PVChgFirstStopVolt`, 0.1 V, low (user override) | `PVChgFirstStopVolt`, 0.1 V, low name, medium unit | `PVChgFirstStopVolt`, n/a (inherited) |
+| HR 202 |  | — | `ForcedDischgStopVolt`, 0.1 V, high | — | `ForcedDischgStopVolt`, 0.1 V, low name, medium unit | `ForcedDischgStopVolt`, n/a (inherited) |
+| HR 203 |  | — | `GridRegulation`, high | — | `GridRegulation`, low | `GridRegulation`, low |
+| HR 204 |  | `BatCapacityMirror`, 1 Ah, high | `BatCapacityMirror`, 1 Ah, high | `BatCapacityMirror`, 1 Ah, high | `BatCapacityMirror`, 1 Ah, low | `BatCapacityMirror`, n/a (inherited) |
+| HR 205 |  | — | `GridType`, high | — | `GridType`, low | `GridType`, low |
+| HR 206 |  | — | `PeakShavingPower1`, 0.1 kW, high | — | `PeakShavingPower1`, 0.1 kW, medium | `PeakShavingPower1`, n/a (inherited) |
+| HR 207 |  | — | `PeakShavingStartSOC1`, 1 %, high | — | `PeakShavingStartSOC1`, 1 %, medium | `PeakShavingStartSOC1`, n/a (inherited) |
+| HR 208 |  | — | `PeakShavingStartVolt1`, 0.1 V, high | — | `PeakShavingStartVolt1`, 0.1 V, medium | `PeakShavingStartVolt1`, n/a (inherited) |
+| HR 209 | 📏 | — | b0-7 `PeakShavingT1StartHour`, 1 h, high<br>b8-15 `PeakShavingT1StartMinute`, 1 min, high | — | b0-7 `PeakShavingT1StartHour`, 1 h, medium<br>b8-15 `PeakShavingT1StartMinute`, 1 min, medium | b0-7 `PeakShavingT1StartHour`, n/a (inherited)<br>b8-15 `PeakShavingT1StartMinute`, n/a (inherited) |
+| HR 210 | 📏 | — | b0-7 `PeakShavingT1EndHour`, 1 h, high<br>b8-15 `PeakShavingT1EndMinute`, 1 min, high | — | b0-7 `PeakShavingT1EndHour`, 1 h, medium<br>b8-15 `PeakShavingT1EndMinute`, 1 min, medium | b0-7 `PeakShavingT1EndHour`, n/a (inherited)<br>b8-15 `PeakShavingT1EndMinute`, n/a (inherited) |
+| HR 211 | 📏 | — | b0-7 `PeakShavingT2StartHour`, 1 h, high<br>b8-15 `PeakShavingT2StartMinute`, 1 min, high | — | b0-7 `PeakShavingT2StartHour`, 1 h, medium<br>b8-15 `PeakShavingT2StartMinute`, 1 min, medium | b0-7 `PeakShavingT2StartHour`, n/a (inherited)<br>b8-15 `PeakShavingT2StartMinute`, n/a (inherited) |
+| HR 212 | 📏 | — | b0-7 `PeakShavingT2EndHour`, 1 h, high<br>b8-15 `PeakShavingT2EndMinute`, 1 min, high | — | b0-7 `PeakShavingT2EndHour`, 1 h, medium<br>b8-15 `PeakShavingT2EndMinute`, 1 min, medium | b0-7 `PeakShavingT2EndHour`, n/a (inherited)<br>b8-15 `PeakShavingT2EndMinute`, n/a (inherited) |
+| HR 213 |  | `SmartLoadStartVolt`, 0.1 V, high | `SmartLoadStartVolt`, 0.1 V, high | `SmartLoadStartVolt`, 0.1 V, high | `SmartLoadStartVolt`, 0.1 V, low name, medium unit | `SmartLoadStartVolt`, n/a (inherited) |
+| HR 214 |  | `SmartLoadEndVolt`, 0.1 V, high | `SmartLoadEndVolt`, 0.1 V, high | `SmartLoadEndVolt`, 0.1 V, high | `SmartLoadEndVolt`, 0.1 V, low name, medium unit | `SmartLoadEndVolt`, n/a (inherited) |
+| HR 215 |  | `SmartLoadStartSOC`, 1 %, high | `SmartLoadStartSOC`, 1 %, high | `SmartLoadStartSOC`, 1 %, high | `SmartLoadStartSOC`, 1 %, medium | `SmartLoadStartSOC`, n/a (inherited) |
+| HR 216 |  | `SmartLoadEndSOC`, 1 %, high | `SmartLoadEndSOC`, 1 %, high | `SmartLoadEndSOC`, 1 %, high | `SmartLoadEndSOC`, 1 %, medium | `SmartLoadEndSOC`, n/a (inherited) |
+| HR 217 |  | `SmartLoadStartPVPower`, 0.1 kW, high | `SmartLoadStartPVPower`, 0.1 kW, high | `SmartLoadStartPVPower`, 0.1 kW, high | `SmartLoadStartPVPower`, 0.1 kW, medium | `SmartLoadStartPVPower`, n/a (inherited) |
+| HR 218 |  | — | `PeakShavingStartSOC2`, 1 %, high | — | `PeakShavingStartSOC2`, 1 %, medium | `PeakShavingStartSOC2`, n/a (inherited) |
+| HR 219 |  | — | `PeakShavingStartVolt2`, 0.1 V, high | — | `PeakShavingStartVolt2`, 0.1 V, medium | `PeakShavingStartVolt2`, n/a (inherited) |
+| HR 220 |  | `ACCoupleStartSOC`, 1 %, high | `ACCoupleStartSOC`, 1 %, high | `ACCoupleStartSOC`, 1 %, high | `ACCoupleStartSOC`, 1 %, medium | `ACCoupleStartSOC`, n/a (inherited) |
+| HR 221 |  | `ACCoupleEndSOC`, 1 %, high | `ACCoupleEndSOC`, 1 %, high | `ACCoupleEndSOC`, 1 %, high | `ACCoupleEndSOC`, 1 %, medium | `ACCoupleEndSOC`, n/a (inherited) |
+| HR 222 |  | `ACCoupleStartVolt`, 0.1 V, high | `ACCoupleStartVolt`, 0.1 V, high | `ACCoupleStartVolt`, 0.1 V, high | `ACCoupleStartVolt`, 0.1 V, low name, medium unit | `ACCoupleStartVolt`, n/a (inherited) |
+| HR 223 |  | `ACCoupleEndVolt`, 0.1 V, high | `ACCoupleEndVolt`, 0.1 V, high | `ACCoupleEndVolt`, 0.1 V, high | `ACCoupleEndVolt`, 0.1 V, low name, medium unit | `ACCoupleEndVolt`, n/a (inherited) |
+| HR 224 |  | `HoldWord224`, 1 , low | `HoldWord224`, 1 , low | `HoldWord224`, 1 , low | `HoldWord224`, low | … |
+| HR 225 |  | `HoldWord225`, 1 , low | `HoldWord225`, 1 , low | `HoldWord225`, 1 , n/a (unused) | `HoldWord225`, low | … |
+| HR 226 |  | b2 `GridCTConnection`, high<br>b3 `RunWithoutGrid`, low<br>b4 `NPEConnectInner`, high<br>b15 `GenQuickChargeStart`, medium | b2 `GridCTConnection`, low<br>b3 `RunWithoutGrid`, high<br>b4 `NPEConnectInner`, low<br>b15 `GenQuickChargeStart`, low | b2 `GridCTConnection`, high<br>b3 `RunWithoutGrid`, low<br>b4 `NPEConnectInner`, high<br>b15 `GenQuickChargeStart`, low | b2 `GridCTConnection`, low<br>b3 `RunWithoutGrid`, low<br>b4 `NPEConnectInner`, low<br>b15 `GenQuickChargeStart`, low | … |
+| HR 227 |  | `SystemChargeSOCLimit`, 1 %, high | `SystemChargeSOCLimit`, 1 %, low | `SystemChargeSOCLimit`, 1 %, high | `SystemChargeSOCLimit`, 1 %, low name, medium unit | … |
+| HR 228 |  | `SystemChargeVoltLimit`, 0.1 V, high | `SystemChargeVoltLimit`, 0.1 V, low | `SystemChargeVoltLimit`, 0.1 V, high | `SystemChargeVoltLimit`, 0.1 V, low name, medium unit | … |
+| HR 229 |  | `HoldWord229`, 1 , low | — | `HoldWord229`, 1 , low | — | … |
+| HR 230-231 |  | — | not assessed | — | not assessed | … |
+| HR 232 |  | — | `PeakShavingPower2`, 0.1 kW, high | — | `PeakShavingPower2`, 0.1 kW, medium | … |
+| HR 233 |  | — | not assessed | — | not assessed | … |
+| HR 234 |  | `HoldWord234`, 1 , low | `HoldWord234`, 1 , low | `HoldWord234`, 1 , low | `HoldWord234`, low | … |
+| HR 235-236 |  | — | not assessed | — | not assessed | … |
+| HR 237 |  | `GenCoolTime`, 0.1 min, high | `GenCoolTime`, 0.1 min, high | `GenCoolTime`, 0.1 min, high (user override) | `GenCoolTime`, 0.1 min, medium | … |
+| HR 238-245 |  | — | not assessed | — | not assessed | … |
+| HR 246 |  | b0 `Fan3Slope`, n/a (unused)<br>b1-7 `Fan3MaxSpeed`, 1 %, n/a (unused)<br>b8 `Fan4Slope`, high<br>b9-15 `Fan4MaxSpeed`, 1 %, high | — | — | — | … |
+| HR 247 |  | b0 `Fan5Slope`, high<br>b1-7 `Fan5MaxSpeed`, 1 %, high | b0 `Fan5Slope`, n/a (not served)<br>b1-7 `Fan5MaxSpeed`, n/a (not served) | b0 `Fan5Slope`, n/a (not served)<br>b1-7 `Fan5MaxSpeed`, n/a (not served) | b0 `Fan5Slope`, n/a (not served)<br>b1-7 `Fan5MaxSpeed`, n/a (not served) | … |
+| HR 248-252 |  | — | not assessed | — | not assessed | … |
+| HR 253 |  | `RecoveryThresholdSOC`, 1 %, high name, medium default | — | `RecoveryThresholdSOC`, 1 %, high | `RecoveryThresholdSOC`, 1 %, low | … |
+| HR 254 |  | `RecoveryThresholdVolt`, 0.1 V, high name, medium default | — | `RecoveryThresholdVolt`, 0.1 V, high | `RecoveryThresholdVolt`, low | … |
+| HR 255 |  | `HoldWord255`, 1 , low | — | `HoldWord255`, 1 , low | — | … |

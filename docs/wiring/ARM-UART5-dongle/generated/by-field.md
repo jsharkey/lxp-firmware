@@ -485,6 +485,54 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `GenChgStartSOC` | Generator charging starts below this SOC, when it goes by SOC. | **HR 196** | **HR 196** | **HR 196** | HR 196 | **HR 196** |
 | `GenChgEndSOC` | Generator charging stops at or above this SOC, when it goes by SOC. | **HR 197** | **HR 197** | **HR 197** | HR 197 | **HR 197** |
 | `MaxGenChgBatCurr` | The most battery current while charging from the generator. | **HR 198** | **HR 198** | **HR 198** | HR 198 | **HR 198** |
+| `PVChgFirstStopVolt` | Charging the battery from PV before supplying the loads stops at this battery voltage. The SOC form is HR 75. | HR 201 | **HR 201** | HR 201 | HR 201 | HR 201 |
+| `ForcedDischgStopVolt` | Forced discharge stops when the battery falls to this voltage. | — | **HR 202** | — | HR 202 | HR 202 |
+| `GridRegulation` | The grid safety standard. A write reloads the grid-protection settings. | — | **HR 203** | — | HR 203 | HR 203 |
+| `BatCapacityMirror` | The capacity of a lead-acid battery bank. On some models it is the same store as HR 147. | **HR 204** | **HR 204** | **HR 204** | HR 204 | HR 204 |
+| `GridType` | The nominal voltage and layout of the grid. | — | **HR 205** | — | HR 205 | HR 205 |
+| `PeakShavingPower1` | The most power to take from the grid while peak shaving, set 1. | — | **HR 206** | — | HR 206 | HR 206 |
+| `PeakShavingStartSOC1` | Peak shaving starts at or below this SOC, when it goes by SOC, set 1. | — | **HR 207** | — | HR 207 | HR 207 |
+| `PeakShavingStartSOC2` | Peak shaving starts at or below this SOC, when it goes by SOC, set 2. Some sources call it the SOC at which peak shaving stops. | — | **HR 218** | — | HR 218 | HR 218 |
+| `PeakShavingStartVolt1` | Peak shaving starts at or below this battery voltage, when it goes by voltage, set 1. | — | **HR 208** | — | HR 208 | HR 208 |
+| `PeakShavingStartVolt2` | Peak shaving starts at or below this battery voltage, when it goes by voltage, set 2. Some sources call it the voltage at which peak shaving stops. | — | **HR 219** | — | HR 219 | HR 219 |
+| `PeakShavingT1StartHour` | The hour that peak-shaving window 1 starts. | — | **HR 209 b0-7** | — | HR 209 b0-7 | HR 209 b0-7 |
+| `PeakShavingT1StartMinute` | The minute that peak-shaving window 1 starts. | — | **HR 209 b8-15** | — | HR 209 b8-15 | HR 209 b8-15 |
+| `PeakShavingT1EndHour` | The hour that peak-shaving window 1 ends. | — | **HR 210 b0-7** | — | HR 210 b0-7 | HR 210 b0-7 |
+| `PeakShavingT1EndMinute` | The minute that peak-shaving window 1 ends. | — | **HR 210 b8-15** | — | HR 210 b8-15 | HR 210 b8-15 |
+| `PeakShavingT2StartHour` | The hour that peak-shaving window 2 starts. | — | **HR 211 b0-7** | — | HR 211 b0-7 | HR 211 b0-7 |
+| `PeakShavingT2StartMinute` | The minute that peak-shaving window 2 starts. | — | **HR 211 b8-15** | — | HR 211 b8-15 | HR 211 b8-15 |
+| `PeakShavingT2EndHour` | The hour that peak-shaving window 2 ends. | — | **HR 212 b0-7** | — | HR 212 b0-7 | HR 212 b0-7 |
+| `PeakShavingT2EndMinute` | The minute that peak-shaving window 2 ends. | — | **HR 212 b8-15** | — | HR 212 b8-15 | HR 212 b8-15 |
+| `SmartLoadStartVolt` | The smart load goes on at or above this battery voltage, when it goes by voltage. | **HR 213** | **HR 213** | **HR 213** | HR 213 | HR 213 |
+| `SmartLoadEndVolt` | The smart load goes off below this battery voltage, when it goes by voltage. | **HR 214** | **HR 214** | **HR 214** | HR 214 | HR 214 |
+| `SmartLoadStartSOC` | The smart load goes on at or above this SOC, when it goes by SOC. | **HR 215** | **HR 215** | **HR 215** | HR 215 | HR 215 |
+| `SmartLoadEndSOC` | The smart load goes off below this SOC, when it goes by SOC. | **HR 216** | **HR 216** | **HR 216** | HR 216 | HR 216 |
+| `SmartLoadStartPVPower` | The smart load also needs this much PV power. | **HR 217** | **HR 217** | **HR 217** | HR 217 | HR 217 |
+| `ACCoupleStartSOC` | AC coupling goes on at or below this SOC, when it goes by SOC. | **HR 220** | **HR 220** | **HR 220** | HR 220 | HR 220 |
+| `ACCoupleEndSOC` | AC coupling goes off at or above this SOC, when it goes by SOC. | **HR 221** | **HR 221** | **HR 221** | HR 221 | HR 221 |
+| `ACCoupleStartVolt` | AC coupling goes on at or below this battery voltage, when it goes by voltage. | **HR 222** | **HR 222** | **HR 222** | HR 222 | HR 222 |
+| `ACCoupleEndVolt` | AC coupling goes off at or above this battery voltage, when it goes by voltage. | **HR 223** | **HR 223** | **HR 223** | HR 223 | HR 223 |
+| `HoldWord224` | A holding register of unknown meaning. The name is ours. | HR 224 | HR 224 | HR 224 | HR 224 | — |
+| `HoldWord225` | A holding register of unknown meaning. The name is ours. | HR 225 | HR 225 | HR 225 | HR 225 | — |
+| `GridCTConnection` | Says that a current transformer measures the grid connection. | **HR 226 b2** | HR 226 b2 | **HR 226 b2** | HR 226 b2 | — |
+| `RunWithoutGrid` | For a system with no AC input. | HR 226 b3 | **HR 226 b3** | HR 226 b3 | HR 226 b3 | — |
+| `NPEConnectInner` | Turns the internal bond between neutral and ground on or off. It is a fixed bond, by the manuals. | **HR 226 b4** | HR 226 b4 | **HR 226 b4** | HR 226 b4 | — |
+| `GenQuickChargeStart` | A command or state flag. What it starts isn't traced. | HR 226 b15 | HR 226 b15 | HR 226 b15 | HR 226 b15 | — |
+| `SystemChargeSOCLimit` | Charging stops at this SOC, whatever the source, when it goes by SOC. 101 means no limit. | **HR 227** | HR 227 | **HR 227** | HR 227 | — |
+| `SystemChargeVoltLimit` | Charging stops at this battery voltage, whatever the source, when it goes by voltage. | **HR 228** | HR 228 | **HR 228** | HR 228 | — |
+| `HoldWord229` | A holding register of unknown meaning. The name is ours. | HR 229 | — | HR 229 | — | — |
+| `PeakShavingPower2` | The most power to take from the grid while peak shaving, set 2. | — | **HR 232** | — | HR 232 | — |
+| `HoldWord234` | A holding register of unknown meaning. The name is ours. | HR 234 | HR 234 | HR 234 | HR 234 | — |
+| `GenCoolTime` | How long to leave the generator's input alone after a run has ended. A fixed unloaded run of 2 minutes comes before it. | **HR 237** | **HR 237** | **HR 237** | HR 237 | — |
+| `Fan3Slope` | Holds fan 3 to its speed limit. While it is off, the limit is 100 %. | HR 246 b0 | — | — | — | — |
+| `Fan3MaxSpeed` | The highest speed of fan 3, while its custom limit is on. | HR 246 b1-7 | — | — | — | — |
+| `Fan4Slope` | Holds fan 4 to its speed limit. While it is off, the limit is 100 %. | **HR 246 b8** | — | — | — | — |
+| `Fan4MaxSpeed` | The highest speed of fan 4, while its custom limit is on. | **HR 246 b9-15** | — | — | — | — |
+| `Fan5Slope` | Holds fan 5 to its speed limit. While it is off, the limit is 100 %. | **HR 247 b0** | HR 247 b0 | HR 247 b0 | HR 247 b0 | — |
+| `Fan5MaxSpeed` | The highest speed of fan 5, while its custom limit is on. | **HR 247 b1-7** | HR 247 b1-7 | HR 247 b1-7 | HR 247 b1-7 | — |
+| `RecoveryThresholdSOC` | How far the SOC must rise above the discharge cut-off before discharging starts again. It isn't the Modbus PDF's BatLowBackSOC (HR 165). | **HR 253** | — | **HR 253** | HR 253 | — |
+| `RecoveryThresholdVolt` | How far the battery voltage must rise above the discharge cut-off before discharging starts again. It isn't the Modbus PDF's BatLowBackVoltage (HR 163). | **HR 254** | — | **HR 254** | HR 254 | — |
+| `HoldWord255` | A holding register of unknown meaning. The name is ours. | HR 255 | — | HR 255 | — | — |
 | `MaxBackFlow` | Cap on the power sent out to the grid. It only matters while export is enabled (HR 21 bit 15). | HR 103 | **HR 103** | HR 103 | HR 103 | HR 103 |
 | `MaxGridInputPower` | Cap on the power drawn from the grid. How the firmware keeps to it is not traced. | **HR 176** | HR 176 | **HR 176** | HR 176 | HR 176 |
 | `stSysEnable_HalfHourACChrStartEn` | By the Modbus PDF, the enable for the half-hour schedule table in HR 126-131. No reader is traced. | HR 120 b0 | HR 120 b0 | HR 120 b0 | HR 120 b0 | HR 120 b0 |
