@@ -4,11 +4,12 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 113 b0-1 | MasterOrSlave | parallel role (1 master, 2 slave; 12000XP master reports HR 112 value) | Parallel role status. 18kPV: 1 master / 2 slave from the configured role. 12000XP and 6000XP: a master reports its HR 112 system type (0, 1 or 3) and any other role reports 2, so decode 2 as "not master". What a standalone unit's peer sends is not traced. | HMI trace |
-| IR 113 b2-3 | SingleOrThreePhase | parallel phase (1 R/U, 2 S/V, 3 T/W) | The leg this unit is assigned to in a parallel system: 1 = U (R), 2 = V (S), 3 = W (T). Despite the name it isn't single-vs-three-phase. | HMI trace |
-| IR 113 b8-15 | ParallelNum | number of parallel inverters | Number of inverters in the parallel system, a plain count in the high byte (bits 8-15). The 18kPV manual allows 1-10 units, the 6000XP up to 16. | HMI trace |
+| IR 113 b0-1 | MasterOrSlave | Parallel role | This unit's role in a parallel system. **12000XP:** 0 = master, no parallel system; 1 = master, single-phase system; 2 = not master; 3 = master, three-phase system. A master sends its HR 112 setting. **18kPV:** 1 = master; 2 = slave. **6000XP:** 0 = master, no parallel system; 1 = master, single-phase system; 2 = not master; 3 = master, three-phase system. A master sends its HR 112 setting. **XR 60:** Not traced. | HMI trace |
+| IR 113 b2-3 | SingleOrThreePhase | Parallel phase | The leg this unit is assigned to in a parallel system. The Modbus PDF's name is misleading: it doesn't tell single from three phase. 1 = U or R; 2 = V or S; 3 = W or T. | HMI trace |
+| IR 113 b8-15 | ParallelNum | Units in parallel | How many inverters are in the parallel system. **18kPV:** The manual allows up to 10 units. **6000XP:** The manual allows up to 16 units. | HMI trace |
 
 ## Behavior
 
@@ -33,6 +34,7 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 113 b0-1 | MasterOrSlave | enum | 1 | 0 | no | conflict | no |
@@ -76,6 +78,7 @@ each cycle from the USART2 bank's parallel bytes, which the bank parser `sub_080
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 113 114` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 113 b0-1 | MasterOrSlave | enum | 1 | 0 | yes | very high | yes (parallel box `Role`) |
@@ -119,6 +122,7 @@ Information Display*, figure `Pnum : 02`, `Role : P`, `Phase : 1`, and text) and
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 113 b0-1 | MasterOrSlave | enum | 1 | 0 | no | medium | yes (manual only, untraced: p.37 LCD area 1 (parallel info, p.27), host/slave) |
@@ -150,6 +154,7 @@ count:
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 113 b0-1 | MasterOrSlave | enum | 1 | 0 | no | low | no |

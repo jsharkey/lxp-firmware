@@ -4,16 +4,17 @@
 
 ## Fields
 
-| reg | field | name | description | metadata source |
-|---|---|---|---|---|
-| IR 68 | (blank in Modbus PDF) | UART4 peripheral status bits | Status bits for the 12000XP's UART4 peripherals: bit 0 is set while AFCI frames arrive and cleared on timeout; other bits come from the UART4 meter code. Per-bit meaning not established; 18kPV and 6000XP serve RAM, not traced. | firmware trace |
-| IR 76 | (blank in Modbus PDF) | internal status bits | Internal status bits (12000XP: bit 0 set from an HMI handler, bits 2-3 follow fault bits). Meaning not established. | firmware trace |
-| IR 78 | (blank in Modbus PDF) | not served (constant 0) | Not served on the 12000XP or 6000XP (constant 0); the 18kPV serves RAM whose meaning isn't traced. | firmware trace |
-| IR 79 | (blank in Modbus PDF) | BMS pack-group count (low byte) + valid (bit 8) | BMS pack-group count (12000XP firmware): low byte = highest CAN pack index ÷ 4, plus 1 (minimum 1), i.e. how many 4-pack groups the per-pack bank IR 5000+ exposes; bit 8 set once packs are enumerated. Not traced on the 18kPV or 6000XP. | firmware trace |
-| IR 80 | (blank in Modbus PDF) | battery type / lithium brand echo (packed) | Packed echo of HR 0 bits (12000XP firmware): bits 0-1 = HR 0 bits 8-9, bits 2-6 = HR 0 bits 10-14, plus two more fields. Reading those HR 0 bits as battery type and lithium brand is a hypothesis, not traced. | firmware trace |
-| IR 114 | *Pload_home* (ours) | home-page load power on the 18kPV (no EPS term); not served on the 12000XP (constant 0) | 18kPV: the home page's load power in whole W (without the EPS term). Not served on the 12000XP or 6000XP (constant 0). | HMI trace |
-| IR 115-119 | (blank in Modbus PDF) | SN[0..9] mirror of HR 2-6 | Read-only copy of the 10-character inverter serial number, the same bytes as HR 2-6: 2 ASCII characters per register, low byte first (IR 115 = SN[0] \| SN[1]<<8 … IR 119 = SN[8] \| SN[9]<<8). | HMI trace |
-| IR 139 | (blank in Modbus PDF) | not served (constant 0) | Not served on the 12000XP or 6000XP (constant 0); the 18kPV serves RAM whose meaning isn't traced. | firmware trace |
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
+| reg | field | models | name | description | metadata source |
+|---|---|---|---|---|---|
+| IR 68 | Uart4Status | 12000XP, 18kPV (unconfirmed), 6000XP (unconfirmed), XR 60 (unconfirmed) | UART4 status bits | Status bits of the devices on UART4. Bit 0 is set while frames arrive from the AFCI board; the others come from the meter code. The name is ours. | firmware trace |
+| IR 76 | StatusBits76 | 12000XP, 18kPV (unconfirmed), 6000XP (unconfirmed), XR 60 (unconfirmed) | Internal status bits | Internal status bits of unknown meaning. The name is ours. **12000XP:** Bit 0 is set by an HMI handler. Bits 2 and 3 follow fault bits. | firmware trace |
+| IR 78 | Word78 | all | Unknown word 78 | A word of unknown meaning. The name is ours. | firmware trace |
+| IR 79 | BatPackGroups | 12000XP, 18kPV (unconfirmed), 6000XP (unconfirmed), XR 60 (unconfirmed) | BMS pack groups | Low byte: how many groups of four packs the per-pack registers (IR 5000 up) hold. Bit 8: set once the packs have been counted. The name is ours. **12000XP:** The highest CAN pack index divided by 4, plus 1. | firmware trace |
+| IR 80 | BatTypeEcho | 12000XP, 18kPV (unconfirmed), 6000XP (unconfirmed), XR 60 (unconfirmed) | Battery type copy | A packed copy of battery bits from HR 0, plus two more fields. Reading them as battery type and lithium brand is a guess. The name is ours. **12000XP:** Bits 0-1 are HR 0 bits 8-9. Bits 2-6 are HR 0 bits 10-14. | firmware trace |
+| IR 114 | Pload_home | all | Load power on the home page | The load power that the home page shows, without the EPS output. The name is ours. **XR 60:** This model has no screen. Which load it covers isn't traced. | HMI trace |
+| IR 115-119 | SerialNumber | all | Serial number | The 10-character serial number, a copy of HR 2-6. Two ASCII characters per register, the first in the low byte. | HMI trace |
+| IR 139 | ReactivePower | 12000XP, 18kPV (unconfirmed), 6000XP, XR 60 | Reactive power | A reactive power, worked out from an apparent and an active power. Which ones isn't traced. The name is ours. **18kPV:** Not traced. | firmware trace |
 
 ## Behavior
 
@@ -30,16 +31,17 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 68 | (blank in Modbus PDF) | — | — | — | no | low | no |
-| IR 76 | (blank in Modbus PDF) | — | — | — | no | low | no |
-| IR 78 | (blank in Modbus PDF) | — | — | — | no | n/a (not served) | no (user override: not on home; evidence alone: no) |
-| IR 79 | (blank in Modbus PDF) | — | 1 | 0 | no | low | no |
-| IR 80 | (blank in Modbus PDF) | — | — | — | no | low | no (user override: not on home; evidence alone: no) |
-| IR 114 | *Pload_home* (ours) | — | — | — | no | n/a (not served) | no |
-| IR 115-119 | (blank in Modbus PDF) | ASCII | — | — | yes | high | no |
-| IR 139 | (blank in Modbus PDF) | — | — | — | no | n/a (not served) | no |
+| IR 68 | Uart4Status | — | — | — | no | low | no |
+| IR 76 | StatusBits76 | — | — | — | no | low | no |
+| IR 78 | Word78 | — | — | — | no | n/a (not served) | no |
+| IR 79 | BatPackGroups | — | 1 | 0 | no | low | no |
+| IR 80 | BatTypeEcho | — | — | — | no | low | no (user override: not on home; evidence alone: no) |
+| IR 114 | Pload_home | — | — | — | no | n/a (not served) | no |
+| IR 115-119 | SerialNumber | ASCII | — | — | yes | high | no |
+| IR 139 | ReactivePower | — | — | — | no | n/a (not served) | no |
 
 ### Where the data comes from
 
@@ -83,16 +85,17 @@ Only the serial number is on a screen or in the 12000XP manual. None of these is
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 68 140` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 68 | (blank in Modbus PDF) | — | — | — | no | low | no |
-| IR 76 | (blank in Modbus PDF) | — | — | — | no | low | no |
-| IR 78 | (blank in Modbus PDF) | — | — | — | no | low | no (user override: not on home; evidence alone: no, only a `trace18k.py` lead for icon VP `50AC`) |
-| IR 79 | (blank in Modbus PDF) | — | 1 | 0 | no | low | no |
-| IR 80 | (blank in Modbus PDF) | — | — | — | no | low | no (user override: not on home; evidence alone: no, only a `trace18k.py` lead for battery icon VP `5015`) |
-| IR 114 | *Pload_home* (ours) | W | 1 | 0 | yes | high | yes (house W, VP `504D`) |
-| IR 115-119 | (blank in Modbus PDF) | ASCII | — | — | yes | high | no |
-| IR 139 | (blank in Modbus PDF) | — | — | — | no | low | no |
+| IR 68 | Uart4Status | — | — | — | no | low | no |
+| IR 76 | StatusBits76 | — | — | — | no | low | no |
+| IR 78 | Word78 | — | — | — | no | low | no (user override: not on home; evidence alone: no, only a `trace18k.py` lead for icon VP `50AC`) |
+| IR 79 | BatPackGroups | — | 1 | 0 | no | low | no |
+| IR 80 | BatTypeEcho | — | — | — | no | low | no (user override: not on home; evidence alone: no, only a `trace18k.py` lead for battery icon VP `5015`) |
+| IR 114 | Pload_home | W | 1 | 0 | yes | high | yes (house W, VP `504D`) |
+| IR 115-119 | SerialNumber | ASCII | — | — | yes | high | no |
+| IR 139 | ReactivePower | — | — | — | no | low | no |
 
 ### Where each register lives (18kPV)
 
@@ -125,16 +128,17 @@ the GEN-port power on generator input or while AC coupling is engaged. See
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 68 | (blank in Modbus PDF) | — | — | — | no | low | no |
-| IR 76 | (blank in Modbus PDF) | — | — | — | no | low | no |
-| IR 78 | (blank in Modbus PDF) | — | — | — | no | n/a (not served) | no |
-| IR 79 | (blank in Modbus PDF) | — | 1 | 0 | no | low | no |
-| IR 80 | (blank in Modbus PDF) | — | — | — | no | low | no |
-| IR 114 | *Pload_home* (ours) | — | — | — | no | n/a (not served) | no |
-| IR 115-119 | (blank in Modbus PDF) | ASCII | — | — | no | high | yes (manual only, untraced: p.37 LCD area 1, serial number) |
-| IR 139 | (blank in Modbus PDF) | — | — | — | no | n/a (not served) | no |
+| IR 68 | Uart4Status | — | — | — | no | low | no |
+| IR 76 | StatusBits76 | — | — | — | no | low | no |
+| IR 78 | Word78 | — | — | — | no | n/a (not served) | no |
+| IR 79 | BatPackGroups | — | 1 | 0 | no | low | no |
+| IR 80 | BatTypeEcho | — | — | — | no | low | no |
+| IR 114 | Pload_home | — | — | — | no | n/a (not served) | no |
+| IR 115-119 | SerialNumber | ASCII | — | — | no | high | yes (manual only, untraced: p.37 LCD area 1, serial number) |
+| IR 139 | ReactivePower | — | — | — | no | n/a (not served) | no |
 
 ### Where each register lives (6000XP)
 
@@ -159,16 +163,17 @@ the GEN-port power on generator input or while AC coupling is engaged. See
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 68 | (blank in Modbus PDF) | — | — | — | no | low | no |
-| IR 76 | (blank in Modbus PDF) | — | — | — | no | low | no |
-| IR 78 | (blank in Modbus PDF) | — | — | — | no | low | no |
-| IR 79 | (blank in Modbus PDF) | — | 1 | 0 | no | low | no |
-| IR 80 | (blank in Modbus PDF) | — | — | — | no | low | no |
-| IR 114 | *Pload_home* (ours) | W | 1 | 0 | no | low | no |
-| IR 115-119 | (blank in Modbus PDF) | ASCII | — | — | no | low | no |
-| IR 139 | (blank in Modbus PDF) | var | 1 | 0 | no | low | no |
+| IR 68 | Uart4Status | — | — | — | no | low | no |
+| IR 76 | StatusBits76 | — | — | — | no | low | no |
+| IR 78 | Word78 | — | — | — | no | low | no |
+| IR 79 | BatPackGroups | — | 1 | 0 | no | low | no |
+| IR 80 | BatTypeEcho | — | — | — | no | low | no |
+| IR 114 | Pload_home | W | 1 | 0 | no | low | no |
+| IR 115-119 | SerialNumber | ASCII | — | — | no | low | no |
+| IR 139 | ReactivePower | var | 1 | 0 | no | low | no |
 
 ### Where each register lives (XR 60)
 

@@ -63,6 +63,82 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `VacT` | The Modbus PDF's name. No model is known to serve it. | — | — | IR 14? | — | — |
 | `VepsT` | The Modbus PDF's name. No model is known to serve it. | — | — | IR 22? | — | — |
 | `VepsS` | The Modbus PDF's name. No model is known to serve it. | — | — | — | IR 21? | — |
+| `FaultCode` | One bit per active fault; 0 is no fault. Bit 16 is code E016. On the inverters, bits follow their cause and don't latch. What a bit means depends on the model. generated/fault-codes.md lists them. | **IR 60** | **IR 60** | **IR 60** | IR 60 | IR 122 |
+| `WarningCode` | One bit per active warning; 0 is no warning. Bit 8 is code W008. On the inverters, bits follow their cause and don't latch. What a bit means depends on the model. generated/fault-codes.md lists them. | **IR 62** | **IR 62** | **IR 62** | IR 62 | IR 124 |
+| `Tradiator1` | A power-stage temperature, without its decimal. The place it is measured depends on the model. | **IR 65** | **IR 65** | **IR 65** | IR 65 | — |
+| `Tradiator2` | Another power-stage temperature, without its decimal. The place it is measured depends on the model. | **IR 66** | **IR 66** | **IR 66** | IR 66 | — |
+| `Uart4Status` | Status bits of the devices on UART4. Bit 0 is set while frames arrive from the AFCI board; the others come from the meter code. The name is ours. | IR 68 | IR 68? | IR 68? | IR 68? | — |
+| `RunningTime` | Seconds in operation. Clearing the energy record (HR 11) resets it. | IR 69 | IR 69 | IR 69 | IR 69 | — |
+| `AutoTestStart` | Whether the grid-protection self-test has been started. | IR 71 b0-3 | IR 71 b0-3 | IR 71 b0-3 | IR 71 b0-3 | — |
+| `ubAutoTestStatus` | How the grid-protection self-test stands. The codes are the Modbus PDF's and aren't traced. | IR 71 b4-7 | IR 71 b4-7 | IR 71 b4-7 | IR 71 b4-7 | — |
+| `ubAutoTestStep` | Which trip point the self-test is on: a voltage (V) or frequency (F) limit, low (L) or high (H). The codes are the Modbus PDF's and aren't traced. | IR 71 b8-11 | IR 71 b8-11 | IR 71 b8-11 | IR 71 b8-11 | — |
+| `wAutoTestLimit` | Trip limit of the current step. The unit follows the step (IR 71 bits 8-11). | IR 72 | IR 72 | IR 72 | IR 72 | — |
+| `uwAutoTestDefaultTime` | Set trip time of the current step, copied from the step's holding register. | IR 73 | IR 73 | IR 73 | IR 73 | — |
+| `uwAutoTestTripValue` | The value at which the step tripped. The unit follows the step (IR 71 bits 8-11). | IR 74 | IR 74 | IR 74 | IR 74 | — |
+| `uwAutoTestTripTime` | How long the step took to trip. | IR 75 | IR 75 | IR 75 | IR 75 | — |
+| `StatusBits76` | Internal status bits of unknown meaning. The name is ours. | IR 76 | IR 76? | IR 76? | IR 76? | — |
+| `ACInputType` | Which source is on the AC input. Mask the bit: the rest of the word holds other flags. | **IR 77 b0** | IR 77 b0 | **IR 77 b0** | IR 77 b0 | — |
+| `ACCoupleFlow` | Set while AC couple is active and its power (IR 153) isn't 0. The name is ours. | IR 77 b1 | IR 77 b1 | IR 77 b1 | IR 77 b1? | — |
+| `ACCoupleActive` | Whether AC couple is on. The name is ours. | **IR 77 b2** | **IR 77 b2** | **IR 77 b2** | IR 77 b2? | — |
+| `SmartLoadFlow` | Set while Smart Load is active and its power (IR 232) isn't 0. The name is ours. | IR 77 b3 | IR 77 b3? | IR 77 b3 | IR 77 b3? | — |
+| `SmartLoadActive` | Smart Load is enabled (HR 179 bit 13) and its controller has engaged. The name is ours. | **IR 77 b4** | IR 77 b4? | **IR 77 b4** | IR 77 b4? | — |
+| `StatusBit77_5` | Set on every pass of the status routine. Its meaning isn't known. The name is ours. | IR 77 b5 | IR 77 b5? | IR 77 b5 | IR 77 b5? | — |
+| `StatusBits77_6` | Not traced on any model. The name is ours. | IR 77 b6-15 | IR 77 b6-15 | IR 77 b6-15 | IR 77 b6-15 | — |
+| `BatPackGroups` | Low byte: how many groups of four packs the per-pack registers (IR 5000 up) hold. Bit 8: set once the packs have been counted. The name is ours. | IR 79 | IR 79? | IR 79? | IR 79? | — |
+| `BatTypeEcho` | A packed copy of battery bits from HR 0, plus two more fields. Reading them as battery type and lithium brand is a guess. The name is ours. | IR 80 | IR 80? | IR 80? | IR 80? | — |
+| `MaxChgCurr` | The most current the battery may be charged with. | **IR 81** | **IR 81** | **IR 81** | IR 81 | — |
+| `MaxDischgCurr` | The most current the battery may deliver. | **IR 82** | **IR 82** | **IR 82** | IR 82 | — |
+| `ChargeVoltRef` | The voltage the battery is charged to. | **IR 83** | **IR 83** | **IR 83** | IR 83 | — |
+| `DischgCutVolt` | The voltage at which discharging stops, as the BMS reports it. | **IR 84** | **IR 84** | **IR 84** | IR 84 | — |
+| `BatStatus0_BMS` | A status word that the Modbus PDF gives to the BMS. | IR 85 | — | IR 85 | IR 85 | — |
+| `BatStatus1_BMS` | A status word that the Modbus PDF gives to the BMS. | IR 86 | — | IR 86 | IR 86 | — |
+| `BatStatus2_BMS` | The Modbus PDF only calls it BMS status 2. Where it is traced, the high byte is the request flags of the battery's CAN frame 0x35C. | IR 87 | — | IR 87 | IR 87 | — |
+| `BatStatus3_BMS` | The Modbus PDF only calls it BMS status 3. Where it is traced, it holds the same bits as FaultCode_BMS (IR 99). | IR 88 | — | IR 88 | IR 88 | — |
+| `BatStatus4_BMS` | The Modbus PDF only calls it BMS status 4. Where it is traced, it holds the same bits as WarningCode_BMS (IR 100). | IR 89 | — | IR 89 | IR 89 | — |
+| `SafetyWord1` | A status word from the safety processor, not from the battery. Its meaning isn't known. | IR 90 | — | — | — | — |
+| `SafetyWord2` | A status word from the safety processor, not from the battery. Its meaning isn't known. | IR 92 | — | — | — | — |
+| `SafetyWord3` | A status word from the safety processor, not from the battery. Its meaning isn't known. | IR 94 | — | — | — | — |
+| `BatStatus_INV` | The inverter's own summary of the battery state, as bits. | **IR 95** | — | IR 95 | IR 95 | — |
+| `BatParallelNum` | How many packs the BMS reports in parallel. | IR 96 | IR 96 | IR 96 | IR 96 | — |
+| `BatCapacity` | Capacity of the whole battery bank. | **IR 97** | **IR 97** | **IR 97** | IR 97 | — |
+| `BatCurrent_BMS` | Battery current as the BMS reports it. Positive is charging. The Modbus PDF's 0.01 A is wrong. | **IR 98** | **IR 98** | **IR 98** | IR 98 | — |
+| `FaultCode_BMS` | The BMS's own fault and protection bits, passed on raw. Screens call it BMSEvent1. | **IR 99** | **IR 99** | **IR 99** | IR 99 | — |
+| `WarningCode_BMS` | The BMS's own warning and alarm bits, passed on raw. Screens call it BMSEvent2. | **IR 100** | **IR 100** | **IR 100** | IR 100 | — |
+| `MaxCellVolt_BMS` | Highest cell voltage in the battery bank. | **IR 101** | **IR 101** | **IR 101** | IR 101 | — |
+| `MinCellVolt_BMS` | Lowest cell voltage in the battery bank. | **IR 102** | **IR 102** | **IR 102** | IR 102 | — |
+| `MaxCellTemp_BMS` | Highest cell temperature in the battery bank. | **IR 103** | **IR 103** | **IR 103** | IR 103 | — |
+| `MinCellTemp_BMS` | Lowest cell temperature in the battery bank. | **IR 104** | **IR 104** | **IR 104** | IR 104 | — |
+| `DspWord105` | A telemetry word divided by 10. Not a BMS update state, whatever the Modbus PDF says. | IR 105 | — | IR 105 | — | — |
+| `CycleCnt_BMS` | Charge and discharge cycles, from the BMS. | **IR 106** | **IR 106** | **IR 106** | IR 106 | — |
+| `BatVoltSample_INV` | Battery voltage as the inverter measures it, not the BMS. | **IR 107** | **IR 107** | **IR 107** | IR 107 | — |
+| `MasterOrSlave` | This unit's role in a parallel system. | IR 113 b0-1 | **IR 113 b0-1** | IR 113 b0-1 | IR 113 b0-1 | — |
+| `SingleOrThreePhase` | The leg this unit is assigned to in a parallel system. The Modbus PDF's name is misleading: it doesn't tell single from three phase. | **IR 113 b2-3** | **IR 113 b2-3** | **IR 113 b2-3** | IR 113 b2-3 | — |
+| `ParallelNum` | How many inverters are in the parallel system. | **IR 113 b8-15** | **IR 113 b8-15** | **IR 113 b8-15** | IR 113 b8-15 | — |
+| `SerialNumber` | The 10-character serial number, a copy of HR 2-6. Two ASCII characters per register, the first in the low byte. | **IR 115** | **IR 115** | **IR 115** | IR 115 | — |
+| `VBusP` | Voltage of the positive half of the DC bus. | **IR 120** | **IR 120** | **IR 120** | IR 120 | — |
+| `EPSVoltL1N` | Voltage of the backup (EPS) output, L1 to neutral. | **IR 127** | **IR 127** | **IR 127** | IR 127 | — |
+| `EPSVoltL2N` | Voltage of the backup (EPS) output, L2 to neutral. | **IR 128** | **IR 128** | **IR 128** | IR 128 | — |
+| `Peps_L1N` | Active power of the backup (EPS) output, leg L1. | **IR 129** | **IR 129** | **IR 129** | IR 129 | — |
+| `Peps_L2N` | Active power of the backup (EPS) output, leg L2. | **IR 130** | **IR 130** | **IR 130** | IR 130 | — |
+| `Seps_L1N` | Apparent power of the backup (EPS) output, leg L1. | **IR 131** | **IR 131** | **IR 131** | IR 131 | — |
+| `Seps_L2N` | Apparent power of the backup (EPS) output, leg L2. | **IR 132** | **IR 132** | **IR 132** | IR 132 | — |
+| `EepsL1N_day` | Energy from the backup (EPS) output today, leg L1. | **IR 133** | **IR 133** | **IR 133** | IR 133 | — |
+| `EepsL2N_day` | Energy from the backup (EPS) output today, leg L2. | **IR 134** | **IR 134** | **IR 134** | IR 134 | — |
+| `EepsL1N_all` | Energy from the backup (EPS) output over the unit's life, leg L1. | **IR 135** | **IR 135** | **IR 135** | IR 135 | — |
+| `EepsL2N_all` | Energy from the backup (EPS) output over the unit's life, leg L2. | **IR 137** | **IR 137** | **IR 137** | IR 137 | — |
+| `Tinner` | A board temperature, without its decimal. Which sensor it is depends on the model. | — | **IR 64** | IR 64 | IR 64 | — |
+| `OcpCount` | How often the hardware over-current protection has tripped. Wraps at 65535. | — | **IR 67** | — | IR 67 | — |
+| `Word78` | A word of unknown meaning. The name is ours. | — | IR 78 | — | IR 78 | — |
+| `BMSFWUpdateState` | The Modbus PDF's name: 1 upgrading, 2 successful, 3 failed. No model is known to serve it. | — | IR 105? | — | IR 105? | — |
+| `T1` | A temperature on another board than IR 64-66. The Modbus PDF calls it 12K BT temperature. Not the T1 on the screens, which is IR 65. | — | **IR 108** | — | IR 108 | — |
+| `Pload_home` | The load power that the home page shows, without the EPS output. The name is ours. | — | **IR 114** | — | IR 114 | — |
+| `ReactivePower` | A reactive power, worked out from an apparent and an active power. Which ones isn't traced. The name is ours. | — | IR 139? | — | IR 139 | — |
+| `Tbat` | The Modbus PDF's name for this temperature. The battery's own cell temperatures are IR 103 and 104. | — | — | IR 67 | — | — |
+| `BatStatus5_BMS` | A status word that the Modbus PDF gives to the BMS. | — | — | IR 90? | IR 90 | — |
+| `BatStatus6_BMS` | A status word that the Modbus PDF gives to the BMS. | — | — | IR 91? | IR 91 | — |
+| `BatStatus7_BMS` | A status word that the Modbus PDF gives to the BMS. | — | — | IR 92? | IR 92 | — |
+| `BatStatus8_BMS` | A status word that the Modbus PDF gives to the BMS. | — | — | IR 93? | IR 93 | — |
+| `BatStatus9_BMS` | A status word that the Modbus PDF gives to the BMS. | — | — | IR 94? | IR 94 | — |
 | `GenVolt` | Voltage at the generator port. | **IR 121** | **IR 121** | **IR 121** | IR 121 | — |
 | `GenFreq` | Frequency at the generator port. | **IR 122** | **IR 122** | **IR 122** | IR 122 | — |
 | `GenPower` | Power at the GEN port. The port also carries AC-coupled PV, so it isn't always a generator's. | — | **IR 123** | IR 123? | IR 123 | — |
@@ -95,8 +171,6 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `GenRelayCount` | A count of changes on the hardware input that follows the generator / smart-port relay. | — | — | — | IR 146 | — |
 | `RelayGridReason` | Two debug codes, one byte each. The values aren't decoded. | — | — | — | IR 148 | — |
 | `ParallelStartReason` | Why a parallel system isn't allowed to start (1-13). 2, 3 and 4 go with warnings 12, 13 and 15; the rest aren't decoded. | — | — | — | IR 151 | — |
-| `FaultCode` | One bit per active fault; 0 is no fault. What each bit means depends on the model. | — | — | — | — | IR 122 |
-| `WarningCode` | One bit per active warning; 0 is no warning. What each bit means depends on the model. | — | — | — | — | IR 124 |
 | `ACSource` | Which source the unit has selected. 1 is also the fallback, so it doesn't prove the grid is up. | — | — | — | — | IR 126 |
 | `MaxBackFlow` | Cap on the power sent out to the grid. It only matters while export is enabled (HR 21 bit 15). | HR 103 | **HR 103** | HR 103 | HR 103 | HR 103 |
 | `MaxGridInputPower` | Cap on the power drawn from the grid. How the firmware keeps to it is not traced. | **HR 176** | HR 176 | **HR 176** | HR 176 | HR 176 |

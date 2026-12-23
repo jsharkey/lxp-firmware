@@ -24,7 +24,19 @@ moved:
   IR026_027-Ptogrid_Ptouser.md: IR 26-27
   IR028_059-energy-counters.md: IR 28-37, IR 40-59
   IR038_039-Vbus1_Vbus2.md: IR 38-39
+  IR060_063-FaultCode_WarningCode.md: IR 60-63
+  IR064_067-temperatures.md: IR 64-67
+  IR068_139-reserved-gaps.md: IR 68, IR 76, IR 78-80, IR 114-119, IR 139
+  IR069_070-RunningTime.md: IR 69-70
+  IR071_075-AutoTest.md: IR 71-75
+  IR077-ACInputType.md: IR 77
+  IR081_106-BMS.md: IR 81-106
+  IR107-BatVoltSample_INV.md: IR 107
+  IR108_112-aux-temps-dormant.md: IR 108-112
+  IR113-ParallelInfo.md: IR 113
+  IR120-VBusP.md: IR 120
   IR121_126-generator.md: IR 121-126
+  IR127_138-EPS-split-phase.md: IR 127-138
   IR140_152-AFCI.md: IR 140-152
   HR103-MaxBackFlow.md: HR 103
   HR120-SysEnable.md: HR 120

@@ -7,7 +7,7 @@ files.yaml (which per-register files have moved to the data). See data/README.md
 
   * the field and model tables inside each moved per-register file, in place. The text around them
     is written by hand;
-  * generated/: by-register.md, by-field.md, settings.md and registers.json (for lxp-esphome).
+  * generated/: by-register.md, by-field.md, fault-codes.md, settings.md and registers.json (for lxp-esphome).
 
 A file that hasn't moved keeps its hand-written tables, and those stay authoritative.
 
@@ -37,10 +37,10 @@ FILES = {"12000XP": "12000xp", "18kPV": "18kpv", "6000XP": "6000xp", "XR 60": "x
 ABSENT = {"not_served": "—", "always_0": "always 0", "not_assessed": "not assessed"}
 # ratings of a register that has nothing to rate: no code uses it on that model
 NOT_RATED = {"unused": "n/a (unused)", "inherited": "n/a (inherited)"}
-RATINGS = ["low", "medium", "high", "very high"]
-FIELD_KEYS = {"name", "description", "topic", "source", "words", "values", "parts", "was", "aka"}
-ENTRY_KEYS = {"field", "unit", "scale", "decimals", "screen_decimals", "more_values", "rating", "override", "traced",
-              "home", "home_note", "unconfirmed", "note", "range", "default", "values", "needs", "since", "older", "byte_order", "when"}
+RATINGS = ["conflict", "low", "medium", "high", "very high"]
+FIELD_KEYS = {"name", "description", "topic", "source", "words", "values", "parts", "was", "aka", "signed", "high_first"}
+ENTRY_KEYS = {"field", "unit", "scale", "decimals", "screen_decimals", "more_values", "rating", "override", "provisional", "traced",
+              "home", "home_note", "unconfirmed", "note", "range", "default", "values", "needs", "since", "older", "byte_order", "when", "flags", "source"}
 OLDER_KEYS = {"versions", "unit", "scale", "range", "default"}
 # screen: what the inverter's own screen offers; manual: what its manual allows; write: what a Modbus
 # write accepts; parallel: the same once the inverter is set up as parallel; unknown: our docs give
@@ -105,11 +105,13 @@ def numbers(data, kind, space):
     return old.expand(str(data.get(kind, {}).get(space, "")))
 
 
-def rating_text(e):
-    """The confidence cell the prose tables use."""
+def rating_text(e, word=None):
+    """The confidence cell the prose tables use. word: "low" or "high", for that half of a pair only."""
     if e.get("override"):
-        return f"{e['override']} (user override)"
+        return f"{e['override']} (user override{', provisional' if e.get('provisional') else ''})"
     r = e["rating"]
+    if isinstance(r, dict) and f"{word} word" in r:
+        r = r[f"{word} word"]
     if r in list(NOT_RATED):
         return NOT_RATED[r]
     return ", ".join(f"{v} {k}" for k, v in r.items()) if isinstance(r, dict) else r
@@ -118,7 +120,7 @@ def rating_text(e):
 def is_high(e):
     """Whether every rated attribute is high or very high, after any override."""
     r = e.get("override") or e["rating"]
-    return r not in list(NOT_RATED) and all(RATINGS.index(v) >= 2 for v in (r.values() if isinstance(r, dict) else [r]))
+    return r not in list(NOT_RATED) and all(RATINGS.index(v) >= RATINGS.index("high") for v in (r.values() if isinstance(r, dict) else [r]))
 
 
 def span(text):
@@ -146,6 +148,12 @@ def check_setting(where, space, e):
     if "older" in e and any(int(v, 16) >= e["since"] for v in re.findall(r"0x\w+", str(e["older"]["versions"]))):
         errors.append(f"{where}: an older version isn't older than since")
     return errors
+
+
+def check_flags(where, e):
+    """Errors in the names of a word's single bits: {bit: [name, rating]}, or {bit: unused}."""
+    return [f"{where}: flag {n}: needs [name, rating] or unused" for n, v in e.get("flags", {}).items()
+            if v != "unused" and not (isinstance(v, list) and len(v) == 2 and isinstance(v[0], str) and v[1] in RATINGS)]
 
 
 def offer(e):
@@ -261,7 +269,7 @@ def load():
                     errors.append(f"{where}: bad override")
                 if e.get("byte_order", "inferred") not in ("inferred", "unstated"):
                     errors.append(f"{where}: byte_order must be inferred or unstated")
-                errors += check_setting(where, space, e)
+                errors += check_setting(where, space, e) + check_flags(where, e)
                 if e.get("unconfirmed") and r != "low":
                     errors.append(f"{where}: unconfirmed, so it must be rated low")
                 # one meaning per word and per bit; bits may name part of a word that has its own entry
@@ -298,29 +306,30 @@ def data_facts(fields, models):
                 f = fields[e["field"]]
                 n = f.get("words", 1)
                 for reg, i in ((r, i) for r in regs for i in range(n)):
-                    word = "" if n == 1 else f" {'LH'[i]}" if n == 2 else f" w{i + 1}"
+                    half = ("high", "low") if f.get("high_first") else ("low", "high")
+                    word = "" if n == 1 else f" {half[i][0].upper()}" if n == 2 else f" w{i + 1}"
                     key = (m, space, reg + i, b)
                     while key in out:  # another meaning, by its "when"
                         key += ("or",)
                     out[key] = {
-                        "field": f.get("was", e["field"]) + word, **doc_cells(m, space, e),
-                        "range": range_facts(e), "tranche": str(data.get("tranche", {}).get(reg, "—")),
-                        "source": f["source"], "unconfirmed": bool(e.get("unconfirmed"))}
+                        "field": f.get("was", e["field"]) + word, **doc_cells(m, space, e, f, half[i] if n == 2 else None),
+                        "range": range_facts(e), "tranche": str(data.get("tranche", {}).get(reg, "—")) if space == "HR" else "—",
+                        "source": e.get("source", f["source"]), "unconfirmed": bool(e.get("unconfirmed"))}
             for kind in ABSENT:
                 for reg in numbers(data, kind, space):
                     out[m, space, reg, None] = kind
     return out
 
 
-def doc_cells(m, space, e):
+def doc_cells(m, space, e, f, word=None):
     """The cells of a model table that hold one plain fact each."""
     dec, traced = str(e.get("decimals", "—")), e.get("traced", False)
     if "screen_decimals" in e:
         dec += f" ({SCREEN[m]} shows {e['screen_decimals']})"
     home = f"yes ({e['home']})" if "home" in e else f"no ({e['home_note']})" if "home_note" in e else "no"
-    return {"unit": e.get("unit", "—"), "scale": str(e.get("scale", "—")), "decimals": dec,
+    return {"unit": e.get("unit", "—"), "scale": str(e.get("scale", "—")) + (" (signed)" if f.get("signed") else ""), "decimals": dec,
             "traced": "no" if not traced else "yes" if traced is True else f"yes ({traced})",
-            "confidence": rating_text(e), "home": home if space == "IR" else "—"}
+            "confidence": rating_text(e, word), "home": home if space == "IR" else "—"}
 
 
 def range_cell(m, e):
@@ -467,9 +476,10 @@ def read_docs(scopes=None):
                     while isinstance(out.get(key), dict):  # another meaning, by another setting
                         key += ("or",)
                     steps = tranche.get(reg) if space == "HR" and m != old.GB else None
+                    halves = re.fullmatch(r"(.*) low word, (.*) high word", r[6])
                     out[key] = {
                         "field": field, "unit": r[2], "scale": r[3], "decimals": r[4], "traced": r[5],
-                        "confidence": r[6], "home": "—" if space == "HR" else "no" if m == old.GB else r[7],
+                        "confidence": halves[1 + (reg != places[0][0])] if halves else r[6], "home": "—" if space == "HR" else "no" if m == old.GB else r[7],
                         "range": parse_range(r[7]) if space == "HR" else {},
                         "tranche": steps[old.MODELS.index(m)] if steps else "—",
                         "source": source[r[0], r[1]], "unconfirmed": (r[0], r[1], m) in maybe}
@@ -522,6 +532,33 @@ def read_limits():
     return out, errors
 
 
+def doc_flags():
+    """{(model, field, bit): rating} from the per-bit tables of the fault and warning words."""
+    out = {}
+    text = open(glob.glob(os.path.join(old.DIR, "IR060_063*.md"))[0], encoding="utf-8").read()
+    parts = re.split(r"^## (.+)$", text, flags=re.M)
+    for m, body in zip(parts[1::2], parts[2::2]):
+        if m not in MODELS:
+            continue
+        tables = [t for t in re.findall(r"^\| bit \|.*\n(?:\|.*\n)+", body, re.M) if "rating |" in t.split("\n")[0]]
+        for field, table in zip(("FaultCode", "WarningCode"), tables):
+            for line in table.split("\n")[2:-1]:
+                r = old.split_row(line)
+                rating = re.match(r"\**(very high|high|medium|low|conflict|n/a)", r[-1])[1]
+                for n in old.expand(r[0]):
+                    out[m, field, n] = "unused" if rating == "n/a" or "(unused" in r[-1] else rating
+    return out
+
+
+def compare_flags(models):
+    """Errors where the data's flags and those tables rate a bit differently."""
+    docs = doc_flags()
+    ours = {(m, e["field"], n): v if v == "unused" else v[1] for m in MODELS for _, e in entries(models[m], "IR")
+            if e["field"] in ("FaultCode", "WarningCode") for n, v in e.get("flags", {}).items()}
+    return [f"{m} {field} bit {n}: the docs rate it {docs.get((m, field, n))}, the data {ours.get((m, field, n))}"
+            for m, field, n in sorted(set(docs) | set(ours)) if docs.get((m, field, n)) != ours.get((m, field, n))], len(docs)
+
+
 def compare_docs(fields, models):
     """(facts compared, errors)."""
     ours, (docs, _, errors) = data_facts(fields, models), read_docs(SCOPES)
@@ -541,13 +578,15 @@ def compare_docs(fields, models):
     errors += read_docs()[2]  # every row of every file must be readable, moved or not
     limits, errs = read_limits()
     errors += errs
+    errs, flags = compare_flags(models)
+    errors += errs
     for m in old.MODELS:
         ours = models[m].get("limits") or {}
         for group in sorted(set(ours) | set(limits[m])):
             a, b = limits[m].get(group, {}), ours.get(group, {})
             errors += [f"{m}: limits: {group}: HR {reg}: write-order.md says {a.get(reg)}, the data {b.get(reg)}"
                        for reg in sorted(set(a) | set(b)) if a.get(reg) != b.get(reg)]
-    return len(docs) + sum(len(g) for m in limits.values() for g in m.values()), errors
+    return len(docs) + flags + sum(len(g) for m in limits.values() for g in m.values()), errors
 
 
 # --- output
@@ -566,7 +605,7 @@ def cell(fields, data, space, reg):
         word = next((reg - r for r in regs if r <= reg < r + n), None)
         if word is None:
             continue
-        what = f"`{e['field']}`" + ("" if n == 1 else [" low word", " high word"][word] if n == 2
+        what = f"`{e['field']}`" + ("" if n == 1 else [" low word", " high word"][word != bool(fields[e["field"]].get("high_first"))] if n == 2
                                     else f" word {word + 1} of {n}")
         if b:
             what = f"{bits_text(b)} {what}"
@@ -576,7 +615,7 @@ def cell(fields, data, space, reg):
         if unit in ("enum", "bool"):
             unit = ""
         if "scale" in e and unit not in ("raw", "bits", "code"):
-            unit = f"{e['scale']} {unit}"
+            unit = e["scale"] if isinstance(e["scale"], str) else f"{e['scale']} {unit}"
         texts.append(", ".join(x for x in (what, unit, rating_text(e)) if x))
         ids.append((e["field"], bool(e.get("unconfirmed"))))
     return "<br>".join(texts), frozenset(ids)
@@ -614,6 +653,22 @@ def render_by_field(fields, models):
                     for s in SCOPE for k, e in entries(models[m], s) if e["field"] == fid]
             at.append(", ".join(here) or "—")
         out.append(f"| `{fid}` | {f['description']} | " + " | ".join(at) + " |")
+    return "\n".join(out) + "\n"
+
+
+def render_flags(fields, models):
+    out = ["# Fault and warning codes", "",
+           "**Generated** by [`tools/dongle_data.py`](../../../../tools/dongle_data.py). Do not edit by hand.", "",
+           "What each bit of a status word means on each model. **Bold** is rated high or very high there; the others show their rating.",
+           "A `·` is a bit that model doesn't use, or uses only as a placeholder. The evidence is in",
+           "[`IR060_063`](../IR060_063-FaultCode_WarningCode.md)."]
+    for fid in dict.fromkeys(e["field"] for m in MODELS for _, e in entries(models[m], "IR") if "flags" in e):
+        here = {m: e["flags"] for m in MODELS for _, e in entries(models[m], "IR") if e["field"] == fid and "flags" in e}
+        out += ["", f"## {fields[fid]['name']} (`{fid}`)", "", "| bit | " + " | ".join(here) + " |", "|" + "---|" * (len(here) + 1)]
+        for n in sorted(set().union(*here.values())):
+            row = [f.get(n, "unused") for f in here.values()]
+            out.append(f"| {n} | " + " | ".join("·" if v == "unused" else f"**{v[0]}**" if is_high({"rating": v[1]})
+                                                 else f"{v[0]} ({v[1]})" for v in row) + " |")
     return "\n".join(out) + "\n"
 
 
@@ -675,12 +730,12 @@ def render_settings(fields, models):
 EDIT_NOTE = "<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->"
 
 
-def reg_cell(space, key, words):
+def reg_cell(space, key, words, high_first=False):
     regs, bits = parse_key(key)
     text = f"{space} {key if len(regs) > 1 else regs[0]}".replace(f" {bits_text(bits)}" if bits else "\0", "")
-    if words == 2:
+    if words == 2 and not high_first:  # "a/b" means low word first
         text += f"/{regs[0] + 1}"
-    elif words > 2:
+    elif words > 1:
         text += f"-{regs[0] + words - 1}"
     return text + (f" {bits_text(bits)}" if bits else "")
 
@@ -699,6 +754,8 @@ def described(fields, fid, notes):
         out.append(codes_text(f["values"]))
     if "parts" in f:
         out.append("; ".join(f"Bits {p['bits']}: {p['name']}" for p in f["parts"].values()) + ".")
+    if f.get("high_first"):
+        out.append("The high word comes first.")
     return " ".join(out + [f"**{m}:** {n}" for m, n in notes])
 
 
@@ -729,9 +786,12 @@ def doc_tables(name, fields, models, body):
                     if first in rows[r]:
                         unused.setdefault(r, {})[m] = {"not_served": "n/a (not served)", "always_0": "n/a (unused)",
                                                        "not_assessed": "—"}[kind]
-    label = {r: [reg_cell(space, r[2], fields[r[3]].get("words", 1)), fields[r[3]].get("was", r[3])] for r in order}
+    label = {r: [reg_cell(space, r[2], fields[r[3]].get("words", 1), fields[r[3]].get("high_first")), fields[r[3]].get("was", r[3])] for r in order}
     inverters = [m for m in here if m != old.GB]
     on = {r: [m for m in inverters if m in rows[r] or m in unused.get(r, {})] for r in order}
+    # registers no model uses get rows of their own, without a field
+    served = set().union(*map(covers, order))
+    empty = [run for run in re.split(r", ", old.ranges(regs - served)) if run]
     split = any(on[r] != inverters or any(e.get("unconfirmed") for e in rows[r].values()) for r in order)
     out = {"Fields": [old.SPLIT_COLS if split else old.FIELD_COLS]}
     for r in order:
@@ -744,17 +804,22 @@ def doc_tables(name, fields, models, body):
                     f"Refused unless {e['needs']} is set." if "needs" in e else "", e.get("note", "")) if x))
                  for m, e in rows[r].items()]
         out["Fields"].append(label[r] + ([("all" if sure == old.MODELS else ", ".join(sure))] if split else [])
-                             + [f["name"], described(fields, r[3], [n for n in notes if n[1]]), f["source"]])
+                             + [f["name"], described(fields, r[3], [n for n in notes if n[1]]),
+                                next(iter(rows[r].values())).get("source", f["source"])])
+    for run in empty:
+        out["Fields"].append([f"{space} {run}", "—"] + (["all"] if split else [])
+                             + ["not served", "Not served on any model: reads 0.", "firmware trace"])
     for m in here:
         last = "home" if space == "IR" and m != old.GB else "range"
         out[m] = [old.MODEL_COLS["IR"] if last == "home" else old.GB_COLS]
         for r in order:
             if m in rows[r]:
-                c, e = doc_cells(m, space, rows[r][m]), rows[r][m]
+                c, e = doc_cells(m, space, rows[r][m], fields[r[3]]), rows[r][m]
                 end = c["home"] if last == "home" else range_cell(m, e) if space == "HR" else "read-only"
                 out[m].append(label[r] + [c[k] for k in ("unit", "scale", "decimals", "traced", "confidence")] + [end])
             elif m in unused.get(r, {}):
                 out[m].append(label[r] + ["—", "—", "—", "no", unused[r][m], "no" if last == "home" else "—"])
+        out[m] += [[f"{space} {run}", "—", "—", "—", "—", "no", "n/a (not served)", "no" if last == "home" else "—"] for run in empty]
     return {k: "\n".join(["| " + " | ".join(v[0]) + " |", "|" + "---|" * len(v[0])]
                          + ["| " + " | ".join(c.replace("|", "\\|") for c in row) + " |" for row in v[1:]])
             for k, v in out.items()}
@@ -896,6 +961,13 @@ def compare_esphome(root, fields, models):
                     want = sum(1 << n for n in want) if want else None
                     if mask != want:
                         errors.append(f"{where}: bitmask {mask}, the data says {want}")
+                    names = re.search(r"NAMES\[32\] = \{(.*?)\};", item.get("lambda") or "", re.S)
+                    if names or "flags" in hit and item["id"].endswith("_human"):
+                        got = [x.strip('"') for x in re.findall(r'nullptr|"[^"]*"', names[1])] if names else []
+                        for n, v in enumerate(hit.get("flags", {}).get(n, "unused") for n in range(32)):
+                            want_ = v[0] if v != "unused" and is_high({"rating": v[1]}) else "nullptr"
+                            if got[n:n + 1] != [want_]:
+                                errors.append(f"{where}: bit {n}: {got[n:n + 1]}, the data says {want_}")
                     if section == "number":
                         errors += [f"{where}: {x}" for x in check_number(item, hit, value, subs)]
                     if section == "select":
@@ -908,10 +980,11 @@ def compare_esphome(root, fields, models):
                     got = {"unit": item.get("unit_of_measurement"), "decimals": item.get("accuracy_decimals"),
                            "scale": next((f["multiply"] for f in item.get("filters") or []
                                           if isinstance(f, dict) and "multiply" in f), 1),
-                           "words": 2 if "DWORD" in item.get("value_type", "") else 1}
+                           "words": 2 if "DWORD" in item.get("value_type", "") else 1,
+                           "signed": item.get("value_type", "").startswith("S_")}
                     data = {"unit": hit.get("unit"), "decimals": hit.get("decimals"), "scale": hit.get("scale", 1),
-                            "words": fields[hit["field"]].get("words", 1)}
-                    if data["unit"] == "raw":
+                            "words": fields[hit["field"]].get("words", 1), "signed": fields[hit["field"]].get("signed", False)}
+                    if data["unit"] in ("raw", "enum", "count", "bits"):
                         data["unit"] = None
                     errors += [f"{where}: {c} {got[c]}, the data says {data[c]}" for c in got
                                if got[c] != data[c] and (c != "decimals" or data[c] is not None)]
@@ -940,7 +1013,7 @@ def main():
     else:
         outputs = {os.path.join(GEN, name): render(fields, models) for name, render in (
             ("by-register.md", render_by_register), ("by-field.md", render_by_field),
-            ("settings.md", render_settings), ("registers.json", render_json))}
+            ("fault-codes.md", render_flags), ("settings.md", render_settings), ("registers.json", render_json))}
         for name in FILES_YAML["moved"]:
             outputs[os.path.join(old.DIR, name)], errs = render_doc(name, fields, models)
             errors += errs

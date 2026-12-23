@@ -4,10 +4,10 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 69 | RunningTime L | Running time (low word of u32) | Low word of a u32 run-time counter in seconds (IR 70 is the high word). On the 12000XP it counts up once a second only while the operating state is 3 or above, so standby, fault and programming time don't count; HR 11's energy/run-time reset clears it. 18kPV and 6000XP serve a u32 the same way; their writers' state gating isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 70 | RunningTime H | Running time (high word of u32) | High word of the same u32 run-time counter as IR 69. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 69/70 | RunningTime | Running time | Seconds in operation. Clearing the energy record (HR 11) resets it. **12000XP:** Counts only in operating states 3 and up, so not in standby, fault or firmware update. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ## Behavior
 
@@ -22,10 +22,10 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 69 | RunningTime L | s | 1 | 0 | no | medium | no |
-| IR 70 | RunningTime H | s | 1 | 0 | no | medium | no |
+| IR 69/70 | RunningTime | s | 1 | 0 | no | medium | no |
 
 ### Where the data comes from
 
@@ -46,10 +46,10 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 69 | RunningTime L | s | 1 | 0 | no | low | no |
-| IR 70 | RunningTime H | s | 1 | 0 | no | low | no |
+| IR 69/70 | RunningTime | s | 1 | 0 | no | low | no |
 
 - **Served from:** u32 `0x20007f9c` (`tools/reg_ram_trace.py` on FAAB-1Bxx). Its writer on this image isn't traced.
 - **Shown as:** nothing. No DWIN filler reads that RAM (`tools/dwin_vp_trace.py`, both the 50xx and the 51xx settings
@@ -67,10 +67,10 @@
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 69 | RunningTime L | s | 1 | 0 | no | medium | no |
-| IR 70 | RunningTime H | s | 1 | 0 | no | medium | no |
+| IR 69/70 | RunningTime | s | 1 | 0 | no | medium | no |
 
 ### Where each register lives (6000XP)
 
@@ -91,10 +91,10 @@ Neither is shown on the emulated segment LCD (`tools/seg6k.py`).
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 69 | RunningTime L | s | 1 | 0 | no | low | no |
-| IR 70 | RunningTime H | s | 1 | 0 | no | low | no |
+| IR 69/70 | RunningTime | s | 1 | 0 | no | low | no |
 
 ### Where each register lives (XR 60)
 
