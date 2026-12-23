@@ -212,6 +212,9 @@ manual source for that model. It is used **where the EG4 manual is silent or vag
 | 18kPV | LXP-LB-US 12K, `UM-LXPUS02001E01` (2025; also `1.0-AA` 2023) — `lxp-factory/18kpv/oem-luxpower/` | byte-identical (`FAAB-1Bxx`); other releases differ in single constants |
 | 12000XP | SNA-US 12K, `UM-SNAUS02001` (2024-10-11) — `lxp-factory/12000xp/oem-luxpower/` | identical through `ceaa-05xx`. EG4's `07xx` was built on Lux `06xx` with new settings (HR 75, 201, 253, 254), different defaults and a diverged DSP (`xx09`) |
 
+The other two models have no twin manual to use ([docs/54](../../54-luxpower-vs-eg4-firmware.md#the-gridboss-and-the-xr-60)):
+LuxPower's catalogue covers the GridBOSS's twin, but a catalogue isn't a manual, so it's no rating signal.
+
 Cite it as "Lux SNA-US 6000 manual p.N", "Lux LXP-LB-US 12K manual p.N" or "Lux SNA-US 12K
 manual p.N" (printed page). The comparison of the 6000XP and 18kPV manuals with EG4's is in
 [docs/55](../../55-luxpower-manuals-vs-eg4.md).

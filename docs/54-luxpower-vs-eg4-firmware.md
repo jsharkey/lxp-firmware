@@ -505,3 +505,32 @@ What changed inside either DSP is not decoded (no C28x disassembler here).
 *(Static, alignment metric: medium. Relocation inflates the distance, but the same
 metric is applied to every pair, so the ordering holds.)*
 
+## The GridBOSS and the XR 60
+
+Checked 2026-12-23 against LuxPower's US catalogue of 2026-11-17, its downloads index, its update server (swept 2026-12-20) and the Monitor Center scripts.
+
+**The GridBOSS is LuxPower's PowerHub.** ✅
+- **Firmware:** `IAAB-11xx_MIDBOX_M3_20241113_App.hex` has the same CRC32 on both servers, under the device type `POWER_HUB`.
+- **Hardware:** the catalogue and EG4's spec sheet give the same size (500 × 800 mm, about 180 mm deep), weight (25 kg), NEMA 3R rating, three inverter ports,
+  125 A generator port and four smart ports of 125, 80, 60 and 60 A.
+- **One difference:** LuxPower gives the inverter ports 90 A, EG4 100 A.
+
+**The XR 60's inverter has a LuxPower-branded version in the scripts, but no published product.** 🟡
+- The scripts' `isGenMbUs18K` tests the same device type, 18 kW power code, machine type and battery voltage class as `Flex100`. It differs in the brand
+  number (0, not 4) and also asks for the US version.
+- `MB` probably means a medium-voltage battery, as `LB` and `HB` mean low and high. ❓ That is a guess.
+- LuxPower's catalogue, downloads index and update server have no such model, and no `FCAA` firmware.
+
+**The nearest published model is the GEN2-LB-US 18K,** which has a 48 V battery and firmware `FDAA`:
+
+| | GEN2-LB-US 18K | XR 60 |
+|---|---|---|
+| PV | 26 kW, 120-440 V, 34 / 34 / 17 A | the same |
+| output from PV and battery | 18 kW, 75 A | the same |
+| output from the battery alone | 15 kW, 62.5 A | the same |
+| battery | 40-60 V, 315 A | about 75-118 V |
+| grid passthrough | 200 A | 100 A |
+
+So its PV and AC sides look alike, but its battery settings can't be used for the XR 60.
+
+**Manuals:** LuxPower's downloads index had none for the PowerHub, the GEN2-LB-US 18K or a medium-voltage 18K. Its manual for the smaller GEN-LB-US 9.6K PRO-16K doesn't mention them.
