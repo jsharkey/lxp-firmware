@@ -249,7 +249,8 @@ registers through the dongle, and its *Monitor* and *Data* tabs show the input r
 | **Monitor Center chapter of the model's own manual** | 12000XP manual §16 *Monitor Center Settings* (pp.65-73); 18kPV manual v2.4.2 / v2.1 *Installer Settings* and Monitor Center glossaries; 6000XP manual v1.1.7-v1.6.3 *End User Settings* / *Installer Settings*; GridBOSS manual v2.0.8 §10 (pp.60-65), v2.0.2 and v1.2.2 §9, v1.1.6 §8 | it is the manual |
 | **EG4 Monitor Center Overview** v1.1.0 (EG4, 2026; 55 pages) | `lxp-factory/monitor-center/EG4-Monitor-Center-Overview.pdf` (md5 `5f80a4fc53c2ac1adba30380c9d6ce1a`) | **background only** |
 
-**Nothing has been fetched for a 6000XP or an XR 60.** Their Monitor Center evidence is the chapter in their own manual (the XR 60 has none). The [EG4 Connect app](#eg4-connect-app-owner-decision-2026-12) covers both.
+**Nothing has been fetched for a 6000XP.** Its Monitor Center evidence is the chapter in its own manual. For the **XR 60** we have the live, data and event pages and two days of
+history of a real unit, but no settings page ([below](#a-model-with-no-screen-owner-decision-2026-12)). The [EG4 Connect app](#eg4-connect-app-owner-decision-2026-12) covers both.
 
 What a page fetched for the model gives, the same as the manual's own Monitor Center chapter:
 
@@ -319,6 +320,26 @@ How to apply it:
 - **Ranges** are `app` in the data: cited, never offered, as one list serves every firmware. [`tools/eg4_app.py`](../../../tools/eg4_app.py) fills them in.
 - **Traced keeps its meaning:** the app makes a row traced only where an HMI/LCD trace was waiting for a second signal.
 - **Cell wording:** `EG4 Connect (XR 60) has "<label>" here`, then the earlier evidence.
+
+### A model with no screen (owner decision, 2026-12)
+
+**Where a model has no LCD or HMI to trace, the Monitor Center or the EG4 Connect app can make a rating high, if it clearly identifies the register for that model.**
+A model that has a screen still needs it: nothing here changes for the 12000XP, 18kPV, 6000XP or GridBOSS. Today the rule covers the **XR 60** only.
+
+| what identifies the register for the model | rating |
+|---|---|
+| **EG4 Connect** lists the setting or action for the model, with its register | **high**, even where we haven't traced what it does |
+| **The Monitor Center** shows the reading for a real unit of the model, and our trace of that model's firmware says the register carries it | **high** |
+| **The Monitor Center** has a name for the setting, its scripts give this model a range of its own, and our trace shows the same use | **high** |
+| a column heading that our trace contradicts, or that nothing ties to the register | no change |
+| a list that isn't per model, such as the site's event names or the app's input table | no change |
+
+- **Never very high.** That needs a screen.
+- **`traced` stays `no`,** as it means an HMI or LCD trace.
+- **The basis cell still says what we haven't traced.** High is about what the register is, not about how well a setting works.
+- **The XR 60's unit** is on EG4's public demo station, fetched 2026-12-23 (`lxp-factory/firmware_archive/eg4_demo/`, private): firmware `FCAA-080A`, a newer release than the
+  image we traced. The 200 stored samples cover charging from the grid, discharging to it and standby. PV, generator, off-grid load, faults and warnings read 0 throughout, so
+  for those the site gives the name and our trace the rest. What it showed: [docs/65](../../65-monitor-center-working-mode.md#a-real-xr-60).
 
 ### Live reports from other owners' units (owner decision, 2026-12)
 
@@ -883,22 +904,21 @@ own manual (v1.0). Its register map looks like the 18kPV's ([`docs/58`](../../58
 decision (2026-12) **no 18kPV evidence or rating is carried over**.
 
 - **No panel.** The XR 60 has no LCD, so `traced` is always `no`, `XR 60 home` is always `no` for an input register, and
-  **high** needs the model's settings in the [EG4 Connect app](#eg4-connect-app-owner-decision-2026-12). Input registers have no such source, so they stop at **medium**.
+  **high** comes from the EG4 Connect app or the Monitor Center, under [the rule for a model with no screen](#a-model-with-no-screen-owner-decision-2026-12).
 - **Medium** needs a meaning from the Modbus PDF or the XR 60 manual, plus XR 60 firmware behaviour that fits it. Behaviour
   means a black-box run (energy counters, battery CAN frames, time windows, resets), a comparison in the code with a value
   of known meaning, or write limits that suit the quantity. A setting the manual names counts for its name alone.
 - **Low** is a served register with only a name from the Modbus PDF, or a name that comes from our work on other models.
   Registers past the PDF (HR 199 and up, HR 0/1, several HR 179 bits) stay low even where the code clearly does something
-  fitting, unless the XR 60 manual or EG4 Connect names the setting. The basis then says what the code does.
+  fitting, unless the XR 60 manual, EG4 Connect or the Monitor Center names it. The basis then says what the code does.
 - **`n/a (not served)`:** the register answers a constant without reading RAM, or the request gets an exception.
 - **Units:** a `—` on a served field means the XR 60's own scale is open. Where the unit is given on a low row it is the
   one the name implies, not a finding.
 - **Assumption behind the battery rows:** the field meanings of CAN frames `0x351`, `0x355`, `0x356`, `0x359`, `0x373` and
   `0x379` are those of the common low-voltage battery protocol. The trace proves which frame bytes reach which register.
-- **Not used for ratings:** the Monitor Center, as nothing was fetched for an XR 60. GridBOSS manual v2.0.8 p.60 says that the XR 60 is supported only in the EG4 Connect app and
-  doesn't appear in the Monitor Center. The site's scripts do know it, as `Flex100`
-  ([docs/65](../../65-monitor-center-working-mode.md#the-xr-60)). Their ranges are cited. Nor is [battery firmware](#battery-firmware-owner-decision-2026-12), whose
-  images are for lower-voltage batteries.
+- **The Monitor Center does have it,** as `FlexBOSS Pro` or `Flex100` in its scripts, though GridBOSS manual v2.0.8 p.60 says that the XR 60 is supported only in the EG4
+  Connect app ([docs/65](../../65-monitor-center-working-mode.md#the-xr-60)).
+- **Not used for ratings:** [battery firmware](#battery-firmware-owner-decision-2026-12), whose images are for lower-voltage batteries.
 - **Defaults and ranges** are those after the firmware's own factory reset (HR 11 = 2) in the emulator. Ranges are for one
   register at a time, so a limit that follows another register is shown at that register's default. HR 0 was 0, so limits
   set by the power rating may differ on a real unit. HR 66, 74, 82 and 103 were also run at the 18.0 kW rating.
@@ -910,7 +930,7 @@ counters, power words, and what the settings switch) and `tools/write6k.py --xr6
 **The DSP is run too** (2026-12): `tools/xr60_dsp.py` and `tools/xr60_behave.py` write a register over Modbus on the ARM, pass the
 ARM's own frames to the DSP's own parser and call one DSP routine at a time. That counts as a black-box run, so it can carry a
 medium where a document gives the same meaning. DSP code that was only read (📖) stays low unless the basis cell says
-otherwise. Peripherals, interrupts and the control loops are not emulated, and no real XR 60 has been captured.
+otherwise. Peripherals, interrupts and the control loops are not emulated. No real XR 60 has been read over Modbus; EG4's site has shown us one.
 
 ## The home columns (`12000XP home`, `18kPV home`)
 

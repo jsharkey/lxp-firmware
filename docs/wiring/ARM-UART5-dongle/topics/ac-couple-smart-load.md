@@ -494,35 +494,35 @@ SNA-US 6000 manual gives 0-25.5 kW, default 0.5 kW (p.37 setting 31 `Smart Load 
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 77 b0 | ACInputType | enum | 1 | 0 | no | medium | no |
-| IR 77 b1 | ACCoupleFlow | bool | — | — | no | medium | no |
+| IR 77 b0 | ACInputType | enum | 1 | 0 | no | high | no |
+| IR 77 b1 | ACCoupleFlow | bool | — | — | no | high | no |
 | IR 77 b2 | ACCoupleActive | bool | — | — | no | medium | no |
 | IR 77 b3 | SmartLoadFlow | bool | — | — | no | medium | no |
 | IR 77 b4 | SmartLoadActive | bool | — | — | no | medium | no |
 | IR 77 b5 | StatusBit77_5 | bool | — | — | no | low | no |
 | IR 77 b6-15 | StatusBits77_6 | bits | — | — | no | low | no |
-| IR 153 | Paccouple | W | 1 | 0 | no | medium | no |
+| IR 153 | Paccouple | W | 1 | 0 | no | high | no |
 | IR 232 | Psmart | W | 1 | 0 | no | medium | no |
 | IR 233 | Eaccouple_day | kWh | 0.1 | 1 | no | low | no |
 | IR 234/235 | Eaccouple_all | kWh | 0.1 | 1 | no | low | no |
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 213 | SmartLoadStartVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 800-1180; follows HR 214; Monitor Center 750-1180 (1000) |
-| HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 750-1130; follows HR 213; Monitor Center 750-1180 (800) |
+| HR 213 | SmartLoadStartVolt | V | 0.1 | 1 | no | high | Modbus 800-1180; follows HR 214; Monitor Center 750-1180 (1000) |
+| HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | no | high | Modbus 750-1130; follows HR 213; Monitor Center 750-1180 (800) |
 | HR 215 | SmartLoadStartSOC | % | 1 | 0 | no | high | Modbus 5-100; follows HR 216; EG4 Connect 0-100 (90) |
 | HR 216 | SmartLoadEndSOC | % | 1 | 0 | no | high | Modbus 0-95; follows HR 215; EG4 Connect 0-100 (60) |
 | HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | no | high | Modbus 0-255; EG4 Connect 0-120 (5) |
 | HR 220 | ACCoupleStartSOC | % | 1 | 0 | no | high | Modbus 0-100; Monitor Center 0-80; EG4 Connect 0-99 (100) |
 | HR 221 | ACCoupleEndSOC | % | 1 | 0 | no | high | Modbus 1-255; follows HR 220; Monitor Center 0-100; EG4 Connect 0-100 (255) |
-| HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 750-1130; follows HR 223; Monitor Center 750-1180 (750) |
-| HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 800-1180; follows HR 222; Monitor Center 750-1180 (1180) |
+| HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | no | high | Modbus 750-1130; follows HR 223; Monitor Center 750-1180 (750) |
+| HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | no | high | Modbus 800-1180; follows HR 222; Monitor Center 750-1180 (1180) |
 
 <!-- End of the generated part. -->
 
 ### IR 77 — ACInputType
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, the EG4 Connect app and the Monitor Center; the XR 60 has no LCD, so nothing is traced, and the app or the Monitor Center can make a rating high ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -534,8 +534,9 @@ SNA-US 6000 manual gives 0-25.5 kW, default 0.5 kW (p.37 setting 31 `Smart Load 
 
 | field | basis |
 |---|---|
-| IR 77 bit 0 | **medium:** setting the byte behind this bit makes the firmware count generator energy (IR 124), so it marks the generator as the source |
-| IR 77 bit 1, IR 77 bit 3 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): bit 1 = more than about 135 W flowing in at the generator port with AC couple on; bit 3 = more than about 135 W flowing out with smart load on. The Modbus PDF does not name the bits; the manual describes both uses of the port. Bit 1 also needs a DSP flag that was set by hand |
+| IR 77 bit 0 | **high:** Monitor Center (XR 60) shows the generator in place of the grid for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also setting the byte behind this bit makes the firmware count generator energy (IR 124), so it marks the generator as the source |
+| IR 77 bit 1 | **high:** the Monitor Center shows the AC-couple flow for a real XR 60 from `_12KAcCoupleInverterFlow` ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)), off in the samples. Also as in the next row |
+| IR 77 bit 1, IR 77 bit 3 | **medium for bit 3:** black-box on the ARM (`tools/xr60_trace.py inputs`): bit 1 = more than about 135 W flowing in at the generator port with AC couple on; bit 3 = more than about 135 W flowing out with smart load on. The Modbus PDF does not name the bits; the manual describes both uses of the port. Bit 1 also needs a DSP flag that was set by hand |
 | IR 77 bit 2, IR 77 bit 4 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): plain copies of HR 179 bit 11 (AC couple) and bit 13 (smart load) |
 | IR 77 bit 5, IR 77 bits 6-15 | **low:** served; the Modbus PDF does not name this bit and its meaning is not traced |
 
@@ -559,11 +560,11 @@ SNA-US 6000 manual gives 0-25.5 kW, default 0.5 kW (p.37 setting 31 `Smart Load 
 
 | field | basis |
 |---|---|
-| HR 213, HR 214 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. The firmware does compare it with the battery voltage in the smart-load routine, which gives the 0.1 V scale |
+| HR 213, HR 214 | **high:** the Monitor Center writes it as `_12K_HOLD_SMART_LOAD_START_VOLT` and `…_END_VOLT`, and its scripts give the XR 60 a range of its own, 75-118 V ([rule](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also the firmware does compare it with the battery voltage in the smart-load routine, which gives the 0.1 V scale |
 | HR 215, HR 216 | **high:** EG4 Connect (XR 60) has "Smart Load Start", "Smart Load End" here. Also black-box (`tools/xr60_trace.py settings`): the smart load goes on at the start SOC and off at the end SOC. The manual names both |
 | HR 217 | **high:** EG4 Connect (XR 60) has "Start PV Power" here. Also black-box (`tools/xr60_trace.py settings`): the smart load also needs this much PV power, and 12 means 1200 W, so the scale is 0.1 kW. The manual names the setting |
 | HR 220, HR 221 | **high:** EG4 Connect (XR 60) has "AC Couple Start SOC", "AC Couple End SOC" here. Also black-box (`tools/xr60_trace.py settings`): AC couple goes on at or below the start SOC and off at the end SOC, which is how the manual describes the Existing PV Link |
-| HR 222, HR 223 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. The firmware does compare it with the battery voltage in the AC-couple routine, which gives the 0.1 V scale |
+| HR 222, HR 223 | **high:** the Monitor Center writes it as `_12K_HOLD_AC_COUPLE_START_VOLT` and `…_END_VOLT`, and its scripts give the XR 60 a range of its own, 75-118 V ([rule](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also the firmware does compare it with the battery voltage in the AC-couple routine, which gives the 0.1 V scale |
 
 ### IR 153, 232-235 — AC couple and smart load power and energy
 
@@ -580,7 +581,7 @@ SNA-US 6000 manual gives 0-25.5 kW, default 0.5 kW (p.37 setting 31 `Smart Load 
 
 | field | basis |
 |---|---|
-| IR 153 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): power flowing **in** at the generator port, only with AC couple on (HR 179 bit 11) and above about 135 W. IR 123 shows the same power |
+| IR 153 | **high:** Monitor Center (XR 60) shows `acCouplePower(W)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also black-box on the ARM (`tools/xr60_trace.py inputs`): power flowing **in** at the generator port, only with AC couple on (HR 179 bit 11) and above about 135 W. IR 123 shows the same power |
 | IR 232 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): power flowing **out** of the generator port. It shows with smart load off as well, so check IR 77 bit 4 before calling it smart load |
 | IR 233, IR 234-235 | **low:** always 0 as far as found: neither the energy counters nor any DSP record moves it, and nothing in the image was found to write it (📖). AC-coupled energy is not counted here |
 

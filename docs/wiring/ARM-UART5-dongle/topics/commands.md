@@ -200,12 +200,12 @@ Effect of a single-bit write (write handler `sub_08036524`, HR 11 case at `0x080
 | HR 11 b4 | ResetSetting.MonitorData | command | — | — | no | low | write-only command |
 | HR 11 b5 | ResetSetting.BMSChgSWOn | command | — | — | no | low | write-only command |
 | HR 11 b6 | ResetSetting.BMSDischgSWOn | command | — | — | no | low | write-only command |
-| HR 11 b7 | ResetSetting.InvReboot | command | — | — | no | medium | write-only command |
+| HR 11 b7 | ResetSetting.InvReboot | command | — | — | no | high | write-only command |
 | HR 11 b8-15 | ResetSetting.rsvd | — | — | — | no | low | write-only command |
 
 <!-- End of the generated part. -->
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, the EG4 Connect app and the Monitor Center; the XR 60 has no LCD, so nothing is traced, and the app or the Monitor Center can make a rating high ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 ### Where each register lives (XR 60)
 
@@ -219,7 +219,7 @@ Effect of a single-bit write (write handler `sub_08036524`, HR 11 case at `0x080
 |---|---|
 | HR 11 bit 0 | **low:** accepted and queued; its effect is not shown. The register itself always reads 1 |
 | HR 11 bit 1 | **high:** EG4 Connect (XR 60) has a reset-to-defaults action that sets it. Also black-box: writing it reloads the factory defaults at once |
-| HR 11 bit 7 | **medium:** EG4 Connect (XR 60) has a restart action that sets it, as in the Modbus PDF. Accepted and queued; its effect is not shown |
+| HR 11 bit 7 | **high:** EG4 Connect (XR 60) has a restart action that sets it, as in the Modbus PDF. Accepted and queued; its effect is not shown. The app naming it is enough on a model with no screen ([rule](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)) |
 | HR 11 bit 2, HR 11 bit 3, HR 11 bit 4, HR 11 bit 5, HR 11 bit 6, HR 11 bits 8-15 | **low:** accepted and queued; its effect is not shown. The register itself always reads 1 |
 
 ## GridBOSS

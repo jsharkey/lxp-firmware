@@ -325,30 +325,30 @@ Monitor Center Energy glossary (v2.4.2 p.60; v2.1 p.62, v1.3.0 p.45).
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 28 | Epv1_day | kWh | 0.1 | 1 | no | medium | no |
-| IR 29 | Epv2_day | kWh | 0.1 | 1 | no | medium | no |
-| IR 30 | Epv3_day | kWh | 0.1 | 1 | no | medium | no |
-| IR 31 | Einv_day | kWh | 0.1 | 1 | no | medium | no |
-| IR 32 | Erec_day | kWh | 0.1 | 1 | no | medium | no |
-| IR 33 | Echg_day | kWh | 0.1 | 1 | no | medium | no |
-| IR 34 | Edischg_day | kWh | 0.1 | 1 | no | medium | no |
-| IR 35 | Eeps_day | kWh | 0.1 | 1 | no | medium | no |
-| IR 36 | Etogrid_day | kWh | 0.1 | 1 | no | medium | no |
-| IR 37 | Etouser_day | kWh | 0.1 | 1 | no | medium | no |
-| IR 40/41 | Epv1_all | kWh | 0.1 | 1 | no | medium | no |
-| IR 42/43 | Epv2_all | kWh | 0.1 | 1 | no | medium | no |
-| IR 44/45 | Epv3_all | kWh | 0.1 | 1 | no | medium | no |
-| IR 46/47 | Einv_all | kWh | 0.1 | 1 | no | medium | no |
-| IR 48/49 | Erec_all | kWh | 0.1 | 1 | no | medium | no |
-| IR 50/51 | Echg_all | kWh | 0.1 | 1 | no | medium | no |
-| IR 52/53 | Edischg_all | kWh | 0.1 | 1 | no | medium | no |
-| IR 54/55 | Eeps_all | kWh | 0.1 | 1 | no | medium | no |
-| IR 56/57 | Etogrid_all | kWh | 0.1 | 1 | no | medium | no |
-| IR 58/59 | Etouser_all | kWh | 0.1 | 1 | no | medium | no |
+| IR 28 | Epv1_day | kWh | 0.1 | 1 | no | high | no |
+| IR 29 | Epv2_day | kWh | 0.1 | 1 | no | high | no |
+| IR 30 | Epv3_day | kWh | 0.1 | 1 | no | high | no |
+| IR 31 | Einv_day | kWh | 0.1 | 1 | no | high | no |
+| IR 32 | Erec_day | kWh | 0.1 | 1 | no | high | no |
+| IR 33 | Echg_day | kWh | 0.1 | 1 | no | high | no |
+| IR 34 | Edischg_day | kWh | 0.1 | 1 | no | high | no |
+| IR 35 | Eeps_day | kWh | 0.1 | 1 | no | high | no |
+| IR 36 | Etogrid_day | kWh | 0.1 | 1 | no | high | no |
+| IR 37 | Etouser_day | kWh | 0.1 | 1 | no | high | no |
+| IR 40/41 | Epv1_all | kWh | 0.1 | 1 | no | high | no |
+| IR 42/43 | Epv2_all | kWh | 0.1 | 1 | no | high | no |
+| IR 44/45 | Epv3_all | kWh | 0.1 | 1 | no | high | no |
+| IR 46/47 | Einv_all | kWh | 0.1 | 1 | no | high | no |
+| IR 48/49 | Erec_all | kWh | 0.1 | 1 | no | high | no |
+| IR 50/51 | Echg_all | kWh | 0.1 | 1 | no | high | no |
+| IR 52/53 | Edischg_all | kWh | 0.1 | 1 | no | high | no |
+| IR 54/55 | Eeps_all | kWh | 0.1 | 1 | no | high | no |
+| IR 56/57 | Etogrid_all | kWh | 0.1 | 1 | no | high | no |
+| IR 58/59 | Etouser_all | kWh | 0.1 | 1 | no | high | no |
 
 <!-- End of the generated part. -->
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, the EG4 Connect app and the Monitor Center; the XR 60 has no LCD, so nothing is traced, and the app or the Monitor Center can make a rating high ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 ### Where each register lives (XR 60)
 
@@ -379,7 +379,7 @@ Monitor Center Energy glossary (v2.4.2 p.60; v2.1 p.62, v1.3.0 p.45).
 
 | field | basis |
 |---|---|
-| IR 28 to IR 58/59 | **medium:** black-box: a steady power word makes it count at exactly 0.1 kWh per step (1 ms tick, 0.5 s integration), in the state codes that match its name |
+| IR 28 to IR 58/59 | **high:** Monitor Center (XR 60) shows each one by name in kWh for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)), and over two days the powers add up to those that moved, within about 2 % (charge, discharge, import, export, inverter, AC charge). Also black-box: a steady power word makes it count at exactly 0.1 kWh per step (1 ms tick, 0.5 s integration), in the state codes that match its name |
 
 ## Evidence
 

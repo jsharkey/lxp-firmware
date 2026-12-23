@@ -398,22 +398,22 @@ IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-tab
 | IR 5005+30k | PP_S1_W1 | — | — | — | no | low | no |
 | IR 5006+30k | PP_S1_W2 | — | — | — | no | low | no |
 | IR 5007+30k | PP_S1_W3 | — | — | — | no | low | no |
-| IR 5008+30k | PP_S2_W0 | — | — | — | no | low | no |
-| IR 5009+30k | PP_S2_W1 | — | — | — | no | low | no |
-| IR 5010+30k | PP_S2_W2 | — | — | — | no | low | no |
-| IR 5011+30k | PP_S2_W3 | — | — | — | no | low | no |
-| IR 5012+30k | PP_S3_W0 | — | — | — | no | low | no |
-| IR 5013+30k | PP_S3_W1 | — | — | — | no | low | no |
-| IR 5014+30k | PP_S3_W2 | — | — | — | no | low | no |
-| IR 5015+30k | PP_S3_W3 | — | — | — | no | low | no |
-| IR 5016+30k | PP_S4_W0 | — | — | — | no | low | no |
-| IR 5017+30k | PP_S4_W1 | — | — | — | no | low | no |
-| IR 5018+30k | PP_S4_W2 | — | — | — | no | low | no |
+| IR 5008+30k | PP_S2_W0 | V | 0.01 | 2 | no | high | no |
+| IR 5009+30k | PP_S2_W1 | A | 0.1 (signed) | 1 | no | high | no |
+| IR 5010+30k | PP_S2_W2 | % | 1 | 0 | no | high | no |
+| IR 5011+30k | PP_S2_W3 | count | 1 | 0 | no | high | no |
+| IR 5012+30k | PP_S3_W0 | °C | 0.1 | 1 | no | high | no |
+| IR 5013+30k | PP_S3_W1 | °C | 0.1 | 1 | no | high | no |
+| IR 5014+30k | PP_S3_W2 | V | 0.001 | 3 | no | high | no |
+| IR 5015+30k | PP_S3_W3 | V | 0.001 | 3 | no | high | no |
+| IR 5016+30k | PP_S4_W0 | — | 1 | 0 | no | high | no |
+| IR 5017+30k | PP_S4_W1 | — | 1 | 0 | no | high | no |
+| IR 5018+30k | PP_S4_W2 | — | 1 | 0 | no | high | no |
 | IR 5019-5026+30k | PP_S5/S6 | — | — | — | no | low | no |
 
 <!-- End of the generated part. -->
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, the EG4 Connect app and the Monitor Center; the XR 60 has no LCD, so nothing is traced, and the app or the Monitor Center can make a rating high ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 ### Where each register lives (XR 60)
 
@@ -443,7 +443,8 @@ IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-tab
 
 | field | basis |
 |---|---|
-| IR 5000-5001 to IR 5019-5026 | **low:** the words an EG4-LL battery builds read back unchanged (✅ emulated), so the layout is the other models'. No XR 60 document names them, no capture exists, and the XR 60's own battery, about 100 V, may send something else, so battery firmware doesn't count here ([rule](../provenance.md#battery-firmware-owner-decision-2026-12)). The firmware itself uses the low byte of IR 5010 as a percentage (📖) |
+| IR 5008 to IR 5018 | **high:** Monitor Center (XR 60) has a battery panel for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)): volts (0.01 V), amps (0.1 A), SOC, SOH, cycles, the highest and lowest cell voltage and temperature with their numbers, and the firmware version. They agree with the same battery's IR 98 and 101-106. The panel gives no register numbers: that these are the words it reads rests on the layout, which the site uses for every model, and on a battery's words reading back unchanged (✅ emulated) |
+| IR 5000-5007, IR 5019-5026 | **low:** the words an EG4-LL battery builds read back unchanged (✅ emulated), so the layout is the other models'. No XR 60 document names them, and battery firmware doesn't count here ([rule](../provenance.md#battery-firmware-owner-decision-2026-12)). The firmware itself uses the low byte of IR 5010 as a percentage (📖) |
 
 ## Evidence
 

@@ -41,7 +41,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | option | — | — | — | — | 1-7 | 6 | high | 1 | 2 acts as 12 kW here, though the Monitor Center says 13 kW. It also sets the current limits in HR 101 and HR 102. |
 | 18kPV | option | — | — | — | — | — | 6 | high | 1.2 |  |
 | 6000XP | option | — | — | — | — | 1-7 | 4 | low | 1 |  |
-| XR 60 | option | — | — | — | — | 0-7 | 0 | low | 1.1 | The low three bits of a four-bit code; the top one is HR 1 bit 8. The power limits set by code 12 are those of an 18 kW unit, and EG4's Monitor Center scripts take code 12 as this model's. |
+| XR 60 | option | — | — | — | — | 0-7 | 0 | high | 1.1 | The low three bits of a four-bit code; the top one is HR 1 bit 8. The power limits set by code 12 are those of an 18 kW unit, and EG4's Monitor Center scripts take code 12 as this model's. |
 | GridBOSS | — | — | — | — | — | 0-7 | 0 | — | — |  |
 
 - **12000XP:** 1 = 7.5 kW; 3 = 10 kW; 4 = 12.6 kW; 5 = 14 kW; 6 = 12 kW; 7 = 15 kW
@@ -56,7 +56,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | option | 0-2 | — | 0-2 | — | 0-2 | 2 | high | 1 | A change reloads the battery defaults. 3 is refused. |
 | 18kPV | option | 0-2 | — | 0-2 | — | 0-2 | 0 | high | 1.2 | A change loads no defaults. 3 is refused. |
 | 6000XP | option | 0-2 | — | — | — | 0-2 | 2 | high | 1 | A change reloads HR 99, 120, 147 and 204. 3 is refused. |
-| XR 60 | option | — | — | — | — | 0-3 | 0 | low | 1.1 | The firmware uses the BMS data only at 2 or more. |
+| XR 60 | option | — | — | — | — | 0-3 | 0 | high | 1.1 | The firmware uses the BMS data only at 2 or more. |
 | GridBOSS | option | — | — | — | — | 0-2 | 0 | — | — |  |
 
 - **12000XP, 18kPV, 6000XP, XR 60, GridBOSS:** 0 = No battery; 1 = Lead-acid; 2 = Lithium
@@ -150,7 +150,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | — | — | — | — | — | 0-1 | 1 | low | 1 | Nothing reads it. |
 | 18kPV | bool | — | — | — | — | 0-1 | 0 | high | 1.1 | The US version, by the Monitor Center. Limits the values that HR 0 bits 0-4, HR 203 and HR 205 take. |
 | 6000XP | — | — | — | — | — | 0-1 | 1 | medium | 1 | Selects split-phase UPS readings (IR 127-130) instead of single ones (IR 20 and 24). |
-| XR 60 | — | — | — | — | — | 0-1 | 0 | low | 6 |  |
+| XR 60 | bool | — | — | — | — | 0-1 | 0 | high | 6 | The US version: EG4's demo unit has it set. |
 | GridBOSS | — | — | — | — | — | 0-1 | 0 | low | — | Limits the values that HR 0 bits 0-4 take. |
 
 ## HR 1 b15: Model code, bit 31
@@ -186,7 +186,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | ASCII | — | — | — | — | read-only | — | high | — | ceaa. |
 | 18kPV | ASCII | — | — | — | — | read-only | — | high | — | FAAB. |
 | 6000XP | ASCII | — | — | — | — | read-only | — | high | — | ccaa. |
-| XR 60 | ASCII | — | — | — | — | any value; not stored | — | medium | — |  |
+| XR 60 | ASCII | — | — | — | — | any value; not stored | — | high | — |  |
 | GridBOSS | ASCII | — | — | — | — | read-only | — | high | — | IAAB. |
 
 ## HR 9 b0-7: Safety CPU firmware version
@@ -330,7 +330,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | command | — | — | — | — | write-only command | — | high | 0 cmd |  |
 | 18kPV | command | — | — | — | — | write-only command | — | very high | 0 cmd |  |
 | 6000XP | command | — | — | — | — | write-only command | — | high | 0 cmd |  |
-| XR 60 | command | — | — | — | — | write-only command | — | medium | 0 cmd |  |
+| XR 60 | command | — | — | — | — | write-only command | — | high | 0 cmd |  |
 | GridBOSS | command | — | — | — | — | write-only command | — | medium | — |  |
 
 ## HR 11 b8-15: Reserved
@@ -484,7 +484,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | option | 0, 3, 4 | — | 0, 3, 4 | 0-4 | 0-7; boot 0, 3, 4 | 4 | high | 6 | Any other value becomes 4 at boot. |
 | 18kPV | option | — | — | 0-7 | — | 0-7 | — | very high | 6 |  |
 | 6000XP | option | 0, 3, 4 | — | — | 0-4 | 0-4 | 4 | very high | 6 | The screen shows other values as blank. |
-| XR 60 | option | — | — | — | — | 0-7 | 0 | medium | 6 | The names are the Modbus PDF's. No value was seen to change anything. |
+| XR 60 | option | — | — | — | — | 0-7 | 0 | high | 6 | The names are the Modbus PDF's. No value was seen to change anything. |
 
 - **12000XP, 6000XP:** 0 = DC source input; 3 = both MPPTs on one string; 4 = two separate strings
 - **18kPV, XR 60:** 0 = No PV; 1 = PV1 only; 2 = PV2 only; 3 = PV3 only; 4 = PV1 and PV2 separate; 5 = PV1 and PV3 separate; 6 = PV2 and PV3 separate; 7 = PV1, PV2 and PV3 separate
@@ -1797,7 +1797,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | 0.1 V | 480-590 | 500-590 | 500-580 | 500-590 | 480-590 | 574 | very high | 6 | It also caps the charge voltage that a lithium battery asks for (IR 83). Choosing lead-acid sets it to 56.4 V. |
 | 18kPV | 0.1 V | — | — | 500-590 | — | 500-590 | — | very high | 4 float | Follows HR 144: see Linked limits. |
 | 6000XP | 0.1 V | — | 500-590 | — | 500-590 | 480-590 | 574 | very high | 6 |  |
-| XR 60 | 0.1 V | — | — | 750-1180 | — | 800-1180 | 1050 | medium | 4 float | Follows HR 144: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 750-1180 | — | 800-1180 | 1050 | high | 4 float | Follows HR 144: see Linked limits. |
 | GridBOSS | — | — | — | — | — | 540-590 | 550 | n/a (inherited) | — |  |
 
 ## HR 100: Off-grid discharge cut-off voltage
@@ -1809,7 +1809,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | 0.1 V | — | 400-560 | 400-560 | 400-520 | 400-560 | 420 | very high | 4 volt-cutoff | Follows HR 162, HR 169: see Linked limits. |
 | 18kPV | 0.1 V | — | 400-520 | 400-560 | 400-520 | 400-560 | 400 | very high | 4 volt-cutoff | Follows HR 169: see Linked limits. |
 | 6000XP | 0.1 V | — | 400-560 | — | 400-520 | 400-560 | 420 | very high | 4 volt-cutoff | Follows HR 162, HR 169: see Linked limits. |
-| XR 60 | 0.1 V | — | — | 750-1180 | — | 750-1180 | 750 | medium | 4 volt-cutoff | Follows HR 169: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 750-1180 | — | 750-1180 | 750 | high | 4 volt-cutoff | Follows HR 169: see Linked limits. |
 | GridBOSS | — | — | — | — | — | 400-400 | 400 | n/a (inherited) | — |  |
 
 ## HR 101: Charge current limit
@@ -2090,7 +2090,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | option | — | — | 1-3 | — | 1-3 | 1 | very high | 3 | A write needs HR 112 = 3. With HR 112 = 1 only 1 is accepted. |
 | 18kPV | option | — | — | 1-3 | — | any value; not stored | — | very high | — | The inverter finds its phase by itself. |
 | 6000XP | option | — | — | — | — | 1-3 | 1 | very high | 3 | A write needs HR 112 = 3. With HR 112 = 1 only 1 is accepted. |
-| XR 60 | option | — | — | — | — | any value; not stored | 1 | medium | — |  |
+| XR 60 | option | — | — | — | — | any value; not stored | 1 | high | — |  |
 | GridBOSS | — | — | — | — | — | 17-17 | 17 | n/a (inherited) | — |  |
 
 - **12000XP, 18kPV, 6000XP, XR 60:** 1 = U (R); 2 = V (S); 3 = W (T)
@@ -2445,7 +2445,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | 0.1 V | — | 500-580 | 500-580 | 500-560 | 480-580 | 540 | very high | 5 | Refused unless the battery type is lead-acid. Follows HR 99: see Linked limits. |
 | 18kPV | 0.1 V | — | — | 500-560 | — | 500-590 | — | very high | 4 float | Follows HR 99: see Linked limits. |
 | 6000XP | 0.1 V | — | 500-560 | — | 500-560 | 480-580 | 540 | very high | 5 | Refused unless the battery type is lead-acid. Follows HR 99: see Linked limits. |
-| XR 60 | 0.1 V | — | — | 750-1180 | — | 800-1180 | 1000 | medium | 4 float | Follows HR 99: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 750-1180 | — | 800-1180 | 1000 | high | 4 float | Follows HR 99: see Linked limits. |
 | GridBOSS | — | — | — | — | — | 500-550 | 540 | n/a (inherited) | — |  |
 
 ## HR 146: AC input range
@@ -2621,7 +2621,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | 0.1 V | 384-570 | 384-570 | 384-570 | 385-520 | 384-570 | 464 | very high | 4 ac-chg-volt | Follows HR 159: see Linked limits. |
 | 18kPV | 0.1 V | — | 400-570 | 400-570 | 385-520 | 400-570 | 400 | very high | 4 ac-chg-volt | Used only when HR 120 bit 1 is set and HR 179 bit 9 selects voltage. Follows HR 159: see Linked limits. |
 | 6000XP | 0.1 V | — | 354-520 | — | 385-520 | 384-570 | 464 | very high | 4 ac-chg-volt | Follows HR 159: see Linked limits. |
-| XR 60 | 0.1 V | — | — | 750-1180 | — | 750-1130 | 750 | medium | 4 ac-chg-volt | Follows HR 159: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 750-1180 | — | 750-1130 | 750 | high | 4 ac-chg-volt | Follows HR 159: see Linked limits. |
 | GridBOSS | — | — | — | — | — | — | — | n/a (inherited) | — | Raised to 385 or more at every start. |
 
 ## HR 159: AC charge end voltage
@@ -2633,7 +2633,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | 0.1 V | 480-590 | 480-590 | 480-590 | 480-590 | 480-590 | 480 | very high | 4 ac-chg-volt | Follows HR 158: see Linked limits. |
 | 18kPV | 0.1 V | — | 420-590 | 420-590 | 480-590 | 420-590 | 560 | very high | 4 ac-chg-volt | Follows HR 158: see Linked limits. |
 | 6000XP | 0.1 V | — | 480-590 | — | 480-590 | 480-590 | 480 | very high | 4 ac-chg-volt | Follows HR 158: see Linked limits. |
-| XR 60 | 0.1 V | — | — | 750-1180 | — | 800-1180 | 1050 | medium | 4 ac-chg-volt | Follows HR 158: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 750-1180 | — | 800-1180 | 1050 | high | 4 ac-chg-volt | Follows HR 158: see Linked limits. |
 | GridBOSS | — | — | — | — | — | 480-590 | 0 | n/a (inherited) | — |  |
 
 ## HR 160: AC charge start SOC
@@ -2693,7 +2693,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | 0.1 V | 400-580 | — | 400-560 | 400-560 | 400-580 | 420 | very high | 4 volt-cutoff | The manual gives no range. Follows HR 100: see Linked limits. |
 | 18kPV | 0.1 V | — | 400-560 | 400-560 | 400-560 | 400-560 | 400 | very high | 4 volt-cutoff | Follows HR 100: see Linked limits. |
 | 6000XP | 0.1 V | — | 400-580 | — | 400-560 | 400-580 | 420 | very high | 4 volt-cutoff | Follows HR 100: see Linked limits. |
-| XR 60 | 0.1 V | — | — | 750-1180 | — | 750-1180 | 750 | medium | 4 volt-cutoff | Follows HR 100: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 750-1180 | — | 750-1180 | 750 | high | 4 volt-cutoff | Follows HR 100: see Linked limits. |
 | GridBOSS | — | — | — | — | — | 400-560 | 0 | n/a (inherited) | — |  |
 
 ## HR 170: Relay override (service command)
@@ -2807,7 +2807,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | option | — | — | — | — | 0-1 | 0 | very high | 3 | The firmware sets it back to 0 once the fault is cleared. |
 | 18kPV | option | — | — | — | — | 0-1 | 0 | very high | 3.2 | Stays 1 until a restart, so write 0 afterwards. |
 | 6000XP | option | — | — | — | — | 0-1 | 0 | high | 3 |  |
-| XR 60 | option | — | — | — | — | 0-1 | 1 | medium | 3.2 |  |
+| XR 60 | option | — | — | — | — | 0-1 | 1 | high | 3.2 |  |
 | GridBOSS | — | — | — | — | — | 0-1 | 0 | n/a (inherited) | — | Cleared at every start. |
 
 ## HR 179 b3: Battery wake-up
@@ -2931,7 +2931,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | bool | 0-1 | — | — | — | — | 0 | high | 3 | On ceaa-07xx only the screen can set it, and any accepted write to HR 179 turns it off. Older versions take a write. |
 | 18kPV | bool | — | — | — | — | 0-1 | 0 | high | 3.2 |  |
 | 6000XP | bool | — | — | — | — | 0-1 | 0 | high | 3 | The manual gives enabled as the default. |
-| XR 60 | bool | — | — | — | — | 0-1 | 0 | medium | 3.2 |  |
+| XR 60 | bool | — | — | — | — | 0-1 | 0 | high | 3.2 |  |
 | GridBOSS | — | — | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
 
 ## HR 179 b13: Smart load, enable
@@ -2955,7 +2955,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | bool | — | — | — | — | 0-1 | 0 | high | 3 |  |
 | 18kPV | bool | — | — | — | — | 0-1 | 0 | high | 3.2 |  |
 | 6000XP | bool | — | — | — | — | 0-1 | 0 | high | 3 |  |
-| XR 60 | bool | — | — | — | — | 0-1 | 0 | medium | 3.2 |  |
+| XR 60 | bool | — | — | — | — | 0-1 | 0 | high | 3.2 |  |
 | GridBOSS | — | — | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
 
 ## HR 179 b15: Smart load always on with the grid
@@ -3121,7 +3121,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | 0.1 V | 384-570 | 384-570 | 384-570 | 384-520 | 384-570 | 464 | very high | 4 gen-chg-volt | Follows HR 195: see Linked limits. |
 | 18kPV | 0.1 V | — | 400-570 | 400-570 | 384-520 | 400-570 | 400 | very high | 4 gen-chg-volt | Follows HR 195: see Linked limits. |
 | 6000XP | 0.1 V | — | 384-520 | — | 384-520 | 384-570 | 464 | very high | 4 gen-chg-volt | Follows HR 195: see Linked limits. |
-| XR 60 | 0.1 V | — | — | 750-1180 | — | 750-1130 | 750 | medium | 4 gen-chg-volt | Follows HR 195: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 750-1180 | — | 750-1130 | 750 | high | 4 gen-chg-volt | Follows HR 195: see Linked limits. |
 | GridBOSS | 0.1 V | — | — | 400-570 | 384-520 | 400-570 | — | high | — | Must stay below HR 195. |
 
 ## HR 195: Generator charge end voltage
@@ -3133,7 +3133,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | 0.1 V | 480-590 | 480-590 | 480-590 | 480-590 | 480-590 | 480 | very high | 4 gen-chg-volt | The stop also waits for the DSP to confirm, so charging can run past it. Follows HR 194: see Linked limits. |
 | 18kPV | 0.1 V | — | 420-590 | 420-590 | 480-590 | 420-590 | 560 | very high | 4 gen-chg-volt | Follows HR 194: see Linked limits. |
 | 6000XP | 0.1 V | — | 480-590 | — | 480-590 | 480-590 | 480 | very high | 4 gen-chg-volt | Follows HR 194: see Linked limits. |
-| XR 60 | 0.1 V | — | — | 800-1180 | — | 800-1180 | 1050 | medium | 4 gen-chg-volt | Follows HR 194: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 800-1180 | — | 800-1180 | 1050 | high | 4 gen-chg-volt | Follows HR 194: see Linked limits. |
 | GridBOSS | 0.1 V | — | — | 420-590 | 480-590 | 420-590 | — | high | — | Must stay above HR 194. |
 
 ## HR 196: Generator charge start SOC
@@ -3181,7 +3181,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | 0.1 V | 400-595 | — | 400-595 | — | 400-595 | 595 | low (user override) | 6 | Acts only inside an AC First window (HR 152-157) and in hybrid mode. There, PV above this voltage supplies the loads instead of the battery. |
 | 18kPV | 0.1 V | — | 480-590 | 480-590 | 480-590 | 480-590 | — | high | 6 |  |
 | 6000XP | 0.1 V | — | — | — | — | 400-595 | 595 | low (user override) | 6 | Acts only inside an AC First window (HR 152-157) and in hybrid mode. There, PV above this voltage supplies the loads instead of the battery. |
-| XR 60 | 0.1 V | — | — | 800-1180 | — | 800-1180 | 1050 | low name, medium unit | 6 |  |
+| XR 60 | 0.1 V | — | — | 800-1180 | — | 800-1180 | 1050 | high | 6 |  |
 | GridBOSS | — | — | — | — | — | 480-590 | 0 | n/a (inherited) | — |  |
 
 ## HR 202: Forced discharge stop voltage
@@ -3191,7 +3191,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 18kPV | 0.1 V | — | 400-560 | 400-560 | 400-560 | 400-560 | — | high | 6 | What it does isn't traced. |
-| XR 60 | 0.1 V | — | — | 750-1150 | — | 750-1180 | 750 | low name, medium unit | 6 |  |
+| XR 60 | 0.1 V | — | — | 750-1150 | — | 750-1180 | 750 | high | 6 |  |
 | GridBOSS | — | — | — | — | — | 400-560 | 0 | n/a (inherited) | — |  |
 
 ## HR 203: Grid regulation
@@ -3227,11 +3227,11 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 18kPV | option | 0-4 | — | 0-4 | 0-4 | 0-1, 3-4 | — | high | 2.1 | With HR 1 bit 3 set, a write takes 0 and 1; with it clear, 3 and 4. It never takes 2. Writing 0 also sets HR 90 to 240. |
-| XR 60 | option | — | — | — | 0-4 | 3-4 | 0 | high | 2.1 | With HR 1 bit 3 set, a write takes 0 and 1; with it clear, 3 and 4. Writing 4 also changes HR 90. |
+| XR 60 | option | — | — | — | 0-4 | 0-1, 3-4 | 0 | high | 2.1 | With HR 1 bit 3 set, a write takes 0 and 1; with it clear, 3 and 4. Writing 4 also changes HR 90. |
 | GridBOSS | option | — | — | — | — | 0-1 | 0 | low | — | Reloads HR 25-62: 0 for 240 V, 1 for 208 V. |
 
 - **18kPV:** 0 = 240/120 V; 1 = 208/120 V; 2 = 240 V; 3 = 230 V; 4 = 200/100 V
-- **XR 60:** 3 = 230 V; 4 = 200/100 V
+- **XR 60:** 0 = 240/120 V; 1 = 208/120 V; 3 = 230 V; 4 = 200/100 V
 - **GridBOSS:** 0 = 240/120 V; 1 = 208/120 V
 
 ## HR 206: Grid peak shaving, power 1
@@ -3261,7 +3261,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 18kPV | 0.1 V | — | 480-590 | 400-590 | 480-590 | 401-590 | — | high | 5 | Follows HR 169: see Linked limits. |
-| XR 60 | 0.1 V | — | — | 750-1180 | — | 751-1180 | 1000 | medium | 5 | Stops 2.0 V above it. HR 179 bit 10 selects voltage. Follows HR 169: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 750-1180 | — | 751-1180 | 1000 | high | 5 | Stops 2.0 V above it. HR 179 bit 10 selects voltage. Follows HR 169: see Linked limits. |
 | GridBOSS | — | — | — | — | — | 400-590 | 0 | n/a (inherited) | — |  |
 
 ## HR 209 b0-7: Peak shaving window 1 start, hour
@@ -3353,7 +3353,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | 0.1 V | — | — | 400-590 | 480-590 | 420-590 | 540 | high | 4 smart-load-volt | Follows HR 214: see Linked limits. |
 | 18kPV | 0.1 V | — | 400-590 | 400-590 | 480-590 | 420-590 | 540 | high | 4 smart-load-volt | Follows HR 214: see Linked limits. |
 | 6000XP | 0.1 V | — | 400-590 | — | 480-590 | 420-590 | 540 | high | 4 smart-load-volt | Follows HR 214: see Linked limits. |
-| XR 60 | 0.1 V | — | — | 750-1180 | — | 800-1180 | 1000 | low name, medium unit | 4 smart-load-volt | Follows HR 214: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 750-1180 | — | 800-1180 | 1000 | high | 4 smart-load-volt | Follows HR 214: see Linked limits. |
 | GridBOSS | — | — | — | — | — | 400-590 | 0 | n/a (inherited) | — |  |
 
 ## HR 214: Smart load end voltage
@@ -3365,7 +3365,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | 0.1 V | — | — | 400-590 | 400-520 | 400-570 | 480 | high | 4 smart-load-volt | At exactly this voltage it stays on. Follows HR 213: see Linked limits. |
 | 18kPV | 0.1 V | — | 400-590 | 400-590 | 400-520 | 400-570 | — | high | 4 smart-load-volt | Follows HR 213: see Linked limits. |
 | 6000XP | 0.1 V | — | 400-590 | — | 400-520 | 400-570 | 480 | high | 4 smart-load-volt | Follows HR 213: see Linked limits. |
-| XR 60 | 0.1 V | — | — | 750-1180 | — | 750-1130 | 800 | low name, medium unit | 4 smart-load-volt | Follows HR 213: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 750-1180 | — | 750-1130 | 800 | high | 4 smart-load-volt | Follows HR 213: see Linked limits. |
 | GridBOSS | — | — | — | — | — | — | 0 | n/a (inherited) | — |  |
 
 ## HR 215: Smart load start SOC
@@ -3421,7 +3421,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 18kPV | 0.1 V | — | 480-590 | 400-590 | 480-590 | 401-590 | — | high | 5 | Follows HR 169: see Linked limits. |
-| XR 60 | 0.1 V | — | — | 750-1180 | — | 751-1180 | 1000 | medium | 5 | Stops 2.0 V above it. HR 179 bit 10 selects voltage. Follows HR 169: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 750-1180 | — | 751-1180 | 1000 | high | 5 | Stops 2.0 V above it. HR 179 bit 10 selects voltage. Follows HR 169: see Linked limits. |
 | GridBOSS | — | — | — | — | — | 400-590 | 0 | n/a (inherited) | — |  |
 
 ## HR 220: AC couple start SOC
@@ -3457,7 +3457,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | 0.1 V | — | 400-595 | 400-520 | 400-595 | 400-590 | 500 | high | 4 ac-couple-volt | Follows HR 223: see Linked limits. |
 | 18kPV | 0.1 V | — | 400-520 | 400-595 | 400-595 | 400-595 | 595 | high | 4 ac-couple-volt | The factory default is 59.5 V. |
 | 6000XP | 0.1 V | — | 400-590 | — | 400-595 | 400-590 | 500 | high | 4 ac-couple-volt | Follows HR 223: see Linked limits. |
-| XR 60 | 0.1 V | — | — | 750-1180 | — | 750-1130 | 750 | low name, medium unit | 4 ac-couple-volt | Follows HR 223: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 750-1180 | — | 750-1130 | 750 | high | 4 ac-couple-volt | Follows HR 223: see Linked limits. |
 | GridBOSS | — | — | — | — | — | — | 0 | n/a (inherited) | — |  |
 
 ## HR 223: AC couple end voltage
@@ -3469,7 +3469,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | 0.1 V | — | 420-800 | 400-560 | 420-800 | 400-590 | 540 | high | 4 ac-couple-volt | Follows HR 222: see Linked limits. |
 | 18kPV | 0.1 V | — | 400-560 | 420-800 | 420-800 | 420-800 | 800 | high | 5 | The factory default is 80.0 V. Why it goes so high isn't traced. Follows HR 222: see Linked limits. |
 | 6000XP | 0.1 V | — | 400-590 | — | 420-800 | 400-590 | 540 | high | 4 ac-couple-volt | Follows HR 222: see Linked limits. |
-| XR 60 | 0.1 V | — | — | 750-1180 | — | 800-1180 | 1180 | low name, medium unit | 4 ac-couple-volt | Follows HR 222: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 750-1180 | — | 800-1180 | 1180 | high | 4 ac-couple-volt | Follows HR 222: see Linked limits. |
 | GridBOSS | — | — | — | — | — | 0-590 | 0 | n/a (inherited) | — |  |
 
 ## HR 224: Unknown setting 224
@@ -3561,7 +3561,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 18kPV | bool | — | — | — | — | 0-1 | 0 | medium | 6 | EG4 Connect calls it GridBOSS Enable. What it switches isn't traced. |
-| XR 60 | bool | — | — | — | — | 0-1 | 0 | medium | 6 | EG4 Connect calls it GridBOSS Enable. What it switches isn't traced. |
+| XR 60 | bool | — | — | — | — | 0-1 | 0 | high | 6 | EG4 Connect calls it GridBOSS Enable. What it switches isn't traced. |
 
 ## HR 226: Generator warm-up time
 
@@ -3599,7 +3599,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | 0.1 V | 400-595 | — | 400-595 | 400-595 | 400-595 | 595 | high | 6 | Whether the limit is held isn't traced. |
 | 18kPV | 0.1 V | — | — | 400-595 | 400-595 | 400-595 | 595 | high | 6 | No screen shows it. |
 | 6000XP | 0.1 V | — | — | — | 400-595 | 400-595 | 595 | high | 6 | Setting 36 on the screen. Whether the limit is held isn't traced. |
-| XR 60 | 0.1 V | — | — | 750-1180 | — | 750-1180 | 1180 | low name, medium unit | 6 | Used with HR 179 bit 9 set. Charging starts again 2.0 V below it. |
+| XR 60 | 0.1 V | — | — | 750-1180 | — | 750-1180 | 1180 | high | 6 | Used with HR 179 bit 9 set. Charging starts again 2.0 V below it. |
 
 ## HR 228: Generator remote auto turn-off time
 

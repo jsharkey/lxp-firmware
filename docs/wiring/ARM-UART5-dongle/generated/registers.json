@@ -30079,8 +30079,8 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false,
+     "rating": "high",
+     "high": true,
      "values": {
       "0": "standby",
       "1": "fault",
@@ -30106,8 +30106,8 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30117,8 +30117,8 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30128,8 +30128,8 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30139,8 +30139,8 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30151,8 +30151,8 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30163,8 +30163,8 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30185,8 +30185,8 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30196,8 +30196,8 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30207,8 +30207,8 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30218,8 +30218,8 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30229,8 +30229,8 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30240,8 +30240,8 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30271,8 +30271,8 @@
      "unit": "Hz",
      "scale": 0.01,
      "decimals": 2,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30282,8 +30282,8 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30293,8 +30293,8 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30314,8 +30314,8 @@
      "field": "PF",
      "scale": 0.001,
      "decimals": 3,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30325,8 +30325,8 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30354,9 +30354,9 @@
      "unit": "Hz",
      "scale": 0.01,
      "decimals": 2,
-     "rating": "medium",
+     "rating": "high",
      "note": "On grid it follows the AC input. Off grid it is the set frequency (HR 91), not a measurement.",
-     "high": false
+     "high": true
     },
     {
      "space": "IR",
@@ -30366,8 +30366,8 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30377,8 +30377,8 @@
      "unit": "VA",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30388,8 +30388,8 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30399,8 +30399,8 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30410,8 +30410,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30421,8 +30421,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30432,8 +30432,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30443,8 +30443,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30454,8 +30454,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30465,8 +30465,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30476,8 +30476,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30487,8 +30487,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30498,8 +30498,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30509,8 +30509,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30520,8 +30520,8 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30531,8 +30531,8 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30542,8 +30542,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30553,8 +30553,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30564,8 +30564,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30575,8 +30575,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30586,8 +30586,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30597,8 +30597,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30608,8 +30608,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30619,8 +30619,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30630,8 +30630,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30641,8 +30641,8 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30652,7 +30652,7 @@
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "note": "Bits 14 and 22 never show here: the ARM moves them to a flag byte.",
      "flags": {
       "0": [
@@ -30766,7 +30766,7 @@
        "medium"
       ]
      },
-     "high": false
+     "high": true
     },
     {
      "space": "IR",
@@ -30776,7 +30776,7 @@
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "note": "Bit 24 never shows here: the ARM moves it to a flag byte. Bits 16-18 are removed while HR 226 bit 3 is on.",
      "flags": {
       "0": [
@@ -30902,7 +30902,7 @@
        "low"
       ]
      },
-     "high": false
+     "high": true
     },
     {
      "space": "IR",
@@ -30912,11 +30912,8 @@
      "unit": "°C",
      "scale": 1,
      "decimals": 0,
-     "rating": {
-      "name": "low",
-      "unit": "medium"
-     },
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30926,11 +30923,8 @@
      "unit": "°C",
      "scale": 1,
      "decimals": 0,
-     "rating": {
-      "name": "low",
-      "unit": "medium"
-     },
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -30940,12 +30934,9 @@
      "unit": "°C",
      "scale": 1,
      "decimals": 0,
-     "rating": {
-      "name": "low",
-      "unit": "medium"
-     },
+     "rating": "high",
      "note": "It drives the cooling fan like the other three. Which part it measures isn't known.",
-     "high": false
+     "high": true
     },
     {
      "space": "IR",
@@ -31104,8 +31095,8 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false,
+     "rating": "high",
+     "high": true,
      "values": {
       "0": "grid",
       "1": "generator"
@@ -31118,9 +31109,9 @@
      "mask": 2,
      "field": "ACCoupleFlow",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "high",
      "note": "More than about 135 W flows in at the generator port with AC couple on.",
-     "high": false
+     "high": true
     },
     {
      "space": "IR",
@@ -31212,8 +31203,8 @@
      "unit": "A",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -31223,8 +31214,8 @@
      "unit": "A",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -31234,8 +31225,8 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -31245,9 +31236,9 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "high",
      "note": "Filled in for battery brands 0 and 21.",
-     "high": false
+     "high": true
     },
     {
      "space": "IR",
@@ -31394,11 +31385,8 @@
      "unit": "Ah",
      "scale": 1,
      "decimals": 0,
-     "rating": {
-      "name": "medium",
-      "unit": "low"
-     },
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -31408,8 +31396,8 @@
      "unit": "A",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -31419,9 +31407,9 @@
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "note": "The protection bits of the battery's 0x359 frame.",
-     "high": false
+     "high": true
     },
     {
      "space": "IR",
@@ -31431,9 +31419,9 @@
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "note": "The alarm bits of the battery's 0x359 frame.",
-     "high": false
+     "high": true
     },
     {
      "space": "IR",
@@ -31443,8 +31431,8 @@
      "unit": "V",
      "scale": 0.001,
      "decimals": 3,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -31454,8 +31442,8 @@
      "unit": "V",
      "scale": 0.001,
      "decimals": 3,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -31465,8 +31453,8 @@
      "unit": "°C",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -31476,8 +31464,8 @@
      "unit": "°C",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -31498,8 +31486,8 @@
      "unit": "count",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -31509,8 +31497,8 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -31520,11 +31508,8 @@
      "unit": "°C",
      "scale": 0.1,
      "decimals": 1,
-     "rating": {
-      "name": "low",
-      "unit": "medium"
-     },
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -31602,11 +31587,8 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": {
-      "name": "low",
-      "unit": "medium"
-     },
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -31616,8 +31598,8 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -31627,8 +31609,8 @@
      "unit": "Hz",
      "scale": 0.01,
      "decimals": 2,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -31638,9 +31620,9 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "note": "The power that the generator energy counters add up.",
-     "high": false
+     "high": true
     },
     {
      "space": "IR",
@@ -31650,9 +31632,9 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "high",
      "note": "Counted while the generator flag is set.",
-     "high": false
+     "high": true
     },
     {
      "space": "IR",
@@ -31662,9 +31644,9 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "high",
      "note": "Counted as IR 124.",
-     "high": false
+     "high": true
     },
     {
      "space": "IR",
@@ -31674,8 +31656,8 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -31685,8 +31667,8 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -31696,8 +31678,8 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -31707,8 +31689,8 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -31718,9 +31700,9 @@
      "unit": "VA",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "note": "Leg voltage times leg current, off grid on split phase only. Otherwise 0.",
-     "high": false
+     "high": true
     },
     {
      "space": "IR",
@@ -31730,9 +31712,9 @@
      "unit": "VA",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "note": "Leg voltage times leg current, off grid on split phase only. Otherwise 0.",
-     "high": false
+     "high": true
     },
     {
      "space": "IR",
@@ -31929,9 +31911,9 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "note": "The power flowing in at the generator port with AC couple on, above about 135 W.",
-     "high": false
+     "high": true
     },
     {
      "space": "IR",
@@ -31941,12 +31923,9 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": {
-      "name": "low",
-      "unit": "medium"
-     },
+     "rating": "high",
      "note": "The energy counter IR 171 adds it up in every state.",
-     "high": false
+     "high": true
     },
     {
      "space": "IR",
@@ -32165,8 +32144,11 @@
       5098
      ],
      "field": "PackVolt",
-     "rating": "low",
-     "high": false
+     "unit": "V",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -32179,8 +32161,11 @@
       5099
      ],
      "field": "PackCurrent",
-     "rating": "low",
-     "high": false
+     "unit": "A",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -32193,8 +32178,11 @@
       5100
      ],
      "field": "PackSOC_SOH",
-     "rating": "low",
-     "high": false
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -32207,8 +32195,11 @@
       5101
      ],
      "field": "PackCycles",
-     "rating": "low",
-     "high": false
+     "unit": "count",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -32221,8 +32212,11 @@
       5102
      ],
      "field": "PackMaxCellTemp",
-     "rating": "low",
-     "high": false
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -32235,8 +32229,11 @@
       5103
      ],
      "field": "PackMinCellTemp",
-     "rating": "low",
-     "high": false
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -32249,8 +32246,11 @@
       5104
      ],
      "field": "PackMaxCellVolt",
-     "rating": "low",
-     "high": false
+     "unit": "V",
+     "scale": 0.001,
+     "decimals": 3,
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -32263,8 +32263,11 @@
       5105
      ],
      "field": "PackMinCellVolt",
-     "rating": "low",
-     "high": false
+     "unit": "V",
+     "scale": 0.001,
+     "decimals": 3,
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -32277,8 +32280,10 @@
       5106
      ],
      "field": "PackCellTempSensors",
-     "rating": "low",
-     "high": false
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -32291,8 +32296,10 @@
       5107
      ],
      "field": "PackCellNumbers",
-     "rating": "low",
-     "high": false
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -32305,8 +32312,10 @@
       5108
      ],
      "field": "PackFirmware",
-     "rating": "low",
-     "high": false
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -32361,13 +32370,13 @@
      "mask": 224,
      "field": "PowerRatingCode",
      "unit": "enum",
-     "rating": "low",
+     "rating": "high",
      "range": {
       "write": "0-7"
      },
      "default": 0,
      "note": "The low three bits of a four-bit code; the top one is HR 1 bit 8. The power limits set by code 12 are those of an 18 kW unit, and EG4's Monitor Center scripts take code 12 as this model's.",
-     "high": false,
+     "high": true,
      "tranche": 1.1,
      "offer": [
       0,
@@ -32381,13 +32390,13 @@
      "mask": 768,
      "field": "BatteryType",
      "unit": "enum",
-     "rating": "low",
+     "rating": "high",
      "range": {
       "write": "0-3"
      },
      "default": 0,
      "note": "The firmware uses the BMS data only at 2 or more.",
-     "high": false,
+     "high": true,
      "tranche": 1.1,
      "offer": [
       0,
@@ -32557,12 +32566,14 @@
      "words": 1,
      "mask": 8,
      "field": "ModelHigh_b3",
-     "rating": "low",
+     "unit": "bool",
+     "rating": "high",
      "range": {
       "write": "0-1"
      },
      "default": 0,
-     "high": false,
+     "note": "The US version: EG4's demo unit has it set.",
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -32607,11 +32618,11 @@
      "words": 2,
      "field": "FWCode",
      "unit": "ASCII",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "ignored"
      },
-     "high": false,
+     "high": true,
      "tranche": "—"
     },
     {
@@ -32780,11 +32791,11 @@
      "mask": 128,
      "field": "ResetSetting_InvReboot",
      "unit": "command",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "command"
      },
-     "high": false,
+     "high": true,
      "tranche": "0 cmd"
     },
     {
@@ -32982,13 +32993,13 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-7"
      },
      "default": 0,
      "note": "The names are the Modbus PDF's. No value was seen to change anything.",
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -35283,13 +35294,13 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "800-1180",
       "site": "750-1180"
      },
      "default": 1050,
-     "high": false,
+     "high": true,
      "tranche": "4 float",
      "offer": [
       800,
@@ -35304,13 +35315,13 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "750-1180",
       "site": "750-1180"
      },
      "default": 750,
-     "high": false,
+     "high": true,
      "tranche": "4 volt-cutoff",
      "offer": [
       750,
@@ -35770,12 +35781,12 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "ignored"
      },
      "default": 1,
-     "high": false,
+     "high": true,
      "tranche": "—",
      "options": {
       "1": "U (R)",
@@ -36347,13 +36358,13 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "800-1180",
       "site": "750-1180"
      },
      "default": 1000,
-     "high": false,
+     "high": true,
      "tranche": "4 float",
      "offer": [
       800,
@@ -36368,13 +36379,13 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "750-1130",
       "site": "750-1180"
      },
      "default": 750,
-     "high": false,
+     "high": true,
      "tranche": "4 ac-chg-volt",
      "offer": [
       750,
@@ -36389,13 +36400,13 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "800-1180",
       "site": "750-1180"
      },
      "default": 1050,
-     "high": false,
+     "high": true,
      "tranche": "4 ac-chg-volt",
      "offer": [
       800,
@@ -36432,13 +36443,13 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "750-1180",
       "site": "750-1180"
      },
      "default": 750,
-     "high": false,
+     "high": true,
      "tranche": "4 volt-cutoff",
      "offer": [
       750,
@@ -36560,12 +36571,12 @@
      "mask": 4,
      "field": "AFCIAlarmClr",
      "unit": "enum",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-1"
      },
      "default": 1,
-     "high": false,
+     "high": true,
      "tranche": 3.2,
      "offer": [
       0,
@@ -36765,12 +36776,12 @@
      "mask": 4096,
      "field": "PVArcEn",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-1"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 3.2,
      "offer": [
       0,
@@ -36803,12 +36814,12 @@
      "mask": 16384,
      "field": "RSDDisable",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-1"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 3.2,
      "offer": [
       0,
@@ -37123,13 +37134,13 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "750-1130",
       "site": "750-1180"
      },
      "default": 750,
-     "high": false,
+     "high": true,
      "tranche": "4 gen-chg-volt",
      "offer": [
       750,
@@ -37144,13 +37155,13 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "800-1180",
       "site": "800-1180"
      },
      "default": 1050,
-     "high": false,
+     "high": true,
      "tranche": "4 gen-chg-volt",
      "offer": [
       800,
@@ -37229,16 +37240,13 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": {
-      "name": "low",
-      "unit": "medium"
-     },
+     "rating": "high",
      "range": {
       "write": "800-1180",
       "site": "800-1180"
      },
      "default": 1050,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       800,
@@ -37253,16 +37261,13 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": {
-      "name": "low",
-      "unit": "medium"
-     },
+     "rating": "high",
      "range": {
       "write": "750-1180",
       "site": "750-1150"
      },
      "default": 750,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       750,
@@ -37349,7 +37354,7 @@
      "unit": "enum",
      "rating": "high",
      "range": {
-      "write": "3-4",
+      "write": "0-1, 3-4",
       "app": "0-4"
      },
      "default": 0,
@@ -37357,10 +37362,12 @@
      "high": true,
      "tranche": 2.1,
      "offer": [
-      3,
-      4
+      0,
+      1
      ],
      "options": {
+      "0": "240/120 V",
+      "1": "208/120 V",
       "3": "230 V",
       "4": "200/100 V"
      }
@@ -37419,14 +37426,14 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "751-1180",
       "site": "750-1180"
      },
      "default": 1000,
      "note": "Stops 2.0 V above it. HR 179 bit 10 selects voltage.",
-     "high": false,
+     "high": true,
      "tranche": 5,
      "offer": [
       751,
@@ -37610,16 +37617,13 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": {
-      "name": "low",
-      "unit": "medium"
-     },
+     "rating": "high",
      "range": {
       "write": "800-1180",
       "site": "750-1180"
      },
      "default": 1000,
-     "high": false,
+     "high": true,
      "tranche": "4 smart-load-volt",
      "offer": [
       800,
@@ -37634,16 +37638,13 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": {
-      "name": "low",
-      "unit": "medium"
-     },
+     "rating": "high",
      "range": {
       "write": "750-1130",
       "site": "750-1180"
      },
      "default": 800,
-     "high": false,
+     "high": true,
      "tranche": "4 smart-load-volt",
      "offer": [
       750,
@@ -37743,14 +37744,14 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "751-1180",
       "site": "750-1180"
      },
      "default": 1000,
      "note": "Stops 2.0 V above it. HR 179 bit 10 selects voltage.",
-     "high": false,
+     "high": true,
      "tranche": 5,
      "offer": [
       751,
@@ -37809,16 +37810,13 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": {
-      "name": "low",
-      "unit": "medium"
-     },
+     "rating": "high",
      "range": {
       "write": "750-1130",
       "site": "750-1180"
      },
      "default": 750,
-     "high": false,
+     "high": true,
      "tranche": "4 ac-couple-volt",
      "offer": [
       750,
@@ -37833,16 +37831,13 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": {
-      "name": "low",
-      "unit": "medium"
-     },
+     "rating": "high",
      "range": {
       "write": "800-1180",
       "site": "750-1180"
      },
      "default": 1180,
-     "high": false,
+     "high": true,
      "tranche": "4 ac-couple-volt",
      "offer": [
       800,
@@ -37942,13 +37937,13 @@
      "mask": 1024,
      "field": "GridBossEnable",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-1"
      },
      "default": 0,
      "note": "EG4 Connect calls it GridBOSS Enable. What it switches isn't traced.",
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -38004,17 +37999,14 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": {
-      "name": "low",
-      "unit": "medium"
-     },
+     "rating": "high",
      "range": {
       "write": "750-1180",
       "site": "750-1180"
      },
      "default": 1180,
      "note": "Used with HR 179 bit 9 set. Charging starts again 2.0 V below it.",
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       750,

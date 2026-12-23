@@ -374,7 +374,7 @@ exception 3, illegal value):
 |---|---|---|---|---|---|---|---|
 | HR 179 b0 | ACCTDirection | enum | — | — | no | high | Modbus 0-1 (0) |
 | HR 179 b1 | PVCTDirection | enum | — | — | no | low | Modbus 0-1 (0) |
-| HR 179 b2 | AFCIAlarmClr | enum | — | — | no | medium | Modbus 0-1 (1) |
+| HR 179 b2 | AFCIAlarmClr | enum | — | — | no | high | Modbus 0-1 (1) |
 | HR 179 b3 | BatWakeupEn | enum | — | — | no | conflict | Modbus 0-1 (0) |
 | HR 179 b4 | VoltWattEn | enum | — | — | no | medium | Modbus 0-1 (0) |
 | HR 179 b5 | TriptimeUnit | enum | — | — | no | medium | Modbus 0-1 (0) |
@@ -384,21 +384,21 @@ exception 3, illegal value):
 | HR 179 b9 | ACChgOperatingMode | enum | — | — | no | low | Modbus 0-1 (0) |
 | HR 179 b10 | DischgOperatingMode | enum | — | — | no | low | Modbus 0-1 (0) |
 | HR 179 b11 | ACCoupleEn | bool | — | — | no | high | Modbus 0-1 (0) |
-| HR 179 b12 | PVArcEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 179 b12 | PVArcEn | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 179 b13 | SmartLoadEn | bool | — | — | no | high | Modbus 0-1 (0) |
-| HR 179 b14 | RSDDisable | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 179 b14 | RSDDisable | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 179 b15 | GridAlwaysOn | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 226 b2 | GridCTConnection | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 226 b3 | RunWithoutGrid | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 226 b4 | NPEConnectInner | bool | — | — | no | low | Modbus 0-1 (0) |
-| HR 226 b10 | GridBossEnable | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 226 b10 | GridBossEnable | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 226 b15 | GenQuickChargeStart | bool | — | — | no | low | Modbus 0-1 (0) |
 
 <!-- End of the generated part. -->
 
 ### HR 179 — FunctionEn2 (bitfield)
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, the EG4 Connect app and the Monitor Center; the XR 60 has no LCD, so nothing is traced, and the app or the Monitor Center can make a rating high ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -414,7 +414,7 @@ exception 3, illegal value):
 | HR 177 | **high:** EG4 Connect (XR 60) has "Max. Generator Input Power" here. Also the manual names a rated generator power. Black-box (`tools/xr60_trace.py scales`): it is sent in the same place as HR 176, instead of it, while the generator is the source, so it has the same 0.1 kW scale |
 | HR 178 lo bit 0, HR 178 lo bits 1-7, HR 178 hi bit 0, HR 178 hi bits 1-7 | **n/a (not served):** the register answers a constant and reads no RAM |
 | HR 179 b0 | **high:** EG4 Connect (XR 60) has "CT Direction Reversed" here. Also black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): 1 flips the sign of the measured grid power |
-| HR 179 b2 | **medium:** EG4 Connect (XR 60) has a "Clear Arc Fault" action that sets it, and the Modbus PDF names it. It reaches the DSP, but nothing there was found to read it |
+| HR 179 b2 | **high:** EG4 Connect (XR 60) has a "Clear Arc Fault" action that sets it, and the Modbus PDF names it. It reaches the DSP, but nothing there was found to read it. The app naming it is enough on a model with no screen ([rule](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)) |
 | HR 179 b3 | **conflict:** the Modbus PDF calls it battery wake-up, EG4 Connect "Export PV Only" and EG4 Monitor `FUNC_PV_SELL_TO_GRID_EN`. It reaches the DSP, but nothing there was found to read it, so our trace can't settle it |
 | HR 179 b1 | **low:** Modbus PDF only. It reaches the DSP, but nothing there was found to read it, and it changes nothing else on the ARM (`tools/xr60_trace.py unused`) |
 | HR 179 b6 | **medium:** black-box on the ARM (`tools/xr60_trace.py armonly`): with it clear the ARM sends the DSP 100 % whatever HR 60 says |
@@ -425,9 +425,9 @@ exception 3, illegal value):
 | HR 179 b9 | **low:** the Modbus PDF does not name this bit. The charge routines `0x08069100` and `0x08069714` do use SOC when it is clear and battery voltage when it is set |
 | HR 179 b10 | **low:** the Modbus PDF does not name this bit. The forced-discharge and smart-load routines do use SOC when it is clear and battery voltage when it is set |
 | HR 179 b11 | **high:** EG4 Connect (XR 60) has "AC Couple" here. Also the routine that compares SOC with HR 220/221 runs only when it is set (`0x0806a87c`), and the manual names the feature (Existing PV Link) |
-| HR 179 b12 | **medium:** EG4 Connect (XR 60) has "PV Arc Protection" here. Its use is not traced |
+| HR 179 b12 | **high:** EG4 Connect (XR 60) has "PV Arc Protection" here. Its use is not traced. The app naming it is enough on a model with no screen ([rule](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)) |
 | HR 179 b13 | **high:** EG4 Connect (XR 60) has "Smart Load" here. Also black-box (`tools/xr60_trace.py settings`): the smart load works only when it is set. The manual names the feature |
-| HR 179 b14 | **medium:** EG4 Connect (XR 60) has "RSD Enabled" here. Its use is not traced |
+| HR 179 b14 | **high:** EG4 Connect (XR 60) has "RSD Enabled" here. Its use is not traced. The app naming it is enough on a model with no screen ([rule](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)) |
 | HR 179 b15 | **high:** EG4 Connect (XR 60) has "Grid Always On" here. Also black-box (`tools/xr60_trace.py settings`): it keeps the smart load on whatever the SOC, unless the generator is the source. The manual names it (Smart Load Grid Always On) |
 | HR 180 | **low:** accepts writes but always reads 0 |
 
@@ -444,7 +444,7 @@ exception 3, illegal value):
 | field | basis |
 |---|---|
 | HR 226 b3 | **low:** the name comes from our work on other models, and no XR 60 document gives it. While it is on, the ARM drops the grid warnings 16-18 from IR 63 |
-| HR 226 b10 | **medium:** EG4 Connect (XR 60) has "GridBOSS Enable" here; EG4 Monitor calls it `FUNC_MIDBOX_EN`. It is `0x2000d667` bit 2, which many routines read (📖), but what it switches isn't worked out |
+| HR 226 b10 | **high:** EG4 Connect (XR 60) has "GridBOSS Enable" here; EG4 Monitor calls it `FUNC_MIDBOX_EN`. It is `0x2000d667` bit 2, which many routines read (📖), but what it switches isn't worked out. The app naming it is enough on a model with no screen ([rule](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)) |
 | HR 226 b2, HR 226 b4, HR 226 b15 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Served; its use is not traced |
 
 ## GridBOSS

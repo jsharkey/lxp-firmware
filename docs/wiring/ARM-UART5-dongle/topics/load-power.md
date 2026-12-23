@@ -147,7 +147,7 @@ IR 171-173 and 175 read a constant 0 (no RAM read). The LCD truncates the area 8
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 170 | Pload | W | 1 | 0 | no | low name, medium unit | no |
+| IR 170 | Pload | W | 1 | 0 | no | high | no |
 | IR 171 | Eload_day | kWh | 0.1 | 1 | no | low name, medium unit | no |
 | IR 172/173 | Eload_all | kWh | 0.1 | 1 | no | low name, medium unit | no |
 | IR 211 | Peps_port | — | — | — | no | n/a (not served) | no |
@@ -155,7 +155,7 @@ IR 171-173 and 175 read a constant 0 (no RAM read). The LCD truncates the area 8
 
 <!-- End of the generated part. -->
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, the EG4 Connect app and the Monitor Center; the XR 60 has no LCD, so nothing is traced, and the app or the Monitor Center can make a rating high ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 ### Where each register lives (XR 60)
 
@@ -171,7 +171,7 @@ IR 171-173 and 175 read a constant 0 (no RAM read). The LCD truncates the area 8
 
 | field | basis |
 |---|---|
-| IR 170 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. Its 0.1 W word adds up in the energy counter IR 171, in every state |
+| IR 170 | **high:** Monitor Center (XR 60) shows `pload170(W)`, which has the register number in its name for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also its 0.1 W word adds up in the energy counter IR 171, in every state |
 | IR 171, IR 172-173 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. Black-box: it counts 0.1 kWh from IR 170's word, in every state |
 | IR 211, IR 212, IR 213 | **n/a (not served):** the register answers a constant and reads no RAM |
 

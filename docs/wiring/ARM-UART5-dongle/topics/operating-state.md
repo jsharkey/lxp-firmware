@@ -247,11 +247,11 @@ FaultCode/WarningCode). The 12000XP's Table 17.3 is not evidence for the 18kPV.
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 0 | State | enum | 1 | 0 | no | medium | no |
+| IR 0 | State | enum | 1 | 0 | no | high | no |
 
 <!-- End of the generated part. -->
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, the EG4 Connect app and the Monitor Center; the XR 60 has no LCD, so nothing is traced, and the app or the Monitor Center can make a rating high ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 ### Where each register lives (XR 60)
 
@@ -263,7 +263,7 @@ FaultCode/WarningCode). The 12000XP's Table 17.3 is not evidence for the 18kPV.
 
 | field | basis |
 |---|---|
-| IR 0 | **medium:** the energy integrator `0x08067d6c` counts PV, charge, discharge, EPS and AC-charge energy only in the state codes the Modbus PDF gives those meanings |
+| IR 0 | **high:** Monitor Center (XR 60) shows `AC Charge` beside `0x20`, `Battery Grid on` beside `0x10` and `Standby` beside `0x00` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also the energy integrator `0x08067d6c` counts PV, charge, discharge, EPS and AC-charge energy only in the state codes the Modbus PDF gives those meanings |
 
 ## Evidence
 

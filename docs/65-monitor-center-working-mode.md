@@ -160,8 +160,30 @@ The scripts set these ranges for it. Run as `FCAA-0709`, our image's release:
 
 - 54 kW is three units of 18 kW, so the site probably allows for a parallel system. 🟡 That is a guess.
 - 🟡 The site refuses to turn on AC coupling below `FCAA-0709`.
-- **No rating changed.** The XR 60's highs come from the [EG4 Connect app](66-eg4-connect-app.md) instead
-  ([method](wiring/ARM-UART5-dongle/provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+- **The voltage settings are high** because of these ranges ([rule](wiring/ARM-UART5-dongle/provenance.md#a-model-with-no-screen-owner-decision-2026-12)).
+
+### A real XR 60
+
+EG4's public demo station has one, on firmware `FCAA-080A`. Its live, data and event pages and the history of 2026-12-22 and 23 (200 samples) are in
+`lxp-factory/firmware_archive/eg4_demo/`. ✅ What the samples show:
+
+- **Model code `0x01098E80`:** power code 12 (18 kW), lithium battery, US version.
+- **States:** `0x20` AC Charge, `0x10` Battery Grid on, `0x00` Standby.
+- **The powers add up to the energy counters** within about 2 % over both days, for charge, discharge, import, export, inverter and AC charge.
+- **Battery:** about 102 V, and the highest and lowest cell voltages times 30 cells give it. Current times voltage gives the power.
+- **IR 120 is half of IR 38,** exactly, every time. The two off-grid legs add up to IR 20.
+- **Scales fit ours,** `BMS Limit Charge` 164.9 A in 0.1 A among them.
+
+⚠️ **Headings that are wrong for it,** as our trace said they would be:
+
+| register | heading | what it read | ours |
+|---|---|---|---|
+| IR 13 | `Vac(s)` | 25.7 V | why the battery may not charge or discharge |
+| IR 14 | `Vac(t)` | 0 | a count of grid connections |
+| IR 21, 22 | `Veps(s)`, `Veps(t)` | 281.6 or 307.2 V, and 6.4 or 9.6 V | why the unit last left a state |
+| IR 67 | `tBat` | 2, all the time | a count of over-currents |
+| IR 140, 141 | `afciCurrCh1`, `afciCurrCh2` | 1160, 1154 | grid leg voltages, 116.0 and 115.4 V |
+| IR 133-138 | `eEpsL1N`, `eEpsL2N` | both 2.3 kWh, as the total | the total, twice |
 
 ## The GridBOSS
 
@@ -407,7 +429,7 @@ Applied 2026-12, under [the rule for data pages](wiring/ARM-UART5-dongle/provena
 - **Arc-fault columns raised nothing.** The site has currents, a flag word, arc and peak arc levels, but shows them for the 18kPV's series only. There our trace has grid
   voltages and limits in IR 140-143, and on the XPs, where the trace fits the names, the site hides them.
 - **Nothing here settles** IR 126 or IR 500-599 on the GridBOSS.
-- **The XR 60 gains nothing here.** The GridBOSS manual (v2.0.8 p.60) says it doesn't appear in the Monitor Center. [EG4 Connect](66-eg4-connect-app.md) does cover it.
+- **The XR 60** has its readings from a real unit ([above](#a-real-xr-60)), under the rule for a model with no screen.
 
 ## When the Overview stopped counting
 

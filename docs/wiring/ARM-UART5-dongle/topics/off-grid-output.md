@@ -563,18 +563,18 @@ HR 145 reads a constant 0 (no RAM read) and isn't on the segment LCD (`tools/seg
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 20 | VepsR | V | 0.1 | 1 | no | medium | no |
+| IR 20 | VepsR | V | 0.1 | 1 | no | high | no |
 | IR 21 | ExitReason1 | — | — | — | no | low | no |
 | IR 22 | ExitReason2 | — | — | — | no | low | no |
-| IR 23 | Feps | Hz | 0.01 | 2 | no | medium | no |
-| IR 24 | Peps | W | 1 | 0 | no | medium | no |
-| IR 25 | Seps | VA | 1 | 0 | no | medium | no |
-| IR 127 | EPSVoltL1N | V | 0.1 | 1 | no | medium | no |
-| IR 128 | EPSVoltL2N | V | 0.1 | 1 | no | medium | no |
-| IR 129 | Peps_L1N | W | 1 | 0 | no | medium | no |
-| IR 130 | Peps_L2N | W | 1 | 0 | no | medium | no |
-| IR 131 | Seps_L1N | VA | 1 | 0 | no | medium | no |
-| IR 132 | Seps_L2N | VA | 1 | 0 | no | medium | no |
+| IR 23 | Feps | Hz | 0.01 | 2 | no | high | no |
+| IR 24 | Peps | W | 1 | 0 | no | high | no |
+| IR 25 | Seps | VA | 1 | 0 | no | high | no |
+| IR 127 | EPSVoltL1N | V | 0.1 | 1 | no | high | no |
+| IR 128 | EPSVoltL2N | V | 0.1 | 1 | no | high | no |
+| IR 129 | Peps_L1N | W | 1 | 0 | no | high | no |
+| IR 130 | Peps_L2N | W | 1 | 0 | no | high | no |
+| IR 131 | Seps_L1N | VA | 1 | 0 | no | high | no |
+| IR 132 | Seps_L2N | VA | 1 | 0 | no | high | no |
 | IR 133 | EepsL1N_day | kWh | 0.1 | 1 | no | low name, medium unit | no |
 | IR 134 | EepsL2N_day | kWh | 0.1 | 1 | no | low name, medium unit | no |
 | IR 135/136 | EepsL1N_all | kWh | 0.1 | 1 | no | low name, medium unit | no |
@@ -591,7 +591,7 @@ HR 145 reads a constant 0 (no RAM read) and isn't on the segment LCD (`tools/seg
 
 ### IR 20-25 — EPS (off-grid) output
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, the EG4 Connect app and the Monitor Center; the XR 60 has no LCD, so nothing is traced, and the app or the Monitor Center can make a rating high ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -608,12 +608,12 @@ HR 145 reads a constant 0 (no RAM read) and isn't on the segment LCD (`tools/seg
 
 | field | basis |
 |---|---|
-| IR 20 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py offgrid`): the DSP compares it with 95 %, 87.5 %, 80 %, 75 % and 70 % of the set output voltage (HR 90) for its under-voltage fault |
+| IR 20 | **high:** Monitor Center (XR 60) shows `Veps(V)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)), equal to the two legs added. Also black-box on the ARM and DSP together (`tools/xr60_behave.py offgrid`): the DSP compares it with 95 %, 87.5 %, 80 %, 75 % and 70 % of the set output voltage (HR 90) for its under-voltage fault |
 | IR 21 | **low:** black-box on the ARM and DSP together (`tools/xr60_behave.py status`): four 4-bit codes, one for each of four on-grid DSP states (`0x04`, `0x0c`, `0x10`, `0x14`, lowest nibble first), saying why the unit last left that state. 1 = the ARM ordered a stop, 2 = fault, 3 = over-current or a parallel stop, 7 or 8 = grid lost; the other codes are not decoded. No XR 60 document names it |
 | IR 22 | **low:** firmware only (📖 DSP code): bits 4-7 are set on leaving on-grid or grid-charge running (1, 3, 7, 10, 11), bits 12-15 on leaving off-grid (4, 5, 6, 12). What each value means isn't decoded, and no document names it |
-| IR 23 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): on grid it follows IR 15, or IR 122 while the generator is the source; off grid it is the **set** frequency (HR 91), not a measurement |
-| IR 24 | **medium:** `0x0806b47c` copies the word that feeds the EPS energy counter (IR 35); the energy counters give its unit: the word behind it adds up to 0.1 kWh in the matching counter. If the power flows don't add up, the firmware shows an estimate instead |
-| IR 25 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): off grid it is output voltage × current (238.0 V × 10.00 A = 2380), or the sum of IR 131 and 132 on split phase. The word is 0 on grid |
+| IR 23 | **high:** Monitor Center (XR 60) shows `Feps(Hz)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also black-box on the ARM (`tools/xr60_trace.py inputs`): on grid it follows IR 15, or IR 122 while the generator is the source; off grid it is the **set** frequency (HR 91), not a measurement |
+| IR 24 | **high:** Monitor Center (XR 60) shows `Peps(W)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also `0x0806b47c` copies the word that feeds the EPS energy counter (IR 35); the energy counters give its unit: the word behind it adds up to 0.1 kWh in the matching counter. If the power flows don't add up, the firmware shows an estimate instead |
+| IR 25 | **high:** Monitor Center (XR 60) shows `Seps(VA)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also black-box on the ARM (`tools/xr60_trace.py inputs`): off grid it is output voltage × current (238.0 V × 10.00 A = 2380), or the sum of IR 131 and 132 on split phase. The word is 0 on grid |
 
 ### IR 127-138 — EPS split-phase (L1N/L2N)
 
@@ -636,9 +636,9 @@ HR 145 reads a constant 0 (no RAM read) and isn't on the segment LCD (`tools/seg
 
 | field | basis |
 |---|---|
-| IR 127, IR 128 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py offgrid`): the DSP compares each with half of the set output voltage (HR 90), in the same steps as IR 20 |
-| IR 129, IR 130 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py offgrid`): the off-grid overload counts each against 8.1, 10 and 12 kW, half of the levels for the total (16.2, 20 and 24 kW), so watts per leg |
-| IR 131, IR 132 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): on split phase and off grid, leg voltage × leg current (120.0 V × 10.00 A = 1200). 0 on grid, and 0 on a unit not set to split phase |
+| IR 127, IR 128 | **high:** Monitor Center (XR 60) shows `epsVoltL1N(V)` and `epsVoltL2N(V)`, about 117 V each for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also black-box on the ARM and DSP together (`tools/xr60_behave.py offgrid`): the DSP compares each with half of the set output voltage (HR 90), in the same steps as IR 20 |
+| IR 129, IR 130 | **high:** Monitor Center (XR 60) shows `pEpsL1N(W)` and `pEpsL2N(W)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also black-box on the ARM and DSP together (`tools/xr60_behave.py offgrid`): the off-grid overload counts each against 8.1, 10 and 12 kW, half of the levels for the total (16.2, 20 and 24 kW), so watts per leg |
+| IR 131, IR 132 | **high:** Monitor Center (XR 60) shows `sEpsL1N(VA)` and `sEpsL2N(VA)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also black-box on the ARM (`tools/xr60_trace.py inputs`): on split phase and off grid, leg voltage × leg current (120.0 V × 10.00 A = 1200). 0 on grid, and 0 on a unit not set to split phase |
 | IR 133 to IR 137/138 | **low name, medium unit:** black-box: counts 0.1 kWh, but from the total EPS power word, so L1 and L2 always read the same as IR 35. It is not a per-leg figure in the states run |
 
 ### HR 90-91 — EPS output V/F set

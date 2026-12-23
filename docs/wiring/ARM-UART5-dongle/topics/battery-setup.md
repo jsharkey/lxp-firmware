@@ -812,8 +812,8 @@ Only HR 227 and 228 are traced on the LCD.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 99 | ChargeVoltRef | V | 0.1 | 1 | no | medium | Modbus 800-1180; follows HR 144; Monitor Center 750-1180 (1050) |
-| HR 100 | CutVoltForDischg | V | 0.1 | 1 | no | medium | Modbus 750-1180; follows HR 169; Monitor Center 750-1180 (750) |
+| HR 99 | ChargeVoltRef | V | 0.1 | 1 | no | high | Modbus 800-1180; follows HR 144; Monitor Center 750-1180 (1050) |
+| HR 100 | CutVoltForDischg | V | 0.1 | 1 | no | high | Modbus 750-1180; follows HR 169; Monitor Center 750-1180 (750) |
 | HR 101 | ChargeCurr | A | 1 | 0 | no | high | Modbus 0-2240; Monitor Center 0-160; EG4 Connect 0-250 (120) |
 | HR 102 | DischgCurr | A | 1 | 0 | no | high | Modbus 0-2240; Monitor Center 0-655; EG4 Connect 0-250 (120) |
 | HR 106 | TemprLowerLimitDischg | °C | 0.1 (signed) | 1 | no | medium | Modbus -32768..100 (-200) |
@@ -828,7 +828,7 @@ Only HR 227 and 228 are traced on the LCD.
 | HR 135 | UVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 0-6000; follows HR 134 (0) |
 | HR 136 | OVFDerateRatio | — | — | — | no | medium name, low unit | Modbus 0-100 (0) |
 | HR 137 | SpecLoadCompensate | W | 1 | 0 | no | low | any value; not stored (0) |
-| HR 144 | FloatChargeVolt | V | 0.1 | 1 | no | medium | Modbus 800-1180; follows HR 99; Monitor Center 750-1180 (1000) |
+| HR 144 | FloatChargeVolt | V | 0.1 | 1 | no | high | Modbus 800-1180; follows HR 99; Monitor Center 750-1180 (1000) |
 | HR 147 | Battery capacity | — | — | — | no | n/a (not served) | — |
 | HR 148 | Battery nominal Voltage | — | — | — | no | n/a (not served) | — |
 | HR 149 | EqualizationVolt | — | — | — | no | n/a (not served) | — |
@@ -836,14 +836,14 @@ Only HR 227 and 228 are traced on the LCD.
 | HR 151 | EqualizationTime | — | — | — | no | n/a (not served) | — |
 | HR 204 | BatCapacityMirror | Ah | 1 | 0 | no | low | Modbus 50-5000 (0) |
 | HR 227 | SystemChargeSOCLimit | % | 1 | 0 | no | high | Modbus 10-255; EG4 Connect 10-101 (101) |
-| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | no | low name, medium unit | Modbus 750-1180; Monitor Center 750-1180 (1180) |
+| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | no | high | Modbus 750-1180; Monitor Center 750-1180 (1180) |
 | HR 138-143 | — | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->
 
 ### HR 147-148 — battery capacity / nominal voltage
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, the EG4 Connect app and the Monitor Center; the XR 60 has no LCD, so nothing is traced, and the app or the Monitor Center can make a rating high ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -874,10 +874,10 @@ Only HR 227 and 228 are traced on the LCD.
 
 | field | basis |
 |---|---|
-| HR 99 | **medium:** limits 100.0-118.0 V fit the roughly 100 V battery in the manual |
-| HR 100 | **medium:** default 75.0 V, below the roughly 100 V battery in the manual; the write limit is tied to HR 169 |
+| HR 99 | **high:** the Monitor Center writes it as `HOLD_LEAD_ACID_CHARGE_VOLT_REF`, and its scripts give the XR 60 a range of its own, 75-118 V ([rule](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also limits 100.0-118.0 V fit the roughly 100 V battery in the manual |
+| HR 100 | **high:** the Monitor Center writes it as `HOLD_LEAD_ACID_DISCHARGE_CUT_OFF_VOLT`, and its scripts give the XR 60 a range of its own, 75-118 V ([rule](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also default 75.0 V, below the roughly 100 V battery in the manual; the write limit is tied to HR 169 |
 | HR 101, HR 102 | **high:** EG4 Connect (XR 60) has "Charge Current Limit", "Discharge Current Limit" here. Also Modbus PDF + black-box (`tools/xr60_trace.py scales`): whole A. The ARM sends the DSP the smallest of this setting, an inverter limit (120 A in the emulator) and, unless the battery type is lead-acid, the battery's own limit. The 0-2240 write range is far above any of them |
-| HR 144 | **medium:** limits 80.0-105.0 V fit the roughly 100 V battery, below the charge voltage |
+| HR 144 | **high:** the Monitor Center writes it as `HOLD_FLOATING_VOLTAGE`, and its scripts give the XR 60 a range of its own, 75-118 V ([rule](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also limits 80.0-105.0 V fit the roughly 100 V battery, below the charge voltage |
 
 ### HR 106-109 — lead-acid temperature limits
 
@@ -969,7 +969,7 @@ Only HR 227 and 228 are traced on the LCD.
 | field | basis |
 |---|---|
 | HR 227 | **high:** EG4 Connect (XR 60) has "System Charge Limit" here, 10-101 %. Also black-box (`tools/xr60_trace.py armonly`): charging stops at this SOC and resumes 5 points below. At the default of 101 it never stops |
-| HR 228 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it (EG4 Connect leaves the voltage limit out for this model). Black-box (`tools/xr60_trace.py armonly`): with HR 179 bit 9 set, charging stops at this battery voltage and resumes 2.0 V below |
+| HR 228 | **high:** the Monitor Center writes it as `HOLD_SYSTEM_CHARGE_VOLT_LIMIT`, and its scripts give the XR 60 a range of its own, 75-118 V ([rule](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). EG4 Connect leaves it out for this model. Also black-box (`tools/xr60_trace.py armonly`): with HR 179 bit 9 set, charging stops at this battery voltage and resumes 2.0 V below |
 
 ## GridBOSS
 

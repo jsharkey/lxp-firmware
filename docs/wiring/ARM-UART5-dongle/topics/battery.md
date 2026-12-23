@@ -347,18 +347,18 @@ Each register lights its own flow icon (charge or discharge). The LCD shows kW w
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 4 | Vbat | V | 0.1 | 1 | no | medium | no |
-| IR 5 b0-7 | SOC | % | 1 | 0 | no | medium | no |
-| IR 5 b8-15 | SOH | % | 1 | 0 | no | medium | no |
-| IR 10 | Pcharge | W | 1 | 0 | no | medium | no |
-| IR 11 | Pdischarge | W | 1 | 0 | no | medium | no |
-| IR 107 | BatVoltSample_INV | V | 0.1 | 1 | no | medium | no |
+| IR 4 | Vbat | V | 0.1 | 1 | no | high | no |
+| IR 5 b0-7 | SOC | % | 1 | 0 | no | high | no |
+| IR 5 b8-15 | SOH | % | 1 | 0 | no | high | no |
+| IR 10 | Pcharge | W | 1 | 0 | no | high | no |
+| IR 11 | Pdischarge | W | 1 | 0 | no | high | no |
+| IR 107 | BatVoltSample_INV | V | 0.1 | 1 | no | high | no |
 
 <!-- End of the generated part. -->
 
 ### IR 4 — Vbat (battery voltage)
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, the EG4 Connect app and the Monitor Center; the XR 60 has no LCD, so nothing is traced, and the app or the Monitor Center can make a rating high ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -370,7 +370,7 @@ Each register lights its own flow icon (charge or discharge). The LCD shows kW w
 
 | field | basis |
 |---|---|
-| IR 4 | **medium:** the battery's CAN frame `0x356` word 0 (pack voltage, 0.01 V) comes out here as 0.1 V |
+| IR 4 | **high:** Monitor Center (XR 60) shows `vBat(V)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)), and its value times the battery current gives the battery power. Also the battery's CAN frame `0x356` word 0 (pack voltage, 0.01 V) comes out here as 0.1 V |
 
 ### IR 5 — SOC / SOH
 
@@ -384,7 +384,7 @@ Each register lights its own flow icon (charge or discharge). The LCD shows kW w
 
 | field | basis |
 |---|---|
-| IR 5 low byte, IR 5 high byte | **medium:** CAN frame `0x355` SOC and SOH bytes come out here; seeded 67 and 93 read back `0x5d43` |
+| IR 5 low byte, IR 5 high byte | **high:** Monitor Center (XR 60) shows SOC and SOH in % for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also CAN frame `0x355` SOC and SOH bytes come out here; seeded 67 and 93 read back `0x5d43` |
 
 ### IR 10-11 — Pcharge / Pdischarge
 
@@ -399,8 +399,8 @@ Each register lights its own flow icon (charge or discharge). The LCD shows kW w
 
 | field | basis |
 |---|---|
-| IR 10 | **medium:** `0x0806b47c` copies the word that feeds the charge energy counter (IR 33); the energy counters give its unit: the word behind it adds up to 0.1 kWh in the matching counter. If the power flows don't add up, the firmware shows an estimate instead |
-| IR 11 | **medium:** `0x0806b47c` copies the word that feeds the discharge energy counter (IR 34); the energy counters give its unit: the word behind it adds up to 0.1 kWh in the matching counter |
+| IR 10 | **high:** Monitor Center (XR 60) shows `pCharge(W)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)), and it adds up to the energy counter. Also `0x0806b47c` copies the word that feeds the charge energy counter (IR 33); the energy counters give its unit: the word behind it adds up to 0.1 kWh in the matching counter. If the power flows don't add up, the firmware shows an estimate instead |
+| IR 11 | **high:** Monitor Center (XR 60) shows `pDisCharge(W)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)), and it adds up to the energy counter. Also `0x0806b47c` copies the word that feeds the discharge energy counter (IR 34); the energy counters give its unit: the word behind it adds up to 0.1 kWh in the matching counter |
 
 ### IR 107 — BatVoltSample_INV
 
@@ -414,7 +414,7 @@ Each register lights its own flow icon (charge or discharge). The LCD shows kW w
 
 | field | basis |
 |---|---|
-| IR 107 | **medium:** the firmware compares it with the battery voltage limits HR 194, 195, 213, 222 and 223, so it is on their 0.1 V scale |
+| IR 107 | **high:** Monitor Center (XR 60) shows `Vbat_Inv(V)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)), within 0.3 V of the battery's own figure. Also the firmware compares it with the battery voltage limits HR 194, 195, 213, 222 and 223, so it is on their 0.1 V scale |
 
 ## Evidence
 

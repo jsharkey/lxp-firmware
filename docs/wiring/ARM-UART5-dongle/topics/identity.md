@@ -26,7 +26,7 @@
 | HR 1 | Model (high word) | Model code, high word | High half of the 32-bit model code. Screens show the code in hex. The bit fields are listed separately. | HMI trace |
 | HR 1 b0 | AFCIPollEn | Meter or CT | Whether the unit measures the grid with a meter or with CTs, or on some models whether it polls the arc-fault board. The name is ours. **12000XP:** Gates the poll of the arc-fault board on UART4. A hidden screen label calls it Measurement: 0 Meter, 1 CT. **18kPV:** 0 = Meter; 1 = CT. | firmware trace |
 | HR 1 b1-2 | MeterBrand | Meter brand | The brand of the grid meter. **12000XP:** Only the UART4 task reads it. What it means here isn't traced. **18kPV:** 0 = Eastron; 1 = WattNode; 3 = Chint. 2 is reserved. Only the Monitor Center names 3. **6000XP:** What it means here isn't traced. **XR 60:** What it means here isn't traced. | firmware trace |
-| HR 1 b3 | ModelHigh_b3 | Model code, bit 19 | What it does differs by model. The name is ours. **12000XP:** Nothing reads it. **18kPV:** The US version, by the Monitor Center. Limits the values that HR 0 bits 0-4, HR 203 and HR 205 take. **6000XP:** Selects split-phase UPS readings (IR 127-130) instead of single ones (IR 20 and 24). **GridBOSS:** Limits the values that HR 0 bits 0-4 take. | firmware trace |
+| HR 1 b3 | ModelHigh_b3 | Model code, bit 19 | What it does differs by model. The name is ours. **12000XP:** Nothing reads it. **18kPV:** The US version, by the Monitor Center. Limits the values that HR 0 bits 0-4, HR 203 and HR 205 take. **6000XP:** Selects split-phase UPS readings (IR 127-130) instead of single ones (IR 20 and 24). **XR 60:** The US version: EG4's demo unit has it set. **GridBOSS:** Limits the values that HR 0 bits 0-4 take. | firmware trace |
 | HR 1 b15 | ModelHigh_b15 | Model code, bit 31 | A bit of unknown meaning. The name is ours. **12000XP:** Cleared at every boot. It looks like a test mode. **6000XP:** Lights an unnamed icon. | firmware trace |
 | HR 2-6 | SN[0..9] | Serial number | The unit's serial number: ten ASCII characters, two per register, the first in the low byte. Treat it as private, and as plain text: nothing uses the meaning of the characters. **12000XP:** Takes only one 0x10 write of all five registers, with the characters 0-9, A-Z and a-z. | HMI trace |
 | HR 7/8 | FWCode[0..3] | Firmware family | Four ASCII characters, two per register, the first in the low byte. It is the part of the firmware version before the dash. The name is ours. **12000XP:** ceaa. **18kPV:** FAAB. **6000XP:** ccaa. **GridBOSS:** IAAB. | HMI trace |
@@ -614,18 +614,18 @@ Emulated boot: HR 9 = `4608` (`0x1200`), HR 10 = `256` (`0x0100`). **Writes** (`
 |---|---|---|---|---|---|---|---|
 | HR 0 | Model (low word) | hex | 1 | 0 | no | low | (0x0) |
 | HR 0 b0-4 | GridDefaultSel | enum | — | — | no | low | Modbus 0-31 (0) |
-| HR 0 b5-7 | PowerRatingCode | enum | — | — | no | low | Modbus 0-7 (0) |
-| HR 0 b8-9 | BatteryType | enum | — | — | no | low | Modbus 0-3 (0) |
+| HR 0 b5-7 | PowerRatingCode | enum | — | — | no | high | Modbus 0-7 (0) |
+| HR 0 b8-9 | BatteryType | enum | — | — | no | high | Modbus 0-3 (0) |
 | HR 0 b10-14 | LithiumType | enum | — | — | no | low | Modbus 0-31 (0) |
 | HR 0 b10-14 | LeadAcidCapacity | enum | — | — | no | low | Modbus 0-31 (0) |
 | HR 0 b15 | ModelLow_b15 | — | — | — | no | low | Modbus 0-1 (0) |
 | HR 1 | Model (high word) | hex | 1 | 0 | no | low | Modbus 0-65535 (0x0) |
 | HR 1 b0 | AFCIPollEn | enum | — | — | no | low | Modbus 0-1 (0) |
 | HR 1 b1-2 | MeterBrand | enum | — | — | no | low | Modbus 0-3 (0) |
-| HR 1 b3 | ModelHigh_b3 | — | — | — | no | low | Modbus 0-1 (0) |
+| HR 1 b3 | ModelHigh_b3 | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 1 b15 | ModelHigh_b15 | — | — | — | no | low | Modbus 0-1 (0) |
 | HR 2-6 | SN[0..9] | ASCII | — | — | no | low | any value; not stored (0) |
-| HR 7/8 | FWCode[0..3] | ASCII | — | — | no | medium | any value; not stored |
+| HR 7/8 | FWCode[0..3] | ASCII | — | — | no | high | any value; not stored |
 | HR 9 b0-7 | Slave Ver | — | 1 | 0 | no | low | any value; not stored |
 | HR 9 b8-15 | Com Ver | hex | 1 | 0 | no | medium | any value; not stored |
 | HR 10 b0-7 | Cntl Ver | — | 1 | 0 | no | low | any value; not stored |
@@ -649,7 +649,7 @@ work out its limits and finds how far HR 66, 74 and 82 can go. EG4's Monitor Cen
 
 The scripts recognise this model by code 12 with firmware `FCAA` ([docs/65](../../../65-monitor-center-working-mode.md#the-xr-60)).
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, the EG4 Connect app and the Monitor Center; the XR 60 has no LCD, so nothing is traced, and the app or the Monitor Center can make a rating high ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -662,12 +662,14 @@ The scripts recognise this model by code 12 with firmware `FCAA` ([docs/65](../.
 
 | field | basis |
 |---|---|
-| HR 0, HR 0 b0-4, HR 0 b5-7 | **low:** the Modbus PDF has no row for it; the firmware reads parts of this word (see the bit rows) |
-| HR 0 b8-9 | **low:** the Modbus PDF has no row and the XR 60 manual does not name it, but the firmware does use the BMS data only when this is 2 or more (`0x08067698`) |
+| HR 0, HR 0 b0-4 | **low:** the Modbus PDF has no row for it; the firmware reads parts of this word (see the bit rows) |
+| HR 0 b5-7 | **high:** Monitor Center (XR 60) shows 18 kW for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)), whose model code `0x01098E80` has 4 here and the top bit in HR 1 bit 8, so 12. Also our image works out 18 kW limits from 12 |
+| HR 0 b8-9 | **high:** Monitor Center (XR 60) calls the battery of a real XR 60 `LITHIUM` ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)), and its model code `0x01098E80` has 2 here. Also the firmware does use the BMS data only when this is 2 or more (`0x08067698`) |
 | HR 0 b10-14 | **low:** the Modbus PDF has no row and the XR 60 manual does not name it, but the CAN dispatcher `0x08034cf8` does pick the battery parser from these bits |
 | HR 0 b10-14 | **low:** no lead-acid use of these bits was traced |
 | HR 0 b15 | **low:** the Modbus PDF has no row for it; the firmware reads parts of this word (see the bit rows) |
-| HR 1, HR 1 b0, HR 1 b1-2, HR 1 b3, HR 1 b15 | **low:** the Modbus PDF has no row for it; its use is not traced |
+| HR 1, HR 1 b0, HR 1 b1-2, HR 1 b15 | **low:** the Modbus PDF has no row for it; its use is not traced |
+| HR 1 b3 | **high:** Monitor Center (XR 60) has `usVersion` 1 for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)), whose model code `0x01098E80` has this bit set. Also black-box: it decides which grid types and grid codes a write takes, the US ones when set |
 
 ### HR 2-6 — SN (device serial number)
 
@@ -695,7 +697,7 @@ The scripts recognise this model by code 12 with firmware `FCAA` ([docs/65](../.
 
 | field | basis |
 |---|---|
-| HR 7-8 | **medium:** serves `FCAA`, the family code in the image's own file name |
+| HR 7-8 | **high:** Monitor Center (XR 60) shows firmware code `FCAA-080A` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also serves `FCAA`, the family code in the image's own file name |
 
 ### HR 9-10 — firmware versions (per processor)
 

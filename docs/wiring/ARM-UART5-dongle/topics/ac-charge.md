@@ -280,8 +280,8 @@ gives no ranges or defaults.
 | HR 129 | OptimalChg_DisChg.Time24-Time31 | enum | 1 | 0 | no | medium | Modbus 0-65535 (0) |
 | HR 130 | OptimalChg_DisChg.Time32-Time39 | enum | 1 | 0 | no | medium | Modbus 0-65535 (0) |
 | HR 131 | OptimalChg_DisChg.Time40-Time47 | enum | 1 | 0 | no | medium | Modbus 0-65535 (0) |
-| HR 158 | ACChgStartVolt | V | 0.1 | 1 | no | medium | Modbus 750-1130; follows HR 159; Monitor Center 750-1180 (750) |
-| HR 159 | ACChgEndVolt | V | 0.1 | 1 | no | medium | Modbus 800-1180; follows HR 158; Monitor Center 750-1180 (1050) |
+| HR 158 | ACChgStartVolt | V | 0.1 | 1 | no | high | Modbus 750-1130; follows HR 159; Monitor Center 750-1180 (750) |
+| HR 159 | ACChgEndVolt | V | 0.1 | 1 | no | high | Modbus 800-1180; follows HR 158; Monitor Center 750-1180 (1050) |
 | HR 160 | ACChgStartSOC | % | 1 | 0 | no | high | Modbus 0-90; follows HR 67; EG4 Connect 0-90 (5) |
 | HR 161 | ACChgEndSOC | — | — | — | no | n/a (not served) | — |
 
@@ -289,7 +289,7 @@ gives no ranges or defaults.
 
 ### HR 158-161 — AC-charge start/end thresholds (battery voltage / SOC)
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, the EG4 Connect app and the Monitor Center; the XR 60 has no LCD, so nothing is traced, and the app or the Monitor Center can make a rating high ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -304,7 +304,7 @@ gives no ranges or defaults.
 
 | field | basis |
 |---|---|
-| HR 158, HR 159 | **medium:** limits of 75.0-100.0 V and 80.0-118.0 V, kept apart, fit a start and stop voltage for the roughly 100 V battery |
+| HR 158, HR 159 | **high:** the Monitor Center writes it as `HOLD_AC_CHARGE_START_BATTERY_VOLTAGE` and `HOLD_AC_CHARGE_END_BATTERY_VOLTAGE`, and its scripts give the XR 60 a range of its own, 75-118 V ([rule](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also limits of 75.0-100.0 V and 80.0-118.0 V, kept apart, fit a start and stop voltage for the roughly 100 V battery |
 | HR 160 | **high:** EG4 Connect (XR 60) has "Start SOC" here. Also percentage limits that must stay below HR 67 (end SOC); the manual names the pair |
 | HR 161 | **n/a (not served):** the register answers a constant and reads no RAM |
 

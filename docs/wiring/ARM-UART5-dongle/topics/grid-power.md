@@ -479,8 +479,8 @@ calculation give the same served value, so the 12000XP's rating carries over
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 26 | Ptogrid | W | 1 | 0 | no | medium | no |
-| IR 27 | Ptouser | W | 1 | 0 | no | medium | no |
+| IR 26 | Ptogrid | W | 1 | 0 | no | high | no |
+| IR 27 | Ptouser | W | 1 | 0 | no | high | no |
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
@@ -488,7 +488,7 @@ calculation give the same served value, so the 12000XP's rating carries over
 | HR 176 | MaxGridInputPower | kW | 0.1 | 1 | no | high | Modbus 0-65535; EG4 Connect 0-65534 (65535) |
 | HR 206 | PeakShavingPower1 | kW | 0.1 | 1 | no | high | Modbus 0-255; Monitor Center 0-540; EG4 Connect 0-255 (0) |
 | HR 207 | PeakShavingStartSOC1 | % | 1 | 0 | no | high | Modbus 1-100; follows HR 105; EG4 Connect 0-100 (50) |
-| HR 208 | PeakShavingStartVolt1 | V | 0.1 | 1 | no | medium | Modbus 751-1180; follows HR 169; Monitor Center 750-1180 (1000) |
+| HR 208 | PeakShavingStartVolt1 | V | 0.1 | 1 | no | high | Modbus 751-1180; follows HR 169; Monitor Center 750-1180 (1000) |
 | HR 209 b0-7 | PeakShavingT1StartHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
 | HR 209 b8-15 | PeakShavingT1StartMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
 | HR 210 b0-7 | PeakShavingT1EndHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
@@ -498,14 +498,14 @@ calculation give the same served value, so the 12000XP's rating carries over
 | HR 212 b0-7 | PeakShavingT2EndHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
 | HR 212 b8-15 | PeakShavingT2EndMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
 | HR 218 | PeakShavingStartSOC2 | % | 1 | 0 | no | high | Modbus 0-100; follows HR 105; EG4 Connect 0-100 (50) |
-| HR 219 | PeakShavingStartVolt2 | V | 0.1 | 1 | no | medium | Modbus 751-1180; follows HR 169; Monitor Center 750-1180 (1000) |
+| HR 219 | PeakShavingStartVolt2 | V | 0.1 | 1 | no | high | Modbus 751-1180; follows HR 169; Monitor Center 750-1180 (1000) |
 | HR 232 | PeakShavingPower2 | kW | 0.1 | 1 | no | high | Modbus 0-255; Monitor Center 0-540; EG4 Connect 0-255 (0) |
 
 <!-- End of the generated part. -->
 
 ### IR 26-27 — Ptogrid / Ptouser
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, the EG4 Connect app and the Monitor Center; the XR 60 has no LCD, so nothing is traced, and the app or the Monitor Center can make a rating high ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -518,7 +518,7 @@ calculation give the same served value, so the 12000XP's rating carries over
 
 | field | basis |
 |---|---|
-| IR 26, IR 27 | **medium:** its word adds up to 0.1 kWh in the matching export/import energy counter, which gives the unit. Which way is export rests on the Modbus PDF |
+| IR 26, IR 27 | **high:** Monitor Center (XR 60) shows `pToGrid(W)` and `pToUser(W)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)), and each adds up to its export or import counter. Also its word adds up to 0.1 kWh in the matching export/import energy counter, which gives the unit. Which way is export rests on the Modbus PDF |
 
 ### HR 103 — MaxBackFlow (feed-in limit)
 
@@ -565,7 +565,7 @@ calculation give the same served value, so the 12000XP's rating carries over
 | HR 209, HR 210, HR 211, HR 212 | **high:** EG4 Connect (XR 60) has "Window 1 Start", "Window 1 End", "Window 2 Start", "Window 2 End" here. Also black-box on the ARM (`tools/xr60_trace.py armonly`): peak shaving runs inside these two windows, end time excluded. The manual's Peak Limit block has a start and end time |
 | HR 206 | **high:** EG4 Connect (XR 60) has "Max Power" here. Also black-box on the ARM and DSP together (`tools/xr60_behave.py peak`): in 0.1 kW, the grid import to stay under in window 1. The battery starts discharging 200 W below it, and charging is cut to keep import 400 W below it. The meaning fits the manual's Peak Limit block. Writes are refused until HR 179 bit 7 is set |
 | HR 207, HR 218 | **high:** EG4 Connect (XR 60) has "Start Shaving SOC" here. Also black-box on the ARM (`tools/xr60_trace.py armonly`): peak shaving starts at or below this SOC and stops 5 points above it, in window 1 and window 2. The manual's Peak Limit block has a SOC threshold |
-| HR 208, HR 219 | **medium:** black-box on the ARM (`tools/xr60_trace.py armonly`): with HR 179 bit 10 set, peak shaving starts at or below this battery voltage and stops 2.0 V above it, in window 1 and window 2 |
+| HR 208, HR 219 | **high:** the Monitor Center writes it as `_12K_HOLD_GRID_PEAK_SHAVING_VOLT` and `…_VOLT_2`, and its scripts give the XR 60 a range of its own, 75-118 V ([rule](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also black-box on the ARM (`tools/xr60_trace.py armonly`): with HR 179 bit 10 set, peak shaving starts at or below this battery voltage and stops 2.0 V above it, in window 1 and window 2 |
 
 ### HR 232 — peak-shaving power 2
 

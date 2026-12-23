@@ -594,13 +594,13 @@ the same label counts as manual agreement even when the text skips it.
 | HR 88 b8-15 | ForcedDischgStartMinute2 | min | 1 | 0 | no | high | Modbus 0-59 (0) |
 | HR 89 b0-7 | ForcedDischgEndHour2 | h | 1 | 0 | no | high | Modbus 0-23 (0) |
 | HR 89 b8-15 | ForcedDischgEndMinute2 | min | 1 | 0 | no | high | Modbus 0-59 (0) |
-| HR 201 | PVChgFirstStopVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 800-1180; Monitor Center 800-1180 (1050) |
+| HR 201 | PVChgFirstStopVolt | V | 0.1 | 1 | no | high | Modbus 800-1180; Monitor Center 800-1180 (1050) |
 
 <!-- End of the generated part. -->
 
 ### HR 64-89 — charge/discharge schedule
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, the EG4 Connect app and the Monitor Center; the XR 60 has no LCD, so nothing is traced, and the app or the Monitor Center can make a rating high ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -664,7 +664,7 @@ power code, which the ARM builds from HR 0 / HR 1 data. With the code whose rati
 
 | field | basis |
 |---|---|
-| HR 201 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. The firmware does read it in the PV-first routine, which gives the 0.1 V scale |
+| HR 201 | **high:** the Monitor Center writes it as `_12K_HOLD_CHARGE_FIRST_VOLT`, and its scripts give the XR 60 a range of its own, 80-118 V ([rule](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also the firmware does read it in the PV-first routine, which gives the 0.1 V scale |
 
 ## GridBOSS
 

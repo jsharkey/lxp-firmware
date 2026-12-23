@@ -578,8 +578,8 @@ exception 3, illegal value):
 | HR 162 | BatLowVoltage | — | — | — | no | n/a (not served) | — |
 | HR 164 | BatLowSOC | — | — | — | no | n/a (not served) | — |
 | HR 168 | ACChgBatCurrent | — | — | — | no | n/a (not served) | — |
-| HR 169 | OngridEOD_Voltage | V | 0.1 | 1 | no | medium | Modbus 750-1180; follows HR 100; Monitor Center 750-1180 (750) |
-| HR 202 | ForcedDischgStopVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 750-1180; Monitor Center 750-1150 (750) |
+| HR 169 | OngridEOD_Voltage | V | 0.1 | 1 | no | high | Modbus 750-1180; follows HR 100; Monitor Center 750-1180 (750) |
+| HR 202 | ForcedDischgStopVolt | V | 0.1 | 1 | no | high | Modbus 750-1180; Monitor Center 750-1150 (750) |
 | HR 253 | RecoveryThresholdSOC | % | 1 | 0 | no | low | Modbus 5-80 (5) |
 | HR 254 | RecoveryThresholdVolt | — | — | — | no | low | Modbus 20-100 (20) |
 | HR 163 | — | — | — | — | no | n/a (not served) | — |
@@ -589,7 +589,7 @@ exception 3, illegal value):
 
 ### HR 105 — EOD (end-of-discharge SOC)
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, the EG4 Connect app and the Monitor Center; the XR 60 has no LCD, so nothing is traced, and the app or the Monitor Center can make a rating high ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -636,7 +636,7 @@ exception 3, illegal value):
 | field | basis |
 |---|---|
 | HR 166, HR 167, HR 168 | **n/a (not served):** the register answers a constant and reads no RAM |
-| HR 169 | **medium:** limits 75.0-118.0 V fit the roughly 100 V battery |
+| HR 169 | **high:** the Monitor Center writes it as `HOLD_ON_GRID_EOD_VOLTAGE`, and its scripts give the XR 60 a range of its own, 75-118 V ([rule](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also limits 75.0-118.0 V fit the roughly 100 V battery |
 
 ### HR 104 — DischgChgSWCMD (discharge↔charge command)
 
@@ -686,7 +686,7 @@ exception 3, illegal value):
 
 | field | basis |
 |---|---|
-| HR 202 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. The firmware does read it in the forced-discharge routine, which gives the 0.1 V scale |
+| HR 202 | **high:** the Monitor Center writes it as `_12K_HOLD_STOP_DISCHG_VOLT`, and its scripts give the XR 60 a range of its own, 75-115 V ([rule](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also the firmware does read it in the forced-discharge routine, which gives the 0.1 V scale |
 
 ### HR 253-254 — recovery margin
 

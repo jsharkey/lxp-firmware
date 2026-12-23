@@ -697,19 +697,19 @@ The first window defaults to 0:00-23:59, the second to 0:00-0:00.
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 121 | GenVolt | V | 0.1 | 1 | no | medium | no |
-| IR 122 | GenFreq | Hz | 0.01 | 2 | no | medium | no |
-| IR 123 | GenPower | W | 1 | 0 | no | medium | no |
-| IR 124 | Egen_day | kWh | 0.1 | 1 | no | medium | no |
-| IR 125/126 | Egen_all | kWh | 0.1 | 1 | no | medium | no |
+| IR 121 | GenVolt | V | 0.1 | 1 | no | high | no |
+| IR 122 | GenFreq | Hz | 0.01 | 2 | no | high | no |
+| IR 123 | GenPower | W | 1 | 0 | no | high | no |
+| IR 124 | Egen_day | kWh | 0.1 | 1 | no | high | no |
+| IR 125/126 | Egen_all | kWh | 0.1 | 1 | no | high | no |
 | IR 195 | GenVoltL1N | — | — | — | no | n/a (not served) | no |
 | IR 196 | GenVoltL2N | — | — | — | no | n/a (not served) | no |
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 177 | GenRatePower | kW | 0.1 | 1 | no | high | Modbus 0-65535; EG4 Connect 0-190 (120) |
-| HR 194 | GenChgStartVolt | V | 0.1 | 1 | no | medium | Modbus 750-1130; follows HR 195; Monitor Center 750-1180 (750) |
-| HR 195 | GenChgEndVolt | V | 0.1 | 1 | no | medium | Modbus 800-1180; follows HR 194; Monitor Center 800-1180 (1050) |
+| HR 194 | GenChgStartVolt | V | 0.1 | 1 | no | high | Modbus 750-1130; follows HR 195; Monitor Center 750-1180 (750) |
+| HR 195 | GenChgEndVolt | V | 0.1 | 1 | no | high | Modbus 800-1180; follows HR 194; Monitor Center 800-1180 (1050) |
 | HR 196 | GenChgStartSOC | % | 1 | 0 | no | high | Modbus 0-99; follows HR 197; EG4 Connect 0-90 (10) |
 | HR 197 | GenChgEndSOC | % | 1 | 0 | no | high | Modbus 1-100; follows HR 196; EG4 Connect 20-100 (100) |
 | HR 198 | MaxGenChgBatCurr | A | 1 | 0 | no | high | Modbus 0-2240; EG4 Connect 0-4000 (60) |
@@ -727,7 +727,7 @@ The first window defaults to 0:00-23:59, the second to 0:00-0:00.
 
 ### IR 121-126 — generator telemetry
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, the EG4 Connect app and the Monitor Center; the XR 60 has no LCD, so nothing is traced, and the app or the Monitor Center can make a rating high ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -744,10 +744,10 @@ The first window defaults to 0:00-23:59, the second to 0:00-0:00.
 
 | field | basis |
 |---|---|
-| IR 121 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py status`) and `readings`: 0.1 V, converted with the same factor as the grid voltage IR 12, and set to 0 together with IR 122 while that input has no signal, separately from the grid pair IR 12 and 15 |
-| IR 122 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): the output frequency IR 23 switches from the grid's IR 15 to this one while the generator is the source (IR 77 bit 0), in the same 0.01 Hz |
-| IR 123 | **medium:** its word adds up in the energy counter that runs only while the generator flag is set (IR 124) |
-| IR 124, IR 125, IR 126 | **medium:** black-box: counts 0.1 kWh from IR 123's word, and only while the generator flag is set |
+| IR 121 | **high:** Monitor Center (XR 60) shows `GenVolt(V)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also black-box on the ARM and DSP together (`tools/xr60_behave.py status`) and `readings`: 0.1 V, converted with the same factor as the grid voltage IR 12, and set to 0 together with IR 122 while that input has no signal, separately from the grid pair IR 12 and 15 |
+| IR 122 | **high:** Monitor Center (XR 60) shows `GenFreq(Hz)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also black-box on the ARM (`tools/xr60_trace.py inputs`): the output frequency IR 23 switches from the grid's IR 15 to this one while the generator is the source (IR 77 bit 0), in the same 0.01 Hz |
+| IR 123 | **high:** Monitor Center (XR 60) shows `GenPower(W)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also its word adds up in the energy counter that runs only while the generator flag is set (IR 124) |
+| IR 124, IR 125, IR 126 | **high:** Monitor Center (XR 60) shows `eGenDay(kWh)` and `eGenAll(kWh)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also black-box: counts 0.1 kWh from IR 123's word, and only while the generator flag is set |
 
 ### HR 194-198 — generator charge settings
 
@@ -765,7 +765,7 @@ The first window defaults to 0:00-23:59, the second to 0:00-0:00.
 
 | field | basis |
 |---|---|
-| HR 194, HR 195 | **medium:** the generator-charge code compares it with the battery voltage, IR 107 |
+| HR 194, HR 195 | **high:** the Monitor Center writes it as `OFF_GRID_HOLD_GEN_CHG_START_VOLT` and `…_END_VOLT`, and its scripts give the XR 60 a range of its own, 75-118 V and 80-118 V ([rule](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also the generator-charge code compares it with the battery voltage, IR 107 |
 | HR 196, HR 197 | **high:** EG4 Connect (XR 60) has "Charge Start SOC", "Charge End SOC" here. Also the generator-charge code compares it with SOC |
 | HR 198 | **high:** EG4 Connect (XR 60) has "Generator Charge Current" here. Also black-box on the ARM (`tools/xr60_trace.py armonly`): with the generator as the source, the charge power sent to the DSP is this many amps × battery voltage (60 at 90.0 V = 30 % of 18.0 kW). It does nothing on grid |
 

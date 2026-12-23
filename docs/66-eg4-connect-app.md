@@ -67,7 +67,8 @@ It also settled the XR 60's CT ratio codes (HR 110 bits 5-6): 0 = 1000:1, 1 = 30
 ## What it did to the ratings
 
 - **XR 60: 100 entries went from medium to high,** counting each hour and minute. Until now its settings couldn't pass medium, as it has no screen and a thin manual.
-- **XR 60, from low:** HR 112, 205, 227 and the names of HR 203 and 234 are high. HR 11 bit 7, HR 20, 113 and HR 179 bits 2, 12 and 14 are medium.
+- **XR 60, from low:** HR 112, 205, 227 and the names of HR 203 and 234 are high. HR 11 bit 7, HR 20, 113, HR 226 bit 10 and HR 179 bits 2, 12 and 14 were medium, then high once
+  [a model with no screen](wiring/ARM-UART5-dongle/provenance.md#a-model-with-no-screen-owner-decision-2026-12) no longer needed our trace to agree.
 - **6000XP:** HR 227 and 228 are high on evidence, so their user override is retired. HR 110 bits 5-6 and HR 176 keep theirs, as the app shows those only on hybrids.
 - **18kPV:** HR 227 and 228 went from medium to high.
 - **GridBOSS:** HR 11 bit 1, 227 and 321 (also at 2099) went from medium to high, and HR 318 from low.

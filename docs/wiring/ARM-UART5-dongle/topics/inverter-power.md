@@ -434,13 +434,13 @@ Neither is shown on the emulated segment LCD (`tools/seg6k.py`).
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 16 | Pinv | W | 1 | 0 | no | medium | no |
-| IR 17 | Prec | W | 1 | 0 | no | medium | no |
+| IR 16 | Pinv | W | 1 | 0 | no | high | no |
+| IR 17 | Prec | W | 1 | 0 | no | high | no |
 | IR 18 | IinvRMS | A | 0.01 | 2 | no | medium | no |
-| IR 19 | PF | — | 0.001 | 3 | no | medium | no |
-| IR 38 | Vbus1 | V | 0.1 | 1 | no | medium | no |
-| IR 39 | Vbus2 | V | 0.1 | 1 | no | medium | no |
-| IR 120 | VBusP | V | 0.1 | 1 | no | low name, medium unit | no |
+| IR 19 | PF | — | 0.001 | 3 | no | high | no |
+| IR 38 | Vbus1 | V | 0.1 | 1 | no | high | no |
+| IR 39 | Vbus2 | V | 0.1 | 1 | no | high | no |
+| IR 120 | VBusP | V | 0.1 | 1 | no | high | no |
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
@@ -450,7 +450,7 @@ Neither is shown on the emulated segment LCD (`tools/seg6k.py`).
 
 ### IR 16-17 — Pinv / Prec
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, the EG4 Connect app and the Monitor Center; the XR 60 has no LCD, so nothing is traced, and the app or the Monitor Center can make a rating high ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -463,8 +463,8 @@ Neither is shown on the emulated segment LCD (`tools/seg6k.py`).
 
 | field | basis |
 |---|---|
-| IR 16 | **medium:** `0x0806b47c` copies the word that feeds the inverter energy counter (IR 31); the energy counters give its unit: the word behind it adds up to 0.1 kWh in the matching counter. If the power flows don't add up, the firmware shows an estimate instead |
-| IR 17 | **medium:** `0x0806b47c` copies the word that feeds the AC-charge energy counter (IR 32); the energy counters give its unit: the word behind it adds up to 0.1 kWh in the matching counter |
+| IR 16 | **high:** Monitor Center (XR 60) shows `Pinv(W)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also `0x0806b47c` copies the word that feeds the inverter energy counter (IR 31); the energy counters give its unit: the word behind it adds up to 0.1 kWh in the matching counter. If the power flows don't add up, the firmware shows an estimate instead |
+| IR 17 | **high:** Monitor Center (XR 60) shows `Prec(W)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also `0x0806b47c` copies the word that feeds the AC-charge energy counter (IR 32); the energy counters give its unit: the word behind it adds up to 0.1 kWh in the matching counter |
 
 ### IR 18 — IinvRMS (inverter current RMS)
 
@@ -492,7 +492,7 @@ Neither is shown on the emulated segment LCD (`tools/seg6k.py`).
 
 | field | basis |
 |---|---|
-| IR 19 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py reactive`): with a fixed power factor of 900, 1900, 800 or 1000 in HR 62 it reads the same number, and the reactive power matches it. So below 1000 is one sign and 1000-2000 the other |
+| IR 19 | **high:** Monitor Center (XR 60) shows `PF` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also black-box on the ARM and DSP together (`tools/xr60_behave.py reactive`): with a fixed power factor of 900, 1900, 800 or 1000 in HR 62 it reads the same number, and the reactive power matches it. So below 1000 is one sign and 1000-2000 the other |
 
 ### IR 38-39 — Vbus1 / Vbus2
 
@@ -507,8 +507,8 @@ Neither is shown on the emulated segment LCD (`tools/seg6k.py`).
 
 | field | basis |
 |---|---|
-| IR 38 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py readings`): the bus sample fault comes on when a PV input is more than 50.0 V above it. The manual describes that fault as the DC bus reading lower than the PV input |
-| IR 39 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py readings`): the same fault comes on when it is more than 50.0 V above IR 38, so it is a second bus reading on the same 0.1 V scale |
+| IR 38 | **high:** Monitor Center (XR 60) shows `vBus1(V)`, 370 V for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also black-box on the ARM and DSP together (`tools/xr60_behave.py readings`): the bus sample fault comes on when a PV input is more than 50.0 V above it. The manual describes that fault as the DC bus reading lower than the PV input |
+| IR 39 | **high:** Monitor Center (XR 60) shows `vBus2(V)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also black-box on the ARM and DSP together (`tools/xr60_behave.py readings`): the same fault comes on when it is more than 50.0 V above IR 38, so it is a second bus reading on the same 0.1 V scale |
 
 ### IR 120 — VBusP (half-bus voltage)
 
@@ -522,7 +522,7 @@ Neither is shown on the emulated segment LCD (`tools/seg6k.py`).
 
 | field | basis |
 |---|---|
-| IR 120 | **low name, medium unit:** the DSP converts it with the same factor as IR 38 (📖), so 0.1 V. That it is half the bus is Modbus PDF only |
+| IR 120 | **high:** Monitor Center (XR 60) shows `vBusP(V)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)), and it is exactly half of IR 38 in all 200 stored samples. Also the DSP converts it with the same factor as IR 38 (📖), so 0.1 V. That it is half the bus is Modbus PDF only |
 
 ### HR 63 — PowerSoftStartSlope (loading rate)
 

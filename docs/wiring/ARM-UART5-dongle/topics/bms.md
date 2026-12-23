@@ -374,10 +374,10 @@ home screen (p.30, p.47), the settings pages (pp.47-52) and the fault/alarm list
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 81 | MaxChgCurr | A | 0.1 | 1 | no | medium | no |
-| IR 82 | MaxDischgCurr | A | 0.1 | 1 | no | medium | no |
-| IR 83 | ChargeVoltRef | V | 0.1 | 1 | no | medium | no |
-| IR 84 | DischgCutVolt | V | 0.1 | 1 | no | medium | no |
+| IR 81 | MaxChgCurr | A | 0.1 | 1 | no | high | no |
+| IR 82 | MaxDischgCurr | A | 0.1 | 1 | no | high | no |
+| IR 83 | ChargeVoltRef | V | 0.1 | 1 | no | high | no |
+| IR 84 | DischgCutVolt | V | 0.1 | 1 | no | high | no |
 | IR 85 | BatStatus0_BMS | — | 1 | 0 | no | low | no |
 | IR 86 | BatStatus1_BMS | — | 1 | 0 | no | low | no |
 | IR 87 | BatStatus2_BMS | bits | 1 | 0 | no | low | no |
@@ -390,20 +390,20 @@ home screen (p.30, p.47), the settings pages (pp.47-52) and the fault/alarm list
 | IR 94 | BatStatus9_BMS | — | 1 | 0 | no | low | no |
 | IR 95 | BatStatus_INV | bits | 1 | 0 | no | low | no |
 | IR 96 | BatParallelNum | count | 1 | 0 | no | medium | no |
-| IR 97 | BatCapacity | Ah | 1 | 0 | no | medium name, low unit | no |
-| IR 98 | BatCurrent_BMS | A | 0.1 (signed) | 1 | no | medium | no |
-| IR 99 | FaultCode_BMS | bits | 1 | 0 | no | medium | no |
-| IR 100 | WarningCode_BMS | bits | 1 | 0 | no | medium | no |
-| IR 101 | MaxCellVolt_BMS | V | 0.001 | 3 | no | medium | no |
-| IR 102 | MinCellVolt_BMS | V | 0.001 | 3 | no | medium | no |
-| IR 103 | MaxCellTemp_BMS | °C | 0.1 (signed) | 1 | no | medium | no |
-| IR 104 | MinCellTemp_BMS | °C | 0.1 (signed) | 1 | no | medium | no |
+| IR 97 | BatCapacity | Ah | 1 | 0 | no | high | no |
+| IR 98 | BatCurrent_BMS | A | 0.1 (signed) | 1 | no | high | no |
+| IR 99 | FaultCode_BMS | bits | 1 | 0 | no | high | no |
+| IR 100 | WarningCode_BMS | bits | 1 | 0 | no | high | no |
+| IR 101 | MaxCellVolt_BMS | V | 0.001 | 3 | no | high | no |
+| IR 102 | MinCellVolt_BMS | V | 0.001 | 3 | no | high | no |
+| IR 103 | MaxCellTemp_BMS | °C | 0.1 (signed) | 1 | no | high | no |
+| IR 104 | MinCellTemp_BMS | °C | 0.1 (signed) | 1 | no | high | no |
 | IR 105 | BMSFWUpdateState | — | — | 0 | no | low | no |
-| IR 106 | CycleCnt_BMS | count | 1 | 0 | no | low | no |
+| IR 106 | CycleCnt_BMS | count | 1 | 0 | no | high | no |
 
 <!-- End of the generated part. -->
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, the EG4 Connect app and the Monitor Center; the XR 60 has no LCD, so nothing is traced, and the app or the Monitor Center can make a rating high ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 ### Where each register lives (XR 60)
 
@@ -438,22 +438,22 @@ home screen (p.30, p.47), the settings pages (pp.47-52) and the fault/alarm list
 
 | field | basis |
 |---|---|
-| IR 81 | **medium:** CAN frame `0x351` word 2 (charge current limit, 0.1 A) comes out here unchanged |
-| IR 82 | **medium:** CAN frame `0x351` word 4 (discharge current limit, 0.1 A) comes out here unchanged |
-| IR 83 | **medium:** CAN frame `0x351` word 0 (charge voltage, 0.1 V) comes out here unchanged |
-| IR 84 | **medium:** CAN frame `0x351` word 6 (discharge cut-off voltage, 0.1 V) comes out here on battery brands 0 and 21 |
+| IR 81 | **high:** Monitor Center (XR 60) shows `BMS Limit Charge` in A for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also CAN frame `0x351` word 2 (charge current limit, 0.1 A) comes out here unchanged |
+| IR 82 | **high:** Monitor Center (XR 60) shows `BMS Limit Discharge` in A for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also CAN frame `0x351` word 4 (discharge current limit, 0.1 A) comes out here unchanged |
+| IR 83 | **high:** Monitor Center (XR 60) shows `ChargeVoltRef(V)`, 105.7 V for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also CAN frame `0x351` word 0 (charge voltage, 0.1 V) comes out here unchanged |
+| IR 84 | **high:** Monitor Center (XR 60) shows `DischgCutVolt(V)`, 72 V for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also CAN frame `0x351` word 6 (discharge cut-off voltage, 0.1 V) comes out here on battery brands 0 and 21 |
 | IR 85 to IR 89 | **low:** reads 0 until a battery reports; filled from CAN frame `0x35a` status bytes on battery brand 21 only |
 | IR 90-91, IR 92-93, IR 94 | **low:** filled from battery CAN status bytes (`0x35c`, `0x359`); reads 0 without a battery |
 | IR 95 | **low:** computed by the battery code; meaning not traced |
 | IR 96 | **medium:** CAN frame `0x359` byte 4 (module count) comes out here |
-| IR 97 | **medium name, low unit:** filled from the battery's capacity word (CAN `0x379` on battery brand 2). Ah is from the Modbus PDF |
-| IR 98 | **medium:** CAN frame `0x356` word 2 (pack current, signed 0.1 A) comes out here unchanged |
-| IR 99 | **medium:** CAN frame `0x359` bytes 0-1 (protection bits) come out here |
-| IR 100 | **medium:** CAN frame `0x359` bytes 2-3 (alarm bits) come out here |
-| IR 101, IR 102 | **medium:** the battery's highest/lowest cell voltage (CAN `0x373`, mV) comes out here unchanged |
-| IR 103, IR 104 | **medium:** the battery's highest/lowest cell temperature (CAN `0x373`, kelvin) comes out here as 0.1 °C |
+| IR 97 | **high:** Monitor Center (XR 60) shows `Full Cap` in Ah, 636 for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also filled from the battery's capacity word (CAN `0x379` on battery brand 2). Ah is from the Modbus PDF |
+| IR 98 | **high:** Monitor Center (XR 60) shows `BatCurrent(A)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)), and battery voltage times it gives the battery power. Also CAN frame `0x356` word 2 (pack current, signed 0.1 A) comes out here unchanged |
+| IR 99 | **high:** Monitor Center (XR 60) shows `BMSEvent1` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also CAN frame `0x359` bytes 0-1 (protection bits) come out here |
+| IR 100 | **high:** Monitor Center (XR 60) shows `BMSEvent2` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also CAN frame `0x359` bytes 2-3 (alarm bits) come out here |
+| IR 101, IR 102 | **high:** Monitor Center (XR 60) shows `MaxCellVoltage(V)` and `MinCellVoltage(V)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)), which times 30 cells give the battery voltage. Also the battery's highest/lowest cell voltage (CAN `0x373`, mV) comes out here unchanged |
+| IR 103, IR 104 | **high:** Monitor Center (XR 60) shows `MaxCellTemp(℃)` and `MinCellTemp(℃)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also the battery's highest/lowest cell temperature (CAN `0x373`, kelvin) comes out here as 0.1 °C |
 | IR 105 | **low:** firmware only (📖): four bytes from the battery-update code. The Modbus PDF's codes 1-3 were not confirmed |
-| IR 106 | **low:** filled from a battery CAN word that differs by brand; the Modbus PDF gives the name |
+| IR 106 | **high:** Monitor Center (XR 60) shows `CycleCnt`, 128 to 130 over two days for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also it is filled from a battery CAN word that differs by brand |
 
 ## Evidence
 

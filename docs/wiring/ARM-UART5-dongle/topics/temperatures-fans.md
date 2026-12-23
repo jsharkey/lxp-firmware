@@ -424,11 +424,11 @@ and the 6000XP manual v1.7.3 is silent.
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 64 | Tinner | °C | 1 (signed) | 0 | no | low name, medium unit | no |
-| IR 65 | Tradiator1 | °C | 1 (signed) | 0 | no | low name, medium unit | no |
-| IR 66 | Tradiator2 | °C | 1 (signed) | 0 | no | low name, medium unit | no |
+| IR 64 | Tinner | °C | 1 (signed) | 0 | no | high | no |
+| IR 65 | Tradiator1 | °C | 1 (signed) | 0 | no | high | no |
+| IR 66 | Tradiator2 | °C | 1 (signed) | 0 | no | high | no |
 | IR 67 | OcpCount | count | 1 | 0 | no | low | no |
-| IR 108 | T1 | °C | 0.1 (signed) | 1 | no | low name, medium unit | no |
+| IR 108 | T1 | °C | 0.1 (signed) | 1 | no | high | no |
 | IR 109-112 | — | — | — | — | no | n/a (not served) | no |
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
@@ -448,7 +448,7 @@ and the 6000XP manual v1.7.3 is silent.
 
 ### IR 64-67 — temperatures
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, the EG4 Connect app and the Monitor Center; the XR 60 has no LCD, so nothing is traced, and the app or the Monitor Center can make a rating high ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -463,8 +463,8 @@ and the 6000XP manual v1.7.3 is silent.
 
 | field | basis |
 |---|---|
-| IR 64, IR 65 | **low name, medium unit:** black-box on the ARM and DSP together (`tools/xr60_behave.py offgrid`): the over-temperature fault comes on when IR 64 or IR 108 goes 5.0 °C over its limit or below −40.0 °C; IR 65 is the third reading the same routine is given (📖). The DSP word is 0.1 °C. Which sensor each one is stays open |
-| IR 66 | **low name, medium unit:** black-box on the ARM (`tools/xr60_trace.py inputs`): the cooling fan starts when IR 64, 65, 66 or 108 reaches 75.0 °C, and each drives it the same way, so all four are temperatures with a 0.1 °C word behind them. Which part this one measures stays open |
+| IR 64, IR 65 | **high:** Monitor Center (XR 60) shows `Tinner` and `Tradiator1` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also black-box on the ARM and DSP together (`tools/xr60_behave.py offgrid`): the over-temperature fault comes on when IR 64 or IR 108 goes 5.0 °C over its limit or below −40.0 °C; IR 65 is the third reading the same routine is given (📖). The DSP word is 0.1 °C. Which sensor each one is stays open |
+| IR 66 | **high:** Monitor Center (XR 60) shows `Tradiator2` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)), and it is the one that follows the power most closely. Also black-box on the ARM (`tools/xr60_trace.py inputs`): the cooling fan starts when IR 64, 65, 66 or 108 reaches 75.0 °C, and each drives it the same way, so all four are temperatures with a 0.1 °C word behind them. Which part this one measures stays open |
 | IR 67 | **low:** firmware only: the DSP adds one per hardware over-current (PWM trip) event (📖). No document names it |
 
 ### IR 108-112 — auxiliary temperatures (dormant on ceaa-07xx)
@@ -483,7 +483,7 @@ and the 6000XP manual v1.7.3 is silent.
 
 | field | basis |
 |---|---|
-| IR 108 | **low name, medium unit:** black-box on the ARM and DSP together (`tools/xr60_behave.py offgrid`): the over-temperature fault comes on when IR 64 or IR 108 goes 5.0 °C over its limit or below −40.0 °C; IR 65 is the third reading the same routine is given (📖). The DSP word is 0.1 °C. Which sensor each one is stays open |
+| IR 108 | **high:** Monitor Center (XR 60) shows `Tradiator3` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also black-box on the ARM and DSP together (`tools/xr60_behave.py offgrid`): the over-temperature fault comes on when IR 64 or IR 108 goes 5.0 °C over its limit or below −40.0 °C; IR 65 is the third reading the same routine is given (📖). The DSP word is 0.1 °C. Which sensor each one is stays open |
 | IR 109 to IR 112 | **n/a (not served):** the register answers a constant and reads no RAM |
 
 ### HR 178 — fans 1 and 2

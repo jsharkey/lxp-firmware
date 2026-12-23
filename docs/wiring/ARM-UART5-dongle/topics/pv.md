@@ -417,23 +417,23 @@ Areas are the manual's p.37 LCD areas.
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 1 | Vpv1 | V | 0.1 | 1 | no | medium | no |
-| IR 2 | Vpv2 | V | 0.1 | 1 | no | medium | no |
-| IR 3 | Vpv3 | V | 0.1 | 1 | no | medium | no |
-| IR 7 | Ppv1 | W | 1 | 0 | no | medium | no |
-| IR 8 | Ppv2 | W | 1 | 0 | no | medium | no |
-| IR 9 | Ppv3 | W | 1 | 0 | no | medium | no |
+| IR 1 | Vpv1 | V | 0.1 | 1 | no | high | no |
+| IR 2 | Vpv2 | V | 0.1 | 1 | no | high | no |
+| IR 3 | Vpv3 | V | 0.1 | 1 | no | high | no |
+| IR 7 | Ppv1 | W | 1 | 0 | no | high | no |
+| IR 8 | Ppv2 | W | 1 | 0 | no | high | no |
+| IR 9 | Ppv3 | W | 1 | 0 | no | high | no |
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 20 | PVInputModel | enum | 1 | 0 | no | medium | Modbus 0-7 (0) |
+| HR 20 | PVInputModel | enum | 1 | 0 | no | high | Modbus 0-7 (0) |
 | HR 22 | StartPVVolt | V | 0.1 | 1 | no | high | Modbus 1000-3700; EG4 Connect 900-5000 (1200) |
 
 <!-- End of the generated part. -->
 
 ### IR 1-3 — Vpv1 / Vpv2 / Vpv3 (PV string voltages)
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, the EG4 Connect app and the Monitor Center; the XR 60 has no LCD, so nothing is traced, and the app or the Monitor Center can make a rating high ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -447,7 +447,7 @@ Areas are the manual's p.37 LCD areas.
 
 | field | basis |
 |---|---|
-| IR 1, IR 2, IR 3 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py readings`): each PV input starts once its reading passes the start voltage HR 22, so both use the same 0.1 V scale |
+| IR 1, IR 2, IR 3 | **high:** Monitor Center (XR 60) shows `Vpv1(V)` to `Vpv3(V)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also black-box on the ARM and DSP together (`tools/xr60_behave.py readings`): each PV input starts once its reading passes the start voltage HR 22, so both use the same 0.1 V scale |
 
 ### IR 7-9 — Ppv1 / Ppv2 / Ppv3 (PV power)
 
@@ -463,9 +463,9 @@ Areas are the manual's p.37 LCD areas.
 
 | field | basis |
 |---|---|
-| IR 7 | **medium:** `0x0806b47c` copies the word that feeds IR 28's energy counter, and the energy counters give its unit: the word behind it adds up to 0.1 kWh in the matching counter. If the power flows don't add up, the firmware rescales the PV powers |
-| IR 8 | **medium:** `0x0806b47c` copies the word that feeds IR 29's energy counter, and the energy counters give its unit: the word behind it adds up to 0.1 kWh in the matching counter. If the power flows don't add up, the firmware rescales the PV powers |
-| IR 9 | **medium:** `0x0806b47c` copies the word that feeds IR 30's energy counter, and the energy counters give its unit: the word behind it adds up to 0.1 kWh in the matching counter. If the power flows don't add up, the firmware rescales the PV powers |
+| IR 7 | **high:** Monitor Center (XR 60) shows `Ppv1(W)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also `0x0806b47c` copies the word that feeds IR 28's energy counter, and the energy counters give its unit: the word behind it adds up to 0.1 kWh in the matching counter. If the power flows don't add up, the firmware rescales the PV powers |
+| IR 8 | **high:** Monitor Center (XR 60) shows `Ppv2(W)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also `0x0806b47c` copies the word that feeds IR 29's energy counter, and the energy counters give its unit: the word behind it adds up to 0.1 kWh in the matching counter. If the power flows don't add up, the firmware rescales the PV powers |
+| IR 9 | **high:** Monitor Center (XR 60) shows `Ppv3(W)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also `0x0806b47c` copies the word that feeds IR 30's energy counter, and the energy counters give its unit: the word behind it adds up to 0.1 kWh in the matching counter. If the power flows don't add up, the firmware rescales the PV powers |
 
 ### HR 20 — PVInputModel
 
@@ -479,7 +479,7 @@ Areas are the manual's p.37 LCD areas.
 
 | field | basis |
 |---|---|
-| HR 20 | **medium:** EG4 Connect (XR 60) has "PV Input Mode" here with the Modbus PDF's list of values, but nothing we ran shows the setting acting. Black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): the DSP works out from the voltages which PV inputs are joined, and all eight values gave the same answer. It compares the setting with that answer, but both outcomes are the same |
+| HR 20 | **high:** EG4 Connect (XR 60) has "PV Input Mode" here with the Modbus PDF's list of values, but nothing we ran shows the setting acting. Black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): the DSP works out from the voltages which PV inputs are joined, and all eight values gave the same answer. It compares the setting with that answer, but both outcomes are the same. The app naming it is enough on a model with no screen ([rule](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)) |
 
 ### HR 22 — StartPVVolt (PV start voltage)
 

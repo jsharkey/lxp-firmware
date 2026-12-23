@@ -473,14 +473,14 @@ both images' state classifier give the same served value in 300/300 runs, non-ze
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 6 | InternalFault | raw | 1 | 0 | no | low | no |
-| IR 60/61 | FaultCode | bits | 1 | 0 | no | medium | no |
-| IR 62/63 | WarningCode | bits | 1 | 0 | no | medium | no |
+| IR 60/61 | FaultCode | bits | 1 | 0 | no | high | no |
+| IR 62/63 | WarningCode | bits | 1 | 0 | no | high | no |
 
 <!-- End of the generated part. -->
 
 ### IR 60-63 — FaultCode / WarningCode (32-bit bitfields)
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, the EG4 Connect app and the Monitor Center; the XR 60 has no LCD, so nothing is traced, and the app or the Monitor Center can make a rating high ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -577,8 +577,8 @@ words and warnings 8 and 9 itself.
 
 | field | basis |
 |---|---|
-| IR 60, IR 61 | **medium:** the bit positions are black-box, and what the DSP and ARM code sets most bits for fits the manual's fault names and the Modbus PDF. Each bit has its own rating above |
-| IR 62, IR 63 | **medium:** as IR 60 and 61, against the manual's warning names. Bit 0 also clears whenever a valid battery frame is parsed (black-box) |
+| IR 60, IR 61 | **high:** Monitor Center (XR 60) shows `Fault Code` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)) (always 0). Also the bit positions are black-box, and what the DSP and ARM code sets most bits for fits the manual's fault names and the Modbus PDF. Each bit has its own rating above |
+| IR 62, IR 63 | **high:** Monitor Center (XR 60) shows `Warning Code` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)) (always 0). Also as IR 60 and 61, against the manual's warning names. Bit 0 also clears whenever a valid battery frame is parsed (black-box) |
 
 ### IR 6 — InternalFault (internal DTC)
 

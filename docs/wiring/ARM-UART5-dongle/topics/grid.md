@@ -438,10 +438,10 @@ same place in the tag, and both getters apply the same transform (`tools/tag49_m
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 12 | VacR | V | 0.1 | 1 | no | medium | no |
+| IR 12 | VacR | V | 0.1 | 1 | no | high | no |
 | IR 13 | NoDisChgReason | — | — | — | no | low | no |
 | IR 14 | GridOnOffCount | count | 1 | 0 | no | low | no |
-| IR 15 | Fac | Hz | 0.01 | 2 | no | medium | no |
+| IR 15 | Fac | Hz | 0.01 | 2 | no | high | no |
 | IR 193 | VgridL1N | — | — | — | no | n/a (not served) | no |
 | IR 194 | VgridL2N | — | — | — | no | n/a (not served) | no |
 
@@ -449,13 +449,13 @@ same place in the tag, and both getters apply the same transform (`tools/tag49_m
 |---|---|---|---|---|---|---|---|
 | HR 146 | LineMode | — | — | — | no | n/a (not served) | — |
 | HR 203 | GridRegulation | enum | — | — | no | high name, conflict unit | Modbus 3-4, 7-65535; EG4 Connect 0-5 (0) |
-| HR 205 | GridType | enum | — | — | no | high | Modbus 3-4; EG4 Connect 0-4 (0) |
+| HR 205 | GridType | enum | — | — | no | high | Modbus 0-1, 3-4; EG4 Connect 0-4 (0) |
 
 <!-- End of the generated part. -->
 
 ### IR 12-14 — VacR / VacS / VacT (grid voltage)
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, the EG4 Connect app and the Monitor Center; the XR 60 has no LCD, so nothing is traced, and the app or the Monitor Center can make a rating high ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -469,7 +469,7 @@ same place in the tag, and both getters apply the same transform (`tools/tag49_m
 
 | field | basis |
 |---|---|
-| IR 12 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py grid`): the DSP checks this value against the connection limits HR 25 and 26 |
+| IR 12 | **high:** Monitor Center (XR 60) shows `Vac(V)`, about 234 V for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also black-box on the ARM and DSP together (`tools/xr60_behave.py grid`): the DSP checks this value against the connection limits HR 25 and 26 |
 | IR 13 | **low:** firmware only (📖 DSP code; the path to the register is black-box). No document names it |
 | IR 14 | **low:** firmware only: the DSP adds one each time it moves between grid-tied and off-grid, either way. No document names it |
 
@@ -498,7 +498,7 @@ same place in the tag, and both getters apply the same transform (`tools/tag49_m
 
 | field | basis |
 |---|---|
-| IR 15 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py grid`): the DSP checks this value against the connection limits HR 27 and 28 |
+| IR 15 | **high:** Monitor Center (XR 60) shows `Fac(Hz)`, 60 Hz for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also black-box on the ARM and DSP together (`tools/xr60_behave.py grid`): the DSP checks this value against the connection limits HR 27 and 28 |
 
 ### HR 146 — LineMode
 

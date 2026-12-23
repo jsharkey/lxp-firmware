@@ -379,13 +379,13 @@ count:
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 112 | SetSystemType | enum | 1 | 0 | no | high | Modbus 1-4; EG4 Connect 0-4 (1) |
-| HR 113 | SetComposedPhase | enum | 1 | 0 | no | medium | any value; not stored (1) |
+| HR 113 | SetComposedPhase | enum | 1 | 0 | no | high | any value; not stored (1) |
 
 <!-- End of the generated part. -->
 
 ### IR 113 — ParallelInfo
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, the EG4 Connect app and the Monitor Center; the XR 60 has no LCD, so nothing is traced, and the app or the Monitor Center can make a rating high ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -427,7 +427,7 @@ count:
 
 | field | basis |
 |---|---|
-| HR 113 | **medium:** EG4 Connect (XR 60) shows it, and the Modbus PDF names it; the write limits fit an enum, but what uses it isn't traced |
+| HR 113 | **high:** EG4 Connect (XR 60) shows it, and the Modbus PDF names it; the write limits fit an enum, but what uses it isn't traced. The app naming it is enough on a model with no screen ([rule](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)) |
 
 ## GridBOSS
 
