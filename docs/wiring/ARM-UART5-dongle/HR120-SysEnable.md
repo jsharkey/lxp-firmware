@@ -4,13 +4,15 @@
 
 ## Fields
 
-| reg | field | name | description | metadata source |
-|---|---|---|---|---|
-| HR 120 bit 0 | stSysEnable.HalfHourACChrStartEn | Half-hour AC-charge start enable | Per the Modbus PDF, the enable for the half-hour schedule table HR 126-131. Stored on every model; no reader is traced on any of them (on the 12000XP it is also masked out of the DSP push). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 120 bits 1-3 | stSysEnable.ACChargeType | AC charge based on (0-5) | What decides grid (AC) charging: 0 off, 1 time windows HR 68-73, 2 battery voltage HR 158/159, 3 SOC HR 160/161, 4 voltage and time, 5 SOC and time (4 and 5 are on the 12000XP and 6000XP, not in the Modbus PDF). The 12000XP folds 6+ to 1 at boot. On the 18kPV only bit 1 is used: 1 starts charging from the SOC/voltage start threshold (HR 160 / HR 158), 0 charges whenever below the stop limit; values 2-7 act as 0. | HMI trace |
-| HR 120 bits 4-5 | stSysEnable.DischgCtrlType | Discharge control (0 voltage, 1 SOC) | Whether the discharge limits are read as battery voltage (0) or SOC (1); it also switches which threshold rows the 12000XP HMI shows. The Modbus PDF's 2 (both) isn't offered: the 12000XP rewrites it at boot, and the 6000XP LCD shows bit 4 only. Stored but not shown on the 18kPV, whose `Operating Mode` selector is another setting. | HMI trace |
-| HR 120 bit 6 | stSysEnable.OnGridEODType | On-grid EOD by (0 voltage, 1 SOC) | Per the Modbus PDF, whether the on-grid end-of-discharge (HR 105 / HR 169) uses SOC or voltage. No model shows or reads it on the ARM side; the 12000XP's On Grid EOD row follows bits 4-5 instead. Reaches the DSP in the 12000XP config push; DSP use not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 120 bit 7 | stSysEnable.GenChargeType | Generator charge type (0 voltage, 1 SOC) | Whether generator charging starts and stops on battery voltage (0) or SOC (1), switching the start/end limits between their voltage and SOC forms (Modbus PDF HR 194-197). Shown on the 12000XP and 6000XP. On the 18kPV it is stored but has no effect: HR 179 bit 9 makes this choice there. | HMI trace |
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
+| reg | field | models | name | description | metadata source |
+|---|---|---|---|---|---|
+| HR 120 b0 | stSysEnable.HalfHourACChrStartEn | all | Half-hour AC-charge start enable | By the Modbus PDF, the enable for the half-hour schedule table in HR 126-131. No reader is traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 120 b1-3 | stSysEnable.ACChargeType | 12000XP, 6000XP, XR 60 | AC charge based on | What decides when the battery charges from the grid. 0 = off; 1 = time windows (HR 68-73); 2 = battery voltage (HR 158/159); 3 = SOC (HR 160/161); 4 = voltage and time; 5 = SOC and time. **12000XP:** 6 and 7 become 1 at boot. **6000XP:** The screen shows 6 and 7 as time windows. **XR 60:** Some values stop the AC-charge time windows from applying. | HMI trace |
+| HR 120 b1-3 | ACChargeWaitForStart | 18kPV | AC charge waits for the start threshold | Whether charging from the grid waits until the battery falls to the start threshold (HR 160 or HR 158). These are the Modbus PDF's ACChargeType bits, with another meaning. 0 = charge whenever below the stop limit; 1 = wait for the start threshold. **18kPV:** 2-7 act as 0. HR 179 bit 9 picks SOC or voltage. | HMI trace |
+| HR 120 b4-5 | stSysEnable.DischgCtrlType | all | Discharge control | Whether the discharge limits are read as battery voltage or as SOC. 0 = voltage; 1 = SOC. **12000XP:** 2 and 3 become 0 or 1 at boot, by battery type. Also switches the On Grid EOD row on the screen. **18kPV:** Stored, not shown. HR 179 bit 10 is the discharge page's selector. **6000XP:** The screen follows bit 4 only. | HMI trace |
+| HR 120 b6 | stSysEnable.OnGridEODType | all | On-grid end of discharge based on | By the Modbus PDF, whether the on-grid end of discharge uses SOC (HR 105) or voltage (HR 169). No screen shows it. 0 = voltage; 1 = SOC. **12000XP:** Reaches the DSP; its use there is not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 120 b7 | stSysEnable.GenChargeType | all | Generator charge based on | Whether generator charging starts and stops on battery voltage or on SOC (HR 194-197). 0 = voltage; 1 = SOC. **18kPV:** Stored, but nothing acts on it. HR 179 bit 9 makes this choice. **6000XP:** The default is the emulated code's; the manual says voltage. **GridBOSS:** HR 179 bit 9 makes this choice. | HMI trace |
 
 ## Behavior
 
@@ -27,13 +29,14 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 120 bit 0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | n/a (unused) | — |
-| HR 120 bits 1-3 | stSysEnable.ACChargeType | enum | — | — | yes | very high | 0-5 (0) |
-| HR 120 bits 4-5 | stSysEnable.DischgCtrlType | enum | — | — | yes | very high | 0-1 (1) |
-| HR 120 bit 6 | stSysEnable.OnGridEODType | enum | — | — | no | low | 0-1 (0) |
-| HR 120 bit 7 | stSysEnable.GenChargeType | enum | — | — | yes | very high | 0-1 (1) |
+| HR 120 b0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | n/a (unused) | — |
+| HR 120 b1-3 | stSysEnable.ACChargeType | enum | — | — | yes | very high | HMI 0-5 (0) |
+| HR 120 b4-5 | stSysEnable.DischgCtrlType | enum | — | — | yes | very high | HMI 0-1 (1) |
+| HR 120 b6 | stSysEnable.OnGridEODType | enum | — | — | no | low | Modbus 0-1 (0) |
+| HR 120 b7 | stSysEnable.GenChargeType | enum | — | — | yes | very high | HMI 0-1 (1) |
 
 Served from u16 `0x2000c88f` raw (settings `+0x33`). Boot value `0x0090`: ACChargeType 0, DischgCtrlType 1, GenChargeType 1.
 
@@ -75,13 +78,14 @@ Served from u16 `0x2000c88f` raw (settings `+0x33`). Boot value `0x0090`: ACChar
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 120 121 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 120 bit 0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | low | 0-1 (0) |
-| HR 120 bits 1-3 | stSysEnable.ACChargeType | enum | — | — | yes | high | LCD 0-1; Modbus 0-7 (0) |
-| HR 120 bits 4-5 | stSysEnable.DischgCtrlType | enum | — | — | no | low | 0-3 (0) |
-| HR 120 bit 6 | stSysEnable.OnGridEODType | enum | — | — | no | low | 0-1 (0) |
-| HR 120 bit 7 | stSysEnable.GenChargeType | enum | — | — | no | low | 0-1 (0) |
+| HR 120 b0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 120 b1-3 | ACChargeWaitForStart | enum | — | — | yes | high | LCD 0-1; Modbus 0-7 (0) |
+| HR 120 b4-5 | stSysEnable.DischgCtrlType | enum | — | — | no | low | Modbus 0-3 (0) |
+| HR 120 b6 | stSysEnable.OnGridEODType | enum | — | — | no | low | Modbus 0-1 (0) |
+| HR 120 b7 | stSysEnable.GenChargeType | enum | — | — | no | low | Modbus 0-1 (0) |
 
 - **Served from:** one byte at `0x20008a48` (default 0).
 - **Writes** accept any word but keep only the low byte: 256 stores 0.
@@ -140,13 +144,14 @@ flipping HR 120 bit 7 changed none of the eight results:
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 120 bit 0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | low | 0-1 (0) |
-| HR 120 bits 1-3 | stSysEnable.ACChargeType | enum | — | — | yes | very high | LCD 0-5; Modbus 0-7 (0) |
-| HR 120 bits 4-5 | stSysEnable.DischgCtrlType | enum | — | — | yes | very high | LCD 0-1; Modbus 0-3 (1) |
-| HR 120 bit 6 | stSysEnable.OnGridEODType | enum | — | — | no | low | 0-1 (0) |
-| HR 120 bit 7 | stSysEnable.GenChargeType | enum | — | — | yes | very high | 0-1 (1) |
+| HR 120 b0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 120 b1-3 | stSysEnable.ACChargeType | enum | — | — | yes | very high | LCD 0-5; Modbus 0-7 (0) |
+| HR 120 b4-5 | stSysEnable.DischgCtrlType | enum | — | — | yes | very high | LCD 0-1; Modbus 0-3 (1) |
+| HR 120 b6 | stSysEnable.OnGridEODType | enum | — | — | no | low | Modbus 0-1 (0) |
+| HR 120 b7 | stSysEnable.GenChargeType | enum | — | — | yes | very high | Modbus 0-1 (1) |
 
 ### Where each register lives (6000XP)
 
@@ -175,13 +180,14 @@ Writes were tried with the rest of the word at its boot value (`tools/write6k.py
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 120 bit 0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | low | 0-1 (0) |
-| HR 120 bits 1-3 | stSysEnable.ACChargeType | enum | — | — | no | medium | 0-7 (0) |
-| HR 120 bits 4-5 | stSysEnable.DischgCtrlType | enum | — | — | no | low | 0-3 (0) |
-| HR 120 bit 6 | stSysEnable.OnGridEODType | enum | — | — | no | low | 0-1 (0) |
-| HR 120 bit 7 | stSysEnable.GenChargeType | enum | — | — | no | low | 0-1 (0) |
+| HR 120 b0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 120 b1-3 | stSysEnable.ACChargeType | enum | — | — | no | medium | Modbus 0-7 (0) |
+| HR 120 b4-5 | stSysEnable.DischgCtrlType | enum | — | — | no | low | Modbus 0-3 (0) |
+| HR 120 b6 | stSysEnable.OnGridEODType | enum | — | — | no | low | Modbus 0-1 (0) |
+| HR 120 b7 | stSysEnable.GenChargeType | enum | — | — | no | low | Modbus 0-1 (0) |
 
 ### Where each register lives (XR 60)
 
@@ -201,13 +207,14 @@ Writes were tried with the rest of the word at its boot value (`tools/write6k.py
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 120 bit 0 | stSysEnable.HalfHourACChrStartEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
-| HR 120 bits 1-3 | stSysEnable.ACChargeType | — | — | — | no | n/a (inherited) | 0-7 (0) |
-| HR 120 bits 4-5 | stSysEnable.DischgCtrlType | — | — | — | no | n/a (inherited) | 0-3 (0) |
-| HR 120 bit 6 | stSysEnable.OnGridEODType | — | — | — | no | n/a (inherited) | 0-1 (0) |
-| HR 120 bit 7 | stSysEnable.GenChargeType | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 120 b0 | stSysEnable.HalfHourACChrStartEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 120 b1-3 | stSysEnable.ACChargeType | — | — | — | no | n/a (inherited) | Modbus 0-7 (0) |
+| HR 120 b4-5 | stSysEnable.DischgCtrlType | — | — | — | no | n/a (inherited) | Modbus 0-3 (0) |
+| HR 120 b6 | stSysEnable.OnGridEODType | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 120 b7 | stSysEnable.GenChargeType | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
 
 - **The byte is stored and nothing acts on it.** The generator's voltage or SOC choice is HR 179 bit 9 here, not bit 7.
 
@@ -307,6 +314,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12: bits 1-3 were split into one row per meaning. The 18kPV's 1 is "wait for the start threshold", not "time windows", so it
+  has a name of ours. No rating changed.
 - 2026-12: HR 120 bit 7 on the 18kPV was traced and stays low. HR 179 bit 9 is the selector the firmware uses.
 - 2026-12, [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12): HR 120 bit 0 on the 12000XP went from low to n/a (unused).
 - 12000XP: DischgCtrlType value 2 went from conflict to low. The model's own sources agree that it doesn't exist, so it is a

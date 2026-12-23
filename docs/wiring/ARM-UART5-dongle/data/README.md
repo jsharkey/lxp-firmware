@@ -1,0 +1,96 @@
+# Register facts as data
+
+This directory is where the dongle's register facts are moving: one description per field, and one register map per device. The
+tables are generated from it, and so is the JSON for lxp-esphome.
+
+⚠️ **The move is under way.** [`files.yaml`](files.yaml) lists the per-register files that have moved. For those, the data rules. For
+every other file, its own tables still do.
+
+## Which file do I edit?
+
+| to change | edit |
+|---|---|
+| what a field is: name, description, option codes | [`fields.yaml`](fields.yaml), once, naming no model |
+| what a device keeps in a register: unit, scale, rating, range, default, a remark | its file in [`models/`](models/) |
+| linked limits | [`write-order.md`](../write-order.md) and `limits` in `models/`, both for now |
+| evidence, behaviour, reasons for a rating, tests, history | the per-register file, by hand |
+| a table in a file that hasn't moved | that file |
+
+Then run this, and commit what it changes:
+
+```bash
+make dongle-docs
+```
+
+`make test` runs the checks. Both need PyYAML (`pip install pyyaml`).
+
+## What comes out
+
+| file | holds |
+|---|---|
+| the tables in each moved file | as before the move, so every link still works |
+| [`by-register.md`](../generated/by-register.md) | every number across the devices, conflicts marked |
+| [`by-field.md`](../generated/by-field.md) | every field, and where each device keeps it |
+| [`settings.md`](../generated/settings.md) | each setting per device: ranges, default, options, write order; then the linked limits |
+| [`registers.json`](../generated/registers.json) | the same, for lxp-esphome |
+
+## How to write an entry
+
+```yaml
+103: {field: MaxBackFlow, unit: kW, scale: 0.1, decimals: 1, rating: very high, range: {manual: 0-255, write: 0-255}, default: 120}
+```
+
+**The register key**
+
+| key | means |
+|---|---|
+| `144` | the whole register. A field with `words: 2` also takes the next one, low word first |
+| `144 b0-3`, `5 b8-15` | some bits; a high byte is `b8-15` |
+| `230-233 b0-7` or `234, 236` | the same field again in each register, such as one per port |
+| `400+6k x20` | the same field every 6 registers, 20 times |
+
+- **Two meanings on one device:** where another setting decides (HR 0 bits 10-14), give the key a list of entries, each with `when`.
+- **`byte_order: unstated` or `inferred`** marks halves whose order nobody has confirmed. An unstated one gets no mask in the JSON.
+- **A register with no entry** goes in `not_served`, `always_0` or `not_assessed`.
+
+**Ratings**
+
+- **`rating`** is what the evidence supports. `override` sits beside it and never replaces it.
+- **`{name: high, unit: medium}`** rates the parts separately.
+- **`unused` and `inherited`** are the [never-used ratings](../provenance.md#never-used-fields-owner-decision-2026-12).
+- **`unconfirmed: true`** means that only the Modbus PDF names it. It must be rated low.
+
+**Settings**
+
+- **`range` says whose range it is**, in raw register values: `screen` (the inverter's own), `manual`, or `write` (what a Modbus write
+  accepts). `unknown` is for a range that our docs don't attribute. The JSON's `offer` is the strictest of the first three, which is
+  lxp-esphome's rule 12; an unknown range is never offered.
+- **`since` and `older`** hold a unit, scale and range that changed with the firmware, by HR 9's high byte.
+- **`needs`** names the setting that must be on first. **`tranche`** is the [write order](../write-order.md).
+- **`limits`** holds windows that follow other registers. `min` is the highest of its terms and `max` the lowest, so
+  `105: {min: [10, HR 125], max: 100}` accepts 10 or HR 125, whichever is higher, up to 100. Registers in one group check each other;
+  those under `one-sided` are checked only when written themselves.
+
+## Moving a file
+
+1. Add its registers to `pending` in `files.yaml`, and its facts to `fields.yaml` and `models/`.
+2. Run `make dongle-check` until the data and the file's tables agree.
+3. Check that each detail you leave out of a description is in the file's prose.
+4. Move the file to `moved` and run `make dongle-docs`.
+5. Compare with lxp-esphome: `python3 tools/dongle_data.py --esphome ../lxp-esphome`.
+
+**Ratings don't change in a move.** Note a lead for a separate review instead.
+
+## Leads for later
+
+- **18kPV HR 176, scale:** the v2.4.2 manual's portal screenshot (printed p.47) allows 0-6553.5 kW, a whole 16-bit register at 0.1 kW. The
+  unit is rated medium because no scale is traced.
+- **GridBOSS names:** generator voltage and frequency are `Vgen` (IR 3) and `Fgen` (IR 130) there. They get the inverters' `GenVolt` and
+  `GenFreq` when they move.
+- **12000XP HR 120:** our docs don't say what a Modbus write accepts for bits 1-5 and 7, only what the screen offers.
+
+## Not covered yet
+
+- **Registers whose number moves with the firmware** (GridBOSS IR 555-599).
+- **Ratings for single parts or bits**, which some *Why these ratings* tables give.
+- **Prose by topic.** [`topics/arc-fault.md`](../topics/arc-fault.md) is a draft of one.

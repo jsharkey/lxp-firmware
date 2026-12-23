@@ -11,6 +11,9 @@ holds what links them. The tranche of every register is also a column of
 `6000XP write tranche`, `XR 60 write tranche`), merged from the [per-register table](#per-register-tranche-table)
 below by `tools/dongle_fields.py`.
 
+The limits of tranches 4 and 5 are also in [`data/models/`](data/README.md) as data. The tables here rule: after a change, make
+the same one there (`make test` compares them).
+
 Firmware: ceaa-07xx (12000XP, `ceaa-07xx_vE_260214.bin`), FAAB-1Bxx (18kPV,
 `FAAB-1Bxx_20240528_App.bin`) ccaa-xx12xx (6000XP, `ccaa-xx12xx_comm_250806.bin`)
 and FCAA-07xx (XR 60, `FCAA-07xx_M3_App_20260713.bin`).

@@ -1,4 +1,4 @@
-# TRIAL (see README.md). One entry per meaning, whatever its register number. What a field *is* goes here and never names
+# One entry per meaning, whatever its register number. What a field *is* goes here and never names
 # a model; where a model serves it, and in what unit, goes in models/.
 #
 #   <id>:          unique, and usable downstream as it is (lxp-esphome's ID)
@@ -10,6 +10,7 @@
 #     values:      what each code means; a model can give its own
 #     parts:       named bytes or bits inside the field: {bits, name}
 #     was:         the name in fields.md, where it differs
+#     aka:         lxp-esphome's ID, where it differs
 
 # --- generator
 GenVolt:
@@ -220,6 +221,14 @@ stSysEnable_ACChargeType:
   topic: ac-charge
   source: HMI trace
   was: stSysEnable.ACChargeType
+ACChargeWaitForStart:
+  name: AC charge waits for the start threshold
+  description: Whether charging from the grid waits until the battery falls to the start threshold (HR 160 or HR 158). These
+    are the Modbus PDF's ACChargeType bits, with another meaning.
+  values: {0: charge whenever below the stop limit, 1: wait for the start threshold}
+  topic: ac-charge
+  source: HMI trace
+  aka: stSysEnable_ACChargeType
 stSysEnable_DischgCtrlType:
   name: Discharge control
   description: Whether the discharge limits are read as battery voltage or as SOC.

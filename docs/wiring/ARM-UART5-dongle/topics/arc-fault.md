@@ -1,14 +1,14 @@
 # PV arc-fault detector (AFCI)
 
-> **TRIAL** ([README](../README.md)): how one topic file would read. [`IR140_152-AFCI.md`](../../IR140_152-AFCI.md) stays authoritative. The text below is
-> copied from it; only the order, the headings and the links to other files are new.
+> **Draft.** How one topic file would read once the prose is sorted by subject. Until then
+> [`IR140_152-AFCI.md`](../IR140_152-AFCI.md) is authoritative: make changes there.
 
 | what | 12000XP, 6000XP | 18kPV | XR 60 |
 |---|---|---|---|
 | channel currents, arc levels, alarm flags | IR 140-152 | not found; IR 140-145 hold other things | not found; IR 140-146, 148 and 151 hold other things |
 
 Units, scales and ratings: [by field](../generated/by-field.md), [by register](../generated/by-register.md). The settings (HR 179 bits 2 and 12,
-HR 180, HR 602) aren't in the trial.
+HR 180, HR 602) aren't in the data yet.
 
 ## Behavior
 
@@ -21,11 +21,11 @@ HR 180, HR 602) aren't in the trial.
 ## Where the data comes from
 
 **An external AFCI board polled by the ARM over UART4** (`0x40004c00`, the "open"
-RS-485 link in [`ARM-UART4-open`](../../../ARM-UART4-open.md)). This identifies one
+RS-485 link in [`ARM-UART4-open`](../../ARM-UART4-open.md)). This identifies one
 UART4 peer: when the config bit `0x2000c869` bit 0 is set (the low bit of the
 unpublished HR 1, default `11` → set; the factory's hidden Settings › Debug tab labels
 this bit `Measurement`, `Meter` = 0 / `CT` = 1, see
-[provenance.md](../../provenance.md#settings-mode-re-crawl-which-fields-no-page-draws-2026-12))
+[provenance.md](../provenance.md#settings-mode-re-crawl-which-fields-no-page-draws-2026-12))
 **and PV Arc is on** (HR 179 bit 12), the
 UART4 task `sub_0803dd04` runs as a **Modbus RTU master**. Every third task tick
 the builder `sub_0803d96c` sends a standard RTU read, `01 03 <start> 0004 <CRC>`,
@@ -40,7 +40,7 @@ and the parser stores the 4-word reply:
 Each response word is big-endian on the wire (standard Modbus RTU, `01 03 08 …`).
 The UART4 frame parser `sub_0803da78` stores it in host order, and the IR getter
 serves it **raw**. **Proven black-box**: a fake board on UART4
-([`tests/arm_sim_uart4.py`](../../../../../tests/arm_sim_uart4.py)) answers the factory's
+([`tests/arm_sim_uart4.py`](../../../../tests/arm_sim_uart4.py)) answers the factory's
 own polls, and the values come back unchanged over Modbus ([Test coverage](#test-coverage)).
 
 **Nothing on screen shows the values.** No Data-menu row shows any IR 140-152 value, and no Settings page reads HR 180 (watched RAM
@@ -54,7 +54,7 @@ reads over a full Settings crawl). The HMI shows only the [warnings](#warnings).
   set. (The getters of HR 17 and the unpublished HR 607 also read that byte; which of their bits is bit 0 was not traced.)
 - **The mask is the unpublished HR 602:** default `10` = `0b1010`. A write accepts 1-15 and refuses 0 and 16, and the boot
   sanitizer resets 0 or ≥16 to 10. **So on a default unit only CH2 and CH4 can latch**, although the Modbus PDF implies all four
-  can. An arc on CH1 or CH3 above the threshold is ignored ([`docs/31` Q20](../../../../31-factory-quirks.md)). Measured: arcs
+  can. An arc on CH1 or CH3 above the threshold is ignored ([`docs/31` Q20](../../../31-factory-quirks.md)). Measured: arcs
   `151, 150, 151, 151` against 150 give IR 144 = `0x08` (CH1/CH3 masked, CH2 not over).
 - **The latch clears only** on `AFCIAlarmClr` (HR 179 bit 2, `sub_0801ad9a`), when the AFCI function goes off, or at boot. **It
   doesn't clear on link loss.**
@@ -68,7 +68,7 @@ reads over a full Settings crawl). The HMI shows only the [warnings](#warnings).
 | PV Arc off (HR 179 bit 12 = 0) | no polls. The first off-tick zeroes the 32-byte block `0x2000d6d0` (IR 140-143, 145-152), the latch (IR 144) and W001/W002/W003 |
 | board stops answering for 20 ticks, three times running | sets **W001** (`0x2000d80c` bit 1) and zeroes the block, but leaves the latch and W002. A good frame clears W001 |
 | `AFCIAlarmClr` (HR 179 bit 2) | clears the latch and with it W002 (IR 62 bit 2); the bit self-clears and reads back 0. An arc still above the threshold re-latches on the next arc poll if PV Arc is still on (the HMI clear path) |
-| any HR 179 write over Modbus (`ceaa-07`; not `ceaa-03` to `-06`) | also turns PV Arc off, so the block and W001 are cleared too. The write case (`0x08021614`) always clears bit 12 (`bics #0x1000`) before storing, and writing `0x1000` reads back 0 ([`docs/31` Q20](../../../../31-factory-quirks.md)). Only the HMI can switch PV Arc on |
+| any HR 179 write over Modbus (`ceaa-07`; not `ceaa-03` to `-06`) | also turns PV Arc off, so the block and W001 are cleared too. The write case (`0x08021614`) always clears bit 12 (`bics #0x1000`) before storing, and writing `0x1000` reads back 0 ([`docs/31` Q20](../../../31-factory-quirks.md)). Only the HMI can switch PV Arc on |
 
 The HMI settings are `PV Arc:` (HR 179 bit 12, editor `sub_08008954`) and `PV Arc Fault Clear: Clear` (editor `sub_0800899c` sets
 bit 2), on Settings › Application p1.
@@ -217,12 +217,12 @@ The Monitor Center is silent on: IR 140 AFCI_CurrCH1, IR 141 AFCI_CurrCH2, IR 14
 
 ## Test coverage
 
-_Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../../../AGENTS.md))._
+_Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../../AGENTS.md))._
 
 - **AFCI path, end to end (factory oracle):**
-  [`test_arm_sim_factory_only.py`](../../../../../tests/test_arm_sim_factory_only.py)
+  [`test_arm_sim_factory_only.py`](../../../../tests/test_arm_sim_factory_only.py)
   `test_afci_uart4_poll_threshold_latch_and_clear`. A fake AFCI board on UART4
-  ([`arm_sim_uart4.py`](../../../../../tests/arm_sim_uart4.py) `AfciBoard`) answers the
+  ([`arm_sim_uart4.py`](../../../../tests/arm_sim_uart4.py) `AfciBoard`) answers the
   factory's polls. The test checks, over Modbus:
   - IR 140-143, 145-148 and 149-152 are served raw;
   - IR 144 = `0x08` for arcs `151,150,151,151` against HR 180 = 150 (strict `>`, mask `0x0A`);
@@ -234,4 +234,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   (too slow for the test budget; seen on the HMI only) and the HR 602 mask over Modbus.
 - **6000XP:** no pytest yet; `tools/afci6k.py` runs the same scenario on the 6000XP image and prints each step.
 - **Whole-surface parity (T23):** IR 140-152 are read and diffed (both images, no AFCI
-  board → `0`) by [`test_regsweep.py`](../../../../../tests/test_regsweep.py), which sweeps IR 0-159.
+  board → `0`) by [`test_regsweep.py`](../../../../tests/test_regsweep.py), which sweeps IR 0-159.

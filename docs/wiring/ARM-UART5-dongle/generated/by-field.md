@@ -1,6 +1,6 @@
 # By field
 
-**Generated** by [`tools/dongle_data.py`](../../../../../tools/dongle_data.py). Do not edit by hand.
+**Generated** by [`tools/dongle_data.py`](../../../../tools/dongle_data.py). Do not edit by hand.
 
 Where each model keeps a field. **Bold** is rated high or very high there; `?` is unconfirmed.
 
@@ -41,10 +41,11 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `FaultCode` | One bit per active fault; 0 is no fault. What each bit means depends on the model. | — | — | — | — | IR 122 |
 | `WarningCode` | One bit per active warning; 0 is no warning. What each bit means depends on the model. | — | — | — | — | IR 124 |
 | `ACSource` | Which source the unit has selected. 1 is also the fallback, so it doesn't prove the grid is up. | — | — | — | — | IR 126 |
-| `MaxBackFlow` | Cap on the power sent out to the grid. It only matters while export is enabled (HR 21 bit 15). | HR 103 | **HR 103** | HR 103 | HR 103 | — |
-| `MaxGridInputPower` | Cap on the power drawn from the grid. How the firmware keeps to it is not traced. | **HR 176** | HR 176 | **HR 176** | HR 176 | — |
-| `stSysEnable_HalfHourACChrStartEn` | By the Modbus PDF, the enable for the half-hour schedule table in HR 126-131. No reader is traced. | HR 120 b0 | HR 120 b0 | HR 120 b0 | HR 120 b0 | — |
-| `stSysEnable_ACChargeType` | What decides when the battery charges from the grid. | **HR 120 b1-3** | **HR 120 b1-3** | **HR 120 b1-3** | HR 120 b1-3 | — |
-| `stSysEnable_DischgCtrlType` | Whether the discharge limits are read as battery voltage or as SOC. | **HR 120 b4-5** | HR 120 b4-5 | **HR 120 b4-5** | HR 120 b4-5 | — |
-| `stSysEnable_OnGridEODType` | By the Modbus PDF, whether the on-grid end of discharge uses SOC (HR 105) or voltage (HR 169). No screen shows it. | HR 120 b6 | HR 120 b6 | HR 120 b6 | HR 120 b6 | — |
-| `stSysEnable_GenChargeType` | Whether generator charging starts and stops on battery voltage or on SOC (HR 194-197). | **HR 120 b7** | HR 120 b7 | **HR 120 b7** | HR 120 b7 | — |
+| `MaxBackFlow` | Cap on the power sent out to the grid. It only matters while export is enabled (HR 21 bit 15). | HR 103 | **HR 103** | HR 103 | HR 103 | HR 103 |
+| `MaxGridInputPower` | Cap on the power drawn from the grid. How the firmware keeps to it is not traced. | **HR 176** | HR 176 | **HR 176** | HR 176 | HR 176 |
+| `stSysEnable_HalfHourACChrStartEn` | By the Modbus PDF, the enable for the half-hour schedule table in HR 126-131. No reader is traced. | HR 120 b0 | HR 120 b0 | HR 120 b0 | HR 120 b0 | HR 120 b0 |
+| `stSysEnable_ACChargeType` | What decides when the battery charges from the grid. | **HR 120 b1-3** | — | **HR 120 b1-3** | HR 120 b1-3 | HR 120 b1-3 |
+| `ACChargeWaitForStart` | Whether charging from the grid waits until the battery falls to the start threshold (HR 160 or HR 158). These are the Modbus PDF's ACChargeType bits, with another meaning. | — | **HR 120 b1-3** | — | — | — |
+| `stSysEnable_DischgCtrlType` | Whether the discharge limits are read as battery voltage or as SOC. | **HR 120 b4-5** | HR 120 b4-5 | **HR 120 b4-5** | HR 120 b4-5 | HR 120 b4-5 |
+| `stSysEnable_OnGridEODType` | By the Modbus PDF, whether the on-grid end of discharge uses SOC (HR 105) or voltage (HR 169). No screen shows it. | HR 120 b6 | HR 120 b6 | HR 120 b6 | HR 120 b6 | HR 120 b6 |
+| `stSysEnable_GenChargeType` | Whether generator charging starts and stops on battery voltage or on SOC (HR 194-197). | **HR 120 b7** | HR 120 b7 | **HR 120 b7** | HR 120 b7 | HR 120 b7 |

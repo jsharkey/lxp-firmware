@@ -294,7 +294,7 @@ Not covered yet:
 | HR 100 | CutVoltForDischg | discharge cut-off voltage | — | — | — | no | n/a (inherited) | 400 (400) | HMI trace | [HR099_102-leadacid-charge](HR099_102-leadacid-charge.md) |
 | HR 101 | ChargeCurr | charge current limit | — | — | — | no | n/a (inherited) | 0-104 (104) | HMI trace | [HR099_102-leadacid-charge](HR099_102-leadacid-charge.md) |
 | HR 102 | DischgCurr | discharge current limit | — | — | — | no | n/a (inherited) | 0-104 (104) | HMI trace | [HR099_102-leadacid-charge](HR099_102-leadacid-charge.md) |
-| HR 103 | MaxBackFlow | Export (feed-in) power percent | — | — | — | no | n/a (inherited) | 0-255 (120) | HMI trace | [HR103-MaxBackFlow](HR103-MaxBackFlow.md) |
+| HR 103 | MaxBackFlow | Export (feed-in) power limit | — | — | — | no | n/a (inherited) | Modbus 0-255 (120) | HMI trace | [HR103-MaxBackFlow](HR103-MaxBackFlow.md) |
 | HR 104 | DischgChgSWCMD | discharge/charge switch command | — | — | — | no | n/a (inherited) | 0 only (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR104-DischgChgSWCMD](HR104-DischgChgSWCMD.md) |
 | HR 105 | EOD | On-grid end-of-discharge SOC | — | — | — | no | n/a (inherited) | 0-90 (10) | HMI trace | [HR105-EOD](HR105-EOD.md) |
 | HR 106 | TemprLowerLimitDischg | Lead-acid discharge low-temperature limit | — | — | — | no | n/a (inherited) | 0-100, 32768-65535 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR106_109-leadacid-temp-limits](HR106_109-leadacid-temp-limits.md) |
@@ -321,11 +321,11 @@ Not covered yet:
 | HR 117 | (unnamed) | unused word | — | — | — | no | n/a (inherited) | 0 only (0) | black-box test | [GB-HR098_123-leftover-settings](GB-HR098_123-leftover-settings.md) |
 | HR 118 | VbatStartDerating | Lead-acid discharge derate start voltage | — | — | — | no | n/a (inherited) | 400-529 (0) | HMI trace | [HR114_119-clear-and-derate](HR114_119-clear-and-derate.md) |
 | HR 119 | wCT_PowerOffset | CT power offset | — | — | — | no | n/a (inherited) | 0-9999, 55537-65535 (0) | HMI trace | [HR114_119-clear-and-derate](HR114_119-clear-and-derate.md) |
-| HR 120 bit 0 | stSysEnable.HalfHourACChrStartEn | Half-hour AC-charge start enable | — | — | — | no | n/a (inherited) | 0-1 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR120-SysEnable](HR120-SysEnable.md) |
-| HR 120 bits 1-3 | stSysEnable.ACChargeType | AC charge based on (0-5) | — | — | — | no | n/a (inherited) | 0-7 (0) | HMI trace | [HR120-SysEnable](HR120-SysEnable.md) |
-| HR 120 bits 4-5 | stSysEnable.DischgCtrlType | Discharge control (0 voltage, 1 SOC) | — | — | — | no | n/a (inherited) | 0-3 (0) | HMI trace | [HR120-SysEnable](HR120-SysEnable.md) |
-| HR 120 bit 6 | stSysEnable.OnGridEODType | On-grid EOD by (0 voltage, 1 SOC) | — | — | — | no | n/a (inherited) | 0-1 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR120-SysEnable](HR120-SysEnable.md) |
-| HR 120 bit 7 | stSysEnable.GenChargeType | Generator charge type (0 voltage, 1 SOC) | — | — | — | no | n/a (inherited) | 0-1 (0) | HMI trace | [HR120-SysEnable](HR120-SysEnable.md) |
+| HR 120 b0 | stSysEnable.HalfHourACChrStartEn | Half-hour AC-charge start enable | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR120-SysEnable](HR120-SysEnable.md) |
+| HR 120 b1-3 | stSysEnable.ACChargeType | AC charge based on | — | — | — | no | n/a (inherited) | Modbus 0-7 (0) | HMI trace | [HR120-SysEnable](HR120-SysEnable.md) |
+| HR 120 b4-5 | stSysEnable.DischgCtrlType | Discharge control | — | — | — | no | n/a (inherited) | Modbus 0-3 (0) | HMI trace | [HR120-SysEnable](HR120-SysEnable.md) |
+| HR 120 b6 | stSysEnable.OnGridEODType | On-grid end of discharge based on | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR120-SysEnable](HR120-SysEnable.md) |
+| HR 120 b7 | stSysEnable.GenChargeType | Generator charge based on | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | HMI trace | [HR120-SysEnable](HR120-SysEnable.md) |
 | HR 121 | Q2_QV | Q(V) curve point 2 (bus-volt-high EE) | — | — | — | no | n/a (inherited) | 0-80 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR121_125-reactive-derate-eps](HR121_125-reactive-derate-eps.md) |
 | HR 122 | (unnamed) | unused word | — | — | — | no | n/a (inherited) | any word (0) | black-box test | [GB-HR098_123-leftover-settings](GB-HR098_123-leftover-settings.md) |
 | HR 123 | RegionFlags | Region and service flags | bits | 1 | 0 | no | low | writes ignored (1) | firmware trace | [GB-HR098_123-leftover-settings](GB-HR098_123-leftover-settings.md) |

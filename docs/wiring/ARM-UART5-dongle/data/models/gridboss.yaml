@@ -1,0 +1,17 @@
+# Which register holds what on this model. See ../README.md; ../files.yaml says which registers are covered.
+model: GridBOSS
+firmware: IAAB-16xx_20250925_APP_preENC
+IR:
+  122: {field: FaultCode, unit: bits, scale: 1, decimals: 0, rating: medium}
+  124: {field: WarningCode, unit: bits, scale: 1, decimals: 0, rating: medium}
+  126: {field: ACSource, unit: code, scale: 1, decimals: 0, rating: medium}
+always_0: {IR: 121}
+not_served: {IR: "140-152, 193-194"}
+HR:
+  103: {field: MaxBackFlow, rating: inherited, range: {write: 0-255}, default: 120}
+  120 b0: {field: stSysEnable_HalfHourACChrStartEn, rating: inherited, range: {write: 0-1}, default: 0}
+  120 b1-3: {field: stSysEnable_ACChargeType, rating: inherited, range: {write: 0-7}, default: 0}
+  120 b4-5: {field: stSysEnable_DischgCtrlType, rating: inherited, range: {write: 0-3}, default: 0}
+  120 b6: {field: stSysEnable_OnGridEODType, rating: inherited, range: {write: 0-1}, default: 0}
+  120 b7: {field: stSysEnable_GenChargeType, rating: inherited, range: {write: 0-1}, default: 0, note: "HR 179 bit 9 makes this choice."}
+  176: {field: MaxGridInputPower, rating: inherited, range: {write: 0-65535}, default: 0}

@@ -121,6 +121,18 @@ test:
 	$(HOSTCC) $(HOSTFLAGS) src/sched/gen_charge.c tests/test_gen_charge.c -o $(BUILD)/test_gen_charge
 	@./$(BUILD)/test_gen_charge
 	@python3 tools/reg_coverage.py --check   # T22: a covering test must be recorded in its register's doc
+	@python3 tests/test_dongle_data.py
+	@$(MAKE) --no-print-directory dongle-check
+
+# The dongle register tables (docs/wiring/ARM-UART5-dongle/data/README.md): regenerate them after an
+# edit to data/ or to a per-register file, or check that they're up to date. Needs PyYAML.
+dongle-docs:
+	@python3 tools/dongle_data.py
+	@python3 tools/dongle_fields.py
+
+dongle-check:
+	@python3 tools/dongle_data.py --check
+	@python3 tools/dongle_fields.py --check
 
 # Register-coverage bookkeeping (T22): cross-reference the register map, the
 # tests, and each register's `## Test coverage` doc section. Read-only.
