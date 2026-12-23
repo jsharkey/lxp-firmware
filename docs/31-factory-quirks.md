@@ -890,3 +890,14 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Our firmware:** `acfirst_window_active()` doesn't do this, so it turns AC First off for that minute. Still to decide; copying the factory
   looks right, since nobody wants a one-minute gap.
 - **Status:** confirmed in emulation on both models; no real-unit check.
+
+## Q37 — GridBOSS HR 2032 refuses every write
+
+- **What:** on the GridBOSS, HR 2002-2100 are a second address for settings that also sit at HR 20 and HR 224-321, and a write
+  works at either number. HR 2032 is the exception: it reads the same word as HR 253 but refuses every value.
+- **Expected:** the 400-590 (40.0-59.0 V) that HR 253 accepts, as its sibling HR 2030 / HR 251 does.
+- **Evidence:** func-06 writes through the factory write handlers in emulation (`0x0800EDC0` in `IAAB-16xx_20250925_APP_preENC`,
+  `0x0800EFFC` in `IAAB-13xx_MIDBOX_M3_20250306_App`), every value 0-2999 and every 97th above, each from a fresh boot. The failing check
+  itself isn't located. Background: [docs/58](58-gridboss-iaab.md).
+- **Verdict:** write HR 253 instead. We don't reimplement this device, so there is nothing to replicate.
+- **Status:** confirmed in emulation on both images; no real-unit check.
