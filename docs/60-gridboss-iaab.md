@@ -147,21 +147,24 @@ This block gives the port settings, HR 20 included, numbers that mean nothing el
 
 93 registers are served in IR 0-131 and 63 in IR 500-599.
 
-Shape and scale are proven in the emulator. **IR 1-119 are traced** from the ADC to the register
+Shape and scale are proven in the emulator. **IR 0-130 are traced** to their sources
 ([GB-IR001_025](wiring/ARM-UART5-dongle/GB-IR001_025-voltages-currents.md),
 [GB-IR026_041](wiring/ARM-UART5-dongle/GB-IR026_041-powers.md),
-[GB-IR042_119](wiring/ARM-UART5-dongle/GB-IR042_119-energy.md)). The community map's names hold, except that its "L1" energies are
-both legs together and it lacks the generator's. Past 119 the meanings are still the community map's: the shape fits, but nothing is traced to a source yet.
+[GB-IR042_119](wiring/ARM-UART5-dongle/GB-IR042_119-energy.md),
+[GB-IR120_130](wiring/ARM-UART5-dongle/GB-IR120_130-status-frequency.md)). The community map's names hold, except that its "L1" energies are
+both legs together and it lacks the generator's, and it doesn't list the faults, warnings and source at IR 122-126. IR 500-599 aren't decoded yet.
 
 | IR | firmware | meaning (community map) | the same numbers on an inverter |
 |---|---|---|---|
-| 0 | byte | — | State |
+| 0 | byte | — (always 0) | State |
 | 1-9 | words, raw | voltages, 0.1 V: grid, UPS, generator, then L1/L2 of each | Vpv1-3, Vbat, SOC, Ppv |
 | 10-25 | words, raw | currents, 0.1 A: grid, load, generator, UPS, ports 1-4, L1/L2 each | battery power, grid V/Hz, EPS |
 | 26-41 | signed 32-bit ÷ 10 | power, W: grid, load, generator, UPS, ports 1-4, L1/L2 each | grid power, daily energy, bus voltage |
 | 42-67 | even registers only | daily energy, 0.1 kWh | lifetime energy, faults, temperatures |
 | 68-119 | 32-bit pairs, low word first, every other pair | lifetime energy, 0.1 kWh | running time, BMS |
-| 120-127 | mixed; 122-125 are two 32-bit words | — | bus, generator, EPS L1/L2 |
+| 120-121 | bytes | — (always 0) | bus, generator |
+| 122-125 | two 32-bit words | — (ours: fault bits, warning bits) | generator |
+| 126-127 | bytes | — (ours: selected source, factory test) | generator, EPS L1/L2 |
 | 128-130 | words, raw | frequency, 0.01 Hz: PLL, grid, generator | EPS L1/L2 |
 | 131 | byte | same RAM as HR 20 | EPS L1/L2 |
 | 500-599 | mixed | — | IR 521-598 [extended block](wiring/ARM-UART5-dongle/IR521_598-extended-block.md) on the XPs |
@@ -184,7 +187,8 @@ vendor Modbus document for the GridBOSS. Rate a name resting on this alone no hi
 - ⬜ Teach `reg_ram_trace.py` and `write6k.py` this image, so the tables above can be regenerated.
 - ✅ IR 1-41, traced to the ADC. The GridBOSS measures everything itself; it has no DSP.
 - ✅ IR 42-119, the energy counters: L1 + L2 together, with a generator counter the community map lacks.
-- ⬜ Trace IR 0 and 120-130 to their sources: frequency and state.
+- ✅ IR 0 and 120-130: the manual's E and W codes as bits, the selected source and three frequencies.
+- ⬜ Trace three fault and warning bits further: IR 122 bit 4 (old inverter firmware), IR 124 bits 3 and 6.
 - ✅ HR 20's bits ([GB-HR020](wiring/ARM-UART5-dongle/GB-HR020-SmartPortMode.md)).
 - ✅ HR 224-322, by running the per-port controllers ([GB-HR224_322](wiring/ARM-UART5-dongle/GB-HR224_322-smart-ports.md)).
 - ⬜ Settle used against inherited for HR 0-223, by running the consumers rather than scanning for them.

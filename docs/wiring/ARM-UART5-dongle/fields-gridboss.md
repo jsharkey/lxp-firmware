@@ -10,14 +10,15 @@ GridBOSS, so never apply an inverter's field to it, or the reverse. Firmware:
 [`provenance.md`](provenance.md); `n/a (inherited)` means the register is served but does
 nothing on this device.
 
-**Coverage:** 280 of the 591 served registers are documented here.
+**Coverage:** 292 of the 591 served registers are documented here.
 Not covered yet:
 
-- **IR:** 0, 120-130, 500-519, 555-593, 595, 597-599
+- **IR:** 500-519, 555-593, 595, 597-599
 - **HR:** 0-8, 10, 12-19, 21-136, 144, 158-160, 169-170, 176-177, 179-198, 201-223, 2000-2001, 2101-2107, 4097-4137, 4500
 
 | reg | field | name | unit | scale | decimals | traced | confidence | range (default) | metadata source | file |
 |---|---|---|---|---|---|---|---|---|---|---|
+| IR 0 | (unnamed) | always 0 | — | — | — | no | n/a (unused) | read-only | firmware trace | [GB-IR120_130-status-frequency](GB-IR120_130-status-frequency.md) |
 | IR 1 | Vgrid | Grid voltage, L1-L2 | V | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
 | IR 2 | Vups | Backup (UPS) output voltage, L1-L2 | V | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
 | IR 3 | Vgen | Generator voltage, L1-L2 | V | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
@@ -85,6 +86,15 @@ Not covered yet:
 | IR 108/109 | Eport2_ac_all | Smart port 2 AC-couple energy, lifetime | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
 | IR 112/113 | Eport3_ac_all | Smart port 3 AC-couple energy, lifetime | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
 | IR 116/117 | Eport4_ac_all | Smart port 4 AC-couple energy, lifetime | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
+| IR 120 | (unnamed) | always 0 | — | — | — | no | n/a (unused) | read-only | firmware trace | [GB-IR120_130-status-frequency](GB-IR120_130-status-frequency.md) |
+| IR 121 | (unnamed) | always 0 | — | — | — | no | n/a (unused) | read-only | firmware trace | [GB-IR120_130-status-frequency](GB-IR120_130-status-frequency.md) |
+| IR 122/123 | FaultCode | Active faults | bits | 1 | 0 | no | medium | read-only | firmware trace | [GB-IR120_130-status-frequency](GB-IR120_130-status-frequency.md) |
+| IR 124/125 | WarningCode | Active warnings | bits | 1 | 0 | no | medium | read-only | firmware trace | [GB-IR120_130-status-frequency](GB-IR120_130-status-frequency.md) |
+| IR 126 | ACSource | Selected AC source | code | 1 | 0 | no | medium | read-only | firmware trace | [GB-IR120_130-status-frequency](GB-IR120_130-status-frequency.md) |
+| IR 127 | FactoryTestResult | Factory-test progress | bits | 1 | 0 | no | low | read-only | firmware trace | [GB-IR120_130-status-frequency](GB-IR120_130-status-frequency.md) |
+| IR 128 | Fpll | Phase-lock frequency | Hz | 0.01 | 2 | no | medium | read-only | firmware trace | [GB-IR120_130-status-frequency](GB-IR120_130-status-frequency.md) |
+| IR 129 | Fgrid | Grid frequency | Hz | 0.01 | 2 | no | medium | read-only | firmware trace | [GB-IR120_130-status-frequency](GB-IR120_130-status-frequency.md) |
+| IR 130 | Fgen | Generator frequency | Hz | 0.01 | 2 | no | medium | read-only | firmware trace | [GB-IR120_130-status-frequency](GB-IR120_130-status-frequency.md) |
 | IR 131 | SmartPortMode_input | Smart port modes (read-only copy) | bits | 1 | 0 | no | medium | read-only | black-box test | [GB-HR020-SmartPortMode](GB-HR020-SmartPortMode.md) |
 | HR 20 bits 0-1 | SmartPort1Mode | Smart port 1 mode (0 unused, 1 smart load, 2 AC couple) | enum | 1 | 0 | no | medium | 0-2 (0); write also takes 3 | firmware trace | [GB-HR020-SmartPortMode](GB-HR020-SmartPortMode.md) |
 | HR 20 bits 2-3 | SmartPort2Mode | Smart port 2 mode (0 unused, 1 smart load, 2 AC couple) | enum | 1 | 0 | no | medium | 0-2 (0); write also takes 3 | firmware trace | [GB-HR020-SmartPortMode](GB-HR020-SmartPortMode.md) |

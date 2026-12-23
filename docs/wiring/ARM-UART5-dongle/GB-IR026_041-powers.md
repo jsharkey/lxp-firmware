@@ -52,7 +52,8 @@ easiest to mix up: on an inverter they are export and import, here they are the 
 
 - **A 0 on a smart port can hide a wrong mode.** Power flowing against the configured mode isn't reported. The current registers
   (IR 18-25) still show it.
-- **The value is an average** of 25 passes of the measuring loop. How long that is hasn't been measured.
+- **The value is an average** of 25 passes of a 20 ms task, so it updates twice a second
+  ([how we know](GB-IR042_119-energy.md#why-these-ratings)).
 
 ## GridBOSS
 

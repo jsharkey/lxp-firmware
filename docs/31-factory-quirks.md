@@ -941,3 +941,15 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Verdict:** a factory bug, likely two statements in the wrong order (inferred). Expect a lifetime total to step back after an outage.
   We don't reimplement this device, so there is nothing to replicate.
 - **Status:** confirmed in emulation on both images; no real-unit check. The reboot case was seen only as far as the save request.
+
+## Q41 — GridBOSS generator limits differ from the manual
+
+- **What:** the check behind warning W015 accepts a generator between 45.00 and 65.00 Hz, and between 10 V **above** the level-3 low limit (HR 37) and 10 V **below**
+  the level-3 high limit (HR 38). With 211.2 V and 264.0 V set, it accepts 221.2-254.0 V.
+- **Expected:** the manual (PDF p.63) gives 45-60 Hz, and 10 V **outside** the same two limits.
+- **Evidence:** `0x08036054` in `IAAB-16xx_20250925_APP_preENC` and `0x08035E68` in `IAAB-13xx_MIDBOX_M3_20250306_App`, run in emulation: 221.1 V is refused and
+  221.2 V accepted, 254.0 V accepted and 254.1 V refused, 44.99 Hz refused and 65.00 Hz accepted.
+- **Verdict:** the voltage offsets may have the wrong sign in the code or in the manual (guess). A generator near a limit can be refused
+  although the manual allows it. We don't reimplement this device, so there is nothing to replicate.
+- **Status:** confirmed in emulation on both images; no real-unit check. See
+  [GB-IR120_130](wiring/ARM-UART5-dongle/GB-IR120_130-status-frequency.md).

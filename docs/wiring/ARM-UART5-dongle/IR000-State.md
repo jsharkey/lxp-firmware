@@ -10,6 +10,7 @@
 
 ## Behavior
 
+- ⚠️ **Not on a GridBOSS.** IR 0 there is [always 0](GB-IR120_130-status-frequency.md) and says nothing about its mode.
 - **One code per mode**, a u8 in the low byte (high byte 0). It has no unit or scale.
 - **The code sets differ per model.** The 12000XP adds `0x11` and `0x19` to the Modbus PDF's Table 9, and so does the 6000XP manual.
   The 18kPV never writes those two but also sends `0x60`, which no document names.

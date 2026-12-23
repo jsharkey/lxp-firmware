@@ -13,7 +13,7 @@
 
 ## Behavior
 
-- ⚠️ **Not on a GridBOSS.** IR 60-63 there are [the AC-couple energy of ports 1 and 2](GB-IR042_119-energy.md).
+- ⚠️ **Not on a GridBOSS.** IR 60-63 there are [the AC-couple energy of ports 1 and 2](GB-IR042_119-energy.md). Its own faults and warnings are at [IR 122-125](GB-IR120_130-status-frequency.md).
 - **Two 32-bit words, low half first in the map:** bit *n* set = fault or warning *n* active. 32-bit values use the dongle's word+byte-swapped
   encoding ([index](registers.md)).
 - **The bit numbers follow the Modbus PDF's Table 10 on every model, but some bits mean something else per model.** Use the per-model tables:

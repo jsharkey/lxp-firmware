@@ -10,6 +10,7 @@
 
 ## Behavior
 
+- ⚠️ **Not on a GridBOSS.** IR 120 there is [always 0](GB-IR120_130-status-frequency.md).
 - **0.1 V, 1 dp, on every model.**
 - **It is the positive half only,** not the whole bus. The negative half (`VbusN`) has no register in IR 0-199: the
   12000XP serves it as **IR 554** ([`IR521_598`](IR521_598-extended-block.md)), and the 18kPV doesn't serve it.

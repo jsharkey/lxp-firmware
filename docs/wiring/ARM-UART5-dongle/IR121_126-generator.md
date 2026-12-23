@@ -22,6 +22,7 @@
 
 ## Behavior
 
+- ⚠️ **Not on a GridBOSS.** There, IR 122-125 are [fault and warning bits](GB-IR120_130-status-frequency.md), IR 126 is the selected source, and the generator's voltage and frequency are [IR 3](GB-IR001_025-voltages-currents.md) and IR 130.
 - **Meaning by model:**
 
   | | 12000XP | 18kPV | 6000XP | XR 60 |

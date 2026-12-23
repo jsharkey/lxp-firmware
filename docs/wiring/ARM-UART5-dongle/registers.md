@@ -74,6 +74,7 @@ both ([layout](provenance.md#gridboss-files)). [`fields-gridboss.md`](fields-gri
 | IR 1-25 | grid, UPS and generator voltages; currents of every port | [→](GB-IR001_025-voltages-currents.md) |
 | IR 26-41 | powers of every port, by leg | [→](GB-IR026_041-powers.md) |
 | IR 42-117 | energy counters, today and lifetime, both legs together | [→](GB-IR042_119-energy.md) |
+| IR 0, IR 120-130 | fault and warning bits, selected source, PLL, grid and generator frequency; IR 0, 120 and 121 are always 0 | [→](GB-IR120_130-status-frequency.md) |
 | HR 224-322, HR 2003-2100 | smart-port thresholds and time windows, port enables, generator timing, busbar rating | [→](GB-HR224_322-smart-ports.md) |
 
 ## Confidence and the combined field table

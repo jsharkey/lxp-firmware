@@ -1,0 +1,167 @@
+# IR 0 and IR 120-130 on a GridBOSS — faults, warnings, source and frequencies
+
+> **Dongle Modbus**, input registers (func `0x04`, read-only), **GridBOSS only**. Authoritative. [Index](registers.md) · [method and rating scale](provenance.md) · [all GridBOSS fields](fields-gridboss.md)
+
+⚠️ **On an inverter these numbers are something else:** the operating mode ([IR000](IR000-State.md)), half-bus voltage
+([IR120](IR120-VBusP.md)), generator telemetry ([IR121_126](IR121_126-generator.md)) and backup-output detail
+([IR127_138](IR127_138-EPS-split-phase.md)). An inverter's fault and warning codes are at [IR 60-63](IR060_063-FaultCode_WarningCode.md); here they are at IR 122-125.
+
+## Fields
+
+| reg | field | name | description | metadata source |
+|---|---|---|---|---|
+| IR 0 | (unnamed) | always 0 | Always 0. Not an operating mode on this device. | firmware trace |
+| IR 120 | (unnamed) | always 0 | Always 0. | firmware trace |
+| IR 121 | (unnamed) | always 0 | Always 0. | firmware trace |
+| IR 122/123 | FaultCode | Active faults | One bit per active fault, 32-bit, low word first; 0 is no fault. The manual's E003-E011 are bits 5-13. Only bits 0 and 4-13 are used. | firmware trace |
+| IR 124/125 | WarningCode | Active warnings | One bit per active warning, 32-bit, low word first; 0 is no warning. Bit 0 and bits 15-18 are the manual's W000 and W015-W018. | firmware trace |
+| IR 126 | ACSource | Selected AC source | Which source the unit has selected: 1 grid, 2 generator. 1 is also the fallback, so it doesn't prove the grid is up. | firmware trace |
+| IR 127 | FactoryTestResult | Factory-test progress | Bits set during the factory test (HR 18 not 0): 0 CAN frames received, 1 grid relay closed, 2 generator relay closed. | firmware trace |
+| IR 128 | Fpll | Phase-lock frequency | Frequency the unit's own sampling is locked to, 0.01 Hz per count. Never 0, so it doesn't show that a source is present. | firmware trace |
+| IR 129 | Fgrid | Grid frequency | Measured frequency at the grid port, 0.01 Hz per count; 0 when there is no grid. | firmware trace |
+| IR 130 | Fgen | Generator frequency | Measured frequency at the generator port, 0.01 Hz per count; 0 when there is no generator, or under 38.00 Hz. | firmware trace |
+
+## Behavior
+
+- ⚠️ **IR 0 says nothing about the device.** It is always 0, which on an inverter means standby.
+- **Read faults and warnings as 32-bit words**, `value = IR[n] + 65536 * IR[n+1]`. Several bits can be set at once. IR 123 has always been 0, because no fault uses
+  the high half; IR 125 does carry three warnings.
+- **Faults, IR 122:**
+
+  | bit | value | manual | meaning | confidence |
+  |---|---|---|---|---|
+  | 0 | 0x0001 | — | the model setting in HR 0/1 isn't valid | inferred |
+  | 4 | 0x0010 | E002 | inverter firmware too old for the GridBOSS | inferred |
+  | 5 | 0x0020 | E003 | busbar current over 80 % of the [HR 321](GB-HR224_322-smart-ports.md) rating | traced |
+  | 6 | 0x0040 | E004 | grid port over-current | proven |
+  | 7 | 0x0080 | E005 | non-backup load over-current | proven |
+  | 8 | 0x0100 | E006 | generator over-current | proven |
+  | 9 | 0x0200 | E007 | backup load over-current | proven |
+  | 10-13 | 0x0400-0x2000 | E008-E011 | smart port 1-4 over-current | proven |
+
+- **Warnings, IR 124 (bits 0-15) and IR 125 (bits 16-18):**
+
+  | bit | manual | meaning | confidence |
+  |---|---|---|---|
+  | 0 | W000 | no parallel CAN traffic from the inverter | proven |
+  | 3 | — | an AC-couple port that should be closed isn't (the manual's `AC CP` LED fault) | inferred |
+  | 6 | W001 | rapid shutdown (RSD) is active | inferred |
+  | 15 | W015 | generator voltage or frequency out of range | proven |
+  | 16 (IR 125 bit 0) | W016 | no AC on the grid port | proven |
+  | 17 (IR 125 bit 1) | W017 | grid voltage out of range | proven |
+  | 18 (IR 125 bit 2) | W018 | grid frequency out of range | proven |
+
+- **The warning bit is the manual's W number, except for W001,** which is bit 6. The fault bit is the E number plus 2.
+- **To tell whether the grid is there, use IR 129 or IR 1,** not IR 126 or IR 128. IR 126 falls back to 1 when neither source is usable, and IR 128 keeps
+  running without any source.
+- ⚠️ **W016 needs the grid to go away.** The bit is set when the grid is lost. A unit that starts with no grid doesn't set it.
+- ⚠️ **W015 only shows after a switch from generator to grid.** A generator that is out of range from the start is refused without a
+  warning. Its limits also differ from the manual's ([docs/31 Q41](../../31-factory-quirks.md#q41--gridboss-generator-limits-differ-from-the-manual)).
+- **HR 2102 can hide warnings.** Bit 0 hides W000 from IR 124. In IAAB-16, bit 1 also stops W016; IAAB-13 ignores it there.
+
+## GridBOSS
+
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/60](../../60-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| IR 0 | (unnamed) | — | — | — | no | n/a (unused) | read-only |
+| IR 120 | (unnamed) | — | — | — | no | n/a (unused) | read-only |
+| IR 121 | (unnamed) | — | — | — | no | n/a (unused) | read-only |
+| IR 122/123 | FaultCode | bits | 1 | 0 | no | medium | read-only |
+| IR 124/125 | WarningCode | bits | 1 | 0 | no | medium | read-only |
+| IR 126 | ACSource | code | 1 | 0 | no | medium | read-only |
+| IR 127 | FactoryTestResult | bits | 1 | 0 | no | low | read-only |
+| IR 128 | Fpll | Hz | 0.01 | 2 | no | medium | read-only |
+| IR 129 | Fgrid | Hz | 0.01 | 2 | no | medium | read-only |
+| IR 130 | Fgen | Hz | 0.01 | 2 | no | medium | read-only |
+
+### Why these ratings
+
+| field | basis |
+|---|---|
+| IR 0, 120, 121 | the serializer reads a RAM byte for each, and a scan of both images finds nothing that writes it. A write through a computed address could escape the scan |
+| FaultCode, WarningCode | **medium:** the detection code was run on both images, and its conditions match the manual's codes (PDF p.62-63). The manual doesn't say the codes are readable over Modbus. Ratings per bit are in the tables above |
+| ACSource | **medium:** proven by running the selector; no document names the register |
+| FactoryTestResult | **low:** read from the code only |
+| frequencies | **medium:** scale proven in emulation; the community map gives the same names and scale. The manual lists grid frequency as a reading, without a register |
+
+## Evidence
+
+### Labels by source
+
+| field | source | label | what it says (our words) |
+|---|---|---|---|
+| IR 0, IR 120-127 | community map (`pylxpweb` 0.9.40) | — | not listed |
+| IR 128 | community map | `phaseLockFreq` | phase-lock loop frequency, 0.01 Hz |
+| IR 129 | community map | `gridFreq` | grid frequency, 0.01 Hz |
+| IR 130 | community map | `genFreq` | generator frequency, 0.01 Hz |
+| IR 122-125 | GridBOSS manual v1.1.6 | `E002`-`E011`, `W000`-`W018` | the codes and their causes, not a register |
+
+### Where each value comes from
+
+| register | IAAB-16 | IAAB-13 | set by (IAAB-16) |
+|---|---|---|---|
+| IR 0 | `0x2000B785` | `0x20008151` | no writer; the write handler reads it as a state below 2 |
+| IR 120 | `0x2000B7C0` | `0x2000818E` | no writer |
+| IR 121 | `0x2000B7B7` | `0x20008184` | no writer |
+| IR 122/123 | `0x2000B160` | `0x20007B40` | OR of `0x2000B158` and `0x2000B150`, in `0x080279C0` |
+| IR 124/125 | `0x2000B15C` | `0x20007B3C` | OR of `0x2000B154` and `0x2000B14C`, in `0x080279C0` |
+| IR 126 | `0x2000B7AC` | `0x20008179` | `0x08027618` |
+| IR 127 | `0x2000B2F0` | `0x20007CC4` | `0x080279C0`, `0x08030794` |
+| IR 128 | `0x2000B702` | `0x200080CA` | `0x0803622E` |
+| IR 129 | `0x2000B6FE` | `0x200080C6` | `0x08036284`; zeroed in `0x08036A60` |
+| IR 130 | `0x2000B700` | `0x200080C8` | `0x08036386`; zeroed there and in `0x08036A60` |
+
+### Fault bits
+
+- **Bits 6-13** (`0x080387A8`). In emulation, 500 A on one leg of one port sets exactly the bit in the table, on both images, for all 16 legs. It took
+  18 750 passes at 60 Hz; the manual says one minute. How long a pass lasts hasn't been measured. The limits are in
+  [GB-IR001_025](GB-IR001_025-voltages-currents.md).
+- **IAAB-13 also needs more than 10 V on both legs of the port.** IAAB-16 dropped that test.
+- **Bit 5** (`0x080396C4`): only with the busbar protection on (HR 2101 bit 0). It compares 5 x current with 40 x HR 321, in 0.1 A, which is 80 %.
+- **Bit 4** (`0x0803099E`): set when any of three words received from the inverter lacks bit 8. E002 fits because the bits around it run in the manual's order, and
+  because the "Hybrid" LED blinks for it. What the inverter puts in that bit isn't traced.
+- **Bit 0** (`0x0801BA64`): set at start-up when either of two checks on the HR 0/1 words fails.
+
+### Warning bits
+
+| bit | code | condition | emulated |
+|---|---|---|---|
+| 0 | `0x08030896` | 801 passes without a CAN frame of the expected type | both images |
+| 3 | `0x08039130` | an AC-couple port was asked to close and its feedback still reads open after repeated tries | no |
+| 6 | `0x080303E8` | bit 10 of the status word in a type 2 frame from the inverter | both images; that it means RSD is inferred |
+| 15 | `0x08036054` | 251 passes out of range, and the source just moved from generator to grid | both images |
+| 16 | `0x0802D92C` | the grid voltage collapses while the grid was present | both images |
+| 17 | `0x08035268` | outside the level 1-3 limits of HR 29-40 for the set time | both images: levels 1-3 set to 211.2/264.0, 180.0/270.0 and 120.0/288.0 V, 60 passes. 290 V and 100 V trip, 240 V doesn't |
+| 18 | `0x08035A68` | outside the limits of HR 42-53 for the set time | both images: 63.00 and 56.00 Hz trip, 60.00 Hz doesn't |
+
+### Source selection
+
+`0x08027618`, run over the 32 combinations of five inputs with the same result on both images:
+
+- grid present and in range: **1**;
+- otherwise, generator present, in range and allowed: **2**;
+- otherwise: **1**.
+
+In the factory test (HR 18 not 0) the choice follows HR 170 instead: bit 0 selects 1, bit 1 alone selects 2, each only if that source is present.
+
+### Frequencies
+
+- **IR 129 and 130:** `100 000 000 / period`, on the median of the last three periods in microseconds. 16 667 gives 5999, 20 000 gives 5000. For the
+  generator 26 315 gives 3800 and 26 400 (37.87 Hz) gives 0.
+- **IR 128:** worked out from the sampling timer, `10 000 000 / (timer * samples / 1200)`. A timer of 6250 gives 6002 with 320 samples a cycle and
+  5000 with 384. A timer of 0 gives 4000. Expect it to sit a count or two off IR 129.
+
+### Conflicts
+
+- **Generator limits:** the manual's W015 range is wider in voltage and narrower in frequency than the firmware's
+  ([Q41](../../31-factory-quirks.md#q41--gridboss-generator-limits-differ-from-the-manual)).
+
+## Test coverage
+
+- **None.** The checks above ran in throwaway scripts on the private images. We have no GridBOSS firmware of our own to test.
+
+## History
+
+- [docs/60](../../60-gridboss-iaab.md) first listed IR 0 as a byte and IR 120-127 as unnamed, and gave IR 128-130 the community map's names.
