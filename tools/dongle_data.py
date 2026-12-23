@@ -946,9 +946,11 @@ def compare_esphome(root, fields, models):
         top = read(os.path.join(d, f"{FILES[m]}.yaml"))
         subs = {k: v for doc in shared.values() for k, v in (doc.get("substitutions") or {}).items()}
         subs.update(top["substitutions"])
+        # core.yaml includes <group>.yaml on the models that set supports_<group>
         docs = {n: doc for n, doc in shared.items()
-                if n != "ac_first.yaml" or subs["supports_ac_first"]}  # core.yaml's condition
-        docs.update({f"{FILES[m]}{s}.yaml": read(os.path.join(d, f"{FILES[m]}{s}.yaml")) for s in ("_ir", "_hr")})
+                if subs.get("supports_" + n.removesuffix(".yaml"), True)}
+        own = f"{FILES[m]}_only.yaml"  # what the model shares with no other
+        docs[own] = read(os.path.join(d, own))
 
         def value(v):
             t = re.fullmatch(r"\$\{(not )?(\w+)\}", v) if isinstance(v, str) else None
@@ -989,9 +991,11 @@ def compare_esphome(root, fields, models):
                     want = sum(1 << n for n in want) if want else None
                     if mask != want:
                         errors.append(f"{where}: bitmask {mask}, the data says {want}")
-                    names = re.search(r"NAMES\[32\] = \{(.*?)\};", item.get("lambda") or "", re.S)
+                    lambda_ = re.sub(r"\$\{(\w+_names)\}", lambda t: subs[t[1]], item.get("lambda") or "")
+                    names = re.search(r"NAMES\[32\] = \{(.*?)\};", lambda_, re.S)
                     if names or "flags" in hit and item["id"].endswith("_human"):
                         got = [x.strip('"') for x in re.findall(r'nullptr|"[^"]*"', names[1])] if names else []
+                        got += ["nullptr"] * (32 - len(got)) if names else []  # as C++ fills the rest
                         for n, v in enumerate(hit.get("flags", {}).get(n, "unused") for n in range(32)):
                             want_ = v[0] if v != "unused" and is_high({"rating": v[1]}) else "nullptr"
                             if got[n:n + 1] != [want_]:
