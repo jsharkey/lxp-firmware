@@ -533,4 +533,7 @@ Checked 2026-12-23 against LuxPower's US catalogue of 2026-11-17, its downloads 
 
 So its PV and AC sides look alike, but its battery settings can't be used for the XR 60.
 
+**It isn't the GEN-HB-US 25K.** ✅ That one needs a 120-454 V battery (307 V rated), gives 25 kW, and has six solar inputs. The XR 60 works at 75-118 V and
+18 kW, with three. The scripts also have a separate model with 120-460 V limits, `Mega24K`, under another device type (4, not 6), which is probably the 25K. 🟡
+
 **Manuals:** LuxPower's downloads index had none for the PowerHub, the GEN2-LB-US 18K or a medium-voltage 18K. Its manual for the smaller GEN-LB-US 9.6K PRO-16K doesn't mention them.
