@@ -98,9 +98,9 @@
 | HR 0 | Model (low word) | hex | 1 | 0 | yes | high | (0x9ac0) |
 | HR 0 b0-4 | GridDefaultSel | enum | — | — | no | medium | Modbus 0-16 (0) |
 | HR 0 b5-7 | PowerRatingCode | enum | — | — | no | high | Modbus 1-7 (6) |
-| HR 0 b8-9 | BatteryType | enum | — | — | yes | high | HMI 0-2; Modbus 0-2 (2) |
-| HR 0 b10-14 | LithiumType | enum | — | — | yes | high | HMI 0-23; Modbus 0-31 (6) |
-| HR 0 b10-14 | LeadAcidCapacity | enum | — | — | yes | high | Modbus 0-31 (6) |
+| HR 0 b8-9 | BatteryType | enum | — | — | yes | high | HMI 0-2; Modbus 0-2; Monitor Center 0-2 (2) |
+| HR 0 b10-14 | LithiumType | enum | — | — | yes | high | HMI 0-23; Modbus 0-31; Monitor Center 0-11, 14-22, 30-31 (6) |
+| HR 0 b10-14 | LeadAcidCapacity | enum | — | — | yes | high | Modbus 0-31; Monitor Center 0-31 (6) |
 | HR 0 b15 | ModelLow_b15 | — | — | — | no | low | Modbus 0-1 (1) |
 | HR 1 | Model (high word) | hex | 1 | 0 | yes | high | Modbus 0-65535 (0xb) |
 | HR 1 b0 | AFCIPollEn | enum | — | — | no | medium | Modbus 0-1 (1) |
@@ -307,13 +307,13 @@ The Modbus PDF has no HR 0 or HR 1 row, so nothing here can reach very high.
 | HR 0 | Model (low word) | hex | 1 | 0 | yes | high | (0xc0) |
 | HR 0 b0-4 | GridDefaultSel | enum | — | — | no | high | Modbus 0-20 (0) |
 | HR 0 b5-7 | PowerRatingCode | enum | — | — | no | high | (6) |
-| HR 0 b8-9 | BatteryType | enum | — | — | yes | high | LCD 0-2; Modbus 0-2 (0) |
-| HR 0 b10-14 | LithiumType | enum | — | — | no | high | Modbus 0-31 (0) |
+| HR 0 b8-9 | BatteryType | enum | — | — | yes | high | LCD 0-2; Modbus 0-2; Monitor Center 0-2 (0) |
+| HR 0 b10-14 | LithiumType | enum | — | — | no | high | Modbus 0-31; Monitor Center 0-3, 5-6, 8, 11, 14, 18-22, 28, 30-31 (0) |
 | HR 0 b10-14 | LeadAcidCapacity | — | — | — | no | low | — |
 | HR 0 b15 | ModelLow_b15 | — | — | — | no | — | Modbus 0-1 (0) |
 | HR 1 | Model (high word) | hex | 1 | 0 | yes | high | Modbus 0-65535 (0x0) |
-| HR 1 b0 | AFCIPollEn | enum | — | — | yes | high | Modbus 0-1 (0) |
-| HR 1 b1-2 | MeterBrand | enum | — | — | no | high | Modbus 0-3 (0) |
+| HR 1 b0 | AFCIPollEn | enum | — | — | yes | high | Modbus 0-1; Monitor Center 0-1 (0) |
+| HR 1 b1-2 | MeterBrand | enum | — | — | no | high | Modbus 0-3; Monitor Center 0-3 (0) |
 | HR 1 b3 | ModelHigh_b3 | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 1 b15 | ModelHigh_b15 | — | — | — | no | — | Modbus 0-1 (0) |
 | HR 2-6 | SN[0..9] | ASCII | — | — | yes | very high | Modbus 0-65535 (0) |

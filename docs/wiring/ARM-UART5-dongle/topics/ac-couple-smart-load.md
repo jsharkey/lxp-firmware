@@ -100,15 +100,15 @@ in [`diagnostics`](diagnostics.md).
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 213 | SmartLoadStartVolt | V | 0.1 | 1 | yes | high | Modbus 420-590; follows HR 214 (540) |
-| HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | yes | high | Modbus 400-570; follows HR 213 (480) |
-| HR 215 | SmartLoadStartSOC | % | 1 | 0 | yes | high | Modbus 5-100; follows HR 216 (90) |
-| HR 216 | SmartLoadEndSOC | % | 1 | 0 | yes | high | Modbus 0-95; follows HR 215 (60) |
-| HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | yes | high | HMI 0-255; Modbus 0-255 (5) |
-| HR 220 | ACCoupleStartSOC | % | 1 | 0 | yes | high | manual 0-99; Modbus 0-101; follows HR 221 (50) |
-| HR 221 | ACCoupleEndSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 0-101; follows HR 220 (90) |
-| HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | yes | high | manual 400-595; Modbus 400-590; follows HR 223 (500) |
-| HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | yes | high | manual 420-800; Modbus 400-590; follows HR 222 (540) |
+| HR 213 | SmartLoadStartVolt | V | 0.1 | 1 | yes | high | Modbus 420-590; follows HR 214; Monitor Center 400-590 (540) |
+| HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | yes | high | Modbus 400-570; follows HR 213; Monitor Center 400-590 (480) |
+| HR 215 | SmartLoadStartSOC | % | 1 | 0 | yes | high | Modbus 5-100; follows HR 216; Monitor Center 0-100 (90) |
+| HR 216 | SmartLoadEndSOC | % | 1 | 0 | yes | high | Modbus 0-95; follows HR 215; Monitor Center 0-100 (60) |
+| HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | yes | high | HMI 0-255; Modbus 0-255; Monitor Center 0-255 (5) |
+| HR 220 | ACCoupleStartSOC | % | 1 | 0 | yes | high | manual 0-99; Modbus 0-101; follows HR 221; Monitor Center 0-80 (50) |
+| HR 221 | ACCoupleEndSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 0-101; follows HR 220; Monitor Center 0-100 (90) |
+| HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | yes | high | manual 400-595; Modbus 400-590; follows HR 223; Monitor Center 400-520 (500) |
+| HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | yes | high | manual 420-800; Modbus 400-590; follows HR 222; Monitor Center 400-560 (540) |
 
 <!-- End of the generated part. -->
 
@@ -261,15 +261,15 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 213 | SmartLoadStartVolt | V | 0.1 | 1 | yes | high | manual 400-590; Modbus 420-590; follows HR 214 (540) |
-| HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | yes | high | manual 400-590; Modbus 400-570; follows HR 213 |
-| HR 215 | SmartLoadStartSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 5-100; follows HR 216 |
-| HR 216 | SmartLoadEndSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 0-95; follows HR 215 |
-| HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | yes | high | manual 0-255; Modbus 0-255 |
-| HR 220 | ACCoupleStartSOC | % | 1 | 0 | yes | high | manual 0-99; Modbus 0-100 (100) |
-| HR 221 | ACCoupleEndSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 1-255; follows HR 220 (255) |
-| HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | yes | high | manual 400-520; Modbus 400-595 (595) |
-| HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | yes | high | manual 400-560; Modbus 420-800; follows HR 222 (800) |
+| HR 213 | SmartLoadStartVolt | V | 0.1 | 1 | yes | high | manual 400-590; Modbus 420-590; follows HR 214; Monitor Center 400-590 (540) |
+| HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | yes | high | manual 400-590; Modbus 400-570; follows HR 213; Monitor Center 400-590 |
+| HR 215 | SmartLoadStartSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 5-100; follows HR 216; Monitor Center 0-100 |
+| HR 216 | SmartLoadEndSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 0-95; follows HR 215; Monitor Center 0-100 |
+| HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | yes | high | manual 0-255; Modbus 0-255; Monitor Center 0-255 |
+| HR 220 | ACCoupleStartSOC | % | 1 | 0 | yes | high | manual 0-99; Modbus 0-100; Monitor Center 0-100 (100) |
+| HR 221 | ACCoupleEndSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 1-255; follows HR 220; Monitor Center 0-255 (255) |
+| HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | yes | high | manual 400-520; Modbus 400-595; Monitor Center 400-595 (595) |
+| HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | yes | high | manual 400-560; Modbus 420-800; follows HR 222; Monitor Center 420-800 (800) |
 
 <!-- End of the generated part. -->
 

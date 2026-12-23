@@ -12,8 +12,8 @@ authoritative. The files are private: `lxp-factory/monitor-center/`.
 - **It gives no register numbers.** The site's server turns a name into a register, so a name counts for a register only where our own
   trace has the same setting.
 - **The scripts matter more than the page.** They replace many ranges and fill in most option lists when the page loads, by model and by
-  firmware. The ranges below are the ones after that, for the two models saved. They were worked out by reading the scripts, not by running
-  the page.
+  firmware. The ranges below are the ones after that. [`tools/monitor_center.py`](../tools/monitor_center.py) runs the saved page offline to
+  get them. The 12000XP one is run as `ceaa-0709`, our reference image, as the saved unit's firmware is older and shows less.
 - **It isn't one firmware's truth.** One page serves every firmware of a family, so a range can be wider or newer than our images.
 
 ## The model code, HR 0 and HR 1
@@ -45,9 +45,22 @@ The same translation also names the LCD's `Regulation1` to `Regulation5` ([grid]
 **Mind this name:** the site's `FUNC_RUN_WITHOUT_GRID` is *Fast Zero Export* (HR 110 bit 1). Our *Run without grid* (HR 226 bit 3) is its
 `FUNC_RUN_WITHOUT_GRID_12K`. Tools that copy the site's names can mix them up.
 
-## Ranges that differ from what a write accepts
+## Ranges, as a source of their own
 
-The rest of the ranges we compared agree. Where they don't, what our firmware accepts still wins; this only shows what EG4 lets its users pick.
+The site's range now stands beside the screen's, the manual's and the Modbus one for 108 settings: the *site* column in
+[`settings.md`](wiring/ARM-UART5-dongle/generated/settings.md), and "Monitor Center" in the topic files. Against what a write accepts:
+
+| model | settings | same | site narrower | site goes further | nothing to compare |
+|---|---|---|---|---|---|
+| 12000XP | 50 | 28 | 14 | 6 | 2 |
+| 18kPV | 58 | 32 | 4 | 21 | 1 |
+
+The site and the firmware giving the same odd limits, such as 38.4-57.0 V, is good evidence that the name, the unit and the scale are right.
+
+**It is a citation, not a limit.** One page serves every firmware, so this range never changes what an `offer` in the JSON says, and
+lxp-esphome doesn't use it.
+
+The differences that matter most:
 
 | model | register | the site | a write |
 |---|---|---|---|
@@ -59,6 +72,9 @@ The rest of the ranges we compared agree. Where they don't, what our firmware ac
 | 18kPV | HR 101, 102 charge and discharge current | 0-4000 A | ⚠️ 0-250 A on FAAB-1B |
 | 18kPV | HR 227 system charge limit, SOC | 10-101 % | 10-255 % |
 | 18kPV | HR 22 PV start voltage | 90-370 V | ⚠️ 140-450 V |
+
+Smaller ones: a few SOC and voltage settings start one step lower on the site than a write allows. The smart load takes 0-100 % and
+40-59 V for both ends there, where a write stops the start 5 % or 2 V short of the bottom and the end 5 % or 2 V short of the top.
 
 ## When settings appeared
 
@@ -77,6 +93,94 @@ The site shows some settings only from a certain firmware on. That dates them, b
 
 From 0A (12000XP) and 2A (18kPV) the site also reads HR 1000-1017, and it reads HR 600-639 on the 18kPV. We have no ARM images that new, so what they
 hold is open.
+
+## EG4's names by register
+
+Tied by meaning, each to a setting that our own trace has at that register. Hours, minutes and on/off switches are left out.
+
+| EG4's name | our field | 12000XP | 18kPV |
+|---|---|---|---|
+| `MODEL_BIT_BATTERY_TYPE` | `BatteryType` | HR 0 b8-9 | HR 0 b8-9 |
+| `MODEL_BIT_LITHIUM_TYPE` | `LithiumType` | HR 0 b10-14 | HR 0 b10-14 |
+| `MODEL_BIT_LEAD_ACID_TYPE` | `LeadAcidCapacity` | HR 0 b10-14 | — |
+| `MODEL_BIT_MEASUREMENT` | `AFCIPollEn` | — | HR 1 b0 |
+| `MODEL_BIT_METER_BRAND` | `MeterBrand` | — | HR 1 b1-2 |
+| `HOLD_PV_INPUT_MODE` | `PVInputModel` | — | HR 20 |
+| `HOLD_START_PV_VOLT` | `StartPVVolt` | — | HR 22 |
+| `HOLD_AC_CHARGE_POWER_CMD` | `ACChgPowerCMD` | — | HR 66 |
+| `HOLD_AC_CHARGE_SOC_LIMIT` | `ACChgSOCLimit` | — | HR 67 |
+| `HOLD_FORCED_CHG_POWER_CMD` | `ChgFirstPowerCMD` | — | HR 74 |
+| `HOLD_FORCED_CHG_SOC_LIMIT` | `ChgFirstSOCLimit` | HR 75 | HR 75 |
+| `HOLD_FORCED_DISCHG_POWER_CMD` | `ForcedDischgPowerCMD` | — | HR 82 |
+| `HOLD_FORCED_DISCHG_SOC_LIMIT` | `ForcedDischgSOCLimit` | — | HR 83 |
+| `HOLD_LEAD_ACID_CHARGE_VOLT_REF` | `ChargeVoltRef_holding` | HR 99 | HR 99 |
+| `HOLD_LEAD_ACID_DISCHARGE_CUT_OFF_VOLT` | `CutVoltForDischg` | HR 100 | HR 100 |
+| `HOLD_LEAD_ACID_CHARGE_RATE` | `ChargeCurr` | HR 101 | HR 101 |
+| `HOLD_LEAD_ACID_DISCHARGE_RATE` | `DischgCurr` | HR 102 | HR 102 |
+| `HOLD_FEED_IN_GRID_POWER_PERCENT` | `MaxBackFlow` | HR 103 | HR 103 |
+| `HOLD_DISCHG_CUT_OFF_SOC_EOD` | `EOD` | HR 105 | HR 105 |
+| `BIT_CT_SAMPLE_RATIO` | `FunctionEn1_CTSampleRatio` | — | HR 110 b5-6 |
+| `HOLD_SET_MASTER_OR_SLAVE` | `SetSystemType` | HR 112 | HR 112 |
+| `HOLD_SET_COMPOSED_PHASE` | `SetComposedPhase` | HR 113 | HR 113 |
+| `HOLD_VBAT_START_DERATING` | `VbatStartDerating` | — | HR 118 |
+| `HOLD_CT_POWER_OFFSET` | `wCT_PowerOffset` | HR 119 | HR 119 |
+| `BIT_AC_CHARGE_TYPE` | `stSysEnable_ACChargeType` | HR 120 b1-3 | — |
+| `BIT_GENERATOR_CHARGE_TYPE` | `stSysEnable_GenChargeType` | HR 120 b7 | — |
+| `HOLD_SOC_LOW_LIMIT_EPS_DISCHG` | `SOCLowLimitForEPSDischg` | HR 125 | HR 125 |
+| `HOLD_FLOATING_VOLTAGE` | `FloatChargeVolt` | HR 144 | HR 144 |
+| `_12K_HOLD_LEAD_CAPACITY` | `BatteryCapacity` | HR 147 | — |
+| `HOLD_EQUALIZATION_VOLTAGE` | `EqualizationVolt` | HR 149 | — |
+| `HOLD_EQUALIZATION_PERIOD` | `EqualizationInterval` | HR 150 | — |
+| `HOLD_EQUALIZATION_TIME` | `EqualizationTime` | HR 151 | — |
+| `HOLD_AC_CHARGE_START_BATTERY_VOLTAGE` | `ACChgStartVolt` | HR 158 | HR 158 |
+| `HOLD_AC_CHARGE_END_BATTERY_VOLTAGE` | `ACChgEndVolt` | HR 159 | HR 159 |
+| `HOLD_AC_CHARGE_START_BATTERY_SOC` | `ACChgStartSOC` | HR 160 | HR 160 |
+| `HOLD_AC_CHARGE_END_BATTERY_SOC` | `ACChgEndSOC` | HR 161 | — |
+| `HOLD_BATTERY_WARNING_VOLTAGE` | `BatLowVoltage` | HR 162 | — |
+| `HOLD_BATTERY_WARNING_SOC` | `BatLowSOC` | HR 164 | — |
+| `HOLD_AC_CHARGE_BATTERY_CURRENT` | `ACChgBatCurrent` | HR 168 | — |
+| `HOLD_ON_GRID_EOD_VOLTAGE` | `OngridEOD_Voltage` | HR 169 | HR 169 |
+| `HOLD_MAX_AC_INPUT_POWER` | `MaxGridInputPower` | — | HR 176 |
+| `HOLD_MAX_GENERATOR_INPUT_POWER` | `GenRatePower` | HR 177 | HR 177 |
+| `BIT_FAN_1_MAX_SPEED` | `Fan1MaxSpeed` | HR 178 b1-7 | — |
+| `BIT_FAN_2_MAX_SPEED` | `Fan2MaxSpeed` | HR 178 b9-15 | — |
+| `OFF_GRID_HOLD_GEN_CHG_START_VOLT` | `GenChgStartVolt` | HR 194 | HR 194 |
+| `OFF_GRID_HOLD_GEN_CHG_END_VOLT` | `GenChgEndVolt` | HR 195 | HR 195 |
+| `OFF_GRID_HOLD_GEN_CHG_START_SOC` | `GenChgStartSOC` | HR 196 | HR 196 |
+| `OFF_GRID_HOLD_GEN_CHG_END_SOC` | `GenChgEndSOC` | HR 197 | HR 197 |
+| `OFF_GRID_HOLD_MAX_GEN_CHG_BAT_CURR` | `MaxGenChgBatCurr` | HR 198 | HR 198 |
+| `_12K_HOLD_CHARGE_FIRST_VOLT` | `PVChgFirstStopVolt` | HR 201 | HR 201 |
+| `_12K_HOLD_STOP_DISCHG_VOLT` | `ForcedDischgStopVolt` | — | HR 202 |
+| `_12K_HOLD_LEAD_CAPACITY` | `BatCapacityMirror` | — | HR 204 |
+| `_12K_HOLD_GRID_TYPE` | `GridType` | — | HR 205 |
+| `_12K_HOLD_GRID_PEAK_SHAVING_POWER` | `PeakShavingPower1` | — | HR 206 |
+| `_12K_HOLD_GRID_PEAK_SHAVING_SOC` | `PeakShavingStartSOC1` | — | HR 207 |
+| `_12K_HOLD_GRID_PEAK_SHAVING_VOLT` | `PeakShavingStartVolt1` | — | HR 208 |
+| `_12K_HOLD_SMART_LOAD_START_VOLT` | `SmartLoadStartVolt` | HR 213 | HR 213 |
+| `_12K_HOLD_SMART_LOAD_END_VOLT` | `SmartLoadEndVolt` | HR 214 | HR 214 |
+| `_12K_HOLD_SMART_LOAD_START_SOC` | `SmartLoadStartSOC` | HR 215 | HR 215 |
+| `_12K_HOLD_SMART_LOAD_END_SOC` | `SmartLoadEndSOC` | HR 216 | HR 216 |
+| `_12K_HOLD_START_PV_POWER` | `SmartLoadStartPVPower` | HR 217 | HR 217 |
+| `_12K_HOLD_GRID_PEAK_SHAVING_SOC_2` | `PeakShavingStartSOC2` | — | HR 218 |
+| `_12K_HOLD_GRID_PEAK_SHAVING_VOLT_2` | `PeakShavingStartVolt2` | — | HR 219 |
+| `_12K_HOLD_AC_COUPLE_START_SOC` | `ACCoupleStartSOC` | HR 220 | HR 220 |
+| `_12K_HOLD_AC_COUPLE_END_SOC` | `ACCoupleEndSOC` | HR 221 | HR 221 |
+| `_12K_HOLD_AC_COUPLE_START_VOLT` | `ACCoupleStartVolt` | HR 222 | HR 222 |
+| `_12K_HOLD_AC_COUPLE_END_VOLT` | `ACCoupleEndVolt` | HR 223 | HR 223 |
+| `HOLD_SYSTEM_CHARGE_SOC_LIMIT` | `SystemChargeSOCLimit` | HR 227 | HR 227 |
+| `HOLD_SYSTEM_CHARGE_VOLT_LIMIT` | `SystemChargeVoltLimit` | HR 228 | HR 228 |
+| `_12K_HOLD_GRID_PEAK_SHAVING_POWER_2` | `PeakShavingPower2` | — | HR 232 |
+| `_12K_HOLD_GEN_COOL_DOWN_TIME` | `GenCoolTime` | HR 237 | HR 237 |
+
+## Doing it again
+
+With `lxp-factory` checked out beside this repo:
+
+- `python3 tools/monitor_center.py` lists every site range beside the write range.
+- `--check` fails if the data no longer matches the pages, and `--apply` updates it. Run `make dongle-docs` after that.
+- `--names` prints the table above.
+
+For a newly saved page, add it to `PAGES` in the tool.
 
 ## Still open
 

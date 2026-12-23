@@ -84,8 +84,8 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 112 | SetSystemType | enum | 1 | 0 | yes | very high | HMI 0, 1, 3; manual 0, 1, 3; Modbus 0, 1, 3 (0) |
-| HR 113 | SetComposedPhase | enum | 1 | 0 | yes | very high | Modbus 1-3 (1) |
+| HR 112 | SetSystemType | enum | 1 | 0 | yes | very high | HMI 0, 1, 3; manual 0, 1, 3; Modbus 0, 1, 3; Monitor Center 0-1, 3 (0) |
+| HR 113 | SetComposedPhase | enum | 1 | 0 | yes | very high | Modbus 1-3; Monitor Center 1-3 (1) |
 
 <!-- End of the generated part. -->
 
@@ -202,8 +202,8 @@ Writes accept 0, 1 and 3; anything else gets exception 3. The value is persisted
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 112 | SetSystemType | enum | 1 | 0 | yes | very high | LCD 0-3; Modbus 1-4 |
-| HR 113 | SetComposedPhase | enum | 1 | 0 | yes | very high | any value; not stored |
+| HR 112 | SetSystemType | enum | 1 | 0 | yes | very high | LCD 0-3; Modbus 1-4; Monitor Center 1-4 |
+| HR 113 | SetComposedPhase | enum | 1 | 0 | yes | very high | any value; not stored; Monitor Center 1-3 |
 
 <!-- End of the generated part. -->
 

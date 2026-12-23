@@ -201,7 +201,7 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 |---|---|---|---|---|---|---|---|
 | HR 146 | LineMode | — | — | — | no | n/a (not served) | — |
 | HR 203 | GridRegulation | enum | — | — | yes | high | LCD 0-31; Modbus 0-31 |
-| HR 205 | GridType | enum | — | — | yes | high | LCD 0-4; Modbus 0-1, 3-4 |
+| HR 205 | GridType | enum | — | — | yes | high | LCD 0-4; Modbus 0-1, 3-4; Monitor Center 0-4 |
 
 <!-- End of the generated part. -->
 

@@ -122,10 +122,10 @@ fields below. Check the device type before you write any of them.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 99 | ChargeVoltRef | V | 0.1 | 1 | yes | very high | HMI 480-590; manual 500-590; Modbus 480-590 (574) |
-| HR 100 | CutVoltForDischg | V | 0.1 | 1 | yes | very high | manual 400-560; Modbus 400-560; follows HR 162, HR 169 (420) |
-| HR 101 | ChargeCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 0-250, 0-3520 parallel (250) |
-| HR 102 | DischgCurr | A | 1 | 0 | yes | very high | manual 1-250; Modbus 0-250, 0-3520 parallel (250) |
+| HR 99 | ChargeVoltRef | V | 0.1 | 1 | yes | very high | HMI 480-590; manual 500-590; Modbus 480-590; Monitor Center 500-580 (574) |
+| HR 100 | CutVoltForDischg | V | 0.1 | 1 | yes | very high | manual 400-560; Modbus 400-560; follows HR 162, HR 169; Monitor Center 400-560 (420) |
+| HR 101 | ChargeCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 0-250, 0-3520 parallel; Monitor Center 0-250 (250) |
+| HR 102 | DischgCurr | A | 1 | 0 | yes | very high | manual 1-250; Modbus 0-250, 0-3520 parallel; Monitor Center 0-250 (250) |
 | HR 106 | TemprLowerLimitDischg | °C | 0.1 (signed) | 1 | no | n/a (unused) | Modbus -32768..100 (-200) |
 | HR 107 | TemprUpperLimitDischg | °C | 0.1 (signed) | 1 | no | n/a (unused) | Modbus 300-32767 (550) |
 | HR 108 | TemprLowerLimitChg | °C | 0.1 (signed) | 1 | no | n/a (unused) | Modbus -32768..100 (0) |
@@ -138,15 +138,15 @@ fields below. Check the device type before you write any of them.
 | HR 135 | UVFDerateEndPoint | — | — | — | no | n/a (not served) | — |
 | HR 136 | OVFDerateRatio | — | — | — | no | n/a (not served) | — |
 | HR 137 | SpecLoadCompensate | — | — | — | no | n/a (not served) | — |
-| HR 144 | FloatChargeVolt | V | 0.1 | 1 | yes | very high | manual 500-580; Modbus 480-580; follows HR 99 (540) |
-| HR 147 | Battery capacity | Ah | 1 | 0 | yes | very high | Modbus 1-65535; PDF 0-10000 (150) |
+| HR 144 | FloatChargeVolt | V | 0.1 | 1 | yes | very high | manual 500-580; Modbus 480-580; follows HR 99; Monitor Center 500-580 (540) |
+| HR 147 | Battery capacity | Ah | 1 | 0 | yes | very high | Modbus 1-65535; PDF 0-10000; Monitor Center 1-65535 (150) |
 | HR 148 | Battery nominal Voltage | V | 0.1 | 1 | no | low | Modbus 400-590 (480) |
-| HR 149 | EqualizationVolt | V | 0.1 | 1 | yes | high | manual 500-590; Modbus 480-590 (588) |
-| HR 150 | EqualizationInterval | d | 1 | 0 | no | high | manual 0-365; Modbus 0-365 (30) |
-| HR 151 | EqualizationTime | h | 1 | 0 | no | high | manual 0-24; Modbus 0-24 (0) |
+| HR 149 | EqualizationVolt | V | 0.1 | 1 | yes | high | manual 500-590; Modbus 480-590; Monitor Center 500-590 (588) |
+| HR 150 | EqualizationInterval | d | 1 | 0 | no | high | manual 0-365; Modbus 0-365; Monitor Center 0-365 (30) |
+| HR 151 | EqualizationTime | h | 1 | 0 | no | high | manual 0-24; Modbus 0-24; Monitor Center 0-24 (0) |
 | HR 204 | BatCapacityMirror | Ah | 1 | 0 | yes | high | Modbus 1-65535 (150) |
-| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | yes | high | HMI 10-101; Modbus 10-101 (101) |
-| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | yes | high | HMI 400-595; Modbus 400-595 (595) |
+| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | yes | high | HMI 10-101; Modbus 10-101; Monitor Center 10-101 (101) |
+| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | yes | high | HMI 400-595; Modbus 400-595; Monitor Center 400-595 (595) |
 | HR 138-143 | — | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->
@@ -407,10 +407,10 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 99 | ChargeVoltRef | V | 0.1 | 1 | yes | very high | Modbus 500-590; follows HR 144 |
-| HR 100 | CutVoltForDischg | V | 0.1 | 1 | yes | very high | manual 400-520; Modbus 400-560; follows HR 169 (400) |
-| HR 101 | ChargeCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 0-250 |
-| HR 102 | DischgCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 0-250 |
+| HR 99 | ChargeVoltRef | V | 0.1 | 1 | yes | very high | Modbus 500-590; follows HR 144; Monitor Center 500-590 |
+| HR 100 | CutVoltForDischg | V | 0.1 | 1 | yes | very high | manual 400-520; Modbus 400-560; follows HR 169; Monitor Center 400-560 (400) |
+| HR 101 | ChargeCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 0-250; Monitor Center 0-4000 |
+| HR 102 | DischgCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 0-250; Monitor Center 0-4000 |
 | HR 106 | TemprLowerLimitDischg | °C | 0.1 (signed) | 1 | no | medium | Modbus -32768..100 (-200) |
 | HR 107 | TemprUpperLimitDischg | °C | 0.1 (signed) | 1 | no | medium | Modbus 300-32767 (550) |
 | HR 108 | TemprLowerLimitChg | °C | 0.1 (signed) | 1 | no | medium | Modbus -32768..100 (0) |
@@ -423,15 +423,15 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 | HR 135 | UVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 0-6000; follows HR 134 |
 | HR 136 | OVFDerateRatio | %Pm/Hz | 1 | 0 | no | medium | Modbus 0-100 |
 | HR 137 | SpecLoadCompensate | W | 1 | 0 | no | low | any value; not stored |
-| HR 144 | FloatChargeVolt | V | 0.1 | 1 | yes | very high | Modbus 500-590; follows HR 99 |
+| HR 144 | FloatChargeVolt | V | 0.1 | 1 | yes | very high | Modbus 500-590; follows HR 99; Monitor Center 500-560 |
 | HR 147 | Battery capacity | — | — | — | no | n/a (not served) | — |
 | HR 148 | Battery nominal Voltage | — | — | — | no | n/a (not served) | — |
 | HR 149 | EqualizationVolt | — | — | — | no | n/a (not served) | — |
 | HR 150 | EqualizationInterval | — | — | — | no | n/a (not served) | — |
 | HR 151 | EqualizationTime | — | — | — | no | n/a (not served) | — |
-| HR 204 | BatCapacityMirror | Ah | 1 | 0 | yes | high | Modbus 50-5000 |
-| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | no | low | Modbus 10-255 (101) |
-| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | no | low | Modbus 400-595 (595) |
+| HR 204 | BatCapacityMirror | Ah | 1 | 0 | yes | high | Modbus 50-5000; Monitor Center 50-5000 |
+| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | no | low | Modbus 10-255; Monitor Center 10-101 (101) |
+| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | no | low | Modbus 400-595; Monitor Center 400-595 (595) |
 | HR 138-143 | — | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->

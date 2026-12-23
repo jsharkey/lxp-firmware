@@ -97,7 +97,7 @@
 | HR 97 | DelayTimeForOverFDerate | — | — | — | no | n/a (not served) | — |
 | HR 121 | Q2_QV | — | — | — | no | n/a (not served) | — |
 | HR 124 | OVFDerateEndPoint | — | — | — | no | n/a (not served) | — |
-| HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | yes | very high | HMI 0-100; manual 0-90; Modbus 0-100; follows HR 105, HR 164 (15) |
+| HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | yes | very high | HMI 0-100; manual 0-90; Modbus 0-100; follows HR 105, HR 164; Monitor Center 0-90 (15) |
 | HR 181 | VoltWatt_V1 | — | — | — | no | n/a (not served) | — |
 | HR 182 | VoltWatt_V2 | — | — | — | no | n/a (not served) | — |
 | HR 183 | VoltWatt_DelayTime | — | — | — | no | n/a (not served) | — |
@@ -168,7 +168,7 @@
 | HR 97 | DelayTimeForOverFDerate | main period (unit undefined) | 1 | 0 | no | medium | Modbus 0-1000 (0) |
 | HR 121 | Q2_QV | — | — | — | no | medium | Modbus 0-80 |
 | HR 124 | OVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 5002-6700; follows HR 115; PDF 5000-5200 (5200) |
-| HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | yes | very high | manual 0-90; Modbus 0-90; follows HR 105 |
+| HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | yes | very high | manual 0-90; Modbus 0-90; follows HR 105; Monitor Center 0-90 |
 | HR 181 | VoltWatt_V1 | V | 0.1 | 1 | no | medium | Modbus 2520-2616; follows HR 182 (2544) |
 | HR 182 | VoltWatt_V2 | V | 0.1 | 1 | no | medium | Modbus 2544-2640; follows HR 181 (2640) |
 | HR 183 | VoltWatt_DelayTime | ms | 1 | 0 | no | medium | Modbus 0-65535; PDF 500-60000 (10000) |

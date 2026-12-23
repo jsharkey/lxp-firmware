@@ -215,8 +215,8 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 20 | PVInputModel | enum | 1 | 0 | yes | high | Modbus 0-7 |
-| HR 22 | StartPVVolt | V | 0.1 | 1 | yes | very high | Modbus 1400-4500; PDF 900-5000 |
+| HR 20 | PVInputModel | enum | 1 | 0 | yes | high | Modbus 0-7; Monitor Center 0-7 |
+| HR 22 | StartPVVolt | V | 0.1 | 1 | yes | very high | Modbus 1400-4500; PDF 900-5000; Monitor Center 900-3700 |
 
 <!-- End of the generated part. -->
 

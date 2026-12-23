@@ -75,10 +75,10 @@
 | HR 129 | OptimalChg_DisChg.Time24-Time31 | enum | 1 | 0 | no | low | (0) |
 | HR 130 | OptimalChg_DisChg.Time32-Time39 | enum | 1 | 0 | no | low | (0) |
 | HR 131 | OptimalChg_DisChg.Time40-Time47 | enum | 1 | 0 | no | low | (0) |
-| HR 158 | ACChgStartVolt | V | 0.1 | 1 | yes | very high | HMI 384-570; manual 384-570; Modbus 384-570; follows HR 159 (464) |
-| HR 159 | ACChgEndVolt | V | 0.1 | 1 | yes | very high | HMI 480-590; manual 480-590; Modbus 480-590; follows HR 158 (480) |
-| HR 160 | ACChgStartSOC | % | 1 | 0 | yes | very high | HMI 1-90; manual 1-90; Modbus 1-90; follows HR 161 (20) |
-| HR 161 | ACChgEndSOC | % | 1 | 0 | yes | very high | HMI 20-100; manual 20-100; Modbus 20-100; follows HR 160 (100) |
+| HR 158 | ACChgStartVolt | V | 0.1 | 1 | yes | very high | HMI 384-570; manual 384-570; Modbus 384-570; follows HR 159; Monitor Center 384-570 (464) |
+| HR 159 | ACChgEndVolt | V | 0.1 | 1 | yes | very high | HMI 480-590; manual 480-590; Modbus 480-590; follows HR 158; Monitor Center 480-590 (480) |
+| HR 160 | ACChgStartSOC | % | 1 | 0 | yes | very high | HMI 1-90; manual 1-90; Modbus 1-90; follows HR 161; Monitor Center 1-90 (20) |
+| HR 161 | ACChgEndSOC | % | 1 | 0 | yes | very high | HMI 20-100; manual 20-100; Modbus 20-100; follows HR 160; Monitor Center 20-101 (100) |
 
 <!-- End of the generated part. -->
 
@@ -153,9 +153,9 @@ All four: HMI + 12000XP manual + Modbus PDF p.24 agree on name and unit, and the
 | HR 129 | OptimalChg_DisChg.Time24-Time31 | enum | 1 | 0 | no | low | Modbus 0-65535 (0) |
 | HR 130 | OptimalChg_DisChg.Time32-Time39 | enum | 1 | 0 | no | low | Modbus 0-65535 (0) |
 | HR 131 | OptimalChg_DisChg.Time40-Time47 | enum | 1 | 0 | no | low | Modbus 0-65535 (0) |
-| HR 158 | ACChgStartVolt | V | 0.1 | 1 | yes | very high | manual 400-570; Modbus 400-570; follows HR 159 (400) |
-| HR 159 | ACChgEndVolt | V | 0.1 | 1 | yes | very high | manual 420-590; Modbus 420-590; follows HR 158 (560) |
-| HR 160 | ACChgStartSOC | % | 1 | 0 | yes | very high | manual 0-90; Modbus 0-90; follows HR 67 (5) |
+| HR 158 | ACChgStartVolt | V | 0.1 | 1 | yes | very high | manual 400-570; Modbus 400-570; follows HR 159; Monitor Center 400-570 (400) |
+| HR 159 | ACChgEndVolt | V | 0.1 | 1 | yes | very high | manual 420-590; Modbus 420-590; follows HR 158; Monitor Center 420-590 (560) |
+| HR 160 | ACChgStartSOC | % | 1 | 0 | yes | very high | manual 0-90; Modbus 0-90; follows HR 67; Monitor Center 0-100 (5) |
 | HR 161 | ACChgEndSOC | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->

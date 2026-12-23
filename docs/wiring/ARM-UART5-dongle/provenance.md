@@ -259,7 +259,8 @@ How to apply it:
   202, 208, 220, 230, 240, p.28).
 - **The Working Mode pages give no register numbers**, and hold settings for other models and firmware. They count only for a setting that
   the site offers on that model, and only where our own trace ties the register to it. Use the range that the scripts set, not the one in
-  the page. A page's range that differs from what a write accepts goes in a note. Findings: [docs/65](../../65-monitor-center-working-mode.md).
+  the page. That range is cited on its own, as
+  `site` in the data: it agrees or disagrees with the others, but is never offered and raises nothing by itself. Findings: [docs/65](../../65-monitor-center-working-mode.md).
 - **The Overview covers several models** and warns that some features exist only on some. It counts
   for a model wherever that model serves the register and our trace ties the register to the concept.
 - **Traced keeps its meaning.** A row raised by this rule is traced only where its high rests on an

@@ -117,10 +117,10 @@
 | HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | bool | — | — | yes | high | Modbus 0-1 (0) |
 | HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | yes | high | Modbus 0-1 |
 | HR 120 b0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | n/a (unused) | — |
-| HR 120 b1-3 | stSysEnable.ACChargeType | enum | — | — | yes | very high | HMI 0-5 (0) |
+| HR 120 b1-3 | stSysEnable.ACChargeType | enum | — | — | yes | very high | HMI 0-5; Monitor Center 0-5 (0) |
 | HR 120 b4-5 | stSysEnable.DischgCtrlType | enum | — | — | yes | very high | HMI 0-1 (1) |
 | HR 120 b6 | stSysEnable.OnGridEODType | enum | — | — | no | low | Modbus 0-1 (0) |
-| HR 120 b7 | stSysEnable.GenChargeType | enum | — | — | yes | very high | HMI 0-1 (1) |
+| HR 120 b7 | stSysEnable.GenChargeType | enum | — | — | yes | very high | HMI 0-1; Monitor Center 0-1 (1) |
 
 <!-- End of the generated part. -->
 
@@ -270,7 +270,7 @@ Served from u16 `0x2000c88f` raw (settings `+0x33`). Boot value `0x0090`: ACChar
 | HR 110 b2 | FunctionEn1.ubMicroGridEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 110 b3 | FunctionEn1.ubBatShared | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 110 b4 | FunctionEn1.ubChgLastEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
-| HR 110 b5-6 | FunctionEn1.CTSampleRatio | enum | — | — | yes | very high | LCD 0-2; Modbus 0-2 (0) |
+| HR 110 b5-6 | FunctionEn1.CTSampleRatio | enum | — | — | yes | very high | LCD 0-2; Modbus 0-2; Monitor Center 0-2 (0) |
 | HR 110 b7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 110 b10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (1) |
 | HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | low | Modbus 0-3 (0) |

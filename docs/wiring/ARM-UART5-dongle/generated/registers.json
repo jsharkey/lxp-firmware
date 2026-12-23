@@ -8332,7 +8332,8 @@
      "traced": true,
      "range": {
       "write": "0-2",
-      "screen": "0-2"
+      "screen": "0-2",
+      "site": "0-2"
      },
      "default": 2,
      "note": "A change reloads the battery defaults. 3 is refused.",
@@ -8360,7 +8361,8 @@
      "when": "HR 0 bits 8-9 = 2",
      "range": {
       "write": "0-31",
-      "screen": "0-23"
+      "screen": "0-23",
+      "site": "0-11, 14-22, 30-31"
      },
      "default": 6,
      "note": "These are the screen's names. The manual says 1 for EG4 batteries.",
@@ -8408,7 +8410,8 @@
      "traced": true,
      "when": "HR 0 bits 8-9 = 1",
      "range": {
-      "write": "0-31"
+      "write": "0-31",
+      "site": "0-31"
      },
      "default": 6,
      "high": true,
@@ -10280,7 +10283,8 @@
      "override": "low",
      "traced": true,
      "range": {
-      "write": "1-101"
+      "write": "1-101",
+      "site": "1-101"
      },
      "default": 101,
      "note": "Never published: the owner's decision. It acts only inside an AC First window (HR 152-157) and needs hybrid mode (HR 110 bit 10). 101 never stops.",
@@ -10362,7 +10366,8 @@
      "range": {
       "screen": "480-590",
       "manual": "500-590",
-      "write": "480-590"
+      "write": "480-590",
+      "site": "500-580"
      },
      "default": 574,
      "note": "It also caps the charge voltage that a lithium battery asks for (IR 83). Choosing lead-acid sets it to 56.4 V.",
@@ -10385,7 +10390,8 @@
      "traced": true,
      "range": {
       "write": "400-560",
-      "manual": "400-560"
+      "manual": "400-560",
+      "site": "400-560"
      },
      "default": 420,
      "high": true,
@@ -10408,7 +10414,8 @@
      "range": {
       "write": "0-250",
       "manual": "0-250",
-      "parallel": "0-3520"
+      "parallel": "0-3520",
+      "site": "0-250"
      },
      "default": 250,
      "note": "With a shared battery, the master's value is for the whole system.",
@@ -10432,7 +10439,8 @@
      "range": {
       "manual": "1-250",
       "write": "0-250",
-      "parallel": "0-3520"
+      "parallel": "0-3520",
+      "site": "0-250"
      },
      "default": 250,
      "note": "With a shared battery, the master's value is for the whole system.",
@@ -10456,7 +10464,8 @@
      "traced": true,
      "range": {
       "screen": "0-100",
-      "write": "0-255"
+      "write": "0-255",
+      "site": "0-100"
      },
      "note": "Clearing HR 21 bit 15 on the screen zeroes it.",
      "high": false,
@@ -10479,7 +10488,8 @@
      "range": {
       "screen": "10-100",
       "write": "10-100",
-      "pdf": "10-90"
+      "pdf": "10-90",
+      "site": "10-90"
      },
      "default": 15,
      "note": "HR 120 bits 4-5 choose between this and the voltage.",
@@ -10809,7 +10819,8 @@
      "range": {
       "screen": "0, 1, 3",
       "manual": "0, 1, 3",
-      "write": "0, 1, 3"
+      "write": "0, 1, 3",
+      "site": "0-1, 3"
      },
      "default": 0,
      "note": "A write also sets HR 110 bit 3, HR 113, HR 176 and HR 177.",
@@ -10836,7 +10847,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "1-3"
+      "write": "1-3",
+      "site": "1-3"
      },
      "default": 1,
      "note": "A write needs HR 112 = 3. With HR 112 = 1 only 1 is accepted.",
@@ -10864,7 +10876,8 @@
      "traced": true,
      "range": {
       "screen": "-200..200",
-      "write": "-199..199"
+      "write": "-199..199",
+      "site": "-199..199"
      },
      "default": 0,
      "screen_wider": true,
@@ -10897,7 +10910,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "screen": "0-5"
+      "screen": "0-5",
+      "site": "0-5"
      },
      "default": 0,
      "note": "6 and 7 become 1 at boot.",
@@ -10975,7 +10989,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "screen": "0-1"
+      "screen": "0-1",
+      "site": "0-1"
      },
      "default": 1,
      "high": true,
@@ -11002,7 +11017,8 @@
      "range": {
       "screen": "0-100",
       "manual": "0-90",
-      "write": "0-100"
+      "write": "0-100",
+      "site": "0-90"
      },
      "default": 15,
      "high": true,
@@ -11136,7 +11152,8 @@
      "traced": true,
      "range": {
       "manual": "500-580",
-      "write": "480-580"
+      "write": "480-580",
+      "site": "500-580"
      },
      "default": 540,
      "note": "Refused unless the battery type is lead-acid.",
@@ -11185,7 +11202,8 @@
      "traced": true,
      "range": {
       "write": "1-65535",
-      "pdf": "0-10000"
+      "pdf": "0-10000",
+      "site": "1-65535"
      },
      "default": 150,
      "note": "It follows the capacity index in HR 0 bits 10-14. Set it directly only when that index is 31, custom. Choosing lead-acid sets 350.",
@@ -11229,7 +11247,8 @@
      "traced": true,
      "range": {
       "write": "480-590",
-      "manual": "500-590"
+      "manual": "500-590",
+      "site": "500-590"
      },
      "default": 588,
      "note": "0 is refused, though the manual asks for it with lithium.",
@@ -11251,7 +11270,8 @@
      "rating": "high",
      "range": {
       "write": "0-365",
-      "manual": "0-365"
+      "manual": "0-365",
+      "site": "0-365"
      },
      "default": 30,
      "high": true,
@@ -11272,7 +11292,8 @@
      "rating": "high",
      "range": {
       "write": "0-24",
-      "manual": "0-24"
+      "manual": "0-24",
+      "site": "0-24"
      },
      "default": 0,
      "high": true,
@@ -11572,7 +11593,8 @@
      "range": {
       "screen": "384-570",
       "manual": "384-570",
-      "write": "384-570"
+      "write": "384-570",
+      "site": "384-570"
      },
      "default": 464,
      "high": true,
@@ -11595,7 +11617,8 @@
      "range": {
       "screen": "480-590",
       "manual": "480-590",
-      "write": "480-590"
+      "write": "480-590",
+      "site": "480-590"
      },
      "default": 480,
      "high": true,
@@ -11618,7 +11641,8 @@
      "range": {
       "screen": "1-90",
       "manual": "1-90",
-      "write": "1-90"
+      "write": "1-90",
+      "site": "1-90"
      },
      "default": 20,
      "high": true,
@@ -11641,7 +11665,8 @@
      "range": {
       "screen": "20-100",
       "manual": "20-100",
-      "write": "20-100"
+      "write": "20-100",
+      "site": "20-101"
      },
      "default": 100,
      "high": true,
@@ -11664,7 +11689,8 @@
      "range": {
       "screen": "400-560",
       "manual": "400-560",
-      "write": "400-560"
+      "write": "400-560",
+      "site": "400-560"
      },
      "default": 440,
      "note": "What raises the warning isn't traced.",
@@ -11688,7 +11714,8 @@
      "range": {
       "screen": "0-100",
       "manual": "0-90",
-      "write": "0-100"
+      "write": "0-100",
+      "site": "0-90"
      },
      "default": 20,
      "note": "What raises the warning isn't traced.",
@@ -11712,7 +11739,8 @@
      "range": {
       "screen": "0-250",
       "manual": "0-250",
-      "write": "0-250"
+      "write": "0-250",
+      "site": "0-250"
      },
      "default": 30,
      "note": "The 250 A is worked out as it runs. The manual gives 0-250 A twice and 0-100 A once.",
@@ -11735,7 +11763,8 @@
      "traced": true,
      "range": {
       "screen": "400-580",
-      "write": "400-580"
+      "write": "400-580",
+      "site": "400-560"
      },
      "default": 420,
      "note": "The manual gives no range.",
@@ -11809,7 +11838,8 @@
       "write": "0-15000",
       "parallel": "0-65534",
       "screen": "0-15000",
-      "manual": "0-15000"
+      "manual": "0-15000",
+      "site": "0-15000"
      },
      "default": 15000,
      "note": "Before ceaa-07xx a single unit accepts up to 18000 W, its default then. The screen goes in steps of 500 W, a write in 1 W. Setting HR 112 to a parallel type also sets this to 65534.",
@@ -11854,7 +11884,8 @@
      "range": {
       "write": "10-100",
       "screen": "10-100",
-      "manual": "10-100"
+      "manual": "10-100",
+      "site": "10-100"
      },
      "default": 70,
      "note": "A restart resets a speed under 11 % to 70 %.",
@@ -11899,7 +11930,8 @@
      "range": {
       "write": "10-100",
       "screen": "10-100",
-      "manual": "10-100"
+      "manual": "10-100",
+      "site": "10-100"
      },
      "default": 70,
      "note": "A restart resets a speed under 11 % to 70 %.",
@@ -12277,7 +12309,8 @@
      "range": {
       "write": "384-570",
       "screen": "384-570",
-      "manual": "384-570"
+      "manual": "384-570",
+      "site": "384-570"
      },
      "default": 464,
      "high": true,
@@ -12300,7 +12333,8 @@
      "range": {
       "write": "480-590",
       "screen": "480-590",
-      "manual": "480-590"
+      "manual": "480-590",
+      "site": "480-590"
      },
      "default": 480,
      "note": "The stop also waits for the DSP to confirm, so charging can run past it.",
@@ -12323,7 +12357,8 @@
      "traced": true,
      "range": {
       "write": "1-90",
-      "manual": "0-90"
+      "manual": "0-90",
+      "site": "1-90"
      },
      "default": 20,
      "high": true,
@@ -12346,7 +12381,8 @@
      "range": {
       "write": "20-100",
       "screen": "20-100",
-      "manual": "20-100"
+      "manual": "20-100",
+      "site": "20-100"
      },
      "default": 100,
      "note": "The stop also waits for the DSP to confirm, so charging can run past it.",
@@ -12369,7 +12405,8 @@
      "traced": true,
      "range": {
       "manual": "0-250",
-      "write": "1-250"
+      "write": "1-250",
+      "site": "0-250"
      },
      "default": 30,
      "note": "The 250 A is worked out as it runs.",
@@ -12393,7 +12430,8 @@
      "traced": true,
      "range": {
       "write": "400-595",
-      "screen": "400-595"
+      "screen": "400-595",
+      "site": "400-595"
      },
      "default": 595,
      "note": "Acts only inside an AC First window (HR 152-157) and in hybrid mode. There, PV above this voltage supplies the loads instead of the battery.",
@@ -12437,7 +12475,8 @@
      "rating": "high",
      "traced": true,
      "range": {
-      "write": "420-590"
+      "write": "420-590",
+      "site": "400-590"
      },
      "default": 540,
      "high": true,
@@ -12458,7 +12497,8 @@
      "rating": "high",
      "traced": true,
      "range": {
-      "write": "400-570"
+      "write": "400-570",
+      "site": "400-590"
      },
      "default": 480,
      "note": "At exactly this voltage it stays on.",
@@ -12480,7 +12520,8 @@
      "rating": "high",
      "traced": true,
      "range": {
-      "write": "5-100"
+      "write": "5-100",
+      "site": "0-100"
      },
      "default": 90,
      "high": true,
@@ -12501,7 +12542,8 @@
      "rating": "high",
      "traced": true,
      "range": {
-      "write": "0-95"
+      "write": "0-95",
+      "site": "0-100"
      },
      "default": 60,
      "note": "At exactly this SOC it stays on.",
@@ -12524,7 +12566,8 @@
      "traced": true,
      "range": {
       "write": "0-255",
-      "screen": "0-255"
+      "screen": "0-255",
+      "site": "0-255"
      },
      "default": 5,
      "note": "Stays on while the PV power, in whole steps of 100 W, is above it: 600 W is on and 599 W off at the default. Not checked in Battery or PV off-grid.",
@@ -12547,7 +12590,8 @@
      "traced": true,
      "range": {
       "manual": "0-99",
-      "write": "0-101"
+      "write": "0-101",
+      "site": "0-80"
      },
      "default": 50,
      "note": "Works only in Battery off-grid, unless HR 21 bit 15 (export) is on. The 99 % is the manual's advice; its portal picture shows a range that ends at 80 %.",
@@ -12570,7 +12614,8 @@
      "traced": true,
      "range": {
       "manual": "0-100",
-      "write": "0-101"
+      "write": "0-101",
+      "site": "0-100"
      },
      "default": 90,
      "high": true,
@@ -12592,7 +12637,8 @@
      "traced": true,
      "range": {
       "manual": "400-595",
-      "write": "400-590"
+      "write": "400-590",
+      "site": "400-520"
      },
      "default": 500,
      "high": true,
@@ -12614,7 +12660,8 @@
      "traced": true,
      "range": {
       "manual": "420-800",
-      "write": "400-590"
+      "write": "400-590",
+      "site": "400-560"
      },
      "default": 540,
      "high": true,
@@ -12746,7 +12793,8 @@
      "traced": true,
      "range": {
       "write": "10-101",
-      "screen": "10-101"
+      "screen": "10-101",
+      "site": "10-101"
      },
      "default": 101,
      "note": "Whether the limit is held isn't traced.",
@@ -12769,7 +12817,8 @@
      "traced": true,
      "range": {
       "write": "400-595",
-      "screen": "400-595"
+      "screen": "400-595",
+      "site": "400-595"
      },
      "default": 595,
      "note": "Whether the limit is held isn't traced.",
@@ -12818,7 +12867,8 @@
      "traced": true,
      "range": {
       "write": "0-255",
-      "screen": "0-999"
+      "screen": "0-999",
+      "site": "1-255"
      },
      "default": 0,
      "screen_wider": true,
@@ -15568,7 +15618,8 @@
      "traced": true,
      "range": {
       "write": "0-2",
-      "screen": "0-2"
+      "screen": "0-2",
+      "site": "0-2"
      },
      "default": 0,
      "note": "A change loads no defaults. 3 is refused.",
@@ -15594,7 +15645,8 @@
      "rating": "high",
      "when": "HR 0 bits 8-9 = 2",
      "range": {
-      "write": "0-31"
+      "write": "0-31",
+      "site": "0-3, 5-6, 8, 11, 14, 18-22, 28, 30-31"
      },
      "default": 0,
      "note": "The manual says 1 for EG4 batteries.",
@@ -15700,7 +15752,8 @@
      "rating": "high",
      "traced": true,
      "range": {
-      "write": "0-1"
+      "write": "0-1",
+      "site": "0-1"
      },
      "default": 0,
      "high": true,
@@ -15723,7 +15776,8 @@
      "unit": "enum",
      "rating": "high",
      "range": {
-      "write": "0-3"
+      "write": "0-3",
+      "site": "0-3"
      },
      "default": 0,
      "note": "2 is reserved. Only the Monitor Center names 3.",
@@ -16187,7 +16241,8 @@
      "rating": "high",
      "traced": true,
      "range": {
-      "write": "0-7"
+      "write": "0-7",
+      "site": "0-7"
      },
      "high": true,
      "tranche": 6,
@@ -16534,7 +16589,8 @@
      "traced": true,
      "range": {
       "write": "1400-4500",
-      "pdf": "900-5000"
+      "pdf": "900-5000",
+      "site": "900-3700"
      },
      "high": true,
      "tranche": 6,
@@ -17464,7 +17520,8 @@
      "traced": true,
      "range": {
       "manual": "0-255",
-      "write": "0-120"
+      "write": "0-120",
+      "site": "0-255"
      },
      "note": "A write goes up to the rated power: 120 on the 12 kW model.",
      "high": true,
@@ -17486,7 +17543,8 @@
      "traced": true,
      "range": {
       "write": "1-100",
-      "manual": "0-100"
+      "manual": "0-100",
+      "site": "0-100"
      },
      "high": true,
      "tranche": "4 ac-chg-soc",
@@ -17771,7 +17829,8 @@
      "traced": true,
      "range": {
       "manual": "0-255",
-      "write": "0-120"
+      "write": "0-120",
+      "site": "0-255"
      },
      "note": "A write goes up to the rated power: 120 on the 12 kW model.",
      "high": true,
@@ -17793,7 +17852,8 @@
      "traced": true,
      "range": {
       "write": "0-100",
-      "manual": "0-100"
+      "manual": "0-100",
+      "site": "0-100"
      },
      "high": true,
      "tranche": 6,
@@ -18078,7 +18138,8 @@
      "traced": true,
      "range": {
       "manual": "0-255",
-      "write": "0-120"
+      "write": "0-120",
+      "site": "0-255"
      },
      "note": "A write goes up to the rated power: 120 on the 12 kW model.",
      "high": true,
@@ -18100,7 +18161,8 @@
      "traced": true,
      "range": {
       "write": "0-100",
-      "manual": "0-100"
+      "manual": "0-100",
+      "site": "0-100"
      },
      "high": true,
      "tranche": 6,
@@ -18567,7 +18629,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "500-590"
+      "write": "500-590",
+      "site": "500-590"
      },
      "high": true,
      "tranche": "4 float",
@@ -18588,7 +18651,8 @@
      "traced": true,
      "range": {
       "manual": "400-520",
-      "write": "400-560"
+      "write": "400-560",
+      "site": "400-560"
      },
      "default": 400,
      "high": true,
@@ -18610,7 +18674,8 @@
      "traced": true,
      "range": {
       "write": "0-250",
-      "manual": "0-250"
+      "manual": "0-250",
+      "site": "0-4000"
      },
      "high": true,
      "tranche": 6,
@@ -18631,7 +18696,8 @@
      "traced": true,
      "range": {
       "write": "0-250",
-      "manual": "0-250"
+      "manual": "0-250",
+      "site": "0-4000"
      },
      "high": true,
      "tranche": 6,
@@ -18652,7 +18718,8 @@
      "traced": true,
      "range": {
       "manual": "0-255",
-      "write": "0-255"
+      "write": "0-255",
+      "site": "0-255"
      },
      "default": 120,
      "needs": "HR 21 bit 15",
@@ -18697,7 +18764,8 @@
      "traced": true,
      "range": {
       "write": "0-90",
-      "manual": "0-90"
+      "manual": "0-90",
+      "site": "0-90"
      },
      "default": 10,
      "note": "HR 179 bit 10 chooses between this and the voltage.",
@@ -18904,7 +18972,8 @@
      "traced": true,
      "range": {
       "write": "0-2",
-      "screen": "0-2"
+      "screen": "0-2",
+      "site": "0-2"
      },
      "default": 0,
      "note": "The CT that comes with it is 3000:1.",
@@ -19035,7 +19104,8 @@
      "traced": true,
      "range": {
       "write": "1-4",
-      "screen": "0-3"
+      "screen": "0-3",
+      "site": "1-4"
      },
      "screen_wider": true,
      "note": "A single unit uses 1, the manual's default. A write of 0 is refused, but 4 stores 0.",
@@ -19063,7 +19133,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "ignored"
+      "write": "ignored",
+      "site": "1-3"
      },
      "note": "The inverter finds its phase by itself.",
      "high": true,
@@ -19142,7 +19213,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "400-569"
+      "write": "400-569",
+      "site": "0-1000"
      },
      "high": true,
      "tranche": 5,
@@ -19161,7 +19233,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "-32768..32767"
+      "write": "-32768..32767",
+      "site": "-1000..1000"
      },
      "default": -400,
      "note": "A write takes any word. The Monitor Center allows -1000 to 1000.",
@@ -19337,7 +19410,8 @@
      "traced": true,
      "range": {
       "manual": "0-90",
-      "write": "0-90"
+      "write": "0-90",
+      "site": "0-90"
      },
      "high": true,
      "tranche": "4 soc-cutoff",
@@ -19631,7 +19705,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "500-590"
+      "write": "500-590",
+      "site": "500-560"
      },
      "high": true,
      "tranche": "4 float",
@@ -19652,7 +19727,8 @@
      "traced": true,
      "range": {
       "write": "400-570",
-      "manual": "400-570"
+      "manual": "400-570",
+      "site": "400-570"
      },
      "default": 400,
      "note": "Used only when HR 120 bit 1 is set and HR 179 bit 9 selects voltage.",
@@ -19675,7 +19751,8 @@
      "traced": true,
      "range": {
       "write": "420-590",
-      "manual": "420-590"
+      "manual": "420-590",
+      "site": "420-590"
      },
      "default": 560,
      "high": true,
@@ -19697,7 +19774,8 @@
      "traced": true,
      "range": {
       "write": "0-90",
-      "manual": "0-90"
+      "manual": "0-90",
+      "site": "0-100"
      },
      "default": 5,
      "note": "Used only when HR 120 bit 1 is set and HR 179 bit 9 selects SOC. The stop SOC is HR 67.",
@@ -19720,7 +19798,8 @@
      "traced": true,
      "range": {
       "write": "400-560",
-      "manual": "400-560"
+      "manual": "400-560",
+      "site": "400-560"
      },
      "default": 400,
      "high": true,
@@ -19756,7 +19835,8 @@
      "decimals": 1,
      "rating": "high",
      "range": {
-      "write": "0-65535"
+      "write": "0-65535",
+      "site": "0-65535"
      },
      "default": 65535,
      "note": "65535 is no limit.",
@@ -19779,7 +19859,8 @@
      "traced": true,
      "range": {
       "write": "0-65535",
-      "manual": "0-216"
+      "manual": "0-216",
+      "site": "0-65535"
      },
      "default": 120,
      "note": "Warning bit 10 comes on after 60 s at 500 W above it. The manual's range is the most that the generator input takes, 21.6 kW.",
@@ -20411,7 +20492,8 @@
      "traced": true,
      "range": {
       "write": "400-570",
-      "manual": "400-570"
+      "manual": "400-570",
+      "site": "400-570"
      },
      "default": 400,
      "high": true,
@@ -20433,7 +20515,8 @@
      "traced": true,
      "range": {
       "write": "420-590",
-      "manual": "420-590"
+      "manual": "420-590",
+      "site": "420-590"
      },
      "default": 560,
      "high": true,
@@ -20455,7 +20538,8 @@
      "traced": true,
      "range": {
       "write": "0-99",
-      "manual": "0-100"
+      "manual": "0-100",
+      "site": "0-100"
      },
      "default": 10,
      "high": true,
@@ -20477,7 +20561,8 @@
      "traced": true,
      "range": {
       "write": "1-100",
-      "manual": "0-100"
+      "manual": "0-100",
+      "site": "0-100"
      },
      "default": 100,
      "high": true,
@@ -20499,7 +20584,8 @@
      "traced": true,
      "range": {
       "write": "0-4000",
-      "manual": "0-250"
+      "manual": "0-250",
+      "site": "0-4000"
      },
      "default": 60,
      "note": "The manual's 250 A is its highest charge current (v2.7.6 p.2), not a range for this setting.",
@@ -20522,7 +20608,8 @@
      "traced": true,
      "range": {
       "write": "480-590",
-      "manual": "480-590"
+      "manual": "480-590",
+      "site": "480-590"
      },
      "high": true,
      "tranche": 6,
@@ -20543,7 +20630,8 @@
      "traced": true,
      "range": {
       "write": "400-560",
-      "manual": "400-560"
+      "manual": "400-560",
+      "site": "400-560"
      },
      "note": "What it does isn't traced.",
      "high": true,
@@ -20618,7 +20706,8 @@
      "rating": "high",
      "traced": true,
      "range": {
-      "write": "50-5000"
+      "write": "50-5000",
+      "site": "50-5000"
      },
      "note": "A store of its own: HR 147 isn't served.",
      "high": true,
@@ -20638,7 +20727,8 @@
      "traced": true,
      "range": {
       "screen": "0-4",
-      "write": "0-1, 3-4"
+      "write": "0-1, 3-4",
+      "site": "0-4"
      },
      "screen_wider": true,
      "note": "With HR 1 bit 3 set, a write takes 0 and 1; with it clear, 3 and 4. It never takes 2. Writing 0 also sets HR 90 to 240.",
@@ -20668,7 +20758,8 @@
      "traced": true,
      "range": {
       "write": "0-255",
-      "manual": "0-255"
+      "manual": "0-255",
+      "site": "0-255"
      },
      "needs": "HR 179 bit 7",
      "note": "How the limit is held isn't traced.",
@@ -20691,7 +20782,8 @@
      "traced": true,
      "range": {
       "write": "1-100",
-      "manual": "0-100"
+      "manual": "0-100",
+      "site": "0-100"
      },
      "high": true,
      "tranche": 5,
@@ -20712,7 +20804,8 @@
      "traced": true,
      "range": {
       "write": "401-590",
-      "manual": "480-590"
+      "manual": "480-590",
+      "site": "400-590"
      },
      "high": true,
      "tranche": 5,
@@ -20902,7 +20995,8 @@
      "traced": true,
      "range": {
       "write": "420-590",
-      "manual": "400-590"
+      "manual": "400-590",
+      "site": "400-590"
      },
      "default": 540,
      "high": true,
@@ -20924,7 +21018,8 @@
      "traced": true,
      "range": {
       "write": "400-570",
-      "manual": "400-590"
+      "manual": "400-590",
+      "site": "400-590"
      },
      "high": true,
      "tranche": "4 smart-load-volt",
@@ -20945,7 +21040,8 @@
      "traced": true,
      "range": {
       "write": "5-100",
-      "manual": "0-100"
+      "manual": "0-100",
+      "site": "0-100"
      },
      "high": true,
      "tranche": "4 smart-load-soc",
@@ -20966,7 +21062,8 @@
      "traced": true,
      "range": {
       "write": "0-95",
-      "manual": "0-100"
+      "manual": "0-100",
+      "site": "0-100"
      },
      "high": true,
      "tranche": "4 smart-load-soc",
@@ -20987,7 +21084,8 @@
      "traced": true,
      "range": {
       "write": "0-255",
-      "manual": "0-255"
+      "manual": "0-255",
+      "site": "0-255"
      },
      "high": true,
      "tranche": 6,
@@ -21008,7 +21106,8 @@
      "traced": true,
      "range": {
       "write": "1-100",
-      "manual": "0-100"
+      "manual": "0-100",
+      "site": "0-100"
      },
      "high": true,
      "tranche": 5,
@@ -21029,7 +21128,8 @@
      "traced": true,
      "range": {
       "write": "401-590",
-      "manual": "480-590"
+      "manual": "480-590",
+      "site": "400-590"
      },
      "high": true,
      "tranche": 5,
@@ -21050,7 +21150,8 @@
      "traced": true,
      "range": {
       "write": "0-100",
-      "manual": "0-99"
+      "manual": "0-99",
+      "site": "0-100"
      },
      "default": 100,
      "note": "The factory default is above the manual's range. The 99 % is the newest manual's advice for frequency shifting; an older portal picture ends at 80 %.",
@@ -21073,7 +21174,8 @@
      "traced": true,
      "range": {
       "write": "1-255",
-      "manual": "0-100"
+      "manual": "0-100",
+      "site": "0-255"
      },
      "default": 255,
      "note": "The factory default is 255. Whether that means off isn't settled.",
@@ -21096,7 +21198,8 @@
      "traced": true,
      "range": {
       "write": "400-595",
-      "manual": "400-520"
+      "manual": "400-520",
+      "site": "400-595"
      },
      "default": 595,
      "note": "The factory default is 59.5 V.",
@@ -21119,7 +21222,8 @@
      "traced": true,
      "range": {
       "write": "420-800",
-      "manual": "400-560"
+      "manual": "400-560",
+      "site": "420-800"
      },
      "default": 800,
      "note": "The factory default is 80.0 V. Why it goes so high isn't traced.",
@@ -21252,7 +21356,8 @@
      "decimals": 0,
      "rating": "low",
      "range": {
-      "write": "10-255"
+      "write": "10-255",
+      "site": "10-101"
      },
      "default": 101,
      "note": "No screen shows it.",
@@ -21273,7 +21378,8 @@
      "decimals": 1,
      "rating": "low",
      "range": {
-      "write": "400-595"
+      "write": "400-595",
+      "site": "400-595"
      },
      "default": 595,
      "note": "No screen shows it.",
@@ -21296,7 +21402,8 @@
      "traced": true,
      "range": {
       "write": "0-255",
-      "manual": "0-255"
+      "manual": "0-255",
+      "site": "0-255"
      },
      "needs": "HR 179 bit 7",
      "note": "How the limit is held isn't traced.",
@@ -21333,7 +21440,8 @@
      "rating": "high",
      "range": {
       "write": "1-255",
-      "manual": "1-255"
+      "manual": "1-255",
+      "site": "1-255"
      },
      "default": 4,
      "note": "Values under 4 act as 4 (0.4 min). Needs release FAAB-1818 or later. No screen shows it.",

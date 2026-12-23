@@ -124,13 +124,13 @@ in [`diagnostics`](diagnostics.md).
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 177 | GenRatePower | W | 1 | 0 | yes | very high | HMI 0-15000; manual 0-15000; Modbus 0-15000, 0-65534 parallel (15000) |
-| HR 194 | GenChgStartVolt | V | 0.1 | 1 | yes | very high | HMI 384-570; manual 384-570; Modbus 384-570; follows HR 195 (464) |
-| HR 195 | GenChgEndVolt | V | 0.1 | 1 | yes | very high | HMI 480-590; manual 480-590; Modbus 480-590; follows HR 194 (480) |
-| HR 196 | GenChgStartSOC | % | 1 | 0 | yes | very high | manual 0-90; Modbus 1-90; follows HR 197 (20) |
-| HR 197 | GenChgEndSOC | % | 1 | 0 | yes | very high | HMI 20-100; manual 20-100; Modbus 20-100; follows HR 196 (100) |
-| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 1-250 (30) |
-| HR 237 | GenCoolTime | min | 0.1 | 1 | yes | high | HMI 0-999; Modbus 0-255 (0) |
+| HR 177 | GenRatePower | W | 1 | 0 | yes | very high | HMI 0-15000; manual 0-15000; Modbus 0-15000, 0-65534 parallel; Monitor Center 0-15000 (15000) |
+| HR 194 | GenChgStartVolt | V | 0.1 | 1 | yes | very high | HMI 384-570; manual 384-570; Modbus 384-570; follows HR 195; Monitor Center 384-570 (464) |
+| HR 195 | GenChgEndVolt | V | 0.1 | 1 | yes | very high | HMI 480-590; manual 480-590; Modbus 480-590; follows HR 194; Monitor Center 480-590 (480) |
+| HR 196 | GenChgStartSOC | % | 1 | 0 | yes | very high | manual 0-90; Modbus 1-90; follows HR 197; Monitor Center 1-90 (20) |
+| HR 197 | GenChgEndSOC | % | 1 | 0 | yes | very high | HMI 20-100; manual 20-100; Modbus 20-100; follows HR 196; Monitor Center 20-100 (100) |
+| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 1-250; Monitor Center 0-250 (30) |
+| HR 237 | GenCoolTime | min | 0.1 | 1 | yes | high | HMI 0-999; Modbus 0-255; Monitor Center 1-255 (0) |
 
 <!-- End of the generated part. -->
 
@@ -312,13 +312,13 @@ Both links of the chain match the 6000XP, whose LCD shows the two words as `Gen1
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 177 | GenRatePower | kW | 0.1 | 1 | yes | very high | manual 0-216; Modbus 0-65535 (120) |
-| HR 194 | GenChgStartVolt | V | 0.1 | 1 | yes | very high | manual 400-570; Modbus 400-570; follows HR 195 (400) |
-| HR 195 | GenChgEndVolt | V | 0.1 | 1 | yes | very high | manual 420-590; Modbus 420-590; follows HR 194 (560) |
-| HR 196 | GenChgStartSOC | % | 1 | 0 | yes | very high | manual 0-100; Modbus 0-99; follows HR 197 (10) |
-| HR 197 | GenChgEndSOC | % | 1 | 0 | yes | very high | manual 0-100; Modbus 1-100; follows HR 196 (100) |
-| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 0-4000 (60) |
-| HR 237 | GenCoolTime | min | 0.1 | 1 | no | high | manual 1-255; Modbus 1-255 (4) |
+| HR 177 | GenRatePower | kW | 0.1 | 1 | yes | very high | manual 0-216; Modbus 0-65535; Monitor Center 0-65535 (120) |
+| HR 194 | GenChgStartVolt | V | 0.1 | 1 | yes | very high | manual 400-570; Modbus 400-570; follows HR 195; Monitor Center 400-570 (400) |
+| HR 195 | GenChgEndVolt | V | 0.1 | 1 | yes | very high | manual 420-590; Modbus 420-590; follows HR 194; Monitor Center 420-590 (560) |
+| HR 196 | GenChgStartSOC | % | 1 | 0 | yes | very high | manual 0-100; Modbus 0-99; follows HR 197; Monitor Center 0-100 (10) |
+| HR 197 | GenChgEndSOC | % | 1 | 0 | yes | very high | manual 0-100; Modbus 1-100; follows HR 196; Monitor Center 0-100 (100) |
+| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 0-4000; Monitor Center 0-4000 (60) |
+| HR 237 | GenCoolTime | min | 0.1 | 1 | no | high | manual 1-255; Modbus 1-255; Monitor Center 1-255 (4) |
 
 <!-- End of the generated part. -->
 

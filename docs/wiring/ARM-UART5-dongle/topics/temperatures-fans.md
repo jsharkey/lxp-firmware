@@ -105,9 +105,9 @@ fields below. Check the device type before you write any of them.
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 178 b0 | Fan1Slope | — | 1 | 0 | yes | high | Modbus 0-1 |
-| HR 178 b1-7 | Fan1MaxSpeed | % | 1 | 0 | yes | high | HMI 10-100; manual 10-100; Modbus 10-100 (70) |
+| HR 178 b1-7 | Fan1MaxSpeed | % | 1 | 0 | yes | high | HMI 10-100; manual 10-100; Modbus 10-100; Monitor Center 10-100 (70) |
 | HR 178 b8 | Fan2Slope | — | 1 | 0 | yes | high | Modbus 0-1 |
-| HR 178 b9-15 | Fan2MaxSpeed | % | 1 | 0 | yes | high | HMI 10-100; manual 10-100; Modbus 10-100 (70) |
+| HR 178 b9-15 | Fan2MaxSpeed | % | 1 | 0 | yes | high | HMI 10-100; manual 10-100; Modbus 10-100; Monitor Center 10-100 (70) |
 | HR 246 b0 | Fan3Slope | bool | — | — | no | n/a (unused) | Modbus 0-1 (1) |
 | HR 246 b1-7 | Fan3MaxSpeed | % | 1 | 0 | no | n/a (unused) | Modbus 10-100 (70) |
 | HR 246 b8 | Fan4Slope | bool | — | — | yes | high | HMI 0-1; Modbus 0-1 (1) |
