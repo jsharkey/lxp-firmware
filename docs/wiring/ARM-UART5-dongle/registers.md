@@ -172,25 +172,25 @@ getter returns a constant for that register.
 | 6 | InternalFault | — | internal DTC | [→](IR006-InternalFault.md) |
 | 7-9 | Ppv1/2/3 | 1 W | PV power (HMI shows 0.1 W from the same RAM; IR truncates); IR 9 reads 0 on 12000XP. **18kPV:** all live, traced to the DWIN LCD (VP 5002/5003/5021); LCD kW-scale conflict open | [→](IR007_009-Ppv1_Ppv3.md) |
 | 10-11 | Pcharge / Pdischarge | 1 W | battery charge / discharge power | [→](IR010_011-Pcharge_Pdischarge.md) |
-| 12-14 | VacR / VacS / VacT | 0.1 V / — | **12000XP:** IR 12 grid V; IR 13 = generator V (same RAM as IR 121); IR 14 = status flags (bit 10 gen-charge active). Grid L1N/L2N legs are IR 193/194 | [→](IR012_014-VacR_VacS_VacT.md) |
+| 12-14 | VacR / VacS / VacT | 0.1 V / — | **12000XP:** IR 12 grid V; IR 13 = generator V (same RAM as IR 121); IR 14 = status flags (bit 10 gen-charge active). **18kPV:** IR 13 = no-discharge/charge reason, IR 14 = grid on/off count. Grid L1N/L2N legs are IR 193/194 | [→](IR012_014-VacR_VacS_VacT.md) |
 | 15 | Fac | 0.01 Hz | grid frequency (HMI Data shows 0.1 Hz, truncated) | [→](IR015-Fac.md) |
 | 16-17 | Pinv / Prec | 1 W | inverter output / AC-charge rectified power | [→](IR016_017-Pinv_Prec.md) |
 | 18 | IinvRMS | 0.01 A | inverter current RMS (served ×10: last digit always 0) | [→](IR018-IinvRMS.md) |
 | 19 | PF | 0.001 | power factor (encoded range, see file) | [→](IR019-PF.md) |
-| 20-25 | VepsR, (VepsS, VepsT), Feps, Peps, Seps | 0.1V/0.01Hz/W/VA | off-grid (EPS) output; **IR 21/22 are status words on 12000XP, not voltages** | [→](IR020_025-EPS-output.md) |
+| 20-25 | VepsR, (VepsS, VepsT), Feps, Peps, Seps | 0.1V/0.01Hz/W/VA | off-grid (EPS) output; **IR 21/22 are debug and exit-reason codes, not voltages** | [→](IR020_025-EPS-output.md) |
 | 26-27 | Ptogrid / Ptouser | 1 W | export / import power (HMI `Pexport` / `Pimport`) | [→](IR026_027-Ptogrid_Ptouser.md) |
 | 28-37 | E*_day | 0.1 kWh | daily energy counters | [→](IR028_059-energy-counters.md) |
 | 38-39 | Vbus1 / Vbus2 | 0.1 V | bus voltages | [→](IR038_039-Vbus1_Vbus2.md) |
 | 40-59 | E*_all L/H | 0.1 kWh | cumulative energy (32-bit pairs) | [→](IR028_059-energy-counters.md) |
 | 60-63 | FaultCode / WarningCode L/H | — | 32-bit fault & warn bitfields; 18kPV per-bit names from its LCD status + record pages (differ at fault 2-7/10/11/28-30, warn 10-14/19/24/30) | [→](IR060_063-FaultCode_WarningCode.md) |
-| 64-67 | Tinner, Tradiator1/2, Tbat | 1 °C (s16) | IR 65 = HMI `T1` (I/O board), IR 66 = HMI `T2` (motherboard); **IR 64/67 read 0** | [→](IR064_067-temperatures.md) |
+| 64-67 | Tinner, Tradiator1/2, Tbat | 1 °C (s16) | IR 65 = HMI `T1` (I/O board), IR 66 = HMI `T2` (motherboard); **IR 64/67 read 0 on the 12000XP**; IR 67 is the over-current trip count on the 18kPV | [→](IR064_067-temperatures.md) |
 | 68 | — | bits | UART4 (AFCI board) status — PDF blank, not reserved in practice | [→](IR068_139-reserved-gaps.md) |
 | 69-70 | RunningTime L/H | 1 s | runtime (32-bit) | [→](IR069_070-RunningTime.md) |
 | 71-75 | AutoTest (status/limit/trip) | — | grid-protection self-test | [→](IR071_075-AutoTest.md) |
 | 76 | — | bits | internal status bits | [→](IR068_139-reserved-gaps.md) |
 | 77 | ACInputType | bits | bit 0: 0 grid / 1 generator; bits 1-15 undocumented status | [→](IR077-ACInputType.md) |
 | 78-80 | — | — | 78 reads 0; 79 BMS pack-group count; 80 packed battery-type echo | [→](IR068_139-reserved-gaps.md) |
-| 81-106 | BMS block | various | battery data over CAN1; IR 81/82 are **0.1 A** (PDF 0.01 A); IR 105 is not BMSFWUpdateState on ceaa-07xx | [→](IR081_106-BMS.md) |
+| 81-106 | BMS block | various | battery data over CAN1; IR 81/82 are **0.1 A** (PDF 0.01 A); IR 90-94 (12000XP) and IR 105 (12000XP, 6000XP) are not BMS data | [→](IR081_106-BMS.md) |
 | 107 | BatVoltSample_INV | 0.1 V | inverter-side battery sample (USART2 bank field is 0.01 V, served ÷10) | [→](IR107-BatVoltSample_INV.md) |
 | 108 | T1 (aux temp) | 0.1 °C | 12K BT temperature — reads 0 | [→](IR108_112-aux-temps-dormant.md) |
 | 109-112 | T2-T5 | 0.1 °C | reads 0 | [→](IR108_112-aux-temps-dormant.md) |
@@ -201,9 +201,9 @@ getter returns a constant for that register.
 | 121-126 | GenVolt / GenFreq, (GenPower, Egen day/all) | 0.1 V / 0.01 Hz | generator V/F traced; **IR 123-126 are generator power/energy on the 18kPV and XR 60 only**; uptime, status and flag words on the 12000XP (IR 126 bit 8 = AC-First active there and on the 6000XP) | [→](IR121_126-generator.md) |
 | 127-138 | EPS split-phase V/P/S/E (L1N/L2N) | — | split-phase EPS detail | [→](IR127_138-EPS-split-phase.md) |
 | 139 | — | | reads 0 | [→](IR068_139-reserved-gaps.md) |
-| 140-143 | AFCI_CurrCH1-4 | mA | arc-fault current (from the UART4 AFCI board) | [→](IR140_152-AFCI.md) |
-| 144 | AFCIFlag | bits | latched arc flags; clear via HR 179 bit 2 | [→](IR140_152-AFCI.md) |
-| 145-148 | AFCI_ArcCH1-4 | — | real-time arc | [→](IR140_152-AFCI.md) |
+| 140-143 | AFCI_CurrCH1-4 | mA | arc-fault current (from the UART4 AFCI board); **18kPV:** IR 140/141 grid L1-N/L2-N V, IR 142/143 current limits | [→](IR140_152-AFCI.md) |
+| 144 | AFCIFlag | bits | latched arc flags; clear via HR 179 bit 2; **18kPV:** limit reason codes | [→](IR140_152-AFCI.md) |
+| 145-148 | AFCI_ArcCH1-4 | — | real-time arc; **18kPV:** IR 145 is two status codes | [→](IR140_152-AFCI.md) |
 | 149-152 | AFCI_MaxArcCH1-4 | — | max arc | [→](IR140_152-AFCI.md) |
 | 153-235 | *(beyond the PDF)* | various | served on ceaa-07xx: IR 154-169 from a RAM struct (read 0 live), AC-couple power IR 153, grid legs IR 193/194, LOAD tab IR 170/211/212/232, … | [→](IR153_235-beyond-spec.md) |
 | 400-519 | FaultHist[0..19] | — | **fault history**: 20 entries × (HR 12-14 time copy, fault bit, 0, 0), newest first | [→](IR400_1119-event-history.md) |

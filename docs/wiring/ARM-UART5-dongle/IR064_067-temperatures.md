@@ -4,12 +4,15 @@
 
 ## Fields
 
-| reg | field | name | description | metadata source |
-|---|---|---|---|---|
-| IR 64 | Tinner | Internal ring temperature | A board temperature in whole °C, signed (the inverter holds it at 0.1 °C; the register truncates). 12000XP: not served (constant 0). 18kPV: the LCD's T0, the low-voltage (BDC) board, so not the Modbus PDF's "internal ring". 6000XP: a temperature from the USART1 frame; which sensor isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 65 | Tradiator1 | Radiator temperature 1 (HMI `T1`, I/O board) | Power-stage temperature in whole °C, signed. 12000XP: HMI and manual `T1`, the I/O board; 18kPV: LCD `T1`, the transformer (BDC(TF)) point; 6000XP: the thermistor channel in the same role as the 12000XP's (physical sensor not proven). The manual's warning/fault limits aren't checked on the ARM: the over-temperature bits come in already set from another processor. | HMI trace |
-| IR 66 | Tradiator2 | Radiator temperature 2 (HMI `T2`, motherboard) | Power-stage temperature in whole °C, signed. 12000XP: HMI and manual `T2`, the motherboard; 18kPV: LCD `T2`, the inverter board; 6000XP: the same role as the 12000XP's channel (physical sensor not proven). Limits not checked on the ARM, as for IR 65. | HMI trace |
-| IR 67 | Tbat | Battery temperature (Modbus PDF) — **OCP count only** on 18kPV (one u16; the grid on/off count is IR 14) | Model-dependent. 12000XP: not served (constant 0). 18kPV: not a temperature but the OCP count: one 16-bit counter of the DSP's hardware over-current (cycle-by-cycle) trips, raw, no unit, wraps at 65535. It holds only that count; the grid on/off count printed next to it on the LCD is IR 14. 6000XP: a temperature from the USART1 frame; whether it's the battery's isn't traced. Battery cell temperatures come from the BMS on IR 103/104. | HMI trace |
+| reg | field | models | name | description | metadata source |
+|---|---|---|---|---|---|
+| IR 64 | Tinner | all | Internal ring temperature | A board temperature in whole °C, signed (the inverter holds it at 0.1 °C; the register truncates). 12000XP: not served (constant 0). 18kPV: the LCD's T0, the low-voltage (BDC) board, so not the Modbus PDF's "internal ring". 6000XP: a temperature from the USART1 frame; which sensor isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 65 | Tradiator1 | all | Radiator temperature 1 (HMI `T1`, I/O board) | Power-stage temperature in whole °C, signed. 12000XP: HMI and manual `T1`, the I/O board; 18kPV: LCD `T1`, the transformer (BDC(TF)) point; 6000XP: the thermistor channel in the same role as the 12000XP's (physical sensor not proven). The manual's warning/fault limits aren't checked on the ARM: the over-temperature bits come in already set from another processor. | HMI trace |
+| IR 66 | Tradiator2 | all | Radiator temperature 2 (HMI `T2`, motherboard) | Power-stage temperature in whole °C, signed. 12000XP: HMI and manual `T2`, the motherboard; 18kPV: LCD `T2`, the inverter board; 6000XP: the same role as the 12000XP's channel (physical sensor not proven). Limits not checked on the ARM, as for IR 65. | HMI trace |
+| IR 67 | Tbat | 12000XP, 6000XP, XR 60 (unconfirmed) | Battery temperature | 12000XP: not served (constant 0). 6000XP: a temperature from the USART1 frame; whether it's the battery's isn't traced. XR 60: served, not traced. Battery cell temperatures come from the BMS on IR 103/104. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 67 | OcpCount | 18kPV | Over-current trip count | One 16-bit counter of the DSP's hardware over-current (cycle-by-cycle) trips, raw, no unit, wraps at 65535. The grid on/off count printed next to it on the LCD is IR 14. | HMI trace |
+
+`models` says where a row applies; a register with two meanings has two rows ([rules](provenance.md#registers-whose-meaning-differs)).
 
 ## Behavior
 
@@ -77,7 +80,7 @@ The manual's limits: T1 normal below 87 °C, warning above 87 °C, fault at 95 �
 | IR 64 | Tinner | °C | 1 (signed) | 0 | yes | high | no |
 | IR 65 | Tradiator1 | °C | 1 (signed) | 0 | yes | high | no |
 | IR 66 | Tradiator2 | °C | 1 (signed) | 0 | yes | high | no |
-| IR 67 | Tbat | — | 1 | 0 | yes | high | no |
+| IR 67 | OcpCount | — | 1 | 0 | yes | high | no |
 
 ### Where each register lives (18kPV)
 
@@ -339,6 +342,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12: IR 67 was split into one row per meaning: `Tbat`, and the 18kPV's `OcpCount`. No rating changed.
 - 2026-12: 18kPV IR 64-66 raised from medium to high name, very high unit. The older manual revisions' figure settled the unit,
   and the LCD Menu Map the names.
 - 2026-12: 6000XP IR 65 and 66 raised from medium to very high by ARM-parity rule A, kind 4 (owner decision).

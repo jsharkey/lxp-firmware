@@ -918,13 +918,15 @@ Rules (✅ = enforced by `tools/dongle_fields.py --check`):
 
 ### Registers whose meaning differs
 
-A register that holds a **different quantity** on some model gets **one row per meaning** (on trial in
-[IR 121-126](IR121_126-generator.md), 2026-12; the other files still have one row per register).
+A register that holds a **different quantity** on some model gets **one row per meaning** (owner decision, 2026-12).
+Used in [IR 12-14](IR012_014-VacR_VacS_VacT.md), [IR 20-25](IR020_025-EPS-output.md), [IR 64-67](IR064_067-temperatures.md),
+[IR 81-106](IR081_106-BMS.md), [IR 121-126](IR121_126-generator.md) and [IR 140-152](IR140_152-AFCI.md). A file with no such register
+has no `models` column.
 
 - **`## Fields` gets a `models` column** after `field`: `all`, or the models the row applies to. Each model's table lists only
   its own rows. ✅ Every register must have a row for every model, and only one per model.
-- **Split only on evidence.** A model whose register isn't traced stays on the Modbus PDF's row, as `6000XP (unconfirmed)`.
-  ✅ It must then be rated low.
+- **Split only on evidence.** A model whose meaning isn't known stays on the Modbus PDF's row, as `6000XP (unconfirmed)`, even if the
+  PDF's meaning looks unlikely there. ✅ It must then be rated low. A model that doesn't serve the register stays there too, as `n/a`.
 - **The Modbus PDF's name stays with the meaning it describes.** Other meanings get a name of ours.
 - **Don't split** for a different unit, scale, range or source of the same quantity. The model tables hold those.
 - **Rating a split-off row:** the Modbus PDF names another quantity, so it neither supports the row nor conflicts with it. Rate the row

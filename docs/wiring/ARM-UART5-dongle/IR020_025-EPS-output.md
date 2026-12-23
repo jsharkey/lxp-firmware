@@ -4,22 +4,32 @@
 
 ## Fields
 
-| reg | field | name | description | metadata source |
-|---|---|---|---|---|
-| IR 20 | VepsR | EPS (off-grid) output voltage (L1-L2) | EPS (backup / UPS) output voltage, L1-L2, 0.1 V per count, 1 dp. It is the measured output, not a setting. On-grid it reads a volt or two under the grid voltage; off-grid it is the inverter's own output. The 6000XP serves it but shows only the per-leg IR 127/128. | HMI trace |
-| IR 21 | VepsS | Modbus PDF: EPS voltage S — 12000XP serves `Run_Trace`<<8 \| `NextStatus` (debug bytes) | Not an EPS voltage on these models. 12000XP (and 6000XP, same parsing): high byte `Run_Trace`, low byte `NextStatus`, two debug codes. 18kPV: `ExitReason1`, a raw debug code. No source lists the values. | HMI trace |
-| IR 22 | VepsT | Modbus PDF: EPS voltage T — 12000XP serves an `ExitReason2`-derived word | Not an EPS voltage on these models. 12000XP: `ExitReason2`'s upper 12 bits with a second status field spliced into the low nibble (that nibble isn't explained). 18kPV: `ExitReason2` whole. 6000XP: the low nibble is an access level its LCD menu checks; the rest isn't traced. | HMI trace |
-| IR 23 | Feps | EPS output frequency | EPS output frequency, 0.01 Hz per count. The 12000XP and 6000XP screens show 1 dp, the 18kPV's 2 dp. | HMI trace |
-| IR 24 | Peps | EPS active power | EPS output active power, 1 W per count, 0 dp (internal 0.1 W ÷ 10, truncated). On the 12000XP it is non-zero only off-grid; on-grid, power on the EPS port goes to IR 211 instead. It is one of the two terms of IR 170 (total load). | HMI trace |
-| IR 25 | Seps | EPS apparent power | EPS output apparent power, 1 VA per count. On the 12000XP, like IR 24, it carries the load off-grid and reads 0 on-grid (monitoring log). | HMI trace |
+| reg | field | models | name | description | metadata source |
+|---|---|---|---|---|---|
+| IR 20 | VepsR | all | EPS (off-grid) output voltage (L1-L2) | EPS (backup / UPS) output voltage, L1-L2, 0.1 V per count, 1 dp. It is the measured output, not a setting. On-grid it reads a volt or two under the grid voltage; off-grid it is the inverter's own output. The 6000XP serves it but shows only the per-leg IR 127/128. | HMI trace |
+| IR 21 | VepsS | XR 60 (unconfirmed) | EPS voltage S | The Modbus PDF's name; no model is known to serve it. Served on the XR 60, not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 21 | RunTrace_NextStatus | 12000XP, 6000XP | Run trace and next status | Two debug codes: high byte `Run_Trace`, low byte `NextStatus`. No source lists the values. | HMI trace |
+| IR 21 | ExitReason1 | 18kPV | Exit reason 1 | A raw debug code from the DSP. No source lists the values. | HMI trace |
+| IR 22 | VepsT | 6000XP (unconfirmed), XR 60 (unconfirmed) | EPS voltage T | The Modbus PDF's name; no model is known to serve it. 6000XP: the low nibble is an access level its LCD menu checks, so it isn't a plain voltage; the rest isn't traced. XR 60: not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 22 | ExitReason2 | 12000XP, 18kPV | Exit reason 2 | A raw debug code. 18kPV: the whole word. 12000XP: the upper 12 bits only; a second status field, not explained, is spliced into the low nibble. No source lists the values. | HMI trace |
+| IR 23 | Feps | all | EPS output frequency | EPS output frequency, 0.01 Hz per count. The 12000XP and 6000XP screens show 1 dp, the 18kPV's 2 dp. | HMI trace |
+| IR 24 | Peps | all | EPS active power | EPS output active power, 1 W per count, 0 dp (internal 0.1 W ÷ 10, truncated). On the 12000XP it is non-zero only off-grid; on-grid, power on the EPS port goes to IR 211 instead. It is one of the two terms of IR 170 (total load). | HMI trace |
+| IR 25 | Seps | all | EPS apparent power | EPS output apparent power, 1 VA per count. On the 12000XP, like IR 24, it carries the load off-grid and reads 0 on-grid (monitoring log). | HMI trace |
+
+`models` says where a row applies; a register with two meanings has two rows ([rules](provenance.md#registers-whose-meaning-differs)).
 
 ## Behavior
 
 - **IR 21 and IR 22 aren't EPS voltages on any of these models.** The Modbus PDF calls them the S and T phase voltages, but they
   carry debug and exit-reason codes. The per-leg EPS voltages are IR 127/128
   ([IR 127-138](IR127_138-EPS-split-phase.md)).
-- **IR 21 and IR 22 differ per model:** two debug bytes and a spliced word on the 12000XP, the plain `ExitReason1` and
-  `ExitReason2` words on the 18kPV.
+- **IR 21 and IR 22 differ per model:**
+
+  | | 12000XP | 18kPV | 6000XP | XR 60 |
+  |---|---|---|---|---|
+  | IR 21 | `Run_Trace` (high byte), `NextStatus` (low byte) | `ExitReason1` | as the 12000XP | served, not traced |
+  | IR 22 | `ExitReason2` upper 12 bits + an unexplained low nibble | `ExitReason2` | low nibble = access level, rest not traced | served, not traced |
+
 - **IR 20 isn't zero on-grid.** It is the voltage at the load port, whatever feeds it. Don't use it to tell whether EPS is
   active: use IR 0, or on the 12000XP IR 21's `NextStatus` byte `0x40` ([details](#ir-20-on-grid)).
 - **IR 24 and IR 25 read 0 on-grid on the 12000XP** and carry the load off-grid.
@@ -33,8 +43,8 @@
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 20 | VepsR | V | 0.1 | 1 | yes | very high | yes (area 5, EPS V) |
-| IR 21 | VepsS | — | 1 | 0 | yes | high | no |
-| IR 22 | VepsT | — | 1 | 0 | no | conflict | no |
+| IR 21 | RunTrace_NextStatus | — | 1 | 0 | yes | high | no |
+| IR 22 | ExitReason2 | — | 1 | 0 | no | medium | no |
 | IR 23 | Feps | Hz | 0.01 | 1 (HMI) / 2 (register) | yes | very high | yes (area 5, EPS Hz) |
 | IR 24 | Peps | W | 1 | 0 | yes | very high | yes (area 5, EPS W) |
 | IR 25 | Seps | VA | 1 | 0 | yes | very high | no |
@@ -64,7 +74,7 @@
 |---|---|
 | IR 20 | **very high:** HMI `Veps` in 0.1 V + 12000XP manual p.50 (Fig 14.10), p.44 + Modbus PDF p.8 |
 | IR 21 | **high:** HMI rows `Run_Trace` and `NextStatus`, table-traced + 12000XP manual p.51 (Fig 14.13), which lists both as status and debug fields. Raw integer codes, no unit. The Modbus PDF's EPS-voltage meaning doesn't apply, which the trace settles |
-| IR 22 | **conflict:** the upper 12 bits are the HMI's `ExitReason2` (12000XP manual p.51), but the low nibble's source `0x2000bb6c` has no HMI row or manual entry, so the word isn't fully explained. The Modbus PDF says EPS voltage T. See [IR 22's low nibble](#ir-22s-low-nibble-vs-the-18kpv) |
+| IR 22 | **medium:** the upper 12 bits are the HMI's `ExitReason2` (12000XP manual p.51), but the low nibble's source `0x2000bb6c` has no HMI row or manual entry, so the word as a whole isn't tied to that row. The Modbus PDF's EPS voltage T doesn't apply here. See [IR 22's low nibble](#ir-22s-low-nibble-vs-the-18kpv) |
 | IR 23 | **very high:** HMI `Feps` + 12000XP manual p.50 (Fig 14.10), p.44 + Modbus PDF p.8. The register is 0.01 Hz, the HMI shows 0.1 Hz |
 | IR 24 | **very high:** HMI `Peps` in W + 12000XP manual p.50 (Fig 14.10), p.44 + Modbus PDF p.8 |
 | IR 25 | **very high:** HMI `Seps` in VA + 12000XP manual p.50 (Fig 14.10) + Modbus PDF p.8 |
@@ -76,8 +86,8 @@
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 20 | VepsR | V | 0.1 | 1 | yes | very high | yes (UPS V, VP `505B`) |
-| IR 21 | VepsS | — | 1 | 0 | yes | high | no |
-| IR 22 | VepsT | — | 1 | 0 | yes | high | no |
+| IR 21 | ExitReason1 | — | 1 | 0 | yes | high | no |
+| IR 22 | ExitReason2 | — | 1 | 0 | yes | high | no |
 | IR 23 | Feps | Hz | 0.01 | 2 | yes | very high | yes (UPS Hz, VP `505E`) |
 | IR 24 | Peps | W | 1 | 0 | yes | very high | yes (UPS W, VP `505F`) |
 | IR 25 | Seps | VA | 1 | 0 | yes | very high | no |
@@ -116,7 +126,7 @@ apparent power, exit reason). The older revisions show both.
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 20 | VepsR | V | 0.1 | 1 | yes (per-leg rule: IR 127 + IR 128 (`UPS1`/`UPS2 V`, LCD area 5, 6000XP manual p.38; UPS = EPS) equal IR 20 within 0.46% on the real-unit captures (`tools/parity6k.py legs`)) | very high | no |
-| IR 21 | VepsS | — | 1 | 0 | no | high | no |
+| IR 21 | RunTrace_NextStatus | — | 1 | 0 | no | high | no |
 | IR 22 | VepsT | — | 1 | 0 | no | low | no |
 | IR 23 | Feps | Hz | 0.01 | 1 (HMI) / 2 (register) | yes | very high | yes (area 5 (UPS), page 2; LCD traced) |
 | IR 24 | Peps | W | 1 | 0 | no | very high | no |
@@ -249,7 +259,7 @@ both images handle the same DSP frames alike ([docs/56](../../56-6000xp-dsp-inge
 ### Trace evidence (12000XP)
 
 - **Modbus end:** IR getter `sub_0801deec`: case 20 `ldrh [0x2000ce5c+0x22]` (`0x2000ce7e`) raw; case 21 `(byte[+0xd8] << 8) | byte[+0xdb]` (`0x2000cf34`/`0x2000cf37`); case 22 `(u16[0x2000b910+0x25a] & 0xfff0) | (byte[+0x25c] & 0xf)`; case 23 `ldrh [+0x60]` (`0x2000cebc`) raw; case 24 `u32[0x2000d0e4+0x60] / 10`; case 25 `ldrh [0x2000d0e4+0x88]` raw (probe `reg_ram_trace.py`: `0x1234→0x1234`, `0x01d2` for ÷10).
-- **HMI end:** UPS filler `sub_0800e3ba` (rows at `0x20001bd8…`) copies `+0x22` raw → `Veps` (fmt 0), `+0x60`×0xcccd>>19 (÷10) → `Feps` (fmt 10), `u32 d0e4+0x60` raw → `Peps` (fmt 3), `u16 d0e4+0x88`×10 → `Seps` (fmt 11). `Run_Trace`/`NextStatus` rows (Other tab) read `0x2000cf34`/`0x2000cf37`; `ExitReason2` reads `0x2000bb6a` (`hmi_data_trace.py`). IR 22's low nibble `0x2000bb6c` (byte) is written only by the USART2 tag parser `sub_08025ab8` (`0x08025f72`) and read only by the IR getter (`tools/ramxref.py 0x2000bb6c 0x2000bb6e`): no HMI row shows it, which is why IR 22 stays a conflict.
+- **HMI end:** UPS filler `sub_0800e3ba` (rows at `0x20001bd8…`) copies `+0x22` raw → `Veps` (fmt 0), `+0x60`×0xcccd>>19 (÷10) → `Feps` (fmt 10), `u32 d0e4+0x60` raw → `Peps` (fmt 3), `u16 d0e4+0x88`×10 → `Seps` (fmt 11). `Run_Trace`/`NextStatus` rows (Other tab) read `0x2000cf34`/`0x2000cf37`; `ExitReason2` reads `0x2000bb6a` (`hmi_data_trace.py`). IR 22's low nibble `0x2000bb6c` (byte) is written only by the USART2 tag parser `sub_08025ab8` (`0x08025f72`) and read only by the IR getter (`tools/ramxref.py 0x2000bb6c 0x2000bb6e`): no HMI row shows it, which is why IR 22 is only medium.
 - **Overview (area 5):** `sub_0800b350` prints `(Peps+5)` digits 5..1 + `W`, `(Veps+5)` digits 5..1 + `V`, `(Feps+5)/10` as `NN.N` + `Hz` — i.e. all three rounded, not truncated (contrast the PV block, which truncates). It also shows an EPS icon when the bank mode byte is `0x40`/`0x80`/`0x88` (off-grid modes).
 - **Overview (area 7, load):** `sub_0800b46c` prints `u32 0x2000d0e4+0x70` (the Data › Grid `Pload` source) truncated to whole W (`23456` → `2345W`) and animates the flow arrows when it is ≥ 501 (50.1 W). **No input register in IR 0-199 serves `0x2000d154`** (IR 170 serves the Data › LOAD `Pload`, `0x2000d168` — a different value), so area 7 has no register counterpart here.
 - **Render check** (`/home/user/trace/ir-ups/run2.py`, `run4.py`, seeds re-applied on filler entry): `ce7e=2401, cebc=6002, ce8c=1203, ce8e=1198, d144=12345, d16c=1500, d148=6001, d14c=6344, d16e=700, d170=800` → Data › UPS p1 shows `Veps: 240.1V  Feps: 60.0Hz / VepsL1N: 120.3V  VepsL2N: 119.8V / Peps: 1234.5W  Seps: 1500.0VA / PepsL1N: 600.1W  SepsL1N: 700.0VA / PepsL2N: 634.4W  SepsL2N: 800.0VA`. Overview with `ce7e=2406, cebc=5996, d144=12345, d154=23456` → area 5 `1235W / 241V / 60.0Hz`, area 7 `2345W`.
@@ -317,9 +327,9 @@ The 18kPV serves IR 22 as one plain u16
 - **IR 24:** the Modbus PDF's "off-grid inverter power" and the 12000XP manual's "active power of load" are the same `Peps`.
 - **IR 21/22:** whether a 3-phase image serves real S/T voltages here is not resolved.
 
-### Conflicts
+### Where the Modbus PDF is wrong
 
-- **IR 22 on the 12000XP:** the Modbus PDF says EPS voltage T; the image serves `ExitReason2`'s upper 12 bits with an unexplained low nibble (`0x2000bb6c`). It stays open until that nibble is explained.
+- **IR 22 on the 12000XP:** the Modbus PDF says EPS voltage T; the image serves `ExitReason2`'s upper 12 bits with an unexplained low nibble (`0x2000bb6c`). The nibble is still open.
 
 ## Test coverage
 
@@ -332,6 +342,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12: IR 21 and 22 were split into one row per meaning. The 12000XP's IR 22 went from conflict to medium as `ExitReason2`: the evidence
+  didn't change, the conflict was with the Modbus PDF's name, and the unexplained low nibble keeps it from high.
 - 2026-12, [ARM-parity rule A](provenance.md#6000xp-lift-rules-owner-decision-2026-12): IR 20, IR 24, IR 25 on the 6000XP went from low to very high, and IR 21 from low to high.
 - IR 21 and IR 22 were labelled "EPS voltage S / L2 (two bytes combined)", here and in docs/33 §2. That was the Modbus PDF name applied to an unexplained byte pair. IR 21 on the 12000XP was rated conflict until the trace resolved it.
 - IR 23 on the 12000XP was called "ARM-derived". The getter reads the bank directly.

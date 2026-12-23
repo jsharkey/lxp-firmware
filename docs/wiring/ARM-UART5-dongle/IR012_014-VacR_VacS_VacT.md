@@ -4,11 +4,17 @@
 
 ## Fields
 
-| reg | field | name | description | metadata source |
-|---|---|---|---|---|
-| IR 12 | VacR | Grid voltage | Grid voltage (L1-L2 on these split-phase units), 0.1 V per count, 1 dp. On the 12000XP it is the safety CPU's own grid sample; the 6000XP serves the same value (its LCD shows only the per-leg IR 193/194). | HMI trace |
-| IR 13 | VacS | **Generator voltage** on 12000XP (Modbus PDF: S-phase mains voltage) | Not an S-phase voltage on these models. 12000XP and 6000XP: the generator-port voltage, 0.1 V, 1 dp (the same RAM as IR 121). 18kPV: a packed byte pair; the low byte is the no-discharge / no-charge reason shown as two digits on the LCD (codes not decoded), the high byte reaches no screen. | HMI trace |
-| IR 14 | VacT | T-phase mains voltage (Modbus PDF) — **status/flags word** on 12000XP — **grid on/off count only** on 18kPV (one u16; the OCP count is IR 67) | Not a T-phase voltage on these models. 12000XP: a status word with bit 10 = generator charging active (set by the ARM) and bit 11 a confirmation flag the generator-charge logic tests; the other bits aren't traced. 18kPV: a count of grid on/off switches (the DSP's state moving between grid-tied and off-grid, either way), one u16, raw, wraps at 65535. It holds only that count; the OCP count printed next to it on the LCD is IR 67. 6000XP: served, not traced. | HMI trace |
+| reg | field | models | name | description | metadata source |
+|---|---|---|---|---|---|
+| IR 12 | VacR | all | Grid voltage | Grid voltage (L1-L2 on these split-phase units), 0.1 V per count, 1 dp. On the 12000XP it is the safety CPU's own grid sample; the 6000XP serves the same value (its LCD shows only the per-leg IR 193/194). | HMI trace |
+| IR 13 | VacS | XR 60 (unconfirmed) | S-phase mains voltage | The Modbus PDF's name; no model is known to serve it. The XR 60 packs two bytes here, so it probably isn't a voltage there either. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 13 | GenVoltMirror | 12000XP, 6000XP | Generator voltage (copy of IR 121) | Generator-port voltage, 0.1 V, 1 dp. It is the same RAM as IR 121 (`GenVolt`), so publish only one of them. | HMI trace |
+| IR 13 | NoDisChgReason | 18kPV | No-discharge / no-charge reason | A packed byte pair. The low byte is the no-discharge / no-charge reason, shown as two digits on the LCD (codes not decoded); the high byte reaches no screen. | HMI trace |
+| IR 14 | VacT | 6000XP (unconfirmed), XR 60 (unconfirmed) | T-phase mains voltage | The Modbus PDF's name; no model is known to serve it. Served on the 6000XP and XR 60, not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 14 | StatusFlags | 12000XP | Status flags | A status word. Bit 10 = generator charging active (set by the ARM); bit 11 = a confirmation flag the generator-charge logic tests. The other bits aren't traced. | firmware trace |
+| IR 14 | GridOnOffCount | 18kPV | Grid on/off count | A count of grid on/off switches (the DSP's state moving between grid-tied and off-grid, either way), one u16, raw, wraps at 65535. The OCP count printed next to it on the LCD is IR 67. | HMI trace |
+
+`models` says where a row applies; a register with two meanings has two rows ([rules](provenance.md#registers-whose-meaning-differs)).
 
 ## Behavior
 
@@ -16,10 +22,10 @@
   on any traced model.
 - **IR 13 and 14 mean different things per model:**
 
-  | | 12000XP | 18kPV | 6000XP |
-  |---|---|---|---|
-  | IR 13 | generator voltage, 0.1 V (= IR 121) | packed byte pair, low byte = no-discharge / no-charge reason | generator voltage, 0.1 V (= IR 121) |
-  | IR 14 | status/flags word | grid on/off event count | served, not traced |
+  | | 12000XP | 18kPV | 6000XP | XR 60 |
+  |---|---|---|---|---|
+  | IR 13 | generator voltage, 0.1 V (= IR 121) | packed byte pair, low byte = no-discharge / no-charge reason | generator voltage, 0.1 V (= IR 121) | two packed bytes, meaning unknown |
+  | IR 14 | status flags | grid on/off event count | served, not traced | served, not traced |
 
 - **Per-leg grid voltages** are elsewhere: IR 193/194 on the 12000XP and 6000XP, IR 140/141 on the 18kPV
   ([IR 153-235](IR153_235-beyond-spec.md)).
@@ -33,8 +39,8 @@
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 12 | VacR | V | 0.1 | 1 | yes | very high | yes (area 6, grid V (grid branch)) |
-| IR 13 | VacS | V | 0.1 | 1 | yes | high | yes (area 6, V in the generator branch: the same RAM as IR 121) |
-| IR 14 | VacT | — | 1 | 0 | no | conflict | no |
+| IR 13 | GenVoltMirror | V | 0.1 | 1 | yes | high | yes (area 6, V in the generator branch: the same RAM as IR 121) |
+| IR 14 | StatusFlags | bitfield | — | — | no | low | no |
 
 ### Where the data comes from
 
@@ -58,8 +64,8 @@
 | field | basis |
 |---|---|
 | IR 12 | **very high,** name and unit: HMI `Vgrid` 0.1 V + 12000XP manual p.50 (Fig 14.9), p.44 (Fig 14.2, Table 14.1 area 6 "grid and generator information") + Modbus PDF p.8 |
-| IR 13 | **high name:** HMI `Vgen` + 12000XP manual p.50 (Fig 14.9) agree on generator voltage, and the trace ties the register to that RAM, so the Modbus PDF's S-phase meaning doesn't apply. The Modbus PDF name is kept as the key. **Unit very high:** HMI 0.1 V + 12000XP manual + Modbus PDF |
-| IR 14 | **conflict,** name and unit: the firmware uses it as a flags word, the Modbus PDF says T-phase voltage in 0.1 V. No HMI row; 12000XP manual silent |
+| IR 13 | **high name:** HMI `Vgen` + 12000XP manual p.50 (Fig 14.9) agree on generator voltage, and the trace ties the register to that RAM, so the Modbus PDF's S-phase meaning doesn't apply. **Unit very high:** HMI 0.1 V + 12000XP manual + Modbus PDF |
+| IR 14 | **low:** firmware trace only, and only two bits are known. No HMI row; 12000XP manual silent. The Modbus PDF's T-phase voltage doesn't apply here |
 
 ## 18kPV
 
@@ -68,8 +74,8 @@
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 12 | VacR | V | 0.1 | 1 | yes | very high | yes (grid V, VP `5034`) |
-| IR 13 | VacS | — | 1 | 0 | no | high | no |
-| IR 14 | VacT | — | 1 | 0 | yes | high | no |
+| IR 13 | NoDisChgReason | — | 1 | 0 | no | high | no |
+| IR 14 | GridOnOffCount | — | 1 | 0 | yes | high | no |
 
 ### Where the data comes from (18kPV)
 
@@ -103,7 +109,7 @@
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 12 | VacR | V | 0.1 | 1 | yes (per-leg rule: IR 193 + IR 194 (`Grid1`/`Grid2 Voltage`, LCD area 8, 6000XP manual p.38) equal IR 12 within 0.42% on the real-unit captures (`tools/parity6k.py legs`)) | very high | no |
-| IR 13 | VacS | V | 0.1 | 1 | no | high | no (LCD trace: the area 8 Gen1/Gen2 V pages show IR 195/196, not this RAM) |
+| IR 13 | GenVoltMirror | V | 0.1 | 1 | no | high | no (LCD trace: the area 8 Gen1/Gen2 V pages show IR 195/196, not this RAM) |
 | IR 14 | VacT | — | 1 | 0 | no | low | no |
 
 ### Where each register lives (6000XP)
@@ -265,7 +271,7 @@ same values as `5032`/`5033`. With the gate non-zero both home VPs read 0.
 - **IR 12 (Vgrid)** reads 239.6-250.2 V. It stays live in the off-grid stretch too (243-247 V),
   so that stretch wasn't a grid outage (see [IR 20-25](IR020_025-EPS-output.md#real-unit-monitoring-log-12000xp)).
 
-### Conflicts
+### Where the Modbus PDF is wrong
 
 - **IR 14 on the 12000XP:** the firmware puts a flag in bit 10 and tests bit 11, so it isn't a voltage on `ceaa-07xx`; the Modbus PDF
   says T-phase voltage, 0.1 V. Nothing on the HMI or in the manual settles a name.
@@ -287,6 +293,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12: IR 13 and 14 were split into one row per meaning. The 12000XP's IR 14 went from conflict to low as `StatusFlags`: the evidence
+  didn't change, the conflict was only with the Modbus PDF's name.
 - 2026-12: IR 12 on the 6000XP went from low to very high, and IR 13 from medium to high, by ARM-parity rule A (IR 12 also by the
   per-leg rule).
 - IR 12 on the 18kPV went from high to very high, once the home-page field was traced to it and matched to the manual's figure.
