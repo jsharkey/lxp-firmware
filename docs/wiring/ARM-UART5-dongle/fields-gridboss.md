@@ -6,7 +6,7 @@ owning file (last column) and regenerate.
 
 ⚠️ **Separate from [`fields.md`](fields.md) on purpose.** Many numbers mean something else on a
 GridBOSS, so never apply an inverter's field to it, or the reverse. Firmware:
-`IAAB-16xx_20250925_APP_preENC` ([`docs/60`](../../60-gridboss-iaab.md)). Ratings follow
+`IAAB-16xx_20250925_APP_preENC` ([`docs/61`](../../61-gridboss-iaab.md)). Ratings follow
 [`provenance.md`](provenance.md); `n/a (inherited)` means the register is served but does
 nothing on this device.
 

@@ -61,7 +61,7 @@
 
 ## GridBOSS
 
-> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/60](../../60-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/61](../../61-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
@@ -164,4 +164,4 @@ In the factory test (HR 18 not 0) the choice follows HR 170 instead: bit 0 selec
 
 ## History
 
-- [docs/60](../../60-gridboss-iaab.md) first listed IR 0 as a byte and IR 120-127 as unnamed, and gave IR 128-130 the community map's names.
+- [docs/61](../../61-gridboss-iaab.md) first listed IR 0 as a byte and IR 120-127 as unnamed, and gave IR 128-130 the community map's names.

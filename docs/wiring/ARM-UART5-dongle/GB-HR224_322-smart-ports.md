@@ -87,7 +87,7 @@ Where a row lists four registers or four bits, they are smart ports 1, 2, 3, 4 i
 
 ## GridBOSS
 
-> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/60](../../60-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/61](../../61-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
@@ -289,5 +289,5 @@ and hides the CAN warning W000 from IR 124; bit 1 stops the no-grid warning W016
 
 ## History
 
-- [docs/60](../../60-gridboss-iaab.md) first listed the block with untraced names, read `PS` as peak shaving, and gave HR 321 an upper limit
+- [docs/61](../../61-gridboss-iaab.md) first listed the block with untraced names, read `PS` as peak shaving, and gave HR 321 an upper limit
   of 999. The limit is 5000.

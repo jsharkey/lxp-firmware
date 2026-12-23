@@ -64,7 +64,7 @@ getter disagrees with the superset label, the per-register file flags it (the
 clearest case is IR 90-94, see [`docs/33`](../../33-usart2-telemetry-bank.md)).
 
 **The GridBOSS** (`IAAB`) isn't an inverter variant. It keeps most of the inverters' holding registers, but its input registers
-and some settings reuse the same numbers for other things ([`docs/60`](../../60-gridboss-iaab.md)). ⚠️ **The index below is for
+and some settings reuse the same numbers for other things ([`docs/61`](../../61-gridboss-iaab.md)). ⚠️ **The index below is for
 inverters.** GridBOSS meanings are in the `GB-` files, and in the `## GridBOSS` section of a file whose registers mean the same on
 both ([layout](provenance.md#gridboss-files)). [`fields-gridboss.md`](fields-gridboss.md) lists what is documented so far and what isn't.
 

@@ -47,7 +47,7 @@ device type gives believable numbers. Check it first.
 
 ## GridBOSS
 
-> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/60](../../60-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/61](../../61-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
@@ -148,4 +148,4 @@ This also settles the smart-port numbering for the measurements: the firmware's 
 
 ## History
 
-- [docs/60](../../60-gridboss-iaab.md) first gave these the community map's names, untraced.
+- [docs/61](../../61-gridboss-iaab.md) first gave these the community map's names, untraced.
