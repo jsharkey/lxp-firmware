@@ -12,6 +12,7 @@
 
 ## Behavior
 
+- ⚠️ **Not on a GridBOSS.** IR 113 there is [the high word of an AC-couple energy total](GB-IR042_119-energy.md).
 - **Decode bits 0-1 per model:**
 
   | value | 18kPV | 12000XP, 6000XP |

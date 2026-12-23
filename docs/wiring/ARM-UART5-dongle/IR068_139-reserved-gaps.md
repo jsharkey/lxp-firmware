@@ -17,6 +17,7 @@
 
 ## Behavior
 
+- ⚠️ **Not on a GridBOSS.** There, IR 68-119 are [lifetime energy counters](GB-IR042_119-energy.md).
 - **The Modbus PDF leaves all these rows blank** (p.10, p.11, p.12), so every name and meaning here comes from firmware or a
   screen.
 - **IR 115-119 are the serial number on every model:** a read-only copy of the bytes [HR 2-6](HR002_006-SN.md) serve.

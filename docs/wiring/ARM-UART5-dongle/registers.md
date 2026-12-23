@@ -73,6 +73,7 @@ both ([layout](provenance.md#gridboss-files)). [`fields-gridboss.md`](fields-gri
 | HR 20, HR 2002, IR 131 | SmartPortMode | [→](GB-HR020-SmartPortMode.md) |
 | IR 1-25 | grid, UPS and generator voltages; currents of every port | [→](GB-IR001_025-voltages-currents.md) |
 | IR 26-41 | powers of every port, by leg | [→](GB-IR026_041-powers.md) |
+| IR 42-117 | energy counters, today and lifetime, both legs together | [→](GB-IR042_119-energy.md) |
 | HR 224-322, HR 2003-2100 | smart-port thresholds and time windows, port enables, generator timing, busbar rating | [→](GB-HR224_322-smart-ports.md) |
 
 ## Confidence and the combined field table

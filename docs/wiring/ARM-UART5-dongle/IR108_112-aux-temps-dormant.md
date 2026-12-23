@@ -14,6 +14,7 @@
 
 ## Behavior
 
+- ⚠️ **Not on a GridBOSS.** IR 108-112 there are [AC-couple energy totals](GB-IR042_119-energy.md).
 - **Only IR 108 on the 18kPV carries data:** the `T3` board temperature, signed, 0.1 °C, served raw. IR 64-66 next to it on
   that LCD page are served ÷ 10 instead.
 - **Everything else reads 0:** IR 108 on the 12000XP and 6000XP, and IR 109-112 on every model.

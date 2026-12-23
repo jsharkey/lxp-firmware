@@ -16,6 +16,7 @@
 
 ## Behavior
 
+- ⚠️ **Not on a GridBOSS.** IR 64-67 there are [the AC-couple energy of ports 3 and 4](GB-IR042_119-energy.md).
 - **Temperatures are signed whole °C.** The inverter holds them at 0.1 °C, and the register divides by 10, dropping the
   fraction. The screens' extra decimal isn't reachable over Modbus. Treat the registers as s16: the Modbus PDF marks them
   signed, though its range column prints 0-65535.

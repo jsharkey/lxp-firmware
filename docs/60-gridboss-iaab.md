@@ -147,10 +147,11 @@ This block gives the port settings, HR 20 included, numbers that mean nothing el
 
 93 registers are served in IR 0-131 and 63 in IR 500-599.
 
-Shape and scale are proven in the emulator. **IR 1-41 are traced** from the ADC to the register
+Shape and scale are proven in the emulator. **IR 1-119 are traced** from the ADC to the register
 ([GB-IR001_025](wiring/ARM-UART5-dongle/GB-IR001_025-voltages-currents.md),
-[GB-IR026_041](wiring/ARM-UART5-dongle/GB-IR026_041-powers.md)), and the community map's names hold there. Past 41 the
-meanings are still the community map's: the shape fits, but nothing is traced to a source yet.
+[GB-IR026_041](wiring/ARM-UART5-dongle/GB-IR026_041-powers.md),
+[GB-IR042_119](wiring/ARM-UART5-dongle/GB-IR042_119-energy.md)). The community map's names hold, except that its "L1" energies are
+both legs together and it lacks the generator's. Past 119 the meanings are still the community map's: the shape fits, but nothing is traced to a source yet.
 
 | IR | firmware | meaning (community map) | the same numbers on an inverter |
 |---|---|---|---|
@@ -168,7 +169,7 @@ meanings are still the community map's: the shape fits, but nothing is traced to
 **Corrections to the community map, for this image:**
 
 - **L2 energy is always 0.** The serializer reads no RAM for the odd registers in 43-67, nor for 70-71, 74-75 and so on to
-  118-119. The map lists those as the L2 half. Whether the even registers hold L1 only or L1 + L2 is open.
+  118-119. The map lists those as the L2 half. The registers that are served hold L1 + L2.
 - **IR 105-108 are energy words**, not smart-port status: 105 is the high half of a 32-bit value, 106-107 are 0, and 108 is
   a low half. No read path in this image serves a port status there. IR 131 serves the HR 20 byte.
 
@@ -182,7 +183,8 @@ vendor Modbus document for the GridBOSS. Rate a name resting on this alone no hi
 
 - ⬜ Teach `reg_ram_trace.py` and `write6k.py` this image, so the tables above can be regenerated.
 - ✅ IR 1-41, traced to the ADC. The GridBOSS measures everything itself; it has no DSP.
-- ⬜ Trace IR 0 and 42-131 to their sources: energy, then frequency and state.
+- ✅ IR 42-119, the energy counters: L1 + L2 together, with a generator counter the community map lacks.
+- ⬜ Trace IR 0 and 120-130 to their sources: frequency and state.
 - ✅ HR 20's bits ([GB-HR020](wiring/ARM-UART5-dongle/GB-HR020-SmartPortMode.md)).
 - ✅ HR 224-322, by running the per-port controllers ([GB-HR224_322](wiring/ARM-UART5-dongle/GB-HR224_322-smart-ports.md)).
 - ⬜ Settle used against inherited for HR 0-223, by running the consumers rather than scanning for them.

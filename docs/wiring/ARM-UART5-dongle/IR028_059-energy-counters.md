@@ -29,7 +29,7 @@
 
 ## Behavior
 
-- ⚠️ **Not on a GridBOSS.** IR 28-41 there are [load, generator, UPS and smart-port powers](GB-IR026_041-powers.md).
+- ⚠️ **Not on a GridBOSS.** IR 28-41 there are [load, generator, UPS and smart-port powers](GB-IR026_041-powers.md), and IR 42-59 count [different energies](GB-IR042_119-energy.md).
 - **Every counter is in 0.1 kWh, 1 dp, on every model.** Today counters are u16 (IR 28-37), lifetime counters u32 pairs (IR 40-59).
 - **Pairs:** value = `IR[L] + 65536 × IR[H]`, with L at the lower register number. 32-bit values obey the dongle's word+byte-swapped
   encoding ([index](registers.md)); [`modbus_map.h`](../../../include/inv/modbus_map.h) has the exact pairing. IR 38-39 between the two

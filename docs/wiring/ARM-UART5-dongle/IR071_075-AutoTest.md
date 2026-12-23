@@ -16,6 +16,7 @@
 
 ## Behavior
 
+- ⚠️ **Not on a GridBOSS.** IR 72 and 73 there are [the backup load energy total](GB-IR042_119-energy.md), and the rest are 0.
 - **Started from HR 98** `AutoTestStart` (0-1). IR 71-75 report the progress and results.
 - **IR 72 and 74 change unit with the step,** so decode IR 71 bits 8-11 first: voltage steps 1, 2, 5, 6 are in 0.1 V,
   frequency steps 3, 4, 7, 8 in 0.01 Hz.

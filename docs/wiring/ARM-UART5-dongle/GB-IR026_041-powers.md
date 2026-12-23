@@ -124,9 +124,8 @@ The load current going with the grid voltage is what shows that "load" is the no
 2. `0x08037808` adds up the passes and `0x0803A494` divides by their number.
 3. `0x08039960` (IAAB-13 `0x080396E4`) applies the 80 W cut-off and the relay rules, and writes the served words.
 
-The energy counters (`0x08032214`) read the averages from **before** the cut-off, add L1 and L2
-together, and skip a total under 100 W (read in the code for load, generator and grid import). So 70 W on each leg is counted as energy
-while these registers show 0.
+The [energy counters](GB-IR042_119-energy.md) read the averages from **before** the cut-off. They add L1 and L2 together and skip a total under
+100 W, so 70 W on each leg is counted as energy while these registers show 0.
 
 ### Emulation
 

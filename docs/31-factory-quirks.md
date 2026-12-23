@@ -927,3 +927,17 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Verdict:** likely a constant that missed the 10 % margin (guess). How long the current must stay over the limit wasn't
   measured. We don't reimplement this device, so there is nothing to replicate.
 - **Status:** read from the code of both images; not run in emulation, no real-unit check.
+
+## Q40 — GridBOSS never makes its periodic energy save
+
+- **What:** the energy routine has a counter meant to save changed counters to flash every 600 passes (5 minutes; 1200 with a flag we
+  haven't decoded). It never gets past 0, so that save never happens. The counters are saved only when the clock's hour changes, after a clear (HR 11 bit 0) and before
+  a commanded reboot (HR 11 bit 7), so a power cut can lose up to an hour of energy.
+- **Expected:** a save within minutes of a change.
+- **Evidence:** `0x08032214` in both `IAAB-16xx_20250925_APP_preENC` and `IAAB-13xx_MIDBOX_M3_20250306_App`. The limit is a local set to 0 on entry. The counter
+  (`0x2000B606`; IAAB-13 `0x20007FCE`) is tested against it at `0x08032976`, before the limit is loaded at `0x08032992`, so "below the limit"
+  is never true. In emulation 8000 passes (over an hour) added 79 counts, left the counter at 0 and asked for no save. An hour change asked for all three
+  energy blocks.
+- **Verdict:** a factory bug, likely two statements in the wrong order (inferred). Expect a lifetime total to step back after an outage.
+  We don't reimplement this device, so there is nothing to replicate.
+- **Status:** confirmed in emulation on both images; no real-unit check. The reboot case was seen only as far as the save request.

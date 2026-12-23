@@ -11,6 +11,7 @@
 
 ## Behavior
 
+- ⚠️ **Not on a GridBOSS.** IR 69 there is [the high word of the load energy total](GB-IR042_119-energy.md), and IR 70 is 0.
 - **One u32 in seconds**, low word at IR 69 and high word at IR 70, on every model.
 - **No model shows it** on a screen, and no manual describes it.
 - **On the 12000XP it counts only while the operating state is 3 or above**, so standby, fault and programming time don't

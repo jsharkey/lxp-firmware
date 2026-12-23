@@ -16,6 +16,7 @@
 
 ## Behavior
 
+- ⚠️ **Not on a GridBOSS.** IR 77 there is [the high word of the grid export total](GB-IR042_119-energy.md).
 - **Mask bit 0 to read the AC source** (0 grid, 1 generator). The Modbus PDF describes a plain 0/1 register, but the word also carries
   status flags and reads `0x20` at boot on the 12000XP.
 - **Bit 0 means the same on all three models.**
