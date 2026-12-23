@@ -805,29 +805,29 @@ Connect Low(Hz)" / "High(Hz)") and HR 60 (p.22, p.41 "Active Power Percent(%)").
 | HR 28 | GridFreqConnHigh | — | — | — | no | n/a (inherited) | Modbus 5001-6700 (6010) |
 | HR 29 | GridVoltLimit1Low | V | 0.1 | 1 | no | medium | Modbus 1200-2399 (2112) |
 | HR 30 | GridVoltLimit1High | V | 0.1 | 1 | no | medium | Modbus 2401-2880 (2640) |
-| HR 31 | GridVoltLimit1LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (2100) |
-| HR 32 | GridVoltLimit1HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (1300) |
+| HR 31 | GridVoltLimit1LowTime | s | 0.01 | 2 | no | high | Modbus 1-65535 (2100) |
+| HR 32 | GridVoltLimit1HighTime | s | 0.01 | 2 | no | high | Modbus 1-65535 (1300) |
 | HR 33 | GridVoltLimit2Low | V | 0.1 | 1 | no | medium | Modbus 1200-2112 (1200) |
 | HR 34 | GridVoltLimit2High | V | 0.1 | 1 | no | medium | Modbus 2640-2880 (2880) |
-| HR 35 | GridVoltLimit2LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (200) |
-| HR 36 | GridVoltLimit2HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) |
+| HR 35 | GridVoltLimit2LowTime | s | 0.01 | 2 | no | high | Modbus 1-65535 (200) |
+| HR 36 | GridVoltLimit2HighTime | s | 0.01 | 2 | no | high | Modbus 1-65535 (16) |
 | HR 37 | GridVoltLimit3Low | V | 0.1 | 1 | no | medium | Modbus 0-1200 (1200) |
 | HR 38 | GridVoltLimit3High | V | 0.1 | 1 | no | medium | Modbus 2880-3200 (2880) |
-| HR 39 | GridVoltLimit3LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (200) |
-| HR 40 | GridVoltLimit3HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) |
+| HR 39 | GridVoltLimit3LowTime | s | 0.01 | 2 | no | high | Modbus 1-65535 (200) |
+| HR 40 | GridVoltLimit3HighTime | s | 0.01 | 2 | no | high | Modbus 1-65535 (16) |
 | HR 41 | GridVoltMovAvgHigh | V | 0.1 | 1 | no | medium | Modbus 2401-3200 (2640) |
 | HR 42 | GridFreqLimit1Low | Hz | 0.01 | 2 | no | medium | Modbus 5650-5999 (5850) |
 | HR 43 | GridFreqLimit1High | Hz | 0.01 | 2 | no | medium | Modbus 5001-6200 (6120) |
-| HR 44 | GridFreqLimit1LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (30000) |
-| HR 45 | GridFreqLimit1HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (30000) |
+| HR 44 | GridFreqLimit1LowTime | s | 0.01 | 2 | no | high | Modbus 1-65535 (30000) |
+| HR 45 | GridFreqLimit1HighTime | s | 0.01 | 2 | no | high | Modbus 1-65535 (30000) |
 | HR 46 | GridFreqLimit2Low | Hz | 0.01 | 2 | no | medium | Modbus 5650-5850 (5650) |
 | HR 47 | GridFreqLimit2High | Hz | 0.01 | 2 | no | medium | Modbus 6120-6200 (6200) |
-| HR 48 | GridFreqLimit2LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) |
-| HR 49 | GridFreqLimit2HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) |
+| HR 48 | GridFreqLimit2LowTime | s | 0.01 | 2 | no | high | Modbus 1-65535 (16) |
+| HR 49 | GridFreqLimit2HighTime | s | 0.01 | 2 | no | high | Modbus 1-65535 (16) |
 | HR 50 | GridFreqLimit3Low | Hz | 0.01 | 2 | no | medium | Modbus 4500-5650 (5650) |
 | HR 51 | GridFreqLimit3High | Hz | 0.01 | 2 | no | medium | Modbus 6200-6700 (6200) |
-| HR 52 | GridFreqLimit3LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) |
-| HR 53 | GridFreqLimit3HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) |
+| HR 52 | GridFreqLimit3LowTime | s | 0.01 | 2 | no | high | Modbus 1-65535 (16) |
+| HR 53 | GridFreqLimit3HighTime | s | 0.01 | 2 | no | high | Modbus 1-65535 (16) |
 | HR 54 | MaxQPercentForQV | — | — | — | no | n/a (inherited) | Modbus 0-80 (44) |
 | HR 55 | V1L | — | — | — | no | n/a (inherited) | Modbus 0-65535 (2352) |
 | HR 56 | V2L | — | — | — | no | n/a (inherited) | Modbus 0-2399 (2208) |
@@ -867,7 +867,8 @@ Connect Low(Hz)" / "High(Hz)") and HR 60 (p.22, p.41 "Active Power Percent(%)").
 
 | field | basis |
 |---|---|
-| HR 29-53 | **medium:** both checks were run in emulation on both images, and GridBOSS manual v2.0.8 §12.3 (p.71) describes W017 and W018 by the three limits, their times and `Grid Volt Mov Avg High`. Its Monitor Center chapter doesn't list them |
+| HR 31-32, 35-36, 39-40, 44-45, 48-49, 52-53 | **high:** as below, and the Monitor Center site script for the GridBOSS shows these times divided by 100, or by 10 with `FUNC_TRIP_TIME_UNIT` on. That is our 0.01 s, and 0.1 s with HR 179 bit 5 |
+| the trip points, HR 29-30, 33-34, 37-38, 41-43, 46-47, 50-51 | **medium:** both checks were run in emulation on both images, and GridBOSS manual v2.0.8 §12.3 (p.71) describes W017 and W018 by the three limits, their times and `Grid Volt Mov Avg High`. Its Monitor Center chapter doesn't list them. The site script reads them too, but gives only their parameter names, which don't count |
 | trip-time unit | **medium:** the count is in passes. 10 ms a pass is inferred from HR 24 and from the match with the IEEE 1547 times |
 | the other served fields | **n/a (inherited):** no code acts on it ([how this was checked](../../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
 

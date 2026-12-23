@@ -14,8 +14,8 @@ write order. Per-register facts live in the [per-register files](wiring/ARM-UART
 4. For input registers, the DSP builds its telemetry frame and the ARM's parser and Modbus code turn it into registers.
 
 The DSP side runs in Ghidra's p-code emulator. **Not emulated:** peripherals, interrupts, the fast control loops and the second core.
-The order and rate of the routine calls is the test's, not the unit's. The rating was set to 18.0 kW, which is ❓ inferred from the
-spec sheet.
+The order and rate of the routine calls is the test's, not the unit's. The rating was set to 18.0 kW, as on a real
+XR 60 ([docs/65](65-monitor-center-working-mode.md#the-xr-60)).
 
 Checks on the emulator: the DSP's own CRC routine gives the Modbus CRC, and its square root is exact. Three instructions in the
 third-party C28x module were wrong and had to be fixed first ([docs/56](56-6000xp-dsp-ingest-vs-12000xp.md#ghidra-setup-used)).

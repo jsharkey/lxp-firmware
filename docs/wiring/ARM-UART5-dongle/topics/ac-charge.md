@@ -280,8 +280,8 @@ gives no ranges or defaults.
 | HR 129 | OptimalChg_DisChg.Time24-Time31 | enum | 1 | 0 | no | medium | Modbus 0-65535 (0) |
 | HR 130 | OptimalChg_DisChg.Time32-Time39 | enum | 1 | 0 | no | medium | Modbus 0-65535 (0) |
 | HR 131 | OptimalChg_DisChg.Time40-Time47 | enum | 1 | 0 | no | medium | Modbus 0-65535 (0) |
-| HR 158 | ACChgStartVolt | V | 0.1 | 1 | no | medium | Modbus 750-1130; follows HR 159 (750) |
-| HR 159 | ACChgEndVolt | V | 0.1 | 1 | no | medium | Modbus 800-1180; follows HR 158 (1050) |
+| HR 158 | ACChgStartVolt | V | 0.1 | 1 | no | medium | Modbus 750-1130; follows HR 159; Monitor Center 750-1180 (750) |
+| HR 159 | ACChgEndVolt | V | 0.1 | 1 | no | medium | Modbus 800-1180; follows HR 158; Monitor Center 750-1180 (1050) |
 | HR 160 | ACChgStartSOC | % | 1 | 0 | no | medium | Modbus 0-90; follows HR 67 (5) |
 | HR 161 | ACChgEndSOC | — | — | — | no | n/a (not served) | — |
 

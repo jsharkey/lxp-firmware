@@ -18,7 +18,7 @@
 |---|---|---|---|---|
 | HR 0 | Model (low word) | Model code, low word | Low half of the 32-bit model code. Screens show the code in hex. The bit fields are listed separately. **12000XP:** Writes are checked field by field. A change of battery type or power rating rewrites other settings, so write it first. **18kPV:** Writes are checked field by field. **6000XP:** Writes are checked field by field. A change of battery type or power rating rewrites other settings, so write it first. **GridBOSS:** Refused with bits 8-9 = 3. An accepted write asks for a restart, so don't write it from a config. | HMI trace |
 | HR 0 b0-4 | GridDefaultSel | Grid-protection default | The grid rule, which picks the grid-protection defaults that the unit loads. The name is ours; the Monitor Center calls it Rule. **12000XP:** 0 = EU, 50 Hz; 1 = US off-grid, 60 Hz; 2 = US, 60 Hz; 5 = EU off-grid, 50 Hz; 8 = CEI 0-21 (Italy). 8 loads set A, anything else set B. Listed are the Monitor Center's names that this firmware bears out. **18kPV:** Only 0-4 when HR 1 bit 3 is set: UL 1741, HECO, Rule 21, LUMA and KIUC. With it clear the codes mean other standards. A write to HR 203 sets it. **GridBOSS:** Only 0-4 when HR 1 bit 3 is set. | firmware trace |
-| HR 0 b5-7 | PowerRatingCode | Power-rating code | Which rated power the unit uses. The codes depend on the model. The name is ours; the Monitor Center calls it Power Rating. **12000XP:** 1 = 7.5 kW; 3 = 10 kW; 4 = 12.6 kW; 5 = 14 kW; 6 = 12 kW; 7 = 15 kW. 2 acts as 12 kW here, though the Monitor Center says 13 kW. It also sets the current limits in HR 101 and HR 102. **18kPV:** 0 = 5 kW; 1 = 7.6 kW; 2 = 8 kW; 3 = 11.4 kW; 4 = 10 kW; 5 = 9.6 kW; 6 = 12 kW; 7 = 7 kW. | firmware trace |
+| HR 0 b5-7 | PowerRatingCode | Power-rating code | Which rated power the unit uses. The codes depend on the model. The name is ours; the Monitor Center calls it Power Rating. **12000XP:** 1 = 7.5 kW; 3 = 10 kW; 4 = 12.6 kW; 5 = 14 kW; 6 = 12 kW; 7 = 15 kW. 2 acts as 12 kW here, though the Monitor Center says 13 kW. It also sets the current limits in HR 101 and HR 102. **18kPV:** 0 = 5 kW; 1 = 7.6 kW; 2 = 8 kW; 3 = 11.4 kW; 4 = 10 kW; 5 = 9.6 kW; 6 = 12 kW; 7 = 7 kW. **XR 60:** The low three bits of a four-bit code; the top one is HR 1 bit 8. The power limits set by code 12 are those of an 18 kW unit, and EG4's Monitor Center scripts take code 12 as this model's. | firmware trace |
 | HR 0 b8-9 | BatteryType | Battery type | The kind of battery. 0 = No battery; 1 = Lead-acid; 2 = Lithium. **12000XP:** A change reloads the battery defaults. 3 is refused. **18kPV:** A change loads no defaults. 3 is refused. **6000XP:** A change reloads HR 99, 120, 147 and 204. 3 is refused. **XR 60:** The firmware uses the BMS data only at 2 or more. | HMI trace |
 | HR 0 b10-14 | LithiumType | Lithium battery brand | The brand of the lithium battery, which picks the protocol to talk to it. The names of the codes differ between sources. **12000XP:** When HR 0 bits 8-9 = 2. 0 = Standard; 1 = HinaESS; 2 = Pylon; 3 = Enopte; 4 = MSUN; 5 = GSL1; 6 = Lux; 7 = Aobo; 8 = Dyness; 9 = Stealth; 10 = TeLongMei; 11 = Merit; 12 = BYD; 13 = SHINWA; 14 = WeCo; 15 = Murata; 16 = BITek; 17 = OKSolar; 18 = GW; 19 = Beta; 20 = Revov; 21 = BeebeeJ; 22 = Naxin; 23 = Soltaro. These are the screen's names. The manual says 1 for EG4 batteries. **18kPV:** When HR 0 bits 8-9 = 2. The manual says 1 for EG4 batteries. **6000XP:** When HR 0 bits 8-9 = 2. Which brand each number means is uncertain: the manual gives both 0 and 1 for EG4. **XR 60:** When HR 0 bits 8-9 = 2. **GridBOSS:** When HR 0 bits 8-9 = 2. | HMI trace |
 | HR 0 b10-14 | LeadAcidCapacity | Lead-acid capacity | The capacity of the lead-acid battery. Custom takes it from HR 147. 0 = 50 Ah; 1 = 100 Ah; 2 = 150 Ah; 3 = 200 Ah; 4 = 250 Ah; 5 = 300 Ah; 6 = 350 Ah; 7 = 400 Ah; 8 = 450 Ah; 9 = 500 Ah; 10 = 550 Ah; 11 = 600 Ah; 12 = 650 Ah; 13 = 700 Ah; 14 = 750 Ah; 15 = 800 Ah; 16 = 850 Ah; 17 = 900 Ah; 18 = 950 Ah; 19 = 1000 Ah; 20 = 1050 Ah; 21 = 1100 Ah; 22 = 1150 Ah; 23 = 1200 Ah; 24 = 1250 Ah; 25 = 1300 Ah; 26 = 1350 Ah; 27 = 1400 Ah; 28 = 1450 Ah; 29 = 1500 Ah; 30 = 1550 Ah; 31 = Custom. **12000XP:** When HR 0 bits 8-9 = 1. **18kPV:** When HR 0 bits 8-9 = 1. Not used for this here: the capacity is HR 204. **6000XP:** When HR 0 bits 8-9 = 1. **XR 60:** When HR 0 bits 8-9 = 1. No use of these bits for lead-acid was traced. **GridBOSS:** When HR 0 bits 8-9 = 1. | HMI trace |
@@ -634,6 +634,20 @@ Emulated boot: HR 9 = `4608` (`0x1200`), HR 10 = `256` (`0x0100`). **Writes** (`
 <!-- End of the generated part. -->
 
 ### HR 0-1 — model code (battery type, power rating, AFCI poll) — not in the Modbus PDF
+
+**The power rating is a four-bit code:** HR 0 bits 5-7, then HR 1 bit 8 on top. `tools/xr60_ratings.py` sets each code, lets the firmware
+work out its limits and finds how far HR 66, 74 and 82 can go. EG4's Monitor Center scripts name the same codes:
+
+| code | EG4's name | HR 66, 74, 82 up to |
+|---|---|---|
+| 0-7 | 5, 7.6, 8, 11.4, 10, 9.6, 12, 7 kW | ✅ the same: 5.0, 7.6, 8.0, 11.4, 10.0, 9.6, 12.0, 7.0 kW |
+| 8 | 16 kW | 16.5 kW |
+| 10 | 14 kW | ✅ 14.0 kW |
+| 11 | 15 kW | 15.0 kW (HR 66: 15.5) |
+| 12 | 18 kW | 16.5 kW |
+| 9, 13, 14, 15 | 13, 9.6 Pro, 6, 13 Pro kW | 10.0 kW, the firmware's fallback |
+
+The scripts recognise this model by code 12 with firmware `FCAA` ([docs/65](../../../65-monitor-center-working-mode.md#the-xr-60)).
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 

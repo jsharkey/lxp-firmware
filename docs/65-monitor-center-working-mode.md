@@ -47,8 +47,9 @@ The same translation also names the LCD's `Regulation1` to `Regulation5` ([grid]
 
 ## Ranges, as a source of their own
 
-The site's range now stands beside the screen's, the manual's and the Modbus one for 108 settings: the *site* column in
-[`settings.md`](wiring/ARM-UART5-dongle/generated/settings.md), and "Monitor Center" in the topic files. Against what a write accepts:
+The site's range now stands beside the screen's, the manual's and the Modbus one for 148 settings (50 on the 12000XP, 58 on the 18kPV,
+27 on the XR 60, 8 on the GridBOSS and 5 on the 6000XP): the *site* column in
+[`settings.md`](wiring/ARM-UART5-dongle/generated/settings.md), and "Monitor Center" in the topic files. Against what a write accepts, for the two models whose own page was saved:
 
 | model | settings | same | site narrower | site goes further | nothing to compare |
 |---|---|---|---|---|---|
@@ -79,10 +80,10 @@ Smaller ones: a few SOC and voltage settings start one step lower on the site th
 ## The 6000XP, from the 12000XP's page
 
 The 6000XP has no page of its own: the site's scripts send it to the 12000XP's. So the saved page can be run as if the selected unit were a
-6000XP on 12/12 firmware, the generation of our `ccaa-xx12xx` image. `python3 tools/monitor_center.py --6000xp` does that.
+6000XP on 12/12 firmware, the generation of our `ccaa-xx12xx` image. `python3 tools/monitor_center.py` does that.
 
 🟡 **This is weaker than a page saved for a real 6000XP.** What the scripts set by model is EG4's own answer. The rest is as the server
-wrote it for the 12000XP. So these ranges aren't in the data, and they raise no rating.
+wrote it for the 12000XP. So only the ranges below, which the scripts set for the 6000XP, are in the data, and they raise no rating.
 
 The scripts give the 6000XP these limits of its own:
 
@@ -99,6 +100,59 @@ The scripts give the 6000XP these limits of its own:
 - **All 50 settings compared with a write:** 24 are the same, 15 are narrower on the site and 11 go further.
 - **What it shows:** AC couple is a use of the generator port there, not of the smart load port as on the 12000XP. The system charge limits, the
   generator cool-down time and the generator schedule are hidden on 0F/0F and shown on 12/12.
+
+## The XR 60
+
+**The scripts do know the XR 60, under another name.** They call it `Flex100` (FlexBOSS 100). They recognise it by a battery of the
+higher voltage class, power code 12 and firmware `FCAA`, which is our XR 60 image's code. It uses the 18kPV's page.
+
+✅ **The firmware agrees.** EG4's list gives the 16 power codes of this type, and the limits our image works out fit 12 of them. The other four
+get its fallback ([table](wiring/ARM-UART5-dongle/topics/identity.md#xr-60)). That also settles that a real XR 60 is code 12, 18 kW, which we had only
+inferred from the spec sheet.
+
+The scripts set these ranges for it. Run as `FCAA-0709`, our image's release:
+
+| registers | the site | a write |
+|---|---|---|
+| HR 100, 169 cut-off voltages; HR 228 system charge limit | 75-118 V | ✅ the same |
+| HR 195 generator charge end; HR 201 PV charge stop | 80-118 V | ✅ the same |
+| HR 99, 144, 159, 213, 223 | 75-118 V | from 80 V |
+| HR 158, 194, 214, 222 | 75-118 V | up to 113 V |
+| HR 202 forced discharge stop | 75-115 V | up to 118 V |
+| HR 66, 74 charge powers | 0-54 kW | 0-16.5 kW at code 12 |
+| HR 82 discharge power | 0-50 kW | 0-16.5 kW at code 12 |
+| HR 103 feed-in power | 0-54 kW | 0-409.5 kW |
+| HR 206, 232 peak shaving powers | 0-54 kW | ⚠️ 0-25.5 kW |
+| HR 101 charge current | 0-160 A | 0-2240 A |
+| HR 102 discharge current | 0-655 A | 0-2240 A |
+
+- 54 kW is three units of 18 kW, so the site probably allows for a parallel system. 🟡 That is a guess.
+- 🟡 The site refuses to turn on AC coupling below `FCAA-0709`.
+- **No rating changed.** The XR 60 is still capped at medium by our own rule
+  ([method](wiring/ARM-UART5-dongle/provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+## The GridBOSS
+
+Its page (`workingMode/midbox`) isn't saved, but four scripts for it and for the older *Remote Set* page are public. The site's name for it is Midbox.
+
+- ✅ **Trip times:** the script divides them by 100, or by 10 with `FUNC_TRIP_TIME_UNIT` on. That is our trace of HR 179 bit 5, so that bit and the 12
+  trip times went to high.
+- **It reads HR 0-319.** So the site doesn't use the registers at 2000 and up in this script.
+- **Names without a range:** the grid trip points (HR 29-53), the generator's warm-up, cool-down and remote-off times, and the per-port switches.
+- 🟡 Smart port mode 3 is `INV` on the smaller GridBOSS Mini. An `EV Charger` option with the same number is commented out. Our image has no code for 3.
+- **Load shedding by total power (HR 2103, 2104) isn't in these scripts.**
+
+Its ranges for a 48 V system. With XR 60s as the inverters, all the port voltages become 70-120 V:
+
+| registers | the site | a write |
+|---|---|---|
+| HR 194, 195 generator charge start and end | 40-57 V, 42-59 V | ✅ the same |
+| HR 234-241 smart load start and end | 40-59 V, 40-59 V | 42-59 V, 40-57 V |
+| HR 246-253 AC couple start and end | 40-52 V, 48-59 V | 40-57 V, 42-59 V |
+| HR 262-269 shedding start and end | ⚠️ 40-52 V, 48-59 V | 42-59 V, 40-57 V |
+
+⚠️ **The shedding pair looks swapped on the site.** The firmware wants the start above the end, as for a smart load, and its defaults are 54 V and
+48 V. The site can't enter that start. It looks as if the AC couple limits were copied.
 
 ## When settings appeared
 
@@ -120,81 +174,81 @@ hold is open.
 
 ## EG4's names by register
 
-Tied by meaning, each to a setting that our own trace has at that register. Hours, minutes and on/off switches are left out.
+Tied by meaning, each to a setting that our own trace has at that register. Hours, minutes and on/off switches are left out. The 6000XP and XR 60 columns come from the other models' pages, run as those units.
 
-| EG4's name | our field | 12000XP | 18kPV |
-|---|---|---|---|
-| `MODEL_BIT_BATTERY_TYPE` | `BatteryType` | HR 0 b8-9 | HR 0 b8-9 |
-| `MODEL_BIT_LITHIUM_TYPE` | `LithiumType` | HR 0 b10-14 | HR 0 b10-14 |
-| `MODEL_BIT_LEAD_ACID_TYPE` | `LeadAcidCapacity` | HR 0 b10-14 | — |
-| `MODEL_BIT_MEASUREMENT` | `AFCIPollEn` | — | HR 1 b0 |
-| `MODEL_BIT_METER_BRAND` | `MeterBrand` | — | HR 1 b1-2 |
-| `HOLD_PV_INPUT_MODE` | `PVInputModel` | — | HR 20 |
-| `HOLD_START_PV_VOLT` | `StartPVVolt` | — | HR 22 |
-| `HOLD_AC_CHARGE_POWER_CMD` | `ACChgPowerCMD` | — | HR 66 |
-| `HOLD_AC_CHARGE_SOC_LIMIT` | `ACChgSOCLimit` | — | HR 67 |
-| `HOLD_FORCED_CHG_POWER_CMD` | `ChgFirstPowerCMD` | — | HR 74 |
-| `HOLD_FORCED_CHG_SOC_LIMIT` | `ChgFirstSOCLimit` | HR 75 | HR 75 |
-| `HOLD_FORCED_DISCHG_POWER_CMD` | `ForcedDischgPowerCMD` | — | HR 82 |
-| `HOLD_FORCED_DISCHG_SOC_LIMIT` | `ForcedDischgSOCLimit` | — | HR 83 |
-| `HOLD_LEAD_ACID_CHARGE_VOLT_REF` | `ChargeVoltRef_holding` | HR 99 | HR 99 |
-| `HOLD_LEAD_ACID_DISCHARGE_CUT_OFF_VOLT` | `CutVoltForDischg` | HR 100 | HR 100 |
-| `HOLD_LEAD_ACID_CHARGE_RATE` | `ChargeCurr` | HR 101 | HR 101 |
-| `HOLD_LEAD_ACID_DISCHARGE_RATE` | `DischgCurr` | HR 102 | HR 102 |
-| `HOLD_FEED_IN_GRID_POWER_PERCENT` | `MaxBackFlow` | HR 103 | HR 103 |
-| `HOLD_DISCHG_CUT_OFF_SOC_EOD` | `EOD` | HR 105 | HR 105 |
-| `BIT_CT_SAMPLE_RATIO` | `FunctionEn1_CTSampleRatio` | — | HR 110 b5-6 |
-| `HOLD_SET_MASTER_OR_SLAVE` | `SetSystemType` | HR 112 | HR 112 |
-| `HOLD_SET_COMPOSED_PHASE` | `SetComposedPhase` | HR 113 | HR 113 |
-| `HOLD_VBAT_START_DERATING` | `VbatStartDerating` | — | HR 118 |
-| `HOLD_CT_POWER_OFFSET` | `wCT_PowerOffset` | HR 119 | HR 119 |
-| `BIT_AC_CHARGE_TYPE` | `stSysEnable_ACChargeType` | HR 120 b1-3 | — |
-| `BIT_GENERATOR_CHARGE_TYPE` | `stSysEnable_GenChargeType` | HR 120 b7 | — |
-| `HOLD_SOC_LOW_LIMIT_EPS_DISCHG` | `SOCLowLimitForEPSDischg` | HR 125 | HR 125 |
-| `HOLD_FLOATING_VOLTAGE` | `FloatChargeVolt` | HR 144 | HR 144 |
-| `_12K_HOLD_LEAD_CAPACITY` | `BatteryCapacity` | HR 147 | — |
-| `HOLD_EQUALIZATION_VOLTAGE` | `EqualizationVolt` | HR 149 | — |
-| `HOLD_EQUALIZATION_PERIOD` | `EqualizationInterval` | HR 150 | — |
-| `HOLD_EQUALIZATION_TIME` | `EqualizationTime` | HR 151 | — |
-| `HOLD_AC_CHARGE_START_BATTERY_VOLTAGE` | `ACChgStartVolt` | HR 158 | HR 158 |
-| `HOLD_AC_CHARGE_END_BATTERY_VOLTAGE` | `ACChgEndVolt` | HR 159 | HR 159 |
-| `HOLD_AC_CHARGE_START_BATTERY_SOC` | `ACChgStartSOC` | HR 160 | HR 160 |
-| `HOLD_AC_CHARGE_END_BATTERY_SOC` | `ACChgEndSOC` | HR 161 | — |
-| `HOLD_BATTERY_WARNING_VOLTAGE` | `BatLowVoltage` | HR 162 | — |
-| `HOLD_BATTERY_WARNING_SOC` | `BatLowSOC` | HR 164 | — |
-| `HOLD_AC_CHARGE_BATTERY_CURRENT` | `ACChgBatCurrent` | HR 168 | — |
-| `HOLD_ON_GRID_EOD_VOLTAGE` | `OngridEOD_Voltage` | HR 169 | HR 169 |
-| `HOLD_MAX_AC_INPUT_POWER` | `MaxGridInputPower` | — | HR 176 |
-| `HOLD_MAX_GENERATOR_INPUT_POWER` | `GenRatePower` | HR 177 | HR 177 |
-| `BIT_FAN_1_MAX_SPEED` | `Fan1MaxSpeed` | HR 178 b1-7 | — |
-| `BIT_FAN_2_MAX_SPEED` | `Fan2MaxSpeed` | HR 178 b9-15 | — |
-| `OFF_GRID_HOLD_GEN_CHG_START_VOLT` | `GenChgStartVolt` | HR 194 | HR 194 |
-| `OFF_GRID_HOLD_GEN_CHG_END_VOLT` | `GenChgEndVolt` | HR 195 | HR 195 |
-| `OFF_GRID_HOLD_GEN_CHG_START_SOC` | `GenChgStartSOC` | HR 196 | HR 196 |
-| `OFF_GRID_HOLD_GEN_CHG_END_SOC` | `GenChgEndSOC` | HR 197 | HR 197 |
-| `OFF_GRID_HOLD_MAX_GEN_CHG_BAT_CURR` | `MaxGenChgBatCurr` | HR 198 | HR 198 |
-| `_12K_HOLD_CHARGE_FIRST_VOLT` | `PVChgFirstStopVolt` | HR 201 | HR 201 |
-| `_12K_HOLD_STOP_DISCHG_VOLT` | `ForcedDischgStopVolt` | — | HR 202 |
-| `_12K_HOLD_LEAD_CAPACITY` | `BatCapacityMirror` | — | HR 204 |
-| `_12K_HOLD_GRID_TYPE` | `GridType` | — | HR 205 |
-| `_12K_HOLD_GRID_PEAK_SHAVING_POWER` | `PeakShavingPower1` | — | HR 206 |
-| `_12K_HOLD_GRID_PEAK_SHAVING_SOC` | `PeakShavingStartSOC1` | — | HR 207 |
-| `_12K_HOLD_GRID_PEAK_SHAVING_VOLT` | `PeakShavingStartVolt1` | — | HR 208 |
-| `_12K_HOLD_SMART_LOAD_START_VOLT` | `SmartLoadStartVolt` | HR 213 | HR 213 |
-| `_12K_HOLD_SMART_LOAD_END_VOLT` | `SmartLoadEndVolt` | HR 214 | HR 214 |
-| `_12K_HOLD_SMART_LOAD_START_SOC` | `SmartLoadStartSOC` | HR 215 | HR 215 |
-| `_12K_HOLD_SMART_LOAD_END_SOC` | `SmartLoadEndSOC` | HR 216 | HR 216 |
-| `_12K_HOLD_START_PV_POWER` | `SmartLoadStartPVPower` | HR 217 | HR 217 |
-| `_12K_HOLD_GRID_PEAK_SHAVING_SOC_2` | `PeakShavingStartSOC2` | — | HR 218 |
-| `_12K_HOLD_GRID_PEAK_SHAVING_VOLT_2` | `PeakShavingStartVolt2` | — | HR 219 |
-| `_12K_HOLD_AC_COUPLE_START_SOC` | `ACCoupleStartSOC` | HR 220 | HR 220 |
-| `_12K_HOLD_AC_COUPLE_END_SOC` | `ACCoupleEndSOC` | HR 221 | HR 221 |
-| `_12K_HOLD_AC_COUPLE_START_VOLT` | `ACCoupleStartVolt` | HR 222 | HR 222 |
-| `_12K_HOLD_AC_COUPLE_END_VOLT` | `ACCoupleEndVolt` | HR 223 | HR 223 |
-| `HOLD_SYSTEM_CHARGE_SOC_LIMIT` | `SystemChargeSOCLimit` | HR 227 | HR 227 |
-| `HOLD_SYSTEM_CHARGE_VOLT_LIMIT` | `SystemChargeVoltLimit` | HR 228 | HR 228 |
-| `_12K_HOLD_GRID_PEAK_SHAVING_POWER_2` | `PeakShavingPower2` | — | HR 232 |
-| `_12K_HOLD_GEN_COOL_DOWN_TIME` | `GenCoolTime` | HR 237 | HR 237 |
+| EG4's name | our field | 12000XP | 18kPV | 6000XP | XR 60 |
+|---|---|---|---|---|---|
+| `MODEL_BIT_BATTERY_TYPE` | `BatteryType` | HR 0 b8-9 | HR 0 b8-9 | HR 0 b8-9 | HR 0 b8-9 |
+| `MODEL_BIT_LITHIUM_TYPE` | `LithiumType` | HR 0 b10-14 | HR 0 b10-14 | HR 0 b10-14 | HR 0 b10-14 |
+| `MODEL_BIT_LEAD_ACID_TYPE` | `LeadAcidCapacity` | HR 0 b10-14 | — | HR 0 b10-14 | — |
+| `MODEL_BIT_MEASUREMENT` | `AFCIPollEn` | — | HR 1 b0 | — | HR 1 b0 |
+| `MODEL_BIT_METER_BRAND` | `MeterBrand` | — | HR 1 b1-2 | — | HR 1 b1-2 |
+| `HOLD_PV_INPUT_MODE` | `PVInputModel` | — | HR 20 | — | HR 20 |
+| `HOLD_START_PV_VOLT` | `StartPVVolt` | — | HR 22 | — | HR 22 |
+| `HOLD_AC_CHARGE_POWER_CMD` | `ACChgPowerCMD` | — | HR 66 | — | HR 66 |
+| `HOLD_AC_CHARGE_SOC_LIMIT` | `ACChgSOCLimit` | — | HR 67 | — | HR 67 |
+| `HOLD_FORCED_CHG_POWER_CMD` | `ChgFirstPowerCMD` | — | HR 74 | — | HR 74 |
+| `HOLD_FORCED_CHG_SOC_LIMIT` | `ChgFirstSOCLimit` | HR 75 | HR 75 | HR 75 | HR 75 |
+| `HOLD_FORCED_DISCHG_POWER_CMD` | `ForcedDischgPowerCMD` | — | HR 82 | — | HR 82 |
+| `HOLD_FORCED_DISCHG_SOC_LIMIT` | `ForcedDischgSOCLimit` | — | HR 83 | — | HR 83 |
+| `HOLD_LEAD_ACID_CHARGE_VOLT_REF` | `ChargeVoltRef_holding` | HR 99 | HR 99 | HR 99 | HR 99 |
+| `HOLD_LEAD_ACID_DISCHARGE_CUT_OFF_VOLT` | `CutVoltForDischg` | HR 100 | HR 100 | HR 100 | HR 100 |
+| `HOLD_LEAD_ACID_CHARGE_RATE` | `ChargeCurr` | HR 101 | HR 101 | HR 101 | HR 101 |
+| `HOLD_LEAD_ACID_DISCHARGE_RATE` | `DischgCurr` | HR 102 | HR 102 | HR 102 | HR 102 |
+| `HOLD_FEED_IN_GRID_POWER_PERCENT` | `MaxBackFlow` | HR 103 | HR 103 | HR 103 | HR 103 |
+| `HOLD_DISCHG_CUT_OFF_SOC_EOD` | `EOD` | HR 105 | HR 105 | HR 105 | HR 105 |
+| `BIT_CT_SAMPLE_RATIO` | `FunctionEn1_CTSampleRatio` | — | HR 110 b5-6 | — | HR 110 b5-6 |
+| `HOLD_SET_MASTER_OR_SLAVE` | `SetSystemType` | HR 112 | HR 112 | HR 112 | HR 112 |
+| `HOLD_SET_COMPOSED_PHASE` | `SetComposedPhase` | HR 113 | HR 113 | HR 113 | HR 113 |
+| `HOLD_VBAT_START_DERATING` | `VbatStartDerating` | — | HR 118 | — | HR 118 |
+| `HOLD_CT_POWER_OFFSET` | `wCT_PowerOffset` | HR 119 | HR 119 | HR 119 | HR 119 |
+| `BIT_AC_CHARGE_TYPE` | `stSysEnable_ACChargeType` | HR 120 b1-3 | — | HR 120 b1-3 | HR 120 b1-3 |
+| `BIT_GENERATOR_CHARGE_TYPE` | `stSysEnable_GenChargeType` | HR 120 b7 | — | HR 120 b7 | — |
+| `HOLD_SOC_LOW_LIMIT_EPS_DISCHG` | `SOCLowLimitForEPSDischg` | HR 125 | HR 125 | HR 125 | HR 125 |
+| `HOLD_FLOATING_VOLTAGE` | `FloatChargeVolt` | HR 144 | HR 144 | HR 144 | HR 144 |
+| `_12K_HOLD_LEAD_CAPACITY` | `BatteryCapacity` | HR 147 | — | HR 147 | — |
+| `HOLD_EQUALIZATION_VOLTAGE` | `EqualizationVolt` | HR 149 | — | HR 149 | — |
+| `HOLD_EQUALIZATION_PERIOD` | `EqualizationInterval` | HR 150 | — | HR 150 | — |
+| `HOLD_EQUALIZATION_TIME` | `EqualizationTime` | HR 151 | — | HR 151 | — |
+| `HOLD_AC_CHARGE_START_BATTERY_VOLTAGE` | `ACChgStartVolt` | HR 158 | HR 158 | HR 158 | HR 158 |
+| `HOLD_AC_CHARGE_END_BATTERY_VOLTAGE` | `ACChgEndVolt` | HR 159 | HR 159 | HR 159 | HR 159 |
+| `HOLD_AC_CHARGE_START_BATTERY_SOC` | `ACChgStartSOC` | HR 160 | HR 160 | HR 160 | HR 160 |
+| `HOLD_AC_CHARGE_END_BATTERY_SOC` | `ACChgEndSOC` | HR 161 | — | HR 161 | — |
+| `HOLD_BATTERY_WARNING_VOLTAGE` | `BatLowVoltage` | HR 162 | — | HR 162 | — |
+| `HOLD_BATTERY_WARNING_SOC` | `BatLowSOC` | HR 164 | — | HR 164 | — |
+| `HOLD_AC_CHARGE_BATTERY_CURRENT` | `ACChgBatCurrent` | HR 168 | — | HR 168 | — |
+| `HOLD_ON_GRID_EOD_VOLTAGE` | `OngridEOD_Voltage` | HR 169 | HR 169 | HR 169 | HR 169 |
+| `HOLD_MAX_AC_INPUT_POWER` | `MaxGridInputPower` | — | HR 176 | — | HR 176 |
+| `HOLD_MAX_GENERATOR_INPUT_POWER` | `GenRatePower` | HR 177 | HR 177 | HR 177 | HR 177 |
+| `BIT_FAN_1_MAX_SPEED` | `Fan1MaxSpeed` | HR 178 b1-7 | — | HR 178 b1-7 | — |
+| `BIT_FAN_2_MAX_SPEED` | `Fan2MaxSpeed` | HR 178 b9-15 | — | HR 178 b9-15 | — |
+| `OFF_GRID_HOLD_GEN_CHG_START_VOLT` | `GenChgStartVolt` | HR 194 | HR 194 | HR 194 | HR 194 |
+| `OFF_GRID_HOLD_GEN_CHG_END_VOLT` | `GenChgEndVolt` | HR 195 | HR 195 | HR 195 | HR 195 |
+| `OFF_GRID_HOLD_GEN_CHG_START_SOC` | `GenChgStartSOC` | HR 196 | HR 196 | HR 196 | HR 196 |
+| `OFF_GRID_HOLD_GEN_CHG_END_SOC` | `GenChgEndSOC` | HR 197 | HR 197 | HR 197 | HR 197 |
+| `OFF_GRID_HOLD_MAX_GEN_CHG_BAT_CURR` | `MaxGenChgBatCurr` | HR 198 | HR 198 | HR 198 | HR 198 |
+| `_12K_HOLD_CHARGE_FIRST_VOLT` | `PVChgFirstStopVolt` | HR 201 | HR 201 | HR 201 | HR 201 |
+| `_12K_HOLD_STOP_DISCHG_VOLT` | `ForcedDischgStopVolt` | — | HR 202 | — | HR 202 |
+| `_12K_HOLD_LEAD_CAPACITY` | `BatCapacityMirror` | — | HR 204 | — | HR 204 |
+| `_12K_HOLD_GRID_TYPE` | `GridType` | — | HR 205 | — | HR 205 |
+| `_12K_HOLD_GRID_PEAK_SHAVING_POWER` | `PeakShavingPower1` | — | HR 206 | — | HR 206 |
+| `_12K_HOLD_GRID_PEAK_SHAVING_SOC` | `PeakShavingStartSOC1` | — | HR 207 | — | HR 207 |
+| `_12K_HOLD_GRID_PEAK_SHAVING_VOLT` | `PeakShavingStartVolt1` | — | HR 208 | — | HR 208 |
+| `_12K_HOLD_SMART_LOAD_START_VOLT` | `SmartLoadStartVolt` | HR 213 | HR 213 | HR 213 | HR 213 |
+| `_12K_HOLD_SMART_LOAD_END_VOLT` | `SmartLoadEndVolt` | HR 214 | HR 214 | HR 214 | HR 214 |
+| `_12K_HOLD_SMART_LOAD_START_SOC` | `SmartLoadStartSOC` | HR 215 | HR 215 | HR 215 | HR 215 |
+| `_12K_HOLD_SMART_LOAD_END_SOC` | `SmartLoadEndSOC` | HR 216 | HR 216 | HR 216 | HR 216 |
+| `_12K_HOLD_START_PV_POWER` | `SmartLoadStartPVPower` | HR 217 | HR 217 | HR 217 | HR 217 |
+| `_12K_HOLD_GRID_PEAK_SHAVING_SOC_2` | `PeakShavingStartSOC2` | — | HR 218 | — | HR 218 |
+| `_12K_HOLD_GRID_PEAK_SHAVING_VOLT_2` | `PeakShavingStartVolt2` | — | HR 219 | — | HR 219 |
+| `_12K_HOLD_AC_COUPLE_START_SOC` | `ACCoupleStartSOC` | HR 220 | HR 220 | HR 220 | HR 220 |
+| `_12K_HOLD_AC_COUPLE_END_SOC` | `ACCoupleEndSOC` | HR 221 | HR 221 | HR 221 | HR 221 |
+| `_12K_HOLD_AC_COUPLE_START_VOLT` | `ACCoupleStartVolt` | HR 222 | HR 222 | HR 222 | HR 222 |
+| `_12K_HOLD_AC_COUPLE_END_VOLT` | `ACCoupleEndVolt` | HR 223 | HR 223 | HR 223 | HR 223 |
+| `HOLD_SYSTEM_CHARGE_SOC_LIMIT` | `SystemChargeSOCLimit` | HR 227 | HR 227 | HR 227 | HR 227 |
+| `HOLD_SYSTEM_CHARGE_VOLT_LIMIT` | `SystemChargeVoltLimit` | HR 228 | HR 228 | HR 228 | HR 228 |
+| `_12K_HOLD_GRID_PEAK_SHAVING_POWER_2` | `PeakShavingPower2` | — | HR 232 | — | HR 232 |
+| `_12K_HOLD_GEN_COOL_DOWN_TIME` | `GenCoolTime` | HR 237 | HR 237 | HR 237 | HR 237 |
 
 ## Doing it again
 
@@ -210,5 +264,8 @@ For a newly saved page, add it to `PAGES` in the tool.
 
 - **The pages leave out what the owner's account can't see**, such as the grid-protection and reactive-power settings. The site's scripts name
   many of them, but their labels and ranges are on the older *Remote Set* pages.
+- **No register numbers turned up in any script.** They only show the blocks that the site reads.
+- **More script names may exist.** About 330 likely names were tried. Six more files turned up, all now in the factory repo; the scripts behind the
+  live-data page weren't among them.
 - **A page saved after pressing *Read*** (the live page, not its source) would show each name with its value. Next to a register dump taken at the
   same time, that would tie names to registers directly.

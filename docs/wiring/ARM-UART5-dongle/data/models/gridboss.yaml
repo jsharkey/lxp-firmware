@@ -210,29 +210,29 @@ HR:
   28: {field: GridFreqConnHigh, rating: inherited, range: {write: 5001-6700}, default: 6010}
   29: {field: GridVoltLimit1Low, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 1200-2399}, default: 2112, note: "The range is with the defaults loaded."}
   30: {field: GridVoltLimit1High, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2401-2880}, default: 2640, note: "The range is with the defaults loaded."}
-  31: {field: GridVoltLimit1LowTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 2100, note: "0.1 s with HR 179 bit 5 set."}
-  32: {field: GridVoltLimit1HighTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 1300, note: "0.1 s with HR 179 bit 5 set."}
+  31: {field: GridVoltLimit1LowTime, unit: s, scale: 0.01, decimals: 2, rating: high, range: {write: 1-65535}, default: 2100, note: "0.1 s with HR 179 bit 5 set."}
+  32: {field: GridVoltLimit1HighTime, unit: s, scale: 0.01, decimals: 2, rating: high, range: {write: 1-65535}, default: 1300, note: "0.1 s with HR 179 bit 5 set."}
   33: {field: GridVoltLimit2Low, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 1200-2112}, default: 1200, note: "The range is with the defaults loaded."}
   34: {field: GridVoltLimit2High, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2640-2880}, default: 2880, note: "The range is with the defaults loaded."}
-  35: {field: GridVoltLimit2LowTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 200, note: "0.1 s with HR 179 bit 5 set."}
-  36: {field: GridVoltLimit2HighTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 16, note: "0.1 s with HR 179 bit 5 set."}
+  35: {field: GridVoltLimit2LowTime, unit: s, scale: 0.01, decimals: 2, rating: high, range: {write: 1-65535}, default: 200, note: "0.1 s with HR 179 bit 5 set."}
+  36: {field: GridVoltLimit2HighTime, unit: s, scale: 0.01, decimals: 2, rating: high, range: {write: 1-65535}, default: 16, note: "0.1 s with HR 179 bit 5 set."}
   37: {field: GridVoltLimit3Low, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-1200}, default: 1200, note: "Also the lowest generator voltage that is accepted. The range is with the defaults loaded."}
   38: {field: GridVoltLimit3High, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2880-3200}, default: 2880, note: "Also the highest generator voltage that is accepted. The range is with the defaults loaded."}
-  39: {field: GridVoltLimit3LowTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 200, note: "0.1 s with HR 179 bit 5 set."}
-  40: {field: GridVoltLimit3HighTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 16, note: "0.1 s with HR 179 bit 5 set."}
+  39: {field: GridVoltLimit3LowTime, unit: s, scale: 0.01, decimals: 2, rating: high, range: {write: 1-65535}, default: 200, note: "0.1 s with HR 179 bit 5 set."}
+  40: {field: GridVoltLimit3HighTime, unit: s, scale: 0.01, decimals: 2, rating: high, range: {write: 1-65535}, default: 16, note: "0.1 s with HR 179 bit 5 set."}
   41: {field: GridVoltMovAvgHigh, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2401-3200}, default: 2640}
   42: {field: GridFreqLimit1Low, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 5650-5999}, default: 5850, note: "The range is with the defaults loaded."}
   43: {field: GridFreqLimit1High, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 5001-6200}, default: 6120, note: "The range is with the defaults loaded."}
-  44: {field: GridFreqLimit1LowTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 30000, note: "0.1 s with HR 179 bit 5 set."}
-  45: {field: GridFreqLimit1HighTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 30000, note: "0.1 s with HR 179 bit 5 set."}
+  44: {field: GridFreqLimit1LowTime, unit: s, scale: 0.01, decimals: 2, rating: high, range: {write: 1-65535}, default: 30000, note: "0.1 s with HR 179 bit 5 set."}
+  45: {field: GridFreqLimit1HighTime, unit: s, scale: 0.01, decimals: 2, rating: high, range: {write: 1-65535}, default: 30000, note: "0.1 s with HR 179 bit 5 set."}
   46: {field: GridFreqLimit2Low, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 5650-5850}, default: 5650, note: "The range is with the defaults loaded."}
   47: {field: GridFreqLimit2High, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 6120-6200}, default: 6200, note: "The range is with the defaults loaded."}
-  48: {field: GridFreqLimit2LowTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 16, note: "0.1 s with HR 179 bit 5 set."}
-  49: {field: GridFreqLimit2HighTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 16, note: "0.1 s with HR 179 bit 5 set."}
+  48: {field: GridFreqLimit2LowTime, unit: s, scale: 0.01, decimals: 2, rating: high, range: {write: 1-65535}, default: 16, note: "0.1 s with HR 179 bit 5 set."}
+  49: {field: GridFreqLimit2HighTime, unit: s, scale: 0.01, decimals: 2, rating: high, range: {write: 1-65535}, default: 16, note: "0.1 s with HR 179 bit 5 set."}
   50: {field: GridFreqLimit3Low, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 4500-5650}, default: 5650, note: "The range is with the defaults loaded."}
   51: {field: GridFreqLimit3High, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 6200-6700}, default: 6200, note: "The range is with the defaults loaded."}
-  52: {field: GridFreqLimit3LowTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 16, note: "0.1 s with HR 179 bit 5 set."}
-  53: {field: GridFreqLimit3HighTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 16, note: "0.1 s with HR 179 bit 5 set."}
+  52: {field: GridFreqLimit3LowTime, unit: s, scale: 0.01, decimals: 2, rating: high, range: {write: 1-65535}, default: 16, note: "0.1 s with HR 179 bit 5 set."}
+  53: {field: GridFreqLimit3HighTime, unit: s, scale: 0.01, decimals: 2, rating: high, range: {write: 1-65535}, default: 16, note: "0.1 s with HR 179 bit 5 set."}
   54: {field: MaxQPercentForQV, rating: inherited, range: {write: 0-80}, default: 44}
   55: {field: V1L, rating: inherited, range: {write: 0-65535}, default: 2352}
   56: {field: V2L, rating: inherited, range: {write: 0-2399}, default: 2208}
@@ -363,7 +363,7 @@ HR:
   179 b2: {field: AFCIAlarmClr, rating: inherited, range: {write: 0-1}, default: 0, note: "Cleared at every start."}
   179 b3: {field: BatWakeupEn, rating: inherited, range: {write: 0-1}, default: 0}
   179 b4: {field: VoltWattEn, rating: inherited, range: {write: 0-1}, default: 0}
-  179 b5: {field: TriptimeUnit, unit: enum, rating: medium, range: {write: 0-1}, default: 0, note: "1 makes every trip time ten times longer."}
+  179 b5: {field: TriptimeUnit, unit: enum, rating: high, range: {write: 0-1}, default: 0, note: "1 makes every trip time ten times longer."}
   179 b6: {field: ActPowerCMDEn, rating: inherited, range: {write: 0-1}, default: 1}
   179 b7: {field: GridPeakShavingEn, rating: inherited, range: {write: 0-1}, default: 0}
   179 b8: {field: GenBoostEn, rating: inherited, range: {write: 0-1}, default: 0}
@@ -388,8 +388,8 @@ HR:
   191: {field: P3_QP, rating: inherited, range: {write: 0-100}, default: 100}
   192: {field: P4_QP, rating: inherited, range: {write: 0-100}, default: 100}
   193: {field: UVFIncreaseRatio, rating: inherited, range: {write: 0-100}, default: 20}
-  194: {field: GenChgStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 400-570}, note: "Must stay below HR 195."}
-  195: {field: GenChgEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 420-590}, note: "Must stay above HR 194."}
+  194: {field: GenChgStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 400-570, site: 400-570}, note: "Must stay below HR 195."}
+  195: {field: GenChgEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 420-590, site: 420-590}, note: "Must stay above HR 194."}
   196: {field: GenChgStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-95}, note: "Must stay below HR 197."}
   197: {field: GenChgEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 5-100}, note: "Must stay above HR 196."}
   198: {field: MaxGenChgBatCurr, unit: A, scale: 1, decimals: 0, rating: high, range: {write: 0-4000, manual: 0-250}, note: "Sent to the inverters."}
@@ -431,17 +431,17 @@ HR:
   229 b12-15: {field: SheddingEnable, unit: bits, scale: 1, decimals: 0, rating: high, range: {write: 0-15}, default: 0}
   230-233 b0-7: {field: SmartLoadStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 5-100}, default: 90, source: firmware trace, note: "One per smart port, 1-4 in order. At least 5 above the end SOC, in the same register."}
   230-233 b8-15: {field: SmartLoadEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-95}, default: 60, source: firmware trace, note: "At least 5 below the start SOC. At exactly the end value the port goes off."}
-  234, 236, 238, 240: {field: SmartLoadStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 420-590}, default: 540, source: firmware trace, note: "One per smart port, 1-4 in order. Write first the half that widens the gap."}
-  235, 237, 239, 241: {field: SmartLoadEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 400-570}, default: 480, source: firmware trace, note: "At exactly the end value the port goes off."}
+  234, 236, 238, 240: {field: SmartLoadStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 420-590, site: 400-590}, default: 540, source: firmware trace, note: "One per smart port, 1-4 in order. Write first the half that widens the gap."}
+  235, 237, 239, 241: {field: SmartLoadEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 400-570, site: 400-590}, default: 480, source: firmware trace, note: "At exactly the end value the port goes off."}
   242-245 b0-7: {field: ACCoupleStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-250}, default: 50, source: firmware trace, note: "One per smart port, 1-4 in order. At least 5 below the end SOC, in the same register."}
   242-245 b8-15: {field: ACCoupleEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 5-255}, default: 90, source: firmware trace, note: "At least 5 above the start SOC. An end above 100 is accepted but never reached."}
-  246, 248, 250, 252: {field: ACCoupleStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 400-570}, default: 500, source: firmware trace, note: "One per smart port, 1-4 in order."}
-  247, 249, 251, 253: {field: ACCoupleEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 420-590}, default: 540, source: firmware trace}
+  246, 248, 250, 252: {field: ACCoupleStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 400-570, site: 400-520}, default: 500, source: firmware trace, note: "One per smart port, 1-4 in order."}
+  247, 249, 251, 253: {field: ACCoupleEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 420-590, site: 480-590}, default: 540, source: firmware trace}
   254-257: {field: SheddingStartPVPower, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-255}, default: 0, note: "Keeps the low byte of a larger value."}
   258-261 b0-7: {field: SheddingStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 5-100}, default: 90, note: "At least 5 above the end SOC, in the same register."}
   258-261 b8-15: {field: SheddingEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-95}, default: 60}
-  262, 264, 266, 268: {field: SheddingStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 420-590}, default: 540}
-  263, 265, 267, 269: {field: SheddingEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 400-570}, default: 480}
+  262, 264, 266, 268: {field: SheddingStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 420-590, site: 400-520}, default: 540}
+  263, 265, 267, 269: {field: SheddingEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 400-570, site: 480-590}, default: 480}
   270, 276, 282, 288 b0-7: {field: SmartLoadT1StartHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
   270, 276, 282, 288 b8-15: {field: SmartLoadT1StartMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
   271, 277, 283, 289 b0-7: {field: SmartLoadT1EndHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}

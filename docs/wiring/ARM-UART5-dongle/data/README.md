@@ -76,7 +76,7 @@ make dongle-docs
     model's manual isn't one: its range goes in a `note`.
   - `write` is what a Modbus write accepts, or `none` (read-only), `ignored` (accepted, not stored) or `command` (write-only).
   - `boot` is what survives a restart, and `pdf` what the Modbus PDF says.
-  - `site` is what EG4's Monitor Center settings page takes on that model. It is a citation and never offered, as one page serves every
+  - `site` is what EG4's Monitor Center settings page, or a script behind it, takes on that model. It is a citation and never offered, as one page serves every
     firmware. [`tools/monitor_center.py`](../../../../tools/monitor_center.py) fills it in; don't edit it by hand.
   - `unknown` is a range that our docs don't attribute. It is never offered.
   - A signed value's range is written with two dots, `-199..199`.

@@ -26731,7 +26731,8 @@
      "traced": true,
      "range": {
       "write": "0-110",
-      "manual": "0-125"
+      "manual": "0-125",
+      "site": "0-140"
      },
      "default": 110,
      "high": true,
@@ -26753,7 +26754,8 @@
      "traced": true,
      "range": {
       "write": "0-110",
-      "manual": "10-140"
+      "manual": "10-140",
+      "site": "0-140"
      },
      "default": 110,
      "note": "EG4's Monitor Center scripts also give 140 A, but a write above 110 is refused.",
@@ -28044,7 +28046,8 @@
      "traced": true,
      "range": {
       "write": "0-110",
-      "manual": "0-125"
+      "manual": "0-125",
+      "site": "0-125"
      },
      "default": 30,
      "high": true,
@@ -28142,7 +28145,8 @@
      "traced": true,
      "range": {
       "write": "0-7370",
-      "manual": "0-7369"
+      "manual": "0-7369",
+      "site": "0-7370"
      },
      "default": 7370,
      "note": "The limit is worked out as it runs.",
@@ -28685,7 +28689,8 @@
      "traced": true,
      "range": {
       "write": "1-110",
-      "manual": "0-110"
+      "manual": "0-110",
+      "site": "0-110"
      },
      "default": 30,
      "high": true,
@@ -31693,6 +31698,7 @@
       "write": "0-7"
      },
      "default": 0,
+     "note": "The low three bits of a four-bit code; the top one is HR 1 bit 8. The power limits set by code 12 are those of an 18 kW unit, and EG4's Monitor Center scripts take code 12 as this model's.",
      "high": false,
      "tranche": 1.1,
      "offer": [
@@ -33547,7 +33553,8 @@
      "decimals": 1,
      "rating": "medium",
      "range": {
-      "write": "0-165"
+      "write": "0-165",
+      "site": "0-540"
      },
      "default": 50,
      "note": "A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set.",
@@ -33840,7 +33847,8 @@
      "decimals": 1,
      "rating": "medium",
      "range": {
-      "write": "0-165"
+      "write": "0-165",
+      "site": "0-540"
      },
      "default": 50,
      "note": "A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set.",
@@ -34121,7 +34129,8 @@
      "decimals": 1,
      "rating": "medium",
      "range": {
-      "write": "0-165"
+      "write": "0-165",
+      "site": "0-500"
      },
      "default": 50,
      "note": "A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set.",
@@ -34595,7 +34604,8 @@
      "decimals": 1,
      "rating": "medium",
      "range": {
-      "write": "800-1180"
+      "write": "800-1180",
+      "site": "750-1180"
      },
      "default": 1050,
      "high": false,
@@ -34615,7 +34625,8 @@
      "decimals": 1,
      "rating": "medium",
      "range": {
-      "write": "750-1180"
+      "write": "750-1180",
+      "site": "750-1180"
      },
      "default": 750,
      "high": false,
@@ -34635,7 +34646,8 @@
      "decimals": 0,
      "rating": "medium",
      "range": {
-      "write": "0-2240"
+      "write": "0-2240",
+      "site": "0-160"
      },
      "default": 120,
      "note": "The inverter and battery limits are far below the write range.",
@@ -34656,7 +34668,8 @@
      "decimals": 0,
      "rating": "medium",
      "range": {
-      "write": "0-2240"
+      "write": "0-2240",
+      "site": "0-655"
      },
      "default": 120,
      "note": "The inverter and battery limits are far below the write range.",
@@ -34677,7 +34690,8 @@
      "decimals": 1,
      "rating": "medium",
      "range": {
-      "write": "0-4095"
+      "write": "0-4095",
+      "site": "0-540"
      },
      "default": 120,
      "needs": "HR 21 bit 15",
@@ -35638,7 +35652,8 @@
      "decimals": 1,
      "rating": "medium",
      "range": {
-      "write": "800-1180"
+      "write": "800-1180",
+      "site": "750-1180"
      },
      "default": 1000,
      "high": false,
@@ -35658,7 +35673,8 @@
      "decimals": 1,
      "rating": "medium",
      "range": {
-      "write": "750-1130"
+      "write": "750-1130",
+      "site": "750-1180"
      },
      "default": 750,
      "high": false,
@@ -35678,7 +35694,8 @@
      "decimals": 1,
      "rating": "medium",
      "range": {
-      "write": "800-1180"
+      "write": "800-1180",
+      "site": "750-1180"
      },
      "default": 1050,
      "high": false,
@@ -35719,7 +35736,8 @@
      "decimals": 1,
      "rating": "medium",
      "range": {
-      "write": "750-1180"
+      "write": "750-1180",
+      "site": "750-1180"
      },
      "default": 750,
      "high": false,
@@ -36406,7 +36424,8 @@
      "decimals": 1,
      "rating": "medium",
      "range": {
-      "write": "750-1130"
+      "write": "750-1130",
+      "site": "750-1180"
      },
      "default": 750,
      "high": false,
@@ -36426,7 +36445,8 @@
      "decimals": 1,
      "rating": "medium",
      "range": {
-      "write": "800-1180"
+      "write": "800-1180",
+      "site": "800-1180"
      },
      "default": 1050,
      "high": false,
@@ -36510,7 +36530,8 @@
       "unit": "medium"
      },
      "range": {
-      "write": "800-1180"
+      "write": "800-1180",
+      "site": "800-1180"
      },
      "default": 1050,
      "high": false,
@@ -36533,7 +36554,8 @@
       "unit": "medium"
      },
      "range": {
-      "write": "750-1180"
+      "write": "750-1180",
+      "site": "750-1150"
      },
      "default": 750,
      "high": false,
@@ -36644,7 +36666,8 @@
      "decimals": 1,
      "rating": "medium",
      "range": {
-      "write": "0-255"
+      "write": "0-255",
+      "site": "0-540"
      },
      "default": 0,
      "needs": "HR 179 bit 7",
@@ -36687,7 +36710,8 @@
      "decimals": 1,
      "rating": "medium",
      "range": {
-      "write": "751-1180"
+      "write": "751-1180",
+      "site": "750-1180"
      },
      "default": 1000,
      "note": "Stops 2.0 V above it. HR 179 bit 10 selects voltage.",
@@ -36880,7 +36904,8 @@
       "unit": "medium"
      },
      "range": {
-      "write": "800-1180"
+      "write": "800-1180",
+      "site": "750-1180"
      },
      "default": 1000,
      "high": false,
@@ -36903,7 +36928,8 @@
       "unit": "medium"
      },
      "range": {
-      "write": "750-1130"
+      "write": "750-1130",
+      "site": "750-1180"
      },
      "default": 800,
      "high": false,
@@ -37004,7 +37030,8 @@
      "decimals": 1,
      "rating": "medium",
      "range": {
-      "write": "751-1180"
+      "write": "751-1180",
+      "site": "750-1180"
      },
      "default": 1000,
      "note": "Stops 2.0 V above it. HR 179 bit 10 selects voltage.",
@@ -37025,7 +37052,8 @@
      "decimals": 0,
      "rating": "medium",
      "range": {
-      "write": "0-100"
+      "write": "0-100",
+      "site": "0-80"
      },
      "default": 100,
      "high": false,
@@ -37045,7 +37073,8 @@
      "decimals": 0,
      "rating": "medium",
      "range": {
-      "write": "1-255"
+      "write": "1-255",
+      "site": "0-100"
      },
      "default": 255,
      "high": false,
@@ -37068,7 +37097,8 @@
       "unit": "medium"
      },
      "range": {
-      "write": "750-1130"
+      "write": "750-1130",
+      "site": "750-1180"
      },
      "default": 750,
      "high": false,
@@ -37091,7 +37121,8 @@
       "unit": "medium"
      },
      "range": {
-      "write": "800-1180"
+      "write": "800-1180",
+      "site": "750-1180"
      },
      "default": 1180,
      "high": false,
@@ -37243,7 +37274,8 @@
       "unit": "medium"
      },
      "range": {
-      "write": "750-1180"
+      "write": "750-1180",
+      "site": "750-1180"
      },
      "default": 1180,
      "note": "Used with HR 179 bit 9 set. Charging starts again 2.0 V below it.",
@@ -37264,7 +37296,8 @@
      "decimals": 1,
      "rating": "medium",
      "range": {
-      "write": "0-255"
+      "write": "0-255",
+      "site": "0-540"
      },
      "default": 0,
      "needs": "HR 179 bit 7",
@@ -40336,13 +40369,13 @@
      "unit": "s",
      "scale": 0.01,
      "decimals": 2,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "1-65535"
      },
      "default": 2100,
      "note": "0.1 s with HR 179 bit 5 set.",
-     "high": false,
+     "high": true,
      "offer": [
       1,
       65535
@@ -40356,13 +40389,13 @@
      "unit": "s",
      "scale": 0.01,
      "decimals": 2,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "1-65535"
      },
      "default": 1300,
      "note": "0.1 s with HR 179 bit 5 set.",
-     "high": false,
+     "high": true,
      "offer": [
       1,
       65535
@@ -40416,13 +40449,13 @@
      "unit": "s",
      "scale": 0.01,
      "decimals": 2,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "1-65535"
      },
      "default": 200,
      "note": "0.1 s with HR 179 bit 5 set.",
-     "high": false,
+     "high": true,
      "offer": [
       1,
       65535
@@ -40436,13 +40469,13 @@
      "unit": "s",
      "scale": 0.01,
      "decimals": 2,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "1-65535"
      },
      "default": 16,
      "note": "0.1 s with HR 179 bit 5 set.",
-     "high": false,
+     "high": true,
      "offer": [
       1,
       65535
@@ -40496,13 +40529,13 @@
      "unit": "s",
      "scale": 0.01,
      "decimals": 2,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "1-65535"
      },
      "default": 200,
      "note": "0.1 s with HR 179 bit 5 set.",
-     "high": false,
+     "high": true,
      "offer": [
       1,
       65535
@@ -40516,13 +40549,13 @@
      "unit": "s",
      "scale": 0.01,
      "decimals": 2,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "1-65535"
      },
      "default": 16,
      "note": "0.1 s with HR 179 bit 5 set.",
-     "high": false,
+     "high": true,
      "offer": [
       1,
       65535
@@ -40595,13 +40628,13 @@
      "unit": "s",
      "scale": 0.01,
      "decimals": 2,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "1-65535"
      },
      "default": 30000,
      "note": "0.1 s with HR 179 bit 5 set.",
-     "high": false,
+     "high": true,
      "offer": [
       1,
       65535
@@ -40615,13 +40648,13 @@
      "unit": "s",
      "scale": 0.01,
      "decimals": 2,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "1-65535"
      },
      "default": 30000,
      "note": "0.1 s with HR 179 bit 5 set.",
-     "high": false,
+     "high": true,
      "offer": [
       1,
       65535
@@ -40675,13 +40708,13 @@
      "unit": "s",
      "scale": 0.01,
      "decimals": 2,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "1-65535"
      },
      "default": 16,
      "note": "0.1 s with HR 179 bit 5 set.",
-     "high": false,
+     "high": true,
      "offer": [
       1,
       65535
@@ -40695,13 +40728,13 @@
      "unit": "s",
      "scale": 0.01,
      "decimals": 2,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "1-65535"
      },
      "default": 16,
      "note": "0.1 s with HR 179 bit 5 set.",
-     "high": false,
+     "high": true,
      "offer": [
       1,
       65535
@@ -40755,13 +40788,13 @@
      "unit": "s",
      "scale": 0.01,
      "decimals": 2,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "1-65535"
      },
      "default": 16,
      "note": "0.1 s with HR 179 bit 5 set.",
-     "high": false,
+     "high": true,
      "offer": [
       1,
       65535
@@ -40775,13 +40808,13 @@
      "unit": "s",
      "scale": 0.01,
      "decimals": 2,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "1-65535"
      },
      "default": 16,
      "note": "0.1 s with HR 179 bit 5 set.",
-     "high": false,
+     "high": true,
      "offer": [
       1,
       65535
@@ -42985,13 +43018,13 @@
      "mask": 32,
      "field": "TriptimeUnit",
      "unit": "enum",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-1"
      },
      "default": 0,
      "note": "1 makes every trip time ten times longer.",
-     "high": false,
+     "high": true,
      "offer": [
       0,
       1
@@ -43413,7 +43446,8 @@
      "decimals": 1,
      "rating": "high",
      "range": {
-      "write": "400-570"
+      "write": "400-570",
+      "site": "400-570"
      },
      "note": "Must stay below HR 195.",
      "high": true,
@@ -43432,7 +43466,8 @@
      "decimals": 1,
      "rating": "high",
      "range": {
-      "write": "420-590"
+      "write": "420-590",
+      "site": "420-590"
      },
      "note": "Must stay above HR 194.",
      "high": true,
@@ -44173,7 +44208,8 @@
      "decimals": 1,
      "rating": "high",
      "range": {
-      "write": "420-590"
+      "write": "420-590",
+      "site": "400-590"
      },
      "default": 540,
      "source": "firmware trace",
@@ -44200,7 +44236,8 @@
      "decimals": 1,
      "rating": "high",
      "range": {
-      "write": "400-570"
+      "write": "400-570",
+      "site": "400-590"
      },
      "default": 480,
      "source": "firmware trace",
@@ -44283,7 +44320,8 @@
      "decimals": 1,
      "rating": "high",
      "range": {
-      "write": "400-570"
+      "write": "400-570",
+      "site": "400-520"
      },
      "default": 500,
      "source": "firmware trace",
@@ -44310,7 +44348,8 @@
      "decimals": 1,
      "rating": "high",
      "range": {
-      "write": "420-590"
+      "write": "420-590",
+      "site": "480-590"
      },
      "default": 540,
      "source": "firmware trace",
@@ -44415,7 +44454,8 @@
      "decimals": 1,
      "rating": "high",
      "range": {
-      "write": "420-590"
+      "write": "420-590",
+      "site": "400-520"
      },
      "default": 540,
      "high": true,
@@ -44440,7 +44480,8 @@
      "decimals": 1,
      "rating": "high",
      "range": {
-      "write": "400-570"
+      "write": "400-570",
+      "site": "480-590"
      },
      "default": 480,
      "high": true,

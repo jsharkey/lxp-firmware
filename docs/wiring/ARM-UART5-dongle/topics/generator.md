@@ -476,12 +476,12 @@ the same label counts as manual agreement even when the text skips it.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 177 | GenRatePower | W | 1 | 0 | yes | very high | manual 0-7369; Modbus 0-7370 (7370) |
+| HR 177 | GenRatePower | W | 1 | 0 | yes | very high | manual 0-7369; Modbus 0-7370; Monitor Center 0-7370 (7370) |
 | HR 194 | GenChgStartVolt | V | 0.1 | 1 | yes | very high | manual 384-520; Modbus 384-570; follows HR 195 (464) |
 | HR 195 | GenChgEndVolt | V | 0.1 | 1 | yes | very high | manual 480-590; Modbus 480-590; follows HR 194 (480) |
 | HR 196 | GenChgStartSOC | % | 1 | 0 | yes | very high | manual 1-90; Modbus 1-90; follows HR 197 (20) |
 | HR 197 | GenChgEndSOC | % | 1 | 0 | yes | very high | manual 20-100; Modbus 20-100; follows HR 196 (100) |
-| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | yes | very high | manual 0-110; Modbus 1-110 (30) |
+| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | yes | very high | manual 0-110; Modbus 1-110; Monitor Center 0-110 (30) |
 | HR 237 | GenCoolTime | min | 0.1 | 1 | no | high (user override) | Modbus 0-255 (0) |
 
 <!-- End of the generated part. -->
@@ -636,8 +636,8 @@ exception 3, illegal value):
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 177 | GenRatePower | kW | 0.1 | 1 | no | medium | Modbus 0-65535 (120) |
-| HR 194 | GenChgStartVolt | V | 0.1 | 1 | no | medium | Modbus 750-1130; follows HR 195 (750) |
-| HR 195 | GenChgEndVolt | V | 0.1 | 1 | no | medium | Modbus 800-1180; follows HR 194 (1050) |
+| HR 194 | GenChgStartVolt | V | 0.1 | 1 | no | medium | Modbus 750-1130; follows HR 195; Monitor Center 750-1180 (750) |
+| HR 195 | GenChgEndVolt | V | 0.1 | 1 | no | medium | Modbus 800-1180; follows HR 194; Monitor Center 800-1180 (1050) |
 | HR 196 | GenChgStartSOC | % | 1 | 0 | no | medium | Modbus 0-99; follows HR 197 (10) |
 | HR 197 | GenChgEndSOC | % | 1 | 0 | no | medium | Modbus 1-100; follows HR 196 (100) |
 | HR 198 | MaxGenChgBatCurr | A | 1 | 0 | no | medium | Modbus 0-2240 (60) |
@@ -727,8 +727,8 @@ exception 3, illegal value):
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 177 | GenRatePower | kW | 0.1 | 1 | no | high | manual 0-255; Modbus 0-255 |
-| HR 194 | GenChgStartVolt | V | 0.1 | 1 | no | high | Modbus 400-570 |
-| HR 195 | GenChgEndVolt | V | 0.1 | 1 | no | high | Modbus 420-590 |
+| HR 194 | GenChgStartVolt | V | 0.1 | 1 | no | high | Modbus 400-570; Monitor Center 400-570 |
+| HR 195 | GenChgEndVolt | V | 0.1 | 1 | no | high | Modbus 420-590; Monitor Center 420-590 |
 | HR 196 | GenChgStartSOC | % | 1 | 0 | no | high | Modbus 0-95 |
 | HR 197 | GenChgEndSOC | % | 1 | 0 | no | high | Modbus 5-100 |
 | HR 198 | MaxGenChgBatCurr | A | 1 | 0 | no | high | manual 0-250; Modbus 0-4000 |

@@ -298,8 +298,8 @@ HR:
   91: {field: EPSFreqSet, unit: Hz, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: "50, 60", write: "50, 60"}, default: 60, note: "The default is for a US unit."}
   99: {field: ChargeVoltRef_holding, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 480-590, manual: 500-590}, default: 574}
   100: {field: CutVoltForDischg, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 400-560, write: 400-560}, default: 420}
-  101: {field: ChargeCurr, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-110, manual: 0-125}, default: 110}
-  102: {field: DischgCurr, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-110, manual: 10-140}, default: 110, note: "EG4's Monitor Center scripts also give 140 A, but a write above 110 is refused."}
+  101: {field: ChargeCurr, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-110, manual: 0-125, site: 0-140}, default: 110}
+  102: {field: DischgCurr, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-110, manual: 10-140, site: 0-140}, default: 110, note: "EG4's Monitor Center scripts also give 140 A, but a write above 110 is refused."}
   103: {field: MaxBackFlow, rating: low, override: low, range: {write: 0-255}, default: 0, note: "No screen or manual shows it, so its unit isn't traced."}
   105: {field: EOD, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {manual: 0-90, write: 10-100}, default: 15, note: "HR 120 bits 4-5 choose between this and the voltage."}
   106: {field: TemprLowerLimitDischg, unit: °C, scale: 0.1, decimals: 1, rating: unused, range: {write: -32768..100}, default: -200}
@@ -359,14 +359,14 @@ HR:
   161: {field: ACChgEndSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 20-100, manual: 20-100}, default: 100}
   162: {field: BatLowVoltage, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 400-560, write: 400-560}, default: 440, note: "What raises the warning isn't traced."}
   164: {field: BatLowSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {manual: 0-90, write: 0-100}, default: 20, note: "What raises the warning isn't traced."}
-  168: {field: ACChgBatCurrent, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-110, manual: 0-125}, default: 30}
+  168: {field: ACChgBatCurrent, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-110, manual: 0-125, site: 0-125}, default: 30}
   169: {field: OngridEOD_Voltage, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 400-580, manual: 400-580}, default: 420}
   170: {field: RelayOverrideCmd, unit: bits, scale: 1, decimals: 0, rating: low, range: {write: 0-65535}, default: 0, note: "What it drives isn't traced."}
   176:
     {field: MaxGridInputPower, unit: kW, scale: 0.1, decimals: 1, rating: high, traced: true, range: {manual: 0-90, write: 0-80}, default: 80, since: 0x12,
      older: {versions: "0x0D, 0x10", unit: W, scale: 1, range: {write: 0-8000}, default: 9000},
      note: "The limit is worked out as it runs. The manual's 9 kW is its spec table's (PDF p.4), not a setting's range."}
-  177: {field: GenRatePower, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-7370, manual: 0-7369}, default: 7370, note: "The limit is worked out as it runs."}
+  177: {field: GenRatePower, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-7370, manual: 0-7369, site: 0-7370}, default: 7370, note: "The limit is worked out as it runs."}
   178 b0: {field: Fan1Slope, scale: 1, decimals: 0, rating: medium, range: {write: 0-1}, default: 0}
   178 b1-7: {field: Fan1MaxSpeed, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 20-100, manual: 20-100}, default: 70}
   178 b8: {field: Fan2Slope, scale: 1, decimals: 0, rating: medium, range: {write: 0-1}, default: 0}
@@ -392,7 +392,7 @@ HR:
   195: {field: GenChgEndVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 480-590, manual: 480-590}, default: 480}
   196: {field: GenChgStartSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {manual: 1-90, write: 1-90}, default: 20}
   197: {field: GenChgEndSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 20-100, manual: 20-100}, default: 100}
-  198: {field: MaxGenChgBatCurr, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 1-110, manual: 0-110}, default: 30}
+  198: {field: MaxGenChgBatCurr, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 1-110, manual: 0-110, site: 0-110}, default: 30}
   201: {field: PVChgFirstStopVolt, unit: V, scale: 0.1, decimals: 1, rating: low, override: low, range: {write: 400-595}, default: 595, note: "Acts only inside an AC First window (HR 152-157) and in hybrid mode. There, PV above this voltage supplies the loads instead of the battery."}
   204: {field: BatCapacityMirror, unit: Ah, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 1-65535}, default: 150, note: "The same store as HR 147."}
   213: {field: SmartLoadStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {manual: 400-590, write: 420-590}, default: 540}

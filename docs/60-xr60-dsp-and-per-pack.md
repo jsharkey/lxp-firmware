@@ -70,7 +70,7 @@ and 152. IR 140 and 141 turned out to be voltages ([docs/61](61-xr60-dsp-emulato
 | HR 176 | 0.1 kW (📖 the DSP multiplies by 100 W); 65535 = no limit |
 | HR 177 | 0.1 kW, sent in place of HR 176 while the generator is the source |
 
-❓ That a real XR 60 is set to the 18.0 kW rating is inferred from the spec sheet. In the blank emulator the limits are those of a smaller
+✅ A real XR 60 is set to the 18.0 kW rating: EG4's site recognises the model by that code ([docs/65](65-monitor-center-working-mode.md#the-xr-60)). In the blank emulator the limits are those of a smaller
 unit, which is why docs/59 found 0-50.
 
 ## 2. Who fills IR 5000-5126

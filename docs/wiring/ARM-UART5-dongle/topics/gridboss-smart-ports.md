@@ -205,17 +205,17 @@ The rest of this block, HR 2002-2100, repeats lower registers: [HR 20](#hr-20--s
 | HR 229 b12-15 | SheddingEnable | bits | 1 | 0 | no | high | Modbus 0-15 (0) |
 | HR 230-233 b0-7 | SmartLoadStartSOC | % | 1 | 0 | no | high | Modbus 5-100 (90) |
 | HR 230-233 b8-15 | SmartLoadEndSOC | % | 1 | 0 | no | high | Modbus 0-95 (60) |
-| HR 234, 236, 238, 240 | SmartLoadStartVolt | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 235, HR 237, HR 239, HR 241 (540) |
-| HR 235, 237, 239, 241 | SmartLoadEndVolt | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 234, HR 236, HR 238, HR 240 (480) |
+| HR 234, 236, 238, 240 | SmartLoadStartVolt | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 235, HR 237, HR 239, HR 241; Monitor Center 400-590 (540) |
+| HR 235, 237, 239, 241 | SmartLoadEndVolt | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 234, HR 236, HR 238, HR 240; Monitor Center 400-590 (480) |
 | HR 242-245 b0-7 | ACCoupleStartSOC | % | 1 | 0 | no | high | Modbus 0-250 (50) |
 | HR 242-245 b8-15 | ACCoupleEndSOC | % | 1 | 0 | no | high | Modbus 5-255 (90) |
-| HR 246, 248, 250, 252 | ACCoupleStartVolt | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 247, HR 249, HR 251, HR 253 (500) |
-| HR 247, 249, 251, 253 | ACCoupleEndVolt | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 246, HR 248, HR 250, HR 252 (540) |
+| HR 246, 248, 250, 252 | ACCoupleStartVolt | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 247, HR 249, HR 251, HR 253; Monitor Center 400-520 (500) |
+| HR 247, 249, 251, 253 | ACCoupleEndVolt | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 246, HR 248, HR 250, HR 252; Monitor Center 480-590 (540) |
 | HR 254-257 | SheddingStartPVPower | kW | 0.1 | 1 | no | high | Modbus 0-255 (0) |
 | HR 258-261 b0-7 | SheddingStartSOC | % | 1 | 0 | no | high | Modbus 5-100 (90) |
 | HR 258-261 b8-15 | SheddingEndSOC | % | 1 | 0 | no | high | Modbus 0-95 (60) |
-| HR 262, 264, 266, 268 | SheddingStartVolt | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 263, HR 265, HR 267, HR 269 (540) |
-| HR 263, 265, 267, 269 | SheddingEndVolt | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 262, HR 264, HR 266, HR 268 (480) |
+| HR 262, 264, 266, 268 | SheddingStartVolt | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 263, HR 265, HR 267, HR 269; Monitor Center 400-520 (540) |
+| HR 263, 265, 267, 269 | SheddingEndVolt | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 262, HR 264, HR 266, HR 268; Monitor Center 480-590 (480) |
 | HR 270, 276, 282, 288 b0-7 | SmartLoadT1StartHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
 | HR 270, 276, 282, 288 b8-15 | SmartLoadT1StartMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
 | HR 271, 277, 283, 289 b0-7 | SmartLoadT1EndHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |

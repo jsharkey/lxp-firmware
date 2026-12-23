@@ -7,7 +7,6 @@ range into raw register values and compares it with data/models/*.yaml.
     python3 tools/monitor_center.py            # one line per setting: what the site allows, and what a write accepts
     python3 tools/monitor_center.py --apply    # put the site's ranges in the data (the `site` range)
     python3 tools/monitor_center.py --check    # fail if the data's `site` ranges aren't what the pages give
-    python3 tools/monitor_center.py --6000xp   # the same list for the 12000XP's page run as a 6000XP
     python3 tools/monitor_center.py --names    # EG4's parameter names by register, as a table
 
 The pages are private (lxp-factory/monitor-center; --pages to point elsewhere) and give no register numbers: NAMES below ties EG4's
@@ -23,9 +22,16 @@ import dongle_data as D  # noqa: E402
 # model: (page, unit to render it as; None = the saved unit itself, which runs our reference image)
 PAGES = {"12000XP": ("EG4-Monitor-Center-WorkingMode-12000XP.html", ("SlaveVersion=0x07", "FwVersion=0x09")),
          "18kPV": ("EG4-Monitor-Center-WorkingMode-18kPV.html", None)}
-# The 6000XP uses the 12000XP's page, so that one is run as a 6000XP. Weaker than its own page: whatever the scripts don't set is as the
-# server wrote it for the 12000XP. Listed by --6000xp only, and never put in the data.
-STAND_IN = {"6000XP": (PAGES["12000XP"][0], ("DeviceType=3", "Standard=ccaa", "SlaveVersion=0x12", "FwVersion=0x12", "PowerRating=4", "UsVersion=1"))}
+# Models that share another one's page: that page, run as if the unit were theirs. Whatever the scripts don't set is as the server wrote it
+# for the page's own model, so only a range that comes out different is taken as this model's ("own" in the list) and goes in the data.
+STAND_IN = {"6000XP": ("12000XP", ("DeviceType=3", "Standard=ccaa", "SlaveVersion=0x12", "FwVersion=0x12", "PowerRating=4", "UsVersion=1")),
+            "XR 60": ("18kPV", ("DeviceType=6", "SubDeviceType=0", "PowerRating=12", "Dtc=1", "MachineType=1", "VoltClass=1", "Odm=4",
+                                "Standard=FCAA", "SlaveVersion=0x07", "FwVersion=0x09", "UsVersion=1"))}
+# The GridBOSS page isn't saved, but the scripts set its ranges by input name, for a 48 V system: {input: field}.
+GRIDBOSS = {"smartPortStartVolt1Input": "SmartLoadStartVolt", "smartPortEndVolt1Input": "SmartLoadEndVolt",
+            "acCoupleStartVolt1Input": "ACCoupleStartVolt", "acCoupleEndVolt1Input": "ACCoupleEndVolt",
+            "smartPortPsStartVolt1Input": "SheddingStartVolt", "smartPortPsEndVolt1Input": "SheddingEndVolt",
+            "chargeStartVoltInput": "GenChgStartVolt", "chargeEndVoltInput": "GenChgEndVolt"}
 OTHER_MODEL = "snaProEu612k"      # a hidden copy of a setting, for another inverter
 NAMES = {
     "MODEL_BIT_BATTERY_TYPE": "BatteryType", "MODEL_BIT_LITHIUM_TYPE": "LithiumType", "MODEL_BIT_LEAD_ACID_TYPE": "LeadAcidCapacity",
@@ -42,7 +48,7 @@ NAMES = {
     "HOLD_CT_POWER_OFFSET": "wCT_PowerOffset", "HOLD_SOC_LOW_LIMIT_EPS_DISCHG": "SOCLowLimitForEPSDischg",
     "BIT_AC_CHARGE_TYPE": "stSysEnable_ACChargeType", "BIT_GENERATOR_CHARGE_TYPE": "stSysEnable_GenChargeType",
     "HOLD_FLOATING_VOLTAGE": "FloatChargeVolt",
-    "_12K_HOLD_LEAD_CAPACITY": {"12000XP": "BatteryCapacity", "6000XP": "BatteryCapacity", "18kPV": "BatCapacityMirror"},
+    "_12K_HOLD_LEAD_CAPACITY": {"12000XP": "BatteryCapacity", "6000XP": "BatteryCapacity", "18kPV": "BatCapacityMirror", "XR 60": "BatCapacityMirror"},
     "HOLD_EQUALIZATION_VOLTAGE": "EqualizationVolt", "HOLD_EQUALIZATION_PERIOD": "EqualizationInterval",
     "HOLD_EQUALIZATION_TIME": "EqualizationTime",
     "HOLD_AC_CHARGE_START_BATTERY_VOLTAGE": "ACChgStartVolt", "HOLD_AC_CHARGE_END_BATTERY_VOLTAGE": "ACChgEndVolt",
@@ -69,7 +75,7 @@ NAMES = {
 
 
 def render(pages, model):
-    page, unit = {**PAGES, **STAND_IN}[model]
+    page, unit = PAGES[model] if model in PAGES else (PAGES[STAND_IN[model][0]][0], STAND_IN[model][1])
     with tempfile.TemporaryDirectory() as tmp:
         out = os.path.join(tmp, "page.json")
         subprocess.run(["node", os.path.join(HERE, "monitor_center_render.js"), os.path.join(pages, page),
@@ -123,13 +129,52 @@ def site_ranges(controls, model, fields, data):
     return out
 
 
+def own(controls, base):
+    """The names of the settings whose range the scripts set for this model."""
+    def by_name(cs):
+        out = {}
+        for c in cs:
+            out.setdefault(c["name"], []).append(c["shown"])
+        return out
+    a, b = by_name(controls), by_name(base)
+    return {n for n in a if a[n] != b.get(n)}
+
+
+def gridboss(pages, data):
+    """The GridBOSS ranges, read from the script that sets them."""
+    with open(os.path.join(pages, "site-scripts", "js", "maintain", "remoteSet", "remoteSet.js"), encoding="utf-8", errors="replace") as f:
+        text = f.read()
+    text = text[text.index("currentDeviceType == 9 && isFlexBoss100_master"):]
+    text = text[re.search(r"\}\s*else\s*\{", text).end():]        # the branch for a 48 V system
+    out = {}
+    for name, field in GRIDBOSS.items():
+        m = re.search(r"\$\('[^']*#" + name + r"\b[^\n]*\[([\d.]+), ([\d.]+)\]", text)
+        for key, e in D.entries(data, "HR"):
+            if e["field"] == field and "scale" in e:       # one without is only inherited from the inverters
+                out[key, field] = (name, "{}-{}".format(*(int(Decimal(x) / Decimal(str(e["scale"]))) for x in m.groups())))
+    return out
+
+
+def all_ranges(pages, fields, models):
+    """{model: (every range, the ones that go in the data)}"""
+    controls = {m: render(pages, m) for m in [*PAGES, *STAND_IN]}
+    out = {}
+    for m, cs in controls.items():
+        ranges = site_ranges(cs, m, fields, models[m])
+        mine = own(cs, controls[STAND_IN[m][0]]) if m in STAND_IN else None
+        out[m] = ranges, {k: v for k, v in ranges.items() if mine is None or v[0] in mine}
+    g = gridboss(pages, models[D.old.GB])
+    out[D.old.GB] = g, g
+    return out
+
+
 def apply(model, ranges):
-    path = os.path.join(D.DATA, "models", model.lower() + ".yaml")
+    path = os.path.join(D.DATA, "models", model.lower().replace(" ", "") + ".yaml")
     with open(path) as f:
         lines = f.read().split("\n")
     for (key, field), (_, text) in ranges.items():
         text = f'"{text}"' if "," in text else text
-        at = [i for i, l in enumerate(lines) if f"field: {field}," in l]
+        at = [i for i, l in enumerate(lines) if f"field: {field}," in l and l.strip(" -{").startswith((f"{key}:", "field:"))]
         if len(at) != 1:
             sys.exit(f"{model} HR {key}: {len(at)} lines for {field}")
         l = re.sub(r', site: ("[^"]*"|[^,}]*)(?=[,}])', "", lines[at[0]])
@@ -144,19 +189,16 @@ def main():
     p.add_argument("--pages", default=os.path.join(HERE, "..", "..", "lxp-factory", "monitor-center"))
     for a in ("--apply", "--check", "--names"):
         p.add_argument(a, action="store_true")
-    p.add_argument("--6000xp", dest="stand_in", action="store_true")
     a = p.parse_args()
-    if a.stand_in and (a.apply or a.check or a.names):
-        p.error("--6000xp only lists")
     if not os.path.isdir(a.pages):
         sys.exit(f"no pages in {a.pages} (they are private: see docs/65)")
     fields, models, _ = D.load()
     bad, names = 0, {}
-    for model in STAND_IN if a.stand_in else PAGES:
-        ranges = site_ranges(render(a.pages, model), model, fields, models[model])
+    for model, (listed, ranges) in all_ranges(a.pages, fields, models).items():
         known = {(k, e["field"]): e for k, e in D.entries(models[model], "HR")}
-        for (key, field), (name, text) in ranges.items():
-            names.setdefault((name, field), {})[model] = key
+        for (key, field), (name, text) in (ranges if a.check or a.apply else listed).items():
+            if model != D.old.GB:
+                names.setdefault((name, field), {})[model] = key
             r = known[key, field].get("range", {})
             if a.check and r.get("site") != text:
                 bad += 1
@@ -165,7 +207,7 @@ def main():
                 w = r.get("write")
                 same = "" if w in D.WRITE_WORDS or w is None else "same" if D.codes(str(w)) == D.codes(text) else "narrower" \
                     if D.codes(text) < D.codes(str(w)) else "WIDER"
-                print(f"{model:8} HR {key!s:9} {field:26} site {text:22} write {w!s:14} {same}")
+                print(f"{model:8} HR {key!s:9} {field:26} site {text:22} write {w!s:14} {same:9} {'own' if model in STAND_IN and (key, field) in ranges else ''}".rstrip())
         if a.apply:
             apply(model, ranges)
         extra = [k for k, e in known.items() if "site" in e.get("range", {}) and k not in ranges]
@@ -173,9 +215,9 @@ def main():
             bad += len(extra)
             print(f"{model}: a site range that no page gives: {extra}")
     if a.names:
-        print("| EG4's name | our field | " + " | ".join(PAGES) + " |\n|" + "---|" * (2 + len(PAGES)))
+        print("| EG4's name | our field | " + " | ".join([*PAGES, *STAND_IN]) + " |\n|" + "---|" * (2 + len(PAGES) + len(STAND_IN)))
         for (name, field), at in sorted(names.items(), key=lambda x: int(re.match(r"\d+", str(min(x[1].values(), key=str)))[0])):
-            print(f"| `{name}` | `{field}` | " + " | ".join(f"HR {at[m]}" if m in at else "—" for m in PAGES) + " |")
+            print(f"| `{name}` | `{field}` | " + " | ".join(f"HR {at[m]}" if m in at else "—" for m in [*PAGES, *STAND_IN]) + " |")
     if a.check:
         print(f"{bad} differences")
     sys.exit(bool(bad))

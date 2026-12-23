@@ -508,15 +508,15 @@ SNA-US 6000 manual gives 0-25.5 kW, default 0.5 kW (p.37 setting 31 `Smart Load 
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 213 | SmartLoadStartVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 800-1180; follows HR 214 (1000) |
-| HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 750-1130; follows HR 213 (800) |
+| HR 213 | SmartLoadStartVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 800-1180; follows HR 214; Monitor Center 750-1180 (1000) |
+| HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 750-1130; follows HR 213; Monitor Center 750-1180 (800) |
 | HR 215 | SmartLoadStartSOC | % | 1 | 0 | no | medium | Modbus 5-100; follows HR 216 (90) |
 | HR 216 | SmartLoadEndSOC | % | 1 | 0 | no | medium | Modbus 0-95; follows HR 215 (60) |
 | HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | no | medium | Modbus 0-255 (5) |
-| HR 220 | ACCoupleStartSOC | % | 1 | 0 | no | medium | Modbus 0-100 (100) |
-| HR 221 | ACCoupleEndSOC | % | 1 | 0 | no | medium | Modbus 1-255; follows HR 220 (255) |
-| HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 750-1130; follows HR 223 (750) |
-| HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 800-1180; follows HR 222 (1180) |
+| HR 220 | ACCoupleStartSOC | % | 1 | 0 | no | medium | Modbus 0-100; Monitor Center 0-80 (100) |
+| HR 221 | ACCoupleEndSOC | % | 1 | 0 | no | medium | Modbus 1-255; follows HR 220; Monitor Center 0-100 (255) |
+| HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 750-1130; follows HR 223; Monitor Center 750-1180 (750) |
+| HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 800-1180; follows HR 222; Monitor Center 750-1180 (1180) |
 
 <!-- End of the generated part. -->
 

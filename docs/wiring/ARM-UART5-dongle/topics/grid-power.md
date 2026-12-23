@@ -484,11 +484,11 @@ calculation give the same served value, so the 12000XP's rating carries over
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 103 | MaxBackFlow | kW | 0.1 | 1 | no | medium | Modbus 0-4095 (120) |
+| HR 103 | MaxBackFlow | kW | 0.1 | 1 | no | medium | Modbus 0-4095; Monitor Center 0-540 (120) |
 | HR 176 | MaxGridInputPower | kW | 0.1 | 1 | no | medium | Modbus 0-65535 (65535) |
-| HR 206 | PeakShavingPower1 | kW | 0.1 | 1 | no | medium | Modbus 0-255 (0) |
+| HR 206 | PeakShavingPower1 | kW | 0.1 | 1 | no | medium | Modbus 0-255; Monitor Center 0-540 (0) |
 | HR 207 | PeakShavingStartSOC1 | % | 1 | 0 | no | medium | Modbus 1-100; follows HR 105 (50) |
-| HR 208 | PeakShavingStartVolt1 | V | 0.1 | 1 | no | medium | Modbus 751-1180; follows HR 169 (1000) |
+| HR 208 | PeakShavingStartVolt1 | V | 0.1 | 1 | no | medium | Modbus 751-1180; follows HR 169; Monitor Center 750-1180 (1000) |
 | HR 209 b0-7 | PeakShavingT1StartHour | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
 | HR 209 b8-15 | PeakShavingT1StartMinute | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
 | HR 210 b0-7 | PeakShavingT1EndHour | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
@@ -498,8 +498,8 @@ calculation give the same served value, so the 12000XP's rating carries over
 | HR 212 b0-7 | PeakShavingT2EndHour | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
 | HR 212 b8-15 | PeakShavingT2EndMinute | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
 | HR 218 | PeakShavingStartSOC2 | % | 1 | 0 | no | medium | Modbus 0-100; follows HR 105 (50) |
-| HR 219 | PeakShavingStartVolt2 | V | 0.1 | 1 | no | medium | Modbus 751-1180; follows HR 169 (1000) |
-| HR 232 | PeakShavingPower2 | kW | 0.1 | 1 | no | medium | Modbus 0-255 (0) |
+| HR 219 | PeakShavingStartVolt2 | V | 0.1 | 1 | no | medium | Modbus 751-1180; follows HR 169; Monitor Center 750-1180 (1000) |
+| HR 232 | PeakShavingPower2 | kW | 0.1 | 1 | no | medium | Modbus 0-255; Monitor Center 0-540 (0) |
 
 <!-- End of the generated part. -->
 

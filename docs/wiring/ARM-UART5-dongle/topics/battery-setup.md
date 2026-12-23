@@ -599,8 +599,8 @@ the same label counts as manual agreement even when the text skips it.
 |---|---|---|---|---|---|---|---|
 | HR 99 | ChargeVoltRef | V | 0.1 | 1 | yes | very high | manual 500-590; Modbus 480-590 (574) |
 | HR 100 | CutVoltForDischg | V | 0.1 | 1 | yes | very high | manual 400-560; Modbus 400-560; follows HR 162, HR 169 (420) |
-| HR 101 | ChargeCurr | A | 1 | 0 | yes | very high | manual 0-125; Modbus 0-110 (110) |
-| HR 102 | DischgCurr | A | 1 | 0 | yes | very high | manual 10-140; Modbus 0-110 (110) |
+| HR 101 | ChargeCurr | A | 1 | 0 | yes | very high | manual 0-125; Modbus 0-110; Monitor Center 0-140 (110) |
+| HR 102 | DischgCurr | A | 1 | 0 | yes | very high | manual 10-140; Modbus 0-110; Monitor Center 0-140 (110) |
 | HR 106 | TemprLowerLimitDischg | °C | 0.1 (signed) | 1 | no | n/a (unused) | Modbus -32768..100 (-200) |
 | HR 107 | TemprUpperLimitDischg | °C | 0.1 (signed) | 1 | no | n/a (unused) | Modbus 300-32767 (550) |
 | HR 108 | TemprLowerLimitChg | °C | 0.1 (signed) | 1 | no | n/a (unused) | Modbus -32768..100 (0) |
@@ -811,10 +811,10 @@ Only HR 227 and 228 are traced on the LCD.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 99 | ChargeVoltRef | V | 0.1 | 1 | no | medium | Modbus 800-1180; follows HR 144 (1050) |
-| HR 100 | CutVoltForDischg | V | 0.1 | 1 | no | medium | Modbus 750-1180; follows HR 169 (750) |
-| HR 101 | ChargeCurr | A | 1 | 0 | no | medium | Modbus 0-2240 (120) |
-| HR 102 | DischgCurr | A | 1 | 0 | no | medium | Modbus 0-2240 (120) |
+| HR 99 | ChargeVoltRef | V | 0.1 | 1 | no | medium | Modbus 800-1180; follows HR 144; Monitor Center 750-1180 (1050) |
+| HR 100 | CutVoltForDischg | V | 0.1 | 1 | no | medium | Modbus 750-1180; follows HR 169; Monitor Center 750-1180 (750) |
+| HR 101 | ChargeCurr | A | 1 | 0 | no | medium | Modbus 0-2240; Monitor Center 0-160 (120) |
+| HR 102 | DischgCurr | A | 1 | 0 | no | medium | Modbus 0-2240; Monitor Center 0-655 (120) |
 | HR 106 | TemprLowerLimitDischg | °C | 0.1 (signed) | 1 | no | medium | Modbus -32768..100 (-200) |
 | HR 107 | TemprUpperLimitDischg | °C | 0.1 (signed) | 1 | no | medium | Modbus 300-32767 (550) |
 | HR 108 | TemprLowerLimitChg | °C | 0.1 (signed) | 1 | no | medium | Modbus -32768..100 (0) |
@@ -827,7 +827,7 @@ Only HR 227 and 228 are traced on the LCD.
 | HR 135 | UVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 0-6000; follows HR 134 (0) |
 | HR 136 | OVFDerateRatio | — | — | — | no | medium name, low unit | Modbus 0-100 (0) |
 | HR 137 | SpecLoadCompensate | W | 1 | 0 | no | low | any value; not stored (0) |
-| HR 144 | FloatChargeVolt | V | 0.1 | 1 | no | medium | Modbus 800-1180; follows HR 99 (1000) |
+| HR 144 | FloatChargeVolt | V | 0.1 | 1 | no | medium | Modbus 800-1180; follows HR 99; Monitor Center 750-1180 (1000) |
 | HR 147 | Battery capacity | — | — | — | no | n/a (not served) | — |
 | HR 148 | Battery nominal Voltage | — | — | — | no | n/a (not served) | — |
 | HR 149 | EqualizationVolt | — | — | — | no | n/a (not served) | — |
@@ -835,7 +835,7 @@ Only HR 227 and 228 are traced on the LCD.
 | HR 151 | EqualizationTime | — | — | — | no | n/a (not served) | — |
 | HR 204 | BatCapacityMirror | Ah | 1 | 0 | no | low | Modbus 50-5000 (0) |
 | HR 227 | SystemChargeSOCLimit | % | 1 | 0 | no | low name, medium unit | Modbus 10-255 (101) |
-| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | no | low name, medium unit | Modbus 750-1180 (1180) |
+| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | no | low name, medium unit | Modbus 750-1180; Monitor Center 750-1180 (1180) |
 | HR 138-143 | — | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->

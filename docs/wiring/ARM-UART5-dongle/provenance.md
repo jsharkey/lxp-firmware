@@ -261,6 +261,8 @@ How to apply it:
   the site offers on that model, and only where our own trace ties the register to it. Use the range that the scripts set, not the one in
   the page. That range is cited on its own, as
   `site` in the data: it agrees or disagrees with the others, but is never offered and raises nothing by itself. Findings: [docs/65](../../65-monitor-center-working-mode.md).
+- **A model that shares another's page** (the 6000XP, the XR 60) counts only for the ranges that the scripts set for it. The GridBOSS's page isn't saved,
+  so only what its scripts do counts: a calculation or a range, not a bare parameter name.
 - **The Overview covers several models** and warns that some features exist only on some. It counts
   for a model wherever that model serves the register and our trace ties the register to the concept.
 - **Traced keeps its meaning.** A row raised by this rule is traced only where its high rests on an
@@ -842,7 +844,8 @@ decision (2026-12) **no 18kPV evidence or rating is carried over**.
   one the name implies, not a finding.
 - **Assumption behind the battery rows:** the field meanings of CAN frames `0x351`, `0x355`, `0x356`, `0x359`, `0x373` and
   `0x379` are those of the common low-voltage battery protocol. The trace proves which frame bytes reach which register.
-- **Not used:** the Monitor Center documents, which don't mention the XR 60, and [battery firmware](#battery-firmware-owner-decision-2026-12), whose
+- **Not used for ratings:** the Monitor Center documents. The guide doesn't mention the XR 60, but the site's scripts do, as `Flex100`
+  ([docs/65](../../65-monitor-center-working-mode.md#the-xr-60)). Their ranges are cited. Nor is [battery firmware](#battery-firmware-owner-decision-2026-12), whose
   images are for lower-voltage batteries.
 - **Defaults and ranges** are those after the firmware's own factory reset (HR 11 = 2) in the emulator. Ranges are for one
   register at a time, so a limit that follows another register is shown at that register's default. HR 0 was 0, so limits

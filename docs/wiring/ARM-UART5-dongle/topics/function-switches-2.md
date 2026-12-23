@@ -450,7 +450,7 @@ exception 3, illegal value):
 | HR 179 b2 | AFCIAlarmClr | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
 | HR 179 b3 | BatWakeupEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
 | HR 179 b4 | VoltWattEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
-| HR 179 b5 | TriptimeUnit | enum | — | — | no | medium | Modbus 0-1 (0) |
+| HR 179 b5 | TriptimeUnit | enum | — | — | no | high | Modbus 0-1 (0) |
 | HR 179 b6 | ActPowerCMDEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (1) |
 | HR 179 b7 | GridPeakShavingEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
 | HR 179 b8 | GenBoostEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
@@ -477,7 +477,7 @@ exception 3, illegal value):
 |---|---|
 | HR 177 | **high:** traced to the CAN frame; GridBOSS manual v2.0.8 §10.1 (its Monitor Center chapter) has `Gen Rated Power(kW)` 0-25.5, and the 0.1 kW scale is what makes the byte fit that range |
 | HR 179 b9, b10 | **high:** both controllers were run in emulation with each value, and §10.1 has the choice of control by voltage or SOC |
-| HR 179 b5 | **medium:** the ×10 is in both protection routines, and the Modbus PDF names the bit |
+| HR 179 b5 | **high:** the ×10 is in both protection routines, the Modbus PDF names the bit, and the Monitor Center site script for the GridBOSS divides the trip times by 10 with it set and by 100 without |
 | the other served fields | **n/a (inherited):** no code acts on it ([how this was checked](../../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
 | the rest | **n/a (not served):** the settings serializer never fills this number in |
 
@@ -565,7 +565,7 @@ exception 3, illegal value):
 | HR 179 b14 RSDDisable | adds: the inverted polarity |
 | HR 179 b15 GridAlwaysOn | agrees |
 
-The Monitor Center is silent on: HR 179 b0 ACCTDirection, HR 179 b1 PVCTDirection, HR 179 b3 BatWakeupEn, HR 179 b4 VoltWattEn, HR 179 b5 TriptimeUnit, HR 179 b6 ActPowerCMDEn, HR 179 b9 ACChgOperatingMode, HR 179 b10 DischgOperatingMode, HR 180 AFCIArcThreshold.
+HR 179 b5: only the site's scripts have it, as `FUNC_TRIP_TIME_UNIT`. The Monitor Center is silent on: HR 179 b0 ACCTDirection, HR 179 b1 PVCTDirection, HR 179 b3 BatWakeupEn, HR 179 b4 VoltWattEn, HR 179 b6 ActPowerCMDEn, HR 179 b9 ACChgOperatingMode, HR 179 b10 DischgOperatingMode, HR 180 AFCIArcThreshold.
 
 #### Names and terminology
 

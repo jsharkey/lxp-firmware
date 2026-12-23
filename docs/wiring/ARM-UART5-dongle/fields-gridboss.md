@@ -225,29 +225,29 @@ Not covered yet:
 | HR 28 | GridFreqConnHigh | Grid connect frequency, high | — | — | — | no | n/a (inherited) | Modbus 5001-6700 (6010) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [grid-protection](topics/grid-protection.md) |
 | HR 29 | GridVoltLimit1Low | Grid under-voltage trip point, level 1 | V | 0.1 | 1 | no | medium | Modbus 1200-2399 (2112) | HMI trace | [grid-protection](topics/grid-protection.md) |
 | HR 30 | GridVoltLimit1High | Grid over-voltage trip point, level 1 | V | 0.1 | 1 | no | medium | Modbus 2401-2880 (2640) | HMI trace | [grid-protection](topics/grid-protection.md) |
-| HR 31 | GridVoltLimit1LowTime | Grid under-voltage trip time, level 1 | s | 0.01 | 2 | no | medium | Modbus 1-65535 (2100) | HMI trace | [grid-protection](topics/grid-protection.md) |
-| HR 32 | GridVoltLimit1HighTime | Grid over-voltage trip time, level 1 | s | 0.01 | 2 | no | medium | Modbus 1-65535 (1300) | HMI trace | [grid-protection](topics/grid-protection.md) |
+| HR 31 | GridVoltLimit1LowTime | Grid under-voltage trip time, level 1 | s | 0.01 | 2 | no | high | Modbus 1-65535 (2100) | HMI trace | [grid-protection](topics/grid-protection.md) |
+| HR 32 | GridVoltLimit1HighTime | Grid over-voltage trip time, level 1 | s | 0.01 | 2 | no | high | Modbus 1-65535 (1300) | HMI trace | [grid-protection](topics/grid-protection.md) |
 | HR 33 | GridVoltLimit2Low | Grid under-voltage trip point, level 2 | V | 0.1 | 1 | no | medium | Modbus 1200-2112 (1200) | HMI trace | [grid-protection](topics/grid-protection.md) |
 | HR 34 | GridVoltLimit2High | Grid over-voltage trip point, level 2 | V | 0.1 | 1 | no | medium | Modbus 2640-2880 (2880) | HMI trace | [grid-protection](topics/grid-protection.md) |
-| HR 35 | GridVoltLimit2LowTime | Grid under-voltage trip time, level 2 | s | 0.01 | 2 | no | medium | Modbus 1-65535 (200) | HMI trace | [grid-protection](topics/grid-protection.md) |
-| HR 36 | GridVoltLimit2HighTime | Grid over-voltage trip time, level 2 | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) | HMI trace | [grid-protection](topics/grid-protection.md) |
+| HR 35 | GridVoltLimit2LowTime | Grid under-voltage trip time, level 2 | s | 0.01 | 2 | no | high | Modbus 1-65535 (200) | HMI trace | [grid-protection](topics/grid-protection.md) |
+| HR 36 | GridVoltLimit2HighTime | Grid over-voltage trip time, level 2 | s | 0.01 | 2 | no | high | Modbus 1-65535 (16) | HMI trace | [grid-protection](topics/grid-protection.md) |
 | HR 37 | GridVoltLimit3Low | Grid under-voltage trip point, level 3 | V | 0.1 | 1 | no | medium | Modbus 0-1200 (1200) | HMI trace | [grid-protection](topics/grid-protection.md) |
 | HR 38 | GridVoltLimit3High | Grid over-voltage trip point, level 3 | V | 0.1 | 1 | no | medium | Modbus 2880-3200 (2880) | HMI trace | [grid-protection](topics/grid-protection.md) |
-| HR 39 | GridVoltLimit3LowTime | Grid under-voltage trip time, level 3 | s | 0.01 | 2 | no | medium | Modbus 1-65535 (200) | HMI trace | [grid-protection](topics/grid-protection.md) |
-| HR 40 | GridVoltLimit3HighTime | Grid over-voltage trip time, level 3 | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) | HMI trace | [grid-protection](topics/grid-protection.md) |
+| HR 39 | GridVoltLimit3LowTime | Grid under-voltage trip time, level 3 | s | 0.01 | 2 | no | high | Modbus 1-65535 (200) | HMI trace | [grid-protection](topics/grid-protection.md) |
+| HR 40 | GridVoltLimit3HighTime | Grid over-voltage trip time, level 3 | s | 0.01 | 2 | no | high | Modbus 1-65535 (16) | HMI trace | [grid-protection](topics/grid-protection.md) |
 | HR 41 | GridVoltMovAvgHigh | Grid over-voltage, moving average | V | 0.1 | 1 | no | medium | Modbus 2401-3200 (2640) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [grid-protection](topics/grid-protection.md) |
 | HR 42 | GridFreqLimit1Low | Grid under-frequency trip point, level 1 | Hz | 0.01 | 2 | no | medium | Modbus 5650-5999 (5850) | HMI trace | [grid-protection](topics/grid-protection.md) |
 | HR 43 | GridFreqLimit1High | Grid over-frequency trip point, level 1 | Hz | 0.01 | 2 | no | medium | Modbus 5001-6200 (6120) | HMI trace | [grid-protection](topics/grid-protection.md) |
-| HR 44 | GridFreqLimit1LowTime | Grid under-frequency trip time, level 1 | s | 0.01 | 2 | no | medium | Modbus 1-65535 (30000) | HMI trace | [grid-protection](topics/grid-protection.md) |
-| HR 45 | GridFreqLimit1HighTime | Grid over-frequency trip time, level 1 | s | 0.01 | 2 | no | medium | Modbus 1-65535 (30000) | HMI trace | [grid-protection](topics/grid-protection.md) |
+| HR 44 | GridFreqLimit1LowTime | Grid under-frequency trip time, level 1 | s | 0.01 | 2 | no | high | Modbus 1-65535 (30000) | HMI trace | [grid-protection](topics/grid-protection.md) |
+| HR 45 | GridFreqLimit1HighTime | Grid over-frequency trip time, level 1 | s | 0.01 | 2 | no | high | Modbus 1-65535 (30000) | HMI trace | [grid-protection](topics/grid-protection.md) |
 | HR 46 | GridFreqLimit2Low | Grid under-frequency trip point, level 2 | Hz | 0.01 | 2 | no | medium | Modbus 5650-5850 (5650) | HMI trace | [grid-protection](topics/grid-protection.md) |
 | HR 47 | GridFreqLimit2High | Grid over-frequency trip point, level 2 | Hz | 0.01 | 2 | no | medium | Modbus 6120-6200 (6200) | HMI trace | [grid-protection](topics/grid-protection.md) |
-| HR 48 | GridFreqLimit2LowTime | Grid under-frequency trip time, level 2 | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) | HMI trace | [grid-protection](topics/grid-protection.md) |
-| HR 49 | GridFreqLimit2HighTime | Grid over-frequency trip time, level 2 | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) | HMI trace | [grid-protection](topics/grid-protection.md) |
+| HR 48 | GridFreqLimit2LowTime | Grid under-frequency trip time, level 2 | s | 0.01 | 2 | no | high | Modbus 1-65535 (16) | HMI trace | [grid-protection](topics/grid-protection.md) |
+| HR 49 | GridFreqLimit2HighTime | Grid over-frequency trip time, level 2 | s | 0.01 | 2 | no | high | Modbus 1-65535 (16) | HMI trace | [grid-protection](topics/grid-protection.md) |
 | HR 50 | GridFreqLimit3Low | Grid under-frequency trip point, level 3 | Hz | 0.01 | 2 | no | medium | Modbus 4500-5650 (5650) | HMI trace | [grid-protection](topics/grid-protection.md) |
 | HR 51 | GridFreqLimit3High | Grid over-frequency trip point, level 3 | Hz | 0.01 | 2 | no | medium | Modbus 6200-6700 (6200) | HMI trace | [grid-protection](topics/grid-protection.md) |
-| HR 52 | GridFreqLimit3LowTime | Grid under-frequency trip time, level 3 | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) | HMI trace | [grid-protection](topics/grid-protection.md) |
-| HR 53 | GridFreqLimit3HighTime | Grid over-frequency trip time, level 3 | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) | HMI trace | [grid-protection](topics/grid-protection.md) |
+| HR 52 | GridFreqLimit3LowTime | Grid under-frequency trip time, level 3 | s | 0.01 | 2 | no | high | Modbus 1-65535 (16) | HMI trace | [grid-protection](topics/grid-protection.md) |
+| HR 53 | GridFreqLimit3HighTime | Grid over-frequency trip time, level 3 | s | 0.01 | 2 | no | high | Modbus 1-65535 (16) | HMI trace | [grid-protection](topics/grid-protection.md) |
 | HR 54 | MaxQPercentForQV | Q(V) curve, most reactive power | — | — | — | no | n/a (inherited) | Modbus 0-80 (44) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [grid-protection](topics/grid-protection.md) |
 | HR 55 | V1L | Q(V) curve, low voltage 1 | — | — | — | no | n/a (inherited) | Modbus 0-65535 (2352) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [grid-protection](topics/grid-protection.md) |
 | HR 56 | V2L | Q(V) curve, low voltage 2 | — | — | — | no | n/a (inherited) | Modbus 0-2399 (2208) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [grid-protection](topics/grid-protection.md) |
@@ -398,7 +398,7 @@ Not covered yet:
 | HR 179 b2 | AFCIAlarmClr | Clear PV arc fault | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | HMI trace | [function-switches-2](topics/function-switches-2.md) |
 | HR 179 b3 | BatWakeupEn | Battery wake-up | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [function-switches-2](topics/function-switches-2.md) |
 | HR 179 b4 | VoltWattEn | Volt-watt, enable | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [function-switches-2](topics/function-switches-2.md) |
-| HR 179 b5 | TriptimeUnit | Trip-time unit | enum | — | — | no | medium | Modbus 0-1 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [function-switches-2](topics/function-switches-2.md) |
+| HR 179 b5 | TriptimeUnit | Trip-time unit | enum | — | — | no | high | Modbus 0-1 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [function-switches-2](topics/function-switches-2.md) |
 | HR 179 b6 | ActPowerCMDEn | Active-power command, enable | — | — | — | no | n/a (inherited) | Modbus 0-1 (1) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [function-switches-2](topics/function-switches-2.md) |
 | HR 179 b7 | GridPeakShavingEn | Grid peak shaving, enable | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | HMI trace | [function-switches-2](topics/function-switches-2.md) |
 | HR 179 b8 | GenBoostEn | Generator boost, enable | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | HMI trace | [function-switches-2](topics/function-switches-2.md) |
@@ -423,8 +423,8 @@ Not covered yet:
 | HR 191 | P3_QP | Q(P) curve, P3 | — | — | — | no | n/a (inherited) | Modbus 0-100 (100) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [reactive-power](topics/reactive-power.md) |
 | HR 192 | P4_QP | Q(P) curve, P4 | — | — | — | no | n/a (inherited) | Modbus 0-100 (100) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [reactive-power](topics/reactive-power.md) |
 | HR 193 | UVFIncreaseRatio | Under-frequency response, slope | — | — | — | no | n/a (inherited) | Modbus 0-100 (20) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [reactive-power](topics/reactive-power.md) |
-| HR 194 | GenChgStartVolt | Generator charge start voltage | V | 0.1 | 1 | no | high | Modbus 400-570 | HMI trace | [generator](topics/generator.md) |
-| HR 195 | GenChgEndVolt | Generator charge end voltage | V | 0.1 | 1 | no | high | Modbus 420-590 | HMI trace | [generator](topics/generator.md) |
+| HR 194 | GenChgStartVolt | Generator charge start voltage | V | 0.1 | 1 | no | high | Modbus 400-570; Monitor Center 400-570 | HMI trace | [generator](topics/generator.md) |
+| HR 195 | GenChgEndVolt | Generator charge end voltage | V | 0.1 | 1 | no | high | Modbus 420-590; Monitor Center 420-590 | HMI trace | [generator](topics/generator.md) |
 | HR 196 | GenChgStartSOC | Generator charge start SOC | % | 1 | 0 | no | high | Modbus 0-95 | HMI trace | [generator](topics/generator.md) |
 | HR 197 | GenChgEndSOC | Generator charge end SOC | % | 1 | 0 | no | high | Modbus 5-100 | HMI trace | [generator](topics/generator.md) |
 | HR 198 | MaxGenChgBatCurr | Generator charge current | A | 1 | 0 | no | high | manual 0-250; Modbus 0-4000 | HMI trace | [generator](topics/generator.md) |
@@ -467,17 +467,17 @@ Not covered yet:
 | HR 229 b12-15 | SheddingEnable | Smart load shedding mode (ports 1-4) | bits | 1 | 0 | no | high | Modbus 0-15 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 230-233 b0-7 | SmartLoadStartSOC | Smart load start SOC | % | 1 | 0 | no | high | Modbus 5-100 (90) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 230-233 b8-15 | SmartLoadEndSOC | Smart load end SOC | % | 1 | 0 | no | high | Modbus 0-95 (60) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 234, 236, 238, 240 | SmartLoadStartVolt | Smart load start voltage | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 235, HR 237, HR 239, HR 241 (540) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 235, 237, 239, 241 | SmartLoadEndVolt | Smart load end voltage | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 234, HR 236, HR 238, HR 240 (480) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 234, 236, 238, 240 | SmartLoadStartVolt | Smart load start voltage | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 235, HR 237, HR 239, HR 241; Monitor Center 400-590 (540) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 235, 237, 239, 241 | SmartLoadEndVolt | Smart load end voltage | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 234, HR 236, HR 238, HR 240; Monitor Center 400-590 (480) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 242-245 b0-7 | ACCoupleStartSOC | AC couple start SOC | % | 1 | 0 | no | high | Modbus 0-250 (50) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 242-245 b8-15 | ACCoupleEndSOC | AC couple end SOC | % | 1 | 0 | no | high | Modbus 5-255 (90) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 246, 248, 250, 252 | ACCoupleStartVolt | AC couple start voltage | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 247, HR 249, HR 251, HR 253 (500) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 247, 249, 251, 253 | ACCoupleEndVolt | AC couple end voltage | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 246, HR 248, HR 250, HR 252 (540) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 246, 248, 250, 252 | ACCoupleStartVolt | AC couple start voltage | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 247, HR 249, HR 251, HR 253; Monitor Center 400-520 (500) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 247, 249, 251, 253 | ACCoupleEndVolt | AC couple end voltage | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 246, HR 248, HR 250, HR 252; Monitor Center 480-590 (540) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 254-257 | SheddingStartPVPower | Shedding start PV power (ports 1-4) | kW | 0.1 | 1 | no | high | Modbus 0-255 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 258-261 b0-7 | SheddingStartSOC | Shedding start SOC (ports 1-4) | % | 1 | 0 | no | high | Modbus 5-100 (90) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 258-261 b8-15 | SheddingEndSOC | Shedding end SOC (ports 1-4) | % | 1 | 0 | no | high | Modbus 0-95 (60) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 262, 264, 266, 268 | SheddingStartVolt | Shedding start voltage (ports 1-4) | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 263, HR 265, HR 267, HR 269 (540) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 263, 265, 267, 269 | SheddingEndVolt | Shedding end voltage (ports 1-4) | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 262, HR 264, HR 266, HR 268 (480) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 262, 264, 266, 268 | SheddingStartVolt | Shedding start voltage (ports 1-4) | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 263, HR 265, HR 267, HR 269; Monitor Center 400-520 (540) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 263, 265, 267, 269 | SheddingEndVolt | Shedding end voltage (ports 1-4) | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 262, HR 264, HR 266, HR 268; Monitor Center 480-590 (480) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 270, 276, 282, 288 b0-7 | SmartLoadT1StartHour | Smart load window 1 start, hour (ports 1-4) | h | 1 | 0 | no | high | Modbus 0-23 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 270, 276, 282, 288 b8-15 | SmartLoadT1StartMinute | Smart load window 1 start, minute (ports 1-4) | min | 1 | 0 | no | high | Modbus 0-59 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 271, 277, 283, 289 b0-7 | SmartLoadT1EndHour | Smart load window 1 end, hour (ports 1-4) | h | 1 | 0 | no | high | Modbus 0-23 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |

@@ -431,7 +431,7 @@ the same label counts as manual agreement even when the text skips it.
 | HR 119 | wCT_PowerOffset | W | 1 (signed) | 0 | yes | very high | Modbus -199..199 (20) |
 | HR 162 | BatLowVoltage | V | 0.1 | 1 | yes | very high | manual 400-560; Modbus 400-560; follows HR 100 (440) |
 | HR 164 | BatLowSOC | % | 1 | 0 | yes | very high | manual 0-90; Modbus 0-100; follows HR 125 (20) |
-| HR 168 | ACChgBatCurrent | A | 1 | 0 | yes | very high | manual 0-125; Modbus 0-110 (30) |
+| HR 168 | ACChgBatCurrent | A | 1 | 0 | yes | very high | manual 0-125; Modbus 0-110; Monitor Center 0-125 (30) |
 | HR 169 | OngridEOD_Voltage | V | 0.1 | 1 | yes | very high | manual 400-580; Modbus 400-580; follows HR 100 (420) |
 | HR 202 | ForcedDischgStopVolt | — | — | — | no | n/a (not served) | — |
 | HR 253 | RecoveryThresholdSOC | % | 1 | 0 | no | high | Modbus 2-100 (10) |
@@ -577,8 +577,8 @@ exception 3, illegal value):
 | HR 162 | BatLowVoltage | — | — | — | no | n/a (not served) | — |
 | HR 164 | BatLowSOC | — | — | — | no | n/a (not served) | — |
 | HR 168 | ACChgBatCurrent | — | — | — | no | n/a (not served) | — |
-| HR 169 | OngridEOD_Voltage | V | 0.1 | 1 | no | medium | Modbus 750-1180; follows HR 100 (750) |
-| HR 202 | ForcedDischgStopVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 750-1180 (750) |
+| HR 169 | OngridEOD_Voltage | V | 0.1 | 1 | no | medium | Modbus 750-1180; follows HR 100; Monitor Center 750-1180 (750) |
+| HR 202 | ForcedDischgStopVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 750-1180; Monitor Center 750-1150 (750) |
 | HR 253 | RecoveryThresholdSOC | % | 1 | 0 | no | low | Modbus 5-80 (5) |
 | HR 254 | RecoveryThresholdVolt | — | — | — | no | low | Modbus 20-100 (20) |
 | HR 163 | — | — | — | — | no | n/a (not served) | — |

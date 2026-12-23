@@ -552,7 +552,7 @@ the same label counts as manual agreement even when the text skips it.
 |---|---|---|---|---|---|---|---|
 | HR 64 | ChargePowerPercentCMD | % | 1 | 0 | no | low | Modbus 0-100 (100) |
 | HR 65 | DischgPowerPercentCMD | % | 1 | 0 | no | medium | Modbus 0-100 (100) |
-| HR 66 | ACChgPowerCMD | kW | 0.1 | 1 | no | medium | Modbus 0-165 (50) |
+| HR 66 | ACChgPowerCMD | kW | 0.1 | 1 | no | medium | Modbus 0-165; Monitor Center 0-540 (50) |
 | HR 67 | ACChgSOCLimit | % | 1 | 0 | no | medium | Modbus 1-100; follows HR 160 (100) |
 | HR 68 b0-7 | ACChgStartHour | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
 | HR 68 b8-15 | ACChgStartMinute | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
@@ -566,7 +566,7 @@ the same label counts as manual agreement even when the text skips it.
 | HR 72 b8-15 | ACChgStartMinute2 | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
 | HR 73 b0-7 | ACChgEndHour2 | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
 | HR 73 b8-15 | ACChgEndMinute2 | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
-| HR 74 | ChgFirstPowerCMD | kW | 0.1 | 1 | no | medium | Modbus 0-165 (50) |
+| HR 74 | ChgFirstPowerCMD | kW | 0.1 | 1 | no | medium | Modbus 0-165; Monitor Center 0-540 (50) |
 | HR 75 | ChgFirstSOCLimit | % | 1 | 0 | no | medium | Modbus 0-100 (100) |
 | HR 76 b0-7 | ChgFirstStartHour | h | 1 | 0 | no | medium | Modbus 0-23 |
 | HR 76 b8-15 | ChgFirstStartMinute | min | 1 | 0 | no | medium | Modbus 0-59 |
@@ -580,7 +580,7 @@ the same label counts as manual agreement even when the text skips it.
 | HR 80 b8-15 | ChgFirstStartMinute2 | min | 1 | 0 | no | medium | Modbus 0-59 |
 | HR 81 b0-7 | ChgFirstEndHour2 | h | 1 | 0 | no | medium | Modbus 0-23 |
 | HR 81 b8-15 | ChgFirstEndMinute2 | min | 1 | 0 | no | medium | Modbus 0-59 |
-| HR 82 | ForcedDischgPowerCMD | kW | 0.1 | 1 | no | medium | Modbus 0-165 (50) |
+| HR 82 | ForcedDischgPowerCMD | kW | 0.1 | 1 | no | medium | Modbus 0-165; Monitor Center 0-500 (50) |
 | HR 83 | ForcedDischgSOCLimit | % | 1 | 0 | no | medium | Modbus 0-100 (20) |
 | HR 84 b0-7 | ForcedDischgStartHour | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
 | HR 84 b8-15 | ForcedDischgStartMinute | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
@@ -594,7 +594,7 @@ the same label counts as manual agreement even when the text skips it.
 | HR 88 b8-15 | ForcedDischgStartMinute2 | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
 | HR 89 b0-7 | ForcedDischgEndHour2 | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
 | HR 89 b8-15 | ForcedDischgEndMinute2 | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
-| HR 201 | PVChgFirstStopVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 800-1180 (1050) |
+| HR 201 | PVChgFirstStopVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 800-1180; Monitor Center 800-1180 (1050) |
 
 <!-- End of the generated part. -->
 
