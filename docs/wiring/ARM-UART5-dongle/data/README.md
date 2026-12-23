@@ -102,6 +102,8 @@ make dongle-docs
 
 ## Not covered yet
 
+- **The GridBOSS's own files and most settings.** They move in the next steps.
+- **IR 10000-10039**, our own Daybreak design. No factory firmware serves it, so its table stays hand-written.
 - **Registers whose number moves with the firmware** (GridBOSS IR 555-599).
 - **Ratings for single parts of a packed field**, which some *Why these ratings* tables give. Fault and warning bits have them.
 - **Prose by topic.** [`topics/arc-fault.md`](../topics/arc-fault.md) is a draft of one.

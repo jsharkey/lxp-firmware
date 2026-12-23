@@ -38,7 +38,11 @@ moved:
   IR121_126-generator.md: IR 121-126
   IR127_138-EPS-split-phase.md: IR 127-138
   IR140_152-AFCI.md: IR 140-152
+  IR153_235-beyond-spec.md: IR 153, IR 170-175, IR 193-204, IR 210-213, IR 232-235
+  IR400_1119-event-history.md: IR 400-519, IR 600-899, IR 1000-1119
+  IR521_598-extended-block.md: IR 521-598
+  IR5000_5126-perpack.md: IR 5000-5026, IR 5030-5056, IR 5060-5086, IR 5090-5116
   HR103-MaxBackFlow.md: HR 103
   HR120-SysEnable.md: HR 120
-pending: [IR 193-194, HR 176]
+pending: [HR 176]
 gridboss: [IR 121-126, IR 140-152, IR 193-194, HR 103, HR 120, HR 176]

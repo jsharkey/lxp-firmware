@@ -4,12 +4,13 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 554 | VbusN | negative BUS voltage | Negative-half DC bus voltage, 0.1 V raw (the HMI's `VbusN` row reads the same RAM). Served by the 12000XP and 6000XP only; the 18kPV refuses IR 500-4999. | HMI trace |
-| IR 582 | ExitReason1 | engineering exit reason 1 (HMI shows it as hex) | Engineering exit-reason code, raw u16 with no unit; the HMI prints it as hex. Partner of ExitReason2 (IR 22). 12000XP and 6000XP only. What the codes mean is not traced. | HMI trace |
-| IR 568-576 | — | UART4 meter raw values | Raw 32-bit values from the UART4 meter response block (low word only), cleared with the AFCI block when the meter link drops. Which meter quantity each holds is not traced. | firmware trace |
-| all other IR 521-598 | — | see the per-register map | Undocumented engineering/diagnostic raws (safety-CPU bank words and 32-bit powers ÷10, BMS bytes, ARM flag bytes); RAM source and transform are traced per register in the table above, meaning is not, except IR 583 (signed Smart Load port power, W) and IR 597 bit 2 (Smart Load port engaged). | firmware trace |
+| IR 521-553, 555-567, 577-581, 583-598 | EngineeringWord | Internal engineering word | An internal word, for diagnosis only. The register file lists where each comes from. Two are understood: IR 583 is the signed Smart Load port power in W, and bit 2 of IR 597 says that the port has engaged. The name is ours. **18kPV:** Not served. | firmware trace |
+| IR 554 | VbusN | Negative half-bus voltage | Voltage of the negative half of the DC bus. **18kPV/XR 60:** Not served. | HMI trace |
+| IR 568-576 | MeterRaw | Meter raw values | Raw values from the meter on UART4, the low word of each. Which quantity each one holds isn't traced. The name is ours. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 582 | ExitReason1 | Exit reason 1 | A raw debug code. No source lists the values. **18kPV/XR 60:** Not served. | HMI trace |
 
 ## Behavior
 
@@ -24,12 +25,13 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
+| IR 521-553, 555-567, 577-581, 583-598 | EngineeringWord | — | — | — | no | low | no |
 | IR 554 | VbusN | V | 0.1 | 1 | yes | high | no |
+| IR 568-576 | MeterRaw | — | — | — | no | low | no |
 | IR 582 | ExitReason1 | — | 1 | 0 | yes | high | no |
-| IR 568-576 | — | — | — | — | no | low | no |
-| all other IR 521-598 | — | — | — | — | no | low | no |
 
 ### Where the data comes from
 
@@ -54,12 +56,13 @@ The IR getter `sub_0801deec` serves IR 521-598 as a dense block. IR 236-520 and 
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
+| IR 521-553, 555-567, 577-581, 583-598 | EngineeringWord | — | — | — | no | n/a (not served) | no |
 | IR 554 | VbusN | — | — | — | no | n/a (not served) | no |
+| IR 568-576 | MeterRaw | — | — | — | no | n/a (not served) | no |
 | IR 582 | ExitReason1 | — | — | — | no | n/a (not served) | no |
-| IR 568-576 | — | — | — | — | no | n/a (not served) | no |
-| all other IR 521-598 | — | — | — | — | no | n/a (not served) | no |
 
 The func-04 handler serves only IR 0-499 and 5000-5126. A read that starts in 500-4999 gets an exception reply (emulated
 through `sub_0801c5a8`), so this whole block is absent. The 18kPV shows VbusN on its LCD (Data › Other `VbusP/VbusN`, VP `507B`), and serves the exit reasons at IR 21/22.
@@ -76,12 +79,13 @@ through `sub_0801c5a8`), so this whole block is absent. The 18kPV shows VbusN on
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
+| IR 521-553, 555-567, 577-581, 583-598 | EngineeringWord | — | — | — | no | low | no |
 | IR 554 | VbusN | V | 0.1 | 1 | no | high | no |
+| IR 568-576 | MeterRaw | — | — | — | no | low | no |
 | IR 582 | ExitReason1 | — | 1 | 0 | no | low | no |
-| IR 568-576 | — | — | — | — | no | low | no |
-| all other IR 521-598 | — | — | — | — | no | low | no |
 
 ### Where each register lives (6000XP)
 
@@ -105,12 +109,13 @@ None of these is shown on the emulated segment LCD (`tools/seg6k.py`), and the 6
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
+| IR 521-553, 555-567, 577-581, 583-598 | EngineeringWord | — | — | — | no | — | no |
 | IR 554 | VbusN | — | — | — | no | n/a (not served) | no |
+| IR 568-576 | MeterRaw | — | — | — | no | n/a (not served) | no |
 | IR 582 | ExitReason1 | — | — | — | no | n/a (not served) | no |
-| IR 568-576 | — | — | — | — | no | n/a (not served) | no |
-| all other IR 521-598 | — | — | — | — | — | — | no |
 
 ### Where each register lives (XR 60)
 

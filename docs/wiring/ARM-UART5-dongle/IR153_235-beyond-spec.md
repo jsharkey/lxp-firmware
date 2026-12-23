@@ -7,28 +7,28 @@ in [`IR521_598-extended-block`](IR521_598-extended-block.md).
 
 ## Fields
 
-Names in *italics*, and *Paccouple* / *Eaccouple*, are ours, not a vendor name.
-
-| reg | field | name | description | metadata source |
-|---|---|---|---|---|
-| IR 153 | Paccouple | AC-couple power (into the Smart Load port, AC Couple active) | Power coming in from an AC-coupled PV inverter, whole W, never negative. 12000XP: the filtered inbound part of the Smart Load port's power, non-zero only while AC Couple is enabled and engaged (IR 77 bit 2). 18kPV: the GEN-port power (IR 123's RAM) while the `AC couple` setting is on, zeroed below 135 W. 6000XP: as the 12000XP; its ARM filters the positive part of the same DSP field, which its DSP sends with the opposite sign ([docs/56 §5](../../56-6000xp-dsp-ingest-vs-12000xp.md#tag-3-0x2b-the-two-dsps-use-opposite-signs-2026-12)). | firmware trace + HMI render (untraced) |
-| IR 170 | Pload (LOAD) | total load power (Peps + on-grid load) | Total load power, whole W, clamped at 0: on the 12000XP, Peps (IR 24) plus the Grid-tab on-grid load, minus AC-couple inflow, filtered; on the 18kPV, one of three branches (grid, AC couple, generator), unfiltered, and the figure IR 171-173 integrate. 6000XP: served, meaning not traced. | firmware trace + HMI label (untraced) |
-| IR 171 | *Eload_day* | load (consumption) energy today | 18kPV only: load energy today, 0.1 kWh, the inverter's own integral of IR 170 (ticks with IR 170 ≤ 100 W are skipped). Reads 0 on the 12000XP and 6000XP. | HMI trace |
-| IR 172-173 | *Eload_all* (L/H pair, u32) | load (consumption) energy total | 18kPV only: lifetime load energy, 0.1 kWh, u32 (IR 172 low word, IR 173 high), same integral as IR 171. Reads 0 on the 12000XP and 6000XP. | HMI trace |
-| IR 174 | — | status bits d0e8 | Status bits (bit 15 set at boot, bit 8 copies an internal flag); meaning not traced. | firmware trace |
-| IR 175 | — | EPS-overload recovery countdown (18kPV, XR 60) | 18kPV and XR 60: seconds left before the inverter retries after an EPS (off-grid) overload; the 18kPV shows it on the alarm page only while W028 is active. Reads 0 on the 12000XP and 6000XP. | firmware trace + LCD |
-| IR 193 | VgridL1N | grid L1-N voltage | Split-phase grid L1-N voltage, 0.1 V. Served by the 12000XP and 6000XP; the 18kPV serves this at IR 140 and reads 0 here. | HMI trace |
-| IR 194 | VgridL2N | grid L2-N voltage | Split-phase grid L2-N voltage, 0.1 V. Served by the 12000XP and 6000XP; the 18kPV serves this at IR 141 and reads 0 here. | HMI trace |
-| IR 195 | GenVoltL1N | Generator leg 1 voltage (L1-N) | Generator leg-1 voltage, 0.1 V, on the 12000XP and 6000XP. The 6000XP shows it on the LCD page the manual calls `Gen1 Voltage`; the 12000XP has no screen for it, but its DSP measures it with the same code. Under 10.0 V reads 0. Not served on the 18kPV (reads 0). | HMI trace |
-| IR 196 | GenVoltL2N | Generator leg 2 voltage (L2-N) | Generator leg-2 voltage, 0.1 V, as IR 195 (6000XP LCD page `Gen2 Voltage`). Not served on the 18kPV (reads 0). | HMI trace |
-| IR 197-204 | — | power slots d124/d134/d130/d140/d12c/d13c/d128/d138 | Eight internal power slots, whole W (÷10 from 0.1 W); which powers they are is not traced. Not on the 18kPV. | firmware trace |
-| IR 210 | — | d178 (transformed) | Internal word served through a transform we haven't decoded; meaning not traced. Not on the 18kPV. | firmware trace |
-| IR 211 | Peps_port | EPS-port power | Power out of the EPS (backup) port, whole W, on-grid and off-grid; the total port output that Psmart is capped at, minus Psmart. Not on the 18kPV. | firmware trace + HMI label (untraced) |
-| IR 212 | Pgrid_side | grid-side power | Grid-side load, whole W: the on-grid load less Psmart and Peps_port, clamped at 0. Not on the 18kPV. | firmware trace + HMI label (untraced) |
-| IR 213 | — | c06e | Internal word, raw; meaning not traced. Not on the 18kPV. | firmware trace |
-| IR 232 | Psmart | smart-port power | Power out of the Smart Load port, whole W: the filtered outbound part of the port's signed power, non-zero only while Smart Load is engaged (IR 77 bit 4), capped at the total port output. Not on the 18kPV. 6000XP: the same calculation, on a port power its DSP sends with the opposite sign. | HMI trace |
-| IR 233 | Eaccouple_day | AC-couple energy today | 12000XP: AC-couple energy today, 0.1 kWh, the inverter's own integral of IR 153; the same on the 6000XP (parity with the DSP sign modelled, docs/56 §5). Not on the 18kPV. | firmware trace (placement only) |
-| IR 234-235 | Eaccouple_all (L/H pair, u32) | AC-couple energy total | 12000XP: lifetime AC-couple energy, 0.1 kWh, u32 (IR 234 low word, IR 235 high), same integral as IR 233; the same on the 6000XP. Not on the 18kPV. | firmware trace (placement only) |
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
+| reg | field | models | name | description | metadata source |
+|---|---|---|---|---|---|
+| IR 153 | Paccouple | all | AC-couple power | Power coming in from an AC-coupled PV inverter. Never negative. The name is ours. **12000XP:** The filtered inbound power of the Smart Load port. 0 unless AC couple is enabled and engaged (IR 77 bit 2). The rating waits for a test on a real unit. **18kPV:** The GEN port's power, unfiltered, while the AC couple setting is on. Under 135 W it reads 0. The rating waits for a test on a real unit. **6000XP:** The filtered inbound power of the Smart Load port. 0 unless AC couple is enabled and engaged (IR 77 bit 2). The rating waits for a test on a real unit. **XR 60:** The power flowing in at the generator port with AC couple on, above about 135 W. | firmware trace + HMI render (untraced) |
+| IR 170 | Pload | all | Load power | Total load power. Never negative. **12000XP:** Not the house figure of the home screen, so don't publish it: the owner's decision. Peps plus the on-grid load, minus the AC-couple inflow. **18kPV:** Worked out for one of three cases: grid, AC couple or generator. Differs from the load power that the LCD shows. **6000XP:** Served as on the 12000XP. **XR 60:** The energy counter IR 171 adds it up in every state. | firmware trace + HMI label (untraced) |
+| IR 171 | Eload_day | all | Load energy today | Energy used by the load today. The inverter's own sum of Pload. The name is ours. **18kPV:** Doesn't count while Pload is 100 W or less. **XR 60:** Counts in every state. **12000XP/6000XP:** Not served. | HMI trace |
+| IR 172/173 | Eload_all | all | Load energy lifetime | Energy used by the load over the unit's life. The inverter's own sum of Pload. The name is ours. **12000XP/6000XP:** Not served. | HMI trace |
+| IR 174 | StatusBits174 | 12000XP, 18kPV (unconfirmed), 6000XP (unconfirmed) | Internal status bits | Internal status bits of unknown meaning. The name is ours. **12000XP:** Bit 15 is set at boot. Bit 8 copies an internal flag. | firmware trace |
+| IR 174 | DspSettingsFail | XR 60 | DSP settings failures | How often the ARM gave up after sending its settings to the DSP 8 times without a match. Known from the code only. The name is ours. | firmware trace |
+| IR 175 | EpsRetryCountdown | all | EPS overload retry countdown | Seconds until the inverter tries again after an overload of the backup (EPS) output. The name is ours. **18kPV:** The LCD shows it on the alarm page while W028 is active. **XR 60:** Runs only while warning 28 is set. **12000XP/6000XP:** Not served. | firmware trace + LCD |
+| IR 193 | VgridL1N | all | Grid L1-N voltage | Split-phase grid voltage, L1 to neutral. **18kPV/XR 60:** Not served. | HMI trace |
+| IR 194 | VgridL2N | all | Grid L2-N voltage | Split-phase grid voltage, L2 to neutral. **18kPV/XR 60:** Not served. | HMI trace |
+| IR 195 | GenVoltL1N | all | Generator L1 voltage | Generator voltage, L1 to neutral. Reads 0 under 10.0 V. **12000XP:** No screen shows it. **18kPV/XR 60:** Not served. | HMI trace |
+| IR 196 | GenVoltL2N | all | Generator L2 voltage | Generator voltage, L2 to neutral. Reads 0 under 10.0 V. **12000XP:** No screen shows it. **18kPV/XR 60:** Not served. | HMI trace |
+| IR 197-204 | PowerSlot | all | Internal power | Eight internal powers. Which ones isn't traced. The name is ours. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 210 | Word210 | all | Unknown word 210 | An internal word, changed on the way out in a way that isn't decoded. The name is ours. **XR 60:** Always 0: nothing was found that writes it. **18kPV:** Not served. | firmware trace |
+| IR 211 | Peps_port | all | EPS port power | Power out of the backup (EPS) port, on-grid and off-grid. **18kPV/XR 60:** Not served. | firmware trace + HMI label (untraced) |
+| IR 212 | Pgrid_side | all | Grid-side load power | Load on the grid side: the on-grid load without the smart load (Psmart) and the EPS port (Peps_port). Never negative. **18kPV/XR 60:** Not served. | firmware trace + HMI label (untraced) |
+| IR 213 | Word213 | all | Unknown word 213 | An internal word of unknown meaning. The name is ours. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 232 | Psmart | all | Smart load power | Power out of the port that feeds the smart load. **12000XP:** Filtered. 0 unless Smart Load is engaged (IR 77 bit 4). Never more than the total port output. **6000XP:** Filtered. 0 unless Smart Load is engaged (IR 77 bit 4). Never more than the total port output. The rating waits for a test on a real unit. **XR 60:** The power flowing out of the generator port. It shows with Smart Load off too, so check IR 77 bit 4 first. **18kPV:** Not served. | HMI trace |
+| IR 233 | Eaccouple_day | all | AC-couple energy today | Energy from the AC-coupled PV inverter today. The inverter's own sum of Paccouple. The name is ours. **12000XP:** The rating waits for a test on a real unit. **6000XP:** The rating waits for a test on a real unit. **XR 60:** Always 0 as far as found: this model doesn't count AC-coupled energy. **18kPV:** Not served. | firmware trace (placement only) |
+| IR 234/235 | Eaccouple_all | all | AC-couple energy lifetime | Energy from the AC-coupled PV inverter over the unit's life. The inverter's own sum of Paccouple. The name is ours. **12000XP:** The rating waits for a test on a real unit. **6000XP:** The rating waits for a test on a real unit. **XR 60:** Always 0 as far as found: this model doesn't count AC-coupled energy. **18kPV:** Not served. | firmware trace (placement only) |
 
 ## Behavior
 
@@ -54,26 +54,27 @@ Names in *italics*, and *Paccouple* / *Eaccouple*, are ours, not a vendor name.
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 153 | Paccouple | W | 1 | 0 | no | high (user override, provisional) | yes (AC-couple block W, while IR 77 bit 2) |
-| IR 170 | Pload (LOAD) | W | 1 | 0 | no | low (user override) | no |
-| IR 171 | *Eload_day* | — | — | — | no | n/a (not served) | no |
-| IR 172-173 | *Eload_all* (L/H pair, u32) | — | — | — | no | n/a (not served) | no |
-| IR 174 | — | — | — | — | no | low | no |
-| IR 175 | — | — | — | — | no | n/a (not served) | no |
+| IR 170 | Pload | W | 1 | 0 | no | low (user override) | no |
+| IR 171 | Eload_day | — | — | — | no | n/a (not served) | no |
+| IR 172/173 | Eload_all | — | — | — | no | n/a (not served) | no |
+| IR 174 | StatusBits174 | — | — | — | no | low | no |
+| IR 175 | EpsRetryCountdown | — | — | — | no | n/a (not served) | no |
 | IR 193 | VgridL1N | V | 0.1 | 1 | yes | high | no |
 | IR 194 | VgridL2N | V | 0.1 | 1 | yes | high | no |
 | IR 195 | GenVoltL1N | V | 0.1 | 1 | no | high | no |
 | IR 196 | GenVoltL2N | V | 0.1 | 1 | no | high | no |
-| IR 197-204 | — | W | 1 | 0 | no | low | no |
-| IR 210 | — | — | — | — | no | low | no |
+| IR 197-204 | PowerSlot | W | 1 | 0 | no | low | no |
+| IR 210 | Word210 | — | — | — | no | low | no |
 | IR 211 | Peps_port | W | 1 | 0 | no | medium | no |
 | IR 212 | Pgrid_side | W | 1 | 0 | no | medium | no |
-| IR 213 | — | — | — | — | no | low | no |
+| IR 213 | Word213 | — | — | — | no | low | no |
 | IR 232 | Psmart | W | 1 | 0 | yes | high | no |
 | IR 233 | Eaccouple_day | kWh | 0.1 | 1 | no | high (user override, provisional) | no |
-| IR 234-235 | Eaccouple_all (L/H pair, u32) | kWh | 0.1 | 1 | no | high (user override, provisional) | no |
+| IR 234/235 | Eaccouple_all | kWh | 0.1 | 1 | no | high (user override, provisional) | no |
 
 ### Where the data comes from
 
@@ -154,26 +155,27 @@ Both links of the chain match the 6000XP, whose LCD shows the two words as `Gen1
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 153 186` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 153 | Paccouple | W | 1 | 0 | no | high (user override, provisional) | yes (AC-couple block W, VP `5056`, beside icon VP `505A`; drawn only while AC couple is enabled) |
-| IR 170 | Pload (LOAD) | W | 1 | 0 | no | high (user override) | no |
-| IR 171 | *Eload_day* | kWh | 0.1 | 1 | yes | high | yes (`Consumption` Today, VP `5051`) |
-| IR 172-173 | *Eload_all* (L/H pair, u32) | kWh | 0.1 | 1 | yes | high | yes (`Consumption` Total, VP `5052`) |
-| IR 174 | — | — | — | — | no | low | no |
-| IR 175 | — | s | 1 | 0 | no | medium | no |
+| IR 170 | Pload | W | 1 | 0 | no | high (user override) | no |
+| IR 171 | Eload_day | kWh | 0.1 | 1 | yes | high | yes (`Consumption` Today, VP `5051`) |
+| IR 172/173 | Eload_all | kWh | 0.1 | 1 | yes | high | yes (`Consumption` Total, VP `5052`) |
+| IR 174 | StatusBits174 | — | — | — | no | low | no |
+| IR 175 | EpsRetryCountdown | s | 1 | 0 | no | medium | no |
 | IR 193 | VgridL1N | — | — | — | no | n/a (not served) | no |
 | IR 194 | VgridL2N | — | — | — | no | n/a (not served) | no |
 | IR 195 | GenVoltL1N | — | — | — | no | n/a (not served) | no |
 | IR 196 | GenVoltL2N | — | — | — | no | n/a (not served) | no |
-| IR 197-204 | — | — | — | — | no | n/a (not served) | no |
-| IR 210 | — | — | — | — | no | n/a (not served) | no |
+| IR 197-204 | PowerSlot | — | — | — | no | n/a (not served) | no |
+| IR 210 | Word210 | — | — | — | no | n/a (not served) | no |
 | IR 211 | Peps_port | — | — | — | no | n/a (not served) | no |
 | IR 212 | Pgrid_side | — | — | — | no | n/a (not served) | no |
-| IR 213 | — | — | — | — | no | n/a (not served) | no |
+| IR 213 | Word213 | — | — | — | no | n/a (not served) | no |
 | IR 232 | Psmart | — | — | — | no | n/a (not served) | no |
 | IR 233 | Eaccouple_day | — | — | — | no | n/a (not served) | no |
-| IR 234-235 | Eaccouple_all (L/H pair, u32) | — | — | — | no | n/a (not served) | no |
+| IR 234/235 | Eaccouple_all | — | — | — | no | n/a (not served) | no |
 
 ### Where the data comes from (18kPV)
 
@@ -230,26 +232,27 @@ still after an IR 0-1 read (`tools/hist_inject.py 18kpv`).
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 153 | Paccouple | W | 1 | 0 | yes | high (user override, provisional) | yes (area 8 (grid/generator), page 10, only while IR 77 bit 2 is set; LCD traced) |
-| IR 170 | Pload (LOAD) | W | 1 | 0 | no | low | no |
-| IR 171 | *Eload_day* | — | — | — | no | n/a (not served) | no |
-| IR 172-173 | *Eload_all* (L/H pair, u32) | — | — | — | no | n/a (not served) | no |
-| IR 174 | — | — | — | — | no | low | no |
-| IR 175 | — | — | — | — | no | n/a (not served) | no |
+| IR 170 | Pload | W | 1 | 0 | no | low | no |
+| IR 171 | Eload_day | — | — | — | no | n/a (not served) | no |
+| IR 172/173 | Eload_all | — | — | — | no | n/a (not served) | no |
+| IR 174 | StatusBits174 | — | — | — | no | low | no |
+| IR 175 | EpsRetryCountdown | — | — | — | no | n/a (not served) | no |
 | IR 193 | VgridL1N | V | 0.1 | 1 | yes | high | yes (area 8 (grid/generator), page 1; LCD traced) |
 | IR 194 | VgridL2N | V | 0.1 | 1 | yes | high | yes (area 8 (grid/generator), page 2; LCD traced) |
 | IR 195 | GenVoltL1N | V | 0.1 | 1 | yes | high | yes (area 8 (grid/generator), page 4; Gen1 V; LCD traced) |
 | IR 196 | GenVoltL2N | V | 0.1 | 1 | yes | high | yes (area 8 (grid/generator), page 5; Gen2 V; LCD traced) |
-| IR 197-204 | — | W | 1 | 0 | no | low | no |
-| IR 210 | — | — | — | — | no | low | no |
+| IR 197-204 | PowerSlot | W | 1 | 0 | no | low | no |
+| IR 210 | Word210 | — | — | — | no | low | no |
 | IR 211 | Peps_port | W | 1 | 0 | no | medium | no |
 | IR 212 | Pgrid_side | W | 1 | 0 | no | medium | no |
-| IR 213 | — | — | — | — | no | low | no |
+| IR 213 | Word213 | — | — | — | no | low | no |
 | IR 232 | Psmart | W | 1 | 0 | no | high (user override, provisional) | no |
 | IR 233 | Eaccouple_day | kWh | 0.1 | 1 | no | high (user override, provisional) | no |
-| IR 234-235 | Eaccouple_all (L/H pair, u32) | kWh | 0.1 | 1 | no | high (user override, provisional) | no |
+| IR 234/235 | Eaccouple_all | kWh | 0.1 | 1 | no | high (user override, provisional) | no |
 
 ### Where the data comes from (6000XP)
 
@@ -302,26 +305,27 @@ IR 171-173 and 175 read a constant 0 (no RAM read). The LCD truncates the area 8
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 153 | Paccouple | W | 1 | 0 | no | medium | no |
-| IR 170 | Pload (LOAD) | W | 1 | 0 | no | low name, medium unit | no |
-| IR 171 | *Eload_day* | kWh | 0.1 | 1 | no | low name, medium unit | no |
-| IR 172-173 | *Eload_all* (L/H pair, u32) | kWh | 0.1 | 1 | no | low name, medium unit | no |
-| IR 174 | — | — | — | — | no | low | no |
-| IR 175 | — | s | 1 | 0 | no | low | no |
+| IR 170 | Pload | W | 1 | 0 | no | low name, medium unit | no |
+| IR 171 | Eload_day | kWh | 0.1 | 1 | no | low name, medium unit | no |
+| IR 172/173 | Eload_all | kWh | 0.1 | 1 | no | low name, medium unit | no |
+| IR 174 | DspSettingsFail | — | — | — | no | low | no |
+| IR 175 | EpsRetryCountdown | s | 1 | 0 | no | low | no |
 | IR 193 | VgridL1N | — | — | — | no | n/a (not served) | no |
 | IR 194 | VgridL2N | — | — | — | no | n/a (not served) | no |
 | IR 195 | GenVoltL1N | — | — | — | no | n/a (not served) | no |
 | IR 196 | GenVoltL2N | — | — | — | no | n/a (not served) | no |
-| IR 197-204 | — | — | — | — | no | n/a (not served) | no |
-| IR 210 | — | — | — | — | no | low | no |
+| IR 197-204 | PowerSlot | — | — | — | no | n/a (not served) | no |
+| IR 210 | Word210 | — | — | — | no | low | no |
 | IR 211 | Peps_port | — | — | — | no | n/a (not served) | no |
 | IR 212 | Pgrid_side | — | — | — | no | n/a (not served) | no |
-| IR 213 | — | — | — | — | no | n/a (not served) | no |
+| IR 213 | Word213 | — | — | — | no | n/a (not served) | no |
 | IR 232 | Psmart | W | 1 | 0 | no | medium | no |
 | IR 233 | Eaccouple_day | kWh | 0.1 | 1 | no | low | no |
-| IR 234-235 | Eaccouple_all (L/H pair, u32) | kWh | 0.1 | 1 | no | low | no |
+| IR 234/235 | Eaccouple_all | kWh | 0.1 | 1 | no | low | no |
 
 ### Where each register lives (XR 60)
 

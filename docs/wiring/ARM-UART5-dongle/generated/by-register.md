@@ -5,7 +5,7 @@
 What each number holds on each model. ⚠️ marks a number that means different things; an unconfirmed name
 doesn't count. 📏 marks the same field with another unit, scale or
 codes on some model or firmware. A `—` isn't served.
-`…` isn't in the data yet, so it can't be compared.
+`…` isn't in the data yet, so it can't be compared. `400+6k x20` is a block of 6 registers, 20 times.
 
 | reg | | 12000XP | 18kPV | 6000XP | XR 60 | GridBOSS |
 |---|---|---|---|---|---|---|
@@ -118,10 +118,7 @@ codes on some model or firmware. A `—` isn't served.
 | IR 106 |  | `CycleCnt_BMS`, 1 count, very high | `CycleCnt_BMS`, 1 count, very high | `CycleCnt_BMS`, 1 count, very high | `CycleCnt_BMS`, 1 count, low | … |
 | IR 107 |  | `BatVoltSample_INV`, 0.1 V, very high | `BatVoltSample_INV`, 0.1 V, very high | `BatVoltSample_INV`, 0.1 V, very high | `BatVoltSample_INV`, 0.1 V, medium | … |
 | IR 108 |  | — | `T1`, 0.1 °C, high | — | `T1`, 0.1 °C, low name, medium unit | … |
-| IR 109 |  | — | — | — | — | … |
-| IR 110 |  | — | — | — | — | … |
-| IR 111 |  | — | — | — | — | … |
-| IR 112 |  | — | — | — | — | … |
+| IR 109-112 |  | — | — | — | — | … |
 | IR 113 | 📏 | b0-1 `MasterOrSlave`, 1 , conflict<br>b2-3 `SingleOrThreePhase`, 1 , high<br>b8-15 `ParallelNum`, 1 count, very high | b0-1 `MasterOrSlave`, 1 , very high<br>b2-3 `SingleOrThreePhase`, 1 , very high<br>b8-15 `ParallelNum`, 1 count, very high | b0-1 `MasterOrSlave`, 1 , medium<br>b2-3 `SingleOrThreePhase`, 1 , high<br>b8-15 `ParallelNum`, 1 count, very high | b0-1 `MasterOrSlave`, 1 , medium<br>b2-3 `SingleOrThreePhase`, 1 , medium<br>b8-15 `ParallelNum`, 1 count, medium | … |
 | IR 114 |  | — | `Pload_home`, 1 W, high | — | `Pload_home`, 1 W, low | … |
 | IR 115 |  | `SerialNumber` word 1 of 5, ASCII, high | `SerialNumber` word 1 of 5, ASCII, high | `SerialNumber` word 1 of 5, ASCII, high | `SerialNumber` word 1 of 5, ASCII, low | … |
@@ -162,8 +159,73 @@ codes on some model or firmware. A `—` isn't served.
 | IR 150 | ⚠️ | `AFCI_MaxArcCH2`, raw, medium | `AFCI_MaxArcCH2` (unconfirmed), raw, low | `AFCI_MaxArcCH2`, raw, medium | `DspStartFlags`, low | — |
 | IR 151 | ⚠️ | `AFCI_MaxArcCH3`, raw, medium | `AFCI_MaxArcCH3` (unconfirmed), raw, low | `AFCI_MaxArcCH3`, raw, medium | `ParallelStartReason`, low | — |
 | IR 152 | ⚠️ | `AFCI_MaxArcCH4`, raw, medium | `AFCI_MaxArcCH4` (unconfirmed), raw, low | `AFCI_MaxArcCH4`, raw, medium | `ArmEventCount`, 1 count, low | — |
+| IR 153 |  | `Paccouple`, 1 W, high (user override, provisional) | `Paccouple`, 1 W, high (user override, provisional) | `Paccouple`, 1 W, high (user override, provisional) | `Paccouple`, 1 W, medium | … |
+| IR 170 |  | `Pload`, 1 W, low (user override) | `Pload`, 1 W, high (user override) | `Pload`, 1 W, low | `Pload`, 1 W, low name, medium unit | … |
+| IR 171 |  | — | `Eload_day`, 0.1 kWh, high | — | `Eload_day`, 0.1 kWh, low name, medium unit | … |
+| IR 172 |  | — | `Eload_all` low word, 0.1 kWh, high | — | `Eload_all` low word, 0.1 kWh, low name, medium unit | … |
+| IR 173 |  | — | `Eload_all` high word, 0.1 kWh, high | — | `Eload_all` high word, 0.1 kWh, low name, medium unit | … |
+| IR 174 | ⚠️ | `StatusBits174`, low | `StatusBits174` (unconfirmed), low | `StatusBits174` (unconfirmed), low | `DspSettingsFail`, low | … |
+| IR 175 |  | — | `EpsRetryCountdown`, 1 s, medium | — | `EpsRetryCountdown`, 1 s, low | … |
 | IR 193 |  | `VgridL1N`, 0.1 V, high | — | `VgridL1N`, 0.1 V, high | — | — |
 | IR 194 |  | `VgridL2N`, 0.1 V, high | — | `VgridL2N`, 0.1 V, high | — | — |
+| IR 195 |  | `GenVoltL1N`, 0.1 V, high | — | `GenVoltL1N`, 0.1 V, high | — | … |
+| IR 196 |  | `GenVoltL2N`, 0.1 V, high | — | `GenVoltL2N`, 0.1 V, high | — | … |
+| IR 197-204 |  | `PowerSlot`, 1 W, low | — | `PowerSlot`, 1 W, low | — | … |
+| IR 210 |  | `Word210`, low | — | `Word210`, low | `Word210`, low | … |
+| IR 211 |  | `Peps_port`, 1 W, medium | — | `Peps_port`, 1 W, medium | — | … |
+| IR 212 |  | `Pgrid_side`, 1 W, medium | — | `Pgrid_side`, 1 W, medium | — | … |
+| IR 213 |  | `Word213`, low | — | `Word213`, low | — | … |
+| IR 232 |  | `Psmart`, 1 W, high | — | `Psmart`, 1 W, high (user override, provisional) | `Psmart`, 1 W, medium | … |
+| IR 233 |  | `Eaccouple_day`, 0.1 kWh, high (user override, provisional) | — | `Eaccouple_day`, 0.1 kWh, high (user override, provisional) | `Eaccouple_day`, 0.1 kWh, low | … |
+| IR 234 |  | `Eaccouple_all` low word, 0.1 kWh, high (user override, provisional) | — | `Eaccouple_all` low word, 0.1 kWh, high (user override, provisional) | `Eaccouple_all` low word, 0.1 kWh, low | … |
+| IR 235 |  | `Eaccouple_all` high word, 0.1 kWh, high (user override, provisional) | — | `Eaccouple_all` high word, 0.1 kWh, high (user override, provisional) | `Eaccouple_all` high word, 0.1 kWh, low | … |
+| IR 400+6k x20 |  | `FaultHistTime1`, 1 , medium | — | `FaultHistTime1`, 1 , medium | — | … |
+| IR 401+6k x20 |  | `FaultHistTime2`, 1 , medium | — | `FaultHistTime2`, 1 , medium | — | … |
+| IR 402+6k x20 |  | `FaultHistTime3`, 1 , medium | — | `FaultHistTime3`, 1 , medium | — | … |
+| IR 403+6k x20 |  | `FaultHistCode`, 1 , medium | — | `FaultHistCode`, 1 , medium | — | … |
+| IR 404+6k x20 |  | `FaultHistSpare`, 1 , medium | — | `FaultHistSpare`, 1 , medium | — | … |
+| IR 405+6k x20 |  | `FaultHistSpare`, 1 , medium | — | `FaultHistSpare`, 1 , medium | — | … |
+| IR 521-553 |  | `EngineeringWord`, low | — | `EngineeringWord`, low | not assessed | … |
+| IR 554 |  | `VbusN`, 0.1 V, high | — | `VbusN`, 0.1 V, high | — | … |
+| IR 555-567 |  | `EngineeringWord`, low | — | `EngineeringWord`, low | not assessed | … |
+| IR 568-576 |  | `MeterRaw`, low | — | `MeterRaw`, low | — | … |
+| IR 577-581 |  | `EngineeringWord`, low | — | `EngineeringWord`, low | not assessed | … |
+| IR 582 |  | `ExitReason1`, 1 , high | — | `ExitReason1`, 1 , low | — | … |
+| IR 583-598 |  | `EngineeringWord`, low | — | `EngineeringWord`, low | not assessed | … |
+| IR 600-899 |  | `UnknownTable`, low | — | `UnknownTable`, low | — | … |
+| IR 1000+6k x20 |  | `WarnHistTime1`, 1 , medium | — | `WarnHistTime1`, 1 , medium | — | … |
+| IR 1001+6k x20 |  | `WarnHistTime2`, 1 , medium | — | `WarnHistTime2`, 1 , medium | — | … |
+| IR 1002+6k x20 |  | `WarnHistTime3`, 1 , medium | — | `WarnHistTime3`, 1 , medium | — | … |
+| IR 1003+6k x20 |  | `WarnHistCode`, 1 , medium | — | `WarnHistCode`, 1 , medium | — | … |
+| IR 1004+6k x20 |  | `WarnHistSpare`, 1 , medium | — | `WarnHistSpare`, 1 , medium | — | … |
+| IR 1005+6k x20 |  | `WarnHistSpare`, 1 , medium | — | `WarnHistSpare`, 1 , medium | — | … |
+| IR 5000+30k x4 |  | `PackProtection`, bits, low | `PackProtection`, bits, low | `PackProtection`, bits, low | `PackProtection`, low | … |
+| IR 5001+30k x4 |  | `PackAlarm`, bits, low | `PackAlarm`, bits, low | `PackAlarm`, bits, low | `PackAlarm`, low | … |
+| IR 5002+30k x4 |  | `PackStatus`, bits, medium | `PackStatus`, bits, medium | `PackStatus`, bits, medium | `PackStatus`, low | … |
+| IR 5003+30k x4 |  | `PackCapacity`, 1 Ah, medium | `PackCapacity`, 1 Ah, medium | `PackCapacity`, 1 Ah, medium | `PackCapacity`, low | … |
+| IR 5004+30k x4 |  | `PackChargeVolt`, 0.1 V, medium | `PackChargeVolt`, 0.1 V, medium | `PackChargeVolt`, 0.1 V, medium | `PackChargeVolt`, low | … |
+| IR 5005+30k x4 |  | `PackMaxChgCurr`, 0.1 A, medium | `PackMaxChgCurr`, 0.1 A, medium | `PackMaxChgCurr`, 0.1 A, medium | `PackMaxChgCurr`, low | … |
+| IR 5006+30k x4 |  | `PackMaxDischgCurr`, 0.1 A, medium | `PackMaxDischgCurr`, 0.1 A, medium | `PackMaxDischgCurr`, 0.1 A, medium | `PackMaxDischgCurr`, low | … |
+| IR 5007+30k x4 |  | `PackDischgCutVolt`, 0.1 V, medium | `PackDischgCutVolt`, 0.1 V, medium | `PackDischgCutVolt`, 0.1 V, medium | `PackDischgCutVolt`, low | … |
+| IR 5008+30k x4 |  | `PackVolt`, 0.01 V, high | `PackVolt`, 0.01 V, medium | `PackVolt`, 0.01 V, medium | `PackVolt`, low | … |
+| IR 5009+30k x4 |  | `PackCurrent`, 0.1 A, medium | `PackCurrent`, 0.1 A, medium | `PackCurrent`, 0.1 A, medium | `PackCurrent`, low | … |
+| IR 5010+30k x4 |  | `PackSOC_SOH`, 1 %, high | `PackSOC_SOH`, 1 %, medium | `PackSOC_SOH`, 1 %, medium | `PackSOC_SOH`, low | … |
+| IR 5011+30k x4 |  | `PackCycles`, 1 count, high | `PackCycles`, 1 count, medium | `PackCycles`, 1 count, medium | `PackCycles`, low | … |
+| IR 5012+30k x4 |  | `PackMaxCellTemp`, 0.1 °C, high | `PackMaxCellTemp`, 0.1 °C, medium | `PackMaxCellTemp`, 0.1 °C, medium | `PackMaxCellTemp`, low | … |
+| IR 5013+30k x4 |  | `PackMinCellTemp`, 0.1 °C, high | `PackMinCellTemp`, 0.1 °C, medium | `PackMinCellTemp`, 0.1 °C, medium | `PackMinCellTemp`, low | … |
+| IR 5014+30k x4 |  | `PackMaxCellVolt`, 0.001 V, high | `PackMaxCellVolt`, 0.001 V, medium | `PackMaxCellVolt`, 0.001 V, medium | `PackMaxCellVolt`, low | … |
+| IR 5015+30k x4 |  | `PackMinCellVolt`, 0.001 V, high | `PackMinCellVolt`, 0.001 V, medium | `PackMinCellVolt`, 0.001 V, medium | `PackMinCellVolt`, low | … |
+| IR 5016+30k x4 |  | `PackCellTempSensors`, 1 , medium | `PackCellTempSensors`, 1 , medium | `PackCellTempSensors`, 1 , medium | `PackCellTempSensors`, low | … |
+| IR 5017+30k x4 |  | `PackCellNumbers`, 1 , medium | `PackCellNumbers`, 1 , medium | `PackCellNumbers`, 1 , medium | `PackCellNumbers`, low | … |
+| IR 5018+30k x4 |  | `PackFirmware`, 1 , medium | `PackFirmware`, 1 , medium | `PackFirmware`, 1 , medium | `PackFirmware`, low | … |
+| IR 5019+30k x4 |  | `PackName` word 1 of 8, ASCII, high | `PackName` word 1 of 8, ASCII, medium | `PackName` word 1 of 8, ASCII, medium | `PackName` word 1 of 8, low | … |
+| IR 5020+30k x4 |  | `PackName` word 2 of 8, ASCII, high | `PackName` word 2 of 8, ASCII, medium | `PackName` word 2 of 8, ASCII, medium | `PackName` word 2 of 8, low | … |
+| IR 5021+30k x4 |  | `PackName` word 3 of 8, ASCII, high | `PackName` word 3 of 8, ASCII, medium | `PackName` word 3 of 8, ASCII, medium | `PackName` word 3 of 8, low | … |
+| IR 5022+30k x4 |  | `PackName` word 4 of 8, ASCII, high | `PackName` word 4 of 8, ASCII, medium | `PackName` word 4 of 8, ASCII, medium | `PackName` word 4 of 8, low | … |
+| IR 5023+30k x4 |  | `PackName` word 5 of 8, ASCII, high | `PackName` word 5 of 8, ASCII, medium | `PackName` word 5 of 8, ASCII, medium | `PackName` word 5 of 8, low | … |
+| IR 5024+30k x4 |  | `PackName` word 6 of 8, ASCII, high | `PackName` word 6 of 8, ASCII, medium | `PackName` word 6 of 8, ASCII, medium | `PackName` word 6 of 8, low | … |
+| IR 5025+30k x4 |  | `PackName` word 7 of 8, ASCII, high | `PackName` word 7 of 8, ASCII, medium | `PackName` word 7 of 8, ASCII, medium | `PackName` word 7 of 8, low | … |
+| IR 5026+30k x4 |  | `PackName` word 8 of 8, ASCII, high | `PackName` word 8 of 8, ASCII, medium | `PackName` word 8 of 8, ASCII, medium | `PackName` word 8 of 8, low | … |
 | HR 103 | 📏 | `MaxBackFlow`, 1 %, low (user override) | `MaxBackFlow`, 0.1 kW, very high | `MaxBackFlow`, low (user override) | `MaxBackFlow`, 0.1 kW, medium | `MaxBackFlow`, n/a (inherited) |
 | HR 120 | ⚠️ | b0 `stSysEnable_HalfHourACChrStartEn`, n/a (unused)<br>b1-3 `stSysEnable_ACChargeType`, very high<br>b4-5 `stSysEnable_DischgCtrlType`, very high<br>b6 `stSysEnable_OnGridEODType`, low<br>b7 `stSysEnable_GenChargeType`, very high | b0 `stSysEnable_HalfHourACChrStartEn`, low<br>b1-3 `ACChargeWaitForStart`, high<br>b4-5 `stSysEnable_DischgCtrlType`, low<br>b6 `stSysEnable_OnGridEODType`, low<br>b7 `stSysEnable_GenChargeType`, low | b0 `stSysEnable_HalfHourACChrStartEn`, low<br>b1-3 `stSysEnable_ACChargeType`, very high<br>b4-5 `stSysEnable_DischgCtrlType`, very high<br>b6 `stSysEnable_OnGridEODType`, low<br>b7 `stSysEnable_GenChargeType`, very high | b0 `stSysEnable_HalfHourACChrStartEn`, low<br>b1-3 `stSysEnable_ACChargeType`, medium<br>b4-5 `stSysEnable_DischgCtrlType`, low<br>b6 `stSysEnable_OnGridEODType`, low<br>b7 `stSysEnable_GenChargeType`, low | b0 `stSysEnable_HalfHourACChrStartEn`, n/a (inherited)<br>b1-3 `stSysEnable_ACChargeType`, n/a (inherited)<br>b4-5 `stSysEnable_DischgCtrlType`, n/a (inherited)<br>b6 `stSysEnable_OnGridEODType`, n/a (inherited)<br>b7 `stSysEnable_GenChargeType`, n/a (inherited) |
 | HR 176 | 📏 | `MaxGridInputPower`, 0.1 kW, high | `MaxGridInputPower`, kW, high name, medium unit | `MaxGridInputPower`, 0.1 kW, high | `MaxGridInputPower`, 0.1 kW, medium | `MaxGridInputPower`, n/a (inherited) |

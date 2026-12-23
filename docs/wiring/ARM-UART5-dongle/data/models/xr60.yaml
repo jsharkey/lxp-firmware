@@ -161,8 +161,39 @@ IR:
   150: {field: DspStartFlags, rating: low}
   151: {field: ParallelStartReason, rating: low}
   152: {field: ArmEventCount, unit: count, scale: 1, decimals: 0, rating: low}
-not_served: {IR: "109-112, 193-194"}
+  153: {field: Paccouple, unit: W, scale: 1, decimals: 0, rating: medium, note: "The power flowing in at the generator port with AC couple on, above about 135 W."}
+  170: {field: Pload, unit: W, scale: 1, decimals: 0, rating: {name: low, unit: medium}, note: "The energy counter IR 171 adds it up in every state."}
+  171: {field: Eload_day, unit: kWh, scale: 0.1, decimals: 1, rating: {name: low, unit: medium}, note: "Counts in every state."}
+  172: {field: Eload_all, unit: kWh, scale: 0.1, decimals: 1, rating: {name: low, unit: medium}}
+  174: {field: DspSettingsFail, rating: low}
+  175: {field: EpsRetryCountdown, unit: s, scale: 1, decimals: 0, rating: low, note: "Runs only while warning 28 is set."}
+  210: {field: Word210, rating: low, note: "Always 0: nothing was found that writes it."}
+  232: {field: Psmart, unit: W, scale: 1, decimals: 0, rating: medium, note: "The power flowing out of the generator port. It shows with Smart Load off too, so check IR 77 bit 4 first."}
+  233: {field: Eaccouple_day, unit: kWh, scale: 0.1, decimals: 1, rating: low, note: "Always 0 as far as found: this model doesn't count AC-coupled energy."}
+  234: {field: Eaccouple_all, unit: kWh, scale: 0.1, decimals: 1, rating: low, note: "Always 0 as far as found: this model doesn't count AC-coupled energy."}
+  5000+30k x4: {field: PackProtection, rating: low}
+  5001+30k x4: {field: PackAlarm, rating: low}
+  5002+30k x4: {field: PackStatus, rating: low}
+  5003+30k x4: {field: PackCapacity, rating: low}
+  5004+30k x4: {field: PackChargeVolt, rating: low}
+  5005+30k x4: {field: PackMaxChgCurr, rating: low}
+  5006+30k x4: {field: PackMaxDischgCurr, rating: low}
+  5007+30k x4: {field: PackDischgCutVolt, rating: low}
+  5008+30k x4: {field: PackVolt, rating: low}
+  5009+30k x4: {field: PackCurrent, rating: low}
+  5010+30k x4: {field: PackSOC_SOH, rating: low}
+  5011+30k x4: {field: PackCycles, rating: low}
+  5012+30k x4: {field: PackMaxCellTemp, rating: low}
+  5013+30k x4: {field: PackMinCellTemp, rating: low}
+  5014+30k x4: {field: PackMaxCellVolt, rating: low}
+  5015+30k x4: {field: PackMinCellVolt, rating: low}
+  5016+30k x4: {field: PackCellTempSensors, rating: low}
+  5017+30k x4: {field: PackCellNumbers, rating: low}
+  5018+30k x4: {field: PackFirmware, rating: low}
+  5019+30k x4: {field: PackName, rating: low}
+not_served: {IR: "109-112, 193-204, 211-213, 400-519, 554, 568-576, 582, 600-899, 1000-1119"}
 always_0: {IR: 147}
+not_assessed: {IR: "521-553, 555-567, 577-581, 583-598"}
 HR:
   103: {field: MaxBackFlow, unit: kW, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-4095}, default: 120, needs: HR 21 bit 15, note: "Clearing HR 21 bit 15, or setting HR 110 bit 1 or 2, zeroes it."}
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
