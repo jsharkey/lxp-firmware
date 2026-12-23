@@ -17,16 +17,16 @@
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
 | HR 0 | Model (low word) | Model code, low word | Low half of the 32-bit model code. Screens show the code in hex. The bit fields are listed separately. **12000XP:** Writes are checked field by field. A change of battery type or power rating rewrites other settings, so write it first. **18kPV:** Writes are checked field by field. **6000XP:** Writes are checked field by field. A change of battery type or power rating rewrites other settings, so write it first. **GridBOSS:** Refused with bits 8-9 = 3. An accepted write asks for a restart, so don't write it from a config. | HMI trace |
-| HR 0 b0-4 | GridDefaultSel | Grid-protection default | Which set of grid-protection defaults the unit loads. The name is ours. **12000XP:** 8 loads set A, anything else set B. **18kPV:** Only 0-4 when HR 1 bit 3 is set. **GridBOSS:** Only 0-4 when HR 1 bit 3 is set. | firmware trace |
-| HR 0 b5-7 | PowerRatingCode | Power-rating code | Which rated power the unit uses. The name is ours. **12000XP:** It also sets the current limits in HR 101 and HR 102. | firmware trace |
+| HR 0 b0-4 | GridDefaultSel | Grid-protection default | The grid rule, which picks the grid-protection defaults that the unit loads. The name is ours; the Monitor Center calls it Rule. **12000XP:** 0 = EU, 50 Hz; 1 = US off-grid, 60 Hz; 2 = US, 60 Hz; 5 = EU off-grid, 50 Hz; 8 = CEI 0-21 (Italy). 8 loads set A, anything else set B. Listed are the Monitor Center's names that this firmware bears out. **18kPV:** Only 0-4 when HR 1 bit 3 is set: UL 1741, HECO, Rule 21, LUMA and KIUC. With it clear the codes mean other standards. A write to HR 203 sets it. **GridBOSS:** Only 0-4 when HR 1 bit 3 is set. | firmware trace |
+| HR 0 b5-7 | PowerRatingCode | Power-rating code | Which rated power the unit uses. The codes depend on the model. The name is ours; the Monitor Center calls it Power Rating. **12000XP:** 1 = 7.5 kW; 3 = 10 kW; 4 = 12.6 kW; 5 = 14 kW; 6 = 12 kW; 7 = 15 kW. 2 acts as 12 kW here, though the Monitor Center says 13 kW. It also sets the current limits in HR 101 and HR 102. **18kPV:** 0 = 5 kW; 1 = 7.6 kW; 2 = 8 kW; 3 = 11.4 kW; 4 = 10 kW; 5 = 9.6 kW; 6 = 12 kW; 7 = 7 kW. | firmware trace |
 | HR 0 b8-9 | BatteryType | Battery type | The kind of battery. 0 = No battery; 1 = Lead-acid; 2 = Lithium. **12000XP:** A change reloads the battery defaults. 3 is refused. **18kPV:** A change loads no defaults. 3 is refused. **6000XP:** A change reloads HR 99, 120, 147 and 204. 3 is refused. **XR 60:** The firmware uses the BMS data only at 2 or more. | HMI trace |
 | HR 0 b10-14 | LithiumType | Lithium battery brand | The brand of the lithium battery, which picks the protocol to talk to it. The names of the codes differ between sources. **12000XP:** When HR 0 bits 8-9 = 2. 0 = Standard; 1 = HinaESS; 2 = Pylon; 3 = Enopte; 4 = MSUN; 5 = GSL1; 6 = Lux; 7 = Aobo; 8 = Dyness; 9 = Stealth; 10 = TeLongMei; 11 = Merit; 12 = BYD; 13 = SHINWA; 14 = WeCo; 15 = Murata; 16 = BITek; 17 = OKSolar; 18 = GW; 19 = Beta; 20 = Revov; 21 = BeebeeJ; 22 = Naxin; 23 = Soltaro. These are the screen's names. The manual says 1 for EG4 batteries. **18kPV:** When HR 0 bits 8-9 = 2. The manual says 1 for EG4 batteries. **6000XP:** When HR 0 bits 8-9 = 2. Which brand each number means is uncertain: the manual gives both 0 and 1 for EG4. **XR 60:** When HR 0 bits 8-9 = 2. **GridBOSS:** When HR 0 bits 8-9 = 2. | HMI trace |
 | HR 0 b10-14 | LeadAcidCapacity | Lead-acid capacity | The capacity of the lead-acid battery. Custom takes it from HR 147. 0 = 50 Ah; 1 = 100 Ah; 2 = 150 Ah; 3 = 200 Ah; 4 = 250 Ah; 5 = 300 Ah; 6 = 350 Ah; 7 = 400 Ah; 8 = 450 Ah; 9 = 500 Ah; 10 = 550 Ah; 11 = 600 Ah; 12 = 650 Ah; 13 = 700 Ah; 14 = 750 Ah; 15 = 800 Ah; 16 = 850 Ah; 17 = 900 Ah; 18 = 950 Ah; 19 = 1000 Ah; 20 = 1050 Ah; 21 = 1100 Ah; 22 = 1150 Ah; 23 = 1200 Ah; 24 = 1250 Ah; 25 = 1300 Ah; 26 = 1350 Ah; 27 = 1400 Ah; 28 = 1450 Ah; 29 = 1500 Ah; 30 = 1550 Ah; 31 = Custom. **12000XP:** When HR 0 bits 8-9 = 1. **18kPV:** When HR 0 bits 8-9 = 1. Not used for this here: the capacity is HR 204. **6000XP:** When HR 0 bits 8-9 = 1. **XR 60:** When HR 0 bits 8-9 = 1. No use of these bits for lead-acid was traced. **GridBOSS:** When HR 0 bits 8-9 = 1. | HMI trace |
 | HR 0 b15 | ModelLow_b15 | Model code, bit 15 | A bit of unknown meaning. The name is ours. **12000XP:** Set by the defaults. Nothing reads it. | firmware trace |
 | HR 1 | Model (high word) | Model code, high word | High half of the 32-bit model code. Screens show the code in hex. The bit fields are listed separately. | HMI trace |
 | HR 1 b0 | AFCIPollEn | Meter or CT | Whether the unit measures the grid with a meter or with CTs, or on some models whether it polls the arc-fault board. The name is ours. **12000XP:** Gates the poll of the arc-fault board on UART4. A hidden screen label calls it Measurement: 0 Meter, 1 CT. **18kPV:** 0 = Meter; 1 = CT. | firmware trace |
-| HR 1 b1-2 | MeterBrand | Meter brand | The brand of the grid meter. **12000XP:** Only the UART4 task reads it. What it means here isn't traced. **18kPV:** 0 = Eastron; 1 = WattNode. 2 and 3 have no name. **6000XP:** What it means here isn't traced. **XR 60:** What it means here isn't traced. | firmware trace |
-| HR 1 b3 | ModelHigh_b3 | Model code, bit 19 | What it does differs by model. The name is ours. **12000XP:** Nothing reads it. **18kPV:** Limits the values that HR 0 bits 0-4 take. **6000XP:** Selects split-phase UPS readings (IR 127-130) instead of single ones (IR 20 and 24). **GridBOSS:** Limits the values that HR 0 bits 0-4 take. | firmware trace |
+| HR 1 b1-2 | MeterBrand | Meter brand | The brand of the grid meter. **12000XP:** Only the UART4 task reads it. What it means here isn't traced. **18kPV:** 0 = Eastron; 1 = WattNode; 3 = Chint. 2 is reserved. Only the Monitor Center names 3. **6000XP:** What it means here isn't traced. **XR 60:** What it means here isn't traced. | firmware trace |
+| HR 1 b3 | ModelHigh_b3 | Model code, bit 19 | What it does differs by model. The name is ours. **12000XP:** Nothing reads it. **18kPV:** The US version, by the Monitor Center. Limits the values that HR 0 bits 0-4, HR 203 and HR 205 take. **6000XP:** Selects split-phase UPS readings (IR 127-130) instead of single ones (IR 20 and 24). **GridBOSS:** Limits the values that HR 0 bits 0-4 take. | firmware trace |
 | HR 1 b15 | ModelHigh_b15 | Model code, bit 31 | A bit of unknown meaning. The name is ours. **12000XP:** Cleared at every boot. It looks like a test mode. **6000XP:** Lights an unnamed icon. | firmware trace |
 | HR 2-6 | SN[0..9] | Serial number | The unit's serial number: ten ASCII characters, two per register, the first in the low byte. Treat it as private, and as plain text: nothing uses the meaning of the characters. **12000XP:** Takes only one 0x10 write of all five registers, with the characters 0-9, A-Z and a-z. | HMI trace |
 | HR 7/8 | FWCode[0..3] | Firmware family | Four ASCII characters, two per register, the first in the low byte. It is the part of the firmware version before the dash. The name is ours. **12000XP:** ceaa. **18kPV:** FAAB. **6000XP:** ccaa. **GridBOSS:** IAAB. | HMI trace |
@@ -97,7 +97,7 @@
 |---|---|---|---|---|---|---|---|
 | HR 0 | Model (low word) | hex | 1 | 0 | yes | high | (0x9ac0) |
 | HR 0 b0-4 | GridDefaultSel | enum | — | — | no | medium | Modbus 0-16 (0) |
-| HR 0 b5-7 | PowerRatingCode | enum | — | — | no | medium | Modbus 1-7 (6) |
+| HR 0 b5-7 | PowerRatingCode | enum | — | — | no | high | Modbus 1-7 (6) |
 | HR 0 b8-9 | BatteryType | enum | — | — | yes | high | HMI 0-2; Modbus 0-2 (2) |
 | HR 0 b10-14 | LithiumType | enum | — | — | yes | high | HMI 0-23; Modbus 0-31 (6) |
 | HR 0 b10-14 | LeadAcidCapacity | enum | — | — | yes | high | Modbus 0-31 (6) |
@@ -137,19 +137,24 @@ The defaults routine `sub_08012a9c` writes every field one at a time, which give
 [provenance.md](../provenance.md#real-unit-dongle-captures)). They differ in HR 0 bits 0-4 and bit 15, and in HR 1 bits 1-3. Bits
 0-4 = 1 still selects grid default set B.
 
-**What each selector value (HR 0 bits 0-4) sets**, read back after an emulated HR 0 write on both images. The names are ours; no screen,
-manual or document names the values:
+**What each selector value (HR 0 bits 0-4) sets**, read back after an emulated HR 0 write on both images. The names are ours; the names
+in the last column are the Monitor Center's:
 
-| selector | HR 90 / HR 91 | also |
-|---|---|---|
-| 1 | 240 V / 60 Hz | locks out hybrid mode ([HR 110](function-switches.md#is-hybrid-mode-dead-12000xp-and-6000xp)); 12000XP clears HR 110 bit 0 |
-| 2 | 240 V / 60 Hz | hybrid mode allowed |
-| 3, 4 | 127 V / 60 Hz | |
-| 5 | 220 V / 50 Hz | 12000XP locks out hybrid mode, as on 1 |
-| 8 | 220 V / 50 Hz | grid default set A (tighter frequency limits) |
-| 0 | 220 V / 50 Hz | the image's own default |
+| selector | HR 90 / HR 91 | also | Monitor Center |
+|---|---|---|---|
+| 1 | 240 V / 60 Hz | locks out hybrid mode ([HR 110](function-switches.md#is-hybrid-mode-dead-12000xp-and-6000xp)); 12000XP clears HR 110 bit 0 | US, off-grid, 60 Hz |
+| 2 | 240 V / 60 Hz | hybrid mode allowed | US, general, 60 Hz |
+| 3, 4 | 127 V / 60 Hz | | 3 Brazil 220 V, 4 Brazil 120 V, both 60 Hz |
+| 5 | 220 V / 50 Hz | 12000XP locks out hybrid mode, as on 1 | EU, off-grid, 50 Hz |
+| 8 | 220 V / 50 Hz | grid default set A (tighter frequency limits) | CEI 0-21 (Italy) |
+| 6, 7, 9, 10 | 220 V / 50 Hz | | 6 Japan 200 V 50 Hz, 7 EU 120 V 50 Hz, 9 Brazil 127 V 60 Hz, 10 EU 127 V 50 Hz |
+| 11-16 | 220 V / 50 Hz | | 16 NRS 097 (South Africa); no name for the rest |
+| 0 | 220 V / 50 Hz | the image's own default | EU, general, 50 Hz |
 
-So 1 and 2 are the same supply, with and without hybrid mode. Selector 1 reads as "North American off-grid" (inferred). The one
+So 1 and 2 are the same supply, with and without hybrid mode. The Monitor Center's names for 1 and 5, both
+off-grid, fit the hybrid-mode lock that we traced on the same two. **Its names for 3, 6, 7, 9 and 10
+don't fit** what those codes set here. They may belong to newer firmware, or act somewhere we haven't looked, such as the DSP. 6, 7 and 9-16 were
+run on the 12000XP image only. The one
 12000XP and two 6000XPs we have readings from are on 1.
 
 **HR 0:**
@@ -205,8 +210,8 @@ The Modbus PDF has no HR 0 or HR 1 row, so nothing here can reach very high.
 | field | basis |
 |---|---|
 | HR 0, HR 1 | **high:** HMI Basic › `Model:`, seeded (HR 0 is the last 4 hex digits, HR 1 the first 4) + 12000XP manual p.59 Fig 14.29, `Model:` "displays the inverter model number" |
-| HR 0 b0-4 | **medium:** firmware trace + black-box: 8 → default set A, else set B; write range 0-16. No HMI field, manual silent. Other values' meaning is open |
-| HR 0 b5-7 | **medium:** firmware trace + black-box: code 1-7 sets the rating words and current limits. No HMI field, manual silent |
+| HR 0 b0-4 | **medium:** firmware trace + black-box: 8 → default set A, else set B; write range 0-16. No HMI field, manual silent. The Monitor Center names the values and 0, 1, 2, 5 and 8 fit, but 3, 6, 7, 9 and 10 don't, so it doesn't raise the field |
+| HR 0 b5-7 | **high** (Monitor Center site script, `Power Rating` list for this model; firmware trace + black-box: code 1-7 sets the rating words and current limits). Six of the seven codes agree to the watt. Code 2 is 13 kW there and 12 kW in this image. No HMI field, manual silent |
 | HR 0 b8-9 | **high:** HMI Common p1 `Battery Type:`, seeded + 12000XP manual p.37 and p.53 (Fig 14.17), both listing the same three choices. p.66 says changing it resets the other settings |
 | HR 0 b10-14 `LithiumType` | **name high:** HMI Common p1 `Lithium Type:`, shown only for a lithium battery + 12000XP manual p.37, p.53 (Fig 14.17), p.66. **Values high:** the HMI's 24-name table (0 `Standard`, 1 `HinaESS`, 6 `Lux`, 22 `Naxin` rendered; [docs/34](../../../34-multi-battery-can.md)) + the Lux SNA-US 12K manual p.32 battery-brand table, the same 24 names in the same order read down its columns. Lux prints no codes; they come from the HMI. The 12000XP manual's "select 1 for an EG4 battery" doesn't match the HMI's 1, and the Lux manual, which agrees with the trace, wins ([Conflicts](#conflicts)) |
 | HR 0 b10-14 `LeadAcidCapacity` | **high:** HMI Common p1 `Lead-acid Capacity:`, shown only for a lead-acid battery, seeded 3 → `200Ah`, 30 → `1550Ah`, 31 → `Custom` + 12000XP manual p.66 "Lead-acid Capacity: Select the total battery capacity". SET and the defaults loader turn n into HR 147 = 50 × (n + 1) Ah. The manual gives no list |
@@ -300,8 +305,8 @@ The Modbus PDF has no HR 0 or HR 1 row, so nothing here can reach very high.
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 0 | Model (low word) | hex | 1 | 0 | yes | high | (0xc0) |
-| HR 0 b0-4 | GridDefaultSel | — | — | — | no | — | Modbus 0-20 (0) |
-| HR 0 b5-7 | PowerRatingCode | enum | — | — | no | medium | (6) |
+| HR 0 b0-4 | GridDefaultSel | enum | — | — | no | high | Modbus 0-20 (0) |
+| HR 0 b5-7 | PowerRatingCode | enum | — | — | no | high | (6) |
 | HR 0 b8-9 | BatteryType | enum | — | — | yes | high | LCD 0-2; Modbus 0-2 (0) |
 | HR 0 b10-14 | LithiumType | enum | — | — | no | high | Modbus 0-31 (0) |
 | HR 0 b10-14 | LeadAcidCapacity | — | — | — | no | low | — |
@@ -309,7 +314,7 @@ The Modbus PDF has no HR 0 or HR 1 row, so nothing here can reach very high.
 | HR 1 | Model (high word) | hex | 1 | 0 | yes | high | Modbus 0-65535 (0x0) |
 | HR 1 b0 | AFCIPollEn | enum | — | — | yes | high | Modbus 0-1 (0) |
 | HR 1 b1-2 | MeterBrand | enum | — | — | no | high | Modbus 0-3 (0) |
-| HR 1 b3 | ModelHigh_b3 | — | — | — | no | — | Modbus 0-1 (0) |
+| HR 1 b3 | ModelHigh_b3 | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 1 b15 | ModelHigh_b15 | — | — | — | no | — | Modbus 0-1 (0) |
 | HR 2-6 | SN[0..9] | ASCII | — | — | yes | very high | Modbus 0-65535 (0) |
 | HR 7/8 | FWCode[0..3] | ASCII | — | — | yes | high | read-only |
@@ -324,7 +329,7 @@ The Modbus PDF has no HR 0 or HR 1 row, so nothing here can reach very high.
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 0 2 --writes --follow` ([method](../provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
-Four rows have no rating: HR 0 bits 0-4 and 15, and HR 1 bits 3 and 15 are not assessed on this model.
+Two rows have no rating: HR 0 bit 15 and HR 1 bit 15 are not assessed on this model.
 
 #### Where each register lives (18kPV)
 
@@ -357,6 +362,22 @@ HR 0 and HR 1 are served raw from the halfwords `0x200088ec` / `0x200088ee` (col
 - `trace18k.py --writes` agrees: its byte scan takes the low byte up to 244 and the high byte up to 254.
 - **Switching the battery type loads no other register**, unlike the 6000XP.
 
+#### The grid rule (HR 0 bits 0-4) on the 18kPV
+
+HR 0 bits 0-4 and [HR 203](grid.md) hold the same choice in two numberings. **A write to HR 203 sets HR 0 bits 0-4 to match**; a write to HR 0
+leaves HR 203 alone. Every HR 203 value was run in emulation, from two starting values each:
+
+| HR 1 bit 3 | HR 203 | HR 0 bits 0-4 |
+|---|---|---|
+| set (US) | 0, 1, 2, 5, 6 | 0, 1, 2, 3, 4 |
+| clear | 3, 4 | 16, 0 |
+| clear | 7-21 | 1-15 (6 less) |
+| clear | 22-31 | 17-26 (5 less) |
+
+The Monitor Center numbers its `Rule` list the same way. Matching the LCD's name for each HR 203 value with the site's name for the rule it
+turns into gives the same standard for every code that both name, on both rows: for the US ones UL 1741, HECO, Rule 21, LUMA and KIUC. Two
+don't settle: 17 and 18 have no name in the site's list, and 26 is Brazil there where the LCD says `Regulation6`.
+
 #### Why these ratings (18kPV)
 
 The Modbus PDF has no HR 0 or HR 1 row, so nothing here can reach very high.
@@ -364,12 +385,14 @@ The Modbus PDF has no HR 0 or HR 1 row, so nothing here can reach very high.
 | field | basis |
 |---|---|
 | HR 0, HR 1 | **high:** LCD Device info `Model`, same RAM proven by `trace18k.py` + 18kPV manual p.52: the Device Info figure shows `Model` in the same place as LCD p24, and the text calls these rows inverter information, not editable |
-| HR 0 b5-7 | **medium:** firmware trace: the sanitizer `sub_08017d54` derives the rated power from it ([schedules](schedules.md)). No LCD field of its own, 18kPV manual silent |
+| HR 0 b0-4 | **high** (Monitor Center `Rule` list; black-box: [writing HR 203 sets it](#the-grid-rule-hr-0-bits-0-4-on-the-18kpv)). No LCD field of its own, manual silent |
+| HR 0 b5-7 | **high** (Monitor Center site script, `Power Rating` list for this model; firmware trace: the sanitizer `sub_08017d54` derives the rated power from it, [schedules](schedules.md#rated-power-caps-on-the-18kpv)). All eight codes agree. No LCD field of its own, 18kPV manual silent |
+| HR 1 b3 | **high** (Monitor Center model code, US version; black-box: set, HR 0 bits 0-4, HR 203 and HR 205 take only the US values, which are the ones the site offers a US unit) |
 | HR 0 b8-9 | **high:** LCD `Battery type`, seeded + 18kPV manual p.50 (Advanced Settings): the text gives the same three choices, and the figure is LCD p43 (`Battery type`, `Lithium brand`, `Lead capacity(Ah)`) |
 | HR 0 b10-14 `LithiumType` | **name high:** LCD `Lithium brand`, seeded + 18kPV manual p.50 text and figure, p.23. **Values medium:** the LCD lists only `Lithium_N`; [brand names](#18kpv-lithium-brand-names) come from a Lux manual. **Value 1: conflict** ([Conflicts](#conflicts)) |
 | HR 0 b10-14 `LeadAcidCapacity` | **low:** no LCD field shows bits 10-14 as a capacity |
 | HR 1 b0 | **high:** LCD `Meter or CT`, seeded + 18kPV manual p.50 second Advanced figure (LCD p19) `Meter or CT`, and v2.4.2 p.80 text. Whether it also gates an AFCI poll here isn't traced |
-| HR 1 b1-2 | **name high:** LCD `Meter brand`, seeded + 18kPV manual p.50 second Advanced figure `Meter type` in the same place, and v2.4.2 p.80, which says to choose `Meter type` to match the installed meter. **Values medium:** LCD only, with no icon for 2-3. The manual names only Eastron SDM630 meters (v1.3.0 p.19); no revision names WattNode |
+| HR 1 b1-2 | **name high:** LCD `Meter brand`, seeded + 18kPV manual p.50 second Advanced figure `Meter type` in the same place, and v2.4.2 p.80, which says to choose `Meter type` to match the installed meter. **Values:** 0 and 1 high, LCD + the Monitor Center's `Meter Brand` list. The LCD has no icon for 2-3; the Monitor Center alone gives 2 reserved and 3 Chint. The manual names only Eastron SDM630 meters (v1.3.0 p.19); no revision names WattNode |
 
 ### HR 2-6 — SN (device serial number)
 
@@ -832,7 +855,8 @@ Emulated boot: HR 9 = `4608` (`0x1200`), HR 10 = `256` (`0x0100`). **Writes** (`
 | HR 1 | adds: the bit layout |
 | HR 1 b0 AFCIPollEn | — (no item we can tie to this bit; see the Overview's `Measurement`, which also covers the CT ratio) |
 
-The Monitor Center is silent on: HR 0 b0-4 GridDefaultSel, HR 0 b5-7 PowerRatingCode, HR 0 b15, HR 1 b1-2, HR 1 b3, HR 1 b15.
+The Monitor Center documents above are silent on: HR 0 b0-4 GridDefaultSel, HR 0 b5-7 PowerRatingCode, HR 0 b15, HR 1 b1-2, HR 1 b3, HR 1 b15.
+The [Working Mode pages](../../../65-monitor-center-working-mode.md) and their scripts cover all of these except HR 0 b15 and HR 1 b15.
 
 #### Trace evidence (12000XP)
 
@@ -887,7 +911,8 @@ Sweep: each value written on its own fresh boot of ceaa-07xx, then DSP config bl
 #### Conflicts
 
 - **Lithium brand 1, 12000XP:** the manual says to select "1" for an EG4 battery (p.37, p.39), and Fig 14.17 (p.53) gives `EG4`, but this image's list has `1. HinaESS`. The real unit read Lithium Type 6 (`Lux`). Either the manual describes another firmware's list, or EG4 packs use a preset this list names differently. Not resolved.
-- **Lithium brand 1, 18kPV:** the 18kPV manual p.23 says to select Lithium and brand 1 for EG4 batteries; the Lux LXP-LB-US 12K manual p.51 says 1 is HINAESS Battery. No trace names brand 1 on this image.
+- **Lithium brand 1, 18kPV:** the 18kPV manual p.23 says to select Lithium and brand 1 for EG4 batteries; the Lux LXP-LB-US 12K manual p.51 says 1 is HINAESS Battery. No trace names brand 1 on this image. EG4's Monitor Center lists 0 `EG4` and 1 `EG4 Advanced` for both models, which
+  backs the manual. That is a Monitor Center document, so it doesn't settle the conflict.
 - **Lithium brands 0 and 1, 6000XP:** the 6000XP manual contradicts itself: p.40 lists 0 EG4, while p.18 says select 1 for EG4. The Lux SNA-US 6000 manual p.28 calls 0 `Standard Battery` and lists no 1.
 
 ### HR 2-6 — SN (device serial number)
@@ -1058,6 +1083,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 ### HR 0-1 — model code (battery type, power rating, AFCI poll) — not in the Modbus PDF
 
 - 2026-12, [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12): HR 0, HR 1 on the 6000XP went from medium to high.
+- 2026-12, [Working Mode pages](../../../65-monitor-center-working-mode.md): HR 0 b5-7 on the 12000XP and 18kPV went from medium to high, and HR 0
+  b0-4 and HR 1 b3 on the 18kPV from not assessed to high.
 
 ### HR 2-6 — SN (device serial number)
 

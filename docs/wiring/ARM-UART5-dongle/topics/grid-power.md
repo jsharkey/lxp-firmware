@@ -23,7 +23,7 @@
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
 | HR 103 | MaxBackFlow | Export (feed-in) power limit | Cap on the power sent out to the grid. It only matters while export is enabled (HR 21 bit 15). **12000XP:** Clearing HR 21 bit 15 on the screen zeroes it. **18kPV:** Refused unless HR 21 bit 15 is set. Clearing HR 21 bit 15, or setting HR 110 bit 1, zeroes it. **6000XP:** No screen or manual shows it, so its unit isn't traced. **XR 60:** Refused unless HR 21 bit 15 is set. Clearing HR 21 bit 15, or setting HR 110 bit 1 or 2, zeroes it. | HMI trace |
-| HR 176 | MaxGridInputPower | Max grid input power | Cap on the power drawn from the grid. How the firmware keeps to it is not traced. **12000XP:** The limit is worked out as it runs. Setting HR 112 to a parallel type also sets this to 9990. **6000XP:** The limit is worked out as it runs. The manual's 9 kW is its spec table's (PDF p.4), not a setting's range. **XR 60:** 65535 is no limit. | HMI trace |
+| HR 176 | MaxGridInputPower | Max grid input power | Cap on the power drawn from the grid. How the firmware keeps to it is not traced. **12000XP:** The limit is worked out as it runs. Setting HR 112 to a parallel type also sets this to 9990. **18kPV:** 65535 is no limit. **6000XP:** The limit is worked out as it runs. The manual's 9 kW is its spec table's (PDF p.4), not a setting's range. **XR 60:** 65535 is no limit. | HMI trace |
 | HR 206 | PeakShavingPower1 | Grid peak shaving, power 1 | The most power to take from the grid while peak shaving, set 1. **18kPV:** Refused unless HR 179 bit 7 is set. How the limit is held isn't traced. **XR 60:** Refused unless HR 179 bit 7 is set. The battery starts discharging 200 W below it, and charging is cut to stay 400 W below it. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 207 | PeakShavingStartSOC1 | Grid peak shaving, start SOC 1 | Peak shaving starts at or below this SOC, when it goes by SOC, set 1. **XR 60:** Stops 5 points above it. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 208 | PeakShavingStartVolt1 | Grid peak shaving, start voltage 1 | Peak shaving starts at or below this battery voltage, when it goes by voltage, set 1. **XR 60:** Stops 2.0 V above it. HR 179 bit 10 selects voltage. **12000XP/6000XP:** Not served. | HMI trace |
@@ -77,7 +77,7 @@
 
 #### Rules a register map needs
 
-- **HR 176 is in 0.1 kW, not the Modbus PDF's W**, on the 12000XP and 6000XP images rated here. No scale is traced on the 18kPV.
+- **HR 176 is in 0.1 kW, not the Modbus PDF's W**, on the 12000XP and 6000XP images rated here. On the 18kPV the 0.1 kW is the Monitor Center's; the firmware's own use of it isn't traced.
 - **Older firmware keeps HR 176 in whole W, and allows a higher HR 177 on the 12000XP** ([by version](#hr-176-and-177-by-firmware-version)).
   A register map has to pick the scale by HR 9's high byte: 0.1 kW from `0x07` (12000XP) and `0x12` (6000XP).
 
@@ -231,7 +231,7 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 103 | MaxBackFlow | kW | 0.1 | 1 | yes | very high | manual 0-255; Modbus 0-255 (120) |
-| HR 176 | MaxGridInputPower | kW | — | — | no | high name, medium unit | Modbus 0-65535 (65535) |
+| HR 176 | MaxGridInputPower | kW | 0.1 | 1 | no | high | Modbus 0-65535 (65535) |
 | HR 206 | PeakShavingPower1 | kW | 0.1 | 1 | yes | high | manual 0-255; Modbus 0-255 |
 | HR 207 | PeakShavingStartSOC1 | % | 1 | 0 | yes | high | manual 0-100; Modbus 1-100; follows HR 105 |
 | HR 208 | PeakShavingStartVolt1 | V | 0.1 | 1 | yes | high | manual 480-590; Modbus 401-590; follows HR 169 |
@@ -300,7 +300,7 @@ A physical FAAB-1Bxx panel shows them as whole `W`: `10527W` grid, `0W` house
 
 | field | basis |
 |---|---|
-| HR 176 | **name high:** Monitor Center Overview p.21, p.28 `Max. AC Input Power(kW)`. **Unit medium:** kW per the Overview, but the firmware accepts any word and no scale is traced. No LCD VP reads `0x20008a12` (every shadow filler checked), and the 18kPV manual has no grid-input-power cap (searched: max grid, grid input, import) |
+| HR 176 | **name high:** Monitor Center Overview p.21, p.28 `Max. AC Input Power(kW)`. **Unit high:** the Monitor Center 18kPV Working Mode page takes 0-6553.5 kW, which is a whole word in 0.1 kW, and shows anything above 6553.4 as no limitation. That fits the factory default of 65535. The firmware accepts any word, and no scale is traced in it. No LCD VP reads `0x20008a12` (every shadow filler checked), and the 18kPV manual has no grid-input-power cap (searched: max grid, grid input, import) |
 
 ### HR 206-212, 218-219 — grid peak shaving
 
@@ -858,6 +858,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ### HR 176 — grid input power cap
 
+- 2026-12, [Working Mode pages](../../../65-monitor-center-working-mode.md): the 18kPV's unit went from medium to high, with a scale of 0.1 kW.
 - 2026-12: added HR 176/177 by firmware version. The 0.1 kW scale had been stated for all 12000XP and 6000XP firmware.
 - 2026-12, [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12) (owner decision): raised from medium to
   high: HR 176 on all three models (18kPV: name only) and HR 179 b2, b8, b11-b15 on the 6000XP.

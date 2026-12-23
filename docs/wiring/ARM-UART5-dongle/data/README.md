@@ -109,8 +109,6 @@ section, this pair of lines. The tool fills in what goes between them:
 
 ## Leads for later
 
-- **18kPV HR 176, scale:** the v2.4.2 manual's portal screenshot (printed p.47) allows 0-6553.5 kW, a whole 16-bit register at 0.1 kW. The
-  unit is rated medium because no scale is traced.
 - **GridBOSS fault and warning bits:** the prose tables of `gridboss-status` say how each bit was found, but don't rate it, so the data has no
   `flags` for them.
 - **6000XP fault and warning bits:** its manual lists the codes (13.2 and 13.3), but our docs have no table that rates them one by one, so

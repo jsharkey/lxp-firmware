@@ -239,6 +239,7 @@ field to high**, on any model. The Monitor Center documents are:
 | document | where | cite as |
 |---|---|---|
 | **EG4 Monitor Center Overview** v1.1.0 (EG4, 2026; 55 pages; covers every EG4 hybrid model) | `lxp-factory/monitor-center/EG4-Monitor-Center-Overview.pdf` (md5 `5f80a4fc53c2ac1adba30380c9d6ce1a`) | "Monitor Center Overview p.N" (printed page = PDF page − 2) |
+| the **Working Mode settings pages** for a 12000XP and an 18kPV (saved by the owner, 2026-12), with the site scripts that fill in their options and ranges (v2.9.1.8) | `lxp-factory/monitor-center/EG4-Monitor-Center-WorkingMode-12000XP.html` (md5 `bc167de9cd78c54778b033f15364b5bd`), `…-18kPV.html` (md5 `8bbace50762a35727848967364c36e90`), and `site-scripts/` | "Monitor Center 18kPV Working Mode page `<label>`", or "Monitor Center site script" for a list that only the scripts hold |
 | the **Monitor Center chapter of the model's own manual** | 12000XP manual §16 *Monitor Center Settings* (pp.65-73); 18kPV manual v2.4.2 / v2.1 *Installer Settings* and Monitor Center glossaries; 6000XP manual v1.1.7-v1.6.3 *End User Settings* / *Installer Settings*; GridBOSS manual v2.0.8 §10 (pp.60-65), v2.0.2 and v1.2.2 §9, v1.1.6 §8 | the manual page, as usual |
 
 How to apply it:
@@ -256,6 +257,9 @@ How to apply it:
   where it states one that agrees (e.g. *AC Charge Power (kW)* doesn't settle a 0-100 range read as
   %, so that unit stays medium); a value list only where it gives one (e.g. *EPS Voltage Set* options
   202, 208, 220, 230, 240, p.28).
+- **The Working Mode pages give no register numbers**, and hold settings for other models and firmware. They count only for a setting that
+  the site offers on that model, and only where our own trace ties the register to it. Use the range that the scripts set, not the one in
+  the page. A page's range that differs from what a write accepts goes in a note. Findings: [docs/65](../../65-monitor-center-working-mode.md).
 - **The Overview covers several models** and warns that some features exist only on some. It counts
   for a model wherever that model serves the register and our trace ties the register to the concept.
 - **Traced keeps its meaning.** A row raised by this rule is traced only where its high rests on an

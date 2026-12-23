@@ -322,7 +322,9 @@ Voltages and powers show one decimal (`2.1` digits), SOC none (`3.0`).
 
 The gates were found by diffing the write handler's executed path for an accepted and a refused value.
 
-- **HR 221** accepts 101-255 with the defaults (start SOC 100, end 255). Whether 255 means "off" isn't settled.
+- **HR 221** accepts 101-255 with the defaults (start SOC 100, end 255). The Monitor Center's 18kPV page says to set the end SOC to
+  101 %, or the end voltage to 59.5 V, so that AC coupling keeps feeding the loads once the battery is full. So an end point that the battery
+  can't reach means "never switch off", and the defaults of 255 and 80.0 V very likely mean the same (inferred, not run).
 
 #### Why these ratings (18kPV, HR 213-217, 220-223)
 

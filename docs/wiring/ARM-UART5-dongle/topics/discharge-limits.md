@@ -23,7 +23,7 @@
 | HR 115 | OVFDerateStartPoint | Over-frequency derating, start | Power falls above this grid frequency. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 116 | PtoUserStartdischg | Grid import that starts discharge | The battery starts discharging for the loads once the grid import is above this. **18kPV:** The v2.7.6 manual gives only the minimum, 50; the range is v2.4.2's. While HR 117 is still at its default, -50, a write of 0 is accepted too. **XR 60:** Discharge starts 50 W below it. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 118 | VbatStartDerating | Discharge derating, start voltage | Below this voltage the discharge power of a lead-acid battery is reduced. **12000XP/6000XP:** Not served. | HMI trace |
-| HR 119 | wCT_PowerOffset | CT power offset | Added to the power that the grid CT measures. Import is positive. **12000XP:** The screen goes in steps of 5 W. **6000XP:** The Lux version's manual gives -200 to 200. | HMI trace |
+| HR 119 | wCT_PowerOffset | CT power offset | Added to the power that the grid CT measures. Import is positive. **12000XP:** The screen goes in steps of 5 W. **18kPV:** A write takes any word. The Monitor Center allows -1000 to 1000. **6000XP:** The Lux version's manual gives -200 to 200. | HMI trace |
 | HR 162 | BatLowVoltage | Low-battery warning voltage | The inverter warns at this battery voltage, when discharge control goes by voltage. It isn't the cut-off, which is HR 100. **12000XP:** What raises the warning isn't traced. **6000XP:** What raises the warning isn't traced. **18kPV/XR 60/GridBOSS:** Not served. | HMI trace |
 | HR 164 | BatLowSOC | Low-battery warning SOC | The inverter warns at this SOC, when discharge control goes by SOC. It isn't the cut-off, which is HR 125. **12000XP:** What raises the warning isn't traced. **6000XP:** What raises the warning isn't traced. **18kPV/XR 60/GridBOSS:** Not served. | HMI trace |
 | HR 168 | ACChgBatCurrent | AC charge current | The most battery current while charging from the grid. **12000XP:** The 250 A is worked out as it runs. The manual gives 0-250 A twice and 0-100 A once. **18kPV/XR 60/GridBOSS:** Not served. | HMI trace |
@@ -289,7 +289,7 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 | HR 115 | OVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | Modbus 5001-6699; follows HR 124; PDF 5000-5200 (5025) |
 | HR 116 | PtoUserStartdischg | W | 1 | 0 | yes | very high | manual 50-100; Modbus 1-65535; follows HR 117 |
 | HR 118 | VbatStartDerating | V | 0.1 | 1 | yes | very high | Modbus 400-569; follows HR 99 |
-| HR 119 | wCT_PowerOffset | W | 1 (signed) | 0 | no | medium | Modbus -32768..32767 (-400) |
+| HR 119 | wCT_PowerOffset | W | 1 (signed) | 0 | no | high | Modbus -32768..32767 (-400) |
 | HR 162 | BatLowVoltage | — | — | — | no | n/a (not served) | — |
 | HR 164 | BatLowSOC | — | — | — | no | n/a (not served) | — |
 | HR 168 | ACChgBatCurrent | — | — | — | no | n/a (not served) | — |
@@ -388,7 +388,8 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 
 | field | basis |
 |---|---|
-| HR 114, HR 115, HR 119 | **medium:** firmware + Modbus PDF. No LCD field: no `51xx` settings VP reads their RAM (`tools/dwin_vp_trace.py --settings`). The 18kPV manual is silent (searched: clear, parallel fault, derate, over-frequency, frequency-watt settings, CT offset/compensation) |
+| HR 119 | **high** (Monitor Center 18kPV Working Mode page `CT Power Offset(W)`, -1000 to 1000 W, the Modbus PDF's range too; firmware + Modbus PDF). No LCD field |
+| HR 114, HR 115 | **medium:** firmware + Modbus PDF. No LCD field: no `51xx` settings VP reads their RAM (`tools/dwin_vp_trace.py --settings`). The 18kPV manual is silent (searched: clear, parallel fault, derate, over-frequency, frequency-watt settings, CT offset/compensation) |
 | HR 116 | **very high:** LCD, 1 W + 18kPV manual p.48 (Discharge Setting: the battery starts discharging once grid import exceeds it, minimum 50) + Modbus PDF `PtoUserStartdischg` ("50 W-") |
 | HR 118 | **very high:** LCD, 0.1 V + 18kPV manual p.48 (Charge page figure, `Lead-acid` block, as on LCD p26) + Modbus PDF. The manual's text only says to follow the battery maker's recommendation |
 
@@ -1004,7 +1005,7 @@ The Monitor Center is silent on: HR 104 DischgChgSWCMD.
 | HR 115 OVFDerateStartPoint | — (silent; the 18kPV v2.4.2 chapter's `OVF Load Derate Enable` is a separate on/off) |
 | HR 116 PtoUserStartdischg | adds: 18kPV only and the write range. Its default 100 W and 50-100 W range are not enforced on the Modbus path; default not traced |
 
-The Monitor Center is silent on: HR 114 ClearFunction, HR 118 VbatStartDerating, HR 119 wCT_PowerOffset.
+The Monitor Center documents above are silent on: HR 114 ClearFunction, HR 118 VbatStartDerating, HR 119 wCT_PowerOffset. The [Working Mode pages](../../../65-monitor-center-working-mode.md) have HR 119 as `CT Power Offset(W)`.
 
 #### Trace evidence (12000XP, HR 114-119)
 
@@ -1118,6 +1119,10 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   hand-offs to T03 / the protection-logic work.
 
 ## History
+
+### HR 114-119
+
+- 2026-12, [Working Mode pages](../../../65-monitor-center-working-mode.md): HR 119 on the 18kPV went from medium to high.
 
 ### HR 105 — EOD (end-of-discharge SOC)
 

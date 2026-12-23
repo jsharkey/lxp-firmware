@@ -19,27 +19,32 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 ## HR 0 b0-4: Grid-protection default
 
-`GridDefaultSel`. Which set of grid-protection defaults the unit loads. The name is ours.
+`GridDefaultSel`. The grid rule, which picks the grid-protection defaults that the unit loads. The name is ours; the Monitor Center calls it Rule.
 
 | model | unit | screen | manual | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|
-| 12000XP | option | — | — | 0-16 | 0 | medium | 1 | 8 loads set A, anything else set B. |
-| 18kPV | — | — | — | 0-20 | 0 | — | 1.2 | Only 0-4 when HR 1 bit 3 is set. |
+| 12000XP | option | — | — | 0-16 | 0 | medium | 1 | 8 loads set A, anything else set B. Listed are the Monitor Center's names that this firmware bears out. |
+| 18kPV | option | — | — | 0-20 | 0 | high | 1.2 | Only 0-4 when HR 1 bit 3 is set: UL 1741, HECO, Rule 21, LUMA and KIUC. With it clear the codes mean other standards. A write to HR 203 sets it. |
 | 6000XP | option | — | — | 0-16 | 0 | low | 1 |  |
 | XR 60 | option | — | — | 0-31 | 0 | low | 1.1 |  |
 | GridBOSS | option | — | — | 0-20 | 0 | low | — | Only 0-4 when HR 1 bit 3 is set. |
 
+- **12000XP:** 0 = EU, 50 Hz; 1 = US off-grid, 60 Hz; 2 = US, 60 Hz; 5 = EU off-grid, 50 Hz; 8 = CEI 0-21 (Italy)
+
 ## HR 0 b5-7: Power-rating code
 
-`PowerRatingCode`. Which rated power the unit uses. The name is ours.
+`PowerRatingCode`. Which rated power the unit uses. The codes depend on the model. The name is ours; the Monitor Center calls it Power Rating.
 
 | model | unit | screen | manual | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|
-| 12000XP | option | — | — | 1-7 | 6 | medium | 1 | It also sets the current limits in HR 101 and HR 102. |
-| 18kPV | option | — | — | — | 6 | medium | 1.2 |  |
+| 12000XP | option | — | — | 1-7 | 6 | high | 1 | 2 acts as 12 kW here, though the Monitor Center says 13 kW. It also sets the current limits in HR 101 and HR 102. |
+| 18kPV | option | — | — | — | 6 | high | 1.2 |  |
 | 6000XP | option | — | — | 1-7 | 4 | low | 1 |  |
 | XR 60 | option | — | — | 0-7 | 0 | low | 1.1 |  |
 | GridBOSS | — | — | — | 0-7 | 0 | — | — |  |
+
+- **12000XP:** 1 = 7.5 kW; 3 = 10 kW; 4 = 12.6 kW; 5 = 14 kW; 6 = 12 kW; 7 = 15 kW
+- **18kPV:** 0 = 5 kW; 1 = 7.6 kW; 2 = 8 kW; 3 = 11.4 kW; 4 = 10 kW; 5 = 9.6 kW; 6 = 12 kW; 7 = 7 kW
 
 ## HR 0 b8-9: Battery type
 
@@ -128,12 +133,12 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|
 | 12000XP | — | — | — | 0-3 | 1 | low | 1 | Only the UART4 task reads it. What it means here isn't traced. |
-| 18kPV | option | — | — | 0-3 | 0 | high | 1.1 | 2 and 3 have no name. |
+| 18kPV | option | — | — | 0-3 | 0 | high | 1.1 | 2 is reserved. Only the Monitor Center names 3. |
 | 6000XP | — | — | — | 0-3 | 1 | low | 1 | What it means here isn't traced. |
 | XR 60 | option | — | — | 0-3 | 0 | low | 6 | What it means here isn't traced. |
 | GridBOSS | — | — | — | 0-3 | 0 | — | — |  |
 
-- **18kPV:** 0 = Eastron; 1 = WattNode
+- **18kPV:** 0 = Eastron; 1 = WattNode; 3 = Chint
 
 ## HR 1 b3: Model code, bit 19
 
@@ -142,7 +147,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|
 | 12000XP | — | — | — | 0-1 | 1 | low | 1 | Nothing reads it. |
-| 18kPV | — | — | — | 0-1 | 0 | — | 1.1 | Limits the values that HR 0 bits 0-4 take. |
+| 18kPV | bool | — | — | 0-1 | 0 | high | 1.1 | The US version, by the Monitor Center. Limits the values that HR 0 bits 0-4, HR 203 and HR 205 take. |
 | 6000XP | — | — | — | 0-1 | 1 | medium | 1 | Selects split-phase UPS readings (IR 127-130) instead of single ones (IR 20 and 24). |
 | XR 60 | — | — | — | 0-1 | 0 | low | 6 |  |
 | GridBOSS | — | — | — | 0-1 | 0 | low | — | Limits the values that HR 0 bits 0-4 take. |
@@ -476,7 +481,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|
 | 12000XP | option | 0, 3, 4 | — | 0-7; boot 0, 3, 4 | 4 | high | 6 | Any other value becomes 4 at boot. |
-| 18kPV | option | — | — | 0-7 | — | medium | 6 |  |
+| 18kPV | option | — | — | 0-7 | — | high | 6 |  |
 | 6000XP | option | 0, 3, 4 | — | 0-4 | 4 | very high | 6 | The screen shows other values as blank. |
 | XR 60 | option | — | — | 0-7 | 0 | low | 6 | The names are the Modbus PDF's. No value was seen to change anything. |
 
@@ -2143,7 +2148,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|
 | 12000XP | 1 W | -200..200 | — | -199..199 | 0 | very high | 5 | The screen goes in steps of 5 W. |
-| 18kPV | 1 W | — | — | -32768..32767 | -400 | medium | 6 |  |
+| 18kPV | 1 W | — | — | -32768..32767 | -400 | high | 6 | A write takes any word. The Monitor Center allows -1000 to 1000. |
 | 6000XP | 1 W | — | — | -199..199 | 20 | very high | 5 | The Lux version's manual gives -200 to 200. |
 | XR 60 | 1 W | — | — | -9999..9999 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | -9999..9999 | 0 | n/a (inherited) | — |  |
@@ -2708,7 +2713,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 |---|---|---|---|---|---|---|---|---|
 | 12000XP from HR 9 high = 0x07 | 0.1 kW | 0-240 | 0-240 | 0-240 (0-9990 in parallel) | 240 | high | 5 | The limit is worked out as it runs. Setting HR 112 to a parallel type also sets this to 9990. |
 | 12000XP, HR 9 high 0x03-0x06 | 1 W | — | — | 0-24000 | 24000 |  |  |  |
-| 18kPV | kW | — | — | 0-65535 | 65535 | high name, medium unit | 6 |  |
+| 18kPV | 0.1 kW | — | — | 0-65535 | 65535 | high | 6 | 65535 is no limit. |
 | 6000XP from HR 9 high = 0x12 | 0.1 kW | — | 0-90 | 0-80 | 80 | high | 5 | The limit is worked out as it runs. The manual's 9 kW is its spec table's (PDF p.4), not a setting's range. |
 | 6000XP, HR 9 high 0x0D, 0x10 | 1 W | — | — | 0-8000 | 9000 |  |  |  |
 | XR 60 | 0.1 kW | — | — | 0-65535 | 65535 | medium | 6 | 65535 is no limit. |

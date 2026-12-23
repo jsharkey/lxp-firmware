@@ -207,8 +207,8 @@ IR:
 not_served: {IR: "3, 9, 30, 44-45, 64, 67, 78, 108-112, 114, 139, 171-173, 175", HR: "22, 41, 54-58, 67, 74, 76-89, 92-97, 104, 114-116, 118, 121, 124, 132, 134-143, 145, 163, 165-167, 171-175, 181-193, 199-200, 202-203, 205-212, 218-219, 230-233, 235-236, 238-245, 248-252"}
 HR:
   0: {field: ModelLow, unit: hex, scale: 1, decimals: 0, rating: high, traced: true, default: 0x9ac0, note: "Writes are checked field by field. A change of battery type or power rating rewrites other settings, so write it first."}
-  0 b0-4: {field: GridDefaultSel, unit: enum, rating: medium, range: {write: 0-16}, default: 0, note: "8 loads set A, anything else set B."}
-  0 b5-7: {field: PowerRatingCode, unit: enum, rating: medium, range: {write: 1-7}, default: 6, note: "It also sets the current limits in HR 101 and HR 102."}
+  0 b0-4: {field: GridDefaultSel, unit: enum, rating: medium, range: {write: 0-16}, default: 0, values: {0: "EU, 50 Hz", 1: "US off-grid, 60 Hz", 2: "US, 60 Hz", 5: "EU off-grid, 50 Hz", 8: "CEI 0-21 (Italy)"}, note: "8 loads set A, anything else set B. Listed are the Monitor Center's names that this firmware bears out."}
+  0 b5-7: {field: PowerRatingCode, unit: enum, rating: high, range: {write: 1-7}, default: 6, values: {1: "7.5 kW", 3: "10 kW", 4: "12.6 kW", 5: "14 kW", 6: "12 kW", 7: "15 kW"}, note: "2 acts as 12 kW here, though the Monitor Center says 13 kW. It also sets the current limits in HR 101 and HR 102."}
   0 b8-9: {field: BatteryType, unit: enum, rating: high, traced: true, range: {write: 0-2, screen: 0-2}, default: 2, note: "A change reloads the battery defaults. 3 is refused."}
   0 b10-14:
     - {field: LithiumType, unit: enum, rating: high, traced: true, when: HR 0 bits 8-9 = 2, range: {write: 0-31, screen: 0-23}, default: 6, values: {0: "Standard", 1: "HinaESS", 2: "Pylon", 3: "Enopte", 4: "MSUN", 5: "GSL1", 6: "Lux", 7: "Aobo", 8: "Dyness", 9: "Stealth", 10: "TeLongMei", 11: "Merit", 12: "BYD", 13: "SHINWA", 14: "WeCo", 15: "Murata", 16: "BITek", 17: "OKSolar", 18: "GW", 19: "Beta", 20: "Revov", 21: "BeebeeJ", 22: "Naxin", 23: "Soltaro"}, note: "These are the screen's names. The manual says 1 for EG4 batteries."}

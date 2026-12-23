@@ -215,7 +215,7 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 20 | PVInputModel | enum | 1 | 0 | no | medium | Modbus 0-7 |
+| HR 20 | PVInputModel | enum | 1 | 0 | yes | high | Modbus 0-7 |
 | HR 22 | StartPVVolt | V | 0.1 | 1 | yes | very high | Modbus 1400-4500; PDF 900-5000 |
 
 <!-- End of the generated part. -->
@@ -298,7 +298,7 @@ Image `FAAB-1Bxx_20240528_App`, LCD `…_V18_18KPV_…_20241114`. Method: [`docs
 
 | field | basis |
 |---|---|
-| HR 20 | **medium**, for the value list, since that is what a downstream enum needs: the LCD's option icons match the Modbus PDF's "for 12KHybrid" list, but the 18kPV manual never lists the options. Its Advanced figure (p.50) shows the drop-down closed (searched: PV input, independent, PV1/PV2/PV3, No PV). So the field isn't marked traced |
+| HR 20 | **high**, for the value list, since that is what a downstream enum needs: the LCD's option icons match the Modbus PDF's "for 12KHybrid" list, and the Monitor Center 18kPV Working Mode page `PV Input Mode` offers the same eight codes. It was medium, because the 18kPV manual never lists the options. Its Advanced figure (p.50) shows the drop-down closed (searched: PV input, independent, PV1/PV2/PV3, No PV) |
 | name | **very high:** LCD Advanced › `PV input` + 18kPV manual p.50 (the figure is LCD p19) + Modbus PDF |
 
 ### HR 22 — StartPVVolt (PV start voltage)
@@ -719,6 +719,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ### HR 20 — PVInputModel
 
+- 2026-12, [Working Mode pages](../../../65-monitor-center-working-mode.md): the 18kPV went from medium to high, on the value list.
 - The 18kPV value list was first rated a conflict, by comparing it with the Modbus PDF's 0-4 list only. It matches the PDF's separate
   "for 12KHybrid" list.
 - The offset in the DSP config block was open; the config-push test places it at block 0 @0x28.

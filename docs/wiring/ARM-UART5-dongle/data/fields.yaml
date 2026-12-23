@@ -1269,12 +1269,12 @@ ModelLow:
   was: Model (low word)
 GridDefaultSel:
   name: Grid-protection default
-  description: Which set of grid-protection defaults the unit loads. The name is ours.
+  description: The grid rule, which picks the grid-protection defaults that the unit loads. The name is ours; the Monitor Center calls it Rule.
   topic: identity
   source: firmware trace
 PowerRatingCode:
   name: Power-rating code
-  description: Which rated power the unit uses. The name is ours.
+  description: Which rated power the unit uses. The codes depend on the model. The name is ours; the Monitor Center calls it Power Rating.
   topic: identity
   source: firmware trace
 BatteryType:

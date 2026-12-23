@@ -184,8 +184,8 @@ not_served: {IR: "85-95, 109-112, 193-204, 210-213, 232-235, 400-519, 521-598, 6
 not_assessed: {HR: "199-200, 230-231, 233, 235-236, 238-245, 248-252"}
 HR:
   0: {field: ModelLow, unit: hex, scale: 1, decimals: 0, rating: high, traced: true, default: 0xc0, note: "Writes are checked field by field."}
-  0 b0-4: {field: GridDefaultSel, rating: not_assessed, range: {write: 0-20}, default: 0, note: "Only 0-4 when HR 1 bit 3 is set."}
-  0 b5-7: {field: PowerRatingCode, unit: enum, rating: medium, default: 6}
+  0 b0-4: {field: GridDefaultSel, unit: enum, rating: high, range: {write: 0-20}, default: 0, note: "Only 0-4 when HR 1 bit 3 is set: UL 1741, HECO, Rule 21, LUMA and KIUC. With it clear the codes mean other standards. A write to HR 203 sets it."}
+  0 b5-7: {field: PowerRatingCode, unit: enum, rating: high, default: 6, values: {0: "5 kW", 1: "7.6 kW", 2: "8 kW", 3: "11.4 kW", 4: "10 kW", 5: "9.6 kW", 6: "12 kW", 7: "7 kW"}}
   0 b8-9: {field: BatteryType, unit: enum, rating: high, traced: true, range: {write: 0-2, screen: 0-2}, default: 0, note: "A change loads no defaults. 3 is refused."}
   0 b10-14:
     - {field: LithiumType, unit: enum, rating: high, when: HR 0 bits 8-9 = 2, range: {write: 0-31}, default: 0, note: "The manual says 1 for EG4 batteries."}
@@ -193,8 +193,8 @@ HR:
   0 b15: {field: ModelLow_b15, rating: not_assessed, range: {write: 0-1}, default: 0}
   1: {field: ModelHigh, unit: hex, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-65535}, default: 0x0}
   1 b0: {field: AFCIPollEn, unit: enum, rating: high, traced: true, range: {write: 0-1}, default: 0, values: {0: "Meter", 1: "CT"}}
-  1 b1-2: {field: MeterBrand, unit: enum, rating: high, range: {write: 0-3}, default: 0, values: {0: "Eastron", 1: "WattNode"}, note: "2 and 3 have no name."}
-  1 b3: {field: ModelHigh_b3, rating: not_assessed, range: {write: 0-1}, default: 0, note: "Limits the values that HR 0 bits 0-4 take."}
+  1 b1-2: {field: MeterBrand, unit: enum, rating: high, range: {write: 0-3}, default: 0, values: {0: "Eastron", 1: "WattNode", 3: "Chint"}, note: "2 is reserved. Only the Monitor Center names 3."}
+  1 b3: {field: ModelHigh_b3, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "The US version, by the Monitor Center. Limits the values that HR 0 bits 0-4, HR 203 and HR 205 take."}
   1 b15: {field: ModelHigh_b15, rating: not_assessed, range: {write: 0-1}, default: 0}
   2: {field: SN, unit: ASCII, rating: very high, traced: true, range: {write: 0-65535}, default: 0}
   7: {field: FWCode, unit: ASCII, rating: high, traced: true, range: {write: none}, note: "FAAB."}
@@ -219,7 +219,7 @@ HR:
   14 b8-15: {field: Time_Second, unit: s, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59}}
   15: {field: ComAddr, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-150}}
   16: {field: Language, unit: enum, scale: 1, decimals: 0, rating: medium, range: {write: 0-1}}
-  20: {field: PVInputModel, unit: enum, scale: 1, decimals: 0, rating: medium, range: {write: 0-7}, values: {0: "No PV", 1: "PV1 only", 2: "PV2 only", 3: "PV3 only", 4: "PV1 and PV2 separate", 5: "PV1 and PV3 separate", 6: "PV2 and PV3 separate", 7: "PV1, PV2 and PV3 separate"}}
+  20: {field: PVInputModel, unit: enum, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-7}, values: {0: "No PV", 1: "PV1 only", 2: "PV2 only", 3: "PV3 only", 4: "PV1 and PV2 separate", 5: "PV1 and PV3 separate", 6: "PV2 and PV3 separate", 7: "PV1, PV2 and PV3 separate"}}
   21 b0: {field: FuncEn_EPSEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
   21 b1: {field: FuncEn_OVFLoadDerateEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
   21 b2: {field: FuncEn_DRMSEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
@@ -358,7 +358,7 @@ HR:
   115: {field: OVFDerateStartPoint, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 5001-6699, pdf: 5000-5200}, default: 5025}
   116: {field: PtoUserStartdischg, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 1-65535, manual: 50-100}, note: "The v2.7.6 manual gives only the minimum, 50; the range is v2.4.2's. While HR 117 is still at its default, -50, a write of 0 is accepted too."}
   118: {field: VbatStartDerating, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 400-569}}
-  119: {field: wCT_PowerOffset, unit: W, scale: 1, decimals: 0, rating: medium, range: {write: -32768..32767}, default: -400}
+  119: {field: wCT_PowerOffset, unit: W, scale: 1, decimals: 0, rating: high, range: {write: -32768..32767}, default: -400, note: "A write takes any word. The Monitor Center allows -1000 to 1000."}
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
   120 b1-3:
     {field: ACChargeWaitForStart, unit: enum, rating: high, traced: true, range: {screen: 0-1, write: 0-7}, default: 0,
@@ -389,7 +389,7 @@ HR:
   160: {field: ACChgStartSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-90, manual: 0-90}, default: 5, note: "Used only when HR 120 bit 1 is set and HR 179 bit 9 selects SOC. The stop SOC is HR 67."}
   169: {field: OngridEOD_Voltage, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 400-560, manual: 400-560}, default: 400}
   170: {field: RelayOverrideCmd, unit: bits, scale: 1, decimals: 0, rating: low, range: {write: ignored}, note: "What it drives isn't traced."}
-  176: {field: MaxGridInputPower, unit: kW, rating: {name: high, unit: medium}, range: {write: 0-65535}, default: 65535}
+  176: {field: MaxGridInputPower, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-65535}, default: 65535, note: "65535 is no limit."}
   177: {field: GenRatePower, unit: kW, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 0-65535, manual: 0-216}, default: 120, note: "Warning bit 10 comes on after 60 s at 500 W above it. The manual's range is the most that the generator input takes, 21.6 kW."}
   179 b0: {field: ACCTDirection, unit: enum, rating: very high, traced: true, range: {write: 0-1}, default: 0}
   179 b1: {field: PVCTDirection, unit: enum, rating: low, range: {write: 0-1}, default: 0}
