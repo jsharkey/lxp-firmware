@@ -188,7 +188,7 @@ IR:
   5017+30k x4: {field: PackCellNumbers, scale: 1, decimals: 0, rating: medium}
   5018+30k x4: {field: PackFirmware, scale: 1, decimals: 0, rating: medium}
   5019+30k x4: {field: PackName, unit: ASCII, rating: medium}
-not_served: {IR: "9, 30, 44-45, 78, 108-112, 114, 139, 171-173, 175", HR: "22"}
+not_served: {IR: "9, 30, 44-45, 78, 108-112, 114, 139, 171-173, 175", HR: "22, 41, 54-58"}
 HR:
   0: {field: ModelLow, unit: hex, scale: 1, decimals: 0, rating: high, traced: true, default: 0x9a80, note: "Writes are checked field by field. A change of battery type or power rating rewrites other settings, so write it first."}
   0 b0-4: {field: GridDefaultSel, unit: enum, rating: low, range: {write: 0-16}, default: 0}
@@ -245,6 +245,39 @@ HR:
   21 b15: {field: FuncEn_FeedInGridEn, unit: bool, rating: low, override: low, range: {write: 0-1}, default: 0, note: "Not published: the owner's decision."}
   23: {field: ConnectTime, unit: s, scale: 1, decimals: 0, rating: high, override: low, range: {write: 1-255}, default: 0, note: "Only newer firmware uses it, with grid default 3 or 4. Not published: the owner's decision."}
   24: {field: ReconnectTime, unit: s, scale: 1, decimals: 0, rating: high, override: low, range: {write: 1-255}, default: 60, note: "Only newer firmware uses it, with grid default 3 or 4. Not published: the owner's decision."}
+  25: {field: GridVoltConnLow, unit: V, scale: 0.1, decimals: 1, rating: unused, range: {write: 0-2299}, default: 1955}
+  26: {field: GridVoltConnHigh, unit: V, scale: 0.1, decimals: 1, rating: unused, range: {write: 2301-2999}, default: 2530}
+  27: {field: GridFreqConnLow, unit: Hz, scale: 0.01, decimals: 2, rating: unused, range: {write: 4501-5999}, default: 4700}
+  28: {field: GridFreqConnHigh, unit: Hz, scale: 0.01, decimals: 2, rating: unused, range: {write: 5001-6499}, default: 5050}
+  29: {field: GridVoltLimit1Low, unit: V, scale: 0.1, decimals: 1, rating: unused, range: {write: 0-2299}, default: 1955}
+  30: {field: GridVoltLimit1High, unit: V, scale: 0.1, decimals: 1, rating: unused, range: {write: 2301-2999}, default: 2530}
+  31: {field: GridVoltLimit1LowTime, rating: unused, range: {write: 0-65535}, default: 500, note: "Its unit isn't known."}
+  32: {field: GridVoltLimit1HighTime, rating: unused, range: {write: 0-65535}, default: 2000, note: "Its unit isn't known."}
+  33: {field: GridVoltLimit2Low, unit: V, scale: 0.1, decimals: 1, rating: unused, range: {write: 0-2299}, default: 1150}
+  34: {field: GridVoltLimit2High, unit: V, scale: 0.1, decimals: 1, rating: unused, range: {write: 2301-2999}, default: 2645}
+  35: {field: GridVoltLimit2LowTime, rating: unused, range: {write: 0-65535}, default: 10, note: "Its unit isn't known."}
+  36: {field: GridVoltLimit2HighTime, rating: unused, range: {write: 0-65535}, default: 100, note: "Its unit isn't known."}
+  37: {field: GridVoltLimit3Low, unit: V, scale: 0.1, decimals: 1, rating: unused, range: {write: 0-2299}, default: 0}
+  38: {field: GridVoltLimit3High, unit: V, scale: 0.1, decimals: 1, rating: unused, range: {write: 2301-2999}, default: 2760}
+  39: {field: GridVoltLimit3LowTime, rating: unused, range: {write: 0-65535}, default: 0, note: "Its unit isn't known."}
+  40: {field: GridVoltLimit3HighTime, rating: unused, range: {write: 0-65535}, default: 8, note: "Its unit isn't known."}
+  42: {field: GridFreqLimit1Low, unit: Hz, scale: 0.01, decimals: 2, rating: unused, range: {write: 4501-5999}, default: 4700}
+  43: {field: GridFreqLimit1High, unit: Hz, scale: 0.01, decimals: 2, rating: unused, range: {write: 5001-6499}, default: 5200}
+  44: {field: GridFreqLimit1LowTime, rating: unused, range: {write: 0-65535}, default: 10, note: "Its unit isn't known."}
+  45: {field: GridFreqLimit1HighTime, rating: unused, range: {write: 0-65535}, default: 215, note: "Its unit isn't known."}
+  46: {field: GridFreqLimit2Low, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 4501-5999}, default: 0}
+  47: {field: GridFreqLimit2High, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 5001-6499}, default: 0}
+  48: {field: GridFreqLimit2LowTime, rating: unused, range: {write: 0-65535}, default: 0, note: "Its unit isn't known."}
+  49: {field: GridFreqLimit2HighTime, rating: unused, range: {write: 0-65535}, default: 0, note: "Its unit isn't known."}
+  50: {field: GridFreqLimit3Low, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 4501-5999}, default: 0}
+  51: {field: GridFreqLimit3High, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 5001-6499}, default: 0}
+  52: {field: GridFreqLimit3LowTime, rating: unused, range: {write: 0-65535}, default: 0, note: "Its unit isn't known."}
+  53: {field: GridFreqLimit3HighTime, rating: unused, range: {write: 0-65535}, default: 0, note: "Its unit isn't known."}
+  59: {field: ReactivePowerCMDType, unit: enum, rating: unused, range: {write: 0-6}, default: 0}
+  60: {field: ActivePowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: unused, range: {write: 0-100}, default: 100}
+  61: {field: ReactivePowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: unused, range: {write: 0-60}, default: 0}
+  62: {field: PFCMD, scale: 0.001, decimals: 3, rating: unused, range: {write: "750-1000, 1750-2000"}, default: 1000}
+  63: {field: PowerSoftStartSlope, unit: ‰/min, scale: 1, decimals: 0, rating: unused, range: {write: 0-1000}, default: 100, note: "Kept in steps of 10."}
   103: {field: MaxBackFlow, rating: low, override: low, range: {write: 0-255}, default: 0, note: "No screen or manual shows it, so its unit isn't traced."}
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
   120 b1-3: {field: stSysEnable_ACChargeType, unit: enum, rating: very high, traced: true, range: {screen: 0-5, write: 0-7}, default: 0, note: "The screen shows 6 and 7 as time windows."}
@@ -256,7 +289,9 @@ HR:
      older: {versions: "0x0D, 0x10", unit: W, scale: 1, range: {write: 0-8000}, default: 9000},
      note: "The limit is worked out as it runs. The manual's 9 kW is its spec table's (PDF p.4), not a setting's range."}
 tranche: {0: 1, 1: 1, 2: "—", 3: "—", 4: "—", 5: "—", 6: "—", 7: "—", 8: "—", 9: "—", 10: "—", 11: "0 cmd", 12: 6, 13: 6,
-  14: 6, 15: 6, 16: "—", 20: 6, 21: 6, 23: 6, 24: 6, 103: 6, 120: 6, 176: 5}
+  14: 6, 15: 6, 16: "—", 20: 6, 21: 6, 23: 6, 24: 6, 25: 6, 26: 6, 27: 6, 28: 6, 29: 6, 30: 6, 31: 6, 32: 6, 33: 6, 34: 6,
+  35: 6, 36: 6, 37: 6, 38: 6, 39: 6, 40: 6, 42: 6, 43: 6, 44: 6, 45: 6, 46: 6, 47: 6, 48: 6, 49: 6, 50: "—", 51: "—", 52: 6,
+  53: 6, 59: 6, 60: 6, 61: 6, 62: 6, 63: 6, 103: 6, 120: 6, 176: 5}
 limits:
   soc-cutoff:
     125: {min: 0, max: [HR 105, HR 164]}

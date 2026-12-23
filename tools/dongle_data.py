@@ -128,7 +128,7 @@ def is_high(e):
 
 
 def span(text):
-    """(low, high) from "0-255" or "0, 3, 4"; a write word as it is."""
+    """(low, high) from "0-255", "0, 3, 4" or "0-80, 100-180"; a write word as it is."""
     if text in WRITE_WORDS:
         return text
     found = [int(x) for x in re.findall(r"\d+", str(text))]
@@ -144,7 +144,7 @@ def check_setting(where, space, e):
         return errors + [f"{where}: {k} is for holding registers" for k in ("range", "default", "needs") if k in e]
     for what, part in (("", e), ("older: ", e.get("older") or {})):
         r = part.get("range", {})
-        if set(r) - RANGE_KEYS or not all(re.fullmatch(r"\d+-\d+|\d+(, \d+)+", str(v)) or k == "write" and v in WRITE_WORDS
+        if set(r) - RANGE_KEYS or not all(re.fullmatch(r"\d+-\d+(, \d+(-\d+)?)*|\d+(, \d+)+", str(v)) or k == "write" and v in WRITE_WORDS
                                           for k, v in r.items()):
             errors.append(f"{where}: {what}bad range")
         elif "screen" in r and "write" in r and r["write"] not in WRITE_WORDS and not (span(r["write"])[0] <= span(r["screen"])[0]
@@ -164,8 +164,9 @@ def check_flags(where, e):
 
 
 def offer(e):
-    """(low, high) a control should offer: the strictest range. None if none is known."""
-    known = [span(v) for k, v in e.get("range", {}).items() if k not in ("parallel", "unknown") and v not in WRITE_WORDS]
+    """(low, high) a control should offer: the strictest range, and the first band of one with gaps. None if
+    none is known."""
+    known = [span(v.split(",")[0] if "-" in v else v) for k, v in e.get("range", {}).items() if k not in ("parallel", "unknown") and v not in WRITE_WORDS]
     return (max(lo for lo, _ in known), min(hi for _, hi in known)) if known else None
 
 
@@ -235,6 +236,27 @@ def check_limits(name, limits):
     return errors
 
 
+def outer(limits, reg):
+    """(lowest, highest) a write can ever accept, following linked limits to their ends. None if it follows
+    a register without limits."""
+    every = {r: limit for members in limits.values() for r, limit in members.items()}
+
+    def end(r, k):
+        found = [n if to is None else end(to, k) + n for to, n in terms(every[r][k])]
+        return max(found) if k == "min" else min(found)
+
+    try:
+        return end(reg, "min"), end(reg, "max")
+    except (KeyError, RecursionError):
+        return None
+
+
+def follows(data, reg):
+    """The registers that the linked limits of reg follow."""
+    found = [members[reg] for members in (data.get("limits") or {}).values() if reg in members]
+    return sorted({r for limit in found for k in ("min", "max") for r, _ in terms(limit[k]) if r is not None})
+
+
 def load():
     """(fields, {model: file}, errors)."""
     errors = []
@@ -277,6 +299,10 @@ def load():
                 if e.get("byte_order", "inferred") not in ("inferred", "unstated"):
                     errors.append(f"{where}: byte_order must be inferred or unstated")
                 errors += check_setting(where, space, e) + check_flags(where, e)
+                if space == "HR" and not b and follows(data, regs[0]) and "write" in e.get("range", {}):
+                    ends = outer(data["limits"], regs[0])
+                    if ends and ends != span(e["range"]["write"]):
+                        errors.append(f"{where}: a write accepts {e['range']['write']}, but its linked limits end at {ends[0]}-{ends[1]}")
                 if e.get("unconfirmed") and r != "low":
                     errors.append(f"{where}: unconfirmed, so it must be rated low")
                 # one meaning per word and per bit; bits may name part of a word that has its own entry
@@ -339,8 +365,8 @@ def doc_cells(m, space, e, f, word=None):
             "confidence": rating_text(e, word), "home": home if space == "IR" else "—"}
 
 
-def range_cell(m, e):
-    """The "range (default)" cell of a setting: every range says whose it is."""
+def range_cell(m, e, after=()):
+    """The "range (default)" cell of a setting: every range says whose it is. after: the registers it follows."""
     r, out = e.get("range", {}), []
     if "screen" in r:
         out.append(f"{SCREEN[m]} {r['screen']}")
@@ -348,6 +374,8 @@ def range_cell(m, e):
         out.append(f"manual {r['manual']}")
     if "write" in r:
         out.append(WRITE_WORDS.get(r["write"]) or f"Modbus {r['write']}" + (f", {r['parallel']} parallel" if "parallel" in r else ""))
+    if after:
+        out.append("follows " + ", ".join(f"HR {n}" for n in after))
     if "boot" in r:
         out.append(f"kept at boot {r['boot']}")
     if "pdf" in r:
@@ -366,6 +394,9 @@ def range_cell(m, e):
 def range_facts(e):
     """A setting's numbers in the shape parse_range gives."""
     out = {k: span(v) for k, v in e.get("range", {}).items()}
+    gaps = {v for v in e.get("range", {}).values() if "-" in v and "," in v}
+    if gaps:
+        out["gaps"] = gaps
     if "default" in e:
         out["default"] = e["default"]
     if "older" in e:
@@ -393,6 +424,11 @@ def parse_range(text):
     if re.search(r"any (word|value)|no check", text):
         out["any"] = (0, 65535)
     text = re.sub(r"bits \d+-\d+ not \d+|= [\d.]+-[\d.]+ \w+|, or [\d-]+ with .*", "", text)
+    def close(found):
+        out.setdefault("gaps", set()).add(found[0])
+        return f"{found[1]}-{found[2]}"
+
+    text = re.sub(r"(\d+)-\d+(?:, \d+(?:-\d+)?)*, (?:\d+-)?(\d+)(?![-\d]| parallel)", close, text)
     for who, lo, hi, mode in re.findall(r"(HMI |LCD |manual |Modbus (?:write )?|kept at boot |PDF |)(\d+)-(\d+)( parallel)?", text):
         key = "parallel" if mode else {"H": "screen", "L": "screen", "m": "manual", "M": "write", "k": "boot", "P": "pdf"}.get(who[:1], "any")
         out[key] = (int(lo), int(hi))
@@ -404,6 +440,8 @@ def same_range(doc, data):
     doc, data = dict(doc), dict(data)
     whose = doc.pop("any", None)
     before = doc.pop("older", None)
+    if doc.pop("gaps", set()) - data.pop("gaps", set()):
+        return False
     return ((whose is None or whose in [data.get(k) for k in ("screen", "write", "boot", "pdf", "unknown")]
              or whose == (0, 1) and data.get("write") == "command")
             and all(data.get(k) == v for k, v in doc.items()) and ("default" in doc) == ("default" in data)
@@ -736,6 +774,8 @@ def render_settings(fields, models):
                 notes = [f"Needs {e['needs']}."] if "needs" in e else []
                 notes += [f"When {e['when']}."] if "when" in e else []
                 notes += [e["note"]] if "note" in e else []
+                if follows(models[m], reg) and not parse_key(key)[1]:
+                    notes.append("Follows " + ", ".join(f"HR {n}" for n in follows(models[m], reg)) + ": see Linked limits.")
                 since = f" from HR 9 high = 0x{e['since']:02X}" if "since" in e else ""
                 out.append("| " + " | ".join([m + since] + limits(e) + [rating_text(e), str(models[m].get("tranche", {}).get(reg, "—")),
                                                                        " ".join(notes)]) + " |")
@@ -860,7 +900,7 @@ def doc_tables(name, fields, models, body):
         for r in order:
             if m in rows[r]:
                 c, e = doc_cells(m, space, rows[r][m], fields[r[3]]), rows[r][m]
-                end = c["home"] if last == "home" else range_cell(m, e) if space == "HR" else "read-only"
+                end = c["home"] if last == "home" else range_cell(m, e, follows(models[m], parse_key(r[2])[0][0]) if not r[1] else ()) if space == "HR" else "read-only"
                 out[m].append(label[r] + [c[k] for k in ("unit", "scale", "decimals", "traced", "confidence")] + [end])
             elif m in unused.get(r, {}):
                 out[m].append(label[r] + ["—", "—", "—", "no", unused[r][m], "no" if last == "home" else "—"])

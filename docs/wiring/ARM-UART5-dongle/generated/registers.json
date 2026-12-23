@@ -2045,6 +2045,250 @@
    "topic": "grid-protection",
    "source": "HMI trace"
   },
+  "GridVoltConnLow": {
+   "name": "Grid connect voltage, low",
+   "description": "The grid voltage must be above this for the unit to connect.",
+   "topic": "grid-protection",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "GridVoltConnHigh": {
+   "name": "Grid connect voltage, high",
+   "description": "The grid voltage must be below this for the unit to connect.",
+   "topic": "grid-protection",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "GridFreqConnLow": {
+   "name": "Grid connect frequency, low",
+   "description": "The grid frequency must be above this for the unit to connect.",
+   "topic": "grid-protection",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "GridFreqConnHigh": {
+   "name": "Grid connect frequency, high",
+   "description": "The grid frequency must be below this for the unit to connect.",
+   "topic": "grid-protection",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "GridVoltLimit1Low": {
+   "name": "Grid under-voltage trip point, level 1",
+   "description": "The unit trips when the voltage stays below this for the level 1 trip time (HR 31).",
+   "topic": "grid-protection",
+   "source": "HMI trace"
+  },
+  "GridVoltLimit1High": {
+   "name": "Grid over-voltage trip point, level 1",
+   "description": "The unit trips when the voltage stays above this for the level 1 trip time (HR 32).",
+   "topic": "grid-protection",
+   "source": "HMI trace"
+  },
+  "GridVoltLimit1LowTime": {
+   "name": "Grid under-voltage trip time, level 1",
+   "description": "How long the voltage must stay past the level 1 trip point (HR 29) before the unit trips.",
+   "topic": "grid-protection",
+   "source": "HMI trace"
+  },
+  "GridVoltLimit1HighTime": {
+   "name": "Grid over-voltage trip time, level 1",
+   "description": "How long the voltage must stay past the level 1 trip point (HR 30) before the unit trips.",
+   "topic": "grid-protection",
+   "source": "HMI trace"
+  },
+  "GridVoltLimit2Low": {
+   "name": "Grid under-voltage trip point, level 2",
+   "description": "The unit trips when the voltage stays below this for the level 2 trip time (HR 35).",
+   "topic": "grid-protection",
+   "source": "HMI trace"
+  },
+  "GridVoltLimit2High": {
+   "name": "Grid over-voltage trip point, level 2",
+   "description": "The unit trips when the voltage stays above this for the level 2 trip time (HR 36).",
+   "topic": "grid-protection",
+   "source": "HMI trace"
+  },
+  "GridVoltLimit2LowTime": {
+   "name": "Grid under-voltage trip time, level 2",
+   "description": "How long the voltage must stay past the level 2 trip point (HR 33) before the unit trips.",
+   "topic": "grid-protection",
+   "source": "HMI trace"
+  },
+  "GridVoltLimit2HighTime": {
+   "name": "Grid over-voltage trip time, level 2",
+   "description": "How long the voltage must stay past the level 2 trip point (HR 34) before the unit trips.",
+   "topic": "grid-protection",
+   "source": "HMI trace"
+  },
+  "GridVoltLimit3Low": {
+   "name": "Grid under-voltage trip point, level 3",
+   "description": "The unit trips when the voltage stays below this for the level 3 trip time (HR 39).",
+   "topic": "grid-protection",
+   "source": "HMI trace"
+  },
+  "GridVoltLimit3High": {
+   "name": "Grid over-voltage trip point, level 3",
+   "description": "The unit trips when the voltage stays above this for the level 3 trip time (HR 40).",
+   "topic": "grid-protection",
+   "source": "HMI trace"
+  },
+  "GridVoltLimit3LowTime": {
+   "name": "Grid under-voltage trip time, level 3",
+   "description": "How long the voltage must stay past the level 3 trip point (HR 37) before the unit trips.",
+   "topic": "grid-protection",
+   "source": "HMI trace"
+  },
+  "GridVoltLimit3HighTime": {
+   "name": "Grid over-voltage trip time, level 3",
+   "description": "How long the voltage must stay past the level 3 trip point (HR 38) before the unit trips.",
+   "topic": "grid-protection",
+   "source": "HMI trace"
+  },
+  "GridVoltMovAvgHigh": {
+   "name": "Grid over-voltage, moving average",
+   "description": "Over-voltage trip point for a moving average of the grid voltage.",
+   "topic": "grid-protection",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "GridFreqLimit1Low": {
+   "name": "Grid under-frequency trip point, level 1",
+   "description": "The unit trips when the frequency stays below this for the level 1 trip time (HR 44).",
+   "topic": "grid-protection",
+   "source": "HMI trace"
+  },
+  "GridFreqLimit1High": {
+   "name": "Grid over-frequency trip point, level 1",
+   "description": "The unit trips when the frequency stays above this for the level 1 trip time (HR 45).",
+   "topic": "grid-protection",
+   "source": "HMI trace"
+  },
+  "GridFreqLimit1LowTime": {
+   "name": "Grid under-frequency trip time, level 1",
+   "description": "How long the frequency must stay past the level 1 trip point (HR 42) before the unit trips.",
+   "topic": "grid-protection",
+   "source": "HMI trace"
+  },
+  "GridFreqLimit1HighTime": {
+   "name": "Grid over-frequency trip time, level 1",
+   "description": "How long the frequency must stay past the level 1 trip point (HR 43) before the unit trips.",
+   "topic": "grid-protection",
+   "source": "HMI trace"
+  },
+  "GridFreqLimit2Low": {
+   "name": "Grid under-frequency trip point, level 2",
+   "description": "The unit trips when the frequency stays below this for the level 2 trip time (HR 48).",
+   "topic": "grid-protection",
+   "source": "HMI trace"
+  },
+  "GridFreqLimit2High": {
+   "name": "Grid over-frequency trip point, level 2",
+   "description": "The unit trips when the frequency stays above this for the level 2 trip time (HR 49).",
+   "topic": "grid-protection",
+   "source": "HMI trace"
+  },
+  "GridFreqLimit2LowTime": {
+   "name": "Grid under-frequency trip time, level 2",
+   "description": "How long the frequency must stay past the level 2 trip point (HR 46) before the unit trips.",
+   "topic": "grid-protection",
+   "source": "HMI trace"
+  },
+  "GridFreqLimit2HighTime": {
+   "name": "Grid over-frequency trip time, level 2",
+   "description": "How long the frequency must stay past the level 2 trip point (HR 47) before the unit trips.",
+   "topic": "grid-protection",
+   "source": "HMI trace"
+  },
+  "GridFreqLimit3Low": {
+   "name": "Grid under-frequency trip point, level 3",
+   "description": "The unit trips when the frequency stays below this for the level 3 trip time (HR 52).",
+   "topic": "grid-protection",
+   "source": "HMI trace"
+  },
+  "GridFreqLimit3High": {
+   "name": "Grid over-frequency trip point, level 3",
+   "description": "The unit trips when the frequency stays above this for the level 3 trip time (HR 53).",
+   "topic": "grid-protection",
+   "source": "HMI trace"
+  },
+  "GridFreqLimit3LowTime": {
+   "name": "Grid under-frequency trip time, level 3",
+   "description": "How long the frequency must stay past the level 3 trip point (HR 50) before the unit trips.",
+   "topic": "grid-protection",
+   "source": "HMI trace"
+  },
+  "GridFreqLimit3HighTime": {
+   "name": "Grid over-frequency trip time, level 3",
+   "description": "How long the frequency must stay past the level 3 trip point (HR 51) before the unit trips.",
+   "topic": "grid-protection",
+   "source": "HMI trace"
+  },
+  "MaxQPercentForQV": {
+   "name": "Q(V) curve, most reactive power",
+   "description": "The largest reactive power of the Q(V) curve, in % of rated power.",
+   "topic": "reactive-power",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "V1L": {
+   "name": "Q(V) curve, low voltage 1",
+   "description": "The first under-voltage point of the Q(V) curve.",
+   "topic": "reactive-power",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "V2L": {
+   "name": "Q(V) curve, low voltage 2",
+   "description": "The second under-voltage point of the Q(V) curve.",
+   "topic": "reactive-power",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "V1H": {
+   "name": "Q(V) curve, high voltage 1",
+   "description": "The first over-voltage point of the Q(V) curve.",
+   "topic": "reactive-power",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "V2H": {
+   "name": "Q(V) curve, high voltage 2",
+   "description": "The second over-voltage point of the Q(V) curve.",
+   "topic": "reactive-power",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "ReactivePowerCMDType": {
+   "name": "Reactive power mode",
+   "description": "How the unit chooses its reactive power.",
+   "values": {
+    "0": "Unity power factor",
+    "1": "Fixed power factor (HR 62)",
+    "2": "Watt-var curve",
+    "3": "Custom power factor curve",
+    "4": "Capacitive reactive power (HR 61)",
+    "5": "Inductive reactive power (HR 61)",
+    "6": "Volt-var curve",
+    "7": "Dynamic volt-var curve"
+   },
+   "topic": "reactive-power",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "ActivePowerPercentCMD": {
+   "name": "Active power limit",
+   "description": "The most active power the unit puts out, in % of rated power.",
+   "topic": "grid",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "ReactivePowerPercentCMD": {
+   "name": "Reactive power setpoint",
+   "description": "The reactive power for modes 4 and 5 of HR 59, in % of rated power.",
+   "topic": "reactive-power",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "PFCMD": {
+   "name": "Power factor setpoint",
+   "description": "The power factor for mode 1 of HR 59. 750-1000 is one direction and 1750-2000 the other, where 1000 and 2000 are a power factor of 1.",
+   "topic": "reactive-power",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "PowerSoftStartSlope": {
+   "name": "Power soft-start rate",
+   "description": "How fast the output power rises after the unit connects.",
+   "topic": "grid",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
   "MaxBackFlow": {
    "name": "Export (feed-in) power limit",
    "description": "Cap on the power sent out to the grid. It only matters while export is enabled (HR 21 bit 15).",
@@ -6341,6 +6585,649 @@
     },
     {
      "space": "HR",
+     "register": 25,
+     "words": 1,
+     "field": "GridVoltConnLow",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "unused",
+     "range": {
+      "write": "0-2299"
+     },
+     "default": 1955,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      2299
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 26,
+     "words": 1,
+     "field": "GridVoltConnHigh",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "unused",
+     "range": {
+      "write": "2301-2999"
+     },
+     "default": 2530,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      2301,
+      2999
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 27,
+     "words": 1,
+     "field": "GridFreqConnLow",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "unused",
+     "range": {
+      "write": "4501-5999"
+     },
+     "default": 4700,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      4501,
+      5999
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 28,
+     "words": 1,
+     "field": "GridFreqConnHigh",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "unused",
+     "range": {
+      "write": "5001-6499"
+     },
+     "default": 5050,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      5001,
+      6499
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 29,
+     "words": 1,
+     "field": "GridVoltLimit1Low",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "unused",
+     "range": {
+      "write": "0-2299"
+     },
+     "default": 1955,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      2299
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 30,
+     "words": 1,
+     "field": "GridVoltLimit1High",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "unused",
+     "range": {
+      "write": "2301-2999"
+     },
+     "default": 2530,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      2301,
+      2999
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 31,
+     "words": 1,
+     "field": "GridVoltLimit1LowTime",
+     "rating": "unused",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 500,
+     "note": "Its unit isn't known.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 32,
+     "words": 1,
+     "field": "GridVoltLimit1HighTime",
+     "rating": "unused",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 2000,
+     "note": "Its unit isn't known.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 33,
+     "words": 1,
+     "field": "GridVoltLimit2Low",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "unused",
+     "range": {
+      "write": "0-2299"
+     },
+     "default": 1150,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      2299
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 34,
+     "words": 1,
+     "field": "GridVoltLimit2High",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "unused",
+     "range": {
+      "write": "2301-2999"
+     },
+     "default": 2645,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      2301,
+      2999
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 35,
+     "words": 1,
+     "field": "GridVoltLimit2LowTime",
+     "rating": "unused",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 10,
+     "note": "Its unit isn't known.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 36,
+     "words": 1,
+     "field": "GridVoltLimit2HighTime",
+     "rating": "unused",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 100,
+     "note": "Its unit isn't known.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 37,
+     "words": 1,
+     "field": "GridVoltLimit3Low",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "unused",
+     "range": {
+      "write": "0-2299"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      2299
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 38,
+     "words": 1,
+     "field": "GridVoltLimit3High",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "unused",
+     "range": {
+      "write": "2301-2999"
+     },
+     "default": 2760,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      2301,
+      2999
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 39,
+     "words": 1,
+     "field": "GridVoltLimit3LowTime",
+     "rating": "unused",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "Its unit isn't known.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 40,
+     "words": 1,
+     "field": "GridVoltLimit3HighTime",
+     "rating": "unused",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 8,
+     "note": "Its unit isn't known.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 42,
+     "words": 1,
+     "field": "GridFreqLimit1Low",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "unused",
+     "range": {
+      "write": "4501-5999"
+     },
+     "default": 4700,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      4501,
+      5999
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 43,
+     "words": 1,
+     "field": "GridFreqLimit1High",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "unused",
+     "range": {
+      "write": "5001-6499"
+     },
+     "default": 5200,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      5001,
+      6499
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 44,
+     "words": 1,
+     "field": "GridFreqLimit1LowTime",
+     "rating": "unused",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 10,
+     "note": "Its unit isn't known.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 45,
+     "words": 1,
+     "field": "GridFreqLimit1HighTime",
+     "rating": "unused",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 215,
+     "note": "Its unit isn't known.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 46,
+     "words": 1,
+     "field": "GridFreqLimit2Low",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "unused",
+     "range": {
+      "write": "4501-5999"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      4501,
+      5999
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 47,
+     "words": 1,
+     "field": "GridFreqLimit2High",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "unused",
+     "range": {
+      "write": "5001-6499"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      5001,
+      6499
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 48,
+     "words": 1,
+     "field": "GridFreqLimit2LowTime",
+     "rating": "unused",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "Its unit isn't known.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 49,
+     "words": 1,
+     "field": "GridFreqLimit2HighTime",
+     "rating": "unused",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "Its unit isn't known.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 50,
+     "words": 1,
+     "field": "GridFreqLimit3Low",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "unused",
+     "range": {
+      "write": "4501-5999"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": "—",
+     "offer": [
+      4501,
+      5999
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 51,
+     "words": 1,
+     "field": "GridFreqLimit3High",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "unused",
+     "range": {
+      "write": "5001-6499"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": "—",
+     "offer": [
+      5001,
+      6499
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 52,
+     "words": 1,
+     "field": "GridFreqLimit3LowTime",
+     "rating": "unused",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "Its unit isn't known.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 53,
+     "words": 1,
+     "field": "GridFreqLimit3HighTime",
+     "rating": "unused",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "Its unit isn't known.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 59,
+     "words": 1,
+     "field": "ReactivePowerCMDType",
+     "unit": "enum",
+     "rating": "unused",
+     "range": {
+      "write": "0-6"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      6
+     ],
+     "options": {
+      "0": "Unity power factor",
+      "1": "Fixed power factor (HR 62)",
+      "2": "Watt-var curve",
+      "3": "Custom power factor curve",
+      "4": "Capacitive reactive power (HR 61)",
+      "5": "Inductive reactive power (HR 61)",
+      "6": "Volt-var curve"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 60,
+     "words": 1,
+     "field": "ActivePowerPercentCMD",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "unused",
+     "range": {
+      "write": "0-100"
+     },
+     "default": 100,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 61,
+     "words": 1,
+     "field": "ReactivePowerPercentCMD",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "unused",
+     "range": {
+      "write": "0-60"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      60
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 62,
+     "words": 1,
+     "field": "PFCMD",
+     "scale": 0.001,
+     "decimals": 3,
+     "rating": "unused",
+     "range": {
+      "write": "750-1000, 1750-2000"
+     },
+     "default": 1000,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      750,
+      1000
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 63,
+     "words": 1,
+     "field": "PowerSoftStartSlope",
+     "unit": "‰/min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "unused",
+     "range": {
+      "write": "0-1000"
+     },
+     "default": 100,
+     "note": "Kept in steps of 10.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1000
+     ]
+    },
+    {
+     "space": "HR",
      "register": 103,
      "words": 1,
      "field": "MaxBackFlow",
@@ -10053,6 +10940,829 @@
      "offer": [
       1,
       600
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 25,
+     "words": 1,
+     "field": "GridVoltConnLow",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "range": {
+      "write": "0-2299"
+     },
+     "default": 1920,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      2299
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 26,
+     "words": 1,
+     "field": "GridVoltConnHigh",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "range": {
+      "write": "2301-3200"
+     },
+     "default": 2600,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      2301,
+      3200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 27,
+     "words": 1,
+     "field": "GridFreqConnLow",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "high",
+     "range": {
+      "write": "4500-5999"
+     },
+     "default": 4750,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      4500,
+      5999
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 28,
+     "words": 1,
+     "field": "GridFreqConnHigh",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "high",
+     "range": {
+      "write": "5001-6700"
+     },
+     "default": 5150,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      5001,
+      6700
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 29,
+     "words": 1,
+     "field": "GridVoltLimit1Low",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-2299"
+     },
+     "default": 1840,
+     "high": true,
+     "tranche": "4 grid-uv",
+     "offer": [
+      0,
+      2299
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 30,
+     "words": 1,
+     "field": "GridVoltLimit1High",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "2301-3200"
+     },
+     "default": 2645,
+     "high": true,
+     "tranche": "4 grid-ov",
+     "offer": [
+      2301,
+      3200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 31,
+     "words": 1,
+     "field": "GridVoltLimit1LowTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 6,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 32,
+     "words": 1,
+     "field": "GridVoltLimit1HighTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 6,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 33,
+     "words": 1,
+     "field": "GridVoltLimit2Low",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-2299"
+     },
+     "default": 1840,
+     "high": true,
+     "tranche": "4 grid-uv",
+     "offer": [
+      0,
+      2299
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 34,
+     "words": 1,
+     "field": "GridVoltLimit2High",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "2301-3200"
+     },
+     "default": 2645,
+     "high": true,
+     "tranche": "4 grid-ov",
+     "offer": [
+      2301,
+      3200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 35,
+     "words": 1,
+     "field": "GridVoltLimit2LowTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 6,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 36,
+     "words": 1,
+     "field": "GridVoltLimit2HighTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 6,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 37,
+     "words": 1,
+     "field": "GridVoltLimit3Low",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-2299"
+     },
+     "default": 1840,
+     "high": true,
+     "tranche": "4 grid-uv",
+     "offer": [
+      0,
+      2299
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 38,
+     "words": 1,
+     "field": "GridVoltLimit3High",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "2301-3200"
+     },
+     "default": 2645,
+     "high": true,
+     "tranche": "4 grid-ov",
+     "offer": [
+      2301,
+      3200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 39,
+     "words": 1,
+     "field": "GridVoltLimit3LowTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 6,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 40,
+     "words": 1,
+     "field": "GridVoltLimit3HighTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 6,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 41,
+     "words": 1,
+     "field": "GridVoltMovAvgHigh",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "range": {
+      "write": "2301-3200"
+     },
+     "default": 2600,
+     "note": "The averaging isn't traced.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      2301,
+      3200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 42,
+     "words": 1,
+     "field": "GridFreqLimit1Low",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "4500-5999"
+     },
+     "default": 4750,
+     "high": true,
+     "tranche": "4 grid-uf",
+     "offer": [
+      4500,
+      5999
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 43,
+     "words": 1,
+     "field": "GridFreqLimit1High",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "5001-6700"
+     },
+     "default": 5150,
+     "high": true,
+     "tranche": "4 grid-of",
+     "offer": [
+      5001,
+      6700
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 44,
+     "words": 1,
+     "field": "GridFreqLimit1LowTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 6,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 45,
+     "words": 1,
+     "field": "GridFreqLimit1HighTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 6,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 46,
+     "words": 1,
+     "field": "GridFreqLimit2Low",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "4500-5999"
+     },
+     "default": 4750,
+     "high": true,
+     "tranche": "4 grid-uf",
+     "offer": [
+      4500,
+      5999
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 47,
+     "words": 1,
+     "field": "GridFreqLimit2High",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "5001-6700"
+     },
+     "default": 5150,
+     "high": true,
+     "tranche": "4 grid-of",
+     "offer": [
+      5001,
+      6700
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 48,
+     "words": 1,
+     "field": "GridFreqLimit2LowTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 6,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 49,
+     "words": 1,
+     "field": "GridFreqLimit2HighTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 6,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 50,
+     "words": 1,
+     "field": "GridFreqLimit3Low",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "4500-5999"
+     },
+     "default": 4750,
+     "high": true,
+     "tranche": "4 grid-uf",
+     "offer": [
+      4500,
+      5999
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 51,
+     "words": 1,
+     "field": "GridFreqLimit3High",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "5001-6700"
+     },
+     "default": 5150,
+     "high": true,
+     "tranche": "4 grid-of",
+     "offer": [
+      5001,
+      6700
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 52,
+     "words": 1,
+     "field": "GridFreqLimit3LowTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 6,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 53,
+     "words": 1,
+     "field": "GridFreqLimit3HighTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 6,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 54,
+     "words": 1,
+     "field": "MaxQPercentForQV",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-80"
+     },
+     "default": 30,
+     "note": "How it is used isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      80
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 55,
+     "words": 1,
+     "field": "V1L",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "0-65535"
+     },
+     "note": "How it is used isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 56,
+     "words": 1,
+     "field": "V2L",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "0-2299"
+     },
+     "default": 1920,
+     "note": "How it is used isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      2299
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 57,
+     "words": 1,
+     "field": "V1H",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "0-3200"
+     },
+     "default": 2520,
+     "note": "How it is used isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      3200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 58,
+     "words": 1,
+     "field": "V2H",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "2301-3200"
+     },
+     "default": 2600,
+     "note": "How it is used isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      2301,
+      3200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 59,
+     "words": 1,
+     "field": "ReactivePowerCMDType",
+     "unit": "enum",
+     "rating": "high",
+     "range": {
+      "write": "0-7"
+     },
+     "default": 0,
+     "note": "A write of 3 is accepted, but the DSP ignores it.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      7
+     ],
+     "options": {
+      "0": "Unity power factor",
+      "1": "Fixed power factor (HR 62)",
+      "2": "Watt-var curve",
+      "4": "Capacitive reactive power (HR 61)",
+      "5": "Inductive reactive power (HR 61)",
+      "6": "Volt-var curve",
+      "7": "Dynamic volt-var curve"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 60,
+     "words": 1,
+     "field": "ActivePowerPercentCMD",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "write": "0-100"
+     },
+     "default": 100,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 61,
+     "words": 1,
+     "field": "ReactivePowerPercentCMD",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "write": "0-80",
+      "pdf": "0-60"
+     },
+     "default": 100,
+     "note": "The default is outside the range that a write accepts.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      60
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 62,
+     "words": 1,
+     "field": "PFCMD",
+     "scale": 0.001,
+     "decimals": 3,
+     "rating": "high",
+     "range": {
+      "write": "750-1000"
+     },
+     "default": 1000,
+     "note": "The other direction was refused with the defaults loaded.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      750,
+      1000
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 63,
+     "words": 1,
+     "field": "PowerSoftStartSlope",
+     "unit": "‰/min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": {
+      "name": "high",
+      "unit": "medium"
+     },
+     "range": {
+      "write": "0-60000"
+     },
+     "default": 0,
+     "note": "The unit isn't traced. The Modbus PDF's 1-4000 doesn't hold.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      60000
      ]
     },
     {
@@ -14386,6 +16096,649 @@
     },
     {
      "space": "HR",
+     "register": 25,
+     "words": 1,
+     "field": "GridVoltConnLow",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "unused",
+     "range": {
+      "write": "0-2299"
+     },
+     "default": 1955,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      2299
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 26,
+     "words": 1,
+     "field": "GridVoltConnHigh",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "unused",
+     "range": {
+      "write": "2301-2999"
+     },
+     "default": 2530,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      2301,
+      2999
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 27,
+     "words": 1,
+     "field": "GridFreqConnLow",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "unused",
+     "range": {
+      "write": "4501-5999"
+     },
+     "default": 4700,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      4501,
+      5999
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 28,
+     "words": 1,
+     "field": "GridFreqConnHigh",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "unused",
+     "range": {
+      "write": "5001-6499"
+     },
+     "default": 5050,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      5001,
+      6499
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 29,
+     "words": 1,
+     "field": "GridVoltLimit1Low",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "unused",
+     "range": {
+      "write": "0-2299"
+     },
+     "default": 1955,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      2299
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 30,
+     "words": 1,
+     "field": "GridVoltLimit1High",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "unused",
+     "range": {
+      "write": "2301-2999"
+     },
+     "default": 2530,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      2301,
+      2999
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 31,
+     "words": 1,
+     "field": "GridVoltLimit1LowTime",
+     "rating": "unused",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 500,
+     "note": "Its unit isn't known.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 32,
+     "words": 1,
+     "field": "GridVoltLimit1HighTime",
+     "rating": "unused",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 2000,
+     "note": "Its unit isn't known.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 33,
+     "words": 1,
+     "field": "GridVoltLimit2Low",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "unused",
+     "range": {
+      "write": "0-2299"
+     },
+     "default": 1150,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      2299
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 34,
+     "words": 1,
+     "field": "GridVoltLimit2High",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "unused",
+     "range": {
+      "write": "2301-2999"
+     },
+     "default": 2645,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      2301,
+      2999
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 35,
+     "words": 1,
+     "field": "GridVoltLimit2LowTime",
+     "rating": "unused",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 10,
+     "note": "Its unit isn't known.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 36,
+     "words": 1,
+     "field": "GridVoltLimit2HighTime",
+     "rating": "unused",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 100,
+     "note": "Its unit isn't known.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 37,
+     "words": 1,
+     "field": "GridVoltLimit3Low",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "unused",
+     "range": {
+      "write": "0-2299"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      2299
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 38,
+     "words": 1,
+     "field": "GridVoltLimit3High",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "unused",
+     "range": {
+      "write": "2301-2999"
+     },
+     "default": 2760,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      2301,
+      2999
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 39,
+     "words": 1,
+     "field": "GridVoltLimit3LowTime",
+     "rating": "unused",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "Its unit isn't known.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 40,
+     "words": 1,
+     "field": "GridVoltLimit3HighTime",
+     "rating": "unused",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 8,
+     "note": "Its unit isn't known.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 42,
+     "words": 1,
+     "field": "GridFreqLimit1Low",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "unused",
+     "range": {
+      "write": "4501-5999"
+     },
+     "default": 4700,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      4501,
+      5999
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 43,
+     "words": 1,
+     "field": "GridFreqLimit1High",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "unused",
+     "range": {
+      "write": "5001-6499"
+     },
+     "default": 5200,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      5001,
+      6499
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 44,
+     "words": 1,
+     "field": "GridFreqLimit1LowTime",
+     "rating": "unused",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 10,
+     "note": "Its unit isn't known.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 45,
+     "words": 1,
+     "field": "GridFreqLimit1HighTime",
+     "rating": "unused",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 215,
+     "note": "Its unit isn't known.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 46,
+     "words": 1,
+     "field": "GridFreqLimit2Low",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "4501-5999"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      4501,
+      5999
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 47,
+     "words": 1,
+     "field": "GridFreqLimit2High",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "5001-6499"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      5001,
+      6499
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 48,
+     "words": 1,
+     "field": "GridFreqLimit2LowTime",
+     "rating": "unused",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "Its unit isn't known.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 49,
+     "words": 1,
+     "field": "GridFreqLimit2HighTime",
+     "rating": "unused",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "Its unit isn't known.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 50,
+     "words": 1,
+     "field": "GridFreqLimit3Low",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "4501-5999"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": "—",
+     "offer": [
+      4501,
+      5999
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 51,
+     "words": 1,
+     "field": "GridFreqLimit3High",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "5001-6499"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": "—",
+     "offer": [
+      5001,
+      6499
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 52,
+     "words": 1,
+     "field": "GridFreqLimit3LowTime",
+     "rating": "unused",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "Its unit isn't known.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 53,
+     "words": 1,
+     "field": "GridFreqLimit3HighTime",
+     "rating": "unused",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "Its unit isn't known.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 59,
+     "words": 1,
+     "field": "ReactivePowerCMDType",
+     "unit": "enum",
+     "rating": "unused",
+     "range": {
+      "write": "0-6"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      6
+     ],
+     "options": {
+      "0": "Unity power factor",
+      "1": "Fixed power factor (HR 62)",
+      "2": "Watt-var curve",
+      "3": "Custom power factor curve",
+      "4": "Capacitive reactive power (HR 61)",
+      "5": "Inductive reactive power (HR 61)",
+      "6": "Volt-var curve"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 60,
+     "words": 1,
+     "field": "ActivePowerPercentCMD",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "unused",
+     "range": {
+      "write": "0-100"
+     },
+     "default": 100,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 61,
+     "words": 1,
+     "field": "ReactivePowerPercentCMD",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "unused",
+     "range": {
+      "write": "0-60"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      60
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 62,
+     "words": 1,
+     "field": "PFCMD",
+     "scale": 0.001,
+     "decimals": 3,
+     "rating": "unused",
+     "range": {
+      "write": "750-1000, 1750-2000"
+     },
+     "default": 1000,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      750,
+      1000
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 63,
+     "words": 1,
+     "field": "PowerSoftStartSlope",
+     "unit": "‰/min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "unused",
+     "range": {
+      "write": "0-1000"
+     },
+     "default": 100,
+     "note": "Kept in steps of 10.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1000
+     ]
+    },
+    {
+     "space": "HR",
      "register": 103,
      "words": 1,
      "field": "MaxBackFlow",
@@ -18027,6 +20380,807 @@
     },
     {
      "space": "HR",
+     "register": 25,
+     "words": 1,
+     "field": "GridVoltConnLow",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "0-2299"
+     },
+     "default": 1920,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      2299
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 26,
+     "words": 1,
+     "field": "GridVoltConnHigh",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "2301-3200"
+     },
+     "default": 2600,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      2301,
+      3200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 27,
+     "words": 1,
+     "field": "GridFreqConnLow",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "4500-4999"
+     },
+     "default": 4750,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      4500,
+      4999
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 28,
+     "words": 1,
+     "field": "GridFreqConnHigh",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "5001-6700"
+     },
+     "default": 5150,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      5001,
+      6700
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 29,
+     "words": 1,
+     "field": "GridVoltLimit1Low",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "0-2299"
+     },
+     "default": 1840,
+     "high": false,
+     "tranche": "4 grid-uv",
+     "offer": [
+      0,
+      2299
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 30,
+     "words": 1,
+     "field": "GridVoltLimit1High",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "2301-3200"
+     },
+     "default": 2645,
+     "high": false,
+     "tranche": "4 grid-ov",
+     "offer": [
+      2301,
+      3200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 31,
+     "words": 1,
+     "field": "GridVoltLimit1LowTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 6,
+     "note": "0.1 s with HR 179 bit 5 set.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 32,
+     "words": 1,
+     "field": "GridVoltLimit1HighTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 6,
+     "note": "0.1 s with HR 179 bit 5 set.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 33,
+     "words": 1,
+     "field": "GridVoltLimit2Low",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "0-2299"
+     },
+     "default": 1840,
+     "high": false,
+     "tranche": "4 grid-uv",
+     "offer": [
+      0,
+      2299
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 34,
+     "words": 1,
+     "field": "GridVoltLimit2High",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "2301-3200"
+     },
+     "default": 2645,
+     "high": false,
+     "tranche": "4 grid-ov",
+     "offer": [
+      2301,
+      3200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 35,
+     "words": 1,
+     "field": "GridVoltLimit2LowTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 6,
+     "note": "0.1 s with HR 179 bit 5 set.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 36,
+     "words": 1,
+     "field": "GridVoltLimit2HighTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 6,
+     "note": "0.1 s with HR 179 bit 5 set.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 37,
+     "words": 1,
+     "field": "GridVoltLimit3Low",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "0-2299"
+     },
+     "default": 1840,
+     "high": false,
+     "tranche": "4 grid-uv",
+     "offer": [
+      0,
+      2299
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 38,
+     "words": 1,
+     "field": "GridVoltLimit3High",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "2301-3200"
+     },
+     "default": 2645,
+     "high": false,
+     "tranche": "4 grid-ov",
+     "offer": [
+      2301,
+      3200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 39,
+     "words": 1,
+     "field": "GridVoltLimit3LowTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 6,
+     "note": "0.1 s with HR 179 bit 5 set.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 40,
+     "words": 1,
+     "field": "GridVoltLimit3HighTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 6,
+     "note": "0.1 s with HR 179 bit 5 set.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 41,
+     "words": 1,
+     "field": "GridVoltMovAvgHigh",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "2301-3200"
+     },
+     "default": 2600,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      2301,
+      3200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 42,
+     "words": 1,
+     "field": "GridFreqLimit1Low",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "4500-5999"
+     },
+     "default": 4750,
+     "high": false,
+     "tranche": "4 grid-uf",
+     "offer": [
+      4500,
+      5999
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 43,
+     "words": 1,
+     "field": "GridFreqLimit1High",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "5001-6700"
+     },
+     "default": 5150,
+     "high": false,
+     "tranche": "4 grid-of",
+     "offer": [
+      5001,
+      6700
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 44,
+     "words": 1,
+     "field": "GridFreqLimit1LowTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 6,
+     "note": "0.1 s with HR 179 bit 5 set.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 45,
+     "words": 1,
+     "field": "GridFreqLimit1HighTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 6,
+     "note": "0.1 s with HR 179 bit 5 set.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 46,
+     "words": 1,
+     "field": "GridFreqLimit2Low",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "4500-5999"
+     },
+     "default": 4750,
+     "high": false,
+     "tranche": "4 grid-uf",
+     "offer": [
+      4500,
+      5999
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 47,
+     "words": 1,
+     "field": "GridFreqLimit2High",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "5001-6700"
+     },
+     "default": 5150,
+     "high": false,
+     "tranche": "4 grid-of",
+     "offer": [
+      5001,
+      6700
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 48,
+     "words": 1,
+     "field": "GridFreqLimit2LowTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 6,
+     "note": "0.1 s with HR 179 bit 5 set.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 49,
+     "words": 1,
+     "field": "GridFreqLimit2HighTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 6,
+     "note": "0.1 s with HR 179 bit 5 set.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 50,
+     "words": 1,
+     "field": "GridFreqLimit3Low",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "4500-5999"
+     },
+     "default": 4750,
+     "high": false,
+     "tranche": "4 grid-uf",
+     "offer": [
+      4500,
+      5999
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 51,
+     "words": 1,
+     "field": "GridFreqLimit3High",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "5001-6700"
+     },
+     "default": 5150,
+     "high": false,
+     "tranche": "4 grid-of",
+     "offer": [
+      5001,
+      6700
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 52,
+     "words": 1,
+     "field": "GridFreqLimit3LowTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 6,
+     "note": "0.1 s with HR 179 bit 5 set.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 53,
+     "words": 1,
+     "field": "GridFreqLimit3HighTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 6,
+     "note": "0.1 s with HR 179 bit 5 set.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 54,
+     "words": 1,
+     "field": "MaxQPercentForQV",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-80, 100-180"
+     },
+     "default": 30,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      80
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 55,
+     "words": 1,
+     "field": "V1L",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 2070,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 56,
+     "words": 1,
+     "field": "V2L",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "0-2299"
+     },
+     "default": 1920,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      2299
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 57,
+     "words": 1,
+     "field": "V1H",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "0-3200"
+     },
+     "default": 2520,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      3200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 58,
+     "words": 1,
+     "field": "V2H",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "2301-3200"
+     },
+     "default": 2600,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      2301,
+      3200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 59,
+     "words": 1,
+     "field": "ReactivePowerCMDType",
+     "unit": "enum",
+     "rating": "medium",
+     "range": {
+      "write": "0-7"
+     },
+     "default": 0,
+     "note": "3 did nothing in the test. 2 also depends on the grid type.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      7
+     ],
+     "options": {
+      "0": "Unity power factor",
+      "1": "Fixed power factor (HR 62)",
+      "2": "Watt-var curve",
+      "3": "Custom power factor curve",
+      "4": "Capacitive reactive power (HR 61)",
+      "5": "Inductive reactive power (HR 61)",
+      "6": "Volt-var curve",
+      "7": "Dynamic volt-var curve"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 60,
+     "words": 1,
+     "field": "ActivePowerPercentCMD",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-100"
+     },
+     "default": 100,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 61,
+     "words": 1,
+     "field": "ReactivePowerPercentCMD",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-80"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      80
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 62,
+     "words": 1,
+     "field": "PFCMD",
+     "scale": 0.001,
+     "decimals": 3,
+     "rating": "medium",
+     "range": {
+      "write": "750-1000, 1750-2000"
+     },
+     "default": 1000,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      750,
+      1000
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 63,
+     "words": 1,
+     "field": "PowerSoftStartSlope",
+     "unit": "‰/min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-60000"
+     },
+     "default": 1000,
+     "note": "Used only with HR 21 bit 6 set.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      60000
+     ]
+    },
+    {
+     "space": "HR",
      "register": 103,
      "words": 1,
      "field": "MaxBackFlow",
@@ -19392,6 +22546,739 @@
      "offer": [
       0,
       3600
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 25,
+     "words": 1,
+     "field": "GridVoltConnLow",
+     "rating": "inherited",
+     "range": {
+      "write": "0-2399"
+     },
+     "default": 2200,
+     "high": false,
+     "offer": [
+      0,
+      2399
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 26,
+     "words": 1,
+     "field": "GridVoltConnHigh",
+     "rating": "inherited",
+     "range": {
+      "write": "2401-3200"
+     },
+     "default": 2520,
+     "high": false,
+     "offer": [
+      2401,
+      3200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 27,
+     "words": 1,
+     "field": "GridFreqConnLow",
+     "rating": "inherited",
+     "range": {
+      "write": "4500-5999"
+     },
+     "default": 5950,
+     "high": false,
+     "offer": [
+      4500,
+      5999
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 28,
+     "words": 1,
+     "field": "GridFreqConnHigh",
+     "rating": "inherited",
+     "range": {
+      "write": "5001-6700"
+     },
+     "default": 6010,
+     "high": false,
+     "offer": [
+      5001,
+      6700
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 29,
+     "words": 1,
+     "field": "GridVoltLimit1Low",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "1200-2399"
+     },
+     "default": 2112,
+     "note": "The range is with the defaults loaded.",
+     "high": false,
+     "offer": [
+      1200,
+      2399
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 30,
+     "words": 1,
+     "field": "GridVoltLimit1High",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "2401-2880"
+     },
+     "default": 2640,
+     "note": "The range is with the defaults loaded.",
+     "high": false,
+     "offer": [
+      2401,
+      2880
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 31,
+     "words": 1,
+     "field": "GridVoltLimit1LowTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 2100,
+     "note": "0.1 s with HR 179 bit 5 set.",
+     "high": false,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 32,
+     "words": 1,
+     "field": "GridVoltLimit1HighTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 1300,
+     "note": "0.1 s with HR 179 bit 5 set.",
+     "high": false,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 33,
+     "words": 1,
+     "field": "GridVoltLimit2Low",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "1200-2112"
+     },
+     "default": 1200,
+     "note": "The range is with the defaults loaded.",
+     "high": false,
+     "offer": [
+      1200,
+      2112
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 34,
+     "words": 1,
+     "field": "GridVoltLimit2High",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "2640-2880"
+     },
+     "default": 2880,
+     "note": "The range is with the defaults loaded.",
+     "high": false,
+     "offer": [
+      2640,
+      2880
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 35,
+     "words": 1,
+     "field": "GridVoltLimit2LowTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 200,
+     "note": "0.1 s with HR 179 bit 5 set.",
+     "high": false,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 36,
+     "words": 1,
+     "field": "GridVoltLimit2HighTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 16,
+     "note": "0.1 s with HR 179 bit 5 set.",
+     "high": false,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 37,
+     "words": 1,
+     "field": "GridVoltLimit3Low",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "0-1200"
+     },
+     "default": 1200,
+     "note": "Also the lowest generator voltage that is accepted. The range is with the defaults loaded.",
+     "high": false,
+     "offer": [
+      0,
+      1200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 38,
+     "words": 1,
+     "field": "GridVoltLimit3High",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "2880-3200"
+     },
+     "default": 2880,
+     "note": "Also the highest generator voltage that is accepted. The range is with the defaults loaded.",
+     "high": false,
+     "offer": [
+      2880,
+      3200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 39,
+     "words": 1,
+     "field": "GridVoltLimit3LowTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 200,
+     "note": "0.1 s with HR 179 bit 5 set.",
+     "high": false,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 40,
+     "words": 1,
+     "field": "GridVoltLimit3HighTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 16,
+     "note": "0.1 s with HR 179 bit 5 set.",
+     "high": false,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 41,
+     "words": 1,
+     "field": "GridVoltMovAvgHigh",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "2401-3200"
+     },
+     "default": 2640,
+     "high": false,
+     "offer": [
+      2401,
+      3200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 42,
+     "words": 1,
+     "field": "GridFreqLimit1Low",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "5650-5999"
+     },
+     "default": 5850,
+     "note": "The range is with the defaults loaded.",
+     "high": false,
+     "offer": [
+      5650,
+      5999
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 43,
+     "words": 1,
+     "field": "GridFreqLimit1High",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "5001-6200"
+     },
+     "default": 6120,
+     "note": "The range is with the defaults loaded.",
+     "high": false,
+     "offer": [
+      5001,
+      6200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 44,
+     "words": 1,
+     "field": "GridFreqLimit1LowTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 30000,
+     "note": "0.1 s with HR 179 bit 5 set.",
+     "high": false,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 45,
+     "words": 1,
+     "field": "GridFreqLimit1HighTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 30000,
+     "note": "0.1 s with HR 179 bit 5 set.",
+     "high": false,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 46,
+     "words": 1,
+     "field": "GridFreqLimit2Low",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "5650-5850"
+     },
+     "default": 5650,
+     "note": "The range is with the defaults loaded.",
+     "high": false,
+     "offer": [
+      5650,
+      5850
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 47,
+     "words": 1,
+     "field": "GridFreqLimit2High",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "6120-6200"
+     },
+     "default": 6200,
+     "note": "The range is with the defaults loaded.",
+     "high": false,
+     "offer": [
+      6120,
+      6200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 48,
+     "words": 1,
+     "field": "GridFreqLimit2LowTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 16,
+     "note": "0.1 s with HR 179 bit 5 set.",
+     "high": false,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 49,
+     "words": 1,
+     "field": "GridFreqLimit2HighTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 16,
+     "note": "0.1 s with HR 179 bit 5 set.",
+     "high": false,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 50,
+     "words": 1,
+     "field": "GridFreqLimit3Low",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "4500-5650"
+     },
+     "default": 5650,
+     "note": "The range is with the defaults loaded.",
+     "high": false,
+     "offer": [
+      4500,
+      5650
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 51,
+     "words": 1,
+     "field": "GridFreqLimit3High",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "6200-6700"
+     },
+     "default": 6200,
+     "note": "The range is with the defaults loaded.",
+     "high": false,
+     "offer": [
+      6200,
+      6700
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 52,
+     "words": 1,
+     "field": "GridFreqLimit3LowTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 16,
+     "note": "0.1 s with HR 179 bit 5 set.",
+     "high": false,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 53,
+     "words": 1,
+     "field": "GridFreqLimit3HighTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 16,
+     "note": "0.1 s with HR 179 bit 5 set.",
+     "high": false,
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 54,
+     "words": 1,
+     "field": "MaxQPercentForQV",
+     "rating": "inherited",
+     "range": {
+      "write": "0-80"
+     },
+     "default": 44,
+     "high": false,
+     "offer": [
+      0,
+      80
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 55,
+     "words": 1,
+     "field": "V1L",
+     "rating": "inherited",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 2352,
+     "high": false,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 56,
+     "words": 1,
+     "field": "V2L",
+     "rating": "inherited",
+     "range": {
+      "write": "0-2399"
+     },
+     "default": 2208,
+     "high": false,
+     "offer": [
+      0,
+      2399
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 57,
+     "words": 1,
+     "field": "V1H",
+     "rating": "inherited",
+     "range": {
+      "write": "0-3200"
+     },
+     "default": 2448,
+     "high": false,
+     "offer": [
+      0,
+      3200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 58,
+     "words": 1,
+     "field": "V2H",
+     "rating": "inherited",
+     "range": {
+      "write": "2401-3200"
+     },
+     "default": 2592,
+     "high": false,
+     "offer": [
+      2401,
+      3200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 59,
+     "words": 1,
+     "field": "ReactivePowerCMDType",
+     "rating": "inherited",
+     "range": {
+      "write": "0-7"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      7
+     ],
+     "options": {
+      "0": "Unity power factor",
+      "1": "Fixed power factor (HR 62)",
+      "2": "Watt-var curve",
+      "3": "Custom power factor curve",
+      "4": "Capacitive reactive power (HR 61)",
+      "5": "Inductive reactive power (HR 61)",
+      "6": "Volt-var curve",
+      "7": "Dynamic volt-var curve"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 60,
+     "words": 1,
+     "field": "ActivePowerPercentCMD",
+     "rating": "inherited",
+     "range": {
+      "write": "0-100"
+     },
+     "default": 100,
+     "high": false,
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 61,
+     "words": 1,
+     "field": "ReactivePowerPercentCMD",
+     "rating": "inherited",
+     "range": {
+      "write": "0-80, 100"
+     },
+     "default": 100,
+     "high": false,
+     "offer": [
+      0,
+      80
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 62,
+     "words": 1,
+     "field": "PFCMD",
+     "rating": "inherited",
+     "range": {
+      "write": "750-1000, 1750-2000"
+     },
+     "default": 1000,
+     "high": false,
+     "offer": [
+      750,
+      1000
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 63,
+     "words": 1,
+     "field": "PowerSoftStartSlope",
+     "rating": "inherited",
+     "range": {
+      "write": "0-60000"
+     },
+     "default": 1000,
+     "high": false,
+     "offer": [
+      0,
+      60000
      ]
     },
     {

@@ -1623,6 +1623,213 @@ ReconnectTime:
   topic: grid-protection
   source: HMI trace
 
+# --- settings: grid protection and power commands (HR 25-63)
+GridVoltConnLow:
+  name: Grid connect voltage, low
+  description: The grid voltage must be above this for the unit to connect.
+  topic: grid-protection
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+GridVoltConnHigh:
+  name: Grid connect voltage, high
+  description: The grid voltage must be below this for the unit to connect.
+  topic: grid-protection
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+GridFreqConnLow:
+  name: Grid connect frequency, low
+  description: The grid frequency must be above this for the unit to connect.
+  topic: grid-protection
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+GridFreqConnHigh:
+  name: Grid connect frequency, high
+  description: The grid frequency must be below this for the unit to connect.
+  topic: grid-protection
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+GridVoltLimit1Low:
+  name: Grid under-voltage trip point, level 1
+  description: The unit trips when the voltage stays below this for the level 1 trip time (HR 31).
+  topic: grid-protection
+  source: HMI trace
+GridVoltLimit1High:
+  name: Grid over-voltage trip point, level 1
+  description: The unit trips when the voltage stays above this for the level 1 trip time (HR 32).
+  topic: grid-protection
+  source: HMI trace
+GridVoltLimit1LowTime:
+  name: Grid under-voltage trip time, level 1
+  description: How long the voltage must stay past the level 1 trip point (HR 29) before the unit trips.
+  topic: grid-protection
+  source: HMI trace
+GridVoltLimit1HighTime:
+  name: Grid over-voltage trip time, level 1
+  description: How long the voltage must stay past the level 1 trip point (HR 30) before the unit trips.
+  topic: grid-protection
+  source: HMI trace
+GridVoltLimit2Low:
+  name: Grid under-voltage trip point, level 2
+  description: The unit trips when the voltage stays below this for the level 2 trip time (HR 35).
+  topic: grid-protection
+  source: HMI trace
+GridVoltLimit2High:
+  name: Grid over-voltage trip point, level 2
+  description: The unit trips when the voltage stays above this for the level 2 trip time (HR 36).
+  topic: grid-protection
+  source: HMI trace
+GridVoltLimit2LowTime:
+  name: Grid under-voltage trip time, level 2
+  description: How long the voltage must stay past the level 2 trip point (HR 33) before the unit trips.
+  topic: grid-protection
+  source: HMI trace
+GridVoltLimit2HighTime:
+  name: Grid over-voltage trip time, level 2
+  description: How long the voltage must stay past the level 2 trip point (HR 34) before the unit trips.
+  topic: grid-protection
+  source: HMI trace
+GridVoltLimit3Low:
+  name: Grid under-voltage trip point, level 3
+  description: The unit trips when the voltage stays below this for the level 3 trip time (HR 39).
+  topic: grid-protection
+  source: HMI trace
+GridVoltLimit3High:
+  name: Grid over-voltage trip point, level 3
+  description: The unit trips when the voltage stays above this for the level 3 trip time (HR 40).
+  topic: grid-protection
+  source: HMI trace
+GridVoltLimit3LowTime:
+  name: Grid under-voltage trip time, level 3
+  description: How long the voltage must stay past the level 3 trip point (HR 37) before the unit trips.
+  topic: grid-protection
+  source: HMI trace
+GridVoltLimit3HighTime:
+  name: Grid over-voltage trip time, level 3
+  description: How long the voltage must stay past the level 3 trip point (HR 38) before the unit trips.
+  topic: grid-protection
+  source: HMI trace
+GridVoltMovAvgHigh:
+  name: Grid over-voltage, moving average
+  description: Over-voltage trip point for a moving average of the grid voltage.
+  topic: grid-protection
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+GridFreqLimit1Low:
+  name: Grid under-frequency trip point, level 1
+  description: The unit trips when the frequency stays below this for the level 1 trip time (HR 44).
+  topic: grid-protection
+  source: HMI trace
+GridFreqLimit1High:
+  name: Grid over-frequency trip point, level 1
+  description: The unit trips when the frequency stays above this for the level 1 trip time (HR 45).
+  topic: grid-protection
+  source: HMI trace
+GridFreqLimit1LowTime:
+  name: Grid under-frequency trip time, level 1
+  description: How long the frequency must stay past the level 1 trip point (HR 42) before the unit trips.
+  topic: grid-protection
+  source: HMI trace
+GridFreqLimit1HighTime:
+  name: Grid over-frequency trip time, level 1
+  description: How long the frequency must stay past the level 1 trip point (HR 43) before the unit trips.
+  topic: grid-protection
+  source: HMI trace
+GridFreqLimit2Low:
+  name: Grid under-frequency trip point, level 2
+  description: The unit trips when the frequency stays below this for the level 2 trip time (HR 48).
+  topic: grid-protection
+  source: HMI trace
+GridFreqLimit2High:
+  name: Grid over-frequency trip point, level 2
+  description: The unit trips when the frequency stays above this for the level 2 trip time (HR 49).
+  topic: grid-protection
+  source: HMI trace
+GridFreqLimit2LowTime:
+  name: Grid under-frequency trip time, level 2
+  description: How long the frequency must stay past the level 2 trip point (HR 46) before the unit trips.
+  topic: grid-protection
+  source: HMI trace
+GridFreqLimit2HighTime:
+  name: Grid over-frequency trip time, level 2
+  description: How long the frequency must stay past the level 2 trip point (HR 47) before the unit trips.
+  topic: grid-protection
+  source: HMI trace
+GridFreqLimit3Low:
+  name: Grid under-frequency trip point, level 3
+  description: The unit trips when the frequency stays below this for the level 3 trip time (HR 52).
+  topic: grid-protection
+  source: HMI trace
+GridFreqLimit3High:
+  name: Grid over-frequency trip point, level 3
+  description: The unit trips when the frequency stays above this for the level 3 trip time (HR 53).
+  topic: grid-protection
+  source: HMI trace
+GridFreqLimit3LowTime:
+  name: Grid under-frequency trip time, level 3
+  description: How long the frequency must stay past the level 3 trip point (HR 50) before the unit trips.
+  topic: grid-protection
+  source: HMI trace
+GridFreqLimit3HighTime:
+  name: Grid over-frequency trip time, level 3
+  description: How long the frequency must stay past the level 3 trip point (HR 51) before the unit trips.
+  topic: grid-protection
+  source: HMI trace
+MaxQPercentForQV:
+  name: Q(V) curve, most reactive power
+  description: The largest reactive power of the Q(V) curve, in % of rated power.
+  topic: reactive-power
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+V1L:
+  name: Q(V) curve, low voltage 1
+  description: The first under-voltage point of the Q(V) curve.
+  topic: reactive-power
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+V2L:
+  name: Q(V) curve, low voltage 2
+  description: The second under-voltage point of the Q(V) curve.
+  topic: reactive-power
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+V1H:
+  name: Q(V) curve, high voltage 1
+  description: The first over-voltage point of the Q(V) curve.
+  topic: reactive-power
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+V2H:
+  name: Q(V) curve, high voltage 2
+  description: The second over-voltage point of the Q(V) curve.
+  topic: reactive-power
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+ReactivePowerCMDType:
+  name: Reactive power mode
+  description: How the unit chooses its reactive power.
+  values:
+    0: Unity power factor
+    1: Fixed power factor (HR 62)
+    2: Watt-var curve
+    3: Custom power factor curve
+    4: Capacitive reactive power (HR 61)
+    5: Inductive reactive power (HR 61)
+    6: Volt-var curve
+    7: Dynamic volt-var curve
+  topic: reactive-power
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+ActivePowerPercentCMD:
+  name: Active power limit
+  description: The most active power the unit puts out, in % of rated power.
+  topic: grid
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+ReactivePowerPercentCMD:
+  name: Reactive power setpoint
+  description: The reactive power for modes 4 and 5 of HR 59, in % of rated power.
+  topic: reactive-power
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+PFCMD:
+  name: Power factor setpoint
+  description: The power factor for mode 1 of HR 59. 750-1000 is one direction and 1750-2000 the other, where 1000 and 2000
+    are a power factor of 1.
+  topic: reactive-power
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+PowerSoftStartSlope:
+  name: Power soft-start rate
+  description: How fast the output power rises after the unit connects.
+  topic: grid
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+
 # --- settings
 MaxBackFlow:
   name: Export (feed-in) power limit

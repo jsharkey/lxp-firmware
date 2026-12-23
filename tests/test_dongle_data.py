@@ -68,6 +68,17 @@ def test_ranges():
     assert d.offer({"range": {"unknown": "0-9"}}) is None  # never offer a range nobody can attribute
     text = d.range_cell("12000XP", {**e, "default": 20})
     assert d.parse_range(text) == {"screen": (0, 100), "manual": (0, 90), "write": (5, 255), "default": 20}, text
+    gap = {"range": {"write": "750-1000, 1750-2000"}}
+    assert d.offer(gap) == (750, 1000)
+    assert d.same_range(d.parse_range("750-1000, 1750-2000"), d.range_facts(gap))
+    assert not d.same_range(d.parse_range("750-1000, 1750-2000"), d.range_facts({"range": {"write": "750-2000"}}))
+
+
+def test_linked_ends():
+    _, models, _ = d.load()
+    assert d.outer(models["18kPV"]["limits"], 33) == (0, 2299)
+    assert d.outer(models["18kPV"]["limits"], 47) == (5001, 6700)
+    assert d.follows(models["18kPV"], 33) == [29, 37]
 
 
 if __name__ == "__main__":
