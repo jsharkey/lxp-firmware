@@ -923,7 +923,11 @@ def check_number(item, e, value, subs):
     if "decimals" in e and value(item["step"]) != round(10 ** -e["decimals"], 6):
         out.append(f"step {value(item['step'])}, the data has {e['decimals']} decimals")
     want = [round(v * scale, 6) for v in offer(e) or ()]
-    if want and [value(item["min_value"]), value(item["max_value"])] != want:
+    got = [value(item["min_value"]), value(item["max_value"])]
+    # where the write takes more, what EG4's site and app both offer for the model will do too
+    limits = e.get("range", {})
+    eg4 = [round(v * scale, 6) for v in span(limits["site"])] if "site" in limits and limits["site"] == limits.get("app") else None
+    if want and got != want and not (got == eg4 and want[0] <= got[0] and got[1] <= want[1]):
         out.append(f"range {value(item['min_value'])}-{value(item['max_value'])}, the data says {want[0]}-{want[1]}")
     return out
 
