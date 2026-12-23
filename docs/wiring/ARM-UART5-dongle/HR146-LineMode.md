@@ -4,9 +4,10 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 146 | LineMode | AC input range (line mode) | AC input voltage window / line mode: 0 = APL (wide, 90-280 V), 1 = UPS (narrow, 170-280 V, faster transfer). 12000XP and 6000XP store one bit, so only 0-1 are writable (the Modbus PDF's 2 = GEN can't be stored); default APL. The 18kPV doesn't serve it (reads 0). The 20/10 ms transfer times are the Modbus PDF's, not traced. | HMI trace |
+| HR 146 | LineMode | AC input range | The AC input voltages that the inverter accepts: wide (90-280 V) for appliances, or narrow (170-280 V) with a faster transfer. 0 = APL (wide); 1 = UPS (narrow). **18kPV/XR 60:** Not served. | HMI trace |
 
 ## Behavior
 
@@ -24,9 +25,10 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 146 | LineMode | — (enum) | 1 | 0 | yes | very high | 0-1 (0) |
+| HR 146 | LineMode | enum | 1 | 0 | yes | very high | HMI 0-1; Modbus 0-1 (0) |
 
 - **Served from:** bit 5 of the packed config byte `0x2000c86d`, shared with HR 90 (bits 0-2) and HR 91 (bit 3).
 - **Shown as:** `AC Input Range:`, Settings › Application p1/4 row 3, `APL` or `UPS` (both rendered). There is no GEN option.
@@ -48,6 +50,7 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 146 147 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 146 | LineMode | — | — | — | no | n/a (not served) | — |
@@ -68,9 +71,10 @@
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 146 | LineMode | — (enum) | 1 | 0 | yes | very high | 0-1 (0) |
+| HR 146 | LineMode | enum | 1 | 0 | yes | very high | LCD 0-1; Modbus 0-1 (0) |
 
 - **Served from:** byte `0x200063bd` (probe `0x1234` → `0x0001`).
 - **Shown as:** setting 13 `AC In`: with the register's bit 0 clear the LCD shows `APL`, set it shows `UPS` (`tools/seg6k.py`).
@@ -86,6 +90,7 @@
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 146 | LineMode | — | — | — | no | n/a (not served) | — |

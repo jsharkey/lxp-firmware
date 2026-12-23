@@ -4,14 +4,16 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 105 | EOD | On-grid end-of-discharge SOC | On-grid end-of-discharge SOC, whole %: while the grid is present the battery stops discharging at this SOC. The floor is the off-grid cut-off HR 125 (at least 10 %); the top is 100 % on the 12000XP and 6000XP firmware and 90 % on the 18kPV (the Modbus PDF and 6000XP manual say 90). Defaults: 15 % (12000XP, 6000XP), 10 % (18kPV). Only the SOC form is this register; the voltage form is HR 169, and which is used follows Discharge Control (HR 120 bits 4-5). The 6000XP manual's 10 % resume hysteresis is not traced. | HMI trace |
+| HR 105 | EOD | On-grid discharge cut-off SOC | With the grid present, the battery stops discharging at this SOC. The voltage form is HR 169. **12000XP:** HR 120 bits 4-5 choose between this and the voltage. **18kPV:** HR 179 bit 10 chooses between this and the voltage. **6000XP:** HR 120 bits 4-5 choose between this and the voltage. | HMI trace |
 
 ## Behavior
 
 - **Whole % on every model**, and only the on-grid floor. The off-grid (EPS) floor is HR 125.
-- **The SOC form only.** The voltage form is HR 169. Which one is used follows Discharge Control (HR 120 bits 4-5).
+- **The SOC form only.** The voltage form is HR 169. Which one is used follows Discharge Control: HR 120 bits 4-5, or HR 179 bit 10
+  on the 18kPV.
 - **The write range differs:** up to 100 on the 12000XP and 6000XP, up to 90 on the 18kPV. The Modbus PDF says 10-90.
 - **HR 125 sets the floor.** On the 12000XP and 6000XP a write below the higher of 10 and HR 125 is refused. The order to write
   the two in is in [write-order.md](write-order.md).
@@ -20,9 +22,10 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 105 | EOD | % | 1 | 0 | yes | very high | max(10, HR 125)-100 (15) |
+| HR 105 | EOD | % | 1 | 0 | yes | very high | HMI 10-100; Modbus 10-100; follows HR 125; PDF 10-90 (15) |
 
 - **Served from:** byte `0x2000c8fa` (settings `+0x9e`), raw.
 - **Shown as:** `On Grid EOD SOC :`, Settings › DisCharge p1/3 row 5, `37%`. The row is there only when Discharge Control =
@@ -48,19 +51,20 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 105 106 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 105 | EOD | % | 1 | 0 | yes | very high | 0-90 (10) |
+| HR 105 | EOD | % | 1 | 0 | yes | very high | manual 0-90; Modbus 0-90; follows HR 125 (10) |
 
 - **Served from:** byte `0x20008995`; VP `5132` high byte. That VP's low byte is the off-grid cut-off, HR 125.
 - **Shown as:** `On-grid Cut-off(%)`, u8 3.0, discharge page (p22, p30).
-- **Writes:** 0-90 accepted.
+- **Writes:** from HR 125 up to 90. HR 125 is 0 with the defaults.
 
 ### Why these ratings (18kPV)
 
 | field | basis |
 |---|---|
-| HR 105 | **very high:** LCD `On-grid Cut-off(%)` in whole % + 18kPV manual p.48 + Modbus PDF `EOD`. The manual (Discharge Setting) describes the SOC at which discharge stops while on-grid, and its Discharge-page figure shows the same field. It gives no range, only the advice to use 20 % with EG4 batteries |
+| HR 105 | **very high:** LCD `On-grid Cut-off(%)` in whole % + 18kPV manual p.48 + Modbus PDF `EOD`. The manual (Discharge Setting) describes the SOC at which discharge stops while on-grid, and its Discharge-page figure shows the same field. It gives no range, only the advice to use 20 % with EG4 batteries. The portal figure of v2.4.2 (p.52) gives 0-90 % |
 
 <a id="6000xp-serving-ccaa-xx12xx"></a>
 
@@ -68,9 +72,10 @@
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 105 | EOD | % | 1 | 0 | yes | very high | max(10, HR 125)-100 (15) |
+| HR 105 | EOD | % | 1 | 0 | yes | very high | manual 0-90; Modbus 10-100; follows HR 125 (15) |
 
 - **Served from:** byte `0x2000644a`, raw.
 - **Shown as:** setting 12 `Eod`, in area 3 (battery). Seeding the byte with 1/2/37/86 shows 1/2/37/86 % (`tools/seg6k.py`; areas
@@ -87,9 +92,10 @@
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 105 | EOD | % | 1 | 0 | no | medium | 0-100 (10) |
+| HR 105 | EOD | % | 1 | 0 | no | medium | Modbus 0-100; follows HR 125 (10) |
 
 ### Where each register lives (XR 60)
 
@@ -107,9 +113,10 @@
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 105 | EOD | — | — | — | no | n/a (inherited) | 0-90 (10) |
+| HR 105 | EOD | — | — | — | no | n/a (inherited) | Modbus 0-90 (10) |
 
 - **Left over from the inverters' settings block.** Leave it out of a config.
 

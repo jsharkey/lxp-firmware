@@ -4,19 +4,20 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 110 bit 0 | FunctionEn1.ubPVGridOffEn | PV grid-off (battery-less off-grid) enable | Battery-less off-grid enable: lets the unit supply its output from PV alone with no battery. Served and writable on all three models; cold-boot/factory-restore default is set (enabled). | HMI trace |
-| HR 110 bit 1 | FunctionEn1.ubFastZeroExport | Fast zero-export enable | Fast zero-export enable: tightens export control (18kPV LCD `Zero Export`). On the 18kPV only; the 12000XP and 6000XP store the bit but no screen shows it. The 5 s vs fast adjustment timing is not traced. | HMI trace |
-| HR 110 bit 2 | FunctionEn1.ubMicroGridEn | Micro-grid enable | Micro-grid enable, for a generator wired to the grid terminal. Shown on the 18kPV only; stored on the others. The "charge from it and never export" behaviour is not traced. | HMI trace |
-| HR 110 bit 3 | FunctionEn1.ubBatShared | Battery shared (parallel) enable | Battery-shared enable for a parallel system on one battery bank. On the 12000XP, writing HR 112 = 1 or 3 sets it and HR 112 = 0 clears it, and with HR 112 ≠ 0 it widens the HR 101/102 limits to system totals. The master-broadcast behaviour is not traced. | HMI trace |
-| HR 110 bit 4 | FunctionEn1.ubChgLastEn | Charge-last enable | Charge-last enable: battery charging gets the lowest priority for solar. Shown on the 18kPV only; stored on the others. Priority behaviour not traced. | HMI trace |
-| HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | CT sample ratio (0 = 1/1000, 1 = 1/3000) | Grid CT winding ratio, 2-bit enum: 0 = 1000:1, 1 = 3000:1, 2 = 2000:1 (3 has no option). The 12000XP shows it only while `Grid CT Connection` (HR 226 b2) is on; the 6000XP accepts 0-2. | HMI trace |
-| HR 110 bit 7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | Buzzer enable | Buzzer (alarm) enable, not named by the Modbus PDF. 12000XP and 6000XP show it; the 18kPV stores it only. | HMI trace |
-| HR 110 bit 10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | Hybrid mode enable | Hybrid-mode enable, not named by the Modbus PDF; 12000XP HMI only. Static code needs it set together with HR 21 bit 15 for export (not driven). | HMI trace |
-| HR 110 bits 12-13 | FunctionEn1.PVCTSampleRatio | PV CT sample ratio (0 = 1/1000, 1 = 1/3000) | PV-side CT ratio per the Modbus PDF (0 = 1000:1, 1 = 3000:1). No model shows it; the 6000XP accepts 0-3. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 110 bit 14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | Green function (EPS idle power saving) enable | Green function (idle power saving) enable, not named by the Modbus PDF. 12000XP HMI and 6000XP manual. The 60 W / 10 min cut-off is not traced. | HMI trace |
-| HR 110 bit 15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | Battery ECO enable | Battery ECO enable: bypass once the battery reaches On-Grid EOD with AC charging off. Not named by the Modbus PDF. 12000XP HMI and 6000XP manual. The bypass behaviour is not traced. | HMI trace |
+| HR 110 b0 | FunctionEn1.ubPVGridOffEn | Off-grid without a battery | Lets the inverter supply its off-grid output from PV alone, with no battery. **18kPV:** The screen calls it No Battery. | HMI trace |
+| HR 110 b1 | FunctionEn1.ubFastZeroExport | Fast zero export | Tightens the control that keeps power from being exported. **12000XP:** Stored, but on no screen. **XR 60:** Sets the export limit to 0. Writing it also clears HR 21 bit 15 and HR 103. | HMI trace |
+| HR 110 b2 | FunctionEn1.ubMicroGridEn | Micro-grid | For a generator wired to the grid terminal. **12000XP:** Stored, but on no screen. **XR 60:** Widens the grid frequency window to 45-65 Hz. **GridBOSS:** Setting it opens the frequency limits (HR 27, 28, 42, 43, 46, 47, 50, 51) to 45-65 Hz and clears several bits of HR 21. Clearing it doesn't bring them back. | HMI trace |
+| HR 110 b3 | FunctionEn1.ubBatShared | Shared battery | The units of a parallel system share one battery bank. **12000XP:** Writing HR 112 sets or clears it. While HR 112 isn't 0, it widens the limits of HR 101 and 102 to the whole system. | HMI trace |
+| HR 110 b4 | FunctionEn1.ubChgLastEn | Charge last | Battery charging gets PV power last. **12000XP:** Stored, but on no screen. **XR 60:** While it is set and nothing asks for charging, the battery gets no charge power, even from surplus PV. | HMI trace |
+| HR 110 b5-6 | FunctionEn1.CTSampleRatio | CT ratio | The winding ratio of the grid CT. **12000XP:** 0 = 1000:1; 1 = 3000:1; 2 = 2000:1. The screen shows it only while HR 226 bit 2 (grid CT connection) is on. **18kPV:** 0 = 1000:1; 1 = 3000:1; 2 = 2000:1. The CT that comes with it is 3000:1. **6000XP:** 0 = 1000:1; 1 = 3000:1; 2 = 2000:1. **XR 60:** Codes 1, 2 and 3 scale as 3 : 2 : 1, so the ratio of each code is still open. **GridBOSS:** ⚠️ Changing it restarts the unit. | HMI trace |
+| HR 110 b7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | Buzzer | Enables the buzzer. The Modbus PDF doesn't name this bit. **18kPV:** Stored, but on no screen. **GridBOSS:** Cleared at every start. | HMI trace |
+| HR 110 b10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | Hybrid mode | Enables hybrid mode. The Modbus PDF doesn't name this bit. **12000XP:** Never published: the owner's decision. Exporting also needs HR 21 bit 15. **18kPV:** Stored, but on no screen. **6000XP:** Never published: the owner's decision. **XR 60:** While it is clear, the inverter doesn't connect to the grid. | HMI trace |
+| HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | PV CT ratio | The winding ratio of a CT on the PV side, by the Modbus PDF. 0 = 1000:1; 1 = 3000:1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | Green function | Saves power by switching off an idle off-grid output. The Modbus PDF doesn't name this bit. **18kPV:** Stored, but on no screen. | HMI trace |
+| HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | Battery ECO | Switches to bypass once the battery is down to the on-grid cut-off while AC charging is off. The Modbus PDF doesn't name this bit. **18kPV:** Stored, but on no screen. | HMI trace |
 
 ## Behavior
 
@@ -33,19 +34,20 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 110 bit 0 | FunctionEn1.ubPVGridOffEn | bool | — | — | yes | very high | 0-1 (1) |
-| HR 110 bit 1 | FunctionEn1.ubFastZeroExport | bool | — | — | no | low | 0-1 |
-| HR 110 bit 2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | low | 0-1 |
-| HR 110 bit 3 | FunctionEn1.ubBatShared | bool | — | — | yes | very high | 0-1 (0) |
-| HR 110 bit 4 | FunctionEn1.ubChgLastEn | bool | — | — | no | low | 0-1 |
-| HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | enum | — | — | yes | high | 0-2 (0) |
-| HR 110 bit 7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | yes | high | 0-1 (1) |
-| HR 110 bit 10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low (user override) | 0-1 |
-| HR 110 bits 12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | low | 0-1 per the Modbus PDF |
-| HR 110 bit 14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | bool | — | — | yes | high | 0-1 (0) |
-| HR 110 bit 15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | yes | high | 0-1 |
+| HR 110 b0 | FunctionEn1.ubPVGridOffEn | bool | — | — | yes | very high | Modbus 0-1 (1) |
+| HR 110 b1 | FunctionEn1.ubFastZeroExport | bool | — | — | no | low | Modbus 0-1 |
+| HR 110 b2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | low | Modbus 0-1 |
+| HR 110 b3 | FunctionEn1.ubBatShared | bool | — | — | yes | very high | Modbus 0-1 (0) |
+| HR 110 b4 | FunctionEn1.ubChgLastEn | bool | — | — | no | low | Modbus 0-1 |
+| HR 110 b5-6 | FunctionEn1.CTSampleRatio | enum | — | — | yes | high | HMI 0-2; Modbus 0-2 (0) |
+| HR 110 b7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | yes | high | Modbus 0-1 (1) |
+| HR 110 b10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low (user override) | Modbus 0-1 |
+| HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | low | PDF 0-1 |
+| HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | bool | — | — | yes | high | Modbus 0-1 (0) |
+| HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | yes | high | Modbus 0-1 |
 
 - **Served from:** the upper half of the 32-bit config word `0x2000c86f` (`0x2000c85c+0x13`), raw. The lower half is HR 21 FuncEn.
 
@@ -89,19 +91,20 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 110 111 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 110 bit 0 | FunctionEn1.ubPVGridOffEn | bool | — | — | yes | very high | 0-1 (0) |
-| HR 110 bit 1 | FunctionEn1.ubFastZeroExport | bool | — | — | yes | very high | 0-1 (0) |
-| HR 110 bit 2 | FunctionEn1.ubMicroGridEn | bool | — | — | yes | very high | 0-1 (0) |
-| HR 110 bit 3 | FunctionEn1.ubBatShared | bool | — | — | yes | very high | 0-1 (0) |
-| HR 110 bit 4 | FunctionEn1.ubChgLastEn | bool | — | — | yes | very high | 0-1 (0) |
-| HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | enum | — | — | yes | very high | 0-2 (0) |
-| HR 110 bit 7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | no | low | 0-1 (0) |
-| HR 110 bit 10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low | 0-1 (1) |
-| HR 110 bits 12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | low | 0-3 (0) |
-| HR 110 bit 14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | bool | — | — | no | low | 0-1 (0) |
-| HR 110 bit 15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | no | low | 0-1 (0) |
+| HR 110 b0 | FunctionEn1.ubPVGridOffEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
+| HR 110 b1 | FunctionEn1.ubFastZeroExport | bool | — | — | yes | very high | Modbus 0-1 (0) |
+| HR 110 b2 | FunctionEn1.ubMicroGridEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
+| HR 110 b3 | FunctionEn1.ubBatShared | bool | — | — | yes | very high | Modbus 0-1 (0) |
+| HR 110 b4 | FunctionEn1.ubChgLastEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
+| HR 110 b5-6 | FunctionEn1.CTSampleRatio | enum | — | — | yes | very high | LCD 0-2; Modbus 0-2 (0) |
+| HR 110 b7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 110 b10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (1) |
+| HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | low | Modbus 0-3 (0) |
+| HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (0) |
 
 HR 110 is the u16 at `0x2000899e` (factory default `0x0400`). Writes accept any word. Each bit was flipped and every VP diffed:
 
@@ -135,19 +138,20 @@ Bits 7-15 reach no VP. That includes the Modbus PDF's PV CT ratio at bits 12-13;
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 110 bit 0 | FunctionEn1.ubPVGridOffEn | bool | — | — | no | high | 0-1 (1) |
-| HR 110 bit 1 | FunctionEn1.ubFastZeroExport | bool | — | — | no | n/a (unused) | — |
-| HR 110 bit 2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | n/a (unused) | — |
-| HR 110 bit 3 | FunctionEn1.ubBatShared | bool | — | — | no | high | 0-1 (0) |
-| HR 110 bit 4 | FunctionEn1.ubChgLastEn | bool | — | — | no | n/a (unused) | — |
-| HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | enum | — | — | yes | high | 0-2 (0) |
-| HR 110 bit 7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | yes | high | 0-1 (1) |
-| HR 110 bit 10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low (user override) | 0-1 (0) |
-| HR 110 bits 12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | n/a (unused) | — |
-| HR 110 bit 14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | bool | — | — | no | high | 0-1 (0) |
-| HR 110 bit 15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | no | high | 0-1 (0) |
+| HR 110 b0 | FunctionEn1.ubPVGridOffEn | bool | — | — | no | high | Modbus 0-1 (1) |
+| HR 110 b1 | FunctionEn1.ubFastZeroExport | bool | — | — | no | n/a (unused) | — |
+| HR 110 b2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | n/a (unused) | — |
+| HR 110 b3 | FunctionEn1.ubBatShared | bool | — | — | no | high | Modbus 0-1 (0) |
+| HR 110 b4 | FunctionEn1.ubChgLastEn | bool | — | — | no | n/a (unused) | — |
+| HR 110 b5-6 | FunctionEn1.CTSampleRatio | enum | — | — | yes | high | LCD 0-2; Modbus 0-2 (0) |
+| HR 110 b7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | yes | high | Modbus 0-1 (1) |
+| HR 110 b10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low (user override) | Modbus 0-1 (0) |
+| HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | n/a (unused) | — |
+| HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | bool | — | — | no | high | Modbus 0-1 (0) |
+| HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | no | high | Modbus 0-1 (0) |
 
 ### Where each register lives (6000XP)
 
@@ -192,19 +196,20 @@ From `tools/write6k.py`:
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 110 bit 0 | FunctionEn1.ubPVGridOffEn | bool | — | — | no | medium | 0-1 (0) |
-| HR 110 bit 1 | FunctionEn1.ubFastZeroExport | bool | — | — | no | medium | 0-1 (0) |
-| HR 110 bit 2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | medium | 0-1 (0) |
-| HR 110 bit 3 | FunctionEn1.ubBatShared | bool | — | — | no | medium | 0-1 (0) |
-| HR 110 bit 4 | FunctionEn1.ubChgLastEn | bool | — | — | no | medium | 0-1 (0) |
-| HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | enum | — | — | no | medium name, low unit | 0-3 (0) |
-| HR 110 bit 7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | no | low | 0-1 (0) |
-| HR 110 bit 10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low | 0-1 (1) |
-| HR 110 bits 12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | low | 0-3 (0) |
-| HR 110 bit 14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | bool | — | — | no | low | 0-1 (0) |
-| HR 110 bit 15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | no | low | 0-1 (0) |
+| HR 110 b0 | FunctionEn1.ubPVGridOffEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 110 b1 | FunctionEn1.ubFastZeroExport | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 110 b2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 110 b3 | FunctionEn1.ubBatShared | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 110 b4 | FunctionEn1.ubChgLastEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 110 b5-6 | FunctionEn1.CTSampleRatio | enum | — | — | no | medium name, low unit | Modbus 0-3 (0) |
+| HR 110 b7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 110 b10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (1) |
+| HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | low | Modbus 0-3 (0) |
+| HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (0) |
 
 ### Where each register lives (XR 60)
 
@@ -231,19 +236,20 @@ From `tools/write6k.py`:
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 110 bit 0 | FunctionEn1.ubPVGridOffEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
-| HR 110 bit 1 | FunctionEn1.ubFastZeroExport | — | — | — | no | n/a (inherited) | 0-1 (0) |
-| HR 110 bit 2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | high | 0-1 (0) |
-| HR 110 bit 3 | FunctionEn1.ubBatShared | — | — | — | no | n/a (inherited) | 0-1 (0) |
-| HR 110 bit 4 | FunctionEn1.ubChgLastEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
-| HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | — | — | — | no | n/a (inherited) | 0-3 (1) |
-| HR 110 bit 7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | — | — | — | no | n/a (inherited) | 0-1 (0) |
-| HR 110 bit 10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | — | — | — | no | n/a (inherited) | 0-1 (1) |
-| HR 110 bits 12-13 | FunctionEn1.PVCTSampleRatio | — | — | — | no | n/a (inherited) | 0-3 (0) |
-| HR 110 bit 14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | — | — | — | no | n/a (inherited) | 0-1 (0) |
-| HR 110 bit 15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 110 b0 | FunctionEn1.ubPVGridOffEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 110 b1 | FunctionEn1.ubFastZeroExport | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 110 b2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | high | Modbus 0-1 (0) |
+| HR 110 b3 | FunctionEn1.ubBatShared | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 110 b4 | FunctionEn1.ubChgLastEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 110 b5-6 | FunctionEn1.CTSampleRatio | — | — | — | no | n/a (inherited) | Modbus 0-3 (1) |
+| HR 110 b7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 110 b10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | — | — | — | no | n/a (inherited) | Modbus 0-1 (1) |
+| HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | — | — | — | no | n/a (inherited) | Modbus 0-3 (0) |
+| HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
 
 - **Bit 2 (micro-grid) is live.** Setting it opens the frequency limits to 45.00-65.00 Hz (HR 27/28, 42/43, 46/47, 50/51) and clears several bits of HR 21. Start-up does the same while the bit is set. Clearing it doesn't bring the old limits back.
 - ⚠️ **Changing bits 5-6 restarts the unit:** it raises the restart request of [HR 320](GB-HR224_322-smart-ports.md). Write the word back with those two bits as you read them.

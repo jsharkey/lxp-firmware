@@ -377,6 +377,53 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `ChargeCurr` | The most battery charging current, for lithium and lead-acid. | **HR 101** | **HR 101** | **HR 101** | HR 101 | HR 101 |
 | `DischgCurr` | The most battery discharging current. | **HR 102** | **HR 102** | **HR 102** | HR 102 | HR 102 |
 | `FloatChargeVolt` | The lead-acid float voltage. | **HR 144** | **HR 144** | **HR 144** | HR 144 | HR 144 |
+| `DischgChgSWCMD` | Flips the direction of the battery power, by the Modbus PDF. No model takes a write or shows an effect. | — | HR 104 | — | HR 104 | HR 104 |
+| `EOD` | With the grid present, the battery stops discharging at this SOC. The voltage form is HR 169. | **HR 105** | **HR 105** | **HR 105** | HR 105 | HR 105 |
+| `TemprLowerLimitDischg` | The lowest battery temperature for discharging. It is for lead-acid batteries, by the Modbus PDF. | HR 106 | HR 106 | HR 106 | HR 106 | HR 106 |
+| `TemprUpperLimitDischg` | The highest battery temperature for discharging. It is for lead-acid batteries, by the Modbus PDF. | HR 107 | HR 107 | HR 107 | HR 107 | HR 107 |
+| `TemprLowerLimitChg` | The lowest battery temperature for charging. It is for lead-acid batteries, by the Modbus PDF. | HR 108 | HR 108 | HR 108 | HR 108 | HR 108 |
+| `TemprUpperLimitChg` | The highest battery temperature for charging. It is for lead-acid batteries, by the Modbus PDF. | HR 109 | HR 109 | HR 109 | HR 109 | HR 109 |
+| `FunctionEn1_ubPVGridOffEn` | Lets the inverter supply its off-grid output from PV alone, with no battery. | **HR 110 b0** | **HR 110 b0** | **HR 110 b0** | HR 110 b0 | HR 110 b0 |
+| `FunctionEn1_ubFastZeroExport` | Tightens the control that keeps power from being exported. | HR 110 b1 | **HR 110 b1** | HR 110 b1 | HR 110 b1 | HR 110 b1 |
+| `FunctionEn1_ubMicroGridEn` | For a generator wired to the grid terminal. | HR 110 b2 | **HR 110 b2** | HR 110 b2 | HR 110 b2 | **HR 110 b2** |
+| `FunctionEn1_ubBatShared` | The units of a parallel system share one battery bank. | **HR 110 b3** | **HR 110 b3** | **HR 110 b3** | HR 110 b3 | HR 110 b3 |
+| `FunctionEn1_ubChgLastEn` | Battery charging gets PV power last. | HR 110 b4 | **HR 110 b4** | HR 110 b4 | HR 110 b4 | HR 110 b4 |
+| `FunctionEn1_CTSampleRatio` | The winding ratio of the grid CT. | **HR 110 b5-6** | **HR 110 b5-6** | **HR 110 b5-6** | HR 110 b5-6 | HR 110 b5-6 |
+| `FunctionEn1_b7` | Enables the buzzer. The Modbus PDF doesn't name this bit. | **HR 110 b7** | HR 110 b7 | **HR 110 b7** | HR 110 b7 | HR 110 b7 |
+| `FunctionEn1_b10` | Enables hybrid mode. The Modbus PDF doesn't name this bit. | HR 110 b10 | HR 110 b10 | HR 110 b10 | HR 110 b10 | HR 110 b10 |
+| `FunctionEn1_PVCTSampleRatio` | The winding ratio of a CT on the PV side, by the Modbus PDF. | HR 110 b12-13 | HR 110 b12-13 | HR 110 b12-13 | HR 110 b12-13 | HR 110 b12-13 |
+| `FunctionEn1_b14` | Saves power by switching off an idle off-grid output. The Modbus PDF doesn't name this bit. | **HR 110 b14** | HR 110 b14 | **HR 110 b14** | HR 110 b14 | HR 110 b14 |
+| `FunctionEn1_b15` | Switches to bypass once the battery is down to the on-grid cut-off while AC charging is off. The Modbus PDF doesn't name this bit. | **HR 110 b15** | HR 110 b15 | **HR 110 b15** | HR 110 b15 | HR 110 b15 |
+| `SetSystemType` | This unit's role in a parallel system. The codes depend on the model. | **HR 112** | **HR 112** | **HR 112** | HR 112 | HR 112 |
+| `SetComposedPhase` | This unit's output phase in a three-phase parallel system. 0 is unset. | **HR 113** | **HR 113** | **HR 113** | HR 113 | HR 113 |
+| `ClearFunction` | Writing 1 clears the fault code of the parallel system, by the Modbus PDF. | — | HR 114 | — | HR 114 | HR 114 |
+| `OVFDerateStartPoint` | Power falls above this grid frequency. | — | HR 115 | — | HR 115 | HR 115 |
+| `PtoUserStartdischg` | The battery starts discharging for the loads once the grid import is above this. | — | **HR 116** | — | HR 116 | HR 116 |
+| `VbatStartDerating` | Below this voltage the discharge power of a lead-acid battery is reduced. | — | **HR 118** | — | HR 118 | HR 118 |
+| `wCT_PowerOffset` | Added to the power that the grid CT measures. Import is positive. | **HR 119** | HR 119 | **HR 119** | HR 119 | HR 119 |
+| `Q2_QV` | The reactive power at an inner point of the Q(V) curve. The Modbus PDF gives 0.1 V, which doesn't fit what a write accepts. | — | HR 121 | — | HR 121 | HR 121 |
+| `OVFDerateEndPoint` | The grid frequency at which the derating ends. | — | HR 124 | — | HR 124 | HR 124 |
+| `SOCLowLimitForEPSDischg` | Off grid, the battery stops discharging at this SOC. The voltage form is HR 100. | **HR 125** | **HR 125** | **HR 125** | HR 125 | HR 125 |
+| `OptimalChg_DisChg_Time0_7` | Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF. | HR 126 | HR 126 | HR 126 | HR 126 | HR 126 |
+| `OptimalChg_DisChg_Time8_15` | Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF. | HR 127 | HR 127 | HR 127 | HR 127 | HR 127 |
+| `OptimalChg_DisChg_Time16_23` | Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF. | HR 128 | HR 128 | HR 128 | HR 128 | HR 128 |
+| `OptimalChg_DisChg_Time24_31` | Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF. | HR 129 | HR 129 | HR 129 | HR 129 | HR 129 |
+| `OptimalChg_DisChg_Time32_39` | Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF. | HR 130 | HR 130 | HR 130 | HR 130 | HR 130 |
+| `OptimalChg_DisChg_Time40_47` | Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF. | HR 131 | HR 131 | HR 131 | HR 131 | HR 131 |
+| `BatCellVoltLow` | The lowest cell voltage, by the Modbus PDF. Which byte it is isn't stated. | — | HR 132 b0-7 | — | HR 132 b0-7 | HR 132 b0-7 |
+| `BatCellVoltHigh` | The highest cell voltage, by the Modbus PDF. Which byte it is isn't stated. | — | HR 132 b8-15 | — | HR 132 b8-15 | HR 132 b8-15 |
+| `BatCellSerialNum` | The number of battery cells in series. | HR 133 b0-7 | HR 133 b0-7 | HR 133 b0-7 | HR 133 b0-7 | HR 133 b0-7 |
+| `BatCellParaNum` | The number of battery cells in parallel. | HR 133 b8-15 | HR 133 b8-15 | HR 133 b8-15 | HR 133 b8-15 | HR 133 b8-15 |
+| `UVFDerateStartPoint` | Below this grid frequency the inverter changes its power. | — | HR 134 | — | HR 134 | HR 134 |
+| `UVFDerateEndPoint` | The grid frequency at which that change is complete. | — | HR 135 | — | HR 135 | HR 135 |
+| `OVFDerateRatio` | How steeply the power follows the frequency. The Modbus PDF names it over-frequency but describes under-frequency. | — | HR 136 | — | HR 136 | HR 136 |
+| `SpecLoadCompensate` | The most power of the special-load compensation, by the Modbus PDF. | — | HR 137 | — | HR 137 | — |
+| `LineMode` | The AC input voltages that the inverter accepts: wide (90-280 V) for appliances, or narrow (170-280 V) with a faster transfer. | **HR 146** | — | **HR 146** | — | — |
+| `BatteryCapacity` | The capacity of a battery without BMS communication, such as lead-acid. | **HR 147** | — | **HR 147** | — | — |
+| `BatteryNominalVoltage` | The nominal voltage of a battery without BMS communication, by the Modbus PDF. | HR 148 | — | HR 148 | — | — |
+| `EqualizationVolt` | The charge voltage while a lead-acid battery equalizes. | **HR 149** | — | **HR 149** | — | — |
+| `EqualizationInterval` | The days between two equalizations. | **HR 150** | — | **HR 150** | — | — |
+| `EqualizationTime` | How long an equalization lasts. 0 turns equalization off. | **HR 151** | — | **HR 151** | — | — |
 | `MaxBackFlow` | Cap on the power sent out to the grid. It only matters while export is enabled (HR 21 bit 15). | HR 103 | **HR 103** | HR 103 | HR 103 | HR 103 |
 | `MaxGridInputPower` | Cap on the power drawn from the grid. How the firmware keeps to it is not traced. | **HR 176** | HR 176 | **HR 176** | HR 176 | HR 176 |
 | `stSysEnable_HalfHourACChrStartEn` | By the Modbus PDF, the enable for the half-hour schedule table in HR 126-131. No reader is traced. | HR 120 b0 | HR 120 b0 | HR 120 b0 | HR 120 b0 | HR 120 b0 |

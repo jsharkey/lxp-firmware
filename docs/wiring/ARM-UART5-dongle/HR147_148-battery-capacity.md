@@ -4,10 +4,11 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 147 | Battery capacity | battery capacity (HMI: Lead-acid Capacity) | Battery capacity in whole Ah for a battery without BMS comms (lead-acid). On the 12000XP and 6000XP it is normally set from the `Lead-acid Capacity` index in HR 0 bits 10-14 (50 × (n + 1) Ah; 31 = custom, then HR 147 is set directly); a direct write takes 1-65535 and is overwritten by the next HR 0 change unless the index is custom. Selecting lead-acid loads 350 Ah. In lead-acid mode IR 97 reads it back. The 18kPV doesn't serve it. | HMI trace |
-| HR 148 | Battery nominal Voltage | battery nominal voltage | Nominal voltage, 0.1 V, of a battery without BMS comms (Modbus PDF meaning). Served on the 12000XP and 6000XP (writes 40.0-59.0 V, default 48.0 V); no screen shows it and its use isn't traced. The 18kPV doesn't serve it. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 147 | Battery capacity | Battery capacity (setting) | The capacity of a battery without BMS communication, such as lead-acid. **12000XP:** It follows the capacity index in HR 0 bits 10-14. Set it directly only when that index is 31, custom. Choosing lead-acid sets 350. **6000XP:** Used only when the capacity index in HR 0 bits 10-14 is 31, custom. **18kPV/XR 60:** Not served. | HMI trace |
+| HR 148 | Battery nominal Voltage | Battery nominal voltage | The nominal voltage of a battery without BMS communication, by the Modbus PDF. **12000XP:** What uses it isn't traced. **18kPV/XR 60:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ## Behavior
 
@@ -22,10 +23,11 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 147 | Battery capacity | Ah | 1 | 0 | yes | very high | 1-65535 (150; 350 on selecting lead-acid) |
-| HR 148 | Battery nominal Voltage | V | 0.1 | 1 | no | low | 40.0-59.0 (48.0) |
+| HR 147 | Battery capacity | Ah | 1 | 0 | yes | very high | Modbus 1-65535; PDF 0-10000 (150) |
+| HR 148 | Battery nominal Voltage | V | 0.1 | 1 | no | low | Modbus 400-590 (480) |
 
 ### Where each register lives
 
@@ -102,6 +104,7 @@ Nothing else changes. No row anywhere shows HR 148, HR 150/151 or HR 106-109.
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 147 149 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 147 | Battery capacity | — | — | — | no | n/a (not served) | — |
@@ -125,10 +128,11 @@ Nothing else changes. No row anywhere shows HR 148, HR 150/151 or HR 106-109.
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 147 | Battery capacity | Ah | 1 | 0 | yes | very high | 1-65535 (150) |
-| HR 148 | Battery nominal Voltage | V | 0.1 | 1 | no | n/a (unused) | 40.0-59.0 (48.0) |
+| HR 147 | Battery capacity | Ah | 1 | 0 | yes | very high | Modbus 1-65535; PDF 0-10000 (150) |
+| HR 148 | Battery nominal Voltage | V | 0.1 | 1 | no | n/a (unused) | Modbus 400-590 (480) |
 
 ### Where each register lives (6000XP)
 
@@ -159,6 +163,7 @@ Nothing else changes. No row anywhere shows HR 148, HR 150/151 or HR 106-109.
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 147 | Battery capacity | — | — | — | no | n/a (not served) | — |

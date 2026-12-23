@@ -4,11 +4,12 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 149 | EqualizationVolt | equalization voltage | Lead-acid equalization charge voltage, 0.1 V: the charge target during the equalize stage (shown then as `Vchgref` / IR 83). 12000XP and 6000XP accept 48.0-59.0 V (0 refused), default 58.8 V; the 18kPV doesn't serve it. | HMI trace |
-| HR 150 | EqualizationInterval | equalization interval | Days between equalization cycles, counted from a date stamp written when HR 151 is set (the date link is inferred). 12000XP and 6000XP accept 0-365, default 30; the 18kPV doesn't serve it. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 151 | EqualizationTime | equalization duration | Length of the equalize stage in hours (the hour rate isn't measured); 0 disables equalization. 12000XP and 6000XP accept 0-24, default 0; the 18kPV doesn't serve it. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 149 | EqualizationVolt | Equalization voltage | The charge voltage while a lead-acid battery equalizes. **12000XP:** 0 is refused, though the manual asks for it with lithium. **6000XP:** 0 is refused, though the manual asks for it with lithium. **18kPV/XR 60:** Not served. | HMI trace |
+| HR 150 | EqualizationInterval | Equalization interval | The days between two equalizations. **18kPV/XR 60:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 151 | EqualizationTime | Equalization duration | How long an equalization lasts. 0 turns equalization off. **18kPV/XR 60:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ## Behavior
 
@@ -24,11 +25,12 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 149 | EqualizationVolt | V | 0.1 | 1 | yes | high | 48.0-59.0 V (58.8 V) |
-| HR 150 | EqualizationInterval | day | 1 | 0 | no | high | 0-365 (30) |
-| HR 151 | EqualizationTime | h | 1 | 0 | no | high | 0-24 (0) |
+| HR 149 | EqualizationVolt | V | 0.1 | 1 | yes | high | manual 500-590; Modbus 480-590 (588) |
+| HR 150 | EqualizationInterval | d | 1 | 0 | no | high | manual 0-365; Modbus 0-365 (30) |
+| HR 151 | EqualizationTime | h | 1 | 0 | no | high | manual 0-24; Modbus 0-24 (0) |
 
 ### Where each register lives
 
@@ -64,6 +66,7 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 149 152 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 149 | EqualizationVolt | — | — | — | no | n/a (not served) | — |
@@ -85,11 +88,12 @@ stored.
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 149 | EqualizationVolt | V | 0.1 | 1 | no | high | 48.0-59.0 V (58.8 V) |
-| HR 150 | EqualizationInterval | day | 1 | 0 | no | high | 0-365 (30) |
-| HR 151 | EqualizationTime | h | 1 | 0 | no | high | 0-24 (0) |
+| HR 149 | EqualizationVolt | V | 0.1 | 1 | no | high | manual 500-590; Modbus 480-590 (588) |
+| HR 150 | EqualizationInterval | d | 1 | 0 | no | high | manual 0-365; Modbus 0-365 (30) |
+| HR 151 | EqualizationTime | h | 1 | 0 | no | high | manual 0-24; Modbus 0-24 (0) |
 
 ### Where each register lives (6000XP)
 
@@ -114,6 +118,7 @@ stored.
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 149 | EqualizationVolt | — | — | — | no | n/a (not served) | — |

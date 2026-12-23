@@ -4,11 +4,12 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 121 | Q2_QV | Q(V) curve point 2 (bus-volt-high EE) | Second point of the Q(V) volt-var curve (Modbus PDF name). Served on the 18kPV only, as a byte accepting 0-80, which fits a % point like HR 187/188 rather than the Modbus PDF's 0.1 V; 12000XP and 6000XP read 0. Unit not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 124 | OVFDerateEndPoint | Over-frequency derate end | Over-frequency derate end frequency, 0.01 Hz, paired with HR 115 (start). Served on the 18kPV only (default 52.00 Hz, writes 50.26-67.00 Hz and above HR 115); 12000XP and 6000XP read 0. Derate behaviour not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 125 | SOCLowLimitForEPSDischg | Off-grid discharge cut-off SOC | Off-grid (EPS) discharge cut-off SOC, whole %, used when discharge control is by SOC. Must not exceed the on-grid cut-off (HR 105); on the 12000XP and 6000XP also ≤ HR 164. Default 15 % (12000XP, 6000XP). The SOC-mode counterpart of HR 100. | HMI trace |
+| HR 121 | Q2_QV | Q(V) curve, Q2 | The reactive power at an inner point of the Q(V) curve. The Modbus PDF gives 0.1 V, which doesn't fit what a write accepts. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 124 | OVFDerateEndPoint | Over-frequency derating, end | The grid frequency at which the derating ends. **XR 60:** Only for grid type 8. Others use the slope in HR 136. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 125 | SOCLowLimitForEPSDischg | Off-grid discharge cut-off SOC | Off grid, the battery stops discharging at this SOC. The voltage form is HR 100. | HMI trace |
 
 ## Behavior
 
@@ -24,11 +25,12 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 121 | Q2_QV | — | — | — | no | n/a (not served) | — |
 | HR 124 | OVFDerateEndPoint | — | — | — | no | n/a (not served) | — |
-| HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | yes | very high | 0 to the lowest of HR 105, HR 164 and 100 (15) |
+| HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | yes | very high | HMI 0-100; manual 0-90; Modbus 0-100; follows HR 105, HR 164 (15) |
 
 - **HR 125 served from:** u8 `0x2000c8e4` (settings `+0x88`), raw; a persisted setting.
 - **HR 125 shown as:** `Discharge Cut-off SOC :`, Settings › DisCharge p1/3 row 4 (Use SOC), whole %.
@@ -50,11 +52,12 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 121 126 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 121 | Q2_QV | — | — | — | no | medium | 0-80 |
-| HR 124 | OVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | 5026-6700, above HR 115 (5200 = 52.00 Hz) |
-| HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | yes | very high | 0 to HR 105 |
+| HR 121 | Q2_QV | — | — | — | no | medium | Modbus 0-80 |
+| HR 124 | OVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 5002-6700; follows HR 115; PDF 5000-5200 (5200) |
+| HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | yes | very high | manual 0-90; Modbus 0-90; follows HR 105 |
 
 | reg | RAM (hop 1) | VP (hop 2) | LCD (hop 3) |
 |---|---|---|---|
@@ -64,7 +67,8 @@
 
 - **HR 121 writes:** 0-80 (`tools/write6k.py --18kpv`).
 - **HR 124 writes:** 5026-6700, and above the derate start (HR 115).
-- **HR 125 writes:** 0 up to HR 105, so 0-10 with the defaults loaded (HR 105 default 10).
+- **HR 125 writes:** 0 up to HR 105, so 0-10 with the defaults loaded (HR 105 default 10) and 0-90 at most. The portal figure of v2.4.2
+  (p.52) gives 0-90 % too.
 
 ### Why these ratings (18kPV)
 
@@ -83,11 +87,12 @@ them (searched: Q(V), reactive, bus voltage, over-frequency, derate).
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 121 | Q2_QV | — | — | — | no | n/a (not served) | — |
 | HR 124 | OVFDerateEndPoint | — | — | — | no | n/a (not served) | — |
-| HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | yes | very high | 0 to the lower of HR 105 and HR 164 (15) |
+| HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | yes | very high | manual 0-90; Modbus 0-100; follows HR 105, HR 164 (15) |
 
 ### Where each register lives (6000XP)
 
@@ -116,11 +121,12 @@ HR 121 and HR 124 aren't served (constant, no RAM read).
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 121 | Q2_QV | % | 1 | 0 | no | medium | 0-80, 100-180 (0) |
-| HR 124 | OVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | 5026-6700 (5200) |
-| HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | no | medium | 0-10 (0) |
+| HR 121 | Q2_QV | % | 1 | 0 | no | medium | Modbus 0-80, 100-180 (0) |
+| HR 124 | OVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 5002-6700; follows HR 115 (5200) |
+| HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | no | medium | Modbus 0-100; follows HR 105 (0) |
 
 ### Where each register lives (XR 60)
 
@@ -142,11 +148,12 @@ HR 121 and HR 124 aren't served (constant, no RAM read).
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 121 | Q2_QV | — | — | — | no | n/a (inherited) | 0-80 (0) |
-| HR 124 | OVFDerateEndPoint | — | — | — | no | n/a (inherited) | 6005-6700 (6304) |
-| HR 125 | SOCLowLimitForEPSDischg | — | — | — | no | n/a (inherited) | 0-10 (0) |
+| HR 121 | Q2_QV | — | — | — | no | n/a (inherited) | Modbus 0-80 (0) |
+| HR 124 | OVFDerateEndPoint | — | — | — | no | n/a (inherited) | Modbus 6005-6700 (6304) |
+| HR 125 | SOCLowLimitForEPSDischg | — | — | — | no | n/a (inherited) | Modbus 0-10 (0) |
 
 - **Left over from the inverters' settings block.** Leave it out of a config.
 

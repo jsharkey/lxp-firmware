@@ -180,7 +180,7 @@ IR:
   5017+30k x4: {field: PackCellNumbers, scale: 1, decimals: 0, rating: medium}
   5018+30k x4: {field: PackFirmware, scale: 1, decimals: 0, rating: medium}
   5019+30k x4: {field: PackName, unit: ASCII, rating: medium}
-not_served: {IR: "85-95, 109-112, 193-204, 210-213, 232-235, 400-519, 521-598, 600-899, 1000-1119"}
+not_served: {IR: "85-95, 109-112, 193-204, 210-213, 232-235, 400-519, 521-598, 600-899, 1000-1119", HR: "138-143, 145-151"}
 HR:
   0: {field: ModelLow, unit: hex, scale: 1, decimals: 0, rating: high, traced: true, default: 0xc0, note: "Writes are checked field by field."}
   0 b0-4: {field: GridDefaultSel, rating: not_assessed, range: {write: 0-20}, default: 0, note: "Only 0-4 when HR 1 bit 3 is set."}
@@ -334,6 +334,30 @@ HR:
   101: {field: ChargeCurr, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-250, manual: 0-250}}
   102: {field: DischgCurr, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-250, manual: 0-250}}
   103: {field: MaxBackFlow, unit: kW, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 0-255, write: 0-255}, default: 120, needs: HR 21 bit 15, note: "Clearing HR 21 bit 15, or setting HR 110 bit 1, zeroes it."}
+  104: {field: DischgChgSWCMD, unit: enum, scale: 1, decimals: 0, rating: low, range: {write: none}, default: 0}
+  105: {field: EOD, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-90, manual: 0-90}, default: 10, note: "HR 179 bit 10 chooses between this and the voltage."}
+  106: {field: TemprLowerLimitDischg, unit: °C, scale: 0.1, decimals: 1, rating: medium, range: {write: -32768..100}, default: -200, note: "What it does isn't traced."}
+  107: {field: TemprUpperLimitDischg, unit: °C, scale: 0.1, decimals: 1, rating: medium, range: {write: 300-32767}, default: 550, note: "What it does isn't traced."}
+  108: {field: TemprLowerLimitChg, unit: °C, scale: 0.1, decimals: 1, rating: medium, range: {write: -32768..100}, default: 0, note: "What it does isn't traced."}
+  109: {field: TemprUpperLimitChg, unit: °C, scale: 0.1, decimals: 1, rating: medium, range: {write: 300-32767}, default: 400, note: "What it does isn't traced."}
+  110 b0: {field: FunctionEn1_ubPVGridOffEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0, note: "The screen calls it No Battery."}
+  110 b1: {field: FunctionEn1_ubFastZeroExport, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
+  110 b2: {field: FunctionEn1_ubMicroGridEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
+  110 b3: {field: FunctionEn1_ubBatShared, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
+  110 b4: {field: FunctionEn1_ubChgLastEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
+  110 b5-6: {field: FunctionEn1_CTSampleRatio, unit: enum, rating: very high, traced: true, range: {write: 0-2, screen: 0-2}, default: 0, values: {0: "1000:1", 1: "3000:1", 2: "2000:1"}, note: "The CT that comes with it is 3000:1."}
+  110 b7: {field: FunctionEn1_b7, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Stored, but on no screen."}
+  110 b10: {field: FunctionEn1_b10, unit: bool, rating: low, range: {write: 0-1}, default: 1, note: "Stored, but on no screen."}
+  110 b12-13: {field: FunctionEn1_PVCTSampleRatio, unit: enum, rating: low, range: {write: 0-3}, default: 0}
+  110 b14: {field: FunctionEn1_b14, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Stored, but on no screen."}
+  110 b15: {field: FunctionEn1_b15, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Stored, but on no screen."}
+  112: {field: SetSystemType, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 1-4, screen: 0-3}, screen_wider: true, values: {0: "2 x 208 master", 1: "1-phase master", 2: "slave", 3: "3-phase master"}, note: "A single unit uses 1, the manual's default. A write of 0 is refused, but 4 stores 0."}
+  113: {field: SetComposedPhase, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: ignored}, note: "The inverter finds its phase by itself."}
+  114: {field: ClearFunction, scale: 1, decimals: 0, rating: medium, range: {write: command}}
+  115: {field: OVFDerateStartPoint, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 5001-6699, pdf: 5000-5200}, default: 5025}
+  116: {field: PtoUserStartdischg, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 1-65535, manual: 50-100}, note: "The v2.7.6 manual gives only the minimum, 50; the range is v2.4.2's. While HR 117 is still at its default, -50, a write of 0 is accepted too."}
+  118: {field: VbatStartDerating, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 400-569}}
+  119: {field: wCT_PowerOffset, unit: W, scale: 1, decimals: 0, rating: medium, range: {write: -32768..32767}, default: -400}
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
   120 b1-3:
     {field: ACChargeWaitForStart, unit: enum, rating: high, traced: true, range: {screen: 0-1, write: 0-7}, default: 0,
@@ -341,6 +365,23 @@ HR:
   120 b4-5: {field: stSysEnable_DischgCtrlType, unit: enum, rating: low, range: {write: 0-3}, default: 0, note: "Stored, not shown. HR 179 bit 10 is the discharge page's selector."}
   120 b6: {field: stSysEnable_OnGridEODType, unit: enum, rating: low, range: {write: 0-1}, default: 0}
   120 b7: {field: stSysEnable_GenChargeType, unit: enum, rating: low, range: {write: 0-1}, default: 0, note: "Stored, but nothing acts on it. HR 179 bit 9 makes this choice."}
+  121: {field: Q2_QV, rating: medium, range: {write: 0-80}}
+  124: {field: OVFDerateEndPoint, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 5002-6700, pdf: 5000-5200}, default: 5200}
+  125: {field: SOCLowLimitForEPSDischg, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {manual: 0-90, write: 0-90}}
+  126: {field: OptimalChg_DisChg_Time0_7, unit: enum, scale: 1, decimals: 0, rating: low, range: {write: 0-65535}, default: 0, note: "What uses it isn't traced."}
+  127: {field: OptimalChg_DisChg_Time8_15, unit: enum, scale: 1, decimals: 0, rating: low, range: {write: 0-65535}, default: 0, note: "What uses it isn't traced."}
+  128: {field: OptimalChg_DisChg_Time16_23, unit: enum, scale: 1, decimals: 0, rating: low, range: {write: 0-65535}, default: 0, note: "What uses it isn't traced."}
+  129: {field: OptimalChg_DisChg_Time24_31, unit: enum, scale: 1, decimals: 0, rating: low, range: {write: 0-65535}, default: 0, note: "What uses it isn't traced."}
+  130: {field: OptimalChg_DisChg_Time32_39, unit: enum, scale: 1, decimals: 0, rating: low, range: {write: 0-65535}, default: 0, note: "What uses it isn't traced."}
+  131: {field: OptimalChg_DisChg_Time40_47, unit: enum, scale: 1, decimals: 0, rating: low, range: {write: 0-65535}, default: 0, note: "What uses it isn't traced."}
+  132 b0-7: {field: BatCellVoltLow, unit: V, scale: 0.1, decimals: 1, rating: low, range: {write: none}, default: 0, byte_order: unstated}
+  132 b8-15: {field: BatCellVoltHigh, unit: V, scale: 0.1, decimals: 1, rating: low, range: {write: none}, default: 0, byte_order: unstated}
+  133 b0-7: {field: BatCellSerialNum, scale: 1, decimals: 0, rating: medium, range: {write: 1-200}, byte_order: inferred, note: "A write also rewrites HR 99 and 100."}
+  133 b8-15: {field: BatCellParaNum, scale: 1, decimals: 0, rating: medium, range: {write: 1-200}, byte_order: inferred, note: "A write also rewrites HR 99 and 100."}
+  134: {field: UVFDerateStartPoint, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 0-6000}}
+  135: {field: UVFDerateEndPoint, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 0-6000}}
+  136: {field: OVFDerateRatio, unit: "%Pm/Hz", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}}
+  137: {field: SpecLoadCompensate, unit: W, scale: 1, decimals: 0, rating: low, range: {write: ignored}}
   144: {field: FloatChargeVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 500-590}}
   176: {field: MaxGridInputPower, unit: kW, rating: {name: high, unit: medium}, range: {write: 0-65535}, default: 65535}
 tranche: {0: 1.2, 1: 1.1, 2: 6, 3: 6, 4: 6, 5: 6, 6: 6, 7: "—", 8: "—", 9: "—", 10: "—", 11: "0 cmd", 12: 6, 13: 6, 14: 6,
@@ -350,7 +391,10 @@ tranche: {0: 1.2, 1: 1.1, 2: 6, 3: 6, 4: 6, 5: 6, 6: 6, 7: "—", 8: "—", 9: "
   51: "4 grid-of", 52: 6, 53: 6, 54: 6, 55: 6, 56: 6, 57: 6, 58: 6, 59: 6, 60: 6, 61: 6, 62: 6, 63: 6, 64: 6, 65: 6, 66: 6,
   67: "4 ac-chg-soc", 68: 6, 69: 6, 70: 6, 71: 6, 72: 6, 73: 6, 74: 6, 75: 6, 76: 6, 77: 6, 78: 6, 79: 6, 80: 6, 81: 6,
   82: 6, 83: 6, 84: 6, 85: 6, 86: 6, 87: 6, 88: 6, 89: 6, 90: 6, 91: 6, 92: 6, 93: 6, 94: 6, 95: 6, 96: 6, 97: 6,
-  99: "4 float", 100: "4 volt-cutoff", 101: 6, 102: 6, 103: 5, 120: 6, 144: "4 float", 176: 6}
+  99: "4 float", 100: "4 volt-cutoff", 101: 6, 102: 6, 103: 5, 104: "—", 105: "4 soc-cutoff", 106: 6, 107: 6, 108: 6,
+  109: 6, 110: 3.3, 112: 6, 113: "—", 114: "—", 115: "4 ovf-derate", 116: "4 dischg-start", 118: 5, 119: 6, 120: 6, 121: 6,
+  124: "4 ovf-derate", 125: "4 soc-cutoff", 126: 6, 127: 6, 128: 6, 129: 6, 130: 6, 131: 6, 132: "—", 133: 2.3,
+  134: "4 uvf-derate", 135: "4 uvf-derate", 136: 6, 137: "—", 144: "4 float", 176: 6}
 limits:
   soc-cutoff:
     125: {min: 0, max: HR 105}

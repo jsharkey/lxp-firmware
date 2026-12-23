@@ -61,6 +61,20 @@ moved:
   HR092_097-reactive-power-curve.md: HR 92-97
   HR099_102-leadacid-charge.md: HR 99-102, HR 144
   HR103-MaxBackFlow.md: HR 103
+  HR104-DischgChgSWCMD.md: HR 104
+  HR105-EOD.md: HR 105
+  HR106_109-leadacid-temp-limits.md: HR 106-109
+  HR110-FunctionEn1.md: HR 110
+  HR112-SetSystemType.md: HR 112
+  HR113-SetComposedPhase.md: HR 113
+  HR114_119-clear-and-derate.md: HR 114-116, HR 118-119
   HR120-SysEnable.md: HR 120
+  HR121_125-reactive-derate-eps.md: HR 121, HR 124-125
+  HR126_131-OptimalChg_DisChg.md: HR 126-131
+  HR132_143-batcell-derate-powercmd.md: HR 132-143
+  HR145-OutputPrioConfig.md: HR 145
+  HR146-LineMode.md: HR 146
+  HR147_148-battery-capacity.md: HR 147-148
+  HR149_151-equalization.md: HR 149-151
 pending: [HR 176]
-gridboss: [IR 121-126, IR 140-152, IR 193-194, HR 0-16, HR 21-97, HR 99-102, HR 103, HR 120, HR 144, HR 176]
+gridboss: [IR 121-126, IR 140-152, IR 193-194, HR 0-16, HR 21-97, HR 99-102, HR 103, HR 104-110, HR 112-116, HR 118-119, HR 121, HR 124-143, HR 120, HR 144, HR 176]

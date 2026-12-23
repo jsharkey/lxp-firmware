@@ -4,9 +4,10 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 104 | DischgChgSWCMD | discharge/charge switch command | Per the Modbus PDF, a one-shot command to flip the battery's power direction (0 none, 1 discharge→charge, 2 charge→discharge). No model shows it acting: the 12000XP and 6000XP serve a constant 0, and the 18kPV holds a value (0 at boot) but refuses every write. The effect is not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 104 | DischgChgSWCMD | Switch between charge and discharge (command) | Flips the direction of the battery power, by the Modbus PDF. No model takes a write or shows an effect. 0 = none; 1 = discharge to charge; 2 = charge to discharge. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ## Behavior
 
@@ -20,6 +21,7 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 104 | DischgChgSWCMD | — | — | — | no | n/a (not served) | — |
@@ -44,9 +46,10 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 104 105 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 104 | DischgChgSWCMD | enum | 1 | 0 | no | low | no write accepted (0) |
+| HR 104 | DischgChgSWCMD | enum | 1 | 0 | no | low | read-only (0) |
 
 - **Served from:** `0x20009b20` (0 at boot).
 - **Shown as:** nothing. No `51xx` settings VP reads `0x20009b20`.
@@ -65,6 +68,7 @@
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 104 | DischgChgSWCMD | — | — | — | no | n/a (not served) | — |
@@ -81,9 +85,10 @@ HR 104 reads a constant 0 (no RAM read) and isn't on the segment LCD (`tools/seg
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 104 | DischgChgSWCMD | — | — | — | no | low | writes refused (0) |
+| HR 104 | DischgChgSWCMD | — | — | — | no | low | read-only (0) |
 
 ### Where each register lives (XR 60)
 
@@ -101,9 +106,10 @@ HR 104 reads a constant 0 (no RAM read) and isn't on the segment LCD (`tools/seg
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 104 | DischgChgSWCMD | — | — | — | no | n/a (inherited) | 0 only (0) |
+| HR 104 | DischgChgSWCMD | — | — | — | no | n/a (inherited) | Modbus 0-0 (0) |
 
 - **Left over from the inverters' settings block.** Leave it out of a config.
 

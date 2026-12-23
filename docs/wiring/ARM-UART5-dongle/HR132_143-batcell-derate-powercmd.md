@@ -4,22 +4,18 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 132 (byte order unstated) | BatCellVoltLow | Battery cell voltage lower limit | Cell voltage lower limit per the Modbus PDF, 0.1 V; which byte of HR 132 it is is unstated. Served on the 18kPV only (default 0, every write refused); 12000XP and 6000XP read 0. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 132 (byte order unstated) | BatCellVoltHigh | Battery cell voltage upper limit | Cell voltage upper limit per the Modbus PDF, 0.1 V, the other byte of HR 132. As BatCellVoltLow. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 133 low byte (inferred) | BatCellSerialNum | Battery cells in series | Cells in series, a count, inferred to be the low byte (boot `0x010F` = 15 series / 1 parallel). Served on all three models: 6000XP writes take 15-16, 18kPV 1-200 (and rewrite HR 99/100); no screen shows it. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 133 high byte (inferred) | BatCellParaNum | Battery cells in parallel | Cells (strings) in parallel, a count, the high byte. 6000XP writes take 1-10, 18kPV 1-200; no screen. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 134 | UVFDerateStartPoint | Under-frequency derate start | Under-frequency derate start frequency, 0.01 Hz. Served on the 18kPV only (writes 0-6000); 12000XP and 6000XP read 0. Derate behaviour not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 135 | UVFDerateEndPoint | Under-frequency derate end | Under-frequency derate end frequency, 0.01 Hz, held at or below HR 134 on the 18kPV; 12000XP and 6000XP read 0. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 136 | OVFDerateRatio | Frequency derate slope | Frequency-derate slope, %Pm/Hz (the Modbus PDF's name says over-frequency, its text under-frequency). Served on the 18kPV only, as a byte taking 0-100. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 137 | SpecLoadCompensate | Special-load compensation max | Special-load compensation cap, W (Modbus PDF meaning). Served on the 18kPV only; writes are acknowledged but not stored. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 138 | ChargePowerPercentCMD | Charge power percent | not served on any model; Modbus PDF meaning: charge power command, 0.1 % | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 139 | DischgPowerPercentCMD | Discharge power percent | not served on any model; Modbus PDF meaning: discharge power command, 0.1 % | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 140 | ACChgPowerCMD | AC-charge power percent | not served on any model; Modbus PDF meaning: AC-charge power command, 0.1 % | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 141 | ChgFirstPowerCMD | Charge-first power percent | not served on any model; Modbus PDF meaning: charge-first (PV charge priority) power command, 0.1 % | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 142 | ForcedDischgPowerCMD | Forced-discharge power percent | not served on any model; Modbus PDF meaning: forced-discharge power command, 0.1 % | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 143 | ActivePowerPercentCMD | Active power percent | not served on any model; Modbus PDF meaning: active-power command, 0.1 % | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 132 b0-7 | BatCellVoltLow | Cell voltage, lower limit | The lowest cell voltage, by the Modbus PDF. Which byte it is isn't stated. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 132 b8-15 | BatCellVoltHigh | Cell voltage, upper limit | The highest cell voltage, by the Modbus PDF. Which byte it is isn't stated. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 133 b0-7 | BatCellSerialNum | Cells in series | The number of battery cells in series. **18kPV:** A write also rewrites HR 99 and 100. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 133 b8-15 | BatCellParaNum | Cells in parallel | The number of battery cells in parallel. **18kPV:** A write also rewrites HR 99 and 100. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 134 | UVFDerateStartPoint | Under-frequency response, start | Below this grid frequency the inverter changes its power. **XR 60:** Needs HR 21 bit 1. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 135 | UVFDerateEndPoint | Under-frequency response, end | The grid frequency at which that change is complete. **XR 60:** For grid type 8: full output at this frequency. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 136 | OVFDerateRatio | Frequency derating, slope | How steeply the power follows the frequency. The Modbus PDF names it over-frequency but describes under-frequency. **XR 60:** A value of 40 gives about 67 % of rated power per Hz, which doesn't fit the PDF's unit. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 137 | SpecLoadCompensate | Special-load compensation, limit | The most power of the special-load compensation, by the Modbus PDF. **12000XP/6000XP/GridBOSS:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 138-143 | — | not served | Not served on any model: reads 0. | firmware trace |
 
 ## Behavior
 
@@ -34,22 +30,18 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 132 (byte order unstated) | BatCellVoltLow | — | — | — | no | n/a (not served) | — |
-| HR 132 (byte order unstated) | BatCellVoltHigh | — | — | — | no | n/a (not served) | — |
-| HR 133 low byte (inferred) | BatCellSerialNum | — | 1 | 0 | no | low | (15) |
-| HR 133 high byte (inferred) | BatCellParaNum | — | 1 | 0 | no | low | (1) |
+| HR 132 b0-7 | BatCellVoltLow | — | — | — | no | n/a (not served) | — |
+| HR 132 b8-15 | BatCellVoltHigh | — | — | — | no | n/a (not served) | — |
+| HR 133 b0-7 | BatCellSerialNum | — | 1 | 0 | no | low | (15) |
+| HR 133 b8-15 | BatCellParaNum | — | 1 | 0 | no | low | (1) |
 | HR 134 | UVFDerateStartPoint | — | — | — | no | n/a (not served) | — |
 | HR 135 | UVFDerateEndPoint | — | — | — | no | n/a (not served) | — |
 | HR 136 | OVFDerateRatio | — | — | — | no | n/a (not served) | — |
 | HR 137 | SpecLoadCompensate | — | — | — | no | n/a (not served) | — |
-| HR 138 | ChargePowerPercentCMD | — | — | — | no | n/a (not served) | — |
-| HR 139 | DischgPowerPercentCMD | — | — | — | no | n/a (not served) | — |
-| HR 140 | ACChgPowerCMD | — | — | — | no | n/a (not served) | — |
-| HR 141 | ChgFirstPowerCMD | — | — | — | no | n/a (not served) | — |
-| HR 142 | ForcedDischgPowerCMD | — | — | — | no | n/a (not served) | — |
-| HR 143 | ActivePowerPercentCMD | — | — | — | no | n/a (not served) | — |
+| HR 138-143 | — | — | — | — | no | n/a (not served) | — |
 
 ### Where each register lives
 
@@ -71,22 +63,18 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 132 144 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 132 (byte order unstated) | BatCellVoltLow | V | 0.1 | 1 | no | low | read only (0) |
-| HR 132 (byte order unstated) | BatCellVoltHigh | V | 0.1 | 1 | no | low | read only (0) |
-| HR 133 low byte (inferred) | BatCellSerialNum | — | 1 | 0 | no | medium | 1-200 |
-| HR 133 high byte (inferred) | BatCellParaNum | — | 1 | 0 | no | medium | 1-200 |
-| HR 134 | UVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | 0-6000 |
-| HR 135 | UVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | 0 up to HR 134 |
-| HR 136 | OVFDerateRatio | %Pm/Hz | 1 | 0 | no | medium | 0-100 |
-| HR 137 | SpecLoadCompensate | W | 1 | 0 | no | low | read only (writes not stored) |
-| HR 138 | ChargePowerPercentCMD | — | — | — | no | n/a (not served) | — |
-| HR 139 | DischgPowerPercentCMD | — | — | — | no | n/a (not served) | — |
-| HR 140 | ACChgPowerCMD | — | — | — | no | n/a (not served) | — |
-| HR 141 | ChgFirstPowerCMD | — | — | — | no | n/a (not served) | — |
-| HR 142 | ForcedDischgPowerCMD | — | — | — | no | n/a (not served) | — |
-| HR 143 | ActivePowerPercentCMD | — | — | — | no | n/a (not served) | — |
+| HR 132 b0-7 | BatCellVoltLow | V | 0.1 | 1 | no | low | read-only (0) |
+| HR 132 b8-15 | BatCellVoltHigh | V | 0.1 | 1 | no | low | read-only (0) |
+| HR 133 b0-7 | BatCellSerialNum | — | 1 | 0 | no | medium | Modbus 1-200 |
+| HR 133 b8-15 | BatCellParaNum | — | 1 | 0 | no | medium | Modbus 1-200 |
+| HR 134 | UVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | Modbus 0-6000; follows HR 135 |
+| HR 135 | UVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 0-6000; follows HR 134 |
+| HR 136 | OVFDerateRatio | %Pm/Hz | 1 | 0 | no | medium | Modbus 0-100 |
+| HR 137 | SpecLoadCompensate | W | 1 | 0 | no | low | any value; not stored |
+| HR 138-143 | — | — | — | — | no | n/a (not served) | — |
 
 ### Where each register lives (18kPV)
 
@@ -126,22 +114,18 @@ None has an LCD field. The 18kPV manual has no cell-count, cell-voltage, under-f
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 132 (byte order unstated) | BatCellVoltLow | — | — | — | no | n/a (not served) | — |
-| HR 132 (byte order unstated) | BatCellVoltHigh | — | — | — | no | n/a (not served) | — |
-| HR 133 low byte (inferred) | BatCellSerialNum | — | 1 | 0 | no | medium | 15-16 (15) |
-| HR 133 high byte (inferred) | BatCellParaNum | — | 1 | 0 | no | medium | 1-10 (1) |
+| HR 132 b0-7 | BatCellVoltLow | — | — | — | no | n/a (not served) | — |
+| HR 132 b8-15 | BatCellVoltHigh | — | — | — | no | n/a (not served) | — |
+| HR 133 b0-7 | BatCellSerialNum | — | 1 | 0 | no | medium | Modbus 15-16 (15) |
+| HR 133 b8-15 | BatCellParaNum | — | 1 | 0 | no | medium | Modbus 1-10 (1) |
 | HR 134 | UVFDerateStartPoint | — | — | — | no | n/a (not served) | — |
 | HR 135 | UVFDerateEndPoint | — | — | — | no | n/a (not served) | — |
 | HR 136 | OVFDerateRatio | — | — | — | no | n/a (not served) | — |
 | HR 137 | SpecLoadCompensate | — | — | — | no | n/a (not served) | — |
-| HR 138 | ChargePowerPercentCMD | — | — | — | no | n/a (not served) | — |
-| HR 139 | DischgPowerPercentCMD | — | — | — | no | n/a (not served) | — |
-| HR 140 | ACChgPowerCMD | — | — | — | no | n/a (not served) | — |
-| HR 141 | ChgFirstPowerCMD | — | — | — | no | n/a (not served) | — |
-| HR 142 | ForcedDischgPowerCMD | — | — | — | no | n/a (not served) | — |
-| HR 143 | ActivePowerPercentCMD | — | — | — | no | n/a (not served) | — |
+| HR 138-143 | — | — | — | — | no | n/a (not served) | — |
 
 ### Where each register lives (6000XP)
 
@@ -162,22 +146,18 @@ None has an LCD field. The 18kPV manual has no cell-count, cell-voltage, under-f
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 132 (byte order unstated) | BatCellVoltLow | V | 0.1 | 1 | no | low | writes refused (0) |
-| HR 132 (byte order unstated) | BatCellVoltHigh | V | 0.1 | 1 | no | low | writes refused (0) |
-| HR 133 low byte (inferred) | BatCellSerialNum | — | 1 | 0 | no | low | 1-200 (0) |
-| HR 133 high byte (inferred) | BatCellParaNum | — | 1 | 0 | no | low | 1-200 (0) |
-| HR 134 | UVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | 0-6000 (0) |
-| HR 135 | UVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | 0 to HR 134 (0) |
-| HR 136 | OVFDerateRatio | — | — | — | no | medium name, low unit | 0-100 (0) |
+| HR 132 b0-7 | BatCellVoltLow | V | 0.1 | 1 | no | low | read-only (0) |
+| HR 132 b8-15 | BatCellVoltHigh | V | 0.1 | 1 | no | low | read-only (0) |
+| HR 133 b0-7 | BatCellSerialNum | — | 1 | 0 | no | low | Modbus 1-200 (0) |
+| HR 133 b8-15 | BatCellParaNum | — | 1 | 0 | no | low | Modbus 1-200 (0) |
+| HR 134 | UVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | Modbus 0-6000; follows HR 135 (0) |
+| HR 135 | UVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 0-6000; follows HR 134 (0) |
+| HR 136 | OVFDerateRatio | — | — | — | no | medium name, low unit | Modbus 0-100 (0) |
 | HR 137 | SpecLoadCompensate | W | 1 | 0 | no | low | any value; not stored (0) |
-| HR 138 | ChargePowerPercentCMD | — | — | — | no | n/a (not served) | — |
-| HR 139 | DischgPowerPercentCMD | — | — | — | no | n/a (not served) | — |
-| HR 140 | ACChgPowerCMD | — | — | — | no | n/a (not served) | — |
-| HR 141 | ChgFirstPowerCMD | — | — | — | no | n/a (not served) | — |
-| HR 142 | ForcedDischgPowerCMD | — | — | — | no | n/a (not served) | — |
-| HR 143 | ActivePowerPercentCMD | — | — | — | no | n/a (not served) | — |
+| HR 138-143 | — | — | — | — | no | n/a (not served) | — |
 
 ### Where each register lives (XR 60)
 
@@ -210,22 +190,18 @@ None has an LCD field. The 18kPV manual has no cell-count, cell-voltage, under-f
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 132 (byte order unstated) | BatCellVoltLow | — | — | — | no | n/a (inherited) | 0 only (0) |
-| HR 132 (byte order unstated) | BatCellVoltHigh | — | — | — | no | n/a (inherited) | 0 only (0) |
-| HR 133 low byte (inferred) | BatCellSerialNum | — | — | — | no | n/a (inherited) | low byte 0-200 (0) |
-| HR 133 high byte (inferred) | BatCellParaNum | — | — | — | no | n/a (inherited) | low byte 0-200 (0) |
-| HR 134 | UVFDerateStartPoint | — | — | — | no | n/a (inherited) | 5696-6000 (5996) |
-| HR 135 | UVFDerateEndPoint | — | — | — | no | n/a (inherited) | 0-5996 (5696) |
-| HR 136 | OVFDerateRatio | — | — | — | no | n/a (inherited) | 0-100 (20) |
+| HR 132 b0-7 | BatCellVoltLow | — | — | — | no | n/a (inherited) | Modbus 0-0 (0) |
+| HR 132 b8-15 | BatCellVoltHigh | — | — | — | no | n/a (inherited) | Modbus 0-0 (0) |
+| HR 133 b0-7 | BatCellSerialNum | — | — | — | no | n/a (inherited) | Modbus 0-200 (0) |
+| HR 133 b8-15 | BatCellParaNum | — | — | — | no | n/a (inherited) | Modbus 0-200 (0) |
+| HR 134 | UVFDerateStartPoint | — | — | — | no | n/a (inherited) | Modbus 5696-6000 (5996) |
+| HR 135 | UVFDerateEndPoint | — | — | — | no | n/a (inherited) | Modbus 0-5996 (5696) |
+| HR 136 | OVFDerateRatio | — | — | — | no | n/a (inherited) | Modbus 0-100 (20) |
 | HR 137 | SpecLoadCompensate | — | — | — | no | n/a (not served) | — |
-| HR 138 | ChargePowerPercentCMD | — | — | — | no | n/a (not served) | — |
-| HR 139 | DischgPowerPercentCMD | — | — | — | no | n/a (not served) | — |
-| HR 140 | ACChgPowerCMD | — | — | — | no | n/a (not served) | — |
-| HR 141 | ChgFirstPowerCMD | — | — | — | no | n/a (not served) | — |
-| HR 142 | ForcedDischgPowerCMD | — | — | — | no | n/a (not served) | — |
-| HR 143 | ActivePowerPercentCMD | — | — | — | no | n/a (not served) | — |
+| HR 138-143 | — | — | — | — | no | n/a (not served) | — |
 
 - **Left over from the inverters' settings block.** Leave it out of a config.
 
