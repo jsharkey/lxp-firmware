@@ -116,7 +116,7 @@ write of 10 is refused ([HR105](HR105-EOD.md)).
 |---|---|---|---|
 | `soc-cutoff` | HR 125 → HR 105 | HR 125: 0 .. HR 105 · HR 105: HR 125 .. 90 | both |
 | `volt-cutoff` | HR 100 → HR 169 | HR 100: 400 .. HR 169 · HR 169: max(400, HR 100) .. 560 | both |
-| `float` | HR 144 → HR 99 | HR 144: 500 .. min(HR 99, 580) · HR 99: max(500, HR 144) .. 590 | both |
+| `float` | HR 144 → HR 99 | HR 144: 500 .. HR 99 · HR 99: max(500, HR 144) .. 590 | both |
 | `ac-chg-volt` | HR 158 → HR 159 | HR 158: 400 .. HR 159 − 20 · HR 159: HR 158 + 20 .. 590 | both |
 | `ac-chg-soc` | HR 160 → HR 67 | HR 160: 0 .. HR 67 − 1 · HR 67: HR 160 + 1 .. 100 | both |
 | `gen-chg-volt` | HR 194 → HR 195 | HR 194: 400 .. HR 195 − 20 · HR 195: HR 194 + 20 .. 590 | both |

@@ -320,6 +320,63 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `ReactivePowerPercentCMD` | The reactive power for modes 4 and 5 of HR 59, in % of rated power. | HR 61 | **HR 61** | HR 61 | HR 61 | HR 61 |
 | `PFCMD` | The power factor for mode 1 of HR 59. 750-1000 is one direction and 1750-2000 the other, where 1000 and 2000 are a power factor of 1. | HR 62 | **HR 62** | HR 62 | HR 62 | HR 62 |
 | `PowerSoftStartSlope` | How fast the output power rises after the unit connects. | HR 63 | HR 63 | HR 63 | HR 63 | HR 63 |
+| `ChargePowerPercentCMD` | The most charging power, in % of rated power. | HR 64 | HR 64 | HR 64 | HR 64 | HR 64 |
+| `DischgPowerPercentCMD` | The most discharging power, in % of rated power. | HR 65 | HR 65 | HR 65 | HR 65 | HR 65 |
+| `ACChgPowerCMD` | The most power taken from the grid to charge the battery. | HR 66 | **HR 66** | HR 66 | HR 66 | HR 66 |
+| `ACChgSOCLimit` | The SOC at which charging from the grid stops. | — | **HR 67** | — | HR 67 | HR 67 |
+| `ACChgStartHour` | The hour at which AC charge window 1 starts. | **HR 68 b0-7** | **HR 68 b0-7** | **HR 68 b0-7** | HR 68 b0-7 | HR 68 b0-7 |
+| `ACChgStartMinute` | The minute at which AC charge window 1 starts. | **HR 68 b8-15** | **HR 68 b8-15** | **HR 68 b8-15** | HR 68 b8-15 | HR 68 b8-15 |
+| `ACChgEndHour` | The hour at which AC charge window 1 ends. | **HR 69 b0-7** | **HR 69 b0-7** | **HR 69 b0-7** | HR 69 b0-7 | HR 69 b0-7 |
+| `ACChgEndMinute` | The minute at which AC charge window 1 ends. | **HR 69 b8-15** | **HR 69 b8-15** | **HR 69 b8-15** | HR 69 b8-15 | HR 69 b8-15 |
+| `ACChgStartHour1` | The hour at which AC charge window 2 starts. | **HR 70 b0-7** | **HR 70 b0-7** | **HR 70 b0-7** | HR 70 b0-7 | HR 70 b0-7 |
+| `ACChgStartMinute1` | The minute at which AC charge window 2 starts. | **HR 70 b8-15** | **HR 70 b8-15** | **HR 70 b8-15** | HR 70 b8-15 | HR 70 b8-15 |
+| `ACChgEndHour1` | The hour at which AC charge window 2 ends. | **HR 71 b0-7** | **HR 71 b0-7** | **HR 71 b0-7** | HR 71 b0-7 | HR 71 b0-7 |
+| `ACChgEndMinute1` | The minute at which AC charge window 2 ends. | **HR 71 b8-15** | **HR 71 b8-15** | **HR 71 b8-15** | HR 71 b8-15 | HR 71 b8-15 |
+| `ACChgStartHour2` | The hour at which AC charge window 3 starts. | **HR 72 b0-7** | **HR 72 b0-7** | **HR 72 b0-7** | HR 72 b0-7 | HR 72 b0-7 |
+| `ACChgStartMinute2` | The minute at which AC charge window 3 starts. | **HR 72 b8-15** | **HR 72 b8-15** | **HR 72 b8-15** | HR 72 b8-15 | HR 72 b8-15 |
+| `ACChgEndHour2` | The hour at which AC charge window 3 ends. | **HR 73 b0-7** | **HR 73 b0-7** | **HR 73 b0-7** | HR 73 b0-7 | HR 73 b0-7 |
+| `ACChgEndMinute2` | The minute at which AC charge window 3 ends. | **HR 73 b8-15** | **HR 73 b8-15** | **HR 73 b8-15** | HR 73 b8-15 | HR 73 b8-15 |
+| `ChgFirstPowerCMD` | The most PV power that charges the battery ahead of the loads. | — | **HR 74** | — | HR 74 | HR 74 |
+| `ChgFirstSOCLimit` | The SOC at which PV stops charging the battery ahead of the loads. | HR 75 | **HR 75** | HR 75 | HR 75 | HR 75 |
+| `ChgFirstStartHour` | The hour at which PV charge priority window 1 starts. | — | **HR 76 b0-7** | — | HR 76 b0-7 | HR 76 b0-7 |
+| `ChgFirstStartMinute` | The minute at which PV charge priority window 1 starts. | — | **HR 76 b8-15** | — | HR 76 b8-15 | HR 76 b8-15 |
+| `ChgFirstEndHour` | The hour at which PV charge priority window 1 ends. | — | **HR 77 b0-7** | — | HR 77 b0-7 | HR 77 b0-7 |
+| `ChgFirstEndMinute` | The minute at which PV charge priority window 1 ends. | — | **HR 77 b8-15** | — | HR 77 b8-15 | HR 77 b8-15 |
+| `ChgFirstStartHour1` | The hour at which PV charge priority window 2 starts. | — | **HR 78 b0-7** | — | HR 78 b0-7 | HR 78 b0-7 |
+| `ChgFirstStartMinute1` | The minute at which PV charge priority window 2 starts. | — | **HR 78 b8-15** | — | HR 78 b8-15 | HR 78 b8-15 |
+| `ChgFirstEndHour1` | The hour at which PV charge priority window 2 ends. | — | **HR 79 b0-7** | — | HR 79 b0-7 | HR 79 b0-7 |
+| `ChgFirstEndMinute1` | The minute at which PV charge priority window 2 ends. | — | **HR 79 b8-15** | — | HR 79 b8-15 | HR 79 b8-15 |
+| `ChgFirstStartHour2` | The hour at which PV charge priority window 3 starts. | — | **HR 80 b0-7** | — | HR 80 b0-7 | HR 80 b0-7 |
+| `ChgFirstStartMinute2` | The minute at which PV charge priority window 3 starts. | — | **HR 80 b8-15** | — | HR 80 b8-15 | HR 80 b8-15 |
+| `ChgFirstEndHour2` | The hour at which PV charge priority window 3 ends. | — | **HR 81 b0-7** | — | HR 81 b0-7 | HR 81 b0-7 |
+| `ChgFirstEndMinute2` | The minute at which PV charge priority window 3 ends. | — | **HR 81 b8-15** | — | HR 81 b8-15 | HR 81 b8-15 |
+| `ForcedDischgPowerCMD` | The most power of a forced discharge. | — | **HR 82** | — | HR 82 | HR 82 |
+| `ForcedDischgSOCLimit` | The SOC at which a forced discharge stops. | — | **HR 83** | — | HR 83 | HR 83 |
+| `ForcedDischgStartHour` | The hour at which forced discharge window 1 starts. | — | **HR 84 b0-7** | — | HR 84 b0-7 | HR 84 b0-7 |
+| `ForcedDischgStartMinute` | The minute at which forced discharge window 1 starts. | — | **HR 84 b8-15** | — | HR 84 b8-15 | HR 84 b8-15 |
+| `ForcedDischgEndHour` | The hour at which forced discharge window 1 ends. | — | **HR 85 b0-7** | — | HR 85 b0-7 | HR 85 b0-7 |
+| `ForcedDischgEndMinute` | The minute at which forced discharge window 1 ends. | — | **HR 85 b8-15** | — | HR 85 b8-15 | HR 85 b8-15 |
+| `ForcedDischgStartHour1` | The hour at which forced discharge window 2 starts. | — | **HR 86 b0-7** | — | HR 86 b0-7 | HR 86 b0-7 |
+| `ForcedDischgStartMinute1` | The minute at which forced discharge window 2 starts. | — | **HR 86 b8-15** | — | HR 86 b8-15 | HR 86 b8-15 |
+| `ForcedDischgEndHour1` | The hour at which forced discharge window 2 ends. | — | **HR 87 b0-7** | — | HR 87 b0-7 | HR 87 b0-7 |
+| `ForcedDischgEndMinute1` | The minute at which forced discharge window 2 ends. | — | **HR 87 b8-15** | — | HR 87 b8-15 | HR 87 b8-15 |
+| `ForcedDischgStartHour2` | The hour at which forced discharge window 3 starts. | — | **HR 88 b0-7** | — | HR 88 b0-7 | HR 88 b0-7 |
+| `ForcedDischgStartMinute2` | The minute at which forced discharge window 3 starts. | — | **HR 88 b8-15** | — | HR 88 b8-15 | HR 88 b8-15 |
+| `ForcedDischgEndHour2` | The hour at which forced discharge window 3 ends. | — | **HR 89 b0-7** | — | HR 89 b0-7 | HR 89 b0-7 |
+| `ForcedDischgEndMinute2` | The minute at which forced discharge window 3 ends. | — | **HR 89 b8-15** | — | HR 89 b8-15 | HR 89 b8-15 |
+| `EPSVoltageSet` | The voltage of the off-grid (EPS) output. Only the listed values are accepted. | **HR 90** | **HR 90** | **HR 90** | HR 90 | HR 90 |
+| `EPSFreqSet` | The frequency of the off-grid (EPS) output. | **HR 91** | **HR 91** | **HR 91** | HR 91 | HR 91 |
+| `LockInGridVForPFCurve` | The power factor curve starts above this grid voltage. | — | HR 92 | — | HR 92 | HR 92 |
+| `LockOutGridVForPFCurve` | The power factor curve stops below this grid voltage. | — | HR 93 | — | HR 93 | HR 93 |
+| `LockInPowerForQVCurve` | The Q(V) curve starts above this output power. | — | HR 94 | — | HR 94 | HR 94 |
+| `LockOutPowerForQVCurve` | The Q(V) curve stops below this output power. | — | HR 95 | — | HR 95 | HR 95 |
+| `DelayTimeForQVCurve` | How long the Q(V) curve waits before it responds. | — | HR 96 | — | HR 96 | HR 96 |
+| `DelayTimeForOverFDerate` | How slowly the active power follows a high grid frequency. | — | HR 97 | — | HR 97 | HR 97 |
+| `ChargeVoltRef_holding` | The lead-acid charge (absorb) voltage. | **HR 99** | **HR 99** | **HR 99** | HR 99 | HR 99 |
+| `CutVoltForDischg` | Off grid, the battery stops discharging at this voltage. It counts only when discharge is controlled by voltage. | **HR 100** | **HR 100** | **HR 100** | HR 100 | HR 100 |
+| `ChargeCurr` | The most battery charging current, for lithium and lead-acid. | **HR 101** | **HR 101** | **HR 101** | HR 101 | HR 101 |
+| `DischgCurr` | The most battery discharging current. | **HR 102** | **HR 102** | **HR 102** | HR 102 | HR 102 |
+| `FloatChargeVolt` | The lead-acid float voltage. | **HR 144** | **HR 144** | **HR 144** | HR 144 | HR 144 |
 | `MaxBackFlow` | Cap on the power sent out to the grid. It only matters while export is enabled (HR 21 bit 15). | HR 103 | **HR 103** | HR 103 | HR 103 | HR 103 |
 | `MaxGridInputPower` | Cap on the power drawn from the grid. How the firmware keeps to it is not traced. | **HR 176** | HR 176 | **HR 176** | HR 176 | HR 176 |
 | `stSysEnable_HalfHourACChrStartEn` | By the Modbus PDF, the enable for the half-hour schedule table in HR 126-131. No reader is traced. | HR 120 b0 | HR 120 b0 | HR 120 b0 | HR 120 b0 | HR 120 b0 |

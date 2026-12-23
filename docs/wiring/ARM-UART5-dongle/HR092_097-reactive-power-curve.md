@@ -4,14 +4,15 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 92 | LockInGridVForPFCurve | cos φ(P) lock-in voltage | Lock-in grid voltage (0.1 V) of the cos φ(P) curve, by the Modbus PDF. Served only on the 18kPV (writes 0-3000, default 2415); the 12000XP serves constant 0 and the 6000XP doesn't serve it. How the 18kPV uses it is not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 93 | LockOutGridVForPFCurve | cos φ(P) lock-out voltage | Lock-out grid voltage (0.1 V) of the cos φ(P) curve, by the Modbus PDF. 18kPV only (writes 0-3000, default 2300); constant 0 on the 12000XP, not served on the 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 94 | LockInPowerForQVCurve | Q(V) lock-in power | Lock-in power (%) of the Q(V) curve, by the Modbus PDF. 18kPV only (writes 0-100, default 20); constant 0 on the 12000XP, not served on the 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 95 | LockOutPowerForQVCurve | Q(V) lock-out power | Lock-out power (%) of the Q(V) curve, by the Modbus PDF. 18kPV only (writes 0-100, default 5); constant 0 on the 12000XP, not served on the 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 96 | DelayTimeForQVCurve | Q(V) time delay | Q(V) response delay, in the Modbus PDF's undefined "main period" unit. 18kPV only (any word accepted, default 0); constant 0 on the 12000XP, not served on the 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 97 | DelayTimeForOverFDerate | over-frequency derate delay | Delay of the over-frequency active-power derate (an active-power parameter, not reactive), in "main period" units, by the Modbus PDF. 18kPV only (writes 0-1000, default 0); constant 0 on the 12000XP, not served on the 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 92 | LockInGridVForPFCurve | Power factor curve, lock-in voltage | The power factor curve starts above this grid voltage. **18kPV:** How it is used isn't traced. **XR 60:** Used with HR 59 = 2 and grid type 8. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 93 | LockOutGridVForPFCurve | Power factor curve, lock-out voltage | The power factor curve stops below this grid voltage. **18kPV:** How it is used isn't traced. **XR 60:** Used with HR 59 = 2 and grid type 8. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 94 | LockInPowerForQVCurve | Q(V) curve, lock-in power | The Q(V) curve starts above this output power. **18kPV:** How it is used isn't traced. **XR 60:** Used only with grid type 8. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 95 | LockOutPowerForQVCurve | Q(V) curve, lock-out power | The Q(V) curve stops below this output power. **18kPV:** How it is used isn't traced. **XR 60:** Used only with grid type 8. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 96 | DelayTimeForQVCurve | Q(V) curve, delay | How long the Q(V) curve waits before it responds. **18kPV:** How it is used isn't traced. **XR 60:** It looks like mains cycles. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 97 | DelayTimeForOverFDerate | Over-frequency derating, delay | How slowly the active power follows a high grid frequency. **18kPV:** How it is used isn't traced. **XR 60:** A filter that settles in about this many mains cycles. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ## Behavior
 
@@ -26,6 +27,7 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 92 | LockInGridVForPFCurve | — | — | — | no | n/a (not served) | — |
@@ -49,14 +51,15 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 92 98 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 92 | LockInGridVForPFCurve | V | 0.1 | 1 | no | medium | 0-3000 (2415) |
-| HR 93 | LockOutGridVForPFCurve | V | 0.1 | 1 | no | medium | 0-3000 (2300) |
-| HR 94 | LockInPowerForQVCurve | % | 1 | 0 | no | medium | 0-100 (20) |
-| HR 95 | LockOutPowerForQVCurve | % | 1 | 0 | no | medium | 0-100 (5) |
-| HR 96 | DelayTimeForQVCurve | main period (unit undefined) | 1 | 0 | no | medium | any word (0) |
-| HR 97 | DelayTimeForOverFDerate | main period (unit undefined) | 1 | 0 | no | medium | 0-1000 (0) |
+| HR 92 | LockInGridVForPFCurve | V | 0.1 | 1 | no | medium | Modbus 0-3000; PDF 2300-3000 (2415) |
+| HR 93 | LockOutGridVForPFCurve | V | 0.1 | 1 | no | medium | Modbus 0-3000; PDF 1500-3000 (2300) |
+| HR 94 | LockInPowerForQVCurve | % | 1 | 0 | no | medium | Modbus 0-100 (20) |
+| HR 95 | LockOutPowerForQVCurve | % | 1 | 0 | no | medium | Modbus 0-100 (5) |
+| HR 96 | DelayTimeForQVCurve | main period (unit undefined) | 1 | 0 | no | medium | Modbus 0-65535; PDF 0-2000 (0) |
+| HR 97 | DelayTimeForOverFDerate | main period (unit undefined) | 1 | 0 | no | medium | Modbus 0-1000 (0) |
 
 | reg | served from | writes accepted | Modbus PDF range |
 |---|---|---|---|
@@ -83,6 +86,7 @@
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 92 | LockInGridVForPFCurve | — | — | — | no | n/a (not served) | — |
@@ -101,14 +105,15 @@
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 92 | LockInGridVForPFCurve | V | 0.1 | 1 | no | medium | 0-3000 (2415) |
-| HR 93 | LockOutGridVForPFCurve | V | 0.1 | 1 | no | medium | 0-3000 (2300) |
-| HR 94 | LockInPowerForQVCurve | % | 1 | 0 | no | medium | 0-100 (20) |
-| HR 95 | LockOutPowerForQVCurve | % | 1 | 0 | no | medium | 0-100 (5) |
-| HR 96 | DelayTimeForQVCurve | main period (unit undefined) | 1 | 0 | no | medium name, low unit | any value (0) |
-| HR 97 | DelayTimeForOverFDerate | mains cycles | 1 | 0 | no | medium | 0-1000 (0) |
+| HR 92 | LockInGridVForPFCurve | V | 0.1 | 1 | no | medium | Modbus 0-3000 (2415) |
+| HR 93 | LockOutGridVForPFCurve | V | 0.1 | 1 | no | medium | Modbus 0-3000 (2300) |
+| HR 94 | LockInPowerForQVCurve | % | 1 | 0 | no | medium | Modbus 0-100 (20) |
+| HR 95 | LockOutPowerForQVCurve | % | 1 | 0 | no | medium | Modbus 0-100 (5) |
+| HR 96 | DelayTimeForQVCurve | main period (unit undefined) | 1 | 0 | no | medium name, low unit | Modbus 0-65535 (0) |
+| HR 97 | DelayTimeForOverFDerate | mains cycles | 1 | 0 | no | medium | Modbus 0-1000 (0) |
 
 ### Where each register lives (XR 60)
 
@@ -135,14 +140,15 @@
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 92 | LockInGridVForPFCurve | — | — | — | no | n/a (inherited) | 0-3000 (0) |
-| HR 93 | LockOutGridVForPFCurve | — | — | — | no | n/a (inherited) | 0-3000 (0) |
-| HR 94 | LockInPowerForQVCurve | — | — | — | no | n/a (inherited) | 0-100 (0) |
-| HR 95 | LockOutPowerForQVCurve | — | — | — | no | n/a (inherited) | 0-100 (0) |
-| HR 96 | DelayTimeForQVCurve | — | — | — | no | n/a (inherited) | any word (5) |
-| HR 97 | DelayTimeForOverFDerate | — | — | — | no | n/a (inherited) | 0-1000 (0) |
+| HR 92 | LockInGridVForPFCurve | — | — | — | no | n/a (inherited) | Modbus 0-3000 (0) |
+| HR 93 | LockOutGridVForPFCurve | — | — | — | no | n/a (inherited) | Modbus 0-3000 (0) |
+| HR 94 | LockInPowerForQVCurve | — | — | — | no | n/a (inherited) | Modbus 0-100 (0) |
+| HR 95 | LockOutPowerForQVCurve | — | — | — | no | n/a (inherited) | Modbus 0-100 (0) |
+| HR 96 | DelayTimeForQVCurve | — | — | — | no | n/a (inherited) | Modbus 0-65535 (5) |
+| HR 97 | DelayTimeForOverFDerate | — | — | — | no | n/a (inherited) | Modbus 0-1000 (0) |
 
 - **Left over from the inverters' settings block.** Leave it out of a config.
 

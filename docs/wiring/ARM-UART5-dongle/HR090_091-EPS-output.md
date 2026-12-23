@@ -4,10 +4,11 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 90 | EPSVoltageSet | EPS (off-grid) output voltage set | Off-grid (EPS) output voltage, in whole volts, from a fixed option list that differs by model. 12000XP: 208, 220, 230, 240, 200, 127 (127 is the L-N value of the three-phase 127/220 V option; default 220 at cold boot); 6000XP: the same six (default 240 on a US profile; 127 isn't in its manual); 18kPV: 202, 208, 220, 230, 240 (default 230). Other values, including the Modbus PDF's 277, are refused. | HMI trace |
-| HR 91 | EPSFreqSet | EPS (off-grid) output frequency set | Off-grid output frequency, 50 or 60 Hz; other values are refused. On the 18kPV the same register is the LCD's rated `Grid Freq`, and writing 60 also reloads the 60 Hz grid-protection table (HR 25-62) and HR 21. Default 50 at cold boot on the 12000XP and 6000XP (60 on a 6000XP US profile). | HMI trace |
+| HR 90 | EPSVoltageSet | Off-grid output voltage | The voltage of the off-grid (EPS) output. Only the listed values are accepted. **12000XP:** `0x7F` = 127/220 V; `0xC8` = 200/100 V; `0xD0` = 208/120 V; `0xDC` = 220/110 V; `0xE6` = 230/115 V; `0xF0` = 240/120 V. 127 is per phase, for the three-phase 127/220 V option. **18kPV:** `0xCA` = 202 V; `0xD0` = 208 V; `0xDC` = 220 V; `0xE6` = 230 V; `0xF0` = 240 V. **6000XP:** `0x7F` = 127/220 V; `0xC8` = 200 V; `0xD0` = 208 V; `0xDC` = 220 V; `0xE6` = 230 V; `0xF0` = 240 V. 127 is per phase, for the three-phase 127/220 V option. The screen has it, the manual doesn't. The default is for a US unit. **XR 60:** `0xCA` = 202 V; `0xD0` = 208 V; `0xDC` = 220 V; `0xE6` = 230 V; `0xF0` = 240 V. **GridBOSS:** `0xCA` = 202 V; `0xD0` = 208 V; `0xDC` = 220 V; `0xE6` = 230 V; `0xF0` = 240 V. | HMI trace |
+| HR 91 | EPSFreqSet | Off-grid output frequency | The frequency of the off-grid (EPS) output. `0x32` = 50 Hz; `0x3C` = 60 Hz. **12000XP:** A cold boot reads 50, but the manual says 60. **18kPV:** ⚠️ Writing 60 also reloads the 60 Hz grid protection (HR 25-62) and HR 21. The screen calls it Grid Freq. **6000XP:** The default is for a US unit. | HMI trace |
 
 ## Behavior
 
@@ -22,10 +23,11 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 90 | EPSVoltageSet | V | 1 | 0 | yes | high | 208, 220, 230, 240, 200, 127 (220) |
-| HR 91 | EPSFreqSet | Hz | 1 | 0 | yes | very high | 50, 60 (50 at cold boot; manual 60) |
+| HR 90 | EPSVoltageSet | V | 1 | 0 | yes | high | HMI 127, 200, 208, 220, 230, 240; Modbus 127, 200, 208, 220, 230, 240 (220) |
+| HR 91 | EPSFreqSet | Hz | 1 | 0 | yes | very high | HMI 50, 60; Modbus 50, 60 (50) |
 
 ### Where each register lives
 
@@ -69,10 +71,11 @@ The manual's Monitor Center chapter also has both settings (§16.2, p.67, Fig 16
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 90 92 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 90 | EPSVoltageSet | V | 1 | 0 | no | high | 202, 208, 220, 230, 240 (230) |
-| HR 91 | EPSFreqSet | Hz | 1 | 0 | yes | very high | 50, 60 (50) |
+| HR 90 | EPSVoltageSet | V | 1 | 0 | no | high | Modbus 202, 208, 220, 230, 240 (230) |
+| HR 91 | EPSFreqSet | Hz | 1 | 0 | yes | very high | LCD 50, 60; Modbus 50, 60 (50) |
 
 | reg | served from | VP | shown as |
 |---|---|---|---|
@@ -104,10 +107,11 @@ The manual's Monitor Center chapter also has both settings (§16.2, p.67, Fig 16
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 90 | EPSVoltageSet | V | 1 | 0 | yes | very high | 127, 200, 208, 220, 230, 240 (240 on a US profile; emulated 220) |
-| HR 91 | EPSFreqSet | Hz | 1 | 0 | yes | very high | 50, 60 (60 on a US profile; emulated 50) |
+| HR 90 | EPSVoltageSet | V | 1 | 0 | yes | very high | LCD 127, 200, 208, 220, 230, 240; Modbus 127, 200, 208, 220, 230, 240 (240) |
+| HR 91 | EPSFreqSet | Hz | 1 | 0 | yes | very high | LCD 50, 60; Modbus 50, 60 (60) |
 
 ### Where each register lives (6000XP)
 
@@ -150,10 +154,11 @@ captured.
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 90 | EPSVoltageSet | V | 1 | 0 | no | medium | 202, 208, 220, 230, 240 (230) |
-| HR 91 | EPSFreqSet | Hz | 1 | 0 | no | medium | 50, 60 (50) |
+| HR 90 | EPSVoltageSet | V | 1 | 0 | no | medium | Modbus 202, 208, 220, 230, 240 (230) |
+| HR 91 | EPSFreqSet | Hz | 1 | 0 | no | medium | Modbus 50, 60 (50) |
 
 ### Where each register lives (XR 60)
 
@@ -173,10 +178,11 @@ captured.
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 90 | EPSVoltageSet | — | — | — | no | n/a (inherited) | 202, 208, 220, 230, 240 (240) |
-| HR 91 | EPSFreqSet | — | — | — | no | n/a (inherited) | 50, 60 (60) |
+| HR 90 | EPSVoltageSet | — | — | — | no | n/a (inherited) | Modbus 202, 208, 220, 230, 240 (240) |
+| HR 91 | EPSFreqSet | — | — | — | no | n/a (inherited) | Modbus 50, 60 (60) |
 
 - **Left over from the inverters' settings block.** Leave it out of a config.
 

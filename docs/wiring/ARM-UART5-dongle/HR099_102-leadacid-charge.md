@@ -4,13 +4,14 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 99 | ChargeVoltRef | lead-acid charge voltage | Lead-acid charge (absorb/CV) voltage, 0.1 V. It is also the ceiling on a BMS pack's own charge-voltage request (IR 83 = min(pack limit, HR 99)), so it matters with lithium too. Default 57.4 V (56.4 V after selecting lead-acid); write range is per model (12000XP up to 59.0 V with no floor at 50 V; 18kPV 54.0-59.0 V; 6000XP 48.0-59.0 V). | HMI trace |
-| HR 100 | CutVoltForDischg | discharge cut-off voltage | Off-grid discharge cut-off voltage, 0.1 V, used when discharge control is by voltage. Default 42.0 V; the 12000XP accepts 40.0-49.9 V, the 18kPV only its default 40.0 V, the 6000XP 40.0 V up to the lower of HR 169 / HR 162. | HMI trace |
-| HR 101 | ChargeCurr | charge current limit | Battery charge-current limit, whole amps (the 12000XP holds it internally in 0.1 A); applies to lithium as well as lead-acid. 12000XP and 18kPV 0-250 A (12000XP default 250), 6000XP 0-110 A (default 110). In a battery-shared parallel system the 12000XP master's value is a system total, capped at 3520 A. | HMI trace |
-| HR 102 | DischgCurr | discharge current limit | Battery discharge-current limit, whole amps. 12000XP and 18kPV accept up to 250 A (12000XP default 250), 6000XP 0-110 A (default 110). Parallel behaviour as HR 101. | HMI trace |
-| HR 144 | FloatChargeVolt | lead-acid floating voltage | Lead-acid float voltage, 0.1 V, at or below the charge voltage (HR 99). Default 54.0 V. Writes are refused unless the battery type is lead-acid (12000XP, 6000XP); then 48.0 V up to HR 99 (12000XP also ≤ 58.0 V); the 18kPV accepts 50.0-55.0 V. | HMI trace |
+| HR 99 | ChargeVoltRef | Charge voltage | The lead-acid charge (absorb) voltage. **12000XP:** It also caps the charge voltage that a lithium battery asks for (IR 83). Choosing lead-acid sets it to 56.4 V. | HMI trace |
+| HR 100 | CutVoltForDischg | Off-grid discharge cut-off voltage | Off grid, the battery stops discharging at this voltage. It counts only when discharge is controlled by voltage. | HMI trace |
+| HR 101 | ChargeCurr | Charge current limit | The most battery charging current, for lithium and lead-acid. **12000XP:** With a shared battery, the master's value is for the whole system. **XR 60:** The inverter and battery limits are far below the write range. | HMI trace |
+| HR 102 | DischgCurr | Discharge current limit | The most battery discharging current. **12000XP:** With a shared battery, the master's value is for the whole system. **6000XP:** The manual's top of 140 A looks like a mistake. **XR 60:** The inverter and battery limits are far below the write range. | HMI trace |
+| HR 144 | FloatChargeVolt | Float voltage | The lead-acid float voltage. **12000XP:** Refused unless the battery type is lead-acid. **6000XP:** Refused unless the battery type is lead-acid. | HMI trace |
 
 ## Behavior
 
@@ -29,13 +30,14 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 99 | ChargeVoltRef | V | 0.1 | 1 | yes | very high | HMI 480-590; Modbus write up to 590, also below 500 (574) |
-| HR 100 | CutVoltForDischg | V | 0.1 | 1 | yes | very high | 400-499 (420) |
-| HR 101 | ChargeCurr | A | 1 | 0 | yes | very high | 0-250 single, up to 3520 battery-shared parallel (250) |
-| HR 102 | DischgCurr | A | 1 | 0 | yes | very high | up to 250 single, up to 3520 battery-shared parallel (250) |
-| HR 144 | FloatChargeVolt | V | 0.1 | 1 | yes | very high | 480 to min(HR 99, 580), lead-acid only (540) |
+| HR 99 | ChargeVoltRef | V | 0.1 | 1 | yes | very high | HMI 480-590; manual 500-590; Modbus 480-590 (574) |
+| HR 100 | CutVoltForDischg | V | 0.1 | 1 | yes | very high | manual 400-560; Modbus 400-560; follows HR 162, HR 169 (420) |
+| HR 101 | ChargeCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 0-250, 0-3520 parallel (250) |
+| HR 102 | DischgCurr | A | 1 | 0 | yes | very high | manual 1-250; Modbus 0-250, 0-3520 parallel (250) |
+| HR 144 | FloatChargeVolt | V | 0.1 | 1 | yes | very high | manual 500-580; Modbus 480-580; follows HR 99 (540) |
 
 ### Where each register lives
 
@@ -83,13 +85,14 @@ The Modbus PDF prints the unit of HR 101 and 102 as `%A`; the rendering proves w
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 99 103 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 99 | ChargeVoltRef | V | 0.1 | 1 | yes | very high | 540-590 |
-| HR 100 | CutVoltForDischg | V | 0.1 | 1 | yes | very high | 400 only (400) |
-| HR 101 | ChargeCurr | A | 1 | 0 | yes | very high | 0-250 |
-| HR 102 | DischgCurr | A | 1 | 0 | yes | very high | 0-250 |
-| HR 144 | FloatChargeVolt | V | 0.1 | 1 | yes | very high | 500-550 |
+| HR 99 | ChargeVoltRef | V | 0.1 | 1 | yes | very high | Modbus 500-590; follows HR 144 |
+| HR 100 | CutVoltForDischg | V | 0.1 | 1 | yes | very high | manual 400-520; Modbus 400-560; follows HR 169 (400) |
+| HR 101 | ChargeCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 0-250 |
+| HR 102 | DischgCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 0-250 |
+| HR 144 | FloatChargeVolt | V | 0.1 | 1 | yes | very high | Modbus 500-590; follows HR 99 |
 
 | reg | served from | VP | shown as |
 |---|---|---|---|
@@ -99,15 +102,16 @@ The Modbus PDF prints the unit of HR 101 and 102 as `%A`; the rendering proves w
 | HR 102 | u16 `0x200089b0` | `513D` | discharge page (p22, p30) `Discharge current limit(A)`, 5.0 |
 | HR 144 | u16 `0x200089aa` | `512E` | lead-acid page (p26, p33) `Float voltage(V)`, s16 3.1 |
 
-**Writes** (with the defaults loaded):
+**Writes** (with the defaults loaded, and with the linked setting raised, `tools/hr_write_order.py --model 18k`):
 
-- **HR 99** accepts 540-590 and **HR 144** accepts 500-550 (float ≤ absorb).
-- **HR 100** accepts only its default, 400. What pins it isn't known: raising HR 118 (derate start) to 500 doesn't widen it.
+- **HR 99** accepts 540-590 and **HR 144** accepts 500-550 (float ≤ absorb). They follow each other: with HR 99 at 590, HR 144 takes 500-590.
+- **HR 100** accepts only its default, 400, because HR 169 holds it down. With HR 169 at 560 it takes 400-560.
 - **HR 101 and 102** accept 0-250.
 
 ### Why these ratings (18kPV)
 
-All five are **very high:** LCD trace + 18kPV manual + Modbus PDF. The manual gives no ranges or defaults for any of them.
+All five are **very high:** LCD trace + 18kPV manual + Modbus PDF. The current manual (v2.7.6) gives no ranges or defaults for any of them.
+The portal figures of v2.4.2 (p.44, p.50, p.52) print the ranges inside the input boxes: HR 100 40-52 V, HR 101 and 102 0-250 A.
 
 | field | 18kPV manual |
 |---|---|
@@ -122,13 +126,14 @@ All five are **very high:** LCD trace + 18kPV manual + Modbus PDF. The manual gi
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 99 | ChargeVoltRef | V | 0.1 | 1 | yes | very high | 480-590 (574) |
-| HR 100 | CutVoltForDischg | V | 0.1 | 1 | yes | very high | 400 to min(HR 162, HR 169) (420) |
-| HR 101 | ChargeCurr | A | 1 | 0 | yes | very high | 0-110 (110) |
-| HR 102 | DischgCurr | A | 1 | 0 | yes | very high | 0-110 (110) |
-| HR 144 | FloatChargeVolt | V | 0.1 | 1 | yes | very high | 480 to HR 99, lead-acid only (540) |
+| HR 99 | ChargeVoltRef | V | 0.1 | 1 | yes | very high | manual 500-590; Modbus 480-590 (574) |
+| HR 100 | CutVoltForDischg | V | 0.1 | 1 | yes | very high | manual 400-560; Modbus 400-560; follows HR 162, HR 169 (420) |
+| HR 101 | ChargeCurr | A | 1 | 0 | yes | very high | manual 0-125; Modbus 0-110 (110) |
+| HR 102 | DischgCurr | A | 1 | 0 | yes | very high | manual 10-140; Modbus 0-110 (110) |
+| HR 144 | FloatChargeVolt | V | 0.1 | 1 | yes | very high | manual 500-560; Modbus 480-580; follows HR 99 (540) |
 
 ### Where each register lives (6000XP)
 
@@ -170,13 +175,14 @@ All five are **very high:** LCD trace + 6000XP manual (table above) + Modbus PDF
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 99 | ChargeVoltRef | V | 0.1 | 1 | no | medium | 1000-1180 (1050) |
-| HR 100 | CutVoltForDischg | V | 0.1 | 1 | no | medium | 750 (750) |
-| HR 101 | ChargeCurr | A | 1 | 0 | no | medium | 0-2240 (120) |
-| HR 102 | DischgCurr | A | 1 | 0 | no | medium | 0-2240 (120) |
-| HR 144 | FloatChargeVolt | V | 0.1 | 1 | no | medium | 800-1050 (1000) |
+| HR 99 | ChargeVoltRef | V | 0.1 | 1 | no | medium | Modbus 800-1180; follows HR 144 (1050) |
+| HR 100 | CutVoltForDischg | V | 0.1 | 1 | no | medium | Modbus 750-1180; follows HR 169 (750) |
+| HR 101 | ChargeCurr | A | 1 | 0 | no | medium | Modbus 0-2240 (120) |
+| HR 102 | DischgCurr | A | 1 | 0 | no | medium | Modbus 0-2240 (120) |
+| HR 144 | FloatChargeVolt | V | 0.1 | 1 | no | medium | Modbus 800-1180; follows HR 99 (1000) |
 
 ### Where each register lives (XR 60)
 
@@ -201,13 +207,14 @@ All five are **very high:** LCD trace + 6000XP manual (table above) + Modbus PDF
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 99 | ChargeVoltRef | — | — | — | no | n/a (inherited) | 540-590 (550) |
-| HR 100 | CutVoltForDischg | — | — | — | no | n/a (inherited) | 400 (400) |
-| HR 101 | ChargeCurr | — | — | — | no | n/a (inherited) | 0-104 (104) |
-| HR 102 | DischgCurr | — | — | — | no | n/a (inherited) | 0-104 (104) |
-| HR 144 | FloatChargeVolt | — | — | — | no | n/a (inherited) | 500-550 (540) |
+| HR 99 | ChargeVoltRef | — | — | — | no | n/a (inherited) | Modbus 540-590 (550) |
+| HR 100 | CutVoltForDischg | — | — | — | no | n/a (inherited) | Modbus 400-400 (400) |
+| HR 101 | ChargeCurr | — | — | — | no | n/a (inherited) | Modbus 0-104 (104) |
+| HR 102 | DischgCurr | — | — | — | no | n/a (inherited) | Modbus 0-104 (104) |
+| HR 144 | FloatChargeVolt | — | — | — | no | n/a (inherited) | Modbus 500-550 (540) |
 
 - **Left over from the inverters' settings block.** Leave it out of a config.
 
@@ -300,9 +307,11 @@ All five are **very high:** LCD trace + 6000XP manual (table above) + Modbus PDF
 ### Conflicts
 
 - **HR 99 range (12000XP):** the Modbus PDF and the manual say 50.0-59.0 V. The HMI editor allows 48.0-59.0 V (the 07-series
-  change "#10 min 50 → 48 V", [docs/11](../../11-12000xp-revisions.md)), and the Modbus write accepts below 50.0 V, up to 59.0 V.
+  change "#10 min 50 → 48 V", [docs/11](../../11-12000xp-revisions.md)), and so does the Modbus write: 480-590, checked value by value from 0
+  to 600 (`tools/hr_write_order.py --model 12k seq - 99 0 600`).
 - **HR 100 range (12000XP):** the Modbus PDF says 40.0-50.0 V, the manual 40-56 V. The HMI editor allows 40.0 V up to at most
-  56.0 V, further clamped by other settings (`sub_08009dac` reads `0x2000c903`). The Modbus write enforces 400-499.
+  56.0 V, further clamped by other settings (`sub_08009dac` reads `0x2000c903`). The Modbus write takes 400 up to the lower of HR 162 and
+  HR 169: 499 with their defaults, and 560 once they are raised (`tools/hr_write_order.py --model 12k seq 162=560,169=580 100 390 590`).
 - **HR 144 floor (12000XP):** the firmware takes 48.0 V; the manual (50-58 V, below the charge voltage) and the Modbus PDF
   (50.0-56.0 V) say 50 V.
 - **HR 101/102 parallel maximum (12000XP):** the manual's 0-4480 A (p.65, p.68) disagrees with the firmware's 3520 A cap

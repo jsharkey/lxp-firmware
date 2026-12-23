@@ -56,7 +56,11 @@ moved:
   HR023_024-ConnectTime_ReconnectTime.md: HR 23-24
   HR025_062-grid-protection.md: HR 25-62
   HR063-PowerSoftStartSlope.md: HR 63
+  HR064_089-charge-discharge-schedule.md: HR 64-89
+  HR090_091-EPS-output.md: HR 90-91
+  HR092_097-reactive-power-curve.md: HR 92-97
+  HR099_102-leadacid-charge.md: HR 99-102, HR 144
   HR103-MaxBackFlow.md: HR 103
   HR120-SysEnable.md: HR 120
 pending: [HR 176]
-gridboss: [IR 121-126, IR 140-152, IR 193-194, HR 0-16, HR 21-63, HR 103, HR 120, HR 176]
+gridboss: [IR 121-126, IR 140-152, IR 193-194, HR 0-16, HR 21-97, HR 99-102, HR 103, HR 120, HR 144, HR 176]

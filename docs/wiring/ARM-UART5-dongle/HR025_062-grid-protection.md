@@ -203,9 +203,9 @@ What the names rest on:
 | HR 57 | V1H | V | 0.1 | 1 | no | medium | Modbus 0-3200 (2520) |
 | HR 58 | V2H | V | 0.1 | 1 | no | medium | Modbus 2301-3200 (2600) |
 | HR 59 | ReactivePowerCMDType | enum | — | — | no | high | Modbus 0-7 (0) |
-| HR 60 | ActivePowerPercentCMD | % | 1 | 0 | no | high | Modbus 0-100 (100) |
-| HR 61 | ReactivePowerPercentCMD | % | 1 | 0 | no | high | Modbus 0-80; PDF 0-60 (100) |
-| HR 62 | PFCMD | — | 0.001 | 3 | no | high | Modbus 750-1000 (1000) |
+| HR 60 | ActivePowerPercentCMD | % | 1 | 0 | no | high | manual 0-100; Modbus 0-100 (100) |
+| HR 61 | ReactivePowerPercentCMD | % | 1 | 0 | no | high | manual 0-60; Modbus 0-80; PDF 0-60 (100) |
+| HR 62 | PFCMD | — | 0.001 | 3 | no | high | manual 750-1000, 1750-2000; Modbus 750-1000 (1000) |
 
 ### Where each register lives (18kPV)
 
@@ -280,6 +280,8 @@ grid standard holds different ones. The 0.06 s trip-time default is short for a 
 - **The emulated defaults of HR 25-28 are a 50 Hz profile**, so they don't contradict the Lux values.
 - **The current 18kPV manual** says only to pick the grid regulation (p.50). It gives no trip values or ranges, so the write limits are
   firmware-only, and it doesn't mention HR 25-28, 41 or 54-62 (searched: connect range, Q(V), power factor, reactive, active power, PF).
+- **The portal figure of v2.4.2** (p.49) prints ranges inside some input boxes: HR 60 0-100 %, HR 61 0-60 %, HR 62 750-1000 and 1750-2000.
+  The boxes of the connect and trip points are empty.
 
 <a id="6000xp-serving-ccaa-xx12xx"></a>
 

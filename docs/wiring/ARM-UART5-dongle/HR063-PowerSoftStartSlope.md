@@ -7,7 +7,7 @@
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 63 | PowerSoftStartSlope | Power soft-start rate | How fast the output power rises after the unit connects. **12000XP:** Kept in steps of 10. **18kPV:** The unit isn't traced. The Modbus PDF's 1-4000 doesn't hold. **6000XP:** Kept in steps of 10. **XR 60:** Used only with HR 21 bit 6 set. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 63 | PowerSoftStartSlope | Power soft-start rate | How fast the output power rises after the unit connects. **12000XP:** Kept in steps of 10. **18kPV:** The unit isn't traced; the manual gives 1-100 %/min. The Modbus PDF's 1-4000 doesn't hold. **6000XP:** Kept in steps of 10. **XR 60:** Used only with HR 21 bit 6 set. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ## Behavior
 
@@ -56,7 +56,7 @@ stored value has no effect.
 
 - **Served from:** u16 `0x20008950`, as written, with no ÷10 rounding.
 - **Shown as:** nothing. No VP carries it.
-- **Writes:** 0-60000 accepted; anything above is refused.
+- **Writes:** 0-60000 accepted; anything above is refused. The portal figure of the v2.4.2 manual (p.49) gives 1-100 %/min.
 - **Used:** `RAMXREF_FW=reference/FAAB-1Bxx_20240528_App.bin tools/ramxref.py 0x20008950` finds a reader `sub_080232b4` that
   copies it big-endian into bytes `0x19`/`0x1a` of an outbound frame, right after a byte that is HR 65 (`0x20008909`) or a
   constant 100, depending on mode flags. Which link that frame travels on is not traced. So HR 63 is a live control

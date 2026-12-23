@@ -102,10 +102,67 @@ HR:
   61: {field: ReactivePowerPercentCMD, rating: inherited, range: {write: "0-80, 100"}, default: 100}
   62: {field: PFCMD, rating: inherited, range: {write: "750-1000, 1750-2000"}, default: 1000}
   63: {field: PowerSoftStartSlope, rating: inherited, range: {write: 0-60000}, default: 1000}
+  64: {field: ChargePowerPercentCMD, rating: inherited, range: {write: 0-100}, default: 100}
+  65: {field: DischgPowerPercentCMD, rating: inherited, range: {write: 0-100}, default: 100}
+  66: {field: ACChgPowerCMD, rating: inherited, range: {write: 0-50}, default: 50}
+  67: {field: ACChgSOCLimit, rating: inherited, range: {write: 1-100}, default: 100}
+  68 b0-7: {field: ACChgStartHour, rating: inherited, range: {write: 0-23}, default: 0}
+  68 b8-15: {field: ACChgStartMinute, rating: inherited, range: {write: 0-59}, default: 0}
+  69 b0-7: {field: ACChgEndHour, rating: inherited, range: {write: 0-23}, default: 0}
+  69 b8-15: {field: ACChgEndMinute, rating: inherited, range: {write: 0-59}, default: 0}
+  70 b0-7: {field: ACChgStartHour1, rating: inherited, range: {write: 0-23}, default: 0}
+  70 b8-15: {field: ACChgStartMinute1, rating: inherited, range: {write: 0-59}, default: 0}
+  71 b0-7: {field: ACChgEndHour1, rating: inherited, range: {write: 0-23}, default: 0}
+  71 b8-15: {field: ACChgEndMinute1, rating: inherited, range: {write: 0-59}, default: 0}
+  72 b0-7: {field: ACChgStartHour2, rating: inherited, range: {write: 0-23}, default: 0}
+  72 b8-15: {field: ACChgStartMinute2, rating: inherited, range: {write: 0-59}, default: 0}
+  73 b0-7: {field: ACChgEndHour2, rating: inherited, range: {write: 0-23}, default: 0}
+  73 b8-15: {field: ACChgEndMinute2, rating: inherited, range: {write: 0-59}, default: 0}
+  74: {field: ChgFirstPowerCMD, rating: inherited, range: {write: 50-50}, default: 50}
+  75: {field: ChgFirstSOCLimit, rating: inherited, range: {write: 0-100}, default: 100}
+  76 b0-7: {field: ChgFirstStartHour, rating: inherited, range: {write: 0-23}, default: 0}
+  76 b8-15: {field: ChgFirstStartMinute, rating: inherited, range: {write: 0-59}, default: 0}
+  77 b0-7: {field: ChgFirstEndHour, rating: inherited, range: {write: 0-23}, default: 0}
+  77 b8-15: {field: ChgFirstEndMinute, rating: inherited, range: {write: 0-59}, default: 0}
+  78 b0-7: {field: ChgFirstStartHour1, rating: inherited, range: {write: 0-23}, default: 0}
+  78 b8-15: {field: ChgFirstStartMinute1, rating: inherited, range: {write: 0-59}, default: 0}
+  79 b0-7: {field: ChgFirstEndHour1, rating: inherited, range: {write: 0-23}, default: 0}
+  79 b8-15: {field: ChgFirstEndMinute1, rating: inherited, range: {write: 0-59}, default: 0}
+  80 b0-7: {field: ChgFirstStartHour2, rating: inherited, range: {write: 0-23}, default: 0}
+  80 b8-15: {field: ChgFirstStartMinute2, rating: inherited, range: {write: 0-59}, default: 0}
+  81 b0-7: {field: ChgFirstEndHour2, rating: inherited, range: {write: 0-23}, default: 0}
+  81 b8-15: {field: ChgFirstEndMinute2, rating: inherited, range: {write: 0-59}, default: 0}
+  82: {field: ForcedDischgPowerCMD, rating: inherited, range: {write: 50-50}, default: 50}
+  83: {field: ForcedDischgSOCLimit, rating: inherited, range: {write: 0-100}, default: 20}
+  84 b0-7: {field: ForcedDischgStartHour, rating: inherited, range: {write: 0-23}, default: 0}
+  84 b8-15: {field: ForcedDischgStartMinute, rating: inherited, range: {write: 0-59}, default: 0}
+  85 b0-7: {field: ForcedDischgEndHour, rating: inherited, range: {write: 0-23}, default: 0}
+  85 b8-15: {field: ForcedDischgEndMinute, rating: inherited, range: {write: 0-59}, default: 0}
+  86 b0-7: {field: ForcedDischgStartHour1, rating: inherited, range: {write: 0-23}, default: 0}
+  86 b8-15: {field: ForcedDischgStartMinute1, rating: inherited, range: {write: 0-59}, default: 0}
+  87 b0-7: {field: ForcedDischgEndHour1, rating: inherited, range: {write: 0-23}, default: 0}
+  87 b8-15: {field: ForcedDischgEndMinute1, rating: inherited, range: {write: 0-59}, default: 0}
+  88 b0-7: {field: ForcedDischgStartHour2, rating: inherited, range: {write: 0-23}, default: 0}
+  88 b8-15: {field: ForcedDischgStartMinute2, rating: inherited, range: {write: 0-59}, default: 0}
+  89 b0-7: {field: ForcedDischgEndHour2, rating: inherited, range: {write: 0-23}, default: 0}
+  89 b8-15: {field: ForcedDischgEndMinute2, rating: inherited, range: {write: 0-59}, default: 0}
+  90: {field: EPSVoltageSet, rating: inherited, range: {write: "202, 208, 220, 230, 240"}, default: 240, values: {202: "202 V", 208: "208 V", 220: "220 V", 230: "230 V", 240: "240 V"}}
+  91: {field: EPSFreqSet, rating: inherited, range: {write: "50, 60"}, default: 60}
+  92: {field: LockInGridVForPFCurve, rating: inherited, range: {write: 0-3000}, default: 0}
+  93: {field: LockOutGridVForPFCurve, rating: inherited, range: {write: 0-3000}, default: 0}
+  94: {field: LockInPowerForQVCurve, rating: inherited, range: {write: 0-100}, default: 0}
+  95: {field: LockOutPowerForQVCurve, rating: inherited, range: {write: 0-100}, default: 0}
+  96: {field: DelayTimeForQVCurve, rating: inherited, range: {write: 0-65535}, default: 5}
+  97: {field: DelayTimeForOverFDerate, rating: inherited, range: {write: 0-1000}, default: 0}
+  99: {field: ChargeVoltRef_holding, rating: inherited, range: {write: 540-590}, default: 550}
+  100: {field: CutVoltForDischg, rating: inherited, range: {write: 400-400}, default: 400}
+  101: {field: ChargeCurr, rating: inherited, range: {write: 0-104}, default: 104}
+  102: {field: DischgCurr, rating: inherited, range: {write: 0-104}, default: 104}
   103: {field: MaxBackFlow, rating: inherited, range: {write: 0-255}, default: 120}
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, rating: inherited, range: {write: 0-1}, default: 0}
   120 b1-3: {field: stSysEnable_ACChargeType, rating: inherited, range: {write: 0-7}, default: 0}
   120 b4-5: {field: stSysEnable_DischgCtrlType, rating: inherited, range: {write: 0-3}, default: 0}
   120 b6: {field: stSysEnable_OnGridEODType, rating: inherited, range: {write: 0-1}, default: 0}
   120 b7: {field: stSysEnable_GenChargeType, rating: inherited, range: {write: 0-1}, default: 0, note: "HR 179 bit 9 makes this choice."}
+  144: {field: FloatChargeVolt, rating: inherited, range: {write: 500-550}, default: 540}
   176: {field: MaxGridInputPower, rating: inherited, range: {write: 0-65535}, default: 0}
