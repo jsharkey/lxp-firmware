@@ -31,6 +31,11 @@ code, and the func-04/03 handlers copy the requested window out. The tool then
 attributes every RAM read to the next buffer word written (word k = register k),
 and probes by re-running the serializer with the read RAM seeded (docs/49).
 
+XR 60 (FCAA-07xx_M3_App_20260713): same bank-serializer shape as the 18kPV (IR
+sub_0800d004, HR sub_0800f760, buffer 0x200094d8, registers 0-499; docs/58). Set
+LXP_FACTORY_IMAGE to that image. Registers 256 and up read "exc" here: the tool only
+keeps the first 256 words of the bank.
+
 6000XP (ccaa-xx12xx_comm_250806, monolithic at 0x08000000): set
 LXP_FACTORY_IMAGE=reference/ccaa-xx12xx_comm_250806.bin. It has per-register getters
 like the 12000XP: IR sub_08035088, HR sub_0803468c, both called from the
@@ -51,6 +56,8 @@ if "ccaa-xx12xx" in os.path.basename(IMG):
     GETTER = {"ir": 0x08035088, "hr": 0x0803468c}      # 6000XP ccaa-xx12xx
 if "FAAB-1Bxx" in os.path.basename(IMG):
     BANK = ({"ir": 0x0803c170, "hr": 0x0803ab14}, 0x20005d58)
+if "FCAA-07xx" in os.path.basename(IMG):               # XR 60, same serializer shape as the 18kPV
+    BANK = ({"ir": 0x0800d004, "hr": 0x0800f760}, 0x200094d8)
 RAM_LO, RAM_HI = 0x20000000, 0x20010000
 PROBE = 0x1234
 SIXK = "ccaa-xx12xx" in os.path.basename(IMG)
