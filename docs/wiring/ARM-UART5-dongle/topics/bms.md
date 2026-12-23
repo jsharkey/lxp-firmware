@@ -20,13 +20,13 @@
 | IR 87 | BatStatus2_BMS | all | BMS request flags | The Modbus PDF only calls it BMS status 2. Where it is traced, the high byte is the request flags of the battery's CAN frame 0x35C. **XR 60:** From the battery's CAN frame 0x35A, on battery brand 21 only. **18kPV:** Not served. | black-box test |
 | IR 88 | BatStatus3_BMS | all | BMS protection bits (copy) | The Modbus PDF only calls it BMS status 3. Where it is traced, it holds the same bits as FaultCode_BMS (IR 99). **6000XP:** Not traced. **XR 60:** From the battery's CAN frame 0x35A, on battery brand 21 only. **18kPV:** Not served. | black-box test |
 | IR 89 | BatStatus4_BMS | all | BMS alarm bits (copy) | The Modbus PDF only calls it BMS status 4. Where it is traced, it holds the same bits as WarningCode_BMS (IR 100). **6000XP:** Not traced. **XR 60:** From the battery's CAN frame 0x35A, on battery brand 21 only. **18kPV:** Not served. | black-box test |
-| IR 90-91 | SafetyWord1 | 12000XP, 18kPV | Safety processor word 1 | A status word from the safety processor, not from the battery. Its meaning isn't known. The high word comes first. **18kPV:** Not served. | firmware trace |
+| IR 90-91 | SafetyWord1 | 12000XP, 18kPV | Safety processor word 1 | A status word from the safety processor, not from the battery. Its meaning isn't known. The high word comes first. **12000XP:** Seen on two real units: IR 90 bit 0 is set while AC charging, and IR 90 bits 2, 3 and 13 are clear while off-grid. **18kPV:** Not served. | firmware trace |
 | IR 90 | BatStatus5_BMS | 6000XP (unconfirmed), XR 60 | BMS status 5 | A status word that the Modbus PDF gives to the BMS. **XR 60:** From the battery's CAN status bytes. The bits aren't known. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 91 | BatStatus6_BMS | 6000XP (unconfirmed), XR 60 | BMS status 6 | A status word that the Modbus PDF gives to the BMS. **XR 60:** From the battery's CAN status bytes. The bits aren't known. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 92-93 | SafetyWord2 | 12000XP, 18kPV | Safety processor word 2 | A status word from the safety processor, not from the battery. Its meaning isn't known. The high word comes first. **18kPV:** Not served. | firmware trace |
+| IR 92-93 | SafetyWord2 | 12000XP, 18kPV | Safety processor word 2 | A status word from the safety processor, not from the battery. Its meaning isn't known. The high word comes first. **12000XP:** Seen on two real units: off-grid, IR 92 bits 8-9 are clear and IR 93 bit 11 is set. **18kPV:** Not served. | firmware trace |
 | IR 92 | BatStatus7_BMS | 6000XP (unconfirmed), XR 60 | BMS status 7 | A status word that the Modbus PDF gives to the BMS. **XR 60:** From the battery's CAN status bytes. The bits aren't known. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 93 | BatStatus8_BMS | 6000XP (unconfirmed), XR 60 | BMS status 8 | A status word that the Modbus PDF gives to the BMS. **XR 60:** From the battery's CAN status bytes. The bits aren't known. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 94 | SafetyWord3 | 12000XP, 18kPV | Safety processor word 3 | A status word from the safety processor, not from the battery. Its meaning isn't known. **18kPV:** Not served. | firmware trace |
+| IR 94 | SafetyWord3 | 12000XP, 18kPV | Safety processor word 3 | A status word from the safety processor, not from the battery. Its meaning isn't known. **12000XP:** Seen on two real units: bits 3 and 12 are set during the AC charge window, even when not charging. Bit 4 is clear while off-grid. **18kPV:** Not served. | firmware trace |
 | IR 94 | BatStatus9_BMS | 6000XP (unconfirmed), XR 60 | BMS status 9 | A status word that the Modbus PDF gives to the BMS. **XR 60:** From the battery's CAN status bytes. The bits aren't known. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 95 | BatStatus_INV | all | Battery state | The inverter's own summary of the battery state, as bits. **12000XP:** 0x10 is set by bit 4 or 5 of the battery's 0x35C request flags, 0x02 by bit 6 and 0x01 by bit 7. Lead-acid: 3. **XR 60:** Not traced. **18kPV:** Not served. | HMI trace |
 | IR 96 | BatParallelNum | all | Battery packs in parallel | How many packs the BMS reports in parallel. **12000XP:** From the battery's CAN frame 0x359. **18kPV:** Not traced. **XR 60:** From the battery's CAN frame 0x359. | black-box test |
@@ -653,10 +653,33 @@ for VP `5092`, because the cold boot has Battery type 0 (HR 0 bits 8-9).
 - Seeded with Battery type 2, brand 1, flag clear: `0x20007732` = 123 / −250 / 4660 gives IR 98 = VP `5022` = 123 / −250 / 4660. With the
   flag set, brand 30, or Battery type 0 or 1, VP `5022` stays 0 here while IR 98 still serves the RAM.
 
+#### Real-unit monitoring log (12000XP)
+
+> Source: the site's stored history of two physical units, `ceaa-0202` and `ceaa-0507`, two days each, 1042 samples
+> ([docs/65](../../../65-monitor-center-working-mode.md#the-live-data-page-and-the-stored-history)). Its `batStatus0`-`9` and `batStatusInv` columns are IR 85-95:
+> the [raw capture](../provenance.md#real-unit-dongle-captures) `12000xp-normal.pcap` holds the same words at those registers. Black-box evidence, which doesn't change the ratings.
+
+✅ **IR 90-94 follow the inverter's mode, not the battery,** which fits the trace to the safety CPU. Each row held in all 1042 samples:
+
+| mode | IR 90 | IR 91 | IR 92 | IR 93 | IR 94 |
+|---|---|---|---|---|---|
+| on-grid | `0x327C` | `0xABBF` | `0x030F` | `0xE0F0` | `0x00B5` |
+| on-grid, inside the AC charge window | `0x327C` | `0xABBF` | `0x030F` | `0xE0F0` | `0x10BD` |
+| the same, and charging | `0x327D` | `0xABBF` | `0x030F` | `0xE0F0` | `0x10BD` |
+| off-grid | `0x1270` | `0xABBF` | `0x000F` | `0xE8F0` | `0x00A5` |
+
+- **IR 94 bits 3 and 12 are the AC charge window.** On the `ceaa-0507` they were set from 09:00 to 17:00, which is its HR 68 and 69, and stayed set after the battery
+  was full. The `ceaa-0202` had 01:00 to 07:00. Its setting wasn't read, so there it is an inference.
+- **IR 90 bit 0 is AC charging.** It moves with IR 14 bit 13.
+- 🟡 **Which off-grid bit means what is open.** They all change together, and both units only went off-grid when their AC First window ended.
+
 ### Conflicts
 
 - **IR 87 low byte, 12000XP:** in the harness it equals IR 95. The live capture reads IR 87 = `0xC000` with IR 95 = 2, which contradicts
-  that. Unresolved.
+  that. Unresolved. The history shows it too: on the `ceaa-0507`, IR 87 stayed at `0xC003` while IR 95 moved between 2 and 3, so the two aren't copies.
+- **IR 90 and 95, 18kPV:** `FAAB-1Bxx` serves a constant 0 there (traced again 2026-12-23), but the site's history of a `FAAB-1B1C` shows `batStatus5` as `0xC0` or
+  `0x40` and `batStatusInv` as 3 or 2. Both lose a bit exactly when the BMS charge limit (IR 81) is 0. So the site must fill them from another
+  register. IR 80 and 105 are candidates. A raw read of an 18kPV would settle it.
 - **IR 90-94 and IR 105, 12000XP:** the Modbus PDF's names don't match what the image serves. The remark in the IR 108-112 file that the
   BMS temperature "lands on IR 105" isn't supported by this trace.
 

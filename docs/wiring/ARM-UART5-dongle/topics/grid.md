@@ -20,7 +20,7 @@
 | IR 13 | GenVoltMirror | 12000XP, 6000XP | Generator voltage (copy) | The same word as GenVolt (IR 121), so publish only one of them. | HMI trace |
 | IR 13 | NoDisChgReason | XR 60 | No-discharge / no-charge reason | Two debug codes for why the battery may not discharge or charge. **XR 60:** Low byte: why discharging isn't allowed. High byte: why charging isn't. The codes are listed under XR 60 in the IR 12-14 file. | HMI trace |
 | IR 13 b0-7 | NoDisChgReason | 18kPV | No-discharge / no-charge reason | Two debug codes for why the battery may not discharge or charge. **18kPV:** Both reasons are here, as the two decimal digits that the LCD shows. No screen shows the high byte, so it has no name. The codes aren't decoded. | HMI trace |
-| IR 14 | StatusFlags | 12000XP | Status flags | A status word. Bit 10 is generator charging active; bit 11 is a confirmation flag that the generator-charge logic tests. The other bits aren't traced. | firmware trace |
+| IR 14 | StatusFlags | 12000XP | Status flags | A status word. Bit 10 is generator charging active; bit 11 is a confirmation flag that the generator-charge logic tests. The other bits aren't traced. **12000XP:** Seen on two real units: bit 13 is set while AC charging, and bit 12 always equals IR 95 bit 0. | firmware trace |
 | IR 14 | GridOnOffCount | 18kPV, XR 60 | Grid on/off count | How often the unit has switched between grid-tied and off-grid, counting both ways. Wraps at 65535. | HMI trace |
 | IR 14 | VacT | 6000XP (unconfirmed) | T-phase mains voltage | The Modbus PDF's name. No model is known to serve it. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 15 | Fac | all | Grid frequency | Grid frequency. **12000XP:** The safety CPU's own sample. | HMI trace |
@@ -679,6 +679,9 @@ same values as `5032`/`5033`. With the gate non-zero both home VPs read 0.
 
   Bit 13 matches AC charging exactly. Bit 12 is set whenever SOC is below 100% and clear at 100%,
   so it may mean the battery isn't full.
+- ✅ **Two more units' worth of data settle bits 12 and 13 further** (2026-12-23, [the site's stored history](../../../65-monitor-center-working-mode.md#the-live-data-page-and-the-stored-history):
+  1042 samples, `ceaa-0202` and `ceaa-0507`, two days each). Bit 13 matched AC charging in all of them. **Bit 12 equalled IR 95 bit 0 in all of them**, so it is
+  the battery-state bit and not "SOC below 100%": it stayed clear in 5 samples where the SOC had already dropped to 99%.
 - **IR 12 (Vgrid)** reads 239.6-250.2 V. It stays live in the off-grid stretch too (243-247 V),
   so that stretch wasn't a grid outage (see [IR 20-25](off-grid-output.md#real-unit-monitoring-log-12000xp)).
 

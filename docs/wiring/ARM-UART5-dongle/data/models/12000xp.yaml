@@ -15,7 +15,7 @@ IR:
   11: {field: Pdischarge, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 4, battery W while discharging"}
   12: {field: VacR, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 6, grid V (grid branch)", note: "The safety CPU's own sample."}
   13: {field: GenVoltMirror, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, home: "area 6, V in the generator branch: the same RAM as IR 121"}
-  14: {field: StatusFlags, unit: bits, rating: low}
+  14: {field: StatusFlags, unit: bits, rating: low, note: "Seen on two real units: bit 13 is set while AC charging, and bit 12 always equals IR 95 bit 0."}
   15: {field: Fac, unit: Hz, scale: 0.01, decimals: 2, screen_decimals: 1, rating: very high, traced: true, home: "area 6, grid Hz (grid branch)", note: "The safety CPU's own sample."}
   16: {field: Pinv, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home_note: "user override: never on home; evidence alone: yes, area 6 flow-arrow choice", note: "The positive half of one signed word, so it is 0 while Prec isn't."}
   17: {field: Prec, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home_note: "user override: never on home; evidence alone: yes, area 6 flow-arrow choice", note: "The negative half of the word Pinv comes from."}
@@ -103,9 +103,9 @@ IR:
   87: {field: BatStatus2_BMS, unit: bits, scale: 1, decimals: 0, rating: medium}
   88: {field: BatStatus3_BMS, unit: bits, scale: 1, decimals: 0, rating: medium}
   89: {field: BatStatus4_BMS, unit: bits, scale: 1, decimals: 0, rating: medium}
-  90: {field: SafetyWord1, scale: 1, decimals: 0, rating: low}
-  92: {field: SafetyWord2, scale: 1, decimals: 0, rating: low}
-  94: {field: SafetyWord3, scale: 1, decimals: 0, rating: low}
+  90: {field: SafetyWord1, scale: 1, decimals: 0, rating: low, note: "Seen on two real units: IR 90 bit 0 is set while AC charging, and IR 90 bits 2, 3 and 13 are clear while off-grid."}
+  92: {field: SafetyWord2, scale: 1, decimals: 0, rating: low, note: "Seen on two real units: off-grid, IR 92 bits 8-9 are clear and IR 93 bit 11 is set."}
+  94: {field: SafetyWord3, scale: 1, decimals: 0, rating: low, note: "Seen on two real units: bits 3 and 12 are set during the AC charge window, even when not charging. Bit 4 is clear while off-grid."}
   95: {field: BatStatus_INV, unit: bits, scale: 1, decimals: 0, rating: high, traced: true, note: "0x10 is set by bit 4 or 5 of the battery's 0x35C request flags, 0x02 by bit 6 and 0x01 by bit 7. Lead-acid: 3."}
   96: {field: BatParallelNum, unit: count, scale: 1, decimals: 0, rating: medium, note: "From the battery's CAN frame 0x359."}
   97: {field: BatCapacity, unit: Ah, scale: 1, decimals: 0, rating: very high, traced: true, note: "Lead-acid: the HR 147 setting."}

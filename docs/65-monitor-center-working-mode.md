@@ -293,10 +293,35 @@ Names for registers that were unknown to us, or that no EG4 source had named. Th
   Don't trust the site's *Grid Loss Warning Clear* switch on a 12000XP until it's explained. Its hint on the 18kPV page says that it stops the "No AC Connection" and
   "AC V/F out of range" warnings, which fits our XR 60 trace of bit 3 (warnings 16-18).
 
-The site's stored history adds one more:
+## The live-data page and the stored history
 
-- ✅ **The history's load figure is calculated:** `pLoad` = `pToUser` + `pinv` - `prec` - `pToGrid`, within 2 W in 1561 of 1565 samples, from an 18kPV and
-  two 12000XPs. The backup (EPS) output isn't a term in it.
+Studied 2026-12-23: the live-data page's scripts and answers, and the site's stored history for an 18kPV (`FAAB-1B1C`) and two 12000XPs (`ceaa-0202`, `ceaa-0507`), two
+days each, 1565 samples. All in `lxp-factory/firmware_archive/` (`eg4_tour/`, `eg4_leads/`).
+
+**The site doesn't know the model when it names a value.** It labels every word by the Modbus PDF, so on our models some columns aren't what they say. Multiply a "voltage" by 10 to
+get the register back:
+
+| site's column | register | what it really is |
+|---|---|---|
+| `Vacs`, `Vact` | IR 13, 14 | 12000XP: generator voltage, [status flags](wiring/ARM-UART5-dongle/topics/grid.md). 18kPV: no-discharge reason, grid on/off count |
+| `Vepss`, `Vepst` | IR 21, 22 | 12000XP: run trace and next status, exit reason. 18kPV: exit reasons 1 and 2 |
+| `tBat` | IR 67 | 18kPV: the over-current trip count. It read 16 in all 523 samples, so it isn't a temperature. 12000XP: not served |
+| `BatStatus5`-`9` | IR 90-94 | 12000XP: safety CPU status, not the battery ([decoded in part](wiring/ARM-UART5-dongle/topics/bms.md#real-unit-monitoring-log-12000xp)) |
+| `Ppv`, `ePvDay`, `ePvAll` | IR 7, 28, 40-41 | ⚠️ the first PV string only, not the total: equal to `Ppv1` and so on in all 1565 samples. Add the strings yourself |
+
+✅ **IR 21's low byte equals IR 0** in all 1042 samples of the 12000XPs. The high byte was `0x14` on-grid, `0x32` while AC charging and `0x27` off-grid.
+
+**What the site calculates itself:**
+
+- ✅ `pLoad` = `pToUser` + `pinv` - `prec` - `pToGrid`, within 2 W in 1561 of the samples. The backup (EPS) output isn't a term in it, so off-grid it leaves the load out.
+- **Usage in kWh** = `eEps` + (`eToUser` - `eToGrid`) + (`eInv` - `eRec`), from the page's own hint for staff. The 18kPV adds `eGen`, and the 12000XP and 6000XP add `eACCouple`. ✅ It gives
+  today's and the total figure of the `ceaa-0507` exactly.
+- **An 18kPV on a newer protocol** (protocol 5 and "slave version" 0D and up, in the script's words) uses the inverter's own load counter instead, `eLoadDay` and `eLoadAll`. 🟡 By the name, IR 171-173.
+- `consumptionPower114` and `pLoad170` in the live answer carry their register numbers: IR 114 and IR 170. ✅ This fits our `Pload_home` and `Pload`.
+
+**Smart-load, EPS-load and grid-load power** (`smartLoadPower`, `epsLoadPower`, `gridLoadPower`) are shown on the 12000XP from 06, on the 6000XP (`ccaa`) from 12, and on the 18kPV
+from 20/20. 🟡 On the XPs they fit our IR 232, 211 and 212 by name. All three read 0 here, on a unit with no smart load, so there is no value to check. That we serve none of
+them on the 18kPV is as expected: we traced an older image.
 
 ## Doing it again
 
@@ -313,4 +338,5 @@ For a newly saved page, add it to `PAGES` in the tool.
 - **The pages leave out what the owner's account can't see**, such as the grid-protection and reactive-power settings. The site's scripts name
   many of them, but their labels and ranges are on the older *Remote Set* pages.
 - **The same read of an 18kPV** (`names --each`) would settle its own registers and the HR 226 question. Only a 12000XP was online.
-- **The live-data page's scripts** are now in `lxp-factory/firmware_archive/eg4_tour/scripts/`. They haven't been studied. The history page lists 179 live values by EG4's name.
+- **The 18kPV's `BatStatus5` and `BatStatusInv`** come from a register we haven't found ([bms](wiring/ARM-UART5-dongle/topics/bms.md#conflicts)).
+- **The GridBOSS's live page** wasn't saved: the site only loads that part for an account with a GridBOSS.

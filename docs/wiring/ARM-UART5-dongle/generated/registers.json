@@ -5273,6 +5273,7 @@
      "field": "StatusFlags",
      "unit": "bits",
      "rating": "low",
+     "note": "Seen on two real units: bit 13 is set while AC charging, and bit 12 always equals IR 95 bit 0.",
      "high": false
     },
     {
@@ -6346,6 +6347,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
+     "note": "Seen on two real units: IR 90 bit 0 is set while AC charging, and IR 90 bits 2, 3 and 13 are clear while off-grid.",
      "high": false
     },
     {
@@ -6356,6 +6358,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
+     "note": "Seen on two real units: off-grid, IR 92 bits 8-9 are clear and IR 93 bit 11 is set.",
      "high": false
     },
     {
@@ -6366,6 +6369,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
+     "note": "Seen on two real units: bits 3 and 12 are set during the AC charge window, even when not charging. Bit 4 is clear while off-grid.",
      "high": false
     },
     {

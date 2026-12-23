@@ -834,6 +834,7 @@ The 18kPV serves IR 22 as one plain u16
   Fac. The switch happened at the same sample where IR 126 bit 8 (AC-First active) cleared
   ([IR 121-126](generator.md#real-unit-monitoring-log-12000xp)). The likely cause is an
   AC-First window ending at 17:00, but that's an inference: the log doesn't carry HR 152-157.
+  ✅ Confirmed 2026-12-23: a `ceaa-0507` with AC First windows 00:00-17:00 and 21:00-23:59 (HR 152-155, read live) went off-grid at 17:00 and came back at 21:00.
 
 #### Names and terminology
 
