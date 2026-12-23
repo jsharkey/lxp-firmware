@@ -496,6 +496,13 @@ def doc_flags():
                 rating = re.match(r"\**(very high|high|medium|low|conflict|n/a)", r[-1])[1]
                 for n in old.expand(r[0]):
                     out[m, field, n] = "unused" if rating == "n/a" or "(unused" in r[-1] else rating
+    text = open(os.path.join(old.TOPICS, "gridboss-status.md"), encoding="utf-8").read()
+    tables = [t for t in re.findall(r"^ *\| bit \|.*\n(?: *\|.*\n)+", text, re.M) if "rating |" in t.split("\n")[0]]
+    for field, table in zip(("FaultCode", "WarningCode"), tables):  # its words are at registers of their own
+        for line in table.split("\n")[2:-1]:
+            r = old.split_row(line.strip())
+            for n in old.expand(re.match(r"[\d-]+", r[0])[0]):
+                out[old.GB, field, n] = r[-1]
     return out
 
 
@@ -905,7 +912,7 @@ class Esphome(yaml.SafeLoader):
 Esphome.add_multi_constructor("!", lambda loader, suffix, node: None)
 
 
-NO_SCREEN = {"XR 60"}  # its manual gives no ranges either, so EG4's own for the model may narrow what a write takes
+NO_SCREEN = {"XR 60", "GridBOSS"}  # its manual gives no ranges either, so EG4's own for the model may narrow what a write takes
 
 
 def check_number(item, e, value, subs, model):
@@ -942,6 +949,22 @@ def check_number(item, e, value, subs, model):
     return out
 
 
+# What lxp-esphome includes once for each smart port of the GridBOSS, with n the port.
+PORT_FILES = ("gridboss_smart_port.yaml", "gridboss_smart_load.yaml", "gridboss_ac_couple.yaml")
+
+
+def for_port(doc, n):
+    """One of those files as it is for port n: its ${...} are n, or sums with it."""
+    if isinstance(doc, dict):
+        return {k: for_port(v, n) for k, v in doc.items()}
+    if isinstance(doc, list):
+        return [for_port(v, n) for v in doc]
+    if not isinstance(doc, str):
+        return doc
+    text = re.sub(r"\$\{([n\d +*/()]+)\}", lambda t: str(eval(t[1], {"__builtins__": {}}, {"n": n})), doc)
+    return int(text) if text != doc and text.isdigit() else text
+
+
 def compare_esphome(root, fields, models):
     """(checked, internal, errors, notes)."""
     def read(path):
@@ -955,7 +978,7 @@ def compare_esphome(root, fields, models):
             for file in sorted(set(re.findall(r"#\s+via: lxp-firmware/docs/wiring/ARM-UART5-dongle/([^\s#]+)", h.read()))):
                 if not os.path.exists(os.path.join(old.DIR, file)):
                     errors.append(f"{os.path.relpath(path, root)}: via: no such file: {file}")
-    for m in ("12000XP", "18kPV", "6000XP", "XR 60"):
+    for m in ("12000XP", "18kPV", "6000XP", "XR 60", "GridBOSS"):
         d = os.path.join(root, FILES[m])
         top = read(os.path.join(d, f"{FILES[m]}.yaml"))
         subs = {k: v for doc in shared.values() for k, v in (doc.get("substitutions") or {}).items()}
@@ -964,7 +987,12 @@ def compare_esphome(root, fields, models):
         docs = {n: doc for n, doc in shared.items()
                 if subs.get("supports_" + n.removesuffix(".yaml"), True)}
         own = f"{FILES[m]}_only.yaml"  # what the model shares with no other
-        docs[own] = read(os.path.join(d, own))
+        if os.path.exists(os.path.join(d, own)):
+            docs[own] = read(os.path.join(d, own))
+        for n in PORT_FILES:  # one copy per port
+            doc = docs.pop(n, None)
+            if doc and m == old.GB:
+                docs.update({f"{n} port {port}": for_port(doc, port) for port in range(1, 5)})
 
         def value(v):
             t = re.fullmatch(r"\$\{(not )?(\w+)\}", v) if isinstance(v, str) else None
@@ -990,9 +1018,16 @@ def compare_esphome(root, fields, models):
                         continue
                     checked += 1
                     hit = want = None
+                    port = re.search(r" port (\d)$", name)
+                    if port:  # SmartLoadStartSOC_2: one field for all the ports, by register or by bit
+                        eid = eid.removesuffix(f"_{port[1]}")
                     for key, e in entries(models[m], space):
                         regs, b = parse_key(key)
                         f = fields[e["field"]]
+                        if port and len(regs) > 1:
+                            regs = (regs[int(port[1]) - 1],)
+                        elif port and b and len(b) == 4 and e.get("unit") == "bits":
+                            b = (sorted(b)[int(port[1]) - 1],)
                         part = (f.get("parts") or {}).get(eid)
                         if reg in regs and (eid in (e["field"], f.get("aka")) or part):
                             hit, want = e, parse_bits(part["bits"]) if part else b

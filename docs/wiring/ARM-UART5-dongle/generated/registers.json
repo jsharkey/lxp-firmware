@@ -39316,7 +39316,53 @@
      "decimals": 0,
      "rating": "high",
      "source": "firmware trace",
-     "note": "Only bits 0 and 4-13 are used. Bits 4-13 are the E codes of manual v2.0.8. The bit table is in topics/gridboss-status.md, not in fault-codes.md.",
+     "flags": {
+      "0": [
+       "Invalid model setting",
+       "medium"
+      ],
+      "4": [
+       "Inverter firmware mismatch",
+       "high"
+      ],
+      "5": [
+       "NEC protection",
+       "high"
+      ],
+      "6": [
+       "Grid over-current",
+       "high"
+      ],
+      "7": [
+       "Non-backup load over-current",
+       "high"
+      ],
+      "8": [
+       "Generator over-current",
+       "high"
+      ],
+      "9": [
+       "Backup load over-current",
+       "high"
+      ],
+      "10": [
+       "Smart port 1 over-current",
+       "high"
+      ],
+      "11": [
+       "Smart port 2 over-current",
+       "high"
+      ],
+      "12": [
+       "Smart port 3 over-current",
+       "high"
+      ],
+      "13": [
+       "Smart port 4 over-current",
+       "high"
+      ]
+     },
+     "note": "Only bits 0 and 4-13 are used. Bits 4-13 are the E codes of manual v2.0.8. topics/gridboss-status.md says how each bit was traced.",
      "high": true
     },
     {
@@ -39329,7 +39375,37 @@
      "decimals": 0,
      "rating": "high",
      "source": "firmware trace",
-     "note": "The bit is the W number of manual v2.0.8. The bit table is in topics/gridboss-status.md, not in fault-codes.md.",
+     "flags": {
+      "0": [
+       "No inverter communication",
+       "high"
+      ],
+      "3": [
+       "Smart load over the shedding limit",
+       "high"
+      ],
+      "6": [
+       "RSD active",
+       "high"
+      ],
+      "15": [
+       "Generator voltage or frequency out of range",
+       "high"
+      ],
+      "16": [
+       "No grid",
+       "high"
+      ],
+      "17": [
+       "Grid voltage out of range",
+       "high"
+      ],
+      "18": [
+       "Grid frequency out of range",
+       "high"
+      ]
+     },
+     "note": "The bit is the W number of manual v2.0.8. topics/gridboss-status.md says how each bit was traced.",
      "high": true
     },
     {

@@ -250,19 +250,13 @@ Eight data bytes, four little-endian words. What each register takes from it is 
 - ⬜ HR 4509's output, and HR 123 bit 1.
 - ⬜ The generic tools (`reg_ram_trace.py`, `write6k.py`) don't know this image yet.
 
-**Before an `lxp-esphome` config can use this device**, in order:
+**`lxp-esphome` has a config for this device** since 2026-12 (`model: gridboss`), made from this data and ⚠️ never tried on a real unit. What it had to settle:
 
-1. ✅ **What it may publish.** Its rule 3 takes only high and very high. That now covers the port modes, all smart-port and generator settings, the busbar rating, the voltage, power and frequency of the grid, the
-   generator and the backup output, and the battery's SOC and voltage. So do the leg voltages of the grid
-   and backup, the backup and port 1 currents, and the energy counters for backup load, import, export and AC-couple port 1. ⚠️ Still medium: the other currents, today's non-backup load energy, the generator's
-   and the other ports' energy, smart-port powers and relay states.
-2. ✅ **HR 0-21 and the commands.** Serial number, version, clock, address and HR 11 work as on the inverters. ⚠️ Two parts of the shared
-   `common/core.yaml` don't fit: the standby switch (HR 21 bit 9) does nothing here, and HR 226 is the generator warm-up time.
-3. ✅ **IR 500-599.** IR 579 bits 0-3 are the smart-port relay commands (not feedback), and battery SOC, voltage and PV power are at IR 580-582. ⚠️ On IAAB-13 all of these are one
-   register higher, and on IAAB-11 they are at IR 144-147 while IR 500 and up return junk, so a config must
-   [check HR 9](wiring/ARM-UART5-dongle/topics/gridboss-status.md#which-layout-a-unit-has) or support IAAB-16 only.
-4. ✅ **HR 2101-2107.** HR 2101 is the manual's `Smart load based on`, plus the busbar switch.
-5. ✅ **Used or inherited, for HR 0-223.** [Settled](#which-shared-settings-does-the-gridboss-use). ⚠️ Never expose HR 203, HR 205, HR 110, HR 320, HR 2100 or HR 4097 up: they change the grid protection, restart
-   the unit, or alter its calibration.
+1. **What it publishes:** only fields rated high. That covers all voltages, currents, powers and energy counters, the port modes, and the smart-port and generator settings.
+2. **What it leaves out:** the grid protection, whose trip times are high but whose voltage and frequency limits are only medium. ⚠️ Never expose HR 203, HR 205, HR 110, HR 320, HR 2100 or HR 4097 up:
+   they change the grid protection, restart the unit, or alter its calibration.
+3. **The port mode (HR 20) is shown, never written.** Its owner states each port's use in `dongle.yaml`, and it flags a port that differs.
+4. **IR 580-582** (battery SOC, voltage, PV power) show only when [HR 9](wiring/ARM-UART5-dongle/topics/gridboss-status.md#which-layout-a-unit-has) says IAAB-16. On IAAB-13 they are one register higher.
+5. ⬜ **Which pins to use.** Not confirmed: the only port we found in the manual is the Wi-Fi dongle's.
 
 **Corrected here in 2026-12:** HR 320 was read as a clear-energy command (it restarts the unit), the relay bits of IR 578/579 as feedback (they are the command), and medium was called the ceiling for this device.
