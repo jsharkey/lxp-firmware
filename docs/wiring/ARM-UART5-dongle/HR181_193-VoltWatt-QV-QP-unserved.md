@@ -4,21 +4,22 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 181 | VoltWatt_V1 | volt-watt V1 | Volt-watt curve start voltage (0.1 V): above it the 18kPV cuts output power with rising grid voltage (Lux meaning; the curve itself is not traced). 18kPV only: writes 2520-2616 (1.05-1.09 × 240 V), default 2544; constant 0 on the 12000XP and 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 182 | VoltWatt_V2 | volt-watt V2 | Volt-watt curve end voltage (0.1 V), where power reaches P2. 18kPV only: writes 2568-2640 with the defaults loaded (the floor follows V1), default 2640; constant 0 on the 12000XP and 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 183 | VoltWatt_DelayTime | volt-watt delay | Volt-watt response time, in ms. 18kPV only: default 10000, any word accepted (the 500-60000 window isn't enforced); constant 0 on the 12000XP and 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 184 | VoltWatt_P2 | volt-watt P2 | Output power (%) at V2, the bottom of the volt-watt curve. 18kPV only: writes 0-200, default 20; constant 0 on the 12000XP and 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 185 | Vref_QV | Q(V) reference voltage | Q(V) reference voltage (0.1 V), the centre of the Q(V) curve (Lux meaning). 18kPV only: any word accepted; constant 0 on the 12000XP and 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 186 | Vref_filtertime | Q(V) reference filter time | Time constant (s) for the Q(V) reference-voltage adjustment. 18kPV only: writes 0-8000; constant 0 on the 12000XP and 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 187 | Q3_QV | Q(V) Q3 | Q(V) curve point Q3, reactive power in %. 18kPV only: writes 0-80 (no negative values); constant 0 on the 12000XP and 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 188 | Q4_QV | Q(V) Q4 | Q(V) curve point Q4, reactive power in %. 18kPV only: writes 0-80; constant 0 on the 12000XP and 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 189 | P1_QP | Q(P) P1 | Q(P) curve power point P1, %. 18kPV only: writes 0-100; constant 0 on the 12000XP and 6000XP. Which Lux Q(P) point it is isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 190 | P2_QP | Q(P) P2 | Q(P) curve power point P2, %. 18kPV only: writes 0-100; constant 0 on the 12000XP and 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 191 | P3_QP | Q(P) P3 | Q(P) curve power point P3, %. 18kPV only: writes 0-100; constant 0 on the 12000XP and 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 192 | P4_QP | Q(P) P4 | Q(P) curve power point P4, %. 18kPV only: writes 0-100; constant 0 on the 12000XP and 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 193 | UVFIncreaseRatio | under-frequency loading slope | Under-frequency loading slope, %Pm per Hz (Modbus PDF meaning). 18kPV only: writes 0-100 (the Modbus PDF says 1-100); constant 0 on the 12000XP and 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 181 | VoltWatt_V1 | Volt-watt curve, V1 | Above this grid voltage the output power falls. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 182 | VoltWatt_V2 | Volt-watt curve, V2 | The grid voltage at which the power has fallen to P2 (HR 184). **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 183 | VoltWatt_DelayTime | Volt-watt response time | How slowly the power follows the volt-watt curve. **XR 60:** The DSP uses it as a filter, so the ms isn't confirmed. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 184 | VoltWatt_P2 | Volt-watt curve, P2 | The output power at V2. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 185 | Vref_QV | Q(V) reference voltage | The centre voltage of the Q(V) curve. **18kPV:** The default is 2080 or 2400, by grid standard. **XR 60:** Only reported (SunSpec model 705). It doesn't move the curve. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 186 | Vref_filtertime | Q(V) reference filter time | The time constant with which the Q(V) reference voltage follows the grid. **XR 60:** Used only while HR 59 is 7. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 187 | Q3_QV | Q(V) curve, Q3 | The reactive power at an inner point of the Q(V) curve, by the Modbus PDF. **XR 60:** It is the reactive power at the last point of the Q(P) curve, not of Q(V). **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 188 | Q4_QV | Q(V) curve, Q4 | The reactive power at the outer point of the Q(V) curve, by the Modbus PDF. **XR 60:** Changing it changed nothing: the Q(P) curve stops at the third point. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 189 | P1_QP | Q(P) curve, P1 | Power point P1 of the Q(P) curve, by the Modbus PDF. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 190 | P2_QP | Q(P) curve, P2 | Power point P2 of the Q(P) curve, by the Modbus PDF. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 191 | P3_QP | Q(P) curve, P3 | Power point P3 of the Q(P) curve, by the Modbus PDF. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 192 | P4_QP | Q(P) curve, P4 | Power point P4 of the Q(P) curve, by the Modbus PDF. **XR 60:** Changing it changed nothing: the Q(P) curve stops at the third point. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 193 | UVFIncreaseRatio | Under-frequency response, slope | How steeply the power rises as the frequency falls. **XR 60:** A value of 20 gives about 33 % of rated power per Hz, which doesn't fit the PDF's unit. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ## Behavior
 
@@ -44,6 +45,7 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 181 | VoltWatt_V1 | — | — | — | no | n/a (not served) | — |
@@ -70,21 +72,22 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 181 194 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 181 | VoltWatt_V1 | V | 0.1 | 1 | no | medium | 2520-2616 (2544 = 254.4 V) |
-| HR 182 | VoltWatt_V2 | V | 0.1 | 1 | no | medium | 2568-2640, above HR 181 (2640 = 264.0 V) |
-| HR 183 | VoltWatt_DelayTime | ms | 1 | 0 | no | medium | any word (10000) |
-| HR 184 | VoltWatt_P2 | % | 1 | 0 | no | medium | 0-200 (20) |
-| HR 185 | Vref_QV | V | 0.1 | 1 | no | n/a (unused) | any word (2080 or 2400, by grid standard) |
-| HR 186 | Vref_filtertime | s | 1 | 0 | no | medium | 0-8000 |
-| HR 187 | Q3_QV | % | 1 | 0 | no | medium | 0-80 |
-| HR 188 | Q4_QV | % | 1 | 0 | no | medium | 0-80 |
-| HR 189 | P1_QP | % | 1 | 0 | no | medium | 0-100 |
-| HR 190 | P2_QP | % | 1 | 0 | no | medium | 0-100 |
-| HR 191 | P3_QP | % | 1 | 0 | no | medium | 0-100 |
-| HR 192 | P4_QP | % | 1 | 0 | no | medium | 0-100 |
-| HR 193 | UVFIncreaseRatio | %Pm/Hz | 1 | 0 | no | medium | 0-100 |
+| HR 181 | VoltWatt_V1 | V | 0.1 | 1 | no | medium | Modbus 2520-2616; follows HR 182 (2544) |
+| HR 182 | VoltWatt_V2 | V | 0.1 | 1 | no | medium | Modbus 2544-2640; follows HR 181 (2640) |
+| HR 183 | VoltWatt_DelayTime | ms | 1 | 0 | no | medium | Modbus 0-65535; PDF 500-60000 (10000) |
+| HR 184 | VoltWatt_P2 | % | 1 | 0 | no | medium | Modbus 0-200 (20) |
+| HR 185 | Vref_QV | V | 0.1 | 1 | no | n/a (unused) | Modbus 0-65535 |
+| HR 186 | Vref_filtertime | s | 1 | 0 | no | medium | Modbus 0-8000; PDF 300-5000 |
+| HR 187 | Q3_QV | % | 1 | 0 | no | medium | Modbus 0-80 |
+| HR 188 | Q4_QV | % | 1 | 0 | no | medium | Modbus 0-80 |
+| HR 189 | P1_QP | % | 1 | 0 | no | medium | Modbus 0-100 |
+| HR 190 | P2_QP | % | 1 | 0 | no | medium | Modbus 0-100 |
+| HR 191 | P3_QP | % | 1 | 0 | no | medium | Modbus 0-100 |
+| HR 192 | P4_QP | % | 1 | 0 | no | medium | Modbus 0-100 |
+| HR 193 | UVFIncreaseRatio | %Pm/Hz | 1 | 0 | no | medium | Modbus 0-100; PDF 1-100 |
 
 ### Where each register lives (18kPV)
 
@@ -133,6 +136,7 @@ reconnect time and the HV/LV/HF/LF trip points, and its only reactive-power ment
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 181 | VoltWatt_V1 | — | — | — | no | n/a (not served) | — |
@@ -157,21 +161,22 @@ reconnect time and the HV/LV/HF/LF trip points, and its only reactive-power ment
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 181 | VoltWatt_V1 | V | 0.1 | 1 | no | medium | 2520-2616 (2544) |
-| HR 182 | VoltWatt_V2 | V | 0.1 | 1 | no | medium | 2568-2640 (2640) |
-| HR 183 | VoltWatt_DelayTime | — | — | — | no | medium name, low unit | any value (10000) |
-| HR 184 | VoltWatt_P2 | % | 1 | 0 | no | medium | 0-200, 1001-1200 (20) |
-| HR 185 | Vref_QV | V | 0.1 | 1 | no | medium | any value (0) |
-| HR 186 | Vref_filtertime | s | 1 | 0 | no | medium | 0-8000 (0) |
-| HR 187 | Q3_QV | % | 1 | 0 | no | medium | 0-80, 100-180 (0) |
-| HR 188 | Q4_QV | % | 1 | 0 | no | low | 0-80 (0) |
-| HR 189 | P1_QP | % | 1 | 0 | no | medium | 0-100 (0) |
-| HR 190 | P2_QP | % | 1 | 0 | no | medium | 0-100 (0) |
-| HR 191 | P3_QP | % | 1 | 0 | no | medium | 0-100 (0) |
-| HR 192 | P4_QP | % | 1 | 0 | no | low | 0-100 (0) |
-| HR 193 | UVFIncreaseRatio | — | — | — | no | medium name, low unit | 0-100 (0) |
+| HR 181 | VoltWatt_V1 | V | 0.1 | 1 | no | medium | Modbus 2520-2616; follows HR 182 (2544) |
+| HR 182 | VoltWatt_V2 | V | 0.1 | 1 | no | medium | Modbus 2544-2640; follows HR 181 (2640) |
+| HR 183 | VoltWatt_DelayTime | — | — | — | no | medium name, low unit | Modbus 0-65535 (10000) |
+| HR 184 | VoltWatt_P2 | % | 1 | 0 | no | medium | Modbus 0-200, 1001-1200 (20) |
+| HR 185 | Vref_QV | V | 0.1 | 1 | no | medium | Modbus 0-65535 (0) |
+| HR 186 | Vref_filtertime | s | 1 | 0 | no | medium | Modbus 0-8000 (0) |
+| HR 187 | Q3_QV | % | 1 | 0 | no | medium | Modbus 0-80, 100-180 (0) |
+| HR 188 | Q4_QV | % | 1 | 0 | no | low | Modbus 0-80 (0) |
+| HR 189 | P1_QP | % | 1 | 0 | no | medium | Modbus 0-100 (0) |
+| HR 190 | P2_QP | % | 1 | 0 | no | medium | Modbus 0-100 (0) |
+| HR 191 | P3_QP | % | 1 | 0 | no | medium | Modbus 0-100 (0) |
+| HR 192 | P4_QP | % | 1 | 0 | no | low | Modbus 0-100 (0) |
+| HR 193 | UVFIncreaseRatio | — | — | — | no | medium name, low unit | Modbus 0-100 (0) |
 
 ### Where each register lives (XR 60)
 
@@ -209,21 +214,22 @@ reconnect time and the HV/LV/HF/LF trip points, and its only reactive-power ment
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 181 | VoltWatt_V1 | — | — | — | no | n/a (inherited) | 2520-2616 (2544) |
-| HR 182 | VoltWatt_V2 | — | — | — | no | n/a (inherited) | 2568-2640 (2640) |
-| HR 183 | VoltWatt_DelayTime | — | — | — | no | n/a (inherited) | any word (10) |
-| HR 184 | VoltWatt_P2 | — | — | — | no | n/a (inherited) | 0-200 (20) |
-| HR 185 | Vref_QV | — | — | — | no | n/a (inherited) | any word (2400) |
-| HR 186 | Vref_filtertime | — | — | — | no | n/a (inherited) | 0-8000 (300) |
-| HR 187 | Q3_QV | — | — | — | no | n/a (inherited) | 0-80 (0) |
-| HR 188 | Q4_QV | — | — | — | no | n/a (inherited) | 0-80 (44) |
-| HR 189 | P1_QP | — | — | — | no | n/a (inherited) | 0-100 (0) |
-| HR 190 | P2_QP | — | — | — | no | n/a (inherited) | 0-100 (50) |
-| HR 191 | P3_QP | — | — | — | no | n/a (inherited) | 0-100 (100) |
-| HR 192 | P4_QP | — | — | — | no | n/a (inherited) | 0-100 (100) |
-| HR 193 | UVFIncreaseRatio | — | — | — | no | n/a (inherited) | 0-100 (20) |
+| HR 181 | VoltWatt_V1 | — | — | — | no | n/a (inherited) | Modbus 2520-2616 (2544) |
+| HR 182 | VoltWatt_V2 | — | — | — | no | n/a (inherited) | Modbus 2568-2640 (2640) |
+| HR 183 | VoltWatt_DelayTime | — | — | — | no | n/a (inherited) | Modbus 0-65535 (10) |
+| HR 184 | VoltWatt_P2 | — | — | — | no | n/a (inherited) | Modbus 0-200 (20) |
+| HR 185 | Vref_QV | — | — | — | no | n/a (inherited) | Modbus 0-65535 (2400) |
+| HR 186 | Vref_filtertime | — | — | — | no | n/a (inherited) | Modbus 0-8000 (300) |
+| HR 187 | Q3_QV | — | — | — | no | n/a (inherited) | Modbus 0-80 (0) |
+| HR 188 | Q4_QV | — | — | — | no | n/a (inherited) | Modbus 0-80 (44) |
+| HR 189 | P1_QP | — | — | — | no | n/a (inherited) | Modbus 0-100 (0) |
+| HR 190 | P2_QP | — | — | — | no | n/a (inherited) | Modbus 0-100 (50) |
+| HR 191 | P3_QP | — | — | — | no | n/a (inherited) | Modbus 0-100 (100) |
+| HR 192 | P4_QP | — | — | — | no | n/a (inherited) | Modbus 0-100 (100) |
+| HR 193 | UVFIncreaseRatio | — | — | — | no | n/a (inherited) | Modbus 0-100 (20) |
 
 - **Left over from the inverters' settings block.** Leave it out of a config.
 

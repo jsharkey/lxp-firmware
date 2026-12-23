@@ -424,6 +424,67 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `EqualizationVolt` | The charge voltage while a lead-acid battery equalizes. | **HR 149** | — | **HR 149** | — | — |
 | `EqualizationInterval` | The days between two equalizations. | **HR 150** | — | **HR 150** | — | — |
 | `EqualizationTime` | How long an equalization lasts. 0 turns equalization off. | **HR 151** | — | **HR 151** | — | — |
+| `ACFirstStartHour` | The hour that AC First window P1 starts. The grid supplies the loads inside the window. The start is included and the end isn't; equal times mean no window. | **HR 152 b0-7** | — | **HR 152 b0-7** | — | — |
+| `ACFirstStartMinute` | The minute that AC First window P1 starts. | **HR 152 b8-15** | — | **HR 152 b8-15** | — | — |
+| `ACFirstEndHour` | The hour that AC First window P1 ends. | **HR 153 b0-7** | — | **HR 153 b0-7** | — | — |
+| `ACFirstEndMinute` | The minute that AC First window P1 ends. | **HR 153 b8-15** | — | **HR 153 b8-15** | — | — |
+| `ACFirstStartHour1` | The hour that AC First window P2 starts. It works as window P1 does. | **HR 154 b0-7** | — | **HR 154 b0-7** | — | — |
+| `ACFirstStartMinute1` | The minute that AC First window P2 starts. | **HR 154 b8-15** | — | **HR 154 b8-15** | — | — |
+| `ACFirstEndHour1` | The hour that AC First window P2 ends. It works as window P1 does. | **HR 155 b0-7** | — | **HR 155 b0-7** | — | — |
+| `ACFirstEndMinute1` | The minute that AC First window P2 ends. | **HR 155 b8-15** | — | **HR 155 b8-15** | — | — |
+| `ACFirstStartHour2` | The hour that AC First window P3 starts. It works as window P1 does. | **HR 156 b0-7** | — | **HR 156 b0-7** | — | — |
+| `ACFirstStartMinute2` | The minute that AC First window P3 starts. | **HR 156 b8-15** | — | **HR 156 b8-15** | — | — |
+| `ACFirstEndHour2` | The hour that AC First window P3 ends. It works as window P1 does. | **HR 157 b0-7** | — | **HR 157 b0-7** | — | — |
+| `ACFirstEndMinute2` | The minute that AC First window P3 ends. | **HR 157 b8-15** | — | **HR 157 b8-15** | — | — |
+| `ACChgStartVolt` | Charging from the grid starts at or below this battery voltage, when it goes by voltage. | **HR 158** | **HR 158** | **HR 158** | HR 158 | HR 158 |
+| `ACChgEndVolt` | Charging from the grid stops at this battery voltage, when it goes by voltage. | **HR 159** | **HR 159** | **HR 159** | HR 159 | HR 159 |
+| `ACChgStartSOC` | Charging from the grid starts at or below this SOC, when it goes by SOC. | **HR 160** | **HR 160** | **HR 160** | HR 160 | HR 160 |
+| `ACChgEndSOC` | Charging from the grid stops at this SOC, when it goes by SOC. | **HR 161** | — | **HR 161** | — | — |
+| `BatLowVoltage` | The inverter warns at this battery voltage, when discharge control goes by voltage. It isn't the cut-off, which is HR 100. | **HR 162** | — | **HR 162** | — | — |
+| `BatLowSOC` | The inverter warns at this SOC, when discharge control goes by SOC. It isn't the cut-off, which is HR 125. | **HR 164** | — | **HR 164** | — | — |
+| `ACChgBatCurrent` | The most battery current while charging from the grid. | **HR 168** | — | **HR 168** | — | — |
+| `OngridEOD_Voltage` | With the grid present, the battery stops discharging at this voltage, when discharge control goes by voltage. The SOC form is HR 105. | **HR 169** | **HR 169** | **HR 169** | HR 169 | HR 169 |
+| `RelayOverrideCmd` | A service word whose bits drive relays directly. It isn't a user setting. The name is ours. | HR 170 | HR 170 | HR 170 | HR 170 | HR 170 |
+| `GenRatePower` | The most power to take from the generator. The unit depends on the model. | **HR 177** | **HR 177** | **HR 177** | HR 177 | **HR 177** |
+| `Fan1Slope` | Holds fan 1 to its speed limit. While it is off, the limit is 100 %. | **HR 178 b0** | — | HR 178 b0 | — | — |
+| `Fan1MaxSpeed` | The highest speed of fan 1, while its custom limit is on. | **HR 178 b1-7** | — | **HR 178 b1-7** | — | — |
+| `Fan2Slope` | Holds fan 2 to its speed limit. While it is off, the limit is 100 %. | **HR 178 b8** | — | HR 178 b8 | — | — |
+| `Fan2MaxSpeed` | The highest speed of fan 2, while its custom limit is on. | **HR 178 b9-15** | — | **HR 178 b9-15** | — | — |
+| `ACCTDirection` | For a grid CT that is fitted backwards. | HR 179 b0 | **HR 179 b0** | HR 179 b0 | HR 179 b0 | HR 179 b0 |
+| `PVCTDirection` | For a PV CT that is fitted backwards, by the Modbus PDF. | HR 179 b1 | HR 179 b1 | HR 179 b1 | HR 179 b1 | HR 179 b1 |
+| `AFCIAlarmClr` | Writing 1 clears a latched arc fault. | **HR 179 b2** | **HR 179 b2** | **HR 179 b2** | HR 179 b2 | HR 179 b2 |
+| `BatWakeupEn` | Enables waking the battery, by the Modbus PDF. | HR 179 b3 | HR 179 b3 | HR 179 b3 | HR 179 b3 | HR 179 b3 |
+| `VoltWattEn` | Cuts the output power as the grid voltage rises (HR 181-184). | HR 179 b4 | HR 179 b4 | HR 179 b4 | HR 179 b4 | HR 179 b4 |
+| `TriptimeUnit` | Changes the unit of the grid trip times. | HR 179 b5 | HR 179 b5 | HR 179 b5 | HR 179 b5 | HR 179 b5 |
+| `ActPowerCMDEn` | Enables the active-power command, by the Modbus PDF. | HR 179 b6 | HR 179 b6 | HR 179 b6 | HR 179 b6 | HR 179 b6 |
+| `GridPeakShavingEn` | The battery helps to keep the grid import under a set power. The Modbus PDF doesn't name this bit. | HR 179 b7 | **HR 179 b7** | HR 179 b7 | HR 179 b7 | HR 179 b7 |
+| `GenBoostEn` | PV and the battery help the generator, so that it stays within HR 177. The Modbus PDF doesn't name this bit. | **HR 179 b8** | **HR 179 b8** | **HR 179 b8** | HR 179 b8 | HR 179 b8 |
+| `ACChgOperatingMode` | What starts and stops charging from the grid and from the generator. The Modbus PDF doesn't name this bit. | HR 179 b9 | **HR 179 b9** | HR 179 b9 | HR 179 b9 | **HR 179 b9** |
+| `DischgOperatingMode` | What stops the battery's discharge. The Modbus PDF doesn't name this bit. | HR 179 b10 | **HR 179 b10** | HR 179 b10 | HR 179 b10 | **HR 179 b10** |
+| `ACCoupleEn` | For a grid-tie inverter on the generator or smart-load port. It can't be on together with bit 13. The Modbus PDF doesn't name this bit. | **HR 179 b11** | **HR 179 b11** | **HR 179 b11** | HR 179 b11 | HR 179 b11 |
+| `PVArcEn` | Enables the detection of arcs in the PV wiring (AFCI). The Modbus PDF doesn't name this bit. | **HR 179 b12** | **HR 179 b12** | **HR 179 b12** | HR 179 b12 | HR 179 b12 |
+| `SmartLoadEn` | Uses the generator port as a smart-load output. It can't be on together with bit 11. The Modbus PDF doesn't name this bit. | **HR 179 b13** | **HR 179 b13** | **HR 179 b13** | HR 179 b13 | HR 179 b13 |
+| `RSDDisable` | 1 turns rapid shutdown off. A switch that says "enable" must invert it. The Modbus PDF doesn't name this bit. | **HR 179 b14** | **HR 179 b14** | **HR 179 b14** | HR 179 b14 | HR 179 b14 |
+| `GridAlwaysOn` | Keeps the smart-load output on whenever the grid is present. The Modbus PDF doesn't name this bit. | **HR 179 b15** | **HR 179 b15** | **HR 179 b15** | HR 179 b15 | HR 179 b15 |
+| `AFCIArcThreshold` | An arc reading above this latches an arc fault (IR 144). It is in the units of IR 145-148. | HR 180 | HR 180 | HR 180 | HR 180 | HR 180 |
+| `VoltWatt_V1` | Above this grid voltage the output power falls. | — | HR 181 | — | HR 181 | HR 181 |
+| `VoltWatt_V2` | The grid voltage at which the power has fallen to P2 (HR 184). | — | HR 182 | — | HR 182 | HR 182 |
+| `VoltWatt_DelayTime` | How slowly the power follows the volt-watt curve. | — | HR 183 | — | HR 183 | HR 183 |
+| `VoltWatt_P2` | The output power at V2. | — | HR 184 | — | HR 184 | HR 184 |
+| `Vref_QV` | The centre voltage of the Q(V) curve. | — | HR 185 | — | HR 185 | HR 185 |
+| `Vref_filtertime` | The time constant with which the Q(V) reference voltage follows the grid. | — | HR 186 | — | HR 186 | HR 186 |
+| `Q3_QV` | The reactive power at an inner point of the Q(V) curve, by the Modbus PDF. | — | HR 187 | — | HR 187 | HR 187 |
+| `Q4_QV` | The reactive power at the outer point of the Q(V) curve, by the Modbus PDF. | — | HR 188 | — | HR 188 | HR 188 |
+| `P1_QP` | Power point P1 of the Q(P) curve, by the Modbus PDF. | — | HR 189 | — | HR 189 | HR 189 |
+| `P2_QP` | Power point P2 of the Q(P) curve, by the Modbus PDF. | — | HR 190 | — | HR 190 | HR 190 |
+| `P3_QP` | Power point P3 of the Q(P) curve, by the Modbus PDF. | — | HR 191 | — | HR 191 | HR 191 |
+| `P4_QP` | Power point P4 of the Q(P) curve, by the Modbus PDF. | — | HR 192 | — | HR 192 | HR 192 |
+| `UVFIncreaseRatio` | How steeply the power rises as the frequency falls. | — | HR 193 | — | HR 193 | HR 193 |
+| `GenChgStartVolt` | Generator charging starts below this battery voltage, when it goes by voltage. | **HR 194** | **HR 194** | **HR 194** | HR 194 | **HR 194** |
+| `GenChgEndVolt` | Generator charging stops at or above this battery voltage, when it goes by voltage. | **HR 195** | **HR 195** | **HR 195** | HR 195 | **HR 195** |
+| `GenChgStartSOC` | Generator charging starts below this SOC, when it goes by SOC. | **HR 196** | **HR 196** | **HR 196** | HR 196 | **HR 196** |
+| `GenChgEndSOC` | Generator charging stops at or above this SOC, when it goes by SOC. | **HR 197** | **HR 197** | **HR 197** | HR 197 | **HR 197** |
+| `MaxGenChgBatCurr` | The most battery current while charging from the generator. | **HR 198** | **HR 198** | **HR 198** | HR 198 | **HR 198** |
 | `MaxBackFlow` | Cap on the power sent out to the grid. It only matters while export is enabled (HR 21 bit 15). | HR 103 | **HR 103** | HR 103 | HR 103 | HR 103 |
 | `MaxGridInputPower` | Cap on the power drawn from the grid. How the firmware keeps to it is not traced. | **HR 176** | HR 176 | **HR 176** | HR 176 | HR 176 |
 | `stSysEnable_HalfHourACChrStartEn` | By the Modbus PDF, the enable for the half-hour schedule table in HR 126-131. No reader is traced. | HR 120 b0 | HR 120 b0 | HR 120 b0 | HR 120 b0 | HR 120 b0 |

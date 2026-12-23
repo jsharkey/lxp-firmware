@@ -991,8 +991,9 @@ Esphome.add_multi_constructor("!", lambda loader, suffix, node: None)
 def check_number(item, e, value, subs):
     """What a number entity gets wrong about its register."""
     out, scale = [], e.get("scale", 1)
-    if item.get("unit_of_measurement") != (e.get("unit") if e.get("unit") != "enum" else None):
-        out.append(f"unit {item.get('unit_of_measurement')}, the data says {e.get('unit')}")
+    unit = value(item.get("unit_of_measurement"))
+    if unit != (e.get("unit") if e.get("unit") != "enum" else None):
+        out.append(f"unit {unit}, the data says {e.get('unit')}")
     if "older" in e:  # the lambda picks the scale by firmware version
         since = subs.get(f"{item['id']}_kw_since")
         if since != e["since"]:
@@ -1079,9 +1080,10 @@ def compare_esphome(root, fields, models):
                         offers = options(fields[hit["field"]], hit)
                         shown = {code: text for text, code in value(item["optionsmap"]).items()}
                         got = set(shown)
-                        for code in got & set(offers):  # the wording differs, but not a number in it
+                        for code in got & set(offers):  # the wording differs, but not a number or a key word in it
                             a, b = (sorted(re.findall(r"\d+", re.sub(rf"^{code}\. ", "", x))) for x in (shown[code], offers[code]))
-                            if a and b and a != b:
+                            said, meant = ({w for w in ("soc", "volt", "time") if w in x.lower()} for x in (shown[code], offers[code]))
+                            if a and b and a != b or said and meant and said != meant:
                                 errors.append(f"{where}: option {code} is {shown[code]}, the data says {offers[code]}")
                         if got != set(offers):
                             errors.append(f"{where}: options {sorted(got)}, "

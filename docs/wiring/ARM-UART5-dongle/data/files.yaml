@@ -76,5 +76,13 @@ moved:
   HR146-LineMode.md: HR 146
   HR147_148-battery-capacity.md: HR 147-148
   HR149_151-equalization.md: HR 149-151
-pending: [HR 176]
-gridboss: [IR 121-126, IR 140-152, IR 193-194, HR 0-16, HR 21-97, HR 99-102, HR 103, HR 104-110, HR 112-116, HR 118-119, HR 121, HR 124-143, HR 120, HR 144, HR 176]
+  HR152_157-ACFirst-windows.md: HR 152-157
+  HR158_161-ACChg-V-SOC-thresholds.md: HR 158-161
+  HR162_165-BatLow-discharge-cutoff.md: HR 162-165
+  HR166_169-BatLowtoUtility-ACChgCurr-OngridEOD.md: HR 166-169
+  HR170_175-relay-override-SOCCurve.md: HR 170-175
+  HR176_180-power-caps-fans-FunctionEn2.md: HR 176-180
+  HR181_193-VoltWatt-QV-QP-unserved.md: HR 181-193
+  HR194_198-generator-charge.md: HR 194-198
+pending: []
+gridboss: [IR 121-126, IR 140-152, IR 193-194, HR 0-16, HR 21-97, HR 99-102, HR 103, HR 104-110, HR 112-116, HR 118-119, HR 121, HR 124-143, HR 120, HR 144, HR 158-161, HR 166-198]

@@ -16,31 +16,32 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 176 | MaxGridInputPower | Max grid input power | Cap on power drawn from the grid (AC input), in **0.1 kW** (not the Modbus PDF's W) on the 12000XP from ceaa-07xx and the 6000XP from ccaa-xx12xx; older firmware of both keeps whole W. Writes are bounded by a runtime limit: 12000XP 24.0 kW standalone (999.0 kW once parallel, HR 112 ≠ 0), 6000XP 8.0 kW. The 18kPV accepts any word, scale not traced. How the firmware enforces the cap (e.g. by trimming charge power) is not traced. | HMI trace |
-| HR 177 | GenRatePower | Max generator input power | Generator input-power cap. **Unit differs by model:** whole watts on the 12000XP (default 15000, max 15000 single / 65534 parallel) and 6000XP (0-7370 W); **0.1 kW** on the 18kPV (default 12.0 kW), where any word is accepted and the ARM raises warning bit 10 (`AC over load`) after 60 s of generator power above the setting + 500 W. The 12000XP and 6000XP give no warning: their DSPs hold AC charging to 95 % of the setting minus the load, and with Generator Boost on (HR 179 bit 8) add battery/PV power to hold the generator at the setting. With boost off, load above the setting is not limited. The 18kPV's DSP is not traced. | HMI trace |
-| HR 178 lo bit 0 | Fan1Slope | Fan 1 slope enable | Fan 1 custom-cap enable: when set, the fan task caps fan 1 at `Fan1MaxSpeed`; when clear, the cap is 100 %. 12000XP and 6000XP; the 18kPV doesn't serve HR 178. | HMI trace |
-| HR 178 lo bits 1-7 | Fan1MaxSpeed | Fan 1 max speed | Fan 1 maximum speed, integer % (`byte >> 1`). 12000XP: 10-100 % on HMI and Modbus (HMI in 5 % steps); a boot below 11 % resets to 70 %. 6000XP writes accept 20-100 %, default 70 %. Not served on the 18kPV. | HMI trace |
-| HR 178 hi bit 0 | Fan2Slope | Fan 2 slope enable | Fan 2 custom-cap enable, same as fan 1 (high byte). | HMI trace |
-| HR 178 hi bits 1-7 | Fan2MaxSpeed | Fan 2 max speed | Fan 2 maximum speed, integer %, same rules as fan 1 (high byte). | HMI trace |
-| HR 179 b0 | ACCTDirection | AC CT direction reversed | Grid (AC) CT direction: 1 = reversed, for CTs fitted backwards. 12000XP: shown only while Grid CT Connection (HR 226 b2) is on. | HMI trace |
-| HR 179 b1 | PVCTDirection | PV CT direction | PV CT direction (Modbus PDF: 0 normal, 1 reversed). Stored on every model but on no screen; its effect is not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 179 b2 | AFCIAlarmClr | PV arc fault clear (write 1 to clear) | PV arc-fault clear, write 1 to clear: the 12000XP firmware clears the latched arc fault (IR 144) and resets the bit, so it reads back 0. | HMI trace |
-| HR 179 b3 | BatWakeupEn | battery wake-up enable | Battery wake-up enable (Modbus PDF meaning; 6000XP LCD setting 17). The 12000XP `Battery Wake up` entry doesn't touch this bit; the effect is not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 179 b4 | VoltWattEn | volt-watt enable | Volt-watt enable per the Modbus PDF only; stored, on no screen, effect not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 179 b5 | TriptimeUnit | trip-time unit | Trip-time unit flag per the Modbus PDF only (its 0/1 text reads disable/enable); stored, on no screen. On the 18kPV ARM the bit is never tested: only the factory-default loader touches it (clears it), and trip times run in 0.01 s whatever it holds ([trace](HR025_062-grid-protection.md#18kpv-trip-time-unit-firmware-trace)). A DSP-side effect is not ruled out. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 179 b6 | ActPowerCMDEn | active-power command enable | Active-power command enable per the Modbus PDF only; stored, on no screen, effect not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 179 b7 | GridPeakShavingEn | Grid peak-shaving enable (18kPV) | 18kPV: grid peak-shaving enable (also gates writes to HR 206/232). The 12000XP and 6000XP store the bit but no screen shows it. | HMI trace |
-| HR 179 b8 | GenBoostEn | Generator boost enable | Generator boost enable: lets PV and battery supplement the generator. On the 12000XP and 6000XP, the DSP then adds inverter power whenever the generator would exceed HR 177. The 18kPV uses it too, but has no LCD field for it, and needs release FAAB-1818 (2024-02) or later. | HMI trace |
-| HR 179 b9 | ACChgOperatingMode | AC-charge control by (0 SOC, 1 battery voltage) (18kPV) | 18kPV: AC-charge threshold type, 0 = SOC, 1 = battery voltage. Generator charging start/stop follows it too (HR 194-197). The 12000XP and 6000XP store the bit but no screen shows it. | HMI trace |
-| HR 179 b10 | DischgOperatingMode | Discharge control by (0 SOC, 1 battery voltage) (18kPV) | 18kPV: discharge control type, 0 = SOC, 1 = battery voltage. The 12000XP and 6000XP store the bit but no screen shows it (the 12000XP uses HR 120 bits 4-5). | HMI trace |
-| HR 179 b11 | ACCoupleEn | AC couple enable | AC-couple enable for a grid-tie inverter on the GEN/smart-load port; on the 12000XP it turns on the AC-couple controller (IR 77 b2, IR 153). Can't be set together with b13 (write refused, exception 3). | HMI trace |
-| HR 179 b12 | PVArcEn | PV arc (AFCI) enable | PV arc-fault (AFCI) detection enable. On 12000XP firmware ceaa-07 a Modbus write can't set it (HMI only), and any HR 179 write turns it off; ceaa-03 to -06 accept it. 6000XP manual default is enable, but the emulated code default is 0. | HMI trace |
-| HR 179 b13 | SmartLoadEn | Smart load enable | Smart-load enable: GEN port used as a smart-load output; on the 12000XP it turns on the smart-load controller (IR 77 b4, IR 232). Exclusive with b11. | HMI trace |
-| HR 179 b14 | RSDDisable | Rapid shutdown **disable** (0 = RSD enabled) | Rapid shutdown **disable**: 1 = RSD off, 0 = RSD on (default). A switch labelled "RSD Enable" must invert it. | HMI trace |
-| HR 179 b15 | GridAlwaysOn | Smart-load port grid always on | Smart-load port stays powered whenever the grid is present (12000XP dynamic test: engages the port on-grid). | HMI trace |
-| HR 180 | AFCIArcThreshold | AFCI arc threshold | AFCI arc threshold, raw in the AFCI board's arc units (same as IR 145-148): an arc reading above it latches IR 144. Default 150 (12000XP, 6000XP), 100 (18kPV); any word accepted; 12000XP boot resets a value < 1 (signed) to 150. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 176 | MaxGridInputPower | Max grid input power | Cap on the power drawn from the grid. How the firmware keeps to it is not traced. **12000XP:** The limit is worked out as it runs. Setting HR 112 to a parallel type also sets this to 9990. **6000XP:** The limit is worked out as it runs. The manual's 9 kW is its spec table's (PDF p.4), not a setting's range. **XR 60:** 65535 is no limit. | HMI trace |
+| HR 177 | GenRatePower | Generator input power, limit | The most power to take from the generator. The unit depends on the model. **12000XP:** Before ceaa-07xx a single unit accepts up to 18000 W, its default then. The screen goes in steps of 500 W, a write in 1 W. Setting HR 112 to a parallel type also sets this to 65534. **18kPV:** Warning bit 10 comes on after 60 s at 500 W above it. The manual's range is the most that the generator input takes, 21.6 kW. **6000XP:** The limit is worked out as it runs. **XR 60:** Sent to the DSP in place of HR 176 while the generator is the source. **GridBOSS:** Sent to the inverters. Only the low byte is kept, so 25.5 kW is the most. | HMI trace |
+| HR 178 b0 | Fan1Slope | Fan 1 custom limit, enable | Holds fan 1 to its speed limit. While it is off, the limit is 100 %. **18kPV/XR 60/GridBOSS:** Not served. | HMI trace |
+| HR 178 b1-7 | Fan1MaxSpeed | Fan 1 speed limit | The highest speed of fan 1, while its custom limit is on. **12000XP:** A restart resets a speed under 11 % to 70 %. **18kPV/XR 60/GridBOSS:** Not served. | HMI trace |
+| HR 178 b8 | Fan2Slope | Fan 2 custom limit, enable | Holds fan 2 to its speed limit. While it is off, the limit is 100 %. **18kPV/XR 60/GridBOSS:** Not served. | HMI trace |
+| HR 178 b9-15 | Fan2MaxSpeed | Fan 2 speed limit | The highest speed of fan 2, while its custom limit is on. **12000XP:** A restart resets a speed under 11 % to 70 %. **18kPV/XR 60/GridBOSS:** Not served. | HMI trace |
+| HR 179 b0 | ACCTDirection | Grid CT direction | For a grid CT that is fitted backwards. 0 = normal; 1 = reversed. **12000XP:** The screen shows it only while HR 226 bit 2 (grid CT connection) is on. Refused while HR 0 bits 0-4 are 1. **6000XP:** Refused while HR 0 bits 0-4 are 1. **XR 60:** 1 flips the sign of the measured grid power. | HMI trace |
+| HR 179 b1 | PVCTDirection | PV CT direction | For a PV CT that is fitted backwards, by the Modbus PDF. 0 = normal; 1 = reversed. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b2 | AFCIAlarmClr | Clear PV arc fault | Writing 1 clears a latched arc fault. **12000XP:** The firmware sets it back to 0 once the fault is cleared. **18kPV:** Stays 1 until a restart, so write 0 afterwards. **GridBOSS:** Cleared at every start. | HMI trace |
+| HR 179 b3 | BatWakeupEn | Battery wake-up | Enables waking the battery, by the Modbus PDF. **12000XP:** The screen's Battery Wake up entry doesn't touch this bit. **6000XP:** Its manual has a setting of that name (17), but that doesn't touch this bit. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b4 | VoltWattEn | Volt-watt, enable | Cuts the output power as the grid voltage rises (HR 181-184). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b5 | TriptimeUnit | Trip-time unit | Changes the unit of the grid trip times. **18kPV:** The ARM never uses it: trip times stay in 0.01 s. **XR 60:** 1 makes every trip time ten times longer. **GridBOSS:** 1 makes every trip time ten times longer. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b6 | ActPowerCMDEn | Active-power command, enable | Enables the active-power command, by the Modbus PDF. **XR 60:** While it is 0, HR 60 is ignored and the limit is 100 %. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b7 | GridPeakShavingEn | Grid peak shaving, enable | The battery helps to keep the grid import under a set power. The Modbus PDF doesn't name this bit. **18kPV:** Without it, writes to HR 206 and 232 are refused. **XR 60:** Without it, writes to HR 206 and 232 are refused. | HMI trace |
+| HR 179 b8 | GenBoostEn | Generator boost, enable | PV and the battery help the generator, so that it stays within HR 177. The Modbus PDF doesn't name this bit. **12000XP:** While it is off, only AC charging is held back, so the loads can go above HR 177. **18kPV:** On no screen. Needs release FAAB-1818 (2024-02) or later. **6000XP:** While it is off, only AC charging is held back, so the loads can go above HR 177. **XR 60:** Holds the generator under HR 177 by cutting battery charging. | HMI trace |
+| HR 179 b9 | ACChgOperatingMode | AC charge control by | What starts and stops charging from the grid and from the generator. The Modbus PDF doesn't name this bit. 0 = SOC; 1 = battery voltage. **12000XP:** HR 120 makes this choice. **6000XP:** HR 120 makes this choice. **GridBOSS:** Decides for the generator and for the AC-couple ports. | HMI trace |
+| HR 179 b10 | DischgOperatingMode | Discharge control by | What stops the battery's discharge. The Modbus PDF doesn't name this bit. 0 = SOC; 1 = battery voltage. **12000XP:** HR 120 bits 4-5 make this choice. **6000XP:** HR 120 bits 4-5 make this choice. **XR 60:** Used by forced discharge and the smart load. **GridBOSS:** Decides for the smart loads. | HMI trace |
+| HR 179 b11 | ACCoupleEn | AC couple, enable | For a grid-tie inverter on the generator or smart-load port. It can't be on together with bit 13. The Modbus PDF doesn't name this bit. **18kPV:** Setting it also sets HR 110 bit 9. **XR 60:** Setting it also sets HR 110 bit 9. | HMI trace |
+| HR 179 b12 | PVArcEn | PV arc detection, enable | Enables the detection of arcs in the PV wiring (AFCI). The Modbus PDF doesn't name this bit. **12000XP:** On ceaa-07xx only the screen can set it, and any accepted write to HR 179 turns it off. Older versions take a write. **6000XP:** The manual gives enabled as the default. | HMI trace |
+| HR 179 b13 | SmartLoadEn | Smart load, enable | Uses the generator port as a smart-load output. It can't be on together with bit 11. The Modbus PDF doesn't name this bit. | HMI trace |
+| HR 179 b14 | RSDDisable | Rapid shutdown, disable | 1 turns rapid shutdown off. A switch that says "enable" must invert it. The Modbus PDF doesn't name this bit. | HMI trace |
+| HR 179 b15 | GridAlwaysOn | Smart load always on with the grid | Keeps the smart-load output on whenever the grid is present. The Modbus PDF doesn't name this bit. | HMI trace |
+| HR 180 | AFCIArcThreshold | Arc threshold | An arc reading above this latches an arc fault (IR 144). It is in the units of IR 145-148. **12000XP:** A restart resets 0, and anything from 32768, to 150. **XR 60:** Always reads 0. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 The Modbus PDF names only HR 179 bits 0-6 and leaves HR 178's row blank. The names for HR 178 and HR 179
 bits 7-15 are ours, from the HMI and LCD labels.
@@ -76,31 +77,32 @@ bits 7-15 are ours, from the HMI and LCD labels.
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 176 | MaxGridInputPower | kW | 0.1 | 1 | yes | high | 0-240 single, 0-9990 parallel (240); **before `07xx`: whole W, 0-24000 (24000)** |
-| HR 177 | GenRatePower | W | 1 | 0 | yes | very high | 0-15000 single, 0-65534 parallel (15000); before `07xx`: 0-18000 single |
-| HR 178 lo bit 0 | Fan1Slope | — | 1 | 0 | yes | high | 0-1 |
-| HR 178 lo bits 1-7 | Fan1MaxSpeed | % | 1 | 0 | yes | high | 10-100 (70) |
-| HR 178 hi bit 0 | Fan2Slope | — | 1 | 0 | yes | high | 0-1 |
-| HR 178 hi bits 1-7 | Fan2MaxSpeed | % | 1 | 0 | yes | high | 10-100 (70) |
-| HR 179 b0 | ACCTDirection | enum | — | — | no | medium | 0-1 (0) |
-| HR 179 b1 | PVCTDirection | enum | — | — | no | low | 0-1 (0) |
-| HR 179 b2 | AFCIAlarmClr | enum | — | — | yes | very high | 0-1 (0) |
-| HR 179 b3 | BatWakeupEn | enum | — | — | no | low | 0-1 (0) |
-| HR 179 b4 | VoltWattEn | enum | — | — | no | low | 0-1 (0) |
-| HR 179 b5 | TriptimeUnit | enum | — | — | no | low | 0-1 (0) |
-| HR 179 b6 | ActPowerCMDEn | enum | — | — | no | low | 0-1 (0) |
-| HR 179 b7 | GridPeakShavingEn | bool | — | — | no | low | 0-1 (0) |
-| HR 179 b8 | GenBoostEn | bool | — | — | yes | high | 0-1 (0) |
-| HR 179 b9 | ACChgOperatingMode | enum | — | — | no | low | 0-1 (0) |
-| HR 179 b10 | DischgOperatingMode | enum | — | — | no | low | 0-1 (0) |
-| HR 179 b11 | ACCoupleEn | bool | — | — | yes | high | 0-1 (0) |
-| HR 179 b12 | PVArcEn | bool | — | — | yes | high | 0-1 (0); HMI only |
-| HR 179 b13 | SmartLoadEn | bool | — | — | yes | high | 0-1 (0) |
-| HR 179 b14 | RSDDisable | bool | — | — | yes | high | 0-1 (0) |
-| HR 179 b15 | GridAlwaysOn | bool | — | — | yes | high | 0-1 (0) |
-| HR 180 | AFCIArcThreshold | — | 1 | 0 | no | medium | any word (150) |
+| HR 176 | MaxGridInputPower | kW | 0.1 | 1 | yes | high | HMI 0-240; manual 0-240; Modbus 0-240, 0-9990 parallel (240); **before HR 9 high byte 0x07: whole W, Modbus 0-24000 (24000)** |
+| HR 177 | GenRatePower | W | 1 | 0 | yes | very high | HMI 0-15000; manual 0-15000; Modbus 0-15000, 0-65534 parallel (15000) |
+| HR 178 b0 | Fan1Slope | — | 1 | 0 | yes | high | Modbus 0-1 |
+| HR 178 b1-7 | Fan1MaxSpeed | % | 1 | 0 | yes | high | HMI 10-100; manual 10-100; Modbus 10-100 (70) |
+| HR 178 b8 | Fan2Slope | — | 1 | 0 | yes | high | Modbus 0-1 |
+| HR 178 b9-15 | Fan2MaxSpeed | % | 1 | 0 | yes | high | HMI 10-100; manual 10-100; Modbus 10-100 (70) |
+| HR 179 b0 | ACCTDirection | enum | — | — | no | medium | Modbus 0-1 (0) |
+| HR 179 b1 | PVCTDirection | enum | — | — | no | low | Modbus 0-1 (0) |
+| HR 179 b2 | AFCIAlarmClr | enum | — | — | yes | very high | Modbus 0-1 (0) |
+| HR 179 b3 | BatWakeupEn | enum | — | — | no | low | Modbus 0-1 (0) |
+| HR 179 b4 | VoltWattEn | enum | — | — | no | low | Modbus 0-1 (0) |
+| HR 179 b5 | TriptimeUnit | enum | — | — | no | low | Modbus 0-1 (0) |
+| HR 179 b6 | ActPowerCMDEn | enum | — | — | no | low | Modbus 0-1 (0) |
+| HR 179 b7 | GridPeakShavingEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 179 b8 | GenBoostEn | bool | — | — | yes | high | Modbus 0-1 (0) |
+| HR 179 b9 | ACChgOperatingMode | enum | — | — | no | low | Modbus 0-1 (0) |
+| HR 179 b10 | DischgOperatingMode | enum | — | — | no | low | Modbus 0-1 (0) |
+| HR 179 b11 | ACCoupleEn | bool | — | — | yes | high | Modbus 0-1 (0) |
+| HR 179 b12 | PVArcEn | bool | — | — | yes | high | HMI 0-1 (0) |
+| HR 179 b13 | SmartLoadEn | bool | — | — | yes | high | Modbus 0-1 (0) |
+| HR 179 b14 | RSDDisable | bool | — | — | yes | high | Modbus 0-1 (0) |
+| HR 179 b15 | GridAlwaysOn | bool | — | — | yes | high | Modbus 0-1 (0) |
+| HR 180 | AFCIArcThreshold | — | 1 | 0 | no | medium | Modbus 0-65535 (150) |
 
 ### Where each register lives
 
@@ -208,31 +210,32 @@ TIM1 CCR1-4 (`sub_0803357c`…`sub_080335d0`, compare < 4801), the four fan PWM 
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 176 181 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 176 | MaxGridInputPower | kW | — | — | no | high name, medium unit | any word (65535) |
-| HR 177 | GenRatePower | kW | 0.1 | 1 | yes | very high | any word (120 = 12.0 kW) |
-| HR 178 lo bit 0 | Fan1Slope | — | — | — | no | n/a (not served) | — |
-| HR 178 lo bits 1-7 | Fan1MaxSpeed | — | — | — | no | n/a (not served) | — |
-| HR 178 hi bit 0 | Fan2Slope | — | — | — | no | n/a (not served) | — |
-| HR 178 hi bits 1-7 | Fan2MaxSpeed | — | — | — | no | n/a (not served) | — |
-| HR 179 b0 | ACCTDirection | enum | — | — | yes | very high | 0-1 (0) |
-| HR 179 b1 | PVCTDirection | enum | — | — | no | low | 0-1 (0) |
-| HR 179 b2 | AFCIAlarmClr | enum | — | — | yes | very high | 0-1 (0) |
-| HR 179 b3 | BatWakeupEn | enum | — | — | no | low | 0-1 (0) |
-| HR 179 b4 | VoltWattEn | enum | — | — | no | low | 0-1 (0) |
-| HR 179 b5 | TriptimeUnit | enum | — | — | no | low | 0-1 (0) |
-| HR 179 b6 | ActPowerCMDEn | enum | — | — | no | low | 0-1 (1) |
-| HR 179 b7 | GridPeakShavingEn | bool | — | — | yes | high | 0-1 (0) |
-| HR 179 b8 | GenBoostEn | bool | — | — | no | high | 0-1 (0) |
-| HR 179 b9 | ACChgOperatingMode | enum | — | — | yes | high | 0-1 (0) |
-| HR 179 b10 | DischgOperatingMode | enum | — | — | yes | high | 0-1 (0) |
-| HR 179 b11 | ACCoupleEn | bool | — | — | yes | high | 0-1 (0) |
-| HR 179 b12 | PVArcEn | bool | — | — | yes | high | 0-1 (0) |
-| HR 179 b13 | SmartLoadEn | bool | — | — | yes | high | 0-1 (0) |
-| HR 179 b14 | RSDDisable | bool | — | — | yes | high | 0-1 (0) |
-| HR 179 b15 | GridAlwaysOn | bool | — | — | yes | high | 0-1 (0) |
-| HR 180 | AFCIArcThreshold | — | 1 | 0 | no | n/a (unused) | any word (100) |
+| HR 176 | MaxGridInputPower | kW | — | — | no | high name, medium unit | Modbus 0-65535 (65535) |
+| HR 177 | GenRatePower | kW | 0.1 | 1 | yes | very high | manual 0-216; Modbus 0-65535 (120) |
+| HR 178 b0 | Fan1Slope | — | — | — | no | n/a (not served) | — |
+| HR 178 b1-7 | Fan1MaxSpeed | — | — | — | no | n/a (not served) | — |
+| HR 178 b8 | Fan2Slope | — | — | — | no | n/a (not served) | — |
+| HR 178 b9-15 | Fan2MaxSpeed | — | — | — | no | n/a (not served) | — |
+| HR 179 b0 | ACCTDirection | enum | — | — | yes | very high | Modbus 0-1 (0) |
+| HR 179 b1 | PVCTDirection | enum | — | — | no | low | Modbus 0-1 (0) |
+| HR 179 b2 | AFCIAlarmClr | enum | — | — | yes | very high | Modbus 0-1 (0) |
+| HR 179 b3 | BatWakeupEn | enum | — | — | no | low | Modbus 0-1 (0) |
+| HR 179 b4 | VoltWattEn | enum | — | — | no | low | Modbus 0-1 (0) |
+| HR 179 b5 | TriptimeUnit | enum | — | — | no | low | Modbus 0-1 (0) |
+| HR 179 b6 | ActPowerCMDEn | enum | — | — | no | low | Modbus 0-1 (1) |
+| HR 179 b7 | GridPeakShavingEn | bool | — | — | yes | high | Modbus 0-1 (0) |
+| HR 179 b8 | GenBoostEn | bool | — | — | no | high | Modbus 0-1 (0) |
+| HR 179 b9 | ACChgOperatingMode | enum | — | — | yes | high | Modbus 0-1 (0) |
+| HR 179 b10 | DischgOperatingMode | enum | — | — | yes | high | Modbus 0-1 (0) |
+| HR 179 b11 | ACCoupleEn | bool | — | — | yes | high | Modbus 0-1 (0) |
+| HR 179 b12 | PVArcEn | bool | — | — | yes | high | Modbus 0-1 (0) |
+| HR 179 b13 | SmartLoadEn | bool | — | — | yes | high | Modbus 0-1 (0) |
+| HR 179 b14 | RSDDisable | bool | — | — | yes | high | Modbus 0-1 (0) |
+| HR 179 b15 | GridAlwaysOn | bool | — | — | yes | high | Modbus 0-1 (0) |
+| HR 180 | AFCIArcThreshold | — | 1 | 0 | no | n/a (unused) | Modbus 0-65535 (100) |
 
 **HR 178 and the fan bytes aren't served.** They read 0 and writes are refused, so the 18kPV has no dongle fan settings.
 
@@ -340,31 +343,32 @@ The page our LCD trace calls p19 carries the checkboxes the manual shows on its 
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 176 | MaxGridInputPower | kW | 0.1 | 1 | yes | high | 0-80 (80); **before `xx12xx`: whole W (9000)** |
-| HR 177 | GenRatePower | W | 1 | 0 | yes | very high | 0-7370 (7370) |
-| HR 178 lo bit 0 | Fan1Slope | — | 1 | 0 | no | medium | 0-1 (0) |
-| HR 178 lo bits 1-7 | Fan1MaxSpeed | % | 1 | 0 | yes | very high | 20-100 (70) |
-| HR 178 hi bit 0 | Fan2Slope | — | 1 | 0 | no | medium | 0-1 (0) |
-| HR 178 hi bits 1-7 | Fan2MaxSpeed | % | 1 | 0 | yes | very high | 20-100 (70) |
-| HR 179 b0 | ACCTDirection | enum | — | — | yes | medium | 0-1 (0) |
-| HR 179 b1 | PVCTDirection | enum | — | — | no | n/a (unused) | 0-1 (0) |
-| HR 179 b2 | AFCIAlarmClr | enum | — | — | no | high | 0-1 (0) |
-| HR 179 b3 | BatWakeupEn | enum | — | — | no | n/a (unused) | 0-1 (0) |
-| HR 179 b4 | VoltWattEn | enum | — | — | no | n/a (unused) | 0-1 (0) |
-| HR 179 b5 | TriptimeUnit | enum | — | — | no | n/a (unused) | 0-1 (0) |
-| HR 179 b6 | ActPowerCMDEn | enum | — | — | no | n/a (unused) | 0-1 (0) |
-| HR 179 b7 | GridPeakShavingEn | bool | — | — | no | n/a (unused) | 0-1 (0) |
-| HR 179 b8 | GenBoostEn | bool | — | — | no | high | 0-1 (0) |
-| HR 179 b9 | ACChgOperatingMode | enum | — | — | no | n/a (unused) | 0-1 (0) |
-| HR 179 b10 | DischgOperatingMode | enum | — | — | no | n/a (unused) | 0-1 (0) |
-| HR 179 b11 | ACCoupleEn | bool | — | — | no | high | 0-1 (0) |
-| HR 179 b12 | PVArcEn | bool | — | — | no | high | 0-1 (0) |
-| HR 179 b13 | SmartLoadEn | bool | — | — | no | high | 0-1 (0) |
-| HR 179 b14 | RSDDisable | bool | — | — | no | high | 0-1 (0) |
-| HR 179 b15 | GridAlwaysOn | bool | — | — | no | high | 0-1 (0) |
-| HR 180 | AFCIArcThreshold | — | 1 | 0 | no | low | any word (150) |
+| HR 176 | MaxGridInputPower | kW | 0.1 | 1 | yes | high | manual 0-90; Modbus 0-80 (80); **before HR 9 high byte 0x12: whole W, Modbus 0-8000 (9000)** |
+| HR 177 | GenRatePower | W | 1 | 0 | yes | very high | manual 0-7369; Modbus 0-7370 (7370) |
+| HR 178 b0 | Fan1Slope | — | 1 | 0 | no | medium | Modbus 0-1 (0) |
+| HR 178 b1-7 | Fan1MaxSpeed | % | 1 | 0 | yes | very high | manual 20-100; Modbus 20-100 (70) |
+| HR 178 b8 | Fan2Slope | — | 1 | 0 | no | medium | Modbus 0-1 (0) |
+| HR 178 b9-15 | Fan2MaxSpeed | % | 1 | 0 | yes | very high | manual 20-100; Modbus 20-100 (70) |
+| HR 179 b0 | ACCTDirection | enum | — | — | yes | medium | Modbus 0-1 (0) |
+| HR 179 b1 | PVCTDirection | enum | — | — | no | n/a (unused) | Modbus 0-1 (0) |
+| HR 179 b2 | AFCIAlarmClr | enum | — | — | no | high | Modbus 0-1 (0) |
+| HR 179 b3 | BatWakeupEn | enum | — | — | no | n/a (unused) | Modbus 0-1 (0) |
+| HR 179 b4 | VoltWattEn | enum | — | — | no | n/a (unused) | Modbus 0-1 (0) |
+| HR 179 b5 | TriptimeUnit | enum | — | — | no | n/a (unused) | Modbus 0-1 (0) |
+| HR 179 b6 | ActPowerCMDEn | enum | — | — | no | n/a (unused) | Modbus 0-1 (0) |
+| HR 179 b7 | GridPeakShavingEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
+| HR 179 b8 | GenBoostEn | bool | — | — | no | high | Modbus 0-1 (0) |
+| HR 179 b9 | ACChgOperatingMode | enum | — | — | no | n/a (unused) | Modbus 0-1 (0) |
+| HR 179 b10 | DischgOperatingMode | enum | — | — | no | n/a (unused) | Modbus 0-1 (0) |
+| HR 179 b11 | ACCoupleEn | bool | — | — | no | high | Modbus 0-1 (0) |
+| HR 179 b12 | PVArcEn | bool | — | — | no | high | Modbus 0-1 (0) |
+| HR 179 b13 | SmartLoadEn | bool | — | — | no | high | Modbus 0-1 (0) |
+| HR 179 b14 | RSDDisable | bool | — | — | no | high | Modbus 0-1 (0) |
+| HR 179 b15 | GridAlwaysOn | bool | — | — | no | high | Modbus 0-1 (0) |
+| HR 180 | AFCIArcThreshold | — | 1 | 0 | no | low | Modbus 0-65535 (150) |
 
 ### Where each register lives (6000XP)
 
@@ -421,30 +425,31 @@ The manual is silent on HR 179 bits 0, 1, 4-7, 9 and 10.
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 176 | MaxGridInputPower | kW | 0.1 | 1 | no | medium | any value (65535) |
-| HR 177 | GenRatePower | kW | 0.1 | 1 | no | medium | any value (120) |
-| HR 178 lo bit 0 | Fan1Slope | — | — | — | no | n/a (not served) | — |
-| HR 178 lo bits 1-7 | Fan1MaxSpeed | — | — | — | no | n/a (not served) | — |
-| HR 178 hi bit 0 | Fan2Slope | — | — | — | no | n/a (not served) | — |
-| HR 178 hi bits 1-7 | Fan2MaxSpeed | — | — | — | no | n/a (not served) | — |
-| HR 179 b0 | ACCTDirection | enum | — | — | no | medium | 0-1 (0) |
-| HR 179 b1 | PVCTDirection | enum | — | — | no | low | 0-1 (0) |
-| HR 179 b2 | AFCIAlarmClr | enum | — | — | no | low | 0-1 (1) |
-| HR 179 b3 | BatWakeupEn | enum | — | — | no | low | 0-1 (0) |
-| HR 179 b4 | VoltWattEn | enum | — | — | no | medium | 0-1 (0) |
-| HR 179 b5 | TriptimeUnit | enum | — | — | no | medium | 0-1 (0) |
-| HR 179 b6 | ActPowerCMDEn | enum | — | — | no | medium | 0-1 (1) |
-| HR 179 b7 | GridPeakShavingEn | bool | — | — | no | medium | 0-1 (0) |
-| HR 179 b8 | GenBoostEn | bool | — | — | no | medium | 0-1 (0) |
-| HR 179 b9 | ACChgOperatingMode | enum | — | — | no | low | 0-1 (0) |
-| HR 179 b10 | DischgOperatingMode | enum | — | — | no | low | 0-1 (0) |
-| HR 179 b11 | ACCoupleEn | bool | — | — | no | medium | 0-1 (0) |
-| HR 179 b12 | PVArcEn | bool | — | — | no | low | 0-1 (0) |
-| HR 179 b13 | SmartLoadEn | bool | — | — | no | medium | 0-1 (0) |
-| HR 179 b14 | RSDDisable | bool | — | — | no | low | 0-1 (0) |
-| HR 179 b15 | GridAlwaysOn | bool | — | — | no | medium | 0-1 (0) |
+| HR 176 | MaxGridInputPower | kW | 0.1 | 1 | no | medium | Modbus 0-65535 (65535) |
+| HR 177 | GenRatePower | kW | 0.1 | 1 | no | medium | Modbus 0-65535 (120) |
+| HR 178 b0 | Fan1Slope | — | — | — | no | n/a (not served) | — |
+| HR 178 b1-7 | Fan1MaxSpeed | — | — | — | no | n/a (not served) | — |
+| HR 178 b8 | Fan2Slope | — | — | — | no | n/a (not served) | — |
+| HR 178 b9-15 | Fan2MaxSpeed | — | — | — | no | n/a (not served) | — |
+| HR 179 b0 | ACCTDirection | enum | — | — | no | medium | Modbus 0-1 (0) |
+| HR 179 b1 | PVCTDirection | enum | — | — | no | low | Modbus 0-1 (0) |
+| HR 179 b2 | AFCIAlarmClr | enum | — | — | no | low | Modbus 0-1 (1) |
+| HR 179 b3 | BatWakeupEn | enum | — | — | no | low | Modbus 0-1 (0) |
+| HR 179 b4 | VoltWattEn | enum | — | — | no | medium | Modbus 0-1 (0) |
+| HR 179 b5 | TriptimeUnit | enum | — | — | no | medium | Modbus 0-1 (0) |
+| HR 179 b6 | ActPowerCMDEn | enum | — | — | no | medium | Modbus 0-1 (1) |
+| HR 179 b7 | GridPeakShavingEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 179 b8 | GenBoostEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 179 b9 | ACChgOperatingMode | enum | — | — | no | low | Modbus 0-1 (0) |
+| HR 179 b10 | DischgOperatingMode | enum | — | — | no | low | Modbus 0-1 (0) |
+| HR 179 b11 | ACCoupleEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 179 b12 | PVArcEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 179 b13 | SmartLoadEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 179 b14 | RSDDisable | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 179 b15 | GridAlwaysOn | bool | — | — | no | medium | Modbus 0-1 (0) |
 | HR 180 | AFCIArcThreshold | — | — | — | no | low | any value; not stored (0) |
 
 ### Where each register lives (XR 60)
@@ -484,31 +489,32 @@ The manual is silent on HR 179 bits 0, 1, 4-7, 9 and 10.
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 176 | MaxGridInputPower | — | — | — | no | n/a (inherited) | any word (0) |
-| HR 177 | GenRatePower | kW | 0.1 | 1 | no | high | 0-255 |
-| HR 178 lo bit 0 | Fan1Slope | — | — | — | no | n/a (not served) | — |
-| HR 178 lo bits 1-7 | Fan1MaxSpeed | — | — | — | no | n/a (not served) | — |
-| HR 178 hi bit 0 | Fan2Slope | — | — | — | no | n/a (not served) | — |
-| HR 178 hi bits 1-7 | Fan2MaxSpeed | — | — | — | no | n/a (not served) | — |
-| HR 179 b0 | ACCTDirection | — | — | — | no | n/a (inherited) | 0-1 (0) |
-| HR 179 b1 | PVCTDirection | — | — | — | no | n/a (inherited) | 0-1 (0) |
-| HR 179 b2 | AFCIAlarmClr | — | — | — | no | n/a (inherited) | 0-1 (0) |
-| HR 179 b3 | BatWakeupEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
-| HR 179 b4 | VoltWattEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
-| HR 179 b5 | TriptimeUnit | enum | — | — | no | medium | 0-1 (0) |
-| HR 179 b6 | ActPowerCMDEn | — | — | — | no | n/a (inherited) | 0-1 (1) |
-| HR 179 b7 | GridPeakShavingEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
-| HR 179 b8 | GenBoostEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
-| HR 179 b9 | ACChgOperatingMode | enum | — | — | no | high | 0-1 (0) |
-| HR 179 b10 | DischgOperatingMode | enum | — | — | no | high | 0-1 (0) |
-| HR 179 b11 | ACCoupleEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
-| HR 179 b12 | PVArcEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
-| HR 179 b13 | SmartLoadEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
-| HR 179 b14 | RSDDisable | — | — | — | no | n/a (inherited) | 0-1 (0) |
-| HR 179 b15 | GridAlwaysOn | — | — | — | no | n/a (inherited) | 0-1 (0) |
-| HR 180 | AFCIArcThreshold | — | — | — | no | n/a (inherited) | any word (0) |
+| HR 176 | MaxGridInputPower | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) |
+| HR 177 | GenRatePower | kW | 0.1 | 1 | no | high | manual 0-255; Modbus 0-255 |
+| HR 178 b0 | Fan1Slope | — | — | — | no | n/a (not served) | — |
+| HR 178 b1-7 | Fan1MaxSpeed | — | — | — | no | n/a (not served) | — |
+| HR 178 b8 | Fan2Slope | — | — | — | no | n/a (not served) | — |
+| HR 178 b9-15 | Fan2MaxSpeed | — | — | — | no | n/a (not served) | — |
+| HR 179 b0 | ACCTDirection | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 179 b1 | PVCTDirection | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 179 b2 | AFCIAlarmClr | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 179 b3 | BatWakeupEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 179 b4 | VoltWattEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 179 b5 | TriptimeUnit | enum | — | — | no | medium | Modbus 0-1 (0) |
+| HR 179 b6 | ActPowerCMDEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (1) |
+| HR 179 b7 | GridPeakShavingEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 179 b8 | GenBoostEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 179 b9 | ACChgOperatingMode | enum | — | — | no | high | Modbus 0-1 (0) |
+| HR 179 b10 | DischgOperatingMode | enum | — | — | no | high | Modbus 0-1 (0) |
+| HR 179 b11 | ACCoupleEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 179 b12 | PVArcEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 179 b13 | SmartLoadEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 179 b14 | RSDDisable | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 179 b15 | GridAlwaysOn | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 180 | AFCIArcThreshold | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) |
 
 - **HR 177** is the generator's rated power. `0x0802FE2C` sends it, with HR 198, to the inverters over CAN. Only the low byte exists here, so 25.5 kW is the most it can hold.
 - **HR 179 bit 9** picks what starts and stops the generator and the AC-couple ports: 0 SOC, 1 battery voltage. **Bit 10** does the same for the smart loads. **Bit 5** makes every grid trip time ten times longer.

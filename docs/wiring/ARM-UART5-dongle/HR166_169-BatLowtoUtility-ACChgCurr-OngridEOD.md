@@ -4,12 +4,12 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 166 | BatLowtoUtilityVoltage | battery-low-to-utility voltage | not served on any model; Modbus PDF meaning: battery voltage at which the load is handed to the grid. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 167 | BatLowtoUtilitySOC | battery-low-to-utility SOC | not served on any model; Modbus PDF meaning: battery SOC at which the load is handed to the grid. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 168 | ACChgBatCurrent | AC charge battery current | Battery charge-current limit while charging from AC, in whole amps (stored internally as 0.1 A, served ÷ 10); default 30 A. 12000XP HMI max is a runtime model limit (250 A seen); 6000XP writes accept 0-110 A; the manuals give 0-100, 0-125 and 0-250 A. Not served on the 18kPV. | HMI trace |
-| HR 169 | OngridEOD_Voltage | on-grid EOD voltage | On-grid end-of-discharge voltage, 0.1 V: while grid-connected, battery discharge stops at this voltage (the SOC twin is HR 105), used when discharge control is by voltage. Bounded below by HR 100 (and 40.0 V); max 58.0 V on the 12000XP HMI and 6000XP, 56.0 V on 18kPV writes; default 42.0 V (12000XP, 6000XP), 40.0 V (18kPV). The Modbus PDF's TakeLoadTogether gate is not traced. | HMI trace |
+| HR 168 | ACChgBatCurrent | AC charge current | The most battery current while charging from the grid. **12000XP:** The 250 A is worked out as it runs. The manual gives 0-250 A twice and 0-100 A once. **18kPV/XR 60/GridBOSS:** Not served. | HMI trace |
+| HR 169 | OngridEOD_Voltage | On-grid discharge cut-off voltage | With the grid present, the battery stops discharging at this voltage, when discharge control goes by voltage. The SOC form is HR 105. **12000XP:** The manual gives no range. | HMI trace |
+| HR 166-167 | — | not served | Not served on any model: reads 0. | firmware trace |
 
 ## Behavior
 
@@ -24,12 +24,12 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 166 | BatLowtoUtilityVoltage | — | — | — | no | n/a (not served) | — |
-| HR 167 | BatLowtoUtilitySOC | — | — | — | no | n/a (not served) | — |
-| HR 168 | ACChgBatCurrent | A | 1 | 0 | yes | very high | HMI 0-250 (30) |
-| HR 169 | OngridEOD_Voltage | V | 0.1 | 1 | yes | very high | HMI max(40.0, HR 100)-58.0 (42.0) |
+| HR 168 | ACChgBatCurrent | A | 1 | 0 | yes | very high | HMI 0-250; manual 0-250; Modbus 0-250 (30) |
+| HR 169 | OngridEOD_Voltage | V | 0.1 | 1 | yes | very high | HMI 400-580; Modbus 400-580; follows HR 100 (420) |
+| HR 166-167 | — | — | — | — | no | n/a (not served) | — |
 
 ### Where it lives
 
@@ -45,7 +45,8 @@
 
 ### Writes and side-effects
 
-- **HR 168:** the HMI editor goes from 0 to the runtime limit `0x2000d0fa` (250 A after the HMI-harness boot).
+- **HR 168:** the HMI editor goes from 0 to the runtime limit `0x2000d0fa` (250 A after the HMI-harness boot). A Modbus write takes 0-250
+  too (2026-12, `tools/hr_write_order.py --model 12k seq - 168 0 3000`).
 - **HR 169:** the HMI editor keeps it within `[max(HR 100 CutVoltDischg, 40.0 V), 58.0 V]` (`sub_08009e50`).
 - **HR 100 depends on HR 169:** the `Discharge Cut-off Volt` editor caps HR 100 at `min(HR 169, HR 162, 56.0 V)`
   (`sub_08009dac`), so the cut-off may not exceed the on-grid EOD or the warning voltage.
@@ -64,12 +65,12 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 166 170 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 166 | BatLowtoUtilityVoltage | — | — | — | no | n/a (not served) | — |
-| HR 167 | BatLowtoUtilitySOC | — | — | — | no | n/a (not served) | — |
 | HR 168 | ACChgBatCurrent | — | — | — | no | n/a (not served) | — |
-| HR 169 | OngridEOD_Voltage | V | 0.1 | 1 | yes | very high | 40.0-56.0 (40.0) |
+| HR 169 | OngridEOD_Voltage | V | 0.1 | 1 | yes | very high | manual 400-560; Modbus 400-560; follows HR 100 (400) |
+| HR 166-167 | — | — | — | — | no | n/a (not served) | — |
 
 - **HR 166-168 aren't served:** they read 0 and writes are refused.
 - **HR 169, served from:** u16 `0x20008a0c`; VP `5173` (= reg).
@@ -89,12 +90,12 @@
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 166 | BatLowtoUtilityVoltage | — | — | — | no | n/a (not served) | — |
-| HR 167 | BatLowtoUtilitySOC | — | — | — | no | n/a (not served) | — |
-| HR 168 | ACChgBatCurrent | A | 1 | 0 | yes | very high | 0-110 (30) |
-| HR 169 | OngridEOD_Voltage | V | 0.1 | 1 | yes | very high | HR 100-58.0 (42.0) |
+| HR 168 | ACChgBatCurrent | A | 1 | 0 | yes | very high | manual 0-125; Modbus 0-110 (30) |
+| HR 169 | OngridEOD_Voltage | V | 0.1 | 1 | yes | very high | manual 400-580; Modbus 400-580; follows HR 100 (420) |
+| HR 166-167 | — | — | — | — | no | n/a (not served) | — |
 
 ### Where each register lives (6000XP)
 
@@ -128,12 +129,12 @@
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 166 | BatLowtoUtilityVoltage | — | — | — | no | n/a (not served) | — |
-| HR 167 | BatLowtoUtilitySOC | — | — | — | no | n/a (not served) | — |
 | HR 168 | ACChgBatCurrent | — | — | — | no | n/a (not served) | — |
-| HR 169 | OngridEOD_Voltage | V | 0.1 | 1 | no | medium | 750-1180 (750) |
+| HR 169 | OngridEOD_Voltage | V | 0.1 | 1 | no | medium | Modbus 750-1180; follows HR 100 (750) |
+| HR 166-167 | — | — | — | — | no | n/a (not served) | — |
 
 ### Where each register lives (XR 60)
 
@@ -155,12 +156,12 @@
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 166 | BatLowtoUtilityVoltage | — | — | — | no | n/a (not served) | — |
-| HR 167 | BatLowtoUtilitySOC | — | — | — | no | n/a (not served) | — |
 | HR 168 | ACChgBatCurrent | — | — | — | no | n/a (not served) | — |
-| HR 169 | OngridEOD_Voltage | — | — | — | no | n/a (inherited) | 400-560 (0) |
+| HR 169 | OngridEOD_Voltage | — | — | — | no | n/a (inherited) | Modbus 400-560 (0) |
+| HR 166-167 | — | — | — | — | no | n/a (not served) | — |
 
 - **Left over from the inverters' settings block.** Leave it out of a config.
 
@@ -219,7 +220,7 @@ The Monitor Center is silent on: HR 166 BatLowtoUtilityVoltage, HR 167 BatLowtoU
 
 ### Conflicts
 
-- **HR 168 range, 12000XP:** the manual says 0-250 A on p.55 and 0-100 A on p.68, so it disagrees with itself. The HMI's runtime limit, 250 A after the harness boot, matches p.55. The Modbus PDF says 0-140 A. Not black-box tested over Modbus.
+- **HR 168 range, 12000XP:** the manual says 0-250 A on p.55 and 0-100 A on p.68, so it disagrees with itself. The HMI's runtime limit, 250 A after the harness boot, matches p.55. The Modbus PDF says 0-140 A. A Modbus write takes 0-250 A in emulation.
 - **HR 168 range, 6000XP:** writes stop at 110 A, the manual v1.7.3 says 125 A, and the older manual's web setting `AC Charge Battery Current(A)` (v1.6.3 p.29, also v1.1.7-v1.6.0) says 0-100 A.
 
 ## Test coverage

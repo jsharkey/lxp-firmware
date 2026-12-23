@@ -2384,6 +2384,210 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | 1 h | — | 0-24 | 0-24 | 0 | high | 6 |  |
 | 6000XP | 1 h | — | 0-24 | 0-24 | 0 | high | 6 |  |
 
+## HR 152 b0-7: AC First P1 start, hour
+
+`ACFirstStartHour`. The hour that AC First window P1 starts. The grid supplies the loads inside the window. The start is included and the end isn't; equal times mean no window.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 h | 0-23 | 0-23 | — | 0 | very high | 6 | IR 126 bit 8 shows that a window is active. |
+| 6000XP | 1 h | — | 0-23 | 0-23 | 0 | very high | 6 | IR 126 bit 8 shows that a window is active. |
+
+## HR 152 b8-15: AC First P1 start, minute
+
+`ACFirstStartMinute`. The minute that AC First window P1 starts.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 min | 0-59 | 0-59 | — | 0 | very high | 6 |  |
+| 6000XP | 1 min | — | 0-59 | 0-59 | 0 | very high | 6 |  |
+
+## HR 153 b0-7: AC First P1 end, hour
+
+`ACFirstEndHour`. The hour that AC First window P1 ends.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 h | 0-23 | 0-23 | — | 0 | very high | 6 |  |
+| 6000XP | 1 h | — | 0-23 | 0-23 | 0 | very high | 6 |  |
+
+## HR 153 b8-15: AC First P1 end, minute
+
+`ACFirstEndMinute`. The minute that AC First window P1 ends.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 min | 0-59 | 0-59 | — | 0 | very high | 6 |  |
+| 6000XP | 1 min | — | 0-59 | 0-59 | 0 | very high | 6 |  |
+
+## HR 154 b0-7: AC First P2 start, hour
+
+`ACFirstStartHour1`. The hour that AC First window P2 starts. It works as window P1 does.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 h | 0-23 | 0-23 | — | 0 | very high | 6 |  |
+| 6000XP | 1 h | — | 0-23 | 0-23 | 0 | very high | 6 |  |
+
+## HR 154 b8-15: AC First P2 start, minute
+
+`ACFirstStartMinute1`. The minute that AC First window P2 starts.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 min | 0-59 | 0-59 | — | 0 | very high | 6 |  |
+| 6000XP | 1 min | — | 0-59 | 0-59 | 0 | very high | 6 |  |
+
+## HR 155 b0-7: AC First P2 end, hour
+
+`ACFirstEndHour1`. The hour that AC First window P2 ends. It works as window P1 does.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 h | 0-23 | 0-23 | — | 0 | very high | 6 |  |
+| 6000XP | 1 h | — | 0-23 | 0-23 | 0 | very high | 6 |  |
+
+## HR 155 b8-15: AC First P2 end, minute
+
+`ACFirstEndMinute1`. The minute that AC First window P2 ends.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 min | 0-59 | 0-59 | — | 0 | very high | 6 |  |
+| 6000XP | 1 min | — | 0-59 | 0-59 | 0 | very high | 6 |  |
+
+## HR 156 b0-7: AC First P3 start, hour
+
+`ACFirstStartHour2`. The hour that AC First window P3 starts. It works as window P1 does.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 h | 0-23 | 0-23 | — | 0 | very high | 6 |  |
+| 6000XP | 1 h | — | 0-23 | 0-23 | 0 | very high | 6 |  |
+
+## HR 156 b8-15: AC First P3 start, minute
+
+`ACFirstStartMinute2`. The minute that AC First window P3 starts.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 min | 0-59 | 0-59 | — | 0 | very high | 6 |  |
+| 6000XP | 1 min | — | 0-59 | 0-59 | 0 | very high | 6 |  |
+
+## HR 157 b0-7: AC First P3 end, hour
+
+`ACFirstEndHour2`. The hour that AC First window P3 ends. It works as window P1 does.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 h | 0-23 | 0-23 | — | 0 | very high | 6 |  |
+| 6000XP | 1 h | — | 0-23 | 0-23 | 0 | very high | 6 |  |
+
+## HR 157 b8-15: AC First P3 end, minute
+
+`ACFirstEndMinute2`. The minute that AC First window P3 ends.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 min | 0-59 | 0-59 | — | 0 | very high | 6 |  |
+| 6000XP | 1 min | — | 0-59 | 0-59 | 0 | very high | 6 |  |
+
+## HR 158: AC charge start voltage
+
+`ACChgStartVolt`. Charging from the grid starts at or below this battery voltage, when it goes by voltage.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 V | 384-570 | 384-570 | 384-570 | 464 | very high | 4 ac-chg-volt | Follows HR 159: see Linked limits. |
+| 18kPV | 0.1 V | — | 400-570 | 400-570 | 400 | very high | 4 ac-chg-volt | Used only when HR 120 bit 1 is set and HR 179 bit 9 selects voltage. Follows HR 159: see Linked limits. |
+| 6000XP | 0.1 V | — | 354-520 | 384-570 | 464 | very high | 4 ac-chg-volt | Follows HR 159: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 750-1130 | 750 | medium | 4 ac-chg-volt | Follows HR 159: see Linked limits. |
+| GridBOSS | — | — | — | — | — | n/a (inherited) | — | Raised to 385 or more at every start. |
+
+## HR 159: AC charge end voltage
+
+`ACChgEndVolt`. Charging from the grid stops at this battery voltage, when it goes by voltage.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 V | 480-590 | 480-590 | 480-590 | 480 | very high | 4 ac-chg-volt | Follows HR 158: see Linked limits. |
+| 18kPV | 0.1 V | — | 420-590 | 420-590 | 560 | very high | 4 ac-chg-volt | Follows HR 158: see Linked limits. |
+| 6000XP | 0.1 V | — | 480-590 | 480-590 | 480 | very high | 4 ac-chg-volt | Follows HR 158: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 800-1180 | 1050 | medium | 4 ac-chg-volt | Follows HR 158: see Linked limits. |
+| GridBOSS | — | — | — | 480-590 | 0 | n/a (inherited) | — |  |
+
+## HR 160: AC charge start SOC
+
+`ACChgStartSOC`. Charging from the grid starts at or below this SOC, when it goes by SOC.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 % | 1-90 | 1-90 | 1-90 | 20 | very high | 4 ac-chg-soc | Follows HR 161: see Linked limits. |
+| 18kPV | 1 % | — | 0-90 | 0-90 | 5 | very high | 4 ac-chg-soc | Used only when HR 120 bit 1 is set and HR 179 bit 9 selects SOC. The stop SOC is HR 67. Follows HR 67: see Linked limits. |
+| 6000XP | 1 % | — | 1-90 | 1-90 | 20 | very high | 4 ac-chg-soc | Follows HR 161: see Linked limits. |
+| XR 60 | 1 % | — | — | 0-90 | 5 | medium | 4 ac-chg-soc | The stop SOC is HR 67. Follows HR 67: see Linked limits. |
+| GridBOSS | — | — | — | 5-90 | — | n/a (inherited) | — |  |
+
+## HR 161: AC charge end SOC
+
+`ACChgEndSOC`. Charging from the grid stops at this SOC, when it goes by SOC.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 % | 20-100 | 20-100 | 20-100 | 100 | very high | 4 ac-chg-soc | Follows HR 160: see Linked limits. |
+| 6000XP | 1 % | — | 20-100 | 20-100 | 100 | very high | 4 ac-chg-soc | Follows HR 160: see Linked limits. |
+
+## HR 162: Low-battery warning voltage
+
+`BatLowVoltage`. The inverter warns at this battery voltage, when discharge control goes by voltage. It isn't the cut-off, which is HR 100.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 V | 400-560 | 400-560 | 400-560 | 440 | very high | 4 volt-cutoff | What raises the warning isn't traced. Follows HR 100: see Linked limits. |
+| 6000XP | 0.1 V | — | 400-560 | 400-560 | 440 | very high | 4 volt-cutoff | What raises the warning isn't traced. Follows HR 100: see Linked limits. |
+
+## HR 164: Low-battery warning SOC
+
+`BatLowSOC`. The inverter warns at this SOC, when discharge control goes by SOC. It isn't the cut-off, which is HR 125.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 % | 0-100 | 0-90 | 0-100 | 20 | very high | 4 soc-cutoff | What raises the warning isn't traced. Follows HR 125: see Linked limits. |
+| 6000XP | 1 % | — | 0-90 | 0-100 | 20 | very high | 4 soc-cutoff | What raises the warning isn't traced. Follows HR 125: see Linked limits. |
+
+## HR 168: AC charge current
+
+`ACChgBatCurrent`. The most battery current while charging from the grid.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 A | 0-250 | 0-250 | 0-250 | 30 | very high | 6 | The 250 A is worked out as it runs. The manual gives 0-250 A twice and 0-100 A once. |
+| 6000XP | 1 A | — | 0-125 | 0-110 | 30 | very high | 6 |  |
+
+## HR 169: On-grid discharge cut-off voltage
+
+`OngridEOD_Voltage`. With the grid present, the battery stops discharging at this voltage, when discharge control goes by voltage. The SOC form is HR 105.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 V | 400-580 | — | 400-580 | 420 | very high | 4 volt-cutoff | The manual gives no range. Follows HR 100: see Linked limits. |
+| 18kPV | 0.1 V | — | 400-560 | 400-560 | 400 | very high | 4 volt-cutoff | Follows HR 100: see Linked limits. |
+| 6000XP | 0.1 V | — | 400-580 | 400-580 | 420 | very high | 4 volt-cutoff | Follows HR 100: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 750-1180 | 750 | medium | 4 volt-cutoff | Follows HR 100: see Linked limits. |
+| GridBOSS | — | — | — | 400-560 | 0 | n/a (inherited) | — |  |
+
+## HR 170: Relay override (service command)
+
+`RelayOverrideCmd`. A service word whose bits drive relays directly. It isn't a user setting. The name is ours.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 bits | — | — | — | 0 | medium | 6 | Works only in the manual test mode: bit 0 is PB3, bit 1 PA12, bit 4 PB2 and PC6. |
+| 18kPV | 1 bits | — | — | any value; not stored | — | low | 6 | What it drives isn't traced. |
+| 6000XP | 1 bits | — | — | 0-65535 | 0 | low | 6 | What it drives isn't traced. |
+| XR 60 | 1 bits | — | — | read-only | 0 | low | — | What uses it isn't traced. |
+| GridBOSS | bits | — | — | 0-65535 | 0 | low | — | Works only while HR 18 isn't 0: bit 0 selects the grid, bit 1 the generator, and others override relays. |
+
 ## HR 176: Max grid input power
 
 `MaxGridInputPower`. Cap on the power drawn from the grid. How the firmware keeps to it is not traced.
@@ -2397,6 +2601,456 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 6000XP, HR 9 high 0x0D, 0x10 | 1 W | — | — | 0-8000 | 9000 |  |  |  |
 | XR 60 | 0.1 kW | — | — | 0-65535 | 65535 | medium | 6 | 65535 is no limit. |
 | GridBOSS | — | — | — | 0-65535 | 0 | n/a (inherited) | — |  |
+
+## HR 177: Generator input power, limit
+
+`GenRatePower`. The most power to take from the generator. The unit depends on the model.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 W | 0-15000 | 0-15000 | 0-15000 (0-65534 in parallel) | 15000 | very high | 5 | Before ceaa-07xx a single unit accepts up to 18000 W, its default then. The screen goes in steps of 500 W, a write in 1 W. Setting HR 112 to a parallel type also sets this to 65534. |
+| 18kPV | 0.1 kW | — | 0-216 | 0-65535 | 120 | very high | 6 | Warning bit 10 comes on after 60 s at 500 W above it. The manual's range is the most that the generator input takes, 21.6 kW. |
+| 6000XP | 1 W | — | 0-7369 | 0-7370 | 7370 | very high | 5 | The limit is worked out as it runs. |
+| XR 60 | 0.1 kW | — | — | 0-65535 | 120 | medium | 6 | Sent to the DSP in place of HR 176 while the generator is the source. |
+| GridBOSS | 0.1 kW | — | 0-255 | 0-255 | — | high | — | Sent to the inverters. Only the low byte is kept, so 25.5 kW is the most. |
+
+## HR 178 b0: Fan 1 custom limit, enable
+
+`Fan1Slope`. Holds fan 1 to its speed limit. While it is off, the limit is 100 %.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | 0-1 | — | high | 6 |  |
+| 6000XP | — | — | — | 0-1 | 0 | medium | 6 |  |
+
+## HR 178 b1-7: Fan 1 speed limit
+
+`Fan1MaxSpeed`. The highest speed of fan 1, while its custom limit is on.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 % | 10-100 | 10-100 | 10-100 | 70 | high | 6 | A restart resets a speed under 11 % to 70 %. |
+| 6000XP | 1 % | — | 20-100 | 20-100 | 70 | very high | 6 |  |
+
+## HR 178 b8: Fan 2 custom limit, enable
+
+`Fan2Slope`. Holds fan 2 to its speed limit. While it is off, the limit is 100 %.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | 0-1 | — | high | 6 |  |
+| 6000XP | — | — | — | 0-1 | 0 | medium | 6 |  |
+
+## HR 178 b9-15: Fan 2 speed limit
+
+`Fan2MaxSpeed`. The highest speed of fan 2, while its custom limit is on.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 % | 10-100 | 10-100 | 10-100 | 70 | high | 6 | A restart resets a speed under 11 % to 70 %. |
+| 6000XP | 1 % | — | 20-100 | 20-100 | 70 | very high | 6 |  |
+
+## HR 179 b0: Grid CT direction
+
+`ACCTDirection`. For a grid CT that is fitted backwards.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | — | — | 0-1 | 0 | medium | 3 | The screen shows it only while HR 226 bit 2 (grid CT connection) is on. Refused while HR 0 bits 0-4 are 1. |
+| 18kPV | option | — | — | 0-1 | 0 | very high | 3.2 |  |
+| 6000XP | option | — | — | 0-1 | 0 | medium | 3 | Refused while HR 0 bits 0-4 are 1. |
+| XR 60 | option | — | — | 0-1 | 0 | medium | 3.2 | 1 flips the sign of the measured grid power. |
+| GridBOSS | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
+
+- **12000XP, 18kPV, 6000XP, XR 60, GridBOSS:** 0 = normal; 1 = reversed
+
+## HR 179 b1: PV CT direction
+
+`PVCTDirection`. For a PV CT that is fitted backwards, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | — | — | 0-1 | 0 | low | 3 |  |
+| 18kPV | option | — | — | 0-1 | 0 | low | 3.2 |  |
+| 6000XP | option | — | — | 0-1 | 0 | n/a (unused) | 3 |  |
+| XR 60 | option | — | — | 0-1 | 0 | low | 3.2 |  |
+| GridBOSS | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
+
+- **12000XP, 18kPV, 6000XP, XR 60, GridBOSS:** 0 = normal; 1 = reversed
+
+## HR 179 b2: Clear PV arc fault
+
+`AFCIAlarmClr`. Writing 1 clears a latched arc fault.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | — | — | 0-1 | 0 | very high | 3 | The firmware sets it back to 0 once the fault is cleared. |
+| 18kPV | option | — | — | 0-1 | 0 | very high | 3.2 | Stays 1 until a restart, so write 0 afterwards. |
+| 6000XP | option | — | — | 0-1 | 0 | high | 3 |  |
+| XR 60 | option | — | — | 0-1 | 1 | low | 3.2 |  |
+| GridBOSS | — | — | — | 0-1 | 0 | n/a (inherited) | — | Cleared at every start. |
+
+## HR 179 b3: Battery wake-up
+
+`BatWakeupEn`. Enables waking the battery, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | — | — | 0-1 | 0 | low | 3 | The screen's Battery Wake up entry doesn't touch this bit. |
+| 18kPV | option | — | — | 0-1 | 0 | low | 3.2 |  |
+| 6000XP | option | — | — | 0-1 | 0 | n/a (unused) | 3 | Its manual has a setting of that name (17), but that doesn't touch this bit. |
+| XR 60 | option | — | — | 0-1 | 0 | low | 3.2 |  |
+| GridBOSS | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
+
+## HR 179 b4: Volt-watt, enable
+
+`VoltWattEn`. Cuts the output power as the grid voltage rises (HR 181-184).
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | — | — | 0-1 | 0 | low | 3 |  |
+| 18kPV | option | — | — | 0-1 | 0 | low | 3.2 |  |
+| 6000XP | option | — | — | 0-1 | 0 | n/a (unused) | 3 |  |
+| XR 60 | option | — | — | 0-1 | 0 | medium | 3.2 |  |
+| GridBOSS | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
+
+## HR 179 b5: Trip-time unit
+
+`TriptimeUnit`. Changes the unit of the grid trip times.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | — | — | 0-1 | 0 | low | 3 |  |
+| 18kPV | option | — | — | 0-1 | 0 | low | 3.2 | The ARM never uses it: trip times stay in 0.01 s. |
+| 6000XP | option | — | — | 0-1 | 0 | n/a (unused) | 3 |  |
+| XR 60 | option | — | — | 0-1 | 0 | medium | 3.2 | 1 makes every trip time ten times longer. |
+| GridBOSS | option | — | — | 0-1 | 0 | medium | — | 1 makes every trip time ten times longer. |
+
+## HR 179 b6: Active-power command, enable
+
+`ActPowerCMDEn`. Enables the active-power command, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | — | — | 0-1 | 0 | low | 3 |  |
+| 18kPV | option | — | — | 0-1 | 1 | low | 3.2 |  |
+| 6000XP | option | — | — | 0-1 | 0 | n/a (unused) | 3 |  |
+| XR 60 | option | — | — | 0-1 | 1 | medium | 3.2 | While it is 0, HR 60 is ignored and the limit is 100 %. |
+| GridBOSS | — | — | — | 0-1 | 1 | n/a (inherited) | — |  |
+
+## HR 179 b7: Grid peak shaving, enable
+
+`GridPeakShavingEn`. The battery helps to keep the grid import under a set power. The Modbus PDF doesn't name this bit.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | 0-1 | 0 | low | 3 |  |
+| 18kPV | bool | — | — | 0-1 | 0 | high | 3.2 | Without it, writes to HR 206 and 232 are refused. |
+| 6000XP | bool | — | — | 0-1 | 0 | n/a (unused) | 3 |  |
+| XR 60 | bool | — | — | 0-1 | 0 | medium | 3.2 | Without it, writes to HR 206 and 232 are refused. |
+| GridBOSS | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
+
+## HR 179 b8: Generator boost, enable
+
+`GenBoostEn`. PV and the battery help the generator, so that it stays within HR 177. The Modbus PDF doesn't name this bit.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | 0-1 | 0 | high | 3 | While it is off, only AC charging is held back, so the loads can go above HR 177. |
+| 18kPV | bool | — | — | 0-1 | 0 | high | 3.2 | On no screen. Needs release FAAB-1818 (2024-02) or later. |
+| 6000XP | bool | — | — | 0-1 | 0 | high | 3 | While it is off, only AC charging is held back, so the loads can go above HR 177. |
+| XR 60 | bool | — | — | 0-1 | 0 | medium | 3.2 | Holds the generator under HR 177 by cutting battery charging. |
+| GridBOSS | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
+
+## HR 179 b9: AC charge control by
+
+`ACChgOperatingMode`. What starts and stops charging from the grid and from the generator. The Modbus PDF doesn't name this bit.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | — | — | 0-1 | 0 | low | 3 | HR 120 makes this choice. |
+| 18kPV | option | — | — | 0-1 | 0 | high | 3.2 |  |
+| 6000XP | option | — | — | 0-1 | 0 | n/a (unused) | 3 | HR 120 makes this choice. |
+| XR 60 | option | — | — | 0-1 | 0 | low | 3.2 |  |
+| GridBOSS | option | — | — | 0-1 | 0 | high | — | Decides for the generator and for the AC-couple ports. |
+
+- **12000XP, 18kPV, 6000XP, XR 60, GridBOSS:** 0 = SOC; 1 = battery voltage
+
+## HR 179 b10: Discharge control by
+
+`DischgOperatingMode`. What stops the battery's discharge. The Modbus PDF doesn't name this bit.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | — | — | 0-1 | 0 | low | 3 | HR 120 bits 4-5 make this choice. |
+| 18kPV | option | — | — | 0-1 | 0 | high | 3.2 |  |
+| 6000XP | option | — | — | 0-1 | 0 | n/a (unused) | 3 | HR 120 bits 4-5 make this choice. |
+| XR 60 | option | — | — | 0-1 | 0 | low | 3.2 | Used by forced discharge and the smart load. |
+| GridBOSS | option | — | — | 0-1 | 0 | high | — | Decides for the smart loads. |
+
+- **12000XP, 18kPV, 6000XP, XR 60, GridBOSS:** 0 = SOC; 1 = battery voltage
+
+## HR 179 b11: AC couple, enable
+
+`ACCoupleEn`. For a grid-tie inverter on the generator or smart-load port. It can't be on together with bit 13. The Modbus PDF doesn't name this bit.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | 0-1 | 0 | high | 3 |  |
+| 18kPV | bool | — | — | 0-1 | 0 | high | 3.2 | Setting it also sets HR 110 bit 9. |
+| 6000XP | bool | — | — | 0-1 | 0 | high | 3 |  |
+| XR 60 | bool | — | — | 0-1 | 0 | medium | 3.2 | Setting it also sets HR 110 bit 9. |
+| GridBOSS | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
+
+## HR 179 b12: PV arc detection, enable
+
+`PVArcEn`. Enables the detection of arcs in the PV wiring (AFCI). The Modbus PDF doesn't name this bit.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | 0-1 | — | — | 0 | high | 3 | On ceaa-07xx only the screen can set it, and any accepted write to HR 179 turns it off. Older versions take a write. |
+| 18kPV | bool | — | — | 0-1 | 0 | high | 3.2 |  |
+| 6000XP | bool | — | — | 0-1 | 0 | high | 3 | The manual gives enabled as the default. |
+| XR 60 | bool | — | — | 0-1 | 0 | low | 3.2 |  |
+| GridBOSS | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
+
+## HR 179 b13: Smart load, enable
+
+`SmartLoadEn`. Uses the generator port as a smart-load output. It can't be on together with bit 11. The Modbus PDF doesn't name this bit.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | 0-1 | 0 | high | 3 |  |
+| 18kPV | bool | — | — | 0-1 | 0 | high | 3.2 |  |
+| 6000XP | bool | — | — | 0-1 | 0 | high | 3 |  |
+| XR 60 | bool | — | — | 0-1 | 0 | medium | 3.2 |  |
+| GridBOSS | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
+
+## HR 179 b14: Rapid shutdown, disable
+
+`RSDDisable`. 1 turns rapid shutdown off. A switch that says "enable" must invert it. The Modbus PDF doesn't name this bit.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | 0-1 | 0 | high | 3 |  |
+| 18kPV | bool | — | — | 0-1 | 0 | high | 3.2 |  |
+| 6000XP | bool | — | — | 0-1 | 0 | high | 3 |  |
+| XR 60 | bool | — | — | 0-1 | 0 | low | 3.2 |  |
+| GridBOSS | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
+
+## HR 179 b15: Smart load always on with the grid
+
+`GridAlwaysOn`. Keeps the smart-load output on whenever the grid is present. The Modbus PDF doesn't name this bit.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | 0-1 | 0 | high | 3 |  |
+| 18kPV | bool | — | — | 0-1 | 0 | high | 3.2 |  |
+| 6000XP | bool | — | — | 0-1 | 0 | high | 3 |  |
+| XR 60 | bool | — | — | 0-1 | 0 | medium | 3.2 |  |
+| GridBOSS | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
+
+## HR 180: Arc threshold
+
+`AFCIArcThreshold`. An arc reading above this latches an arc fault (IR 144). It is in the units of IR 145-148.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | 0-65535 | 150 | medium | 6 | A restart resets 0, and anything from 32768, to 150. |
+| 18kPV | — | — | — | 0-65535 | 100 | n/a (unused) | 6 |  |
+| 6000XP | — | — | — | 0-65535 | 150 | low | 6 |  |
+| XR 60 | — | — | — | any value; not stored | 0 | low | — | Always reads 0. |
+| GridBOSS | — | — | — | 0-65535 | 0 | n/a (inherited) | — |  |
+
+## HR 181: Volt-watt curve, V1
+
+`VoltWatt_V1`. Above this grid voltage the output power falls.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 0.1 V | — | — | 2520-2616 | 2544 | medium | 4 volt-watt | Follows HR 182: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 2520-2616 | 2544 | medium | 4 volt-watt | Follows HR 182: see Linked limits. |
+| GridBOSS | — | — | — | 2520-2616 | 2544 | n/a (inherited) | — |  |
+
+## HR 182: Volt-watt curve, V2
+
+`VoltWatt_V2`. The grid voltage at which the power has fallen to P2 (HR 184).
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 0.1 V | — | — | 2544-2640 | 2640 | medium | 4 volt-watt | Follows HR 181: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 2544-2640 | 2640 | medium | 4 volt-watt | Follows HR 181: see Linked limits. |
+| GridBOSS | — | — | — | 2568-2640 | 2640 | n/a (inherited) | — |  |
+
+## HR 183: Volt-watt response time
+
+`VoltWatt_DelayTime`. How slowly the power follows the volt-watt curve.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 ms | — | — | 0-65535; pdf 500-60000 | 10000 | medium | 6 |  |
+| XR 60 | — | — | — | 0-65535 | 10000 | medium name, low unit | 6 | The DSP uses it as a filter, so the ms isn't confirmed. |
+| GridBOSS | — | — | — | 0-65535 | 10 | n/a (inherited) | — |  |
+
+## HR 184: Volt-watt curve, P2
+
+`VoltWatt_P2`. The output power at V2.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 % | — | — | 0-200 | 20 | medium | 6 |  |
+| XR 60 | 1 % | — | — | 0-200, 1001-1200 | 20 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-200 | 20 | n/a (inherited) | — |  |
+
+## HR 185: Q(V) reference voltage
+
+`Vref_QV`. The centre voltage of the Q(V) curve.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 0.1 V | — | — | 0-65535 | — | n/a (unused) | 6 | The default is 2080 or 2400, by grid standard. |
+| XR 60 | 0.1 V | — | — | 0-65535 | 0 | medium | 6 | Only reported (SunSpec model 705). It doesn't move the curve. |
+| GridBOSS | — | — | — | 0-65535 | 2400 | n/a (inherited) | — |  |
+
+## HR 186: Q(V) reference filter time
+
+`Vref_filtertime`. The time constant with which the Q(V) reference voltage follows the grid.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 s | — | — | 0-8000; pdf 300-5000 | — | medium | 6 |  |
+| XR 60 | 1 s | — | — | 0-8000 | 0 | medium | 6 | Used only while HR 59 is 7. |
+| GridBOSS | — | — | — | 0-8000 | 300 | n/a (inherited) | — |  |
+
+## HR 187: Q(V) curve, Q3
+
+`Q3_QV`. The reactive power at an inner point of the Q(V) curve, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 % | — | — | 0-80 | — | medium | 6 |  |
+| XR 60 | 1 % | — | — | 0-80, 100-180 | 0 | medium | 6 | It is the reactive power at the last point of the Q(P) curve, not of Q(V). |
+| GridBOSS | — | — | — | 0-80 | 0 | n/a (inherited) | — |  |
+
+## HR 188: Q(V) curve, Q4
+
+`Q4_QV`. The reactive power at the outer point of the Q(V) curve, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 % | — | — | 0-80 | — | medium | 6 |  |
+| XR 60 | 1 % | — | — | 0-80 | 0 | low | 6 | Changing it changed nothing: the Q(P) curve stops at the third point. |
+| GridBOSS | — | — | — | 0-80 | 44 | n/a (inherited) | — |  |
+
+## HR 189: Q(P) curve, P1
+
+`P1_QP`. Power point P1 of the Q(P) curve, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 % | — | — | 0-100 | — | medium | 6 |  |
+| XR 60 | 1 % | — | — | 0-100 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-100 | 0 | n/a (inherited) | — |  |
+
+## HR 190: Q(P) curve, P2
+
+`P2_QP`. Power point P2 of the Q(P) curve, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 % | — | — | 0-100 | — | medium | 6 |  |
+| XR 60 | 1 % | — | — | 0-100 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-100 | 50 | n/a (inherited) | — |  |
+
+## HR 191: Q(P) curve, P3
+
+`P3_QP`. Power point P3 of the Q(P) curve, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 % | — | — | 0-100 | — | medium | 6 |  |
+| XR 60 | 1 % | — | — | 0-100 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-100 | 100 | n/a (inherited) | — |  |
+
+## HR 192: Q(P) curve, P4
+
+`P4_QP`. Power point P4 of the Q(P) curve, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 % | — | — | 0-100 | — | medium | 6 |  |
+| XR 60 | 1 % | — | — | 0-100 | 0 | low | 6 | Changing it changed nothing: the Q(P) curve stops at the third point. |
+| GridBOSS | — | — | — | 0-100 | 100 | n/a (inherited) | — |  |
+
+## HR 193: Under-frequency response, slope
+
+`UVFIncreaseRatio`. How steeply the power rises as the frequency falls.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 %Pm/Hz | — | — | 0-100; pdf 1-100 | — | medium | 6 |  |
+| XR 60 | — | — | — | 0-100 | 0 | medium name, low unit | 6 | A value of 20 gives about 33 % of rated power per Hz, which doesn't fit the PDF's unit. |
+| GridBOSS | — | — | — | 0-100 | 20 | n/a (inherited) | — |  |
+
+## HR 194: Generator charge start voltage
+
+`GenChgStartVolt`. Generator charging starts below this battery voltage, when it goes by voltage.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 V | 384-570 | 384-570 | 384-570 | 464 | very high | 4 gen-chg-volt | Follows HR 195: see Linked limits. |
+| 18kPV | 0.1 V | — | 400-570 | 400-570 | 400 | very high | 4 gen-chg-volt | Follows HR 195: see Linked limits. |
+| 6000XP | 0.1 V | — | 384-520 | 384-570 | 464 | very high | 4 gen-chg-volt | Follows HR 195: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 750-1130 | 750 | medium | 4 gen-chg-volt | Follows HR 195: see Linked limits. |
+| GridBOSS | 0.1 V | — | — | 400-570 | — | high | — | Must stay below HR 195. |
+
+## HR 195: Generator charge end voltage
+
+`GenChgEndVolt`. Generator charging stops at or above this battery voltage, when it goes by voltage.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 V | 480-590 | 480-590 | 480-590 | 480 | very high | 4 gen-chg-volt | The stop also waits for the DSP to confirm, so charging can run past it. Follows HR 194: see Linked limits. |
+| 18kPV | 0.1 V | — | 420-590 | 420-590 | 560 | very high | 4 gen-chg-volt | Follows HR 194: see Linked limits. |
+| 6000XP | 0.1 V | — | 480-590 | 480-590 | 480 | very high | 4 gen-chg-volt | Follows HR 194: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 800-1180 | 1050 | medium | 4 gen-chg-volt | Follows HR 194: see Linked limits. |
+| GridBOSS | 0.1 V | — | — | 420-590 | — | high | — | Must stay above HR 194. |
+
+## HR 196: Generator charge start SOC
+
+`GenChgStartSOC`. Generator charging starts below this SOC, when it goes by SOC.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 % | — | 0-90 | 1-90 | 20 | very high | 4 gen-chg-soc | Follows HR 197: see Linked limits. |
+| 18kPV | 1 % | — | 0-100 | 0-99 | 10 | very high | 4 gen-chg-soc | Follows HR 197: see Linked limits. |
+| 6000XP | 1 % | — | 1-90 | 1-90 | 20 | very high | 4 gen-chg-soc | Follows HR 197: see Linked limits. |
+| XR 60 | 1 % | — | — | 0-99 | 10 | medium | 4 gen-chg-soc | Follows HR 197: see Linked limits. |
+| GridBOSS | 1 % | — | — | 0-95 | — | high | — | Must stay below HR 197. |
+
+## HR 197: Generator charge end SOC
+
+`GenChgEndSOC`. Generator charging stops at or above this SOC, when it goes by SOC.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 % | 20-100 | 20-100 | 20-100 | 100 | very high | 4 gen-chg-soc | The stop also waits for the DSP to confirm, so charging can run past it. Follows HR 196: see Linked limits. |
+| 18kPV | 1 % | — | 0-100 | 1-100 | 100 | very high | 4 gen-chg-soc | Follows HR 196: see Linked limits. |
+| 6000XP | 1 % | — | 20-100 | 20-100 | 100 | very high | 4 gen-chg-soc | Follows HR 196: see Linked limits. |
+| XR 60 | 1 % | — | — | 1-100 | 100 | medium | 4 gen-chg-soc | Follows HR 196: see Linked limits. |
+| GridBOSS | 1 % | — | — | 5-100 | — | high | — | Must stay above HR 196. |
+
+## HR 198: Generator charge current
+
+`MaxGenChgBatCurr`. The most battery current while charging from the generator.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 A | — | 0-250 | 1-250 | 30 | very high | 6 | The 250 A is worked out as it runs. |
+| 18kPV | 1 A | — | 0-250 | 0-4000 | 60 | very high | 6 | The manual's 250 A is its highest charge current (v2.7.6 p.2), not a range for this setting. |
+| 6000XP | 1 A | — | 0-110 | 1-110 | 30 | very high | 6 |  |
+| XR 60 | 1 A | — | — | 0-2240 | 60 | medium | 6 | Does nothing on the grid. |
+| GridBOSS | 1 A | — | 0-250 | 0-4000 | — | high | — | Sent to the inverters. |
 
 ## Linked limits
 
@@ -2415,7 +3069,7 @@ refused until its neighbour moves: [`write-order.md`](../write-order.md#how-a-wr
 | volt-cutoff | HR 169 | 400, HR 100 … 580 | 400, HR 100 … 560 | 400, HR 100 … 580 | HR 100 … 1180 |
 | ac-chg-volt | HR 158 | 384 … HR 159, 570 | 400 … HR 159 - 20 | 384 … HR 159, 570 | 750 … HR 159 - 50 |
 | ac-chg-volt | HR 159 | 480, HR 158 … 590 | HR 158 + 20 … 590 | 480, HR 158 … 590 | HR 158 + 50 … 1180 |
-| ac-chg-soc | HR 160 | 1 … HR 161, 90 | 0 … HR 67 - 1 | 1 … HR 161, 90 | 0 … HR 67 - 1, 90 |
+| ac-chg-soc | HR 160 | 1 … HR 161, 90 | 0 … HR 67 - 1, 90 | 1 … HR 161, 90 | 0 … HR 67 - 1, 90 |
 | ac-chg-soc | HR 161 | 20, HR 160 … 100 | — | 20, HR 160 … 100 | — |
 | gen-chg-volt | HR 194 | 384 … HR 195, 570 | 400 … HR 195 - 20 | 384 … HR 195, 570 | 750 … HR 195 - 50 |
 | gen-chg-volt | HR 195 | 480, HR 194 … 590 | HR 194 + 20 … 590 | 480, HR 194 … 590 | HR 194 + 50 … 1180 |

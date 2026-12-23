@@ -4,12 +4,13 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 162 | BatLowVoltage | Battery low-warning voltage | Low-battery **warning** voltage (not the discharge cut-off, which is HR 100), 0.1 V, used when discharge control (HR 120 bits 4-5) is by voltage. Writes accept `max(40.0 V, HR 100)` to 56.0 V on the 12000XP and 6000XP (default 44.0 V); not served on the 18kPV. The alarm path that consumes it is not traced. | HMI trace |
-| HR 163 | BatLowBackVoltage | Battery low-warning recovery voltage | not served on any model; Modbus PDF meaning: voltage at which the under-voltage alarm clears. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 164 | BatLowSOC | Battery low-warning SOC | Low-battery **warning** SOC (not the cut-off, which is HR 125), integer %, used when discharge control is by SOC. Writes accept `HR 125` to 100 % on the 12000XP and 6000XP (default 20 %), wider than the manuals' 0-90 %; not served on the 18kPV. The alarm path is not traced. | HMI trace |
-| HR 165 | BatLowBackSOC | Battery low-warning recovery SOC | not served on any model; Modbus PDF meaning: SOC at which the SOC alarm clears. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 162 | BatLowVoltage | Low-battery warning voltage | The inverter warns at this battery voltage, when discharge control goes by voltage. It isn't the cut-off, which is HR 100. **12000XP:** What raises the warning isn't traced. **6000XP:** What raises the warning isn't traced. **18kPV/XR 60:** Not served. | HMI trace |
+| HR 164 | BatLowSOC | Low-battery warning SOC | The inverter warns at this SOC, when discharge control goes by SOC. It isn't the cut-off, which is HR 125. **12000XP:** What raises the warning isn't traced. **6000XP:** What raises the warning isn't traced. **18kPV/XR 60:** Not served. | HMI trace |
+| HR 163 | — | not served | Not served on any model: reads 0. | firmware trace |
+| HR 165 | — | not served | Not served on any model: reads 0. | firmware trace |
 
 ## Behavior
 
@@ -31,12 +32,13 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 162 | BatLowVoltage | V | 0.1 | 1 | yes | very high | `max(400, HR 100)`-560 (440) |
-| HR 163 | BatLowBackVoltage | — | — | — | no | n/a (not served) | — |
-| HR 164 | BatLowSOC | % | 1 | 0 | yes | very high | `HR 125`-100 (20) |
-| HR 165 | BatLowBackSOC | — | — | — | no | n/a (not served) | — |
+| HR 162 | BatLowVoltage | V | 0.1 | 1 | yes | very high | HMI 400-560; manual 400-560; Modbus 400-560; follows HR 100 (440) |
+| HR 164 | BatLowSOC | % | 1 | 0 | yes | very high | HMI 0-100; manual 0-90; Modbus 0-100; follows HR 125 (20) |
+| HR 163 | — | — | — | — | no | n/a (not served) | — |
+| HR 165 | — | — | — | — | no | n/a (not served) | — |
 
 ### Where each register lives
 
@@ -71,12 +73,13 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 162 166 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 162 | BatLowVoltage | — | — | — | no | n/a (not served) | — |
-| HR 163 | BatLowBackVoltage | — | — | — | no | n/a (not served) | — |
 | HR 164 | BatLowSOC | — | — | — | no | n/a (not served) | — |
-| HR 165 | BatLowBackSOC | — | — | — | no | n/a (not served) | — |
+| HR 163 | — | — | — | — | no | n/a (not served) | — |
+| HR 165 | — | — | — | — | no | n/a (not served) | — |
 
 - **Served from:** nothing; HR 162-165 read constant 0.
 - **Writes:** every write is refused.
@@ -94,12 +97,13 @@
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 162 | BatLowVoltage | V | 0.1 | 1 | yes | very high | `max(400, HR 100)`-560 (440) |
-| HR 163 | BatLowBackVoltage | — | — | — | no | n/a (not served) | — |
-| HR 164 | BatLowSOC | % | 1 | 0 | yes | very high | `HR 125`-100 (20) |
-| HR 165 | BatLowBackSOC | — | — | — | no | n/a (not served) | — |
+| HR 162 | BatLowVoltage | V | 0.1 | 1 | yes | very high | manual 400-560; Modbus 400-560; follows HR 100 (440) |
+| HR 164 | BatLowSOC | % | 1 | 0 | yes | very high | manual 0-90; Modbus 0-100; follows HR 125 (20) |
+| HR 163 | — | — | — | — | no | n/a (not served) | — |
+| HR 165 | — | — | — | — | no | n/a (not served) | — |
 
 ### Where each register lives (6000XP)
 
@@ -124,12 +128,13 @@
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 162 | BatLowVoltage | — | — | — | no | n/a (not served) | — |
-| HR 163 | BatLowBackVoltage | — | — | — | no | n/a (not served) | — |
 | HR 164 | BatLowSOC | — | — | — | no | n/a (not served) | — |
-| HR 165 | BatLowBackSOC | — | — | — | no | n/a (not served) | — |
+| HR 163 | — | — | — | — | no | n/a (not served) | — |
+| HR 165 | — | — | — | — | no | n/a (not served) | — |
 
 ### Where each register lives (XR 60)
 

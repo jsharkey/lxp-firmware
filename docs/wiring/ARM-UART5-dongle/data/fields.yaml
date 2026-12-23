@@ -2407,6 +2407,330 @@ EqualizationTime:
   topic: charge
   source: EG4-18KPV-12LV-Modbus-Protocol.pdf
 
+# --- settings: AC First, AC and generator charging, warnings, FunctionEn2 and grid-support curves (HR 152-198)
+ACFirstStartHour:
+  name: AC First P1 start, hour
+  description: The hour that AC First window P1 starts. The grid supplies the loads inside the window. The start is included
+    and the end isn't; equal times mean no window.
+  topic: ac-first
+  source: HMI trace
+ACFirstStartMinute:
+  name: AC First P1 start, minute
+  description: The minute that AC First window P1 starts.
+  topic: ac-first
+  source: HMI trace
+ACFirstEndHour:
+  name: AC First P1 end, hour
+  description: The hour that AC First window P1 ends.
+  topic: ac-first
+  source: HMI trace
+ACFirstEndMinute:
+  name: AC First P1 end, minute
+  description: The minute that AC First window P1 ends.
+  topic: ac-first
+  source: HMI trace
+ACFirstStartHour1:
+  name: AC First P2 start, hour
+  description: The hour that AC First window P2 starts. It works as window P1 does.
+  topic: ac-first
+  source: HMI trace
+ACFirstStartMinute1:
+  name: AC First P2 start, minute
+  description: The minute that AC First window P2 starts.
+  topic: ac-first
+  source: HMI trace
+ACFirstEndHour1:
+  name: AC First P2 end, hour
+  description: The hour that AC First window P2 ends. It works as window P1 does.
+  topic: ac-first
+  source: HMI trace
+ACFirstEndMinute1:
+  name: AC First P2 end, minute
+  description: The minute that AC First window P2 ends.
+  topic: ac-first
+  source: HMI trace
+ACFirstStartHour2:
+  name: AC First P3 start, hour
+  description: The hour that AC First window P3 starts. It works as window P1 does.
+  topic: ac-first
+  source: HMI trace
+ACFirstStartMinute2:
+  name: AC First P3 start, minute
+  description: The minute that AC First window P3 starts.
+  topic: ac-first
+  source: HMI trace
+ACFirstEndHour2:
+  name: AC First P3 end, hour
+  description: The hour that AC First window P3 ends. It works as window P1 does.
+  topic: ac-first
+  source: HMI trace
+ACFirstEndMinute2:
+  name: AC First P3 end, minute
+  description: The minute that AC First window P3 ends.
+  topic: ac-first
+  source: HMI trace
+ACChgStartVolt:
+  name: AC charge start voltage
+  description: Charging from the grid starts at or below this battery voltage, when it goes by voltage.
+  topic: ac-charge
+  source: HMI trace
+ACChgEndVolt:
+  name: AC charge end voltage
+  description: Charging from the grid stops at this battery voltage, when it goes by voltage.
+  topic: ac-charge
+  source: HMI trace
+ACChgStartSOC:
+  name: AC charge start SOC
+  description: Charging from the grid starts at or below this SOC, when it goes by SOC.
+  topic: ac-charge
+  source: HMI trace
+ACChgEndSOC:
+  name: AC charge end SOC
+  description: Charging from the grid stops at this SOC, when it goes by SOC.
+  topic: ac-charge
+  source: HMI trace
+BatLowVoltage:
+  name: Low-battery warning voltage
+  description: The inverter warns at this battery voltage, when discharge control goes by voltage. It isn't the cut-off,
+    which is HR 100.
+  topic: battery
+  source: HMI trace
+BatLowSOC:
+  name: Low-battery warning SOC
+  description: The inverter warns at this SOC, when discharge control goes by SOC. It isn't the cut-off, which is HR 125.
+  topic: battery
+  source: HMI trace
+ACChgBatCurrent:
+  name: AC charge current
+  description: The most battery current while charging from the grid.
+  topic: ac-charge
+  source: HMI trace
+OngridEOD_Voltage:
+  name: On-grid discharge cut-off voltage
+  description: With the grid present, the battery stops discharging at this voltage, when discharge control goes by voltage.
+    The SOC form is HR 105.
+  topic: discharge
+  source: HMI trace
+RelayOverrideCmd:
+  name: Relay override (service command)
+  description: A service word whose bits drive relays directly. It isn't a user setting. The name is ours.
+  topic: debug
+  source: firmware trace
+GenRatePower:
+  name: Generator input power, limit
+  description: The most power to take from the generator. The unit depends on the model.
+  topic: generator
+  source: HMI trace
+Fan1Slope:
+  name: Fan 1 custom limit, enable
+  description: Holds fan 1 to its speed limit. While it is off, the limit is 100 %.
+  topic: inverter
+  source: HMI trace
+Fan1MaxSpeed:
+  name: Fan 1 speed limit
+  description: The highest speed of fan 1, while its custom limit is on.
+  topic: inverter
+  source: HMI trace
+Fan2Slope:
+  name: Fan 2 custom limit, enable
+  description: Holds fan 2 to its speed limit. While it is off, the limit is 100 %.
+  topic: inverter
+  source: HMI trace
+Fan2MaxSpeed:
+  name: Fan 2 speed limit
+  description: The highest speed of fan 2, while its custom limit is on.
+  topic: inverter
+  source: HMI trace
+ACCTDirection:
+  name: Grid CT direction
+  description: For a grid CT that is fitted backwards.
+  values:
+    0: normal
+    1: reversed
+  topic: grid
+  source: HMI trace
+PVCTDirection:
+  name: PV CT direction
+  description: For a PV CT that is fitted backwards, by the Modbus PDF.
+  values:
+    0: normal
+    1: reversed
+  topic: pv
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+AFCIAlarmClr:
+  name: Clear PV arc fault
+  description: Writing 1 clears a latched arc fault.
+  topic: arc-fault
+  source: HMI trace
+BatWakeupEn:
+  name: Battery wake-up
+  description: Enables waking the battery, by the Modbus PDF.
+  topic: battery
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+VoltWattEn:
+  name: Volt-watt, enable
+  description: Cuts the output power as the grid voltage rises (HR 181-184).
+  topic: grid-protection
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+TriptimeUnit:
+  name: Trip-time unit
+  description: Changes the unit of the grid trip times.
+  topic: grid-protection
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+ActPowerCMDEn:
+  name: Active-power command, enable
+  description: Enables the active-power command, by the Modbus PDF.
+  topic: grid
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+GridPeakShavingEn:
+  name: Grid peak shaving, enable
+  description: The battery helps to keep the grid import under a set power. The Modbus PDF doesn't name this bit.
+  topic: grid
+  source: HMI trace
+GenBoostEn:
+  name: Generator boost, enable
+  description: PV and the battery help the generator, so that it stays within HR 177. The Modbus PDF doesn't name this bit.
+  topic: generator
+  source: HMI trace
+ACChgOperatingMode:
+  name: AC charge control by
+  description: What starts and stops charging from the grid and from the generator. The Modbus PDF doesn't name this bit.
+  values:
+    0: SOC
+    1: battery voltage
+  topic: ac-charge
+  source: HMI trace
+DischgOperatingMode:
+  name: Discharge control by
+  description: What stops the battery's discharge. The Modbus PDF doesn't name this bit.
+  values:
+    0: SOC
+    1: battery voltage
+  topic: discharge
+  source: HMI trace
+ACCoupleEn:
+  name: AC couple, enable
+  description: For a grid-tie inverter on the generator or smart-load port. It can't be on together with bit 13. The Modbus
+    PDF doesn't name this bit.
+  topic: ac-couple
+  source: HMI trace
+PVArcEn:
+  name: PV arc detection, enable
+  description: Enables the detection of arcs in the PV wiring (AFCI). The Modbus PDF doesn't name this bit.
+  topic: arc-fault
+  source: HMI trace
+SmartLoadEn:
+  name: Smart load, enable
+  description: Uses the generator port as a smart-load output. It can't be on together with bit 11. The Modbus PDF doesn't
+    name this bit.
+  topic: smart-load
+  source: HMI trace
+RSDDisable:
+  name: Rapid shutdown, disable
+  description: 1 turns rapid shutdown off. A switch that says "enable" must invert it. The Modbus PDF doesn't name this bit.
+  topic: pv
+  source: HMI trace
+GridAlwaysOn:
+  name: Smart load always on with the grid
+  description: Keeps the smart-load output on whenever the grid is present. The Modbus PDF doesn't name this bit.
+  topic: smart-load
+  source: HMI trace
+AFCIArcThreshold:
+  name: Arc threshold
+  description: An arc reading above this latches an arc fault (IR 144). It is in the units of IR 145-148.
+  topic: arc-fault
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+VoltWatt_V1:
+  name: Volt-watt curve, V1
+  description: Above this grid voltage the output power falls.
+  topic: grid-protection
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+VoltWatt_V2:
+  name: Volt-watt curve, V2
+  description: The grid voltage at which the power has fallen to P2 (HR 184).
+  topic: grid-protection
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+VoltWatt_DelayTime:
+  name: Volt-watt response time
+  description: How slowly the power follows the volt-watt curve.
+  topic: grid-protection
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+VoltWatt_P2:
+  name: Volt-watt curve, P2
+  description: The output power at V2.
+  topic: grid-protection
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+Vref_QV:
+  name: Q(V) reference voltage
+  description: The centre voltage of the Q(V) curve.
+  topic: reactive-power
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+Vref_filtertime:
+  name: Q(V) reference filter time
+  description: The time constant with which the Q(V) reference voltage follows the grid.
+  topic: reactive-power
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+Q3_QV:
+  name: Q(V) curve, Q3
+  description: The reactive power at an inner point of the Q(V) curve, by the Modbus PDF.
+  topic: reactive-power
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+Q4_QV:
+  name: Q(V) curve, Q4
+  description: The reactive power at the outer point of the Q(V) curve, by the Modbus PDF.
+  topic: reactive-power
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+P1_QP:
+  name: Q(P) curve, P1
+  description: Power point P1 of the Q(P) curve, by the Modbus PDF.
+  topic: reactive-power
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+P2_QP:
+  name: Q(P) curve, P2
+  description: Power point P2 of the Q(P) curve, by the Modbus PDF.
+  topic: reactive-power
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+P3_QP:
+  name: Q(P) curve, P3
+  description: Power point P3 of the Q(P) curve, by the Modbus PDF.
+  topic: reactive-power
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+P4_QP:
+  name: Q(P) curve, P4
+  description: Power point P4 of the Q(P) curve, by the Modbus PDF.
+  topic: reactive-power
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+UVFIncreaseRatio:
+  name: Under-frequency response, slope
+  description: How steeply the power rises as the frequency falls.
+  topic: grid-protection
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+GenChgStartVolt:
+  name: Generator charge start voltage
+  description: Generator charging starts below this battery voltage, when it goes by voltage.
+  topic: generator
+  source: HMI trace
+GenChgEndVolt:
+  name: Generator charge end voltage
+  description: Generator charging stops at or above this battery voltage, when it goes by voltage.
+  topic: generator
+  source: HMI trace
+GenChgStartSOC:
+  name: Generator charge start SOC
+  description: Generator charging starts below this SOC, when it goes by SOC.
+  topic: generator
+  source: HMI trace
+GenChgEndSOC:
+  name: Generator charge end SOC
+  description: Generator charging stops at or above this SOC, when it goes by SOC.
+  topic: generator
+  source: HMI trace
+MaxGenChgBatCurr:
+  name: Generator charge current
+  description: The most battery current while charging from the generator.
+  topic: generator
+  source: HMI trace
+
 # --- settings
 MaxBackFlow:
   name: Export (feed-in) power limit
