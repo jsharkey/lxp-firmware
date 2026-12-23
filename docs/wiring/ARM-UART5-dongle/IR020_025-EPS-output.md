@@ -4,17 +4,18 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | models | name | description | metadata source |
 |---|---|---|---|---|---|
-| IR 20 | VepsR | all | EPS (off-grid) output voltage (L1-L2) | EPS (backup / UPS) output voltage, L1-L2, 0.1 V per count, 1 dp. It is the measured output, not a setting. On-grid it reads a volt or two under the grid voltage; off-grid it is the inverter's own output. The 6000XP serves it but shows only the per-leg IR 127/128. | HMI trace |
-| IR 21 | VepsS | XR 60 (unconfirmed) | EPS voltage S | The Modbus PDF's name; no model is known to serve it. Served on the XR 60, not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 21 | RunTrace_NextStatus | 12000XP, 6000XP | Run trace and next status | Two debug codes: high byte `Run_Trace`, low byte `NextStatus`. No source lists the values. | HMI trace |
-| IR 21 | ExitReason1 | 18kPV | Exit reason 1 | A raw debug code from the DSP. No source lists the values. | HMI trace |
-| IR 22 | VepsT | 6000XP (unconfirmed) | EPS voltage T | The Modbus PDF's name; no model is known to serve it. 6000XP: the low nibble is an access level its LCD menu checks, so it isn't a plain voltage; the rest isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 22 | ExitReason2 | 12000XP, 18kPV, XR 60 | Exit reason 2 | A raw debug code. 18kPV: the whole word. 12000XP: the upper 12 bits only; a second status field, not explained, is spliced into the low nibble. XR 60: bits 4-7 are set on leaving on-grid running, bits 12-15 on leaving off-grid. No source lists the values. | HMI trace |
-| IR 23 | Feps | all | EPS output frequency | EPS output frequency, 0.01 Hz per count. The 12000XP and 6000XP screens show 1 dp, the 18kPV's 2 dp. | HMI trace |
-| IR 24 | Peps | all | EPS active power | EPS output active power, 1 W per count, 0 dp (internal 0.1 W ÷ 10, truncated). On the 12000XP it is non-zero only off-grid; on-grid, power on the EPS port goes to IR 211 instead. It is one of the two terms of IR 170 (total load). | HMI trace |
-| IR 25 | Seps | all | EPS apparent power | EPS output apparent power, 1 VA per count. On the 12000XP, like IR 24, it carries the load off-grid and reads 0 on-grid (monitoring log). | HMI trace |
+| IR 20 | VepsR | all | EPS output voltage | Measured output voltage of the backup (EPS, UPS) port, L1-L2. Not a setting. **12000XP:** On-grid it reads a volt or two under the grid voltage. **6000XP:** The LCD shows only the two legs (IR 127 and 128). | HMI trace |
+| IR 21 | RunTrace_NextStatus | 12000XP, 6000XP | Run trace and next status | Two debug codes. No source lists the values. Bits 0-7: Next status; Bits 8-15: Run trace. | HMI trace |
+| IR 21 | ExitReason1 | 18kPV | Exit reason 1 | A raw debug code. No source lists the values. | HMI trace |
+| IR 21 | VepsS | XR 60 (unconfirmed) | EPS voltage S | The Modbus PDF's name. No model is known to serve it. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 22 | ExitReason2 | 12000XP, 18kPV, XR 60 | Exit reason 2 | A raw debug code. No source lists the values. **12000XP:** The upper 12 bits only. The low four hold a second status that nobody has explained. **XR 60:** Bits 4-7 are set on leaving on-grid running, bits 12-15 on leaving off-grid. | HMI trace |
+| IR 22 | VepsT | 6000XP (unconfirmed) | EPS voltage T | The Modbus PDF's name. No model is known to serve it. **6000XP:** The low four bits are an access level that the LCD menu checks, so it isn't a plain voltage. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 23 | Feps | all | EPS output frequency | Frequency of the backup (EPS) output. | HMI trace |
+| IR 24 | Peps | all | EPS active power | Active power of the backup (EPS) output. One of the two terms of the total load (IR 170). **12000XP:** Off-grid only. On-grid, the EPS port's power is in IR 211. | HMI trace |
+| IR 25 | Seps | all | EPS apparent power | Apparent power of the backup (EPS) output. **12000XP:** Off-grid only. | HMI trace |
 
 `models` says where a row applies; a register with two meanings has two rows ([rules](provenance.md#registers-whose-meaning-differs)).
 
@@ -41,12 +42,13 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 20 | VepsR | V | 0.1 | 1 | yes | very high | yes (area 5, EPS V) |
 | IR 21 | RunTrace_NextStatus | — | 1 | 0 | yes | high | no |
 | IR 22 | ExitReason2 | — | 1 | 0 | no | medium | no |
-| IR 23 | Feps | Hz | 0.01 | 1 (HMI) / 2 (register) | yes | very high | yes (area 5, EPS Hz) |
+| IR 23 | Feps | Hz | 0.01 | 2 (HMI shows 1) | yes | very high | yes (area 5, EPS Hz) |
 | IR 24 | Peps | W | 1 | 0 | yes | very high | yes (area 5, EPS W) |
 | IR 25 | Seps | VA | 1 | 0 | yes | very high | no |
 
@@ -84,6 +86,7 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 20 26` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 20 | VepsR | V | 0.1 | 1 | yes | very high | yes (UPS V, VP `505B`) |
@@ -124,12 +127,13 @@ apparent power, exit reason). The older revisions show both.
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 20 | VepsR | V | 0.1 | 1 | yes (per-leg rule: IR 127 + IR 128 (`UPS1`/`UPS2 V`, LCD area 5, 6000XP manual p.38; UPS = EPS) equal IR 20 within 0.46% on the real-unit captures (`tools/parity6k.py legs`)) | very high | no |
 | IR 21 | RunTrace_NextStatus | — | 1 | 0 | no | high | no |
 | IR 22 | VepsT | — | 1 | 0 | no | low | no |
-| IR 23 | Feps | Hz | 0.01 | 1 (HMI) / 2 (register) | yes | very high | yes (area 5 (UPS), page 2; LCD traced) |
+| IR 23 | Feps | Hz | 0.01 | 2 (LCD shows 1) | yes | very high | yes (area 5 (UPS), page 2; LCD traced) |
 | IR 24 | Peps | W | 1 | 0 | no | very high | no |
 | IR 25 | Seps | VA | 1 | 0 | no | very high | no |
 
@@ -168,6 +172,7 @@ both images handle the same DSP frames alike ([docs/56](../../56-6000xp-dsp-inge
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 20 | VepsR | V | 0.1 | 1 | no | medium | no |

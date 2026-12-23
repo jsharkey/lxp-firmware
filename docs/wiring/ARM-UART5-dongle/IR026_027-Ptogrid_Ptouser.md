@@ -4,10 +4,11 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 26 | Ptogrid | Export power to grid (HMI `Pexport`) | Power exported to the grid, 1 W per count, 0 dp, unsigned (internal 0.1 W ÷ 10, truncated). It is written only by the power calculation's export branch (12000XP `0x08019804`, 6000XP `0x08012798`): the surplus is served when HR 21 bit 15 FeedInGridEn and HR 110 bit 10 (hybrid mode) are both set, HR 103 is non-zero and the surplus exceeds 100 W, or while AC couple is engaged (IR 77 bit 2), or with HR 17 bit 0 set. With none of those it reads 0, as in every earlier emulated case (see Trace evidence). Import and export never show together. | HMI trace |
-| IR 27 | Ptouser | Import power from grid (HMI `Pimport`) | Power imported from the grid, 1 W per count, 0 dp, unsigned; on the 12000XP the positive half of one signed grid-power word. With a generator on the AC input (IR 77 bit 0 = 1) the 12000XP reports generator draw here too. | HMI trace |
+| IR 26 | Ptogrid | Export power | Power sent to the grid. 0 while importing. **12000XP:** 0 unless export is on (HR 21 bit 15), hybrid mode is on (HR 110 bit 10), HR 103 isn't 0 and the surplus is over 100 W; or AC couple is engaged; or HR 17 bit 0 is set. **6000XP:** 0 unless export is on (HR 21 bit 15), hybrid mode is on (HR 110 bit 10), HR 103 isn't 0 and the surplus is over 100 W; or AC couple is engaged; or HR 17 bit 0 is set. | HMI trace |
+| IR 27 | Ptouser | Import power | Power drawn from the grid. 0 while exporting. **12000XP:** With a generator on the AC input (IR 77 bit 0), this is the generator's power. | HMI trace |
 
 ## Behavior
 
@@ -17,13 +18,15 @@
   number, is export, but the HMI lists `Pimport` first.
 - **Export (IR 26) is gated on the 12000XP and 6000XP** and reads 0 with the default settings. It needs feed-in enabled (HR 21
   bit 15, HR 110 bit 10, HR 103 non-zero, surplus over 100 W), or AC couple engaged, or HR 17 bit 0
-  ([export writer](#export-writer-and-its-gate)).
+  ([export writer](#export-writer-and-its-gate)). Only the power calculation's export branch writes it (12000XP `0x08019804`,
+  6000XP `0x08012798`).
 - **On the 12000XP, IR 27 also carries generator draw** while a generator is on the AC input (IR 77 bit 0 = 1).
 
 ## 12000XP
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 26 | Ptogrid | W | 1 | 0 | yes | low (user override) | yes (area 6, W with outbound arrows) |
@@ -58,6 +61,7 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 26 28` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 26 | Ptogrid | W | 1 | 0 | yes | very high | yes (grid W, VP `503A`) |
@@ -88,6 +92,7 @@ A physical FAAB-1Bxx panel shows them as whole `W`: `10527W` grid, `0W` house
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 26 | Ptogrid | W | 1 | 0 | yes | low (user override) | yes (area 8 (grid/generator), page 7; LCD traced) |
@@ -123,6 +128,7 @@ calculation give the same served value, so the 12000XP's rating carries over
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 26 | Ptogrid | W | 1 | 0 | no | medium | no |

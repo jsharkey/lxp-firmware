@@ -62,6 +62,8 @@ make dongle-docs
 
 **Settings**
 
+- **Codes:** a field's `values` are the ones every model shares. A model adds its own with `more_values`, or replaces the whole list
+  with `values`.
 - **`range` says whose range it is**, in raw register values: `screen` (the inverter's own), `manual`, or `write` (what a Modbus write
   accepts). `unknown` is for a range that our docs don't attribute. The JSON's `offer` is the strictest of the first three, which is
   lxp-esphome's rule 12; an unknown range is never offered.
@@ -74,6 +76,8 @@ make dongle-docs
 ## Moving a file
 
 1. Add its registers to `pending` in `files.yaml`, and its facts to `fields.yaml` and `models/`.
+   The GridBOSS has its own register list there (`gridboss`): the same numbers often mean something else on it, so its files move
+   on their own.
 2. Run `make dongle-check` until the data and the file's tables agree.
 3. Check that each detail you leave out of a description is in the file's prose.
 4. Move the file to `moved` and run `make dongle-docs`.

@@ -4,10 +4,11 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 16 | Pinv | Inverter output power (inverted power) | Power the inverter delivers on its AC side (DC → AC), 1 W per count, 0 dp. Held internally at 0.1 W, register = ÷ 10 truncated. On the 12000XP it is the positive half of one signed safety-CPU power word, so it is 0 whenever IR 17 is non-zero; the 18kPV publishes it only in modes that invert (see IR 0). | HMI trace |
-| IR 17 | Prec | AC-charging rectified power | Power the inverter draws from the AC side to charge the battery (AC → DC, rectifying), 1 W per count, 0 dp. On the 12000XP it is the negative half of the same signed word as IR 16, so never non-zero together with IR 16; the 18kPV publishes it in AC-charge modes. | HMI trace |
+| IR 16 | Pinv | Inverter output power | Power from DC to AC that the inverter puts out on its AC side. **12000XP:** The positive half of one signed word, so it is 0 while Prec isn't. **18kPV:** Non-zero only in states that invert. | HMI trace |
+| IR 17 | Prec | AC-charging power | Power that the inverter draws from its AC side to charge the battery. **12000XP:** The negative half of the word Pinv comes from. **18kPV:** Non-zero only in states that charge from AC. | HMI trace |
 
 ## Behavior
 
@@ -23,6 +24,7 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 16 | Pinv | W | 1 | 0 | yes | very high | no (user override: never on home; evidence alone: yes, area 6 flow-arrow choice) |
@@ -54,6 +56,7 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 16 18` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 16 | Pinv | W | 1 | 0 | yes | very high | no (user override: never on home; evidence alone: yes, inverter flow arrow VP `5045`) |
@@ -87,6 +90,7 @@ also a term of the house figure VP `504D`, which is IR 114 ([IR 68-139](IR068_13
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 16 | Pinv | W | 1 | 0 | no | very high | no |
@@ -105,6 +109,7 @@ also a term of the house figure VP `504D`, which is IR 114 ([IR 68-139](IR068_13
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 16 | Pinv | W | 1 | 0 | no | medium | no |

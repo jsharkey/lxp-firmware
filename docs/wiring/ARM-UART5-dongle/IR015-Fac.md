@@ -4,9 +4,10 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 15 | Fac | Grid frequency | Grid frequency, 0.01 Hz per count. The 12000XP and 6000XP screens show 1 dp, the 18kPV's 2 dp; the register always carries 0.01 Hz. On the 12000XP it is the safety CPU's own grid sample. | HMI trace |
+| IR 15 | Fac | Grid frequency | Grid frequency. **12000XP:** The safety CPU's own sample. | HMI trace |
 
 ## Behavior
 
@@ -19,6 +20,7 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 15 | Fac | Hz | 0.01 | 2 (HMI shows 1) | yes | very high | yes (area 6, grid Hz (grid branch)) |
@@ -38,6 +40,7 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 15 16` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 15 | Fac | Hz | 0.01 | 2 | yes | very high | yes (grid Hz, VP `5035`) |
@@ -61,9 +64,10 @@ and 0 when the gate is non-zero. `trace18k.py`'s probe misses this link because 
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 15 | Fac | Hz | 0.01 | 2 (HMI shows 1) | yes | very high | yes (area 8 (grid/generator), page 3; LCD traced) |
+| IR 15 | Fac | Hz | 0.01 | 2 (LCD shows 1) | yes | very high | yes (area 8 (grid/generator), page 3; LCD traced) |
 
 ### Where each register lives (6000XP)
 
@@ -87,6 +91,7 @@ and 0 when the gate is non-zero. `trace18k.py`'s probe misses this link because 
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 15 | Fac | Hz | 0.01 | 2 | no | medium | no |

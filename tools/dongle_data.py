@@ -39,7 +39,7 @@ ABSENT = {"not_served": "—", "always_0": "always 0", "not_assessed": "not asse
 NOT_RATED = {"unused": "n/a (unused)", "inherited": "n/a (inherited)"}
 RATINGS = ["low", "medium", "high", "very high"]
 FIELD_KEYS = {"name", "description", "topic", "source", "words", "values", "parts", "was", "aka"}
-ENTRY_KEYS = {"field", "unit", "scale", "decimals", "screen_decimals", "rating", "override", "traced",
+ENTRY_KEYS = {"field", "unit", "scale", "decimals", "screen_decimals", "more_values", "rating", "override", "traced",
               "home", "home_note", "unconfirmed", "note", "range", "default", "values", "needs", "since", "older", "byte_order", "when"}
 OLDER_KEYS = {"versions", "unit", "scale", "range", "default"}
 # screen: what the inverter's own screen offers; manual: what its manual allows; write: what a Modbus
@@ -128,10 +128,12 @@ def span(text):
 
 
 def check_setting(where, space, e):
-    """Errors in the keys only a setting has."""
+    """Errors in an entry's option codes, and in the keys only a setting has."""
     errors = []
+    if not all(isinstance(v, str) for v in {**e.get("values", {}), **e.get("more_values", {})}.values()):
+        errors.append(f"{where}: a value isn't text (quote on, off, yes and no)")
     if space != "HR":
-        return [f"{where}: {k} is for holding registers" for k in ("range", "default", "needs") if k in e]
+        return errors + [f"{where}: {k} is for holding registers" for k in ("range", "default", "needs") if k in e]
     for what, part in (("", e), ("older: ", e.get("older") or {})):
         r = part.get("range", {})
         if set(r) - RANGE_KEYS or not all(re.fullmatch(r"\d+-\d+", str(v)) for v in r.values()):
@@ -139,8 +141,6 @@ def check_setting(where, space, e):
         elif "screen" in r and "write" in r and not (span(r["write"])[0] <= span(r["screen"])[0]
                                                      and span(r["screen"])[1] <= span(r["write"])[1]):
             errors.append(f"{where}: {what}the screen offers more than a write accepts")
-    if not all(isinstance(v, str) for v in (e.get("values") or {}).values()):
-        errors.append(f"{where}: a value isn't text (quote on, off, yes and no)")
     if ("since" in e) != ("older" in e) or set(e.get("older") or {}) - OLDER_KEYS:
         errors.append(f"{where}: since and older go together, with older's keys from {', '.join(sorted(OLDER_KEYS))}")
     if "older" in e and any(int(v, 16) >= e["since"] for v in re.findall(r"0x\w+", str(e["older"]["versions"]))):
@@ -156,22 +156,25 @@ def offer(e):
 
 def options(f, e):
     """{code: meaning} a control should offer on this model."""
-    values = e.get("values") or f.get("values") or {}
+    values = e.get("values") or {**f.get("values", {}), **e.get("more_values", {})}
     lo, hi = offer(e) or (0, 65535)
     return {k: v for k, v in values.items() if lo <= k <= hi}
 
 
-def scope_of(files):
-    """{"IR": registers, "HR": registers} the data covers, from files.yaml."""
-    out = {"IR": set(), "HR": set()}
-    for regs in list(files["moved"].values()) + files["pending"]:
-        for space, n in old.reg_numbers(regs):
-            out[space].add(n)
-    return out
-
-
 FILES_YAML = read_yaml("files.yaml")
-SCOPE = scope_of(FILES_YAML)
+
+
+def scope_of(lists):
+    """{"IR": registers, "HR": registers} of some of files.yaml's register lists."""
+    found = set().union(*map(old.reg_numbers, lists))
+    return {space: {n for s, n in found if s == space} for space in ("IR", "HR")}
+
+
+# the registers the data covers on each model
+SCOPES = {m: scope_of(FILES_YAML["gridboss"] if m == old.GB
+                      else [r for f, r in FILES_YAML["moved"].items() if not f.startswith("GB-")] + FILES_YAML["pending"])
+          for m in MODELS}
+SCOPE = {space: set().union(*(s[space] for s in SCOPES.values())) for space in ("IR", "HR")}
 
 
 def terms(value):
@@ -237,7 +240,7 @@ def load():
         if data["model"] != m:
             errors.append(f"{name}: model must be {m}")
         errors += check_limits(name, data.get("limits") or {})
-        for space, scope in SCOPE.items():
+        for space, scope in SCOPES[m].items():
             words, bits = {}, {}
             for key, e in entries(data, space):
                 regs, b = parse_key(key)
@@ -426,9 +429,9 @@ def row_names(reg, field, count):
     return [field] * count  # one long value, or a copy in each register
 
 
-def read_docs(scope=None):
+def read_docs(scopes=None):
     """({(model, space, register, bits): cells}, rows read, errors) from the per-register files and
-    write-order.md: the registers in scope, or all of them."""
+    write-order.md: the registers in scopes ({model: {space: registers}}), or all of them."""
     out, tranche, count, errors = {}, old.tranches()[0], 0, []
     for path in sorted(glob.glob(os.path.join(old.DIR, "*R*.md"))):
         name = os.path.basename(path)
@@ -455,7 +458,7 @@ def read_docs(scope=None):
                     continue
                 for (reg, bits), field in zip(places, names):
                     seen.setdefault(reg, []).append(set(bits or range(16)))
-                    if scope and reg not in scope[space]:
+                    if scopes and reg not in scopes[m][space]:
                         continue
                     key = (m, space, reg, bits)
                     if r[6] == "n/a (not served)" or r[6] == "n/a (unused)" and m == old.GB:
@@ -471,7 +474,7 @@ def read_docs(scope=None):
                         "tranche": steps[old.MODELS.index(m)] if steps else "—",
                         "source": source[r[0], r[1]], "unconfirmed": (r[0], r[1], m) in maybe}
     # a GridBOSS register no file lists isn't served, or nobody has looked at it yet
-    for space, regs in (scope or {}).items():
+    for space, regs in (scopes[old.GB] if scopes else {}).items():
         for reg in regs - {k[2] for k in out if k[:2] == (old.GB, space)}:
             out[old.GB, space, reg, None] = ("not_assessed" if reg in old.expand(old.GB_SERVED[space])
                                              else "not_served")
@@ -521,7 +524,7 @@ def read_limits():
 
 def compare_docs(fields, models):
     """(facts compared, errors)."""
-    ours, (docs, _, errors) = data_facts(fields, models), read_docs(SCOPE)
+    ours, (docs, _, errors) = data_facts(fields, models), read_docs(SCOPES)
     for k in sorted(set(ours) | set(docs), key=str):
         m, space, reg, bits = k[:4]
         label = f"{m} {space} {reg}" + (f" {bits_text(bits)}" if bits else "")
@@ -551,6 +554,8 @@ def compare_docs(fields, models):
 
 def cell(fields, data, space, reg):
     """What one model holds in one register, for by-register.md: (text, the meanings in it)."""
+    if reg not in SCOPES[data["model"]][space]:
+        return "…", None
     for kind, text in ABSENT.items():
         if reg in numbers(data, kind, space):
             return text, None
@@ -582,13 +587,14 @@ def render_by_register(fields, models):
             "**Generated** by [`tools/dongle_data.py`](../../../../tools/dongle_data.py). Do not edit by hand.", "",
             "What each number holds on each model. ⚠️ marks a number that means different things; an unconfirmed name",
             "doesn't count. 📏 marks the same field with another unit, scale or",
-            "codes on some model or firmware. A `—` isn't served.", "",
+            "codes on some model or firmware. A `—` isn't served.",
+            "`…` isn't in the data yet, so it can't be compared.", "",
             "| reg | | " + " | ".join(MODELS) + " |", "|" + "---|" * (len(MODELS) + 2)]
     for space, scope in SCOPE.items():
         for reg in sorted(scope):
             cells = [cell(fields, models[m], space, reg) for m in MODELS]
             here = [e for m in MODELS for k, e in entries(models[m], space) if reg in parse_key(k)[0]]
-            units = {(e["unit"], e["scale"]) for e in here if e.get("scale") and not e.get("unconfirmed")}
+            units = {(e.get("unit"), e["scale"]) for e in here if e.get("scale") and not e.get("unconfirmed")}
             differs = len(units) > 1 or any("older" in e or "values" in e for e in here)
             sure = {frozenset(i for i, maybe in ids if not maybe) for _, ids in cells if ids}
             clash = len(sure - {frozenset()}) > 1
@@ -679,12 +685,18 @@ def reg_cell(space, key, words):
     return text + (f" {bits_text(bits)}" if bits else "")
 
 
+def codes_text(values):
+    """"0 = off; 1 = on"; in hex if any code needs more than one digit."""
+    wide = any(k > 9 for k in values)
+    return "; ".join(f"`0x{k:02X}` = {v}" if wide else f"{k} = {v}" for k, v in values.items()) + "."
+
+
 def described(fields, fid, notes):
     """The description cell: the field's own text, its codes and parts, then what is true on one model only."""
     f = fields[fid]
     out = [f["description"]]
     if "values" in f:
-        out.append("; ".join(f"{k} = {v}" for k, v in f["values"].items()) + ".")
+        out.append(codes_text(f["values"]))
     if "parts" in f:
         out.append("; ".join(f"Bits {p['bits']}: {p['name']}" for p in f["parts"].values()) + ".")
     return " ".join(out + [f"**{m}:** {n}" for m, n in notes])
@@ -727,7 +739,8 @@ def doc_tables(name, fields, models, body):
         sure = [m + (" (unconfirmed)" if rows[r].get(m, {}).get("unconfirmed") else "") for m in on[r]]
         notes = [(m, " ".join(x for x in (
                     f"When {e['when']}." if "when" in e else "",
-                    "; ".join(f"{k} = {v}" for k, v in e.get("values", {}).items()) + "." if "values" in e else "",
+                    codes_text(e["values"]) if "values" in e else "",
+                    f"Also {codes_text(e['more_values'])}" if "more_values" in e else "",
                     f"Refused unless {e['needs']} is set." if "needs" in e else "", e.get("note", "")) if x))
                  for m, e in rows[r].items()]
         out["Fields"].append(label[r] + ([("all" if sure == old.MODELS else ", ".join(sure))] if split else [])
@@ -786,11 +799,11 @@ def render_json(fields, models):
                 if space == "HR":
                     if reg in data.get("tranche", {}):
                         r["tranche"] = data["tranche"][reg]
-                    r.pop("values", None)
                     if offer(e):
                         r["offer"] = offer(e)
-                    if options(fields[e["field"]], e):
-                        r["options"] = options(fields[e["field"]], e)
+                r.pop("values", None), r.pop("more_values", None)
+                if options(fields[e["field"]], e):
+                    r["options" if space == "HR" else "values"] = options(fields[e["field"]], e)
                 regs.append(r)
         out["models"][m] = {"firmware": data["firmware"], "registers": regs, "limits": data.get("limits", {})}
     return json.dumps(out, indent=1, ensure_ascii=False) + "\n"
@@ -855,13 +868,14 @@ def compare_esphome(root, fields, models):
                     if not isinstance(item, dict) or item.get("platform") != "modbus_controller":
                         continue
                     space = "HR" if item["modbus_controller_id"].endswith("_hold") else "IR"
-                    if value(item["address"]) not in SCOPE[space]:
+                    if value(item["address"]) not in SCOPES[m][space]:
                         continue
                     reg, eid, mask = value(item["address"]), item["id"], item.get("bitmask")
                     if section == "select":  # it has no bitmask: the lambda masks
                         found = re.search(r"x & (0x\w+)", item.get("lambda", ""))
                         mask = int(found[1], 16) if found else None
                     where = f"{m}: {name}: {eid} ({space} {reg})"
+                    eid = eid.removesuffix("_human")  # the same field, as text
                     if value(item.get("internal", False)):
                         hidden += 1
                         continue

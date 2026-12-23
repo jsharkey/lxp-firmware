@@ -4,9 +4,10 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 4 | Vbat | Battery voltage | Battery voltage, 0.1 V per count, 1 dp. On the 12000XP the source follows the battery type: lithium with BMS comms → the BMS pack voltage (rounded to 0.1 V); lead-acid → the inverter's own sample (the same value as IR 107); no battery → 0. A battery-sharing parallel slave serves the master's value. The 18kPV LCD Menu Map describes the same BMS / lead-acid split; on the 18kPV and 6000XP the switch isn't traced. | HMI trace |
+| IR 4 | Vbat | Battery voltage | Battery voltage. Where it comes from can depend on the battery type: the BMS on lithium, the inverter's own sample on lead-acid. **12000XP:** Lithium with BMS link: the pack voltage, rounded to 0.1 V. Lead-acid: the inverter's own sample, as IR 107. No battery: 0. A parallel slave that shares a battery serves the master's. **18kPV:** The LCD Menu Map describes the BMS and lead-acid split; the switch isn't traced. **6000XP:** The switch by battery type isn't traced. | HMI trace |
 
 ## Behavior
 
@@ -21,6 +22,7 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 4 | Vbat | V | 0.1 | 1 | yes | very high | yes (area 4, battery V) |
@@ -56,6 +58,7 @@ at `0x2000c867`, the same word HR 0 serves):
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 4 5` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 4 | Vbat | V | 0.1 | 1 | yes | very high | yes (battery V, VP `5013`) |
@@ -81,6 +84,7 @@ screen, so the identification is unambiguous.
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 4 | Vbat | V | 0.1 | 1 | yes | very high | yes (area 3 (battery), page 1; LCD traced) |
@@ -98,6 +102,7 @@ screen, so the identification is unambiguous.
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 4 | Vbat | V | 0.1 | 1 | no | medium | no |

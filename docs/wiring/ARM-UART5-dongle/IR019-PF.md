@@ -4,9 +4,10 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 19 | PF | Power factor (encoded: 0-1000 = x/1000, 1000-2000 = (1000-x)/1000) | Power factor in 0.001 steps, encoded in two ranges per the Modbus PDF (0-1000 = x/1000; 1000-2000 = (1000 − x)/1000, the upper range taken as the other sign). The 12000XP passes the safety CPU's bank word through untouched, so the encoding is the sender's; no screen decodes it and the encoding is untested. 18kPV and 6000XP: served raw, source not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 19 | PF | Power factor | Power factor, encoded in two ranges by the Modbus PDF: 0-1000 is x / 1000, and 1000-2000 is (1000 - x) / 1000, taken as the other sign. No screen shows it, and the encoding is untested. **12000XP:** The safety CPU's word, passed on untouched. **18kPV:** Its source isn't traced. **6000XP:** Its source isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ## Behavior
 
@@ -19,6 +20,7 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 19 | PF | — | 0.001 | 3 | no | medium | no |
@@ -38,6 +40,7 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 19 | PF | — | 0.001 | 3 | no | low | no |
@@ -57,6 +60,7 @@
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 19 | PF | — | 0.001 | 3 | no | low | no |
@@ -74,6 +78,7 @@
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 19 | PF | — | 0.001 | 3 | no | medium | no |

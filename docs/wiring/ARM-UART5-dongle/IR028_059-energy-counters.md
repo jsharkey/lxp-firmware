@@ -4,28 +4,29 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 28 | Epv1_day | PV1 energy today | PV input 1 energy today, 0.1 kWh per count. Served on all three models. | HMI trace |
-| IR 29 | Epv2_day | PV2 energy today | PV input 2 energy today, 0.1 kWh per count. Served on all three models. | HMI trace |
-| IR 30 | Epv3_day | PV3 energy today | PV input 3 energy today, 0.1 kWh per count. Live on the 18kPV only; the 12000XP and 6000XP serve a constant 0. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 31 | Einv_day | inverter output energy today | Energy the inverter delivered on its AC side today, the running integral of Pinv (IR 16), 0.1 kWh per count. It counts only in some states: 12000XP primary modes `0x04` and `0x10`; 18kPV states `0x04`, `0x0C`, `0x10`, `0x14`. | HMI trace |
-| IR 32 | Erec_day | AC-charge rectified energy today | Energy drawn from the AC side to charge the battery today, the integral of Prec (IR 17), 0.1 kWh per count. The 12000XP counts it only in primary mode `0x10`, not in `0x20` (AC charge); the 18kPV in `0x20` and `0x28`. | HMI trace |
-| IR 33 | Echg_day | battery charge energy today | Battery charge energy today, the integral of the charge power (IR 10), 0.1 kWh per count; counted only in certain states (12000XP primary modes `0x08`, `0x10`, `0x19`, `0x40`; 18kPV: the charging states). | HMI trace |
-| IR 34 | Edischg_day | battery discharge energy today | Battery discharge energy today, the integral of the discharge power (IR 11), 0.1 kWh per count; counted only in certain states (12000XP primary modes `0x08`, `0x10`, `0x19`, `0x40`; 18kPV: `0x10`, `0x14`, `0x40`, `0xC0`). | HMI trace |
-| IR 35 | Eeps_day | EPS output energy today | EPS (backup / UPS) output energy today, the integral of Peps (IR 24), 0.1 kWh per count; counted only off-grid (12000XP primary modes `0x40`, `0x80`; 18kPV `0x40`, `0x80`, `0x88`, `0xC0`). | HMI trace |
-| IR 36 | Etogrid_day | export energy today | Energy exported to the grid today, the integral of Ptogrid (IR 26), 0.1 kWh per count. 12000XP: counted in primary modes `0x04`, `0x10`, `0x11`, `0x19`; 18kPV: in any state while the export power is over 100 W. | HMI trace |
-| IR 37 | Etouser_day | import energy today | Energy imported from the grid today, the integral of Ptouser (IR 27), 0.1 kWh per count. Same gating as IR 36 on each model. | HMI trace |
-| IR 40/41 | Epv1_all (L/H pair, u32) | PV1 energy total | PV input 1 lifetime energy, u32 in 0.1 kWh (IR 40 low word, IR 41 high word). Served on all three models. | HMI trace |
-| IR 42/43 | Epv2_all (L/H pair, u32) | PV2 energy total | PV input 2 lifetime energy, u32 in 0.1 kWh (IR 42 low, IR 43 high). | HMI trace |
-| IR 44/45 | Epv3_all (L/H pair) | PV3 energy total | PV input 3 lifetime energy, u32 in 0.1 kWh (IR 44 low, IR 45 high). Live on the 18kPV only. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 46/47 | Einv_all (L/H pair, u32) | inverter output energy total | Inverter AC-side output energy over the unit's life, u32 in 0.1 kWh (IR 46 low, IR 47 high); same gating as IR 31. | HMI trace |
-| IR 48/49 | Erec_all (L/H pair, u32) | AC-charge rectified energy total | Lifetime AC-charging (rectifier) energy, u32 in 0.1 kWh (IR 48 low, IR 49 high); same gating as IR 32. | HMI trace |
-| IR 50/51 | Echg_all (L/H pair, u32) | battery charge energy total | Lifetime battery charge energy, u32 in 0.1 kWh (IR 50 low, IR 51 high); same gating as IR 33. | HMI trace |
-| IR 52/53 | Edischg_all (L/H pair, u32) | battery discharge energy total | Lifetime battery discharge energy, u32 in 0.1 kWh (IR 52 low, IR 53 high); same gating as IR 34. | HMI trace |
-| IR 54/55 | Eeps_all (L/H pair, u32) | EPS output energy total | Lifetime EPS output energy, u32 in 0.1 kWh (IR 54 low, IR 55 high); off-grid only, as IR 35. | HMI trace |
-| IR 56/57 | Etogrid_all (L/H pair, u32) | export energy total | Lifetime grid export energy, u32 in 0.1 kWh (IR 56 low, IR 57 high); same gating as IR 36. | HMI trace |
-| IR 58/59 | Etouser_all (L/H pair, u32) | import energy total | Lifetime grid import energy, u32 in 0.1 kWh (IR 58 low, IR 59 high); same gating as IR 37. | HMI trace |
+| IR 28 | Epv1_day | PV1 energy today | Energy from PV input 1 today. | HMI trace |
+| IR 29 | Epv2_day | PV2 energy today | Energy from PV input 2 today. | HMI trace |
+| IR 30 | Epv3_day | PV3 energy today | Energy from PV input 3 today. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 31 | Einv_day | Inverter output energy today | Energy the inverter put out on its AC side today. Pinv added up, in some operating states only. **12000XP:** Counted in states 0x04 and 0x10. **18kPV:** Counted in states 0x04, 0x0C, 0x10 and 0x14. | HMI trace |
+| IR 32 | Erec_day | AC-charging energy today | Energy drawn from the AC side to charge the battery today. Prec added up, in some operating states only. **12000XP:** Counted in state 0x10 only, not in 0x20 (AC charge). **18kPV:** Counted in states 0x20 and 0x28. | HMI trace |
+| IR 33 | Echg_day | Battery charge energy today | Energy into the battery today. Pcharge added up, in some operating states only. **12000XP:** Counted in states 0x08, 0x10, 0x19 and 0x40. **18kPV:** Counted in the charging states. | HMI trace |
+| IR 34 | Edischg_day | Battery discharge energy today | Energy out of the battery today. Pdischarge added up, in some operating states only. **12000XP:** Counted in states 0x08, 0x10, 0x19 and 0x40. **18kPV:** Counted in states 0x10, 0x14, 0x40 and 0xC0. | HMI trace |
+| IR 35 | Eeps_day | EPS output energy today | Energy from the backup (EPS) output today. Peps added up, in some operating states only. **12000XP:** Counted in states 0x40 and 0x80. **18kPV:** Counted in states 0x40, 0x80, 0x88 and 0xC0. | HMI trace |
+| IR 36 | Etogrid_day | Export energy today | Energy sent to the grid today. Ptogrid added up, in some operating states only. **12000XP:** Counted in states 0x04, 0x10, 0x11 and 0x19. **18kPV:** Counted in any state while the power is over 100 W. | HMI trace |
+| IR 37 | Etouser_day | Import energy today | Energy drawn from the grid today. Ptouser added up, in some operating states only. **12000XP:** Counted in states 0x04, 0x10, 0x11 and 0x19. **18kPV:** Counted in any state while the power is over 100 W. | HMI trace |
+| IR 40/41 | Epv1_all | PV1 energy lifetime | Energy from PV input 1 over the unit's life. | HMI trace |
+| IR 42/43 | Epv2_all | PV2 energy lifetime | Energy from PV input 2 over the unit's life. | HMI trace |
+| IR 44/45 | Epv3_all | PV3 energy lifetime | Energy from PV input 3 over the unit's life. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 46/47 | Einv_all | Inverter output energy lifetime | Energy the inverter put out on its AC side over the unit's life. Counted in the same states as Einv_day. | HMI trace |
+| IR 48/49 | Erec_all | AC-charging energy lifetime | Energy drawn from the AC side to charge the battery over the unit's life. Counted in the same states as Erec_day. | HMI trace |
+| IR 50/51 | Echg_all | Battery charge energy lifetime | Energy into the battery over the unit's life. Counted in the same states as Echg_day. | HMI trace |
+| IR 52/53 | Edischg_all | Battery discharge energy lifetime | Energy out of the battery over the unit's life. Counted in the same states as Edischg_day. | HMI trace |
+| IR 54/55 | Eeps_all | EPS output energy lifetime | Energy from the backup (EPS) output over the unit's life. Counted in the same states as Eeps_day. | HMI trace |
+| IR 56/57 | Etogrid_all | Export energy lifetime | Energy sent to the grid over the unit's life. Counted in the same states as Etogrid_day. | HMI trace |
+| IR 58/59 | Etouser_all | Import energy lifetime | Energy drawn from the grid over the unit's life. Counted in the same states as Etouser_day. | HMI trace |
 
 ## Behavior
 
@@ -46,6 +47,7 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 28 | Epv1_day | kWh | 0.1 | 1 | yes | very high | no |
@@ -58,16 +60,16 @@
 | IR 35 | Eeps_day | kWh | 0.1 | 1 | yes | very high | no |
 | IR 36 | Etogrid_day | kWh | 0.1 | 1 | yes | low (user override) | no |
 | IR 37 | Etouser_day | kWh | 0.1 | 1 | yes | very high | no |
-| IR 40/41 | Epv1_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | no |
-| IR 42/43 | Epv2_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | no |
-| IR 44/45 | Epv3_all (L/H pair) | — | — | — | no | n/a (not served) | no |
-| IR 46/47 | Einv_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | no |
-| IR 48/49 | Erec_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | no |
-| IR 50/51 | Echg_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | no |
-| IR 52/53 | Edischg_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | no |
-| IR 54/55 | Eeps_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | no |
-| IR 56/57 | Etogrid_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | low (user override) | no |
-| IR 58/59 | Etouser_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | no |
+| IR 40/41 | Epv1_all | kWh | 0.1 | 1 | yes | very high | no |
+| IR 42/43 | Epv2_all | kWh | 0.1 | 1 | yes | very high | no |
+| IR 44/45 | Epv3_all | — | — | — | no | n/a (not served) | no |
+| IR 46/47 | Einv_all | kWh | 0.1 | 1 | yes | very high | no |
+| IR 48/49 | Erec_all | kWh | 0.1 | 1 | yes | very high | no |
+| IR 50/51 | Echg_all | kWh | 0.1 | 1 | yes | very high | no |
+| IR 52/53 | Edischg_all | kWh | 0.1 | 1 | yes | very high | no |
+| IR 54/55 | Eeps_all | kWh | 0.1 | 1 | yes | very high | no |
+| IR 56/57 | Etogrid_all | kWh | 0.1 | 1 | yes | low (user override) | no |
+| IR 58/59 | Etouser_all | kWh | 0.1 | 1 | yes | very high | no |
 
 ### Where the data comes from
 
@@ -148,6 +150,7 @@ Verified by `test_energy_counter_integrands_and_mode_gates` (all ten counters ×
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 28 60` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 28 | Epv1_day | kWh | 0.1 | 1 | yes | very high | yes (summed into `PV Energy` Today, VP `500C`) |
@@ -160,16 +163,16 @@ Verified by `test_energy_counter_integrands_and_mode_gates` (all ten counters ×
 | IR 35 | Eeps_day | kWh | 0.1 | 1 | yes | very high | no |
 | IR 36 | Etogrid_day | kWh | 0.1 | 1 | yes | very high | yes (`Export` Today, VP `5040`) |
 | IR 37 | Etouser_day | kWh | 0.1 | 1 | yes | very high | no |
-| IR 40/41 | Epv1_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | yes (summed into `PV Energy` Total, VP `500D`) |
-| IR 42/43 | Epv2_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | yes (summed into `PV Energy` Total, VP `500D`) |
-| IR 44/45 | Epv3_all (L/H pair) | kWh | 0.1 | 1 | yes | very high | yes (summed into `PV Energy` Total, VP `500D`) |
-| IR 46/47 | Einv_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | no |
-| IR 48/49 | Erec_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | no |
-| IR 50/51 | Echg_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | yes (`Charge Energy` Total, VP `501F`) |
-| IR 52/53 | Edischg_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | no |
-| IR 54/55 | Eeps_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | no |
-| IR 56/57 | Etogrid_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | yes (`Export` Total, VP `5041`) |
-| IR 58/59 | Etouser_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | no |
+| IR 40/41 | Epv1_all | kWh | 0.1 | 1 | yes | very high | yes (summed into `PV Energy` Total, VP `500D`) |
+| IR 42/43 | Epv2_all | kWh | 0.1 | 1 | yes | very high | yes (summed into `PV Energy` Total, VP `500D`) |
+| IR 44/45 | Epv3_all | kWh | 0.1 | 1 | yes | very high | yes (summed into `PV Energy` Total, VP `500D`) |
+| IR 46/47 | Einv_all | kWh | 0.1 | 1 | yes | very high | no |
+| IR 48/49 | Erec_all | kWh | 0.1 | 1 | yes | very high | no |
+| IR 50/51 | Echg_all | kWh | 0.1 | 1 | yes | very high | yes (`Charge Energy` Total, VP `501F`) |
+| IR 52/53 | Edischg_all | kWh | 0.1 | 1 | yes | very high | no |
+| IR 54/55 | Eeps_all | kWh | 0.1 | 1 | yes | very high | no |
+| IR 56/57 | Etogrid_all | kWh | 0.1 | 1 | yes | very high | yes (`Export` Total, VP `5041`) |
+| IR 58/59 | Etouser_all | kWh | 0.1 | 1 | yes | very high | no |
 
 ### Where the data comes from (18kPV)
 
@@ -239,6 +242,7 @@ Monitor Center Energy glossary (v2.4.2 p.60; v2.1 p.62, v1.3.0 p.45).
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 28 | Epv1_day | kWh | 0.1 | 1 | yes | very high | yes (area 2 (PV), page 5; LCD traced) |
@@ -251,16 +255,16 @@ Monitor Center Energy glossary (v2.4.2 p.60; v2.1 p.62, v1.3.0 p.45).
 | IR 35 | Eeps_day | kWh | 0.1 | 1 | no | very high | no |
 | IR 36 | Etogrid_day | kWh | 0.1 | 1 | no | low (user override) | no |
 | IR 37 | Etouser_day | kWh | 0.1 | 1 | yes | very high | yes (area 8 (grid/generator), page 8; LCD traced) |
-| IR 40/41 | Epv1_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | yes (area 2 (PV), page 7; LCD traced) |
-| IR 42/43 | Epv2_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | yes (area 2 (PV), page 8; LCD traced) |
-| IR 44/45 | Epv3_all (L/H pair) | — | — | — | no | n/a (not served) | no |
-| IR 46/47 | Einv_all (L/H pair, u32) | kWh | 0.1 | 1 | no | very high | no |
-| IR 48/49 | Erec_all (L/H pair, u32) | kWh | 0.1 | 1 | no | very high | no |
-| IR 50/51 | Echg_all (L/H pair, u32) | kWh | 0.1 | 1 | no | very high | no |
-| IR 52/53 | Edischg_all (L/H pair, u32) | kWh | 0.1 | 1 | no | very high | no |
-| IR 54/55 | Eeps_all (L/H pair, u32) | kWh | 0.1 | 1 | no | very high | no |
-| IR 56/57 | Etogrid_all (L/H pair, u32) | kWh | 0.1 | 1 | no | low (user override) | no |
-| IR 58/59 | Etouser_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | yes (area 8 (grid/generator), page 9; LCD traced) |
+| IR 40/41 | Epv1_all | kWh | 0.1 | 1 | yes | very high | yes (area 2 (PV), page 7; LCD traced) |
+| IR 42/43 | Epv2_all | kWh | 0.1 | 1 | yes | very high | yes (area 2 (PV), page 8; LCD traced) |
+| IR 44/45 | Epv3_all | — | — | — | no | n/a (not served) | no |
+| IR 46/47 | Einv_all | kWh | 0.1 | 1 | no | very high | no |
+| IR 48/49 | Erec_all | kWh | 0.1 | 1 | no | very high | no |
+| IR 50/51 | Echg_all | kWh | 0.1 | 1 | no | very high | no |
+| IR 52/53 | Edischg_all | kWh | 0.1 | 1 | no | very high | no |
+| IR 54/55 | Eeps_all | kWh | 0.1 | 1 | no | very high | no |
+| IR 56/57 | Etogrid_all | kWh | 0.1 | 1 | no | low (user override) | no |
+| IR 58/59 | Etouser_all | kWh | 0.1 | 1 | yes | very high | yes (area 8 (grid/generator), page 9; LCD traced) |
 
 ### Where each register lives (6000XP)
 
@@ -303,6 +307,7 @@ Monitor Center Energy glossary (v2.4.2 p.60; v2.1 p.62, v1.3.0 p.45).
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 28 | Epv1_day | kWh | 0.1 | 1 | no | medium | no |
@@ -315,16 +320,16 @@ Monitor Center Energy glossary (v2.4.2 p.60; v2.1 p.62, v1.3.0 p.45).
 | IR 35 | Eeps_day | kWh | 0.1 | 1 | no | medium | no |
 | IR 36 | Etogrid_day | kWh | 0.1 | 1 | no | medium | no |
 | IR 37 | Etouser_day | kWh | 0.1 | 1 | no | medium | no |
-| IR 40/41 | Epv1_all (L/H pair, u32) | kWh | 0.1 | 1 | no | medium | no |
-| IR 42/43 | Epv2_all (L/H pair, u32) | kWh | 0.1 | 1 | no | medium | no |
-| IR 44/45 | Epv3_all (L/H pair) | kWh | 0.1 | 1 | no | medium | no |
-| IR 46/47 | Einv_all (L/H pair, u32) | kWh | 0.1 | 1 | no | medium | no |
-| IR 48/49 | Erec_all (L/H pair, u32) | kWh | 0.1 | 1 | no | medium | no |
-| IR 50/51 | Echg_all (L/H pair, u32) | kWh | 0.1 | 1 | no | medium | no |
-| IR 52/53 | Edischg_all (L/H pair, u32) | kWh | 0.1 | 1 | no | medium | no |
-| IR 54/55 | Eeps_all (L/H pair, u32) | kWh | 0.1 | 1 | no | medium | no |
-| IR 56/57 | Etogrid_all (L/H pair, u32) | kWh | 0.1 | 1 | no | medium | no |
-| IR 58/59 | Etouser_all (L/H pair, u32) | kWh | 0.1 | 1 | no | medium | no |
+| IR 40/41 | Epv1_all | kWh | 0.1 | 1 | no | medium | no |
+| IR 42/43 | Epv2_all | kWh | 0.1 | 1 | no | medium | no |
+| IR 44/45 | Epv3_all | kWh | 0.1 | 1 | no | medium | no |
+| IR 46/47 | Einv_all | kWh | 0.1 | 1 | no | medium | no |
+| IR 48/49 | Erec_all | kWh | 0.1 | 1 | no | medium | no |
+| IR 50/51 | Echg_all | kWh | 0.1 | 1 | no | medium | no |
+| IR 52/53 | Edischg_all | kWh | 0.1 | 1 | no | medium | no |
+| IR 54/55 | Eeps_all | kWh | 0.1 | 1 | no | medium | no |
+| IR 56/57 | Etogrid_all | kWh | 0.1 | 1 | no | medium | no |
+| IR 58/59 | Etouser_all | kWh | 0.1 | 1 | no | medium | no |
 
 ### Where each register lives (XR 60)
 

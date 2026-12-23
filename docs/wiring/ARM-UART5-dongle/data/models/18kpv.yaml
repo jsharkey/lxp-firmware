@@ -2,6 +2,57 @@
 model: 18kPV
 firmware: FAAB-1Bxx_20240528_App
 IR:
+  0: {field: State, unit: enum, scale: 1, decimals: 0, rating: high, traced: true, home: "user override: downstream shows it as the status LED colour; evidence alone: no, the state number is on Data › Other only", more_values: {0x60: off-grid with AC-coupled charging}, note: "The DSP's own state: fault when FaultCode isn't 0 or the DSP link is lost. No document names 0x60; its name is ours. The LCD shows the number only."}
+  1: {field: Vpv1, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "PV line 1 V, VP `5000`"}
+  2: {field: Vpv2, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "PV line 2 V, VP `5001`"}
+  3: {field: Vpv3, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "PV line 3 V, VP `500F`"}
+  4: {field: Vbat, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "battery V, VP `5013`", note: "The LCD Menu Map describes the BMS and lead-acid split; the switch isn't traced."}
+  5 b0-7: {field: SOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, home: "battery %, VP `5012`; SOC icon VP `5015`"}
+  5 b8-15: {field: SOH, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true}
+  6: {field: InternalFault, unit: raw, scale: 1, decimals: 0, rating: low, note: "Its source isn't traced."}
+  7: {field: Ppv1, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "PV line 1 W, VP `5002`", note: "A negative value reads as 65535."}
+  8: {field: Ppv2, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "PV line 2 W, VP `5003`", note: "A negative value reads as 65535."}
+  9: {field: Ppv3, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "PV line 3 W, VP `5021`"}
+  10: {field: Pcharge, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "battery W, VP `5018`", note: "Non-zero only in states that charge."}
+  11: {field: Pdischarge, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "battery W, VP `5018`", note: "Non-zero only in states that discharge."}
+  12: {field: VacR, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "grid V, VP `5034`"}
+  13 b0-7: {field: NoDisChgReason, scale: 1, decimals: 0, rating: high, note: "Both reasons are here, as the two decimal digits that the LCD shows. No screen shows the high byte, so it has no name. The codes aren't decoded."}
+  14: {field: GridOnOffCount, scale: 1, decimals: 0, rating: high, traced: true}
+  15: {field: Fac, unit: Hz, scale: 0.01, decimals: 2, rating: very high, traced: true, home: "grid Hz, VP `5035`"}
+  16: {field: Pinv, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home_note: "user override: never on home; evidence alone: yes, inverter flow arrow VP `5045`", note: "Non-zero only in states that invert."}
+  17: {field: Prec, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home_note: "user override: never on home; evidence alone: yes, inverter flow arrow VP `5045`", note: "Non-zero only in states that charge from AC."}
+  18: {field: IinvRMS, unit: A, scale: 0.01, decimals: 2, rating: low, note: "Its source isn't traced."}
+  19: {field: PF, scale: 0.001, decimals: 3, rating: low, note: "Its source isn't traced."}
+  20: {field: VepsR, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "UPS V, VP `505B`"}
+  21: {field: ExitReason1, scale: 1, decimals: 0, rating: high, traced: true}
+  22: {field: ExitReason2, scale: 1, decimals: 0, rating: high, traced: true}
+  23: {field: Feps, unit: Hz, scale: 0.01, decimals: 2, rating: very high, traced: true, home: "UPS Hz, VP `505E`"}
+  24: {field: Peps, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "UPS W, VP `505F`"}
+  25: {field: Seps, unit: VA, scale: 1, decimals: 0, rating: very high, traced: true}
+  26: {field: Ptogrid, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "grid W, VP `503A`"}
+  27: {field: Ptouser, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "grid W, VP `503A`"}
+  28: {field: Epv1_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "summed into `PV Energy` Today, VP `500C`"}
+  29: {field: Epv2_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "summed into `PV Energy` Today, VP `500C`"}
+  30: {field: Epv3_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "summed into `PV Energy` Today, VP `500C`"}
+  31: {field: Einv_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "Counted in states 0x04, 0x0C, 0x10 and 0x14."}
+  32: {field: Erec_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "Counted in states 0x20 and 0x28."}
+  33: {field: Echg_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "`Charge Energy` Today, VP `501E`", note: "Counted in the charging states."}
+  34: {field: Edischg_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "Counted in states 0x10, 0x14, 0x40 and 0xC0."}
+  35: {field: Eeps_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "Counted in states 0x40, 0x80, 0x88 and 0xC0."}
+  36: {field: Etogrid_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "`Export` Today, VP `5040`", note: "Counted in any state while the power is over 100 W."}
+  37: {field: Etouser_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "Counted in any state while the power is over 100 W."}
+  38: {field: Vbus1, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "In the state the emulator boots in, the same RAM feeds the LCD's VbusN."}
+  39: {field: Vbus2, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  40: {field: Epv1_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "summed into `PV Energy` Total, VP `500D`"}
+  42: {field: Epv2_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "summed into `PV Energy` Total, VP `500D`"}
+  44: {field: Epv3_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "summed into `PV Energy` Total, VP `500D`"}
+  46: {field: Einv_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  48: {field: Erec_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  50: {field: Echg_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "`Charge Energy` Total, VP `501F`"}
+  52: {field: Edischg_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  54: {field: Eeps_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  56: {field: Etogrid_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "`Export` Total, VP `5041`"}
+  58: {field: Etouser_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true}
   121: {field: GenVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true}
   122: {field: GenFreq, unit: Hz, scale: 0.01, decimals: 2, rating: very high, traced: true}
   123: {field: GenPower, unit: W, scale: 1, decimals: 0, rating: medium, override: high, home: "grid-block W, VP `503A`, while the AC input is a generator; `Pgen` W, VP `5056`, while AC couple is enabled", note: "The generator's power on generator input, the AC-coupled power while AC couple is on. Which of the two it carries in mixed cases isn't proven."}

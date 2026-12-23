@@ -2,6 +2,53 @@
 model: 12000XP
 firmware: ceaa-07xx
 IR:
+  0: {field: State, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 3: state text, shown when no fault or warning is active", more_values: {0x11: bypass, 0x19: PV charge and bypass}, note: "The DSP's mode, relayed by the safety CPU. A fault doesn't change it; read FaultCode instead."}
+  1: {field: Vpv1, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 2, PV line 1 V", note: "The safety CPU's own sample, not the MPPT controller's reading."}
+  2: {field: Vpv2, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 2, PV line 2 V", note: "The safety CPU's own sample, not the MPPT controller's reading."}
+  4: {field: Vbat, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 4, battery V", note: "Lithium with BMS link: the pack voltage, rounded to 0.1 V. Lead-acid: the inverter's own sample, as IR 107. No battery: 0. A parallel slave that shares a battery serves the master's."}
+  5 b0-7: {field: SOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, home: "area 4, battery %", note: "Lead-acid: estimated from the battery voltage. No battery: 0."}
+  5 b8-15: {field: SOH, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, note: "Refreshed only on lithium with a BMS link. Otherwise it keeps its last value."}
+  6: {field: InternalFault, unit: raw, scale: 1, decimals: 0, rating: medium, note: "Sent by the safety CPU and copied unchanged. Reads 0 while the undocumented HR 18 isn't 0."}
+  7: {field: Ppv1, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 2, PV line 1 W", note: "Worked out from voltage and current."}
+  8: {field: Ppv2, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 2, PV line 2 W", note: "Worked out from voltage and current."}
+  10: {field: Pcharge, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 4, battery W while charging", note: "Whether it uses the BMS's current or the inverter's isn't traced."}
+  11: {field: Pdischarge, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 4, battery W while discharging"}
+  12: {field: VacR, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 6, grid V (grid branch)", note: "The safety CPU's own sample."}
+  13: {field: GenVoltMirror, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, home: "area 6, V in the generator branch: the same RAM as IR 121"}
+  14: {field: StatusFlags, unit: bitfield, rating: low}
+  15: {field: Fac, unit: Hz, scale: 0.01, decimals: 2, screen_decimals: 1, rating: very high, traced: true, home: "area 6, grid Hz (grid branch)", note: "The safety CPU's own sample."}
+  16: {field: Pinv, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home_note: "user override: never on home; evidence alone: yes, area 6 flow-arrow choice", note: "The positive half of one signed word, so it is 0 while Prec isn't."}
+  17: {field: Prec, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home_note: "user override: never on home; evidence alone: yes, area 6 flow-arrow choice", note: "The negative half of the word Pinv comes from."}
+  18: {field: IinvRMS, unit: A, scale: 0.01, decimals: 2, rating: medium, note: "Moves in steps of 0.1 A."}
+  19: {field: PF, scale: 0.001, decimals: 3, rating: medium, note: "The safety CPU's word, passed on untouched."}
+  20: {field: VepsR, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 5, EPS V", note: "On-grid it reads a volt or two under the grid voltage."}
+  21: {field: RunTrace_NextStatus, scale: 1, decimals: 0, rating: high, traced: true}
+  22: {field: ExitReason2, scale: 1, decimals: 0, rating: medium, note: "The upper 12 bits only. The low four hold a second status that nobody has explained."}
+  23: {field: Feps, unit: Hz, scale: 0.01, decimals: 2, screen_decimals: 1, rating: very high, traced: true, home: "area 5, EPS Hz"}
+  24: {field: Peps, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 5, EPS W", note: "Off-grid only. On-grid, the EPS port's power is in IR 211."}
+  25: {field: Seps, unit: VA, scale: 1, decimals: 0, rating: very high, traced: true, note: "Off-grid only."}
+  26: {field: Ptogrid, unit: W, scale: 1, decimals: 0, rating: very high, override: low, traced: true, home: "area 6, W with outbound arrows", note: "0 unless export is on (HR 21 bit 15), hybrid mode is on (HR 110 bit 10), HR 103 isn't 0 and the surplus is over 100 W; or AC couple is engaged; or HR 17 bit 0 is set."}
+  27: {field: Ptouser, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 6, W with inbound arrows", note: "With a generator on the AC input (IR 77 bit 0), this is the generator's power."}
+  28: {field: Epv1_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  29: {field: Epv2_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  31: {field: Einv_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "Counted in states 0x04 and 0x10."}
+  32: {field: Erec_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "Counted in state 0x10 only, not in 0x20 (AC charge)."}
+  33: {field: Echg_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "Counted in states 0x08, 0x10, 0x19 and 0x40."}
+  34: {field: Edischg_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "Counted in states 0x08, 0x10, 0x19 and 0x40."}
+  35: {field: Eeps_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "Counted in states 0x40 and 0x80."}
+  36: {field: Etogrid_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, override: low, traced: true, note: "Counted in states 0x04, 0x10, 0x11 and 0x19."}
+  37: {field: Etouser_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "Counted in states 0x04, 0x10, 0x11 and 0x19."}
+  38: {field: Vbus1, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  39: {field: Vbus2, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  40: {field: Epv1_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  42: {field: Epv2_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  46: {field: Einv_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  48: {field: Erec_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  50: {field: Echg_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  52: {field: Edischg_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  54: {field: Eeps_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  56: {field: Etogrid_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, override: low, traced: true}
+  58: {field: Etouser_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true}
   121: {field: GenVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 6, generator V (generator branch)", note: "The same word as IR 13: the generator input shares the S-phase sense."}
   122: {field: GenFreq, unit: Hz, scale: 0.01, decimals: 2, screen_decimals: 1, rating: very high, traced: true, home: "area 6, generator Hz (generator branch)"}
   123: {field: UptimeSeconds, unit: s, scale: 1, decimals: 0, rating: medium}
@@ -24,6 +71,7 @@ IR:
   152: {field: AFCI_MaxArcCH4, unit: raw, scale: 1, decimals: 0, rating: medium}
   193: {field: VgridL1N, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true}
   194: {field: VgridL2N, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true}
+not_served: {IR: "3, 9, 30, 44-45"}
 HR:
   103: {field: MaxBackFlow, unit: "%", scale: 1, decimals: 0, rating: very high, override: low, traced: true, range: {screen: 0-100, write: 0-255}, note: "Clearing HR 21 bit 15 on the screen zeroes it."}
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, unit: bool, rating: unused}

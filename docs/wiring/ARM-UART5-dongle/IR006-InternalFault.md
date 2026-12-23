@@ -4,9 +4,10 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 6 | InternalFault | Internal DTC (safety-CPU diagnostic word) | A raw 16-bit internal diagnostic word, no scaling. On the 12000XP it is a word the safety CPU sends in its telemetry bank, copied unchanged, and it reads 0 whenever the undocumented HR 18 selector is non-zero (HR 18 boots 0). No source defines its codes. The 6000XP serves the same value from the same inputs (parity runs); the 18kPV's source isn't traced past the RAM read. | firmware trace |
+| IR 6 | InternalFault | Internal diagnostic word | A raw internal diagnostic word. No source defines its codes. **12000XP:** Sent by the safety CPU and copied unchanged. Reads 0 while the undocumented HR 18 isn't 0. **18kPV:** Its source isn't traced. **6000XP:** The same value as the 12000XP from the same inputs. | firmware trace |
 
 ## Behavior
 
@@ -21,9 +22,10 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 6 | InternalFault | — (raw code) | 1 | 0 | no | medium | no |
+| IR 6 | InternalFault | raw | 1 | 0 | no | medium | no |
 
 ### Where the data comes from
 
@@ -48,9 +50,10 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 6 | InternalFault | — (raw code) | 1 | 0 | no | low | no |
+| IR 6 | InternalFault | raw | 1 | 0 | no | low | no |
 
 - **Served from:** bytes `0x20009b2a` and `0x20009628`. What fills them isn't traced.
 - **Shown as:** nothing. `tools/trace18k.py ir 6 60` finds no DWIN VP filled from them.
@@ -63,9 +66,10 @@
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 6 | InternalFault | — (raw code) | 1 | 0 | no | medium | no |
+| IR 6 | InternalFault | raw | 1 | 0 | no | medium | no |
 
 - **Served from:** byte `0x20006bd5` + u16 `0x20006b22`.
 - **Shown as:** nothing on the emulated segment LCD (`tools/seg6k.py`); the 6000XP manual is silent.
@@ -78,9 +82,10 @@ both images' state classifier give the same served value in 300/300 runs, non-ze
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 6 | InternalFault | — (raw code) | 1 | 0 | no | low | no |
+| IR 6 | InternalFault | raw | 1 | 0 | no | low | no |
 
 ### Where each register lives (XR 60)
 
