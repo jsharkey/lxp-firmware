@@ -6,32 +6,37 @@ HR 224-255 continue in [HR224_255-beyond-spec](HR224_255-beyond-spec.md).
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 201 | PVChgFirstStopVolt | PV-charge-first stop voltage | Battery voltage that ends PV-charge-first (charge priority), 0.1 V. 12000XP editor 40.0-59.5 V, boot 59.5 V; 18kPV writes 48.0-59.0 V; 6000XP writes 40.0-59.5 V. Its SOC partner is HR 75. On the 12000XP and 6000XP it acts only inside an AC First window (HR 152-157), where PV then powers the loads instead of the battery, which needs hybrid mode ([trace](HR064_089-charge-discharge-schedule.md#what-hr-75-and-hr-201-stop-on-the-xps)); see HR 75 for the firmware that ignores it. | HMI trace |
-| HR 202 | ForcedDischgStopVolt | Forced-discharge stop voltage (18kPV) | 18kPV only: the battery voltage at which forced discharge stops, 0.1 V, writes 40.0-56.0 V. Not served on the 12000XP or 6000XP. The stop behaviour is not traced. | HMI trace |
-| HR 203 | GridRegulation | Grid regulation / safety standard (18kPV) | 18kPV only: the grid safety standard, an enum 0-31 (0 `UL1741&IEEE1547`, 1 `HECO`, 2 `USA(rule21)`, … 31 `Regulation6`). Writes are gated by HR 1 bit 3: set → only 0, 1, 2, 5, 6; clear → 3, 4, 7-31. | HMI trace |
-| HR 204 | BatCapacityMirror | battery capacity (mirror of HR 147) | Battery capacity in Ah (unit medium on the 12000XP). On the 12000XP and 6000XP it reads the same RAM as HR 147 (12000XP `Lead-acid Capacity`); on the 18kPV it is a separate store (`Lead capacity(Ah)`, writes 50-5000), HR 147 not being served there. 6000XP writes 1-65535. | HMI trace |
-| HR 205 | GridType | Grid type (18kPV) | 18kPV only: grid type enum, 0 240V/120V, 1 208V/120V, 2 240V, 3 230V, 4 200V/100V. Writes gated by HR 1 bit 3 (set → 0-1, clear → 3-4; 2 never accepted); writing 0 also sets HR 90 EPS voltage to 240. | HMI trace |
-| HR 206 | PeakShavingPower1 | Grid peak-shaving power 1 (18kPV) | 18kPV only: grid peak-shaving power limit for set 1, 0.1 kW, 0-25.5 kW. Writes are refused unless peak-shaving (HR 179 bit 7) is enabled. How the limit is enforced is not traced. | HMI trace |
-| HR 207 | PeakShavingStartSOC1 | Peak-shaving start SOC 1 (18kPV) | 18kPV only: battery SOC that starts peak-shaving for set 1, 1 %, writes 11-100. | HMI trace |
-| HR 208 | PeakShavingStartVolt1 | Peak-shaving start voltage 1 (18kPV) | 18kPV only: battery voltage that starts peak-shaving for set 1, 0.1 V, writes 40.1-59.0 V. | HMI trace |
-| HR 209 | PeakShavingT1Start | Peak-shaving window 1 start (lo hour, hi minute) (18kPV) | 18kPV only: start of peak-shaving window 1, low byte hour (≤ 23), high byte minute (≤ 59). What the window does (the Overview: halts grid charging) is not traced. | HMI trace |
-| HR 210 | PeakShavingT1End | Peak-shaving window 1 end (lo hour, hi minute) (18kPV) | 18kPV only: end of window 1, same encoding as HR 209. | HMI trace |
-| HR 211 | PeakShavingT2Start | Peak-shaving window 2 start (lo hour, hi minute) (18kPV) | 18kPV only: start of window 2, same encoding. | HMI trace |
-| HR 212 | PeakShavingT2End | Peak-shaving window 2 end (lo hour, hi minute) (18kPV) | 18kPV only: end of window 2, same encoding. | HMI trace |
-| HR 213 | SmartLoadStartVolt | Smart load start voltage | Smart load turns on when battery voltage is at or above this (Volt mode, HR 120), 0.1 V. Default 54.0 V on all three models; 12000XP editor ≥ max(HR 214 + 2.0 V, 40.0 V), ≤ 59.0 V; 18kPV writes 50.0-59.0 V; 6000XP writes HR 214 + 2.0 V to 59.0 V. | HMI trace |
-| HR 214 | SmartLoadEndVolt | Smart load end voltage | Smart load turns off when battery voltage drops below this (stays on at exactly the value), 0.1 V. Default 48.0 V; 18kPV writes 40.0-52.0 V; 6000XP writes 40.0 V to HR 213 − 2.0 V. | HMI trace |
-| HR 215 | SmartLoadStartSOC | Smart load start SOC | Smart load on-threshold in SOC mode, 1 %, default 90. 12000XP editor ≥ HR 216 + 5, ≤ 100; 18kPV writes 65-100; 6000XP writes HR 216 + 5 to 100. | HMI trace |
-| HR 216 | SmartLoadEndSOC | Smart load end SOC | Smart load off-threshold in SOC mode (off below it), 1 %, default 60. 18kPV writes 0-85; 6000XP writes 0 to HR 215 − 5. | HMI trace |
-| HR 217 | SmartLoadStartPVPower | Smart load start PV power | Least PV power for smart load, 0.1 kW, 0-25.5 kW, default 0.5 kW. On the 12000XP the load stays engaged while ⌊PV / 100 W⌋ > HR 217 (600 W on, 599 W off at the default), not checked in Battery or PV off-grid. The 6000XP manual's `.05kW` default is a misprint for 0.5 kW. | HMI trace |
-| HR 218 | PeakShavingStartSOC2 | Peak-shaving start SOC 2 (18kPV) | 18kPV only: peak-shaving SOC for set 2, 1 %, writes 11-100. Sources differ on its role (the Overview: a second start point; the Menu Map and v2.4.2: where peak-shaving stops); the role is not traced. | HMI trace |
-| HR 219 | PeakShavingStartVolt2 | Peak-shaving start voltage 2 (18kPV) | 18kPV only: peak-shaving voltage for set 2, 0.1 V, writes 40.1-59.0 V; role as for HR 218 (not traced). | HMI trace |
-| HR 220 | ACCoupleStartSOC | AC couple start SOC | AC coupling starts when SOC is at or below this (SOC mode), 1 %, default 50 (12000XP, 6000XP). 12000XP editor 0 … min(HR 221, 101); 18kPV writes 0-100; 6000XP writes 0 to HR 221. On the 12000XP the controller acts only in Battery off-grid, unless HR 21 b15 export is on. | HMI trace |
-| HR 221 | ACCoupleEndSOC | AC couple end SOC | AC coupling stops when SOC is at or above this, 1 %, default 90 (12000XP, 6000XP; 6000XP writes HR 220-101). On the 18kPV the default is 255 and writes are 101-255; whether that means "off" is not settled. | HMI trace |
-| HR 222 | ACCoupleStartVolt | AC couple start voltage | AC coupling starts when battery voltage is at or below this (Volt mode), 0.1 V, default 50.0 V. 12000XP editor 40.0 V … min(HR 223, 59.0 V); 18kPV writes 40.0-59.5 V; 6000XP writes 40.0 V to HR 223. | HMI trace |
-| HR 223 | ACCoupleEndVolt | AC couple end voltage | AC coupling stops when battery voltage is at or above this, 0.1 V, default 54.0 V (12000XP, 6000XP; 6000XP writes HR 222 to 59.0 V). The 18kPV accepts 61.5-80.0 V, above the other models' range; why is not traced. | HMI trace |
-| HR 199-200 | — | not served | not served on the 12000XP or 6000XP (constant 0); the 18kPV serves RAM behind 200, which nothing names. Modbus PDF meaning: none (its table ends at HR 198). | firmware trace |
+| HR 201 | PVChgFirstStopVolt | PV charge priority, stop voltage | Charging the battery from PV before supplying the loads stops at this battery voltage. The SOC form is HR 75. **12000XP:** Acts only inside an AC First window (HR 152-157) and in hybrid mode. There, PV above this voltage supplies the loads instead of the battery. **6000XP:** Acts only inside an AC First window (HR 152-157) and in hybrid mode. There, PV above this voltage supplies the loads instead of the battery. | HMI trace |
+| HR 202 | ForcedDischgStopVolt | Forced discharge stop voltage | Forced discharge stops when the battery falls to this voltage. **18kPV:** What it does isn't traced. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 203 | GridRegulation | Grid regulation | The grid safety standard. A write reloads the grid-protection settings. 0 = UL 1741 & IEEE 1547; 1 = HECO (Hawaii); 2 = California Rule 21; 3 = South Africa; 4 = General; 5 = LUMA (Puerto Rico); 6 = KIUC (Kauai); 7 = VDE 0126; 8 = AS 4777 (Australia); 9 = New Zealand; 10 = CGC (China); 11 = G99 (UK); 12 = G98 (UK); 13 = VDE-AR-N 4105 (Germany); 14 = CEI 0-21 (Italy); 15 = EN 50438; 16 = EN 50438 (Finland); 17 = Japan; 18 = PEA (Thailand); 19 = MEA (Thailand); 20 = EN 50438 (Ireland); 21 = Czech Republic; 22 = Barbados; 23 = CEI 0-21 Areti (Italy); 24 = EN 50549; 25 = Denmark; 26 = Regulation 1; 27 = Regulation 2; 28 = Regulation 3; 29 = Regulation 4; 30 = Regulation 5; 31 = Regulation 6. **18kPV:** With HR 1 bit 3 set, a write takes only 0, 1, 2, 5 and 6; with it clear, 3, 4 and from 7 on, without a check at 31. **XR 60:** With HR 1 bit 3 clear, the default. A write from 7 on isn't checked. **GridBOSS:** An accepted write also restarts the unit, even with the value it already had. It changes HR 0 and HR 25-62. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 204 | BatCapacityMirror | Lead-acid battery capacity (HR 204) | The capacity of a lead-acid battery bank. On some models it is the same store as HR 147. **12000XP:** The same store as HR 147. The Ah is rated only medium: the manual gives no unit. **18kPV:** A store of its own: HR 147 isn't served. **6000XP:** The same store as HR 147. | HMI trace |
+| HR 205 | GridType | Grid type | The nominal voltage and layout of the grid. 0 = 240/120 V; 1 = 208/120 V; 2 = 240 V; 3 = 230 V; 4 = 200/100 V. **18kPV:** With HR 1 bit 3 set, a write takes 0 and 1; with it clear, 3 and 4. It never takes 2. Writing 0 also sets HR 90 to 240. **XR 60:** With HR 1 bit 3 set, a write takes 0 and 1; with it clear, 3 and 4. Writing 4 also changes HR 90. **GridBOSS:** Reloads HR 25-62: 0 for 240 V, 1 for 208 V. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 206 | PeakShavingPower1 | Grid peak shaving, power 1 | The most power to take from the grid while peak shaving, set 1. **18kPV:** Refused unless HR 179 bit 7 is set. How the limit is held isn't traced. **XR 60:** Refused unless HR 179 bit 7 is set. The battery starts discharging 200 W below it, and charging is cut to stay 400 W below it. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 207 | PeakShavingStartSOC1 | Grid peak shaving, start SOC 1 | Peak shaving starts at or below this SOC, when it goes by SOC, set 1. **XR 60:** Stops 5 points above it. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 208 | PeakShavingStartVolt1 | Grid peak shaving, start voltage 1 | Peak shaving starts at or below this battery voltage, when it goes by voltage, set 1. **XR 60:** Stops 2.0 V above it. HR 179 bit 10 selects voltage. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 209 b0-7 | PeakShavingT1StartHour | Peak shaving window 1 start, hour | The hour that peak-shaving window 1 starts. **18kPV:** What the window does isn't traced. The Monitor Center Overview says that grid charging halts inside it. **XR 60:** Peak shaving runs inside the window; the end isn't included. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 209 b8-15 | PeakShavingT1StartMinute | Peak shaving window 1 start, minute | The minute that peak-shaving window 1 starts. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 210 b0-7 | PeakShavingT1EndHour | Peak shaving window 1 end, hour | The hour that peak-shaving window 1 ends. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 210 b8-15 | PeakShavingT1EndMinute | Peak shaving window 1 end, minute | The minute that peak-shaving window 1 ends. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 211 b0-7 | PeakShavingT2StartHour | Peak shaving window 2 start, hour | The hour that peak-shaving window 2 starts. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 211 b8-15 | PeakShavingT2StartMinute | Peak shaving window 2 start, minute | The minute that peak-shaving window 2 starts. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 212 b0-7 | PeakShavingT2EndHour | Peak shaving window 2 end, hour | The hour that peak-shaving window 2 ends. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 212 b8-15 | PeakShavingT2EndMinute | Peak shaving window 2 end, minute | The minute that peak-shaving window 2 ends. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 213 | SmartLoadStartVolt | Smart load start voltage | The smart load goes on at or above this battery voltage, when it goes by voltage. | HMI trace |
+| HR 214 | SmartLoadEndVolt | Smart load end voltage | The smart load goes off below this battery voltage, when it goes by voltage. **12000XP:** At exactly this voltage it stays on. | HMI trace |
+| HR 215 | SmartLoadStartSOC | Smart load start SOC | The smart load goes on at or above this SOC, when it goes by SOC. | HMI trace |
+| HR 216 | SmartLoadEndSOC | Smart load end SOC | The smart load goes off below this SOC, when it goes by SOC. **12000XP:** At exactly this SOC it stays on. | HMI trace |
+| HR 217 | SmartLoadStartPVPower | Smart load start PV power | The smart load also needs this much PV power. **12000XP:** Stays on while the PV power, in whole steps of 100 W, is above it: 600 W is on and 599 W off at the default. Not checked in Battery or PV off-grid. **6000XP:** The manual prints the default as .05 kW, a misprint. | HMI trace |
+| HR 218 | PeakShavingStartSOC2 | Grid peak shaving, start SOC 2 | Peak shaving starts at or below this SOC, when it goes by SOC, set 2. Some sources call it the SOC at which peak shaving stops. **XR 60:** Stops 5 points above it. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 219 | PeakShavingStartVolt2 | Grid peak shaving, start voltage 2 | Peak shaving starts at or below this battery voltage, when it goes by voltage, set 2. Some sources call it the voltage at which peak shaving stops. **XR 60:** Stops 2.0 V above it. HR 179 bit 10 selects voltage. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 220 | ACCoupleStartSOC | AC couple start SOC | AC coupling goes on at or below this SOC, when it goes by SOC. **12000XP:** Works only in Battery off-grid, unless HR 21 bit 15 (export) is on. The 99 % is the manual's advice; its portal picture shows a range that ends at 80 %. **18kPV:** The factory default is above the manual's range. The 99 % is the newest manual's advice for frequency shifting; an older portal picture ends at 80 %. | HMI trace |
+| HR 221 | ACCoupleEndSOC | AC couple end SOC | AC coupling goes off at or above this SOC, when it goes by SOC. **18kPV:** The factory default is 255. Whether that means off isn't settled. **6000XP:** What 101 means isn't traced. | HMI trace |
+| HR 222 | ACCoupleStartVolt | AC couple start voltage | AC coupling goes on at or below this battery voltage, when it goes by voltage. **18kPV:** The factory default is 59.5 V. | HMI trace |
+| HR 223 | ACCoupleEndVolt | AC couple end voltage | AC coupling goes off at or above this battery voltage, when it goes by voltage. **18kPV:** The factory default is 80.0 V. Why it goes so high isn't traced. | HMI trace |
+| HR 199-200 | — | unnamed | Nothing names it. **12000XP/6000XP/GridBOSS:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
 
 ## Behavior
 
@@ -45,41 +50,47 @@ HR 224-255 continue in [HR224_255-beyond-spec](HR224_255-beyond-spec.md).
 
 - **Volt / SOC pairs** (HR 213-216, 220-223): HR 120 picks which half of the pair counts (traced on the
   12000XP).
-- **The 18kPV's ranges differ for the same field,** most of all AC couple end: HR 221 takes 101-255 and HR 223 61.5-80.0 V.
+- **The 18kPV's ranges differ for the same field,** most of all AC couple end: with its
+  defaults loaded, HR 221 takes only 101-255 and HR 223 only 61.5-80.0 V.
 - **HR 204 is the same RAM as HR 147** on the 12000XP and 6000XP. The 18kPV doesn't serve HR 147, and stores HR 204 on its own.
 
 ## 12000XP
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 201 | PVChgFirstStopVolt | V | 0.1 | 1 | yes | low (user override) | 400-595 (595 = 59.5 V) |
+| HR 201 | PVChgFirstStopVolt | V | 0.1 | 1 | yes | low (user override) | HMI 400-595; Modbus 400-595 (595) |
 | HR 202 | ForcedDischgStopVolt | — | — | — | no | n/a (not served) | — |
 | HR 203 | GridRegulation | — | — | — | no | n/a (not served) | — |
-| HR 204 | BatCapacityMirror | Ah | 1 | 0 | yes | high | (150) |
+| HR 204 | BatCapacityMirror | Ah | 1 | 0 | yes | high | Modbus 1-65535 (150) |
 | HR 205 | GridType | — | — | — | no | n/a (not served) | — |
 | HR 206 | PeakShavingPower1 | — | — | — | no | n/a (not served) | — |
 | HR 207 | PeakShavingStartSOC1 | — | — | — | no | n/a (not served) | — |
 | HR 208 | PeakShavingStartVolt1 | — | — | — | no | n/a (not served) | — |
-| HR 209 | PeakShavingT1Start | — | — | — | no | n/a (not served) | — |
-| HR 210 | PeakShavingT1End | — | — | — | no | n/a (not served) | — |
-| HR 211 | PeakShavingT2Start | — | — | — | no | n/a (not served) | — |
-| HR 212 | PeakShavingT2End | — | — | — | no | n/a (not served) | — |
-| HR 213 | SmartLoadStartVolt | V | 0.1 | 1 | yes | high | max(HR 214 + 20, 400) to 590 (540) |
-| HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | yes | high | (480) |
-| HR 215 | SmartLoadStartSOC | % | 1 | 0 | yes | high | HR 216 + 5 to 100 (90) |
-| HR 216 | SmartLoadEndSOC | % | 1 | 0 | yes | high | (60) |
-| HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | yes | high | 0-255 (5 = 0.5 kW) |
+| HR 209 b0-7 | PeakShavingT1StartHour | — | — | — | no | n/a (not served) | — |
+| HR 209 b8-15 | PeakShavingT1StartMinute | — | — | — | no | n/a (not served) | — |
+| HR 210 b0-7 | PeakShavingT1EndHour | — | — | — | no | n/a (not served) | — |
+| HR 210 b8-15 | PeakShavingT1EndMinute | — | — | — | no | n/a (not served) | — |
+| HR 211 b0-7 | PeakShavingT2StartHour | — | — | — | no | n/a (not served) | — |
+| HR 211 b8-15 | PeakShavingT2StartMinute | — | — | — | no | n/a (not served) | — |
+| HR 212 b0-7 | PeakShavingT2EndHour | — | — | — | no | n/a (not served) | — |
+| HR 212 b8-15 | PeakShavingT2EndMinute | — | — | — | no | n/a (not served) | — |
+| HR 213 | SmartLoadStartVolt | V | 0.1 | 1 | yes | high | Modbus 420-590; follows HR 214 (540) |
+| HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | yes | high | Modbus 400-570; follows HR 213 (480) |
+| HR 215 | SmartLoadStartSOC | % | 1 | 0 | yes | high | Modbus 5-100; follows HR 216 (90) |
+| HR 216 | SmartLoadEndSOC | % | 1 | 0 | yes | high | Modbus 0-95; follows HR 215 (60) |
+| HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | yes | high | HMI 0-255; Modbus 0-255 (5) |
 | HR 218 | PeakShavingStartSOC2 | — | — | — | no | n/a (not served) | — |
 | HR 219 | PeakShavingStartVolt2 | — | — | — | no | n/a (not served) | — |
-| HR 220 | ACCoupleStartSOC | % | 1 | 0 | yes | high | 0 to min(HR 221, 101) (50) |
-| HR 221 | ACCoupleEndSOC | % | 1 | 0 | yes | high | (90) |
-| HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | yes | high | 400 to min(HR 223, 590) (500) |
-| HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | yes | high | (540) |
+| HR 220 | ACCoupleStartSOC | % | 1 | 0 | yes | high | manual 0-99; Modbus 0-101; follows HR 221 (50) |
+| HR 221 | ACCoupleEndSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 0-101; follows HR 220 (90) |
+| HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | yes | high | manual 400-595; Modbus 400-590; follows HR 223 (500) |
+| HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | yes | high | manual 420-800; Modbus 400-590; follows HR 222 (540) |
 | HR 199-200 | — | — | — | — | no | n/a (not served) | — |
 
-The ranges are the HMI editors' bounds, the only known limits. The defaults are the 07 boot values.
+The Modbus ranges were measured in emulation (`tools/hr_write_order.py --model 12k`), and the defaults are the 07 boot values.
 
 ### Where each register lives
 
@@ -103,7 +114,10 @@ the 12000XP's own Settings-menu features, the "appended 07-new block" of [`docs/
 - **`PVChg First Stop SOC`,** the other half of HR 201's word, is served as **HR 75** `ChgFirstSOCLimit`: bit-walk 16-23 → 0-7,
   boot 101; see [`HR064_089`](HR064_089-charge-discharge-schedule.md).
 
-**Modbus writes aren't characterised** on this model: no register here is in `wrsem_expected.py` or `SETTINGS_MAP`.
+- **The HMI editors** keep the same pairs apart: HR 213 from HR 214 + 2.0 V (40.0 V at least) to 59.0 V, HR 215 from HR 216 + 5 to 100 %,
+  HR 220 from 0 to HR 221 (101 % at most), and HR 222 from 40.0 V to HR 223 (59.0 V at most).
+- **Modbus writes** have the same limits, in [write-order.md](write-order.md#12000xp-and-6000xp). A SOC of 101 % is accepted for HR 220 and 221.
+  No register here is in `wrsem_expected.py` or `SETTINGS_MAP`.
 
 ### Why these ratings
 
@@ -122,32 +136,37 @@ the 12000XP's own Settings-menu features, the "appended 07-new block" of [`docs/
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 199 256 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 201 | PVChgFirstStopVolt | V | 0.1 | 1 | yes | high | 480-590 |
-| HR 202 | ForcedDischgStopVolt | V | 0.1 | 1 | yes | high | 400-560 |
-| HR 203 | GridRegulation | enum | — | — | yes | high | 0-31, gated by HR 1 b3 |
-| HR 204 | BatCapacityMirror | Ah | 1 | 0 | yes | high | 50-5000 |
-| HR 205 | GridType | enum | — | — | yes | high | 0, 1, 3, 4, gated by HR 1 b3 |
-| HR 206 | PeakShavingPower1 | kW | 0.1 | 1 | yes | high | 0-255, only while HR 179 b7 is set |
-| HR 207 | PeakShavingStartSOC1 | % | 1 | 0 | yes | high | 11-100 |
-| HR 208 | PeakShavingStartVolt1 | V | 0.1 | 1 | yes | high | 401-590 |
-| HR 209 | PeakShavingT1Start | hh:mm | — | — | yes | high | hour 0-23, minute 0-59 |
-| HR 210 | PeakShavingT1End | hh:mm | — | — | yes | high | hour 0-23, minute 0-59 |
-| HR 211 | PeakShavingT2Start | hh:mm | — | — | yes | high | hour 0-23, minute 0-59 |
-| HR 212 | PeakShavingT2End | hh:mm | — | — | yes | high | hour 0-23, minute 0-59 |
-| HR 213 | SmartLoadStartVolt | V | 0.1 | 1 | yes | high | 500-590 (540) |
-| HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | yes | high | 400-520 |
-| HR 215 | SmartLoadStartSOC | % | 1 | 0 | yes | high | 65-100 |
-| HR 216 | SmartLoadEndSOC | % | 1 | 0 | yes | high | 0-85 |
-| HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | yes | high | 0-255 |
-| HR 218 | PeakShavingStartSOC2 | % | 1 | 0 | yes | high | 11-100 |
-| HR 219 | PeakShavingStartVolt2 | V | 0.1 | 1 | yes | high | 401-590 |
-| HR 220 | ACCoupleStartSOC | % | 1 | 0 | yes | high | 0-100 (100) |
-| HR 221 | ACCoupleEndSOC | % | 1 | 0 | yes | high | 101-255 (255) |
-| HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | yes | high | 400-595 |
-| HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | yes | high | 615-800 |
-| HR 199-200 | — | — | — | — | — | — | — |
+| HR 201 | PVChgFirstStopVolt | V | 0.1 | 1 | yes | high | manual 480-590; Modbus 480-590 |
+| HR 202 | ForcedDischgStopVolt | V | 0.1 | 1 | yes | high | manual 400-560; Modbus 400-560 |
+| HR 203 | GridRegulation | enum | — | — | yes | high | LCD 0-31; Modbus 0-31 |
+| HR 204 | BatCapacityMirror | Ah | 1 | 0 | yes | high | Modbus 50-5000 |
+| HR 205 | GridType | enum | — | — | yes | high | LCD 0-4; Modbus 0-1, 3-4 |
+| HR 206 | PeakShavingPower1 | kW | 0.1 | 1 | yes | high | manual 0-255; Modbus 0-255 |
+| HR 207 | PeakShavingStartSOC1 | % | 1 | 0 | yes | high | manual 0-100; Modbus 1-100; follows HR 105 |
+| HR 208 | PeakShavingStartVolt1 | V | 0.1 | 1 | yes | high | manual 480-590; Modbus 401-590; follows HR 169 |
+| HR 209 b0-7 | PeakShavingT1StartHour | h | 1 | 0 | yes | high | Modbus 0-23 |
+| HR 209 b8-15 | PeakShavingT1StartMinute | min | 1 | 0 | yes | high | Modbus 0-59 |
+| HR 210 b0-7 | PeakShavingT1EndHour | h | 1 | 0 | yes | high | Modbus 0-23 |
+| HR 210 b8-15 | PeakShavingT1EndMinute | min | 1 | 0 | yes | high | Modbus 0-59 |
+| HR 211 b0-7 | PeakShavingT2StartHour | h | 1 | 0 | yes | high | Modbus 0-23 |
+| HR 211 b8-15 | PeakShavingT2StartMinute | min | 1 | 0 | yes | high | Modbus 0-59 |
+| HR 212 b0-7 | PeakShavingT2EndHour | h | 1 | 0 | yes | high | Modbus 0-23 |
+| HR 212 b8-15 | PeakShavingT2EndMinute | min | 1 | 0 | yes | high | Modbus 0-59 |
+| HR 213 | SmartLoadStartVolt | V | 0.1 | 1 | yes | high | manual 400-590; Modbus 420-590; follows HR 214 (540) |
+| HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | yes | high | manual 400-590; Modbus 400-570; follows HR 213 |
+| HR 215 | SmartLoadStartSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 5-100; follows HR 216 |
+| HR 216 | SmartLoadEndSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 0-95; follows HR 215 |
+| HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | yes | high | manual 0-255; Modbus 0-255 |
+| HR 218 | PeakShavingStartSOC2 | % | 1 | 0 | yes | high | manual 0-100; Modbus 1-100; follows HR 105 |
+| HR 219 | PeakShavingStartVolt2 | V | 0.1 | 1 | yes | high | manual 480-590; Modbus 401-590; follows HR 169 |
+| HR 220 | ACCoupleStartSOC | % | 1 | 0 | yes | high | manual 0-99; Modbus 0-100 (100) |
+| HR 221 | ACCoupleEndSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 1-255; follows HR 220 (255) |
+| HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | yes | high | manual 400-520; Modbus 400-595 (595) |
+| HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | yes | high | manual 400-560; Modbus 420-800; follows HR 222 (800) |
+| HR 199-200 | — | — | — | — | no | — | — |
 
 ### Where each register lives (18kPV)
 
@@ -220,31 +239,36 @@ the same label counts as manual agreement even when the text skips it.
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 201 | PVChgFirstStopVolt | V | 0.1 | 1 | no | low (user override) | 400-595 (595) |
+| HR 201 | PVChgFirstStopVolt | V | 0.1 | 1 | no | low (user override) | Modbus 400-595 (595) |
 | HR 202 | ForcedDischgStopVolt | — | — | — | no | n/a (not served) | — |
 | HR 203 | GridRegulation | — | — | — | no | n/a (not served) | — |
-| HR 204 | BatCapacityMirror | Ah | 1 | 0 | yes | high | 1-65535 (150) |
+| HR 204 | BatCapacityMirror | Ah | 1 | 0 | yes | high | Modbus 1-65535 (150) |
 | HR 205 | GridType | — | — | — | no | n/a (not served) | — |
 | HR 206 | PeakShavingPower1 | — | — | — | no | n/a (not served) | — |
 | HR 207 | PeakShavingStartSOC1 | — | — | — | no | n/a (not served) | — |
 | HR 208 | PeakShavingStartVolt1 | — | — | — | no | n/a (not served) | — |
-| HR 209 | PeakShavingT1Start | — | — | — | no | n/a (not served) | — |
-| HR 210 | PeakShavingT1End | — | — | — | no | n/a (not served) | — |
-| HR 211 | PeakShavingT2Start | — | — | — | no | n/a (not served) | — |
-| HR 212 | PeakShavingT2End | — | — | — | no | n/a (not served) | — |
-| HR 213 | SmartLoadStartVolt | V | 0.1 | 1 | no | high | HR 214 + 20 to 590 (540) |
-| HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | no | high | 400 to HR 213 − 20 (480) |
-| HR 215 | SmartLoadStartSOC | % | 1 | 0 | no | high | HR 216 + 5 to 100 (90) |
-| HR 216 | SmartLoadEndSOC | % | 1 | 0 | no | high | 0 to HR 215 − 5 (60) |
-| HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | no | high | 0-255 (5 = 0.5 kW) |
+| HR 209 b0-7 | PeakShavingT1StartHour | — | — | — | no | n/a (not served) | — |
+| HR 209 b8-15 | PeakShavingT1StartMinute | — | — | — | no | n/a (not served) | — |
+| HR 210 b0-7 | PeakShavingT1EndHour | — | — | — | no | n/a (not served) | — |
+| HR 210 b8-15 | PeakShavingT1EndMinute | — | — | — | no | n/a (not served) | — |
+| HR 211 b0-7 | PeakShavingT2StartHour | — | — | — | no | n/a (not served) | — |
+| HR 211 b8-15 | PeakShavingT2StartMinute | — | — | — | no | n/a (not served) | — |
+| HR 212 b0-7 | PeakShavingT2EndHour | — | — | — | no | n/a (not served) | — |
+| HR 212 b8-15 | PeakShavingT2EndMinute | — | — | — | no | n/a (not served) | — |
+| HR 213 | SmartLoadStartVolt | V | 0.1 | 1 | no | high | manual 400-590; Modbus 420-590; follows HR 214 (540) |
+| HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | no | high | manual 400-590; Modbus 400-570; follows HR 213 (480) |
+| HR 215 | SmartLoadStartSOC | % | 1 | 0 | no | high | manual 0-100; Modbus 5-100; follows HR 216 (90) |
+| HR 216 | SmartLoadEndSOC | % | 1 | 0 | no | high | manual 0-100; Modbus 0-95; follows HR 215 (60) |
+| HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | no | high | manual 0-255; Modbus 0-255 (5) |
 | HR 218 | PeakShavingStartSOC2 | — | — | — | no | n/a (not served) | — |
 | HR 219 | PeakShavingStartVolt2 | — | — | — | no | n/a (not served) | — |
-| HR 220 | ACCoupleStartSOC | % | 1 | 0 | no | high | 0 to HR 221 (50) |
-| HR 221 | ACCoupleEndSOC | % | 1 | 0 | no | high | HR 220 to 101 (90) |
-| HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | no | high | 400 to HR 223 (500) |
-| HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | no | high | HR 222 to 590 (540) |
+| HR 220 | ACCoupleStartSOC | % | 1 | 0 | no | high | manual 0-101; Modbus 0-101; follows HR 221 (50) |
+| HR 221 | ACCoupleEndSOC | % | 1 | 0 | no | high | manual 0-101; Modbus 0-101; follows HR 220 (90) |
+| HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | no | high | manual 400-590; Modbus 400-590; follows HR 223 (500) |
+| HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | no | high | manual 400-590; Modbus 400-590; follows HR 222 (540) |
 | HR 199-200 | — | — | — | — | no | n/a (not served) | — |
 
 ### Where each register lives (6000XP)
@@ -299,32 +323,37 @@ Only HR 204 is traced on the LCD.
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 201 | PVChgFirstStopVolt | V | 0.1 | 1 | no | low name, medium unit | 800-1180 (1050) |
-| HR 202 | ForcedDischgStopVolt | V | 0.1 | 1 | no | low name, medium unit | 750-1180 (750) |
-| HR 203 | GridRegulation | enum | — | — | no | low | 3-4, 7-65535 (0) |
-| HR 204 | BatCapacityMirror | Ah | 1 | 0 | no | low | 50-5000 (0) |
-| HR 205 | GridType | enum | — | — | no | low | only 3,4 (0) |
-| HR 206 | PeakShavingPower1 | kW | 0.1 | 1 | no | medium | 0-255 while HR 179 bit 7 is set, else refused (0) |
-| HR 207 | PeakShavingStartSOC1 | % | 1 | 0 | no | medium | 11-100 (50) |
-| HR 208 | PeakShavingStartVolt1 | V | 0.1 | 1 | no | medium | 751-1180 (1000) |
-| HR 209 | PeakShavingT1Start | hh:mm | — | — | no | medium | hour 0-23, minute 0-59 (0) |
-| HR 210 | PeakShavingT1End | hh:mm | — | — | no | medium | hour 0-23, minute 0-59 (0) |
-| HR 211 | PeakShavingT2Start | hh:mm | — | — | no | medium | hour 0-23, minute 0-59 (0) |
-| HR 212 | PeakShavingT2End | hh:mm | — | — | no | medium | hour 0-23, minute 0-59 (0) |
-| HR 213 | SmartLoadStartVolt | V | 0.1 | 1 | no | low name, medium unit | 850-1180 (1000) |
-| HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | no | low name, medium unit | 750-950 (800) |
-| HR 215 | SmartLoadStartSOC | % | 1 | 0 | no | medium | 65-100 (90) |
-| HR 216 | SmartLoadEndSOC | % | 1 | 0 | no | medium | 0-85 (60) |
-| HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | no | medium | 0-255 (5) |
-| HR 218 | PeakShavingStartSOC2 | % | 1 | 0 | no | medium | 10-100 (50) |
-| HR 219 | PeakShavingStartVolt2 | V | 0.1 | 1 | no | medium | 751-1180 (1000) |
-| HR 220 | ACCoupleStartSOC | % | 1 | 0 | no | medium | 0-100 (100) |
-| HR 221 | ACCoupleEndSOC | % | 1 | 0 | no | medium | 101-255 (255) |
-| HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | no | low name, medium unit | 750-1130 (750) |
-| HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | no | low name, medium unit | 800-1180 (1180) |
-| HR 199-200 | — | — | — | — | — | — | — |
+| HR 201 | PVChgFirstStopVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 800-1180 (1050) |
+| HR 202 | ForcedDischgStopVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 750-1180 (750) |
+| HR 203 | GridRegulation | enum | — | — | no | low | Modbus 3-4, 7-65535 (0) |
+| HR 204 | BatCapacityMirror | Ah | 1 | 0 | no | low | Modbus 50-5000 (0) |
+| HR 205 | GridType | enum | — | — | no | low | Modbus 3-4 (0) |
+| HR 206 | PeakShavingPower1 | kW | 0.1 | 1 | no | medium | Modbus 0-255 (0) |
+| HR 207 | PeakShavingStartSOC1 | % | 1 | 0 | no | medium | Modbus 1-100; follows HR 105 (50) |
+| HR 208 | PeakShavingStartVolt1 | V | 0.1 | 1 | no | medium | Modbus 751-1180; follows HR 169 (1000) |
+| HR 209 b0-7 | PeakShavingT1StartHour | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
+| HR 209 b8-15 | PeakShavingT1StartMinute | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
+| HR 210 b0-7 | PeakShavingT1EndHour | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
+| HR 210 b8-15 | PeakShavingT1EndMinute | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
+| HR 211 b0-7 | PeakShavingT2StartHour | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
+| HR 211 b8-15 | PeakShavingT2StartMinute | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
+| HR 212 b0-7 | PeakShavingT2EndHour | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
+| HR 212 b8-15 | PeakShavingT2EndMinute | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
+| HR 213 | SmartLoadStartVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 800-1180; follows HR 214 (1000) |
+| HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 750-1130; follows HR 213 (800) |
+| HR 215 | SmartLoadStartSOC | % | 1 | 0 | no | medium | Modbus 5-100; follows HR 216 (90) |
+| HR 216 | SmartLoadEndSOC | % | 1 | 0 | no | medium | Modbus 0-95; follows HR 215 (60) |
+| HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | no | medium | Modbus 0-255 (5) |
+| HR 218 | PeakShavingStartSOC2 | % | 1 | 0 | no | medium | Modbus 0-100; follows HR 105 (50) |
+| HR 219 | PeakShavingStartVolt2 | V | 0.1 | 1 | no | medium | Modbus 751-1180; follows HR 169 (1000) |
+| HR 220 | ACCoupleStartSOC | % | 1 | 0 | no | medium | Modbus 0-100 (100) |
+| HR 221 | ACCoupleEndSOC | % | 1 | 0 | no | medium | Modbus 1-255; follows HR 220 (255) |
+| HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 750-1130; follows HR 223 (750) |
+| HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 800-1180; follows HR 222 (1180) |
+| HR 199-200 | — | — | — | — | no | — | — |
 
 ### Where each register lives (XR 60)
 
@@ -378,31 +407,36 @@ Only HR 204 is traced on the LCD.
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 201 | PVChgFirstStopVolt | — | — | — | no | n/a (inherited) | 480-590 (0) |
-| HR 202 | ForcedDischgStopVolt | — | — | — | no | n/a (inherited) | 400-560 (0) |
-| HR 203 | GridRegulation | enum | — | — | no | low | 0-2, 5, 6 (0) |
-| HR 204 | BatCapacityMirror | — | — | — | no | n/a (inherited) | 50-850 (0) |
-| HR 205 | GridType | enum | — | — | no | low | 0-1 (0) |
-| HR 206 | PeakShavingPower1 | — | — | — | no | n/a (inherited) | 0 only (0) |
-| HR 207 | PeakShavingStartSOC1 | — | — | — | no | n/a (inherited) | 11-100 (0) |
-| HR 208 | PeakShavingStartVolt1 | — | — | — | no | n/a (inherited) | 400-590 (0) |
-| HR 209 | PeakShavingT1Start | — | — | — | no | n/a (inherited) | hour 0-23, minute 0-59 (0) |
-| HR 210 | PeakShavingT1End | — | — | — | no | n/a (inherited) | hour 0-23, minute 0-59 (0) |
-| HR 211 | PeakShavingT2Start | — | — | — | no | n/a (inherited) | hour 0-23, minute 0-59 (0) |
-| HR 212 | PeakShavingT2End | — | — | — | no | n/a (inherited) | hour 0-23, minute 0-59 (0) |
-| HR 213 | SmartLoadStartVolt | — | — | — | no | n/a (inherited) | 400-590 (0) |
-| HR 214 | SmartLoadEndVolt | — | — | — | no | n/a (inherited) | 0 only (0) |
-| HR 215 | SmartLoadStartSOC | — | — | — | no | n/a (inherited) | 5-100 (0) |
-| HR 216 | SmartLoadEndSOC | — | — | — | no | n/a (inherited) | 0 only (0) |
-| HR 217 | SmartLoadStartPVPower | — | — | — | no | n/a (inherited) | 0-255 (0) |
-| HR 218 | PeakShavingStartSOC2 | — | — | — | no | n/a (inherited) | 11-100 (0) |
-| HR 219 | PeakShavingStartVolt2 | — | — | — | no | n/a (inherited) | 400-590 (0) |
-| HR 220 | ACCoupleStartSOC | — | — | — | no | n/a (inherited) | 0 only (0) |
-| HR 221 | ACCoupleEndSOC | — | — | — | no | n/a (inherited) | 0-100 (0) |
-| HR 222 | ACCoupleStartVolt | — | — | — | no | n/a (inherited) | 0 only (0) |
-| HR 223 | ACCoupleEndVolt | — | — | — | no | n/a (inherited) | 0-590 (0) |
+| HR 201 | PVChgFirstStopVolt | — | — | — | no | n/a (inherited) | Modbus 480-590 (0) |
+| HR 202 | ForcedDischgStopVolt | — | — | — | no | n/a (inherited) | Modbus 400-560 (0) |
+| HR 203 | GridRegulation | enum | — | — | no | low | Modbus 0-2, 5-6 (0) |
+| HR 204 | BatCapacityMirror | — | — | — | no | n/a (inherited) | Modbus 50-850 (0) |
+| HR 205 | GridType | enum | — | — | no | low | Modbus 0-1 (0) |
+| HR 206 | PeakShavingPower1 | — | — | — | no | n/a (inherited) | (0) |
+| HR 207 | PeakShavingStartSOC1 | — | — | — | no | n/a (inherited) | Modbus 11-100 (0) |
+| HR 208 | PeakShavingStartVolt1 | — | — | — | no | n/a (inherited) | Modbus 400-590 (0) |
+| HR 209 b0-7 | PeakShavingT1StartHour | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) |
+| HR 209 b8-15 | PeakShavingT1StartMinute | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) |
+| HR 210 b0-7 | PeakShavingT1EndHour | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) |
+| HR 210 b8-15 | PeakShavingT1EndMinute | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) |
+| HR 211 b0-7 | PeakShavingT2StartHour | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) |
+| HR 211 b8-15 | PeakShavingT2StartMinute | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) |
+| HR 212 b0-7 | PeakShavingT2EndHour | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) |
+| HR 212 b8-15 | PeakShavingT2EndMinute | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) |
+| HR 213 | SmartLoadStartVolt | — | — | — | no | n/a (inherited) | Modbus 400-590 (0) |
+| HR 214 | SmartLoadEndVolt | — | — | — | no | n/a (inherited) | (0) |
+| HR 215 | SmartLoadStartSOC | — | — | — | no | n/a (inherited) | Modbus 5-100 (0) |
+| HR 216 | SmartLoadEndSOC | — | — | — | no | n/a (inherited) | (0) |
+| HR 217 | SmartLoadStartPVPower | — | — | — | no | n/a (inherited) | Modbus 0-255 (0) |
+| HR 218 | PeakShavingStartSOC2 | — | — | — | no | n/a (inherited) | Modbus 11-100 (0) |
+| HR 219 | PeakShavingStartVolt2 | — | — | — | no | n/a (inherited) | Modbus 400-590 (0) |
+| HR 220 | ACCoupleStartSOC | — | — | — | no | n/a (inherited) | (0) |
+| HR 221 | ACCoupleEndSOC | — | — | — | no | n/a (inherited) | Modbus 0-100 (0) |
+| HR 222 | ACCoupleStartVolt | — | — | — | no | n/a (inherited) | (0) |
+| HR 223 | ACCoupleEndVolt | — | — | — | no | n/a (inherited) | Modbus 0-590 (0) |
 | HR 199-200 | — | — | — | — | no | n/a (not served) | — |
 
 - ⚠️ **HR 203 and HR 205 are live, and a write changes the grid protection.** Each reloads HR 25-62 from a built-in table: HR 203 picks the grid standard (it also changes HR 0), and HR 205 picks 240 V (0) or 208 V (1). In emulation HR 205 = 1 moved the level-1 low limit from 211.2 to 183.0 V.

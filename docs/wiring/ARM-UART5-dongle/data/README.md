@@ -1,10 +1,10 @@
 # Register facts as data
 
-This directory is where the dongle's register facts are moving: one description per field, and one register map per device. The
+This directory is where the dongle's register facts live: one description per field, and one register map per device. The
 tables are generated from it, and so is the JSON for lxp-esphome.
 
-⚠️ **The move is under way.** [`files.yaml`](files.yaml) lists the per-register files that have moved. For those, the data rules. For
-every other file, its own tables still do.
+[`files.yaml`](files.yaml) lists the per-register files whose tables come from the data. That is all of them now, except our own Daybreak
+blocks (IR and HR 10000-10039), which stay hand-written.
 
 ## Which file do I edit?
 
@@ -14,7 +14,7 @@ every other file, its own tables still do.
 | what a device keeps in a register: unit, scale, rating, range, default, a remark | its file in [`models/`](models/) |
 | linked limits | [`write-order.md`](../write-order.md) and `limits` in `models/`, both for now |
 | evidence, behaviour, reasons for a rating, tests, history | the per-register file, by hand |
-| a table in a file that hasn't moved | that file |
+| a table in a Daybreak file | that file |
 
 Then run this, and commit what it changes:
 
@@ -83,6 +83,8 @@ make dongle-docs
     and the tables add which registers it follows.
 - **`rating: not_served` or `not_assessed`** is for single bits or one byte. A whole register goes in the list of that name.
 - **`since` and `older`** hold a unit, scale and range that changed with the firmware, by HR 9's high byte.
+- **`renumbered`** in a model's file lists registers that have another number on other firmware, by HR 9's high byte. `at` gives the
+  first number of each run there. `by-register.md` shows it above its table, and the JSON carries it.
 - **`needs`** names the setting that must be on first. **`tranche`** is the [write order](../write-order.md).
 - **`limits`** holds windows that follow other registers. `min` is the highest of its terms and `max` the lowest, so
   `105: {min: [10, HR 125], max: 100}` accepts 10 or HR 125, whichever is higher, up to 100. Registers in one group check each other;
@@ -91,8 +93,7 @@ make dongle-docs
 ## Moving a file
 
 1. Add its registers to `pending` in `files.yaml`, and its facts to `fields.yaml` and `models/`.
-   The GridBOSS has its own register list there (`gridboss`): the same numbers often mean something else on it, so its files move
-   on their own.
+   A `GB-` file goes in `pending_gridboss` instead: its numbers often mean something else on the inverters.
 2. Run `make dongle-check` until the data and the file's tables agree.
 3. Check that each detail you leave out of a description is in the file's prose.
 4. Move the file to `moved` and run `make dongle-docs`.
@@ -104,8 +105,8 @@ make dongle-docs
 
 - **18kPV HR 176, scale:** the v2.4.2 manual's portal screenshot (printed p.47) allows 0-6553.5 kW, a whole 16-bit register at 0.1 kW. The
   unit is rated medium because no scale is traced.
-- **GridBOSS names:** generator voltage and frequency are `Vgen` (IR 3) and `Fgen` (IR 130) there. They get the inverters' `GenVolt` and
-  `GenFreq` when they move.
+- **GridBOSS fault and warning bits:** the prose tables of `GB-IR120_130` say how each bit was found, but don't rate it, so the data has no
+  `flags` for them.
 - **6000XP fault and warning bits:** its manual lists the codes (13.2 and 13.3), but our docs have no table that rates them one by one, so
   lxp-esphome shows only the code numbers on that model.
 - **12000XP HR 120:** our docs don't say what a Modbus write accepts for bits 1-5 and 7, only what the screen offers.
@@ -119,8 +120,7 @@ make dongle-docs
 
 ## Not covered yet
 
-- **The GridBOSS's own files and most settings.** They move in the next steps.
-- **IR 10000-10039**, our own Daybreak design. No factory firmware serves it, so its table stays hand-written.
-- **Registers whose number moves with the firmware** (GridBOSS IR 555-599).
+- **IR and HR 10000-10039**, our own Daybreak design. No factory firmware serves it, so its tables stay hand-written.
+- **The bits inside the GridBOSS's state words** (IR 577-579 and 585). Its per-register file has tables of them.
 - **Ratings for single parts of a packed field**, which some *Why these ratings* tables give. Fault and warning bits have them.
 - **Prose by topic.** [`topics/arc-fault.md`](../topics/arc-fault.md) is a draft of one.

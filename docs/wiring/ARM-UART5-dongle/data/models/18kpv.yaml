@@ -180,7 +180,8 @@ IR:
   5017+30k x4: {field: PackCellNumbers, scale: 1, decimals: 0, rating: medium}
   5018+30k x4: {field: PackFirmware, scale: 1, decimals: 0, rating: medium}
   5019+30k x4: {field: PackName, unit: ASCII, rating: medium}
-not_served: {IR: "85-95, 109-112, 193-204, 210-213, 232-235, 400-519, 521-598, 600-899, 1000-1119", HR: "138-143, 145-157, 161-168, 171-175, 178"}
+not_served: {IR: "85-95, 109-112, 193-204, 210-213, 232-235, 400-519, 521-598, 600-899, 1000-1119", HR: "138-143, 145-157, 161-168, 171-175, 178, 229, 246, 253-255"}
+not_assessed: {HR: "199-200, 230-231, 233, 235-236, 238-245, 248-252"}
 HR:
   0: {field: ModelLow, unit: hex, scale: 1, decimals: 0, rating: high, traced: true, default: 0xc0, note: "Writes are checked field by field."}
   0 b0-4: {field: GridDefaultSel, rating: not_assessed, range: {write: 0-20}, default: 0, note: "Only 0-4 when HR 1 bit 3 is set."}
@@ -425,6 +426,46 @@ HR:
   196: {field: GenChgStartSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-99, manual: 0-100}, default: 10}
   197: {field: GenChgEndSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 1-100, manual: 0-100}, default: 100}
   198: {field: MaxGenChgBatCurr, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-4000, manual: 0-250}, default: 60, note: "The manual's 250 A is its highest charge current (v2.7.6 p.2), not a range for this setting."}
+  201: {field: PVChgFirstStopVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 480-590, manual: 480-590}}
+  202: {field: ForcedDischgStopVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 400-560, manual: 400-560}, note: "What it does isn't traced."}
+  203: {field: GridRegulation, unit: enum, rating: high, traced: true, range: {write: 0-31, screen: 0-31}, note: "With HR 1 bit 3 set, a write takes only 0, 1, 2, 5 and 6; with it clear, 3, 4 and from 7 on, without a check at 31."}
+  204: {field: BatCapacityMirror, unit: Ah, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 50-5000}, note: "A store of its own: HR 147 isn't served."}
+  205: {field: GridType, unit: enum, rating: high, traced: true, range: {screen: 0-4, write: "0-1, 3-4"}, screen_wider: true, note: "With HR 1 bit 3 set, a write takes 0 and 1; with it clear, 3 and 4. It never takes 2. Writing 0 also sets HR 90 to 240."}
+  206: {field: PeakShavingPower1, unit: kW, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 0-255, manual: 0-255}, needs: HR 179 bit 7, note: "How the limit is held isn't traced."}
+  207: {field: PeakShavingStartSOC1, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 1-100, manual: 0-100}}
+  208: {field: PeakShavingStartVolt1, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 401-590, manual: 480-590}}
+  209 b0-7: {field: PeakShavingT1StartHour, unit: h, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-23}, note: "What the window does isn't traced. The Monitor Center Overview says that grid charging halts inside it."}
+  209 b8-15: {field: PeakShavingT1StartMinute, unit: min, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-59}}
+  210 b0-7: {field: PeakShavingT1EndHour, unit: h, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-23}}
+  210 b8-15: {field: PeakShavingT1EndMinute, unit: min, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-59}}
+  211 b0-7: {field: PeakShavingT2StartHour, unit: h, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-23}}
+  211 b8-15: {field: PeakShavingT2StartMinute, unit: min, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-59}}
+  212 b0-7: {field: PeakShavingT2EndHour, unit: h, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-23}}
+  212 b8-15: {field: PeakShavingT2EndMinute, unit: min, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-59}}
+  213: {field: SmartLoadStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 420-590, manual: 400-590}, default: 540}
+  214: {field: SmartLoadEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 400-570, manual: 400-590}}
+  215: {field: SmartLoadStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 5-100, manual: 0-100}}
+  216: {field: SmartLoadEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-95, manual: 0-100}}
+  217: {field: SmartLoadStartPVPower, unit: kW, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 0-255, manual: 0-255}}
+  218: {field: PeakShavingStartSOC2, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 1-100, manual: 0-100}}
+  219: {field: PeakShavingStartVolt2, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 401-590, manual: 480-590}}
+  220: {field: ACCoupleStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-100, manual: 0-99}, default: 100, note: "The factory default is above the manual's range. The 99 % is the newest manual's advice for frequency shifting; an older portal picture ends at 80 %."}
+  221: {field: ACCoupleEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 1-255, manual: 0-100}, default: 255, note: "The factory default is 255. Whether that means off isn't settled."}
+  222: {field: ACCoupleStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 400-595, manual: 400-520}, default: 595, note: "The factory default is 59.5 V."}
+  223: {field: ACCoupleEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 420-800, manual: 400-560}, default: 800, note: "The factory default is 80.0 V. Why it goes so high isn't traced."}
+  224: {field: HoldWord224, scale: 1, decimals: 0, rating: low, range: {write: none}, note: "Refuses every write."}
+  225: {field: HoldWord225, scale: 1, decimals: 0, rating: low, range: {write: 0-65535}, note: "Stores any word."}
+  226 b2: {field: GridCTConnection, unit: bool, rating: low, range: {write: 0-1}, note: "Stored. No screen shows it."}
+  226 b3: {field: RunWithoutGrid, unit: bool, rating: high, traced: true, range: {write: 0-1, screen: 0-1}, note: "What it does isn't traced."}
+  226 b4: {field: NPEConnectInner, unit: bool, rating: low, range: {write: 0-1}, note: "Stored. No screen shows it."}
+  226 b15: {field: GenQuickChargeStart, unit: bool, rating: low, range: {write: 0-1}, note: "Stored. No screen shows it."}
+  227: {field: SystemChargeSOCLimit, unit: "%", scale: 1, decimals: 0, rating: low, range: {write: 10-255}, default: 101, note: "No screen shows it."}
+  228: {field: SystemChargeVoltLimit, unit: V, scale: 0.1, decimals: 1, rating: low, range: {write: 400-595}, default: 595, note: "No screen shows it."}
+  232: {field: PeakShavingPower2, unit: kW, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 0-255, manual: 0-255}, needs: HR 179 bit 7, note: "How the limit is held isn't traced."}
+  234: {field: HoldWord234, scale: 1, decimals: 0, rating: low, range: {write: none}, note: "Refuses every write."}
+  237: {field: GenCoolTime, unit: min, scale: 0.1, decimals: 1, rating: high, range: {write: 1-255, manual: 1-255}, default: 4, note: "Values under 4 act as 4 (0.4 min). Needs release FAAB-1818 or later. No screen shows it."}
+  247 b0: {field: Fan5Slope, rating: not_served}
+  247 b1-7: {field: Fan5MaxSpeed, rating: not_served}
 tranche: {0: 1.2, 1: 1.1, 2: 6, 3: 6, 4: 6, 5: 6, 6: 6, 7: "—", 8: "—", 9: "—", 10: "—", 11: "0 cmd", 12: 6, 13: 6, 14: 6,
   15: 6, 16: 6, 20: 6, 21: 3.4, 22: 6, 23: 6, 24: 6, 25: 6, 26: 6, 27: 6, 28: 6, 29: "4 grid-uv", 30: "4 grid-ov", 31: 6,
   32: 6, 33: "4 grid-uv", 34: "4 grid-ov", 35: 6, 36: 6, 37: "4 grid-uv", 38: "4 grid-ov", 39: 6, 40: 6, 41: 6,
@@ -438,7 +479,11 @@ tranche: {0: 1.2, 1: 1.1, 2: 6, 3: 6, 4: 6, 5: 6, 6: 6, 7: "—", 8: "—", 9: "
   134: "4 uvf-derate", 135: "4 uvf-derate", 136: 6, 137: "—", 144: "4 float", 158: "4 ac-chg-volt", 159: "4 ac-chg-volt",
   160: "4 ac-chg-soc", 169: "4 volt-cutoff", 170: 6, 176: 6, 177: 6, 179: 3.2, 180: 6, 181: "4 volt-watt",
   182: "4 volt-watt", 183: 6, 184: 6, 185: 6, 186: 6, 187: 6, 188: 6, 189: 6, 190: 6, 191: 6, 192: 6, 193: 6,
-  194: "4 gen-chg-volt", 195: "4 gen-chg-volt", 196: "4 gen-chg-soc", 197: "4 gen-chg-soc", 198: 6}
+  194: "4 gen-chg-volt", 195: "4 gen-chg-volt", 196: "4 gen-chg-soc", 197: "4 gen-chg-soc", 198: 6, 201: 6, 202: 6,
+  203: 2.2, 204: 2.4, 205: 2.1, 206: 5, 207: 5, 208: 5, 209: 6, 210: 6, 211: 6, 212: 6, 213: "4 smart-load-volt",
+  214: "4 smart-load-volt", 215: "4 smart-load-soc", 216: "4 smart-load-soc", 217: 6, 218: 5, 219: 5,
+  220: "4 ac-couple-soc", 221: 5, 222: "4 ac-couple-volt", 223: 5, 224: "—", 225: 6, 226: 6, 227: 6, 228: 6, 232: 5,
+  234: "—", 237: 6, 247: "—"}
 limits:
   soc-cutoff:
     125: {min: 0, max: HR 105}

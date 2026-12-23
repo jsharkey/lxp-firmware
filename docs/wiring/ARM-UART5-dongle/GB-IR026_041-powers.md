@@ -8,24 +8,25 @@ easiest to mix up: on an inverter they are export and import, here they are the 
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 26 | Pgrid_L1 | Grid power, L1 | Active power of L1 at the grid port, signed: positive is import (from the grid), negative is export. 1 W per count; under 80 W it reads 0. | firmware trace |
-| IR 27 | Pgrid_L2 | Grid power, L2 | Active power of L2 at the grid port, signed: positive is import (from the grid), negative is export. 1 W per count; under 80 W it reads 0. | firmware trace |
-| IR 28 | Pload_L1 | Non-backup load power, L1 | Active power of L1 at the non-backup load port. Never negative. 1 W per count; under 80 W it reads 0. | firmware trace |
-| IR 29 | Pload_L2 | Non-backup load power, L2 | Active power of L2 at the non-backup load port. Never negative. 1 W per count; under 80 W it reads 0. | firmware trace |
-| IR 30 | Pgen_L1 | Generator power, L1 | Active power of L1 at the generator port. Never negative; 0 while the generator relay is open. 1 W per count; under 80 W it reads 0. | firmware trace |
-| IR 31 | Pgen_L2 | Generator power, L2 | Active power of L2 at the generator port. Never negative; 0 while the generator relay is open. 1 W per count; under 80 W it reads 0. | firmware trace |
-| IR 32 | Pups_L1 | Backup load power, L1 | Active power of L1 at the backup load (UPS) port. Never negative. 1 W per count; under 80 W it reads 0. | firmware trace |
-| IR 33 | Pups_L2 | Backup load power, L2 | Active power of L2 at the backup load (UPS) port. Never negative. 1 W per count; under 80 W it reads 0. | firmware trace |
-| IR 34 | Pport1_L1 | Smart port 1 power, L1 | Active power of L1 at smart port 1, signed by its mode: a smart load reads 0 or positive (out of the GridBOSS), an AC couple 0 or negative (into it). 1 W per count; under 80 W it reads 0. | firmware trace |
-| IR 35 | Pport1_L2 | Smart port 1 power, L2 | Active power of L2 at smart port 1, signed by its mode: a smart load reads 0 or positive (out of the GridBOSS), an AC couple 0 or negative (into it). 1 W per count; under 80 W it reads 0. | firmware trace |
-| IR 36 | Pport2_L1 | Smart port 2 power, L1 | Active power of L1 at smart port 2, signed by its mode: a smart load reads 0 or positive (out of the GridBOSS), an AC couple 0 or negative (into it). 1 W per count; under 80 W it reads 0. | firmware trace |
-| IR 37 | Pport2_L2 | Smart port 2 power, L2 | Active power of L2 at smart port 2, signed by its mode: a smart load reads 0 or positive (out of the GridBOSS), an AC couple 0 or negative (into it). 1 W per count; under 80 W it reads 0. | firmware trace |
-| IR 38 | Pport3_L1 | Smart port 3 power, L1 | Active power of L1 at smart port 3, signed by its mode: a smart load reads 0 or positive (out of the GridBOSS), an AC couple 0 or negative (into it). 1 W per count; under 80 W it reads 0. | firmware trace |
-| IR 39 | Pport3_L2 | Smart port 3 power, L2 | Active power of L2 at smart port 3, signed by its mode: a smart load reads 0 or positive (out of the GridBOSS), an AC couple 0 or negative (into it). 1 W per count; under 80 W it reads 0. | firmware trace |
-| IR 40 | Pport4_L1 | Smart port 4 power, L1 | Active power of L1 at smart port 4, signed by its mode: a smart load reads 0 or positive (out of the GridBOSS), an AC couple 0 or negative (into it). 1 W per count; under 80 W it reads 0. | firmware trace |
-| IR 41 | Pport4_L2 | Smart port 4 power, L2 | Active power of L2 at smart port 4, signed by its mode: a smart load reads 0 or positive (out of the GridBOSS), an AC couple 0 or negative (into it). 1 W per count; under 80 W it reads 0. | firmware trace |
+| IR 26 | Pgrid_L1 | Grid power, L1 | Active power of L1 at the grid port, signed: positive is import (from the grid), negative is export. Under 80 W it reads 0. | firmware trace |
+| IR 27 | Pgrid_L2 | Grid power, L2 | Active power of L2 at the grid port, signed: positive is import (from the grid), negative is export. Under 80 W it reads 0. | firmware trace |
+| IR 28 | Pload_L1 | Non-backup load power, L1 | Active power of L1 at the non-backup load port. Never negative. Under 80 W it reads 0. | firmware trace |
+| IR 29 | Pload_L2 | Non-backup load power, L2 | Active power of L2 at the non-backup load port. Never negative. Under 80 W it reads 0. | firmware trace |
+| IR 30 | Pgen_L1 | Generator power, L1 | Active power of L1 at the generator port. Never negative; 0 while the generator relay is open. Under 80 W it reads 0. | firmware trace |
+| IR 31 | Pgen_L2 | Generator power, L2 | Active power of L2 at the generator port. Never negative; 0 while the generator relay is open. Under 80 W it reads 0. | firmware trace |
+| IR 32 | Pups_L1 | Backup load power, L1 | Active power of L1 at the backup load (UPS) port. Never negative. Under 80 W it reads 0. | firmware trace |
+| IR 33 | Pups_L2 | Backup load power, L2 | Active power of L2 at the backup load (UPS) port. Never negative. Under 80 W it reads 0. | firmware trace |
+| IR 34 | Pport1_L1 | Smart port 1 power, L1 | Active power of L1 at smart port 1, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | firmware trace |
+| IR 35 | Pport1_L2 | Smart port 1 power, L2 | Active power of L2 at smart port 1, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | firmware trace |
+| IR 36 | Pport2_L1 | Smart port 2 power, L1 | Active power of L1 at smart port 2, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | firmware trace |
+| IR 37 | Pport2_L2 | Smart port 2 power, L2 | Active power of L2 at smart port 2, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | firmware trace |
+| IR 38 | Pport3_L1 | Smart port 3 power, L1 | Active power of L1 at smart port 3, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | firmware trace |
+| IR 39 | Pport3_L2 | Smart port 3 power, L2 | Active power of L2 at smart port 3, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | firmware trace |
+| IR 40 | Pport4_L1 | Smart port 4 power, L1 | Active power of L1 at smart port 4, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | firmware trace |
+| IR 41 | Pport4_L2 | Smart port 4 power, L2 | Active power of L2 at smart port 4, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | firmware trace |
 
 ## Behavior
 
@@ -59,24 +60,25 @@ easiest to mix up: on an inverter they are export and import, here they are the 
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis, plus readings from other owners' units where a basis says so ([live-report rule](provenance.md#live-reports-from-other-owners-units-owner-decision-2026-12)). Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| IR 26 | Pgrid_L1 | W | 1 | 0 | no | high | read-only |
-| IR 27 | Pgrid_L2 | W | 1 | 0 | no | high | read-only |
-| IR 28 | Pload_L1 | W | 1 | 0 | no | high | read-only |
-| IR 29 | Pload_L2 | W | 1 | 0 | no | high | read-only |
-| IR 30 | Pgen_L1 | W | 1 | 0 | no | high | read-only |
-| IR 31 | Pgen_L2 | W | 1 | 0 | no | high | read-only |
-| IR 32 | Pups_L1 | W | 1 | 0 | no | high | read-only |
-| IR 33 | Pups_L2 | W | 1 | 0 | no | high | read-only |
-| IR 34 | Pport1_L1 | W | 1 | 0 | no | medium | read-only |
-| IR 35 | Pport1_L2 | W | 1 | 0 | no | medium | read-only |
-| IR 36 | Pport2_L1 | W | 1 | 0 | no | medium | read-only |
-| IR 37 | Pport2_L2 | W | 1 | 0 | no | medium | read-only |
-| IR 38 | Pport3_L1 | W | 1 | 0 | no | medium | read-only |
-| IR 39 | Pport3_L2 | W | 1 | 0 | no | medium | read-only |
-| IR 40 | Pport4_L1 | W | 1 | 0 | no | medium | read-only |
-| IR 41 | Pport4_L2 | W | 1 | 0 | no | medium | read-only |
+| IR 26 | Pgrid_L1 | W | 1 (signed) | 0 | no | high | read-only |
+| IR 27 | Pgrid_L2 | W | 1 (signed) | 0 | no | high | read-only |
+| IR 28 | Pload_L1 | W | 1 (signed) | 0 | no | high | read-only |
+| IR 29 | Pload_L2 | W | 1 (signed) | 0 | no | high | read-only |
+| IR 30 | Pgen_L1 | W | 1 (signed) | 0 | no | high | read-only |
+| IR 31 | Pgen_L2 | W | 1 (signed) | 0 | no | high | read-only |
+| IR 32 | Pups_L1 | W | 1 (signed) | 0 | no | high | read-only |
+| IR 33 | Pups_L2 | W | 1 (signed) | 0 | no | high | read-only |
+| IR 34 | Pport1_L1 | W | 1 (signed) | 0 | no | medium | read-only |
+| IR 35 | Pport1_L2 | W | 1 (signed) | 0 | no | medium | read-only |
+| IR 36 | Pport2_L1 | W | 1 (signed) | 0 | no | medium | read-only |
+| IR 37 | Pport2_L2 | W | 1 (signed) | 0 | no | medium | read-only |
+| IR 38 | Pport3_L1 | W | 1 (signed) | 0 | no | medium | read-only |
+| IR 39 | Pport3_L2 | W | 1 (signed) | 0 | no | medium | read-only |
+| IR 40 | Pport4_L1 | W | 1 (signed) | 0 | no | medium | read-only |
+| IR 41 | Pport4_L2 | W | 1 (signed) | 0 | no | medium | read-only |
 
 - **Served from:** signed 32-bit words in 0.1 W, divided by 10. L1 is `0x2000B4D8`-`0x2000B4F4` and L2 `0x2000B4F8`-`0x2000B514`, each in the order grid, load,
   generator, UPS, ports 1-4. IAAB-13: `0x20007EA8` and `0x20007EC8`.

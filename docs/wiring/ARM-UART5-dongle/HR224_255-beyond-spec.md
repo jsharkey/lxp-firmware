@@ -9,30 +9,35 @@ fields below. Check the device type before you write any of them.
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 224 | (unknown) | runtime word `0x2000d0ea` | Served, meaning unknown. 12000XP: runtime word `0x2000d0ea`; 18kPV and 6000XP serve a RAM word and refuse every write. | firmware trace |
-| HR 225 | (unknown) | settings word `+0x2c` | Served, meaning unknown: settings word `+0x2c` on the 12000XP; the 18kPV and 6000XP store any word written. | firmware trace |
-| HR 226 b2 | GridCTConnection | Grid CT connection | Enables the grid-side CT (12000XP `Grid CT Connection`; checking it shows the CT ratio and direction rows). It also reaches the DSP, where (static analysis only) it turns on grid-CT sharing in a parallel system. The 6000XP's LCD shows it under setting 23 (`CT SET`). Stored on the 18kPV with no screen. | HMI trace |
-| HR 226 b3 | RunWithoutGrid | Run without grid (18kPV) | 18kPV `Run without grid` checkbox (Advanced page); the 18kPV sources say it is for systems with no AC input, which is not traced. Not in the 12000XP trace; the 6000XP stores it, no screen. | HMI trace |
-| HR 226 b4 | NPEConnectInner | N-PE connect (inner) | Turns the inverter's internal neutral-to-ground bond on or off (a fixed bond, per the manuals; the relay action is not traced). 6000XP factory restore leaves it clear (off), which agrees with Lux p.35 and not with the 6000XP manual v1.7.3's "Enable" default. No 18kPV screen. | HMI trace |
-| HR 226 b15 | GenQuickChargeStart | Generator quick charge start | 12000XP `Gen Quick Charge Start` flag. Not a stored setting: bit 15 is filled from runtime byte `0x2000d192` bit 0, written by the quick-charge editor and by firmware. What it starts is not traced. Stored on the 18kPV and 6000XP with no screen. | firmware trace |
-| HR 227 | SystemChargeSOCLimit | System charge SOC limit | Whole-system cap on battery SOC during charging, 1 %, 10-101, where 101 (the default) means no limit. 12000XP and 6000XP (LCD setting 36); 18kPV stores a byte (default 101, writes 10-255) with no screen. Enforcement is not traced. | HMI trace |
-| HR 228 | SystemChargeVoltLimit | System charge voltage limit | Whole-system cap on battery voltage during charging, 0.1 V, 40.0-59.5 V, default 59.5 V on all three models. Enforcement is not traced. | HMI trace |
-| HR 229 | (unknown) | settings word `+0x84` | Served, meaning unknown: settings word `+0x84` on the 12000XP (boot 360); 6000XP accepts 1-65535; not served on the 18kPV. | firmware trace |
-| HR 232 | PeakShavingPower2 | Grid peak-shaving power 2 (18kPV) | 18kPV only: grid peak-shaving power limit for set 2, 0.1 kW, 0-25.5 kW; writes need HR 179 bit 7, as HR 206. | HMI trace |
-| HR 234 | (unknown) | runtime word `0x2000d178` | Served, meaning unknown: runtime word `0x2000d178` on the 12000XP; the 18kPV refuses writes, the 6000XP takes any word. | firmware trace |
-| HR 237 | GenCoolTime | Generator cool-down time | Generator cool-down time, in 0.1 min on every model (12000XP renders `4.2Min` from 42; editor 0-99.9 min). On the 18kPV it is how long the inverter keeps off the AC input after a generator run ends, on top of a fixed 2 min unloaded run; values under 4 act as 4 (0.4 min), and it needs release FAAB-1818 or later. The XPs run the same two timers. The 18kPV stores a byte (default 4, writes 1-255) and the 6000XP 0-255, both with no screen. | HMI trace |
-| HR 246 lo b0 | Fan3Slope | Fan 3 slope enable | Fan 3 slope enable (bit 0 of HR 246 low byte), 12000XP only. Stored, served and validated, but the fan task never reads it and no HMI page draws it: no effect on this model. | firmware trace |
-| HR 246 lo b1-7 | Fan3MaxSpeed | Fan 3 max speed | Fan 3 max speed, 1 %, 10-100 (write-probed), 12000XP only; no effect, as Fan3Slope. | firmware trace |
-| HR 246 hi b0 | Fan4Slope | Fan 4 slope enable | Fan 4 slope enable (bit 0 of HR 246 high byte), 12000XP only. HR 246 is accepted only if both bytes have a max speed of 10-100 %. | HMI trace |
-| HR 246 hi b1-7 | Fan4MaxSpeed | Fan 4 max speed | Fan 4 max speed, 1 %, 10-100, 12000XP only. | HMI trace |
-| HR 247 b0 | Fan5Slope | Fan 5 slope enable | Fan 5 slope enable (bit 0 of HR 247), 12000XP only. HR 247 checks and stores only its low byte. | HMI trace |
-| HR 247 b1-7 | Fan5MaxSpeed | Fan 5 max speed | Fan 5 max speed, 1 %, 10-100, 12000XP only. | HMI trace |
-| HR 253 | RecoveryThresholdSOC | Discharge recovery threshold SOC | SOC margin above the discharge cut-off that must be regained before discharge resumes, 1 %. Boot 10 % on the 12000XP and 6000XP (= 6000XP manual's +10 %); editor / writes 2-100 %. Not the Modbus PDF's `BatLowBack*` (HR 163/165). Not served on the 18kPV. | HMI trace |
-| HR 254 | RecoveryThresholdVolt | Discharge recovery threshold voltage | Voltage margin above the discharge cut-off before discharge resumes, 0.1 V. Boot 3.0 V on the 12000XP and 6000XP (= 6000XP manual's +3 V); range 1.0-25.0 V. Not served on the 18kPV. | HMI trace |
-| HR 255 | (unknown) | runtime byte `0x2000d190` | Served, meaning unknown: runtime byte `0x2000d190` on the 12000XP; the 6000XP refuses every write; not served on the 18kPV. | firmware trace |
-| other 224-252 | — | not served | not served on the 12000XP or 6000XP (constant 0); the 18kPV serves RAM behind 233, 236, 241, 242, 244 and 245, which nothing names. Modbus PDF meaning: none (its table ends at HR 198). | firmware trace |
+| HR 224 | HoldWord224 | Unknown setting 224 | A holding register of unknown meaning. The name is ours. **12000XP:** A runtime word. What a write does isn't known. **18kPV:** Refuses every write. **6000XP:** Refuses every write. | firmware trace |
+| HR 225 | HoldWord225 | Unknown setting 225 | A holding register of unknown meaning. The name is ours. **12000XP:** A stored setting. **18kPV:** Stores any word. **6000XP:** Stores any word. Nothing reads it. **XR 60:** Stores any word. | firmware trace |
+| HR 226 b2 | GridCTConnection | Grid CT connected | Says that a current transformer measures the grid connection. **12000XP:** Shows the CT ratio and direction rows on the screen. In a parallel system it also makes the units share their CT readings (DSP code, not run). **18kPV:** Stored. No screen shows it. **6000XP:** Setting 23 on the screen. | HMI trace |
+| HR 226 b3 | RunWithoutGrid | Run without grid | For a system with no AC input. **12000XP:** No screen shows it. **18kPV:** What it does isn't traced. **6000XP:** No screen shows it. **XR 60:** While on, warnings 16-18 are kept out of IR 63. | HMI trace |
+| HR 226 b4 | NPEConnectInner | Neutral-ground bond | Turns the internal bond between neutral and ground on or off. It is a fixed bond, by the manuals. **18kPV:** Stored. No screen shows it. **6000XP:** The factory restore leaves it off. The v1.7.3 manual gives Enable as the default, the LuxPower manual Disable. | HMI trace |
+| HR 226 b15 | GenQuickChargeStart | Generator quick charge, start | A command or state flag. What it starts isn't traced. **12000XP:** Read from a runtime byte that the screen and the firmware both write, not from a stored setting. **18kPV:** Stored. No screen shows it. **6000XP:** Stored. No screen shows it. | firmware trace |
+| HR 227 | SystemChargeSOCLimit | System charge limit, SOC | Charging stops at this SOC, whatever the source, when it goes by SOC. 101 means no limit. **12000XP:** Whether the limit is held isn't traced. **18kPV:** No screen shows it. **6000XP:** Setting 36 on the screen. Whether the limit is held isn't traced. **XR 60:** Charging starts again 5 points below it. | HMI trace |
+| HR 228 | SystemChargeVoltLimit | System charge limit, voltage | Charging stops at this battery voltage, whatever the source, when it goes by voltage. **12000XP:** Whether the limit is held isn't traced. **18kPV:** No screen shows it. **6000XP:** Setting 36 on the screen. Whether the limit is held isn't traced. **XR 60:** Used with HR 179 bit 9 set. Charging starts again 2.0 V below it. | HMI trace |
+| HR 229 | HoldWord229 | Unknown setting 229 | A holding register of unknown meaning. The name is ours. **12000XP:** A stored setting. **18kPV/XR 60:** Not served. | firmware trace |
+| HR 232 | PeakShavingPower2 | Grid peak shaving, power 2 | The most power to take from the grid while peak shaving, set 2. **18kPV:** Refused unless HR 179 bit 7 is set. How the limit is held isn't traced. **XR 60:** Refused unless HR 179 bit 7 is set. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 234 | HoldWord234 | Unknown setting 234 | A holding register of unknown meaning. The name is ours. **12000XP:** A runtime word. **18kPV:** Refuses every write. | firmware trace |
+| HR 237 | GenCoolTime | Generator cool-down time | How long to leave the generator's input alone after a run has ended. A fixed unloaded run of 2 minutes comes before it. **12000XP:** The screen goes to 99.9 min, but only one byte is stored. What each timer holds off isn't traced. **18kPV:** Values under 4 act as 4 (0.4 min). Needs release FAAB-1818 or later. No screen shows it. **6000XP:** No screen shows it. What each timer holds off isn't traced. **XR 60:** Values under 4 act as 4 (0.4 min). | HMI trace |
+| HR 246 b0 | Fan3Slope | Fan 3 custom limit, enable | Holds fan 3 to its speed limit. While it is off, the limit is 100 %. **12000XP:** The fan task never reads it, and no screen shows it. **18kPV/6000XP/XR 60:** Not served. | firmware trace |
+| HR 246 b1-7 | Fan3MaxSpeed | Fan 3 speed limit | The highest speed of fan 3, while its custom limit is on. **12000XP:** As its enable bit: no effect. HR 246 is refused unless both of its bytes hold a speed of 10-100 %. **18kPV/6000XP/XR 60:** Not served. | firmware trace |
+| HR 246 b8 | Fan4Slope | Fan 4 custom limit, enable | Holds fan 4 to its speed limit. While it is off, the limit is 100 %. **18kPV/6000XP/XR 60:** Not served. | HMI trace |
+| HR 246 b9-15 | Fan4MaxSpeed | Fan 4 speed limit | The highest speed of fan 4, while its custom limit is on. **12000XP:** HR 246 is refused unless both of its bytes hold a speed of 10-100 %. **18kPV/6000XP/XR 60:** Not served. | HMI trace |
+| HR 247 b0 | Fan5Slope | Fan 5 custom limit, enable | Holds fan 5 to its speed limit. While it is off, the limit is 100 %. | HMI trace |
+| HR 247 b1-7 | Fan5MaxSpeed | Fan 5 speed limit | The highest speed of fan 5, while its custom limit is on. **12000XP:** Only the low byte of HR 247 is checked and stored. | HMI trace |
+| HR 253 | RecoveryThresholdSOC | Discharge recovery margin, SOC | How far the SOC must rise above the discharge cut-off before discharging starts again. It isn't the Modbus PDF's BatLowBackSOC (HR 165). **12000XP:** The manual gives a margin of 5 %. **6000XP:** The manual gives the same 10 % as a fixed margin, not as a setting. **XR 60:** Changing it changed nothing. **18kPV:** Not served. | HMI trace |
+| HR 254 | RecoveryThresholdVolt | Discharge recovery margin, voltage | How far the battery voltage must rise above the discharge cut-off before discharging starts again. It isn't the Modbus PDF's BatLowBackVoltage (HR 163). **12000XP:** The manual gives a margin of 2 V. **6000XP:** The manual gives the same 3 V as a fixed margin, not as a setting. **XR 60:** Its limits look like a percentage, not a voltage. Changing it changed nothing. **18kPV:** Not served. | HMI trace |
+| HR 255 | HoldWord255 | Unknown setting 255 | A holding register of unknown meaning. The name is ours. **12000XP:** A runtime byte. **6000XP:** A runtime byte. Refuses every write. **18kPV/XR 60:** Not served. | firmware trace |
+| HR 230-231 | — | unnamed | Nothing names it. **12000XP/6000XP:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
+| HR 233 | — | unnamed | Nothing names it. **12000XP/6000XP:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
+| HR 235-236 | — | unnamed | Nothing names it. **12000XP/6000XP:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
+| HR 238-245 | — | unnamed | Nothing names it. **12000XP/6000XP:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
+| HR 248-252 | — | unnamed | Nothing names it. **12000XP/6000XP:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
 
 ## Behavior
 
@@ -53,32 +58,37 @@ fields below. Check the device type before you write any of them.
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 224 | (unknown) | — | 1 | 0 | no | low | (0) |
-| HR 225 | (unknown) | — | 1 | 0 | no | low | (0) |
-| HR 226 b2 | GridCTConnection | bool | — | — | yes | high | 0-1 (0) |
-| HR 226 b3 | RunWithoutGrid | bool | — | — | no | low | 0-1 (0) |
-| HR 226 b4 | NPEConnectInner | bool | — | — | yes | high | 0-1 (0) |
-| HR 226 b15 | GenQuickChargeStart | bool | — | — | no | medium | 0-1 (0) |
-| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | yes | high | 10-101 (101 = no limit) |
-| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | yes | high | 400-595 (595) |
-| HR 229 | (unknown) | — | 1 | 0 | no | low | (360) |
+| HR 224 | HoldWord224 | — | 1 | 0 | no | low | (0) |
+| HR 225 | HoldWord225 | — | 1 | 0 | no | low | (0) |
+| HR 226 b2 | GridCTConnection | bool | — | — | yes | high | HMI 0-1; Modbus 0-1 (0) |
+| HR 226 b3 | RunWithoutGrid | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 226 b4 | NPEConnectInner | bool | — | — | yes | high | HMI 0-1; Modbus 0-1 (0) |
+| HR 226 b15 | GenQuickChargeStart | bool | — | — | no | medium | HMI 0-1; Modbus 0-1 (0) |
+| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | yes | high | HMI 10-101; Modbus 10-101 (101) |
+| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | yes | high | HMI 400-595; Modbus 400-595 (595) |
+| HR 229 | HoldWord229 | — | 1 | 0 | no | low | (360) |
 | HR 232 | PeakShavingPower2 | — | — | — | no | n/a (not served) | — |
-| HR 234 | (unknown) | — | 1 | 0 | no | low | (0) |
-| HR 237 | GenCoolTime | min | 0.1 | 1 | yes | high | 0-999 (0) |
-| HR 246 lo b0 | Fan3Slope | bool | — | — | no | n/a (unused) | 0-1 (1) |
-| HR 246 lo b1-7 | Fan3MaxSpeed | % | 1 | 0 | no | n/a (unused) | 10-100 (70) |
-| HR 246 hi b0 | Fan4Slope | bool | — | — | yes | high | 0-1 (1) |
-| HR 246 hi b1-7 | Fan4MaxSpeed | % | 1 | 0 | yes | high | 10-100 (70) |
-| HR 247 b0 | Fan5Slope | bool | — | — | yes | high | 0-1 (1) |
-| HR 247 b1-7 | Fan5MaxSpeed | % | 1 | 0 | yes | high | 10-100 (70) |
-| HR 253 | RecoveryThresholdSOC | % | 1 | 0 | yes | high name, medium default | 2-100 (10) |
-| HR 254 | RecoveryThresholdVolt | V | 0.1 | 1 | yes | high name, medium default | 10-250 (30 = 3.0 V) |
-| HR 255 | (unknown) | — | 1 | 0 | no | low | (0) |
-| other 224-252 | — | — | — | — | no | n/a (not served) | — |
+| HR 234 | HoldWord234 | — | 1 | 0 | no | low | (0) |
+| HR 237 | GenCoolTime | min | 0.1 | 1 | yes | high | HMI 0-999; Modbus 0-255 (0) |
+| HR 246 b0 | Fan3Slope | bool | — | — | no | n/a (unused) | Modbus 0-1 (1) |
+| HR 246 b1-7 | Fan3MaxSpeed | % | 1 | 0 | no | n/a (unused) | Modbus 10-100 (70) |
+| HR 246 b8 | Fan4Slope | bool | — | — | yes | high | HMI 0-1; Modbus 0-1 (1) |
+| HR 246 b9-15 | Fan4MaxSpeed | % | 1 | 0 | yes | high | HMI 10-100; manual 10-100; Modbus 10-100 (70) |
+| HR 247 b0 | Fan5Slope | bool | — | — | yes | high | HMI 0-1; Modbus 0-1 (1) |
+| HR 247 b1-7 | Fan5MaxSpeed | % | 1 | 0 | yes | high | HMI 10-100; manual 10-100; Modbus 10-100 (70) |
+| HR 253 | RecoveryThresholdSOC | % | 1 | 0 | yes | high name, medium default | HMI 2-100; Modbus 2-100 (10) |
+| HR 254 | RecoveryThresholdVolt | V | 0.1 | 1 | yes | high name, medium default | HMI 10-250; Modbus 10-250 (30) |
+| HR 255 | HoldWord255 | — | 1 | 0 | no | low | (0) |
+| HR 230-231 | — | — | — | — | no | n/a (not served) | — |
+| HR 233 | — | — | — | — | no | n/a (not served) | — |
+| HR 235-236 | — | — | — | — | no | n/a (not served) | — |
+| HR 238-245 | — | — | — | — | no | n/a (not served) | — |
+| HR 248-252 | — | — | — | — | no | n/a (not served) | — |
 
-The ranges are the HMI editors' bounds, the only known limits except for the fans, whose Modbus writes were probed. The
+The Modbus ranges were measured in emulation (`tools/hr_write_order.py --model 12k`). They match the HMI editors' bounds, except HR 237. The
 defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 
 ### Where each register lives
@@ -144,7 +154,8 @@ the 12000XP's own Settings-menu features, the "appended 07-new block" of [`docs/
   `0x8dcb` rejected). Probed over the dongle write path, fresh boot per value.
 - **HR 247** checks and stores only its low byte (Fan5): `0x6f6f` is accepted and stores `0x6f`; `0x0012`, `0x00ca` and
   `0x0100` (low byte 0 %) are rejected.
-- **The other registers' Modbus writes aren't characterised:** none is in `wrsem_expected.py` or `SETTINGS_MAP`.
+- **HR 227, 228, 237, 253 and 254** have plain ranges, given in the table. The unknown registers' writes aren't characterised. None of
+  these is in `wrsem_expected.py` or `SETTINGS_MAP`.
 
 ### Why these ratings
 
@@ -167,30 +178,35 @@ the 12000XP's own Settings-menu features, the "appended 07-new block" of [`docs/
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 199 256 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 224 | (unknown) | — | 1 | 0 | no | low | writes refused |
-| HR 225 | (unknown) | — | 1 | 0 | no | low | any word |
-| HR 226 b2 | GridCTConnection | bool | — | — | no | low | 0-1 |
-| HR 226 b3 | RunWithoutGrid | bool | — | — | yes | high | 0-1 |
-| HR 226 b4 | NPEConnectInner | bool | — | — | no | low | 0-1 |
-| HR 226 b15 | GenQuickChargeStart | bool | — | — | no | low | 0-1 |
-| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | no | low | 10-255 (101) |
-| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | no | low | 400-595 (595) |
-| HR 229 | (unknown) | — | — | — | no | n/a (not served) | — |
-| HR 232 | PeakShavingPower2 | kW | 0.1 | 1 | yes | high | 0-255, only while HR 179 b7 is set |
-| HR 234 | (unknown) | — | 1 | 0 | no | low | writes refused |
-| HR 237 | GenCoolTime | min | 0.1 | 1 | no | high | 1-255 (4) |
-| HR 246 lo b0 | Fan3Slope | — | — | — | no | n/a (not served) | — |
-| HR 246 lo b1-7 | Fan3MaxSpeed | — | — | — | no | n/a (not served) | — |
-| HR 246 hi b0 | Fan4Slope | — | — | — | no | n/a (not served) | — |
-| HR 246 hi b1-7 | Fan4MaxSpeed | — | — | — | no | n/a (not served) | — |
+| HR 224 | HoldWord224 | — | 1 | 0 | no | low | read-only |
+| HR 225 | HoldWord225 | — | 1 | 0 | no | low | Modbus 0-65535 |
+| HR 226 b2 | GridCTConnection | bool | — | — | no | low | Modbus 0-1 |
+| HR 226 b3 | RunWithoutGrid | bool | — | — | yes | high | LCD 0-1; Modbus 0-1 |
+| HR 226 b4 | NPEConnectInner | bool | — | — | no | low | Modbus 0-1 |
+| HR 226 b15 | GenQuickChargeStart | bool | — | — | no | low | Modbus 0-1 |
+| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | no | low | Modbus 10-255 (101) |
+| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | no | low | Modbus 400-595 (595) |
+| HR 229 | HoldWord229 | — | — | — | no | n/a (not served) | — |
+| HR 232 | PeakShavingPower2 | kW | 0.1 | 1 | yes | high | manual 0-255; Modbus 0-255 |
+| HR 234 | HoldWord234 | — | 1 | 0 | no | low | read-only |
+| HR 237 | GenCoolTime | min | 0.1 | 1 | no | high | manual 1-255; Modbus 1-255 (4) |
+| HR 246 b0 | Fan3Slope | — | — | — | no | n/a (not served) | — |
+| HR 246 b1-7 | Fan3MaxSpeed | — | — | — | no | n/a (not served) | — |
+| HR 246 b8 | Fan4Slope | — | — | — | no | n/a (not served) | — |
+| HR 246 b9-15 | Fan4MaxSpeed | — | — | — | no | n/a (not served) | — |
 | HR 247 b0 | Fan5Slope | — | — | — | no | n/a (not served) | — |
 | HR 247 b1-7 | Fan5MaxSpeed | — | — | — | no | n/a (not served) | — |
 | HR 253 | RecoveryThresholdSOC | — | — | — | no | n/a (not served) | — |
 | HR 254 | RecoveryThresholdVolt | — | — | — | no | n/a (not served) | — |
-| HR 255 | (unknown) | — | — | — | no | n/a (not served) | — |
-| other 224-252 | — | — | — | — | — | — | — |
+| HR 255 | HoldWord255 | — | — | — | no | n/a (not served) | — |
+| HR 230-231 | — | — | — | — | no | — | — |
+| HR 233 | — | — | — | — | no | — | — |
+| HR 235-236 | — | — | — | — | no | — | — |
+| HR 238-245 | — | — | — | — | no | — | — |
+| HR 248-252 | — | — | — | — | no | — | — |
 
 ### Where each register lives (18kPV)
 
@@ -247,30 +263,35 @@ the same label counts as manual agreement even when the text skips it.
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 224 | (unknown) | — | 1 | 0 | no | low | writes refused (0) |
-| HR 225 | (unknown) | — | 1 | 0 | no | n/a (unused) | any word (0) |
-| HR 226 b2 | GridCTConnection | bool | — | — | yes | high | 0-1 (0) |
-| HR 226 b3 | RunWithoutGrid | bool | — | — | no | low | 0-1 (0) |
-| HR 226 b4 | NPEConnectInner | bool | — | — | no | high | 0-1 (0) |
-| HR 226 b15 | GenQuickChargeStart | bool | — | — | no | low | 0-1 (0) |
-| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | yes | high | 10-101 (101) |
-| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | yes | high | 400-595 (595) |
-| HR 229 | (unknown) | — | 1 | 0 | no | low | 1-65535 (360) |
+| HR 224 | HoldWord224 | — | 1 | 0 | no | low | read-only (0) |
+| HR 225 | HoldWord225 | — | 1 | 0 | no | n/a (unused) | Modbus 0-65535 (0) |
+| HR 226 b2 | GridCTConnection | bool | — | — | yes | high | Modbus 0-1 (0) |
+| HR 226 b3 | RunWithoutGrid | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 226 b4 | NPEConnectInner | bool | — | — | no | high | Modbus 0-1 (0) |
+| HR 226 b15 | GenQuickChargeStart | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | yes | high | Modbus 10-101 (101) |
+| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | yes | high | Modbus 400-595 (595) |
+| HR 229 | HoldWord229 | — | 1 | 0 | no | low | Modbus 1-65535 (360) |
 | HR 232 | PeakShavingPower2 | — | — | — | no | n/a (not served) | — |
-| HR 234 | (unknown) | — | 1 | 0 | no | low | any word (0) |
-| HR 237 | GenCoolTime | min | 0.1 | 1 | no | high (user override) | 0-255 (0) |
-| HR 246 lo b0 | Fan3Slope | — | — | — | no | n/a (not served) | — |
-| HR 246 lo b1-7 | Fan3MaxSpeed | — | — | — | no | n/a (not served) | — |
-| HR 246 hi b0 | Fan4Slope | — | — | — | no | n/a (not served) | — |
-| HR 246 hi b1-7 | Fan4MaxSpeed | — | — | — | no | n/a (not served) | — |
+| HR 234 | HoldWord234 | — | 1 | 0 | no | low | Modbus 0-65535 (0) |
+| HR 237 | GenCoolTime | min | 0.1 | 1 | no | high (user override) | Modbus 0-255 (0) |
+| HR 246 b0 | Fan3Slope | — | — | — | no | n/a (not served) | — |
+| HR 246 b1-7 | Fan3MaxSpeed | — | — | — | no | n/a (not served) | — |
+| HR 246 b8 | Fan4Slope | — | — | — | no | n/a (not served) | — |
+| HR 246 b9-15 | Fan4MaxSpeed | — | — | — | no | n/a (not served) | — |
 | HR 247 b0 | Fan5Slope | — | — | — | no | n/a (not served) | — |
 | HR 247 b1-7 | Fan5MaxSpeed | — | — | — | no | n/a (not served) | — |
-| HR 253 | RecoveryThresholdSOC | % | 1 | 0 | no | high | 2-100 (10) |
-| HR 254 | RecoveryThresholdVolt | V | 0.1 | 1 | no | high | 10-250 (30) |
-| HR 255 | (unknown) | — | 1 | 0 | no | low | writes refused (0) |
-| other 224-252 | — | — | — | — | no | n/a (not served) | — |
+| HR 253 | RecoveryThresholdSOC | % | 1 | 0 | no | high | Modbus 2-100 (10) |
+| HR 254 | RecoveryThresholdVolt | V | 0.1 | 1 | no | high | Modbus 10-250 (30) |
+| HR 255 | HoldWord255 | — | 1 | 0 | no | low | read-only (0) |
+| HR 230-231 | — | — | — | — | no | n/a (not served) | — |
+| HR 233 | — | — | — | — | no | n/a (not served) | — |
+| HR 235-236 | — | — | — | — | no | n/a (not served) | — |
+| HR 238-245 | — | — | — | — | no | n/a (not served) | — |
+| HR 248-252 | — | — | — | — | no | n/a (not served) | — |
 
 ### Where each register lives (6000XP)
 
@@ -324,30 +345,35 @@ Only HR 227 and 228 are traced on the LCD.
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 224 | (unknown) | — | — | — | no | low | writes refused (0) |
-| HR 225 | (unknown) | — | — | — | no | low | any value (0) |
-| HR 226 b2 | GridCTConnection | bool | — | — | no | low | 0-1 (0) |
-| HR 226 b3 | RunWithoutGrid | bool | — | — | no | low | 0-1 (0) |
-| HR 226 b4 | NPEConnectInner | bool | — | — | no | low | 0-1 (0) |
-| HR 226 b15 | GenQuickChargeStart | bool | — | — | no | low | 0-1 (0) |
-| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | no | low name, medium unit | 10-255 (101) |
-| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | no | low name, medium unit | 750-1180 (1180) |
-| HR 229 | (unknown) | — | — | — | no | n/a (not served) | — |
-| HR 232 | PeakShavingPower2 | kW | 0.1 | 1 | no | medium | 0-255 while HR 179 bit 7 is set, else refused (0) |
-| HR 234 | (unknown) | — | — | — | no | low | writes refused (0) |
-| HR 237 | GenCoolTime | min | 0.1 | 1 | no | medium | 1-255 (4) |
-| HR 246 lo b0 | Fan3Slope | — | — | — | no | n/a (not served) | — |
-| HR 246 lo b1-7 | Fan3MaxSpeed | — | — | — | no | n/a (not served) | — |
-| HR 246 hi b0 | Fan4Slope | — | — | — | no | n/a (not served) | — |
-| HR 246 hi b1-7 | Fan4MaxSpeed | — | — | — | no | n/a (not served) | — |
+| HR 224 | HoldWord224 | — | — | — | no | low | (0) |
+| HR 225 | HoldWord225 | — | — | — | no | low | Modbus 0-65535 (0) |
+| HR 226 b2 | GridCTConnection | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 226 b3 | RunWithoutGrid | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 226 b4 | NPEConnectInner | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 226 b15 | GenQuickChargeStart | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | no | low name, medium unit | Modbus 10-255 (101) |
+| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | no | low name, medium unit | Modbus 750-1180 (1180) |
+| HR 229 | HoldWord229 | — | — | — | no | n/a (not served) | — |
+| HR 232 | PeakShavingPower2 | kW | 0.1 | 1 | no | medium | Modbus 0-255 (0) |
+| HR 234 | HoldWord234 | — | — | — | no | low | (0) |
+| HR 237 | GenCoolTime | min | 0.1 | 1 | no | medium | Modbus 1-255 (4) |
+| HR 246 b0 | Fan3Slope | — | — | — | no | n/a (not served) | — |
+| HR 246 b1-7 | Fan3MaxSpeed | — | — | — | no | n/a (not served) | — |
+| HR 246 b8 | Fan4Slope | — | — | — | no | n/a (not served) | — |
+| HR 246 b9-15 | Fan4MaxSpeed | — | — | — | no | n/a (not served) | — |
 | HR 247 b0 | Fan5Slope | — | — | — | no | n/a (not served) | — |
 | HR 247 b1-7 | Fan5MaxSpeed | — | — | — | no | n/a (not served) | — |
-| HR 253 | RecoveryThresholdSOC | % | 1 | 0 | no | low | 5-80 (5) |
-| HR 254 | RecoveryThresholdVolt | — | — | — | no | low | 20-100 (20) |
-| HR 255 | (unknown) | — | — | — | no | n/a (not served) | — |
-| other 224-252 | — | — | — | — | — | — | — |
+| HR 253 | RecoveryThresholdSOC | % | 1 | 0 | no | low | Modbus 5-80 (5) |
+| HR 254 | RecoveryThresholdVolt | — | — | — | no | low | Modbus 20-100 (20) |
+| HR 255 | HoldWord255 | — | — | — | no | n/a (not served) | — |
+| HR 230-231 | — | — | — | — | no | — | — |
+| HR 233 | — | — | — | — | no | — | — |
+| HR 235-236 | — | — | — | — | no | — | — |
+| HR 238-245 | — | — | — | — | no | — | — |
+| HR 248-252 | — | — | — | — | no | — | — |
 
 ### Where each register lives (XR 60)
 

@@ -103,8 +103,8 @@ The two images enforce the same rules (every pair re-tested on both, same window
 | `gen-chg-soc` | HR 196 → HR 197 | HR 196: 1 .. min(HR 197, 90) · HR 197: max(20, HR 196) .. 100 | both |
 | `smart-load-volt` | HR 214 → HR 213 | HR 214: 400 .. HR 213 − 20 · HR 213: HR 214 + 20 .. 590 (gap 2.0 V) | both |
 | `smart-load-soc` | HR 216 → HR 215 | HR 216: 0 .. HR 215 − 5 · HR 215: HR 216 + 5 .. 100 (gap 5 %) | both |
-| `ac-couple-soc` | HR 220 → HR 221 | HR 220: 0 .. min(HR 221, 100) · HR 221: HR 220 .. 101 | both |
-| `ac-couple-volt` | HR 222 → HR 223 | HR 222: 400 .. min(HR 223, 580) · HR 223: HR 222 .. 590 | both |
+| `ac-couple-soc` | HR 220 → HR 221 | HR 220: 0 .. min(HR 221, 101) · HR 221: HR 220 .. 101 | both |
+| `ac-couple-volt` | HR 222 → HR 223 | HR 222: 400 .. min(HR 223, 590) · HR 223: HR 222 .. 590 | both |
 
 HR 105's floor is `max(10, HR 125)`. This is the "one-sided bound" that
 [docs/31 Q6](../../31-factory-quirks.md) saw black-box: with HR 125 at its default 15, a

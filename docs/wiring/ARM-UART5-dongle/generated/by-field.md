@@ -190,11 +190,11 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `PackCellNumbers` | Which cells have the highest and lowest voltage, counted from 1. | IR 5017+30k x4 | IR 5017+30k x4 | IR 5017+30k x4 | IR 5017+30k x4 | — |
 | `PackFirmware` | The battery's firmware version: 0x0203 is Z02T03. | IR 5018+30k x4 | IR 5018+30k x4 | IR 5018+30k x4 | IR 5018+30k x4 | — |
 | `PackName` | The battery pack's name in ASCII, two characters per register, the first in the low byte. Some batteries send their serial number, so treat it as private. The high byte of the last register isn't text: it is the pack number, from 0. | **IR 5019+30k x4** | IR 5019+30k x4 | IR 5019+30k x4 | IR 5019+30k x4 | — |
-| `GenVolt` | Voltage at the generator port. | **IR 121** | **IR 121** | **IR 121** | IR 121 | — |
-| `GenFreq` | Frequency at the generator port. | **IR 122** | **IR 122** | **IR 122** | IR 122 | — |
+| `GenVolt` | Voltage at the generator port. | **IR 121** | **IR 121** | **IR 121** | IR 121 | **IR 3** |
+| `GenFreq` | Frequency at the generator port. | **IR 122** | **IR 122** | **IR 122** | IR 122 | **IR 130** |
 | `GenPower` | Power at the GEN port. The port also carries AC-coupled PV, so it isn't always a generator's. | — | **IR 123** | IR 123? | IR 123 | — |
-| `Egen_day` | Today's energy at the GEN port, from the same power as GenPower. | — | **IR 124** | IR 124? | IR 124 | — |
-| `Egen_all` | Lifetime energy at the GEN port, counted as Egen_day. | — | **IR 125** | — | IR 125 | — |
+| `Egen_day` | Today's energy at the GEN port, from the same power as GenPower. | — | **IR 124** | IR 124? | IR 124 | IR 50 |
+| `Egen_all` | Lifetime energy at the GEN port, counted as Egen_day. | — | **IR 125** | — | IR 125 | IR 84 |
 | `VgridL1N` | Split-phase grid voltage, L1 to neutral. | **IR 193** | **IR 140** | **IR 193** | IR 140 | — |
 | `VgridL2N` | Split-phase grid voltage, L2 to neutral. | **IR 194** | **IR 141** | **IR 194** | IR 141 | — |
 | `ACFirstActive` | 1 while the inverter's clock is inside any AC First window (HR 152-157). It compares only the clock and the windows, so it doesn't say that the grid is carrying the loads. | **IR 126 b8** | — | **IR 126 b8** | — | — |
@@ -485,6 +485,261 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `GenChgStartSOC` | Generator charging starts below this SOC, when it goes by SOC. | **HR 196** | **HR 196** | **HR 196** | HR 196 | **HR 196** |
 | `GenChgEndSOC` | Generator charging stops at or above this SOC, when it goes by SOC. | **HR 197** | **HR 197** | **HR 197** | HR 197 | **HR 197** |
 | `MaxGenChgBatCurr` | The most battery current while charging from the generator. | **HR 198** | **HR 198** | **HR 198** | HR 198 | **HR 198** |
+| `PVChgFirstStopVolt` | Charging the battery from PV before supplying the loads stops at this battery voltage. The SOC form is HR 75. | HR 201 | **HR 201** | HR 201 | HR 201 | HR 201 |
+| `ForcedDischgStopVolt` | Forced discharge stops when the battery falls to this voltage. | — | **HR 202** | — | HR 202 | HR 202 |
+| `GridRegulation` | The grid safety standard. A write reloads the grid-protection settings. | — | **HR 203** | — | HR 203 | HR 203 |
+| `BatCapacityMirror` | The capacity of a lead-acid battery bank. On some models it is the same store as HR 147. | **HR 204** | **HR 204** | **HR 204** | HR 204 | HR 204 |
+| `GridType` | The nominal voltage and layout of the grid. | — | **HR 205** | — | HR 205 | HR 205 |
+| `PeakShavingPower1` | The most power to take from the grid while peak shaving, set 1. | — | **HR 206** | — | HR 206 | HR 206 |
+| `PeakShavingStartSOC1` | Peak shaving starts at or below this SOC, when it goes by SOC, set 1. | — | **HR 207** | — | HR 207 | HR 207 |
+| `PeakShavingStartSOC2` | Peak shaving starts at or below this SOC, when it goes by SOC, set 2. Some sources call it the SOC at which peak shaving stops. | — | **HR 218** | — | HR 218 | HR 218 |
+| `PeakShavingStartVolt1` | Peak shaving starts at or below this battery voltage, when it goes by voltage, set 1. | — | **HR 208** | — | HR 208 | HR 208 |
+| `PeakShavingStartVolt2` | Peak shaving starts at or below this battery voltage, when it goes by voltage, set 2. Some sources call it the voltage at which peak shaving stops. | — | **HR 219** | — | HR 219 | HR 219 |
+| `PeakShavingT1StartHour` | The hour that peak-shaving window 1 starts. | — | **HR 209 b0-7** | — | HR 209 b0-7 | HR 209 b0-7 |
+| `PeakShavingT1StartMinute` | The minute that peak-shaving window 1 starts. | — | **HR 209 b8-15** | — | HR 209 b8-15 | HR 209 b8-15 |
+| `PeakShavingT1EndHour` | The hour that peak-shaving window 1 ends. | — | **HR 210 b0-7** | — | HR 210 b0-7 | HR 210 b0-7 |
+| `PeakShavingT1EndMinute` | The minute that peak-shaving window 1 ends. | — | **HR 210 b8-15** | — | HR 210 b8-15 | HR 210 b8-15 |
+| `PeakShavingT2StartHour` | The hour that peak-shaving window 2 starts. | — | **HR 211 b0-7** | — | HR 211 b0-7 | HR 211 b0-7 |
+| `PeakShavingT2StartMinute` | The minute that peak-shaving window 2 starts. | — | **HR 211 b8-15** | — | HR 211 b8-15 | HR 211 b8-15 |
+| `PeakShavingT2EndHour` | The hour that peak-shaving window 2 ends. | — | **HR 212 b0-7** | — | HR 212 b0-7 | HR 212 b0-7 |
+| `PeakShavingT2EndMinute` | The minute that peak-shaving window 2 ends. | — | **HR 212 b8-15** | — | HR 212 b8-15 | HR 212 b8-15 |
+| `SmartLoadStartVolt` | The smart load goes on at or above this battery voltage, when it goes by voltage. | **HR 213** | **HR 213** | **HR 213** | HR 213 | HR 213, **HR 234, 236, 238, 240** |
+| `SmartLoadEndVolt` | The smart load goes off below this battery voltage, when it goes by voltage. | **HR 214** | **HR 214** | **HR 214** | HR 214 | HR 214, **HR 235, 237, 239, 241** |
+| `SmartLoadStartSOC` | The smart load goes on at or above this SOC, when it goes by SOC. | **HR 215** | **HR 215** | **HR 215** | HR 215 | HR 215, **HR 230-233 b0-7** |
+| `SmartLoadEndSOC` | The smart load goes off below this SOC, when it goes by SOC. | **HR 216** | **HR 216** | **HR 216** | HR 216 | HR 216, **HR 230-233 b8-15** |
+| `SmartLoadStartPVPower` | The smart load also needs this much PV power. | **HR 217** | **HR 217** | **HR 217** | HR 217 | HR 217 |
+| `ACCoupleStartSOC` | AC coupling goes on at or below this SOC, when it goes by SOC. | **HR 220** | **HR 220** | **HR 220** | HR 220 | HR 220, **HR 242-245 b0-7** |
+| `ACCoupleEndSOC` | AC coupling goes off at or above this SOC, when it goes by SOC. | **HR 221** | **HR 221** | **HR 221** | HR 221 | HR 221, **HR 242-245 b8-15** |
+| `ACCoupleStartVolt` | AC coupling goes on at or below this battery voltage, when it goes by voltage. | **HR 222** | **HR 222** | **HR 222** | HR 222 | HR 222, **HR 246, 248, 250, 252** |
+| `ACCoupleEndVolt` | AC coupling goes off at or above this battery voltage, when it goes by voltage. | **HR 223** | **HR 223** | **HR 223** | HR 223 | HR 223, **HR 247, 249, 251, 253** |
+| `HoldWord224` | A holding register of unknown meaning. The name is ours. | HR 224 | HR 224 | HR 224 | HR 224 | — |
+| `HoldWord225` | A holding register of unknown meaning. The name is ours. | HR 225 | HR 225 | HR 225 | HR 225 | — |
+| `GridCTConnection` | Says that a current transformer measures the grid connection. | **HR 226 b2** | HR 226 b2 | **HR 226 b2** | HR 226 b2 | — |
+| `RunWithoutGrid` | For a system with no AC input. | HR 226 b3 | **HR 226 b3** | HR 226 b3 | HR 226 b3 | — |
+| `NPEConnectInner` | Turns the internal bond between neutral and ground on or off. It is a fixed bond, by the manuals. | **HR 226 b4** | HR 226 b4 | **HR 226 b4** | HR 226 b4 | — |
+| `GenQuickChargeStart` | A command or state flag. What it starts isn't traced. | HR 226 b15 | HR 226 b15 | HR 226 b15 | HR 226 b15 | — |
+| `SystemChargeSOCLimit` | Charging stops at this SOC, whatever the source, when it goes by SOC. 101 means no limit. | **HR 227** | HR 227 | **HR 227** | HR 227 | — |
+| `SystemChargeVoltLimit` | Charging stops at this battery voltage, whatever the source, when it goes by voltage. | **HR 228** | HR 228 | **HR 228** | HR 228 | — |
+| `HoldWord229` | A holding register of unknown meaning. The name is ours. | HR 229 | — | HR 229 | — | — |
+| `PeakShavingPower2` | The most power to take from the grid while peak shaving, set 2. | — | **HR 232** | — | HR 232 | — |
+| `HoldWord234` | A holding register of unknown meaning. The name is ours. | HR 234 | HR 234 | HR 234 | HR 234 | — |
+| `GenCoolTime` | How long to leave the generator's input alone after a run has ended. A fixed unloaded run of 2 minutes comes before it. | **HR 237** | **HR 237** | **HR 237** | HR 237 | — |
+| `Fan3Slope` | Holds fan 3 to its speed limit. While it is off, the limit is 100 %. | HR 246 b0 | — | — | — | — |
+| `Fan3MaxSpeed` | The highest speed of fan 3, while its custom limit is on. | HR 246 b1-7 | — | — | — | — |
+| `Fan4Slope` | Holds fan 4 to its speed limit. While it is off, the limit is 100 %. | **HR 246 b8** | — | — | — | — |
+| `Fan4MaxSpeed` | The highest speed of fan 4, while its custom limit is on. | **HR 246 b9-15** | — | — | — | — |
+| `Fan5Slope` | Holds fan 5 to its speed limit. While it is off, the limit is 100 %. | **HR 247 b0** | HR 247 b0 | HR 247 b0 | HR 247 b0 | — |
+| `Fan5MaxSpeed` | The highest speed of fan 5, while its custom limit is on. | **HR 247 b1-7** | HR 247 b1-7 | HR 247 b1-7 | HR 247 b1-7 | — |
+| `RecoveryThresholdSOC` | How far the SOC must rise above the discharge cut-off before discharging starts again. It isn't the Modbus PDF's BatLowBackSOC (HR 165). | **HR 253** | — | **HR 253** | HR 253 | — |
+| `RecoveryThresholdVolt` | How far the battery voltage must rise above the discharge cut-off before discharging starts again. It isn't the Modbus PDF's BatLowBackVoltage (HR 163). | **HR 254** | — | **HR 254** | HR 254 | — |
+| `HoldWord255` | A holding register of unknown meaning. The name is ours. | HR 255 | — | HR 255 | — | — |
+| `SmartPortMode_input` | The same byte as HR 20, served as an input register. | — | — | — | — | **IR 131** |
+| `Vgrid` | RMS voltage between L1 and L2 at the grid. Measured on its own input, not added up from the two legs. | — | — | — | — | **IR 1** |
+| `Vups` | RMS voltage between L1 and L2 at the backup (UPS) output. Measured on its own input, not added up from the two legs. | — | — | — | — | **IR 2** |
+| `Vgrid_L1` | RMS voltage of L1 to neutral at the grid. | — | — | — | — | **IR 4** |
+| `Vgrid_L2` | RMS voltage of L2 to neutral at the grid. | — | — | — | — | **IR 5** |
+| `Vups_L1` | RMS voltage of L1 to neutral at the backup (UPS) output. | — | — | — | — | **IR 6** |
+| `Vups_L2` | RMS voltage of L2 to neutral at the backup (UPS) output. | — | — | — | — | **IR 7** |
+| `Vgen_L1` | RMS voltage of L1 to neutral at the generator. | — | — | — | — | IR 8 |
+| `Vgen_L2` | RMS voltage of L2 to neutral at the generator. | — | — | — | — | IR 9 |
+| `Igrid_L1` | RMS current in L1 of the grid port. Never negative: it doesn't show the direction. | — | — | — | — | IR 10 |
+| `Igrid_L2` | RMS current in L2 of the grid port. Never negative: it doesn't show the direction. | — | — | — | — | IR 11 |
+| `Iload_L1` | RMS current in L1 of the non-backup load port. Never negative: it doesn't show the direction. | — | — | — | — | IR 12 |
+| `Iload_L2` | RMS current in L2 of the non-backup load port. Never negative: it doesn't show the direction. | — | — | — | — | IR 13 |
+| `Igen_L1` | RMS current in L1 of the generator port. Never negative: it doesn't show the direction. | — | — | — | — | IR 14 |
+| `Igen_L2` | RMS current in L2 of the generator port. Never negative: it doesn't show the direction. | — | — | — | — | IR 15 |
+| `Iups_L1` | RMS current in L1 of the backup load (UPS) port. Never negative: it doesn't show the direction. | — | — | — | — | **IR 16** |
+| `Iups_L2` | RMS current in L2 of the backup load (UPS) port. Never negative: it doesn't show the direction. | — | — | — | — | **IR 17** |
+| `Iport1_L1` | RMS current in L1 of smart port 1. Never negative: it doesn't show the direction. | — | — | — | — | **IR 18** |
+| `Iport1_L2` | RMS current in L2 of smart port 1. Never negative: it doesn't show the direction. | — | — | — | — | **IR 19** |
+| `Iport2_L1` | RMS current in L1 of smart port 2. Never negative: it doesn't show the direction. | — | — | — | — | IR 20 |
+| `Iport2_L2` | RMS current in L2 of smart port 2. Never negative: it doesn't show the direction. | — | — | — | — | IR 21 |
+| `Iport3_L1` | RMS current in L1 of smart port 3. Never negative: it doesn't show the direction. | — | — | — | — | IR 22 |
+| `Iport3_L2` | RMS current in L2 of smart port 3. Never negative: it doesn't show the direction. | — | — | — | — | IR 23 |
+| `Iport4_L1` | RMS current in L1 of smart port 4. Never negative: it doesn't show the direction. | — | — | — | — | IR 24 |
+| `Iport4_L2` | RMS current in L2 of smart port 4. Never negative: it doesn't show the direction. | — | — | — | — | IR 25 |
+| `Pgrid_L1` | Active power of L1 at the grid port, signed: positive is import (from the grid), negative is export. Under 80 W it reads 0. | — | — | — | — | **IR 26** |
+| `Pgrid_L2` | Active power of L2 at the grid port, signed: positive is import (from the grid), negative is export. Under 80 W it reads 0. | — | — | — | — | **IR 27** |
+| `Pload_L1` | Active power of L1 at the non-backup load port. Never negative. Under 80 W it reads 0. | — | — | — | — | **IR 28** |
+| `Pload_L2` | Active power of L2 at the non-backup load port. Never negative. Under 80 W it reads 0. | — | — | — | — | **IR 29** |
+| `Pgen_L1` | Active power of L1 at the generator port. Never negative; 0 while the generator relay is open. Under 80 W it reads 0. | — | — | — | — | **IR 30** |
+| `Pgen_L2` | Active power of L2 at the generator port. Never negative; 0 while the generator relay is open. Under 80 W it reads 0. | — | — | — | — | **IR 31** |
+| `Pups_L1` | Active power of L1 at the backup load (UPS) port. Never negative. Under 80 W it reads 0. | — | — | — | — | **IR 32** |
+| `Pups_L2` | Active power of L2 at the backup load (UPS) port. Never negative. Under 80 W it reads 0. | — | — | — | — | **IR 33** |
+| `Pport1_L1` | Active power of L1 at smart port 1, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | — | — | — | — | IR 34 |
+| `Pport1_L2` | Active power of L2 at smart port 1, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | — | — | — | — | IR 35 |
+| `Pport2_L1` | Active power of L1 at smart port 2, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | — | — | — | — | IR 36 |
+| `Pport2_L2` | Active power of L2 at smart port 2, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | — | — | — | — | IR 37 |
+| `Pport3_L1` | Active power of L1 at smart port 3, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | — | — | — | — | IR 38 |
+| `Pport3_L2` | Active power of L2 at smart port 3, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | — | — | — | — | IR 39 |
+| `Pport4_L1` | Active power of L1 at smart port 4, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | — | — | — | — | IR 40 |
+| `Pport4_L2` | Active power of L2 at smart port 4, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | — | — | — | — | IR 41 |
+| `EloadNB_day` | Today's energy delivered to the non-backup load port, L1 + L2. | — | — | — | — | IR 42 |
+| `Eups_day` | Today's energy delivered to the backup load (UPS) port, L1 + L2. | — | — | — | — | **IR 44** |
+| `Eexport_day` | Today's energy sent to the grid, L1 + L2. | — | — | — | — | **IR 46** |
+| `Eimport_day` | Today's energy taken from the grid, L1 + L2. | — | — | — | — | **IR 48** |
+| `Eport1_load_day` | Today's energy delivered by smart port 1 while it is a smart load, L1 + L2. | — | — | — | — | IR 52 |
+| `Eport2_load_day` | Today's energy delivered by smart port 2 while it is a smart load, L1 + L2. | — | — | — | — | IR 54 |
+| `Eport3_load_day` | Today's energy delivered by smart port 3 while it is a smart load, L1 + L2. | — | — | — | — | IR 56 |
+| `Eport4_load_day` | Today's energy delivered by smart port 4 while it is a smart load, L1 + L2. | — | — | — | — | IR 58 |
+| `Eport1_ac_day` | Today's energy taken in by smart port 1 while it is an AC couple, L1 + L2. | — | — | — | — | **IR 60** |
+| `Eport2_ac_day` | Today's energy taken in by smart port 2 while it is an AC couple, L1 + L2. | — | — | — | — | IR 62 |
+| `Eport3_ac_day` | Today's energy taken in by smart port 3 while it is an AC couple, L1 + L2. | — | — | — | — | IR 64 |
+| `Eport4_ac_day` | Today's energy taken in by smart port 4 while it is an AC couple, L1 + L2. | — | — | — | — | IR 66 |
+| `EloadNB_all` | Lifetime energy delivered to the non-backup load port, L1 + L2. | — | — | — | — | **IR 68** |
+| `Eups_all` | Lifetime energy delivered to the backup load (UPS) port, L1 + L2. | — | — | — | — | **IR 72** |
+| `Eexport_all` | Lifetime energy sent to the grid, L1 + L2. | — | — | — | — | **IR 76** |
+| `Eimport_all` | Lifetime energy taken from the grid, L1 + L2. | — | — | — | — | **IR 80** |
+| `Eport1_load_all` | Lifetime energy delivered by smart port 1 while it is a smart load, L1 + L2. | — | — | — | — | IR 88 |
+| `Eport2_load_all` | Lifetime energy delivered by smart port 2 while it is a smart load, L1 + L2. | — | — | — | — | IR 92 |
+| `Eport3_load_all` | Lifetime energy delivered by smart port 3 while it is a smart load, L1 + L2. | — | — | — | — | IR 96 |
+| `Eport4_load_all` | Lifetime energy delivered by smart port 4 while it is a smart load, L1 + L2. | — | — | — | — | IR 100 |
+| `Eport1_ac_all` | Lifetime energy taken in by smart port 1 while it is an AC couple, L1 + L2. | — | — | — | — | **IR 104** |
+| `Eport2_ac_all` | Lifetime energy taken in by smart port 2 while it is an AC couple, L1 + L2. | — | — | — | — | IR 108 |
+| `Eport3_ac_all` | Lifetime energy taken in by smart port 3 while it is an AC couple, L1 + L2. | — | — | — | — | IR 112 |
+| `Eport4_ac_all` | Lifetime energy taken in by smart port 4 while it is an AC couple, L1 + L2. | — | — | — | — | IR 116 |
+| `FactoryTestResult` | Bits set during the factory test (HR 18 not 0): 0 CAN frames received, 1 grid relay closed, 2 generator relay closed. | — | — | — | — | IR 127 |
+| `Fpll` | Frequency the unit's own sampling is locked to. Never 0, so it doesn't show that a source is present. | — | — | — | — | IR 128 |
+| `Fgrid` | Measured frequency at the grid port; 0 when there is no grid. | — | — | — | — | **IR 129** |
+| `Port1RelayCloseCount` | Times the relay of smart port 1 has been told to close since the last restart. | — | — | — | — | IR 500 |
+| `Port2RelayCloseCount` | Times the relay of smart port 2 has been told to close since the last restart. | — | — | — | — | IR 501 |
+| `Port3RelayCloseCount` | Times the relay of smart port 3 has been told to close since the last restart. | — | — | — | — | IR 502 |
+| `Port4RelayCloseCount` | Times the relay of smart port 4 has been told to close since the last restart. | — | — | — | — | IR 503 |
+| `GridRelayCloseCount` | Times the grid relay has been told to close. | — | — | — | — | IR 504 |
+| `GenRelayCloseCount` | Times the generator relay has been told to close. | — | — | — | — | IR 505 |
+| `Port1TripCount` | Over-current trips of smart port 1. On IAAB-16, load shedding counts here too. | — | — | — | — | IR 506 |
+| `Port2TripCount` | Over-current trips of smart port 2. On IAAB-16, load shedding counts here too. | — | — | — | — | IR 507 |
+| `Port3TripCount` | Over-current trips of smart port 3. On IAAB-16, load shedding counts here too. | — | — | — | — | IR 508 |
+| `Port4TripCount` | Over-current trips of smart port 4. On IAAB-16, load shedding counts here too. | — | — | — | — | IR 509 |
+| `GridOCPCount` | Grid port over-current trips. | — | — | — | — | IR 510 |
+| `GenOCPCount` | Generator over-current trips. | — | — | — | — | IR 511 |
+| `NBLoadOCPCount` | Non-backup load over-current trips. | — | — | — | — | IR 512 |
+| `BackupOCPCount` | Backup load over-current trips. | — | — | — | — | IR 513 |
+| `Port1OpenReason` | Why the relay of smart port 1 last opened: branch in the low byte, reason in the high byte. | — | — | — | — | IR 514 |
+| `Port2OpenReason` | Why the relay of smart port 2 last opened: branch in the low byte, reason in the high byte. | — | — | — | — | IR 515 |
+| `Port3OpenReason` | Why the relay of smart port 3 last opened: branch in the low byte, reason in the high byte. | — | — | — | — | IR 516 |
+| `Port4OpenReason` | Why the relay of smart port 4 last opened: branch in the low byte, reason in the high byte. | — | — | — | — | IR 517 |
+| `GridOpenReason` | Why the grid relay last opened, packed the same way. | — | — | — | — | IR 518 |
+| `GenOpenReason` | Why the generator relay last opened, packed the same way. | — | — | — | — | IR 519 |
+| `VlegA_imbalance` | First leg voltage kept from the moment the two legs differed most. | — | — | — | — | IR 560 |
+| `VlegB_imbalance` | Second leg voltage from the same moment. | — | — | — | — | IR 561 |
+| `VlegA_max` | Highest value seen on the first leg. | — | — | — | — | IR 562 |
+| `VlegB_max` | Highest value seen on the second leg. | — | — | — | — | IR 563 |
+| `PLLState` | State of the phase lock to the grid. | — | — | — | — | IR 567 |
+| `GridLost` | 1 when there is no voltage at the grid port, 0 when there is. | — | — | — | — | IR 568 |
+| `GenLost` | 1 when there is no voltage at the generator port, 0 when there is. | — | — | — | — | IR 569 |
+| `GridFreqKnown` | 1 once the grid was recognised as 50 or 60 Hz. | — | — | — | — | IR 570 |
+| `GenFreqKnown` | 1 once the generator was recognised as 50 or 60 Hz. | — | — | — | — | IR 571 |
+| `ACSource_copy` | The same byte as IR 126. | — | — | — | — | IR 572 |
+| `VgridAvg` | Grid voltage averaged over 200 samples. | — | — | — | — | IR 573 |
+| `GridIs60Hz` | Which of the two frequencies the grid was recognised as. | — | — | — | — | IR 574 |
+| `GenIs60Hz` | Which of the two frequencies the generator was recognised as. | — | — | — | — | IR 575 |
+| `GridFrequency_copy` | The same bit as HR 318. | — | — | — | — | IR 576 |
+| `InverterStatusWord` | Bits the master inverter sends over CAN about all its units; several steer the relays. 2 when nothing is received. The per-register file has a table of them. | — | — | — | — | IR 577 |
+| `ACSource_bits` | The same choice as IR 126. | — | — | — | — | IR 578 b0-1 |
+| `GridRelayOn` | 1 while the firmware holds the grid relay closed. Not a contact reading. | — | — | — | — | IR 578 b10 |
+| `GenRelayOn` | 1 while the firmware holds the generator relay closed. Not a contact reading. | — | — | — | — | IR 578 b11 |
+| `PortRelayOn` | One bit per port, 1-4: 1 while the firmware holds that port's relay closed. Not a contact reading. | — | — | — | — | IR 579 b0-3 |
+| `SourceBits` | The per-register file has a list of them. | — | — | — | — | IR 579 b4-15 |
+| `BatterySOC` | Battery SOC received from the inverter. | — | — | — | — | **IR 580** |
+| `BatteryVoltage` | Battery voltage received from the inverter. | — | — | — | — | **IR 581** |
+| `PVPower` | PV power received from the inverter. Low 16 bits only, so it wraps at 65 536 W. | — | — | — | — | **IR 582** |
+| `ACCoupleRequest` | AC-couple port 1-4 is asked to close: bits 0-3 apply without grid, bits 4-7 with the grid relay closed. | — | — | — | — | IR 583 |
+| `PortRelayOn_copy` | Same word as IR 579. | — | — | — | — | IR 584 |
+| `CommWaitBits` | A bit is 1 until the matching data arrives from the inverter. Bits 8-15 hold update and generator states. | — | — | — | — | IR 585 |
+| `InverterModel_L` | The inverter's own HR 0, received over CAN. Bits 8-9 are its battery type: 0 none, 1 lead-acid, 2 lithium. | — | — | — | — | IR 586 |
+| `BatteryPermission` | OR of one byte from each of up to three inverters. Bit 0: the battery may charge. Bit 1: it may discharge. | — | — | — | — | IR 587 |
+| `GenWarmUpDone` | 1 once the generator has given good output for the time in HR 226. | — | — | — | — | IR 588 |
+| `SettingsVersion` | 7 on IAAB-16, 5 on IAAB-13. | — | — | — | — | IR 589 |
+| `SamplesPerCycle` | 320 at 60 Hz, 384 at 50 Hz. | — | — | — | — | IR 590 |
+| `SamplesPerCycle_grid` | The same number for the grid. | — | — | — | — | IR 591 |
+| `SamplesPerCycle_gen` | The same number for the generator. | — | — | — | — | IR 592 |
+| `SamplingTimer` | Timer value behind IR 128; 6250 at start. | — | — | — | — | IR 593 |
+| `ClockChipState` | State bits of the clock-chip driver; bit 7 is an error. | — | — | — | — | IR 595 |
+| `Constant596` | Always 1. The name is ours. | — | — | — | — | IR 596 |
+| `UpdateReady` | Set to 1 during a firmware update. | — | — | — | — | IR 597 |
+| `UpdateState` | 1 or 2 while a firmware update is running. | — | — | — | — | IR 598 |
+| `BusbarOverLimit` | Nonzero while the busbar check (HR 2101 bit 0) is tripped: bit 1 first stage, bit 2 second. | — | — | — | — | IR 599 |
+| `SystemBits` | The per-register file has a table of them. | — | — | — | — | IR 578 b2-9, 12-15 |
+| `ServiceFlag` | When set at boot it turns off an abnormal-voltage check and doubles the energy-save limit. The name is ours. | — | — | — | — | HR 17 |
+| `FactoryTest` | Nonzero puts the unit in a factory test that drives the relays from HR 170. Lost at a restart. Never write it. | — | — | — | — | HR 18 |
+| `DeviceType` | Always 50 on this device. | — | — | — | — | HR 19 b0-7 |
+| `BrandCode` | Twice the code written to HR 19. Code 1 changes a set of defaults. | — | — | — | — | HR 19 b8-15 |
+| `SmartPort1Mode` | What smart port 1 is used for. Changing it switches off the port's enable. | — | — | — | — | **HR 20 b0-1** |
+| `SmartPort2Mode` | As SmartPort1Mode, for smart port 2. | — | — | — | — | **HR 20 b2-3** |
+| `SmartPort3Mode` | As SmartPort1Mode, for smart port 3. | — | — | — | — | **HR 20 b4-5** |
+| `SmartPort4Mode` | As SmartPort1Mode, for smart port 4. | — | — | — | — | **HR 20 b6-7** |
+| `SmartPortMode_alias` | The same byte as HR 20, read and write. | — | — | — | — | **HR 2002** |
+| `LeftoverWord98` | Reads 0 and stores nothing but 0. The name is ours. | — | — | — | — | HR 98 |
+| `HistoryDays` | Days of stored records to send again, 1-90. Goes back to 0 by itself. | — | — | — | — | HR 111 |
+| `LeftoverWord117` | Reads 0 and stores nothing but 0. The name is ours. | — | — | — | — | HR 117 |
+| `LeftoverWord122` | Stored and read back; nothing uses it. The name is ours. | — | — | — | — | HR 122 |
+| `RegionFlags` | Bit 0 says 60 Hz, bit 1 marks two of the grid standards, bit 2 keeps HR 17 across a restart. Writes have no effect. | — | — | — | — | HR 123 |
+| `GenSOCVoltEnable` | Lets battery SOC or voltage start and stop the generator, using the thresholds in HR 194-197. | — | — | — | — | **HR 224 b0** |
+| `GenRemoteStart` | Write 1 to start the generator, 0 to stop it. Goes back to 0 by itself after the time in HR 228. A command, not a stored setting. | — | — | — | — | **HR 225** |
+| `GenWarmUpTime` | How long the generator's output must be good before the generator relay closes. | — | — | — | — | **HR 226** |
+| `GenCoolDownTime` | How long the generator keeps running after the stop condition. | — | — | — | — | HR 227 |
+| `GenRemoteOffTime` | Run time after which a remote start (HR 225) ends by itself. | — | — | — | — | **HR 228** |
+| `SmartLoadEnable` | One bit per port. Only a port in smart-load mode keeps its bit. | — | — | — | — | **HR 229 b0-3** |
+| `SmartLoadGridAlwaysOn` | One bit per port. Keeps the port on while the grid is connected, whatever the SOC, voltage, PV or time. | — | — | — | — | **HR 229 b4-7** |
+| `ACCoupleEnable` | One bit per port. Only a port in AC-couple mode keeps its bit. | — | — | — | — | **HR 229 b8-11** |
+| `SheddingEnable` | One bit per port. Also uses PV power (HR 254-257) to switch the port. | — | — | — | — | **HR 229 b12-15** |
+| `SheddingStartPVPower` | PV power from which the shedding thresholds below replace the normal smart-load ones. | — | — | — | — | **HR 254-257** |
+| `SheddingStartSOC` | As the smart load start SOC, used while PV is at or above HR 254-257. | — | — | — | — | **HR 258-261 b0-7** |
+| `SheddingEndSOC` | As the smart load end SOC, used while PV is at or above HR 254-257. | — | — | — | — | **HR 258-261 b8-15** |
+| `SheddingStartVolt` | As the smart load start voltage, used while PV is at or above HR 254-257. | — | — | — | — | **HR 262, 264, 266, 268** |
+| `SheddingEndVolt` | As the smart load end voltage, used while PV is at or above HR 254-257. | — | — | — | — | **HR 263, 265, 267, 269** |
+| `GridFrequency` | The firmware overwrites it when it detects or receives another value. | — | — | — | — | HR 318 |
+| `LeftoverWord319` | Stored and served; no reader found. The name is ours. | — | — | — | — | HR 319 |
+| `RestartRequest` | Writing 1 saves the energy counters and then restarts the unit, like HR 11 bit 7. Nothing is cleared. Changing some settings raises it too. | — | — | — | — | HR 320 |
+| `BusbarRating` | The busbar's rated current. The protection acts when the measured current goes over 80 % of it. | — | — | — | — | **HR 321** |
+| `PendingSaveMask` | Bits set when a setting changes and still has to be written to storage. Writes are acknowledged and ignored. | — | — | — | — | HR 322 |
+| `SmartPort_alias` | The same settings as HR 224-319: HR 2003 + n is HR 224 + n. HR 2032 can be read but not written. | — | — | — | — | HR 2003-2098 |
+| `BusbarRating_alias` | Same word as HR 321. | — | — | — | — | **HR 2099** |
+| `RestartRequest_alias` | Same byte as HR 320. | — | — | — | — | HR 2100 |
+| `BusbarProtectionEn` | Turns on the 80 % busbar check against HR 321. Cleared while HR 2102 bit 0 is set. | — | — | — | — | HR 2101 b0 |
+| `SmartLoadBySOCVolt` | One bit per port. The port follows its start and end SOC or voltage and ignores the time windows. | — | — | — | — | **HR 2101 b1-4** |
+| `SmartLoadByTimeAndSOCVolt` | One bit per port. The port is on only inside a time window and while SOC or voltage is above the end value. | — | — | — | — | **HR 2101 b5-8** |
+| `InverterCommBypass` | Hides warning W000, bypasses the generator SOC and voltage control, fixes AC couple to on with grid and off without, and forces the busbar protection off. | — | — | — | — | HR 2102 b0 |
+| `GridWarningOff` | Stops the no-grid warning W016 and, on IAAB-16, clears W017 and W018. | — | — | — | — | HR 2102 b1 |
+| `ShedPriority` | Four bits per port, port 1 lowest. Bits 0-1 are the rank: the highest rank is shed first. Bit 2 marks a port to shed only after the unmarked ones. | — | — | — | — | HR 2103 |
+| `ShedPowerLimit` | When the smart loads together draw more than this, ports are switched off one at a time. | — | — | — | — | HR 2104 |
+| `LastSave_YearMonth` | Packed like HR 12: year low, month high. | — | — | — | — | HR 2105 |
+| `LastSave_DayHour` | Packed like HR 13: day low, hour high. | — | — | — | — | HR 2106 |
+| `LastSave_MinuteSecond` | Packed like HR 14: minute low, second high. | — | — | — | — | HR 2107 |
+| `CalibVI` | The gain behind IR 1-25: HR 4096 + n is IR n. Reads as gain × 1024. | — | — | — | — | HR 4097-4121 |
+| `CalibPower` | The gain behind each power, L1 then L2: grid, non-backup load, generator, backup load, smart ports 1-4. Same encoding. | — | — | — | — | HR 4122-4137 |
+| `ManualOutputs` | While 1, the generator control stops and HR 4501-4509 can be written. | — | — | — | — | HR 4500 |
+| `GridRelay` | Reads the relay's output pin. Writing 0 or 1 asks for open or closed. | — | — | — | — | HR 4501 |
+| `GenRelay` | As GridRelay, for the generator relay. | — | — | — | — | HR 4502 |
+| `PortRelay` | As GridRelay, one register per port. | — | — | — | — | HR 4503-4506 |
+| `RestartManual` | Writing 1 does what HR 320 does. Reads 0. | — | — | — | — | HR 4507 |
+| `GenStartOutput` | The output the generator control switches (GPIOE pin 1). | — | — | — | — | HR 4508 |
+| `OutputD6` | GPIOD pin 6. Not decoded. | — | — | — | — | HR 4509 |
+| `SmartLoadT1StartHour` | The hour that time window 1 starts, for smart ports 1-4 in order. The start is included and the end isn't. 00:00 to 00:00 is never active. | — | — | — | — | **HR 270, 276, 282, 288 b0-7** |
+| `SmartLoadT1StartMinute` | The minute that time window 1 starts, for smart ports 1-4 in order. | — | — | — | — | **HR 270, 276, 282, 288 b8-15** |
+| `SmartLoadT1EndHour` | The hour that time window 1 ends, for smart ports 1-4 in order. | — | — | — | — | **HR 271, 277, 283, 289 b0-7** |
+| `SmartLoadT1EndMinute` | The minute that time window 1 ends, for smart ports 1-4 in order. | — | — | — | — | **HR 271, 277, 283, 289 b8-15** |
+| `SmartLoadT2StartHour` | The hour that time window 2 starts, for smart ports 1-4 in order. | — | — | — | — | **HR 272, 278, 284, 290 b0-7** |
+| `SmartLoadT2StartMinute` | The minute that time window 2 starts, for smart ports 1-4 in order. | — | — | — | — | **HR 272, 278, 284, 290 b8-15** |
+| `SmartLoadT2EndHour` | The hour that time window 2 ends, for smart ports 1-4 in order. | — | — | — | — | **HR 273, 279, 285, 291 b0-7** |
+| `SmartLoadT2EndMinute` | The minute that time window 2 ends, for smart ports 1-4 in order. | — | — | — | — | **HR 273, 279, 285, 291 b8-15** |
+| `SmartLoadT3StartHour` | The hour that time window 3 starts, for smart ports 1-4 in order. | — | — | — | — | **HR 274, 280, 286, 292 b0-7** |
+| `SmartLoadT3StartMinute` | The minute that time window 3 starts, for smart ports 1-4 in order. | — | — | — | — | **HR 274, 280, 286, 292 b8-15** |
+| `SmartLoadT3EndHour` | The hour that time window 3 ends, for smart ports 1-4 in order. | — | — | — | — | **HR 275, 281, 287, 293 b0-7** |
+| `SmartLoadT3EndMinute` | The minute that time window 3 ends, for smart ports 1-4 in order. | — | — | — | — | **HR 275, 281, 287, 293 b8-15** |
+| `ACCoupleT1StartHour` | The hour that time window 1 starts, for smart ports 1-4 in order. The start is included and the end isn't. 00:00 to 00:00 is never active. | — | — | — | — | **HR 294, 300, 306, 312 b0-7** |
+| `ACCoupleT1StartMinute` | The minute that time window 1 starts, for smart ports 1-4 in order. | — | — | — | — | **HR 294, 300, 306, 312 b8-15** |
+| `ACCoupleT1EndHour` | The hour that time window 1 ends, for smart ports 1-4 in order. | — | — | — | — | **HR 295, 301, 307, 313 b0-7** |
+| `ACCoupleT1EndMinute` | The minute that time window 1 ends, for smart ports 1-4 in order. | — | — | — | — | **HR 295, 301, 307, 313 b8-15** |
+| `ACCoupleT2StartHour` | The hour that time window 2 starts, for smart ports 1-4 in order. | — | — | — | — | **HR 296, 302, 308, 314 b0-7** |
+| `ACCoupleT2StartMinute` | The minute that time window 2 starts, for smart ports 1-4 in order. | — | — | — | — | **HR 296, 302, 308, 314 b8-15** |
+| `ACCoupleT2EndHour` | The hour that time window 2 ends, for smart ports 1-4 in order. | — | — | — | — | **HR 297, 303, 309, 315 b0-7** |
+| `ACCoupleT2EndMinute` | The minute that time window 2 ends, for smart ports 1-4 in order. | — | — | — | — | **HR 297, 303, 309, 315 b8-15** |
+| `ACCoupleT3StartHour` | The hour that time window 3 starts, for smart ports 1-4 in order. | — | — | — | — | **HR 298, 304, 310, 316 b0-7** |
+| `ACCoupleT3StartMinute` | The minute that time window 3 starts, for smart ports 1-4 in order. | — | — | — | — | **HR 298, 304, 310, 316 b8-15** |
+| `ACCoupleT3EndHour` | The hour that time window 3 ends, for smart ports 1-4 in order. | — | — | — | — | **HR 299, 305, 311, 317 b0-7** |
+| `ACCoupleT3EndMinute` | The minute that time window 3 ends, for smart ports 1-4 in order. | — | — | — | — | **HR 299, 305, 311, 317 b8-15** |
 | `MaxBackFlow` | Cap on the power sent out to the grid. It only matters while export is enabled (HR 21 bit 15). | HR 103 | **HR 103** | HR 103 | HR 103 | HR 103 |
 | `MaxGridInputPower` | Cap on the power drawn from the grid. How the firmware keeps to it is not traced. | **HR 176** | HR 176 | **HR 176** | HR 176 | HR 176 |
 | `stSysEnable_HalfHourACChrStartEn` | By the Modbus PDF, the enable for the half-hour schedule table in HR 126-131. No reader is traced. | HR 120 b0 | HR 120 b0 | HR 120 b0 | HR 120 b0 | HR 120 b0 |

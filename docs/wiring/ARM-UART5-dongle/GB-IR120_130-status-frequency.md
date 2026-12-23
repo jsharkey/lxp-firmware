@@ -8,18 +8,18 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 0 | (unnamed) | always 0 | Always 0. Not an operating mode on this device. | firmware trace |
-| IR 120 | (unnamed) | always 0 | Always 0. | firmware trace |
-| IR 121 | (unnamed) | always 0 | Always 0. | firmware trace |
-| IR 122/123 | FaultCode | Active faults | One bit per active fault, 32-bit, low word first; 0 is no fault. Bits 4-13 are the E codes of manual v2.0.8. Only bits 0 and 4-13 are used. | firmware trace |
-| IR 124/125 | WarningCode | Active warnings | One bit per active warning, 32-bit, low word first; 0 is no warning. The bit is the W number of manual v2.0.8. | firmware trace |
-| IR 126 | ACSource | Selected AC source | Which source the unit has selected: 1 grid, 2 generator. 1 is also the fallback, so it doesn't prove the grid is up. | firmware trace |
+| IR 122/123 | FaultCode | Active faults | One bit per active fault; 0 is no fault. Bit 16 is code E016. On the inverters, bits follow their cause and don't latch. What a bit means depends on the model. generated/fault-codes.md lists them. Only bits 0 and 4-13 are used. Bits 4-13 are the E codes of manual v2.0.8. The bit table is in GB-IR120_130, not in fault-codes.md. | firmware trace |
+| IR 124/125 | WarningCode | Active warnings | One bit per active warning; 0 is no warning. Bit 8 is code W008. On the inverters, bits follow their cause and don't latch. What a bit means depends on the model. generated/fault-codes.md lists them. The bit is the W number of manual v2.0.8. The bit table is in GB-IR120_130, not in fault-codes.md. | firmware trace |
+| IR 126 | ACSource | Selected AC source | Which source the unit has selected. 1 is also the fallback, so it doesn't prove the grid is up. 1 = grid; 2 = generator. | firmware trace |
 | IR 127 | FactoryTestResult | Factory-test progress | Bits set during the factory test (HR 18 not 0): 0 CAN frames received, 1 grid relay closed, 2 generator relay closed. | firmware trace |
-| IR 128 | Fpll | Phase-lock frequency | Frequency the unit's own sampling is locked to, 0.01 Hz per count. Never 0, so it doesn't show that a source is present. | firmware trace |
-| IR 129 | Fgrid | Grid frequency | Measured frequency at the grid port, 0.01 Hz per count; 0 when there is no grid. | firmware trace |
-| IR 130 | Fgen | Generator frequency | Measured frequency at the generator port, 0.01 Hz per count; 0 when there is no generator, or under 38.00 Hz. | firmware trace |
+| IR 128 | Fpll | Phase-lock frequency | Frequency the unit's own sampling is locked to. Never 0, so it doesn't show that a source is present. | firmware trace |
+| IR 129 | Fgrid | Grid frequency | Measured frequency at the grid port; 0 when there is no grid. | firmware trace |
+| IR 130 | GenFreq | Generator frequency | Frequency at the generator port. 0 when there is no generator, or under 38.00 Hz. | firmware trace |
+| IR 0 | — | unnamed | Always 0. | firmware trace |
+| IR 120-121 | — | unnamed | Always 0. | firmware trace |
 
 ## Behavior
 
@@ -63,18 +63,18 @@
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| IR 0 | (unnamed) | — | — | — | no | n/a (unused) | read-only |
-| IR 120 | (unnamed) | — | — | — | no | n/a (unused) | read-only |
-| IR 121 | (unnamed) | — | — | — | no | n/a (unused) | read-only |
 | IR 122/123 | FaultCode | bits | 1 | 0 | no | medium | read-only |
 | IR 124/125 | WarningCode | bits | 1 | 0 | no | medium | read-only |
 | IR 126 | ACSource | code | 1 | 0 | no | medium | read-only |
 | IR 127 | FactoryTestResult | bits | 1 | 0 | no | low | read-only |
 | IR 128 | Fpll | Hz | 0.01 | 2 | no | medium | read-only |
 | IR 129 | Fgrid | Hz | 0.01 | 2 | no | high | read-only |
-| IR 130 | Fgen | Hz | 0.01 | 2 | no | high | read-only |
+| IR 130 | GenFreq | Hz | 0.01 | 2 | no | high | read-only |
+| IR 0 | — | — | — | — | no | n/a (unused) | — |
+| IR 120-121 | — | — | — | — | no | n/a (unused) | — |
 
 ### Why these ratings
 
@@ -84,7 +84,7 @@
 | FaultCode, WarningCode | **medium:** the detection code was run on both images, and its conditions match the manual's codes (v2.0.8 §12.2-12.3; v1.1.6 PDF p.62-63). The manual doesn't say the codes are readable over Modbus. Ratings per bit are in the tables above |
 | ACSource | **medium:** proven by running the selector; no document names the register |
 | FactoryTestResult | **low:** read from the code only |
-| Fgrid, Fgen | **high:** scale proven in emulation, and the Monitor Center page in manual v2.0.8 p.60 shows the grid's and the generator's frequency ([Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12)) |
+| Fgrid, GenFreq | **high:** scale proven in emulation, and the Monitor Center page in manual v2.0.8 p.60 shows the grid's and the generator's frequency ([Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12)) |
 | Fpll | **medium:** scale proven in emulation; no document shows it |
 
 ## Evidence

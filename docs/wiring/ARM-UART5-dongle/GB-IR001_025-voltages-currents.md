@@ -8,33 +8,34 @@ device type gives believable numbers. Check it first.
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 1 | Vgrid | Grid voltage, L1-L2 | RMS voltage between L1 and L2 at the grid, 0.1 V per count. Measured on its own input, not added up from the two legs. | firmware trace |
-| IR 2 | Vups | Backup (UPS) output voltage, L1-L2 | RMS voltage between L1 and L2 at the backup (UPS) output, 0.1 V per count. Measured on its own input, not added up from the two legs. | firmware trace |
-| IR 3 | Vgen | Generator voltage, L1-L2 | RMS voltage between L1 and L2 at the generator, 0.1 V per count. Measured on its own input, not added up from the two legs. | firmware trace |
-| IR 4 | Vgrid_L1 | Grid voltage, L1 | RMS voltage of L1 to neutral at the grid, 0.1 V per count. | firmware trace |
-| IR 5 | Vgrid_L2 | Grid voltage, L2 | RMS voltage of L2 to neutral at the grid, 0.1 V per count. | firmware trace |
-| IR 6 | Vups_L1 | Backup (UPS) output voltage, L1 | RMS voltage of L1 to neutral at the backup (UPS) output, 0.1 V per count. | firmware trace |
-| IR 7 | Vups_L2 | Backup (UPS) output voltage, L2 | RMS voltage of L2 to neutral at the backup (UPS) output, 0.1 V per count. | firmware trace |
-| IR 8 | Vgen_L1 | Generator voltage, L1 | RMS voltage of L1 to neutral at the generator, 0.1 V per count. | firmware trace |
-| IR 9 | Vgen_L2 | Generator voltage, L2 | RMS voltage of L2 to neutral at the generator, 0.1 V per count. | firmware trace |
-| IR 10 | Igrid_L1 | Grid current, L1 | RMS current in L1 of the grid port, 0.1 A per count. Never negative: it doesn't show the direction. | firmware trace |
-| IR 11 | Igrid_L2 | Grid current, L2 | RMS current in L2 of the grid port, 0.1 A per count. Never negative: it doesn't show the direction. | firmware trace |
-| IR 12 | Iload_L1 | Non-backup load current, L1 | RMS current in L1 of the non-backup load port, 0.1 A per count. Never negative: it doesn't show the direction. | firmware trace |
-| IR 13 | Iload_L2 | Non-backup load current, L2 | RMS current in L2 of the non-backup load port, 0.1 A per count. Never negative: it doesn't show the direction. | firmware trace |
-| IR 14 | Igen_L1 | Generator current, L1 | RMS current in L1 of the generator port, 0.1 A per count. Never negative: it doesn't show the direction. | firmware trace |
-| IR 15 | Igen_L2 | Generator current, L2 | RMS current in L2 of the generator port, 0.1 A per count. Never negative: it doesn't show the direction. | firmware trace |
-| IR 16 | Iups_L1 | Backup load current, L1 | RMS current in L1 of the backup load (UPS) port, 0.1 A per count. Never negative: it doesn't show the direction. | firmware trace |
-| IR 17 | Iups_L2 | Backup load current, L2 | RMS current in L2 of the backup load (UPS) port, 0.1 A per count. Never negative: it doesn't show the direction. | firmware trace |
-| IR 18 | Iport1_L1 | Smart port 1 current, L1 | RMS current in L1 of smart port 1, 0.1 A per count. Never negative: it doesn't show the direction. | firmware trace |
-| IR 19 | Iport1_L2 | Smart port 1 current, L2 | RMS current in L2 of smart port 1, 0.1 A per count. Never negative: it doesn't show the direction. | firmware trace |
-| IR 20 | Iport2_L1 | Smart port 2 current, L1 | RMS current in L1 of smart port 2, 0.1 A per count. Never negative: it doesn't show the direction. | firmware trace |
-| IR 21 | Iport2_L2 | Smart port 2 current, L2 | RMS current in L2 of smart port 2, 0.1 A per count. Never negative: it doesn't show the direction. | firmware trace |
-| IR 22 | Iport3_L1 | Smart port 3 current, L1 | RMS current in L1 of smart port 3, 0.1 A per count. Never negative: it doesn't show the direction. | firmware trace |
-| IR 23 | Iport3_L2 | Smart port 3 current, L2 | RMS current in L2 of smart port 3, 0.1 A per count. Never negative: it doesn't show the direction. | firmware trace |
-| IR 24 | Iport4_L1 | Smart port 4 current, L1 | RMS current in L1 of smart port 4, 0.1 A per count. Never negative: it doesn't show the direction. | firmware trace |
-| IR 25 | Iport4_L2 | Smart port 4 current, L2 | RMS current in L2 of smart port 4, 0.1 A per count. Never negative: it doesn't show the direction. | firmware trace |
+| IR 1 | Vgrid | Grid voltage, L1-L2 | RMS voltage between L1 and L2 at the grid. Measured on its own input, not added up from the two legs. | firmware trace |
+| IR 2 | Vups | Backup (UPS) output voltage, L1-L2 | RMS voltage between L1 and L2 at the backup (UPS) output. Measured on its own input, not added up from the two legs. | firmware trace |
+| IR 3 | GenVolt | Generator voltage | Voltage at the generator port. L1 to L2, RMS. Measured on its own input, not added up from the two legs. | firmware trace |
+| IR 4 | Vgrid_L1 | Grid voltage, L1 | RMS voltage of L1 to neutral at the grid. | firmware trace |
+| IR 5 | Vgrid_L2 | Grid voltage, L2 | RMS voltage of L2 to neutral at the grid. | firmware trace |
+| IR 6 | Vups_L1 | Backup (UPS) output voltage, L1 | RMS voltage of L1 to neutral at the backup (UPS) output. | firmware trace |
+| IR 7 | Vups_L2 | Backup (UPS) output voltage, L2 | RMS voltage of L2 to neutral at the backup (UPS) output. | firmware trace |
+| IR 8 | Vgen_L1 | Generator voltage, L1 | RMS voltage of L1 to neutral at the generator. | firmware trace |
+| IR 9 | Vgen_L2 | Generator voltage, L2 | RMS voltage of L2 to neutral at the generator. | firmware trace |
+| IR 10 | Igrid_L1 | Grid current, L1 | RMS current in L1 of the grid port. Never negative: it doesn't show the direction. | firmware trace |
+| IR 11 | Igrid_L2 | Grid current, L2 | RMS current in L2 of the grid port. Never negative: it doesn't show the direction. | firmware trace |
+| IR 12 | Iload_L1 | Non-backup load current, L1 | RMS current in L1 of the non-backup load port. Never negative: it doesn't show the direction. | firmware trace |
+| IR 13 | Iload_L2 | Non-backup load current, L2 | RMS current in L2 of the non-backup load port. Never negative: it doesn't show the direction. | firmware trace |
+| IR 14 | Igen_L1 | Generator current, L1 | RMS current in L1 of the generator port. Never negative: it doesn't show the direction. | firmware trace |
+| IR 15 | Igen_L2 | Generator current, L2 | RMS current in L2 of the generator port. Never negative: it doesn't show the direction. | firmware trace |
+| IR 16 | Iups_L1 | Backup load current, L1 | RMS current in L1 of the backup load (UPS) port. Never negative: it doesn't show the direction. | firmware trace |
+| IR 17 | Iups_L2 | Backup load current, L2 | RMS current in L2 of the backup load (UPS) port. Never negative: it doesn't show the direction. | firmware trace |
+| IR 18 | Iport1_L1 | Smart port 1 current, L1 | RMS current in L1 of smart port 1. Never negative: it doesn't show the direction. | firmware trace |
+| IR 19 | Iport1_L2 | Smart port 1 current, L2 | RMS current in L2 of smart port 1. Never negative: it doesn't show the direction. | firmware trace |
+| IR 20 | Iport2_L1 | Smart port 2 current, L1 | RMS current in L1 of smart port 2. Never negative: it doesn't show the direction. | firmware trace |
+| IR 21 | Iport2_L2 | Smart port 2 current, L2 | RMS current in L2 of smart port 2. Never negative: it doesn't show the direction. | firmware trace |
+| IR 22 | Iport3_L1 | Smart port 3 current, L1 | RMS current in L1 of smart port 3. Never negative: it doesn't show the direction. | firmware trace |
+| IR 23 | Iport3_L2 | Smart port 3 current, L2 | RMS current in L2 of smart port 3. Never negative: it doesn't show the direction. | firmware trace |
+| IR 24 | Iport4_L1 | Smart port 4 current, L1 | RMS current in L1 of smart port 4. Never negative: it doesn't show the direction. | firmware trace |
+| IR 25 | Iport4_L2 | Smart port 4 current, L2 | RMS current in L2 of smart port 4. Never negative: it doesn't show the direction. | firmware trace |
 
 ## Behavior
 
@@ -49,11 +50,12 @@ device type gives believable numbers. Check it first.
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis, plus readings from other owners' units where a basis says so ([live-report rule](provenance.md#live-reports-from-other-owners-units-owner-decision-2026-12)). Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | IR 1 | Vgrid | V | 0.1 | 1 | no | high | read-only |
 | IR 2 | Vups | V | 0.1 | 1 | no | high | read-only |
-| IR 3 | Vgen | V | 0.1 | 1 | no | high | read-only |
+| IR 3 | GenVolt | V | 0.1 | 1 | no | high | read-only |
 | IR 4 | Vgrid_L1 | V | 0.1 | 1 | no | high | read-only |
 | IR 5 | Vgrid_L2 | V | 0.1 | 1 | no | high | read-only |
 | IR 6 | Vups_L1 | V | 0.1 | 1 | no | high | read-only |

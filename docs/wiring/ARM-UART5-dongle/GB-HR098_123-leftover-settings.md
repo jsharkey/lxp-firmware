@@ -6,12 +6,13 @@ These sit in the settings block the GridBOSS shares with the inverters. No file 
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 98 | (unnamed) | unused word | Reads 0 and stores nothing but 0. | black-box test |
+| HR 98 | LeftoverWord98 | Leftover word 98 | Reads 0 and stores nothing but 0. The name is ours. | black-box test |
 | HR 111 | HistoryDays | Send stored history (command) | Days of stored records to send again, 1-90. Goes back to 0 by itself. | firmware trace |
-| HR 117 | (unnamed) | unused word | Reads 0 and stores nothing but 0. | black-box test |
-| HR 122 | (unnamed) | unused word | Stored and read back; nothing uses it. | black-box test |
+| HR 117 | LeftoverWord117 | Leftover word 117 | Reads 0 and stores nothing but 0. The name is ours. | black-box test |
+| HR 122 | LeftoverWord122 | Leftover word 122 | Stored and read back; nothing uses it. The name is ours. | black-box test |
 | HR 123 | RegionFlags | Region and service flags | Bit 0 says 60 Hz, bit 1 marks two of the grid standards, bit 2 keeps HR 17 across a restart. Writes have no effect. | firmware trace |
 
 ## Behavior
@@ -24,13 +25,14 @@ These sit in the settings block the GridBOSS shares with the inverters. No file 
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 98 | (unnamed) | — | — | — | no | n/a (inherited) | 0 only (0) |
-| HR 111 | HistoryDays | days | 1 | 0 | no | low | 0-90 (0) |
-| HR 117 | (unnamed) | — | — | — | no | n/a (inherited) | 0 only (0) |
-| HR 122 | (unnamed) | — | — | — | no | n/a (inherited) | any word (0) |
-| HR 123 | RegionFlags | bits | 1 | 0 | no | low | writes ignored (1) |
+| HR 98 | LeftoverWord98 | — | — | — | no | n/a (inherited) | (0) |
+| HR 111 | HistoryDays | days | 1 | 0 | no | low | Modbus 0-90 (0) |
+| HR 117 | LeftoverWord117 | — | — | — | no | n/a (inherited) | (0) |
+| HR 122 | LeftoverWord122 | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) |
+| HR 123 | RegionFlags | bits | 1 | 0 | no | low | any value; not stored (1) |
 
 ### Why these ratings
 

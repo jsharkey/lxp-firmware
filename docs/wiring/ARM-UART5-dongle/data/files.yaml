@@ -3,8 +3,7 @@
 #   moved:   the file's tables are generated from fields.yaml and models/. Edit the data, never the table.
 #   pending: in the data, but the file's hand-written tables still rule. --check compares the two.
 #
-#   gridboss: the GridBOSS registers in the data. It has a list of its own because many numbers mean something else there, so its
-#            files move separately.
+#   pending_gridboss: the same, for a GB- file: its numbers often mean something else on the inverters.
 #
 # A register in no list is only in its per-register file.
 moved:
@@ -84,5 +83,18 @@ moved:
   HR176_180-power-caps-fans-FunctionEn2.md: HR 176-180
   HR181_193-VoltWatt-QV-QP-unserved.md: HR 181-193
   HR194_198-generator-charge.md: HR 194-198
+  HR199_223-beyond-spec.md: HR 199-223
+  HR224_255-beyond-spec.md: HR 224-255
+  GB-HR017_019-test-mode-device-type.md: HR 17-19
+  GB-HR020-SmartPortMode.md: HR 20, HR 2002, IR 131
+  GB-HR098_123-leftover-settings.md: HR 98, HR 111, HR 117, HR 122-123
+  GB-HR224_322-smart-ports.md: HR 224-322, HR 2003-2100
+  GB-HR2000_2107-smart-load-options.md: HR 2000-2001, HR 2101-2107
+  GB-HR4097_4509-calibration-service.md: HR 4097-4137, HR 4500-4509
+  GB-IR001_025-voltages-currents.md: IR 1-25
+  GB-IR026_041-powers.md: IR 26-41
+  GB-IR042_119-energy.md: IR 42, IR 44, IR 46, IR 48, IR 50, IR 52, IR 54, IR 56, IR 58, IR 60, IR 62, IR 64, IR 66, IR 68-69, IR 72-73, IR 76-77, IR 80-81, IR 84-85, IR 88-89, IR 92-93, IR 96-97, IR 100-101, IR 104-105, IR 108-109, IR 112-113, IR 116-117
+  GB-IR120_130-status-frequency.md: IR 0, IR 120-130
+  GB-IR500_599-diagnostics.md: IR 500-519, IR 555-593, IR 595-599
 pending: []
-gridboss: [IR 121-126, IR 140-152, IR 193-194, HR 0-16, HR 21-97, HR 99-102, HR 103, HR 104-110, HR 112-116, HR 118-119, HR 121, HR 124-143, HR 120, HR 144, HR 158-161, HR 166-198]
+pending_gridboss: []

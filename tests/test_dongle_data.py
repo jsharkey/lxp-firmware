@@ -81,6 +81,24 @@ def test_linked_ends():
     assert d.follows(models["18kPV"], 33) == [29, 37]
 
 
+def test_renumbered():
+    """GridBOSS IR 555 and up have other numbers on older firmware (GB-IR500_599)."""
+    fields, models, _ = d.load()
+    gb = models[d.old.GB]
+    assert [d.moved_number(gb, "IR", r, 0x16) for r in (579, 599)] == [579, 599]
+    assert [d.moved_number(gb, "IR", r, 0x13) for r in (510, 555, 579, 593, 595, 598, 599)] == [510, 556, 580, 594, 596, 599, None]
+    assert [d.moved_number(gb, "IR", r, 0x11) for r in (510, 567, 579, 582, 585, 593, 599)] == [None, 132, 144, 147, 152, 160, 166]
+    bad = {**gb, "renumbered": [{"version": 0x13, "space": "IR", "at": {"555-593": 555, "595-598": 590}, "not_served": 599}]}
+    assert d.check_renumbered("t", bad, fields)
+
+
+def test_copies_follow_their_own_partner():
+    """A field repeated per port follows each port's partner."""
+    gb = d.load()[1][d.old.GB]
+    assert d.followed(gb, "234, 236, 238, 240") == [235, 237, 239, 241]
+    assert d.window(gb["limits"]["ac-couple-volt"][246], {247: 540}) == (400, 520)
+
+
 def test_signed_range():
     e = {"range": {"screen": "-200..200", "write": "-199..199"}, "default": -20}
     assert d.offer(e) == (-199, 199)
