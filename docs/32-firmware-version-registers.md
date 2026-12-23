@@ -1,6 +1,6 @@
 # Firmware-version registers (HR 9 / HR 10) — one byte per processor
 
-> **Dongle registers:** dongle-facing version registers: [`docs/wiring/ARM-UART5-dongle/HR009_010-FW-versions.md`](wiring/ARM-UART5-dongle/HR009_010-FW-versions.md).
+> **Dongle registers:** dongle-facing version registers: [`docs/wiring/ARM-UART5-dongle/topics/identity.md`](wiring/ARM-UART5-dongle/topics/identity.md).
 
 > **Authoritative wiring:** the version byte reaches the ARM over USART2 (safety-CPU relay) — see [`docs/wiring/ARM-USART2-safety.md`](wiring/ARM-USART2-safety.md). This doc remains the per-byte version-register trace.
 

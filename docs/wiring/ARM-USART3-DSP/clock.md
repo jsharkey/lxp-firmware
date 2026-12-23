@@ -8,7 +8,7 @@
 > this frame, keeps **no** wall clock, and does **no** time-of-day arithmetic. So
 > whatever the ARM streams, the DSP does **not** use it to evaluate AC-First /
 > AC-charge time windows. The window "active now?" decision is the **ARM's**
-> ([HR152-157](../../wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md), docs/25, docs/36).
+> ([ac-first-157](../ARM-UART5-dongle/topics/ac-first.md), docs/25, docs/36).
 
 ## The frame (ARM-side)
 
@@ -55,7 +55,7 @@ absent, so the DSP **cannot** be doing window evaluation.
 The raw `hour|minute` window times **are** pushed to the DSP (they ride in the
 full config snapshot): AC-charge windows → **block 4** `0x17…0x21`, AC-First
 windows → **block 5** `0x17…0x21`
-([field map](../../10-dsp-config-field-map.md), [HR152-157](../../wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md)).
+([field map](../../10-dsp-config-field-map.md), [ac-first-157](../ARM-UART5-dongle/topics/ac-first.md)).
 On the DSP they are treated as **opaque, type-coded parameter records**, never as
 clock-compares:
 
@@ -88,9 +88,9 @@ evaluates the windows itself: `sub_080352D0` walks the three AC-First windows an
 sets "active now" iff `start ≤ now < end` (start-inclusive, end-exclusive, with
 midnight wrap), funnelling the verdict to **IR 126 bit 8** — and that verdict is
 **not** pushed to the DSP
-([HR152-157](../../wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md), docs/25 §3). The
+([ac-first-157](../ARM-UART5-dongle/topics/ac-first.md), docs/25 §3). The
 charge/discharge schedule (HR 64-89) is evaluated the same way
-([HR064-089](../../wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md)).
+([schedules-089](../ARM-UART5-dongle/topics/schedules.md)).
 
 So the division of labour is:
 
@@ -108,4 +108,4 @@ it **closes** the open follow-up left in [`docs/09`](../../09-dsp-persistence-an
 
 Background: [`docs/09`](../../09-dsp-persistence-and-clock.md) (DSP has no NV storage /
 no RTC; ARM owns both), [`docs/36`](../../36-rtc-calendar-and-energy-rollover.md) (the
-ARM RTC calendar), [`docs/wiring/ARM-USART3`](../../wiring/ARM-USART3-DSP/README.md).
+ARM RTC calendar), [`docs/wiring/ARM-USART3`](README.md).

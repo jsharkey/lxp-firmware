@@ -21,8 +21,8 @@
 > that address, so it probably comes from an older image.
 
 > **Register surface:** [`registers.md`](registers.md) (in this directory) is the
-> authoritative dongle Modbus register map — one file per register/group
-> (`IR001_003-Vpv1_Vpv3`, `HR022-StartPVVolt`, …) alongside this wire doc.
+> authoritative dongle Modbus register map, with one file per subject in
+> [`topics/`](topics/README.md) (`pv`, `battery`, …).
 
 **Authoritative** for this link. Research trail:
 [`docs/26`](../../26-dongle-firmware.md) (dongle identity/role — primary),

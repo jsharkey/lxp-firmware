@@ -172,8 +172,8 @@ Result: **529 of 543 registers read the same.** The 14 that differ:
 | HR 75 | 0 | 101 | 07-new `PVChg First Stop SOC` (served as HR 75) |
 | HR 201 | 0 | 595 | 07-new `PVChg First Stop Volt` |
 | HR 253 / 254 | 0 / 0 | 10 / 30 | 07-new `Recovery Threshold SOC / Volt` (changelog #7) |
-| HR 176 | **24000** | **240** | Lux 06: W (as the Modbus PDF says); EG4 07: **0.1 kW**, the new `Max Grid In Power` (changelog #4). Every version: [HR 176-180](wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#hr-176-and-177-by-firmware-version) |
-| IR 77 | 0 | 32 | 07's `sub_0801a678` always sets bit 5 ([`IR077`](wiring/ARM-UART5-dongle/IR077-ACInputType.md)) |
+| HR 176 | **24000** | **240** | Lux 06: W (as the Modbus PDF says); EG4 07: **0.1 kW**, the new `Max Grid In Power` (changelog #4). Every version: [HR 176-180](wiring/ARM-UART5-dongle/topics/grid-power.md#hr-176-and-177-by-firmware-version) |
+| IR 77 | 0 | 32 | 07's `sub_0801a678` always sets bit 5 ([`ac-couple-smart-load`](wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md)) |
 | IR 125 | `0x0901` | `0x8901` | health word `d890` bit 15 (07's new `sub_08035474` area) |
 
 **Brand-preset test (dynamic, both directions).** Poke HR 0 b10-14 in RAM after
@@ -321,7 +321,7 @@ front panel, and Luxpower's rebuild a day later can.** Everything else in the Ap
 the Modbus write path included, is byte-identical. Whatever BASCO support the
 firmware has is the same in both, and brand 22 can still be set over Modbus/app
 (HR 0 bits 10-14; on `ccaa-xx12xx` that field accepts 0-31, see
-[`HR000_001`](wiring/ARM-UART5-dongle/HR000_001-model-code.md)). That 15xx accepts
+[`identity`](wiring/ARM-UART5-dongle/topics/identity.md)). That 15xx accepts
 22 over Modbus is inferred from the identical code, not run. Logged as
 [docs/31 Q30](31-factory-quirks.md).
 

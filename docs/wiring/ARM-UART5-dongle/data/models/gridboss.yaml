@@ -69,8 +69,8 @@ IR:
   108: {field: Eport2_ac_all, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
   112: {field: Eport3_ac_all, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
   116: {field: Eport4_ac_all, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
-  122: {field: FaultCode, unit: bits, scale: 1, decimals: 0, rating: medium, source: firmware trace, note: "Only bits 0 and 4-13 are used. Bits 4-13 are the E codes of manual v2.0.8. The bit table is in GB-IR120_130, not in fault-codes.md."}
-  124: {field: WarningCode, unit: bits, scale: 1, decimals: 0, rating: medium, source: firmware trace, note: "The bit is the W number of manual v2.0.8. The bit table is in GB-IR120_130, not in fault-codes.md."}
+  122: {field: FaultCode, unit: bits, scale: 1, decimals: 0, rating: medium, source: firmware trace, note: "Only bits 0 and 4-13 are used. Bits 4-13 are the E codes of manual v2.0.8. The bit table is in topics/gridboss-status.md, not in fault-codes.md."}
+  124: {field: WarningCode, unit: bits, scale: 1, decimals: 0, rating: medium, source: firmware trace, note: "The bit is the W number of manual v2.0.8. The bit table is in topics/gridboss-status.md, not in fault-codes.md."}
   126: {field: ACSource, unit: code, scale: 1, decimals: 0, rating: medium}
   127: {field: FactoryTestResult, unit: bits, scale: 1, decimals: 0, rating: low}
   128: {field: Fpll, unit: Hz, scale: 0.01, decimals: 2, rating: medium}

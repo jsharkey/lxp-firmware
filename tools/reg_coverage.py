@@ -7,7 +7,7 @@ Read-only. Cross-references three things:
   2. what the tests cover       -- the shared contract tables (authoritative) plus
                                    an IR_*/HR_* symbol scan of tests/
   3. what each register's doc claims -- the `## Test coverage` section of every
-                                   docs/wiring/ARM-UART5-dongle/<range>.md file
+                                   docs/wiring/ARM-UART5-dongle/topics/ file
 
 and reports:
   A. docs that UNDER-RECORD a test that already covers their register (the
@@ -30,6 +30,7 @@ DOCS = os.path.join(ROOT, "docs", "wiring", "ARM-UART5-dongle")
 MAP_H = os.path.join(ROOT, "include", "inv", "modbus_map.h")
 sys.path.insert(0, TESTS)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+import dongle_data    # noqa: E402  (which file explains which register)
 
 
 # ---- 1. the register map (modbus_map.h IR_* / HR_* enums) -------------------
@@ -48,29 +49,26 @@ def parse_map():
     return ir_n2s, hr_n2s
 
 
-# ---- 3. doc files: owning range + the `## Test coverage` section ------------
-DOC_RE = re.compile(r"^(IR|HR)(\d+)(?:_(\d+))?-")
-
-
+# ---- 3. doc files: the registers each explains + its `## Test coverage` section
 def parse_docs():
     """Return (owner, coverage_text):
-       owner[(space, num)] = filename   -- which doc owns each register
-       coverage_text[filename] = the text of its `## Test coverage` section."""
+       owner[(space, num)] = filename   -- which inverter topic file explains each register
+       coverage_text[(space, num)] = what that file's `## Test coverage` section says about it:
+         the `###` group that names the register, or the whole section if none does."""
     owner, coverage = {}, {}
-    for fn in sorted(os.listdir(DOCS)):
-        m = DOC_RE.match(fn)
-        if not m:
+    for name, regs in dongle_data.FILES_YAML.items():
+        if dongle_data.is_gridboss(name):
             continue
-        space, start = m.group(1), int(m.group(2))
-        end = int(m.group(3)) if m.group(3) else start
-        for n in range(start, end + 1):
-            owner[(space, n)] = fn
+        fn = "topics/%s.md" % name
         txt = open(os.path.join(DOCS, fn)).read()
-        cov = ""
-        mcov = re.search(r"##\s*Test coverage\s*(.*?)(?:\n##\s|\Z)", txt, re.S)
-        if mcov:
-            cov = mcov.group(1)
-        coverage[fn] = cov
+        mcov = re.search(r"^## Test coverage\n(.*?)(?=^## |\Z)", txt, re.S | re.M)
+        cov = mcov.group(1) if mcov else ""
+        groups = [(dongle_data.scope_of([g.split("\n")[0].split(" — ")[0]]), g)
+                  for g in re.split(r"^### ", cov, flags=re.M)[1:]]
+        for space, nums in dongle_data.scope_of([regs]).items():
+            for n in nums:
+                owner[(space, n)] = fn
+                coverage[(space, n)] = "\n".join(g for r, g in groups if n in r[space]) or cov
     return owner, coverage
 
 
@@ -190,7 +188,7 @@ def main(argv):
             doc = owner.get((space, n))
             if not doc:
                 continue                       # no doc file owns it (reported in B/own line)
-            cov = coverage.get(doc, "")
+            cov = coverage.get((space, n), "")
             if not any(t in cov for t in tokens):
                 lag.append((space, n, doc, label, tokens))
 
@@ -202,9 +200,9 @@ def main(argv):
                 gaps.append((space, num, sym, owner.get((space, num), "-")))
 
     # file-level: how many register docs still record no test in their section
-    reg_docs = [f for f in coverage if DOC_RE.match(f)]
-    docs_no_test = sorted(f for f in reg_docs
-                          if not re.search(r"test_\w|\.py\b|\.c\b", coverage[f]))
+    reg_docs = sorted(set(owner.values()))
+    recorded = {owner[k] for k, cov in coverage.items() if re.search(r"test_\w|\.py\b|\.c\b", cov)}
+    docs_no_test = [f for f in reg_docs if f not in recorded]
 
     # ---- check mode: quiet unless something is wrong ----
     if check:

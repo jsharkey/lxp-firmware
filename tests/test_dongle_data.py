@@ -20,25 +20,16 @@ def test_register_keys():
     assert d.parse_key("404-405+6k x2") == ((404, 410, 405, 411), None)
 
 
-def test_table_rows():
-    """The ways the hand-written tables name a register."""
-    def row(reg, file="HR000-x.md", seen=None):
-        return d.row_places(reg, file, seen or {})
-
-    assert row("IR 5 low byte") == ("IR", [(5, LOW)])
-    assert row("HR 19 high") == ("HR", [(19, HIGH)])
-    assert row("HR 178 hi bits 1-7") == ("HR", [(178, HIGH[1:])])
-    assert row("HR 246 lo b0") == ("HR", [(246, (0,))])
-    assert row("HR 133 high byte (inferred)") == ("HR", [(133, HIGH)])
-    assert row("HR 230-231 hi") == ("HR", [(230, HIGH), (231, HIGH)])
-    assert row("HR 234, 236") == ("HR", [(234, None), (236, None)])
-    assert row("IR 404+6k, 405+6k", seen={"copies": 2}) == ("IR", [(r, None) for r in (404, 410, 405, 411)])
-    assert row("other 224-226", seen={225: [set()]}) == ("HR", [(224, None), (226, None)])
-    assert row("IR 578 other bits", seen={578: [set(range(2, 16))]}) == ("IR", [(578, (0, 1))])
-    assert row("HR 132 (byte order unstated)", seen={132: [set(LOW)]}) == ("HR", [(132, HIGH)])
-    assert d.row_names("IR 40/41", "Einv_all", 2) == ["Einv_all L", "Einv_all H"]
-    assert d.row_names("IR 146-148", "AFCI_ArcCH2-4", 3) == ["AFCI_ArcCH2", "AFCI_ArcCH3", "AFCI_ArcCH4"]
-    assert d.row_names("IR 90-91", "BatStatus5/6_BMS", 2) == ["BatStatus5_BMS", "BatStatus6_BMS"]
+def test_topic_files():
+    """A number has one file for the inverters, and may have another for the GridBOSS."""
+    assert d.file_of("18kPV", "IR", 121) == "generator"
+    assert d.file_of(d.old.GB, "IR", 121) == "gridboss-status"
+    assert d.file_of(d.old.GB, "HR", 16) == d.file_of("12000XP", "HR", 16)  # the same setting on both
+    two = "## Fields\n| reg | field | name | description | metadata source |\n|---|---|---|---|---|\n| IR 1 | a |\n\n" \
+          "| reg | field | name | description | metadata source |\n|---|---|---|---|---|\n| HR 2 | b |\n| a | hand-written |\n|---|---|\n| IR 9 | x |"
+    parts = d.old.spaces(two.replace("| b |\n|", "| b |\n\n|"))
+    assert "IR 1 " in parts["IR"] and "HR 2" not in parts["IR"] and "IR 9" not in parts["IR"]
+    assert "HR 2" in parts["HR"] and "IR 1 " not in parts["HR"]
 
 
 def test_linked_limits():
@@ -66,12 +57,9 @@ def test_ranges():
     e = {"range": {"screen": "0-100", "manual": "0-90", "write": "5-255"}}
     assert d.offer(e) == (5, 90)
     assert d.offer({"range": {"unknown": "0-9"}}) is None  # never offer a range nobody can attribute
-    text = d.range_cell("12000XP", {**e, "default": 20})
-    assert d.parse_range(text) == {"screen": (0, 100), "manual": (0, 90), "write": (5, 255), "default": 20}, text
+    assert d.range_cell("12000XP", {**e, "default": 20}) == "HMI 0-100; manual 0-90; Modbus 5-255 (20)"
     gap = {"range": {"write": "750-1000, 1750-2000"}}
     assert d.offer(gap) == (750, 1000)
-    assert d.same_range(d.parse_range("750-1000, 1750-2000"), d.range_facts(gap))
-    assert not d.same_range(d.parse_range("750-1000, 1750-2000"), d.range_facts({"range": {"write": "750-2000"}}))
 
 
 def test_linked_ends():
@@ -82,7 +70,7 @@ def test_linked_ends():
 
 
 def test_renumbered():
-    """GridBOSS IR 555 and up have other numbers on older firmware (GB-IR500_599)."""
+    """GridBOSS IR 555 and up have other numbers on older firmware (topics/gridboss-status.md)."""
     fields, models, _ = d.load()
     gb = models[d.old.GB]
     assert [d.moved_number(gb, "IR", r, 0x16) for r in (579, 599)] == [579, 599]
@@ -103,7 +91,6 @@ def test_signed_range():
     e = {"range": {"screen": "-200..200", "write": "-199..199"}, "default": -20}
     assert d.offer(e) == (-199, 199)
     assert d.range_cell("12000XP", e) == "HMI -200..200; Modbus -199..199 (-20)"
-    assert d.parse_range(d.range_cell("12000XP", e)) == d.range_facts(e)
     assert d.check_setting("x", "HR", e) == ["x: the screen offers more than a write accepts"]
     assert not d.check_setting("x", "HR", {**e, "screen_wider": True})
 

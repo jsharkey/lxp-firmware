@@ -102,7 +102,7 @@ So `HR 68 → (committer sub_08022fde) → slot 0x2000a370 → (filler) → bloc
 and the five siblings follow in order. **Gating:** a committer only copies when its
 feature-enable bit in `0x2000a7a4` is set; otherwise the slot keeps its prior value.
 The window packing is unchanged on the wire (`low=hour`, `high=minute`,
-[dongle doc](../../wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md)).
+[dongle doc](../ARM-UART5-dongle/topics/schedules.md)).
 
 **This refines the old "triplet with reserved middle word" model** in
 [`block-03_06`](block-03_06-gridcharge-slots.md): the ARM writes **six sequential

@@ -191,7 +191,7 @@ first milestone; `make hmi-sim` shows it.
   `FLASH_SR` was plain RAM, so the "set ok" pop-up spun forever on BSY.
   `tools/factory_hmi.py` now reports an idle flash controller, and editing a
   setting through the keys and SET completes. For example, Common › Battery Type →
-  Lead-Acid → SET ([HR147_148](wiring/ARM-UART5-dongle/HR147_148-battery-capacity.md#how-the-battery-type-is-selected)).
+  Lead-Acid → SET ([battery-setup](wiring/ARM-UART5-dongle/topics/battery-setup.md#how-the-battery-type-is-selected)).
 - Live telemetry (PV/battery/grid numbers) is absent in the harness, so the
   overview's value fields render as their empty frames — the layout, icons, and
   static text are exact. Feeding the DSP-link / BMS values would populate them.

@@ -16,7 +16,7 @@ Each step writes the source words the model's fault/warning builder
 combines, lets the builder run 3 passes, then reads the registers through
 the emulated dongle UART (tests/arm_sim_modbus.py ModbusDsp).  The script
 asserts the behaviour documented in
-docs/wiring/ARM-UART5-dongle/IR400_1119-event-history.md and exits non-zero
+docs/wiring/ARM-UART5-dongle/topics/event-history.md and exits non-zero
 if any check fails.
 """
 import os

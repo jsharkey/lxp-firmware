@@ -8,7 +8,7 @@ On the 12000XP the ARM is the Modbus-RTU *master* on UART4 when the AFCI mode bi
 (HR 179 bit 12): every third task tick the UART4 task `sub_0803dd04` sends a
 standard RTU read (`01 03 start 0004 CRC`, start = 0, 5 or 12) and parses the
 4-word reply into the IR 140-152 block (`0x2000d6d0`), see
-docs/wiring/ARM-UART5-dongle/IR140_152-AFCI.md and docs/wiring/ARM-UART4-open.md.
+docs/wiring/ARM-UART5-dongle/topics/arc-fault.md and docs/wiring/ARM-UART4-open.md.
 
 `AfciBoard` plays the board: it captures the requests the firmware transmits,
 and answers each with the registers it holds (`board.regs[addr]`). Like the

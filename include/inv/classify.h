@@ -6,8 +6,8 @@
  * fault/warn cross-check) to the ARM over USART2; the ARM passes the received
  * mode byte straight through to IR 0 (State) and merges the relayed 32-bit
  * fault/warn words with a few ARM-local bits into IR 60/61 (FaultCode) and IR
- * 62/63 (WarningCode). See docs/wiring/ARM-UART5-dongle/IR000-State.md and
- * IR060_063-FaultCode_WarningCode.md for the register semantics.
+ * 62/63 (WarningCode). See docs/wiring/ARM-UART5-dongle/topics/operating-state.md and
+ * topics/faults.md for the register semantics.
  *
  * This is a pure function: (received mode byte, relayed fault/warn words, local
  * overlay flags) -> (state, fault32, warn32), no I/O and no globals, so it is

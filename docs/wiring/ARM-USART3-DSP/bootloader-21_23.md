@@ -21,7 +21,7 @@ sector-0 **bootloader** `FUN_00080aa8` (not the application comms task):
   (`FUN_000810E6`/`FUN_000810D7`) — unlike the big-endian config path on the same
   wire. Don't mix the readers.
 - The ARM also **gateways MPPT firmware updates** through to the DSP along this
-  path — see [`MPPT-USART1`](../../wiring/MPPT-USART1-DSP.md).
+  path — see [`MPPT-USART1`](../MPPT-USART1-DSP.md).
 
 Background: [`docs/05`](../../05-dsp-link.md) (link id + bootloader identification),
-[`docs/wiring/ARM-USART3`](../../wiring/ARM-USART3-DSP/README.md).
+[`docs/wiring/ARM-USART3`](README.md).

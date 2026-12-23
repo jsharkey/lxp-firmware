@@ -262,6 +262,6 @@ function's RAM fields), `tools/gpio_map.py`, `tools/periph_map.py`.
 > `sub_08035050` (**bit 3**) -- so `sub_08035050` is the sole functional bit-3 writer.
 > The AC-transfer ARM-local enable therefore asserts **because the generator is
 > charging**. See
-> [`HR194_198-generator-charge.md`](wiring/ARM-UART5-dongle/HR194_198-generator-charge.md)
+> [`generator`](wiring/ARM-UART5-dongle/topics/generator.md)
 > section "Two output request flags" (T16). (`d810` bit 4 remains the one unresolved
 > enable leg.)

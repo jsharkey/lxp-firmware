@@ -8,7 +8,7 @@ frame header bytes that carry both to the DSP.
 
 Needs reference/ceaa-07xx_vE_260214.bin and reference/ccaa-xx12xx_comm_250806.bin (tools/hex2bin.py).
 Usage: python3 tools/acfirst_stop.py 12000xp|6000xp
-Evidence for docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md.
+Evidence for docs/wiring/ARM-UART5-dongle/topics/schedules.md.
 """
 import os, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")

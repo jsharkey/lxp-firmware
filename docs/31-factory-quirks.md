@@ -99,7 +99,7 @@ read back what it produced — see each entry's *How found*.
 
 ## Q4 — `0x356` battery current may reach IR 98 with a 10× unit mismatch
 
-- **Area:** battery CAN → Modbus (`docs/20`, `docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md`)
+- **Area:** battery CAN → Modbus (`docs/20`, `docs/wiring/ARM-UART5-dongle/topics/bms.md`)
 - **Observed:** the dongle Modbus spec calls IR 98 `BatCurrent_BMS` **0.01 A**
   (and IR 81/82 max charge/discharge current likewise 0.01 A), but the
   battery-firmware frame map ([`include/inv/bms_can_map.h`](../include/inv/bms_can_map.h),
@@ -112,7 +112,7 @@ read back what it produced — see each entry's *How found*.
   register's declared unit agree, or the inverter rescales between them.
 - **Resolved (2026-12): 0.1 A.** All three inverters pass the pack's 0.1 A value on unscaled, the 18kPV LCD shows that same value
   as 0.1 A, and the PDF's 0.01 A is wrong for IR 81/82 in the same table too
-  ([IR 98 is 0.1 A](wiring/ARM-UART5-dongle/IR081_106-BMS.md#ir-98-is-01-a)). So the PDF's label is the mistake, not the
+  ([IR 98 is 0.1 A](wiring/ARM-UART5-dongle/topics/bms.md#ir-98-is-01-a)). So the PDF's label is the mistake, not the
   value. A real-unit reading under load is still missing.
 - **Our firmware:** matches the factory (1:1 forward); no rescale needed.
 - **How found:** cross-checking the Modbus PDF (IR 98 = 0.01 A) against
@@ -125,7 +125,7 @@ read back what it produced — see each entry's *How found*.
 
 ## Q5 — `OptimalChg_DisChg` (HR 126-131) is defined but never evaluated
 
-- **Area:** dongle Modbus / scheduler (`docs/25`, `docs/wiring/ARM-UART5-dongle/HR126_131-OptimalChg_DisChg.md`)
+- **Area:** dongle Modbus / scheduler (`docs/25`, `docs/wiring/ARM-UART5-dongle/topics/ac-charge.md`)
 - **Observed:** the 48-slot × 2-bit half-hour charge/discharge table is fully
   writable and reads back (stored at RAM `0x2000D814`, next to the RTC), and the
   spec gates it behind `stSysEnable.HalfHourACChrStartEn` (HR 120 bit 0). But the
@@ -159,7 +159,7 @@ read back what it produced — see each entry's *How found*.
 ## Q6 — holding-register range checks enforce only one bound on some registers
 
 - **Area:** dongle Modbus write validation (`docs/39` T04,
-  `docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md`, `HR105-EOD.md`)
+  `docs/wiring/ARM-UART5-dongle/topics/battery-setup.md`, `topics/discharge-limits.md`)
 - **Observed:** a holding-register write is range-checked, and an out-of-range
   value is **rejected** (Modbus exception `3` ILLEGAL_VALUE, value not stored —
   confirmed for HR 15/20/66, which reject above their max). But a few registers
@@ -185,7 +185,7 @@ read back what it produced — see each entry's *How found*.
 
 ## Q7 — HR 22 `StartPVVolt` is not writable on this image (exception 2)
 
-- **Area:** dongle Modbus write validation (`docs/wiring/ARM-UART5-dongle/HR022-StartPVVolt.md`)
+- **Area:** dongle Modbus write validation (`docs/wiring/ARM-UART5-dongle/topics/pv.md`)
 - **Observed:** a func-`0x06` write to **HR 22** (documented `StartPVVolt`,
   `900-5000`) returns **exception `2` (ILLEGAL_ADDRESS)** regardless of the value
   (tried in-range `2500` and out-of-range `899`), and a read of HR 22 returns
@@ -220,7 +220,7 @@ read back what it produced — see each entry's *How found*.
   pinned register read back verbatim; HR 21 came back with the extra bit.
 - **Status:** confirmed (ceaa-07xx). Which bit-9 function it advertises is not yet
   named.
-- **Resolved (2026-12, [HR021](wiring/ARM-UART5-dongle/HR021-FuncEn.md)):** it is
+- **Resolved (2026-12, [function-switches](wiring/ARM-UART5-dongle/topics/function-switches.md)):** it is
   not a read-side merge. The getter returns the stored word unchanged; bit 9 is
   `SetToStandby`, the panel's `Normal/Standby` (rendered: 0 `Standby`, 1 `Normal`).
   The boot sanitiser `sub_08013808`, run after the config loader, sets bit 9
@@ -299,7 +299,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **W008 (FW-version mismatch) — RESOLVED to a model-IDENTITY compare (T02b).** The
   earlier T12 note ("leave W008 clear until a remote DSP *version* is received")
   was based on the wrong model. Once the USART2 wire ran (T02), the real mechanism
-  was pinned ([`HR009_010`](wiring/ARM-UART5-dongle/HR009_010-FW-versions.md)): the
+  was pinned ([`identity`](wiring/ARM-UART5-dongle/topics/identity.md)): the
   classifier (`sub_0801a93a`) case-insensitively compares the **peer identity** the
   safety CPU relays (tag-0 frame `+0x15..+0x18` → bank `+3..6`) against the model
   code **"ceaa"**, setting the "version-OK" health bit `0x2000d890` **bit 10** only
@@ -328,7 +328,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   harness on USART3 (`ModbusDsp`), while the request-SN check, if any, sits on the
   **dongle UART5** slave task, which the sim does not schedule — a separate
   factory-dongle harness, **not** the T02 USART2 work, which is done. The factory's
-  provisioned SN in the sim is also not its real one. Open; see HR002_006-SN.)
+  provisioned SN in the sim is also not its real one. Open; see identity.)
 - **HR 11 ResetSetting is one-shot.** Ours applies each set bit as an action and
   reads the register back as 0 (never stored) — `src/state/command.c`,
   dispatching: bit 0 → clear energy/runtime counters, bit 7 → `SCB->AIRCR`
@@ -380,15 +380,15 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
     outside that window. Fresh-boot factory probes confirm it: 1 / 60 / 255 accept,
     256 → exception 3. Our validator now enforces 1-255 for HR 23 and 24, so HR 24
     is off `OURS_DEVIATIONS` (8 vectors remain).
-    ([HR023_024](wiring/ARM-UART5-dongle/HR023_024-ConnectTime_ReconnectTime.md))
+    ([grid-protection](wiring/ARM-UART5-dongle/topics/grid-protection.md))
   - **HR 113 is gated on HR 112:** accepted only when HR 112 = 3 (values 1-3) or
     HR 112 = 1 (value 1 only). The bare boot has HR 112 = 0, so every value is
     refused. Our stateless validator stays permissive.
-    ([HR113](wiring/ARM-UART5-dongle/HR113-SetComposedPhase.md))
+    ([parallel](wiring/ARM-UART5-dongle/topics/parallel.md))
   - **HR 144 is gated on the battery type:** accepted only when HR 0 bits 8-9 = 1
     (lead-acid), then 480 .. min(HR 99, 580). The bare boot is lithium, so every
     value is refused. Our stateless validator stays permissive.
-    ([HR099_102](wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md))
+    ([battery-setup](wiring/ARM-UART5-dongle/topics/battery-setup.md))
 - **Caveat — verdicts are the cold-boot state.** Each probe is a fresh boot with no
   operating mode set, so registers the factory gates on a precondition (a running
   state, a mode, standby-only writes) show as `reject` here; that is the inverter's
@@ -450,7 +450,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 ## Q14 — HR 11 / HR 15 are dongle-reachable disruption commands (by design, but note them)
 
 - **Area:** dongle Modbus write (`0x06`) (`docs/44`,
-  `docs/wiring/ARM-UART5-dongle/HR011-ResetSetting.md`, `docs/wiring/ARM-UART5-dongle/HR015-ComAddr.md`)
+  `docs/wiring/ARM-UART5-dongle/topics/commands.md`, `docs/wiring/ARM-UART5-dongle/topics/device-settings.md`)
 - **Observed:** these are not bugs but they are the *only* way a frame on this
   bus visibly disrupts the inverter, so they are recorded here deliberately.
   **HR 11** is a command bitfield a single `0x06` write triggers — bit 7
@@ -472,7 +472,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 ## Q15 — 18kPV: the AC-First group HR 152-157 is half accepted-and-dropped, half refused
 
 - **Area:** dongle Modbus HR read/write on the **18kPV** (`FAAB-1Bxx_20240528_App`)
-  ([`HR152_157`](wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md#18kpv), [`docs/49`](49-18kpv-dwin-hmi.md))
+  ([`ac-first`](wiring/ARM-UART5-dongle/topics/ac-first.md#18kpv), [`docs/49`](49-18kpv-dwin-hmi.md))
 - **Observed:** the PDF documents HR 152-157 as three AC-First start/end windows,
   but this image has no AC-First feature. All six read 0. Writes to **152** and
   **155** are acknowledged with a normal echo and silently dropped. Writes to
@@ -490,7 +490,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 
 ## Q16 — 18kPV LCD formats power VPs as kW·0.1 while the ARM sends watts (resolved by a photo of a physical unit, and for `Pgen` by the generator-mode home page)
 
-- **Area:** 18kPV ARM → DWIN LCD (USART1) ([`IR007_009`](wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md#18kpv), [`docs/49`](49-18kpv-dwin-hmi.md))
+- **Area:** 18kPV ARM → DWIN LCD (USART1) ([`pv`](wiring/ARM-UART5-dongle/topics/pv.md#18kpv), [`docs/49`](49-18kpv-dwin-hmi.md))
 - **Observed:** the ARM fills PV/battery/load power VPs (`5002`, `5003`, `5021`,
   `5018`, `503A`, …) with the same `RAM ÷ 10` it serves on the Modbus IRs (1 W per
   the PDF). The LCD's display config renders those VPs as 4 integer + 1 decimal
@@ -527,7 +527,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   So both registers are 1 W. The `Pgen` field itself (VP `5056`, shown only while AC couple is enabled) was
   then seen on a second real panel: `1407W`, whole W, in the home page's AC-couple block
   ([provenance.md](wiring/ARM-UART5-dongle/provenance.md#18kpv-ac-couple-screenshot)). On the first photo it is
-  blank because AC couple is off; the `Notice` just above it is the status icon (VP `5010`), not `Pgen`. See [IR 121-126](wiring/ARM-UART5-dongle/IR121_126-generator.md#18kpv).
+  blank because AC couple is off; the `Notice` just above it is the status icon (VP `5010`), not `Pgen`. See [IR 121-126](wiring/ARM-UART5-dongle/topics/generator.md#18kpv).
 - **Web evidence on the LCD side (2026-12, not a rating signal):** EG4's LCD v18 release note on the public EG4
   forum (*Important update: LCD version 18 firmware*, Nov 2024) lists "power unit display on the LCD homepage from W to
   0.1kW". A user photo of a real v18 home page in the same thread shows every home power as `kW` with one decimal
@@ -541,7 +541,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 
 ## Q17 — 18kPV HR 66/74/82 are 0.1 kW, not the PDF's % (resolved, model difference)
 
-- **Area:** 18kPV dongle HR write/read ([`HR064_089`](wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv))
+- **Area:** 18kPV dongle HR write/read ([`schedules`](wiring/ARM-UART5-dongle/topics/schedules.md#18kpv))
 - **Observed:** on FAAB-1Bxx the AC-charge, charge-first and forced-discharge power
   registers hold **0.1 kW**: the LCD shows them as `kW` with one decimal, the 18kPV manual
   says "power (kW)", and a write is capped at rated power in 0.1 kW (cap + 1 gets an exception).
@@ -549,7 +549,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   PDF documents all three as % 0-100.
 - **Same pattern, found in the fan-out:**
   - HR 103 (MaxBackFlow): the LCD's `Max Export to Grid(kW)` shows it as 0.1 kW, default 120 = 12.0 kW. The PDF says %.
-  - HR 177 (GenRatePower): the LCD's `Gen rated power(kW)` shows it as 0.1 kW, default 120. The 12000XP serves watts, default 15000. The 18kPV manual (p.49) also calls the setting kW. The ARM's generator over-limit check confirms it without the LCD: 100 W per count ([HR 177](wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#generator-over-limit-warning-18kpv)).
+  - HR 177 (GenRatePower): the LCD's `Gen rated power(kW)` shows it as 0.1 kW, default 120. The 12000XP serves watts, default 15000. The 18kPV manual (p.49) also calls the setting kW. The ARM's generator over-limit check confirms it without the LCD: 100 W per count ([HR 177](wiring/ARM-UART5-dongle/topics/generator.md#generator-over-limit-warning-18kpv)).
 
   Under the re-rated provenance scale (only the 18kPV manual and LCD count as rating
   signals; a Modbus PDF unit difference doesn't count once the LCD rendering proves
@@ -562,7 +562,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 
 ## Q18 — 18kPV HR 112 refuses 0 but stores 4 as 0
 
-- **Area:** 18kPV dongle HR write ([`HR112`](wiring/ARM-UART5-dongle/HR112-SetSystemType.md#18kpv))
+- **Area:** 18kPV dongle HR write ([`parallel`](wiring/ARM-UART5-dongle/topics/parallel.md#18kpv))
 - **Observed:** on FAAB-1Bxx (factory defaults loaded):
   - HR 112 lives in bits 4-5 of a settings byte. A write of 1, 2 or 3 stores as-is.
   - A write of **0 gets an exception**, while **4 is accepted and stores 0**: only the low two bits are kept.
@@ -573,7 +573,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 
 ## Q19 — 18kPV write gates: HR 1 bit 3 (grid standard/type) and peak-shaving enable
 
-- **Area:** 18kPV dongle HR write ([`HR199_223`](wiring/ARM-UART5-dongle/HR199_223-beyond-spec.md#18kpv), HR 232 in [`HR224_255`](wiring/ARM-UART5-dongle/HR224_255-beyond-spec.md#18kpv))
+- **Area:** 18kPV dongle HR write ([`grid-power`](wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv), HR 232 in [`grid-power`](wiring/ARM-UART5-dongle/topics/grid-power.md#18kpv))
 - **Observed:** on FAAB-1Bxx:
   - HR 203 (grid regulation) and HR 205 (grid type) accept a value set chosen by **HR 1 bit 3**. With the bit set, they accept the US standards and the split-phase grid types; with it clear, the rest. HR 205 = 2 (`240V`) is never accepted.
   - HR 206/232 (peak-shaving power 1/2) are refused unless **HR 179 bit 7** (peak-shaving enable) is set.
@@ -584,8 +584,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 ## Q20 — AFCI: PV Arc can't be switched on over Modbus; default mask watches CH2/CH4 only; HR 180 unchecked and signed
 
 - **Area:** 12000XP AFCI (PV arc) board on UART4 → IR 140-152 / W001-W002
-  ([`IR140_152-AFCI`](wiring/ARM-UART5-dongle/IR140_152-AFCI.md),
-  [`HR176_180`](wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md))
+  ([`arc-fault`](wiring/ARM-UART5-dongle/topics/arc-fault.md))
 - **Versions (item 1 only):** a regression in EG4's 07. Over the emulated register server, 12000XP `ceaa-03`, `-04`, `-05` and
   Luxpower's `ceaa-06` keep bit 12; **`ceaa-07`** strips it, as do `ciaa-06`, `-0B` and `-0C`. The 6000XP `ccaa-xx12` and
   18kPV `FAAB-1B` keep it (emulated), and so does `ccaa-xx15` (static).
@@ -633,9 +632,9 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 ## Q21 — 18kPV: grid, load and generator energy counters skip every tick ≤ 100 W; `0x60` isn't integrated
 
 - **Area:** 18kPV energy counters
-  ([`IR028_059`](wiring/ARM-UART5-dongle/IR028_059-energy-counters.md#how-the-18kpv-counters-accumulate-static-trace--emulated),
-  [`IR153_235`](wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#load-energy-on-the-18kpv-ir-171-173),
-  [`IR000`](wiring/ARM-UART5-dongle/IR000-State.md#18kpv))
+  ([`energy`](wiring/ARM-UART5-dongle/topics/energy.md#how-the-18kpv-counters-accumulate-static-trace--emulated),
+  [`load-power`](wiring/ARM-UART5-dongle/topics/load-power.md#load-energy-on-the-18kpv-ir-171-173),
+  [`operating-state`](wiring/ARM-UART5-dongle/topics/operating-state.md#18kpv))
 - **Observed** (FAAB-1Bxx, `sub_0800e0e4`, static + emulated):
   1. Etogrid (IR 36), Etouser (IR 37), Egen (IR 124) and Eload (IR 171) add their power only while it is
      **above 100 W** (`cmp #0x3e8` on the 0.1 W value). Each half-second tick at or below that adds
@@ -654,7 +653,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 
 ## Q22 — 18kPV: the ARM itself writes IR 0 = 1 on DSP link loss (the 12000XP doesn't)
 
-- **Area:** 18kPV IR 0 ([`IR000`](wiring/ARM-UART5-dongle/IR000-State.md#18kpv))
+- **Area:** 18kPV IR 0 ([`operating-state`](wiring/ARM-UART5-dongle/topics/operating-state.md#18kpv))
 - **Observed:** after 101 empty reads of the DSP telemetry frame, `sub_080245cc` sets FaultCode bit 0
   (E000, `M3 Rx failure`) **and** writes IR 0 = `0x01` (`0x08024b48`). That lights the LED that only
   `0x01` lights. On the 12000XP IR 0 is a pass-through and an ARM-local E000 leaves it unchanged
@@ -665,7 +664,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 
 ## Q23 — 12000XP IR 22 splices a second status byte into ExitReason2's low nibble
 
-- **Area:** dongle IR 22 ([`IR020_025`](wiring/ARM-UART5-dongle/IR020_025-EPS-output.md))
+- **Area:** dongle IR 22 ([`off-grid-output`](wiring/ARM-UART5-dongle/topics/off-grid-output.md))
 - **Observed:** the getter serves `(0x2000bb6a & 0xfff0) | (0x2000bb6c & 0xf)`. `0x2000bb6a` is
   ExitReason2 (the HMI `ExitReason2:` row shows it whole). `0x2000bb6c` is a separate byte of the
   same USART2 frame (parser `sub_08025ab8`). So IR 22 and the HMI disagree in the low 4 bits.
@@ -679,7 +678,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 
 ## Q24 — 12000XP grid-protection registers hold 50 Hz defaults on a working 60 Hz unit
 
-- **Area:** dongle HR 25-62 ([`HR025_062`](wiring/ARM-UART5-dongle/HR025_062-grid-protection.md#real-unit-capture-12000xp))
+- **Area:** dongle HR 25-62 ([`grid-protection`](wiring/ARM-UART5-dongle/topics/grid-protection.md#real-unit-capture-12000xp))
 - **Observed:** a physical 12000XP on the grid at 60.0 Hz (IR 0 `0x10`, IR 15 = 6000) reads exactly
   the factory default set B: connect range 47.00-50.50 Hz, OF1 52.00 Hz, trip times 500/2000/….
   A 60 Hz grid is outside those windows, yet the unit runs on-grid.
@@ -722,7 +721,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 
 ## Q25 — 12000XP HR 21 bits 0/7/8 default on, but nothing reads them
 
-- **Area:** dongle HR 21 ([`HR021`](wiring/ARM-UART5-dongle/HR021-FuncEn.md#which-bits-the-12000xp-uses-prompted-by-the-18kpv))
+- **Area:** dongle HR 21 ([`function-switches`](wiring/ARM-UART5-dongle/topics/function-switches.md#which-bits-the-12000xp-uses-prompted-by-the-18kpv))
 - **Observed:** the factory defaults set EPSEn, ACChargeEn and SWSeamlesslyEn (`0x0381`, also read
   back from a real unit), but no ARM code reads bits 0, 2, 3, 5, 7, 8 or 14 and they reach no DSP
   config block. That still holds for bit 7 with AC charge by time and a window programmed.
@@ -766,7 +765,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 
 ## Q28 — 12000XP paralleled charge/discharge current capped at 3520 A, manual says 4480 A
 
-- **Area:** dongle HR 101/102 ([`HR099_102`](wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md)), parallel systems ([docs/52](52-parallel-operation.md) §4)
+- **Area:** dongle HR 101/102 ([`battery-setup`](wiring/ARM-UART5-dongle/topics/battery-setup.md)), parallel systems ([docs/52](52-parallel-operation.md) §4)
 - **Observed:** with HR 112 ≠ 0 and battery sharing on, `sub_0801af20` sets the HR 101/102 write
   limit to 35200 (×0.1 A), i.e. **3520 A**. HR 102 = 3520 is stored and 3521 is refused (exception 3).
 - **Expected:** the 12000XP manual v1.2.3 p.65 gives the charge-current range as "0 – 250 for a
@@ -793,7 +792,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 
 ## Q30 — 6000XP EG4 `ccaa-xx15xx_260519`: the front panel can't select battery brand 22 (BASCO)
 
-- **Area:** 6000XP setting 03 Lithium brand (HR 0 bits 10-14, [`HR000_001`](wiring/ARM-UART5-dongle/HR000_001-model-code.md))
+- **Area:** 6000XP setting 03 Lithium brand (HR 0 bits 10-14, [`identity`](wiring/ARM-UART5-dongle/topics/identity.md))
 - **Observed:** the panel's brand stepper offers 0-21, then jumps to 30, 31. EG4's `ccaa-xx15xx_260519`
   has the same 22/21 bounds as `ccaa-xx12xx`, so brands 22-29 can't be reached from the keys.
   Luxpower's `ccaa-xx15xx_260520` (same release, one day later) differs in exactly those 3 bytes:
@@ -847,7 +846,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Layout:** newest-first list of 20 six-word entries, shifted on each new event; no head pointer.
 - **Evidence:** `tools/hist_inject.py` on the 6000XP and 12000XP images (all checks pass on both; re-run on 2026-12-21 against current `main`: 22 and 21 checks pass).
   Each new entry also schedules a save to non-volatile memory (6000XP, static reading). Details:
-  [IR400_1119-event-history.md](wiring/ARM-UART5-dongle/IR400_1119-event-history.md#how-events-start-end-and-get-logged-injected-events).
+  [event-history](wiring/ARM-UART5-dongle/topics/event-history.md#how-events-start-end-and-get-logged-injected-events).
 - **Our firmware:** doesn't serve these ranges yet. If it does, matching the factory means rising-edge only
   and skipping bit 31, or else documenting the difference.
 - **Status:** confirmed in emulation (6000XP and 12000XP); no real-unit check.
@@ -863,7 +862,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   LCD only.
 - **Evidence:** `tools/hist_inject.py 18kpv` (16 checks pass, re-run 2026-12-21), which calls the firmware's own handler and HR serializer.
   Earlier docs said IR 186-499 always read 0; that was a cold boot with no HR read. Details:
-  [IR153_235-beyond-spec.md](wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#18kpv).
+  [diagnostics](wiring/ARM-UART5-dongle/topics/diagnostics.md#18kpv).
 - **Our firmware:** a client polling IR 0-239 in one block from an 18kPV gets settings in 186-239. Don't
   read anything into them.
 - **Status:** confirmed in emulation; no real-unit check.
@@ -877,7 +876,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   it runs past the 32-pack table and zeroes the 216 bytes after it, the CRC-32 table at `0x20005958`. That table is rebuilt
   before every CRC (`sub_0802fa98`), so no lasting harm is expected.
 - **Evidence:** `tools/perpack_probe.py` on `ceaa-07xx_vE_260214`, `ccaa-xx12xx_comm_250806` and `FAAB-1Bxx_20240528`; the CRC table's
-  use is static reading. Details: [Paging](wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#paging).
+  use is static reading. Details: [Paging](wiring/ARM-UART5-dongle/topics/battery-packs.md#paging).
 - **Our firmware:** if we serve this bank, keep the layout and the pack number. A fixed page per pack would need new registers.
 - **Status:** confirmed in emulation; no real unit with more than two packs.
 
@@ -910,7 +909,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Expected:** an exception, as for other refused values.
 - **Evidence:** func-06 writes through the factory write handlers in emulation (`0x0800EDC0` in `IAAB-16xx_20250925_APP_preENC`,
   `0x0800EFFC` in `IAAB-13xx_MIDBOX_M3_20250306_App`): with every port in mode 0 or 3, writing `0x0F0F` reads back 0; in mode 1 it reads
-  `0x000F`, in mode 2 `0x0F00`. See [GB-HR020](wiring/ARM-UART5-dongle/GB-HR020-SmartPortMode.md).
+  `0x000F`, in mode 2 `0x0F00`. See [gridboss-smart-ports](wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md).
 - **Verdict:** write the mode first, then the enable, and read HR 229 back. We don't reimplement this device, so there is nothing to
   replicate.
 - **Status:** confirmed in emulation on both images; no real-unit check.
@@ -923,7 +922,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   125 A, 66 A for 60 A.
 - **Evidence:** the constant `0x320` (800, in 0.1 A) in `0x080387A8` of `IAAB-16xx_20250925_APP_preENC` and in `0x0803848C` of
   `IAAB-13xx_MIDBOX_M3_20250306_App`. The other seven match the manual. Table in
-  [GB-IR001_025](wiring/ARM-UART5-dongle/GB-IR001_025-voltages-currents.md#which-current-is-which).
+  [gridboss-voltages-powers](wiring/ARM-UART5-dongle/topics/gridboss-voltages-powers.md#which-current-is-which).
 - **Verdict:** likely a constant that missed the 10 % margin (guess). How long the current must stay over the limit wasn't
   measured. We don't reimplement this device, so there is nothing to replicate.
 - **Status:** read from the code of both images; not run in emulation, no real-unit check.
@@ -952,7 +951,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Verdict:** the voltage offsets may have the wrong sign in the code or in the manual (guess). A generator near a limit can be refused
   although the manual allows it. We don't reimplement this device, so there is nothing to replicate.
 - **Status:** confirmed in emulation on both images; no real-unit check. See
-  [GB-IR120_130](wiring/ARM-UART5-dongle/GB-IR120_130-status-frequency.md).
+  [gridboss-status](wiring/ARM-UART5-dongle/topics/gridboss-status.md).
 
 ## Q42 — GridBOSS HR 2000 and 2001 refuse every write
 
@@ -961,7 +960,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Evidence:** the checks at `0x0801974E` and `0x08019752` of `IAAB-16xx_20250925_APP_preENC` return 0 for any input. Func-06 writes of 47 values were all refused in
   emulation, on `IAAB-13xx_MIDBOX_M3_20250306_App` too. Nothing reads the two words except the serializer.
 - **Verdict:** likely unfinished settings (guess). Leave them alone. We don't reimplement this device, so there is nothing to replicate.
-- **Status:** confirmed in emulation on both images; no real-unit check. See [GB-HR2000_2107](wiring/ARM-UART5-dongle/GB-HR2000_2107-smart-load-options.md).
+- **Status:** confirmed in emulation on both images; no real-unit check. See [gridboss-smart-ports](wiring/ARM-UART5-dongle/topics/gridboss-smart-ports.md).
 
 ## Q43 — GridBOSS IR 555 and up move by one between versions
 
@@ -973,7 +972,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   the variables by their other uses agrees for all 35 that have any (`tools/gridboss_ir_layout.py`).
 - **Verdict:** a filler count changed; no register was removed (an earlier version of this entry guessed that). Likely a fix, since 36 made the block one longer than its read window
   (inferred). Choose the map from HR 9's high byte, and only for versions we have looked at.
-- **Status:** confirmed in emulation on both images; no real-unit check. See [GB-IR500_599](wiring/ARM-UART5-dongle/GB-IR500_599-diagnostics.md#which-layout-a-unit-has).
+- **Status:** confirmed in emulation on both images; no real-unit check. See [gridboss-status](wiring/ARM-UART5-dongle/topics/gridboss-status.md#which-layout-a-unit-has).
 
 ## Q44 — GridBOSS IAAB-11 answers reads from IR 500 up with leftover data
 
@@ -992,7 +991,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Evidence:** the HR serializer `0x0801EBD0` in `IAAB-16xx_20250925_APP_preENC` reads `0x2000A566` for both HR 4112 and HR 4113; the gain itself is at `0x2000A568`. In emulation a write to HR 4113 changed
   `0x2000A568` and the readback stayed at 1024.
 - **Verdict:** a copy-and-paste slip (inferred). Harmless outside a calibration bench. We don't reimplement this device, so there is nothing to replicate.
-- **Status:** confirmed in emulation; no real-unit check. See [GB-HR4097_4509](wiring/ARM-UART5-dongle/GB-HR4097_4509-calibration-service.md).
+- **Status:** confirmed in emulation; no real-unit check. See [gridboss-service](wiring/ARM-UART5-dongle/topics/gridboss-service.md).
 
 ## Q46 — GridBOSS over-current trips after about five minutes, not one
 

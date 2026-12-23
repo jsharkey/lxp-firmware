@@ -11,7 +11,7 @@
  * slot si lives in regs[si/8] bits [2*(si%8) + 1 : 2*(si%8)], so HR 126 holds
  * Time0 (bits 0-1) .. Time7 (bits 14-15), HR 127 holds Time8..Time15, and so on.
  * (Layout per the EG4 18kPV-12LV Modbus protocol; see
- * docs/wiring/ARM-UART5-dongle/HR126_131-OptimalChg_DisChg.md.)
+ * docs/wiring/ARM-UART5-dongle/topics/ac-charge.md.)
  *
  * The ARM would look up the current slot's mark against the clock, like the
  * AC-First windows (inv/acfirst.h). NOTE: the ceaa-07xx factory image does NOT

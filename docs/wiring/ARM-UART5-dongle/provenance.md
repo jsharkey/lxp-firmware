@@ -1,6 +1,6 @@
 # Register provenance — how each IR/HR field is sourced, traced and rated
 
-This file defines **how every per-register file in this directory states where
+This file defines **how every topic file in this directory states where
 its facts come from and how sure we are**. Each `IR*`/`HR*` file carries a
 `## Provenance & confidence` section in the format below, so that a downstream
 consumer (e.g. the `lxp-esphome` register TSVs) can take name, unit, scale and
@@ -34,13 +34,13 @@ whole `W`, no decimal, which also happens to match the Modbus PDF. Cite it as "1
 | battery | `0%`, `0.0V`, `19W` | `5012`, `5013`, `5018` | IR 5, IR 4, IR 10/11 |
 | grid | `59.99Hz`, `253.4V`, `10527W` | `5035`, `5034`, `503A` | IR 15, IR 12, IR 26/27 |
 | UPS | `0W`, `252.9V`, `59.99Hz` | `505F`, `505B`, `505E` | IR 24, IR 20, IR 23 |
-| house | `0W` | `504D` | IR 114 (settled later by emulation, see [IR 68-139](IR068_139-reserved-gaps.md)) |
+| house | `0W` | `504D` | IR 114 (settled later by emulation, see [IR 68-139](topics/diagnostics.md)) |
 | status | `Notice` with a red dot | `5010` | IR 60-63: icon 120 `Normal` (both words 0), 121 `Notice` (a warning bit), 122 `Error` (a fault bit; wins over a warning) |
 
 `Pgen` (VP `5056` @392,117, IR 123/153, just below `Notice`) is blank: AC couple is off on this unit, so the
 filler writes 0 there. Earlier notes said `Pgen`'s spot showed `Notice`; that was the status icon (VP `5010` @416,70).
 The generator power's unit was later settled without it: in generator mode the grid-block field `503A` above carries
-IR 123 ([IR 121-126](IR121_126-generator.md#18kpv)).
+IR 123 ([IR 121-126](topics/generator.md#18kpv)).
 
 ### 18kPV AC-couple screenshot
 
@@ -54,7 +54,7 @@ panel reads `LCD Version: 14`; clock 2024-10-01; off-grid (grid `0.00Hz 0.0V 0W`
 | AC-couple block | PV + string-inverter icon (icon 382), `1407W`, arrow down to the inverter | `505A`, `5056`, `50AA` | HR 179 bit 11 / IR 77 bit 2 (icon), **IR 153** (W), IR 77 bit 1 (arrow) |
 
 It shows `Pgen` (VP `5056`) as whole `W`, the last home power field whose format was unseen
-([IR 153-235](IR153_235-beyond-spec.md#the-ac-couple-block-on-the-18kpv-home-page-screenshot--lcd-files)).
+([IR 153-235](topics/ac-couple-smart-load.md#the-ac-couple-block-on-the-18kpv-home-page-screenshot--lcd-files)).
 The other fields (PV `0.4V 0W` …, battery `78% 53.6V 1066W`, UPS `381W 242.4V 60.00Hz`, house `0W`, energy panel)
 render as on the first photo.
 
@@ -292,7 +292,7 @@ A register that qualifies is raised attribute by attribute. The row isn't *trace
 ### Battery firmware (owner decision, 2026-12)
 
 For a register that passes on what a battery sent, the **EG4 battery's own firmware** is rating evidence for the field's meaning and unit.
-Used for [IR 5000-5126](IR5000_5126-perpack.md#what-the-battery-sends).
+Used for [IR 5000-5126](topics/battery-packs.md#what-the-battery-sends).
 
 - **It gives medium,** together with a firmware trace showing that the inverter serves the battery's value unchanged. It doesn't stand in for the
   manual or the HMI/LCD, so it can't reach high.
@@ -313,9 +313,9 @@ A served field, or a bit or bit-field of a served word, rates **n/a (unused)** o
    For a bit, each remaining reader of the word is shown to mask the bit out: its `ubfx`/`tst`/`ands`/`lsrs` never selects it.
 2. **DSP, black-box.** Two different values are each written on a fresh boot, then every ARM → DSP config block is built (blocks 0-11, the full 64-byte frame). Not one byte may differ, residue offsets included. A control register in the same run must move its known byte (HR 21 bit 1 → block 0 `0x2c` on the 12000XP). For a bit, the two values are the boot word and the boot word with that bit flipped.
 
-   **Or, receive-side (amended 2026-12, owner decision):** the bytes move, but every block they land in is shown to be discarded by that model's DSP. The DSP image's config parser is decompiled and its machine code read, and it has no case for those block ids. It must also be shown to be the DSP's only reader of the receive buffer. The cell then names the DSP image as well as the ARM image. Example: 6000XP blocks 8 and 10, which `CCAA-xxxx12` drops ([trace](HR025_062-grid-protection.md#6000xp-the-dsp-discards-the-trip-times)).
+   **Or, receive-side (amended 2026-12, owner decision):** the bytes move, but every block they land in is shown to be discarded by that model's DSP. The DSP image's config parser is decompiled and its machine code read, and it has no case for those block ids. It must also be shown to be the DSP's only reader of the receive buffer. The cell then names the DSP image as well as the ARM image. Example: 6000XP blocks 8 and 10, which `CCAA-xxxx12` drops ([trace](topics/grid-protection.md#6000xp-the-dsp-discards-the-trip-times)).
 
-   **Or, parsed but never read (amended 2026-12, owner decision):** the DSP parser does handle the block, but the bytes carrying the field land in DSP RAM that nothing reads. Every reader of that RAM is listed from the decompiled image: all resolved references, plus forced disassembly of the leftover non-blank words (`tools/ghidra/DumpRefs.java`, `tools/ghidra/Gaps.java`). The only accesses may be the parser's own stores. Any direct-page access the tool couldn't resolve must be shown to point elsewhere, and no pointer register may be loaded with an address in the range. If the parser stops before the field's bytes, that also counts: the field is never read off the frame. As with the drop case, the cell names the DSP image. Example: HR 59-62 on `CCAA-xxxx15` ([trace](HR025_062-grid-protection.md#hr-59-62-never-used-on-either-model)).
+   **Or, parsed but never read (amended 2026-12, owner decision):** the DSP parser does handle the block, but the bytes carrying the field land in DSP RAM that nothing reads. Every reader of that RAM is listed from the decompiled image: all resolved references, plus forced disassembly of the leftover non-blank words (`tools/ghidra/DumpRefs.java`, `tools/ghidra/Gaps.java`). The only accesses may be the parser's own stores. Any direct-page access the tool couldn't resolve must be shown to point elsewhere, and no pointer register may be loaded with an address in the range. If the parser stops before the field's bytes, that also counts: the field is never read off the frame. As with the drop case, the cell names the DSP image. Example: HR 59-62 on `CCAA-xxxx15` ([trace](topics/grid-protection.md#hr-59-62-never-used-on-either-model)).
 3. **No reachable HMI/LCD field** shows or edits it. If a panel shows it, the user can see it, and that counts as a use.
 4. **Release named.** The cell names the image checked, e.g. `ceaa-07xx`. A later release that starts using the field reverses the rating for that release.
 
@@ -343,9 +343,9 @@ A served field, or a bit or bit-field of a served word, rates **n/a (unused)** o
   - Fields the LCD shows, by part 3: HR 12-14, 20, 147, 176, 178, 227, 228.
   - Fields with a real consumer, e.g. HR 180, which the AFCI check `sub_080255f8` compares.
   - HR 120 bit 0: the packer `sub_0801e80a` copies its whole low byte.
-- **Follow-up:** unlike the 12000XP, the 6000XP pushes its grid trip times (HR 31/32, 35/36, 39/40, 44/45, 48/49) to the DSP, so the "main period" unit can be traced in the 6000XP DSP image (`CCAA-xxxx12`). **Done (2026-12):** the DSP parser has no case for blocks 8 or 10, so it discards the trip times and trip points ([trace](HR025_062-grid-protection.md#6000xp-the-dsp-discards-the-trip-times)). The owner accepted receive-side proof for part 2, and HR 27-36, 38-40, 42-45, 48 and 49 moved to n/a on the 6000XP.
+- **Follow-up:** unlike the 12000XP, the 6000XP pushes its grid trip times (HR 31/32, 35/36, 39/40, 44/45, 48/49) to the DSP, so the "main period" unit can be traced in the 6000XP DSP image (`CCAA-xxxx12`). **Done (2026-12):** the DSP parser has no case for blocks 8 or 10, so it discards the trip times and trip points ([trace](topics/grid-protection.md#6000xp-the-dsp-discards-the-trip-times)). The owner accepted receive-side proof for part 2, and HR 27-36, 38-40, 42-45, 48 and 49 moved to n/a on the 6000XP.
   - HR 226 bit 15: its second byte `0x20006bdf` isn't traced.
-- **HR 59-62 (2026-12):** moved to n/a on receive-side proof. They ride block 8, which `CCAA-xxxx12` drops ([trace](HR025_062-grid-protection.md#hr-59-62-never-used-on-either-model)). The newer `CCAA-xxxx15` parses block 8 but never reads the HR 59-61 word, and stops before HR 62. The owner accepted that as proof (the parsed-but-never-read branch of part 2), so the cells hold on that release too. HR 63 followed on the same evidence (block 8 `0x15`), and on the 12000XP by the standard sweep ([HR063](HR063-PowerSoftStartSlope.md#never-used-on-the-12000xp-or-6000xp)).
+- **HR 59-62 (2026-12):** moved to n/a on receive-side proof. They ride block 8, which `CCAA-xxxx12` drops ([trace](topics/grid-protection.md#hr-59-62-never-used-on-either-model)). The newer `CCAA-xxxx15` parses block 8 but never reads the HR 59-61 word, and stops before HR 62. The owner accepted that as proof (the parsed-but-never-read branch of part 2), so the cells hold on that release too. HR 63 followed on the same evidence (block 8 `0x15`), and on the 12000XP by the standard sweep ([inverter-power](topics/inverter-power.md#never-used-on-the-12000xp-or-6000xp)).
 
 **18kPV pass (2026-12, `FAAB-1Bxx_20240528_App`).** Part 2 uses [`tools/dsppush18k.py`](../../../tools/dsppush18k.py).
 - **The harness.** The 18kPV's ARM builds a different frame from the other two models. The sender `sub_08024320` clears a fixed 0x28-byte buffer at `0x2000922c`, writes header `0x43` and three status bytes, then calls the per-block filler `sub_08023064(4)`. The filler stores the block id (`0x20009aec`) at byte 4 and that block's big-endian fields at 5-`0x24`. The sender advances the id, wrapping at 8, so there are blocks 0-7. Each write starts from `tools/write6k.py`'s `Writer18k` snapshot (model code 6, sanitizer run, factory defaults); then blocks 0-7 are filled into the buffer pre-set to `0xa5` and compared over `0x40` bytes. Control: HR 21 bit 1 moves block 5 `0x8`, where the filler packs HR 21's low byte.
@@ -360,7 +360,7 @@ A served field, or a bit or bit-field of a served word, rates **n/a (unused)** o
   - HR 126-131: `sub_0800f908` reads them.
   - HR 133: the writer recomputes HR 99/100 from it, so a write has an effect.
   - HR 228: `sub_0800d4c6` reads it.
-- **HR 120 bit 7, followed up (2026-12):** the copies above are a settings sync, and no code acts on the bit ([trace](HR120-SysEnable.md#generator-charge-type-on-the-18kpv)). It stays low, because this rule counts copies as readers.
+- **HR 120 bit 7, followed up (2026-12):** the copies above are a settings sync, and no code acts on the bit ([trace](topics/function-switches.md#generator-charge-type-on-the-18kpv)). It stays low, because this rule counts copies as readers.
 - **Not tested:** the 30 one-value fields, and receive-side proof. No 18kPV DSP image was in lxp-factory at the time; `FAAB-xx1C` (Para075 and Para375) is there now.
 
 - Another model's use, or non-use, of the same register is never evidence.
@@ -420,18 +420,18 @@ test disagrees. Every override is listed here:
 | IR 30 Epv3_day, IR 44-45 Epv3_all, **18kPV** | ~~high~~ **retired 2026-12** | very high | was: publish the PV3 energy so the downstream PV energy sum covers all three strings. The [LCD Menu Map](#the-18kpv-lcd-menu-map) p.14 glossary gives `Epv3_day`/`Epv3_all` in kWh, so the evidence alone is now very high and the override isn't needed |
 | IR 170 Pload (LOAD), **12000XP** | low | medium | **never publish on the 12000XP** (owner decision, 2026-12): it is easily confused with the home-screen house figure, which is a different value (the Grid-tab `Pload`, no register). Downstream derives load power from the same equation's published terms (`Peps + max(0, Pinv − Prec + Ptouser − Ptogrid − Paccouple)`), so the power and the energy counter sum agree term for term |
 | IR 123 GenPower, **18kPV** | high | medium | publish IR 123 on the 18kPV (owner decision, 2026-12). It is the GEN-port power: the home page prints it in the grid block while the AC input is a generator, and (as IR 153) in the AC-couple block while AC couple is enabled; both render whole `W` on real panels. Not raised on evidence because the 18kPV manual names no generator reading |
-| IR 170 Pload, **18kPV** | high | low | publish IR 170 directly (owner decision, 2026-12). The 18kPV integrates IR 170 into its own Consumption energy IR 171-173 (high on evidence, LCD home `Consumption`), so the power and that energy agree. Accepted knowing it differs from the LCD's power figures (IR 114 + IR 24), exactly except while AC couple is enabled ([IR 153-235](IR153_235-beyond-spec.md#does-ir-170-match-what-the-lcd-draws-emulated)). The equation is proven by emulation; the evidence-alone rating is low because no LCD field shows IR 170 and no manual defines it |
-| HR 75 ChgFirstSOCLimit, HR 201 PVChgFirstStopVolt, **12000XP**, **6000XP** | low | high; HR 201 on the 6000XP low | **never publish** (owner decision, 2026-12): they act only in an AC First window, and hand PV to the loads only with hybrid mode on. On the grid selector our readings show (HR 0 bits 0-4 = 1) newer firmware ignores them and older 6000XP firmware wastes the PV ([trace](HR064_089-charge-discharge-schedule.md#what-hr-75-and-hr-201-stop-on-the-xps)). Replaces an override that published HR 201 on the 6000XP. The 18kPV keeps its ratings |
-| HR 237 GenCoolTime, **6000XP** | high | low | publish the generator cool-down time on the 6000XP (owner decision, 2026-12). Its ARM runs the same timers with the same 0.1 min scale as the 12000XP, whose HMI shows the setting ([trace](HR224_255-beyond-spec.md#generator-cool-down)). Not raised on evidence because the 6000XP has no LCD field for it and its manual is silent |
-| IR 98 BatCurrent_BMS, **12000XP**, **6000XP** | high | medium | publish the battery current on every model (owner decision, 2026-12). The 18kPV shows the same register on its LCD in 0.1 A, and all three pass the BMS's value on unscaled ([scale](IR081_106-BMS.md#ir-98-is-01-a)). Not raised on evidence because no 12000XP or 6000XP screen or manual shows it. Not checked on a real unit under load |
-| IR 126 b8 ACFirstActive, **12000XP**, **6000XP** | high | medium | publish *AC First window active* (owner decision, 2026-12). Both run the same evaluator, and the bit follows the clock and HR 152-157 over Modbus ([trace](IR121_126-generator.md#ac-first-window-active-ir-126-bit-8)). Not raised on evidence because no screen or manual shows it, and the Modbus PDF calls IR 126 generator energy. It says the clock is inside a window, not that the grid carries the loads. Not checked on a real unit with known window settings |
-| IR 77 bit 4 Smart Load active, **12000XP**, **6000XP** | high (provisional) | medium | publish it (owner decision, 2026-12): it tells "port on, nothing drawing" from "port held off", which both read 0 W on IR 232. Both images follow the documented Smart Load rules in 600/600 steps ([trace](IR153_235-beyond-spec.md#ir-232-on-the-6000xp)). Not raised on evidence because no screen shows it. 12000XP firmware before `07xx` reads 0. Pending a real-unit test |
-| IR 232 Psmart, **6000XP** | high (provisional) | low | publish the smart load power as on the 12000XP (owner decision, 2026-12). The same sign gap as IR 153: the two images agree only with the DSPs' opposite signs modelled ([trace](IR153_235-beyond-spec.md#ir-232-on-the-6000xp)). The owner wants it high on the 12000XP too, where the evidence already gives high, so it isn't marked as an override there. Pending a real-unit test |
-| IR 0 State codes `0x01`, `0x02`, `0x04`, `0x08`, `0x0C`, `0x10`, `0x14`, `0x20`, `0x28`, `0x40`, `0x60`, `0x80`, `0x88`, `0xC0`, **18kPV** | high | medium; `0x60` low | publish the operating mode as text (owner decision, 2026-12). The DSP's state machine enters each code under the conditions its name states ([trace](IR000-State.md#the-18kpv-dsps-state-machine-static-trace--emulated)). Not raised on evidence because the LCD shows only the number and no 18kPV manual lists the codes. No document lists `0x60`, so its name is ours. Not checked on a real unit |
-| HR 110 bit 10 hybrid mode, **12000XP**, **6000XP** | low | medium; 6000XP low | **never publish** (owner decision, 2026-12): the firmware refuses it on the grid selector our readings show (HR 0 bits 0-4 = 1), and the EG4 manuals don't offer it. It is locked out, not unused ([trace](HR110-FunctionEn1.md#is-hybrid-mode-dead-12000xp-and-6000xp)) |
-| HR 21 bit 15 FeedInGridEn, HR 103 MaxBackFlow, **12000XP**, **6000XP** | low | very high; 6000XP low | **never publish** (owner decision, 2026-12): the 12000XP manual (p.43) says the unit can't sell back, and normal export needs hybrid mode, which is locked out. Still writable: with AC couple on, HR 21 bit 15 alone keeps AC-coupled PV connected while the grid is present, so surplus could reach the grid ([trace](HR110-FunctionEn1.md#is-hybrid-mode-dead-12000xp-and-6000xp)). The 18kPV keeps its ratings |
-| IR 26 Ptogrid, IR 36 Etogrid_day, IR 56-57 Etogrid_all, **12000XP**, **6000XP** | low | very high | don't publish (owner decision, 2026-12): with hybrid mode locked out they read 0 unless AC couple and HR 21 bit 15 are both on, even while power flows to the grid ([trace](IR026_027-Ptogrid_Ptouser.md#export-writer-and-its-gate)). Downstream still reads them internally as terms of its load sums. The 18kPV keeps its ratings |
-| HR 23 ConnectTime, HR 24 ReconnectTime, **6000XP** | low | high | don't publish (owner decision, 2026-12): `CCAA-xxxx12` drops the block that carries them, and `CCAA-xxxx15` uses them only with HR 0 bits 0-4 = 3 or 4 ([trace](HR023_024-ConnectTime_ReconnectTime.md#6000xp-where-they-go)). The 12000XP needs no override: they are n/a (unused) there. The 18kPV keeps its ratings |
+| IR 170 Pload, **18kPV** | high | low | publish IR 170 directly (owner decision, 2026-12). The 18kPV integrates IR 170 into its own Consumption energy IR 171-173 (high on evidence, LCD home `Consumption`), so the power and that energy agree. Accepted knowing it differs from the LCD's power figures (IR 114 + IR 24), exactly except while AC couple is enabled ([IR 153-235](topics/load-power.md#does-ir-170-match-what-the-lcd-draws-emulated)). The equation is proven by emulation; the evidence-alone rating is low because no LCD field shows IR 170 and no manual defines it |
+| HR 75 ChgFirstSOCLimit, HR 201 PVChgFirstStopVolt, **12000XP**, **6000XP** | low | high; HR 201 on the 6000XP low | **never publish** (owner decision, 2026-12): they act only in an AC First window, and hand PV to the loads only with hybrid mode on. On the grid selector our readings show (HR 0 bits 0-4 = 1) newer firmware ignores them and older 6000XP firmware wastes the PV ([trace](topics/schedules.md#what-hr-75-and-hr-201-stop-on-the-xps)). Replaces an override that published HR 201 on the 6000XP. The 18kPV keeps its ratings |
+| HR 237 GenCoolTime, **6000XP** | high | low | publish the generator cool-down time on the 6000XP (owner decision, 2026-12). Its ARM runs the same timers with the same 0.1 min scale as the 12000XP, whose HMI shows the setting ([trace](topics/generator.md#generator-cool-down)). Not raised on evidence because the 6000XP has no LCD field for it and its manual is silent |
+| IR 98 BatCurrent_BMS, **12000XP**, **6000XP** | high | medium | publish the battery current on every model (owner decision, 2026-12). The 18kPV shows the same register on its LCD in 0.1 A, and all three pass the BMS's value on unscaled ([scale](topics/bms.md#ir-98-is-01-a)). Not raised on evidence because no 12000XP or 6000XP screen or manual shows it. Not checked on a real unit under load |
+| IR 126 b8 ACFirstActive, **12000XP**, **6000XP** | high | medium | publish *AC First window active* (owner decision, 2026-12). Both run the same evaluator, and the bit follows the clock and HR 152-157 over Modbus ([trace](topics/generator.md#ac-first-window-active-ir-126-bit-8)). Not raised on evidence because no screen or manual shows it, and the Modbus PDF calls IR 126 generator energy. It says the clock is inside a window, not that the grid carries the loads. Not checked on a real unit with known window settings |
+| IR 77 bit 4 Smart Load active, **12000XP**, **6000XP** | high (provisional) | medium | publish it (owner decision, 2026-12): it tells "port on, nothing drawing" from "port held off", which both read 0 W on IR 232. Both images follow the documented Smart Load rules in 600/600 steps ([trace](topics/ac-couple-smart-load.md#ir-232-on-the-6000xp)). Not raised on evidence because no screen shows it. 12000XP firmware before `07xx` reads 0. Pending a real-unit test |
+| IR 232 Psmart, **6000XP** | high (provisional) | low | publish the smart load power as on the 12000XP (owner decision, 2026-12). The same sign gap as IR 153: the two images agree only with the DSPs' opposite signs modelled ([trace](topics/ac-couple-smart-load.md#ir-232-on-the-6000xp)). The owner wants it high on the 12000XP too, where the evidence already gives high, so it isn't marked as an override there. Pending a real-unit test |
+| IR 0 State codes `0x01`, `0x02`, `0x04`, `0x08`, `0x0C`, `0x10`, `0x14`, `0x20`, `0x28`, `0x40`, `0x60`, `0x80`, `0x88`, `0xC0`, **18kPV** | high | medium; `0x60` low | publish the operating mode as text (owner decision, 2026-12). The DSP's state machine enters each code under the conditions its name states ([trace](topics/operating-state.md#the-18kpv-dsps-state-machine-static-trace--emulated)). Not raised on evidence because the LCD shows only the number and no 18kPV manual lists the codes. No document lists `0x60`, so its name is ours. Not checked on a real unit |
+| HR 110 bit 10 hybrid mode, **12000XP**, **6000XP** | low | medium; 6000XP low | **never publish** (owner decision, 2026-12): the firmware refuses it on the grid selector our readings show (HR 0 bits 0-4 = 1), and the EG4 manuals don't offer it. It is locked out, not unused ([trace](topics/function-switches.md#is-hybrid-mode-dead-12000xp-and-6000xp)) |
+| HR 21 bit 15 FeedInGridEn, HR 103 MaxBackFlow, **12000XP**, **6000XP** | low | very high; 6000XP low | **never publish** (owner decision, 2026-12): the 12000XP manual (p.43) says the unit can't sell back, and normal export needs hybrid mode, which is locked out. Still writable: with AC couple on, HR 21 bit 15 alone keeps AC-coupled PV connected while the grid is present, so surplus could reach the grid ([trace](topics/function-switches.md#is-hybrid-mode-dead-12000xp-and-6000xp)). The 18kPV keeps its ratings |
+| IR 26 Ptogrid, IR 36 Etogrid_day, IR 56-57 Etogrid_all, **12000XP**, **6000XP** | low | very high | don't publish (owner decision, 2026-12): with hybrid mode locked out they read 0 unless AC couple and HR 21 bit 15 are both on, even while power flows to the grid ([trace](topics/grid-power.md#export-writer-and-its-gate)). Downstream still reads them internally as terms of its load sums. The 18kPV keeps its ratings |
+| HR 23 ConnectTime, HR 24 ReconnectTime, **6000XP** | low | high | don't publish (owner decision, 2026-12): `CCAA-xxxx12` drops the block that carries them, and `CCAA-xxxx15` uses them only with HR 0 bits 0-4 = 3 or 4 ([trace](topics/grid-protection.md#6000xp-where-they-go)). The 12000XP needs no override: they are n/a (unused) there. The 18kPV keeps its ratings |
 
 Home-column overrides ([the home columns](#the-home-columns-12000xp-home-18kpv-home)), owner decisions 2026-12:
 
@@ -708,7 +708,7 @@ model's self-check). The panel is decoded through the firmware's own tables: the
   firmware trace backs it: IR 13 and IR 121 read the same RAM, as do IR 115-119 and HR 2-6, and
   HR 204 and HR 147. Where the manual gives a default, the cell says whether the code default agrees.
   IR 64-67 keep the medium rating from the earlier static read
-  ([IR 64-67](IR064_067-temperatures.md#6000xp)).
+  ([IR 64-67](topics/temperatures-fans.md#6000xp)).
 - **n/a**: **not served** (the getter reads no RAM and returns a constant), as for every model.
 - **low**: served but the 6000XP manual is silent (Modbus PDF only, as on the 18kPV), or a slot the 12000XP or 18kPV reuses for
   something else whose 6000XP use isn't traced (e.g. IR 14, 21, 22, 123-126).
@@ -784,7 +784,7 @@ with the reason each one passed or failed: [docs/56](../../56-6000xp-dsp-ingest-
 **Rule A in reverse: IR 195/196 on the 12000XP** (owner decision, 2026-12). Rule A carries ratings from the 12000XP to the 6000XP
 only. For these two rows it was applied the other way, because the 6000XP is the model whose LCD and manual name them. The bar
 was higher than kind 1 alone: the same tag 11 frame fields on both ARMs, **and** the same measuring routine in both DSP images
-([trace](IR153_235-beyond-spec.md#ir-195-and-196-on-the-12000xp)). `12000XP traced` stays `no`. This is not a general rule: another row needs its own
+([trace](topics/generator.md#ir-195-and-196-on-the-12000xp)). `12000XP traced` stays `no`. This is not a general rule: another row needs its own
 decision.
 
 **Rule B: per-leg sums.** A split-phase line value (L1-L2) whose two per-leg (L-N) registers are
@@ -893,7 +893,7 @@ Emulated (`tools/factory_hmi.py` boot to the overview, a read-watch on every IR 
 | 4 | battery W, %, V | IR 10 / 11 (by direction), IR 5 low byte (SOC), IR 4 | `sub_0800af68` |
 | 5 | EPS W, V, Hz | IR 24, 20, 23 | `sub_0800b350` |
 | 6 | grid or generator: icon, Hz, V, W, flow arrows | IR 77 bit 0 (icon); grid branch IR 15, 12; generator branch IR 122, 121 (= IR 13's RAM); IR 26 / 27 (by direction; in the generator branch IR 27 is the generator's power); arrows from IR 26, 27, 16, 17, 153 (IR 16/17 overridden to `no`) | `sub_0800b51c` |
-| 7 | house (on-grid load) W | — (the Grid-tab `Pload`, which no register serves; see [IR 153-235](IR153_235-beyond-spec.md)) | `sub_0800b46c` |
+| 7 | house (on-grid load) W | — (the Grid-tab `Pload`, which no register serves; see [IR 153-235](topics/load-power.md)) | `sub_0800b46c` |
 | AC-couple block | W, only while IR 77 bit 2 is set | IR 153, IR 77 bit 2 | `sub_0800bb04` |
 
 The boot render showed the warning header (`Warning:06`), so the state-text branch was
@@ -903,13 +903,13 @@ confirmed statically, not by a render. SOH (IR 5 high byte) isn't drawn.
 
 `tools/dgus.py vars --page 8` lists every field on the page; `tools/trace18k.py ir 0 240` gives the
 same-RAM VP for each register; `tools/dwin_vp_trace.py` lists the RAM read by each VP the tool
-can't pair (gated copies and icons). The per-register `### 18kPV` sections give the details.
+can't pair (gated copies and icons). The `## 18kPV` sections of the topic files give the details.
 
 | block | shows | registers |
 |---|---|---|
 | PV | 3 lines, V and W | IR 1-3 (`5000`, `5001`, `500F`), IR 7-9 (`5002`, `5003`, `5021`) |
 | battery | %, V, W; SOC icon | IR 5 low byte (`5012`, icon `5015`), IR 4 (`5013`), IR 10 / 11 (`5018`) |
-| grid | icon, Hz, V, W, arrow | IR 77 bit 0 (icon `5031`), IR 15 (`5035`), IR 12 (`5034`), IR 26 / 27 (`503A` = their sum, arrow `503B` by direction). **Generator mode** (IR 77 bit 0 = 1): generator icon, V and Hz blank, `503A` = IR 123 ([IR 121-126](IR121_126-generator.md#18kpv)) |
+| grid | icon, Hz, V, W, arrow | IR 77 bit 0 (icon `5031`), IR 15 (`5035`), IR 12 (`5034`), IR 26 / 27 (`503A` = their sum, arrow `503B` by direction). **Generator mode** (IR 77 bit 0 = 1): generator icon, V and Hz blank, `503A` = IR 123 ([IR 121-126](topics/generator.md#18kpv)) |
 | inverter | flow arrow | `5045` from IR 16 / 17 (overridden to `no`) |
 | UPS | W, V, Hz | IR 24 (`505F`), IR 20 (`505B`), IR 23 (`505E`) |
 | house | W | IR 114 (`504D`) |
@@ -927,21 +927,23 @@ status LED colour. The icon VPs
 
 ## By-model layout
 
-Every `IR*`/`HR*` file has the same sections, in this order. Good examples:
-[HR 103](HR103-MaxBackFlow.md) (one plain setting),
-[HR 176-180](HR176_180-power-caps-fans-FunctionEn2.md) (bitfields) and
-[IR 153-235](IR153_235-beyond-spec.md) (long traces).
+Every file in [`topics/`](topics/README.md) covers one subject, such as PV or schedules, and has the same sections, in this order. A file that
+covers several groups of registers has one `###` heading per group inside each section. Good examples:
+[grid-power](topics/grid-power.md) (settings and readings together),
+[function-switches](topics/function-switches.md) (bitfields) and
+[load-power](topics/load-power.md) (long traces).
 
 | section | holds |
 |---|---|
-| `## Fields` | one row per field: `reg`, `field`, `name`, `description` (the chosen one, which lxp-esphome copies word for word), `metadata source` |
+| `## Fields` | one row per field, input registers first: `reg`, `field`, `name`, `description` (the chosen one, which lxp-esphome copies word for word), `metadata source` |
 | `## Behavior` | only what is true across models, or how they differ |
 | `## 12000XP`, `## 18kPV`, `## 6000XP`, `## XR 60` | the model's own table (unit, scale, decimals, traced, confidence, and range for an HR or home for an IR), where the value is served and shown, writes and side-effects, and why each rating. All three are always present and list every field |
 | `## Evidence` | labels by source, long traces (one heading per topic), and open conflicts |
 | `## Test coverage` | as before |
 | `## History` | old ratings and corrections, one line each |
 
-These tables are generated from [`data/`](data/README.md): edit the data, not the table. Only the Daybreak files (10000-10039) are hand-written.
+These tables are generated from [`data/`](data/README.md): edit the data, not the table. [`files.yaml`](data/files.yaml) says which file explains
+which register. Only the Daybreak files (IR and HR 10000-10039) still have a file per block and hand-written tables.
 
 Rules (✅ = enforced by `tools/dongle_fields.py --check`):
 
@@ -962,8 +964,8 @@ Rules (✅ = enforced by `tools/dongle_fields.py --check`):
 ### Registers whose meaning differs
 
 A register that holds a **different quantity** on some model gets **one row per meaning** (owner decision, 2026-12).
-Used in [IR 12-14](IR012_014-VacR_VacS_VacT.md), [IR 20-25](IR020_025-EPS-output.md), [IR 64-67](IR064_067-temperatures.md),
-[IR 81-106](IR081_106-BMS.md), [IR 121-126](IR121_126-generator.md) and [IR 140-152](IR140_152-AFCI.md). A file with no such register
+Used in [IR 12-14](topics/grid.md), [IR 20-25](topics/off-grid-output.md), [IR 64-67](topics/temperatures-fans.md),
+[IR 81-106](topics/bms.md), [IR 121-126](topics/generator.md) and [IR 140-152](topics/arc-fault.md). A file with no such register
 has no `models` column.
 
 - **`## Fields` gets a `models` column** after `field`: `all`, or the models the row applies to. Each model's table lists only
@@ -984,14 +986,13 @@ The GridBOSS shares some registers with the inverters and reuses other numbers. 
 
 | on the GridBOSS the register | goes in |
 |---|---|
-| means the same as on an inverter | an optional `## GridBOSS` section in the inverter file, after `## XR 60` |
-| means something else, or exists only there | a `GB-` file (`GB-HR020-SmartPortMode.md`, `GB-HR224_322-smart-ports.md`, `GB-IR001_025-voltages-currents.md`) with the sections Fields, Behavior, GridBOSS, Evidence, Test coverage and History |
+| means the same as on an inverter | an optional `## GridBOSS` section in the topic file, after `## XR 60` |
+| means something else, or exists only there | a `gridboss-` file (for example [gridboss-smart-ports](topics/gridboss-smart-ports.md)) with the sections Fields, Behavior, GridBOSS, Evidence, Test coverage and History |
 
 - ✅ **Same table as a holding register's**, for input registers too: `range (default)` is `read-only`, and there is no `home`.
 - ✅ **One owner.** Each register the image serves is claimed by at most one file, and an unserved one by none. The served list is
   `GB_SERVED` in `tools/dongle_fields.py`.
-- ✅ **A pointer.** An inverter file that covers a number a `GB-` file owns must link to it. Where a whole run of numbers changes meaning,
-  split the inverter file there, as at HR 224.
+- **Conflicting numbers** are marked in [`by-register.md`](generated/by-register.md), which shows every number on every device.
 - **`n/a (inherited)`** (GridBOSS only): served from the settings block it shares with the inverters, but nothing on the GridBOSS acts
   on it. The [never used](#never-used-fields-owner-decision-2026-12) bar applies; a static scan that finds no reader isn't enough. Until
   it is met, rate the field `—`.
@@ -1093,8 +1094,8 @@ All tools are read-only and run against `reference/ceaa-07xx_vE_260214.bin`
    2026-12: the **Data-menu join found no unclaimed link** (every match was already traced; the
    hidden Other rows `T0`, `T3`, `OCP`, `SubStatus*` and the `*LimitReason`/`*CurrLimit` rows read
    no RAM, except `Chg/Dischg_CurrLimit`, which show HR 101/102's RAM). The **Settings join found six
-   fields**: HR 110 bits 7/10/14/15 and 5-6, and HR 179 b0 ([HR110](HR110-FunctionEn1.md),
-   [HR176_180](HR176_180-power-caps-fans-FunctionEn2.md)).
+   fields**: HR 110 bits 7/10/14/15 and 5-6, and HR 179 b0 ([function-switches](topics/function-switches.md),
+   [function-switches-2](topics/function-switches-2.md)).
 
 ### Data-menu format codes (decoded by rendering raw 12345 through each)
 
@@ -1153,7 +1154,7 @@ the tab table (`0x2000c1dc`, 20 entries: label, draw function, id `+8`, hidden f
 hidden Debug tab unhidden, and with HR 0 swept over battery types 0-3 and all 32
 Lithium Type values (bits 10-14). The lead-acid, `Use Vol`, AC-charge-mode, generator
 `Volt`, Grid CT, Smart Load and AC Couple variants had already been rendered in earlier
-seeded crawls (their rows are traced in the per-register files).
+seeded crawls (their rows are traced in the topic files).
 The hidden tabs, and why no key sequence reaches them, are written up in
 [docs/50](../../50-factory-hidden-debug-menu.md).
 
@@ -1173,11 +1174,11 @@ The hidden tabs, and why no key sequence reaches them, are written up in
   exception: it reads `0x2000c869` bit 0, the low bit of the unpublished **HR 1**, and
   renders `Meter` for 0 and `CT` for 1 (seeded both ways; boot value 11 → `CT`). That is
   the bit that switches UART4 to polling the AFCI board
-  ([IR140_152](IR140_152-AFCI.md#where-the-data-comes-from)). Because the tab is
+  ([arc-fault](topics/arc-fault.md#where-the-data-comes-from)). Because the tab is
   unreachable, this names the bit but is not HMI evidence for a rating.
 - **Fields that no page draws in any mode tried:** entry 18 `Battery Wake up`,
   entries 23/24 `Fan3 Max Speed/Slope` (already noted in
-  [HR224_255](HR224_255-beyond-spec.md)), entry 120 `Dry Control`, and entries 109/110
+  [temperatures-fans](topics/temperatures-fans.md)), entry 120 `Dry Control`, and entries 109/110
   `Error Record`/`Alarm Record` (drawn from Notice, not Settings). No tab-draw function
   passes ids 18 or 120 to `sub_08010760`. The `Battery Wake up` drawer (`0x0800a414`)
   reads HR 0's battery-type bits (`0x2000c867` bits 8-9) only to set its own entry's
@@ -1186,7 +1187,7 @@ The hidden tabs, and why no key sequence reaches them, are written up in
     appears on Common p1 for a lead-acid battery when `Lead-acid Capacity` is `Custom`
     (HR 0 bits 10-14 = 31). The battery-type sweep had never combined lead-acid with
     index 31. It edits HR 147 directly, and was render-and-write checked
-    ([HR147_148](HR147_148-battery-capacity.md#trace-evidence-12000xp)).
+    ([battery-setup](topics/battery-setup.md#trace-evidence-12000xp)).
   - **What the other three do**, found by swapping each into the Debug page's draw call
     so the factory drawer runs:
     - `Battery Wake up` renders `YES?`. It's an action button whose key handler (case 3
@@ -1196,7 +1197,7 @@ The hidden tabs, and why no key sequence reaches them, are written up in
       and editor touch that byte: one literal-pool reference, no base-plus-offset access
       from a nearby base, and no reader in an emulated run with it seeded to 1. It's a
       dead setting.
-    - Fan3 is covered in [HR224_255](HR224_255-beyond-spec.md): served as HR 246's low
+    - Fan3 is covered in [temperatures-fans](topics/temperatures-fans.md): served as HR 246's low
       byte, unused by the fan task.
   - None of the three has a reachable screen, so none adds rating evidence. The Debug
     page swap is analysis only ([docs/50](../../50-factory-hidden-debug-menu.md#fields-no-page-draws)).

@@ -71,7 +71,7 @@ separate hard clamp. Reimplemented as the pure function
 The pack's other `0x351` fields are published too: max charge/discharge current as IR 81/82, through a slow
 ramp that needs the BMS link up and fresh DSP data, and the discharge-voltage limit as IR 84, with some battery
 protocols only. A plain harness run meets neither condition, so they read 0 there; see
-[`IR081_106-BMS`](ARM-UART5-dongle/IR081_106-BMS.md#working-charge-voltage-derivation-t11a).
+[`bms`](ARM-UART5-dongle/topics/bms.md#working-charge-voltage-derivation-t11a).
 
 ## Inverter → battery TX (T11b)
 

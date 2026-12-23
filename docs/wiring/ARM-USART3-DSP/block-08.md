@@ -54,4 +54,4 @@ The 6000XP's block 8 shares only the id with the 12000XP's. It carries settings 
 | `0x1d`/`0x1e` | HR 62 (BE16) |
 | `0x1f`- | grid trip points (HR 28-30, 33, 34, 38, 42, 43) |
 
-DSP `CCAA-xxxx12` has no block-8 case and drops it. `CCAA-xxxx15` reads only `0x15`-`0x1c`: `0x9b08` (HR 63/59/61/60), which nothing reads, and `0x9b0a` (HR 23/24), a connect/reconnect timer. Trace: [HR025_062](../ARM-UART5-dongle/HR025_062-grid-protection.md#hr-59-62-never-used-on-either-model).
+DSP `CCAA-xxxx12` has no block-8 case and drops it. `CCAA-xxxx15` reads only `0x15`-`0x1c`: `0x9b08` (HR 63/59/61/60), which nothing reads, and `0x9b0a` (HR 23/24), a connect/reconnect timer. Trace: [grid-protection](../ARM-UART5-dongle/topics/grid-protection.md#hr-59-62-never-used-on-either-model).

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Aggregate the per-register files' tables into one field table.
+"""Aggregate the topic files' tables into one field table.
 
-Every per-register file in docs/wiring/ARM-UART5-dongle/ uses the by-model layout
+Every file in docs/wiring/ARM-UART5-dongle/topics/, and the two Daybreak register files, use the by-model layout
 (provenance.md, "By-model layout"): the identity columns are in "## Fields", and
 "## 12000XP", "## 18kPV", "## 6000XP" and "## XR 60" each have a table with that model's unit,
 scale, decimals, traced, confidence, and range (holding registers) or home (input
-registers). This tool folds the five tables into one row per field and writes
+registers). A topic file has one table per section for its input registers and one for its
+holding registers. This tool folds the five tables into one row per field and writes
 fields.md, with the columns
 
     reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence
@@ -39,14 +40,13 @@ number, so every field of a register gets that register's tranche.
 The GridBOSS (IAAB) shares some registers with the inverters and gives other numbers a
 different meaning, so it is kept out of fields.md and gets its own fields-gridboss.md:
 
-  * an inverter file may have an optional "## GridBOSS" section after "## XR 60", for
+  * a topic file may have an optional "## GridBOSS" section after "## XR 60", for
     registers that mean the same thing there;
-  * a "GB-*.md" file holds registers that are the GridBOSS's alone, or whose number means
+  * a "gridboss-*.md" file holds registers that are the GridBOSS's alone, or whose number means
     something else on it. Its only model section is "## GridBOSS".
 
-Each register the GridBOSS serves (GB_SERVED) may be claimed by one file only, an unserved
-one by none, and an inverter file that covers a number a GB- file owns must link to that
-file. Served registers that no file covers yet are listed in fields-gridboss.md.
+Each register the GridBOSS serves (GB_SERVED) may be claimed by one file only, and an unserved
+one by none. Served registers that no file covers yet are listed in fields-gridboss.md.
 
     python3 tools/dongle_fields.py            # regenerate both tables
     python3 tools/dongle_fields.py --check    # fail if either is stale or a
@@ -59,6 +59,7 @@ import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 DIR = os.path.join(ROOT, "docs", "wiring", "ARM-UART5-dongle")
+TOPICS = os.path.join(DIR, "topics")
 OUT = os.path.join(DIR, "fields.md")
 OUT_GB = os.path.join(DIR, "fields-gridboss.md")
 ORDER = os.path.join(DIR, "write-order.md")
@@ -193,7 +194,7 @@ def check_split(f, fields, applies):
             errors.append(f"{f}: {reg}: more than one meaning for {m}")
         missing = every - set().union(set(), *(registers(r) for r in own))
         if missing:
-            errors.append(f"{f}: no row covers {f[:2]} {', '.join(map(str, sorted(missing)))} for {m}")
+            errors.append(f"{f}: no row covers {fields[0][0][:2]} {', '.join(map(str, sorted(missing)))} for {m}")
     return errors
 
 
@@ -213,19 +214,16 @@ def model_table(f, model, body, cols, fields, confidence, own=None):
                   for r in rows if not confidence.fullmatch(r[6])]
 
 
-def collect_by_model(f, text):
-    """(cells in COLS order, GridBOSS cells in GB_HEADER order, errors) of one register file."""
+def collect_by_model(f, text, space, gb_file=False):
+    """(cells in COLS order, GridBOSS cells in GB_HEADER order, errors) of one file's tables for one space."""
     errors = []
     parts = re.split(r"^## (.+)$", text, flags=re.M)
     names, bodies = parts[1::2], dict(zip(parts[1::2], parts[2::2]))
-    gb_file = f.startswith("GB-")
     want = GB_SECTIONS if gb_file else SECTIONS
     if names != want and (gb_file or [n for n in names if n != GB] != want
                           or names.index(GB) != names.index(MODELS[-1]) + 1 or names.count(GB) > 1):
         note = "" if gb_file else f" (optionally {GB} after {MODELS[-1]})"
         return [], [], [f"{f}: sections must be {', '.join(want)}{note}; found {', '.join(names)}"]
-    for h in re.findall(r"^#+ .*\b20\d\d-\d\d\b.*$", text, re.M):
-        errors.append(f"{f}: date in heading (put it in History): {h}")
     fields = find_table(bodies["Fields"], FIELD_COLS)
     applies = None
     if not fields:
@@ -244,10 +242,10 @@ def collect_by_model(f, text):
     gb = []
     if GB in bodies:
         own = fields
-        if applies:  # the models column doesn't name the GridBOSS: its table picks one meaning per register
+        if not gb_file:  # its table leaves out what a gridboss- file explains, and has one meaning per register
             picked = [r[:2] for r in find_table(bodies[GB], GB_COLS) or []]
             own = [r for r in fields if r[:2] in picked]
-            for reg in sorted({r[0] for r in own if [o[0] for o in own].count(r[0]) > 1}):
+            for reg in sorted({r[0] for r in own if [o[0] for o in own].count(r[0]) > 1} if applies else ()):
                 errors.append(f"{f}: {reg}: more than one meaning for {GB}")
         rows, errs = model_table(f, GB, bodies[GB], GB_COLS, own, GB_CONFIDENCE)
         errors += errs
@@ -255,7 +253,6 @@ def collect_by_model(f, text):
               for (reg, field, name, _, source), r in zip(own, rows or [])]
     if gb_file:
         return [], gb, errors
-    space = f[:2]
     models = []
     for m in MODELS:
         own = [r for r, a in zip(fields, applies) if m in a] if applies else None
@@ -298,7 +295,7 @@ def check_cells(cells, f):
     return errors
 
 
-def check_gridboss(gb_rows, inverter_rows, texts):
+def check_gridboss(gb_rows):
     """(the served registers no file covers, errors) of the GridBOSS ownership rules."""
     served = {(space, n) for space, nums in GB_SERVED.items() for n in expand(nums)}
     owner, errors = {}, []
@@ -316,32 +313,55 @@ def check_gridboss(gb_rows, inverter_rows, texts):
         for reg in sorted(regs & served):
             if owner.setdefault(reg, f) != f:
                 errors.append(f"{f}: {GB}: {reg[0]} {reg[1]} already belongs to {owner[reg]}")
-    missing = set()
-    for _, c, f in inverter_rows:
-        for s, n in sorted(reg_numbers(c[0])):
-            gb_file = owner.get((s, n), "")
-            if gb_file.startswith("GB-") and f"]({gb_file}" not in texts[f] and (f, gb_file) not in missing:
-                missing.add((f, gb_file))
-                errors.append(f"{f}: must link to {gb_file}, which owns {s} {n} on the {GB}")
     return served - set(owner), errors
 
 
+def spaces(text):
+    """{space: the text with only that space's generated tables} of one file, so that each can be read on its own."""
+    heads = [[c.lower() for c in h] for h in (FIELD_COLS, SPLIT_COLS, *MODEL_COLS.values())]
+    kept, tables, lines, i = [], [], text.splitlines(), 0
+    while i < len(lines):
+        j = i + 1
+        if lines[i].startswith("|") and [c.lower() for c in split_row(lines[i])] in heads and j + 1 < len(lines):
+            while j < len(lines) and lines[j].startswith("|"):
+                j += 1
+            tables.append((len(kept), lines[i:j]))
+        elif lines[i].startswith("## "):
+            kept.append(lines[i])
+        i = j
+    out = {}
+    for space in ("IR", "HR"):
+        here = [(at, t) for at, t in tables if t[2].startswith(f"| {space} ")]
+        if here:
+            sections = [[h] + [l for at, t in here if at == n for l in t + [""]] for n, h in enumerate(kept, 1)]
+            out[space] = "\n".join(l for s in sections if len(s) > 1 or s[0] != f"## {GB}" for l in s)
+    return out
+
+
 def collect():
-    rows, gb_rows, errors, texts = [], [], [], {}
-    paths = [p for g in ("[IH]R*.md", "GB-*.md") for p in sorted(glob.glob(os.path.join(DIR, g)))]
+    rows, gb_rows, errors = [], [], []
+    # our own Daybreak registers are still one file per block, with hand-written tables
+    paths = sorted(set(glob.glob(os.path.join(TOPICS, "*.md"))) - {os.path.join(TOPICS, "README.md")}) + sorted(glob.glob(os.path.join(DIR, "[IH]R*.md")))
     for path in paths:
-        f = os.path.basename(path)
+        f = os.path.relpath(path, DIR)
+        gb_file = os.path.basename(f).startswith("gridboss-")
         with open(path, encoding="utf-8") as h:
-            texts[f] = h.read()
-        new, gb, errs = collect_by_model(f, texts[f])
-        errors += errs
-        for cells in new:
-            errors += check_cells(cells, f)
-            rows.append((reg_key(cells[0]), cells, f))
-        gb_rows += [(reg_key(c[0]), c, f) for c in gb]
+            text = h.read()
+        names, want = re.findall(r"^## (.+)$", text, re.M), GB_SECTIONS if gb_file else SECTIONS
+        if names != want and (gb_file or [n for n in names if n != GB] != want or names[6:7] != [GB]):
+            errors.append(f"{f}: sections must be {', '.join(want)}{'' if gb_file else f' (optionally {GB} after {MODELS[-1]})'}; found {', '.join(names)}")
+        for h in re.findall(r"^#+ .*\b20\d\d-\d\d\b.*$", text, re.M):
+            errors.append(f"{f}: date in heading (put it in History): {h}")
+        for space, part in spaces(text).items():
+            new, gb, errs = collect_by_model(f, part, space, gb_file)
+            errors += errs
+            for cells in new:
+                errors += check_cells(cells, f)
+                rows.append((reg_key(cells[0]), cells, f))
+            gb_rows += [(reg_key(c[0]), c, f) for c in gb]
     rows.sort(key=lambda r: r[0])
     gb_rows.sort(key=lambda r: r[0][:2])  # keep a file's own order within a register
-    uncovered, errs = check_gridboss(gb_rows, rows, texts)
+    uncovered, errs = check_gridboss(gb_rows)
     return rows, gb_rows, uncovered, errors + errs
 
 
@@ -426,7 +446,7 @@ def render(rows, table):
         "|" + "---|" * (len(COLS) + len(TRANCHE_HEADER) + 1),
     ]
     for _, c, f in rows:
-        out.append("| " + " | ".join(c + tranche_cells(c[0], table)) + f" | [{f[:-3]}]({f}) |")
+        out.append("| " + " | ".join(c + tranche_cells(c[0], table)) + f" | [{os.path.basename(f)[:-3]}]({f}) |")
     return "\n".join(out) + "\n"
 
 
@@ -452,7 +472,7 @@ def render_gridboss(rows, uncovered):
     for space in ("IR", "HR"):
         out.append(f"- **{space}:** {ranges(n for s, n in uncovered if s == space) or 'none'}")
     out += ["", "| " + " | ".join(GB_HEADER) + " |", "|" + "---|" * len(GB_HEADER)]
-    out += ["| " + " | ".join(c) + f" | [{f[:-3]}]({f}) |" for _, c, f in rows]
+    out += ["| " + " | ".join(c) + f" | [{os.path.basename(f)[:-3]}]({f}) |" for _, c, f in rows]
     return "\n".join(out) + "\n"
 
 

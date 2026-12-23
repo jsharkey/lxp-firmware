@@ -12,7 +12,7 @@ Per-pack battery bank (IR 5000-5126) from the sender's side: what an EG4 battery
 
   python3 tools/perpack_fields.py [12000xp|6000xp|18kpv|xr60 ...]     (default: all)
 
-Images: $LXP_FACTORY_DIR (default ../lxp-factory). Findings: docs/60, IR5000_5126-perpack.md.
+Images: $LXP_FACTORY_DIR (default ../lxp-factory). Findings: docs/60, topics/battery-packs.md.
 Not shown: a real battery on a real bus. The battery's readings are stubs, so units come from comparing
 the scaling with its 0x351 / 0x355 / 0x356 builders, which read the same registers.
 """

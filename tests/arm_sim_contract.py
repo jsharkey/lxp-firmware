@@ -64,7 +64,7 @@ SAFETY_TELEMETRY = {
     "t_rad1":    (0x1e,  65,  0.1),  # radiator temp 1    served /10
     "t_rad2":    (0x1c,  66,  0.1),  # radiator temp 2    served /10
     "batv_inv":  (0x0a, 107,  0.1),  # inverter batt V    bank 0.01 V, served /10
-    "pf":        (0xaa,  19,  1),    # power factor       raw 0-2000 (verbatim, IR019-PF.md)
+    "pf":        (0xaa,  19,  1),    # power factor       raw 0-2000 (verbatim, topics/inverter-power.md)
     "eps_l1n":   (0x30, 127,  1),    # EPS output V L1-N  0.1 V (verbatim, IR127_138, T27)
     "eps_l2n":   (0x32, 128,  1),    # EPS output V L2-N  0.1 V (verbatim, IR127_138, T27)
     "int_fault": (0xc8,   6,  1),    # internal DTC       raw (bank word, IR006, T27)
@@ -95,7 +95,7 @@ SAFETY_TELEMETRY_B = {
 }
 
 
-# --- IR 0 secondary-mode merge (IR000-State.md "Classifier exceptions") ------
+# --- IR 0 secondary-mode merge (topics/operating-state.md "Classifier exceptions") ------
 # The ceaa-07xx classifier sub_0801a678 folds the frame's SECONDARY mode byte
 # (frame +0x0d -> bank+0x01) into IR 0. Factory-probed on the USART2 wire with
 # frame +0x04 (mode) and +0x0d (mode2) fed independently. Each vector:

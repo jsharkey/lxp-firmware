@@ -112,8 +112,8 @@ IR 19 (PF, low) is not in the table: its RAM (6k `0x20006b02`) is written outsid
 | what | 12000XP | 6000XP | note |
 |---|---|---|---|
 | **IR 65 / IR 66** (radiator temps) | IR 65 ← tag 0 `+0x20`, IR 66 ← `+0x22` | IR 65 ← `+0x22`, IR 66 ← `+0x20` | **swapped** relative to the wire. The bank offsets match (`+0x1e` → IR 65, `+0x1c` → IR 66 on both), but the two parsers store the two frame words into them the other way round. The DSPs swap them too: on both units IR 65 ends up as the channel owning over-temperature bits 0/2/4 (§5). Which physical sensor that is, is not proven. |
-| **IR 105** | no writer; constant 0 live ([IR081_106](wiring/ARM-UART5-dongle/IR081_106-BMS.md)) | tag 1 `+0x17` → `0x20006a82` | **live on the 6000XP**: a DSP word, served ÷10 in the Modbus PDF's `BMS_FW_UPD_STATE` slot. The 12000XP DSP sends constant 0 there; the 6000XP DSP sends a second battery-side voltage beside IR 107's (§5, meaning inferred). |
-| **IR 1/2 (PV voltage)** | tag 13 `+0x15/+0x17` → `0x2000cea8/aa` | tag 13 not decoded; IR 1/2/3 from `0x20006e16/18/2c` | the 6000XP's PV block `0x20006e0c` is parsed by `sub_080272f8` from the **USART1** frame `0x20004e58` (the 6000XP-only link of [IR064_067](wiring/ARM-UART5-dongle/IR064_067-temperatures.md#6000xp), probably the MPPT, inferred). The same block holds IR 64/67. |
+| **IR 105** | no writer; constant 0 live ([bms](wiring/ARM-UART5-dongle/topics/bms.md)) | tag 1 `+0x17` → `0x20006a82` | **live on the 6000XP**: a DSP word, served ÷10 in the Modbus PDF's `BMS_FW_UPD_STATE` slot. The 12000XP DSP sends constant 0 there; the 6000XP DSP sends a second battery-side voltage beside IR 107's (§5, meaning inferred). |
+| **IR 1/2 (PV voltage)** | tag 13 `+0x15/+0x17` → `0x2000cea8/aa` | tag 13 not decoded; IR 1/2/3 from `0x20006e16/18/2c` | the 6000XP's PV block `0x20006e0c` is parsed by `sub_080272f8` from the **USART1** frame `0x20004e58` (the 6000XP-only link of [temperatures-fans](wiring/ARM-UART5-dongle/topics/temperatures-fans.md#6000xp), probably the MPPT, inferred). The same block holds IR 64/67. |
 | tag 14 | `+0x15/+0x19` BE32 → `0x2000cee8/ec` | not decoded | no IR reads them |
 | IR 94 | u16 bank `+0xc4` ← header `+0x0f` BE16 | u32 at `0x20006b1c` ← header `+0x10`, `+0x0f` as bytes | width differs; meaning open on both |
 | a few unserved tail fields | tags 1/2 `+0x29`, `+0x2b` as BE16/u8 | as one BE32 at `+0x29` | no IR reads them |
@@ -193,9 +193,9 @@ is −1 to +11 (≤ 0.46%). Their legs are LCD-traced on the 6000XP (`Grid1/Grid
 | IR 170 (load) | same, 70/70, non-zero in 27 (§4.3) | the 12000XP's rating is low (owner override), so rule A has nothing to carry over |
 | IR 37/58 (energy to user), sub-accumulator `+0xb6` | same, 70/70 (§4.3) | already very high on the 6000XP (LCD traced); the parity result is extra evidence, no change |
 | IR 95 (battery status) | differs, 11/12 | 12k `17`, 6k `16` once. It agreed in 12/12 with `can --limits --brand 1`, where it varied in only 2; the plain-run mismatch stands |
-| IR 77 bits 1, 3, 4 | not exercised | only bit 0 changed in 300 runs. Since exercised with settings on: bits 3 and 4 agree ([trace](wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#ir-232-on-the-6000xp)) |
+| IR 77 bits 1, 3, 4 | not exercised | only bit 0 changed in 300 runs. Since exercised with settings on: bits 3 and 4 agree ([trace](wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#ir-232-on-the-6000xp)) |
 | IR 77 bit 2 | same, 840/840 with `engage` | not exercised by the `classify` runs; **lifted** once each image's own AC-couple controller was run, §4.1 |
-| IR 19, 232 | not exercised | IR 232 since exercised: with `--settings smartload` it differs, and with `--dsp-sign` too it agrees in 70/70, like IR 153 ([trace](wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#ir-232-on-the-6000xp)). In these runs always 0 on both: PF and smart load need inputs or settings these runs don't set (IR 26, 36/56 are now lifted with `--settings export`, §4.1) |
+| IR 19, 232 | not exercised | IR 232 since exercised: with `--settings smartload` it differs, and with `--dsp-sign` too it agrees in 70/70, like IR 153 ([trace](wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#ir-232-on-the-6000xp)). In these runs always 0 on both: PF and smart load need inputs or settings these runs don't set (IR 26, 36/56 are now lifted with `--settings export`, §4.1) |
 | IR 153, 233/234 (AC couple) | differs, 0/70 with `--settings accouple`; same, 70/70 with `--dsp-sign` | the two ARMs take opposite signs of the same frame field (tag 3 `+0x2b`), §4.1, and the two DSPs send it with opposite signs (§5). No rule A kind covers that; raised instead to high (provisional) by owner override, as on the 12000XP |
 | IR 98 | same, 12/12 with `can --limits --brand 1` | the 12000XP's own evidence is medium, so rule A gives medium; high on both by owner override |
 | IR 85, 86, 88, 89 | not exercised | constant on both in the plain runs. IR 88/89 are served from a separate copy (12k `0x2000d712/d714`, 6k `0x2000704a/4c`) that the harness never refreshes |
@@ -228,11 +228,11 @@ power into their balance, differ in some. Both ARMs store DSP tag 3 `+0x2b` (BE3
 this field with the opposite sign, so the same physical inflow reaches IR 153 on both, isn't checked:
 the DSPs aren't emulated and §5 didn't compare that field. **Not lifted.** (Since checked: it does,
 see [§5, tag 3 `+0x2b`](#tag-3-0x2b-the-two-dsps-use-opposite-signs-2026-12); still not lifted.) Detail:
-[IR153_235](wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md#the-6000xp-reads-the-smart-load-port-power-with-the-opposite-sign).
+[ac-couple-smart-load](wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#the-6000xp-reads-the-smart-load-port-power-with-the-opposite-sign).
 
 **`parity6k.py engage`** (added 2026-12) runs the controller that `--settings accouple` bypasses: 12k `sub_08035724`,
 6k `sub_0801afd4`. IR 77 bit 2 is the same on both images in 840/840 steps, set in 196. **Lifted:** IR 77 bit 2, to high. Detail:
-[IR077](wiring/ARM-UART5-dongle/IR077-ACInputType.md#trace-evidence-6000xp).
+[ac-couple-smart-load](wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#trace-evidence-6000xp).
 
 ### 4.2 The IR 81/82 current-limit ramp (`can --limits`, added 2026-12)
 
@@ -264,7 +264,7 @@ link-alive flag to the harness, so the 6000XP's online bit never set and its ram
 12000XP held IR 81 at 87 against a target of 872. That "cap" is the 12000XP's near-full taper at its lowest
 step (872 × 0.1). The 6000XP has the same taper with the same constants; the one difference found is that it treats
 lithium brands 30 and up like lead-acid.
-[IR081_106](wiring/ARM-UART5-dongle/IR081_106-BMS.md#how-ir-81-82-and-84-are-fed) has the formula.
+[bms](wiring/ARM-UART5-dongle/topics/bms.md#how-ir-81-82-and-84-are-fed) has the formula.
 
 The power and energy runs drive the real distributor → tag parser → classifier → calculation, with a
 running mode in the frame header and random fields (mostly small). What they show is equality of the

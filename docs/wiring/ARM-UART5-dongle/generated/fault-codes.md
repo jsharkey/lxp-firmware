@@ -4,7 +4,7 @@
 
 What each bit of a status word means on each model. **Bold** is rated high or very high there; the others show their rating.
 A `·` is a bit that model doesn't use, or uses only as a placeholder. The evidence is in
-[`IR060_063`](../IR060_063-FaultCode_WarningCode.md).
+[`faults`](../topics/faults.md).
 
 ## Active faults (`FaultCode`)
 

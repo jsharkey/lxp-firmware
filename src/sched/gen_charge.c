@@ -1,6 +1,6 @@
 /*
  * Generator-charge start/stop voltage gate with hysteresis. See
- * include/inv/gen_charge.h and docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md
+ * include/inv/gen_charge.h and docs/wiring/ARM-UART5-dongle/topics/generator.md
  * (T16). Mirrors the factory evaluator sub_08035050's voltage block
  * (07 block 0x08035086, verdict 0x2000dbc0) byte-for-byte on the decision.
  */

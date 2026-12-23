@@ -50,20 +50,20 @@ everything else to the getter. The 12000XP handler has the same ranges (`0x0801f
 
 | IR range | served? | what |
 |---|---|---|
-| 154-169 | yes, by the handler | struct `0x200068ac` +0x44..+0x63; no writer found ([IR 153-235](wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md)) |
+| 154-169 | yes, by the handler | struct `0x200068ac` +0x44..+0x63; no writer found ([IR 153-235](wiring/ARM-UART5-dongle/topics/diagnostics.md)) |
 | 240-399 | no | constant 0 |
-| **400-519** | yes, by the handler | **fault history**, 20 × 6 ([IR 400-1119](wiring/ARM-UART5-dongle/IR400_1119-event-history.md)) |
-| 520-556, 558-589 | yes, by the getter | extended block (12000XP: 521-523, 525-576, 579-598, [IR 521-598](wiring/ARM-UART5-dongle/IR521_598-extended-block.md)) |
+| **400-519** | yes, by the handler | **fault history**, 20 × 6 ([IR 400-1119](wiring/ARM-UART5-dongle/topics/event-history.md)) |
+| 520-556, 558-589 | yes, by the getter | extended block (12000XP: 521-523, 525-576, 579-598, [IR 521-598](wiring/ARM-UART5-dongle/topics/diagnostics.md)) |
 | 600-899 | yes, by the handler | 300-word table, cleared at boot; no writer found |
 | 900-999, 1120-4999 | no | constant 0 |
 | **1000-1119** | yes, by the handler | **warning history**, 20 × 6 |
-| 5000-5126 | yes, by the handler | per-pack bank (`sub_0803a288`, [IR 5000-5126](wiring/ARM-UART5-dongle/IR5000_5126-perpack.md)) |
+| 5000-5126 | yes, by the handler | per-pack bank (`sub_0803a288`, [IR 5000-5126](wiring/ARM-UART5-dongle/topics/battery-packs.md)) |
 | 5127-65535 | no | constant 0 |
 
 | HR range | served? | what |
 |---|---|---|
 | 260-600 | no | constant 0 |
-| 601-606 | yes, by the getter | 601: u32 at `0x200063cf` (settings store); 602: AFCI channel mask byte `0x200063de`, default 10, as the 12000XP's HR 602 ([AFCI](wiring/ARM-UART5-dongle/IR140_152-AFCI.md)); 603 and 605: both read `0x200063bd`; 604: byte `0x200074c6`; 606: u32 `0x20006918`. The 12000XP serves 602-610 instead (607-610 are absent here; 601 is new) |
+| 601-606 | yes, by the getter | 601: u32 at `0x200063cf` (settings store); 602: AFCI channel mask byte `0x200063de`, default 10, as the 12000XP's HR 602 ([AFCI](wiring/ARM-UART5-dongle/topics/arc-fault.md)); 603 and 605: both read `0x200063bd`; 604: byte `0x200074c6`; 606: u32 `0x20006918`. The 12000XP serves 602-610 instead (607-610 are absent here; 601 is new) |
 | 607-4094 | no | constant 0 |
 | 4095-4999 | — | read guard: function `0x03` with `start+count` in `[0x0FFF, 0x1388)` returns exception 2 |
 | 5000-5015 | yes, by the handler | a small table near `0x20003bd4`; not identified |
@@ -75,7 +75,7 @@ handler's range checks. The real-unit 12000XP capture (`tools/lxp_pcap.py`, IR 0
 IR 254-380 read 0 there.
 
 The event-history ranges are traced end to end, with injected events, in
-[IR400_1119-event-history.md](wiring/ARM-UART5-dongle/IR400_1119-event-history.md) and
+[event-history](wiring/ARM-UART5-dongle/topics/event-history.md) and
 [docs/31 Q33](31-factory-quirks.md). The same tool found the 18kPV's IR 186-245 echo
 ([docs/31 Q34](31-factory-quirks.md)).
 
@@ -149,7 +149,7 @@ three.** That fits both photos: photo 1's `5 %` has mark 2, photo 2's `65 %` has
 **IR 77 bit 2** raises the limit from 9 to 10 (`0x08006d34`). It is set only while AC couple (HR 179 bit 11) is
 enabled and its controller has engaged, which the boot state never does. `tools/seg6k.py accouple` engages it
 through the firmware's own controller, and the tenth page then shows IR 153. Trace:
-[IR077](wiring/ARM-UART5-dongle/IR077-ACInputType.md#trace-evidence-6000xp).
+[ac-couple-smart-load](wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md#trace-evidence-6000xp).
 
 ## Tools
 
@@ -164,4 +164,4 @@ own handlers. Re-run on 2026-12-21 against current `main`: 6000XP 22 checks, 120
 ## Test coverage
 
 Read-only RE tools only; no unit tests. The event-history coverage note is in
-[IR400_1119-event-history.md](wiring/ARM-UART5-dongle/IR400_1119-event-history.md#test-coverage).
+[event-history](wiring/ARM-UART5-dongle/topics/event-history.md#test-coverage).

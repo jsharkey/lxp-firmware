@@ -282,7 +282,7 @@ def test_usart2_safety_frame_reaches_modbus():
 def test_gen_volt_mirrors_grid_s():
     """IR 121 (GenVolt) is served from the SAME safety-bank word as IR 13 (grid
     voltage S, +0x28): the generator input shares the S-phase sense on this image,
-    so Vgen == VacS (T26, docs/33 / IR121_126-generator.md). Black box on both
+    so Vgen == VacS (T26, docs/33 / topics/generator.md). Black box on both
     images: feed a USART2 tag-2 frame carrying grid_s at +0x23 and assert IR 121,
     IR 13 both read it. Factory-oracled on ceaa-07xx (IR 121 = IR 13 = 2402); our
     firmware serves the same mirror (safety_cpu.c PUT(IR_GEN_VOLT, +0x28)). This is
@@ -306,7 +306,7 @@ def test_aux_temp_regs_dormant():
     ceaa-07xx: no source is wired, so they read 0 on both images (T26). This pins
     the "no phantom data" fact -- the externally observable property of a dormant
     register -- so a future wiring change that starts populating them is noticed.
-    See IR108_112-aux-temps-dormant.md."""
+    See topics/temperatures-fans.md."""
     sim = _sim()
     mb = _mb(sim)
     for ir in range(108, 113):
@@ -572,7 +572,7 @@ def test_bms_telemetry_block_tracks_updates():
     (BatCurrent), IR 99/100 (BMS fault/warn), IR 103 (MaxCellTemp). The remaining
     superset entries (IR 81/82/84/101/102/104/106) are not decoded from CAN yet
     (bms_can.c), so they are deliberately NOT asserted here -- see
-    docs/wiring/ARM-UART5-dongle/IR081_106-BMS.md.
+    docs/wiring/ARM-UART5-dongle/topics/bms.md.
 
     Black box over two buses (CAN1 + the dongle UART), no symbols, so the same
     spec holds for both images."""
@@ -633,7 +633,7 @@ def test_bms_telemetry_block_tracks_updates():
 
 def test_modbus_optchg_table_roundtrip():
     """HR 126-131 OptimalChg_DisChg store/read-back over the dongle (docs/25,
-    docs/wiring/ARM-UART5-dongle/HR126_131-OptimalChg_DisChg.md).
+    docs/wiring/ARM-UART5-dongle/topics/ac-charge.md).
 
     The 48-slot x 2-bit half-hour table is the one OptimalChg behaviour that is
     black-box observable on this image: writing the six table registers and

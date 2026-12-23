@@ -14,7 +14,7 @@ so the match doesn't assume any order or shift.
 Usage:
   python3 tools/gridboss_ir_layout.py IMAGE.bin [IMAGE.bin ...]
 Images are flat .bin files from tools/hex2bin.py; the version is recognised by md5.
-Findings: docs/31 Q43 and docs/wiring/ARM-UART5-dongle/GB-IR500_599-diagnostics.md.
+Findings: docs/31 Q43 and docs/wiring/ARM-UART5-dongle/topics/gridboss-status.md.
 """
 import collections, hashlib, os, re, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
