@@ -171,7 +171,7 @@ p.27"). In 1.1.7, 1.6.3 and 1.7.2 the printed page is also PDF page − 3. The f
 
 ### Which sources can earn which rating
 
-**Only the Manual PDF and the HMI/LCD (traced) are rating signals.** "Manual" means the model's own user manual (any revision), for the 18kPV the LCD Menu Map it links, the **LuxPower twin's manual** under the rule below, and **Monitor Center pages fetched for that model** ([rule](#monitor-center-documents-owner-decision-2026-12)); nothing else (owner decision, 2026-12). One addition below, the **battery firmware** rule, can give a medium. The Modbus
+**Only the Manual PDF and the HMI/LCD (traced) are rating signals.** "Manual" means the model's own user manual (any revision), for the 18kPV the LCD Menu Map it links, the **LuxPower twin's manual** under the rule below, **Monitor Center pages fetched for that model** ([rule](#monitor-center-documents-owner-decision-2026-12)), and **the EG4 Connect app's settings for that model** ([rule](#eg4-connect-app-owner-decision-2026-12)); nothing else (owner decision, 2026-12). One addition below, the **battery firmware** rule, can give a medium. The Modbus
 PDF is the register list we start from and a source of hints for where to look,
 but it is not evidence on its own: it was written for another model and is often
 wrong about units, ranges and which registers are served. It can only **boost a
@@ -249,7 +249,7 @@ registers through the dongle, and its *Monitor* and *Data* tabs show the input r
 | **Monitor Center chapter of the model's own manual** | 12000XP manual §16 *Monitor Center Settings* (pp.65-73); 18kPV manual v2.4.2 / v2.1 *Installer Settings* and Monitor Center glossaries; 6000XP manual v1.1.7-v1.6.3 *End User Settings* / *Installer Settings*; GridBOSS manual v2.0.8 §10 (pp.60-65), v2.0.2 and v1.2.2 §9, v1.1.6 §8 | it is the manual |
 | **EG4 Monitor Center Overview** v1.1.0 (EG4, 2026; 55 pages) | `lxp-factory/monitor-center/EG4-Monitor-Center-Overview.pdf` (md5 `5f80a4fc53c2ac1adba30380c9d6ce1a`) | **background only** |
 
-**Nothing has been fetched for a 6000XP or an XR 60.** Their Monitor Center evidence is the chapter in their own manual (the XR 60 has none).
+**Nothing has been fetched for a 6000XP or an XR 60.** Their Monitor Center evidence is the chapter in their own manual (the XR 60 has none). The [EG4 Connect app](#eg4-connect-app-owner-decision-2026-12) covers both.
 
 What a page fetched for the model gives, the same as the manual's own Monitor Center chapter:
 
@@ -282,11 +282,43 @@ How to apply it:
 - **Traced keeps its meaning.** A row raised by this rule is traced only where its high rests on an
   HMI/LCD trace (an "HMI render, manual silent" row becomes traced; a firmware-only row doesn't).
 - **Cell wording:** `high (Monitor Center 18kPV Working Mode page "<label>"; <the earlier evidence>)`. Name the model's page. Cite the Overview, if at all, "as background".
-- The **EG4 Connect app guide** (below) is not a Monitor Center document and is still not a signal.
+- The **EG4 Connect app** has [its own rule](#eg4-connect-app-owner-decision-2026-12). The guide to it (a PDF, below) is not a signal.
 
 **History:** at first (2026-12) every Monitor Center document, the Overview included, raised a medium to a high on any model, and none could lift a low. The
 owner then narrowed it to the rule above. Every row was rated again: [what changed](../../65-monitor-center-working-mode.md#when-the-overview-stopped-counting). Older notes under
 *History* in the topic files describe the first rule.
+
+### EG4 Connect app (owner decision, 2026-12)
+
+EG4's phone app can write a dongle directly (*Offline Mode*), so it carries its own list of settings per model, **with the register and bits of each**.
+**A setting on the app's list for a model counts as much as that model's own manual, for that model only.** Read from EG4 Connect 3.0.0; the table
+is private (`lxp-factory/eg4-apps/connect-holding.csv`). What it gave: [docs/66](../../66-eg4-connect-app.md).
+
+| counts | doesn't count |
+|---|---|
+| a setting, read-only field or action button the app shows for a 6000XP, 12000XP, 18KPV, XR60 or GridBOSS, chosen by its own model filter | its input register table and its table of named holding registers: one table for every inverter |
+| the label, unit and option list it gives there | the older **EG4 Monitor** app: its lists are per screen, and several models share a screen |
+| | the EG4 Connect **guide** (PDF): it covers several models at once |
+
+| with | rating |
+|---|---|
+| a traced HMI/LCD field that agrees | **high**, and **very high** where the Modbus PDF agrees too |
+| the model's own firmware serving that register, and behaviour, write limits or a code comparison that fits the meaning | **high** |
+| nothing in the firmware that fits, or only that the register is stored | **medium** |
+
+How to apply it:
+
+- **Why fitting limits are enough here,** when a Monitor Center page needs more: the page gives no register number, so our trace has to supply the link. The app
+  gives the number itself.
+- **It never overrides a trace.** The 6000XP and 12000XP share one list, so it can be wrong for either: HR 67 and 145 are on it and served by neither, and its scale
+  for HR 177 is wrong there. A wrong scale or limit in the app doesn't lower a rating that our trace supports.
+- **It is one *manual* signal.** The manual, the Monitor Center and the app agreeing are still one signal, not three.
+- **When it contradicts the Modbus PDF on the meaning** and no trace settles it, the attribute is **conflict** (HR 179 bit 3).
+- **Per attribute,** as for the Monitor Center: the name always, the unit and the option list only where it gives them.
+- **The GridBOSS** has two addresses for many settings, and the app uses the second. It counts for both.
+- **Ranges** are `app` in the data: cited, never offered, as one list serves every firmware. [`tools/eg4_app.py`](../../../tools/eg4_app.py) fills them in.
+- **Traced keeps its meaning:** the app makes a row traced only where an HMI/LCD trace was waiting for a second signal.
+- **Cell wording:** `EG4 Connect (XR 60) has "<label>" here`, then the earlier evidence.
 
 ### Live reports from other owners' units (owner decision, 2026-12)
 
@@ -405,7 +437,7 @@ manual. One model's manual is never evidence for another model; the LuxPower twi
 |---|---|
 | **very high** | HMI/LCD (traced) and the model's Manual PDF agree, **and** the Modbus PDF agrees too (unit/precision differences proven through the rendering, as above, don't block it) |
 | **high** | HMI/LCD (traced) and the model's Manual PDF agree; the Modbus PDF is silent, or disagrees only on something the rendering proves |
-| **medium** | one rating signal only: HMI/LCD (traced) with the manual silent (whatever the Modbus PDF says), or the manual with no traced HMI/LCD field. Also HMI/LCD + manual agreeing when the RAM link to the register isn't proven, or firmware trace / black-box test + Modbus PDF (or a live dongle capture, or [battery firmware](#battery-firmware-owner-decision-2026-12), standing in for it) only. These can't reach high without the manual or HMI/LCD, or the model's own [Monitor Center](#monitor-center-documents-owner-decision-2026-12) chapter or page with the same concept |
+| **medium** | one rating signal only: HMI/LCD (traced) with the manual silent (whatever the Modbus PDF says), or the manual with no traced HMI/LCD field. Also HMI/LCD + manual agreeing when the RAM link to the register isn't proven, or firmware trace / black-box test + Modbus PDF (or a live dongle capture, or [battery firmware](#battery-firmware-owner-decision-2026-12), standing in for it) only. These can't reach high without the manual or HMI/LCD, or the model's own [Monitor Center](#monitor-center-documents-owner-decision-2026-12) chapter or page with the same concept, or its settings list in the [EG4 Connect app](#eg4-connect-app-owner-decision-2026-12) |
 | **low** | Modbus PDF only (inferred, not traced), or served but only partly usable (e.g. a served word whose bits nothing can set, or a served byte the vendor fills with a constant) |
 | **n/a** | the register is **never served** by this model's factory image: the getter reads no RAM and returns a constant, the read is refused with an exception, or the slot is Daybreak-only. **Or it is served but [never used](#never-used-fields-owner-decision-2026-12)**: proven to have no effect anywhere in that model's firmware. Not a confidence statement: there is no factory field to be right or wrong about, or nothing it controls. The cell says which, `n/a (not served)` or `n/a (unused)`; the reason goes under *Why these ratings*. A command register whose writes act isn't `n/a` just because it reads back a constant (12000XP and 6000XP HR 11). An `n/a` row is never traced |
 | **conflict** | the HMI/LCD and the manual disagree, or the field's meaning (not just its unit/precision) disagrees with the Modbus PDF and the model's own HMI/LCD and manual don't both settle it: say how |
@@ -446,7 +478,8 @@ test disagrees. Every override is listed here:
 | IR 123 GenPower, **18kPV** | ~~high~~ **retired 2026-12** | high | was: publish IR 123 on the 18kPV. The Monitor Center's data page shows `GenPower(r)(W)` for this model, beside the LCD's `Pgen` |
 | IR 170 Pload, **18kPV** | high | low | publish IR 170 directly (owner decision, 2026-12). The 18kPV integrates IR 170 into its own Consumption energy IR 171-173 (high on evidence, LCD home `Consumption`), so the power and that energy agree. Accepted knowing it differs from the LCD's power figures (IR 114 + IR 24), exactly except while AC couple is enabled ([IR 153-235](topics/load-power.md#does-ir-170-match-what-the-lcd-draws-emulated)). The equation is proven by emulation; the evidence-alone rating is low because no LCD field shows IR 170 and no manual defines it |
 | HR 75 ChgFirstSOCLimit, HR 201 PVChgFirstStopVolt, **12000XP**, **6000XP** | low | HR 75 very high and HR 201 high on the 12000XP; medium and low on the 6000XP | **never publish** (owner decision, 2026-12): they act only in an AC First window, and hand PV to the loads only with hybrid mode on. On the grid selector our readings show (HR 0 bits 0-4 = 1) newer firmware ignores them and older 6000XP firmware wastes the PV ([trace](topics/schedules.md#what-hr-75-and-hr-201-stop-on-the-xps)). Replaces an override that published HR 201 on the 6000XP. The 18kPV keeps its ratings |
-| HR 110 bits 5-6 CT ratio, HR 176 MaxGridInputPower, HR 227 SystemChargeSOCLimit, HR 228 SystemChargeVoltLimit, **6000XP** | high | medium | publish them on the 6000XP as on the 12000XP, which rates all four high (owner decision, 2026-12). The 6000XP's own panel shows them (settings 23, 35 and 36), and its firmware's write limits are known. Not raised on evidence because no 6000XP manual describes them and no Monitor Center page was fetched for this model. How the firmware holds the three limits isn't traced, on either model |
+| HR 110 bits 5-6 CT ratio, HR 176 MaxGridInputPower, **6000XP** | high | medium | publish them on the 6000XP as on the 12000XP, which rates both high (owner decision, 2026-12). The 6000XP's own panel shows them (settings 23 and 35), and its firmware's write limits are known. Not raised on evidence because no 6000XP manual describes them, no Monitor Center page was fetched for this model, and EG4 Connect shows them only on hybrids. How the firmware holds HR 176 isn't traced, on either model |
+| HR 227 SystemChargeSOCLimit, HR 228 SystemChargeVoltLimit, **6000XP** | ~~high~~ **retired 2026-12** | high | was: publish them as on the 12000XP. EG4 Connect has both for this model, with the limits a write takes, beside the panel's setting 36, so the evidence alone is now high. How the firmware holds the limits isn't traced |
 | HR 237 GenCoolTime, **6000XP** | high | low | publish the generator cool-down time on the 6000XP (owner decision, 2026-12). Its ARM runs the same timers with the same 0.1 min scale as the 12000XP, whose HMI shows the setting ([trace](topics/generator.md#generator-cool-down)). Not raised on evidence because the 6000XP has no LCD field for it and its manual is silent |
 | IR 98 BatCurrent_BMS, **12000XP**, **6000XP** | ~~high~~ **retired 2026-12** | high | was: publish the battery current on every model. The Monitor Center's 12000XP data page shows `BatCurrent(A)` for a lithium battery, and the 6000XP follows by rule A. Not checked on a real unit under load |
 | IR 126 b8 ACFirstActive, **12000XP**, **6000XP** | high | medium | publish *AC First window active* (owner decision, 2026-12). Both run the same evaluator, and the bit follows the clock and HR 152-157 over Modbus ([trace](topics/generator.md#ac-first-window-active-ir-126-bit-8)). Not raised on evidence because no screen or manual shows it, and the Modbus PDF calls IR 126 generator energy. It says the clock is inside a window, not that the grid carries the loads. Not checked on a real unit with known window settings |
@@ -535,7 +568,7 @@ manual** (owner decision, 2026-12). Cite it as "18kPV LCD Menu Map p.N" (PDF pag
   Charge SOC/Volt Limit, generator cool-down). **The Monitor Center overview was a rating signal for a while
   in 2026-12 and is background again** ([Monitor Center documents](#monitor-center-documents-owner-decision-2026-12)); it is
   kept as `lxp-factory/monitor-center/EG4-Monitor-Center-Overview.pdf`. The app guide is still
-  **not** a rating signal. Note: the app's *Output Priority* conflicts
+  **not** a rating signal, though [the app itself](#eg4-connect-app-owner-decision-2026-12) is. Note: the app's *Output Priority* conflicts
   with HR 145 being unserved on ceaa-07xx.
 
 A field is **traced** when the HMI/LCD attribute is backed by a firmware trace
@@ -850,13 +883,13 @@ own manual (v1.0). Its register map looks like the 18kPV's ([`docs/58`](../../58
 decision (2026-12) **no 18kPV evidence or rating is carried over**.
 
 - **No panel.** The XR 60 has no LCD, so `traced` is always `no`, `XR 60 home` is always `no` for an input register, and
-  nothing can be rated above **medium**.
+  **high** needs the model's settings in the [EG4 Connect app](#eg4-connect-app-owner-decision-2026-12). Input registers have no such source, so they stop at **medium**.
 - **Medium** needs a meaning from the Modbus PDF or the XR 60 manual, plus XR 60 firmware behaviour that fits it. Behaviour
   means a black-box run (energy counters, battery CAN frames, time windows, resets), a comparison in the code with a value
   of known meaning, or write limits that suit the quantity. A setting the manual names counts for its name alone.
 - **Low** is a served register with only a name from the Modbus PDF, or a name that comes from our work on other models.
   Registers past the PDF (HR 199 and up, HR 0/1, several HR 179 bits) stay low even where the code clearly does something
-  fitting, unless the XR 60 manual names the setting. The basis then says what the code does.
+  fitting, unless the XR 60 manual or EG4 Connect names the setting. The basis then says what the code does.
 - **`n/a (not served)`:** the register answers a constant without reading RAM, or the request gets an exception.
 - **Units:** a `—` on a served field means the XR 60's own scale is open. Where the unit is given on a low row it is the
   one the name implies, not a finding.

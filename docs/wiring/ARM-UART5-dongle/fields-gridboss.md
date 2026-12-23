@@ -176,7 +176,7 @@ Not covered yet:
 | HR 10 b0-7 | Cntl Ver | DSP firmware version | — | 1 | 0 | no | n/a (unused) | read-only (0) | HMI trace | [identity](topics/identity.md) |
 | HR 10 b8-15 | FWVer | Firmware version code | — | 1 | 0 | no | low | read-only (1) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [identity](topics/identity.md) |
 | HR 11 b0 | ResetSetting.EnergyRecordClr | Clear the energy counters | command | — | — | no | medium | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [commands](topics/commands.md) |
-| HR 11 b1 | ResetSetting.AlltoDefault | Restore default settings | command | — | — | no | medium | write-only command | firmware trace | [commands](topics/commands.md) |
+| HR 11 b1 | ResetSetting.AlltoDefault | Restore default settings | command | — | — | no | high | write-only command | firmware trace | [commands](topics/commands.md) |
 | HR 11 b2 | ResetSetting.AdjRatioClr | Reset the correction coefficients | command | — | — | no | low | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [commands](topics/commands.md) |
 | HR 11 b3 | ResetSetting.FaultRecordClr | Clear the fault record | command | — | — | no | low | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [commands](topics/commands.md) |
 | HR 11 b4 | ResetSetting.MonitorData | Clear offline monitoring records | command | — | — | no | — | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [commands](topics/commands.md) |
@@ -196,10 +196,10 @@ Not covered yet:
 | HR 18 | FactoryTest | Factory test mode | enum | 1 | 0 | no | low | Modbus 0-10 (0) | firmware trace | [gridboss-service](topics/gridboss-service.md) |
 | HR 19 b0-7 | DeviceType | Device type | code | 1 | 0 | no | medium | read-only (50) | firmware trace | [gridboss-service](topics/gridboss-service.md) |
 | HR 19 b8-15 | BrandCode | Brand or region code | code | 0.5 | 0 | no | low | Modbus 0-15 (0) | firmware trace | [gridboss-service](topics/gridboss-service.md) |
-| HR 20 b0-1 | SmartPort1Mode | Smart port 1 mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3; Monitor Center 0-2 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 20 b2-3 | SmartPort2Mode | Smart port 2 mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3; Monitor Center 0-2 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 20 b4-5 | SmartPort3Mode | Smart port 3 mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3; Monitor Center 0-2 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 20 b6-7 | SmartPort4Mode | Smart port 4 mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3; Monitor Center 0-2 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 20 b0-1 | SmartPort1Mode | Smart port 1 mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3; Monitor Center 0-2; EG4 Connect 0-2 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 20 b2-3 | SmartPort2Mode | Smart port 2 mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3; Monitor Center 0-2; EG4 Connect 0-2 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 20 b4-5 | SmartPort3Mode | Smart port 3 mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3; Monitor Center 0-2; EG4 Connect 0-2 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 20 b6-7 | SmartPort4Mode | Smart port 4 mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3; Monitor Center 0-2; EG4 Connect 0-2 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 21 b0 | FuncEn.EPSEn | Off-grid (EPS) output | — | — | — | no | n/a (inherited) | Modbus 0-1 (1) | HMI trace | [function-switches](topics/function-switches.md) |
 | HR 21 b1 | FuncEn.OVFLoadDerateEn | Over-frequency derating | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [function-switches](topics/function-switches.md) |
 | HR 21 b2 | FuncEn.DRMSEn | Demand response (DRMS) | — | — | — | no | n/a (inherited) | Modbus 0-1 (1) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [function-switches](topics/function-switches.md) |
@@ -388,7 +388,7 @@ Not covered yet:
 | HR 170 | RelayOverrideCmd | Relay override (service command) | bits | — | — | no | low | Modbus 0-65535 (0) | firmware trace | [diagnostics](topics/diagnostics.md) |
 | HR 171-175 | — | not served | — | — | — | no | n/a (not served) | — | firmware trace | [diagnostics](topics/diagnostics.md) |
 | HR 176 | MaxGridInputPower | Max grid input power | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) | HMI trace | [grid-power](topics/grid-power.md) |
-| HR 177 | GenRatePower | Generator input power, limit | kW | 0.1 | 1 | no | high | manual 0-255; Modbus 0-255; Monitor Center 0-255 | HMI trace | [generator](topics/generator.md) |
+| HR 177 | GenRatePower | Generator input power, limit | kW | 0.1 | 1 | no | high | manual 0-255; Modbus 0-255; Monitor Center 0-255; EG4 Connect 0-65535 | HMI trace | [generator](topics/generator.md) |
 | HR 178 b0 | Fan1Slope | Fan 1 custom limit, enable | — | — | — | no | n/a (not served) | — | HMI trace | [temperatures-fans](topics/temperatures-fans.md) |
 | HR 178 b1-7 | Fan1MaxSpeed | Fan 1 speed limit | — | — | — | no | n/a (not served) | — | HMI trace | [temperatures-fans](topics/temperatures-fans.md) |
 | HR 178 b8 | Fan2Slope | Fan 2 custom limit, enable | — | — | — | no | n/a (not served) | — | HMI trace | [temperatures-fans](topics/temperatures-fans.md) |
@@ -423,11 +423,11 @@ Not covered yet:
 | HR 191 | P3_QP | Q(P) curve, P3 | — | — | — | no | n/a (inherited) | Modbus 0-100 (100) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [reactive-power](topics/reactive-power.md) |
 | HR 192 | P4_QP | Q(P) curve, P4 | — | — | — | no | n/a (inherited) | Modbus 0-100 (100) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [reactive-power](topics/reactive-power.md) |
 | HR 193 | UVFIncreaseRatio | Under-frequency response, slope | — | — | — | no | n/a (inherited) | Modbus 0-100 (20) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [reactive-power](topics/reactive-power.md) |
-| HR 194 | GenChgStartVolt | Generator charge start voltage | V | 0.1 | 1 | no | high | Modbus 400-570; Monitor Center 400-570 | HMI trace | [generator](topics/generator.md) |
-| HR 195 | GenChgEndVolt | Generator charge end voltage | V | 0.1 | 1 | no | high | Modbus 420-590; Monitor Center 420-590 | HMI trace | [generator](topics/generator.md) |
-| HR 196 | GenChgStartSOC | Generator charge start SOC | % | 1 | 0 | no | high | Modbus 0-95 | HMI trace | [generator](topics/generator.md) |
-| HR 197 | GenChgEndSOC | Generator charge end SOC | % | 1 | 0 | no | high | Modbus 5-100; Monitor Center 0-100 | HMI trace | [generator](topics/generator.md) |
-| HR 198 | MaxGenChgBatCurr | Generator charge current | A | 1 | 0 | no | high | manual 0-250; Modbus 0-4000; Monitor Center 0-250 | HMI trace | [generator](topics/generator.md) |
+| HR 194 | GenChgStartVolt | Generator charge start voltage | V | 0.1 | 1 | no | high | Modbus 400-570; Monitor Center 400-570; EG4 Connect 384-520 | HMI trace | [generator](topics/generator.md) |
+| HR 195 | GenChgEndVolt | Generator charge end voltage | V | 0.1 | 1 | no | high | Modbus 420-590; Monitor Center 420-590; EG4 Connect 480-590 | HMI trace | [generator](topics/generator.md) |
+| HR 196 | GenChgStartSOC | Generator charge start SOC | % | 1 | 0 | no | high | Modbus 0-95; EG4 Connect 0-90 | HMI trace | [generator](topics/generator.md) |
+| HR 197 | GenChgEndSOC | Generator charge end SOC | % | 1 | 0 | no | high | Modbus 5-100; Monitor Center 0-100; EG4 Connect 20-100 | HMI trace | [generator](topics/generator.md) |
+| HR 198 | MaxGenChgBatCurr | Generator charge current | A | 1 | 0 | no | high | manual 0-250; Modbus 0-4000; Monitor Center 0-250; EG4 Connect 0-250 | HMI trace | [generator](topics/generator.md) |
 | HR 199-200 | — | unnamed | — | — | — | no | n/a (not served) | — | firmware trace | [diagnostics](topics/diagnostics.md) |
 | HR 201 | PVChgFirstStopVolt | PV charge priority, stop voltage | — | — | — | no | n/a (inherited) | Modbus 480-590 (0) | HMI trace | [schedules](topics/schedules.md) |
 | HR 202 | ForcedDischgStopVolt | Forced discharge stop voltage | — | — | — | no | n/a (inherited) | Modbus 400-560 (0) | HMI trace | [discharge-limits](topics/discharge-limits.md) |
@@ -458,26 +458,26 @@ Not covered yet:
 | HR 223 | ACCoupleEndVolt | AC couple end voltage | — | — | — | no | n/a (inherited) | Modbus 0-590 (0) | HMI trace | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
 | HR 224 b0 | GenSOCVoltEnable | Generator start by SOC or voltage | bool | 1 | 0 | no | high | Modbus 0-1 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 225 | GenRemoteStart | Generator remote start | bool | 1 | 0 | no | high | Modbus 0-1 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 226 | GenWarmUpTime | Generator warm-up time | s | 1 | 0 | no | high | Modbus 30-600; Monitor Center 30-600 (120) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 227 | GenCoolDownTime | Generator cool-down time | s | 1 | 0 | no | medium | Modbus 30-600 (120) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 228 | GenRemoteOffTime | Generator remote auto turn-off time | min | 1 | 0 | no | high | Modbus 5-30; Monitor Center 5-20 (20) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 226 | GenWarmUpTime | Generator warm-up time | s | 1 | 0 | no | high | Modbus 30-600; Monitor Center 30-600; EG4 Connect 30-600 (120) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 227 | GenCoolDownTime | Generator cool-down time | s | 1 | 0 | no | high | Modbus 30-600; EG4 Connect 30-600 (120) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 228 | GenRemoteOffTime | Generator remote auto turn-off time | min | 1 | 0 | no | high | Modbus 5-30; Monitor Center 5-20; EG4 Connect 5-30 (20) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 229 b0-3 | SmartLoadEnable | Smart load enable (ports 1-4) | bits | 1 | 0 | no | high | Modbus 0-15 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 229 b4-7 | SmartLoadGridAlwaysOn | Smart load on whenever grid is present (ports 1-4) | bits | 1 | 0 | no | high | Modbus 0-15 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 229 b8-11 | ACCoupleEnable | AC couple enable (ports 1-4) | bits | 1 | 0 | no | high | Modbus 0-15 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 229 b12-15 | SheddingEnable | Smart load shedding mode (ports 1-4) | bits | 1 | 0 | no | high | Modbus 0-15 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 230-233 b0-7 | SmartLoadStartSOC | Smart load start SOC | % | 1 | 0 | no | high | Modbus 5-100; Monitor Center 0-100 (90) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 230-233 b8-15 | SmartLoadEndSOC | Smart load end SOC | % | 1 | 0 | no | high | Modbus 0-95; Monitor Center 0-100 (60) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 234, 236, 238, 240 | SmartLoadStartVolt | Smart load start voltage | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 235, HR 237, HR 239, HR 241; Monitor Center 400-590 (540) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 235, 237, 239, 241 | SmartLoadEndVolt | Smart load end voltage | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 234, HR 236, HR 238, HR 240; Monitor Center 400-590 (480) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 242-245 b0-7 | ACCoupleStartSOC | AC couple start SOC | % | 1 | 0 | no | high | Modbus 0-250; Monitor Center 0-100 (50) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 242-245 b8-15 | ACCoupleEndSOC | AC couple end SOC | % | 1 | 0 | no | high | Modbus 5-255; Monitor Center 0-100 (90) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 246, 248, 250, 252 | ACCoupleStartVolt | AC couple start voltage | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 247, HR 249, HR 251, HR 253; Monitor Center 400-520 (500) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 247, 249, 251, 253 | ACCoupleEndVolt | AC couple end voltage | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 246, HR 248, HR 250, HR 252; Monitor Center 480-590 (540) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 254-257 | SheddingStartPVPower | Shedding start PV power (ports 1-4) | kW | 0.1 | 1 | no | high | Modbus 0-255; Monitor Center 0-255 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 258-261 b0-7 | SheddingStartSOC | Shedding start SOC (ports 1-4) | % | 1 | 0 | no | high | Modbus 5-100; Monitor Center 0-100 (90) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 258-261 b8-15 | SheddingEndSOC | Shedding end SOC (ports 1-4) | % | 1 | 0 | no | high | Modbus 0-95; Monitor Center 0-100 (60) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 262, 264, 266, 268 | SheddingStartVolt | Shedding start voltage (ports 1-4) | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 263, HR 265, HR 267, HR 269; Monitor Center 400-520 (540) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 263, 265, 267, 269 | SheddingEndVolt | Shedding end voltage (ports 1-4) | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 262, HR 264, HR 266, HR 268; Monitor Center 480-590 (480) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 230-233 b0-7 | SmartLoadStartSOC | Smart load start SOC | % | 1 | 0 | no | high | Modbus 5-100; Monitor Center 0-100; EG4 Connect 0-100 (90) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 230-233 b8-15 | SmartLoadEndSOC | Smart load end SOC | % | 1 | 0 | no | high | Modbus 0-95; Monitor Center 0-100; EG4 Connect 0-100 (60) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 234, 236, 238, 240 | SmartLoadStartVolt | Smart load start voltage | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 235, HR 237, HR 239, HR 241; Monitor Center 400-590; EG4 Connect 400-590 (540) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 235, 237, 239, 241 | SmartLoadEndVolt | Smart load end voltage | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 234, HR 236, HR 238, HR 240; Monitor Center 400-590; EG4 Connect 400-590 (480) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 242-245 b0-7 | ACCoupleStartSOC | AC couple start SOC | % | 1 | 0 | no | high | Modbus 0-250; Monitor Center 0-100; EG4 Connect 0-100 (50) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 242-245 b8-15 | ACCoupleEndSOC | AC couple end SOC | % | 1 | 0 | no | high | Modbus 5-255; Monitor Center 0-100; EG4 Connect 0-100 (90) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 246, 248, 250, 252 | ACCoupleStartVolt | AC couple start voltage | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 247, HR 249, HR 251, HR 253; Monitor Center 400-520; EG4 Connect 400-520 (500) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 247, 249, 251, 253 | ACCoupleEndVolt | AC couple end voltage | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 246, HR 248, HR 250, HR 252; Monitor Center 480-590; EG4 Connect 480-590 (540) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 254-257 | SheddingStartPVPower | Shedding start PV power (ports 1-4) | kW | 0.1 | 1 | no | high | Modbus 0-255; Monitor Center 0-255; EG4 Connect 0-255 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 258-261 b0-7 | SheddingStartSOC | Shedding start SOC (ports 1-4) | % | 1 | 0 | no | high | Modbus 5-100; Monitor Center 0-100; EG4 Connect 0-100 (90) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 258-261 b8-15 | SheddingEndSOC | Shedding end SOC (ports 1-4) | % | 1 | 0 | no | high | Modbus 0-95; Monitor Center 0-100; EG4 Connect 0-100 (60) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 262, 264, 266, 268 | SheddingStartVolt | Shedding start voltage (ports 1-4) | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 263, HR 265, HR 267, HR 269; Monitor Center 400-520; EG4 Connect 400-520 (540) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 263, 265, 267, 269 | SheddingEndVolt | Shedding end voltage (ports 1-4) | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 262, HR 264, HR 266, HR 268; Monitor Center 480-590; EG4 Connect 480-590 (480) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 270, 276, 282, 288 b0-7 | SmartLoadT1StartHour | Smart load window 1 start, hour (ports 1-4) | h | 1 | 0 | no | high | Modbus 0-23; Monitor Center 0-23 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 270, 276, 282, 288 b8-15 | SmartLoadT1StartMinute | Smart load window 1 start, minute (ports 1-4) | min | 1 | 0 | no | high | Modbus 0-59; Monitor Center 0-59 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 271, 277, 283, 289 b0-7 | SmartLoadT1EndHour | Smart load window 1 end, hour (ports 1-4) | h | 1 | 0 | no | high | Modbus 0-23; Monitor Center 0-23 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
@@ -502,20 +502,20 @@ Not covered yet:
 | HR 298, 304, 310, 316 b8-15 | ACCoupleT3StartMinute | AC couple window 3 start, minute (ports 1-4) | min | 1 | 0 | no | high | Modbus 0-59; Monitor Center 0-59 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 299, 305, 311, 317 b0-7 | ACCoupleT3EndHour | AC couple window 3 end, hour (ports 1-4) | h | 1 | 0 | no | high | Modbus 0-23; Monitor Center 0-23 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 299, 305, 311, 317 b8-15 | ACCoupleT3EndMinute | AC couple window 3 end, minute (ports 1-4) | min | 1 | 0 | no | high | Modbus 0-59; Monitor Center 0-59 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 318 | GridFrequency | Nominal grid frequency | enum | 1 | 0 | no | low | Modbus 0-1 (1) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 318 | GridFrequency | Nominal grid frequency | enum | 1 | 0 | no | high | Modbus 0-1; EG4 Connect 0-1 (1) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 319 | LeftoverWord319 | Leftover word 319 | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 320 | RestartRequest | Save and restart (command) | bool | 1 | 0 | no | low | Modbus 0-1 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 321 | BusbarRating | Busbar current rating | A | 1 | 0 | no | medium | Modbus 50-5000 (240) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 321 | BusbarRating | Busbar current rating | A | 1 | 0 | no | high | Modbus 50-5000 (240) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 322 | PendingSaveMask | Settings waiting to be saved | bits | 1 | 0 | no | low | any value; not stored (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2000-2001 | — | unnamed | — | — | — | no | — | — | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2002 | SmartPortMode_alias | Smart port modes (second address) | bits | 1 | 0 | no | high | — | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2003-2098 | SmartPort_alias | Smart port settings (second address) | — | — | — | no | medium | — | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 2099 | BusbarRating_alias | Second address of HR 321 | A | 1 | 0 | no | medium | Modbus 50-5000 (240) | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 2099 | BusbarRating_alias | Second address of HR 321 | A | 1 | 0 | no | high | Modbus 50-5000 (240) | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2100 | RestartRequest_alias | Second address of HR 320 | bool | 1 | 0 | no | low | Modbus 0-1 | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2101 b0 | BusbarProtectionEn | Busbar (NEC) protection enable | bool | 1 | 0 | no | medium | Modbus 0-1 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2101 b1-4 | SmartLoadBySOCVolt | Smart load based on SOC/Volt (ports 1-4) | bits | 1 | 0 | no | high | Modbus 0-15 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2101 b5-8 | SmartLoadByTimeAndSOCVolt | Smart load based on Time + SOC/Volt (ports 1-4) | bits | 1 | 0 | no | high | Modbus 0-15 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 2102 b0 | InverterCommBypass | Run without inverter data | bool | 1 | 0 | no | low | Modbus 0-1 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 2102 b0 | InverterCommBypass | Run without inverter data | bool | 1 | 0 | no | low | Modbus 0-1; EG4 Connect 0-1 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2102 b1 | GridWarningOff | Hide grid warnings | bool | 1 | 0 | no | low | Modbus 0-1 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2103 | ShedPriority | Smart-load shedding order | bits | 1 | 0 | no | high | (12816) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2104 | ShedPowerLimit | Smart-load total power limit | kW | 0.1 | 1 | no | medium | Modbus 10-65535 (800) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |

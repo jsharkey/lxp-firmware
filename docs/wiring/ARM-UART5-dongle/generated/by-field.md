@@ -245,7 +245,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `CntlVer` | Firmware version of the control CPU (DSP). Screens show it as two hex digits at the end of the version. | **HR 10 b0-7** | **HR 10 b0-7** | **HR 10 b0-7** | HR 10 b0-7 | HR 10 b0-7 | [identity](../topics/identity.md) |
 | `FWVer` | A constant 1 of unknown meaning. No screen shows it. | HR 10 b8-15 | HR 10 b8-15 | HR 10 b8-15 | HR 10 b8-15 | HR 10 b8-15 | [identity](../topics/identity.md) |
 | `ResetSetting_EnergyRecordClr` | Clears the energy counters and the running time. Write 1 to run it. It is a command, not a stored bit. | HR 11 b0 | HR 11 b0 | HR 11 b0 | HR 11 b0 | HR 11 b0 | [commands](../topics/commands.md) |
-| `ResetSetting_AlltoDefault` | Puts all settings back to their defaults. Write 1 to run it. It is a command, not a stored bit. | **HR 11 b1** | **HR 11 b1** | **HR 11 b1** | HR 11 b1 | HR 11 b1 | [commands](../topics/commands.md) |
+| `ResetSetting_AlltoDefault` | Puts all settings back to their defaults. Write 1 to run it. It is a command, not a stored bit. | **HR 11 b1** | **HR 11 b1** | **HR 11 b1** | **HR 11 b1** | **HR 11 b1** | [commands](../topics/commands.md) |
 | `ResetSetting_AdjRatioClr` | Puts the measurement corrections back to 1.0. Write 1 to run it. It is a command, not a stored bit. | HR 11 b2 | HR 11 b2 | HR 11 b2 | HR 11 b2 | HR 11 b2 | [commands](../topics/commands.md) |
 | `ResetSetting_FaultRecordClr` | Clears the fault record. Write 1 to run it. It is a command, not a stored bit. | HR 11 b3 | HR 11 b3 | HR 11 b3 | HR 11 b3 | HR 11 b3 | [commands](../topics/commands.md) |
 | `ResetSetting_MonitorData` | Clears the offline monitoring records, by the Modbus PDF. Write 1 to run it. It is a command, not a stored bit. | HR 11 b4 | HR 11 b4 | HR 11 b4 | HR 11 b4 | HR 11 b4 | [commands](../topics/commands.md) |
@@ -253,32 +253,32 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `ResetSetting_BMSDischgSWOn` | Asks the BMS to turn on its discharge switch, by the Modbus PDF. Write 1 to run it. It is a command, not a stored bit. | HR 11 b6 | HR 11 b6 | HR 11 b6 | HR 11 b6 | HR 11 b6 | [commands](../topics/commands.md) |
 | `ResetSetting_InvReboot` | Restarts the unit. Write 1 to run it. It is a command, not a stored bit. | **HR 11 b7** | **HR 11 b7** | **HR 11 b7** | HR 11 b7 | HR 11 b7 | [commands](../topics/commands.md) |
 | `ResetSetting_rsvd` | Reserved. | HR 11 b8-15 | HR 11 b8-15 | HR 11 b8-15 | HR 11 b8-15 | HR 11 b8-15 | [commands](../topics/commands.md) |
-| `Time_Year` | Year minus 2000. Set the six clock bytes together, with one 0x10 write. | **HR 12 b0-7** | **HR 12 b0-7** | **HR 12 b0-7** | HR 12 b0-7 | **HR 12 b0-7** | [device-settings](../topics/device-settings.md) |
-| `Time_Month` | Month. Set the six clock bytes together, with one 0x10 write. | **HR 12 b8-15** | **HR 12 b8-15** | **HR 12 b8-15** | HR 12 b8-15 | **HR 12 b8-15** | [device-settings](../topics/device-settings.md) |
-| `Time_Date` | Day of the month. Set the six clock bytes together, with one 0x10 write. | **HR 13 b0-7** | **HR 13 b0-7** | **HR 13 b0-7** | HR 13 b0-7 | **HR 13 b0-7** | [device-settings](../topics/device-settings.md) |
-| `Time_Hour` | Hour. Set the six clock bytes together, with one 0x10 write. | **HR 13 b8-15** | **HR 13 b8-15** | **HR 13 b8-15** | HR 13 b8-15 | **HR 13 b8-15** | [device-settings](../topics/device-settings.md) |
-| `Time_Minute` | Minute. Set the six clock bytes together, with one 0x10 write. | **HR 14 b0-7** | **HR 14 b0-7** | **HR 14 b0-7** | HR 14 b0-7 | **HR 14 b0-7** | [device-settings](../topics/device-settings.md) |
+| `Time_Year` | Year minus 2000. Set the six clock bytes together, with one 0x10 write. | **HR 12 b0-7** | **HR 12 b0-7** | **HR 12 b0-7** | **HR 12 b0-7** | **HR 12 b0-7** | [device-settings](../topics/device-settings.md) |
+| `Time_Month` | Month. Set the six clock bytes together, with one 0x10 write. | **HR 12 b8-15** | **HR 12 b8-15** | **HR 12 b8-15** | **HR 12 b8-15** | **HR 12 b8-15** | [device-settings](../topics/device-settings.md) |
+| `Time_Date` | Day of the month. Set the six clock bytes together, with one 0x10 write. | **HR 13 b0-7** | **HR 13 b0-7** | **HR 13 b0-7** | **HR 13 b0-7** | **HR 13 b0-7** | [device-settings](../topics/device-settings.md) |
+| `Time_Hour` | Hour. Set the six clock bytes together, with one 0x10 write. | **HR 13 b8-15** | **HR 13 b8-15** | **HR 13 b8-15** | **HR 13 b8-15** | **HR 13 b8-15** | [device-settings](../topics/device-settings.md) |
+| `Time_Minute` | Minute. Set the six clock bytes together, with one 0x10 write. | **HR 14 b0-7** | **HR 14 b0-7** | **HR 14 b0-7** | **HR 14 b0-7** | **HR 14 b0-7** | [device-settings](../topics/device-settings.md) |
 | `Time_Second` | Second. Set the six clock bytes together, with one 0x10 write. | **HR 14 b8-15** | **HR 14 b8-15** | **HR 14 b8-15** | HR 14 b8-15 | **HR 14 b8-15** | [device-settings](../topics/device-settings.md) |
 | `ComAddr` | The unit's own Modbus address. After a write it answers at the new one. | HR 15 | **HR 15** | HR 15 | HR 15 | HR 15 | [device-settings](../topics/device-settings.md) |
 | `Language` | Language of the display, by the Modbus PDF. Nothing that was traced reads it, and the names of the codes are unproven. | HR 16 | HR 16 | HR 16 | HR 16 | HR 16 | [device-settings](../topics/device-settings.md) |
 | `PVInputModel` | How the PV inputs are wired. | **HR 20** | **HR 20** | **HR 20** | HR 20 | — | [pv](../topics/pv.md) |
-| `FuncEn_EPSEn` | Enables the backup output. | HR 21 b0 | **HR 21 b0** | HR 21 b0 | HR 21 b0 | HR 21 b0 | [function-switches](../topics/function-switches.md) |
+| `FuncEn_EPSEn` | Enables the backup output. | HR 21 b0 | **HR 21 b0** | HR 21 b0 | **HR 21 b0** | HR 21 b0 | [function-switches](../topics/function-switches.md) |
 | `FuncEn_OVFLoadDerateEn` | Lowers the power at high grid frequency, by the Modbus PDF. | HR 21 b1 | HR 21 b1 | HR 21 b1 | HR 21 b1 | HR 21 b1 | [function-switches](../topics/function-switches.md) |
 | `FuncEn_DRMSEn` | Enables demand response, by the Modbus PDF. | HR 21 b2 | HR 21 b2 | HR 21 b2 | HR 21 b2 | HR 21 b2 | [function-switches](../topics/function-switches.md) |
 | `FuncEn_LVRTEn` | Enables low-voltage ride-through, by the Modbus PDF. | HR 21 b3 | HR 21 b3 | HR 21 b3 | HR 21 b3 | HR 21 b3 | [function-switches](../topics/function-switches.md) |
 | `FuncEn_AntiIslandEn` | Enables anti-islanding protection, by the Modbus PDF. | HR 21 b4 | HR 21 b4 | HR 21 b4 | HR 21 b4 | HR 21 b4 | [function-switches](../topics/function-switches.md) |
-| `FuncEn_NeutralDetectEn` | Enables the check of the neutral or ground connection, by the Modbus PDF. | HR 21 b5 | HR 21 b5 | HR 21 b5 | HR 21 b5 | HR 21 b5 | [function-switches](../topics/function-switches.md) |
+| `FuncEn_NeutralDetectEn` | Enables the check of the neutral or ground connection, by the Modbus PDF. | HR 21 b5 | HR 21 b5 | HR 21 b5 | **HR 21 b5** | HR 21 b5 | [function-switches](../topics/function-switches.md) |
 | `FuncEn_GridOnPowerSSEn` | Raises the power slowly after connecting to the grid, by the Modbus PDF. | HR 21 b6 | HR 21 b6 | HR 21 b6 | HR 21 b6 | HR 21 b6 | [function-switches](../topics/function-switches.md) |
-| `FuncEn_ACChargeEn` | Lets the grid charge the battery. | HR 21 b7 | **HR 21 b7** | HR 21 b7 | HR 21 b7 | HR 21 b7 | [function-switches](../topics/function-switches.md) |
-| `FuncEn_SWSeamlesslyEn` | Switches to backup output without a gap when the grid fails. | HR 21 b8 | **HR 21 b8** | HR 21 b8 | HR 21 b8 | HR 21 b8 | [function-switches](../topics/function-switches.md) |
-| `FuncEn_SetToStandby` | The run state. | **HR 21 b9** | **HR 21 b9** | **HR 21 b9** | HR 21 b9 | HR 21 b9 | [function-switches](../topics/function-switches.md) |
-| `FuncEn_ForcedDischgEn` | Enables forced discharge in its time windows (HR 82-89). | HR 21 b10 | **HR 21 b10** | HR 21 b10 | HR 21 b10 | HR 21 b10 | [function-switches](../topics/function-switches.md) |
-| `FuncEn_ForcedChgEn` | Charges the battery from PV first. The Modbus PDF calls it forced charging. | HR 21 b11 | **HR 21 b11** | HR 21 b11 | HR 21 b11 | HR 21 b11 | [function-switches](../topics/function-switches.md) |
+| `FuncEn_ACChargeEn` | Lets the grid charge the battery. | HR 21 b7 | **HR 21 b7** | HR 21 b7 | **HR 21 b7** | HR 21 b7 | [function-switches](../topics/function-switches.md) |
+| `FuncEn_SWSeamlesslyEn` | Switches to backup output without a gap when the grid fails. | HR 21 b8 | **HR 21 b8** | HR 21 b8 | **HR 21 b8** | HR 21 b8 | [function-switches](../topics/function-switches.md) |
+| `FuncEn_SetToStandby` | The run state. | **HR 21 b9** | **HR 21 b9** | **HR 21 b9** | **HR 21 b9** | HR 21 b9 | [function-switches](../topics/function-switches.md) |
+| `FuncEn_ForcedDischgEn` | Enables forced discharge in its time windows (HR 82-89). | HR 21 b10 | **HR 21 b10** | HR 21 b10 | **HR 21 b10** | HR 21 b10 | [function-switches](../topics/function-switches.md) |
+| `FuncEn_ForcedChgEn` | Charges the battery from PV first. The Modbus PDF calls it forced charging. | HR 21 b11 | **HR 21 b11** | HR 21 b11 | **HR 21 b11** | HR 21 b11 | [function-switches](../topics/function-switches.md) |
 | `FuncEn_ISOEn` | Checks the insulation resistance of the PV strings. | **HR 21 b12** | HR 21 b12 | **HR 21 b12** | HR 21 b12 | HR 21 b12 | [function-switches](../topics/function-switches.md) |
 | `FuncEn_GFCIEn` | Enables ground-fault (GFCI) detection, by the Modbus PDF. | HR 21 b13 | HR 21 b13 | HR 21 b13 | HR 21 b13 | HR 21 b13 | [function-switches](../topics/function-switches.md) |
 | `FuncEn_DCIEn` | Enables the DC-injection check, by the Modbus PDF. | HR 21 b14 | HR 21 b14 | HR 21 b14 | HR 21 b14 | HR 21 b14 | [function-switches](../topics/function-switches.md) |
-| `FuncEn_FeedInGridEn` | Allows export to the grid. | HR 21 b15 | **HR 21 b15** | HR 21 b15 | HR 21 b15 | HR 21 b15 | [function-switches](../topics/function-switches.md) |
-| `StartPVVolt` | The PV voltage at which the unit starts to use PV. | — | **HR 22** | — | HR 22 | HR 22 | [pv](../topics/pv.md) |
+| `FuncEn_FeedInGridEn` | Allows export to the grid. | HR 21 b15 | **HR 21 b15** | HR 21 b15 | **HR 21 b15** | HR 21 b15 | [function-switches](../topics/function-switches.md) |
+| `StartPVVolt` | The PV voltage at which the unit starts to use PV. | — | **HR 22** | — | **HR 22** | HR 22 | [pv](../topics/pv.md) |
 | `ConnectTime` | How long the grid must stay within its limits (HR 25-28) before the unit first connects. | HR 23 | **HR 23** | HR 23 | HR 23 | HR 23 | [grid-protection](../topics/grid-protection.md) |
 | `ReconnectTime` | How long the unit waits after a grid trip before it connects again. | HR 24 | **HR 24** | HR 24 | HR 24 | HR 24 | [grid-protection](../topics/grid-protection.md) |
 | `GridVoltConnLow` | The grid voltage must be above this for the unit to connect. | HR 25 | **HR 25** | HR 25 | HR 25 | HR 25 | [grid-protection](../topics/grid-protection.md) |
@@ -322,50 +322,50 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `PowerSoftStartSlope` | How fast the output power rises after the unit connects. | HR 63 | HR 63 | HR 63 | HR 63 | HR 63 | [inverter-power](../topics/inverter-power.md) |
 | `ChargePowerPercentCMD` | The most charging power, in % of rated power. | HR 64 | HR 64 | HR 64 | HR 64 | HR 64 | [schedules](../topics/schedules.md) |
 | `DischgPowerPercentCMD` | The most discharging power, in % of rated power. | HR 65 | HR 65 | HR 65 | HR 65 | HR 65 | [schedules](../topics/schedules.md) |
-| `ACChgPowerCMD` | The most power taken from the grid to charge the battery. | HR 66 | **HR 66** | HR 66 | HR 66 | HR 66 | [schedules](../topics/schedules.md) |
-| `ACChgSOCLimit` | The SOC at which charging from the grid stops. | — | **HR 67** | — | HR 67 | HR 67 | [schedules](../topics/schedules.md) |
-| `ACChgStartHour` | The hour at which AC charge window 1 starts. | **HR 68 b0-7** | **HR 68 b0-7** | **HR 68 b0-7** | HR 68 b0-7 | HR 68 b0-7 | [schedules](../topics/schedules.md) |
-| `ACChgStartMinute` | The minute at which AC charge window 1 starts. | **HR 68 b8-15** | **HR 68 b8-15** | **HR 68 b8-15** | HR 68 b8-15 | HR 68 b8-15 | [schedules](../topics/schedules.md) |
-| `ACChgEndHour` | The hour at which AC charge window 1 ends. | **HR 69 b0-7** | **HR 69 b0-7** | **HR 69 b0-7** | HR 69 b0-7 | HR 69 b0-7 | [schedules](../topics/schedules.md) |
-| `ACChgEndMinute` | The minute at which AC charge window 1 ends. | **HR 69 b8-15** | **HR 69 b8-15** | **HR 69 b8-15** | HR 69 b8-15 | HR 69 b8-15 | [schedules](../topics/schedules.md) |
-| `ACChgStartHour1` | The hour at which AC charge window 2 starts. | **HR 70 b0-7** | **HR 70 b0-7** | **HR 70 b0-7** | HR 70 b0-7 | HR 70 b0-7 | [schedules](../topics/schedules.md) |
-| `ACChgStartMinute1` | The minute at which AC charge window 2 starts. | **HR 70 b8-15** | **HR 70 b8-15** | **HR 70 b8-15** | HR 70 b8-15 | HR 70 b8-15 | [schedules](../topics/schedules.md) |
-| `ACChgEndHour1` | The hour at which AC charge window 2 ends. | **HR 71 b0-7** | **HR 71 b0-7** | **HR 71 b0-7** | HR 71 b0-7 | HR 71 b0-7 | [schedules](../topics/schedules.md) |
-| `ACChgEndMinute1` | The minute at which AC charge window 2 ends. | **HR 71 b8-15** | **HR 71 b8-15** | **HR 71 b8-15** | HR 71 b8-15 | HR 71 b8-15 | [schedules](../topics/schedules.md) |
-| `ACChgStartHour2` | The hour at which AC charge window 3 starts. | **HR 72 b0-7** | **HR 72 b0-7** | **HR 72 b0-7** | HR 72 b0-7 | HR 72 b0-7 | [schedules](../topics/schedules.md) |
-| `ACChgStartMinute2` | The minute at which AC charge window 3 starts. | **HR 72 b8-15** | **HR 72 b8-15** | **HR 72 b8-15** | HR 72 b8-15 | HR 72 b8-15 | [schedules](../topics/schedules.md) |
-| `ACChgEndHour2` | The hour at which AC charge window 3 ends. | **HR 73 b0-7** | **HR 73 b0-7** | **HR 73 b0-7** | HR 73 b0-7 | HR 73 b0-7 | [schedules](../topics/schedules.md) |
-| `ACChgEndMinute2` | The minute at which AC charge window 3 ends. | **HR 73 b8-15** | **HR 73 b8-15** | **HR 73 b8-15** | HR 73 b8-15 | HR 73 b8-15 | [schedules](../topics/schedules.md) |
-| `ChgFirstPowerCMD` | The most PV power that charges the battery ahead of the loads. | — | **HR 74** | — | HR 74 | HR 74 | [schedules](../topics/schedules.md) |
-| `ChgFirstSOCLimit` | The SOC at which PV stops charging the battery ahead of the loads. | HR 75 | **HR 75** | HR 75 | HR 75 | HR 75 | [schedules](../topics/schedules.md) |
-| `ChgFirstStartHour` | The hour at which PV charge priority window 1 starts. | — | **HR 76 b0-7** | — | HR 76 b0-7 | HR 76 b0-7 | [schedules](../topics/schedules.md) |
-| `ChgFirstStartMinute` | The minute at which PV charge priority window 1 starts. | — | **HR 76 b8-15** | — | HR 76 b8-15 | HR 76 b8-15 | [schedules](../topics/schedules.md) |
-| `ChgFirstEndHour` | The hour at which PV charge priority window 1 ends. | — | **HR 77 b0-7** | — | HR 77 b0-7 | HR 77 b0-7 | [schedules](../topics/schedules.md) |
-| `ChgFirstEndMinute` | The minute at which PV charge priority window 1 ends. | — | **HR 77 b8-15** | — | HR 77 b8-15 | HR 77 b8-15 | [schedules](../topics/schedules.md) |
-| `ChgFirstStartHour1` | The hour at which PV charge priority window 2 starts. | — | **HR 78 b0-7** | — | HR 78 b0-7 | HR 78 b0-7 | [schedules](../topics/schedules.md) |
-| `ChgFirstStartMinute1` | The minute at which PV charge priority window 2 starts. | — | **HR 78 b8-15** | — | HR 78 b8-15 | HR 78 b8-15 | [schedules](../topics/schedules.md) |
-| `ChgFirstEndHour1` | The hour at which PV charge priority window 2 ends. | — | **HR 79 b0-7** | — | HR 79 b0-7 | HR 79 b0-7 | [schedules](../topics/schedules.md) |
-| `ChgFirstEndMinute1` | The minute at which PV charge priority window 2 ends. | — | **HR 79 b8-15** | — | HR 79 b8-15 | HR 79 b8-15 | [schedules](../topics/schedules.md) |
-| `ChgFirstStartHour2` | The hour at which PV charge priority window 3 starts. | — | **HR 80 b0-7** | — | HR 80 b0-7 | HR 80 b0-7 | [schedules](../topics/schedules.md) |
-| `ChgFirstStartMinute2` | The minute at which PV charge priority window 3 starts. | — | **HR 80 b8-15** | — | HR 80 b8-15 | HR 80 b8-15 | [schedules](../topics/schedules.md) |
-| `ChgFirstEndHour2` | The hour at which PV charge priority window 3 ends. | — | **HR 81 b0-7** | — | HR 81 b0-7 | HR 81 b0-7 | [schedules](../topics/schedules.md) |
-| `ChgFirstEndMinute2` | The minute at which PV charge priority window 3 ends. | — | **HR 81 b8-15** | — | HR 81 b8-15 | HR 81 b8-15 | [schedules](../topics/schedules.md) |
-| `ForcedDischgPowerCMD` | The most power of a forced discharge. | — | **HR 82** | — | HR 82 | HR 82 | [schedules](../topics/schedules.md) |
-| `ForcedDischgSOCLimit` | The SOC at which a forced discharge stops. | — | **HR 83** | — | HR 83 | HR 83 | [schedules](../topics/schedules.md) |
-| `ForcedDischgStartHour` | The hour at which forced discharge window 1 starts. | — | **HR 84 b0-7** | — | HR 84 b0-7 | HR 84 b0-7 | [schedules](../topics/schedules.md) |
-| `ForcedDischgStartMinute` | The minute at which forced discharge window 1 starts. | — | **HR 84 b8-15** | — | HR 84 b8-15 | HR 84 b8-15 | [schedules](../topics/schedules.md) |
-| `ForcedDischgEndHour` | The hour at which forced discharge window 1 ends. | — | **HR 85 b0-7** | — | HR 85 b0-7 | HR 85 b0-7 | [schedules](../topics/schedules.md) |
-| `ForcedDischgEndMinute` | The minute at which forced discharge window 1 ends. | — | **HR 85 b8-15** | — | HR 85 b8-15 | HR 85 b8-15 | [schedules](../topics/schedules.md) |
-| `ForcedDischgStartHour1` | The hour at which forced discharge window 2 starts. | — | **HR 86 b0-7** | — | HR 86 b0-7 | HR 86 b0-7 | [schedules](../topics/schedules.md) |
-| `ForcedDischgStartMinute1` | The minute at which forced discharge window 2 starts. | — | **HR 86 b8-15** | — | HR 86 b8-15 | HR 86 b8-15 | [schedules](../topics/schedules.md) |
-| `ForcedDischgEndHour1` | The hour at which forced discharge window 2 ends. | — | **HR 87 b0-7** | — | HR 87 b0-7 | HR 87 b0-7 | [schedules](../topics/schedules.md) |
-| `ForcedDischgEndMinute1` | The minute at which forced discharge window 2 ends. | — | **HR 87 b8-15** | — | HR 87 b8-15 | HR 87 b8-15 | [schedules](../topics/schedules.md) |
-| `ForcedDischgStartHour2` | The hour at which forced discharge window 3 starts. | — | **HR 88 b0-7** | — | HR 88 b0-7 | HR 88 b0-7 | [schedules](../topics/schedules.md) |
-| `ForcedDischgStartMinute2` | The minute at which forced discharge window 3 starts. | — | **HR 88 b8-15** | — | HR 88 b8-15 | HR 88 b8-15 | [schedules](../topics/schedules.md) |
-| `ForcedDischgEndHour2` | The hour at which forced discharge window 3 ends. | — | **HR 89 b0-7** | — | HR 89 b0-7 | HR 89 b0-7 | [schedules](../topics/schedules.md) |
-| `ForcedDischgEndMinute2` | The minute at which forced discharge window 3 ends. | — | **HR 89 b8-15** | — | HR 89 b8-15 | HR 89 b8-15 | [schedules](../topics/schedules.md) |
-| `EPSVoltageSet` | The voltage of the off-grid (EPS) output. Only the listed values are accepted. | **HR 90** | **HR 90** | **HR 90** | HR 90 | HR 90 | [off-grid-output](../topics/off-grid-output.md) |
-| `EPSFreqSet` | The frequency of the off-grid (EPS) output. | **HR 91** | **HR 91** | **HR 91** | HR 91 | HR 91 | [off-grid-output](../topics/off-grid-output.md) |
+| `ACChgPowerCMD` | The most power taken from the grid to charge the battery. | HR 66 | **HR 66** | HR 66 | **HR 66** | HR 66 | [schedules](../topics/schedules.md) |
+| `ACChgSOCLimit` | The SOC at which charging from the grid stops. | — | **HR 67** | — | **HR 67** | HR 67 | [schedules](../topics/schedules.md) |
+| `ACChgStartHour` | The hour at which AC charge window 1 starts. | **HR 68 b0-7** | **HR 68 b0-7** | **HR 68 b0-7** | **HR 68 b0-7** | HR 68 b0-7 | [schedules](../topics/schedules.md) |
+| `ACChgStartMinute` | The minute at which AC charge window 1 starts. | **HR 68 b8-15** | **HR 68 b8-15** | **HR 68 b8-15** | **HR 68 b8-15** | HR 68 b8-15 | [schedules](../topics/schedules.md) |
+| `ACChgEndHour` | The hour at which AC charge window 1 ends. | **HR 69 b0-7** | **HR 69 b0-7** | **HR 69 b0-7** | **HR 69 b0-7** | HR 69 b0-7 | [schedules](../topics/schedules.md) |
+| `ACChgEndMinute` | The minute at which AC charge window 1 ends. | **HR 69 b8-15** | **HR 69 b8-15** | **HR 69 b8-15** | **HR 69 b8-15** | HR 69 b8-15 | [schedules](../topics/schedules.md) |
+| `ACChgStartHour1` | The hour at which AC charge window 2 starts. | **HR 70 b0-7** | **HR 70 b0-7** | **HR 70 b0-7** | **HR 70 b0-7** | HR 70 b0-7 | [schedules](../topics/schedules.md) |
+| `ACChgStartMinute1` | The minute at which AC charge window 2 starts. | **HR 70 b8-15** | **HR 70 b8-15** | **HR 70 b8-15** | **HR 70 b8-15** | HR 70 b8-15 | [schedules](../topics/schedules.md) |
+| `ACChgEndHour1` | The hour at which AC charge window 2 ends. | **HR 71 b0-7** | **HR 71 b0-7** | **HR 71 b0-7** | **HR 71 b0-7** | HR 71 b0-7 | [schedules](../topics/schedules.md) |
+| `ACChgEndMinute1` | The minute at which AC charge window 2 ends. | **HR 71 b8-15** | **HR 71 b8-15** | **HR 71 b8-15** | **HR 71 b8-15** | HR 71 b8-15 | [schedules](../topics/schedules.md) |
+| `ACChgStartHour2` | The hour at which AC charge window 3 starts. | **HR 72 b0-7** | **HR 72 b0-7** | **HR 72 b0-7** | **HR 72 b0-7** | HR 72 b0-7 | [schedules](../topics/schedules.md) |
+| `ACChgStartMinute2` | The minute at which AC charge window 3 starts. | **HR 72 b8-15** | **HR 72 b8-15** | **HR 72 b8-15** | **HR 72 b8-15** | HR 72 b8-15 | [schedules](../topics/schedules.md) |
+| `ACChgEndHour2` | The hour at which AC charge window 3 ends. | **HR 73 b0-7** | **HR 73 b0-7** | **HR 73 b0-7** | **HR 73 b0-7** | HR 73 b0-7 | [schedules](../topics/schedules.md) |
+| `ACChgEndMinute2` | The minute at which AC charge window 3 ends. | **HR 73 b8-15** | **HR 73 b8-15** | **HR 73 b8-15** | **HR 73 b8-15** | HR 73 b8-15 | [schedules](../topics/schedules.md) |
+| `ChgFirstPowerCMD` | The most PV power that charges the battery ahead of the loads. | — | **HR 74** | — | **HR 74** | HR 74 | [schedules](../topics/schedules.md) |
+| `ChgFirstSOCLimit` | The SOC at which PV stops charging the battery ahead of the loads. | HR 75 | **HR 75** | HR 75 | **HR 75** | HR 75 | [schedules](../topics/schedules.md) |
+| `ChgFirstStartHour` | The hour at which PV charge priority window 1 starts. | — | **HR 76 b0-7** | — | **HR 76 b0-7** | HR 76 b0-7 | [schedules](../topics/schedules.md) |
+| `ChgFirstStartMinute` | The minute at which PV charge priority window 1 starts. | — | **HR 76 b8-15** | — | **HR 76 b8-15** | HR 76 b8-15 | [schedules](../topics/schedules.md) |
+| `ChgFirstEndHour` | The hour at which PV charge priority window 1 ends. | — | **HR 77 b0-7** | — | **HR 77 b0-7** | HR 77 b0-7 | [schedules](../topics/schedules.md) |
+| `ChgFirstEndMinute` | The minute at which PV charge priority window 1 ends. | — | **HR 77 b8-15** | — | **HR 77 b8-15** | HR 77 b8-15 | [schedules](../topics/schedules.md) |
+| `ChgFirstStartHour1` | The hour at which PV charge priority window 2 starts. | — | **HR 78 b0-7** | — | **HR 78 b0-7** | HR 78 b0-7 | [schedules](../topics/schedules.md) |
+| `ChgFirstStartMinute1` | The minute at which PV charge priority window 2 starts. | — | **HR 78 b8-15** | — | **HR 78 b8-15** | HR 78 b8-15 | [schedules](../topics/schedules.md) |
+| `ChgFirstEndHour1` | The hour at which PV charge priority window 2 ends. | — | **HR 79 b0-7** | — | **HR 79 b0-7** | HR 79 b0-7 | [schedules](../topics/schedules.md) |
+| `ChgFirstEndMinute1` | The minute at which PV charge priority window 2 ends. | — | **HR 79 b8-15** | — | **HR 79 b8-15** | HR 79 b8-15 | [schedules](../topics/schedules.md) |
+| `ChgFirstStartHour2` | The hour at which PV charge priority window 3 starts. | — | **HR 80 b0-7** | — | **HR 80 b0-7** | HR 80 b0-7 | [schedules](../topics/schedules.md) |
+| `ChgFirstStartMinute2` | The minute at which PV charge priority window 3 starts. | — | **HR 80 b8-15** | — | **HR 80 b8-15** | HR 80 b8-15 | [schedules](../topics/schedules.md) |
+| `ChgFirstEndHour2` | The hour at which PV charge priority window 3 ends. | — | **HR 81 b0-7** | — | **HR 81 b0-7** | HR 81 b0-7 | [schedules](../topics/schedules.md) |
+| `ChgFirstEndMinute2` | The minute at which PV charge priority window 3 ends. | — | **HR 81 b8-15** | — | **HR 81 b8-15** | HR 81 b8-15 | [schedules](../topics/schedules.md) |
+| `ForcedDischgPowerCMD` | The most power of a forced discharge. | — | **HR 82** | — | **HR 82** | HR 82 | [schedules](../topics/schedules.md) |
+| `ForcedDischgSOCLimit` | The SOC at which a forced discharge stops. | — | **HR 83** | — | **HR 83** | HR 83 | [schedules](../topics/schedules.md) |
+| `ForcedDischgStartHour` | The hour at which forced discharge window 1 starts. | — | **HR 84 b0-7** | — | **HR 84 b0-7** | HR 84 b0-7 | [schedules](../topics/schedules.md) |
+| `ForcedDischgStartMinute` | The minute at which forced discharge window 1 starts. | — | **HR 84 b8-15** | — | **HR 84 b8-15** | HR 84 b8-15 | [schedules](../topics/schedules.md) |
+| `ForcedDischgEndHour` | The hour at which forced discharge window 1 ends. | — | **HR 85 b0-7** | — | **HR 85 b0-7** | HR 85 b0-7 | [schedules](../topics/schedules.md) |
+| `ForcedDischgEndMinute` | The minute at which forced discharge window 1 ends. | — | **HR 85 b8-15** | — | **HR 85 b8-15** | HR 85 b8-15 | [schedules](../topics/schedules.md) |
+| `ForcedDischgStartHour1` | The hour at which forced discharge window 2 starts. | — | **HR 86 b0-7** | — | **HR 86 b0-7** | HR 86 b0-7 | [schedules](../topics/schedules.md) |
+| `ForcedDischgStartMinute1` | The minute at which forced discharge window 2 starts. | — | **HR 86 b8-15** | — | **HR 86 b8-15** | HR 86 b8-15 | [schedules](../topics/schedules.md) |
+| `ForcedDischgEndHour1` | The hour at which forced discharge window 2 ends. | — | **HR 87 b0-7** | — | **HR 87 b0-7** | HR 87 b0-7 | [schedules](../topics/schedules.md) |
+| `ForcedDischgEndMinute1` | The minute at which forced discharge window 2 ends. | — | **HR 87 b8-15** | — | **HR 87 b8-15** | HR 87 b8-15 | [schedules](../topics/schedules.md) |
+| `ForcedDischgStartHour2` | The hour at which forced discharge window 3 starts. | — | **HR 88 b0-7** | — | **HR 88 b0-7** | HR 88 b0-7 | [schedules](../topics/schedules.md) |
+| `ForcedDischgStartMinute2` | The minute at which forced discharge window 3 starts. | — | **HR 88 b8-15** | — | **HR 88 b8-15** | HR 88 b8-15 | [schedules](../topics/schedules.md) |
+| `ForcedDischgEndHour2` | The hour at which forced discharge window 3 ends. | — | **HR 89 b0-7** | — | **HR 89 b0-7** | HR 89 b0-7 | [schedules](../topics/schedules.md) |
+| `ForcedDischgEndMinute2` | The minute at which forced discharge window 3 ends. | — | **HR 89 b8-15** | — | **HR 89 b8-15** | HR 89 b8-15 | [schedules](../topics/schedules.md) |
+| `EPSVoltageSet` | The voltage of the off-grid (EPS) output. Only the listed values are accepted. | **HR 90** | **HR 90** | **HR 90** | **HR 90** | HR 90 | [off-grid-output](../topics/off-grid-output.md) |
+| `EPSFreqSet` | The frequency of the off-grid (EPS) output. | **HR 91** | **HR 91** | **HR 91** | **HR 91** | HR 91 | [off-grid-output](../topics/off-grid-output.md) |
 | `LockInGridVForPFCurve` | The power factor curve starts above this grid voltage. | — | HR 92 | — | HR 92 | HR 92 | [reactive-power](../topics/reactive-power.md) |
 | `LockOutGridVForPFCurve` | The power factor curve stops below this grid voltage. | — | HR 93 | — | HR 93 | HR 93 | [reactive-power](../topics/reactive-power.md) |
 | `LockInPowerForQVCurve` | The Q(V) curve starts above this output power. | — | HR 94 | — | HR 94 | HR 94 | [reactive-power](../topics/reactive-power.md) |
@@ -374,36 +374,36 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `DelayTimeForOverFDerate` | How slowly the active power follows a high grid frequency. | — | HR 97 | — | HR 97 | HR 97 | [reactive-power](../topics/reactive-power.md) |
 | `ChargeVoltRef_holding` | The lead-acid charge (absorb) voltage. | **HR 99** | **HR 99** | **HR 99** | HR 99 | HR 99 | [battery-setup](../topics/battery-setup.md) |
 | `CutVoltForDischg` | Off grid, the battery stops discharging at this voltage. It counts only when discharge is controlled by voltage. | **HR 100** | **HR 100** | **HR 100** | HR 100 | HR 100 | [battery-setup](../topics/battery-setup.md) |
-| `ChargeCurr` | The most battery charging current, for lithium and lead-acid. | **HR 101** | **HR 101** | **HR 101** | HR 101 | HR 101 | [battery-setup](../topics/battery-setup.md) |
-| `DischgCurr` | The most battery discharging current. | **HR 102** | **HR 102** | **HR 102** | HR 102 | HR 102 | [battery-setup](../topics/battery-setup.md) |
+| `ChargeCurr` | The most battery charging current, for lithium and lead-acid. | **HR 101** | **HR 101** | **HR 101** | **HR 101** | HR 101 | [battery-setup](../topics/battery-setup.md) |
+| `DischgCurr` | The most battery discharging current. | **HR 102** | **HR 102** | **HR 102** | **HR 102** | HR 102 | [battery-setup](../topics/battery-setup.md) |
 | `FloatChargeVolt` | The lead-acid float voltage. | **HR 144** | **HR 144** | **HR 144** | HR 144 | HR 144 | [battery-setup](../topics/battery-setup.md) |
 | `DischgChgSWCMD` | Flips the direction of the battery power, by the Modbus PDF. No model takes a write or shows an effect. | — | HR 104 | — | HR 104 | HR 104 | [discharge-limits](../topics/discharge-limits.md) |
-| `EOD` | With the grid present, the battery stops discharging at this SOC. The voltage form is HR 169. | **HR 105** | **HR 105** | **HR 105** | HR 105 | HR 105 | [discharge-limits](../topics/discharge-limits.md) |
+| `EOD` | With the grid present, the battery stops discharging at this SOC. The voltage form is HR 169. | **HR 105** | **HR 105** | **HR 105** | **HR 105** | HR 105 | [discharge-limits](../topics/discharge-limits.md) |
 | `TemprLowerLimitDischg` | The lowest battery temperature for discharging. It is for lead-acid batteries, by the Modbus PDF. | HR 106 | HR 106 | HR 106 | HR 106 | HR 106 | [battery-setup](../topics/battery-setup.md) |
 | `TemprUpperLimitDischg` | The highest battery temperature for discharging. It is for lead-acid batteries, by the Modbus PDF. | HR 107 | HR 107 | HR 107 | HR 107 | HR 107 | [battery-setup](../topics/battery-setup.md) |
 | `TemprLowerLimitChg` | The lowest battery temperature for charging. It is for lead-acid batteries, by the Modbus PDF. | HR 108 | HR 108 | HR 108 | HR 108 | HR 108 | [battery-setup](../topics/battery-setup.md) |
 | `TemprUpperLimitChg` | The highest battery temperature for charging. It is for lead-acid batteries, by the Modbus PDF. | HR 109 | HR 109 | HR 109 | HR 109 | HR 109 | [battery-setup](../topics/battery-setup.md) |
 | `FunctionEn1_ubPVGridOffEn` | Lets the inverter supply its off-grid output from PV alone, with no battery. | **HR 110 b0** | **HR 110 b0** | **HR 110 b0** | HR 110 b0 | HR 110 b0 | [function-switches](../topics/function-switches.md) |
-| `FunctionEn1_ubFastZeroExport` | Tightens the control that keeps power from being exported. | HR 110 b1 | **HR 110 b1** | HR 110 b1 | HR 110 b1 | HR 110 b1 | [function-switches](../topics/function-switches.md) |
-| `FunctionEn1_ubMicroGridEn` | For a generator wired to the grid terminal. | HR 110 b2 | **HR 110 b2** | HR 110 b2 | HR 110 b2 | HR 110 b2 | [function-switches](../topics/function-switches.md) |
+| `FunctionEn1_ubFastZeroExport` | Tightens the control that keeps power from being exported. | HR 110 b1 | **HR 110 b1** | HR 110 b1 | **HR 110 b1** | HR 110 b1 | [function-switches](../topics/function-switches.md) |
+| `FunctionEn1_ubMicroGridEn` | For a generator wired to the grid terminal. | HR 110 b2 | **HR 110 b2** | HR 110 b2 | **HR 110 b2** | HR 110 b2 | [function-switches](../topics/function-switches.md) |
 | `FunctionEn1_ubBatShared` | The units of a parallel system share one battery bank. | **HR 110 b3** | **HR 110 b3** | **HR 110 b3** | HR 110 b3 | HR 110 b3 | [function-switches](../topics/function-switches.md) |
-| `FunctionEn1_ubChgLastEn` | Battery charging gets PV power last. | HR 110 b4 | **HR 110 b4** | HR 110 b4 | HR 110 b4 | HR 110 b4 | [function-switches](../topics/function-switches.md) |
-| `FunctionEn1_CTSampleRatio` | The winding ratio of the grid CT. | **HR 110 b5-6** | **HR 110 b5-6** | **HR 110 b5-6** | HR 110 b5-6 | HR 110 b5-6 | [function-switches](../topics/function-switches.md) |
+| `FunctionEn1_ubChgLastEn` | Battery charging gets PV power last. | HR 110 b4 | **HR 110 b4** | HR 110 b4 | **HR 110 b4** | HR 110 b4 | [function-switches](../topics/function-switches.md) |
+| `FunctionEn1_CTSampleRatio` | The winding ratio of the grid CT. | **HR 110 b5-6** | **HR 110 b5-6** | **HR 110 b5-6** | **HR 110 b5-6** | HR 110 b5-6 | [function-switches](../topics/function-switches.md) |
 | `FunctionEn1_b7` | Enables the buzzer. The Modbus PDF doesn't name this bit. | **HR 110 b7** | HR 110 b7 | **HR 110 b7** | HR 110 b7 | HR 110 b7 | [function-switches](../topics/function-switches.md) |
 | `FunctionEn1_b10` | Enables hybrid mode. The Modbus PDF doesn't name this bit. | HR 110 b10 | HR 110 b10 | HR 110 b10 | HR 110 b10 | HR 110 b10 | [function-switches](../topics/function-switches.md) |
 | `FunctionEn1_PVCTSampleRatio` | The winding ratio of a CT on the PV side, by the Modbus PDF. | HR 110 b12-13 | HR 110 b12-13 | HR 110 b12-13 | HR 110 b12-13 | HR 110 b12-13 | [function-switches](../topics/function-switches.md) |
 | `FunctionEn1_b14` | Saves power by switching off an idle off-grid output. The Modbus PDF doesn't name this bit. | **HR 110 b14** | HR 110 b14 | **HR 110 b14** | HR 110 b14 | HR 110 b14 | [function-switches](../topics/function-switches.md) |
 | `FunctionEn1_b15` | Switches to bypass once the battery is down to the on-grid cut-off while AC charging is off. The Modbus PDF doesn't name this bit. | **HR 110 b15** | HR 110 b15 | **HR 110 b15** | HR 110 b15 | HR 110 b15 | [function-switches](../topics/function-switches.md) |
-| `SetSystemType` | This unit's role in a parallel system. The codes depend on the model. | **HR 112** | **HR 112** | **HR 112** | HR 112 | HR 112 | [parallel](../topics/parallel.md) |
+| `SetSystemType` | This unit's role in a parallel system. The codes depend on the model. | **HR 112** | **HR 112** | **HR 112** | **HR 112** | HR 112 | [parallel](../topics/parallel.md) |
 | `SetComposedPhase` | This unit's output phase in a three-phase parallel system. 0 is unset. | **HR 113** | **HR 113** | **HR 113** | HR 113 | HR 113 | [parallel](../topics/parallel.md) |
 | `ClearFunction` | Writing 1 clears the fault code of the parallel system, by the Modbus PDF. EG4's site has it as the Clear Function button. | — | **HR 114** | — | HR 114 | HR 114 | [discharge-limits](../topics/discharge-limits.md) |
 | `OVFDerateStartPoint` | Power falls above this grid frequency. | — | HR 115 | — | HR 115 | HR 115 | [discharge-limits](../topics/discharge-limits.md) |
-| `PtoUserStartdischg` | The battery starts discharging for the loads once the grid import is above this. | — | **HR 116** | — | HR 116 | HR 116 | [discharge-limits](../topics/discharge-limits.md) |
+| `PtoUserStartdischg` | The battery starts discharging for the loads once the grid import is above this. | — | **HR 116** | — | **HR 116** | HR 116 | [discharge-limits](../topics/discharge-limits.md) |
 | `VbatStartDerating` | Below this voltage the discharge power of a lead-acid battery is reduced. | — | **HR 118** | — | HR 118 | HR 118 | [discharge-limits](../topics/discharge-limits.md) |
-| `wCT_PowerOffset` | Added to the power that the grid CT measures. Import is positive. | **HR 119** | **HR 119** | **HR 119** | HR 119 | HR 119 | [discharge-limits](../topics/discharge-limits.md) |
+| `wCT_PowerOffset` | Added to the power that the grid CT measures. Import is positive. | **HR 119** | **HR 119** | **HR 119** | **HR 119** | HR 119 | [discharge-limits](../topics/discharge-limits.md) |
 | `Q2_QV` | The reactive power at an inner point of the Q(V) curve. The Modbus PDF gives 0.1 V, which doesn't fit what a write accepts. | — | HR 121 | — | HR 121 | HR 121 | [reactive-power](../topics/reactive-power.md) |
 | `OVFDerateEndPoint` | The grid frequency at which the derating ends. | — | HR 124 | — | HR 124 | HR 124 | [reactive-power](../topics/reactive-power.md) |
-| `SOCLowLimitForEPSDischg` | Off grid, the battery stops discharging at this SOC. The voltage form is HR 100. | **HR 125** | **HR 125** | **HR 125** | HR 125 | HR 125 | [reactive-power](../topics/reactive-power.md) |
+| `SOCLowLimitForEPSDischg` | Off grid, the battery stops discharging at this SOC. The voltage form is HR 100. | **HR 125** | **HR 125** | **HR 125** | **HR 125** | HR 125 | [reactive-power](../topics/reactive-power.md) |
 | `OptimalChg_DisChg_Time0_7` | Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF. | HR 126 | HR 126 | HR 126 | HR 126 | HR 126 | [ac-charge](../topics/ac-charge.md) |
 | `OptimalChg_DisChg_Time8_15` | Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF. | HR 127 | HR 127 | HR 127 | HR 127 | HR 127 | [ac-charge](../topics/ac-charge.md) |
 | `OptimalChg_DisChg_Time16_23` | Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF. | HR 128 | HR 128 | HR 128 | HR 128 | HR 128 | [ac-charge](../topics/ac-charge.md) |
@@ -438,34 +438,34 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `ACFirstEndMinute2` | The minute that AC First window P3 ends. | **HR 157 b8-15** | — | **HR 157 b8-15** | — | — | [ac-first](../topics/ac-first.md) |
 | `ACChgStartVolt` | Charging from the grid starts at or below this battery voltage, when it goes by voltage. | **HR 158** | **HR 158** | **HR 158** | HR 158 | HR 158 | [ac-charge](../topics/ac-charge.md) |
 | `ACChgEndVolt` | Charging from the grid stops at this battery voltage, when it goes by voltage. | **HR 159** | **HR 159** | **HR 159** | HR 159 | HR 159 | [ac-charge](../topics/ac-charge.md) |
-| `ACChgStartSOC` | Charging from the grid starts at or below this SOC, when it goes by SOC. | **HR 160** | **HR 160** | **HR 160** | HR 160 | HR 160 | [ac-charge](../topics/ac-charge.md) |
+| `ACChgStartSOC` | Charging from the grid starts at or below this SOC, when it goes by SOC. | **HR 160** | **HR 160** | **HR 160** | **HR 160** | HR 160 | [ac-charge](../topics/ac-charge.md) |
 | `ACChgEndSOC` | Charging from the grid stops at this SOC, when it goes by SOC. | **HR 161** | — | **HR 161** | — | — | [ac-charge](../topics/ac-charge.md) |
 | `BatLowVoltage` | The inverter warns at this battery voltage, when discharge control goes by voltage. It isn't the cut-off, which is HR 100. | **HR 162** | — | **HR 162** | — | — | [discharge-limits](../topics/discharge-limits.md) |
 | `BatLowSOC` | The inverter warns at this SOC, when discharge control goes by SOC. It isn't the cut-off, which is HR 125. | **HR 164** | — | **HR 164** | — | — | [discharge-limits](../topics/discharge-limits.md) |
 | `ACChgBatCurrent` | The most battery current while charging from the grid. | **HR 168** | — | **HR 168** | — | — | [discharge-limits](../topics/discharge-limits.md) |
 | `OngridEOD_Voltage` | With the grid present, the battery stops discharging at this voltage, when discharge control goes by voltage. The SOC form is HR 105. | **HR 169** | **HR 169** | **HR 169** | HR 169 | HR 169 | [discharge-limits](../topics/discharge-limits.md) |
 | `RelayOverrideCmd` | A service word whose bits drive relays directly. It isn't a user setting. The name is ours. | HR 170 | HR 170 | HR 170 | HR 170 | HR 170 | [diagnostics](../topics/diagnostics.md) |
-| `GenRatePower` | The most power to take from the generator. The unit depends on the model. | **HR 177** | **HR 177** | **HR 177** | HR 177 | **HR 177** | [generator](../topics/generator.md) |
+| `GenRatePower` | The most power to take from the generator. The unit depends on the model. | **HR 177** | **HR 177** | **HR 177** | **HR 177** | **HR 177** | [generator](../topics/generator.md) |
 | `Fan1Slope` | Holds fan 1 to its speed limit. While it is off, the limit is 100 %. | **HR 178 b0** | — | HR 178 b0 | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
 | `Fan1MaxSpeed` | The highest speed of fan 1, while its custom limit is on. | **HR 178 b1-7** | — | **HR 178 b1-7** | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
 | `Fan2Slope` | Holds fan 2 to its speed limit. While it is off, the limit is 100 %. | **HR 178 b8** | — | HR 178 b8 | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
 | `Fan2MaxSpeed` | The highest speed of fan 2, while its custom limit is on. | **HR 178 b9-15** | — | **HR 178 b9-15** | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
-| `ACCTDirection` | For a grid CT that is fitted backwards. | HR 179 b0 | **HR 179 b0** | HR 179 b0 | HR 179 b0 | HR 179 b0 | [function-switches-2](../topics/function-switches-2.md) |
+| `ACCTDirection` | For a grid CT that is fitted backwards. | HR 179 b0 | **HR 179 b0** | HR 179 b0 | **HR 179 b0** | HR 179 b0 | [function-switches-2](../topics/function-switches-2.md) |
 | `PVCTDirection` | For a PV CT that is fitted backwards, by the Modbus PDF. | HR 179 b1 | HR 179 b1 | HR 179 b1 | HR 179 b1 | HR 179 b1 | [function-switches-2](../topics/function-switches-2.md) |
 | `AFCIAlarmClr` | Writing 1 clears a latched arc fault. | **HR 179 b2** | **HR 179 b2** | **HR 179 b2** | HR 179 b2 | HR 179 b2 | [function-switches-2](../topics/function-switches-2.md) |
 | `BatWakeupEn` | Enables waking the battery, by the Modbus PDF. | HR 179 b3 | HR 179 b3 | HR 179 b3 | HR 179 b3 | HR 179 b3 | [function-switches-2](../topics/function-switches-2.md) |
 | `VoltWattEn` | Cuts the output power as the grid voltage rises (HR 181-184). | HR 179 b4 | HR 179 b4 | HR 179 b4 | HR 179 b4 | HR 179 b4 | [function-switches-2](../topics/function-switches-2.md) |
 | `TriptimeUnit` | Changes the unit of the grid trip times. | HR 179 b5 | HR 179 b5 | HR 179 b5 | HR 179 b5 | **HR 179 b5** | [function-switches-2](../topics/function-switches-2.md) |
 | `ActPowerCMDEn` | Enables the active-power command, by the Modbus PDF. | HR 179 b6 | HR 179 b6 | HR 179 b6 | HR 179 b6 | HR 179 b6 | [function-switches-2](../topics/function-switches-2.md) |
-| `GridPeakShavingEn` | The battery helps to keep the grid import under a set power. The Modbus PDF doesn't name this bit. | HR 179 b7 | **HR 179 b7** | HR 179 b7 | HR 179 b7 | HR 179 b7 | [function-switches-2](../topics/function-switches-2.md) |
-| `GenBoostEn` | PV and the battery help the generator, so that it stays within HR 177. The Modbus PDF doesn't name this bit. | **HR 179 b8** | **HR 179 b8** | **HR 179 b8** | HR 179 b8 | HR 179 b8 | [function-switches-2](../topics/function-switches-2.md) |
+| `GridPeakShavingEn` | The battery helps to keep the grid import under a set power. The Modbus PDF doesn't name this bit. | HR 179 b7 | **HR 179 b7** | HR 179 b7 | **HR 179 b7** | HR 179 b7 | [function-switches-2](../topics/function-switches-2.md) |
+| `GenBoostEn` | PV and the battery help the generator, so that it stays within HR 177. The Modbus PDF doesn't name this bit. | **HR 179 b8** | **HR 179 b8** | **HR 179 b8** | **HR 179 b8** | HR 179 b8 | [function-switches-2](../topics/function-switches-2.md) |
 | `ACChgOperatingMode` | What starts and stops charging from the grid and from the generator. The Modbus PDF doesn't name this bit. | HR 179 b9 | **HR 179 b9** | HR 179 b9 | HR 179 b9 | **HR 179 b9** | [function-switches-2](../topics/function-switches-2.md) |
 | `DischgOperatingMode` | What stops the battery's discharge. The Modbus PDF doesn't name this bit. | HR 179 b10 | **HR 179 b10** | HR 179 b10 | HR 179 b10 | **HR 179 b10** | [function-switches-2](../topics/function-switches-2.md) |
-| `ACCoupleEn` | For a grid-tie inverter on the generator or smart-load port. It can't be on together with bit 13. The Modbus PDF doesn't name this bit. | **HR 179 b11** | **HR 179 b11** | **HR 179 b11** | HR 179 b11 | HR 179 b11 | [function-switches-2](../topics/function-switches-2.md) |
+| `ACCoupleEn` | For a grid-tie inverter on the generator or smart-load port. It can't be on together with bit 13. The Modbus PDF doesn't name this bit. | **HR 179 b11** | **HR 179 b11** | **HR 179 b11** | **HR 179 b11** | HR 179 b11 | [function-switches-2](../topics/function-switches-2.md) |
 | `PVArcEn` | Enables the detection of arcs in the PV wiring (AFCI). The Modbus PDF doesn't name this bit. | **HR 179 b12** | **HR 179 b12** | **HR 179 b12** | HR 179 b12 | HR 179 b12 | [function-switches-2](../topics/function-switches-2.md) |
-| `SmartLoadEn` | Uses the generator port as a smart-load output. It can't be on together with bit 11. The Modbus PDF doesn't name this bit. | **HR 179 b13** | **HR 179 b13** | **HR 179 b13** | HR 179 b13 | HR 179 b13 | [function-switches-2](../topics/function-switches-2.md) |
+| `SmartLoadEn` | Uses the generator port as a smart-load output. It can't be on together with bit 11. The Modbus PDF doesn't name this bit. | **HR 179 b13** | **HR 179 b13** | **HR 179 b13** | **HR 179 b13** | HR 179 b13 | [function-switches-2](../topics/function-switches-2.md) |
 | `RSDDisable` | 1 turns rapid shutdown off. A switch that says "enable" must invert it. The Modbus PDF doesn't name this bit. | **HR 179 b14** | **HR 179 b14** | **HR 179 b14** | HR 179 b14 | HR 179 b14 | [function-switches-2](../topics/function-switches-2.md) |
-| `GridAlwaysOn` | Keeps the smart-load output on whenever the grid is present. The Modbus PDF doesn't name this bit. | **HR 179 b15** | **HR 179 b15** | **HR 179 b15** | HR 179 b15 | HR 179 b15 | [function-switches-2](../topics/function-switches-2.md) |
+| `GridAlwaysOn` | Keeps the smart-load output on whenever the grid is present. The Modbus PDF doesn't name this bit. | **HR 179 b15** | **HR 179 b15** | **HR 179 b15** | **HR 179 b15** | HR 179 b15 | [function-switches-2](../topics/function-switches-2.md) |
 | `AFCIArcThreshold` | An arc reading above this latches an arc fault (IR 144). It is in the units of IR 145-148. | HR 180 | HR 180 | HR 180 | HR 180 | HR 180 | [arc-fault](../topics/arc-fault.md) |
 | `VoltWatt_V1` | Above this grid voltage the output power falls. | — | HR 181 | — | HR 181 | HR 181 | [reactive-power](../topics/reactive-power.md) |
 | `VoltWatt_V2` | The grid voltage at which the power has fallen to P2 (HR 184). | — | HR 182 | — | HR 182 | HR 182 | [reactive-power](../topics/reactive-power.md) |
@@ -482,34 +482,34 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `UVFIncreaseRatio` | How steeply the power rises as the frequency falls. | — | HR 193 | — | HR 193 | HR 193 | [reactive-power](../topics/reactive-power.md) |
 | `GenChgStartVolt` | Generator charging starts below this battery voltage, when it goes by voltage. | **HR 194** | **HR 194** | **HR 194** | HR 194 | **HR 194** | [generator](../topics/generator.md) |
 | `GenChgEndVolt` | Generator charging stops at or above this battery voltage, when it goes by voltage. | **HR 195** | **HR 195** | **HR 195** | HR 195 | **HR 195** | [generator](../topics/generator.md) |
-| `GenChgStartSOC` | Generator charging starts below this SOC, when it goes by SOC. | **HR 196** | **HR 196** | **HR 196** | HR 196 | **HR 196** | [generator](../topics/generator.md) |
-| `GenChgEndSOC` | Generator charging stops at or above this SOC, when it goes by SOC. | **HR 197** | **HR 197** | **HR 197** | HR 197 | **HR 197** | [generator](../topics/generator.md) |
-| `MaxGenChgBatCurr` | The most battery current while charging from the generator. | **HR 198** | **HR 198** | **HR 198** | HR 198 | **HR 198** | [generator](../topics/generator.md) |
+| `GenChgStartSOC` | Generator charging starts below this SOC, when it goes by SOC. | **HR 196** | **HR 196** | **HR 196** | **HR 196** | **HR 196** | [generator](../topics/generator.md) |
+| `GenChgEndSOC` | Generator charging stops at or above this SOC, when it goes by SOC. | **HR 197** | **HR 197** | **HR 197** | **HR 197** | **HR 197** | [generator](../topics/generator.md) |
+| `MaxGenChgBatCurr` | The most battery current while charging from the generator. | **HR 198** | **HR 198** | **HR 198** | **HR 198** | **HR 198** | [generator](../topics/generator.md) |
 | `PVChgFirstStopVolt` | Charging the battery from PV before supplying the loads stops at this battery voltage. The SOC form is HR 75. | HR 201 | **HR 201** | HR 201 | HR 201 | HR 201 | [schedules](../topics/schedules.md) |
 | `ForcedDischgStopVolt` | Forced discharge stops when the battery falls to this voltage. | — | **HR 202** | — | HR 202 | HR 202 | [discharge-limits](../topics/discharge-limits.md) |
 | `GridRegulation` | The grid safety standard. A write reloads the grid-protection settings. | — | **HR 203** | — | HR 203 | HR 203 | [grid](../topics/grid.md) |
 | `BatCapacityMirror` | The capacity of a lead-acid battery bank. On some models it is the same store as HR 147. | **HR 204** | **HR 204** | **HR 204** | HR 204 | HR 204 | [battery-setup](../topics/battery-setup.md) |
-| `GridType` | The nominal voltage and layout of the grid. | — | **HR 205** | — | HR 205 | HR 205 | [grid](../topics/grid.md) |
-| `PeakShavingPower1` | The most power to take from the grid while peak shaving, set 1. | — | **HR 206** | — | HR 206 | HR 206 | [grid-power](../topics/grid-power.md) |
-| `PeakShavingStartSOC1` | Peak shaving starts at or below this SOC, when it goes by SOC, set 1. | — | **HR 207** | — | HR 207 | HR 207 | [grid-power](../topics/grid-power.md) |
-| `PeakShavingStartSOC2` | Peak shaving starts at or below this SOC, when it goes by SOC, set 2. Some sources call it the SOC at which peak shaving stops. | — | **HR 218** | — | HR 218 | HR 218 | [grid-power](../topics/grid-power.md) |
+| `GridType` | The nominal voltage and layout of the grid. | — | **HR 205** | — | **HR 205** | HR 205 | [grid](../topics/grid.md) |
+| `PeakShavingPower1` | The most power to take from the grid while peak shaving, set 1. | — | **HR 206** | — | **HR 206** | HR 206 | [grid-power](../topics/grid-power.md) |
+| `PeakShavingStartSOC1` | Peak shaving starts at or below this SOC, when it goes by SOC, set 1. | — | **HR 207** | — | **HR 207** | HR 207 | [grid-power](../topics/grid-power.md) |
+| `PeakShavingStartSOC2` | Peak shaving starts at or below this SOC, when it goes by SOC, set 2. Some sources call it the SOC at which peak shaving stops. | — | **HR 218** | — | **HR 218** | HR 218 | [grid-power](../topics/grid-power.md) |
 | `PeakShavingStartVolt1` | Peak shaving starts at or below this battery voltage, when it goes by voltage, set 1. | — | **HR 208** | — | HR 208 | HR 208 | [grid-power](../topics/grid-power.md) |
 | `PeakShavingStartVolt2` | Peak shaving starts at or below this battery voltage, when it goes by voltage, set 2. Some sources call it the voltage at which peak shaving stops. | — | **HR 219** | — | HR 219 | HR 219 | [grid-power](../topics/grid-power.md) |
-| `PeakShavingT1StartHour` | The hour that peak-shaving window 1 starts. | — | **HR 209 b0-7** | — | HR 209 b0-7 | HR 209 b0-7 | [grid-power](../topics/grid-power.md) |
-| `PeakShavingT1StartMinute` | The minute that peak-shaving window 1 starts. | — | **HR 209 b8-15** | — | HR 209 b8-15 | HR 209 b8-15 | [grid-power](../topics/grid-power.md) |
-| `PeakShavingT1EndHour` | The hour that peak-shaving window 1 ends. | — | **HR 210 b0-7** | — | HR 210 b0-7 | HR 210 b0-7 | [grid-power](../topics/grid-power.md) |
-| `PeakShavingT1EndMinute` | The minute that peak-shaving window 1 ends. | — | **HR 210 b8-15** | — | HR 210 b8-15 | HR 210 b8-15 | [grid-power](../topics/grid-power.md) |
-| `PeakShavingT2StartHour` | The hour that peak-shaving window 2 starts. | — | **HR 211 b0-7** | — | HR 211 b0-7 | HR 211 b0-7 | [grid-power](../topics/grid-power.md) |
-| `PeakShavingT2StartMinute` | The minute that peak-shaving window 2 starts. | — | **HR 211 b8-15** | — | HR 211 b8-15 | HR 211 b8-15 | [grid-power](../topics/grid-power.md) |
-| `PeakShavingT2EndHour` | The hour that peak-shaving window 2 ends. | — | **HR 212 b0-7** | — | HR 212 b0-7 | HR 212 b0-7 | [grid-power](../topics/grid-power.md) |
-| `PeakShavingT2EndMinute` | The minute that peak-shaving window 2 ends. | — | **HR 212 b8-15** | — | HR 212 b8-15 | HR 212 b8-15 | [grid-power](../topics/grid-power.md) |
+| `PeakShavingT1StartHour` | The hour that peak-shaving window 1 starts. | — | **HR 209 b0-7** | — | **HR 209 b0-7** | HR 209 b0-7 | [grid-power](../topics/grid-power.md) |
+| `PeakShavingT1StartMinute` | The minute that peak-shaving window 1 starts. | — | **HR 209 b8-15** | — | **HR 209 b8-15** | HR 209 b8-15 | [grid-power](../topics/grid-power.md) |
+| `PeakShavingT1EndHour` | The hour that peak-shaving window 1 ends. | — | **HR 210 b0-7** | — | **HR 210 b0-7** | HR 210 b0-7 | [grid-power](../topics/grid-power.md) |
+| `PeakShavingT1EndMinute` | The minute that peak-shaving window 1 ends. | — | **HR 210 b8-15** | — | **HR 210 b8-15** | HR 210 b8-15 | [grid-power](../topics/grid-power.md) |
+| `PeakShavingT2StartHour` | The hour that peak-shaving window 2 starts. | — | **HR 211 b0-7** | — | **HR 211 b0-7** | HR 211 b0-7 | [grid-power](../topics/grid-power.md) |
+| `PeakShavingT2StartMinute` | The minute that peak-shaving window 2 starts. | — | **HR 211 b8-15** | — | **HR 211 b8-15** | HR 211 b8-15 | [grid-power](../topics/grid-power.md) |
+| `PeakShavingT2EndHour` | The hour that peak-shaving window 2 ends. | — | **HR 212 b0-7** | — | **HR 212 b0-7** | HR 212 b0-7 | [grid-power](../topics/grid-power.md) |
+| `PeakShavingT2EndMinute` | The minute that peak-shaving window 2 ends. | — | **HR 212 b8-15** | — | **HR 212 b8-15** | HR 212 b8-15 | [grid-power](../topics/grid-power.md) |
 | `SmartLoadStartVolt` | The smart load goes on at or above this battery voltage, when it goes by voltage. | **HR 213** | **HR 213** | **HR 213** | HR 213 | HR 213, **HR 234, 236, 238, 240** | [ac-couple-smart-load](../topics/ac-couple-smart-load.md), [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `SmartLoadEndVolt` | The smart load goes off below this battery voltage, when it goes by voltage. | **HR 214** | **HR 214** | **HR 214** | HR 214 | HR 214, **HR 235, 237, 239, 241** | [ac-couple-smart-load](../topics/ac-couple-smart-load.md), [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
-| `SmartLoadStartSOC` | The smart load goes on at or above this SOC, when it goes by SOC. | **HR 215** | **HR 215** | **HR 215** | HR 215 | HR 215, **HR 230-233 b0-7** | [ac-couple-smart-load](../topics/ac-couple-smart-load.md), [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
-| `SmartLoadEndSOC` | The smart load goes off below this SOC, when it goes by SOC. | **HR 216** | **HR 216** | **HR 216** | HR 216 | HR 216, **HR 230-233 b8-15** | [ac-couple-smart-load](../topics/ac-couple-smart-load.md), [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
-| `SmartLoadStartPVPower` | The smart load also needs this much PV power. | **HR 217** | **HR 217** | **HR 217** | HR 217 | HR 217 | [ac-couple-smart-load](../topics/ac-couple-smart-load.md) |
-| `ACCoupleStartSOC` | AC coupling goes on at or below this SOC, when it goes by SOC. | **HR 220** | **HR 220** | **HR 220** | HR 220 | HR 220, **HR 242-245 b0-7** | [ac-couple-smart-load](../topics/ac-couple-smart-load.md), [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
-| `ACCoupleEndSOC` | AC coupling goes off at or above this SOC, when it goes by SOC. | **HR 221** | **HR 221** | **HR 221** | HR 221 | HR 221, **HR 242-245 b8-15** | [ac-couple-smart-load](../topics/ac-couple-smart-load.md), [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
+| `SmartLoadStartSOC` | The smart load goes on at or above this SOC, when it goes by SOC. | **HR 215** | **HR 215** | **HR 215** | **HR 215** | HR 215, **HR 230-233 b0-7** | [ac-couple-smart-load](../topics/ac-couple-smart-load.md), [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
+| `SmartLoadEndSOC` | The smart load goes off below this SOC, when it goes by SOC. | **HR 216** | **HR 216** | **HR 216** | **HR 216** | HR 216, **HR 230-233 b8-15** | [ac-couple-smart-load](../topics/ac-couple-smart-load.md), [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
+| `SmartLoadStartPVPower` | The smart load also needs this much PV power. | **HR 217** | **HR 217** | **HR 217** | **HR 217** | HR 217 | [ac-couple-smart-load](../topics/ac-couple-smart-load.md) |
+| `ACCoupleStartSOC` | AC coupling goes on at or below this SOC, when it goes by SOC. | **HR 220** | **HR 220** | **HR 220** | **HR 220** | HR 220, **HR 242-245 b0-7** | [ac-couple-smart-load](../topics/ac-couple-smart-load.md), [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
+| `ACCoupleEndSOC` | AC coupling goes off at or above this SOC, when it goes by SOC. | **HR 221** | **HR 221** | **HR 221** | **HR 221** | HR 221, **HR 242-245 b8-15** | [ac-couple-smart-load](../topics/ac-couple-smart-load.md), [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `ACCoupleStartVolt` | AC coupling goes on at or below this battery voltage, when it goes by voltage. | **HR 222** | **HR 222** | **HR 222** | HR 222 | HR 222, **HR 246, 248, 250, 252** | [ac-couple-smart-load](../topics/ac-couple-smart-load.md), [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `ACCoupleEndVolt` | AC coupling goes off at or above this battery voltage, when it goes by voltage. | **HR 223** | **HR 223** | **HR 223** | HR 223 | HR 223, **HR 247, 249, 251, 253** | [ac-couple-smart-load](../topics/ac-couple-smart-load.md), [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `HoldWord224` | A holding register of unknown meaning. The name is ours. | HR 224 | HR 224 | HR 224 | HR 224 | — | [diagnostics](../topics/diagnostics.md) |
@@ -518,12 +518,22 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `RunWithoutGrid` | For a system with no AC input. | HR 226 b3 | **HR 226 b3** | HR 226 b3 | HR 226 b3 | — | [function-switches-2](../topics/function-switches-2.md) |
 | `NPEConnectInner` | Turns the internal bond between neutral and ground on or off. It is a fixed bond, by the manuals. | **HR 226 b4** | HR 226 b4 | **HR 226 b4** | HR 226 b4 | — | [function-switches-2](../topics/function-switches-2.md) |
 | `GenQuickChargeStart` | A command or state flag. What it starts isn't traced. | HR 226 b15 | HR 226 b15 | HR 226 b15 | HR 226 b15 | — | [function-switches-2](../topics/function-switches-2.md) |
-| `SystemChargeSOCLimit` | Charging stops at this SOC, whatever the source, when it goes by SOC. 101 means no limit. | **HR 227** | HR 227 | **HR 227** | HR 227 | — | [battery-setup](../topics/battery-setup.md) |
-| `SystemChargeVoltLimit` | Charging stops at this battery voltage, whatever the source, when it goes by voltage. | **HR 228** | HR 228 | **HR 228** | HR 228 | — | [battery-setup](../topics/battery-setup.md) |
+| `QuickChargeEnable` | Starts a quick charge of the battery. The time is in HR 234. | — | **HR 233 b0** | — | **HR 233 b0** | — | [diagnostics](../topics/diagnostics.md) |
+| `GridBossEnable` | Says that EG4's smart port box is connected, by the name EG4's apps give it. | — | HR 226 b10 | — | HR 226 b10 | — | [function-switches-2](../topics/function-switches-2.md) |
+| `GenT1StartHour` | The hour that generator run window 1 starts. | HR 256 b0-7 | — | HR 256 b0-7 | **HR 256 b0-7** | — | [generator](../topics/generator.md) |
+| `GenT1StartMinute` | The minute that generator run window 1 starts. | HR 256 b8-15 | — | HR 256 b8-15 | **HR 256 b8-15** | — | [generator](../topics/generator.md) |
+| `GenT1EndHour` | The hour that generator run window 1 ends. | HR 257 b0-7 | — | HR 257 b0-7 | **HR 257 b0-7** | — | [generator](../topics/generator.md) |
+| `GenT1EndMinute` | The minute that generator run window 1 ends. | HR 257 b8-15 | — | HR 257 b8-15 | **HR 257 b8-15** | — | [generator](../topics/generator.md) |
+| `GenT2StartHour` | The hour that generator run window 2 starts. | HR 258 b0-7 | — | HR 258 b0-7 | **HR 258 b0-7** | — | [generator](../topics/generator.md) |
+| `GenT2StartMinute` | The minute that generator run window 2 starts. | HR 258 b8-15 | — | HR 258 b8-15 | **HR 258 b8-15** | — | [generator](../topics/generator.md) |
+| `GenT2EndHour` | The hour that generator run window 2 ends. | HR 259 b0-7 | — | HR 259 b0-7 | **HR 259 b0-7** | — | [generator](../topics/generator.md) |
+| `GenT2EndMinute` | The minute that generator run window 2 ends. | HR 259 b8-15 | — | HR 259 b8-15 | **HR 259 b8-15** | — | [generator](../topics/generator.md) |
+| `SystemChargeSOCLimit` | Charging stops at this SOC, whatever the source, when it goes by SOC. 101 means no limit. | **HR 227** | **HR 227** | **HR 227** | **HR 227** | — | [battery-setup](../topics/battery-setup.md) |
+| `SystemChargeVoltLimit` | Charging stops at this battery voltage, whatever the source, when it goes by voltage. | **HR 228** | **HR 228** | **HR 228** | HR 228 | — | [battery-setup](../topics/battery-setup.md) |
 | `HoldWord229` | EG4 calls it HOLD_OFFLINE_TIMEOUT, and its site shows the raw number divided by 10. The unit and what it acts on aren't known. | HR 229 | — | HR 229 | — | — | [diagnostics](../topics/diagnostics.md) |
-| `PeakShavingPower2` | The most power to take from the grid while peak shaving, set 2. | — | **HR 232** | — | HR 232 | — | [grid-power](../topics/grid-power.md) |
-| `HoldWord234` | EG4 calls it SNA_HOLD_QUICK_CHARGE_MINUTE. What it does isn't traced. | HR 234 | HR 234 | HR 234 | HR 234 | — | [diagnostics](../topics/diagnostics.md) |
-| `GenCoolTime` | How long to leave the generator's input alone after a run has ended. A fixed unloaded run of 2 minutes comes before it. | **HR 237** | **HR 237** | **HR 237** | HR 237 | — | [generator](../topics/generator.md) |
+| `PeakShavingPower2` | The most power to take from the grid while peak shaving, set 2. | — | **HR 232** | — | **HR 232** | — | [grid-power](../topics/grid-power.md) |
+| `HoldWord234` | How long a quick charge lasts. EG4's website calls it SNA_HOLD_QUICK_CHARGE_MINUTE. | HR 234 | HR 234 | HR 234 | HR 234 | — | [diagnostics](../topics/diagnostics.md) |
+| `GenCoolTime` | How long to leave the generator's input alone after a run has ended. A fixed unloaded run of 2 minutes comes before it. | **HR 237** | **HR 237** | **HR 237** | **HR 237** | — | [generator](../topics/generator.md) |
 | `Fan3Slope` | Holds fan 3 to its speed limit. While it is off, the limit is 100 %. | HR 246 b0 | — | — | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
 | `Fan3MaxSpeed` | The highest speed of fan 3, while its custom limit is on. | HR 246 b1-7 | — | — | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
 | `Fan4Slope` | Holds fan 4 to its speed limit. While it is off, the limit is 100 %. | **HR 246 b8** | — | — | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
@@ -678,7 +688,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `GenSOCVoltEnable` | Lets battery SOC or voltage start and stop the generator, using the thresholds in HR 194-197. | — | — | — | — | **HR 224 b0** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `GenRemoteStart` | Write 1 to start the generator, 0 to stop it. Goes back to 0 by itself after the time in HR 228. A command, not a stored setting. | — | — | — | — | **HR 225** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `GenWarmUpTime` | How long the generator's output must be good before the generator relay closes. | — | — | — | — | **HR 226** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
-| `GenCoolDownTime` | How long the generator keeps running after the stop condition. | — | — | — | — | HR 227 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
+| `GenCoolDownTime` | How long the generator keeps running after the stop condition. | — | — | — | — | **HR 227** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `GenRemoteOffTime` | Run time after which a remote start (HR 225) ends by itself. | — | — | — | — | **HR 228** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `SmartLoadEnable` | One bit per port. Only a port in smart-load mode keeps its bit. | — | — | — | — | **HR 229 b0-3** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `SmartLoadGridAlwaysOn` | One bit per port. Keeps the port on while the grid is connected, whatever the SOC, voltage, PV or time. | — | — | — | — | **HR 229 b4-7** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
@@ -689,13 +699,13 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `SheddingEndSOC` | As the smart load end SOC, used while PV is at or above HR 254-257. | — | — | — | — | **HR 258-261 b8-15** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `SheddingStartVolt` | As the smart load start voltage, used while PV is at or above HR 254-257. | — | — | — | — | **HR 262, 264, 266, 268** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `SheddingEndVolt` | As the smart load end voltage, used while PV is at or above HR 254-257. | — | — | — | — | **HR 263, 265, 267, 269** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
-| `GridFrequency` | The firmware overwrites it when it detects or receives another value. | — | — | — | — | HR 318 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
+| `GridFrequency` | The firmware overwrites it when it detects or receives another value. | — | — | — | — | **HR 318** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `LeftoverWord319` | Stored and served; no reader found. The name is ours. | — | — | — | — | HR 319 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `RestartRequest` | Writing 1 saves the energy counters and then restarts the unit, like HR 11 bit 7. Nothing is cleared. Changing some settings raises it too. | — | — | — | — | HR 320 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
-| `BusbarRating` | The busbar's rated current. The protection acts when the measured current goes over 80 % of it. | — | — | — | — | HR 321 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
+| `BusbarRating` | The busbar's rated current. The protection acts when the measured current goes over 80 % of it. | — | — | — | — | **HR 321** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `PendingSaveMask` | Bits set when a setting changes and still has to be written to storage. Writes are acknowledged and ignored. | — | — | — | — | HR 322 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `SmartPort_alias` | The same settings as HR 224-319: HR 2003 + n is HR 224 + n. HR 2032 can be read but not written. | — | — | — | — | HR 2003-2098 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
-| `BusbarRating_alias` | Same word as HR 321. | — | — | — | — | HR 2099 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
+| `BusbarRating_alias` | Same word as HR 321. | — | — | — | — | **HR 2099** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `RestartRequest_alias` | Same byte as HR 320. | — | — | — | — | HR 2100 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `BusbarProtectionEn` | Turns on the 80 % busbar check against HR 321. Cleared while HR 2102 bit 0 is set. | — | — | — | — | HR 2101 b0 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `SmartLoadBySOCVolt` | One bit per port. The port follows its start and end SOC or voltage and ignores the time windows. | — | — | — | — | **HR 2101 b1-4** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
@@ -740,10 +750,10 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `ACCoupleT3StartMinute` | The minute that time window 3 starts, for smart ports 1-4 in order. | — | — | — | — | **HR 298, 304, 310, 316 b8-15** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `ACCoupleT3EndHour` | The hour that time window 3 ends, for smart ports 1-4 in order. | — | — | — | — | **HR 299, 305, 311, 317 b0-7** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `ACCoupleT3EndMinute` | The minute that time window 3 ends, for smart ports 1-4 in order. | — | — | — | — | **HR 299, 305, 311, 317 b8-15** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
-| `MaxBackFlow` | Cap on the power sent out to the grid. It only matters while export is enabled (HR 21 bit 15). | HR 103 | **HR 103** | HR 103 | HR 103 | HR 103 | [grid-power](../topics/grid-power.md) |
-| `MaxGridInputPower` | Cap on the power drawn from the grid. How the firmware keeps to it is not traced. | **HR 176** | **HR 176** | **HR 176** | HR 176 | HR 176 | [grid-power](../topics/grid-power.md) |
+| `MaxBackFlow` | Cap on the power sent out to the grid. It only matters while export is enabled (HR 21 bit 15). | HR 103 | **HR 103** | HR 103 | **HR 103** | HR 103 | [grid-power](../topics/grid-power.md) |
+| `MaxGridInputPower` | Cap on the power drawn from the grid. How the firmware keeps to it is not traced. | **HR 176** | **HR 176** | **HR 176** | **HR 176** | HR 176 | [grid-power](../topics/grid-power.md) |
 | `stSysEnable_HalfHourACChrStartEn` | By the Modbus PDF, the enable for the half-hour schedule table in HR 126-131. No reader is traced. | HR 120 b0 | HR 120 b0 | HR 120 b0 | HR 120 b0 | HR 120 b0 | [function-switches](../topics/function-switches.md) |
-| `stSysEnable_ACChargeType` | What decides when the battery charges from the grid. | **HR 120 b1-3** | — | **HR 120 b1-3** | HR 120 b1-3 | HR 120 b1-3 | [function-switches](../topics/function-switches.md) |
+| `stSysEnable_ACChargeType` | What decides when the battery charges from the grid. | **HR 120 b1-3** | — | **HR 120 b1-3** | **HR 120 b1-3** | HR 120 b1-3 | [function-switches](../topics/function-switches.md) |
 | `ACChargeWaitForStart` | Whether charging from the grid waits until the battery falls to the start threshold (HR 160 or HR 158). These are the Modbus PDF's ACChargeType bits, with another meaning. | — | **HR 120 b1-3** | — | — | — | [function-switches](../topics/function-switches.md) |
 | `stSysEnable_DischgCtrlType` | Whether the discharge limits are read as battery voltage or as SOC. | **HR 120 b4-5** | HR 120 b4-5 | **HR 120 b4-5** | HR 120 b4-5 | HR 120 b4-5 | [function-switches](../topics/function-switches.md) |
 | `stSysEnable_OnGridEODType` | By the Modbus PDF, whether the on-grid end of discharge uses SOC (HR 105) or voltage (HR 169). No screen shows it. | HR 120 b6 | HR 120 b6 | HR 120 b6 | HR 120 b6 | HR 120 b6 | [function-switches](../topics/function-switches.md) |

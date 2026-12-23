@@ -128,7 +128,7 @@ in [`diagnostics`](diagnostics.md).
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 90 | EPSVoltageSet | V | 1 | 0 | yes | high | HMI 127, 200, 208, 220, 230, 240; Modbus 127, 200, 208, 220, 230, 240 (220) |
+| HR 90 | EPSVoltageSet | V | 1 | 0 | yes | high | HMI 127, 200, 208, 220, 230, 240; Modbus 127, 200, 208, 220, 230, 240; EG4 Connect 208, 220, 230, 240, 277 (220) |
 | HR 91 | EPSFreqSet | Hz | 1 | 0 | yes | very high | HMI 50, 60; Modbus 50, 60 (50) |
 | HR 145 | — | — | — | — | no | n/a (not served) | — |
 
@@ -270,7 +270,7 @@ The manual's Monitor Center chapter also has both settings (§16.2, p.67, Fig 16
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 90 | EPSVoltageSet | V | 1 | 0 | no | high | Modbus 202, 208, 220, 230, 240 (230) |
+| HR 90 | EPSVoltageSet | V | 1 | 0 | no | high | Modbus 202, 208, 220, 230, 240; EG4 Connect 208, 220, 230, 240, 277 (230) |
 | HR 91 | EPSFreqSet | Hz | 1 | 0 | yes | very high | LCD 50, 60; Modbus 50, 60 (50) |
 | HR 145 | — | — | — | — | no | n/a (not served) | — |
 
@@ -428,7 +428,7 @@ HR 145 reads a constant 0 and every write is refused.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 90 | EPSVoltageSet | V | 1 | 0 | yes | very high | LCD 127, 200, 208, 220, 230, 240; Modbus 127, 200, 208, 220, 230, 240 (240) |
+| HR 90 | EPSVoltageSet | V | 1 | 0 | yes | very high | LCD 127, 200, 208, 220, 230, 240; Modbus 127, 200, 208, 220, 230, 240; EG4 Connect 208, 220, 230, 240, 277 (240) |
 | HR 91 | EPSFreqSet | Hz | 1 | 0 | yes | very high | LCD 50, 60; Modbus 50, 60 (60) |
 | HR 145 | — | — | — | — | no | n/a (not served) | — |
 
@@ -583,15 +583,15 @@ HR 145 reads a constant 0 (no RAM read) and isn't on the segment LCD (`tools/seg
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 90 | EPSVoltageSet | V | 1 | 0 | no | medium | Modbus 202, 208, 220, 230, 240 (230) |
-| HR 91 | EPSFreqSet | Hz | 1 | 0 | no | medium | Modbus 50, 60 (50) |
+| HR 90 | EPSVoltageSet | V | 1 | 0 | no | high | Modbus 202, 208, 220, 230, 240; EG4 Connect 208, 220, 230, 240, 277 (230) |
+| HR 91 | EPSFreqSet | Hz | 1 | 0 | no | high | Modbus 50, 60 (50) |
 | HR 145 | — | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->
 
 ### IR 20-25 — EPS (off-grid) output
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -654,8 +654,8 @@ HR 145 reads a constant 0 (no RAM read) and isn't on the segment LCD (`tools/seg
 
 | field | basis |
 |---|---|
-| HR 90 | **medium:** accepts only 202, 208, 220, 230 and 240 |
-| HR 91 | **medium:** accepts only 50 and 60 |
+| HR 90 | **high:** EG4 Connect (XR 60) has "EPS Voltage" here. Also accepts only 202, 208, 220, 230 and 240 |
+| HR 91 | **high:** EG4 Connect (XR 60) has "Grid Frequency" here. Also accepts only 50 and 60 |
 
 ### HR 145 — OutputPrioConfig (output priority)
 
@@ -1062,6 +1062,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - **Not covered:** our own HMI model (`src/hmi/hmi_model.c`) still offers an `Output Prio` item writing HR 145. The factory HMI has no such item. Left as an our-firmware design choice.
 
 ## History
+
+- 2026-12, [EG4 Connect rule](../provenance.md#eg4-connect-app-owner-decision-2026-12): the XR 60 settings that the app has went from medium to high.
 
 ### IR 20-25 — EPS (off-grid) output
 

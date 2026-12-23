@@ -30,7 +30,7 @@
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
 | HR 146 | LineMode | AC input range | The AC input voltages that the inverter accepts: wide (90-280 V) for appliances, or narrow (170-280 V) with a faster transfer. 0 = APL (wide); 1 = UPS (narrow). **18kPV/XR 60/GridBOSS:** Not served. | HMI trace |
-| HR 203 | GridRegulation | Grid regulation | The grid safety standard. A write reloads the grid-protection settings. 0 = UL 1741 & IEEE 1547; 1 = HECO (Hawaii); 2 = California Rule 21; 3 = South Africa; 4 = General; 5 = LUMA (Puerto Rico); 6 = KIUC (Kauai); 7 = VDE 0126; 8 = AS 4777 (Australia); 9 = New Zealand; 10 = CGC (China); 11 = G99 (UK); 12 = G98 (UK); 13 = VDE-AR-N 4105 (Germany); 14 = CEI 0-21 (Italy); 15 = EN 50438; 16 = EN 50438 (Finland); 17 = Japan; 18 = PEA (Thailand); 19 = MEA (Thailand); 20 = EN 50438 (Ireland); 21 = Czech Republic; 22 = Barbados; 23 = CEI 0-21 Areti (Italy); 24 = EN 50549; 25 = Denmark; 26 = Regulation 1; 27 = Regulation 2; 28 = Regulation 3; 29 = Regulation 4; 30 = Regulation 5; 31 = Regulation 6. **18kPV:** With HR 1 bit 3 set, a write takes only 0, 1, 2, 5 and 6; with it clear, 3, 4 and from 7 on, without a check at 31. **XR 60:** With HR 1 bit 3 clear, the default. A write from 7 on isn't checked. **GridBOSS:** An accepted write also restarts the unit, even with the value it already had. It changes HR 0 and HR 25-62. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 203 | GridRegulation | Grid regulation | The grid safety standard. A write reloads the grid-protection settings. 0 = UL 1741 & IEEE 1547; 1 = HECO (Hawaii); 2 = California Rule 21; 3 = South Africa; 4 = General; 5 = LUMA (Puerto Rico); 6 = KIUC (Kauai); 7 = VDE 0126; 8 = AS 4777 (Australia); 9 = New Zealand; 10 = CGC (China); 11 = G99 (UK); 12 = G98 (UK); 13 = VDE-AR-N 4105 (Germany); 14 = CEI 0-21 (Italy); 15 = EN 50438; 16 = EN 50438 (Finland); 17 = Japan; 18 = PEA (Thailand); 19 = MEA (Thailand); 20 = EN 50438 (Ireland); 21 = Czech Republic; 22 = Barbados; 23 = CEI 0-21 Areti (Italy); 24 = EN 50549; 25 = Denmark; 26 = Regulation 1; 27 = Regulation 2; 28 = Regulation 3; 29 = Regulation 4; 30 = Regulation 5; 31 = Regulation 6. **18kPV:** With HR 1 bit 3 set, a write takes only 0, 1, 2, 5 and 6; with it clear, 3, 4 and from 7 on, without a check at 31. **XR 60:** With HR 1 bit 3 clear, the default. A write from 7 on isn't checked. EG4 Connect's codes differ from 3 up: 3 is Puerto Rico, 4 Kauai and 5 Brazil there. **GridBOSS:** An accepted write also restarts the unit, even with the value it already had. It changes HR 0 and HR 25-62. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 205 | GridType | Grid type | The nominal voltage and layout of the grid. 0 = 240/120 V; 1 = 208/120 V; 2 = 240 V; 3 = 230 V; 4 = 200/100 V. **18kPV:** With HR 1 bit 3 set, a write takes 0 and 1; with it clear, 3 and 4. It never takes 2. Writing 0 also sets HR 90 to 240. **XR 60:** With HR 1 bit 3 set, a write takes 0 and 1; with it clear, 3 and 4. Writing 4 also changes HR 90. **GridBOSS:** Reloads HR 25-62: 0 for 240 V, 1 for 208 V. **12000XP/6000XP:** Not served. | HMI trace |
 
 <!-- End of the generated part. -->
@@ -96,7 +96,7 @@ in [`diagnostics`](diagnostics.md).
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 146 | LineMode | enum | 1 | 0 | yes | very high | HMI 0-1; Modbus 0-1; Monitor Center 0-1 (0) |
+| HR 146 | LineMode | enum | 1 | 0 | yes | very high | HMI 0-1; Modbus 0-1; Monitor Center 0-1; EG4 Connect 0-2 (0) |
 | HR 203 | GridRegulation | — | — | — | no | n/a (not served) | — |
 | HR 205 | GridType | — | — | — | no | n/a (not served) | — |
 
@@ -200,8 +200,8 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 146 | LineMode | — | — | — | no | n/a (not served) | — |
-| HR 203 | GridRegulation | enum | — | — | yes | high | LCD 0-31; Modbus 0-31 |
-| HR 205 | GridType | enum | — | — | yes | high | LCD 0-4; Modbus 0-1, 3-4; Monitor Center 0-4 |
+| HR 203 | GridRegulation | enum | — | — | yes | high | LCD 0-31; Modbus 0-31; EG4 Connect 0-5 |
+| HR 205 | GridType | enum | — | — | yes | high | LCD 0-4; Modbus 0-1, 3-4; Monitor Center 0-4; EG4 Connect 0-4 |
 
 <!-- End of the generated part. -->
 
@@ -340,7 +340,7 @@ the same label counts as manual agreement even when the text skips it.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 146 | LineMode | enum | 1 | 0 | yes | very high | LCD 0-1; Modbus 0-1 (0) |
+| HR 146 | LineMode | enum | 1 | 0 | yes | very high | LCD 0-1; Modbus 0-1; EG4 Connect 0-2 (0) |
 | HR 203 | GridRegulation | — | — | — | no | n/a (not served) | — |
 | HR 205 | GridType | — | — | — | no | n/a (not served) | — |
 
@@ -448,14 +448,14 @@ same place in the tag, and both getters apply the same transform (`tools/tag49_m
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 146 | LineMode | — | — | — | no | n/a (not served) | — |
-| HR 203 | GridRegulation | enum | — | — | no | low | Modbus 3-4, 7-65535 (0) |
-| HR 205 | GridType | enum | — | — | no | low | Modbus 3-4 (0) |
+| HR 203 | GridRegulation | enum | — | — | no | high name, conflict unit | Modbus 3-4, 7-65535; EG4 Connect 0-5 (0) |
+| HR 205 | GridType | enum | — | — | no | high | Modbus 3-4; EG4 Connect 0-4 (0) |
 
 <!-- End of the generated part. -->
 
 ### IR 12-14 — VacR / VacS / VacT (grid voltage)
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -527,8 +527,8 @@ same place in the tag, and both getters apply the same transform (`tools/tag49_m
 
 | field | basis |
 |---|---|
-| HR 203 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Black-box: a write reloads the grid-protection registers (HR 23-58 and more), which fits |
-| HR 205 | **low:** the name comes from our work on other models, and no XR 60 document gives it. The DSP takes different voltage thresholds from it (📖), and writing 4 changes HR 90, which fits |
+| HR 203 | **high name, conflict in the codes:** EG4 Connect (XR 60) has "Grid Regulation" here. Its codes 0-2 are ours, but 3 is Puerto Rico, 4 Kauai and 5 Brazil there, where the 18kPV's list has South Africa, General and Puerto Rico. Black-box: a write reloads the grid-protection registers (HR 23-58 and more), which fits |
+| HR 205 | **high:** EG4 Connect (XR 60) has "Grid Type" here, with the same codes. Also the DSP takes different voltage thresholds from it (📖), and writing 4 changes HR 90, which fits |
 
 ### IR 193-194 — grid leg voltages
 
@@ -830,6 +830,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   level by [`test_settings_validate.c`](../../../../tests/test_settings_validate.c).
 
 ## History
+
+- 2026-12, [EG4 Connect rule](../provenance.md#eg4-connect-app-owner-decision-2026-12): on the XR 60, HR 205 and the name of HR 203 went from low to high.
 
 ### IR 12-14 — VacR / VacS / VacT (grid voltage)
 

@@ -194,18 +194,18 @@ Effect of a single-bit write (write handler `sub_08036524`, HR 11 case at `0x080
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 11 b0 | ResetSetting.EnergyRecordClr | command | — | — | no | low | write-only command |
-| HR 11 b1 | ResetSetting.AlltoDefault | command | — | — | no | medium | write-only command |
+| HR 11 b1 | ResetSetting.AlltoDefault | command | — | — | no | high | write-only command |
 | HR 11 b2 | ResetSetting.AdjRatioClr | command | — | — | no | low | write-only command |
 | HR 11 b3 | ResetSetting.FaultRecordClr | command | — | — | no | low | write-only command |
 | HR 11 b4 | ResetSetting.MonitorData | command | — | — | no | low | write-only command |
 | HR 11 b5 | ResetSetting.BMSChgSWOn | command | — | — | no | low | write-only command |
 | HR 11 b6 | ResetSetting.BMSDischgSWOn | command | — | — | no | low | write-only command |
-| HR 11 b7 | ResetSetting.InvReboot | command | — | — | no | low | write-only command |
+| HR 11 b7 | ResetSetting.InvReboot | command | — | — | no | medium | write-only command |
 | HR 11 b8-15 | ResetSetting.rsvd | — | — | — | no | low | write-only command |
 
 <!-- End of the generated part. -->
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 ### Where each register lives (XR 60)
 
@@ -218,8 +218,9 @@ Effect of a single-bit write (write handler `sub_08036524`, HR 11 case at `0x080
 | field | basis |
 |---|---|
 | HR 11 bit 0 | **low:** accepted and queued; its effect is not shown. The register itself always reads 1 |
-| HR 11 bit 1 | **medium:** black-box: writing it reloads the factory defaults at once |
-| HR 11 bit 2, HR 11 bit 3, HR 11 bit 4, HR 11 bit 5, HR 11 bit 6, HR 11 bit 7, HR 11 bits 8-15 | **low:** accepted and queued; its effect is not shown. The register itself always reads 1 |
+| HR 11 bit 1 | **high:** EG4 Connect (XR 60) has a reset-to-defaults action that sets it. Also black-box: writing it reloads the factory defaults at once |
+| HR 11 bit 7 | **medium:** EG4 Connect (XR 60) has a restart action that sets it, as in the Modbus PDF. Accepted and queued; its effect is not shown |
+| HR 11 bit 2, HR 11 bit 3, HR 11 bit 4, HR 11 bit 5, HR 11 bit 6, HR 11 bits 8-15 | **low:** accepted and queued; its effect is not shown. The register itself always reads 1 |
 
 ## GridBOSS
 
@@ -228,7 +229,7 @@ Effect of a single-bit write (write handler `sub_08036524`, HR 11 case at `0x080
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 11 b0 | ResetSetting.EnergyRecordClr | command | — | — | no | medium | write-only command |
-| HR 11 b1 | ResetSetting.AlltoDefault | command | — | — | no | medium | write-only command |
+| HR 11 b1 | ResetSetting.AlltoDefault | command | — | — | no | high | write-only command |
 | HR 11 b2 | ResetSetting.AdjRatioClr | command | — | — | no | low | write-only command |
 | HR 11 b3 | ResetSetting.FaultRecordClr | command | — | — | no | low | write-only command |
 | HR 11 b4 | ResetSetting.MonitorData | command | — | — | no | — | write-only command |
@@ -258,7 +259,8 @@ Effect of a single-bit write (write handler `sub_08036524`, HR 11 case at `0x080
 
 | field | basis |
 |---|---|
-| bits 0, 1, 7 | **medium:** written one at a time in emulation. Bits 0 and 1 changed the memory and save flags they should; bit 7 set the reboot request, which saves the energy counters and then raises GPIOE pin 2 ([trace](gridboss-smart-ports.md#hr-320-is-a-restart)); the reset itself wasn't run |
+| bit 1 | **high:** EG4 Connect (GridBOSS) has a reset-to-defaults action that sets it. Also written in emulation: it changed the memory and save flags it should |
+| bits 0, 7 | **medium:** written one at a time in emulation. Bit 0 changed the memory and save flags it should; bit 7 set the reboot request, which saves the energy counters and then raises GPIOE pin 2 ([trace](gridboss-smart-ports.md#hr-320-is-a-restart)); the reset itself wasn't run |
 | bits 2, 3 | **low:** the clear was seen or read in the code, but which records bit 3 covers is inferred |
 | bits 4-6, 8-15 | **—:** only a pending word changes |
 
@@ -361,6 +363,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12, [EG4 Connect rule](../provenance.md#eg4-connect-app-owner-decision-2026-12): HR 11 b1 on the XR 60 and GridBOSS went from medium to high, and b7 on the XR 60 from low to medium.
 - 2026-12, the [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12) was narrowed (owner decision): the Overview is background only, and a page fetched for a
   model counts like its manual. The ratings stay, now on the models' own manuals and pages.
 

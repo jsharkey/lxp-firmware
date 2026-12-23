@@ -97,7 +97,7 @@
 | HR 97 | DelayTimeForOverFDerate | — | — | — | no | n/a (not served) | — |
 | HR 121 | Q2_QV | — | — | — | no | n/a (not served) | — |
 | HR 124 | OVFDerateEndPoint | — | — | — | no | n/a (not served) | — |
-| HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | yes | very high | HMI 0-100; manual 0-90; Modbus 0-100; follows HR 105, HR 164; Monitor Center 0-90 (15) |
+| HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | yes | very high | HMI 0-100; manual 0-90; Modbus 0-100; follows HR 105, HR 164; Monitor Center 0-90; EG4 Connect 0-90 (15) |
 | HR 181 | VoltWatt_V1 | — | — | — | no | n/a (not served) | — |
 | HR 182 | VoltWatt_V2 | — | — | — | no | n/a (not served) | — |
 | HR 183 | VoltWatt_DelayTime | — | — | — | no | n/a (not served) | — |
@@ -168,7 +168,7 @@
 | HR 97 | DelayTimeForOverFDerate | main period (unit undefined) | 1 | 0 | no | medium | Modbus 0-1000 (0) |
 | HR 121 | Q2_QV | — | — | — | no | medium | Modbus 0-80 |
 | HR 124 | OVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 5002-6700; follows HR 115; PDF 5000-5200 (5200) |
-| HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | yes | very high | manual 0-90; Modbus 0-90; follows HR 105; Monitor Center 0-90 |
+| HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | yes | very high | manual 0-90; Modbus 0-90; follows HR 105; Monitor Center 0-90; EG4 Connect 0-90 |
 | HR 181 | VoltWatt_V1 | V | 0.1 | 1 | no | medium | Modbus 2520-2616; follows HR 182 (2544) |
 | HR 182 | VoltWatt_V2 | V | 0.1 | 1 | no | medium | Modbus 2544-2640; follows HR 181 (2640) |
 | HR 183 | VoltWatt_DelayTime | ms | 1 | 0 | no | medium | Modbus 0-65535; PDF 500-60000 (10000) |
@@ -295,7 +295,7 @@ them (searched: Q(V), reactive, bus voltage, over-frequency, derate).
 | HR 97 | DelayTimeForOverFDerate | — | — | — | no | n/a (not served) | — |
 | HR 121 | Q2_QV | — | — | — | no | n/a (not served) | — |
 | HR 124 | OVFDerateEndPoint | — | — | — | no | n/a (not served) | — |
-| HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | yes | very high | manual 0-90; Modbus 0-100; follows HR 105, HR 164 (15) |
+| HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | yes | very high | manual 0-90; Modbus 0-100; follows HR 105, HR 164; EG4 Connect 0-90 (15) |
 | HR 181 | VoltWatt_V1 | — | — | — | no | n/a (not served) | — |
 | HR 182 | VoltWatt_V2 | — | — | — | no | n/a (not served) | — |
 | HR 183 | VoltWatt_DelayTime | — | — | — | no | n/a (not served) | — |
@@ -366,7 +366,7 @@ HR 121 and HR 124 aren't served (constant, no RAM read).
 | HR 97 | DelayTimeForOverFDerate | mains cycles | 1 | 0 | no | medium | Modbus 0-1000 (0) |
 | HR 121 | Q2_QV | % | 1 | 0 | no | medium | Modbus 0-80, 100-180 (0) |
 | HR 124 | OVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 5002-6700; follows HR 115 (5200) |
-| HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | no | medium | Modbus 0-100; follows HR 105 (0) |
+| HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | no | high | Modbus 0-100; follows HR 105; EG4 Connect 0-90 (0) |
 | HR 181 | VoltWatt_V1 | V | 0.1 | 1 | no | medium | Modbus 2520-2616; follows HR 182 (2544) |
 | HR 182 | VoltWatt_V2 | V | 0.1 | 1 | no | medium | Modbus 2544-2640; follows HR 181 (2640) |
 | HR 183 | VoltWatt_DelayTime | — | — | — | no | medium name, low unit | Modbus 0-65535 (10000) |
@@ -385,7 +385,7 @@ HR 121 and HR 124 aren't served (constant, no RAM read).
 
 ### HR 92-97 — reactive-power curve (PF / Q(V)) parameters
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -458,7 +458,7 @@ HR 121 and HR 124 aren't served (constant, no RAM read).
 |---|---|
 | HR 121 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py reactive`): the reactive power, in % of rated power, at the two inner points of the Q(V) curve |
 | HR 124 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py response`): for grid type 8, power falls in a straight line from HR 115 and reaches full charging at this frequency. Other grid types use the slope in HR 136 |
-| HR 125 | **medium:** percentage limits, capped by HR 105 (the on-grid cut-off) |
+| HR 125 | **high:** EG4 Connect (XR 60) has "Off-Grid Cut-Off" here. Also percentage limits, capped by HR 105 (the on-grid cut-off) |
 
 ## GridBOSS
 
@@ -672,6 +672,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   T03 persistence vectors (EPS low-SOC floor) is the natural follow-on.
 
 ## History
+
+- 2026-12, [EG4 Connect rule](../provenance.md#eg4-connect-app-owner-decision-2026-12): the XR 60 settings that the app has went from medium to high.
 
 ### HR 92-97 — reactive-power curve (PF / Q(V)) parameters
 

@@ -75,9 +75,9 @@
 | HR 129 | OptimalChg_DisChg.Time24-Time31 | enum | 1 | 0 | no | low | (0) |
 | HR 130 | OptimalChg_DisChg.Time32-Time39 | enum | 1 | 0 | no | low | (0) |
 | HR 131 | OptimalChg_DisChg.Time40-Time47 | enum | 1 | 0 | no | low | (0) |
-| HR 158 | ACChgStartVolt | V | 0.1 | 1 | yes | very high | HMI 384-570; manual 384-570; Modbus 384-570; follows HR 159; Monitor Center 384-570 (464) |
-| HR 159 | ACChgEndVolt | V | 0.1 | 1 | yes | very high | HMI 480-590; manual 480-590; Modbus 480-590; follows HR 158; Monitor Center 480-590 (480) |
-| HR 160 | ACChgStartSOC | % | 1 | 0 | yes | very high | HMI 1-90; manual 1-90; Modbus 1-90; follows HR 161; Monitor Center 1-90 (20) |
+| HR 158 | ACChgStartVolt | V | 0.1 | 1 | yes | very high | HMI 384-570; manual 384-570; Modbus 384-570; follows HR 159; Monitor Center 384-570; EG4 Connect 385-520 (464) |
+| HR 159 | ACChgEndVolt | V | 0.1 | 1 | yes | very high | HMI 480-590; manual 480-590; Modbus 480-590; follows HR 158; Monitor Center 480-590; EG4 Connect 480-590 (480) |
+| HR 160 | ACChgStartSOC | % | 1 | 0 | yes | very high | HMI 1-90; manual 1-90; Modbus 1-90; follows HR 161; Monitor Center 1-90; EG4 Connect 0-90 (20) |
 | HR 161 | ACChgEndSOC | % | 1 | 0 | yes | very high | HMI 20-100; manual 20-100; Modbus 20-100; follows HR 160; Monitor Center 20-101 (100) |
 
 <!-- End of the generated part. -->
@@ -153,9 +153,9 @@ All four: HMI + 12000XP manual + Modbus PDF p.24 agree on name and unit, and the
 | HR 129 | OptimalChg_DisChg.Time24-Time31 | enum | 1 | 0 | no | low | Modbus 0-65535 (0) |
 | HR 130 | OptimalChg_DisChg.Time32-Time39 | enum | 1 | 0 | no | low | Modbus 0-65535 (0) |
 | HR 131 | OptimalChg_DisChg.Time40-Time47 | enum | 1 | 0 | no | low | Modbus 0-65535 (0) |
-| HR 158 | ACChgStartVolt | V | 0.1 | 1 | yes | very high | manual 400-570; Modbus 400-570; follows HR 159; Monitor Center 400-570 (400) |
-| HR 159 | ACChgEndVolt | V | 0.1 | 1 | yes | very high | manual 420-590; Modbus 420-590; follows HR 158; Monitor Center 420-590 (560) |
-| HR 160 | ACChgStartSOC | % | 1 | 0 | yes | very high | manual 0-90; Modbus 0-90; follows HR 67; Monitor Center 0-100 (5) |
+| HR 158 | ACChgStartVolt | V | 0.1 | 1 | yes | very high | manual 400-570; Modbus 400-570; follows HR 159; Monitor Center 400-570; EG4 Connect 385-520 (400) |
+| HR 159 | ACChgEndVolt | V | 0.1 | 1 | yes | very high | manual 420-590; Modbus 420-590; follows HR 158; Monitor Center 420-590; EG4 Connect 480-590 (560) |
+| HR 160 | ACChgStartSOC | % | 1 | 0 | yes | very high | manual 0-90; Modbus 0-90; follows HR 67; Monitor Center 0-100; EG4 Connect 0-90 (5) |
 | HR 161 | ACChgEndSOC | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->
@@ -218,9 +218,9 @@ gives no ranges or defaults.
 | HR 129 | OptimalChg_DisChg.Time24-Time31 | enum | 1 | 0 | no | low | Modbus 0-65535 (0) |
 | HR 130 | OptimalChg_DisChg.Time32-Time39 | enum | 1 | 0 | no | low | Modbus 0-65535 (0) |
 | HR 131 | OptimalChg_DisChg.Time40-Time47 | enum | 1 | 0 | no | low | Modbus 0-65535 (0) |
-| HR 158 | ACChgStartVolt | V | 0.1 | 1 | yes | very high | manual 354-520; Modbus 384-570; follows HR 159 (464) |
-| HR 159 | ACChgEndVolt | V | 0.1 | 1 | yes | very high | manual 480-590; Modbus 480-590; follows HR 158 (480) |
-| HR 160 | ACChgStartSOC | % | 1 | 0 | yes | very high | manual 1-90; Modbus 1-90; follows HR 161 (20) |
+| HR 158 | ACChgStartVolt | V | 0.1 | 1 | yes | very high | manual 354-520; Modbus 384-570; follows HR 159; EG4 Connect 385-520 (464) |
+| HR 159 | ACChgEndVolt | V | 0.1 | 1 | yes | very high | manual 480-590; Modbus 480-590; follows HR 158; EG4 Connect 480-590 (480) |
+| HR 160 | ACChgStartSOC | % | 1 | 0 | yes | very high | manual 1-90; Modbus 1-90; follows HR 161; EG4 Connect 0-90 (20) |
 | HR 161 | ACChgEndSOC | % | 1 | 0 | yes | very high | manual 20-100; Modbus 20-100; follows HR 160 (100) |
 
 <!-- End of the generated part. -->
@@ -282,14 +282,14 @@ gives no ranges or defaults.
 | HR 131 | OptimalChg_DisChg.Time40-Time47 | enum | 1 | 0 | no | medium | Modbus 0-65535 (0) |
 | HR 158 | ACChgStartVolt | V | 0.1 | 1 | no | medium | Modbus 750-1130; follows HR 159; Monitor Center 750-1180 (750) |
 | HR 159 | ACChgEndVolt | V | 0.1 | 1 | no | medium | Modbus 800-1180; follows HR 158; Monitor Center 750-1180 (1050) |
-| HR 160 | ACChgStartSOC | % | 1 | 0 | no | medium | Modbus 0-90; follows HR 67 (5) |
+| HR 160 | ACChgStartSOC | % | 1 | 0 | no | high | Modbus 0-90; follows HR 67; EG4 Connect 0-90 (5) |
 | HR 161 | ACChgEndSOC | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->
 
 ### HR 158-161 — AC-charge start/end thresholds (battery voltage / SOC)
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -305,7 +305,7 @@ gives no ranges or defaults.
 | field | basis |
 |---|---|
 | HR 158, HR 159 | **medium:** limits of 75.0-100.0 V and 80.0-118.0 V, kept apart, fit a start and stop voltage for the roughly 100 V battery |
-| HR 160 | **medium:** percentage limits that must stay below HR 67 (end SOC); the manual names the pair |
+| HR 160 | **high:** EG4 Connect (XR 60) has "Start SOC" here. Also percentage limits that must stay below HR 67 (end SOC); the manual names the pair |
 | HR 161 | **n/a (not served):** the register answers a constant and reads no RAM |
 
 ### HR 126-131 — OptimalChg_DisChg (48-slot time table)
@@ -514,6 +514,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   If a later image is found to evaluate the table, that is where its oracle goes.
 
 ## History
+
+- 2026-12, [EG4 Connect rule](../provenance.md#eg4-connect-app-owner-decision-2026-12): the XR 60 settings that the app has went from medium to high.
 
 ### HR 158-161 — AC-charge start/end thresholds (battery voltage / SOC)
 

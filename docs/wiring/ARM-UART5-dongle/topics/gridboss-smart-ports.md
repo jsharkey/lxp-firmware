@@ -77,7 +77,7 @@
 | HR 2101 b0 | BusbarProtectionEn | Busbar (NEC) protection enable | Turns on the 80 % busbar check against HR 321. Cleared while HR 2102 bit 0 is set. | firmware trace |
 | HR 2101 b1-4 | SmartLoadBySOCVolt | Smart load based on SOC/Volt (ports 1-4) | One bit per port. The port follows its start and end SOC or voltage and ignores the time windows. | firmware trace |
 | HR 2101 b5-8 | SmartLoadByTimeAndSOCVolt | Smart load based on Time + SOC/Volt (ports 1-4) | One bit per port. The port is on only inside a time window and while SOC or voltage is above the end value. | firmware trace |
-| HR 2102 b0 | InverterCommBypass | Run without inverter data | Hides warning W000, bypasses the generator SOC and voltage control, fixes AC couple to on with grid and off without, and forces the busbar protection off. | firmware trace |
+| HR 2102 b0 | InverterCommBypass | Run without inverter data | Hides warning W000, bypasses the generator SOC and voltage control, fixes AC couple to on with grid and off without, and forces the busbar protection off. EG4 Connect calls it the installation location: 0 at the meter, 1 at the main panel. | firmware trace |
 | HR 2102 b1 | GridWarningOff | Hide grid warnings | Stops the no-grid warning W016 and, on IAAB-16, clears W017 and W018. | firmware trace |
 | HR 2103 | ShedPriority | Smart-load shedding order | Four bits per port, port 1 lowest. Bits 0-1 are the rank: 0 highest priority, 1 high, 2 low, 3 lowest, and the lowest priority is shed first. Bit 2 marks a port to shed only after the unmarked ones. The default is 0x3210. The ranks must all differ. Needs IAAB-16. | firmware trace |
 | HR 2104 | ShedPowerLimit | Smart-load total power limit | When the smart loads together draw more than this, ports are switched off one at a time. Needs IAAB-16. | firmware trace |
@@ -190,32 +190,32 @@ The rest of this block, HR 2002-2100, repeats lower registers: [HR 20](#hr-20--s
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 20 b0-1 | SmartPort1Mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3; Monitor Center 0-2 (0) |
-| HR 20 b2-3 | SmartPort2Mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3; Monitor Center 0-2 (0) |
-| HR 20 b4-5 | SmartPort3Mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3; Monitor Center 0-2 (0) |
-| HR 20 b6-7 | SmartPort4Mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3; Monitor Center 0-2 (0) |
+| HR 20 b0-1 | SmartPort1Mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3; Monitor Center 0-2; EG4 Connect 0-2 (0) |
+| HR 20 b2-3 | SmartPort2Mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3; Monitor Center 0-2; EG4 Connect 0-2 (0) |
+| HR 20 b4-5 | SmartPort3Mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3; Monitor Center 0-2; EG4 Connect 0-2 (0) |
+| HR 20 b6-7 | SmartPort4Mode | enum | 1 | 0 | no | high | manual 0-2; Modbus 0-3; Monitor Center 0-2; EG4 Connect 0-2 (0) |
 | HR 224 b0 | GenSOCVoltEnable | bool | 1 | 0 | no | high | Modbus 0-1 (0) |
 | HR 225 | GenRemoteStart | bool | 1 | 0 | no | high | Modbus 0-1 (0) |
-| HR 226 | GenWarmUpTime | s | 1 | 0 | no | high | Modbus 30-600; Monitor Center 30-600 (120) |
-| HR 227 | GenCoolDownTime | s | 1 | 0 | no | medium | Modbus 30-600 (120) |
-| HR 228 | GenRemoteOffTime | min | 1 | 0 | no | high | Modbus 5-30; Monitor Center 5-20 (20) |
+| HR 226 | GenWarmUpTime | s | 1 | 0 | no | high | Modbus 30-600; Monitor Center 30-600; EG4 Connect 30-600 (120) |
+| HR 227 | GenCoolDownTime | s | 1 | 0 | no | high | Modbus 30-600; EG4 Connect 30-600 (120) |
+| HR 228 | GenRemoteOffTime | min | 1 | 0 | no | high | Modbus 5-30; Monitor Center 5-20; EG4 Connect 5-30 (20) |
 | HR 229 b0-3 | SmartLoadEnable | bits | 1 | 0 | no | high | Modbus 0-15 (0) |
 | HR 229 b4-7 | SmartLoadGridAlwaysOn | bits | 1 | 0 | no | high | Modbus 0-15 (0) |
 | HR 229 b8-11 | ACCoupleEnable | bits | 1 | 0 | no | high | Modbus 0-15 (0) |
 | HR 229 b12-15 | SheddingEnable | bits | 1 | 0 | no | high | Modbus 0-15 (0) |
-| HR 230-233 b0-7 | SmartLoadStartSOC | % | 1 | 0 | no | high | Modbus 5-100; Monitor Center 0-100 (90) |
-| HR 230-233 b8-15 | SmartLoadEndSOC | % | 1 | 0 | no | high | Modbus 0-95; Monitor Center 0-100 (60) |
-| HR 234, 236, 238, 240 | SmartLoadStartVolt | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 235, HR 237, HR 239, HR 241; Monitor Center 400-590 (540) |
-| HR 235, 237, 239, 241 | SmartLoadEndVolt | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 234, HR 236, HR 238, HR 240; Monitor Center 400-590 (480) |
-| HR 242-245 b0-7 | ACCoupleStartSOC | % | 1 | 0 | no | high | Modbus 0-250; Monitor Center 0-100 (50) |
-| HR 242-245 b8-15 | ACCoupleEndSOC | % | 1 | 0 | no | high | Modbus 5-255; Monitor Center 0-100 (90) |
-| HR 246, 248, 250, 252 | ACCoupleStartVolt | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 247, HR 249, HR 251, HR 253; Monitor Center 400-520 (500) |
-| HR 247, 249, 251, 253 | ACCoupleEndVolt | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 246, HR 248, HR 250, HR 252; Monitor Center 480-590 (540) |
-| HR 254-257 | SheddingStartPVPower | kW | 0.1 | 1 | no | high | Modbus 0-255; Monitor Center 0-255 (0) |
-| HR 258-261 b0-7 | SheddingStartSOC | % | 1 | 0 | no | high | Modbus 5-100; Monitor Center 0-100 (90) |
-| HR 258-261 b8-15 | SheddingEndSOC | % | 1 | 0 | no | high | Modbus 0-95; Monitor Center 0-100 (60) |
-| HR 262, 264, 266, 268 | SheddingStartVolt | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 263, HR 265, HR 267, HR 269; Monitor Center 400-520 (540) |
-| HR 263, 265, 267, 269 | SheddingEndVolt | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 262, HR 264, HR 266, HR 268; Monitor Center 480-590 (480) |
+| HR 230-233 b0-7 | SmartLoadStartSOC | % | 1 | 0 | no | high | Modbus 5-100; Monitor Center 0-100; EG4 Connect 0-100 (90) |
+| HR 230-233 b8-15 | SmartLoadEndSOC | % | 1 | 0 | no | high | Modbus 0-95; Monitor Center 0-100; EG4 Connect 0-100 (60) |
+| HR 234, 236, 238, 240 | SmartLoadStartVolt | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 235, HR 237, HR 239, HR 241; Monitor Center 400-590; EG4 Connect 400-590 (540) |
+| HR 235, 237, 239, 241 | SmartLoadEndVolt | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 234, HR 236, HR 238, HR 240; Monitor Center 400-590; EG4 Connect 400-590 (480) |
+| HR 242-245 b0-7 | ACCoupleStartSOC | % | 1 | 0 | no | high | Modbus 0-250; Monitor Center 0-100; EG4 Connect 0-100 (50) |
+| HR 242-245 b8-15 | ACCoupleEndSOC | % | 1 | 0 | no | high | Modbus 5-255; Monitor Center 0-100; EG4 Connect 0-100 (90) |
+| HR 246, 248, 250, 252 | ACCoupleStartVolt | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 247, HR 249, HR 251, HR 253; Monitor Center 400-520; EG4 Connect 400-520 (500) |
+| HR 247, 249, 251, 253 | ACCoupleEndVolt | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 246, HR 248, HR 250, HR 252; Monitor Center 480-590; EG4 Connect 480-590 (540) |
+| HR 254-257 | SheddingStartPVPower | kW | 0.1 | 1 | no | high | Modbus 0-255; Monitor Center 0-255; EG4 Connect 0-255 (0) |
+| HR 258-261 b0-7 | SheddingStartSOC | % | 1 | 0 | no | high | Modbus 5-100; Monitor Center 0-100; EG4 Connect 0-100 (90) |
+| HR 258-261 b8-15 | SheddingEndSOC | % | 1 | 0 | no | high | Modbus 0-95; Monitor Center 0-100; EG4 Connect 0-100 (60) |
+| HR 262, 264, 266, 268 | SheddingStartVolt | V | 0.1 | 1 | no | high | Modbus 420-590; follows HR 263, HR 265, HR 267, HR 269; Monitor Center 400-520; EG4 Connect 400-520 (540) |
+| HR 263, 265, 267, 269 | SheddingEndVolt | V | 0.1 | 1 | no | high | Modbus 400-570; follows HR 262, HR 264, HR 266, HR 268; Monitor Center 480-590; EG4 Connect 480-590 (480) |
 | HR 270, 276, 282, 288 b0-7 | SmartLoadT1StartHour | h | 1 | 0 | no | high | Modbus 0-23; Monitor Center 0-23 (0) |
 | HR 270, 276, 282, 288 b8-15 | SmartLoadT1StartMinute | min | 1 | 0 | no | high | Modbus 0-59; Monitor Center 0-59 (0) |
 | HR 271, 277, 283, 289 b0-7 | SmartLoadT1EndHour | h | 1 | 0 | no | high | Modbus 0-23; Monitor Center 0-23 (0) |
@@ -240,19 +240,19 @@ The rest of this block, HR 2002-2100, repeats lower registers: [HR 20](#hr-20--s
 | HR 298, 304, 310, 316 b8-15 | ACCoupleT3StartMinute | min | 1 | 0 | no | high | Modbus 0-59; Monitor Center 0-59 (0) |
 | HR 299, 305, 311, 317 b0-7 | ACCoupleT3EndHour | h | 1 | 0 | no | high | Modbus 0-23; Monitor Center 0-23 (0) |
 | HR 299, 305, 311, 317 b8-15 | ACCoupleT3EndMinute | min | 1 | 0 | no | high | Modbus 0-59; Monitor Center 0-59 (0) |
-| HR 318 | GridFrequency | enum | 1 | 0 | no | low | Modbus 0-1 (1) |
+| HR 318 | GridFrequency | enum | 1 | 0 | no | high | Modbus 0-1; EG4 Connect 0-1 (1) |
 | HR 319 | LeftoverWord319 | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) |
 | HR 320 | RestartRequest | bool | 1 | 0 | no | low | Modbus 0-1 (0) |
-| HR 321 | BusbarRating | A | 1 | 0 | no | medium | Modbus 50-5000 (240) |
+| HR 321 | BusbarRating | A | 1 | 0 | no | high | Modbus 50-5000 (240) |
 | HR 322 | PendingSaveMask | bits | 1 | 0 | no | low | any value; not stored (0) |
 | HR 2002 | SmartPortMode_alias | bits | 1 | 0 | no | high | — |
 | HR 2003-2098 | SmartPort_alias | — | — | — | no | medium | — |
-| HR 2099 | BusbarRating_alias | A | 1 | 0 | no | medium | Modbus 50-5000 (240) |
+| HR 2099 | BusbarRating_alias | A | 1 | 0 | no | high | Modbus 50-5000 (240) |
 | HR 2100 | RestartRequest_alias | bool | 1 | 0 | no | low | Modbus 0-1 |
 | HR 2101 b0 | BusbarProtectionEn | bool | 1 | 0 | no | medium | Modbus 0-1 (0) |
 | HR 2101 b1-4 | SmartLoadBySOCVolt | bits | 1 | 0 | no | high | Modbus 0-15 (0) |
 | HR 2101 b5-8 | SmartLoadByTimeAndSOCVolt | bits | 1 | 0 | no | high | Modbus 0-15 (0) |
-| HR 2102 b0 | InverterCommBypass | bool | 1 | 0 | no | low | Modbus 0-1 (0) |
+| HR 2102 b0 | InverterCommBypass | bool | 1 | 0 | no | low | Modbus 0-1; EG4 Connect 0-1 (0) |
 | HR 2102 b1 | GridWarningOff | bool | 1 | 0 | no | low | Modbus 0-1 (0) |
 | HR 2103 | ShedPriority | bits | 1 | 0 | no | high | (12816) |
 | HR 2104 | ShedPowerLimit | kW | 0.1 | 1 | no | medium | Modbus 10-65535 (800) |
@@ -331,12 +331,12 @@ The port settings are one struct at `0x2000A5E8`, `+0x200` from HR 0's. Offsets 
 |---|---|
 | HR 224, 226, 228 | **high:** §10.1 names them, and the code does what it says |
 | HR 225 | **high:** §10.1 names it; the auto-off timer that clears it is HR 228 |
-| HR 227 | **medium:** the code counts it after the stop. The GridBOSS manual (p.32) says that a cool-down time can be configured but lists no setting for it, and the site's GridBOSS page hasn't one either. Seconds are firmware only |
+| HR 227 | **high:** EG4 Connect (GridBOSS) has "Generator Cool-Down Time" here, 30-600 s, the same limits as a write. Also the code counts it after the stop. The GridBOSS manual (p.32) says that a cool-down time can be configured but lists no setting for it, and the site's GridBOSS page hasn't one either |
 | HR 229-317 | **high:** §10.1 (pp.61-64) names each setting, and the two controllers were run through every one of them, on all four ports |
-| HR 318 | **low:** not in the manual. The meaning itself is firmware-proven: the write path stores 60 for 1 and 50 for 0 |
+| HR 318 | **high:** EG4 Connect (GridBOSS) has "Grid Frequency" here, with the same two options. Not in the manual. The meaning is firmware-proven: the write path stores 60 for 1 and 50 for 0 |
 | HR 319 | **n/a (inherited):** no code acts on it ([how this was checked](../../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). The cloud calls it `npe_relay_en` |
 | HR 320 | **low:** run in emulation ([below](#hr-320-is-a-restart)), but no document names the register |
-| HR 321 | **medium:** the manual's NEC error trips above 80 % of the busbar setting, which is the comparison in the code. The manual's Monitor Center chapter and the site's GridBOSS page don't have the setting; the Monitor Center Overview does (p.30), as background only |
+| HR 321 | **high:** EG4 Connect (GridBOSS) has "NEC 120% Busbar Current Limit" at its second address, HR 2099. Also the manual's NEC error trips above 80 % of the busbar setting, which is the comparison in the code. The manual's Monitor Center chapter and the site's GridBOSS page don't have the setting; the Monitor Center Overview does (p.30), as background only |
 | HR 322 | **low:** firmware only |
 
 ### HR 2000-2001 and 2101-2107 — smart-load basis, load shedding, options
@@ -358,7 +358,7 @@ The port settings are one struct at `0x2000A5E8`, `+0x200` from HR 0's. Offsets 
 | SmartLoadBySOCVolt, SmartLoadByTimeAndSOCVolt | **high:** the controller was run with all four bit pairs, in and out of the window, with and without grid. The manual's Monitor Center chapter (v2.0.8 §10.1) lists `Smart load based on` with `Time`, `SOC/Volt` and `Time + SOC/Volt` ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)) |
 | ShedPowerLimit | **medium:** run in emulation on IAAB-16, and manual v2.0.8 §12.3 describes W003 as going over the configured load-shedding power limit. The unit is firmware-proven |
 | ShedPriority | **high:** run in emulation on IAAB-16 with a clear result, and the site's GridBOSS page has `Smart Load 1 Priority` to `4`, 0 `Highest` to 3 `Lowest`, the same four ranks per port ([docs/65](../../../65-monitor-center-working-mode.md#the-gridboss), [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)). **Bit 2** is firmware only |
-| HR 2102 | **low:** read from the code; bit 0's effect on W000 and on the smart loads was run. The cloud's name for bit 0 is a separate-panel mode, for bit 1 running without grid; cloud names aren't a rating signal |
+| HR 2102 | **low:** read from the code; bit 0's effect on W000 and on the smart loads was run. The cloud's name for bit 0 is a separate-panel mode, for bit 1 running without grid; cloud names aren't a rating signal. EG4 Connect calls bit 0 the installation location, 0 at the meter and 1 at the main panel, which we haven't tied to that effect |
 | HR 2105-2107 | **low:** read from the code |
 | HR 2000, 2001 | **—:** nothing reads them |
 
@@ -593,6 +593,7 @@ Port 1 with start 80 and end 40 was off at 40-44 after its first stop, though th
 
 ## History
 
+- 2026-12, [EG4 Connect rule](../provenance.md#eg4-connect-app-owner-decision-2026-12): HR 227, 321 and 2099 went from medium to high, and HR 318 from low to high.
 - 2026-12, the [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12) was narrowed (owner decision): the Overview is background only, and a page fetched for a
   model counts like its manual. HR 2103 went from low to high. HR 321, HR 2099 and the name of HR 227 went from high to medium.
 

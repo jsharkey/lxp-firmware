@@ -58,9 +58,9 @@ def test_ranges():
     assert d.offer(e) == (5, 90)
     assert d.offer({"range": {"unknown": "0-9"}}) is None  # never offer a range nobody can attribute
     assert d.range_cell("12000XP", {**e, "default": 20}) == "HMI 0-100; manual 0-90; Modbus 5-255 (20)"
-    cited = {"range": {"write": "0-100", "site": "10-90"}}  # the site's range is shown, never offered
+    cited = {"range": {"write": "0-100", "site": "10-90", "app": "0-80"}}  # the site's and app's ranges are shown, never offered
     assert d.offer(cited) == (0, 100)
-    assert d.range_cell("12000XP", cited) == "Modbus 0-100; Monitor Center 10-90"
+    assert d.range_cell("12000XP", cited) == "Modbus 0-100; Monitor Center 10-90; EG4 Connect 0-80"
     gap = {"range": {"write": "750-1000, 1750-2000"}}
     assert d.offer(gap) == (750, 1000)
 

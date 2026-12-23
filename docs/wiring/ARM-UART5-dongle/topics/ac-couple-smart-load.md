@@ -100,15 +100,15 @@ in [`diagnostics`](diagnostics.md).
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 213 | SmartLoadStartVolt | V | 0.1 | 1 | yes | high | Modbus 420-590; follows HR 214; Monitor Center 400-590 (540) |
-| HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | yes | high | Modbus 400-570; follows HR 213; Monitor Center 400-590 (480) |
-| HR 215 | SmartLoadStartSOC | % | 1 | 0 | yes | high | Modbus 5-100; follows HR 216; Monitor Center 0-100 (90) |
-| HR 216 | SmartLoadEndSOC | % | 1 | 0 | yes | high | Modbus 0-95; follows HR 215; Monitor Center 0-100 (60) |
-| HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | yes | high | HMI 0-255; Modbus 0-255; Monitor Center 0-255 (5) |
-| HR 220 | ACCoupleStartSOC | % | 1 | 0 | yes | high | manual 0-99; Modbus 0-101; follows HR 221; Monitor Center 0-80 (50) |
-| HR 221 | ACCoupleEndSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 0-101; follows HR 220; Monitor Center 0-100 (90) |
-| HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | yes | high | manual 400-595; Modbus 400-590; follows HR 223; Monitor Center 400-520 (500) |
-| HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | yes | high | manual 420-800; Modbus 400-590; follows HR 222; Monitor Center 400-560 (540) |
+| HR 213 | SmartLoadStartVolt | V | 0.1 | 1 | yes | high | Modbus 420-590; follows HR 214; Monitor Center 400-590; EG4 Connect 480-590 (540) |
+| HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | yes | high | Modbus 400-570; follows HR 213; Monitor Center 400-590; EG4 Connect 400-520 (480) |
+| HR 215 | SmartLoadStartSOC | % | 1 | 0 | yes | high | Modbus 5-100; follows HR 216; Monitor Center 0-100; EG4 Connect 0-100 (90) |
+| HR 216 | SmartLoadEndSOC | % | 1 | 0 | yes | high | Modbus 0-95; follows HR 215; Monitor Center 0-100; EG4 Connect 0-100 (60) |
+| HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | yes | high | HMI 0-255; Modbus 0-255; Monitor Center 0-255; EG4 Connect 0-120 (5) |
+| HR 220 | ACCoupleStartSOC | % | 1 | 0 | yes | high | manual 0-99; Modbus 0-101; follows HR 221; Monitor Center 0-80; EG4 Connect 0-99 (50) |
+| HR 221 | ACCoupleEndSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 0-101; follows HR 220; Monitor Center 0-100; EG4 Connect 0-100 (90) |
+| HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | yes | high | manual 400-595; Modbus 400-590; follows HR 223; Monitor Center 400-520; EG4 Connect 400-595 (500) |
+| HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | yes | high | manual 420-800; Modbus 400-590; follows HR 222; Monitor Center 400-560; EG4 Connect 420-800 (540) |
 
 <!-- End of the generated part. -->
 
@@ -261,15 +261,15 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 213 | SmartLoadStartVolt | V | 0.1 | 1 | yes | high | manual 400-590; Modbus 420-590; follows HR 214; Monitor Center 400-590 (540) |
-| HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | yes | high | manual 400-590; Modbus 400-570; follows HR 213; Monitor Center 400-590 |
-| HR 215 | SmartLoadStartSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 5-100; follows HR 216; Monitor Center 0-100 |
-| HR 216 | SmartLoadEndSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 0-95; follows HR 215; Monitor Center 0-100 |
-| HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | yes | high | manual 0-255; Modbus 0-255; Monitor Center 0-255 |
-| HR 220 | ACCoupleStartSOC | % | 1 | 0 | yes | high | manual 0-99; Modbus 0-100; Monitor Center 0-100 (100) |
-| HR 221 | ACCoupleEndSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 1-255; follows HR 220; Monitor Center 0-255 (255) |
-| HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | yes | high | manual 400-520; Modbus 400-595; Monitor Center 400-595 (595) |
-| HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | yes | high | manual 400-560; Modbus 420-800; follows HR 222; Monitor Center 420-800 (800) |
+| HR 213 | SmartLoadStartVolt | V | 0.1 | 1 | yes | high | manual 400-590; Modbus 420-590; follows HR 214; Monitor Center 400-590; EG4 Connect 480-590 (540) |
+| HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | yes | high | manual 400-590; Modbus 400-570; follows HR 213; Monitor Center 400-590; EG4 Connect 400-520 |
+| HR 215 | SmartLoadStartSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 5-100; follows HR 216; Monitor Center 0-100; EG4 Connect 0-100 |
+| HR 216 | SmartLoadEndSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 0-95; follows HR 215; Monitor Center 0-100; EG4 Connect 0-100 |
+| HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | yes | high | manual 0-255; Modbus 0-255; Monitor Center 0-255; EG4 Connect 0-120 |
+| HR 220 | ACCoupleStartSOC | % | 1 | 0 | yes | high | manual 0-99; Modbus 0-100; Monitor Center 0-100; EG4 Connect 0-99 (100) |
+| HR 221 | ACCoupleEndSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 1-255; follows HR 220; Monitor Center 0-255; EG4 Connect 0-100 (255) |
+| HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | yes | high | manual 400-520; Modbus 400-595; Monitor Center 400-595; EG4 Connect 400-595 (595) |
+| HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | yes | high | manual 400-560; Modbus 420-800; follows HR 222; Monitor Center 420-800; EG4 Connect 420-800 (800) |
 
 <!-- End of the generated part. -->
 
@@ -387,15 +387,15 @@ the same label counts as manual agreement even when the text skips it.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 213 | SmartLoadStartVolt | V | 0.1 | 1 | no | high | manual 400-590; Modbus 420-590; follows HR 214 (540) |
-| HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | no | high | manual 400-590; Modbus 400-570; follows HR 213 (480) |
-| HR 215 | SmartLoadStartSOC | % | 1 | 0 | no | high | manual 0-100; Modbus 5-100; follows HR 216 (90) |
-| HR 216 | SmartLoadEndSOC | % | 1 | 0 | no | high | manual 0-100; Modbus 0-95; follows HR 215 (60) |
-| HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | no | high | manual 0-255; Modbus 0-255 (5) |
-| HR 220 | ACCoupleStartSOC | % | 1 | 0 | no | high | manual 0-101; Modbus 0-101; follows HR 221 (50) |
-| HR 221 | ACCoupleEndSOC | % | 1 | 0 | no | high | manual 0-101; Modbus 0-101; follows HR 220 (90) |
-| HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | no | high | manual 400-590; Modbus 400-590; follows HR 223 (500) |
-| HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | no | high | manual 400-590; Modbus 400-590; follows HR 222 (540) |
+| HR 213 | SmartLoadStartVolt | V | 0.1 | 1 | no | high | manual 400-590; Modbus 420-590; follows HR 214; EG4 Connect 480-590 (540) |
+| HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | no | high | manual 400-590; Modbus 400-570; follows HR 213; EG4 Connect 400-520 (480) |
+| HR 215 | SmartLoadStartSOC | % | 1 | 0 | no | high | manual 0-100; Modbus 5-100; follows HR 216; EG4 Connect 0-100 (90) |
+| HR 216 | SmartLoadEndSOC | % | 1 | 0 | no | high | manual 0-100; Modbus 0-95; follows HR 215; EG4 Connect 0-100 (60) |
+| HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | no | high | manual 0-255; Modbus 0-255; EG4 Connect 0-120 (5) |
+| HR 220 | ACCoupleStartSOC | % | 1 | 0 | no | high | manual 0-101; Modbus 0-101; follows HR 221; EG4 Connect 0-99 (50) |
+| HR 221 | ACCoupleEndSOC | % | 1 | 0 | no | high | manual 0-101; Modbus 0-101; follows HR 220; EG4 Connect 0-100 (90) |
+| HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | no | high | manual 400-590; Modbus 400-590; follows HR 223; EG4 Connect 400-595 (500) |
+| HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | no | high | manual 400-590; Modbus 400-590; follows HR 222; EG4 Connect 420-800 (540) |
 
 <!-- End of the generated part. -->
 
@@ -510,11 +510,11 @@ SNA-US 6000 manual gives 0-25.5 kW, default 0.5 kW (p.37 setting 31 `Smart Load 
 |---|---|---|---|---|---|---|---|
 | HR 213 | SmartLoadStartVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 800-1180; follows HR 214; Monitor Center 750-1180 (1000) |
 | HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 750-1130; follows HR 213; Monitor Center 750-1180 (800) |
-| HR 215 | SmartLoadStartSOC | % | 1 | 0 | no | medium | Modbus 5-100; follows HR 216 (90) |
-| HR 216 | SmartLoadEndSOC | % | 1 | 0 | no | medium | Modbus 0-95; follows HR 215 (60) |
-| HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | no | medium | Modbus 0-255 (5) |
-| HR 220 | ACCoupleStartSOC | % | 1 | 0 | no | medium | Modbus 0-100; Monitor Center 0-80 (100) |
-| HR 221 | ACCoupleEndSOC | % | 1 | 0 | no | medium | Modbus 1-255; follows HR 220; Monitor Center 0-100 (255) |
+| HR 215 | SmartLoadStartSOC | % | 1 | 0 | no | high | Modbus 5-100; follows HR 216; EG4 Connect 0-100 (90) |
+| HR 216 | SmartLoadEndSOC | % | 1 | 0 | no | high | Modbus 0-95; follows HR 215; EG4 Connect 0-100 (60) |
+| HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | no | high | Modbus 0-255; EG4 Connect 0-120 (5) |
+| HR 220 | ACCoupleStartSOC | % | 1 | 0 | no | high | Modbus 0-100; Monitor Center 0-80; EG4 Connect 0-99 (100) |
+| HR 221 | ACCoupleEndSOC | % | 1 | 0 | no | high | Modbus 1-255; follows HR 220; Monitor Center 0-100; EG4 Connect 0-100 (255) |
 | HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 750-1130; follows HR 223; Monitor Center 750-1180 (750) |
 | HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 800-1180; follows HR 222; Monitor Center 750-1180 (1180) |
 
@@ -522,7 +522,7 @@ SNA-US 6000 manual gives 0-25.5 kW, default 0.5 kW (p.37 setting 31 `Smart Load 
 
 ### IR 77 — ACInputType
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -560,9 +560,9 @@ SNA-US 6000 manual gives 0-25.5 kW, default 0.5 kW (p.37 setting 31 `Smart Load 
 | field | basis |
 |---|---|
 | HR 213, HR 214 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. The firmware does compare it with the battery voltage in the smart-load routine, which gives the 0.1 V scale |
-| HR 215, HR 216 | **medium:** black-box (`tools/xr60_trace.py settings`): the smart load goes on at the start SOC and off at the end SOC. The manual names both |
-| HR 217 | **medium:** black-box (`tools/xr60_trace.py settings`): the smart load also needs this much PV power, and 12 means 1200 W, so the scale is 0.1 kW. The manual names the setting |
-| HR 220, HR 221 | **medium:** black-box (`tools/xr60_trace.py settings`): AC couple goes on at or below the start SOC and off at the end SOC, which is how the manual describes the Existing PV Link |
+| HR 215, HR 216 | **high:** EG4 Connect (XR 60) has "Smart Load Start", "Smart Load End" here. Also black-box (`tools/xr60_trace.py settings`): the smart load goes on at the start SOC and off at the end SOC. The manual names both |
+| HR 217 | **high:** EG4 Connect (XR 60) has "Start PV Power" here. Also black-box (`tools/xr60_trace.py settings`): the smart load also needs this much PV power, and 12 means 1200 W, so the scale is 0.1 kW. The manual names the setting |
+| HR 220, HR 221 | **high:** EG4 Connect (XR 60) has "AC Couple Start SOC", "AC Couple End SOC" here. Also black-box (`tools/xr60_trace.py settings`): AC couple goes on at or below the start SOC and off at the end SOC, which is how the manual describes the Existing PV Link |
 | HR 222, HR 223 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. The firmware does compare it with the battery voltage in the AC-couple routine, which gives the 0.1 V scale |
 
 ### IR 153, 232-235 — AC couple and smart load power and energy
@@ -1190,6 +1190,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - **IR 233-235 (Eaccouple):** `test_energy_counter_integrands_and_mode_gates` in [`test_arm_sim_factory_only.py`](../../../../tests/test_arm_sim_factory_only.py) (IR 153's slot is the integrand; mode gates).
 
 ## History
+
+- 2026-12, [EG4 Connect rule](../provenance.md#eg4-connect-app-owner-decision-2026-12): the XR 60 settings that the app has went from medium to high.
 
 ### IR 77 — ACInputType
 

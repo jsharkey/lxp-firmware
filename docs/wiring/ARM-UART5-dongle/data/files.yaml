@@ -20,7 +20,7 @@ inverter-power: IR 16-19, IR 38-39, IR 120, HR 63
 off-grid-output: IR 20-25, IR 127-138, IR 175, HR 90-91, HR 145
 energy: IR 28-37, IR 40-59
 load-power: IR 170-173, IR 211-212
-generator: IR 121-126, IR 195-196, HR 177, HR 194-198, HR 237
+generator: IR 121-126, IR 195-196, HR 177, HR 194-198, HR 237, HR 256-259
 ac-first: HR 152-157
 ac-charge: HR 126-131, HR 158-161
 schedules: HR 64-89, HR 201

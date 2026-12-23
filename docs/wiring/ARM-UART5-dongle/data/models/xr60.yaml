@@ -193,7 +193,7 @@ IR:
   5019+30k x4: {field: PackName, rating: low}
 not_served: {IR: "109-112, 193-204, 211-213, 400-519, 554, 568-576, 582, 600-899, 1000-1119", HR: "138-143, 145-157, 161-168, 171-175, 178, 229, 246, 255"}
 always_0: {IR: 147}
-not_assessed: {IR: "521-553, 555-567, 577-581, 583-598", HR: "199-200, 230-231, 233, 235-236, 238-245, 248-252"}
+not_assessed: {IR: "521-553, 555-567, 577-581, 583-598", HR: "199-200, 230-231, 235-236, 238-245, 248-252"}
 HR:
   0: {field: ModelLow, unit: hex, scale: 1, decimals: 0, rating: low, default: 0x0}
   0 b0-4: {field: GridDefaultSel, unit: enum, rating: low, range: {write: 0-31}, default: 0}
@@ -215,40 +215,40 @@ HR:
   10 b0-7: {field: CntlVer, scale: 1, decimals: 0, rating: low, range: {write: ignored}}
   10 b8-15: {field: FWVer, scale: 1, decimals: 0, rating: low, range: {write: ignored}}
   11 b0: {field: ResetSetting_EnergyRecordClr, unit: command, rating: low, range: {write: command}}
-  11 b1: {field: ResetSetting_AlltoDefault, unit: command, rating: medium, range: {write: command}}
+  11 b1: {field: ResetSetting_AlltoDefault, unit: command, rating: high, range: {write: command}}
   11 b2: {field: ResetSetting_AdjRatioClr, unit: command, rating: low, range: {write: command}}
   11 b3: {field: ResetSetting_FaultRecordClr, unit: command, rating: low, range: {write: command}}
   11 b4: {field: ResetSetting_MonitorData, unit: command, rating: low, range: {write: command}}
   11 b5: {field: ResetSetting_BMSChgSWOn, unit: command, rating: low, range: {write: command}}
   11 b6: {field: ResetSetting_BMSDischgSWOn, unit: command, rating: low, range: {write: command}}
-  11 b7: {field: ResetSetting_InvReboot, unit: command, rating: low, range: {write: command}}
+  11 b7: {field: ResetSetting_InvReboot, unit: command, rating: medium, range: {write: command}}
   11 b8-15: {field: ResetSetting_rsvd, rating: low, range: {write: command}}
-  12 b0-7: {field: Time_Year, unit: year, scale: 1, decimals: 0, rating: medium, range: {write: 19-255}, default: 17}
-  12 b8-15: {field: Time_Month, unit: month, scale: 1, decimals: 0, rating: medium, range: {write: 1-12}, default: 1}
-  13 b0-7: {field: Time_Date, unit: day, scale: 1, decimals: 0, rating: medium, range: {write: 1-31}, default: 1}
-  13 b8-15: {field: Time_Hour, unit: h, scale: 1, decimals: 0, rating: medium, range: {write: 0-23}, default: 0}
-  14 b0-7: {field: Time_Minute, unit: min, scale: 1, decimals: 0, rating: medium, range: {write: 0-59}, default: 0}
+  12 b0-7: {field: Time_Year, unit: year, scale: 1, decimals: 0, rating: high, range: {write: 19-255, app: 17-255}, default: 17}
+  12 b8-15: {field: Time_Month, unit: month, scale: 1, decimals: 0, rating: high, range: {write: 1-12, app: 1-12}, default: 1}
+  13 b0-7: {field: Time_Date, unit: day, scale: 1, decimals: 0, rating: high, range: {write: 1-31, app: 1-31}, default: 1}
+  13 b8-15: {field: Time_Hour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23, app: 0-23}, default: 0}
+  14 b0-7: {field: Time_Minute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59, app: 0-59}, default: 0}
   14 b8-15: {field: Time_Second, unit: s, scale: 1, decimals: 0, rating: medium, range: {write: 0-59}, default: 0}
   15: {field: ComAddr, scale: 1, decimals: 0, rating: medium, range: {write: 0-150}, default: 1}
   16: {field: Language, unit: enum, scale: 1, decimals: 0, rating: low, range: {write: 0-1}, default: 0}
-  20: {field: PVInputModel, unit: enum, scale: 1, decimals: 0, rating: low, range: {write: 0-7}, default: 0, values: {0: "No PV", 1: "PV1 only", 2: "PV2 only", 3: "PV3 only", 4: "PV1 and PV2 separate", 5: "PV1 and PV3 separate", 6: "PV2 and PV3 separate", 7: "PV1, PV2 and PV3 separate"}, note: "The names are the Modbus PDF's. No value was seen to change anything."}
-  21 b0: {field: FuncEn_EPSEn, unit: bool, rating: medium, range: {write: 0-1}, default: 1}
+  20: {field: PVInputModel, unit: enum, scale: 1, decimals: 0, rating: medium, range: {write: 0-7}, default: 0, values: {0: "No PV", 1: "PV1 only", 2: "PV2 only", 3: "PV3 only", 4: "PV1 and PV2 separate", 5: "PV1 and PV3 separate", 6: "PV2 and PV3 separate", 7: "PV1, PV2 and PV3 separate"}, note: "The names are the Modbus PDF's. No value was seen to change anything."}
+  21 b0: {field: FuncEn_EPSEn, unit: bool, rating: high, range: {write: 0-1}, default: 1}
   21 b1: {field: FuncEn_OVFLoadDerateEn, unit: bool, rating: medium, range: {write: 0-1}, default: 0}
   21 b2: {field: FuncEn_DRMSEn, unit: bool, rating: low, range: {write: 0-1}, default: 1}
   21 b3: {field: FuncEn_LVRTEn, unit: bool, rating: medium, range: {write: 0-1}, default: 0}
   21 b4: {field: FuncEn_AntiIslandEn, unit: bool, rating: medium, range: {write: 0-1}, default: 1}
-  21 b5: {field: FuncEn_NeutralDetectEn, unit: bool, rating: medium, range: {write: 0-1}, default: 0}
+  21 b5: {field: FuncEn_NeutralDetectEn, unit: bool, rating: high, range: {write: 0-1}, default: 0}
   21 b6: {field: FuncEn_GridOnPowerSSEn, unit: bool, rating: medium, range: {write: 0-1}, default: 1}
-  21 b7: {field: FuncEn_ACChargeEn, unit: bool, rating: medium, range: {write: 0-1}, default: 0}
-  21 b8: {field: FuncEn_SWSeamlesslyEn, unit: bool, rating: medium, range: {write: 0-1}, default: 0}
-  21 b9: {field: FuncEn_SetToStandby, unit: enum, rating: medium, range: {write: 0-1}, default: 1}
-  21 b10: {field: FuncEn_ForcedDischgEn, unit: bool, rating: medium, range: {write: 0-1}, default: 0}
-  21 b11: {field: FuncEn_ForcedChgEn, unit: bool, rating: medium, range: {write: 0-1}, default: 0}
+  21 b7: {field: FuncEn_ACChargeEn, unit: bool, rating: high, range: {write: 0-1}, default: 0}
+  21 b8: {field: FuncEn_SWSeamlesslyEn, unit: bool, rating: high, range: {write: 0-1}, default: 0}
+  21 b9: {field: FuncEn_SetToStandby, unit: enum, rating: high, range: {write: 0-1}, default: 1}
+  21 b10: {field: FuncEn_ForcedDischgEn, unit: bool, rating: high, range: {write: 0-1}, default: 0}
+  21 b11: {field: FuncEn_ForcedChgEn, unit: bool, rating: high, range: {write: 0-1}, default: 0}
   21 b12: {field: FuncEn_ISOEn, unit: bool, rating: medium, range: {write: 0-1}, default: 1}
   21 b13: {field: FuncEn_GFCIEn, unit: bool, rating: medium, range: {write: 0-1}, default: 1}
   21 b14: {field: FuncEn_DCIEn, unit: bool, rating: medium, range: {write: 0-1}, default: 1}
-  21 b15: {field: FuncEn_FeedInGridEn, unit: bool, rating: medium, range: {write: 0-1}, default: 1, note: "Clearing it zeroes HR 103."}
-  22: {field: StartPVVolt, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 1000-3700}, default: 1200}
+  21 b15: {field: FuncEn_FeedInGridEn, unit: bool, rating: high, range: {write: 0-1}, default: 1, note: "Clearing it zeroes HR 103."}
+  22: {field: StartPVVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 1000-3700, app: 900-5000}, default: 1200}
   23: {field: ConnectTime, unit: s, scale: 1, decimals: 0, rating: medium, range: {write: 0-600}, default: 30}
   24: {field: ReconnectTime, unit: s, scale: 1, decimals: 0, rating: medium, range: {write: 0-3600}, default: 30}
   25: {field: GridVoltConnLow, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-2299}, default: 1920}
@@ -292,50 +292,50 @@ HR:
   63: {field: PowerSoftStartSlope, unit: ‰/min, scale: 1, decimals: 0, rating: medium, range: {write: 0-60000}, default: 1000, note: "Used only with HR 21 bit 6 set."}
   64: {field: ChargePowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: low, range: {write: 0-100}, default: 100, note: "Changing it did nothing in the tests."}
   65: {field: DischgPowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, default: 100}
-  66: {field: ACChgPowerCMD, unit: kW, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-165, site: 0-540}, default: 50, note: "A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set."}
-  67: {field: ACChgSOCLimit, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 1-100}, default: 100}
-  68 b0-7: {field: ACChgStartHour, unit: h, scale: 1, decimals: 0, rating: medium, range: {write: 0-23}, default: 0}
-  68 b8-15: {field: ACChgStartMinute, unit: min, scale: 1, decimals: 0, rating: medium, range: {write: 0-59}, default: 0}
-  69 b0-7: {field: ACChgEndHour, unit: h, scale: 1, decimals: 0, rating: medium, range: {write: 0-23}, default: 0}
-  69 b8-15: {field: ACChgEndMinute, unit: min, scale: 1, decimals: 0, rating: medium, range: {write: 0-59}, default: 0}
-  70 b0-7: {field: ACChgStartHour1, unit: h, scale: 1, decimals: 0, rating: medium, range: {write: 0-23}, default: 0}
-  70 b8-15: {field: ACChgStartMinute1, unit: min, scale: 1, decimals: 0, rating: medium, range: {write: 0-59}, default: 0}
-  71 b0-7: {field: ACChgEndHour1, unit: h, scale: 1, decimals: 0, rating: medium, range: {write: 0-23}, default: 0}
-  71 b8-15: {field: ACChgEndMinute1, unit: min, scale: 1, decimals: 0, rating: medium, range: {write: 0-59}, default: 0}
-  72 b0-7: {field: ACChgStartHour2, unit: h, scale: 1, decimals: 0, rating: medium, range: {write: 0-23}, default: 0}
-  72 b8-15: {field: ACChgStartMinute2, unit: min, scale: 1, decimals: 0, rating: medium, range: {write: 0-59}, default: 0}
-  73 b0-7: {field: ACChgEndHour2, unit: h, scale: 1, decimals: 0, rating: medium, range: {write: 0-23}, default: 0}
-  73 b8-15: {field: ACChgEndMinute2, unit: min, scale: 1, decimals: 0, rating: medium, range: {write: 0-59}, default: 0}
-  74: {field: ChgFirstPowerCMD, unit: kW, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-165, site: 0-540}, default: 50, note: "A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set."}
-  75: {field: ChgFirstSOCLimit, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, default: 100}
-  76 b0-7: {field: ChgFirstStartHour, unit: h, scale: 1, decimals: 0, rating: medium, range: {write: 0-23}}
-  76 b8-15: {field: ChgFirstStartMinute, unit: min, scale: 1, decimals: 0, rating: medium, range: {write: 0-59}}
-  77 b0-7: {field: ChgFirstEndHour, unit: h, scale: 1, decimals: 0, rating: medium, range: {write: 0-23}}
-  77 b8-15: {field: ChgFirstEndMinute, unit: min, scale: 1, decimals: 0, rating: medium, range: {write: 0-59}}
-  78 b0-7: {field: ChgFirstStartHour1, unit: h, scale: 1, decimals: 0, rating: medium, range: {write: 0-23}}
-  78 b8-15: {field: ChgFirstStartMinute1, unit: min, scale: 1, decimals: 0, rating: medium, range: {write: 0-59}}
-  79 b0-7: {field: ChgFirstEndHour1, unit: h, scale: 1, decimals: 0, rating: medium, range: {write: 0-23}}
-  79 b8-15: {field: ChgFirstEndMinute1, unit: min, scale: 1, decimals: 0, rating: medium, range: {write: 0-59}}
-  80 b0-7: {field: ChgFirstStartHour2, unit: h, scale: 1, decimals: 0, rating: medium, range: {write: 0-23}}
-  80 b8-15: {field: ChgFirstStartMinute2, unit: min, scale: 1, decimals: 0, rating: medium, range: {write: 0-59}}
-  81 b0-7: {field: ChgFirstEndHour2, unit: h, scale: 1, decimals: 0, rating: medium, range: {write: 0-23}}
-  81 b8-15: {field: ChgFirstEndMinute2, unit: min, scale: 1, decimals: 0, rating: medium, range: {write: 0-59}}
-  82: {field: ForcedDischgPowerCMD, unit: kW, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-165, site: 0-500}, default: 50, note: "A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set."}
-  83: {field: ForcedDischgSOCLimit, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, default: 20, note: "Discharge resumes 5 % higher."}
-  84 b0-7: {field: ForcedDischgStartHour, unit: h, scale: 1, decimals: 0, rating: medium, range: {write: 0-23}, default: 0}
-  84 b8-15: {field: ForcedDischgStartMinute, unit: min, scale: 1, decimals: 0, rating: medium, range: {write: 0-59}, default: 0}
-  85 b0-7: {field: ForcedDischgEndHour, unit: h, scale: 1, decimals: 0, rating: medium, range: {write: 0-23}, default: 0}
-  85 b8-15: {field: ForcedDischgEndMinute, unit: min, scale: 1, decimals: 0, rating: medium, range: {write: 0-59}, default: 0}
-  86 b0-7: {field: ForcedDischgStartHour1, unit: h, scale: 1, decimals: 0, rating: medium, range: {write: 0-23}, default: 0}
-  86 b8-15: {field: ForcedDischgStartMinute1, unit: min, scale: 1, decimals: 0, rating: medium, range: {write: 0-59}, default: 0}
-  87 b0-7: {field: ForcedDischgEndHour1, unit: h, scale: 1, decimals: 0, rating: medium, range: {write: 0-23}, default: 0}
-  87 b8-15: {field: ForcedDischgEndMinute1, unit: min, scale: 1, decimals: 0, rating: medium, range: {write: 0-59}, default: 0}
-  88 b0-7: {field: ForcedDischgStartHour2, unit: h, scale: 1, decimals: 0, rating: medium, range: {write: 0-23}, default: 0}
-  88 b8-15: {field: ForcedDischgStartMinute2, unit: min, scale: 1, decimals: 0, rating: medium, range: {write: 0-59}, default: 0}
-  89 b0-7: {field: ForcedDischgEndHour2, unit: h, scale: 1, decimals: 0, rating: medium, range: {write: 0-23}, default: 0}
-  89 b8-15: {field: ForcedDischgEndMinute2, unit: min, scale: 1, decimals: 0, rating: medium, range: {write: 0-59}, default: 0}
-  90: {field: EPSVoltageSet, unit: V, scale: 1, decimals: 0, rating: medium, range: {write: "202, 208, 220, 230, 240"}, default: 230, values: {202: "202 V", 208: "208 V", 220: "220 V", 230: "230 V", 240: "240 V"}}
-  91: {field: EPSFreqSet, unit: Hz, scale: 1, decimals: 0, rating: medium, range: {write: "50, 60"}, default: 50}
+  66: {field: ACChgPowerCMD, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-165, site: 0-540, app: 0-255}, default: 50, note: "A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set."}
+  67: {field: ACChgSOCLimit, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 1-100, app: 0-100}, default: 100}
+  68 b0-7: {field: ACChgStartHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
+  68 b8-15: {field: ACChgStartMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
+  69 b0-7: {field: ACChgEndHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
+  69 b8-15: {field: ACChgEndMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
+  70 b0-7: {field: ACChgStartHour1, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
+  70 b8-15: {field: ACChgStartMinute1, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
+  71 b0-7: {field: ACChgEndHour1, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
+  71 b8-15: {field: ACChgEndMinute1, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
+  72 b0-7: {field: ACChgStartHour2, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
+  72 b8-15: {field: ACChgStartMinute2, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
+  73 b0-7: {field: ACChgEndHour2, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
+  73 b8-15: {field: ACChgEndMinute2, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
+  74: {field: ChgFirstPowerCMD, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-165, site: 0-540, app: 0-160}, default: 50, note: "A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set."}
+  75: {field: ChgFirstSOCLimit, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-100, app: 0-100}, default: 100}
+  76 b0-7: {field: ChgFirstStartHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}}
+  76 b8-15: {field: ChgFirstStartMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}}
+  77 b0-7: {field: ChgFirstEndHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}}
+  77 b8-15: {field: ChgFirstEndMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}}
+  78 b0-7: {field: ChgFirstStartHour1, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}}
+  78 b8-15: {field: ChgFirstStartMinute1, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}}
+  79 b0-7: {field: ChgFirstEndHour1, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}}
+  79 b8-15: {field: ChgFirstEndMinute1, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}}
+  80 b0-7: {field: ChgFirstStartHour2, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}}
+  80 b8-15: {field: ChgFirstStartMinute2, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}}
+  81 b0-7: {field: ChgFirstEndHour2, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}}
+  81 b8-15: {field: ChgFirstEndMinute2, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}}
+  82: {field: ForcedDischgPowerCMD, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-165, site: 0-500, app: 0-160}, default: 50, note: "A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set."}
+  83: {field: ForcedDischgSOCLimit, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-100, app: 0-100}, default: 20, note: "Discharge resumes 5 % higher."}
+  84 b0-7: {field: ForcedDischgStartHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
+  84 b8-15: {field: ForcedDischgStartMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
+  85 b0-7: {field: ForcedDischgEndHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
+  85 b8-15: {field: ForcedDischgEndMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
+  86 b0-7: {field: ForcedDischgStartHour1, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
+  86 b8-15: {field: ForcedDischgStartMinute1, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
+  87 b0-7: {field: ForcedDischgEndHour1, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
+  87 b8-15: {field: ForcedDischgEndMinute1, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
+  88 b0-7: {field: ForcedDischgStartHour2, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
+  88 b8-15: {field: ForcedDischgStartMinute2, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
+  89 b0-7: {field: ForcedDischgEndHour2, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
+  89 b8-15: {field: ForcedDischgEndMinute2, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
+  90: {field: EPSVoltageSet, unit: V, scale: 1, decimals: 0, rating: high, range: {write: "202, 208, 220, 230, 240", app: "208, 220, 230, 240, 277"}, default: 230, values: {202: "202 V", 208: "208 V", 220: "220 V", 230: "230 V", 240: "240 V"}}
+  91: {field: EPSFreqSet, unit: Hz, scale: 1, decimals: 0, rating: high, range: {write: "50, 60"}, default: 50}
   92: {field: LockInGridVForPFCurve, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-3000}, default: 2415, note: "Used with HR 59 = 2 and grid type 8."}
   93: {field: LockOutGridVForPFCurve, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-3000}, default: 2300, note: "Used with HR 59 = 2 and grid type 8."}
   94: {field: LockInPowerForQVCurve, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, default: 20, note: "Used only with grid type 8."}
@@ -344,41 +344,41 @@ HR:
   97: {field: DelayTimeForOverFDerate, unit: mains cycles, scale: 1, decimals: 0, rating: medium, range: {write: 0-1000}, default: 0, note: "A filter that settles in about this many mains cycles."}
   99: {field: ChargeVoltRef_holding, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 800-1180, site: 750-1180}, default: 1050}
   100: {field: CutVoltForDischg, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 750-1180, site: 750-1180}, default: 750}
-  101: {field: ChargeCurr, unit: A, scale: 1, decimals: 0, rating: medium, range: {write: 0-2240, site: 0-160}, default: 120, note: "The inverter and battery limits are far below the write range."}
-  102: {field: DischgCurr, unit: A, scale: 1, decimals: 0, rating: medium, range: {write: 0-2240, site: 0-655}, default: 120, note: "The inverter and battery limits are far below the write range."}
-  103: {field: MaxBackFlow, unit: kW, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-4095, site: 0-540}, default: 120, needs: HR 21 bit 15, note: "Clearing HR 21 bit 15, or setting HR 110 bit 1 or 2, zeroes it."}
+  101: {field: ChargeCurr, unit: A, scale: 1, decimals: 0, rating: high, range: {write: 0-2240, site: 0-160, app: 0-250}, default: 120, note: "The inverter and battery limits are far below the write range."}
+  102: {field: DischgCurr, unit: A, scale: 1, decimals: 0, rating: high, range: {write: 0-2240, site: 0-655, app: 0-250}, default: 120, note: "The inverter and battery limits are far below the write range."}
+  103: {field: MaxBackFlow, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-4095, site: 0-540, app: 0-180}, default: 120, needs: HR 21 bit 15, note: "Clearing HR 21 bit 15, or setting HR 110 bit 1 or 2, zeroes it."}
   104: {field: DischgChgSWCMD, rating: low, range: {write: none}, default: 0}
-  105: {field: EOD, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, default: 10}
+  105: {field: EOD, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-100, app: 10-90}, default: 10}
   106: {field: TemprLowerLimitDischg, unit: °C, scale: 0.1, decimals: 1, rating: medium, range: {write: -32768..100}, default: -200, note: "The firmware compares it with a temperature, with a margin of 5 °C."}
   107: {field: TemprUpperLimitDischg, unit: °C, scale: 0.1, decimals: 1, rating: medium, range: {write: 300-32767}, default: 550, note: "The firmware compares it with a temperature, with a margin of 5 °C."}
   108: {field: TemprLowerLimitChg, unit: °C, scale: 0.1, decimals: 1, rating: medium, range: {write: -32768..100}, default: 0, note: "The firmware compares it with a temperature, with a margin of 5 °C."}
   109: {field: TemprUpperLimitChg, unit: °C, scale: 0.1, decimals: 1, rating: medium, range: {write: 300-32767}, default: 400, note: "The firmware compares it with a temperature, with a margin of 5 °C."}
   110 b0: {field: FunctionEn1_ubPVGridOffEn, unit: bool, rating: medium, range: {write: 0-1}, default: 0}
-  110 b1: {field: FunctionEn1_ubFastZeroExport, unit: bool, rating: medium, range: {write: 0-1}, default: 0, note: "Sets the export limit to 0. Writing it also clears HR 21 bit 15 and HR 103."}
-  110 b2: {field: FunctionEn1_ubMicroGridEn, unit: bool, rating: medium, range: {write: 0-1}, default: 0, note: "Widens the grid frequency window to 45-65 Hz."}
+  110 b1: {field: FunctionEn1_ubFastZeroExport, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "Sets the export limit to 0. Writing it also clears HR 21 bit 15 and HR 103."}
+  110 b2: {field: FunctionEn1_ubMicroGridEn, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "Widens the grid frequency window to 45-65 Hz."}
   110 b3: {field: FunctionEn1_ubBatShared, unit: bool, rating: medium, range: {write: 0-1}, default: 0}
-  110 b4: {field: FunctionEn1_ubChgLastEn, unit: bool, rating: medium, range: {write: 0-1}, default: 0, note: "While it is set and nothing asks for charging, the battery gets no charge power, even from surplus PV."}
-  110 b5-6: {field: FunctionEn1_CTSampleRatio, unit: enum, rating: {name: medium, unit: low}, range: {write: 0-3}, default: 0, note: "Codes 1, 2 and 3 scale as 3 : 2 : 1, so the ratio of each code is still open."}
+  110 b4: {field: FunctionEn1_ubChgLastEn, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "While it is set and nothing asks for charging, the battery gets no charge power, even from surplus PV."}
+  110 b5-6: {field: FunctionEn1_CTSampleRatio, unit: enum, rating: high, range: {write: 0-3, app: 0-2}, default: 0, values: {0: "1000:1", 1: "3000:1", 2: "2000:1"}, note: "3 is on no list. The DSP scales it like 1000:1."}
   110 b7: {field: FunctionEn1_b7, unit: bool, rating: low, range: {write: 0-1}, default: 0}
   110 b10: {field: FunctionEn1_b10, unit: bool, rating: low, range: {write: 0-1}, default: 1, note: "While it is clear, the inverter doesn't connect to the grid."}
   110 b12-13: {field: FunctionEn1_PVCTSampleRatio, unit: enum, rating: low, range: {write: 0-3}, default: 0}
-  110 b14: {field: FunctionEn1_b14, unit: bool, rating: low, range: {write: 0-1}, default: 0}
+  110 b14: {field: FunctionEn1_b14, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "EG4 Connect calls it Off-Grid Mode."}
   110 b15: {field: FunctionEn1_b15, unit: bool, rating: low, range: {write: 0-1}, default: 0}
-  112: {field: SetSystemType, unit: enum, scale: 1, decimals: 0, rating: low, range: {write: 1-4}, default: 1}
-  113: {field: SetComposedPhase, unit: enum, scale: 1, decimals: 0, rating: low, range: {write: ignored}, default: 1}
+  112: {field: SetSystemType, unit: enum, scale: 1, decimals: 0, rating: high, range: {write: 1-4, app: 0-4}, default: 1, values: {1: "1-phase master", 2: "slave", 3: "3-phase master", 4: "2 x 208 master"}}
+  113: {field: SetComposedPhase, unit: enum, scale: 1, decimals: 0, rating: medium, range: {write: ignored}, default: 1}
   114: {field: ClearFunction, scale: 1, decimals: 0, rating: medium, range: {write: command}, default: 0, note: "It clears some fault and warning bits; which ones isn't worked out."}
   115: {field: OVFDerateStartPoint, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 5001-6699}, default: 5025}
-  116: {field: PtoUserStartdischg, unit: W, scale: 1, decimals: 0, rating: medium, range: {write: 1-65535}, default: 100, note: "Discharge starts 50 W below it."}
+  116: {field: PtoUserStartdischg, unit: W, scale: 1, decimals: 0, rating: high, range: {write: 1-65535, app: 0-65535}, default: 100, note: "Discharge starts 50 W below it."}
   118: {field: VbatStartDerating, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 750-1159}, default: 750}
-  119: {field: wCT_PowerOffset, unit: W, scale: 1, decimals: 0, rating: medium, range: {write: -9999..9999}, default: 0}
+  119: {field: wCT_PowerOffset, unit: W, scale: 1, decimals: 0, rating: high, range: {write: -9999..9999, app: -1000..1000}, default: 0}
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
-  120 b1-3: {field: stSysEnable_ACChargeType, unit: enum, rating: medium, range: {write: 0-7}, default: 0, note: "Some values stop the AC-charge time windows from applying."}
+  120 b1-3: {field: stSysEnable_ACChargeType, unit: enum, rating: high, range: {write: 0-7, app: 0-2}, default: 0, values: {0: "time", 1: "SOC or voltage", 2: "time and SOC or voltage"}, note: "Some values stop the AC-charge time windows from applying, which fits 1. EG4 Connect offers only 0-2."}
   120 b4-5: {field: stSysEnable_DischgCtrlType, unit: enum, rating: low, range: {write: 0-3}, default: 0}
   120 b6: {field: stSysEnable_OnGridEODType, unit: enum, rating: low, range: {write: 0-1}, default: 0}
   120 b7: {field: stSysEnable_GenChargeType, unit: enum, rating: low, range: {write: 0-1}, default: 0}
   121: {field: Q2_QV, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: "0-80, 100-180"}, default: 0}
   124: {field: OVFDerateEndPoint, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 5002-6700}, default: 5200, note: "Only for grid type 8. Others use the slope in HR 136."}
-  125: {field: SOCLowLimitForEPSDischg, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, default: 0}
+  125: {field: SOCLowLimitForEPSDischg, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-100, app: 0-90}, default: 0}
   126: {field: OptimalChg_DisChg_Time0_7, unit: enum, scale: 1, decimals: 0, rating: medium, range: {write: 0-65535}, default: 0, note: "Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1."}
   127: {field: OptimalChg_DisChg_Time8_15, unit: enum, scale: 1, decimals: 0, rating: medium, range: {write: 0-65535}, default: 0, note: "Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1."}
   128: {field: OptimalChg_DisChg_Time16_23, unit: enum, scale: 1, decimals: 0, rating: medium, range: {write: 0-65535}, default: 0, note: "Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1."}
@@ -396,27 +396,27 @@ HR:
   144: {field: FloatChargeVolt, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 800-1180, site: 750-1180}, default: 1000}
   158: {field: ACChgStartVolt, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 750-1130, site: 750-1180}, default: 750}
   159: {field: ACChgEndVolt, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 800-1180, site: 750-1180}, default: 1050}
-  160: {field: ACChgStartSOC, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-90}, default: 5, note: "The stop SOC is HR 67."}
+  160: {field: ACChgStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-90, app: 0-90}, default: 5, note: "The stop SOC is HR 67."}
   169: {field: OngridEOD_Voltage, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 750-1180, site: 750-1180}, default: 750}
   170: {field: RelayOverrideCmd, unit: bits, scale: 1, decimals: 0, rating: low, range: {write: none}, default: 0, note: "What uses it isn't traced."}
-  176: {field: MaxGridInputPower, unit: kW, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-65535}, default: 65535, note: "65535 is no limit."}
-  177: {field: GenRatePower, unit: kW, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-65535}, default: 120, note: "Sent to the DSP in place of HR 176 while the generator is the source."}
-  179 b0: {field: ACCTDirection, unit: enum, rating: medium, range: {write: 0-1}, default: 0, note: "1 flips the sign of the measured grid power."}
+  176: {field: MaxGridInputPower, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-65535, app: 0-65534}, default: 65535, note: "65535 is no limit."}
+  177: {field: GenRatePower, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-65535, app: 0-190}, default: 120, note: "Sent to the DSP in place of HR 176 while the generator is the source."}
+  179 b0: {field: ACCTDirection, unit: enum, rating: high, range: {write: 0-1}, default: 0, note: "1 flips the sign of the measured grid power."}
   179 b1: {field: PVCTDirection, unit: enum, rating: low, range: {write: 0-1}, default: 0}
-  179 b2: {field: AFCIAlarmClr, unit: enum, rating: low, range: {write: 0-1}, default: 1}
-  179 b3: {field: BatWakeupEn, unit: enum, rating: low, range: {write: 0-1}, default: 0}
+  179 b2: {field: AFCIAlarmClr, unit: enum, rating: medium, range: {write: 0-1}, default: 1}
+  179 b3: {field: BatWakeupEn, unit: enum, rating: conflict, range: {write: 0-1}, default: 0, note: "EG4 Connect calls it Export PV Only."}
   179 b4: {field: VoltWattEn, unit: enum, rating: medium, range: {write: 0-1}, default: 0}
   179 b5: {field: TriptimeUnit, unit: enum, rating: medium, range: {write: 0-1}, default: 0, note: "1 makes every trip time ten times longer."}
   179 b6: {field: ActPowerCMDEn, unit: enum, rating: medium, range: {write: 0-1}, default: 1, note: "While it is 0, HR 60 is ignored and the limit is 100 %."}
-  179 b7: {field: GridPeakShavingEn, unit: bool, rating: medium, range: {write: 0-1}, default: 0, note: "Without it, writes to HR 206 and 232 are refused."}
-  179 b8: {field: GenBoostEn, unit: bool, rating: medium, range: {write: 0-1}, default: 0, note: "Holds the generator under HR 177 by cutting battery charging."}
+  179 b7: {field: GridPeakShavingEn, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "Without it, writes to HR 206 and 232 are refused."}
+  179 b8: {field: GenBoostEn, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "Holds the generator under HR 177 by cutting battery charging."}
   179 b9: {field: ACChgOperatingMode, unit: enum, rating: low, range: {write: 0-1}, default: 0}
   179 b10: {field: DischgOperatingMode, unit: enum, rating: low, range: {write: 0-1}, default: 0, note: "Used by forced discharge and the smart load."}
-  179 b11: {field: ACCoupleEn, unit: bool, rating: medium, range: {write: 0-1}, default: 0, note: "Setting it also sets HR 110 bit 9."}
-  179 b12: {field: PVArcEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
-  179 b13: {field: SmartLoadEn, unit: bool, rating: medium, range: {write: 0-1}, default: 0}
-  179 b14: {field: RSDDisable, unit: bool, rating: low, range: {write: 0-1}, default: 0}
-  179 b15: {field: GridAlwaysOn, unit: bool, rating: medium, range: {write: 0-1}, default: 0}
+  179 b11: {field: ACCoupleEn, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "Setting it also sets HR 110 bit 9."}
+  179 b12: {field: PVArcEn, unit: bool, rating: medium, range: {write: 0-1}, default: 0}
+  179 b13: {field: SmartLoadEn, unit: bool, rating: high, range: {write: 0-1}, default: 0}
+  179 b14: {field: RSDDisable, unit: bool, rating: medium, range: {write: 0-1}, default: 0}
+  179 b15: {field: GridAlwaysOn, unit: bool, rating: high, range: {write: 0-1}, default: 0}
   180: {field: AFCIArcThreshold, rating: low, range: {write: ignored}, default: 0, note: "Always reads 0."}
   181: {field: VoltWatt_V1, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2520-2616}, default: 2544}
   182: {field: VoltWatt_V2, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2544-2640}, default: 2640}
@@ -433,34 +433,34 @@ HR:
   193: {field: UVFIncreaseRatio, rating: {name: medium, unit: low}, range: {write: 0-100}, default: 0, note: "A value of 20 gives about 33 % of rated power per Hz, which doesn't fit the PDF's unit."}
   194: {field: GenChgStartVolt, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 750-1130, site: 750-1180}, default: 750}
   195: {field: GenChgEndVolt, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 800-1180, site: 800-1180}, default: 1050}
-  196: {field: GenChgStartSOC, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-99}, default: 10}
-  197: {field: GenChgEndSOC, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 1-100}, default: 100}
-  198: {field: MaxGenChgBatCurr, unit: A, scale: 1, decimals: 0, rating: medium, range: {write: 0-2240}, default: 60, note: "Does nothing on the grid."}
+  196: {field: GenChgStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-99, app: 0-90}, default: 10}
+  197: {field: GenChgEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 1-100, app: 20-100}, default: 100}
+  198: {field: MaxGenChgBatCurr, unit: A, scale: 1, decimals: 0, rating: high, range: {write: 0-2240, app: 0-4000}, default: 60, note: "Does nothing on the grid."}
   201: {field: PVChgFirstStopVolt, unit: V, scale: 0.1, decimals: 1, rating: {name: low, unit: medium}, range: {write: 800-1180, site: 800-1180}, default: 1050}
   202: {field: ForcedDischgStopVolt, unit: V, scale: 0.1, decimals: 1, rating: {name: low, unit: medium}, range: {write: 750-1180, site: 750-1150}, default: 750}
-  203: {field: GridRegulation, unit: enum, rating: low, range: {write: "3-4, 7-65535"}, default: 0, note: "With HR 1 bit 3 clear, the default. A write from 7 on isn't checked."}
+  203: {field: GridRegulation, unit: enum, rating: {name: high, unit: conflict}, range: {write: "3-4, 7-65535", app: 0-5}, default: 0, note: "With HR 1 bit 3 clear, the default. A write from 7 on isn't checked. EG4 Connect's codes differ from 3 up: 3 is Puerto Rico, 4 Kauai and 5 Brazil there."}
   204: {field: BatCapacityMirror, unit: Ah, scale: 1, decimals: 0, rating: low, range: {write: 50-5000}, default: 0}
-  205: {field: GridType, unit: enum, rating: low, range: {write: 3-4}, default: 0, note: "With HR 1 bit 3 set, a write takes 0 and 1; with it clear, 3 and 4. Writing 4 also changes HR 90."}
-  206: {field: PeakShavingPower1, unit: kW, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-255, site: 0-540}, default: 0, needs: HR 179 bit 7, note: "The battery starts discharging 200 W below it, and charging is cut to stay 400 W below it."}
-  207: {field: PeakShavingStartSOC1, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 1-100}, default: 50, note: "Stops 5 points above it."}
+  205: {field: GridType, unit: enum, rating: high, range: {write: 3-4, app: 0-4}, default: 0, note: "With HR 1 bit 3 set, a write takes 0 and 1; with it clear, 3 and 4. Writing 4 also changes HR 90."}
+  206: {field: PeakShavingPower1, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-255, site: 0-540, app: 0-255}, default: 0, needs: HR 179 bit 7, note: "The battery starts discharging 200 W below it, and charging is cut to stay 400 W below it."}
+  207: {field: PeakShavingStartSOC1, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 1-100, app: 0-100}, default: 50, note: "Stops 5 points above it."}
   208: {field: PeakShavingStartVolt1, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 751-1180, site: 750-1180}, default: 1000, note: "Stops 2.0 V above it. HR 179 bit 10 selects voltage."}
-  209 b0-7: {field: PeakShavingT1StartHour, unit: h, scale: 1, decimals: 0, rating: medium, range: {write: 0-23}, default: 0, note: "Peak shaving runs inside the window; the end isn't included."}
-  209 b8-15: {field: PeakShavingT1StartMinute, unit: min, scale: 1, decimals: 0, rating: medium, range: {write: 0-59}, default: 0}
-  210 b0-7: {field: PeakShavingT1EndHour, unit: h, scale: 1, decimals: 0, rating: medium, range: {write: 0-23}, default: 0}
-  210 b8-15: {field: PeakShavingT1EndMinute, unit: min, scale: 1, decimals: 0, rating: medium, range: {write: 0-59}, default: 0}
-  211 b0-7: {field: PeakShavingT2StartHour, unit: h, scale: 1, decimals: 0, rating: medium, range: {write: 0-23}, default: 0}
-  211 b8-15: {field: PeakShavingT2StartMinute, unit: min, scale: 1, decimals: 0, rating: medium, range: {write: 0-59}, default: 0}
-  212 b0-7: {field: PeakShavingT2EndHour, unit: h, scale: 1, decimals: 0, rating: medium, range: {write: 0-23}, default: 0}
-  212 b8-15: {field: PeakShavingT2EndMinute, unit: min, scale: 1, decimals: 0, rating: medium, range: {write: 0-59}, default: 0}
+  209 b0-7: {field: PeakShavingT1StartHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0, note: "Peak shaving runs inside the window; the end isn't included."}
+  209 b8-15: {field: PeakShavingT1StartMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
+  210 b0-7: {field: PeakShavingT1EndHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
+  210 b8-15: {field: PeakShavingT1EndMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
+  211 b0-7: {field: PeakShavingT2StartHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
+  211 b8-15: {field: PeakShavingT2StartMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
+  212 b0-7: {field: PeakShavingT2EndHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
+  212 b8-15: {field: PeakShavingT2EndMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
   213: {field: SmartLoadStartVolt, unit: V, scale: 0.1, decimals: 1, rating: {name: low, unit: medium}, range: {write: 800-1180, site: 750-1180}, default: 1000}
   214: {field: SmartLoadEndVolt, unit: V, scale: 0.1, decimals: 1, rating: {name: low, unit: medium}, range: {write: 750-1130, site: 750-1180}, default: 800}
-  215: {field: SmartLoadStartSOC, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 5-100}, default: 90}
-  216: {field: SmartLoadEndSOC, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-95}, default: 60}
-  217: {field: SmartLoadStartPVPower, unit: kW, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-255}, default: 5}
-  218: {field: PeakShavingStartSOC2, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, default: 50, note: "Stops 5 points above it."}
+  215: {field: SmartLoadStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 5-100, app: 0-100}, default: 90}
+  216: {field: SmartLoadEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-95, app: 0-100}, default: 60}
+  217: {field: SmartLoadStartPVPower, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-255, app: 0-120}, default: 5}
+  218: {field: PeakShavingStartSOC2, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-100, app: 0-100}, default: 50, note: "Stops 5 points above it."}
   219: {field: PeakShavingStartVolt2, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 751-1180, site: 750-1180}, default: 1000, note: "Stops 2.0 V above it. HR 179 bit 10 selects voltage."}
-  220: {field: ACCoupleStartSOC, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100, site: 0-80}, default: 100}
-  221: {field: ACCoupleEndSOC, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 1-255, site: 0-100}, default: 255}
+  220: {field: ACCoupleStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-100, site: 0-80, app: 0-99}, default: 100}
+  221: {field: ACCoupleEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 1-255, site: 0-100, app: 0-100}, default: 255}
   222: {field: ACCoupleStartVolt, unit: V, scale: 0.1, decimals: 1, rating: {name: low, unit: medium}, range: {write: 750-1130, site: 750-1180}, default: 750}
   223: {field: ACCoupleEndVolt, unit: V, scale: 0.1, decimals: 1, rating: {name: low, unit: medium}, range: {write: 800-1180, site: 750-1180}, default: 1180}
   224: {field: HoldWord224, rating: low, default: 0}
@@ -468,16 +468,26 @@ HR:
   226 b2: {field: GridCTConnection, unit: bool, rating: low, range: {write: 0-1}, default: 0}
   226 b3: {field: RunWithoutGrid, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "While on, warnings 16-18 are kept out of IR 63."}
   226 b4: {field: NPEConnectInner, unit: bool, rating: low, range: {write: 0-1}, default: 0}
+  226 b10: {field: GridBossEnable, unit: bool, rating: medium, range: {write: 0-1}, default: 0, note: "EG4 Connect calls it GridBOSS Enable. What it switches isn't traced."}
   226 b15: {field: GenQuickChargeStart, unit: bool, rating: low, range: {write: 0-1}, default: 0}
-  227: {field: SystemChargeSOCLimit, unit: "%", scale: 1, decimals: 0, rating: {name: low, unit: medium}, range: {write: 10-255}, default: 101, note: "Charging starts again 5 points below it."}
+  227: {field: SystemChargeSOCLimit, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 10-255, app: 10-101}, default: 101, note: "Charging starts again 5 points below it."}
   228: {field: SystemChargeVoltLimit, unit: V, scale: 0.1, decimals: 1, rating: {name: low, unit: medium}, range: {write: 750-1180, site: 750-1180}, default: 1180, note: "Used with HR 179 bit 9 set. Charging starts again 2.0 V below it."}
-  232: {field: PeakShavingPower2, unit: kW, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-255, site: 0-540}, default: 0, needs: HR 179 bit 7}
-  234: {field: HoldWord234, rating: low, default: 0}
-  237: {field: GenCoolTime, unit: min, scale: 0.1, decimals: 1, rating: medium, range: {write: 1-255}, default: 4, note: "Values under 4 act as 4 (0.4 min)."}
+  232: {field: PeakShavingPower2, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-255, site: 0-540, app: 0-255}, default: 0, needs: HR 179 bit 7}
+  233 b0: {field: QuickChargeEnable, unit: bool, rating: high, range: {write: 0-1}, default: 0}
+  234: {field: HoldWord234, unit: min, scale: 1, decimals: 0, rating: {name: high, unit: medium}, range: {write: 0-65535, app: 0-65535}, default: 0, needs: HR 233 bit 0, note: "Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested."}
+  237: {field: GenCoolTime, unit: min, scale: 0.1, decimals: 1, rating: high, range: {write: 1-255, app: 1-255}, default: 4, note: "Values under 4 act as 4 (0.4 min)."}
   247 b0: {field: Fan5Slope, rating: not_served}
   247 b1-7: {field: Fan5MaxSpeed, rating: not_served}
   253: {field: RecoveryThresholdSOC, unit: "%", scale: 1, decimals: 0, rating: low, range: {write: 5-80}, default: 5, note: "Changing it changed nothing."}
   254: {field: RecoveryThresholdVolt, rating: low, range: {write: 20-100}, default: 20, note: "Its limits look like a percentage, not a voltage. Changing it changed nothing."}
+  256 b0-7: {field: GenT1StartHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
+  256 b8-15: {field: GenT1StartMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
+  257 b0-7: {field: GenT1EndHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 23}
+  257 b8-15: {field: GenT1EndMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 59}
+  258 b0-7: {field: GenT2StartHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
+  258 b8-15: {field: GenT2StartMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
+  259 b0-7: {field: GenT2EndHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
+  259 b8-15: {field: GenT2EndMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
 tranche: {0: 1.1, 1: 6, 2: "—", 3: "—", 4: "—", 5: "—", 6: "—", 7: "—", 8: "—", 9: "—", 10: "—", 11: "0 cmd", 12: 6, 13: 6,
   14: 6, 15: 6, 16: 6, 20: 6, 21: 3.4, 22: 6, 23: 6, 24: 6, 25: 6, 26: 6, 27: 6, 28: 6, 29: "4 grid-uv", 30: "4 grid-ov",
   31: 6, 32: 6, 33: "4 grid-uv", 34: "4 grid-ov", 35: 6, 36: 6, 37: "4 grid-uv", 38: "4 grid-ov", 39: 6, 40: 6, 41: 6,
@@ -495,7 +505,7 @@ tranche: {0: 1.1, 1: 6, 2: "—", 3: "—", 4: "—", 5: "—", 6: "—", 7: "�
   203: 2.2, 204: 6, 205: 2.1, 206: 5, 207: 5, 208: 5, 209: 6, 210: 6, 211: 6, 212: 6, 213: "4 smart-load-volt",
   214: "4 smart-load-volt", 215: "4 smart-load-soc", 216: "4 smart-load-soc", 217: 6, 218: 5, 219: 5,
   220: "4 ac-couple-soc", 221: 5, 222: "4 ac-couple-volt", 223: "4 ac-couple-volt", 224: "—", 225: 6, 226: 6, 227: 6,
-  228: 6, 232: 5, 234: 5, 237: 6, 247: "—", 253: 6, 254: 6}
+  228: 6, 232: 5, 233: 3.5, 234: 5, 237: 6, 247: "—", 253: 6, 254: 6, 256: 6, 257: 6, 258: 6, 259: 6}
 limits:
   soc-cutoff:
     125: {min: 0, max: HR 105}

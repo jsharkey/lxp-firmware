@@ -2938,6 +2938,56 @@ GenQuickChargeStart:
   description: A command or state flag. What it starts isn't traced.
   topic: generator
   source: firmware trace
+QuickChargeEnable:
+  name: Quick charge, enable
+  description: Starts a quick charge of the battery. The time is in HR 234.
+  topic: battery-setup
+  source: firmware trace
+GridBossEnable:
+  name: Smart port box, enable
+  description: Says that EG4's smart port box is connected, by the name EG4's apps give it.
+  topic: function-switches
+  source: EG4 Connect app
+GenT1StartHour:
+  name: Generator window 1 start, hour
+  description: The hour that generator run window 1 starts.
+  topic: generator
+  source: firmware trace
+GenT1StartMinute:
+  name: Generator window 1 start, minute
+  description: The minute that generator run window 1 starts.
+  topic: generator
+  source: firmware trace
+GenT1EndHour:
+  name: Generator window 1 end, hour
+  description: The hour that generator run window 1 ends.
+  topic: generator
+  source: firmware trace
+GenT1EndMinute:
+  name: Generator window 1 end, minute
+  description: The minute that generator run window 1 ends.
+  topic: generator
+  source: firmware trace
+GenT2StartHour:
+  name: Generator window 2 start, hour
+  description: The hour that generator run window 2 starts.
+  topic: generator
+  source: firmware trace
+GenT2StartMinute:
+  name: Generator window 2 start, minute
+  description: The minute that generator run window 2 starts.
+  topic: generator
+  source: firmware trace
+GenT2EndHour:
+  name: Generator window 2 end, hour
+  description: The hour that generator run window 2 ends.
+  topic: generator
+  source: firmware trace
+GenT2EndMinute:
+  name: Generator window 2 end, minute
+  description: The minute that generator run window 2 ends.
+  topic: generator
+  source: firmware trace
 SystemChargeSOCLimit:
   name: System charge limit, SOC
   description: Charging stops at this SOC, whatever the source, when it goes by SOC. 101 means no limit.
@@ -2960,8 +3010,8 @@ PeakShavingPower2:
   topic: grid-power
   source: HMI trace
 HoldWord234:
-  name: Quick charge minutes (by EG4's name)
-  description: EG4 calls it SNA_HOLD_QUICK_CHARGE_MINUTE. What it does isn't traced.
+  name: Quick charge minutes
+  description: How long a quick charge lasts. EG4's website calls it SNA_HOLD_QUICK_CHARGE_MINUTE.
   topic: diagnostics
   source: firmware trace
 GenCoolTime:

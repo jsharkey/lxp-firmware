@@ -94,7 +94,7 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 20 | PVInputModel | enum | 1 | 0 | yes | high | HMI 0, 3, 4; Modbus 0-7; kept at boot 0, 3, 4; Monitor Center 0, 3, 4 (4) |
+| HR 20 | PVInputModel | enum | 1 | 0 | yes | high | HMI 0, 3, 4; Modbus 0-7; kept at boot 0, 3, 4; Monitor Center 0, 3, 4; EG4 Connect 0-4 (4) |
 | HR 22 | StartPVVolt | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->
@@ -216,7 +216,7 @@
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 20 | PVInputModel | enum | 1 | 0 | yes | very high | Modbus 0-7; Monitor Center 0-7 |
-| HR 22 | StartPVVolt | V | 0.1 | 1 | yes | very high | Modbus 1400-4500; PDF 900-5000; Monitor Center 900-3700 |
+| HR 22 | StartPVVolt | V | 0.1 | 1 | yes | very high | Modbus 1400-4500; PDF 900-5000; Monitor Center 900-3700; EG4 Connect 900-5000 |
 
 <!-- End of the generated part. -->
 
@@ -334,7 +334,7 @@ The 18kPV manual's "unit startup voltage 100 VDC" (p.18) is the voltage at which
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 20 | PVInputModel | enum | 1 | 0 | yes | very high | LCD 0, 3, 4; Modbus 0-4 (4) |
+| HR 20 | PVInputModel | enum | 1 | 0 | yes | very high | LCD 0, 3, 4; Modbus 0-4; EG4 Connect 0-4 (4) |
 | HR 22 | StartPVVolt | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->
@@ -426,14 +426,14 @@ Areas are the manual's p.37 LCD areas.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 20 | PVInputModel | enum | 1 | 0 | no | low | Modbus 0-7 (0) |
-| HR 22 | StartPVVolt | V | 0.1 | 1 | no | medium | Modbus 1000-3700 (1200) |
+| HR 20 | PVInputModel | enum | 1 | 0 | no | medium | Modbus 0-7 (0) |
+| HR 22 | StartPVVolt | V | 0.1 | 1 | no | high | Modbus 1000-3700; EG4 Connect 900-5000 (1200) |
 
 <!-- End of the generated part. -->
 
 ### IR 1-3 — Vpv1 / Vpv2 / Vpv3 (PV string voltages)
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -479,7 +479,7 @@ Areas are the manual's p.37 LCD areas.
 
 | field | basis |
 |---|---|
-| HR 20 | **low:** the list of values is from the Modbus PDF only. Black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): the DSP works out from the voltages which PV inputs are joined, and all eight values gave the same answer. It compares the setting with that answer, but both outcomes are the same |
+| HR 20 | **medium:** EG4 Connect (XR 60) has "PV Input Mode" here with the Modbus PDF's list of values, but nothing we ran shows the setting acting. Black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): the DSP works out from the voltages which PV inputs are joined, and all eight values gave the same answer. It compares the setting with that answer, but both outcomes are the same |
 
 ### HR 22 — StartPVVolt (PV start voltage)
 
@@ -493,7 +493,7 @@ Areas are the manual's p.37 LCD areas.
 
 | field | basis |
 |---|---|
-| HR 22 | **medium:** its write limits, 100.0-370.0 V, suit a PV start voltage (the manual gives 150 V as this unit's start voltage) |
+| HR 22 | **high:** EG4 Connect (XR 60) has "Start PV Volts" here. Also its write limits, 100.0-370.0 V, suit a PV start voltage (the manual gives 150 V as this unit's start voltage) |
 
 ## GridBOSS
 
@@ -706,6 +706,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12, [EG4 Connect rule](../provenance.md#eg4-connect-app-owner-decision-2026-12): on the XR 60, HR 20 went from low to medium and HR 22 from medium to high.
 - 2026-12, the [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12) was narrowed (owner decision): the Overview is background only, and a page fetched for a
   model counts like its manual. HR 20 on the 18kPV went from high to very high.
 

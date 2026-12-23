@@ -9,28 +9,29 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
-| reg | field | name | description | metadata source |
-|---|---|---|---|---|
-| HR 179 b0 | ACCTDirection | Grid CT direction | For a grid CT that is fitted backwards. 0 = normal; 1 = reversed. **12000XP:** The screen shows it only while HR 226 bit 2 (grid CT connection) is on. Refused while HR 0 bits 0-4 are 1. **6000XP:** Refused while HR 0 bits 0-4 are 1. **XR 60:** 1 flips the sign of the measured grid power. | HMI trace |
-| HR 179 b1 | PVCTDirection | PV CT direction | For a PV CT that is fitted backwards, by the Modbus PDF. 0 = normal; 1 = reversed. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 179 b2 | AFCIAlarmClr | Clear PV arc fault | Writing 1 clears a latched arc fault. **12000XP:** The firmware sets it back to 0 once the fault is cleared. **18kPV:** Stays 1 until a restart, so write 0 afterwards. **GridBOSS:** Cleared at every start. | HMI trace |
-| HR 179 b3 | BatWakeupEn | Battery wake-up | Enables waking the battery, by the Modbus PDF. **12000XP:** The screen's Battery Wake up entry doesn't touch this bit. **6000XP:** Its manual has a setting of that name (17), but that doesn't touch this bit. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 179 b4 | VoltWattEn | Volt-watt, enable | Cuts the output power as the grid voltage rises (HR 181-184). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 179 b5 | TriptimeUnit | Trip-time unit | Changes the unit of the grid trip times. **18kPV:** The ARM never uses it: trip times stay in 0.01 s. **XR 60:** 1 makes every trip time ten times longer. **GridBOSS:** 1 makes every trip time ten times longer. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 179 b6 | ActPowerCMDEn | Active-power command, enable | Enables the active-power command, by the Modbus PDF. **XR 60:** While it is 0, HR 60 is ignored and the limit is 100 %. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 179 b7 | GridPeakShavingEn | Grid peak shaving, enable | The battery helps to keep the grid import under a set power. The Modbus PDF doesn't name this bit. **18kPV:** Without it, writes to HR 206 and 232 are refused. **XR 60:** Without it, writes to HR 206 and 232 are refused. | HMI trace |
-| HR 179 b8 | GenBoostEn | Generator boost, enable | PV and the battery help the generator, so that it stays within HR 177. The Modbus PDF doesn't name this bit. **12000XP:** While it is off, only AC charging is held back, so the loads can go above HR 177. **18kPV:** On no screen. Needs release FAAB-1818 (2024-02) or later. **6000XP:** While it is off, only AC charging is held back, so the loads can go above HR 177. **XR 60:** Holds the generator under HR 177 by cutting battery charging. | HMI trace |
-| HR 179 b9 | ACChgOperatingMode | AC charge control by | What starts and stops charging from the grid and from the generator. The Modbus PDF doesn't name this bit. 0 = SOC; 1 = battery voltage. **12000XP:** HR 120 makes this choice. **6000XP:** HR 120 makes this choice. **GridBOSS:** Decides for the generator and for the AC-couple ports. | HMI trace |
-| HR 179 b10 | DischgOperatingMode | Discharge control by | What stops the battery's discharge. The Modbus PDF doesn't name this bit. 0 = SOC; 1 = battery voltage. **12000XP:** HR 120 bits 4-5 make this choice. **6000XP:** HR 120 bits 4-5 make this choice. **XR 60:** Used by forced discharge and the smart load. **GridBOSS:** Decides for the smart loads. | HMI trace |
-| HR 179 b11 | ACCoupleEn | AC couple, enable | For a grid-tie inverter on the generator or smart-load port. It can't be on together with bit 13. The Modbus PDF doesn't name this bit. **18kPV:** Setting it also sets HR 110 bit 9. **XR 60:** Setting it also sets HR 110 bit 9. | HMI trace |
-| HR 179 b12 | PVArcEn | PV arc detection, enable | Enables the detection of arcs in the PV wiring (AFCI). The Modbus PDF doesn't name this bit. **12000XP:** On ceaa-07xx only the screen can set it, and any accepted write to HR 179 turns it off. Older versions take a write. **6000XP:** The manual gives enabled as the default. | HMI trace |
-| HR 179 b13 | SmartLoadEn | Smart load, enable | Uses the generator port as a smart-load output. It can't be on together with bit 11. The Modbus PDF doesn't name this bit. | HMI trace |
-| HR 179 b14 | RSDDisable | Rapid shutdown, disable | 1 turns rapid shutdown off. A switch that says "enable" must invert it. The Modbus PDF doesn't name this bit. | HMI trace |
-| HR 179 b15 | GridAlwaysOn | Smart load always on with the grid | Keeps the smart-load output on whenever the grid is present. The Modbus PDF doesn't name this bit. | HMI trace |
-| HR 226 b2 | GridCTConnection | Grid CT connected | Says that a current transformer measures the grid connection. **12000XP:** Shows the CT ratio and direction rows on the screen. In a parallel system it also makes the units share their CT readings (DSP code, not run). **18kPV:** Stored. No screen shows it. **6000XP:** Setting 23 on the screen. | HMI trace |
-| HR 226 b3 | RunWithoutGrid | Run without grid | For a system with no AC input. **12000XP:** No screen shows it. **18kPV:** What it does isn't traced. **6000XP:** No screen shows it. **XR 60:** While on, warnings 16-18 are kept out of IR 63. | HMI trace |
-| HR 226 b4 | NPEConnectInner | Neutral-ground bond | Turns the internal bond between neutral and ground on or off. It is a fixed bond, by the manuals. **18kPV:** Stored. No screen shows it. **6000XP:** The factory restore leaves it off. The v1.7.3 manual gives Enable as the default, the LuxPower manual Disable. | HMI trace |
-| HR 226 b15 | GenQuickChargeStart | Generator quick charge, start | A command or state flag. What it starts isn't traced. **12000XP:** Read from a runtime byte that the screen and the firmware both write, not from a stored setting. **18kPV:** Stored. No screen shows it. **6000XP:** Stored. No screen shows it. | firmware trace |
+| reg | field | models | name | description | metadata source |
+|---|---|---|---|---|---|
+| HR 179 b0 | ACCTDirection | all | Grid CT direction | For a grid CT that is fitted backwards. 0 = normal; 1 = reversed. **12000XP:** The screen shows it only while HR 226 bit 2 (grid CT connection) is on. Refused while HR 0 bits 0-4 are 1. **6000XP:** Refused while HR 0 bits 0-4 are 1. **XR 60:** 1 flips the sign of the measured grid power. | HMI trace |
+| HR 179 b1 | PVCTDirection | all | PV CT direction | For a PV CT that is fitted backwards, by the Modbus PDF. 0 = normal; 1 = reversed. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b2 | AFCIAlarmClr | all | Clear PV arc fault | Writing 1 clears a latched arc fault. **12000XP:** The firmware sets it back to 0 once the fault is cleared. **18kPV:** Stays 1 until a restart, so write 0 afterwards. **GridBOSS:** Cleared at every start. | HMI trace |
+| HR 179 b3 | BatWakeupEn | all | Battery wake-up | Enables waking the battery, by the Modbus PDF. **12000XP:** The screen's Battery Wake up entry doesn't touch this bit. **18kPV:** EG4 Connect calls it Export PV Only. **6000XP:** Its manual has a setting of that name (17), but that doesn't touch this bit. **XR 60:** EG4 Connect calls it Export PV Only. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b4 | VoltWattEn | all | Volt-watt, enable | Cuts the output power as the grid voltage rises (HR 181-184). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b5 | TriptimeUnit | all | Trip-time unit | Changes the unit of the grid trip times. **18kPV:** The ARM never uses it: trip times stay in 0.01 s. **XR 60:** 1 makes every trip time ten times longer. **GridBOSS:** 1 makes every trip time ten times longer. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b6 | ActPowerCMDEn | all | Active-power command, enable | Enables the active-power command, by the Modbus PDF. **XR 60:** While it is 0, HR 60 is ignored and the limit is 100 %. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 179 b7 | GridPeakShavingEn | all | Grid peak shaving, enable | The battery helps to keep the grid import under a set power. The Modbus PDF doesn't name this bit. **18kPV:** Without it, writes to HR 206 and 232 are refused. **XR 60:** Without it, writes to HR 206 and 232 are refused. | HMI trace |
+| HR 179 b8 | GenBoostEn | all | Generator boost, enable | PV and the battery help the generator, so that it stays within HR 177. The Modbus PDF doesn't name this bit. **12000XP:** While it is off, only AC charging is held back, so the loads can go above HR 177. **18kPV:** On no screen. Needs release FAAB-1818 (2024-02) or later. **6000XP:** While it is off, only AC charging is held back, so the loads can go above HR 177. **XR 60:** Holds the generator under HR 177 by cutting battery charging. | HMI trace |
+| HR 179 b9 | ACChgOperatingMode | all | AC charge control by | What starts and stops charging from the grid and from the generator. The Modbus PDF doesn't name this bit. 0 = SOC; 1 = battery voltage. **12000XP:** HR 120 makes this choice. **6000XP:** HR 120 makes this choice. **GridBOSS:** Decides for the generator and for the AC-couple ports. | HMI trace |
+| HR 179 b10 | DischgOperatingMode | all | Discharge control by | What stops the battery's discharge. The Modbus PDF doesn't name this bit. 0 = SOC; 1 = battery voltage. **12000XP:** HR 120 bits 4-5 make this choice. **6000XP:** HR 120 bits 4-5 make this choice. **XR 60:** Used by forced discharge and the smart load. **GridBOSS:** Decides for the smart loads. | HMI trace |
+| HR 179 b11 | ACCoupleEn | all | AC couple, enable | For a grid-tie inverter on the generator or smart-load port. It can't be on together with bit 13. The Modbus PDF doesn't name this bit. **18kPV:** Setting it also sets HR 110 bit 9. **XR 60:** Setting it also sets HR 110 bit 9. | HMI trace |
+| HR 179 b12 | PVArcEn | all | PV arc detection, enable | Enables the detection of arcs in the PV wiring (AFCI). The Modbus PDF doesn't name this bit. **12000XP:** On ceaa-07xx only the screen can set it, and any accepted write to HR 179 turns it off. Older versions take a write. **6000XP:** The manual gives enabled as the default. | HMI trace |
+| HR 179 b13 | SmartLoadEn | all | Smart load, enable | Uses the generator port as a smart-load output. It can't be on together with bit 11. The Modbus PDF doesn't name this bit. | HMI trace |
+| HR 179 b14 | RSDDisable | all | Rapid shutdown, disable | 1 turns rapid shutdown off. A switch that says "enable" must invert it. The Modbus PDF doesn't name this bit. | HMI trace |
+| HR 179 b15 | GridAlwaysOn | all | Smart load always on with the grid | Keeps the smart-load output on whenever the grid is present. The Modbus PDF doesn't name this bit. | HMI trace |
+| HR 226 b2 | GridCTConnection | all | Grid CT connected | Says that a current transformer measures the grid connection. **12000XP:** Shows the CT ratio and direction rows on the screen. In a parallel system it also makes the units share their CT readings (DSP code, not run). **18kPV:** Stored. No screen shows it. **6000XP:** Setting 23 on the screen. | HMI trace |
+| HR 226 b3 | RunWithoutGrid | all | Run without grid | For a system with no AC input. **12000XP:** No screen shows it. **18kPV:** What it does isn't traced. **6000XP:** No screen shows it. **XR 60:** While on, warnings 16-18 are kept out of IR 63. | HMI trace |
+| HR 226 b4 | NPEConnectInner | all | Neutral-ground bond | Turns the internal bond between neutral and ground on or off. It is a fixed bond, by the manuals. **18kPV:** Stored. No screen shows it. **6000XP:** The factory restore leaves it off. The v1.7.3 manual gives Enable as the default, the LuxPower manual Disable. | HMI trace |
+| HR 226 b10 | GridBossEnable | 18kPV, XR 60 | Smart port box, enable | Says that EG4's smart port box is connected, by the name EG4's apps give it. **18kPV:** EG4 Connect calls it GridBOSS Enable. What it switches isn't traced. **XR 60:** EG4 Connect calls it GridBOSS Enable. What it switches isn't traced. | EG4 Connect app |
+| HR 226 b15 | GenQuickChargeStart | all | Generator quick charge, start | A command or state flag. What it starts isn't traced. **12000XP:** Read from a runtime byte that the screen and the firmware both write, not from a stored setting. **18kPV:** Stored. No screen shows it. **6000XP:** Stored. No screen shows it. | firmware trace |
 
 <!-- End of the generated part. -->
 
@@ -75,8 +76,8 @@ fields below. Check the device type before you write any of them.
 | HR 179 b6 | ActPowerCMDEn | enum | — | — | no | low | Modbus 0-1 (0) |
 | HR 179 b7 | GridPeakShavingEn | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 179 b8 | GenBoostEn | bool | — | — | yes | high | Modbus 0-1 (0) |
-| HR 179 b9 | ACChgOperatingMode | enum | — | — | no | low | Modbus 0-1 (0) |
-| HR 179 b10 | DischgOperatingMode | enum | — | — | no | low | Modbus 0-1 (0) |
+| HR 179 b9 | ACChgOperatingMode | enum | — | — | no | low | Modbus 0-1; EG4 Connect 0-1 (0) |
+| HR 179 b10 | DischgOperatingMode | enum | — | — | no | low | Modbus 0-1; EG4 Connect 0-1 (0) |
 | HR 179 b11 | ACCoupleEn | bool | — | — | yes | high | Modbus 0-1 (0) |
 | HR 179 b12 | PVArcEn | bool | — | — | yes | high | HMI 0-1 (0) |
 | HR 179 b13 | SmartLoadEn | bool | — | — | yes | high | Modbus 0-1 (0) |
@@ -185,14 +186,14 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 | HR 179 b0 | ACCTDirection | enum | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 179 b1 | PVCTDirection | enum | — | — | no | low | Modbus 0-1 (0) |
 | HR 179 b2 | AFCIAlarmClr | enum | — | — | yes | very high | Modbus 0-1 (0) |
-| HR 179 b3 | BatWakeupEn | enum | — | — | no | low | Modbus 0-1 (0) |
+| HR 179 b3 | BatWakeupEn | enum | — | — | no | conflict | Modbus 0-1 (0) |
 | HR 179 b4 | VoltWattEn | enum | — | — | no | low | Modbus 0-1 (0) |
 | HR 179 b5 | TriptimeUnit | enum | — | — | no | low | Modbus 0-1 (0) |
 | HR 179 b6 | ActPowerCMDEn | enum | — | — | no | low | Modbus 0-1 (1) |
 | HR 179 b7 | GridPeakShavingEn | bool | — | — | yes | high | Modbus 0-1 (0) |
 | HR 179 b8 | GenBoostEn | bool | — | — | no | high | Modbus 0-1 (0) |
-| HR 179 b9 | ACChgOperatingMode | enum | — | — | yes | high | Modbus 0-1 (0) |
-| HR 179 b10 | DischgOperatingMode | enum | — | — | yes | high | Modbus 0-1 (0) |
+| HR 179 b9 | ACChgOperatingMode | enum | — | — | yes | high | Modbus 0-1; EG4 Connect 0-1 (0) |
+| HR 179 b10 | DischgOperatingMode | enum | — | — | yes | high | Modbus 0-1; EG4 Connect 0-1 (0) |
 | HR 179 b11 | ACCoupleEn | bool | — | — | yes | high | Modbus 0-1 (0) |
 | HR 179 b12 | PVArcEn | bool | — | — | yes | high | Modbus 0-1 (0) |
 | HR 179 b13 | SmartLoadEn | bool | — | — | yes | high | Modbus 0-1 (0) |
@@ -201,6 +202,7 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 | HR 226 b2 | GridCTConnection | bool | — | — | no | low | Modbus 0-1 |
 | HR 226 b3 | RunWithoutGrid | bool | — | — | yes | high | LCD 0-1; Modbus 0-1 |
 | HR 226 b4 | NPEConnectInner | bool | — | — | no | low | Modbus 0-1 |
+| HR 226 b10 | GridBossEnable | bool | — | — | no | medium | Modbus 0-1 (0) |
 | HR 226 b15 | GenQuickChargeStart | bool | — | — | no | low | Modbus 0-1 |
 
 <!-- End of the generated part. -->
@@ -245,7 +247,8 @@ Bits 1, 3-6 and 8 reach only the raw word VP `5154`, which no LCD field displays
 | HR 179 b0, b2 | **very high:** LCD trace + 18kPV manual p.50 (Advanced page) with the same label (b0 also its text) + a Modbus PDF row with the same meaning |
 | HR 179 b7, b9-b15 | **high:** LCD trace + 18kPV manual (b7 p.49, p.55; b9 p.47; b10 p.48; b11 p.29, p.49, p.50; b12-b14 p.50; b13 and b15 p.49). No Modbus PDF row |
 | HR 179 b8 | **high:** 18kPV manual v2.4.2 p.45, p.51 `Generator Boost` + the Monitor Center's 18kPV pages + firmware trace ([below](generator.md#generator-boost-18kpv)). Not marked traced: no LCD field shows it |
-| HR 179 b1, b3-b6 | **low:** stored in `0x200089b6`, on no LCD field |
+| HR 179 b1, b4-b6 | **low:** stored in `0x200089b6`, on no LCD field |
+| HR 179 b3 | **conflict:** the Modbus PDF calls it battery wake-up, EG4 Connect (18KPV) "Export PV Only" and EG4 Monitor `FUNC_PV_SELL_TO_GRID_EN`. Stored in `0x200089b6`, on no LCD field, and what reads it isn't traced |
 
 The page our LCD trace calls p19 carries the checkboxes the manual shows on its Advanced tab.
 
@@ -271,6 +274,7 @@ the same label counts as manual agreement even when the text skips it.
 | field | basis |
 |---|---|
 | HR 226 b2, b4, b15 | **low:** stored, no LCD field |
+| HR 226 b10 | **medium:** EG4 Connect (18KPV) "GridBOSS Enable"; EG4 Monitor calls it `FUNC_MIDBOX_EN`. A write is stored; what it switches isn't traced |
 | HR 226 b3 | **high:** LCD checkbox, bit traced + 18kPV manual p.50, whose second Advanced-page figure shows the same checkbox. The text doesn't define it |
 
 <a id="6000xp-serving-ccaa-xx12xx"></a>
@@ -368,32 +372,33 @@ exception 3, illegal value):
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 179 b0 | ACCTDirection | enum | — | — | no | medium | Modbus 0-1 (0) |
+| HR 179 b0 | ACCTDirection | enum | — | — | no | high | Modbus 0-1 (0) |
 | HR 179 b1 | PVCTDirection | enum | — | — | no | low | Modbus 0-1 (0) |
-| HR 179 b2 | AFCIAlarmClr | enum | — | — | no | low | Modbus 0-1 (1) |
-| HR 179 b3 | BatWakeupEn | enum | — | — | no | low | Modbus 0-1 (0) |
+| HR 179 b2 | AFCIAlarmClr | enum | — | — | no | medium | Modbus 0-1 (1) |
+| HR 179 b3 | BatWakeupEn | enum | — | — | no | conflict | Modbus 0-1 (0) |
 | HR 179 b4 | VoltWattEn | enum | — | — | no | medium | Modbus 0-1 (0) |
 | HR 179 b5 | TriptimeUnit | enum | — | — | no | medium | Modbus 0-1 (0) |
 | HR 179 b6 | ActPowerCMDEn | enum | — | — | no | medium | Modbus 0-1 (1) |
-| HR 179 b7 | GridPeakShavingEn | bool | — | — | no | medium | Modbus 0-1 (0) |
-| HR 179 b8 | GenBoostEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 179 b7 | GridPeakShavingEn | bool | — | — | no | high | Modbus 0-1 (0) |
+| HR 179 b8 | GenBoostEn | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 179 b9 | ACChgOperatingMode | enum | — | — | no | low | Modbus 0-1 (0) |
 | HR 179 b10 | DischgOperatingMode | enum | — | — | no | low | Modbus 0-1 (0) |
-| HR 179 b11 | ACCoupleEn | bool | — | — | no | medium | Modbus 0-1 (0) |
-| HR 179 b12 | PVArcEn | bool | — | — | no | low | Modbus 0-1 (0) |
-| HR 179 b13 | SmartLoadEn | bool | — | — | no | medium | Modbus 0-1 (0) |
-| HR 179 b14 | RSDDisable | bool | — | — | no | low | Modbus 0-1 (0) |
-| HR 179 b15 | GridAlwaysOn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 179 b11 | ACCoupleEn | bool | — | — | no | high | Modbus 0-1 (0) |
+| HR 179 b12 | PVArcEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 179 b13 | SmartLoadEn | bool | — | — | no | high | Modbus 0-1 (0) |
+| HR 179 b14 | RSDDisable | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 179 b15 | GridAlwaysOn | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 226 b2 | GridCTConnection | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 226 b3 | RunWithoutGrid | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 226 b4 | NPEConnectInner | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 226 b10 | GridBossEnable | bool | — | — | no | medium | Modbus 0-1 (0) |
 | HR 226 b15 | GenQuickChargeStart | bool | — | — | no | low | Modbus 0-1 (0) |
 
 <!-- End of the generated part. -->
 
 ### HR 179 — FunctionEn2 (bitfield)
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -405,23 +410,25 @@ exception 3, illegal value):
 
 | field | basis |
 |---|---|
-| HR 176 | **medium:** Modbus PDF + firmware: the ARM sends it raw (black-box) and the DSP multiplies it by 100 W (📖), so 0.1 kW. 65535 is no limit |
-| HR 177 | **medium:** the manual names a rated generator power. Black-box (`tools/xr60_trace.py scales`): it is sent in the same place as HR 176, instead of it, while the generator is the source, so it has the same 0.1 kW scale |
+| HR 176 | **high:** EG4 Connect (XR 60) has "Max AC Input Power" here. Also Modbus PDF + firmware: the ARM sends it raw (black-box) and the DSP multiplies it by 100 W (📖), so 0.1 kW. 65535 is no limit |
+| HR 177 | **high:** EG4 Connect (XR 60) has "Max. Generator Input Power" here. Also the manual names a rated generator power. Black-box (`tools/xr60_trace.py scales`): it is sent in the same place as HR 176, instead of it, while the generator is the source, so it has the same 0.1 kW scale |
 | HR 178 lo bit 0, HR 178 lo bits 1-7, HR 178 hi bit 0, HR 178 hi bits 1-7 | **n/a (not served):** the register answers a constant and reads no RAM |
-| HR 179 b0 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): 1 flips the sign of the measured grid power |
-| HR 179 b1, HR 179 b2, HR 179 b3 | **low:** Modbus PDF only. They reach the DSP, but nothing there was found to read them, and they change nothing else on the ARM (`tools/xr60_trace.py unused`) |
+| HR 179 b0 | **high:** EG4 Connect (XR 60) has "CT Direction Reversed" here. Also black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): 1 flips the sign of the measured grid power |
+| HR 179 b2 | **medium:** EG4 Connect (XR 60) has a "Clear Arc Fault" action that sets it, and the Modbus PDF names it. It reaches the DSP, but nothing there was found to read it |
+| HR 179 b3 | **conflict:** the Modbus PDF calls it battery wake-up, EG4 Connect "Export PV Only" and EG4 Monitor `FUNC_PV_SELL_TO_GRID_EN`. It reaches the DSP, but nothing there was found to read it, so our trace can't settle it |
+| HR 179 b1 | **low:** Modbus PDF only. It reaches the DSP, but nothing there was found to read it, and it changes nothing else on the ARM (`tools/xr60_trace.py unused`) |
 | HR 179 b6 | **medium:** black-box on the ARM (`tools/xr60_trace.py armonly`): with it clear the ARM sends the DSP 100 % whatever HR 60 says |
 | HR 179 b4 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): power falls with grid voltage only while it is set |
 | HR 179 b5 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py grid`): multiplies every trip time by 10, so 0 = 10 ms and 1 = 0.1 s per count |
-| HR 179 b7 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py peak`): turns peak shaving on (HR 206-212, 218, 219, 232). The Modbus PDF does not name this bit; the XR 60 manual lists Peak Limit as a schedule block type, which is what it does |
-| HR 179 b8 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py peak`): with the generator running, it holds generator load under the generator limit (HR 177) by cutting battery charging. The Modbus PDF does not name this bit; the manual describes Gen Boost as the battery helping the generator |
+| HR 179 b7 | **high:** EG4 Connect (XR 60) has "Enable Peak Shaving" here. Also black-box on the ARM and DSP together (`tools/xr60_behave.py peak`): turns peak shaving on (HR 206-212, 218, 219, 232). The Modbus PDF does not name this bit; the XR 60 manual lists Peak Limit as a schedule block type, which is what it does |
+| HR 179 b8 | **high:** EG4 Connect (XR 60) has "Generator Boost" here. Also black-box on the ARM and DSP together (`tools/xr60_behave.py peak`): with the generator running, it holds generator load under the generator limit (HR 177) by cutting battery charging. The Modbus PDF does not name this bit; the manual describes Gen Boost as the battery helping the generator |
 | HR 179 b9 | **low:** the Modbus PDF does not name this bit. The charge routines `0x08069100` and `0x08069714` do use SOC when it is clear and battery voltage when it is set |
 | HR 179 b10 | **low:** the Modbus PDF does not name this bit. The forced-discharge and smart-load routines do use SOC when it is clear and battery voltage when it is set |
-| HR 179 b11 | **medium:** the routine that compares SOC with HR 220/221 runs only when it is set (`0x0806a87c`), and the manual names the feature (Existing PV Link) |
-| HR 179 b12 | **low:** the Modbus PDF does not name this bit; the name comes from other models and its use is not traced |
-| HR 179 b13 | **medium:** black-box (`tools/xr60_trace.py settings`): the smart load works only when it is set. The manual names the feature |
-| HR 179 b14 | **low:** the Modbus PDF does not name this bit; the name comes from other models and its use is not traced |
-| HR 179 b15 | **medium:** black-box (`tools/xr60_trace.py settings`): it keeps the smart load on whatever the SOC, unless the generator is the source. The manual names it (Smart Load Grid Always On) |
+| HR 179 b11 | **high:** EG4 Connect (XR 60) has "AC Couple" here. Also the routine that compares SOC with HR 220/221 runs only when it is set (`0x0806a87c`), and the manual names the feature (Existing PV Link) |
+| HR 179 b12 | **medium:** EG4 Connect (XR 60) has "PV Arc Protection" here. Its use is not traced |
+| HR 179 b13 | **high:** EG4 Connect (XR 60) has "Smart Load" here. Also black-box (`tools/xr60_trace.py settings`): the smart load works only when it is set. The manual names the feature |
+| HR 179 b14 | **medium:** EG4 Connect (XR 60) has "RSD Enabled" here. Its use is not traced |
+| HR 179 b15 | **high:** EG4 Connect (XR 60) has "Grid Always On" here. Also black-box (`tools/xr60_trace.py settings`): it keeps the smart load on whatever the SOC, unless the generator is the source. The manual names it (Smart Load Grid Always On) |
 | HR 180 | **low:** accepts writes but always reads 0 |
 
 ### HR 226 — high half of FunctionEn2
@@ -437,6 +444,7 @@ exception 3, illegal value):
 | field | basis |
 |---|---|
 | HR 226 b3 | **low:** the name comes from our work on other models, and no XR 60 document gives it. While it is on, the ARM drops the grid warnings 16-18 from IR 63 |
+| HR 226 b10 | **medium:** EG4 Connect (XR 60) has "GridBOSS Enable" here; EG4 Monitor calls it `FUNC_MIDBOX_EN`. It is `0x2000d667` bit 2, which many routines read (📖), but what it switches isn't worked out |
 | HR 226 b2, HR 226 b4, HR 226 b15 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Served; its use is not traced |
 
 ## GridBOSS
@@ -642,6 +650,9 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - **HR 179 bits 11/13 (and HR 120 bits 4-5, HR 213/214/217, HR 222/223 as controller inputs):** [`tests/test_arm_sim_factory_only.py`](../../../../tests/test_arm_sim_factory_only.py) `test_ac_couple_controller_and_ir153` / `test_smart_load_controller_and_ir232`. They check the runtime effect of each enable, and that writing b11|b13 together is refused with the register unchanged.
 
 ## History
+
+- 2026-12, [EG4 Connect rule](../provenance.md#eg4-connect-app-owner-decision-2026-12): on the XR 60, HR 179 b2, b12 and b14 went from low to medium and the other bits the app has from medium to high. b3 became a conflict
+  there and on the 18kPV. HR 226 b10 is new.
 
 ### HR 179 — FunctionEn2 (bitfield)
 

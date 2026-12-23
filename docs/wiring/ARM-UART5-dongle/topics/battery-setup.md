@@ -6,6 +6,7 @@
 
 **Also on this subject:**
 
+- [diagnostics](diagnostics.md): HR 233 b0 Quick charge, enable
 - [function-switches-2](function-switches-2.md): HR 179 b3 Battery wake-up
 
 <!-- End of the generated part. -->
@@ -122,10 +123,10 @@ fields below. Check the device type before you write any of them.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 99 | ChargeVoltRef | V | 0.1 | 1 | yes | very high | HMI 480-590; manual 500-590; Modbus 480-590; Monitor Center 500-580 (574) |
-| HR 100 | CutVoltForDischg | V | 0.1 | 1 | yes | very high | manual 400-560; Modbus 400-560; follows HR 162, HR 169; Monitor Center 400-560 (420) |
-| HR 101 | ChargeCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 0-250, 0-3520 parallel; Monitor Center 0-250 (250) |
-| HR 102 | DischgCurr | A | 1 | 0 | yes | very high | manual 1-250; Modbus 0-250, 0-3520 parallel; Monitor Center 0-250 (250) |
+| HR 99 | ChargeVoltRef | V | 0.1 | 1 | yes | very high | HMI 480-590; manual 500-590; Modbus 480-590; Monitor Center 500-580; EG4 Connect 500-590 (574) |
+| HR 100 | CutVoltForDischg | V | 0.1 | 1 | yes | very high | manual 400-560; Modbus 400-560; follows HR 162, HR 169; Monitor Center 400-560; EG4 Connect 400-520 (420) |
+| HR 101 | ChargeCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 0-250, 0-3520 parallel; Monitor Center 0-250; EG4 Connect 0-250 (250) |
+| HR 102 | DischgCurr | A | 1 | 0 | yes | very high | manual 1-250; Modbus 0-250, 0-3520 parallel; Monitor Center 0-250; EG4 Connect 0-250 (250) |
 | HR 106 | TemprLowerLimitDischg | °C | 0.1 (signed) | 1 | no | n/a (unused) | Modbus -32768..100 (-200) |
 | HR 107 | TemprUpperLimitDischg | °C | 0.1 (signed) | 1 | no | n/a (unused) | Modbus 300-32767 (550) |
 | HR 108 | TemprLowerLimitChg | °C | 0.1 (signed) | 1 | no | n/a (unused) | Modbus -32768..100 (0) |
@@ -138,15 +139,15 @@ fields below. Check the device type before you write any of them.
 | HR 135 | UVFDerateEndPoint | — | — | — | no | n/a (not served) | — |
 | HR 136 | OVFDerateRatio | — | — | — | no | n/a (not served) | — |
 | HR 137 | SpecLoadCompensate | — | — | — | no | n/a (not served) | — |
-| HR 144 | FloatChargeVolt | V | 0.1 | 1 | yes | very high | manual 500-580; Modbus 480-580; follows HR 99; Monitor Center 500-580 (540) |
+| HR 144 | FloatChargeVolt | V | 0.1 | 1 | yes | very high | manual 500-580; Modbus 480-580; follows HR 99; Monitor Center 500-580; EG4 Connect 500-560 (540) |
 | HR 147 | Battery capacity | Ah | 1 | 0 | yes | very high | Modbus 1-65535; PDF 0-10000 (150) |
 | HR 148 | Battery nominal Voltage | V | 0.1 | 1 | no | low | Modbus 400-590 (480) |
-| HR 149 | EqualizationVolt | V | 0.1 | 1 | yes | high | manual 500-590; Modbus 480-590; Monitor Center 500-590 (588) |
-| HR 150 | EqualizationInterval | d | 1 | 0 | no | high | manual 0-365; Modbus 0-365; Monitor Center 0-365 (30) |
-| HR 151 | EqualizationTime | h | 1 | 0 | no | high | manual 0-24; Modbus 0-24; Monitor Center 0-24 (0) |
-| HR 204 | BatCapacityMirror | Ah | 1 | 0 | yes | high | Modbus 1-65535; Monitor Center 1-65535 (150) |
-| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | yes | high | HMI 10-101; Modbus 10-101; Monitor Center 10-101 (101) |
-| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | yes | high | HMI 400-595; Modbus 400-595; Monitor Center 400-595 (595) |
+| HR 149 | EqualizationVolt | V | 0.1 | 1 | yes | high | manual 500-590; Modbus 480-590; Monitor Center 500-590; EG4 Connect 500-590 (588) |
+| HR 150 | EqualizationInterval | d | 1 | 0 | no | high | manual 0-365; Modbus 0-365; Monitor Center 0-365; EG4 Connect 0-365 (30) |
+| HR 151 | EqualizationTime | h | 1 | 0 | no | high | manual 0-24; Modbus 0-24; Monitor Center 0-24; EG4 Connect 0-24 (0) |
+| HR 204 | BatCapacityMirror | Ah | 1 | 0 | yes | high | Modbus 1-65535; Monitor Center 1-65535; EG4 Connect 50-5000 (150) |
+| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | yes | high | HMI 10-101; Modbus 10-101; Monitor Center 10-101; EG4 Connect 10-101 (101) |
+| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | yes | high | HMI 400-595; Modbus 400-595; Monitor Center 400-595; EG4 Connect 400-595 (595) |
 | HR 138-143 | — | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->
@@ -408,9 +409,9 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 99 | ChargeVoltRef | V | 0.1 | 1 | yes | very high | Modbus 500-590; follows HR 144; Monitor Center 500-590 |
-| HR 100 | CutVoltForDischg | V | 0.1 | 1 | yes | very high | manual 400-520; Modbus 400-560; follows HR 169; Monitor Center 400-560 (400) |
-| HR 101 | ChargeCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 0-250; Monitor Center 0-4000 |
-| HR 102 | DischgCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 0-250; Monitor Center 0-4000 |
+| HR 100 | CutVoltForDischg | V | 0.1 | 1 | yes | very high | manual 400-520; Modbus 400-560; follows HR 169; Monitor Center 400-560; EG4 Connect 400-520 (400) |
+| HR 101 | ChargeCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 0-250; Monitor Center 0-4000; EG4 Connect 0-250 |
+| HR 102 | DischgCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 0-250; Monitor Center 0-4000; EG4 Connect 0-250 |
 | HR 106 | TemprLowerLimitDischg | °C | 0.1 (signed) | 1 | no | medium | Modbus -32768..100 (-200) |
 | HR 107 | TemprUpperLimitDischg | °C | 0.1 (signed) | 1 | no | medium | Modbus 300-32767 (550) |
 | HR 108 | TemprLowerLimitChg | °C | 0.1 (signed) | 1 | no | medium | Modbus -32768..100 (0) |
@@ -429,9 +430,9 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 | HR 149 | EqualizationVolt | — | — | — | no | n/a (not served) | — |
 | HR 150 | EqualizationInterval | — | — | — | no | n/a (not served) | — |
 | HR 151 | EqualizationTime | — | — | — | no | n/a (not served) | — |
-| HR 204 | BatCapacityMirror | Ah | 1 | 0 | yes | high | Modbus 50-5000; Monitor Center 50-5000 |
-| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | no | medium | Modbus 10-255; Monitor Center 10-101 (101) |
-| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | no | medium | Modbus 400-595; Monitor Center 400-595 (595) |
+| HR 204 | BatCapacityMirror | Ah | 1 | 0 | yes | high | Modbus 50-5000; Monitor Center 50-5000; EG4 Connect 50-5000 |
+| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | no | high | Modbus 10-255; Monitor Center 10-101; EG4 Connect 10-101 (101) |
+| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | no | high | Modbus 400-595; Monitor Center 400-595; EG4 Connect 400-595 (595) |
 | HR 138-143 | — | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->
@@ -586,8 +587,8 @@ the same label counts as manual agreement even when the text skips it.
 
 | field | basis |
 |---|---|
-| HR 227 | **medium:** the Monitor Center's 18kPV pages have `System Charge SOC Limit(%)`, 10-101 %, and the firmware agrees on the lowest value, 10, and has 101 as its default. What reads the register isn't traced, so it isn't high. No LCD field, and the 18kPV manual is silent (searched: system charge, charge limit, quick charge) |
-| HR 228 | **medium:** the Monitor Center's 18kPV pages have `System Charge Volt Limit(V)`, 40.0-59.5 V, which is exactly what a write accepts (400-595, `tools/write6k.py --18kpv`). What reads the register isn't traced, so it isn't high. No LCD field, 18kPV manual silent, and the Modbus PDF has no row past HR 198 |
+| HR 227 | **high:** EG4 Connect (18KPV) has "System Charge Limit" here, 10-101 %. Also the Monitor Center's 18kPV pages have `System Charge SOC Limit(%)`, 10-101 %, and the firmware agrees on the lowest value, 10, and has 101 as its default. What reads the register isn't traced. No LCD field, and the 18kPV manual is silent (searched: system charge, charge limit, quick charge) |
+| HR 228 | **high:** EG4 Connect (18KPV) has the same setting here, 40.0-59.5 V. Also the Monitor Center's 18kPV pages have `System Charge Volt Limit(V)`, 40.0-59.5 V, which is exactly what a write accepts (400-595, `tools/write6k.py --18kpv`). What reads the register isn't traced. No LCD field, 18kPV manual silent, and the Modbus PDF has no row past HR 198 |
 
 <a id="6000xp-serving-ccaa-xx12xx"></a>
 
@@ -597,10 +598,10 @@ the same label counts as manual agreement even when the text skips it.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 99 | ChargeVoltRef | V | 0.1 | 1 | yes | very high | manual 500-590; Modbus 480-590 (574) |
-| HR 100 | CutVoltForDischg | V | 0.1 | 1 | yes | very high | manual 400-560; Modbus 400-560; follows HR 162, HR 169 (420) |
-| HR 101 | ChargeCurr | A | 1 | 0 | yes | very high | manual 0-125; Modbus 0-110; Monitor Center 0-140 (110) |
-| HR 102 | DischgCurr | A | 1 | 0 | yes | very high | manual 10-140; Modbus 0-110; Monitor Center 0-140 (110) |
+| HR 99 | ChargeVoltRef | V | 0.1 | 1 | yes | very high | manual 500-590; Modbus 480-590; EG4 Connect 500-590 (574) |
+| HR 100 | CutVoltForDischg | V | 0.1 | 1 | yes | very high | manual 400-560; Modbus 400-560; follows HR 162, HR 169; EG4 Connect 400-520 (420) |
+| HR 101 | ChargeCurr | A | 1 | 0 | yes | very high | manual 0-125; Modbus 0-110; Monitor Center 0-140; EG4 Connect 0-250 (110) |
+| HR 102 | DischgCurr | A | 1 | 0 | yes | very high | manual 10-140; Modbus 0-110; Monitor Center 0-140; EG4 Connect 0-250 (110) |
 | HR 106 | TemprLowerLimitDischg | °C | 0.1 (signed) | 1 | no | n/a (unused) | Modbus -32768..100 (-200) |
 | HR 107 | TemprUpperLimitDischg | °C | 0.1 (signed) | 1 | no | n/a (unused) | Modbus 300-32767 (550) |
 | HR 108 | TemprLowerLimitChg | °C | 0.1 (signed) | 1 | no | n/a (unused) | Modbus -32768..100 (0) |
@@ -613,15 +614,15 @@ the same label counts as manual agreement even when the text skips it.
 | HR 135 | UVFDerateEndPoint | — | — | — | no | n/a (not served) | — |
 | HR 136 | OVFDerateRatio | — | — | — | no | n/a (not served) | — |
 | HR 137 | SpecLoadCompensate | — | — | — | no | n/a (not served) | — |
-| HR 144 | FloatChargeVolt | V | 0.1 | 1 | yes | very high | manual 500-560; Modbus 480-580; follows HR 99 (540) |
+| HR 144 | FloatChargeVolt | V | 0.1 | 1 | yes | very high | manual 500-560; Modbus 480-580; follows HR 99; EG4 Connect 500-560 (540) |
 | HR 147 | Battery capacity | Ah | 1 | 0 | yes | very high | Modbus 1-65535; PDF 0-10000 (150) |
 | HR 148 | Battery nominal Voltage | V | 0.1 | 1 | no | n/a (unused) | Modbus 400-590 (480) |
-| HR 149 | EqualizationVolt | V | 0.1 | 1 | no | high | manual 500-590; Modbus 480-590 (588) |
-| HR 150 | EqualizationInterval | d | 1 | 0 | no | high | manual 0-365; Modbus 0-365 (30) |
-| HR 151 | EqualizationTime | h | 1 | 0 | no | high | manual 0-24; Modbus 0-24 (0) |
-| HR 204 | BatCapacityMirror | Ah | 1 | 0 | yes | high | Modbus 1-65535 (150) |
-| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | no | high (user override) | Modbus 10-101 (101) |
-| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | no | high (user override) | Modbus 400-595 (595) |
+| HR 149 | EqualizationVolt | V | 0.1 | 1 | no | high | manual 500-590; Modbus 480-590; EG4 Connect 500-590 (588) |
+| HR 150 | EqualizationInterval | d | 1 | 0 | no | high | manual 0-365; Modbus 0-365; EG4 Connect 0-365 (30) |
+| HR 151 | EqualizationTime | h | 1 | 0 | no | high | manual 0-24; Modbus 0-24; EG4 Connect 0-24 (0) |
+| HR 204 | BatCapacityMirror | Ah | 1 | 0 | yes | high | Modbus 1-65535; EG4 Connect 50-5000 (150) |
+| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | yes | high | Modbus 10-101; EG4 Connect 10-101 (101) |
+| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | yes | high | Modbus 400-595; EG4 Connect 400-595 (595) |
 | HR 138-143 | — | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->
@@ -803,7 +804,7 @@ Only HR 227 and 228 are traced on the LCD.
 
 | field | basis |
 |---|---|
-| HR 227, 228 | **high by user override** ([overrides](../provenance.md#user-overrides)). **Evidence alone: medium:** LCD trace (setting 36) only. The 6000XP manual is silent, and no Monitor Center page was fetched for this model ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)) |
+| HR 227, 228 | **high:** LCD trace (setting 36) + EG4 Connect (6000XP) "System Charge Limit", with the limits a write takes ([rule](../provenance.md#eg4-connect-app-owner-decision-2026-12)). The 6000XP manual is silent |
 
 ## XR 60
 
@@ -813,8 +814,8 @@ Only HR 227 and 228 are traced on the LCD.
 |---|---|---|---|---|---|---|---|
 | HR 99 | ChargeVoltRef | V | 0.1 | 1 | no | medium | Modbus 800-1180; follows HR 144; Monitor Center 750-1180 (1050) |
 | HR 100 | CutVoltForDischg | V | 0.1 | 1 | no | medium | Modbus 750-1180; follows HR 169; Monitor Center 750-1180 (750) |
-| HR 101 | ChargeCurr | A | 1 | 0 | no | medium | Modbus 0-2240; Monitor Center 0-160 (120) |
-| HR 102 | DischgCurr | A | 1 | 0 | no | medium | Modbus 0-2240; Monitor Center 0-655 (120) |
+| HR 101 | ChargeCurr | A | 1 | 0 | no | high | Modbus 0-2240; Monitor Center 0-160; EG4 Connect 0-250 (120) |
+| HR 102 | DischgCurr | A | 1 | 0 | no | high | Modbus 0-2240; Monitor Center 0-655; EG4 Connect 0-250 (120) |
 | HR 106 | TemprLowerLimitDischg | °C | 0.1 (signed) | 1 | no | medium | Modbus -32768..100 (-200) |
 | HR 107 | TemprUpperLimitDischg | °C | 0.1 (signed) | 1 | no | medium | Modbus 300-32767 (550) |
 | HR 108 | TemprLowerLimitChg | °C | 0.1 (signed) | 1 | no | medium | Modbus -32768..100 (0) |
@@ -834,7 +835,7 @@ Only HR 227 and 228 are traced on the LCD.
 | HR 150 | EqualizationInterval | — | — | — | no | n/a (not served) | — |
 | HR 151 | EqualizationTime | — | — | — | no | n/a (not served) | — |
 | HR 204 | BatCapacityMirror | Ah | 1 | 0 | no | low | Modbus 50-5000 (0) |
-| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | no | low name, medium unit | Modbus 10-255 (101) |
+| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | no | high | Modbus 10-255; EG4 Connect 10-101 (101) |
 | HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | no | low name, medium unit | Modbus 750-1180; Monitor Center 750-1180 (1180) |
 | HR 138-143 | — | — | — | — | no | n/a (not served) | — |
 
@@ -842,7 +843,7 @@ Only HR 227 and 228 are traced on the LCD.
 
 ### HR 147-148 — battery capacity / nominal voltage
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -875,7 +876,7 @@ Only HR 227 and 228 are traced on the LCD.
 |---|---|
 | HR 99 | **medium:** limits 100.0-118.0 V fit the roughly 100 V battery in the manual |
 | HR 100 | **medium:** default 75.0 V, below the roughly 100 V battery in the manual; the write limit is tied to HR 169 |
-| HR 101, HR 102 | **medium:** Modbus PDF + black-box (`tools/xr60_trace.py scales`): whole A. The ARM sends the DSP the smallest of this setting, an inverter limit (120 A in the emulator) and, unless the battery type is lead-acid, the battery's own limit. The 0-2240 write range is far above any of them |
+| HR 101, HR 102 | **high:** EG4 Connect (XR 60) has "Charge Current Limit", "Discharge Current Limit" here. Also Modbus PDF + black-box (`tools/xr60_trace.py scales`): whole A. The ARM sends the DSP the smallest of this setting, an inverter limit (120 A in the emulator) and, unless the battery type is lead-acid, the battery's own limit. The 0-2240 write range is far above any of them |
 | HR 144 | **medium:** limits 80.0-105.0 V fit the roughly 100 V battery, below the charge voltage |
 
 ### HR 106-109 — lead-acid temperature limits
@@ -967,7 +968,8 @@ Only HR 227 and 228 are traced on the LCD.
 
 | field | basis |
 |---|---|
-| HR 227, HR 228 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. Black-box (`tools/xr60_trace.py armonly`): charging stops at this SOC (HR 227) or, with HR 179 bit 9 set, at this battery voltage (HR 228), and resumes 5 points or 2.0 V below. At the default of 101 it never stops |
+| HR 227 | **high:** EG4 Connect (XR 60) has "System Charge Limit" here, 10-101 %. Also black-box (`tools/xr60_trace.py armonly`): charging stops at this SOC and resumes 5 points below. At the default of 101 it never stops |
+| HR 228 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it (EG4 Connect leaves the voltage limit out for this model). Black-box (`tools/xr60_trace.py armonly`): with HR 179 bit 9 set, charging stops at this battery voltage and resumes 2.0 V below |
 
 ## GridBOSS
 
@@ -1448,6 +1450,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12, [EG4 Connect rule](../provenance.md#eg4-connect-app-owner-decision-2026-12): HR 227 and 228 on the 18kPV went from medium to high, and on the 6000XP they are high on evidence, so the
+  user override is retired. HR 227 on the XR 60 went from low to high.
 - 2026-12, the [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12) was narrowed (owner decision): the Overview is background only, and a page fetched for a
   model counts like its manual. HR 227 and 228 went from high to medium on the 6000XP (then back to high by user override) and from low to medium on the 18kPV.
 

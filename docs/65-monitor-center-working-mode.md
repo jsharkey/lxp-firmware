@@ -96,7 +96,7 @@ Smaller ones: a few SOC and voltage settings start one step lower on the site th
 - **18kPV HR 116, start discharge import:** the site gives only a minimum, 50 W, as the manual does.
 - **The 18kPV's weekly schedule** (`remoteSetWeekly`): per day, two windows each of AC charge, charge first, forced discharge and peak shaving, all with 0-25.5 kW,
   0-100 % and 40-59 V. We know no registers for it.
-- **Settings on a register we have only as a live-read name on the 12000XP,** so not in the data:
+- **Settings on a register we have only as a live-read name on the 12000XP.** HR 256-259 are in the data since; the others aren't:
 
 | register | setting | the site |
 |---|---|---|
@@ -160,7 +160,7 @@ The scripts set these ranges for it. Run as `FCAA-0709`, our image's release:
 
 - 54 kW is three units of 18 kW, so the site probably allows for a parallel system. 🟡 That is a guess.
 - 🟡 The site refuses to turn on AC coupling below `FCAA-0709`.
-- **No rating changed.** The XR 60 is still capped at medium by our own rule
+- **No rating changed.** The XR 60's highs come from the [EG4 Connect app](66-eg4-connect-app.md) instead
   ([method](wiring/ARM-UART5-dongle/provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 ## The GridBOSS
@@ -407,7 +407,7 @@ Applied 2026-12, under [the rule for data pages](wiring/ARM-UART5-dongle/provena
 - **Arc-fault columns raised nothing.** The site has currents, a flag word, arc and peak arc levels, but shows them for the 18kPV's series only. There our trace has grid
   voltages and limits in IR 140-143, and on the XPs, where the trace fits the names, the site hides them.
 - **Nothing here settles** IR 126 or IR 500-599 on the GridBOSS.
-- **The XR 60 gains nothing.** The GridBOSS manual (v2.0.8 p.60) says it doesn't appear in the Monitor Center.
+- **The XR 60 gains nothing here.** The GridBOSS manual (v2.0.8 p.60) says it doesn't appear in the Monitor Center. [EG4 Connect](66-eg4-connect-app.md) does cover it.
 
 ## When the Overview stopped counting
 

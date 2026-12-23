@@ -34,13 +34,21 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 177 | GenRatePower | Generator input power, limit | The most power to take from the generator. The unit depends on the model. **12000XP:** Before ceaa-07xx a single unit accepts up to 18000 W, its default then. The screen goes in steps of 500 W, a write in 1 W. Setting HR 112 to a parallel type also sets this to 65534. **18kPV:** Warning bit 10 comes on after 60 s at 500 W above it. The manual's range is the most that the generator input takes, 21.6 kW. **6000XP:** The limit is worked out as it runs. **XR 60:** Sent to the DSP in place of HR 176 while the generator is the source. **GridBOSS:** Sent to the inverters. Only the low byte is kept, so 25.5 kW is the most. | HMI trace |
+| HR 177 | GenRatePower | Generator input power, limit | The most power to take from the generator. The unit depends on the model. **12000XP:** Before ceaa-07xx a single unit accepts up to 18000 W, its default then. The screen goes in steps of 500 W, a write in 1 W. Setting HR 112 to a parallel type also sets this to 65534. EG4 Connect sends 0.1 kW steps, so its number is wrong here. **18kPV:** Warning bit 10 comes on after 60 s at 500 W above it. The manual's range is the most that the generator input takes, 21.6 kW. **6000XP:** The limit is worked out as it runs. EG4 Connect sends 0.1 kW steps, so its number is wrong here. **XR 60:** Sent to the DSP in place of HR 176 while the generator is the source. **GridBOSS:** Sent to the inverters. Only the low byte is kept, so 25.5 kW is the most. EG4 Connect sends whole watts, so its number is wrong here. | HMI trace |
 | HR 194 | GenChgStartVolt | Generator charge start voltage | Generator charging starts below this battery voltage, when it goes by voltage. **GridBOSS:** Must stay below HR 195. | HMI trace |
 | HR 195 | GenChgEndVolt | Generator charge end voltage | Generator charging stops at or above this battery voltage, when it goes by voltage. **12000XP:** The stop also waits for the DSP to confirm, so charging can run past it. **GridBOSS:** Must stay above HR 194. | HMI trace |
 | HR 196 | GenChgStartSOC | Generator charge start SOC | Generator charging starts below this SOC, when it goes by SOC. **GridBOSS:** Must stay below HR 197. | HMI trace |
 | HR 197 | GenChgEndSOC | Generator charge end SOC | Generator charging stops at or above this SOC, when it goes by SOC. **12000XP:** The stop also waits for the DSP to confirm, so charging can run past it. **GridBOSS:** Must stay above HR 196. | HMI trace |
 | HR 198 | MaxGenChgBatCurr | Generator charge current | The most battery current while charging from the generator. **12000XP:** The 250 A is worked out as it runs. **18kPV:** The manual's 250 A is its highest charge current (v2.7.6 p.2), not a range for this setting. **XR 60:** Does nothing on the grid. **GridBOSS:** Sent to the inverters. | HMI trace |
 | HR 237 | GenCoolTime | Generator cool-down time | How long to leave the generator's input alone after a run has ended. A fixed unloaded run of 2 minutes comes before it. **12000XP:** The screen goes to 99.9 min, but only one byte is stored. What each timer holds off isn't traced. **18kPV:** Values under 4 act as 4 (0.4 min). Needs release FAAB-1818 or later. No screen shows it. **6000XP:** No screen shows it. What each timer holds off isn't traced. **XR 60:** Values under 4 act as 4 (0.4 min). | HMI trace |
+| HR 256 b0-7 | GenT1StartHour | Generator window 1 start, hour | The hour that generator run window 1 starts. **18kPV:** Not served. | firmware trace |
+| HR 256 b8-15 | GenT1StartMinute | Generator window 1 start, minute | The minute that generator run window 1 starts. **18kPV:** Not served. | firmware trace |
+| HR 257 b0-7 | GenT1EndHour | Generator window 1 end, hour | The hour that generator run window 1 ends. **18kPV:** Not served. | firmware trace |
+| HR 257 b8-15 | GenT1EndMinute | Generator window 1 end, minute | The minute that generator run window 1 ends. **18kPV:** Not served. | firmware trace |
+| HR 258 b0-7 | GenT2StartHour | Generator window 2 start, hour | The hour that generator run window 2 starts. **18kPV:** Not served. | firmware trace |
+| HR 258 b8-15 | GenT2StartMinute | Generator window 2 start, minute | The minute that generator run window 2 starts. **18kPV:** Not served. | firmware trace |
+| HR 259 b0-7 | GenT2EndHour | Generator window 2 end, hour | The hour that generator run window 2 ends. **18kPV:** Not served. | firmware trace |
+| HR 259 b8-15 | GenT2EndMinute | Generator window 2 end, minute | The minute that generator run window 2 ends. **18kPV:** Not served. | firmware trace |
 
 <!-- End of the generated part. -->
 
@@ -124,13 +132,21 @@ in [`diagnostics`](diagnostics.md).
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 177 | GenRatePower | W | 1 | 0 | yes | very high | HMI 0-15000; manual 0-15000; Modbus 0-15000, 0-65534 parallel; Monitor Center 0-15000 (15000) |
-| HR 194 | GenChgStartVolt | V | 0.1 | 1 | yes | very high | HMI 384-570; manual 384-570; Modbus 384-570; follows HR 195; Monitor Center 384-570 (464) |
-| HR 195 | GenChgEndVolt | V | 0.1 | 1 | yes | very high | HMI 480-590; manual 480-590; Modbus 480-590; follows HR 194; Monitor Center 480-590 (480) |
-| HR 196 | GenChgStartSOC | % | 1 | 0 | yes | very high | manual 0-90; Modbus 1-90; follows HR 197; Monitor Center 1-90 (20) |
-| HR 197 | GenChgEndSOC | % | 1 | 0 | yes | very high | HMI 20-100; manual 20-100; Modbus 20-100; follows HR 196; Monitor Center 20-100 (100) |
-| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 1-250; Monitor Center 0-250 (30) |
+| HR 177 | GenRatePower | W | 1 | 0 | yes | very high | HMI 0-15000; manual 0-15000; Modbus 0-15000, 0-65534 parallel; Monitor Center 0-15000; EG4 Connect 0-255 (15000) |
+| HR 194 | GenChgStartVolt | V | 0.1 | 1 | yes | very high | HMI 384-570; manual 384-570; Modbus 384-570; follows HR 195; Monitor Center 384-570; EG4 Connect 384-520 (464) |
+| HR 195 | GenChgEndVolt | V | 0.1 | 1 | yes | very high | HMI 480-590; manual 480-590; Modbus 480-590; follows HR 194; Monitor Center 480-590; EG4 Connect 480-590 (480) |
+| HR 196 | GenChgStartSOC | % | 1 | 0 | yes | very high | manual 0-90; Modbus 1-90; follows HR 197; Monitor Center 1-90; EG4 Connect 0-90 (20) |
+| HR 197 | GenChgEndSOC | % | 1 | 0 | yes | very high | HMI 20-100; manual 20-100; Modbus 20-100; follows HR 196; Monitor Center 20-100; EG4 Connect 20-100 (100) |
+| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 1-250; Monitor Center 0-250; EG4 Connect 0-4000 (30) |
 | HR 237 | GenCoolTime | min | 0.1 | 1 | yes | high | HMI 0-999; Modbus 0-255; Monitor Center 1-255 (0) |
+| HR 256 b0-7 | GenT1StartHour | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
+| HR 256 b8-15 | GenT1StartMinute | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
+| HR 257 b0-7 | GenT1EndHour | h | 1 | 0 | no | medium | Modbus 0-23 (23) |
+| HR 257 b8-15 | GenT1EndMinute | min | 1 | 0 | no | medium | Modbus 0-59 (59) |
+| HR 258 b0-7 | GenT2StartHour | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
+| HR 258 b8-15 | GenT2StartMinute | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
+| HR 259 b0-7 | GenT2EndHour | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
+| HR 259 b8-15 | GenT2EndMinute | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
 
 <!-- End of the generated part. -->
 
@@ -259,6 +275,24 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 |---|---|
 | HR 237 | **high:** HMI render + the Monitor Center's 12000XP Working Mode page `Generator Cool-Down Time(Min)`, in minutes as the render shows. The 12000XP manual is silent, incl. Fig 14.24 and §16.3 (searched cool, cool-down) |
 
+### HR 256-259 — generator run windows
+
+Two windows: start and end of the first in HR 256 and 257, of the second in 258 and 259. The hour is the low byte and the minute the high byte, as in
+the AC-charge windows. A write takes hours 0-23 and minutes 0-59 and refuses anything else (exception 3), and HR 255 below them refuses every write.
+The first window defaults to 0:00-23:59, the second to 0:00-0:00.
+
+#### Where each register lives (12000XP, HR 256-259)
+
+| reg | served from |
+|---|---|
+| HR 256-259 | `0x2000cdcc-0x2000cdd3`, a u16 each |
+
+#### Why these ratings (12000XP, HR 256-259)
+
+| field | basis |
+|---|---|
+| HR 256-259 | **medium:** the Monitor Center's 12000XP Working Mode page has two generator windows with these limits, and a [live read](../../../65-monitor-center-working-mode.md#a-live-read-of-a-12000xp-2026-12-23) ties its names to these registers. The firmware's write limits match, but what uses them isn't traced. EG4 Connect shows the windows only on hybrids |
+
 ### IR 195-196 — generator leg voltages
 
 #### Where the data comes from (IR 195-196)
@@ -312,13 +346,21 @@ Both links of the chain match the 6000XP, whose LCD shows the two words as `Gen1
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 177 | GenRatePower | kW | 0.1 | 1 | yes | very high | manual 0-216; Modbus 0-65535; Monitor Center 0-65535 (120) |
-| HR 194 | GenChgStartVolt | V | 0.1 | 1 | yes | very high | manual 400-570; Modbus 400-570; follows HR 195; Monitor Center 400-570 (400) |
-| HR 195 | GenChgEndVolt | V | 0.1 | 1 | yes | very high | manual 420-590; Modbus 420-590; follows HR 194; Monitor Center 420-590 (560) |
-| HR 196 | GenChgStartSOC | % | 1 | 0 | yes | very high | manual 0-100; Modbus 0-99; follows HR 197; Monitor Center 0-100 (10) |
-| HR 197 | GenChgEndSOC | % | 1 | 0 | yes | very high | manual 0-100; Modbus 1-100; follows HR 196; Monitor Center 0-100 (100) |
-| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 0-4000; Monitor Center 0-4000 (60) |
-| HR 237 | GenCoolTime | min | 0.1 | 1 | no | high | manual 1-255; Modbus 1-255; Monitor Center 1-255 (4) |
+| HR 177 | GenRatePower | kW | 0.1 | 1 | yes | very high | manual 0-216; Modbus 0-65535; Monitor Center 0-65535; EG4 Connect 0-255 (120) |
+| HR 194 | GenChgStartVolt | V | 0.1 | 1 | yes | very high | manual 400-570; Modbus 400-570; follows HR 195; Monitor Center 400-570; EG4 Connect 384-520 (400) |
+| HR 195 | GenChgEndVolt | V | 0.1 | 1 | yes | very high | manual 420-590; Modbus 420-590; follows HR 194; Monitor Center 420-590; EG4 Connect 480-590 (560) |
+| HR 196 | GenChgStartSOC | % | 1 | 0 | yes | very high | manual 0-100; Modbus 0-99; follows HR 197; Monitor Center 0-100; EG4 Connect 0-90 (10) |
+| HR 197 | GenChgEndSOC | % | 1 | 0 | yes | very high | manual 0-100; Modbus 1-100; follows HR 196; Monitor Center 0-100; EG4 Connect 20-100 (100) |
+| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 0-4000; Monitor Center 0-4000; EG4 Connect 0-4000 (60) |
+| HR 237 | GenCoolTime | min | 0.1 | 1 | no | high | manual 1-255; Modbus 1-255; Monitor Center 1-255; EG4 Connect 1-255 (4) |
+| HR 256 b0-7 | GenT1StartHour | — | — | — | no | n/a (not served) | — |
+| HR 256 b8-15 | GenT1StartMinute | — | — | — | no | n/a (not served) | — |
+| HR 257 b0-7 | GenT1EndHour | — | — | — | no | n/a (not served) | — |
+| HR 257 b8-15 | GenT1EndMinute | — | — | — | no | n/a (not served) | — |
+| HR 258 b0-7 | GenT2StartHour | — | — | — | no | n/a (not served) | — |
+| HR 258 b8-15 | GenT2StartMinute | — | — | — | no | n/a (not served) | — |
+| HR 259 b0-7 | GenT2EndHour | — | — | — | no | n/a (not served) | — |
+| HR 259 b8-15 | GenT2EndMinute | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->
 
@@ -457,6 +499,10 @@ the same label counts as manual agreement even when the text skips it.
 |---|---|
 | HR 237 | **high:** 18kPV manual v2.4.2 p.45, p.51 `Generator Cool-Down Time (Min)` + the Monitor Center's 18kPV pages + DSP trace ([below](#generator-cool-down)), which also gives the 0.1 min scale. No LCD field |
 
+### HR 256-259 — generator run windows
+
+EG4 Connect lists these for the 18kPV, but `FAAB-1Bxx` doesn't serve them: they read 0 and refuse every write.
+
 <a id="6000xp-serving-ccaa-xx12xx"></a>
 
 ## 6000XP
@@ -476,13 +522,21 @@ the same label counts as manual agreement even when the text skips it.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 177 | GenRatePower | W | 1 | 0 | yes | very high | manual 0-7369; Modbus 0-7370; Monitor Center 0-7370 (7370) |
-| HR 194 | GenChgStartVolt | V | 0.1 | 1 | yes | very high | manual 384-520; Modbus 384-570; follows HR 195 (464) |
-| HR 195 | GenChgEndVolt | V | 0.1 | 1 | yes | very high | manual 480-590; Modbus 480-590; follows HR 194 (480) |
-| HR 196 | GenChgStartSOC | % | 1 | 0 | yes | very high | manual 1-90; Modbus 1-90; follows HR 197 (20) |
-| HR 197 | GenChgEndSOC | % | 1 | 0 | yes | very high | manual 20-100; Modbus 20-100; follows HR 196 (100) |
-| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | yes | very high | manual 0-110; Modbus 1-110; Monitor Center 0-110 (30) |
+| HR 177 | GenRatePower | W | 1 | 0 | yes | very high | manual 0-7369; Modbus 0-7370; Monitor Center 0-7370; EG4 Connect 0-255 (7370) |
+| HR 194 | GenChgStartVolt | V | 0.1 | 1 | yes | very high | manual 384-520; Modbus 384-570; follows HR 195; EG4 Connect 384-520 (464) |
+| HR 195 | GenChgEndVolt | V | 0.1 | 1 | yes | very high | manual 480-590; Modbus 480-590; follows HR 194; EG4 Connect 480-590 (480) |
+| HR 196 | GenChgStartSOC | % | 1 | 0 | yes | very high | manual 1-90; Modbus 1-90; follows HR 197; EG4 Connect 0-90 (20) |
+| HR 197 | GenChgEndSOC | % | 1 | 0 | yes | very high | manual 20-100; Modbus 20-100; follows HR 196; EG4 Connect 20-100 (100) |
+| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | yes | very high | manual 0-110; Modbus 1-110; Monitor Center 0-110; EG4 Connect 0-4000 (30) |
 | HR 237 | GenCoolTime | min | 0.1 | 1 | no | high (user override) | Modbus 0-255 (0) |
+| HR 256 b0-7 | GenT1StartHour | h | 1 | 0 | no | low | Modbus 0-23 (0) |
+| HR 256 b8-15 | GenT1StartMinute | min | 1 | 0 | no | low | Modbus 0-59 (0) |
+| HR 257 b0-7 | GenT1EndHour | h | 1 | 0 | no | low | Modbus 0-23 (23) |
+| HR 257 b8-15 | GenT1EndMinute | min | 1 | 0 | no | low | Modbus 0-59 (59) |
+| HR 258 b0-7 | GenT2StartHour | h | 1 | 0 | no | low | Modbus 0-23 (0) |
+| HR 258 b8-15 | GenT2StartMinute | min | 1 | 0 | no | low | Modbus 0-59 (0) |
+| HR 259 b0-7 | GenT2EndHour | h | 1 | 0 | no | low | Modbus 0-23 (0) |
+| HR 259 b8-15 | GenT2EndMinute | min | 1 | 0 | no | low | Modbus 0-59 (0) |
 
 <!-- End of the generated part. -->
 
@@ -595,6 +649,24 @@ exception 3, illegal value):
 |---|---|
 | HR 237 | **high (user override: publish the cool-down time as on the 12000XP; evidence alone: low (served, 6000XP manual silent, no LCD field)).** The ARM runs the same timers as the 12000XP's ([trace](#generator-cool-down)) |
 
+### HR 256-259 — generator run windows
+
+Two windows: start and end of the first in HR 256 and 257, of the second in 258 and 259. The hour is the low byte and the minute the high byte, as in
+the AC-charge windows. A write takes hours 0-23 and minutes 0-59 and refuses anything else (exception 3), and HR 255 below them refuses every write.
+The first window defaults to 0:00-23:59, the second to 0:00-0:00.
+
+#### Where each register lives (6000XP, HR 256-259)
+
+| reg | served from |
+|---|---|
+| HR 256-259 | `0x2000691c-0x20006923`, a u16 each |
+
+#### Why these ratings (6000XP, HR 256-259)
+
+| field | basis |
+|---|---|
+| HR 256-259 | **low:** the name comes from the 12000XP; no 6000XP source has it. Same write limits and defaults as there |
+
 ### IR 195-196 — generator leg voltages
 
 #### Where the data comes from (6000XP)
@@ -635,19 +707,27 @@ exception 3, illegal value):
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 177 | GenRatePower | kW | 0.1 | 1 | no | medium | Modbus 0-65535 (120) |
+| HR 177 | GenRatePower | kW | 0.1 | 1 | no | high | Modbus 0-65535; EG4 Connect 0-190 (120) |
 | HR 194 | GenChgStartVolt | V | 0.1 | 1 | no | medium | Modbus 750-1130; follows HR 195; Monitor Center 750-1180 (750) |
 | HR 195 | GenChgEndVolt | V | 0.1 | 1 | no | medium | Modbus 800-1180; follows HR 194; Monitor Center 800-1180 (1050) |
-| HR 196 | GenChgStartSOC | % | 1 | 0 | no | medium | Modbus 0-99; follows HR 197 (10) |
-| HR 197 | GenChgEndSOC | % | 1 | 0 | no | medium | Modbus 1-100; follows HR 196 (100) |
-| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | no | medium | Modbus 0-2240 (60) |
-| HR 237 | GenCoolTime | min | 0.1 | 1 | no | medium | Modbus 1-255 (4) |
+| HR 196 | GenChgStartSOC | % | 1 | 0 | no | high | Modbus 0-99; follows HR 197; EG4 Connect 0-90 (10) |
+| HR 197 | GenChgEndSOC | % | 1 | 0 | no | high | Modbus 1-100; follows HR 196; EG4 Connect 20-100 (100) |
+| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | no | high | Modbus 0-2240; EG4 Connect 0-4000 (60) |
+| HR 237 | GenCoolTime | min | 0.1 | 1 | no | high | Modbus 1-255; EG4 Connect 1-255 (4) |
+| HR 256 b0-7 | GenT1StartHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 256 b8-15 | GenT1StartMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 257 b0-7 | GenT1EndHour | h | 1 | 0 | no | high | Modbus 0-23 (23) |
+| HR 257 b8-15 | GenT1EndMinute | min | 1 | 0 | no | high | Modbus 0-59 (59) |
+| HR 258 b0-7 | GenT2StartHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 258 b8-15 | GenT2StartMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 259 b0-7 | GenT2EndHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 259 b8-15 | GenT2EndMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
 
 <!-- End of the generated part. -->
 
 ### IR 121-126 — generator telemetry
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -686,8 +766,8 @@ exception 3, illegal value):
 | field | basis |
 |---|---|
 | HR 194, HR 195 | **medium:** the generator-charge code compares it with the battery voltage, IR 107 |
-| HR 196, HR 197 | **medium:** the generator-charge code compares it with SOC |
-| HR 198 | **medium:** black-box on the ARM (`tools/xr60_trace.py armonly`): with the generator as the source, the charge power sent to the DSP is this many amps × battery voltage (60 at 90.0 V = 30 % of 18.0 kW). It does nothing on grid |
+| HR 196, HR 197 | **high:** EG4 Connect (XR 60) has "Charge Start SOC", "Charge End SOC" here. Also the generator-charge code compares it with SOC |
+| HR 198 | **high:** EG4 Connect (XR 60) has "Generator Charge Current" here. Also black-box on the ARM (`tools/xr60_trace.py armonly`): with the generator as the source, the charge power sent to the DSP is this many amps × battery voltage (60 at 90.0 V = 30 % of 18.0 kW). It does nothing on grid |
 
 ### HR 177 — generator power cap, and generator boost
 
@@ -709,7 +789,25 @@ exception 3, illegal value):
 
 | field | basis |
 |---|---|
-| HR 237 | **medium:** the manual names a generator cooldown time in minutes, and the DSP counts it as value × 60 000 ticks of 100 µs, so 0.1 min (📖, [below](#generator-cool-down)). It treats anything under 4 as 4 |
+| HR 237 | **high:** EG4 Connect (XR 60) has "Generator Cool-Down Time" here. Also the manual names a generator cooldown time in minutes, and the DSP counts it as value × 60 000 ticks of 100 µs, so 0.1 min (📖, [below](#generator-cool-down)). It treats anything under 4 as 4 |
+
+### HR 256-259 — generator run windows
+
+Two windows: start and end of the first in HR 256 and 257, of the second in 258 and 259. The hour is the low byte and the minute the high byte, as in
+the AC-charge windows. A write takes hours 0-23 and minutes 0-59 and refuses anything else (exception 3), and HR 255 below them refuses every write.
+The first window defaults to 0:00-23:59, the second to 0:00-0:00.
+
+#### Where each register lives (XR 60, HR 256-259)
+
+| reg | served from |
+|---|---|
+| HR 256-259 | `0x2000d6f0-0x2000d6f7`, a u16 each |
+
+#### Why these ratings (XR 60, HR 256-259)
+
+| field | basis |
+|---|---|
+| HR 256-259 | **high:** EG4 Connect (XR 60) has "Generator Window 1" and "Generator Window 2", start and end, here. Also `sub_0806caec` compares the clock's hour and minute with both windows, and it reads the generator-charge SOC limits HR 196 and 197 too (📖) |
 
 ### IR 195-196 — generator leg voltages
 
@@ -726,12 +824,12 @@ exception 3, illegal value):
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 177 | GenRatePower | kW | 0.1 | 1 | no | high | manual 0-255; Modbus 0-255; Monitor Center 0-255 |
-| HR 194 | GenChgStartVolt | V | 0.1 | 1 | no | high | Modbus 400-570; Monitor Center 400-570 |
-| HR 195 | GenChgEndVolt | V | 0.1 | 1 | no | high | Modbus 420-590; Monitor Center 420-590 |
-| HR 196 | GenChgStartSOC | % | 1 | 0 | no | high | Modbus 0-95 |
-| HR 197 | GenChgEndSOC | % | 1 | 0 | no | high | Modbus 5-100; Monitor Center 0-100 |
-| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | no | high | manual 0-250; Modbus 0-4000; Monitor Center 0-250 |
+| HR 177 | GenRatePower | kW | 0.1 | 1 | no | high | manual 0-255; Modbus 0-255; Monitor Center 0-255; EG4 Connect 0-65535 |
+| HR 194 | GenChgStartVolt | V | 0.1 | 1 | no | high | Modbus 400-570; Monitor Center 400-570; EG4 Connect 384-520 |
+| HR 195 | GenChgEndVolt | V | 0.1 | 1 | no | high | Modbus 420-590; Monitor Center 420-590; EG4 Connect 480-590 |
+| HR 196 | GenChgStartSOC | % | 1 | 0 | no | high | Modbus 0-95; EG4 Connect 0-90 |
+| HR 197 | GenChgEndSOC | % | 1 | 0 | no | high | Modbus 5-100; Monitor Center 0-100; EG4 Connect 20-100 |
+| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | no | high | manual 0-250; Modbus 0-4000; Monitor Center 0-250; EG4 Connect 0-250 |
 
 <!-- End of the generated part. -->
 
@@ -1336,6 +1434,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - HR 177: no test yet; `tools/genlimit18k.py` and `tools/genlimit_xp.py` are hand-run probes.
 
 ## History
+
+- 2026-12, [EG4 Connect rule](../provenance.md#eg4-connect-app-owner-decision-2026-12): HR 256-259 were added, and HR 196-198 and 237 on the XR 60 went from medium to high.
 
 ### IR 121-126 — generator telemetry
 

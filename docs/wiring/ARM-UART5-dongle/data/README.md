@@ -79,6 +79,8 @@ make dongle-docs
   - `site` is what EG4's Monitor Center settings page, or a script behind it, takes on that model, fetched for that model
     (for the 6000XP and XR 60, only what the scripts set for them on another model's page). It is a citation and never offered, as one page serves every
     firmware. [`tools/monitor_center.py`](../../../../tools/monitor_center.py) fills it in; don't edit it by hand.
+  - `app` is what EG4's Connect phone app takes for that model, as the raw value it would send, even where its scale is wrong for the model. It is a citation
+    and never offered, like `site` ([docs/66](../../../66-eg4-connect-app.md)). [`tools/eg4_app.py`](../../../../tools/eg4_app.py) fills it in; don't edit it by hand.
   - `unknown` is a range that our docs don't attribute. It is never offered.
   - A signed value's range is written with two dots, `-199..199`.
   - `screen_wider: true` on the entry says that the screen really goes further than a Modbus write. Without it that is an error.
@@ -120,7 +122,8 @@ section, this pair of lines. The tool fills in what goes between them:
 - **18kPV HR 0 b10-14, `LithiumType`:** the name is rated high but the brand names only medium, and the table shows one rating.
 
 - **18kPV HR 61, default:** an emulated boot serves 100, but a write accepts only 0-80.
-- **XR 60 HR 110 b5-6, CT ratio:** the codes scale 3 : 2 : 1, which doesn't fit the Modbus PDF's list. Which code is which ratio is open.
+- **XR 60 HR 203:** the write test took only the codes that suit the power-up state, and EG4 Connect's codes differ from ours from 3 up.
+- **HR 226 b10 on the 18kPV and XR 60:** the name is EG4's; what the bit switches isn't traced.
 - **12000XP HR 194 in our own firmware:** it copies a fixed top of 51.9 V from the T24 sweep. The factory's top follows HR 195, up to 57.0 V.
 - **GridBOSS HR 29-51:** the ranges were tested with the defaults loaded, so they show one window each. The way they line up suggests
   linked limits like the inverters', but `limits` has none for it.

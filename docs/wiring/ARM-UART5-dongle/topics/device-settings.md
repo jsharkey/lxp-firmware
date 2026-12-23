@@ -60,11 +60,11 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 12 b0-7 | Time_Year | year | 1 | 0 | yes | very high | PDF 17-255 (20) |
-| HR 12 b8-15 | Time_Month | month | 1 | 0 | yes | very high | PDF 1-12 (1) |
-| HR 13 b0-7 | Time_Date | day | 1 | 0 | yes | very high | PDF 1-31 |
-| HR 13 b8-15 | Time_Hour | h | 1 | 0 | yes | very high | PDF 0-23 |
-| HR 14 b0-7 | Time_Minute | min | 1 | 0 | yes | very high | PDF 0-59 |
+| HR 12 b0-7 | Time_Year | year | 1 | 0 | yes | very high | PDF 17-255; EG4 Connect 17-255 (20) |
+| HR 12 b8-15 | Time_Month | month | 1 | 0 | yes | very high | PDF 1-12; EG4 Connect 1-12 (1) |
+| HR 13 b0-7 | Time_Date | day | 1 | 0 | yes | very high | PDF 1-31; EG4 Connect 1-31 |
+| HR 13 b8-15 | Time_Hour | h | 1 | 0 | yes | very high | PDF 0-23; EG4 Connect 0-23 |
+| HR 14 b0-7 | Time_Minute | min | 1 | 0 | yes | very high | PDF 0-59; EG4 Connect 0-59 |
 | HR 14 b8-15 | Time_Second | s | 1 | 0 | yes | very high | PDF 0-59 |
 | HR 15 | Com Addr | — | 1 | 0 | no | medium | Modbus 0-150; kept at boot 1-150 (1) |
 | HR 16 | Language | enum | 1 | 0 | no | low | kept at boot 0-5 (1) |
@@ -149,11 +149,11 @@ See [`docs/31`](../../../31-factory-quirks.md) "OSS behaviour decisions".
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 12 b0-7 | Time_Year | year | 1 | 0 | yes | very high | Modbus 19-255 |
-| HR 12 b8-15 | Time_Month | month | 1 | 0 | yes | very high | Modbus 1-12 |
-| HR 13 b0-7 | Time_Date | day | 1 | 0 | yes | very high | Modbus 1-31 |
-| HR 13 b8-15 | Time_Hour | h | 1 | 0 | yes | very high | Modbus 0-23 |
-| HR 14 b0-7 | Time_Minute | min | 1 | 0 | yes | very high | Modbus 0-59 |
+| HR 12 b0-7 | Time_Year | year | 1 | 0 | yes | very high | Modbus 19-255; EG4 Connect 17-255 |
+| HR 12 b8-15 | Time_Month | month | 1 | 0 | yes | very high | Modbus 1-12; EG4 Connect 1-12 |
+| HR 13 b0-7 | Time_Date | day | 1 | 0 | yes | very high | Modbus 1-31; EG4 Connect 1-31 |
+| HR 13 b8-15 | Time_Hour | h | 1 | 0 | yes | very high | Modbus 0-23; EG4 Connect 0-23 |
+| HR 14 b0-7 | Time_Minute | min | 1 | 0 | yes | very high | Modbus 0-59; EG4 Connect 0-59 |
 | HR 14 b8-15 | Time_Second | s | 1 | 0 | yes | very high | Modbus 0-59 |
 | HR 15 | Com Addr | — | 1 | 0 | yes | very high | Modbus 0-150 |
 | HR 16 | Language | enum | 1 | 0 | no | medium | Modbus 0-1 |
@@ -225,11 +225,11 @@ See [`docs/31`](../../../31-factory-quirks.md) "OSS behaviour decisions".
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 12 b0-7 | Time_Year | year | 1 | 0 | yes | very high | Modbus 20-255 (20) |
-| HR 12 b8-15 | Time_Month | month | 1 | 0 | yes | very high | Modbus 1-12 (1) |
-| HR 13 b0-7 | Time_Date | day | 1 | 0 | yes | very high | Modbus 1-31 (1) |
-| HR 13 b8-15 | Time_Hour | h | 1 | 0 | yes | very high | Modbus 0-23 (0) |
-| HR 14 b0-7 | Time_Minute | min | 1 | 0 | yes | very high | Modbus 0-59 (0) |
+| HR 12 b0-7 | Time_Year | year | 1 | 0 | yes | very high | Modbus 20-255; EG4 Connect 17-255 (20) |
+| HR 12 b8-15 | Time_Month | month | 1 | 0 | yes | very high | Modbus 1-12; EG4 Connect 1-12 (1) |
+| HR 13 b0-7 | Time_Date | day | 1 | 0 | yes | very high | Modbus 1-31; EG4 Connect 1-31 (1) |
+| HR 13 b8-15 | Time_Hour | h | 1 | 0 | yes | very high | Modbus 0-23; EG4 Connect 0-23 (0) |
+| HR 14 b0-7 | Time_Minute | min | 1 | 0 | yes | very high | Modbus 0-59; EG4 Connect 0-59 (0) |
 | HR 14 b8-15 | Time_Second | s | 1 | 0 | yes | very high | Modbus 0-59 (0) |
 | HR 15 | Com Addr | — | 1 | 0 | no | medium | Modbus 0-150 (1) |
 | HR 16 | Language | enum | 1 | 0 | no | low | read-only (1) |
@@ -298,11 +298,11 @@ See [`docs/31`](../../../31-factory-quirks.md) "OSS behaviour decisions".
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 12 b0-7 | Time_Year | year | 1 | 0 | no | medium | Modbus 19-255 (17) |
-| HR 12 b8-15 | Time_Month | month | 1 | 0 | no | medium | Modbus 1-12 (1) |
-| HR 13 b0-7 | Time_Date | day | 1 | 0 | no | medium | Modbus 1-31 (1) |
-| HR 13 b8-15 | Time_Hour | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
-| HR 14 b0-7 | Time_Minute | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
+| HR 12 b0-7 | Time_Year | year | 1 | 0 | no | high | Modbus 19-255; EG4 Connect 17-255 (17) |
+| HR 12 b8-15 | Time_Month | month | 1 | 0 | no | high | Modbus 1-12; EG4 Connect 1-12 (1) |
+| HR 13 b0-7 | Time_Date | day | 1 | 0 | no | high | Modbus 1-31; EG4 Connect 1-31 (1) |
+| HR 13 b8-15 | Time_Hour | h | 1 | 0 | no | high | Modbus 0-23; EG4 Connect 0-23 (0) |
+| HR 14 b0-7 | Time_Minute | min | 1 | 0 | no | high | Modbus 0-59; EG4 Connect 0-59 (0) |
 | HR 14 b8-15 | Time_Second | s | 1 | 0 | no | medium | Modbus 0-59 (0) |
 | HR 15 | Com Addr | — | 1 | 0 | no | medium | Modbus 0-150 (1) |
 | HR 16 | Language | enum | 1 | 0 | no | low | Modbus 0-1 (0) |
@@ -311,7 +311,7 @@ See [`docs/31`](../../../31-factory-quirks.md) "OSS behaviour decisions".
 
 ### HR 12-14 — real-time clock
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -325,7 +325,8 @@ See [`docs/31`](../../../31-factory-quirks.md) "OSS behaviour decisions".
 
 | field | basis |
 |---|---|
-| HR 12 low, HR 12 high, HR 13 low, HR 13 high, HR 14 low, HR 14 high | **medium:** the write limits are those of a clock (month 1-12, day 1-31, hour 0-23, minute and second 0-59), and the time windows are checked against its hour and minute |
+| HR 12, HR 13, HR 14 low | **high:** EG4 Connect (XR 60) has "Inverter Time" here, packed the same way. Also the write limits are those of a clock (month 1-12, day 1-31, hour 0-23, minute 0-59), and the time windows are checked against its hour and minute |
+| HR 14 high | **medium:** the write limits are those of a second (0-59). EG4 Connect has no seconds |
 
 ### HR 15 — Com Addr (Modbus slave address)
 
@@ -522,6 +523,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 _No automated test exercises this register yet — a focused test is welcome._
 
 ## History
+
+- 2026-12, [EG4 Connect rule](../provenance.md#eg4-connect-app-owner-decision-2026-12): the XR 60's clock went from medium to high, except the seconds.
 
 ### HR 12-14 — real-time clock
 

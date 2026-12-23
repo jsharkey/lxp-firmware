@@ -70,7 +70,7 @@ Not yet checked on a unit.
 | `2` / `2.x` | presets: one write reloads a block of other registers | HR 112 | 2.1 HR 205, 2.2 HR 203, 2.3 HR 133, 2.4 HR 204 | 2.1 HR 205, 2.2 HR 203, 2.3 HR 133 |
 | `3` / `3.x` | feature words that gate, or flip bits in, later registers | HR 110, 113, 179, 226 | 3.1 HR 241, 3.2 HR 179, 3.3 HR 110, 3.4 HR 21, 3.5 HR 233 | the same as the 18kPV |
 | `4 <group>` | coupled limits; value-dependent order inside the group | 10 groups, 22 registers | 17 groups, 40 registers | 19 groups, 41 registers |
-| `5` | checked against a register of an earlier tranche, or gated by one | HR 119 (12000XP), 144, 176, 177 | HR 103, 118, 206, 207, 208, 218, 219, 221, 223, 232 | HR 103, 118, 206, 207, 208, 218, 219, 221, 232, 234 |
+| `5` | checked against a register of an earlier tranche, or gated by one | HR 119 (12000XP), 144, 176, 177 | HR 103, 118, 206, 207, 208, 218, 219, 221, 223, 232, 234 | HR 103, 118, 206, 207, 208, 218, 219, 221, 232, 234 |
 | `6` | no cross-register write rule found | the rest | the rest | the rest |
 | `—` | not writable | | | |
 
@@ -192,7 +192,7 @@ by default, a value the write handler itself refuses.
 | XR 60 | HR 208, HR 219 | HR 169 + 1 .. 1180; checked only when these are written | HR 169 |
 | XR 60 | HR 221 ACCoupleEndSOC | HR 220 + 1 .. 255; checked only here | HR 220 |
 | XR 60 | HR 206, HR 232 | refused unless HR 179 bit 7 is set | HR 179 |
-| XR 60 | HR 234 | refused while HR 233 is 0 | HR 233 |
+| 18kPV, XR 60 | HR 234 | refused unless HR 233 bit 0 is set (`tools/write6k.py`) | HR 233 |
 
 Bit gates inside earlier tranches:
 
@@ -223,7 +223,7 @@ A write that rewrites other registers. Write the source first, then re-read its 
 | 18kPV | HR 110 bit 1 set (Zero export) | HR 21 bit 15 cleared and HR 103 = 0 |
 | 18kPV | HR 110 bit 2 set (Micro-grid) | grid frequency limits HR 27, 42, 46, 50 = 45.00 Hz and HR 28, 43, 47, 51 = 65.00 Hz |
 | 18kPV | HR 21 bit 15 cleared | HR 103 = 0 |
-| 18kPV | HR 233 nonzero | HR 234 = 60 (HR 234 itself refuses writes) |
+| 18kPV | HR 233 | HR 234 = 60 with bit 0 set. Bit 1 alone, or 0, sets it to 0 |
 | XR 60 | HR 203 (grid regulation) | the grid table HR 23-58, HR 63 and 115, and HR 0; which ones depends on the value |
 | XR 60 | HR 205 = 4 | HR 90 = 202 |
 | XR 60 | HR 133 (cell counts) | ⚠️ recomputes HR 99 and HR 100 from the cell voltages in HR 132. HR 132 reads 0 and can't be written, so in the emulator any accepted value left HR 99 = 65436 and HR 100 = 0. **Don't write it** |
@@ -232,7 +232,7 @@ A write that rewrites other registers. Write the source first, then re-read its 
 | XR 60 | HR 110 bit 1 set | HR 21 bit 15 cleared and HR 103 = 0 |
 | XR 60 | HR 110 bit 2 set | HR 27, 42, 46, 50 = 45.00 Hz and HR 28, 43, 47, 51 = 65.00 Hz; HR 103 = 0 |
 | XR 60 | HR 21 bit 15 cleared | HR 103 = 0 |
-| XR 60 | HR 233 nonzero | HR 234 = 60 |
+| XR 60 | HR 233 | the same as the 18kPV |
 | all | HR 11 | reset / defaults: many registers ([commands](topics/commands.md)) |
 
 Seen on a fresh boot state for each write. A preset may also rewrite registers that happened
@@ -296,7 +296,7 @@ Caveats:
 
 ## Per-register tranche table
 
-Every HR 0-255. `tools/dongle_fields.py` reads this table (keep its columns) and copies
+Every HR 0-259. `tools/dongle_fields.py` reads this table (keep its columns) and copies
 each cell into the `write tranche` columns of [`fields.md`](fields.md) for every field of that
 register. IR fields and registers above 255 get `—`.
 
@@ -539,7 +539,7 @@ was not measured on it.
 | HR 231 | — | — | — | 6 |
 | HR 232 | — | 5 | — | 5 |
 | HR 233 | — | 3.5 | — | 3.5 |
-| HR 234 | 6 | — | 6 | 5 |
+| HR 234 | 6 | 5 | 6 | 5 |
 | HR 235 | — | — | — | — |
 | HR 236 | — | 6 | — | 6 |
 | HR 237 | 6 | 6 | 6 | 6 |
@@ -561,6 +561,10 @@ was not measured on it.
 | HR 253 | 6 | — | 6 | 6 |
 | HR 254 | 6 | — | 6 | 6 |
 | HR 255 | — | — | — | — |
+| HR 256 | 6 | — | 6 | 6 |
+| HR 257 | 6 | — | 6 | 6 |
+| HR 258 | 6 | — | 6 | 6 |
+| HR 259 | 6 | — | 6 | 6 |
 
 ## Method and evidence
 

@@ -22,7 +22,7 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 112 | SetSystemType | Parallel system type | This unit's role in a parallel system. The codes depend on the model. **12000XP:** 0 = not parallel; 1 = single-phase; 3 = three-phase. A write also sets HR 110 bit 3, HR 113, HR 176 and HR 177. **18kPV:** 0 = 2 x 208 master; 1 = 1-phase master; 2 = slave; 3 = 3-phase master. A single unit uses 1, the manual's default. A write of 0 is refused, but 4 stores 0. **6000XP:** 0 = not parallel; 1 = single-phase; 3 = three-phase. | HMI trace |
+| HR 112 | SetSystemType | Parallel system type | This unit's role in a parallel system. The codes depend on the model. **12000XP:** 0 = not parallel; 1 = single-phase; 3 = three-phase. A write also sets HR 110 bit 3, HR 113, HR 176 and HR 177. **18kPV:** 0 = 2 x 208 master; 1 = 1-phase master; 2 = slave; 3 = 3-phase master. A single unit uses 1, the manual's default. A write of 0 is refused, but 4 stores 0. **6000XP:** 0 = not parallel; 1 = single-phase; 3 = three-phase. **XR 60:** 1 = 1-phase master; 2 = slave; 3 = 3-phase master; 4 = 2 x 208 master. | HMI trace |
 | HR 113 | SetComposedPhase | Phase in a parallel system | This unit's output phase in a three-phase parallel system. 0 is unset. 1 = U (R); 2 = V (S); 3 = W (T). **12000XP:** A write needs HR 112 = 3. With HR 112 = 1 only 1 is accepted. **18kPV:** The inverter finds its phase by itself. **6000XP:** A write needs HR 112 = 3. With HR 112 = 1 only 1 is accepted. | HMI trace |
 
 <!-- End of the generated part. -->
@@ -84,7 +84,7 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 112 | SetSystemType | enum | 1 | 0 | yes | very high | HMI 0, 1, 3; manual 0, 1, 3; Modbus 0, 1, 3; Monitor Center 0-1, 3 (0) |
+| HR 112 | SetSystemType | enum | 1 | 0 | yes | very high | HMI 0, 1, 3; manual 0, 1, 3; Modbus 0, 1, 3; Monitor Center 0-1, 3; EG4 Connect 0-4 (0) |
 | HR 113 | SetComposedPhase | enum | 1 | 0 | yes | very high | Modbus 1-3; Monitor Center 1-3 (1) |
 
 <!-- End of the generated part. -->
@@ -202,7 +202,7 @@ Writes accept 0, 1 and 3; anything else gets exception 3. The value is persisted
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 112 | SetSystemType | enum | 1 | 0 | yes | very high | LCD 0-3; Modbus 1-4; Monitor Center 1-4 |
+| HR 112 | SetSystemType | enum | 1 | 0 | yes | very high | LCD 0-3; Modbus 1-4; Monitor Center 1-4; EG4 Connect 0-4 |
 | HR 113 | SetComposedPhase | enum | 1 | 0 | yes | very high | any value; not stored; Monitor Center 1-3 |
 
 <!-- End of the generated part. -->
@@ -302,7 +302,7 @@ Information Display*, figure `Pnum : 02`, `Role : P`, `Phase : 1`, and text) and
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 112 | SetSystemType | enum | 1 | 0 | yes | very high | LCD 0, 1, 3; manual 0, 1, 3; Modbus 0, 1, 3 (0) |
+| HR 112 | SetSystemType | enum | 1 | 0 | yes | very high | LCD 0, 1, 3; manual 0, 1, 3; Modbus 0, 1, 3; EG4 Connect 0-4 (0) |
 | HR 113 | SetComposedPhase | enum | 1 | 0 | yes | very high | Modbus 1-3 (1) |
 
 <!-- End of the generated part. -->
@@ -378,14 +378,14 @@ count:
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 112 | SetSystemType | enum | 1 | 0 | no | low | Modbus 1-4 (1) |
-| HR 113 | SetComposedPhase | enum | 1 | 0 | no | low | any value; not stored (1) |
+| HR 112 | SetSystemType | enum | 1 | 0 | no | high | Modbus 1-4; EG4 Connect 0-4 (1) |
+| HR 113 | SetComposedPhase | enum | 1 | 0 | no | medium | any value; not stored (1) |
 
 <!-- End of the generated part. -->
 
 ### IR 113 — ParallelInfo
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -413,7 +413,7 @@ count:
 
 | field | basis |
 |---|---|
-| HR 112 | **low:** Modbus PDF only for the values. The value reaches the DSP as the parallel-role bits, and the write limits fit an enum |
+| HR 112 | **high:** EG4 Connect (XR 60) has "System Type" here, with the options we list. Also the value reaches the DSP as the parallel-role bits, and the write limits fit an enum |
 
 ### HR 113 — SetComposedPhase
 
@@ -427,7 +427,7 @@ count:
 
 | field | basis |
 |---|---|
-| HR 113 | **low:** Modbus PDF only; the write limits fit an enum |
+| HR 113 | **medium:** EG4 Connect (XR 60) shows it, and the Modbus PDF names it; the write limits fit an enum, but what uses it isn't traced |
 
 ## GridBOSS
 
@@ -624,6 +624,8 @@ _No automated test exercises this register yet — a focused test is welcome._ T
 _No automated test exercises this register yet — a focused test is welcome._
 
 ## History
+
+- 2026-12, [EG4 Connect rule](../provenance.md#eg4-connect-app-owner-decision-2026-12): on the XR 60, HR 112 went from low to high and HR 113 to medium.
 
 ### IR 113 — ParallelInfo
 

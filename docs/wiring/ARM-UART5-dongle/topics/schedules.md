@@ -314,8 +314,8 @@ The Modbus ranges were measured in emulation (`tools/hr_write_order.py --model 1
 |---|---|---|---|---|---|---|---|
 | HR 64 | ChargePowerPercentCMD | % | 1 | 0 | no | medium | Modbus 0-100 |
 | HR 65 | DischgPowerPercentCMD | % | 1 | 0 | no | medium | Modbus 0-100 |
-| HR 66 | ACChgPowerCMD | kW | 0.1 | 1 | yes | very high | manual 0-255; Modbus 0-120; Monitor Center 0-255 |
-| HR 67 | ACChgSOCLimit | % | 1 | 0 | yes | very high | manual 0-100; Modbus 1-100; follows HR 160; Monitor Center 0-100 |
+| HR 66 | ACChgPowerCMD | kW | 0.1 | 1 | yes | very high | manual 0-255; Modbus 0-120; Monitor Center 0-255; EG4 Connect 0-255 |
+| HR 67 | ACChgSOCLimit | % | 1 | 0 | yes | very high | manual 0-100; Modbus 1-100; follows HR 160; Monitor Center 0-100; EG4 Connect 0-100 |
 | HR 68 b0-7 | ACChgStartHour | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23; Monitor Center 0-23 |
 | HR 68 b8-15 | ACChgStartMinute | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59; Monitor Center 0-59 |
 | HR 69 b0-7 | ACChgEndHour | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23; Monitor Center 0-23 |
@@ -328,8 +328,8 @@ The Modbus ranges were measured in emulation (`tools/hr_write_order.py --model 1
 | HR 72 b8-15 | ACChgStartMinute2 | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59; Monitor Center 0-59 |
 | HR 73 b0-7 | ACChgEndHour2 | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23; Monitor Center 0-23 |
 | HR 73 b8-15 | ACChgEndMinute2 | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59; Monitor Center 0-59 |
-| HR 74 | ChgFirstPowerCMD | kW | 0.1 | 1 | yes | very high | manual 0-255; Modbus 0-120; Monitor Center 0-255 |
-| HR 75 | ChgFirstSOCLimit | % | 1 | 0 | yes | very high | manual 0-100; Modbus 0-100; Monitor Center 0-100 |
+| HR 74 | ChgFirstPowerCMD | kW | 0.1 | 1 | yes | very high | manual 0-255; Modbus 0-120; Monitor Center 0-255; EG4 Connect 0-120 |
+| HR 75 | ChgFirstSOCLimit | % | 1 | 0 | yes | very high | manual 0-100; Modbus 0-100; Monitor Center 0-100; EG4 Connect 0-100 |
 | HR 76 b0-7 | ChgFirstStartHour | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23; Monitor Center 0-23 |
 | HR 76 b8-15 | ChgFirstStartMinute | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59; Monitor Center 0-59 |
 | HR 77 b0-7 | ChgFirstEndHour | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23; Monitor Center 0-23 |
@@ -342,8 +342,8 @@ The Modbus ranges were measured in emulation (`tools/hr_write_order.py --model 1
 | HR 80 b8-15 | ChgFirstStartMinute2 | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59; Monitor Center 0-59 |
 | HR 81 b0-7 | ChgFirstEndHour2 | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23; Monitor Center 0-23 |
 | HR 81 b8-15 | ChgFirstEndMinute2 | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59; Monitor Center 0-59 |
-| HR 82 | ForcedDischgPowerCMD | kW | 0.1 | 1 | yes | very high | manual 0-255; Modbus 0-120; Monitor Center 0-255 |
-| HR 83 | ForcedDischgSOCLimit | % | 1 | 0 | yes | very high | manual 0-100; Modbus 0-100; Monitor Center 0-100 |
+| HR 82 | ForcedDischgPowerCMD | kW | 0.1 | 1 | yes | very high | manual 0-255; Modbus 0-120; Monitor Center 0-255; EG4 Connect 0-120 |
+| HR 83 | ForcedDischgSOCLimit | % | 1 | 0 | yes | very high | manual 0-100; Modbus 0-100; Monitor Center 0-100; EG4 Connect 0-100 |
 | HR 84 b0-7 | ForcedDischgStartHour | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23; Monitor Center 0-23 |
 | HR 84 b8-15 | ForcedDischgStartMinute | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59; Monitor Center 0-59 |
 | HR 85 b0-7 | ForcedDischgEndHour | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23; Monitor Center 0-23 |
@@ -356,7 +356,7 @@ The Modbus ranges were measured in emulation (`tools/hr_write_order.py --model 1
 | HR 88 b8-15 | ForcedDischgStartMinute2 | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59; Monitor Center 0-59 |
 | HR 89 b0-7 | ForcedDischgEndHour2 | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23; Monitor Center 0-23 |
 | HR 89 b8-15 | ForcedDischgEndMinute2 | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59; Monitor Center 0-59 |
-| HR 201 | PVChgFirstStopVolt | V | 0.1 | 1 | yes | high | manual 480-590; Modbus 480-590; Monitor Center 480-590 |
+| HR 201 | PVChgFirstStopVolt | V | 0.1 | 1 | yes | high | manual 480-590; Modbus 480-590; Monitor Center 480-590; EG4 Connect 480-590 |
 
 <!-- End of the generated part. -->
 
@@ -552,55 +552,55 @@ the same label counts as manual agreement even when the text skips it.
 |---|---|---|---|---|---|---|---|
 | HR 64 | ChargePowerPercentCMD | % | 1 | 0 | no | low | Modbus 0-100 (100) |
 | HR 65 | DischgPowerPercentCMD | % | 1 | 0 | no | medium | Modbus 0-100 (100) |
-| HR 66 | ACChgPowerCMD | kW | 0.1 | 1 | no | medium | Modbus 0-165; Monitor Center 0-540 (50) |
-| HR 67 | ACChgSOCLimit | % | 1 | 0 | no | medium | Modbus 1-100; follows HR 160 (100) |
-| HR 68 b0-7 | ACChgStartHour | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
-| HR 68 b8-15 | ACChgStartMinute | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
-| HR 69 b0-7 | ACChgEndHour | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
-| HR 69 b8-15 | ACChgEndMinute | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
-| HR 70 b0-7 | ACChgStartHour1 | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
-| HR 70 b8-15 | ACChgStartMinute1 | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
-| HR 71 b0-7 | ACChgEndHour1 | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
-| HR 71 b8-15 | ACChgEndMinute1 | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
-| HR 72 b0-7 | ACChgStartHour2 | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
-| HR 72 b8-15 | ACChgStartMinute2 | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
-| HR 73 b0-7 | ACChgEndHour2 | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
-| HR 73 b8-15 | ACChgEndMinute2 | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
-| HR 74 | ChgFirstPowerCMD | kW | 0.1 | 1 | no | medium | Modbus 0-165; Monitor Center 0-540 (50) |
-| HR 75 | ChgFirstSOCLimit | % | 1 | 0 | no | medium | Modbus 0-100 (100) |
-| HR 76 b0-7 | ChgFirstStartHour | h | 1 | 0 | no | medium | Modbus 0-23 |
-| HR 76 b8-15 | ChgFirstStartMinute | min | 1 | 0 | no | medium | Modbus 0-59 |
-| HR 77 b0-7 | ChgFirstEndHour | h | 1 | 0 | no | medium | Modbus 0-23 |
-| HR 77 b8-15 | ChgFirstEndMinute | min | 1 | 0 | no | medium | Modbus 0-59 |
-| HR 78 b0-7 | ChgFirstStartHour1 | h | 1 | 0 | no | medium | Modbus 0-23 |
-| HR 78 b8-15 | ChgFirstStartMinute1 | min | 1 | 0 | no | medium | Modbus 0-59 |
-| HR 79 b0-7 | ChgFirstEndHour1 | h | 1 | 0 | no | medium | Modbus 0-23 |
-| HR 79 b8-15 | ChgFirstEndMinute1 | min | 1 | 0 | no | medium | Modbus 0-59 |
-| HR 80 b0-7 | ChgFirstStartHour2 | h | 1 | 0 | no | medium | Modbus 0-23 |
-| HR 80 b8-15 | ChgFirstStartMinute2 | min | 1 | 0 | no | medium | Modbus 0-59 |
-| HR 81 b0-7 | ChgFirstEndHour2 | h | 1 | 0 | no | medium | Modbus 0-23 |
-| HR 81 b8-15 | ChgFirstEndMinute2 | min | 1 | 0 | no | medium | Modbus 0-59 |
-| HR 82 | ForcedDischgPowerCMD | kW | 0.1 | 1 | no | medium | Modbus 0-165; Monitor Center 0-500 (50) |
-| HR 83 | ForcedDischgSOCLimit | % | 1 | 0 | no | medium | Modbus 0-100 (20) |
-| HR 84 b0-7 | ForcedDischgStartHour | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
-| HR 84 b8-15 | ForcedDischgStartMinute | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
-| HR 85 b0-7 | ForcedDischgEndHour | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
-| HR 85 b8-15 | ForcedDischgEndMinute | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
-| HR 86 b0-7 | ForcedDischgStartHour1 | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
-| HR 86 b8-15 | ForcedDischgStartMinute1 | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
-| HR 87 b0-7 | ForcedDischgEndHour1 | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
-| HR 87 b8-15 | ForcedDischgEndMinute1 | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
-| HR 88 b0-7 | ForcedDischgStartHour2 | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
-| HR 88 b8-15 | ForcedDischgStartMinute2 | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
-| HR 89 b0-7 | ForcedDischgEndHour2 | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
-| HR 89 b8-15 | ForcedDischgEndMinute2 | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
+| HR 66 | ACChgPowerCMD | kW | 0.1 | 1 | no | high | Modbus 0-165; Monitor Center 0-540; EG4 Connect 0-255 (50) |
+| HR 67 | ACChgSOCLimit | % | 1 | 0 | no | high | Modbus 1-100; follows HR 160; EG4 Connect 0-100 (100) |
+| HR 68 b0-7 | ACChgStartHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 68 b8-15 | ACChgStartMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 69 b0-7 | ACChgEndHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 69 b8-15 | ACChgEndMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 70 b0-7 | ACChgStartHour1 | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 70 b8-15 | ACChgStartMinute1 | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 71 b0-7 | ACChgEndHour1 | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 71 b8-15 | ACChgEndMinute1 | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 72 b0-7 | ACChgStartHour2 | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 72 b8-15 | ACChgStartMinute2 | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 73 b0-7 | ACChgEndHour2 | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 73 b8-15 | ACChgEndMinute2 | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 74 | ChgFirstPowerCMD | kW | 0.1 | 1 | no | high | Modbus 0-165; Monitor Center 0-540; EG4 Connect 0-160 (50) |
+| HR 75 | ChgFirstSOCLimit | % | 1 | 0 | no | high | Modbus 0-100; EG4 Connect 0-100 (100) |
+| HR 76 b0-7 | ChgFirstStartHour | h | 1 | 0 | no | high | Modbus 0-23 |
+| HR 76 b8-15 | ChgFirstStartMinute | min | 1 | 0 | no | high | Modbus 0-59 |
+| HR 77 b0-7 | ChgFirstEndHour | h | 1 | 0 | no | high | Modbus 0-23 |
+| HR 77 b8-15 | ChgFirstEndMinute | min | 1 | 0 | no | high | Modbus 0-59 |
+| HR 78 b0-7 | ChgFirstStartHour1 | h | 1 | 0 | no | high | Modbus 0-23 |
+| HR 78 b8-15 | ChgFirstStartMinute1 | min | 1 | 0 | no | high | Modbus 0-59 |
+| HR 79 b0-7 | ChgFirstEndHour1 | h | 1 | 0 | no | high | Modbus 0-23 |
+| HR 79 b8-15 | ChgFirstEndMinute1 | min | 1 | 0 | no | high | Modbus 0-59 |
+| HR 80 b0-7 | ChgFirstStartHour2 | h | 1 | 0 | no | high | Modbus 0-23 |
+| HR 80 b8-15 | ChgFirstStartMinute2 | min | 1 | 0 | no | high | Modbus 0-59 |
+| HR 81 b0-7 | ChgFirstEndHour2 | h | 1 | 0 | no | high | Modbus 0-23 |
+| HR 81 b8-15 | ChgFirstEndMinute2 | min | 1 | 0 | no | high | Modbus 0-59 |
+| HR 82 | ForcedDischgPowerCMD | kW | 0.1 | 1 | no | high | Modbus 0-165; Monitor Center 0-500; EG4 Connect 0-160 (50) |
+| HR 83 | ForcedDischgSOCLimit | % | 1 | 0 | no | high | Modbus 0-100; EG4 Connect 0-100 (20) |
+| HR 84 b0-7 | ForcedDischgStartHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 84 b8-15 | ForcedDischgStartMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 85 b0-7 | ForcedDischgEndHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 85 b8-15 | ForcedDischgEndMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 86 b0-7 | ForcedDischgStartHour1 | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 86 b8-15 | ForcedDischgStartMinute1 | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 87 b0-7 | ForcedDischgEndHour1 | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 87 b8-15 | ForcedDischgEndMinute1 | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 88 b0-7 | ForcedDischgStartHour2 | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 88 b8-15 | ForcedDischgStartMinute2 | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 89 b0-7 | ForcedDischgEndHour2 | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 89 b8-15 | ForcedDischgEndMinute2 | min | 1 | 0 | no | high | Modbus 0-59 (0) |
 | HR 201 | PVChgFirstStopVolt | V | 0.1 | 1 | no | low name, medium unit | Modbus 800-1180; Monitor Center 800-1180 (1050) |
 
 <!-- End of the generated part. -->
 
 ### HR 64-89 — charge/discharge schedule
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -629,15 +629,15 @@ the same label counts as manual agreement even when the text skips it.
 |---|---|
 | HR 64 | **low:** Modbus PDF only. Black-box: changing it altered no RAM and no DSP frame byte in 100 random states (`tools/xr60_trace.py unused`), so it looks unused |
 | HR 65 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): sets the discharge power limit, % |
-| HR 66 | **medium:** read by the routine that checks the AC-charge time windows (`0x08069714`), and the manual names the setting in kW. Black-box (`tools/xr60_trace.py scales`): 0.1 kW, turned into a percentage of the unit's limit ([how](#power-settings-hr-66-74-82-xr-60)) |
-| HR 67 | **medium:** percentage limits that must stay above HR 160 (start SOC); the manual names the pair |
-| HR 68 lo to HR 73 hi | **medium:** black-box: the firmware switches AC charge on when the clock (HR 13/14) is inside this window |
-| HR 74 | **medium:** read by the PV-first routine (`0x08069100`); scale as HR 66 |
-| HR 75 | **medium:** black-box (`tools/xr60_trace.py settings`): PV-first charging stops at this SOC |
-| HR 76-81 | **medium:** black-box: the firmware switches PV-first charging on when the clock (HR 13/14) is inside this window |
-| HR 82 | **medium:** read by the forced-discharge routine (`0x08068c02`); scale as HR 66 |
-| HR 83 | **medium:** black-box (`tools/xr60_trace.py settings`): forced discharge stops at this SOC and resumes 5 % higher |
-| HR 84-89 | **medium:** black-box: the firmware switches the forced-discharge window flag on when the clock (HR 13/14) is inside this window |
+| HR 66 | **high:** EG4 Connect (XR 60) has "AC Charge Power" here. Also read by the routine that checks the AC-charge time windows (`0x08069714`), and the manual names the setting in kW. Black-box (`tools/xr60_trace.py scales`): 0.1 kW, turned into a percentage of the unit's limit ([how](#power-settings-hr-66-74-82-xr-60)) |
+| HR 67 | **high:** EG4 Connect (XR 60) has "End SOC" here. Also percentage limits that must stay above HR 160 (start SOC); the manual names the pair |
+| HR 68 lo to HR 73 hi | **high:** EG4 Connect (XR 60) has "Charge Window 1 Start" to "Charge Window 3 End" here. Also black-box: the firmware switches AC charge on when the clock (HR 13/14) is inside this window |
+| HR 74 | **high:** EG4 Connect (XR 60) has "PV Charge Power" here. Also read by the PV-first routine (`0x08069100`); scale as HR 66 |
+| HR 75 | **high:** EG4 Connect (XR 60) has "Cut-Off SOC" here. Also black-box (`tools/xr60_trace.py settings`): PV-first charging stops at this SOC |
+| HR 76-81 | **high:** EG4 Connect (XR 60) has "Charging Window 1 Start" to "Charging Window 3 End" here. Also black-box: the firmware switches PV-first charging on when the clock (HR 13/14) is inside this window |
+| HR 82 | **high:** EG4 Connect (XR 60) has "Power Limit" here. Also read by the forced-discharge routine (`0x08068c02`); scale as HR 66 |
+| HR 83 | **high:** EG4 Connect (XR 60) has "Cut-Off SOC" here. Also black-box (`tools/xr60_trace.py settings`): forced discharge stops at this SOC and resumes 5 % higher |
+| HR 84-89 | **high:** EG4 Connect (XR 60) has "Discharge Window 1 Start" to "Discharge Window 3 End" here. Also black-box: the firmware switches the forced-discharge window flag on when the clock (HR 13/14) is inside this window |
 
 #### Power settings HR 66, 74, 82 (XR 60)
 
@@ -966,6 +966,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12, [EG4 Connect rule](../provenance.md#eg4-connect-app-owner-decision-2026-12): the XR 60 settings that the app has went from medium to high.
 - 2026-12, the [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12) was narrowed (owner decision): the Overview is background only, and a page fetched for a
   model counts like its manual. The name of HR 66 on the 12000XP went from high to medium. Evidence alone, HR 75 went from high to very high on the 12000XP and to medium on the 6000XP.
 

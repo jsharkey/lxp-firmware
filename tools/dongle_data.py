@@ -46,10 +46,11 @@ OLDER_KEYS = {"versions", "unit", "scale", "range", "default"}
 # screen: what the inverter's own screen offers; manual: what its manual allows; write: what a Modbus
 # write accepts, or one of WRITE_WORDS; parallel: the same once the inverter is set up as parallel; boot: what
 # survives a restart; pdf: what the Modbus PDF says; site: what EG4's Monitor Center page takes (a citation: never
-# offered, as one page serves every firmware; tools/monitor_center.py fills it in); unknown: our docs give the range but don't say whose
+# offered, as one page serves every firmware; tools/monitor_center.py fills it in); app: what EG4's phone app takes
+# (the same, by tools/eg4_app.py); unknown: our docs give the range but don't say whose
 # it is. All in raw register values.
-RANGE_KEYS = {"screen", "manual", "write", "parallel", "boot", "pdf", "site", "unknown"}
-NOT_OFFERED = ("parallel", "site", "unknown")
+RANGE_KEYS = {"screen", "manual", "write", "parallel", "boot", "pdf", "site", "app", "unknown"}
+NOT_OFFERED = ("parallel", "site", "app", "unknown")
 WRITE_WORDS = {"none": "read-only", "ignored": "any value; not stored", "command": "write-only command"}
 SCREEN = {"12000XP": "HMI", "18kPV": "LCD", "6000XP": "LCD"}
 ONE_SIDED = "one-sided"  # the limits group whose references don't check back
@@ -426,6 +427,8 @@ def range_cell(m, e, after=()):
         out.append(f"PDF {r['pdf']}")
     if "site" in r:
         out.append(f"Monitor Center {r['site']}")
+    if "app" in r:
+        out.append(f"EG4 Connect {r['app']}")
     if "unknown" in r:
         out.append(r["unknown"])
     text = "; ".join(out)
@@ -634,14 +637,14 @@ def render_settings(fields, models):
            "**Generated** by [`tools/dongle_data.py`](../../../../tools/dongle_data.py). Do not edit by hand.", "",
            "Ranges and defaults are raw register values. *Screen* is what the inverter's own screen offers, *manual* what",
            "its manual allows, *write* what a Modbus write accepts. *Boot* is what survives a restart, and *pdf* what the Modbus PDF says.",
-           "*Site* is what EG4's Monitor Center page takes ([how it compares](../../../65-monitor-center-working-mode.md)). A control should offer the strictest, *site* aside: one page serves every firmware. *Order* is the tranche in [`write-order.md`](../write-order.md)."]
+           "*Site* is what EG4's Monitor Center page takes ([how it compares](../../../65-monitor-center-working-mode.md)). *App* is what the EG4 Connect app takes ([more](../../../66-eg4-connect-app.md)). A control should offer the strictest, *site* and *app* aside: one page or app serves every firmware. *Order* is the tranche in [`write-order.md`](../write-order.md)."]
 
     def limits(e):
         r = e.get("range", {})
         write = (WRITE_WORDS.get(r.get("write")) or r.get("write") or (f"{r['unknown']}?" if "unknown" in r else "—")) + (
             f" ({r['parallel']} in parallel)" if "parallel" in r else "")
         return [f"{e['scale']} {e['unit']}" if {"scale", "unit"} <= set(e) and e["unit"] not in ("enum", "hex") else e.get("unit", "—").replace("enum", "option"),
-                r.get("screen", "—"), r.get("manual", "—"), r.get("site", "—"), write + "".join(f"; {k} {r[k]}" for k in ("boot", "pdf") if k in r),
+                r.get("screen", "—"), r.get("manual", "—"), r.get("site", "—"), r.get("app", "—"), write + "".join(f"; {k} {r[k]}" for k in ("boot", "pdf") if k in r),
                 hex(e["default"]) if e.get("unit") == "hex" and "default" in e else str(e.get("default", "—"))]
 
     for reg in sorted(SCOPE["HR"]):
@@ -649,7 +652,7 @@ def render_settings(fields, models):
         for key, fid in keys:
             here = {m: e for m in MODELS for k, e in entries(models[m], "HR") if (k, e["field"]) == (key, fid)}
             out += ["", f"## HR {key}: {fields[fid]['name']}", "", f"`{fid}`. {fields[fid]['description']}", "",
-                    "| model | unit | screen | manual | site | write | default | rating | order | notes |", "|" + "---|" * 10]
+                    "| model | unit | screen | manual | site | app | write | default | rating | order | notes |", "|" + "---|" * 11]
             for m, e in here.items():
                 notes = [f"Needs {e['needs']}."] if "needs" in e else []
                 notes += [f"When {e['when']}."] if "when" in e else []

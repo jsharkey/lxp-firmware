@@ -3,6 +3,11 @@
 > **Dongle Modbus** (`IR` input registers, `HR` holding registers). [Index](../registers.md) · [by register](../generated/by-register.md) · [by field](../generated/by-field.md) · [settings](../generated/settings.md) · [write order and linked limits](../write-order.md) (they win over any fixed write range here) · [method and rating scale](../provenance.md)
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
+
+**Also on this subject:**
+
+- [function-switches-2](function-switches-2.md): HR 226 b10 Smart port box, enable
+
 <!-- End of the generated part. -->
 
 ## Fields
@@ -32,14 +37,14 @@
 | HR 110 b2 | FunctionEn1.ubMicroGridEn | all | Micro-grid | For a generator wired to the grid terminal. **12000XP:** Stored, but on no screen. **XR 60:** Widens the grid frequency window to 45-65 Hz. **GridBOSS:** Setting it opens the frequency limits (HR 27, 28, 42, 43, 46, 47, 50, 51) to 45-65 Hz and clears several bits of HR 21. Clearing it doesn't bring them back. | HMI trace |
 | HR 110 b3 | FunctionEn1.ubBatShared | all | Shared battery | The units of a parallel system share one battery bank. **12000XP:** Writing HR 112 sets or clears it. While HR 112 isn't 0, it widens the limits of HR 101 and 102 to the whole system. | HMI trace |
 | HR 110 b4 | FunctionEn1.ubChgLastEn | all | Charge last | Battery charging gets PV power last. **12000XP:** Stored, but on no screen. **XR 60:** While it is set and nothing asks for charging, the battery gets no charge power, even from surplus PV. | HMI trace |
-| HR 110 b5-6 | FunctionEn1.CTSampleRatio | all | CT ratio | The winding ratio of the grid CT. **12000XP:** 0 = 1000:1; 1 = 3000:1; 2 = 2000:1. The screen shows it only while HR 226 bit 2 (grid CT connection) is on. **18kPV:** 0 = 1000:1; 1 = 3000:1; 2 = 2000:1. The CT that comes with it is 3000:1. **6000XP:** 0 = 1000:1; 1 = 3000:1; 2 = 2000:1. **XR 60:** Codes 1, 2 and 3 scale as 3 : 2 : 1, so the ratio of each code is still open. **GridBOSS:** ⚠️ Changing it restarts the unit. | HMI trace |
+| HR 110 b5-6 | FunctionEn1.CTSampleRatio | all | CT ratio | The winding ratio of the grid CT. **12000XP:** 0 = 1000:1; 1 = 3000:1; 2 = 2000:1. The screen shows it only while HR 226 bit 2 (grid CT connection) is on. **18kPV:** 0 = 1000:1; 1 = 3000:1; 2 = 2000:1. The CT that comes with it is 3000:1. **6000XP:** 0 = 1000:1; 1 = 3000:1; 2 = 2000:1. **XR 60:** 0 = 1000:1; 1 = 3000:1; 2 = 2000:1. 3 is on no list. The DSP scales it like 1000:1. **GridBOSS:** ⚠️ Changing it restarts the unit. | HMI trace |
 | HR 110 b7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | all | Buzzer | Enables the buzzer. The Modbus PDF doesn't name this bit. **18kPV:** Stored, but on no screen. **GridBOSS:** Cleared at every start. | HMI trace |
 | HR 110 b10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | all | Hybrid mode | Enables hybrid mode. The Modbus PDF doesn't name this bit. **12000XP:** Never published: the owner's decision. Exporting also needs HR 21 bit 15. **18kPV:** Stored, but on no screen. **6000XP:** Never published: the owner's decision. **XR 60:** While it is clear, the inverter doesn't connect to the grid. | HMI trace |
 | HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | all | PV CT ratio | The winding ratio of a CT on the PV side, by the Modbus PDF. 0 = 1000:1; 1 = 3000:1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | all | Green function | Saves power by switching off an idle off-grid output. The Modbus PDF doesn't name this bit. **18kPV:** Stored, but on no screen. | HMI trace |
+| HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | all | Green function | Saves power by switching off an idle off-grid output. The Modbus PDF doesn't name this bit. **18kPV:** Stored, but on no screen. EG4 Connect calls it Off-Grid Mode. **XR 60:** EG4 Connect calls it Off-Grid Mode. | HMI trace |
 | HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | all | Battery ECO | Switches to bypass once the battery is down to the on-grid cut-off while AC charging is off. The Modbus PDF doesn't name this bit. **18kPV:** Stored, but on no screen. | HMI trace |
 | HR 120 b0 | stSysEnable.HalfHourACChrStartEn | all | Half-hour AC-charge start enable | By the Modbus PDF, the enable for the half-hour schedule table in HR 126-131. No reader is traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 120 b1-3 | stSysEnable.ACChargeType | 12000XP, 6000XP, XR 60 | AC charge based on | What decides when the battery charges from the grid. 0 = off; 1 = time windows (HR 68-73); 2 = battery voltage (HR 158/159); 3 = SOC (HR 160/161); 4 = voltage and time; 5 = SOC and time. **12000XP:** 6 and 7 become 1 at boot. **6000XP:** The screen shows 6 and 7 as time windows. **XR 60:** Some values stop the AC-charge time windows from applying. | HMI trace |
+| HR 120 b1-3 | stSysEnable.ACChargeType | 12000XP, 6000XP, XR 60 | AC charge based on | What decides when the battery charges from the grid. 0 = off; 1 = time windows (HR 68-73); 2 = battery voltage (HR 158/159); 3 = SOC (HR 160/161); 4 = voltage and time; 5 = SOC and time. **12000XP:** 6 and 7 become 1 at boot. **6000XP:** The screen shows 6 and 7 as time windows. **XR 60:** 0 = time; 1 = SOC or voltage; 2 = time and SOC or voltage. Some values stop the AC-charge time windows from applying, which fits 1. EG4 Connect offers only 0-2. | HMI trace |
 | HR 120 b1-3 | ACChargeWaitForStart | 18kPV | AC charge waits for the start threshold | Whether charging from the grid waits until the battery falls to the start threshold (HR 160 or HR 158). These are the Modbus PDF's ACChargeType bits, with another meaning. 0 = charge whenever below the stop limit; 1 = wait for the start threshold. **18kPV:** 2-7 act as 0. HR 179 bit 9 picks SOC or voltage. | HMI trace |
 | HR 120 b4-5 | stSysEnable.DischgCtrlType | all | Discharge control | Whether the discharge limits are read as battery voltage or as SOC. 0 = voltage; 1 = SOC. **12000XP:** 2 and 3 become 0 or 1 at boot, by battery type. Also switches the On Grid EOD row on the screen. **18kPV:** Stored, not shown. HR 179 bit 10 is the discharge page's selector. **6000XP:** The screen follows bit 4 only. | HMI trace |
 | HR 120 b6 | stSysEnable.OnGridEODType | all | On-grid end of discharge based on | By the Modbus PDF, whether the on-grid end of discharge uses SOC (HR 105) or voltage (HR 169). No screen shows it. 0 = voltage; 1 = SOC. **12000XP:** Reaches the DSP; its use there is not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
@@ -117,10 +122,10 @@
 | HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | bool | — | — | yes | high | Modbus 0-1 (0) |
 | HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | yes | high | Modbus 0-1 |
 | HR 120 b0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | n/a (unused) | — |
-| HR 120 b1-3 | stSysEnable.ACChargeType | enum | — | — | yes | very high | HMI 0-5; Monitor Center 0-5 (0) |
+| HR 120 b1-3 | stSysEnable.ACChargeType | enum | — | — | yes | very high | HMI 0-5; Monitor Center 0-5; EG4 Connect 0-5 (0) |
 | HR 120 b4-5 | stSysEnable.DischgCtrlType | enum | — | — | yes | very high | HMI 0-1; Monitor Center 0-1 (1) |
 | HR 120 b6 | stSysEnable.OnGridEODType | enum | — | — | no | low | Modbus 0-1 (0) |
-| HR 120 b7 | stSysEnable.GenChargeType | enum | — | — | yes | very high | HMI 0-1; Monitor Center 0-1 (1) |
+| HR 120 b7 | stSysEnable.GenChargeType | enum | — | — | yes | very high | HMI 0-1; Monitor Center 0-1; EG4 Connect 0-1 (1) |
 
 <!-- End of the generated part. -->
 
@@ -270,17 +275,17 @@ Served from u16 `0x2000c88f` raw (settings `+0x33`). Boot value `0x0090`: ACChar
 | HR 110 b2 | FunctionEn1.ubMicroGridEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 110 b3 | FunctionEn1.ubBatShared | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 110 b4 | FunctionEn1.ubChgLastEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
-| HR 110 b5-6 | FunctionEn1.CTSampleRatio | enum | — | — | yes | very high | LCD 0-2; Modbus 0-2; Monitor Center 0-2 (0) |
+| HR 110 b5-6 | FunctionEn1.CTSampleRatio | enum | — | — | yes | very high | LCD 0-2; Modbus 0-2; Monitor Center 0-2; EG4 Connect 0-2 (0) |
 | HR 110 b7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 110 b10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (1) |
 | HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | low | Modbus 0-3 (0) |
 | HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 120 b0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | low | Modbus 0-1 (0) |
-| HR 120 b1-3 | ACChargeWaitForStart | enum | — | — | yes | high | LCD 0-1; Modbus 0-7 (0) |
+| HR 120 b1-3 | ACChargeWaitForStart | enum | — | — | yes | high | LCD 0-1; Modbus 0-7; EG4 Connect 0-2 (0) |
 | HR 120 b4-5 | stSysEnable.DischgCtrlType | enum | — | — | no | low | Modbus 0-3 (0) |
 | HR 120 b6 | stSysEnable.OnGridEODType | enum | — | — | no | low | Modbus 0-1 (0) |
-| HR 120 b7 | stSysEnable.GenChargeType | enum | — | — | no | low | Modbus 0-1 (0) |
+| HR 120 b7 | stSysEnable.GenChargeType | enum | — | — | no | low | Modbus 0-1; EG4 Connect 0-1 (0) |
 
 <!-- End of the generated part. -->
 
@@ -441,10 +446,10 @@ flipping HR 120 bit 7 changed none of the eight results:
 | HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 120 b0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | low | Modbus 0-1 (0) |
-| HR 120 b1-3 | stSysEnable.ACChargeType | enum | — | — | yes | very high | LCD 0-5; Modbus 0-7 (0) |
+| HR 120 b1-3 | stSysEnable.ACChargeType | enum | — | — | yes | very high | LCD 0-5; Modbus 0-7; EG4 Connect 0-5 (0) |
 | HR 120 b4-5 | stSysEnable.DischgCtrlType | enum | — | — | yes | very high | LCD 0-1; Modbus 0-3 (1) |
 | HR 120 b6 | stSysEnable.OnGridEODType | enum | — | — | no | low | Modbus 0-1 (0) |
-| HR 120 b7 | stSysEnable.GenChargeType | enum | — | — | yes | very high | Modbus 0-1 (1) |
+| HR 120 b7 | stSysEnable.GenChargeType | enum | — | — | yes | very high | Modbus 0-1; EG4 Connect 0-1 (1) |
 
 <!-- End of the generated part. -->
 
@@ -553,35 +558,35 @@ Writes were tried with the rest of the word at its boot value (`tools/write6k.py
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 21 b0 | FuncEn.EPSEn | bool | — | — | no | medium | Modbus 0-1 (1) |
+| HR 21 b0 | FuncEn.EPSEn | bool | — | — | no | high | Modbus 0-1 (1) |
 | HR 21 b1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | medium | Modbus 0-1 (0) |
 | HR 21 b2 | FuncEn.DRMSEn | bool | — | — | no | low | Modbus 0-1 (1) |
 | HR 21 b3 | FuncEn.LVRTEn | bool | — | — | no | medium | Modbus 0-1 (0) |
 | HR 21 b4 | FuncEn.AntiIslandEn | bool | — | — | no | medium | Modbus 0-1 (1) |
-| HR 21 b5 | FuncEn.NeutralDetectEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 21 b5 | FuncEn.NeutralDetectEn | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 21 b6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | medium | Modbus 0-1 (1) |
-| HR 21 b7 | FuncEn.ACChargeEn | bool | — | — | no | medium | Modbus 0-1 (0) |
-| HR 21 b8 | FuncEn.SWSeamlesslyEn | bool | — | — | no | medium | Modbus 0-1 (0) |
-| HR 21 b9 | FuncEn.SetToStandby | enum | — | — | no | medium | Modbus 0-1 (1) |
-| HR 21 b10 | FuncEn.ForcedDischgEn | bool | — | — | no | medium | Modbus 0-1 (0) |
-| HR 21 b11 | FuncEn.ForcedChgEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 21 b7 | FuncEn.ACChargeEn | bool | — | — | no | high | Modbus 0-1 (0) |
+| HR 21 b8 | FuncEn.SWSeamlesslyEn | bool | — | — | no | high | Modbus 0-1 (0) |
+| HR 21 b9 | FuncEn.SetToStandby | enum | — | — | no | high | Modbus 0-1 (1) |
+| HR 21 b10 | FuncEn.ForcedDischgEn | bool | — | — | no | high | Modbus 0-1 (0) |
+| HR 21 b11 | FuncEn.ForcedChgEn | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 21 b12 | FuncEn.ISOEn | bool | — | — | no | medium | Modbus 0-1 (1) |
 | HR 21 b13 | FuncEn.GFCIEn | bool | — | — | no | medium | Modbus 0-1 (1) |
 | HR 21 b14 | FuncEn.DCIEn | bool | — | — | no | medium | Modbus 0-1 (1) |
-| HR 21 b15 | FuncEn.FeedInGridEn | bool | — | — | no | medium | Modbus 0-1 (1) |
+| HR 21 b15 | FuncEn.FeedInGridEn | bool | — | — | no | high | Modbus 0-1 (1) |
 | HR 110 b0 | FunctionEn1.ubPVGridOffEn | bool | — | — | no | medium | Modbus 0-1 (0) |
-| HR 110 b1 | FunctionEn1.ubFastZeroExport | bool | — | — | no | medium | Modbus 0-1 (0) |
-| HR 110 b2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 110 b1 | FunctionEn1.ubFastZeroExport | bool | — | — | no | high | Modbus 0-1 (0) |
+| HR 110 b2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 110 b3 | FunctionEn1.ubBatShared | bool | — | — | no | medium | Modbus 0-1 (0) |
-| HR 110 b4 | FunctionEn1.ubChgLastEn | bool | — | — | no | medium | Modbus 0-1 (0) |
-| HR 110 b5-6 | FunctionEn1.CTSampleRatio | enum | — | — | no | medium name, low unit | Modbus 0-3 (0) |
+| HR 110 b4 | FunctionEn1.ubChgLastEn | bool | — | — | no | high | Modbus 0-1 (0) |
+| HR 110 b5-6 | FunctionEn1.CTSampleRatio | enum | — | — | no | high | Modbus 0-3; EG4 Connect 0-2 (0) |
 | HR 110 b7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 110 b10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (1) |
 | HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | low | Modbus 0-3 (0) |
 | HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 120 b0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | low | Modbus 0-1 (0) |
-| HR 120 b1-3 | stSysEnable.ACChargeType | enum | — | — | no | medium | Modbus 0-7 (0) |
+| HR 120 b1-3 | stSysEnable.ACChargeType | enum | — | — | no | high | Modbus 0-7; EG4 Connect 0-2 (0) |
 | HR 120 b4-5 | stSysEnable.DischgCtrlType | enum | — | — | no | low | Modbus 0-3 (0) |
 | HR 120 b6 | stSysEnable.OnGridEODType | enum | — | — | no | low | Modbus 0-1 (0) |
 | HR 120 b7 | stSysEnable.GenChargeType | enum | — | — | no | low | Modbus 0-1 (0) |
@@ -590,7 +595,7 @@ Writes were tried with the rest of the word at its boot value (`tools/write6k.py
 
 ### HR 21 — FuncEn (function-enable bitfield)
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -602,22 +607,22 @@ Writes were tried with the rest of the word at its boot value (`tools/write6k.py
 
 | field | basis |
 |---|---|
-| HR 21 bit 0 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): off-grid running is allowed only while it is set, and bit 8 does nothing without it |
+| HR 21 bit 0 | **high:** EG4 Connect (XR 60) has "Power Backup" here. Also black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): off-grid running is allowed only while it is set, and bit 8 does nothing without it |
 | HR 21 bit 1 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): power falls with frequency only while it is set |
 | HR 21 bit 2 | **low:** Modbus PDF only. It reaches the DSP, but nothing there was found to read it, and it changes nothing else on the ARM (`tools/xr60_trace.py unused`) |
 | HR 21 bit 3 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): the DSP enters its ride-through state on a low or high grid voltage only while it is set |
 | HR 21 bit 4 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): the DSP adds a disturbance to its frequency only while it is set, and only when the mains period drifts. That is how anti-islanding works |
-| HR 21 bit 5 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): the neutral fault can only be raised while it is set. The limit is HR 242 |
+| HR 21 bit 5 | **high:** EG4 Connect (XR 60) has "Neutral Detection" here. Also black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): the neutral fault can only be raised while it is set. The limit is HR 242 |
 | HR 21 bit 6 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): turns the HR 63 power ramp on |
-| HR 21 bit 7 | **medium:** black-box on the ARM: inside its time window, the AC charge request (`0x08069714`) is raised only while this bit is set |
-| HR 21 bit 8 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): the fast grid-loss check, 40 calls of the sampling routine, runs only while bits 8 and 0 are both set. The transfer itself was not run |
-| HR 21 bit 9 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): with it clear the DSP keeps its run flag at 0 even when the ARM orders a run, so 0 = standby and 1 = on |
-| HR 21 bit 10 | **medium:** black-box on the ARM: inside its time window, the forced discharge request (`0x08068c02`) is raised only while this bit is set |
-| HR 21 bit 11 | **medium:** black-box on the ARM: inside its time window, the PV first request (`0x08069100`) is raised only while this bit is set |
+| HR 21 bit 7 | **high:** EG4 Connect (XR 60) has "Enable AC Charge" here. Also black-box on the ARM: inside its time window, the AC charge request (`0x08069714`) is raised only while this bit is set |
+| HR 21 bit 8 | **high:** EG4 Connect (XR 60) has "Seamless EPS Switching" here. Also black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): the fast grid-loss check, 40 calls of the sampling routine, runs only while bits 8 and 0 are both set. The transfer itself was not run |
+| HR 21 bit 9 | **high:** EG4 Connect (XR 60) has "Standby" here. Also black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): with it clear the DSP keeps its run flag at 0 even when the ARM orders a run, so 0 = standby and 1 = on |
+| HR 21 bit 10 | **high:** EG4 Connect (XR 60) has "Enable Forced Discharge" here. Also black-box on the ARM: inside its time window, the forced discharge request (`0x08068c02`) is raised only while this bit is set |
+| HR 21 bit 11 | **high:** EG4 Connect (XR 60) has "Enable PV Priority" here. Also black-box on the ARM: inside its time window, the PV first request (`0x08069100`) is raised only while this bit is set |
 | HR 21 bit 12 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): with it clear the DSP skips the insulation (ISO) self-test |
 | HR 21 bit 13 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): with it clear the DSP drops the GFCI fault |
 | HR 21 bit 14 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): the DCI (DC injection) fault is raised only while it is set |
-| HR 21 bit 15 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): clearing it sets the export limit to 0, and the ARM also zeroes HR 103 |
+| HR 21 bit 15 | **high:** EG4 Connect (XR 60) has "Grid Sell Back" here. Also black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): clearing it sets the export limit to 0, and the ARM also zeroes HR 103 |
 
 ### HR 110 — FunctionEn1 (bitfield)
 
@@ -632,15 +637,16 @@ Writes were tried with the rest of the word at its boot value (`tools/write6k.py
 | field | basis |
 |---|---|
 | HR 110 bit 0 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): with no grid and no battery but good PV, the DSP moves on to its off-grid state only while it is set |
-| HR 110 bit 1 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): sets the export limit to 0. Writing it also clears HR 21 bit 15 and HR 103 |
-| HR 110 bit 2 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): widens the grid frequency window to 45.00-65.00 Hz. The manual has a Microgrid Link setting |
+| HR 110 bit 1 | **high:** EG4 Connect (XR 60) has "Fast Zero Export" here. Also black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): sets the export limit to 0. Writing it also clears HR 21 bit 15 and HR 103 |
+| HR 110 bit 2 | **high:** EG4 Connect (XR 60) has "Micro-Grid" here. Also black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): widens the grid frequency window to 45.00-65.00 Hz. The manual has a Microgrid Link setting |
 | HR 110 bit 3 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): marks the battery as shared in the data exchanged with parallel units. What a second unit does with it was not run |
-| HR 110 bit 4 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py peak`): while it is set and nothing on the ARM asks for charging, the DSP gives the battery no charge power, even with surplus being exported |
-| HR 110 bits 5-6 | **medium name, low unit:** black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): picks one of the DSP's CT scale factors, and the manual names a CT ratio setting. Codes 1, 2 and 3 scale as 3 : 2 : 1, which fits the manual's 3000:1, 2000:1 and 1000:1 but not the Modbus PDF's list, so the meaning of each value is open |
+| HR 110 bit 4 | **high:** EG4 Connect (XR 60) has "Charge Last" here. Also black-box on the ARM and DSP together (`tools/xr60_behave.py peak`): while it is set and nothing on the ARM asks for charging, the DSP gives the battery no charge power, even with surplus being exported |
+| HR 110 bits 5-6 | **high:** EG4 Connect (XR 60) has "CT Sample Ratio" here, with 0 = 1/1000, 1 = 1/3000 and 2 = 1/2000. Also black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): picks one of the DSP's CT scale factors, and the manual names a CT ratio setting. Codes 1, 2 and 3 scale as 3 : 2 : 1, which fits the app's list and the manual's 3000:1, 2000:1 and 1000:1, but not the Modbus PDF's. Code 3 scales like 0 and is on no list |
 | HR 110 bit 7 | **low:** the Modbus PDF does not name this bit; the name comes from other models and its use is not traced |
 | HR 110 bit 10 | **low:** the Modbus PDF does not name this bit. Black-box: the DSP does not connect to the grid while it is clear, which fits our name from other models, Hybrid mode |
 | HR 110 bits 12-13 | **low:** goes to the DSP with bits 5-6 and extends the same CT scale code (📖). That it is a PV CT ratio is Modbus PDF only |
-| HR 110 bit 14, HR 110 bit 15 | **low:** the Modbus PDF does not name this bit; the name comes from other models and its use is not traced |
+| HR 110 bit 14 | **low:** the Modbus PDF does not name this bit; our name comes from other models and its use is not traced. EG4 Connect calls it "Off-Grid Mode" on the hybrids, a different meaning that nothing in our trace backs |
+| HR 110 bit 15 | **low:** the Modbus PDF does not name this bit; the name comes from other models and its use is not traced |
 
 ### HR 120 — stSysEnable (bitfield)
 
@@ -655,7 +661,7 @@ Writes were tried with the rest of the word at its boot value (`tools/write6k.py
 | field | basis |
 |---|---|
 | HR 120 bit 0 | **low:** Modbus PDF only. Black-box: changing it altered no RAM and no DSP frame byte in 100 random states (`tools/xr60_trace.py unused`). The half-hour marks (HR 126-131) work without it |
-| HR 120 bits 1-3 | **medium:** black-box: some values of these bits stop the AC-charge time windows from applying |
+| HR 120 bits 1-3 | **high:** EG4 Connect (XR 60) has "AC Charge Based On" here. Also black-box: some values of these bits stop the AC-charge time windows from applying |
 | HR 120 bits 4-5, HR 120 bit 6, HR 120 bit 7 | **low:** Modbus PDF only. Black-box: changing it altered no RAM and no DSP frame byte in 100 random states (`tools/xr60_trace.py unused`), so they look unused |
 
 ## GridBOSS
@@ -1133,6 +1139,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ## History
 
+- 2026-12, [EG4 Connect rule](../provenance.md#eg4-connect-app-owner-decision-2026-12): on the XR 60, twelve rows went from medium to high, and HR 110 b5-6 to high with its codes settled.
 - 2026-12, the [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12) was narrowed (owner decision): the Overview is background only, and a page fetched for a
   model counts like its manual. HR 110 bits 5-6 on the 6000XP and bit 2 on the GridBOSS went from high to medium. The 6000XP's is high again by user override.
 

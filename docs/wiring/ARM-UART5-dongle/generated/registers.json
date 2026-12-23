@@ -3581,6 +3581,66 @@
    "topic": "generator",
    "source": "firmware trace"
   },
+  "QuickChargeEnable": {
+   "name": "Quick charge, enable",
+   "description": "Starts a quick charge of the battery. The time is in HR 234.",
+   "topic": "battery-setup",
+   "source": "firmware trace"
+  },
+  "GridBossEnable": {
+   "name": "Smart port box, enable",
+   "description": "Says that EG4's smart port box is connected, by the name EG4's apps give it.",
+   "topic": "function-switches",
+   "source": "EG4 Connect app"
+  },
+  "GenT1StartHour": {
+   "name": "Generator window 1 start, hour",
+   "description": "The hour that generator run window 1 starts.",
+   "topic": "generator",
+   "source": "firmware trace"
+  },
+  "GenT1StartMinute": {
+   "name": "Generator window 1 start, minute",
+   "description": "The minute that generator run window 1 starts.",
+   "topic": "generator",
+   "source": "firmware trace"
+  },
+  "GenT1EndHour": {
+   "name": "Generator window 1 end, hour",
+   "description": "The hour that generator run window 1 ends.",
+   "topic": "generator",
+   "source": "firmware trace"
+  },
+  "GenT1EndMinute": {
+   "name": "Generator window 1 end, minute",
+   "description": "The minute that generator run window 1 ends.",
+   "topic": "generator",
+   "source": "firmware trace"
+  },
+  "GenT2StartHour": {
+   "name": "Generator window 2 start, hour",
+   "description": "The hour that generator run window 2 starts.",
+   "topic": "generator",
+   "source": "firmware trace"
+  },
+  "GenT2StartMinute": {
+   "name": "Generator window 2 start, minute",
+   "description": "The minute that generator run window 2 starts.",
+   "topic": "generator",
+   "source": "firmware trace"
+  },
+  "GenT2EndHour": {
+   "name": "Generator window 2 end, hour",
+   "description": "The hour that generator run window 2 ends.",
+   "topic": "generator",
+   "source": "firmware trace"
+  },
+  "GenT2EndMinute": {
+   "name": "Generator window 2 end, minute",
+   "description": "The minute that generator run window 2 ends.",
+   "topic": "generator",
+   "source": "firmware trace"
+  },
   "SystemChargeSOCLimit": {
    "name": "System charge limit, SOC",
    "description": "Charging stops at this SOC, whatever the source, when it goes by SOC. 101 means no limit.",
@@ -3606,8 +3666,8 @@
    "source": "HMI trace"
   },
   "HoldWord234": {
-   "name": "Quick charge minutes (by EG4's name)",
-   "description": "EG4 calls it SNA_HOLD_QUICK_CHARGE_MINUTE. What it does isn't traced.",
+   "name": "Quick charge minutes",
+   "description": "How long a quick charge lasts. EG4's website calls it SNA_HOLD_QUICK_CHARGE_MINUTE.",
    "topic": "diagnostics",
    "source": "firmware trace"
   },
@@ -8805,7 +8865,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "pdf": "17-255"
+      "pdf": "17-255",
+      "app": "17-255"
      },
      "default": 20,
      "high": true,
@@ -8827,7 +8888,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "pdf": "1-12"
+      "pdf": "1-12",
+      "app": "1-12"
      },
      "default": 1,
      "high": true,
@@ -8849,7 +8911,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "pdf": "1-31"
+      "pdf": "1-31",
+      "app": "1-31"
      },
      "high": true,
      "tranche": 6,
@@ -8870,7 +8933,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "pdf": "0-23"
+      "pdf": "0-23",
+      "app": "0-23"
      },
      "high": true,
      "tranche": 6,
@@ -8891,7 +8955,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "pdf": "0-59"
+      "pdf": "0-59",
+      "app": "0-59"
      },
      "high": true,
      "tranche": 6,
@@ -8980,7 +9045,8 @@
       "write": "0-7",
       "screen": "0, 3, 4",
       "boot": "0, 3, 4",
-      "site": "0, 3, 4"
+      "site": "0, 3, 4",
+      "app": "0-4"
      },
      "default": 4,
      "note": "Any other value becomes 4 at boot.",
@@ -10319,7 +10385,8 @@
      "traced": true,
      "range": {
       "screen": "127, 200, 208, 220, 230, 240",
-      "write": "127, 200, 208, 220, 230, 240"
+      "write": "127, 200, 208, 220, 230, 240",
+      "app": "208, 220, 230, 240, 277"
      },
      "default": 220,
      "note": "127 is per phase, for the three-phase 127/220 V option.",
@@ -10379,7 +10446,8 @@
       "screen": "480-590",
       "manual": "500-590",
       "write": "480-590",
-      "site": "500-580"
+      "site": "500-580",
+      "app": "500-590"
      },
      "default": 574,
      "note": "It also caps the charge voltage that a lithium battery asks for (IR 83). Choosing lead-acid sets it to 56.4 V.",
@@ -10403,7 +10471,8 @@
      "range": {
       "write": "400-560",
       "manual": "400-560",
-      "site": "400-560"
+      "site": "400-560",
+      "app": "400-520"
      },
      "default": 420,
      "high": true,
@@ -10427,7 +10496,8 @@
       "write": "0-250",
       "manual": "0-250",
       "parallel": "0-3520",
-      "site": "0-250"
+      "site": "0-250",
+      "app": "0-250"
      },
      "default": 250,
      "note": "With a shared battery, the master's value is for the whole system.",
@@ -10452,7 +10522,8 @@
       "manual": "1-250",
       "write": "0-250",
       "parallel": "0-3520",
-      "site": "0-250"
+      "site": "0-250",
+      "app": "0-250"
      },
      "default": 250,
      "note": "With a shared battery, the master's value is for the whole system.",
@@ -10501,7 +10572,8 @@
       "screen": "10-100",
       "write": "10-100",
       "pdf": "10-90",
-      "site": "10-90"
+      "site": "10-90",
+      "app": "10-90"
      },
      "default": 15,
      "note": "HR 120 bits 4-5 choose between this and the voltage.",
@@ -10832,7 +10904,8 @@
       "screen": "0, 1, 3",
       "manual": "0, 1, 3",
       "write": "0, 1, 3",
-      "site": "0-1, 3"
+      "site": "0-1, 3",
+      "app": "0-4"
      },
      "default": 0,
      "note": "A write also sets HR 110 bit 3, HR 113, HR 176 and HR 177.",
@@ -10923,7 +10996,8 @@
      "traced": true,
      "range": {
       "screen": "0-5",
-      "site": "0-5"
+      "site": "0-5",
+      "app": "0-5"
      },
      "default": 0,
      "note": "6 and 7 become 1 at boot.",
@@ -11003,7 +11077,8 @@
      "traced": true,
      "range": {
       "screen": "0-1",
-      "site": "0-1"
+      "site": "0-1",
+      "app": "0-1"
      },
      "default": 1,
      "high": true,
@@ -11031,7 +11106,8 @@
       "screen": "0-100",
       "manual": "0-90",
       "write": "0-100",
-      "site": "0-90"
+      "site": "0-90",
+      "app": "0-90"
      },
      "default": 15,
      "high": true,
@@ -11166,7 +11242,8 @@
      "range": {
       "manual": "500-580",
       "write": "480-580",
-      "site": "500-580"
+      "site": "500-580",
+      "app": "500-560"
      },
      "default": 540,
      "note": "Refused unless the battery type is lead-acid.",
@@ -11190,7 +11267,8 @@
      "range": {
       "write": "0-1",
       "screen": "0-1",
-      "site": "0-1"
+      "site": "0-1",
+      "app": "0-2"
      },
      "default": 0,
      "high": true,
@@ -11261,7 +11339,8 @@
      "range": {
       "write": "480-590",
       "manual": "500-590",
-      "site": "500-590"
+      "site": "500-590",
+      "app": "500-590"
      },
      "default": 588,
      "note": "0 is refused, though the manual asks for it with lithium.",
@@ -11284,7 +11363,8 @@
      "range": {
       "write": "0-365",
       "manual": "0-365",
-      "site": "0-365"
+      "site": "0-365",
+      "app": "0-365"
      },
      "default": 30,
      "high": true,
@@ -11306,7 +11386,8 @@
      "range": {
       "write": "0-24",
       "manual": "0-24",
-      "site": "0-24"
+      "site": "0-24",
+      "app": "0-24"
      },
      "default": 0,
      "high": true,
@@ -11619,7 +11700,8 @@
       "screen": "384-570",
       "manual": "384-570",
       "write": "384-570",
-      "site": "384-570"
+      "site": "384-570",
+      "app": "385-520"
      },
      "default": 464,
      "high": true,
@@ -11643,7 +11725,8 @@
       "screen": "480-590",
       "manual": "480-590",
       "write": "480-590",
-      "site": "480-590"
+      "site": "480-590",
+      "app": "480-590"
      },
      "default": 480,
      "high": true,
@@ -11667,7 +11750,8 @@
       "screen": "1-90",
       "manual": "1-90",
       "write": "1-90",
-      "site": "1-90"
+      "site": "1-90",
+      "app": "0-90"
      },
      "default": 20,
      "high": true,
@@ -11715,7 +11799,8 @@
       "screen": "400-560",
       "manual": "400-560",
       "write": "400-560",
-      "site": "400-560"
+      "site": "400-560",
+      "app": "400-500"
      },
      "default": 440,
      "note": "What raises the warning isn't traced.",
@@ -11740,7 +11825,8 @@
       "screen": "0-100",
       "manual": "0-90",
       "write": "0-100",
-      "site": "0-90"
+      "site": "0-90",
+      "app": "0-90"
      },
      "default": 20,
      "note": "What raises the warning isn't traced.",
@@ -11765,7 +11851,8 @@
       "screen": "0-250",
       "manual": "0-250",
       "write": "0-250",
-      "site": "0-250"
+      "site": "0-250",
+      "app": "0-140"
      },
      "default": 30,
      "note": "The 250 A is worked out as it runs. The manual gives 0-250 A twice and 0-100 A once.",
@@ -11789,7 +11876,8 @@
      "range": {
       "screen": "400-580",
       "write": "400-580",
-      "site": "400-560"
+      "site": "400-560",
+      "app": "400-560"
      },
      "default": 420,
      "note": "The manual gives no range.",
@@ -11864,10 +11952,11 @@
       "parallel": "0-65534",
       "screen": "0-15000",
       "manual": "0-15000",
-      "site": "0-15000"
+      "site": "0-15000",
+      "app": "0-255"
      },
      "default": 15000,
-     "note": "Before ceaa-07xx a single unit accepts up to 18000 W, its default then. The screen goes in steps of 500 W, a write in 1 W. Setting HR 112 to a parallel type also sets this to 65534.",
+     "note": "Before ceaa-07xx a single unit accepts up to 18000 W, its default then. The screen goes in steps of 500 W, a write in 1 W. Setting HR 112 to a parallel type also sets this to 65534. EG4 Connect sends 0.1 kW steps, so its number is wrong here.",
      "high": true,
      "tranche": 5,
      "offer": [
@@ -12161,7 +12250,8 @@
      "unit": "enum",
      "rating": "low",
      "range": {
-      "write": "0-1"
+      "write": "0-1",
+      "app": "0-1"
      },
      "default": 0,
      "note": "HR 120 makes this choice.",
@@ -12185,7 +12275,8 @@
      "unit": "enum",
      "rating": "low",
      "range": {
-      "write": "0-1"
+      "write": "0-1",
+      "app": "0-1"
      },
      "default": 0,
      "note": "HR 120 bits 4-5 make this choice.",
@@ -12335,7 +12426,8 @@
       "write": "384-570",
       "screen": "384-570",
       "manual": "384-570",
-      "site": "384-570"
+      "site": "384-570",
+      "app": "384-520"
      },
      "default": 464,
      "high": true,
@@ -12359,7 +12451,8 @@
       "write": "480-590",
       "screen": "480-590",
       "manual": "480-590",
-      "site": "480-590"
+      "site": "480-590",
+      "app": "480-590"
      },
      "default": 480,
      "note": "The stop also waits for the DSP to confirm, so charging can run past it.",
@@ -12383,7 +12476,8 @@
      "range": {
       "write": "1-90",
       "manual": "0-90",
-      "site": "1-90"
+      "site": "1-90",
+      "app": "0-90"
      },
      "default": 20,
      "high": true,
@@ -12407,7 +12501,8 @@
       "write": "20-100",
       "screen": "20-100",
       "manual": "20-100",
-      "site": "20-100"
+      "site": "20-100",
+      "app": "20-100"
      },
      "default": 100,
      "note": "The stop also waits for the DSP to confirm, so charging can run past it.",
@@ -12431,7 +12526,8 @@
      "range": {
       "manual": "0-250",
       "write": "1-250",
-      "site": "0-250"
+      "site": "0-250",
+      "app": "0-4000"
      },
      "default": 30,
      "note": "The 250 A is worked out as it runs.",
@@ -12479,7 +12575,8 @@
      "traced": true,
      "range": {
       "write": "1-65535",
-      "site": "1-65535"
+      "site": "1-65535",
+      "app": "50-5000"
      },
      "default": 150,
      "note": "The same store as HR 147. The Ah is rated only medium: the manual gives no unit.",
@@ -12502,7 +12599,8 @@
      "traced": true,
      "range": {
       "write": "420-590",
-      "site": "400-590"
+      "site": "400-590",
+      "app": "480-590"
      },
      "default": 540,
      "high": true,
@@ -12524,7 +12622,8 @@
      "traced": true,
      "range": {
       "write": "400-570",
-      "site": "400-590"
+      "site": "400-590",
+      "app": "400-520"
      },
      "default": 480,
      "note": "At exactly this voltage it stays on.",
@@ -12547,7 +12646,8 @@
      "traced": true,
      "range": {
       "write": "5-100",
-      "site": "0-100"
+      "site": "0-100",
+      "app": "0-100"
      },
      "default": 90,
      "high": true,
@@ -12569,7 +12669,8 @@
      "traced": true,
      "range": {
       "write": "0-95",
-      "site": "0-100"
+      "site": "0-100",
+      "app": "0-100"
      },
      "default": 60,
      "note": "At exactly this SOC it stays on.",
@@ -12593,7 +12694,8 @@
      "range": {
       "write": "0-255",
       "screen": "0-255",
-      "site": "0-255"
+      "site": "0-255",
+      "app": "0-120"
      },
      "default": 5,
      "note": "Stays on while the PV power, in whole steps of 100 W, is above it: 600 W is on and 599 W off at the default. Not checked in Battery or PV off-grid.",
@@ -12617,7 +12719,8 @@
      "range": {
       "manual": "0-99",
       "write": "0-101",
-      "site": "0-80"
+      "site": "0-80",
+      "app": "0-99"
      },
      "default": 50,
      "note": "Works only in Battery off-grid, unless HR 21 bit 15 (export) is on. The 99 % is the manual's advice; its portal picture shows a range that ends at 80 %.",
@@ -12641,7 +12744,8 @@
      "range": {
       "manual": "0-100",
       "write": "0-101",
-      "site": "0-100"
+      "site": "0-100",
+      "app": "0-100"
      },
      "default": 90,
      "high": true,
@@ -12664,7 +12768,8 @@
      "range": {
       "manual": "400-595",
       "write": "400-590",
-      "site": "400-520"
+      "site": "400-520",
+      "app": "400-595"
      },
      "default": 500,
      "high": true,
@@ -12687,7 +12792,8 @@
      "range": {
       "manual": "420-800",
       "write": "400-590",
-      "site": "400-560"
+      "site": "400-560",
+      "app": "420-800"
      },
      "default": 540,
      "high": true,
@@ -12820,7 +12926,8 @@
      "range": {
       "write": "10-101",
       "screen": "10-101",
-      "site": "10-101"
+      "site": "10-101",
+      "app": "10-101"
      },
      "default": 101,
      "note": "Whether the limit is held isn't traced.",
@@ -12844,7 +12951,8 @@
      "range": {
       "write": "400-595",
       "screen": "400-595",
-      "site": "400-595"
+      "site": "400-595",
+      "app": "400-595"
      },
      "default": 595,
      "note": "Whether the limit is held isn't traced.",
@@ -13090,6 +13198,174 @@
      "offer": [
       10,
       250
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 256,
+     "words": 1,
+     "mask": 255,
+     "field": "GenT1StartHour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-23"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 256,
+     "words": 1,
+     "mask": 65280,
+     "field": "GenT1StartMinute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-59"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 257,
+     "words": 1,
+     "mask": 255,
+     "field": "GenT1EndHour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-23"
+     },
+     "default": 23,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 257,
+     "words": 1,
+     "mask": 65280,
+     "field": "GenT1EndMinute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-59"
+     },
+     "default": 59,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 258,
+     "words": 1,
+     "mask": 255,
+     "field": "GenT2StartHour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-23"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 258,
+     "words": 1,
+     "mask": 65280,
+     "field": "GenT2StartMinute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-59"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 259,
+     "words": 1,
+     "mask": 255,
+     "field": "GenT2EndHour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-23"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 259,
+     "words": 1,
+     "mask": 65280,
+     "field": "GenT2EndMinute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-59"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
      ]
     },
     {
@@ -16097,7 +16373,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "19-255"
+      "write": "19-255",
+      "app": "17-255"
      },
      "high": true,
      "tranche": 6,
@@ -16118,7 +16395,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "1-12"
+      "write": "1-12",
+      "app": "1-12"
      },
      "high": true,
      "tranche": 6,
@@ -16139,7 +16417,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "1-31"
+      "write": "1-31",
+      "app": "1-31"
      },
      "high": true,
      "tranche": 6,
@@ -16160,7 +16439,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "0-23"
+      "write": "0-23",
+      "app": "0-23"
      },
      "high": true,
      "tranche": 6,
@@ -16181,7 +16461,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "0-59"
+      "write": "0-59",
+      "app": "0-59"
      },
      "high": true,
      "tranche": 6,
@@ -16613,7 +16894,8 @@
      "range": {
       "write": "1400-4500",
       "pdf": "900-5000",
-      "site": "900-3700"
+      "site": "900-3700",
+      "app": "900-5000"
      },
      "high": true,
      "tranche": 6,
@@ -17544,7 +17826,8 @@
      "range": {
       "manual": "0-255",
       "write": "0-120",
-      "site": "0-255"
+      "site": "0-255",
+      "app": "0-255"
      },
      "note": "A write goes up to the rated power: 120 on the 12 kW model.",
      "high": true,
@@ -17567,7 +17850,8 @@
      "range": {
       "write": "1-100",
       "manual": "0-100",
-      "site": "0-100"
+      "site": "0-100",
+      "app": "0-100"
      },
      "high": true,
      "tranche": "4 ac-chg-soc",
@@ -17865,7 +18149,8 @@
      "range": {
       "manual": "0-255",
       "write": "0-120",
-      "site": "0-255"
+      "site": "0-255",
+      "app": "0-120"
      },
      "note": "A write goes up to the rated power: 120 on the 12 kW model.",
      "high": true,
@@ -17888,7 +18173,8 @@
      "range": {
       "write": "0-100",
       "manual": "0-100",
-      "site": "0-100"
+      "site": "0-100",
+      "app": "0-100"
      },
      "high": true,
      "tranche": 6,
@@ -18186,7 +18472,8 @@
      "range": {
       "manual": "0-255",
       "write": "0-120",
-      "site": "0-255"
+      "site": "0-255",
+      "app": "0-120"
      },
      "note": "A write goes up to the rated power: 120 on the 12 kW model.",
      "high": true,
@@ -18209,7 +18496,8 @@
      "range": {
       "write": "0-100",
       "manual": "0-100",
-      "site": "0-100"
+      "site": "0-100",
+      "app": "0-100"
      },
      "high": true,
      "tranche": 6,
@@ -18504,7 +18792,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "202, 208, 220, 230, 240"
+      "write": "202, 208, 220, 230, 240",
+      "app": "208, 220, 230, 240, 277"
      },
      "default": 230,
      "high": true,
@@ -18711,7 +19000,8 @@
      "range": {
       "manual": "400-520",
       "write": "400-560",
-      "site": "400-560"
+      "site": "400-560",
+      "app": "400-520"
      },
      "default": 400,
      "high": true,
@@ -18734,7 +19024,8 @@
      "range": {
       "write": "0-250",
       "manual": "0-250",
-      "site": "0-4000"
+      "site": "0-4000",
+      "app": "0-250"
      },
      "high": true,
      "tranche": 6,
@@ -18756,7 +19047,8 @@
      "range": {
       "write": "0-250",
       "manual": "0-250",
-      "site": "0-4000"
+      "site": "0-4000",
+      "app": "0-250"
      },
      "high": true,
      "tranche": 6,
@@ -18778,7 +19070,8 @@
      "range": {
       "manual": "0-255",
       "write": "0-255",
-      "site": "0-255"
+      "site": "0-255",
+      "app": "0-255"
      },
      "default": 120,
      "needs": "HR 21 bit 15",
@@ -18824,7 +19117,8 @@
      "range": {
       "write": "0-90",
       "manual": "0-90",
-      "site": "0-90"
+      "site": "0-90",
+      "app": "10-90"
      },
      "default": 10,
      "note": "HR 179 bit 10 chooses between this and the voltage.",
@@ -19032,7 +19326,8 @@
      "range": {
       "write": "0-2",
       "screen": "0-2",
-      "site": "0-2"
+      "site": "0-2",
+      "app": "0-2"
      },
      "default": 0,
      "note": "The CT that comes with it is 3000:1.",
@@ -19123,7 +19418,7 @@
       "write": "0-1"
      },
      "default": 0,
-     "note": "Stored, but on no screen.",
+     "note": "Stored, but on no screen. EG4 Connect calls it Off-Grid Mode.",
      "high": false,
      "tranche": 3.3,
      "offer": [
@@ -19164,7 +19459,8 @@
      "range": {
       "write": "1-4",
       "screen": "0-3",
-      "site": "1-4"
+      "site": "1-4",
+      "app": "0-4"
      },
      "screen_wider": true,
      "note": "A single unit uses 1, the manual's default. A write of 0 is refused, but 4 stores 0.",
@@ -19251,7 +19547,8 @@
      "traced": true,
      "range": {
       "write": "1-65535",
-      "manual": "50-100"
+      "manual": "50-100",
+      "app": "0-65535"
      },
      "note": "The v2.7.6 manual gives only the minimum, 50; the range is v2.4.2's. While HR 117 is still at its default, -50, a write of 0 is accepted too.",
      "high": true,
@@ -19293,7 +19590,8 @@
      "rating": "high",
      "range": {
       "write": "-32768..32767",
-      "site": "-1000..1000"
+      "site": "-1000..1000",
+      "app": "-1000..1000"
      },
      "default": -400,
      "note": "A write takes any word. The Monitor Center allows -1000 to 1000.",
@@ -19334,7 +19632,8 @@
      "traced": true,
      "range": {
       "screen": "0-1",
-      "write": "0-7"
+      "write": "0-7",
+      "app": "0-2"
      },
      "default": 0,
      "note": "2-7 act as 0. HR 179 bit 9 picks SOC or voltage.",
@@ -19405,7 +19704,8 @@
      "unit": "enum",
      "rating": "low",
      "range": {
-      "write": "0-1"
+      "write": "0-1",
+      "app": "0-1"
      },
      "default": 0,
      "note": "Stored, but nothing acts on it. HR 179 bit 9 makes this choice.",
@@ -19470,7 +19770,8 @@
      "range": {
       "manual": "0-90",
       "write": "0-90",
-      "site": "0-90"
+      "site": "0-90",
+      "app": "0-90"
      },
      "high": true,
      "tranche": "4 soc-cutoff",
@@ -19787,7 +20088,8 @@
      "range": {
       "write": "400-570",
       "manual": "400-570",
-      "site": "400-570"
+      "site": "400-570",
+      "app": "385-520"
      },
      "default": 400,
      "note": "Used only when HR 120 bit 1 is set and HR 179 bit 9 selects voltage.",
@@ -19811,7 +20113,8 @@
      "range": {
       "write": "420-590",
       "manual": "420-590",
-      "site": "420-590"
+      "site": "420-590",
+      "app": "480-590"
      },
      "default": 560,
      "high": true,
@@ -19834,7 +20137,8 @@
      "range": {
       "write": "0-90",
       "manual": "0-90",
-      "site": "0-100"
+      "site": "0-100",
+      "app": "0-90"
      },
      "default": 5,
      "note": "Used only when HR 120 bit 1 is set and HR 179 bit 9 selects SOC. The stop SOC is HR 67.",
@@ -19858,7 +20162,8 @@
      "range": {
       "write": "400-560",
       "manual": "400-560",
-      "site": "400-560"
+      "site": "400-560",
+      "app": "400-560"
      },
      "default": 400,
      "high": true,
@@ -19895,7 +20200,8 @@
      "rating": "high",
      "range": {
       "write": "0-65535",
-      "site": "0-65535"
+      "site": "0-65535",
+      "app": "0-65534"
      },
      "default": 65535,
      "note": "65535 is no limit.",
@@ -19919,7 +20225,8 @@
      "range": {
       "write": "0-65535",
       "manual": "0-216",
-      "site": "0-65535"
+      "site": "0-65535",
+      "app": "0-255"
      },
      "default": 120,
      "note": "Warning bit 10 comes on after 60 s at 500 W above it. The manual's range is the most that the generator input takes, 21.6 kW.",
@@ -20005,11 +20312,12 @@
      "mask": 8,
      "field": "BatWakeupEn",
      "unit": "enum",
-     "rating": "low",
+     "rating": "conflict",
      "range": {
       "write": "0-1"
      },
      "default": 0,
+     "note": "EG4 Connect calls it Export PV Only.",
      "high": false,
      "tranche": 3.2,
      "offer": [
@@ -20126,7 +20434,8 @@
      "rating": "high",
      "traced": true,
      "range": {
-      "write": "0-1"
+      "write": "0-1",
+      "app": "0-1"
      },
      "default": 0,
      "high": true,
@@ -20150,7 +20459,8 @@
      "rating": "high",
      "traced": true,
      "range": {
-      "write": "0-1"
+      "write": "0-1",
+      "app": "0-1"
      },
      "default": 0,
      "high": true,
@@ -20552,7 +20862,8 @@
      "range": {
       "write": "400-570",
       "manual": "400-570",
-      "site": "400-570"
+      "site": "400-570",
+      "app": "384-520"
      },
      "default": 400,
      "high": true,
@@ -20575,7 +20886,8 @@
      "range": {
       "write": "420-590",
       "manual": "420-590",
-      "site": "420-590"
+      "site": "420-590",
+      "app": "480-590"
      },
      "default": 560,
      "high": true,
@@ -20598,7 +20910,8 @@
      "range": {
       "write": "0-99",
       "manual": "0-100",
-      "site": "0-100"
+      "site": "0-100",
+      "app": "0-90"
      },
      "default": 10,
      "high": true,
@@ -20621,7 +20934,8 @@
      "range": {
       "write": "1-100",
       "manual": "0-100",
-      "site": "0-100"
+      "site": "0-100",
+      "app": "20-100"
      },
      "default": 100,
      "high": true,
@@ -20644,7 +20958,8 @@
      "range": {
       "write": "0-4000",
       "manual": "0-250",
-      "site": "0-4000"
+      "site": "0-4000",
+      "app": "0-4000"
      },
      "default": 60,
      "note": "The manual's 250 A is its highest charge current (v2.7.6 p.2), not a range for this setting.",
@@ -20668,7 +20983,8 @@
      "range": {
       "write": "480-590",
       "manual": "480-590",
-      "site": "480-590"
+      "site": "480-590",
+      "app": "480-590"
      },
      "high": true,
      "tranche": 6,
@@ -20690,7 +21006,8 @@
      "range": {
       "write": "400-560",
       "manual": "400-560",
-      "site": "400-560"
+      "site": "400-560",
+      "app": "400-560"
      },
      "note": "What it does isn't traced.",
      "high": true,
@@ -20710,7 +21027,8 @@
      "traced": true,
      "range": {
       "write": "0-31",
-      "screen": "0-31"
+      "screen": "0-31",
+      "app": "0-5"
      },
      "note": "With HR 1 bit 3 set, a write takes only 0, 1, 2, 5 and 6; with it clear, 3, 4 and from 7 on, without a check at 31.",
      "high": true,
@@ -20766,7 +21084,8 @@
      "traced": true,
      "range": {
       "write": "50-5000",
-      "site": "50-5000"
+      "site": "50-5000",
+      "app": "50-5000"
      },
      "note": "A store of its own: HR 147 isn't served.",
      "high": true,
@@ -20787,7 +21106,8 @@
      "range": {
       "screen": "0-4",
       "write": "0-1, 3-4",
-      "site": "0-4"
+      "site": "0-4",
+      "app": "0-4"
      },
      "screen_wider": true,
      "note": "With HR 1 bit 3 set, a write takes 0 and 1; with it clear, 3 and 4. It never takes 2. Writing 0 also sets HR 90 to 240.",
@@ -20818,7 +21138,8 @@
      "range": {
       "write": "0-255",
       "manual": "0-255",
-      "site": "0-255"
+      "site": "0-255",
+      "app": "0-255"
      },
      "needs": "HR 179 bit 7",
      "note": "How the limit is held isn't traced.",
@@ -20842,7 +21163,8 @@
      "range": {
       "write": "1-100",
       "manual": "0-100",
-      "site": "0-100"
+      "site": "0-100",
+      "app": "0-100"
      },
      "high": true,
      "tranche": 5,
@@ -20864,7 +21186,8 @@
      "range": {
       "write": "401-590",
       "manual": "480-590",
-      "site": "400-590"
+      "site": "400-590",
+      "app": "480-590"
      },
      "high": true,
      "tranche": 5,
@@ -21063,7 +21386,8 @@
      "range": {
       "write": "420-590",
       "manual": "400-590",
-      "site": "400-590"
+      "site": "400-590",
+      "app": "480-590"
      },
      "default": 540,
      "high": true,
@@ -21086,7 +21410,8 @@
      "range": {
       "write": "400-570",
       "manual": "400-590",
-      "site": "400-590"
+      "site": "400-590",
+      "app": "400-520"
      },
      "high": true,
      "tranche": "4 smart-load-volt",
@@ -21108,7 +21433,8 @@
      "range": {
       "write": "5-100",
       "manual": "0-100",
-      "site": "0-100"
+      "site": "0-100",
+      "app": "0-100"
      },
      "high": true,
      "tranche": "4 smart-load-soc",
@@ -21130,7 +21456,8 @@
      "range": {
       "write": "0-95",
       "manual": "0-100",
-      "site": "0-100"
+      "site": "0-100",
+      "app": "0-100"
      },
      "high": true,
      "tranche": "4 smart-load-soc",
@@ -21152,7 +21479,8 @@
      "range": {
       "write": "0-255",
       "manual": "0-255",
-      "site": "0-255"
+      "site": "0-255",
+      "app": "0-120"
      },
      "high": true,
      "tranche": 6,
@@ -21174,7 +21502,8 @@
      "range": {
       "write": "1-100",
       "manual": "0-100",
-      "site": "0-100"
+      "site": "0-100",
+      "app": "0-100"
      },
      "high": true,
      "tranche": 5,
@@ -21196,7 +21525,8 @@
      "range": {
       "write": "401-590",
       "manual": "480-590",
-      "site": "400-590"
+      "site": "400-590",
+      "app": "480-590"
      },
      "high": true,
      "tranche": 5,
@@ -21218,7 +21548,8 @@
      "range": {
       "write": "0-100",
       "manual": "0-99",
-      "site": "0-100"
+      "site": "0-100",
+      "app": "0-99"
      },
      "default": 100,
      "note": "The factory default is above the manual's range. The 99 % is the newest manual's advice for frequency shifting; an older portal picture ends at 80 %.",
@@ -21242,7 +21573,8 @@
      "range": {
       "write": "1-255",
       "manual": "0-100",
-      "site": "0-255"
+      "site": "0-255",
+      "app": "0-100"
      },
      "default": 255,
      "note": "The factory default is 255. Whether that means off isn't settled.",
@@ -21266,7 +21598,8 @@
      "range": {
       "write": "400-595",
       "manual": "400-520",
-      "site": "400-595"
+      "site": "400-595",
+      "app": "400-595"
      },
      "default": 595,
      "note": "The factory default is 59.5 V.",
@@ -21290,7 +21623,8 @@
      "range": {
       "write": "420-800",
       "manual": "400-560",
-      "site": "420-800"
+      "site": "420-800",
+      "app": "420-800"
      },
      "default": 800,
      "note": "The factory default is 80.0 V. Why it goes so high isn't traced.",
@@ -21398,6 +21732,26 @@
      "space": "HR",
      "register": 226,
      "words": 1,
+     "mask": 1024,
+     "field": "GridBossEnable",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "EG4 Connect calls it GridBOSS Enable. What it switches isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 226,
+     "words": 1,
      "mask": 32768,
      "field": "GenQuickChargeStart",
      "unit": "bool",
@@ -21421,14 +21775,15 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "10-255",
-      "site": "10-101"
+      "site": "10-101",
+      "app": "10-101"
      },
      "default": 101,
      "note": "No screen shows it.",
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       10,
@@ -21443,14 +21798,15 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "400-595",
-      "site": "400-595"
+      "site": "400-595",
+      "app": "400-595"
      },
      "default": 595,
      "note": "No screen shows it.",
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       400,
@@ -21470,7 +21826,8 @@
      "range": {
       "write": "0-255",
       "manual": "0-255",
-      "site": "0-255"
+      "site": "0-255",
+      "app": "0-255"
      },
      "needs": "HR 179 bit 7",
      "note": "How the limit is held isn't traced.",
@@ -21483,18 +21840,48 @@
     },
     {
      "space": "HR",
+     "register": 233,
+     "words": 1,
+     "mask": 1,
+     "field": "QuickChargeEnable",
+     "unit": "bool",
+     "rating": "high",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3.5,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
      "register": 234,
      "words": 1,
      "field": "HoldWord234",
+     "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
-     "range": {
-      "write": "none"
+     "rating": {
+      "name": "high",
+      "unit": "medium"
      },
-     "note": "Refuses every write.",
+     "range": {
+      "write": "0-65535",
+      "app": "0-65535"
+     },
+     "default": 0,
+     "needs": "HR 233 bit 0",
+     "note": "Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested.",
      "high": false,
-     "tranche": "—"
+     "tranche": 5,
+     "offer": [
+      0,
+      65535
+     ]
     },
     {
      "space": "HR",
@@ -21508,7 +21895,8 @@
      "range": {
       "write": "1-255",
       "manual": "1-255",
-      "site": "1-255"
+      "site": "1-255",
+      "app": "1-255"
      },
      "default": 4,
      "note": "Values under 4 act as 4 (0.4 min). Needs release FAAB-1818 or later. No screen shows it.",
@@ -25219,7 +25607,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "20-255"
+      "write": "20-255",
+      "app": "17-255"
      },
      "default": 20,
      "high": true,
@@ -25241,7 +25630,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "1-12"
+      "write": "1-12",
+      "app": "1-12"
      },
      "default": 1,
      "high": true,
@@ -25263,7 +25653,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "1-31"
+      "write": "1-31",
+      "app": "1-31"
      },
      "default": 1,
      "high": true,
@@ -25285,7 +25676,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "0-23"
+      "write": "0-23",
+      "app": "0-23"
      },
      "default": 0,
      "high": true,
@@ -25307,7 +25699,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "0-59"
+      "write": "0-59",
+      "app": "0-59"
      },
      "default": 0,
      "high": true,
@@ -25390,7 +25783,8 @@
      "traced": true,
      "range": {
       "write": "0-4",
-      "screen": "0, 3, 4"
+      "screen": "0, 3, 4",
+      "app": "0-4"
      },
      "default": 4,
      "note": "The screen shows other values as blank.",
@@ -26695,7 +27089,8 @@
      "traced": true,
      "range": {
       "screen": "127, 200, 208, 220, 230, 240",
-      "write": "127, 200, 208, 220, 230, 240"
+      "write": "127, 200, 208, 220, 230, 240",
+      "app": "208, 220, 230, 240, 277"
      },
      "default": 240,
      "note": "127 is per phase, for the three-phase 127/220 V option. The screen has it, the manual doesn't. The default is for a US unit.",
@@ -26753,7 +27148,8 @@
      "traced": true,
      "range": {
       "write": "480-590",
-      "manual": "500-590"
+      "manual": "500-590",
+      "app": "500-590"
      },
      "default": 574,
      "high": true,
@@ -26775,7 +27171,8 @@
      "traced": true,
      "range": {
       "manual": "400-560",
-      "write": "400-560"
+      "write": "400-560",
+      "app": "400-520"
      },
      "default": 420,
      "high": true,
@@ -26798,7 +27195,8 @@
      "range": {
       "write": "0-110",
       "manual": "0-125",
-      "site": "0-140"
+      "site": "0-140",
+      "app": "0-250"
      },
      "default": 110,
      "high": true,
@@ -26821,7 +27219,8 @@
      "range": {
       "write": "0-110",
       "manual": "10-140",
-      "site": "0-140"
+      "site": "0-140",
+      "app": "0-250"
      },
      "default": 110,
      "note": "EG4's Monitor Center scripts also give 140 A, but a write above 110 is refused.",
@@ -26863,7 +27262,8 @@
      "traced": true,
      "range": {
       "manual": "0-90",
-      "write": "10-100"
+      "write": "10-100",
+      "app": "10-90"
      },
      "default": 15,
      "note": "HR 120 bits 4-5 choose between this and the voltage.",
@@ -27158,7 +27558,8 @@
      "range": {
       "screen": "0, 1, 3",
       "manual": "0, 1, 3",
-      "write": "0, 1, 3"
+      "write": "0, 1, 3",
+      "app": "0-4"
      },
      "default": 0,
      "high": true,
@@ -27252,7 +27653,8 @@
      "traced": true,
      "range": {
       "screen": "0-5",
-      "write": "0-7"
+      "write": "0-7",
+      "app": "0-5"
      },
      "default": 0,
      "note": "The screen shows 6 and 7 as time windows.",
@@ -27330,7 +27732,8 @@
      "rating": "very high",
      "traced": true,
      "range": {
-      "write": "0-1"
+      "write": "0-1",
+      "app": "0-1"
      },
      "default": 1,
      "note": "The default is the emulated code's; the manual says voltage.",
@@ -27357,7 +27760,8 @@
      "traced": true,
      "range": {
       "manual": "0-90",
-      "write": "0-100"
+      "write": "0-100",
+      "app": "0-90"
      },
      "default": 15,
      "high": true,
@@ -27545,7 +27949,8 @@
      "traced": true,
      "range": {
       "manual": "500-560",
-      "write": "480-580"
+      "write": "480-580",
+      "app": "500-560"
      },
      "default": 540,
      "note": "Refused unless the battery type is lead-acid.",
@@ -27568,7 +27973,8 @@
      "traced": true,
      "range": {
       "write": "0-1",
-      "screen": "0-1"
+      "screen": "0-1",
+      "app": "0-2"
      },
      "default": 0,
      "high": true,
@@ -27636,7 +28042,8 @@
      "rating": "high",
      "range": {
       "write": "480-590",
-      "manual": "500-590"
+      "manual": "500-590",
+      "app": "500-590"
      },
      "default": 588,
      "note": "0 is refused, though the manual asks for it with lithium.",
@@ -27658,7 +28065,8 @@
      "rating": "high",
      "range": {
       "write": "0-365",
-      "manual": "0-365"
+      "manual": "0-365",
+      "app": "0-365"
      },
      "default": 30,
      "high": true,
@@ -27679,7 +28087,8 @@
      "rating": "high",
      "range": {
       "write": "0-24",
-      "manual": "0-24"
+      "manual": "0-24",
+      "app": "0-24"
      },
      "default": 0,
      "high": true,
@@ -27978,7 +28387,8 @@
      "traced": true,
      "range": {
       "manual": "354-520",
-      "write": "384-570"
+      "write": "384-570",
+      "app": "385-520"
      },
      "default": 464,
      "high": true,
@@ -28000,7 +28410,8 @@
      "traced": true,
      "range": {
       "write": "480-590",
-      "manual": "480-590"
+      "manual": "480-590",
+      "app": "480-590"
      },
      "default": 480,
      "high": true,
@@ -28022,7 +28433,8 @@
      "traced": true,
      "range": {
       "manual": "1-90",
-      "write": "1-90"
+      "write": "1-90",
+      "app": "0-90"
      },
      "default": 20,
      "high": true,
@@ -28066,7 +28478,8 @@
      "traced": true,
      "range": {
       "manual": "400-560",
-      "write": "400-560"
+      "write": "400-560",
+      "app": "400-500"
      },
      "default": 440,
      "note": "What raises the warning isn't traced.",
@@ -28089,7 +28502,8 @@
      "traced": true,
      "range": {
       "manual": "0-90",
-      "write": "0-100"
+      "write": "0-100",
+      "app": "0-90"
      },
      "default": 20,
      "note": "What raises the warning isn't traced.",
@@ -28113,7 +28527,8 @@
      "range": {
       "write": "0-110",
       "manual": "0-125",
-      "site": "0-125"
+      "site": "0-125",
+      "app": "0-140"
      },
      "default": 30,
      "high": true,
@@ -28135,7 +28550,8 @@
      "traced": true,
      "range": {
       "write": "400-580",
-      "manual": "400-580"
+      "manual": "400-580",
+      "app": "400-560"
      },
      "default": 420,
      "high": true,
@@ -28212,10 +28628,11 @@
      "range": {
       "write": "0-7370",
       "manual": "0-7369",
-      "site": "0-7370"
+      "site": "0-7370",
+      "app": "0-255"
      },
      "default": 7370,
-     "note": "The limit is worked out as it runs.",
+     "note": "The limit is worked out as it runs. EG4 Connect sends 0.1 kW steps, so its number is wrong here.",
      "high": true,
      "tranche": 5,
      "offer": [
@@ -28667,7 +29084,8 @@
      "traced": true,
      "range": {
       "manual": "384-520",
-      "write": "384-570"
+      "write": "384-570",
+      "app": "384-520"
      },
      "default": 464,
      "high": true,
@@ -28689,7 +29107,8 @@
      "traced": true,
      "range": {
       "write": "480-590",
-      "manual": "480-590"
+      "manual": "480-590",
+      "app": "480-590"
      },
      "default": 480,
      "high": true,
@@ -28711,7 +29130,8 @@
      "traced": true,
      "range": {
       "manual": "1-90",
-      "write": "1-90"
+      "write": "1-90",
+      "app": "0-90"
      },
      "default": 20,
      "high": true,
@@ -28733,7 +29153,8 @@
      "traced": true,
      "range": {
       "write": "20-100",
-      "manual": "20-100"
+      "manual": "20-100",
+      "app": "20-100"
      },
      "default": 100,
      "high": true,
@@ -28756,7 +29177,8 @@
      "range": {
       "write": "1-110",
       "manual": "0-110",
-      "site": "0-110"
+      "site": "0-110",
+      "app": "0-4000"
      },
      "default": 30,
      "high": true,
@@ -28799,7 +29221,8 @@
      "rating": "high",
      "traced": true,
      "range": {
-      "write": "1-65535"
+      "write": "1-65535",
+      "app": "50-5000"
      },
      "default": 150,
      "note": "The same store as HR 147.",
@@ -28821,7 +29244,8 @@
      "rating": "high",
      "range": {
       "manual": "400-590",
-      "write": "420-590"
+      "write": "420-590",
+      "app": "480-590"
      },
      "default": 540,
      "high": true,
@@ -28842,7 +29266,8 @@
      "rating": "high",
      "range": {
       "manual": "400-590",
-      "write": "400-570"
+      "write": "400-570",
+      "app": "400-520"
      },
      "default": 480,
      "high": true,
@@ -28863,7 +29288,8 @@
      "rating": "high",
      "range": {
       "manual": "0-100",
-      "write": "5-100"
+      "write": "5-100",
+      "app": "0-100"
      },
      "default": 90,
      "high": true,
@@ -28884,7 +29310,8 @@
      "rating": "high",
      "range": {
       "manual": "0-100",
-      "write": "0-95"
+      "write": "0-95",
+      "app": "0-100"
      },
      "default": 60,
      "high": true,
@@ -28905,7 +29332,8 @@
      "rating": "high",
      "range": {
       "write": "0-255",
-      "manual": "0-255"
+      "manual": "0-255",
+      "app": "0-120"
      },
      "default": 5,
      "note": "The manual prints the default as .05 kW, a misprint.",
@@ -28927,7 +29355,8 @@
      "rating": "high",
      "range": {
       "manual": "0-101",
-      "write": "0-101"
+      "write": "0-101",
+      "app": "0-99"
      },
      "default": 50,
      "high": true,
@@ -28948,7 +29377,8 @@
      "rating": "high",
      "range": {
       "manual": "0-101",
-      "write": "0-101"
+      "write": "0-101",
+      "app": "0-100"
      },
      "default": 90,
      "note": "What 101 means isn't traced.",
@@ -28970,7 +29400,8 @@
      "rating": "high",
      "range": {
       "manual": "400-590",
-      "write": "400-590"
+      "write": "400-590",
+      "app": "400-595"
      },
      "default": 500,
      "high": true,
@@ -28991,7 +29422,8 @@
      "rating": "high",
      "range": {
       "manual": "400-590",
-      "write": "400-590"
+      "write": "400-590",
+      "app": "420-800"
      },
      "default": 540,
      "high": true,
@@ -29126,10 +29558,11 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "override": "high",
+     "rating": "high",
+     "traced": true,
      "range": {
-      "write": "10-101"
+      "write": "10-101",
+      "app": "10-101"
      },
      "default": 101,
      "note": "Setting 36 on the screen. Whether the limit is held isn't traced.",
@@ -29148,10 +29581,11 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
-     "override": "high",
+     "rating": "high",
+     "traced": true,
      "range": {
-      "write": "400-595"
+      "write": "400-595",
+      "app": "400-595"
      },
      "default": 595,
      "note": "Setting 36 on the screen. Whether the limit is held isn't traced.",
@@ -29282,6 +29716,174 @@
      "offer": [
       10,
       250
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 256,
+     "words": 1,
+     "mask": 255,
+     "field": "GenT1StartHour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-23"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 256,
+     "words": 1,
+     "mask": 65280,
+     "field": "GenT1StartMinute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-59"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 257,
+     "words": 1,
+     "mask": 255,
+     "field": "GenT1EndHour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-23"
+     },
+     "default": 23,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 257,
+     "words": 1,
+     "mask": 65280,
+     "field": "GenT1EndMinute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-59"
+     },
+     "default": 59,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 258,
+     "words": 1,
+     "mask": 255,
+     "field": "GenT2StartHour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-23"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 258,
+     "words": 1,
+     "mask": 65280,
+     "field": "GenT2StartMinute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-59"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 259,
+     "words": 1,
+     "mask": 255,
+     "field": "GenT2EndHour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-23"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 259,
+     "words": 1,
+     "mask": 65280,
+     "field": "GenT2EndMinute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-59"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
      ]
     },
     {
@@ -32094,11 +32696,11 @@
      "mask": 2,
      "field": "ResetSetting_AlltoDefault",
      "unit": "command",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "command"
      },
-     "high": false,
+     "high": true,
      "tranche": "0 cmd"
     },
     {
@@ -32178,7 +32780,7 @@
      "mask": 128,
      "field": "ResetSetting_InvReboot",
      "unit": "command",
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "command"
      },
@@ -32207,12 +32809,13 @@
      "unit": "year",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "19-255"
+      "write": "19-255",
+      "app": "17-255"
      },
      "default": 17,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       19,
@@ -32228,12 +32831,13 @@
      "unit": "month",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "1-12"
+      "write": "1-12",
+      "app": "1-12"
      },
      "default": 1,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       1,
@@ -32249,12 +32853,13 @@
      "unit": "day",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "1-31"
+      "write": "1-31",
+      "app": "1-31"
      },
      "default": 1,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       1,
@@ -32270,12 +32875,13 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "0-23"
+      "write": "0-23",
+      "app": "0-23"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -32291,12 +32897,13 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "0-59"
+      "write": "0-59",
+      "app": "0-59"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -32375,7 +32982,7 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "0-7"
      },
@@ -32405,12 +33012,12 @@
      "mask": 1,
      "field": "FuncEn_EPSEn",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-1"
      },
      "default": 1,
-     "high": false,
+     "high": true,
      "tranche": 3.4,
      "offer": [
       0,
@@ -32500,12 +33107,12 @@
      "mask": 32,
      "field": "FuncEn_NeutralDetectEn",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-1"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 3.4,
      "offer": [
       0,
@@ -32538,12 +33145,12 @@
      "mask": 128,
      "field": "FuncEn_ACChargeEn",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-1"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 3.4,
      "offer": [
       0,
@@ -32557,12 +33164,12 @@
      "mask": 256,
      "field": "FuncEn_SWSeamlesslyEn",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-1"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 3.4,
      "offer": [
       0,
@@ -32576,12 +33183,12 @@
      "mask": 512,
      "field": "FuncEn_SetToStandby",
      "unit": "enum",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-1"
      },
      "default": 1,
-     "high": false,
+     "high": true,
      "tranche": 3.4,
      "offer": [
       0,
@@ -32599,12 +33206,12 @@
      "mask": 1024,
      "field": "FuncEn_ForcedDischgEn",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-1"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 3.4,
      "offer": [
       0,
@@ -32618,12 +33225,12 @@
      "mask": 2048,
      "field": "FuncEn_ForcedChgEn",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-1"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 3.4,
      "offer": [
       0,
@@ -32694,13 +33301,13 @@
      "mask": 32768,
      "field": "FuncEn_FeedInGridEn",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-1"
      },
      "default": 1,
      "note": "Clearing it zeroes HR 103.",
-     "high": false,
+     "high": true,
      "tranche": 3.4,
      "offer": [
       0,
@@ -32715,12 +33322,13 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "1000-3700"
+      "write": "1000-3700",
+      "app": "900-5000"
      },
      "default": 1200,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       1000,
@@ -33617,14 +34225,15 @@
      "unit": "kW",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-165",
-      "site": "0-540"
+      "site": "0-540",
+      "app": "0-255"
      },
      "default": 50,
      "note": "A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set.",
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -33639,12 +34248,13 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "1-100"
+      "write": "1-100",
+      "app": "0-100"
      },
      "default": 100,
-     "high": false,
+     "high": true,
      "tranche": "4 ac-chg-soc",
      "offer": [
       1,
@@ -33660,12 +34270,12 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-23"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -33681,12 +34291,12 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-59"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -33702,12 +34312,12 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-23"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -33723,12 +34333,12 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-59"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -33744,12 +34354,12 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-23"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -33765,12 +34375,12 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-59"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -33786,12 +34396,12 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-23"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -33807,12 +34417,12 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-59"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -33828,12 +34438,12 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-23"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -33849,12 +34459,12 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-59"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -33870,12 +34480,12 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-23"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -33891,12 +34501,12 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-59"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -33911,14 +34521,15 @@
      "unit": "kW",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-165",
-      "site": "0-540"
+      "site": "0-540",
+      "app": "0-160"
      },
      "default": 50,
      "note": "A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set.",
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -33933,12 +34544,13 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "0-100"
+      "write": "0-100",
+      "app": "0-100"
      },
      "default": 100,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -33954,11 +34566,11 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-23"
      },
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -33974,11 +34586,11 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-59"
      },
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -33994,11 +34606,11 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-23"
      },
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -34014,11 +34626,11 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-59"
      },
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -34034,11 +34646,11 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-23"
      },
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -34054,11 +34666,11 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-59"
      },
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -34074,11 +34686,11 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-23"
      },
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -34094,11 +34706,11 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-59"
      },
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -34114,11 +34726,11 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-23"
      },
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -34134,11 +34746,11 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-59"
      },
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -34154,11 +34766,11 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-23"
      },
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -34174,11 +34786,11 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-59"
      },
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -34193,14 +34805,15 @@
      "unit": "kW",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-165",
-      "site": "0-500"
+      "site": "0-500",
+      "app": "0-160"
      },
      "default": 50,
      "note": "A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set.",
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -34215,13 +34828,14 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "0-100"
+      "write": "0-100",
+      "app": "0-100"
      },
      "default": 20,
      "note": "Discharge resumes 5 % higher.",
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -34237,12 +34851,12 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-23"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -34258,12 +34872,12 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-59"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -34279,12 +34893,12 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-23"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -34300,12 +34914,12 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-59"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -34321,12 +34935,12 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-23"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -34342,12 +34956,12 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-59"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -34363,12 +34977,12 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-23"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -34384,12 +34998,12 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-59"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -34405,12 +35019,12 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-23"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -34426,12 +35040,12 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-59"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -34447,12 +35061,12 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-23"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -34468,12 +35082,12 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-59"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -34488,12 +35102,13 @@
      "unit": "V",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "202, 208, 220, 230, 240"
+      "write": "202, 208, 220, 230, 240",
+      "app": "208, 220, 230, 240, 277"
      },
      "default": 230,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       202,
@@ -34515,12 +35130,12 @@
      "unit": "Hz",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "50, 60"
      },
      "default": 50,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       50,
@@ -34710,14 +35325,15 @@
      "unit": "A",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-2240",
-      "site": "0-160"
+      "site": "0-160",
+      "app": "0-250"
      },
      "default": 120,
      "note": "The inverter and battery limits are far below the write range.",
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -34732,14 +35348,15 @@
      "unit": "A",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-2240",
-      "site": "0-655"
+      "site": "0-655",
+      "app": "0-250"
      },
      "default": 120,
      "note": "The inverter and battery limits are far below the write range.",
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -34754,15 +35371,16 @@
      "unit": "kW",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-4095",
-      "site": "0-540"
+      "site": "0-540",
+      "app": "0-180"
      },
      "default": 120,
      "needs": "HR 21 bit 15",
      "note": "Clearing HR 21 bit 15, or setting HR 110 bit 1 or 2, zeroes it.",
-     "high": false,
+     "high": true,
      "tranche": 5,
      "offer": [
       0,
@@ -34795,12 +35413,13 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "0-100"
+      "write": "0-100",
+      "app": "10-90"
      },
      "default": 10,
-     "high": false,
+     "high": true,
      "tranche": "4 soc-cutoff",
      "offer": [
       0,
@@ -34917,13 +35536,13 @@
      "mask": 2,
      "field": "FunctionEn1_ubFastZeroExport",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-1"
      },
      "default": 0,
      "note": "Sets the export limit to 0. Writing it also clears HR 21 bit 15 and HR 103.",
-     "high": false,
+     "high": true,
      "tranche": 3.3,
      "offer": [
       0,
@@ -34937,13 +35556,13 @@
      "mask": 4,
      "field": "FunctionEn1_ubMicroGridEn",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-1"
      },
      "default": 0,
      "note": "Widens the grid frequency window to 45-65 Hz.",
-     "high": false,
+     "high": true,
      "tranche": 3.3,
      "offer": [
       0,
@@ -34976,13 +35595,13 @@
      "mask": 16,
      "field": "FunctionEn1_ubChgLastEn",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-1"
      },
      "default": 0,
      "note": "While it is set and nothing asks for charging, the battery gets no charge power, even from surplus PV.",
-     "high": false,
+     "high": true,
      "tranche": 3.3,
      "offer": [
       0,
@@ -34996,21 +35615,24 @@
      "mask": 96,
      "field": "FunctionEn1_CTSampleRatio",
      "unit": "enum",
-     "rating": {
-      "name": "medium",
-      "unit": "low"
-     },
+     "rating": "high",
      "range": {
-      "write": "0-3"
+      "write": "0-3",
+      "app": "0-2"
      },
      "default": 0,
-     "note": "Codes 1, 2 and 3 scale as 3 : 2 : 1, so the ratio of each code is still open.",
-     "high": false,
+     "note": "3 is on no list. The DSP scales it like 1000:1.",
+     "high": true,
      "tranche": 3.3,
      "offer": [
       0,
       3
-     ]
+     ],
+     "options": {
+      "0": "1000:1",
+      "1": "3000:1",
+      "2": "2000:1"
+     }
     },
     {
      "space": "HR",
@@ -35086,6 +35708,7 @@
       "write": "0-1"
      },
      "default": 0,
+     "note": "EG4 Connect calls it Off-Grid Mode.",
      "high": false,
      "tranche": 3.3,
      "offer": [
@@ -35120,17 +35743,24 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "high",
      "range": {
-      "write": "1-4"
+      "write": "1-4",
+      "app": "0-4"
      },
      "default": 1,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       1,
       4
-     ]
+     ],
+     "options": {
+      "1": "1-phase master",
+      "2": "slave",
+      "3": "3-phase master",
+      "4": "2 x 208 master"
+     }
     },
     {
      "space": "HR",
@@ -35140,7 +35770,7 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "ignored"
      },
@@ -35197,13 +35827,14 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "1-65535"
+      "write": "1-65535",
+      "app": "0-65535"
      },
      "default": 100,
      "note": "Discharge starts 50 W below it.",
-     "high": false,
+     "high": true,
      "tranche": "4 dischg-start",
      "offer": [
       1,
@@ -35238,12 +35869,13 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "-9999..9999"
+      "write": "-9999..9999",
+      "app": "-1000..1000"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       -9999,
@@ -35276,25 +35908,23 @@
      "mask": 14,
      "field": "stSysEnable_ACChargeType",
      "unit": "enum",
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "0-7"
+      "write": "0-7",
+      "app": "0-2"
      },
      "default": 0,
-     "note": "Some values stop the AC-charge time windows from applying.",
-     "high": false,
+     "note": "Some values stop the AC-charge time windows from applying, which fits 1. EG4 Connect offers only 0-2.",
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
       7
      ],
      "options": {
-      "0": "off",
-      "1": "time windows (HR 68-73)",
-      "2": "battery voltage (HR 158/159)",
-      "3": "SOC (HR 160/161)",
-      "4": "voltage and time",
-      "5": "SOC and time"
+      "0": "time",
+      "1": "SOC or voltage",
+      "2": "time and SOC or voltage"
      }
     },
     {
@@ -35415,12 +36045,13 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "0-100"
+      "write": "0-100",
+      "app": "0-90"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": "4 soc-cutoff",
      "offer": [
       0,
@@ -35779,13 +36410,14 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "0-90"
+      "write": "0-90",
+      "app": "0-90"
      },
      "default": 5,
      "note": "The stop SOC is HR 67.",
-     "high": false,
+     "high": true,
      "tranche": "4 ac-chg-soc",
      "offer": [
       0,
@@ -35838,13 +36470,14 @@
      "unit": "kW",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "0-65535"
+      "write": "0-65535",
+      "app": "0-65534"
      },
      "default": 65535,
      "note": "65535 is no limit.",
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -35859,13 +36492,14 @@
      "unit": "kW",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "0-65535"
+      "write": "0-65535",
+      "app": "0-190"
      },
      "default": 120,
      "note": "Sent to the DSP in place of HR 176 while the generator is the source.",
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -35879,13 +36513,13 @@
      "mask": 1,
      "field": "ACCTDirection",
      "unit": "enum",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-1"
      },
      "default": 0,
      "note": "1 flips the sign of the measured grid power.",
-     "high": false,
+     "high": true,
      "tranche": 3.2,
      "offer": [
       0,
@@ -35926,7 +36560,7 @@
      "mask": 4,
      "field": "AFCIAlarmClr",
      "unit": "enum",
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "0-1"
      },
@@ -35945,11 +36579,12 @@
      "mask": 8,
      "field": "BatWakeupEn",
      "unit": "enum",
-     "rating": "low",
+     "rating": "conflict",
      "range": {
       "write": "0-1"
      },
      "default": 0,
+     "note": "EG4 Connect calls it Export PV Only.",
      "high": false,
      "tranche": 3.2,
      "offer": [
@@ -36023,13 +36658,13 @@
      "mask": 128,
      "field": "GridPeakShavingEn",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-1"
      },
      "default": 0,
      "note": "Without it, writes to HR 206 and 232 are refused.",
-     "high": false,
+     "high": true,
      "tranche": 3.2,
      "offer": [
       0,
@@ -36043,13 +36678,13 @@
      "mask": 256,
      "field": "GenBoostEn",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-1"
      },
      "default": 0,
      "note": "Holds the generator under HR 177 by cutting battery charging.",
-     "high": false,
+     "high": true,
      "tranche": 3.2,
      "offer": [
       0,
@@ -36110,13 +36745,13 @@
      "mask": 2048,
      "field": "ACCoupleEn",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-1"
      },
      "default": 0,
      "note": "Setting it also sets HR 110 bit 9.",
-     "high": false,
+     "high": true,
      "tranche": 3.2,
      "offer": [
       0,
@@ -36130,7 +36765,7 @@
      "mask": 4096,
      "field": "PVArcEn",
      "unit": "bool",
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "0-1"
      },
@@ -36149,12 +36784,12 @@
      "mask": 8192,
      "field": "SmartLoadEn",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-1"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 3.2,
      "offer": [
       0,
@@ -36168,7 +36803,7 @@
      "mask": 16384,
      "field": "RSDDisable",
      "unit": "bool",
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "0-1"
      },
@@ -36187,12 +36822,12 @@
      "mask": 32768,
      "field": "GridAlwaysOn",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-1"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 3.2,
      "offer": [
       0,
@@ -36530,12 +37165,13 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "0-99"
+      "write": "0-99",
+      "app": "0-90"
      },
      "default": 10,
-     "high": false,
+     "high": true,
      "tranche": "4 gen-chg-soc",
      "offer": [
       0,
@@ -36550,12 +37186,13 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "1-100"
+      "write": "1-100",
+      "app": "20-100"
      },
      "default": 100,
-     "high": false,
+     "high": true,
      "tranche": "4 gen-chg-soc",
      "offer": [
       1,
@@ -36570,13 +37207,14 @@
      "unit": "A",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "0-2240"
+      "write": "0-2240",
+      "app": "0-4000"
      },
      "default": 60,
      "note": "Does nothing on the grid.",
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -36637,12 +37275,16 @@
      "words": 1,
      "field": "GridRegulation",
      "unit": "enum",
-     "rating": "low",
+     "rating": {
+      "name": "high",
+      "unit": "conflict"
+     },
      "range": {
-      "write": "3-4, 7-65535"
+      "write": "3-4, 7-65535",
+      "app": "0-5"
      },
      "default": 0,
-     "note": "With HR 1 bit 3 clear, the default. A write from 7 on isn't checked.",
+     "note": "With HR 1 bit 3 clear, the default. A write from 7 on isn't checked. EG4 Connect's codes differ from 3 up: 3 is Puerto Rico, 4 Kauai and 5 Brazil there.",
      "high": false,
      "tranche": 2.2,
      "offer": [
@@ -36705,13 +37347,14 @@
      "words": 1,
      "field": "GridType",
      "unit": "enum",
-     "rating": "low",
+     "rating": "high",
      "range": {
-      "write": "3-4"
+      "write": "3-4",
+      "app": "0-4"
      },
      "default": 0,
      "note": "With HR 1 bit 3 set, a write takes 0 and 1; with it clear, 3 and 4. Writing 4 also changes HR 90.",
-     "high": false,
+     "high": true,
      "tranche": 2.1,
      "offer": [
       3,
@@ -36730,15 +37373,16 @@
      "unit": "kW",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-255",
-      "site": "0-540"
+      "site": "0-540",
+      "app": "0-255"
      },
      "default": 0,
      "needs": "HR 179 bit 7",
      "note": "The battery starts discharging 200 W below it, and charging is cut to stay 400 W below it.",
-     "high": false,
+     "high": true,
      "tranche": 5,
      "offer": [
       0,
@@ -36753,13 +37397,14 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "1-100"
+      "write": "1-100",
+      "app": "0-100"
      },
      "default": 50,
      "note": "Stops 5 points above it.",
-     "high": false,
+     "high": true,
      "tranche": 5,
      "offer": [
       1,
@@ -36797,13 +37442,13 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-23"
      },
      "default": 0,
      "note": "Peak shaving runs inside the window; the end isn't included.",
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -36819,12 +37464,12 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-59"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -36840,12 +37485,12 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-23"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -36861,12 +37506,12 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-59"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -36882,12 +37527,12 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-23"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -36903,12 +37548,12 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-59"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -36924,12 +37569,12 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-23"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -36945,12 +37590,12 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-59"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -37013,12 +37658,13 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "5-100"
+      "write": "5-100",
+      "app": "0-100"
      },
      "default": 90,
-     "high": false,
+     "high": true,
      "tranche": "4 smart-load-soc",
      "offer": [
       5,
@@ -37033,12 +37679,13 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "0-95"
+      "write": "0-95",
+      "app": "0-100"
      },
      "default": 60,
-     "high": false,
+     "high": true,
      "tranche": "4 smart-load-soc",
      "offer": [
       0,
@@ -37053,12 +37700,13 @@
      "unit": "kW",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "0-255"
+      "write": "0-255",
+      "app": "0-120"
      },
      "default": 5,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -37073,13 +37721,14 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "0-100"
+      "write": "0-100",
+      "app": "0-100"
      },
      "default": 50,
      "note": "Stops 5 points above it.",
-     "high": false,
+     "high": true,
      "tranche": 5,
      "offer": [
       0,
@@ -37116,13 +37765,14 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-100",
-      "site": "0-80"
+      "site": "0-80",
+      "app": "0-99"
      },
      "default": 100,
-     "high": false,
+     "high": true,
      "tranche": "4 ac-couple-soc",
      "offer": [
       0,
@@ -37137,13 +37787,14 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "1-255",
-      "site": "0-100"
+      "site": "0-100",
+      "app": "0-100"
      },
      "default": 255,
-     "high": false,
+     "high": true,
      "tranche": 5,
      "offer": [
       1,
@@ -37288,6 +37939,26 @@
      "space": "HR",
      "register": 226,
      "words": 1,
+     "mask": 1024,
+     "field": "GridBossEnable",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "EG4 Connect calls it GridBOSS Enable. What it switches isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 226,
+     "words": 1,
      "mask": 32768,
      "field": "GenQuickChargeStart",
      "unit": "bool",
@@ -37311,16 +37982,14 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": {
-      "name": "low",
-      "unit": "medium"
-     },
+     "rating": "high",
      "range": {
-      "write": "10-255"
+      "write": "10-255",
+      "app": "10-101"
      },
      "default": 101,
      "note": "Charging starts again 5 points below it.",
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       10,
@@ -37360,14 +38029,15 @@
      "unit": "kW",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-255",
-      "site": "0-540"
+      "site": "0-540",
+      "app": "0-255"
      },
      "default": 0,
      "needs": "HR 179 bit 7",
-     "high": false,
+     "high": true,
      "tranche": 5,
      "offer": [
       0,
@@ -37376,13 +38046,48 @@
     },
     {
      "space": "HR",
+     "register": 233,
+     "words": 1,
+     "mask": 1,
+     "field": "QuickChargeEnable",
+     "unit": "bool",
+     "rating": "high",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3.5,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
      "register": 234,
      "words": 1,
      "field": "HoldWord234",
-     "rating": "low",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": {
+      "name": "high",
+      "unit": "medium"
+     },
+     "range": {
+      "write": "0-65535",
+      "app": "0-65535"
+     },
      "default": 0,
+     "needs": "HR 233 bit 0",
+     "note": "Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested.",
      "high": false,
-     "tranche": 5
+     "tranche": 5,
+     "offer": [
+      0,
+      65535
+     ]
     },
     {
      "space": "HR",
@@ -37392,13 +38097,14 @@
      "unit": "min",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "1-255"
+      "write": "1-255",
+      "app": "1-255"
      },
      "default": 4,
      "note": "Values under 4 act as 4 (0.4 min).",
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       1,
@@ -37462,6 +38168,174 @@
      "offer": [
       20,
       100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 256,
+     "words": 1,
+     "mask": 255,
+     "field": "GenT1StartHour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "write": "0-23"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 256,
+     "words": 1,
+     "mask": 65280,
+     "field": "GenT1StartMinute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "write": "0-59"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 257,
+     "words": 1,
+     "mask": 255,
+     "field": "GenT1EndHour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "write": "0-23"
+     },
+     "default": 23,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 257,
+     "words": 1,
+     "mask": 65280,
+     "field": "GenT1EndMinute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "write": "0-59"
+     },
+     "default": 59,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 258,
+     "words": 1,
+     "mask": 255,
+     "field": "GenT2StartHour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "write": "0-23"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 258,
+     "words": 1,
+     "mask": 65280,
+     "field": "GenT2StartMinute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "write": "0-59"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 259,
+     "words": 1,
+     "mask": 255,
+     "field": "GenT2EndHour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "write": "0-23"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 259,
+     "words": 1,
+     "mask": 65280,
+     "field": "GenT2EndMinute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "write": "0-59"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
      ]
     }
    ],
@@ -39560,11 +40434,11 @@
      "mask": 2,
      "field": "ResetSetting_AlltoDefault",
      "unit": "command",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "command"
      },
-     "high": false
+     "high": true
     },
     {
      "space": "HR",
@@ -39903,7 +40777,8 @@
      "range": {
       "write": "0-3",
       "manual": "0-2",
-      "site": "0-2"
+      "site": "0-2",
+      "app": "0-2"
      },
      "default": 0,
      "note": "No code handles a 3, though a write takes it.",
@@ -39931,7 +40806,8 @@
      "range": {
       "write": "0-3",
       "manual": "0-2",
-      "site": "0-2"
+      "site": "0-2",
+      "app": "0-2"
      },
      "default": 0,
      "high": true,
@@ -39958,7 +40834,8 @@
      "range": {
       "write": "0-3",
       "manual": "0-2",
-      "site": "0-2"
+      "site": "0-2",
+      "app": "0-2"
      },
      "default": 0,
      "high": true,
@@ -39985,7 +40862,8 @@
      "range": {
       "write": "0-3",
       "manual": "0-2",
-      "site": "0-2"
+      "site": "0-2",
+      "app": "0-2"
      },
      "default": 0,
      "high": true,
@@ -42979,9 +43857,10 @@
      "range": {
       "write": "0-255",
       "manual": "0-255",
-      "site": "0-255"
+      "site": "0-255",
+      "app": "0-65535"
      },
-     "note": "Sent to the inverters. Only the low byte is kept, so 25.5 kW is the most.",
+     "note": "Sent to the inverters. Only the low byte is kept, so 25.5 kW is the most. EG4 Connect sends whole watts, so its number is wrong here.",
      "high": true,
      "offer": [
       0,
@@ -43518,7 +44397,8 @@
      "rating": "high",
      "range": {
       "write": "400-570",
-      "site": "400-570"
+      "site": "400-570",
+      "app": "384-520"
      },
      "note": "Must stay below HR 195.",
      "high": true,
@@ -43538,7 +44418,8 @@
      "rating": "high",
      "range": {
       "write": "420-590",
-      "site": "420-590"
+      "site": "420-590",
+      "app": "480-590"
      },
      "note": "Must stay above HR 194.",
      "high": true,
@@ -43557,7 +44438,8 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-95"
+      "write": "0-95",
+      "app": "0-90"
      },
      "note": "Must stay below HR 197.",
      "high": true,
@@ -43577,7 +44459,8 @@
      "rating": "high",
      "range": {
       "write": "5-100",
-      "site": "0-100"
+      "site": "0-100",
+      "app": "20-100"
      },
      "note": "Must stay above HR 196.",
      "high": true,
@@ -43598,7 +44481,8 @@
      "range": {
       "write": "0-4000",
       "manual": "0-250",
-      "site": "0-250"
+      "site": "0-250",
+      "app": "0-250"
      },
      "note": "Sent to the inverters.",
      "high": true,
@@ -44078,7 +44962,8 @@
      "rating": "high",
      "range": {
       "write": "30-600",
-      "site": "30-600"
+      "site": "30-600",
+      "app": "30-600"
      },
      "default": 120,
      "high": true,
@@ -44095,12 +44980,13 @@
      "unit": "s",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
-      "write": "30-600"
+      "write": "30-600",
+      "app": "30-600"
      },
      "default": 120,
-     "high": false,
+     "high": true,
      "offer": [
       30,
       600
@@ -44117,7 +45003,8 @@
      "rating": "high",
      "range": {
       "write": "5-30",
-      "site": "5-20"
+      "site": "5-20",
+      "app": "5-30"
      },
      "default": 20,
      "high": true,
@@ -44226,7 +45113,8 @@
      "rating": "high",
      "range": {
       "write": "5-100",
-      "site": "0-100"
+      "site": "0-100",
+      "app": "0-100"
      },
      "default": 90,
      "source": "firmware trace",
@@ -44255,7 +45143,8 @@
      "rating": "high",
      "range": {
       "write": "0-95",
-      "site": "0-100"
+      "site": "0-100",
+      "app": "0-100"
      },
      "default": 60,
      "source": "firmware trace",
@@ -44283,7 +45172,8 @@
      "rating": "high",
      "range": {
       "write": "420-590",
-      "site": "400-590"
+      "site": "400-590",
+      "app": "400-590"
      },
      "default": 540,
      "source": "firmware trace",
@@ -44311,7 +45201,8 @@
      "rating": "high",
      "range": {
       "write": "400-570",
-      "site": "400-590"
+      "site": "400-590",
+      "app": "400-590"
      },
      "default": 480,
      "source": "firmware trace",
@@ -44340,7 +45231,8 @@
      "rating": "high",
      "range": {
       "write": "0-250",
-      "site": "0-100"
+      "site": "0-100",
+      "app": "0-100"
      },
      "default": 50,
      "source": "firmware trace",
@@ -44369,7 +45261,8 @@
      "rating": "high",
      "range": {
       "write": "5-255",
-      "site": "0-100"
+      "site": "0-100",
+      "app": "0-100"
      },
      "default": 90,
      "source": "firmware trace",
@@ -44397,7 +45290,8 @@
      "rating": "high",
      "range": {
       "write": "400-570",
-      "site": "400-520"
+      "site": "400-520",
+      "app": "400-520"
      },
      "default": 500,
      "source": "firmware trace",
@@ -44425,7 +45319,8 @@
      "rating": "high",
      "range": {
       "write": "420-590",
-      "site": "480-590"
+      "site": "480-590",
+      "app": "480-590"
      },
      "default": 540,
      "source": "firmware trace",
@@ -44452,7 +45347,8 @@
      "rating": "high",
      "range": {
       "write": "0-255",
-      "site": "0-255"
+      "site": "0-255",
+      "app": "0-255"
      },
      "default": 0,
      "note": "Keeps the low byte of a larger value.",
@@ -44480,7 +45376,8 @@
      "rating": "high",
      "range": {
       "write": "5-100",
-      "site": "0-100"
+      "site": "0-100",
+      "app": "0-100"
      },
      "default": 90,
      "note": "At least 5 above the end SOC, in the same register.",
@@ -44508,7 +45405,8 @@
      "rating": "high",
      "range": {
       "write": "0-95",
-      "site": "0-100"
+      "site": "0-100",
+      "app": "0-100"
      },
      "default": 60,
      "high": true,
@@ -44534,7 +45432,8 @@
      "rating": "high",
      "range": {
       "write": "420-590",
-      "site": "400-520"
+      "site": "400-520",
+      "app": "400-520"
      },
      "default": 540,
      "high": true,
@@ -44560,7 +45459,8 @@
      "rating": "high",
      "range": {
       "write": "400-570",
-      "site": "480-590"
+      "site": "480-590",
+      "app": "480-590"
      },
      "default": 480,
      "high": true,
@@ -45225,12 +46125,13 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "high",
      "range": {
-      "write": "0-1"
+      "write": "0-1",
+      "app": "0-1"
      },
      "default": 1,
-     "high": false,
+     "high": true,
      "offer": [
       0,
       1
@@ -45283,13 +46184,13 @@
      "unit": "A",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "50-5000"
      },
      "default": 240,
      "note": "IAAB-13 accepts 0-8000.",
-     "high": false,
+     "high": true,
      "offer": [
       50,
       5000
@@ -45436,12 +46337,12 @@
      "unit": "A",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "50-5000"
      },
      "default": 240,
-     "high": false,
+     "high": true,
      "offer": [
       50,
       5000
@@ -45536,9 +46437,11 @@
      "decimals": 0,
      "rating": "low",
      "range": {
-      "write": "0-1"
+      "write": "0-1",
+      "app": "0-1"
      },
      "default": 0,
+     "note": "EG4 Connect calls it the installation location: 0 at the meter, 1 at the main panel.",
      "high": false,
      "offer": [
       0,

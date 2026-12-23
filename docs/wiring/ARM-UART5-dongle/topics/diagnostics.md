@@ -42,12 +42,12 @@
 | HR 224 | HoldWord224 | Unknown setting 224 | A holding register of unknown meaning. The name is ours. **12000XP:** A runtime word. What a write does isn't known. **18kPV:** Refuses every write. **6000XP:** Refuses every write. | firmware trace |
 | HR 225 | HoldWord225 | Unknown setting 225 | A holding register of unknown meaning. The name is ours. **12000XP:** A stored setting. **18kPV:** Stores any word. **6000XP:** Stores any word. Nothing reads it. **XR 60:** Stores any word. | firmware trace |
 | HR 229 | HoldWord229 | Offline timeout (by EG4's name) | EG4 calls it HOLD_OFFLINE_TIMEOUT, and its site shows the raw number divided by 10. The unit and what it acts on aren't known. **12000XP:** A stored setting. **18kPV/XR 60:** Not served. | firmware trace |
-| HR 234 | HoldWord234 | Quick charge minutes (by EG4's name) | EG4 calls it SNA_HOLD_QUICK_CHARGE_MINUTE. What it does isn't traced. **12000XP:** A runtime word. **18kPV:** Refuses every write. | firmware trace |
+| HR 233 b0 | QuickChargeEnable | Quick charge, enable | Starts a quick charge of the battery. The time is in HR 234. **12000XP/6000XP:** Not served. | firmware trace |
+| HR 234 | HoldWord234 | Quick charge minutes | How long a quick charge lasts. EG4's website calls it SNA_HOLD_QUICK_CHARGE_MINUTE. **12000XP:** A runtime word. **18kPV:** Refused unless HR 233 bit 0 is set. Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested. **XR 60:** Refused unless HR 233 bit 0 is set. Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested. | firmware trace |
 | HR 255 | HoldWord255 | Unknown setting 255 | A holding register of unknown meaning. The name is ours. **12000XP:** A runtime byte. **6000XP:** A runtime byte. Refuses every write. **18kPV/XR 60:** Not served. | firmware trace |
 | HR 171-175 | — | not served | Not served on any model: reads 0. | firmware trace |
 | HR 199-200 | — | unnamed | Nothing names it. **12000XP/6000XP/GridBOSS:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
 | HR 230-231 | — | unnamed | Nothing names it. **12000XP/6000XP:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
-| HR 233 | — | unnamed | Nothing names it. **12000XP/6000XP:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
 | HR 235-236 | — | unnamed | Nothing names it. **12000XP/6000XP:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
 | HR 238-245 | — | unnamed | Nothing names it. **12000XP/6000XP:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
 | HR 248-252 | — | unnamed | Nothing names it. **12000XP/6000XP:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
@@ -150,12 +150,12 @@ in [IR 521-598](#ir-521-598--undocumented-extended-input-block-inventory).
 | HR 224 | HoldWord224 | — | 1 | 0 | no | low | (0) |
 | HR 225 | HoldWord225 | — | 1 | 0 | no | low | (0) |
 | HR 229 | HoldWord229 | — | 1 | 0 | no | low | (360) |
+| HR 233 b0 | QuickChargeEnable | — | — | — | no | n/a (not served) | — |
 | HR 234 | HoldWord234 | — | 1 | 0 | no | low | (0) |
 | HR 255 | HoldWord255 | — | 1 | 0 | no | low | (0) |
 | HR 171-175 | — | — | — | — | no | n/a (not served) | — |
 | HR 199-200 | — | — | — | — | no | n/a (not served) | — |
 | HR 230-231 | — | — | — | — | no | n/a (not served) | — |
-| HR 233 | — | — | — | — | no | n/a (not served) | — |
 | HR 235-236 | — | — | — | — | no | n/a (not served) | — |
 | HR 238-245 | — | — | — | — | no | n/a (not served) | — |
 | HR 248-252 | — | — | — | — | no | n/a (not served) | — |
@@ -360,12 +360,12 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 | HR 224 | HoldWord224 | — | 1 | 0 | no | low | read-only |
 | HR 225 | HoldWord225 | — | 1 | 0 | no | low | Modbus 0-65535 |
 | HR 229 | HoldWord229 | — | — | — | no | n/a (not served) | — |
-| HR 234 | HoldWord234 | — | 1 | 0 | no | low | read-only |
+| HR 233 b0 | QuickChargeEnable | bool | — | — | no | high | Modbus 0-1 (0) |
+| HR 234 | HoldWord234 | min | 1 | 0 | no | high name, medium unit | Modbus 0-65535; EG4 Connect 0-65535 (0) |
 | HR 255 | HoldWord255 | — | — | — | no | n/a (not served) | — |
 | HR 171-175 | — | — | — | — | no | n/a (not served) | — |
 | HR 199-200 | — | — | — | — | no | — | — |
 | HR 230-231 | — | — | — | — | no | — | — |
-| HR 233 | — | — | — | — | no | — | — |
 | HR 235-236 | — | — | — | — | no | — | — |
 | HR 238-245 | — | — | — | — | no | — | — |
 | HR 248-252 | — | — | — | — | no | — | — |
@@ -466,14 +466,14 @@ Voltages and powers show one decimal (`2.1` digits), SOC none (`3.0`).
 - **Not served:** HR 229-231, 235, 238-240, 243 and 246-255 read 0 and refuse writes. That includes the fan bytes HR
   246/247 and the recovery thresholds HR 253/254.
 - **Served, but nothing names them** (`trace18k.py hr 199 256`; no VP reads them, so they stay in the `other 224-252` row and
-  aren't rated): HR 233 (`0x20008a50`), 236 (`0x200089e1`), 241 (`0x20008a54`), 242 (`0x20008a56`, boot
+  aren't rated): HR 233 bits 1-15 (`0x20008a50`), 236 (`0x200089e1`), 241 (`0x20008a54`), 242 (`0x20008a56`, boot
   300), 244 (`0x20009ae3`) and 245 (`0x200099c2`).
 
 #### Writes and side-effects (18kPV)
 
 The gates were found by diffing the write handler's executed path for an accepted and a refused value.
 
-- **HR 224 and HR 234 refuse every write.**
+- **HR 224 refuses every write.** HR 234 does too while HR 233 bit 0 is off. Setting that bit puts 60 in HR 234, and then any value is taken.
 
 #### Why these ratings (18kPV, HR 224-255)
 
@@ -482,7 +482,9 @@ the same label counts as manual agreement even when the text skips it.
 
 | field | basis |
 |---|---|
-| HR 224, 234 | **low:** served, meaning unknown, writes refused |
+| HR 224 | **low:** served, meaning unknown, writes refused |
+| HR 233 b0 | **high:** EG4 Connect (18KPV) has "Enable Quick Charge" here. Also black-box (`tools/write6k.py`): setting it starts HR 234 at 60 and lets it be written, and clearing it sets HR 234 back to 0. No LCD field |
+| HR 234 | **high name, medium unit:** EG4 Connect (18KPV) has "Quick Charge Time" here. Also black-box (`tools/write6k.py`): it can be written only while quick charge is on. The unit is the app's and the site's; that it counts down isn't shown |
 | HR 225 | **low:** stored, meaning unknown, no LCD field |
 | HR 229, 246, 247, 253-255 | **n/a (not served):** constant 0, writes refused |
 
@@ -546,12 +548,12 @@ still after an IR 0-1 read (`tools/hist_inject.py 18kpv`).
 | HR 224 | HoldWord224 | — | 1 | 0 | no | low | read-only (0) |
 | HR 225 | HoldWord225 | — | 1 | 0 | no | n/a (unused) | Modbus 0-65535 (0) |
 | HR 229 | HoldWord229 | — | 1 | 0 | no | low | Modbus 1-65535 (360) |
+| HR 233 b0 | QuickChargeEnable | — | — | — | no | n/a (not served) | — |
 | HR 234 | HoldWord234 | — | 1 | 0 | no | low | Modbus 0-65535 (0) |
 | HR 255 | HoldWord255 | — | 1 | 0 | no | low | read-only (0) |
 | HR 171-175 | — | — | — | — | no | n/a (not served) | — |
 | HR 199-200 | — | — | — | — | no | n/a (not served) | — |
 | HR 230-231 | — | — | — | — | no | n/a (not served) | — |
-| HR 233 | — | — | — | — | no | n/a (not served) | — |
 | HR 235-236 | — | — | — | — | no | n/a (not served) | — |
 | HR 238-245 | — | — | — | — | no | n/a (not served) | — |
 | HR 248-252 | — | — | — | — | no | n/a (not served) | — |
@@ -714,12 +716,12 @@ exception 3, illegal value):
 | HR 224 | HoldWord224 | — | — | — | no | low | (0) |
 | HR 225 | HoldWord225 | — | — | — | no | low | Modbus 0-65535 (0) |
 | HR 229 | HoldWord229 | — | — | — | no | n/a (not served) | — |
-| HR 234 | HoldWord234 | — | — | — | no | low | (0) |
+| HR 233 b0 | QuickChargeEnable | bool | — | — | no | high | Modbus 0-1 (0) |
+| HR 234 | HoldWord234 | min | 1 | 0 | no | high name, medium unit | Modbus 0-65535; EG4 Connect 0-65535 (0) |
 | HR 255 | HoldWord255 | — | — | — | no | n/a (not served) | — |
 | HR 171-175 | — | — | — | — | no | n/a (not served) | — |
 | HR 199-200 | — | — | — | — | no | — | — |
 | HR 230-231 | — | — | — | — | no | — | — |
-| HR 233 | — | — | — | — | no | — | — |
 | HR 235-236 | — | — | — | — | no | — | — |
 | HR 238-245 | — | — | — | — | no | — | — |
 | HR 248-252 | — | — | — | — | no | — | — |
@@ -728,7 +730,7 @@ exception 3, illegal value):
 
 ### IR 68, 76, 78-80, 114-119, 139 — registers the Modbus PDF leaves blank
 
-> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual, and its settings also on the EG4 Connect app; the XR 60 has no LCD, so nothing is traced, and only a setting the app lists can be above medium ([method](../provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
 #### Where each register lives (XR 60)
 
@@ -833,7 +835,8 @@ exception 3, illegal value):
 |---|---|
 | HR 224, HR 225 | **low:** served, but the meaning is not traced |
 | HR 229 | **n/a (not served):** the register answers a constant and reads no RAM |
-| HR 234 | **low:** served, but the meaning is not traced |
+| HR 233 b0 | **high:** EG4 Connect (XR 60) has "Enable Quick Charge" here. Also black-box (`tools/write6k.py`): setting it starts HR 234 at 60 and lets it be written, and clearing it sets HR 234 back to 0. The AC-charge and forced-discharge routines read the register (📖), but we haven't shown a charge starting |
+| HR 234 | **high name, medium unit:** EG4 Connect (XR 60) has "Quick Charge Time" here. Also black-box (`tools/write6k.py`): it can be written only while quick charge is on. The unit is the app's and the site's; that it counts down isn't shown |
 | HR 255 | **n/a (not served):** the register answers a constant and reads no RAM |
 | other 224-252 | not assessed: outside the factory register range |
 
@@ -1166,6 +1169,9 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   `test_regsweep.py` stops at IR 159.)
 
 ## History
+
+- 2026-12, [EG4 Connect rule](../provenance.md#eg4-connect-app-owner-decision-2026-12): HR 234 on the 18kPV and XR 60 went from low to high for its name. HR 233 b0 is new. **Corrected:** the 18kPV does take writes to HR 234
+  once HR 233 bit 0 is set.
 
 ### IR 68, 76, 78-80, 114-119, 139 — registers the Modbus PDF leaves blank
 

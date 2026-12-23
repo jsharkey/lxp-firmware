@@ -378,8 +378,8 @@ def tranches():
             out[int(cells[0][3:])] = tuple(cells[1:])
         elif l.startswith("| HR "):
             errors.append(f"write-order.md: bad tranche row: {l[:70]}")
-    if sorted(out) != list(range(256)):
-        errors.append("write-order.md: the tranche table must list HR 0-255 once each")
+    if sorted(out) != list(range(260)):
+        errors.append("write-order.md: the tranche table must list HR 0-259 once each")
     return out, errors
 
 
@@ -430,7 +430,7 @@ def render(rows, table):
         f"6000XP: {assessed6k} assessed, {traced6k} traced (a segment-LCD field or setting whose",
         "digits follow the seeded register RAM in tools/seg6k.py; see provenance.md).",
         f"XR 60: {assessedxr} assessed. It has no LCD, so nothing is traced, no home page exists",
-        "and no rating is above medium; it is rated on its own firmware and manual only",
+        "and only a setting that the EG4 Connect app lists can be above medium",
         "(see provenance.md).",
         f"Main overview (home) page: {home} fields on the 12000XP, {home18} on the 18kPV,",
         f"{home6k} on the 6000XP (the `12000XP home` / `18kPV home` / `6000XP home` columns;",
