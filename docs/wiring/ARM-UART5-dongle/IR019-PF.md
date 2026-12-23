@@ -75,7 +75,7 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 19 | PF | — | 0.001 | 3 | no | low | no |
+| IR 19 | PF | — | 0.001 | 3 | no | medium | no |
 
 ### Where each register lives (XR 60)
 
@@ -87,7 +87,7 @@
 
 | field | basis |
 |---|---|
-| IR 19 | **low:** Modbus PDF only; a DSP telemetry word served raw |
+| IR 19 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py reactive`): with a fixed power factor of 900, 1900, 800 or 1000 in HR 62 it reads the same number, and the reactive power matches it. So below 1000 is one sign and 1000-2000 the other |
 
 ## Evidence
 

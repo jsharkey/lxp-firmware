@@ -100,7 +100,7 @@ and 0 when the gate is non-zero. `trace18k.py`'s probe misses this link because 
 
 | field | basis |
 |---|---|
-| IR 15 | **medium:** the firmware compares it with the grid frequency trip points HR 42 and HR 43, so it is on their 0.01 Hz scale |
+| IR 15 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py grid`): the DSP checks this value against the connection limits HR 27 and 28 |
 
 ## Evidence
 

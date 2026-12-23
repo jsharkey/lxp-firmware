@@ -436,6 +436,13 @@ python3 tools/dsp_hex2bin.py CCAA-xxxx12_dsp_251010_3.hex xx12.bin --byte-addres
 - **Emulate (2026-12):** `tools/ghidra/EmuGenLimit.java` runs DSP functions in Ghidra's p-code emulator; it needs the module's
   Java classes (the built jar), not just the `.sla`. Check a "discarded" argument in the disassembly: the decompiler drops
   `AH`/`AR4` arguments of some calls.
+- **Fix the module before trusting arithmetic (2026-12):** three instructions were modelled wrongly, so divisions and some shifts
+  came out wrong in the emulator and the decompiler: `SUBCUL` (a plain subtract instead of one divide step), `SUBCU` (off by one on
+  exact divisions) and `MOV`/`MOVH loc16,ACC<<#2..8` (one bit too few). Apply `tools/ghidra/c28x-module-fixes.patch` in the
+  module's folder (`patch -p1`) and run `support/sleigh` again. The shift fix is inferred from the firmware computing one value two ways, not from TI's
+  manual. The results above and in [docs/60](60-xr60-dsp-and-per-pack.md) predate the fixes: names and bits don't depend on them, but
+  re-check a DSP factor before relying on it.
+- **Call DSP code from Python (2026-12):** `tools/dsp_emu.py` ([docs/61](61-xr60-dsp-emulator.md)).
 - **Without GitHub release access (2026-12):** Kali's `ghidra` 12.2 package and JDK 25 also work, with `javac` for the
   analyzers. The module's `tms320c28x_fpu.sinc` then needs macro parameter `round` renamed.
 - **Function names** are Ghidra's for these imports. The 12000XP names match docs/52's.

@@ -157,7 +157,7 @@ same place in the tag, and both getters apply the same transform (`tools/tag49_m
 
 | field | basis |
 |---|---|
-| IR 12 | **medium:** the firmware compares it with the grid voltage trip points HR 29 and HR 30, so it is a grid voltage on their 0.1 V scale |
+| IR 12 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py grid`): the DSP checks this value against the connection limits HR 25 and 26 |
 | IR 13 | **low:** firmware only (📖 DSP code; the path to the register is black-box). No document names it |
 | IR 14 | **low:** firmware only: the DSP adds one each time it moves between grid-tied and off-grid, either way. No document names it |
 

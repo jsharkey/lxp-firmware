@@ -409,37 +409,37 @@ Connect Low(Hz)" / "High(Hz)") and HR 60 (p.22, p.41 "Active Power Percent(%)").
 | HR 28 | GridFreqConnHigh | Hz | 0.01 | 2 | no | medium | 5001-6700 (5150) |
 | HR 29 | GridVoltLimit1Low | V | 0.1 | 1 | no | medium | 1840-2299 (1840) |
 | HR 30 | GridVoltLimit1High | V | 0.1 | 1 | no | medium | 2301-2645 (2645) |
-| HR 31 | GridVoltLimit1LowTime | s | 0.01 | 2 | no | low | 1-65535 (6) |
-| HR 32 | GridVoltLimit1HighTime | s | 0.01 | 2 | no | low | 1-65535 (6) |
+| HR 31 | GridVoltLimit1LowTime | s | 0.01 | 2 | no | medium | 1-65535 (6) |
+| HR 32 | GridVoltLimit1HighTime | s | 0.01 | 2 | no | medium | 1-65535 (6) |
 | HR 33 | GridVoltLimit2Low | V | 0.1 | 1 | no | medium | 1840 (1840) |
 | HR 34 | GridVoltLimit2High | V | 0.1 | 1 | no | medium | 2645 (2645) |
-| HR 35 | GridVoltLimit2LowTime | s | 0.01 | 2 | no | low | 1-65535 (6) |
-| HR 36 | GridVoltLimit2HighTime | s | 0.01 | 2 | no | low | 1-65535 (6) |
+| HR 35 | GridVoltLimit2LowTime | s | 0.01 | 2 | no | medium | 1-65535 (6) |
+| HR 36 | GridVoltLimit2HighTime | s | 0.01 | 2 | no | medium | 1-65535 (6) |
 | HR 37 | GridVoltLimit3Low | V | 0.1 | 1 | no | medium | 0-1840 (1840) |
 | HR 38 | GridVoltLimit3High | V | 0.1 | 1 | no | medium | 2645-3200 (2645) |
-| HR 39 | GridVoltLimit3LowTime | s | 0.01 | 2 | no | low | 1-65535 (6) |
-| HR 40 | GridVoltLimit3HighTime | s | 0.01 | 2 | no | low | 1-65535 (6) |
+| HR 39 | GridVoltLimit3LowTime | s | 0.01 | 2 | no | medium | 1-65535 (6) |
+| HR 40 | GridVoltLimit3HighTime | s | 0.01 | 2 | no | medium | 1-65535 (6) |
 | HR 41 | GridVoltMovAvgHigh | V | 0.1 | 1 | no | medium | 2301-3200 (2600) |
 | HR 42 | GridFreqLimit1Low | Hz | 0.01 | 2 | no | medium | 4750-5999 (4750) |
 | HR 43 | GridFreqLimit1High | Hz | 0.01 | 2 | no | medium | 5001-5150 (5150) |
-| HR 44 | GridFreqLimit1LowTime | s | 0.01 | 2 | no | low | 1-65535 (6) |
-| HR 45 | GridFreqLimit1HighTime | s | 0.01 | 2 | no | low | 1-65535 (6) |
+| HR 44 | GridFreqLimit1LowTime | s | 0.01 | 2 | no | medium | 1-65535 (6) |
+| HR 45 | GridFreqLimit1HighTime | s | 0.01 | 2 | no | medium | 1-65535 (6) |
 | HR 46 | GridFreqLimit2Low | Hz | 0.01 | 2 | no | medium | 4750 (4750) |
 | HR 47 | GridFreqLimit2High | Hz | 0.01 | 2 | no | medium | 5150 (5150) |
-| HR 48 | GridFreqLimit2LowTime | s | 0.01 | 2 | no | low | 1-65535 (6) |
-| HR 49 | GridFreqLimit2HighTime | s | 0.01 | 2 | no | low | 1-65535 (6) |
+| HR 48 | GridFreqLimit2LowTime | s | 0.01 | 2 | no | medium | 1-65535 (6) |
+| HR 49 | GridFreqLimit2HighTime | s | 0.01 | 2 | no | medium | 1-65535 (6) |
 | HR 50 | GridFreqLimit3Low | Hz | 0.01 | 2 | no | medium | 4500-4750 (4750) |
 | HR 51 | GridFreqLimit3High | Hz | 0.01 | 2 | no | medium | 5150-6700 (5150) |
-| HR 52 | GridFreqLimit3LowTime | s | 0.01 | 2 | no | low | 1-65535 (6) |
-| HR 53 | GridFreqLimit3HighTime | s | 0.01 | 2 | no | low | 1-65535 (6) |
-| HR 54 | MaxQPercentForQV | % | 1 | 0 | no | low | 0-80, 100-180 (30) |
-| HR 55 | V1L | V | 0.1 | 1 | no | low | any value (2070) |
-| HR 56 | V2L | V | 0.1 | 1 | no | low | 0-2299 (1920) |
-| HR 57 | V1H | V | 0.1 | 1 | no | low | 0-3200 (2520) |
-| HR 58 | V2H | V | 0.1 | 1 | no | low | 2301-3200 (2600) |
-| HR 59 | ReactivePowerCMDType | enum | — | — | no | low | 0-7 (0) |
-| HR 60 | ActivePowerPercentCMD | % | 1 | 0 | no | low | 0-100 (100) |
-| HR 61 | ReactivePowerPercentCMD | % | 1 | 0 | no | low | 0-80 (0) |
+| HR 52 | GridFreqLimit3LowTime | s | 0.01 | 2 | no | medium | 1-65535 (6) |
+| HR 53 | GridFreqLimit3HighTime | s | 0.01 | 2 | no | medium | 1-65535 (6) |
+| HR 54 | MaxQPercentForQV | % | 1 | 0 | no | medium | 0-80, 100-180 (30) |
+| HR 55 | V1L | V | 0.1 | 1 | no | medium | any value (2070) |
+| HR 56 | V2L | V | 0.1 | 1 | no | medium | 0-2299 (1920) |
+| HR 57 | V1H | V | 0.1 | 1 | no | medium | 0-3200 (2520) |
+| HR 58 | V2H | V | 0.1 | 1 | no | medium | 2301-3200 (2600) |
+| HR 59 | ReactivePowerCMDType | enum | — | — | no | medium | 0-7 (0) |
+| HR 60 | ActivePowerPercentCMD | % | 1 | 0 | no | medium | 0-100 (100) |
+| HR 61 | ReactivePowerPercentCMD | % | 1 | 0 | no | medium | 0-80 (0) |
 | HR 62 | PFCMD | — (PF) | 0.001 | 3 | no | medium | 750-1000, 1750-2000 (1000) |
 
 ### Where each register lives (XR 60)
@@ -489,20 +489,20 @@ Connect Low(Hz)" / "High(Hz)") and HR 60 (p.22, p.41 "Active Power Percent(%)").
 
 | field | basis |
 |---|---|
-| HR 25 to HR 28 | **medium:** the write limits put the low point below and the high point above nominal (230.0 V, 50.00 Hz) |
+| HR 25, HR 26, HR 27, HR 28 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py grid`): the DSP allows connection only between these limits, 0.1 V and 0.01 Hz |
 | HR 29, HR 30 | **medium:** the firmware compares it with the grid voltage, IR 12 |
-| HR 31, HR 32 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 31, HR 32, HR 35, HR 36, HR 39, HR 40, HR 44, HR 45, HR 48, HR 49, HR 52, HR 53 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py grid`): each limit trips after its own time, and the count works out at value × 10 ms at 50 Hz. The DSP counts mains cycles, so 60 Hz needs more of them. With HR 179 bit 5 set the same number means 0.1 s |
 | HR 33, HR 34 | **medium:** the write limits place it on the same scale and on the correct side of the other trip points |
-| HR 35, HR 36 | **low:** Modbus PDF only; the register is served and its use is not traced |
 | HR 37, HR 38 | **medium:** the write limits place it on the same scale and on the correct side of the other trip points |
-| HR 39, HR 40 | **low:** Modbus PDF only; the register is served and its use is not traced |
 | HR 41 | **medium:** the write limits place it on the same scale and on the correct side of the other trip points |
 | HR 42, HR 43 | **medium:** the firmware compares it with the grid frequency, IR 15 |
-| HR 44, HR 45 | **low:** Modbus PDF only; the register is served and its use is not traced |
 | HR 46, HR 47 | **medium:** the write limits place it on the same scale and on the correct side of the other trip points |
-| HR 48, HR 49 | **low:** Modbus PDF only; the register is served and its use is not traced |
 | HR 50, HR 51 | **medium:** the write limits place it on the same scale and on the correct side of the other trip points |
-| HR 52 to HR 61 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 54 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py reactive`): the largest reactive power of the Q(V) curve, % of rated power |
+| HR 55, HR 56, HR 57, HR 58 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py reactive`): moving them moves the corners of the Q(V) curve, 0.1 V |
+| HR 59 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py reactive`): 0 = unity, 1 = fixed power factor (HR 62), 4 and 5 = fixed reactive power of either sign (HR 61), 6 = Q(V). 2 follows a load curve that also depends on the grid type, 3 did nothing, 7 is a second Q(V) mode (📖) |
+| HR 60 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): sets the active power limit, % of rated power |
+| HR 61 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py reactive`): sets the reactive power in modes 4 and 5, % of rated power |
 | HR 62 | **medium:** the write limits (750-1000 and 1750-2000) are the Modbus PDF's power-factor encoding |
 
 ## Evidence

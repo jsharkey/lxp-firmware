@@ -96,8 +96,8 @@ Neither is shown on the emulated segment LCD (`tools/seg6k.py`).
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 38 | Vbus1 | V | 0.1 | 1 | no | low | no |
-| IR 39 | Vbus2 | V | 0.1 | 1 | no | low | no |
+| IR 38 | Vbus1 | V | 0.1 | 1 | no | medium | no |
+| IR 39 | Vbus2 | V | 0.1 | 1 | no | medium | no |
 
 ### Where each register lives (XR 60)
 
@@ -110,7 +110,8 @@ Neither is shown on the emulated segment LCD (`tools/seg6k.py`).
 
 | field | basis |
 |---|---|
-| IR 38, IR 39 | **low:** Modbus PDF only; a DSP telemetry word served raw |
+| IR 38 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py readings`): the bus sample fault comes on when a PV input is more than 50.0 V above it. The manual describes that fault as the DC bus reading lower than the PV input |
+| IR 39 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py readings`): the same fault comes on when it is more than 50.0 V above IR 38, so it is a second bus reading on the same 0.1 V scale |
 
 ## Evidence
 

@@ -169,10 +169,10 @@ both images handle the same DSP frames alike ([docs/56](../../56-6000xp-dsp-inge
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 20 | VepsR | V | 0.1 | 1 | no | low | no |
+| IR 20 | VepsR | V | 0.1 | 1 | no | medium | no |
 | IR 21 | VepsS | — | — | — | no | low | no |
 | IR 22 | ExitReason2 | — | — | — | no | low | no |
-| IR 23 | Feps | Hz | 0.01 | 2 | no | low | no |
+| IR 23 | Feps | Hz | 0.01 | 2 | no | low name, medium unit | no |
 | IR 24 | Peps | W | 1 | 0 | no | medium | no |
 | IR 25 | Seps | VA | 1 | 0 | no | low | no |
 
@@ -191,10 +191,10 @@ both images handle the same DSP frames alike ([docs/56](../../56-6000xp-dsp-inge
 
 | field | basis |
 |---|---|
-| IR 20 | **low:** Modbus PDF only; a DSP telemetry word served raw |
+| IR 20 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py offgrid`): the DSP compares it with 95 %, 87.5 %, 80 %, 75 % and 70 % of the set output voltage (HR 90) for its under-voltage fault |
 | IR 21 | **low:** a DSP code word that its debug print also shows, so not a voltage. What writes it wasn't found |
 | IR 22 | **low:** firmware only (📖 DSP code): bits 4-7 are set on leaving on-grid or grid-charge running (1, 3, 7, 10, 11), bits 12-15 on leaving off-grid (4, 5, 6, 12). What each value means isn't decoded, and no document names it |
-| IR 23 | **low:** Modbus PDF only. It is filled from the same telemetry word as IR 15 |
+| IR 23 | **low name, medium unit:** the same DSP word as IR 15, 0.01 Hz. That it is the output frequency when off-grid is Modbus PDF only |
 | IR 24 | **medium:** `0x0806b47c` copies the word that feeds the EPS energy counter (IR 35); the energy counters give its unit: the word behind it adds up to 0.1 kWh in the matching counter. If the power flows don't add up, the firmware shows an estimate instead |
 | IR 25 | **low:** Modbus PDF only. It follows its own word (`0x2000e80c`), not IR 24's |
 

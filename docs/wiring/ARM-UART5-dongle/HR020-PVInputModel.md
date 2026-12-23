@@ -135,7 +135,7 @@
 
 | field | basis |
 |---|---|
-| HR 20 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 20 | **low:** the DSP uses it to choose which PV inputs are treated as joined (📖). The list of values is from the Modbus PDF only |
 
 ## Evidence
 

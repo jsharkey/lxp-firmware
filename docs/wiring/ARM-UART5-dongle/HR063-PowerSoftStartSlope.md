@@ -94,7 +94,7 @@ stored value has no effect.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 63 | PowerSoftStartSlope | ‰/min | 1 | 0 | no | low | 0-60000 (1000) |
+| HR 63 | PowerSoftStartSlope | ‰/min | 1 | 0 | no | medium | 0-60000 (1000) |
 
 ### Where each register lives (XR 60)
 
@@ -106,7 +106,7 @@ stored value has no effect.
 
 | field | basis |
 |---|---|
-| HR 63 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 63 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): the power limit climbs by exactly this many ‰ of rated power per minute, at 50 and 60 Hz. HR 21 bit 6 turns the ramp on |
 
 ## Evidence
 

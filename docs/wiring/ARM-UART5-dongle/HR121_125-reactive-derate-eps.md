@@ -118,7 +118,7 @@ HR 121 and HR 124 aren't served (constant, no RAM read).
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 121 | Q2_QV | — | — | — | no | low | 0-80, 100-180 (0) |
+| HR 121 | Q2_QV | % | 1 | 0 | no | medium | 0-80, 100-180 (0) |
 | HR 124 | OVFDerateEndPoint | Hz | 0.01 | 2 | no | low | 5026-6700 (5200) |
 | HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | no | medium | 0-10 (0) |
 
@@ -134,8 +134,8 @@ HR 121 and HR 124 aren't served (constant, no RAM read).
 
 | field | basis |
 |---|---|
-| HR 121 | **low:** Modbus PDF only; the write limits are 0-80 and 100-180 |
-| HR 124 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 121 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py reactive`): the reactive power, in % of rated power, at the two inner points of the Q(V) curve |
+| HR 124 | **low:** Modbus PDF only for the meaning. It must stay above HR 115, and the DSP uses it for some grid types (📖); that branch was not run |
 | HR 125 | **medium:** percentage limits, capped by HR 105 (the on-grid cut-off) |
 
 ## Evidence

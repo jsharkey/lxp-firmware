@@ -4,7 +4,7 @@
 Drives each factory image's own func-06 write handler in the emulator, the way the
 dongle would, to find which holding registers must be written before which:
 
-  scan            for every HR 0-255: write a ladder of values (fresh boot snapshot
+  scan [LO HI]    for every HR 0-255 (or LO..HI-1, to split the scan over processes): write a ladder of values (fresh boot snapshot
                   each time) and record (a) the settings RAM the write handler READS
                   that belongs to another register (a candidate "S bounds R") and
                   (b) every OTHER register whose read-back changes (a side-effect:
@@ -24,6 +24,7 @@ Images (all from reference/, see reference/README.md):
   --model 12k  ceaa-07xx_vE_260214.bin       handler sub_0801f438(0, req, resp) -> setter sub_0801f596
   --model 18k  FAAB-1Bxx_20240528_App.bin    handler sub_0801c704(frame, 0), factory defaults loaded
   --model 6k   ccaa-xx12xx_comm_250806.bin   handler sub_08036524(0, req, resp), settings from a full boot
+  --model xr  FCAA-07xx_M3_App_20260713.bin  dispatcher sub_080555f4(req, len, 0), factory defaults loaded
 Read-back uses each image's own HR getter / bank serializer (tools/reg_ram_trace.py).
 
 Usage:
@@ -44,12 +45,12 @@ import argparse, collections, os, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 IMAGES = {"12k": "ceaa-07xx_vE_260214.bin", "18k": "FAAB-1Bxx_20240528_App.bin",
-          "6k": "ccaa-xx12xx_comm_250806.bin"}
+          "6k": "ccaa-xx12xx_comm_250806.bin", "xr": "FCAA-07xx_M3_App_20260713.bin"}
 NREG = 256
 # settings RAM every write reads for its reply or prologue, not a cross-register rule:
 # the serial number (HR 2-6) echoed into the reply; on the 18kPV, HR 0/1/19 (and HR 205
 # once HR 1 bit 3 is set) read by the prologue of every write.
-NOISE = {"12k": {2, 3, 4, 5, 6}, "6k": {2, 3, 4, 5, 6}, "18k": {0, 1, 19, 205}}
+NOISE = {"12k": {2, 3, 4, 5, 6}, "6k": {2, 3, 4, 5, 6}, "18k": {0, 1, 19, 205}, "xr": {0, 1, 2, 3, 4, 5, 6, 19, 91}}
 LADDER = [0, 1, 2, 3, 4, 5, 10, 15, 20, 50, 90, 99, 100, 101, 120, 121, 150, 200, 255, 256,
           400, 480, 500, 540, 560, 600, 1000, 1500, 0x7fff, 0x8000, 0xffff]
 
@@ -61,7 +62,13 @@ class Model:
         sys.path.insert(0, HERE)
         from unicorn import UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE
         self._hooks = (UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE)
-        if model == "18k":
+        if model == "xr":
+            from write6k import WriterXR
+            self.xr = WriterXR()
+            self.sim = self.xr.sim
+            self.hi = 0x2000e800
+            self.sim.restore(self.xr.snap)
+        elif model == "18k":
             import trace18k as T
             self.T = T
             self.tr = T.Tracer(defaults=True)            # factory defaults, model code 6, sanitizer
@@ -93,6 +100,8 @@ class Model:
         return out
 
     def read_all(self):
+        if self.model == "xr":
+            return list(self.xr.bank()[:NREG])
         if self.model == "18k":
             T = self.T
             self.sim.call(T.SERIALIZER["hr"], (0, T.BANK, 0))
@@ -112,6 +121,18 @@ class Model:
         if self.model == "18k":
             src, _ = self.tr.bank("hr")
             m = {r: sorted({a + k for a, s in src.get(r, []) for k in range(s)}) for r in range(NREG)}
+        elif self.model == "xr":                       # reads up to a store into the bank belong to that register
+            m, pend, B = collections.defaultdict(set), [], self.xr.BANK
+            def on(u, acc, ad, sz, v, x):
+                if acc == 16 and 0x20000000 <= ad < self.hi and not B <= ad < B + 1000:
+                    pend.append((ad, sz))
+                elif acc == 17 and B <= ad < B + 2 * NREG:
+                    m[(ad - B) // 2] |= {a + k for a, s in pend for k in range(s)}
+                    if (ad - B) % 2 or sz > 1:
+                        pend.clear()
+            h = self.sim.uc.hook_add(self._hooks[0] | self._hooks[1], on)
+            self.xr.bank()
+            self.sim.uc.hook_del(h)
         else:
             m = {}
             for r in range(NREG):
@@ -134,6 +155,13 @@ class Model:
             s.wbytes(fr, bytes([1, 6]) + b"0123456789" + struct.pack("<HH", reg, val) + b"\0\0")
             s.wbytes(T.EXC_FLAG, b"\0")
             fn, args = T.MB_WRITE, (fr, 0)
+        elif self.model == "xr":
+            X = self.xr
+            fr = b"\0\x06" + b"\0" * 10 + struct.pack("<HH", reg, val)
+            fr += struct.pack("<H", X.crc(fr))
+            s.uc.mem_write(X.REQ, fr + b"\0" * 8)
+            s.uc.mem_write(X.REPLY, b"\xee" * 0x20)
+            fn, args = X.DISPATCH, (X.REQ, len(fr), 0)
         else:
             s.uc.mem_write(self.FLAG, bytes([s.uc.mem_read(self.FLAG, 1)[0] & 0xFE]))   # dongle framing
             req = bytearray(0x40)
@@ -158,6 +186,9 @@ class Model:
             return "crash", rd
         if self.model == "18k":
             return (3 if s.rbytes(self.T.EXC_FLAG, 1)[0] == 1 else None), rd
+        if self.model == "xr":
+            r = s.rbytes(self.xr.REPLY, 0x12)
+            return (r[14] if r[1] == 0x86 else None if r[1] == 6 else "no reply"), rd
         r = s.rbytes(self.RESP, 0x10)
         return (r[14] if r[1] & 0x80 else None), rd
 
@@ -178,7 +209,7 @@ def runs(vals):
     return ",".join(f"{a}-{b}" if a != b else str(a) for a, b in out) or "none"
 
 
-def cmd_scan(m):
+def cmd_scan(m, lo=0, hi=NREG):
     ram = m.reg_ram()
     owner = collections.defaultdict(set)
     for r, bs in ram.items():
@@ -186,7 +217,7 @@ def cmd_scan(m):
             owner[b].add(r)
     base = m.read_all()
     noise = NOISE[m.model]
-    for R in range(NREG):
+    for R in range(lo, hi):
         cur = base[R] or 0
         vals = sorted(set(LADDER + [cur, (cur + 1) & 0xFFFF, (cur - 1) & 0xFFFF]
                           + [1 << k for k in range(16)] + [cur ^ (1 << k) for k in range(16)]))
@@ -277,7 +308,7 @@ def main():
     if os.environ.get("PRE"):
         print("base:", m.rebase(os.environ["PRE"]))
     if a.cmd == "scan":
-        cmd_scan(m)
+        cmd_scan(m, *map(int, a.args))
     elif a.cmd == "seq":
         cmd_seq(m, a.args[0], int(a.args[1]), int(a.args[2]), int(a.args[3]))
     elif a.cmd == "bits":

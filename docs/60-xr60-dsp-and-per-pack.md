@@ -13,7 +13,7 @@ All proprietary, in the private `lxp-factory`.
 | image | used for |
 |---|---|
 | `xr60/FCAA-07xx_M3_App_20260713` | XR 60 ARM: run in the emulator |
-| `xr60/FCAA-xx09_DSP_260715` | XR 60 DSP (C28x, word-addressed `0x80000`-`0xc0000`): decompiled and read, not run |
+| `xr60/FCAA-xx09_DSP_260715` | XR 60 DSP (C28x, word-addressed `0x80000`-`0xc0000`): decompiled and read here; [docs/61](61-xr60-dsp-emulator.md) later ran it |
 | `battery-firmware/BATT_IN280-Z03T13`, `BATT_LL100-Z02T19` | EG4 batteries: their `0x4xx` builder was run |
 | six more `BATT_*` images | searched for the same builder |
 
@@ -55,8 +55,8 @@ code gives:
 | IR 146, 148, 151 | generator relay change count, relay and grid reasons, parallel-start reason |
 | IR 175 | seconds until retry after an off-grid overload |
 
-**Still open:** IR 21 (a DSP code word whose writer wasn't found), IR 174 (an ARM value of unknown meaning), and IR 140, 141, 147, 149, 150
-and 152. IR 210 has no writer in the image, so it probably reads 0.
+**Still open:** IR 21 (a DSP code word whose writer wasn't found), IR 174 (an ARM value of unknown meaning), and IR 147, 149, 150
+and 152. IR 140 and 141 turned out to be voltages ([docs/61](61-xr60-dsp-emulator.md)). IR 210 has no writer in the image, so it probably reads 0.
 
 ### Setting scales
 

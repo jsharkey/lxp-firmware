@@ -370,7 +370,7 @@ difference only and doesn't block very high.
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 64 | ChargePowerPercentCMD | % | 1 | 0 | no | low | 0-100 (100) |
-| HR 65 | DischgPowerPercentCMD | % | 1 | 0 | no | low | 0-100 (100) |
+| HR 65 | DischgPowerPercentCMD | % | 1 | 0 | no | medium | 0-100 (100) |
 | HR 66 | ACChgPowerCMD | kW | 0.1 | 1 | no | medium | 0 to the rated limit, 165 at 18 kW (50) |
 | HR 67 | ACChgSOCLimit | % | 1 | 0 | no | medium | 6-100 (100) |
 | HR 68 lo | ACChgStartHour | h | 1 | 0 | no | medium | 0-23 (0) |
@@ -417,7 +417,8 @@ difference only and doesn't block very high.
 
 | field | basis |
 |---|---|
-| HR 64, HR 65 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 64 | **low:** Modbus PDF only. It is in none of the settings frames the DSP gets at the defaults, so any effect is on the ARM and is not traced |
+| HR 65 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): sets the discharge power limit, % |
 | HR 66 | **medium:** read by the routine that checks the AC-charge time windows (`0x08069714`), and the manual names the setting in kW. Black-box (`tools/xr60_trace.py scales`): 0.1 kW, turned into a percentage of the unit's limit ([how](#power-settings-hr-66-74-82-xr-60)) |
 | HR 67 | **medium:** percentage limits that must stay above HR 160 (start SOC); the manual names the pair |
 | HR 68 lo to HR 73 hi | **medium:** black-box: the firmware switches AC charge on when the clock (HR 13/14) is inside this window |

@@ -103,7 +103,7 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 92 | LockInGridVForPFCurve | V | 0.1 | 1 | no | low | 0-3000 (2415) |
+| HR 92 | LockInGridVForPFCurve | V | 0.1 | 1 | no | medium | 0-3000 (2415) |
 | HR 93 | LockOutGridVForPFCurve | V | 0.1 | 1 | no | low | 0-3000 (2300) |
 | HR 94 | LockInPowerForQVCurve | % | 1 | 0 | no | low | 0-100 (20) |
 | HR 95 | LockOutPowerForQVCurve | % | 1 | 0 | no | low | 0-100 (5) |
@@ -125,7 +125,10 @@
 
 | field | basis |
 |---|---|
-| HR 92 to HR 97 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 92 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py reactive`): in mode 2 with grid type 8 the curve starts only above this grid voltage, 0.1 V |
+| HR 93 | **low:** the DSP uses it as the switch-off voltage that goes with HR 92 (📖), which fits the Modbus PDF; the switch-off was not run |
+| HR 94, HR 95 | **low:** the DSP compares them with the output power in % to switch the Q(V) modes on and off, for grid type 8 only (📖). That fits the Modbus PDF, but it was not run |
+| HR 96, HR 97 | **low:** the DSP turns each into a response filter, for Q(V) (HR 96) and over-frequency derating (HR 97), not into a plain delay (📖). The unit is open |
 
 ## Evidence
 

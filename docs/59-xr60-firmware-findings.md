@@ -134,11 +134,10 @@ Compared with what the per-register files say for another model:
 ## Not found
 
 [docs/60](60-xr60-dsp-and-per-pack.md) has since answered most of the first version of this list: the fault bits, IR 13, 14, 22, 67, 142-145 and
-175, the table behind IR 5000-5126, and the scales of HR 66, 74, 82, 101-103, 176 and 177. Still open:
+175, the table behind IR 5000-5126, and the scales of HR 66, 74, 82, 101-103, 176 and 177. [docs/61](61-xr60-dsp-emulator.md) added the DSP-side settings and the write order. Still open:
 
 - What IR 21 and 174 hold, and HR 500-611 and 1000-1020.
-- Scales of HR 198 and 237.
-- Safe write order between coupled holding registers.
+- The scale of HR 198.
 - Limits that depend on the power rating, which was 0 in the emulator, beyond the settings in docs/60.
 
 A capture of the dongle traffic of a real XR 60, with the app's readings beside it, would settle most scales.

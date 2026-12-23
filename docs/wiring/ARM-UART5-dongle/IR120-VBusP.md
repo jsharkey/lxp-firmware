@@ -79,7 +79,7 @@ links it from its p.52 QR code.
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 120 | VBusP | V | 0.1 | 1 | no | low | no |
+| IR 120 | VBusP | V | 0.1 | 1 | no | low name, medium unit | no |
 
 ### Where each register lives (XR 60)
 
@@ -91,7 +91,7 @@ links it from its p.52 QR code.
 
 | field | basis |
 |---|---|
-| IR 120 | **low:** Modbus PDF only; a DSP telemetry word served raw |
+| IR 120 | **low name, medium unit:** the DSP converts it with the same factor as IR 38 (📖), so 0.1 V. That it is half the bus is Modbus PDF only |
 
 ## Evidence
 

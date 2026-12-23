@@ -143,7 +143,7 @@ Writes accept 0, 1 and 3; anything else gets exception 3. The value is persisted
 
 | field | basis |
 |---|---|
-| HR 112 | **low:** Modbus PDF only; the write limits fit an enum |
+| HR 112 | **low:** Modbus PDF only for the values. The value reaches the DSP as the parallel-role bits, and the write limits fit an enum |
 
 ## Evidence
 

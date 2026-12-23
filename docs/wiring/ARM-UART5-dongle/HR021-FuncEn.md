@@ -211,21 +211,21 @@ manual wins.
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 21 bit 0 | FuncEn.EPSEn | bool | — | — | no | low | 0-1 (1) |
-| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | medium | 0-1 (0) |
 | HR 21 bit 2 | FuncEn.DRMSEn | bool | — | — | no | low | 0-1 (1) |
-| HR 21 bit 3 | FuncEn.LVRTEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 3 | FuncEn.LVRTEn | bool | — | — | no | medium | 0-1 (0) |
 | HR 21 bit 4 | FuncEn.AntiIslandEn | bool | — | — | no | low | 0-1 (1) |
-| HR 21 bit 5 | FuncEn.NeutralDetectEn | bool | — | — | no | low | 0-1 (0) |
-| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | low | 0-1 (1) |
-| HR 21 bit 7 | FuncEn.ACChargeEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 5 | FuncEn.NeutralDetectEn | bool | — | — | no | medium | 0-1 (0) |
+| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | medium | 0-1 (1) |
+| HR 21 bit 7 | FuncEn.ACChargeEn | bool | — | — | no | medium | 0-1 (0) |
 | HR 21 bit 8 | FuncEn.SWSeamlesslyEn | bool | — | — | no | low | 0-1 (0) |
 | HR 21 bit 9 | FuncEn.SetToStandby | enum | — | — | no | low | 0-1 (1) |
-| HR 21 bit 10 | FuncEn.ForcedDischgEn | bool | — | — | no | low | 0-1 (0) |
-| HR 21 bit 11 | FuncEn.ForcedChgEn | bool | — | — | no | low | 0-1 (0) |
-| HR 21 bit 12 | FuncEn.ISOEn | bool | — | — | no | low | 0-1 (1) |
-| HR 21 bit 13 | FuncEn.GFCIEn | bool | — | — | no | low | 0-1 (1) |
-| HR 21 bit 14 | FuncEn.DCIEn | bool | — | — | no | low | 0-1 (1) |
-| HR 21 bit 15 | FuncEn.FeedInGridEn | bool | — | — | no | low | 0-1 (1) |
+| HR 21 bit 10 | FuncEn.ForcedDischgEn | bool | — | — | no | medium | 0-1 (0) |
+| HR 21 bit 11 | FuncEn.ForcedChgEn | bool | — | — | no | medium | 0-1 (0) |
+| HR 21 bit 12 | FuncEn.ISOEn | bool | — | — | no | medium | 0-1 (1) |
+| HR 21 bit 13 | FuncEn.GFCIEn | bool | — | — | no | medium | 0-1 (1) |
+| HR 21 bit 14 | FuncEn.DCIEn | bool | — | — | no | medium | 0-1 (1) |
+| HR 21 bit 15 | FuncEn.FeedInGridEn | bool | — | — | no | medium | 0-1 (1) |
 
 ### Where each register lives (XR 60)
 
@@ -237,7 +237,22 @@ manual wins.
 
 | field | basis |
 |---|---|
-| HR 21 bit 0, HR 21 bit 1, HR 21 bit 2, HR 21 bit 3, HR 21 bit 4, HR 21 bit 5, HR 21 bit 6, HR 21 bit 7, HR 21 bit 8, HR 21 bit 9, HR 21 bit 10, HR 21 bit 11, HR 21 bit 12, HR 21 bit 13, HR 21 bit 14, HR 21 bit 15 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 21 bit 0 | **low:** the DSP reads it as its off-grid enable (📖), which fits the Modbus PDF, but it was not run |
+| HR 21 bit 1 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): power falls with frequency only while it is set |
+| HR 21 bit 2 | **low:** Modbus PDF only; it reaches the DSP, but nothing there was found to read it |
+| HR 21 bit 3 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): the DSP enters its ride-through state on a low or high grid voltage only while it is set |
+| HR 21 bit 4 | **low:** the DSP adds an anti-islanding disturbance to its output while it is set (📖); not run |
+| HR 21 bit 5 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): the neutral fault can only be raised while it is set. The limit is HR 242 |
+| HR 21 bit 6 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): turns the HR 63 power ramp on |
+| HR 21 bit 7 | **medium:** black-box on the ARM: inside its time window, the AC charge request (`0x08069714`) is raised only while this bit is set |
+| HR 21 bit 8 | **low:** the DSP reads it in its grid-loss transfer code (📖), which fits the Modbus PDF; not run |
+| HR 21 bit 9 | **low:** with it clear the DSP drops its run flag and stops (📖), which fits 0 = standby; not run |
+| HR 21 bit 10 | **medium:** black-box on the ARM: inside its time window, the forced discharge request (`0x08068c02`) is raised only while this bit is set |
+| HR 21 bit 11 | **medium:** black-box on the ARM: inside its time window, the PV first request (`0x08069100`) is raised only while this bit is set |
+| HR 21 bit 12 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): with it clear the DSP skips the insulation (ISO) self-test |
+| HR 21 bit 13 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): with it clear the DSP drops the GFCI fault |
+| HR 21 bit 14 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): the DCI (DC injection) fault is raised only while it is set |
+| HR 21 bit 15 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): clearing it sets the export limit to 0, and the ARM also zeroes HR 103 |
 
 ## Evidence
 

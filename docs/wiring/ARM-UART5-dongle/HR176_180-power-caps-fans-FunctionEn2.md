@@ -433,8 +433,8 @@ The manual is silent on HR 179 bits 0, 1, 4-7, 9 and 10.
 | HR 179 b1 | PVCTDirection | enum | — | — | no | low | 0-1 (0) |
 | HR 179 b2 | AFCIAlarmClr | enum | — | — | no | low | 0-1 (1) |
 | HR 179 b3 | BatWakeupEn | enum | — | — | no | low | 0-1 (0) |
-| HR 179 b4 | VoltWattEn | enum | — | — | no | low | 0-1 (0) |
-| HR 179 b5 | TriptimeUnit | enum | — | — | no | low | 0-1 (0) |
+| HR 179 b4 | VoltWattEn | enum | — | — | no | medium | 0-1 (0) |
+| HR 179 b5 | TriptimeUnit | enum | — | — | no | medium | 0-1 (0) |
 | HR 179 b6 | ActPowerCMDEn | enum | — | — | no | low | 0-1 (1) |
 | HR 179 b7 | GridPeakShavingEn | bool | — | — | no | low | 0-1 (0) |
 | HR 179 b8 | GenBoostEn | bool | — | — | no | low | 0-1 (0) |
@@ -464,8 +464,12 @@ The manual is silent on HR 179 bits 0, 1, 4-7, 9 and 10.
 | HR 176 | **medium:** Modbus PDF + firmware: the ARM sends it raw (black-box) and the DSP multiplies it by 100 W (📖), so 0.1 kW. 65535 is no limit |
 | HR 177 | **medium:** the manual names a rated generator power. Black-box (`tools/xr60_trace.py scales`): it is sent in the same place as HR 176, instead of it, while the generator is the source, so it has the same 0.1 kW scale |
 | HR 178 lo bit 0, HR 178 lo bits 1-7, HR 178 hi bit 0, HR 178 hi bits 1-7 | **n/a (not served):** the register answers a constant and reads no RAM |
-| HR 179 b0, HR 179 b1, HR 179 b2, HR 179 b3, HR 179 b4, HR 179 b5, HR 179 b6 | **low:** Modbus PDF only; the register is served and its use is not traced |
-| HR 179 b7, HR 179 b8 | **low:** the Modbus PDF does not name this bit; the name comes from other models and its use is not traced |
+| HR 179 b0 | **low:** the DSP uses it to flip the sign of the CT reading (📖), which fits the Modbus PDF; not run |
+| HR 179 b1, HR 179 b2, HR 179 b3, HR 179 b6 | **low:** Modbus PDF only; no DSP code was found that reads it |
+| HR 179 b4 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): power falls with grid voltage only while it is set |
+| HR 179 b5 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py grid`): multiplies every trip time by 10, so 0 = 10 ms and 1 = 0.1 s per count |
+| HR 179 b7 | **low:** the Modbus PDF does not name this bit. HR 206, HR 207-208 and HR 232 depend on it or go with it: writes to HR 206 and 232 are refused while it is clear |
+| HR 179 b8 | **low:** the Modbus PDF does not name this bit. The manual has a Gen Boost setting, and the DSP reads the bit in its power-limit code (📖), but nothing ties the two together |
 | HR 179 b9 | **low:** the Modbus PDF does not name this bit. The charge routines `0x08069100` and `0x08069714` do use SOC when it is clear and battery voltage when it is set |
 | HR 179 b10 | **low:** the Modbus PDF does not name this bit. The forced-discharge and smart-load routines do use SOC when it is clear and battery voltage when it is set |
 | HR 179 b11 | **medium:** the routine that compares SOC with HR 220/221 runs only when it is set (`0x0806a87c`), and the manual names the feature (Existing PV Link) |

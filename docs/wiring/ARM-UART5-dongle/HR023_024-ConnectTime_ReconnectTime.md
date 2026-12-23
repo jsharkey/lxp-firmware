@@ -109,8 +109,8 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 23 | ConnectTime | s | 1 | 0 | no | low | 0-600 (30) |
-| HR 24 | ReconnectTime | s | 1 | 0 | no | low | 0-3600 (30) |
+| HR 23 | ConnectTime | s | 1 | 0 | no | medium | 0-600 (30) |
+| HR 24 | ReconnectTime | s | 1 | 0 | no | medium | 0-3600 (30) |
 
 ### Where each register lives (XR 60)
 
@@ -123,7 +123,7 @@
 
 | field | basis |
 |---|---|
-| HR 23, HR 24 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 23, HR 24 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py grid`): they set the countdown before connecting to the grid, two half-second counts per unit. HR 24 is the one used after a fault, HR 23 otherwise |
 
 ## Evidence
 

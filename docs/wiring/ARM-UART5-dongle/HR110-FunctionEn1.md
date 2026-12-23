@@ -195,11 +195,11 @@ From `tools/write6k.py`:
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 110 bit 0 | FunctionEn1.ubPVGridOffEn | bool | — | — | no | low | 0-1 (0) |
-| HR 110 bit 1 | FunctionEn1.ubFastZeroExport | bool | — | — | no | low | 0-1 (0) |
-| HR 110 bit 2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | low | 0-1 (0) |
+| HR 110 bit 1 | FunctionEn1.ubFastZeroExport | bool | — | — | no | medium | 0-1 (0) |
+| HR 110 bit 2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | medium | 0-1 (0) |
 | HR 110 bit 3 | FunctionEn1.ubBatShared | bool | — | — | no | low | 0-1 (0) |
 | HR 110 bit 4 | FunctionEn1.ubChgLastEn | bool | — | — | no | low | 0-1 (0) |
-| HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | enum | — | — | no | low | 0-3 (0) |
+| HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | enum | — | — | no | medium name, low unit | 0-3 (0) |
 | HR 110 bit 7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | no | low | 0-1 (0) |
 | HR 110 bit 10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low | 0-1 (1) |
 | HR 110 bits 12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | low | 0-3 (0) |
@@ -216,9 +216,15 @@ From `tools/write6k.py`:
 
 | field | basis |
 |---|---|
-| HR 110 bit 0, HR 110 bit 1, HR 110 bit 2, HR 110 bit 3, HR 110 bit 4, HR 110 bits 5-6 | **low:** Modbus PDF only; the register is served and its use is not traced |
-| HR 110 bit 7, HR 110 bit 10 | **low:** the Modbus PDF does not name this bit; the name comes from other models and its use is not traced |
-| HR 110 bits 12-13 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 110 bit 0 | **low:** the DSP uses it to allow running from PV without a battery (📖), which fits the Modbus PDF; not run |
+| HR 110 bit 1 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): sets the export limit to 0. Writing it also clears HR 21 bit 15 and HR 103 |
+| HR 110 bit 2 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): widens the grid frequency window to 45.00-65.00 Hz. The manual has a Microgrid Link setting |
+| HR 110 bit 3 | **low:** the DSP shares battery data with parallel units when it is set (📖), which fits the Modbus PDF; not run |
+| HR 110 bit 4 | **low:** Modbus PDF only; nothing in the DSP was found to read it |
+| HR 110 bits 5-6 | **medium name, low unit:** black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): picks one of the DSP's CT scale factors, and the manual names a CT ratio setting. Codes 1, 2 and 3 scale as 3 : 2 : 1, which fits the manual's 3000:1, 2000:1 and 1000:1 but not the Modbus PDF's list, so the meaning of each value is open |
+| HR 110 bit 7 | **low:** the Modbus PDF does not name this bit; the name comes from other models and its use is not traced |
+| HR 110 bit 10 | **low:** the Modbus PDF does not name this bit. Black-box: the DSP does not connect to the grid while it is clear, which fits our name from other models, Hybrid mode |
+| HR 110 bits 12-13 | **low:** goes to the DSP with bits 5-6 and extends the same CT scale code (📖). That it is a PV CT ratio is Modbus PDF only |
 | HR 110 bit 14, HR 110 bit 15 | **low:** the Modbus PDF does not name this bit; the name comes from other models and its use is not traced |
 
 ## Evidence

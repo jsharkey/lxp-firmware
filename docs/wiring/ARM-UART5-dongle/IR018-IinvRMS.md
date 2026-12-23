@@ -75,7 +75,7 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 18 | IinvRMS | A | 0.01 | 2 | no | low | no |
+| IR 18 | IinvRMS | A | 0.01 | 2 | no | medium | no |
 
 ### Where each register lives (XR 60)
 
@@ -87,7 +87,7 @@
 
 | field | basis |
 |---|---|
-| IR 18 | **low:** Modbus PDF only; a DSP telemetry word served raw |
+| IR 18 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py readings`): the DSP multiplies it by the off-grid voltage to get apparent power in 0.1 VA, which works out only with 0.01 A per count |
 
 ## Evidence
 

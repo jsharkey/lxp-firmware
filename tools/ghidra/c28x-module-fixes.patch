@@ -1,0 +1,62 @@
+--- a/data/languages/tms320c28x_ext56.sinc
++++ b/data/languages/tms320c28x_ext56.sinc
+@@ -1320,9 +1320,16 @@
+ # Flags follow the simplified body: N,Z from ACC after, C inverted-borrow like SUB.
+ # Full pseudo-code (temp = ACC<<1 + P[31] - [loc32]; ACC:P shift dance) is issue-tracked.
+ :SUBCUL ACCreg, loc32  is rpt_phase=1 & op16=0x5617 ; loc32 & ACCreg  {
+-    local b:4 = loc32;
+-    $(C) = !(ACC < b);
+-    ACC = ACC - b;
++    # one divide step: ACC:P <<= 1, then subtract if it fits
++    local num:8 = (zext(ACC) << 1) | zext(P >> 31);
++    local den:8 = zext(loc32);
++    P = P << 1;
++    ACC = num:4;
++    $(C) = !(num < den);
++    if (num < den) goto <done>;
++    ACC = num:4 - den:4;
++    P = P + 1;
++    <done>
+     setNZ32(ACC);
+ }
+ # MOVX TL,loc16  0101 0110 0010 0001 : 0000 0000 LLLL LLLL  (sign-extend [loc16] into
+@@ -1340,22 +1347,22 @@
+ # SPRU430F p.259: N/Z conditioned on the destination -- set from AX only when loc16=@AX.
+ # @AH/@AL specialisations (issue #110). loc_full8 lives on word 2 in this 2-word encoding.
+ :MOV "@AH", "ACC<<#2..8"  is rpt_phase=1 & op16=0x562d ; ctx_AMODE=0 & loc_full8=0b10101000 & shft_hi4  {
+-    local v:4 = ACC << zext(shft_hi4:1); AH = v:2; setNZ16(AH);
++    local v:4 = ACC << (zext(shft_hi4:1) + 1); AH = v:2; setNZ16(AH);
+ }
+ :MOV "@AL", "ACC<<#2..8"  is rpt_phase=1 & op16=0x562d ; ctx_AMODE=0 & loc_full8=0b10101001 & shft_hi4  {
+-    local v:4 = ACC << zext(shft_hi4:1); AL = v:2; setNZ16(AL);
++    local v:4 = ACC << (zext(shft_hi4:1) + 1); AL = v:2; setNZ16(AL);
+ }
+ :MOV loc16, "ACC<<#2..8"  is rpt_phase=1 & op16=0x562d ; loc16 & shft_hi4  {
+-    local v:4 = ACC << zext(shft_hi4:1); loc16 = v:2;
++    local v:4 = ACC << (zext(shft_hi4:1) + 1); loc16 = v:2;
+ }
+ # MOVH loc16,ACC<<#2..8  0101 0110 0010 1111 : 0000 0SHF LLLL LLLL  (save high word).
+ # @AH/@AL specialisations (issue #110); same rationale as MOV loc16,ACC<<# above.
+ :MOVH "@AH", "ACC<<#2..8"  is rpt_phase=1 & op16=0x562f ; ctx_AMODE=0 & loc_full8=0b10101000 & shft_hi4  {
+-    local v:4 = ACC << zext(shft_hi4:1); AH = v(2); setNZ16(AH);
++    local v:4 = ACC << (zext(shft_hi4:1) + 1); AH = v(2); setNZ16(AH);
+ }
+ :MOVH "@AL", "ACC<<#2..8"  is rpt_phase=1 & op16=0x562f ; ctx_AMODE=0 & loc_full8=0b10101001 & shft_hi4  {
+-    local v:4 = ACC << zext(shft_hi4:1); AL = v(2); setNZ16(AL);
++    local v:4 = ACC << (zext(shft_hi4:1) + 1); AL = v(2); setNZ16(AL);
+ }
+ :MOVH loc16, "ACC<<#2..8"  is rpt_phase=1 & op16=0x562f ; loc16 & shft_hi4  {
+-    local v:4 = ACC << zext(shft_hi4:1); loc16 = v(2);
++    local v:4 = ACC << (zext(shft_hi4:1) + 1); loc16 = v(2);
+ }
+--- a/data/languages/tms320c28x_more.sinc
++++ b/data/languages/tms320c28x_more.sinc
+@@ -312,7 +312,7 @@
+     # V and OVC are documented as unaffected. N/Z reflect the FINAL ACC (both branches).
+     $(C) = !(num < den);
+     ACC = ACC << 1;                 # else: ACC <<= 1
+-    if (temp s<= 0) goto <done>;
++    if (temp s< 0) goto <done>;
+     ACC = temp:4 + 1;               # then: ACC = temp[31:0] + 1
+     <done>
+     setNZ32(ACC);

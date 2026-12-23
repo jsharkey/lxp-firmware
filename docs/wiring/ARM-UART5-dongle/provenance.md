@@ -820,9 +820,12 @@ decision (2026-12) **no 18kPV evidence or rating is carried over**.
 
 Tools: `tools/reg_ram_trace.py` (RAM behind each register), `tools/xr60_trace.py` (battery CAN, DSP telemetry, energy
 counters, power words, and what the settings switch) and `tools/write6k.py --xr60` (write limits and defaults). Results:
-[`docs/59`](../../59-xr60-firmware-findings.md) and, for the DSP image `FCAA-xx09_DSP_260715`, [`docs/60`](../../60-xr60-dsp-and-per-pack.md). The DSP was
-read, not run, so on its own it supports a rating only where a document gives the same meaning. Code comparisons were read by hand; the basis cells give the addresses. The emulator runs the ARM only, and no real XR 60 has
-been captured.
+[`docs/59`](../../59-xr60-firmware-findings.md) and, for the DSP image `FCAA-xx09_DSP_260715`, [`docs/60`](../../60-xr60-dsp-and-per-pack.md) and [`docs/61`](../../61-xr60-dsp-emulator.md).
+
+**The DSP is run too** (2026-12): `tools/xr60_dsp.py` and `tools/xr60_behave.py` write a register over Modbus on the ARM, pass the
+ARM's own frames to the DSP's own parser and call one DSP routine at a time. That counts as a black-box run, so it can carry a
+medium where a document gives the same meaning. DSP code that was only read (📖) stays low unless the basis cell says
+otherwise. Peripherals, interrupts and the control loops are not emulated, and no real XR 60 has been captured.
 
 ## The home columns (`12000XP home`, `18kPV home`)
 

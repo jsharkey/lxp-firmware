@@ -110,7 +110,7 @@ and the 6000XP manual v1.7.3 is silent.
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 108 | T1 | °C | 0.1 | 1 | no | low | no |
+| IR 108 | T1 | °C | 0.1 | 1 | no | low name, medium unit | no |
 | IR 109 | T2 | — | — | — | no | n/a (not served) | no |
 | IR 110 | T3 | — | — | — | no | n/a (not served) | no |
 | IR 111 | T4 | — | — | — | no | n/a (not served) | no |
@@ -130,7 +130,7 @@ and the 6000XP manual v1.7.3 is silent.
 
 | field | basis |
 |---|---|
-| IR 108 | **low:** Modbus PDF only; a DSP telemetry word served raw |
+| IR 108 | **low name, medium unit:** black-box on the ARM and DSP together (`tools/xr60_behave.py offgrid`): the over-temperature fault comes on when IR 64 or IR 108 goes 5.0 °C over its limit or below −40.0 °C; IR 65 is the third reading the same routine is given (📖). The DSP word is 0.1 °C. Which sensor each one is stays open |
 | IR 109 to IR 112 | **n/a (not served):** the register answers a constant and reads no RAM |
 
 ## Evidence
