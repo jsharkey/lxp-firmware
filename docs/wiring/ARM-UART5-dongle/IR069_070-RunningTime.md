@@ -7,7 +7,7 @@
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 69/70 | RunningTime | Running time | Seconds in operation. Clearing the energy record (HR 11) resets it. **12000XP:** Counts only in operating states 3 and up, so not in standby, fault or firmware update. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 69/70 | RunningTime | Running time | Seconds in operation. Clearing the energy record (HR 11) resets it. **12000XP:** Counts only in operating states 3 and up, so not in standby, fault or firmware update. **XR 60:** Counts in every state tried, standby and fault included. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ## Behavior
 
@@ -94,7 +94,7 @@ Neither is shown on the emulated segment LCD (`tools/seg6k.py`).
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 69/70 | RunningTime | s | 1 | 0 | no | low | no |
+| IR 69/70 | RunningTime | s | 1 | 0 | no | medium | no |
 
 ### Where each register lives (XR 60)
 
@@ -107,7 +107,7 @@ Neither is shown on the emulated segment LCD (`tools/seg6k.py`).
 
 | field | basis |
 |---|---|
-| IR 69, IR 70 | **low:** served, but the meaning is not traced on this model |
+| IR 69, IR 70 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): one 32-bit counter that adds 1 every two half-second ticks. Unlike the 12000XP it counts in every state tried, standby and fault included |
 
 ## Evidence
 

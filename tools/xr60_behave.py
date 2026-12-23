@@ -5,11 +5,12 @@ Each test writes holding registers over Modbus on the emulated ARM (FCAA-07xx), 
 DSP's own parser (FCAA-xx09, tools/dsp_emu.py), seeds the readings and calls one DSP routine. Nothing is patched.
 
   python3 tools/xr60_behave.py            all groups, one process each, about 1 min on 4 cores
-  python3 tools/xr60_behave.py GROUP...   grid, reactive, active, switches, readings, offgrid, response, enables, peak
+  python3 tools/xr60_behave.py GROUP...   grid, reactive, active, switches, readings, offgrid, response, enables, peak, status
 
-Same setup as tools/xr60_dsp.py. Percentages are of the 18.0 kW rating. Results: docs/61, docs/63.
+Same setup as tools/xr60_dsp.py. Percentages are of the 18.0 kW rating. Results: docs/61, docs/63, docs/64.
 """
 import os
+import random
 import struct
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -17,10 +18,14 @@ import subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dsp_emu import DspSim, DspError
 from xr60_dsp import arm, blocks, put, STUB
+from xr60_trace import FRAME, TAGS
 
 RATED = 180000                                   # 18.0 kW in 0.1 W
 STATE, SYSTYPE, COUNTRY = 0x12814, 0x12ac1, 0x12ac0
 FAULT, WARN = 0x12821, 0x12823
+# everything the DSP measuring task 0x8e5fd calls
+MEASURE = (0x88035, 0x88b97, 0x890eb, 0x892d2, 0x89527, 0x89589, 0x897f2, 0x8a25a, 0x8aef0, 0x8b832, 0x8c3a6, 0x8c796, 0x8caab,
+           0x8cc44, 0x8cd40, 0x8ce09, 0x8d22c, 0x8d330, 0x8d382, 0x8dad0, 0x8dc2f, 0x8dcc1, 0x8de8a, 0x8e033, 0x8e10a, 0xa1f26)
 
 
 class Rig:
@@ -692,8 +697,80 @@ def peak(r):
         print("HR 110 b4=%d (charge last): charge power allowed (W) while exporting 0, 3000, 6000 W, charging 2000 W: %s" % (on, o))
 
 
+def status(r):
+    """Input registers whose source is a DSP status word. Each DSP frame goes through the ARM's own parser."""
+    d, s = r.d, r.s
+
+    def ir(record):
+        d.w(0x12dc0, *[0] * 0x60)
+        d.call(0x9c7ff, al=0, ah=record)
+        f = bytes(x & 255 for x in d.r(0x12dc0, 0x60))
+        s.restore(r.s0)
+        s.uc.mem_write(FRAME, f)
+        s.call(TAGS, (0,))
+        return r.w.bank("ir")
+
+    for n, leg in ((0, 1), (1, 2), (2, 3), (14, 1), (15, 1)):
+        d.restore()
+        r.set({0x12ccc: 3, 0x12cc3: 0, 0x12cc4: 99, 0x11f07: 0, 0x11f09: 0, 0x11ec7: 0})
+        d.w(0x12ee8, *[int(i < n) for i in range(16)])
+        try:
+            d.call(0x98cb5, limit=60000)
+        except DspError:
+            pass
+        count = {a: d.r(a) for a in (0x11f07, 0x11f09)}
+        d.restore()
+        r.set({**count, 0x11f1b: leg, 0x11ec7: 0, 0x12cc0: 0, 0x11a5c: 0x1c00, 0x11a5e: 0})
+        d.call(0x8dcc1)
+        angle, b = d.r(0x119a4), ir(4)
+        print("%2d other units heard, leg input %d: IR 113 bits 8-15 = %d, bits 2-3 = %d, output angle word %d" % (
+            n, leg, b[113] >> 8, b[113] >> 2 & 3, angle))
+
+    F = {4: 0x9a57f, 0xc: 0x9a8b2, 0x10: 0x9aa7b, 0x14: 0x9ac0a}
+    clear = {a: 0 for a in (0x12818, 0x12820, 0x12821, 0x12822, 0x12823, 0x11ec5, 0x11ec6, 0x11ec3, 0x11ec7, 0x127c7, 0x127c8, 0x127c9,
+                            0x127ca, 0x11a5c, 0x11a5d, 0x11a5e, 0x11a5f, 0x11a62, 0x11dc8, 0x11dca, 0x11dcb, 0x12824, 0x12825, 0x12827,
+                            0x12828, 0x1281e, 0x12adc, 0x11fbe, 0x11f08, 0x11f1b)}
+    clear.update({0x12adb: 1, 0x127ce: 1, 0x127cf: 3, 0x11dc7: 0x2000, 0x12ac7: 1})
+    for name, x in (("stopped by the ARM", {0x12adb: 0}), ("fault", {0x12820: 4}), ("over-current or parallel stop", {0x127c7: 0x40}), ("grid lost", {})):
+        o = []
+        for state, fn in F.items():
+            d.restore()
+            r.set({**clear, STATE: state, **x})
+            d.call(fn)
+            o.append("0x%02x -> 0x%02x, IR 21 = %04x" % (state, d.r(STATE), ir(5)[21]))
+        print("%s: %s" % (name, "; ".join(o)))
+
+    q, last = random.Random(1), set()
+    d.restore()
+    for _ in range(6):
+        for a in range(0x12000, 0x12240, 8):
+            d.w(a, *[q.randrange(300) for _ in range(8)])
+        d.w(0x1213b, 1)
+        last.add(ir(7)[147])
+    f = bytearray(0x60)
+    f[0], f[25] = 7, 0x5a
+    s.restore(r.s0)
+    s.uc.mem_write(FRAME, bytes(f))
+    s.call(TAGS, (0,))
+    print("record 7 built by the DSP from 6 random states: IR 147 = %s; with its last byte forced to 0x5a: %04x" % (
+        ", ".join("%04x" % x for x in sorted(last)), r.w.bank("ir")[147]))
+
+    # the measuring task never returns: stub what it calls and stop it after some passes
+    d.restore()
+    d.hook(*MEASURE)
+    for name, bits in (("neither", 0), ("grid", 4), ("generator", 0x400), ("both", 0x404)):
+        d.restore()
+        r.set({0x12c1c: 0x7f, 0x11dc9: bits, 0x11718: 0, 0x11719: 0, 0x11880: 2400, 0x11895: 6000, 0x11884: 2391, 0x11896: 5991})
+        try:
+            d.call(0x8e5fd, limit=20000)
+        except DspError:
+            pass
+        print("signal present: %s: IR 12, 15 words = %d, %d; IR 121, 122 words = %d, %d" % (
+            (name,) + tuple(d.r(a) for a in (0x11880, 0x11895, 0x11884, 0x11896))))
+
+
 GROUPS = {"grid": grid, "reactive": reactive, "active": active, "switches": switches, "readings": readings, "offgrid": offgrid,
-          "response": response, "enables": enables, "peak": peak}
+          "response": response, "enables": enables, "peak": peak, "status": status}
 
 
 def main(names):

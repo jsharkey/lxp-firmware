@@ -470,7 +470,7 @@ def read_docs(scopes=None):
                     if scopes and reg not in scopes[m][space]:
                         continue
                     key = (m, space, reg, bits)
-                    if r[6] == "n/a (not served)" or r[6] == "n/a (unused)" and m == old.GB:
+                    if r[6] == "n/a (not served)" or r[6] == "n/a (unused)" and (m == old.GB or space == "IR"):
                         out[key[:3] + (None,)] = "not_served" if "served" in r[6] else "always_0"
                         continue
                     while isinstance(out.get(key), dict):  # another meaning, by another setting

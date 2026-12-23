@@ -89,10 +89,10 @@ IR:
   77 b1: {field: ACCoupleFlow, unit: bool, rating: medium}
   77 b2: {field: ACCoupleActive, unit: bool, rating: high, traced: true, home: "shows the AC-couple block", note: "Enabled (HR 179 bit 11) and engaged."}
   77 b3: {field: SmartLoadFlow, unit: bool, rating: low}
-  77 b4: {field: SmartLoadActive, unit: bool, rating: medium, override: high, provisional: true, note: "0 also when the firmware is older than 07xx, which has no Smart Load flags. The rating waits for a test on a real unit."}
+  77 b4: {field: SmartLoadActive, unit: bool, rating: medium, override: high, provisional: true, note: "Enabled (HR 179 bit 13) and engaged. 0 also when the firmware is older than 07xx, which has no Smart Load flags. The rating waits for a test on a real unit."}
   77 b5: {field: StatusBit77_5, unit: bool, rating: low, note: "So the word reads 0x20 at boot."}
   77 b6-15: {field: StatusBits77_6, unit: bits, rating: low}
-  79: {field: BatPackGroups, scale: 1, decimals: 0, rating: low, note: "The highest CAN pack index divided by 4, plus 1."}
+  79: {field: BatPackGroups, scale: 1, decimals: 0, rating: low, note: "Groups of four: the highest CAN pack index divided by 4, plus 1."}
   80: {field: BatTypeEcho, rating: low, home_note: "user override: not on home; evidence alone: no", note: "Bits 0-1 are HR 0 bits 8-9. Bits 2-6 are HR 0 bits 10-14."}
   81: {field: MaxChgCurr, unit: A, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "A working value: it moves slowly toward the BMS's limit and drops as the battery nears full. Lead-acid: from HR 101."}
   82: {field: MaxDischgCurr, unit: A, scale: 0.1, decimals: 1, rating: high, traced: true, note: "A working value: it moves slowly toward the BMS's limit. Lead-acid: from HR 102."}

@@ -30,11 +30,11 @@ codes on some model or firmware. A `—` isn't served.
 | IR 18 |  | `IinvRMS`, 0.01 A, medium | `IinvRMS`, 0.01 A, low | `IinvRMS`, 0.01 A, medium | `IinvRMS`, 0.01 A, medium | … |
 | IR 19 |  | `PF`, 0.001 , medium | `PF`, 0.001 , low | `PF`, 0.001 , low | `PF`, 0.001 , medium | … |
 | IR 20 |  | `VepsR`, 0.1 V, very high | `VepsR`, 0.1 V, very high | `VepsR`, 0.1 V, very high | `VepsR`, 0.1 V, medium | … |
-| IR 21 | ⚠️ | `RunTrace_NextStatus`, 1 , high | `ExitReason1`, 1 , high | `RunTrace_NextStatus`, 1 , high | `VepsS` (unconfirmed), low | … |
+| IR 21 | ⚠️ | `RunTrace_NextStatus`, 1 , high | `ExitReason1`, 1 , high | `RunTrace_NextStatus`, 1 , high | `ExitReason1`, low | … |
 | IR 22 |  | `ExitReason2`, 1 , medium | `ExitReason2`, 1 , high | `VepsT` (unconfirmed), 1 , low | `ExitReason2`, low | … |
-| IR 23 |  | `Feps`, 0.01 Hz, very high | `Feps`, 0.01 Hz, very high | `Feps`, 0.01 Hz, very high | `Feps`, 0.01 Hz, low name, medium unit | … |
+| IR 23 |  | `Feps`, 0.01 Hz, very high | `Feps`, 0.01 Hz, very high | `Feps`, 0.01 Hz, very high | `Feps`, 0.01 Hz, medium | … |
 | IR 24 |  | `Peps`, 1 W, very high | `Peps`, 1 W, very high | `Peps`, 1 W, very high | `Peps`, 1 W, medium | … |
-| IR 25 |  | `Seps`, 1 VA, very high | `Seps`, 1 VA, very high | `Seps`, 1 VA, very high | `Seps`, 1 VA, low | … |
+| IR 25 |  | `Seps`, 1 VA, very high | `Seps`, 1 VA, very high | `Seps`, 1 VA, very high | `Seps`, 1 VA, medium | … |
 | IR 26 |  | `Ptogrid`, 1 W, low (user override) | `Ptogrid`, 1 W, very high | `Ptogrid`, 1 W, low (user override) | `Ptogrid`, 1 W, medium | … |
 | IR 27 |  | `Ptouser`, 1 W, very high | `Ptouser`, 1 W, very high | `Ptouser`, 1 W, very high | `Ptouser`, 1 W, medium | … |
 | IR 28 |  | `Epv1_day`, 0.1 kWh, very high | `Epv1_day`, 0.1 kWh, very high | `Epv1_day`, 0.1 kWh, very high | `Epv1_day`, 0.1 kWh, medium | … |
@@ -75,21 +75,21 @@ codes on some model or firmware. A `—` isn't served.
 | IR 63 |  | `WarningCode` high word, bits, very high | `WarningCode` high word, bits, very high | `WarningCode` high word, bits, very high | `WarningCode` high word, bits, medium | … |
 | IR 64 |  | — | `Tinner`, 1 °C, high | `Tinner`, 1 °C, medium | `Tinner`, 1 °C, low name, medium unit | … |
 | IR 65 |  | `Tradiator1`, 1 °C, very high | `Tradiator1`, 1 °C, high | `Tradiator1`, 1 °C, very high | `Tradiator1`, 1 °C, low name, medium unit | … |
-| IR 66 |  | `Tradiator2`, 1 °C, very high | `Tradiator2`, 1 °C, high | `Tradiator2`, 1 °C, very high | `Tradiator2`, 1 °C, low | … |
+| IR 66 |  | `Tradiator2`, 1 °C, very high | `Tradiator2`, 1 °C, high | `Tradiator2`, 1 °C, very high | `Tradiator2`, 1 °C, low name, medium unit | … |
 | IR 67 | ⚠️ | — | `OcpCount`, 1 , high | `Tbat`, 1 °C, medium | `OcpCount`, 1 count, low | … |
 | IR 68 |  | `Uart4Status`, low | `Uart4Status` (unconfirmed), low | `Uart4Status` (unconfirmed), low | `Uart4Status` (unconfirmed), low | … |
-| IR 69 |  | `RunningTime` low word, 1 s, medium | `RunningTime` low word, 1 s, low | `RunningTime` low word, 1 s, medium | `RunningTime` low word, 1 s, low | … |
-| IR 70 |  | `RunningTime` high word, 1 s, medium | `RunningTime` high word, 1 s, low | `RunningTime` high word, 1 s, medium | `RunningTime` high word, 1 s, low | … |
-| IR 71 |  | b0-3 `AutoTestStart`, 1 , medium<br>b4-7 `ubAutoTestStatus`, 1 , low<br>b8-11 `ubAutoTestStep`, 1 , low | b0-3 `AutoTestStart`, 1 , low<br>b4-7 `ubAutoTestStatus`, 1 , low<br>b8-11 `ubAutoTestStep`, 1 , low | b0-3 `AutoTestStart`, 1 , low<br>b4-7 `ubAutoTestStatus`, 1 , low<br>b8-11 `ubAutoTestStep`, 1 , low | b0-3 `AutoTestStart`, 1 , low<br>b4-7 `ubAutoTestStatus`, 1 , low<br>b8-11 `ubAutoTestStep`, 1 , low | … |
-| IR 72 |  | `wAutoTestLimit`, 0.1 V / 0.01 Hz (by step), low | `wAutoTestLimit`, 0.1 V / 0.01 Hz (by step), low | `wAutoTestLimit`, 0.1 V / 0.01 Hz (by step), low | `wAutoTestLimit`, 0.1 V / 0.01 Hz (by step), low | … |
-| IR 73 | 📏 | `uwAutoTestDefaultTime`, 1 ms, low | `uwAutoTestDefaultTime`, 0.01 s, low | `uwAutoTestDefaultTime`, 1 ms, low | `uwAutoTestDefaultTime`, 1 ms, low | … |
-| IR 74 |  | `uwAutoTestTripValue`, 0.1 V / 0.01 Hz (by step), low | `uwAutoTestTripValue`, 0.1 V / 0.01 Hz (by step), low | `uwAutoTestTripValue`, 0.1 V / 0.01 Hz (by step), low | `uwAutoTestTripValue`, 0.1 V / 0.01 Hz (by step), low | … |
-| IR 75 |  | `uwAutoTestTripTime`, 1 ms, low | `uwAutoTestTripTime`, 1 ms, low | `uwAutoTestTripTime`, 1 ms, low | `uwAutoTestTripTime`, 1 ms, low | … |
+| IR 69 |  | `RunningTime` low word, 1 s, medium | `RunningTime` low word, 1 s, low | `RunningTime` low word, 1 s, medium | `RunningTime` low word, 1 s, medium | … |
+| IR 70 |  | `RunningTime` high word, 1 s, medium | `RunningTime` high word, 1 s, low | `RunningTime` high word, 1 s, medium | `RunningTime` high word, 1 s, medium | … |
+| IR 71 |  | b0-3 `AutoTestStart`, 1 , medium<br>b4-7 `ubAutoTestStatus`, 1 , low<br>b8-11 `ubAutoTestStep`, 1 , low | b0-3 `AutoTestStart`, 1 , low<br>b4-7 `ubAutoTestStatus`, 1 , low<br>b8-11 `ubAutoTestStep`, 1 , low | b0-3 `AutoTestStart`, 1 , low<br>b4-7 `ubAutoTestStatus`, 1 , low<br>b8-11 `ubAutoTestStep`, 1 , low | b0-3 `AutoTestStart`, 1 , medium<br>b4-7 `ubAutoTestStatus`, 1 , medium<br>b8-11 `ubAutoTestStep`, 1 , medium | … |
+| IR 72 |  | `wAutoTestLimit`, 0.1 V / 0.01 Hz (by step), low | `wAutoTestLimit`, 0.1 V / 0.01 Hz (by step), low | `wAutoTestLimit`, 0.1 V / 0.01 Hz (by step), low | `wAutoTestLimit`, 0.1 V / 0.01 Hz (by step), medium | … |
+| IR 73 | 📏 | `uwAutoTestDefaultTime`, 1 ms, low | `uwAutoTestDefaultTime`, 0.01 s, low | `uwAutoTestDefaultTime`, 1 ms, low | `uwAutoTestDefaultTime`, 0.01 s, medium | … |
+| IR 74 |  | `uwAutoTestTripValue`, 0.1 V / 0.01 Hz (by step), low | `uwAutoTestTripValue`, 0.1 V / 0.01 Hz (by step), low | `uwAutoTestTripValue`, 0.1 V / 0.01 Hz (by step), low | `uwAutoTestTripValue`, 0.1 V / 0.01 Hz (by step), medium | … |
+| IR 75 |  | `uwAutoTestTripTime`, 1 ms, low | `uwAutoTestTripTime`, 1 ms, low | `uwAutoTestTripTime`, 1 ms, low | `uwAutoTestTripTime`, 1 ms, medium | … |
 | IR 76 |  | `StatusBits76`, low | `StatusBits76` (unconfirmed), low | `StatusBits76` (unconfirmed), low | `StatusBits76` (unconfirmed), low | … |
-| IR 77 | ⚠️ | b0 `ACInputType`, 1 , high<br>b1 `ACCoupleFlow`, medium<br>b2 `ACCoupleActive`, high<br>b3 `SmartLoadFlow`, low<br>b4 `SmartLoadActive`, high (user override, provisional)<br>b5 `StatusBit77_5`, low<br>b6-15 `StatusBits77_6`, bits, low | b0 `ACInputType`, 1 , medium<br>b1 `ACCoupleFlow`, low<br>b2 `ACCoupleActive`, high<br>b3 `SmartLoadFlow` (unconfirmed), low<br>b4 `SmartLoadActive` (unconfirmed), low<br>b5 `StatusBit77_5` (unconfirmed), low<br>b6-15 `StatusBits77_6`, bits, low | b0 `ACInputType`, 1 , high<br>b1 `ACCoupleFlow`, low<br>b2 `ACCoupleActive`, high<br>b3 `SmartLoadFlow`, low<br>b4 `SmartLoadActive`, high (user override, provisional)<br>b5 `StatusBit77_5`, low<br>b6-15 `StatusBits77_6`, bits, low | b0 `ACInputType`, 1 , medium<br>b1 `ACCoupleFlow` (unconfirmed), low<br>b2 `ACCoupleActive` (unconfirmed), low<br>b3 `SmartLoadFlow` (unconfirmed), low<br>b4 `SmartLoadActive` (unconfirmed), low<br>b5 `StatusBit77_5` (unconfirmed), low<br>b6-15 `StatusBits77_6`, bits, low | … |
-| IR 78 |  | — | `Word78`, low | — | `Word78`, low | … |
-| IR 79 |  | `BatPackGroups`, 1 , low | `BatPackGroups` (unconfirmed), 1 , low | `BatPackGroups` (unconfirmed), 1 , low | `BatPackGroups` (unconfirmed), 1 , low | … |
-| IR 80 |  | `BatTypeEcho`, low | `BatTypeEcho` (unconfirmed), low | `BatTypeEcho` (unconfirmed), low | `BatTypeEcho` (unconfirmed), low | … |
+| IR 77 | ⚠️ | b0 `ACInputType`, 1 , high<br>b1 `ACCoupleFlow`, medium<br>b2 `ACCoupleActive`, high<br>b3 `SmartLoadFlow`, low<br>b4 `SmartLoadActive`, high (user override, provisional)<br>b5 `StatusBit77_5`, low<br>b6-15 `StatusBits77_6`, bits, low | b0 `ACInputType`, 1 , medium<br>b1 `ACCoupleFlow`, low<br>b2 `ACCoupleActive`, high<br>b3 `SmartLoadFlow` (unconfirmed), low<br>b4 `SmartLoadActive` (unconfirmed), low<br>b5 `StatusBit77_5` (unconfirmed), low<br>b6-15 `StatusBits77_6`, bits, low | b0 `ACInputType`, 1 , high<br>b1 `ACCoupleFlow`, low<br>b2 `ACCoupleActive`, high<br>b3 `SmartLoadFlow`, low<br>b4 `SmartLoadActive`, high (user override, provisional)<br>b5 `StatusBit77_5`, low<br>b6-15 `StatusBits77_6`, bits, low | b0 `ACInputType`, 1 , medium<br>b1 `ACCoupleFlow`, medium<br>b2 `ACCoupleActive`, medium<br>b3 `SmartLoadFlow`, medium<br>b4 `SmartLoadActive`, medium<br>b5 `StatusBit77_5` (unconfirmed), low<br>b6-15 `StatusBits77_6`, bits, low | … |
+| IR 78 | ⚠️ | — | `Word78`, low | — | `HardwareStraps`, low | … |
+| IR 79 |  | `BatPackGroups`, 1 , low | `BatPackGroups` (unconfirmed), 1 , low | `BatPackGroups` (unconfirmed), 1 , low | `BatPackGroups`, 1 , low | … |
+| IR 80 |  | `BatTypeEcho`, low | `BatTypeEcho` (unconfirmed), low | `BatTypeEcho` (unconfirmed), low | `BatTypeEcho`, low | … |
 | IR 81 |  | `MaxChgCurr`, 0.1 A, very high | `MaxChgCurr`, 0.1 A, very high | `MaxChgCurr`, 0.1 A, very high | `MaxChgCurr`, 0.1 A, medium | … |
 | IR 82 |  | `MaxDischgCurr`, 0.1 A, high | `MaxDischgCurr`, 0.1 A, very high | `MaxDischgCurr`, 0.1 A, high | `MaxDischgCurr`, 0.1 A, medium | … |
 | IR 83 |  | `ChargeVoltRef`, 0.1 V, very high | `ChargeVoltRef`, 0.1 V, very high | `ChargeVoltRef`, 0.1 V, very high | `ChargeVoltRef`, 0.1 V, medium | … |
@@ -122,7 +122,7 @@ codes on some model or firmware. A `—` isn't served.
 | IR 110 |  | — | — | — | — | … |
 | IR 111 |  | — | — | — | — | … |
 | IR 112 |  | — | — | — | — | … |
-| IR 113 | 📏 | b0-1 `MasterOrSlave`, 1 , conflict<br>b2-3 `SingleOrThreePhase`, 1 , high<br>b8-15 `ParallelNum`, 1 count, very high | b0-1 `MasterOrSlave`, 1 , very high<br>b2-3 `SingleOrThreePhase`, 1 , very high<br>b8-15 `ParallelNum`, 1 count, very high | b0-1 `MasterOrSlave`, 1 , medium<br>b2-3 `SingleOrThreePhase`, 1 , high<br>b8-15 `ParallelNum`, 1 count, very high | b0-1 `MasterOrSlave`, 1 , low<br>b2-3 `SingleOrThreePhase`, 1 , low<br>b8-15 `ParallelNum`, 1 count, low | … |
+| IR 113 | 📏 | b0-1 `MasterOrSlave`, 1 , conflict<br>b2-3 `SingleOrThreePhase`, 1 , high<br>b8-15 `ParallelNum`, 1 count, very high | b0-1 `MasterOrSlave`, 1 , very high<br>b2-3 `SingleOrThreePhase`, 1 , very high<br>b8-15 `ParallelNum`, 1 count, very high | b0-1 `MasterOrSlave`, 1 , medium<br>b2-3 `SingleOrThreePhase`, 1 , high<br>b8-15 `ParallelNum`, 1 count, very high | b0-1 `MasterOrSlave`, 1 , medium<br>b2-3 `SingleOrThreePhase`, 1 , medium<br>b8-15 `ParallelNum`, 1 count, medium | … |
 | IR 114 |  | — | `Pload_home`, 1 W, high | — | `Pload_home`, 1 W, low | … |
 | IR 115 |  | `SerialNumber` word 1 of 5, ASCII, high | `SerialNumber` word 1 of 5, ASCII, high | `SerialNumber` word 1 of 5, ASCII, high | `SerialNumber` word 1 of 5, ASCII, low | … |
 | IR 116 |  | `SerialNumber` word 2 of 5, ASCII, high | `SerialNumber` word 2 of 5, ASCII, high | `SerialNumber` word 2 of 5, ASCII, high | `SerialNumber` word 2 of 5, ASCII, low | … |
@@ -130,8 +130,8 @@ codes on some model or firmware. A `—` isn't served.
 | IR 118 |  | `SerialNumber` word 4 of 5, ASCII, high | `SerialNumber` word 4 of 5, ASCII, high | `SerialNumber` word 4 of 5, ASCII, high | `SerialNumber` word 4 of 5, ASCII, low | … |
 | IR 119 |  | `SerialNumber` word 5 of 5, ASCII, high | `SerialNumber` word 5 of 5, ASCII, high | `SerialNumber` word 5 of 5, ASCII, high | `SerialNumber` word 5 of 5, ASCII, low | … |
 | IR 120 |  | `VBusP`, 0.1 V, very high | `VBusP`, 0.1 V, very high | `VBusP`, 0.1 V, very high | `VBusP`, 0.1 V, low name, medium unit | … |
-| IR 121 |  | `GenVolt`, 0.1 V, very high | `GenVolt`, 0.1 V, very high | `GenVolt`, 0.1 V, very high | `GenVolt`, 0.1 V, low name, medium unit | always 0 |
-| IR 122 | ⚠️ | `GenFreq`, 0.01 Hz, very high | `GenFreq`, 0.01 Hz, very high | `GenFreq`, 0.01 Hz, very high | `GenFreq`, 0.01 Hz, low | `FaultCode` low word, bits, medium |
+| IR 121 |  | `GenVolt`, 0.1 V, very high | `GenVolt`, 0.1 V, very high | `GenVolt`, 0.1 V, very high | `GenVolt`, 0.1 V, medium | always 0 |
+| IR 122 | ⚠️ | `GenFreq`, 0.01 Hz, very high | `GenFreq`, 0.01 Hz, very high | `GenFreq`, 0.01 Hz, very high | `GenFreq`, 0.01 Hz, medium | `FaultCode` low word, bits, medium |
 | IR 123 | ⚠️ | `UptimeSeconds`, 1 s, medium | `GenPower`, 1 W, high (user override) | `GenPower` (unconfirmed), low | `GenPower`, 1 W, medium | `FaultCode` high word, bits, medium |
 | IR 124 | ⚠️ | `StatusBytes`, bits, low | `Egen_day`, 0.1 kWh, high | `Egen_day` (unconfirmed), low | `Egen_day`, 0.1 kWh, medium | `WarningCode` low word, bits, medium |
 | IR 125 | ⚠️ | `ArmFlags` low word, bits, low | `Egen_all` low word, 0.1 kWh, high | `ArmFlags` low word, bits, low | `Egen_all` low word, 0.1 kWh, medium | `WarningCode` high word, bits, medium |
@@ -140,8 +140,8 @@ codes on some model or firmware. A `—` isn't served.
 | IR 128 |  | `EPSVoltL2N`, 0.1 V, very high | `EPSVoltL2N`, 0.1 V, very high | `EPSVoltL2N`, 0.1 V, very high | `EPSVoltL2N`, 0.1 V, medium | … |
 | IR 129 |  | `Peps_L1N`, 1 W, very high | `Peps_L1N`, 1 W, very high | `Peps_L1N`, 1 W, very high | `Peps_L1N`, 1 W, medium | … |
 | IR 130 |  | `Peps_L2N`, 1 W, very high | `Peps_L2N`, 1 W, very high | `Peps_L2N`, 1 W, very high | `Peps_L2N`, 1 W, medium | … |
-| IR 131 |  | `Seps_L1N`, 1 VA, very high | `Seps_L1N`, 1 VA, very high | `Seps_L1N`, 1 VA, very high | `Seps_L1N`, 1 VA, low | … |
-| IR 132 |  | `Seps_L2N`, 1 VA, very high | `Seps_L2N`, 1 VA, very high | `Seps_L2N`, 1 VA, very high | `Seps_L2N`, 1 VA, low | … |
+| IR 131 |  | `Seps_L1N`, 1 VA, very high | `Seps_L1N`, 1 VA, very high | `Seps_L1N`, 1 VA, very high | `Seps_L1N`, 1 VA, medium | … |
+| IR 132 |  | `Seps_L2N`, 1 VA, very high | `Seps_L2N`, 1 VA, very high | `Seps_L2N`, 1 VA, very high | `Seps_L2N`, 1 VA, medium | … |
 | IR 133 |  | `EepsL1N_day`, 0.1 kWh, very high | `EepsL1N_day`, 0.1 kWh, very high | `EepsL1N_day`, 0.1 kWh, very high | `EepsL1N_day`, 0.1 kWh, low name, medium unit | … |
 | IR 134 |  | `EepsL2N_day`, 0.1 kWh, very high | `EepsL2N_day`, 0.1 kWh, very high | `EepsL2N_day`, 0.1 kWh, very high | `EepsL2N_day`, 0.1 kWh, low name, medium unit | … |
 | IR 135 |  | `EepsL1N_all` low word, 0.1 kWh, very high | `EepsL1N_all` low word, 0.1 kWh, very high | `EepsL1N_all` low word, 0.1 kWh, very high | `EepsL1N_all` low word, 0.1 kWh, low name, medium unit | … |
@@ -156,12 +156,12 @@ codes on some model or firmware. A `—` isn't served.
 | IR 144 | ⚠️ | b0-3 `AFCIFlag_ArcAlarm`, high<br>b4-7 `AFCIFlag_SelfTestResult`, low | `LimitReason`, high | b0-3 `AFCIFlag_ArcAlarm`, high<br>b4-7 `AFCIFlag_SelfTestResult`, low | `LimitReason`, low | — |
 | IR 145 | ⚠️ | `AFCI_ArcCH1`, raw, medium | `StatusPre_SubStatus`, raw, high | `AFCI_ArcCH1`, raw, medium | `StatusPre_SubStatus`, low | — |
 | IR 146 | ⚠️ | `AFCI_ArcCH2`, raw, medium | `AFCI_ArcCH2` (unconfirmed), raw, low | `AFCI_ArcCH2`, raw, medium | `GenRelayCount`, 1 count, low | — |
-| IR 147 |  | `AFCI_ArcCH3`, raw, medium | `AFCI_ArcCH3` (unconfirmed), raw, low | `AFCI_ArcCH3`, raw, medium | `AFCI_ArcCH3` (unconfirmed), raw, low | — |
+| IR 147 |  | `AFCI_ArcCH3`, raw, medium | `AFCI_ArcCH3` (unconfirmed), raw, low | `AFCI_ArcCH3`, raw, medium | always 0 | — |
 | IR 148 | ⚠️ | `AFCI_ArcCH4`, raw, medium | `AFCI_ArcCH4` (unconfirmed), raw, low | `AFCI_ArcCH4`, raw, medium | `RelayGridReason`, low | — |
-| IR 149 |  | `AFCI_MaxArcCH1`, raw, medium | `AFCI_MaxArcCH1` (unconfirmed), raw, low | `AFCI_MaxArcCH1`, raw, medium | `AFCI_MaxArcCH1` (unconfirmed), raw, low | — |
-| IR 150 |  | `AFCI_MaxArcCH2`, raw, medium | `AFCI_MaxArcCH2` (unconfirmed), raw, low | `AFCI_MaxArcCH2`, raw, medium | `AFCI_MaxArcCH2` (unconfirmed), raw, low | — |
+| IR 149 | ⚠️ | `AFCI_MaxArcCH1`, raw, medium | `AFCI_MaxArcCH1` (unconfirmed), raw, low | `AFCI_MaxArcCH1`, raw, medium | `BatFWUpdateResult`, low | — |
+| IR 150 | ⚠️ | `AFCI_MaxArcCH2`, raw, medium | `AFCI_MaxArcCH2` (unconfirmed), raw, low | `AFCI_MaxArcCH2`, raw, medium | `DspStartFlags`, low | — |
 | IR 151 | ⚠️ | `AFCI_MaxArcCH3`, raw, medium | `AFCI_MaxArcCH3` (unconfirmed), raw, low | `AFCI_MaxArcCH3`, raw, medium | `ParallelStartReason`, low | — |
-| IR 152 |  | `AFCI_MaxArcCH4`, raw, medium | `AFCI_MaxArcCH4` (unconfirmed), raw, low | `AFCI_MaxArcCH4`, raw, medium | `AFCI_MaxArcCH4` (unconfirmed), raw, low | — |
+| IR 152 | ⚠️ | `AFCI_MaxArcCH4`, raw, medium | `AFCI_MaxArcCH4` (unconfirmed), raw, low | `AFCI_MaxArcCH4`, raw, medium | `ArmEventCount`, 1 count, low | — |
 | IR 193 |  | `VgridL1N`, 0.1 V, high | — | `VgridL1N`, 0.1 V, high | — | — |
 | IR 194 |  | `VgridL2N`, 0.1 V, high | — | `VgridL2N`, 0.1 V, high | — | — |
 | HR 103 | 📏 | `MaxBackFlow`, 1 %, low (user override) | `MaxBackFlow`, 0.1 kW, very high | `MaxBackFlow`, low (user override) | `MaxBackFlow`, 0.1 kW, medium | `MaxBackFlow`, n/a (inherited) |

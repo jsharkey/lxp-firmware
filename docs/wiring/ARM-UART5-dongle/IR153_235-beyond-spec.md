@@ -304,7 +304,7 @@ IR 171-173 and 175 read a constant 0 (no RAM read). The LCD truncates the area 8
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 153 | Paccouple | W | 1 | 0 | no | low | no |
+| IR 153 | Paccouple | W | 1 | 0 | no | medium | no |
 | IR 170 | Pload (LOAD) | W | 1 | 0 | no | low name, medium unit | no |
 | IR 171 | *Eload_day* | kWh | 0.1 | 1 | no | low name, medium unit | no |
 | IR 172-173 | *Eload_all* (L/H pair, u32) | kWh | 0.1 | 1 | no | low name, medium unit | no |
@@ -319,7 +319,7 @@ IR 171-173 and 175 read a constant 0 (no RAM read). The LCD truncates the area 8
 | IR 211 | Peps_port | — | — | — | no | n/a (not served) | no |
 | IR 212 | Pgrid_side | — | — | — | no | n/a (not served) | no |
 | IR 213 | — | — | — | — | no | n/a (not served) | no |
-| IR 232 | Psmart | W | 1 | 0 | no | low | no |
+| IR 232 | Psmart | W | 1 | 0 | no | medium | no |
 | IR 233 | Eaccouple_day | kWh | 0.1 | 1 | no | low | no |
 | IR 234-235 | Eaccouple_all (L/H pair, u32) | kWh | 0.1 | 1 | no | low | no |
 
@@ -350,16 +350,16 @@ IR 171-173 and 175 read a constant 0 (no RAM read). The LCD truncates the area 8
 
 | field | basis |
 |---|---|
-| IR 153 | **low:** served as a 0.1 W word ÷ 10; its source is not traced |
+| IR 153 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): power flowing **in** at the generator port, only with AC couple on (HR 179 bit 11) and above about 135 W. IR 123 shows the same power |
 | IR 170 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. Its 0.1 W word adds up in the energy counter IR 171, in every state |
 | IR 171, IR 172-173 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. Black-box: it counts 0.1 kWh from IR 170's word, in every state |
-| IR 174 | **low:** a word the ARM computes or counts itself, or other bytes when `0x2000eb9f` is 1. The meaning isn't established |
+| IR 174 | **low:** firmware only (📖): counts how often the ARM gave up after sending its settings to the DSP 8 times without a match. In a debug view (`0x2000eb9f` = 1) it shows something else |
 | IR 175 | **low:** firmware only: the DSP counts it down after an off-grid overload, and only while warning 28 is set (📖). No document names it |
 | IR 193, IR 194, IR 195, IR 196, IR 197-204 | **n/a (not served):** the register answers a constant and reads no RAM |
-| IR 210 | **low:** nothing in the image was found to write its word, so it probably always reads 0 (📖) |
+| IR 210 | **low:** always 0: nothing in the image writes its word (📖) |
 | IR 211, IR 212, IR 213 | **n/a (not served):** the register answers a constant and reads no RAM |
-| IR 232 | **low:** served as the sum of two 0.1 W words ÷ 10; which port they belong to is not traced |
-| IR 233, IR 234-235 | **low:** served raw; what counts it is not traced |
+| IR 232 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): power flowing **out** of the generator port. It shows with smart load off as well, so check IR 77 bit 4 before calling it smart load |
+| IR 233, IR 234-235 | **low:** always 0 as far as found: neither the energy counters nor any DSP record moves it, and nothing in the image was found to write it (📖). AC-coupled energy is not counted here |
 
 ## Evidence
 

@@ -70,7 +70,7 @@ IR:
   77 b1: {field: ACCoupleFlow, unit: bool, rating: low}
   77 b2: {field: ACCoupleActive, unit: bool, rating: high, traced: true, home: "area 8: adds the AC-couple power page, page 10; LCD traced", note: "Enabled (HR 179 bit 11) and engaged."}
   77 b3: {field: SmartLoadFlow, unit: bool, rating: low}
-  77 b4: {field: SmartLoadActive, unit: bool, rating: medium, override: high, provisional: true, note: "The rating waits for a test on a real unit."}
+  77 b4: {field: SmartLoadActive, unit: bool, rating: medium, override: high, provisional: true, note: "Enabled (HR 179 bit 13) and engaged. The rating waits for a test on a real unit."}
   77 b5: {field: StatusBit77_5, unit: bool, rating: low}
   77 b6-15: {field: StatusBits77_6, unit: bits, rating: low}
   79: {field: BatPackGroups, scale: 1, decimals: 0, rating: low, unconfirmed: true}

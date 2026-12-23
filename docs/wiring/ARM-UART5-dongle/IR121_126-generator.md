@@ -191,8 +191,8 @@ board) and 24 (AC First window active, IR 126 bit 8).
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 121 | GenVolt | V | 0.1 | 1 | no | low name, medium unit | no |
-| IR 122 | GenFreq | Hz | 0.01 | 2 | no | low | no |
+| IR 121 | GenVolt | V | 0.1 | 1 | no | medium | no |
+| IR 122 | GenFreq | Hz | 0.01 | 2 | no | medium | no |
 | IR 123 | GenPower | W | 1 | 0 | no | medium | no |
 | IR 124 | Egen_day | kWh | 0.1 | 1 | no | medium | no |
 | IR 125/126 | Egen_all | kWh | 0.1 | 1 | no | medium | no |
@@ -212,8 +212,8 @@ board) and 24 (AC First window active, IR 126 bit 8).
 
 | field | basis |
 |---|---|
-| IR 121 | **low name, medium unit:** black-box on the ARM and DSP together (`tools/xr60_behave.py readings`): converted with the same factor as the grid voltage IR 12, so 0.1 V. That it is the generator is Modbus PDF only |
-| IR 122 | **low:** Modbus PDF only; a DSP telemetry word served raw |
+| IR 121 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py status`) and `readings`: 0.1 V, converted with the same factor as the grid voltage IR 12, and set to 0 together with IR 122 while that input has no signal, separately from the grid pair IR 12 and 15 |
+| IR 122 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): the output frequency IR 23 switches from the grid's IR 15 to this one while the generator is the source (IR 77 bit 0), in the same 0.01 Hz |
 | IR 123 | **medium:** its word adds up in the energy counter that runs only while the generator flag is set (IR 124) |
 | IR 124, IR 125, IR 126 | **medium:** black-box: counts 0.1 kWh from IR 123's word, and only while the generator flag is set |
 

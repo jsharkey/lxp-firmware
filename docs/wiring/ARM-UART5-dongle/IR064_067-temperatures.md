@@ -9,7 +9,7 @@
 |---|---|---|---|---|---|
 | IR 64 | Tinner | all | Internal temperature | A board temperature, without its decimal. Which sensor it is depends on the model. **18kPV:** The LCD's T0: the low-voltage (BDC) board. **6000XP:** Which sensor it is isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 65 | Tradiator1 | all | Radiator temperature 1 | A power-stage temperature, without its decimal. The place it is measured depends on the model. **12000XP:** The I/O board, T1 on the HMI and in the manual. **18kPV:** The LCD's T1: the transformer, BDC(TF). **6000XP:** Plays the same role as the 12000XP's. The sensor itself isn't proven. | HMI trace |
-| IR 66 | Tradiator2 | all | Radiator temperature 2 | Another power-stage temperature, without its decimal. The place it is measured depends on the model. **12000XP:** The motherboard, T2 on the HMI and in the manual. **18kPV:** The LCD's T2: the inverter board. **6000XP:** Plays the same role as the 12000XP's. The sensor itself isn't proven. | HMI trace |
+| IR 66 | Tradiator2 | all | Radiator temperature 2 | Another power-stage temperature, without its decimal. The place it is measured depends on the model. **12000XP:** The motherboard, T2 on the HMI and in the manual. **18kPV:** The LCD's T2: the inverter board. **6000XP:** Plays the same role as the 12000XP's. The sensor itself isn't proven. **XR 60:** It drives the cooling fan like the other three. Which part it measures isn't known. | HMI trace |
 | IR 67 | OcpCount | 12000XP, 18kPV, XR 60 | Over-current trip count | How often the hardware over-current protection has tripped. Wraps at 65535. | HMI trace |
 | IR 67 | Tbat | 6000XP | Battery temperature | The Modbus PDF's name for this temperature. The battery's own cell temperatures are IR 103 and 104. **6000XP:** Whether it is the battery's isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
@@ -168,7 +168,7 @@ The 6000XP manual gives NTC limits (p.56 W013, p.59 E025) but no reading of any 
 |---|---|---|---|---|---|---|---|
 | IR 64 | Tinner | °C | 1 (signed) | 0 | no | low name, medium unit | no |
 | IR 65 | Tradiator1 | °C | 1 (signed) | 0 | no | low name, medium unit | no |
-| IR 66 | Tradiator2 | °C | 1 (signed) | 0 | no | low | no |
+| IR 66 | Tradiator2 | °C | 1 (signed) | 0 | no | low name, medium unit | no |
 | IR 67 | OcpCount | count | 1 | 0 | no | low | no |
 
 ### Where each register lives (XR 60)
@@ -185,7 +185,7 @@ The 6000XP manual gives NTC limits (p.56 W013, p.59 E025) but no reading of any 
 | field | basis |
 |---|---|
 | IR 64, IR 65 | **low name, medium unit:** black-box on the ARM and DSP together (`tools/xr60_behave.py offgrid`): the over-temperature fault comes on when IR 64 or IR 108 goes 5.0 °C over its limit or below −40.0 °C; IR 65 is the third reading the same routine is given (📖). The DSP word is 0.1 °C. Which sensor each one is stays open |
-| IR 66 | **low:** Modbus PDF only. It is a DSP word in the same form as IR 64 and 65, but the over-temperature check does not use it |
+| IR 66 | **low name, medium unit:** black-box on the ARM (`tools/xr60_trace.py inputs`): the cooling fan starts when IR 64, 65, 66 or 108 reaches 75.0 °C, and each drives it the same way, so all four are temperatures with a 0.1 °C word behind them. Which part this one measures stays open |
 | IR 67 | **low:** firmware only: the DSP adds one per hardware over-current (PWM trip) event (📖). No document names it |
 
 ## Evidence

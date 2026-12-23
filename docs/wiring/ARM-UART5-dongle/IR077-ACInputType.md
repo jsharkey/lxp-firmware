@@ -8,10 +8,10 @@
 | reg | field | models | name | description | metadata source |
 |---|---|---|---|---|---|
 | IR 77 b0 | ACInputType | all | AC input source | Which source is on the AC input. Mask the bit: the rest of the word holds other flags. 0 = grid; 1 = generator. **12000XP:** The path from a live generator input isn't traced end to end. | HMI trace |
-| IR 77 b1 | ACCoupleFlow | 12000XP, 18kPV, 6000XP, XR 60 (unconfirmed) | AC-couple power present | Set while AC couple is active and its power (IR 153) isn't 0. The name is ours. **18kPV:** The LCD draws its AC-couple arrow from this bit. What sets it isn't traced. | firmware trace |
-| IR 77 b2 | ACCoupleActive | 12000XP, 18kPV, 6000XP, XR 60 (unconfirmed) | AC couple active | Whether AC couple is on. The name is ours. **12000XP:** Enabled (HR 179 bit 11) and engaged. **18kPV:** A copy of the enable setting (HR 179 bit 11) only. **6000XP:** Enabled (HR 179 bit 11) and engaged. | HMI trace |
-| IR 77 b3 | SmartLoadFlow | 12000XP, 18kPV (unconfirmed), 6000XP, XR 60 (unconfirmed) | Smart-load power present | Set while Smart Load is active and its power (IR 232) isn't 0. The name is ours. | firmware trace |
-| IR 77 b4 | SmartLoadActive | 12000XP, 18kPV (unconfirmed), 6000XP, XR 60 (unconfirmed) | Smart Load active | Smart Load is enabled (HR 179 bit 13) and its controller has engaged. The name is ours. **12000XP:** 0 also when the firmware is older than 07xx, which has no Smart Load flags. The rating waits for a test on a real unit. **6000XP:** The rating waits for a test on a real unit. | firmware trace |
+| IR 77 b1 | ACCoupleFlow | all | AC-couple power present | Set while AC couple is active and its power (IR 153) isn't 0. The name is ours. **18kPV:** The LCD draws its AC-couple arrow from this bit. What sets it isn't traced. **XR 60:** More than about 135 W flows in at the generator port with AC couple on. | firmware trace |
+| IR 77 b2 | ACCoupleActive | all | AC couple active | Whether AC couple is on. The name is ours. **12000XP:** Enabled (HR 179 bit 11) and engaged. **18kPV:** A copy of the enable setting (HR 179 bit 11) only. **6000XP:** Enabled (HR 179 bit 11) and engaged. **XR 60:** A copy of the enable setting (HR 179 bit 11) only. | HMI trace |
+| IR 77 b3 | SmartLoadFlow | 12000XP, 18kPV (unconfirmed), 6000XP, XR 60 | Smart-load power present | Set while Smart Load is active and its power (IR 232) isn't 0. The name is ours. **XR 60:** More than about 135 W flows out with Smart Load on. | firmware trace |
+| IR 77 b4 | SmartLoadActive | 12000XP, 18kPV (unconfirmed), 6000XP, XR 60 | Smart Load active | Whether Smart Load is on. The name is ours. **12000XP:** Enabled (HR 179 bit 13) and engaged. 0 also when the firmware is older than 07xx, which has no Smart Load flags. The rating waits for a test on a real unit. **6000XP:** Enabled (HR 179 bit 13) and engaged. The rating waits for a test on a real unit. **XR 60:** A copy of the enable setting (HR 179 bit 13) only. | firmware trace |
 | IR 77 b5 | StatusBit77_5 | 12000XP, 18kPV (unconfirmed), 6000XP, XR 60 (unconfirmed) | Status bit 5 | Set on every pass of the status routine. Its meaning isn't known. The name is ours. **12000XP:** So the word reads 0x20 at boot. | firmware trace |
 | IR 77 b6-15 | StatusBits77_6 | all | Status bits 6-15 | Not traced on any model. The name is ours. | firmware trace |
 
@@ -193,10 +193,10 @@ IR 77 is put together by the bank serializer (emulated, each byte seeded alone):
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 77 b0 | ACInputType | enum | 1 | 0 | no | medium | no |
-| IR 77 b1 | ACCoupleFlow | bool | — | — | no | low | no |
-| IR 77 b2 | ACCoupleActive | bool | — | — | no | low | no |
-| IR 77 b3 | SmartLoadFlow | bool | — | — | no | low | no |
-| IR 77 b4 | SmartLoadActive | bool | — | — | no | low | no |
+| IR 77 b1 | ACCoupleFlow | bool | — | — | no | medium | no |
+| IR 77 b2 | ACCoupleActive | bool | — | — | no | medium | no |
+| IR 77 b3 | SmartLoadFlow | bool | — | — | no | medium | no |
+| IR 77 b4 | SmartLoadActive | bool | — | — | no | medium | no |
 | IR 77 b5 | StatusBit77_5 | bool | — | — | no | low | no |
 | IR 77 b6-15 | StatusBits77_6 | bits | — | — | no | low | no |
 
@@ -211,7 +211,9 @@ IR 77 is put together by the bank serializer (emulated, each byte seeded alone):
 | field | basis |
 |---|---|
 | IR 77 bit 0 | **medium:** setting the byte behind this bit makes the firmware count generator energy (IR 124), so it marks the generator as the source |
-| IR 77 bit 1, IR 77 bit 2, IR 77 bit 3, IR 77 bit 4, IR 77 bit 5, IR 77 bits 6-15 | **low:** served; the Modbus PDF does not name this bit and its meaning is not traced |
+| IR 77 bit 1, IR 77 bit 3 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): bit 1 = more than about 135 W flowing in at the generator port with AC couple on; bit 3 = more than about 135 W flowing out with smart load on. The Modbus PDF does not name the bits; the manual describes both uses of the port. Bit 1 also needs a DSP flag that was set by hand |
+| IR 77 bit 2, IR 77 bit 4 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): plain copies of HR 179 bit 11 (AC couple) and bit 13 (smart load) |
+| IR 77 bit 5, IR 77 bits 6-15 | **low:** served; the Modbus PDF does not name this bit and its meaning is not traced |
 
 ## Evidence
 

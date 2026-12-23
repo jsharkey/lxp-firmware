@@ -7,9 +7,9 @@
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 113 b0-1 | MasterOrSlave | Parallel role | This unit's role in a parallel system. **12000XP:** 0 = master, no parallel system; 1 = master, single-phase system; 2 = not master; 3 = master, three-phase system. A master sends its HR 112 setting. **18kPV:** 1 = master; 2 = slave. **6000XP:** 0 = master, no parallel system; 1 = master, single-phase system; 2 = not master; 3 = master, three-phase system. A master sends its HR 112 setting. **XR 60:** Not traced. | HMI trace |
+| IR 113 b0-1 | MasterOrSlave | Parallel role | This unit's role in a parallel system. **12000XP:** 0 = master, no parallel system; 1 = master, single-phase system; 2 = not master; 3 = master, three-phase system. A master sends its HR 112 setting. **18kPV:** 1 = master; 2 = slave. **6000XP:** 0 = master, no parallel system; 1 = master, single-phase system; 2 = not master; 3 = master, three-phase system. A master sends its HR 112 setting. **XR 60:** 1 = master or single unit; 2 = slave. 2 when the system type (HR 112) is 2, otherwise 1. | HMI trace |
 | IR 113 b2-3 | SingleOrThreePhase | Parallel phase | The leg this unit is assigned to in a parallel system. The Modbus PDF's name is misleading: it doesn't tell single from three phase. 1 = U or R; 2 = V or S; 3 = W or T. | HMI trace |
-| IR 113 b8-15 | ParallelNum | Units in parallel | How many inverters are in the parallel system. **18kPV:** The manual allows up to 10 units. **6000XP:** The manual allows up to 16 units. | HMI trace |
+| IR 113 b8-15 | ParallelNum | Units in parallel | How many inverters are in the parallel system. **18kPV:** The manual allows up to 10 units. **6000XP:** The manual allows up to 16 units. **XR 60:** 1 to 16: this unit plus the others it hears. | HMI trace |
 
 ## Behavior
 
@@ -157,9 +157,9 @@ count:
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 113 b0-1 | MasterOrSlave | enum | 1 | 0 | no | low | no |
-| IR 113 b2-3 | SingleOrThreePhase | enum | 1 | 0 | no | low | no |
-| IR 113 b8-15 | ParallelNum | count | 1 | 0 | no | low | no |
+| IR 113 b0-1 | MasterOrSlave | enum | 1 | 0 | no | medium | no |
+| IR 113 b2-3 | SingleOrThreePhase | enum | 1 | 0 | no | medium | no |
+| IR 113 b8-15 | ParallelNum | count | 1 | 0 | no | medium | no |
 
 ### Where each register lives (XR 60)
 
@@ -171,7 +171,9 @@ count:
 
 | field | basis |
 |---|---|
-| IR 113 b0-1, IR 113 b2-3, IR 113 b8-15 | **low:** Modbus PDF only; bits 0-1, 2-3, 4-5 and 8-15 each come from their own stored value |
+| IR 113 b0-1 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): 2 when the system type (HR 112) is 2, otherwise 1. A single unit also reads 1 |
+| IR 113 b2-3 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py status`): the leg this unit is assigned to. 1, 2 and 3 set the DSP's output angle to 0, 240 and 120° |
+| IR 113 b8-15 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py status`): the number of other units heard plus this one, 1 to 16 |
 
 ## Evidence
 

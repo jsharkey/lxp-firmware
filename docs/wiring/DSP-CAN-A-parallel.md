@@ -49,4 +49,5 @@ Roles live in DSP `b426` bits 1-2 (2 master, 4 slave, 6 undecided), passed to th
 
 - Pin-level wiring and the exact ID layout (which fields `FUN_0009d5f2` packs where).
 - Physical units of the class-5 / 0x13 words (see [docs/52](../52-parallel-operation.md) §9).
-- The 18kPV and 6000XP buses: not examined.
+- The 6000XP bus: not examined. The 18kPV uses CAN-B with a different ID layout; the part it shares with a GridBOSS is in
+  [docs/62](../62-gridboss-iaab.md#the-can-link-to-the-inverters).

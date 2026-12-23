@@ -27,6 +27,8 @@
   unused            settings that change nothing on the ARM: runs the main-loop routines from random states
                     with two values of one setting and compares all RAM and the DSP settings frames. Two
                     settings known to act are included as a control. About 40 s on 4 cores.
+  inputs            input registers the ARM works out itself: auto-test (IR 71-75), off-grid VA, IR 23's source, AC-couple
+                    and smart-load power and flags, running time, parallel role, temperatures and the fan.
   sochold           HR 5000-5017: which writes are accepted, and the byte each one lands in.
 
 A register that follows a field in every run is proven to carry it. One that is missing is only "not
@@ -587,11 +589,132 @@ def cmd_unused(_):
             print(line, flush=True)
 
 
+def cmd_inputs(_):
+    """Input registers the ARM works out itself, each from the same routine the main loop calls."""
+    from xr60_dsp import arm
+    w = arm()
+    s, s0, cur = w.sim, w.snap, w.bank()
+    p8 = lambda a, v: s.uc.mem_write(a, bytes([v]))
+    p16 = lambda a, v: s.uc.mem_write(a, struct.pack("<H", v))
+    p32 = lambda a, v: s.uc.mem_write(a, struct.pack("<i", v))
+    byte = lambda a: s.rbytes(a, 1)[0]
+
+    def start(*regs):
+        w.snap = s0
+        for r, v in regs:
+            if w.write(r, v)["exception"] is not None:
+                sys.exit("HR %d refused %d" % (r, v))
+            w.snap = s.snapshot()
+        s.restore(w.snap)
+
+    code = byte(0x2000d570)
+    for state in (0, 4):
+        took = []
+        for g in range(32):
+            s.restore(s0)
+            p8(0x2000d570, code & 0xe0 | g), p8(STATE, state)
+            w.snap = s.snapshot()
+            if w.write(98, 1)["exception"] is None and w.bank("ir")[71] & 15 == 1:
+                took.append(g)
+        print("state 0x%02x: HR 98 = 1 is accepted and shows in IR 71 bits 0-3 for grid types %s" % (state, took))
+    for trip in (60, 200):
+        # grid type 8, on grid at 230.0 V, 50.00 Hz; every trip is followed by a reconnect
+        s.restore(s0)
+        p8(0x2000d570, code & 0xe0 | 8)
+        p8(0x2000eb8a, 1)
+        last, off = None, 0
+        print("auto-test, unit trips after %d ms: call, IR 71 (hex), IR 72-75" % trip)
+        for k in range(20000):
+            p8(STATE, 0 if off else 4)
+            off = max(off - 1, 0)
+            p16(0x2000ea00, 2300), p16(0x2000ea14, 5000), p16(0x2000ea46, trip)
+            s.call(0x0806c190, ())
+            now = byte(0x2000eb8a), byte(0x2000eb8b), byte(0x2000eb8c)
+            if now[2] in (2, 3, 4) and now != last:
+                off = 200 if now[1] == 8 else 3       # the last reconnect outlasts the 101-call end timer
+            if now != last:
+                b = w.bank("ir")
+                print("  %5d  %04x  %s" % (k, b[71], list(b[72:76])))
+                last = now
+            if not now[0] or (now[2] == 2 and trip == 200):
+                break
+
+    def parse(state, gen=0, tag=0, off=None, v=0):
+        p8(STATE, state), p8(0x2000eb6d, state), p8(0x2000eb95, gen)
+        f = bytearray(0x60)
+        f[0] = tag
+        if off:
+            f[off:off + 4] = struct.pack(">i", v)
+        s.uc.mem_write(FRAME, bytes(f))
+        s.call(TAGS, (0,))
+
+    for split in (0, 8):
+        for state in (0x40, 4):
+            start()
+            p8(0x2000d572, byte(0x2000d572) & ~8 | split)
+            # volts L1, L2, total; amps L1, L2
+            for a, v in ((0x2000ea10, 1200), (0x2000ea12, 1180), (0x2000ea0e, 2380), (0x2000ea08, 1000), (0x2000ea0a, 500)):
+                p16(a, v)
+            parse(state)
+            total = struct.unpack("<i", s.rbytes(0x2000e80c, 4))[0] / 10
+            b = w.bank("ir")
+            print("%s, state 0x%02x, 120.0 V x 10.00 A and 118.0 V x 5.00 A (238.0 V in all): IR 131 = %d, IR 132 = %d, total %.0f VA" % (
+                "split phase" if split else "single phase", state, b[131], b[132], total))
+    for state, gen in ((4, 0), (4, 1), (0x40, 0)):
+        start()
+        p16(0x2000ea14, 5987), p16(0x2000ea16, 5555)
+        parse(state, gen)
+        b = w.bank("ir")
+        print("state 0x%02x, AC source %s: IR 15 = %d, IR 122 = %d, IR 23 = %d (HR 91 = %d)" % (
+            state, ("grid", "generator")[gen], b[15], b[122], b[23], cur[91]))
+    for bit, name in ((None, "neither"), (11, "AC couple, HR 179 b11"), (13, "smart load, HR 179 b13")):
+        for watts in (1340, 1360, 20000, -1340, -1360, -20000):
+            start(*([] if bit is None else [(179, cur[179] | 1 << bit)]))
+            p16(0x2000e9c0, 0x20)
+            parse(4, 0, 2, 23, watts)
+            s.call(0x0805fab8, ())
+            for f in (0x0806a87c, 0x0806aa5c):
+                s.call(f, ())
+            b = w.bank("ir")
+            print("%s, generator port %+.1f W: IR 77 bits 1-4 = %s, IR 123 = %d, IR 153 = %d, IR 232 = %d" % (
+                name, watts / 10, " ".join(str(b[77] >> i & 1) for i in range(1, 5)), b[123], b[153], b[232]))
+    for state in (0, 2, 4, 0x40):
+        start()
+        p8(STATE, state)
+        a = w.bank("ir")[69]
+        for _ in range(20):
+            s.call(0x08067d6c, ())
+        print("state 0x%02x, 20 half-second ticks: IR 69 +%d" % (state, w.bank("ir")[69] - a))
+    for role in range(4):
+        start()
+        p8(0x2000d664, byte(0x2000d664) & ~0x30 | role << 4)
+        print("system type (HR 112) byte = %d: HR 112 = %d, IR 113 bits 0-1 = %d" % (role, w.bank()[112], w.bank("ir")[113] & 3))
+    temps = {64: 0x2000ea2c, 65: 0x2000ea28, 66: 0x2000ea2a, 108: 0x2000ea2e}
+    for r, a in temps.items():
+        o = []
+        for t in (740, 749, 750, 800, 900):
+            start()
+            p8(STATE, 4)
+            for q in temps.values():
+                p16(q, 250)
+            p16(a, t)
+            s.call(0x0806d2a4, ())
+            o.append("%.1f C -> %d %%" % (t / 10, byte(0x2000eb46)))
+        print("fan with only IR %d warm: %s" % (r, ", ".join(o)))
+    for view in (0, 1):
+        start()
+        for a in range(0x2000e4c0, 0x2000e600, 2):
+            p16(a, a & 0xffff)
+        p8(0x2000eb9f, view)
+        b = w.bank("ir")
+        print("debug view %d: %s" % (view, ", ".join("IR %d = 0x2000%x" % (i, b[i]) for i in range(170, 240) if 0xe4c0 <= b[i] < 0xe600)))
+
+
 def main():
     args = sys.argv[1:]
     cmds = {"can": cmd_can, "dsp": cmd_dsp, "power": cmd_power, "energy": cmd_energy, "settings": cmd_settings,
             "faults": cmd_faults, "scales": cmd_scales, "sochold": cmd_sochold,
-            "armonly": cmd_armonly, "unused": cmd_unused}
+            "armonly": cmd_armonly, "unused": cmd_unused, "inputs": cmd_inputs}
     if not args or args[0] not in cmds:
         sys.exit(__doc__)
     cmds[args[0]]([int(a) for a in args[1:]])

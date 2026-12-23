@@ -10,9 +10,9 @@
 | IR 71 b0-3 | AutoTestStart | Self-test started | Whether the grid-protection self-test has been started. 0 = no; 1 = yes. **12000XP:** The same byte as HR 98. | firmware trace |
 | IR 71 b4-7 | ubAutoTestStatus | Self-test status | How the grid-protection self-test stands. The codes are the Modbus PDF's and aren't traced. 0 = waiting; 1 = testing; 2 = failed; 3 = voltage test passed; 4 = frequency test passed; 5 = passed. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 71 b8-11 | ubAutoTestStep | Self-test step | Which trip point the self-test is on: a voltage (V) or frequency (F) limit, low (L) or high (H). The codes are the Modbus PDF's and aren't traced. 1 = V1L; 2 = V1H; 3 = F1L; 4 = F1H; 5 = V2L; 6 = V2H; 7 = F2L; 8 = F2H. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 72 | wAutoTestLimit | Self-test limit | Trip limit of the current step. The unit follows the step (IR 71 bits 8-11). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 73 | uwAutoTestDefaultTime | Self-test set trip time | Set trip time of the current step, copied from the step's holding register. **18kPV:** In 0.01 s, not the Modbus PDF's ms. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 74 | uwAutoTestTripValue | Self-test trip value | The value at which the step tripped. The unit follows the step (IR 71 bits 8-11). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 72 | wAutoTestLimit | Self-test limit | Trip limit of the current step. The unit follows the step (IR 71 bits 8-11). **XR 60:** Starts at the step's trip limit and moves toward the grid value. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 73 | uwAutoTestDefaultTime | Self-test set trip time | Set trip time of the current step, copied from the step's holding register. **18kPV:** In 0.01 s, not the Modbus PDF's ms. **XR 60:** In 0.01 s, not the Modbus PDF's ms. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 74 | uwAutoTestTripValue | Self-test trip value | The value at which the step tripped. The unit follows the step (IR 71 bits 8-11). **XR 60:** The grid value at the trip. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 75 | uwAutoTestTripTime | Self-test trip time | How long the step took to trip. **18kPV:** Latched from a 1 ms counter at the trip. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ## Behavior
@@ -141,13 +141,13 @@
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 71 b0-3 | AutoTestStart | enum | 1 | 0 | no | low | no |
-| IR 71 b4-7 | ubAutoTestStatus | enum | 1 | 0 | no | low | no |
-| IR 71 b8-11 | ubAutoTestStep | enum | 1 | 0 | no | low | no |
-| IR 72 | wAutoTestLimit | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | no |
-| IR 73 | uwAutoTestDefaultTime | ms | 1 | 0 | no | low | no |
-| IR 74 | uwAutoTestTripValue | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | no |
-| IR 75 | uwAutoTestTripTime | ms | 1 | 0 | no | low | no |
+| IR 71 b0-3 | AutoTestStart | enum | 1 | 0 | no | medium | no |
+| IR 71 b4-7 | ubAutoTestStatus | enum | 1 | 0 | no | medium | no |
+| IR 71 b8-11 | ubAutoTestStep | enum | 1 | 0 | no | medium | no |
+| IR 72 | wAutoTestLimit | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | medium | no |
+| IR 73 | uwAutoTestDefaultTime | s | 0.01 | 2 | no | medium | no |
+| IR 74 | uwAutoTestTripValue | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | medium | no |
+| IR 75 | uwAutoTestTripTime | ms | 1 | 0 | no | medium | no |
 
 ### Where each register lives (XR 60)
 
@@ -163,7 +163,10 @@
 
 | field | basis |
 |---|---|
-| IR 71 b0-3, IR 71 b4-7, IR 71 b8-11, IR 72, IR 73, IR 74, IR 75 | **low:** served, but the meaning is not traced on this model |
+| IR 71 b0-3, IR 71 b4-7, IR 71 b8-11 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): HR 98 = 1 starts it, steps 1-8 run in the order the Modbus PDF lists, and the status goes 0, 1, then 3 (voltage) or 4 (frequency), and 5 at the end. A trip that is too slow gives 2 |
+| IR 72, IR 74 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): IR 72 starts at the step's trip limit and moves toward the grid value, 0.1 V or 0.01 Hz per count; IR 74 is the grid value when it trips |
+| IR 73 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): the step's trip-time setting copied raw. It counts 10 ms, not the Modbus PDF's ms: a setting of 6 passes with a measured 60 ms and fails with 200 ms |
+| IR 75 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): the trip time the DSP measured, in ms |
 
 ## Evidence
 

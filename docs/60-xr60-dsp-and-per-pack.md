@@ -55,7 +55,7 @@ code gives:
 | IR 146, 148, 151 | generator relay change count, relay and grid reasons, parallel-start reason |
 | IR 175 | seconds until retry after an off-grid overload |
 
-**Still open:** IR 21 (a DSP code word whose writer wasn't found), IR 174 (an ARM value of unknown meaning), and IR 147, 149, 150
+**Settled since in [docs/64](64-xr60-input-registers-traced.md).** Open when this was written: IR 21 (a DSP code word whose writer wasn't found), IR 174 (an ARM value of unknown meaning), and IR 147, 149, 150
 and 152. IR 140 and 141 turned out to be voltages ([docs/61](61-xr60-dsp-emulator.md)). IR 210 has no writer in the image, so it probably reads 0.
 
 ### Setting scales

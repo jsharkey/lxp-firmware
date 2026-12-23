@@ -24,11 +24,11 @@ IR:
   18: {field: IinvRMS, unit: A, scale: 0.01, decimals: 2, rating: medium}
   19: {field: PF, scale: 0.001, decimals: 3, rating: medium}
   20: {field: VepsR, unit: V, scale: 0.1, decimals: 1, rating: medium}
-  21: {field: VepsS, rating: low, unconfirmed: true}
+  21: {field: ExitReason1, rating: low, note: "Four 4-bit codes, one for each of four on-grid states: why the unit last left it. 1 = stop ordered, 2 = fault, 3 = over-current or parallel stop, 7 or 8 = grid lost."}
   22: {field: ExitReason2, rating: low, note: "Bits 4-7 are set on leaving on-grid running, bits 12-15 on leaving off-grid."}
-  23: {field: Feps, unit: Hz, scale: 0.01, decimals: 2, rating: {name: low, unit: medium}}
+  23: {field: Feps, unit: Hz, scale: 0.01, decimals: 2, rating: medium, note: "On grid it follows the AC input. Off grid it is the set frequency (HR 91), not a measurement."}
   24: {field: Peps, unit: W, scale: 1, decimals: 0, rating: medium}
-  25: {field: Seps, unit: VA, scale: 1, decimals: 0, rating: low}
+  25: {field: Seps, unit: VA, scale: 1, decimals: 0, rating: medium}
   26: {field: Ptogrid, unit: W, scale: 1, decimals: 0, rating: medium}
   27: {field: Ptouser, unit: W, scale: 1, decimals: 0, rating: medium}
   28: {field: Epv1_day, unit: kWh, scale: 0.1, decimals: 1, rating: medium}
@@ -77,28 +77,28 @@ IR:
     }}
   64: {field: Tinner, unit: °C, scale: 1, decimals: 0, rating: {name: low, unit: medium}}
   65: {field: Tradiator1, unit: °C, scale: 1, decimals: 0, rating: {name: low, unit: medium}}
-  66: {field: Tradiator2, unit: °C, scale: 1, decimals: 0, rating: low}
+  66: {field: Tradiator2, unit: °C, scale: 1, decimals: 0, rating: {name: low, unit: medium}, note: "It drives the cooling fan like the other three. Which part it measures isn't known."}
   67: {field: OcpCount, unit: count, scale: 1, decimals: 0, rating: low}
-  68: {field: Uart4Status, rating: low, unconfirmed: true}
-  69: {field: RunningTime, unit: s, scale: 1, decimals: 0, rating: low}
-  71 b0-3: {field: AutoTestStart, unit: enum, scale: 1, decimals: 0, rating: low}
-  71 b4-7: {field: ubAutoTestStatus, unit: enum, scale: 1, decimals: 0, rating: low}
-  71 b8-11: {field: ubAutoTestStep, unit: enum, scale: 1, decimals: 0, rating: low}
-  72: {field: wAutoTestLimit, unit: V or Hz, scale: "0.1 V / 0.01 Hz (by step)", decimals: "1 / 2", rating: low}
-  73: {field: uwAutoTestDefaultTime, unit: ms, scale: 1, decimals: 0, rating: low}
-  74: {field: uwAutoTestTripValue, unit: V or Hz, scale: "0.1 V / 0.01 Hz (by step)", decimals: "1 / 2", rating: low}
-  75: {field: uwAutoTestTripTime, unit: ms, scale: 1, decimals: 0, rating: low}
-  76: {field: StatusBits76, rating: low, unconfirmed: true}
+  68: {field: Uart4Status, rating: low, unconfirmed: true, note: "Flag words, with bits for battery updates and CAN among them. Not decoded."}
+  69: {field: RunningTime, unit: s, scale: 1, decimals: 0, rating: medium, note: "Counts in every state tried, standby and fault included."}
+  71 b0-3: {field: AutoTestStart, unit: enum, scale: 1, decimals: 0, rating: medium}
+  71 b4-7: {field: ubAutoTestStatus, unit: enum, scale: 1, decimals: 0, rating: medium}
+  71 b8-11: {field: ubAutoTestStep, unit: enum, scale: 1, decimals: 0, rating: medium}
+  72: {field: wAutoTestLimit, unit: V or Hz, scale: "0.1 V / 0.01 Hz (by step)", decimals: "1 / 2", rating: medium, note: "Starts at the step's trip limit and moves toward the grid value."}
+  73: {field: uwAutoTestDefaultTime, unit: s, scale: 0.01, decimals: 2, rating: medium, note: "In 0.01 s, not the Modbus PDF's ms."}
+  74: {field: uwAutoTestTripValue, unit: V or Hz, scale: "0.1 V / 0.01 Hz (by step)", decimals: "1 / 2", rating: medium, note: "The grid value at the trip."}
+  75: {field: uwAutoTestTripTime, unit: ms, scale: 1, decimals: 0, rating: medium}
+  76: {field: StatusBits76, rating: low, unconfirmed: true, note: "Flag words, with bits for battery updates and CAN among them. Not decoded."}
   77 b0: {field: ACInputType, unit: enum, scale: 1, decimals: 0, rating: medium}
-  77 b1: {field: ACCoupleFlow, unit: bool, rating: low, unconfirmed: true}
-  77 b2: {field: ACCoupleActive, unit: bool, rating: low, unconfirmed: true}
-  77 b3: {field: SmartLoadFlow, unit: bool, rating: low, unconfirmed: true}
-  77 b4: {field: SmartLoadActive, unit: bool, rating: low, unconfirmed: true}
+  77 b1: {field: ACCoupleFlow, unit: bool, rating: medium, note: "More than about 135 W flows in at the generator port with AC couple on."}
+  77 b2: {field: ACCoupleActive, unit: bool, rating: medium, note: "A copy of the enable setting (HR 179 bit 11) only."}
+  77 b3: {field: SmartLoadFlow, unit: bool, rating: medium, note: "More than about 135 W flows out with Smart Load on."}
+  77 b4: {field: SmartLoadActive, unit: bool, rating: medium, note: "A copy of the enable setting (HR 179 bit 13) only."}
   77 b5: {field: StatusBit77_5, unit: bool, rating: low, unconfirmed: true}
   77 b6-15: {field: StatusBits77_6, unit: bits, rating: low}
-  78: {field: Word78, rating: low}
-  79: {field: BatPackGroups, scale: 1, decimals: 0, rating: low, unconfirmed: true}
-  80: {field: BatTypeEcho, rating: low, unconfirmed: true}
+  78: {field: HardwareStraps, rating: low}
+  79: {field: BatPackGroups, scale: 1, decimals: 0, rating: low, note: "Groups of three: the highest battery number divided by 3, rounded up. What bit 8 means isn't known."}
+  80: {field: BatTypeEcho, rating: low, note: "The other fields are a few version bits."}
   81: {field: MaxChgCurr, unit: A, scale: 0.1, decimals: 1, rating: medium}
   82: {field: MaxDischgCurr, unit: A, scale: 0.1, decimals: 1, rating: medium}
   83: {field: ChargeVoltRef, unit: V, scale: 0.1, decimals: 1, rating: medium}
@@ -123,18 +123,18 @@ IR:
   102: {field: MinCellVolt_BMS, unit: V, scale: 0.001, decimals: 3, rating: medium}
   103: {field: MaxCellTemp_BMS, unit: °C, scale: 0.1, decimals: 1, rating: medium}
   104: {field: MinCellTemp_BMS, unit: °C, scale: 0.1, decimals: 1, rating: medium}
-  105: {field: BMSFWUpdateState, decimals: 0, rating: low, unconfirmed: true, note: "Packed status bytes, not traced."}
+  105: {field: BMSFWUpdateState, decimals: 0, rating: low, unconfirmed: true, note: "Four bytes from the battery-update code. The codes 1-3 weren't confirmed."}
   106: {field: CycleCnt_BMS, unit: count, scale: 1, decimals: 0, rating: low}
   107: {field: BatVoltSample_INV, unit: V, scale: 0.1, decimals: 1, rating: medium}
   108: {field: T1, unit: °C, scale: 0.1, decimals: 1, rating: {name: low, unit: medium}}
-  113 b0-1: {field: MasterOrSlave, unit: enum, scale: 1, decimals: 0, rating: low, note: "Not traced."}
-  113 b2-3: {field: SingleOrThreePhase, unit: enum, scale: 1, decimals: 0, rating: low}
-  113 b8-15: {field: ParallelNum, unit: count, scale: 1, decimals: 0, rating: low}
-  114: {field: Pload_home, unit: W, scale: 1, decimals: 0, rating: low, note: "This model has no screen. Which load it covers isn't traced."}
+  113 b0-1: {field: MasterOrSlave, unit: enum, scale: 1, decimals: 0, rating: medium, note: "2 when the system type (HR 112) is 2, otherwise 1.", values: {1: master or single unit, 2: slave}}
+  113 b2-3: {field: SingleOrThreePhase, unit: enum, scale: 1, decimals: 0, rating: medium}
+  113 b8-15: {field: ParallelNum, unit: count, scale: 1, decimals: 0, rating: medium, note: "1 to 16: this unit plus the others it hears."}
+  114: {field: Pload_home, unit: W, scale: 1, decimals: 0, rating: low, note: "Worked out from inverter, rectifier, grid and generator-port power, never below 0. With two or more units it is the system total divided by their number."}
   115: {field: SerialNumber, unit: ASCII, rating: low}
   120: {field: VBusP, unit: V, scale: 0.1, decimals: 1, rating: {name: low, unit: medium}}
-  121: {field: GenVolt, unit: V, scale: 0.1, decimals: 1, rating: {name: low, unit: medium}}
-  122: {field: GenFreq, unit: Hz, scale: 0.01, decimals: 2, rating: low}
+  121: {field: GenVolt, unit: V, scale: 0.1, decimals: 1, rating: medium}
+  122: {field: GenFreq, unit: Hz, scale: 0.01, decimals: 2, rating: medium}
   123: {field: GenPower, unit: W, scale: 1, decimals: 0, rating: medium, note: "The power that the generator energy counters add up."}
   124: {field: Egen_day, unit: kWh, scale: 0.1, decimals: 1, rating: medium, note: "Counted while the generator flag is set."}
   125: {field: Egen_all, unit: kWh, scale: 0.1, decimals: 1, rating: medium, note: "Counted as IR 124."}
@@ -142,8 +142,8 @@ IR:
   128: {field: EPSVoltL2N, unit: V, scale: 0.1, decimals: 1, rating: medium}
   129: {field: Peps_L1N, unit: W, scale: 1, decimals: 0, rating: medium}
   130: {field: Peps_L2N, unit: W, scale: 1, decimals: 0, rating: medium}
-  131: {field: Seps_L1N, unit: VA, scale: 1, decimals: 0, rating: low}
-  132: {field: Seps_L2N, unit: VA, scale: 1, decimals: 0, rating: low}
+  131: {field: Seps_L1N, unit: VA, scale: 1, decimals: 0, rating: medium, note: "Leg voltage times leg current, off grid on split phase only. Otherwise 0."}
+  132: {field: Seps_L2N, unit: VA, scale: 1, decimals: 0, rating: medium, note: "Leg voltage times leg current, off grid on split phase only. Otherwise 0."}
   133: {field: EepsL1N_day, unit: kWh, scale: 0.1, decimals: 1, rating: {name: low, unit: medium}}
   134: {field: EepsL2N_day, unit: kWh, scale: 0.1, decimals: 1, rating: {name: low, unit: medium}}
   135: {field: EepsL1N_all, unit: kWh, scale: 0.1, decimals: 1, rating: {name: low, unit: medium}}
@@ -156,13 +156,13 @@ IR:
   144: {field: LimitReason, rating: low}
   145: {field: StatusPre_SubStatus, rating: low}
   146: {field: GenRelayCount, unit: count, scale: 1, decimals: 0, rating: low}
-  147: {field: AFCI_ArcCH3, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
   148: {field: RelayGridReason, rating: low}
-  149: {field: AFCI_MaxArcCH1, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
-  150: {field: AFCI_MaxArcCH2, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
+  149: {field: BatFWUpdateResult, rating: low}
+  150: {field: DspStartFlags, rating: low}
   151: {field: ParallelStartReason, rating: low}
-  152: {field: AFCI_MaxArcCH4, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
+  152: {field: ArmEventCount, unit: count, scale: 1, decimals: 0, rating: low}
 not_served: {IR: "109-112, 193-194"}
+always_0: {IR: 147}
 HR:
   103: {field: MaxBackFlow, unit: kW, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-4095}, default: 120, needs: HR 21 bit 15, note: "Clearing HR 21 bit 15, or setting HR 110 bit 1 or 2, zeroes it."}
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}

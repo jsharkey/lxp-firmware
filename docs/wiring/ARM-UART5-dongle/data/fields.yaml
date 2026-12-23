@@ -314,11 +314,6 @@ VepsT:
   description: The Modbus PDF's name. No model is known to serve it.
   topic: eps
   source: EG4-18KPV-12LV-Modbus-Protocol.pdf
-VepsS:
-  name: EPS voltage S
-  description: The Modbus PDF's name. No model is known to serve it.
-  topic: eps
-  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
 
 # --- status, temperatures, BMS and EPS legs, IR 60-139
 FaultCode:
@@ -427,7 +422,7 @@ SmartLoadFlow:
   source: firmware trace
 SmartLoadActive:
   name: Smart Load active
-  description: Smart Load is enabled (HR 179 bit 13) and its controller has engaged. The name is ours.
+  description: Whether Smart Load is on. The name is ours.
   aka: ACInputType_b4
   topic: smart-load
   source: firmware trace
@@ -443,7 +438,7 @@ StatusBits77_6:
   source: firmware trace
 BatPackGroups:
   name: BMS pack groups
-  description: "Low byte: how many groups of four packs the per-pack registers (IR 5000 up) hold. Bit 8: set once the packs
+  description: "Low byte: how many groups of packs the per-pack registers (IR 5000 up) hold. Bit 8: set once the packs
     have been counted. The name is ours."
   topic: battery
   source: firmware trace
@@ -739,6 +734,13 @@ BatStatus9_BMS:
   topic: bms
   source: EG4-18KPV-12LV-Modbus-Protocol.pdf
 
+HardwareStraps:
+  name: Hardware version straps
+  description: "Hardware version bits, read from the code only: bits 0-1, 3-4 and 6-8 come from DSP pins, bits 12-14 from an ARM analog
+    input."
+  topic: debug
+  source: firmware trace
+
 # --- generator
 GenVolt:
   name: Generator voltage
@@ -889,6 +891,24 @@ RelayGridReason:
   parts:
     RelayOpenReason: {bits: 0-7, name: Why the generator / bypass relay is open (1-6)}
     GridNotOkReason: {bits: 8-15, name: Why the grid or generator connection isn't accepted (1-12)}
+  topic: debug
+  source: firmware trace
+BatFWUpdateResult:
+  name: Battery firmware update result
+  description: Result flags for five device types, read from the code only.
+  parts:
+    Done: {bits: 0-4, name: Update done}
+    Failed: {bits: 5-9, name: Update failed}
+  topic: debug
+  source: firmware trace
+DspStartFlags:
+  name: DSP start-up flags
+  description: Internal flags set while the inverter starts up or updates its DSP, read from the code only.
+  topic: debug
+  source: firmware trace
+ArmEventCount:
+  name: Internal event counter
+  description: Counts events in one module of the ARM firmware, 1 to 65534. Which events is not known.
   topic: debug
   source: firmware trace
 ParallelStartReason:

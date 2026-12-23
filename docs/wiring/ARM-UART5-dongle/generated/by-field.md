@@ -57,12 +57,11 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `Ppv3` | Power of PV input 3 (MPPT 3). | — | **IR 9** | — | IR 9 | — |
 | `NoDisChgReason` | Two debug codes for why the battery may not discharge or charge. | — | **IR 13 b0-7** | — | IR 13 | — |
 | `GridOnOffCount` | How often the unit has switched between grid-tied and off-grid, counting both ways. Wraps at 65535. | — | **IR 14** | — | IR 14 | — |
-| `ExitReason1` | A raw debug code. No source lists the values. | — | **IR 21** | — | — | — |
+| `ExitReason1` | A raw debug code. No source lists the values. | — | **IR 21** | — | IR 21 | — |
 | `Epv3_day` | Energy from PV input 3 today. | — | **IR 30** | — | IR 30 | — |
 | `Epv3_all` | Energy from PV input 3 over the unit's life. | — | **IR 44** | — | IR 44 | — |
 | `VacT` | The Modbus PDF's name. No model is known to serve it. | — | — | IR 14? | — | — |
 | `VepsT` | The Modbus PDF's name. No model is known to serve it. | — | — | IR 22? | — | — |
-| `VepsS` | The Modbus PDF's name. No model is known to serve it. | — | — | — | IR 21? | — |
 | `FaultCode` | One bit per active fault; 0 is no fault. Bit 16 is code E016. On the inverters, bits follow their cause and don't latch. What a bit means depends on the model. generated/fault-codes.md lists them. | **IR 60** | **IR 60** | **IR 60** | IR 60 | IR 122 |
 | `WarningCode` | One bit per active warning; 0 is no warning. Bit 8 is code W008. On the inverters, bits follow their cause and don't latch. What a bit means depends on the model. generated/fault-codes.md lists them. | **IR 62** | **IR 62** | **IR 62** | IR 62 | IR 124 |
 | `Tradiator1` | A power-stage temperature, without its decimal. The place it is measured depends on the model. | **IR 65** | **IR 65** | **IR 65** | IR 65 | — |
@@ -78,14 +77,14 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `uwAutoTestTripTime` | How long the step took to trip. | IR 75 | IR 75 | IR 75 | IR 75 | — |
 | `StatusBits76` | Internal status bits of unknown meaning. The name is ours. | IR 76 | IR 76? | IR 76? | IR 76? | — |
 | `ACInputType` | Which source is on the AC input. Mask the bit: the rest of the word holds other flags. | **IR 77 b0** | IR 77 b0 | **IR 77 b0** | IR 77 b0 | — |
-| `ACCoupleFlow` | Set while AC couple is active and its power (IR 153) isn't 0. The name is ours. | IR 77 b1 | IR 77 b1 | IR 77 b1 | IR 77 b1? | — |
-| `ACCoupleActive` | Whether AC couple is on. The name is ours. | **IR 77 b2** | **IR 77 b2** | **IR 77 b2** | IR 77 b2? | — |
-| `SmartLoadFlow` | Set while Smart Load is active and its power (IR 232) isn't 0. The name is ours. | IR 77 b3 | IR 77 b3? | IR 77 b3 | IR 77 b3? | — |
-| `SmartLoadActive` | Smart Load is enabled (HR 179 bit 13) and its controller has engaged. The name is ours. | **IR 77 b4** | IR 77 b4? | **IR 77 b4** | IR 77 b4? | — |
+| `ACCoupleFlow` | Set while AC couple is active and its power (IR 153) isn't 0. The name is ours. | IR 77 b1 | IR 77 b1 | IR 77 b1 | IR 77 b1 | — |
+| `ACCoupleActive` | Whether AC couple is on. The name is ours. | **IR 77 b2** | **IR 77 b2** | **IR 77 b2** | IR 77 b2 | — |
+| `SmartLoadFlow` | Set while Smart Load is active and its power (IR 232) isn't 0. The name is ours. | IR 77 b3 | IR 77 b3? | IR 77 b3 | IR 77 b3 | — |
+| `SmartLoadActive` | Whether Smart Load is on. The name is ours. | **IR 77 b4** | IR 77 b4? | **IR 77 b4** | IR 77 b4 | — |
 | `StatusBit77_5` | Set on every pass of the status routine. Its meaning isn't known. The name is ours. | IR 77 b5 | IR 77 b5? | IR 77 b5 | IR 77 b5? | — |
 | `StatusBits77_6` | Not traced on any model. The name is ours. | IR 77 b6-15 | IR 77 b6-15 | IR 77 b6-15 | IR 77 b6-15 | — |
-| `BatPackGroups` | Low byte: how many groups of four packs the per-pack registers (IR 5000 up) hold. Bit 8: set once the packs have been counted. The name is ours. | IR 79 | IR 79? | IR 79? | IR 79? | — |
-| `BatTypeEcho` | A packed copy of battery bits from HR 0, plus two more fields. Reading them as battery type and lithium brand is a guess. The name is ours. | IR 80 | IR 80? | IR 80? | IR 80? | — |
+| `BatPackGroups` | Low byte: how many groups of packs the per-pack registers (IR 5000 up) hold. Bit 8: set once the packs have been counted. The name is ours. | IR 79 | IR 79? | IR 79? | IR 79 | — |
+| `BatTypeEcho` | A packed copy of battery bits from HR 0, plus two more fields. Reading them as battery type and lithium brand is a guess. The name is ours. | IR 80 | IR 80? | IR 80? | IR 80 | — |
 | `MaxChgCurr` | The most current the battery may be charged with. | **IR 81** | **IR 81** | **IR 81** | IR 81 | — |
 | `MaxDischgCurr` | The most current the battery may deliver. | **IR 82** | **IR 82** | **IR 82** | IR 82 | — |
 | `ChargeVoltRef` | The voltage the battery is charged to. | **IR 83** | **IR 83** | **IR 83** | IR 83 | — |
@@ -128,7 +127,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `EepsL2N_all` | Energy from the backup (EPS) output over the unit's life, leg L2. | **IR 137** | **IR 137** | **IR 137** | IR 137 | — |
 | `Tinner` | A board temperature, without its decimal. Which sensor it is depends on the model. | — | **IR 64** | IR 64 | IR 64 | — |
 | `OcpCount` | How often the hardware over-current protection has tripped. Wraps at 65535. | — | **IR 67** | — | IR 67 | — |
-| `Word78` | A word of unknown meaning. The name is ours. | — | IR 78 | — | IR 78 | — |
+| `Word78` | A word of unknown meaning. The name is ours. | — | IR 78 | — | — | — |
 | `BMSFWUpdateState` | The Modbus PDF's name: 1 upgrading, 2 successful, 3 failed. No model is known to serve it. | — | IR 105? | — | IR 105? | — |
 | `T1` | A temperature on another board than IR 64-66. The Modbus PDF calls it 12K BT temperature. Not the T1 on the screens, which is IR 65. | — | **IR 108** | — | IR 108 | — |
 | `Pload_home` | The load power that the home page shows, without the EPS output. The name is ours. | — | **IR 114** | — | IR 114 | — |
@@ -139,6 +138,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `BatStatus7_BMS` | A status word that the Modbus PDF gives to the BMS. | — | — | IR 92? | IR 92 | — |
 | `BatStatus8_BMS` | A status word that the Modbus PDF gives to the BMS. | — | — | IR 93? | IR 93 | — |
 | `BatStatus9_BMS` | A status word that the Modbus PDF gives to the BMS. | — | — | IR 94? | IR 94 | — |
+| `HardwareStraps` | Hardware version bits, read from the code only: bits 0-1, 3-4 and 6-8 come from DSP pins, bits 12-14 from an ARM analog input. | — | — | — | IR 78 | — |
 | `GenVolt` | Voltage at the generator port. | **IR 121** | **IR 121** | **IR 121** | IR 121 | — |
 | `GenFreq` | Frequency at the generator port. | **IR 122** | **IR 122** | **IR 122** | IR 122 | — |
 | `GenPower` | Power at the GEN port. The port also carries AC-coupled PV, so it isn't always a generator's. | — | **IR 123** | IR 123? | IR 123 | — |
@@ -155,12 +155,12 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `AFCIFlag_SelfTestResult` | Per-channel self-test failure, by the Modbus PDF. Always 0 where we looked, as no code sets it. | IR 144 b4-7 | — | IR 144 b4-7 | — | — |
 | `AFCI_ArcCH1` | The arc-fault board's real-time arc level for this PV channel, in the same (unnamed) unit as HR 180. | IR 145 | — | IR 145 | — | — |
 | `AFCI_ArcCH2` | The arc-fault board's real-time arc level for this PV channel, in the same (unnamed) unit as HR 180. | IR 146 | IR 146? | IR 146 | — | — |
-| `AFCI_ArcCH3` | The arc-fault board's real-time arc level for this PV channel, in the same (unnamed) unit as HR 180. | IR 147 | IR 147? | IR 147 | IR 147? | — |
+| `AFCI_ArcCH3` | The arc-fault board's real-time arc level for this PV channel, in the same (unnamed) unit as HR 180. | IR 147 | IR 147? | IR 147 | — | — |
 | `AFCI_ArcCH4` | The arc-fault board's real-time arc level for this PV channel, in the same (unnamed) unit as HR 180. | IR 148 | IR 148? | IR 148 | — | — |
-| `AFCI_MaxArcCH1` | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. | IR 149 | IR 149? | IR 149 | IR 149? | — |
-| `AFCI_MaxArcCH2` | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. | IR 150 | IR 150? | IR 150 | IR 150? | — |
+| `AFCI_MaxArcCH1` | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. | IR 149 | IR 149? | IR 149 | — | — |
+| `AFCI_MaxArcCH2` | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. | IR 150 | IR 150? | IR 150 | — | — |
 | `AFCI_MaxArcCH3` | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. | IR 151 | IR 151? | IR 151 | — | — |
-| `AFCI_MaxArcCH4` | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. | IR 152 | IR 152? | IR 152 | IR 152? | — |
+| `AFCI_MaxArcCH4` | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. | IR 152 | IR 152? | IR 152 | — | — |
 | `UptimeSeconds` | Free-running seconds counter that wraps at 65536. | IR 123 | — | — | — | — |
 | `StatusBytes` | Two unrelated status bytes. | IR 124 | — | — | — | — |
 | `ArmFlags` | The communication CPU's own flag word. Only some bits are known. | IR 125 | — | IR 125 | — | — |
@@ -170,6 +170,9 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `StatusPre_SubStatus` | Two debug status bytes. The values are undocumented. | — | **IR 145** | — | IR 145 | — |
 | `GenRelayCount` | A count of changes on the hardware input that follows the generator / smart-port relay. | — | — | — | IR 146 | — |
 | `RelayGridReason` | Two debug codes, one byte each. The values aren't decoded. | — | — | — | IR 148 | — |
+| `BatFWUpdateResult` | Result flags for five device types, read from the code only. | — | — | — | IR 149 | — |
+| `DspStartFlags` | Internal flags set while the inverter starts up or updates its DSP, read from the code only. | — | — | — | IR 150 | — |
+| `ArmEventCount` | Counts events in one module of the ARM firmware, 1 to 65534. Which events is not known. | — | — | — | IR 152 | — |
 | `ParallelStartReason` | Why a parallel system isn't allowed to start (1-13). 2, 3 and 4 go with warnings 12, 13 and 15; the rest aren't decoded. | — | — | — | IR 151 | — |
 | `ACSource` | Which source the unit has selected. 1 is also the fallback, so it doesn't prove the grid is up. | — | — | — | — | IR 126 |
 | `MaxBackFlow` | Cap on the power sent out to the grid. It only matters while export is enabled (HR 21 bit 15). | HR 103 | **HR 103** | HR 103 | HR 103 | HR 103 |

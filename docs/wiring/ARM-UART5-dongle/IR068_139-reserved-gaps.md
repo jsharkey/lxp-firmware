@@ -7,12 +7,13 @@
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | models | name | description | metadata source |
 |---|---|---|---|---|---|
-| IR 68 | Uart4Status | 12000XP, 18kPV (unconfirmed), 6000XP (unconfirmed), XR 60 (unconfirmed) | UART4 status bits | Status bits of the devices on UART4. Bit 0 is set while frames arrive from the AFCI board; the others come from the meter code. The name is ours. | firmware trace |
-| IR 76 | StatusBits76 | 12000XP, 18kPV (unconfirmed), 6000XP (unconfirmed), XR 60 (unconfirmed) | Internal status bits | Internal status bits of unknown meaning. The name is ours. **12000XP:** Bit 0 is set by an HMI handler. Bits 2 and 3 follow fault bits. | firmware trace |
-| IR 78 | Word78 | all | Unknown word 78 | A word of unknown meaning. The name is ours. | firmware trace |
-| IR 79 | BatPackGroups | 12000XP, 18kPV (unconfirmed), 6000XP (unconfirmed), XR 60 (unconfirmed) | BMS pack groups | Low byte: how many groups of four packs the per-pack registers (IR 5000 up) hold. Bit 8: set once the packs have been counted. The name is ours. **12000XP:** The highest CAN pack index divided by 4, plus 1. | firmware trace |
-| IR 80 | BatTypeEcho | 12000XP, 18kPV (unconfirmed), 6000XP (unconfirmed), XR 60 (unconfirmed) | Battery type copy | A packed copy of battery bits from HR 0, plus two more fields. Reading them as battery type and lithium brand is a guess. The name is ours. **12000XP:** Bits 0-1 are HR 0 bits 8-9. Bits 2-6 are HR 0 bits 10-14. | firmware trace |
-| IR 114 | Pload_home | all | Load power on the home page | The load power that the home page shows, without the EPS output. The name is ours. **XR 60:** This model has no screen. Which load it covers isn't traced. | HMI trace |
+| IR 68 | Uart4Status | 12000XP, 18kPV (unconfirmed), 6000XP (unconfirmed), XR 60 (unconfirmed) | UART4 status bits | Status bits of the devices on UART4. Bit 0 is set while frames arrive from the AFCI board; the others come from the meter code. The name is ours. **XR 60:** Flag words, with bits for battery updates and CAN among them. Not decoded. | firmware trace |
+| IR 76 | StatusBits76 | 12000XP, 18kPV (unconfirmed), 6000XP (unconfirmed), XR 60 (unconfirmed) | Internal status bits | Internal status bits of unknown meaning. The name is ours. **12000XP:** Bit 0 is set by an HMI handler. Bits 2 and 3 follow fault bits. **XR 60:** Flag words, with bits for battery updates and CAN among them. Not decoded. | firmware trace |
+| IR 78 | Word78 | 12000XP, 18kPV, 6000XP | Unknown word 78 | A word of unknown meaning. The name is ours. | firmware trace |
+| IR 78 | HardwareStraps | XR 60 | Hardware version straps | Hardware version bits, read from the code only: bits 0-1, 3-4 and 6-8 come from DSP pins, bits 12-14 from an ARM analog input. | firmware trace |
+| IR 79 | BatPackGroups | 12000XP, 18kPV (unconfirmed), 6000XP (unconfirmed), XR 60 | BMS pack groups | Low byte: how many groups of packs the per-pack registers (IR 5000 up) hold. Bit 8: set once the packs have been counted. The name is ours. **12000XP:** Groups of four: the highest CAN pack index divided by 4, plus 1. **XR 60:** Groups of three: the highest battery number divided by 3, rounded up. What bit 8 means isn't known. | firmware trace |
+| IR 80 | BatTypeEcho | 12000XP, 18kPV (unconfirmed), 6000XP (unconfirmed), XR 60 | Battery type copy | A packed copy of battery bits from HR 0, plus two more fields. Reading them as battery type and lithium brand is a guess. The name is ours. **12000XP:** Bits 0-1 are HR 0 bits 8-9. Bits 2-6 are HR 0 bits 10-14. **XR 60:** The other fields are a few version bits. | firmware trace |
+| IR 114 | Pload_home | all | Load power on the home page | The load power that the home page shows, without the EPS output. The name is ours. **XR 60:** Worked out from inverter, rectifier, grid and generator-port power, never below 0. With two or more units it is the system total divided by their number. | HMI trace |
 | IR 115-119 | SerialNumber | all | Serial number | The 10-character serial number, a copy of HR 2-6. Two ASCII characters per register, the first in the low byte. | HMI trace |
 | IR 139 | ReactivePower | 12000XP, 18kPV (unconfirmed), 6000XP, XR 60 | Reactive power | A reactive power, worked out from an apparent and an active power. Which ones isn't traced. The name is ours. **18kPV:** Not traced. | firmware trace |
 
@@ -168,7 +169,7 @@ the GEN-port power on generator input or while AC coupling is engaged. See
 |---|---|---|---|---|---|---|---|
 | IR 68 | Uart4Status | — | — | — | no | low | no |
 | IR 76 | StatusBits76 | — | — | — | no | low | no |
-| IR 78 | Word78 | — | — | — | no | low | no |
+| IR 78 | HardwareStraps | — | — | — | no | low | no |
 | IR 79 | BatPackGroups | — | 1 | 0 | no | low | no |
 | IR 80 | BatTypeEcho | — | — | — | no | low | no |
 | IR 114 | Pload_home | W | 1 | 0 | no | low | no |
@@ -192,8 +193,11 @@ the GEN-port power on generator input or while AC coupling is engaged. See
 
 | field | basis |
 |---|---|
-| IR 68 to IR 80 | **low:** served, but the meaning is not traced on this model |
-| IR 114 | **low:** served as a 0.1 W word ÷ 10; which load it covers is not traced |
+| IR 68, IR 76 | **low:** firmware only (📖): flag words, with bits for battery updates and CAN among them. Not decoded |
+| IR 78 | **low:** firmware only (📖): hardware version straps, read from DSP pins (bits 0-1, 3-4, 6-8) and one ARM analog input (bits 12-14) |
+| IR 79 | **low:** firmware only (📖): low byte = battery groups on CAN, the highest battery number ÷ 3 rounded up; bit 8 is a flag |
+| IR 80 | **low:** firmware only (📖): battery type and brand bits of HR 0 plus a few version bits |
+| IR 114 | **low:** firmware only (📖): load power worked out from inverter, rectifier, grid and generator-port power, never below 0. With two or more units it is the system total divided by the number of units. No XR 60 document names it |
 | IR 115-119 | **low:** proven to be the same RAM as HR 2-6, whose own rating is low |
 | IR 139 | **low:** not named by the Modbus PDF. Seeding 4000 W with a second power word of 5000 gives 3000, so it is √(S² − P²), a reactive power |
 

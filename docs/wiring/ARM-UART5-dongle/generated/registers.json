@@ -372,12 +372,6 @@
    "topic": "eps",
    "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
   },
-  "VepsS": {
-   "name": "EPS voltage S",
-   "description": "The Modbus PDF's name. No model is known to serve it.",
-   "topic": "eps",
-   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
-  },
   "FaultCode": {
    "name": "Active faults",
    "description": "One bit per active fault; 0 is no fault. Bit 16 is code E016. On the inverters, bits follow their cause and don't latch. What a bit means depends on the model. generated/fault-codes.md lists them.",
@@ -520,7 +514,7 @@
   },
   "SmartLoadActive": {
    "name": "Smart Load active",
-   "description": "Smart Load is enabled (HR 179 bit 13) and its controller has engaged. The name is ours.",
+   "description": "Whether Smart Load is on. The name is ours.",
    "aka": "ACInputType_b4",
    "topic": "smart-load",
    "source": "firmware trace"
@@ -539,7 +533,7 @@
   },
   "BatPackGroups": {
    "name": "BMS pack groups",
-   "description": "Low byte: how many groups of four packs the per-pack registers (IR 5000 up) hold. Bit 8: set once the packs have been counted. The name is ours.",
+   "description": "Low byte: how many groups of packs the per-pack registers (IR 5000 up) hold. Bit 8: set once the packs have been counted. The name is ours.",
    "topic": "battery",
    "source": "firmware trace"
   },
@@ -885,6 +879,12 @@
    "topic": "bms",
    "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
   },
+  "HardwareStraps": {
+   "name": "Hardware version straps",
+   "description": "Hardware version bits, read from the code only: bits 0-1, 3-4 and 6-8 come from DSP pins, bits 12-14 from an ARM analog input.",
+   "topic": "debug",
+   "source": "firmware trace"
+  },
   "GenVolt": {
    "name": "Generator voltage",
    "description": "Voltage at the generator port.",
@@ -1132,6 +1132,34 @@
      "name": "Why the grid or generator connection isn't accepted (1-12)"
     }
    },
+   "topic": "debug",
+   "source": "firmware trace"
+  },
+  "BatFWUpdateResult": {
+   "name": "Battery firmware update result",
+   "description": "Result flags for five device types, read from the code only.",
+   "parts": {
+    "Done": {
+     "bits": "0-4",
+     "name": "Update done"
+    },
+    "Failed": {
+     "bits": "5-9",
+     "name": "Update failed"
+    }
+   },
+   "topic": "debug",
+   "source": "firmware trace"
+  },
+  "DspStartFlags": {
+   "name": "DSP start-up flags",
+   "description": "Internal flags set while the inverter starts up or updates its DSP, read from the code only.",
+   "topic": "debug",
+   "source": "firmware trace"
+  },
+  "ArmEventCount": {
+   "name": "Internal event counter",
+   "description": "Counts events in one module of the ARM firmware, 1 to 65534. Which events is not known.",
    "topic": "debug",
    "source": "firmware trace"
   },
@@ -2351,7 +2379,7 @@
      "rating": "medium",
      "override": "high",
      "provisional": true,
-     "note": "0 also when the firmware is older than 07xx, which has no Smart Load flags. The rating waits for a test on a real unit.",
+     "note": "Enabled (HR 179 bit 13) and engaged. 0 also when the firmware is older than 07xx, which has no Smart Load flags. The rating waits for a test on a real unit.",
      "high": true
     },
     {
@@ -2383,7 +2411,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "note": "The highest CAN pack index divided by 4, plus 1.",
+     "note": "Groups of four: the highest CAN pack index divided by 4, plus 1.",
      "high": false
     },
     {
@@ -6628,7 +6656,7 @@
      "rating": "medium",
      "override": "high",
      "provisional": true,
-     "note": "The rating waits for a test on a real unit.",
+     "note": "Enabled (HR 179 bit 13) and engaged. The rating waits for a test on a real unit.",
      "high": true
     },
     {
@@ -8016,9 +8044,9 @@
      "space": "IR",
      "register": 21,
      "words": 1,
-     "field": "VepsS",
+     "field": "ExitReason1",
      "rating": "low",
-     "unconfirmed": true,
+     "note": "Four 4-bit codes, one for each of four on-grid states: why the unit last left it. 1 = stop ordered, 2 = fault, 3 = over-current or parallel stop, 7 or 8 = grid lost.",
      "high": false
     },
     {
@@ -8038,10 +8066,8 @@
      "unit": "Hz",
      "scale": 0.01,
      "decimals": 2,
-     "rating": {
-      "name": "low",
-      "unit": "medium"
-     },
+     "rating": "medium",
+     "note": "On grid it follows the AC input. Off grid it is the set frequency (HR 91), not a measurement.",
      "high": false
     },
     {
@@ -8063,7 +8089,7 @@
      "unit": "VA",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "high": false
     },
     {
@@ -8626,7 +8652,11 @@
      "unit": "°C",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": {
+      "name": "low",
+      "unit": "medium"
+     },
+     "note": "It drives the cooling fan like the other three. Which part it measures isn't known.",
      "high": false
     },
     {
@@ -8647,6 +8677,7 @@
      "field": "Uart4Status",
      "rating": "low",
      "unconfirmed": true,
+     "note": "Flag words, with bits for battery updates and CAN among them. Not decoded.",
      "high": false
     },
     {
@@ -8657,7 +8688,8 @@
      "unit": "s",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
+     "note": "Counts in every state tried, standby and fault included.",
      "high": false
     },
     {
@@ -8669,7 +8701,7 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "high": false,
      "values": {
       "0": "no",
@@ -8685,7 +8717,7 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "high": false,
      "values": {
       "0": "waiting",
@@ -8705,7 +8737,7 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "high": false,
      "values": {
       "1": "V1L",
@@ -8726,7 +8758,8 @@
      "unit": "V or Hz",
      "scale": "0.1 V / 0.01 Hz (by step)",
      "decimals": "1 / 2",
-     "rating": "low",
+     "rating": "medium",
+     "note": "Starts at the step's trip limit and moves toward the grid value.",
      "high": false
     },
     {
@@ -8734,10 +8767,11 @@
      "register": 73,
      "words": 1,
      "field": "uwAutoTestDefaultTime",
-     "unit": "ms",
-     "scale": 1,
-     "decimals": 0,
-     "rating": "low",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "note": "In 0.01 s, not the Modbus PDF's ms.",
      "high": false
     },
     {
@@ -8748,7 +8782,8 @@
      "unit": "V or Hz",
      "scale": "0.1 V / 0.01 Hz (by step)",
      "decimals": "1 / 2",
-     "rating": "low",
+     "rating": "medium",
+     "note": "The grid value at the trip.",
      "high": false
     },
     {
@@ -8759,7 +8794,7 @@
      "unit": "ms",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "high": false
     },
     {
@@ -8769,6 +8804,7 @@
      "field": "StatusBits76",
      "rating": "low",
      "unconfirmed": true,
+     "note": "Flag words, with bits for battery updates and CAN among them. Not decoded.",
      "high": false
     },
     {
@@ -8794,8 +8830,8 @@
      "mask": 2,
      "field": "ACCoupleFlow",
      "unit": "bool",
-     "rating": "low",
-     "unconfirmed": true,
+     "rating": "medium",
+     "note": "More than about 135 W flows in at the generator port with AC couple on.",
      "high": false
     },
     {
@@ -8805,8 +8841,8 @@
      "mask": 4,
      "field": "ACCoupleActive",
      "unit": "bool",
-     "rating": "low",
-     "unconfirmed": true,
+     "rating": "medium",
+     "note": "A copy of the enable setting (HR 179 bit 11) only.",
      "high": false
     },
     {
@@ -8816,8 +8852,8 @@
      "mask": 8,
      "field": "SmartLoadFlow",
      "unit": "bool",
-     "rating": "low",
-     "unconfirmed": true,
+     "rating": "medium",
+     "note": "More than about 135 W flows out with Smart Load on.",
      "high": false
     },
     {
@@ -8827,8 +8863,8 @@
      "mask": 16,
      "field": "SmartLoadActive",
      "unit": "bool",
-     "rating": "low",
-     "unconfirmed": true,
+     "rating": "medium",
+     "note": "A copy of the enable setting (HR 179 bit 13) only.",
      "high": false
     },
     {
@@ -8856,7 +8892,7 @@
      "space": "IR",
      "register": 78,
      "words": 1,
-     "field": "Word78",
+     "field": "HardwareStraps",
      "rating": "low",
      "high": false
     },
@@ -8868,7 +8904,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "unconfirmed": true,
+     "note": "Groups of three: the highest battery number divided by 3, rounded up. What bit 8 means isn't known.",
      "high": false
     },
     {
@@ -8877,7 +8913,7 @@
      "words": 1,
      "field": "BatTypeEcho",
      "rating": "low",
-     "unconfirmed": true,
+     "note": "The other fields are a few version bits.",
      "high": false
     },
     {
@@ -9163,7 +9199,7 @@
      "decimals": 0,
      "rating": "low",
      "unconfirmed": true,
-     "note": "Packed status bytes, not traced.",
+     "note": "Four bytes from the battery-update code. The codes 1-3 weren't confirmed.",
      "high": false
     },
     {
@@ -9211,9 +9247,13 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
-     "note": "Not traced.",
-     "high": false
+     "rating": "medium",
+     "note": "2 when the system type (HR 112) is 2, otherwise 1.",
+     "high": false,
+     "values": {
+      "1": "master or single unit",
+      "2": "slave"
+     }
     },
     {
      "space": "IR",
@@ -9224,7 +9264,7 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "high": false,
      "values": {
       "1": "U or R",
@@ -9241,7 +9281,8 @@
      "unit": "count",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
+     "note": "1 to 16: this unit plus the others it hears.",
      "high": false
     },
     {
@@ -9253,7 +9294,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "note": "This model has no screen. Which load it covers isn't traced.",
+     "note": "Worked out from inverter, rectifier, grid and generator-port power, never below 0. With two or more units it is the system total divided by their number.",
      "high": false
     },
     {
@@ -9287,10 +9328,7 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": {
-      "name": "low",
-      "unit": "medium"
-     },
+     "rating": "medium",
      "high": false
     },
     {
@@ -9301,7 +9339,7 @@
      "unit": "Hz",
      "scale": 0.01,
      "decimals": 2,
-     "rating": "low",
+     "rating": "medium",
      "high": false
     },
     {
@@ -9392,7 +9430,8 @@
      "unit": "VA",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
+     "note": "Leg voltage times leg current, off grid on split phase only. Otherwise 0.",
      "high": false
     },
     {
@@ -9403,7 +9442,8 @@
      "unit": "VA",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
+     "note": "Leg voltage times leg current, off grid on split phase only. Otherwise 0.",
      "high": false
     },
     {
@@ -9552,18 +9592,6 @@
     },
     {
      "space": "IR",
-     "register": 147,
-     "words": 1,
-     "field": "AFCI_ArcCH3",
-     "unit": "raw",
-     "scale": 1,
-     "decimals": 0,
-     "rating": "low",
-     "unconfirmed": true,
-     "high": false
-    },
-    {
-     "space": "IR",
      "register": 148,
      "words": 1,
      "field": "RelayGridReason",
@@ -9574,24 +9602,16 @@
      "space": "IR",
      "register": 149,
      "words": 1,
-     "field": "AFCI_MaxArcCH1",
-     "unit": "raw",
-     "scale": 1,
-     "decimals": 0,
+     "field": "BatFWUpdateResult",
      "rating": "low",
-     "unconfirmed": true,
      "high": false
     },
     {
      "space": "IR",
      "register": 150,
      "words": 1,
-     "field": "AFCI_MaxArcCH2",
-     "unit": "raw",
-     "scale": 1,
-     "decimals": 0,
+     "field": "DspStartFlags",
      "rating": "low",
-     "unconfirmed": true,
      "high": false
     },
     {
@@ -9606,12 +9626,11 @@
      "space": "IR",
      "register": 152,
      "words": 1,
-     "field": "AFCI_MaxArcCH4",
-     "unit": "raw",
+     "field": "ArmEventCount",
+     "unit": "count",
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "unconfirmed": true,
      "high": false
     },
     {
