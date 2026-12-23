@@ -6,7 +6,7 @@ IR:
   124: {field: WarningCode, unit: bits, scale: 1, decimals: 0, rating: medium, source: firmware trace}
   126: {field: ACSource, unit: code, scale: 1, decimals: 0, rating: medium}
 always_0: {IR: 121}
-not_served: {IR: "140-152, 193-194"}
+not_served: {IR: "140-152, 193-194", HR: "137-143"}
 HR:
   0: {field: ModelLow, unit: hex, scale: 1, decimals: 0, rating: low, default: 0x0, note: "Refused with bits 8-9 = 3. An accepted write asks for a restart, so don't write it from a config."}
   0 b0-4: {field: GridDefaultSel, unit: enum, rating: low, range: {write: 0-20}, default: 0, note: "Only 0-4 when HR 1 bit 3 is set."}
@@ -159,10 +159,50 @@ HR:
   101: {field: ChargeCurr, rating: inherited, range: {write: 0-104}, default: 104}
   102: {field: DischgCurr, rating: inherited, range: {write: 0-104}, default: 104}
   103: {field: MaxBackFlow, rating: inherited, range: {write: 0-255}, default: 120}
+  104: {field: DischgChgSWCMD, rating: inherited, range: {write: 0-0}, default: 0}
+  105: {field: EOD, rating: inherited, range: {write: 0-90}, default: 10}
+  106: {field: TemprLowerLimitDischg, rating: inherited, range: {write: -32768..100}, default: 0}
+  107: {field: TemprUpperLimitDischg, rating: inherited, range: {write: 300-32767}, default: 0}
+  108: {field: TemprLowerLimitChg, rating: inherited, range: {write: -32768..100}, default: 0}
+  109: {field: TemprUpperLimitChg, rating: inherited, range: {write: 300-32767}, default: 0}
+  110 b0: {field: FunctionEn1_ubPVGridOffEn, rating: inherited, range: {write: 0-1}, default: 0}
+  110 b1: {field: FunctionEn1_ubFastZeroExport, rating: inherited, range: {write: 0-1}, default: 0}
+  110 b2: {field: FunctionEn1_ubMicroGridEn, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "Setting it opens the frequency limits (HR 27, 28, 42, 43, 46, 47, 50, 51) to 45-65 Hz and clears several bits of HR 21. Clearing it doesn't bring them back."}
+  110 b3: {field: FunctionEn1_ubBatShared, rating: inherited, range: {write: 0-1}, default: 0}
+  110 b4: {field: FunctionEn1_ubChgLastEn, rating: inherited, range: {write: 0-1}, default: 0}
+  110 b5-6: {field: FunctionEn1_CTSampleRatio, rating: inherited, range: {write: 0-3}, default: 1, note: "⚠️ Changing it restarts the unit."}
+  110 b7: {field: FunctionEn1_b7, rating: inherited, range: {write: 0-1}, default: 0, note: "Cleared at every start."}
+  110 b10: {field: FunctionEn1_b10, rating: inherited, range: {write: 0-1}, default: 1}
+  110 b12-13: {field: FunctionEn1_PVCTSampleRatio, rating: inherited, range: {write: 0-3}, default: 0}
+  110 b14: {field: FunctionEn1_b14, rating: inherited, range: {write: 0-1}, default: 0}
+  110 b15: {field: FunctionEn1_b15, rating: inherited, range: {write: 0-1}, default: 0}
+  112: {field: SetSystemType, rating: inherited, range: {write: 17-17}, default: 17}
+  113: {field: SetComposedPhase, rating: inherited, range: {write: 17-17}, default: 17}
+  114: {field: ClearFunction, rating: inherited, range: {write: 0-0}, default: 0}
+  115: {field: OVFDerateStartPoint, rating: inherited, range: {write: 5001-6303}, default: 6004}
+  116: {field: PtoUserStartdischg, rating: inherited, range: {write: 0-65535}, default: 0}
+  118: {field: VbatStartDerating, rating: inherited, range: {write: 400-529}, default: 0}
+  119: {field: wCT_PowerOffset, rating: inherited, range: {write: -9999..9999}, default: 0}
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, rating: inherited, range: {write: 0-1}, default: 0}
   120 b1-3: {field: stSysEnable_ACChargeType, rating: inherited, range: {write: 0-7}, default: 0}
   120 b4-5: {field: stSysEnable_DischgCtrlType, rating: inherited, range: {write: 0-3}, default: 0}
   120 b6: {field: stSysEnable_OnGridEODType, rating: inherited, range: {write: 0-1}, default: 0}
   120 b7: {field: stSysEnable_GenChargeType, rating: inherited, range: {write: 0-1}, default: 0, note: "HR 179 bit 9 makes this choice."}
+  121: {field: Q2_QV, rating: inherited, range: {write: 0-80}, default: 0}
+  124: {field: OVFDerateEndPoint, rating: inherited, range: {write: 6005-6700}, default: 6304}
+  125: {field: SOCLowLimitForEPSDischg, rating: inherited, range: {write: 0-10}, default: 0}
+  126: {field: OptimalChg_DisChg_Time0_7, rating: inherited, range: {write: 0-65535}, default: 0}
+  127: {field: OptimalChg_DisChg_Time8_15, rating: inherited, range: {write: 0-65535}, default: 0}
+  128: {field: OptimalChg_DisChg_Time16_23, rating: inherited, range: {write: 0-65535}, default: 0}
+  129: {field: OptimalChg_DisChg_Time24_31, rating: inherited, range: {write: 0-65535}, default: 0}
+  130: {field: OptimalChg_DisChg_Time32_39, rating: inherited, range: {write: 0-65535}, default: 0}
+  131: {field: OptimalChg_DisChg_Time40_47, rating: inherited, range: {write: 0-65535}, default: 0}
+  132 b0-7: {field: BatCellVoltLow, rating: inherited, range: {write: 0-0}, default: 0, byte_order: unstated}
+  132 b8-15: {field: BatCellVoltHigh, rating: inherited, range: {write: 0-0}, default: 0, byte_order: unstated}
+  133 b0-7: {field: BatCellSerialNum, rating: inherited, range: {write: 0-200}, default: 0, byte_order: inferred}
+  133 b8-15: {field: BatCellParaNum, rating: inherited, range: {write: 0-200}, default: 0, byte_order: inferred}
+  134: {field: UVFDerateStartPoint, rating: inherited, range: {write: 5696-6000}, default: 5996}
+  135: {field: UVFDerateEndPoint, rating: inherited, range: {write: 0-5996}, default: 5696}
+  136: {field: OVFDerateRatio, rating: inherited, range: {write: 0-100}, default: 20}
   144: {field: FloatChargeVolt, rating: inherited, range: {write: 500-550}, default: 540}
   176: {field: MaxGridInputPower, rating: inherited, range: {write: 0-65535}, default: 0}

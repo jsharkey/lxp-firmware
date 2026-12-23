@@ -4,9 +4,10 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 113 | SetComposedPhase | Composed (output) phase in a parallel system | This unit's output phase in a three-phase parallel system, enum 1 = U (R), 2 = V (S), 3 = W (T); 0 is an unset placeholder. 12000XP and 6000XP: writes need HR 112 = 3 (then 1-3) or HR 112 = 1 (then only 1), and an HR 112 write of 0/1 forces it to 1; default 1. 18kPV: writes are acknowledged but don't change the stored phase. The grid-detection override and the wrong-phase error are not traced. | HMI trace |
+| HR 113 | SetComposedPhase | Phase in a parallel system | This unit's output phase in a three-phase parallel system. 0 is unset. 1 = U (R); 2 = V (S); 3 = W (T). **12000XP:** A write needs HR 112 = 3. With HR 112 = 1 only 1 is accepted. **18kPV:** The inverter finds its phase by itself. **6000XP:** A write needs HR 112 = 3. With HR 112 = 1 only 1 is accepted. | HMI trace |
 
 ## Behavior
 
@@ -21,9 +22,10 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 113 | SetComposedPhase | — (enum) | 1 | 0 | yes | very high | 1-3 with HR 112 = 3, only 1 with HR 112 = 1 (1) |
+| HR 113 | SetComposedPhase | enum | 1 | 0 | yes | very high | Modbus 1-3 (1) |
 
 - **Served from:** byte `0x2000c878`, raw.
 - **Shown as:** `Set Composed Phase:`, Settings › Application p4/4, row 2. All four values rendered: `0` → `NULL`,
@@ -53,9 +55,10 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 113 114 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 113 | SetComposedPhase | — (enum) | 1 | 0 | yes | very high | 1-3 (read only: writes are acknowledged, not stored) |
+| HR 113 | SetComposedPhase | enum | 1 | 0 | yes | very high | any value; not stored |
 
 - **Served from:** bits 0-1 of byte `0x200089e0`, the same byte as [HR 112](HR112-SetSystemType.md#18kpv).
 - **Shown as:** VP `511B` (value 1-3), parallel page (p56-p61) `Phase` drop-down: 1 `U phase`, 2 `V phase`, 3 `W phase`.
@@ -77,9 +80,10 @@
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 113 | SetComposedPhase | — (enum) | 1 | 0 | yes | very high | 1-3 with HR 112 = 3, only 1 with HR 112 = 1 (1) |
+| HR 113 | SetComposedPhase | enum | 1 | 0 | yes | very high | Modbus 1-3 (1) |
 
 ### Where each register lives (6000XP)
 
@@ -99,9 +103,10 @@
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 113 | SetComposedPhase | — (enum) | 1 | 0 | no | low | any value; not stored (1) |
+| HR 113 | SetComposedPhase | enum | 1 | 0 | no | low | any value; not stored (1) |
 
 ### Where each register lives (XR 60)
 
@@ -119,9 +124,10 @@
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 113 | SetComposedPhase | — | — | — | no | n/a (inherited) | 17 only (17) |
+| HR 113 | SetComposedPhase | — | — | — | no | n/a (inherited) | Modbus 17-17 (17) |
 
 - **Left over from the inverters' settings block.** Leave it out of a config.
 

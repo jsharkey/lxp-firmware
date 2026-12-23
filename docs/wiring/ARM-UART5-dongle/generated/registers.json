@@ -2636,6 +2636,330 @@
    "topic": "charge",
    "source": "HMI trace"
   },
+  "DischgChgSWCMD": {
+   "name": "Switch between charge and discharge (command)",
+   "description": "Flips the direction of the battery power, by the Modbus PDF. No model takes a write or shows an effect.",
+   "values": {
+    "0": "none",
+    "1": "discharge to charge",
+    "2": "charge to discharge"
+   },
+   "topic": "discharge",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "EOD": {
+   "name": "On-grid discharge cut-off SOC",
+   "description": "With the grid present, the battery stops discharging at this SOC. The voltage form is HR 169.",
+   "topic": "discharge",
+   "source": "HMI trace"
+  },
+  "TemprLowerLimitDischg": {
+   "name": "Discharge temperature, lowest",
+   "description": "The lowest battery temperature for discharging. It is for lead-acid batteries, by the Modbus PDF.",
+   "signed": true,
+   "topic": "discharge",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "TemprUpperLimitDischg": {
+   "name": "Discharge temperature, highest",
+   "description": "The highest battery temperature for discharging. It is for lead-acid batteries, by the Modbus PDF.",
+   "signed": true,
+   "topic": "discharge",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "TemprLowerLimitChg": {
+   "name": "Charge temperature, lowest",
+   "description": "The lowest battery temperature for charging. It is for lead-acid batteries, by the Modbus PDF.",
+   "signed": true,
+   "topic": "charge",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "TemprUpperLimitChg": {
+   "name": "Charge temperature, highest",
+   "description": "The highest battery temperature for charging. It is for lead-acid batteries, by the Modbus PDF.",
+   "signed": true,
+   "topic": "charge",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "FunctionEn1_ubPVGridOffEn": {
+   "name": "Off-grid without a battery",
+   "description": "Lets the inverter supply its off-grid output from PV alone, with no battery.",
+   "topic": "eps",
+   "source": "HMI trace",
+   "was": "FunctionEn1.ubPVGridOffEn"
+  },
+  "FunctionEn1_ubFastZeroExport": {
+   "name": "Fast zero export",
+   "description": "Tightens the control that keeps power from being exported.",
+   "topic": "grid",
+   "source": "HMI trace",
+   "was": "FunctionEn1.ubFastZeroExport"
+  },
+  "FunctionEn1_ubMicroGridEn": {
+   "name": "Micro-grid",
+   "description": "For a generator wired to the grid terminal.",
+   "topic": "generator",
+   "source": "HMI trace",
+   "was": "FunctionEn1.ubMicroGridEn"
+  },
+  "FunctionEn1_ubBatShared": {
+   "name": "Shared battery",
+   "description": "The units of a parallel system share one battery bank.",
+   "topic": "parallel",
+   "source": "HMI trace",
+   "was": "FunctionEn1.ubBatShared"
+  },
+  "FunctionEn1_ubChgLastEn": {
+   "name": "Charge last",
+   "description": "Battery charging gets PV power last.",
+   "topic": "charge",
+   "source": "HMI trace",
+   "was": "FunctionEn1.ubChgLastEn"
+  },
+  "FunctionEn1_CTSampleRatio": {
+   "name": "CT ratio",
+   "description": "The winding ratio of the grid CT.",
+   "topic": "grid",
+   "source": "HMI trace",
+   "was": "FunctionEn1.CTSampleRatio"
+  },
+  "FunctionEn1_b7": {
+   "name": "Buzzer",
+   "description": "Enables the buzzer. The Modbus PDF doesn't name this bit.",
+   "topic": "display",
+   "source": "HMI trace",
+   "was": "FunctionEn1 bit 7 (unnamed in the Modbus PDF)"
+  },
+  "FunctionEn1_b10": {
+   "name": "Hybrid mode",
+   "description": "Enables hybrid mode. The Modbus PDF doesn't name this bit.",
+   "topic": "grid",
+   "source": "HMI trace",
+   "was": "FunctionEn1 bit 10 (unnamed in the Modbus PDF)"
+  },
+  "FunctionEn1_PVCTSampleRatio": {
+   "name": "PV CT ratio",
+   "description": "The winding ratio of a CT on the PV side, by the Modbus PDF.",
+   "values": {
+    "0": "1000:1",
+    "1": "3000:1"
+   },
+   "topic": "pv",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf",
+   "was": "FunctionEn1.PVCTSampleRatio"
+  },
+  "FunctionEn1_b14": {
+   "name": "Green function",
+   "description": "Saves power by switching off an idle off-grid output. The Modbus PDF doesn't name this bit.",
+   "topic": "eps",
+   "source": "HMI trace",
+   "was": "FunctionEn1 bit 14 (unnamed in the Modbus PDF)"
+  },
+  "FunctionEn1_b15": {
+   "name": "Battery ECO",
+   "description": "Switches to bypass once the battery is down to the on-grid cut-off while AC charging is off. The Modbus PDF doesn't name this bit.",
+   "topic": "discharge",
+   "source": "HMI trace",
+   "was": "FunctionEn1 bit 15 (unnamed in the Modbus PDF)"
+  },
+  "SetSystemType": {
+   "name": "Parallel system type",
+   "description": "This unit's role in a parallel system. The codes depend on the model.",
+   "topic": "parallel",
+   "source": "HMI trace"
+  },
+  "SetComposedPhase": {
+   "name": "Phase in a parallel system",
+   "description": "This unit's output phase in a three-phase parallel system. 0 is unset.",
+   "values": {
+    "1": "U (R)",
+    "2": "V (S)",
+    "3": "W (T)"
+   },
+   "topic": "parallel",
+   "source": "HMI trace"
+  },
+  "ClearFunction": {
+   "name": "Clear parallel fault (command)",
+   "description": "Writing 1 clears the fault code of the parallel system, by the Modbus PDF.",
+   "topic": "parallel",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "OVFDerateStartPoint": {
+   "name": "Over-frequency derating, start",
+   "description": "Power falls above this grid frequency.",
+   "topic": "grid-protection",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "PtoUserStartdischg": {
+   "name": "Grid import that starts discharge",
+   "description": "The battery starts discharging for the loads once the grid import is above this.",
+   "topic": "discharge",
+   "source": "HMI trace"
+  },
+  "VbatStartDerating": {
+   "name": "Discharge derating, start voltage",
+   "description": "Below this voltage the discharge power of a lead-acid battery is reduced.",
+   "topic": "discharge",
+   "source": "HMI trace"
+  },
+  "wCT_PowerOffset": {
+   "name": "CT power offset",
+   "description": "Added to the power that the grid CT measures. Import is positive.",
+   "signed": true,
+   "topic": "grid",
+   "source": "HMI trace"
+  },
+  "Q2_QV": {
+   "name": "Q(V) curve, Q2",
+   "description": "The reactive power at an inner point of the Q(V) curve. The Modbus PDF gives 0.1 V, which doesn't fit what a write accepts.",
+   "topic": "reactive-power",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "OVFDerateEndPoint": {
+   "name": "Over-frequency derating, end",
+   "description": "The grid frequency at which the derating ends.",
+   "topic": "grid-protection",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "SOCLowLimitForEPSDischg": {
+   "name": "Off-grid discharge cut-off SOC",
+   "description": "Off grid, the battery stops discharging at this SOC. The voltage form is HR 100.",
+   "topic": "discharge",
+   "source": "HMI trace"
+  },
+  "OptimalChg_DisChg_Time0_7": {
+   "name": "Half-hour marks, 00:00-04:00",
+   "description": "Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF.",
+   "topic": "ac-charge",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf",
+   "was": "OptimalChg_DisChg.Time0-Time7"
+  },
+  "OptimalChg_DisChg_Time8_15": {
+   "name": "Half-hour marks, 04:00-08:00",
+   "description": "Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF.",
+   "topic": "ac-charge",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf",
+   "was": "OptimalChg_DisChg.Time8-Time15"
+  },
+  "OptimalChg_DisChg_Time16_23": {
+   "name": "Half-hour marks, 08:00-12:00",
+   "description": "Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF.",
+   "topic": "ac-charge",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf",
+   "was": "OptimalChg_DisChg.Time16-Time23"
+  },
+  "OptimalChg_DisChg_Time24_31": {
+   "name": "Half-hour marks, 12:00-16:00",
+   "description": "Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF.",
+   "topic": "ac-charge",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf",
+   "was": "OptimalChg_DisChg.Time24-Time31"
+  },
+  "OptimalChg_DisChg_Time32_39": {
+   "name": "Half-hour marks, 16:00-20:00",
+   "description": "Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF.",
+   "topic": "ac-charge",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf",
+   "was": "OptimalChg_DisChg.Time32-Time39"
+  },
+  "OptimalChg_DisChg_Time40_47": {
+   "name": "Half-hour marks, 20:00-00:00",
+   "description": "Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF.",
+   "topic": "ac-charge",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf",
+   "was": "OptimalChg_DisChg.Time40-Time47"
+  },
+  "BatCellVoltLow": {
+   "name": "Cell voltage, lower limit",
+   "description": "The lowest cell voltage, by the Modbus PDF. Which byte it is isn't stated.",
+   "topic": "battery-setup",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "BatCellVoltHigh": {
+   "name": "Cell voltage, upper limit",
+   "description": "The highest cell voltage, by the Modbus PDF. Which byte it is isn't stated.",
+   "topic": "battery-setup",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "BatCellSerialNum": {
+   "name": "Cells in series",
+   "description": "The number of battery cells in series.",
+   "topic": "battery-setup",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "BatCellParaNum": {
+   "name": "Cells in parallel",
+   "description": "The number of battery cells in parallel.",
+   "topic": "battery-setup",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "UVFDerateStartPoint": {
+   "name": "Under-frequency response, start",
+   "description": "Below this grid frequency the inverter changes its power.",
+   "topic": "grid-protection",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "UVFDerateEndPoint": {
+   "name": "Under-frequency response, end",
+   "description": "The grid frequency at which that change is complete.",
+   "topic": "grid-protection",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "OVFDerateRatio": {
+   "name": "Frequency derating, slope",
+   "description": "How steeply the power follows the frequency. The Modbus PDF names it over-frequency but describes under-frequency.",
+   "topic": "grid-protection",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "SpecLoadCompensate": {
+   "name": "Special-load compensation, limit",
+   "description": "The most power of the special-load compensation, by the Modbus PDF.",
+   "topic": "eps",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "LineMode": {
+   "name": "AC input range",
+   "description": "The AC input voltages that the inverter accepts: wide (90-280 V) for appliances, or narrow (170-280 V) with a faster transfer.",
+   "values": {
+    "0": "APL (wide)",
+    "1": "UPS (narrow)"
+   },
+   "topic": "grid",
+   "source": "HMI trace"
+  },
+  "BatteryCapacity": {
+   "name": "Battery capacity (setting)",
+   "description": "The capacity of a battery without BMS communication, such as lead-acid.",
+   "topic": "battery-setup",
+   "source": "HMI trace",
+   "was": "Battery capacity"
+  },
+  "BatteryNominalVoltage": {
+   "name": "Battery nominal voltage",
+   "description": "The nominal voltage of a battery without BMS communication, by the Modbus PDF.",
+   "topic": "battery-setup",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf",
+   "was": "Battery nominal Voltage"
+  },
+  "EqualizationVolt": {
+   "name": "Equalization voltage",
+   "description": "The charge voltage while a lead-acid battery equalizes.",
+   "topic": "charge",
+   "source": "HMI trace"
+  },
+  "EqualizationInterval": {
+   "name": "Equalization interval",
+   "description": "The days between two equalizations.",
+   "topic": "charge",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "EqualizationTime": {
+   "name": "Equalization duration",
+   "description": "How long an equalization lasts. 0 turns equalization off.",
+   "topic": "charge",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
   "MaxBackFlow": {
    "name": "Export (feed-in) power limit",
    "description": "Cap on the power sent out to the grid. It only matters while export is enabled (HR 21 bit 15).",
@@ -8103,6 +8427,416 @@
     },
     {
      "space": "HR",
+     "register": 105,
+     "words": 1,
+     "field": "EOD",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "screen": "10-100",
+      "write": "10-100",
+      "pdf": "10-90"
+     },
+     "default": 15,
+     "note": "HR 120 bits 4-5 choose between this and the voltage.",
+     "high": true,
+     "tranche": "4 soc-cutoff",
+     "offer": [
+      10,
+      90
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 106,
+     "words": 1,
+     "field": "TemprLowerLimitDischg",
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "unused",
+     "range": {
+      "write": "-32768..100"
+     },
+     "default": -200,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      -32768,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 107,
+     "words": 1,
+     "field": "TemprUpperLimitDischg",
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "unused",
+     "range": {
+      "write": "300-32767"
+     },
+     "default": 550,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      300,
+      32767
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 108,
+     "words": 1,
+     "field": "TemprLowerLimitChg",
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "unused",
+     "range": {
+      "write": "-32768..100"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      -32768,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 109,
+     "words": 1,
+     "field": "TemprUpperLimitChg",
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "unused",
+     "range": {
+      "write": "300-32767"
+     },
+     "default": 400,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      300,
+      32767
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 1,
+     "field": "FunctionEn1_ubPVGridOffEn",
+     "unit": "bool",
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 2,
+     "field": "FunctionEn1_ubFastZeroExport",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "note": "Stored, but on no screen.",
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 4,
+     "field": "FunctionEn1_ubMicroGridEn",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "note": "Stored, but on no screen.",
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 8,
+     "field": "FunctionEn1_ubBatShared",
+     "unit": "bool",
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Writing HR 112 sets or clears it. While HR 112 isn't 0, it widens the limits of HR 101 and 102 to the whole system.",
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 16,
+     "field": "FunctionEn1_ubChgLastEn",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "note": "Stored, but on no screen.",
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 96,
+     "field": "FunctionEn1_CTSampleRatio",
+     "unit": "enum",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-2",
+      "screen": "0-2"
+     },
+     "default": 0,
+     "note": "The screen shows it only while HR 226 bit 2 (grid CT connection) is on.",
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      2
+     ],
+     "options": {
+      "0": "1000:1",
+      "1": "3000:1",
+      "2": "2000:1"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 128,
+     "field": "FunctionEn1_b7",
+     "unit": "bool",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 1024,
+     "field": "FunctionEn1_b10",
+     "unit": "bool",
+     "rating": "medium",
+     "override": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "note": "Never published: the owner's decision. Exporting also needs HR 21 bit 15.",
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 12288,
+     "field": "FunctionEn1_PVCTSampleRatio",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "pdf": "0-1"
+     },
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "1000:1",
+      "1": "3000:1"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 16384,
+     "field": "FunctionEn1_b14",
+     "unit": "bool",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 32768,
+     "field": "FunctionEn1_b15",
+     "unit": "bool",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 112,
+     "words": 1,
+     "field": "SetSystemType",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "screen": "0, 1, 3",
+      "manual": "0, 1, 3",
+      "write": "0, 1, 3"
+     },
+     "default": 0,
+     "note": "A write also sets HR 110 bit 3, HR 113, HR 176 and HR 177.",
+     "high": true,
+     "tranche": 2,
+     "offer": [
+      0,
+      3
+     ],
+     "options": {
+      "0": "not parallel",
+      "1": "single-phase",
+      "3": "three-phase"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 113,
+     "words": 1,
+     "field": "SetComposedPhase",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "1-3"
+     },
+     "default": 1,
+     "note": "A write needs HR 112 = 3. With HR 112 = 1 only 1 is accepted.",
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      1,
+      3
+     ],
+     "options": {
+      "1": "U (R)",
+      "2": "V (S)",
+      "3": "W (T)"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 119,
+     "words": 1,
+     "field": "wCT_PowerOffset",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "screen": "-200..200",
+      "write": "-199..199"
+     },
+     "default": 0,
+     "screen_wider": true,
+     "note": "The screen goes in steps of 5 W.",
+     "high": true,
+     "tranche": 5,
+     "offer": [
+      -199,
+      199
+     ]
+    },
+    {
+     "space": "HR",
      "register": 120,
      "words": 1,
      "mask": 1,
@@ -8216,6 +8950,141 @@
     },
     {
      "space": "HR",
+     "register": 125,
+     "words": 1,
+     "field": "SOCLowLimitForEPSDischg",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "screen": "0-100",
+      "manual": "0-90",
+      "write": "0-100"
+     },
+     "default": 15,
+     "high": true,
+     "tranche": "4 soc-cutoff",
+     "offer": [
+      0,
+      90
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 126,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time0_7",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "default": 0,
+     "note": "Whether anything acts on it is disputed.",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
+     "register": 127,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time8_15",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "default": 0,
+     "note": "Whether anything acts on it is disputed.",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
+     "register": 128,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time16_23",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "default": 0,
+     "note": "Whether anything acts on it is disputed.",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
+     "register": 129,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time24_31",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "default": 0,
+     "note": "Whether anything acts on it is disputed.",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
+     "register": 130,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time32_39",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "default": 0,
+     "note": "Whether anything acts on it is disputed.",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
+     "register": 131,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time40_47",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "default": 0,
+     "note": "Whether anything acts on it is disputed.",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
+     "register": 133,
+     "words": 1,
+     "mask": 255,
+     "field": "BatCellSerialNum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "default": 15,
+     "byte_order": "inferred",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
+     "register": 133,
+     "words": 1,
+     "mask": 65280,
+     "field": "BatCellParaNum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "default": 1,
+     "byte_order": "inferred",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
      "register": 144,
      "words": 1,
      "field": "FloatChargeVolt",
@@ -8235,6 +9104,141 @@
      "offer": [
       500,
       580
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 146,
+     "words": 1,
+     "field": "LineMode",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-1",
+      "screen": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "APL (wide)",
+      "1": "UPS (narrow)"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 147,
+     "words": 1,
+     "field": "BatteryCapacity",
+     "unit": "Ah",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "1-65535",
+      "pdf": "0-10000"
+     },
+     "default": 150,
+     "note": "It follows the capacity index in HR 0 bits 10-14. Set it directly only when that index is 31, custom. Choosing lead-acid sets 350.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      10000
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 148,
+     "words": 1,
+     "field": "BatteryNominalVoltage",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "low",
+     "range": {
+      "write": "400-590"
+     },
+     "default": 480,
+     "note": "What uses it isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      400,
+      590
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 149,
+     "words": 1,
+     "field": "EqualizationVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "480-590",
+      "manual": "500-590"
+     },
+     "default": 588,
+     "note": "0 is refused, though the manual asks for it with lithium.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      500,
+      590
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 150,
+     "words": 1,
+     "field": "EqualizationInterval",
+     "unit": "d",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "write": "0-365",
+      "manual": "0-365"
+     },
+     "default": 30,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      365
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 151,
+     "words": 1,
+     "field": "EqualizationTime",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "write": "0-24",
+      "manual": "0-24"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      24
      ]
     },
     {
@@ -13895,6 +14899,513 @@
     },
     {
      "space": "HR",
+     "register": 104,
+     "words": 1,
+     "field": "DischgChgSWCMD",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "none"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": "—",
+     "options": {
+      "0": "none",
+      "1": "discharge to charge",
+      "2": "charge to discharge"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 105,
+     "words": 1,
+     "field": "EOD",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-90",
+      "manual": "0-90"
+     },
+     "default": 10,
+     "note": "HR 179 bit 10 chooses between this and the voltage.",
+     "high": true,
+     "tranche": "4 soc-cutoff",
+     "offer": [
+      0,
+      90
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 106,
+     "words": 1,
+     "field": "TemprLowerLimitDischg",
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "-32768..100"
+     },
+     "default": -200,
+     "note": "What it does isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      -32768,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 107,
+     "words": 1,
+     "field": "TemprUpperLimitDischg",
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "300-32767"
+     },
+     "default": 550,
+     "note": "What it does isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      300,
+      32767
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 108,
+     "words": 1,
+     "field": "TemprLowerLimitChg",
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "-32768..100"
+     },
+     "default": 0,
+     "note": "What it does isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      -32768,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 109,
+     "words": 1,
+     "field": "TemprUpperLimitChg",
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "300-32767"
+     },
+     "default": 400,
+     "note": "What it does isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      300,
+      32767
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 1,
+     "field": "FunctionEn1_ubPVGridOffEn",
+     "unit": "bool",
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "The screen calls it No Battery.",
+     "high": true,
+     "tranche": 3.3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 2,
+     "field": "FunctionEn1_ubFastZeroExport",
+     "unit": "bool",
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3.3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 4,
+     "field": "FunctionEn1_ubMicroGridEn",
+     "unit": "bool",
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3.3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 8,
+     "field": "FunctionEn1_ubBatShared",
+     "unit": "bool",
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3.3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 16,
+     "field": "FunctionEn1_ubChgLastEn",
+     "unit": "bool",
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3.3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 96,
+     "field": "FunctionEn1_CTSampleRatio",
+     "unit": "enum",
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-2",
+      "screen": "0-2"
+     },
+     "default": 0,
+     "note": "The CT that comes with it is 3000:1.",
+     "high": true,
+     "tranche": 3.3,
+     "offer": [
+      0,
+      2
+     ],
+     "options": {
+      "0": "1000:1",
+      "1": "3000:1",
+      "2": "2000:1"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 128,
+     "field": "FunctionEn1_b7",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Stored, but on no screen.",
+     "high": false,
+     "tranche": 3.3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 1024,
+     "field": "FunctionEn1_b10",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "note": "Stored, but on no screen.",
+     "high": false,
+     "tranche": 3.3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 12288,
+     "field": "FunctionEn1_PVCTSampleRatio",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-3"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.3,
+     "offer": [
+      0,
+      3
+     ],
+     "options": {
+      "0": "1000:1",
+      "1": "3000:1"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 16384,
+     "field": "FunctionEn1_b14",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Stored, but on no screen.",
+     "high": false,
+     "tranche": 3.3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 32768,
+     "field": "FunctionEn1_b15",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Stored, but on no screen.",
+     "high": false,
+     "tranche": 3.3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 112,
+     "words": 1,
+     "field": "SetSystemType",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "1-4",
+      "screen": "0-3"
+     },
+     "screen_wider": true,
+     "note": "A single unit uses 1, the manual's default. A write of 0 is refused, but 4 stores 0.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      3
+     ],
+     "options": {
+      "0": "2 x 208 master",
+      "1": "1-phase master",
+      "2": "slave",
+      "3": "3-phase master"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 113,
+     "words": 1,
+     "field": "SetComposedPhase",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "ignored"
+     },
+     "note": "The inverter finds its phase by itself.",
+     "high": true,
+     "tranche": "—",
+     "options": {
+      "1": "U (R)",
+      "2": "V (S)",
+      "3": "W (T)"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 114,
+     "words": 1,
+     "field": "ClearFunction",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "command"
+     },
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 115,
+     "words": 1,
+     "field": "OVFDerateStartPoint",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "5001-6699",
+      "pdf": "5000-5200"
+     },
+     "default": 5025,
+     "high": false,
+     "tranche": "4 ovf-derate",
+     "offer": [
+      5001,
+      5200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 116,
+     "words": 1,
+     "field": "PtoUserStartdischg",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "1-65535",
+      "manual": "50-100"
+     },
+     "note": "The v2.7.6 manual gives only the minimum, 50; the range is v2.4.2's. While HR 117 is still at its default, -50, a write of 0 is accepted too.",
+     "high": true,
+     "tranche": "4 dischg-start",
+     "offer": [
+      50,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 118,
+     "words": 1,
+     "field": "VbatStartDerating",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "400-569"
+     },
+     "high": true,
+     "tranche": 5,
+     "offer": [
+      400,
+      569
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 119,
+     "words": 1,
+     "field": "wCT_PowerOffset",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "-32768..32767"
+     },
+     "default": -400,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      -32768,
+      32767
+     ]
+    },
+    {
+     "space": "HR",
      "register": 120,
      "words": 1,
      "mask": 1,
@@ -14008,6 +15519,338 @@
       "0": "voltage",
       "1": "SOC"
      }
+    },
+    {
+     "space": "HR",
+     "register": 121,
+     "words": 1,
+     "field": "Q2_QV",
+     "rating": "medium",
+     "range": {
+      "write": "0-80"
+     },
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      80
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 124,
+     "words": 1,
+     "field": "OVFDerateEndPoint",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "5002-6700",
+      "pdf": "5000-5200"
+     },
+     "default": 5200,
+     "high": false,
+     "tranche": "4 ovf-derate",
+     "offer": [
+      5002,
+      5200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 125,
+     "words": 1,
+     "field": "SOCLowLimitForEPSDischg",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "manual": "0-90",
+      "write": "0-90"
+     },
+     "high": true,
+     "tranche": "4 soc-cutoff",
+     "offer": [
+      0,
+      90
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 126,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time0_7",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "What uses it isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 127,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time8_15",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "What uses it isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 128,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time16_23",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "What uses it isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 129,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time24_31",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "What uses it isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 130,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time32_39",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "What uses it isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 131,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time40_47",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "What uses it isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 132,
+     "words": 1,
+     "field": "BatCellVoltLow",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "low",
+     "range": {
+      "write": "none"
+     },
+     "default": 0,
+     "byte_order": "unstated",
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 132,
+     "words": 1,
+     "field": "BatCellVoltHigh",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "low",
+     "range": {
+      "write": "none"
+     },
+     "default": 0,
+     "byte_order": "unstated",
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 133,
+     "words": 1,
+     "mask": 255,
+     "field": "BatCellSerialNum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "1-200"
+     },
+     "byte_order": "inferred",
+     "note": "A write also rewrites HR 99 and 100.",
+     "high": false,
+     "tranche": 2.3,
+     "offer": [
+      1,
+      200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 133,
+     "words": 1,
+     "mask": 65280,
+     "field": "BatCellParaNum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "1-200"
+     },
+     "byte_order": "inferred",
+     "note": "A write also rewrites HR 99 and 100.",
+     "high": false,
+     "tranche": 2.3,
+     "offer": [
+      1,
+      200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 134,
+     "words": 1,
+     "field": "UVFDerateStartPoint",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "0-6000"
+     },
+     "high": false,
+     "tranche": "4 uvf-derate",
+     "offer": [
+      0,
+      6000
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 135,
+     "words": 1,
+     "field": "UVFDerateEndPoint",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "0-6000"
+     },
+     "high": false,
+     "tranche": "4 uvf-derate",
+     "offer": [
+      0,
+      6000
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 136,
+     "words": 1,
+     "field": "OVFDerateRatio",
+     "unit": "%Pm/Hz",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-100"
+     },
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 137,
+     "words": 1,
+     "field": "SpecLoadCompensate",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "ignored"
+     },
+     "high": false,
+     "tranche": "—"
     },
     {
      "space": "HR",
@@ -19360,6 +21203,377 @@
     },
     {
      "space": "HR",
+     "register": 105,
+     "words": 1,
+     "field": "EOD",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "manual": "0-90",
+      "write": "10-100"
+     },
+     "default": 15,
+     "note": "HR 120 bits 4-5 choose between this and the voltage.",
+     "high": true,
+     "tranche": "4 soc-cutoff",
+     "offer": [
+      10,
+      90
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 106,
+     "words": 1,
+     "field": "TemprLowerLimitDischg",
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "unused",
+     "range": {
+      "write": "-32768..100"
+     },
+     "default": -200,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      -32768,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 107,
+     "words": 1,
+     "field": "TemprUpperLimitDischg",
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "unused",
+     "range": {
+      "write": "300-32767"
+     },
+     "default": 550,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      300,
+      32767
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 108,
+     "words": 1,
+     "field": "TemprLowerLimitChg",
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "unused",
+     "range": {
+      "write": "-32768..100"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      -32768,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 109,
+     "words": 1,
+     "field": "TemprUpperLimitChg",
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "unused",
+     "range": {
+      "write": "300-32767"
+     },
+     "default": 400,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      300,
+      32767
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 1,
+     "field": "FunctionEn1_ubPVGridOffEn",
+     "unit": "bool",
+     "rating": "high",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 2,
+     "field": "FunctionEn1_ubFastZeroExport",
+     "unit": "bool",
+     "rating": "unused",
+     "high": false,
+     "tranche": 3
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 4,
+     "field": "FunctionEn1_ubMicroGridEn",
+     "unit": "bool",
+     "rating": "unused",
+     "high": false,
+     "tranche": 3
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 8,
+     "field": "FunctionEn1_ubBatShared",
+     "unit": "bool",
+     "rating": "high",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 16,
+     "field": "FunctionEn1_ubChgLastEn",
+     "unit": "bool",
+     "rating": "unused",
+     "high": false,
+     "tranche": 3
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 96,
+     "field": "FunctionEn1_CTSampleRatio",
+     "unit": "enum",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-2",
+      "screen": "0-2"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      2
+     ],
+     "options": {
+      "0": "1000:1",
+      "1": "3000:1",
+      "2": "2000:1"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 128,
+     "field": "FunctionEn1_b7",
+     "unit": "bool",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 1024,
+     "field": "FunctionEn1_b10",
+     "unit": "bool",
+     "rating": "low",
+     "override": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Never published: the owner's decision.",
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 12288,
+     "field": "FunctionEn1_PVCTSampleRatio",
+     "unit": "enum",
+     "rating": "unused",
+     "high": false,
+     "tranche": 3,
+     "options": {
+      "0": "1000:1",
+      "1": "3000:1"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 16384,
+     "field": "FunctionEn1_b14",
+     "unit": "bool",
+     "rating": "high",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 32768,
+     "field": "FunctionEn1_b15",
+     "unit": "bool",
+     "rating": "high",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 112,
+     "words": 1,
+     "field": "SetSystemType",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "screen": "0, 1, 3",
+      "manual": "0, 1, 3",
+      "write": "0, 1, 3"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 2,
+     "offer": [
+      0,
+      3
+     ],
+     "options": {
+      "0": "not parallel",
+      "1": "single-phase",
+      "3": "three-phase"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 113,
+     "words": 1,
+     "field": "SetComposedPhase",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "1-3"
+     },
+     "default": 1,
+     "note": "A write needs HR 112 = 3. With HR 112 = 1 only 1 is accepted.",
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      1,
+      3
+     ],
+     "options": {
+      "1": "U (R)",
+      "2": "V (S)",
+      "3": "W (T)"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 119,
+     "words": 1,
+     "field": "wCT_PowerOffset",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "-199..199"
+     },
+     "default": 20,
+     "note": "The Lux version's manual gives -200 to 200.",
+     "high": true,
+     "tranche": 5,
+     "offer": [
+      -199,
+      199
+     ]
+    },
+    {
+     "space": "HR",
      "register": 120,
      "words": 1,
      "mask": 1,
@@ -19483,6 +21697,194 @@
     },
     {
      "space": "HR",
+     "register": 125,
+     "words": 1,
+     "field": "SOCLowLimitForEPSDischg",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "manual": "0-90",
+      "write": "0-100"
+     },
+     "default": 15,
+     "high": true,
+     "tranche": "4 soc-cutoff",
+     "offer": [
+      0,
+      90
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 126,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time0_7",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "What uses it isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 127,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time8_15",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "What uses it isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 128,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time16_23",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "What uses it isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 129,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time24_31",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "What uses it isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 130,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time32_39",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "What uses it isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 131,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time40_47",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "What uses it isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 133,
+     "words": 1,
+     "mask": 255,
+     "field": "BatCellSerialNum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "15-16"
+     },
+     "default": 15,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      15,
+      16
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 133,
+     "words": 1,
+     "mask": 65280,
+     "field": "BatCellParaNum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "1-10"
+     },
+     "default": 1,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      1,
+      10
+     ]
+    },
+    {
+     "space": "HR",
      "register": 144,
      "words": 1,
      "field": "FloatChargeVolt",
@@ -19502,6 +21904,139 @@
      "offer": [
       500,
       560
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 146,
+     "words": 1,
+     "field": "LineMode",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-1",
+      "screen": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "APL (wide)",
+      "1": "UPS (narrow)"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 147,
+     "words": 1,
+     "field": "BatteryCapacity",
+     "unit": "Ah",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "1-65535",
+      "pdf": "0-10000"
+     },
+     "default": 150,
+     "note": "Used only when the capacity index in HR 0 bits 10-14 is 31, custom.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      10000
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 148,
+     "words": 1,
+     "field": "BatteryNominalVoltage",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "unused",
+     "range": {
+      "write": "400-590"
+     },
+     "default": 480,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      400,
+      590
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 149,
+     "words": 1,
+     "field": "EqualizationVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "range": {
+      "write": "480-590",
+      "manual": "500-590"
+     },
+     "default": 588,
+     "note": "0 is refused, though the manual asks for it with lithium.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      500,
+      590
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 150,
+     "words": 1,
+     "field": "EqualizationInterval",
+     "unit": "d",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "write": "0-365",
+      "manual": "0-365"
+     },
+     "default": 30,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      365
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 151,
+     "words": 1,
+     "field": "EqualizationTime",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "write": "0-24",
+      "manual": "0-24"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      24
      ]
     },
     {
@@ -24999,6 +27534,487 @@
     },
     {
      "space": "HR",
+     "register": 104,
+     "words": 1,
+     "field": "DischgChgSWCMD",
+     "rating": "low",
+     "range": {
+      "write": "none"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": "—",
+     "options": {
+      "0": "none",
+      "1": "discharge to charge",
+      "2": "charge to discharge"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 105,
+     "words": 1,
+     "field": "EOD",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-100"
+     },
+     "default": 10,
+     "high": false,
+     "tranche": "4 soc-cutoff",
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 106,
+     "words": 1,
+     "field": "TemprLowerLimitDischg",
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "-32768..100"
+     },
+     "default": -200,
+     "note": "The firmware compares it with a temperature, with a margin of 5 °C.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      -32768,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 107,
+     "words": 1,
+     "field": "TemprUpperLimitDischg",
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "300-32767"
+     },
+     "default": 550,
+     "note": "The firmware compares it with a temperature, with a margin of 5 °C.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      300,
+      32767
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 108,
+     "words": 1,
+     "field": "TemprLowerLimitChg",
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "-32768..100"
+     },
+     "default": 0,
+     "note": "The firmware compares it with a temperature, with a margin of 5 °C.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      -32768,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 109,
+     "words": 1,
+     "field": "TemprUpperLimitChg",
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "300-32767"
+     },
+     "default": 400,
+     "note": "The firmware compares it with a temperature, with a margin of 5 °C.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      300,
+      32767
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 1,
+     "field": "FunctionEn1_ubPVGridOffEn",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 2,
+     "field": "FunctionEn1_ubFastZeroExport",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Sets the export limit to 0. Writing it also clears HR 21 bit 15 and HR 103.",
+     "high": false,
+     "tranche": 3.3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 4,
+     "field": "FunctionEn1_ubMicroGridEn",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Widens the grid frequency window to 45-65 Hz.",
+     "high": false,
+     "tranche": 3.3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 8,
+     "field": "FunctionEn1_ubBatShared",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 16,
+     "field": "FunctionEn1_ubChgLastEn",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "While it is set and nothing asks for charging, the battery gets no charge power, even from surplus PV.",
+     "high": false,
+     "tranche": 3.3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 96,
+     "field": "FunctionEn1_CTSampleRatio",
+     "unit": "enum",
+     "rating": {
+      "name": "medium",
+      "unit": "low"
+     },
+     "range": {
+      "write": "0-3"
+     },
+     "default": 0,
+     "note": "Codes 1, 2 and 3 scale as 3 : 2 : 1, so the ratio of each code is still open.",
+     "high": false,
+     "tranche": 3.3,
+     "offer": [
+      0,
+      3
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 128,
+     "field": "FunctionEn1_b7",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 1024,
+     "field": "FunctionEn1_b10",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "note": "While it is clear, the inverter doesn't connect to the grid.",
+     "high": false,
+     "tranche": 3.3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 12288,
+     "field": "FunctionEn1_PVCTSampleRatio",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-3"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.3,
+     "offer": [
+      0,
+      3
+     ],
+     "options": {
+      "0": "1000:1",
+      "1": "3000:1"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 16384,
+     "field": "FunctionEn1_b14",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 32768,
+     "field": "FunctionEn1_b15",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 112,
+     "words": 1,
+     "field": "SetSystemType",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "1-4"
+     },
+     "default": 1,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      1,
+      4
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 113,
+     "words": 1,
+     "field": "SetComposedPhase",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "ignored"
+     },
+     "default": 1,
+     "high": false,
+     "tranche": "—",
+     "options": {
+      "1": "U (R)",
+      "2": "V (S)",
+      "3": "W (T)"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 114,
+     "words": 1,
+     "field": "ClearFunction",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "command"
+     },
+     "default": 0,
+     "note": "It clears some fault and warning bits; which ones isn't worked out.",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
+     "register": 115,
+     "words": 1,
+     "field": "OVFDerateStartPoint",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "5001-6699"
+     },
+     "default": 5025,
+     "high": false,
+     "tranche": "4 ovf-derate",
+     "offer": [
+      5001,
+      6699
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 116,
+     "words": 1,
+     "field": "PtoUserStartdischg",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "1-65535"
+     },
+     "default": 100,
+     "note": "Discharge starts 50 W below it.",
+     "high": false,
+     "tranche": "4 dischg-start",
+     "offer": [
+      1,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 118,
+     "words": 1,
+     "field": "VbatStartDerating",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "750-1159"
+     },
+     "default": 750,
+     "high": false,
+     "tranche": 5,
+     "offer": [
+      750,
+      1159
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 119,
+     "words": 1,
+     "field": "wCT_PowerOffset",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "-9999..9999"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      -9999,
+      9999
+     ]
+    },
+    {
+     "space": "HR",
      "register": 120,
      "words": 1,
      "mask": 1,
@@ -25112,6 +28128,348 @@
       "0": "voltage",
       "1": "SOC"
      }
+    },
+    {
+     "space": "HR",
+     "register": 121,
+     "words": 1,
+     "field": "Q2_QV",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-80, 100-180"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      80
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 124,
+     "words": 1,
+     "field": "OVFDerateEndPoint",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "5002-6700"
+     },
+     "default": 5200,
+     "note": "Only for grid type 8. Others use the slope in HR 136.",
+     "high": false,
+     "tranche": "4 ovf-derate",
+     "offer": [
+      5002,
+      6700
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 125,
+     "words": 1,
+     "field": "SOCLowLimitForEPSDischg",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-100"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": "4 soc-cutoff",
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 126,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time0_7",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 127,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time8_15",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 128,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time16_23",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 129,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time24_31",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 130,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time32_39",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 131,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time40_47",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 132,
+     "words": 1,
+     "field": "BatCellVoltLow",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "low",
+     "range": {
+      "write": "none"
+     },
+     "default": 0,
+     "byte_order": "unstated",
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 132,
+     "words": 1,
+     "field": "BatCellVoltHigh",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "low",
+     "range": {
+      "write": "none"
+     },
+     "default": 0,
+     "byte_order": "unstated",
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 133,
+     "words": 1,
+     "mask": 255,
+     "field": "BatCellSerialNum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "1-200"
+     },
+     "default": 0,
+     "byte_order": "inferred",
+     "high": false,
+     "tranche": 2.3,
+     "offer": [
+      1,
+      200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 133,
+     "words": 1,
+     "mask": 65280,
+     "field": "BatCellParaNum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "1-200"
+     },
+     "default": 0,
+     "byte_order": "inferred",
+     "high": false,
+     "tranche": 2.3,
+     "offer": [
+      1,
+      200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 134,
+     "words": 1,
+     "field": "UVFDerateStartPoint",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "0-6000"
+     },
+     "default": 0,
+     "note": "Needs HR 21 bit 1.",
+     "high": false,
+     "tranche": "4 uvf-derate",
+     "offer": [
+      0,
+      6000
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 135,
+     "words": 1,
+     "field": "UVFDerateEndPoint",
+     "unit": "Hz",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "range": {
+      "write": "0-6000"
+     },
+     "default": 0,
+     "note": "For grid type 8: full output at this frequency.",
+     "high": false,
+     "tranche": "4 uvf-derate",
+     "offer": [
+      0,
+      6000
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 136,
+     "words": 1,
+     "field": "OVFDerateRatio",
+     "rating": {
+      "name": "medium",
+      "unit": "low"
+     },
+     "range": {
+      "write": "0-100"
+     },
+     "default": 0,
+     "note": "A value of 40 gives about 67 % of rated power per Hz, which doesn't fit the PDF's unit.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 137,
+     "words": 1,
+     "field": "SpecLoadCompensate",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "ignored"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": "—"
     },
     {
      "space": "HR",
@@ -28058,6 +31416,412 @@
     },
     {
      "space": "HR",
+     "register": 104,
+     "words": 1,
+     "field": "DischgChgSWCMD",
+     "rating": "inherited",
+     "range": {
+      "write": "0-0"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      0
+     ],
+     "options": {
+      "0": "none"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 105,
+     "words": 1,
+     "field": "EOD",
+     "rating": "inherited",
+     "range": {
+      "write": "0-90"
+     },
+     "default": 10,
+     "high": false,
+     "offer": [
+      0,
+      90
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 106,
+     "words": 1,
+     "field": "TemprLowerLimitDischg",
+     "rating": "inherited",
+     "range": {
+      "write": "-32768..100"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      -32768,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 107,
+     "words": 1,
+     "field": "TemprUpperLimitDischg",
+     "rating": "inherited",
+     "range": {
+      "write": "300-32767"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      300,
+      32767
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 108,
+     "words": 1,
+     "field": "TemprLowerLimitChg",
+     "rating": "inherited",
+     "range": {
+      "write": "-32768..100"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      -32768,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 109,
+     "words": 1,
+     "field": "TemprUpperLimitChg",
+     "rating": "inherited",
+     "range": {
+      "write": "300-32767"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      300,
+      32767
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 1,
+     "field": "FunctionEn1_ubPVGridOffEn",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 2,
+     "field": "FunctionEn1_ubFastZeroExport",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 4,
+     "field": "FunctionEn1_ubMicroGridEn",
+     "unit": "bool",
+     "rating": "high",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Setting it opens the frequency limits (HR 27, 28, 42, 43, 46, 47, 50, 51) to 45-65 Hz and clears several bits of HR 21. Clearing it doesn't bring them back.",
+     "high": true,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 8,
+     "field": "FunctionEn1_ubBatShared",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 16,
+     "field": "FunctionEn1_ubChgLastEn",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 96,
+     "field": "FunctionEn1_CTSampleRatio",
+     "rating": "inherited",
+     "range": {
+      "write": "0-3"
+     },
+     "default": 1,
+     "note": "⚠️ Changing it restarts the unit.",
+     "high": false,
+     "offer": [
+      0,
+      3
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 128,
+     "field": "FunctionEn1_b7",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Cleared at every start.",
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 1024,
+     "field": "FunctionEn1_b10",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 12288,
+     "field": "FunctionEn1_PVCTSampleRatio",
+     "rating": "inherited",
+     "range": {
+      "write": "0-3"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      3
+     ],
+     "options": {
+      "0": "1000:1",
+      "1": "3000:1"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 16384,
+     "field": "FunctionEn1_b14",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 110,
+     "words": 1,
+     "mask": 32768,
+     "field": "FunctionEn1_b15",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 112,
+     "words": 1,
+     "field": "SetSystemType",
+     "rating": "inherited",
+     "range": {
+      "write": "17-17"
+     },
+     "default": 17,
+     "high": false,
+     "offer": [
+      17,
+      17
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 113,
+     "words": 1,
+     "field": "SetComposedPhase",
+     "rating": "inherited",
+     "range": {
+      "write": "17-17"
+     },
+     "default": 17,
+     "high": false,
+     "offer": [
+      17,
+      17
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 114,
+     "words": 1,
+     "field": "ClearFunction",
+     "rating": "inherited",
+     "range": {
+      "write": "0-0"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      0
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 115,
+     "words": 1,
+     "field": "OVFDerateStartPoint",
+     "rating": "inherited",
+     "range": {
+      "write": "5001-6303"
+     },
+     "default": 6004,
+     "high": false,
+     "offer": [
+      5001,
+      6303
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 116,
+     "words": 1,
+     "field": "PtoUserStartdischg",
+     "rating": "inherited",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 118,
+     "words": 1,
+     "field": "VbatStartDerating",
+     "rating": "inherited",
+     "range": {
+      "write": "400-529"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      400,
+      529
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 119,
+     "words": 1,
+     "field": "wCT_PowerOffset",
+     "rating": "inherited",
+     "range": {
+      "write": "-9999..9999"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      -9999,
+      9999
+     ]
+    },
+    {
+     "space": "HR",
      "register": 120,
      "words": 1,
      "mask": 1,
@@ -28161,6 +31925,268 @@
       "0": "voltage",
       "1": "SOC"
      }
+    },
+    {
+     "space": "HR",
+     "register": 121,
+     "words": 1,
+     "field": "Q2_QV",
+     "rating": "inherited",
+     "range": {
+      "write": "0-80"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      80
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 124,
+     "words": 1,
+     "field": "OVFDerateEndPoint",
+     "rating": "inherited",
+     "range": {
+      "write": "6005-6700"
+     },
+     "default": 6304,
+     "high": false,
+     "offer": [
+      6005,
+      6700
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 125,
+     "words": 1,
+     "field": "SOCLowLimitForEPSDischg",
+     "rating": "inherited",
+     "range": {
+      "write": "0-10"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      10
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 126,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time0_7",
+     "rating": "inherited",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 127,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time8_15",
+     "rating": "inherited",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 128,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time16_23",
+     "rating": "inherited",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 129,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time24_31",
+     "rating": "inherited",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 130,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time32_39",
+     "rating": "inherited",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 131,
+     "words": 1,
+     "field": "OptimalChg_DisChg_Time40_47",
+     "rating": "inherited",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 132,
+     "words": 1,
+     "field": "BatCellVoltLow",
+     "rating": "inherited",
+     "range": {
+      "write": "0-0"
+     },
+     "default": 0,
+     "byte_order": "unstated",
+     "high": false,
+     "offer": [
+      0,
+      0
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 132,
+     "words": 1,
+     "field": "BatCellVoltHigh",
+     "rating": "inherited",
+     "range": {
+      "write": "0-0"
+     },
+     "default": 0,
+     "byte_order": "unstated",
+     "high": false,
+     "offer": [
+      0,
+      0
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 133,
+     "words": 1,
+     "mask": 255,
+     "field": "BatCellSerialNum",
+     "rating": "inherited",
+     "range": {
+      "write": "0-200"
+     },
+     "default": 0,
+     "byte_order": "inferred",
+     "high": false,
+     "offer": [
+      0,
+      200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 133,
+     "words": 1,
+     "mask": 65280,
+     "field": "BatCellParaNum",
+     "rating": "inherited",
+     "range": {
+      "write": "0-200"
+     },
+     "default": 0,
+     "byte_order": "inferred",
+     "high": false,
+     "offer": [
+      0,
+      200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 134,
+     "words": 1,
+     "field": "UVFDerateStartPoint",
+     "rating": "inherited",
+     "range": {
+      "write": "5696-6000"
+     },
+     "default": 5996,
+     "high": false,
+     "offer": [
+      5696,
+      6000
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 135,
+     "words": 1,
+     "field": "UVFDerateEndPoint",
+     "rating": "inherited",
+     "range": {
+      "write": "0-5996"
+     },
+     "default": 5696,
+     "high": false,
+     "offer": [
+      0,
+      5996
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 136,
+     "words": 1,
+     "field": "OVFDerateRatio",
+     "rating": "inherited",
+     "range": {
+      "write": "0-100"
+     },
+     "default": 20,
+     "high": false,
+     "offer": [
+      0,
+      100
+     ]
     },
     {
      "space": "HR",

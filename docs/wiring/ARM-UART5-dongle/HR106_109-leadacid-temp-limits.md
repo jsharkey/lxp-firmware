@@ -4,12 +4,13 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 106 | TemprLowerLimitDischg | Lead-acid discharge low-temperature limit | Lowest battery temperature for discharge (lead-acid, per the Modbus PDF), signed 0.1 °C. Default −20.0 °C; writes take any negative value up to +10.0 °C on all three models. What the inverter does at the limit is not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 107 | TemprUpperLimitDischg | Lead-acid discharge high-temperature limit | Highest battery temperature for discharge, signed 0.1 °C. Default 55.0 °C; writes take 30.0 °C and up (raw 300-32767). Effect not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 108 | TemprLowerLimitChg | Lead-acid charge low-temperature limit | Lowest battery temperature for charge, signed 0.1 °C. Default 0.0 °C; writes take any negative value up to +10.0 °C. Effect not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 109 | TemprUpperLimitChg | Lead-acid charge high-temperature limit | Highest battery temperature for charge, signed 0.1 °C. Default 40.0 °C; writes take 30.0 °C and up (raw 300-32767). Effect not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 106 | TemprLowerLimitDischg | Discharge temperature, lowest | The lowest battery temperature for discharging. It is for lead-acid batteries, by the Modbus PDF. **18kPV:** What it does isn't traced. **XR 60:** The firmware compares it with a temperature, with a margin of 5 °C. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 107 | TemprUpperLimitDischg | Discharge temperature, highest | The highest battery temperature for discharging. It is for lead-acid batteries, by the Modbus PDF. **18kPV:** What it does isn't traced. **XR 60:** The firmware compares it with a temperature, with a margin of 5 °C. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 108 | TemprLowerLimitChg | Charge temperature, lowest | The lowest battery temperature for charging. It is for lead-acid batteries, by the Modbus PDF. **18kPV:** What it does isn't traced. **XR 60:** The firmware compares it with a temperature, with a margin of 5 °C. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 109 | TemprUpperLimitChg | Charge temperature, highest | The highest battery temperature for charging. It is for lead-acid batteries, by the Modbus PDF. **18kPV:** What it does isn't traced. **XR 60:** The firmware compares it with a temperature, with a margin of 5 °C. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ## Behavior
 
@@ -32,12 +33,13 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 106 | TemprLowerLimitDischg | °C | 0.1 (int16 signed) | 1 | no | n/a (unused) | — |
-| HR 107 | TemprUpperLimitDischg | °C | 0.1 (int16 signed) | 1 | no | n/a (unused) | — |
-| HR 108 | TemprLowerLimitChg | °C | 0.1 (int16 signed) | 1 | no | n/a (unused) | — |
-| HR 109 | TemprUpperLimitChg | °C | 0.1 (int16 signed) | 1 | no | n/a (unused) | — |
+| HR 106 | TemprLowerLimitDischg | °C | 0.1 (signed) | 1 | no | n/a (unused) | Modbus -32768..100 (-200) |
+| HR 107 | TemprUpperLimitDischg | °C | 0.1 (signed) | 1 | no | n/a (unused) | Modbus 300-32767 (550) |
+| HR 108 | TemprLowerLimitChg | °C | 0.1 (signed) | 1 | no | n/a (unused) | Modbus -32768..100 (0) |
+| HR 109 | TemprUpperLimitChg | °C | 0.1 (signed) | 1 | no | n/a (unused) | Modbus 300-32767 (400) |
 
 ### Where each register lives
 
@@ -80,12 +82,13 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 106 110 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 106 | TemprLowerLimitDischg | °C | 0.1 (int16 signed) | 1 | no | medium | raw ≤ 100, signed (−200) |
-| HR 107 | TemprUpperLimitDischg | °C | 0.1 (int16 signed) | 1 | no | medium | raw 300-32767 (550) |
-| HR 108 | TemprLowerLimitChg | °C | 0.1 (int16 signed) | 1 | no | medium | raw ≤ 100, signed (0) |
-| HR 109 | TemprUpperLimitChg | °C | 0.1 (int16 signed) | 1 | no | medium | raw 300-32767 (400) |
+| HR 106 | TemprLowerLimitDischg | °C | 0.1 (signed) | 1 | no | medium | Modbus -32768..100 (-200) |
+| HR 107 | TemprUpperLimitDischg | °C | 0.1 (signed) | 1 | no | medium | Modbus 300-32767 (550) |
+| HR 108 | TemprLowerLimitChg | °C | 0.1 (signed) | 1 | no | medium | Modbus -32768..100 (0) |
+| HR 109 | TemprUpperLimitChg | °C | 0.1 (signed) | 1 | no | medium | Modbus 300-32767 (400) |
 
 - **Served from:** s16 `0x200089f0` (HR 106), `0x200089f2` (HR 107), `0x200089f4` (HR 108), `0x200089f6` (HR 109).
 - **Shown as:** nothing. No `51xx` settings VP reads `0x200089f0`-`0x200089f7` (`tools/dwin_vp_trace.py --settings`), and the LCD's
@@ -105,12 +108,13 @@
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 106 | TemprLowerLimitDischg | °C | 0.1 (int16 signed) | 1 | no | n/a (unused) | — |
-| HR 107 | TemprUpperLimitDischg | °C | 0.1 (int16 signed) | 1 | no | n/a (unused) | — |
-| HR 108 | TemprLowerLimitChg | °C | 0.1 (int16 signed) | 1 | no | n/a (unused) | — |
-| HR 109 | TemprUpperLimitChg | °C | 0.1 (int16 signed) | 1 | no | n/a (unused) | — |
+| HR 106 | TemprLowerLimitDischg | °C | 0.1 (signed) | 1 | no | n/a (unused) | Modbus -32768..100 (-200) |
+| HR 107 | TemprUpperLimitDischg | °C | 0.1 (signed) | 1 | no | n/a (unused) | Modbus 300-32767 (550) |
+| HR 108 | TemprLowerLimitChg | °C | 0.1 (signed) | 1 | no | n/a (unused) | Modbus -32768..100 (0) |
+| HR 109 | TemprUpperLimitChg | °C | 0.1 (signed) | 1 | no | n/a (unused) | Modbus 300-32767 (400) |
 
 ### Where each register lives (6000XP)
 
@@ -134,12 +138,13 @@
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 106 | TemprLowerLimitDischg | °C | 0.1 (int16 signed) | 1 | no | medium | -32768-100 signed (-200) |
-| HR 107 | TemprUpperLimitDischg | °C | 0.1 (int16 signed) | 1 | no | medium | 300-32767 (550) |
-| HR 108 | TemprLowerLimitChg | °C | 0.1 (int16 signed) | 1 | no | medium | -32768-100 signed (0) |
-| HR 109 | TemprUpperLimitChg | °C | 0.1 (int16 signed) | 1 | no | medium | 300-32767 (400) |
+| HR 106 | TemprLowerLimitDischg | °C | 0.1 (signed) | 1 | no | medium | Modbus -32768..100 (-200) |
+| HR 107 | TemprUpperLimitDischg | °C | 0.1 (signed) | 1 | no | medium | Modbus 300-32767 (550) |
+| HR 108 | TemprLowerLimitChg | °C | 0.1 (signed) | 1 | no | medium | Modbus -32768..100 (0) |
+| HR 109 | TemprUpperLimitChg | °C | 0.1 (signed) | 1 | no | medium | Modbus 300-32767 (400) |
 
 ### Where each register lives (XR 60)
 
@@ -160,12 +165,13 @@
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 106 | TemprLowerLimitDischg | — | — | — | no | n/a (inherited) | 0-100, 32768-65535 (0) |
-| HR 107 | TemprUpperLimitDischg | — | — | — | no | n/a (inherited) | 300-32767 (0) |
-| HR 108 | TemprLowerLimitChg | — | — | — | no | n/a (inherited) | 0-100, 32768-65535 (0) |
-| HR 109 | TemprUpperLimitChg | — | — | — | no | n/a (inherited) | 300-32767 (0) |
+| HR 106 | TemprLowerLimitDischg | — | — | — | no | n/a (inherited) | Modbus -32768..100 (0) |
+| HR 107 | TemprUpperLimitDischg | — | — | — | no | n/a (inherited) | Modbus 300-32767 (0) |
+| HR 108 | TemprLowerLimitChg | — | — | — | no | n/a (inherited) | Modbus -32768..100 (0) |
+| HR 109 | TemprUpperLimitChg | — | — | — | no | n/a (inherited) | Modbus 300-32767 (0) |
 
 - **Left over from the inverters' settings block.** Leave it out of a config.
 

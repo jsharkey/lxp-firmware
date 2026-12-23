@@ -42,7 +42,8 @@ NOT_RATED = {"unused": "n/a (unused)", "inherited": "n/a (inherited)",
 RATINGS = ["conflict", "low", "medium", "high", "very high"]
 FIELD_KEYS = {"name", "description", "topic", "source", "words", "values", "parts", "was", "aka", "signed", "high_first"}
 ENTRY_KEYS = {"field", "unit", "scale", "decimals", "screen_decimals", "more_values", "rating", "override", "provisional", "traced",
-              "home", "home_note", "unconfirmed", "note", "range", "default", "values", "needs", "since", "older", "byte_order", "when", "flags", "source"}
+              "home", "home_note", "unconfirmed", "note", "range", "default", "values", "needs", "since", "older", "byte_order", "when", "flags", "source",
+              "screen_wider"}
 OLDER_KEYS = {"versions", "unit", "scale", "range", "default"}
 # screen: what the inverter's own screen offers; manual: what its manual allows; write: what a Modbus
 # write accepts, or one of WRITE_WORDS; parallel: the same once the inverter is set up as parallel; boot: what
@@ -128,9 +129,12 @@ def is_high(e):
 
 
 def span(text):
-    """(low, high) from "0-255", "0, 3, 4" or "0-80, 100-180"; a write word as it is."""
+    """(low, high) from "0-255", "-199..199", "0, 3, 4" or "0-80, 100-180"; a write word as it is."""
     if text in WRITE_WORDS:
         return text
+    if ".." in str(text):
+        lo, hi = text.split("..")
+        return int(lo), int(hi)
     found = [int(x) for x in re.findall(r"\d+", str(text))]
     return found[0], found[-1]
 
@@ -144,12 +148,15 @@ def check_setting(where, space, e):
         return errors + [f"{where}: {k} is for holding registers" for k in ("range", "default", "needs") if k in e]
     for what, part in (("", e), ("older: ", e.get("older") or {})):
         r = part.get("range", {})
-        if set(r) - RANGE_KEYS or not all(re.fullmatch(r"\d+-\d+(, \d+(-\d+)?)*|\d+(, \d+)+", str(v)) or k == "write" and v in WRITE_WORDS
+        if set(r) - RANGE_KEYS or not all(re.fullmatch(r"\d+-\d+(, \d+(-\d+)?)*|\d+(, \d+)+|-?\d+\.\.-?\d+", str(v)) or k == "write" and v in WRITE_WORDS
                                           for k, v in r.items()):
             errors.append(f"{where}: {what}bad range")
-        elif "screen" in r and "write" in r and r["write"] not in WRITE_WORDS and not (span(r["write"])[0] <= span(r["screen"])[0]
-                                                     and span(r["screen"])[1] <= span(r["write"])[1]):
-            errors.append(f"{where}: {what}the screen offers more than a write accepts")
+        elif "screen" in r and "write" in r and r["write"] not in WRITE_WORDS:
+            wider = not (span(r["write"])[0] <= span(r["screen"])[0] and span(r["screen"])[1] <= span(r["write"])[1])
+            if wider and not e.get("screen_wider"):
+                errors.append(f"{where}: {what}the screen offers more than a write accepts")
+            elif e.get("screen_wider") and not wider:
+                errors.append(f"{where}: {what}screen_wider, but the screen offers no more than a write accepts")
     if ("since" in e) != ("older" in e) or set(e.get("older") or {}) - OLDER_KEYS:
         errors.append(f"{where}: since and older go together, with older's keys from {', '.join(sorted(OLDER_KEYS))}")
     if "older" in e and any(int(v, 16) >= e["since"] for v in re.findall(r"0x\w+", str(e["older"]["versions"]))):
@@ -171,9 +178,10 @@ def offer(e):
 
 
 def options(f, e):
-    """{code: meaning} a control should offer on this model."""
+    """{code: meaning} a control should show on this model. With screen_wider that includes a code that only
+    the inverter's own screen can set."""
     values = e.get("values") or {**f.get("values", {}), **e.get("more_values", {})}
-    lo, hi = offer(e) or (0, 65535)
+    lo, hi = (span(e["range"]["screen"]) if e.get("screen_wider") else offer(e)) or (0, 65535)
     return {k: v for k, v in values.items() if lo <= k <= hi}
 
 
@@ -412,7 +420,7 @@ def parse_range(text):
     whole = re.search(r"whole (\w+),? (.*)", before)
     if whole:
         out["older"] = {"unit": whole[1], **parse_range(whole[2])}
-    default = re.search(r"\(`?(0x[0-9A-Fa-f]+|\d+)[^()]*\)", text)
+    default = re.search(r"\(`?(0x[0-9A-Fa-f]+|-?\d+)[^()]*\)", text)
     if default:
         out["default"] = int(default[1], 0)
     text = re.sub(r"\([^()]*\)", "", text)
@@ -429,9 +437,11 @@ def parse_range(text):
         return f"{found[1]}-{found[2]}"
 
     text = re.sub(r"(\d+)-\d+(?:, \d+(?:-\d+)?)*, (?:\d+-)?(\d+)(?![-\d]| parallel)", close, text)
+    whose = {"H": "screen", "L": "screen", "m": "manual", "M": "write", "k": "boot", "P": "pdf"}
     for who, lo, hi, mode in re.findall(r"(HMI |LCD |manual |Modbus (?:write )?|kept at boot |PDF |)(\d+)-(\d+)( parallel)?", text):
-        key = "parallel" if mode else {"H": "screen", "L": "screen", "m": "manual", "M": "write", "k": "boot", "P": "pdf"}.get(who[:1], "any")
-        out[key] = (int(lo), int(hi))
+        out["parallel" if mode else whose.get(who[:1], "any")] = (int(lo), int(hi))
+    for who, lo, hi in re.findall(r"(HMI |LCD |manual |Modbus |kept at boot |PDF |)(-?\d+)\.\.(-?\d+)", text):  # signed
+        out[whose.get(who[:1], "any")] = (int(lo), int(hi))
     return out
 
 
@@ -1066,9 +1076,14 @@ def compare_esphome(root, fields, models):
                     if section == "number":
                         errors += [f"{where}: {x}" for x in check_number(item, hit, value, subs)]
                     if section == "select":
-                        offers = set(options(fields[hit["field"]], hit))
-                        got = set(value(item["optionsmap"]).values())
-                        if got != offers:
+                        offers = options(fields[hit["field"]], hit)
+                        shown = {code: text for text, code in value(item["optionsmap"]).items()}
+                        got = set(shown)
+                        for code in got & set(offers):  # the wording differs, but not a number in it
+                            a, b = (sorted(re.findall(r"\d+", re.sub(rf"^{code}\. ", "", x))) for x in (shown[code], offers[code]))
+                            if a and b and a != b:
+                                errors.append(f"{where}: option {code} is {shown[code]}, the data says {offers[code]}")
+                        if got != set(offers):
                             errors.append(f"{where}: options {sorted(got)}, "
                                           f"the data says {sorted(offers)}")
                     if section != "sensor":

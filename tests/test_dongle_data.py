@@ -81,6 +81,15 @@ def test_linked_ends():
     assert d.follows(models["18kPV"], 33) == [29, 37]
 
 
+def test_signed_range():
+    e = {"range": {"screen": "-200..200", "write": "-199..199"}, "default": -20}
+    assert d.offer(e) == (-199, 199)
+    assert d.range_cell("12000XP", e) == "HMI -200..200; Modbus -199..199 (-20)"
+    assert d.parse_range(d.range_cell("12000XP", e)) == d.range_facts(e)
+    assert d.check_setting("x", "HR", e) == ["x: the screen offers more than a write accepts"]
+    assert not d.check_setting("x", "HR", {**e, "screen_wider": True})
+
+
 if __name__ == "__main__":
     tests = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
     for f in tests:

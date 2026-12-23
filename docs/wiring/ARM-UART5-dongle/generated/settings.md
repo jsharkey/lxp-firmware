@@ -1762,6 +1762,296 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | XR 60 | 0.1 kW | — | — | 0-4095 | 120 | medium | 5 | Needs HR 21 bit 15. Clearing HR 21 bit 15, or setting HR 110 bit 1 or 2, zeroes it. |
 | GridBOSS | — | — | — | 0-255 | 120 | n/a (inherited) | — |  |
 
+## HR 104: Switch between charge and discharge (command)
+
+`DischgChgSWCMD`. Flips the direction of the battery power, by the Modbus PDF. No model takes a write or shows an effect.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | option | — | — | read-only | 0 | low | — |  |
+| XR 60 | — | — | — | read-only | 0 | low | — |  |
+| GridBOSS | — | — | — | 0-0 | 0 | n/a (inherited) | — |  |
+
+- **18kPV, XR 60:** 0 = none; 1 = discharge to charge; 2 = charge to discharge
+- **GridBOSS:** 0 = none
+
+## HR 105: On-grid discharge cut-off SOC
+
+`EOD`. With the grid present, the battery stops discharging at this SOC. The voltage form is HR 169.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 % | 10-100 | — | 10-100; pdf 10-90 | 15 | very high | 4 soc-cutoff | HR 120 bits 4-5 choose between this and the voltage. Follows HR 125: see Linked limits. |
+| 18kPV | 1 % | — | 0-90 | 0-90 | 10 | very high | 4 soc-cutoff | HR 179 bit 10 chooses between this and the voltage. Follows HR 125: see Linked limits. |
+| 6000XP | 1 % | — | 0-90 | 10-100 | 15 | very high | 4 soc-cutoff | HR 120 bits 4-5 choose between this and the voltage. Follows HR 125: see Linked limits. |
+| XR 60 | 1 % | — | — | 0-100 | 10 | medium | 4 soc-cutoff | Follows HR 125: see Linked limits. |
+| GridBOSS | — | — | — | 0-90 | 10 | n/a (inherited) | — |  |
+
+## HR 106: Discharge temperature, lowest
+
+`TemprLowerLimitDischg`. The lowest battery temperature for discharging. It is for lead-acid batteries, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 °C | — | — | -32768..100 | -200 | n/a (unused) | 6 |  |
+| 18kPV | 0.1 °C | — | — | -32768..100 | -200 | medium | 6 | What it does isn't traced. |
+| 6000XP | 0.1 °C | — | — | -32768..100 | -200 | n/a (unused) | 6 |  |
+| XR 60 | 0.1 °C | — | — | -32768..100 | -200 | medium | 6 | The firmware compares it with a temperature, with a margin of 5 °C. |
+| GridBOSS | — | — | — | -32768..100 | 0 | n/a (inherited) | — |  |
+
+## HR 107: Discharge temperature, highest
+
+`TemprUpperLimitDischg`. The highest battery temperature for discharging. It is for lead-acid batteries, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 °C | — | — | 300-32767 | 550 | n/a (unused) | 6 |  |
+| 18kPV | 0.1 °C | — | — | 300-32767 | 550 | medium | 6 | What it does isn't traced. |
+| 6000XP | 0.1 °C | — | — | 300-32767 | 550 | n/a (unused) | 6 |  |
+| XR 60 | 0.1 °C | — | — | 300-32767 | 550 | medium | 6 | The firmware compares it with a temperature, with a margin of 5 °C. |
+| GridBOSS | — | — | — | 300-32767 | 0 | n/a (inherited) | — |  |
+
+## HR 108: Charge temperature, lowest
+
+`TemprLowerLimitChg`. The lowest battery temperature for charging. It is for lead-acid batteries, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 °C | — | — | -32768..100 | 0 | n/a (unused) | 6 |  |
+| 18kPV | 0.1 °C | — | — | -32768..100 | 0 | medium | 6 | What it does isn't traced. |
+| 6000XP | 0.1 °C | — | — | -32768..100 | 0 | n/a (unused) | 6 |  |
+| XR 60 | 0.1 °C | — | — | -32768..100 | 0 | medium | 6 | The firmware compares it with a temperature, with a margin of 5 °C. |
+| GridBOSS | — | — | — | -32768..100 | 0 | n/a (inherited) | — |  |
+
+## HR 109: Charge temperature, highest
+
+`TemprUpperLimitChg`. The highest battery temperature for charging. It is for lead-acid batteries, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 °C | — | — | 300-32767 | 400 | n/a (unused) | 6 |  |
+| 18kPV | 0.1 °C | — | — | 300-32767 | 400 | medium | 6 | What it does isn't traced. |
+| 6000XP | 0.1 °C | — | — | 300-32767 | 400 | n/a (unused) | 6 |  |
+| XR 60 | 0.1 °C | — | — | 300-32767 | 400 | medium | 6 | The firmware compares it with a temperature, with a margin of 5 °C. |
+| GridBOSS | — | — | — | 300-32767 | 0 | n/a (inherited) | — |  |
+
+## HR 110 b0: Off-grid without a battery
+
+`FunctionEn1_ubPVGridOffEn`. Lets the inverter supply its off-grid output from PV alone, with no battery.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | 0-1 | 1 | very high | 3 |  |
+| 18kPV | bool | — | — | 0-1 | 0 | very high | 3.3 | The screen calls it No Battery. |
+| 6000XP | bool | — | — | 0-1 | 1 | high | 3 |  |
+| XR 60 | bool | — | — | 0-1 | 0 | medium | 3.3 |  |
+| GridBOSS | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
+
+## HR 110 b1: Fast zero export
+
+`FunctionEn1_ubFastZeroExport`. Tightens the control that keeps power from being exported.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | 0-1 | — | low | 3 | Stored, but on no screen. |
+| 18kPV | bool | — | — | 0-1 | 0 | very high | 3.3 |  |
+| 6000XP | bool | — | — | — | — | n/a (unused) | 3 |  |
+| XR 60 | bool | — | — | 0-1 | 0 | medium | 3.3 | Sets the export limit to 0. Writing it also clears HR 21 bit 15 and HR 103. |
+| GridBOSS | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
+
+## HR 110 b2: Micro-grid
+
+`FunctionEn1_ubMicroGridEn`. For a generator wired to the grid terminal.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | 0-1 | — | low | 3 | Stored, but on no screen. |
+| 18kPV | bool | — | — | 0-1 | 0 | very high | 3.3 |  |
+| 6000XP | bool | — | — | — | — | n/a (unused) | 3 |  |
+| XR 60 | bool | — | — | 0-1 | 0 | medium | 3.3 | Widens the grid frequency window to 45-65 Hz. |
+| GridBOSS | bool | — | — | 0-1 | 0 | high | — | Setting it opens the frequency limits (HR 27, 28, 42, 43, 46, 47, 50, 51) to 45-65 Hz and clears several bits of HR 21. Clearing it doesn't bring them back. |
+
+## HR 110 b3: Shared battery
+
+`FunctionEn1_ubBatShared`. The units of a parallel system share one battery bank.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | 0-1 | 0 | very high | 3 | Writing HR 112 sets or clears it. While HR 112 isn't 0, it widens the limits of HR 101 and 102 to the whole system. |
+| 18kPV | bool | — | — | 0-1 | 0 | very high | 3.3 |  |
+| 6000XP | bool | — | — | 0-1 | 0 | high | 3 |  |
+| XR 60 | bool | — | — | 0-1 | 0 | medium | 3.3 |  |
+| GridBOSS | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
+
+## HR 110 b4: Charge last
+
+`FunctionEn1_ubChgLastEn`. Battery charging gets PV power last.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | 0-1 | — | low | 3 | Stored, but on no screen. |
+| 18kPV | bool | — | — | 0-1 | 0 | very high | 3.3 |  |
+| 6000XP | bool | — | — | — | — | n/a (unused) | 3 |  |
+| XR 60 | bool | — | — | 0-1 | 0 | medium | 3.3 | While it is set and nothing asks for charging, the battery gets no charge power, even from surplus PV. |
+| GridBOSS | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
+
+## HR 110 b5-6: CT ratio
+
+`FunctionEn1_CTSampleRatio`. The winding ratio of the grid CT.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | 0-2 | — | 0-2 | 0 | high | 3 | The screen shows it only while HR 226 bit 2 (grid CT connection) is on. |
+| 18kPV | option | 0-2 | — | 0-2 | 0 | very high | 3.3 | The CT that comes with it is 3000:1. |
+| 6000XP | option | 0-2 | — | 0-2 | 0 | high | 3 |  |
+| XR 60 | option | — | — | 0-3 | 0 | medium name, low unit | 3.3 | Codes 1, 2 and 3 scale as 3 : 2 : 1, so the ratio of each code is still open. |
+| GridBOSS | — | — | — | 0-3 | 1 | n/a (inherited) | — | ⚠️ Changing it restarts the unit. |
+
+- **12000XP, 18kPV, 6000XP:** 0 = 1000:1; 1 = 3000:1; 2 = 2000:1
+
+## HR 110 b7: Buzzer
+
+`FunctionEn1_b7`. Enables the buzzer. The Modbus PDF doesn't name this bit.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | 0-1 | 1 | high | 3 |  |
+| 18kPV | bool | — | — | 0-1 | 0 | low | 3.3 | Stored, but on no screen. |
+| 6000XP | bool | — | — | 0-1 | 1 | high | 3 |  |
+| XR 60 | bool | — | — | 0-1 | 0 | low | 3.3 |  |
+| GridBOSS | — | — | — | 0-1 | 0 | n/a (inherited) | — | Cleared at every start. |
+
+## HR 110 b10: Hybrid mode
+
+`FunctionEn1_b10`. Enables hybrid mode. The Modbus PDF doesn't name this bit.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | 0-1 | — | low (user override) | 3 | Never published: the owner's decision. Exporting also needs HR 21 bit 15. |
+| 18kPV | bool | — | — | 0-1 | 1 | low | 3.3 | Stored, but on no screen. |
+| 6000XP | bool | — | — | 0-1 | 0 | low (user override) | 3 | Never published: the owner's decision. |
+| XR 60 | bool | — | — | 0-1 | 1 | low | 3.3 | While it is clear, the inverter doesn't connect to the grid. |
+| GridBOSS | — | — | — | 0-1 | 1 | n/a (inherited) | — |  |
+
+## HR 110 b12-13: PV CT ratio
+
+`FunctionEn1_PVCTSampleRatio`. The winding ratio of a CT on the PV side, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | — | — | —; pdf 0-1 | — | low | 3 |  |
+| 18kPV | option | — | — | 0-3 | 0 | low | 3.3 |  |
+| 6000XP | option | — | — | — | — | n/a (unused) | 3 |  |
+| XR 60 | option | — | — | 0-3 | 0 | low | 3.3 |  |
+| GridBOSS | — | — | — | 0-3 | 0 | n/a (inherited) | — |  |
+
+- **12000XP, 18kPV, 6000XP, XR 60, GridBOSS:** 0 = 1000:1; 1 = 3000:1
+
+## HR 110 b14: Green function
+
+`FunctionEn1_b14`. Saves power by switching off an idle off-grid output. The Modbus PDF doesn't name this bit.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | 0-1 | 0 | high | 3 |  |
+| 18kPV | bool | — | — | 0-1 | 0 | low | 3.3 | Stored, but on no screen. |
+| 6000XP | bool | — | — | 0-1 | 0 | high | 3 |  |
+| XR 60 | bool | — | — | 0-1 | 0 | low | 3.3 |  |
+| GridBOSS | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
+
+## HR 110 b15: Battery ECO
+
+`FunctionEn1_b15`. Switches to bypass once the battery is down to the on-grid cut-off while AC charging is off. The Modbus PDF doesn't name this bit.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | 0-1 | — | high | 3 |  |
+| 18kPV | bool | — | — | 0-1 | 0 | low | 3.3 | Stored, but on no screen. |
+| 6000XP | bool | — | — | 0-1 | 0 | high | 3 |  |
+| XR 60 | bool | — | — | 0-1 | 0 | low | 3.3 |  |
+| GridBOSS | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
+
+## HR 112: Parallel system type
+
+`SetSystemType`. This unit's role in a parallel system. The codes depend on the model.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | 0, 1, 3 | 0, 1, 3 | 0, 1, 3 | 0 | very high | 2 | A write also sets HR 110 bit 3, HR 113, HR 176 and HR 177. |
+| 18kPV | option | 0-3 | — | 1-4 | — | very high | 6 | A single unit uses 1, the manual's default. A write of 0 is refused, but 4 stores 0. |
+| 6000XP | option | 0, 1, 3 | 0, 1, 3 | 0, 1, 3 | 0 | very high | 2 |  |
+| XR 60 | option | — | — | 1-4 | 1 | low | 6 |  |
+| GridBOSS | — | — | — | 17-17 | 17 | n/a (inherited) | — |  |
+
+- **12000XP, 6000XP:** 0 = not parallel; 1 = single-phase; 3 = three-phase
+- **18kPV:** 0 = 2 x 208 master; 1 = 1-phase master; 2 = slave; 3 = 3-phase master
+
+## HR 113: Phase in a parallel system
+
+`SetComposedPhase`. This unit's output phase in a three-phase parallel system. 0 is unset.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | — | — | 1-3 | 1 | very high | 3 | A write needs HR 112 = 3. With HR 112 = 1 only 1 is accepted. |
+| 18kPV | option | — | — | any value; not stored | — | very high | — | The inverter finds its phase by itself. |
+| 6000XP | option | — | — | 1-3 | 1 | very high | 3 | A write needs HR 112 = 3. With HR 112 = 1 only 1 is accepted. |
+| XR 60 | option | — | — | any value; not stored | 1 | low | — |  |
+| GridBOSS | — | — | — | 17-17 | 17 | n/a (inherited) | — |  |
+
+- **12000XP, 18kPV, 6000XP, XR 60:** 1 = U (R); 2 = V (S); 3 = W (T)
+
+## HR 114: Clear parallel fault (command)
+
+`ClearFunction`. Writing 1 clears the fault code of the parallel system, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | — | — | — | write-only command | — | medium | — |  |
+| XR 60 | — | — | — | write-only command | 0 | medium | 6 | It clears some fault and warning bits; which ones isn't worked out. |
+| GridBOSS | — | — | — | 0-0 | 0 | n/a (inherited) | — |  |
+
+## HR 115: Over-frequency derating, start
+
+`OVFDerateStartPoint`. Power falls above this grid frequency.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 0.01 Hz | — | — | 5001-6699; pdf 5000-5200 | 5025 | medium | 4 ovf-derate | Follows HR 124: see Linked limits. |
+| XR 60 | 0.01 Hz | — | — | 5001-6699 | 5025 | medium | 4 ovf-derate | Follows HR 124: see Linked limits. |
+| GridBOSS | — | — | — | 5001-6303 | 6004 | n/a (inherited) | — |  |
+
+## HR 116: Grid import that starts discharge
+
+`PtoUserStartdischg`. The battery starts discharging for the loads once the grid import is above this.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 W | — | 50-100 | 1-65535 | — | very high | 4 dischg-start | The v2.7.6 manual gives only the minimum, 50; the range is v2.4.2's. While HR 117 is still at its default, -50, a write of 0 is accepted too. Follows HR 117: see Linked limits. |
+| XR 60 | 1 W | — | — | 1-65535 | 100 | medium | 4 dischg-start | Discharge starts 50 W below it. Follows HR 117: see Linked limits. |
+| GridBOSS | — | — | — | 0-65535 | 0 | n/a (inherited) | — |  |
+
+## HR 118: Discharge derating, start voltage
+
+`VbatStartDerating`. Below this voltage the discharge power of a lead-acid battery is reduced.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 0.1 V | — | — | 400-569 | — | very high | 5 | Follows HR 99: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 750-1159 | 750 | medium | 5 | Follows HR 99, HR 100: see Linked limits. |
+| GridBOSS | — | — | — | 400-529 | 0 | n/a (inherited) | — |  |
+
+## HR 119: CT power offset
+
+`wCT_PowerOffset`. Added to the power that the grid CT measures. Import is positive.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 W | -200..200 | — | -199..199 | 0 | very high | 5 | The screen goes in steps of 5 W. |
+| 18kPV | 1 W | — | — | -32768..32767 | -400 | medium | 6 |  |
+| 6000XP | 1 W | — | — | -199..199 | 20 | very high | 5 | The Lux version's manual gives -200 to 200. |
+| XR 60 | 1 W | — | — | -9999..9999 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | -9999..9999 | 0 | n/a (inherited) | — |  |
+
 ## HR 120 b0: Half-hour AC-charge start enable
 
 `stSysEnable_HalfHourACChrStartEn`. By the Modbus PDF, the enable for the half-hour schedule table in HR 126-131. No reader is traced.
@@ -1839,6 +2129,193 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 - **18kPV:** 0 = charge whenever below the stop limit; 1 = wait for the start threshold
 
+## HR 121: Q(V) curve, Q2
+
+`Q2_QV`. The reactive power at an inner point of the Q(V) curve. The Modbus PDF gives 0.1 V, which doesn't fit what a write accepts.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | — | — | — | 0-80 | — | medium | 6 |  |
+| XR 60 | 1 % | — | — | 0-80, 100-180 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-80 | 0 | n/a (inherited) | — |  |
+
+## HR 124: Over-frequency derating, end
+
+`OVFDerateEndPoint`. The grid frequency at which the derating ends.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 0.01 Hz | — | — | 5002-6700; pdf 5000-5200 | 5200 | medium | 4 ovf-derate | Follows HR 115: see Linked limits. |
+| XR 60 | 0.01 Hz | — | — | 5002-6700 | 5200 | medium | 4 ovf-derate | Only for grid type 8. Others use the slope in HR 136. Follows HR 115: see Linked limits. |
+| GridBOSS | — | — | — | 6005-6700 | 6304 | n/a (inherited) | — |  |
+
+## HR 125: Off-grid discharge cut-off SOC
+
+`SOCLowLimitForEPSDischg`. Off grid, the battery stops discharging at this SOC. The voltage form is HR 100.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 % | 0-100 | 0-90 | 0-100 | 15 | very high | 4 soc-cutoff | Follows HR 105, HR 164: see Linked limits. |
+| 18kPV | 1 % | — | 0-90 | 0-90 | — | very high | 4 soc-cutoff | Follows HR 105: see Linked limits. |
+| 6000XP | 1 % | — | 0-90 | 0-100 | 15 | very high | 4 soc-cutoff | Follows HR 105, HR 164: see Linked limits. |
+| XR 60 | 1 % | — | — | 0-100 | 0 | medium | 4 soc-cutoff | Follows HR 105: see Linked limits. |
+| GridBOSS | — | — | — | 0-10 | 0 | n/a (inherited) | — |  |
+
+## HR 126: Half-hour marks, 00:00-04:00
+
+`OptimalChg_DisChg_Time0_7`. Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | — | — | — | 0 | low | 6 | Whether anything acts on it is disputed. |
+| 18kPV | option | — | — | 0-65535 | 0 | low | 6 | What uses it isn't traced. |
+| 6000XP | option | — | — | 0-65535 | 0 | low | 6 | What uses it isn't traced. |
+| XR 60 | option | — | — | 0-65535 | 0 | medium | 6 | Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1. |
+| GridBOSS | — | — | — | 0-65535 | 0 | n/a (inherited) | — |  |
+
+## HR 127: Half-hour marks, 04:00-08:00
+
+`OptimalChg_DisChg_Time8_15`. Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | — | — | — | 0 | low | 6 | Whether anything acts on it is disputed. |
+| 18kPV | option | — | — | 0-65535 | 0 | low | 6 | What uses it isn't traced. |
+| 6000XP | option | — | — | 0-65535 | 0 | low | 6 | What uses it isn't traced. |
+| XR 60 | option | — | — | 0-65535 | 0 | medium | 6 | Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1. |
+| GridBOSS | — | — | — | 0-65535 | 0 | n/a (inherited) | — |  |
+
+## HR 128: Half-hour marks, 08:00-12:00
+
+`OptimalChg_DisChg_Time16_23`. Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | — | — | — | 0 | low | 6 | Whether anything acts on it is disputed. |
+| 18kPV | option | — | — | 0-65535 | 0 | low | 6 | What uses it isn't traced. |
+| 6000XP | option | — | — | 0-65535 | 0 | low | 6 | What uses it isn't traced. |
+| XR 60 | option | — | — | 0-65535 | 0 | medium | 6 | Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1. |
+| GridBOSS | — | — | — | 0-65535 | 0 | n/a (inherited) | — |  |
+
+## HR 129: Half-hour marks, 12:00-16:00
+
+`OptimalChg_DisChg_Time24_31`. Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | — | — | — | 0 | low | 6 | Whether anything acts on it is disputed. |
+| 18kPV | option | — | — | 0-65535 | 0 | low | 6 | What uses it isn't traced. |
+| 6000XP | option | — | — | 0-65535 | 0 | low | 6 | What uses it isn't traced. |
+| XR 60 | option | — | — | 0-65535 | 0 | medium | 6 | Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1. |
+| GridBOSS | — | — | — | 0-65535 | 0 | n/a (inherited) | — |  |
+
+## HR 130: Half-hour marks, 16:00-20:00
+
+`OptimalChg_DisChg_Time32_39`. Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | — | — | — | 0 | low | 6 | Whether anything acts on it is disputed. |
+| 18kPV | option | — | — | 0-65535 | 0 | low | 6 | What uses it isn't traced. |
+| 6000XP | option | — | — | 0-65535 | 0 | low | 6 | What uses it isn't traced. |
+| XR 60 | option | — | — | 0-65535 | 0 | medium | 6 | Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1. |
+| GridBOSS | — | — | — | 0-65535 | 0 | n/a (inherited) | — |  |
+
+## HR 131: Half-hour marks, 20:00-00:00
+
+`OptimalChg_DisChg_Time40_47`. Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | — | — | — | 0 | low | 6 | Whether anything acts on it is disputed. |
+| 18kPV | option | — | — | 0-65535 | 0 | low | 6 | What uses it isn't traced. |
+| 6000XP | option | — | — | 0-65535 | 0 | low | 6 | What uses it isn't traced. |
+| XR 60 | option | — | — | 0-65535 | 0 | medium | 6 | Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1. |
+| GridBOSS | — | — | — | 0-65535 | 0 | n/a (inherited) | — |  |
+
+## HR 132 b0-7: Cell voltage, lower limit
+
+`BatCellVoltLow`. The lowest cell voltage, by the Modbus PDF. Which byte it is isn't stated.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 0.1 V | — | — | read-only | 0 | low | — |  |
+| XR 60 | 0.1 V | — | — | read-only | 0 | low | — |  |
+| GridBOSS | — | — | — | 0-0 | 0 | n/a (inherited) | — |  |
+
+## HR 132 b8-15: Cell voltage, upper limit
+
+`BatCellVoltHigh`. The highest cell voltage, by the Modbus PDF. Which byte it is isn't stated.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 0.1 V | — | — | read-only | 0 | low | — |  |
+| XR 60 | 0.1 V | — | — | read-only | 0 | low | — |  |
+| GridBOSS | — | — | — | 0-0 | 0 | n/a (inherited) | — |  |
+
+## HR 133 b0-7: Cells in series
+
+`BatCellSerialNum`. The number of battery cells in series.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | — | 15 | low | 6 |  |
+| 18kPV | — | — | — | 1-200 | — | medium | 2.3 | A write also rewrites HR 99 and 100. |
+| 6000XP | — | — | — | 15-16 | 15 | medium | 6 |  |
+| XR 60 | — | — | — | 1-200 | 0 | low | 2.3 |  |
+| GridBOSS | — | — | — | 0-200 | 0 | n/a (inherited) | — |  |
+
+## HR 133 b8-15: Cells in parallel
+
+`BatCellParaNum`. The number of battery cells in parallel.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | — | 1 | low | 6 |  |
+| 18kPV | — | — | — | 1-200 | — | medium | 2.3 | A write also rewrites HR 99 and 100. |
+| 6000XP | — | — | — | 1-10 | 1 | medium | 6 |  |
+| XR 60 | — | — | — | 1-200 | 0 | low | 2.3 |  |
+| GridBOSS | — | — | — | 0-200 | 0 | n/a (inherited) | — |  |
+
+## HR 134: Under-frequency response, start
+
+`UVFDerateStartPoint`. Below this grid frequency the inverter changes its power.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 0.01 Hz | — | — | 0-6000 | — | medium | 4 uvf-derate | Follows HR 135: see Linked limits. |
+| XR 60 | 0.01 Hz | — | — | 0-6000 | 0 | medium | 4 uvf-derate | Needs HR 21 bit 1. Follows HR 135: see Linked limits. |
+| GridBOSS | — | — | — | 5696-6000 | 5996 | n/a (inherited) | — |  |
+
+## HR 135: Under-frequency response, end
+
+`UVFDerateEndPoint`. The grid frequency at which that change is complete.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 0.01 Hz | — | — | 0-6000 | — | medium | 4 uvf-derate | Follows HR 134: see Linked limits. |
+| XR 60 | 0.01 Hz | — | — | 0-6000 | 0 | medium | 4 uvf-derate | For grid type 8: full output at this frequency. Follows HR 134: see Linked limits. |
+| GridBOSS | — | — | — | 0-5996 | 5696 | n/a (inherited) | — |  |
+
+## HR 136: Frequency derating, slope
+
+`OVFDerateRatio`. How steeply the power follows the frequency. The Modbus PDF names it over-frequency but describes under-frequency.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 %Pm/Hz | — | — | 0-100 | — | medium | 6 |  |
+| XR 60 | — | — | — | 0-100 | 0 | medium name, low unit | 6 | A value of 40 gives about 67 % of rated power per Hz, which doesn't fit the PDF's unit. |
+| GridBOSS | — | — | — | 0-100 | 20 | n/a (inherited) | — |  |
+
+## HR 137: Special-load compensation, limit
+
+`SpecLoadCompensate`. The most power of the special-load compensation, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 W | — | — | any value; not stored | — | low | — |  |
+| XR 60 | 1 W | — | — | any value; not stored | 0 | low | — |  |
+
 ## HR 144: Float voltage
 
 `FloatChargeVolt`. The lead-acid float voltage.
@@ -1850,6 +2327,62 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 6000XP | 0.1 V | — | 500-560 | 480-580 | 540 | very high | 5 | Refused unless the battery type is lead-acid. Follows HR 99: see Linked limits. |
 | XR 60 | 0.1 V | — | — | 800-1180 | 1000 | medium | 4 float | Follows HR 99: see Linked limits. |
 | GridBOSS | — | — | — | 500-550 | 540 | n/a (inherited) | — |  |
+
+## HR 146: AC input range
+
+`LineMode`. The AC input voltages that the inverter accepts: wide (90-280 V) for appliances, or narrow (170-280 V) with a faster transfer.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | 0-1 | — | 0-1 | 0 | very high | 6 |  |
+| 6000XP | option | 0-1 | — | 0-1 | 0 | very high | 6 |  |
+
+- **12000XP, 6000XP:** 0 = APL (wide); 1 = UPS (narrow)
+
+## HR 147: Battery capacity (setting)
+
+`BatteryCapacity`. The capacity of a battery without BMS communication, such as lead-acid.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 Ah | — | — | 1-65535; pdf 0-10000 | 150 | very high | 6 | It follows the capacity index in HR 0 bits 10-14. Set it directly only when that index is 31, custom. Choosing lead-acid sets 350. |
+| 6000XP | 1 Ah | — | — | 1-65535; pdf 0-10000 | 150 | very high | 6 | Used only when the capacity index in HR 0 bits 10-14 is 31, custom. |
+
+## HR 148: Battery nominal voltage
+
+`BatteryNominalVoltage`. The nominal voltage of a battery without BMS communication, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 V | — | — | 400-590 | 480 | low | 6 | What uses it isn't traced. |
+| 6000XP | 0.1 V | — | — | 400-590 | 480 | n/a (unused) | 6 |  |
+
+## HR 149: Equalization voltage
+
+`EqualizationVolt`. The charge voltage while a lead-acid battery equalizes.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 V | — | 500-590 | 480-590 | 588 | high | 6 | 0 is refused, though the manual asks for it with lithium. |
+| 6000XP | 0.1 V | — | 500-590 | 480-590 | 588 | high | 6 | 0 is refused, though the manual asks for it with lithium. |
+
+## HR 150: Equalization interval
+
+`EqualizationInterval`. The days between two equalizations.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 d | — | 0-365 | 0-365 | 30 | high | 6 |  |
+| 6000XP | 1 d | — | 0-365 | 0-365 | 30 | high | 6 |  |
+
+## HR 151: Equalization duration
+
+`EqualizationTime`. How long an equalization lasts. 0 turns equalization off.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 h | — | 0-24 | 0-24 | 0 | high | 6 |  |
+| 6000XP | 1 h | — | 0-24 | 0-24 | 0 | high | 6 |  |
 
 ## HR 176: Max grid input power
 

@@ -4,9 +4,10 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 112 | SetSystemType | Parallel system type | Parallel role / system type, enum, with per-model value sets. 12000XP and 6000XP: 0 not parallel (default), 1 single-phase parallel, 3 three-phase parallel; 2 (slave) is refused. 18kPV: 0 `2 x 208 master`, 1 `1 phase master` (also a single unit), 2 slave, 3 `3 phase master`; a write of 0 is refused (4 stores 0). On the 12000XP a write also sets HR 110 bit 3, HR 113, HR 176 and HR 177. | HMI trace |
+| HR 112 | SetSystemType | Parallel system type | This unit's role in a parallel system. The codes depend on the model. **12000XP:** 0 = not parallel; 1 = single-phase; 3 = three-phase. A write also sets HR 110 bit 3, HR 113, HR 176 and HR 177. **18kPV:** 0 = 2 x 208 master; 1 = 1-phase master; 2 = slave; 3 = 3-phase master. A single unit uses 1, the manual's default. A write of 0 is refused, but 4 stores 0. **6000XP:** 0 = not parallel; 1 = single-phase; 3 = three-phase. | HMI trace |
 
 ## Behavior
 
@@ -29,9 +30,10 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 112 | SetSystemType | — (enum) | 1 | 0 | yes | very high | 0, 1, 3 (0) |
+| HR 112 | SetSystemType | enum | 1 | 0 | yes | very high | HMI 0, 1, 3; manual 0, 1, 3; Modbus 0, 1, 3 (0) |
 
 - **Served from:** byte `0x2000c877`, raw.
 - **Shown as:** `Set System Type:`, Settings › Application p4/4 (Parallel Setting), row 1. All four values rendered:
@@ -73,9 +75,10 @@ Writes accept 0, 1 and 3; anything else gets exception 3. The value is persisted
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 112 113 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 112 | SetSystemType | — (enum) | 1 | 0 | yes | very high | 0-3; write 1-3, or 4 to store 0 (manual default 1) |
+| HR 112 | SetSystemType | enum | 1 | 0 | yes | very high | LCD 0-3; Modbus 1-4 |
 
 - **Served from:** bits 4-5 of byte `0x200089e0`. The same byte holds HR 113 in bits 0-1 and an LCD-only `Para status` field
   (Data › Other, VP `50A9`) in bits 2-3.
@@ -107,9 +110,10 @@ Writes accept 0, 1 and 3; anything else gets exception 3. The value is persisted
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 112 | SetSystemType | — (enum) | 1 | 0 | yes | very high | 0, 1, 3 (0) |
+| HR 112 | SetSystemType | enum | 1 | 0 | yes | very high | LCD 0, 1, 3; manual 0, 1, 3; Modbus 0, 1, 3 (0) |
 
 ### Where each register lives (6000XP)
 
@@ -129,9 +133,10 @@ Writes accept 0, 1 and 3; anything else gets exception 3. The value is persisted
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 112 | SetSystemType | — (enum) | 1 | 0 | no | low | 1-4 (1) |
+| HR 112 | SetSystemType | enum | 1 | 0 | no | low | Modbus 1-4 (1) |
 
 ### Where each register lives (XR 60)
 
@@ -149,9 +154,10 @@ Writes accept 0, 1 and 3; anything else gets exception 3. The value is persisted
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 112 | SetSystemType | — | — | — | no | n/a (inherited) | 17 only (17) |
+| HR 112 | SetSystemType | — | — | — | no | n/a (inherited) | Modbus 17-17 (17) |
 
 - **Left over from the inverters' settings block.** Leave it out of a config.
 

@@ -4,13 +4,14 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 114 | ClearFunction | Clear parallel fault code (command) | Write-only command: 1 clears the parallel-system fault code (Modbus PDF meaning). Served on the 18kPV only, where only 1 is accepted and nothing is stored; the 12000XP and 6000XP read a constant 0. The clear's effect is not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 115 | OVFDerateStartPoint | Over-frequency derate start | Over-frequency power-derate start frequency, 0.01 Hz. Served on the 18kPV only (default 50.25 Hz, writes 50.01-51.99 Hz); 12000XP and 6000XP read 0. The derate behaviour itself is not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 116 | PtoUserStartdischg | Grid import level to start battery discharge | Grid import power, whole W, above which the battery starts discharging to cover load. Served on the 18kPV only (12000XP and 6000XP read 0); the 18kPV accepts any word. | HMI trace |
-| HR 118 | VbatStartDerating | Lead-acid discharge derate start voltage | Lead-acid battery voltage, 0.1 V, below which discharge power is derated. Served on the 18kPV only (writes 40.0-52.9 V); 12000XP and 6000XP read 0. The derate curve is not traced. | HMI trace |
-| HR 119 | wCT_PowerOffset | CT power offset | Signed offset, whole W, added to the grid CT power reading (import positive). 12000XP: HMI −200..+200 in 5 W steps, Modbus −199..+199; 6000XP: −199..+199, default 20; 18kPV: any word, default −400. | HMI trace |
+| HR 114 | ClearFunction | Clear parallel fault (command) | Writing 1 clears the fault code of the parallel system, by the Modbus PDF. **XR 60:** It clears some fault and warning bits; which ones isn't worked out. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 115 | OVFDerateStartPoint | Over-frequency derating, start | Power falls above this grid frequency. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 116 | PtoUserStartdischg | Grid import that starts discharge | The battery starts discharging for the loads once the grid import is above this. **18kPV:** The v2.7.6 manual gives only the minimum, 50; the range is v2.4.2's. While HR 117 is still at its default, -50, a write of 0 is accepted too. **XR 60:** Discharge starts 50 W below it. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 118 | VbatStartDerating | Discharge derating, start voltage | Below this voltage the discharge power of a lead-acid battery is reduced. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 119 | wCT_PowerOffset | CT power offset | Added to the power that the grid CT measures. Import is positive. **12000XP:** The screen goes in steps of 5 W. **6000XP:** The Lux version's manual gives -200 to 200. | HMI trace |
 
 ## Behavior
 
@@ -25,13 +26,14 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 114 | ClearFunction | — | — | — | no | n/a (not served) | — |
 | HR 115 | OVFDerateStartPoint | — | — | — | no | n/a (not served) | — |
 | HR 116 | PtoUserStartdischg | — | — | — | no | n/a (not served) | — |
 | HR 118 | VbatStartDerating | — | — | — | no | n/a (not served) | — |
-| HR 119 | wCT_PowerOffset | W | 1 (int16 signed) | 0 | yes | very high | HMI −200..+200 in steps of 5; Modbus write −199..+199 (0, [see Conflicts](#conflicts)) |
+| HR 119 | wCT_PowerOffset | W | 1 (signed) | 0 | yes | very high | HMI -200..200; Modbus -199..199 (0) |
 
 - **HR 119, served from:** `0x2000c88b` u16 raw (settings `+0x2f`, [`settings_map.h`](../../../include/inv/settings_map.h)).
 - **HR 119, shown as:** `CT Power Offset:`, Settings › Other row 1, signed W (`-45W`).
@@ -54,13 +56,14 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 114 120 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 114 | ClearFunction | — | 1 | 0 | no | medium | write 1 only |
-| HR 115 | OVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | 5001-5199 (5025 = 50.25 Hz) |
-| HR 116 | PtoUserStartdischg | W | 1 | 0 | yes | very high | any word |
-| HR 118 | VbatStartDerating | V | 0.1 | 1 | yes | very high | 400-529 |
-| HR 119 | wCT_PowerOffset | W | 1 (int16 signed) | 0 | no | medium | any word (−400) |
+| HR 114 | ClearFunction | — | 1 | 0 | no | medium | write-only command |
+| HR 115 | OVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | Modbus 5001-6699; follows HR 124; PDF 5000-5200 (5025) |
+| HR 116 | PtoUserStartdischg | W | 1 | 0 | yes | very high | manual 50-100; Modbus 1-65535; follows HR 117 |
+| HR 118 | VbatStartDerating | V | 0.1 | 1 | yes | very high | Modbus 400-569; follows HR 99 |
+| HR 119 | wCT_PowerOffset | W | 1 (signed) | 0 | no | medium | Modbus -32768..32767 (-400) |
 
 | reg | served from | VP | shown as |
 |---|---|---|---|
@@ -73,9 +76,12 @@
 **Writes** (with the defaults loaded):
 
 - **HR 114** accepts only 1, and nothing is stored: a one-shot command.
-- **HR 115** accepts 5001-5199 (50.01-51.99 Hz). The Modbus PDF gives 5000-5200.
-- **HR 116** accepts any word. The 18kPV manual and the Modbus PDF give a minimum of 50 W.
-- **HR 118** accepts 400-529 (40.0-52.9 V). The Modbus PDF wants it above `CutVoltForDischg` + 2 V.
+- **HR 115** accepts 5001-5199 (50.01-51.99 Hz): the top is one step below HR 124, so it reaches 66.99 Hz once that is raised. The Modbus PDF
+  gives 5000-5200.
+- **HR 116** must be above HR 117, compared as signed numbers. HR 117 is −50 by default, so 0 is accepted; after HR 117 = 40 the lowest is 41
+  (`tools/hr_write_order.py --model 18k seq 116=100,117=40 116 0 130`). The 18kPV manual and the Modbus PDF give a minimum of 50 W, and manual
+  v2.4.2 (p.52) a range of 50-100.
+- **HR 118** accepts 400-529 (40.0-52.9 V): the top is 2.1 V below HR 99, so it reaches 56.9 V with HR 99 at 59.0 V. The Modbus PDF wants it above `CutVoltForDischg` + 2 V.
 - **HR 119** accepts any word.
 
 ### Why these ratings (18kPV)
@@ -92,13 +98,14 @@
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 114 | ClearFunction | — | — | — | no | n/a (not served) | — |
 | HR 115 | OVFDerateStartPoint | — | — | — | no | n/a (not served) | — |
 | HR 116 | PtoUserStartdischg | — | — | — | no | n/a (not served) | — |
 | HR 118 | VbatStartDerating | — | — | — | no | n/a (not served) | — |
-| HR 119 | wCT_PowerOffset | W | 1 (int16 signed) | 0 | yes | very high | −199..+199 (20) |
+| HR 119 | wCT_PowerOffset | W | 1 (signed) | 0 | yes | very high | Modbus -199..199 (20) |
 
 - **HR 119, served from:** u16 `0x200063db` raw.
 - **HR 119, shown as:** setting 23 `CT SET`, third view `CT nnn`, signed W. Setting 23 isn't in the 6000XP manual v1.7.3's
@@ -120,13 +127,14 @@
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 114 | ClearFunction | — | 1 | 0 | no | medium | 1 (0) |
-| HR 115 | OVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | 5001-5199 (5025) |
-| HR 116 | PtoUserStartdischg | W | 1 | 0 | no | medium | any value (100) |
-| HR 118 | VbatStartDerating | V | 0.1 | 1 | no | medium | 750-1029 (750) |
-| HR 119 | wCT_PowerOffset | W | 1 (int16 signed) | 0 | no | medium | -9999-9999 signed (0) |
+| HR 114 | ClearFunction | — | 1 | 0 | no | medium | write-only command (0) |
+| HR 115 | OVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | Modbus 5001-6699; follows HR 124 (5025) |
+| HR 116 | PtoUserStartdischg | W | 1 | 0 | no | medium | Modbus 1-65535; follows HR 117 (100) |
+| HR 118 | VbatStartDerating | V | 0.1 | 1 | no | medium | Modbus 750-1159; follows HR 99, HR 100 (750) |
+| HR 119 | wCT_PowerOffset | W | 1 (signed) | 0 | no | medium | Modbus -9999..9999 (0) |
 
 ### Where each register lives (XR 60)
 
@@ -152,13 +160,14 @@
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 114 | ClearFunction | — | — | — | no | n/a (inherited) | 0 only (0) |
-| HR 115 | OVFDerateStartPoint | — | — | — | no | n/a (inherited) | 5001-6303 (6004) |
-| HR 116 | PtoUserStartdischg | — | — | — | no | n/a (inherited) | any word (0) |
-| HR 118 | VbatStartDerating | — | — | — | no | n/a (inherited) | 400-529 (0) |
-| HR 119 | wCT_PowerOffset | — | — | — | no | n/a (inherited) | 0-9999, 55537-65535 (0) |
+| HR 114 | ClearFunction | — | — | — | no | n/a (inherited) | Modbus 0-0 (0) |
+| HR 115 | OVFDerateStartPoint | — | — | — | no | n/a (inherited) | Modbus 5001-6303 (6004) |
+| HR 116 | PtoUserStartdischg | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) |
+| HR 118 | VbatStartDerating | — | — | — | no | n/a (inherited) | Modbus 400-529 (0) |
+| HR 119 | wCT_PowerOffset | — | — | — | no | n/a (inherited) | Modbus -9999..9999 (0) |
 
 - **Left over from the inverters' settings block.** Leave it out of a config.
 

@@ -2122,6 +2122,291 @@ FloatChargeVolt:
   topic: charge
   source: HMI trace
 
+# --- settings: cut-offs, FunctionEn1, parallel, derating and lead-acid (HR 104-151)
+DischgChgSWCMD:
+  name: Switch between charge and discharge (command)
+  description: Flips the direction of the battery power, by the Modbus PDF. No model takes a write or shows an effect.
+  values:
+    0: none
+    1: discharge to charge
+    2: charge to discharge
+  topic: discharge
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+EOD:
+  name: On-grid discharge cut-off SOC
+  description: With the grid present, the battery stops discharging at this SOC. The voltage form is HR 169.
+  topic: discharge
+  source: HMI trace
+TemprLowerLimitDischg:
+  name: Discharge temperature, lowest
+  description: The lowest battery temperature for discharging. It is for lead-acid batteries, by the Modbus PDF.
+  signed: true
+  topic: discharge
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+TemprUpperLimitDischg:
+  name: Discharge temperature, highest
+  description: The highest battery temperature for discharging. It is for lead-acid batteries, by the Modbus PDF.
+  signed: true
+  topic: discharge
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+TemprLowerLimitChg:
+  name: Charge temperature, lowest
+  description: The lowest battery temperature for charging. It is for lead-acid batteries, by the Modbus PDF.
+  signed: true
+  topic: charge
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+TemprUpperLimitChg:
+  name: Charge temperature, highest
+  description: The highest battery temperature for charging. It is for lead-acid batteries, by the Modbus PDF.
+  signed: true
+  topic: charge
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+FunctionEn1_ubPVGridOffEn:
+  name: Off-grid without a battery
+  description: Lets the inverter supply its off-grid output from PV alone, with no battery.
+  topic: eps
+  source: HMI trace
+  was: FunctionEn1.ubPVGridOffEn
+FunctionEn1_ubFastZeroExport:
+  name: Fast zero export
+  description: Tightens the control that keeps power from being exported.
+  topic: grid
+  source: HMI trace
+  was: FunctionEn1.ubFastZeroExport
+FunctionEn1_ubMicroGridEn:
+  name: Micro-grid
+  description: For a generator wired to the grid terminal.
+  topic: generator
+  source: HMI trace
+  was: FunctionEn1.ubMicroGridEn
+FunctionEn1_ubBatShared:
+  name: Shared battery
+  description: The units of a parallel system share one battery bank.
+  topic: parallel
+  source: HMI trace
+  was: FunctionEn1.ubBatShared
+FunctionEn1_ubChgLastEn:
+  name: Charge last
+  description: Battery charging gets PV power last.
+  topic: charge
+  source: HMI trace
+  was: FunctionEn1.ubChgLastEn
+FunctionEn1_CTSampleRatio:
+  name: CT ratio
+  description: The winding ratio of the grid CT.
+  topic: grid
+  source: HMI trace
+  was: FunctionEn1.CTSampleRatio
+FunctionEn1_b7:
+  name: Buzzer
+  description: Enables the buzzer. The Modbus PDF doesn't name this bit.
+  topic: display
+  source: HMI trace
+  was: FunctionEn1 bit 7 (unnamed in the Modbus PDF)
+FunctionEn1_b10:
+  name: Hybrid mode
+  description: Enables hybrid mode. The Modbus PDF doesn't name this bit.
+  topic: grid
+  source: HMI trace
+  was: FunctionEn1 bit 10 (unnamed in the Modbus PDF)
+FunctionEn1_PVCTSampleRatio:
+  name: PV CT ratio
+  description: The winding ratio of a CT on the PV side, by the Modbus PDF.
+  values:
+    0: "1000:1"
+    1: "3000:1"
+  topic: pv
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+  was: FunctionEn1.PVCTSampleRatio
+FunctionEn1_b14:
+  name: Green function
+  description: Saves power by switching off an idle off-grid output. The Modbus PDF doesn't name this bit.
+  topic: eps
+  source: HMI trace
+  was: FunctionEn1 bit 14 (unnamed in the Modbus PDF)
+FunctionEn1_b15:
+  name: Battery ECO
+  description: Switches to bypass once the battery is down to the on-grid cut-off while AC charging is off. The Modbus PDF
+    doesn't name this bit.
+  topic: discharge
+  source: HMI trace
+  was: FunctionEn1 bit 15 (unnamed in the Modbus PDF)
+SetSystemType:
+  name: Parallel system type
+  description: This unit's role in a parallel system. The codes depend on the model.
+  topic: parallel
+  source: HMI trace
+SetComposedPhase:
+  name: Phase in a parallel system
+  description: This unit's output phase in a three-phase parallel system. 0 is unset.
+  values:
+    1: U (R)
+    2: V (S)
+    3: W (T)
+  topic: parallel
+  source: HMI trace
+ClearFunction:
+  name: Clear parallel fault (command)
+  description: Writing 1 clears the fault code of the parallel system, by the Modbus PDF.
+  topic: parallel
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+OVFDerateStartPoint:
+  name: Over-frequency derating, start
+  description: Power falls above this grid frequency.
+  topic: grid-protection
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+PtoUserStartdischg:
+  name: Grid import that starts discharge
+  description: The battery starts discharging for the loads once the grid import is above this.
+  topic: discharge
+  source: HMI trace
+VbatStartDerating:
+  name: Discharge derating, start voltage
+  description: Below this voltage the discharge power of a lead-acid battery is reduced.
+  topic: discharge
+  source: HMI trace
+wCT_PowerOffset:
+  name: CT power offset
+  description: Added to the power that the grid CT measures. Import is positive.
+  signed: true
+  topic: grid
+  source: HMI trace
+Q2_QV:
+  name: Q(V) curve, Q2
+  description: The reactive power at an inner point of the Q(V) curve. The Modbus PDF gives 0.1 V, which doesn't fit what a
+    write accepts.
+  topic: reactive-power
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+OVFDerateEndPoint:
+  name: Over-frequency derating, end
+  description: The grid frequency at which the derating ends.
+  topic: grid-protection
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+SOCLowLimitForEPSDischg:
+  name: Off-grid discharge cut-off SOC
+  description: Off grid, the battery stops discharging at this SOC. The voltage form is HR 100.
+  topic: discharge
+  source: HMI trace
+OptimalChg_DisChg_Time0_7:
+  name: Half-hour marks, 00:00-04:00
+  description: "Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus
+    PDF."
+  topic: ac-charge
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+  was: OptimalChg_DisChg.Time0-Time7
+OptimalChg_DisChg_Time8_15:
+  name: Half-hour marks, 04:00-08:00
+  description: "Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus
+    PDF."
+  topic: ac-charge
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+  was: OptimalChg_DisChg.Time8-Time15
+OptimalChg_DisChg_Time16_23:
+  name: Half-hour marks, 08:00-12:00
+  description: "Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus
+    PDF."
+  topic: ac-charge
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+  was: OptimalChg_DisChg.Time16-Time23
+OptimalChg_DisChg_Time24_31:
+  name: Half-hour marks, 12:00-16:00
+  description: "Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus
+    PDF."
+  topic: ac-charge
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+  was: OptimalChg_DisChg.Time24-Time31
+OptimalChg_DisChg_Time32_39:
+  name: Half-hour marks, 16:00-20:00
+  description: "Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus
+    PDF."
+  topic: ac-charge
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+  was: OptimalChg_DisChg.Time32-Time39
+OptimalChg_DisChg_Time40_47:
+  name: Half-hour marks, 20:00-00:00
+  description: "Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus
+    PDF."
+  topic: ac-charge
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+  was: OptimalChg_DisChg.Time40-Time47
+BatCellVoltLow:
+  name: Cell voltage, lower limit
+  description: The lowest cell voltage, by the Modbus PDF. Which byte it is isn't stated.
+  topic: battery-setup
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+BatCellVoltHigh:
+  name: Cell voltage, upper limit
+  description: The highest cell voltage, by the Modbus PDF. Which byte it is isn't stated.
+  topic: battery-setup
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+BatCellSerialNum:
+  name: Cells in series
+  description: The number of battery cells in series.
+  topic: battery-setup
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+BatCellParaNum:
+  name: Cells in parallel
+  description: The number of battery cells in parallel.
+  topic: battery-setup
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+UVFDerateStartPoint:
+  name: Under-frequency response, start
+  description: Below this grid frequency the inverter changes its power.
+  topic: grid-protection
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+UVFDerateEndPoint:
+  name: Under-frequency response, end
+  description: The grid frequency at which that change is complete.
+  topic: grid-protection
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+OVFDerateRatio:
+  name: Frequency derating, slope
+  description: How steeply the power follows the frequency. The Modbus PDF names it over-frequency but describes
+    under-frequency.
+  topic: grid-protection
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+SpecLoadCompensate:
+  name: Special-load compensation, limit
+  description: The most power of the special-load compensation, by the Modbus PDF.
+  topic: eps
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+LineMode:
+  name: AC input range
+  description: "The AC input voltages that the inverter accepts: wide (90-280 V) for appliances, or narrow (170-280 V) with
+    a faster transfer."
+  values:
+    0: APL (wide)
+    1: UPS (narrow)
+  topic: grid
+  source: HMI trace
+BatteryCapacity:
+  name: Battery capacity (setting)
+  description: The capacity of a battery without BMS communication, such as lead-acid.
+  topic: battery-setup
+  source: HMI trace
+  was: Battery capacity
+BatteryNominalVoltage:
+  name: Battery nominal voltage
+  description: The nominal voltage of a battery without BMS communication, by the Modbus PDF.
+  topic: battery-setup
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+  was: Battery nominal Voltage
+EqualizationVolt:
+  name: Equalization voltage
+  description: The charge voltage while a lead-acid battery equalizes.
+  topic: charge
+  source: HMI trace
+EqualizationInterval:
+  name: Equalization interval
+  description: The days between two equalizations.
+  topic: charge
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+EqualizationTime:
+  name: Equalization duration
+  description: How long an equalization lasts. 0 turns equalization off.
+  topic: charge
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+
 # --- settings
 MaxBackFlow:
   name: Export (feed-in) power limit

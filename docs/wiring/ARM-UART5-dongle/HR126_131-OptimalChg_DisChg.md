@@ -4,14 +4,15 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 126 | OptimalChg_DisChg.Time0-Time7 | half-hour charge/discharge marks 00:00-04:00 (2 bits/slot) | Half-hour marks for 00:00-04:00, two bits per slot, least-significant slot first (0 none, 1 charge, 2 discharge, per the Modbus PDF). Stored and read back on all four models. The XR 60 acts on mark 1 only; whether the others act on it is not settled (12000XP dormancy disputed, see above; 18kPV and 6000XP consumers not traced). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 127 | OptimalChg_DisChg.Time8-Time15 | half-hour charge/discharge marks 04:00-08:00 (2 bits/slot) | As HR 126, for 04:00-08:00. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 128 | OptimalChg_DisChg.Time16-Time23 | half-hour charge/discharge marks 08:00-12:00 (2 bits/slot) | As HR 126, for 08:00-12:00. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 129 | OptimalChg_DisChg.Time24-Time31 | half-hour charge/discharge marks 12:00-16:00 (2 bits/slot) | As HR 126, for 12:00-16:00. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 130 | OptimalChg_DisChg.Time32-Time39 | half-hour charge/discharge marks 16:00-20:00 (2 bits/slot) | As HR 126, for 16:00-20:00. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 131 | OptimalChg_DisChg.Time40-Time47 | half-hour charge/discharge marks 20:00-00:00 (2 bits/slot) | As HR 126, for 20:00-00:00. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 126 | OptimalChg_DisChg.Time0-Time7 | Half-hour marks, 00:00-04:00 | Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF. **12000XP:** Whether anything acts on it is disputed. **18kPV:** What uses it isn't traced. **6000XP:** What uses it isn't traced. **XR 60:** Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 127 | OptimalChg_DisChg.Time8-Time15 | Half-hour marks, 04:00-08:00 | Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF. **12000XP:** Whether anything acts on it is disputed. **18kPV:** What uses it isn't traced. **6000XP:** What uses it isn't traced. **XR 60:** Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 128 | OptimalChg_DisChg.Time16-Time23 | Half-hour marks, 08:00-12:00 | Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF. **12000XP:** Whether anything acts on it is disputed. **18kPV:** What uses it isn't traced. **6000XP:** What uses it isn't traced. **XR 60:** Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 129 | OptimalChg_DisChg.Time24-Time31 | Half-hour marks, 12:00-16:00 | Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF. **12000XP:** Whether anything acts on it is disputed. **18kPV:** What uses it isn't traced. **6000XP:** What uses it isn't traced. **XR 60:** Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 130 | OptimalChg_DisChg.Time32-Time39 | Half-hour marks, 16:00-20:00 | Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF. **12000XP:** Whether anything acts on it is disputed. **18kPV:** What uses it isn't traced. **6000XP:** What uses it isn't traced. **XR 60:** Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 131 | OptimalChg_DisChg.Time40-Time47 | Half-hour marks, 20:00-00:00 | Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF. **12000XP:** Whether anything acts on it is disputed. **18kPV:** What uses it isn't traced. **6000XP:** What uses it isn't traced. **XR 60:** Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ## Behavior
 
@@ -37,14 +38,15 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 126 | OptimalChg_DisChg.Time0-Time7 | enum ×8 | 1 | 0 | no | low | 0-2 per slot (0) |
-| HR 127 | OptimalChg_DisChg.Time8-Time15 | enum ×8 | 1 | 0 | no | low | 0-2 per slot (0) |
-| HR 128 | OptimalChg_DisChg.Time16-Time23 | enum ×8 | 1 | 0 | no | low | 0-2 per slot (0) |
-| HR 129 | OptimalChg_DisChg.Time24-Time31 | enum ×8 | 1 | 0 | no | low | 0-2 per slot (0) |
-| HR 130 | OptimalChg_DisChg.Time32-Time39 | enum ×8 | 1 | 0 | no | low | 0-2 per slot (0) |
-| HR 131 | OptimalChg_DisChg.Time40-Time47 | enum ×8 | 1 | 0 | no | low | 0-2 per slot (0) |
+| HR 126 | OptimalChg_DisChg.Time0-Time7 | enum | 1 | 0 | no | low | (0) |
+| HR 127 | OptimalChg_DisChg.Time8-Time15 | enum | 1 | 0 | no | low | (0) |
+| HR 128 | OptimalChg_DisChg.Time16-Time23 | enum | 1 | 0 | no | low | (0) |
+| HR 129 | OptimalChg_DisChg.Time24-Time31 | enum | 1 | 0 | no | low | (0) |
+| HR 130 | OptimalChg_DisChg.Time32-Time39 | enum | 1 | 0 | no | low | (0) |
+| HR 131 | OptimalChg_DisChg.Time40-Time47 | enum | 1 | 0 | no | low | (0) |
 
 ### Writes and side-effects
 
@@ -66,14 +68,15 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 126 132 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 126 | OptimalChg_DisChg.Time0-Time7 | enum ×8 | 1 | 0 | no | low | any word (0) |
-| HR 127 | OptimalChg_DisChg.Time8-Time15 | enum ×8 | 1 | 0 | no | low | any word (0) |
-| HR 128 | OptimalChg_DisChg.Time16-Time23 | enum ×8 | 1 | 0 | no | low | any word (0) |
-| HR 129 | OptimalChg_DisChg.Time24-Time31 | enum ×8 | 1 | 0 | no | low | any word (0) |
-| HR 130 | OptimalChg_DisChg.Time32-Time39 | enum ×8 | 1 | 0 | no | low | any word (0) |
-| HR 131 | OptimalChg_DisChg.Time40-Time47 | enum ×8 | 1 | 0 | no | low | any word (0) |
+| HR 126 | OptimalChg_DisChg.Time0-Time7 | enum | 1 | 0 | no | low | Modbus 0-65535 (0) |
+| HR 127 | OptimalChg_DisChg.Time8-Time15 | enum | 1 | 0 | no | low | Modbus 0-65535 (0) |
+| HR 128 | OptimalChg_DisChg.Time16-Time23 | enum | 1 | 0 | no | low | Modbus 0-65535 (0) |
+| HR 129 | OptimalChg_DisChg.Time24-Time31 | enum | 1 | 0 | no | low | Modbus 0-65535 (0) |
+| HR 130 | OptimalChg_DisChg.Time32-Time39 | enum | 1 | 0 | no | low | Modbus 0-65535 (0) |
+| HR 131 | OptimalChg_DisChg.Time40-Time47 | enum | 1 | 0 | no | low | Modbus 0-65535 (0) |
 
 - **Served from:** six u16 at `0x20008a3c`-`0x20008a47`, in register order.
 - **Shown as:** nothing. No `51xx` settings VP reads them; the LCD's time-of-use pages use the HR 64-89 windows instead.
@@ -91,14 +94,15 @@
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 126 | OptimalChg_DisChg.Time0-Time7 | enum ×8 | 1 | 0 | no | low | any word (0) |
-| HR 127 | OptimalChg_DisChg.Time8-Time15 | enum ×8 | 1 | 0 | no | low | any word (0) |
-| HR 128 | OptimalChg_DisChg.Time16-Time23 | enum ×8 | 1 | 0 | no | low | any word (0) |
-| HR 129 | OptimalChg_DisChg.Time24-Time31 | enum ×8 | 1 | 0 | no | low | any word (0) |
-| HR 130 | OptimalChg_DisChg.Time32-Time39 | enum ×8 | 1 | 0 | no | low | any word (0) |
-| HR 131 | OptimalChg_DisChg.Time40-Time47 | enum ×8 | 1 | 0 | no | low | any word (0) |
+| HR 126 | OptimalChg_DisChg.Time0-Time7 | enum | 1 | 0 | no | low | Modbus 0-65535 (0) |
+| HR 127 | OptimalChg_DisChg.Time8-Time15 | enum | 1 | 0 | no | low | Modbus 0-65535 (0) |
+| HR 128 | OptimalChg_DisChg.Time16-Time23 | enum | 1 | 0 | no | low | Modbus 0-65535 (0) |
+| HR 129 | OptimalChg_DisChg.Time24-Time31 | enum | 1 | 0 | no | low | Modbus 0-65535 (0) |
+| HR 130 | OptimalChg_DisChg.Time32-Time39 | enum | 1 | 0 | no | low | Modbus 0-65535 (0) |
+| HR 131 | OptimalChg_DisChg.Time40-Time47 | enum | 1 | 0 | no | low | Modbus 0-65535 (0) |
 
 - **Served from:** six u16 at `0x20007114`-`0x2000711f`, in register order, raw. Code default 0.
 - **Shown as:** nothing on the emulated segment LCD (`tools/seg6k.py`); the 6000XP manual is silent.
@@ -110,14 +114,15 @@
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 126 | OptimalChg_DisChg.Time0-Time7 | enum ×8 | 1 | 0 | no | medium | any value (0) |
-| HR 127 | OptimalChg_DisChg.Time8-Time15 | enum ×8 | 1 | 0 | no | medium | any value (0) |
-| HR 128 | OptimalChg_DisChg.Time16-Time23 | enum ×8 | 1 | 0 | no | medium | any value (0) |
-| HR 129 | OptimalChg_DisChg.Time24-Time31 | enum ×8 | 1 | 0 | no | medium | any value (0) |
-| HR 130 | OptimalChg_DisChg.Time32-Time39 | enum ×8 | 1 | 0 | no | medium | any value (0) |
-| HR 131 | OptimalChg_DisChg.Time40-Time47 | enum ×8 | 1 | 0 | no | medium | any value (0) |
+| HR 126 | OptimalChg_DisChg.Time0-Time7 | enum | 1 | 0 | no | medium | Modbus 0-65535 (0) |
+| HR 127 | OptimalChg_DisChg.Time8-Time15 | enum | 1 | 0 | no | medium | Modbus 0-65535 (0) |
+| HR 128 | OptimalChg_DisChg.Time16-Time23 | enum | 1 | 0 | no | medium | Modbus 0-65535 (0) |
+| HR 129 | OptimalChg_DisChg.Time24-Time31 | enum | 1 | 0 | no | medium | Modbus 0-65535 (0) |
+| HR 130 | OptimalChg_DisChg.Time32-Time39 | enum | 1 | 0 | no | medium | Modbus 0-65535 (0) |
+| HR 131 | OptimalChg_DisChg.Time40-Time47 | enum | 1 | 0 | no | medium | Modbus 0-65535 (0) |
 
 ### Where each register lives (XR 60)
 
@@ -140,14 +145,15 @@
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 126 | OptimalChg_DisChg.Time0-Time7 | — | — | — | no | n/a (inherited) | any word (0) |
-| HR 127 | OptimalChg_DisChg.Time8-Time15 | — | — | — | no | n/a (inherited) | any word (0) |
-| HR 128 | OptimalChg_DisChg.Time16-Time23 | — | — | — | no | n/a (inherited) | any word (0) |
-| HR 129 | OptimalChg_DisChg.Time24-Time31 | — | — | — | no | n/a (inherited) | any word (0) |
-| HR 130 | OptimalChg_DisChg.Time32-Time39 | — | — | — | no | n/a (inherited) | any word (0) |
-| HR 131 | OptimalChg_DisChg.Time40-Time47 | — | — | — | no | n/a (inherited) | any word (0) |
+| HR 126 | OptimalChg_DisChg.Time0-Time7 | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) |
+| HR 127 | OptimalChg_DisChg.Time8-Time15 | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) |
+| HR 128 | OptimalChg_DisChg.Time16-Time23 | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) |
+| HR 129 | OptimalChg_DisChg.Time24-Time31 | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) |
+| HR 130 | OptimalChg_DisChg.Time32-Time39 | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) |
+| HR 131 | OptimalChg_DisChg.Time40-Time47 | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) |
 
 - **Left over from the inverters' settings block.** Leave it out of a config.
 

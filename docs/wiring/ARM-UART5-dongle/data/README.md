@@ -76,6 +76,8 @@ make dongle-docs
   - `write` is what a Modbus write accepts, or `none` (read-only), `ignored` (accepted, not stored) or `command` (write-only).
   - `boot` is what survives a restart, and `pdf` what the Modbus PDF says.
   - `unknown` is a range that our docs don't attribute. It is never offered.
+  - A signed value's range is written with two dots, `-199..199`.
+  - `screen_wider: true` on the entry says that the screen really goes further than a Modbus write. Without it that is an error.
   - A range with a gap is written `"750-1000, 1750-2000"`. The `offer` is its first part.
   - Where `limits` tie a register to others, `write` is the widest range any write can reach. The check works it out from the limits,
     and the tables add which registers it follows.
@@ -110,6 +112,7 @@ make dongle-docs
 - **18kPV HR 0 b10-14, `LithiumType`:** the name is rated high but the brand names only medium, and the table shows one rating.
 
 - **18kPV HR 61, default:** an emulated boot serves 100, but a write accepts only 0-80.
+- **XR 60 HR 110 b5-6, CT ratio:** the codes scale 3 : 2 : 1, which doesn't fit the Modbus PDF's list. Which code is which ratio is open.
 - **GridBOSS HR 29-51:** the ranges were tested with the defaults loaded, so they show one window each. The way they line up suggests
   linked limits like the inverters', but `limits` has none for it.
 

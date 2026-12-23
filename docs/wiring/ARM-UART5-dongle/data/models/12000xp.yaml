@@ -204,7 +204,7 @@ IR:
   5017+30k x4: {field: PackCellNumbers, scale: 1, decimals: 0, rating: medium}
   5018+30k x4: {field: PackFirmware, scale: 1, decimals: 0, rating: medium}
   5019+30k x4: {field: PackName, unit: ASCII, rating: high}
-not_served: {IR: "3, 9, 30, 44-45, 64, 67, 78, 108-112, 114, 139, 171-173, 175", HR: "22, 41, 54-58, 67, 74, 76-89, 92-97"}
+not_served: {IR: "3, 9, 30, 44-45, 64, 67, 78, 108-112, 114, 139, 171-173, 175", HR: "22, 41, 54-58, 67, 74, 76-89, 92-97, 104, 114-116, 118, 121, 124, 132, 134-143, 145"}
 HR:
   0: {field: ModelLow, unit: hex, scale: 1, decimals: 0, rating: high, traced: true, default: 0x9ac0, note: "Writes are checked field by field. A change of battery type or power rating rewrites other settings, so write it first."}
   0 b0-4: {field: GridDefaultSel, unit: enum, rating: medium, range: {write: 0-16}, default: 0, note: "8 loads set A, anything else set B."}
@@ -317,12 +317,46 @@ HR:
   101: {field: ChargeCurr, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-250, manual: 0-250, parallel: 0-3520}, default: 250, note: "With a shared battery, the master's value is for the whole system."}
   102: {field: DischgCurr, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {manual: 1-250, write: 0-250, parallel: 0-3520}, default: 250, note: "With a shared battery, the master's value is for the whole system."}
   103: {field: MaxBackFlow, unit: "%", scale: 1, decimals: 0, rating: very high, override: low, traced: true, range: {screen: 0-100, write: 0-255}, note: "Clearing HR 21 bit 15 on the screen zeroes it."}
+  105: {field: EOD, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 10-100, write: 10-100, pdf: 10-90}, default: 15, note: "HR 120 bits 4-5 choose between this and the voltage."}
+  106: {field: TemprLowerLimitDischg, unit: °C, scale: 0.1, decimals: 1, rating: unused, range: {write: -32768..100}, default: -200}
+  107: {field: TemprUpperLimitDischg, unit: °C, scale: 0.1, decimals: 1, rating: unused, range: {write: 300-32767}, default: 550}
+  108: {field: TemprLowerLimitChg, unit: °C, scale: 0.1, decimals: 1, rating: unused, range: {write: -32768..100}, default: 0}
+  109: {field: TemprUpperLimitChg, unit: °C, scale: 0.1, decimals: 1, rating: unused, range: {write: 300-32767}, default: 400}
+  110 b0: {field: FunctionEn1_ubPVGridOffEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 1}
+  110 b1: {field: FunctionEn1_ubFastZeroExport, unit: bool, rating: low, range: {write: 0-1}, note: "Stored, but on no screen."}
+  110 b2: {field: FunctionEn1_ubMicroGridEn, unit: bool, rating: low, range: {write: 0-1}, note: "Stored, but on no screen."}
+  110 b3: {field: FunctionEn1_ubBatShared, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0, note: "Writing HR 112 sets or clears it. While HR 112 isn't 0, it widens the limits of HR 101 and 102 to the whole system."}
+  110 b4: {field: FunctionEn1_ubChgLastEn, unit: bool, rating: low, range: {write: 0-1}, note: "Stored, but on no screen."}
+  110 b5-6: {field: FunctionEn1_CTSampleRatio, unit: enum, rating: high, traced: true, range: {write: 0-2, screen: 0-2}, default: 0, values: {0: "1000:1", 1: "3000:1", 2: "2000:1"}, note: "The screen shows it only while HR 226 bit 2 (grid CT connection) is on."}
+  110 b7: {field: FunctionEn1_b7, unit: bool, rating: high, traced: true, range: {write: 0-1}, default: 1}
+  110 b10: {field: FunctionEn1_b10, unit: bool, rating: medium, override: low, range: {write: 0-1}, note: "Never published: the owner's decision. Exporting also needs HR 21 bit 15."}
+  110 b12-13: {field: FunctionEn1_PVCTSampleRatio, unit: enum, rating: low, range: {pdf: 0-1}}
+  110 b14: {field: FunctionEn1_b14, unit: bool, rating: high, traced: true, range: {write: 0-1}, default: 0}
+  110 b15: {field: FunctionEn1_b15, unit: bool, rating: high, traced: true, range: {write: 0-1}}
+  112: {field: SetSystemType, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: "0, 1, 3", manual: "0, 1, 3", write: "0, 1, 3"}, default: 0, values: {0: "not parallel", 1: "single-phase", 3: "three-phase"}, note: "A write also sets HR 110 bit 3, HR 113, HR 176 and HR 177."}
+  113: {field: SetComposedPhase, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 1-3}, default: 1, note: "A write needs HR 112 = 3. With HR 112 = 1 only 1 is accepted."}
+  119: {field: wCT_PowerOffset, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: -200..200, write: -199..199}, default: 0, screen_wider: true, note: "The screen goes in steps of 5 W."}
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, unit: bool, rating: unused}
   120 b1-3: {field: stSysEnable_ACChargeType, unit: enum, rating: very high, traced: true, range: {screen: 0-5}, default: 0, note: "6 and 7 become 1 at boot."}
   120 b4-5: {field: stSysEnable_DischgCtrlType, unit: enum, rating: very high, traced: true, range: {screen: 0-1}, default: 1, note: "2 and 3 become 0 or 1 at boot, by battery type. Also switches the On Grid EOD row on the screen."}
   120 b6: {field: stSysEnable_OnGridEODType, unit: enum, rating: low, range: {write: 0-1}, default: 0, note: "Reaches the DSP; its use there is not traced."}
   120 b7: {field: stSysEnable_GenChargeType, unit: enum, rating: very high, traced: true, range: {screen: 0-1}, default: 1}
+  125: {field: SOCLowLimitForEPSDischg, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-100, manual: 0-90, write: 0-100}, default: 15}
+  126: {field: OptimalChg_DisChg_Time0_7, unit: enum, scale: 1, decimals: 0, rating: low, default: 0, note: "Whether anything acts on it is disputed."}
+  127: {field: OptimalChg_DisChg_Time8_15, unit: enum, scale: 1, decimals: 0, rating: low, default: 0, note: "Whether anything acts on it is disputed."}
+  128: {field: OptimalChg_DisChg_Time16_23, unit: enum, scale: 1, decimals: 0, rating: low, default: 0, note: "Whether anything acts on it is disputed."}
+  129: {field: OptimalChg_DisChg_Time24_31, unit: enum, scale: 1, decimals: 0, rating: low, default: 0, note: "Whether anything acts on it is disputed."}
+  130: {field: OptimalChg_DisChg_Time32_39, unit: enum, scale: 1, decimals: 0, rating: low, default: 0, note: "Whether anything acts on it is disputed."}
+  131: {field: OptimalChg_DisChg_Time40_47, unit: enum, scale: 1, decimals: 0, rating: low, default: 0, note: "Whether anything acts on it is disputed."}
+  133 b0-7: {field: BatCellSerialNum, scale: 1, decimals: 0, rating: low, default: 15, byte_order: inferred}
+  133 b8-15: {field: BatCellParaNum, scale: 1, decimals: 0, rating: low, default: 1, byte_order: inferred}
   144: {field: FloatChargeVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 500-580, write: 480-580}, default: 540, note: "Refused unless the battery type is lead-acid."}
+  146: {field: LineMode, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-1, screen: 0-1}, default: 0}
+  147: {field: BatteryCapacity, unit: Ah, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 1-65535, pdf: 0-10000}, default: 150, note: "It follows the capacity index in HR 0 bits 10-14. Set it directly only when that index is 31, custom. Choosing lead-acid sets 350."}
+  148: {field: BatteryNominalVoltage, unit: V, scale: 0.1, decimals: 1, rating: low, range: {write: 400-590}, default: 480, note: "What uses it isn't traced."}
+  149: {field: EqualizationVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 480-590, manual: 500-590}, default: 588, note: "0 is refused, though the manual asks for it with lithium."}
+  150: {field: EqualizationInterval, unit: d, scale: 1, decimals: 0, rating: high, range: {write: 0-365, manual: 0-365}, default: 30}
+  151: {field: EqualizationTime, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-24, manual: 0-24}, default: 0}
   176:
     {field: MaxGridInputPower, unit: kW, scale: 0.1, decimals: 1, rating: high, traced: true, range: {screen: 0-240, manual: 0-240, write: 0-240, parallel: 0-9990}, default: 240, since: 0x07,
      older: {versions: 0x03-0x06, unit: W, scale: 1, range: {write: 0-24000}, default: 24000},
@@ -331,7 +365,9 @@ tranche: {0: 1, 1: 1, 2: "—", 3: "—", 4: "—", 5: "—", 6: "—", 7: "—"
   14: 6, 15: 6, 16: "—", 20: 6, 21: 6, 23: 6, 24: 6, 25: 6, 26: 6, 27: 6, 28: 6, 29: 6, 30: 6, 31: 6, 32: 6, 33: 6, 34: 6,
   35: 6, 36: 6, 37: 6, 38: 6, 39: 6, 40: 6, 42: 6, 43: 6, 44: 6, 45: 6, 46: 6, 47: 6, 48: 6, 49: 6, 50: "—", 51: "—", 52: 6,
   53: 6, 59: 6, 60: 6, 61: 6, 62: 6, 63: 6, 64: 6, 65: 6, 66: 6, 68: 6, 69: 6, 70: 6, 71: 6, 72: 6, 73: 6, 75: 6, 90: 6,
-  91: 6, 99: 6, 100: "4 volt-cutoff", 101: 6, 102: 6, 103: 6, 120: 6, 144: 5, 176: 5}
+  91: 6, 99: 6, 100: "4 volt-cutoff", 101: 6, 102: 6, 103: 6, 105: "4 soc-cutoff", 106: 6, 107: 6, 108: 6, 109: 6, 110: 3,
+  112: 2, 113: 3, 119: 5, 120: 6, 125: "4 soc-cutoff", 126: 6, 127: 6, 128: 6, 129: 6, 130: 6, 131: 6, 133: 6, 144: 5,
+  146: 6, 147: 6, 148: 6, 149: 6, 150: 6, 151: 6, 176: 5}
 limits:
   soc-cutoff:
     125: {min: 0, max: [HR 105, HR 164]}

@@ -4,9 +4,10 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 145 | OutputPrioConfig | Output priority | not served on any model; Modbus PDF meaning: output-priority enum (0 battery first, 1 PV first, 2 AC first). Priorities are set instead through working modes and the AC-first / charge-first windows, which are other registers. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 145 | — | not served | Not served on any model: reads 0. | firmware trace |
 
 ## Behavior
 
@@ -21,9 +22,10 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 145 | OutputPrioConfig | — | — | — | no | n/a (not served) | — |
+| HR 145 | — | — | — | — | no | n/a (not served) | — |
 
 - **Served from:** nothing. The HR getter `sub_0801d48c` has no case 145, so it falls to the default and returns 0.
 - **Shown as:** nothing. The HMI has no output-priority setting. The only related item is the `AC First` time windows
@@ -41,9 +43,10 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 145 146 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 145 | OutputPrioConfig | — | — | — | no | n/a (not served) | — |
+| HR 145 | — | — | — | — | no | n/a (not served) | — |
 
 HR 145 reads a constant 0 and every write is refused.
 
@@ -59,9 +62,10 @@ HR 145 reads a constant 0 and every write is refused.
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 145 | OutputPrioConfig | — | — | — | no | n/a (not served) | — |
+| HR 145 | — | — | — | — | no | n/a (not served) | — |
 
 HR 145 reads a constant 0 (no RAM read) and isn't on the segment LCD (`tools/seg6k.py`).
 
@@ -75,9 +79,10 @@ HR 145 reads a constant 0 (no RAM read) and isn't on the segment LCD (`tools/seg
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 145 | OutputPrioConfig | — | — | — | no | n/a (not served) | — |
+| HR 145 | — | — | — | — | no | n/a (not served) | — |
 
 ### Where each register lives (XR 60)
 
