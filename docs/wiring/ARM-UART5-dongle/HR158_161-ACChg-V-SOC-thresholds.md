@@ -4,12 +4,13 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 158 | ACChgStartVolt | AC charge start battery voltage | Battery voltage, 0.1 V, at or below which AC (grid) charging starts when charging is by voltage (12000XP AC Chg Based On 2 or 4). Range: 12000XP 38.4 V up to HR 159 (at most 57.0 V), default 46.4 V; 6000XP the same writes; 18kPV 40.0-54.0 V, boot 40.0 V, used when HR 120 bit 1 is set in voltage mode (HR 179 b9). | HMI trace |
-| HR 159 | ACChgEndVolt | AC charge end battery voltage | Battery voltage, 0.1 V, at which AC charging stops in the by-voltage modes. Range: 12000XP from HR 158 (at least 48.0 V) to 59.0 V, default 48.0 V; 6000XP 48.0-59.0 V; 18kPV 42.0-59.0 V, boot 56.0 V. | HMI trace |
-| HR 160 | ACChgStartSOC | AC charge start SOC | SOC, whole %, at or below which AC charging starts when charging is by SOC (12000XP mode 3 or 5). Range: 12000XP 1 % up to HR 161 (at most 90 %), default 20 %; 6000XP 1 % up to HR 161; 18kPV 0-90 %, boot 5 %, used when HR 120 bit 1 is set in SOC mode. | HMI trace |
-| HR 161 | ACChgEndSOC | AC charge end SOC | SOC, whole %, at which AC charging stops in the by-SOC modes. Range: 12000XP from HR 160 (at least 20 %) to 100 %, default 100 %; 6000XP 20-100 %. Not served on the 18kPV, whose stop SOC is HR 67. | HMI trace |
+| HR 158 | ACChgStartVolt | AC charge start voltage | Charging from the grid starts at or below this battery voltage, when it goes by voltage. **18kPV:** Used only when HR 120 bit 1 is set and HR 179 bit 9 selects voltage. **GridBOSS:** Raised to 385 or more at every start. | HMI trace |
+| HR 159 | ACChgEndVolt | AC charge end voltage | Charging from the grid stops at this battery voltage, when it goes by voltage. | HMI trace |
+| HR 160 | ACChgStartSOC | AC charge start SOC | Charging from the grid starts at or below this SOC, when it goes by SOC. **18kPV:** Used only when HR 120 bit 1 is set and HR 179 bit 9 selects SOC. The stop SOC is HR 67. **XR 60:** The stop SOC is HR 67. | HMI trace |
+| HR 161 | ACChgEndSOC | AC charge end SOC | Charging from the grid stops at this SOC, when it goes by SOC. **18kPV/XR 60/GridBOSS:** Not served. | HMI trace |
 
 ## Behavior
 
@@ -26,12 +27,13 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 158 | ACChgStartVolt | V | 0.1 | 1 | yes | very high | HMI 38.4 to min(HR 159, 57.0) (46.4) |
-| HR 159 | ACChgEndVolt | V | 0.1 | 1 | yes | very high | HMI max(HR 158, 48.0) to 59.0 (48.0) |
-| HR 160 | ACChgStartSOC | % | 1 | 0 | yes | very high | HMI 1 to min(HR 161, 90) (20) |
-| HR 161 | ACChgEndSOC | % | 1 | 0 | yes | very high | HMI max(HR 160, 20) to 100 (100) |
+| HR 158 | ACChgStartVolt | V | 0.1 | 1 | yes | very high | HMI 384-570; manual 384-570; Modbus 384-570; follows HR 159 (464) |
+| HR 159 | ACChgEndVolt | V | 0.1 | 1 | yes | very high | HMI 480-590; manual 480-590; Modbus 480-590; follows HR 158 (480) |
+| HR 160 | ACChgStartSOC | % | 1 | 0 | yes | very high | HMI 1-90; manual 1-90; Modbus 1-90; follows HR 161 (20) |
+| HR 161 | ACChgEndSOC | % | 1 | 0 | yes | very high | HMI 20-100; manual 20-100; Modbus 20-100; follows HR 160 (100) |
 
 The voltage pair is used when **AC Chg Based On** (HR 120 `stSysEnable` bits 1-3) selects a battery-voltage mode, the SOC pair
 when it selects a SOC mode. The generator-charge thresholds in [`HR194_198`](HR194_198-generator-charge.md) are the
@@ -54,7 +56,7 @@ Readers besides the HMI and the dongle: `sub_08012cd8`, `sub_08013808` (settings
 ### Writes and side-effects
 
 - **HMI editor limits** are in the range column. The voltage step is 0.1 V.
-- **Modbus write limits** are in [write-order.md](write-order.md), not tested here. The [`HR162_165`](HR162_165-BatLow-discharge-cutoff.md) T17 sweep notes that the
+- **Modbus write limits** are in [write-order.md](write-order.md). HR 158 takes 384-570 with HR 159 = 590 (2026-12, emulated). The [`HR162_165`](HR162_165-BatLow-discharge-cutoff.md) T17 sweep notes that the
   write handler accepts HR 158-161 within the published spec ranges, but no boundary vectors are pinned in
   `wrsem_expected.py`.
 - **Persistence** to the config flash (slot-0 offsets) is not pinned in `SETTINGS_MAP`.
@@ -74,11 +76,12 @@ All four: HMI + 12000XP manual + Modbus PDF p.24 agree on name and unit, and the
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 158 162 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 158 | ACChgStartVolt | V | 0.1 | 1 | yes | very high | 40.0-54.0 (40.0) |
-| HR 159 | ACChgEndVolt | V | 0.1 | 1 | yes | very high | 42.0-59.0 (56.0) |
-| HR 160 | ACChgStartSOC | % | 1 | 0 | yes | very high | 0-90 (5) |
+| HR 158 | ACChgStartVolt | V | 0.1 | 1 | yes | very high | manual 400-570; Modbus 400-570; follows HR 159 (400) |
+| HR 159 | ACChgEndVolt | V | 0.1 | 1 | yes | very high | manual 420-590; Modbus 420-590; follows HR 158 (560) |
+| HR 160 | ACChgStartSOC | % | 1 | 0 | yes | very high | manual 0-90; Modbus 0-90; follows HR 67 (5) |
 | HR 161 | ACChgEndSOC | — | — | — | no | n/a (not served) | — |
 
 ### Where each register lives (18kPV)
@@ -91,7 +94,9 @@ All four: HMI + 12000XP manual + Modbus PDF p.24 agree on name and unit, and the
 
 - **HR 161 (end SOC) isn't served:** it reads 0 and writes are refused. The LCD's `Stop AC charge SOC(%)` (p21 at 694,315) is
   VP `511E` low byte = **HR 67** (`0x2000890b`).
-- **Writes** (defaults loaded): raw 400-540, 420-590 and 0-90.
+- **Writes:** with the defaults loaded, raw 400-540, 420-590 and 0-90. HR 158 stays 2.0 V below HR 159, so it reaches 570 once that is 590.
+  HR 160 stops at 90 even with HR 67 = 100 (`tools/hr_write_order.py --model 18k seq 67=100 160 0 110`). The portal figures of manual v2.4.2
+  (p.44, p.50) give 40-57 V, 42-59 V and 0-90 %.
 
 ### Why these ratings (18kPV)
 
@@ -111,12 +116,13 @@ gives no ranges or defaults.
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 158 | ACChgStartVolt | V | 0.1 | 1 | yes | very high | 38.4 to min(HR 159, 57.0) (46.4) |
-| HR 159 | ACChgEndVolt | V | 0.1 | 1 | yes | very high | 48.0-59.0 (48.0) |
-| HR 160 | ACChgStartSOC | % | 1 | 0 | yes | very high | 1 to min(HR 161, 90) (20) |
-| HR 161 | ACChgEndSOC | % | 1 | 0 | yes | very high | 20-100 (100) |
+| HR 158 | ACChgStartVolt | V | 0.1 | 1 | yes | very high | manual 354-520; Modbus 384-570; follows HR 159 (464) |
+| HR 159 | ACChgEndVolt | V | 0.1 | 1 | yes | very high | manual 480-590; Modbus 480-590; follows HR 158 (480) |
+| HR 160 | ACChgStartSOC | % | 1 | 0 | yes | very high | manual 1-90; Modbus 1-90; follows HR 161 (20) |
+| HR 161 | ACChgEndSOC | % | 1 | 0 | yes | very high | manual 20-100; Modbus 20-100; follows HR 160 (100) |
 
 ### Where each register lives (6000XP)
 
@@ -153,11 +159,12 @@ gives no ranges or defaults.
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 158 | ACChgStartVolt | V | 0.1 | 1 | no | medium | 750-1000 (750) |
-| HR 159 | ACChgEndVolt | V | 0.1 | 1 | no | medium | 800-1180 (1050) |
-| HR 160 | ACChgStartSOC | % | 1 | 0 | no | medium | 0-90 (5) |
+| HR 158 | ACChgStartVolt | V | 0.1 | 1 | no | medium | Modbus 750-1130; follows HR 159 (750) |
+| HR 159 | ACChgEndVolt | V | 0.1 | 1 | no | medium | Modbus 800-1180; follows HR 158 (1050) |
+| HR 160 | ACChgStartSOC | % | 1 | 0 | no | medium | Modbus 0-90; follows HR 67 (5) |
 | HR 161 | ACChgEndSOC | — | — | — | no | n/a (not served) | — |
 
 ### Where each register lives (XR 60)
@@ -181,11 +188,12 @@ gives no ranges or defaults.
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 158 | ACChgStartVolt | — | — | — | no | n/a (inherited) | raised to 385 or more at start |
-| HR 159 | ACChgEndVolt | — | — | — | no | n/a (inherited) | 480-590 (0) |
-| HR 160 | ACChgStartSOC | — | — | — | no | n/a (inherited) | 5-90 |
+| HR 158 | ACChgStartVolt | — | — | — | no | n/a (inherited) | — |
+| HR 159 | ACChgEndVolt | — | — | — | no | n/a (inherited) | Modbus 480-590 (0) |
+| HR 160 | ACChgStartSOC | — | — | — | no | n/a (inherited) | Modbus 5-90 |
 | HR 161 | ACChgEndSOC | — | — | — | no | n/a (not served) | — |
 
 - **Left over from the inverters' settings block.** Leave it out of a config.

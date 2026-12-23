@@ -365,4 +365,45 @@ codes on some model or firmware. A `—` isn't served.
 | HR 149 |  | `EqualizationVolt`, 0.1 V, high | — | `EqualizationVolt`, 0.1 V, high | — | … |
 | HR 150 |  | `EqualizationInterval`, 1 d, high | — | `EqualizationInterval`, 1 d, high | — | … |
 | HR 151 |  | `EqualizationTime`, 1 h, high | — | `EqualizationTime`, 1 h, high | — | … |
+| HR 152 | 📏 | b0-7 `ACFirstStartHour`, 1 h, very high<br>b8-15 `ACFirstStartMinute`, 1 min, very high | — | b0-7 `ACFirstStartHour`, 1 h, very high<br>b8-15 `ACFirstStartMinute`, 1 min, very high | — | … |
+| HR 153 | 📏 | b0-7 `ACFirstEndHour`, 1 h, very high<br>b8-15 `ACFirstEndMinute`, 1 min, very high | — | b0-7 `ACFirstEndHour`, 1 h, very high<br>b8-15 `ACFirstEndMinute`, 1 min, very high | — | … |
+| HR 154 | 📏 | b0-7 `ACFirstStartHour1`, 1 h, very high<br>b8-15 `ACFirstStartMinute1`, 1 min, very high | — | b0-7 `ACFirstStartHour1`, 1 h, very high<br>b8-15 `ACFirstStartMinute1`, 1 min, very high | — | … |
+| HR 155 | 📏 | b0-7 `ACFirstEndHour1`, 1 h, very high<br>b8-15 `ACFirstEndMinute1`, 1 min, very high | — | b0-7 `ACFirstEndHour1`, 1 h, very high<br>b8-15 `ACFirstEndMinute1`, 1 min, very high | — | … |
+| HR 156 | 📏 | b0-7 `ACFirstStartHour2`, 1 h, very high<br>b8-15 `ACFirstStartMinute2`, 1 min, very high | — | b0-7 `ACFirstStartHour2`, 1 h, very high<br>b8-15 `ACFirstStartMinute2`, 1 min, very high | — | … |
+| HR 157 | 📏 | b0-7 `ACFirstEndHour2`, 1 h, very high<br>b8-15 `ACFirstEndMinute2`, 1 min, very high | — | b0-7 `ACFirstEndHour2`, 1 h, very high<br>b8-15 `ACFirstEndMinute2`, 1 min, very high | — | … |
+| HR 158 |  | `ACChgStartVolt`, 0.1 V, very high | `ACChgStartVolt`, 0.1 V, very high | `ACChgStartVolt`, 0.1 V, very high | `ACChgStartVolt`, 0.1 V, medium | `ACChgStartVolt`, n/a (inherited) |
+| HR 159 |  | `ACChgEndVolt`, 0.1 V, very high | `ACChgEndVolt`, 0.1 V, very high | `ACChgEndVolt`, 0.1 V, very high | `ACChgEndVolt`, 0.1 V, medium | `ACChgEndVolt`, n/a (inherited) |
+| HR 160 |  | `ACChgStartSOC`, 1 %, very high | `ACChgStartSOC`, 1 %, very high | `ACChgStartSOC`, 1 %, very high | `ACChgStartSOC`, 1 %, medium | `ACChgStartSOC`, n/a (inherited) |
+| HR 161 |  | `ACChgEndSOC`, 1 %, very high | — | `ACChgEndSOC`, 1 %, very high | — | — |
+| HR 162 |  | `BatLowVoltage`, 0.1 V, very high | — | `BatLowVoltage`, 0.1 V, very high | — | … |
+| HR 163 |  | — | — | — | — | … |
+| HR 164 |  | `BatLowSOC`, 1 %, very high | — | `BatLowSOC`, 1 %, very high | — | … |
+| HR 165 |  | — | — | — | — | … |
+| HR 166-167 |  | — | — | — | — | — |
+| HR 168 |  | `ACChgBatCurrent`, 1 A, very high | — | `ACChgBatCurrent`, 1 A, very high | — | — |
+| HR 169 |  | `OngridEOD_Voltage`, 0.1 V, very high | `OngridEOD_Voltage`, 0.1 V, very high | `OngridEOD_Voltage`, 0.1 V, very high | `OngridEOD_Voltage`, 0.1 V, medium | `OngridEOD_Voltage`, n/a (inherited) |
+| HR 170 |  | `RelayOverrideCmd`, bits, medium | `RelayOverrideCmd`, bits, low | `RelayOverrideCmd`, bits, low | `RelayOverrideCmd`, bits, low | `RelayOverrideCmd`, bits, low |
+| HR 171-175 |  | — | — | — | — | — |
 | HR 176 | 📏 | `MaxGridInputPower`, 0.1 kW, high | `MaxGridInputPower`, kW, high name, medium unit | `MaxGridInputPower`, 0.1 kW, high | `MaxGridInputPower`, 0.1 kW, medium | `MaxGridInputPower`, n/a (inherited) |
+| HR 177 | 📏 | `GenRatePower`, 1 W, very high | `GenRatePower`, 0.1 kW, very high | `GenRatePower`, 1 W, very high | `GenRatePower`, 0.1 kW, medium | `GenRatePower`, 0.1 kW, high |
+| HR 178 | 📏 | b0 `Fan1Slope`, 1 , high<br>b1-7 `Fan1MaxSpeed`, 1 %, high<br>b8 `Fan2Slope`, 1 , high<br>b9-15 `Fan2MaxSpeed`, 1 %, high | — | b0 `Fan1Slope`, 1 , medium<br>b1-7 `Fan1MaxSpeed`, 1 %, very high<br>b8 `Fan2Slope`, 1 , medium<br>b9-15 `Fan2MaxSpeed`, 1 %, very high | — | — |
+| HR 179 |  | b0 `ACCTDirection`, medium<br>b1 `PVCTDirection`, low<br>b2 `AFCIAlarmClr`, very high<br>b3 `BatWakeupEn`, low<br>b4 `VoltWattEn`, low<br>b5 `TriptimeUnit`, low<br>b6 `ActPowerCMDEn`, low<br>b7 `GridPeakShavingEn`, low<br>b8 `GenBoostEn`, high<br>b9 `ACChgOperatingMode`, low<br>b10 `DischgOperatingMode`, low<br>b11 `ACCoupleEn`, high<br>b12 `PVArcEn`, high<br>b13 `SmartLoadEn`, high<br>b14 `RSDDisable`, high<br>b15 `GridAlwaysOn`, high | b0 `ACCTDirection`, very high<br>b1 `PVCTDirection`, low<br>b2 `AFCIAlarmClr`, very high<br>b3 `BatWakeupEn`, low<br>b4 `VoltWattEn`, low<br>b5 `TriptimeUnit`, low<br>b6 `ActPowerCMDEn`, low<br>b7 `GridPeakShavingEn`, high<br>b8 `GenBoostEn`, high<br>b9 `ACChgOperatingMode`, high<br>b10 `DischgOperatingMode`, high<br>b11 `ACCoupleEn`, high<br>b12 `PVArcEn`, high<br>b13 `SmartLoadEn`, high<br>b14 `RSDDisable`, high<br>b15 `GridAlwaysOn`, high | b0 `ACCTDirection`, medium<br>b1 `PVCTDirection`, n/a (unused)<br>b2 `AFCIAlarmClr`, high<br>b3 `BatWakeupEn`, n/a (unused)<br>b4 `VoltWattEn`, n/a (unused)<br>b5 `TriptimeUnit`, n/a (unused)<br>b6 `ActPowerCMDEn`, n/a (unused)<br>b7 `GridPeakShavingEn`, n/a (unused)<br>b8 `GenBoostEn`, high<br>b9 `ACChgOperatingMode`, n/a (unused)<br>b10 `DischgOperatingMode`, n/a (unused)<br>b11 `ACCoupleEn`, high<br>b12 `PVArcEn`, high<br>b13 `SmartLoadEn`, high<br>b14 `RSDDisable`, high<br>b15 `GridAlwaysOn`, high | b0 `ACCTDirection`, medium<br>b1 `PVCTDirection`, low<br>b2 `AFCIAlarmClr`, low<br>b3 `BatWakeupEn`, low<br>b4 `VoltWattEn`, medium<br>b5 `TriptimeUnit`, medium<br>b6 `ActPowerCMDEn`, medium<br>b7 `GridPeakShavingEn`, medium<br>b8 `GenBoostEn`, medium<br>b9 `ACChgOperatingMode`, low<br>b10 `DischgOperatingMode`, low<br>b11 `ACCoupleEn`, medium<br>b12 `PVArcEn`, low<br>b13 `SmartLoadEn`, medium<br>b14 `RSDDisable`, low<br>b15 `GridAlwaysOn`, medium | b0 `ACCTDirection`, n/a (inherited)<br>b1 `PVCTDirection`, n/a (inherited)<br>b2 `AFCIAlarmClr`, n/a (inherited)<br>b3 `BatWakeupEn`, n/a (inherited)<br>b4 `VoltWattEn`, n/a (inherited)<br>b5 `TriptimeUnit`, medium<br>b6 `ActPowerCMDEn`, n/a (inherited)<br>b7 `GridPeakShavingEn`, n/a (inherited)<br>b8 `GenBoostEn`, n/a (inherited)<br>b9 `ACChgOperatingMode`, high<br>b10 `DischgOperatingMode`, high<br>b11 `ACCoupleEn`, n/a (inherited)<br>b12 `PVArcEn`, n/a (inherited)<br>b13 `SmartLoadEn`, n/a (inherited)<br>b14 `RSDDisable`, n/a (inherited)<br>b15 `GridAlwaysOn`, n/a (inherited) |
+| HR 180 |  | `AFCIArcThreshold`, 1 , medium | `AFCIArcThreshold`, 1 , n/a (unused) | `AFCIArcThreshold`, 1 , low | `AFCIArcThreshold`, low | `AFCIArcThreshold`, n/a (inherited) |
+| HR 181 |  | — | `VoltWatt_V1`, 0.1 V, medium | — | `VoltWatt_V1`, 0.1 V, medium | `VoltWatt_V1`, n/a (inherited) |
+| HR 182 |  | — | `VoltWatt_V2`, 0.1 V, medium | — | `VoltWatt_V2`, 0.1 V, medium | `VoltWatt_V2`, n/a (inherited) |
+| HR 183 |  | — | `VoltWatt_DelayTime`, 1 ms, medium | — | `VoltWatt_DelayTime`, medium name, low unit | `VoltWatt_DelayTime`, n/a (inherited) |
+| HR 184 |  | — | `VoltWatt_P2`, 1 %, medium | — | `VoltWatt_P2`, 1 %, medium | `VoltWatt_P2`, n/a (inherited) |
+| HR 185 |  | — | `Vref_QV`, 0.1 V, n/a (unused) | — | `Vref_QV`, 0.1 V, medium | `Vref_QV`, n/a (inherited) |
+| HR 186 |  | — | `Vref_filtertime`, 1 s, medium | — | `Vref_filtertime`, 1 s, medium | `Vref_filtertime`, n/a (inherited) |
+| HR 187 |  | — | `Q3_QV`, 1 %, medium | — | `Q3_QV`, 1 %, medium | `Q3_QV`, n/a (inherited) |
+| HR 188 |  | — | `Q4_QV`, 1 %, medium | — | `Q4_QV`, 1 %, low | `Q4_QV`, n/a (inherited) |
+| HR 189 |  | — | `P1_QP`, 1 %, medium | — | `P1_QP`, 1 %, medium | `P1_QP`, n/a (inherited) |
+| HR 190 |  | — | `P2_QP`, 1 %, medium | — | `P2_QP`, 1 %, medium | `P2_QP`, n/a (inherited) |
+| HR 191 |  | — | `P3_QP`, 1 %, medium | — | `P3_QP`, 1 %, medium | `P3_QP`, n/a (inherited) |
+| HR 192 |  | — | `P4_QP`, 1 %, medium | — | `P4_QP`, 1 %, low | `P4_QP`, n/a (inherited) |
+| HR 193 |  | — | `UVFIncreaseRatio`, 1 %Pm/Hz, medium | — | `UVFIncreaseRatio`, medium name, low unit | `UVFIncreaseRatio`, n/a (inherited) |
+| HR 194 |  | `GenChgStartVolt`, 0.1 V, very high | `GenChgStartVolt`, 0.1 V, very high | `GenChgStartVolt`, 0.1 V, very high | `GenChgStartVolt`, 0.1 V, medium | `GenChgStartVolt`, 0.1 V, high |
+| HR 195 |  | `GenChgEndVolt`, 0.1 V, very high | `GenChgEndVolt`, 0.1 V, very high | `GenChgEndVolt`, 0.1 V, very high | `GenChgEndVolt`, 0.1 V, medium | `GenChgEndVolt`, 0.1 V, high |
+| HR 196 |  | `GenChgStartSOC`, 1 %, very high | `GenChgStartSOC`, 1 %, very high | `GenChgStartSOC`, 1 %, very high | `GenChgStartSOC`, 1 %, medium | `GenChgStartSOC`, 1 %, high |
+| HR 197 |  | `GenChgEndSOC`, 1 %, very high | `GenChgEndSOC`, 1 %, very high | `GenChgEndSOC`, 1 %, very high | `GenChgEndSOC`, 1 %, medium | `GenChgEndSOC`, 1 %, high |
+| HR 198 |  | `MaxGenChgBatCurr`, 1 A, very high | `MaxGenChgBatCurr`, 1 A, very high | `MaxGenChgBatCurr`, 1 A, very high | `MaxGenChgBatCurr`, 1 A, medium | `MaxGenChgBatCurr`, 1 A, high |

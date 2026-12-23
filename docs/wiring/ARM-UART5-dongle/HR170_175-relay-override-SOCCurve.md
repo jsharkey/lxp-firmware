@@ -4,14 +4,11 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 170 | (unnamed) | relay-override command word | Service-only relay-override command word (our name, e.g. `RelayOverrideCmd`), served raw. On the 12000XP its bits drive relays directly (bit 0 PB3, bit 1 PA12, bit 4 PB2+PC6) only while the manual/AutoTest flag is set; the 18kPV and 6000XP serve and accept a word, but what it drives there is not traced. Not a user setting. | firmware trace |
-| HR 171 | SOCCurve_BatVolt1 | SOC curve battery voltage 1 | not served on any model; Modbus PDF meaning: voltage of the first point on a voltage-to-SOC estimation curve. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 172 | SOCCurve_BatVolt2 | SOC curve battery voltage 2 | not served on any model; Modbus PDF meaning: voltage of the second curve point. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 173 | SOCCurve_SOC1 | SOC curve SOC 1 | not served on any model; Modbus PDF meaning: SOC at the first curve point. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 174 | SOCCurve_SOC2 | SOC curve SOC 2 | not served on any model; Modbus PDF meaning: SOC at the second curve point. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 175 | SOCCurve_InnerResistance | battery inner resistance | not served on any model; Modbus PDF meaning: battery internal resistance used with the curve, mΩ. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 170 | RelayOverrideCmd | Relay override (service command) | A service word whose bits drive relays directly. It isn't a user setting. The name is ours. **12000XP:** Works only in the manual test mode: bit 0 is PB3, bit 1 PA12, bit 4 PB2 and PC6. **18kPV:** What it drives isn't traced. **6000XP:** What it drives isn't traced. **XR 60:** What uses it isn't traced. **GridBOSS:** Works only while HR 18 isn't 0: bit 0 selects the grid, bit 1 the generator, and others override relays. | firmware trace |
+| HR 171-175 | — | not served | Not served on any model: reads 0. | firmware trace |
 
 ## Behavior
 
@@ -25,14 +22,11 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 170 | (unnamed) | bits | 1 | 0 | no | medium | — (0) |
-| HR 171 | SOCCurve_BatVolt1 | — | — | — | no | n/a (not served) | — |
-| HR 172 | SOCCurve_BatVolt2 | — | — | — | no | n/a (not served) | — |
-| HR 173 | SOCCurve_SOC1 | — | — | — | no | n/a (not served) | — |
-| HR 174 | SOCCurve_SOC2 | — | — | — | no | n/a (not served) | — |
-| HR 175 | SOCCurve_InnerResistance | — | — | — | no | n/a (not served) | — |
+| HR 170 | RelayOverrideCmd | bits | 1 | 0 | no | medium | (0) |
+| HR 171-175 | — | — | — | — | no | n/a (not served) | — |
 
 ### Where each register lives
 
@@ -58,14 +52,11 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 170 176 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 170 | (unnamed) | bits | 1 | 0 | no | low | — |
-| HR 171 | SOCCurve_BatVolt1 | — | — | — | no | n/a (not served) | — |
-| HR 172 | SOCCurve_BatVolt2 | — | — | — | no | n/a (not served) | — |
-| HR 173 | SOCCurve_SOC1 | — | — | — | no | n/a (not served) | — |
-| HR 174 | SOCCurve_SOC2 | — | — | — | no | n/a (not served) | — |
-| HR 175 | SOCCurve_InnerResistance | — | — | — | no | n/a (not served) | — |
+| HR 170 | RelayOverrideCmd | bits | 1 | 0 | no | low | any value; not stored |
+| HR 171-175 | — | — | — | — | no | n/a (not served) | — |
 
 - **HR 170:** served from `0x20009888`. Writes are acknowledged but not stored in settings. Whether they drive relays as on
   the 12000XP isn't traced. No LCD VP reads it.
@@ -84,14 +75,11 @@
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 170 | (unnamed) | bits | 1 | 0 | no | low | any word (0) |
-| HR 171 | SOCCurve_BatVolt1 | — | — | — | no | n/a (not served) | — |
-| HR 172 | SOCCurve_BatVolt2 | — | — | — | no | n/a (not served) | — |
-| HR 173 | SOCCurve_SOC1 | — | — | — | no | n/a (not served) | — |
-| HR 174 | SOCCurve_SOC2 | — | — | — | no | n/a (not served) | — |
-| HR 175 | SOCCurve_InnerResistance | — | — | — | no | n/a (not served) | — |
+| HR 170 | RelayOverrideCmd | bits | 1 | 0 | no | low | Modbus 0-65535 (0) |
+| HR 171-175 | — | — | — | — | no | n/a (not served) | — |
 
 - **HR 170:** served from u16 `0x20007378` raw. Writes accept any word (`tools/write6k.py`). What it drives isn't traced.
 - **HR 171-175:** constant 0, no RAM read.
@@ -108,14 +96,11 @@
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 170 | (unnamed) | bits | 1 | 0 | no | low | writes refused (0) |
-| HR 171 | SOCCurve_BatVolt1 | — | — | — | no | n/a (not served) | — |
-| HR 172 | SOCCurve_BatVolt2 | — | — | — | no | n/a (not served) | — |
-| HR 173 | SOCCurve_SOC1 | — | — | — | no | n/a (not served) | — |
-| HR 174 | SOCCurve_SOC2 | — | — | — | no | n/a (not served) | — |
-| HR 175 | SOCCurve_InnerResistance | — | — | — | no | n/a (not served) | — |
+| HR 170 | RelayOverrideCmd | bits | 1 | 0 | no | low | read-only (0) |
+| HR 171-175 | — | — | — | — | no | n/a (not served) | — |
 
 ### Where each register lives (XR 60)
 
@@ -139,14 +124,11 @@
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 170 | (unnamed) | bits | — | — | no | low | any word (0) |
-| HR 171 | SOCCurve_BatVolt1 | — | — | — | no | n/a (not served) | — |
-| HR 172 | SOCCurve_BatVolt2 | — | — | — | no | n/a (not served) | — |
-| HR 173 | SOCCurve_SOC1 | — | — | — | no | n/a (not served) | — |
-| HR 174 | SOCCurve_SOC2 | — | — | — | no | n/a (not served) | — |
-| HR 175 | SOCCurve_InnerResistance | — | — | — | no | n/a (not served) | — |
+| HR 170 | RelayOverrideCmd | bits | — | — | no | low | Modbus 0-65535 (0) |
+| HR 171-175 | — | — | — | — | no | n/a (not served) | — |
 
 - **Factory test only.** While [HR 18](GB-HR017_019-test-mode-device-type.md) is not 0, bit 0 selects the grid and bit 1 the generator as the source, and other bits override relays. Otherwise the word is ignored. Don't publish it.
 

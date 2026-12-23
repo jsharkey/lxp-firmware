@@ -4,13 +4,14 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 194 | GenChgStartVolt | generator charge start battery voltage | Generator-charge start voltage, 0.1 V, used when generator charge is by voltage (HR 120 bit 7 = 0): the ARM gate starts generator charging when the battery drops below it. 12000XP Modbus writes 38.4-51.9 V (HMI to 57.0 V); 18kPV 40.0-54.0 V; 6000XP 38.4 V up to HR 195. Defaults 46.4 V (12000XP, 6000XP), 40.0 V (18kPV). Whether this drives the dry-contact generator start (and the warm-up) is not traced. | HMI trace |
-| HR 195 | GenChgEndVolt | generator charge end battery voltage | Generator-charge end voltage, 0.1 V: charging stops once the battery is at or above it **and** the DSP confirms (two status bits), so it can run past it. 12000XP and 6000XP 48.0-59.0 V; 18kPV 42.0-59.0 V. Defaults 48.0 V (12000XP, 6000XP), 56.0 V (18kPV). The dry-contact stop and cool-down are not traced. | HMI trace |
-| HR 196 | GenChgStartSOC | generator charge start battery SOC | Generator-charge start SOC, integer %, used when generator charge is by SOC (HR 120 bit 7 = 1): charging starts when SOC drops below it. Must stay below HR 197; 12000XP writes 1-90 (0 refused); 18kPV 0-99; 6000XP 1 % up to HR 197. Defaults 20 % (12000XP, 6000XP), 10 % (18kPV). | HMI trace |
-| HR 197 | GenChgEndSOC | generator charge end battery SOC | Generator-charge end SOC, integer %: charging stops at or above it once the DSP confirms. 20-100 % (12000XP, 6000XP); 18kPV 11-100 above HR 196. Default 100 %. | HMI trace |
-| HR 198 | MaxGenChgBatCurr | generator charge battery current | Battery charge-current limit while charging from the generator, in whole amps (stored as 0.1 A on the 12000XP and 6000XP, served ÷ 10). Default 30 A (12000XP, 6000XP), 60 A (18kPV). Writes: 12000XP ≥ 1 A, HMI to its runtime limit (250 A seen); 6000XP 1-110 A; 18kPV 0-4000. Pushed to the DSP on the 12000XP. | HMI trace |
+| HR 194 | GenChgStartVolt | Generator charge start voltage | Generator charging starts below this battery voltage, when it goes by voltage. **GridBOSS:** Must stay below HR 195. | HMI trace |
+| HR 195 | GenChgEndVolt | Generator charge end voltage | Generator charging stops at or above this battery voltage, when it goes by voltage. **12000XP:** The stop also waits for the DSP to confirm, so charging can run past it. **GridBOSS:** Must stay above HR 194. | HMI trace |
+| HR 196 | GenChgStartSOC | Generator charge start SOC | Generator charging starts below this SOC, when it goes by SOC. **GridBOSS:** Must stay below HR 197. | HMI trace |
+| HR 197 | GenChgEndSOC | Generator charge end SOC | Generator charging stops at or above this SOC, when it goes by SOC. **12000XP:** The stop also waits for the DSP to confirm, so charging can run past it. **GridBOSS:** Must stay above HR 196. | HMI trace |
+| HR 198 | MaxGenChgBatCurr | Generator charge current | The most battery current while charging from the generator. **12000XP:** The 250 A is worked out as it runs. **18kPV:** The manual's 250 A is its highest charge current (v2.7.6 p.2), not a range for this setting. **XR 60:** Does nothing on the grid. **GridBOSS:** Sent to the inverters. | HMI trace |
 
 ## Behavior
 
@@ -20,8 +21,8 @@
   ([trace](HR120-SysEnable.md#generator-charge-type-on-the-18kpv)).
 - **Generator charging starts below the start value and stops at or above the end value.** On the 12000XP the stop also
   needs the DSP to confirm, so charging can run past the end value ([gate](#the-generator-charge-startstop-gate-t16)).
-- **Ranges and defaults differ per model.** The largest difference is HR 194: 38.4-51.9 V over the 12000XP's Modbus,
-  40.0-54.0 V on the 18kPV and 38.4 V up to HR 195 on the 6000XP.
+- **Ranges and defaults differ per model.** HR 194 starts at 38.4 V on the 12000XP and 6000XP and at 40.0 V on the 18kPV. Its top follows
+  HR 195 on all of them, and is 57.0 V at most.
 - **Start and end limit each other:** HR 197 stays above HR 196 on the 18kPV, and HR 194 and HR 196 are capped by the end value on
   the 6000XP and in the 12000XP's HMI editors.
 - **Cool-down is traced on the 18kPV** ([HR 237](HR224_255-beyond-spec.md#generator-cool-down)), as is its start/stop evaluator
@@ -31,13 +32,14 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 194 | GenChgStartVolt | V | 0.1 | 1 | yes | very high | 38.4-51.9 V; HMI to 57.0 V (46.4 V) |
-| HR 195 | GenChgEndVolt | V | 0.1 | 1 | yes | very high | 48.0-59.0 V (48.0 V) |
-| HR 196 | GenChgStartSOC | % | 1 | 0 | yes | very high | 1-90 (20) |
-| HR 197 | GenChgEndSOC | % | 1 | 0 | yes | very high | 20-100 (100) |
-| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | yes | very high | ≥ 1; HMI to 250 (30) |
+| HR 194 | GenChgStartVolt | V | 0.1 | 1 | yes | very high | HMI 384-570; manual 384-570; Modbus 384-570; follows HR 195 (464) |
+| HR 195 | GenChgEndVolt | V | 0.1 | 1 | yes | very high | HMI 480-590; manual 480-590; Modbus 480-590; follows HR 194 (480) |
+| HR 196 | GenChgStartSOC | % | 1 | 0 | yes | very high | manual 0-90; Modbus 1-90; follows HR 197 (20) |
+| HR 197 | GenChgEndSOC | % | 1 | 0 | yes | very high | HMI 20-100; manual 20-100; Modbus 20-100; follows HR 196 (100) |
+| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 1-250 (30) |
 
 ### Where each register lives
 
@@ -59,11 +61,11 @@ p3/p4 but not mapped here: `Generator Boost Enable`, `Gen Quick Charge Start` an
 
 | reg | Modbus write accepts | note |
 |---|---|---|
-| HR 194 | 384-519 | the Modbus PDF's 520 is refused, and so is anything above, though the HMI goes to 57.0 V. Downstream writers should stay within 384-519 |
+| HR 194 | 384 up to HR 195, 570 at most | with the defaults (HR 195 = 480) it stops at 480, and with HR 195 = 590 at 570, as on the HMI (`tools/hr_write_order.py --model 12k seq 195=590 194 370 600`) |
 | HR 195 | 480-590 | |
 | HR 196 | 1-90 | 0 is refused |
 | HR 197 | 20-100 | |
-| HR 198 | ≥ 1 | 0 is refused; values above the Modbus PDF's 60 are accepted |
+| HR 198 | 1-250 | 0 is refused. Values of 6555-6803 are accepted too: the ×10 overflows 16 bits, so 6555 is stored as 14 (1.4 A). Don't write them |
 
 - **Persisted** to config flash and pushed to the DSP in the config snapshot over USART3
   ([`docs/08`](../../08-arm-dsp-config-protocol.md)). That is the DSP's copy for its own limiting; the start/stop decision is
@@ -87,13 +89,14 @@ Modbus PDF p.26.
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 194 199 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 194 | GenChgStartVolt | V | 0.1 | 1 | yes | very high | 40.0-54.0 V (40.0 V) |
-| HR 195 | GenChgEndVolt | V | 0.1 | 1 | yes | very high | 42.0-59.0 V (56.0 V) |
-| HR 196 | GenChgStartSOC | % | 1 | 0 | yes | very high | 0-99 (10) |
-| HR 197 | GenChgEndSOC | % | 1 | 0 | yes | very high | 11-100, above HR 196 (100) |
-| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | yes | very high | 0-4000 (60) |
+| HR 194 | GenChgStartVolt | V | 0.1 | 1 | yes | very high | manual 400-570; Modbus 400-570; follows HR 195 (400) |
+| HR 195 | GenChgEndVolt | V | 0.1 | 1 | yes | very high | manual 420-590; Modbus 420-590; follows HR 194 (560) |
+| HR 196 | GenChgStartSOC | % | 1 | 0 | yes | very high | manual 0-100; Modbus 0-99; follows HR 197 (10) |
+| HR 197 | GenChgEndSOC | % | 1 | 0 | yes | very high | manual 0-100; Modbus 1-100; follows HR 196 (100) |
+| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 0-4000 (60) |
 
 ### Where each register lives (18kPV)
 
@@ -119,13 +122,14 @@ All are on the LCD's generator page (p50 editable, p51 shown). Each VP equals th
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 194 | GenChgStartVolt | V | 0.1 | 1 | yes | very high | 38.4 V up to HR 195 (46.4 V) |
-| HR 195 | GenChgEndVolt | V | 0.1 | 1 | yes | very high | 48.0-59.0 V (48.0 V) |
-| HR 196 | GenChgStartSOC | % | 1 | 0 | yes | very high | 1 up to HR 197 (20) |
-| HR 197 | GenChgEndSOC | % | 1 | 0 | yes | very high | 20-100 (100) |
-| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | yes | very high | 1-110 (30) |
+| HR 194 | GenChgStartVolt | V | 0.1 | 1 | yes | very high | manual 384-520; Modbus 384-570; follows HR 195 (464) |
+| HR 195 | GenChgEndVolt | V | 0.1 | 1 | yes | very high | manual 480-590; Modbus 480-590; follows HR 194 (480) |
+| HR 196 | GenChgStartSOC | % | 1 | 0 | yes | very high | manual 1-90; Modbus 1-90; follows HR 197 (20) |
+| HR 197 | GenChgEndSOC | % | 1 | 0 | yes | very high | manual 20-100; Modbus 20-100; follows HR 196 (100) |
+| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | yes | very high | manual 0-110; Modbus 1-110 (30) |
 
 ### Where each register lives (6000XP)
 
@@ -161,13 +165,14 @@ manual's p.37 LCD areas):
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 194 | GenChgStartVolt | V | 0.1 | 1 | no | medium | 750-1000 (750) |
-| HR 195 | GenChgEndVolt | V | 0.1 | 1 | no | medium | 800-1180 (1050) |
-| HR 196 | GenChgStartSOC | % | 1 | 0 | no | medium | 0-99 (10) |
-| HR 197 | GenChgEndSOC | % | 1 | 0 | no | medium | 11-100 (100) |
-| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | no | medium | 0-2240 (60) |
+| HR 194 | GenChgStartVolt | V | 0.1 | 1 | no | medium | Modbus 750-1130; follows HR 195 (750) |
+| HR 195 | GenChgEndVolt | V | 0.1 | 1 | no | medium | Modbus 800-1180; follows HR 194 (1050) |
+| HR 196 | GenChgStartSOC | % | 1 | 0 | no | medium | Modbus 0-99; follows HR 197 (10) |
+| HR 197 | GenChgEndSOC | % | 1 | 0 | no | medium | Modbus 1-100; follows HR 196 (100) |
+| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | no | medium | Modbus 0-2240 (60) |
 
 ### Where each register lives (XR 60)
 
@@ -191,13 +196,14 @@ manual's p.37 LCD areas):
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis, plus readings from other owners' units where a basis says so ([live-report rule](provenance.md#live-reports-from-other-owners-units-owner-decision-2026-12)). Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 194 | GenChgStartVolt | V | 0.1 | 1 | no | high | 400-570, below HR 195 |
-| HR 195 | GenChgEndVolt | V | 0.1 | 1 | no | high | 420-590, above HR 194 |
-| HR 196 | GenChgStartSOC | % | 1 | 0 | no | high | 0-95, below HR 197 |
-| HR 197 | GenChgEndSOC | % | 1 | 0 | no | high | 5-100, above HR 196 |
-| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | no | high | 0-4000 |
+| HR 194 | GenChgStartVolt | V | 0.1 | 1 | no | high | Modbus 400-570 |
+| HR 195 | GenChgEndVolt | V | 0.1 | 1 | no | high | Modbus 420-590 |
+| HR 196 | GenChgStartSOC | % | 1 | 0 | no | high | Modbus 0-95 |
+| HR 197 | GenChgEndSOC | % | 1 | 0 | no | high | Modbus 5-100 |
+| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | no | high | manual 0-250; Modbus 0-4000 |
 
 - **HR 194-197 start and stop the generator**, in `0x080335D4`: start at or below the start value, stop at or above the end value. HR 224 bit 0 turns this on, and HR 179 bit 9 picks voltage (194, 195) or SOC (196, 197).
 - **HR 198 is passed on, not used.** `0x0802FE2C` sends it to the inverters over CAN as it is stored.
@@ -392,8 +398,8 @@ bit 8), and the exact trigger for `bank+0xbc` bit 31 from the DSP.
 
 ### Conflicts
 
-- **12000XP HR 194 range:** the HMI editor and the manual allow up to 57.0 V, the Modbus PDF up to 52.0 V, and the factory's own
-  Modbus write check only up to 51.9 V (T24).
+- **12000XP HR 194 range:** the HMI editor and the manual allow up to 57.0 V, and so does a Modbus write once HR 195 is that high. The Modbus PDF stops at
+  52.0 V. (We once gave 51.9 V as the write limit: T24 tried 520 only with HR 195 at its default, 48.0 V.)
 - **12000XP HR 196 = 0:** the manual and the Modbus PDF give 0-90 %, but the Modbus write refuses 0 (T24).
 
 ## Test coverage

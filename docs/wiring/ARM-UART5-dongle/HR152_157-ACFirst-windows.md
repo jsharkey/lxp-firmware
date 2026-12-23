@@ -4,20 +4,21 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 152 lo | ACFirstStartHour | AC First P1 start hour | Start hour (0-23) of AC-First window P1, the low byte of HR 152. Inside a window (start inclusive, end exclusive, wrapping past midnight) the grid takes the loads; on the 12000XP and 6000XP the ARM's window verdict is IR 126 bit 8. What the power stages then do is not traced here. Served on the 12000XP and 6000XP; not on the 18kPV (reads 0). | HMI trace |
-| HR 152 hi | ACFirstStartMinute | AC First P1 start minute | Start minute (0-59) of window P1, the high byte of HR 152. Otherwise as HR 152 lo. | HMI trace |
-| HR 153 lo | ACFirstEndHour | AC First P1 end hour | End hour (0-23) of window P1, low byte of HR 153. Otherwise as HR 152 lo. | HMI trace |
-| HR 153 hi | ACFirstEndMinute | AC First P1 end minute | End minute (0-59) of window P1, high byte of HR 153. Otherwise as HR 152 lo. | HMI trace |
-| HR 154 lo | ACFirstStartHour1 | AC First P2 start hour | Start hour of window P2, low byte of HR 154. Otherwise as HR 152 lo. | HMI trace |
-| HR 154 hi | ACFirstStartMinute1 | AC First P2 start minute | Start minute of window P2, high byte of HR 154. Otherwise as HR 152 lo. | HMI trace |
-| HR 155 lo | ACFirstEndHour1 | AC First P2 end hour | End hour of window P2, low byte of HR 155. Otherwise as HR 152 lo. | HMI trace |
-| HR 155 hi | ACFirstEndMinute1 | AC First P2 end minute | End minute of window P2, high byte of HR 155. Otherwise as HR 152 lo. | HMI trace |
-| HR 156 lo | ACFirstStartHour2 | AC First P3 start hour | Start hour of window P3, low byte of HR 156. Otherwise as HR 152 lo. | HMI trace |
-| HR 156 hi | ACFirstStartMinute2 | AC First P3 start minute | Start minute of window P3, high byte of HR 156. Otherwise as HR 152 lo. | HMI trace |
-| HR 157 lo | ACFirstEndHour2 | AC First P3 end hour | End hour of window P3, low byte of HR 157. Otherwise as HR 152 lo. | HMI trace |
-| HR 157 hi | ACFirstEndMinute2 | AC First P3 end minute | End minute of window P3, high byte of HR 157. Otherwise as HR 152 lo. | HMI trace |
+| HR 152 b0-7 | ACFirstStartHour | AC First P1 start, hour | The hour that AC First window P1 starts. The grid supplies the loads inside the window. The start is included and the end isn't; equal times mean no window. **12000XP:** IR 126 bit 8 shows that a window is active. **6000XP:** IR 126 bit 8 shows that a window is active. **18kPV/XR 60:** Not served. | HMI trace |
+| HR 152 b8-15 | ACFirstStartMinute | AC First P1 start, minute | The minute that AC First window P1 starts. **18kPV/XR 60:** Not served. | HMI trace |
+| HR 153 b0-7 | ACFirstEndHour | AC First P1 end, hour | The hour that AC First window P1 ends. **18kPV/XR 60:** Not served. | HMI trace |
+| HR 153 b8-15 | ACFirstEndMinute | AC First P1 end, minute | The minute that AC First window P1 ends. **18kPV/XR 60:** Not served. | HMI trace |
+| HR 154 b0-7 | ACFirstStartHour1 | AC First P2 start, hour | The hour that AC First window P2 starts. It works as window P1 does. **18kPV/XR 60:** Not served. | HMI trace |
+| HR 154 b8-15 | ACFirstStartMinute1 | AC First P2 start, minute | The minute that AC First window P2 starts. **18kPV/XR 60:** Not served. | HMI trace |
+| HR 155 b0-7 | ACFirstEndHour1 | AC First P2 end, hour | The hour that AC First window P2 ends. It works as window P1 does. **18kPV/XR 60:** Not served. | HMI trace |
+| HR 155 b8-15 | ACFirstEndMinute1 | AC First P2 end, minute | The minute that AC First window P2 ends. **18kPV/XR 60:** Not served. | HMI trace |
+| HR 156 b0-7 | ACFirstStartHour2 | AC First P3 start, hour | The hour that AC First window P3 starts. It works as window P1 does. **18kPV/XR 60:** Not served. | HMI trace |
+| HR 156 b8-15 | ACFirstStartMinute2 | AC First P3 start, minute | The minute that AC First window P3 starts. **18kPV/XR 60:** Not served. | HMI trace |
+| HR 157 b0-7 | ACFirstEndHour2 | AC First P3 end, hour | The hour that AC First window P3 ends. It works as window P1 does. **18kPV/XR 60:** Not served. | HMI trace |
+| HR 157 b8-15 | ACFirstEndMinute2 | AC First P3 end, minute | The minute that AC First window P3 ends. **18kPV/XR 60:** Not served. | HMI trace |
 
 ## Behavior
 
@@ -41,20 +42,21 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 152 lo | ACFirstStartHour | h | 1 | 0 | yes | very high | 0-23 (0) |
-| HR 152 hi | ACFirstStartMinute | min | 1 | 0 | yes | very high | 0-59 (0) |
-| HR 153 lo | ACFirstEndHour | h | 1 | 0 | yes | very high | 0-23 (0) |
-| HR 153 hi | ACFirstEndMinute | min | 1 | 0 | yes | very high | 0-59 (0) |
-| HR 154 lo | ACFirstStartHour1 | h | 1 | 0 | yes | very high | 0-23 (0) |
-| HR 154 hi | ACFirstStartMinute1 | min | 1 | 0 | yes | very high | 0-59 (0) |
-| HR 155 lo | ACFirstEndHour1 | h | 1 | 0 | yes | very high | 0-23 (0) |
-| HR 155 hi | ACFirstEndMinute1 | min | 1 | 0 | yes | very high | 0-59 (0) |
-| HR 156 lo | ACFirstStartHour2 | h | 1 | 0 | yes | very high | 0-23 (0) |
-| HR 156 hi | ACFirstStartMinute2 | min | 1 | 0 | yes | very high | 0-59 (0) |
-| HR 157 lo | ACFirstEndHour2 | h | 1 | 0 | yes | very high | 0-23 (0) |
-| HR 157 hi | ACFirstEndMinute2 | min | 1 | 0 | yes | very high | 0-59 (0) |
+| HR 152 b0-7 | ACFirstStartHour | h | 1 | 0 | yes | very high | HMI 0-23; manual 0-23 (0) |
+| HR 152 b8-15 | ACFirstStartMinute | min | 1 | 0 | yes | very high | HMI 0-59; manual 0-59 (0) |
+| HR 153 b0-7 | ACFirstEndHour | h | 1 | 0 | yes | very high | HMI 0-23; manual 0-23 (0) |
+| HR 153 b8-15 | ACFirstEndMinute | min | 1 | 0 | yes | very high | HMI 0-59; manual 0-59 (0) |
+| HR 154 b0-7 | ACFirstStartHour1 | h | 1 | 0 | yes | very high | HMI 0-23; manual 0-23 (0) |
+| HR 154 b8-15 | ACFirstStartMinute1 | min | 1 | 0 | yes | very high | HMI 0-59; manual 0-59 (0) |
+| HR 155 b0-7 | ACFirstEndHour1 | h | 1 | 0 | yes | very high | HMI 0-23; manual 0-23 (0) |
+| HR 155 b8-15 | ACFirstEndMinute1 | min | 1 | 0 | yes | very high | HMI 0-59; manual 0-59 (0) |
+| HR 156 b0-7 | ACFirstStartHour2 | h | 1 | 0 | yes | very high | HMI 0-23; manual 0-23 (0) |
+| HR 156 b8-15 | ACFirstStartMinute2 | min | 1 | 0 | yes | very high | HMI 0-59; manual 0-59 (0) |
+| HR 157 b0-7 | ACFirstEndHour2 | h | 1 | 0 | yes | very high | HMI 0-23; manual 0-23 (0) |
+| HR 157 b8-15 | ACFirstEndMinute2 | min | 1 | 0 | yes | very high | HMI 0-59; manual 0-59 (0) |
 
 - **Served from:** u16 `0x2000c8c0`..`0x2000c8ca` (settings `0x2000c85c` `+0x64`..`+0x6e`) raw.
 - **Shown as:** the `AC First` page, Settings › Application p2/4: `P1 Start:` / `End:`, then `P2` and `P3`, as `HH:MM`.
@@ -85,20 +87,21 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 152 lo | ACFirstStartHour | — | — | — | no | n/a (not served) | — |
-| HR 152 hi | ACFirstStartMinute | — | — | — | no | n/a (not served) | — |
-| HR 153 lo | ACFirstEndHour | — | — | — | no | n/a (not served) | — |
-| HR 153 hi | ACFirstEndMinute | — | — | — | no | n/a (not served) | — |
-| HR 154 lo | ACFirstStartHour1 | — | — | — | no | n/a (not served) | — |
-| HR 154 hi | ACFirstStartMinute1 | — | — | — | no | n/a (not served) | — |
-| HR 155 lo | ACFirstEndHour1 | — | — | — | no | n/a (not served) | — |
-| HR 155 hi | ACFirstEndMinute1 | — | — | — | no | n/a (not served) | — |
-| HR 156 lo | ACFirstStartHour2 | — | — | — | no | n/a (not served) | — |
-| HR 156 hi | ACFirstStartMinute2 | — | — | — | no | n/a (not served) | — |
-| HR 157 lo | ACFirstEndHour2 | — | — | — | no | n/a (not served) | — |
-| HR 157 hi | ACFirstEndMinute2 | — | — | — | no | n/a (not served) | — |
+| HR 152 b0-7 | ACFirstStartHour | — | — | — | no | n/a (not served) | — |
+| HR 152 b8-15 | ACFirstStartMinute | — | — | — | no | n/a (not served) | — |
+| HR 153 b0-7 | ACFirstEndHour | — | — | — | no | n/a (not served) | — |
+| HR 153 b8-15 | ACFirstEndMinute | — | — | — | no | n/a (not served) | — |
+| HR 154 b0-7 | ACFirstStartHour1 | — | — | — | no | n/a (not served) | — |
+| HR 154 b8-15 | ACFirstStartMinute1 | — | — | — | no | n/a (not served) | — |
+| HR 155 b0-7 | ACFirstEndHour1 | — | — | — | no | n/a (not served) | — |
+| HR 155 b8-15 | ACFirstEndMinute1 | — | — | — | no | n/a (not served) | — |
+| HR 156 b0-7 | ACFirstStartHour2 | — | — | — | no | n/a (not served) | — |
+| HR 156 b8-15 | ACFirstStartMinute2 | — | — | — | no | n/a (not served) | — |
+| HR 157 b0-7 | ACFirstEndHour2 | — | — | — | no | n/a (not served) | — |
+| HR 157 b8-15 | ACFirstEndMinute2 | — | — | — | no | n/a (not served) | — |
 
 **Not served.** The AC-First windows don't exist on this image, in the firmware or on the LCD:
 
@@ -128,20 +131,21 @@
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 152 lo | ACFirstStartHour | h | 1 | 0 | yes | very high | 0-23 (0) |
-| HR 152 hi | ACFirstStartMinute | min | 1 | 0 | yes | very high | 0-59 (0) |
-| HR 153 lo | ACFirstEndHour | h | 1 | 0 | yes | very high | 0-23 (0) |
-| HR 153 hi | ACFirstEndMinute | min | 1 | 0 | yes | very high | 0-59 (0) |
-| HR 154 lo | ACFirstStartHour1 | h | 1 | 0 | yes | very high | 0-23 (0) |
-| HR 154 hi | ACFirstStartMinute1 | min | 1 | 0 | yes | very high | 0-59 (0) |
-| HR 155 lo | ACFirstEndHour1 | h | 1 | 0 | yes | very high | 0-23 (0) |
-| HR 155 hi | ACFirstEndMinute1 | min | 1 | 0 | yes | very high | 0-59 (0) |
-| HR 156 lo | ACFirstStartHour2 | h | 1 | 0 | yes | very high | 0-23 (0) |
-| HR 156 hi | ACFirstStartMinute2 | min | 1 | 0 | yes | very high | 0-59 (0) |
-| HR 157 lo | ACFirstEndHour2 | h | 1 | 0 | yes | very high | 0-23 (0) |
-| HR 157 hi | ACFirstEndMinute2 | min | 1 | 0 | yes | very high | 0-59 (0) |
+| HR 152 b0-7 | ACFirstStartHour | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23 (0) |
+| HR 152 b8-15 | ACFirstStartMinute | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59 (0) |
+| HR 153 b0-7 | ACFirstEndHour | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23 (0) |
+| HR 153 b8-15 | ACFirstEndMinute | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59 (0) |
+| HR 154 b0-7 | ACFirstStartHour1 | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23 (0) |
+| HR 154 b8-15 | ACFirstStartMinute1 | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59 (0) |
+| HR 155 b0-7 | ACFirstEndHour1 | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23 (0) |
+| HR 155 b8-15 | ACFirstEndMinute1 | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59 (0) |
+| HR 156 b0-7 | ACFirstStartHour2 | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23 (0) |
+| HR 156 b8-15 | ACFirstStartMinute2 | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59 (0) |
+| HR 157 b0-7 | ACFirstEndHour2 | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23 (0) |
+| HR 157 b8-15 | ACFirstEndMinute2 | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59 (0) |
 
 ### Where each register lives (6000XP)
 
@@ -173,20 +177,21 @@
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 152 lo | ACFirstStartHour | — | — | — | no | n/a (not served) | — |
-| HR 152 hi | ACFirstStartMinute | — | — | — | no | n/a (not served) | — |
-| HR 153 lo | ACFirstEndHour | — | — | — | no | n/a (not served) | — |
-| HR 153 hi | ACFirstEndMinute | — | — | — | no | n/a (not served) | — |
-| HR 154 lo | ACFirstStartHour1 | — | — | — | no | n/a (not served) | — |
-| HR 154 hi | ACFirstStartMinute1 | — | — | — | no | n/a (not served) | — |
-| HR 155 lo | ACFirstEndHour1 | — | — | — | no | n/a (not served) | — |
-| HR 155 hi | ACFirstEndMinute1 | — | — | — | no | n/a (not served) | — |
-| HR 156 lo | ACFirstStartHour2 | — | — | — | no | n/a (not served) | — |
-| HR 156 hi | ACFirstStartMinute2 | — | — | — | no | n/a (not served) | — |
-| HR 157 lo | ACFirstEndHour2 | — | — | — | no | n/a (not served) | — |
-| HR 157 hi | ACFirstEndMinute2 | — | — | — | no | n/a (not served) | — |
+| HR 152 b0-7 | ACFirstStartHour | — | — | — | no | n/a (not served) | — |
+| HR 152 b8-15 | ACFirstStartMinute | — | — | — | no | n/a (not served) | — |
+| HR 153 b0-7 | ACFirstEndHour | — | — | — | no | n/a (not served) | — |
+| HR 153 b8-15 | ACFirstEndMinute | — | — | — | no | n/a (not served) | — |
+| HR 154 b0-7 | ACFirstStartHour1 | — | — | — | no | n/a (not served) | — |
+| HR 154 b8-15 | ACFirstStartMinute1 | — | — | — | no | n/a (not served) | — |
+| HR 155 b0-7 | ACFirstEndHour1 | — | — | — | no | n/a (not served) | — |
+| HR 155 b8-15 | ACFirstEndMinute1 | — | — | — | no | n/a (not served) | — |
+| HR 156 b0-7 | ACFirstStartHour2 | — | — | — | no | n/a (not served) | — |
+| HR 156 b8-15 | ACFirstStartMinute2 | — | — | — | no | n/a (not served) | — |
+| HR 157 b0-7 | ACFirstEndHour2 | — | — | — | no | n/a (not served) | — |
+| HR 157 b8-15 | ACFirstEndMinute2 | — | — | — | no | n/a (not served) | — |
 
 ### Where each register lives (XR 60)
 

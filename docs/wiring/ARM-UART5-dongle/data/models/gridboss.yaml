@@ -6,7 +6,7 @@ IR:
   124: {field: WarningCode, unit: bits, scale: 1, decimals: 0, rating: medium, source: firmware trace}
   126: {field: ACSource, unit: code, scale: 1, decimals: 0, rating: medium}
 always_0: {IR: 121}
-not_served: {IR: "140-152, 193-194", HR: "137-143"}
+not_served: {IR: "140-152, 193-194", HR: "137-143, 161, 166-168, 171-175, 178"}
 HR:
   0: {field: ModelLow, unit: hex, scale: 1, decimals: 0, rating: low, default: 0x0, note: "Refused with bits 8-9 = 3. An accepted write asks for a restart, so don't write it from a config."}
   0 b0-4: {field: GridDefaultSel, unit: enum, rating: low, range: {write: 0-20}, default: 0, note: "Only 0-4 when HR 1 bit 3 is set."}
@@ -205,4 +205,45 @@ HR:
   135: {field: UVFDerateEndPoint, rating: inherited, range: {write: 0-5996}, default: 5696}
   136: {field: OVFDerateRatio, rating: inherited, range: {write: 0-100}, default: 20}
   144: {field: FloatChargeVolt, rating: inherited, range: {write: 500-550}, default: 540}
+  158: {field: ACChgStartVolt, rating: inherited, note: "Raised to 385 or more at every start."}
+  159: {field: ACChgEndVolt, rating: inherited, range: {write: 480-590}, default: 0}
+  160: {field: ACChgStartSOC, rating: inherited, range: {write: 5-90}}
+  169: {field: OngridEOD_Voltage, rating: inherited, range: {write: 400-560}, default: 0}
+  170: {field: RelayOverrideCmd, unit: bits, rating: low, range: {write: 0-65535}, default: 0, note: "Works only while HR 18 isn't 0: bit 0 selects the grid, bit 1 the generator, and others override relays."}
   176: {field: MaxGridInputPower, rating: inherited, range: {write: 0-65535}, default: 0}
+  177: {field: GenRatePower, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-255, manual: 0-255}, note: "Sent to the inverters. Only the low byte is kept, so 25.5 kW is the most."}
+  179 b0: {field: ACCTDirection, rating: inherited, range: {write: 0-1}, default: 0}
+  179 b1: {field: PVCTDirection, rating: inherited, range: {write: 0-1}, default: 0}
+  179 b2: {field: AFCIAlarmClr, rating: inherited, range: {write: 0-1}, default: 0, note: "Cleared at every start."}
+  179 b3: {field: BatWakeupEn, rating: inherited, range: {write: 0-1}, default: 0}
+  179 b4: {field: VoltWattEn, rating: inherited, range: {write: 0-1}, default: 0}
+  179 b5: {field: TriptimeUnit, unit: enum, rating: medium, range: {write: 0-1}, default: 0, note: "1 makes every trip time ten times longer."}
+  179 b6: {field: ActPowerCMDEn, rating: inherited, range: {write: 0-1}, default: 1}
+  179 b7: {field: GridPeakShavingEn, rating: inherited, range: {write: 0-1}, default: 0}
+  179 b8: {field: GenBoostEn, rating: inherited, range: {write: 0-1}, default: 0}
+  179 b9: {field: ACChgOperatingMode, unit: enum, rating: high, range: {write: 0-1}, default: 0, note: "Decides for the generator and for the AC-couple ports."}
+  179 b10: {field: DischgOperatingMode, unit: enum, rating: high, range: {write: 0-1}, default: 0, note: "Decides for the smart loads."}
+  179 b11: {field: ACCoupleEn, rating: inherited, range: {write: 0-1}, default: 0}
+  179 b12: {field: PVArcEn, rating: inherited, range: {write: 0-1}, default: 0}
+  179 b13: {field: SmartLoadEn, rating: inherited, range: {write: 0-1}, default: 0}
+  179 b14: {field: RSDDisable, rating: inherited, range: {write: 0-1}, default: 0}
+  179 b15: {field: GridAlwaysOn, rating: inherited, range: {write: 0-1}, default: 0}
+  180: {field: AFCIArcThreshold, rating: inherited, range: {write: 0-65535}, default: 0}
+  181: {field: VoltWatt_V1, rating: inherited, range: {write: 2520-2616}, default: 2544}
+  182: {field: VoltWatt_V2, rating: inherited, range: {write: 2568-2640}, default: 2640}
+  183: {field: VoltWatt_DelayTime, rating: inherited, range: {write: 0-65535}, default: 10}
+  184: {field: VoltWatt_P2, rating: inherited, range: {write: 0-200}, default: 20}
+  185: {field: Vref_QV, rating: inherited, range: {write: 0-65535}, default: 2400}
+  186: {field: Vref_filtertime, rating: inherited, range: {write: 0-8000}, default: 300}
+  187: {field: Q3_QV, rating: inherited, range: {write: 0-80}, default: 0}
+  188: {field: Q4_QV, rating: inherited, range: {write: 0-80}, default: 44}
+  189: {field: P1_QP, rating: inherited, range: {write: 0-100}, default: 0}
+  190: {field: P2_QP, rating: inherited, range: {write: 0-100}, default: 50}
+  191: {field: P3_QP, rating: inherited, range: {write: 0-100}, default: 100}
+  192: {field: P4_QP, rating: inherited, range: {write: 0-100}, default: 100}
+  193: {field: UVFIncreaseRatio, rating: inherited, range: {write: 0-100}, default: 20}
+  194: {field: GenChgStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 400-570}, note: "Must stay below HR 195."}
+  195: {field: GenChgEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 420-590}, note: "Must stay above HR 194."}
+  196: {field: GenChgStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-95}, note: "Must stay below HR 197."}
+  197: {field: GenChgEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 5-100}, note: "Must stay above HR 196."}
+  198: {field: MaxGenChgBatCurr, unit: A, scale: 1, decimals: 0, rating: high, range: {write: 0-4000, manual: 0-250}, note: "Sent to the inverters."}

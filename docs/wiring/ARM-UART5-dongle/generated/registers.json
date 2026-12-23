@@ -2960,6 +2960,388 @@
    "topic": "charge",
    "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
   },
+  "ACFirstStartHour": {
+   "name": "AC First P1 start, hour",
+   "description": "The hour that AC First window P1 starts. The grid supplies the loads inside the window. The start is included and the end isn't; equal times mean no window.",
+   "topic": "ac-first",
+   "source": "HMI trace"
+  },
+  "ACFirstStartMinute": {
+   "name": "AC First P1 start, minute",
+   "description": "The minute that AC First window P1 starts.",
+   "topic": "ac-first",
+   "source": "HMI trace"
+  },
+  "ACFirstEndHour": {
+   "name": "AC First P1 end, hour",
+   "description": "The hour that AC First window P1 ends.",
+   "topic": "ac-first",
+   "source": "HMI trace"
+  },
+  "ACFirstEndMinute": {
+   "name": "AC First P1 end, minute",
+   "description": "The minute that AC First window P1 ends.",
+   "topic": "ac-first",
+   "source": "HMI trace"
+  },
+  "ACFirstStartHour1": {
+   "name": "AC First P2 start, hour",
+   "description": "The hour that AC First window P2 starts. It works as window P1 does.",
+   "topic": "ac-first",
+   "source": "HMI trace"
+  },
+  "ACFirstStartMinute1": {
+   "name": "AC First P2 start, minute",
+   "description": "The minute that AC First window P2 starts.",
+   "topic": "ac-first",
+   "source": "HMI trace"
+  },
+  "ACFirstEndHour1": {
+   "name": "AC First P2 end, hour",
+   "description": "The hour that AC First window P2 ends. It works as window P1 does.",
+   "topic": "ac-first",
+   "source": "HMI trace"
+  },
+  "ACFirstEndMinute1": {
+   "name": "AC First P2 end, minute",
+   "description": "The minute that AC First window P2 ends.",
+   "topic": "ac-first",
+   "source": "HMI trace"
+  },
+  "ACFirstStartHour2": {
+   "name": "AC First P3 start, hour",
+   "description": "The hour that AC First window P3 starts. It works as window P1 does.",
+   "topic": "ac-first",
+   "source": "HMI trace"
+  },
+  "ACFirstStartMinute2": {
+   "name": "AC First P3 start, minute",
+   "description": "The minute that AC First window P3 starts.",
+   "topic": "ac-first",
+   "source": "HMI trace"
+  },
+  "ACFirstEndHour2": {
+   "name": "AC First P3 end, hour",
+   "description": "The hour that AC First window P3 ends. It works as window P1 does.",
+   "topic": "ac-first",
+   "source": "HMI trace"
+  },
+  "ACFirstEndMinute2": {
+   "name": "AC First P3 end, minute",
+   "description": "The minute that AC First window P3 ends.",
+   "topic": "ac-first",
+   "source": "HMI trace"
+  },
+  "ACChgStartVolt": {
+   "name": "AC charge start voltage",
+   "description": "Charging from the grid starts at or below this battery voltage, when it goes by voltage.",
+   "topic": "ac-charge",
+   "source": "HMI trace"
+  },
+  "ACChgEndVolt": {
+   "name": "AC charge end voltage",
+   "description": "Charging from the grid stops at this battery voltage, when it goes by voltage.",
+   "topic": "ac-charge",
+   "source": "HMI trace"
+  },
+  "ACChgStartSOC": {
+   "name": "AC charge start SOC",
+   "description": "Charging from the grid starts at or below this SOC, when it goes by SOC.",
+   "topic": "ac-charge",
+   "source": "HMI trace"
+  },
+  "ACChgEndSOC": {
+   "name": "AC charge end SOC",
+   "description": "Charging from the grid stops at this SOC, when it goes by SOC.",
+   "topic": "ac-charge",
+   "source": "HMI trace"
+  },
+  "BatLowVoltage": {
+   "name": "Low-battery warning voltage",
+   "description": "The inverter warns at this battery voltage, when discharge control goes by voltage. It isn't the cut-off, which is HR 100.",
+   "topic": "battery",
+   "source": "HMI trace"
+  },
+  "BatLowSOC": {
+   "name": "Low-battery warning SOC",
+   "description": "The inverter warns at this SOC, when discharge control goes by SOC. It isn't the cut-off, which is HR 125.",
+   "topic": "battery",
+   "source": "HMI trace"
+  },
+  "ACChgBatCurrent": {
+   "name": "AC charge current",
+   "description": "The most battery current while charging from the grid.",
+   "topic": "ac-charge",
+   "source": "HMI trace"
+  },
+  "OngridEOD_Voltage": {
+   "name": "On-grid discharge cut-off voltage",
+   "description": "With the grid present, the battery stops discharging at this voltage, when discharge control goes by voltage. The SOC form is HR 105.",
+   "topic": "discharge",
+   "source": "HMI trace"
+  },
+  "RelayOverrideCmd": {
+   "name": "Relay override (service command)",
+   "description": "A service word whose bits drive relays directly. It isn't a user setting. The name is ours.",
+   "topic": "debug",
+   "source": "firmware trace"
+  },
+  "GenRatePower": {
+   "name": "Generator input power, limit",
+   "description": "The most power to take from the generator. The unit depends on the model.",
+   "topic": "generator",
+   "source": "HMI trace"
+  },
+  "Fan1Slope": {
+   "name": "Fan 1 custom limit, enable",
+   "description": "Holds fan 1 to its speed limit. While it is off, the limit is 100 %.",
+   "topic": "inverter",
+   "source": "HMI trace"
+  },
+  "Fan1MaxSpeed": {
+   "name": "Fan 1 speed limit",
+   "description": "The highest speed of fan 1, while its custom limit is on.",
+   "topic": "inverter",
+   "source": "HMI trace"
+  },
+  "Fan2Slope": {
+   "name": "Fan 2 custom limit, enable",
+   "description": "Holds fan 2 to its speed limit. While it is off, the limit is 100 %.",
+   "topic": "inverter",
+   "source": "HMI trace"
+  },
+  "Fan2MaxSpeed": {
+   "name": "Fan 2 speed limit",
+   "description": "The highest speed of fan 2, while its custom limit is on.",
+   "topic": "inverter",
+   "source": "HMI trace"
+  },
+  "ACCTDirection": {
+   "name": "Grid CT direction",
+   "description": "For a grid CT that is fitted backwards.",
+   "values": {
+    "0": "normal",
+    "1": "reversed"
+   },
+   "topic": "grid",
+   "source": "HMI trace"
+  },
+  "PVCTDirection": {
+   "name": "PV CT direction",
+   "description": "For a PV CT that is fitted backwards, by the Modbus PDF.",
+   "values": {
+    "0": "normal",
+    "1": "reversed"
+   },
+   "topic": "pv",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "AFCIAlarmClr": {
+   "name": "Clear PV arc fault",
+   "description": "Writing 1 clears a latched arc fault.",
+   "topic": "arc-fault",
+   "source": "HMI trace"
+  },
+  "BatWakeupEn": {
+   "name": "Battery wake-up",
+   "description": "Enables waking the battery, by the Modbus PDF.",
+   "topic": "battery",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "VoltWattEn": {
+   "name": "Volt-watt, enable",
+   "description": "Cuts the output power as the grid voltage rises (HR 181-184).",
+   "topic": "grid-protection",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "TriptimeUnit": {
+   "name": "Trip-time unit",
+   "description": "Changes the unit of the grid trip times.",
+   "topic": "grid-protection",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "ActPowerCMDEn": {
+   "name": "Active-power command, enable",
+   "description": "Enables the active-power command, by the Modbus PDF.",
+   "topic": "grid",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "GridPeakShavingEn": {
+   "name": "Grid peak shaving, enable",
+   "description": "The battery helps to keep the grid import under a set power. The Modbus PDF doesn't name this bit.",
+   "topic": "grid",
+   "source": "HMI trace"
+  },
+  "GenBoostEn": {
+   "name": "Generator boost, enable",
+   "description": "PV and the battery help the generator, so that it stays within HR 177. The Modbus PDF doesn't name this bit.",
+   "topic": "generator",
+   "source": "HMI trace"
+  },
+  "ACChgOperatingMode": {
+   "name": "AC charge control by",
+   "description": "What starts and stops charging from the grid and from the generator. The Modbus PDF doesn't name this bit.",
+   "values": {
+    "0": "SOC",
+    "1": "battery voltage"
+   },
+   "topic": "ac-charge",
+   "source": "HMI trace"
+  },
+  "DischgOperatingMode": {
+   "name": "Discharge control by",
+   "description": "What stops the battery's discharge. The Modbus PDF doesn't name this bit.",
+   "values": {
+    "0": "SOC",
+    "1": "battery voltage"
+   },
+   "topic": "discharge",
+   "source": "HMI trace"
+  },
+  "ACCoupleEn": {
+   "name": "AC couple, enable",
+   "description": "For a grid-tie inverter on the generator or smart-load port. It can't be on together with bit 13. The Modbus PDF doesn't name this bit.",
+   "topic": "ac-couple",
+   "source": "HMI trace"
+  },
+  "PVArcEn": {
+   "name": "PV arc detection, enable",
+   "description": "Enables the detection of arcs in the PV wiring (AFCI). The Modbus PDF doesn't name this bit.",
+   "topic": "arc-fault",
+   "source": "HMI trace"
+  },
+  "SmartLoadEn": {
+   "name": "Smart load, enable",
+   "description": "Uses the generator port as a smart-load output. It can't be on together with bit 11. The Modbus PDF doesn't name this bit.",
+   "topic": "smart-load",
+   "source": "HMI trace"
+  },
+  "RSDDisable": {
+   "name": "Rapid shutdown, disable",
+   "description": "1 turns rapid shutdown off. A switch that says \"enable\" must invert it. The Modbus PDF doesn't name this bit.",
+   "topic": "pv",
+   "source": "HMI trace"
+  },
+  "GridAlwaysOn": {
+   "name": "Smart load always on with the grid",
+   "description": "Keeps the smart-load output on whenever the grid is present. The Modbus PDF doesn't name this bit.",
+   "topic": "smart-load",
+   "source": "HMI trace"
+  },
+  "AFCIArcThreshold": {
+   "name": "Arc threshold",
+   "description": "An arc reading above this latches an arc fault (IR 144). It is in the units of IR 145-148.",
+   "topic": "arc-fault",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "VoltWatt_V1": {
+   "name": "Volt-watt curve, V1",
+   "description": "Above this grid voltage the output power falls.",
+   "topic": "grid-protection",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "VoltWatt_V2": {
+   "name": "Volt-watt curve, V2",
+   "description": "The grid voltage at which the power has fallen to P2 (HR 184).",
+   "topic": "grid-protection",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "VoltWatt_DelayTime": {
+   "name": "Volt-watt response time",
+   "description": "How slowly the power follows the volt-watt curve.",
+   "topic": "grid-protection",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "VoltWatt_P2": {
+   "name": "Volt-watt curve, P2",
+   "description": "The output power at V2.",
+   "topic": "grid-protection",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "Vref_QV": {
+   "name": "Q(V) reference voltage",
+   "description": "The centre voltage of the Q(V) curve.",
+   "topic": "reactive-power",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "Vref_filtertime": {
+   "name": "Q(V) reference filter time",
+   "description": "The time constant with which the Q(V) reference voltage follows the grid.",
+   "topic": "reactive-power",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "Q3_QV": {
+   "name": "Q(V) curve, Q3",
+   "description": "The reactive power at an inner point of the Q(V) curve, by the Modbus PDF.",
+   "topic": "reactive-power",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "Q4_QV": {
+   "name": "Q(V) curve, Q4",
+   "description": "The reactive power at the outer point of the Q(V) curve, by the Modbus PDF.",
+   "topic": "reactive-power",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "P1_QP": {
+   "name": "Q(P) curve, P1",
+   "description": "Power point P1 of the Q(P) curve, by the Modbus PDF.",
+   "topic": "reactive-power",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "P2_QP": {
+   "name": "Q(P) curve, P2",
+   "description": "Power point P2 of the Q(P) curve, by the Modbus PDF.",
+   "topic": "reactive-power",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "P3_QP": {
+   "name": "Q(P) curve, P3",
+   "description": "Power point P3 of the Q(P) curve, by the Modbus PDF.",
+   "topic": "reactive-power",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "P4_QP": {
+   "name": "Q(P) curve, P4",
+   "description": "Power point P4 of the Q(P) curve, by the Modbus PDF.",
+   "topic": "reactive-power",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "UVFIncreaseRatio": {
+   "name": "Under-frequency response, slope",
+   "description": "How steeply the power rises as the frequency falls.",
+   "topic": "grid-protection",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "GenChgStartVolt": {
+   "name": "Generator charge start voltage",
+   "description": "Generator charging starts below this battery voltage, when it goes by voltage.",
+   "topic": "generator",
+   "source": "HMI trace"
+  },
+  "GenChgEndVolt": {
+   "name": "Generator charge end voltage",
+   "description": "Generator charging stops at or above this battery voltage, when it goes by voltage.",
+   "topic": "generator",
+   "source": "HMI trace"
+  },
+  "GenChgStartSOC": {
+   "name": "Generator charge start SOC",
+   "description": "Generator charging starts below this SOC, when it goes by SOC.",
+   "topic": "generator",
+   "source": "HMI trace"
+  },
+  "GenChgEndSOC": {
+   "name": "Generator charge end SOC",
+   "description": "Generator charging stops at or above this SOC, when it goes by SOC.",
+   "topic": "generator",
+   "source": "HMI trace"
+  },
+  "MaxGenChgBatCurr": {
+   "name": "Generator charge current",
+   "description": "The most battery current while charging from the generator.",
+   "topic": "generator",
+   "source": "HMI trace"
+  },
   "MaxBackFlow": {
    "name": "Export (feed-in) power limit",
    "description": "Cap on the power sent out to the grid. It only matters while export is enabled (HR 21 bit 15).",
@@ -9243,6 +9625,484 @@
     },
     {
      "space": "HR",
+     "register": 152,
+     "words": 1,
+     "mask": 255,
+     "field": "ACFirstStartHour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "screen": "0-23",
+      "manual": "0-23"
+     },
+     "default": 0,
+     "note": "IR 126 bit 8 shows that a window is active.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 152,
+     "words": 1,
+     "mask": 65280,
+     "field": "ACFirstStartMinute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "screen": "0-59",
+      "manual": "0-59"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 153,
+     "words": 1,
+     "mask": 255,
+     "field": "ACFirstEndHour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "screen": "0-23",
+      "manual": "0-23"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 153,
+     "words": 1,
+     "mask": 65280,
+     "field": "ACFirstEndMinute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "screen": "0-59",
+      "manual": "0-59"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 154,
+     "words": 1,
+     "mask": 255,
+     "field": "ACFirstStartHour1",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "screen": "0-23",
+      "manual": "0-23"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 154,
+     "words": 1,
+     "mask": 65280,
+     "field": "ACFirstStartMinute1",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "screen": "0-59",
+      "manual": "0-59"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 155,
+     "words": 1,
+     "mask": 255,
+     "field": "ACFirstEndHour1",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "screen": "0-23",
+      "manual": "0-23"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 155,
+     "words": 1,
+     "mask": 65280,
+     "field": "ACFirstEndMinute1",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "screen": "0-59",
+      "manual": "0-59"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 156,
+     "words": 1,
+     "mask": 255,
+     "field": "ACFirstStartHour2",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "screen": "0-23",
+      "manual": "0-23"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 156,
+     "words": 1,
+     "mask": 65280,
+     "field": "ACFirstStartMinute2",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "screen": "0-59",
+      "manual": "0-59"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 157,
+     "words": 1,
+     "mask": 255,
+     "field": "ACFirstEndHour2",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "screen": "0-23",
+      "manual": "0-23"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 157,
+     "words": 1,
+     "mask": 65280,
+     "field": "ACFirstEndMinute2",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "screen": "0-59",
+      "manual": "0-59"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 158,
+     "words": 1,
+     "field": "ACChgStartVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "screen": "384-570",
+      "manual": "384-570",
+      "write": "384-570"
+     },
+     "default": 464,
+     "high": true,
+     "tranche": "4 ac-chg-volt",
+     "offer": [
+      384,
+      570
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 159,
+     "words": 1,
+     "field": "ACChgEndVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "screen": "480-590",
+      "manual": "480-590",
+      "write": "480-590"
+     },
+     "default": 480,
+     "high": true,
+     "tranche": "4 ac-chg-volt",
+     "offer": [
+      480,
+      590
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 160,
+     "words": 1,
+     "field": "ACChgStartSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "screen": "1-90",
+      "manual": "1-90",
+      "write": "1-90"
+     },
+     "default": 20,
+     "high": true,
+     "tranche": "4 ac-chg-soc",
+     "offer": [
+      1,
+      90
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 161,
+     "words": 1,
+     "field": "ACChgEndSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "screen": "20-100",
+      "manual": "20-100",
+      "write": "20-100"
+     },
+     "default": 100,
+     "high": true,
+     "tranche": "4 ac-chg-soc",
+     "offer": [
+      20,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 162,
+     "words": 1,
+     "field": "BatLowVoltage",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "screen": "400-560",
+      "manual": "400-560",
+      "write": "400-560"
+     },
+     "default": 440,
+     "note": "What raises the warning isn't traced.",
+     "high": true,
+     "tranche": "4 volt-cutoff",
+     "offer": [
+      400,
+      560
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 164,
+     "words": 1,
+     "field": "BatLowSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "screen": "0-100",
+      "manual": "0-90",
+      "write": "0-100"
+     },
+     "default": 20,
+     "note": "What raises the warning isn't traced.",
+     "high": true,
+     "tranche": "4 soc-cutoff",
+     "offer": [
+      0,
+      90
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 168,
+     "words": 1,
+     "field": "ACChgBatCurrent",
+     "unit": "A",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "screen": "0-250",
+      "manual": "0-250",
+      "write": "0-250"
+     },
+     "default": 30,
+     "note": "The 250 A is worked out as it runs. The manual gives 0-250 A twice and 0-100 A once.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      250
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 169,
+     "words": 1,
+     "field": "OngridEOD_Voltage",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "screen": "400-580",
+      "write": "400-580"
+     },
+     "default": 420,
+     "note": "The manual gives no range.",
+     "high": true,
+     "tranche": "4 volt-cutoff",
+     "offer": [
+      400,
+      580
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 170,
+     "words": 1,
+     "field": "RelayOverrideCmd",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "default": 0,
+     "note": "Works only in the manual test mode: bit 0 is PB3, bit 1 PA12, bit 4 PB2 and PC6.",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
      "register": 176,
      "words": 1,
      "field": "MaxGridInputPower",
@@ -9274,6 +10134,591 @@
      "offer": [
       0,
       240
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 177,
+     "words": 1,
+     "field": "GenRatePower",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-15000",
+      "parallel": "0-65534",
+      "screen": "0-15000",
+      "manual": "0-15000"
+     },
+     "default": 15000,
+     "note": "Before ceaa-07xx a single unit accepts up to 18000 W, its default then. The screen goes in steps of 500 W, a write in 1 W. Setting HR 112 to a parallel type also sets this to 65534.",
+     "high": true,
+     "tranche": 5,
+     "offer": [
+      0,
+      15000
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 178,
+     "words": 1,
+     "mask": 1,
+     "field": "Fan1Slope",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 178,
+     "words": 1,
+     "mask": 254,
+     "field": "Fan1MaxSpeed",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "10-100",
+      "screen": "10-100",
+      "manual": "10-100"
+     },
+     "default": 70,
+     "note": "A restart resets a speed under 11 % to 70 %.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      10,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 178,
+     "words": 1,
+     "mask": 256,
+     "field": "Fan2Slope",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 178,
+     "words": 1,
+     "mask": 65024,
+     "field": "Fan2MaxSpeed",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "10-100",
+      "screen": "10-100",
+      "manual": "10-100"
+     },
+     "default": 70,
+     "note": "A restart resets a speed under 11 % to 70 %.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      10,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 1,
+     "field": "ACCTDirection",
+     "unit": "enum",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "The screen shows it only while HR 226 bit 2 (grid CT connection) is on. Refused while HR 0 bits 0-4 are 1.",
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "normal",
+      "1": "reversed"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 2,
+     "field": "PVCTDirection",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "normal",
+      "1": "reversed"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 4,
+     "field": "AFCIAlarmClr",
+     "unit": "enum",
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "The firmware sets it back to 0 once the fault is cleared.",
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 8,
+     "field": "BatWakeupEn",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "The screen's Battery Wake up entry doesn't touch this bit.",
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 16,
+     "field": "VoltWattEn",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 32,
+     "field": "TriptimeUnit",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 64,
+     "field": "ActPowerCMDEn",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 128,
+     "field": "GridPeakShavingEn",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 256,
+     "field": "GenBoostEn",
+     "unit": "bool",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "While it is off, only AC charging is held back, so the loads can go above HR 177.",
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 512,
+     "field": "ACChgOperatingMode",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "HR 120 makes this choice.",
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "SOC",
+      "1": "battery voltage"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 1024,
+     "field": "DischgOperatingMode",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "HR 120 bits 4-5 make this choice.",
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "SOC",
+      "1": "battery voltage"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 2048,
+     "field": "ACCoupleEn",
+     "unit": "bool",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 4096,
+     "field": "PVArcEn",
+     "unit": "bool",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "screen": "0-1"
+     },
+     "default": 0,
+     "note": "On ceaa-07xx only the screen can set it, and any accepted write to HR 179 turns it off. Older versions take a write.",
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 8192,
+     "field": "SmartLoadEn",
+     "unit": "bool",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 16384,
+     "field": "RSDDisable",
+     "unit": "bool",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 32768,
+     "field": "GridAlwaysOn",
+     "unit": "bool",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 180,
+     "words": 1,
+     "field": "AFCIArcThreshold",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 150,
+     "note": "A restart resets 0, and anything from 32768, to 150.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 194,
+     "words": 1,
+     "field": "GenChgStartVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "384-570",
+      "screen": "384-570",
+      "manual": "384-570"
+     },
+     "default": 464,
+     "high": true,
+     "tranche": "4 gen-chg-volt",
+     "offer": [
+      384,
+      570
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 195,
+     "words": 1,
+     "field": "GenChgEndVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "480-590",
+      "screen": "480-590",
+      "manual": "480-590"
+     },
+     "default": 480,
+     "note": "The stop also waits for the DSP to confirm, so charging can run past it.",
+     "high": true,
+     "tranche": "4 gen-chg-volt",
+     "offer": [
+      480,
+      590
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 196,
+     "words": 1,
+     "field": "GenChgStartSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "1-90",
+      "manual": "0-90"
+     },
+     "default": 20,
+     "high": true,
+     "tranche": "4 gen-chg-soc",
+     "offer": [
+      1,
+      90
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 197,
+     "words": 1,
+     "field": "GenChgEndSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "20-100",
+      "screen": "20-100",
+      "manual": "20-100"
+     },
+     "default": 100,
+     "note": "The stop also waits for the DSP to confirm, so charging can run past it.",
+     "high": true,
+     "tranche": "4 gen-chg-soc",
+     "offer": [
+      20,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 198,
+     "words": 1,
+     "field": "MaxGenChgBatCurr",
+     "unit": "A",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "manual": "0-250",
+      "write": "1-250"
+     },
+     "default": 30,
+     "note": "The 250 A is worked out as it runs.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      250
      ]
     }
    ],
@@ -15874,6 +17319,112 @@
     },
     {
      "space": "HR",
+     "register": 158,
+     "words": 1,
+     "field": "ACChgStartVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "400-570",
+      "manual": "400-570"
+     },
+     "default": 400,
+     "note": "Used only when HR 120 bit 1 is set and HR 179 bit 9 selects voltage.",
+     "high": true,
+     "tranche": "4 ac-chg-volt",
+     "offer": [
+      400,
+      570
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 159,
+     "words": 1,
+     "field": "ACChgEndVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "420-590",
+      "manual": "420-590"
+     },
+     "default": 560,
+     "high": true,
+     "tranche": "4 ac-chg-volt",
+     "offer": [
+      420,
+      590
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 160,
+     "words": 1,
+     "field": "ACChgStartSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-90",
+      "manual": "0-90"
+     },
+     "default": 5,
+     "note": "Used only when HR 120 bit 1 is set and HR 179 bit 9 selects SOC. The stop SOC is HR 67.",
+     "high": true,
+     "tranche": "4 ac-chg-soc",
+     "offer": [
+      0,
+      90
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 169,
+     "words": 1,
+     "field": "OngridEOD_Voltage",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "400-560",
+      "manual": "400-560"
+     },
+     "default": 400,
+     "high": true,
+     "tranche": "4 volt-cutoff",
+     "offer": [
+      400,
+      560
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 170,
+     "words": 1,
+     "field": "RelayOverrideCmd",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "ignored"
+     },
+     "note": "What it drives isn't traced.",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
      "register": 176,
      "words": 1,
      "field": "MaxGridInputPower",
@@ -15891,6 +17442,749 @@
      "offer": [
       0,
       65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 177,
+     "words": 1,
+     "field": "GenRatePower",
+     "unit": "kW",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-65535",
+      "manual": "0-216"
+     },
+     "default": 120,
+     "note": "Warning bit 10 comes on after 60 s at 500 W above it. The manual's range is the most that the generator input takes, 21.6 kW.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      216
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 1,
+     "field": "ACCTDirection",
+     "unit": "enum",
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "normal",
+      "1": "reversed"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 2,
+     "field": "PVCTDirection",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "normal",
+      "1": "reversed"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 4,
+     "field": "AFCIAlarmClr",
+     "unit": "enum",
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Stays 1 until a restart, so write 0 afterwards.",
+     "high": true,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 8,
+     "field": "BatWakeupEn",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 16,
+     "field": "VoltWattEn",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 32,
+     "field": "TriptimeUnit",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "The ARM never uses it: trip times stay in 0.01 s.",
+     "high": false,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 64,
+     "field": "ActPowerCMDEn",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": false,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 128,
+     "field": "GridPeakShavingEn",
+     "unit": "bool",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Without it, writes to HR 206 and 232 are refused.",
+     "high": true,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 256,
+     "field": "GenBoostEn",
+     "unit": "bool",
+     "rating": "high",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "On no screen. Needs release FAAB-1818 (2024-02) or later.",
+     "high": true,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 512,
+     "field": "ACChgOperatingMode",
+     "unit": "enum",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "SOC",
+      "1": "battery voltage"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 1024,
+     "field": "DischgOperatingMode",
+     "unit": "enum",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "SOC",
+      "1": "battery voltage"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 2048,
+     "field": "ACCoupleEn",
+     "unit": "bool",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Setting it also sets HR 110 bit 9.",
+     "high": true,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 4096,
+     "field": "PVArcEn",
+     "unit": "bool",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 8192,
+     "field": "SmartLoadEn",
+     "unit": "bool",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 16384,
+     "field": "RSDDisable",
+     "unit": "bool",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 32768,
+     "field": "GridAlwaysOn",
+     "unit": "bool",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 180,
+     "words": 1,
+     "field": "AFCIArcThreshold",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "unused",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 100,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 181,
+     "words": 1,
+     "field": "VoltWatt_V1",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "2520-2616"
+     },
+     "default": 2544,
+     "high": false,
+     "tranche": "4 volt-watt",
+     "offer": [
+      2520,
+      2616
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 182,
+     "words": 1,
+     "field": "VoltWatt_V2",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "2544-2640"
+     },
+     "default": 2640,
+     "high": false,
+     "tranche": "4 volt-watt",
+     "offer": [
+      2544,
+      2640
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 183,
+     "words": 1,
+     "field": "VoltWatt_DelayTime",
+     "unit": "ms",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-65535",
+      "pdf": "500-60000"
+     },
+     "default": 10000,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      500,
+      60000
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 184,
+     "words": 1,
+     "field": "VoltWatt_P2",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-200"
+     },
+     "default": 20,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 185,
+     "words": 1,
+     "field": "Vref_QV",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "unused",
+     "range": {
+      "write": "0-65535"
+     },
+     "note": "The default is 2080 or 2400, by grid standard.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 186,
+     "words": 1,
+     "field": "Vref_filtertime",
+     "unit": "s",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-8000",
+      "pdf": "300-5000"
+     },
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      300,
+      5000
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 187,
+     "words": 1,
+     "field": "Q3_QV",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-80"
+     },
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      80
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 188,
+     "words": 1,
+     "field": "Q4_QV",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-80"
+     },
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      80
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 189,
+     "words": 1,
+     "field": "P1_QP",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-100"
+     },
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 190,
+     "words": 1,
+     "field": "P2_QP",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-100"
+     },
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 191,
+     "words": 1,
+     "field": "P3_QP",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-100"
+     },
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 192,
+     "words": 1,
+     "field": "P4_QP",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-100"
+     },
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 193,
+     "words": 1,
+     "field": "UVFIncreaseRatio",
+     "unit": "%Pm/Hz",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-100",
+      "pdf": "1-100"
+     },
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      1,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 194,
+     "words": 1,
+     "field": "GenChgStartVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "400-570",
+      "manual": "400-570"
+     },
+     "default": 400,
+     "high": true,
+     "tranche": "4 gen-chg-volt",
+     "offer": [
+      400,
+      570
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 195,
+     "words": 1,
+     "field": "GenChgEndVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "420-590",
+      "manual": "420-590"
+     },
+     "default": 560,
+     "high": true,
+     "tranche": "4 gen-chg-volt",
+     "offer": [
+      420,
+      590
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 196,
+     "words": 1,
+     "field": "GenChgStartSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-99",
+      "manual": "0-100"
+     },
+     "default": 10,
+     "high": true,
+     "tranche": "4 gen-chg-soc",
+     "offer": [
+      0,
+      99
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 197,
+     "words": 1,
+     "field": "GenChgEndSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "1-100",
+      "manual": "0-100"
+     },
+     "default": 100,
+     "high": true,
+     "tranche": "4 gen-chg-soc",
+     "offer": [
+      1,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 198,
+     "words": 1,
+     "field": "MaxGenChgBatCurr",
+     "unit": "A",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-4000",
+      "manual": "0-250"
+     },
+     "default": 60,
+     "note": "The manual's 250 A is its highest charge current (v2.7.6 p.2), not a range for this setting.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      250
      ]
     }
    ],
@@ -15944,7 +18238,10 @@
     "ac-chg-soc": {
      "160": {
       "min": 0,
-      "max": "HR 67 - 1"
+      "max": [
+       "HR 67 - 1",
+       90
+      ]
      },
      "67": {
       "min": "HR 160 + 1",
@@ -22041,6 +24338,482 @@
     },
     {
      "space": "HR",
+     "register": 152,
+     "words": 1,
+     "mask": 255,
+     "field": "ACFirstStartHour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-23",
+      "manual": "0-23"
+     },
+     "default": 0,
+     "note": "IR 126 bit 8 shows that a window is active.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 152,
+     "words": 1,
+     "mask": 65280,
+     "field": "ACFirstStartMinute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-59",
+      "manual": "0-59"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 153,
+     "words": 1,
+     "mask": 255,
+     "field": "ACFirstEndHour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-23",
+      "manual": "0-23"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 153,
+     "words": 1,
+     "mask": 65280,
+     "field": "ACFirstEndMinute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-59",
+      "manual": "0-59"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 154,
+     "words": 1,
+     "mask": 255,
+     "field": "ACFirstStartHour1",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-23",
+      "manual": "0-23"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 154,
+     "words": 1,
+     "mask": 65280,
+     "field": "ACFirstStartMinute1",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-59",
+      "manual": "0-59"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 155,
+     "words": 1,
+     "mask": 255,
+     "field": "ACFirstEndHour1",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-23",
+      "manual": "0-23"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 155,
+     "words": 1,
+     "mask": 65280,
+     "field": "ACFirstEndMinute1",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-59",
+      "manual": "0-59"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 156,
+     "words": 1,
+     "mask": 255,
+     "field": "ACFirstStartHour2",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-23",
+      "manual": "0-23"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 156,
+     "words": 1,
+     "mask": 65280,
+     "field": "ACFirstStartMinute2",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-59",
+      "manual": "0-59"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 157,
+     "words": 1,
+     "mask": 255,
+     "field": "ACFirstEndHour2",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-23",
+      "manual": "0-23"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 157,
+     "words": 1,
+     "mask": 65280,
+     "field": "ACFirstEndMinute2",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-59",
+      "manual": "0-59"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 158,
+     "words": 1,
+     "field": "ACChgStartVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "manual": "354-520",
+      "write": "384-570"
+     },
+     "default": 464,
+     "high": true,
+     "tranche": "4 ac-chg-volt",
+     "offer": [
+      384,
+      520
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 159,
+     "words": 1,
+     "field": "ACChgEndVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "480-590",
+      "manual": "480-590"
+     },
+     "default": 480,
+     "high": true,
+     "tranche": "4 ac-chg-volt",
+     "offer": [
+      480,
+      590
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 160,
+     "words": 1,
+     "field": "ACChgStartSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "manual": "1-90",
+      "write": "1-90"
+     },
+     "default": 20,
+     "high": true,
+     "tranche": "4 ac-chg-soc",
+     "offer": [
+      1,
+      90
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 161,
+     "words": 1,
+     "field": "ACChgEndSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "20-100",
+      "manual": "20-100"
+     },
+     "default": 100,
+     "high": true,
+     "tranche": "4 ac-chg-soc",
+     "offer": [
+      20,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 162,
+     "words": 1,
+     "field": "BatLowVoltage",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "manual": "400-560",
+      "write": "400-560"
+     },
+     "default": 440,
+     "note": "What raises the warning isn't traced.",
+     "high": true,
+     "tranche": "4 volt-cutoff",
+     "offer": [
+      400,
+      560
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 164,
+     "words": 1,
+     "field": "BatLowSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "manual": "0-90",
+      "write": "0-100"
+     },
+     "default": 20,
+     "note": "What raises the warning isn't traced.",
+     "high": true,
+     "tranche": "4 soc-cutoff",
+     "offer": [
+      0,
+      90
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 168,
+     "words": 1,
+     "field": "ACChgBatCurrent",
+     "unit": "A",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-110",
+      "manual": "0-125"
+     },
+     "default": 30,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      110
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 169,
+     "words": 1,
+     "field": "OngridEOD_Voltage",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "400-580",
+      "manual": "400-580"
+     },
+     "default": 420,
+     "high": true,
+     "tranche": "4 volt-cutoff",
+     "offer": [
+      400,
+      580
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 170,
+     "words": 1,
+     "field": "RelayOverrideCmd",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "What it drives isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
      "register": 176,
      "words": 1,
      "field": "MaxGridInputPower",
@@ -22070,6 +24843,571 @@
      "offer": [
       0,
       80
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 177,
+     "words": 1,
+     "field": "GenRatePower",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-7370",
+      "manual": "0-7369"
+     },
+     "default": 7370,
+     "note": "The limit is worked out as it runs.",
+     "high": true,
+     "tranche": 5,
+     "offer": [
+      0,
+      7369
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 178,
+     "words": 1,
+     "mask": 1,
+     "field": "Fan1Slope",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 178,
+     "words": 1,
+     "mask": 254,
+     "field": "Fan1MaxSpeed",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "20-100",
+      "manual": "20-100"
+     },
+     "default": 70,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      20,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 178,
+     "words": 1,
+     "mask": 256,
+     "field": "Fan2Slope",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 178,
+     "words": 1,
+     "mask": 65024,
+     "field": "Fan2MaxSpeed",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "20-100",
+      "manual": "20-100"
+     },
+     "default": 70,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      20,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 1,
+     "field": "ACCTDirection",
+     "unit": "enum",
+     "rating": "medium",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Refused while HR 0 bits 0-4 are 1.",
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "normal",
+      "1": "reversed"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 2,
+     "field": "PVCTDirection",
+     "unit": "enum",
+     "rating": "unused",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "normal",
+      "1": "reversed"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 4,
+     "field": "AFCIAlarmClr",
+     "unit": "enum",
+     "rating": "high",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 8,
+     "field": "BatWakeupEn",
+     "unit": "enum",
+     "rating": "unused",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Its manual has a setting of that name (17), but that doesn't touch this bit.",
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 16,
+     "field": "VoltWattEn",
+     "unit": "enum",
+     "rating": "unused",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 32,
+     "field": "TriptimeUnit",
+     "unit": "enum",
+     "rating": "unused",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 64,
+     "field": "ActPowerCMDEn",
+     "unit": "enum",
+     "rating": "unused",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 128,
+     "field": "GridPeakShavingEn",
+     "unit": "bool",
+     "rating": "unused",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 256,
+     "field": "GenBoostEn",
+     "unit": "bool",
+     "rating": "high",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "While it is off, only AC charging is held back, so the loads can go above HR 177.",
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 512,
+     "field": "ACChgOperatingMode",
+     "unit": "enum",
+     "rating": "unused",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "HR 120 makes this choice.",
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "SOC",
+      "1": "battery voltage"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 1024,
+     "field": "DischgOperatingMode",
+     "unit": "enum",
+     "rating": "unused",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "HR 120 bits 4-5 make this choice.",
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "SOC",
+      "1": "battery voltage"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 2048,
+     "field": "ACCoupleEn",
+     "unit": "bool",
+     "rating": "high",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 4096,
+     "field": "PVArcEn",
+     "unit": "bool",
+     "rating": "high",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "The manual gives enabled as the default.",
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 8192,
+     "field": "SmartLoadEn",
+     "unit": "bool",
+     "rating": "high",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 16384,
+     "field": "RSDDisable",
+     "unit": "bool",
+     "rating": "high",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 32768,
+     "field": "GridAlwaysOn",
+     "unit": "bool",
+     "rating": "high",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 180,
+     "words": 1,
+     "field": "AFCIArcThreshold",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 150,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 194,
+     "words": 1,
+     "field": "GenChgStartVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "manual": "384-520",
+      "write": "384-570"
+     },
+     "default": 464,
+     "high": true,
+     "tranche": "4 gen-chg-volt",
+     "offer": [
+      384,
+      520
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 195,
+     "words": 1,
+     "field": "GenChgEndVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "480-590",
+      "manual": "480-590"
+     },
+     "default": 480,
+     "high": true,
+     "tranche": "4 gen-chg-volt",
+     "offer": [
+      480,
+      590
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 196,
+     "words": 1,
+     "field": "GenChgStartSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "manual": "1-90",
+      "write": "1-90"
+     },
+     "default": 20,
+     "high": true,
+     "tranche": "4 gen-chg-soc",
+     "offer": [
+      1,
+      90
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 197,
+     "words": 1,
+     "field": "GenChgEndSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "20-100",
+      "manual": "20-100"
+     },
+     "default": 100,
+     "high": true,
+     "tranche": "4 gen-chg-soc",
+     "offer": [
+      20,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 198,
+     "words": 1,
+     "field": "MaxGenChgBatCurr",
+     "unit": "A",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "1-110",
+      "manual": "0-110"
+     },
+     "default": 30,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      110
      ]
     }
    ],
@@ -28493,6 +31831,104 @@
     },
     {
      "space": "HR",
+     "register": 158,
+     "words": 1,
+     "field": "ACChgStartVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "750-1130"
+     },
+     "default": 750,
+     "high": false,
+     "tranche": "4 ac-chg-volt",
+     "offer": [
+      750,
+      1130
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 159,
+     "words": 1,
+     "field": "ACChgEndVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "800-1180"
+     },
+     "default": 1050,
+     "high": false,
+     "tranche": "4 ac-chg-volt",
+     "offer": [
+      800,
+      1180
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 160,
+     "words": 1,
+     "field": "ACChgStartSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-90"
+     },
+     "default": 5,
+     "note": "The stop SOC is HR 67.",
+     "high": false,
+     "tranche": "4 ac-chg-soc",
+     "offer": [
+      0,
+      90
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 169,
+     "words": 1,
+     "field": "OngridEOD_Voltage",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "750-1180"
+     },
+     "default": 750,
+     "high": false,
+     "tranche": "4 volt-cutoff",
+     "offer": [
+      750,
+      1180
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 170,
+     "words": 1,
+     "field": "RelayOverrideCmd",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "none"
+     },
+     "default": 0,
+     "note": "What uses it isn't traced.",
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
      "register": 176,
      "words": 1,
      "field": "MaxGridInputPower",
@@ -28510,6 +31946,736 @@
      "offer": [
       0,
       65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 177,
+     "words": 1,
+     "field": "GenRatePower",
+     "unit": "kW",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 120,
+     "note": "Sent to the DSP in place of HR 176 while the generator is the source.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 1,
+     "field": "ACCTDirection",
+     "unit": "enum",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "1 flips the sign of the measured grid power.",
+     "high": false,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "normal",
+      "1": "reversed"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 2,
+     "field": "PVCTDirection",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "normal",
+      "1": "reversed"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 4,
+     "field": "AFCIAlarmClr",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": false,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 8,
+     "field": "BatWakeupEn",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 16,
+     "field": "VoltWattEn",
+     "unit": "enum",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 32,
+     "field": "TriptimeUnit",
+     "unit": "enum",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "1 makes every trip time ten times longer.",
+     "high": false,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 64,
+     "field": "ActPowerCMDEn",
+     "unit": "enum",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "note": "While it is 0, HR 60 is ignored and the limit is 100 %.",
+     "high": false,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 128,
+     "field": "GridPeakShavingEn",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Without it, writes to HR 206 and 232 are refused.",
+     "high": false,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 256,
+     "field": "GenBoostEn",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Holds the generator under HR 177 by cutting battery charging.",
+     "high": false,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 512,
+     "field": "ACChgOperatingMode",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "SOC",
+      "1": "battery voltage"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 1024,
+     "field": "DischgOperatingMode",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Used by forced discharge and the smart load.",
+     "high": false,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "SOC",
+      "1": "battery voltage"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 2048,
+     "field": "ACCoupleEn",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Setting it also sets HR 110 bit 9.",
+     "high": false,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 4096,
+     "field": "PVArcEn",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 8192,
+     "field": "SmartLoadEn",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 16384,
+     "field": "RSDDisable",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 32768,
+     "field": "GridAlwaysOn",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.2,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 180,
+     "words": 1,
+     "field": "AFCIArcThreshold",
+     "rating": "low",
+     "range": {
+      "write": "ignored"
+     },
+     "default": 0,
+     "note": "Always reads 0.",
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 181,
+     "words": 1,
+     "field": "VoltWatt_V1",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "2520-2616"
+     },
+     "default": 2544,
+     "high": false,
+     "tranche": "4 volt-watt",
+     "offer": [
+      2520,
+      2616
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 182,
+     "words": 1,
+     "field": "VoltWatt_V2",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "2544-2640"
+     },
+     "default": 2640,
+     "high": false,
+     "tranche": "4 volt-watt",
+     "offer": [
+      2544,
+      2640
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 183,
+     "words": 1,
+     "field": "VoltWatt_DelayTime",
+     "rating": {
+      "name": "medium",
+      "unit": "low"
+     },
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 10000,
+     "note": "The DSP uses it as a filter, so the ms isn't confirmed.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 184,
+     "words": 1,
+     "field": "VoltWatt_P2",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-200, 1001-1200"
+     },
+     "default": 20,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 185,
+     "words": 1,
+     "field": "Vref_QV",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "Only reported (SunSpec model 705). It doesn't move the curve.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 186,
+     "words": 1,
+     "field": "Vref_filtertime",
+     "unit": "s",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-8000"
+     },
+     "default": 0,
+     "note": "Used only while HR 59 is 7.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      8000
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 187,
+     "words": 1,
+     "field": "Q3_QV",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-80, 100-180"
+     },
+     "default": 0,
+     "note": "It is the reactive power at the last point of the Q(P) curve, not of Q(V).",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      80
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 188,
+     "words": 1,
+     "field": "Q4_QV",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-80"
+     },
+     "default": 0,
+     "note": "Changing it changed nothing: the Q(P) curve stops at the third point.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      80
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 189,
+     "words": 1,
+     "field": "P1_QP",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-100"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 190,
+     "words": 1,
+     "field": "P2_QP",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-100"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 191,
+     "words": 1,
+     "field": "P3_QP",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-100"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 192,
+     "words": 1,
+     "field": "P4_QP",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-100"
+     },
+     "default": 0,
+     "note": "Changing it changed nothing: the Q(P) curve stops at the third point.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 193,
+     "words": 1,
+     "field": "UVFIncreaseRatio",
+     "rating": {
+      "name": "medium",
+      "unit": "low"
+     },
+     "range": {
+      "write": "0-100"
+     },
+     "default": 0,
+     "note": "A value of 20 gives about 33 % of rated power per Hz, which doesn't fit the PDF's unit.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 194,
+     "words": 1,
+     "field": "GenChgStartVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "750-1130"
+     },
+     "default": 750,
+     "high": false,
+     "tranche": "4 gen-chg-volt",
+     "offer": [
+      750,
+      1130
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 195,
+     "words": 1,
+     "field": "GenChgEndVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "800-1180"
+     },
+     "default": 1050,
+     "high": false,
+     "tranche": "4 gen-chg-volt",
+     "offer": [
+      800,
+      1180
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 196,
+     "words": 1,
+     "field": "GenChgStartSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-99"
+     },
+     "default": 10,
+     "high": false,
+     "tranche": "4 gen-chg-soc",
+     "offer": [
+      0,
+      99
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 197,
+     "words": 1,
+     "field": "GenChgEndSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "1-100"
+     },
+     "default": 100,
+     "high": false,
+     "tranche": "4 gen-chg-soc",
+     "offer": [
+      1,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 198,
+     "words": 1,
+     "field": "MaxGenChgBatCurr",
+     "unit": "A",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-2240"
+     },
+     "default": 60,
+     "note": "Does nothing on the grid.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      2240
      ]
     }
    ],
@@ -32206,6 +36372,80 @@
     },
     {
      "space": "HR",
+     "register": 158,
+     "words": 1,
+     "field": "ACChgStartVolt",
+     "rating": "inherited",
+     "note": "Raised to 385 or more at every start.",
+     "high": false
+    },
+    {
+     "space": "HR",
+     "register": 159,
+     "words": 1,
+     "field": "ACChgEndVolt",
+     "rating": "inherited",
+     "range": {
+      "write": "480-590"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      480,
+      590
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 160,
+     "words": 1,
+     "field": "ACChgStartSOC",
+     "rating": "inherited",
+     "range": {
+      "write": "5-90"
+     },
+     "high": false,
+     "offer": [
+      5,
+      90
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 169,
+     "words": 1,
+     "field": "OngridEOD_Voltage",
+     "rating": "inherited",
+     "range": {
+      "write": "400-560"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      400,
+      560
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 170,
+     "words": 1,
+     "field": "RelayOverrideCmd",
+     "unit": "bits",
+     "rating": "low",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "note": "Works only while HR 18 isn't 0: bit 0 selects the grid, bit 1 the generator, and others override relays.",
+     "high": false,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
      "register": 176,
      "words": 1,
      "field": "MaxGridInputPower",
@@ -32218,6 +36458,641 @@
      "offer": [
       0,
       65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 177,
+     "words": 1,
+     "field": "GenRatePower",
+     "unit": "kW",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "range": {
+      "write": "0-255",
+      "manual": "0-255"
+     },
+     "note": "Sent to the inverters. Only the low byte is kept, so 25.5 kW is the most.",
+     "high": true,
+     "offer": [
+      0,
+      255
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 1,
+     "field": "ACCTDirection",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "normal",
+      "1": "reversed"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 2,
+     "field": "PVCTDirection",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "normal",
+      "1": "reversed"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 4,
+     "field": "AFCIAlarmClr",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Cleared at every start.",
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 8,
+     "field": "BatWakeupEn",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 16,
+     "field": "VoltWattEn",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 32,
+     "field": "TriptimeUnit",
+     "unit": "enum",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "1 makes every trip time ten times longer.",
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 64,
+     "field": "ActPowerCMDEn",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 128,
+     "field": "GridPeakShavingEn",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 256,
+     "field": "GenBoostEn",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 512,
+     "field": "ACChgOperatingMode",
+     "unit": "enum",
+     "rating": "high",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Decides for the generator and for the AC-couple ports.",
+     "high": true,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "SOC",
+      "1": "battery voltage"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 1024,
+     "field": "DischgOperatingMode",
+     "unit": "enum",
+     "rating": "high",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Decides for the smart loads.",
+     "high": true,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "SOC",
+      "1": "battery voltage"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 2048,
+     "field": "ACCoupleEn",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 4096,
+     "field": "PVArcEn",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 8192,
+     "field": "SmartLoadEn",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 16384,
+     "field": "RSDDisable",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 179,
+     "words": 1,
+     "mask": 32768,
+     "field": "GridAlwaysOn",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 180,
+     "words": 1,
+     "field": "AFCIArcThreshold",
+     "rating": "inherited",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 181,
+     "words": 1,
+     "field": "VoltWatt_V1",
+     "rating": "inherited",
+     "range": {
+      "write": "2520-2616"
+     },
+     "default": 2544,
+     "high": false,
+     "offer": [
+      2520,
+      2616
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 182,
+     "words": 1,
+     "field": "VoltWatt_V2",
+     "rating": "inherited",
+     "range": {
+      "write": "2568-2640"
+     },
+     "default": 2640,
+     "high": false,
+     "offer": [
+      2568,
+      2640
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 183,
+     "words": 1,
+     "field": "VoltWatt_DelayTime",
+     "rating": "inherited",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 10,
+     "high": false,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 184,
+     "words": 1,
+     "field": "VoltWatt_P2",
+     "rating": "inherited",
+     "range": {
+      "write": "0-200"
+     },
+     "default": 20,
+     "high": false,
+     "offer": [
+      0,
+      200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 185,
+     "words": 1,
+     "field": "Vref_QV",
+     "rating": "inherited",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 2400,
+     "high": false,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 186,
+     "words": 1,
+     "field": "Vref_filtertime",
+     "rating": "inherited",
+     "range": {
+      "write": "0-8000"
+     },
+     "default": 300,
+     "high": false,
+     "offer": [
+      0,
+      8000
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 187,
+     "words": 1,
+     "field": "Q3_QV",
+     "rating": "inherited",
+     "range": {
+      "write": "0-80"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      80
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 188,
+     "words": 1,
+     "field": "Q4_QV",
+     "rating": "inherited",
+     "range": {
+      "write": "0-80"
+     },
+     "default": 44,
+     "high": false,
+     "offer": [
+      0,
+      80
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 189,
+     "words": 1,
+     "field": "P1_QP",
+     "rating": "inherited",
+     "range": {
+      "write": "0-100"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 190,
+     "words": 1,
+     "field": "P2_QP",
+     "rating": "inherited",
+     "range": {
+      "write": "0-100"
+     },
+     "default": 50,
+     "high": false,
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 191,
+     "words": 1,
+     "field": "P3_QP",
+     "rating": "inherited",
+     "range": {
+      "write": "0-100"
+     },
+     "default": 100,
+     "high": false,
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 192,
+     "words": 1,
+     "field": "P4_QP",
+     "rating": "inherited",
+     "range": {
+      "write": "0-100"
+     },
+     "default": 100,
+     "high": false,
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 193,
+     "words": 1,
+     "field": "UVFIncreaseRatio",
+     "rating": "inherited",
+     "range": {
+      "write": "0-100"
+     },
+     "default": 20,
+     "high": false,
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 194,
+     "words": 1,
+     "field": "GenChgStartVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "range": {
+      "write": "400-570"
+     },
+     "note": "Must stay below HR 195.",
+     "high": true,
+     "offer": [
+      400,
+      570
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 195,
+     "words": 1,
+     "field": "GenChgEndVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "range": {
+      "write": "420-590"
+     },
+     "note": "Must stay above HR 194.",
+     "high": true,
+     "offer": [
+      420,
+      590
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 196,
+     "words": 1,
+     "field": "GenChgStartSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "write": "0-95"
+     },
+     "note": "Must stay below HR 197.",
+     "high": true,
+     "offer": [
+      0,
+      95
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 197,
+     "words": 1,
+     "field": "GenChgEndSOC",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "write": "5-100"
+     },
+     "note": "Must stay above HR 196.",
+     "high": true,
+     "offer": [
+      5,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 198,
+     "words": 1,
+     "field": "MaxGenChgBatCurr",
+     "unit": "A",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "write": "0-4000",
+      "manual": "0-250"
+     },
+     "note": "Sent to the inverters.",
+     "high": true,
+     "offer": [
+      0,
+      250
      ]
     }
    ],

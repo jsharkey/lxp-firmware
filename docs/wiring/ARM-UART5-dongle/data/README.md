@@ -113,6 +113,7 @@ make dongle-docs
 
 - **18kPV HR 61, default:** an emulated boot serves 100, but a write accepts only 0-80.
 - **XR 60 HR 110 b5-6, CT ratio:** the codes scale 3 : 2 : 1, which doesn't fit the Modbus PDF's list. Which code is which ratio is open.
+- **12000XP HR 194 in our own firmware:** it copies a fixed top of 51.9 V from the T24 sweep. The factory's top follows HR 195, up to 57.0 V.
 - **GridBOSS HR 29-51:** the ranges were tested with the defaults loaded, so they show one window each. The way they line up suggests
   linked limits like the inverters', but `limits` has none for it.
 
