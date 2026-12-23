@@ -680,6 +680,466 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | XR 60 | 1 s | — | — | 0-3600 | 30 | medium | 6 |  |
 | GridBOSS | 1 s | — | — | 0-3600 | 300 | high | — |  |
 
+## HR 25: Grid connect voltage, low
+
+`GridVoltConnLow`. The grid voltage must be above this for the unit to connect.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 V | — | — | 0-2299 | 1955 | n/a (unused) | 6 |  |
+| 18kPV | 0.1 V | — | — | 0-2299 | 1920 | high | 6 |  |
+| 6000XP | 0.1 V | — | — | 0-2299 | 1955 | n/a (unused) | 6 |  |
+| XR 60 | 0.1 V | — | — | 0-2299 | 1920 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-2399 | 2200 | n/a (inherited) | — |  |
+
+## HR 26: Grid connect voltage, high
+
+`GridVoltConnHigh`. The grid voltage must be below this for the unit to connect.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 V | — | — | 2301-2999 | 2530 | n/a (unused) | 6 |  |
+| 18kPV | 0.1 V | — | — | 2301-3200 | 2600 | high | 6 |  |
+| 6000XP | 0.1 V | — | — | 2301-2999 | 2530 | n/a (unused) | 6 |  |
+| XR 60 | 0.1 V | — | — | 2301-3200 | 2600 | medium | 6 |  |
+| GridBOSS | — | — | — | 2401-3200 | 2520 | n/a (inherited) | — |  |
+
+## HR 27: Grid connect frequency, low
+
+`GridFreqConnLow`. The grid frequency must be above this for the unit to connect.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.01 Hz | — | — | 4501-5999 | 4700 | n/a (unused) | 6 |  |
+| 18kPV | 0.01 Hz | — | — | 4500-5999 | 4750 | high | 6 |  |
+| 6000XP | 0.01 Hz | — | — | 4501-5999 | 4700 | n/a (unused) | 6 |  |
+| XR 60 | 0.01 Hz | — | — | 4500-4999 | 4750 | medium | 6 |  |
+| GridBOSS | — | — | — | 4500-5999 | 5950 | n/a (inherited) | — |  |
+
+## HR 28: Grid connect frequency, high
+
+`GridFreqConnHigh`. The grid frequency must be below this for the unit to connect.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.01 Hz | — | — | 5001-6499 | 5050 | n/a (unused) | 6 |  |
+| 18kPV | 0.01 Hz | — | — | 5001-6700 | 5150 | high | 6 |  |
+| 6000XP | 0.01 Hz | — | — | 5001-6499 | 5050 | n/a (unused) | 6 |  |
+| XR 60 | 0.01 Hz | — | — | 5001-6700 | 5150 | medium | 6 |  |
+| GridBOSS | — | — | — | 5001-6700 | 6010 | n/a (inherited) | — |  |
+
+## HR 29: Grid under-voltage trip point, level 1
+
+`GridVoltLimit1Low`. The unit trips when the voltage stays below this for the level 1 trip time (HR 31).
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 V | — | — | 0-2299 | 1955 | n/a (unused) | 6 |  |
+| 18kPV | 0.1 V | — | — | 0-2299 | 1840 | very high | 4 grid-uv | Follows HR 33: see Linked limits. |
+| 6000XP | 0.1 V | — | — | 0-2299 | 1955 | n/a (unused) | 6 |  |
+| XR 60 | 0.1 V | — | — | 0-2299 | 1840 | medium | 4 grid-uv | Follows HR 33: see Linked limits. |
+| GridBOSS | 0.1 V | — | — | 1200-2399 | 2112 | medium | — | The range is with the defaults loaded. |
+
+## HR 30: Grid over-voltage trip point, level 1
+
+`GridVoltLimit1High`. The unit trips when the voltage stays above this for the level 1 trip time (HR 32).
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 V | — | — | 2301-2999 | 2530 | n/a (unused) | 6 |  |
+| 18kPV | 0.1 V | — | — | 2301-3200 | 2645 | very high | 4 grid-ov | Follows HR 34: see Linked limits. |
+| 6000XP | 0.1 V | — | — | 2301-2999 | 2530 | n/a (unused) | 6 |  |
+| XR 60 | 0.1 V | — | — | 2301-3200 | 2645 | medium | 4 grid-ov | Follows HR 34: see Linked limits. |
+| GridBOSS | 0.1 V | — | — | 2401-2880 | 2640 | medium | — | The range is with the defaults loaded. |
+
+## HR 31: Grid under-voltage trip time, level 1
+
+`GridVoltLimit1LowTime`. How long the voltage must stay past the level 1 trip point (HR 29) before the unit trips.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | 0-65535 | 500 | n/a (unused) | 6 | Its unit isn't known. |
+| 18kPV | 0.01 s | — | — | 1-65535 | 6 | very high | 6 |  |
+| 6000XP | — | — | — | 0-65535 | 500 | n/a (unused) | 6 | Its unit isn't known. |
+| XR 60 | 0.01 s | — | — | 1-65535 | 6 | medium | 6 | 0.1 s with HR 179 bit 5 set. |
+| GridBOSS | 0.01 s | — | — | 1-65535 | 2100 | medium | — | 0.1 s with HR 179 bit 5 set. |
+
+## HR 32: Grid over-voltage trip time, level 1
+
+`GridVoltLimit1HighTime`. How long the voltage must stay past the level 1 trip point (HR 30) before the unit trips.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | 0-65535 | 2000 | n/a (unused) | 6 | Its unit isn't known. |
+| 18kPV | 0.01 s | — | — | 1-65535 | 6 | very high | 6 |  |
+| 6000XP | — | — | — | 0-65535 | 2000 | n/a (unused) | 6 | Its unit isn't known. |
+| XR 60 | 0.01 s | — | — | 1-65535 | 6 | medium | 6 | 0.1 s with HR 179 bit 5 set. |
+| GridBOSS | 0.01 s | — | — | 1-65535 | 1300 | medium | — | 0.1 s with HR 179 bit 5 set. |
+
+## HR 33: Grid under-voltage trip point, level 2
+
+`GridVoltLimit2Low`. The unit trips when the voltage stays below this for the level 2 trip time (HR 35).
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 V | — | — | 0-2299 | 1150 | n/a (unused) | 6 |  |
+| 18kPV | 0.1 V | — | — | 0-2299 | 1840 | very high | 4 grid-uv | Follows HR 29, HR 37: see Linked limits. |
+| 6000XP | 0.1 V | — | — | 0-2299 | 1150 | n/a (unused) | 6 |  |
+| XR 60 | 0.1 V | — | — | 0-2299 | 1840 | medium | 4 grid-uv | Follows HR 29, HR 37: see Linked limits. |
+| GridBOSS | 0.1 V | — | — | 1200-2112 | 1200 | medium | — | The range is with the defaults loaded. |
+
+## HR 34: Grid over-voltage trip point, level 2
+
+`GridVoltLimit2High`. The unit trips when the voltage stays above this for the level 2 trip time (HR 36).
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 V | — | — | 2301-2999 | 2645 | n/a (unused) | 6 |  |
+| 18kPV | 0.1 V | — | — | 2301-3200 | 2645 | very high | 4 grid-ov | Follows HR 30, HR 38: see Linked limits. |
+| 6000XP | 0.1 V | — | — | 2301-2999 | 2645 | n/a (unused) | 6 |  |
+| XR 60 | 0.1 V | — | — | 2301-3200 | 2645 | medium | 4 grid-ov | Follows HR 30, HR 38: see Linked limits. |
+| GridBOSS | 0.1 V | — | — | 2640-2880 | 2880 | medium | — | The range is with the defaults loaded. |
+
+## HR 35: Grid under-voltage trip time, level 2
+
+`GridVoltLimit2LowTime`. How long the voltage must stay past the level 2 trip point (HR 33) before the unit trips.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | 0-65535 | 10 | n/a (unused) | 6 | Its unit isn't known. |
+| 18kPV | 0.01 s | — | — | 1-65535 | 6 | very high | 6 |  |
+| 6000XP | — | — | — | 0-65535 | 10 | n/a (unused) | 6 | Its unit isn't known. |
+| XR 60 | 0.01 s | — | — | 1-65535 | 6 | medium | 6 | 0.1 s with HR 179 bit 5 set. |
+| GridBOSS | 0.01 s | — | — | 1-65535 | 200 | medium | — | 0.1 s with HR 179 bit 5 set. |
+
+## HR 36: Grid over-voltage trip time, level 2
+
+`GridVoltLimit2HighTime`. How long the voltage must stay past the level 2 trip point (HR 34) before the unit trips.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | 0-65535 | 100 | n/a (unused) | 6 | Its unit isn't known. |
+| 18kPV | 0.01 s | — | — | 1-65535 | 6 | very high | 6 |  |
+| 6000XP | — | — | — | 0-65535 | 100 | n/a (unused) | 6 | Its unit isn't known. |
+| XR 60 | 0.01 s | — | — | 1-65535 | 6 | medium | 6 | 0.1 s with HR 179 bit 5 set. |
+| GridBOSS | 0.01 s | — | — | 1-65535 | 16 | medium | — | 0.1 s with HR 179 bit 5 set. |
+
+## HR 37: Grid under-voltage trip point, level 3
+
+`GridVoltLimit3Low`. The unit trips when the voltage stays below this for the level 3 trip time (HR 39).
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 V | — | — | 0-2299 | 0 | n/a (unused) | 6 |  |
+| 18kPV | 0.1 V | — | — | 0-2299 | 1840 | very high | 4 grid-uv | Follows HR 33: see Linked limits. |
+| 6000XP | 0.1 V | — | — | 0-2299 | 0 | n/a (unused) | 6 |  |
+| XR 60 | 0.1 V | — | — | 0-2299 | 1840 | medium | 4 grid-uv | Follows HR 33: see Linked limits. |
+| GridBOSS | 0.1 V | — | — | 0-1200 | 1200 | medium | — | Also the lowest generator voltage that is accepted. The range is with the defaults loaded. |
+
+## HR 38: Grid over-voltage trip point, level 3
+
+`GridVoltLimit3High`. The unit trips when the voltage stays above this for the level 3 trip time (HR 40).
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 V | — | — | 2301-2999 | 2760 | n/a (unused) | 6 |  |
+| 18kPV | 0.1 V | — | — | 2301-3200 | 2645 | very high | 4 grid-ov | Follows HR 34: see Linked limits. |
+| 6000XP | 0.1 V | — | — | 2301-2999 | 2760 | n/a (unused) | 6 |  |
+| XR 60 | 0.1 V | — | — | 2301-3200 | 2645 | medium | 4 grid-ov | Follows HR 34: see Linked limits. |
+| GridBOSS | 0.1 V | — | — | 2880-3200 | 2880 | medium | — | Also the highest generator voltage that is accepted. The range is with the defaults loaded. |
+
+## HR 39: Grid under-voltage trip time, level 3
+
+`GridVoltLimit3LowTime`. How long the voltage must stay past the level 3 trip point (HR 37) before the unit trips.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | 0-65535 | 0 | n/a (unused) | 6 | Its unit isn't known. |
+| 18kPV | 0.01 s | — | — | 1-65535 | 6 | very high | 6 |  |
+| 6000XP | — | — | — | 0-65535 | 0 | n/a (unused) | 6 | Its unit isn't known. |
+| XR 60 | 0.01 s | — | — | 1-65535 | 6 | medium | 6 | 0.1 s with HR 179 bit 5 set. |
+| GridBOSS | 0.01 s | — | — | 1-65535 | 200 | medium | — | 0.1 s with HR 179 bit 5 set. |
+
+## HR 40: Grid over-voltage trip time, level 3
+
+`GridVoltLimit3HighTime`. How long the voltage must stay past the level 3 trip point (HR 38) before the unit trips.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | 0-65535 | 8 | n/a (unused) | 6 | Its unit isn't known. |
+| 18kPV | 0.01 s | — | — | 1-65535 | 6 | very high | 6 |  |
+| 6000XP | — | — | — | 0-65535 | 8 | n/a (unused) | 6 | Its unit isn't known. |
+| XR 60 | 0.01 s | — | — | 1-65535 | 6 | medium | 6 | 0.1 s with HR 179 bit 5 set. |
+| GridBOSS | 0.01 s | — | — | 1-65535 | 16 | medium | — | 0.1 s with HR 179 bit 5 set. |
+
+## HR 41: Grid over-voltage, moving average
+
+`GridVoltMovAvgHigh`. Over-voltage trip point for a moving average of the grid voltage.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 0.1 V | — | — | 2301-3200 | 2600 | high | 6 | The averaging isn't traced. |
+| XR 60 | 0.1 V | — | — | 2301-3200 | 2600 | medium | 6 |  |
+| GridBOSS | 0.1 V | — | — | 2401-3200 | 2640 | medium | — |  |
+
+## HR 42: Grid under-frequency trip point, level 1
+
+`GridFreqLimit1Low`. The unit trips when the frequency stays below this for the level 1 trip time (HR 44).
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.01 Hz | — | — | 4501-5999 | 4700 | n/a (unused) | 6 |  |
+| 18kPV | 0.01 Hz | — | — | 4500-5999 | 4750 | very high | 4 grid-uf | Follows HR 46: see Linked limits. |
+| 6000XP | 0.01 Hz | — | — | 4501-5999 | 4700 | n/a (unused) | 6 |  |
+| XR 60 | 0.01 Hz | — | — | 4500-5999 | 4750 | medium | 4 grid-uf | Follows HR 46: see Linked limits. |
+| GridBOSS | 0.01 Hz | — | — | 5650-5999 | 5850 | medium | — | The range is with the defaults loaded. |
+
+## HR 43: Grid over-frequency trip point, level 1
+
+`GridFreqLimit1High`. The unit trips when the frequency stays above this for the level 1 trip time (HR 45).
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.01 Hz | — | — | 5001-6499 | 5200 | n/a (unused) | 6 |  |
+| 18kPV | 0.01 Hz | — | — | 5001-6700 | 5150 | very high | 4 grid-of | Follows HR 47: see Linked limits. |
+| 6000XP | 0.01 Hz | — | — | 5001-6499 | 5200 | n/a (unused) | 6 |  |
+| XR 60 | 0.01 Hz | — | — | 5001-6700 | 5150 | medium | 4 grid-of | Follows HR 47: see Linked limits. |
+| GridBOSS | 0.01 Hz | — | — | 5001-6200 | 6120 | medium | — | The range is with the defaults loaded. |
+
+## HR 44: Grid under-frequency trip time, level 1
+
+`GridFreqLimit1LowTime`. How long the frequency must stay past the level 1 trip point (HR 42) before the unit trips.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | 0-65535 | 10 | n/a (unused) | 6 | Its unit isn't known. |
+| 18kPV | 0.01 s | — | — | 1-65535 | 6 | very high | 6 |  |
+| 6000XP | — | — | — | 0-65535 | 10 | n/a (unused) | 6 | Its unit isn't known. |
+| XR 60 | 0.01 s | — | — | 1-65535 | 6 | medium | 6 | 0.1 s with HR 179 bit 5 set. |
+| GridBOSS | 0.01 s | — | — | 1-65535 | 30000 | medium | — | 0.1 s with HR 179 bit 5 set. |
+
+## HR 45: Grid over-frequency trip time, level 1
+
+`GridFreqLimit1HighTime`. How long the frequency must stay past the level 1 trip point (HR 43) before the unit trips.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | 0-65535 | 215 | n/a (unused) | 6 | Its unit isn't known. |
+| 18kPV | 0.01 s | — | — | 1-65535 | 6 | very high | 6 |  |
+| 6000XP | — | — | — | 0-65535 | 215 | n/a (unused) | 6 | Its unit isn't known. |
+| XR 60 | 0.01 s | — | — | 1-65535 | 6 | medium | 6 | 0.1 s with HR 179 bit 5 set. |
+| GridBOSS | 0.01 s | — | — | 1-65535 | 30000 | medium | — | 0.1 s with HR 179 bit 5 set. |
+
+## HR 46: Grid under-frequency trip point, level 2
+
+`GridFreqLimit2Low`. The unit trips when the frequency stays below this for the level 2 trip time (HR 48).
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.01 Hz | — | — | 4501-5999 | 0 | n/a (unused) | 6 |  |
+| 18kPV | 0.01 Hz | — | — | 4500-5999 | 4750 | very high | 4 grid-uf | Follows HR 42, HR 50: see Linked limits. |
+| 6000XP | 0.01 Hz | — | — | 4501-5999 | 0 | medium | 6 |  |
+| XR 60 | 0.01 Hz | — | — | 4500-5999 | 4750 | medium | 4 grid-uf | Follows HR 42, HR 50: see Linked limits. |
+| GridBOSS | 0.01 Hz | — | — | 5650-5850 | 5650 | medium | — | The range is with the defaults loaded. |
+
+## HR 47: Grid over-frequency trip point, level 2
+
+`GridFreqLimit2High`. The unit trips when the frequency stays above this for the level 2 trip time (HR 49).
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.01 Hz | — | — | 5001-6499 | 0 | n/a (unused) | 6 |  |
+| 18kPV | 0.01 Hz | — | — | 5001-6700 | 5150 | very high | 4 grid-of | Follows HR 43, HR 51: see Linked limits. |
+| 6000XP | 0.01 Hz | — | — | 5001-6499 | 0 | medium | 6 |  |
+| XR 60 | 0.01 Hz | — | — | 5001-6700 | 5150 | medium | 4 grid-of | Follows HR 43, HR 51: see Linked limits. |
+| GridBOSS | 0.01 Hz | — | — | 6120-6200 | 6200 | medium | — | The range is with the defaults loaded. |
+
+## HR 48: Grid under-frequency trip time, level 2
+
+`GridFreqLimit2LowTime`. How long the frequency must stay past the level 2 trip point (HR 46) before the unit trips.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | 0-65535 | 0 | n/a (unused) | 6 | Its unit isn't known. |
+| 18kPV | 0.01 s | — | — | 1-65535 | 6 | very high | 6 |  |
+| 6000XP | — | — | — | 0-65535 | 0 | n/a (unused) | 6 | Its unit isn't known. |
+| XR 60 | 0.01 s | — | — | 1-65535 | 6 | medium | 6 | 0.1 s with HR 179 bit 5 set. |
+| GridBOSS | 0.01 s | — | — | 1-65535 | 16 | medium | — | 0.1 s with HR 179 bit 5 set. |
+
+## HR 49: Grid over-frequency trip time, level 2
+
+`GridFreqLimit2HighTime`. How long the frequency must stay past the level 2 trip point (HR 47) before the unit trips.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | 0-65535 | 0 | n/a (unused) | 6 | Its unit isn't known. |
+| 18kPV | 0.01 s | — | — | 1-65535 | 6 | very high | 6 |  |
+| 6000XP | — | — | — | 0-65535 | 0 | n/a (unused) | 6 | Its unit isn't known. |
+| XR 60 | 0.01 s | — | — | 1-65535 | 6 | medium | 6 | 0.1 s with HR 179 bit 5 set. |
+| GridBOSS | 0.01 s | — | — | 1-65535 | 16 | medium | — | 0.1 s with HR 179 bit 5 set. |
+
+## HR 50: Grid under-frequency trip point, level 3
+
+`GridFreqLimit3Low`. The unit trips when the frequency stays below this for the level 3 trip time (HR 52).
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.01 Hz | — | — | 4501-5999 | 0 | n/a (unused) | — |  |
+| 18kPV | 0.01 Hz | — | — | 4500-5999 | 4750 | very high | 4 grid-uf | Follows HR 46: see Linked limits. |
+| 6000XP | 0.01 Hz | — | — | 4501-5999 | 0 | medium | — |  |
+| XR 60 | 0.01 Hz | — | — | 4500-5999 | 4750 | medium | 4 grid-uf | Follows HR 46: see Linked limits. |
+| GridBOSS | 0.01 Hz | — | — | 4500-5650 | 5650 | medium | — | The range is with the defaults loaded. |
+
+## HR 51: Grid over-frequency trip point, level 3
+
+`GridFreqLimit3High`. The unit trips when the frequency stays above this for the level 3 trip time (HR 53).
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.01 Hz | — | — | 5001-6499 | 0 | n/a (unused) | — |  |
+| 18kPV | 0.01 Hz | — | — | 5001-6700 | 5150 | very high | 4 grid-of | Follows HR 47: see Linked limits. |
+| 6000XP | 0.01 Hz | — | — | 5001-6499 | 0 | medium | — |  |
+| XR 60 | 0.01 Hz | — | — | 5001-6700 | 5150 | medium | 4 grid-of | Follows HR 47: see Linked limits. |
+| GridBOSS | 0.01 Hz | — | — | 6200-6700 | 6200 | medium | — | The range is with the defaults loaded. |
+
+## HR 52: Grid under-frequency trip time, level 3
+
+`GridFreqLimit3LowTime`. How long the frequency must stay past the level 3 trip point (HR 50) before the unit trips.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | 0-65535 | 0 | n/a (unused) | 6 | Its unit isn't known. |
+| 18kPV | 0.01 s | — | — | 1-65535 | 6 | very high | 6 |  |
+| 6000XP | — | — | — | 0-65535 | 0 | n/a (unused) | 6 | Its unit isn't known. |
+| XR 60 | 0.01 s | — | — | 1-65535 | 6 | medium | 6 | 0.1 s with HR 179 bit 5 set. |
+| GridBOSS | 0.01 s | — | — | 1-65535 | 16 | medium | — | 0.1 s with HR 179 bit 5 set. |
+
+## HR 53: Grid over-frequency trip time, level 3
+
+`GridFreqLimit3HighTime`. How long the frequency must stay past the level 3 trip point (HR 51) before the unit trips.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | 0-65535 | 0 | n/a (unused) | 6 | Its unit isn't known. |
+| 18kPV | 0.01 s | — | — | 1-65535 | 6 | very high | 6 |  |
+| 6000XP | — | — | — | 0-65535 | 0 | n/a (unused) | 6 | Its unit isn't known. |
+| XR 60 | 0.01 s | — | — | 1-65535 | 6 | medium | 6 | 0.1 s with HR 179 bit 5 set. |
+| GridBOSS | 0.01 s | — | — | 1-65535 | 16 | medium | — | 0.1 s with HR 179 bit 5 set. |
+
+## HR 54: Q(V) curve, most reactive power
+
+`MaxQPercentForQV`. The largest reactive power of the Q(V) curve, in % of rated power.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 % | — | — | 0-80 | 30 | medium | 6 | How it is used isn't traced. |
+| XR 60 | 1 % | — | — | 0-80, 100-180 | 30 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-80 | 44 | n/a (inherited) | — |  |
+
+## HR 55: Q(V) curve, low voltage 1
+
+`V1L`. The first under-voltage point of the Q(V) curve.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 0.1 V | — | — | 0-65535 | — | medium | 6 | How it is used isn't traced. |
+| XR 60 | 0.1 V | — | — | 0-65535 | 2070 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-65535 | 2352 | n/a (inherited) | — |  |
+
+## HR 56: Q(V) curve, low voltage 2
+
+`V2L`. The second under-voltage point of the Q(V) curve.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 0.1 V | — | — | 0-2299 | 1920 | medium | 6 | How it is used isn't traced. |
+| XR 60 | 0.1 V | — | — | 0-2299 | 1920 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-2399 | 2208 | n/a (inherited) | — |  |
+
+## HR 57: Q(V) curve, high voltage 1
+
+`V1H`. The first over-voltage point of the Q(V) curve.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 0.1 V | — | — | 0-3200 | 2520 | medium | 6 | How it is used isn't traced. |
+| XR 60 | 0.1 V | — | — | 0-3200 | 2520 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-3200 | 2448 | n/a (inherited) | — |  |
+
+## HR 58: Q(V) curve, high voltage 2
+
+`V2H`. The second over-voltage point of the Q(V) curve.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 0.1 V | — | — | 2301-3200 | 2600 | medium | 6 | How it is used isn't traced. |
+| XR 60 | 0.1 V | — | — | 2301-3200 | 2600 | medium | 6 |  |
+| GridBOSS | — | — | — | 2401-3200 | 2592 | n/a (inherited) | — |  |
+
+## HR 59: Reactive power mode
+
+`ReactivePowerCMDType`. How the unit chooses its reactive power.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | — | — | 0-6 | 0 | n/a (unused) | 6 |  |
+| 18kPV | option | — | — | 0-7 | 0 | high | 6 | A write of 3 is accepted, but the DSP ignores it. |
+| 6000XP | option | — | — | 0-6 | 0 | n/a (unused) | 6 |  |
+| XR 60 | option | — | — | 0-7 | 0 | medium | 6 | 3 did nothing in the test. 2 also depends on the grid type. |
+| GridBOSS | — | — | — | 0-7 | 0 | n/a (inherited) | — |  |
+
+- **12000XP, 6000XP:** 0 = Unity power factor; 1 = Fixed power factor (HR 62); 2 = Watt-var curve; 3 = Custom power factor curve; 4 = Capacitive reactive power (HR 61); 5 = Inductive reactive power (HR 61); 6 = Volt-var curve
+- **18kPV:** 0 = Unity power factor; 1 = Fixed power factor (HR 62); 2 = Watt-var curve; 4 = Capacitive reactive power (HR 61); 5 = Inductive reactive power (HR 61); 6 = Volt-var curve; 7 = Dynamic volt-var curve
+- **XR 60, GridBOSS:** 0 = Unity power factor; 1 = Fixed power factor (HR 62); 2 = Watt-var curve; 3 = Custom power factor curve; 4 = Capacitive reactive power (HR 61); 5 = Inductive reactive power (HR 61); 6 = Volt-var curve; 7 = Dynamic volt-var curve
+
+## HR 60: Active power limit
+
+`ActivePowerPercentCMD`. The most active power the unit puts out, in % of rated power.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 % | — | — | 0-100 | 100 | n/a (unused) | 6 |  |
+| 18kPV | 1 % | — | — | 0-100 | 100 | high | 6 |  |
+| 6000XP | 1 % | — | — | 0-100 | 100 | n/a (unused) | 6 |  |
+| XR 60 | 1 % | — | — | 0-100 | 100 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-100 | 100 | n/a (inherited) | — |  |
+
+## HR 61: Reactive power setpoint
+
+`ReactivePowerPercentCMD`. The reactive power for modes 4 and 5 of HR 59, in % of rated power.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 % | — | — | 0-60 | 0 | n/a (unused) | 6 |  |
+| 18kPV | 1 % | — | — | 0-80; pdf 0-60 | 100 | high | 6 | The default is outside the range that a write accepts. |
+| 6000XP | 1 % | — | — | 0-60 | 0 | n/a (unused) | 6 |  |
+| XR 60 | 1 % | — | — | 0-80 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-80, 100 | 100 | n/a (inherited) | — |  |
+
+## HR 62: Power factor setpoint
+
+`PFCMD`. The power factor for mode 1 of HR 59. 750-1000 is one direction and 1750-2000 the other, where 1000 and 2000 are a power factor of 1.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | 750-1000, 1750-2000 | 1000 | n/a (unused) | 6 |  |
+| 18kPV | — | — | — | 750-1000 | 1000 | high | 6 | The other direction was refused with the defaults loaded. |
+| 6000XP | — | — | — | 750-1000, 1750-2000 | 1000 | n/a (unused) | 6 |  |
+| XR 60 | — | — | — | 750-1000, 1750-2000 | 1000 | medium | 6 |  |
+| GridBOSS | — | — | — | 750-1000, 1750-2000 | 1000 | n/a (inherited) | — |  |
+
+## HR 63: Power soft-start rate
+
+`PowerSoftStartSlope`. How fast the output power rises after the unit connects.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 ‰/min | — | — | 0-1000 | 100 | n/a (unused) | 6 | Kept in steps of 10. |
+| 18kPV | 1 ‰/min | — | — | 0-60000 | 0 | high name, medium unit | 6 | The unit isn't traced. The Modbus PDF's 1-4000 doesn't hold. |
+| 6000XP | 1 ‰/min | — | — | 0-1000 | 100 | n/a (unused) | 6 | Kept in steps of 10. |
+| XR 60 | 1 ‰/min | — | — | 0-60000 | 1000 | medium | 6 | Used only with HR 21 bit 6 set. |
+| GridBOSS | — | — | — | 0-60000 | 1000 | n/a (inherited) | — |  |
+
 ## HR 103: Export (feed-in) power limit
 
 `MaxBackFlow`. Cap on the power sent out to the grid. It only matters while export is enabled (HR 21 bit 15).

@@ -75,6 +75,9 @@ make dongle-docs
   - `write` is what a Modbus write accepts, or `none` (read-only), `ignored` (accepted, not stored) or `command` (write-only).
   - `boot` is what survives a restart, and `pdf` what the Modbus PDF says.
   - `unknown` is a range that our docs don't attribute. It is never offered.
+  - A range with a gap is written `"750-1000, 1750-2000"`. The `offer` is its first part.
+  - Where `limits` tie a register to others, `write` is the widest range any write can reach. The check works it out from the limits,
+    and the tables add which registers it follows.
 - **`rating: not_served` or `not_assessed`** is for single bits or one byte. A whole register goes in the list of that name.
 - **`since` and `older`** hold a unit, scale and range that changed with the firmware, by HR 9's high byte.
 - **`needs`** names the setting that must be on first. **`tranche`** is the [write order](../write-order.md).
@@ -105,6 +108,10 @@ make dongle-docs
 - **12000XP HR 120:** our docs don't say what a Modbus write accepts for bits 1-5 and 7, only what the screen offers.
 - **18kPV HR 24, lowest value:** lxp-esphome offers 0 s. The Lux manual that its 600 s limit comes from starts at 1 s.
 - **18kPV HR 0 b10-14, `LithiumType`:** the name is rated high but the brand names only medium, and the table shows one rating.
+
+- **18kPV HR 61, default:** an emulated boot serves 100, but a write accepts only 0-80.
+- **GridBOSS HR 29-51:** the ranges were tested with the defaults loaded, so they show one window each. The way they line up suggests
+  linked limits like the inverters', but `limits` has none for it.
 
 ## Not covered yet
 

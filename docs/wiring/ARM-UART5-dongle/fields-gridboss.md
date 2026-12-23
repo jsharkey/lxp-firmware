@@ -220,45 +220,45 @@ Not covered yet:
 | HR 22 | StartPVVolt | PV start voltage | — | — | — | no | n/a (inherited) | Modbus 1400-4500 (1400) | HMI trace | [HR022-StartPVVolt](HR022-StartPVVolt.md) |
 | HR 23 | ConnectTime | Grid connect delay | — | — | — | no | n/a (inherited) | Modbus 0-600 (300) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR023_024-ConnectTime_ReconnectTime](HR023_024-ConnectTime_ReconnectTime.md) |
 | HR 24 | ReconnectTime | Grid reconnect delay | s | 1 | 0 | no | high | Modbus 0-3600 (300) | HMI trace | [HR023_024-ConnectTime_ReconnectTime](HR023_024-ConnectTime_ReconnectTime.md) |
-| HR 25 | GridVoltConnLow | grid-connect voltage range, low | — | — | — | no | n/a (inherited) | 0-2399 (2200) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 26 | GridVoltConnHigh | grid-connect voltage range, high | — | — | — | no | n/a (inherited) | 2401-3200 (2520) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 27 | GridFreqConnLow | grid-connect frequency range, low | — | — | — | no | n/a (inherited) | 4500-5999 (5950) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 28 | GridFreqConnHigh | grid-connect frequency range, high | — | — | — | no | n/a (inherited) | 5001-6700 (6010) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 29 | GridVoltLimit1Low | grid UV level 1 trip point | V | 0.1 | 1 | no | medium | 1200-2399 (2112) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 30 | GridVoltLimit1High | grid OV level 1 trip point | V | 0.1 | 1 | no | medium | 2401-2880 (2640) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 31 | GridVoltLimit1LowTime | grid UV level 1 trip time | s | 0.01 | 2 | no | medium | 1-65535 (2100) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 32 | GridVoltLimit1HighTime | grid OV level 1 trip time | s | 0.01 | 2 | no | medium | 1-65535 (1300) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 33 | GridVoltLimit2Low | grid UV level 2 trip point | V | 0.1 | 1 | no | medium | 1200-2112 (1200) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 34 | GridVoltLimit2High | grid OV level 2 trip point | V | 0.1 | 1 | no | medium | 2640-2880 (2880) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 35 | GridVoltLimit2LowTime | grid UV level 2 trip time | s | 0.01 | 2 | no | medium | 1-65535 (200) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 36 | GridVoltLimit2HighTime | grid OV level 2 trip time | s | 0.01 | 2 | no | medium | 1-65535 (16) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 37 | GridVoltLimit3Low | grid UV level 3 trip point | V | 0.1 | 1 | no | medium | 0-1200 (1200) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 38 | GridVoltLimit3High | grid OV level 3 trip point | V | 0.1 | 1 | no | medium | 2880-3200 (2880) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 39 | GridVoltLimit3LowTime | grid UV level 3 trip time | s | 0.01 | 2 | no | medium | 1-65535 (200) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 40 | GridVoltLimit3HighTime | grid OV level 3 trip time | s | 0.01 | 2 | no | medium | 1-65535 (16) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 41 | GridVoltMovAvgHigh | sliding-average OV point | V | 0.1 | 1 | no | medium | 2401-3200 (2640) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 42 | GridFreqLimit1Low | grid UF level 1 trip point | Hz | 0.01 | 2 | no | medium | 5650-5999 (5850) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 43 | GridFreqLimit1High | grid OF level 1 trip point | Hz | 0.01 | 2 | no | medium | 5001-6200 (6120) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 44 | GridFreqLimit1LowTime | grid UF level 1 trip time | s | 0.01 | 2 | no | medium | 1-65535 (30000) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 45 | GridFreqLimit1HighTime | grid OF level 1 trip time | s | 0.01 | 2 | no | medium | 1-65535 (30000) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 46 | GridFreqLimit2Low | grid UF level 2 trip point | Hz | 0.01 | 2 | no | medium | 5650-5850 (5650) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 47 | GridFreqLimit2High | grid OF level 2 trip point | Hz | 0.01 | 2 | no | medium | 6120-6200 (6200) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 48 | GridFreqLimit2LowTime | grid UF level 2 trip time | s | 0.01 | 2 | no | medium | 1-65535 (16) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 49 | GridFreqLimit2HighTime | grid OF level 2 trip time | s | 0.01 | 2 | no | medium | 1-65535 (16) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 50 | GridFreqLimit3Low | grid UF level 3 trip point | Hz | 0.01 | 2 | no | medium | 4500-5650 (5650) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 51 | GridFreqLimit3High | grid OF level 3 trip point | Hz | 0.01 | 2 | no | medium | 6200-6700 (6200) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 52 | GridFreqLimit3LowTime | grid UF level 3 trip time | s | 0.01 | 2 | no | medium | 1-65535 (16) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 53 | GridFreqLimit3HighTime | grid OF level 3 trip time | s | 0.01 | 2 | no | medium | 1-65535 (16) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 54 | MaxQPercentForQV | Q(V) max reactive power | — | — | — | no | n/a (inherited) | 0-80 (44) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 55 | V1L | Q(V) curve undervoltage 1 | — | — | — | no | n/a (inherited) | any word (2352) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 56 | V2L | Q(V) curve undervoltage 2 | — | — | — | no | n/a (inherited) | 0-2399 (2208) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 57 | V1H | Q(V) curve overvoltage 1 | — | — | — | no | n/a (inherited) | 0-3200 (2448) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 58 | V2H | Q(V) curve overvoltage 2 | — | — | — | no | n/a (inherited) | 2401-3200 (2592) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 59 | ReactivePowerCMDType | reactive-power command mode | — | — | — | no | n/a (inherited) | 0-7 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 60 | ActivePowerPercentCMD | active-power limit | — | — | — | no | n/a (inherited) | 0-100 (100) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 61 | ReactivePowerPercentCMD | reactive-power setpoint | — | — | — | no | n/a (inherited) | 0-80, 100 (100) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 62 | PFCMD | power-factor setpoint | — | — | — | no | n/a (inherited) | 750-1000, 1750-2000 (1000) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
-| HR 63 | PowerSoftStartSlope | power soft-start (loading) rate | — | — | — | no | n/a (inherited) | 0-60000 (1000) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR063-PowerSoftStartSlope](HR063-PowerSoftStartSlope.md) |
+| HR 25 | GridVoltConnLow | Grid connect voltage, low | — | — | — | no | n/a (inherited) | Modbus 0-2399 (2200) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 26 | GridVoltConnHigh | Grid connect voltage, high | — | — | — | no | n/a (inherited) | Modbus 2401-3200 (2520) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 27 | GridFreqConnLow | Grid connect frequency, low | — | — | — | no | n/a (inherited) | Modbus 4500-5999 (5950) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 28 | GridFreqConnHigh | Grid connect frequency, high | — | — | — | no | n/a (inherited) | Modbus 5001-6700 (6010) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 29 | GridVoltLimit1Low | Grid under-voltage trip point, level 1 | V | 0.1 | 1 | no | medium | Modbus 1200-2399 (2112) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 30 | GridVoltLimit1High | Grid over-voltage trip point, level 1 | V | 0.1 | 1 | no | medium | Modbus 2401-2880 (2640) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 31 | GridVoltLimit1LowTime | Grid under-voltage trip time, level 1 | s | 0.01 | 2 | no | medium | Modbus 1-65535 (2100) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 32 | GridVoltLimit1HighTime | Grid over-voltage trip time, level 1 | s | 0.01 | 2 | no | medium | Modbus 1-65535 (1300) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 33 | GridVoltLimit2Low | Grid under-voltage trip point, level 2 | V | 0.1 | 1 | no | medium | Modbus 1200-2112 (1200) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 34 | GridVoltLimit2High | Grid over-voltage trip point, level 2 | V | 0.1 | 1 | no | medium | Modbus 2640-2880 (2880) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 35 | GridVoltLimit2LowTime | Grid under-voltage trip time, level 2 | s | 0.01 | 2 | no | medium | Modbus 1-65535 (200) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 36 | GridVoltLimit2HighTime | Grid over-voltage trip time, level 2 | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 37 | GridVoltLimit3Low | Grid under-voltage trip point, level 3 | V | 0.1 | 1 | no | medium | Modbus 0-1200 (1200) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 38 | GridVoltLimit3High | Grid over-voltage trip point, level 3 | V | 0.1 | 1 | no | medium | Modbus 2880-3200 (2880) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 39 | GridVoltLimit3LowTime | Grid under-voltage trip time, level 3 | s | 0.01 | 2 | no | medium | Modbus 1-65535 (200) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 40 | GridVoltLimit3HighTime | Grid over-voltage trip time, level 3 | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 41 | GridVoltMovAvgHigh | Grid over-voltage, moving average | V | 0.1 | 1 | no | medium | Modbus 2401-3200 (2640) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 42 | GridFreqLimit1Low | Grid under-frequency trip point, level 1 | Hz | 0.01 | 2 | no | medium | Modbus 5650-5999 (5850) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 43 | GridFreqLimit1High | Grid over-frequency trip point, level 1 | Hz | 0.01 | 2 | no | medium | Modbus 5001-6200 (6120) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 44 | GridFreqLimit1LowTime | Grid under-frequency trip time, level 1 | s | 0.01 | 2 | no | medium | Modbus 1-65535 (30000) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 45 | GridFreqLimit1HighTime | Grid over-frequency trip time, level 1 | s | 0.01 | 2 | no | medium | Modbus 1-65535 (30000) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 46 | GridFreqLimit2Low | Grid under-frequency trip point, level 2 | Hz | 0.01 | 2 | no | medium | Modbus 5650-5850 (5650) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 47 | GridFreqLimit2High | Grid over-frequency trip point, level 2 | Hz | 0.01 | 2 | no | medium | Modbus 6120-6200 (6200) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 48 | GridFreqLimit2LowTime | Grid under-frequency trip time, level 2 | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 49 | GridFreqLimit2HighTime | Grid over-frequency trip time, level 2 | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 50 | GridFreqLimit3Low | Grid under-frequency trip point, level 3 | Hz | 0.01 | 2 | no | medium | Modbus 4500-5650 (5650) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 51 | GridFreqLimit3High | Grid over-frequency trip point, level 3 | Hz | 0.01 | 2 | no | medium | Modbus 6200-6700 (6200) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 52 | GridFreqLimit3LowTime | Grid under-frequency trip time, level 3 | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 53 | GridFreqLimit3HighTime | Grid over-frequency trip time, level 3 | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) | HMI trace | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 54 | MaxQPercentForQV | Q(V) curve, most reactive power | — | — | — | no | n/a (inherited) | Modbus 0-80 (44) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 55 | V1L | Q(V) curve, low voltage 1 | — | — | — | no | n/a (inherited) | Modbus 0-65535 (2352) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 56 | V2L | Q(V) curve, low voltage 2 | — | — | — | no | n/a (inherited) | Modbus 0-2399 (2208) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 57 | V1H | Q(V) curve, high voltage 1 | — | — | — | no | n/a (inherited) | Modbus 0-3200 (2448) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 58 | V2H | Q(V) curve, high voltage 2 | — | — | — | no | n/a (inherited) | Modbus 2401-3200 (2592) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 59 | ReactivePowerCMDType | Reactive power mode | — | — | — | no | n/a (inherited) | Modbus 0-7 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 60 | ActivePowerPercentCMD | Active power limit | — | — | — | no | n/a (inherited) | Modbus 0-100 (100) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 61 | ReactivePowerPercentCMD | Reactive power setpoint | — | — | — | no | n/a (inherited) | Modbus 0-80, 100 (100) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 62 | PFCMD | Power factor setpoint | — | — | — | no | n/a (inherited) | Modbus 750-1000, 1750-2000 (1000) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
+| HR 63 | PowerSoftStartSlope | Power soft-start rate | — | — | — | no | n/a (inherited) | Modbus 0-60000 (1000) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR063-PowerSoftStartSlope](HR063-PowerSoftStartSlope.md) |
 | HR 64 | ChargePowerPercentCMD | charge power percent | — | — | — | no | n/a (inherited) | 0-100 (100) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR064_089-charge-discharge-schedule](HR064_089-charge-discharge-schedule.md) |
 | HR 65 | DischgPowerPercentCMD | discharge power percent | — | — | — | no | n/a (inherited) | 0-100 (100) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR064_089-charge-discharge-schedule](HR064_089-charge-discharge-schedule.md) |
 | HR 66 | ACChgPowerCMD | AC-charge power (12000XP: %; 18kPV: 0.1 kW) | — | — | — | no | n/a (inherited) | 0-50 (50) | HMI trace | [HR064_089-charge-discharge-schedule](HR064_089-charge-discharge-schedule.md) |

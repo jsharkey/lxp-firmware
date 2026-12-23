@@ -4,46 +4,47 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 25 | GridVoltConnLow | grid-connect voltage range, low | Low limit (0.1 V) of the voltage window the grid must sit in before the inverter connects (with HR 26-28 and the HR 23 delay). Writes: 0-2299 on all three models (the 18kPV's with the defaults loaded). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 26 | GridVoltConnHigh | grid-connect voltage range, high | High limit (0.1 V) of the grid-connect voltage window. Writes: 12000XP 2301-2999, 6000XP 2301-2999, 18kPV 2301-3200. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 27 | GridFreqConnLow | grid-connect frequency range, low | Low limit (0.01 Hz) of the grid-connect frequency window. Writes: 12000XP and 6000XP 4501-5999, 18kPV 4500-5999. On the 12000XP a real unit runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency settings show no effect. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 28 | GridFreqConnHigh | grid-connect frequency range, high | High limit (0.01 Hz) of the grid-connect frequency window. Writes: 12000XP and 6000XP 5001-6499, 18kPV 5001-6700. On the 12000XP a real unit runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency settings show no effect. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 29 | GridVoltLimit1Low | grid UV level 1 trip point | Level-1 under-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.1 V; writes 0-2299 on the 12000XP and 6000XP; on the 18kPV each level is bounded by its neighbours (UV1 ≥ UV2 ≥ UV3). | HMI trace |
-| HR 30 | GridVoltLimit1High | grid OV level 1 trip point | Level-1 over-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.1 V; writes 2301-2999 on the 12000XP and 6000XP, up to 3200 on the 18kPV with OV1 ≤ OV2 ≤ OV3. | HMI trace |
-| HR 31 | GridVoltLimit1LowTime | grid UV level 1 trip time | How long the grid must stay below the level-1 under-voltage point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace)). | HMI trace |
-| HR 32 | GridVoltLimit1HighTime | grid OV level 1 trip time | How long the grid must stay above the level-1 over-voltage point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace)). | HMI trace |
-| HR 33 | GridVoltLimit2Low | grid UV level 2 trip point | Level-2 under-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.1 V; writes 0-2299 on the 12000XP and 6000XP; on the 18kPV each level is bounded by its neighbours (UV1 ≥ UV2 ≥ UV3). | HMI trace |
-| HR 34 | GridVoltLimit2High | grid OV level 2 trip point | Level-2 over-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.1 V; writes 2301-2999 on the 12000XP and 6000XP, up to 3200 on the 18kPV with OV1 ≤ OV2 ≤ OV3. | HMI trace |
-| HR 35 | GridVoltLimit2LowTime | grid UV level 2 trip time | How long the grid must stay below the level-2 under-voltage point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace)). | HMI trace |
-| HR 36 | GridVoltLimit2HighTime | grid OV level 2 trip time | How long the grid must stay above the level-2 over-voltage point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace)). | HMI trace |
-| HR 37 | GridVoltLimit3Low | grid UV level 3 trip point | Level-3 under-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.1 V; writes 0-2299 on the 12000XP and 6000XP; on the 18kPV each level is bounded by its neighbours (UV1 ≥ UV2 ≥ UV3). | HMI trace |
-| HR 38 | GridVoltLimit3High | grid OV level 3 trip point | Level-3 over-voltage trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.1 V; writes 2301-2999 on the 12000XP and 6000XP, up to 3200 on the 18kPV with OV1 ≤ OV2 ≤ OV3. | HMI trace |
-| HR 39 | GridVoltLimit3LowTime | grid UV level 3 trip time | How long the grid must stay below the level-3 under-voltage point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace)). | HMI trace |
-| HR 40 | GridVoltLimit3HighTime | grid OV level 3 trip time | How long the grid must stay above the level-3 over-voltage point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace)). | HMI trace |
-| HR 41 | GridVoltMovAvgHigh | sliding-average OV point | Over-voltage trip point (0.1 V) on a sliding average of the grid voltage, by the Modbus PDF (the averaging is not traced). 18kPV only: writes 2301-3200, default 2600; the 12000XP and 6000XP serve constant 0. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 42 | GridFreqLimit1Low | grid UF level 1 trip point | Level-1 under-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.01 Hz; writes 4501-5999 on the 12000XP and 6000XP, 4500-5999 on the 18kPV with UF1 ≥ UF2 ≥ UF3. On the 12000XP a real unit runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency settings show no effect. | HMI trace |
-| HR 43 | GridFreqLimit1High | grid OF level 1 trip point | Level-1 over-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.01 Hz; writes 5001-6499 on the 12000XP and 6000XP, up to 6700 on the 18kPV with OF1 ≤ OF2 ≤ OF3. On the 12000XP a real unit runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency settings show no effect. | HMI trace |
-| HR 44 | GridFreqLimit1LowTime | grid UF level 1 trip time | How long the grid must stay below the level-1 under-frequency point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace)). | HMI trace |
-| HR 45 | GridFreqLimit1HighTime | grid OF level 1 trip time | How long the grid must stay above the level-1 over-frequency point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace)). | HMI trace |
-| HR 46 | GridFreqLimit2Low | grid UF level 2 trip point | Level-2 under-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.01 Hz; writes 4501-5999 on the 12000XP and 6000XP, 4500-5999 on the 18kPV with UF1 ≥ UF2 ≥ UF3. On the 12000XP a real unit runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency settings show no effect. | HMI trace |
-| HR 47 | GridFreqLimit2High | grid OF level 2 trip point | Level-2 over-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.01 Hz; writes 5001-6499 on the 12000XP and 6000XP, up to 6700 on the 18kPV with OF1 ≤ OF2 ≤ OF3. On the 12000XP a real unit runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency settings show no effect. | HMI trace |
-| HR 48 | GridFreqLimit2LowTime | grid UF level 2 trip time | How long the grid must stay below the level-2 under-frequency point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace)). | HMI trace |
-| HR 49 | GridFreqLimit2HighTime | grid OF level 2 trip time | How long the grid must stay above the level-2 over-frequency point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace)). | HMI trace |
-| HR 50 | GridFreqLimit3Low | grid UF level 3 trip point | Level-3 under-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.01 Hz; writes 4501-5999 on the 12000XP and 6000XP, 4500-5999 on the 18kPV with UF1 ≥ UF2 ≥ UF3. On the 12000XP a real unit runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency settings show no effect. | HMI trace |
-| HR 51 | GridFreqLimit3High | grid OF level 3 trip point | Level-3 over-frequency trip point. Shown and edited on the 18kPV LCD's grid table; the 12000XP and 6000XP have no screen for it. In 0.01 Hz; writes 5001-6499 on the 12000XP and 6000XP, up to 6700 on the 18kPV with OF1 ≤ OF2 ≤ OF3. On the 12000XP a real unit runs on a 60 Hz grid outside its (50 Hz default) frequency limits, so there these frequency settings show no effect. | HMI trace |
-| HR 52 | GridFreqLimit3LowTime | grid UF level 3 trip time | How long the grid must stay below the level-3 under-frequency point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace)). | HMI trace |
-| HR 53 | GridFreqLimit3HighTime | grid OF level 3 trip time | How long the grid must stay above the level-3 over-frequency point before the inverter trips. On the 18kPV the LCD shows it as seconds at 0.01 s (writes 1-65535; emulator default 6). The 12000XP and 6000XP accept any word, and their unit (the Modbus PDF's "main period") is not proven. The register is in 0.01 s, not grid cycles: the 18kPV self-test times it at 10 ms per unit, and the Lux note's cycles are only how the factory presets were authored (see [Trip-time unit](#18kpv-trip-time-unit-firmware-trace)). | HMI trace |
-| HR 54 | MaxQPercentForQV | Q(V) max reactive power | Largest reactive power (%) the Q(V) curve may command, by the Modbus PDF. Writes 0-80, default 30. 18kPV only; the 12000XP and 6000XP serve constant 0. How the 18kPV uses it is not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 55 | V1L | Q(V) curve undervoltage 1 | Q(V) curve under-voltage point 1, 0.1 V, by the Modbus PDF. Any word accepted. 18kPV only; the 12000XP and 6000XP serve constant 0. How the 18kPV uses it is not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 56 | V2L | Q(V) curve undervoltage 2 | Q(V) curve under-voltage point 2, 0.1 V. Writes 0-2299, default 1920. 18kPV only; the 12000XP and 6000XP serve constant 0. How the 18kPV uses it is not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 57 | V1H | Q(V) curve overvoltage 1 | Q(V) curve over-voltage point 1, 0.1 V. Writes 0-3200, default 2520. 18kPV only; the 12000XP and 6000XP serve constant 0. How the 18kPV uses it is not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 58 | V2H | Q(V) curve overvoltage 2 | Q(V) curve over-voltage point 2, 0.1 V. Writes 2301-3200, default 2600. 18kPV only; the 12000XP and 6000XP serve constant 0. How the 18kPV uses it is not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 59 | ReactivePowerCMDType | reactive-power command mode | Selects how reactive power is commanded: 0 unity PF, 1 fixed PF, 2 default PF curve, 3 custom PF curve, 4/5 capacitive/inductive reactive %, 6 Q(V) curve, 7 Q(V) dynamic (Modbus PDF meanings; no screen renders them). The 18kPV DSP acts on all of them but 3, which it ignores ([trace](#hr-59-on-the-18kpv-what-the-dsp-does-with-each-mode)). The 12000XP and 6000XP accept 0-6 (the 12000XP resets a stored 7 to 0); the 18kPV accepts 0-7. Default 0. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 60 | ActivePowerPercentCMD | active-power limit | Cap on the inverter's active output power, in whole % of rated (0-100, default 100; a stored value above 100 loads as 100 on the 12000XP). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 61 | ReactivePowerPercentCMD | reactive-power setpoint | Reactive-power setpoint in whole % (Lux: of nameplate apparent power). Writes: 12000XP and 6000XP 0-60 (12000XP default 0), 18kPV 0-80. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 62 | PFCMD | power-factor setpoint | Power-factor setpoint at 0.001: 750-1000 one way, 1750-2000 the other (the Modbus PDF says under- / over-excited). The 12000XP and 6000XP accept both bands; the 18kPV took 750-1000 with its defaults loaded. Default 1000 (PF 1.000). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 25 | GridVoltConnLow | Grid connect voltage, low | The grid voltage must be above this for the unit to connect. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 26 | GridVoltConnHigh | Grid connect voltage, high | The grid voltage must be below this for the unit to connect. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 27 | GridFreqConnLow | Grid connect frequency, low | The grid frequency must be above this for the unit to connect. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 28 | GridFreqConnHigh | Grid connect frequency, high | The grid frequency must be below this for the unit to connect. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 29 | GridVoltLimit1Low | Grid under-voltage trip point, level 1 | The unit trips when the voltage stays below this for the level 1 trip time (HR 31). **GridBOSS:** The range is with the defaults loaded. | HMI trace |
+| HR 30 | GridVoltLimit1High | Grid over-voltage trip point, level 1 | The unit trips when the voltage stays above this for the level 1 trip time (HR 32). **GridBOSS:** The range is with the defaults loaded. | HMI trace |
+| HR 31 | GridVoltLimit1LowTime | Grid under-voltage trip time, level 1 | How long the voltage must stay past the level 1 trip point (HR 29) before the unit trips. **12000XP:** Its unit isn't known. **6000XP:** Its unit isn't known. **XR 60:** 0.1 s with HR 179 bit 5 set. **GridBOSS:** 0.1 s with HR 179 bit 5 set. | HMI trace |
+| HR 32 | GridVoltLimit1HighTime | Grid over-voltage trip time, level 1 | How long the voltage must stay past the level 1 trip point (HR 30) before the unit trips. **12000XP:** Its unit isn't known. **6000XP:** Its unit isn't known. **XR 60:** 0.1 s with HR 179 bit 5 set. **GridBOSS:** 0.1 s with HR 179 bit 5 set. | HMI trace |
+| HR 33 | GridVoltLimit2Low | Grid under-voltage trip point, level 2 | The unit trips when the voltage stays below this for the level 2 trip time (HR 35). **GridBOSS:** The range is with the defaults loaded. | HMI trace |
+| HR 34 | GridVoltLimit2High | Grid over-voltage trip point, level 2 | The unit trips when the voltage stays above this for the level 2 trip time (HR 36). **GridBOSS:** The range is with the defaults loaded. | HMI trace |
+| HR 35 | GridVoltLimit2LowTime | Grid under-voltage trip time, level 2 | How long the voltage must stay past the level 2 trip point (HR 33) before the unit trips. **12000XP:** Its unit isn't known. **6000XP:** Its unit isn't known. **XR 60:** 0.1 s with HR 179 bit 5 set. **GridBOSS:** 0.1 s with HR 179 bit 5 set. | HMI trace |
+| HR 36 | GridVoltLimit2HighTime | Grid over-voltage trip time, level 2 | How long the voltage must stay past the level 2 trip point (HR 34) before the unit trips. **12000XP:** Its unit isn't known. **6000XP:** Its unit isn't known. **XR 60:** 0.1 s with HR 179 bit 5 set. **GridBOSS:** 0.1 s with HR 179 bit 5 set. | HMI trace |
+| HR 37 | GridVoltLimit3Low | Grid under-voltage trip point, level 3 | The unit trips when the voltage stays below this for the level 3 trip time (HR 39). **GridBOSS:** Also the lowest generator voltage that is accepted. The range is with the defaults loaded. | HMI trace |
+| HR 38 | GridVoltLimit3High | Grid over-voltage trip point, level 3 | The unit trips when the voltage stays above this for the level 3 trip time (HR 40). **GridBOSS:** Also the highest generator voltage that is accepted. The range is with the defaults loaded. | HMI trace |
+| HR 39 | GridVoltLimit3LowTime | Grid under-voltage trip time, level 3 | How long the voltage must stay past the level 3 trip point (HR 37) before the unit trips. **12000XP:** Its unit isn't known. **6000XP:** Its unit isn't known. **XR 60:** 0.1 s with HR 179 bit 5 set. **GridBOSS:** 0.1 s with HR 179 bit 5 set. | HMI trace |
+| HR 40 | GridVoltLimit3HighTime | Grid over-voltage trip time, level 3 | How long the voltage must stay past the level 3 trip point (HR 38) before the unit trips. **12000XP:** Its unit isn't known. **6000XP:** Its unit isn't known. **XR 60:** 0.1 s with HR 179 bit 5 set. **GridBOSS:** 0.1 s with HR 179 bit 5 set. | HMI trace |
+| HR 41 | GridVoltMovAvgHigh | Grid over-voltage, moving average | Over-voltage trip point for a moving average of the grid voltage. **18kPV:** The averaging isn't traced. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 42 | GridFreqLimit1Low | Grid under-frequency trip point, level 1 | The unit trips when the frequency stays below this for the level 1 trip time (HR 44). **GridBOSS:** The range is with the defaults loaded. | HMI trace |
+| HR 43 | GridFreqLimit1High | Grid over-frequency trip point, level 1 | The unit trips when the frequency stays above this for the level 1 trip time (HR 45). **GridBOSS:** The range is with the defaults loaded. | HMI trace |
+| HR 44 | GridFreqLimit1LowTime | Grid under-frequency trip time, level 1 | How long the frequency must stay past the level 1 trip point (HR 42) before the unit trips. **12000XP:** Its unit isn't known. **6000XP:** Its unit isn't known. **XR 60:** 0.1 s with HR 179 bit 5 set. **GridBOSS:** 0.1 s with HR 179 bit 5 set. | HMI trace |
+| HR 45 | GridFreqLimit1HighTime | Grid over-frequency trip time, level 1 | How long the frequency must stay past the level 1 trip point (HR 43) before the unit trips. **12000XP:** Its unit isn't known. **6000XP:** Its unit isn't known. **XR 60:** 0.1 s with HR 179 bit 5 set. **GridBOSS:** 0.1 s with HR 179 bit 5 set. | HMI trace |
+| HR 46 | GridFreqLimit2Low | Grid under-frequency trip point, level 2 | The unit trips when the frequency stays below this for the level 2 trip time (HR 48). **GridBOSS:** The range is with the defaults loaded. | HMI trace |
+| HR 47 | GridFreqLimit2High | Grid over-frequency trip point, level 2 | The unit trips when the frequency stays above this for the level 2 trip time (HR 49). **GridBOSS:** The range is with the defaults loaded. | HMI trace |
+| HR 48 | GridFreqLimit2LowTime | Grid under-frequency trip time, level 2 | How long the frequency must stay past the level 2 trip point (HR 46) before the unit trips. **12000XP:** Its unit isn't known. **6000XP:** Its unit isn't known. **XR 60:** 0.1 s with HR 179 bit 5 set. **GridBOSS:** 0.1 s with HR 179 bit 5 set. | HMI trace |
+| HR 49 | GridFreqLimit2HighTime | Grid over-frequency trip time, level 2 | How long the frequency must stay past the level 2 trip point (HR 47) before the unit trips. **12000XP:** Its unit isn't known. **6000XP:** Its unit isn't known. **XR 60:** 0.1 s with HR 179 bit 5 set. **GridBOSS:** 0.1 s with HR 179 bit 5 set. | HMI trace |
+| HR 50 | GridFreqLimit3Low | Grid under-frequency trip point, level 3 | The unit trips when the frequency stays below this for the level 3 trip time (HR 52). **GridBOSS:** The range is with the defaults loaded. | HMI trace |
+| HR 51 | GridFreqLimit3High | Grid over-frequency trip point, level 3 | The unit trips when the frequency stays above this for the level 3 trip time (HR 53). **GridBOSS:** The range is with the defaults loaded. | HMI trace |
+| HR 52 | GridFreqLimit3LowTime | Grid under-frequency trip time, level 3 | How long the frequency must stay past the level 3 trip point (HR 50) before the unit trips. **12000XP:** Its unit isn't known. **6000XP:** Its unit isn't known. **XR 60:** 0.1 s with HR 179 bit 5 set. **GridBOSS:** 0.1 s with HR 179 bit 5 set. | HMI trace |
+| HR 53 | GridFreqLimit3HighTime | Grid over-frequency trip time, level 3 | How long the frequency must stay past the level 3 trip point (HR 51) before the unit trips. **12000XP:** Its unit isn't known. **6000XP:** Its unit isn't known. **XR 60:** 0.1 s with HR 179 bit 5 set. **GridBOSS:** 0.1 s with HR 179 bit 5 set. | HMI trace |
+| HR 54 | MaxQPercentForQV | Q(V) curve, most reactive power | The largest reactive power of the Q(V) curve, in % of rated power. **18kPV:** How it is used isn't traced. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 55 | V1L | Q(V) curve, low voltage 1 | The first under-voltage point of the Q(V) curve. **18kPV:** How it is used isn't traced. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 56 | V2L | Q(V) curve, low voltage 2 | The second under-voltage point of the Q(V) curve. **18kPV:** How it is used isn't traced. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 57 | V1H | Q(V) curve, high voltage 1 | The first over-voltage point of the Q(V) curve. **18kPV:** How it is used isn't traced. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 58 | V2H | Q(V) curve, high voltage 2 | The second over-voltage point of the Q(V) curve. **18kPV:** How it is used isn't traced. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 59 | ReactivePowerCMDType | Reactive power mode | How the unit chooses its reactive power. 0 = Unity power factor; 1 = Fixed power factor (HR 62); 2 = Watt-var curve; 3 = Custom power factor curve; 4 = Capacitive reactive power (HR 61); 5 = Inductive reactive power (HR 61); 6 = Volt-var curve; 7 = Dynamic volt-var curve. **18kPV:** 0 = Unity power factor; 1 = Fixed power factor (HR 62); 2 = Watt-var curve; 4 = Capacitive reactive power (HR 61); 5 = Inductive reactive power (HR 61); 6 = Volt-var curve; 7 = Dynamic volt-var curve. A write of 3 is accepted, but the DSP ignores it. **XR 60:** 3 did nothing in the test. 2 also depends on the grid type. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 60 | ActivePowerPercentCMD | Active power limit | The most active power the unit puts out, in % of rated power. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 61 | ReactivePowerPercentCMD | Reactive power setpoint | The reactive power for modes 4 and 5 of HR 59, in % of rated power. **18kPV:** The default is outside the range that a write accepts. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 62 | PFCMD | Power factor setpoint | The power factor for mode 1 of HR 59. 750-1000 is one direction and 1750-2000 the other, where 1000 and 2000 are a power factor of 1. **18kPV:** The other direction was refused with the defaults loaded. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ## Behavior
 
@@ -73,46 +74,47 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 25 | GridVoltConnLow | V | 0.1 | 1 | no | n/a (unused) | — |
-| HR 26 | GridVoltConnHigh | V | 0.1 | 1 | no | n/a (unused) | — |
-| HR 27 | GridFreqConnLow | Hz | 0.01 | 2 | no | n/a (unused) | — |
-| HR 28 | GridFreqConnHigh | Hz | 0.01 | 2 | no | n/a (unused) | — |
-| HR 29 | GridVoltLimit1Low | V | 0.1 | 1 | no | n/a (unused) | — |
-| HR 30 | GridVoltLimit1High | V | 0.1 | 1 | no | n/a (unused) | — |
-| HR 31 | GridVoltLimit1LowTime | — | — | — | no | n/a (unused) | — |
-| HR 32 | GridVoltLimit1HighTime | — | — | — | no | n/a (unused) | — |
-| HR 33 | GridVoltLimit2Low | V | 0.1 | 1 | no | n/a (unused) | — |
-| HR 34 | GridVoltLimit2High | V | 0.1 | 1 | no | n/a (unused) | — |
-| HR 35 | GridVoltLimit2LowTime | — | — | — | no | n/a (unused) | — |
-| HR 36 | GridVoltLimit2HighTime | — | — | — | no | n/a (unused) | — |
-| HR 37 | GridVoltLimit3Low | V | 0.1 | 1 | no | n/a (unused) | — |
-| HR 38 | GridVoltLimit3High | V | 0.1 | 1 | no | n/a (unused) | — |
-| HR 39 | GridVoltLimit3LowTime | — | — | — | no | n/a (unused) | — |
-| HR 40 | GridVoltLimit3HighTime | — | — | — | no | n/a (unused) | — |
+| HR 25 | GridVoltConnLow | V | 0.1 | 1 | no | n/a (unused) | Modbus 0-2299 (1955) |
+| HR 26 | GridVoltConnHigh | V | 0.1 | 1 | no | n/a (unused) | Modbus 2301-2999 (2530) |
+| HR 27 | GridFreqConnLow | Hz | 0.01 | 2 | no | n/a (unused) | Modbus 4501-5999 (4700) |
+| HR 28 | GridFreqConnHigh | Hz | 0.01 | 2 | no | n/a (unused) | Modbus 5001-6499 (5050) |
+| HR 29 | GridVoltLimit1Low | V | 0.1 | 1 | no | n/a (unused) | Modbus 0-2299 (1955) |
+| HR 30 | GridVoltLimit1High | V | 0.1 | 1 | no | n/a (unused) | Modbus 2301-2999 (2530) |
+| HR 31 | GridVoltLimit1LowTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (500) |
+| HR 32 | GridVoltLimit1HighTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (2000) |
+| HR 33 | GridVoltLimit2Low | V | 0.1 | 1 | no | n/a (unused) | Modbus 0-2299 (1150) |
+| HR 34 | GridVoltLimit2High | V | 0.1 | 1 | no | n/a (unused) | Modbus 2301-2999 (2645) |
+| HR 35 | GridVoltLimit2LowTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (10) |
+| HR 36 | GridVoltLimit2HighTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (100) |
+| HR 37 | GridVoltLimit3Low | V | 0.1 | 1 | no | n/a (unused) | Modbus 0-2299 (0) |
+| HR 38 | GridVoltLimit3High | V | 0.1 | 1 | no | n/a (unused) | Modbus 2301-2999 (2760) |
+| HR 39 | GridVoltLimit3LowTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (0) |
+| HR 40 | GridVoltLimit3HighTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (8) |
 | HR 41 | GridVoltMovAvgHigh | — | — | — | no | n/a (not served) | — |
-| HR 42 | GridFreqLimit1Low | Hz | 0.01 | 2 | no | n/a (unused) | — |
-| HR 43 | GridFreqLimit1High | Hz | 0.01 | 2 | no | n/a (unused) | — |
-| HR 44 | GridFreqLimit1LowTime | — | — | — | no | n/a (unused) | — |
-| HR 45 | GridFreqLimit1HighTime | — | — | — | no | n/a (unused) | — |
-| HR 46 | GridFreqLimit2Low | Hz | 0.01 | 2 | no | n/a (unused) | — |
-| HR 47 | GridFreqLimit2High | Hz | 0.01 | 2 | no | n/a (unused) | — |
-| HR 48 | GridFreqLimit2LowTime | — | — | — | no | n/a (unused) | — |
-| HR 49 | GridFreqLimit2HighTime | — | — | — | no | n/a (unused) | — |
-| HR 50 | GridFreqLimit3Low | Hz | 0.01 | 2 | no | n/a (unused) | — |
-| HR 51 | GridFreqLimit3High | Hz | 0.01 | 2 | no | n/a (unused) | — |
-| HR 52 | GridFreqLimit3LowTime | — | — | — | no | n/a (unused) | — |
-| HR 53 | GridFreqLimit3HighTime | — | — | — | no | n/a (unused) | — |
+| HR 42 | GridFreqLimit1Low | Hz | 0.01 | 2 | no | n/a (unused) | Modbus 4501-5999 (4700) |
+| HR 43 | GridFreqLimit1High | Hz | 0.01 | 2 | no | n/a (unused) | Modbus 5001-6499 (5200) |
+| HR 44 | GridFreqLimit1LowTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (10) |
+| HR 45 | GridFreqLimit1HighTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (215) |
+| HR 46 | GridFreqLimit2Low | Hz | 0.01 | 2 | no | n/a (unused) | Modbus 4501-5999 (0) |
+| HR 47 | GridFreqLimit2High | Hz | 0.01 | 2 | no | n/a (unused) | Modbus 5001-6499 (0) |
+| HR 48 | GridFreqLimit2LowTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (0) |
+| HR 49 | GridFreqLimit2HighTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (0) |
+| HR 50 | GridFreqLimit3Low | Hz | 0.01 | 2 | no | n/a (unused) | Modbus 4501-5999 (0) |
+| HR 51 | GridFreqLimit3High | Hz | 0.01 | 2 | no | n/a (unused) | Modbus 5001-6499 (0) |
+| HR 52 | GridFreqLimit3LowTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (0) |
+| HR 53 | GridFreqLimit3HighTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (0) |
 | HR 54 | MaxQPercentForQV | — | — | — | no | n/a (not served) | — |
 | HR 55 | V1L | — | — | — | no | n/a (not served) | — |
 | HR 56 | V2L | — | — | — | no | n/a (not served) | — |
 | HR 57 | V1H | — | — | — | no | n/a (not served) | — |
 | HR 58 | V2H | — | — | — | no | n/a (not served) | — |
-| HR 59 | ReactivePowerCMDType | enum | — | — | no | n/a (unused) | — |
-| HR 60 | ActivePowerPercentCMD | % | 1 | 0 | no | n/a (unused) | — |
-| HR 61 | ReactivePowerPercentCMD | % | 1 | 0 | no | n/a (unused) | — |
-| HR 62 | PFCMD | — (PF) | 0.001 | 3 | no | n/a (unused) | — |
+| HR 59 | ReactivePowerCMDType | enum | — | — | no | n/a (unused) | Modbus 0-6 (0) |
+| HR 60 | ActivePowerPercentCMD | % | 1 | 0 | no | n/a (unused) | Modbus 0-100 (100) |
+| HR 61 | ReactivePowerPercentCMD | % | 1 | 0 | no | n/a (unused) | Modbus 0-60 (0) |
+| HR 62 | PFCMD | — | 0.001 | 3 | no | n/a (unused) | Modbus 750-1000, 1750-2000 (1000) |
 
 ### Where each register lives
 
@@ -163,46 +165,47 @@ What the names rest on:
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 25 63 --writes --defaults` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 25 | GridVoltConnLow | V | 0.1 | 1 | no | high | 0-2299 (1920) |
-| HR 26 | GridVoltConnHigh | V | 0.1 | 1 | no | high | 2301-3200 (2600) |
-| HR 27 | GridFreqConnLow | Hz | 0.01 | 2 | no | high | 4500-5999 (4750) |
-| HR 28 | GridFreqConnHigh | Hz | 0.01 | 2 | no | high | 5001-6700 (5150) |
-| HR 29 | GridVoltLimit1Low | V | 0.1 | 1 | yes | very high | `HR 33`-2299 (1840) |
-| HR 30 | GridVoltLimit1High | V | 0.1 | 1 | yes | very high | 2301-`HR 34` (2645) |
-| HR 31 | GridVoltLimit1LowTime | s | 0.01 | 2 | yes | very high | 1-65535 (6) |
-| HR 32 | GridVoltLimit1HighTime | s | 0.01 | 2 | yes | very high | 1-65535 (6) |
-| HR 33 | GridVoltLimit2Low | V | 0.1 | 1 | yes | very high | `HR 37`-`HR 29` (1840) |
-| HR 34 | GridVoltLimit2High | V | 0.1 | 1 | yes | very high | `HR 30`-`HR 38` (2645) |
-| HR 35 | GridVoltLimit2LowTime | s | 0.01 | 2 | yes | very high | 1-65535 (6) |
-| HR 36 | GridVoltLimit2HighTime | s | 0.01 | 2 | yes | very high | 1-65535 (6) |
-| HR 37 | GridVoltLimit3Low | V | 0.1 | 1 | yes | very high | 0-`HR 33` (1840) |
-| HR 38 | GridVoltLimit3High | V | 0.1 | 1 | yes | very high | `HR 34`-3200 (2645) |
-| HR 39 | GridVoltLimit3LowTime | s | 0.01 | 2 | yes | very high | 1-65535 (6) |
-| HR 40 | GridVoltLimit3HighTime | s | 0.01 | 2 | yes | very high | 1-65535 (6) |
-| HR 41 | GridVoltMovAvgHigh | V | 0.1 | 1 | no | high | 2301-3200 (2600) |
-| HR 42 | GridFreqLimit1Low | Hz | 0.01 | 2 | yes | very high | `HR 46`-5999 (4750) |
-| HR 43 | GridFreqLimit1High | Hz | 0.01 | 2 | yes | very high | 5001-`HR 47` (5150) |
-| HR 44 | GridFreqLimit1LowTime | s | 0.01 | 2 | yes | very high | 1-65535 (6) |
-| HR 45 | GridFreqLimit1HighTime | s | 0.01 | 2 | yes | very high | 1-65535 (6) |
-| HR 46 | GridFreqLimit2Low | Hz | 0.01 | 2 | yes | very high | `HR 50`-`HR 42` (4750) |
-| HR 47 | GridFreqLimit2High | Hz | 0.01 | 2 | yes | very high | `HR 43`-`HR 51` (5150) |
-| HR 48 | GridFreqLimit2LowTime | s | 0.01 | 2 | yes | very high | 1-65535 (6) |
-| HR 49 | GridFreqLimit2HighTime | s | 0.01 | 2 | yes | very high | 1-65535 (6) |
-| HR 50 | GridFreqLimit3Low | Hz | 0.01 | 2 | yes | very high | 4500-`HR 46` (4750) |
-| HR 51 | GridFreqLimit3High | Hz | 0.01 | 2 | yes | very high | `HR 47`-6700 (5150) |
-| HR 52 | GridFreqLimit3LowTime | s | 0.01 | 2 | yes | very high | 1-65535 (6) |
-| HR 53 | GridFreqLimit3HighTime | s | 0.01 | 2 | yes | very high | 1-65535 (6) |
-| HR 54 | MaxQPercentForQV | % | 1 | 0 | no | medium | 0-80 (30) |
-| HR 55 | V1L | V | 0.1 | 1 | no | medium | any word |
-| HR 56 | V2L | V | 0.1 | 1 | no | medium | 0-2299 (1920) |
-| HR 57 | V1H | V | 0.1 | 1 | no | medium | 0-3200 (2520) |
-| HR 58 | V2H | V | 0.1 | 1 | no | medium | 2301-3200 (2600) |
-| HR 59 | ReactivePowerCMDType | enum | — | — | no | high | 0-7 (0) |
-| HR 60 | ActivePowerPercentCMD | % | 1 | 0 | no | high | 0-100 (100) |
-| HR 61 | ReactivePowerPercentCMD | % | 1 | 0 | no | high | 0-80 (100) |
-| HR 62 | PFCMD | — (PF) | 0.001 | 3 | no | high | 750-1000 (1000) |
+| HR 25 | GridVoltConnLow | V | 0.1 | 1 | no | high | Modbus 0-2299 (1920) |
+| HR 26 | GridVoltConnHigh | V | 0.1 | 1 | no | high | Modbus 2301-3200 (2600) |
+| HR 27 | GridFreqConnLow | Hz | 0.01 | 2 | no | high | Modbus 4500-5999 (4750) |
+| HR 28 | GridFreqConnHigh | Hz | 0.01 | 2 | no | high | Modbus 5001-6700 (5150) |
+| HR 29 | GridVoltLimit1Low | V | 0.1 | 1 | yes | very high | Modbus 0-2299; follows HR 33 (1840) |
+| HR 30 | GridVoltLimit1High | V | 0.1 | 1 | yes | very high | Modbus 2301-3200; follows HR 34 (2645) |
+| HR 31 | GridVoltLimit1LowTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (6) |
+| HR 32 | GridVoltLimit1HighTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (6) |
+| HR 33 | GridVoltLimit2Low | V | 0.1 | 1 | yes | very high | Modbus 0-2299; follows HR 29, HR 37 (1840) |
+| HR 34 | GridVoltLimit2High | V | 0.1 | 1 | yes | very high | Modbus 2301-3200; follows HR 30, HR 38 (2645) |
+| HR 35 | GridVoltLimit2LowTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (6) |
+| HR 36 | GridVoltLimit2HighTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (6) |
+| HR 37 | GridVoltLimit3Low | V | 0.1 | 1 | yes | very high | Modbus 0-2299; follows HR 33 (1840) |
+| HR 38 | GridVoltLimit3High | V | 0.1 | 1 | yes | very high | Modbus 2301-3200; follows HR 34 (2645) |
+| HR 39 | GridVoltLimit3LowTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (6) |
+| HR 40 | GridVoltLimit3HighTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (6) |
+| HR 41 | GridVoltMovAvgHigh | V | 0.1 | 1 | no | high | Modbus 2301-3200 (2600) |
+| HR 42 | GridFreqLimit1Low | Hz | 0.01 | 2 | yes | very high | Modbus 4500-5999; follows HR 46 (4750) |
+| HR 43 | GridFreqLimit1High | Hz | 0.01 | 2 | yes | very high | Modbus 5001-6700; follows HR 47 (5150) |
+| HR 44 | GridFreqLimit1LowTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (6) |
+| HR 45 | GridFreqLimit1HighTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (6) |
+| HR 46 | GridFreqLimit2Low | Hz | 0.01 | 2 | yes | very high | Modbus 4500-5999; follows HR 42, HR 50 (4750) |
+| HR 47 | GridFreqLimit2High | Hz | 0.01 | 2 | yes | very high | Modbus 5001-6700; follows HR 43, HR 51 (5150) |
+| HR 48 | GridFreqLimit2LowTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (6) |
+| HR 49 | GridFreqLimit2HighTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (6) |
+| HR 50 | GridFreqLimit3Low | Hz | 0.01 | 2 | yes | very high | Modbus 4500-5999; follows HR 46 (4750) |
+| HR 51 | GridFreqLimit3High | Hz | 0.01 | 2 | yes | very high | Modbus 5001-6700; follows HR 47 (5150) |
+| HR 52 | GridFreqLimit3LowTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (6) |
+| HR 53 | GridFreqLimit3HighTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (6) |
+| HR 54 | MaxQPercentForQV | % | 1 | 0 | no | medium | Modbus 0-80 (30) |
+| HR 55 | V1L | V | 0.1 | 1 | no | medium | Modbus 0-65535 |
+| HR 56 | V2L | V | 0.1 | 1 | no | medium | Modbus 0-2299 (1920) |
+| HR 57 | V1H | V | 0.1 | 1 | no | medium | Modbus 0-3200 (2520) |
+| HR 58 | V2H | V | 0.1 | 1 | no | medium | Modbus 2301-3200 (2600) |
+| HR 59 | ReactivePowerCMDType | enum | — | — | no | high | Modbus 0-7 (0) |
+| HR 60 | ActivePowerPercentCMD | % | 1 | 0 | no | high | Modbus 0-100 (100) |
+| HR 61 | ReactivePowerPercentCMD | % | 1 | 0 | no | high | Modbus 0-80; PDF 0-60 (100) |
+| HR 62 | PFCMD | — | 0.001 | 3 | no | high | Modbus 750-1000 (1000) |
 
 ### Where each register lives (18kPV)
 
@@ -284,46 +287,47 @@ grid standard holds different ones. The 0.06 s trip-time default is short for a 
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 25 | GridVoltConnLow | V | 0.1 | 1 | no | n/a (unused) | — |
-| HR 26 | GridVoltConnHigh | V | 0.1 | 1 | no | n/a (unused) | — |
-| HR 27 | GridFreqConnLow | Hz | 0.01 | 2 | no | n/a (unused) | — |
-| HR 28 | GridFreqConnHigh | Hz | 0.01 | 2 | no | n/a (unused) | — |
-| HR 29 | GridVoltLimit1Low | V | 0.1 | 1 | no | n/a (unused) | — |
-| HR 30 | GridVoltLimit1High | V | 0.1 | 1 | no | n/a (unused) | — |
-| HR 31 | GridVoltLimit1LowTime | — | — | — | no | n/a (unused) | — |
-| HR 32 | GridVoltLimit1HighTime | — | — | — | no | n/a (unused) | — |
-| HR 33 | GridVoltLimit2Low | V | 0.1 | 1 | no | n/a (unused) | — |
-| HR 34 | GridVoltLimit2High | V | 0.1 | 1 | no | n/a (unused) | — |
-| HR 35 | GridVoltLimit2LowTime | — | — | — | no | n/a (unused) | — |
-| HR 36 | GridVoltLimit2HighTime | — | — | — | no | n/a (unused) | — |
-| HR 37 | GridVoltLimit3Low | V | 0.1 | 1 | no | n/a (unused) | — |
-| HR 38 | GridVoltLimit3High | V | 0.1 | 1 | no | n/a (unused) | — |
-| HR 39 | GridVoltLimit3LowTime | — | — | — | no | n/a (unused) | — |
-| HR 40 | GridVoltLimit3HighTime | — | — | — | no | n/a (unused) | — |
+| HR 25 | GridVoltConnLow | V | 0.1 | 1 | no | n/a (unused) | Modbus 0-2299 (1955) |
+| HR 26 | GridVoltConnHigh | V | 0.1 | 1 | no | n/a (unused) | Modbus 2301-2999 (2530) |
+| HR 27 | GridFreqConnLow | Hz | 0.01 | 2 | no | n/a (unused) | Modbus 4501-5999 (4700) |
+| HR 28 | GridFreqConnHigh | Hz | 0.01 | 2 | no | n/a (unused) | Modbus 5001-6499 (5050) |
+| HR 29 | GridVoltLimit1Low | V | 0.1 | 1 | no | n/a (unused) | Modbus 0-2299 (1955) |
+| HR 30 | GridVoltLimit1High | V | 0.1 | 1 | no | n/a (unused) | Modbus 2301-2999 (2530) |
+| HR 31 | GridVoltLimit1LowTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (500) |
+| HR 32 | GridVoltLimit1HighTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (2000) |
+| HR 33 | GridVoltLimit2Low | V | 0.1 | 1 | no | n/a (unused) | Modbus 0-2299 (1150) |
+| HR 34 | GridVoltLimit2High | V | 0.1 | 1 | no | n/a (unused) | Modbus 2301-2999 (2645) |
+| HR 35 | GridVoltLimit2LowTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (10) |
+| HR 36 | GridVoltLimit2HighTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (100) |
+| HR 37 | GridVoltLimit3Low | V | 0.1 | 1 | no | n/a (unused) | Modbus 0-2299 (0) |
+| HR 38 | GridVoltLimit3High | V | 0.1 | 1 | no | n/a (unused) | Modbus 2301-2999 (2760) |
+| HR 39 | GridVoltLimit3LowTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (0) |
+| HR 40 | GridVoltLimit3HighTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (8) |
 | HR 41 | GridVoltMovAvgHigh | — | — | — | no | n/a (not served) | — |
-| HR 42 | GridFreqLimit1Low | Hz | 0.01 | 2 | no | n/a (unused) | — |
-| HR 43 | GridFreqLimit1High | Hz | 0.01 | 2 | no | n/a (unused) | — |
-| HR 44 | GridFreqLimit1LowTime | — | — | — | no | n/a (unused) | — |
-| HR 45 | GridFreqLimit1HighTime | — | — | — | no | n/a (unused) | — |
-| HR 46 | GridFreqLimit2Low | Hz | 0.01 | 2 | no | medium | 4501-5999 (0) |
-| HR 47 | GridFreqLimit2High | Hz | 0.01 | 2 | no | medium | 5001-6499 (0) |
-| HR 48 | GridFreqLimit2LowTime | — | — | — | no | n/a (unused) | — |
-| HR 49 | GridFreqLimit2HighTime | — | — | — | no | n/a (unused) | — |
-| HR 50 | GridFreqLimit3Low | Hz | 0.01 | 2 | no | medium | 4501-5999 (0) |
-| HR 51 | GridFreqLimit3High | Hz | 0.01 | 2 | no | medium | 5001-6499 (0) |
-| HR 52 | GridFreqLimit3LowTime | — | — | — | no | n/a (unused) | — |
-| HR 53 | GridFreqLimit3HighTime | — | — | — | no | n/a (unused) | — |
+| HR 42 | GridFreqLimit1Low | Hz | 0.01 | 2 | no | n/a (unused) | Modbus 4501-5999 (4700) |
+| HR 43 | GridFreqLimit1High | Hz | 0.01 | 2 | no | n/a (unused) | Modbus 5001-6499 (5200) |
+| HR 44 | GridFreqLimit1LowTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (10) |
+| HR 45 | GridFreqLimit1HighTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (215) |
+| HR 46 | GridFreqLimit2Low | Hz | 0.01 | 2 | no | medium | Modbus 4501-5999 (0) |
+| HR 47 | GridFreqLimit2High | Hz | 0.01 | 2 | no | medium | Modbus 5001-6499 (0) |
+| HR 48 | GridFreqLimit2LowTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (0) |
+| HR 49 | GridFreqLimit2HighTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (0) |
+| HR 50 | GridFreqLimit3Low | Hz | 0.01 | 2 | no | medium | Modbus 4501-5999 (0) |
+| HR 51 | GridFreqLimit3High | Hz | 0.01 | 2 | no | medium | Modbus 5001-6499 (0) |
+| HR 52 | GridFreqLimit3LowTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (0) |
+| HR 53 | GridFreqLimit3HighTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (0) |
 | HR 54 | MaxQPercentForQV | — | — | — | no | n/a (not served) | — |
 | HR 55 | V1L | — | — | — | no | n/a (not served) | — |
 | HR 56 | V2L | — | — | — | no | n/a (not served) | — |
 | HR 57 | V1H | — | — | — | no | n/a (not served) | — |
 | HR 58 | V2H | — | — | — | no | n/a (not served) | — |
-| HR 59 | ReactivePowerCMDType | enum | — | — | no | n/a (unused) | — |
-| HR 60 | ActivePowerPercentCMD | % | 1 | 0 | no | n/a (unused) | — |
-| HR 61 | ReactivePowerPercentCMD | % | 1 | 0 | no | n/a (unused) | — |
-| HR 62 | PFCMD | — (PF) | 0.001 | 3 | no | n/a (unused) | — |
+| HR 59 | ReactivePowerCMDType | enum | — | — | no | n/a (unused) | Modbus 0-6 (0) |
+| HR 60 | ActivePowerPercentCMD | % | 1 | 0 | no | n/a (unused) | Modbus 0-100 (100) |
+| HR 61 | ReactivePowerPercentCMD | % | 1 | 0 | no | n/a (unused) | Modbus 0-60 (0) |
+| HR 62 | PFCMD | — | 0.001 | 3 | no | n/a (unused) | Modbus 750-1000, 1750-2000 (1000) |
 
 ### Where each register lives (6000XP)
 
@@ -401,46 +405,47 @@ Connect Low(Hz)" / "High(Hz)") and HR 60 (p.22, p.41 "Active Power Percent(%)").
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 25 | GridVoltConnLow | V | 0.1 | 1 | no | medium | 0-2299 (1920) |
-| HR 26 | GridVoltConnHigh | V | 0.1 | 1 | no | medium | 2301-3200 (2600) |
-| HR 27 | GridFreqConnLow | Hz | 0.01 | 2 | no | medium | 4500-4999 (4750) |
-| HR 28 | GridFreqConnHigh | Hz | 0.01 | 2 | no | medium | 5001-6700 (5150) |
-| HR 29 | GridVoltLimit1Low | V | 0.1 | 1 | no | medium | 1840-2299 (1840) |
-| HR 30 | GridVoltLimit1High | V | 0.1 | 1 | no | medium | 2301-2645 (2645) |
-| HR 31 | GridVoltLimit1LowTime | s | 0.01 | 2 | no | medium | 1-65535 (6) |
-| HR 32 | GridVoltLimit1HighTime | s | 0.01 | 2 | no | medium | 1-65535 (6) |
-| HR 33 | GridVoltLimit2Low | V | 0.1 | 1 | no | medium | 1840 (1840) |
-| HR 34 | GridVoltLimit2High | V | 0.1 | 1 | no | medium | 2645 (2645) |
-| HR 35 | GridVoltLimit2LowTime | s | 0.01 | 2 | no | medium | 1-65535 (6) |
-| HR 36 | GridVoltLimit2HighTime | s | 0.01 | 2 | no | medium | 1-65535 (6) |
-| HR 37 | GridVoltLimit3Low | V | 0.1 | 1 | no | medium | 0-1840 (1840) |
-| HR 38 | GridVoltLimit3High | V | 0.1 | 1 | no | medium | 2645-3200 (2645) |
-| HR 39 | GridVoltLimit3LowTime | s | 0.01 | 2 | no | medium | 1-65535 (6) |
-| HR 40 | GridVoltLimit3HighTime | s | 0.01 | 2 | no | medium | 1-65535 (6) |
-| HR 41 | GridVoltMovAvgHigh | V | 0.1 | 1 | no | medium | 2301-3200 (2600) |
-| HR 42 | GridFreqLimit1Low | Hz | 0.01 | 2 | no | medium | 4750-5999 (4750) |
-| HR 43 | GridFreqLimit1High | Hz | 0.01 | 2 | no | medium | 5001-5150 (5150) |
-| HR 44 | GridFreqLimit1LowTime | s | 0.01 | 2 | no | medium | 1-65535 (6) |
-| HR 45 | GridFreqLimit1HighTime | s | 0.01 | 2 | no | medium | 1-65535 (6) |
-| HR 46 | GridFreqLimit2Low | Hz | 0.01 | 2 | no | medium | 4750 (4750) |
-| HR 47 | GridFreqLimit2High | Hz | 0.01 | 2 | no | medium | 5150 (5150) |
-| HR 48 | GridFreqLimit2LowTime | s | 0.01 | 2 | no | medium | 1-65535 (6) |
-| HR 49 | GridFreqLimit2HighTime | s | 0.01 | 2 | no | medium | 1-65535 (6) |
-| HR 50 | GridFreqLimit3Low | Hz | 0.01 | 2 | no | medium | 4500-4750 (4750) |
-| HR 51 | GridFreqLimit3High | Hz | 0.01 | 2 | no | medium | 5150-6700 (5150) |
-| HR 52 | GridFreqLimit3LowTime | s | 0.01 | 2 | no | medium | 1-65535 (6) |
-| HR 53 | GridFreqLimit3HighTime | s | 0.01 | 2 | no | medium | 1-65535 (6) |
-| HR 54 | MaxQPercentForQV | % | 1 | 0 | no | medium | 0-80, 100-180 (30) |
-| HR 55 | V1L | V | 0.1 | 1 | no | medium | any value (2070) |
-| HR 56 | V2L | V | 0.1 | 1 | no | medium | 0-2299 (1920) |
-| HR 57 | V1H | V | 0.1 | 1 | no | medium | 0-3200 (2520) |
-| HR 58 | V2H | V | 0.1 | 1 | no | medium | 2301-3200 (2600) |
-| HR 59 | ReactivePowerCMDType | enum | — | — | no | medium | 0-7 (0) |
-| HR 60 | ActivePowerPercentCMD | % | 1 | 0 | no | medium | 0-100 (100) |
-| HR 61 | ReactivePowerPercentCMD | % | 1 | 0 | no | medium | 0-80 (0) |
-| HR 62 | PFCMD | — (PF) | 0.001 | 3 | no | medium | 750-1000, 1750-2000 (1000) |
+| HR 25 | GridVoltConnLow | V | 0.1 | 1 | no | medium | Modbus 0-2299 (1920) |
+| HR 26 | GridVoltConnHigh | V | 0.1 | 1 | no | medium | Modbus 2301-3200 (2600) |
+| HR 27 | GridFreqConnLow | Hz | 0.01 | 2 | no | medium | Modbus 4500-4999 (4750) |
+| HR 28 | GridFreqConnHigh | Hz | 0.01 | 2 | no | medium | Modbus 5001-6700 (5150) |
+| HR 29 | GridVoltLimit1Low | V | 0.1 | 1 | no | medium | Modbus 0-2299; follows HR 33 (1840) |
+| HR 30 | GridVoltLimit1High | V | 0.1 | 1 | no | medium | Modbus 2301-3200; follows HR 34 (2645) |
+| HR 31 | GridVoltLimit1LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (6) |
+| HR 32 | GridVoltLimit1HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (6) |
+| HR 33 | GridVoltLimit2Low | V | 0.1 | 1 | no | medium | Modbus 0-2299; follows HR 29, HR 37 (1840) |
+| HR 34 | GridVoltLimit2High | V | 0.1 | 1 | no | medium | Modbus 2301-3200; follows HR 30, HR 38 (2645) |
+| HR 35 | GridVoltLimit2LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (6) |
+| HR 36 | GridVoltLimit2HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (6) |
+| HR 37 | GridVoltLimit3Low | V | 0.1 | 1 | no | medium | Modbus 0-2299; follows HR 33 (1840) |
+| HR 38 | GridVoltLimit3High | V | 0.1 | 1 | no | medium | Modbus 2301-3200; follows HR 34 (2645) |
+| HR 39 | GridVoltLimit3LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (6) |
+| HR 40 | GridVoltLimit3HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (6) |
+| HR 41 | GridVoltMovAvgHigh | V | 0.1 | 1 | no | medium | Modbus 2301-3200 (2600) |
+| HR 42 | GridFreqLimit1Low | Hz | 0.01 | 2 | no | medium | Modbus 4500-5999; follows HR 46 (4750) |
+| HR 43 | GridFreqLimit1High | Hz | 0.01 | 2 | no | medium | Modbus 5001-6700; follows HR 47 (5150) |
+| HR 44 | GridFreqLimit1LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (6) |
+| HR 45 | GridFreqLimit1HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (6) |
+| HR 46 | GridFreqLimit2Low | Hz | 0.01 | 2 | no | medium | Modbus 4500-5999; follows HR 42, HR 50 (4750) |
+| HR 47 | GridFreqLimit2High | Hz | 0.01 | 2 | no | medium | Modbus 5001-6700; follows HR 43, HR 51 (5150) |
+| HR 48 | GridFreqLimit2LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (6) |
+| HR 49 | GridFreqLimit2HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (6) |
+| HR 50 | GridFreqLimit3Low | Hz | 0.01 | 2 | no | medium | Modbus 4500-5999; follows HR 46 (4750) |
+| HR 51 | GridFreqLimit3High | Hz | 0.01 | 2 | no | medium | Modbus 5001-6700; follows HR 47 (5150) |
+| HR 52 | GridFreqLimit3LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (6) |
+| HR 53 | GridFreqLimit3HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (6) |
+| HR 54 | MaxQPercentForQV | % | 1 | 0 | no | medium | Modbus 0-80, 100-180 (30) |
+| HR 55 | V1L | V | 0.1 | 1 | no | medium | Modbus 0-65535 (2070) |
+| HR 56 | V2L | V | 0.1 | 1 | no | medium | Modbus 0-2299 (1920) |
+| HR 57 | V1H | V | 0.1 | 1 | no | medium | Modbus 0-3200 (2520) |
+| HR 58 | V2H | V | 0.1 | 1 | no | medium | Modbus 2301-3200 (2600) |
+| HR 59 | ReactivePowerCMDType | enum | — | — | no | medium | Modbus 0-7 (0) |
+| HR 60 | ActivePowerPercentCMD | % | 1 | 0 | no | medium | Modbus 0-100 (100) |
+| HR 61 | ReactivePowerPercentCMD | % | 1 | 0 | no | medium | Modbus 0-80 (0) |
+| HR 62 | PFCMD | — | 0.001 | 3 | no | medium | Modbus 750-1000, 1750-2000 (1000) |
 
 ### Where each register lives (XR 60)
 
@@ -509,46 +514,47 @@ Connect Low(Hz)" / "High(Hz)") and HR 60 (p.22, p.41 "Active Power Percent(%)").
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 25 | GridVoltConnLow | — | — | — | no | n/a (inherited) | 0-2399 (2200) |
-| HR 26 | GridVoltConnHigh | — | — | — | no | n/a (inherited) | 2401-3200 (2520) |
-| HR 27 | GridFreqConnLow | — | — | — | no | n/a (inherited) | 4500-5999 (5950) |
-| HR 28 | GridFreqConnHigh | — | — | — | no | n/a (inherited) | 5001-6700 (6010) |
-| HR 29 | GridVoltLimit1Low | V | 0.1 | 1 | no | medium | 1200-2399 (2112) |
-| HR 30 | GridVoltLimit1High | V | 0.1 | 1 | no | medium | 2401-2880 (2640) |
-| HR 31 | GridVoltLimit1LowTime | s | 0.01 | 2 | no | medium | 1-65535 (2100) |
-| HR 32 | GridVoltLimit1HighTime | s | 0.01 | 2 | no | medium | 1-65535 (1300) |
-| HR 33 | GridVoltLimit2Low | V | 0.1 | 1 | no | medium | 1200-2112 (1200) |
-| HR 34 | GridVoltLimit2High | V | 0.1 | 1 | no | medium | 2640-2880 (2880) |
-| HR 35 | GridVoltLimit2LowTime | s | 0.01 | 2 | no | medium | 1-65535 (200) |
-| HR 36 | GridVoltLimit2HighTime | s | 0.01 | 2 | no | medium | 1-65535 (16) |
-| HR 37 | GridVoltLimit3Low | V | 0.1 | 1 | no | medium | 0-1200 (1200) |
-| HR 38 | GridVoltLimit3High | V | 0.1 | 1 | no | medium | 2880-3200 (2880) |
-| HR 39 | GridVoltLimit3LowTime | s | 0.01 | 2 | no | medium | 1-65535 (200) |
-| HR 40 | GridVoltLimit3HighTime | s | 0.01 | 2 | no | medium | 1-65535 (16) |
-| HR 41 | GridVoltMovAvgHigh | V | 0.1 | 1 | no | medium | 2401-3200 (2640) |
-| HR 42 | GridFreqLimit1Low | Hz | 0.01 | 2 | no | medium | 5650-5999 (5850) |
-| HR 43 | GridFreqLimit1High | Hz | 0.01 | 2 | no | medium | 5001-6200 (6120) |
-| HR 44 | GridFreqLimit1LowTime | s | 0.01 | 2 | no | medium | 1-65535 (30000) |
-| HR 45 | GridFreqLimit1HighTime | s | 0.01 | 2 | no | medium | 1-65535 (30000) |
-| HR 46 | GridFreqLimit2Low | Hz | 0.01 | 2 | no | medium | 5650-5850 (5650) |
-| HR 47 | GridFreqLimit2High | Hz | 0.01 | 2 | no | medium | 6120-6200 (6200) |
-| HR 48 | GridFreqLimit2LowTime | s | 0.01 | 2 | no | medium | 1-65535 (16) |
-| HR 49 | GridFreqLimit2HighTime | s | 0.01 | 2 | no | medium | 1-65535 (16) |
-| HR 50 | GridFreqLimit3Low | Hz | 0.01 | 2 | no | medium | 4500-5650 (5650) |
-| HR 51 | GridFreqLimit3High | Hz | 0.01 | 2 | no | medium | 6200-6700 (6200) |
-| HR 52 | GridFreqLimit3LowTime | s | 0.01 | 2 | no | medium | 1-65535 (16) |
-| HR 53 | GridFreqLimit3HighTime | s | 0.01 | 2 | no | medium | 1-65535 (16) |
-| HR 54 | MaxQPercentForQV | — | — | — | no | n/a (inherited) | 0-80 (44) |
-| HR 55 | V1L | — | — | — | no | n/a (inherited) | any word (2352) |
-| HR 56 | V2L | — | — | — | no | n/a (inherited) | 0-2399 (2208) |
-| HR 57 | V1H | — | — | — | no | n/a (inherited) | 0-3200 (2448) |
-| HR 58 | V2H | — | — | — | no | n/a (inherited) | 2401-3200 (2592) |
-| HR 59 | ReactivePowerCMDType | — | — | — | no | n/a (inherited) | 0-7 (0) |
-| HR 60 | ActivePowerPercentCMD | — | — | — | no | n/a (inherited) | 0-100 (100) |
-| HR 61 | ReactivePowerPercentCMD | — | — | — | no | n/a (inherited) | 0-80, 100 (100) |
-| HR 62 | PFCMD | — | — | — | no | n/a (inherited) | 750-1000, 1750-2000 (1000) |
+| HR 25 | GridVoltConnLow | — | — | — | no | n/a (inherited) | Modbus 0-2399 (2200) |
+| HR 26 | GridVoltConnHigh | — | — | — | no | n/a (inherited) | Modbus 2401-3200 (2520) |
+| HR 27 | GridFreqConnLow | — | — | — | no | n/a (inherited) | Modbus 4500-5999 (5950) |
+| HR 28 | GridFreqConnHigh | — | — | — | no | n/a (inherited) | Modbus 5001-6700 (6010) |
+| HR 29 | GridVoltLimit1Low | V | 0.1 | 1 | no | medium | Modbus 1200-2399 (2112) |
+| HR 30 | GridVoltLimit1High | V | 0.1 | 1 | no | medium | Modbus 2401-2880 (2640) |
+| HR 31 | GridVoltLimit1LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (2100) |
+| HR 32 | GridVoltLimit1HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (1300) |
+| HR 33 | GridVoltLimit2Low | V | 0.1 | 1 | no | medium | Modbus 1200-2112 (1200) |
+| HR 34 | GridVoltLimit2High | V | 0.1 | 1 | no | medium | Modbus 2640-2880 (2880) |
+| HR 35 | GridVoltLimit2LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (200) |
+| HR 36 | GridVoltLimit2HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) |
+| HR 37 | GridVoltLimit3Low | V | 0.1 | 1 | no | medium | Modbus 0-1200 (1200) |
+| HR 38 | GridVoltLimit3High | V | 0.1 | 1 | no | medium | Modbus 2880-3200 (2880) |
+| HR 39 | GridVoltLimit3LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (200) |
+| HR 40 | GridVoltLimit3HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) |
+| HR 41 | GridVoltMovAvgHigh | V | 0.1 | 1 | no | medium | Modbus 2401-3200 (2640) |
+| HR 42 | GridFreqLimit1Low | Hz | 0.01 | 2 | no | medium | Modbus 5650-5999 (5850) |
+| HR 43 | GridFreqLimit1High | Hz | 0.01 | 2 | no | medium | Modbus 5001-6200 (6120) |
+| HR 44 | GridFreqLimit1LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (30000) |
+| HR 45 | GridFreqLimit1HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (30000) |
+| HR 46 | GridFreqLimit2Low | Hz | 0.01 | 2 | no | medium | Modbus 5650-5850 (5650) |
+| HR 47 | GridFreqLimit2High | Hz | 0.01 | 2 | no | medium | Modbus 6120-6200 (6200) |
+| HR 48 | GridFreqLimit2LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) |
+| HR 49 | GridFreqLimit2HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) |
+| HR 50 | GridFreqLimit3Low | Hz | 0.01 | 2 | no | medium | Modbus 4500-5650 (5650) |
+| HR 51 | GridFreqLimit3High | Hz | 0.01 | 2 | no | medium | Modbus 6200-6700 (6200) |
+| HR 52 | GridFreqLimit3LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) |
+| HR 53 | GridFreqLimit3HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) |
+| HR 54 | MaxQPercentForQV | — | — | — | no | n/a (inherited) | Modbus 0-80 (44) |
+| HR 55 | V1L | — | — | — | no | n/a (inherited) | Modbus 0-65535 (2352) |
+| HR 56 | V2L | — | — | — | no | n/a (inherited) | Modbus 0-2399 (2208) |
+| HR 57 | V1H | — | — | — | no | n/a (inherited) | Modbus 0-3200 (2448) |
+| HR 58 | V2H | — | — | — | no | n/a (inherited) | Modbus 2401-3200 (2592) |
+| HR 59 | ReactivePowerCMDType | — | — | — | no | n/a (inherited) | Modbus 0-7 (0) |
+| HR 60 | ActivePowerPercentCMD | — | — | — | no | n/a (inherited) | Modbus 0-100 (100) |
+| HR 61 | ReactivePowerPercentCMD | — | — | — | no | n/a (inherited) | Modbus 0-80, 100 (100) |
+| HR 62 | PFCMD | — | — | — | no | n/a (inherited) | Modbus 750-1000, 1750-2000 (1000) |
 
 - **HR 29-53 are live: the GridBOSS runs its own grid protection.** `0x08035268` checks the voltage and `0x08035A68` the frequency, each against three levels. Tripping raises warnings W017 and W018 ([GB-IR120_130](GB-IR120_130-status-frequency.md)).
 - **Trip times are 0.01 s**, or 0.1 s with [HR 179 bit 5](HR176_180-power-caps-fans-FunctionEn2.md#gridboss) set. The defaults read that way are the IEEE 1547 times: 21 s, 13 s, 2 s and 0.16 s for voltage, 300 s and 0.16 s for frequency.

@@ -238,6 +238,45 @@ HR:
   22: {field: StartPVVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 1400-4500, pdf: 900-5000}}
   23: {field: ConnectTime, unit: s, scale: 1, decimals: 0, rating: high, range: {write: 0-600, manual: 1-600, pdf: 30-600}, note: "The manual range is the Lux version's."}
   24: {field: ReconnectTime, unit: s, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-3600, manual: 1-600, pdf: 0-900}, note: "The manual range is the Lux version's."}
+  25: {field: GridVoltConnLow, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 0-2299}, default: 1920}
+  26: {field: GridVoltConnHigh, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 2301-3200}, default: 2600}
+  27: {field: GridFreqConnLow, unit: Hz, scale: 0.01, decimals: 2, rating: high, range: {write: 4500-5999}, default: 4750}
+  28: {field: GridFreqConnHigh, unit: Hz, scale: 0.01, decimals: 2, rating: high, range: {write: 5001-6700}, default: 5150}
+  29: {field: GridVoltLimit1Low, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 0-2299}, default: 1840}
+  30: {field: GridVoltLimit1High, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 2301-3200}, default: 2645}
+  31: {field: GridVoltLimit1LowTime, unit: s, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 1-65535}, default: 6}
+  32: {field: GridVoltLimit1HighTime, unit: s, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 1-65535}, default: 6}
+  33: {field: GridVoltLimit2Low, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 0-2299}, default: 1840}
+  34: {field: GridVoltLimit2High, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 2301-3200}, default: 2645}
+  35: {field: GridVoltLimit2LowTime, unit: s, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 1-65535}, default: 6}
+  36: {field: GridVoltLimit2HighTime, unit: s, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 1-65535}, default: 6}
+  37: {field: GridVoltLimit3Low, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 0-2299}, default: 1840}
+  38: {field: GridVoltLimit3High, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 2301-3200}, default: 2645}
+  39: {field: GridVoltLimit3LowTime, unit: s, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 1-65535}, default: 6}
+  40: {field: GridVoltLimit3HighTime, unit: s, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 1-65535}, default: 6}
+  41: {field: GridVoltMovAvgHigh, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 2301-3200}, default: 2600, note: "The averaging isn't traced."}
+  42: {field: GridFreqLimit1Low, unit: Hz, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 4500-5999}, default: 4750}
+  43: {field: GridFreqLimit1High, unit: Hz, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 5001-6700}, default: 5150}
+  44: {field: GridFreqLimit1LowTime, unit: s, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 1-65535}, default: 6}
+  45: {field: GridFreqLimit1HighTime, unit: s, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 1-65535}, default: 6}
+  46: {field: GridFreqLimit2Low, unit: Hz, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 4500-5999}, default: 4750}
+  47: {field: GridFreqLimit2High, unit: Hz, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 5001-6700}, default: 5150}
+  48: {field: GridFreqLimit2LowTime, unit: s, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 1-65535}, default: 6}
+  49: {field: GridFreqLimit2HighTime, unit: s, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 1-65535}, default: 6}
+  50: {field: GridFreqLimit3Low, unit: Hz, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 4500-5999}, default: 4750}
+  51: {field: GridFreqLimit3High, unit: Hz, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 5001-6700}, default: 5150}
+  52: {field: GridFreqLimit3LowTime, unit: s, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 1-65535}, default: 6}
+  53: {field: GridFreqLimit3HighTime, unit: s, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 1-65535}, default: 6}
+  54: {field: MaxQPercentForQV, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-80}, default: 30, note: "How it is used isn't traced."}
+  55: {field: V1L, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-65535}, note: "How it is used isn't traced."}
+  56: {field: V2L, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-2299}, default: 1920, note: "How it is used isn't traced."}
+  57: {field: V1H, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-3200}, default: 2520, note: "How it is used isn't traced."}
+  58: {field: V2H, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2301-3200}, default: 2600, note: "How it is used isn't traced."}
+  59: {field: ReactivePowerCMDType, unit: enum, rating: high, range: {write: 0-7}, default: 0, values: {0: "Unity power factor", 1: "Fixed power factor (HR 62)", 2: "Watt-var curve", 4: "Capacitive reactive power (HR 61)", 5: "Inductive reactive power (HR 61)", 6: "Volt-var curve", 7: "Dynamic volt-var curve"}, note: "A write of 3 is accepted, but the DSP ignores it."}
+  60: {field: ActivePowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-100}, default: 100}
+  61: {field: ReactivePowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-80, pdf: 0-60}, default: 100, note: "The default is outside the range that a write accepts."}
+  62: {field: PFCMD, scale: 0.001, decimals: 3, rating: high, range: {write: 750-1000}, default: 1000, note: "The other direction was refused with the defaults loaded."}
+  63: {field: PowerSoftStartSlope, unit: ‰/min, scale: 1, decimals: 0, rating: {name: high, unit: medium}, range: {write: 0-60000}, default: 0, note: "The unit isn't traced. The Modbus PDF's 1-4000 doesn't hold."}
   103: {field: MaxBackFlow, unit: kW, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 0-255, write: 0-255}, default: 120, needs: HR 21 bit 15, note: "Clearing HR 21 bit 15, or setting HR 110 bit 1, zeroes it."}
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
   120 b1-3:
@@ -248,7 +287,10 @@ HR:
   120 b7: {field: stSysEnable_GenChargeType, unit: enum, rating: low, range: {write: 0-1}, default: 0, note: "Stored, but nothing acts on it. HR 179 bit 9 makes this choice."}
   176: {field: MaxGridInputPower, unit: kW, rating: {name: high, unit: medium}, range: {write: 0-65535}, default: 65535}
 tranche: {0: 1.2, 1: 1.1, 2: 6, 3: 6, 4: 6, 5: 6, 6: 6, 7: "—", 8: "—", 9: "—", 10: "—", 11: "0 cmd", 12: 6, 13: 6, 14: 6,
-  15: 6, 16: 6, 20: 6, 21: 3.4, 22: 6, 23: 6, 24: 6, 103: 5, 120: 6, 176: 6}
+  15: 6, 16: 6, 20: 6, 21: 3.4, 22: 6, 23: 6, 24: 6, 25: 6, 26: 6, 27: 6, 28: 6, 29: "4 grid-uv", 30: "4 grid-ov", 31: 6,
+  32: 6, 33: "4 grid-uv", 34: "4 grid-ov", 35: 6, 36: 6, 37: "4 grid-uv", 38: "4 grid-ov", 39: 6, 40: 6, 41: 6, 42: "4
+  grid-uf", 43: "4 grid-of", 44: 6, 45: 6, 46: "4 grid-uf", 47: "4 grid-of", 48: 6, 49: 6, 50: "4 grid-uf", 51: "4 grid-of",
+  52: 6, 53: 6, 54: 6, 55: 6, 56: 6, 57: 6, 58: 6, 59: 6, 60: 6, 61: 6, 62: 6, 63: 6, 103: 5, 120: 6, 176: 6}
 limits:
   soc-cutoff:
     125: {min: 0, max: HR 105}

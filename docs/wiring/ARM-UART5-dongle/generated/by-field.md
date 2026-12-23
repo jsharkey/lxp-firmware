@@ -281,6 +281,45 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `StartPVVolt` | The PV voltage at which the unit starts to use PV. | — | **HR 22** | — | HR 22 | HR 22 |
 | `ConnectTime` | How long the grid must stay within its limits (HR 25-28) before the unit first connects. | HR 23 | **HR 23** | HR 23 | HR 23 | HR 23 |
 | `ReconnectTime` | How long the unit waits after a grid trip before it connects again. | HR 24 | **HR 24** | HR 24 | HR 24 | **HR 24** |
+| `GridVoltConnLow` | The grid voltage must be above this for the unit to connect. | HR 25 | **HR 25** | HR 25 | HR 25 | HR 25 |
+| `GridVoltConnHigh` | The grid voltage must be below this for the unit to connect. | HR 26 | **HR 26** | HR 26 | HR 26 | HR 26 |
+| `GridFreqConnLow` | The grid frequency must be above this for the unit to connect. | HR 27 | **HR 27** | HR 27 | HR 27 | HR 27 |
+| `GridFreqConnHigh` | The grid frequency must be below this for the unit to connect. | HR 28 | **HR 28** | HR 28 | HR 28 | HR 28 |
+| `GridVoltLimit1Low` | The unit trips when the voltage stays below this for the level 1 trip time (HR 31). | HR 29 | **HR 29** | HR 29 | HR 29 | HR 29 |
+| `GridVoltLimit1High` | The unit trips when the voltage stays above this for the level 1 trip time (HR 32). | HR 30 | **HR 30** | HR 30 | HR 30 | HR 30 |
+| `GridVoltLimit1LowTime` | How long the voltage must stay past the level 1 trip point (HR 29) before the unit trips. | HR 31 | **HR 31** | HR 31 | HR 31 | HR 31 |
+| `GridVoltLimit1HighTime` | How long the voltage must stay past the level 1 trip point (HR 30) before the unit trips. | HR 32 | **HR 32** | HR 32 | HR 32 | HR 32 |
+| `GridVoltLimit2Low` | The unit trips when the voltage stays below this for the level 2 trip time (HR 35). | HR 33 | **HR 33** | HR 33 | HR 33 | HR 33 |
+| `GridVoltLimit2High` | The unit trips when the voltage stays above this for the level 2 trip time (HR 36). | HR 34 | **HR 34** | HR 34 | HR 34 | HR 34 |
+| `GridVoltLimit2LowTime` | How long the voltage must stay past the level 2 trip point (HR 33) before the unit trips. | HR 35 | **HR 35** | HR 35 | HR 35 | HR 35 |
+| `GridVoltLimit2HighTime` | How long the voltage must stay past the level 2 trip point (HR 34) before the unit trips. | HR 36 | **HR 36** | HR 36 | HR 36 | HR 36 |
+| `GridVoltLimit3Low` | The unit trips when the voltage stays below this for the level 3 trip time (HR 39). | HR 37 | **HR 37** | HR 37 | HR 37 | HR 37 |
+| `GridVoltLimit3High` | The unit trips when the voltage stays above this for the level 3 trip time (HR 40). | HR 38 | **HR 38** | HR 38 | HR 38 | HR 38 |
+| `GridVoltLimit3LowTime` | How long the voltage must stay past the level 3 trip point (HR 37) before the unit trips. | HR 39 | **HR 39** | HR 39 | HR 39 | HR 39 |
+| `GridVoltLimit3HighTime` | How long the voltage must stay past the level 3 trip point (HR 38) before the unit trips. | HR 40 | **HR 40** | HR 40 | HR 40 | HR 40 |
+| `GridVoltMovAvgHigh` | Over-voltage trip point for a moving average of the grid voltage. | — | **HR 41** | — | HR 41 | HR 41 |
+| `GridFreqLimit1Low` | The unit trips when the frequency stays below this for the level 1 trip time (HR 44). | HR 42 | **HR 42** | HR 42 | HR 42 | HR 42 |
+| `GridFreqLimit1High` | The unit trips when the frequency stays above this for the level 1 trip time (HR 45). | HR 43 | **HR 43** | HR 43 | HR 43 | HR 43 |
+| `GridFreqLimit1LowTime` | How long the frequency must stay past the level 1 trip point (HR 42) before the unit trips. | HR 44 | **HR 44** | HR 44 | HR 44 | HR 44 |
+| `GridFreqLimit1HighTime` | How long the frequency must stay past the level 1 trip point (HR 43) before the unit trips. | HR 45 | **HR 45** | HR 45 | HR 45 | HR 45 |
+| `GridFreqLimit2Low` | The unit trips when the frequency stays below this for the level 2 trip time (HR 48). | HR 46 | **HR 46** | HR 46 | HR 46 | HR 46 |
+| `GridFreqLimit2High` | The unit trips when the frequency stays above this for the level 2 trip time (HR 49). | HR 47 | **HR 47** | HR 47 | HR 47 | HR 47 |
+| `GridFreqLimit2LowTime` | How long the frequency must stay past the level 2 trip point (HR 46) before the unit trips. | HR 48 | **HR 48** | HR 48 | HR 48 | HR 48 |
+| `GridFreqLimit2HighTime` | How long the frequency must stay past the level 2 trip point (HR 47) before the unit trips. | HR 49 | **HR 49** | HR 49 | HR 49 | HR 49 |
+| `GridFreqLimit3Low` | The unit trips when the frequency stays below this for the level 3 trip time (HR 52). | HR 50 | **HR 50** | HR 50 | HR 50 | HR 50 |
+| `GridFreqLimit3High` | The unit trips when the frequency stays above this for the level 3 trip time (HR 53). | HR 51 | **HR 51** | HR 51 | HR 51 | HR 51 |
+| `GridFreqLimit3LowTime` | How long the frequency must stay past the level 3 trip point (HR 50) before the unit trips. | HR 52 | **HR 52** | HR 52 | HR 52 | HR 52 |
+| `GridFreqLimit3HighTime` | How long the frequency must stay past the level 3 trip point (HR 51) before the unit trips. | HR 53 | **HR 53** | HR 53 | HR 53 | HR 53 |
+| `MaxQPercentForQV` | The largest reactive power of the Q(V) curve, in % of rated power. | — | HR 54 | — | HR 54 | HR 54 |
+| `V1L` | The first under-voltage point of the Q(V) curve. | — | HR 55 | — | HR 55 | HR 55 |
+| `V2L` | The second under-voltage point of the Q(V) curve. | — | HR 56 | — | HR 56 | HR 56 |
+| `V1H` | The first over-voltage point of the Q(V) curve. | — | HR 57 | — | HR 57 | HR 57 |
+| `V2H` | The second over-voltage point of the Q(V) curve. | — | HR 58 | — | HR 58 | HR 58 |
+| `ReactivePowerCMDType` | How the unit chooses its reactive power. | HR 59 | **HR 59** | HR 59 | HR 59 | HR 59 |
+| `ActivePowerPercentCMD` | The most active power the unit puts out, in % of rated power. | HR 60 | **HR 60** | HR 60 | HR 60 | HR 60 |
+| `ReactivePowerPercentCMD` | The reactive power for modes 4 and 5 of HR 59, in % of rated power. | HR 61 | **HR 61** | HR 61 | HR 61 | HR 61 |
+| `PFCMD` | The power factor for mode 1 of HR 59. 750-1000 is one direction and 1750-2000 the other, where 1000 and 2000 are a power factor of 1. | HR 62 | **HR 62** | HR 62 | HR 62 | HR 62 |
+| `PowerSoftStartSlope` | How fast the output power rises after the unit connects. | HR 63 | HR 63 | HR 63 | HR 63 | HR 63 |
 | `MaxBackFlow` | Cap on the power sent out to the grid. It only matters while export is enabled (HR 21 bit 15). | HR 103 | **HR 103** | HR 103 | HR 103 | HR 103 |
 | `MaxGridInputPower` | Cap on the power drawn from the grid. How the firmware keeps to it is not traced. | **HR 176** | HR 176 | **HR 176** | HR 176 | HR 176 |
 | `stSysEnable_HalfHourACChrStartEn` | By the Modbus PDF, the enable for the half-hour schedule table in HR 126-131. No reader is traced. | HR 120 b0 | HR 120 b0 | HR 120 b0 | HR 120 b0 | HR 120 b0 |

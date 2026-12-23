@@ -251,6 +251,45 @@ HR:
   22: {field: StartPVVolt, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 1000-3700}, default: 1200}
   23: {field: ConnectTime, unit: s, scale: 1, decimals: 0, rating: medium, range: {write: 0-600}, default: 30}
   24: {field: ReconnectTime, unit: s, scale: 1, decimals: 0, rating: medium, range: {write: 0-3600}, default: 30}
+  25: {field: GridVoltConnLow, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-2299}, default: 1920}
+  26: {field: GridVoltConnHigh, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2301-3200}, default: 2600}
+  27: {field: GridFreqConnLow, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 4500-4999}, default: 4750}
+  28: {field: GridFreqConnHigh, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 5001-6700}, default: 5150}
+  29: {field: GridVoltLimit1Low, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-2299}, default: 1840}
+  30: {field: GridVoltLimit1High, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2301-3200}, default: 2645}
+  31: {field: GridVoltLimit1LowTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 6, note: "0.1 s with HR 179 bit 5 set."}
+  32: {field: GridVoltLimit1HighTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 6, note: "0.1 s with HR 179 bit 5 set."}
+  33: {field: GridVoltLimit2Low, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-2299}, default: 1840}
+  34: {field: GridVoltLimit2High, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2301-3200}, default: 2645}
+  35: {field: GridVoltLimit2LowTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 6, note: "0.1 s with HR 179 bit 5 set."}
+  36: {field: GridVoltLimit2HighTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 6, note: "0.1 s with HR 179 bit 5 set."}
+  37: {field: GridVoltLimit3Low, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-2299}, default: 1840}
+  38: {field: GridVoltLimit3High, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2301-3200}, default: 2645}
+  39: {field: GridVoltLimit3LowTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 6, note: "0.1 s with HR 179 bit 5 set."}
+  40: {field: GridVoltLimit3HighTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 6, note: "0.1 s with HR 179 bit 5 set."}
+  41: {field: GridVoltMovAvgHigh, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2301-3200}, default: 2600}
+  42: {field: GridFreqLimit1Low, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 4500-5999}, default: 4750}
+  43: {field: GridFreqLimit1High, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 5001-6700}, default: 5150}
+  44: {field: GridFreqLimit1LowTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 6, note: "0.1 s with HR 179 bit 5 set."}
+  45: {field: GridFreqLimit1HighTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 6, note: "0.1 s with HR 179 bit 5 set."}
+  46: {field: GridFreqLimit2Low, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 4500-5999}, default: 4750}
+  47: {field: GridFreqLimit2High, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 5001-6700}, default: 5150}
+  48: {field: GridFreqLimit2LowTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 6, note: "0.1 s with HR 179 bit 5 set."}
+  49: {field: GridFreqLimit2HighTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 6, note: "0.1 s with HR 179 bit 5 set."}
+  50: {field: GridFreqLimit3Low, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 4500-5999}, default: 4750}
+  51: {field: GridFreqLimit3High, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 5001-6700}, default: 5150}
+  52: {field: GridFreqLimit3LowTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 6, note: "0.1 s with HR 179 bit 5 set."}
+  53: {field: GridFreqLimit3HighTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 6, note: "0.1 s with HR 179 bit 5 set."}
+  54: {field: MaxQPercentForQV, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: "0-80, 100-180"}, default: 30}
+  55: {field: V1L, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-65535}, default: 2070}
+  56: {field: V2L, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-2299}, default: 1920}
+  57: {field: V1H, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-3200}, default: 2520}
+  58: {field: V2H, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2301-3200}, default: 2600}
+  59: {field: ReactivePowerCMDType, unit: enum, rating: medium, range: {write: 0-7}, default: 0, note: "3 did nothing in the test. 2 also depends on the grid type."}
+  60: {field: ActivePowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, default: 100}
+  61: {field: ReactivePowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-80}, default: 0}
+  62: {field: PFCMD, scale: 0.001, decimals: 3, rating: medium, range: {write: "750-1000, 1750-2000"}, default: 1000}
+  63: {field: PowerSoftStartSlope, unit: ‰/min, scale: 1, decimals: 0, rating: medium, range: {write: 0-60000}, default: 1000, note: "Used only with HR 21 bit 6 set."}
   103: {field: MaxBackFlow, unit: kW, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-4095}, default: 120, needs: HR 21 bit 15, note: "Clearing HR 21 bit 15, or setting HR 110 bit 1 or 2, zeroes it."}
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
   120 b1-3: {field: stSysEnable_ACChargeType, unit: enum, rating: medium, range: {write: 0-7}, default: 0, note: "Some values stop the AC-charge time windows from applying."}
@@ -259,7 +298,10 @@ HR:
   120 b7: {field: stSysEnable_GenChargeType, unit: enum, rating: low, range: {write: 0-1}, default: 0}
   176: {field: MaxGridInputPower, unit: kW, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-65535}, default: 65535, note: "65535 is no limit."}
 tranche: {0: 1.1, 1: 6, 2: "—", 3: "—", 4: "—", 5: "—", 6: "—", 7: "—", 8: "—", 9: "—", 10: "—", 11: "0 cmd", 12: 6, 13: 6,
-  14: 6, 15: 6, 16: 6, 20: 6, 21: 3.4, 22: 6, 23: 6, 24: 6, 103: 5, 120: 6, 176: 6}
+  14: 6, 15: 6, 16: 6, 20: 6, 21: 3.4, 22: 6, 23: 6, 24: 6, 25: 6, 26: 6, 27: 6, 28: 6, 29: "4 grid-uv", 30: "4 grid-ov",
+  31: 6, 32: 6, 33: "4 grid-uv", 34: "4 grid-ov", 35: 6, 36: 6, 37: "4 grid-uv", 38: "4 grid-ov", 39: 6, 40: 6, 41: 6, 42:
+  "4 grid-uf", 43: "4 grid-of", 44: 6, 45: 6, 46: "4 grid-uf", 47: "4 grid-of", 48: 6, 49: 6, 50: "4 grid-uf", 51: "4
+  grid-of", 52: 6, 53: 6, 54: 6, 55: 6, 56: 6, 57: 6, 58: 6, 59: 6, 60: 6, 61: 6, 62: 6, 63: 6, 103: 5, 120: 6, 176: 6}
 limits:
   soc-cutoff:
     125: {min: 0, max: HR 105}

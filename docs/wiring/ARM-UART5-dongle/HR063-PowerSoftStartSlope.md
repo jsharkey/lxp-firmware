@@ -4,9 +4,10 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 63 | PowerSoftStartSlope | power soft-start (loading) rate | Soft-start (ramp) rate of the inverter's output power. The 12000XP and 6000XP keep it in one byte as value ÷ 10: writes 0-1000, read back in steps of 10, default 100; the 12000XP has no consumer for it. The 18kPV stores 0-60000 as written and copies it into an outbound control frame. The unit is unsettled: the Modbus PDF says ‰/min, the 18kPV v2.4.2 label %/min and Lux %Pn/min. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 63 | PowerSoftStartSlope | Power soft-start rate | How fast the output power rises after the unit connects. **12000XP:** Kept in steps of 10. **18kPV:** The unit isn't traced. The Modbus PDF's 1-4000 doesn't hold. **6000XP:** Kept in steps of 10. **XR 60:** Used only with HR 21 bit 6 set. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ## Behavior
 
@@ -20,9 +21,10 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 63 | PowerSoftStartSlope | ‰/min | 1 (factory resolution 10) | 0 | no | n/a (unused) | 0-1000 in steps of 10 (100) |
+| HR 63 | PowerSoftStartSlope | ‰/min | 1 | 0 | no | n/a (unused) | Modbus 0-1000 (100) |
 
 By name this is the soft-start loading rate: how fast the inverter ramps its output power after start-up or after a
 disturbance (gentle re-connection), just below the grid-code protection block (HR 25-62) in the map. On this model the
@@ -47,9 +49,10 @@ stored value has no effect.
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 63 64 --writes` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 63 | PowerSoftStartSlope | ‰/min | 1 | 0 | no | high name, medium unit | 0-60000 (0 in the cold emulator) |
+| HR 63 | PowerSoftStartSlope | ‰/min | 1 | 0 | no | high name, medium unit | Modbus 0-60000 (0) |
 
 - **Served from:** u16 `0x20008950`, as written, with no ÷10 rounding.
 - **Shown as:** nothing. No VP carries it.
@@ -73,9 +76,10 @@ stored value has no effect.
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 63 | PowerSoftStartSlope | ‰/min | 1 (factory resolution 10) | 0 | no | n/a (unused) | 0-1000 in steps of 10 (100) |
+| HR 63 | PowerSoftStartSlope | ‰/min | 1 | 0 | no | n/a (unused) | Modbus 0-1000 (100) |
 
 - **Served from:** byte `0x200068b4` × 10 (probe `0x1234` → `0x0208`).
 - **Shown as:** nothing on the emulated segment LCD (`tools/seg6k.py`).
@@ -92,9 +96,10 @@ stored value has no effect.
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 63 | PowerSoftStartSlope | ‰/min | 1 | 0 | no | medium | 0-60000 (1000) |
+| HR 63 | PowerSoftStartSlope | ‰/min | 1 | 0 | no | medium | Modbus 0-60000 (1000) |
 
 ### Where each register lives (XR 60)
 
@@ -112,9 +117,10 @@ stored value has no effect.
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 63 | PowerSoftStartSlope | — | — | — | no | n/a (inherited) | 0-60000 (1000) |
+| HR 63 | PowerSoftStartSlope | — | — | — | no | n/a (inherited) | Modbus 0-60000 (1000) |
 
 - **Left over from the inverters' settings block.** Leave it out of a config.
 

@@ -63,6 +63,45 @@ HR:
   22: {field: StartPVVolt, rating: inherited, range: {write: 1400-4500}, default: 1400}
   23: {field: ConnectTime, rating: inherited, range: {write: 0-600}, default: 300}
   24: {field: ReconnectTime, unit: s, scale: 1, decimals: 0, rating: high, range: {write: 0-3600}, default: 300}
+  25: {field: GridVoltConnLow, rating: inherited, range: {write: 0-2399}, default: 2200}
+  26: {field: GridVoltConnHigh, rating: inherited, range: {write: 2401-3200}, default: 2520}
+  27: {field: GridFreqConnLow, rating: inherited, range: {write: 4500-5999}, default: 5950}
+  28: {field: GridFreqConnHigh, rating: inherited, range: {write: 5001-6700}, default: 6010}
+  29: {field: GridVoltLimit1Low, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 1200-2399}, default: 2112, note: "The range is with the defaults loaded."}
+  30: {field: GridVoltLimit1High, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2401-2880}, default: 2640, note: "The range is with the defaults loaded."}
+  31: {field: GridVoltLimit1LowTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 2100, note: "0.1 s with HR 179 bit 5 set."}
+  32: {field: GridVoltLimit1HighTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 1300, note: "0.1 s with HR 179 bit 5 set."}
+  33: {field: GridVoltLimit2Low, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 1200-2112}, default: 1200, note: "The range is with the defaults loaded."}
+  34: {field: GridVoltLimit2High, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2640-2880}, default: 2880, note: "The range is with the defaults loaded."}
+  35: {field: GridVoltLimit2LowTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 200, note: "0.1 s with HR 179 bit 5 set."}
+  36: {field: GridVoltLimit2HighTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 16, note: "0.1 s with HR 179 bit 5 set."}
+  37: {field: GridVoltLimit3Low, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-1200}, default: 1200, note: "Also the lowest generator voltage that is accepted. The range is with the defaults loaded."}
+  38: {field: GridVoltLimit3High, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2880-3200}, default: 2880, note: "Also the highest generator voltage that is accepted. The range is with the defaults loaded."}
+  39: {field: GridVoltLimit3LowTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 200, note: "0.1 s with HR 179 bit 5 set."}
+  40: {field: GridVoltLimit3HighTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 16, note: "0.1 s with HR 179 bit 5 set."}
+  41: {field: GridVoltMovAvgHigh, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2401-3200}, default: 2640}
+  42: {field: GridFreqLimit1Low, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 5650-5999}, default: 5850, note: "The range is with the defaults loaded."}
+  43: {field: GridFreqLimit1High, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 5001-6200}, default: 6120, note: "The range is with the defaults loaded."}
+  44: {field: GridFreqLimit1LowTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 30000, note: "0.1 s with HR 179 bit 5 set."}
+  45: {field: GridFreqLimit1HighTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 30000, note: "0.1 s with HR 179 bit 5 set."}
+  46: {field: GridFreqLimit2Low, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 5650-5850}, default: 5650, note: "The range is with the defaults loaded."}
+  47: {field: GridFreqLimit2High, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 6120-6200}, default: 6200, note: "The range is with the defaults loaded."}
+  48: {field: GridFreqLimit2LowTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 16, note: "0.1 s with HR 179 bit 5 set."}
+  49: {field: GridFreqLimit2HighTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 16, note: "0.1 s with HR 179 bit 5 set."}
+  50: {field: GridFreqLimit3Low, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 4500-5650}, default: 5650, note: "The range is with the defaults loaded."}
+  51: {field: GridFreqLimit3High, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 6200-6700}, default: 6200, note: "The range is with the defaults loaded."}
+  52: {field: GridFreqLimit3LowTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 16, note: "0.1 s with HR 179 bit 5 set."}
+  53: {field: GridFreqLimit3HighTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 16, note: "0.1 s with HR 179 bit 5 set."}
+  54: {field: MaxQPercentForQV, rating: inherited, range: {write: 0-80}, default: 44}
+  55: {field: V1L, rating: inherited, range: {write: 0-65535}, default: 2352}
+  56: {field: V2L, rating: inherited, range: {write: 0-2399}, default: 2208}
+  57: {field: V1H, rating: inherited, range: {write: 0-3200}, default: 2448}
+  58: {field: V2H, rating: inherited, range: {write: 2401-3200}, default: 2592}
+  59: {field: ReactivePowerCMDType, rating: inherited, range: {write: 0-7}, default: 0}
+  60: {field: ActivePowerPercentCMD, rating: inherited, range: {write: 0-100}, default: 100}
+  61: {field: ReactivePowerPercentCMD, rating: inherited, range: {write: "0-80, 100"}, default: 100}
+  62: {field: PFCMD, rating: inherited, range: {write: "750-1000, 1750-2000"}, default: 1000}
+  63: {field: PowerSoftStartSlope, rating: inherited, range: {write: 0-60000}, default: 1000}
   103: {field: MaxBackFlow, rating: inherited, range: {write: 0-255}, default: 120}
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, rating: inherited, range: {write: 0-1}, default: 0}
   120 b1-3: {field: stSysEnable_ACChargeType, rating: inherited, range: {write: 0-7}, default: 0}
