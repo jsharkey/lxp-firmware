@@ -65,11 +65,11 @@ emulator every accepted value left the charge voltage at 65436 and the cut-off a
 - **Settings:** the three lists that stood here were worked through in [docs/63](63-xr60-settings-traced.md), which also corrects them:
   HR 135 and 198 do reach the DSP. Left over: HR 137, 204, HR 21 bit 2 and HR 179 bits 1-3.
 - **Names with no XR 60 document:** most of HR 199-255, whatever the code shows.
-- **Readings:** IR 21, 25, 66, 122, 131, 132, 147, 149, 150, 152, 153, 174, 210, 232-235.
+- **Readings:** worked through in [docs/64](64-xr60-input-registers-traced.md).
 
 ## Reproduce
 
-    python3 tools/xr60_behave.py             # all nine groups, about 1 min on 4 cores
+    python3 tools/xr60_behave.py             # all ten groups, about 1 min on 4 cores
     python3 tools/xr60_dsp.py telemetry      # DSP variable -> IR
     python3 tools/xr60_dsp.py settings       # HR -> DSP variable
     python3 tools/hr_write_order.py --model xr scan

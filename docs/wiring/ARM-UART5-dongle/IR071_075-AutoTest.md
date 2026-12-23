@@ -136,13 +136,13 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 71 b0-3 | AutoTestStart | enum | 1 | 0 | no | low | no |
-| IR 71 b4-7 | ubAutoTestStatus | enum | 1 | 0 | no | low | no |
-| IR 71 b8-11 | ubAutoTestStep | enum | 1 | 0 | no | low | no |
-| IR 72 | wAutoTestLimit | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | no |
-| IR 73 | uwAutoTestDefaultTime | ms | 1 | 0 | no | low | no |
-| IR 74 | uwAutoTestTripValue | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | no |
-| IR 75 | uwAutoTestTripTime | ms | 1 | 0 | no | low | no |
+| IR 71 b0-3 | AutoTestStart | enum | 1 | 0 | no | medium | no |
+| IR 71 b4-7 | ubAutoTestStatus | enum | 1 | 0 | no | medium | no |
+| IR 71 b8-11 | ubAutoTestStep | enum | 1 | 0 | no | medium | no |
+| IR 72 | wAutoTestLimit | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | medium | no |
+| IR 73 | uwAutoTestDefaultTime | s | 0.01 | 2 | no | medium | no |
+| IR 74 | uwAutoTestTripValue | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | medium | no |
+| IR 75 | uwAutoTestTripTime | ms | 1 | 0 | no | medium | no |
 
 ### Where each register lives (XR 60)
 
@@ -158,7 +158,10 @@
 
 | field | basis |
 |---|---|
-| IR 71 b0-3, IR 71 b4-7, IR 71 b8-11, IR 72, IR 73, IR 74, IR 75 | **low:** served, but the meaning is not traced on this model |
+| IR 71 b0-3, IR 71 b4-7, IR 71 b8-11 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): HR 98 = 1 starts it, steps 1-8 run in the order the Modbus PDF lists, and the status goes 0, 1, then 3 (voltage) or 4 (frequency), and 5 at the end. A trip that is too slow gives 2 |
+| IR 72, IR 74 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): IR 72 starts at the step's trip limit and moves toward the grid value, 0.1 V or 0.01 Hz per count; IR 74 is the grid value when it trips |
+| IR 73 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): the step's trip-time setting copied raw. It counts 10 ms, not the Modbus PDF's ms: a setting of 6 passes with a measured 60 ms and fails with 200 ms |
+| IR 75 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): the trip time the DSP measured, in ms |
 
 ## Evidence
 

@@ -180,8 +180,8 @@ the 6000XP's own LCD doesn't show them and its manual is silent.
 | IR 128 | EPSVoltL2N | V | 0.1 | 1 | no | medium | no |
 | IR 129 | Peps_L1N | W | 1 | 0 | no | medium | no |
 | IR 130 | Peps_L2N | W | 1 | 0 | no | medium | no |
-| IR 131 | Seps_L1N | VA | 1 | 0 | no | low | no |
-| IR 132 | Seps_L2N | VA | 1 | 0 | no | low | no |
+| IR 131 | Seps_L1N | VA | 1 | 0 | no | medium | no |
+| IR 132 | Seps_L2N | VA | 1 | 0 | no | medium | no |
 | IR 133 | EepsL1N_day | kWh | 0.1 | 1 | no | low name, medium unit | no |
 | IR 134 | EepsL2N_day | kWh | 0.1 | 1 | no | low name, medium unit | no |
 | IR 135/136 | EepsL1N_all (L/H pair, u32) | kWh | 0.1 | 1 | no | low name, medium unit | no |
@@ -208,7 +208,7 @@ the 6000XP's own LCD doesn't show them and its manual is silent.
 |---|---|
 | IR 127, IR 128 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py offgrid`): the DSP compares each with half of the set output voltage (HR 90), in the same steps as IR 20 |
 | IR 129, IR 130 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py offgrid`): the off-grid overload counts each against 8.1, 10 and 12 kW, half of the levels for the total (16.2, 20 and 24 kW), so watts per leg |
-| IR 131, IR 132 | **low:** Modbus PDF only; it arrives in the DSP telemetry record that carries the EPS values |
+| IR 131, IR 132 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): on split phase and off grid, leg voltage × leg current (120.0 V × 10.00 A = 1200). 0 on grid, and 0 on a unit not set to split phase |
 | IR 133 to IR 137/138 | **low name, medium unit:** black-box: counts 0.1 kWh, but from the total EPS power word, so L1 and L2 always read the same as IR 35. It is not a per-leg figure in the states run |
 
 ## Evidence

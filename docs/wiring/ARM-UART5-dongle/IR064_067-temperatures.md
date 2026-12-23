@@ -163,7 +163,7 @@ The 6000XP manual gives NTC limits (p.56 W013, p.59 E025) but no reading of any 
 |---|---|---|---|---|---|---|---|
 | IR 64 | Tinner | °C | 1 (signed) | 0 | no | low name, medium unit | no |
 | IR 65 | Tradiator1 | °C | 1 (signed) | 0 | no | low name, medium unit | no |
-| IR 66 | Tradiator2 | °C | 1 (signed) | 0 | no | low | no |
+| IR 66 | Tradiator2 | °C | 1 (signed) | 0 | no | low name, medium unit | no |
 | IR 67 | OcpCount | count | 1 | 0 | no | low | no |
 
 ### Where each register lives (XR 60)
@@ -180,7 +180,7 @@ The 6000XP manual gives NTC limits (p.56 W013, p.59 E025) but no reading of any 
 | field | basis |
 |---|---|
 | IR 64, IR 65 | **low name, medium unit:** black-box on the ARM and DSP together (`tools/xr60_behave.py offgrid`): the over-temperature fault comes on when IR 64 or IR 108 goes 5.0 °C over its limit or below −40.0 °C; IR 65 is the third reading the same routine is given (📖). The DSP word is 0.1 °C. Which sensor each one is stays open |
-| IR 66 | **low:** Modbus PDF only. It is a DSP word in the same form as IR 64 and 65, but the over-temperature check does not use it |
+| IR 66 | **low name, medium unit:** black-box on the ARM (`tools/xr60_trace.py inputs`): the cooling fan starts when IR 64, 65, 66 or 108 reaches 75.0 °C, and each drives it the same way, so all four are temperatures with a 0.1 °C word behind them. Which part this one measures stays open |
 | IR 67 | **low:** firmware only: the DSP adds one per hardware over-current (PWM trip) event (📖). No document names it |
 
 ## Evidence

@@ -188,10 +188,10 @@ IR 77 is put together by the bank serializer (emulated, each byte seeded alone):
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 77 bit 0 | ACInputType | enum | 1 | 0 | no | medium | no |
-| IR 77 bit 1 | — | bool | — | — | no | low | no |
-| IR 77 bit 2 | — | bool | — | — | no | low | no |
-| IR 77 bit 3 | — | bool | — | — | no | low | no |
-| IR 77 bit 4 | — | bool | — | — | no | low | no |
+| IR 77 bit 1 | — | bool | — | — | no | medium | no |
+| IR 77 bit 2 | — | bool | — | — | no | medium | no |
+| IR 77 bit 3 | — | bool | — | — | no | medium | no |
+| IR 77 bit 4 | — | bool | — | — | no | medium | no |
 | IR 77 bit 5 | — | bool | — | — | no | low | no |
 | IR 77 bits 6-15 | — | bitfield | — | — | no | low | no |
 
@@ -206,7 +206,9 @@ IR 77 is put together by the bank serializer (emulated, each byte seeded alone):
 | field | basis |
 |---|---|
 | IR 77 bit 0 | **medium:** setting the byte behind this bit makes the firmware count generator energy (IR 124), so it marks the generator as the source |
-| IR 77 bit 1, IR 77 bit 2, IR 77 bit 3, IR 77 bit 4, IR 77 bit 5, IR 77 bits 6-15 | **low:** served; the Modbus PDF does not name this bit and its meaning is not traced |
+| IR 77 bit 1, IR 77 bit 3 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): bit 1 = more than about 135 W flowing in at the generator port with AC couple on; bit 3 = more than about 135 W flowing out with smart load on. The Modbus PDF does not name the bits; the manual describes both uses of the port. Bit 1 also needs a DSP flag that was set by hand |
+| IR 77 bit 2, IR 77 bit 4 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): plain copies of HR 179 bit 11 (AC couple) and bit 13 (smart load) |
+| IR 77 bit 5, IR 77 bits 6-15 | **low:** served; the Modbus PDF does not name this bit and its meaning is not traced |
 
 ## Evidence
 

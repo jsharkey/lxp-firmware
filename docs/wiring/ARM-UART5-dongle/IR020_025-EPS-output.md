@@ -9,11 +9,10 @@
 |---|---|---|---|---|---|
 | IR 20 | VepsR | all | EPS output voltage | Measured output voltage of the backup (EPS, UPS) port, L1-L2. Not a setting. **12000XP:** On-grid it reads a volt or two under the grid voltage. **6000XP:** The LCD shows only the two legs (IR 127 and 128). | HMI trace |
 | IR 21 | RunTrace_NextStatus | 12000XP, 6000XP | Run trace and next status | Two debug codes. No source lists the values. Bits 0-7: Next status; Bits 8-15: Run trace. | HMI trace |
-| IR 21 | ExitReason1 | 18kPV | Exit reason 1 | A raw debug code. No source lists the values. | HMI trace |
-| IR 21 | VepsS | XR 60 (unconfirmed) | EPS voltage S | The Modbus PDF's name. No model is known to serve it. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 21 | ExitReason1 | 18kPV, XR 60 | Exit reason 1 | A raw debug code. No source lists the values. **XR 60:** Four 4-bit codes, one for each of four on-grid states: why the unit last left it. 1 = stop ordered, 2 = fault, 3 = over-current or parallel stop, 7 or 8 = grid lost. | HMI trace |
 | IR 22 | ExitReason2 | 12000XP, 18kPV, XR 60 | Exit reason 2 | A raw debug code. No source lists the values. **12000XP:** The upper 12 bits only. The low four hold a second status that nobody has explained. **XR 60:** Bits 4-7 are set on leaving on-grid running, bits 12-15 on leaving off-grid. | HMI trace |
 | IR 22 | VepsT | 6000XP (unconfirmed) | EPS voltage T | The Modbus PDF's name. No model is known to serve it. **6000XP:** The low four bits are an access level that the LCD menu checks, so it isn't a plain voltage. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 23 | Feps | all | EPS output frequency | Frequency of the backup (EPS) output. | HMI trace |
+| IR 23 | Feps | all | EPS output frequency | Frequency of the backup (EPS) output. **XR 60:** On grid it follows the AC input. Off grid it is the set frequency (HR 91), not a measurement. | HMI trace |
 | IR 24 | Peps | all | EPS active power | Active power of the backup (EPS) output. One of the two terms of the total load (IR 170). **12000XP:** Off-grid only. On-grid, the EPS port's power is in IR 211. | HMI trace |
 | IR 25 | Seps | all | EPS apparent power | Apparent power of the backup (EPS) output. **12000XP:** Off-grid only. | HMI trace |
 
@@ -29,7 +28,7 @@
 
   | | 12000XP | 18kPV | 6000XP | XR 60 |
   |---|---|---|---|---|
-  | IR 21 | `Run_Trace` (high byte), `NextStatus` (low byte) | `ExitReason1` | as the 12000XP | a DSP code word; what writes it wasn't found |
+  | IR 21 | `Run_Trace` (high byte), `NextStatus` (low byte) | `ExitReason1` | as the 12000XP | `ExitReason1`: one 4-bit code for each of four on-grid states |
   | IR 22 | `ExitReason2` upper 12 bits + an unexplained low nibble | `ExitReason2` | low nibble = access level, rest not traced | bits 4-7 = why it left on-grid, bits 12-15 = why it left off-grid |
 
 - **IR 20 isn't zero on-grid.** It is the voltage at the load port, whatever feeds it. Don't use it to tell whether EPS is
@@ -176,11 +175,11 @@ both images handle the same DSP frames alike ([docs/56](../../56-6000xp-dsp-inge
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 20 | VepsR | V | 0.1 | 1 | no | medium | no |
-| IR 21 | VepsS | — | — | — | no | low | no |
+| IR 21 | ExitReason1 | — | — | — | no | low | no |
 | IR 22 | ExitReason2 | — | — | — | no | low | no |
-| IR 23 | Feps | Hz | 0.01 | 2 | no | low name, medium unit | no |
+| IR 23 | Feps | Hz | 0.01 | 2 | no | medium | no |
 | IR 24 | Peps | W | 1 | 0 | no | medium | no |
-| IR 25 | Seps | VA | 1 | 0 | no | low | no |
+| IR 25 | Seps | VA | 1 | 0 | no | medium | no |
 
 ### Where each register lives (XR 60)
 
@@ -198,11 +197,11 @@ both images handle the same DSP frames alike ([docs/56](../../56-6000xp-dsp-inge
 | field | basis |
 |---|---|
 | IR 20 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py offgrid`): the DSP compares it with 95 %, 87.5 %, 80 %, 75 % and 70 % of the set output voltage (HR 90) for its under-voltage fault |
-| IR 21 | **low:** a DSP code word that its debug print also shows, so not a voltage. What writes it wasn't found |
+| IR 21 | **low:** black-box on the ARM and DSP together (`tools/xr60_behave.py status`): four 4-bit codes, one for each of four on-grid DSP states (`0x04`, `0x0c`, `0x10`, `0x14`, lowest nibble first), saying why the unit last left that state. 1 = the ARM ordered a stop, 2 = fault, 3 = over-current or a parallel stop, 7 or 8 = grid lost; the other codes are not decoded. No XR 60 document names it |
 | IR 22 | **low:** firmware only (📖 DSP code): bits 4-7 are set on leaving on-grid or grid-charge running (1, 3, 7, 10, 11), bits 12-15 on leaving off-grid (4, 5, 6, 12). What each value means isn't decoded, and no document names it |
-| IR 23 | **low name, medium unit:** the same DSP word as IR 15, 0.01 Hz. That it is the output frequency when off-grid is Modbus PDF only |
+| IR 23 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): on grid it follows IR 15, or IR 122 while the generator is the source; off grid it is the **set** frequency (HR 91), not a measurement |
 | IR 24 | **medium:** `0x0806b47c` copies the word that feeds the EPS energy counter (IR 35); the energy counters give its unit: the word behind it adds up to 0.1 kWh in the matching counter. If the power flows don't add up, the firmware shows an estimate instead |
-| IR 25 | **low:** Modbus PDF only. It follows its own word (`0x2000e80c`), not IR 24's |
+| IR 25 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): off grid it is output voltage × current (238.0 V × 10.00 A = 2380), or the sum of IR 131 and 132 on split phase. The word is 0 on grid |
 
 ## Evidence
 

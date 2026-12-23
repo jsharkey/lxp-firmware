@@ -72,7 +72,6 @@ The manual's name for this is most likely the schedule's "Peak Limit" block.
 - HR 96: which grid standards set the DSP's system-type bit 3, and so which unit applies.
 - HR 114: which faults the cleared bits are.
 - HR 199-255: most names still come from other models only.
-- Readings: the list in docs/61.
 
 ## Reproduce
 

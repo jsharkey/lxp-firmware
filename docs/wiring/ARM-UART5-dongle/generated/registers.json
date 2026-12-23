@@ -372,12 +372,6 @@
    "topic": "eps",
    "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
   },
-  "VepsS": {
-   "name": "EPS voltage S",
-   "description": "The Modbus PDF's name. No model is known to serve it.",
-   "topic": "eps",
-   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
-  },
   "GenVolt": {
    "name": "Generator voltage",
    "description": "Voltage at the generator port.",
@@ -625,6 +619,34 @@
      "name": "Why the grid or generator connection isn't accepted (1-12)"
     }
    },
+   "topic": "debug",
+   "source": "firmware trace"
+  },
+  "BatFWUpdateResult": {
+   "name": "Battery firmware update result",
+   "description": "Result flags for five device types, read from the code only.",
+   "parts": {
+    "Done": {
+     "bits": "0-4",
+     "name": "Update done"
+    },
+    "Failed": {
+     "bits": "5-9",
+     "name": "Update failed"
+    }
+   },
+   "topic": "debug",
+   "source": "firmware trace"
+  },
+  "DspStartFlags": {
+   "name": "DSP start-up flags",
+   "description": "Internal flags set while the inverter starts up or updates its DSP, read from the code only.",
+   "topic": "debug",
+   "source": "firmware trace"
+  },
+  "ArmEventCount": {
+   "name": "Internal event counter",
+   "description": "Counts events in one module of the ARM firmware, 1 to 65534. Which events is not known.",
    "topic": "debug",
    "source": "firmware trace"
   },
@@ -4685,9 +4707,9 @@
      "space": "IR",
      "register": 21,
      "words": 1,
-     "field": "VepsS",
+     "field": "ExitReason1",
      "rating": "low",
-     "unconfirmed": true,
+     "note": "Four 4-bit codes, one for each of four on-grid states: why the unit last left it. 1 = stop ordered, 2 = fault, 3 = over-current or parallel stop, 7 or 8 = grid lost.",
      "high": false
     },
     {
@@ -4707,10 +4729,8 @@
      "unit": "Hz",
      "scale": 0.01,
      "decimals": 2,
-     "rating": {
-      "name": "low",
-      "unit": "medium"
-     },
+     "rating": "medium",
+     "note": "On grid it follows the AC input. Off grid it is the set frequency (HR 91), not a measurement.",
      "high": false
     },
     {
@@ -4732,7 +4752,7 @@
      "unit": "VA",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "high": false
     },
     {
@@ -5007,10 +5027,7 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": {
-      "name": "low",
-      "unit": "medium"
-     },
+     "rating": "medium",
      "high": false
     },
     {
@@ -5021,7 +5038,7 @@
      "unit": "Hz",
      "scale": 0.01,
      "decimals": 2,
-     "rating": "low",
+     "rating": "medium",
      "high": false
     },
     {
@@ -5139,18 +5156,6 @@
     },
     {
      "space": "IR",
-     "register": 147,
-     "words": 1,
-     "field": "AFCI_ArcCH3",
-     "unit": "raw",
-     "scale": 1,
-     "decimals": 0,
-     "rating": "low",
-     "unconfirmed": true,
-     "high": false
-    },
-    {
-     "space": "IR",
      "register": 148,
      "words": 1,
      "field": "RelayGridReason",
@@ -5161,24 +5166,16 @@
      "space": "IR",
      "register": 149,
      "words": 1,
-     "field": "AFCI_MaxArcCH1",
-     "unit": "raw",
-     "scale": 1,
-     "decimals": 0,
+     "field": "BatFWUpdateResult",
      "rating": "low",
-     "unconfirmed": true,
      "high": false
     },
     {
      "space": "IR",
      "register": 150,
      "words": 1,
-     "field": "AFCI_MaxArcCH2",
-     "unit": "raw",
-     "scale": 1,
-     "decimals": 0,
+     "field": "DspStartFlags",
      "rating": "low",
-     "unconfirmed": true,
      "high": false
     },
     {
@@ -5193,12 +5190,11 @@
      "space": "IR",
      "register": 152,
      "words": 1,
-     "field": "AFCI_MaxArcCH4",
-     "unit": "raw",
+     "field": "ArmEventCount",
+     "unit": "count",
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "unconfirmed": true,
      "high": false
     },
     {

@@ -187,8 +187,11 @@ the GEN-port power on generator input or while AC coupling is engaged. See
 
 | field | basis |
 |---|---|
-| IR 68 to IR 80 | **low:** served, but the meaning is not traced on this model |
-| IR 114 | **low:** served as a 0.1 W word ÷ 10; which load it covers is not traced |
+| IR 68, IR 76 | **low:** firmware only (📖): flag words, with bits for battery updates and CAN among them. Not decoded |
+| IR 78 | **low:** firmware only (📖): hardware version straps, read from DSP pins (bits 0-1, 3-4, 6-8) and one ARM analog input (bits 12-14) |
+| IR 79 | **low:** firmware only (📖): low byte = battery groups on CAN, the highest battery number ÷ 3 rounded up; bit 8 is a flag |
+| IR 80 | **low:** firmware only (📖): battery type and brand bits of HR 0 plus a few version bits |
+| IR 114 | **low:** firmware only (📖): load power worked out from inverter, rectifier, grid and generator-port power, never below 0. With two or more units it is the system total divided by the number of units. No XR 60 document names it |
 | IR 115-119 | **low:** proven to be the same RAM as HR 2-6, whose own rating is low |
 | IR 139 | **low:** not named by the Modbus PDF. Seeding 4000 W with a second power word of 5000 gives 3000, so it is √(S² − P²), a reactive power |
 

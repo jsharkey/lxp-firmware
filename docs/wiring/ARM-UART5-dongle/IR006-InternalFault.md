@@ -97,7 +97,7 @@ both images' state classifier give the same served value in 300/300 runs, non-ze
 
 | field | basis |
 |---|---|
-| IR 6 | **low:** Modbus PDF only; two separate status bytes |
+| IR 6 | **low:** Modbus PDF only. High byte = a DSP fault byte, low byte = warning flags the ARM sets (📖). The codes are not worked out |
 
 ## Evidence
 

@@ -57,12 +57,11 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `Ppv3` | Power of PV input 3 (MPPT 3). | — | **IR 9** | — | IR 9 | — |
 | `NoDisChgReason` | Two debug codes for why the battery may not discharge or charge. | — | **IR 13 b0-7** | — | IR 13 | — |
 | `GridOnOffCount` | How often the unit has switched between grid-tied and off-grid, counting both ways. Wraps at 65535. | — | **IR 14** | — | IR 14 | — |
-| `ExitReason1` | A raw debug code. No source lists the values. | — | **IR 21** | — | — | — |
+| `ExitReason1` | A raw debug code. No source lists the values. | — | **IR 21** | — | IR 21 | — |
 | `Epv3_day` | Energy from PV input 3 today. | — | **IR 30** | — | IR 30 | — |
 | `Epv3_all` | Energy from PV input 3 over the unit's life. | — | **IR 44** | — | IR 44 | — |
 | `VacT` | The Modbus PDF's name. No model is known to serve it. | — | — | IR 14? | — | — |
 | `VepsT` | The Modbus PDF's name. No model is known to serve it. | — | — | IR 22? | — | — |
-| `VepsS` | The Modbus PDF's name. No model is known to serve it. | — | — | — | IR 21? | — |
 | `GenVolt` | Voltage at the generator port. | **IR 121** | **IR 121** | **IR 121** | IR 121 | — |
 | `GenFreq` | Frequency at the generator port. | **IR 122** | **IR 122** | **IR 122** | IR 122 | — |
 | `GenPower` | Power at the GEN port. The port also carries AC-coupled PV, so it isn't always a generator's. | — | **IR 123** | IR 123? | IR 123 | — |
@@ -79,12 +78,12 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `AFCIFlag_SelfTestResult` | Per-channel self-test failure, by the Modbus PDF. Always 0 where we looked, as no code sets it. | IR 144 b4-7 | — | IR 144 b4-7 | — | — |
 | `AFCI_ArcCH1` | The arc-fault board's real-time arc level for this PV channel, in the same (unnamed) unit as HR 180. | IR 145 | — | IR 145 | — | — |
 | `AFCI_ArcCH2` | The arc-fault board's real-time arc level for this PV channel, in the same (unnamed) unit as HR 180. | IR 146 | IR 146? | IR 146 | — | — |
-| `AFCI_ArcCH3` | The arc-fault board's real-time arc level for this PV channel, in the same (unnamed) unit as HR 180. | IR 147 | IR 147? | IR 147 | IR 147? | — |
+| `AFCI_ArcCH3` | The arc-fault board's real-time arc level for this PV channel, in the same (unnamed) unit as HR 180. | IR 147 | IR 147? | IR 147 | — | — |
 | `AFCI_ArcCH4` | The arc-fault board's real-time arc level for this PV channel, in the same (unnamed) unit as HR 180. | IR 148 | IR 148? | IR 148 | — | — |
-| `AFCI_MaxArcCH1` | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. | IR 149 | IR 149? | IR 149 | IR 149? | — |
-| `AFCI_MaxArcCH2` | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. | IR 150 | IR 150? | IR 150 | IR 150? | — |
+| `AFCI_MaxArcCH1` | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. | IR 149 | IR 149? | IR 149 | — | — |
+| `AFCI_MaxArcCH2` | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. | IR 150 | IR 150? | IR 150 | — | — |
 | `AFCI_MaxArcCH3` | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. | IR 151 | IR 151? | IR 151 | — | — |
-| `AFCI_MaxArcCH4` | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. | IR 152 | IR 152? | IR 152 | IR 152? | — |
+| `AFCI_MaxArcCH4` | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. | IR 152 | IR 152? | IR 152 | — | — |
 | `UptimeSeconds` | Free-running seconds counter that wraps at 65536. | IR 123 | — | — | — | — |
 | `StatusBytes` | Two unrelated status bytes. | IR 124 | — | — | — | — |
 | `ArmFlags` | The communication CPU's own flag word. Only some bits are known. | IR 125 | — | IR 125 | — | — |
@@ -94,6 +93,9 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `StatusPre_SubStatus` | Two debug status bytes. The values are undocumented. | — | **IR 145** | — | IR 145 | — |
 | `GenRelayCount` | A count of changes on the hardware input that follows the generator / smart-port relay. | — | — | — | IR 146 | — |
 | `RelayGridReason` | Two debug codes, one byte each. The values aren't decoded. | — | — | — | IR 148 | — |
+| `BatFWUpdateResult` | Result flags for five device types, read from the code only. | — | — | — | IR 149 | — |
+| `DspStartFlags` | Internal flags set while the inverter starts up or updates its DSP, read from the code only. | — | — | — | IR 150 | — |
+| `ArmEventCount` | Counts events in one module of the ARM firmware, 1 to 65534. Which events is not known. | — | — | — | IR 152 | — |
 | `ParallelStartReason` | Why a parallel system isn't allowed to start (1-13). 2, 3 and 4 go with warnings 12, 13 and 15; the rest aren't decoded. | — | — | — | IR 151 | — |
 | `FaultCode` | One bit per active fault; 0 is no fault. What each bit means depends on the model. | — | — | — | — | IR 122 |
 | `WarningCode` | One bit per active warning; 0 is no warning. What each bit means depends on the model. | — | — | — | — | IR 124 |

@@ -93,8 +93,8 @@ Neither is shown on the emulated segment LCD (`tools/seg6k.py`).
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 69 | RunningTime L | s | 1 | 0 | no | low | no |
-| IR 70 | RunningTime H | s | 1 | 0 | no | low | no |
+| IR 69 | RunningTime L | s | 1 | 0 | no | medium | no |
+| IR 70 | RunningTime H | s | 1 | 0 | no | medium | no |
 
 ### Where each register lives (XR 60)
 
@@ -107,7 +107,7 @@ Neither is shown on the emulated segment LCD (`tools/seg6k.py`).
 
 | field | basis |
 |---|---|
-| IR 69, IR 70 | **low:** served, but the meaning is not traced on this model |
+| IR 69, IR 70 | **medium:** black-box on the ARM (`tools/xr60_trace.py inputs`): one 32-bit counter that adds 1 every two half-second ticks. Unlike the 12000XP it counts in every state tried, standby and fault included |
 
 ## Evidence
 
