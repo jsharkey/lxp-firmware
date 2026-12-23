@@ -9,7 +9,7 @@ count / address bytes together with a 20-byte battery image. It then prints
 what the dongle serves (IR 5, 81-84, 95-97, 113; HR 101/102/110/112/113/176/177)
 and the RAM behind it, so you can see:
 
-  * IR 113 packing per role (docs/wiring/ARM-UART5-dongle/IR113-ParallelInfo.md);
+  * IR 113 packing per role (docs/wiring/ARM-UART5-dongle/topics/parallel.md);
   * a battery-shared unit with no BMS of its own serving the relayed battery
     image (the master's) on IR 5 / 81-97;
   * the wider write limits HR 101/102/176/177 get once HR 112 marks the unit

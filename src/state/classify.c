@@ -12,7 +12,7 @@
 bool inv_state_is_canonical(uint8_t m)
 {
     switch (m) {
-    /* Table 9 (IR000-State.md) */
+    /* Table 9 (topics/operating-state.md) */
     case STATE_STANDBY:           /* 0x00 */
     case STATE_FAULT:             /* 0x01 */
     case STATE_PROGRAMMING:       /* 0x02 */
@@ -27,7 +27,7 @@ bool inv_state_is_canonical(uint8_t m)
     case STATE_PV_OFFGRID:        /* 0x80 */
     case STATE_PV_CHARGE_OFFGRID: /* 0x88 */
     case STATE_PV_BAT_OFFGRID:    /* 0xC0 */
-    /* LCD-only status codes (IR000-State.md "On the LCD"): the manual's §17.3
+    /* LCD-only status codes (topics/operating-state.md "On the LCD"): the manual's §17.3
      * table adds these two beyond the Modbus operating-mode table. */
     case 0x11:                    /* Bypass */
     case 0x19:                    /* PV Charge + Bypass */

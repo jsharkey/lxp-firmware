@@ -31,7 +31,7 @@ With `0x2000c869` bit 0 set (HR 1 bit 0, default on) and PV Arc on (HR 179 bit 1
 the ARM is the **Modbus-RTU master** to an external **AFCI (PV arc) board**. It
 polls `01 03 <start> 0004 CRC` for start 0, 5 and 12. Replies are standard RTU,
 big-endian words. The parser `sub_0803da78` fills IR 140-152. Proven black-box with a fake
-board (`tests/arm_sim_uart4.py`). Full chain: [`IR140_152-AFCI`](ARM-UART5-dongle/IR140_152-AFCI.md).
+board (`tests/arm_sim_uart4.py`). Full chain: [`arc-fault`](ARM-UART5-dongle/topics/arc-fault.md).
 With bit 0 clear, the same task runs a func-`04` meter poll instead (W003 on timeout;
 not decoded here).
 

@@ -173,7 +173,7 @@ sub_080352d0 → 0x2000dbc2 → 0x2000d890 bit24 → 0x2000da3a bit4 → telemet
 never leaves the ARM. The config-frame builder `sub_080273b4` copies the whole word
 `0x2000da3a` into header bytes `0x0d`/`0x0e` of every frame, so bit 4 (window active)
 and bit 6 (the HR 75/201 stop) reach the DSP
-([trace](wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#what-hr-75-and-hr-201-stop-on-the-xps)).
+([trace](wiring/ARM-UART5-dongle/topics/schedules.md#what-hr-75-and-hr-201-stop-on-the-xps)).
 
 **Black-box confirmation.** Over the register slave (`tests/arm_sim_modbus.py`):
 set window 0 = 06:00-08:00 (`HR 152/153`), set the clock over the wire

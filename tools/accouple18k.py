@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""18kPV: the AC-couple charge flag that lets the DSP enter IR 0 = 0x60 (IR000-State.md).
+"""18kPV: the AC-couple charge flag that lets the DSP enter IR 0 = 0x60 (topics/operating-state.md).
 
 Runs the ARM's AC-couple evaluator sub_08010a08 over the enable bit (HR 179 bit 11) and SOC, with
 HR 220 = 50 and HR 221 = 90, then the DSP config filler, and prints the flag (0x200098dc bit 7) and

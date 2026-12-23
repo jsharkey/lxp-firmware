@@ -1,100 +1,41 @@
-# Which per-register files have moved to the data.
+# Which file in topics/ explains which registers. Its tables are generated from fields.yaml and models/.
 #
-#   moved:   the file's tables are generated from fields.yaml and models/. Edit the data, never the table.
-#   pending: in the data, but the file's hand-written tables still rule. --check compares the two.
-#
-#   pending_gridboss: the same, for a GB- file: its numbers often mean something else on the inverters.
-#
-# A register in no list is only in its per-register file.
-moved:
-  IR000-State.md: IR 0
-  IR001_003-Vpv1_Vpv3.md: IR 1-3
-  IR004-Vbat.md: IR 4
-  IR005-SOC_SOH.md: IR 5
-  IR006-InternalFault.md: IR 6
-  IR007_009-Ppv1_Ppv3.md: IR 7-9
-  IR010_011-Pcharge_Pdischarge.md: IR 10-11
-  IR012_014-VacR_VacS_VacT.md: IR 12-14
-  IR015-Fac.md: IR 15
-  IR016_017-Pinv_Prec.md: IR 16-17
-  IR018-IinvRMS.md: IR 18
-  IR019-PF.md: IR 19
-  IR020_025-EPS-output.md: IR 20-25
-  IR026_027-Ptogrid_Ptouser.md: IR 26-27
-  IR028_059-energy-counters.md: IR 28-37, IR 40-59
-  IR038_039-Vbus1_Vbus2.md: IR 38-39
-  IR060_063-FaultCode_WarningCode.md: IR 60-63
-  IR064_067-temperatures.md: IR 64-67
-  IR068_139-reserved-gaps.md: IR 68, IR 76, IR 78-80, IR 114-119, IR 139
-  IR069_070-RunningTime.md: IR 69-70
-  IR071_075-AutoTest.md: IR 71-75
-  IR077-ACInputType.md: IR 77
-  IR081_106-BMS.md: IR 81-106
-  IR107-BatVoltSample_INV.md: IR 107
-  IR108_112-aux-temps-dormant.md: IR 108-112
-  IR113-ParallelInfo.md: IR 113
-  IR120-VBusP.md: IR 120
-  IR121_126-generator.md: IR 121-126
-  IR127_138-EPS-split-phase.md: IR 127-138
-  IR140_152-AFCI.md: IR 140-152
-  IR153_235-beyond-spec.md: IR 153, IR 170-175, IR 193-204, IR 210-213, IR 232-235
-  IR400_1119-event-history.md: IR 400-519, IR 600-899, IR 1000-1119
-  IR521_598-extended-block.md: IR 521-598
-  IR5000_5126-perpack.md: IR 5000-5026, IR 5030-5056, IR 5060-5086, IR 5090-5116
-  HR000_001-model-code.md: HR 0-1
-  HR002_006-SN.md: HR 2-6
-  HR007_008-FW-code.md: HR 7-8
-  HR009_010-FW-versions.md: HR 9-10
-  HR011-ResetSetting.md: HR 11
-  HR012_014-Time.md: HR 12-14
-  HR015-ComAddr.md: HR 15
-  HR016-Language.md: HR 16
-  HR020-PVInputModel.md: HR 20
-  HR021-FuncEn.md: HR 21
-  HR022-StartPVVolt.md: HR 22
-  HR023_024-ConnectTime_ReconnectTime.md: HR 23-24
-  HR025_062-grid-protection.md: HR 25-62
-  HR063-PowerSoftStartSlope.md: HR 63
-  HR064_089-charge-discharge-schedule.md: HR 64-89
-  HR090_091-EPS-output.md: HR 90-91
-  HR092_097-reactive-power-curve.md: HR 92-97
-  HR099_102-leadacid-charge.md: HR 99-102, HR 144
-  HR103-MaxBackFlow.md: HR 103
-  HR104-DischgChgSWCMD.md: HR 104
-  HR105-EOD.md: HR 105
-  HR106_109-leadacid-temp-limits.md: HR 106-109
-  HR110-FunctionEn1.md: HR 110
-  HR112-SetSystemType.md: HR 112
-  HR113-SetComposedPhase.md: HR 113
-  HR114_119-clear-and-derate.md: HR 114-116, HR 118-119
-  HR120-SysEnable.md: HR 120
-  HR121_125-reactive-derate-eps.md: HR 121, HR 124-125
-  HR126_131-OptimalChg_DisChg.md: HR 126-131
-  HR132_143-batcell-derate-powercmd.md: HR 132-143
-  HR145-OutputPrioConfig.md: HR 145
-  HR146-LineMode.md: HR 146
-  HR147_148-battery-capacity.md: HR 147-148
-  HR149_151-equalization.md: HR 149-151
-  HR152_157-ACFirst-windows.md: HR 152-157
-  HR158_161-ACChg-V-SOC-thresholds.md: HR 158-161
-  HR162_165-BatLow-discharge-cutoff.md: HR 162-165
-  HR166_169-BatLowtoUtility-ACChgCurr-OngridEOD.md: HR 166-169
-  HR170_175-relay-override-SOCCurve.md: HR 170-175
-  HR176_180-power-caps-fans-FunctionEn2.md: HR 176-180
-  HR181_193-VoltWatt-QV-QP-unserved.md: HR 181-193
-  HR194_198-generator-charge.md: HR 194-198
-  HR199_223-beyond-spec.md: HR 199-223
-  HR224_255-beyond-spec.md: HR 224-255
-  GB-HR017_019-test-mode-device-type.md: HR 17-19
-  GB-HR020-SmartPortMode.md: HR 20, HR 2002, IR 131
-  GB-HR098_123-leftover-settings.md: HR 98, HR 111, HR 117, HR 122-123
-  GB-HR224_322-smart-ports.md: HR 224-322, HR 2003-2100
-  GB-HR2000_2107-smart-load-options.md: HR 2000-2001, HR 2101-2107
-  GB-HR4097_4509-calibration-service.md: HR 4097-4137, HR 4500-4509
-  GB-IR001_025-voltages-currents.md: IR 1-25
-  GB-IR026_041-powers.md: IR 26-41
-  GB-IR042_119-energy.md: IR 42, IR 44, IR 46, IR 48, IR 50, IR 52, IR 54, IR 56, IR 58, IR 60, IR 62, IR 64, IR 66, IR 68-69, IR 72-73, IR 76-77, IR 80-81, IR 84-85, IR 88-89, IR 92-93, IR 96-97, IR 100-101, IR 104-105, IR 108-109, IR 112-113, IR 116-117
-  GB-IR120_130-status-frequency.md: IR 0, IR 120-130
-  GB-IR500_599-diagnostics.md: IR 500-519, IR 555-593, IR 595-599
-pending: []
-pending_gridboss: []
+# A register has one file for the inverters. On the GridBOSS, a gridboss- file wins if one lists it: its
+# numbers often mean something else on the inverters.
+
+operating-state: IR 0
+faults: IR 6, IR 60-63
+event-history: IR 400-519, IR 600-899, IR 1000-1119
+pv: IR 1-3, IR 7-9, HR 20, HR 22
+battery: IR 4-5, IR 10-11, IR 107
+battery-setup: HR 99-102, HR 106-109, HR 132-144, HR 147-151, HR 204, HR 227-228
+bms: IR 81-106
+battery-packs: IR 5000-5026, IR 5030-5056, IR 5060-5086, IR 5090-5116
+temperatures-fans: IR 64-67, IR 108-112, HR 178, HR 246-247
+grid: IR 12-15, IR 193-194, HR 146, HR 203, HR 205
+grid-power: IR 26-27, HR 103, HR 176, HR 206-212, HR 218-219, HR 232
+grid-protection: IR 71-75, HR 23-62
+reactive-power: HR 92-97, HR 121, HR 124-125, HR 181-193
+inverter-power: IR 16-19, IR 38-39, IR 120, HR 63
+off-grid-output: IR 20-25, IR 127-138, IR 175, HR 90-91, HR 145
+energy: IR 28-37, IR 40-59
+load-power: IR 170-173, IR 211-212
+generator: IR 121-126, IR 195-196, HR 177, HR 194-198, HR 237
+ac-first: HR 152-157
+ac-charge: HR 126-131, HR 158-161
+schedules: HR 64-89, HR 201
+discharge-limits: HR 104-105, HR 114-116, HR 118-119, HR 162-169, HR 202, HR 253-254
+ac-couple-smart-load: IR 77, IR 153, IR 232-235, HR 213-217, HR 220-223
+arc-fault: IR 140-152, HR 180
+parallel: IR 113, HR 112-113
+function-switches: HR 21, HR 110, HR 120
+function-switches-2: HR 179, HR 226
+identity: HR 0-10
+device-settings: HR 12-16
+commands: HR 11
+diagnostics: IR 68-70, IR 76, IR 78-80, IR 114-119, IR 139, IR 174, IR 197-204, IR 210, IR 213, IR 521-598, HR 170-175, HR 199-200, HR 224-225, HR 229-231, HR 233-236, HR 238-245, HR 248-252, HR 255
+gridboss-smart-ports: IR 131, HR 20, HR 224-322, HR 2000-2107
+gridboss-voltages-powers: IR 1-41
+gridboss-energy: IR 42, IR 44, IR 46, IR 48, IR 50, IR 52, IR 54, IR 56, IR 58, IR 60, IR 62, IR 64, IR 66, IR 68-69, IR 72-73, IR 76-77, IR 80-81, IR 84-85, IR 88-89, IR 92-93, IR 96-97, IR 100-101, IR 104-105, IR 108-109, IR 112-113, IR 116-117
+gridboss-status: IR 0, IR 120-130, IR 500-519, IR 555-593, IR 595-599
+gridboss-service: HR 17-19, HR 98, HR 111, HR 117, HR 122-123, HR 4097-4137, HR 4500-4509

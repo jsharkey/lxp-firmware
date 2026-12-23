@@ -287,7 +287,7 @@ def test_usart2_classifier_is_pure_passthrough():
 def test_usart2_classifier_secondary_mode_merge():
     """The pass-through above holds only while the frame's SECONDARY mode byte
     (frame +0x0d -> bank+0x01) is not 1/2/8: the 07 classifier merges it into IR 0
-    (STATE_MERGE_VECTORS; IR000-State.md "Classifier exceptions"). Fed with frame
+    (STATE_MERGE_VECTORS; topics/operating-state.md "Classifier exceptions"). Fed with frame
     +0x04 and +0x0d set independently, fresh boot per case. Factory-only oracle for
     ours' inv_state_merge (test_usart2_secondary_mode_merge_e2e)."""
     from arm_sim_contract import STATE_MERGE_VECTORS
@@ -520,7 +520,7 @@ def test_bms_alarm_b_reaches_no_register_q3():
 # bit free); otherwise exception 3 and nothing is stored. HR 247 carries only Fan5
 # (low byte); its high byte is ignored. RAM: HR 178 lo/hi -> 0x2000c883/c884
 # (Fan1/Fan2), HR 246 lo/hi -> 0x2000c885/c87d (Fan3/Fan4), HR 247 lo -> 0x2000c87e
-# (Fan5). docs/wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md.
+# (Fan5). docs/wiring/ARM-UART5-dongle/topics/temperatures-fans.md.
 FAN_RAM = {1: 0x2000c883, 2: 0x2000c884, 3: 0x2000c885, 4: 0x2000c87d, 5: 0x2000c87e}
 FAN_WRITES = [
     # (reg, value, verdict, {fan: stored byte} on accept)
@@ -579,7 +579,7 @@ def test_fan_cfg_write_validator():
 # 0.01 V, mode byte bank +0, PV powers +0x94/+0x98, port power) is re-seeded at the
 # top of every control pass, as no USART2 stream runs. Both enables at once are
 # refused by the HR 179 write validator (exception 3). Manual §13 pp.43-44.
-# docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md, IR077-ACInputType.md.
+# docs/wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md, topics/ac-couple-smart-load.md.
 _PORT_BANK = 0x2000ce5c
 
 
@@ -727,7 +727,7 @@ def test_smart_load_controller_and_ir232():
 # (0x2000d154, 0.1 W, no IR; the home-screen house figure) = max(0, inverter + grid
 # - AC-couple inflow); IR 170 (LOAD-tab Pload, 0x2000d168) = Peps + Grid-tab Pload;
 # IR 212 = max(0, Grid-tab Pload - Peps_port - Psmart).
-# docs/wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md "Load powers".
+# docs/wiring/ARM-UART5-dongle/topics/load-power.md "Load powers".
 class _LoadRig(_PortRig):
     words = {}
 
@@ -788,7 +788,7 @@ FAC_RTC_PRESCALE = 0x2000dba7
 # u32 fraction in the energy struct 0x2000c95c and, at >= 3,600,001, steps the
 # daily u16 and cumulative u32 counters by one 0.1 kWh and subtracts 3,600,000.
 # Each counter only runs in some primary modes (bank byte 0x2000ce5c). Docs:
-# IR028_059-energy-counters.md "How the counters accumulate", and IR153_235 (IR 233-235).
+# topics/energy.md "How the counters accumulate", and IR153_235 (IR 233-235).
 _ENERGY = (  # name, power slot (+0x2000d0e4), fraction, daily, total (+0x2000c95c), modes
     ("Erec IR 32/48", 0x3c, 0xbe, 0x30, 0x66, {0x10}),
     ("Einv IR 31/46", 0x30, 0xc6, 0x34, 0x6e, {0x04, 0x10}),
@@ -881,7 +881,7 @@ def test_rtc_is_live_clock():
 # TX/RX ISR -> frame-silence event -> CRC + parser sub_0803da78 -> block 0x2000d6d0
 # -> threshold compare sub_0803d90c (HR 180, channel mask 0x2000c88e) -> latch
 # 0x2000db62 -> warning bit sub_0801ad9a -> WarningCode. Read back over Modbus.
-# docs/wiring/ARM-UART5-dongle/IR140_152-AFCI.md.
+# docs/wiring/ARM-UART5-dongle/topics/arc-fault.md.
 FAC_FUNCEN2 = 0x2000c87f        # HR 179 (u32 word, low half served)
 PVARC_EN    = 1 << 12           # HR 179 bit 12 -- the HMI `PV Arc` checkbox
 
@@ -979,9 +979,9 @@ def test_afci_uart4_poll_threshold_latch_and_clear():
 # 57.4 -> 56.4 V, HR 120 0x90 -> 0 (Use SOC -> Use Vol), HR 147 150 -> 350 Ah.
 # HR 144 (float) is writable only in lead-acid mode, 48.0 V .. min(HR 99, 58.0 V).
 # The remaining lead-acid parameters have fixed windows that do NOT depend on
-# the type. docs/wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md,
-# HR147_148-battery-capacity.md, HR149_151-equalization.md,
-# HR106_109-leadacid-temp-limits.md.
+# the type. docs/wiring/ARM-UART5-dongle/topics/battery-setup.md,
+# topics/battery-setup.md, topics/battery-setup.md,
+# topics/battery-setup.md.
 HR0_LITHIUM, HR0_LEADACID = 0x9ac0, 0x99c0
 
 LEADACID_DEFAULTS = {99: (574, 564), 120: (0x90, 0), 147: (150, 350)}

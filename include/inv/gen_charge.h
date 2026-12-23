@@ -22,7 +22,7 @@
  * safe to drop it. Mode is selected by HR 120 bit 7 GenChargeType (settings `+0x33`
  * bit 7): 0 = by voltage (this), 1 = by SOC (HR 196/197, settings `+0xb0`; the SOC
  * sibling, verdict `0x2000dbc1`). The thresholds are also pushed to the DSP config
- * (block 6, T10). See docs/wiring/ARM-UART5-dongle/HR194_198-generator-charge.md.
+ * (block 6, T10). See docs/wiring/ARM-UART5-dongle/topics/generator.md.
  *
  * Pure and host-testable: the caller holds the latch and supplies the bank voltage,
  * the two thresholds and the `stop_ok` confirmation.

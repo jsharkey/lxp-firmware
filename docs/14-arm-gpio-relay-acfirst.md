@@ -4,7 +4,7 @@ Status: **theory tested against the recovered evidence and found unsupported;
 a dynamic cross-check probe is committed and pending the ARM image.**
 
 > **Corrected 2026-12:** the premise below, that the AC First verdict never reaches the DSP, is wrong. The config frame header
-> carries it ([trace](wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#what-hr-75-and-hr-201-stop-on-the-xps)).
+> carries it ([trace](wiring/ARM-UART5-dongle/topics/schedules.md#what-hr-75-and-hr-201-stop-on-the-xps)).
 
 ## The question
 

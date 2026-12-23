@@ -4,7 +4,7 @@
 > parses the RX buffer `0x20004e58` into `0x20006e0c`. That frame supplies IR 64/67 (`+0x1c`/`+0x1e`,
 > two temperatures) and fault/warning words at `+0x30`/`+0x34`, which are OR-ed into IR 60-63. The peer
 > is unidentified (the E017 `ComLossMppt` hint suggests the MPPT controller). See
-> [IR 64-67, 6000XP](ARM-UART5-dongle/IR064_067-temperatures.md#6000xp).
+> [IR 64-67, 6000XP](ARM-UART5-dongle/topics/temperatures-fans.md#6000xp).
 >
 > **18kPV: this port is the LCD link.** On the 18kPV (`FAAB-1Bxx`) USART1 is
 > channel 0 of the ARM's serial driver and carries **DWIN DGUS `5A A5 … 82 VP`

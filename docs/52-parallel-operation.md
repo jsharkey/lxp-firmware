@@ -6,12 +6,11 @@
 > Reproduce: [`tools/parallel_probe.py`](../tools/parallel_probe.py) (`roles`, `limits`, `writes`, `sync`, `overwrite`).
 > Parallel CAN link (authoritative): [`DSP-CAN-A-parallel`](wiring/DSP-CAN-A-parallel.md).
 > Authoritative registers updated in the same commit:
-> [`IR113`](wiring/ARM-UART5-dongle/IR113-ParallelInfo.md),
-> [`HR112`](wiring/ARM-UART5-dongle/HR112-SetSystemType.md),
-> [`HR099_102`](wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md),
-> [`HR176_180`](wiring/ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md),
-> [`IR081_106`](wiring/ARM-UART5-dongle/IR081_106-BMS.md),
-> [`IR004`](wiring/ARM-UART5-dongle/IR004-Vbat.md), the
+> [`parallel`](wiring/ARM-UART5-dongle/topics/parallel.md),
+> [`battery-setup`](wiring/ARM-UART5-dongle/topics/battery-setup.md),
+> [`grid-power`](wiring/ARM-UART5-dongle/topics/grid-power.md),
+> [`bms`](wiring/ARM-UART5-dongle/topics/bms.md),
+> [`battery`](wiring/ARM-UART5-dongle/topics/battery.md), the
 > [HR→push matrix](wiring/ARM-USART3-DSP/hr-push-matrix.md) and
 > [`docs/33`](33-usart2-telemetry-bank.md) §1a.
 
@@ -64,7 +63,7 @@ inverters will communicate with the master inverter through the parallel
 communication cable for all needed battery information" (12000XP manual v1.2.3
 pp.34-35). The fault list has the matching relayed bits: E008 parallel CAN lost,
 E009 no master, E010 multiple masters, E028/E029 sync lost
-([`IR060_063`](wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md)). The ARM
+([`faults`](wiring/ARM-UART5-dongle/topics/faults.md)). The ARM
 copies those from the USART2 fault word. It does not detect them.
 
 **Chain** (superseded by §5-§8, kept for the derivation; the "safety CPU" below is
@@ -107,7 +106,7 @@ on completion it sets `0x2000da3c` bit 8 ("tag 7 seen").
 | `+0x27` | u8 | `+1` | SOH % |
 
 (`BANK` = `0x2000ce5c`; block-field meanings follow the IR map in
-[`IR081_106`](wiring/ARM-UART5-dongle/IR081_106-BMS.md).) **Dynamic:** feeding this
+[`bms`](wiring/ARM-UART5-dongle/topics/bms.md).) **Dynamic:** feeding this
 record through the real RX ISR (`Usart2SafetyWire`) lands every field as tabled
 (`tools/parallel_probe.py roles`).
 
@@ -122,7 +121,7 @@ getter or writer:
 | `sub_0800e50c` | HMI Data › Parallel page |
 | `fn_FreedWON` `0x080359dc` | battery-source choice, lead-acid branch (§3) |
 | `sub_08033c10` | lead-acid charge regulation: a slave whose tag-7 flag is set skips it (§3) |
-| `sub_0801affc` | only when HR 18 = 6 (an undocumented test/diagnostic mode, [`IR006`](wiring/ARM-UART5-dongle/IR006-InternalFault.md)) |
+| `sub_0801affc` | only when HR 18 = 6 (an undocumented test/diagnostic mode, [`faults`](wiring/ARM-UART5-dongle/topics/faults.md)) |
 
 ## 3. Slave battery data comes from the master
 
@@ -518,7 +517,7 @@ is that / 100), so a step is 300 W.
   pair. Today each end is proven separately: the ARM dynamically, the DSP from the
   decompilation only.
 - 18kPV / 6000XP: same questions, not started. On the 18kPV the role is a
-  setting rather than a relayed byte ([`IR113` §18kPV](wiring/ARM-UART5-dongle/IR113-ParallelInfo.md#18kpv)),
+  setting rather than a relayed byte ([`parallel` §18kPV](wiring/ARM-UART5-dongle/topics/parallel.md#18kpv)),
   so its slave behaviour may differ.
 
 ## Appendix: converting the xx09 DSP image

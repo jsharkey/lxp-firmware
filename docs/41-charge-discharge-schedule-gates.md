@@ -3,8 +3,8 @@
 > **Research trail.** Where the AC-charge / charge-priority / forced-discharge
 > schedules (HR 64-89) and their mode selectors (HR 120) are *evaluated* on the
 > ARM, what the verdict is, and why most of this is inert in the image we have.
-> Authoritative register surface: [`HR064_089`](wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md),
-> [`HR120`](wiring/ARM-UART5-dongle/HR120-SysEnable.md). Window semantics:
+> Authoritative register surface: [`schedules`](wiring/ARM-UART5-dongle/topics/schedules.md),
+> [`function-switches`](wiring/ARM-UART5-dongle/topics/function-switches.md). Window semantics:
 > [`docs/35`](35-focused-microtests.md) / `tests/timewindow_contract.py`.
 
 ## TL;DR
@@ -49,7 +49,7 @@ code addresses shift (05 equivalents in the last column).
 | sibling verdicts | `0x2000dbc4` (SOC, **cracked** — see "The SOC half"), `0x2000dbc5/c6` (combined sub-verdicts) | SOC high; combined medium; 05 `0x2000aa60/61` |
 | settings base | **`0x2000c85c`** | 05 `0x20009854` |
 | safety bank base | **`0x2000ce5c`** | 05 `0x20009e54` |
-| mode selector | **DischgCtrlType** = `settings+0x33` bits 4-5 (HR 120, [`HR120`](wiring/ARM-UART5-dongle/HR120-SysEnable.md)): 0 voltage, 1 SOC, 2 both | high |
+| mode selector | **DischgCtrlType** = `settings+0x33` bits 4-5 (HR 120, [`function-switches`](wiring/ARM-UART5-dongle/topics/function-switches.md)): 0 voltage, 1 SOC, 2 both | high |
 | voltage thresholds | **start `settings+0x46`**, **stop `settings+0x48`** (compared to bank V `/10`) | high (factory-verified) |
 | consumer | the main power-control function reads the verdict bytes (literal-pool xref; 05 `sub_0801f438`) | high |
 | preconditions (07) | the full evaluator gates the block on a health bit (`0x2000d890` bit 24) + mode + flags before reaching it; the block itself is self-contained given `r1` = settings base | medium (disasm) |

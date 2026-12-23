@@ -2,14 +2,14 @@
 
 **This directory is the source of truth for the fields exchanged on the internal
 ARM↔Control-DSP link** (ARM **USART3** ↔ DSP **SCI-B**). It mirrors
-[`docs/wiring/ARM-UART5-dongle/`](../../wiring/ARM-UART5-dongle/registers.md), but this link is **not**
+[`docs/wiring/ARM-UART5-dongle/`](../ARM-UART5-dongle/registers.md), but this link is **not**
 register-addressed Modbus — it is EG4's **type-1 block protocol**: the ARM pushes
 the whole configuration as **nine block-tagged frames** (block ids 0–8), each a
 fixed header + a positionally-packed, **big-endian** payload. So the "one file per
 register" of the dongle tree becomes **one file per block** here. When a numbered
 analysis doc (`docs/NN`) and a file here disagree, **the file here wins**.
 
-Transport + endpoints: [`docs/wiring/ARM-USART3`](../../wiring/ARM-USART3-DSP/README.md). Research
+Transport + endpoints: [`docs/wiring/ARM-USART3`](README.md). Research
 trail: [`docs/05`](../../05-dsp-link.md) (link id + bootloader),
 [`docs/08`](../../08-arm-dsp-config-protocol.md) (envelope + direction),
 [`docs/10`](../../10-dsp-config-field-map.md) (byte-exact map),
@@ -23,10 +23,10 @@ the first is in scope here:
 
 | link | wire | framing | documented in |
 |---|---|---|---|
-| **ARM↔DSP** ← *this tree* | ARM **USART3**, internal TTL 19200 | **big-endian, SN-less, block-tagged** (`SOF`, `type=1`, header, **block id @ `0x14`**, BE payload @ `0x15`) + `0x21/22/23` bootloader | [`ARM-USART3`](../../wiring/ARM-USART3-DSP/README.md) |
-| Dongle Modbus | ARM **UART5**, external RS-485 | little-endian, 10-byte **SN**, func `03/04/06/10`; ARM = slave | [`docs/wiring/ARM-UART5-dongle/`](../../wiring/ARM-UART5-dongle/registers.md) |
-| safety CPU→ARM | ARM **USART2**, internal RS-485 | big-endian type-1 telemetry bank | [`ARM-USART2`](../../wiring/ARM-USART2-safety.md) |
-| MPPT→DSP | MPPT **USART1**, internal | big-endian, `0x42` SOF | [`MPPT-USART1`](../../wiring/MPPT-USART1-DSP.md) |
+| **ARM↔DSP** ← *this tree* | ARM **USART3**, internal TTL 19200 | **big-endian, SN-less, block-tagged** (`SOF`, `type=1`, header, **block id @ `0x14`**, BE payload @ `0x15`) + `0x21/22/23` bootloader | [`ARM-USART3`](README.md) |
+| Dongle Modbus | ARM **UART5**, external RS-485 | little-endian, 10-byte **SN**, func `03/04/06/10`; ARM = slave | [`docs/wiring/ARM-UART5-dongle/`](../ARM-UART5-dongle/registers.md) |
+| safety CPU→ARM | ARM **USART2**, internal RS-485 | big-endian type-1 telemetry bank | [`ARM-USART2`](../ARM-USART2-safety.md) |
+| MPPT→DSP | MPPT **USART1**, internal | big-endian, `0x42` SOF | [`MPPT-USART1`](../MPPT-USART1-DSP.md) |
 
 This is the **internal control contract**, not something an external tool polls:
 the dongle cannot read these fields. The ARM **bridges** — it ingests dongle-Modbus

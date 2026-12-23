@@ -322,7 +322,7 @@ on PD15 (TIM4-CH4 PWM + DMA), decoded in [`docs/40`](40-led-ring.md). The factor
 uses it only for a green/amber/red spinning comet off `IR_STATE`; the hardware is a
 general 25-pixel RGB ring we can drive however we like, and frame updates are cheap
 (PWM-DMA, no CPU bit-bang). It even already contains an unused **rainbow** cycler
-(mode 1). All inputs these ideas need (SOC on [IR 5](wiring/ARM-UART5-dongle/IR005-SOC_SOH.md),
+(mode 1). All inputs these ideas need (SOC on [IR 5](wiring/ARM-UART5-dongle/topics/battery.md),
 PV power on the `PPV*` input regs, state/faults) are already in the register image,
 so this is pure ARM-local output — one of the easiest high-delight features.
 

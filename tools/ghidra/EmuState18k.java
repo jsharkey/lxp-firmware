@@ -1,4 +1,4 @@
-//Which conditions lead the 18kPV DSP into each IR 0 code (IR000-State.md).
+//Which conditions lead the 18kPV DSP into each IR 0 code (topics/operating-state.md).
 //
 //Runs the DSP's own per-state handlers in Ghidra's C28x p-code emulator. Each trial seeds the
 //condition flags at random (no fault, single unit), asks the DSP's own predicates what they make of

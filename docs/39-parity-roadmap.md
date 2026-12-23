@@ -340,7 +340,7 @@ The test pins the factory verdicts (a re-pin/image change fails it) and checks
   **under-validates 58/103** vectors — recorded as the parity gap.
 - **Split: T24b** — tighten `settings_validate` to the factory bounds (collapse the
   58 `OURS_DEVIATIONS`; a per-register implementation task, oracle is Q11), and the
-  **SN (HR 2-6) `0x10` write → read-back → cold boot** test ([`HR002_006`](wiring/ARM-UART5-dongle/HR002_006-SN.md)
+  **SN (HR 2-6) `0x10` write → read-back → cold boot** test ([`identity`](wiring/ARM-UART5-dongle/topics/identity.md)
   still uncovered — needs a write-multiple (`0x10`) master, not yet in the harness).
 - **Caveat:** verdicts are the **cold-boot** state (no mode set); registers gated on
   a precondition (HR 113/144/146 reject-all here) may write under other states —
@@ -366,7 +366,7 @@ rejected; `make test` + common sim green.
 
 **Done.** Added a **write-multiple (`0x10`)** master to the harness (`write_multiple`,
 plus `write_sn`/`read_sn` for the 10-byte SN). New tests close the
-[`HR002_006`](wiring/ARM-UART5-dongle/HR002_006-SN.md) gap:
+[`identity`](wiring/ARM-UART5-dongle/topics/identity.md) gap:
 - `test_sn_write_read_back` (common) — set the SN via `0x10`, read it back over
   `0x03`; green on **both** images.
 - `test_persists_sn_across_cold_boot` — the SN is journaled to config flash and
@@ -681,7 +681,7 @@ on the canonical 07 image) + host test [`tests/test_gen_charge.c`](../tests/test
 hold both sides to one shared spec ([`gen_charge_contract.py`](../tests/gen_charge_contract.py)),
 wired into `make test` / `make test-sim`. Settings provenance pinned dynamically
 (HR 194→`+0xac`, HR 195→`+0xae`, HR 196/197→`+0xb0`). Write-up in
-[`HR194_198`](wiring/ARM-UART5-dongle/HR194_198-generator-charge.md).
+[`generator`](wiring/ARM-UART5-dongle/topics/generator.md).
 
 **Done (gen-charge-by-SOC gate, 2026-11-08).** The SOC sibling (GenChargeType=1):
 factory block `0x08035198…0x080351de`, verdict byte `0x2000dbc1`. Structurally
@@ -718,7 +718,7 @@ gen block), live over Modbus via write handler `sub_0801f596` / read handler
 field↔offset/HR within `+0xb6…+0xbe` (unwind the write handler's per-HR binary search,
 or read the factory-reset defaults); then the behaviors below.
 
-[`HR194_198`](wiring/ARM-UART5-dongle/HR194_198-generator-charge.md) start/end V/SOC and
+[`generator`](wiring/ARM-UART5-dongle/topics/generator.md) start/end V/SOC and
 max gen charge current, plus the 07-series additions
 ([`docs/11`](11-12000xp-revisions.md) #1 gen charge time scheduling, #2 quick
 start 20-min cycle, #3 warm-up/cool-down, #15 no gen charge while Smart Load is
@@ -745,13 +745,13 @@ register/setting located, a factory oracle, then ours.
   value with exc 2** in all DischgCtrlType modes — the resume thresholds are HMI-only
   on the dongle. Added to `modbus_map.h`, the wrsem sweep (factory oracle + ours
   parity), `settings_validate`, host `test_settings_validate.c`, and documented in
-  [`HR162_165`](wiring/ARM-UART5-dongle/HR162_165-BatLow-discharge-cutoff.md) +
+  [`discharge-limits`](wiring/ARM-UART5-dongle/topics/discharge-limits.md) +
   [`docs/11`](11-12000xp-revisions.md). **Open:** config-flash persistence for 162/164,
   and the RTOS resume *control* path that reads them (reuses `dischg_gate`, T15).
 - **#11 Smart Load display** — the `Psmart`/`Peps_port`/`Pgrid_side` strings are a
   **debug-trace** table (with `Fgrid`/`Vgen`/`Pinv`/`Run_Trace`…). The IRs are since
   found: Psmart = IR 232, Peps_port = IR 211, Pgrid_side = IR 212
-  ([IR 153-235](wiring/ARM-UART5-dongle/IR153_235-beyond-spec.md)). Our firmware doesn't
+  ([IR 153-235](wiring/ARM-UART5-dongle/topics/load-power.md)). Our firmware doesn't
   serve them yet. Lower priority than the register features.
 - **#6 Quick Charge** (`Quick Charge Start`, `System Charge SOC/Volt Limit`) — **not
   spec-mapped.** The EG4 protocol register table (lxp-factory) runs to HR 198 and its
@@ -774,24 +774,24 @@ As of the audit, these input registers had no test at all — status after this 
 - **IR 6 InternalFault — ✅ (2026-11-08).** Not the classifier output; it is a **live
   safety-bank mirror** (`+0xc8`), OR'd with an ARM-local DTC byte (`STATUS+0x91`, 0 in
   the normal state → IR 6 == the bank word, verified on `ceaa-07xx`). Served in ours
-  (`safety_cpu.c`) + added to `SAFETY_TELEMETRY` (ours==factory). [`IR006`](wiring/ARM-UART5-dongle/IR006-InternalFault.md)
+  (`safety_cpu.c`) + added to `SAFETY_TELEMETRY` (ours==factory). [`faults`](wiring/ARM-UART5-dongle/topics/faults.md)
 - **IR 77 ACInputType — ✅ source cracked (2026-11-08).** Reads `0x20` at rest and is
   **unchanged by HR 146 LineMode** — the LineMode-derivation candidate is **ruled
   out**; it is a factory-populated status word (T23 "ours-unpopulated IR"). Doc
   corrected. **Open hand-off:** the grid/gen detection that sets its bits (not reachable
-  in the bare harness). [`IR077`](wiring/ARM-UART5-dongle/IR077-ACInputType.md)
+  in the bare harness). [`ac-couple-smart-load`](wiring/ARM-UART5-dongle/topics/ac-couple-smart-load.md)
 - **IR 127-138 EPS split-phase — 127/128 ✅, 129-138 hand-off.** IR 127/128 (L1N/L2N
   voltage) are **live bank mirrors** (`+0x30`/`+0x32`), served in ours + in
   `SAFETY_TELEMETRY` (ours==factory, verified). The P/S/E entries (129-138) are
   ARM-computed/accumulated per leg — like gen power/energy, they read 0 on a quiescent
-  image, so they go with the power/energy hand-off below. [`IR127_138`](wiring/ARM-UART5-dongle/IR127_138-EPS-split-phase.md)
+  image, so they go with the power/energy hand-off below. [`off-grid-output`](wiring/ARM-UART5-dongle/topics/off-grid-output.md)
 - **Energy counters beyond Epv1 — ✅ (2026-11-08).** `test_energy.c` now drives **all
   ten channels**: each maps to its daily reg (IR 28+ch) and its 32-bit L/H cumulative
   pair (IR 40+2·ch) with the **high word carried past `0xFFFF`**, distinct value per
   channel (swapped index caught), undriven channels stay 0, and gating per state.
-  `reg_coverage` now credits IR 28-37 / 40-59. [`IR028_059`](wiring/ARM-UART5-dongle/IR028_059-energy-counters.md)
+  `reg_coverage` now credits IR 28-37 / 40-59. [`energy`](wiring/ARM-UART5-dongle/topics/energy.md)
 - **IR 108 T1 — ✅ dormant (done under T26).** Reads 0 on both images, no source wired;
-  pinned by `test_aux_temp_regs_dormant`. [`IR108_112`](wiring/ARM-UART5-dongle/IR108_112-aux-temps-dormant.md)
+  pinned by `test_aux_temp_regs_dormant`. [`temperatures-fans`](wiring/ARM-UART5-dongle/topics/temperatures-fans.md)
 - IR 71-75 (AutoTest) and IR 113 (ParallelInfo) stay with **T19**.
 
 **Remaining (→ T27a, with T16):** the **ARM-computed power/energy group** — gen power
@@ -946,7 +946,7 @@ factory slots) is **not touched**.
 
 ### T31 — HR 11 bit 1 `AlltoDefault`: factory-reset parity
 **Status:** ⬜ `[ ]` · Layer: oracle sim first, then ours. Today ours **accepts
-and ignores** bit 1 ([`HR011`](wiring/ARM-UART5-dongle/HR011-ResetSetting.md),
+and ignores** bit 1 ([`commands`](wiring/ARM-UART5-dongle/topics/commands.md),
 `src/main.c` `g_cmd_ops`). This is a parity gap in its own right, and the
 docs/51 §7 factory-reset chord reuses the result.
 - [ ] Oracle: on the factory image, set non-default values across the
@@ -1250,12 +1250,12 @@ same Modbus input registers on both images).
 **classifier, not a power FSM**:
 `received_mode_byte + fault flags → IR_STATE`, plus a merge of the relayed
 fault/warn words with ARM-local bits (E000, E017, W008, low warn bits 0-9; see
-[`IR060_063`](wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md)).
+[`faults`](wiring/ARM-UART5-dongle/topics/faults.md)).
 - **Oracle:** a micro-test calls `sub_0801b480` in isolation and sweeps **every
   mode byte 0x00-0xFF** × {no fault, each ARM-local fault bit, relayed fault}.
   It records the IR 0 / 6 / 60-63 outputs as the vector table. Specifically
   check the manual's extra codes `0x11` Bypass and `0x19` PV-charge+bypass
-  ([`IR000-State`](wiring/ARM-UART5-dongle/IR000-State.md)), and what an
+  ([`operating-state`](wiring/ARM-UART5-dongle/topics/operating-state.md)), and what an
   unknown/non-canonical byte becomes.
 - **Ours:** `inv_classify(mode_byte, relayed_fault, relayed_warn, local_flags)
   → {state, fault32, warn32, internal_fault}` as a pure function. Publish it
@@ -1293,7 +1293,7 @@ Modbus/bootloader demux, see **T09**).
 
 **T07b update (2026-11-07, after T02a landed the USART2 ingest).** The two
 bank-**relayed** fields are now served from the safety bank by `src/safety/safety_cpu.c`:
-**IR 19 PF** (bank `+0xaa`, raw 0-2000 verbatim — [`IR019-PF`](wiring/ARM-UART5-dongle/IR019-PF.md))
+**IR 19 PF** (bank `+0xaa`, raw 0-2000 verbatim — [`inverter-power`](wiring/ARM-UART5-dongle/topics/inverter-power.md))
 and **IR 107 BatVoltSample_INV** (bank `+0x0a`, 0.1 V), both added to the shared
 `SAFETY_TELEMETRY` contract (ours proven by `test_arm_sim_self_only.py`; the factory
 oracle validates them against its getter when run on a ceaa-07xx image).
@@ -1380,8 +1380,8 @@ genuine map gap on this image (still `0` with the RTOS running), not T02-gated.
   boundaries (13 checks); sim e2e `test_bms_charge_volt_ref_clamps_to_setting`
   (setting-wins branch) + the two `*telemetry*` tests (pass-through branch, HR 99
   raised over the wire) green for **both** images; docs in
-  [`IR081_106-BMS`](wiring/ARM-UART5-dongle/IR081_106-BMS.md#working-charge-voltage-derivation-t11a),
-  [`HR099_102`](wiring/ARM-UART5-dongle/HR099_102-leadacid-charge.md), [`ARM-CAN1-BMS`](wiring/ARM-CAN1-BMS.md).
+  [`bms`](wiring/ARM-UART5-dongle/topics/bms.md#working-charge-voltage-derivation-t11a),
+  [`battery-setup`](wiring/ARM-UART5-dongle/topics/battery-setup.md), [`ARM-CAN1-BMS`](wiring/ARM-CAN1-BMS.md).
 
 #### T11b — inverter→BMS CAN TX (`0x305` keep-alive)
 **Status:** ✅ `[x] claude/019chjb 2026-11-07` ([`test_can_tx.py`](../tests/test_can_tx.py), [`can_tx_contract.py`](../tests/can_tx_contract.py), [`arm_sim_can.py`](../tests/arm_sim_can.py) `capture_tx`, [`ARM-CAN1-BMS`](wiring/ARM-CAN1-BMS.md#inverter--battery-tx-t11b)) · **Layer:** sim (CAN TX capture) · **Was:** T02-blocked, now done
@@ -1425,7 +1425,7 @@ wire ran (T02b); the HR 15 timing and wrong-SN behaviour remain decisions becaus
 they live on the factory's **dongle UART5** slave task, which the sim does not
 schedule (a separate factory-dongle harness — not T02, which is done).
 
-- **HR 11 ResetSetting** ([`HR011`](wiring/ARM-UART5-dongle/HR011-ResetSetting.md),
+- **HR 11 ResetSetting** ([`commands`](wiring/ARM-UART5-dongle/topics/commands.md),
   [`docs/23`](23-arm-config-writer.md) §Reset-to-default): **done.**
   `src/state/command.c` (`inv_command_apply`) dispatches one op per set bit,
   reboot last; it is a one-shot (register reads back 0). Wired: bit 0 clears
@@ -1469,7 +1469,7 @@ with a `## Test coverage` section. New docs this task:
 - **Generator telemetry IR 121-126** — **IR 121 (GenVolt) cracked = a live mirror of
   IR 13 (VacS)** (safety bank `+0x28`), served in ours (`safety_cpu.c`) + tested on both
   images (`test_gen_volt_mirrors_grid_s`); IR 123/124/125 (gen power/energy)
-  characterized as ARM-computed/accumulated (hand-off). [`IR121_126-generator.md`](wiring/ARM-UART5-dongle/IR121_126-generator.md)
+  characterized as ARM-computed/accumulated (hand-off). [`generator`](wiring/ARM-UART5-dongle/topics/generator.md)
 - **HR 63** PowerSoftStartSlope · **HR 92-97** reactive PF/Q(V) curve · **HR 104**
   DischgChgSWCMD command · **HR 106-109** lead-acid temp limits (HR107/109 persisted) ·
   **HR 114-119** ClearFunction + derates (HR119 persisted) · **HR 121-125** Q2_QV /
@@ -1477,7 +1477,7 @@ with a `## Test coverage` section. New docs this task:
   PowerPercentCMD · **HR 149-151** lead-acid equalization (HR151 persisted).
 - **IR 108-112** aux temperatures — **dormant** (read 0 on both images, verified via the
   RTOS-harness probe; `IR_T1` wired nowhere, BMS temp lands on IR 105/67); pinned by
-  `test_aux_temp_regs_dormant`. [`IR108_112-aux-temps-dormant.md`](wiring/ARM-UART5-dongle/IR108_112-aux-temps-dormant.md)
+  `test_aux_temp_regs_dormant`. [`temperatures-fans`](wiring/ARM-UART5-dongle/topics/temperatures-fans.md)
 
 All linked from the [register index](wiring/ARM-UART5-dongle/registers.md) (every
 remaining `idx` row there is now only a T15/T19 overlap). `reg_coverage --check` green

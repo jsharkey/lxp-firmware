@@ -3,7 +3,7 @@
  *
  * HR 11 is not a stored setting: each bit triggers an ARM-side action, then the
  * register reads back 0 (the factory handles it flag-driven from its super-loop;
- * docs/23 §Reset-to-default, docs/wiring/ARM-UART5-dongle/HR011-ResetSetting.md).
+ * docs/23 §Reset-to-default, docs/wiring/ARM-UART5-dongle/topics/commands.md).
  * This module decodes the command word and dispatches to caller-supplied ops, so
  * it is host-testable (mock ops) and wired to real actions from main.c.
  */

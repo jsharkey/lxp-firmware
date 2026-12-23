@@ -148,7 +148,7 @@ CFG = {
                soc=0x200070d0, smartctl=0x0801ae40, portsign=-1,
                fn=dict(classify=0x08013674, power=0x08011dd8, energy=0x0801c158)),
 }
-MODES = (0x04, 0x10, 0x20, 0x40, 0x14, 0x0c, 0x11)       # running states (IR000-State)
+MODES = (0x04, 0x10, 0x20, 0x40, 0x14, 0x0c, 0x11)       # running states (operating-state)
 TAGS = (0, 1, 2, 3, 4, 5, 7, 11, 12)
 SUB = list(range(0xa2, 0xd6, 4))                         # energy sub-accumulators
 QUANTUM = 0x36ee80

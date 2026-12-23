@@ -7,7 +7,7 @@ and "BMS online" are seeded in RAM. Then the factory's AC First evaluator and fr
 complete block-0 frame is printed as hex. tools/ghidra/EmuAcFirst.java feeds those frames to the DSP image.
 
 Usage: python3 tools/acfirst_hybrid.py 12k|6k > frames.txt
-Evidence for docs/wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md.
+Evidence for docs/wiring/ARM-UART5-dongle/topics/schedules.md.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

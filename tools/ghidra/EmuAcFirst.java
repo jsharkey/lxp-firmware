@@ -1,5 +1,5 @@
 //Emulate what the 12000XP / 6000XP DSP does in AC First when HR 75/201 end PV charging
-//(HR064_089-charge-discharge-schedule.md).
+//(topics/schedules.md).
 //
 //Runs the DSP's own functions in Ghidra's C28x p-code emulator: the state choosers, the battery power
 //command and the inverter output allowance. AC First, "keep charging" and hybrid mode (HR 110 bit 10)

@@ -16,7 +16,7 @@ few direct scalars are interleaved. These correspond to the ARM-side schedule
 > ARM writes **six sequential u16 window values** here (three `start/end` pairs), via
 > the slot-committer family → slot records → the block filler. **Block 4 `0x17…0x21`
 > = AC-charge windows HR 68–73**; **block 5 `0x17…0x21` = AC-First windows HR 152–157**
-> ([dongle doc](../../wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md)). This
+> ([dongle doc](../ARM-UART5-dongle/topics/schedules.md)). This
 > **refines the old "triplet `[val_a, rsv, val_b]`" reading below**: `0x19`/`0x1F`
 > are **not reserved** — they carry the window-*end* values. The pairs are
 > `(0x17,0x19)`,`(0x1B,0x1D)`,`(0x1F,0x21)`. The DSP-side handler grouping (the
@@ -31,7 +31,7 @@ few direct scalars are interleaved. These correspond to the ARM-side schedule
 | off | w | → |
 |---|---|---|
 | `0x15` | 2 | `0xAD54` (mask) |
-| `0x17`/`0x19`/`0x1B` | 2·3 | →`FUN_0009C0C4`. `0x19` is **HR 177 GenRatePower**, not reserved: the call passes it in `AH`, which the decompiler drops (xx09: `FUN_0009bdeb` → `0xae1d`; [what it does](../ARM-UART5-dongle/HR176_180-power-caps-fans-FunctionEn2.md#what-the-xp-dsps-do-with-hr-177)). The other "rsv" middle words below may be the same artifact |
+| `0x17`/`0x19`/`0x1B` | 2·3 | →`FUN_0009C0C4`. `0x19` is **HR 177 GenRatePower**, not reserved: the call passes it in `AH`, which the decompiler drops (xx09: `FUN_0009bdeb` → `0xae1d`; [what it does](../ARM-UART5-dongle/topics/generator.md#what-the-xp-dsps-do-with-hr-177)). The other "rsv" middle words below may be the same artifact |
 | `0x1D`/`0x1F`/`0x21` | 2·3 | →`FUN_0009C118` (`0x1F` rsv) |
 | `0x23`/`0x25`/`0x26` | 2+1+1 | →`FUN_0009CC77` (`0x25` rsv byte; `0x26` u8 arg) |
 | `0x27` | 1 | flag: if `==1`, clears `0xB254/0xB255/0xAE2D` |

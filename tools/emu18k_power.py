@@ -3,8 +3,8 @@
 18kPV power / energy / state emulation probes (read-only RE tool).
 
 Reproduces the emulated checks behind the 18kPV sections of
-docs/wiring/ARM-UART5-dongle/IR000-State.md, IR028_059-energy-counters.md,
-IR121_126-generator.md and IR153_235-beyond-spec.md (FAAB-1Bxx_20240528_App):
+docs/wiring/ARM-UART5-dongle/topics/operating-state.md, topics/energy.md,
+topics/generator.md and topics/load-power.md (FAAB-1Bxx_20240528_App):
 
   publish   sub_08011850: which power registers (IR 7-11, 16, 17, 24, 25) are
             served for each IR 0 code (every source power seeded distinct)

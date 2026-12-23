@@ -3,17 +3,18 @@
 This directory is where the dongle's register facts live: one description per field, and one register map per device. The
 tables are generated from it, and so is the JSON for lxp-esphome.
 
-[`files.yaml`](files.yaml) lists the per-register files whose tables come from the data. That is all of them now, except our own Daybreak
-blocks (IR and HR 10000-10039), which stay hand-written.
+The explanations are in [`topics/`](../topics/README.md), one file per subject. [`files.yaml`](files.yaml) says which registers each one explains. Our
+own Daybreak blocks (IR and HR 10000-10039) aren't in the data: they keep a file each, with hand-written tables.
 
 ## Which file do I edit?
 
 | to change | edit |
 |---|---|
 | what a field is: name, description, option codes | [`fields.yaml`](fields.yaml), once, naming no model |
-| what a device keeps in a register: unit, scale, rating, range, default, a remark | its file in [`models/`](models/) |
+| what a device keeps in a register: unit, scale, rating, range, default, a remark | its file in [`models/`](models) |
+| which file explains a register | [`files.yaml`](files.yaml), then move the text yourself |
 | linked limits | [`write-order.md`](../write-order.md) and `limits` in `models/`, both for now |
-| evidence, behaviour, reasons for a rating, tests, history | the per-register file, by hand |
+| evidence, behaviour, reasons for a rating, tests, history | the topic file, by hand |
 | a table in a Daybreak file | that file |
 
 Then run this, and commit what it changes:
@@ -28,7 +29,7 @@ make dongle-docs
 
 | file | holds |
 |---|---|
-| the tables in each moved file | as before the move, so every link still works |
+| the tables in each topic file | its registers: one table per section and register type. Everything between the two *generated* comments is replaced |
 | [`by-register.md`](../generated/by-register.md) | every number across the devices, conflicts marked |
 | [`by-field.md`](../generated/by-field.md) | every field, and where each device keeps it |
 | [`fault-codes.md`](../generated/fault-codes.md) | what each fault and warning bit means per model, with its rating |
@@ -59,7 +60,7 @@ make dongle-docs
 - **`rating`** is what the evidence supports. `override` sits beside it and never replaces it. `provisional: true` marks an override that
   waits for a test. A pair whose halves differ is rated `{low word: …, high word: …}`.
 - **`flags`** names the single bits of a fault or warning word: `9: [Fan stuck, very high]`, or `9: unused`. `--check` compares the
-  ratings with the bit tables in `IR060_063`, and `--esphome` the names with lxp-esphome's.
+  ratings with the bit tables in [`faults`](../topics/faults.md), and `--esphome` the names with lxp-esphome's.
 - **In `fields.yaml`:** `signed: true` is a two's-complement value, and `high_first: true` a pair whose high word has the lower number.
 - **`{name: high, unit: medium}`** rates the parts separately.
 - **`unused` and `inherited`** are the [never-used ratings](../provenance.md#never-used-fields-owner-decision-2026-12).
@@ -90,22 +91,27 @@ make dongle-docs
   `105: {min: [10, HR 125], max: 100}` accepts 10 or HR 125, whichever is higher, up to 100. Registers in one group check each other;
   those under `one-sided` are checked only when written themselves.
 
-## Moving a file
+## Adding a register or a device
 
-1. Add its registers to `pending` in `files.yaml`, and its facts to `fields.yaml` and `models/`.
-   A `GB-` file goes in `pending_gridboss` instead: its numbers often mean something else on the inverters.
-2. Run `make dongle-check` until the data and the file's tables agree.
-3. Check that each detail you leave out of a description is in the file's prose.
-4. Move the file to `moved` and run `make dongle-docs`.
-5. Compare with lxp-esphome: `python3 tools/dongle_data.py --esphome ../lxp-esphome`.
+1. Give the register an entry in each model's file, or list it under `not_served`, `always_0` or `not_assessed`. A new quantity also needs a
+   field in `fields.yaml`. Its `topic` is its subject, which can differ from the file that explains it: one bit of HR 21 can be about PV.
+2. A register that no topic file covers yet goes in `files.yaml`. A number that means something else on the GridBOSS goes in a `gridboss-` file.
+3. Run `make dongle-docs`, then write the evidence in the topic file.
+4. Compare with lxp-esphome: `python3 tools/dongle_data.py --esphome ../lxp-esphome`.
 
-**Ratings don't change in a move.** Note a lead for a separate review instead.
+A new topic file needs the sections in [the layout](../provenance.md#by-model-layout) and, at the top and in *Fields* and every model
+section, this pair of lines. The tool fills in what goes between them:
+
+```
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
+<!-- End of the generated part. -->
+```
 
 ## Leads for later
 
 - **18kPV HR 176, scale:** the v2.4.2 manual's portal screenshot (printed p.47) allows 0-6553.5 kW, a whole 16-bit register at 0.1 kW. The
   unit is rated medium because no scale is traced.
-- **GridBOSS fault and warning bits:** the prose tables of `GB-IR120_130` say how each bit was found, but don't rate it, so the data has no
+- **GridBOSS fault and warning bits:** the prose tables of `gridboss-status` say how each bit was found, but don't rate it, so the data has no
   `flags` for them.
 - **6000XP fault and warning bits:** its manual lists the codes (13.2 and 13.3), but our docs have no table that rates them one by one, so
   lxp-esphome shows only the code numbers on that model.
@@ -121,6 +127,5 @@ make dongle-docs
 ## Not covered yet
 
 - **IR and HR 10000-10039**, our own Daybreak design. No factory firmware serves it, so its tables stay hand-written.
-- **The bits inside the GridBOSS's state words** (IR 577-579 and 585). Its per-register file has tables of them.
+- **The bits inside the GridBOSS's state words** (IR 577-579 and 585). [`gridboss-status`](../topics/gridboss-status.md) has tables of them.
 - **Ratings for single parts of a packed field**, which some *Why these ratings* tables give. Fault and warning bits have them.
-- **Prose by topic.** [`topics/arc-fault.md`](../topics/arc-fault.md) is a draft of one.

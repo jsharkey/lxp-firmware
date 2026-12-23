@@ -220,7 +220,7 @@ def test_comaddr_changes_slave_address_live():
     """Writing HR 15 (ComAddr) changes our Modbus slave address **immediately**:
     after a write of 7 (sent to the default address 1) the slave answers on
     address 7 and no longer on 1 -- no reboot required (src/main.c, T12).
-    docs/wiring/ARM-UART5-dongle/HR015-ComAddr.md."""
+    docs/wiring/ARM-UART5-dongle/topics/device-settings.md."""
     from arm_sim_modbus import ModbusDongle
     HR_COM_ADDR = 15
     sim = _ours()

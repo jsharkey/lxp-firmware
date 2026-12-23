@@ -17,7 +17,7 @@ Usage:
   python3 tools/perpack_probe.py [12000xp|6000xp|18kpv|xr60 ...]     (default: all, in parallel)
 
 Images: $LXP_FACTORY_DIR (default ../lxp-factory), the vendor .hex files. Nothing is written
-to the repo. Findings: docs/wiring/ARM-UART5-dongle/IR5000_5126-perpack.md.
+to the repo. Findings: docs/wiring/ARM-UART5-dongle/topics/battery-packs.md.
 
 What this doesn't show: what the words mean (tools/perpack_fields.py), or a real battery on a bus.
 """

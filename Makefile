@@ -125,7 +125,7 @@ test:
 	@$(MAKE) --no-print-directory dongle-check
 
 # The dongle register tables (docs/wiring/ARM-UART5-dongle/data/README.md): regenerate them after an
-# edit to data/ or to a per-register file, or check that they're up to date. Needs PyYAML.
+# edit to data/ or to a topic file, or check that they're up to date. Needs PyYAML.
 dongle-docs:
 	@python3 tools/dongle_data.py
 	@python3 tools/dongle_fields.py

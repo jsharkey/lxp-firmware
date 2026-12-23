@@ -108,7 +108,7 @@ The two images enforce the same rules (every pair re-tested on both, same window
 
 HR 105's floor is `max(10, HR 125)`. This is the "one-sided bound" that
 [docs/31 Q6](../../31-factory-quirks.md) saw black-box: with HR 125 at its default 15, a
-write of 10 is refused ([HR105](HR105-EOD.md)).
+write of 10 is refused ([discharge-limits](topics/discharge-limits.md)).
 
 ### 18kPV
 
@@ -137,7 +137,7 @@ references of the one-sided HR 221 / HR 223 below. On the 18kPV the three grid s
 one boot value (e.g. HR 29 = HR 33 = HR 37 = 184.0 V), so at boot HR 33, 34, 46 and 47 accept
 only their current value until a neighbour moves.
 
-**Correction (2026-12):** several 18kPV per-register files give a fixed `writes a-b`
+**Correction (2026-12):** several 18kPV sections give a fixed `writes a-b`
 range that is really one instance of a rule above, taken at the defaults (e.g. HR 221
 "101-255" is HR 220 + 1 .. 255 with HR 220 = 100; HR 213 "500-590" is HR 214 + 20 .. 590 with
 HR 214 = 480). The rule here wins; those files point back to this one.
@@ -177,7 +177,7 @@ by default, a value the write handler itself refuses.
 |---|---|---|---|
 | 12000XP, 6000XP | HR 144 FloatChargeVolt | refused unless HR 0 bits 8-9 = 1 (lead-acid); then 480 .. min(HR 99, 580) | HR 0, HR 99 |
 | 12000XP, 6000XP | HR 113 SetComposedPhase (tranche 3) | HR 112 = 3: 1-3; HR 112 = 1: 1 only; otherwise refused | HR 112 |
-| 12000XP, 6000XP | HR 176, HR 177 | capped by a model-derived runtime limit (`0x2000d0f0` / `0x2000d0f2` on the 12000XP); a parallel HR 112 overwrites both (9990 / 65534). ⚠️ These are `ceaa-07xx` / `ccaa-xx12xx` values: HR 176 is whole W on older firmware ([table](HR176_180-power-caps-fans-FunctionEn2.md#hr-176-and-177-by-firmware-version)) | HR 0, HR 112 |
+| 12000XP, 6000XP | HR 176, HR 177 | capped by a model-derived runtime limit (`0x2000d0f0` / `0x2000d0f2` on the 12000XP); a parallel HR 112 overwrites both (9990 / 65534). ⚠️ These are `ceaa-07xx` / `ccaa-xx12xx` values: HR 176 is whole W on older firmware ([table](topics/grid-power.md#hr-176-and-177-by-firmware-version)) | HR 0, HR 112 |
 | 12000XP | HR 119 | setting HR 226 bit 2 (Grid CT connection) writes HR 119 = 0 | HR 226 |
 | 18kPV | HR 207, HR 218 PeakShavingStartSOC1/2 | HR 105 + 1 .. 100; checked only when these are written | HR 105 |
 | 18kPV | HR 208, HR 219 PeakShavingStartVolt1/2 | HR 169 + 1 .. 590; checked only when these are written | HR 169 |
@@ -198,7 +198,7 @@ Bit gates inside earlier tranches:
 
 | model | gate | effect |
 |---|---|---|
-| 12000XP, 6000XP | HR 0 bits 0-4 (grid-default selector) = 1 | setting HR 110 bit 10 (Hybrid mode), HR 179 bit 0 (CT direction reversed) or HR 226 bit 2 (Grid CT connection) is refused (exception 3). A real 12000XP reads HR 0 = `0x1ac1`, i.e. selector 1 ([HR000](HR000_001-model-code.md)) |
+| 12000XP, 6000XP | HR 0 bits 0-4 (grid-default selector) = 1 | setting HR 110 bit 10 (Hybrid mode), HR 179 bit 0 (CT direction reversed) or HR 226 bit 2 (Grid CT connection) is refused (exception 3). A real 12000XP reads HR 0 = `0x1ac1`, i.e. selector 1 ([identity](topics/identity.md)) |
 | 18kPV | HR 1 bit 3 | set: HR 0 bits 0-4 accept 0-4 only (else 0-20), HR 203 accepts 0-2 and 5-6, HR 205 0-1; clear: HR 203 accepts 3-4 and every value from 7 up (no upper bound; the LCD lists 0-31), HR 205 3-4 ([docs/31 Q19](../../31-factory-quirks.md)) |
 
 ## Side-effects
@@ -210,7 +210,7 @@ A write that rewrites other registers. Write the source first, then re-read its 
 | 12000XP, 6000XP | HR 0 bits 0-4 (grid-default selector) | grid protection HR 27, 28, 31-33, 36, 42-49 (default set A or B) and HR 90/91 (output V/Hz). 12000XP: selector 1 also clears HR 110 bit 0 |
 | 12000XP, 6000XP | HR 0 bits 5-7 (power rating) | HR 101/102 (rating-derived current limits); 6000XP also HR 176 |
 | 12000XP, 6000XP | HR 0 bits 8-9 (battery type) | HR 99, HR 120, HR 147 (= HR 204) — the lead-acid / no-battery preset |
-| 12000XP, 6000XP | HR 112 (system type) | HR 113 forced to 1 for types 0/1 ([HR112](HR112-SetSystemType.md)); types 1/3 set HR 110 bit 3 and HR 176 = 9990, HR 177 = 65534 |
+| 12000XP, 6000XP | HR 112 (system type) | HR 113 forced to 1 for types 0/1 ([parallel](topics/parallel.md)); types 1/3 set HR 110 bit 3 and HR 176 = 9990, HR 177 = 65534 |
 | 12000XP | HR 226 bit 2 set | HR 119 = 0 |
 | 12000XP, 6000XP | HR 147 / HR 204 | the same RAM: each write shows in both, so write only one |
 | 18kPV | HR 1 bit 3 | HR 19 bit 5 |
@@ -233,7 +233,7 @@ A write that rewrites other registers. Write the source first, then re-read its 
 | XR 60 | HR 110 bit 2 set | HR 27, 42, 46, 50 = 45.00 Hz and HR 28, 43, 47, 51 = 65.00 Hz; HR 103 = 0 |
 | XR 60 | HR 21 bit 15 cleared | HR 103 = 0 |
 | XR 60 | HR 233 nonzero | HR 234 = 60 |
-| all | HR 11 | reset / defaults: many registers ([HR011](HR011-ResetSetting.md)) |
+| all | HR 11 | reset / defaults: many registers ([commands](topics/commands.md)) |
 
 Seen on a fresh boot state for each write. A preset may also rewrite registers that happened
 to hold the preset's value already; those don't show up here.
@@ -583,9 +583,9 @@ own HR getter or bank serializer.
    couldn't pass 480), so each rule above was confirmed by a multi-step sequence that frees the
    other bound. Bit gates: `bits` and `bitfx`.
 3. The 12000XP rules match what the static reads of `sub_0801f596` already gave for HR 105,
-   125, 162, 164, 113 and 144 ([HR105](HR105-EOD.md), [HR121_125](HR121_125-reactive-derate-eps.md),
-   [HR162_165](HR162_165-BatLow-discharge-cutoff.md), [HR113](HR113-SetComposedPhase.md),
-   [HR099_102](HR099_102-leadacid-charge.md)), and the black-box verdicts of
+   125, 162, 164, 113 and 144 ([discharge-limits](topics/discharge-limits.md), [reactive-power](topics/reactive-power.md),
+   [discharge-limits](topics/discharge-limits.md), [parallel](topics/parallel.md),
+   [battery-setup](topics/battery-setup.md)), and the black-box verdicts of
    [docs/31 Q11](../../31-factory-quirks.md) (HR 15/105/9/22/113/144) reproduce in this harness.
 
 4. **The in-group order** (pass A high end down, then pass B low end up) was checked on

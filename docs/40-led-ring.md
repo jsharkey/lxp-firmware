@@ -65,7 +65,7 @@ the state classifier — exactly as [`docs/18`](18-power-path-relays.md) §"the 
 byte" and [`docs/16`](16-arm-io-map.md) establish for the relay gating. So:
 
 **the ring's colour is sourced from the operating state surfaced on
-[`IR 0` (State)](wiring/ARM-UART5-dongle/IR000-State.md)** — a *running* mode (≥3)
+[`IR 0` (State)](wiring/ARM-UART5-dongle/topics/operating-state.md)** — a *running* mode (≥3)
 selects the green pattern (mode 7), while a warning/status condition in the
 companion dwords selects the yellow/amber or red pattern (mode 4/5); Programming is
 its own mode (6). The user-facing knobs (**"LED CtrEn / LED Ctr / LED Timer / LED

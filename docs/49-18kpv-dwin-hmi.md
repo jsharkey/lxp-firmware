@@ -29,7 +29,7 @@ differences found along the way.
 - **First trace proven:** IR 7/8/9 (Ppv1/2/3) ⇄ `0x20009890/94/98` ⇄ VP
   `5002/5003/5021` ⇄ Data › Solar "Ppv1/Ppv2/Ppv3". Both ends were run in the emulator
   and the register and the VP carry the identical value.
-  ([`IR007_009`](wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md)).
+  ([`pv`](wiring/ARM-UART5-dongle/topics/pv.md)).
 
 ## 1. The ARM ↔ LCD link
 
@@ -73,7 +73,7 @@ Shadow words are stored **big-endian** (the filler byte-swaps), so
 
 `python3 tools/dwin_vp_trace.py --settings` (or any VPs in `51xx`) maps the
 settings block `5100`-`517A` back to settings RAM, the same way it does for the
-telemetry blocks. Worked example: [`HR064_089`](wiring/ARM-UART5-dongle/HR064_089-charge-discharge-schedule.md#18kpv).
+telemetry blocks. Worked example: [`schedules`](wiring/ARM-UART5-dongle/topics/schedules.md#18kpv).
 
 ### Fault / alarm status and record (§1c)
 
@@ -85,7 +85,7 @@ telemetry blocks. Worked example: [`HR064_089`](wiring/ARM-UART5-dongle/HR064_08
 
 So the LCD's icon library holds the 18kPV's own text for every fault and warning
 bit, in two independent places that agree. The per-bit table and the record
-format are in [`IR060_063`](wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md#18kpv).
+format are in [`faults`](wiring/ARM-UART5-dongle/topics/faults.md#18kpv).
 The record time bytes are binary (24 = `0x18`). Whether the hex variable's mode `0x86`
 displays them as decimal is not checked against DWIN's documentation: a
 fault record on a real unit would show it.
@@ -211,7 +211,7 @@ for the 12000XP.
   registers are 1 W, which also happens to match the Modbus PDF, and the `14_` files we
   hold aren't what that panel runs. `Pgen` (VP `5056`) isn't on the photo and stays open. See
   [docs/31 Q16](31-factory-quirks.md) and
-  [`IR007_009`](wiring/ARM-UART5-dongle/IR007_009-Ppv1_Ppv3.md).
+  [`pv`](wiring/ARM-UART5-dongle/topics/pv.md).
 - USART1 baud + pins; the hex mode `0x86` display of record times (§1c); the source link
   of the PV telemetry frame.
 - The 18kPV user manual is in `lxp-factory` (`18kpv/EG4-18KPV-12LV-Manual-1.pdf`). Cite it by printed page.

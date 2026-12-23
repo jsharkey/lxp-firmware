@@ -211,7 +211,7 @@ fields. The pack index is 5 bits, so 32 packs are stored.)
 
 > **Corrected 2026-12:** only the first **28** packs are ever shown, the high byte of IR 5026 is the
 > **pack number**, and what turns the page differs by model. See
-> [Paging](wiring/ARM-UART5-dongle/IR5000_5126-perpack.md#paging).
+> [Paging](wiring/ARM-UART5-dongle/topics/battery-packs.md#paging).
 
 ### Field *semantics* are not yet pinned — and why
 

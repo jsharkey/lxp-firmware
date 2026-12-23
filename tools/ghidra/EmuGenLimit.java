@@ -1,4 +1,4 @@
-//Emulate what the 12000XP / 6000XP DSP does with HR 177 GenRatePower (HR176_180-power-caps-fans-FunctionEn2.md).
+//Emulate what the 12000XP / 6000XP DSP does with HR 177 GenRatePower (topics/generator.md).
 //
 //Runs the DSP's own functions in Ghidra's C28x p-code emulator: the ARM's config block 3 goes through the
 //real parser, then the AC-charge cap and the boost controller are called with a chosen load, limit and

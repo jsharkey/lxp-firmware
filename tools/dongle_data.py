@@ -3,16 +3,13 @@
 
 Reads docs/wiring/ARM-UART5-dongle/data/: fields.yaml (what each field means), models/*.yaml (which
 register holds it on each model, with that model's unit, scale, rating, range and linked limits) and
-files.yaml (which per-register files have moved to the data). See data/README.md. It writes
+files.yaml (which topic file explains which registers). See data/README.md. It writes
 
-  * the field and model tables inside each moved per-register file, in place. The text around them
-    is written by hand;
+  * the field and model tables inside each topic file, in place. The text around them is written by hand;
   * generated/: by-register.md, by-field.md, fault-codes.md, settings.md and registers.json (for lxp-esphome).
 
-A file that hasn't moved keeps its hand-written tables, and those stay authoritative.
-
     python3 tools/dongle_data.py                       # regenerate
-    python3 tools/dongle_data.py --check               # check the data, the output and the docs' tables
+    python3 tools/dongle_data.py --check               # check the data, the output, and the limits and fault bits in the docs
     python3 tools/dongle_data.py --esphome ../lxp-esphome   # compare an lxp-esphome checkout
 
 Run tools/dongle_fields.py afterwards ("make dongle-docs" runs both). Needs PyYAML (pip install pyyaml).
@@ -198,16 +195,25 @@ def options(f, e):
 FILES_YAML = read_yaml("files.yaml")
 
 
+@functools.lru_cache(maxsize=None)
+def _scope(regs):
+    return old.reg_numbers(regs)
+
+
 def scope_of(lists):
     """{"IR": registers, "HR": registers} of some of files.yaml's register lists."""
-    found = set().union(*map(old.reg_numbers, lists))
+    found = set().union(*map(_scope, lists))
     return {space: {n for s, n in found if s == space} for space in ("IR", "HR")}
 
 
+def is_gridboss(name):
+    """Whether a topic file is about the GridBOSS alone. Its numbers often mean something else on the inverters."""
+    return name.startswith("gridboss-")
+
+
 # the registers the data covers on each model
-SCOPES = {m: scope_of([r for f, r in FILES_YAML["moved"].items() if m == old.GB or not f.startswith("GB-")] + FILES_YAML["pending"]
-                      + (FILES_YAML["pending_gridboss"] if m == old.GB else []))
-          for m in MODELS}
+SCOPES = {m: scope_of([r for f, r in FILES_YAML.items() if m == old.GB or not is_gridboss(f)]) for m in MODELS}
+GB_OWNED = scope_of([r for f, r in FILES_YAML.items() if is_gridboss(f)])
 SCOPE = {space: set().union(*(s[space] for s in SCOPES.values())) for space in ("IR", "HR")}
 
 
@@ -317,6 +323,9 @@ def load():
     """(fields, {model: file}, errors)."""
     errors = []
     fields = read_yaml("fields.yaml")
+    for gb in (False, True):
+        lists = [(f, spot) for f, regs in FILES_YAML.items() if is_gridboss(f) == gb for spot in _scope(regs)]
+        errors += [f"files.yaml: {f}: {s} {r} is also in {owners(gb)[s, r]}" for f, (s, r) in lists if owners(gb)[s, r] != f]
     for fid, f in fields.items():
         if not re.fullmatch(r"[A-Za-z]\w*", fid):
             errors.append(f"fields.yaml: {fid}: not usable as an ID")
@@ -324,6 +333,8 @@ def load():
             errors.append(f"fields.yaml: {fid}: wrong or missing keys")
         if not all(isinstance(v, str) for v in (f.get("values") or {}).values()):
             errors.append(f"fields.yaml: {fid}: a value isn't text (quote on, off, yes and no)")
+        if f.get("topic") not in FILES_YAML:
+            errors.append(f"fields.yaml: {fid}: no topic file {f.get('topic')}")
         if re.search("|".join(MODELS), f.get("description", "") + f.get("name", "")):
             errors.append(f"fields.yaml: {fid}: names a model (that belongs in models/ or the topic file)")
     models, used_fields = {}, set()
@@ -383,32 +394,7 @@ def load():
     return fields, models, errors
 
 
-# --- against the current per-register files
-
-def data_facts(fields, models):
-    """{(model, space, register, bits): cells} from the data, one row per 16-bit word."""
-    out = {}
-    for m, data in models.items():
-        for space in SCOPE:
-            for key, e in entries(data, space):
-                regs, b = parse_key(key)
-                f = fields[e["field"]]
-                n = f.get("words", 1)
-                for reg, i in ((r, i) for r in regs for i in range(n)):
-                    half = ("high", "low") if f.get("high_first") else ("low", "high")
-                    word = "" if n == 1 else f" {half[i][0].upper()}" if n == 2 else f" w{i + 1}"
-                    key = (m, space, reg + i, b)
-                    while key in out:  # another meaning, by its "when"
-                        key += ("or",)
-                    out[key] = {
-                        "field": f.get("was", e["field"]) + word, **doc_cells(m, space, e, f, half[i] if n == 2 else None),
-                        "range": range_facts(e), "tranche": str(data.get("tranche", {}).get(reg, "—")) if space == "HR" else "—",
-                        "source": e.get("source", f["source"]), "unconfirmed": bool(e.get("unconfirmed"))}
-            for kind in ABSENT:
-                for reg in numbers(data, kind, space):
-                    out[m, space, reg, None] = kind
-    return out
-
+# --- what the docs show
 
 def doc_cells(m, space, e, f, word=None):
     """The cells of a model table that hold one plain fact each."""
@@ -445,179 +431,6 @@ def range_cell(m, e, after=()):
         text += (f"; **before HR 9 high byte 0x{e['since']:02X}: whole {e['older']['unit']}, "
                  f"{range_cell(m, e['older'])}**")
     return text.strip() or "—"
-
-
-def range_facts(e):
-    """A setting's numbers in the shape parse_range gives."""
-    out = {k: span(v) for k, v in e.get("range", {}).items()}
-    gaps = {v for v in e.get("range", {}).values() if "-" in v and "," in v}
-    if gaps:
-        out["gaps"] = gaps
-    if "default" in e:
-        out["default"] = e["default"]
-    if "older" in e:
-        old_ = e["older"]
-        out["older"] = {"unit": old_["unit"], **range_facts(old_)}
-    return out
-
-
-def parse_range(text):
-    """The numbers in a "range (default)" cell. A range that doesn't say whose it is goes under "any"."""
-    out, text = {}, text.replace("*", "")
-    text, _, before = text.partition("; before ")
-    whole = re.search(r"whole (\w+),? (.*)", before)
-    if whole:
-        out["older"] = {"unit": whole[1], **parse_range(whole[2])}
-    default = re.search(r"\(`?(0x[0-9A-Fa-f]+|-?\d+)[^()]*\)", text)
-    if default:
-        out["default"] = int(default[1], 0)
-    text = re.sub(r"\([^()]*\)", "", text)
-    for word, pattern in (("none", r"read-only|not writable|no write accepted"), ("ignored", "not stored"), ("command", "write-only command")):
-        if re.search(pattern, text):
-            return {**out, "write": word}
-    if "per character" in text:
-        return out
-    if re.search(r"any (word|value)|no check", text):
-        out["any"] = (0, 65535)
-    text = re.sub(r"bits \d+-\d+ not \d+|= [\d.]+-[\d.]+ \w+|, or [\d-]+ with .*", "", text)
-    def close(found):
-        out.setdefault("gaps", set()).add(found[0])
-        return f"{found[1]}-{found[2]}"
-
-    text = re.sub(r"(\d+)-\d+(?:, \d+(?:-\d+)?)*, (?:\d+-)?(\d+)(?![-\d]| parallel)", close, text)
-    whose = {"H": "screen", "L": "screen", "m": "manual", "M": "write", "k": "boot", "P": "pdf"}
-    for who, lo, hi, mode in re.findall(r"(HMI |LCD |manual |Modbus (?:write )?|kept at boot |PDF |)(\d+)-(\d+)( parallel)?", text):
-        out["parallel" if mode else whose.get(who[:1], "any")] = (int(lo), int(hi))
-    for who, lo, hi in re.findall(r"(HMI |LCD |manual |Modbus |kept at boot |PDF |)(-?\d+)\.\.(-?\d+)", text):  # signed
-        out[whose.get(who[:1], "any")] = (int(lo), int(hi))
-    return out
-
-
-def same_range(doc, data):
-    """Whether the data has every number the cell has. The data may say more, from the prose."""
-    doc, data = dict(doc), dict(data)
-    whose = doc.pop("any", None)
-    before = doc.pop("older", None)
-    if doc.pop("gaps", set()) - data.pop("gaps", set()):
-        return False
-    return ((whose is None or whose in [data.get(k) for k in ("screen", "write", "boot", "pdf", "unknown")]
-             or whose == (0, 1) and data.get("write") == "command")
-            and all(data.get(k) == v for k, v in doc.items()) and ("default" in doc) == ("default" in data)
-            and (before is None) == ("older" not in data) and (before is None or same_range(before, data["older"])))
-
-
-NAMELESS = re.compile(r"—|\(unnamed\)|\(blank.*\)")
-
-
-def row_places(reg, file, seen):
-    """(space, [(register, bits)]) one table row stands for. file: the file's name. seen: {register: bits
-    of the rows so far on it}, for the rows that say "other", and the "copies" of a repeating block."""
-    space, numbers_, every, rest = re.fullmatch(
-        r"(?:all )?(?:other )?(?:(IR|HR) )?(\d[\d, /-]*?)((?:\+\d+k(?:, \d+\+\d+k)*)?)((?: [a-z(].*)?)", reg).groups()
-    space = space or re.search(r"[IH]R", file)[0]
-    regs = sorted(old.expand(numbers_.replace("/", ",")))
-    if every:  # "404+6k, 405+6k"
-        step = int(re.match(r"\+(\d+)", every)[1])
-        starts = regs + [int(x) for x in re.findall(r"(\d+)\+", every)]
-        regs = [s + step * k for s in starts for k in range(seen["copies"])]
-    if re.match(r"(all )?other ", reg):
-        regs = [r for r in regs if r not in seen]
-    rest = rest.strip()
-    if "byte order unstated" in rest:  # two rows, in an order nobody knows
-        return space, [(r, tuple(range(8, 16) if r in seen else range(8))) for r in regs]
-    if rest == "other bits":
-        return space, [(r, tuple(sorted(set(range(16)) - set().union(*seen[r])))) for r in regs]
-    half, bits = re.fullmatch(r"(low|lo|high|hi|)(?: byte)?(?: \(inferred\))? ?(?:(?:bits? |b)([\d, -]+))?", rest).groups()
-    bits = parse_bits(bits) if bits else tuple(range(8)) if half else None
-    if half[:1] == "h":
-        bits = tuple(b + 8 for b in bits)
-    return space, [(r, bits) for r in regs]
-
-
-def row_names(reg, field, count):
-    """The field of each of a row's count registers."""
-    if NAMELESS.fullmatch(field):
-        return ["—"] * count
-    if count == 1:
-        return [field]
-    if count == 2 and (re.search(r"\d/\d", reg) or "L/H pair" in field):
-        name = re.sub(r"\*| \(L/H pair.*\)", "", field)
-        return [f"{name} L", f"{name} H"]
-    m = re.fullmatch(r"(.*)\[(\d+)\.\.(\d+)\](.*)", field) or re.fullmatch(r"(.*?)(\d+)-(\d+)(.*)", field)
-    if m and int(m[3]) - int(m[2]) == count - 1:
-        return [f"{m[1]}{int(m[2]) + i}{m[4]}" for i in range(count)]
-    m = re.fullmatch(r"(.*?)([A-Z]?\d+)/([A-Z]?\d+)(.*)", field)
-    if m and count == 2:
-        return [m[1] + m[2] + m[4], m[1] + m[3] + m[4]]
-    return [field] * count  # one long value, or a copy in each register
-
-
-def read_docs(scopes=None):
-    """({(model, space, register, bits): cells}, rows read, errors) from the per-register files and
-    write-order.md: the registers in scopes ({model: {space: registers}}), or all of them."""
-    out, tranche, count, errors = {}, old.tranches()[0], 0, []
-    for path in sorted(glob.glob(os.path.join(old.DIR, "*R*.md"))):
-        name = os.path.basename(path)
-        if not re.match(r"(GB-)?[IH]R\d", name):
-            continue
-        parts = re.split(r"^## (.+)$", open(path, encoding="utf-8").read(), flags=re.M)
-        bodies = dict(zip(parts[1::2], parts[2::2]))
-        copies = re.search(r"`k` = 0 .*… (\d+)", bodies["Fields"])  # how often a "+6k" block repeats
-        rows = old.find_table(bodies["Fields"], old.FIELD_COLS)
-        split = None if rows else old.find_table(bodies["Fields"], old.SPLIT_COLS)
-        source = {(r[0], r[1]): r[-1] for r in rows or split}
-        maybe = {(r[0], r[1], m) for r in split or [] for m, sure in old.parse_models(r[2])[0].items() if not sure}
-        for m in MODELS:
-            cols = old.GB_COLS if m == old.GB else old.MODEL_COLS.get(name[:2], old.GB_COLS)
-            table = old.find_table(bodies.get(m, ""), cols) or []
-            seen = {"copies": int(copies[1]) + 1} if copies else {}
-            for r in sorted(table, key=lambda r: "other" in r[0]):
-                count += 1
-                try:
-                    space, places = row_places(r[0], name, seen)
-                    names = row_names(r[0], r[1], len(places))
-                except (AttributeError, KeyError, ValueError):
-                    errors.append(f"{name}: {m}: can't read the row {r[0]} | {r[1]}")
-                    continue
-                for (reg, bits), field in zip(places, names):
-                    seen.setdefault(reg, []).append(set(bits or range(16)))
-                    if scopes and reg not in scopes[m][space]:
-                        continue
-                    key = (m, space, reg, bits)
-                    if name.startswith("GB-") and not NAMELESS.fullmatch(field):
-                        pass  # has an entry, whatever its rating
-                    elif bits is None and r[6] == "n/a (not served)" or bits is None and r[6] == "n/a (unused)" and (m == old.GB or space == "IR"):
-                        out[key[:3] + (None,)] = "not_served" if "served" in r[6] else "always_0"
-                        continue
-                    elif bits is None and r[6] == "—":
-                        out[key[:3] + (None,)] = "not_assessed"
-                        continue
-                    while isinstance(out.get(key), dict):  # another meaning, by another setting
-                        key += ("or",)
-                    steps = tranche.get(reg) if space == "HR" and m != old.GB else None
-                    halves = re.fullmatch(r"(.*) low word, (.*) high word", r[6])
-                    out[key] = {
-                        "field": field, "unit": r[2], "scale": r[3], "decimals": r[4], "traced": r[5],
-                        "confidence": halves[1 + (reg != places[0][0])] if halves else r[6], "home": "—" if space == "HR" else "no" if m == old.GB else r[7],
-                        "range": parse_range(r[7]) if space == "HR" else {},
-                        "tranche": steps[old.MODELS.index(m)] if steps else "—",
-                        "source": source[r[0], r[1]], "unconfirmed": (r[0], r[1], m) in maybe}
-    # bit rows that cover a register and all say "not served" are one register that isn't served
-    parts = {}
-    for k in out:
-        if k[3] is not None and isinstance(out[k], dict):
-            parts.setdefault(k[:3], []).append(k)
-    for reg, keys in parts.items():
-        if all(out[k]["confidence"] == "n/a (not served)" for k in keys) and set().union(*(k[3] for k in keys)) == set(range(16)):
-            for k in keys:
-                del out[k]
-            out[reg + (None,)] = "not_served"
-    # a GridBOSS register no file lists isn't served, or nobody has looked at it yet
-    for space, regs in (scopes[old.GB] if scopes else {}).items():
-        for reg in regs - {k[2] for k in out if k[:2] == (old.GB, space)}:
-            out[old.GB, space, reg, None] = ("not_assessed" if reg in old.expand(old.GB_SERVED[space])
-                                             else "not_served")
-    return out, count, errors
 
 
 def read_limits():
@@ -664,7 +477,7 @@ def read_limits():
 def doc_flags():
     """{(model, field, bit): rating} from the per-bit tables of the fault and warning words."""
     out = {}
-    text = open(glob.glob(os.path.join(old.DIR, "IR060_063*.md"))[0], encoding="utf-8").read()
+    text = open(os.path.join(old.TOPICS, "faults.md"), encoding="utf-8").read()
     parts = re.split(r"^## (.+)$", text, flags=re.M)
     for m, body in zip(parts[1::2], parts[2::2]):
         if m not in MODELS:
@@ -688,23 +501,9 @@ def compare_flags(models):
             for m, field, n in sorted(set(docs) | set(ours)) if docs.get((m, field, n)) != ours.get((m, field, n))], len(docs)
 
 
-def compare_docs(fields, models):
-    """(facts compared, errors)."""
-    ours, (docs, _, errors) = data_facts(fields, models), read_docs(SCOPES)
-    for k in sorted(set(ours) | set(docs), key=str):
-        m, space, reg, bits = k[:4]
-        label = f"{m} {space} {reg}" + (f" {bits_text(bits)}" if bits else "")
-        a, b = docs.get(k), ours.get(k)
-        if isinstance(a, dict) and isinstance(b, dict):
-            for c in a:
-                if (a[c] == b[c] or c == "range" and same_range(a[c], b[c])
-                        or c == "field" and a[c] == re.sub(r" (?:[LH]|w\d+)$", "", b[c])):
-                    continue
-                errors.append(f"{label}: {c}: the docs say {a[c]!r}, the data {b[c]!r}")
-        elif a != b:
-            errors.append(f"{label}: the docs say {a if a is None or isinstance(a, str) else a['field']}, "
-                          f"the data {b if b is None or isinstance(b, str) else b['field']}")
-    errors += read_docs()[2]  # every row of every file must be readable, moved or not
+def compare_docs(models):
+    """(facts compared, errors): the linked limits and the fault bits, which the docs also hold by hand."""
+    errors = []
     limits, errs = read_limits()
     errors += errs
     errs, flags = compare_flags(models)
@@ -715,7 +514,7 @@ def compare_docs(fields, models):
             a, b = limits[m].get(group, {}), ours.get(group, {})
             errors += [f"{m}: limits: {group}: HR {reg}: write-order.md says {a.get(reg)}, the data {b.get(reg)}"
                        for reg in sorted(set(a) | set(b)) if a.get(reg) != b.get(reg)]
-    return len(docs) + flags + sum(len(g) for m in limits.values() for g in m.values()), errors
+    return flags + sum(len(g) for m in limits.values() for g in m.values()), errors
 
 
 # --- output
@@ -798,14 +597,15 @@ def render_by_field(fields, models):
     out = ["# By field", "",
            "**Generated** by [`tools/dongle_data.py`](../../../../tools/dongle_data.py). Do not edit by hand.", "",
            "Where each model keeps a field. **Bold** is rated high or very high there; `?` is unconfirmed.", "",
-           "| field | what it is | " + " | ".join(MODELS) + " |", "|" + "---|" * (len(MODELS) + 2)]
+           "| field | what it is | " + " | ".join(MODELS) + " | explained in |", "|" + "---|" * (len(MODELS) + 3)]
     for fid, f in fields.items():
-        at = []
+        at, files = [], {}
         for m in MODELS:
+            files.update((file_of(m, s, parse_key(k)[0][0]), None) for s in SCOPE for k, e in entries(models[m], s) if e["field"] == fid)
             here = [f"**{s} {k}**" if is_high(e) else f"{s} {k}" + ("?" if e.get("unconfirmed") else "")
                     for s in SCOPE for k, e in entries(models[m], s) if e["field"] == fid]
             at.append(", ".join(here) or "—")
-        out.append(f"| `{fid}` | {f['description']} | " + " | ".join(at) + " |")
+        out.append(f"| `{fid}` | {f['description']} | " + " | ".join(at + [", ".join(f"[{x}](../topics/{x}.md)" for x in files)]) + " |")
     return "\n".join(out) + "\n"
 
 
@@ -814,7 +614,7 @@ def render_flags(fields, models):
            "**Generated** by [`tools/dongle_data.py`](../../../../tools/dongle_data.py). Do not edit by hand.", "",
            "What each bit of a status word means on each model. **Bold** is rated high or very high there; the others show their rating.",
            "A `·` is a bit that model doesn't use, or uses only as a placeholder. The evidence is in",
-           "[`IR060_063`](../IR060_063-FaultCode_WarningCode.md)."]
+           "[`faults`](../topics/faults.md)."]
     for fid in dict.fromkeys(e["field"] for m in MODELS for _, e in entries(models[m], "IR") if "flags" in e):
         here = {m: e["flags"] for m in MODELS for _, e in entries(models[m], "IR") if e["field"] == fid and "flags" in e}
         out += ["", f"## {fields[fid]['name']} (`{fid}`)", "", "| bit | " + " | ".join(here) + " |", "|" + "---|" * (len(here) + 1)]
@@ -881,9 +681,10 @@ def render_settings(fields, models):
     return "\n".join(out) + "\n"
 
 
-# --- the tables inside a moved per-register file
+# --- the generated parts of a topic file
 
-EDIT_NOTE = "<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->"
+EDIT_NOTE = "<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->"
+END_NOTE = "<!-- End of the generated part. -->"
 
 
 def reg_cell(space, key, words, high_first=False):
@@ -915,25 +716,55 @@ def described(fields, fid, notes, codes=()):
 
 
 def doc_tables(name, fields, models, body):
-    """{section: table} of one moved file. body: {section: text}, to see whether it has a GridBOSS section."""
-    here = [old.GB] if name.startswith("GB-") else MODELS if old.GB in body else old.MODELS
-    held, out = scope_of([FILES_YAML["moved"][name]]), {}
-    for space in sorted(held, key=lambda s: s not in name):  # the space the file is named after comes first
-        if held[space]:
-            for section, rows in space_rows(space, held[space], here, fields, models).items():
-                out.setdefault(section, rows[:1]).extend(rows[1:])
-    return {k: "\n".join(["| " + " | ".join(v[0]) + " |", "|" + "---|" * len(v[0])]
-                         + ["| " + " | ".join(c.replace("|", "\\|") for c in row) + " |" for row in v[1:]])
-            for k, v in out.items()}
+    """{section: tables} of one topic file, input registers first. body: {section: text}, to see whether it has a GridBOSS section."""
+    held, out = scope_of([FILES_YAML[name]]), {}
+    for space in held:
+        here = [old.GB] if is_gridboss(name) else MODELS if space == "HR" and old.GB in body and held["HR"] - GB_OWNED["HR"] else old.MODELS
+        for section, rows in space_rows(space, held[space], here, fields, models).items() if held[space] else ():
+            if rows[1:]:
+                out.setdefault(section, []).append("\n".join(
+                    ["| " + " | ".join(rows[0]) + " |", "|" + "---|" * len(rows[0])]
+                    + ["| " + " | ".join(c.replace("|", "\\|") for c in row) + " |" for row in rows[1:]]))
+    return {k: "\n\n".join(v) for k, v in out.items()}
+
+
+def see_also(name, fields, models):
+    """Where the fields of this subject are that another file explains, such as a bit of a shared switch register."""
+    at = {}
+    for m in MODELS:
+        for space in SCOPE:
+            for key, e in entries(models[m], space):
+                file = file_of(m, space, parse_key(key)[0][0])
+                if fields[e["field"]]["topic"] == name != file:
+                    at.setdefault(file, {}).setdefault(f"{space} {key}", fields[e["field"]]["name"])
+    return "\n".join(["**Also on this subject:**", ""] + [f"- [{file}]({file}.md): " + "; ".join(f"{k} {v}" for k, v in regs.items())
+                                                         for file, regs in sorted(at.items())]) if at else ""
+
+
+@functools.lru_cache(maxsize=None)
+def owners(gridboss):
+    """{(space, register): topic file}, from the GridBOSS's own files or from the others."""
+    return {spot: f for f, regs in FILES_YAML.items() if is_gridboss(f) == gridboss for spot in _scope(regs)}
+
+
+def file_of(m, space, reg):
+    """The topic file that explains a register on a model."""
+    spot = (space, reg)
+    return owners(True).get(spot) if m == old.GB and spot in owners(True) else owners(False)[spot]
 
 
 def space_rows(space, regs, here, fields, models):
-    """{section: [header, row, ...]} for the registers of one space in a moved file."""
+    """{section: [header, row, ...]} for some registers of one space."""
+    away = GB_OWNED[space] if here != [old.GB] else set()  # a gridboss- file explains these on the GridBOSS
+
+    def mine(m):
+        return regs - away if m == old.GB else regs
+
     rows = {}  # (first register, bits, key, field) -> {model: entry}
     for m in here:
         for key, e in entries(models[m], space):
             at, bits = parse_key(key)
-            if at[0] in regs:
+            if at[0] in mine(m):
                 rows.setdefault((at[0], bits or (), str(key), e["field"]), {})[m] = e
     order = sorted(rows, key=lambda k: (k[0], k[1], min(here.index(m) for m in rows[k])))
 
@@ -944,7 +775,7 @@ def space_rows(space, regs, here, fields, models):
     unused = {}
     for m in here:
         for kind in ABSENT:
-            for reg in numbers(models[m], kind, space) & regs:
+            for reg in numbers(models[m], kind, space) & mine(m):
                 on = [r for r in order if reg in covers(r)]
                 first = next((x for x in here for r in on if x in rows[r]), None)
                 for r in on:
@@ -958,7 +789,8 @@ def space_rows(space, regs, here, fields, models):
     served = set().union(*map(covers, order))
     groups = {}  # why each model doesn't use them -> registers
     for reg in regs - served:
-        groups.setdefault(tuple(next((k for k in ABSENT if reg in numbers(models[m], k, space)), "not_served") for m in here), set()).add(reg)
+        groups.setdefault(tuple(next((k for k in ABSENT if reg in numbers(models[m], k, space)), "not_served") if reg in mine(m) else "away"
+                                for m in here), set()).add(reg)
     empty = sorted(((run, dict(zip(here, why))) for why, some in groups.items() for run in old.ranges(some).split(", ")),
                    key=lambda x: int(re.match(r"\d+", x[0])[0]))
     split = any(on[r] != inverters or any(e.get("unconfirmed") for e in rows[r].values()) for r in order)
@@ -983,7 +815,7 @@ def space_rows(space, regs, here, fields, models):
                              + [f["name"], described(fields, r[3], notes, codes),
                                 next(iter(rows[r].values())).get("source", f["source"])])
     for run, why in empty:
-        rest = [m for m in here if why[m] != "not_served"]
+        rest = [m for m in here if why[m] not in ("not_served", "away")]
         if here == [old.GB]:
             out["Fields"].append([f"{space} {run}", "—", "unnamed", {"always_0": "Always 0.", "not_assessed": "Not assessed.",
                                                                      "not_served": "Not served."}[why[old.GB]], "firmware trace"])
@@ -1004,28 +836,25 @@ def space_rows(space, regs, here, fields, models):
             elif m in unused.get(r, {}):
                 out[m].append(label[r] + ["—", "—", "—", "no", unused[r][m], "no" if last == "home" else "—"])
         out[m] += [[f"{space} {run}", "—", "—", "—", "—", "no", {"not_served": "n/a (not served)", "always_0": "n/a (unused)", "not_assessed": "—"}[why[m]],
-                    "no" if last == "home" else "—"] for run, why in empty]
+                    "no" if last == "home" else "—"] for run, why in empty if why[m] != "away"]
     return out
 
 
 def render_doc(name, fields, models):
-    """(the file's text with its tables regenerated, errors)."""
-    text = open(os.path.join(old.DIR, name), encoding="utf-8").read()
-    parts = re.split(r"(^## .+\n)", text, flags=re.M)
-    at = {h[3:].strip(): i + 1 for i, h in enumerate(parts) if h.startswith("## ")}
-    errors = []
-    for section, table in doc_tables(name, fields, models, at).items():
-        kinds = ([old.FIELD_COLS, old.SPLIT_COLS] if section == "Fields" else [old.GB_COLS, old.MODEL_COLS["IR"]])
-        lines = parts[at[section]].split("\n")
-        start = next((i for i, l in enumerate(lines) if l.startswith("|")
-                      and [c.lower() for c in old.split_row(l)] in kinds), None)
-        if start is None:
-            errors.append(f"{name}: '## {section}' has no table to replace")
+    """(the topic file's text with its generated parts filled in, errors)."""
+    path = os.path.join(old.TOPICS, name + ".md")
+    if not os.path.exists(path):
+        return "", [f"files.yaml: no such file: topics/{name}.md"]
+    parts = re.split(r"(^## .+\n)", open(path, encoding="utf-8").read(), flags=re.M)
+    at = {"top": 0, **{h[3:].strip(): i + 1 for i, h in enumerate(parts) if h.startswith("## ")}}
+    want, errors = {"top": see_also(name, fields, models), **doc_tables(name, fields, models, at)}, []
+    for section in list(dict.fromkeys(["top", "Fields", *want, *(m for m in MODELS if m in at)])):
+        made = want.get(section, "")
+        if section not in at or parts[at[section]].count(EDIT_NOTE) != 1 or parts[at[section]].count(END_NOTE) != 1:
+            errors.append(f"topics/{name}.md: '{section}' needs one place for its generated part: {EDIT_NOTE} and {END_NOTE}")
             continue
-        end = next((i for i in range(start, len(lines)) if not lines[i].startswith("|")), len(lines))
-        if lines[start - 1] == EDIT_NOTE:
-            start -= 1
-        parts[at[section]] = "\n".join(lines[:start] + [EDIT_NOTE] + table.split("\n") + lines[end:])
+        before, rest = parts[at[section]].split(EDIT_NOTE)
+        parts[at[section]] = before + EDIT_NOTE + (f"\n\n{made}\n\n" if made else "\n") + END_NOTE + rest.split(END_NOTE)[1]
     return "".join(parts), errors
 
 
@@ -1099,6 +928,11 @@ def compare_esphome(root, fields, models):
 
     shared = {os.path.basename(p): read(p) for p in sorted(glob.glob(os.path.join(root, "common", "*.yaml")))}
     checked, hidden, errors, notes = 0, 0, [], []
+    for path in sorted(glob.glob(os.path.join(root, "*", "*.yaml"))):  # the links to the explanations
+        with open(path, encoding="utf-8") as h:
+            for file in sorted(set(re.findall(r"#\s+via: lxp-firmware/docs/wiring/ARM-UART5-dongle/([^\s#]+)", h.read()))):
+                if not os.path.exists(os.path.join(old.DIR, file)):
+                    errors.append(f"{os.path.relpath(path, root)}: via: no such file: {file}")
     for m in ("12000XP", "18kPV", "6000XP"):
         d = os.path.join(root, FILES[m])
         top = read(os.path.join(d, f"{FILES[m]}.yaml"))
@@ -1207,8 +1041,8 @@ def main():
         outputs = {os.path.join(GEN, name): render(fields, models) for name, render in (
             ("by-register.md", render_by_register), ("by-field.md", render_by_field),
             ("fault-codes.md", render_flags), ("settings.md", render_settings), ("registers.json", render_json))}
-        for name in FILES_YAML["moved"]:
-            outputs[os.path.join(old.DIR, name)], errs = render_doc(name, fields, models)
+        for name in FILES_YAML:
+            outputs[os.path.join(old.TOPICS, name + ".md")], errs = render_doc(name, fields, models)
             errors += errs
         for path, text in outputs.items():
             name = os.path.relpath(path, old.DIR)
@@ -1217,12 +1051,12 @@ def main():
                 with open(path, "w", encoding="utf-8") as h:
                     h.write(text)
             elif not os.path.exists(path) or open(path, encoding="utf-8").read() != text:
-                errors.append(f"{name}: " + ("its tables don't match data/. Edit the data, not the table, then"
-                                             if name in FILES_YAML["moved"] else "stale;") + " run make dongle-docs")
-        n, errs = compare_docs(fields, models)
+                errors.append(f"{name}: " + ("its generated parts don't match data/. Edit the data, not the table, then"
+                                             if name.startswith("topics") else "stale;") + " run make dongle-docs")
+        n, errs = compare_docs(models)
         errors += errs
-        print(f"{n} facts in the per-register files compared, {len(errs)} differ; "
-              f"{len(FILES_YAML['moved'])} files have moved to data/")
+        print(f"{len(FILES_YAML)} topic files, {sum(len(v) for s in SCOPES.values() for v in s.values())} registers on {len(MODELS)} models; "
+              f"{n} hand-written limits and fault bits compared, {len(errs)} differ")
     print("\n".join("error: " + e for e in errors), end="\n" if errors else "", file=sys.stderr)
     sys.exit(bool(errors))
 

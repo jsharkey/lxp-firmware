@@ -36,7 +36,7 @@ code gives:
 
 - ✅ Faults 14 and 22 and warning 24 are diverted to an internal flag byte, so **no register shows them**.
 - The ARM sets bits 0-7 of both words and warnings 8 and 9 itself.
-- 📖 The condition behind each bit is in [IR 60-63](wiring/ARM-UART5-dongle/IR060_063-FaultCode_WarningCode.md#xr-60). Most fit the XR 60 manual's
+- 📖 The condition behind each bit is in [IR 60-63](wiring/ARM-UART5-dongle/topics/faults.md#xr-60). Most fit the XR 60 manual's
   names, whose warning table is also in bit order.
 
 ### Words that aren't what the Modbus PDF says
@@ -88,7 +88,7 @@ unchanged, and the frames match the live capture's constants: 450 (45.0 V cut-of
 **Why docs/34 missed it.** Its search looked for the ids as a table, for `0x4a0` as data and for a shift by 5. The builder adds each base to the pack
 number with a single instruction (`add.w` with `0x400`, `0x420` … `0x4c0`), and writes `Battery_ID_` one character at a time.
 
-What each word means is in [IR 5000-5126](wiring/ARM-UART5-dongle/IR5000_5126-perpack.md). New:
+What each word means is in [IR 5000-5126](wiring/ARM-UART5-dongle/topics/battery-packs.md). New:
 
 - IR 5000 / 5001 are protection and alarm bits, IR 5002 the pack count and the charge / discharge permits.
 - IR 5003, 5005, 5006, 5007 and 5009 are now certain for EG4 batteries: capacity, the two current limits, the cut-off voltage and the current.

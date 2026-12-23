@@ -79,7 +79,7 @@ indirect/calendar-based case.
   them to a clock — [`clock.md`](clock.md).
 - **RTC verdict stays ARM-side:** `sub_080352d0` walks the AC-First windows,
   `start ≤ now < end` (midnight-wrap) → **IR 126 bit 8** (`IR_ACFIRST_WIN_ACTIVE`),
-  not pushed ([HR152-157](../../wiring/ARM-UART5-dongle/HR152_157-ACFirst-windows.md), docs/25).
+  not pushed ([ac-first-157](../ARM-UART5-dongle/topics/ac-first.md), docs/25).
 - Writability (factory image): HR 68–73 store once AC-charge is enabled; HR 152–157
   did **not** store in the default state (feature-gated — AC-First must be enabled
   first), consistent with the committer's feature-enable gate. HR 67 / 74–89

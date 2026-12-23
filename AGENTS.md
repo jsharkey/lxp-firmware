@@ -111,9 +111,9 @@ make             # 12000XP build; add VARIANT=18kpv / VARIANT=6000xp if touched
   and emit analysis; they do not modify firmware. Keep them non-destructive.
 - If a test can't run because it needs a proprietary image you don't have, say
   so explicitly in your commit/notes rather than pretending it passed.
-- **When a test exercises a dongle Modbus register, record it in that register's
-  `## Test coverage` section** in [`docs/wiring/ARM-UART5-dongle/`](docs/wiring/ARM-UART5-dongle/registers.md).
-  Every `IR*`/`HR*` file carries one, listing the tests that cover each register
+- **When a test exercises a dongle Modbus register, record it in the
+  `## Test coverage` section of the file that explains it** in [`docs/wiring/ARM-UART5-dongle/`](docs/wiring/ARM-UART5-dongle/registers.md).
+  Every topic file carries one, listing the tests that cover each register
   and flagging the ones with no test yet. Keep it current as you add, rename, or
   retarget a test — link the test file and name the test function. That list is
   how we see, at a glance, where coverage is still thin; a test that isn't
@@ -144,7 +144,7 @@ a numbered doc and a subdir file disagree, **the subdir file wins.**
 | domain | authoritative source | holds |
 |---|---|---|
 | **Inter-processor & external protocols; hardware IO** | [`docs/wiring/`](docs/wiring/README.md) | one file per physical link (`ARM-USART3`, `DSP-SCI-C`, …): ports, **pins**, electrical type, baud, framing, direction; the overview carries the system block diagram + the full ARM pin map |
-| **The external dongle Modbus registers** | [`docs/wiring/ARM-UART5-dongle/`](docs/wiring/ARM-UART5-dongle/registers.md) | one file per register/group (`IR001-Vpv1`, `HR022-StartPVVolt`, …): meaning, scaling, and where each input's data **comes from** / each write's **side-effects**; the README indexes the whole spec surface |
+| **The external dongle Modbus registers** | [`docs/wiring/ARM-UART5-dongle/`](docs/wiring/ARM-UART5-dongle/registers.md) | one file per subject in `topics/` (`pv`, `battery`, …): meaning, scaling, and where each input's data **comes from** / each write's **side-effects**; the README indexes the whole spec surface |
 | **Which factory image, and 05↔07 addresses** | [`reference/README.md`](reference/README.md) | which flat `.bin` is the committed, canonical image (the **07-series** `ceaa-07xx_vE_260214.bin`, App @`0x08005000`), the verified 05→07 base/address deltas, and the naming rule below |
 
 **When your work touches one of these domains, update the relevant file there —
@@ -162,7 +162,7 @@ the authoritative file is invisible to the next agent.
   Modbus surface. The internal links (ARM↔DSP, safety-CPU, MPPT) are different
   wires with different framing — document those in `docs/wiring/`, and keep the
   distinction (see that README's "four EG4-Modbus-family links" note).
-- Each `docs/wiring/ARM-UART5-dongle/` register file has a `## Test coverage` section; when
+- Each file in `docs/wiring/ARM-UART5-dongle/topics/` has a `## Test coverage` section; when
   you write or change a test that touches a register, update that section (see
   **Build & test** above).
 - Those files share a [by-model layout](docs/wiring/ARM-UART5-dongle/provenance.md#by-model-layout): fixed sections, one table

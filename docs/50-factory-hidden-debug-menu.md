@@ -122,7 +122,7 @@ Page fn `sub_0800d828` draws seven Settings fields (field table `0x200008d0`, en
 | 116 | `LED Timer` | `0x20000662` | Read by the frame animator `sub_08012598` | none |
 | 117 | `LED Mode` | `0x20000660` | Read by the frame animator `sub_08012598` | none |
 | 119 | `Soft Timer` | `0x20002292` | When 1, the HMI task (at `0x0800f2dc`) draws nine `n:XXXX.XXms` lines over the screen from `sub_08014bb8(n)`. This is a task-timing profiler | none |
-| 121 | `Measurement` | HR 1 bit 0 (`0x2000c869`) | ` Meter` (0) / `  CT  ` (1). Drawer `sub_0800ae60`, editor `sub_0800ae30`. The same bit turns on UART4 polling of the AFCI board ([HR000_001](wiring/ARM-UART5-dongle/HR000_001-model-code.md), [IR140_152](wiring/ARM-UART5-dongle/IR140_152-AFCI.md)) | HR 1 b0 |
+| 121 | `Measurement` | HR 1 bit 0 (`0x2000c869`) | ` Meter` (0) / `  CT  ` (1). Drawer `sub_0800ae60`, editor `sub_0800ae30`. The same bit turns on UART4 polling of the AFCI board ([identity](wiring/ARM-UART5-dongle/topics/identity.md), [arc-fault](wiring/ARM-UART5-dongle/topics/arc-fault.md)) | HR 1 b0 |
 
 `LED CtrEn` + `LED Ctr` together let a technician hold the ring in any mode, for
 example to check each colour on the line. Using it that way is *(inferred)*; the code
@@ -153,9 +153,9 @@ doesn't take focus, so its editor has to be read in the code.
 
 | Entry | Label | What it is |
 |---|---|---|
-| 8 | `Customized Capacity` | **Not unreachable after all.** Common p1 draws it for a lead-acid battery with `Lead-acid Capacity: Custom` (HR 0 bits 10-14 = 31). It edits HR 147 directly ([HR147_148](wiring/ARM-UART5-dongle/HR147_148-battery-capacity.md)) |
+| 8 | `Customized Capacity` | **Not unreachable after all.** Common p1 draws it for a lead-acid battery with `Lead-acid Capacity: Custom` (HR 0 bits 10-14 = 31). It edits HR 147 directly ([battery-setup](wiring/ARM-UART5-dongle/topics/battery-setup.md)) |
 | 18 | `Battery Wake up` | Renders `YES?`. An action button whose Enter case only shows the "set ok" pop-up and writes nothing: an inert stub |
-| 23/24 | `Fan3 Max Speed` / `Fan3 Slope` | HR 246's low byte, stored but unused by the fan task ([HR224_255](wiring/ARM-UART5-dongle/HR224_255-beyond-spec.md)) |
+| 23/24 | `Fan3 Max Speed` / `Fan3 Slope` | HR 246's low byte, stored but unused by the fan task ([temperatures-fans](wiring/ARM-UART5-dongle/topics/temperatures-fans.md)) |
 | 120 | `Dry Control` | A checkbox for byte `0x2000db39`, which nothing else reads ([docs/16](16-arm-io-map.md#the-dry-control-dry-contact-relay--status)) |
 
 ## How to see them in emulation

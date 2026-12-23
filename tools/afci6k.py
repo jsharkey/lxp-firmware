@@ -7,7 +7,7 @@ off, arcs above HR 180, arcs gone, AFCIAlarmClr written, PV arc off again.
 
 Needs reference/ccaa-xx12xx_comm_250806.bin (tools/hex2bin.py). About a minute.
 Usage: python3 tools/afci6k.py
-Evidence for docs/wiring/ARM-UART5-dongle/IR140_152-AFCI.md (6000XP).
+Evidence for docs/wiring/ARM-UART5-dongle/topics/arc-fault.md (6000XP).
 """
 import os, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
