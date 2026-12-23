@@ -1,0 +1,23 @@
+# TRIAL (see ../README.md): IR 121-126, 140-152 and 193-194 only.
+model: XR 60
+firmware: FCAA-07xx_M3_App_20260713
+IR:
+  121: {field: GenVolt, unit: V, scale: 0.1, decimals: 1, rating: {name: low, unit: medium}}
+  122: {field: GenFreq, unit: Hz, scale: 0.01, decimals: 2, rating: low}
+  123: {field: GenPower, unit: W, scale: 1, decimals: 0, rating: medium, note: "The power that the generator energy counters add up."}
+  124: {field: Egen_day, unit: kWh, scale: 0.1, decimals: 1, rating: medium, note: "Counted while the generator flag is set."}
+  125: {field: Egen_all, unit: kWh, scale: 0.1, decimals: 1, rating: medium, note: "Counted as IR 124."}
+  140: {field: VgridL1N, unit: V, scale: 0.1, decimals: 1, rating: {name: low, unit: medium}}
+  141: {field: VgridL2N, unit: V, scale: 0.1, decimals: 1, rating: {name: low, unit: medium}}
+  142: {field: InvRecCurrLimit, unit: A, scale: 1, decimals: 0, rating: low}
+  143: {field: DisChgCurrLimit, unit: A, scale: 1, decimals: 0, rating: low}
+  144: {field: LimitReason, rating: low}
+  145: {field: StatusPre_SubStatus, rating: low}
+  146: {field: GenRelayCount, unit: count, scale: 1, decimals: 0, rating: low}
+  147: {field: AFCI_ArcCH3, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
+  148: {field: RelayGridReason, rating: low}
+  149: {field: AFCI_MaxArcCH1, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
+  150: {field: AFCI_MaxArcCH2, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
+  151: {field: ParallelStartReason, rating: low}
+  152: {field: AFCI_MaxArcCH4, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
+not_served: {IR: 193-194}

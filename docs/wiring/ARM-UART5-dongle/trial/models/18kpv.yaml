@@ -1,0 +1,24 @@
+# TRIAL (see ../README.md): IR 121-126, 140-152 and 193-194 only.
+model: 18kPV
+firmware: FAAB-1Bxx_20240528_App
+IR:
+  121: {field: GenVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  122: {field: GenFreq, unit: Hz, scale: 0.01, decimals: 2, rating: very high, traced: true}
+  123: {field: GenPower, unit: W, scale: 1, decimals: 0, rating: medium, override: high, home: "grid-block W, VP `503A`, while the AC input is a generator; `Pgen` W, VP `5056`, while AC couple is enabled", note: "The generator's power on generator input, the AC-coupled power while AC couple is on. Which of the two it carries in mixed cases isn't proven."}
+  124: {field: Egen_day, unit: kWh, scale: 0.1, decimals: 1, rating: high, note: "Counted while a generator is the AC input or AC coupling is engaged, above 100 W."}
+  125: {field: Egen_all, unit: kWh, scale: 0.1, decimals: 1, rating: high, note: "Counted as IR 124."}
+  140: {field: VgridL1N, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true}
+  141: {field: VgridL2N, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true}
+  142: {field: InvRecCurrLimit, unit: A, scale: 1, decimals: 0, rating: {name: high, unit: medium}}
+  143: {field: DisChgCurrLimit, unit: A, scale: 1, decimals: 0, rating: {name: high, unit: medium}}
+  144: {field: LimitReason, rating: high, traced: true}
+  145: {field: StatusPre_SubStatus, unit: raw, scale: 1, decimals: 0, rating: high, traced: true}
+  # Served, but the name is only the Modbus PDF's and nothing confirms it here.
+  146: {field: AFCI_ArcCH2, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
+  147: {field: AFCI_ArcCH3, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
+  148: {field: AFCI_ArcCH4, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
+  149: {field: AFCI_MaxArcCH1, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
+  150: {field: AFCI_MaxArcCH2, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
+  151: {field: AFCI_MaxArcCH3, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
+  152: {field: AFCI_MaxArcCH4, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
+not_served: {IR: 193-194}
