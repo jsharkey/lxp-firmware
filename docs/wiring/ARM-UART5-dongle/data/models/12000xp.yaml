@@ -204,8 +204,63 @@ IR:
   5017+30k x4: {field: PackCellNumbers, scale: 1, decimals: 0, rating: medium}
   5018+30k x4: {field: PackFirmware, scale: 1, decimals: 0, rating: medium}
   5019+30k x4: {field: PackName, unit: ASCII, rating: high}
-not_served: {IR: "3, 9, 30, 44-45, 64, 67, 78, 108-112, 114, 139, 171-173, 175"}
+not_served: {IR: "3, 9, 30, 44-45, 64, 67, 78, 108-112, 114, 139, 171-173, 175", HR: "22"}
 HR:
+  0: {field: ModelLow, unit: hex, scale: 1, decimals: 0, rating: high, traced: true, default: 0x9ac0, note: "Writes are checked field by field. A change of battery type or power rating rewrites other settings, so write it first."}
+  0 b0-4: {field: GridDefaultSel, unit: enum, rating: medium, range: {write: 0-16}, default: 0, note: "8 loads set A, anything else set B."}
+  0 b5-7: {field: PowerRatingCode, unit: enum, rating: medium, range: {write: 1-7}, default: 6, note: "It also sets the current limits in HR 101 and HR 102."}
+  0 b8-9: {field: BatteryType, unit: enum, rating: high, traced: true, range: {write: 0-2, screen: 0-2}, default: 2, note: "A change reloads the battery defaults. 3 is refused."}
+  0 b10-14:
+    - {field: LithiumType, unit: enum, rating: high, traced: true, when: HR 0 bits 8-9 = 2, range: {write: 0-31, screen: 0-23}, default: 6, values: {0: "Standard", 1: "HinaESS", 2: "Pylon", 3: "Enopte", 4: "MSUN", 5: "GSL1", 6: "Lux", 7: "Aobo", 8: "Dyness", 9: "Stealth", 10: "TeLongMei", 11: "Merit", 12: "BYD", 13: "SHINWA", 14: "WeCo", 15: "Murata", 16: "BITek", 17: "OKSolar", 18: "GW", 19: "Beta", 20: "Revov", 21: "BeebeeJ", 22: "Naxin", 23: "Soltaro"}, note: "These are the screen's names. The manual says 1 for EG4 batteries."}
+    - {field: LeadAcidCapacity, unit: enum, rating: high, traced: true, when: HR 0 bits 8-9 = 1, range: {write: 0-31}, default: 6}
+  0 b15: {field: ModelLow_b15, rating: low, range: {write: 0-1}, default: 1, note: "Set by the defaults. Nothing reads it."}
+  1: {field: ModelHigh, unit: hex, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-65535}, default: 0xb}
+  1 b0: {field: AFCIPollEn, unit: enum, rating: medium, range: {write: 0-1}, default: 1, note: "Gates the poll of the arc-fault board on UART4. A hidden screen label calls it Measurement: 0 Meter, 1 CT."}
+  1 b1-2: {field: MeterBrand, rating: low, range: {write: 0-3}, default: 1, note: "Only the UART4 task reads it. What it means here isn't traced."}
+  1 b3: {field: ModelHigh_b3, rating: low, range: {write: 0-1}, default: 1, note: "Nothing reads it."}
+  1 b15: {field: ModelHigh_b15, rating: low, range: {write: 0-1}, default: 0, note: "Cleared at every boot. It looks like a test mode."}
+  2: {field: SN, unit: ASCII, rating: very high, traced: true, note: "Takes only one 0x10 write of all five registers, with the characters 0-9, A-Z and a-z."}
+  7: {field: FWCode, unit: ASCII, rating: high, traced: true, range: {write: none}, note: "ceaa."}
+  9 b0-7: {field: SlaveVer, rating: not_served}
+  9 b8-15: {field: ComVer, unit: hex, scale: 1, decimals: 0, rating: medium, range: {write: none}, default: 0x07}
+  10 b0-7: {field: CntlVer, scale: 1, decimals: 0, rating: high, traced: true, range: {write: none}, default: 0, note: "Relayed from the DSP by the safety CPU."}
+  10 b8-15: {field: FWVer, scale: 1, decimals: 0, rating: low, range: {write: none}, default: 1}
+  11 b0: {field: ResetSetting_EnergyRecordClr, unit: command, rating: low, range: {write: command}, note: "What it does here isn't traced."}
+  11 b1: {field: ResetSetting_AlltoDefault, unit: command, rating: high, range: {write: command}}
+  11 b2: {field: ResetSetting_AdjRatioClr, unit: command, rating: low, range: {write: command}, note: "What it does here isn't traced."}
+  11 b3: {field: ResetSetting_FaultRecordClr, unit: command, rating: low, range: {write: command}, note: "What it does here isn't traced."}
+  11 b4: {field: ResetSetting_MonitorData, unit: command, rating: low, range: {write: command}, note: "What it does here isn't traced."}
+  11 b5: {field: ResetSetting_BMSChgSWOn, unit: command, rating: low, range: {write: command}, note: "What it does here isn't traced."}
+  11 b6: {field: ResetSetting_BMSDischgSWOn, unit: command, rating: low, range: {write: command}, note: "What it does here isn't traced."}
+  11 b7: {field: ResetSetting_InvReboot, unit: command, rating: high, range: {write: command}}
+  11 b8-15: {field: ResetSetting_rsvd, rating: low, range: {write: command}}
+  12 b0-7: {field: Time_Year, unit: year, scale: 1, decimals: 0, rating: very high, traced: true, range: {pdf: 17-255}, default: 20}
+  12 b8-15: {field: Time_Month, unit: month, scale: 1, decimals: 0, rating: very high, traced: true, range: {pdf: 1-12}, default: 1}
+  13 b0-7: {field: Time_Date, unit: day, scale: 1, decimals: 0, rating: very high, traced: true, range: {pdf: 1-31}}
+  13 b8-15: {field: Time_Hour, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {pdf: 0-23}}
+  14 b0-7: {field: Time_Minute, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {pdf: 0-59}}
+  14 b8-15: {field: Time_Second, unit: s, scale: 1, decimals: 0, rating: very high, traced: true, range: {pdf: 0-59}}
+  15: {field: ComAddr, scale: 1, decimals: 0, rating: medium, range: {write: 0-150, boot: 1-150}, default: 1, note: "A 0 becomes 1 at boot."}
+  16: {field: Language, unit: enum, scale: 1, decimals: 0, rating: low, range: {boot: 0-5}, default: 1}
+  20: {field: PVInputModel, unit: enum, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-7, screen: "0, 3, 4", boot: "0, 3, 4"}, default: 4, values: {0: "DC source input", 3: "both MPPTs on one string", 4: "two separate strings"}, note: "Any other value becomes 4 at boot."}
+  21 b0: {field: FuncEn_EPSEn, unit: bool, rating: unused}
+  21 b1: {field: FuncEn_OVFLoadDerateEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Reaches the DSP. Its effect isn't traced."}
+  21 b2: {field: FuncEn_DRMSEn, unit: bool, rating: unused}
+  21 b3: {field: FuncEn_LVRTEn, unit: bool, rating: unused}
+  21 b4: {field: FuncEn_AntiIslandEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Reaches the DSP. Its effect isn't traced."}
+  21 b5: {field: FuncEn_NeutralDetectEn, unit: bool, rating: unused}
+  21 b6: {field: FuncEn_GridOnPowerSSEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Reaches the DSP. Its effect isn't traced."}
+  21 b7: {field: FuncEn_ACChargeEn, unit: bool, rating: unused, note: "HR 120 bits 1-3 decide it instead."}
+  21 b8: {field: FuncEn_SWSeamlesslyEn, unit: bool, rating: unused}
+  21 b9: {field: FuncEn_SetToStandby, unit: enum, rating: very high, traced: true, range: {write: 0-1, boot: 1-1}, default: 1, note: "Standby doesn't survive a restart."}
+  21 b10: {field: FuncEn_ForcedDischgEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Reaches the DSP, but its time windows aren't served here. If bits 10 and 11 are both set, a restart clears both."}
+  21 b11: {field: FuncEn_ForcedChgEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Reaches the DSP, which never acts on it. PV priority is AC First here (HR 152-157)."}
+  21 b12: {field: FuncEn_ISOEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
+  21 b13: {field: FuncEn_GFCIEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Reaches the DSP. Its effect isn't traced."}
+  21 b14: {field: FuncEn_DCIEn, unit: bool, rating: unused}
+  21 b15: {field: FuncEn_FeedInGridEn, unit: bool, rating: very high, override: low, traced: true, range: {write: 0-1}, default: 0, note: "Not published: the owner's decision. Grid defaults 1 and 5 clear it."}
+  23: {field: ConnectTime, unit: s, scale: 1, decimals: 0, rating: unused, range: {write: 1-255}, default: 30}
+  24: {field: ReconnectTime, unit: s, scale: 1, decimals: 0, rating: unused, range: {write: 1-255}, default: 60}
   103: {field: MaxBackFlow, unit: "%", scale: 1, decimals: 0, rating: very high, override: low, traced: true, range: {screen: 0-100, write: 0-255}, note: "Clearing HR 21 bit 15 on the screen zeroes it."}
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, unit: bool, rating: unused}
   120 b1-3: {field: stSysEnable_ACChargeType, unit: enum, rating: very high, traced: true, range: {screen: 0-5}, default: 0, note: "6 and 7 become 1 at boot."}
@@ -216,7 +271,8 @@ HR:
     {field: MaxGridInputPower, unit: kW, scale: 0.1, decimals: 1, rating: high, traced: true, range: {screen: 0-240, manual: 0-240, write: 0-240, parallel: 0-9990}, default: 240, since: 0x07,
      older: {versions: 0x03-0x06, unit: W, scale: 1, range: {write: 0-24000}, default: 24000},
      note: "The limit is worked out as it runs. Setting HR 112 to a parallel type also sets this to 9990."}
-tranche: {103: 6, 120: 6, 176: 5}
+tranche: {0: 1, 1: 1, 2: "—", 3: "—", 4: "—", 5: "—", 6: "—", 7: "—", 8: "—", 9: "—", 10: "—", 11: "0 cmd", 12: 6, 13: 6,
+  14: 6, 15: 6, 16: "—", 20: 6, 21: 6, 23: 6, 24: 6, 103: 6, 120: 6, 176: 5}
 limits:
   soc-cutoff:
     125: {min: 0, max: [HR 105, HR 164]}

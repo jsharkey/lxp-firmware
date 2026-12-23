@@ -4,24 +4,25 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 21 bit 0 | FuncEn.EPSEn | Off-grid (EPS) mode enable | Off-grid (backup) output enable: on the 18kPV it is the LCD's `Offgrid output` and lights the UPS icon. The 12000XP and 6000XP store and serve it, but no 12000XP reader was found (factory default set). | HMI trace |
-| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | Over-frequency load derate enable | Over-frequency derate enable, per the Modbus PDF. Live on the 12000XP (pushed to the DSP); stored on the 18kPV; no panel field. Effect not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 2 | FuncEn.DRMSEn | DRMS enable | DRMS (demand response) enable, per the Modbus PDF. Stored on every model; no 12000XP reader; no panel field. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 3 | FuncEn.LVRTEn | Low-voltage ride-through enable | Low-voltage ride-through enable, per the Modbus PDF. Stored on every model; no 12000XP reader; no panel field. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 4 | FuncEn.AntiIslandEn | Anti-islanding enable | Anti-islanding enable, per the Modbus PDF. Live on the 12000XP (pushed to the DSP); no panel field. Effect not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 5 | FuncEn.NeutralDetectEn | Neutral (zero-ground) detect enable | Neutral / ground connection check enable, per the Modbus PDF. Stored on every model; no 12000XP reader; no panel field. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | Grid-connect power soft-start enable | Grid-connect power soft-start enable, per the Modbus PDF. Live on the 12000XP (pushed to the DSP); no panel field. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 7 | FuncEn.ACChargeEn | AC charge enable | Lets the grid charge the battery: the 18kPV LCD's `AC charge`. The 12000XP ignores it (its AC charge follows HR 120 bits 1-3), though its defaults set it. | HMI trace |
-| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | Seamless off-grid switching enable | Seamless switch to backup output on an outage: the 18kPV LCD's `Seamless switch`. No 12000XP reader (factory default set). | HMI trace |
-| HR 21 bit 9 | FuncEn.SetToStandby | Normal/Standby (0 Standby, 1 Normal) | Run state: 0 Standby, 1 Normal (the Modbus PDF's "power on"). On the 18kPV the `Standby:` box is ticked when the bit is 0. The 12000XP boot check forces it back to 1, so Standby doesn't survive a reboot there. | HMI trace |
-| HR 21 bit 10 | FuncEn.ForcedDischgEn | Forced discharge enable | Forced discharge enable: the 18kPV LCD's `Forced discharge`. Live on the 12000XP, though the windows bits 10/11 enable (HR 74-89) aren't served there; a 6000XP write that sets it reads back clear. The 12000XP boot check clears bits 10 and 11 if both are set. | HMI trace |
-| HR 21 bit 11 | FuncEn.ForcedChgEn | Forced charge enable | PV-first ("charge first") charging enable, the 18kPV LCD's `Charge first(PV)`, despite the Modbus PDF's "force charge" name. The 12000XP and 6000XP pass it to their DSPs, which never act on it; their PV charge priority is AC First (HR 152-157). See bit 10 for the both-set rule. | HMI trace |
-| HR 21 bit 12 | FuncEn.ISOEn | ISO (PV insulation) detection enable | PV insulation-resistance check enable (12000XP `ISO Enable`, 6000XP `PV Isolation Protection`); default off. Live on the 12000XP (pushed to the DSP). | HMI trace |
-| HR 21 bit 13 | FuncEn.GFCIEn | GFCI enable | GFCI (ground-fault current) enable, per the Modbus PDF. Live on the 12000XP (pushed to the DSP); no panel field. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 14 | FuncEn.DCIEn | DCI enable | DC-injection check enable, per the Modbus PDF. Stored on every model; no 12000XP reader; no panel field. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 bit 15 | FuncEn.FeedInGridEn | Export to grid enable | Export-to-grid enable, the `Export to Grid` checkbox on the 12000XP HMI and 18kPV LCD: 1 allows export. On the 12000XP it is cleared by the regional defaults. | HMI trace |
+| HR 21 b0 | FuncEn.EPSEn | Off-grid (EPS) output | Enables the backup output. | HMI trace |
+| HR 21 b1 | FuncEn.OVFLoadDerateEn | Over-frequency derating | Lowers the power at high grid frequency, by the Modbus PDF. **12000XP:** Reaches the DSP. Its effect isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 b2 | FuncEn.DRMSEn | Demand response (DRMS) | Enables demand response, by the Modbus PDF. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 b3 | FuncEn.LVRTEn | Low-voltage ride-through | Enables low-voltage ride-through, by the Modbus PDF. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 b4 | FuncEn.AntiIslandEn | Anti-islanding | Enables anti-islanding protection, by the Modbus PDF. **12000XP:** Reaches the DSP. Its effect isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 b5 | FuncEn.NeutralDetectEn | Neutral detection | Enables the check of the neutral or ground connection, by the Modbus PDF. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 b6 | FuncEn.GridOnPowerSSEn | Soft start on the grid | Raises the power slowly after connecting to the grid, by the Modbus PDF. **12000XP:** Reaches the DSP. Its effect isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 b7 | FuncEn.ACChargeEn | AC charging | Lets the grid charge the battery. **12000XP:** HR 120 bits 1-3 decide it instead. | HMI trace |
+| HR 21 b8 | FuncEn.SWSeamlesslyEn | Seamless off-grid switching | Switches to backup output without a gap when the grid fails. | HMI trace |
+| HR 21 b9 | FuncEn.SetToStandby | Normal or standby | The run state. 0 = Standby; 1 = Normal. **12000XP:** Standby doesn't survive a restart. **GridBOSS:** Every boot sets it back to 1, and it has no effect. | HMI trace |
+| HR 21 b10 | FuncEn.ForcedDischgEn | Forced discharge | Enables forced discharge in its time windows (HR 82-89). **12000XP:** Reaches the DSP, but its time windows aren't served here. If bits 10 and 11 are both set, a restart clears both. **6000XP:** Setting it reads back 0. | HMI trace |
+| HR 21 b11 | FuncEn.ForcedChgEn | PV charge priority | Charges the battery from PV first. The Modbus PDF calls it forced charging. **12000XP:** Reaches the DSP, which never acts on it. PV priority is AC First here (HR 152-157). **6000XP:** Reaches the DSP, which never acts on it. PV priority is AC First here (HR 152-157). | HMI trace |
+| HR 21 b12 | FuncEn.ISOEn | PV insulation check | Checks the insulation resistance of the PV strings. | HMI trace |
+| HR 21 b13 | FuncEn.GFCIEn | Ground-fault detection | Enables ground-fault (GFCI) detection, by the Modbus PDF. **12000XP:** Reaches the DSP. Its effect isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 b14 | FuncEn.DCIEn | DC-injection check | Enables the DC-injection check, by the Modbus PDF. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 b15 | FuncEn.FeedInGridEn | Export to grid | Allows export to the grid. **12000XP:** Not published: the owner's decision. Grid defaults 1 and 5 clear it. **18kPV:** Clearing it zeroes HR 103. **6000XP:** Not published: the owner's decision. **XR 60:** Clearing it zeroes HR 103. | HMI trace |
 
 ## Behavior
 
@@ -39,24 +40,25 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 21 bit 0 | FuncEn.EPSEn | bool | — | — | no | n/a (unused) | — |
-| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | low | 0-1 (0) |
-| HR 21 bit 2 | FuncEn.DRMSEn | bool | — | — | no | n/a (unused) | — |
-| HR 21 bit 3 | FuncEn.LVRTEn | bool | — | — | no | n/a (unused) | — |
-| HR 21 bit 4 | FuncEn.AntiIslandEn | bool | — | — | no | low | 0-1 (0) |
-| HR 21 bit 5 | FuncEn.NeutralDetectEn | bool | — | — | no | n/a (unused) | — |
-| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | low | 0-1 (0) |
-| HR 21 bit 7 | FuncEn.ACChargeEn | bool | — | — | no | n/a (unused) | — |
-| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | bool | — | — | no | n/a (unused) | — |
-| HR 21 bit 9 | FuncEn.SetToStandby | enum | — | — | yes | very high | 0-1 (1) |
-| HR 21 bit 10 | FuncEn.ForcedDischgEn | bool | — | — | no | low | 0-1 (0) |
-| HR 21 bit 11 | FuncEn.ForcedChgEn | bool | — | — | no | low | 0-1 (0) |
-| HR 21 bit 12 | FuncEn.ISOEn | bool | — | — | yes | very high | 0-1 (0) |
-| HR 21 bit 13 | FuncEn.GFCIEn | bool | — | — | no | low | 0-1 (0) |
-| HR 21 bit 14 | FuncEn.DCIEn | bool | — | — | no | n/a (unused) | — |
-| HR 21 bit 15 | FuncEn.FeedInGridEn | bool | — | — | yes | low (user override) | 0-1 (0) |
+| HR 21 b0 | FuncEn.EPSEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 21 b2 | FuncEn.DRMSEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b3 | FuncEn.LVRTEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b4 | FuncEn.AntiIslandEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 21 b5 | FuncEn.NeutralDetectEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 21 b7 | FuncEn.ACChargeEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b8 | FuncEn.SWSeamlesslyEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b9 | FuncEn.SetToStandby | enum | — | — | yes | very high | Modbus 0-1; kept at boot 1-1 (1) |
+| HR 21 b10 | FuncEn.ForcedDischgEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 21 b11 | FuncEn.ForcedChgEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 21 b12 | FuncEn.ISOEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
+| HR 21 b13 | FuncEn.GFCIEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 21 b14 | FuncEn.DCIEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b15 | FuncEn.FeedInGridEn | bool | — | — | yes | low (user override) | Modbus 0-1 (0) |
 
 **Served from:** the low half of the u32 at `0x2000c86f` (settings `+0x13`), unmodified. The high half is
 [HR 110](HR110-FunctionEn1.md).
@@ -99,24 +101,25 @@ The defaults of the bits without a screen field are **medium** (firmware only).
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 21 22` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 21 bit 0 | FuncEn.EPSEn | bool | — | — | yes | very high | 0-1 (0) |
-| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | low | 0-1 (0) |
-| HR 21 bit 2 | FuncEn.DRMSEn | bool | — | — | no | low | 0-1 (0) |
-| HR 21 bit 3 | FuncEn.LVRTEn | bool | — | — | no | low | 0-1 (0) |
-| HR 21 bit 4 | FuncEn.AntiIslandEn | bool | — | — | no | low | 0-1 (0) |
-| HR 21 bit 5 | FuncEn.NeutralDetectEn | bool | — | — | no | low | 0-1 (0) |
-| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | low | 0-1 (0) |
-| HR 21 bit 7 | FuncEn.ACChargeEn | bool | — | — | yes | very high | 0-1 (0) |
-| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | bool | — | — | yes | very high | 0-1 (0) |
-| HR 21 bit 9 | FuncEn.SetToStandby | enum | — | — | yes | very high | 0-1 (1) |
-| HR 21 bit 10 | FuncEn.ForcedDischgEn | bool | — | — | yes | very high | 0-1 (0) |
-| HR 21 bit 11 | FuncEn.ForcedChgEn | bool | — | — | yes | high | 0-1 (0) |
-| HR 21 bit 12 | FuncEn.ISOEn | bool | — | — | no | low | 0-1 (0) |
-| HR 21 bit 13 | FuncEn.GFCIEn | bool | — | — | no | low | 0-1 (0) |
-| HR 21 bit 14 | FuncEn.DCIEn | bool | — | — | no | low | 0-1 (0) |
-| HR 21 bit 15 | FuncEn.FeedInGridEn | bool | — | — | yes | very high | 0-1 (0) |
+| HR 21 b0 | FuncEn.EPSEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
+| HR 21 b1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 21 b2 | FuncEn.DRMSEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 21 b3 | FuncEn.LVRTEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 21 b4 | FuncEn.AntiIslandEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 21 b5 | FuncEn.NeutralDetectEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 21 b6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 21 b7 | FuncEn.ACChargeEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
+| HR 21 b8 | FuncEn.SWSeamlesslyEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
+| HR 21 b9 | FuncEn.SetToStandby | enum | — | — | yes | very high | Modbus 0-1 (1) |
+| HR 21 b10 | FuncEn.ForcedDischgEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
+| HR 21 b11 | FuncEn.ForcedChgEn | bool | — | — | yes | high | Modbus 0-1 (0) |
+| HR 21 b12 | FuncEn.ISOEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 21 b13 | FuncEn.GFCIEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 21 b14 | FuncEn.DCIEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 21 b15 | FuncEn.FeedInGridEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
 
 HR 21 is the u16 at `0x200088fc` (cold boot `0x0200`: only bit 9 set). Writes accept any word. No VP carries the whole word, but
 the settings filler `sub_08035600` copies single bits into LCD variables. Each bit was flipped and every VP diffed:
@@ -156,24 +159,25 @@ the settings filler `sub_08035600` copies single bits into LCD variables. Each b
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 21 bit 0 | FuncEn.EPSEn | bool | — | — | no | n/a (unused) | — |
-| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | low | 0-1 (0) |
-| HR 21 bit 2 | FuncEn.DRMSEn | bool | — | — | no | n/a (unused) | — |
-| HR 21 bit 3 | FuncEn.LVRTEn | bool | — | — | no | n/a (unused) | — |
-| HR 21 bit 4 | FuncEn.AntiIslandEn | bool | — | — | no | low | 0-1 (0) |
-| HR 21 bit 5 | FuncEn.NeutralDetectEn | bool | — | — | no | low | 0-1 (0) |
-| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | low | 0-1 (0) |
-| HR 21 bit 7 | FuncEn.ACChargeEn | bool | — | — | no | n/a (unused) | — |
-| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | bool | — | — | no | n/a (unused) | — |
-| HR 21 bit 9 | FuncEn.SetToStandby | enum | — | — | no | high | 0-1 (1) |
-| HR 21 bit 10 | FuncEn.ForcedDischgEn | bool | — | — | no | low | 0-1 (0); setting it reads back 0 |
-| HR 21 bit 11 | FuncEn.ForcedChgEn | bool | — | — | no | low | 0-1 (0) |
-| HR 21 bit 12 | FuncEn.ISOEn | bool | — | — | no | high | 0-1 (0) |
-| HR 21 bit 13 | FuncEn.GFCIEn | bool | — | — | no | n/a (unused) | — |
-| HR 21 bit 14 | FuncEn.DCIEn | bool | — | — | no | n/a (unused) | — |
-| HR 21 bit 15 | FuncEn.FeedInGridEn | bool | — | — | no | low (user override) | 0-1 (0) |
+| HR 21 b0 | FuncEn.EPSEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 21 b2 | FuncEn.DRMSEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b3 | FuncEn.LVRTEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b4 | FuncEn.AntiIslandEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 21 b5 | FuncEn.NeutralDetectEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 21 b6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 21 b7 | FuncEn.ACChargeEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b8 | FuncEn.SWSeamlesslyEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b9 | FuncEn.SetToStandby | enum | — | — | no | high | Modbus 0-1 (1) |
+| HR 21 b10 | FuncEn.ForcedDischgEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 21 b11 | FuncEn.ForcedChgEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 21 b12 | FuncEn.ISOEn | bool | — | — | no | high | Modbus 0-1 (0) |
+| HR 21 b13 | FuncEn.GFCIEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b14 | FuncEn.DCIEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b15 | FuncEn.FeedInGridEn | bool | — | — | no | low (user override) | Modbus 0-1 (0) |
 
 **Served from:** the low half of the u32 at `0x200063bf`. The boot default is `897` (`0x0381`: bits 0, 7, 8 and 9 set).
 
@@ -208,24 +212,25 @@ manual wins.
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 21 bit 0 | FuncEn.EPSEn | bool | — | — | no | medium | 0-1 (1) |
-| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | medium | 0-1 (0) |
-| HR 21 bit 2 | FuncEn.DRMSEn | bool | — | — | no | low | 0-1 (1) |
-| HR 21 bit 3 | FuncEn.LVRTEn | bool | — | — | no | medium | 0-1 (0) |
-| HR 21 bit 4 | FuncEn.AntiIslandEn | bool | — | — | no | medium | 0-1 (1) |
-| HR 21 bit 5 | FuncEn.NeutralDetectEn | bool | — | — | no | medium | 0-1 (0) |
-| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | medium | 0-1 (1) |
-| HR 21 bit 7 | FuncEn.ACChargeEn | bool | — | — | no | medium | 0-1 (0) |
-| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | bool | — | — | no | medium | 0-1 (0) |
-| HR 21 bit 9 | FuncEn.SetToStandby | enum | — | — | no | medium | 0-1 (1) |
-| HR 21 bit 10 | FuncEn.ForcedDischgEn | bool | — | — | no | medium | 0-1 (0) |
-| HR 21 bit 11 | FuncEn.ForcedChgEn | bool | — | — | no | medium | 0-1 (0) |
-| HR 21 bit 12 | FuncEn.ISOEn | bool | — | — | no | medium | 0-1 (1) |
-| HR 21 bit 13 | FuncEn.GFCIEn | bool | — | — | no | medium | 0-1 (1) |
-| HR 21 bit 14 | FuncEn.DCIEn | bool | — | — | no | medium | 0-1 (1) |
-| HR 21 bit 15 | FuncEn.FeedInGridEn | bool | — | — | no | medium | 0-1 (1) |
+| HR 21 b0 | FuncEn.EPSEn | bool | — | — | no | medium | Modbus 0-1 (1) |
+| HR 21 b1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 21 b2 | FuncEn.DRMSEn | bool | — | — | no | low | Modbus 0-1 (1) |
+| HR 21 b3 | FuncEn.LVRTEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 21 b4 | FuncEn.AntiIslandEn | bool | — | — | no | medium | Modbus 0-1 (1) |
+| HR 21 b5 | FuncEn.NeutralDetectEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 21 b6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | medium | Modbus 0-1 (1) |
+| HR 21 b7 | FuncEn.ACChargeEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 21 b8 | FuncEn.SWSeamlesslyEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 21 b9 | FuncEn.SetToStandby | enum | — | — | no | medium | Modbus 0-1 (1) |
+| HR 21 b10 | FuncEn.ForcedDischgEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 21 b11 | FuncEn.ForcedChgEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 21 b12 | FuncEn.ISOEn | bool | — | — | no | medium | Modbus 0-1 (1) |
+| HR 21 b13 | FuncEn.GFCIEn | bool | — | — | no | medium | Modbus 0-1 (1) |
+| HR 21 b14 | FuncEn.DCIEn | bool | — | — | no | medium | Modbus 0-1 (1) |
+| HR 21 b15 | FuncEn.FeedInGridEn | bool | — | — | no | medium | Modbus 0-1 (1) |
 
 ### Where each register lives (XR 60)
 
@@ -258,24 +263,25 @@ manual wins.
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 21 bit 0 | FuncEn.EPSEn | — | — | — | no | n/a (inherited) | 0-1 (1) |
-| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
-| HR 21 bit 2 | FuncEn.DRMSEn | — | — | — | no | n/a (inherited) | 0-1 (1) |
-| HR 21 bit 3 | FuncEn.LVRTEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
-| HR 21 bit 4 | FuncEn.AntiIslandEn | — | — | — | no | n/a (inherited) | 0-1 (1) |
-| HR 21 bit 5 | FuncEn.NeutralDetectEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
-| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | — | — | — | no | n/a (inherited) | 0-1 (1) |
-| HR 21 bit 7 | FuncEn.ACChargeEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
-| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
-| HR 21 bit 9 | FuncEn.SetToStandby | — | — | — | no | n/a (inherited) | 0-1 (1) |
-| HR 21 bit 10 | FuncEn.ForcedDischgEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
-| HR 21 bit 11 | FuncEn.ForcedChgEn | — | — | — | no | n/a (inherited) | 0-1 (0) |
-| HR 21 bit 12 | FuncEn.ISOEn | — | — | — | no | n/a (inherited) | 0-1 (1) |
-| HR 21 bit 13 | FuncEn.GFCIEn | — | — | — | no | n/a (inherited) | 0-1 (1) |
-| HR 21 bit 14 | FuncEn.DCIEn | — | — | — | no | n/a (inherited) | 0-1 (1) |
-| HR 21 bit 15 | FuncEn.FeedInGridEn | — | — | — | no | n/a (inherited) | 0-1 (1) |
+| HR 21 b0 | FuncEn.EPSEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (1) |
+| HR 21 b1 | FuncEn.OVFLoadDerateEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 21 b2 | FuncEn.DRMSEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (1) |
+| HR 21 b3 | FuncEn.LVRTEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 21 b4 | FuncEn.AntiIslandEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (1) |
+| HR 21 b5 | FuncEn.NeutralDetectEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 21 b6 | FuncEn.GridOnPowerSSEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (1) |
+| HR 21 b7 | FuncEn.ACChargeEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 21 b8 | FuncEn.SWSeamlesslyEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 21 b9 | FuncEn.SetToStandby | — | — | — | no | n/a (inherited) | Modbus 0-1 (1) |
+| HR 21 b10 | FuncEn.ForcedDischgEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 21 b11 | FuncEn.ForcedChgEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 21 b12 | FuncEn.ISOEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (1) |
+| HR 21 b13 | FuncEn.GFCIEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (1) |
+| HR 21 b14 | FuncEn.DCIEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (1) |
+| HR 21 b15 | FuncEn.FeedInGridEn | — | — | — | no | n/a (inherited) | Modbus 0-1 (1) |
 
 - ⚠️ **No bit was found to control anything on a GridBOSS, standby included.** The word is stored at `0x2000A3F8` and saved.
   - **Bit 9** (standby on an inverter) is copied to a flag that nothing reads, and every boot sets it back to 1.

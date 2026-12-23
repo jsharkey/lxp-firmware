@@ -4,9 +4,10 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 16 | Language | Language (0 English, 1 German) | Display-language code, per the Modbus PDF 0 English / 1 German. Stored and served, but no panel reads it (12000XP default 1 on an English-only panel), so the value names are unproven. Writes: the 18kPV takes 0-1 and the 6000XP refuses every write; the 12000XP boot check keeps 0-5. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 16 | Language | Display language | Language of the display, by the Modbus PDF. Nothing that was traced reads it, and the names of the codes are unproven. 0 = English; 1 = German. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ## Behavior
 
@@ -20,9 +21,10 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 16 | Language | enum | 1 | 0 | no | low | 0-5 kept at boot (1) |
+| HR 16 | Language | enum | 1 | 0 | no | low | kept at boot 0-5 (1) |
 
 - **Served from:** byte `0x2000c86b`, raw.
 - **Shown as:** nothing. No 12000XP screen has a Language item.
@@ -41,9 +43,10 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 16 17` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 16 | Language | enum | 1 | 0 | no | medium | 0-1 |
+| HR 16 | Language | enum | 1 | 0 | no | medium | Modbus 0-1 |
 
 - **Served from:** byte `0x200088fb`.
 - **Shown as:** nothing. No VP carries it (`dwin_vp_trace.py --settings` lists no reader of `0x200088fb`), and the DWIN pages
@@ -62,9 +65,10 @@
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 16 | Language | enum | 1 | 0 | no | low | not writable (1) |
+| HR 16 | Language | enum | 1 | 0 | no | low | read-only (1) |
 
 - **Served from:** byte `0x200063bb`, raw.
 - **Shown as:** nothing on the emulated segment LCD (`tools/seg6k.py`).
@@ -80,9 +84,10 @@
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 16 | Language | enum | 1 | 0 | no | low | 0-1 (0) |
+| HR 16 | Language | enum | 1 | 0 | no | low | Modbus 0-1 (0) |
 
 ### Where each register lives (XR 60)
 
@@ -100,9 +105,10 @@
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 16 | Language | — | — | — | no | n/a (inherited) | 0-1 (0) |
+| HR 16 | Language | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
 
 - **Stored and saved, and nothing found that reads it.** The GridBOSS has no screen. Leave it out of a config.
 

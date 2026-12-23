@@ -8,6 +8,61 @@ IR:
 always_0: {IR: 121}
 not_served: {IR: "140-152, 193-194"}
 HR:
+  0: {field: ModelLow, unit: hex, scale: 1, decimals: 0, rating: low, default: 0x0, note: "Refused with bits 8-9 = 3. An accepted write asks for a restart, so don't write it from a config."}
+  0 b0-4: {field: GridDefaultSel, unit: enum, rating: low, range: {write: 0-20}, default: 0, note: "Only 0-4 when HR 1 bit 3 is set."}
+  0 b5-7: {field: PowerRatingCode, rating: not_assessed, range: {write: 0-7}, default: 0}
+  0 b8-9: {field: BatteryType, unit: enum, rating: not_assessed, range: {write: 0-2}, default: 0}
+  0 b10-14:
+    - {field: LithiumType, rating: not_assessed, when: HR 0 bits 8-9 = 2, range: {write: 0-31}, default: 0}
+    - {field: LeadAcidCapacity, rating: not_assessed, when: HR 0 bits 8-9 = 1, range: {write: 0-31}, default: 0}
+  0 b15: {field: ModelLow_b15, rating: not_assessed, range: {write: 0-1}, default: 0}
+  1: {field: ModelHigh, unit: hex, scale: 1, decimals: 0, rating: low, range: {write: 0-65535}, default: 0x0}
+  1 b0: {field: AFCIPollEn, rating: not_assessed, range: {write: 0-1}, default: 0}
+  1 b1-2: {field: MeterBrand, rating: not_assessed, range: {write: 0-3}, default: 0}
+  1 b3: {field: ModelHigh_b3, rating: low, range: {write: 0-1}, default: 0, note: "Limits the values that HR 0 bits 0-4 take."}
+  1 b15: {field: ModelHigh_b15, rating: not_assessed, range: {write: 0-1}, default: 0}
+  2: {field: SN, unit: ASCII, rating: high, range: {write: 0-65535}}
+  7: {field: FWCode, unit: ASCII, rating: high, range: {write: none}, note: "IAAB."}
+  9 b0-7: {field: SlaveVer, scale: 1, decimals: 0, rating: unused, range: {write: none}, default: 0}
+  9 b8-15: {field: ComVer, unit: hex, scale: 1, decimals: 0, rating: medium, range: {write: none}, default: 0x16}
+  10 b0-7: {field: CntlVer, scale: 1, decimals: 0, rating: unused, range: {write: none}, default: 0}
+  10 b8-15: {field: FWVer, scale: 1, decimals: 0, rating: low, range: {write: none}, default: 1}
+  11 b0: {field: ResetSetting_EnergyRecordClr, unit: command, rating: medium, range: {write: command}}
+  11 b1: {field: ResetSetting_AlltoDefault, unit: command, rating: medium, range: {write: command}}
+  11 b2: {field: ResetSetting_AdjRatioClr, unit: command, rating: low, range: {write: command}}
+  11 b3: {field: ResetSetting_FaultRecordClr, unit: command, rating: low, range: {write: command}}
+  11 b4: {field: ResetSetting_MonitorData, unit: command, rating: not_assessed, range: {write: command}}
+  11 b5: {field: ResetSetting_BMSChgSWOn, unit: command, rating: not_assessed, range: {write: command}}
+  11 b6: {field: ResetSetting_BMSDischgSWOn, unit: command, rating: not_assessed, range: {write: command}}
+  11 b7: {field: ResetSetting_InvReboot, unit: command, rating: medium, range: {write: command}}
+  11 b8-15: {field: ResetSetting_rsvd, rating: not_assessed, range: {write: command}}
+  12 b0-7: {field: Time_Year, unit: year, scale: 1, decimals: 0, rating: high, range: {write: 19-255}, default: 17}
+  12 b8-15: {field: Time_Month, unit: month, scale: 1, decimals: 0, rating: high, range: {write: 1-12}, default: 1}
+  13 b0-7: {field: Time_Date, unit: day, scale: 1, decimals: 0, rating: high, range: {write: 1-31}, default: 1}
+  13 b8-15: {field: Time_Hour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
+  14 b0-7: {field: Time_Minute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
+  14 b8-15: {field: Time_Second, unit: s, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
+  15: {field: ComAddr, scale: 1, decimals: 0, rating: medium, range: {write: 0-150}, default: 1}
+  16: {field: Language, rating: inherited, range: {write: 0-1}, default: 0}
+  21 b0: {field: FuncEn_EPSEn, rating: inherited, range: {write: 0-1}, default: 1}
+  21 b1: {field: FuncEn_OVFLoadDerateEn, rating: inherited, range: {write: 0-1}, default: 0}
+  21 b2: {field: FuncEn_DRMSEn, rating: inherited, range: {write: 0-1}, default: 1}
+  21 b3: {field: FuncEn_LVRTEn, rating: inherited, range: {write: 0-1}, default: 0}
+  21 b4: {field: FuncEn_AntiIslandEn, rating: inherited, range: {write: 0-1}, default: 1}
+  21 b5: {field: FuncEn_NeutralDetectEn, rating: inherited, range: {write: 0-1}, default: 0}
+  21 b6: {field: FuncEn_GridOnPowerSSEn, rating: inherited, range: {write: 0-1}, default: 1}
+  21 b7: {field: FuncEn_ACChargeEn, rating: inherited, range: {write: 0-1}, default: 0}
+  21 b8: {field: FuncEn_SWSeamlesslyEn, rating: inherited, range: {write: 0-1}, default: 0}
+  21 b9: {field: FuncEn_SetToStandby, rating: inherited, range: {write: 0-1}, default: 1, note: "Every boot sets it back to 1, and it has no effect."}
+  21 b10: {field: FuncEn_ForcedDischgEn, rating: inherited, range: {write: 0-1}, default: 0}
+  21 b11: {field: FuncEn_ForcedChgEn, rating: inherited, range: {write: 0-1}, default: 0}
+  21 b12: {field: FuncEn_ISOEn, rating: inherited, range: {write: 0-1}, default: 1}
+  21 b13: {field: FuncEn_GFCIEn, rating: inherited, range: {write: 0-1}, default: 1}
+  21 b14: {field: FuncEn_DCIEn, rating: inherited, range: {write: 0-1}, default: 1}
+  21 b15: {field: FuncEn_FeedInGridEn, rating: inherited, range: {write: 0-1}, default: 1}
+  22: {field: StartPVVolt, rating: inherited, range: {write: 1400-4500}, default: 1400}
+  23: {field: ConnectTime, rating: inherited, range: {write: 0-600}, default: 300}
+  24: {field: ReconnectTime, unit: s, scale: 1, decimals: 0, rating: high, range: {write: 0-3600}, default: 300}
   103: {field: MaxBackFlow, rating: inherited, range: {write: 0-255}, default: 120}
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, rating: inherited, range: {write: 0-1}, default: 0}
   120 b1-3: {field: stSysEnable_ACChargeType, rating: inherited, range: {write: 0-7}, default: 0}

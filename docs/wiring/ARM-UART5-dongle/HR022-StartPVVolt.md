@@ -4,9 +4,10 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 22 | StartPVVolt | PV start voltage | PV start voltage, in 0.1 V. Served on the 18kPV only: writes take 1400-4500 (140.0-450.0 V), narrower than the Modbus PDF's 900-5000. The 12000XP and 6000XP serve a constant 65 here and the 12000XP refuses writes, so the setting isn't reachable through this register on those models. | HMI trace |
+| HR 22 | StartPVVolt | PV start voltage | The PV voltage at which the unit starts to use PV. **12000XP/6000XP:** Not served. | HMI trace |
 
 ## Behavior
 
@@ -18,6 +19,7 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 22 | StartPVVolt | — | — | — | no | n/a (not served) | — |
@@ -41,9 +43,10 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 22 23` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 22 | StartPVVolt | V | 0.1 | 1 | yes | very high | 1400-4500 = 140.0-450.0 V |
+| HR 22 | StartPVVolt | V | 0.1 | 1 | yes | very high | Modbus 1400-4500; PDF 900-5000 |
 
 - **Served from:** u16 `0x20008902`, VP `5105`.
 - **Shown as:** Advanced (p19, p54) `Vpv start (V)`, u16 3.1 entry field; shown on p27, p46 and p55.
@@ -63,6 +66,7 @@ The 18kPV manual's "unit startup voltage 100 VDC" (p.18) is the voltage at which
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 22 | StartPVVolt | — | — | — | no | n/a (not served) | — |
@@ -76,9 +80,10 @@ The 18kPV manual's "unit startup voltage 100 VDC" (p.18) is the voltage at which
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 22 | StartPVVolt | V | 0.1 | 1 | no | medium | 1000-3700 (1200) |
+| HR 22 | StartPVVolt | V | 0.1 | 1 | no | medium | Modbus 1000-3700 (1200) |
 
 ### Where each register lives (XR 60)
 
@@ -96,9 +101,10 @@ The 18kPV manual's "unit startup voltage 100 VDC" (p.18) is the voltage at which
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 22 | StartPVVolt | — | — | — | no | n/a (inherited) | 1400-4500 (1400) |
+| HR 22 | StartPVVolt | — | — | — | no | n/a (inherited) | Modbus 1400-4500 (1400) |
 
 - **Nothing uses it.** The GridBOSS has no solar input. Leave it out of a config.
 

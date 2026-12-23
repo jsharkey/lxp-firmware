@@ -182,6 +182,62 @@ IR:
   5019+30k x4: {field: PackName, unit: ASCII, rating: medium}
 not_served: {IR: "85-95, 109-112, 193-204, 210-213, 232-235, 400-519, 521-598, 600-899, 1000-1119"}
 HR:
+  0: {field: ModelLow, unit: hex, scale: 1, decimals: 0, rating: high, traced: true, default: 0xc0, note: "Writes are checked field by field."}
+  0 b0-4: {field: GridDefaultSel, rating: not_assessed, range: {write: 0-20}, default: 0, note: "Only 0-4 when HR 1 bit 3 is set."}
+  0 b5-7: {field: PowerRatingCode, unit: enum, rating: medium, default: 6}
+  0 b8-9: {field: BatteryType, unit: enum, rating: high, traced: true, range: {write: 0-2, screen: 0-2}, default: 0, note: "A change loads no defaults. 3 is refused."}
+  0 b10-14:
+    - {field: LithiumType, unit: enum, rating: high, when: HR 0 bits 8-9 = 2, range: {write: 0-31}, default: 0, note: "The manual says 1 for EG4 batteries."}
+    - {field: LeadAcidCapacity, rating: low, when: HR 0 bits 8-9 = 1, note: "Not used for this here: the capacity is HR 204."}
+  0 b15: {field: ModelLow_b15, rating: not_assessed, range: {write: 0-1}, default: 0}
+  1: {field: ModelHigh, unit: hex, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-65535}, default: 0x0}
+  1 b0: {field: AFCIPollEn, unit: enum, rating: high, traced: true, range: {write: 0-1}, default: 0, values: {0: "Meter", 1: "CT"}}
+  1 b1-2: {field: MeterBrand, unit: enum, rating: high, range: {write: 0-3}, default: 0, values: {0: "Eastron", 1: "WattNode"}, note: "2 and 3 have no name."}
+  1 b3: {field: ModelHigh_b3, rating: not_assessed, range: {write: 0-1}, default: 0, note: "Limits the values that HR 0 bits 0-4 take."}
+  1 b15: {field: ModelHigh_b15, rating: not_assessed, range: {write: 0-1}, default: 0}
+  2: {field: SN, unit: ASCII, rating: very high, traced: true, range: {write: 0-65535}, default: 0}
+  7: {field: FWCode, unit: ASCII, rating: high, traced: true, range: {write: none}, note: "FAAB."}
+  9 b0-7: {field: SlaveVer, scale: 1, decimals: 0, rating: medium, range: {write: none}, default: 0, note: "0 in emulation."}
+  9 b8-15: {field: ComVer, unit: hex, scale: 1, decimals: 0, rating: medium, range: {write: none}, default: 0x1B}
+  10 b0-7: {field: CntlVer, scale: 1, decimals: 0, rating: high, traced: true, range: {write: none}}
+  10 b8-15: {field: FWVer, scale: 1, decimals: 0, rating: low, range: {write: none}, default: 1}
+  11 b0: {field: ResetSetting_EnergyRecordClr, unit: command, rating: medium, range: {write: command}, note: "The register reads 1."}
+  11 b1: {field: ResetSetting_AlltoDefault, unit: command, rating: high, range: {write: command}}
+  11 b2: {field: ResetSetting_AdjRatioClr, unit: command, rating: medium, range: {write: command}}
+  11 b3: {field: ResetSetting_FaultRecordClr, unit: command, rating: medium, range: {write: command}, note: "Keeps the alarm record."}
+  11 b4: {field: ResetSetting_MonitorData, unit: command, rating: low, range: {write: command}, note: "What it does here isn't traced."}
+  11 b5: {field: ResetSetting_BMSChgSWOn, unit: command, rating: low, range: {write: command}, note: "What it does here isn't traced."}
+  11 b6: {field: ResetSetting_BMSDischgSWOn, unit: command, rating: low, range: {write: command}, note: "What it does here isn't traced."}
+  11 b7: {field: ResetSetting_InvReboot, unit: command, rating: very high, traced: true, range: {write: command}}
+  11 b8-15: {field: ResetSetting_rsvd, rating: low, range: {write: command}}
+  12 b0-7: {field: Time_Year, unit: year, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 19-255}}
+  12 b8-15: {field: Time_Month, unit: month, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 1-12}}
+  13 b0-7: {field: Time_Date, unit: day, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 1-31}}
+  13 b8-15: {field: Time_Hour, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23}}
+  14 b0-7: {field: Time_Minute, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59}}
+  14 b8-15: {field: Time_Second, unit: s, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59}}
+  15: {field: ComAddr, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-150}}
+  16: {field: Language, unit: enum, scale: 1, decimals: 0, rating: medium, range: {write: 0-1}}
+  20: {field: PVInputModel, unit: enum, scale: 1, decimals: 0, rating: medium, range: {write: 0-7}, values: {0: "No PV", 1: "PV1 only", 2: "PV2 only", 3: "PV3 only", 4: "PV1 and PV2 separate", 5: "PV1 and PV3 separate", 6: "PV2 and PV3 separate", 7: "PV1, PV2 and PV3 separate"}}
+  21 b0: {field: FuncEn_EPSEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
+  21 b1: {field: FuncEn_OVFLoadDerateEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
+  21 b2: {field: FuncEn_DRMSEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
+  21 b3: {field: FuncEn_LVRTEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
+  21 b4: {field: FuncEn_AntiIslandEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
+  21 b5: {field: FuncEn_NeutralDetectEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
+  21 b6: {field: FuncEn_GridOnPowerSSEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
+  21 b7: {field: FuncEn_ACChargeEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
+  21 b8: {field: FuncEn_SWSeamlesslyEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
+  21 b9: {field: FuncEn_SetToStandby, unit: enum, rating: very high, traced: true, range: {write: 0-1}, default: 1}
+  21 b10: {field: FuncEn_ForcedDischgEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
+  21 b11: {field: FuncEn_ForcedChgEn, unit: bool, rating: high, traced: true, range: {write: 0-1}, default: 0}
+  21 b12: {field: FuncEn_ISOEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
+  21 b13: {field: FuncEn_GFCIEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
+  21 b14: {field: FuncEn_DCIEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
+  21 b15: {field: FuncEn_FeedInGridEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0, note: "Clearing it zeroes HR 103."}
+  22: {field: StartPVVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 1400-4500, pdf: 900-5000}}
+  23: {field: ConnectTime, unit: s, scale: 1, decimals: 0, rating: high, range: {write: 0-600, manual: 1-600, pdf: 30-600}, note: "The manual range is the Lux version's."}
+  24: {field: ReconnectTime, unit: s, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-3600, manual: 1-600, pdf: 0-900}, note: "The manual range is the Lux version's."}
   103: {field: MaxBackFlow, unit: kW, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 0-255, write: 0-255}, default: 120, needs: HR 21 bit 15, note: "Clearing HR 21 bit 15, or setting HR 110 bit 1, zeroes it."}
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
   120 b1-3:
@@ -191,7 +247,8 @@ HR:
   120 b6: {field: stSysEnable_OnGridEODType, unit: enum, rating: low, range: {write: 0-1}, default: 0}
   120 b7: {field: stSysEnable_GenChargeType, unit: enum, rating: low, range: {write: 0-1}, default: 0, note: "Stored, but nothing acts on it. HR 179 bit 9 makes this choice."}
   176: {field: MaxGridInputPower, unit: kW, rating: {name: high, unit: medium}, range: {write: 0-65535}, default: 65535}
-tranche: {103: 5, 120: 6, 176: 6}
+tranche: {0: 1.2, 1: 1.1, 2: 6, 3: 6, 4: 6, 5: 6, 6: 6, 7: "—", 8: "—", 9: "—", 10: "—", 11: "0 cmd", 12: 6, 13: 6, 14: 6,
+  15: 6, 16: 6, 20: 6, 21: 3.4, 22: 6, 23: 6, 24: 6, 103: 5, 120: 6, 176: 6}
 limits:
   soc-cutoff:
     125: {min: 0, max: HR 105}

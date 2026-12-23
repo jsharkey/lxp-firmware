@@ -4,10 +4,11 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 23 | ConnectTime | grid connection waiting time | Grid connect delay, in whole seconds: how long the grid must sit inside the connect window (HR 25-28) before the inverter first connects. The 12000XP and 6000XP store it in one byte (1-255 s; 12000XP default 30, a stored 0 becomes 30 at load); the 18kPV takes 0-600 s. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 24 | ReconnectTime | grid reconnection waiting time | Reconnect delay, in whole seconds: how long the inverter waits after a grid trip before reconnecting. 12000XP and 6000XP: one byte, 1-255 s (default 60); 18kPV: 0-3600 s (the Lux manual's 1-600 is narrower than the firmware). | HMI trace |
+| HR 23 | ConnectTime | Grid connect delay | How long the grid must stay within its limits (HR 25-28) before the unit first connects. **18kPV:** The manual range is the Lux version's. **6000XP:** Only newer firmware uses it, with grid default 3 or 4. Not published: the owner's decision. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 24 | ReconnectTime | Grid reconnect delay | How long the unit waits after a grid trip before it connects again. **18kPV:** The manual range is the Lux version's. **6000XP:** Only newer firmware uses it, with grid default 3 or 4. Not published: the owner's decision. | HMI trace |
 
 ## Behavior
 
@@ -29,10 +30,11 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 23 | ConnectTime | s | 1 | 0 | no | n/a (unused) | 1-255 (30) |
-| HR 24 | ReconnectTime | s | 1 | 0 | no | n/a (unused) | 1-255 (60) |
+| HR 23 | ConnectTime | s | 1 | 0 | no | n/a (unused) | Modbus 1-255 (30) |
+| HR 24 | ReconnectTime | s | 1 | 0 | no | n/a (unused) | Modbus 1-255 (60) |
 
 - **Served from:** bytes `0x2000cd61` (HR 23) and `0x2000cd62` (HR 24), raw.
 - **Shown as:** nothing. They are on no HMI screen and have no label string.
@@ -55,10 +57,11 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 23 25` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 23 | ConnectTime | s | 1 | 0 | no | high | 0-600 |
-| HR 24 | ReconnectTime | s | 1 | 0 | yes | very high | 0-3600 |
+| HR 23 | ConnectTime | s | 1 | 0 | no | high | manual 1-600; Modbus 0-600; PDF 30-600 |
+| HR 24 | ReconnectTime | s | 1 | 0 | yes | very high | manual 1-600; Modbus 0-3600; PDF 0-900 |
 
 | reg | served from | VP | shown as |
 |---|---|---|---|
@@ -80,10 +83,11 @@
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 23 | ConnectTime | s | 1 | 0 | no | low (user override) | 1-255 (0) |
-| HR 24 | ReconnectTime | s | 1 | 0 | no | low (user override) | 1-255 (60) |
+| HR 23 | ConnectTime | s | 1 | 0 | no | low (user override) | Modbus 1-255 (0) |
+| HR 24 | ReconnectTime | s | 1 | 0 | no | low (user override) | Modbus 1-255 (60) |
 
 ### Where each register lives (6000XP)
 
@@ -107,10 +111,11 @@
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 23 | ConnectTime | s | 1 | 0 | no | medium | 0-600 (30) |
-| HR 24 | ReconnectTime | s | 1 | 0 | no | medium | 0-3600 (30) |
+| HR 23 | ConnectTime | s | 1 | 0 | no | medium | Modbus 0-600 (30) |
+| HR 24 | ReconnectTime | s | 1 | 0 | no | medium | Modbus 0-3600 (30) |
 
 ### Where each register lives (XR 60)
 
@@ -129,10 +134,11 @@
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 23 | ConnectTime | — | — | — | no | n/a (inherited) | 0-600 (300) |
-| HR 24 | ReconnectTime | s | 1 | 0 | no | high | 0-3600 (300) |
+| HR 23 | ConnectTime | — | — | — | no | n/a (inherited) | Modbus 0-600 (300) |
+| HR 24 | ReconnectTime | s | 1 | 0 | no | high | Modbus 0-3600 (300) |
 
 - **HR 24 is live.** After the grid comes back, `0x08036160` counts HR 24 × 100 passes before the relay logic (`0x080278FC`) may close the grid relay again. In emulation 1, 30 and 300 took 100, 3000 and 30 000 passes.
 - **HR 23 does nothing here.** The first connection after a start doesn't use it.

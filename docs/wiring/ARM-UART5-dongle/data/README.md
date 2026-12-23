@@ -69,9 +69,13 @@ make dongle-docs
 
 - **Codes:** a field's `values` are the ones every model shares. A model adds its own with `more_values`, or replaces the whole list
   with `values`.
-- **`range` says whose range it is**, in raw register values: `screen` (the inverter's own), `manual`, or `write` (what a Modbus write
-  accepts). `unknown` is for a range that our docs don't attribute. The JSON's `offer` is the strictest of the first three, which is
-  lxp-esphome's rule 12; an unknown range is never offered.
+- **`range` says whose range it is**, in raw register values. An `offer` in the JSON is the strictest of the known ones, which is
+  lxp-esphome's rule 12.
+  - `screen` is the inverter's own screen, and `manual` its manual. A sister model's manual needs a `note`.
+  - `write` is what a Modbus write accepts, or `none` (read-only), `ignored` (accepted, not stored) or `command` (write-only).
+  - `boot` is what survives a restart, and `pdf` what the Modbus PDF says.
+  - `unknown` is a range that our docs don't attribute. It is never offered.
+- **`rating: not_served` or `not_assessed`** is for single bits or one byte. A whole register goes in the list of that name.
 - **`since` and `older`** hold a unit, scale and range that changed with the firmware, by HR 9's high byte.
 - **`needs`** names the setting that must be on first. **`tranche`** is the [write order](../write-order.md).
 - **`limits`** holds windows that follow other registers. `min` is the highest of its terms and `max` the lowest, so
@@ -99,6 +103,8 @@ make dongle-docs
 - **6000XP fault and warning bits:** its manual lists the codes (13.2 and 13.3), but our docs have no table that rates them one by one, so
   lxp-esphome shows only the code numbers on that model.
 - **12000XP HR 120:** our docs don't say what a Modbus write accepts for bits 1-5 and 7, only what the screen offers.
+- **18kPV HR 24, lowest value:** lxp-esphome offers 0 s. The Lux manual that its 600 s limit comes from starts at 1 s.
+- **18kPV HR 0 b10-14, `LithiumType`:** the name is rated high but the brand names only medium, and the table shows one rating.
 
 ## Not covered yet
 

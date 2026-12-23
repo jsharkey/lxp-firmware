@@ -4,17 +4,18 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 11 bit 0 | ResetSetting.EnergyRecordClr | Clear energy + running-time records | Write 1 to clear the energy and running-time counters. Traced on the 18kPV (zeroes the day and total energy blocks IR 28-59 read) and the 6000XP (the same counters and the running time); the 12000XP handler isn't traced. The register reads back a constant (12000XP and 6000XP 0, 18kPV 1). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 1 | ResetSetting.AlltoDefault | Restore settings to defaults | Write 1 to restore the settings defaults (all three images re-run the defaults routine and save). It is a command, not a stored bit. | firmware trace |
-| HR 11 bit 2 | ResetSetting.AdjRatioClr | Correction coefficients to default | Write 1 to put the correction-coefficient table back to 1.0 (18kPV and 6000XP traced; 12000XP not traced). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 3 | ResetSetting.FaultRecordClr | Clear fault record | Write 1 to clear the fault record; on the 18kPV the alarm record is kept, on the 6000XP the warning history is cleared too. 12000XP not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 4 | ResetSetting.MonitorData | Clear offline monitoring records | Write 1 to clear offline monitoring records, per the Modbus PDF; on the 18kPV it only latches a pending-command bit, handler not traced. No effect on the 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 5 | ResetSetting.BMSChgSWOn | Turn on BMS charge switch | Write 1 to ask the BMS to turn its charge switch on, per the Modbus PDF; handler not traced on the 12000XP or 18kPV. No effect on the 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 6 | ResetSetting.BMSDischgSWOn | Turn on BMS discharge switch | Write 1 to ask the BMS to turn its discharge switch on, per the Modbus PDF; handler not traced on the 12000XP or 18kPV. No effect on the 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 bit 7 | ResetSetting.InvReboot | Restart inverter | Write 1 to reboot the inverter (12000XP and 6000XP: a Cortex-M system reset; 18kPV: the same reboot request the LCD's `Restart inverter` sets). | HMI trace |
-| HR 11 bits 8-15 | ResetSetting.rsvd | reserved | Reserved. On the 18kPV bit 8 latches a pending-command bit like bits 4-6; 9-15 do nothing. No effect on the 6000XP. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 b0 | ResetSetting.EnergyRecordClr | Clear the energy counters | Clears the energy counters and the running time. Write 1 to run it. It is a command, not a stored bit. **12000XP:** What it does here isn't traced. **18kPV:** The register reads 1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 b1 | ResetSetting.AlltoDefault | Restore default settings | Puts all settings back to their defaults. Write 1 to run it. It is a command, not a stored bit. | firmware trace |
+| HR 11 b2 | ResetSetting.AdjRatioClr | Reset the correction coefficients | Puts the measurement corrections back to 1.0. Write 1 to run it. It is a command, not a stored bit. **12000XP:** What it does here isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 b3 | ResetSetting.FaultRecordClr | Clear the fault record | Clears the fault record. Write 1 to run it. It is a command, not a stored bit. **12000XP:** What it does here isn't traced. **18kPV:** Keeps the alarm record. **6000XP:** Clears the warning history too. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 b4 | ResetSetting.MonitorData | Clear offline monitoring records | Clears the offline monitoring records, by the Modbus PDF. Write 1 to run it. It is a command, not a stored bit. **12000XP:** What it does here isn't traced. **18kPV:** What it does here isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 b5 | ResetSetting.BMSChgSWOn | Turn on the BMS charge switch | Asks the BMS to turn on its charge switch, by the Modbus PDF. Write 1 to run it. It is a command, not a stored bit. **12000XP:** What it does here isn't traced. **18kPV:** What it does here isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 b6 | ResetSetting.BMSDischgSWOn | Turn on the BMS discharge switch | Asks the BMS to turn on its discharge switch, by the Modbus PDF. Write 1 to run it. It is a command, not a stored bit. **12000XP:** What it does here isn't traced. **18kPV:** What it does here isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 b7 | ResetSetting.InvReboot | Restart | Restarts the unit. Write 1 to run it. It is a command, not a stored bit. | HMI trace |
+| HR 11 b8-15 | ResetSetting.rsvd | Reserved | Reserved. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ## Behavior
 
@@ -29,17 +30,18 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 11 bit 0 | ResetSetting.EnergyRecordClr | — (command) | — | — | no | low | 0-1 (reads 0) |
-| HR 11 bit 1 | ResetSetting.AlltoDefault | — (command) | — | — | no | high | 0-1 (reads 0) |
-| HR 11 bit 2 | ResetSetting.AdjRatioClr | — (command) | — | — | no | low | 0-1 (reads 0) |
-| HR 11 bit 3 | ResetSetting.FaultRecordClr | — (command) | — | — | no | low | 0-1 (reads 0) |
-| HR 11 bit 4 | ResetSetting.MonitorData | — (command) | — | — | no | low | 0-1 (reads 0) |
-| HR 11 bit 5 | ResetSetting.BMSChgSWOn | — (command) | — | — | no | low | 0-1 (reads 0) |
-| HR 11 bit 6 | ResetSetting.BMSDischgSWOn | — (command) | — | — | no | low | 0-1 (reads 0) |
-| HR 11 bit 7 | ResetSetting.InvReboot | — (command) | — | — | no | high | 0-1 (reads 0) |
-| HR 11 bits 8-15 | ResetSetting.rsvd | — | — | — | no | low | — |
+| HR 11 b0 | ResetSetting.EnergyRecordClr | command | — | — | no | low | write-only command |
+| HR 11 b1 | ResetSetting.AlltoDefault | command | — | — | no | high | write-only command |
+| HR 11 b2 | ResetSetting.AdjRatioClr | command | — | — | no | low | write-only command |
+| HR 11 b3 | ResetSetting.FaultRecordClr | command | — | — | no | low | write-only command |
+| HR 11 b4 | ResetSetting.MonitorData | command | — | — | no | low | write-only command |
+| HR 11 b5 | ResetSetting.BMSChgSWOn | command | — | — | no | low | write-only command |
+| HR 11 b6 | ResetSetting.BMSDischgSWOn | command | — | — | no | low | write-only command |
+| HR 11 b7 | ResetSetting.InvReboot | command | — | — | no | high | write-only command |
+| HR 11 b8-15 | ResetSetting.rsvd | — | — | — | no | low | write-only command |
 
 ### Writes and side-effects
 
@@ -75,17 +77,18 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 11 bit 0 | ResetSetting.EnergyRecordClr | — (command) | — | — | no | medium | 0-1 (reads 1) |
-| HR 11 bit 1 | ResetSetting.AlltoDefault | — (command) | — | — | no | high | 0-1 (reads 0) |
-| HR 11 bit 2 | ResetSetting.AdjRatioClr | — (command) | — | — | no | medium | 0-1 (reads 0) |
-| HR 11 bit 3 | ResetSetting.FaultRecordClr | — (command) | — | — | no | medium | 0-1 (reads 0) |
-| HR 11 bit 4 | ResetSetting.MonitorData | — (command) | — | — | no | low | 0-1 (reads 0) |
-| HR 11 bit 5 | ResetSetting.BMSChgSWOn | — (command) | — | — | no | low | 0-1 (reads 0) |
-| HR 11 bit 6 | ResetSetting.BMSDischgSWOn | — (command) | — | — | no | low | 0-1 (reads 0) |
-| HR 11 bit 7 | ResetSetting.InvReboot | — (command) | — | — | yes | very high | 0-1 (reads 0) |
-| HR 11 bits 8-15 | ResetSetting.rsvd | — | — | — | no | low | — |
+| HR 11 b0 | ResetSetting.EnergyRecordClr | command | — | — | no | medium | write-only command |
+| HR 11 b1 | ResetSetting.AlltoDefault | command | — | — | no | high | write-only command |
+| HR 11 b2 | ResetSetting.AdjRatioClr | command | — | — | no | medium | write-only command |
+| HR 11 b3 | ResetSetting.FaultRecordClr | command | — | — | no | medium | write-only command |
+| HR 11 b4 | ResetSetting.MonitorData | command | — | — | no | low | write-only command |
+| HR 11 b5 | ResetSetting.BMSChgSWOn | command | — | — | no | low | write-only command |
+| HR 11 b6 | ResetSetting.BMSDischgSWOn | command | — | — | no | low | write-only command |
+| HR 11 b7 | ResetSetting.InvReboot | command | — | — | yes | very high | write-only command |
+| HR 11 b8-15 | ResetSetting.rsvd | — | — | — | no | low | write-only command |
 
 ### Writes and side-effects (18kPV)
 
@@ -124,17 +127,18 @@ record, restore); only the older v2.4.2 lists one (p.53 `Reset`, Installer Setti
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 11 bit 0 | ResetSetting.EnergyRecordClr | — (command) | — | — | no | medium | 0-1 (reads 0) |
-| HR 11 bit 1 | ResetSetting.AlltoDefault | — (command) | — | — | no | high | 0-1 (reads 0) |
-| HR 11 bit 2 | ResetSetting.AdjRatioClr | — (command) | — | — | no | medium | 0-1 (reads 0) |
-| HR 11 bit 3 | ResetSetting.FaultRecordClr | — (command) | — | — | no | medium | 0-1 (reads 0) |
-| HR 11 bit 4 | ResetSetting.MonitorData | — (command) | — | — | no | n/a (unused) | 0-1 (reads 0) |
-| HR 11 bit 5 | ResetSetting.BMSChgSWOn | — (command) | — | — | no | n/a (unused) | 0-1 (reads 0) |
-| HR 11 bit 6 | ResetSetting.BMSDischgSWOn | — (command) | — | — | no | n/a (unused) | 0-1 (reads 0) |
-| HR 11 bit 7 | ResetSetting.InvReboot | — (command) | — | — | no | high | 0-1 (reads 0) |
-| HR 11 bits 8-15 | ResetSetting.rsvd | — | — | — | no | n/a (unused) | — |
+| HR 11 b0 | ResetSetting.EnergyRecordClr | command | — | — | no | medium | write-only command |
+| HR 11 b1 | ResetSetting.AlltoDefault | command | — | — | no | high | write-only command |
+| HR 11 b2 | ResetSetting.AdjRatioClr | command | — | — | no | medium | write-only command |
+| HR 11 b3 | ResetSetting.FaultRecordClr | command | — | — | no | medium | write-only command |
+| HR 11 b4 | ResetSetting.MonitorData | command | — | — | no | n/a (unused) | write-only command |
+| HR 11 b5 | ResetSetting.BMSChgSWOn | command | — | — | no | n/a (unused) | write-only command |
+| HR 11 b6 | ResetSetting.BMSDischgSWOn | command | — | — | no | n/a (unused) | write-only command |
+| HR 11 b7 | ResetSetting.InvReboot | command | — | — | no | high | write-only command |
+| HR 11 b8-15 | ResetSetting.rsvd | — | — | — | no | n/a (unused) | write-only command |
 
 ### Writes and side-effects (6000XP)
 
@@ -167,17 +171,18 @@ Effect of a single-bit write (write handler `sub_08036524`, HR 11 case at `0x080
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 11 bit 0 | ResetSetting.EnergyRecordClr | — (command) | — | — | no | low | write-only command |
-| HR 11 bit 1 | ResetSetting.AlltoDefault | — (command) | — | — | no | medium | write-only command |
-| HR 11 bit 2 | ResetSetting.AdjRatioClr | — (command) | — | — | no | low | write-only command |
-| HR 11 bit 3 | ResetSetting.FaultRecordClr | — (command) | — | — | no | low | write-only command |
-| HR 11 bit 4 | ResetSetting.MonitorData | — (command) | — | — | no | low | write-only command |
-| HR 11 bit 5 | ResetSetting.BMSChgSWOn | — (command) | — | — | no | low | write-only command |
-| HR 11 bit 6 | ResetSetting.BMSDischgSWOn | — (command) | — | — | no | low | write-only command |
-| HR 11 bit 7 | ResetSetting.InvReboot | — (command) | — | — | no | low | write-only command |
-| HR 11 bits 8-15 | ResetSetting.rsvd | — | — | — | no | low | write-only command |
+| HR 11 b0 | ResetSetting.EnergyRecordClr | command | — | — | no | low | write-only command |
+| HR 11 b1 | ResetSetting.AlltoDefault | command | — | — | no | medium | write-only command |
+| HR 11 b2 | ResetSetting.AdjRatioClr | command | — | — | no | low | write-only command |
+| HR 11 b3 | ResetSetting.FaultRecordClr | command | — | — | no | low | write-only command |
+| HR 11 b4 | ResetSetting.MonitorData | command | — | — | no | low | write-only command |
+| HR 11 b5 | ResetSetting.BMSChgSWOn | command | — | — | no | low | write-only command |
+| HR 11 b6 | ResetSetting.BMSDischgSWOn | command | — | — | no | low | write-only command |
+| HR 11 b7 | ResetSetting.InvReboot | command | — | — | no | low | write-only command |
+| HR 11 b8-15 | ResetSetting.rsvd | — | — | — | no | low | write-only command |
 
 ### Where each register lives (XR 60)
 
@@ -197,17 +202,18 @@ Effect of a single-bit write (write handler `sub_08036524`, HR 11 case at `0x080
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 11 bit 0 | ResetSetting.EnergyRecordClr | — (command) | — | — | no | medium | write-only command |
-| HR 11 bit 1 | ResetSetting.AlltoDefault | — (command) | — | — | no | medium | write-only command |
-| HR 11 bit 2 | ResetSetting.AdjRatioClr | — (command) | — | — | no | low | write-only command |
-| HR 11 bit 3 | ResetSetting.FaultRecordClr | — (command) | — | — | no | low | write-only command |
-| HR 11 bit 4 | ResetSetting.MonitorData | — (command) | — | — | no | — | write-only command |
-| HR 11 bit 5 | ResetSetting.BMSChgSWOn | — (command) | — | — | no | — | write-only command |
-| HR 11 bit 6 | ResetSetting.BMSDischgSWOn | — (command) | — | — | no | — | write-only command |
-| HR 11 bit 7 | ResetSetting.InvReboot | — (command) | — | — | no | medium | write-only command |
-| HR 11 bits 8-15 | ResetSetting.rsvd | — | — | — | no | — | write-only command |
+| HR 11 b0 | ResetSetting.EnergyRecordClr | command | — | — | no | medium | write-only command |
+| HR 11 b1 | ResetSetting.AlltoDefault | command | — | — | no | medium | write-only command |
+| HR 11 b2 | ResetSetting.AdjRatioClr | command | — | — | no | low | write-only command |
+| HR 11 b3 | ResetSetting.FaultRecordClr | command | — | — | no | low | write-only command |
+| HR 11 b4 | ResetSetting.MonitorData | command | — | — | no | — | write-only command |
+| HR 11 b5 | ResetSetting.BMSChgSWOn | command | — | — | no | — | write-only command |
+| HR 11 b6 | ResetSetting.BMSDischgSWOn | command | — | — | no | — | write-only command |
+| HR 11 b7 | ResetSetting.InvReboot | command | — | — | no | medium | write-only command |
+| HR 11 b8-15 | ResetSetting.rsvd | — | — | — | no | — | write-only command |
 
 - **Reads a constant 1.** Writing 0 is refused.
 - **What each bit does here:**

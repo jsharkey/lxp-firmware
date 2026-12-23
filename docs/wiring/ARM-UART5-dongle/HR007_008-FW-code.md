@@ -4,9 +4,10 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 7-8 | FWCode[0..3] | Firmware family code (4 ASCII chars, two per register, low byte first) | Firmware family code: four ASCII characters, two per register, the first in the low byte of HR 7. `ceaa` on the 12000XP, `ccaa` on the 6000XP, `FAAB` on the 18kPV. It is the part of the panel's firmware version before the dash. Read-only. | HMI trace |
+| HR 7/8 | FWCode[0..3] | Firmware family | Four ASCII characters, two per register, the first in the low byte. It is the part of the firmware version before the dash. The name is ours. **12000XP:** ceaa. **18kPV:** FAAB. **6000XP:** ccaa. **GridBOSS:** IAAB. | HMI trace |
 
 ## Behavior
 
@@ -29,9 +30,10 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 7-8 | FWCode[0..3] | — (ASCII) | — | — | yes | high | read-only (`ceaa`) |
+| HR 7/8 | FWCode[0..3] | ASCII | — | — | yes | high | read-only |
 
 - **Served from:** the flash constant at `0x0803f7f8`.
 - **Shown as:** `FW:` Settings › Basic, the four characters before the dash.
@@ -46,9 +48,10 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 7 9` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 7-8 | FWCode[0..3] | — (ASCII) | — | — | yes | high | read-only (`FAAB`) |
+| HR 7/8 | FWCode[0..3] | ASCII | — | — | yes | high | read-only |
 
 ### Where each register lives (18kPV)
 
@@ -72,9 +75,10 @@
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 7-8 | FWCode[0..3] | — (ASCII) | — | — | yes | high | read-only (`ccaa`) |
+| HR 7/8 | FWCode[0..3] | ASCII | — | — | yes | high | read-only |
 
 - **Served from:** the flash constant at `0x08028f44`.
 - **LCD trace** (`tools/seg6k.py`): home screen, area 1 information page (Up/Down), firmware version, phase `SOFA`: `SOFAccaa`.
@@ -91,9 +95,10 @@
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 7-8 | FWCode[0..3] | — (ASCII) | — | — | no | medium | any value; not stored (varies) |
+| HR 7/8 | FWCode[0..3] | ASCII | — | — | no | medium | any value; not stored |
 
 ### Where each register lives (XR 60)
 
@@ -111,9 +116,10 @@
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis, plus readings from other owners' units where a basis says so ([live-report rule](provenance.md#live-reports-from-other-owners-units-owner-decision-2026-12)). Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 7-8 | FWCode[0..3] | ASCII | — | — | no | high | read-only (`IAAB`) |
+| HR 7/8 | FWCode[0..3] | ASCII | — | — | no | high | read-only |
 
 - **Reads `IAAB`** (HR 7 = `0x4149`, HR 8 = `0x4241`). This is the simplest way to tell a GridBOSS from an inverter.
 - **Writes are acknowledged and change nothing**, on every one of 47 test values.

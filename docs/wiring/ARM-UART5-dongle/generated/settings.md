@@ -3,7 +3,682 @@
 **Generated** by [`tools/dongle_data.py`](../../../../tools/dongle_data.py). Do not edit by hand.
 
 Ranges and defaults are raw register values. *Screen* is what the inverter's own screen offers, *manual* what
-its manual allows, *write* what a Modbus write accepts. A control should offer the strictest of the three. *Order* is the tranche in [`write-order.md`](../write-order.md).
+its manual allows, *write* what a Modbus write accepts. *Boot* is what survives a restart, and *pdf* what the Modbus PDF says. A control should offer the strictest. *Order* is the tranche in [`write-order.md`](../write-order.md).
+
+## HR 0: Model code, low word
+
+`ModelLow`. Low half of the 32-bit model code. Screens show the code in hex. The bit fields are listed separately.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | hex | — | — | — | 0x9ac0 | high | 1 | Writes are checked field by field. A change of battery type or power rating rewrites other settings, so write it first. |
+| 18kPV | hex | — | — | — | 0xc0 | high | 1.2 | Writes are checked field by field. |
+| 6000XP | hex | — | — | — | 0x9a80 | high | 1 | Writes are checked field by field. A change of battery type or power rating rewrites other settings, so write it first. |
+| XR 60 | hex | — | — | — | 0x0 | low | 1.1 |  |
+| GridBOSS | hex | — | — | — | 0x0 | low | — | Refused with bits 8-9 = 3. An accepted write asks for a restart, so don't write it from a config. |
+
+## HR 0 b0-4: Grid-protection default
+
+`GridDefaultSel`. Which set of grid-protection defaults the unit loads. The name is ours.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | — | — | 0-16 | 0 | medium | 1 | 8 loads set A, anything else set B. |
+| 18kPV | — | — | — | 0-20 | 0 | — | 1.2 | Only 0-4 when HR 1 bit 3 is set. |
+| 6000XP | option | — | — | 0-16 | 0 | low | 1 |  |
+| XR 60 | option | — | — | 0-31 | 0 | low | 1.1 |  |
+| GridBOSS | option | — | — | 0-20 | 0 | low | — | Only 0-4 when HR 1 bit 3 is set. |
+
+## HR 0 b5-7: Power-rating code
+
+`PowerRatingCode`. Which rated power the unit uses. The name is ours.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | — | — | 1-7 | 6 | medium | 1 | It also sets the current limits in HR 101 and HR 102. |
+| 18kPV | option | — | — | — | 6 | medium | 1.2 |  |
+| 6000XP | option | — | — | 1-7 | 4 | low | 1 |  |
+| XR 60 | option | — | — | 0-7 | 0 | low | 1.1 |  |
+| GridBOSS | — | — | — | 0-7 | 0 | — | — |  |
+
+## HR 0 b8-9: Battery type
+
+`BatteryType`. The kind of battery.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | 0-2 | — | 0-2 | 2 | high | 1 | A change reloads the battery defaults. 3 is refused. |
+| 18kPV | option | 0-2 | — | 0-2 | 0 | high | 1.2 | A change loads no defaults. 3 is refused. |
+| 6000XP | option | 0-2 | — | 0-2 | 2 | high | 1 | A change reloads HR 99, 120, 147 and 204. 3 is refused. |
+| XR 60 | option | — | — | 0-3 | 0 | low | 1.1 | The firmware uses the BMS data only at 2 or more. |
+| GridBOSS | option | — | — | 0-2 | 0 | — | — |  |
+
+- **12000XP, 18kPV, 6000XP, XR 60, GridBOSS:** 0 = No battery; 1 = Lead-acid; 2 = Lithium
+
+## HR 0 b10-14: Lithium battery brand
+
+`LithiumType`. The brand of the lithium battery, which picks the protocol to talk to it. The names of the codes differ between sources.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | 0-23 | — | 0-31 | 6 | high | 1 | When HR 0 bits 8-9 = 2. These are the screen's names. The manual says 1 for EG4 batteries. |
+| 18kPV | option | — | — | 0-31 | 0 | high | 1.2 | When HR 0 bits 8-9 = 2. The manual says 1 for EG4 batteries. |
+| 6000XP | option | — | — | 0-31 | 6 | high | 1 | When HR 0 bits 8-9 = 2. Which brand each number means is uncertain: the manual gives both 0 and 1 for EG4. |
+| XR 60 | option | — | — | 0-31 | 0 | low | 1.1 | When HR 0 bits 8-9 = 2. |
+| GridBOSS | — | — | — | 0-31 | 0 | — | — | When HR 0 bits 8-9 = 2. |
+
+- **12000XP:** 0 = Standard; 1 = HinaESS; 2 = Pylon; 3 = Enopte; 4 = MSUN; 5 = GSL1; 6 = Lux; 7 = Aobo; 8 = Dyness; 9 = Stealth; 10 = TeLongMei; 11 = Merit; 12 = BYD; 13 = SHINWA; 14 = WeCo; 15 = Murata; 16 = BITek; 17 = OKSolar; 18 = GW; 19 = Beta; 20 = Revov; 21 = BeebeeJ; 22 = Naxin; 23 = Soltaro
+
+## HR 0 b10-14: Lead-acid capacity
+
+`LeadAcidCapacity`. The capacity of the lead-acid battery. Custom takes it from HR 147.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | — | — | 0-31 | 6 | high | 1 | When HR 0 bits 8-9 = 1. |
+| 18kPV | — | — | — | — | — | low | 1.2 | When HR 0 bits 8-9 = 1. Not used for this here: the capacity is HR 204. |
+| 6000XP | option | — | — | 0-31 | 6 | high | 1 | When HR 0 bits 8-9 = 1. |
+| XR 60 | option | — | — | 0-31 | 0 | low | 1.1 | When HR 0 bits 8-9 = 1. No use of these bits for lead-acid was traced. |
+| GridBOSS | — | — | — | 0-31 | 0 | — | — | When HR 0 bits 8-9 = 1. |
+
+- **12000XP, 18kPV, 6000XP, XR 60, GridBOSS:** 0 = 50 Ah; 1 = 100 Ah; 2 = 150 Ah; 3 = 200 Ah; 4 = 250 Ah; 5 = 300 Ah; 6 = 350 Ah; 7 = 400 Ah; 8 = 450 Ah; 9 = 500 Ah; 10 = 550 Ah; 11 = 600 Ah; 12 = 650 Ah; 13 = 700 Ah; 14 = 750 Ah; 15 = 800 Ah; 16 = 850 Ah; 17 = 900 Ah; 18 = 950 Ah; 19 = 1000 Ah; 20 = 1050 Ah; 21 = 1100 Ah; 22 = 1150 Ah; 23 = 1200 Ah; 24 = 1250 Ah; 25 = 1300 Ah; 26 = 1350 Ah; 27 = 1400 Ah; 28 = 1450 Ah; 29 = 1500 Ah; 30 = 1550 Ah; 31 = Custom
+
+## HR 0 b15: Model code, bit 15
+
+`ModelLow_b15`. A bit of unknown meaning. The name is ours.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | 0-1 | 1 | low | 1 | Set by the defaults. Nothing reads it. |
+| 18kPV | — | — | — | 0-1 | 0 | — | 1.2 |  |
+| 6000XP | — | — | — | 0-1 | 1 | low | 1 |  |
+| XR 60 | — | — | — | 0-1 | 0 | low | 1.1 |  |
+| GridBOSS | — | — | — | 0-1 | 0 | — | — |  |
+
+## HR 1: Model code, high word
+
+`ModelHigh`. High half of the 32-bit model code. Screens show the code in hex. The bit fields are listed separately.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | hex | — | — | 0-65535 | 0xb | high | 1 |  |
+| 18kPV | hex | — | — | 0-65535 | 0x0 | high | 1.1 |  |
+| 6000XP | hex | — | — | 0-65535 | 0xb | high | 1 |  |
+| XR 60 | hex | — | — | 0-65535 | 0x0 | low | 6 |  |
+| GridBOSS | hex | — | — | 0-65535 | 0x0 | low | — |  |
+
+## HR 1 b0: Meter or CT
+
+`AFCIPollEn`. Whether the unit measures the grid with a meter or with CTs, or on some models whether it polls the arc-fault board. The name is ours.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | — | — | 0-1 | 1 | medium | 1 | Gates the poll of the arc-fault board on UART4. A hidden screen label calls it Measurement: 0 Meter, 1 CT. |
+| 18kPV | option | — | — | 0-1 | 0 | high | 1.1 |  |
+| 6000XP | option | — | — | 0-1 | 1 | low | 1 |  |
+| XR 60 | option | — | — | 0-1 | 0 | low | 6 |  |
+| GridBOSS | — | — | — | 0-1 | 0 | — | — |  |
+
+- **18kPV:** 0 = Meter; 1 = CT
+
+## HR 1 b1-2: Meter brand
+
+`MeterBrand`. The brand of the grid meter.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | 0-3 | 1 | low | 1 | Only the UART4 task reads it. What it means here isn't traced. |
+| 18kPV | option | — | — | 0-3 | 0 | high | 1.1 | 2 and 3 have no name. |
+| 6000XP | — | — | — | 0-3 | 1 | low | 1 | What it means here isn't traced. |
+| XR 60 | option | — | — | 0-3 | 0 | low | 6 | What it means here isn't traced. |
+| GridBOSS | — | — | — | 0-3 | 0 | — | — |  |
+
+- **18kPV:** 0 = Eastron; 1 = WattNode
+
+## HR 1 b3: Model code, bit 19
+
+`ModelHigh_b3`. What it does differs by model. The name is ours.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | 0-1 | 1 | low | 1 | Nothing reads it. |
+| 18kPV | — | — | — | 0-1 | 0 | — | 1.1 | Limits the values that HR 0 bits 0-4 take. |
+| 6000XP | — | — | — | 0-1 | 1 | medium | 1 | Selects split-phase UPS readings (IR 127-130) instead of single ones (IR 20 and 24). |
+| XR 60 | — | — | — | 0-1 | 0 | low | 6 |  |
+| GridBOSS | — | — | — | 0-1 | 0 | low | — | Limits the values that HR 0 bits 0-4 take. |
+
+## HR 1 b15: Model code, bit 31
+
+`ModelHigh_b15`. A bit of unknown meaning. The name is ours.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | 0-1 | 0 | low | 1 | Cleared at every boot. It looks like a test mode. |
+| 18kPV | — | — | — | 0-1 | 0 | — | 1.1 |  |
+| 6000XP | — | — | — | 0-1 | 0 | low | 1 | Lights an unnamed icon. |
+| XR 60 | — | — | — | 0-1 | 0 | low | 6 |  |
+| GridBOSS | — | — | — | 0-1 | 0 | — | — |  |
+
+## HR 2: Serial number
+
+`SN`. The unit's serial number: ten ASCII characters, two per register, the first in the low byte. Treat it as private, and as plain text: nothing uses the meaning of the characters.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | ASCII | — | — | — | — | very high | — | Takes only one 0x10 write of all five registers, with the characters 0-9, A-Z and a-z. |
+| 18kPV | ASCII | — | — | 0-65535 | 0 | very high | 6 |  |
+| 6000XP | ASCII | — | — | read-only | — | very high | — |  |
+| XR 60 | ASCII | — | — | any value; not stored | 0 | low | — |  |
+| GridBOSS | ASCII | — | — | 0-65535 | — | high | — |  |
+
+## HR 7: Firmware family
+
+`FWCode`. Four ASCII characters, two per register, the first in the low byte. It is the part of the firmware version before the dash. The name is ours.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | ASCII | — | — | read-only | — | high | — | ceaa. |
+| 18kPV | ASCII | — | — | read-only | — | high | — | FAAB. |
+| 6000XP | ASCII | — | — | read-only | — | high | — | ccaa. |
+| XR 60 | ASCII | — | — | any value; not stored | — | medium | — |  |
+| GridBOSS | ASCII | — | — | read-only | — | high | — | IAAB. |
+
+## HR 9 b0-7: Safety CPU firmware version
+
+`SlaveVer`. Firmware version of the redundant (safety) CPU.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | — | — | n/a (not served) | — |  |
+| 18kPV | — | — | — | read-only | 0 | medium | — | 0 in emulation. |
+| 6000XP | — | — | — | read-only | 0 | high | — |  |
+| XR 60 | — | — | — | any value; not stored | — | low | — |  |
+| GridBOSS | — | — | — | read-only | 0 | n/a (unused) | — |  |
+
+## HR 9 b8-15: ARM firmware version
+
+`ComVer`. Firmware version of the communication CPU (ARM), a constant of each build. It decides the unit of HR 176.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | hex | — | — | read-only | 0x7 | medium | — |  |
+| 18kPV | hex | — | — | read-only | 0x1b | medium | — |  |
+| 6000XP | hex | — | — | read-only | 0x12 | high | — |  |
+| XR 60 | hex | — | — | any value; not stored | — | medium | — |  |
+| GridBOSS | hex | — | — | read-only | 0x16 | medium | — |  |
+
+## HR 10 b0-7: DSP firmware version
+
+`CntlVer`. Firmware version of the control CPU (DSP). Screens show it as two hex digits at the end of the version.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | read-only | 0 | high | — | Relayed from the DSP by the safety CPU. |
+| 18kPV | — | — | — | read-only | — | high | — |  |
+| 6000XP | — | — | — | read-only | 0 | high | — |  |
+| XR 60 | — | — | — | any value; not stored | — | low | — |  |
+| GridBOSS | — | — | — | read-only | 0 | n/a (unused) | — |  |
+
+## HR 10 b8-15: Firmware version code
+
+`FWVer`. A constant 1 of unknown meaning. No screen shows it.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | read-only | 1 | low | — |  |
+| 18kPV | — | — | — | read-only | 1 | low | — |  |
+| 6000XP | — | — | — | read-only | 1 | low | — |  |
+| XR 60 | — | — | — | any value; not stored | — | low | — |  |
+| GridBOSS | — | — | — | read-only | 1 | low | — |  |
+
+## HR 11 b0: Clear the energy counters
+
+`ResetSetting_EnergyRecordClr`. Clears the energy counters and the running time. Write 1 to run it. It is a command, not a stored bit.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | command | — | — | write-only command | — | low | 0 cmd | What it does here isn't traced. |
+| 18kPV | command | — | — | write-only command | — | medium | 0 cmd | The register reads 1. |
+| 6000XP | command | — | — | write-only command | — | medium | 0 cmd |  |
+| XR 60 | command | — | — | write-only command | — | low | 0 cmd |  |
+| GridBOSS | command | — | — | write-only command | — | medium | — |  |
+
+## HR 11 b1: Restore default settings
+
+`ResetSetting_AlltoDefault`. Puts all settings back to their defaults. Write 1 to run it. It is a command, not a stored bit.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | command | — | — | write-only command | — | high | 0 cmd |  |
+| 18kPV | command | — | — | write-only command | — | high | 0 cmd |  |
+| 6000XP | command | — | — | write-only command | — | high | 0 cmd |  |
+| XR 60 | command | — | — | write-only command | — | medium | 0 cmd |  |
+| GridBOSS | command | — | — | write-only command | — | medium | — |  |
+
+## HR 11 b2: Reset the correction coefficients
+
+`ResetSetting_AdjRatioClr`. Puts the measurement corrections back to 1.0. Write 1 to run it. It is a command, not a stored bit.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | command | — | — | write-only command | — | low | 0 cmd | What it does here isn't traced. |
+| 18kPV | command | — | — | write-only command | — | medium | 0 cmd |  |
+| 6000XP | command | — | — | write-only command | — | medium | 0 cmd |  |
+| XR 60 | command | — | — | write-only command | — | low | 0 cmd |  |
+| GridBOSS | command | — | — | write-only command | — | low | — |  |
+
+## HR 11 b3: Clear the fault record
+
+`ResetSetting_FaultRecordClr`. Clears the fault record. Write 1 to run it. It is a command, not a stored bit.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | command | — | — | write-only command | — | low | 0 cmd | What it does here isn't traced. |
+| 18kPV | command | — | — | write-only command | — | medium | 0 cmd | Keeps the alarm record. |
+| 6000XP | command | — | — | write-only command | — | medium | 0 cmd | Clears the warning history too. |
+| XR 60 | command | — | — | write-only command | — | low | 0 cmd |  |
+| GridBOSS | command | — | — | write-only command | — | low | — |  |
+
+## HR 11 b4: Clear offline monitoring records
+
+`ResetSetting_MonitorData`. Clears the offline monitoring records, by the Modbus PDF. Write 1 to run it. It is a command, not a stored bit.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | command | — | — | write-only command | — | low | 0 cmd | What it does here isn't traced. |
+| 18kPV | command | — | — | write-only command | — | low | 0 cmd | What it does here isn't traced. |
+| 6000XP | command | — | — | write-only command | — | n/a (unused) | 0 cmd |  |
+| XR 60 | command | — | — | write-only command | — | low | 0 cmd |  |
+| GridBOSS | command | — | — | write-only command | — | — | — |  |
+
+## HR 11 b5: Turn on the BMS charge switch
+
+`ResetSetting_BMSChgSWOn`. Asks the BMS to turn on its charge switch, by the Modbus PDF. Write 1 to run it. It is a command, not a stored bit.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | command | — | — | write-only command | — | low | 0 cmd | What it does here isn't traced. |
+| 18kPV | command | — | — | write-only command | — | low | 0 cmd | What it does here isn't traced. |
+| 6000XP | command | — | — | write-only command | — | n/a (unused) | 0 cmd |  |
+| XR 60 | command | — | — | write-only command | — | low | 0 cmd |  |
+| GridBOSS | command | — | — | write-only command | — | — | — |  |
+
+## HR 11 b6: Turn on the BMS discharge switch
+
+`ResetSetting_BMSDischgSWOn`. Asks the BMS to turn on its discharge switch, by the Modbus PDF. Write 1 to run it. It is a command, not a stored bit.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | command | — | — | write-only command | — | low | 0 cmd | What it does here isn't traced. |
+| 18kPV | command | — | — | write-only command | — | low | 0 cmd | What it does here isn't traced. |
+| 6000XP | command | — | — | write-only command | — | n/a (unused) | 0 cmd |  |
+| XR 60 | command | — | — | write-only command | — | low | 0 cmd |  |
+| GridBOSS | command | — | — | write-only command | — | — | — |  |
+
+## HR 11 b7: Restart
+
+`ResetSetting_InvReboot`. Restarts the unit. Write 1 to run it. It is a command, not a stored bit.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | command | — | — | write-only command | — | high | 0 cmd |  |
+| 18kPV | command | — | — | write-only command | — | very high | 0 cmd |  |
+| 6000XP | command | — | — | write-only command | — | high | 0 cmd |  |
+| XR 60 | command | — | — | write-only command | — | low | 0 cmd |  |
+| GridBOSS | command | — | — | write-only command | — | medium | — |  |
+
+## HR 11 b8-15: Reserved
+
+`ResetSetting_rsvd`. Reserved.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | write-only command | — | low | 0 cmd |  |
+| 18kPV | — | — | — | write-only command | — | low | 0 cmd |  |
+| 6000XP | — | — | — | write-only command | — | n/a (unused) | 0 cmd |  |
+| XR 60 | — | — | — | write-only command | — | low | 0 cmd |  |
+| GridBOSS | — | — | — | write-only command | — | — | — |  |
+
+## HR 12 b0-7: Clock: year
+
+`Time_Year`. Year minus 2000. Set the six clock bytes together, with one 0x10 write.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 year | — | — | —; pdf 17-255 | 20 | very high | 6 |  |
+| 18kPV | 1 year | — | — | 19-255 | — | very high | 6 |  |
+| 6000XP | 1 year | — | — | 20-255 | 20 | very high | 6 |  |
+| XR 60 | 1 year | — | — | 19-255 | 17 | medium | 6 |  |
+| GridBOSS | 1 year | — | — | 19-255 | 17 | high | — |  |
+
+## HR 12 b8-15: Clock: month
+
+`Time_Month`. Month. Set the six clock bytes together, with one 0x10 write.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 month | — | — | —; pdf 1-12 | 1 | very high | 6 |  |
+| 18kPV | 1 month | — | — | 1-12 | — | very high | 6 |  |
+| 6000XP | 1 month | — | — | 1-12 | 1 | very high | 6 |  |
+| XR 60 | 1 month | — | — | 1-12 | 1 | medium | 6 |  |
+| GridBOSS | 1 month | — | — | 1-12 | 1 | high | — |  |
+
+## HR 13 b0-7: Clock: day
+
+`Time_Date`. Day of the month. Set the six clock bytes together, with one 0x10 write.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 day | — | — | —; pdf 1-31 | — | very high | 6 |  |
+| 18kPV | 1 day | — | — | 1-31 | — | very high | 6 |  |
+| 6000XP | 1 day | — | — | 1-31 | 1 | very high | 6 |  |
+| XR 60 | 1 day | — | — | 1-31 | 1 | medium | 6 |  |
+| GridBOSS | 1 day | — | — | 1-31 | 1 | high | — |  |
+
+## HR 13 b8-15: Clock: hour
+
+`Time_Hour`. Hour. Set the six clock bytes together, with one 0x10 write.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 h | — | — | —; pdf 0-23 | — | very high | 6 |  |
+| 18kPV | 1 h | — | — | 0-23 | — | very high | 6 |  |
+| 6000XP | 1 h | — | — | 0-23 | 0 | very high | 6 |  |
+| XR 60 | 1 h | — | — | 0-23 | 0 | medium | 6 |  |
+| GridBOSS | 1 h | — | — | 0-23 | 0 | high | — |  |
+
+## HR 14 b0-7: Clock: minute
+
+`Time_Minute`. Minute. Set the six clock bytes together, with one 0x10 write.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 min | — | — | —; pdf 0-59 | — | very high | 6 |  |
+| 18kPV | 1 min | — | — | 0-59 | — | very high | 6 |  |
+| 6000XP | 1 min | — | — | 0-59 | 0 | very high | 6 |  |
+| XR 60 | 1 min | — | — | 0-59 | 0 | medium | 6 |  |
+| GridBOSS | 1 min | — | — | 0-59 | 0 | high | — |  |
+
+## HR 14 b8-15: Clock: second
+
+`Time_Second`. Second. Set the six clock bytes together, with one 0x10 write.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 s | — | — | —; pdf 0-59 | — | very high | 6 |  |
+| 18kPV | 1 s | — | — | 0-59 | — | very high | 6 |  |
+| 6000XP | 1 s | — | — | 0-59 | 0 | very high | 6 |  |
+| XR 60 | 1 s | — | — | 0-59 | 0 | medium | 6 |  |
+| GridBOSS | 1 s | — | — | 0-59 | 0 | high | — |  |
+
+## HR 15: Modbus address
+
+`ComAddr`. The unit's own Modbus address. After a write it answers at the new one.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | 0-150; boot 1-150 | 1 | medium | 6 | A 0 becomes 1 at boot. |
+| 18kPV | — | — | — | 0-150 | — | very high | 6 |  |
+| 6000XP | — | — | — | 0-150 | 1 | medium | 6 |  |
+| XR 60 | — | — | — | 0-150 | 1 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-150 | 1 | medium | — |  |
+
+## HR 16: Display language
+
+`Language`. Language of the display, by the Modbus PDF. Nothing that was traced reads it, and the names of the codes are unproven.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | — | — | —; boot 0-5 | 1 | low | — |  |
+| 18kPV | option | — | — | 0-1 | — | medium | 6 |  |
+| 6000XP | option | — | — | read-only | 1 | low | — |  |
+| XR 60 | option | — | — | 0-1 | 0 | low | 6 |  |
+| GridBOSS | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
+
+- **12000XP, 18kPV, 6000XP, XR 60, GridBOSS:** 0 = English; 1 = German
+
+## HR 20: PV input mode
+
+`PVInputModel`. How the PV inputs are wired.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | 0, 3, 4 | — | 0-7; boot 0, 3, 4 | 4 | high | 6 | Any other value becomes 4 at boot. |
+| 18kPV | option | — | — | 0-7 | — | medium | 6 |  |
+| 6000XP | option | 0, 3, 4 | — | 0-4 | 4 | very high | 6 | The screen shows other values as blank. |
+| XR 60 | option | — | — | 0-7 | 0 | low | 6 | The names are the Modbus PDF's. No value was seen to change anything. |
+
+- **12000XP, 6000XP:** 0 = DC source input; 3 = both MPPTs on one string; 4 = two separate strings
+- **18kPV, XR 60:** 0 = No PV; 1 = PV1 only; 2 = PV2 only; 3 = PV3 only; 4 = PV1 and PV2 separate; 5 = PV1 and PV3 separate; 6 = PV2 and PV3 separate; 7 = PV1, PV2 and PV3 separate
+
+## HR 21 b0: Off-grid (EPS) output
+
+`FuncEn_EPSEn`. Enables the backup output.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | — | — | n/a (unused) | 6 |  |
+| 18kPV | bool | — | — | 0-1 | 0 | very high | 3.4 |  |
+| 6000XP | bool | — | — | — | — | n/a (unused) | 6 |  |
+| XR 60 | bool | — | — | 0-1 | 1 | medium | 3.4 |  |
+| GridBOSS | — | — | — | 0-1 | 1 | n/a (inherited) | — |  |
+
+## HR 21 b1: Over-frequency derating
+
+`FuncEn_OVFLoadDerateEn`. Lowers the power at high grid frequency, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | 0-1 | 0 | low | 6 | Reaches the DSP. Its effect isn't traced. |
+| 18kPV | bool | — | — | 0-1 | 0 | low | 3.4 |  |
+| 6000XP | bool | — | — | 0-1 | 0 | low | 6 |  |
+| XR 60 | bool | — | — | 0-1 | 0 | medium | 3.4 |  |
+| GridBOSS | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
+
+## HR 21 b2: Demand response (DRMS)
+
+`FuncEn_DRMSEn`. Enables demand response, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | — | — | n/a (unused) | 6 |  |
+| 18kPV | bool | — | — | 0-1 | 0 | low | 3.4 |  |
+| 6000XP | bool | — | — | — | — | n/a (unused) | 6 |  |
+| XR 60 | bool | — | — | 0-1 | 1 | low | 3.4 |  |
+| GridBOSS | — | — | — | 0-1 | 1 | n/a (inherited) | — |  |
+
+## HR 21 b3: Low-voltage ride-through
+
+`FuncEn_LVRTEn`. Enables low-voltage ride-through, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | — | — | n/a (unused) | 6 |  |
+| 18kPV | bool | — | — | 0-1 | 0 | low | 3.4 |  |
+| 6000XP | bool | — | — | — | — | n/a (unused) | 6 |  |
+| XR 60 | bool | — | — | 0-1 | 0 | medium | 3.4 |  |
+| GridBOSS | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
+
+## HR 21 b4: Anti-islanding
+
+`FuncEn_AntiIslandEn`. Enables anti-islanding protection, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | 0-1 | 0 | low | 6 | Reaches the DSP. Its effect isn't traced. |
+| 18kPV | bool | — | — | 0-1 | 0 | low | 3.4 |  |
+| 6000XP | bool | — | — | 0-1 | 0 | low | 6 |  |
+| XR 60 | bool | — | — | 0-1 | 1 | medium | 3.4 |  |
+| GridBOSS | — | — | — | 0-1 | 1 | n/a (inherited) | — |  |
+
+## HR 21 b5: Neutral detection
+
+`FuncEn_NeutralDetectEn`. Enables the check of the neutral or ground connection, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | — | — | n/a (unused) | 6 |  |
+| 18kPV | bool | — | — | 0-1 | 0 | low | 3.4 |  |
+| 6000XP | bool | — | — | 0-1 | 0 | low | 6 |  |
+| XR 60 | bool | — | — | 0-1 | 0 | medium | 3.4 |  |
+| GridBOSS | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
+
+## HR 21 b6: Soft start on the grid
+
+`FuncEn_GridOnPowerSSEn`. Raises the power slowly after connecting to the grid, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | 0-1 | 0 | low | 6 | Reaches the DSP. Its effect isn't traced. |
+| 18kPV | bool | — | — | 0-1 | 0 | low | 3.4 |  |
+| 6000XP | bool | — | — | 0-1 | 0 | low | 6 |  |
+| XR 60 | bool | — | — | 0-1 | 1 | medium | 3.4 |  |
+| GridBOSS | — | — | — | 0-1 | 1 | n/a (inherited) | — |  |
+
+## HR 21 b7: AC charging
+
+`FuncEn_ACChargeEn`. Lets the grid charge the battery.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | — | — | n/a (unused) | 6 | HR 120 bits 1-3 decide it instead. |
+| 18kPV | bool | — | — | 0-1 | 0 | very high | 3.4 |  |
+| 6000XP | bool | — | — | — | — | n/a (unused) | 6 |  |
+| XR 60 | bool | — | — | 0-1 | 0 | medium | 3.4 |  |
+| GridBOSS | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
+
+## HR 21 b8: Seamless off-grid switching
+
+`FuncEn_SWSeamlesslyEn`. Switches to backup output without a gap when the grid fails.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | — | — | n/a (unused) | 6 |  |
+| 18kPV | bool | — | — | 0-1 | 0 | very high | 3.4 |  |
+| 6000XP | bool | — | — | — | — | n/a (unused) | 6 |  |
+| XR 60 | bool | — | — | 0-1 | 0 | medium | 3.4 |  |
+| GridBOSS | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
+
+## HR 21 b9: Normal or standby
+
+`FuncEn_SetToStandby`. The run state.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | option | — | — | 0-1; boot 1-1 | 1 | very high | 6 | Standby doesn't survive a restart. |
+| 18kPV | option | — | — | 0-1 | 1 | very high | 3.4 |  |
+| 6000XP | option | — | — | 0-1 | 1 | high | 6 |  |
+| XR 60 | option | — | — | 0-1 | 1 | medium | 3.4 |  |
+| GridBOSS | — | — | — | 0-1 | 1 | n/a (inherited) | — | Every boot sets it back to 1, and it has no effect. |
+
+- **12000XP:** 1 = Normal
+- **18kPV, 6000XP, XR 60, GridBOSS:** 0 = Standby; 1 = Normal
+
+## HR 21 b10: Forced discharge
+
+`FuncEn_ForcedDischgEn`. Enables forced discharge in its time windows (HR 82-89).
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | 0-1 | 0 | low | 6 | Reaches the DSP, but its time windows aren't served here. If bits 10 and 11 are both set, a restart clears both. |
+| 18kPV | bool | — | — | 0-1 | 0 | very high | 3.4 |  |
+| 6000XP | bool | — | — | 0-1 | 0 | low | 6 | Setting it reads back 0. |
+| XR 60 | bool | — | — | 0-1 | 0 | medium | 3.4 |  |
+| GridBOSS | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
+
+## HR 21 b11: PV charge priority
+
+`FuncEn_ForcedChgEn`. Charges the battery from PV first. The Modbus PDF calls it forced charging.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | 0-1 | 0 | low | 6 | Reaches the DSP, which never acts on it. PV priority is AC First here (HR 152-157). |
+| 18kPV | bool | — | — | 0-1 | 0 | high | 3.4 |  |
+| 6000XP | bool | — | — | 0-1 | 0 | low | 6 | Reaches the DSP, which never acts on it. PV priority is AC First here (HR 152-157). |
+| XR 60 | bool | — | — | 0-1 | 0 | medium | 3.4 |  |
+| GridBOSS | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
+
+## HR 21 b12: PV insulation check
+
+`FuncEn_ISOEn`. Checks the insulation resistance of the PV strings.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | 0-1 | 0 | very high | 6 |  |
+| 18kPV | bool | — | — | 0-1 | 0 | low | 3.4 |  |
+| 6000XP | bool | — | — | 0-1 | 0 | high | 6 |  |
+| XR 60 | bool | — | — | 0-1 | 1 | medium | 3.4 |  |
+| GridBOSS | — | — | — | 0-1 | 1 | n/a (inherited) | — |  |
+
+## HR 21 b13: Ground-fault detection
+
+`FuncEn_GFCIEn`. Enables ground-fault (GFCI) detection, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | 0-1 | 0 | low | 6 | Reaches the DSP. Its effect isn't traced. |
+| 18kPV | bool | — | — | 0-1 | 0 | low | 3.4 |  |
+| 6000XP | bool | — | — | — | — | n/a (unused) | 6 |  |
+| XR 60 | bool | — | — | 0-1 | 1 | medium | 3.4 |  |
+| GridBOSS | — | — | — | 0-1 | 1 | n/a (inherited) | — |  |
+
+## HR 21 b14: DC-injection check
+
+`FuncEn_DCIEn`. Enables the DC-injection check, by the Modbus PDF.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | — | — | n/a (unused) | 6 |  |
+| 18kPV | bool | — | — | 0-1 | 0 | low | 3.4 |  |
+| 6000XP | bool | — | — | — | — | n/a (unused) | 6 |  |
+| XR 60 | bool | — | — | 0-1 | 1 | medium | 3.4 |  |
+| GridBOSS | — | — | — | 0-1 | 1 | n/a (inherited) | — |  |
+
+## HR 21 b15: Export to grid
+
+`FuncEn_FeedInGridEn`. Allows export to the grid.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | 0-1 | 0 | low (user override) | 6 | Not published: the owner's decision. Grid defaults 1 and 5 clear it. |
+| 18kPV | bool | — | — | 0-1 | 0 | very high | 3.4 | Clearing it zeroes HR 103. |
+| 6000XP | bool | — | — | 0-1 | 0 | low (user override) | 6 | Not published: the owner's decision. |
+| XR 60 | bool | — | — | 0-1 | 1 | medium | 3.4 | Clearing it zeroes HR 103. |
+| GridBOSS | — | — | — | 0-1 | 1 | n/a (inherited) | — |  |
+
+## HR 22: PV start voltage
+
+`StartPVVolt`. The PV voltage at which the unit starts to use PV.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 0.1 V | — | — | 1400-4500; pdf 900-5000 | — | very high | 6 |  |
+| XR 60 | 0.1 V | — | — | 1000-3700 | 1200 | medium | 6 |  |
+| GridBOSS | — | — | — | 1400-4500 | 1400 | n/a (inherited) | — |  |
+
+## HR 23: Grid connect delay
+
+`ConnectTime`. How long the grid must stay within its limits (HR 25-28) before the unit first connects.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 s | — | — | 1-255 | 30 | n/a (unused) | 6 |  |
+| 18kPV | 1 s | — | 1-600 | 0-600; pdf 30-600 | — | high | 6 | The manual range is the Lux version's. |
+| 6000XP | 1 s | — | — | 1-255 | 0 | low (user override) | 6 | Only newer firmware uses it, with grid default 3 or 4. Not published: the owner's decision. |
+| XR 60 | 1 s | — | — | 0-600 | 30 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-600 | 300 | n/a (inherited) | — |  |
+
+## HR 24: Grid reconnect delay
+
+`ReconnectTime`. How long the unit waits after a grid trip before it connects again.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 s | — | — | 1-255 | 60 | n/a (unused) | 6 |  |
+| 18kPV | 1 s | — | 1-600 | 0-3600; pdf 0-900 | — | very high | 6 | The manual range is the Lux version's. |
+| 6000XP | 1 s | — | — | 1-255 | 60 | low (user override) | 6 | Only newer firmware uses it, with grid default 3 or 4. Not published: the owner's decision. |
+| XR 60 | 1 s | — | — | 0-3600 | 30 | medium | 6 |  |
+| GridBOSS | 1 s | — | — | 0-3600 | 300 | high | — |  |
 
 ## HR 103: Export (feed-in) power limit
 

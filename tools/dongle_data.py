@@ -36,16 +36,20 @@ MODELS = old.MODELS + [old.GB]
 FILES = {"12000XP": "12000xp", "18kPV": "18kpv", "6000XP": "6000xp", "XR 60": "xr60", "GridBOSS": "gridboss"}
 ABSENT = {"not_served": "—", "always_0": "always 0", "not_assessed": "not assessed"}
 # ratings of a register that has nothing to rate: no code uses it on that model
-NOT_RATED = {"unused": "n/a (unused)", "inherited": "n/a (inherited)"}
+NOT_RATED = {"unused": "n/a (unused)", "inherited": "n/a (inherited)",
+             # for some bits or one byte; a whole register goes under not_served or not_assessed
+             "not_served": "n/a (not served)", "not_assessed": "—"}
 RATINGS = ["conflict", "low", "medium", "high", "very high"]
 FIELD_KEYS = {"name", "description", "topic", "source", "words", "values", "parts", "was", "aka", "signed", "high_first"}
 ENTRY_KEYS = {"field", "unit", "scale", "decimals", "screen_decimals", "more_values", "rating", "override", "provisional", "traced",
               "home", "home_note", "unconfirmed", "note", "range", "default", "values", "needs", "since", "older", "byte_order", "when", "flags", "source"}
 OLDER_KEYS = {"versions", "unit", "scale", "range", "default"}
 # screen: what the inverter's own screen offers; manual: what its manual allows; write: what a Modbus
-# write accepts; parallel: the same once the inverter is set up as parallel; unknown: our docs give
-# the range but don't say whose it is. All in raw register values.
-RANGE_KEYS = {"screen", "manual", "write", "parallel", "unknown"}
+# write accepts, or one of WRITE_WORDS; parallel: the same once the inverter is set up as parallel; boot: what
+# survives a restart; pdf: what the Modbus PDF says; unknown: our docs give the range but don't say whose
+# it is. All in raw register values.
+RANGE_KEYS = {"screen", "manual", "write", "parallel", "boot", "pdf", "unknown"}
+WRITE_WORDS = {"none": "read-only", "ignored": "any value; not stored", "command": "write-only command"}
 SCREEN = {"12000XP": "HMI", "18kPV": "LCD", "6000XP": "LCD"}
 ONE_SIDED = "one-sided"  # the limits group whose references don't check back
 
@@ -124,9 +128,11 @@ def is_high(e):
 
 
 def span(text):
-    """(low, high) from "0-255"."""
-    lo, hi = str(text).split("-")
-    return int(lo), int(hi)
+    """(low, high) from "0-255" or "0, 3, 4"; a write word as it is."""
+    if text in WRITE_WORDS:
+        return text
+    found = [int(x) for x in re.findall(r"\d+", str(text))]
+    return found[0], found[-1]
 
 
 def check_setting(where, space, e):
@@ -138,9 +144,10 @@ def check_setting(where, space, e):
         return errors + [f"{where}: {k} is for holding registers" for k in ("range", "default", "needs") if k in e]
     for what, part in (("", e), ("older: ", e.get("older") or {})):
         r = part.get("range", {})
-        if set(r) - RANGE_KEYS or not all(re.fullmatch(r"\d+-\d+", str(v)) for v in r.values()):
+        if set(r) - RANGE_KEYS or not all(re.fullmatch(r"\d+-\d+|\d+(, \d+)+", str(v)) or k == "write" and v in WRITE_WORDS
+                                          for k, v in r.items()):
             errors.append(f"{where}: {what}bad range")
-        elif "screen" in r and "write" in r and not (span(r["write"])[0] <= span(r["screen"])[0]
+        elif "screen" in r and "write" in r and r["write"] not in WRITE_WORDS and not (span(r["write"])[0] <= span(r["screen"])[0]
                                                      and span(r["screen"])[1] <= span(r["write"])[1]):
             errors.append(f"{where}: {what}the screen offers more than a write accepts")
     if ("since" in e) != ("older" in e) or set(e.get("older") or {}) - OLDER_KEYS:
@@ -157,8 +164,8 @@ def check_flags(where, e):
 
 
 def offer(e):
-    """(low, high) a control should offer: the strictest of screen, manual and write. None if none is known."""
-    known = [span(v) for k, v in e.get("range", {}).items() if k not in ("parallel", "unknown")]
+    """(low, high) a control should offer: the strictest range. None if none is known."""
+    known = [span(v) for k, v in e.get("range", {}).items() if k not in ("parallel", "unknown") and v not in WRITE_WORDS]
     return (max(lo for lo, _ in known), min(hi for _, hi in known)) if known else None
 
 
@@ -340,12 +347,16 @@ def range_cell(m, e):
     if "manual" in r:
         out.append(f"manual {r['manual']}")
     if "write" in r:
-        out.append(f"Modbus {r['write']}" + (f", {r['parallel']} parallel" if "parallel" in r else ""))
+        out.append(WRITE_WORDS.get(r["write"]) or f"Modbus {r['write']}" + (f", {r['parallel']} parallel" if "parallel" in r else ""))
+    if "boot" in r:
+        out.append(f"kept at boot {r['boot']}")
+    if "pdf" in r:
+        out.append(f"PDF {r['pdf']}")
     if "unknown" in r:
         out.append(r["unknown"])
     text = "; ".join(out)
     if "default" in e:
-        text += f" ({e['default']})"
+        text += f" ({hex(e['default']) if e.get('unit') == 'hex' else e['default']})"
     if "older" in e:
         text += (f"; **before HR 9 high byte 0x{e['since']:02X}: whole {e['older']['unit']}, "
                  f"{range_cell(m, e['older'])}**")
@@ -370,14 +381,20 @@ def parse_range(text):
     whole = re.search(r"whole (\w+),? (.*)", before)
     if whole:
         out["older"] = {"unit": whole[1], **parse_range(whole[2])}
-    default = re.search(r"\((\d+)[^()]*\)", text)
+    default = re.search(r"\(`?(0x[0-9A-Fa-f]+|\d+)[^()]*\)", text)
     if default:
-        out["default"] = int(default[1])
+        out["default"] = int(default[1], 0)
     text = re.sub(r"\([^()]*\)", "", text)
-    if re.search(r"any (word|value)", text):
+    for word, pattern in (("none", r"read-only|not writable|no write accepted"), ("ignored", "not stored"), ("command", "write-only command")):
+        if re.search(pattern, text):
+            return {**out, "write": word}
+    if "per character" in text:
+        return out
+    if re.search(r"any (word|value)|no check", text):
         out["any"] = (0, 65535)
-    for who, lo, hi, mode in re.findall(r"(HMI |LCD |manual |Modbus (?:write )?|)(\d+)-(\d+)( parallel)?", text):
-        key = "parallel" if mode else {"H": "screen", "L": "screen", "m": "manual", "M": "write"}.get(who[:1], "any")
+    text = re.sub(r"bits \d+-\d+ not \d+|= [\d.]+-[\d.]+ \w+|, or [\d-]+ with .*", "", text)
+    for who, lo, hi, mode in re.findall(r"(HMI |LCD |manual |Modbus (?:write )?|kept at boot |PDF |)(\d+)-(\d+)( parallel)?", text):
+        key = "parallel" if mode else {"H": "screen", "L": "screen", "m": "manual", "M": "write", "k": "boot", "P": "pdf"}.get(who[:1], "any")
         out[key] = (int(lo), int(hi))
     return out
 
@@ -387,7 +404,8 @@ def same_range(doc, data):
     doc, data = dict(doc), dict(data)
     whose = doc.pop("any", None)
     before = doc.pop("older", None)
-    return ((whose is None or whose in (data.get("screen"), data.get("write"), data.get("unknown")))
+    return ((whose is None or whose in [data.get(k) for k in ("screen", "write", "boot", "pdf", "unknown")]
+             or whose == (0, 1) and data.get("write") == "command")
             and all(data.get(k) == v for k, v in doc.items()) and ("default" in doc) == ("default" in data)
             and (before is None) == ("older" not in data) and (before is None or same_range(before, data["older"])))
 
@@ -470,10 +488,10 @@ def read_docs(scopes=None):
                     if scopes and reg not in scopes[m][space]:
                         continue
                     key = (m, space, reg, bits)
-                    if r[6] == "n/a (not served)" or r[6] == "n/a (unused)" and (m == old.GB or space == "IR"):
+                    if bits is None and r[6] == "n/a (not served)" or bits is None and r[6] == "n/a (unused)" and (m == old.GB or space == "IR"):
                         out[key[:3] + (None,)] = "not_served" if "served" in r[6] else "always_0"
                         continue
-                    if r[6] == "—":
+                    if bits is None and r[6] == "—":
                         out[key[:3] + (None,)] = "not_assessed"
                         continue
                     while isinstance(out.get(key), dict):  # another meaning, by another setting
@@ -698,14 +716,15 @@ def render_settings(fields, models):
     out = ["# Settings", "",
            "**Generated** by [`tools/dongle_data.py`](../../../../tools/dongle_data.py). Do not edit by hand.", "",
            "Ranges and defaults are raw register values. *Screen* is what the inverter's own screen offers, *manual* what",
-           "its manual allows, *write* what a Modbus write accepts. A control should offer the strictest of the three. *Order* is the tranche in [`write-order.md`](../write-order.md)."]
+           "its manual allows, *write* what a Modbus write accepts. *Boot* is what survives a restart, and *pdf* what the Modbus PDF says. A control should offer the strictest. *Order* is the tranche in [`write-order.md`](../write-order.md)."]
 
     def limits(e):
         r = e.get("range", {})
-        write = (r.get("write") or (f"{r['unknown']}?" if "unknown" in r else "—")) + (
+        write = (WRITE_WORDS.get(r.get("write")) or r.get("write") or (f"{r['unknown']}?" if "unknown" in r else "—")) + (
             f" ({r['parallel']} in parallel)" if "parallel" in r else "")
-        return [f"{e['scale']} {e['unit']}" if "scale" in e else e.get("unit", "—").replace("enum", "option"),
-                r.get("screen", "—"), r.get("manual", "—"), write, str(e.get("default", "—"))]
+        return [f"{e['scale']} {e['unit']}" if {"scale", "unit"} <= set(e) and e["unit"] not in ("enum", "hex") else e.get("unit", "—").replace("enum", "option"),
+                r.get("screen", "—"), r.get("manual", "—"), write + "".join(f"; {k} {r[k]}" for k in ("boot", "pdf") if k in r),
+                hex(e["default"]) if e.get("unit") == "hex" and "default" in e else str(e.get("default", "—"))]
 
     for reg in sorted(SCOPE["HR"]):
         keys = {(k, e["field"]): None for m in MODELS for k, e in entries(models[m], "HR") if parse_key(k)[0][0] == reg}
@@ -761,18 +780,18 @@ def reg_cell(space, key, words, high_first=False):
     return f"{space} {where}" + (f"+{every}" if every else "") + (f" {bits_text(bits)}" if bits else "")
 
 
-def codes_text(values):
-    """"0 = off; 1 = on"; in hex if any code needs more than one digit."""
-    wide = any(k > 9 for k in values)
+def codes_text(values, every=()):
+    """"0 = off; 1 = on"; in hex if any code is above 31. every: all codes of the field, so that its lists look alike."""
+    wide = any(k > 31 for k in every or values)
     return "; ".join(f"`0x{k:02X}` = {v}" if wide else f"{k} = {v}" for k, v in values.items()) + "."
 
 
-def described(fields, fid, notes):
+def described(fields, fid, notes, codes=()):
     """The description cell: the field's own text, its codes and parts, then what is true on one model only."""
     f = fields[fid]
     out = [f["description"]]
     if "values" in f:
-        out.append(codes_text(f["values"]))
+        out.append(codes_text(f["values"], codes))
     if "parts" in f:
         out.append("; ".join(f"{'Bits' if '-' in str(p['bits']) else 'Bit'} {p['bits']}: {p['name']}" for p in f["parts"].values()) + ".")
     if f.get("high_first"):
@@ -818,10 +837,11 @@ def doc_tables(name, fields, models, body):
     for r in order:
         f = fields[r[3]]
         sure = [m + (" (unconfirmed)" if rows[r].get(m, {}).get("unconfirmed") else "") for m in on[r]]
+        codes = {k for x in (f, *rows[r].values()) for c in ("values", "more_values") for k in x.get(c, {})}
         notes = [(m, " ".join(x for x in (
                     f"When {e['when']}." if "when" in e else "",
-                    codes_text(e["values"]) if "values" in e else "",
-                    f"Also {codes_text(e['more_values'])}" if "more_values" in e else "",
+                    codes_text(e["values"], codes) if "values" in e else "",
+                    f"Also {codes_text(e['more_values'], codes)}" if "more_values" in e else "",
                     f"Refused unless {e['needs']} is set." if "needs" in e else "", e.get("note", "")) if x))
                  for m, e in rows[r].items()]
         absent = [(m, "Not served.") for m, why in unused.get(r, {}).items() if why == "n/a (not served)"]
@@ -829,7 +849,7 @@ def doc_tables(name, fields, models, body):
         notes = [n for n in notes if n[1]] + [("/".join(m for m, x in absent if x == why), why)
                                               for why in dict.fromkeys(x for _, x in absent)]
         out["Fields"].append(label[r] + ([("all" if sure == old.MODELS else ", ".join(sure))] if split else [])
-                             + [f["name"], described(fields, r[3], notes),
+                             + [f["name"], described(fields, r[3], notes, codes),
                                 next(iter(rows[r].values())).get("source", f["source"])])
     for run in empty:
         out["Fields"].append([f"{space} {run}", "—"] + (["all"] if split else [])
@@ -911,7 +931,7 @@ Esphome.add_multi_constructor("!", lambda loader, suffix, node: None)
 def check_number(item, e, value, subs):
     """What a number entity gets wrong about its register."""
     out, scale = [], e.get("scale", 1)
-    if item.get("unit_of_measurement") != e.get("unit"):
+    if item.get("unit_of_measurement") != (e.get("unit") if e.get("unit") != "enum" else None):
         out.append(f"unit {item.get('unit_of_measurement')}, the data says {e.get('unit')}")
     if "older" in e:  # the lambda picks the scale by firmware version
         since = subs.get(f"{item['id']}_kw_since")
@@ -962,7 +982,7 @@ def compare_esphome(root, fields, models):
                         continue
                     reg, eid, mask = value(item["address"]), item["id"], item.get("bitmask")
                     if section == "select":  # it has no bitmask: the lambda masks
-                        found = re.search(r"x & (0x\w+)", item.get("lambda", ""))
+                        found = re.search(r"switch \(+x & (0x\w+)", item.get("lambda", ""))
                         mask = int(found[1], 16) if found else None
                     where = f"{m}: {name}: {eid} ({space} {reg})"
                     eid = eid.removesuffix("_human")  # the same field, as text
@@ -997,8 +1017,9 @@ def compare_esphome(root, fields, models):
                         errors += [f"{where}: {x}" for x in check_number(item, hit, value, subs)]
                     if section == "select":
                         offers = set(options(fields[hit["field"]], hit))
-                        if set(item["optionsmap"].values()) != offers:
-                            errors.append(f"{where}: options {sorted(item['optionsmap'].values())}, "
+                        got = set(value(item["optionsmap"]).values())
+                        if got != offers:
+                            errors.append(f"{where}: options {sorted(got)}, "
                                           f"the data says {sorted(offers)}")
                     if section != "sensor":
                         continue

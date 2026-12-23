@@ -158,41 +158,41 @@ Not covered yet:
 | IR 597 | UpdateReady | Update handshake done | bool | 1 | 0 | no | low | read-only | firmware trace | [GB-IR500_599-diagnostics](GB-IR500_599-diagnostics.md) |
 | IR 598 | UpdateState | Update state | code | 1 | 0 | no | low | read-only | firmware trace | [GB-IR500_599-diagnostics](GB-IR500_599-diagnostics.md) |
 | IR 599 | BusbarOverLimit | Busbar over its limit | bits | 1 | 0 | no | low | read-only | firmware trace | [GB-IR500_599-diagnostics](GB-IR500_599-diagnostics.md) |
-| HR 0 | Model (low word) | model code, low word | — (hex) | 1 | 0 | no | low | writable, bits 8-9 not 3 (0) | HMI trace | [HR000_001-model-code](HR000_001-model-code.md) |
-| HR 0 b0-4 | GridDefaultSel | grid-protection default selector | enum | — | — | no | low | 0-20, or 0-4 with HR 1 b3 set (0) | firmware trace | [HR000_001-model-code](HR000_001-model-code.md) |
-| HR 0 b5-7 | PowerRatingCode | power-rating code | — | — | — | no | — | 0-7 (0) | firmware trace | [HR000_001-model-code](HR000_001-model-code.md) |
-| HR 0 b8-9 | BatteryType | battery type | enum | — | — | no | — | 0-2 (0) | HMI trace | [HR000_001-model-code](HR000_001-model-code.md) |
-| HR 0 b10-14 | LithiumType | lithium battery brand preset | — | — | — | no | — | 0-31 (0) | HMI trace | [HR000_001-model-code](HR000_001-model-code.md) |
-| HR 0 b10-14 | LeadAcidCapacity | lead-acid capacity choice (when Battery Type = lead-acid) | — | — | — | no | — | 0-31 (0) | HMI trace | [HR000_001-model-code](HR000_001-model-code.md) |
-| HR 0 b15 | — | — | — | — | — | no | — | 0-1 (0) | firmware trace | [HR000_001-model-code](HR000_001-model-code.md) |
-| HR 1 | Model (high word) | model code, high word | — (hex) | 1 | 0 | no | low | any value (0) | HMI trace | [HR000_001-model-code](HR000_001-model-code.md) |
-| HR 1 b0 | AFCIPollEn | UART4 AFCI-board poll (factory label `Measurement`) | — | — | — | no | — | 0-1 (0) | firmware trace | [HR000_001-model-code](HR000_001-model-code.md) |
-| HR 1 b1-2 | — | — | — | — | — | no | — | 0-3 (0) | firmware trace | [HR000_001-model-code](HR000_001-model-code.md) |
-| HR 1 b3 | — | — | — | — | — | no | low | 0-1 (0) | firmware trace | [HR000_001-model-code](HR000_001-model-code.md) |
-| HR 1 b15 | — | — | — | — | — | no | — | 0-1 (0) | firmware trace | [HR000_001-model-code](HR000_001-model-code.md) |
-| HR 2-6 | SN[0..9] | Serial number (10 ASCII chars, SN[2n-2] low byte / SN[2n-1] high byte of HR n) | ASCII | — | — | no | high | writable, no check | HMI trace | [HR002_006-SN](HR002_006-SN.md) |
-| HR 7-8 | FWCode[0..3] | Firmware family code (4 ASCII chars, two per register, low byte first) | ASCII | — | — | no | high | read-only (`IAAB`) | HMI trace | [HR007_008-FW-code](HR007_008-FW-code.md) |
-| HR 9 low | Slave Ver | Redundant-CPU FW version | — | 1 | 0 | no | n/a (unused) | read-only (0) | HMI trace | [HR009_010-FW-versions](HR009_010-FW-versions.md) |
-| HR 9 high | Com Ver | Communication-CPU (ARM) FW version | hex | 1 | 0 | no | medium | read-only (0x16) | HMI trace | [HR009_010-FW-versions](HR009_010-FW-versions.md) |
-| HR 10 low | Cntl Ver | Control-CPU (DSP) FW version | — | 1 | 0 | no | n/a (unused) | read-only (0) | HMI trace | [HR009_010-FW-versions](HR009_010-FW-versions.md) |
-| HR 10 high | FWVer | FW version code | — | 1 | 0 | no | low | read-only (1) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR009_010-FW-versions](HR009_010-FW-versions.md) |
-| HR 11 bit 0 | ResetSetting.EnergyRecordClr | Clear energy + running-time records | — (command) | — | — | no | medium | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR011-ResetSetting](HR011-ResetSetting.md) |
-| HR 11 bit 1 | ResetSetting.AlltoDefault | Restore settings to defaults | — (command) | — | — | no | medium | write-only command | firmware trace | [HR011-ResetSetting](HR011-ResetSetting.md) |
-| HR 11 bit 2 | ResetSetting.AdjRatioClr | Correction coefficients to default | — (command) | — | — | no | low | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR011-ResetSetting](HR011-ResetSetting.md) |
-| HR 11 bit 3 | ResetSetting.FaultRecordClr | Clear fault record | — (command) | — | — | no | low | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR011-ResetSetting](HR011-ResetSetting.md) |
-| HR 11 bit 4 | ResetSetting.MonitorData | Clear offline monitoring records | — (command) | — | — | no | — | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR011-ResetSetting](HR011-ResetSetting.md) |
-| HR 11 bit 5 | ResetSetting.BMSChgSWOn | Turn on BMS charge switch | — (command) | — | — | no | — | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR011-ResetSetting](HR011-ResetSetting.md) |
-| HR 11 bit 6 | ResetSetting.BMSDischgSWOn | Turn on BMS discharge switch | — (command) | — | — | no | — | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR011-ResetSetting](HR011-ResetSetting.md) |
-| HR 11 bit 7 | ResetSetting.InvReboot | Restart inverter | — (command) | — | — | no | medium | write-only command | HMI trace | [HR011-ResetSetting](HR011-ResetSetting.md) |
-| HR 11 bits 8-15 | ResetSetting.rsvd | reserved | — | — | — | no | — | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR011-ResetSetting](HR011-ResetSetting.md) |
-| HR 12 low | Time_Year | Year (offset from 2000) | year | 1 | 0 | no | high | 19-255 (17) | HMI trace | [HR012_014-Time](HR012_014-Time.md) |
-| HR 12 high | Time_Month | Month | month | 1 | 0 | no | high | 1-12 (1) | HMI trace | [HR012_014-Time](HR012_014-Time.md) |
-| HR 13 low | Time_Date | Day of month | day | 1 | 0 | no | high | 1-31 (1) | HMI trace | [HR012_014-Time](HR012_014-Time.md) |
-| HR 13 high | Time_Hour | Hour | h | 1 | 0 | no | high | 0-23 (0) | HMI trace | [HR012_014-Time](HR012_014-Time.md) |
-| HR 14 low | Time_Minute | Minute | min | 1 | 0 | no | high | 0-59 (0) | HMI trace | [HR012_014-Time](HR012_014-Time.md) |
-| HR 14 high | Time_Second | Second | s | 1 | 0 | no | high | 0-59 (0) | HMI trace | [HR012_014-Time](HR012_014-Time.md) |
-| HR 15 | Com Addr | Modbus slave address | — | 1 | 0 | no | medium | 0-150 (1) | HMI trace | [HR015-ComAddr](HR015-ComAddr.md) |
-| HR 16 | Language | Language (0 English, 1 German) | — | — | — | no | n/a (inherited) | 0-1 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR016-Language](HR016-Language.md) |
+| HR 0 | Model (low word) | Model code, low word | hex | 1 | 0 | no | low | (0x0) | HMI trace | [HR000_001-model-code](HR000_001-model-code.md) |
+| HR 0 b0-4 | GridDefaultSel | Grid-protection default | enum | — | — | no | low | Modbus 0-20 (0) | firmware trace | [HR000_001-model-code](HR000_001-model-code.md) |
+| HR 0 b5-7 | PowerRatingCode | Power-rating code | — | — | — | no | — | Modbus 0-7 (0) | firmware trace | [HR000_001-model-code](HR000_001-model-code.md) |
+| HR 0 b8-9 | BatteryType | Battery type | enum | — | — | no | — | Modbus 0-2 (0) | HMI trace | [HR000_001-model-code](HR000_001-model-code.md) |
+| HR 0 b10-14 | LithiumType | Lithium battery brand | — | — | — | no | — | Modbus 0-31 (0) | HMI trace | [HR000_001-model-code](HR000_001-model-code.md) |
+| HR 0 b10-14 | LeadAcidCapacity | Lead-acid capacity | — | — | — | no | — | Modbus 0-31 (0) | HMI trace | [HR000_001-model-code](HR000_001-model-code.md) |
+| HR 0 b15 | ModelLow_b15 | Model code, bit 15 | — | — | — | no | — | Modbus 0-1 (0) | firmware trace | [HR000_001-model-code](HR000_001-model-code.md) |
+| HR 1 | Model (high word) | Model code, high word | hex | 1 | 0 | no | low | Modbus 0-65535 (0x0) | HMI trace | [HR000_001-model-code](HR000_001-model-code.md) |
+| HR 1 b0 | AFCIPollEn | Meter or CT | — | — | — | no | — | Modbus 0-1 (0) | firmware trace | [HR000_001-model-code](HR000_001-model-code.md) |
+| HR 1 b1-2 | MeterBrand | Meter brand | — | — | — | no | — | Modbus 0-3 (0) | firmware trace | [HR000_001-model-code](HR000_001-model-code.md) |
+| HR 1 b3 | ModelHigh_b3 | Model code, bit 19 | — | — | — | no | low | Modbus 0-1 (0) | firmware trace | [HR000_001-model-code](HR000_001-model-code.md) |
+| HR 1 b15 | ModelHigh_b15 | Model code, bit 31 | — | — | — | no | — | Modbus 0-1 (0) | firmware trace | [HR000_001-model-code](HR000_001-model-code.md) |
+| HR 2-6 | SN[0..9] | Serial number | ASCII | — | — | no | high | Modbus 0-65535 | HMI trace | [HR002_006-SN](HR002_006-SN.md) |
+| HR 7/8 | FWCode[0..3] | Firmware family | ASCII | — | — | no | high | read-only | HMI trace | [HR007_008-FW-code](HR007_008-FW-code.md) |
+| HR 9 b0-7 | Slave Ver | Safety CPU firmware version | — | 1 | 0 | no | n/a (unused) | read-only (0) | HMI trace | [HR009_010-FW-versions](HR009_010-FW-versions.md) |
+| HR 9 b8-15 | Com Ver | ARM firmware version | hex | 1 | 0 | no | medium | read-only (0x16) | HMI trace | [HR009_010-FW-versions](HR009_010-FW-versions.md) |
+| HR 10 b0-7 | Cntl Ver | DSP firmware version | — | 1 | 0 | no | n/a (unused) | read-only (0) | HMI trace | [HR009_010-FW-versions](HR009_010-FW-versions.md) |
+| HR 10 b8-15 | FWVer | Firmware version code | — | 1 | 0 | no | low | read-only (1) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR009_010-FW-versions](HR009_010-FW-versions.md) |
+| HR 11 b0 | ResetSetting.EnergyRecordClr | Clear the energy counters | command | — | — | no | medium | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR011-ResetSetting](HR011-ResetSetting.md) |
+| HR 11 b1 | ResetSetting.AlltoDefault | Restore default settings | command | — | — | no | medium | write-only command | firmware trace | [HR011-ResetSetting](HR011-ResetSetting.md) |
+| HR 11 b2 | ResetSetting.AdjRatioClr | Reset the correction coefficients | command | — | — | no | low | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR011-ResetSetting](HR011-ResetSetting.md) |
+| HR 11 b3 | ResetSetting.FaultRecordClr | Clear the fault record | command | — | — | no | low | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR011-ResetSetting](HR011-ResetSetting.md) |
+| HR 11 b4 | ResetSetting.MonitorData | Clear offline monitoring records | command | — | — | no | — | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR011-ResetSetting](HR011-ResetSetting.md) |
+| HR 11 b5 | ResetSetting.BMSChgSWOn | Turn on the BMS charge switch | command | — | — | no | — | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR011-ResetSetting](HR011-ResetSetting.md) |
+| HR 11 b6 | ResetSetting.BMSDischgSWOn | Turn on the BMS discharge switch | command | — | — | no | — | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR011-ResetSetting](HR011-ResetSetting.md) |
+| HR 11 b7 | ResetSetting.InvReboot | Restart | command | — | — | no | medium | write-only command | HMI trace | [HR011-ResetSetting](HR011-ResetSetting.md) |
+| HR 11 b8-15 | ResetSetting.rsvd | Reserved | — | — | — | no | — | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR011-ResetSetting](HR011-ResetSetting.md) |
+| HR 12 b0-7 | Time_Year | Clock: year | year | 1 | 0 | no | high | Modbus 19-255 (17) | HMI trace | [HR012_014-Time](HR012_014-Time.md) |
+| HR 12 b8-15 | Time_Month | Clock: month | month | 1 | 0 | no | high | Modbus 1-12 (1) | HMI trace | [HR012_014-Time](HR012_014-Time.md) |
+| HR 13 b0-7 | Time_Date | Clock: day | day | 1 | 0 | no | high | Modbus 1-31 (1) | HMI trace | [HR012_014-Time](HR012_014-Time.md) |
+| HR 13 b8-15 | Time_Hour | Clock: hour | h | 1 | 0 | no | high | Modbus 0-23 (0) | HMI trace | [HR012_014-Time](HR012_014-Time.md) |
+| HR 14 b0-7 | Time_Minute | Clock: minute | min | 1 | 0 | no | high | Modbus 0-59 (0) | HMI trace | [HR012_014-Time](HR012_014-Time.md) |
+| HR 14 b8-15 | Time_Second | Clock: second | s | 1 | 0 | no | high | Modbus 0-59 (0) | HMI trace | [HR012_014-Time](HR012_014-Time.md) |
+| HR 15 | Com Addr | Modbus address | — | 1 | 0 | no | medium | Modbus 0-150 (1) | HMI trace | [HR015-ComAddr](HR015-ComAddr.md) |
+| HR 16 | Language | Display language | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR016-Language](HR016-Language.md) |
 | HR 17 | (unnamed) | service flag | bool | 1 | 0 | no | low | 0-1 (0) | firmware trace | [GB-HR017_019-test-mode-device-type](GB-HR017_019-test-mode-device-type.md) |
 | HR 18 | FactoryTest | Factory test mode | enum | 1 | 0 | no | low | 0-10 (0) | firmware trace | [GB-HR017_019-test-mode-device-type](GB-HR017_019-test-mode-device-type.md) |
 | HR 19 low | DeviceType | Device type | code | 1 | 0 | no | medium | read-only (50) | firmware trace | [GB-HR017_019-test-mode-device-type](GB-HR017_019-test-mode-device-type.md) |
@@ -201,25 +201,25 @@ Not covered yet:
 | HR 20 bits 2-3 | SmartPort2Mode | Smart port 2 mode (0 unused, 1 smart load, 2 AC couple) | enum | 1 | 0 | no | high | 0-2 (0); write also takes 3 | firmware trace | [GB-HR020-SmartPortMode](GB-HR020-SmartPortMode.md) |
 | HR 20 bits 4-5 | SmartPort3Mode | Smart port 3 mode (0 unused, 1 smart load, 2 AC couple) | enum | 1 | 0 | no | high | 0-2 (0); write also takes 3 | firmware trace | [GB-HR020-SmartPortMode](GB-HR020-SmartPortMode.md) |
 | HR 20 bits 6-7 | SmartPort4Mode | Smart port 4 mode (0 unused, 1 smart load, 2 AC couple) | enum | 1 | 0 | no | high | 0-2 (0); write also takes 3 | firmware trace | [GB-HR020-SmartPortMode](GB-HR020-SmartPortMode.md) |
-| HR 21 bit 0 | FuncEn.EPSEn | Off-grid (EPS) mode enable | — | — | — | no | n/a (inherited) | 0-1 (1) | HMI trace | [HR021-FuncEn](HR021-FuncEn.md) |
-| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | Over-frequency load derate enable | — | — | — | no | n/a (inherited) | 0-1 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR021-FuncEn](HR021-FuncEn.md) |
-| HR 21 bit 2 | FuncEn.DRMSEn | DRMS enable | — | — | — | no | n/a (inherited) | 0-1 (1) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR021-FuncEn](HR021-FuncEn.md) |
-| HR 21 bit 3 | FuncEn.LVRTEn | Low-voltage ride-through enable | — | — | — | no | n/a (inherited) | 0-1 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR021-FuncEn](HR021-FuncEn.md) |
-| HR 21 bit 4 | FuncEn.AntiIslandEn | Anti-islanding enable | — | — | — | no | n/a (inherited) | 0-1 (1) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR021-FuncEn](HR021-FuncEn.md) |
-| HR 21 bit 5 | FuncEn.NeutralDetectEn | Neutral (zero-ground) detect enable | — | — | — | no | n/a (inherited) | 0-1 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR021-FuncEn](HR021-FuncEn.md) |
-| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | Grid-connect power soft-start enable | — | — | — | no | n/a (inherited) | 0-1 (1) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR021-FuncEn](HR021-FuncEn.md) |
-| HR 21 bit 7 | FuncEn.ACChargeEn | AC charge enable | — | — | — | no | n/a (inherited) | 0-1 (0) | HMI trace | [HR021-FuncEn](HR021-FuncEn.md) |
-| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | Seamless off-grid switching enable | — | — | — | no | n/a (inherited) | 0-1 (0) | HMI trace | [HR021-FuncEn](HR021-FuncEn.md) |
-| HR 21 bit 9 | FuncEn.SetToStandby | Normal/Standby (0 Standby, 1 Normal) | — | — | — | no | n/a (inherited) | 0-1 (1) | HMI trace | [HR021-FuncEn](HR021-FuncEn.md) |
-| HR 21 bit 10 | FuncEn.ForcedDischgEn | Forced discharge enable | — | — | — | no | n/a (inherited) | 0-1 (0) | HMI trace | [HR021-FuncEn](HR021-FuncEn.md) |
-| HR 21 bit 11 | FuncEn.ForcedChgEn | Forced charge enable | — | — | — | no | n/a (inherited) | 0-1 (0) | HMI trace | [HR021-FuncEn](HR021-FuncEn.md) |
-| HR 21 bit 12 | FuncEn.ISOEn | ISO (PV insulation) detection enable | — | — | — | no | n/a (inherited) | 0-1 (1) | HMI trace | [HR021-FuncEn](HR021-FuncEn.md) |
-| HR 21 bit 13 | FuncEn.GFCIEn | GFCI enable | — | — | — | no | n/a (inherited) | 0-1 (1) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR021-FuncEn](HR021-FuncEn.md) |
-| HR 21 bit 14 | FuncEn.DCIEn | DCI enable | — | — | — | no | n/a (inherited) | 0-1 (1) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR021-FuncEn](HR021-FuncEn.md) |
-| HR 21 bit 15 | FuncEn.FeedInGridEn | Export to grid enable | — | — | — | no | n/a (inherited) | 0-1 (1) | HMI trace | [HR021-FuncEn](HR021-FuncEn.md) |
-| HR 22 | StartPVVolt | PV start voltage | — | — | — | no | n/a (inherited) | 1400-4500 (1400) | HMI trace | [HR022-StartPVVolt](HR022-StartPVVolt.md) |
-| HR 23 | ConnectTime | grid connection waiting time | — | — | — | no | n/a (inherited) | 0-600 (300) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR023_024-ConnectTime_ReconnectTime](HR023_024-ConnectTime_ReconnectTime.md) |
-| HR 24 | ReconnectTime | grid reconnection waiting time | s | 1 | 0 | no | high | 0-3600 (300) | HMI trace | [HR023_024-ConnectTime_ReconnectTime](HR023_024-ConnectTime_ReconnectTime.md) |
+| HR 21 b0 | FuncEn.EPSEn | Off-grid (EPS) output | — | — | — | no | n/a (inherited) | Modbus 0-1 (1) | HMI trace | [HR021-FuncEn](HR021-FuncEn.md) |
+| HR 21 b1 | FuncEn.OVFLoadDerateEn | Over-frequency derating | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR021-FuncEn](HR021-FuncEn.md) |
+| HR 21 b2 | FuncEn.DRMSEn | Demand response (DRMS) | — | — | — | no | n/a (inherited) | Modbus 0-1 (1) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR021-FuncEn](HR021-FuncEn.md) |
+| HR 21 b3 | FuncEn.LVRTEn | Low-voltage ride-through | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR021-FuncEn](HR021-FuncEn.md) |
+| HR 21 b4 | FuncEn.AntiIslandEn | Anti-islanding | — | — | — | no | n/a (inherited) | Modbus 0-1 (1) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR021-FuncEn](HR021-FuncEn.md) |
+| HR 21 b5 | FuncEn.NeutralDetectEn | Neutral detection | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR021-FuncEn](HR021-FuncEn.md) |
+| HR 21 b6 | FuncEn.GridOnPowerSSEn | Soft start on the grid | — | — | — | no | n/a (inherited) | Modbus 0-1 (1) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR021-FuncEn](HR021-FuncEn.md) |
+| HR 21 b7 | FuncEn.ACChargeEn | AC charging | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | HMI trace | [HR021-FuncEn](HR021-FuncEn.md) |
+| HR 21 b8 | FuncEn.SWSeamlesslyEn | Seamless off-grid switching | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | HMI trace | [HR021-FuncEn](HR021-FuncEn.md) |
+| HR 21 b9 | FuncEn.SetToStandby | Normal or standby | — | — | — | no | n/a (inherited) | Modbus 0-1 (1) | HMI trace | [HR021-FuncEn](HR021-FuncEn.md) |
+| HR 21 b10 | FuncEn.ForcedDischgEn | Forced discharge | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | HMI trace | [HR021-FuncEn](HR021-FuncEn.md) |
+| HR 21 b11 | FuncEn.ForcedChgEn | PV charge priority | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | HMI trace | [HR021-FuncEn](HR021-FuncEn.md) |
+| HR 21 b12 | FuncEn.ISOEn | PV insulation check | — | — | — | no | n/a (inherited) | Modbus 0-1 (1) | HMI trace | [HR021-FuncEn](HR021-FuncEn.md) |
+| HR 21 b13 | FuncEn.GFCIEn | Ground-fault detection | — | — | — | no | n/a (inherited) | Modbus 0-1 (1) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR021-FuncEn](HR021-FuncEn.md) |
+| HR 21 b14 | FuncEn.DCIEn | DC-injection check | — | — | — | no | n/a (inherited) | Modbus 0-1 (1) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR021-FuncEn](HR021-FuncEn.md) |
+| HR 21 b15 | FuncEn.FeedInGridEn | Export to grid | — | — | — | no | n/a (inherited) | Modbus 0-1 (1) | HMI trace | [HR021-FuncEn](HR021-FuncEn.md) |
+| HR 22 | StartPVVolt | PV start voltage | — | — | — | no | n/a (inherited) | Modbus 1400-4500 (1400) | HMI trace | [HR022-StartPVVolt](HR022-StartPVVolt.md) |
+| HR 23 | ConnectTime | Grid connect delay | — | — | — | no | n/a (inherited) | Modbus 0-600 (300) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR023_024-ConnectTime_ReconnectTime](HR023_024-ConnectTime_ReconnectTime.md) |
+| HR 24 | ReconnectTime | Grid reconnect delay | s | 1 | 0 | no | high | Modbus 0-3600 (300) | HMI trace | [HR023_024-ConnectTime_ReconnectTime](HR023_024-ConnectTime_ReconnectTime.md) |
 | HR 25 | GridVoltConnLow | grid-connect voltage range, low | — | — | — | no | n/a (inherited) | 0-2399 (2200) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
 | HR 26 | GridVoltConnHigh | grid-connect voltage range, high | — | — | — | no | n/a (inherited) | 2401-3200 (2520) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |
 | HR 27 | GridFreqConnLow | grid-connect frequency range, low | — | — | — | no | n/a (inherited) | 4500-5999 (5950) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR025_062-grid-protection](HR025_062-grid-protection.md) |

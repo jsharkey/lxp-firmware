@@ -42,7 +42,19 @@ moved:
   IR400_1119-event-history.md: IR 400-519, IR 600-899, IR 1000-1119
   IR521_598-extended-block.md: IR 521-598
   IR5000_5126-perpack.md: IR 5000-5026, IR 5030-5056, IR 5060-5086, IR 5090-5116
+  HR000_001-model-code.md: HR 0-1
+  HR002_006-SN.md: HR 2-6
+  HR007_008-FW-code.md: HR 7-8
+  HR009_010-FW-versions.md: HR 9-10
+  HR011-ResetSetting.md: HR 11
+  HR012_014-Time.md: HR 12-14
+  HR015-ComAddr.md: HR 15
+  HR016-Language.md: HR 16
+  HR020-PVInputModel.md: HR 20
+  HR021-FuncEn.md: HR 21
+  HR022-StartPVVolt.md: HR 22
+  HR023_024-ConnectTime_ReconnectTime.md: HR 23-24
   HR103-MaxBackFlow.md: HR 103
   HR120-SysEnable.md: HR 120
 pending: [HR 176]
-gridboss: [IR 121-126, IR 140-152, IR 193-194, HR 103, HR 120, HR 176]
+gridboss: [IR 121-126, IR 140-152, IR 193-194, HR 0-16, HR 21-24, HR 103, HR 120, HR 176]
