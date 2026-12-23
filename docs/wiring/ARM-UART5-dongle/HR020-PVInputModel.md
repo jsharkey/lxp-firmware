@@ -4,9 +4,10 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 20 | PVInputModel | PV input mode (0 DC source input, 3 both MPPTs on one string, 4 two independent strings) | How the PV inputs are wired, sent to the DSP. 12000XP and 6000XP: 0 DC source input, 3 both MPPTs on one string, 4 two independent strings (the manuals' default); 1-2 have no label (12000XP resets them to 4 at boot). 18kPV: the three-input 0-7 list (0 no PV … 7 all three independent). | HMI trace |
+| HR 20 | PVInputModel | PV input mode | How the PV inputs are wired. **12000XP:** 0 = DC source input; 3 = both MPPTs on one string; 4 = two separate strings. Any other value becomes 4 at boot. **18kPV:** 0 = No PV; 1 = PV1 only; 2 = PV2 only; 3 = PV3 only; 4 = PV1 and PV2 separate; 5 = PV1 and PV3 separate; 6 = PV2 and PV3 separate; 7 = PV1, PV2 and PV3 separate. **6000XP:** 0 = DC source input; 3 = both MPPTs on one string; 4 = two separate strings. The screen shows other values as blank. **XR 60:** 0 = No PV; 1 = PV1 only; 2 = PV2 only; 3 = PV3 only; 4 = PV1 and PV2 separate; 5 = PV1 and PV3 separate; 6 = PV2 and PV3 separate; 7 = PV1, PV2 and PV3 separate. The names are the Modbus PDF's. No value was seen to change anything. | HMI trace |
 
 ## Behavior
 
@@ -33,9 +34,10 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 20 | PVInputModel | enum | 1 | 0 | yes | high | 0, 3, 4 (4); Modbus write 0-7 |
+| HR 20 | PVInputModel | enum | 1 | 0 | yes | high | HMI 0, 3, 4; Modbus 0-7; kept at boot 0, 3, 4 (4) |
 
 - **Served from:** byte `0x2000c874`, raw.
 - **Shown as:** `PV Input Mode:`, Settings › Common p1/2:
@@ -72,9 +74,10 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 20 21` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 20 | PVInputModel | enum | 1 | 0 | no | medium | 0-7 |
+| HR 20 | PVInputModel | enum | 1 | 0 | no | medium | Modbus 0-7 |
 
 - **Served from:** byte `0x20008904`; same byte as VP `5104` low byte.
 - **Shown as:** `PV input` drop-down, Advanced (p19, p54), icon list values 0-7 → icons 50-57. Also shown on p27, p46 and p55. The
@@ -94,9 +97,10 @@
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 20 | PVInputModel | enum | 1 | 0 | yes | very high | 0, 3, 4 (4); Modbus write 0-4 |
+| HR 20 | PVInputModel | enum | 1 | 0 | yes | very high | LCD 0, 3, 4; Modbus 0-4 (4) |
 
 - **Served from:** byte `0x200063c4`, raw.
 - **Shown as:** setting 02, PV area (`tools/seg6k.py`):
@@ -122,9 +126,10 @@
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 20 | PVInputModel | enum | 1 | 0 | no | low | 0-7 (0) |
+| HR 20 | PVInputModel | enum | 1 | 0 | no | low | Modbus 0-7 (0) |
 
 ### Where each register lives (XR 60)
 

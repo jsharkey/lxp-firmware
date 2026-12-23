@@ -4,12 +4,13 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 9 low | Slave Ver | Redundant-CPU FW version | Redundant (safety) CPU firmware version byte, read-only. 12000XP: constant 0 (not served); 18kPV: served, 0 in emulation; 6000XP: shown on the LCD's `SOFB` page. | HMI trace |
-| HR 9 high | Com Ver | Communication-CPU (ARM) FW version | Communication (ARM) CPU firmware version byte, read-only, a build constant: `0x07` on ceaa-07xx, `0x1B` on FAAB-1Bxx, `0x12` on ccaa-xx12xx. The panel prints the same number from its own constant. | HMI trace |
-| HR 10 low | Cntl Ver | Control-CPU (DSP) FW version | Control (DSP) CPU firmware version byte, read-only; on the 12000XP relayed from the DSP via the safety CPU. Panels print it as two hex digits at the end of the version string. | HMI trace |
-| HR 10 high | FWVer | FW version code | "FW version code" per the Modbus PDF; a constant 1 on the 12000XP and 18kPV. Meaning not traced; no panel shows it. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 9 b0-7 | Slave Ver | Safety CPU firmware version | Firmware version of the redundant (safety) CPU. **18kPV:** 0 in emulation. | HMI trace |
+| HR 9 b8-15 | Com Ver | ARM firmware version | Firmware version of the communication CPU (ARM), a constant of each build. It decides the unit of HR 176. | HMI trace |
+| HR 10 b0-7 | Cntl Ver | DSP firmware version | Firmware version of the control CPU (DSP). Screens show it as two hex digits at the end of the version. **12000XP:** Relayed from the DSP by the safety CPU. | HMI trace |
+| HR 10 b8-15 | FWVer | Firmware version code | A constant 1 of unknown meaning. No screen shows it. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ## Behavior
 
@@ -26,12 +27,13 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 9 low | Slave Ver | — | — | — | no | n/a (not served) | — |
-| HR 9 high | Com Ver | — | 1 | 0 | no | medium | read-only (`0x07`) |
-| HR 10 low | Cntl Ver | — | 1 | 0 (shown as 2 hex digits) | yes | high | read-only (0) |
-| HR 10 high | FWVer | — | 1 | 0 | no | low | read-only (1) |
+| HR 9 b0-7 | Slave Ver | — | — | — | no | n/a (not served) | — |
+| HR 9 b8-15 | Com Ver | hex | 1 | 0 | no | medium | read-only (0x7) |
+| HR 10 b0-7 | Cntl Ver | — | 1 | 0 | yes | high | read-only (0) |
+| HR 10 b8-15 | FWVer | — | 1 | 0 | no | low | read-only (1) |
 
 ### Where each register lives
 
@@ -64,12 +66,13 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 9 11` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 9 low | Slave Ver | — | 1 | 0 | no | medium | read-only (0) |
-| HR 9 high | Com Ver | — | 1 | 0 | no | medium | read-only (`0x1B`) |
-| HR 10 low | Cntl Ver | — | 1 | 0 (shown as 2 hex digits) | yes | high | — |
-| HR 10 high | FWVer | — | 1 | 0 | no | low | read-only (1) |
+| HR 9 b0-7 | Slave Ver | — | 1 | 0 | no | medium | read-only (0) |
+| HR 9 b8-15 | Com Ver | hex | 1 | 0 | no | medium | read-only (0x1b) |
+| HR 10 b0-7 | Cntl Ver | — | 1 | 0 | yes | high | read-only |
+| HR 10 b8-15 | FWVer | — | 1 | 0 | no | low | read-only (1) |
 
 ### Where each register lives (18kPV)
 
@@ -98,12 +101,13 @@
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 9 low | Slave Ver | — | 1 | 0 | yes | high | read-only (0) |
-| HR 9 high | Com Ver | — | 1 | 0 | yes | high | read-only (`0x12`) |
-| HR 10 low | Cntl Ver | — | 1 | 0 (shown as 2 hex digits) | yes | high | read-only (0) |
-| HR 10 high | FWVer | — | 1 | 0 | no | low | read-only (1) |
+| HR 9 b0-7 | Slave Ver | — | 1 | 0 | yes | high | read-only (0) |
+| HR 9 b8-15 | Com Ver | hex | 1 | 0 | yes | high | read-only (0x12) |
+| HR 10 b0-7 | Cntl Ver | — | 1 | 0 | yes | high | read-only (0) |
+| HR 10 b8-15 | FWVer | — | 1 | 0 | no | low | read-only (1) |
 
 ### Where each register lives (6000XP)
 
@@ -136,12 +140,13 @@ Emulated boot: HR 9 = `4608` (`0x1200`), HR 10 = `256` (`0x0100`). **Writes** (`
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 9 low | Slave Ver | — | 1 | 0 | no | low | any value; not stored |
-| HR 9 high | Com Ver | — | 1 | 0 | no | medium | any value; not stored |
-| HR 10 low | Cntl Ver | — | 1 | 0 | no | low | any value; not stored |
-| HR 10 high | FWVer | — | 1 | 0 | no | low | any value; not stored |
+| HR 9 b0-7 | Slave Ver | — | 1 | 0 | no | low | any value; not stored |
+| HR 9 b8-15 | Com Ver | hex | 1 | 0 | no | medium | any value; not stored |
+| HR 10 b0-7 | Cntl Ver | — | 1 | 0 | no | low | any value; not stored |
+| HR 10 b8-15 | FWVer | — | 1 | 0 | no | low | any value; not stored |
 
 ### Where each register lives (XR 60)
 
@@ -162,12 +167,13 @@ Emulated boot: HR 9 = `4608` (`0x1200`), HR 10 = `256` (`0x0100`). **Writes** (`
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 9 low | Slave Ver | — | 1 | 0 | no | n/a (unused) | read-only (0) |
-| HR 9 high | Com Ver | hex | 1 | 0 | no | medium | read-only (0x16) |
-| HR 10 low | Cntl Ver | — | 1 | 0 | no | n/a (unused) | read-only (0) |
-| HR 10 high | FWVer | — | 1 | 0 | no | low | read-only (1) |
+| HR 9 b0-7 | Slave Ver | — | 1 | 0 | no | n/a (unused) | read-only (0) |
+| HR 9 b8-15 | Com Ver | hex | 1 | 0 | no | medium | read-only (0x16) |
+| HR 10 b0-7 | Cntl Ver | — | 1 | 0 | no | n/a (unused) | read-only (0) |
+| HR 10 b8-15 | FWVer | — | 1 | 0 | no | low | read-only (1) |
 
 - **HR 9 high is the version to check:** `0x16` on IAAB-16, `0x13` on IAAB-13, `0x11` on IAAB-11. Read it as hex, like the file name. The input registers from IR 555 up
   move between those versions ([which layout a unit has](GB-IR500_599-diagnostics.md#which-layout-a-unit-has)).

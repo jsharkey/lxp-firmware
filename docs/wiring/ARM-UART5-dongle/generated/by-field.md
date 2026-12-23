@@ -226,6 +226,61 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `ArmEventCount` | Counts events in one module of the ARM firmware, 1 to 65534. Which events is not known. | — | — | — | IR 152 | — |
 | `ParallelStartReason` | Why a parallel system isn't allowed to start (1-13). 2, 3 and 4 go with warnings 12, 13 and 15; the rest aren't decoded. | — | — | — | IR 151 | — |
 | `ACSource` | Which source the unit has selected. 1 is also the fallback, so it doesn't prove the grid is up. | — | — | — | — | IR 126 |
+| `ModelLow` | Low half of the 32-bit model code. Screens show the code in hex. The bit fields are listed separately. | **HR 0** | **HR 0** | **HR 0** | HR 0 | HR 0 |
+| `GridDefaultSel` | Which set of grid-protection defaults the unit loads. The name is ours. | HR 0 b0-4 | HR 0 b0-4 | HR 0 b0-4 | HR 0 b0-4 | HR 0 b0-4 |
+| `PowerRatingCode` | Which rated power the unit uses. The name is ours. | HR 0 b5-7 | HR 0 b5-7 | HR 0 b5-7 | HR 0 b5-7 | HR 0 b5-7 |
+| `BatteryType` | The kind of battery. | **HR 0 b8-9** | **HR 0 b8-9** | **HR 0 b8-9** | HR 0 b8-9 | HR 0 b8-9 |
+| `LithiumType` | The brand of the lithium battery, which picks the protocol to talk to it. The names of the codes differ between sources. | **HR 0 b10-14** | **HR 0 b10-14** | **HR 0 b10-14** | HR 0 b10-14 | HR 0 b10-14 |
+| `LeadAcidCapacity` | The capacity of the lead-acid battery. Custom takes it from HR 147. | **HR 0 b10-14** | HR 0 b10-14 | **HR 0 b10-14** | HR 0 b10-14 | HR 0 b10-14 |
+| `ModelLow_b15` | A bit of unknown meaning. The name is ours. | HR 0 b15 | HR 0 b15 | HR 0 b15 | HR 0 b15 | HR 0 b15 |
+| `ModelHigh` | High half of the 32-bit model code. Screens show the code in hex. The bit fields are listed separately. | **HR 1** | **HR 1** | **HR 1** | HR 1 | HR 1 |
+| `AFCIPollEn` | Whether the unit measures the grid with a meter or with CTs, or on some models whether it polls the arc-fault board. The name is ours. | HR 1 b0 | **HR 1 b0** | HR 1 b0 | HR 1 b0 | HR 1 b0 |
+| `MeterBrand` | The brand of the grid meter. | HR 1 b1-2 | **HR 1 b1-2** | HR 1 b1-2 | HR 1 b1-2 | HR 1 b1-2 |
+| `ModelHigh_b3` | What it does differs by model. The name is ours. | HR 1 b3 | HR 1 b3 | HR 1 b3 | HR 1 b3 | HR 1 b3 |
+| `ModelHigh_b15` | A bit of unknown meaning. The name is ours. | HR 1 b15 | HR 1 b15 | HR 1 b15 | HR 1 b15 | HR 1 b15 |
+| `SN` | The unit's serial number: ten ASCII characters, two per register, the first in the low byte. Treat it as private, and as plain text: nothing uses the meaning of the characters. | **HR 2** | **HR 2** | **HR 2** | HR 2 | **HR 2** |
+| `FWCode` | Four ASCII characters, two per register, the first in the low byte. It is the part of the firmware version before the dash. The name is ours. | **HR 7** | **HR 7** | **HR 7** | HR 7 | **HR 7** |
+| `SlaveVer` | Firmware version of the redundant (safety) CPU. | HR 9 b0-7 | HR 9 b0-7 | **HR 9 b0-7** | HR 9 b0-7 | HR 9 b0-7 |
+| `ComVer` | Firmware version of the communication CPU (ARM), a constant of each build. It decides the unit of HR 176. | HR 9 b8-15 | HR 9 b8-15 | **HR 9 b8-15** | HR 9 b8-15 | HR 9 b8-15 |
+| `CntlVer` | Firmware version of the control CPU (DSP). Screens show it as two hex digits at the end of the version. | **HR 10 b0-7** | **HR 10 b0-7** | **HR 10 b0-7** | HR 10 b0-7 | HR 10 b0-7 |
+| `FWVer` | A constant 1 of unknown meaning. No screen shows it. | HR 10 b8-15 | HR 10 b8-15 | HR 10 b8-15 | HR 10 b8-15 | HR 10 b8-15 |
+| `ResetSetting_EnergyRecordClr` | Clears the energy counters and the running time. Write 1 to run it. It is a command, not a stored bit. | HR 11 b0 | HR 11 b0 | HR 11 b0 | HR 11 b0 | HR 11 b0 |
+| `ResetSetting_AlltoDefault` | Puts all settings back to their defaults. Write 1 to run it. It is a command, not a stored bit. | **HR 11 b1** | **HR 11 b1** | **HR 11 b1** | HR 11 b1 | HR 11 b1 |
+| `ResetSetting_AdjRatioClr` | Puts the measurement corrections back to 1.0. Write 1 to run it. It is a command, not a stored bit. | HR 11 b2 | HR 11 b2 | HR 11 b2 | HR 11 b2 | HR 11 b2 |
+| `ResetSetting_FaultRecordClr` | Clears the fault record. Write 1 to run it. It is a command, not a stored bit. | HR 11 b3 | HR 11 b3 | HR 11 b3 | HR 11 b3 | HR 11 b3 |
+| `ResetSetting_MonitorData` | Clears the offline monitoring records, by the Modbus PDF. Write 1 to run it. It is a command, not a stored bit. | HR 11 b4 | HR 11 b4 | HR 11 b4 | HR 11 b4 | HR 11 b4 |
+| `ResetSetting_BMSChgSWOn` | Asks the BMS to turn on its charge switch, by the Modbus PDF. Write 1 to run it. It is a command, not a stored bit. | HR 11 b5 | HR 11 b5 | HR 11 b5 | HR 11 b5 | HR 11 b5 |
+| `ResetSetting_BMSDischgSWOn` | Asks the BMS to turn on its discharge switch, by the Modbus PDF. Write 1 to run it. It is a command, not a stored bit. | HR 11 b6 | HR 11 b6 | HR 11 b6 | HR 11 b6 | HR 11 b6 |
+| `ResetSetting_InvReboot` | Restarts the unit. Write 1 to run it. It is a command, not a stored bit. | **HR 11 b7** | **HR 11 b7** | **HR 11 b7** | HR 11 b7 | HR 11 b7 |
+| `ResetSetting_rsvd` | Reserved. | HR 11 b8-15 | HR 11 b8-15 | HR 11 b8-15 | HR 11 b8-15 | HR 11 b8-15 |
+| `Time_Year` | Year minus 2000. Set the six clock bytes together, with one 0x10 write. | **HR 12 b0-7** | **HR 12 b0-7** | **HR 12 b0-7** | HR 12 b0-7 | **HR 12 b0-7** |
+| `Time_Month` | Month. Set the six clock bytes together, with one 0x10 write. | **HR 12 b8-15** | **HR 12 b8-15** | **HR 12 b8-15** | HR 12 b8-15 | **HR 12 b8-15** |
+| `Time_Date` | Day of the month. Set the six clock bytes together, with one 0x10 write. | **HR 13 b0-7** | **HR 13 b0-7** | **HR 13 b0-7** | HR 13 b0-7 | **HR 13 b0-7** |
+| `Time_Hour` | Hour. Set the six clock bytes together, with one 0x10 write. | **HR 13 b8-15** | **HR 13 b8-15** | **HR 13 b8-15** | HR 13 b8-15 | **HR 13 b8-15** |
+| `Time_Minute` | Minute. Set the six clock bytes together, with one 0x10 write. | **HR 14 b0-7** | **HR 14 b0-7** | **HR 14 b0-7** | HR 14 b0-7 | **HR 14 b0-7** |
+| `Time_Second` | Second. Set the six clock bytes together, with one 0x10 write. | **HR 14 b8-15** | **HR 14 b8-15** | **HR 14 b8-15** | HR 14 b8-15 | **HR 14 b8-15** |
+| `ComAddr` | The unit's own Modbus address. After a write it answers at the new one. | HR 15 | **HR 15** | HR 15 | HR 15 | HR 15 |
+| `Language` | Language of the display, by the Modbus PDF. Nothing that was traced reads it, and the names of the codes are unproven. | HR 16 | HR 16 | HR 16 | HR 16 | HR 16 |
+| `PVInputModel` | How the PV inputs are wired. | **HR 20** | HR 20 | **HR 20** | HR 20 | — |
+| `FuncEn_EPSEn` | Enables the backup output. | HR 21 b0 | **HR 21 b0** | HR 21 b0 | HR 21 b0 | HR 21 b0 |
+| `FuncEn_OVFLoadDerateEn` | Lowers the power at high grid frequency, by the Modbus PDF. | HR 21 b1 | HR 21 b1 | HR 21 b1 | HR 21 b1 | HR 21 b1 |
+| `FuncEn_DRMSEn` | Enables demand response, by the Modbus PDF. | HR 21 b2 | HR 21 b2 | HR 21 b2 | HR 21 b2 | HR 21 b2 |
+| `FuncEn_LVRTEn` | Enables low-voltage ride-through, by the Modbus PDF. | HR 21 b3 | HR 21 b3 | HR 21 b3 | HR 21 b3 | HR 21 b3 |
+| `FuncEn_AntiIslandEn` | Enables anti-islanding protection, by the Modbus PDF. | HR 21 b4 | HR 21 b4 | HR 21 b4 | HR 21 b4 | HR 21 b4 |
+| `FuncEn_NeutralDetectEn` | Enables the check of the neutral or ground connection, by the Modbus PDF. | HR 21 b5 | HR 21 b5 | HR 21 b5 | HR 21 b5 | HR 21 b5 |
+| `FuncEn_GridOnPowerSSEn` | Raises the power slowly after connecting to the grid, by the Modbus PDF. | HR 21 b6 | HR 21 b6 | HR 21 b6 | HR 21 b6 | HR 21 b6 |
+| `FuncEn_ACChargeEn` | Lets the grid charge the battery. | HR 21 b7 | **HR 21 b7** | HR 21 b7 | HR 21 b7 | HR 21 b7 |
+| `FuncEn_SWSeamlesslyEn` | Switches to backup output without a gap when the grid fails. | HR 21 b8 | **HR 21 b8** | HR 21 b8 | HR 21 b8 | HR 21 b8 |
+| `FuncEn_SetToStandby` | The run state. | **HR 21 b9** | **HR 21 b9** | **HR 21 b9** | HR 21 b9 | HR 21 b9 |
+| `FuncEn_ForcedDischgEn` | Enables forced discharge in its time windows (HR 82-89). | HR 21 b10 | **HR 21 b10** | HR 21 b10 | HR 21 b10 | HR 21 b10 |
+| `FuncEn_ForcedChgEn` | Charges the battery from PV first. The Modbus PDF calls it forced charging. | HR 21 b11 | **HR 21 b11** | HR 21 b11 | HR 21 b11 | HR 21 b11 |
+| `FuncEn_ISOEn` | Checks the insulation resistance of the PV strings. | **HR 21 b12** | HR 21 b12 | **HR 21 b12** | HR 21 b12 | HR 21 b12 |
+| `FuncEn_GFCIEn` | Enables ground-fault (GFCI) detection, by the Modbus PDF. | HR 21 b13 | HR 21 b13 | HR 21 b13 | HR 21 b13 | HR 21 b13 |
+| `FuncEn_DCIEn` | Enables the DC-injection check, by the Modbus PDF. | HR 21 b14 | HR 21 b14 | HR 21 b14 | HR 21 b14 | HR 21 b14 |
+| `FuncEn_FeedInGridEn` | Allows export to the grid. | HR 21 b15 | **HR 21 b15** | HR 21 b15 | HR 21 b15 | HR 21 b15 |
+| `StartPVVolt` | The PV voltage at which the unit starts to use PV. | — | **HR 22** | — | HR 22 | HR 22 |
+| `ConnectTime` | How long the grid must stay within its limits (HR 25-28) before the unit first connects. | HR 23 | **HR 23** | HR 23 | HR 23 | HR 23 |
+| `ReconnectTime` | How long the unit waits after a grid trip before it connects again. | HR 24 | **HR 24** | HR 24 | HR 24 | **HR 24** |
 | `MaxBackFlow` | Cap on the power sent out to the grid. It only matters while export is enabled (HR 21 bit 15). | HR 103 | **HR 103** | HR 103 | HR 103 | HR 103 |
 | `MaxGridInputPower` | Cap on the power drawn from the grid. How the firmware keeps to it is not traced. | **HR 176** | HR 176 | **HR 176** | HR 176 | HR 176 |
 | `stSysEnable_HalfHourACChrStartEn` | By the Modbus PDF, the enable for the half-hour schedule table in HR 126-131. No reader is traced. | HR 120 b0 | HR 120 b0 | HR 120 b0 | HR 120 b0 | HR 120 b0 |

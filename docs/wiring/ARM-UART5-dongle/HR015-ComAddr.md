@@ -4,9 +4,10 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 15 | Com Addr | Modbus slave address | The inverter's own Modbus (RS-485 / dongle) slave address; it answers on this address after a write. Writes take 0-150 (151+ refused); the 12000XP stores one byte, default 1, and turns a stored 0 (or 0xFF) into 1 at boot. | HMI trace |
+| HR 15 | Com Addr | Modbus address | The unit's own Modbus address. After a write it answers at the new one. **12000XP:** A 0 becomes 1 at boot. | HMI trace |
 
 ## Behavior
 
@@ -20,9 +21,10 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 15 | Com Addr | — | 1 | 0 | no | medium | 0-150 (1); 0 becomes 1 at boot |
+| HR 15 | Com Addr | — | 1 | 0 | no | medium | Modbus 0-150; kept at boot 1-150 (1) |
 
 - **Served from:** byte `0x2000c85c`, raw, the first byte of the slot-0 settings record.
 - **Shown as:** nothing. No HMI function touches `0x2000c85c`.
@@ -53,9 +55,10 @@ See [`docs/31`](../../31-factory-quirks.md) "OSS behaviour decisions".
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 15 16` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 15 | Com Addr | — | 1 | 0 | yes | very high | 0-150 |
+| HR 15 | Com Addr | — | 1 | 0 | yes | very high | Modbus 0-150 |
 
 - **Served from:** byte `0x200088fa`; VP `5103` low byte.
 - **Shown as:** `MODBUS addr`, u8 3.0 entry field, Advanced settings (p19, p54); also shown on p27, p46, p55. The LCD edits
@@ -74,9 +77,10 @@ See [`docs/31`](../../31-factory-quirks.md) "OSS behaviour decisions".
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 15 | Com Addr | — | 1 | 0 | no | medium | 0-150 (1) |
+| HR 15 | Com Addr | — | 1 | 0 | no | medium | Modbus 0-150 (1) |
 
 - **Served from:** byte `0x200063ac`, raw.
 - **Shown as:** nothing on the emulated segment LCD (`tools/seg6k.py`).
@@ -92,9 +96,10 @@ See [`docs/31`](../../31-factory-quirks.md) "OSS behaviour decisions".
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 15 | Com Addr | — | 1 | 0 | no | medium | 0-150 (1) |
+| HR 15 | Com Addr | — | 1 | 0 | no | medium | Modbus 0-150 (1) |
 
 ### Where each register lives (XR 60)
 
@@ -112,9 +117,10 @@ See [`docs/31`](../../31-factory-quirks.md) "OSS behaviour decisions".
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 15 | Com Addr | — | 1 | 0 | no | medium | 0-150 (1) |
+| HR 15 | Com Addr | — | 1 | 0 | no | medium | Modbus 0-150 (1) |
 
 - **Same as the inverters.** Stored at `0x2000A3F6`; 151 and up are refused, and the change is saved.
 - The frame dispatcher (`0x0800E5DC`) answers frames sent to this address or to 0.

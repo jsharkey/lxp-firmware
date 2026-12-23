@@ -1633,6 +1633,418 @@
    "topic": "grid",
    "source": "firmware trace"
   },
+  "ModelLow": {
+   "name": "Model code, low word",
+   "description": "Low half of the 32-bit model code. Screens show the code in hex. The bit fields are listed separately.",
+   "topic": "identity",
+   "source": "HMI trace",
+   "was": "Model (low word)"
+  },
+  "GridDefaultSel": {
+   "name": "Grid-protection default",
+   "description": "Which set of grid-protection defaults the unit loads. The name is ours.",
+   "topic": "grid-protection",
+   "source": "firmware trace"
+  },
+  "PowerRatingCode": {
+   "name": "Power-rating code",
+   "description": "Which rated power the unit uses. The name is ours.",
+   "topic": "identity",
+   "source": "firmware trace"
+  },
+  "BatteryType": {
+   "name": "Battery type",
+   "description": "The kind of battery.",
+   "values": {
+    "0": "No battery",
+    "1": "Lead-acid",
+    "2": "Lithium"
+   },
+   "topic": "battery-setup",
+   "source": "HMI trace"
+  },
+  "LithiumType": {
+   "name": "Lithium battery brand",
+   "description": "The brand of the lithium battery, which picks the protocol to talk to it. The names of the codes differ between sources.",
+   "topic": "battery-setup",
+   "source": "HMI trace"
+  },
+  "LeadAcidCapacity": {
+   "name": "Lead-acid capacity",
+   "description": "The capacity of the lead-acid battery. Custom takes it from HR 147.",
+   "values": {
+    "0": "50 Ah",
+    "1": "100 Ah",
+    "2": "150 Ah",
+    "3": "200 Ah",
+    "4": "250 Ah",
+    "5": "300 Ah",
+    "6": "350 Ah",
+    "7": "400 Ah",
+    "8": "450 Ah",
+    "9": "500 Ah",
+    "10": "550 Ah",
+    "11": "600 Ah",
+    "12": "650 Ah",
+    "13": "700 Ah",
+    "14": "750 Ah",
+    "15": "800 Ah",
+    "16": "850 Ah",
+    "17": "900 Ah",
+    "18": "950 Ah",
+    "19": "1000 Ah",
+    "20": "1050 Ah",
+    "21": "1100 Ah",
+    "22": "1150 Ah",
+    "23": "1200 Ah",
+    "24": "1250 Ah",
+    "25": "1300 Ah",
+    "26": "1350 Ah",
+    "27": "1400 Ah",
+    "28": "1450 Ah",
+    "29": "1500 Ah",
+    "30": "1550 Ah",
+    "31": "Custom"
+   },
+   "topic": "battery-setup",
+   "source": "HMI trace"
+  },
+  "ModelLow_b15": {
+   "name": "Model code, bit 15",
+   "description": "A bit of unknown meaning. The name is ours.",
+   "topic": "identity",
+   "source": "firmware trace"
+  },
+  "ModelHigh": {
+   "name": "Model code, high word",
+   "description": "High half of the 32-bit model code. Screens show the code in hex. The bit fields are listed separately.",
+   "topic": "identity",
+   "source": "HMI trace",
+   "was": "Model (high word)"
+  },
+  "AFCIPollEn": {
+   "name": "Meter or CT",
+   "description": "Whether the unit measures the grid with a meter or with CTs, or on some models whether it polls the arc-fault board. The name is ours.",
+   "topic": "grid",
+   "source": "firmware trace"
+  },
+  "MeterBrand": {
+   "name": "Meter brand",
+   "description": "The brand of the grid meter.",
+   "topic": "grid",
+   "source": "firmware trace"
+  },
+  "ModelHigh_b3": {
+   "name": "Model code, bit 19",
+   "description": "What it does differs by model. The name is ours.",
+   "topic": "identity",
+   "source": "firmware trace"
+  },
+  "ModelHigh_b15": {
+   "name": "Model code, bit 31",
+   "description": "A bit of unknown meaning. The name is ours.",
+   "topic": "identity",
+   "source": "firmware trace"
+  },
+  "SN": {
+   "name": "Serial number",
+   "description": "The unit's serial number: ten ASCII characters, two per register, the first in the low byte. Treat it as private, and as plain text: nothing uses the meaning of the characters.",
+   "words": 5,
+   "topic": "identity",
+   "source": "HMI trace",
+   "was": "SN[0..9]"
+  },
+  "FWCode": {
+   "name": "Firmware family",
+   "description": "Four ASCII characters, two per register, the first in the low byte. It is the part of the firmware version before the dash. The name is ours.",
+   "words": 2,
+   "topic": "identity",
+   "source": "HMI trace",
+   "was": "FWCode[0..3]"
+  },
+  "SlaveVer": {
+   "name": "Safety CPU firmware version",
+   "description": "Firmware version of the redundant (safety) CPU.",
+   "topic": "identity",
+   "source": "HMI trace",
+   "was": "Slave Ver"
+  },
+  "ComVer": {
+   "name": "ARM firmware version",
+   "description": "Firmware version of the communication CPU (ARM), a constant of each build. It decides the unit of HR 176.",
+   "topic": "identity",
+   "source": "HMI trace",
+   "was": "Com Ver"
+  },
+  "CntlVer": {
+   "name": "DSP firmware version",
+   "description": "Firmware version of the control CPU (DSP). Screens show it as two hex digits at the end of the version.",
+   "topic": "identity",
+   "source": "HMI trace",
+   "was": "Cntl Ver"
+  },
+  "FWVer": {
+   "name": "Firmware version code",
+   "description": "A constant 1 of unknown meaning. No screen shows it.",
+   "topic": "identity",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "ResetSetting_EnergyRecordClr": {
+   "name": "Clear the energy counters",
+   "description": "Clears the energy counters and the running time. Write 1 to run it. It is a command, not a stored bit.",
+   "topic": "commands",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf",
+   "was": "ResetSetting.EnergyRecordClr"
+  },
+  "ResetSetting_AlltoDefault": {
+   "name": "Restore default settings",
+   "description": "Puts all settings back to their defaults. Write 1 to run it. It is a command, not a stored bit.",
+   "topic": "commands",
+   "source": "firmware trace",
+   "was": "ResetSetting.AlltoDefault"
+  },
+  "ResetSetting_AdjRatioClr": {
+   "name": "Reset the correction coefficients",
+   "description": "Puts the measurement corrections back to 1.0. Write 1 to run it. It is a command, not a stored bit.",
+   "topic": "commands",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf",
+   "was": "ResetSetting.AdjRatioClr"
+  },
+  "ResetSetting_FaultRecordClr": {
+   "name": "Clear the fault record",
+   "description": "Clears the fault record. Write 1 to run it. It is a command, not a stored bit.",
+   "topic": "commands",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf",
+   "was": "ResetSetting.FaultRecordClr"
+  },
+  "ResetSetting_MonitorData": {
+   "name": "Clear offline monitoring records",
+   "description": "Clears the offline monitoring records, by the Modbus PDF. Write 1 to run it. It is a command, not a stored bit.",
+   "topic": "commands",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf",
+   "was": "ResetSetting.MonitorData"
+  },
+  "ResetSetting_BMSChgSWOn": {
+   "name": "Turn on the BMS charge switch",
+   "description": "Asks the BMS to turn on its charge switch, by the Modbus PDF. Write 1 to run it. It is a command, not a stored bit.",
+   "topic": "commands",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf",
+   "was": "ResetSetting.BMSChgSWOn"
+  },
+  "ResetSetting_BMSDischgSWOn": {
+   "name": "Turn on the BMS discharge switch",
+   "description": "Asks the BMS to turn on its discharge switch, by the Modbus PDF. Write 1 to run it. It is a command, not a stored bit.",
+   "topic": "commands",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf",
+   "was": "ResetSetting.BMSDischgSWOn"
+  },
+  "ResetSetting_InvReboot": {
+   "name": "Restart",
+   "description": "Restarts the unit. Write 1 to run it. It is a command, not a stored bit.",
+   "topic": "commands",
+   "source": "HMI trace",
+   "was": "ResetSetting.InvReboot"
+  },
+  "ResetSetting_rsvd": {
+   "name": "Reserved",
+   "description": "Reserved.",
+   "topic": "commands",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf",
+   "was": "ResetSetting.rsvd"
+  },
+  "Time_Year": {
+   "name": "Clock: year",
+   "description": "Year minus 2000. Set the six clock bytes together, with one 0x10 write.",
+   "topic": "clock",
+   "source": "HMI trace"
+  },
+  "Time_Month": {
+   "name": "Clock: month",
+   "description": "Month. Set the six clock bytes together, with one 0x10 write.",
+   "topic": "clock",
+   "source": "HMI trace"
+  },
+  "Time_Date": {
+   "name": "Clock: day",
+   "description": "Day of the month. Set the six clock bytes together, with one 0x10 write.",
+   "topic": "clock",
+   "source": "HMI trace"
+  },
+  "Time_Hour": {
+   "name": "Clock: hour",
+   "description": "Hour. Set the six clock bytes together, with one 0x10 write.",
+   "topic": "clock",
+   "source": "HMI trace"
+  },
+  "Time_Minute": {
+   "name": "Clock: minute",
+   "description": "Minute. Set the six clock bytes together, with one 0x10 write.",
+   "topic": "clock",
+   "source": "HMI trace"
+  },
+  "Time_Second": {
+   "name": "Clock: second",
+   "description": "Second. Set the six clock bytes together, with one 0x10 write.",
+   "topic": "clock",
+   "source": "HMI trace"
+  },
+  "ComAddr": {
+   "name": "Modbus address",
+   "description": "The unit's own Modbus address. After a write it answers at the new one.",
+   "topic": "communication",
+   "source": "HMI trace",
+   "was": "Com Addr"
+  },
+  "Language": {
+   "name": "Display language",
+   "description": "Language of the display, by the Modbus PDF. Nothing that was traced reads it, and the names of the codes are unproven.",
+   "values": {
+    "0": "English",
+    "1": "German"
+   },
+   "topic": "display",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "PVInputModel": {
+   "name": "PV input mode",
+   "description": "How the PV inputs are wired.",
+   "topic": "pv",
+   "source": "HMI trace"
+  },
+  "FuncEn_EPSEn": {
+   "name": "Off-grid (EPS) output",
+   "description": "Enables the backup output.",
+   "topic": "eps",
+   "source": "HMI trace",
+   "was": "FuncEn.EPSEn"
+  },
+  "FuncEn_OVFLoadDerateEn": {
+   "name": "Over-frequency derating",
+   "description": "Lowers the power at high grid frequency, by the Modbus PDF.",
+   "topic": "grid-protection",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf",
+   "was": "FuncEn.OVFLoadDerateEn"
+  },
+  "FuncEn_DRMSEn": {
+   "name": "Demand response (DRMS)",
+   "description": "Enables demand response, by the Modbus PDF.",
+   "topic": "grid-protection",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf",
+   "was": "FuncEn.DRMSEn"
+  },
+  "FuncEn_LVRTEn": {
+   "name": "Low-voltage ride-through",
+   "description": "Enables low-voltage ride-through, by the Modbus PDF.",
+   "topic": "grid-protection",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf",
+   "was": "FuncEn.LVRTEn"
+  },
+  "FuncEn_AntiIslandEn": {
+   "name": "Anti-islanding",
+   "description": "Enables anti-islanding protection, by the Modbus PDF.",
+   "topic": "grid-protection",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf",
+   "was": "FuncEn.AntiIslandEn"
+  },
+  "FuncEn_NeutralDetectEn": {
+   "name": "Neutral detection",
+   "description": "Enables the check of the neutral or ground connection, by the Modbus PDF.",
+   "topic": "grid-protection",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf",
+   "was": "FuncEn.NeutralDetectEn"
+  },
+  "FuncEn_GridOnPowerSSEn": {
+   "name": "Soft start on the grid",
+   "description": "Raises the power slowly after connecting to the grid, by the Modbus PDF.",
+   "topic": "grid-protection",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf",
+   "was": "FuncEn.GridOnPowerSSEn"
+  },
+  "FuncEn_ACChargeEn": {
+   "name": "AC charging",
+   "description": "Lets the grid charge the battery.",
+   "topic": "ac-charge",
+   "source": "HMI trace",
+   "was": "FuncEn.ACChargeEn"
+  },
+  "FuncEn_SWSeamlesslyEn": {
+   "name": "Seamless off-grid switching",
+   "description": "Switches to backup output without a gap when the grid fails.",
+   "topic": "eps",
+   "source": "HMI trace",
+   "was": "FuncEn.SWSeamlesslyEn"
+  },
+  "FuncEn_SetToStandby": {
+   "name": "Normal or standby",
+   "description": "The run state.",
+   "values": {
+    "0": "Standby",
+    "1": "Normal"
+   },
+   "topic": "commands",
+   "source": "HMI trace",
+   "was": "FuncEn.SetToStandby"
+  },
+  "FuncEn_ForcedDischgEn": {
+   "name": "Forced discharge",
+   "description": "Enables forced discharge in its time windows (HR 82-89).",
+   "topic": "discharge",
+   "source": "HMI trace",
+   "was": "FuncEn.ForcedDischgEn"
+  },
+  "FuncEn_ForcedChgEn": {
+   "name": "PV charge priority",
+   "description": "Charges the battery from PV first. The Modbus PDF calls it forced charging.",
+   "topic": "charge",
+   "source": "HMI trace",
+   "was": "FuncEn.ForcedChgEn"
+  },
+  "FuncEn_ISOEn": {
+   "name": "PV insulation check",
+   "description": "Checks the insulation resistance of the PV strings.",
+   "topic": "pv",
+   "source": "HMI trace",
+   "was": "FuncEn.ISOEn"
+  },
+  "FuncEn_GFCIEn": {
+   "name": "Ground-fault detection",
+   "description": "Enables ground-fault (GFCI) detection, by the Modbus PDF.",
+   "topic": "grid-protection",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf",
+   "was": "FuncEn.GFCIEn"
+  },
+  "FuncEn_DCIEn": {
+   "name": "DC-injection check",
+   "description": "Enables the DC-injection check, by the Modbus PDF.",
+   "topic": "grid-protection",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf",
+   "was": "FuncEn.DCIEn"
+  },
+  "FuncEn_FeedInGridEn": {
+   "name": "Export to grid",
+   "description": "Allows export to the grid.",
+   "topic": "grid",
+   "source": "HMI trace",
+   "was": "FuncEn.FeedInGridEn"
+  },
+  "StartPVVolt": {
+   "name": "PV start voltage",
+   "description": "The PV voltage at which the unit starts to use PV.",
+   "topic": "pv",
+   "source": "HMI trace"
+  },
+  "ConnectTime": {
+   "name": "Grid connect delay",
+   "description": "How long the grid must stay within its limits (HR 25-28) before the unit first connects.",
+   "topic": "grid-protection",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "ReconnectTime": {
+   "name": "Grid reconnect delay",
+   "description": "How long the unit waits after a grid trip before it connects again.",
+   "topic": "grid-protection",
+   "source": "HMI trace"
+  },
   "MaxBackFlow": {
    "name": "Export (feed-in) power limit",
    "description": "Cap on the power sent out to the grid. It only matters while export is enabled (HR 21 bit 15).",
@@ -4900,6 +5312,1035 @@
     },
     {
      "space": "HR",
+     "register": 0,
+     "words": 1,
+     "field": "ModelLow",
+     "unit": "hex",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "default": 39616,
+     "note": "Writes are checked field by field. A change of battery type or power rating rewrites other settings, so write it first.",
+     "high": true,
+     "tranche": 1
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 31,
+     "field": "GridDefaultSel",
+     "unit": "enum",
+     "rating": "medium",
+     "range": {
+      "write": "0-16"
+     },
+     "default": 0,
+     "note": "8 loads set A, anything else set B.",
+     "high": false,
+     "tranche": 1,
+     "offer": [
+      0,
+      16
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 224,
+     "field": "PowerRatingCode",
+     "unit": "enum",
+     "rating": "medium",
+     "range": {
+      "write": "1-7"
+     },
+     "default": 6,
+     "note": "It also sets the current limits in HR 101 and HR 102.",
+     "high": false,
+     "tranche": 1,
+     "offer": [
+      1,
+      7
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 768,
+     "field": "BatteryType",
+     "unit": "enum",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-2",
+      "screen": "0-2"
+     },
+     "default": 2,
+     "note": "A change reloads the battery defaults. 3 is refused.",
+     "high": true,
+     "tranche": 1,
+     "offer": [
+      0,
+      2
+     ],
+     "options": {
+      "0": "No battery",
+      "1": "Lead-acid",
+      "2": "Lithium"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 31744,
+     "field": "LithiumType",
+     "unit": "enum",
+     "rating": "high",
+     "traced": true,
+     "when": "HR 0 bits 8-9 = 2",
+     "range": {
+      "write": "0-31",
+      "screen": "0-23"
+     },
+     "default": 6,
+     "note": "These are the screen's names. The manual says 1 for EG4 batteries.",
+     "high": true,
+     "tranche": 1,
+     "offer": [
+      0,
+      23
+     ],
+     "options": {
+      "0": "Standard",
+      "1": "HinaESS",
+      "2": "Pylon",
+      "3": "Enopte",
+      "4": "MSUN",
+      "5": "GSL1",
+      "6": "Lux",
+      "7": "Aobo",
+      "8": "Dyness",
+      "9": "Stealth",
+      "10": "TeLongMei",
+      "11": "Merit",
+      "12": "BYD",
+      "13": "SHINWA",
+      "14": "WeCo",
+      "15": "Murata",
+      "16": "BITek",
+      "17": "OKSolar",
+      "18": "GW",
+      "19": "Beta",
+      "20": "Revov",
+      "21": "BeebeeJ",
+      "22": "Naxin",
+      "23": "Soltaro"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 31744,
+     "field": "LeadAcidCapacity",
+     "unit": "enum",
+     "rating": "high",
+     "traced": true,
+     "when": "HR 0 bits 8-9 = 1",
+     "range": {
+      "write": "0-31"
+     },
+     "default": 6,
+     "high": true,
+     "tranche": 1,
+     "offer": [
+      0,
+      31
+     ],
+     "options": {
+      "0": "50 Ah",
+      "1": "100 Ah",
+      "2": "150 Ah",
+      "3": "200 Ah",
+      "4": "250 Ah",
+      "5": "300 Ah",
+      "6": "350 Ah",
+      "7": "400 Ah",
+      "8": "450 Ah",
+      "9": "500 Ah",
+      "10": "550 Ah",
+      "11": "600 Ah",
+      "12": "650 Ah",
+      "13": "700 Ah",
+      "14": "750 Ah",
+      "15": "800 Ah",
+      "16": "850 Ah",
+      "17": "900 Ah",
+      "18": "950 Ah",
+      "19": "1000 Ah",
+      "20": "1050 Ah",
+      "21": "1100 Ah",
+      "22": "1150 Ah",
+      "23": "1200 Ah",
+      "24": "1250 Ah",
+      "25": "1300 Ah",
+      "26": "1350 Ah",
+      "27": "1400 Ah",
+      "28": "1450 Ah",
+      "29": "1500 Ah",
+      "30": "1550 Ah",
+      "31": "Custom"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 32768,
+     "field": "ModelLow_b15",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "note": "Set by the defaults. Nothing reads it.",
+     "high": false,
+     "tranche": 1,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 1,
+     "words": 1,
+     "field": "ModelHigh",
+     "unit": "hex",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 11,
+     "high": true,
+     "tranche": 1,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 1,
+     "words": 1,
+     "mask": 1,
+     "field": "AFCIPollEn",
+     "unit": "enum",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "note": "Gates the poll of the arc-fault board on UART4. A hidden screen label calls it Measurement: 0 Meter, 1 CT.",
+     "high": false,
+     "tranche": 1,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 1,
+     "words": 1,
+     "mask": 6,
+     "field": "MeterBrand",
+     "rating": "low",
+     "range": {
+      "write": "0-3"
+     },
+     "default": 1,
+     "note": "Only the UART4 task reads it. What it means here isn't traced.",
+     "high": false,
+     "tranche": 1,
+     "offer": [
+      0,
+      3
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 1,
+     "words": 1,
+     "mask": 8,
+     "field": "ModelHigh_b3",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "note": "Nothing reads it.",
+     "high": false,
+     "tranche": 1,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 1,
+     "words": 1,
+     "mask": 32768,
+     "field": "ModelHigh_b15",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Cleared at every boot. It looks like a test mode.",
+     "high": false,
+     "tranche": 1,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 2,
+     "words": 5,
+     "field": "SN",
+     "unit": "ASCII",
+     "rating": "very high",
+     "traced": true,
+     "note": "Takes only one 0x10 write of all five registers, with the characters 0-9, A-Z and a-z.",
+     "high": true,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 7,
+     "words": 2,
+     "field": "FWCode",
+     "unit": "ASCII",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "none"
+     },
+     "note": "ceaa.",
+     "high": true,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 9,
+     "words": 1,
+     "mask": 255,
+     "field": "SlaveVer",
+     "rating": "not_served",
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 9,
+     "words": 1,
+     "mask": 65280,
+     "field": "ComVer",
+     "unit": "hex",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "none"
+     },
+     "default": 7,
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 10,
+     "words": 1,
+     "mask": 255,
+     "field": "CntlVer",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "none"
+     },
+     "default": 0,
+     "note": "Relayed from the DSP by the safety CPU.",
+     "high": true,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 10,
+     "words": 1,
+     "mask": 65280,
+     "field": "FWVer",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "none"
+     },
+     "default": 1,
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 1,
+     "field": "ResetSetting_EnergyRecordClr",
+     "unit": "command",
+     "rating": "low",
+     "range": {
+      "write": "command"
+     },
+     "note": "What it does here isn't traced.",
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 2,
+     "field": "ResetSetting_AlltoDefault",
+     "unit": "command",
+     "rating": "high",
+     "range": {
+      "write": "command"
+     },
+     "high": true,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 4,
+     "field": "ResetSetting_AdjRatioClr",
+     "unit": "command",
+     "rating": "low",
+     "range": {
+      "write": "command"
+     },
+     "note": "What it does here isn't traced.",
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 8,
+     "field": "ResetSetting_FaultRecordClr",
+     "unit": "command",
+     "rating": "low",
+     "range": {
+      "write": "command"
+     },
+     "note": "What it does here isn't traced.",
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 16,
+     "field": "ResetSetting_MonitorData",
+     "unit": "command",
+     "rating": "low",
+     "range": {
+      "write": "command"
+     },
+     "note": "What it does here isn't traced.",
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 32,
+     "field": "ResetSetting_BMSChgSWOn",
+     "unit": "command",
+     "rating": "low",
+     "range": {
+      "write": "command"
+     },
+     "note": "What it does here isn't traced.",
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 64,
+     "field": "ResetSetting_BMSDischgSWOn",
+     "unit": "command",
+     "rating": "low",
+     "range": {
+      "write": "command"
+     },
+     "note": "What it does here isn't traced.",
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 128,
+     "field": "ResetSetting_InvReboot",
+     "unit": "command",
+     "rating": "high",
+     "range": {
+      "write": "command"
+     },
+     "high": true,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 65280,
+     "field": "ResetSetting_rsvd",
+     "rating": "low",
+     "range": {
+      "write": "command"
+     },
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 12,
+     "words": 1,
+     "mask": 255,
+     "field": "Time_Year",
+     "unit": "year",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "pdf": "17-255"
+     },
+     "default": 20,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      17,
+      255
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 12,
+     "words": 1,
+     "mask": 65280,
+     "field": "Time_Month",
+     "unit": "month",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "pdf": "1-12"
+     },
+     "default": 1,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      12
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 13,
+     "words": 1,
+     "mask": 255,
+     "field": "Time_Date",
+     "unit": "day",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "pdf": "1-31"
+     },
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      31
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 13,
+     "words": 1,
+     "mask": 65280,
+     "field": "Time_Hour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "pdf": "0-23"
+     },
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 14,
+     "words": 1,
+     "mask": 255,
+     "field": "Time_Minute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "pdf": "0-59"
+     },
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 14,
+     "words": 1,
+     "mask": 65280,
+     "field": "Time_Second",
+     "unit": "s",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "pdf": "0-59"
+     },
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 15,
+     "words": 1,
+     "field": "ComAddr",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-150",
+      "boot": "1-150"
+     },
+     "default": 1,
+     "note": "A 0 becomes 1 at boot.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      1,
+      150
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 16,
+     "words": 1,
+     "field": "Language",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "boot": "0-5"
+     },
+     "default": 1,
+     "high": false,
+     "tranche": "—",
+     "offer": [
+      0,
+      5
+     ],
+     "options": {
+      "0": "English",
+      "1": "German"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 20,
+     "words": 1,
+     "field": "PVInputModel",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-7",
+      "screen": "0, 3, 4",
+      "boot": "0, 3, 4"
+     },
+     "default": 4,
+     "note": "Any other value becomes 4 at boot.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      4
+     ],
+     "options": {
+      "0": "DC source input",
+      "3": "both MPPTs on one string",
+      "4": "two separate strings"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 1,
+     "field": "FuncEn_EPSEn",
+     "unit": "bool",
+     "rating": "unused",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 2,
+     "field": "FuncEn_OVFLoadDerateEn",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Reaches the DSP. Its effect isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 4,
+     "field": "FuncEn_DRMSEn",
+     "unit": "bool",
+     "rating": "unused",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 8,
+     "field": "FuncEn_LVRTEn",
+     "unit": "bool",
+     "rating": "unused",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 16,
+     "field": "FuncEn_AntiIslandEn",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Reaches the DSP. Its effect isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 32,
+     "field": "FuncEn_NeutralDetectEn",
+     "unit": "bool",
+     "rating": "unused",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 64,
+     "field": "FuncEn_GridOnPowerSSEn",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Reaches the DSP. Its effect isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 128,
+     "field": "FuncEn_ACChargeEn",
+     "unit": "bool",
+     "rating": "unused",
+     "note": "HR 120 bits 1-3 decide it instead.",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 256,
+     "field": "FuncEn_SWSeamlesslyEn",
+     "unit": "bool",
+     "rating": "unused",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 512,
+     "field": "FuncEn_SetToStandby",
+     "unit": "enum",
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-1",
+      "boot": "1-1"
+     },
+     "default": 1,
+     "note": "Standby doesn't survive a restart.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      1
+     ],
+     "options": {
+      "1": "Normal"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 1024,
+     "field": "FuncEn_ForcedDischgEn",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Reaches the DSP, but its time windows aren't served here. If bits 10 and 11 are both set, a restart clears both.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 2048,
+     "field": "FuncEn_ForcedChgEn",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Reaches the DSP, which never acts on it. PV priority is AC First here (HR 152-157).",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 4096,
+     "field": "FuncEn_ISOEn",
+     "unit": "bool",
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 8192,
+     "field": "FuncEn_GFCIEn",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Reaches the DSP. Its effect isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 16384,
+     "field": "FuncEn_DCIEn",
+     "unit": "bool",
+     "rating": "unused",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 32768,
+     "field": "FuncEn_FeedInGridEn",
+     "unit": "bool",
+     "rating": "very high",
+     "override": "low",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Not published: the owner's decision. Grid defaults 1 and 5 clear it.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 23,
+     "words": 1,
+     "field": "ConnectTime",
+     "unit": "s",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "unused",
+     "range": {
+      "write": "1-255"
+     },
+     "default": 30,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      1,
+      255
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 24,
+     "words": 1,
+     "field": "ReconnectTime",
+     "unit": "s",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "unused",
+     "range": {
+      "write": "1-255"
+     },
+     "default": 60,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      1,
+      255
+     ]
+    },
+    {
+     "space": "HR",
      "register": 103,
      "words": 1,
      "field": "MaxBackFlow",
@@ -7539,6 +8980,1080 @@
      "unit": "ASCII",
      "rating": "medium",
      "high": false
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "field": "ModelLow",
+     "unit": "hex",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "default": 192,
+     "note": "Writes are checked field by field.",
+     "high": true,
+     "tranche": 1.2
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 31,
+     "field": "GridDefaultSel",
+     "rating": "not_assessed",
+     "range": {
+      "write": "0-20"
+     },
+     "default": 0,
+     "note": "Only 0-4 when HR 1 bit 3 is set.",
+     "high": false,
+     "tranche": 1.2,
+     "offer": [
+      0,
+      20
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 224,
+     "field": "PowerRatingCode",
+     "unit": "enum",
+     "rating": "medium",
+     "default": 6,
+     "high": false,
+     "tranche": 1.2
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 768,
+     "field": "BatteryType",
+     "unit": "enum",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-2",
+      "screen": "0-2"
+     },
+     "default": 0,
+     "note": "A change loads no defaults. 3 is refused.",
+     "high": true,
+     "tranche": 1.2,
+     "offer": [
+      0,
+      2
+     ],
+     "options": {
+      "0": "No battery",
+      "1": "Lead-acid",
+      "2": "Lithium"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 31744,
+     "field": "LithiumType",
+     "unit": "enum",
+     "rating": "high",
+     "when": "HR 0 bits 8-9 = 2",
+     "range": {
+      "write": "0-31"
+     },
+     "default": 0,
+     "note": "The manual says 1 for EG4 batteries.",
+     "high": true,
+     "tranche": 1.2,
+     "offer": [
+      0,
+      31
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 31744,
+     "field": "LeadAcidCapacity",
+     "rating": "low",
+     "when": "HR 0 bits 8-9 = 1",
+     "note": "Not used for this here: the capacity is HR 204.",
+     "high": false,
+     "tranche": 1.2,
+     "options": {
+      "0": "50 Ah",
+      "1": "100 Ah",
+      "2": "150 Ah",
+      "3": "200 Ah",
+      "4": "250 Ah",
+      "5": "300 Ah",
+      "6": "350 Ah",
+      "7": "400 Ah",
+      "8": "450 Ah",
+      "9": "500 Ah",
+      "10": "550 Ah",
+      "11": "600 Ah",
+      "12": "650 Ah",
+      "13": "700 Ah",
+      "14": "750 Ah",
+      "15": "800 Ah",
+      "16": "850 Ah",
+      "17": "900 Ah",
+      "18": "950 Ah",
+      "19": "1000 Ah",
+      "20": "1050 Ah",
+      "21": "1100 Ah",
+      "22": "1150 Ah",
+      "23": "1200 Ah",
+      "24": "1250 Ah",
+      "25": "1300 Ah",
+      "26": "1350 Ah",
+      "27": "1400 Ah",
+      "28": "1450 Ah",
+      "29": "1500 Ah",
+      "30": "1550 Ah",
+      "31": "Custom"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 32768,
+     "field": "ModelLow_b15",
+     "rating": "not_assessed",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 1.2,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 1,
+     "words": 1,
+     "field": "ModelHigh",
+     "unit": "hex",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 1.1,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 1,
+     "words": 1,
+     "mask": 1,
+     "field": "AFCIPollEn",
+     "unit": "enum",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 1.1,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "Meter",
+      "1": "CT"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 1,
+     "words": 1,
+     "mask": 6,
+     "field": "MeterBrand",
+     "unit": "enum",
+     "rating": "high",
+     "range": {
+      "write": "0-3"
+     },
+     "default": 0,
+     "note": "2 and 3 have no name.",
+     "high": true,
+     "tranche": 1.1,
+     "offer": [
+      0,
+      3
+     ],
+     "options": {
+      "0": "Eastron",
+      "1": "WattNode"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 1,
+     "words": 1,
+     "mask": 8,
+     "field": "ModelHigh_b3",
+     "rating": "not_assessed",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Limits the values that HR 0 bits 0-4 take.",
+     "high": false,
+     "tranche": 1.1,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 1,
+     "words": 1,
+     "mask": 32768,
+     "field": "ModelHigh_b15",
+     "rating": "not_assessed",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 1.1,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 2,
+     "words": 5,
+     "field": "SN",
+     "unit": "ASCII",
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 7,
+     "words": 2,
+     "field": "FWCode",
+     "unit": "ASCII",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "none"
+     },
+     "note": "FAAB.",
+     "high": true,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 9,
+     "words": 1,
+     "mask": 255,
+     "field": "SlaveVer",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "none"
+     },
+     "default": 0,
+     "note": "0 in emulation.",
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 9,
+     "words": 1,
+     "mask": 65280,
+     "field": "ComVer",
+     "unit": "hex",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "none"
+     },
+     "default": 27,
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 10,
+     "words": 1,
+     "mask": 255,
+     "field": "CntlVer",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "none"
+     },
+     "high": true,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 10,
+     "words": 1,
+     "mask": 65280,
+     "field": "FWVer",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "none"
+     },
+     "default": 1,
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 1,
+     "field": "ResetSetting_EnergyRecordClr",
+     "unit": "command",
+     "rating": "medium",
+     "range": {
+      "write": "command"
+     },
+     "note": "The register reads 1.",
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 2,
+     "field": "ResetSetting_AlltoDefault",
+     "unit": "command",
+     "rating": "high",
+     "range": {
+      "write": "command"
+     },
+     "high": true,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 4,
+     "field": "ResetSetting_AdjRatioClr",
+     "unit": "command",
+     "rating": "medium",
+     "range": {
+      "write": "command"
+     },
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 8,
+     "field": "ResetSetting_FaultRecordClr",
+     "unit": "command",
+     "rating": "medium",
+     "range": {
+      "write": "command"
+     },
+     "note": "Keeps the alarm record.",
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 16,
+     "field": "ResetSetting_MonitorData",
+     "unit": "command",
+     "rating": "low",
+     "range": {
+      "write": "command"
+     },
+     "note": "What it does here isn't traced.",
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 32,
+     "field": "ResetSetting_BMSChgSWOn",
+     "unit": "command",
+     "rating": "low",
+     "range": {
+      "write": "command"
+     },
+     "note": "What it does here isn't traced.",
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 64,
+     "field": "ResetSetting_BMSDischgSWOn",
+     "unit": "command",
+     "rating": "low",
+     "range": {
+      "write": "command"
+     },
+     "note": "What it does here isn't traced.",
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 128,
+     "field": "ResetSetting_InvReboot",
+     "unit": "command",
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "command"
+     },
+     "high": true,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 65280,
+     "field": "ResetSetting_rsvd",
+     "rating": "low",
+     "range": {
+      "write": "command"
+     },
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 12,
+     "words": 1,
+     "mask": 255,
+     "field": "Time_Year",
+     "unit": "year",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "19-255"
+     },
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      19,
+      255
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 12,
+     "words": 1,
+     "mask": 65280,
+     "field": "Time_Month",
+     "unit": "month",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "1-12"
+     },
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      12
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 13,
+     "words": 1,
+     "mask": 255,
+     "field": "Time_Date",
+     "unit": "day",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "1-31"
+     },
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      31
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 13,
+     "words": 1,
+     "mask": 65280,
+     "field": "Time_Hour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-23"
+     },
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 14,
+     "words": 1,
+     "mask": 255,
+     "field": "Time_Minute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-59"
+     },
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 14,
+     "words": 1,
+     "mask": 65280,
+     "field": "Time_Second",
+     "unit": "s",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-59"
+     },
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 15,
+     "words": 1,
+     "field": "ComAddr",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-150"
+     },
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      150
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 16,
+     "words": 1,
+     "field": "Language",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "English",
+      "1": "German"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 20,
+     "words": 1,
+     "field": "PVInputModel",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-7"
+     },
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      7
+     ],
+     "options": {
+      "0": "No PV",
+      "1": "PV1 only",
+      "2": "PV2 only",
+      "3": "PV3 only",
+      "4": "PV1 and PV2 separate",
+      "5": "PV1 and PV3 separate",
+      "6": "PV2 and PV3 separate",
+      "7": "PV1, PV2 and PV3 separate"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 1,
+     "field": "FuncEn_EPSEn",
+     "unit": "bool",
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 2,
+     "field": "FuncEn_OVFLoadDerateEn",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 4,
+     "field": "FuncEn_DRMSEn",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 8,
+     "field": "FuncEn_LVRTEn",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 16,
+     "field": "FuncEn_AntiIslandEn",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 32,
+     "field": "FuncEn_NeutralDetectEn",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 64,
+     "field": "FuncEn_GridOnPowerSSEn",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 128,
+     "field": "FuncEn_ACChargeEn",
+     "unit": "bool",
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 256,
+     "field": "FuncEn_SWSeamlesslyEn",
+     "unit": "bool",
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 512,
+     "field": "FuncEn_SetToStandby",
+     "unit": "enum",
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": true,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "Standby",
+      "1": "Normal"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 1024,
+     "field": "FuncEn_ForcedDischgEn",
+     "unit": "bool",
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 2048,
+     "field": "FuncEn_ForcedChgEn",
+     "unit": "bool",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 4096,
+     "field": "FuncEn_ISOEn",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 8192,
+     "field": "FuncEn_GFCIEn",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 16384,
+     "field": "FuncEn_DCIEn",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 32768,
+     "field": "FuncEn_FeedInGridEn",
+     "unit": "bool",
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Clearing it zeroes HR 103.",
+     "high": true,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 22,
+     "words": 1,
+     "field": "StartPVVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "1400-4500",
+      "pdf": "900-5000"
+     },
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1400,
+      4500
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 23,
+     "words": 1,
+     "field": "ConnectTime",
+     "unit": "s",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "write": "0-600",
+      "manual": "1-600",
+      "pdf": "30-600"
+     },
+     "note": "The manual range is the Lux version's.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      30,
+      600
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 24,
+     "words": 1,
+     "field": "ReconnectTime",
+     "unit": "s",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-3600",
+      "manual": "1-600",
+      "pdf": "0-900"
+     },
+     "note": "The manual range is the Lux version's.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      600
+     ]
     },
     {
      "space": "HR",
@@ -10877,6 +13392,1000 @@
     },
     {
      "space": "HR",
+     "register": 0,
+     "words": 1,
+     "field": "ModelLow",
+     "unit": "hex",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "default": 39552,
+     "note": "Writes are checked field by field. A change of battery type or power rating rewrites other settings, so write it first.",
+     "high": true,
+     "tranche": 1
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 31,
+     "field": "GridDefaultSel",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-16"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 1,
+     "offer": [
+      0,
+      16
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 224,
+     "field": "PowerRatingCode",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "1-7"
+     },
+     "default": 4,
+     "high": false,
+     "tranche": 1,
+     "offer": [
+      1,
+      7
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 768,
+     "field": "BatteryType",
+     "unit": "enum",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-2",
+      "screen": "0-2"
+     },
+     "default": 2,
+     "note": "A change reloads HR 99, 120, 147 and 204. 3 is refused.",
+     "high": true,
+     "tranche": 1,
+     "offer": [
+      0,
+      2
+     ],
+     "options": {
+      "0": "No battery",
+      "1": "Lead-acid",
+      "2": "Lithium"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 31744,
+     "field": "LithiumType",
+     "unit": "enum",
+     "rating": "high",
+     "when": "HR 0 bits 8-9 = 2",
+     "range": {
+      "write": "0-31"
+     },
+     "default": 6,
+     "note": "Which brand each number means is uncertain: the manual gives both 0 and 1 for EG4.",
+     "high": true,
+     "tranche": 1,
+     "offer": [
+      0,
+      31
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 31744,
+     "field": "LeadAcidCapacity",
+     "unit": "enum",
+     "rating": "high",
+     "traced": true,
+     "when": "HR 0 bits 8-9 = 1",
+     "range": {
+      "write": "0-31"
+     },
+     "default": 6,
+     "high": true,
+     "tranche": 1,
+     "offer": [
+      0,
+      31
+     ],
+     "options": {
+      "0": "50 Ah",
+      "1": "100 Ah",
+      "2": "150 Ah",
+      "3": "200 Ah",
+      "4": "250 Ah",
+      "5": "300 Ah",
+      "6": "350 Ah",
+      "7": "400 Ah",
+      "8": "450 Ah",
+      "9": "500 Ah",
+      "10": "550 Ah",
+      "11": "600 Ah",
+      "12": "650 Ah",
+      "13": "700 Ah",
+      "14": "750 Ah",
+      "15": "800 Ah",
+      "16": "850 Ah",
+      "17": "900 Ah",
+      "18": "950 Ah",
+      "19": "1000 Ah",
+      "20": "1050 Ah",
+      "21": "1100 Ah",
+      "22": "1150 Ah",
+      "23": "1200 Ah",
+      "24": "1250 Ah",
+      "25": "1300 Ah",
+      "26": "1350 Ah",
+      "27": "1400 Ah",
+      "28": "1450 Ah",
+      "29": "1500 Ah",
+      "30": "1550 Ah",
+      "31": "Custom"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 32768,
+     "field": "ModelLow_b15",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": false,
+     "tranche": 1,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 1,
+     "words": 1,
+     "field": "ModelHigh",
+     "unit": "hex",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 11,
+     "high": true,
+     "tranche": 1,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 1,
+     "words": 1,
+     "mask": 1,
+     "field": "AFCIPollEn",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": false,
+     "tranche": 1,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 1,
+     "words": 1,
+     "mask": 6,
+     "field": "MeterBrand",
+     "rating": "low",
+     "range": {
+      "write": "0-3"
+     },
+     "default": 1,
+     "note": "What it means here isn't traced.",
+     "high": false,
+     "tranche": 1,
+     "offer": [
+      0,
+      3
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 1,
+     "words": 1,
+     "mask": 8,
+     "field": "ModelHigh_b3",
+     "rating": "medium",
+     "traced": true,
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "note": "Selects split-phase UPS readings (IR 127-130) instead of single ones (IR 20 and 24).",
+     "high": false,
+     "tranche": 1,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 1,
+     "words": 1,
+     "mask": 32768,
+     "field": "ModelHigh_b15",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Lights an unnamed icon.",
+     "high": false,
+     "tranche": 1,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 2,
+     "words": 5,
+     "field": "SN",
+     "unit": "ASCII",
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "none"
+     },
+     "high": true,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 7,
+     "words": 2,
+     "field": "FWCode",
+     "unit": "ASCII",
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "none"
+     },
+     "note": "ccaa.",
+     "high": true,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 9,
+     "words": 1,
+     "mask": 255,
+     "field": "SlaveVer",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "none"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 9,
+     "words": 1,
+     "mask": 65280,
+     "field": "ComVer",
+     "unit": "hex",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "none"
+     },
+     "default": 18,
+     "high": true,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 10,
+     "words": 1,
+     "mask": 255,
+     "field": "CntlVer",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "range": {
+      "write": "none"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 10,
+     "words": 1,
+     "mask": 65280,
+     "field": "FWVer",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "none"
+     },
+     "default": 1,
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 1,
+     "field": "ResetSetting_EnergyRecordClr",
+     "unit": "command",
+     "rating": "medium",
+     "range": {
+      "write": "command"
+     },
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 2,
+     "field": "ResetSetting_AlltoDefault",
+     "unit": "command",
+     "rating": "high",
+     "range": {
+      "write": "command"
+     },
+     "high": true,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 4,
+     "field": "ResetSetting_AdjRatioClr",
+     "unit": "command",
+     "rating": "medium",
+     "range": {
+      "write": "command"
+     },
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 8,
+     "field": "ResetSetting_FaultRecordClr",
+     "unit": "command",
+     "rating": "medium",
+     "range": {
+      "write": "command"
+     },
+     "note": "Clears the warning history too.",
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 16,
+     "field": "ResetSetting_MonitorData",
+     "unit": "command",
+     "rating": "unused",
+     "range": {
+      "write": "command"
+     },
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 32,
+     "field": "ResetSetting_BMSChgSWOn",
+     "unit": "command",
+     "rating": "unused",
+     "range": {
+      "write": "command"
+     },
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 64,
+     "field": "ResetSetting_BMSDischgSWOn",
+     "unit": "command",
+     "rating": "unused",
+     "range": {
+      "write": "command"
+     },
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 128,
+     "field": "ResetSetting_InvReboot",
+     "unit": "command",
+     "rating": "high",
+     "range": {
+      "write": "command"
+     },
+     "high": true,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 65280,
+     "field": "ResetSetting_rsvd",
+     "rating": "unused",
+     "range": {
+      "write": "command"
+     },
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 12,
+     "words": 1,
+     "mask": 255,
+     "field": "Time_Year",
+     "unit": "year",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "20-255"
+     },
+     "default": 20,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      20,
+      255
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 12,
+     "words": 1,
+     "mask": 65280,
+     "field": "Time_Month",
+     "unit": "month",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "1-12"
+     },
+     "default": 1,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      12
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 13,
+     "words": 1,
+     "mask": 255,
+     "field": "Time_Date",
+     "unit": "day",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "1-31"
+     },
+     "default": 1,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      1,
+      31
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 13,
+     "words": 1,
+     "mask": 65280,
+     "field": "Time_Hour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-23"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 14,
+     "words": 1,
+     "mask": 255,
+     "field": "Time_Minute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-59"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 14,
+     "words": 1,
+     "mask": 65280,
+     "field": "Time_Second",
+     "unit": "s",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-59"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 15,
+     "words": 1,
+     "field": "ComAddr",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-150"
+     },
+     "default": 1,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      150
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 16,
+     "words": 1,
+     "field": "Language",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "none"
+     },
+     "default": 1,
+     "high": false,
+     "tranche": "—",
+     "options": {
+      "0": "English",
+      "1": "German"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 20,
+     "words": 1,
+     "field": "PVInputModel",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "range": {
+      "write": "0-4",
+      "screen": "0, 3, 4"
+     },
+     "default": 4,
+     "note": "The screen shows other values as blank.",
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      4
+     ],
+     "options": {
+      "0": "DC source input",
+      "3": "both MPPTs on one string",
+      "4": "two separate strings"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 1,
+     "field": "FuncEn_EPSEn",
+     "unit": "bool",
+     "rating": "unused",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 2,
+     "field": "FuncEn_OVFLoadDerateEn",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 4,
+     "field": "FuncEn_DRMSEn",
+     "unit": "bool",
+     "rating": "unused",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 8,
+     "field": "FuncEn_LVRTEn",
+     "unit": "bool",
+     "rating": "unused",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 16,
+     "field": "FuncEn_AntiIslandEn",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 32,
+     "field": "FuncEn_NeutralDetectEn",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 64,
+     "field": "FuncEn_GridOnPowerSSEn",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 128,
+     "field": "FuncEn_ACChargeEn",
+     "unit": "bool",
+     "rating": "unused",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 256,
+     "field": "FuncEn_SWSeamlesslyEn",
+     "unit": "bool",
+     "rating": "unused",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 512,
+     "field": "FuncEn_SetToStandby",
+     "unit": "enum",
+     "rating": "high",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "Standby",
+      "1": "Normal"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 1024,
+     "field": "FuncEn_ForcedDischgEn",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Setting it reads back 0.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 2048,
+     "field": "FuncEn_ForcedChgEn",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Reaches the DSP, which never acts on it. PV priority is AC First here (HR 152-157).",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 4096,
+     "field": "FuncEn_ISOEn",
+     "unit": "bool",
+     "rating": "high",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": true,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 8192,
+     "field": "FuncEn_GFCIEn",
+     "unit": "bool",
+     "rating": "unused",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 16384,
+     "field": "FuncEn_DCIEn",
+     "unit": "bool",
+     "rating": "unused",
+     "high": false,
+     "tranche": 6
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 32768,
+     "field": "FuncEn_FeedInGridEn",
+     "unit": "bool",
+     "rating": "low",
+     "override": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Not published: the owner's decision.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 23,
+     "words": 1,
+     "field": "ConnectTime",
+     "unit": "s",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "override": "low",
+     "range": {
+      "write": "1-255"
+     },
+     "default": 0,
+     "note": "Only newer firmware uses it, with grid default 3 or 4. Not published: the owner's decision.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      1,
+      255
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 24,
+     "words": 1,
+     "field": "ReconnectTime",
+     "unit": "s",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "override": "low",
+     "range": {
+      "write": "1-255"
+     },
+     "default": 60,
+     "note": "Only newer firmware uses it, with grid default 3 or 4. Not published: the owner's decision.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      1,
+      255
+     ]
+    },
+    {
+     "space": "HR",
      "register": 103,
      "words": 1,
      "field": "MaxBackFlow",
@@ -13472,6 +16981,1052 @@
     },
     {
      "space": "HR",
+     "register": 0,
+     "words": 1,
+     "field": "ModelLow",
+     "unit": "hex",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "default": 0,
+     "high": false,
+     "tranche": 1.1
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 31,
+     "field": "GridDefaultSel",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-31"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 1.1,
+     "offer": [
+      0,
+      31
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 224,
+     "field": "PowerRatingCode",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-7"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 1.1,
+     "offer": [
+      0,
+      7
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 768,
+     "field": "BatteryType",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-3"
+     },
+     "default": 0,
+     "note": "The firmware uses the BMS data only at 2 or more.",
+     "high": false,
+     "tranche": 1.1,
+     "offer": [
+      0,
+      3
+     ],
+     "options": {
+      "0": "No battery",
+      "1": "Lead-acid",
+      "2": "Lithium"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 31744,
+     "field": "LithiumType",
+     "unit": "enum",
+     "rating": "low",
+     "when": "HR 0 bits 8-9 = 2",
+     "range": {
+      "write": "0-31"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 1.1,
+     "offer": [
+      0,
+      31
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 31744,
+     "field": "LeadAcidCapacity",
+     "unit": "enum",
+     "rating": "low",
+     "when": "HR 0 bits 8-9 = 1",
+     "range": {
+      "write": "0-31"
+     },
+     "default": 0,
+     "note": "No use of these bits for lead-acid was traced.",
+     "high": false,
+     "tranche": 1.1,
+     "offer": [
+      0,
+      31
+     ],
+     "options": {
+      "0": "50 Ah",
+      "1": "100 Ah",
+      "2": "150 Ah",
+      "3": "200 Ah",
+      "4": "250 Ah",
+      "5": "300 Ah",
+      "6": "350 Ah",
+      "7": "400 Ah",
+      "8": "450 Ah",
+      "9": "500 Ah",
+      "10": "550 Ah",
+      "11": "600 Ah",
+      "12": "650 Ah",
+      "13": "700 Ah",
+      "14": "750 Ah",
+      "15": "800 Ah",
+      "16": "850 Ah",
+      "17": "900 Ah",
+      "18": "950 Ah",
+      "19": "1000 Ah",
+      "20": "1050 Ah",
+      "21": "1100 Ah",
+      "22": "1150 Ah",
+      "23": "1200 Ah",
+      "24": "1250 Ah",
+      "25": "1300 Ah",
+      "26": "1350 Ah",
+      "27": "1400 Ah",
+      "28": "1450 Ah",
+      "29": "1500 Ah",
+      "30": "1550 Ah",
+      "31": "Custom"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 32768,
+     "field": "ModelLow_b15",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 1.1,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 1,
+     "words": 1,
+     "field": "ModelHigh",
+     "unit": "hex",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 1,
+     "words": 1,
+     "mask": 1,
+     "field": "AFCIPollEn",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 1,
+     "words": 1,
+     "mask": 6,
+     "field": "MeterBrand",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-3"
+     },
+     "default": 0,
+     "note": "What it means here isn't traced.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      3
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 1,
+     "words": 1,
+     "mask": 8,
+     "field": "ModelHigh_b3",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 1,
+     "words": 1,
+     "mask": 32768,
+     "field": "ModelHigh_b15",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 2,
+     "words": 5,
+     "field": "SN",
+     "unit": "ASCII",
+     "rating": "low",
+     "range": {
+      "write": "ignored"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 7,
+     "words": 2,
+     "field": "FWCode",
+     "unit": "ASCII",
+     "rating": "medium",
+     "range": {
+      "write": "ignored"
+     },
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 9,
+     "words": 1,
+     "mask": 255,
+     "field": "SlaveVer",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "ignored"
+     },
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 9,
+     "words": 1,
+     "mask": 65280,
+     "field": "ComVer",
+     "unit": "hex",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "ignored"
+     },
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 10,
+     "words": 1,
+     "mask": 255,
+     "field": "CntlVer",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "ignored"
+     },
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 10,
+     "words": 1,
+     "mask": 65280,
+     "field": "FWVer",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "ignored"
+     },
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 1,
+     "field": "ResetSetting_EnergyRecordClr",
+     "unit": "command",
+     "rating": "low",
+     "range": {
+      "write": "command"
+     },
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 2,
+     "field": "ResetSetting_AlltoDefault",
+     "unit": "command",
+     "rating": "medium",
+     "range": {
+      "write": "command"
+     },
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 4,
+     "field": "ResetSetting_AdjRatioClr",
+     "unit": "command",
+     "rating": "low",
+     "range": {
+      "write": "command"
+     },
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 8,
+     "field": "ResetSetting_FaultRecordClr",
+     "unit": "command",
+     "rating": "low",
+     "range": {
+      "write": "command"
+     },
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 16,
+     "field": "ResetSetting_MonitorData",
+     "unit": "command",
+     "rating": "low",
+     "range": {
+      "write": "command"
+     },
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 32,
+     "field": "ResetSetting_BMSChgSWOn",
+     "unit": "command",
+     "rating": "low",
+     "range": {
+      "write": "command"
+     },
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 64,
+     "field": "ResetSetting_BMSDischgSWOn",
+     "unit": "command",
+     "rating": "low",
+     "range": {
+      "write": "command"
+     },
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 128,
+     "field": "ResetSetting_InvReboot",
+     "unit": "command",
+     "rating": "low",
+     "range": {
+      "write": "command"
+     },
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 65280,
+     "field": "ResetSetting_rsvd",
+     "rating": "low",
+     "range": {
+      "write": "command"
+     },
+     "high": false,
+     "tranche": "0 cmd"
+    },
+    {
+     "space": "HR",
+     "register": 12,
+     "words": 1,
+     "mask": 255,
+     "field": "Time_Year",
+     "unit": "year",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "19-255"
+     },
+     "default": 17,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      19,
+      255
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 12,
+     "words": 1,
+     "mask": 65280,
+     "field": "Time_Month",
+     "unit": "month",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "1-12"
+     },
+     "default": 1,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      1,
+      12
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 13,
+     "words": 1,
+     "mask": 255,
+     "field": "Time_Date",
+     "unit": "day",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "1-31"
+     },
+     "default": 1,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      1,
+      31
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 13,
+     "words": 1,
+     "mask": 65280,
+     "field": "Time_Hour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-23"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 14,
+     "words": 1,
+     "mask": 255,
+     "field": "Time_Minute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-59"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 14,
+     "words": 1,
+     "mask": 65280,
+     "field": "Time_Second",
+     "unit": "s",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-59"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 15,
+     "words": 1,
+     "field": "ComAddr",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-150"
+     },
+     "default": 1,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      150
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 16,
+     "words": 1,
+     "field": "Language",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "English",
+      "1": "German"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 20,
+     "words": 1,
+     "field": "PVInputModel",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-7"
+     },
+     "default": 0,
+     "note": "The names are the Modbus PDF's. No value was seen to change anything.",
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      7
+     ],
+     "options": {
+      "0": "No PV",
+      "1": "PV1 only",
+      "2": "PV2 only",
+      "3": "PV3 only",
+      "4": "PV1 and PV2 separate",
+      "5": "PV1 and PV3 separate",
+      "6": "PV2 and PV3 separate",
+      "7": "PV1, PV2 and PV3 separate"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 1,
+     "field": "FuncEn_EPSEn",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": false,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 2,
+     "field": "FuncEn_OVFLoadDerateEn",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 4,
+     "field": "FuncEn_DRMSEn",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": false,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 8,
+     "field": "FuncEn_LVRTEn",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 16,
+     "field": "FuncEn_AntiIslandEn",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": false,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 32,
+     "field": "FuncEn_NeutralDetectEn",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 64,
+     "field": "FuncEn_GridOnPowerSSEn",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": false,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 128,
+     "field": "FuncEn_ACChargeEn",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 256,
+     "field": "FuncEn_SWSeamlesslyEn",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 512,
+     "field": "FuncEn_SetToStandby",
+     "unit": "enum",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": false,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "Standby",
+      "1": "Normal"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 1024,
+     "field": "FuncEn_ForcedDischgEn",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 2048,
+     "field": "FuncEn_ForcedChgEn",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 4096,
+     "field": "FuncEn_ISOEn",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": false,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 8192,
+     "field": "FuncEn_GFCIEn",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": false,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 16384,
+     "field": "FuncEn_DCIEn",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": false,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 32768,
+     "field": "FuncEn_FeedInGridEn",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "note": "Clearing it zeroes HR 103.",
+     "high": false,
+     "tranche": 3.4,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 22,
+     "words": 1,
+     "field": "StartPVVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "range": {
+      "write": "1000-3700"
+     },
+     "default": 1200,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      1000,
+      3700
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 23,
+     "words": 1,
+     "field": "ConnectTime",
+     "unit": "s",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-600"
+     },
+     "default": 30,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      600
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 24,
+     "words": 1,
+     "field": "ReconnectTime",
+     "unit": "s",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-3600"
+     },
+     "default": 30,
+     "high": false,
+     "tranche": 6,
+     "offer": [
+      0,
+      3600
+     ]
+    },
+    {
+     "space": "HR",
      "register": 103,
      "words": 1,
      "field": "MaxBackFlow",
@@ -13899,6 +18454,945 @@
       "1": "grid",
       "2": "generator"
      }
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "field": "ModelLow",
+     "unit": "hex",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "default": 0,
+     "note": "Refused with bits 8-9 = 3. An accepted write asks for a restart, so don't write it from a config.",
+     "high": false
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 31,
+     "field": "GridDefaultSel",
+     "unit": "enum",
+     "rating": "low",
+     "range": {
+      "write": "0-20"
+     },
+     "default": 0,
+     "note": "Only 0-4 when HR 1 bit 3 is set.",
+     "high": false,
+     "offer": [
+      0,
+      20
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 224,
+     "field": "PowerRatingCode",
+     "rating": "not_assessed",
+     "range": {
+      "write": "0-7"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      7
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 768,
+     "field": "BatteryType",
+     "unit": "enum",
+     "rating": "not_assessed",
+     "range": {
+      "write": "0-2"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      2
+     ],
+     "options": {
+      "0": "No battery",
+      "1": "Lead-acid",
+      "2": "Lithium"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 31744,
+     "field": "LithiumType",
+     "rating": "not_assessed",
+     "when": "HR 0 bits 8-9 = 2",
+     "range": {
+      "write": "0-31"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      31
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 31744,
+     "field": "LeadAcidCapacity",
+     "rating": "not_assessed",
+     "when": "HR 0 bits 8-9 = 1",
+     "range": {
+      "write": "0-31"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      31
+     ],
+     "options": {
+      "0": "50 Ah",
+      "1": "100 Ah",
+      "2": "150 Ah",
+      "3": "200 Ah",
+      "4": "250 Ah",
+      "5": "300 Ah",
+      "6": "350 Ah",
+      "7": "400 Ah",
+      "8": "450 Ah",
+      "9": "500 Ah",
+      "10": "550 Ah",
+      "11": "600 Ah",
+      "12": "650 Ah",
+      "13": "700 Ah",
+      "14": "750 Ah",
+      "15": "800 Ah",
+      "16": "850 Ah",
+      "17": "900 Ah",
+      "18": "950 Ah",
+      "19": "1000 Ah",
+      "20": "1050 Ah",
+      "21": "1100 Ah",
+      "22": "1150 Ah",
+      "23": "1200 Ah",
+      "24": "1250 Ah",
+      "25": "1300 Ah",
+      "26": "1350 Ah",
+      "27": "1400 Ah",
+      "28": "1450 Ah",
+      "29": "1500 Ah",
+      "30": "1550 Ah",
+      "31": "Custom"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 0,
+     "words": 1,
+     "mask": 32768,
+     "field": "ModelLow_b15",
+     "rating": "not_assessed",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 1,
+     "words": 1,
+     "field": "ModelHigh",
+     "unit": "hex",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-65535"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 1,
+     "words": 1,
+     "mask": 1,
+     "field": "AFCIPollEn",
+     "rating": "not_assessed",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 1,
+     "words": 1,
+     "mask": 6,
+     "field": "MeterBrand",
+     "rating": "not_assessed",
+     "range": {
+      "write": "0-3"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      3
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 1,
+     "words": 1,
+     "mask": 8,
+     "field": "ModelHigh_b3",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "Limits the values that HR 0 bits 0-4 take.",
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 1,
+     "words": 1,
+     "mask": 32768,
+     "field": "ModelHigh_b15",
+     "rating": "not_assessed",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 2,
+     "words": 5,
+     "field": "SN",
+     "unit": "ASCII",
+     "rating": "high",
+     "range": {
+      "write": "0-65535"
+     },
+     "high": true,
+     "offer": [
+      0,
+      65535
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 7,
+     "words": 2,
+     "field": "FWCode",
+     "unit": "ASCII",
+     "rating": "high",
+     "range": {
+      "write": "none"
+     },
+     "note": "IAAB.",
+     "high": true
+    },
+    {
+     "space": "HR",
+     "register": 9,
+     "words": 1,
+     "mask": 255,
+     "field": "SlaveVer",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "unused",
+     "range": {
+      "write": "none"
+     },
+     "default": 0,
+     "high": false
+    },
+    {
+     "space": "HR",
+     "register": 9,
+     "words": 1,
+     "mask": 65280,
+     "field": "ComVer",
+     "unit": "hex",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "none"
+     },
+     "default": 22,
+     "high": false
+    },
+    {
+     "space": "HR",
+     "register": 10,
+     "words": 1,
+     "mask": 255,
+     "field": "CntlVer",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "unused",
+     "range": {
+      "write": "none"
+     },
+     "default": 0,
+     "high": false
+    },
+    {
+     "space": "HR",
+     "register": 10,
+     "words": 1,
+     "mask": 65280,
+     "field": "FWVer",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "none"
+     },
+     "default": 1,
+     "high": false
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 1,
+     "field": "ResetSetting_EnergyRecordClr",
+     "unit": "command",
+     "rating": "medium",
+     "range": {
+      "write": "command"
+     },
+     "high": false
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 2,
+     "field": "ResetSetting_AlltoDefault",
+     "unit": "command",
+     "rating": "medium",
+     "range": {
+      "write": "command"
+     },
+     "high": false
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 4,
+     "field": "ResetSetting_AdjRatioClr",
+     "unit": "command",
+     "rating": "low",
+     "range": {
+      "write": "command"
+     },
+     "high": false
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 8,
+     "field": "ResetSetting_FaultRecordClr",
+     "unit": "command",
+     "rating": "low",
+     "range": {
+      "write": "command"
+     },
+     "high": false
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 16,
+     "field": "ResetSetting_MonitorData",
+     "unit": "command",
+     "rating": "not_assessed",
+     "range": {
+      "write": "command"
+     },
+     "high": false
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 32,
+     "field": "ResetSetting_BMSChgSWOn",
+     "unit": "command",
+     "rating": "not_assessed",
+     "range": {
+      "write": "command"
+     },
+     "high": false
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 64,
+     "field": "ResetSetting_BMSDischgSWOn",
+     "unit": "command",
+     "rating": "not_assessed",
+     "range": {
+      "write": "command"
+     },
+     "high": false
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 128,
+     "field": "ResetSetting_InvReboot",
+     "unit": "command",
+     "rating": "medium",
+     "range": {
+      "write": "command"
+     },
+     "high": false
+    },
+    {
+     "space": "HR",
+     "register": 11,
+     "words": 1,
+     "mask": 65280,
+     "field": "ResetSetting_rsvd",
+     "rating": "not_assessed",
+     "range": {
+      "write": "command"
+     },
+     "high": false
+    },
+    {
+     "space": "HR",
+     "register": 12,
+     "words": 1,
+     "mask": 255,
+     "field": "Time_Year",
+     "unit": "year",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "write": "19-255"
+     },
+     "default": 17,
+     "high": true,
+     "offer": [
+      19,
+      255
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 12,
+     "words": 1,
+     "mask": 65280,
+     "field": "Time_Month",
+     "unit": "month",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "write": "1-12"
+     },
+     "default": 1,
+     "high": true,
+     "offer": [
+      1,
+      12
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 13,
+     "words": 1,
+     "mask": 255,
+     "field": "Time_Date",
+     "unit": "day",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "write": "1-31"
+     },
+     "default": 1,
+     "high": true,
+     "offer": [
+      1,
+      31
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 13,
+     "words": 1,
+     "mask": 65280,
+     "field": "Time_Hour",
+     "unit": "h",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "write": "0-23"
+     },
+     "default": 0,
+     "high": true,
+     "offer": [
+      0,
+      23
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 14,
+     "words": 1,
+     "mask": 255,
+     "field": "Time_Minute",
+     "unit": "min",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "write": "0-59"
+     },
+     "default": 0,
+     "high": true,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 14,
+     "words": 1,
+     "mask": 65280,
+     "field": "Time_Second",
+     "unit": "s",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "write": "0-59"
+     },
+     "default": 0,
+     "high": true,
+     "offer": [
+      0,
+      59
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 15,
+     "words": 1,
+     "field": "ComAddr",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "range": {
+      "write": "0-150"
+     },
+     "default": 1,
+     "high": false,
+     "offer": [
+      0,
+      150
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 16,
+     "words": 1,
+     "field": "Language",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "English",
+      "1": "German"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 1,
+     "field": "FuncEn_EPSEn",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 2,
+     "field": "FuncEn_OVFLoadDerateEn",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 4,
+     "field": "FuncEn_DRMSEn",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 8,
+     "field": "FuncEn_LVRTEn",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 16,
+     "field": "FuncEn_AntiIslandEn",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 32,
+     "field": "FuncEn_NeutralDetectEn",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 64,
+     "field": "FuncEn_GridOnPowerSSEn",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 128,
+     "field": "FuncEn_ACChargeEn",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 256,
+     "field": "FuncEn_SWSeamlesslyEn",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 512,
+     "field": "FuncEn_SetToStandby",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "note": "Every boot sets it back to 1, and it has no effect.",
+     "high": false,
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "Standby",
+      "1": "Normal"
+     }
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 1024,
+     "field": "FuncEn_ForcedDischgEn",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 2048,
+     "field": "FuncEn_ForcedChgEn",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 4096,
+     "field": "FuncEn_ISOEn",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 8192,
+     "field": "FuncEn_GFCIEn",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 16384,
+     "field": "FuncEn_DCIEn",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 21,
+     "words": 1,
+     "mask": 32768,
+     "field": "FuncEn_FeedInGridEn",
+     "rating": "inherited",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 1,
+     "high": false,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 22,
+     "words": 1,
+     "field": "StartPVVolt",
+     "rating": "inherited",
+     "range": {
+      "write": "1400-4500"
+     },
+     "default": 1400,
+     "high": false,
+     "offer": [
+      1400,
+      4500
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 23,
+     "words": 1,
+     "field": "ConnectTime",
+     "rating": "inherited",
+     "range": {
+      "write": "0-600"
+     },
+     "default": 300,
+     "high": false,
+     "offer": [
+      0,
+      600
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 24,
+     "words": 1,
+     "field": "ReconnectTime",
+     "unit": "s",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "range": {
+      "write": "0-3600"
+     },
+     "default": 300,
+     "high": true,
+     "offer": [
+      0,
+      3600
+     ]
     },
     {
      "space": "HR",
