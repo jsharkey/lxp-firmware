@@ -43,7 +43,7 @@
 |---|---|---|---|---|---|---|---|
 | IR 12 | VacR | V | 0.1 | 1 | yes | very high | yes (area 6, grid V (grid branch)) |
 | IR 13 | GenVoltMirror | V | 0.1 | 1 | yes | high | yes (area 6, V in the generator branch: the same RAM as IR 121) |
-| IR 14 | StatusFlags | bitfield | — | — | no | low | no |
+| IR 14 | StatusFlags | bits | — | — | no | low | no |
 
 ### Where the data comes from
 

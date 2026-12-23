@@ -4,13 +4,14 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | models | name | description | metadata source |
 |---|---|---|---|---|---|
-| IR 64 | Tinner | all | Internal ring temperature | A board temperature in whole °C, signed (the inverter holds it at 0.1 °C; the register truncates). 12000XP: not served (constant 0). 18kPV: the LCD's T0, the low-voltage (BDC) board, so not the Modbus PDF's "internal ring". 6000XP: a temperature from the USART1 frame; which sensor isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 65 | Tradiator1 | all | Radiator temperature 1 (HMI `T1`, I/O board) | Power-stage temperature in whole °C, signed. 12000XP: HMI and manual `T1`, the I/O board; 18kPV: LCD `T1`, the transformer (BDC(TF)) point; 6000XP: the thermistor channel in the same role as the 12000XP's (physical sensor not proven). The manual's warning/fault limits aren't checked on the ARM: the over-temperature bits come in already set from another processor. | HMI trace |
-| IR 66 | Tradiator2 | all | Radiator temperature 2 (HMI `T2`, motherboard) | Power-stage temperature in whole °C, signed. 12000XP: HMI and manual `T2`, the motherboard; 18kPV: LCD `T2`, the inverter board; 6000XP: the same role as the 12000XP's channel (physical sensor not proven). Limits not checked on the ARM, as for IR 65. | HMI trace |
-| IR 67 | Tbat | 12000XP, 6000XP | Battery temperature | 12000XP: not served (constant 0). 6000XP: a temperature from the USART1 frame; whether it's the battery's isn't traced. Battery cell temperatures come from the BMS on IR 103/104. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 67 | OcpCount | 18kPV, XR 60 | Over-current trip count | One 16-bit counter of the DSP's hardware over-current (cycle-by-cycle) trips, raw, no unit, wraps at 65535. The grid on/off count printed next to it on the LCD is IR 14. | HMI trace |
+| IR 64 | Tinner | all | Internal temperature | A board temperature, without its decimal. Which sensor it is depends on the model. **18kPV:** The LCD's T0: the low-voltage (BDC) board. **6000XP:** Which sensor it is isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 65 | Tradiator1 | all | Radiator temperature 1 | A power-stage temperature, without its decimal. The place it is measured depends on the model. **12000XP:** The I/O board, T1 on the HMI and in the manual. **18kPV:** The LCD's T1: the transformer, BDC(TF). **6000XP:** Plays the same role as the 12000XP's. The sensor itself isn't proven. | HMI trace |
+| IR 66 | Tradiator2 | all | Radiator temperature 2 | Another power-stage temperature, without its decimal. The place it is measured depends on the model. **12000XP:** The motherboard, T2 on the HMI and in the manual. **18kPV:** The LCD's T2: the inverter board. **6000XP:** Plays the same role as the 12000XP's. The sensor itself isn't proven. **XR 60:** It drives the cooling fan like the other three. Which part it measures isn't known. | HMI trace |
+| IR 67 | OcpCount | 12000XP, 18kPV, XR 60 | Over-current trip count | How often the hardware over-current protection has tripped. Wraps at 65535. | HMI trace |
+| IR 67 | Tbat | 6000XP | Battery temperature | The Modbus PDF's name for this temperature. The battery's own cell temperatures are IR 103 and 104. **6000XP:** Whether it is the battery's isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 `models` says where a row applies; a register with two meanings has two rows ([rules](provenance.md#registers-whose-meaning-differs)).
 
@@ -41,12 +42,13 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 64 | Tinner | — | — | — | no | n/a (not served) | no |
 | IR 65 | Tradiator1 | °C | 1 (signed) | 0 | yes | very high | no |
 | IR 66 | Tradiator2 | °C | 1 (signed) | 0 | yes | very high | no |
-| IR 67 | Tbat | — | — | — | no | n/a (not served) | no |
+| IR 67 | OcpCount | — | — | — | no | n/a (not served) | no |
 
 ### Where the data comes from
 
@@ -76,6 +78,7 @@ The manual's limits: T1 normal below 87 °C, warning above 87 °C, fault at 95 �
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 64 68` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 64 | Tinner | °C | 1 (signed) | 0 | yes | high | no |
@@ -122,6 +125,7 @@ The manual's limits: T1 normal below 87 °C, warning above 87 °C, fault at 95 �
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 64 | Tinner | °C | 1 (signed) | 0 | no | medium | no |
@@ -159,6 +163,7 @@ The 6000XP manual gives NTC limits (p.56 W013, p.59 E025) but no reading of any 
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 64 | Tinner | °C | 1 (signed) | 0 | no | low name, medium unit | no |

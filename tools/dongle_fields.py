@@ -92,8 +92,8 @@ GB_SERVED = {
           "88-89, 92-93, 96-97, 100-101, 104-105, 108-109, 112-113, 116-117, 120-131, 500-519, "
           "555-593, 595-599"}
 RATING = r"(?:very high|high|medium|low|conflict)"
-# "—" (not yet assessed), "high", "high name, medium unit", "high (user override, provisional)", "n/a (unused)"
-CONFIDENCE = re.compile(rf"(?:{RATING}(?: [a-z/]+(?:, {RATING} [a-z/]+)+)?"
+# "—" (not yet assessed), "high", "high name, medium unit", "very high low word, high high word", "high (user override, provisional)", "n/a (unused)"
+CONFIDENCE = re.compile(rf"(?:{RATING}(?: [a-z/]+(?: word)?(?:, {RATING} [a-z/]+(?: word)?)+)?"
                         r"(?: \(user override(?:, provisional)?\))?|n/a \((?:not served|unused)\)|—)")
 # "n/a (inherited)": served from the settings block shared with the inverters, but unused here
 GB_CONFIDENCE = re.compile(CONFIDENCE.pattern + r"|n/a \(inherited\)")

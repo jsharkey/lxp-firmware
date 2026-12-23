@@ -4,9 +4,10 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 120 | VBusP | Positive half-bus voltage | Positive half of the inverter's split DC bus, in 0.1 V, relayed from the USART2 bank and served raw. The negative half (`VbusN`) is not in IR 0-199 (12000XP serves it as IR 554). | HMI trace |
+| IR 120 | VBusP | Positive half-bus voltage | Voltage of the positive half of the DC bus. **12000XP:** The negative half is IR 554. | HMI trace |
 
 ## Behavior
 
@@ -19,6 +20,7 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 120 | VBusP | V | 0.1 | 1 | yes | very high | no |
@@ -37,6 +39,7 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 120 121` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 120 | VBusP | V | 0.1 | 1 | yes | very high | no |
@@ -61,6 +64,7 @@ links it from its p.52 QR code.
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 120 | VBusP | V | 0.1 | 1 | no | very high | no |
@@ -78,6 +82,7 @@ links it from its p.52 QR code.
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 120 | VBusP | V | 0.1 | 1 | no | low name, medium unit | no |

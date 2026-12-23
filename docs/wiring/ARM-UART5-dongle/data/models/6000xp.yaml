@@ -50,13 +50,80 @@ IR:
   54: {field: Eeps_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high}
   56: {field: Etogrid_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, override: low}
   58: {field: Etouser_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 8 (grid/generator), page 9; LCD traced"}
+  60: {field: FaultCode, unit: bits, scale: 1, decimals: 0, rating: {low word: very high, high word: high}, traced: true, home: "area 4 (code field), fault code; LCD traced", note: "The bits are the codes in the manual's fault table (13.3). They aren't rated one by one yet."}
+  62: {field: WarningCode, unit: bits, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 4 (code field), warning code when no fault; LCD traced", note: "The bits are the codes in the manual's warning table (13.2). They aren't rated one by one yet."}
+  64: {field: Tinner, unit: °C, scale: 1, decimals: 0, rating: medium, note: "Which sensor it is isn't traced."}
+  65: {field: Tradiator1, unit: °C, scale: 1, decimals: 0, rating: very high, note: "Plays the same role as the 12000XP's. The sensor itself isn't proven."}
+  66: {field: Tradiator2, unit: °C, scale: 1, decimals: 0, rating: very high, note: "Plays the same role as the 12000XP's. The sensor itself isn't proven."}
+  67: {field: Tbat, unit: °C, scale: 1, decimals: 0, rating: medium, note: "Whether it is the battery's isn't traced."}
+  68: {field: Uart4Status, rating: low, unconfirmed: true}
+  69: {field: RunningTime, unit: s, scale: 1, decimals: 0, rating: medium}
+  71 b0-3: {field: AutoTestStart, unit: enum, scale: 1, decimals: 0, rating: low}
+  71 b4-7: {field: ubAutoTestStatus, unit: enum, scale: 1, decimals: 0, rating: low}
+  71 b8-11: {field: ubAutoTestStep, unit: enum, scale: 1, decimals: 0, rating: low}
+  72: {field: wAutoTestLimit, unit: V or Hz, scale: "0.1 V / 0.01 Hz (by step)", decimals: "1 / 2", rating: low}
+  73: {field: uwAutoTestDefaultTime, unit: ms, scale: 1, decimals: 0, rating: low}
+  74: {field: uwAutoTestTripValue, unit: V or Hz, scale: "0.1 V / 0.01 Hz (by step)", decimals: "1 / 2", rating: low}
+  75: {field: uwAutoTestTripTime, unit: ms, scale: 1, decimals: 0, rating: low}
+  76: {field: StatusBits76, rating: low, unconfirmed: true}
+  77 b0: {field: ACInputType, unit: enum, scale: 1, decimals: 0, rating: high, traced: true, home: "area 8: icon 34.04 / 34.08, traced; GRIDA/GRIDB p.39"}
+  77 b1: {field: ACCoupleFlow, unit: bool, rating: low}
+  77 b2: {field: ACCoupleActive, unit: bool, rating: high, traced: true, home: "area 8: adds the AC-couple power page, page 10; LCD traced", note: "Enabled (HR 179 bit 11) and engaged."}
+  77 b3: {field: SmartLoadFlow, unit: bool, rating: low}
+  77 b4: {field: SmartLoadActive, unit: bool, rating: medium, override: high, provisional: true, note: "Enabled (HR 179 bit 13) and engaged. The rating waits for a test on a real unit."}
+  77 b5: {field: StatusBit77_5, unit: bool, rating: low}
+  77 b6-15: {field: StatusBits77_6, unit: bits, rating: low}
+  79: {field: BatPackGroups, scale: 1, decimals: 0, rating: low, unconfirmed: true}
+  80: {field: BatTypeEcho, rating: low, unconfirmed: true}
+  81: {field: MaxChgCurr, unit: A, scale: 0.1, decimals: 1, rating: very high, note: "A working value: it moves slowly toward the BMS's limit and drops as the battery nears full."}
+  82: {field: MaxDischgCurr, unit: A, scale: 0.1, decimals: 1, rating: high, note: "A working value: it moves slowly toward the BMS's limit."}
+  83: {field: ChargeVoltRef, unit: V, scale: 0.1, decimals: 1, rating: very high, note: "The lower of the BMS's limit and HR 99."}
+  84: {field: DischgCutVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, note: "Only some battery protocols fill it in; it reads 0 with the others, EG4-LL included."}
+  85: {field: BatStatus0_BMS, scale: 1, decimals: 0, rating: low, note: "Not traced."}
+  86: {field: BatStatus1_BMS, scale: 1, decimals: 0, rating: low, note: "Not traced."}
+  87: {field: BatStatus2_BMS, unit: bits, scale: 1, decimals: 0, rating: medium}
+  88: {field: BatStatus3_BMS, unit: bits, scale: 1, decimals: 0, rating: low, note: "Not traced."}
+  89: {field: BatStatus4_BMS, unit: bits, scale: 1, decimals: 0, rating: low, note: "Not traced."}
+  90: {field: BatStatus5_BMS, scale: 1, decimals: 0, rating: low, unconfirmed: true}
+  91: {field: BatStatus6_BMS, scale: 1, decimals: 0, rating: low, unconfirmed: true}
+  92: {field: BatStatus7_BMS, scale: 1, decimals: 0, rating: low, unconfirmed: true}
+  93: {field: BatStatus8_BMS, scale: 1, decimals: 0, rating: low, unconfirmed: true}
+  94: {field: BatStatus9_BMS, scale: 1, decimals: 0, rating: low, unconfirmed: true}
+  95: {field: BatStatus_INV, unit: bits, scale: 1, decimals: 0, rating: low}
+  96: {field: BatParallelNum, unit: count, scale: 1, decimals: 0, rating: medium}
+  97: {field: BatCapacity, unit: Ah, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 3 (battery), page 4; LCD traced"}
+  98: {field: BatCurrent_BMS, unit: A, scale: 0.1, decimals: 1, rating: high, note: "Reads 0 with some battery protocols."}
+  99: {field: FaultCode_BMS, unit: bits, scale: 1, decimals: 0, rating: high}
+  100: {field: WarningCode_BMS, unit: bits, scale: 1, decimals: 0, rating: high}
+  101: {field: MaxCellVolt_BMS, unit: V, scale: 0.001, decimals: 3, rating: very high}
+  102: {field: MinCellVolt_BMS, unit: V, scale: 0.001, decimals: 3, rating: very high}
+  103: {field: MaxCellTemp_BMS, unit: °C, scale: 0.1, decimals: 1, rating: very high}
+  104: {field: MinCellTemp_BMS, unit: °C, scale: 0.1, decimals: 1, rating: very high}
+  105: {field: DspWord105, decimals: 0, rating: low, note: "Live. Probably a second battery-side voltage, in the unit of IR 107."}
+  106: {field: CycleCnt_BMS, unit: count, scale: 1, decimals: 0, rating: very high}
+  107: {field: BatVoltSample_INV, unit: V, scale: 0.1, decimals: 1, rating: very high}
+  113 b0-1: {field: MasterOrSlave, unit: enum, scale: 1, decimals: 0, rating: medium, home: "manual only, untraced: p.37 LCD area 1 (parallel info, p.27), host/slave", values: {0: "master, no parallel system", 1: "master, single-phase system", 2: not master, 3: "master, three-phase system"}, note: "A master sends its HR 112 setting."}
+  113 b2-3: {field: SingleOrThreePhase, unit: enum, scale: 1, decimals: 0, rating: high, traced: true, home: "manual only, untraced: p.37 LCD area 1 (parallel info, p.27), phase"}
+  113 b8-15: {field: ParallelNum, unit: count, scale: 1, decimals: 0, rating: very high, traced: true, home: "manual only, untraced: p.37 LCD area 1 (parallel info, p.27), count", note: "The manual allows up to 16 units."}
+  115: {field: SerialNumber, unit: ASCII, rating: high, home: "manual only, untraced: p.37 LCD area 1, serial number"}
+  120: {field: VBusP, unit: V, scale: 0.1, decimals: 1, rating: very high}
   121: {field: GenVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, home_note: "LCD trace: the area 8 Gen1/Gen2 V pages show IR 195/196, not this RAM", note: "The same RAM as IR 13. Which leg or line it is isn't traced."}
   122: {field: GenFreq, unit: Hz, scale: 0.01, decimals: 2, screen_decimals: 1, rating: very high, traced: true, home: "area 8 (grid/generator), page 6; LCD traced"}
   # Served, but the names are only the Modbus PDF's and nothing confirms them here.
   123: {field: GenPower, rating: low, unconfirmed: true}
   124: {field: Egen_day, rating: low, unconfirmed: true}
-  125: {field: ArmFlags, unit: bitfield, rating: low}
+  125: {field: ArmFlags, unit: bits, rating: low}
   126 b8: {field: ACFirstActive, rating: medium, override: high}
+  127: {field: EPSVoltL1N, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 5 (UPS), page 1; LCD traced"}
+  128: {field: EPSVoltL2N, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 5 (UPS), page 4; LCD traced"}
+  129: {field: Peps_L1N, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 5 (UPS), page 3; LCD traced"}
+  130: {field: Peps_L2N, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 5 (UPS), page 5; LCD traced"}
+  131: {field: Seps_L1N, unit: VA, scale: 1, decimals: 0, rating: very high}
+  132: {field: Seps_L2N, unit: VA, scale: 1, decimals: 0, rating: very high}
+  133: {field: EepsL1N_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high}
+  134: {field: EepsL2N_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high}
+  135: {field: EepsL1N_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high}
+  137: {field: EepsL2N_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high}
   140: {field: AFCI_CurrCH1, unit: mA, scale: 1, decimals: 0, rating: medium}
   141: {field: AFCI_CurrCH2, unit: mA, scale: 1, decimals: 0, rating: medium}
   142: {field: AFCI_CurrCH3, unit: mA, scale: 1, decimals: 0, rating: medium}
@@ -73,7 +140,7 @@ IR:
   152: {field: AFCI_MaxArcCH4, unit: raw, scale: 1, decimals: 0, rating: medium}
   193: {field: VgridL1N, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, home: "area 8 (grid/generator), page 1; LCD traced"}
   194: {field: VgridL2N, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, home: "area 8 (grid/generator), page 2; LCD traced"}
-not_served: {IR: "9, 30, 44-45"}
+not_served: {IR: "9, 30, 44-45, 78, 108-112, 114, 139"}
 HR:
   103: {field: MaxBackFlow, rating: low, override: low, range: {write: 0-255}, default: 0, note: "No screen or manual shows it, so its unit isn't traced."}
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}

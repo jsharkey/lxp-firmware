@@ -31,6 +31,7 @@ make dongle-docs
 | the tables in each moved file | as before the move, so every link still works |
 | [`by-register.md`](../generated/by-register.md) | every number across the devices, conflicts marked |
 | [`by-field.md`](../generated/by-field.md) | every field, and where each device keeps it |
+| [`fault-codes.md`](../generated/fault-codes.md) | what each fault and warning bit means per model, with its rating |
 | [`settings.md`](../generated/settings.md) | each setting per device: ranges, default, options, write order; then the linked limits |
 | [`registers.json`](../generated/registers.json) | the same, for lxp-esphome |
 
@@ -55,7 +56,11 @@ make dongle-docs
 
 **Ratings**
 
-- **`rating`** is what the evidence supports. `override` sits beside it and never replaces it.
+- **`rating`** is what the evidence supports. `override` sits beside it and never replaces it. `provisional: true` marks an override that
+  waits for a test. A pair whose halves differ is rated `{low word: …, high word: …}`.
+- **`flags`** names the single bits of a fault or warning word: `9: [Fan stuck, very high]`, or `9: unused`. `--check` compares the
+  ratings with the bit tables in `IR060_063`, and `--esphome` the names with lxp-esphome's.
+- **In `fields.yaml`:** `signed: true` is a two's-complement value, and `high_first: true` a pair whose high word has the lower number.
 - **`{name: high, unit: medium}`** rates the parts separately.
 - **`unused` and `inherited`** are the [never-used ratings](../provenance.md#never-used-fields-owner-decision-2026-12).
 - **`unconfirmed: true`** means that only the Modbus PDF names it. It must be rated low.
@@ -91,10 +96,12 @@ make dongle-docs
   unit is rated medium because no scale is traced.
 - **GridBOSS names:** generator voltage and frequency are `Vgen` (IR 3) and `Fgen` (IR 130) there. They get the inverters' `GenVolt` and
   `GenFreq` when they move.
+- **6000XP fault and warning bits:** its manual lists the codes (13.2 and 13.3), but our docs have no table that rates them one by one, so
+  lxp-esphome shows only the code numbers on that model.
 - **12000XP HR 120:** our docs don't say what a Modbus write accepts for bits 1-5 and 7, only what the screen offers.
 
 ## Not covered yet
 
 - **Registers whose number moves with the firmware** (GridBOSS IR 555-599).
-- **Ratings for single parts or bits**, which some *Why these ratings* tables give.
+- **Ratings for single parts of a packed field**, which some *Why these ratings* tables give. Fault and warning bits have them.
 - **Prose by topic.** [`topics/arc-fault.md`](../topics/arc-fault.md) is a draft of one.

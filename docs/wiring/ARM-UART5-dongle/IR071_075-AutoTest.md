@@ -4,15 +4,16 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 71 b0-3 | AutoTestStart | self-test started (0 no, 1 yes) | Grid-protection self-test start flag: 0 not started, 1 started. On the 12000XP this nibble serves the same byte as HR 98 AutoTestStart, so it mirrors the start command. | firmware trace |
-| IR 71 b4-7 | ubAutoTestStatus | self-test status (0 waiting, 1 testing, 2 fail, 3 V OK, 4 F OK, 5 pass) | Self-test status code, values as the Modbus PDF lists them (0 waiting … 5 test pass); the values aren't traced (no writer found, nothing renders them). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 71 b8-11 | ubAutoTestStep | self-test step (1 V1L … 8 F2H) | Which voltage (V) or frequency (F) trip test runs, 1-8 (V1L, V1H, F1L, F1H, V2L, V2H, F2L, F2H) per the Modbus PDF; not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 72 | wAutoTestLimit | limit of the current step | The current step's trip limit, raw: 0.1 V on voltage steps, 0.01 Hz on frequency steps, per the Modbus PDF; not traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 73 | uwAutoTestDefaultTime | default trip time of the step | The current step's set trip time: the step's trip-time holding register copied raw. On the 18kPV that makes it 0.01 s, not the Modbus PDF's ms (traced, see 18kPV). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 74 | uwAutoTestTripValue | measured trip value | The value at which the step actually tripped, raw, 0.1 V or 0.01 Hz by step; meaning from the Modbus PDF name only. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 75 | uwAutoTestTripTime | measured trip time | The time the step took to trip, in ms. On the 18kPV, a 1 ms SysTick counter is latched at the trip (traced, see 18kPV). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 71 b0-3 | AutoTestStart | Self-test started | Whether the grid-protection self-test has been started. 0 = no; 1 = yes. **12000XP:** The same byte as HR 98. | firmware trace |
+| IR 71 b4-7 | ubAutoTestStatus | Self-test status | How the grid-protection self-test stands. The codes are the Modbus PDF's and aren't traced. 0 = waiting; 1 = testing; 2 = failed; 3 = voltage test passed; 4 = frequency test passed; 5 = passed. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 71 b8-11 | ubAutoTestStep | Self-test step | Which trip point the self-test is on: a voltage (V) or frequency (F) limit, low (L) or high (H). The codes are the Modbus PDF's and aren't traced. 1 = V1L; 2 = V1H; 3 = F1L; 4 = F1H; 5 = V2L; 6 = V2H; 7 = F2L; 8 = F2H. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 72 | wAutoTestLimit | Self-test limit | Trip limit of the current step. The unit follows the step (IR 71 bits 8-11). **XR 60:** Starts at the step's trip limit and moves toward the grid value. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 73 | uwAutoTestDefaultTime | Self-test set trip time | Set trip time of the current step, copied from the step's holding register. **18kPV:** In 0.01 s, not the Modbus PDF's ms. **XR 60:** In 0.01 s, not the Modbus PDF's ms. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 74 | uwAutoTestTripValue | Self-test trip value | The value at which the step tripped. The unit follows the step (IR 71 bits 8-11). **XR 60:** The grid value at the trip. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 75 | uwAutoTestTripTime | Self-test trip time | How long the step took to trip. **18kPV:** Latched from a 1 ms counter at the trip. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 ## Behavior
 
@@ -28,6 +29,7 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 71 b0-3 | AutoTestStart | enum | 1 | 0 | no | medium | no |
@@ -65,6 +67,7 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 71 b0-3 | AutoTestStart | enum | 1 | 0 | no | low | no |
@@ -102,6 +105,7 @@
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 71 b0-3 | AutoTestStart | enum | 1 | 0 | no | low | no |
@@ -134,6 +138,7 @@
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 71 b0-3 | AutoTestStart | enum | 1 | 0 | no | medium | no |

@@ -4,9 +4,10 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 107 | BatVoltSample_INV | Inverter-sampled battery voltage | Pack voltage as measured by the inverter itself (not the BMS figure), in 0.1 V. The register is the USART2 bank word (0.01 V) divided by 10; on lead-acid systems IR 4 Vbat serves the same value. | HMI trace |
+| IR 107 | BatVoltSample_INV | Battery voltage (inverter) | Battery voltage as the inverter measures it, not the BMS. **12000XP:** Lead-acid: Vbat (IR 4) shows the same value. | HMI trace |
 
 ## Behavior
 
@@ -18,6 +19,7 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 107 | BatVoltSample_INV | V | 0.1 | 1 | yes | very high | no |
@@ -37,6 +39,7 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 107 108` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 107 | BatVoltSample_INV | V | 0.1 | 1 | yes | very high | no |
@@ -60,6 +63,7 @@ no revision's text describes this sample.
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 107 | BatVoltSample_INV | V | 0.1 | 1 | no | very high | no |
@@ -77,6 +81,7 @@ no revision's text describes this sample.
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 107 | BatVoltSample_INV | V | 0.1 | 1 | no | medium | no |

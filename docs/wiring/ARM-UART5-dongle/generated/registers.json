@@ -372,6 +372,519 @@
    "topic": "eps",
    "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
   },
+  "FaultCode": {
+   "name": "Active faults",
+   "description": "One bit per active fault; 0 is no fault. Bit 16 is code E016. On the inverters, bits follow their cause and don't latch. What a bit means depends on the model. generated/fault-codes.md lists them.",
+   "words": 2,
+   "topic": "status",
+   "source": "HMI trace"
+  },
+  "WarningCode": {
+   "name": "Active warnings",
+   "description": "One bit per active warning; 0 is no warning. Bit 8 is code W008. On the inverters, bits follow their cause and don't latch. What a bit means depends on the model. generated/fault-codes.md lists them.",
+   "words": 2,
+   "topic": "status",
+   "source": "HMI trace"
+  },
+  "Tradiator1": {
+   "name": "Radiator temperature 1",
+   "description": "A power-stage temperature, without its decimal. The place it is measured depends on the model.",
+   "signed": true,
+   "topic": "temperature",
+   "source": "HMI trace"
+  },
+  "Tradiator2": {
+   "name": "Radiator temperature 2",
+   "description": "Another power-stage temperature, without its decimal. The place it is measured depends on the model.",
+   "signed": true,
+   "topic": "temperature",
+   "source": "HMI trace"
+  },
+  "Uart4Status": {
+   "name": "UART4 status bits",
+   "description": "Status bits of the devices on UART4. Bit 0 is set while frames arrive from the AFCI board; the others come from the meter code. The name is ours.",
+   "topic": "debug",
+   "source": "firmware trace"
+  },
+  "RunningTime": {
+   "name": "Running time",
+   "description": "Seconds in operation. Clearing the energy record (HR 11) resets it.",
+   "words": 2,
+   "topic": "debug",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "AutoTestStart": {
+   "name": "Self-test started",
+   "description": "Whether the grid-protection self-test has been started.",
+   "values": {
+    "0": "no",
+    "1": "yes"
+   },
+   "topic": "grid",
+   "source": "firmware trace"
+  },
+  "ubAutoTestStatus": {
+   "name": "Self-test status",
+   "description": "How the grid-protection self-test stands. The codes are the Modbus PDF's and aren't traced.",
+   "values": {
+    "0": "waiting",
+    "1": "testing",
+    "2": "failed",
+    "3": "voltage test passed",
+    "4": "frequency test passed",
+    "5": "passed"
+   },
+   "topic": "grid",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "ubAutoTestStep": {
+   "name": "Self-test step",
+   "description": "Which trip point the self-test is on: a voltage (V) or frequency (F) limit, low (L) or high (H). The codes are the Modbus PDF's and aren't traced.",
+   "values": {
+    "1": "V1L",
+    "2": "V1H",
+    "3": "F1L",
+    "4": "F1H",
+    "5": "V2L",
+    "6": "V2H",
+    "7": "F2L",
+    "8": "F2H"
+   },
+   "topic": "grid",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "wAutoTestLimit": {
+   "name": "Self-test limit",
+   "description": "Trip limit of the current step. The unit follows the step (IR 71 bits 8-11).",
+   "topic": "grid",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "uwAutoTestDefaultTime": {
+   "name": "Self-test set trip time",
+   "description": "Set trip time of the current step, copied from the step's holding register.",
+   "topic": "grid",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "uwAutoTestTripValue": {
+   "name": "Self-test trip value",
+   "description": "The value at which the step tripped. The unit follows the step (IR 71 bits 8-11).",
+   "topic": "grid",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "uwAutoTestTripTime": {
+   "name": "Self-test trip time",
+   "description": "How long the step took to trip.",
+   "topic": "grid",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "StatusBits76": {
+   "name": "Internal status bits",
+   "description": "Internal status bits of unknown meaning. The name is ours.",
+   "topic": "debug",
+   "source": "firmware trace"
+  },
+  "ACInputType": {
+   "name": "AC input source",
+   "description": "Which source is on the AC input. Mask the bit: the rest of the word holds other flags.",
+   "values": {
+    "0": "grid",
+    "1": "generator"
+   },
+   "topic": "grid",
+   "source": "HMI trace"
+  },
+  "ACCoupleFlow": {
+   "name": "AC-couple power present",
+   "description": "Set while AC couple is active and its power (IR 153) isn't 0. The name is ours.",
+   "topic": "ac-couple",
+   "source": "firmware trace"
+  },
+  "ACCoupleActive": {
+   "name": "AC couple active",
+   "description": "Whether AC couple is on. The name is ours.",
+   "aka": "ACInputType_b2",
+   "topic": "ac-couple",
+   "source": "HMI trace"
+  },
+  "SmartLoadFlow": {
+   "name": "Smart-load power present",
+   "description": "Set while Smart Load is active and its power (IR 232) isn't 0. The name is ours.",
+   "topic": "smart-load",
+   "source": "firmware trace"
+  },
+  "SmartLoadActive": {
+   "name": "Smart Load active",
+   "description": "Whether Smart Load is on. The name is ours.",
+   "aka": "ACInputType_b4",
+   "topic": "smart-load",
+   "source": "firmware trace"
+  },
+  "StatusBit77_5": {
+   "name": "Status bit 5",
+   "description": "Set on every pass of the status routine. Its meaning isn't known. The name is ours.",
+   "topic": "debug",
+   "source": "firmware trace"
+  },
+  "StatusBits77_6": {
+   "name": "Status bits 6-15",
+   "description": "Not traced on any model. The name is ours.",
+   "topic": "debug",
+   "source": "firmware trace"
+  },
+  "BatPackGroups": {
+   "name": "BMS pack groups",
+   "description": "Low byte: how many groups of packs the per-pack registers (IR 5000 up) hold. Bit 8: set once the packs have been counted. The name is ours.",
+   "topic": "battery",
+   "source": "firmware trace"
+  },
+  "BatTypeEcho": {
+   "name": "Battery type copy",
+   "description": "A packed copy of battery bits from HR 0, plus two more fields. Reading them as battery type and lithium brand is a guess. The name is ours.",
+   "topic": "battery",
+   "source": "firmware trace"
+  },
+  "MaxChgCurr": {
+   "name": "Battery charge-current limit",
+   "description": "The most current the battery may be charged with.",
+   "topic": "bms",
+   "source": "HMI trace"
+  },
+  "MaxDischgCurr": {
+   "name": "Battery discharge-current limit",
+   "description": "The most current the battery may deliver.",
+   "topic": "bms",
+   "source": "HMI trace"
+  },
+  "ChargeVoltRef": {
+   "name": "Working charge voltage",
+   "description": "The voltage the battery is charged to.",
+   "topic": "bms",
+   "source": "HMI trace"
+  },
+  "DischgCutVolt": {
+   "name": "Discharge cut-off voltage",
+   "description": "The voltage at which discharging stops, as the BMS reports it.",
+   "topic": "bms",
+   "source": "HMI trace"
+  },
+  "BatStatus0_BMS": {
+   "name": "BMS status 0",
+   "description": "A status word that the Modbus PDF gives to the BMS.",
+   "topic": "bms",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "BatStatus1_BMS": {
+   "name": "BMS status 1",
+   "description": "A status word that the Modbus PDF gives to the BMS.",
+   "topic": "bms",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "BatStatus2_BMS": {
+   "name": "BMS request flags",
+   "description": "The Modbus PDF only calls it BMS status 2. Where it is traced, the high byte is the request flags of the battery's CAN frame 0x35C.",
+   "topic": "bms",
+   "source": "black-box test"
+  },
+  "BatStatus3_BMS": {
+   "name": "BMS protection bits (copy)",
+   "description": "The Modbus PDF only calls it BMS status 3. Where it is traced, it holds the same bits as FaultCode_BMS (IR 99).",
+   "topic": "bms",
+   "source": "black-box test"
+  },
+  "BatStatus4_BMS": {
+   "name": "BMS alarm bits (copy)",
+   "description": "The Modbus PDF only calls it BMS status 4. Where it is traced, it holds the same bits as WarningCode_BMS (IR 100).",
+   "topic": "bms",
+   "source": "black-box test"
+  },
+  "SafetyWord1": {
+   "name": "Safety processor word 1",
+   "description": "A status word from the safety processor, not from the battery. Its meaning isn't known.",
+   "words": 2,
+   "high_first": true,
+   "topic": "debug",
+   "source": "firmware trace"
+  },
+  "SafetyWord2": {
+   "name": "Safety processor word 2",
+   "description": "A status word from the safety processor, not from the battery. Its meaning isn't known.",
+   "words": 2,
+   "high_first": true,
+   "topic": "debug",
+   "source": "firmware trace"
+  },
+  "SafetyWord3": {
+   "name": "Safety processor word 3",
+   "description": "A status word from the safety processor, not from the battery. Its meaning isn't known.",
+   "topic": "debug",
+   "source": "firmware trace"
+  },
+  "BatStatus_INV": {
+   "name": "Battery state",
+   "description": "The inverter's own summary of the battery state, as bits.",
+   "topic": "bms",
+   "source": "HMI trace"
+  },
+  "BatParallelNum": {
+   "name": "Battery packs in parallel",
+   "description": "How many packs the BMS reports in parallel.",
+   "topic": "bms",
+   "source": "black-box test"
+  },
+  "BatCapacity": {
+   "name": "Battery capacity",
+   "description": "Capacity of the whole battery bank.",
+   "topic": "bms",
+   "source": "HMI trace"
+  },
+  "BatCurrent_BMS": {
+   "name": "Battery current (BMS)",
+   "description": "Battery current as the BMS reports it. Positive is charging. The Modbus PDF's 0.01 A is wrong.",
+   "signed": true,
+   "topic": "bms",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "FaultCode_BMS": {
+   "name": "BMS fault bits",
+   "description": "The BMS's own fault and protection bits, passed on raw. Screens call it BMSEvent1.",
+   "topic": "bms",
+   "source": "HMI trace"
+  },
+  "WarningCode_BMS": {
+   "name": "BMS warning bits",
+   "description": "The BMS's own warning and alarm bits, passed on raw. Screens call it BMSEvent2.",
+   "topic": "bms",
+   "source": "HMI trace"
+  },
+  "MaxCellVolt_BMS": {
+   "name": "Highest cell voltage",
+   "description": "Highest cell voltage in the battery bank.",
+   "topic": "bms",
+   "source": "HMI trace"
+  },
+  "MinCellVolt_BMS": {
+   "name": "Lowest cell voltage",
+   "description": "Lowest cell voltage in the battery bank.",
+   "topic": "bms",
+   "source": "HMI trace"
+  },
+  "MaxCellTemp_BMS": {
+   "name": "Highest cell temperature",
+   "description": "Highest cell temperature in the battery bank.",
+   "signed": true,
+   "topic": "bms",
+   "source": "HMI trace"
+  },
+  "MinCellTemp_BMS": {
+   "name": "Lowest cell temperature",
+   "description": "Lowest cell temperature in the battery bank.",
+   "signed": true,
+   "topic": "bms",
+   "source": "HMI trace"
+  },
+  "DspWord105": {
+   "name": "Unidentified DSP word",
+   "description": "A telemetry word divided by 10. Not a BMS update state, whatever the Modbus PDF says.",
+   "topic": "debug",
+   "source": "firmware trace"
+  },
+  "CycleCnt_BMS": {
+   "name": "Battery cycle count",
+   "description": "Charge and discharge cycles, from the BMS.",
+   "topic": "bms",
+   "source": "HMI trace"
+  },
+  "BatVoltSample_INV": {
+   "name": "Battery voltage (inverter)",
+   "description": "Battery voltage as the inverter measures it, not the BMS.",
+   "topic": "battery",
+   "source": "HMI trace"
+  },
+  "MasterOrSlave": {
+   "name": "Parallel role",
+   "description": "This unit's role in a parallel system.",
+   "topic": "parallel",
+   "source": "HMI trace"
+  },
+  "SingleOrThreePhase": {
+   "name": "Parallel phase",
+   "description": "The leg this unit is assigned to in a parallel system. The Modbus PDF's name is misleading: it doesn't tell single from three phase.",
+   "values": {
+    "1": "U or R",
+    "2": "V or S",
+    "3": "W or T"
+   },
+   "topic": "parallel",
+   "source": "HMI trace"
+  },
+  "ParallelNum": {
+   "name": "Units in parallel",
+   "description": "How many inverters are in the parallel system.",
+   "topic": "parallel",
+   "source": "HMI trace"
+  },
+  "SerialNumber": {
+   "name": "Serial number",
+   "description": "The 10-character serial number, a copy of HR 2-6. Two ASCII characters per register, the first in the low byte.",
+   "words": 5,
+   "topic": "device",
+   "source": "HMI trace"
+  },
+  "VBusP": {
+   "name": "Positive half-bus voltage",
+   "description": "Voltage of the positive half of the DC bus.",
+   "topic": "debug",
+   "source": "HMI trace"
+  },
+  "EPSVoltL1N": {
+   "name": "EPS L1 voltage",
+   "description": "Voltage of the backup (EPS) output, L1 to neutral.",
+   "topic": "eps",
+   "source": "HMI trace"
+  },
+  "EPSVoltL2N": {
+   "name": "EPS L2 voltage",
+   "description": "Voltage of the backup (EPS) output, L2 to neutral.",
+   "topic": "eps",
+   "source": "HMI trace"
+  },
+  "Peps_L1N": {
+   "name": "EPS L1 active power",
+   "description": "Active power of the backup (EPS) output, leg L1.",
+   "topic": "eps",
+   "source": "HMI trace"
+  },
+  "Peps_L2N": {
+   "name": "EPS L2 active power",
+   "description": "Active power of the backup (EPS) output, leg L2.",
+   "topic": "eps",
+   "source": "HMI trace"
+  },
+  "Seps_L1N": {
+   "name": "EPS L1 apparent power",
+   "description": "Apparent power of the backup (EPS) output, leg L1.",
+   "topic": "eps",
+   "source": "HMI trace"
+  },
+  "Seps_L2N": {
+   "name": "EPS L2 apparent power",
+   "description": "Apparent power of the backup (EPS) output, leg L2.",
+   "topic": "eps",
+   "source": "HMI trace"
+  },
+  "EepsL1N_day": {
+   "name": "EPS L1 energy today",
+   "description": "Energy from the backup (EPS) output today, leg L1.",
+   "topic": "energy",
+   "source": "HMI trace"
+  },
+  "EepsL2N_day": {
+   "name": "EPS L2 energy today",
+   "description": "Energy from the backup (EPS) output today, leg L2.",
+   "topic": "energy",
+   "source": "HMI trace"
+  },
+  "EepsL1N_all": {
+   "name": "EPS L1 energy lifetime",
+   "description": "Energy from the backup (EPS) output over the unit's life, leg L1.",
+   "words": 2,
+   "topic": "energy",
+   "source": "HMI trace"
+  },
+  "EepsL2N_all": {
+   "name": "EPS L2 energy lifetime",
+   "description": "Energy from the backup (EPS) output over the unit's life, leg L2.",
+   "words": 2,
+   "topic": "energy",
+   "source": "HMI trace"
+  },
+  "Tinner": {
+   "name": "Internal temperature",
+   "description": "A board temperature, without its decimal. Which sensor it is depends on the model.",
+   "signed": true,
+   "topic": "temperature",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "OcpCount": {
+   "name": "Over-current trip count",
+   "description": "How often the hardware over-current protection has tripped. Wraps at 65535.",
+   "topic": "debug",
+   "source": "HMI trace"
+  },
+  "Word78": {
+   "name": "Unknown word 78",
+   "description": "A word of unknown meaning. The name is ours.",
+   "topic": "debug",
+   "source": "firmware trace"
+  },
+  "BMSFWUpdateState": {
+   "name": "BMS firmware update state",
+   "description": "The Modbus PDF's name: 1 upgrading, 2 successful, 3 failed. No model is known to serve it.",
+   "topic": "bms",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "T1": {
+   "name": "Auxiliary temperature 1",
+   "description": "A temperature on another board than IR 64-66. The Modbus PDF calls it 12K BT temperature. Not the T1 on the screens, which is IR 65.",
+   "signed": true,
+   "topic": "temperature",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "Pload_home": {
+   "name": "Load power on the home page",
+   "description": "The load power that the home page shows, without the EPS output. The name is ours.",
+   "topic": "load",
+   "source": "HMI trace"
+  },
+  "ReactivePower": {
+   "name": "Reactive power",
+   "description": "A reactive power, worked out from an apparent and an active power. Which ones isn't traced. The name is ours.",
+   "topic": "debug",
+   "source": "firmware trace"
+  },
+  "Tbat": {
+   "name": "Battery temperature",
+   "description": "The Modbus PDF's name for this temperature. The battery's own cell temperatures are IR 103 and 104.",
+   "signed": true,
+   "topic": "temperature",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "BatStatus5_BMS": {
+   "name": "BMS status 5",
+   "description": "A status word that the Modbus PDF gives to the BMS.",
+   "topic": "bms",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "BatStatus6_BMS": {
+   "name": "BMS status 6",
+   "description": "A status word that the Modbus PDF gives to the BMS.",
+   "topic": "bms",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "BatStatus7_BMS": {
+   "name": "BMS status 7",
+   "description": "A status word that the Modbus PDF gives to the BMS.",
+   "topic": "bms",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "BatStatus8_BMS": {
+   "name": "BMS status 8",
+   "description": "A status word that the Modbus PDF gives to the BMS.",
+   "topic": "bms",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "BatStatus9_BMS": {
+   "name": "BMS status 9",
+   "description": "A status word that the Modbus PDF gives to the BMS.",
+   "topic": "bms",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "HardwareStraps": {
+   "name": "Hardware version straps",
+   "description": "Hardware version bits, read from the code only: bits 0-1, 3-4 and 6-8 come from DSP pins, bits 12-14 from an ARM analog input.",
+   "topic": "debug",
+   "source": "firmware trace"
+  },
   "GenVolt": {
    "name": "Generator voltage",
    "description": "Voltage at the generator port.",
@@ -654,20 +1167,6 @@
    "name": "Parallel-start block reason",
    "description": "Why a parallel system isn't allowed to start (1-13). 2, 3 and 4 go with warnings 12, 13 and 15; the rest aren't decoded.",
    "topic": "debug",
-   "source": "firmware trace"
-  },
-  "FaultCode": {
-   "name": "Active faults",
-   "description": "One bit per active fault; 0 is no fault. What each bit means depends on the model.",
-   "words": 2,
-   "topic": "faults",
-   "source": "firmware trace"
-  },
-  "WarningCode": {
-   "name": "Active warnings",
-   "description": "One bit per active warning; 0 is no warning. What each bit means depends on the model.",
-   "words": 2,
-   "topic": "faults",
    "source": "firmware trace"
   },
   "ACSource": {
@@ -965,7 +1464,7 @@
      "register": 14,
      "words": 1,
      "field": "StatusFlags",
-     "unit": "bitfield",
+     "unit": "bits",
      "rating": "low",
      "high": false
     },
@@ -1392,6 +1891,913 @@
     },
     {
      "space": "IR",
+     "register": 60,
+     "words": 2,
+     "field": "FaultCode",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "home": "header `Error:NN`",
+     "note": "Bits 0 and 17 are set by the ARM. The rest come from the safety CPU.",
+     "flags": {
+      "0": [
+       "Internal communication fault 1",
+       "very high"
+      ],
+      "1": [
+       "Model fault",
+       "very high"
+      ],
+      "2": [
+       "Battery-on MOSFET failure",
+       "medium"
+      ],
+      "3": [
+       "CT fail",
+       "high"
+      ],
+      "4": "unused",
+      "5": "unused",
+      "6": "unused",
+      "7": "unused",
+      "8": [
+       "Parallel communication fault",
+       "very high"
+      ],
+      "9": [
+       "No master",
+       "very high"
+      ],
+      "10": [
+       "Multiple masters",
+       "very high"
+      ],
+      "11": [
+       "AC input inconsistent in parallel",
+       "medium"
+      ],
+      "12": [
+       "EPS short circuit",
+       "very high"
+      ],
+      "13": [
+       "EPS reverse power",
+       "very high"
+      ],
+      "14": [
+       "Bus short circuit",
+       "very high"
+      ],
+      "15": [
+       "Parallel phase error",
+       "very high"
+      ],
+      "16": [
+       "Relay fault",
+       "very high"
+      ],
+      "17": [
+       "Internal communication fault 2",
+       "high"
+      ],
+      "18": [
+       "Internal communication fault 3",
+       "very high"
+      ],
+      "19": [
+       "Bus voltage too high",
+       "very high"
+      ],
+      "20": [
+       "Load connection fault",
+       "very high"
+      ],
+      "21": [
+       "PV voltage too high",
+       "very high"
+      ],
+      "22": [
+       "Hardware over-current",
+       "very high"
+      ],
+      "23": [
+       "Neutral fault",
+       "very high"
+      ],
+      "24": [
+       "PV short circuit",
+       "very high"
+      ],
+      "25": [
+       "Temperature over range",
+       "very high"
+      ],
+      "26": [
+       "Internal fault",
+       "high"
+      ],
+      "27": [
+       "Inconsistent",
+       "medium"
+      ],
+      "28": [
+       "Sync signal lost",
+       "high"
+      ],
+      "29": [
+       "Sync trigger lost",
+       "high"
+      ],
+      "30": "unused",
+      "31": [
+       "Internal communication fault 4",
+       "very high"
+      ]
+     },
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 62,
+     "words": 2,
+     "field": "WarningCode",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "home": "header `Warning:NN`",
+     "note": "Bits 0-9 are set by the ARM. The rest come from the safety CPU.",
+     "flags": {
+      "0": [
+       "Battery communication failure",
+       "very high"
+      ],
+      "1": [
+       "AFCI communication failure",
+       "very high"
+      ],
+      "2": [
+       "AFCI high",
+       "very high"
+      ],
+      "3": [
+       "Meter communication failure",
+       "very high"
+      ],
+      "4": [
+       "Battery fault",
+       "high"
+      ],
+      "5": [
+       "Auto test failed",
+       "medium"
+      ],
+      "6": [
+       "RSD active",
+       "high"
+      ],
+      "7": [
+       "LCD communication failure",
+       "conflict"
+      ],
+      "8": [
+       "Firmware mismatch",
+       "very high"
+      ],
+      "9": [
+       "Fan stuck",
+       "very high"
+      ],
+      "10": "unused",
+      "11": [
+       "Parallel number out of range",
+       "conflict"
+      ],
+      "12": [
+       "Battery-on MOSFET",
+       "medium"
+      ],
+      "13": [
+       "Over temperature",
+       "high"
+      ],
+      "14": [
+       "Multiple masters in parallel",
+       "conflict"
+      ],
+      "15": [
+       "Battery reversed",
+       "very high"
+      ],
+      "16": [
+       "No AC",
+       "medium"
+      ],
+      "17": [
+       "AC voltage out of range",
+       "very high"
+      ],
+      "18": [
+       "AC frequency out of range",
+       "very high"
+      ],
+      "19": [
+       "AC inconsistent in parallel",
+       "conflict"
+      ],
+      "20": [
+       "PV isolation low",
+       "very high"
+      ],
+      "21": [
+       "Leakage current high",
+       "medium"
+      ],
+      "22": [
+       "DC injection high",
+       "very high"
+      ],
+      "23": [
+       "PV short circuit",
+       "medium"
+      ],
+      "24": [
+       "GFCI module fault",
+       "medium"
+      ],
+      "25": [
+       "Battery voltage high",
+       "very high"
+      ],
+      "26": [
+       "Battery voltage low",
+       "very high"
+      ],
+      "27": [
+       "Battery open",
+       "very high"
+      ],
+      "28": [
+       "Inverter overload",
+       "very high"
+      ],
+      "29": [
+       "Inverter voltage high",
+       "very high"
+      ],
+      "30": [
+       "Meter reversed",
+       "medium"
+      ],
+      "31": [
+       "Inverter DC voltage high",
+       "very high"
+      ]
+     },
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 65,
+     "words": 1,
+     "field": "Tradiator1",
+     "unit": "°C",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "note": "The I/O board, T1 on the HMI and in the manual.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 66,
+     "words": 1,
+     "field": "Tradiator2",
+     "unit": "°C",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "note": "The motherboard, T2 on the HMI and in the manual.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 68,
+     "words": 1,
+     "field": "Uart4Status",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 69,
+     "words": 2,
+     "field": "RunningTime",
+     "unit": "s",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "note": "Counts only in operating states 3 and up, so not in standby, fault or firmware update.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 71,
+     "words": 1,
+     "mask": 15,
+     "field": "AutoTestStart",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "note": "The same byte as HR 98.",
+     "high": false,
+     "values": {
+      "0": "no",
+      "1": "yes"
+     }
+    },
+    {
+     "space": "IR",
+     "register": 71,
+     "words": 1,
+     "mask": 240,
+     "field": "ubAutoTestStatus",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false,
+     "values": {
+      "0": "waiting",
+      "1": "testing",
+      "2": "failed",
+      "3": "voltage test passed",
+      "4": "frequency test passed",
+      "5": "passed"
+     }
+    },
+    {
+     "space": "IR",
+     "register": 71,
+     "words": 1,
+     "mask": 3840,
+     "field": "ubAutoTestStep",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false,
+     "values": {
+      "1": "V1L",
+      "2": "V1H",
+      "3": "F1L",
+      "4": "F1H",
+      "5": "V2L",
+      "6": "V2H",
+      "7": "F2L",
+      "8": "F2H"
+     }
+    },
+    {
+     "space": "IR",
+     "register": 72,
+     "words": 1,
+     "field": "wAutoTestLimit",
+     "unit": "V or Hz",
+     "scale": "0.1 V / 0.01 Hz (by step)",
+     "decimals": "1 / 2",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 73,
+     "words": 1,
+     "field": "uwAutoTestDefaultTime",
+     "unit": "ms",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 74,
+     "words": 1,
+     "field": "uwAutoTestTripValue",
+     "unit": "V or Hz",
+     "scale": "0.1 V / 0.01 Hz (by step)",
+     "decimals": "1 / 2",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 75,
+     "words": 1,
+     "field": "uwAutoTestTripTime",
+     "unit": "ms",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 76,
+     "words": 1,
+     "field": "StatusBits76",
+     "rating": "low",
+     "note": "Bit 0 is set by an HMI handler. Bits 2 and 3 follow fault bits.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 1,
+     "field": "ACInputType",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "home": "area 6, pylon / generator icon",
+     "note": "The path from a live generator input isn't traced end to end.",
+     "high": true,
+     "values": {
+      "0": "grid",
+      "1": "generator"
+     }
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 2,
+     "field": "ACCoupleFlow",
+     "unit": "bool",
+     "rating": "medium",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 4,
+     "field": "ACCoupleActive",
+     "unit": "bool",
+     "rating": "high",
+     "traced": true,
+     "home": "shows the AC-couple block",
+     "note": "Enabled (HR 179 bit 11) and engaged.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 8,
+     "field": "SmartLoadFlow",
+     "unit": "bool",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 16,
+     "field": "SmartLoadActive",
+     "unit": "bool",
+     "rating": "medium",
+     "override": "high",
+     "provisional": true,
+     "note": "Enabled (HR 179 bit 13) and engaged. 0 also when the firmware is older than 07xx, which has no Smart Load flags. The rating waits for a test on a real unit.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 32,
+     "field": "StatusBit77_5",
+     "unit": "bool",
+     "rating": "low",
+     "note": "So the word reads 0x20 at boot.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 65472,
+     "field": "StatusBits77_6",
+     "unit": "bits",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 79,
+     "words": 1,
+     "field": "BatPackGroups",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "Groups of four: the highest CAN pack index divided by 4, plus 1.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 80,
+     "words": 1,
+     "field": "BatTypeEcho",
+     "rating": "low",
+     "home_note": "user override: not on home; evidence alone: no",
+     "note": "Bits 0-1 are HR 0 bits 8-9. Bits 2-6 are HR 0 bits 10-14.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 81,
+     "words": 1,
+     "field": "MaxChgCurr",
+     "unit": "A",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "note": "A working value: it moves slowly toward the BMS's limit and drops as the battery nears full. Lead-acid: from HR 101.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 82,
+     "words": 1,
+     "field": "MaxDischgCurr",
+     "unit": "A",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "traced": true,
+     "note": "A working value: it moves slowly toward the BMS's limit. Lead-acid: from HR 102.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 83,
+     "words": 1,
+     "field": "ChargeVoltRef",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "note": "The lower of the BMS's limit and HR 99. Lead-acid: HR 99, 144 or 149, by charge stage.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 84,
+     "words": 1,
+     "field": "DischgCutVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "note": "Only some battery protocols fill it in; it reads 0 with the others, EG4-LL included. Lead-acid: always 30.0 V.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 85,
+     "words": 1,
+     "field": "BatStatus0_BMS",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "Never filled in: reads 0.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 86,
+     "words": 1,
+     "field": "BatStatus1_BMS",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "Never filled in: reads 0.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 87,
+     "words": 1,
+     "field": "BatStatus2_BMS",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 88,
+     "words": 1,
+     "field": "BatStatus3_BMS",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 89,
+     "words": 1,
+     "field": "BatStatus4_BMS",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 90,
+     "words": 2,
+     "field": "SafetyWord1",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 92,
+     "words": 2,
+     "field": "SafetyWord2",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 94,
+     "words": 1,
+     "field": "SafetyWord3",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 95,
+     "words": 1,
+     "field": "BatStatus_INV",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "note": "0x10 is set by bit 4 or 5 of the battery's 0x35C request flags, 0x02 by bit 6 and 0x01 by bit 7. Lead-acid: 3.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 96,
+     "words": 1,
+     "field": "BatParallelNum",
+     "unit": "count",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "note": "From the battery's CAN frame 0x359.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 97,
+     "words": 1,
+     "field": "BatCapacity",
+     "unit": "Ah",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "note": "Lead-acid: the HR 147 setting.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 98,
+     "words": 1,
+     "field": "BatCurrent_BMS",
+     "unit": "A",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "note": "Reads 0 with some battery protocols.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 99,
+     "words": 1,
+     "field": "FaultCode_BMS",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "note": "The protection bits of the battery's 0x359 frame.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 100,
+     "words": 1,
+     "field": "WarningCode_BMS",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "note": "The alarm bits of the battery's 0x359 frame.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 101,
+     "words": 1,
+     "field": "MaxCellVolt_BMS",
+     "unit": "V",
+     "scale": 0.001,
+     "decimals": 3,
+     "screen_decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 102,
+     "words": 1,
+     "field": "MinCellVolt_BMS",
+     "unit": "V",
+     "scale": 0.001,
+     "decimals": 3,
+     "screen_decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 103,
+     "words": 1,
+     "field": "MaxCellTemp_BMS",
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 104,
+     "words": 1,
+     "field": "MinCellTemp_BMS",
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 105,
+     "words": 1,
+     "field": "DspWord105",
+     "decimals": 0,
+     "rating": "low",
+     "note": "Reads 0; nothing was found that writes it.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 106,
+     "words": 1,
+     "field": "CycleCnt_BMS",
+     "unit": "count",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "note": "The highest count of all packs.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 107,
+     "words": 1,
+     "field": "BatVoltSample_INV",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "note": "Lead-acid: Vbat (IR 4) shows the same value.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 113,
+     "words": 1,
+     "mask": 3,
+     "field": "MasterOrSlave",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "conflict",
+     "note": "A master sends its HR 112 setting.",
+     "high": false,
+     "values": {
+      "0": "master, no parallel system",
+      "1": "master, single-phase system",
+      "2": "not master",
+      "3": "master, three-phase system"
+     }
+    },
+    {
+     "space": "IR",
+     "register": 113,
+     "words": 1,
+     "mask": 12,
+     "field": "SingleOrThreePhase",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "high": true,
+     "values": {
+      "1": "U or R",
+      "2": "V or S",
+      "3": "W or T"
+     }
+    },
+    {
+     "space": "IR",
+     "register": 113,
+     "words": 1,
+     "mask": 65280,
+     "field": "ParallelNum",
+     "unit": "count",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 115,
+     "words": 5,
+     "field": "SerialNumber",
+     "unit": "ASCII",
+     "rating": "high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 120,
+     "words": 1,
+     "field": "VBusP",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "note": "The negative half is IR 554.",
+     "high": true
+    },
+    {
+     "space": "IR",
      "register": 121,
      "words": 1,
      "field": "GenVolt",
@@ -1434,7 +2840,7 @@
      "register": 124,
      "words": 1,
      "field": "StatusBytes",
-     "unit": "bitfield",
+     "unit": "bits",
      "rating": "low",
      "high": false
     },
@@ -1443,7 +2849,7 @@
      "register": 125,
      "words": 2,
      "field": "ArmFlags",
-     "unit": "bitfield",
+     "unit": "bits",
      "rating": "low",
      "high": false
     },
@@ -1455,6 +2861,126 @@
      "field": "ACFirstActive",
      "rating": "medium",
      "override": "high",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 127,
+     "words": 1,
+     "field": "EPSVoltL1N",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 128,
+     "words": 1,
+     "field": "EPSVoltL2N",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 129,
+     "words": 1,
+     "field": "Peps_L1N",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 130,
+     "words": 1,
+     "field": "Peps_L2N",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 131,
+     "words": 1,
+     "field": "Seps_L1N",
+     "unit": "VA",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 132,
+     "words": 1,
+     "field": "Seps_L2N",
+     "unit": "VA",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 133,
+     "words": 1,
+     "field": "EepsL1N_day",
+     "unit": "kWh",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 134,
+     "words": 1,
+     "field": "EepsL2N_day",
+     "unit": "kWh",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 135,
+     "words": 2,
+     "field": "EepsL1N_all",
+     "unit": "kWh",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 137,
+     "words": 2,
+     "field": "EepsL2N_all",
+     "unit": "kWh",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
      "high": true
     },
     {
@@ -2648,6 +4174,875 @@
     },
     {
      "space": "IR",
+     "register": 60,
+     "words": 2,
+     "field": "FaultCode",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "home": "status icon VP `5010`: `Error` if any fault bit, else `Notice` if any warning bit, else `Normal`",
+     "flags": {
+      "0": [
+       "Internal communication fault 1",
+       "very high"
+      ],
+      "1": [
+       "Model fault",
+       "very high"
+      ],
+      "2": "unused",
+      "3": "unused",
+      "4": [
+       "Fault A",
+       "medium"
+      ],
+      "5": [
+       "Fault B",
+       "medium"
+      ],
+      "6": [
+       "Fault C",
+       "medium"
+      ],
+      "7": [
+       "Fault D",
+       "medium"
+      ],
+      "8": [
+       "Parallel communication fault",
+       "very high"
+      ],
+      "9": [
+       "No master",
+       "very high"
+      ],
+      "10": [
+       "Parallel rating difference",
+       "high"
+      ],
+      "11": [
+       "Parallel spec difference",
+       "conflict"
+      ],
+      "12": [
+       "EPS short circuit",
+       "very high"
+      ],
+      "13": [
+       "EPS reverse power",
+       "very high"
+      ],
+      "14": [
+       "Bus short circuit",
+       "very high"
+      ],
+      "15": [
+       "Parallel phase error",
+       "very high"
+      ],
+      "16": [
+       "Relay fault",
+       "very high"
+      ],
+      "17": [
+       "Internal communication fault 2",
+       "very high"
+      ],
+      "18": [
+       "Internal communication fault 3",
+       "very high"
+      ],
+      "19": [
+       "Bus voltage too high",
+       "very high"
+      ],
+      "20": [
+       "Load connection fault",
+       "very high"
+      ],
+      "21": [
+       "PV voltage too high",
+       "very high"
+      ],
+      "22": [
+       "Hardware over-current",
+       "very high"
+      ],
+      "23": [
+       "Neutral fault",
+       "very high"
+      ],
+      "24": [
+       "PV short circuit",
+       "very high"
+      ],
+      "25": [
+       "Temperature over range",
+       "very high"
+      ],
+      "26": [
+       "Bus sample fault",
+       "high"
+      ],
+      "27": [
+       "Inconsistent",
+       "very high"
+      ],
+      "28": [
+       "Para Gen in accord",
+       "high"
+      ],
+      "29": [
+       "Para sync loss",
+       "high"
+      ],
+      "30": [
+       "GridBOSS breaker open",
+       "medium"
+      ],
+      "31": [
+       "Internal communication fault 4",
+       "very high"
+      ]
+     },
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 62,
+     "words": 2,
+     "field": "WarningCode",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "home": "status icon VP `5010`: `Error` if any fault bit, else `Notice` if any warning bit, else `Normal`",
+     "flags": {
+      "0": [
+       "Battery communication failure",
+       "very high"
+      ],
+      "1": [
+       "AFCI communication failure",
+       "very high"
+      ],
+      "2": [
+       "AFCI high",
+       "very high"
+      ],
+      "3": [
+       "Meter communication failure",
+       "very high"
+      ],
+      "4": [
+       "Battery fault",
+       "very high"
+      ],
+      "5": [
+       "Auto test failed",
+       "medium"
+      ],
+      "6": [
+       "RSD active",
+       "high"
+      ],
+      "7": [
+       "LCD communication failure",
+       "very high"
+      ],
+      "8": [
+       "Firmware mismatch",
+       "very high"
+      ],
+      "9": [
+       "Fan stuck",
+       "very high"
+      ],
+      "10": [
+       "AC overload",
+       "medium"
+      ],
+      "11": [
+       "Parallel number out of range",
+       "low"
+      ],
+      "12": [
+       "Parallel phase loss",
+       "high"
+      ],
+      "13": [
+       "Parallel no BM set",
+       "high"
+      ],
+      "14": [
+       "Parallel multiple BM set",
+       "high"
+      ],
+      "15": [
+       "Battery reversed",
+       "medium"
+      ],
+      "16": [
+       "No AC",
+       "medium"
+      ],
+      "17": [
+       "AC voltage out of range",
+       "medium"
+      ],
+      "18": [
+       "AC frequency out of range",
+       "medium"
+      ],
+      "19": [
+       "Trip by auto test failure",
+       "medium"
+      ],
+      "20": [
+       "PV isolation low",
+       "medium"
+      ],
+      "21": [
+       "Trip by GFCI high",
+       "very high"
+      ],
+      "22": [
+       "DC injection high",
+       "very high"
+      ],
+      "23": [
+       "PV short circuit",
+       "very high"
+      ],
+      "24": [
+       "GFCI module fault",
+       "high"
+      ],
+      "25": [
+       "Battery voltage high",
+       "very high"
+      ],
+      "26": [
+       "Battery voltage low",
+       "very high"
+      ],
+      "27": [
+       "Battery open",
+       "very high"
+      ],
+      "28": [
+       "Inverter overload",
+       "very high"
+      ],
+      "29": [
+       "Inverter voltage high",
+       "very high"
+      ],
+      "30": [
+       "GridBOSS communication failure",
+       "conflict"
+      ],
+      "31": [
+       "Inverter DC voltage high",
+       "very high"
+      ]
+     },
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 64,
+     "words": 1,
+     "field": "Tinner",
+     "unit": "°C",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "note": "The LCD's T0: the low-voltage (BDC) board.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 65,
+     "words": 1,
+     "field": "Tradiator1",
+     "unit": "°C",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "note": "The LCD's T1: the transformer, BDC(TF).",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 66,
+     "words": 1,
+     "field": "Tradiator2",
+     "unit": "°C",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "note": "The LCD's T2: the inverter board.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 67,
+     "words": 1,
+     "field": "OcpCount",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 68,
+     "words": 1,
+     "field": "Uart4Status",
+     "rating": "low",
+     "unconfirmed": true,
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 69,
+     "words": 2,
+     "field": "RunningTime",
+     "unit": "s",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 71,
+     "words": 1,
+     "mask": 15,
+     "field": "AutoTestStart",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false,
+     "values": {
+      "0": "no",
+      "1": "yes"
+     }
+    },
+    {
+     "space": "IR",
+     "register": 71,
+     "words": 1,
+     "mask": 240,
+     "field": "ubAutoTestStatus",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false,
+     "values": {
+      "0": "waiting",
+      "1": "testing",
+      "2": "failed",
+      "3": "voltage test passed",
+      "4": "frequency test passed",
+      "5": "passed"
+     }
+    },
+    {
+     "space": "IR",
+     "register": 71,
+     "words": 1,
+     "mask": 3840,
+     "field": "ubAutoTestStep",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false,
+     "values": {
+      "1": "V1L",
+      "2": "V1H",
+      "3": "F1L",
+      "4": "F1H",
+      "5": "V2L",
+      "6": "V2H",
+      "7": "F2L",
+      "8": "F2H"
+     }
+    },
+    {
+     "space": "IR",
+     "register": 72,
+     "words": 1,
+     "field": "wAutoTestLimit",
+     "unit": "V or Hz",
+     "scale": "0.1 V / 0.01 Hz (by step)",
+     "decimals": "1 / 2",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 73,
+     "words": 1,
+     "field": "uwAutoTestDefaultTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "low",
+     "note": "In 0.01 s, not the Modbus PDF's ms.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 74,
+     "words": 1,
+     "field": "uwAutoTestTripValue",
+     "unit": "V or Hz",
+     "scale": "0.1 V / 0.01 Hz (by step)",
+     "decimals": "1 / 2",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 75,
+     "words": 1,
+     "field": "uwAutoTestTripTime",
+     "unit": "ms",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "Latched from a 1 ms counter at the trip.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 76,
+     "words": 1,
+     "field": "StatusBits76",
+     "rating": "low",
+     "unconfirmed": true,
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 1,
+     "field": "ACInputType",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "home": "pylon / generator icon, VP `5031`",
+     "high": false,
+     "values": {
+      "0": "grid",
+      "1": "generator"
+     }
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 2,
+     "field": "ACCoupleFlow",
+     "unit": "bool",
+     "rating": "low",
+     "home": "AC-couple block arrow VP `50AA`, from the same bit of `0x200098e1`",
+     "note": "The LCD draws its AC-couple arrow from this bit. What sets it isn't traced.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 4,
+     "field": "ACCoupleActive",
+     "unit": "bool",
+     "rating": "high",
+     "traced": true,
+     "home": "AC-couple block icon VP `505A`, icon 382, from the same setting bit `0x200089b7` bit 3",
+     "note": "A copy of the enable setting (HR 179 bit 11) only.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 8,
+     "field": "SmartLoadFlow",
+     "unit": "bool",
+     "rating": "low",
+     "unconfirmed": true,
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 16,
+     "field": "SmartLoadActive",
+     "unit": "bool",
+     "rating": "low",
+     "unconfirmed": true,
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 32,
+     "field": "StatusBit77_5",
+     "unit": "bool",
+     "rating": "low",
+     "unconfirmed": true,
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 65472,
+     "field": "StatusBits77_6",
+     "unit": "bits",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 78,
+     "words": 1,
+     "field": "Word78",
+     "rating": "low",
+     "home_note": "user override: not on home; evidence alone: no, only a `trace18k.py` lead for icon VP `50AC`",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 79,
+     "words": 1,
+     "field": "BatPackGroups",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "unconfirmed": true,
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 80,
+     "words": 1,
+     "field": "BatTypeEcho",
+     "rating": "low",
+     "home_note": "user override: not on home; evidence alone: no, only a `trace18k.py` lead for battery icon VP `5015`",
+     "unconfirmed": true,
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 81,
+     "words": 1,
+     "field": "MaxChgCurr",
+     "unit": "A",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 82,
+     "words": 1,
+     "field": "MaxDischgCurr",
+     "unit": "A",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 83,
+     "words": 1,
+     "field": "ChargeVoltRef",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 84,
+     "words": 1,
+     "field": "DischgCutVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 96,
+     "words": 1,
+     "field": "BatParallelNum",
+     "unit": "count",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "Not traced.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 97,
+     "words": 1,
+     "field": "BatCapacity",
+     "unit": "Ah",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 98,
+     "words": 1,
+     "field": "BatCurrent_BMS",
+     "unit": "A",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 99,
+     "words": 1,
+     "field": "FaultCode_BMS",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 100,
+     "words": 1,
+     "field": "WarningCode_BMS",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 101,
+     "words": 1,
+     "field": "MaxCellVolt_BMS",
+     "unit": "V",
+     "scale": 0.001,
+     "decimals": 3,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 102,
+     "words": 1,
+     "field": "MinCellVolt_BMS",
+     "unit": "V",
+     "scale": 0.001,
+     "decimals": 3,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 103,
+     "words": 1,
+     "field": "MaxCellTemp_BMS",
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 104,
+     "words": 1,
+     "field": "MinCellTemp_BMS",
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 105,
+     "words": 1,
+     "field": "BMSFWUpdateState",
+     "decimals": 0,
+     "rating": "low",
+     "unconfirmed": true,
+     "note": "Packed status bytes, not traced.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 106,
+     "words": 1,
+     "field": "CycleCnt_BMS",
+     "unit": "count",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 107,
+     "words": 1,
+     "field": "BatVoltSample_INV",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 108,
+     "words": 1,
+     "field": "T1",
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "traced": true,
+     "note": "The LCD's T3: the high-voltage DC board, BDC(H).",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 113,
+     "words": 1,
+     "mask": 3,
+     "field": "MasterOrSlave",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "home": "parallel box `Role`",
+     "high": true,
+     "values": {
+      "1": "master",
+      "2": "slave"
+     }
+    },
+    {
+     "space": "IR",
+     "register": 113,
+     "words": 1,
+     "mask": 12,
+     "field": "SingleOrThreePhase",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "home": "parallel box `Phase`",
+     "high": true,
+     "values": {
+      "1": "U or R",
+      "2": "V or S",
+      "3": "W or T"
+     }
+    },
+    {
+     "space": "IR",
+     "register": 113,
+     "words": 1,
+     "mask": 65280,
+     "field": "ParallelNum",
+     "unit": "count",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "home": "parallel box `Pnum`",
+     "note": "The manual allows up to 10 units.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 114,
+     "words": 1,
+     "field": "Pload_home",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "home": "house W, VP `504D`",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 115,
+     "words": 5,
+     "field": "SerialNumber",
+     "unit": "ASCII",
+     "rating": "high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 120,
+     "words": 1,
+     "field": "VBusP",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
      "register": 121,
      "words": 1,
      "field": "GenVolt",
@@ -2707,6 +5102,136 @@
      "rating": "high",
      "note": "Counted as IR 124.",
      "high": true
+    },
+    {
+     "space": "IR",
+     "register": 127,
+     "words": 1,
+     "field": "EPSVoltL1N",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 128,
+     "words": 1,
+     "field": "EPSVoltL2N",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 129,
+     "words": 1,
+     "field": "Peps_L1N",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 130,
+     "words": 1,
+     "field": "Peps_L2N",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 131,
+     "words": 1,
+     "field": "Seps_L1N",
+     "unit": "VA",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 132,
+     "words": 1,
+     "field": "Seps_L2N",
+     "unit": "VA",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 133,
+     "words": 1,
+     "field": "EepsL1N_day",
+     "unit": "kWh",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 134,
+     "words": 1,
+     "field": "EepsL2N_day",
+     "unit": "kWh",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 135,
+     "words": 2,
+     "field": "EepsL1N_all",
+     "unit": "kWh",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 137,
+     "words": 2,
+     "field": "EepsL2N_all",
+     "unit": "kWh",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 139,
+     "words": 1,
+     "field": "ReactivePower",
+     "rating": "low",
+     "unconfirmed": true,
+     "note": "Not traced.",
+     "high": false
     },
     {
      "space": "IR",
@@ -3862,6 +6387,700 @@
     },
     {
      "space": "IR",
+     "register": 60,
+     "words": 2,
+     "field": "FaultCode",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": {
+      "low word": "very high",
+      "high word": "high"
+     },
+     "traced": true,
+     "home": "area 4 (code field), fault code; LCD traced",
+     "note": "The bits are the codes in the manual's fault table (13.3). They aren't rated one by one yet.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 62,
+     "words": 2,
+     "field": "WarningCode",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "home": "area 4 (code field), warning code when no fault; LCD traced",
+     "note": "The bits are the codes in the manual's warning table (13.2). They aren't rated one by one yet.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 64,
+     "words": 1,
+     "field": "Tinner",
+     "unit": "°C",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "note": "Which sensor it is isn't traced.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 65,
+     "words": 1,
+     "field": "Tradiator1",
+     "unit": "°C",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "note": "Plays the same role as the 12000XP's. The sensor itself isn't proven.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 66,
+     "words": 1,
+     "field": "Tradiator2",
+     "unit": "°C",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "note": "Plays the same role as the 12000XP's. The sensor itself isn't proven.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 67,
+     "words": 1,
+     "field": "Tbat",
+     "unit": "°C",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "note": "Whether it is the battery's isn't traced.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 68,
+     "words": 1,
+     "field": "Uart4Status",
+     "rating": "low",
+     "unconfirmed": true,
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 69,
+     "words": 2,
+     "field": "RunningTime",
+     "unit": "s",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 71,
+     "words": 1,
+     "mask": 15,
+     "field": "AutoTestStart",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false,
+     "values": {
+      "0": "no",
+      "1": "yes"
+     }
+    },
+    {
+     "space": "IR",
+     "register": 71,
+     "words": 1,
+     "mask": 240,
+     "field": "ubAutoTestStatus",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false,
+     "values": {
+      "0": "waiting",
+      "1": "testing",
+      "2": "failed",
+      "3": "voltage test passed",
+      "4": "frequency test passed",
+      "5": "passed"
+     }
+    },
+    {
+     "space": "IR",
+     "register": 71,
+     "words": 1,
+     "mask": 3840,
+     "field": "ubAutoTestStep",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false,
+     "values": {
+      "1": "V1L",
+      "2": "V1H",
+      "3": "F1L",
+      "4": "F1H",
+      "5": "V2L",
+      "6": "V2H",
+      "7": "F2L",
+      "8": "F2H"
+     }
+    },
+    {
+     "space": "IR",
+     "register": 72,
+     "words": 1,
+     "field": "wAutoTestLimit",
+     "unit": "V or Hz",
+     "scale": "0.1 V / 0.01 Hz (by step)",
+     "decimals": "1 / 2",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 73,
+     "words": 1,
+     "field": "uwAutoTestDefaultTime",
+     "unit": "ms",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 74,
+     "words": 1,
+     "field": "uwAutoTestTripValue",
+     "unit": "V or Hz",
+     "scale": "0.1 V / 0.01 Hz (by step)",
+     "decimals": "1 / 2",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 75,
+     "words": 1,
+     "field": "uwAutoTestTripTime",
+     "unit": "ms",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 76,
+     "words": 1,
+     "field": "StatusBits76",
+     "rating": "low",
+     "unconfirmed": true,
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 1,
+     "field": "ACInputType",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "home": "area 8: icon 34.04 / 34.08, traced; GRIDA/GRIDB p.39",
+     "high": true,
+     "values": {
+      "0": "grid",
+      "1": "generator"
+     }
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 2,
+     "field": "ACCoupleFlow",
+     "unit": "bool",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 4,
+     "field": "ACCoupleActive",
+     "unit": "bool",
+     "rating": "high",
+     "traced": true,
+     "home": "area 8: adds the AC-couple power page, page 10; LCD traced",
+     "note": "Enabled (HR 179 bit 11) and engaged.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 8,
+     "field": "SmartLoadFlow",
+     "unit": "bool",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 16,
+     "field": "SmartLoadActive",
+     "unit": "bool",
+     "rating": "medium",
+     "override": "high",
+     "provisional": true,
+     "note": "Enabled (HR 179 bit 13) and engaged. The rating waits for a test on a real unit.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 32,
+     "field": "StatusBit77_5",
+     "unit": "bool",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 65472,
+     "field": "StatusBits77_6",
+     "unit": "bits",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 79,
+     "words": 1,
+     "field": "BatPackGroups",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "unconfirmed": true,
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 80,
+     "words": 1,
+     "field": "BatTypeEcho",
+     "rating": "low",
+     "unconfirmed": true,
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 81,
+     "words": 1,
+     "field": "MaxChgCurr",
+     "unit": "A",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "note": "A working value: it moves slowly toward the BMS's limit and drops as the battery nears full.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 82,
+     "words": 1,
+     "field": "MaxDischgCurr",
+     "unit": "A",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "note": "A working value: it moves slowly toward the BMS's limit.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 83,
+     "words": 1,
+     "field": "ChargeVoltRef",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "note": "The lower of the BMS's limit and HR 99.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 84,
+     "words": 1,
+     "field": "DischgCutVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "note": "Only some battery protocols fill it in; it reads 0 with the others, EG4-LL included.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 85,
+     "words": 1,
+     "field": "BatStatus0_BMS",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "Not traced.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 86,
+     "words": 1,
+     "field": "BatStatus1_BMS",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "Not traced.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 87,
+     "words": 1,
+     "field": "BatStatus2_BMS",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 88,
+     "words": 1,
+     "field": "BatStatus3_BMS",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "Not traced.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 89,
+     "words": 1,
+     "field": "BatStatus4_BMS",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "Not traced.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 90,
+     "words": 1,
+     "field": "BatStatus5_BMS",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "unconfirmed": true,
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 91,
+     "words": 1,
+     "field": "BatStatus6_BMS",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "unconfirmed": true,
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 92,
+     "words": 1,
+     "field": "BatStatus7_BMS",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "unconfirmed": true,
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 93,
+     "words": 1,
+     "field": "BatStatus8_BMS",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "unconfirmed": true,
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 94,
+     "words": 1,
+     "field": "BatStatus9_BMS",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "unconfirmed": true,
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 95,
+     "words": 1,
+     "field": "BatStatus_INV",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 96,
+     "words": 1,
+     "field": "BatParallelNum",
+     "unit": "count",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 97,
+     "words": 1,
+     "field": "BatCapacity",
+     "unit": "Ah",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "home": "area 3 (battery), page 4; LCD traced",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 98,
+     "words": 1,
+     "field": "BatCurrent_BMS",
+     "unit": "A",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "high",
+     "note": "Reads 0 with some battery protocols.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 99,
+     "words": 1,
+     "field": "FaultCode_BMS",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 100,
+     "words": 1,
+     "field": "WarningCode_BMS",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 101,
+     "words": 1,
+     "field": "MaxCellVolt_BMS",
+     "unit": "V",
+     "scale": 0.001,
+     "decimals": 3,
+     "rating": "very high",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 102,
+     "words": 1,
+     "field": "MinCellVolt_BMS",
+     "unit": "V",
+     "scale": 0.001,
+     "decimals": 3,
+     "rating": "very high",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 103,
+     "words": 1,
+     "field": "MaxCellTemp_BMS",
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 104,
+     "words": 1,
+     "field": "MinCellTemp_BMS",
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 105,
+     "words": 1,
+     "field": "DspWord105",
+     "decimals": 0,
+     "rating": "low",
+     "note": "Live. Probably a second battery-side voltage, in the unit of IR 107.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 106,
+     "words": 1,
+     "field": "CycleCnt_BMS",
+     "unit": "count",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 107,
+     "words": 1,
+     "field": "BatVoltSample_INV",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 113,
+     "words": 1,
+     "mask": 3,
+     "field": "MasterOrSlave",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "home": "manual only, untraced: p.37 LCD area 1 (parallel info, p.27), host/slave",
+     "note": "A master sends its HR 112 setting.",
+     "high": false,
+     "values": {
+      "0": "master, no parallel system",
+      "1": "master, single-phase system",
+      "2": "not master",
+      "3": "master, three-phase system"
+     }
+    },
+    {
+     "space": "IR",
+     "register": 113,
+     "words": 1,
+     "mask": 12,
+     "field": "SingleOrThreePhase",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "home": "manual only, untraced: p.37 LCD area 1 (parallel info, p.27), phase",
+     "high": true,
+     "values": {
+      "1": "U or R",
+      "2": "V or S",
+      "3": "W or T"
+     }
+    },
+    {
+     "space": "IR",
+     "register": 113,
+     "words": 1,
+     "mask": 65280,
+     "field": "ParallelNum",
+     "unit": "count",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "home": "manual only, untraced: p.37 LCD area 1 (parallel info, p.27), count",
+     "note": "The manual allows up to 16 units.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 115,
+     "words": 5,
+     "field": "SerialNumber",
+     "unit": "ASCII",
+     "rating": "high",
+     "home": "manual only, untraced: p.37 LCD area 1, serial number",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 120,
+     "words": 1,
+     "field": "VBusP",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "high": true
+    },
+    {
+     "space": "IR",
      "register": 121,
      "words": 1,
      "field": "GenVolt",
@@ -3910,7 +7129,7 @@
      "register": 125,
      "words": 2,
      "field": "ArmFlags",
-     "unit": "bitfield",
+     "unit": "bits",
      "rating": "low",
      "high": false
     },
@@ -3922,6 +7141,124 @@
      "field": "ACFirstActive",
      "rating": "medium",
      "override": "high",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 127,
+     "words": 1,
+     "field": "EPSVoltL1N",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "home": "area 5 (UPS), page 1; LCD traced",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 128,
+     "words": 1,
+     "field": "EPSVoltL2N",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "traced": true,
+     "home": "area 5 (UPS), page 4; LCD traced",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 129,
+     "words": 1,
+     "field": "Peps_L1N",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "home": "area 5 (UPS), page 3; LCD traced",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 130,
+     "words": 1,
+     "field": "Peps_L2N",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "traced": true,
+     "home": "area 5 (UPS), page 5; LCD traced",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 131,
+     "words": 1,
+     "field": "Seps_L1N",
+     "unit": "VA",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 132,
+     "words": 1,
+     "field": "Seps_L2N",
+     "unit": "VA",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "very high",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 133,
+     "words": 1,
+     "field": "EepsL1N_day",
+     "unit": "kWh",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 134,
+     "words": 1,
+     "field": "EepsL2N_day",
+     "unit": "kWh",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 135,
+     "words": 2,
+     "field": "EepsL1N_all",
+     "unit": "kWh",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 137,
+     "words": 2,
+     "field": "EepsL2N_all",
+     "unit": "kWh",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "very high",
      "high": true
     },
     {
@@ -5021,6 +8358,970 @@
     },
     {
      "space": "IR",
+     "register": 60,
+     "words": 2,
+     "field": "FaultCode",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "note": "Bits 14 and 22 never show here: the ARM moves them to a flag byte.",
+     "flags": {
+      "0": [
+       "Internal communication fault 1",
+       "medium"
+      ],
+      "1": [
+       "Model fault",
+       "medium"
+      ],
+      "2": "unused",
+      "3": "unused",
+      "4": "unused",
+      "5": "unused",
+      "6": "unused",
+      "7": "unused",
+      "8": [
+       "Parallel communication fault",
+       "medium"
+      ],
+      "9": [
+       "No master",
+       "medium"
+      ],
+      "10": [
+       "Parallel rating difference",
+       "medium"
+      ],
+      "11": [
+       "Parallel grid settings differ",
+       "low"
+      ],
+      "12": [
+       "EPS short circuit",
+       "medium"
+      ],
+      "13": [
+       "EPS reverse power",
+       "low"
+      ],
+      "14": [
+       "Bus short circuit",
+       "medium"
+      ],
+      "15": [
+       "Parallel phase error",
+       "medium"
+      ],
+      "16": [
+       "Relay fault",
+       "medium"
+      ],
+      "17": [
+       "Internal communication fault 2",
+       "medium"
+      ],
+      "18": [
+       "Internal communication fault 3",
+       "medium"
+      ],
+      "19": [
+       "Bus voltage too high",
+       "medium"
+      ],
+      "20": [
+       "Load connection fault",
+       "medium"
+      ],
+      "21": [
+       "PV voltage too high",
+       "medium"
+      ],
+      "22": [
+       "Hardware over-current",
+       "medium"
+      ],
+      "23": [
+       "Neutral fault",
+       "medium"
+      ],
+      "24": [
+       "PV short circuit",
+       "medium"
+      ],
+      "25": [
+       "Temperature over range",
+       "medium"
+      ],
+      "26": [
+       "Bus sample fault",
+       "medium"
+      ],
+      "27": [
+       "Inconsistent",
+       "medium"
+      ],
+      "28": [
+       "Parallel units disagree",
+       "low"
+      ],
+      "29": [
+       "Para sync loss",
+       "medium"
+      ],
+      "30": [
+       "GridBOSS voltage too high",
+       "low"
+      ],
+      "31": [
+       "Internal communication fault 4",
+       "medium"
+      ]
+     },
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 62,
+     "words": 2,
+     "field": "WarningCode",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "note": "Bit 24 never shows here: the ARM moves it to a flag byte. Bits 16-18 are removed while HR 226 bit 3 is on.",
+     "flags": {
+      "0": [
+       "Battery communication failure",
+       "medium"
+      ],
+      "1": [
+       "AFCI communication failure",
+       "medium"
+      ],
+      "2": [
+       "AFCI high",
+       "medium"
+      ],
+      "3": [
+       "Meter communication failure",
+       "medium"
+      ],
+      "4": [
+       "Battery fault",
+       "medium"
+      ],
+      "5": [
+       "Auto test failed",
+       "low"
+      ],
+      "6": [
+       "RSD active",
+       "medium"
+      ],
+      "7": [
+       "RS485 device silent",
+       "low"
+      ],
+      "8": [
+       "Firmware mismatch",
+       "medium"
+      ],
+      "9": [
+       "Fan stuck",
+       "medium"
+      ],
+      "10": "unused",
+      "11": "unused",
+      "12": [
+       "Parallel phase loss",
+       "low"
+      ],
+      "13": [
+       "Parallel no BM set",
+       "medium"
+      ],
+      "14": [
+       "Parallel multiple BM set",
+       "medium"
+      ],
+      "15": [
+       "Battery reversed",
+       "low"
+      ],
+      "16": [
+       "No AC",
+       "medium"
+      ],
+      "17": [
+       "AC voltage out of range",
+       "medium"
+      ],
+      "18": [
+       "AC frequency out of range",
+       "medium"
+      ],
+      "19": [
+       "Unknown",
+       "low"
+      ],
+      "20": [
+       "PV isolation low",
+       "medium"
+      ],
+      "21": [
+       "Leakage current high",
+       "medium"
+      ],
+      "22": [
+       "DC injection high",
+       "medium"
+      ],
+      "23": [
+       "PV short circuit",
+       "medium"
+      ],
+      "24": [
+       "GFCI module fault",
+       "medium"
+      ],
+      "25": [
+       "Battery voltage high",
+       "medium"
+      ],
+      "26": [
+       "Battery voltage low",
+       "medium"
+      ],
+      "27": [
+       "Battery open",
+       "medium"
+      ],
+      "28": [
+       "Inverter overload",
+       "medium"
+      ],
+      "29": [
+       "Inverter voltage high",
+       "medium"
+      ],
+      "30": [
+       "Meter reversed",
+       "medium"
+      ],
+      "31": [
+       "Inverter DC voltage high",
+       "low"
+      ]
+     },
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 64,
+     "words": 1,
+     "field": "Tinner",
+     "unit": "°C",
+     "scale": 1,
+     "decimals": 0,
+     "rating": {
+      "name": "low",
+      "unit": "medium"
+     },
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 65,
+     "words": 1,
+     "field": "Tradiator1",
+     "unit": "°C",
+     "scale": 1,
+     "decimals": 0,
+     "rating": {
+      "name": "low",
+      "unit": "medium"
+     },
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 66,
+     "words": 1,
+     "field": "Tradiator2",
+     "unit": "°C",
+     "scale": 1,
+     "decimals": 0,
+     "rating": {
+      "name": "low",
+      "unit": "medium"
+     },
+     "note": "It drives the cooling fan like the other three. Which part it measures isn't known.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 67,
+     "words": 1,
+     "field": "OcpCount",
+     "unit": "count",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 68,
+     "words": 1,
+     "field": "Uart4Status",
+     "rating": "low",
+     "unconfirmed": true,
+     "note": "Flag words, with bits for battery updates and CAN among them. Not decoded.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 69,
+     "words": 2,
+     "field": "RunningTime",
+     "unit": "s",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "note": "Counts in every state tried, standby and fault included.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 71,
+     "words": 1,
+     "mask": 15,
+     "field": "AutoTestStart",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "high": false,
+     "values": {
+      "0": "no",
+      "1": "yes"
+     }
+    },
+    {
+     "space": "IR",
+     "register": 71,
+     "words": 1,
+     "mask": 240,
+     "field": "ubAutoTestStatus",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "high": false,
+     "values": {
+      "0": "waiting",
+      "1": "testing",
+      "2": "failed",
+      "3": "voltage test passed",
+      "4": "frequency test passed",
+      "5": "passed"
+     }
+    },
+    {
+     "space": "IR",
+     "register": 71,
+     "words": 1,
+     "mask": 3840,
+     "field": "ubAutoTestStep",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "high": false,
+     "values": {
+      "1": "V1L",
+      "2": "V1H",
+      "3": "F1L",
+      "4": "F1H",
+      "5": "V2L",
+      "6": "V2H",
+      "7": "F2L",
+      "8": "F2H"
+     }
+    },
+    {
+     "space": "IR",
+     "register": 72,
+     "words": 1,
+     "field": "wAutoTestLimit",
+     "unit": "V or Hz",
+     "scale": "0.1 V / 0.01 Hz (by step)",
+     "decimals": "1 / 2",
+     "rating": "medium",
+     "note": "Starts at the step's trip limit and moves toward the grid value.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 73,
+     "words": 1,
+     "field": "uwAutoTestDefaultTime",
+     "unit": "s",
+     "scale": 0.01,
+     "decimals": 2,
+     "rating": "medium",
+     "note": "In 0.01 s, not the Modbus PDF's ms.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 74,
+     "words": 1,
+     "field": "uwAutoTestTripValue",
+     "unit": "V or Hz",
+     "scale": "0.1 V / 0.01 Hz (by step)",
+     "decimals": "1 / 2",
+     "rating": "medium",
+     "note": "The grid value at the trip.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 75,
+     "words": 1,
+     "field": "uwAutoTestTripTime",
+     "unit": "ms",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 76,
+     "words": 1,
+     "field": "StatusBits76",
+     "rating": "low",
+     "unconfirmed": true,
+     "note": "Flag words, with bits for battery updates and CAN among them. Not decoded.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 1,
+     "field": "ACInputType",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "high": false,
+     "values": {
+      "0": "grid",
+      "1": "generator"
+     }
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 2,
+     "field": "ACCoupleFlow",
+     "unit": "bool",
+     "rating": "medium",
+     "note": "More than about 135 W flows in at the generator port with AC couple on.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 4,
+     "field": "ACCoupleActive",
+     "unit": "bool",
+     "rating": "medium",
+     "note": "A copy of the enable setting (HR 179 bit 11) only.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 8,
+     "field": "SmartLoadFlow",
+     "unit": "bool",
+     "rating": "medium",
+     "note": "More than about 135 W flows out with Smart Load on.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 16,
+     "field": "SmartLoadActive",
+     "unit": "bool",
+     "rating": "medium",
+     "note": "A copy of the enable setting (HR 179 bit 13) only.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 32,
+     "field": "StatusBit77_5",
+     "unit": "bool",
+     "rating": "low",
+     "unconfirmed": true,
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 77,
+     "words": 1,
+     "mask": 65472,
+     "field": "StatusBits77_6",
+     "unit": "bits",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 78,
+     "words": 1,
+     "field": "HardwareStraps",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 79,
+     "words": 1,
+     "field": "BatPackGroups",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "Groups of three: the highest battery number divided by 3, rounded up. What bit 8 means isn't known.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 80,
+     "words": 1,
+     "field": "BatTypeEcho",
+     "rating": "low",
+     "note": "The other fields are a few version bits.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 81,
+     "words": 1,
+     "field": "MaxChgCurr",
+     "unit": "A",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 82,
+     "words": 1,
+     "field": "MaxDischgCurr",
+     "unit": "A",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 83,
+     "words": 1,
+     "field": "ChargeVoltRef",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 84,
+     "words": 1,
+     "field": "DischgCutVolt",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "note": "Filled in for battery brands 0 and 21.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 85,
+     "words": 1,
+     "field": "BatStatus0_BMS",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "From the battery's CAN frame 0x35A, on battery brand 21 only.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 86,
+     "words": 1,
+     "field": "BatStatus1_BMS",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "From the battery's CAN frame 0x35A, on battery brand 21 only.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 87,
+     "words": 1,
+     "field": "BatStatus2_BMS",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "From the battery's CAN frame 0x35A, on battery brand 21 only.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 88,
+     "words": 1,
+     "field": "BatStatus3_BMS",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "From the battery's CAN frame 0x35A, on battery brand 21 only.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 89,
+     "words": 1,
+     "field": "BatStatus4_BMS",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "From the battery's CAN frame 0x35A, on battery brand 21 only.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 90,
+     "words": 1,
+     "field": "BatStatus5_BMS",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "From the battery's CAN status bytes. The bits aren't known.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 91,
+     "words": 1,
+     "field": "BatStatus6_BMS",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "From the battery's CAN status bytes. The bits aren't known.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 92,
+     "words": 1,
+     "field": "BatStatus7_BMS",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "From the battery's CAN status bytes. The bits aren't known.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 93,
+     "words": 1,
+     "field": "BatStatus8_BMS",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "From the battery's CAN status bytes. The bits aren't known.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 94,
+     "words": 1,
+     "field": "BatStatus9_BMS",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "From the battery's CAN status bytes. The bits aren't known.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 95,
+     "words": 1,
+     "field": "BatStatus_INV",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "Not traced.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 96,
+     "words": 1,
+     "field": "BatParallelNum",
+     "unit": "count",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "note": "From the battery's CAN frame 0x359.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 97,
+     "words": 1,
+     "field": "BatCapacity",
+     "unit": "Ah",
+     "scale": 1,
+     "decimals": 0,
+     "rating": {
+      "name": "medium",
+      "unit": "low"
+     },
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 98,
+     "words": 1,
+     "field": "BatCurrent_BMS",
+     "unit": "A",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 99,
+     "words": 1,
+     "field": "FaultCode_BMS",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "note": "The protection bits of the battery's 0x359 frame.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 100,
+     "words": 1,
+     "field": "WarningCode_BMS",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "note": "The alarm bits of the battery's 0x359 frame.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 101,
+     "words": 1,
+     "field": "MaxCellVolt_BMS",
+     "unit": "V",
+     "scale": 0.001,
+     "decimals": 3,
+     "rating": "medium",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 102,
+     "words": 1,
+     "field": "MinCellVolt_BMS",
+     "unit": "V",
+     "scale": 0.001,
+     "decimals": 3,
+     "rating": "medium",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 103,
+     "words": 1,
+     "field": "MaxCellTemp_BMS",
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 104,
+     "words": 1,
+     "field": "MinCellTemp_BMS",
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 105,
+     "words": 1,
+     "field": "BMSFWUpdateState",
+     "decimals": 0,
+     "rating": "low",
+     "unconfirmed": true,
+     "note": "Four bytes from the battery-update code. The codes 1-3 weren't confirmed.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 106,
+     "words": 1,
+     "field": "CycleCnt_BMS",
+     "unit": "count",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 107,
+     "words": 1,
+     "field": "BatVoltSample_INV",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 108,
+     "words": 1,
+     "field": "T1",
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": {
+      "name": "low",
+      "unit": "medium"
+     },
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 113,
+     "words": 1,
+     "mask": 3,
+     "field": "MasterOrSlave",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "note": "2 when the system type (HR 112) is 2, otherwise 1.",
+     "high": false,
+     "values": {
+      "1": "master or single unit",
+      "2": "slave"
+     }
+    },
+    {
+     "space": "IR",
+     "register": 113,
+     "words": 1,
+     "mask": 12,
+     "field": "SingleOrThreePhase",
+     "unit": "enum",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "high": false,
+     "values": {
+      "1": "U or R",
+      "2": "V or S",
+      "3": "W or T"
+     }
+    },
+    {
+     "space": "IR",
+     "register": 113,
+     "words": 1,
+     "mask": 65280,
+     "field": "ParallelNum",
+     "unit": "count",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "note": "1 to 16: this unit plus the others it hears.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 114,
+     "words": 1,
+     "field": "Pload_home",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "Worked out from inverter, rectifier, grid and generator-port power, never below 0. With two or more units it is the system total divided by their number.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 115,
+     "words": 5,
+     "field": "SerialNumber",
+     "unit": "ASCII",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 120,
+     "words": 1,
+     "field": "VBusP",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": {
+      "name": "low",
+      "unit": "medium"
+     },
+     "high": false
+    },
+    {
+     "space": "IR",
      "register": 121,
      "words": 1,
      "field": "GenVolt",
@@ -5075,6 +9376,141 @@
      "decimals": 1,
      "rating": "medium",
      "note": "Counted as IR 124.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 127,
+     "words": 1,
+     "field": "EPSVoltL1N",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 128,
+     "words": 1,
+     "field": "EPSVoltL2N",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 129,
+     "words": 1,
+     "field": "Peps_L1N",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 130,
+     "words": 1,
+     "field": "Peps_L2N",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 131,
+     "words": 1,
+     "field": "Seps_L1N",
+     "unit": "VA",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "note": "Leg voltage times leg current, off grid on split phase only. Otherwise 0.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 132,
+     "words": 1,
+     "field": "Seps_L2N",
+     "unit": "VA",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "note": "Leg voltage times leg current, off grid on split phase only. Otherwise 0.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 133,
+     "words": 1,
+     "field": "EepsL1N_day",
+     "unit": "kWh",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": {
+      "name": "low",
+      "unit": "medium"
+     },
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 134,
+     "words": 1,
+     "field": "EepsL2N_day",
+     "unit": "kWh",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": {
+      "name": "low",
+      "unit": "medium"
+     },
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 135,
+     "words": 2,
+     "field": "EepsL1N_all",
+     "unit": "kWh",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": {
+      "name": "low",
+      "unit": "medium"
+     },
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 137,
+     "words": 2,
+     "field": "EepsL2N_all",
+     "unit": "kWh",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": {
+      "name": "low",
+      "unit": "medium"
+     },
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 139,
+     "words": 1,
+     "field": "ReactivePower",
+     "unit": "var",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
      "high": false
     },
     {
@@ -5597,6 +10033,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "medium",
+     "source": "firmware trace",
      "high": false
     },
     {
@@ -5608,6 +10045,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "medium",
+     "source": "firmware trace",
      "high": false
     },
     {

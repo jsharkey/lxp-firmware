@@ -2,8 +2,8 @@
 model: GridBOSS
 firmware: IAAB-16xx_20250925_APP_preENC
 IR:
-  122: {field: FaultCode, unit: bits, scale: 1, decimals: 0, rating: medium}
-  124: {field: WarningCode, unit: bits, scale: 1, decimals: 0, rating: medium}
+  122: {field: FaultCode, unit: bits, scale: 1, decimals: 0, rating: medium, source: firmware trace}
+  124: {field: WarningCode, unit: bits, scale: 1, decimals: 0, rating: medium, source: firmware trace}
   126: {field: ACSource, unit: code, scale: 1, decimals: 0, rating: medium}
 always_0: {IR: 121}
 not_served: {IR: "140-152, 193-194"}

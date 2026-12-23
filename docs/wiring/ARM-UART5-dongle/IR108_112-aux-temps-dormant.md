@@ -4,13 +4,11 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 108 | T1 | 12K BT temperature (aux) | 18kPV only: the T3 temperature test point on the DC high-voltage (BDC(H)) board, signed 0.1 °C, served raw. Constant 0 on the 12000XP and 6000XP (no sensor read). The Modbus PDF's `T1` "12K BT" name doesn't match the LCD and is set aside; not the HMI `T1` row (that is IR 65). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 109 | T2 | reserved | not served on any model (reads 0); Modbus PDF meaning: reserved temperature slot, 0.1 °C | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 110 | T3 | reserved | not served on any model (reads 0); Modbus PDF meaning: reserved temperature slot, 0.1 °C | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 111 | T4 | reserved | not served on any model (reads 0); Modbus PDF meaning: reserved temperature slot, 0.1 °C | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 112 | T5 | reserved | not served on any model (reads 0); Modbus PDF meaning: reserved temperature slot, 0.1 °C | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 108 | T1 | Auxiliary temperature 1 | A temperature on another board than IR 64-66. The Modbus PDF calls it 12K BT temperature. Not the T1 on the screens, which is IR 65. **18kPV:** The LCD's T3: the high-voltage DC board, BDC(H). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 109-112 | — | not served | Not served on any model: reads 0. | firmware trace |
 
 ## Behavior
 
@@ -25,13 +23,11 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 108 | T1 | — | — | — | no | n/a (not served) | no |
-| IR 109 | T2 | — | — | — | no | n/a (not served) | no |
-| IR 110 | T3 | — | — | — | no | n/a (not served) | no |
-| IR 111 | T4 | — | — | — | no | n/a (not served) | no |
-| IR 112 | T5 | — | — | — | no | n/a (not served) | no |
+| IR 109-112 | — | — | — | — | no | n/a (not served) | no |
 
 ### Where each register lives
 
@@ -55,13 +51,11 @@ IR 81-112 BMS block. The Modbus PDF's "12K BT" sensor isn't wired on the 12000XP
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 108 113` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 108 | T1 | °C | 0.1 | 1 | yes | high | no |
-| IR 109 | T2 | — | — | — | no | n/a (not served) | no |
-| IR 110 | T3 | — | — | — | no | n/a (not served) | no |
-| IR 111 | T4 | — | — | — | no | n/a (not served) | no |
-| IR 112 | T5 | — | — | — | no | n/a (not served) | no |
+| IR 108 | T1 | °C | 0.1 (signed) | 1 | yes | high | no |
+| IR 109-112 | — | — | — | — | no | n/a (not served) | no |
 
 ### Where each register lives (18kPV)
 
@@ -88,13 +82,11 @@ sensor input, p.23, and the ambient ratings). The older manuals' figure only rep
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 108 | T1 | — | — | — | no | n/a (not served) | no |
-| IR 109 | T2 | — | — | — | no | n/a (not served) | no |
-| IR 110 | T3 | — | — | — | no | n/a (not served) | no |
-| IR 111 | T4 | — | — | — | no | n/a (not served) | no |
-| IR 112 | T5 | — | — | — | no | n/a (not served) | no |
+| IR 109-112 | — | — | — | — | no | n/a (not served) | no |
 
 Not served: every register is a constant with no RAM read. Nothing shows them on the emulated segment LCD (`tools/seg6k.py`),
 and the 6000XP manual v1.7.3 is silent.
@@ -109,13 +101,11 @@ and the 6000XP manual v1.7.3 is silent.
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 108 | T1 | °C | 0.1 | 1 | no | low name, medium unit | no |
-| IR 109 | T2 | — | — | — | no | n/a (not served) | no |
-| IR 110 | T3 | — | — | — | no | n/a (not served) | no |
-| IR 111 | T4 | — | — | — | no | n/a (not served) | no |
-| IR 112 | T5 | — | — | — | no | n/a (not served) | no |
+| IR 108 | T1 | °C | 0.1 (signed) | 1 | no | low name, medium unit | no |
+| IR 109-112 | — | — | — | — | no | n/a (not served) | no |
 
 ### Where each register lives (XR 60)
 

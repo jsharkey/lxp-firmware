@@ -4,15 +4,16 @@
 
 ## Fields
 
-| reg | field | name | description | metadata source |
-|---|---|---|---|---|
-| IR 77 bit 0 | ACInputType | AC input source (0 = Grid, 1 = Generator) | Which AC source the inverter is showing on its AC-input terminal: 0 grid, 1 generator. The whole word carries other flags (it reads `0x20` at boot on the 12000XP), so mask bit 0. On the 12000XP it's set from the safety-bank status words; the end-to-end path from a live generator input isn't traced. | HMI trace |
-| IR 77 bit 1 | — | AC-couple power present (bit 2 ∧ IR 153 ≠ 0) | AC-couple power present: bit 2 set and the AC-couple power slot (IR 153) non-zero (12000XP firmware trace). Not traced on the 18kPV. | firmware trace |
-| IR 77 bit 2 | — | AC Couple active (HR 179 b11 ∧ controller engaged); gates the home-screen AC-couple block | AC Couple active. 12000XP: the HR 179 b11 AC-couple enable AND the AC-couple controller engaged (start/end SOC or voltage limits, state gates); it gates the home-screen AC-couple block. 18kPV: a plain copy of the HR 179 b11 enable. 6000XP: as the 12000XP; it adds the AC-couple power page to the LCD's grid area. | HMI trace |
-| IR 77 bit 3 | — | Smart-load power present (bit 4 ∧ IR 232 ≠ 0) | Smart-load power present: bit 4 set and the smart-load power slot (IR 232) non-zero (12000XP `07xx` and 6000XP firmware trace). | firmware trace |
-| IR 77 bit 4 | — | Smart Load active (HR 179 b13 ∧ engaged) | Smart Load active (12000XP `07xx` and 6000XP): the HR 179 b13 enable AND the smart-load controller engaged (start/end SOC or voltage, PV threshold). No screen element shows it. | firmware trace |
-| IR 77 bit 5 | — | always set by `sub_0801a678` (boot `0x20`) | Set on every pass of the 12000XP's status routine, hence the `0x20` boot value; meaning not traced. | firmware trace |
-| IR 77 bits 6-15 | — | not traced | Not traced on any model. | firmware trace |
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
+| reg | field | models | name | description | metadata source |
+|---|---|---|---|---|---|
+| IR 77 b0 | ACInputType | all | AC input source | Which source is on the AC input. Mask the bit: the rest of the word holds other flags. 0 = grid; 1 = generator. **12000XP:** The path from a live generator input isn't traced end to end. | HMI trace |
+| IR 77 b1 | ACCoupleFlow | all | AC-couple power present | Set while AC couple is active and its power (IR 153) isn't 0. The name is ours. **18kPV:** The LCD draws its AC-couple arrow from this bit. What sets it isn't traced. **XR 60:** More than about 135 W flows in at the generator port with AC couple on. | firmware trace |
+| IR 77 b2 | ACCoupleActive | all | AC couple active | Whether AC couple is on. The name is ours. **12000XP:** Enabled (HR 179 bit 11) and engaged. **18kPV:** A copy of the enable setting (HR 179 bit 11) only. **6000XP:** Enabled (HR 179 bit 11) and engaged. **XR 60:** A copy of the enable setting (HR 179 bit 11) only. | HMI trace |
+| IR 77 b3 | SmartLoadFlow | 12000XP, 18kPV (unconfirmed), 6000XP, XR 60 | Smart-load power present | Set while Smart Load is active and its power (IR 232) isn't 0. The name is ours. **XR 60:** More than about 135 W flows out with Smart Load on. | firmware trace |
+| IR 77 b4 | SmartLoadActive | 12000XP, 18kPV (unconfirmed), 6000XP, XR 60 | Smart Load active | Whether Smart Load is on. The name is ours. **12000XP:** Enabled (HR 179 bit 13) and engaged. 0 also when the firmware is older than 07xx, which has no Smart Load flags. The rating waits for a test on a real unit. **6000XP:** Enabled (HR 179 bit 13) and engaged. The rating waits for a test on a real unit. **XR 60:** A copy of the enable setting (HR 179 bit 13) only. | firmware trace |
+| IR 77 b5 | StatusBit77_5 | 12000XP, 18kPV (unconfirmed), 6000XP, XR 60 (unconfirmed) | Status bit 5 | Set on every pass of the status routine. Its meaning isn't known. The name is ours. **12000XP:** So the word reads 0x20 at boot. | firmware trace |
+| IR 77 b6-15 | StatusBits77_6 | all | Status bits 6-15 | Not traced on any model. The name is ours. | firmware trace |
 
 ## Behavior
 
@@ -30,15 +31,16 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 77 bit 0 | ACInputType | enum | 1 | 0 | yes | high | yes (area 6, pylon / generator icon) |
-| IR 77 bit 1 | — | bool | — | — | no | medium | no |
-| IR 77 bit 2 | — | bool | — | — | yes | high | yes (shows the AC-couple block) |
-| IR 77 bit 3 | — | bool | — | — | no | low | no |
-| IR 77 bit 4 | — | bool | — | — | no | high (user override, provisional) | no |
-| IR 77 bit 5 | — | bool | — | — | no | low | no |
-| IR 77 bits 6-15 | — | bitfield | — | — | no | low | no |
+| IR 77 b0 | ACInputType | enum | 1 | 0 | yes | high | yes (area 6, pylon / generator icon) |
+| IR 77 b1 | ACCoupleFlow | bool | — | — | no | medium | no |
+| IR 77 b2 | ACCoupleActive | bool | — | — | yes | high | yes (shows the AC-couple block) |
+| IR 77 b3 | SmartLoadFlow | bool | — | — | no | low | no |
+| IR 77 b4 | SmartLoadActive | bool | — | — | no | high (user override, provisional) | no |
+| IR 77 b5 | StatusBit77_5 | bool | — | — | no | low | no |
+| IR 77 b6-15 | StatusBits77_6 | bits | — | — | no | low | no |
 
 ### Where the data comes from
 
@@ -107,15 +109,16 @@ Both controllers were driven through their real thresholds over Modbus
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 77 78` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 77 bit 0 | ACInputType | enum | 1 | 0 | no | medium | yes (pylon / generator icon, VP `5031`) |
-| IR 77 bit 1 | — | bool | — | — | no | low | yes (AC-couple block arrow VP `50AA`, from the same bit of `0x200098e1`) |
-| IR 77 bit 2 | — | bool | — | — | yes | high | yes (AC-couple block icon VP `505A`, icon 382, from the same setting bit `0x200089b7` bit 3) |
-| IR 77 bit 3 | — | bool | — | — | no | low | no |
-| IR 77 bit 4 | — | bool | — | — | no | low | no |
-| IR 77 bit 5 | — | bool | — | — | no | low | no |
-| IR 77 bits 6-15 | — | bitfield | — | — | no | low | no |
+| IR 77 b0 | ACInputType | enum | 1 | 0 | no | medium | yes (pylon / generator icon, VP `5031`) |
+| IR 77 b1 | ACCoupleFlow | bool | — | — | no | low | yes (AC-couple block arrow VP `50AA`, from the same bit of `0x200098e1`) |
+| IR 77 b2 | ACCoupleActive | bool | — | — | yes | high | yes (AC-couple block icon VP `505A`, icon 382, from the same setting bit `0x200089b7` bit 3) |
+| IR 77 b3 | SmartLoadFlow | bool | — | — | no | low | no |
+| IR 77 b4 | SmartLoadActive | bool | — | — | no | low | no |
+| IR 77 b5 | StatusBit77_5 | bool | — | — | no | low | no |
+| IR 77 b6-15 | StatusBits77_6 | bits | — | — | no | low | no |
 
 ### Where the data comes from (18kPV)
 
@@ -148,15 +151,16 @@ IR 77 is put together by the bank serializer (emulated, each byte seeded alone):
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 77 bit 0 | ACInputType | enum | 1 | 0 | yes | high | yes (area 8: icon 34.04 / 34.08, traced; GRIDA/GRIDB p.39) |
-| IR 77 bit 1 | — | bool | — | — | no | low | no |
-| IR 77 bit 2 | — | bool | — | — | yes | high | yes (area 8: adds the AC-couple power page, page 10; LCD traced) |
-| IR 77 bit 3 | — | bool | — | — | no | low | no |
-| IR 77 bit 4 | — | bool | — | — | no | high (user override, provisional) | no |
-| IR 77 bit 5 | — | bool | — | — | no | low | no |
-| IR 77 bits 6-15 | — | bitfield | — | — | no | low | no |
+| IR 77 b0 | ACInputType | enum | 1 | 0 | yes | high | yes (area 8: icon 34.04 / 34.08, traced; GRIDA/GRIDB p.39) |
+| IR 77 b1 | ACCoupleFlow | bool | — | — | no | low | no |
+| IR 77 b2 | ACCoupleActive | bool | — | — | yes | high | yes (area 8: adds the AC-couple power page, page 10; LCD traced) |
+| IR 77 b3 | SmartLoadFlow | bool | — | — | no | low | no |
+| IR 77 b4 | SmartLoadActive | bool | — | — | no | high (user override, provisional) | no |
+| IR 77 b5 | StatusBit77_5 | bool | — | — | no | low | no |
+| IR 77 b6-15 | StatusBits77_6 | bits | — | — | no | low | no |
 
 ### Where each register lives (6000XP)
 
@@ -185,15 +189,16 @@ IR 77 is put together by the bank serializer (emulated, each byte seeded alone):
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 77 bit 0 | ACInputType | enum | 1 | 0 | no | medium | no |
-| IR 77 bit 1 | — | bool | — | — | no | medium | no |
-| IR 77 bit 2 | — | bool | — | — | no | medium | no |
-| IR 77 bit 3 | — | bool | — | — | no | medium | no |
-| IR 77 bit 4 | — | bool | — | — | no | medium | no |
-| IR 77 bit 5 | — | bool | — | — | no | low | no |
-| IR 77 bits 6-15 | — | bitfield | — | — | no | low | no |
+| IR 77 b0 | ACInputType | enum | 1 | 0 | no | medium | no |
+| IR 77 b1 | ACCoupleFlow | bool | — | — | no | medium | no |
+| IR 77 b2 | ACCoupleActive | bool | — | — | no | medium | no |
+| IR 77 b3 | SmartLoadFlow | bool | — | — | no | medium | no |
+| IR 77 b4 | SmartLoadActive | bool | — | — | no | medium | no |
+| IR 77 b5 | StatusBit77_5 | bool | — | — | no | low | no |
+| IR 77 b6-15 | StatusBits77_6 | bits | — | — | no | low | no |
 
 ### Where each register lives (XR 60)
 

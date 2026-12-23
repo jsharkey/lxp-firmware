@@ -50,8 +50,8 @@
 | IR 121 | GenVolt | V | 0.1 | 1 | yes | very high | yes (area 6, generator V (generator branch)) |
 | IR 122 | GenFreq | Hz | 0.01 | 2 (HMI shows 1) | yes | very high | yes (area 6, generator Hz (generator branch)) |
 | IR 123 | UptimeSeconds | s | 1 | 0 | no | medium | no |
-| IR 124 | StatusBytes | bitfield | — | — | no | low | no |
-| IR 125/126 | ArmFlags | bitfield | — | — | no | low | no |
+| IR 124 | StatusBytes | bits | — | — | no | low | no |
+| IR 125/126 | ArmFlags | bits | — | — | no | low | no |
 | IR 126 b8 | ACFirstActive | — | — | — | no | high (user override) | no |
 
 ### Where the data comes from
@@ -153,7 +153,7 @@ its p.52 QR code.
 | IR 122 | GenFreq | Hz | 0.01 | 2 (LCD shows 1) | yes | very high | yes (area 8 (grid/generator), page 6; LCD traced) |
 | IR 123 | GenPower | — | — | — | no | low | no |
 | IR 124 | Egen_day | — | — | — | no | low | no |
-| IR 125/126 | ArmFlags | bitfield | — | — | no | low | no |
+| IR 125/126 | ArmFlags | bits | — | — | no | low | no |
 | IR 126 b8 | ACFirstActive | — | — | — | no | high (user override) | no |
 
 ### Where each register lives (6000XP)

@@ -15,7 +15,7 @@ IR:
   11: {field: Pdischarge, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 4, battery W while discharging"}
   12: {field: VacR, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 6, grid V (grid branch)", note: "The safety CPU's own sample."}
   13: {field: GenVoltMirror, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, home: "area 6, V in the generator branch: the same RAM as IR 121"}
-  14: {field: StatusFlags, unit: bitfield, rating: low}
+  14: {field: StatusFlags, unit: bits, rating: low}
   15: {field: Fac, unit: Hz, scale: 0.01, decimals: 2, screen_decimals: 1, rating: very high, traced: true, home: "area 6, grid Hz (grid branch)", note: "The safety CPU's own sample."}
   16: {field: Pinv, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home_note: "user override: never on home; evidence alone: yes, area 6 flow-arrow choice", note: "The positive half of one signed word, so it is 0 while Prec isn't."}
   17: {field: Prec, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home_note: "user override: never on home; evidence alone: yes, area 6 flow-arrow choice", note: "The negative half of the word Pinv comes from."}
@@ -49,12 +49,97 @@ IR:
   54: {field: Eeps_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true}
   56: {field: Etogrid_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, override: low, traced: true}
   58: {field: Etouser_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  60: {field: FaultCode, unit: bits, scale: 1, decimals: 0, rating: very high, traced: true, home: "header `Error:NN`", note: "Bits 0 and 17 are set by the ARM. The rest come from the safety CPU.", flags: {
+    0: [Internal communication fault 1, very high], 1: [Model fault, very high], 2: [Battery-on MOSFET failure, medium],
+    3: [CT fail, high], 4: unused, 5: unused, 6: unused, 7: unused, 8: [Parallel communication fault, very high], 9: [No
+    master, very high], 10: [Multiple masters, very high], 11: [AC input inconsistent in parallel, medium], 12: [EPS
+    short circuit, very high], 13: [EPS reverse power, very high], 14: [Bus short circuit, very high], 15: [Parallel
+    phase error, very high], 16: [Relay fault, very high], 17: [Internal communication fault 2, high], 18: [Internal
+    communication fault 3, very high], 19: [Bus voltage too high, very high], 20: [Load connection fault, very high],
+    21: [PV voltage too high, very high], 22: [Hardware over-current, very high], 23: [Neutral fault, very high], 24:
+    [PV short circuit, very high], 25: [Temperature over range, very high], 26: [Internal fault, high], 27:
+    [Inconsistent, medium], 28: [Sync signal lost, high], 29: [Sync trigger lost, high], 30: unused, 31: [Internal
+    communication fault 4, very high]
+    }}
+  62: {field: WarningCode, unit: bits, scale: 1, decimals: 0, rating: very high, traced: true, home: "header `Warning:NN`", note: "Bits 0-9 are set by the ARM. The rest come from the safety CPU.", flags: {
+    0: [Battery communication failure, very high], 1: [AFCI communication failure, very high], 2: [AFCI high, very
+    high], 3: [Meter communication failure, very high], 4: [Battery fault, high], 5: [Auto test failed, medium], 6: [RSD
+    active, high], 7: [LCD communication failure, conflict], 8: [Firmware mismatch, very high], 9: [Fan stuck, very
+    high], 10: unused, 11: [Parallel number out of range, conflict], 12: [Battery-on MOSFET, medium], 13: [Over
+    temperature, high], 14: [Multiple masters in parallel, conflict], 15: [Battery reversed, very high], 16: [No AC,
+    medium], 17: [AC voltage out of range, very high], 18: [AC frequency out of range, very high], 19: [AC inconsistent
+    in parallel, conflict], 20: [PV isolation low, very high], 21: [Leakage current high, medium], 22: [DC injection
+    high, very high], 23: [PV short circuit, medium], 24: [GFCI module fault, medium], 25: [Battery voltage high, very
+    high], 26: [Battery voltage low, very high], 27: [Battery open, very high], 28: [Inverter overload, very high], 29:
+    [Inverter voltage high, very high], 30: [Meter reversed, medium], 31: [Inverter DC voltage high, very high]
+    }}
+  65: {field: Tradiator1, unit: °C, scale: 1, decimals: 0, rating: very high, traced: true, note: "The I/O board, T1 on the HMI and in the manual."}
+  66: {field: Tradiator2, unit: °C, scale: 1, decimals: 0, rating: very high, traced: true, note: "The motherboard, T2 on the HMI and in the manual."}
+  68: {field: Uart4Status, rating: low}
+  69: {field: RunningTime, unit: s, scale: 1, decimals: 0, rating: medium, note: "Counts only in operating states 3 and up, so not in standby, fault or firmware update."}
+  71 b0-3: {field: AutoTestStart, unit: enum, scale: 1, decimals: 0, rating: medium, note: "The same byte as HR 98."}
+  71 b4-7: {field: ubAutoTestStatus, unit: enum, scale: 1, decimals: 0, rating: low}
+  71 b8-11: {field: ubAutoTestStep, unit: enum, scale: 1, decimals: 0, rating: low}
+  72: {field: wAutoTestLimit, unit: V or Hz, scale: "0.1 V / 0.01 Hz (by step)", decimals: "1 / 2", rating: low}
+  73: {field: uwAutoTestDefaultTime, unit: ms, scale: 1, decimals: 0, rating: low}
+  74: {field: uwAutoTestTripValue, unit: V or Hz, scale: "0.1 V / 0.01 Hz (by step)", decimals: "1 / 2", rating: low}
+  75: {field: uwAutoTestTripTime, unit: ms, scale: 1, decimals: 0, rating: low}
+  76: {field: StatusBits76, rating: low, note: "Bit 0 is set by an HMI handler. Bits 2 and 3 follow fault bits."}
+  77 b0: {field: ACInputType, unit: enum, scale: 1, decimals: 0, rating: high, traced: true, home: "area 6, pylon / generator icon", note: "The path from a live generator input isn't traced end to end."}
+  77 b1: {field: ACCoupleFlow, unit: bool, rating: medium}
+  77 b2: {field: ACCoupleActive, unit: bool, rating: high, traced: true, home: "shows the AC-couple block", note: "Enabled (HR 179 bit 11) and engaged."}
+  77 b3: {field: SmartLoadFlow, unit: bool, rating: low}
+  77 b4: {field: SmartLoadActive, unit: bool, rating: medium, override: high, provisional: true, note: "Enabled (HR 179 bit 13) and engaged. 0 also when the firmware is older than 07xx, which has no Smart Load flags. The rating waits for a test on a real unit."}
+  77 b5: {field: StatusBit77_5, unit: bool, rating: low, note: "So the word reads 0x20 at boot."}
+  77 b6-15: {field: StatusBits77_6, unit: bits, rating: low}
+  79: {field: BatPackGroups, scale: 1, decimals: 0, rating: low, note: "Groups of four: the highest CAN pack index divided by 4, plus 1."}
+  80: {field: BatTypeEcho, rating: low, home_note: "user override: not on home; evidence alone: no", note: "Bits 0-1 are HR 0 bits 8-9. Bits 2-6 are HR 0 bits 10-14."}
+  81: {field: MaxChgCurr, unit: A, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "A working value: it moves slowly toward the BMS's limit and drops as the battery nears full. Lead-acid: from HR 101."}
+  82: {field: MaxDischgCurr, unit: A, scale: 0.1, decimals: 1, rating: high, traced: true, note: "A working value: it moves slowly toward the BMS's limit. Lead-acid: from HR 102."}
+  83: {field: ChargeVoltRef, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "The lower of the BMS's limit and HR 99. Lead-acid: HR 99, 144 or 149, by charge stage."}
+  84: {field: DischgCutVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "Only some battery protocols fill it in; it reads 0 with the others, EG4-LL included. Lead-acid: always 30.0 V."}
+  85: {field: BatStatus0_BMS, scale: 1, decimals: 0, rating: low, note: "Never filled in: reads 0."}
+  86: {field: BatStatus1_BMS, scale: 1, decimals: 0, rating: low, note: "Never filled in: reads 0."}
+  87: {field: BatStatus2_BMS, unit: bits, scale: 1, decimals: 0, rating: medium}
+  88: {field: BatStatus3_BMS, unit: bits, scale: 1, decimals: 0, rating: medium}
+  89: {field: BatStatus4_BMS, unit: bits, scale: 1, decimals: 0, rating: medium}
+  90: {field: SafetyWord1, scale: 1, decimals: 0, rating: low}
+  92: {field: SafetyWord2, scale: 1, decimals: 0, rating: low}
+  94: {field: SafetyWord3, scale: 1, decimals: 0, rating: low}
+  95: {field: BatStatus_INV, unit: bits, scale: 1, decimals: 0, rating: high, traced: true, note: "0x10 is set by bit 4 or 5 of the battery's 0x35C request flags, 0x02 by bit 6 and 0x01 by bit 7. Lead-acid: 3."}
+  96: {field: BatParallelNum, unit: count, scale: 1, decimals: 0, rating: medium, note: "From the battery's CAN frame 0x359."}
+  97: {field: BatCapacity, unit: Ah, scale: 1, decimals: 0, rating: very high, traced: true, note: "Lead-acid: the HR 147 setting."}
+  98: {field: BatCurrent_BMS, unit: A, scale: 0.1, decimals: 1, rating: high, note: "Reads 0 with some battery protocols."}
+  99: {field: FaultCode_BMS, unit: bits, scale: 1, decimals: 0, rating: high, traced: true, note: "The protection bits of the battery's 0x359 frame."}
+  100: {field: WarningCode_BMS, unit: bits, scale: 1, decimals: 0, rating: high, traced: true, note: "The alarm bits of the battery's 0x359 frame."}
+  101: {field: MaxCellVolt_BMS, unit: V, scale: 0.001, decimals: 3, screen_decimals: 1, rating: very high, traced: true}
+  102: {field: MinCellVolt_BMS, unit: V, scale: 0.001, decimals: 3, screen_decimals: 1, rating: very high, traced: true}
+  103: {field: MaxCellTemp_BMS, unit: °C, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  104: {field: MinCellTemp_BMS, unit: °C, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  105: {field: DspWord105, decimals: 0, rating: low, note: "Reads 0; nothing was found that writes it."}
+  106: {field: CycleCnt_BMS, unit: count, scale: 1, decimals: 0, rating: very high, traced: true, note: "The highest count of all packs."}
+  107: {field: BatVoltSample_INV, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "Lead-acid: Vbat (IR 4) shows the same value."}
+  113 b0-1: {field: MasterOrSlave, unit: enum, scale: 1, decimals: 0, rating: conflict, values: {0: "master, no parallel system", 1: "master, single-phase system", 2: not master, 3: "master, three-phase system"}, note: "A master sends its HR 112 setting."}
+  113 b2-3: {field: SingleOrThreePhase, unit: enum, scale: 1, decimals: 0, rating: high, traced: true}
+  113 b8-15: {field: ParallelNum, unit: count, scale: 1, decimals: 0, rating: very high, traced: true}
+  115: {field: SerialNumber, unit: ASCII, rating: high, traced: true}
+  120: {field: VBusP, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "The negative half is IR 554."}
   121: {field: GenVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 6, generator V (generator branch)", note: "The same word as IR 13: the generator input shares the S-phase sense."}
   122: {field: GenFreq, unit: Hz, scale: 0.01, decimals: 2, screen_decimals: 1, rating: very high, traced: true, home: "area 6, generator Hz (generator branch)"}
   123: {field: UptimeSeconds, unit: s, scale: 1, decimals: 0, rating: medium}
-  124: {field: StatusBytes, unit: bitfield, rating: low}
-  125: {field: ArmFlags, unit: bitfield, rating: low}
+  124: {field: StatusBytes, unit: bits, rating: low}
+  125: {field: ArmFlags, unit: bits, rating: low}
   126 b8: {field: ACFirstActive, rating: medium, override: high}
+  127: {field: EPSVoltL1N, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  128: {field: EPSVoltL2N, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  129: {field: Peps_L1N, unit: W, scale: 1, decimals: 0, rating: very high, traced: true}
+  130: {field: Peps_L2N, unit: W, scale: 1, decimals: 0, rating: very high, traced: true}
+  131: {field: Seps_L1N, unit: VA, scale: 1, decimals: 0, rating: very high, traced: true}
+  132: {field: Seps_L2N, unit: VA, scale: 1, decimals: 0, rating: very high, traced: true}
+  133: {field: EepsL1N_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  134: {field: EepsL2N_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  135: {field: EepsL1N_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  137: {field: EepsL2N_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true}
   140: {field: AFCI_CurrCH1, unit: mA, scale: 1, decimals: 0, rating: medium}
   141: {field: AFCI_CurrCH2, unit: mA, scale: 1, decimals: 0, rating: medium}
   142: {field: AFCI_CurrCH3, unit: mA, scale: 1, decimals: 0, rating: medium}
@@ -71,7 +156,7 @@ IR:
   152: {field: AFCI_MaxArcCH4, unit: raw, scale: 1, decimals: 0, rating: medium}
   193: {field: VgridL1N, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true}
   194: {field: VgridL2N, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true}
-not_served: {IR: "3, 9, 30, 44-45"}
+not_served: {IR: "3, 9, 30, 44-45, 64, 67, 78, 108-112, 114, 139"}
 HR:
   103: {field: MaxBackFlow, unit: "%", scale: 1, decimals: 0, rating: very high, override: low, traced: true, range: {screen: 0-100, write: 0-255}, note: "Clearing HR 21 bit 15 on the screen zeroes it."}
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, unit: bool, rating: unused}

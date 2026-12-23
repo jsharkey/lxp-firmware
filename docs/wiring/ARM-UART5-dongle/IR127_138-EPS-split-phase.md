@@ -4,18 +4,19 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 127 | EPSVoltL1N | EPS L1-N voltage | Backup (EPS/UPS) output voltage, L1 to neutral, 0.1 V, at the load terminals. | HMI trace |
-| IR 128 | EPSVoltL2N | EPS L2-N voltage | Backup output voltage, L2 to neutral, 0.1 V. | HMI trace |
-| IR 129 | Peps_L1N | EPS L1-N active power | Active power on the backup output's L1 leg, whole W (the 12000XP computes it in 0.1 W and serves it ÷ 10, truncated). | HMI trace |
-| IR 130 | Peps_L2N | EPS L2-N active power | Active power on the backup output's L2 leg, whole W. | HMI trace |
-| IR 131 | Seps_L1N | EPS L1-N apparent power | Apparent power on the backup output's L1 leg, VA. | HMI trace |
-| IR 132 | Seps_L2N | EPS L2-N apparent power | Apparent power on the backup output's L2 leg, VA. | HMI trace |
-| IR 133 | EepsL1N_day | EPS L1-N energy today | Energy delivered on the backup output's L1 leg today, 0.1 kWh. | HMI trace |
-| IR 134 | EepsL2N_day | EPS L2-N energy today | Energy delivered on the backup output's L2 leg today, 0.1 kWh. | HMI trace |
-| IR 135/136 | EepsL1N_all (L/H pair, u32) | EPS L1-N energy total | Lifetime energy on the backup output's L1 leg, 0.1 kWh, u32 as low word (135) then high word (136). | HMI trace |
-| IR 137/138 | EepsL2N_all (L/H pair, u32) | EPS L2-N energy total | Lifetime energy on the backup output's L2 leg, 0.1 kWh, u32 as low word (137) then high word (138). | HMI trace |
+| IR 127 | EPSVoltL1N | EPS L1 voltage | Voltage of the backup (EPS) output, L1 to neutral. | HMI trace |
+| IR 128 | EPSVoltL2N | EPS L2 voltage | Voltage of the backup (EPS) output, L2 to neutral. | HMI trace |
+| IR 129 | Peps_L1N | EPS L1 active power | Active power of the backup (EPS) output, leg L1. | HMI trace |
+| IR 130 | Peps_L2N | EPS L2 active power | Active power of the backup (EPS) output, leg L2. | HMI trace |
+| IR 131 | Seps_L1N | EPS L1 apparent power | Apparent power of the backup (EPS) output, leg L1. **XR 60:** Leg voltage times leg current, off grid on split phase only. Otherwise 0. | HMI trace |
+| IR 132 | Seps_L2N | EPS L2 apparent power | Apparent power of the backup (EPS) output, leg L2. **XR 60:** Leg voltage times leg current, off grid on split phase only. Otherwise 0. | HMI trace |
+| IR 133 | EepsL1N_day | EPS L1 energy today | Energy from the backup (EPS) output today, leg L1. | HMI trace |
+| IR 134 | EepsL2N_day | EPS L2 energy today | Energy from the backup (EPS) output today, leg L2. | HMI trace |
+| IR 135/136 | EepsL1N_all | EPS L1 energy lifetime | Energy from the backup (EPS) output over the unit's life, leg L1. | HMI trace |
+| IR 137/138 | EepsL2N_all | EPS L2 energy lifetime | Energy from the backup (EPS) output over the unit's life, leg L2. | HMI trace |
 
 ## Behavior
 
@@ -31,6 +32,7 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 127 | EPSVoltL1N | V | 0.1 | 1 | yes | very high | no |
@@ -41,8 +43,8 @@
 | IR 132 | Seps_L2N | VA | 1 | 0 | yes | very high | no |
 | IR 133 | EepsL1N_day | kWh | 0.1 | 1 | yes | very high | no |
 | IR 134 | EepsL2N_day | kWh | 0.1 | 1 | yes | very high | no |
-| IR 135/136 | EepsL1N_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | no |
-| IR 137/138 | EepsL2N_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | no |
+| IR 135/136 | EepsL1N_all | kWh | 0.1 | 1 | yes | very high | no |
+| IR 137/138 | EepsL2N_all | kWh | 0.1 | 1 | yes | very high | no |
 
 ### Where the data comes from
 
@@ -68,6 +70,7 @@
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 127 139` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 127 | EPSVoltL1N | V | 0.1 | 1 | yes | very high | no |
@@ -78,8 +81,8 @@
 | IR 132 | Seps_L2N | VA | 1 | 0 | yes | very high | no |
 | IR 133 | EepsL1N_day | kWh | 0.1 | 1 | yes | very high | no |
 | IR 134 | EepsL2N_day | kWh | 0.1 | 1 | yes | very high | no |
-| IR 135/136 | EepsL1N_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | no |
-| IR 137/138 | EepsL2N_all (L/H pair, u32) | kWh | 0.1 | 1 | yes | very high | no |
+| IR 135/136 | EepsL1N_all | kWh | 0.1 | 1 | yes | very high | no |
+| IR 137/138 | EepsL2N_all | kWh | 0.1 | 1 | yes | very high | no |
 
 ### Where the data comes from (18kPV)
 
@@ -122,6 +125,7 @@ not per leg.
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 127 | EPSVoltL1N | V | 0.1 | 1 | yes | very high | yes (area 5 (UPS), page 1; LCD traced) |
@@ -132,8 +136,8 @@ not per leg.
 | IR 132 | Seps_L2N | VA | 1 | 0 | no | very high | no |
 | IR 133 | EepsL1N_day | kWh | 0.1 | 1 | no | very high | no |
 | IR 134 | EepsL2N_day | kWh | 0.1 | 1 | no | very high | no |
-| IR 135/136 | EepsL1N_all (L/H pair, u32) | kWh | 0.1 | 1 | no | very high | no |
-| IR 137/138 | EepsL2N_all (L/H pair, u32) | kWh | 0.1 | 1 | no | very high | no |
+| IR 135/136 | EepsL1N_all | kWh | 0.1 | 1 | no | very high | no |
+| IR 137/138 | EepsL2N_all | kWh | 0.1 | 1 | no | very high | no |
 
 ### Where each register lives (6000XP)
 
@@ -174,6 +178,7 @@ the 6000XP's own LCD doesn't show them and its manual is silent.
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
 | IR 127 | EPSVoltL1N | V | 0.1 | 1 | no | medium | no |
@@ -184,8 +189,8 @@ the 6000XP's own LCD doesn't show them and its manual is silent.
 | IR 132 | Seps_L2N | VA | 1 | 0 | no | medium | no |
 | IR 133 | EepsL1N_day | kWh | 0.1 | 1 | no | low name, medium unit | no |
 | IR 134 | EepsL2N_day | kWh | 0.1 | 1 | no | low name, medium unit | no |
-| IR 135/136 | EepsL1N_all (L/H pair, u32) | kWh | 0.1 | 1 | no | low name, medium unit | no |
-| IR 137/138 | EepsL2N_all (L/H pair, u32) | kWh | 0.1 | 1 | no | low name, medium unit | no |
+| IR 135/136 | EepsL1N_all | kWh | 0.1 | 1 | no | low name, medium unit | no |
+| IR 137/138 | EepsL2N_all | kWh | 0.1 | 1 | no | low name, medium unit | no |
 
 ### Where each register lives (XR 60)
 

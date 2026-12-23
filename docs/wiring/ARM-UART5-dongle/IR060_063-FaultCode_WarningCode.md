@@ -4,12 +4,11 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 60 | FaultCode L | Fault bitfield, bits 0-15 | Low word (bits 0-15) of the 32-bit fault word: bit n set = the fault with that number active (bit 16 = E016) (the Modbus PDF's Table 10 numbering, which every model's screen follows). The word comes mostly from another processor over a serial link; on the 12000XP bits 0 and 17 are set by the ARM itself. Per-bit names and model differences are in the bit tables below. | HMI trace |
-| IR 61 | FaultCode H | Fault bitfield, bits 16-31 | High word (bits 16-31) of the same fault word as IR 60. | HMI trace |
-| IR 62 | WarningCode L | Warning bitfield, bits 0-15 | Low word (bits 0-15) of the 32-bit warning word, which the 12000XP and 18kPV screens call `AlarmCode`: bit n set = the warning with that number (bit 8 = W008). On the 12000XP bits 0-9 are computed by the ARM (e.g. W008, firmware-version mismatch) and the rest relayed. | HMI trace |
-| IR 63 | WarningCode H | Warning bitfield, bits 16-31 | High word (bits 16-31) of the same warning word as IR 62. | HMI trace |
+| IR 60/61 | FaultCode | Active faults | One bit per active fault; 0 is no fault. Bit 16 is code E016. On the inverters, bits follow their cause and don't latch. What a bit means depends on the model. generated/fault-codes.md lists them. **12000XP:** Bits 0 and 17 are set by the ARM. The rest come from the safety CPU. **6000XP:** The bits are the codes in the manual's fault table (13.3). They aren't rated one by one yet. **XR 60:** Bits 14 and 22 never show here: the ARM moves them to a flag byte. | HMI trace |
+| IR 62/63 | WarningCode | Active warnings | One bit per active warning; 0 is no warning. Bit 8 is code W008. On the inverters, bits follow their cause and don't latch. What a bit means depends on the model. generated/fault-codes.md lists them. **12000XP:** Bits 0-9 are set by the ARM. The rest come from the safety CPU. **6000XP:** The bits are the codes in the manual's warning table (13.2). They aren't rated one by one yet. **XR 60:** Bit 24 never shows here: the ARM moves it to a flag byte. Bits 16-18 are removed while HR 226 bit 3 is on. | HMI trace |
 
 ## Behavior
 
@@ -75,12 +74,11 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 60 | FaultCode L | — (bitfield) | 1 | 0 | yes | very high | yes (header `Error:NN`) |
-| IR 61 | FaultCode H | — (bitfield) | 1 | 0 | yes | very high | yes (header `Error:NN`) |
-| IR 62 | WarningCode L | — (bitfield) | 1 | 0 | yes | very high | yes (header `Warning:NN`) |
-| IR 63 | WarningCode H | — (bitfield) | 1 | 0 | yes | very high | yes (header `Warning:NN`) |
+| IR 60/61 | FaultCode | bits | 1 | 0 | yes | very high | yes (header `Error:NN`) |
+| IR 62/63 | WarningCode | bits | 1 | 0 | yes | very high | yes (header `Warning:NN`) |
 
 ### Where the data comes from
 
@@ -219,12 +217,11 @@ sources mean the same 32-bit word.
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py ir 60 64 --crops DIR` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 60 | FaultCode L | — (bitfield) | 1 | 0 | yes | very high | yes (status icon VP `5010`: `Error` if any fault bit, else `Notice` if any warning bit, else `Normal`) |
-| IR 61 | FaultCode H | — (bitfield) | 1 | 0 | yes | very high | yes (status icon VP `5010`: `Error` if any fault bit, else `Notice` if any warning bit, else `Normal`) |
-| IR 62 | WarningCode L | — (bitfield) | 1 | 0 | yes | very high | yes (status icon VP `5010`: `Error` if any fault bit, else `Notice` if any warning bit, else `Normal`) |
-| IR 63 | WarningCode H | — (bitfield) | 1 | 0 | yes | very high | yes (status icon VP `5010`: `Error` if any fault bit, else `Notice` if any warning bit, else `Normal`) |
+| IR 60/61 | FaultCode | bits | 1 | 0 | yes | very high | yes (status icon VP `5010`: `Error` if any fault bit, else `Notice` if any warning bit, else `Normal`) |
+| IR 62/63 | WarningCode | bits | 1 | 0 | yes | very high | yes (status icon VP `5010`: `Error` if any fault bit, else `Notice` if any warning bit, else `Normal`) |
 
 ### Where each register lives (18kPV)
 
@@ -351,12 +348,11 @@ hits were *Trip by GFCI high* / *Trip by dci high* (bits 21/22) and "Meter rever
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 60 | FaultCode L | — (bitfield) | 1 | 0 | yes | very high | yes (area 4 (code field), fault code; LCD traced) |
-| IR 61 | FaultCode H | — (bitfield) | 1 | 0 | yes | high | yes (area 4 (code field), fault code; LCD traced) |
-| IR 62 | WarningCode L | — (bitfield) | 1 | 0 | yes | very high | yes (area 4 (code field), warning code when no fault; LCD traced) |
-| IR 63 | WarningCode H | — (bitfield) | 1 | 0 | yes | very high | yes (area 4 (code field), warning code when no fault; LCD traced) |
+| IR 60/61 | FaultCode | bits | 1 | 0 | yes | very high low word, high high word | yes (area 4 (code field), fault code; LCD traced) |
+| IR 62/63 | WarningCode | bits | 1 | 0 | yes | very high | yes (area 4 (code field), warning code when no fault; LCD traced) |
 
 ### Where each register lives (6000XP)
 
@@ -396,12 +392,11 @@ field, shows the **number of a set bit**, in the manual's numbering.
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 60 | FaultCode L | — (bitfield) | 1 | 0 | no | medium | no |
-| IR 61 | FaultCode H | — (bitfield) | 1 | 0 | no | medium | no |
-| IR 62 | WarningCode L | — (bitfield) | 1 | 0 | no | medium | no |
-| IR 63 | WarningCode H | — (bitfield) | 1 | 0 | no | medium | no |
+| IR 60/61 | FaultCode | bits | 1 | 0 | no | medium | no |
+| IR 62/63 | WarningCode | bits | 1 | 0 | no | medium | no |
 
 ### Where each register lives (XR 60)
 
