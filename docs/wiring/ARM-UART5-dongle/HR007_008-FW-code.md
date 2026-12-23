@@ -109,11 +109,11 @@
 
 ## GridBOSS
 
-> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis, plus readings from other owners' units where a basis says so ([live-report rule](provenance.md#live-reports-from-other-owners-units-owner-decision-2026-12)). Addresses are IAAB-16's.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 7-8 | FWCode[0..3] | ASCII | — | — | no | medium | read-only (`IAAB`) |
+| HR 7-8 | FWCode[0..3] | ASCII | — | — | no | high | read-only (`IAAB`) |
 
 - **Reads `IAAB`** (HR 7 = `0x4149`, HR 8 = `0x4241`). This is the simplest way to tell a GridBOSS from an inverter.
 - **Writes are acknowledged and change nothing**, on every one of 47 test values.
@@ -123,7 +123,7 @@
 
 | field | basis |
 |---|---|
-| FWCode | **medium:** read in emulation from both images, and it matches the family code in the vendor's file names |
+| FWCode | **high:** read in emulation from both images, and it matches the family code in the vendor's file names. On a real IAAB-1600 it decodes to the code the site shows ([pylxpweb live report](https://github.com/joyfulhouse/pylxpweb/blob/f634bdfde672148efedb9ddfd77592e66db04430/docs/registers/live/REPORT.md); [live-report rule](provenance.md#live-reports-from-other-owners-units-owner-decision-2026-12)) |
 
 ## Evidence
 
@@ -163,3 +163,4 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 ## History
 
 - No rating change or correction recorded.
+- 2026-12, GridBOSS: medium to high on another owner's live readings.

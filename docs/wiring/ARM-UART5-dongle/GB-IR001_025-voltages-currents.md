@@ -47,17 +47,17 @@ device type gives believable numbers. Check it first.
 
 ## GridBOSS
 
-> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis, plus readings from other owners' units where a basis says so ([live-report rule](provenance.md#live-reports-from-other-owners-units-owner-decision-2026-12)). Addresses are IAAB-16's.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | IR 1 | Vgrid | V | 0.1 | 1 | no | high | read-only |
 | IR 2 | Vups | V | 0.1 | 1 | no | high | read-only |
 | IR 3 | Vgen | V | 0.1 | 1 | no | high | read-only |
-| IR 4 | Vgrid_L1 | V | 0.1 | 1 | no | medium | read-only |
-| IR 5 | Vgrid_L2 | V | 0.1 | 1 | no | medium | read-only |
-| IR 6 | Vups_L1 | V | 0.1 | 1 | no | medium | read-only |
-| IR 7 | Vups_L2 | V | 0.1 | 1 | no | medium | read-only |
+| IR 4 | Vgrid_L1 | V | 0.1 | 1 | no | high | read-only |
+| IR 5 | Vgrid_L2 | V | 0.1 | 1 | no | high | read-only |
+| IR 6 | Vups_L1 | V | 0.1 | 1 | no | high | read-only |
+| IR 7 | Vups_L2 | V | 0.1 | 1 | no | high | read-only |
 | IR 8 | Vgen_L1 | V | 0.1 | 1 | no | medium | read-only |
 | IR 9 | Vgen_L2 | V | 0.1 | 1 | no | medium | read-only |
 | IR 10 | Igrid_L1 | A | 0.1 | 1 | no | medium | read-only |
@@ -66,10 +66,10 @@ device type gives believable numbers. Check it first.
 | IR 13 | Iload_L2 | A | 0.1 | 1 | no | medium | read-only |
 | IR 14 | Igen_L1 | A | 0.1 | 1 | no | medium | read-only |
 | IR 15 | Igen_L2 | A | 0.1 | 1 | no | medium | read-only |
-| IR 16 | Iups_L1 | A | 0.1 | 1 | no | medium | read-only |
-| IR 17 | Iups_L2 | A | 0.1 | 1 | no | medium | read-only |
-| IR 18 | Iport1_L1 | A | 0.1 | 1 | no | medium | read-only |
-| IR 19 | Iport1_L2 | A | 0.1 | 1 | no | medium | read-only |
+| IR 16 | Iups_L1 | A | 0.1 | 1 | no | high | read-only |
+| IR 17 | Iups_L2 | A | 0.1 | 1 | no | high | read-only |
+| IR 18 | Iport1_L1 | A | 0.1 | 1 | no | high | read-only |
+| IR 19 | Iport1_L2 | A | 0.1 | 1 | no | high | read-only |
 | IR 20 | Iport2_L1 | A | 0.1 | 1 | no | medium | read-only |
 | IR 21 | Iport2_L2 | A | 0.1 | 1 | no | medium | read-only |
 | IR 22 | Iport3_L1 | A | 0.1 | 1 | no | medium | read-only |
@@ -88,7 +88,8 @@ device type gives believable numbers. Check it first.
 | field | basis |
 |---|---|
 | IR 1, IR 2, IR 3 | **high:** the Monitor Center page in manual v2.0.8 p.60 shows the grid, generator and backup-load voltage ([Monitor Center rule](provenance.md#monitor-center-documents-owner-decision-2026-12)) |
-| IR 4-25 | **medium:** firmware trace, and the manual's over-current limits for the currents. No Monitor Center document shows a leg voltage or a port current |
+| IR 4-7, IR 16-19 | **high:** firmware trace, and on a real IAAB-1600 each followed the site's value for the same field ([below](#live-readings); [live-report rule](provenance.md#live-reports-from-other-owners-units-owner-decision-2026-12)) |
+| IR 8-15, IR 20-25 | **medium:** firmware trace, and the manual's over-current limits for the currents. The live readings don't settle these ([why](#live-readings)) |
 | which port (currents) | proven against the manual: the over-current check reads the eight pairs and raises its fault bits in the order of the manual's E004-E011 (below) |
 | which source (voltages) | proven by the power products: each voltage is multiplied by a current already identified |
 | 0.1 A | proven: the over-current limits come out at the manual's figures (one exception, below) |
@@ -111,6 +112,23 @@ device type gives believable numbers. Check it first.
 
 - **Manual v2.0.8 §10 (p.60)** describes the main page and pictures it: `Grid` with W, Vac and Hz; `Generator` with W, Vac and Hz; `Backup Load` with W for each leg, V and Hz. IR 1, 2 and 3 went from medium to high.
 - The figure's voltages (about 240 V) are L1-L2.
+
+### Live readings
+
+[pylxpweb live report](https://github.com/joyfulhouse/pylxpweb/blob/f634bdfde672148efedb9ddfd77592e66db04430/docs/registers/live/REPORT.md), IAAB-1600, 16 uploads. "Unique" means that no other local reading fitted as well.
+
+| IR | site field | range seen | different values | matched | verdict |
+|---|---|---|---|---|---|
+| 4, 5 | grid L1, L2 voltage | 122.1-123.3 V | 8, 7 | 16 of 16, unique | high |
+| 6, 7 | backup L1, L2 voltage | 121.6-122.6 V | 8, 7 | 16 of 16, unique | high |
+| 16, 17 | backup L1, L2 current | 11.2-27.6 A | 12, 13 | 16 and 15 of 16, unique | high |
+| 18, 19 | smart port 1 L1, L2 current | 1.3-2.6 A | 2, 2 | 16 of 16, unique | high |
+| 8, 9, 12-15 | generator voltage and current, load current | 0.6-1.8, idle inputs | 1 or 2 | 16 of 16, but others fit too | no change |
+| 10, 11 | grid current | 9-12 A locally | — | the site always shows 0 | no change |
+| 20-25 | smart ports 2-4 current | — | — | not read locally | no change |
+
+- ⚠️ **The site's grid current is always 0**, while the register follows the leg power. Don't check IR 10 and 11 against the site.
+- **IR 1 and 2** matched too, with 10 and 8 different values. They were high already.
 
 ### From ADC to register
 
@@ -156,3 +174,4 @@ This also settles the smart-port numbering for the measurements: the firmware's 
 
 - [docs/62](../../62-gridboss-iaab.md) first gave these the community map's names, untraced.
 - 2026-12: IR 1-3 went from medium to high; medium was first called the ceiling.
+- 2026-12: IR 4-7 and 16-19 went from medium to high on another owner's live readings.

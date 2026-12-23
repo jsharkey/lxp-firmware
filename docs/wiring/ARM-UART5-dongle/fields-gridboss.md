@@ -22,10 +22,10 @@ Not covered yet:
 | IR 1 | Vgrid | Grid voltage, L1-L2 | V | 0.1 | 1 | no | high | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
 | IR 2 | Vups | Backup (UPS) output voltage, L1-L2 | V | 0.1 | 1 | no | high | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
 | IR 3 | Vgen | Generator voltage, L1-L2 | V | 0.1 | 1 | no | high | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
-| IR 4 | Vgrid_L1 | Grid voltage, L1 | V | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
-| IR 5 | Vgrid_L2 | Grid voltage, L2 | V | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
-| IR 6 | Vups_L1 | Backup (UPS) output voltage, L1 | V | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
-| IR 7 | Vups_L2 | Backup (UPS) output voltage, L2 | V | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
+| IR 4 | Vgrid_L1 | Grid voltage, L1 | V | 0.1 | 1 | no | high | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
+| IR 5 | Vgrid_L2 | Grid voltage, L2 | V | 0.1 | 1 | no | high | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
+| IR 6 | Vups_L1 | Backup (UPS) output voltage, L1 | V | 0.1 | 1 | no | high | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
+| IR 7 | Vups_L2 | Backup (UPS) output voltage, L2 | V | 0.1 | 1 | no | high | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
 | IR 8 | Vgen_L1 | Generator voltage, L1 | V | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
 | IR 9 | Vgen_L2 | Generator voltage, L2 | V | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
 | IR 10 | Igrid_L1 | Grid current, L1 | A | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
@@ -34,10 +34,10 @@ Not covered yet:
 | IR 13 | Iload_L2 | Non-backup load current, L2 | A | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
 | IR 14 | Igen_L1 | Generator current, L1 | A | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
 | IR 15 | Igen_L2 | Generator current, L2 | A | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
-| IR 16 | Iups_L1 | Backup load current, L1 | A | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
-| IR 17 | Iups_L2 | Backup load current, L2 | A | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
-| IR 18 | Iport1_L1 | Smart port 1 current, L1 | A | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
-| IR 19 | Iport1_L2 | Smart port 1 current, L2 | A | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
+| IR 16 | Iups_L1 | Backup load current, L1 | A | 0.1 | 1 | no | high | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
+| IR 17 | Iups_L2 | Backup load current, L2 | A | 0.1 | 1 | no | high | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
+| IR 18 | Iport1_L1 | Smart port 1 current, L1 | A | 0.1 | 1 | no | high | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
+| IR 19 | Iport1_L2 | Smart port 1 current, L2 | A | 0.1 | 1 | no | high | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
 | IR 20 | Iport2_L1 | Smart port 2 current, L1 | A | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
 | IR 21 | Iport2_L2 | Smart port 2 current, L2 | A | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
 | IR 22 | Iport3_L1 | Smart port 3 current, L1 | A | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR001_025-voltages-currents](GB-IR001_025-voltages-currents.md) |
@@ -61,28 +61,28 @@ Not covered yet:
 | IR 40 | Pport4_L1 | Smart port 4 power, L1 | W | 1 | 0 | no | medium | read-only | firmware trace | [GB-IR026_041-powers](GB-IR026_041-powers.md) |
 | IR 41 | Pport4_L2 | Smart port 4 power, L2 | W | 1 | 0 | no | medium | read-only | firmware trace | [GB-IR026_041-powers](GB-IR026_041-powers.md) |
 | IR 42 | Eload_day | Non-backup load energy today | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
-| IR 44 | Eups_day | Backup load energy today | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
-| IR 46 | Eexport_day | Grid export energy today | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
-| IR 48 | Eimport_day | Grid import energy today | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
+| IR 44 | Eups_day | Backup load energy today | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
+| IR 46 | Eexport_day | Grid export energy today | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
+| IR 48 | Eimport_day | Grid import energy today | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
 | IR 50 | Egen_day | Generator energy today | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
 | IR 52 | Eport1_load_day | Smart port 1 smart-load energy today | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
 | IR 54 | Eport2_load_day | Smart port 2 smart-load energy today | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
 | IR 56 | Eport3_load_day | Smart port 3 smart-load energy today | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
 | IR 58 | Eport4_load_day | Smart port 4 smart-load energy today | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
-| IR 60 | Eport1_ac_day | Smart port 1 AC-couple energy today | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
+| IR 60 | Eport1_ac_day | Smart port 1 AC-couple energy today | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
 | IR 62 | Eport2_ac_day | Smart port 2 AC-couple energy today | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
 | IR 64 | Eport3_ac_day | Smart port 3 AC-couple energy today | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
 | IR 66 | Eport4_ac_day | Smart port 4 AC-couple energy today | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
-| IR 68/69 | Eload_all | Non-backup load energy, lifetime | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
-| IR 72/73 | Eups_all | Backup load energy, lifetime | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
-| IR 76/77 | Eexport_all | Grid export energy, lifetime | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
-| IR 80/81 | Eimport_all | Grid import energy, lifetime | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
+| IR 68/69 | Eload_all | Non-backup load energy, lifetime | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
+| IR 72/73 | Eups_all | Backup load energy, lifetime | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
+| IR 76/77 | Eexport_all | Grid export energy, lifetime | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
+| IR 80/81 | Eimport_all | Grid import energy, lifetime | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
 | IR 84/85 | Egen_all | Generator energy, lifetime | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
 | IR 88/89 | Eport1_load_all | Smart port 1 smart-load energy, lifetime | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
 | IR 92/93 | Eport2_load_all | Smart port 2 smart-load energy, lifetime | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
 | IR 96/97 | Eport3_load_all | Smart port 3 smart-load energy, lifetime | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
 | IR 100/101 | Eport4_load_all | Smart port 4 smart-load energy, lifetime | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
-| IR 104/105 | Eport1_ac_all | Smart port 1 AC-couple energy, lifetime | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
+| IR 104/105 | Eport1_ac_all | Smart port 1 AC-couple energy, lifetime | kWh | 0.1 | 1 | no | high | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
 | IR 108/109 | Eport2_ac_all | Smart port 2 AC-couple energy, lifetime | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
 | IR 112/113 | Eport3_ac_all | Smart port 3 AC-couple energy, lifetime | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
 | IR 116/117 | Eport4_ac_all | Smart port 4 AC-couple energy, lifetime | kWh | 0.1 | 1 | no | medium | read-only | firmware trace | [GB-IR042_119-energy](GB-IR042_119-energy.md) |
@@ -170,8 +170,8 @@ Not covered yet:
 | HR 1 b1-2 | — | — | — | — | — | no | — | 0-3 (0) | firmware trace | [HR000_001-model-code](HR000_001-model-code.md) |
 | HR 1 b3 | — | — | — | — | — | no | low | 0-1 (0) | firmware trace | [HR000_001-model-code](HR000_001-model-code.md) |
 | HR 1 b15 | — | — | — | — | — | no | — | 0-1 (0) | firmware trace | [HR000_001-model-code](HR000_001-model-code.md) |
-| HR 2-6 | SN[0..9] | Serial number (10 ASCII chars, SN[2n-2] low byte / SN[2n-1] high byte of HR n) | ASCII | — | — | no | medium | writable, no check | HMI trace | [HR002_006-SN](HR002_006-SN.md) |
-| HR 7-8 | FWCode[0..3] | Firmware family code (4 ASCII chars, two per register, low byte first) | ASCII | — | — | no | medium | read-only (`IAAB`) | HMI trace | [HR007_008-FW-code](HR007_008-FW-code.md) |
+| HR 2-6 | SN[0..9] | Serial number (10 ASCII chars, SN[2n-2] low byte / SN[2n-1] high byte of HR n) | ASCII | — | — | no | high | writable, no check | HMI trace | [HR002_006-SN](HR002_006-SN.md) |
+| HR 7-8 | FWCode[0..3] | Firmware family code (4 ASCII chars, two per register, low byte first) | ASCII | — | — | no | high | read-only (`IAAB`) | HMI trace | [HR007_008-FW-code](HR007_008-FW-code.md) |
 | HR 9 low | Slave Ver | Redundant-CPU FW version | — | 1 | 0 | no | n/a (unused) | read-only (0) | HMI trace | [HR009_010-FW-versions](HR009_010-FW-versions.md) |
 | HR 9 high | Com Ver | Communication-CPU (ARM) FW version | hex | 1 | 0 | no | medium | read-only (0x16) | HMI trace | [HR009_010-FW-versions](HR009_010-FW-versions.md) |
 | HR 10 low | Cntl Ver | Control-CPU (DSP) FW version | — | 1 | 0 | no | n/a (unused) | read-only (0) | HMI trace | [HR009_010-FW-versions](HR009_010-FW-versions.md) |
@@ -185,12 +185,12 @@ Not covered yet:
 | HR 11 bit 6 | ResetSetting.BMSDischgSWOn | Turn on BMS discharge switch | — (command) | — | — | no | — | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR011-ResetSetting](HR011-ResetSetting.md) |
 | HR 11 bit 7 | ResetSetting.InvReboot | Restart inverter | — (command) | — | — | no | medium | write-only command | HMI trace | [HR011-ResetSetting](HR011-ResetSetting.md) |
 | HR 11 bits 8-15 | ResetSetting.rsvd | reserved | — | — | — | no | — | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR011-ResetSetting](HR011-ResetSetting.md) |
-| HR 12 low | Time_Year | Year (offset from 2000) | year | 1 | 0 | no | medium | 19-255 (17) | HMI trace | [HR012_014-Time](HR012_014-Time.md) |
-| HR 12 high | Time_Month | Month | month | 1 | 0 | no | medium | 1-12 (1) | HMI trace | [HR012_014-Time](HR012_014-Time.md) |
-| HR 13 low | Time_Date | Day of month | day | 1 | 0 | no | medium | 1-31 (1) | HMI trace | [HR012_014-Time](HR012_014-Time.md) |
-| HR 13 high | Time_Hour | Hour | h | 1 | 0 | no | medium | 0-23 (0) | HMI trace | [HR012_014-Time](HR012_014-Time.md) |
-| HR 14 low | Time_Minute | Minute | min | 1 | 0 | no | medium | 0-59 (0) | HMI trace | [HR012_014-Time](HR012_014-Time.md) |
-| HR 14 high | Time_Second | Second | s | 1 | 0 | no | medium | 0-59 (0) | HMI trace | [HR012_014-Time](HR012_014-Time.md) |
+| HR 12 low | Time_Year | Year (offset from 2000) | year | 1 | 0 | no | high | 19-255 (17) | HMI trace | [HR012_014-Time](HR012_014-Time.md) |
+| HR 12 high | Time_Month | Month | month | 1 | 0 | no | high | 1-12 (1) | HMI trace | [HR012_014-Time](HR012_014-Time.md) |
+| HR 13 low | Time_Date | Day of month | day | 1 | 0 | no | high | 1-31 (1) | HMI trace | [HR012_014-Time](HR012_014-Time.md) |
+| HR 13 high | Time_Hour | Hour | h | 1 | 0 | no | high | 0-23 (0) | HMI trace | [HR012_014-Time](HR012_014-Time.md) |
+| HR 14 low | Time_Minute | Minute | min | 1 | 0 | no | high | 0-59 (0) | HMI trace | [HR012_014-Time](HR012_014-Time.md) |
+| HR 14 high | Time_Second | Second | s | 1 | 0 | no | high | 0-59 (0) | HMI trace | [HR012_014-Time](HR012_014-Time.md) |
 | HR 15 | Com Addr | Modbus slave address | — | 1 | 0 | no | medium | 0-150 (1) | HMI trace | [HR015-ComAddr](HR015-ComAddr.md) |
 | HR 16 | Language | Language (0 English, 1 German) | — | — | — | no | n/a (inherited) | 0-1 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [HR016-Language](HR016-Language.md) |
 | HR 17 | (unnamed) | service flag | bool | 1 | 0 | no | low | 0-1 (0) | firmware trace | [GB-HR017_019-test-mode-device-type](GB-HR017_019-test-mode-device-type.md) |
@@ -406,7 +406,7 @@ Not covered yet:
 | HR 195 | GenChgEndVolt | generator charge end battery voltage | V | 0.1 | 1 | no | high | 420-590, above HR 194 | HMI trace | [HR194_198-generator-charge](HR194_198-generator-charge.md) |
 | HR 196 | GenChgStartSOC | generator charge start battery SOC | % | 1 | 0 | no | high | 0-95, below HR 197 | HMI trace | [HR194_198-generator-charge](HR194_198-generator-charge.md) |
 | HR 197 | GenChgEndSOC | generator charge end battery SOC | % | 1 | 0 | no | high | 5-100, above HR 196 | HMI trace | [HR194_198-generator-charge](HR194_198-generator-charge.md) |
-| HR 198 | MaxGenChgBatCurr | generator charge battery current | A | 1 | 0 | no | high name, medium unit | 0-4000 | HMI trace | [HR194_198-generator-charge](HR194_198-generator-charge.md) |
+| HR 198 | MaxGenChgBatCurr | generator charge battery current | A | 1 | 0 | no | high | 0-4000 | HMI trace | [HR194_198-generator-charge](HR194_198-generator-charge.md) |
 | HR 199-200 | — | not served | — | — | — | no | n/a (not served) | — | firmware trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
 | HR 201 | PVChgFirstStopVolt | PV-charge-first stop voltage | — | — | — | no | n/a (inherited) | 480-590 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |
 | HR 202 | ForcedDischgStopVolt | Forced-discharge stop voltage (18kPV) | — | — | — | no | n/a (inherited) | 400-560 (0) | HMI trace | [HR199_223-beyond-spec](HR199_223-beyond-spec.md) |

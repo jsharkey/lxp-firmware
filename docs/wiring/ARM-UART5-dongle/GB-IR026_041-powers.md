@@ -57,7 +57,7 @@ easiest to mix up: on an inverter they are export and import, here they are the 
 
 ## GridBOSS
 
-> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis, plus readings from other owners' units where a basis says so ([live-report rule](provenance.md#live-reports-from-other-owners-units-owner-decision-2026-12)). Addresses are IAAB-16's.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
@@ -90,7 +90,7 @@ easiest to mix up: on an inverter they are export and import, here they are the 
 | IR 34-41 | **medium:** the page has smart-port information by port, but its figure shows only unused ports, so no power reading is documented |
 | which port | proven: each power is the product of a current identified by its over-current fault ([GB-IR001_025](GB-IR001_025-voltages-currents.md#which-current-is-which)) and its own voltage |
 | 1 W | firmware trace: 0.1 V × 0.1 A × 0.1 is 0.1 W, and the serializer divides by 10 |
-| grid sign | inferred, strongly: the non-backup port sits on the grid side of the relay, so with the relay open the grid can only supply, and there the firmware keeps positive values only. The community map says the same |
+| grid sign | **positive is import.** The energy routine (`0x08032214`), run with 3600 W and then -3600 W per leg, counts only in IR 48 and then only in IR 46. And on a real IAAB-1600 the site showed IR 46 as energy to the grid and IR 48 as energy from it ([live readings](GB-IR042_119-energy.md#live-readings); [live-report rule](provenance.md#live-reports-from-other-owners-units-owner-decision-2026-12)). The relay logic agrees: with the grid relay open the firmware keeps positive values only |
 | smart-port sign | inferred: the firmware keeps positive for a smart load and negative for an AC couple |
 | L1 and L2 | as for the voltages: the pairing is proven, the printed label is inferred |
 
@@ -152,7 +152,7 @@ One relay output at a time showed which pin gates what. All are on GPIOE: grid 1
 
 ### Conflicts
 
-- None. A capture from a real unit while exporting would confirm the grid sign.
+- None.
 
 ## Test coverage
 
@@ -162,3 +162,4 @@ One relay output at a time showed which pin gates what. All are on GPIOE: grid 1
 
 - [docs/62](../../62-gridboss-iaab.md) first gave these the community map's names, untraced.
 - 2026-12: IR 26-33 went from medium to high; medium was first called the ceiling.
+- 2026-12: the grid sign, first called inferred, is settled by the site's labels for the two energy counters it feeds.

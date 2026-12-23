@@ -14,8 +14,9 @@ documented under [`wiring/ARM-UART5-dongle/`](wiring/ARM-UART5-dongle/registers.
   settings at numbers that don't collide with any register we have documented.
 - ✅ **Every register the image serves is now documented.** Of the inverters' settings block, the GridBOSS acts on HR 24, 29-53, 177, 194-198, 203, 205 and four single bits; the rest is
   [left over](#which-shared-settings-does-the-gridboss-use).
-- ✅ **The settings and readings that the manual's Monitor Center chapter shows rate high** ([rule](wiring/ARM-UART5-dongle/provenance.md#monitor-center-documents-owner-decision-2026-12)). ⬜ Nothing here
-  was checked on a real unit.
+- ✅ **The settings and readings that the manual's Monitor Center chapter shows rate high** ([rule](wiring/ARM-UART5-dongle/provenance.md#monitor-center-documents-owner-decision-2026-12)).
+- ✅ **Other owners' live readings confirm** the leg voltages, the backup and port 1 currents, nine energy counters and the clock
+  ([rule](wiring/ARM-UART5-dongle/provenance.md#live-reports-from-other-owners-units-owner-decision-2026-12)). ⬜ We have not read a real unit ourselves.
 
 Everything below is static analysis or emulation. The images are private (`lxp-factory/gridboss/`); no address transfers
 to another model.
@@ -207,19 +208,21 @@ vendor Modbus document for the GridBOSS. Rate a name resting on this alone no hi
 
 Its sister projects [`eg4_web_monitor`](https://github.com/joyfulhouse/eg4_web_monitor) and [`pylxpweb`](https://github.com/joyfulhouse/pylxpweb) also hold live results from other people's units. They agree with our trace:
 
-- **IAAB-1600, read against the vendor's cloud:** IR 1, 2, 4-7, 16-19, 32 and 33 match, and the grid power follows IR 26/27.
-- **IAAB-1300, written over Modbus and seen in the cloud:** HR 229's enable, grid-always-on and shedding bits, HR 2101 bits 1-4, the SOC pairs with start in the low byte, HR 254-257 at 0.1 kW, HR 194/195 at 0.1 V.
+- **IAAB-1600, read against the vendor's cloud:** IR 1, 2, 4-7, 16-19, 32 and 33 match, nine energy counters match, and the grid power follows IR 26/27.
+- **IAAB-1300, written over Modbus and seen in the cloud:** HR 229's enable, grid-always-on and shedding bits, HR 2101 bits 1-4, the SOC pairs with start in the low byte, HR 254-257 at 0.1 kW.
+- **An owner's unit, firmware not stated:** HR 194/195 read 400 and 560 where the site shows 40 and 56 V, and HR 196-198, 226 and 228 followed changes made on the site one to one.
 - **Defaults on a real unit** equal our emulated ones for HR 23-53: 300 s, 220.0-252.0 V, 59.50-60.10 Hz, 211.2-264.0 V, 58.50-61.20 Hz.
 
-⚠️ These are third-party reports. They aren't a rating signal, and no rating here rests on them.
+**They count, on strict terms** ([live-report rule](wiring/ARM-UART5-dongle/provenance.md#live-reports-from-other-owners-units-owner-decision-2026-12)): the reading must have been compared with the site's own value, and the match
+must not be chance. The defaults above don't qualify, since a default matching a default proves little.
 
 ## 7. Next steps
 
 **What would raise the ratings further**, in order of value:
 
-1. ⬜ **A capture from a real unit.** One dongle read of IR 0-131, IR 500-599 and HR 0-322, with the app's screens photographed at the same moment, would settle the currents, leg voltages, energy counters,
-   smart-port powers, the sign of the grid power and most of IR 500-599. It is also the only route to very high.
-2. ⬜ **Owner decision: other people's live units.** The reports in section 6 meet a "live capture" in substance. Counting them would help the energy counters and the leg voltages.
+1. ⬜ **A capture from a real unit.** One dongle read of IR 0-131, IR 500-599 and HR 0-322, with the app's screens photographed at the same moment, would settle the grid, load and generator
+   currents, smart ports 2-4, the smart-port powers and most of IR 500-599. Best done with loads on every port and the generator running. It is also the only route to very high.
+2. ✅ **Owner decision: other people's live units count.** Applied: 26 fields went to high. ⬜ The same comparison on a unit with a generator, or with loads on ports 2-4, would lift the matching registers.
 3. ⬜ **Owner decision: vendor changelogs and the cloud's parameter names.** They describe HR 2102, HR 2103 and HR 2101 bit 0, which rate low or medium only because no manual does.
 4. ⬜ **IAAB-14 or a version after IAAB-16.** Neither vendor server has one today. Settings were compared on two images only, and the IR layout differs between every version we have looked at.
 
@@ -232,7 +235,9 @@ Its sister projects [`eg4_web_monitor`](https://github.com/joyfulhouse/eg4_web_m
 **Before an `lxp-esphome` config can use this device**, in order:
 
 1. ✅ **What it may publish.** Its rule 3 takes only high and very high. That now covers the port modes, all smart-port and generator settings, the busbar rating, the voltage, power and frequency of the grid, the
-   generator and the backup output, and the battery's SOC and voltage. ⚠️ Currents, leg voltages, energy counters, smart-port powers and relay states are still medium.
+   generator and the backup output, and the battery's SOC and voltage. So do the leg voltages of the grid
+   and backup, the backup and port 1 currents, and the energy counters for backup load, import, export and AC-couple port 1. ⚠️ Still medium: the other currents, today's non-backup load energy, the generator's
+   and the other ports' energy, smart-port powers and relay states.
 2. ✅ **HR 0-21 and the commands.** Serial number, version, clock, address and HR 11 work as on the inverters. ⚠️ Two parts of the shared
    `common/core.yaml` don't fit: the standby switch (HR 21 bit 9) does nothing here, and HR 226 is the generator warm-up time.
 3. ✅ **IR 500-599.** IR 579 bits 0-3 are the smart-port relay commands (not feedback), and battery SOC, voltage and PV power are at IR 580-582. ⚠️ On IAAB-13 all of these are one
