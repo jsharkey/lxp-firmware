@@ -10,6 +10,7 @@
 
 ## Behavior
 
+- ⚠️ **Not on a GridBOSS.** IR 6 there is [the UPS L1 voltage](GB-IR001_025-voltages-currents.md).
 - **A raw 16-bit code, no scaling.** No source defines its values.
 - **On the 12000XP it reads 0 whenever HR 18 is non-zero** (HR 18 is an undocumented selector that boots 0).
 - **Not the fault bitfield:** that is IR 60/61 ([IR060_063](IR060_063-FaultCode_WarningCode.md)). The `E026 Internal Fault`

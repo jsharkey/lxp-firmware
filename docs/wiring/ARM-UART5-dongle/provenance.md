@@ -958,7 +958,7 @@ The GridBOSS shares some registers with the inverters and reuses other numbers. 
 | on the GridBOSS the register | goes in |
 |---|---|
 | means the same as on an inverter | an optional `## GridBOSS` section in the inverter file, after `## XR 60` |
-| means something else, or exists only there | a `GB-` file (`GB-HR020-SmartPortMode.md`, `GB-HR224_322-smart-ports.md`) with the sections Fields, Behavior, GridBOSS, Evidence, Test coverage and History |
+| means something else, or exists only there | a `GB-` file (`GB-HR020-SmartPortMode.md`, `GB-HR224_322-smart-ports.md`, `GB-IR001_025-voltages-currents.md`) with the sections Fields, Behavior, GridBOSS, Evidence, Test coverage and History |
 
 - ✅ **Same table as a holding register's**, for input registers too: `range (default)` is `read-only`, and there is no `home`.
 - ✅ **One owner.** Each register the image serves is claimed by at most one file, and an unserved one by none. The served list is

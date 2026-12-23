@@ -11,6 +11,7 @@
 
 ## Behavior
 
+- ⚠️ **Not on a GridBOSS.** IR 10 and 11 there are [the grid currents](GB-IR001_025-voltages-currents.md).
 - **1 W per count, 0 decimals, on every model.** Each value is held internally in 0.1 W and served ÷ 10.
 - **Battery power split by direction into two unsigned registers:** IR 10 is charge, IR 11 is discharge, and the idle
   direction reads 0.

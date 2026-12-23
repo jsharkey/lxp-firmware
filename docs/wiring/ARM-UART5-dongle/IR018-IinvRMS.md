@@ -10,6 +10,7 @@
 
 ## Behavior
 
+- ⚠️ **Not on a GridBOSS.** IR 18 there is [the smart port 1 L1 current](GB-IR001_025-voltages-currents.md).
 - **0.01 A per count, but 0.1 A real resolution** on the 12000XP and 6000XP: the firmware serves a 0.1 A word × 10, so the
   last digit is always 0. The 18kPV's source isn't traced, so neither is its resolution.
 - **On no screen** of any model, and only the Modbus PDF names it. Which point of the circuit it measures isn't traced.

@@ -11,6 +11,7 @@
 
 ## Behavior
 
+- ⚠️ **Not on a GridBOSS.** IR 38 and 39 there are [the smart port 3 powers](GB-IR026_041-powers.md).
 - **Same scale everywhere:** 0.1 V per count, 0-65535, 1 dp, on all three models. Diagnostic readings.
 - **The half-bus voltage is a separate register**, [IR 120](IR120-VBusP.md).
 - **No source says which physical bus "1" and "2" are.**

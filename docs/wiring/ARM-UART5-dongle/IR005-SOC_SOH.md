@@ -11,6 +11,7 @@
 
 ## Behavior
 
+- ⚠️ **Not on a GridBOSS.** IR 5 there is [the grid L2 voltage](GB-IR001_025-voltages-currents.md).
 - **Two values in one register:** SOC is the low byte and SOH the high byte, `(SOH << 8) | SOC`. Both are whole %, 0-100,
   on every model.
 - **The source depends on the battery type** (traced on the 12000XP only): the BMS on lithium; on lead-acid SOC is

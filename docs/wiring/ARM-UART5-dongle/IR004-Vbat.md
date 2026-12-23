@@ -10,6 +10,7 @@
 
 ## Behavior
 
+- ⚠️ **Not on a GridBOSS.** IR 4 there is [the grid L1 voltage](GB-IR001_025-voltages-currents.md).
 - **Same encoding on every model:** 0.1 V per count, shown with 1 decimal, 0-65535.
 - **The source depends on the battery type** (traced on the 12000XP only): the BMS pack voltage on lithium, the
   inverter's own sample on lead-acid, 0 with no battery. For the inverter's sample on any battery type, read

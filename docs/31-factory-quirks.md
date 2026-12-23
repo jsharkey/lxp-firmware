@@ -914,3 +914,16 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Verdict:** write the mode first, then the enable, and read HR 229 back. We don't reimplement this device, so there is nothing to
   replicate.
 - **Status:** confirmed in emulation on both images; no real-unit check.
+
+## Q39 — GridBOSS smart port 2 trips at 80 A, not 88 A
+
+- **What:** the over-current check for smart port 2 compares its current with 80.0 A. That is the port's rated current, so a load at the
+  full rating already counts as over-current.
+- **Expected:** 88 A. The manual says so (`E009`), and every other port's limit is 110 % of its rating: 220 A for 200 A, 137.5 A for
+  125 A, 66 A for 60 A.
+- **Evidence:** the constant `0x320` (800, in 0.1 A) in `0x080387A8` of `IAAB-16xx_20250925_APP_preENC` and in `0x0803848C` of
+  `IAAB-13xx_MIDBOX_M3_20250306_App`. The other seven match the manual. Table in
+  [GB-IR001_025](wiring/ARM-UART5-dongle/GB-IR001_025-voltages-currents.md#which-current-is-which).
+- **Verdict:** likely a constant that missed the 10 % margin (guess). How long the current must stay over the limit wasn't
+  measured. We don't reimplement this device, so there is nothing to replicate.
+- **Status:** read from the code of both images; not run in emulation, no real-unit check.

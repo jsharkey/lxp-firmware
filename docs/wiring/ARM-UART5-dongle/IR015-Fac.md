@@ -10,6 +10,7 @@
 
 ## Behavior
 
+- ⚠️ **Not on a GridBOSS.** IR 15 there is [the generator L2 current](GB-IR001_025-voltages-currents.md).
 - **The register is always 0.01 Hz per count**, on all three models. Publish 2 dp.
 - **Screens differ only in decimals:** the 12000XP and 6000XP show 1 dp, the 18kPV 2 dp. For parity with the 12000XP HMI use
   1 dp; its two screens round differently (the Data tab truncates, the overview rounds half up).

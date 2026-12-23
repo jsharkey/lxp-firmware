@@ -11,6 +11,7 @@
 
 ## Behavior
 
+- ⚠️ **Not on a GridBOSS.** IR 26 and 27 there are [the two legs of the signed grid power](GB-IR026_041-powers.md).
 - **1 W per count, unsigned, on every model.** Import and export never show together: one of the two reads 0.
 - **The names read backwards:** `Ptogrid` = export (inverter → grid), `Ptouser` = import (grid → house). IR 26, the lower
   number, is export, but the HMI lists `Pimport` first.

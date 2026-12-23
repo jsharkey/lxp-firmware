@@ -10,6 +10,7 @@
 
 ## Behavior
 
+- ⚠️ **Not on a GridBOSS.** IR 19 there is [the smart port 1 L2 current](GB-IR001_025-voltages-currents.md).
 - **Decode the two ranges yourself:** 0-1000 is `x/1000`, and above 1000 is `(1000 - x)/1000`, the other sign
   (leading/capacitive). This comes only from the Modbus PDF, and no screen on any model shows PF.
 - **Served raw on every model.** The source is traced only on the 12000XP (the safety CPU).

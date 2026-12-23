@@ -11,6 +11,7 @@
 
 ## Behavior
 
+- ⚠️ **Not on a GridBOSS.** IR 16 and 17 there are [the UPS currents](GB-IR001_025-voltages-currents.md).
 - **1 W per count on every model.** Each value is held internally in 0.1 W and served ÷ 10.
 - **Pinv is DC → AC, Prec is AC → DC.** On the 12000XP they are the two halves of one signed word, so they are never both
   non-zero.

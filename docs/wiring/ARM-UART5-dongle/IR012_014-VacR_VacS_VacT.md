@@ -17,6 +17,7 @@
 
 ## Behavior
 
+- ⚠️ **Not on a GridBOSS.** IR 12-14 there are [load and generator currents](GB-IR001_025-voltages-currents.md).
 - **Only IR 12 is a grid voltage,** in 0.1 V, on every model. IR 13 and 14 aren't the Modbus PDF's S- and T-phase voltages
   on any traced model.
 - **IR 13 and 14 mean different things per model:**

@@ -20,6 +20,7 @@
 
 ## Behavior
 
+- ⚠️ **Not on a GridBOSS.** IR 20-25 there are [the currents of smart ports 2-4](GB-IR001_025-voltages-currents.md).
 - **IR 21 and IR 22 aren't EPS voltages on any of these models.** The Modbus PDF calls them the S and T phase voltages, but they
   carry debug and exit-reason codes. The per-leg EPS voltages are IR 127/128
   ([IR 127-138](IR127_138-EPS-split-phase.md)).
