@@ -1,0 +1,26 @@
+# TRIAL (see ../README.md): IR 121-126, 140-152 and 193-194 only.
+model: 12000XP
+firmware: ceaa-07xx
+IR:
+  121: {field: GenVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 6, generator V (generator branch)", note: "The same word as IR 13: the generator input shares the S-phase sense."}
+  122: {field: GenFreq, unit: Hz, scale: 0.01, decimals: 2, screen_decimals: 1, rating: very high, traced: true, home: "area 6, generator Hz (generator branch)"}
+  123: {field: UptimeSeconds, unit: s, scale: 1, decimals: 0, rating: medium}
+  124: {field: StatusBytes, unit: bitfield, rating: low}
+  125: {field: ArmFlags, unit: bitfield, rating: low}
+  126 b8: {field: ACFirstActive, rating: medium, override: high}
+  140: {field: AFCI_CurrCH1, unit: mA, scale: 1, decimals: 0, rating: medium}
+  141: {field: AFCI_CurrCH2, unit: mA, scale: 1, decimals: 0, rating: medium}
+  142: {field: AFCI_CurrCH3, unit: mA, scale: 1, decimals: 0, rating: medium}
+  143: {field: AFCI_CurrCH4, unit: mA, scale: 1, decimals: 0, rating: medium}
+  144 b0-3: {field: AFCIFlag_ArcAlarm, rating: high, traced: via W002, note: "By default only CH2 and CH4 are enabled (HR 602 = 10)."}
+  144 b4-7: {field: AFCIFlag_SelfTestResult, rating: low}
+  145: {field: AFCI_ArcCH1, unit: raw, scale: 1, decimals: 0, rating: medium}
+  146: {field: AFCI_ArcCH2, unit: raw, scale: 1, decimals: 0, rating: medium}
+  147: {field: AFCI_ArcCH3, unit: raw, scale: 1, decimals: 0, rating: medium}
+  148: {field: AFCI_ArcCH4, unit: raw, scale: 1, decimals: 0, rating: medium}
+  149: {field: AFCI_MaxArcCH1, unit: raw, scale: 1, decimals: 0, rating: medium}
+  150: {field: AFCI_MaxArcCH2, unit: raw, scale: 1, decimals: 0, rating: medium}
+  151: {field: AFCI_MaxArcCH3, unit: raw, scale: 1, decimals: 0, rating: medium}
+  152: {field: AFCI_MaxArcCH4, unit: raw, scale: 1, decimals: 0, rating: medium}
+  193: {field: VgridL1N, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true}
+  194: {field: VgridL2N, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true}

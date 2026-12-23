@@ -1,0 +1,191 @@
+# TRIAL (see README.md). One entry per meaning, whatever its register number. What a field *is* goes here and never names
+# a model; where a model serves it, and in what unit, goes in models/.
+#
+#   <id>:          unique, and usable downstream as it is (lxp-esphome's ID)
+#     name:        short label
+#     description: model-neutral, 1-3 sentences
+#     topic:       the prose file that owns it
+#     source:      metadata source, as in fields.md
+#     words: 2     a 32-bit value, low word at the lower number
+#     values:      what each code means
+#     parts:       named bytes or bits inside the field: {bits, name}
+#     was:         the name in fields.md, where it differs
+
+# --- generator
+GenVolt:
+  name: Generator voltage
+  description: Voltage at the generator port.
+  topic: generator
+  source: HMI trace
+GenFreq:
+  name: Generator frequency
+  description: Frequency at the generator port.
+  topic: generator
+  source: HMI trace
+GenPower:
+  name: Generator power
+  description: Power at the GEN port. The port also carries AC-coupled PV, so it isn't always a generator's.
+  topic: generator
+  source: firmware trace
+Egen_day:
+  name: Generator energy today
+  description: Today's energy at the GEN port, from the same power as GenPower.
+  topic: generator
+  source: firmware trace
+Egen_all:
+  name: Generator energy lifetime
+  description: Lifetime energy at the GEN port, counted as Egen_day.
+  words: 2
+  topic: generator
+  source: firmware trace
+
+# --- grid
+VgridL1N:
+  name: Grid L1-N voltage
+  description: Split-phase grid voltage, L1 to neutral.
+  topic: grid
+  source: HMI trace
+VgridL2N:
+  name: Grid L2-N voltage
+  description: Split-phase grid voltage, L2 to neutral.
+  topic: grid
+  source: HMI trace
+
+# --- AC First
+ACFirstActive:
+  name: AC First window active
+  description: 1 while the inverter's clock is inside any AC First window (HR 152-157). It compares only the clock and the
+    windows, so it doesn't say that the grid is carrying the loads.
+  topic: ac-first
+  source: firmware trace
+
+# --- PV arc-fault detector
+AFCI_CurrCH1: &afci_curr
+  name: AFCI current CH1
+  description: The arc-fault board's current for this PV channel. 0 with PV Arc off or no board.
+  topic: arc-fault
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+AFCI_CurrCH2: {<<: *afci_curr, name: AFCI current CH2}
+AFCI_CurrCH3: {<<: *afci_curr, name: AFCI current CH3}
+AFCI_CurrCH4: {<<: *afci_curr, name: AFCI current CH4}
+AFCIFlag_ArcAlarm:
+  name: PV arc alarm, CH1-CH4 (latched)
+  description: Latched arc alarm, bit n = channel n+1. Set when that channel's arc level exceeds HR 180, if the channel is
+    enabled in HR 602. Raises W002 and nothing else. Clears on PV Arc Fault Clear, PV Arc off or a boot, not on link loss.
+  topic: arc-fault
+  source: HMI trace
+  was: AFCIFlag.ArcAlarmCH1-4
+AFCIFlag_SelfTestResult:
+  name: AFCI self-test fail, CH1-CH4
+  description: Per-channel self-test failure, by the Modbus PDF. Always 0 where we looked, as no code sets it.
+  topic: arc-fault
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+  was: AFCIFlag.SelfTestResultCH1-4
+AFCI_ArcCH1: &afci_arc
+  name: Real-time arc level CH1
+  description: The arc-fault board's real-time arc level for this PV channel, in the same (unnamed) unit as HR 180.
+  topic: arc-fault
+  source: HMI trace
+AFCI_ArcCH2: {<<: *afci_arc, name: Real-time arc level CH2, source: EG4-18KPV-12LV-Modbus-Protocol.pdf}
+AFCI_ArcCH3: {<<: *afci_arc, name: Real-time arc level CH3, source: EG4-18KPV-12LV-Modbus-Protocol.pdf}
+AFCI_ArcCH4: {<<: *afci_arc, name: Real-time arc level CH4, source: EG4-18KPV-12LV-Modbus-Protocol.pdf}
+AFCI_MaxArcCH1: &afci_max
+  name: Maximum arc level CH1
+  description: The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1.
+  topic: arc-fault
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+AFCI_MaxArcCH2: {<<: *afci_max, name: Maximum arc level CH2}
+AFCI_MaxArcCH3: {<<: *afci_max, name: Maximum arc level CH3}
+AFCI_MaxArcCH4: {<<: *afci_max, name: Maximum arc level CH4}
+
+# --- debug codes and counters
+UptimeSeconds:
+  name: Uptime counter
+  description: Free-running seconds counter that wraps at 65536.
+  topic: debug
+  source: firmware trace
+StatusBytes:
+  name: Status bytes
+  description: Two unrelated status bytes.
+  parts:
+    safety: {bits: 8-15, name: A byte from the safety processor; meaning open}
+    flash: {bits: 0-7, name: Failure bits of the settings-flash writer}
+  topic: debug
+  source: firmware trace
+ArmFlags:
+  name: ARM flag word
+  description: The communication CPU's own flag word. Only some bits are known.
+  words: 2
+  topic: debug
+  source: firmware trace
+InvRecCurrLimit:
+  name: Inverter / rectifier current limit
+  description: Two current limits, one byte each. Manufacturer debug data.
+  parts:
+    InvCurrLimit: {bits: 0-7, name: Inverter current limit}
+    RecCurrLimit: {bits: 8-15, name: Rectifier current limit}
+  topic: debug
+  source: HMI trace
+DisChgCurrLimit:
+  name: Discharge / charge current limit
+  description: Two current limits, one byte each. Manufacturer debug data.
+  parts:
+    DisCurrLimit: {bits: 0-7, name: Discharge current limit}
+    ChgCurrLimit: {bits: 8-15, name: Charge current limit}
+  topic: debug
+  source: HMI trace
+LimitReason:
+  name: Inverter / rectifier and discharge / charge limit reasons
+  description: Two debug codes, one byte each. The values are undocumented.
+  parts:
+    LimitReason_lo: {bits: 0-7, name: Inverter / rectifier limit reason}
+    LimitReason_hi: {bits: 8-15, name: Discharge / charge limit reason}
+  topic: debug
+  source: HMI trace
+StatusPre_SubStatus:
+  name: Previous status and sub-status
+  description: Two debug status bytes. The values are undocumented.
+  parts:
+    StatusPre: {bits: 0-7, name: Previous status}
+    SubStatus: {bits: 8-15, name: Sub-status}
+  topic: debug
+  source: HMI trace
+GenRelayCount:
+  name: Generator relay change count
+  description: A count of changes on the hardware input that follows the generator / smart-port relay.
+  topic: debug
+  source: firmware trace
+RelayGridReason:
+  name: Relay-open and grid-not-OK reasons
+  description: Two debug codes, one byte each. The values aren't decoded.
+  parts:
+    RelayOpenReason: {bits: 0-7, name: Why the generator / bypass relay is open (1-6)}
+    GridNotOkReason: {bits: 8-15, name: Why the grid or generator connection isn't accepted (1-12)}
+  topic: debug
+  source: firmware trace
+ParallelStartReason:
+  name: Parallel-start block reason
+  description: Why a parallel system isn't allowed to start (1-13). 2, 3 and 4 go with warnings 12, 13 and 15; the rest
+    aren't decoded.
+  topic: debug
+  source: firmware trace
+
+# --- status
+FaultCode:
+  name: Active faults
+  description: One bit per active fault; 0 is no fault. What each bit means depends on the model.
+  words: 2
+  topic: faults
+  source: firmware trace
+WarningCode:
+  name: Active warnings
+  description: One bit per active warning; 0 is no warning. What each bit means depends on the model.
+  words: 2
+  topic: faults
+  source: firmware trace
+ACSource:
+  name: Selected AC source
+  description: Which source the unit has selected. 1 is also the fallback, so it doesn't prove the grid is up.
+  values: {1: grid, 2: generator}
+  topic: grid
+  source: firmware trace
