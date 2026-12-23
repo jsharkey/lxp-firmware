@@ -226,14 +226,14 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `ArmEventCount` | Counts events in one module of the ARM firmware, 1 to 65534. Which events is not known. | — | — | — | IR 152 | — | [arc-fault](../topics/arc-fault.md) |
 | `ParallelStartReason` | Why a parallel system isn't allowed to start (1-13). 2, 3 and 4 go with warnings 12, 13 and 15; the rest aren't decoded. | — | — | — | IR 151 | — | [arc-fault](../topics/arc-fault.md) |
 | `ACSource` | Which source the unit has selected. 1 is also the fallback, so it doesn't prove the grid is up. | — | — | — | — | IR 126 | [gridboss-status](../topics/gridboss-status.md) |
-| `ModelLow` | Low half of the 32-bit model code. Screens show the code in hex. The bit fields are listed separately. | **HR 0** | **HR 0** | **HR 0** | HR 0 | HR 0 | [identity](../topics/identity.md) |
+| `ModelLow` | Low half of the 32-bit model code. Screens show the code in hex. The bit fields are listed separately. | **HR 0** | **HR 0** | HR 0 | HR 0 | HR 0 | [identity](../topics/identity.md) |
 | `GridDefaultSel` | The grid rule, which picks the grid-protection defaults that the unit loads. The name is ours; the Monitor Center calls it Rule. | HR 0 b0-4 | **HR 0 b0-4** | HR 0 b0-4 | HR 0 b0-4 | HR 0 b0-4 | [identity](../topics/identity.md) |
 | `PowerRatingCode` | Which rated power the unit uses. The codes depend on the model. The name is ours; the Monitor Center calls it Power Rating. | **HR 0 b5-7** | **HR 0 b5-7** | HR 0 b5-7 | HR 0 b5-7 | HR 0 b5-7 | [identity](../topics/identity.md) |
 | `BatteryType` | The kind of battery. | **HR 0 b8-9** | **HR 0 b8-9** | **HR 0 b8-9** | HR 0 b8-9 | HR 0 b8-9 | [identity](../topics/identity.md) |
 | `LithiumType` | The brand of the lithium battery, which picks the protocol to talk to it. The names of the codes differ between sources. | **HR 0 b10-14** | **HR 0 b10-14** | **HR 0 b10-14** | HR 0 b10-14 | HR 0 b10-14 | [identity](../topics/identity.md) |
 | `LeadAcidCapacity` | The capacity of the lead-acid battery. Custom takes it from HR 147. | **HR 0 b10-14** | HR 0 b10-14 | **HR 0 b10-14** | HR 0 b10-14 | HR 0 b10-14 | [identity](../topics/identity.md) |
 | `ModelLow_b15` | A bit of unknown meaning. The name is ours. | HR 0 b15 | HR 0 b15 | HR 0 b15 | HR 0 b15 | HR 0 b15 | [identity](../topics/identity.md) |
-| `ModelHigh` | High half of the 32-bit model code. Screens show the code in hex. The bit fields are listed separately. | **HR 1** | **HR 1** | **HR 1** | HR 1 | HR 1 | [identity](../topics/identity.md) |
+| `ModelHigh` | High half of the 32-bit model code. Screens show the code in hex. The bit fields are listed separately. | **HR 1** | **HR 1** | HR 1 | HR 1 | HR 1 | [identity](../topics/identity.md) |
 | `AFCIPollEn` | Whether the unit measures the grid with a meter or with CTs, or on some models whether it polls the arc-fault board. The name is ours. | HR 1 b0 | **HR 1 b0** | HR 1 b0 | HR 1 b0 | HR 1 b0 | [identity](../topics/identity.md) |
 | `MeterBrand` | The brand of the grid meter. | HR 1 b1-2 | **HR 1 b1-2** | HR 1 b1-2 | HR 1 b1-2 | HR 1 b1-2 | [identity](../topics/identity.md) |
 | `ModelHigh_b3` | What it does differs by model. The name is ours. | HR 1 b3 | **HR 1 b3** | HR 1 b3 | HR 1 b3 | HR 1 b3 | [identity](../topics/identity.md) |
@@ -280,7 +280,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `FuncEn_FeedInGridEn` | Allows export to the grid. | HR 21 b15 | **HR 21 b15** | HR 21 b15 | HR 21 b15 | HR 21 b15 | [function-switches](../topics/function-switches.md) |
 | `StartPVVolt` | The PV voltage at which the unit starts to use PV. | — | **HR 22** | — | HR 22 | HR 22 | [pv](../topics/pv.md) |
 | `ConnectTime` | How long the grid must stay within its limits (HR 25-28) before the unit first connects. | HR 23 | **HR 23** | HR 23 | HR 23 | HR 23 | [grid-protection](../topics/grid-protection.md) |
-| `ReconnectTime` | How long the unit waits after a grid trip before it connects again. | HR 24 | **HR 24** | HR 24 | HR 24 | **HR 24** | [grid-protection](../topics/grid-protection.md) |
+| `ReconnectTime` | How long the unit waits after a grid trip before it connects again. | HR 24 | **HR 24** | HR 24 | HR 24 | HR 24 | [grid-protection](../topics/grid-protection.md) |
 | `GridVoltConnLow` | The grid voltage must be above this for the unit to connect. | HR 25 | **HR 25** | HR 25 | HR 25 | HR 25 | [grid-protection](../topics/grid-protection.md) |
 | `GridVoltConnHigh` | The grid voltage must be below this for the unit to connect. | HR 26 | **HR 26** | HR 26 | HR 26 | HR 26 | [grid-protection](../topics/grid-protection.md) |
 | `GridFreqConnLow` | The grid frequency must be above this for the unit to connect. | HR 27 | **HR 27** | HR 27 | HR 27 | HR 27 | [grid-protection](../topics/grid-protection.md) |
@@ -385,10 +385,10 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `TemprUpperLimitChg` | The highest battery temperature for charging. It is for lead-acid batteries, by the Modbus PDF. | HR 109 | HR 109 | HR 109 | HR 109 | HR 109 | [battery-setup](../topics/battery-setup.md) |
 | `FunctionEn1_ubPVGridOffEn` | Lets the inverter supply its off-grid output from PV alone, with no battery. | **HR 110 b0** | **HR 110 b0** | **HR 110 b0** | HR 110 b0 | HR 110 b0 | [function-switches](../topics/function-switches.md) |
 | `FunctionEn1_ubFastZeroExport` | Tightens the control that keeps power from being exported. | HR 110 b1 | **HR 110 b1** | HR 110 b1 | HR 110 b1 | HR 110 b1 | [function-switches](../topics/function-switches.md) |
-| `FunctionEn1_ubMicroGridEn` | For a generator wired to the grid terminal. | HR 110 b2 | **HR 110 b2** | HR 110 b2 | HR 110 b2 | **HR 110 b2** | [function-switches](../topics/function-switches.md) |
+| `FunctionEn1_ubMicroGridEn` | For a generator wired to the grid terminal. | HR 110 b2 | **HR 110 b2** | HR 110 b2 | HR 110 b2 | HR 110 b2 | [function-switches](../topics/function-switches.md) |
 | `FunctionEn1_ubBatShared` | The units of a parallel system share one battery bank. | **HR 110 b3** | **HR 110 b3** | **HR 110 b3** | HR 110 b3 | HR 110 b3 | [function-switches](../topics/function-switches.md) |
 | `FunctionEn1_ubChgLastEn` | Battery charging gets PV power last. | HR 110 b4 | **HR 110 b4** | HR 110 b4 | HR 110 b4 | HR 110 b4 | [function-switches](../topics/function-switches.md) |
-| `FunctionEn1_CTSampleRatio` | The winding ratio of the grid CT. | **HR 110 b5-6** | **HR 110 b5-6** | **HR 110 b5-6** | HR 110 b5-6 | HR 110 b5-6 | [function-switches](../topics/function-switches.md) |
+| `FunctionEn1_CTSampleRatio` | The winding ratio of the grid CT. | **HR 110 b5-6** | **HR 110 b5-6** | HR 110 b5-6 | HR 110 b5-6 | HR 110 b5-6 | [function-switches](../topics/function-switches.md) |
 | `FunctionEn1_b7` | Enables the buzzer. The Modbus PDF doesn't name this bit. | **HR 110 b7** | HR 110 b7 | **HR 110 b7** | HR 110 b7 | HR 110 b7 | [function-switches](../topics/function-switches.md) |
 | `FunctionEn1_b10` | Enables hybrid mode. The Modbus PDF doesn't name this bit. | HR 110 b10 | HR 110 b10 | HR 110 b10 | HR 110 b10 | HR 110 b10 | [function-switches](../topics/function-switches.md) |
 | `FunctionEn1_PVCTSampleRatio` | The winding ratio of a CT on the PV side, by the Modbus PDF. | HR 110 b12-13 | HR 110 b12-13 | HR 110 b12-13 | HR 110 b12-13 | HR 110 b12-13 | [function-switches](../topics/function-switches.md) |
@@ -518,8 +518,8 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `RunWithoutGrid` | For a system with no AC input. | HR 226 b3 | **HR 226 b3** | HR 226 b3 | HR 226 b3 | — | [function-switches-2](../topics/function-switches-2.md) |
 | `NPEConnectInner` | Turns the internal bond between neutral and ground on or off. It is a fixed bond, by the manuals. | **HR 226 b4** | HR 226 b4 | **HR 226 b4** | HR 226 b4 | — | [function-switches-2](../topics/function-switches-2.md) |
 | `GenQuickChargeStart` | A command or state flag. What it starts isn't traced. | HR 226 b15 | HR 226 b15 | HR 226 b15 | HR 226 b15 | — | [function-switches-2](../topics/function-switches-2.md) |
-| `SystemChargeSOCLimit` | Charging stops at this SOC, whatever the source, when it goes by SOC. 101 means no limit. | **HR 227** | HR 227 | **HR 227** | HR 227 | — | [battery-setup](../topics/battery-setup.md) |
-| `SystemChargeVoltLimit` | Charging stops at this battery voltage, whatever the source, when it goes by voltage. | **HR 228** | HR 228 | **HR 228** | HR 228 | — | [battery-setup](../topics/battery-setup.md) |
+| `SystemChargeSOCLimit` | Charging stops at this SOC, whatever the source, when it goes by SOC. 101 means no limit. | **HR 227** | HR 227 | HR 227 | HR 227 | — | [battery-setup](../topics/battery-setup.md) |
+| `SystemChargeVoltLimit` | Charging stops at this battery voltage, whatever the source, when it goes by voltage. | **HR 228** | HR 228 | HR 228 | HR 228 | — | [battery-setup](../topics/battery-setup.md) |
 | `HoldWord229` | EG4 calls it HOLD_OFFLINE_TIMEOUT, and its site shows the raw number divided by 10. The unit and what it acts on aren't known. | HR 229 | — | HR 229 | — | — | [diagnostics](../topics/diagnostics.md) |
 | `PeakShavingPower2` | The most power to take from the grid while peak shaving, set 2. | — | **HR 232** | — | HR 232 | — | [grid-power](../topics/grid-power.md) |
 | `HoldWord234` | EG4 calls it SNA_HOLD_QUICK_CHARGE_MINUTE. What it does isn't traced. | HR 234 | HR 234 | HR 234 | HR 234 | — | [diagnostics](../topics/diagnostics.md) |
@@ -692,17 +692,17 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `GridFrequency` | The firmware overwrites it when it detects or receives another value. | — | — | — | — | HR 318 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `LeftoverWord319` | Stored and served; no reader found. The name is ours. | — | — | — | — | HR 319 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `RestartRequest` | Writing 1 saves the energy counters and then restarts the unit, like HR 11 bit 7. Nothing is cleared. Changing some settings raises it too. | — | — | — | — | HR 320 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
-| `BusbarRating` | The busbar's rated current. The protection acts when the measured current goes over 80 % of it. | — | — | — | — | **HR 321** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
+| `BusbarRating` | The busbar's rated current. The protection acts when the measured current goes over 80 % of it. | — | — | — | — | HR 321 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `PendingSaveMask` | Bits set when a setting changes and still has to be written to storage. Writes are acknowledged and ignored. | — | — | — | — | HR 322 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `SmartPort_alias` | The same settings as HR 224-319: HR 2003 + n is HR 224 + n. HR 2032 can be read but not written. | — | — | — | — | HR 2003-2098 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
-| `BusbarRating_alias` | Same word as HR 321. | — | — | — | — | **HR 2099** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
+| `BusbarRating_alias` | Same word as HR 321. | — | — | — | — | HR 2099 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `RestartRequest_alias` | Same byte as HR 320. | — | — | — | — | HR 2100 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `BusbarProtectionEn` | Turns on the 80 % busbar check against HR 321. Cleared while HR 2102 bit 0 is set. | — | — | — | — | HR 2101 b0 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `SmartLoadBySOCVolt` | One bit per port. The port follows its start and end SOC or voltage and ignores the time windows. | — | — | — | — | **HR 2101 b1-4** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `SmartLoadByTimeAndSOCVolt` | One bit per port. The port is on only inside a time window and while SOC or voltage is above the end value. | — | — | — | — | **HR 2101 b5-8** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `InverterCommBypass` | Hides warning W000, bypasses the generator SOC and voltage control, fixes AC couple to on with grid and off without, and forces the busbar protection off. | — | — | — | — | HR 2102 b0 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `GridWarningOff` | Stops the no-grid warning W016 and, on IAAB-16, clears W017 and W018. | — | — | — | — | HR 2102 b1 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
-| `ShedPriority` | Four bits per port, port 1 lowest. Bits 0-1 are the rank: 0 highest priority, 1 high, 2 low, 3 lowest, and the lowest priority is shed first. Bit 2 marks a port to shed only after the unmarked ones. | — | — | — | — | HR 2103 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
+| `ShedPriority` | Four bits per port, port 1 lowest. Bits 0-1 are the rank: 0 highest priority, 1 high, 2 low, 3 lowest, and the lowest priority is shed first. Bit 2 marks a port to shed only after the unmarked ones. | — | — | — | — | **HR 2103** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `ShedPowerLimit` | When the smart loads together draw more than this, ports are switched off one at a time. | — | — | — | — | HR 2104 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `LastSave_YearMonth` | Packed like HR 12: year low, month high. | — | — | — | — | HR 2105 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `LastSave_DayHour` | Packed like HR 13: day low, hour high. | — | — | — | — | HR 2106 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
@@ -741,7 +741,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `ACCoupleT3EndHour` | The hour that time window 3 ends, for smart ports 1-4 in order. | — | — | — | — | **HR 299, 305, 311, 317 b0-7** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `ACCoupleT3EndMinute` | The minute that time window 3 ends, for smart ports 1-4 in order. | — | — | — | — | **HR 299, 305, 311, 317 b8-15** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `MaxBackFlow` | Cap on the power sent out to the grid. It only matters while export is enabled (HR 21 bit 15). | HR 103 | **HR 103** | HR 103 | HR 103 | HR 103 | [grid-power](../topics/grid-power.md) |
-| `MaxGridInputPower` | Cap on the power drawn from the grid. How the firmware keeps to it is not traced. | **HR 176** | **HR 176** | **HR 176** | HR 176 | HR 176 | [grid-power](../topics/grid-power.md) |
+| `MaxGridInputPower` | Cap on the power drawn from the grid. How the firmware keeps to it is not traced. | **HR 176** | **HR 176** | HR 176 | HR 176 | HR 176 | [grid-power](../topics/grid-power.md) |
 | `stSysEnable_HalfHourACChrStartEn` | By the Modbus PDF, the enable for the half-hour schedule table in HR 126-131. No reader is traced. | HR 120 b0 | HR 120 b0 | HR 120 b0 | HR 120 b0 | HR 120 b0 | [function-switches](../topics/function-switches.md) |
 | `stSysEnable_ACChargeType` | What decides when the battery charges from the grid. | **HR 120 b1-3** | — | **HR 120 b1-3** | HR 120 b1-3 | HR 120 b1-3 | [function-switches](../topics/function-switches.md) |
 | `ACChargeWaitForStart` | Whether charging from the grid waits until the battery falls to the start threshold (HR 160 or HR 158). These are the Modbus PDF's ACChargeType bits, with another meaning. | — | **HR 120 b1-3** | — | — | — | [function-switches](../topics/function-switches.md) |

@@ -196,7 +196,7 @@
 |---|---|
 | HR 23, 24 | **n/a (unused)** under the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12): the ARM's only readers are the defaults, sanitizer, getter and writer, and no byte of DSP blocks 0-15 moves (full frames, HR 21 b1 control). [Evidence](#never-used-on-the-12000xp-used-on-the-newer-6000xp) |
 
-- **Name and unit** come from the Modbus PDF and the Monitor Center Overview p.22, p.40 (`Connect Time(s)`, `Reconnect Time(s)`).
+- **Name and unit** come from the Modbus PDF. The Monitor Center Overview (p.22, p.40) has the same two settings, as background.
   The 12000XP manual doesn't mention them (LCD §14 and Monitor Center §16, pp.65-72, checked).
 - **Range: medium** (firmware + black-box). The Modbus PDF's maxima don't fit in one byte, and its HR 24 minimum of 0 is refused.
 
@@ -242,7 +242,7 @@ What the names rest on:
 
 - **Modbus PDF pp.15-17** for all of them. The write bounds and defaults of the voltage and frequency points only make sense at the PDF's
   0.1 V / 0.01 Hz: low limits sit below nominal and high ones above. HR 60-62 have the PDF's ranges. The PDF never defines its trip-time unit, and HR 59's option meanings are the PDF's alone.
-- **Monitor Center Overview** for HR 25-28 (p.22, p.40-41 "Grid Volt Connect Low(V)" / "High(V)", "Grid Freq Connect Low(Hz)" / "High(Hz)") and
+- **Monitor Center Overview**, as background only, for HR 25-28 (p.22, p.40-41 "Grid Volt Connect Low(V)" / "High(V)", "Grid Freq Connect Low(Hz)" / "High(Hz)") and
   HR 60 (p.22, p.41 "Active Power Percent(%)", the maximum output power).
 - **The 12000XP manual is silent:** its LCD §14 and Monitor Center §16 (pp.65-72) have no grid-protection, connect-range, Q(V) or PF setting.
   The nearest text is the fault list's "AC voltage out of range" / "AC frequency out of range" (p.75), which doesn't define a limit.
@@ -346,7 +346,7 @@ What the names rest on:
 
 | field | basis |
 |---|---|
-| HR 23 | **high:** Monitor Center Overview p.22, p.40 `Connect Time(s)` + Lux LXP-LB-US 12K manual p.45 (Rule 21 enter service, `Connection delay time` in s, default 300, 1-600), which agrees on name, unit and the 600 s ceiling + firmware trace + Modbus PDF. The firmware also accepts 0, and 300 s is the Rule 21 profile's default. No LCD field (`dwin_vp_trace.py --settings` lists no reader of `0x200088fe`), and the current 18kPV manual is silent (searched: connect, waiting, wait time). The portal figure of v2.4.2 (p.49) shows `Connect Time(s)` with the range 30-600 |
+| HR 23 | **high:** 18kPV manual v2.4.2 p.49 web setting `Connect Time(s)`, 30-600 (also v2.1) + Lux LXP-LB-US 12K manual p.45 (Rule 21 enter service, `Connection delay time` in s, default 300, 1-600), which agrees on name, unit and the 600 s ceiling + firmware trace + Modbus PDF. The firmware also accepts 0, and 300 s is the Rule 21 profile's default. No LCD field (`dwin_vp_trace.py --settings` lists no reader of `0x200088fe`), and the current 18kPV manual is silent (searched: connect, waiting, wait time). |
 | HR 24 | **very high:** LCD Advanced › `Reconnect time(S)` in whole seconds + 18kPV manual p.50 (the Advanced figure is LCD p43 and shows it next to `Grid regulation`) + Modbus PDF `ReconnectTime`. The manual's text describes only the grid-regulation choice, not this field, and gives no range. The portal figure of v2.4.2 (p.49) gives 0-600 |
 
 ### HR 25-62 — grid-code protection + reactive
@@ -410,14 +410,14 @@ grid standard holds different ones. The 0.06 s trip-time default is short for a 
 | HR 29, 30, 33, 34, 37, 38 | **very high:** LCD grid table (`LV1`-`LV3`, `HV1`-`HV3`; s16 3.1 `V`, so 0.1 V) + 18kPV manual p.50 Advanced figure (the same labels with unit `V`) + Modbus PDF |
 | HR 42, 43, 46, 47, 50, 51 | **very high:** LCD grid table (`LF1`-`LF3`, `HF1`-`HF3`; s16 2.2 `Hz`, so 0.01 Hz) + the same manual figure with unit `Hz` + Modbus PDF |
 | trip times (HR 31, 32, 35, 36, 39, 40, 44, 45, 48, 49, 52, 53) | **very high:** LCD grid table (u16 3.2 `S`; the VP is the register unchanged, so raw 6 renders `0.06`) + the same manual figure (= LCD p43), each level with an `S` box + the Modbus PDF's meaning. The PDF's "main period" is a unit difference only, which [the rendering overrides](../provenance.md#which-sources-can-earn-which-rating). The [firmware trace](#18kpv-trip-time-unit-firmware-trace) agrees on 0.01 s. A real-unit reading would still be a welcome cross-check |
-| HR 25 | **high:** Monitor Center Overview p.22, p.40 "Grid Volt Connect Low(V)" + firmware bounds + Modbus PDF. Lux p.45 enter service `Applicable voltage low`, 91.7 %Vnom (fixed), is the same limit (220.1 V at 240 V, inside the accepted range) |
-| HR 26 | **high:** Overview p.22, p.40 "Grid Volt Connect High(V)" + firmware bounds + Modbus PDF. Lux p.45 `Applicable voltage high`, 105 %Vnom, adjustable 105-106 (252.0-254.4 V at 240 V, inside the accepted range) |
-| HR 27 | **high:** Overview p.22, p.41 "Grid Freq Connect Low(Hz)" + firmware bounds + Modbus PDF. Lux p.45 `Applicable frequency low`, default 59.5 Hz, adjustable 59.0-59.9, inside the accepted range; EG4's 20xx V0C loads 59.50 and Lux V0B 59.00 in one profile (docs/54 §8b) |
-| HR 28 | **high:** Overview p.22, p.40 "Grid Freq Connect High(Hz)" + firmware bounds + Modbus PDF. Lux p.45 `Applicable frequency high`, default 60.1 Hz, adjustable 60.1-61.0, inside the accepted range; V0C loads 60.10 and V0B 61.00 in one profile (docs/54 §8b) |
+| HR 25 | **high:** 18kPV manual v2.4.2 p.49 web setting `Grid Volt Connect Low (V)` + firmware bounds + Modbus PDF. Lux p.45 enter service `Applicable voltage low`, 91.7 %Vnom (fixed), is the same limit (220.1 V at 240 V, inside the accepted range) |
+| HR 26 | **high:** 18kPV manual v2.4.2 p.49 `Grid Volt Connect High (V)` + firmware bounds + Modbus PDF. Lux p.45 `Applicable voltage high`, 105 %Vnom, adjustable 105-106 (252.0-254.4 V at 240 V, inside the accepted range) |
+| HR 27 | **high:** 18kPV manual v2.4.2 p.49 `Grid Freq Connect Low (Hz)` + firmware bounds + Modbus PDF. Lux p.45 `Applicable frequency low`, default 59.5 Hz, adjustable 59.0-59.9, inside the accepted range; EG4's 20xx V0C loads 59.50 and Lux V0B 59.00 in one profile (docs/54 §8b) |
+| HR 28 | **high:** 18kPV manual v2.4.2 p.49 `Grid Freq Connect High (Hz)` + firmware bounds + Modbus PDF. Lux p.45 `Applicable frequency high`, default 60.1 Hz, adjustable 60.1-61.0, inside the accepted range; V0C loads 60.10 and V0B 61.00 in one profile (docs/54 §8b) |
 | HR 41 | **high:** Monitor Center: 18kPV manual v2.4.2 p.50 web setting `Grid Volt Mov Avg High(V)` + firmware bounds + Modbus PDF |
 | HR 54-58 | **medium:** firmware bounds + Modbus PDF only |
 | HR 59 | **high:** Monitor Center: 18kPV manual v2.4.2 p.49 web setting `Reactive Power Type` (its screenshot shows option `0 - Unit power factor`) + firmware bounds + Modbus PDF + the [DSP trace](#hr-59-on-the-18kpv-what-the-dsp-does-with-each-mode), which confirms the meaning of every value but 3 |
-| HR 60 | **high:** Overview p.22, p.41 "Active Power Percent(%)", with an 18kPV example (100 % = 12 kW output) + firmware bounds + Modbus PDF. Lux p.50 active power limit mode `Maximum Active Power(%)`, default 100, 0-100, agrees on name, unit, range and default |
+| HR 60 | **high:** 18kPV manual v2.4.2 p.49 web setting `Active Power Percent (%)`, the maximum AC output + firmware bounds + Modbus PDF. Lux p.50 active power limit mode `Maximum Active Power(%)`, default 100, 0-100, agrees on name, unit, range and default |
 | HR 61 | **high:** Monitor Center: 18kPV manual v2.4.2 p.49 web setting `Reactive Power Percent (%)` + firmware bounds + Modbus PDF. Lux p.48 `Constant Reactive Power`, % of nameplate apparent power, default 44, 0-60, agrees on meaning and unit; its range lies inside the firmware's 0-80 |
 | HR 62 | **high:** Monitor Center: 18kPV manual v2.4.2 p.49 web setting `PF CMD` + firmware bounds + Modbus PDF. Lux p.46 `Constant Power Factor`, default 1, 0.8-1, agrees on meaning and default (1000 = 1.000); its floor is 0.8 against the firmware's 0.750 |
 
@@ -533,7 +533,7 @@ grid standard holds different ones. The 0.06 s trip-time default is short for a 
 
 | field | basis |
 |---|---|
-| HR 23, 24 | **low by user override: don't publish** ([overrides](../provenance.md#user-overrides)). **Evidence alone: high:** Monitor Center Overview p.22, p.40 (`Connect Time(s)`, `Reconnect Time(s)`) + firmware bounds + Modbus PDF; 6000XP manual silent. They have no effect on `ccaa-xx12xx`, but the newest release uses them, and part 4 of the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12) keeps the rating when a release does |
+| HR 23, 24 | **low by user override: don't publish** ([overrides](../provenance.md#user-overrides)). **Evidence alone: medium:** firmware bounds + Modbus PDF; 6000XP manual silent. They have no effect on `ccaa-xx12xx`, but the newest release uses them, and part 4 of the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12) keeps the rating when a release does |
 
 ### HR 25-62 — grid-code protection + reactive
 
@@ -606,7 +606,7 @@ From `tools/write6k.py`:
 | HR 62 | **n/a (unused):** as HR 59-61, with block 8 `0x1d`/`0x1e` and no staging. The block-8 case of `CCAA-xxxx15` stops at `0x1c`, so it never reads them |
 | HR 41, 54-58 | **n/a (not served):** constant 0 on ccaa-xx12xx |
 
-The names rest on the Modbus PDF, plus the Monitor Center Overview for HR 25-28 (p.22, p.40-41 "Grid Volt Connect Low(V)" / "High(V)", "Grid Freq
+The names rest on the Modbus PDF. The Monitor Center Overview, as background, has HR 25-28 (p.22, p.40-41 "Grid Volt Connect Low(V)" / "High(V)", "Grid Freq
 Connect Low(Hz)" / "High(Hz)") and HR 60 (p.22, p.41 "Active Power Percent(%)").
 
 ### IR 71-75 — AutoTest (grid-protection self-test)
@@ -798,7 +798,7 @@ Connect Low(Hz)" / "High(Hz)") and HR 60 (p.22, p.41 "Active Power Percent(%)").
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 23 | ConnectTime | — | — | — | no | n/a (inherited) | Modbus 0-600 (300) |
-| HR 24 | ReconnectTime | s | 1 | 0 | no | high | Modbus 0-3600 (300) |
+| HR 24 | ReconnectTime | s | 1 | 0 | no | medium | Modbus 0-3600 (300) |
 | HR 25 | GridVoltConnLow | — | — | — | no | n/a (inherited) | Modbus 0-2399 (2200) |
 | HR 26 | GridVoltConnHigh | — | — | — | no | n/a (inherited) | Modbus 2401-3200 (2520) |
 | HR 27 | GridFreqConnLow | — | — | — | no | n/a (inherited) | Modbus 4500-5999 (5950) |
@@ -851,7 +851,7 @@ Connect Low(Hz)" / "High(Hz)") and HR 60 (p.22, p.41 "Active Power Percent(%)").
 
 | field | basis |
 |---|---|
-| HR 24 | **high:** the countdown was run in emulation, the shared settings block and the Modbus PDF give the name, and the Monitor Center Overview p.22 and p.40 describe `Reconnect Time(s)`. Seconds fit a pass of 10 ms, as the trip times do |
+| HR 24 | **medium:** the countdown was run in emulation, and the shared settings block and the Modbus PDF give the name. The GridBOSS manual is silent, and the site's GridBOSS script has only a parameter name for it. Seconds fit a pass of 10 ms, as the trip times do |
 | the other served fields | **n/a (inherited):** no code acts on it ([how this was checked](../../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
 
 ### HR 25-62 — grid-code protection + reactive
@@ -1371,6 +1371,9 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 _No automated test exercises this register yet — a focused test is welcome._
 
 ## History
+
+- 2026-12, the [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12) was narrowed (owner decision): the Overview is background only, and a page fetched for a
+  model counts like its manual. HR 23 and 24 on the 6000XP (evidence alone) and HR 24 on the GridBOSS went from high to medium. HR 25-28 and 60 on the 18kPV stay high, on its manual v2.4.2.
 
 ### HR 23-24 — ConnectTime / ReconnectTime
 

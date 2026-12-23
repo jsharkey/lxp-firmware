@@ -257,7 +257,7 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 
 | field | basis |
 |---|---|
-| HR 237 | **high:** HMI render + Monitor Center Overview p.24, p.38 `Generator Cool-Down Time(Min)`, in minutes as the render shows. The 12000XP manual is silent, incl. Fig 14.24 and §16.3 (searched cool, cool-down) |
+| HR 237 | **high:** HMI render + the Monitor Center's 12000XP Working Mode page `Generator Cool-Down Time(Min)`, in minutes as the render shows. The 12000XP manual is silent, incl. Fig 14.24 and §16.3 (searched cool, cool-down) |
 
 ### IR 195-196 — generator leg voltages
 
@@ -352,9 +352,9 @@ Both links of the chain match the 6000XP, whose LCD shows the two words as `Gen1
 |---|---|
 | IR 121 | **very high.** **Name:** LCD `Vgen` + 18kPV manual v2.4.2 p.76 (Data › Grid figure, row 3, same label and place; also v2.1 p.81, v1.3.0 p.57) + Modbus PDF. **Unit:** LCD 0.1 V + [18kPV LCD Menu Map](../provenance.md#the-18kpv-lcd-menu-map) p.14 glossary (`Vgen` in Vrms) + Modbus PDF |
 | IR 122 | **very high.** **Name:** LCD `Fgen` + the same v2.4.2 figure (`Fgen`) + Modbus PDF. **Unit:** LCD 0.01 Hz + LCD Menu Map p.14 (`Fgen` in Hz) + Modbus PDF |
-| IR 123 | **high** (Monitor Center data page `GenPower(r)(W)`, shown for this model, and Overview p.12 `GenPower(W)`; LCD `Pgen` + Modbus PDF) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)). The 18kPV manual has no generator reading in its home figure (p.30) or home text (p.47; v2.4.2 and v2.1 say the same). **Unit:** 1 W, on the LCD and on the site. VP `503A` carries IR 123's value on generator input, and the [panel photo](../provenance.md#18kpv-panel-photo) shows that field as whole `W`. The AC-couple block shows the same number as whole `W` on the [second panel photo](../provenance.md#18kpv-ac-couple-screenshot) |
-| IR 124 | **high:** Monitor Center Overview p.10 (Energy Overview, `AC couple/Generator`, Month view = per day) + firmware trace, emulated (the day word of the Pgen integrator, 0.1 kWh steps) + Modbus PDF. No LCD build shows it; 18kPV manual silent |
-| IR 125, 126 | **high:** Monitor Center Overview p.10 (the same item, Total) + firmware trace (the lifetime word of the same integrator) + Modbus PDF. Not displayed; 18kPV manual silent |
+| IR 123 | **high** (Monitor Center data page `GenPower(r)(W)`, shown for this model; LCD `Pgen` + Modbus PDF) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)). The 18kPV manual has no generator reading in its home figure (p.30) or home text (p.47; v2.4.2 and v2.1 say the same). **Unit:** 1 W, on the LCD and on the site. VP `503A` carries IR 123's value on generator input, and the [panel photo](../provenance.md#18kpv-panel-photo) shows that field as whole `W`. The AC-couple block shows the same number as whole `W` on the [second panel photo](../provenance.md#18kpv-ac-couple-screenshot) |
+| IR 124 | **high:** the Monitor Center's live-data page, whose usage sum for this model adds today's generator energy, `eGen`, in kWh + firmware trace, emulated (the day word of the Pgen integrator, 0.1 kWh steps) + Modbus PDF. No LCD build shows it; 18kPV manual silent |
+| IR 125, 126 | **high:** the same sum for all time + firmware trace (the lifetime word of the same integrator) + Modbus PDF. Not displayed; 18kPV manual silent |
 
 The current 18kPV manual names no displayed generator voltage or frequency: its §9.2 LCD chapter (pp.46-52) has no Data pages, and the
 generator chapter (§7.4, p.27) and Generator settings (p.49) give only charge and power-rating settings. The
@@ -455,7 +455,7 @@ the same label counts as manual agreement even when the text skips it.
 
 | field | basis |
 |---|---|
-| HR 237 | **high:** 18kPV manual v2.4.2 p.45, p.51 `Generator Cool-Down Time (Min)` + Monitor Center Overview p.24, p.38, p.39 + DSP trace ([below](#generator-cool-down)), which also gives the 0.1 min scale. No LCD field |
+| HR 237 | **high:** 18kPV manual v2.4.2 p.45, p.51 `Generator Cool-Down Time (Min)` + the Monitor Center's 18kPV pages + DSP trace ([below](#generator-cool-down)), which also gives the 0.1 min scale. No LCD field |
 
 <a id="6000xp-serving-ccaa-xx12xx"></a>
 

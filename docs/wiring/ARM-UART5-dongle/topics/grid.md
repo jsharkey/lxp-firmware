@@ -568,7 +568,7 @@ same place in the tag, and both getters apply the same transform (`tools/tag49_m
 
 | field | basis |
 |---|---|
-| HR 203, HR 205 | **low:** the effect was run in emulation, but the names come from the 18kPV screen. The Modbus PDF and the GridBOSS manual don't have them, so the Monitor Center Overview's `Grid Type` has no medium to raise |
+| HR 203, HR 205 | **low:** the effect was run in emulation, but the names come from the 18kPV screen. The Modbus PDF and the GridBOSS manual don't have them, and the site's GridBOSS page doesn't offer them |
 | the other served fields | **n/a (inherited):** no code acts on it ([how this was checked](../../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
 
 ## Evidence

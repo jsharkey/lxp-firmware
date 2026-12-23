@@ -197,7 +197,7 @@ The rest of this block, HR 2002-2100, repeats lower registers: [HR 20](#hr-20--s
 | HR 224 b0 | GenSOCVoltEnable | bool | 1 | 0 | no | high | Modbus 0-1 (0) |
 | HR 225 | GenRemoteStart | bool | 1 | 0 | no | high | Modbus 0-1 (0) |
 | HR 226 | GenWarmUpTime | s | 1 | 0 | no | high | Modbus 30-600 (120) |
-| HR 227 | GenCoolDownTime | s | 1 | 0 | no | high name, medium unit | Modbus 30-600 (120) |
+| HR 227 | GenCoolDownTime | s | 1 | 0 | no | medium | Modbus 30-600 (120) |
 | HR 228 | GenRemoteOffTime | min | 1 | 0 | no | high | Modbus 5-30 (20) |
 | HR 229 b0-3 | SmartLoadEnable | bits | 1 | 0 | no | high | Modbus 0-15 (0) |
 | HR 229 b4-7 | SmartLoadGridAlwaysOn | bits | 1 | 0 | no | high | Modbus 0-15 (0) |
@@ -243,18 +243,18 @@ The rest of this block, HR 2002-2100, repeats lower registers: [HR 20](#hr-20--s
 | HR 318 | GridFrequency | enum | 1 | 0 | no | low | Modbus 0-1 (1) |
 | HR 319 | LeftoverWord319 | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) |
 | HR 320 | RestartRequest | bool | 1 | 0 | no | low | Modbus 0-1 (0) |
-| HR 321 | BusbarRating | A | 1 | 0 | no | high | Modbus 50-5000 (240) |
+| HR 321 | BusbarRating | A | 1 | 0 | no | medium | Modbus 50-5000 (240) |
 | HR 322 | PendingSaveMask | bits | 1 | 0 | no | low | any value; not stored (0) |
 | HR 2002 | SmartPortMode_alias | bits | 1 | 0 | no | high | — |
 | HR 2003-2098 | SmartPort_alias | — | — | — | no | medium | — |
-| HR 2099 | BusbarRating_alias | A | 1 | 0 | no | high | Modbus 50-5000 (240) |
+| HR 2099 | BusbarRating_alias | A | 1 | 0 | no | medium | Modbus 50-5000 (240) |
 | HR 2100 | RestartRequest_alias | bool | 1 | 0 | no | low | Modbus 0-1 |
 | HR 2101 b0 | BusbarProtectionEn | bool | 1 | 0 | no | medium | Modbus 0-1 (0) |
 | HR 2101 b1-4 | SmartLoadBySOCVolt | bits | 1 | 0 | no | high | Modbus 0-15 (0) |
 | HR 2101 b5-8 | SmartLoadByTimeAndSOCVolt | bits | 1 | 0 | no | high | Modbus 0-15 (0) |
 | HR 2102 b0 | InverterCommBypass | bool | 1 | 0 | no | low | Modbus 0-1 (0) |
 | HR 2102 b1 | GridWarningOff | bool | 1 | 0 | no | low | Modbus 0-1 (0) |
-| HR 2103 | ShedPriority | bits | 1 | 0 | no | low | (12816) |
+| HR 2103 | ShedPriority | bits | 1 | 0 | no | high | (12816) |
 | HR 2104 | ShedPowerLimit | kW | 0.1 | 1 | no | medium | Modbus 10-65535 (800) |
 | HR 2105 | LastSave_YearMonth | — | — | — | no | low | any value; not stored (0) |
 | HR 2106 | LastSave_DayHour | — | — | — | no | low | any value; not stored (0) |
@@ -331,12 +331,12 @@ The port settings are one struct at `0x2000A5E8`, `+0x200` from HR 0's. Offsets 
 |---|---|
 | HR 224, 226, 228 | **high:** §10.1 names them, and the code does what it says |
 | HR 225 | **high:** §10.1 names it; the auto-off timer that clears it is HR 228 |
-| HR 227 | **high name, medium unit:** the code counts it after the stop. The GridBOSS manual (p.32) describes a cool-down but lists no setting; the Monitor Center Overview has `Generator Cool-Down Time` (p.24), in minutes for the inverters. Seconds here are firmware only |
+| HR 227 | **medium:** the code counts it after the stop. The GridBOSS manual (p.32) says that a cool-down time can be configured but lists no setting for it, and the site's GridBOSS page hasn't one either. Seconds are firmware only |
 | HR 229-317 | **high:** §10.1 (pp.61-64) names each setting, and the two controllers were run through every one of them, on all four ports |
 | HR 318 | **low:** not in the manual. The meaning itself is firmware-proven: the write path stores 60 for 1 and 50 for 0 |
 | HR 319 | **n/a (inherited):** no code acts on it ([how this was checked](../../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). The cloud calls it `npe_relay_en` |
 | HR 320 | **low:** run in emulation ([below](#hr-320-is-a-restart)), but no document names the register |
-| HR 321 | **high:** the manual's NEC error trips above 80 % of the busbar setting, which is the comparison in the code, and the Monitor Center Overview p.30 has `Busbar PCS Rating(A)` with the same 80 % |
+| HR 321 | **medium:** the manual's NEC error trips above 80 % of the busbar setting, which is the comparison in the code. The manual's Monitor Center chapter and the site's GridBOSS page don't have the setting; the Monitor Center Overview does (p.30), as background only |
 | HR 322 | **low:** firmware only |
 
 ### HR 2000-2001 and 2101-2107 — smart-load basis, load shedding, options
@@ -357,7 +357,7 @@ The port settings are one struct at `0x2000A5E8`, `+0x200` from HR 0's. Offsets 
 | BusbarProtectionEn | **medium:** gates the check behind the manual's error E003 |
 | SmartLoadBySOCVolt, SmartLoadByTimeAndSOCVolt | **high:** the controller was run with all four bit pairs, in and out of the window, with and without grid. The manual's Monitor Center chapter (v2.0.8 §10.1) lists `Smart load based on` with `Time`, `SOC/Volt` and `Time + SOC/Volt` ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)) |
 | ShedPowerLimit | **medium:** run in emulation on IAAB-16, and manual v2.0.8 §12.3 describes W003 as going over the configured load-shedding power limit. The unit is firmware-proven |
-| ShedPriority | **low:** run in emulation on IAAB-16 with a clear result. The site offers `Smart Load Priority` for each port, from `Highest` to `Lowest` ([docs/65](../../../65-monitor-center-working-mode.md#the-gridboss)), but the [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12) lifts only a medium |
+| ShedPriority | **high:** run in emulation on IAAB-16 with a clear result, and the site's GridBOSS page has `Smart Load 1 Priority` to `4`, 0 `Highest` to 3 `Lowest`, the same four ranks per port ([docs/65](../../../65-monitor-center-working-mode.md#the-gridboss), [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)). **Bit 2** is firmware only |
 | HR 2102 | **low:** read from the code; bit 0's effect on W000 and on the smart loads was run. The cloud's name for bit 0 is a separate-panel mode, for bit 1 running without grid; cloud names aren't a rating signal |
 | HR 2105-2107 | **low:** read from the code |
 | HR 2000, 2001 | **—:** nothing reads them |
@@ -451,7 +451,7 @@ Manual: GridBOSS manual v1.1.6, printed page numbers. Community map: `pylxpweb` 
 #### Monitor Center (HR 224-322)
 
 - **GridBOSS manual v2.0.8 §10.1** (pp.61-65; the same labels in v1.1.6 §8.1) names HR 224-226, 228 and 229-317. All went from medium to high.
-- **Monitor Center Overview** p.30 `Busbar PCS Rating(A)` raised HR 321 and HR 2099, and p.24 `Generator Cool-Down Time` raised the name of HR 227.
+- **The site's GridBOSS page** raised HR 2103. The Monitor Center Overview's `Busbar PCS Rating(A)` (p.30) and `Generator Cool-Down Time` (p.24) fit HR 321, 2099 and 227, but are background only.
 - **Not raised:** HR 2003-2098 stay medium as a block, because part of it is HR 319. HR 318 has no medium to raise.
 
 #### Controller runs
@@ -592,6 +592,9 @@ Port 1 with start 80 and end 40 was off at 40-44 after its first stop, though th
 - **None.** The checks above ran in throwaway scripts on the private images. We have no GridBOSS firmware of our own to test.
 
 ## History
+
+- 2026-12, the [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12) was narrowed (owner decision): the Overview is background only, and a page fetched for a
+  model counts like its manual. HR 2103 went from low to high. HR 321, HR 2099 and the name of HR 227 went from high to medium.
 
 ### HR 20 — SmartPortMode
 

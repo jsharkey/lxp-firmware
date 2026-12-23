@@ -467,14 +467,14 @@ The Modbus PDF has no HR 0 or HR 1 row, so nothing here can reach very high.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 0 | Model (low word) | hex | 1 | 0 | yes | high | (0x9a80) |
+| HR 0 | Model (low word) | hex | 1 | 0 | no | medium | (0x9a80) |
 | HR 0 b0-4 | GridDefaultSel | enum | — | — | no | low | Modbus 0-16 (0) |
 | HR 0 b5-7 | PowerRatingCode | enum | — | — | no | low | Modbus 1-7 (4) |
 | HR 0 b8-9 | BatteryType | enum | — | — | yes | high | LCD 0-2; Modbus 0-2 (2) |
 | HR 0 b10-14 | LithiumType | enum | — | — | no | high | Modbus 0-31 (6) |
 | HR 0 b10-14 | LeadAcidCapacity | enum | — | — | yes | high | Modbus 0-31 (6) |
 | HR 0 b15 | ModelLow_b15 | — | — | — | no | low | Modbus 0-1 (1) |
-| HR 1 | Model (high word) | hex | 1 | 0 | yes | high | Modbus 0-65535 (0xb) |
+| HR 1 | Model (high word) | hex | 1 | 0 | no | medium | Modbus 0-65535 (0xb) |
 | HR 1 b0 | AFCIPollEn | enum | — | — | no | low | Modbus 0-1 (1) |
 | HR 1 b1-2 | MeterBrand | — | — | — | no | low | Modbus 0-3 (1) |
 | HR 1 b3 | ModelHigh_b3 | — | — | — | yes | medium | Modbus 0-1 (1) |
@@ -533,7 +533,7 @@ The Modbus PDF has no HR 0 or HR 1 row, so nothing here can reach very high.
 
 | field | basis |
 |---|---|
-| HR 0, HR 1 | **high:** LCD trace (model page) + Monitor Center Overview p.19 "Set Model" (the model setting, changed in Standby). The manual has no model page. The bit fields inside are rated on their own rows |
+| HR 0, HR 1 | **medium:** LCD trace (model page) + Modbus PDF. The manual has no model page. The bit fields inside are rated on their own rows |
 | HR 0 b0-4, b5-7 | **low:** firmware bounds only; the 6000XP manual is silent |
 | HR 0 b8-9 | **high:** LCD trace + 6000XP manual p.40 setting 3, and the p.37 figure's battery area labels `Lead-Acid` and `Li-ion`. The glass layout is unknown, so which icon carries which label is inferred |
 | HR 0 b10-14 `LithiumType` | **name high:** LCD trace (the brand number) + 6000XP manual p.40 setting 3. **Values 2, 6 and 8: medium:** the 6000XP manual p.40 and the Lux SNA-US 6000 manual p.28 setting 3 agree (2 Pylon, 6 Luxpower protocol, 8 Dyness); the LCD shows only the number. **Values 0 and 1: conflict** ([Conflicts](#conflicts)) |
@@ -1093,6 +1093,9 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - **W008 identity compare + DSP version (T12):** host [`test_w008.c`](../../../../tests/test_w008.c) (`make test`) covers the case-insensitive identity match, the latch, and the `bank+2` DSP-version read. Factory oracle: [`test_arm_sim_factory_only.py`](../../../../tests/test_arm_sim_factory_only.py) `test_usart2_identity_drives_version_health_bit` (identity → health bit 10, both directions) and `test_usart2_dsp_version_reaches_hr10_low` (relayed DSP version → HR 10 low over Modbus). Ours: [`test_arm_sim_self_only.py`](../../../../tests/test_arm_sim_self_only.py) `test_w008_tracks_relayed_peer_identity`.
 
 ## History
+
+- 2026-12, the [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12) was narrowed (owner decision): the Overview is background only, and a page fetched for a
+  model counts like its manual. HR 0 and HR 1 on the 6000XP went from high to medium.
 
 ### HR 0-1 — model code (battery type, power rating, AFCI poll) — not in the Modbus PDF
 

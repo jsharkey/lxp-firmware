@@ -190,7 +190,7 @@ IR:
   5019+30k x4: {field: PackName, unit: ASCII, rating: high}
 not_served: {IR: "9, 30, 44-45, 78, 108-112, 114, 139, 171-173, 175", HR: "22, 41, 54-58, 67, 74, 76-89, 92-97, 104, 114-116, 118, 121, 124, 132, 134-143, 145, 163, 165-167, 171-175, 181-193, 199-200, 202-203, 205-212, 218-219, 230-233, 235-236, 238-246, 248-252"}
 HR:
-  0: {field: ModelLow, unit: hex, scale: 1, decimals: 0, rating: high, traced: true, default: 0x9a80, note: "Writes are checked field by field. A change of battery type or power rating rewrites other settings, so write it first."}
+  0: {field: ModelLow, unit: hex, scale: 1, decimals: 0, rating: medium, default: 0x9a80, note: "Writes are checked field by field. A change of battery type or power rating rewrites other settings, so write it first."}
   0 b0-4: {field: GridDefaultSel, unit: enum, rating: low, range: {write: 0-16}, default: 0}
   0 b5-7: {field: PowerRatingCode, unit: enum, rating: low, range: {write: 1-7}, default: 4}
   0 b8-9: {field: BatteryType, unit: enum, rating: high, traced: true, range: {write: 0-2, screen: 0-2}, default: 2, note: "A change reloads HR 99, 120, 147 and 204. 3 is refused."}
@@ -198,7 +198,7 @@ HR:
     - {field: LithiumType, unit: enum, rating: high, when: HR 0 bits 8-9 = 2, range: {write: 0-31}, default: 6, note: "Which brand each number means is uncertain: the manual gives both 0 and 1 for EG4."}
     - {field: LeadAcidCapacity, unit: enum, rating: high, traced: true, when: HR 0 bits 8-9 = 1, range: {write: 0-31}, default: 6}
   0 b15: {field: ModelLow_b15, rating: low, range: {write: 0-1}, default: 1}
-  1: {field: ModelHigh, unit: hex, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-65535}, default: 0xb}
+  1: {field: ModelHigh, unit: hex, scale: 1, decimals: 0, rating: medium, range: {write: 0-65535}, default: 0xb}
   1 b0: {field: AFCIPollEn, unit: enum, rating: low, range: {write: 0-1}, default: 1}
   1 b1-2: {field: MeterBrand, rating: low, range: {write: 0-3}, default: 1, note: "What it means here isn't traced."}
   1 b3: {field: ModelHigh_b3, rating: medium, traced: true, range: {write: 0-1}, default: 1, note: "Selects split-phase UPS readings (IR 127-130) instead of single ones (IR 20 and 24)."}
@@ -243,8 +243,8 @@ HR:
   21 b13: {field: FuncEn_GFCIEn, unit: bool, rating: unused}
   21 b14: {field: FuncEn_DCIEn, unit: bool, rating: unused}
   21 b15: {field: FuncEn_FeedInGridEn, unit: bool, rating: low, override: low, range: {write: 0-1}, default: 0, note: "Not published: the owner's decision."}
-  23: {field: ConnectTime, unit: s, scale: 1, decimals: 0, rating: high, override: low, range: {write: 1-255}, default: 0, note: "Only newer firmware uses it, with grid default 3 or 4. Not published: the owner's decision."}
-  24: {field: ReconnectTime, unit: s, scale: 1, decimals: 0, rating: high, override: low, range: {write: 1-255}, default: 60, note: "Only newer firmware uses it, with grid default 3 or 4. Not published: the owner's decision."}
+  23: {field: ConnectTime, unit: s, scale: 1, decimals: 0, rating: medium, override: low, range: {write: 1-255}, default: 0, note: "Only newer firmware uses it, with grid default 3 or 4. Not published: the owner's decision."}
+  24: {field: ReconnectTime, unit: s, scale: 1, decimals: 0, rating: medium, override: low, range: {write: 1-255}, default: 60, note: "Only newer firmware uses it, with grid default 3 or 4. Not published: the owner's decision."}
   25: {field: GridVoltConnLow, unit: V, scale: 0.1, decimals: 1, rating: unused, range: {write: 0-2299}, default: 1955}
   26: {field: GridVoltConnHigh, unit: V, scale: 0.1, decimals: 1, rating: unused, range: {write: 2301-2999}, default: 2530}
   27: {field: GridFreqConnLow, unit: Hz, scale: 0.01, decimals: 2, rating: unused, range: {write: 4501-5999}, default: 4700}
@@ -293,7 +293,7 @@ HR:
   72 b8-15: {field: ACChgStartMinute2, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
   73 b0-7: {field: ACChgEndHour2, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
   73 b8-15: {field: ACChgEndMinute2, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
-  75: {field: ChgFirstSOCLimit, unit: "%", scale: 1, decimals: 0, rating: high, override: low, range: {write: 1-101}, default: 101, note: "Never published: the owner's decision. It acts only inside an AC First window (HR 152-157) and needs hybrid mode (HR 110 bit 10). 101 never stops. Without hybrid mode, older firmware wastes the PV."}
+  75: {field: ChgFirstSOCLimit, unit: "%", scale: 1, decimals: 0, rating: medium, override: low, range: {write: 1-101}, default: 101, note: "Never published: the owner's decision. It acts only inside an AC First window (HR 152-157) and needs hybrid mode (HR 110 bit 10). 101 never stops. Without hybrid mode, older firmware wastes the PV."}
   90: {field: EPSVoltageSet, unit: V, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: "127, 200, 208, 220, 230, 240", write: "127, 200, 208, 220, 230, 240"}, default: 240, values: {127: "127/220 V", 200: "200 V", 208: "208 V", 220: "220 V", 230: "230 V", 240: "240 V"}, note: "127 is per phase, for the three-phase 127/220 V option. The screen has it, the manual doesn't. The default is for a US unit."}
   91: {field: EPSFreqSet, unit: Hz, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: "50, 60", write: "50, 60"}, default: 60, note: "The default is for a US unit."}
   99: {field: ChargeVoltRef_holding, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 480-590, manual: 500-590}, default: 574}
@@ -311,7 +311,7 @@ HR:
   110 b2: {field: FunctionEn1_ubMicroGridEn, unit: bool, rating: unused}
   110 b3: {field: FunctionEn1_ubBatShared, unit: bool, rating: high, range: {write: 0-1}, default: 0}
   110 b4: {field: FunctionEn1_ubChgLastEn, unit: bool, rating: unused}
-  110 b5-6: {field: FunctionEn1_CTSampleRatio, unit: enum, rating: high, traced: true, range: {write: 0-2, screen: 0-2}, default: 0, values: {0: "1000:1", 1: "3000:1", 2: "2000:1"}}
+  110 b5-6: {field: FunctionEn1_CTSampleRatio, unit: enum, rating: medium, range: {write: 0-2, screen: 0-2}, default: 0, values: {0: "1000:1", 1: "3000:1", 2: "2000:1"}}
   110 b7: {field: FunctionEn1_b7, unit: bool, rating: high, traced: true, range: {write: 0-1}, default: 1}
   110 b10: {field: FunctionEn1_b10, unit: bool, rating: low, override: low, range: {write: 0-1}, default: 0, note: "Never published: the owner's decision."}
   110 b12-13: {field: FunctionEn1_PVCTSampleRatio, unit: enum, rating: unused}
@@ -363,7 +363,7 @@ HR:
   169: {field: OngridEOD_Voltage, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 400-580, manual: 400-580}, default: 420}
   170: {field: RelayOverrideCmd, unit: bits, scale: 1, decimals: 0, rating: low, range: {write: 0-65535}, default: 0, note: "What it drives isn't traced."}
   176:
-    {field: MaxGridInputPower, unit: kW, scale: 0.1, decimals: 1, rating: high, traced: true, range: {manual: 0-90, write: 0-80}, default: 80, since: 0x12,
+    {field: MaxGridInputPower, unit: kW, scale: 0.1, decimals: 1, rating: medium, range: {manual: 0-90, write: 0-80}, default: 80, since: 0x12,
      older: {versions: "0x0D, 0x10", unit: W, scale: 1, range: {write: 0-8000}, default: 9000},
      note: "The limit is worked out as it runs. The manual's 9 kW is its spec table's (PDF p.4), not a setting's range."}
   177: {field: GenRatePower, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-7370, manual: 0-7369, site: 0-7370}, default: 7370, note: "The limit is worked out as it runs."}
@@ -410,8 +410,8 @@ HR:
   226 b3: {field: RunWithoutGrid, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "No screen shows it."}
   226 b4: {field: NPEConnectInner, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "The factory restore leaves it off. The v1.7.3 manual gives Enable as the default, the LuxPower manual Disable."}
   226 b15: {field: GenQuickChargeStart, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Stored. No screen shows it."}
-  227: {field: SystemChargeSOCLimit, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 10-101}, default: 101, note: "Setting 36 on the screen. Whether the limit is held isn't traced."}
-  228: {field: SystemChargeVoltLimit, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 400-595}, default: 595, note: "Setting 36 on the screen. Whether the limit is held isn't traced."}
+  227: {field: SystemChargeSOCLimit, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 10-101}, default: 101, note: "Setting 36 on the screen. Whether the limit is held isn't traced."}
+  228: {field: SystemChargeVoltLimit, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 400-595}, default: 595, note: "Setting 36 on the screen. Whether the limit is held isn't traced."}
   229: {field: HoldWord229, scale: 1, decimals: 0, rating: low, range: {write: 1-65535}, default: 360}
   234: {field: HoldWord234, scale: 1, decimals: 0, rating: low, range: {write: 0-65535}, default: 0}
   237: {field: GenCoolTime, unit: min, scale: 0.1, decimals: 1, rating: low, override: high, range: {write: 0-255}, default: 0, note: "No screen shows it. What each timer holds off isn't traced."}

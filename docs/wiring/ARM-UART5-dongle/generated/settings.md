@@ -14,7 +14,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 |---|---|---|---|---|---|---|---|---|---|
 | 12000XP | hex | — | — | — | — | 0x9ac0 | high | 1 | Writes are checked field by field. A change of battery type or power rating rewrites other settings, so write it first. |
 | 18kPV | hex | — | — | — | — | 0xc0 | high | 1.2 | Writes are checked field by field. |
-| 6000XP | hex | — | — | — | — | 0x9a80 | high | 1 | Writes are checked field by field. A change of battery type or power rating rewrites other settings, so write it first. |
+| 6000XP | hex | — | — | — | — | 0x9a80 | medium | 1 | Writes are checked field by field. A change of battery type or power rating rewrites other settings, so write it first. |
 | XR 60 | hex | — | — | — | — | 0x0 | low | 1.1 |  |
 | GridBOSS | hex | — | — | — | — | 0x0 | low | — | Refused with bits 8-9 = 3. An accepted write asks for a restart, so don't write it from a config. |
 
@@ -109,7 +109,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 |---|---|---|---|---|---|---|---|---|---|
 | 12000XP | hex | — | — | — | 0-65535 | 0xb | high | 1 |  |
 | 18kPV | hex | — | — | — | 0-65535 | 0x0 | high | 1.1 |  |
-| 6000XP | hex | — | — | — | 0-65535 | 0xb | high | 1 |  |
+| 6000XP | hex | — | — | — | 0-65535 | 0xb | medium | 1 |  |
 | XR 60 | hex | — | — | — | 0-65535 | 0x0 | low | 6 |  |
 | GridBOSS | hex | — | — | — | 0-65535 | 0x0 | low | — |  |
 
@@ -482,7 +482,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
 | 12000XP | option | 0, 3, 4 | — | — | 0-7; boot 0, 3, 4 | 4 | high | 6 | Any other value becomes 4 at boot. |
-| 18kPV | option | — | — | 0-7 | 0-7 | — | high | 6 |  |
+| 18kPV | option | — | — | 0-7 | 0-7 | — | very high | 6 |  |
 | 6000XP | option | 0, 3, 4 | — | — | 0-4 | 4 | very high | 6 | The screen shows other values as blank. |
 | XR 60 | option | — | — | — | 0-7 | 0 | low | 6 | The names are the Modbus PDF's. No value was seen to change anything. |
 
@@ -756,7 +756,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 18kPV | 1 s | — | 0-600 | — | 0-3600; pdf 0-900 | — | very high | 6 |  |
 | 6000XP | 1 s | — | — | — | 1-255 | 60 | low (user override) | 6 | Only newer firmware uses it, with grid default 3 or 4. Not published: the owner's decision. |
 | XR 60 | 1 s | — | — | — | 0-3600 | 30 | medium | 6 |  |
-| GridBOSS | 1 s | — | — | — | 0-3600 | 300 | high | — |  |
+| GridBOSS | 1 s | — | — | — | 0-3600 | 300 | medium | — |  |
 
 ## HR 25: Grid connect voltage, low
 
@@ -1248,7 +1248,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 % | — | — | — | 0-100 | 100 | high name, medium unit | 6 | What uses it isn't traced, and its unit isn't proven. Don't read it as 0.1 kW. |
+| 12000XP | 1 % | — | — | — | 0-100 | 100 | medium | 6 | What uses it isn't traced, and its unit isn't proven. Don't read it as 0.1 kW. |
 | 18kPV | 0.1 kW | — | 0-255 | 0-255 | 0-120 | — | very high | 6 | A write goes up to the rated power: 120 on the 12 kW model. |
 | 6000XP | 1 % | — | — | — | 0-100 | 100 | n/a (unused) | 6 |  |
 | XR 60 | 0.1 kW | — | — | 0-540 | 0-165 | 50 | medium | 6 | A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set. |
@@ -1955,7 +1955,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 18kPV | bool | — | — | — | 0-1 | 0 | very high | 3.3 |  |
 | 6000XP | bool | — | — | — | — | — | n/a (unused) | 3 |  |
 | XR 60 | bool | — | — | — | 0-1 | 0 | medium | 3.3 | Widens the grid frequency window to 45-65 Hz. |
-| GridBOSS | bool | — | — | — | 0-1 | 0 | high | — | Setting it opens the frequency limits (HR 27, 28, 42, 43, 46, 47, 50, 51) to 45-65 Hz and clears several bits of HR 21. Clearing it doesn't bring them back. |
+| GridBOSS | bool | — | — | — | 0-1 | 0 | medium | — | Setting it opens the frequency limits (HR 27, 28, 42, 43, 46, 47, 50, 51) to 45-65 Hz and clears several bits of HR 21. Clearing it doesn't bring them back. |
 
 ## HR 110 b3: Shared battery
 
@@ -1989,7 +1989,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 |---|---|---|---|---|---|---|---|---|---|
 | 12000XP | option | 0-2 | — | — | 0-2 | 0 | high | 3 | The screen shows it only while HR 226 bit 2 (grid CT connection) is on. |
 | 18kPV | option | 0-2 | — | 0-2 | 0-2 | 0 | very high | 3.3 | The CT that comes with it is 3000:1. |
-| 6000XP | option | 0-2 | — | — | 0-2 | 0 | high | 3 |  |
+| 6000XP | option | 0-2 | — | — | 0-2 | 0 | medium | 3 |  |
 | XR 60 | option | — | — | — | 0-3 | 0 | medium name, low unit | 3.3 | Codes 1, 2 and 3 scale as 3 : 2 : 1, so the ratio of each code is still open. |
 | GridBOSS | — | — | — | — | 0-3 | 1 | n/a (inherited) | — | ⚠️ Changing it restarts the unit. |
 
@@ -2715,7 +2715,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP from HR 9 high = 0x07 | 0.1 kW | 0-240 | 0-240 | — | 0-240 (0-9990 in parallel) | 240 | high | 5 | The limit is worked out as it runs. Setting HR 112 to a parallel type also sets this to 9990. |
 | 12000XP, HR 9 high 0x03-0x06 | 1 W | — | — | — | 0-24000 | 24000 |  |  |  |
 | 18kPV | 0.1 kW | — | — | 0-65535 | 0-65535 | 65535 | high | 6 | 65535 is no limit. |
-| 6000XP from HR 9 high = 0x12 | 0.1 kW | — | 0-90 | — | 0-80 | 80 | high | 5 | The limit is worked out as it runs. The manual's 9 kW is its spec table's (PDF p.4), not a setting's range. |
+| 6000XP from HR 9 high = 0x12 | 0.1 kW | — | 0-90 | — | 0-80 | 80 | medium | 5 | The limit is worked out as it runs. The manual's 9 kW is its spec table's (PDF p.4), not a setting's range. |
 | 6000XP, HR 9 high 0x0D, 0x10 | 1 W | — | — | — | 0-8000 | 9000 |  |  |  |
 | XR 60 | 0.1 kW | — | — | — | 0-65535 | 65535 | medium | 6 | 65535 is no limit. |
 | GridBOSS | — | — | — | — | 0-65535 | 0 | n/a (inherited) | — |  |
@@ -3567,8 +3567,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
 | 12000XP | 1 % | 10-101 | — | 10-101 | 10-101 | 101 | high | 6 | Whether the limit is held isn't traced. |
-| 18kPV | 1 % | — | — | 10-101 | 10-255 | 101 | low | 6 | No screen shows it. |
-| 6000XP | 1 % | — | — | — | 10-101 | 101 | high | 6 | Setting 36 on the screen. Whether the limit is held isn't traced. |
+| 18kPV | 1 % | — | — | 10-101 | 10-255 | 101 | medium | 6 | No screen shows it. |
+| 6000XP | 1 % | — | — | — | 10-101 | 101 | medium | 6 | Setting 36 on the screen. Whether the limit is held isn't traced. |
 | XR 60 | 1 % | — | — | — | 10-255 | 101 | low name, medium unit | 6 | Charging starts again 5 points below it. |
 
 ## HR 227: Generator cool-down time
@@ -3577,7 +3577,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 s | — | — | — | 30-600 | 120 | high name, medium unit | — |  |
+| GridBOSS | 1 s | — | — | — | 30-600 | 120 | medium | — |  |
 
 ## HR 228: System charge limit, voltage
 
@@ -3586,8 +3586,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
 | 12000XP | 0.1 V | 400-595 | — | 400-595 | 400-595 | 595 | high | 6 | Whether the limit is held isn't traced. |
-| 18kPV | 0.1 V | — | — | 400-595 | 400-595 | 595 | low | 6 | No screen shows it. |
-| 6000XP | 0.1 V | — | — | — | 400-595 | 595 | high | 6 | Setting 36 on the screen. Whether the limit is held isn't traced. |
+| 18kPV | 0.1 V | — | — | 400-595 | 400-595 | 595 | medium | 6 | No screen shows it. |
+| 6000XP | 0.1 V | — | — | — | 400-595 | 595 | medium | 6 | Setting 36 on the screen. Whether the limit is held isn't traced. |
 | XR 60 | 0.1 V | — | — | 750-1180 | 750-1180 | 1180 | low name, medium unit | 6 | Used with HR 179 bit 9 set. Charging starts again 2.0 V below it. |
 
 ## HR 228: Generator remote auto turn-off time
@@ -4081,7 +4081,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 A | — | — | — | 50-5000 | 240 | high | — | IAAB-13 accepts 0-8000. |
+| GridBOSS | 1 A | — | — | — | 50-5000 | 240 | medium | — | IAAB-13 accepts 0-8000. |
 
 ## HR 322: Settings waiting to be saved
 
@@ -4113,7 +4113,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 A | — | — | — | 50-5000 | 240 | high | — |  |
+| GridBOSS | 1 A | — | — | — | 50-5000 | 240 | medium | — |  |
 
 ## HR 2100: Second address of HR 320
 
@@ -4169,7 +4169,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 bits | — | — | — | — | 12816 | low | — | The default is 0x3210. The ranks must all differ. Needs IAAB-16. |
+| GridBOSS | 1 bits | — | — | — | — | 12816 | high | — | The default is 0x3210. The ranks must all differ. Needs IAAB-16. |
 
 ## HR 2104: Smart-load total power limit
 

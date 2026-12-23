@@ -399,7 +399,7 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 
 | field | basis |
 |---|---|
-| HR 227, 228 | **high:** HMI render + Monitor Center Overview p.21, p.37 `System Charge SOC Limit(%)` / `System Charge Volt Limit(V)`. The 12000XP manual is silent: Charge p1 and Fig 14.22 (p.55) show only the current limit and lead-acid voltages, and §16.3 Fig 16.3 (p.68) has neither |
+| HR 227, 228 | **high:** HMI render + the Monitor Center's 12000XP Working Mode page, `System Charge SOC Limit(%)` and `System Charge Volt Limit(V)`. The 12000XP manual is silent: Charge p1 and Fig 14.22 (p.55) show only the current limit and lead-acid voltages, and §16.3 Fig 16.3 (p.68) has neither |
 
 ## 18kPV
 
@@ -430,8 +430,8 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 | HR 150 | EqualizationInterval | — | — | — | no | n/a (not served) | — |
 | HR 151 | EqualizationTime | — | — | — | no | n/a (not served) | — |
 | HR 204 | BatCapacityMirror | Ah | 1 | 0 | yes | high | Modbus 50-5000; Monitor Center 50-5000 |
-| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | no | low | Modbus 10-255; Monitor Center 10-101 (101) |
-| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | no | low | Modbus 400-595; Monitor Center 400-595 (595) |
+| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | no | medium | Modbus 10-255; Monitor Center 10-101 (101) |
+| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | no | medium | Modbus 400-595; Monitor Center 400-595 (595) |
 | HR 138-143 | — | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->
@@ -586,8 +586,8 @@ the same label counts as manual agreement even when the text skips it.
 
 | field | basis |
 |---|---|
-| HR 227 | **low:** firmware only (served and range-checked). No LCD field, and the 18kPV manual is silent (searched: system charge, charge limit, quick charge) |
-| HR 228 | **low:** Monitor Center Overview p.21, p.37 `System Charge Volt Limit(V)` + firmware bounds: writes 400-595 (`tools/write6k.py --18kpv`) = 40.0-59.5 V, a battery-voltage window that fits a charge-voltage limit. No LCD field, 18kPV manual silent. The Modbus PDF has no row past HR 198, so the bounds have nothing to agree with, and the [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12) doesn't lift a low |
+| HR 227 | **medium:** the Monitor Center's 18kPV pages have `System Charge SOC Limit(%)`, 10-101 %, and the firmware agrees on the lowest value, 10, and has 101 as its default. What reads the register isn't traced, so it isn't high. No LCD field, and the 18kPV manual is silent (searched: system charge, charge limit, quick charge) |
+| HR 228 | **medium:** the Monitor Center's 18kPV pages have `System Charge Volt Limit(V)`, 40.0-59.5 V, which is exactly what a write accepts (400-595, `tools/write6k.py --18kpv`). What reads the register isn't traced, so it isn't high. No LCD field, 18kPV manual silent, and the Modbus PDF has no row past HR 198 |
 
 <a id="6000xp-serving-ccaa-xx12xx"></a>
 
@@ -620,8 +620,8 @@ the same label counts as manual agreement even when the text skips it.
 | HR 150 | EqualizationInterval | d | 1 | 0 | no | high | manual 0-365; Modbus 0-365 (30) |
 | HR 151 | EqualizationTime | h | 1 | 0 | no | high | manual 0-24; Modbus 0-24 (0) |
 | HR 204 | BatCapacityMirror | Ah | 1 | 0 | yes | high | Modbus 1-65535 (150) |
-| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | yes | high | Modbus 10-101 (101) |
-| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | yes | high | Modbus 400-595 (595) |
+| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | no | medium | Modbus 10-101 (101) |
+| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | no | medium | Modbus 400-595 (595) |
 | HR 138-143 | — | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->
@@ -803,7 +803,7 @@ Only HR 227 and 228 are traced on the LCD.
 
 | field | basis |
 |---|---|
-| HR 227, 228 | **high:** LCD trace (setting 36) + Monitor Center Overview p.21, p.37 `System Charge SOC Limit(%)` / `System Charge Volt Limit(V)`. 6000XP manual silent |
+| HR 227, 228 | **medium:** LCD trace (setting 36) only. The 6000XP manual is silent, and no Monitor Center page was fetched for this model ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)) |
 
 ## XR 60
 
@@ -1041,7 +1041,7 @@ Only HR 227 and 228 are traced on the LCD.
 
 | field | basis |
 |---|---|
-| HR 203, HR 205 | **low:** the effect was run in emulation, but the names come from the 18kPV screen. The Modbus PDF and the GridBOSS manual don't have them, so the Monitor Center Overview's `Grid Type` has no medium to raise |
+| HR 203, HR 205 | **low:** the effect was run in emulation, but the names come from the 18kPV screen. The Modbus PDF and the GridBOSS manual don't have them, and the site's GridBOSS page doesn't offer them |
 | the other served fields | **n/a (inherited):** no code acts on it ([how this was checked](../../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
 
 ## Evidence
@@ -1447,6 +1447,9 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   the power-command work.
 
 ## History
+
+- 2026-12, the [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12) was narrowed (owner decision): the Overview is background only, and a page fetched for a
+  model counts like its manual. HR 227 and 228 went from high to medium on the 6000XP and from low to medium on the 18kPV.
 
 ### HR 147-148 — battery capacity / nominal voltage
 

@@ -203,7 +203,7 @@ HR:
   21 b15: {field: FuncEn_FeedInGridEn, rating: inherited, range: {write: 0-1}, default: 1}
   22: {field: StartPVVolt, rating: inherited, range: {write: 1400-4500}, default: 1400}
   23: {field: ConnectTime, rating: inherited, range: {write: 0-600}, default: 300}
-  24: {field: ReconnectTime, unit: s, scale: 1, decimals: 0, rating: high, range: {write: 0-3600}, default: 300}
+  24: {field: ReconnectTime, unit: s, scale: 1, decimals: 0, rating: medium, range: {write: 0-3600}, default: 300}
   25: {field: GridVoltConnLow, rating: inherited, range: {write: 0-2399}, default: 2200}
   26: {field: GridVoltConnHigh, rating: inherited, range: {write: 2401-3200}, default: 2520}
   27: {field: GridFreqConnLow, rating: inherited, range: {write: 4500-5999}, default: 5950}
@@ -309,7 +309,7 @@ HR:
   109: {field: TemprUpperLimitChg, rating: inherited, range: {write: 300-32767}, default: 0}
   110 b0: {field: FunctionEn1_ubPVGridOffEn, rating: inherited, range: {write: 0-1}, default: 0}
   110 b1: {field: FunctionEn1_ubFastZeroExport, rating: inherited, range: {write: 0-1}, default: 0}
-  110 b2: {field: FunctionEn1_ubMicroGridEn, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "Setting it opens the frequency limits (HR 27, 28, 42, 43, 46, 47, 50, 51) to 45-65 Hz and clears several bits of HR 21. Clearing it doesn't bring them back."}
+  110 b2: {field: FunctionEn1_ubMicroGridEn, unit: bool, rating: medium, range: {write: 0-1}, default: 0, note: "Setting it opens the frequency limits (HR 27, 28, 42, 43, 46, 47, 50, 51) to 45-65 Hz and clears several bits of HR 21. Clearing it doesn't bring them back."}
   110 b3: {field: FunctionEn1_ubBatShared, rating: inherited, range: {write: 0-1}, default: 0}
   110 b4: {field: FunctionEn1_ubChgLastEn, rating: inherited, range: {write: 0-1}, default: 0}
   110 b5-6: {field: FunctionEn1_CTSampleRatio, rating: inherited, range: {write: 0-3}, default: 1, note: "⚠️ Changing it restarts the unit."}
@@ -423,7 +423,7 @@ HR:
   224 b0: {field: GenSOCVoltEnable, unit: bool, scale: 1, decimals: 0, rating: high, range: {write: 0-1}, default: 0}
   225: {field: GenRemoteStart, unit: bool, scale: 1, decimals: 0, rating: high, range: {write: 0-1}, default: 0, note: "Keeps the low byte of a larger value."}
   226: {field: GenWarmUpTime, unit: s, scale: 1, decimals: 0, rating: high, range: {write: 30-600}, default: 120}
-  227: {field: GenCoolDownTime, unit: s, scale: 1, decimals: 0, rating: {name: high, unit: medium}, range: {write: 30-600}, default: 120}
+  227: {field: GenCoolDownTime, unit: s, scale: 1, decimals: 0, rating: medium, range: {write: 30-600}, default: 120}
   228: {field: GenRemoteOffTime, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 5-30}, default: 20}
   229 b0-3: {field: SmartLoadEnable, unit: bits, scale: 1, decimals: 0, rating: high, range: {write: 0-15}, default: 0, note: "An enable for the wrong port mode is acknowledged and dropped."}
   229 b4-7: {field: SmartLoadGridAlwaysOn, unit: bits, scale: 1, decimals: 0, rating: high, range: {write: 0-15}, default: 0}
@@ -469,18 +469,18 @@ HR:
   318: {field: GridFrequency, unit: enum, scale: 1, decimals: 0, rating: low, range: {write: 0-1}, default: 1}
   319: {field: LeftoverWord319, rating: inherited, range: {write: 0-65535}, default: 0}
   320: {field: RestartRequest, unit: bool, scale: 1, decimals: 0, rating: low, range: {write: 0-1}, default: 0}
-  321: {field: BusbarRating, unit: A, scale: 1, decimals: 0, rating: high, range: {write: 50-5000}, default: 240, note: "IAAB-13 accepts 0-8000."}
+  321: {field: BusbarRating, unit: A, scale: 1, decimals: 0, rating: medium, range: {write: 50-5000}, default: 240, note: "IAAB-13 accepts 0-8000."}
   322: {field: PendingSaveMask, unit: bits, scale: 1, decimals: 0, rating: low, range: {write: ignored}, default: 0}
   2002: {field: SmartPortMode_alias, unit: bits, scale: 1, decimals: 0, rating: high}
   2003-2098: {field: SmartPort_alias, rating: medium, note: "Ranges and defaults as at the first address."}
-  2099: {field: BusbarRating_alias, unit: A, scale: 1, decimals: 0, rating: high, range: {write: 50-5000}, default: 240}
+  2099: {field: BusbarRating_alias, unit: A, scale: 1, decimals: 0, rating: medium, range: {write: 50-5000}, default: 240}
   2100: {field: RestartRequest_alias, unit: bool, scale: 1, decimals: 0, rating: low, range: {write: 0-1}}
   2101 b0: {field: BusbarProtectionEn, unit: bool, scale: 1, decimals: 0, rating: medium, range: {write: 0-1}, default: 0}
   2101 b1-4: {field: SmartLoadBySOCVolt, unit: bits, scale: 1, decimals: 0, rating: high, range: {write: 0-15}, default: 0}
   2101 b5-8: {field: SmartLoadByTimeAndSOCVolt, unit: bits, scale: 1, decimals: 0, rating: high, range: {write: 0-15}, default: 0}
   2102 b0: {field: InverterCommBypass, unit: bool, scale: 1, decimals: 0, rating: low, range: {write: 0-1}, default: 0}
   2102 b1: {field: GridWarningOff, unit: bool, scale: 1, decimals: 0, rating: low, range: {write: 0-1}, default: 0}
-  2103: {field: ShedPriority, unit: bits, scale: 1, decimals: 0, rating: low, default: 12816, note: "The default is 0x3210. The ranks must all differ. Needs IAAB-16."}
+  2103: {field: ShedPriority, unit: bits, scale: 1, decimals: 0, rating: high, default: 12816, note: "The default is 0x3210. The ranks must all differ. Needs IAAB-16."}
   2104: {field: ShedPowerLimit, unit: kW, scale: 0.1, decimals: 1, rating: medium, range: {write: 10-65535}, default: 800, note: "Needs IAAB-16."}
   2105: {field: LastSave_YearMonth, rating: low, range: {write: ignored}, default: 0, note: "Needs IAAB-16."}
   2106: {field: LastSave_DayHour, rating: low, range: {write: ignored}, default: 0, note: "Needs IAAB-16."}

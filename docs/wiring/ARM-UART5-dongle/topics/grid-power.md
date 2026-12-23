@@ -206,7 +206,7 @@ the maximum is refused and the old one kept.
 
 | field | basis |
 |---|---|
-| HR 176 | **high:** HMI, render-proven in 0.1 kW + Monitor Center Overview p.21, p.28 `Max. AC Input Power(kW)`. The 12000XP manual doesn't describe the setting: its Common Tab 2 figure (p.53, Fig 14.18) is an older layout with only Set Time and Buzzer Enable. Its spec table gives max. AC input power 24000 W (p.4), which matches the 24.0 kW boot value |
+| HR 176 | **high:** HMI, render-proven in 0.1 kW + the Monitor Center script fetched with this model's settings page, which shows a maximum AC input power setting on a 12000XP from firmware 07/09, our image's release. The page itself was fetched for older firmware and doesn't have it. The 12000XP manual doesn't describe the setting: its Common Tab 2 figure (p.53, Fig 14.18) is an older layout with only Set Time and Buzzer Enable. Its spec table gives max. AC input power 24000 W (p.4), which matches the 24.0 kW boot value |
 
 ### HR 232 — peak-shaving power 2
 
@@ -300,7 +300,7 @@ A physical FAAB-1Bxx panel shows them as whole `W`: `10527W` grid, `0W` house
 
 | field | basis |
 |---|---|
-| HR 176 | **name high:** Monitor Center Overview p.21, p.28 `Max. AC Input Power(kW)`. **Unit high:** the Monitor Center 18kPV Working Mode page takes 0-6553.5 kW, which is a whole word in 0.1 kW, and shows anything above 6553.4 as no limitation. That fits the factory default of 65535. The firmware accepts any word, and no scale is traced in it. No LCD VP reads `0x20008a12` (every shadow filler checked), and the 18kPV manual has no grid-input-power cap (searched: max grid, grid input, import) |
+| HR 176 | **name high:** the Monitor Center's 18kPV pages, `Max. AC Input Power(kW)`. **Unit high:** the Monitor Center 18kPV Working Mode page takes 0-6553.5 kW, which is a whole word in 0.1 kW, and shows anything above 6553.4 as no limitation. That fits the factory default of 65535. The firmware accepts any word, and no scale is traced in it. No LCD VP reads `0x20008a12` (every shadow filler checked), and the 18kPV manual has no grid-input-power cap (searched: max grid, grid input, import) |
 
 ### HR 206-212, 218-219 — grid peak shaving
 
@@ -382,7 +382,7 @@ the same label counts as manual agreement even when the text skips it.
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 103 | MaxBackFlow | — | — | — | no | low (user override) | Modbus 0-255 (0) |
-| HR 176 | MaxGridInputPower | kW | 0.1 | 1 | yes | high | manual 0-90; Modbus 0-80 (80); **before HR 9 high byte 0x12: whole W, Modbus 0-8000 (9000)** |
+| HR 176 | MaxGridInputPower | kW | 0.1 | 1 | no | medium | manual 0-90; Modbus 0-80 (80); **before HR 9 high byte 0x12: whole W, Modbus 0-8000 (9000)** |
 | HR 206 | PeakShavingPower1 | — | — | — | no | n/a (not served) | — |
 | HR 207 | PeakShavingStartSOC1 | — | — | — | no | n/a (not served) | — |
 | HR 208 | PeakShavingStartVolt1 | — | — | — | no | n/a (not served) | — |
@@ -463,7 +463,7 @@ calculation give the same served value, so the 12000XP's rating carries over
 
 | field | basis |
 |---|---|
-| HR 176 | **high:** LCD trace (setting 35 `P-grd`) + Monitor Center Overview p.21, p.28 `Max. AC Input Power(kW)`, in kW as the LCD shows. The Modbus PDF's W is contradicted by the LCD, as by the 12000XP HMI |
+| HR 176 | **medium:** LCD trace (setting 35 `P-grd`), in kW. The 6000XP manual is silent, and no Monitor Center page was fetched for this model. The Modbus PDF's W is contradicted by the LCD, as by the 12000XP HMI |
 
 ### HR 232 — peak-shaving power 2
 
@@ -635,7 +635,7 @@ calculation give the same served value, so the 12000XP's rating carries over
 
 | field | basis |
 |---|---|
-| HR 203, HR 205 | **low:** the effect was run in emulation, but the names come from the 18kPV screen. The Modbus PDF and the GridBOSS manual don't have them, so the Monitor Center Overview's `Grid Type` has no medium to raise |
+| HR 203, HR 205 | **low:** the effect was run in emulation, but the names come from the 18kPV screen. The Modbus PDF and the GridBOSS manual don't have them, and the site's GridBOSS page doesn't offer them |
 | the other served fields | **n/a (inherited):** no code acts on it ([how this was checked](../../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
 
 ## Evidence
@@ -837,6 +837,9 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - HR 176, 179 (other bits): **no test yet.** They are not in `wrsem_expected.py`, `SETTINGS_MAP`, or any contract.
 
 ## History
+
+- 2026-12, the [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12) was narrowed (owner decision): the Overview is background only, and a page fetched for a
+  model counts like its manual. HR 176 on the 6000XP went from high to medium. On the 12000XP it stays high, on the site's script for that model.
 
 ### IR 26-27 — Ptogrid / Ptouser
 

@@ -16,7 +16,7 @@ to a very high.
 firmware trace and rated high or very high).
 18kPV: 525 assessed, 253 traced (an LCD field backed by a
 firmware trace through the DWIN VP shadow; see provenance.md).
-6000XP: 529 assessed, 109 traced (a segment-LCD field or setting whose
+6000XP: 529 assessed, 103 traced (a segment-LCD field or setting whose
 digits follow the seeded register RAM in tools/seg6k.py; see provenance.md).
 XR 60: 519 assessed. It has no LCD, so nothing is traced, no home page exists
 and no rating is above medium; it is rated on its own firmware and manual only
@@ -263,14 +263,14 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | IR 10008-10015 | FEAT_SUPPORTED[0..7] | features in this build and variant | — | — | — | no | n/a (not served) | no | — | no | n/a (not served) | — | — | design (ours, not implemented) | no | no | no | no | — | — | — | — | [IR10000_10039-Daybreak-capability](IR10000_10039-Daybreak-capability.md) |
 | IR 10016-10023 | FEAT_ACTIVE[0..7] | features actually running | — | — | — | no | n/a (not served) | no | — | no | n/a (not served) | — | — | design (ours, not implemented) | no | no | no | no | — | — | — | — | [IR10000_10039-Daybreak-capability](IR10000_10039-Daybreak-capability.md) |
 | IR 10024-10031 | FEAT_SAVED[0..7] | feature mask in the saved snapshot | — | — | — | no | n/a (not served) | no | — | no | n/a (not served) | — | — | design (ours, not implemented) | no | no | no | no | — | — | — | — | [IR10000_10039-Daybreak-capability](IR10000_10039-Daybreak-capability.md) |
-| HR 0 | Model (low word) | Model code, low word | hex | 1 | 0 | yes | high | yes | high | yes | high | no | low | HMI trace | — | — | — | — | 1 | 1.2 | 1 | 1.1 | [identity](topics/identity.md) |
+| HR 0 | Model (low word) | Model code, low word | hex | 1 | 0 | yes | high | yes | high | no | medium | no | low | HMI trace | — | — | — | — | 1 | 1.2 | 1 | 1.1 | [identity](topics/identity.md) |
 | HR 0 b0-4 | GridDefaultSel | Grid-protection default | enum | — | — | no | medium | no | high | no | low | no | low | firmware trace | — | — | — | — | 1 | 1.2 | 1 | 1.1 | [identity](topics/identity.md) |
 | HR 0 b10-14 | LithiumType | Lithium battery brand | enum | — | — | yes | high | no | high | no | high | no | low | HMI trace | — | — | — | — | 1 | 1.2 | 1 | 1.1 | [identity](topics/identity.md) |
 | HR 0 b10-14 | LeadAcidCapacity | Lead-acid capacity | enum; 18kPV: — | — | — | yes | high | no | low | yes | high | no | low | HMI trace | — | — | — | — | 1 | 1.2 | 1 | 1.1 | [identity](topics/identity.md) |
 | HR 0 b15 | ModelLow_b15 | Model code, bit 15 | — | — | — | no | low | no | — | no | low | no | low | firmware trace | — | — | — | — | 1 | 1.2 | 1 | 1.1 | [identity](topics/identity.md) |
 | HR 0 b5-7 | PowerRatingCode | Power-rating code | enum | — | — | no | high | no | high | no | low | no | low | firmware trace | — | — | — | — | 1 | 1.2 | 1 | 1.1 | [identity](topics/identity.md) |
 | HR 0 b8-9 | BatteryType | Battery type | enum | — | — | yes | high | yes | high | yes | high | no | low | HMI trace | — | — | — | — | 1 | 1.2 | 1 | 1.1 | [identity](topics/identity.md) |
-| HR 1 | Model (high word) | Model code, high word | hex | 1 | 0 | yes | high | yes | high | yes | high | no | low | HMI trace | — | — | — | — | 1 | 1.1 | 1 | 6 | [identity](topics/identity.md) |
+| HR 1 | Model (high word) | Model code, high word | hex | 1 | 0 | yes | high | yes | high | no | medium | no | low | HMI trace | — | — | — | — | 1 | 1.1 | 1 | 6 | [identity](topics/identity.md) |
 | HR 1 b0 | AFCIPollEn | Meter or CT | enum | — | — | no | medium | yes | high | no | low | no | low | firmware trace | — | — | — | — | 1 | 1.1 | 1 | 6 | [identity](topics/identity.md) |
 | HR 1 b1-2 | MeterBrand | Meter brand | —; 18kPV: enum; XR 60: enum | — | — | no | low | no | high | no | low | no | low | firmware trace | — | — | — | — | 1 | 1.1 | 1 | 6 | [identity](topics/identity.md) |
 | HR 1 b15 | ModelHigh_b15 | Model code, bit 31 | — | — | — | no | low | no | — | no | low | no | low | firmware trace | — | — | — | — | 1 | 1.1 | 1 | 6 | [identity](topics/identity.md) |
@@ -298,7 +298,7 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | HR 14 b8-15 | Time_Second | Clock: second | s | 1 | 0 | yes | very high | yes | very high | yes | very high | no | medium | HMI trace | — | — | — | — | 6 | 6 | 6 | 6 | [device-settings](topics/device-settings.md) |
 | HR 15 | Com Addr | Modbus address | — | 1 | 0 | no | medium | yes | very high | no | medium | no | medium | HMI trace | — | — | — | — | 6 | 6 | 6 | 6 | [device-settings](topics/device-settings.md) |
 | HR 16 | Language | Display language | enum | 1 | 0 | no | low | no | medium | no | low | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — | — | — | 6 | — | 6 | [device-settings](topics/device-settings.md) |
-| HR 20 | PVInputModel | PV input mode | enum | 1 | 0 | yes | high | yes | high | yes | very high | no | low | HMI trace | — | — | — | — | 6 | 6 | 6 | 6 | [pv](topics/pv.md) |
+| HR 20 | PVInputModel | PV input mode | enum | 1 | 0 | yes | high | yes | very high | yes | very high | no | low | HMI trace | — | — | — | — | 6 | 6 | 6 | 6 | [pv](topics/pv.md) |
 | HR 21 b0 | FuncEn.EPSEn | Off-grid (EPS) output | bool | — | — | no | n/a (unused) | yes | very high | no | n/a (unused) | no | medium | HMI trace | — | — | — | — | 6 | 3.4 | 6 | 3.4 | [function-switches](topics/function-switches.md) |
 | HR 21 b1 | FuncEn.OVFLoadDerateEn | Over-frequency derating | bool | — | — | no | low | no | low | no | low | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — | — | 6 | 3.4 | 6 | 3.4 | [function-switches](topics/function-switches.md) |
 | HR 21 b10 | FuncEn.ForcedDischgEn | Forced discharge | bool | — | — | no | low | yes | very high | no | low | no | medium | HMI trace | — | — | — | — | 6 | 3.4 | 6 | 3.4 | [function-switches](topics/function-switches.md) |
@@ -359,7 +359,7 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | HR 63 | PowerSoftStartSlope | Power soft-start rate | ‰/min | 1 | 0 | no | n/a (unused) | no | high name, medium unit | no | n/a (unused) | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — | — | 6 | 6 | 6 | 6 | [inverter-power](topics/inverter-power.md) |
 | HR 64 | ChargePowerPercentCMD | Charge power limit | % | 1 | 0 | no | medium | no | medium | no | n/a (unused) | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — | — | 6 | 6 | 6 | 6 | [schedules](topics/schedules.md) |
 | HR 65 | DischgPowerPercentCMD | Discharge power limit | % | 1 | 0 | no | medium | no | medium | no | n/a (unused) | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — | — | 6 | 6 | 6 | 6 | [schedules](topics/schedules.md) |
-| HR 66 | ACChgPowerCMD | AC charge power | %; 18kPV: kW; XR 60: kW | 1; 18kPV: 0.1; XR 60: 0.1 | 0; 18kPV: 1; XR 60: 1 | no | high name, medium unit | yes | very high | no | n/a (unused) | no | medium | HMI trace | — | — | — | — | 6 | 6 | 6 | 6 | [schedules](topics/schedules.md) |
+| HR 66 | ACChgPowerCMD | AC charge power | %; 18kPV: kW; XR 60: kW | 1; 18kPV: 0.1; XR 60: 0.1 | 0; 18kPV: 1; XR 60: 1 | no | medium | yes | very high | no | n/a (unused) | no | medium | HMI trace | — | — | — | — | 6 | 6 | 6 | 6 | [schedules](topics/schedules.md) |
 | HR 67 | ACChgSOCLimit | AC charge stop SOC | % | 1 | 0 | no | n/a (not served) | yes | very high | no | n/a (not served) | no | medium | HMI trace | — | — | — | — | — | 4 ac-chg-soc | — | 4 ac-chg-soc | [schedules](topics/schedules.md) |
 | HR 68 b0-7 | ACChgStartHour | AC charge window 1, start hour | h | 1 | 0 | yes | very high | yes | very high | no | high | no | medium | HMI trace | — | — | — | — | 6 | 6 | 6 | 6 | [schedules](topics/schedules.md) |
 | HR 68 b8-15 | ACChgStartMinute | AC charge window 1, start minute | min | 1 | 0 | yes | very high | yes | very high | no | high | no | medium | HMI trace | — | — | — | — | 6 | 6 | 6 | 6 | [schedules](topics/schedules.md) |
@@ -429,7 +429,7 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | HR 110 b2 | FunctionEn1.ubMicroGridEn | Micro-grid | bool | — | — | no | low | yes | very high | no | n/a (unused) | no | medium | HMI trace | — | — | — | — | 3 | 3.3 | 3 | 3.3 | [function-switches](topics/function-switches.md) |
 | HR 110 b3 | FunctionEn1.ubBatShared | Shared battery | bool | — | — | yes | very high | yes | very high | no | high | no | medium | HMI trace | — | — | — | — | 3 | 3.3 | 3 | 3.3 | [function-switches](topics/function-switches.md) |
 | HR 110 b4 | FunctionEn1.ubChgLastEn | Charge last | bool | — | — | no | low | yes | very high | no | n/a (unused) | no | medium | HMI trace | — | — | — | — | 3 | 3.3 | 3 | 3.3 | [function-switches](topics/function-switches.md) |
-| HR 110 b5-6 | FunctionEn1.CTSampleRatio | CT ratio | enum | — | — | yes | high | yes | very high | yes | high | no | medium name, low unit | HMI trace | — | — | — | — | 3 | 3.3 | 3 | 3.3 | [function-switches](topics/function-switches.md) |
+| HR 110 b5-6 | FunctionEn1.CTSampleRatio | CT ratio | enum | — | — | yes | high | yes | very high | no | medium | no | medium name, low unit | HMI trace | — | — | — | — | 3 | 3.3 | 3 | 3.3 | [function-switches](topics/function-switches.md) |
 | HR 110 b7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | Buzzer | bool | — | — | yes | high | no | low | yes | high | no | low | HMI trace | — | — | — | — | 3 | 3.3 | 3 | 3.3 | [function-switches](topics/function-switches.md) |
 | HR 112 | SetSystemType | Parallel system type | enum | 1 | 0 | yes | very high | yes | very high | yes | very high | no | low | HMI trace | — | — | — | — | 2 | 6 | 2 | 6 | [parallel](topics/parallel.md) |
 | HR 113 | SetComposedPhase | Phase in a parallel system | enum | 1 | 0 | yes | very high | yes | very high | yes | very high | no | low | HMI trace | — | — | — | — | 3 | — | 3 | — | [parallel](topics/parallel.md) |
@@ -494,7 +494,7 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | HR 169 | OngridEOD_Voltage | On-grid discharge cut-off voltage | V | 0.1 | 1 | yes | very high | yes | very high | yes | very high | no | medium | HMI trace | — | — | — | — | 4 volt-cutoff | 4 volt-cutoff | 4 volt-cutoff | 4 volt-cutoff | [discharge-limits](topics/discharge-limits.md) |
 | HR 170 | RelayOverrideCmd | Relay override (service command) | bits | 1 | 0 | no | medium | no | low | no | low | no | low | firmware trace | — | — | — | — | 6 | 6 | 6 | — | [diagnostics](topics/diagnostics.md) |
 | HR 171-175 | — | not served | — | — | — | no | n/a (not served) | no | n/a (not served) | no | n/a (not served) | no | n/a (not served) | firmware trace | — | — | — | — | — | — | — | — | [diagnostics](topics/diagnostics.md) |
-| HR 176 | MaxGridInputPower | Max grid input power | kW | 0.1 | 1 | yes | high | no | high | yes | high | no | medium | HMI trace | — | — | — | — | 5 | 6 | 5 | 6 | [grid-power](topics/grid-power.md) |
+| HR 176 | MaxGridInputPower | Max grid input power | kW | 0.1 | 1 | yes | high | no | high | no | medium | no | medium | HMI trace | — | — | — | — | 5 | 6 | 5 | 6 | [grid-power](topics/grid-power.md) |
 | HR 177 | GenRatePower | Generator input power, limit | W; 18kPV: kW; XR 60: kW | 1; 18kPV: 0.1; XR 60: 0.1 | 0; 18kPV: 1; XR 60: 1 | yes | very high | yes | very high | yes | very high | no | medium | HMI trace | — | — | — | — | 5 | 6 | 5 | 6 | [generator](topics/generator.md) |
 | HR 178 b0 | Fan1Slope | Fan 1 custom limit, enable | — | 1 | 0 | yes | high | no | n/a (not served) | no | medium | no | n/a (not served) | HMI trace | — | — | — | — | 6 | — | 6 | — | [temperatures-fans](topics/temperatures-fans.md) |
 | HR 178 b1-7 | Fan1MaxSpeed | Fan 1 speed limit | % | 1 | 0 | yes | high | no | n/a (not served) | yes | very high | no | n/a (not served) | HMI trace | — | — | — | — | 6 | — | 6 | — | [temperatures-fans](topics/temperatures-fans.md) |
@@ -569,8 +569,8 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | HR 226 b2 | GridCTConnection | Grid CT connected | bool | — | — | yes | high | no | low | yes | high | no | low | HMI trace | — | — | — | — | 3 | 6 | 3 | 6 | [function-switches-2](topics/function-switches-2.md) |
 | HR 226 b3 | RunWithoutGrid | Run without grid | bool | — | — | no | low | yes | high | no | low | no | low | HMI trace | — | — | — | — | 3 | 6 | 3 | 6 | [function-switches-2](topics/function-switches-2.md) |
 | HR 226 b4 | NPEConnectInner | Neutral-ground bond | bool | — | — | yes | high | no | low | no | high | no | low | HMI trace | — | — | — | — | 3 | 6 | 3 | 6 | [function-switches-2](topics/function-switches-2.md) |
-| HR 227 | SystemChargeSOCLimit | System charge limit, SOC | % | 1 | 0 | yes | high | no | low | yes | high | no | low name, medium unit | HMI trace | — | — | — | — | 6 | 6 | 6 | 6 | [battery-setup](topics/battery-setup.md) |
-| HR 228 | SystemChargeVoltLimit | System charge limit, voltage | V | 0.1 | 1 | yes | high | no | low | yes | high | no | low name, medium unit | HMI trace | — | — | — | — | 6 | 6 | 6 | 6 | [battery-setup](topics/battery-setup.md) |
+| HR 227 | SystemChargeSOCLimit | System charge limit, SOC | % | 1 | 0 | yes | high | no | medium | no | medium | no | low name, medium unit | HMI trace | — | — | — | — | 6 | 6 | 6 | 6 | [battery-setup](topics/battery-setup.md) |
+| HR 228 | SystemChargeVoltLimit | System charge limit, voltage | V | 0.1 | 1 | yes | high | no | medium | no | medium | no | low name, medium unit | HMI trace | — | — | — | — | 6 | 6 | 6 | 6 | [battery-setup](topics/battery-setup.md) |
 | HR 229 | HoldWord229 | Offline timeout (by EG4's name) | — | 1 | 0 | no | low | no | n/a (not served) | no | low | no | n/a (not served) | firmware trace | — | — | — | — | 6 | — | 6 | — | [diagnostics](topics/diagnostics.md) |
 | HR 230-231 | — | unnamed | — | — | — | no | n/a (not served) | no | — | no | n/a (not served) | no | — | firmware trace | — | — | — | — | — | — | — | — / 6 | [diagnostics](topics/diagnostics.md) |
 | HR 232 | PeakShavingPower2 | Grid peak shaving, power 2 | kW | 0.1 | 1 | no | n/a (not served) | yes | high | no | n/a (not served) | no | medium | HMI trace | — | — | — | — | — | 5 | — | 5 | [grid-power](topics/grid-power.md) |

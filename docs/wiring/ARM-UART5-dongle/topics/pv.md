@@ -215,7 +215,7 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 20 | PVInputModel | enum | 1 | 0 | yes | high | Modbus 0-7; Monitor Center 0-7 |
+| HR 20 | PVInputModel | enum | 1 | 0 | yes | very high | Modbus 0-7; Monitor Center 0-7 |
 | HR 22 | StartPVVolt | V | 0.1 | 1 | yes | very high | Modbus 1400-4500; PDF 900-5000; Monitor Center 900-3700 |
 
 <!-- End of the generated part. -->
@@ -298,7 +298,7 @@ Image `FAAB-1Bxx_20240528_App`, LCD `…_V18_18KPV_…_20241114`. Method: [`docs
 
 | field | basis |
 |---|---|
-| HR 20 | **high**, for the value list, since that is what a downstream enum needs: the LCD's option icons match the Modbus PDF's "for 12KHybrid" list, and the Monitor Center 18kPV Working Mode page `PV Input Mode` offers the same eight codes. It was medium, because the 18kPV manual never lists the options. Its Advanced figure (p.50) shows the drop-down closed (searched: PV input, independent, PV1/PV2/PV3, No PV) |
+| HR 20 | **very high**, value list included: the LCD's option icons, the Modbus PDF's "for 12KHybrid" list and the Monitor Center 18kPV Working Mode page `PV Input Mode` have the same eight codes. The page counts as the manual does ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)). The 18kPV manual never lists the options. Its Advanced figure (p.50) shows the drop-down closed (searched: PV input, independent, PV1/PV2/PV3, No PV) |
 | name | **very high:** LCD Advanced › `PV input` + 18kPV manual p.50 (the figure is LCD p19) + Modbus PDF |
 
 ### HR 22 — StartPVVolt (PV start voltage)
@@ -705,6 +705,9 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   write-semantics test (ours implements HR 22, so the two intentionally differ).
 
 ## History
+
+- 2026-12, the [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12) was narrowed (owner decision): the Overview is background only, and a page fetched for a
+  model counts like its manual. HR 20 on the 18kPV went from high to very high.
 
 ### IR 1-3 — Vpv1 / Vpv2 / Vpv3 (PV string voltages)
 

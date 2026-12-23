@@ -274,8 +274,8 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 
 | field | basis |
 |---|---|
-| HR 253 | **Name, high:** drawer trace + the unseeded screen shows the boot value `10%` + 12000XP manual §16.4 p.70 (discharge resumes above the cut-off SOC by a margin) and Monitor Center Overview p.37 `SOC Hysteresis(%)`. **Default, medium:** the manual's +5 % (p.70) isn't the boot 10 %. No figure has a Recovery row (Fig 14.26 p.58, Fig 16.4 p.70) |
-| HR 254 | **Name, high:** HMI render + 12000XP manual §16.4 p.70 (margin above the cut-off voltage) and Monitor Center Overview p.37 `Volt Hysteresis(V)`. **Default, medium:** the manual's +2 V "force charge" (p.58, p.70) isn't the boot 3.0 V |
+| HR 253 | **Name, high:** drawer trace + the unseeded screen shows the boot value `10%` + 12000XP manual §16.4 p.70 (discharge resumes above the cut-off SOC by a margin). **Default, medium:** the manual's +5 % (p.70) isn't the boot 10 %. No figure has a Recovery row (Fig 14.26 p.58, Fig 16.4 p.70) |
+| HR 254 | **Name, high:** HMI render + 12000XP manual §16.4 p.70 (margin above the cut-off voltage). **Default, medium:** the manual's +2 V "force charge" (p.58, p.70) isn't the boot 3.0 V |
 
 ## 18kPV
 
@@ -776,7 +776,7 @@ exception 3, illegal value):
 
 | field | basis |
 |---|---|
-| HR 203, HR 205 | **low:** the effect was run in emulation, but the names come from the 18kPV screen. The Modbus PDF and the GridBOSS manual don't have them, so the Monitor Center Overview's `Grid Type` has no medium to raise |
+| HR 203, HR 205 | **low:** the effect was run in emulation, but the names come from the 18kPV screen. The Modbus PDF and the GridBOSS manual don't have them, and the site's GridBOSS page doesn't offer them |
 | the other served fields | **n/a (inherited):** no code acts on it ([how this was checked](../../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
 
 ## Evidence

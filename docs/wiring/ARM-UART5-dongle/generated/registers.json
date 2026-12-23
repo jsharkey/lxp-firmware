@@ -9993,10 +9993,7 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": {
-      "name": "high",
-      "unit": "medium"
-     },
+     "rating": "medium",
      "range": {
       "write": "0-100"
      },
@@ -10281,7 +10278,7 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "high",
+     "rating": "very high",
      "override": "low",
      "traced": true,
      "range": {
@@ -16237,7 +16234,7 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "high",
+     "rating": "very high",
      "traced": true,
      "range": {
       "write": "0-7",
@@ -21353,7 +21350,7 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "10-255",
       "site": "10-101"
@@ -21375,7 +21372,7 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "400-595",
       "site": "400-595"
@@ -24654,11 +24651,10 @@
      "unit": "hex",
      "scale": 1,
      "decimals": 0,
-     "rating": "high",
-     "traced": true,
+     "rating": "medium",
      "default": 39552,
      "note": "Writes are checked field by field. A change of battery type or power rating rewrites other settings, so write it first.",
-     "high": true,
+     "high": false,
      "tranche": 1
     },
     {
@@ -24828,13 +24824,12 @@
      "unit": "hex",
      "scale": 1,
      "decimals": 0,
-     "rating": "high",
-     "traced": true,
+     "rating": "medium",
      "range": {
       "write": "0-65535"
      },
      "default": 11,
-     "high": true,
+     "high": false,
      "tranche": 1,
      "offer": [
       0,
@@ -25604,7 +25599,7 @@
      "unit": "s",
      "scale": 1,
      "decimals": 0,
-     "rating": "high",
+     "rating": "medium",
      "override": "low",
      "range": {
       "write": "1-255"
@@ -25626,7 +25621,7 @@
      "unit": "s",
      "scale": 1,
      "decimals": 0,
-     "rating": "high",
+     "rating": "medium",
      "override": "low",
      "range": {
       "write": "1-255"
@@ -26603,7 +26598,7 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "high",
+     "rating": "medium",
      "override": "low",
      "range": {
       "write": "1-101"
@@ -26966,14 +26961,13 @@
      "mask": 96,
      "field": "FunctionEn1_CTSampleRatio",
      "unit": "enum",
-     "rating": "high",
-     "traced": true,
+     "rating": "medium",
      "range": {
       "write": "0-2",
       "screen": "0-2"
      },
      "default": 0,
-     "high": true,
+     "high": false,
      "tranche": 3,
      "offer": [
       0,
@@ -28108,8 +28102,7 @@
      "unit": "kW",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "high",
-     "traced": true,
+     "rating": "medium",
      "range": {
       "manual": "0-90",
       "write": "0-80"
@@ -28126,7 +28119,7 @@
       "default": 9000
      },
      "note": "The limit is worked out as it runs. The manual's 9 kW is its spec table's (PDF p.4), not a setting's range.",
-     "high": true,
+     "high": false,
      "tranche": 5,
      "offer": [
       0,
@@ -29060,14 +29053,13 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "high",
-     "traced": true,
+     "rating": "medium",
      "range": {
       "write": "10-101"
      },
      "default": 101,
      "note": "Setting 36 on the screen. Whether the limit is held isn't traced.",
-     "high": true,
+     "high": false,
      "tranche": 6,
      "offer": [
       10,
@@ -29082,14 +29074,13 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "high",
-     "traced": true,
+     "rating": "medium",
      "range": {
       "write": "400-595"
      },
      "default": 595,
      "note": "Setting 36 on the screen. Whether the limit is held isn't traced.",
-     "high": true,
+     "high": false,
      "tranche": 6,
      "offer": [
       400,
@@ -40246,12 +40237,12 @@
      "unit": "s",
      "scale": 1,
      "decimals": 0,
-     "rating": "high",
+     "rating": "medium",
      "range": {
       "write": "0-3600"
      },
      "default": 300,
-     "high": true,
+     "high": false,
      "offer": [
       0,
       3600
@@ -42098,13 +42089,13 @@
      "mask": 4,
      "field": "FunctionEn1_ubMicroGridEn",
      "unit": "bool",
-     "rating": "high",
+     "rating": "medium",
      "range": {
       "write": "0-1"
      },
      "default": 0,
      "note": "Setting it opens the frequency limits (HR 27, 28, 42, 43, 46, 47, 50, 51) to 45-65 Hz and clears several bits of HR 21. Clearing it doesn't bring them back.",
-     "high": true,
+     "high": false,
      "offer": [
       0,
       1
@@ -44021,10 +44012,7 @@
      "unit": "s",
      "scale": 1,
      "decimals": 0,
-     "rating": {
-      "name": "high",
-      "unit": "medium"
-     },
+     "rating": "medium",
      "range": {
       "write": "30-600"
      },
@@ -45180,13 +45168,13 @@
      "unit": "A",
      "scale": 1,
      "decimals": 0,
-     "rating": "high",
+     "rating": "medium",
      "range": {
       "write": "50-5000"
      },
      "default": 240,
      "note": "IAAB-13 accepts 0-8000.",
-     "high": true,
+     "high": false,
      "offer": [
       50,
       5000
@@ -45333,12 +45321,12 @@
      "unit": "A",
      "scale": 1,
      "decimals": 0,
-     "rating": "high",
+     "rating": "medium",
      "range": {
       "write": "50-5000"
      },
      "default": 240,
-     "high": true,
+     "high": false,
      "offer": [
       50,
       5000
@@ -45470,10 +45458,10 @@
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "high",
      "default": 12816,
      "note": "The default is 0x3210. The ranks must all differ. Needs IAAB-16.",
-     "high": false
+     "high": true
     },
     {
      "space": "HR",

@@ -244,7 +244,7 @@ Bits 1, 3-6 and 8 reach only the raw word VP `5154`, which no LCD field displays
 |---|---|
 | HR 179 b0, b2 | **very high:** LCD trace + 18kPV manual p.50 (Advanced page) with the same label (b0 also its text) + a Modbus PDF row with the same meaning |
 | HR 179 b7, b9-b15 | **high:** LCD trace + 18kPV manual (b7 p.49, p.55; b9 p.47; b10 p.48; b11 p.29, p.49, p.50; b12-b14 p.50; b13 and b15 p.49). No Modbus PDF row |
-| HR 179 b8 | **high:** 18kPV manual v2.4.2 p.45, p.51 `Generator Boost` + Monitor Center Overview p.24, p.38, p.39 + firmware trace ([below](generator.md#generator-boost-18kpv)). Not marked traced: no LCD field shows it |
+| HR 179 b8 | **high:** 18kPV manual v2.4.2 p.45, p.51 `Generator Boost` + the Monitor Center's 18kPV pages + firmware trace ([below](generator.md#generator-boost-18kpv)). Not marked traced: no LCD field shows it |
 | HR 179 b1, b3-b6 | **low:** stored in `0x200089b6`, on no LCD field |
 
 The page our LCD trace calls p19 carries the checkboxes the manual shows on its Advanced tab.
@@ -331,7 +331,7 @@ The manual is silent on HR 179 bits 0, 1, 4-7, 9 and 10.
 
 | field | basis |
 |---|---|
-| HR 179 b2, b8, b11-b15 | **high:** 6000XP manual (table above) + Monitor Center Overview (b2, b12, b14 p.20, p.29; b8 p.24, p.39; b11 p.26, p.39; b13, b15 p.26, p.40). Not traced on the LCD. For b2, the Lux SNA-US 6000 manual p.36 setting 29 names the LCD item the EG4 manual omits (`AFCI Protection` › `Clear AFCI Fault`); for b8, its p.36 setting 30 gives default disable (= emulated default 0) and p.15 has the web `Generator Boost` |
+| HR 179 b2, b8, b11-b15 | **high:** 6000XP manual (table above) + the Monitor Center chapters of its v1.6.3: `PV Arc Fault Clear` (b2), `Generator Boost` (b8), `AC Couple` (b11), `PV Arc` (b12), `Smart Load` (b13), `On Grid Always On` (b15); `RSD` (b14). Not traced on the LCD. For b2, the Lux SNA-US 6000 manual p.36 setting 29 names the LCD item the EG4 manual omits (`AFCI Protection` › `Clear AFCI Fault`); for b8, its p.36 setting 30 gives default disable (= emulated default 0) and p.15 has the web `Generator Boost` |
 | HR 179 b0 | **medium:** LCD setting 23 `CT SET`, fourth view `CT REV`: the bit toggles the icon. No manual names it on this model |
 | HR 179 b1, b3-b7, b9, b10 | **n/a (unused):** the word is read for bits 0, 2, 8, 11-15, 18 and 20-22 (and the DSP filler reads the high half), never for these eight. The LCD neither reads nor edits them, and no byte of DSP blocks 0-15 moves (`tools/dsppush6k.py`, HR 21 b1 control). [Rule and method](../provenance.md#never-used-fields-owner-decision-2026-12) |
 

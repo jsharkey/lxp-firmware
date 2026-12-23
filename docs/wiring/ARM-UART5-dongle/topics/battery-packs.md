@@ -251,7 +251,7 @@ nor the 18kPV manual has a per-pack screen or table (searched "pack", "Battery_I
 Battery-tab aggregate rows, 12000XP manual p.49). No factory HMI Data-menu row sources the array (`tools/hmi_data_trace.py`
 lists none), so no field is *traced* in the provenance.md sense.
 
-- **high:** firmware trace + live capture + the Monitor Center Overview p.9 (Battery Information, per battery).
+- **high:** firmware trace + live capture + the `Battery` panel of the site's live-data page for this model.
 - **medium:** firmware trace, and the live value matches a traced aggregate register or what the battery firmware builds. provenance.md has no signal for this
   case; the live match stands in for the Modbus PDF. It is not a real-unit *display* reading.
 - **low:** the capture doesn't exercise the field, and the bit meanings are inferred.
@@ -268,7 +268,7 @@ Addressing has no document either, but the static read, harness and live capture
 | IR 5005, 5006 | — | **medium:** battery firmware + live 200 / 200 and 2000 / 2000; IR 81 = 400 and IR 82 = 4000 are the sums |
 | IR 5007 | — | **medium:** battery firmware sends 450 for a 16-cell pack; live 450 / 450. IR 84 = 0 there |
 | IR 5008 | "Total Voltage" | **high:** live 5430 / 5429 against IR 4 = 542 (0.1 V), so 0.01 V |
-| IR 5009 | "Current" | **high** (Monitor Center Overview p.9 "Current", and the `Battery` panel of the site's live-data page gives it in A; the battery firmware gives 0.1 A, signed). Live 0 / 0 at idle, so neither scale nor sign has been seen on a real unit |
+| IR 5009 | "Current" | **high** (the `Battery` panel of the site's live-data page gives it in A; the battery firmware gives 0.1 A, signed). Live 0 / 0 at idle, so neither scale nor sign has been seen on a real unit |
 | IR 5010 | "SOC" and "SOH" | **high:** live `0x6464` = 100 % / 100 %, as IR 5 |
 | IR 5011 | "Cycle Count" | **high:** live 9 / 8; IR 106 = 9 is the larger |
 | IR 5012, 5013 | "Max. Temp", "Min. Temp" (worded as the cell number) | **high:** live 80 & 70 / 60 & 60; IR 103 = 80 is the max and IR 104 = 60 the min (0.1 °C, very high on the aggregate). Sign not exercised |
@@ -332,7 +332,7 @@ The words come in the 12000XP's order: pack voltage at slot +8, SOC/SOH bytes at
 
 ### Why these ratings (18kPV)
 
-- **high** (IR 5008-5026): Monitor Center Overview p.9 and the battery panel of the site's live-data page show each of these per pack
+- **high** (IR 5008-5026): the battery panel of the site's live-data page for this model shows each of these per pack
   ([labels](#labels-by-source)), on top of the evidence below.
 - **medium** (IR 5002-5007): the [battery firmware](#what-the-battery-sends) gives the meaning and unit, and its frames read back unchanged through
   the 18kPV's own parser and Modbus handler (✅ emulated) ([rule](../provenance.md#battery-firmware-owner-decision-2026-12)).
@@ -377,8 +377,8 @@ IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-tab
 
 ### Why these ratings (6000XP)
 
-- **high** (IR 5008-5026): Monitor Center Overview p.9 and the battery panel of the site's live-data page show each of these per pack
-  ([labels](#labels-by-source)), on top of the evidence below.
+- **high** (IR 5008-5026): [rule A](../provenance.md#6000xp-lift-rules-owner-decision-2026-12), kind 2, from the 12000XP. The same battery frames, sent through each image's own CAN
+  path, read back alike in both (`tools/perpack_fields.py`). No page was fetched for a 6000XP. The site's names are under [labels](#labels-by-source). This is on top of the evidence below.
 - **medium** (IR 5002-5007): the [battery firmware](#what-the-battery-sends) gives the meaning and unit, and its frames read back unchanged through
   the 6000XP's own parser and Modbus handler (✅ emulated) ([rule](../provenance.md#battery-firmware-owner-decision-2026-12)).
 - **low** (IR 5000-5001): the bit meanings are inferred from the common battery protocol.

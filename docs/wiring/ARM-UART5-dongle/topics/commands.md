@@ -83,8 +83,8 @@
 | field | basis |
 |---|---|
 | HR 11 bit 0, bits 2-6 | **low:** Modbus PDF only (p.13). The 12000XP manual has no front-panel or Monitor Center item for them (searched clear, record, coefficient, BMS, switch) |
-| HR 11 bit 1 | **high:** firmware trace + Monitor Center *Reset* › `All to Default` (12000XP manual §16.6 p.71, Fig 16.6; Overview p.26 `Reset`, p.41 `All to Default`) + Modbus PDF p.13. No HMI item |
-| HR 11 bit 7 | **high:** firmware trace (`SYSRESETREQ`) + Monitor Center `Restart inverter` (12000XP manual §16.1 p.66; Overview p.20, p.28) + Modbus PDF p.13. No HMI item |
+| HR 11 bit 1 | **high:** firmware trace + Monitor Center *Reset* › `All to Default` (12000XP manual §16.6 p.71, Fig 16.6) + Modbus PDF p.13. No HMI item |
+| HR 11 bit 7 | **high:** firmware trace (`SYSRESETREQ`) + Monitor Center `Restart inverter` (12000XP manual §16.1 p.66) + Modbus PDF p.13. No HMI item |
 | HR 11 bits 8-15 | **low:** Modbus PDF only (p.14) |
 
 ## 18kPV
@@ -133,7 +133,7 @@ record, restore); only the older v2.4.2 lists one (p.53 `Reset`, Installer Setti
 | field | basis |
 |---|---|
 | HR 11 bits 0, 2, 3 | **medium:** firmware trace + Modbus PDF. No LCD key, 18kPV manual silent |
-| HR 11 bit 1 | **high:** firmware trace + Monitor Center Overview p.26 `Reset`, p.41 `All to Default` + Modbus PDF. No LCD key, 18kPV manual silent |
+| HR 11 bit 1 | **high:** firmware trace + the Monitor Center's 18kPV *Remote Set* page, `Reset` › `All to Default` + Modbus PDF. No LCD key, 18kPV manual silent |
 | HR 11 bits 4-6 | **low:** Modbus PDF only; the handler isn't traced |
 | HR 11 bit 7 | **very high:** LCD Basic › `Restart inverter` › `Reset` › `Yes` sets the same reboot request + 18kPV manual p.47 (*Basic Settings*) text and figure `Restart Inverter` + Modbus PDF |
 | HR 11 bits 8-15 | **low:** Modbus PDF only |
@@ -183,8 +183,8 @@ Effect of a single-bit write (write handler `sub_08036524`, HR 11 case at `0x080
 | field | basis |
 |---|---|
 | HR 11 bits 0, 2, 3 | **medium:** firmware trace + Modbus PDF p.13. 6000XP manual silent |
-| HR 11 bit 1 | **high:** firmware trace + Monitor Center Overview p.26 `Reset`, p.41 `All to Default` + Modbus PDF p.13. The older 6000XP manual v1.6.3 (Monitor Center chapters) lists `Reset` and `All to Default` too |
-| HR 11 bit 7 | **high:** firmware trace to the CPU reset + Monitor Center Overview p.20, p.28 `Restart inverter` + Modbus PDF p.13. The older 6000XP manual v1.6.3 lists `Restart Inverter` too |
+| HR 11 bit 1 | **high:** firmware trace + 6000XP manual v1.6.3 §7.8 (a Monitor Center chapter), `Reset` › `All to Default` + Modbus PDF p.13 |
+| HR 11 bit 7 | **high:** firmware trace to the CPU reset + 6000XP manual v1.6.3 (its Monitor Center chapter), `Restart Inverter` + Modbus PDF p.13 |
 | HR 11 bits 4-6, 8-15 | **n/a (unused):** on `ccaa-xx12xx` the handler tests only bits 0-3 and 7. A write of any other bit stores nothing, so no code, DSP block or LCD field can see it. Rule: [never used](../provenance.md#never-used-fields-owner-decision-2026-12) |
 
 ## XR 60
@@ -360,6 +360,9 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - **One-shot over the wire:** [`test_arm_sim_self_only.py`](../../../../tests/test_arm_sim_self_only.py) `test_hr11_resetsetting_is_one_shot_command` — a dongle write is acknowledged and the register reads back 0 (not stored).
 
 ## History
+
+- 2026-12, the [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12) was narrowed (owner decision): the Overview is background only, and a page fetched for a
+  model counts like its manual. The ratings stay, now on the models' own manuals and pages.
 
 - 2026-12, [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12): HR 11 bit 1, bit 7 on the 12000XP went from medium to high.
 - 2026-12, [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12): HR 11 bit 1 on the 18kPV went from medium to high.

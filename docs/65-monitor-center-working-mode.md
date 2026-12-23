@@ -9,6 +9,8 @@ authoritative. The files are private: `lxp-factory/monitor-center/`.
 ## What kind of source it is
 
 - **It gives** EG4's internal parameter name for each setting, a label, a tooltip, a range and the options.
+- **It counts as much as the manual, for the model it was fetched for** and no other ([rule](wiring/ARM-UART5-dongle/provenance.md#monitor-center-documents-owner-decision-2026-12)).
+  EG4's general Overview PDF is background only.
 - **It gives no register numbers.** The site's server turns a name into a register, so a name counts for a register only where our own
   trace has the same setting.
 - **The scripts matter more than the page.** They replace many ranges and fill in most option lists when the page loads, by model and by
@@ -345,20 +347,42 @@ Applied 2026-12, under [the rule for data pages](wiring/ARM-UART5-dongle/provena
 | GridBOSS | IR 8-15, 20-25, 34-41 | generator voltage, the other currents, smart port power, per leg |
 | GridBOSS | IR 42, 50-58, 62-66 and the lifetime counters of the same | non-backup, generator, smart load and AC-couple energy; the Energy page heads today's in kWh |
 | GridBOSS | IR 122, 124, 128 | fault code, warning code, phase-lock frequency |
-| 12000XP, 18kPV, 6000XP | IR 5008-5026 | the battery panel: volts, amps, SOC, SOH, cycles, highest and lowest temperature and cell voltage with their cell numbers, firmware version |
-| 12000XP, 6000XP | IR 87, 96, 98 | the BMS's charge, discharge and force-charge permits; number of batteries; battery current |
-| 12000XP, 6000XP | IR 211, 212 | `epsLoadPower`, `gridLoadPower` in W |
+| GridBOSS | HR 2103 | `Smart Load 1 Priority` to `4`, each from `Highest` to `Lowest` |
+| 12000XP, 18kPV | IR 5008-5026 | the battery panel: volts, amps, SOC, SOH, cycles, highest and lowest temperature and cell voltage with their cell numbers, firmware version |
+| 12000XP | IR 87, 96, 98 | the BMS's charge, discharge and force-charge permits; number of batteries; battery current |
+| 12000XP | IR 211, 212 | `epsLoadPower`, `gridLoadPower` in W |
 | 12000XP | IR 19 (name only), 77 b1, 153, 233-235 | power factor, the AC-couple flow, its watts, its energy in the usage sum |
 | 18kPV | IR 77 b0, 123, 153, 175, HR 114 | the generator in place of the grid, generator watts, AC-couple watts, the overload countdown, a `Clear Function` button that always sends 1 |
 | 18kPV | IR 0 = `0x04`, `0x0C`, `0x10`, `0x14` | `PV Grid on`, `PV Charge + Grid on`, `Battery Grid on`, `PV&Battery Grid on`, printed beside the code in the stored history |
 
+- **The 6000XP** has the same ratings for these inverter registers (IR 87, 96, 98, 211, 212, 5008-5026) by [rule A](wiring/ARM-UART5-dongle/provenance.md#6000xp-lift-rules-owner-decision-2026-12), which compares its firmware
+  with the 12000XP's. The site's pages don't count for it directly.
 - **Six user overrides became unnecessary** and were retired: IR 98 on both XPs, IR 153 on the 12000XP and 18kPV, IR 233-235 on the 12000XP and IR 123 on the 18kPV.
 - **Real units still haven't confirmed the AC-couple figures.** The site shows what EG4 means by them, not that the values are right.
 - **Arc-fault columns raised nothing.** The site has currents, a flag word, arc and peak arc levels, but shows them for the 18kPV's series only. There our trace has grid
   voltages and limits in IR 140-143, and on the XPs, where the trace fits the names, the site hides them.
-- **Nothing here settles** IR 126 or IR 500-599 on the GridBOSS, or any low rating: the rule lifts a medium only. HR 2103, the shedding order, is the clearest case: the site's
-  options fit the trace and it stays low.
+- **Nothing here settles** IR 126 or IR 500-599 on the GridBOSS.
 - **The XR 60 gains nothing.** The GridBOSS manual (v2.0.8 p.60) says it doesn't appear in the Monitor Center.
+
+## When the Overview stopped counting
+
+For a while in 2026-12 the general Overview PDF raised ratings on any model. It is now background only, and a page fetched for a model counts like that model's manual, a low
+rating included. Every row that cited the Overview was rated again:
+
+| model | register | rating | why |
+|---|---|---|---|
+| GridBOSS | HR 2103 shedding order | low → high | its own settings page has the four ranks per port |
+| 18kPV | HR 227, 228 system charge limits | low → medium | its own pages have both; only the write limits and the default tie them to the registers |
+| 18kPV | HR 20 PV input mode | high → very high | the LCD, the Modbus PDF and its own page have the same eight codes |
+| 12000XP | HR 75 PV charge priority stop, evidence alone | high → very high | HMI, Modbus PDF and its own page. The owner's override still keeps it low |
+| 6000XP | HR 176 grid input limit, HR 227, 228 system charge limits, HR 110 b5-6 CT ratio, HR 0, 1 model code | high → medium | the panel shows them, but its manual is silent and no page was fetched for it |
+| 6000XP | HR 23, 24 connect times and HR 75, evidence alone | high → medium | firmware and Modbus PDF only. All three were already kept low by an override |
+| 12000XP | HR 66 AC charge power, name | high → medium | not on its pages |
+| GridBOSS | HR 24 reconnect time, HR 110 b2 micro-grid, HR 321 and 2099 busbar rating, HR 227 cool-down (name) | high → medium | not in its manual's settings or on its page |
+
+- **Unchanged, on better evidence:** the rest have the setting in the model's own manual chapter or on its own page. For example HR 25-28 and HR 60 on the 18kPV are in its manual v2.4.2 (p.49).
+- **To get the 6000XP rows back:** its settings page, fetched with a 6000XP selected. The scripts have rules for a 6000XP, including one that shows the maximum AC input power from
+  firmware 12, but they came with other models' pages.
 
 ## What the signed-in site doesn't give (2026-12-23)
 

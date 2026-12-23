@@ -458,9 +458,9 @@ SNA-US 6000 manual gives 0-25.5 kW, default 0.5 kW (p.37 setting 31 `Smart Load 
 
 | field | basis |
 |---|---|
-| HR 213-216 | **high:** 6000XP manual p.50 setting 31 + Monitor Center Overview p.26, p.40 `Smart Load Start SOC (%) / Volt (V)`, `Smart Load Stop SOC (%) / Volt (V)` |
-| HR 217 | **high:** 6000XP manual p.50 setting 31 + Monitor Center Overview p.26, p.40 `Start PV Power (kW)` |
-| HR 220-223 | **high:** 6000XP manual p.51-52 setting 32 + Monitor Center Overview p.26, p.39 `AC Couple Start Volt(V)/SOC (%)`, `AC Couple Stop Volt(V)/SOC (%)` |
+| HR 213-216 | **high:** 6000XP manual p.50 setting 31 + manual v1.6.3 web settings `Smart Load Start SOC (%)/ Volt (V)` and `Smart Load Stop SOC (%)/ Volt (V)` (a Monitor Center chapter) |
+| HR 217 | **high:** 6000XP manual p.50 setting 31 + manual v1.6.3 web setting `Start PV Power (kW)` (a Monitor Center chapter) |
+| HR 220-223 | **high:** 6000XP manual p.51-52 setting 32 + manual v1.6.3 web settings `AC Couple Start Volt(V)/SOC (%)` and `AC Couple Stop Volt(V)/SOC (%)` (a Monitor Center chapter) |
 
 ### IR 153, 232-235 — AC couple and smart load power and energy
 
@@ -612,7 +612,7 @@ SNA-US 6000 manual gives 0-25.5 kW, default 0.5 kW (p.37 setting 31 `Smart Load 
 
 | field | basis |
 |---|---|
-| HR 203, HR 205 | **low:** the effect was run in emulation, but the names come from the 18kPV screen. The Modbus PDF and the GridBOSS manual don't have them, so the Monitor Center Overview's `Grid Type` has no medium to raise |
+| HR 203, HR 205 | **low:** the effect was run in emulation, but the names come from the 18kPV screen. The Modbus PDF and the GridBOSS manual don't have them, and the site's GridBOSS page doesn't offer them |
 | the other served fields | **n/a (inherited):** no code acts on it ([how this was checked](../../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
 
 ## Evidence

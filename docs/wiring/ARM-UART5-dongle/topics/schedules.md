@@ -99,7 +99,7 @@
 |---|---|---|---|---|---|---|---|
 | HR 64 | ChargePowerPercentCMD | % | 1 | 0 | no | medium | Modbus 0-100 (100) |
 | HR 65 | DischgPowerPercentCMD | % | 1 | 0 | no | medium | Modbus 0-100 (100) |
-| HR 66 | ACChgPowerCMD | % | 1 | 0 | no | high name, medium unit | Modbus 0-100 (100) |
+| HR 66 | ACChgPowerCMD | % | 1 | 0 | no | medium | Modbus 0-100 (100) |
 | HR 67 | ACChgSOCLimit | — | — | — | no | n/a (not served) | — |
 | HR 68 b0-7 | ACChgStartHour | h | 1 | 0 | yes | very high | Modbus 0-23 |
 | HR 68 b8-15 | ACChgStartMinute | min | 1 | 0 | yes | very high | Modbus 0-59 |
@@ -280,9 +280,9 @@ Traced register-exact through the ARM config builder in `ceaa-07xx_vE_260214.bin
 | field | basis |
 |---|---|
 | HR 64, HR 65 | **medium:** black-box + Modbus PDF p.18: served, and the write range 0-100 matches. No Settings field reads them, and the 12000XP manual is silent, LCD (§14.7) and portal list (§16.3, p.68) alike (searched: power percent, charge power, discharge power, percent) |
-| HR 66 | **name high:** Monitor Center Overview p.23, p.33 "AC Charge Power (kW)". **Unit medium:** the Overview gives kW, while the black-box range 0-100 matches the Modbus PDF's % but would also fit 0.1 kW. Otherwise as HR 64 |
+| HR 66 | **medium:** as HR 64. The Monitor Center's 12000XP pages don't have the setting. The Overview, as background, has it in kW, while the range 0-100 matches the Modbus PDF's % but would also fit 0.1 kW |
 | HR 68-73 | **very high:** HMI `P1`-`P3` `Start:`/`End:`, all six rendered, + 12000XP manual p.56 (Fig 14.23, three periods, 00:00-23:59), p.68 (starts) and p.69 (ends) + Modbus PDF p.18. The packing is render-proven; the PDF doesn't state the byte order |
-| HR 75 | **low by user override: never publish** ([overrides](../provenance.md#user-overrides)). **Evidence alone: high:** Monitor Center Overview p.23, p.34 "PV Charge Priority Stop SOC (%)" + HMI `PVChg First Stop SOC`, rendered, + Modbus PDF name. The 12000XP manual is silent (searched: PVChg, PV charge first, charge first, charge priority, stop SOC): it describes an older revision, whose Application p2 lists only AC First (p.54). **Range medium:** HMI only (editor max 101); the PDF's 0-100 is a range difference only |
+| HR 75 | **low by user override: never publish** ([overrides](../provenance.md#user-overrides)). **Evidence alone: very high:** the Monitor Center's 12000XP Working Mode page `PV Charge Priority Stop SOC(%)` + HMI `PVChg First Stop SOC`, rendered, + Modbus PDF name. The 12000XP manual is silent (searched: PVChg, PV charge first, charge first, charge priority, stop SOC): it describes an older revision, whose Application p2 lists only AC First (p.54). **Range medium:** HMI only (editor max 101); the PDF's 0-100 is a range difference only |
 | HR 67, HR 74, HR 76-89 | **n/a (not served):** constant 0; Modbus PDF only |
 
 ### HR 201 — PV charge priority, stop voltage
@@ -304,7 +304,7 @@ The Modbus ranges were measured in emulation (`tools/hr_write_order.py --model 1
 
 | field | basis |
 |---|---|
-| HR 201 | **low by user override: never publish** ([overrides](../provenance.md#user-overrides)). **Evidence alone: high:** HMI render + Monitor Center Overview p.23 `PV Charge Priority Stop Volt (V)`. The 12000XP manual is silent (its Application tab, p.54, shows only AC First on p2; Fig 14.20 and §16.2 have no PVChg row) |
+| HR 201 | **low by user override: never publish** ([overrides](../provenance.md#user-overrides)). **Evidence alone: high:** HMI render + the Monitor Center's 12000XP Working Mode page `PV Charge Priority Stop Volt(V)`. The 12000XP manual is silent (its Application tab, p.54, shows only AC First on p2; Fig 14.20 and §16.2 have no PVChg row) |
 
 ## 18kPV
 
@@ -525,9 +525,9 @@ the same label counts as manual agreement even when the text skips it.
 
 | field | basis |
 |---|---|
-| HR 64-66 | **n/a (unused):** only the defaults, the sanitizer, the getter and the writer touch these bytes, and no byte of DSP blocks 0-15 moves (`tools/dsppush6k.py`, HR 21 b1 control). [Rule and method](../provenance.md#never-used-fields-owner-decision-2026-12). Evidence for HR 66 apart from that rule: name high (Monitor Center Overview p.23, p.33 "AC Charge Power (kW)"), unit medium (the Overview gives kW, but 0-100 fits % or 0.1 kW) |
-| HR 68-73 | **high:** 6000XP manual p.44 setting 14 + Monitor Center Overview p.23 "AC Charge Start Time 1-3" / "AC Charge End Time 1-3", p.33 T1/T2/T3 |
-| HR 75 | **low by user override: never publish** ([overrides](../provenance.md#user-overrides)). **Evidence alone: high:** Monitor Center Overview p.23, p.34 "PV Charge Priority Stop SOC (%)" + firmware bounds + Modbus PDF |
+| HR 64-66 | **n/a (unused):** only the defaults, the sanitizer, the getter and the writer touch these bytes, and no byte of DSP blocks 0-15 moves (`tools/dsppush6k.py`, HR 21 b1 control). [Rule and method](../provenance.md#never-used-fields-owner-decision-2026-12). Evidence for HR 66 apart from that rule: medium (Modbus PDF + the write range; 0-100 fits % or 0.1 kW) |
+| HR 68-73 | **high:** 6000XP manual p.44 setting 14 + manual v1.6.3 web settings `AC Charge Start Time 1-3` and `AC Charge End Time 1-3` (a Monitor Center chapter) |
+| HR 75 | **low by user override: never publish** ([overrides](../provenance.md#user-overrides)). **Evidence alone: medium:** firmware bounds + Modbus PDF |
 | HR 67, HR 74, HR 76-89 | **n/a (not served):** constant 0 on ccaa-xx12xx |
 
 ### HR 201 — PV charge priority, stop voltage
@@ -542,7 +542,7 @@ the same label counts as manual agreement even when the text skips it.
 
 | field | basis |
 |---|---|
-| HR 201 | **low by user override: never publish** ([overrides](../provenance.md#user-overrides)). **Evidence alone: low:** Monitor Center Overview p.23 `PV Charge Priority Stop Volt (V)` + firmware bounds: writes accept 40.0-59.5 V. No LCD field, 6000XP manual silent. The Modbus PDF has no row past HR 198, so the bounds have nothing to agree with, and the [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12) doesn't lift a low |
+| HR 201 | **low by user override: never publish** ([overrides](../provenance.md#user-overrides)). **Evidence alone: low:** firmware bounds only: writes accept 40.0-59.5 V. No LCD field, 6000XP manual silent, no row in the Modbus PDF past HR 198, and no Monitor Center page fetched for this model |
 
 ## XR 60
 
@@ -738,7 +738,7 @@ power code, which the ARM builds from HR 0 / HR 1 data. With the code whose rati
 
 | field | basis |
 |---|---|
-| HR 203, HR 205 | **low:** the effect was run in emulation, but the names come from the 18kPV screen. The Modbus PDF and the GridBOSS manual don't have them, so the Monitor Center Overview's `Grid Type` has no medium to raise |
+| HR 203, HR 205 | **low:** the effect was run in emulation, but the names come from the 18kPV screen. The Modbus PDF and the GridBOSS manual don't have them, and the site's GridBOSS page doesn't offer them |
 | the other served fields | **n/a (inherited):** no code acts on it ([how this was checked](../../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
 
 ## Evidence
@@ -965,6 +965,9 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - **Flash persistence (T03):** HR 64-66, 68-73 and 75 are pinned in the shared `SETTINGS_MAP` ([`settings_persist_contract.py`](../../../../tests/settings_persist_contract.py)) and round-trip **cross-image** (ours writes the factory on-flash byte layout; the factory writes and ours reads it back) in [`test_persist_crossimage.py`](../../../../tests/test_persist_crossimage.py) (`test_ours_writes_the_factory_byte_layout_full` / `test_factory_persists_ours_reads_by_class`), plus single-image cold-boot via `test_settings_persist_across_cold_boot` ([`test_arm_sim.py`](../../../../tests/test_arm_sim.py)). (HR 67 and 74/76-89 are inert/not pinned — see above.)
 
 ## History
+
+- 2026-12, the [Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12) was narrowed (owner decision): the Overview is background only, and a page fetched for a
+  model counts like its manual. The name of HR 66 on the 12000XP went from high to medium. Evidence alone, HR 75 went from high to very high on the 12000XP and to medium on the 6000XP.
 
 ### HR 64-89 — charge/discharge schedule
 

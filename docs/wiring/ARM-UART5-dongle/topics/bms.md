@@ -185,7 +185,7 @@ Of the ten "BMS status words", three come from the battery, five from the **safe
 | IR 88, 89 | **medium:** black-box (identical to IR 99/100); no bit table, no HMI row |
 | IR 90-94 | **low:** firmware trace only: safety-CPU words whose meaning isn't known. The Modbus PDF's BMS status doesn't apply here |
 | IR 95 | **high:** HMI `BatState:` (same byte) + 12000XP manual p.49 `BatState`; the wording differs from the Modbus PDF. **Bit values medium:** black-box only |
-| IR 96 | **high** (Monitor Center Overview p.8 `Total Battery`; black-box: the `0x359` module count + Modbus PDF p.10; live 2 with two packs) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)). No HMI row, not in the manual |
+| IR 96 | **high** (Monitor Center live-data page `Total Battery`, on this model; black-box: the `0x359` module count + Modbus PDF p.10; live 2 with two packs) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)). No HMI row, not in the manual |
 | IR 97 | **very high** (name, unit): HMI `BatCapacity:` rendered in Ah + 12000XP manual p.49 + Modbus PDF p.10 |
 | IR 98 | **high** (Monitor Center data page `BatCurrent(A)`; black-box: the `0x356` current, passed 1:1 + Modbus PDF p.10 for the meaning) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)). No HMI row, not in the manual. **Scale 0.1 A:** [IR 98 is 0.1 A](#ir-98-is-01-a) |
 | IR 99, 100 | **high:** HMI `BMSEvent1:` / `BMSEvent2:` rendered + 12000XP manual p.49; the name wording differs from the Modbus PDF (`FaultCode_BMS` / `WarningCode_BMS`). **Bit values medium:** the `0x359` protection and alarm bits, black-box only |
@@ -352,10 +352,10 @@ home screen (p.30, p.47), the settings pages (pp.47-52) and the fault/alarm list
 | IR 97 | **very high:** LCD trace + 6000XP manual p.38 + Modbus PDF |
 | IR 81, 83, 84, 101-104, 106 | **very high** by ARM-parity rule A, kind 2 (IR 81: 24/24 runs with `can --limits`; IR 84: 12/12 with lithium brand 7) |
 | IR 82 | **high** by the same rule (24/24 with `can --limits`) |
-| IR 98 | **high** (Monitor Center data page `BatCurrent(A)`; medium by the same rule, 12/12 with lithium brand 1, varying in 10) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)) |
+| IR 98 | **high** by the same rule: the 12000XP's is high on the site's page for it. 12/12 with lithium brand 1, varying in 10 |
 | IR 99, 100 | **high** by the same rule |
-| IR 87 | **high** (Monitor Center live-data page `BMS Charge`, `BMS Discharge`, `BMS Force Charge`; medium by the same rule) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)) |
-| IR 96 | **high** (Monitor Center Overview p.8 `Total Battery`; medium by the same rule) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)) |
+| IR 87 | **high** by the same rule: the 12000XP's is high on the site's page for it |
+| IR 96 | **high** by the same rule: the 12000XP's is high on the site's page for it |
 | IR 85, 86, 88-95 | **low:** Modbus PDF only |
 | IR 105 | **low:** the Modbus PDF's name doesn't fit; the DSP trace gives a meaning that is only inferred |
 

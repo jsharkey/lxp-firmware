@@ -219,7 +219,7 @@ HR:
   14 b8-15: {field: Time_Second, unit: s, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59}}
   15: {field: ComAddr, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-150}}
   16: {field: Language, unit: enum, scale: 1, decimals: 0, rating: medium, range: {write: 0-1}}
-  20: {field: PVInputModel, unit: enum, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-7, site: 0-7}, values: {0: "No PV", 1: "PV1 only", 2: "PV2 only", 3: "PV3 only", 4: "PV1 and PV2 separate", 5: "PV1 and PV3 separate", 6: "PV2 and PV3 separate", 7: "PV1, PV2 and PV3 separate"}}
+  20: {field: PVInputModel, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-7, site: 0-7}, values: {0: "No PV", 1: "PV1 only", 2: "PV2 only", 3: "PV3 only", 4: "PV1 and PV2 separate", 5: "PV1 and PV3 separate", 6: "PV2 and PV3 separate", 7: "PV1, PV2 and PV3 separate"}}
   21 b0: {field: FuncEn_EPSEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
   21 b1: {field: FuncEn_OVFLoadDerateEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
   21 b2: {field: FuncEn_DRMSEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
@@ -459,8 +459,8 @@ HR:
   226 b3: {field: RunWithoutGrid, unit: bool, rating: high, traced: true, range: {write: 0-1, screen: 0-1}, note: "What it does isn't traced."}
   226 b4: {field: NPEConnectInner, unit: bool, rating: low, range: {write: 0-1}, note: "Stored. No screen shows it."}
   226 b15: {field: GenQuickChargeStart, unit: bool, rating: low, range: {write: 0-1}, note: "Stored. No screen shows it."}
-  227: {field: SystemChargeSOCLimit, unit: "%", scale: 1, decimals: 0, rating: low, range: {write: 10-255, site: 10-101}, default: 101, note: "No screen shows it."}
-  228: {field: SystemChargeVoltLimit, unit: V, scale: 0.1, decimals: 1, rating: low, range: {write: 400-595, site: 400-595}, default: 595, note: "No screen shows it."}
+  227: {field: SystemChargeSOCLimit, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 10-255, site: 10-101}, default: 101, note: "No screen shows it."}
+  228: {field: SystemChargeVoltLimit, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 400-595, site: 400-595}, default: 595, note: "No screen shows it."}
   232: {field: PeakShavingPower2, unit: kW, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 0-255, manual: 0-255, site: 0-255}, needs: HR 179 bit 7, note: "How the limit is held isn't traced."}
   234: {field: HoldWord234, scale: 1, decimals: 0, rating: low, range: {write: none}, note: "Refuses every write."}
   237: {field: GenCoolTime, unit: min, scale: 0.1, decimals: 1, rating: high, range: {write: 1-255, manual: 1-255, site: 1-255}, default: 4, note: "Values under 4 act as 4 (0.4 min). Needs release FAAB-1818 or later. No screen shows it."}

@@ -369,7 +369,7 @@ not per leg.
 
 | field | basis |
 |---|---|
-| HR 90 | **high:** firmware + Monitor Center Overview p.20, p.28 `EPS Voltage Set(V)`, whose options 202, 208, 220, 230, 240 are exactly the set the firmware accepts. The 18kPV manual v2.4.2 p.47 (also v2.1) names `EPS Voltage Set(V)`, the inverter's output voltage, in its web *Installer Settings*, with no values; that is web-page text, not an LCD figure ([older revisions](../provenance.md#older-18kpv-manual-revisions)). No LCD variable reads `0x2000895a` (every VP of the `51xx` settings block checked with `tools/dwin_vp_trace.py --settings`), and manual v2.7.6 has no such setting (searched: EPS voltage, output voltage, off-grid output, 202/208/230) |
+| HR 90 | **high:** firmware + 18kPV manual v2.4.2 p.47 (also v2.1), which names `EPS Voltage Set(V)`, the inverter's output voltage, in its web *Installer Settings*, a Monitor Center chapter. The value is the voltage itself. The manual lists no choices: 202, 208, 220, 230 and 240 are what the firmware accepts, and the Monitor Center Overview (p.28), as background, has the same five ([older revisions](../provenance.md#older-18kpv-manual-revisions)). No LCD variable reads `0x2000895a` (every VP of the `51xx` settings block checked with `tools/dwin_vp_trace.py --settings`), and manual v2.7.6 has no such setting (searched: EPS voltage, output voltage, off-grid output, 202/208/230) |
 | HR 91 | **very high:** LCD Advanced `Grid Freq` 50/60 + 18kPV manual p.50 (Advanced Settings, "Grid Frequency", 50Hz or 60Hz: set 60 Hz by hand when the loads are 60 Hz devices and there is no grid; the figure shows the same dropdown) + Modbus PDF 50/60 |
 
 ### HR 145 — OutputPrioConfig (output priority)

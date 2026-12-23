@@ -138,8 +138,8 @@ IR 171-173 and 175 read a constant 0 (no RAM read). The LCD truncates the area 8
 | field | basis |
 |---|---|
 | IR 170 | **low.** Same served value as the 12000XP in 70/70 power runs, non-zero in 27 (`tools/parity6k.py power`), so it uses the 12000XP's equation; rule A lifts nothing, because the 12000XP's own rating is low by override. The LCD's area 7 load figure is `0x20006ba4`, the unserved Grid-tab `Pload` (`tools/seg6k.py`), not IR 170 ([docs/56](../../../56-6000xp-dsp-ingest-vs-12000xp.md#43-the-dsp-version-byte-picks-the-6000xps-grid-power-source-2026-12)) |
-| IR 211 | **high** (Monitor Center live-data page `epsLoadPower`, in W, shown on this model from firmware 12) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)); **medium** by rule A, kind 3: same value as the 12000XP in 70/70 runs, non-zero in 37 (`tools/parity6k.py power`; [docs/56](../../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results)) |
-| IR 212 | **high** (Monitor Center live-data page `gridLoadPower`, in W, shown on this model from firmware 12) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)); **medium** by rule A, kind 3: same value in 70/70 runs, non-zero in 14, and in 70/70 with `--settings export`, each image given its own DSP's tag-0 version byte ([docs/56 §4.3](../../../56-6000xp-dsp-ingest-vs-12000xp.md#43-the-dsp-version-byte-picks-the-6000xps-grid-power-source-2026-12)) |
+| IR 211 | **high** by rule A, kind 3: same value as the 12000XP, where the site's page makes it high, in 70/70 runs, non-zero in 37 (`tools/parity6k.py power`; [docs/56](../../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results)) |
+| IR 212 | **high** by rule A, kind 3: same value in 70/70 runs, non-zero in 14, and in 70/70 with `--settings export`, each image given its own DSP's tag-0 version byte ([docs/56 §4.3](../../../56-6000xp-dsp-ingest-vs-12000xp.md#43-the-dsp-version-byte-picks-the-6000xps-grid-power-source-2026-12)) |
 
 ## XR 60
 

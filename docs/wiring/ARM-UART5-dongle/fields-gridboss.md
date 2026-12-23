@@ -218,7 +218,7 @@ Not covered yet:
 | HR 21 b15 | FuncEn.FeedInGridEn | Export to grid | — | — | — | no | n/a (inherited) | Modbus 0-1 (1) | HMI trace | [function-switches](topics/function-switches.md) |
 | HR 22 | StartPVVolt | PV start voltage | — | — | — | no | n/a (inherited) | Modbus 1400-4500 (1400) | HMI trace | [pv](topics/pv.md) |
 | HR 23 | ConnectTime | Grid connect delay | — | — | — | no | n/a (inherited) | Modbus 0-600 (300) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [grid-protection](topics/grid-protection.md) |
-| HR 24 | ReconnectTime | Grid reconnect delay | s | 1 | 0 | no | high | Modbus 0-3600 (300) | HMI trace | [grid-protection](topics/grid-protection.md) |
+| HR 24 | ReconnectTime | Grid reconnect delay | s | 1 | 0 | no | medium | Modbus 0-3600 (300) | HMI trace | [grid-protection](topics/grid-protection.md) |
 | HR 25 | GridVoltConnLow | Grid connect voltage, low | — | — | — | no | n/a (inherited) | Modbus 0-2399 (2200) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [grid-protection](topics/grid-protection.md) |
 | HR 26 | GridVoltConnHigh | Grid connect voltage, high | — | — | — | no | n/a (inherited) | Modbus 2401-3200 (2520) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [grid-protection](topics/grid-protection.md) |
 | HR 27 | GridFreqConnLow | Grid connect frequency, low | — | — | — | no | n/a (inherited) | Modbus 4500-5999 (5950) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [grid-protection](topics/grid-protection.md) |
@@ -324,7 +324,7 @@ Not covered yet:
 | HR 109 | TemprUpperLimitChg | Charge temperature, highest | — | — | — | no | n/a (inherited) | Modbus 300-32767 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [battery-setup](topics/battery-setup.md) |
 | HR 110 b0 | FunctionEn1.ubPVGridOffEn | Off-grid without a battery | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | HMI trace | [function-switches](topics/function-switches.md) |
 | HR 110 b1 | FunctionEn1.ubFastZeroExport | Fast zero export | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | HMI trace | [function-switches](topics/function-switches.md) |
-| HR 110 b2 | FunctionEn1.ubMicroGridEn | Micro-grid | bool | — | — | no | high | Modbus 0-1 (0) | HMI trace | [function-switches](topics/function-switches.md) |
+| HR 110 b2 | FunctionEn1.ubMicroGridEn | Micro-grid | bool | — | — | no | medium | Modbus 0-1 (0) | HMI trace | [function-switches](topics/function-switches.md) |
 | HR 110 b3 | FunctionEn1.ubBatShared | Shared battery | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | HMI trace | [function-switches](topics/function-switches.md) |
 | HR 110 b4 | FunctionEn1.ubChgLastEn | Charge last | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | HMI trace | [function-switches](topics/function-switches.md) |
 | HR 110 b5-6 | FunctionEn1.CTSampleRatio | CT ratio | — | — | — | no | n/a (inherited) | Modbus 0-3 (1) | HMI trace | [function-switches](topics/function-switches.md) |
@@ -459,7 +459,7 @@ Not covered yet:
 | HR 224 b0 | GenSOCVoltEnable | Generator start by SOC or voltage | bool | 1 | 0 | no | high | Modbus 0-1 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 225 | GenRemoteStart | Generator remote start | bool | 1 | 0 | no | high | Modbus 0-1 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 226 | GenWarmUpTime | Generator warm-up time | s | 1 | 0 | no | high | Modbus 30-600 (120) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 227 | GenCoolDownTime | Generator cool-down time | s | 1 | 0 | no | high name, medium unit | Modbus 30-600 (120) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 227 | GenCoolDownTime | Generator cool-down time | s | 1 | 0 | no | medium | Modbus 30-600 (120) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 228 | GenRemoteOffTime | Generator remote auto turn-off time | min | 1 | 0 | no | high | Modbus 5-30 (20) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 229 b0-3 | SmartLoadEnable | Smart load enable (ports 1-4) | bits | 1 | 0 | no | high | Modbus 0-15 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 229 b4-7 | SmartLoadGridAlwaysOn | Smart load on whenever grid is present (ports 1-4) | bits | 1 | 0 | no | high | Modbus 0-15 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
@@ -505,19 +505,19 @@ Not covered yet:
 | HR 318 | GridFrequency | Nominal grid frequency | enum | 1 | 0 | no | low | Modbus 0-1 (1) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 319 | LeftoverWord319 | Leftover word 319 | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 320 | RestartRequest | Save and restart (command) | bool | 1 | 0 | no | low | Modbus 0-1 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 321 | BusbarRating | Busbar current rating | A | 1 | 0 | no | high | Modbus 50-5000 (240) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 321 | BusbarRating | Busbar current rating | A | 1 | 0 | no | medium | Modbus 50-5000 (240) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 322 | PendingSaveMask | Settings waiting to be saved | bits | 1 | 0 | no | low | any value; not stored (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2000-2001 | — | unnamed | — | — | — | no | — | — | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2002 | SmartPortMode_alias | Smart port modes (second address) | bits | 1 | 0 | no | high | — | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2003-2098 | SmartPort_alias | Smart port settings (second address) | — | — | — | no | medium | — | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 2099 | BusbarRating_alias | Second address of HR 321 | A | 1 | 0 | no | high | Modbus 50-5000 (240) | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 2099 | BusbarRating_alias | Second address of HR 321 | A | 1 | 0 | no | medium | Modbus 50-5000 (240) | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2100 | RestartRequest_alias | Second address of HR 320 | bool | 1 | 0 | no | low | Modbus 0-1 | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2101 b0 | BusbarProtectionEn | Busbar (NEC) protection enable | bool | 1 | 0 | no | medium | Modbus 0-1 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2101 b1-4 | SmartLoadBySOCVolt | Smart load based on SOC/Volt (ports 1-4) | bits | 1 | 0 | no | high | Modbus 0-15 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2101 b5-8 | SmartLoadByTimeAndSOCVolt | Smart load based on Time + SOC/Volt (ports 1-4) | bits | 1 | 0 | no | high | Modbus 0-15 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2102 b0 | InverterCommBypass | Run without inverter data | bool | 1 | 0 | no | low | Modbus 0-1 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2102 b1 | GridWarningOff | Hide grid warnings | bool | 1 | 0 | no | low | Modbus 0-1 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 2103 | ShedPriority | Smart-load shedding order | bits | 1 | 0 | no | low | (12816) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 2103 | ShedPriority | Smart-load shedding order | bits | 1 | 0 | no | high | (12816) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2104 | ShedPowerLimit | Smart-load total power limit | kW | 0.1 | 1 | no | medium | Modbus 10-65535 (800) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2105 | LastSave_YearMonth | Last save: year, month | — | — | — | no | low | any value; not stored (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2106 | LastSave_DayHour | Last save: day, hour | — | — | — | no | low | any value; not stored (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
