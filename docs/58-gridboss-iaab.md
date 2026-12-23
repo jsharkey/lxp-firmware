@@ -113,31 +113,17 @@ HR 319.
 
 ### HR 224-322, the smart ports
 
-Layout, scale and limits are from the firmware. **Names are the community map's parameter names, matched by order and
-shape, not traced.** Registers run port 1 to port 4 unless noted.
+Decoded since this note was first written. Authoritative:
+[GB-HR224_322](wiring/ARM-UART5-dongle/GB-HR224_322-smart-ports.md).
 
-| HR | layout | accepts | likely meaning |
-|---|---|---|---|
-| 224 | byte | 0-1 | enable flag |
-| 226-227 | word | 30-600 | generator warm-up / cool-down time |
-| 228 | word | only 10 of the test values | — |
-| 230-233 | 2 bytes per port | — | smart load start/stop SOC |
-| 234-241 | 2 words per port | 40.0-59.0 V (0.1 V) | smart load start/stop voltage |
-| 242-245 | 2 bytes per port | — | AC couple start/end SOC |
-| 246-253 | 2 words per port | 40.0-59.0 V | AC couple start/end voltage |
-| 254-257 | byte | no upper check seen | smart load start PV power |
-| 258-261 | 2 bytes per port | — | smart load `PS` start/end SOC (probably peak shaving) |
-| 262-269 | 2 words per port | 40.0-59.0 V | smart load `PS` start/end voltage |
-| 270-293 | hour low byte, minute high byte | 0-23, 0-59 | 4 ports × 3 windows × start/end |
-| 294-317 | same | same | a second set of the same |
-| 318, 320 | byte | 0-1 | flags |
-| 321 | word | 50 and up (999 accepted, 1000 refused) | — |
-| 229 | 2 bytes | — | port enables: smart load in bits 0-3, AC couple in bits 8-11 ([GB-HR020](wiring/ARM-UART5-dongle/GB-HR020-SmartPortMode.md#hr-229-as-far-as-hr-20-shows-it)) |
-| 225, 319, 322 | — | — | not identified |
-
-- The voltage limits were swept on HR 234, 247 and 262 and match the changelog's 40-59 V. The other half of each pair
-  refused every test value on a fresh boot, which points to a start/stop ordering check.
-- Which of 270-293 and 294-317 is smart load and which AC couple is open.
+| HR | what |
+|---|---|
+| 224-228 | generator: SOC/voltage control, remote start, warm-up, cool-down, auto turn-off |
+| 229 | port enables, grid always on, shedding |
+| 230-253 | smart load and AC couple thresholds |
+| 254-269 | shedding mode: PV power and its own thresholds |
+| 270-293 / 294-317 | smart load / AC couple time windows |
+| 318-322 | nominal frequency, unknown, clear records, busbar rating, save mask |
 
 ### HR 2000-2107, the same settings again
 
@@ -195,8 +181,7 @@ vendor Modbus document for the GridBOSS. Rate a name resting on this alone no hi
 - ⬜ Teach `reg_ram_trace.py` and `write6k.py` this image, so the tables above can be regenerated.
 - ⬜ Trace IR 0-131 back to where the ARM measures or receives each value.
 - ✅ HR 20's bits ([GB-HR020](wiring/ARM-UART5-dongle/GB-HR020-SmartPortMode.md)).
-- ⬜ Decode HR 224-322 from the per-port controllers, called with a port number 0-3: `0x08033D60` (smart load) and `0x08034A74`
-  (AC couple).
+- ✅ HR 224-322, by running the per-port controllers ([GB-HR224_322](wiring/ARM-UART5-dongle/GB-HR224_322-smart-ports.md)).
 - ⬜ Settle used against inherited for HR 0-223, by running the consumers rather than scanning for them.
 - ⬜ Decode IR 500-599, HR 2000-2001, 2101-2107, 4097-4137 and 4500.
 - ✅ How the register files carry a device whose numbers mean something else: [one file per

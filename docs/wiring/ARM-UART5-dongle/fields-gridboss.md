@@ -10,11 +10,11 @@ GridBOSS, so never apply an inverter's field to it, or the reverse. Firmware:
 [`provenance.md`](provenance.md); `n/a (inherited)` means the register is served but does
 nothing on this device.
 
-**Coverage:** 3 of the 591 served registers are documented here.
+**Coverage:** 200 of the 591 served registers are documented here.
 Not covered yet:
 
 - **IR:** 0-42, 44, 46, 48, 50, 52, 54, 56, 58, 60, 62, 64, 66, 68-69, 72-73, 76-77, 80-81, 84-85, 88-89, 92-93, 96-97, 100-101, 104-105, 108-109, 112-113, 116-117, 120-130, 500-519, 555-593, 595, 597-599
-- **HR:** 0-8, 10, 12-19, 21-136, 144, 158-160, 169-170, 176-177, 179-198, 201-322, 2000-2001, 2003-2107, 4097-4137, 4500
+- **HR:** 0-8, 10, 12-19, 21-136, 144, 158-160, 169-170, 176-177, 179-198, 201-223, 2000-2001, 2101-2107, 4097-4137, 4500
 
 | reg | field | name | unit | scale | decimals | traced | confidence | range (default) | metadata source | file |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -23,4 +23,42 @@ Not covered yet:
 | HR 20 bits 2-3 | SmartPort2Mode | Smart port 2 mode (0 unused, 1 smart load, 2 AC couple) | enum | 1 | 0 | no | medium | 0-2 (0); write also takes 3 | firmware trace | [GB-HR020-SmartPortMode](GB-HR020-SmartPortMode.md) |
 | HR 20 bits 4-5 | SmartPort3Mode | Smart port 3 mode (0 unused, 1 smart load, 2 AC couple) | enum | 1 | 0 | no | medium | 0-2 (0); write also takes 3 | firmware trace | [GB-HR020-SmartPortMode](GB-HR020-SmartPortMode.md) |
 | HR 20 bits 6-7 | SmartPort4Mode | Smart port 4 mode (0 unused, 1 smart load, 2 AC couple) | enum | 1 | 0 | no | medium | 0-2 (0); write also takes 3 | firmware trace | [GB-HR020-SmartPortMode](GB-HR020-SmartPortMode.md) |
+| HR 224 bit 0 | GenSOCVoltEnable | Generator start by SOC or voltage | bool | 1 | 0 | no | medium | 0-1 (0) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 225 | GenRemoteStart | Generator remote start | bool | 1 | 0 | no | medium | 0-1 (0); write also takes any word, low byte kept | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 226 | GenWarmUpTime | Generator warm-up time | s | 1 | 0 | no | medium | 30-600 (120) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 227 | GenCoolDownTime | Generator cool-down time | s | 1 | 0 | no | medium | 30-600 (120) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 228 | GenRemoteOffTime | Generator remote auto turn-off time | min | 1 | 0 | no | medium | 5-30 (20) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 229 bits 0-3 | SmartLoadEnable | Smart load enable (ports 1-4) | bits | 1 | 0 | no | medium | 0-15 (0) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 229 bits 4-7 | SmartLoadGridAlwaysOn | Smart load on whenever grid is present (ports 1-4) | bits | 1 | 0 | no | medium | 0-15 (0) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 229 bits 8-11 | ACCoupleEnable | AC couple enable (ports 1-4) | bits | 1 | 0 | no | medium | 0-15 (0) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 229 bits 12-15 | SheddingEnable | Smart load shedding mode (ports 1-4) | bits | 1 | 0 | no | medium | 0-15 (0) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 230-233 lo | SmartLoadStartSOC | Smart load start SOC (ports 1-4) | % | 1 | 0 | no | medium | end + 5 to 100 (90) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 230-233 hi | SmartLoadEndSOC | Smart load end SOC (ports 1-4) | % | 1 | 0 | no | medium | 0 to start − 5 (60) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 234, 236, 238, 240 | SmartLoadStartVolt | Smart load start voltage (ports 1-4) | V | 0.1 | 1 | no | medium | end + 20 to 590 (540) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 235, 237, 239, 241 | SmartLoadEndVolt | Smart load end voltage (ports 1-4) | V | 0.1 | 1 | no | medium | 400 to start − 20 (480) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 242-245 lo | ACCoupleStartSOC | AC couple start SOC (ports 1-4) | % | 1 | 0 | no | medium | 0 to end − 5 (50) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 242-245 hi | ACCoupleEndSOC | AC couple end SOC (ports 1-4) | % | 1 | 0 | no | medium | start + 5 to 255 (90) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 246, 248, 250, 252 | ACCoupleStartVolt | AC couple start voltage (ports 1-4) | V | 0.1 | 1 | no | medium | 400 to end − 20 (500) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 247, 249, 251, 253 | ACCoupleEndVolt | AC couple end voltage (ports 1-4) | V | 0.1 | 1 | no | medium | start + 20 to 590 (540) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 254-257 | SheddingStartPVPower | Shedding start PV power (ports 1-4) | kW | 0.1 | 1 | no | medium | 0-255 (0); write also takes any word, low byte kept | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 258-261 lo | SheddingStartSOC | Shedding start SOC (ports 1-4) | % | 1 | 0 | no | medium | end + 5 to 100 (90) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 258-261 hi | SheddingEndSOC | Shedding end SOC (ports 1-4) | % | 1 | 0 | no | medium | 0 to start − 5 (60) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 262, 264, 266, 268 | SheddingStartVolt | Shedding start voltage (ports 1-4) | V | 0.1 | 1 | no | medium | end + 20 to 590 (540) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 263, 265, 267, 269 | SheddingEndVolt | Shedding end voltage (ports 1-4) | V | 0.1 | 1 | no | medium | 400 to start − 20 (480) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 270-275 | SmartLoad1Windows | Smart load port 1 time windows (lo hour, hi minute) | hh:mm | — | — | no | medium | hour 0-23, minute 0-59 (00:00) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 276-281 | SmartLoad2Windows | Smart load port 2 time windows (lo hour, hi minute) | hh:mm | — | — | no | medium | hour 0-23, minute 0-59 (00:00) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 282-287 | SmartLoad3Windows | Smart load port 3 time windows (lo hour, hi minute) | hh:mm | — | — | no | medium | hour 0-23, minute 0-59 (00:00) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 288-293 | SmartLoad4Windows | Smart load port 4 time windows (lo hour, hi minute) | hh:mm | — | — | no | medium | hour 0-23, minute 0-59 (00:00) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 294-299 | ACCouple1Windows | AC couple port 1 time windows (lo hour, hi minute) | hh:mm | — | — | no | medium | hour 0-23, minute 0-59 (00:00) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 300-305 | ACCouple2Windows | AC couple port 2 time windows (lo hour, hi minute) | hh:mm | — | — | no | medium | hour 0-23, minute 0-59 (00:00) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 306-311 | ACCouple3Windows | AC couple port 3 time windows (lo hour, hi minute) | hh:mm | — | — | no | medium | hour 0-23, minute 0-59 (00:00) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 312-317 | ACCouple4Windows | AC couple port 4 time windows (lo hour, hi minute) | hh:mm | — | — | no | medium | hour 0-23, minute 0-59 (00:00) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 318 | GridFrequency | Nominal grid frequency (0 50 Hz, 1 60 Hz) | enum | 1 | 0 | no | low | 0-1 (1) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 319 | (unknown) | settings word `+0xF6` | — | 1 | 0 | no | — | any word (0) | black-box test | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 320 | ClearEnergyRecords | Clear energy records (command) | bool | 1 | 0 | no | low | 0-1 (0) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 321 | BusbarRating | Busbar current rating | A | 1 | 0 | no | medium | 50-5000 (240) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 322 | PendingSaveMask | Settings waiting to be saved | bits | 1 | 0 | no | low | writes ignored (0) | firmware trace | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
 | HR 2002 | SmartPortMode_alias | Smart port modes (second address) | bits | 1 | 0 | no | medium | as HR 20 | black-box test | [GB-HR020-SmartPortMode](GB-HR020-SmartPortMode.md) |
+| HR 2003-2098 | SmartPort_alias | Second address of HR 224-319 | — | — | — | no | medium | as HR 224-319 | black-box test | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 2099 | BusbarRating_alias | Second address of HR 321 | A | 1 | 0 | no | medium | as HR 321 | black-box test | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |
+| HR 2100 | ClearEnergyRecords_alias | Second address of HR 320 | bool | 1 | 0 | no | low | as HR 320 | black-box test | [GB-HR224_322-smart-ports](GB-HR224_322-smart-ports.md) |

@@ -397,7 +397,7 @@ test disagrees. Every override is listed here:
 | IR 123 GenPower, **18kPV** | high | medium | publish IR 123 on the 18kPV (owner decision, 2026-12). It is the GEN-port power: the home page prints it in the grid block while the AC input is a generator, and (as IR 153) in the AC-couple block while AC couple is enabled; both render whole `W` on real panels. Not raised on evidence because the 18kPV manual names no generator reading |
 | IR 170 Pload, **18kPV** | high | low | publish IR 170 directly (owner decision, 2026-12). The 18kPV integrates IR 170 into its own Consumption energy IR 171-173 (high on evidence, LCD home `Consumption`), so the power and that energy agree. Accepted knowing it differs from the LCD's power figures (IR 114 + IR 24), exactly except while AC couple is enabled ([IR 153-235](IR153_235-beyond-spec.md#does-ir-170-match-what-the-lcd-draws-emulated)). The equation is proven by emulation; the evidence-alone rating is low because no LCD field shows IR 170 and no manual defines it |
 | HR 75 ChgFirstSOCLimit, HR 201 PVChgFirstStopVolt, **12000XP**, **6000XP** | low | high; HR 201 on the 6000XP low | **never publish** (owner decision, 2026-12): they act only in an AC First window, and hand PV to the loads only with hybrid mode on. On the grid selector our readings show (HR 0 bits 0-4 = 1) newer firmware ignores them and older 6000XP firmware wastes the PV ([trace](HR064_089-charge-discharge-schedule.md#what-hr-75-and-hr-201-stop-on-the-xps)). Replaces an override that published HR 201 on the 6000XP. The 18kPV keeps its ratings |
-| HR 237 GenCoolTime, **6000XP** | high | low | publish the generator cool-down time on the 6000XP (owner decision, 2026-12). Its ARM runs the same timers with the same 0.1 min scale as the 12000XP, whose HMI shows the setting ([trace](HR199_255-beyond-spec.md#generator-cool-down)). Not raised on evidence because the 6000XP has no LCD field for it and its manual is silent |
+| HR 237 GenCoolTime, **6000XP** | high | low | publish the generator cool-down time on the 6000XP (owner decision, 2026-12). Its ARM runs the same timers with the same 0.1 min scale as the 12000XP, whose HMI shows the setting ([trace](HR224_255-beyond-spec.md#generator-cool-down)). Not raised on evidence because the 6000XP has no LCD field for it and its manual is silent |
 | IR 98 BatCurrent_BMS, **12000XP**, **6000XP** | high | medium | publish the battery current on every model (owner decision, 2026-12). The 18kPV shows the same register on its LCD in 0.1 A, and all three pass the BMS's value on unscaled ([scale](IR081_106-BMS.md#ir-98-is-01-a)). Not raised on evidence because no 12000XP or 6000XP screen or manual shows it. Not checked on a real unit under load |
 | IR 126 b8 ACFirstActive, **12000XP**, **6000XP** | high | medium | publish *AC First window active* (owner decision, 2026-12). Both run the same evaluator, and the bit follows the clock and HR 152-157 over Modbus ([trace](IR121_126-generator.md#ac-first-window-active-ir-126-bit-8)). Not raised on evidence because no screen or manual shows it, and the Modbus PDF calls IR 126 generator energy. It says the clock is inside a window, not that the grid carries the loads. Not checked on a real unit with known window settings |
 | IR 77 bit 4 Smart Load active, **12000XP**, **6000XP** | high (provisional) | medium | publish it (owner decision, 2026-12): it tells "port on, nothing drawing" from "port held off", which both read 0 W on IR 232. Both images follow the documented Smart Load rules in 600/600 steps ([trace](IR153_235-beyond-spec.md#ir-232-on-the-6000xp)). Not raised on evidence because no screen shows it. 12000XP firmware before `07xx` reads 0. Pending a real-unit test |
@@ -958,12 +958,13 @@ The GridBOSS shares some registers with the inverters and reuses other numbers. 
 | on the GridBOSS the register | goes in |
 |---|---|
 | means the same as on an inverter | an optional `## GridBOSS` section in the inverter file, after `## XR 60` |
-| means something else, or exists only there | a `GB-` file (`GB-HR020-SmartPortMode.md`) with the sections Fields, Behavior, GridBOSS, Evidence, Test coverage and History |
+| means something else, or exists only there | a `GB-` file (`GB-HR020-SmartPortMode.md`, `GB-HR224_322-smart-ports.md`) with the sections Fields, Behavior, GridBOSS, Evidence, Test coverage and History |
 
 - ✅ **Same table as a holding register's**, for input registers too: `range (default)` is `read-only`, and there is no `home`.
 - ✅ **One owner.** Each register the image serves is claimed by at most one file, and an unserved one by none. The served list is
   `GB_SERVED` in `tools/dongle_fields.py`.
-- ✅ **A pointer.** An inverter file that covers a number a `GB-` file owns must link to it.
+- ✅ **A pointer.** An inverter file that covers a number a `GB-` file owns must link to it. Where a whole run of numbers changes meaning,
+  split the inverter file there, as at HR 224.
 - **`n/a (inherited)`** (GridBOSS only): served from the settings block it shares with the inverters, but nothing on the GridBOSS acts
   on it. The [never used](#never-used-fields-owner-decision-2026-12) bar applies; a static scan that finds no reader isn't enough. Until
   it is met, rate the field `—`.
@@ -1143,7 +1144,7 @@ The hidden tabs, and why no key sequence reaches them, are written up in
   unreachable, this names the bit but is not HMI evidence for a rating.
 - **Fields that no page draws in any mode tried:** entry 18 `Battery Wake up`,
   entries 23/24 `Fan3 Max Speed/Slope` (already noted in
-  [HR199_255](HR199_255-beyond-spec.md)), entry 120 `Dry Control`, and entries 109/110
+  [HR224_255](HR224_255-beyond-spec.md)), entry 120 `Dry Control`, and entries 109/110
   `Error Record`/`Alarm Record` (drawn from Notice, not Settings). No tab-draw function
   passes ids 18 or 120 to `sub_08010760`. The `Battery Wake up` drawer (`0x0800a414`)
   reads HR 0's battery-type bits (`0x2000c867` bits 8-9) only to set its own entry's
@@ -1162,7 +1163,7 @@ The hidden tabs, and why no key sequence reaches them, are written up in
       and editor touch that byte: one literal-pool reference, no base-plus-offset access
       from a nearby base, and no reader in an emulated run with it seeded to 1. It's a
       dead setting.
-    - Fan3 is covered in [HR199_255](HR199_255-beyond-spec.md): served as HR 246's low
+    - Fan3 is covered in [HR224_255](HR224_255-beyond-spec.md): served as HR 246's low
       byte, unused by the fan task.
   - None of the three has a reachable screen, so none adds rating evidence. The Debug
     page swap is analysis only ([docs/50](../../50-factory-hidden-debug-menu.md#fields-no-page-draws)).

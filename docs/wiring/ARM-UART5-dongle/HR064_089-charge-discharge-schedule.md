@@ -98,7 +98,7 @@
   ([layout per mode](#charge-p2-layout-per-ac-chg-based-on-hr-120-bits-1-3--the-selector-for-these-windows)).
 - **HR 67, 74 and 76-89 read a constant 0** (getter `reads=[]`). The charge-priority and forced-discharge schedules are
   **absent** on this image, not merely untraced, and the HMI has no menu for them.
-- **HR 75's low half-word is HR 201** `PVChg First Stop Volt` ([`HR199_255`](HR199_255-beyond-spec.md)). HR 75 is not the
+- **HR 75's low half-word is HR 201** `PVChg First Stop Volt` ([`HR199_223`](HR199_223-beyond-spec.md)). HR 75 is not the
   Charge p1 `System Charge SOC Limit`, which is HR 227 in the word at `0x2000cddc` (HR 228 is its other half).
   Seeding both words, p1 showed the `0x2000cddc` values.
 

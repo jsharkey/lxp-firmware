@@ -24,7 +24,7 @@ setting at a number with no other known meaning.
   | value | mode | power it counts | enable bit it needs |
   |---|---|---|---|
   | 0 | unused | none | none |
-  | 1 | smart load | positive (out to the load) | HR 229 bit `port - 1` |
+  | 1 | smart load | positive (out to the load) | [HR 229](GB-HR224_322-smart-ports.md) bit `port - 1` |
   | 2 | AC couple | negative (in from the inverter) | HR 229 bit `port + 7` |
   | 3 | not offered; no code handles it | none | none |
 
@@ -49,7 +49,8 @@ setting at a number with no other known meaning.
 - **Served from:** byte `0x2000A59A` (settings struct `+0x1B2`), raw. IAAB-13: `0x20007062`, the same offset.
 - **Writes:** 0-255 accepted, 256 and up refused. HR 2002 behaves the same.
 - **Default:** 0, every port unused, set at `0x0801C768`. The manual gives the same default.
-- **Side-effects:** the HR 229 clearing above, plus two bits set in the halfword at `0x2000B70E` (not decoded).
+- **Side-effects:** the HR 229 clearing above, plus two bits set in the save mask
+  ([HR 322](GB-HR224_322-smart-ports.md#how-the-firmware-uses-it)).
 
 ### Why these ratings
 
@@ -95,8 +96,8 @@ port and mode:
 
 ### HR 229, as far as HR 20 shows it
 
-Bits 0-3 enable the smart loads of ports 1-4 and bits 8-11 the AC couples (names inferred from the mode that lets each bit
-survive). From a fresh boot, on both images:
+HR 229 itself is in [GB-HR224_322](GB-HR224_322-smart-ports.md). Bits 0-3 enable the smart loads of ports 1-4 and bits 8-11 the AC
+couples. From a fresh boot, on both images:
 
 | all ports in mode | HR 229 after writing `0x0F0F` |
 |---|---|

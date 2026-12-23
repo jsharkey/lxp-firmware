@@ -99,7 +99,7 @@ So 1 and 2 are the same supply, with and without hybrid mode. Selector 1 reads a
 |---|---|---|---|---|
 | 0 | UART4 AFCI poll (`Measurement`) | 1 | 1 | When set and PV Arc is on, UART4 polls the AFCI board ([IR140_152](IR140_152-AFCI.md#where-the-data-comes-from)). The factory's hidden Settings › Debug tab labels it `Measurement`: 0 `Meter`, 1 `CT` |
 | 1-2 | — | 1 | 0 | read only by the UART4 task `sub_0803dd04`, which compares it with 1 and 2; meaning not traced |
-| 3 | — | 1 | 0 | no reader on the 12000XP (the 18kPV gates its grid-type writes on this bit, see [HR199_255](HR199_255-beyond-spec.md)) |
+| 3 | — | 1 | 0 | no reader on the 12000XP (the 18kPV gates its grid-type writes on this bit, see [HR199_223](HR199_223-beyond-spec.md)) |
 | 4-14 | — | 0 | 0 | cleared by the defaults; no field reader found (`sub_08026830` reads the high bytes of HR 0 and HR 1 together) |
 | 15 | — | 0 | 0 | cleared on every config load by the sanitizer `sub_08013808`. When set, `sub_08018474`, `sub_0801ae14`, `sub_0801b336`, `sub_08034e14`, `sub_08035050` and `sub_08035fe2` take a different branch, and the HR 1 write handler skips its save request. Looks like a test-mode flag; not named |
 
@@ -184,9 +184,9 @@ HR 0 and HR 1 are served raw from the halfwords `0x200088ec` / `0x200088ee` (col
 
 - **HR 0 bits 5-7** are the rated-power code, as on the 12000XP: the top 3 bits of byte `0x200088ec`
   ([HR064_089](HR064_089-charge-discharge-schedule.md)).
-- **HR 1 bit 3** gates the grid-type writes ([HR199_255](HR199_255-beyond-spec.md)).
+- **HR 1 bit 3** gates the grid-type writes ([HR199_223](HR199_223-beyond-spec.md)).
 - **There is no lead-acid capacity index in HR 0.** The Advanced page's `Lead capacity(Ah)` number entry, VP `510C`, is HR 204
-  ([HR199_255](HR199_255-beyond-spec.md)).
+  ([HR199_223](HR199_223-beyond-spec.md)).
 
 ### Writes (18kPV)
 

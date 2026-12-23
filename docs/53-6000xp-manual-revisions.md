@@ -48,7 +48,7 @@ revision but not in v1.7.3 were also listed for the whole manual, to catch chapt
    EOD voltage + 3 V, or EOD SOC + 10 %. v1.7.3's spec table says the same of the low-DC cut-off return
    voltage and SOC. The 6000XP serves HR 254 = 30 (3.0 V) and HR 253 = 10 (%) after a blank boot, so
    both are margins, as the HMI labels on the 12000XP suggest
-   ([HR199_255](wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md)). On the 12000XP its manual's +2 V / +5 %
+   ([HR224_255](wiring/ARM-UART5-dongle/HR224_255-beyond-spec.md)). On the 12000XP its manual's +2 V / +5 %
    didn't match; on the 6000XP the manual does.
 5. **"Lead-acid Capacity" is a selection, and the LCD proves it is an index in HR 0.** The web setting
    says *select* the capacity. The 6000XP firmware changelog (ccaa-180C0D, an EG4 document, not a

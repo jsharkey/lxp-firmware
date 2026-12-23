@@ -71,6 +71,7 @@ both ([layout](provenance.md#gridboss-files)). [`fields-gridboss.md`](fields-gri
 | GridBOSS register | name | doc |
 |---|---|---|
 | HR 20, HR 2002, IR 131 | SmartPortMode | [→](GB-HR020-SmartPortMode.md) |
+| HR 224-322, HR 2003-2100 | smart-port thresholds and time windows, port enables, generator timing, busbar rating | [→](GB-HR224_322-smart-ports.md) |
 
 ## Confidence and the combined field table
 
@@ -276,7 +277,8 @@ getter returns a constant for that register.
 | 176-180 | grid/gen power caps, fans, FunctionEn2, AFCI threshold | 0.1 kW / W / bits | ⚠️ HR 176 Max Grid In Power: **unit depends on firmware** (0.1 kW from 12000XP `ceaa-07xx` / 6000XP `ccaa-xx12xx`, whole W before; [table](HR176_180-power-caps-fans-FunctionEn2.md#hr-176-and-177-by-firmware-version)); HR 177 Max Gen Input Power; HR 178 fans 1/2; HR 179 bits beyond PDF (8 GenBoost, 11 AC Couple, 12 PV Arc, 13 Smart Load, **14 RSD inverted**, 15 Grid Always On) | [→](HR176_180-power-caps-fans-FunctionEn2.md) |
 | 181-193 | VoltWatt / Q(V) / Q(P) | — | not served | [→](HR181_193-VoltWatt-QV-QP-unserved.md) |
 | 194-198 | GenChg start/end V/SOC, MaxGenChgCurr | 0.1V / % / A | generator charge | [→](HR194_198-generator-charge.md) |
-| 199-255 | *(beyond the PDF)* | various | HMI fields served here: Smart Load 213-217, AC Couple 220-223, Charge limits 227/228, Gen Cool Time 237, Grid CT / N-PE 226, fans 3-5 246/247, Recovery Threshold 253/254 | [→](HR199_255-beyond-spec.md) |
+| 199-223 | *(beyond the PDF)* | various | HMI fields served here: PV charge first stop 201, grid type and peak shaving 203-212 (18kPV), Smart Load 213-217, AC Couple 220-223 | [→](HR199_223-beyond-spec.md) |
+| 224-255 | *(beyond the PDF)* | various | HMI fields served here: Grid CT / N-PE 226, Charge limits 227/228, Gen Cool Time 237, fans 3-5 246/247, Recovery Threshold 253/254. ⚠️ GridBOSS: [smart-port settings](GB-HR224_322-smart-ports.md) | [→](HR224_255-beyond-spec.md) |
 | 4095-4999 | *(read-guard band)* | — | factory rejects reads landing here (exception 2) | — |
 | **10000-10039** | **Daybreak feature control** | mask / cmd | **Daybreak-only** (block 0): `FEAT_EN[0..7]` feature-enable mask (default 0 = factory mirror), `FEAT_CMD` save/reload/clear; ⬜ not implemented (T29/T30) | [→](HR10000_10039-Daybreak-feature-control.md) |
 | 10040-10999 | Daybreak feature blocks 1-24 | — | **Daybreak-only** settings/commands, exception 2 unless the owning feature is ACTIVE ([`docs/51`](../../51-daybreak-feature-flags.md)) | — |
@@ -299,7 +301,7 @@ user-facing gloss, not a change to the register semantics established elsewhere
 in this tree.
 
 Two LCD features have defaults worth recording here (both traced to registers
-beyond the PDF, see [`HR199_255-beyond-spec.md`](HR199_255-beyond-spec.md)):
+beyond the PDF, see [`HR199_223-beyond-spec.md`](HR199_223-beyond-spec.md)):
 
 - **Smart Load** (Discharge tab; enable HR 179 bit 13, values HR 213-217) — default **Disable**;
   Start PV 0.5 kW, Start Volt 54 V / End 48 V, Start SOC 90 % / End 60 %.

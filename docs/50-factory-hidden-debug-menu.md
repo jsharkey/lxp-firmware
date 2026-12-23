@@ -155,7 +155,7 @@ doesn't take focus, so its editor has to be read in the code.
 |---|---|---|
 | 8 | `Customized Capacity` | **Not unreachable after all.** Common p1 draws it for a lead-acid battery with `Lead-acid Capacity: Custom` (HR 0 bits 10-14 = 31). It edits HR 147 directly ([HR147_148](wiring/ARM-UART5-dongle/HR147_148-battery-capacity.md)) |
 | 18 | `Battery Wake up` | Renders `YES?`. An action button whose Enter case only shows the "set ok" pop-up and writes nothing: an inert stub |
-| 23/24 | `Fan3 Max Speed` / `Fan3 Slope` | HR 246's low byte, stored but unused by the fan task ([HR199_255](wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md)) |
+| 23/24 | `Fan3 Max Speed` / `Fan3 Slope` | HR 246's low byte, stored but unused by the fan task ([HR224_255](wiring/ARM-UART5-dongle/HR224_255-beyond-spec.md)) |
 | 120 | `Dry Control` | A checkbox for byte `0x2000db39`, which nothing else reads ([docs/16](16-arm-io-map.md#the-dry-control-dry-contact-relay--status)) |
 
 ## How to see them in emulation

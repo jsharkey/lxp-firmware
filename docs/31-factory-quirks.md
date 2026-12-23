@@ -573,7 +573,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 
 ## Q19 — 18kPV write gates: HR 1 bit 3 (grid standard/type) and peak-shaving enable
 
-- **Area:** 18kPV dongle HR write ([`HR199_255`](wiring/ARM-UART5-dongle/HR199_255-beyond-spec.md#18kpv))
+- **Area:** 18kPV dongle HR write ([`HR199_223`](wiring/ARM-UART5-dongle/HR199_223-beyond-spec.md#18kpv), HR 232 in [`HR224_255`](wiring/ARM-UART5-dongle/HR224_255-beyond-spec.md#18kpv))
 - **Observed:** on FAAB-1Bxx:
   - HR 203 (grid regulation) and HR 205 (grid type) accept a value set chosen by **HR 1 bit 3**. With the bit set, they accept the US standards and the split-phase grid types; with it clear, the rest. HR 205 = 2 (`240V`) is never accepted.
   - HR 206/232 (peak-shaving power 1/2) are refused unless **HR 179 bit 7** (peak-shaving enable) is set.
@@ -904,7 +904,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 
 ## Q38 — GridBOSS HR 229 accepts a port enable it then drops
 
-- **What:** HR 229 holds each smart port's enable bits, bits 0-3 for smart load and 8-11 for AC couple (names inferred). A write that
+- **What:** HR 229 holds each smart port's enable bits, bits 0-3 for smart load and 8-11 for AC couple. A write that
   sets the bit for a mode the port isn't in gets a normal reply, but the bit stays 0. Changing the mode in HR 20 also clears the
   enable, and changing it back doesn't restore it.
 - **Expected:** an exception, as for other refused values.

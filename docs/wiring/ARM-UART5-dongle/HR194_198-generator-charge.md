@@ -24,7 +24,7 @@
   40.0-54.0 V on the 18kPV and 38.4 V up to HR 195 on the 6000XP.
 - **Start and end limit each other:** HR 197 stays above HR 196 on the 18kPV, and HR 194 and HR 196 are capped by the end value on
   the 6000XP and in the 12000XP's HMI editors.
-- **Cool-down is traced on the 18kPV** ([HR 237](HR199_255-beyond-spec.md#generator-cool-down)), as is its start/stop evaluator
+- **Cool-down is traced on the 18kPV** ([HR 237](HR224_255-beyond-spec.md#generator-cool-down)), as is its start/stop evaluator
   `sub_080130dc`. The dry-contact warm-up isn't traced on any model.
 
 ## 12000XP

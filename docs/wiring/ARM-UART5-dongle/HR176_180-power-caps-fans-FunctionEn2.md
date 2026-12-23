@@ -51,9 +51,9 @@ bits 7-15 are ours, from the HMI and LCD labels.
 
 - **HR 178:** low byte = **fan 1**, high byte = **fan 2**. In each byte bit 0 = `Slope` enable and bits 1-7 =
   `Max Speed` in % (`(speed << 1) | slope`). Fans 3-5 use the same byte format in **HR 246/247**
-  ([HR199_255](HR199_255-beyond-spec.md)). 12000XP and 6000XP only.
+  ([HR224_255](HR224_255-beyond-spec.md)). 12000XP and 6000XP only.
 - **HR 179:** the low half of a 32-bit word on the 12000XP and 6000XP; the 12000XP serves the high half as HR 226
-  ([HR199_255](HR199_255-beyond-spec.md)).
+  ([HR224_255](HR224_255-beyond-spec.md)).
 
 ### Rules a register map needs
 
@@ -168,7 +168,7 @@ the maximum is refused and the old one kept.
 - **HR 178** (probed over the dongle write path, fresh boot per value) is accepted only if **both** bytes have
   `Max Speed` in **10-100**; the slope bit is free. Otherwise exception 3 and neither byte is stored (`0x8d12`,
   `0x138d`, `0xcbca`, `0x0100`, `0xffff` rejected; `0x1514`, `0xc9c8`, `0x8d14`, `0x8dc9` stored byte for byte). HR 246/247
-  follow the same rule ([HR199_255](HR199_255-beyond-spec.md#writes-and-side-effects)).
+  follow the same rule ([HR224_255](HR224_255-beyond-spec.md#writes-and-side-effects)).
 - **A 10 % fan speed wouldn't survive a reboot.** The boot sanitizer `sub_08013808` resets a stored speed **< 11 or
   > 100** to 70 % and keeps the slope bit (static; not exercised on a persisted value).
 - **HR 179 with bits 11 and 13 both set** gets exception 3 (`0x08021658`) and the register keeps its value. Each bit
