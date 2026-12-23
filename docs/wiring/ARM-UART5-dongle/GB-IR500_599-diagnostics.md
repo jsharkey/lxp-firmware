@@ -124,7 +124,7 @@ On an inverter these numbers are something else, or aren't served ([IR521_598](I
 
 ## GridBOSS
 
-> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/61](../../61-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
@@ -252,4 +252,4 @@ Cleared as data arrives: 0 per-inverter SOC, 1 per-inverter voltage, 2 link sett
 
 ## History
 
-- [docs/61](../../61-gridboss-iaab.md) first listed IR 594, 596 and 600 as IAAB-13 only and IR 555, 595 and 597 as IAAB-16 only. That was the shift seen from outside.
+- [docs/62](../../62-gridboss-iaab.md) first listed IR 594, 596 and 600 as IAAB-13 only and IR 555, 595 and 597 as IAAB-16 only. That was the shift seen from outside.

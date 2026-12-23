@@ -22,7 +22,7 @@ The Modbus PDF reserves HR 17-19 on the inverters. On a GridBOSS, only the devic
 
 ## GridBOSS
 
-> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/61](../../61-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
+> Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
@@ -60,4 +60,4 @@ The Modbus PDF reserves HR 17-19 on the inverters. On a GridBOSS, only the devic
 
 ## History
 
-- [docs/61](../../61-gridboss-iaab.md) first described HR 19 as the device type only.
+- [docs/62](../../62-gridboss-iaab.md) first described HR 19 as the device type only.

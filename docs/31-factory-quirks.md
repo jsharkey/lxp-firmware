@@ -898,7 +898,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Expected:** the 400-590 (40.0-59.0 V) that HR 253 accepts, as its sibling HR 2030 / HR 251 does.
 - **Evidence:** func-06 writes through the factory write handlers in emulation (`0x0800EDC0` in `IAAB-16xx_20250925_APP_preENC`,
   `0x0800EFFC` in `IAAB-13xx_MIDBOX_M3_20250306_App`), every value 0-2999 and every 97th above, each from a fresh boot. The failing check
-  itself isn't located. Background: [docs/61](61-gridboss-iaab.md).
+  itself isn't located. Background: [docs/62](62-gridboss-iaab.md).
 - **Verdict:** write HR 253 instead. We don't reimplement this device, so there is nothing to replicate.
 - **Status:** confirmed in emulation on both images; no real-unit check.
 
