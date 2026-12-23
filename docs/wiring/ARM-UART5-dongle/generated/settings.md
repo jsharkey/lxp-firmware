@@ -15,7 +15,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | hex | — | — | — | — | — | 0x9ac0 | high | 1 | Writes are checked field by field. A change of battery type or power rating rewrites other settings, so write it first. |
 | 18kPV | hex | — | — | — | — | — | 0xc0 | high | 1.2 | Writes are checked field by field. |
 | 6000XP | hex | — | — | — | — | — | 0x9a80 | medium | 1 | Writes are checked field by field. A change of battery type or power rating rewrites other settings, so write it first. |
-| XR 60 | hex | — | — | — | — | — | 0x0 | low | 1.1 |  |
+| XR 60 | hex | — | — | — | — | — | 0x0 | high | 1.1 |  |
 | GridBOSS | hex | — | — | — | — | — | 0x0 | low | — | Refused with bits 8-9 = 3. An accepted write asks for a restart, so don't write it from a config. |
 
 ## HR 0 b0-4: Grid-protection default
@@ -110,7 +110,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | hex | — | — | — | — | 0-65535 | 0xb | high | 1 |  |
 | 18kPV | hex | — | — | — | — | 0-65535 | 0x0 | high | 1.1 |  |
 | 6000XP | hex | — | — | — | — | 0-65535 | 0xb | medium | 1 |  |
-| XR 60 | hex | — | — | — | — | 0-65535 | 0x0 | low | 6 |  |
+| XR 60 | hex | — | — | — | — | 0-65535 | 0x0 | high | 6 |  |
 | GridBOSS | hex | — | — | — | — | 0-65535 | 0x0 | low | — |  |
 
 ## HR 1 b0: Meter or CT
@@ -210,7 +210,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | hex | — | — | — | — | read-only | 0x7 | medium | — |  |
 | 18kPV | hex | — | — | — | — | read-only | 0x1b | medium | — |  |
 | 6000XP | hex | — | — | — | — | read-only | 0x12 | high | — |  |
-| XR 60 | hex | — | — | — | — | any value; not stored | — | medium | — |  |
+| XR 60 | hex | — | — | — | — | any value; not stored | — | high | — |  |
 | GridBOSS | hex | — | — | — | — | read-only | 0x16 | medium | — |  |
 
 ## HR 10 b0-7: DSP firmware version
@@ -222,7 +222,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | — | — | — | — | — | read-only | 0 | high | — | Relayed from the DSP by the safety CPU. |
 | 18kPV | — | — | — | — | — | read-only | — | high | — |  |
 | 6000XP | — | — | — | — | — | read-only | 0 | high | — |  |
-| XR 60 | — | — | — | — | — | any value; not stored | — | low | — |  |
+| XR 60 | — | — | — | — | — | any value; not stored | — | high | — |  |
 | GridBOSS | — | — | — | — | — | read-only | 0 | n/a (unused) | — |  |
 
 ## HR 10 b8-15: Firmware version code

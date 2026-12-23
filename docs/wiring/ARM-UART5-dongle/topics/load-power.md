@@ -147,7 +147,7 @@ IR 171-173 and 175 read a constant 0 (no RAM read). The LCD truncates the area 8
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 170 | Pload | W | 1 | 0 | no | high | no |
+| IR 170 | Pload | W | 1 | 0 | no | low name, medium unit | no |
 | IR 171 | Eload_day | kWh | 0.1 | 1 | no | low name, medium unit | no |
 | IR 172/173 | Eload_all | kWh | 0.1 | 1 | no | low name, medium unit | no |
 | IR 211 | Peps_port | — | — | — | no | n/a (not served) | no |
@@ -171,7 +171,7 @@ IR 171-173 and 175 read a constant 0 (no RAM read). The LCD truncates the area 8
 
 | field | basis |
 |---|---|
-| IR 170 | **high:** Monitor Center (XR 60) shows `pload170(W)`, which has the register number in its name for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also its 0.1 W word adds up in the energy counter IR 171, in every state |
+| IR 170 | **low name, medium unit:** the Monitor Center heads it `pload170(W)`, but for a real XR 60 it was 0 while the site's own sum of the other powers gave 52 W of load ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)), so which load it means stays open. Its 0.1 W word adds up in the energy counter IR 171, in every state |
 | IR 171, IR 172-173 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. Black-box: it counts 0.1 kWh from IR 170's word, in every state |
 | IR 211, IR 212, IR 213 | **n/a (not served):** the register answers a constant and reads no RAM |
 

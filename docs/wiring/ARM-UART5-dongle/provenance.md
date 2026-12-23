@@ -335,6 +335,7 @@ A model that has a screen still needs it: nothing here changes for the 12000XP, 
 | a list that isn't per model, such as the site's event names or the app's input table | no change |
 
 - **Never very high.** That needs a screen.
+- **Ranges.** This model's manual gives none, so `tools/dongle_data.py --esphome` also accepts what a write takes, narrowed to what the app and the site offer for the model.
 - **`traced` stays `no`,** as it means an HMI or LCD trace.
 - **The basis cell still says what we haven't traced.** High is about what the register is, not about how well a setting works.
 - **The XR 60's unit** is on EG4's public demo station, fetched 2026-12-23 (`lxp-factory/firmware_archive/eg4_demo/`, private): firmware `FCAA-080A`, a newer release than the

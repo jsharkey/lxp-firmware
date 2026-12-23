@@ -612,14 +612,14 @@ Emulated boot: HR 9 = `4608` (`0x1200`), HR 10 = `256` (`0x0100`). **Writes** (`
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 0 | Model (low word) | hex | 1 | 0 | no | low | (0x0) |
+| HR 0 | Model (low word) | hex | 1 | 0 | no | high | (0x0) |
 | HR 0 b0-4 | GridDefaultSel | enum | — | — | no | low | Modbus 0-31 (0) |
 | HR 0 b5-7 | PowerRatingCode | enum | — | — | no | high | Modbus 0-7 (0) |
 | HR 0 b8-9 | BatteryType | enum | — | — | no | high | Modbus 0-3 (0) |
 | HR 0 b10-14 | LithiumType | enum | — | — | no | low | Modbus 0-31 (0) |
 | HR 0 b10-14 | LeadAcidCapacity | enum | — | — | no | low | Modbus 0-31 (0) |
 | HR 0 b15 | ModelLow_b15 | — | — | — | no | low | Modbus 0-1 (0) |
-| HR 1 | Model (high word) | hex | 1 | 0 | no | low | Modbus 0-65535 (0x0) |
+| HR 1 | Model (high word) | hex | 1 | 0 | no | high | Modbus 0-65535 (0x0) |
 | HR 1 b0 | AFCIPollEn | enum | — | — | no | low | Modbus 0-1 (0) |
 | HR 1 b1-2 | MeterBrand | enum | — | — | no | low | Modbus 0-3 (0) |
 | HR 1 b3 | ModelHigh_b3 | bool | — | — | no | high | Modbus 0-1 (0) |
@@ -627,8 +627,8 @@ Emulated boot: HR 9 = `4608` (`0x1200`), HR 10 = `256` (`0x0100`). **Writes** (`
 | HR 2-6 | SN[0..9] | ASCII | — | — | no | low | any value; not stored (0) |
 | HR 7/8 | FWCode[0..3] | ASCII | — | — | no | high | any value; not stored |
 | HR 9 b0-7 | Slave Ver | — | 1 | 0 | no | low | any value; not stored |
-| HR 9 b8-15 | Com Ver | hex | 1 | 0 | no | medium | any value; not stored |
-| HR 10 b0-7 | Cntl Ver | — | 1 | 0 | no | low | any value; not stored |
+| HR 9 b8-15 | Com Ver | hex | 1 | 0 | no | high | any value; not stored |
+| HR 10 b0-7 | Cntl Ver | — | 1 | 0 | no | high | any value; not stored |
 | HR 10 b8-15 | FWVer | — | 1 | 0 | no | low | any value; not stored |
 
 <!-- End of the generated part. -->
@@ -662,13 +662,14 @@ The scripts recognise this model by code 12 with firmware `FCAA` ([docs/65](../.
 
 | field | basis |
 |---|---|
-| HR 0, HR 0 b0-4 | **low:** the Modbus PDF has no row for it; the firmware reads parts of this word (see the bit rows) |
+| HR 0, HR 1 whole | **high:** Monitor Center (XR 60) shows `0x1098E80` as the model code of a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)), and its power rating, battery type and US version are at the bits that our firmware reads them from |
+| HR 0 b0-4 | **low:** the Modbus PDF has no row for it; the firmware reads parts of this word (see the bit rows) |
 | HR 0 b5-7 | **high:** Monitor Center (XR 60) shows 18 kW for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)), whose model code `0x01098E80` has 4 here and the top bit in HR 1 bit 8, so 12. Also our image works out 18 kW limits from 12 |
 | HR 0 b8-9 | **high:** Monitor Center (XR 60) calls the battery of a real XR 60 `LITHIUM` ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)), and its model code `0x01098E80` has 2 here. Also the firmware does use the BMS data only when this is 2 or more (`0x08067698`) |
 | HR 0 b10-14 | **low:** the Modbus PDF has no row and the XR 60 manual does not name it, but the CAN dispatcher `0x08034cf8` does pick the battery parser from these bits |
 | HR 0 b10-14 | **low:** no lead-acid use of these bits was traced |
 | HR 0 b15 | **low:** the Modbus PDF has no row for it; the firmware reads parts of this word (see the bit rows) |
-| HR 1, HR 1 b0, HR 1 b1-2, HR 1 b15 | **low:** the Modbus PDF has no row for it; its use is not traced |
+| HR 1 b0, HR 1 b1-2, HR 1 b15 | **low:** the Modbus PDF has no row for it; its use is not traced |
 | HR 1 b3 | **high:** Monitor Center (XR 60) has `usVersion` 1 for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)), whose model code `0x01098E80` has this bit set. Also black-box: it decides which grid types and grid codes a write takes, the US ones when set |
 
 ### HR 2-6 — SN (device serial number)
@@ -713,8 +714,9 @@ The scripts recognise this model by code 12 with firmware `FCAA` ([docs/65](../.
 | field | basis |
 |---|---|
 | HR 9 low | **low:** Modbus PDF only; filled from another CPU at run time |
-| HR 9 high | **medium:** serves 7, matching the image's own file name (`FCAA-07xx`) |
-| HR 10 low, HR 10 high | **low:** Modbus PDF only; filled from another CPU at run time |
+| HR 9 high | **high:** Monitor Center (XR 60) shows `FCAA-080A` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also serves 7 here, matching the image's own file name (`FCAA-07xx`) |
+| HR 10 low | **high:** Monitor Center (XR 60) has `fwVersion` 10 beside `FCAA-080A` ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)), so the last two digits are this byte in hex. Also it is filled from the DSP, whose image is named `FCAA-xx09` for the release we traced |
+| HR 10 high | **low:** Modbus PDF only; filled from another CPU at run time |
 
 ## GridBOSS
 

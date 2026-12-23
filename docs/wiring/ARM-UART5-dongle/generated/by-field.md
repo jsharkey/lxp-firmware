@@ -140,7 +140,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `BatStatus9_BMS` | A status word that the Modbus PDF gives to the BMS. | — | — | IR 94? | IR 94 | — | [bms](../topics/bms.md) |
 | `HardwareStraps` | Hardware version bits, read from the code only: bits 0-1, 3-4 and 6-8 come from DSP pins, bits 12-14 from an ARM analog input. | — | — | — | IR 78 | — | [diagnostics](../topics/diagnostics.md) |
 | `Paccouple` | Power coming in from an AC-coupled PV inverter. Never negative. The name is ours. | **IR 153** | **IR 153** | **IR 153** | **IR 153** | — | [ac-couple-smart-load](../topics/ac-couple-smart-load.md) |
-| `Pload` | Total load power. Never negative. | IR 170 | **IR 170** | IR 170 | **IR 170** | — | [load-power](../topics/load-power.md) |
+| `Pload` | Total load power. Never negative. | IR 170 | **IR 170** | IR 170 | IR 170 | — | [load-power](../topics/load-power.md) |
 | `Eload_day` | Energy used by the load today. The inverter's own sum of Pload. The name is ours. | — | **IR 171** | — | IR 171 | — | [load-power](../topics/load-power.md) |
 | `Eload_all` | Energy used by the load over the unit's life. The inverter's own sum of Pload. The name is ours. | — | **IR 172** | — | IR 172 | — | [load-power](../topics/load-power.md) |
 | `StatusBits174` | Internal status bits of unknown meaning. The name is ours. | IR 174 | IR 174? | IR 174? | — | — | [diagnostics](../topics/diagnostics.md) |
@@ -226,14 +226,14 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `ArmEventCount` | Counts events in one module of the ARM firmware, 1 to 65534. Which events is not known. | — | — | — | IR 152 | — | [arc-fault](../topics/arc-fault.md) |
 | `ParallelStartReason` | Why a parallel system isn't allowed to start (1-13). 2, 3 and 4 go with warnings 12, 13 and 15; the rest aren't decoded. | — | — | — | IR 151 | — | [arc-fault](../topics/arc-fault.md) |
 | `ACSource` | Which source the unit has selected. 1 is also the fallback, so it doesn't prove the grid is up. | — | — | — | — | IR 126 | [gridboss-status](../topics/gridboss-status.md) |
-| `ModelLow` | Low half of the 32-bit model code. Screens show the code in hex. The bit fields are listed separately. | **HR 0** | **HR 0** | HR 0 | HR 0 | HR 0 | [identity](../topics/identity.md) |
+| `ModelLow` | Low half of the 32-bit model code. Screens show the code in hex. The bit fields are listed separately. | **HR 0** | **HR 0** | HR 0 | **HR 0** | HR 0 | [identity](../topics/identity.md) |
 | `GridDefaultSel` | The grid rule, which picks the grid-protection defaults that the unit loads. The name is ours; the Monitor Center calls it Rule. | HR 0 b0-4 | **HR 0 b0-4** | HR 0 b0-4 | HR 0 b0-4 | HR 0 b0-4 | [identity](../topics/identity.md) |
 | `PowerRatingCode` | Which rated power the unit uses. The codes depend on the model. The name is ours; the Monitor Center calls it Power Rating. | **HR 0 b5-7** | **HR 0 b5-7** | HR 0 b5-7 | **HR 0 b5-7** | HR 0 b5-7 | [identity](../topics/identity.md) |
 | `BatteryType` | The kind of battery. | **HR 0 b8-9** | **HR 0 b8-9** | **HR 0 b8-9** | **HR 0 b8-9** | HR 0 b8-9 | [identity](../topics/identity.md) |
 | `LithiumType` | The brand of the lithium battery, which picks the protocol to talk to it. The names of the codes differ between sources. | **HR 0 b10-14** | **HR 0 b10-14** | **HR 0 b10-14** | HR 0 b10-14 | HR 0 b10-14 | [identity](../topics/identity.md) |
 | `LeadAcidCapacity` | The capacity of the lead-acid battery. Custom takes it from HR 147. | **HR 0 b10-14** | HR 0 b10-14 | **HR 0 b10-14** | HR 0 b10-14 | HR 0 b10-14 | [identity](../topics/identity.md) |
 | `ModelLow_b15` | A bit of unknown meaning. The name is ours. | HR 0 b15 | HR 0 b15 | HR 0 b15 | HR 0 b15 | HR 0 b15 | [identity](../topics/identity.md) |
-| `ModelHigh` | High half of the 32-bit model code. Screens show the code in hex. The bit fields are listed separately. | **HR 1** | **HR 1** | HR 1 | HR 1 | HR 1 | [identity](../topics/identity.md) |
+| `ModelHigh` | High half of the 32-bit model code. Screens show the code in hex. The bit fields are listed separately. | **HR 1** | **HR 1** | HR 1 | **HR 1** | HR 1 | [identity](../topics/identity.md) |
 | `AFCIPollEn` | Whether the unit measures the grid with a meter or with CTs, or on some models whether it polls the arc-fault board. The name is ours. | HR 1 b0 | **HR 1 b0** | HR 1 b0 | HR 1 b0 | HR 1 b0 | [identity](../topics/identity.md) |
 | `MeterBrand` | The brand of the grid meter. | HR 1 b1-2 | **HR 1 b1-2** | HR 1 b1-2 | HR 1 b1-2 | HR 1 b1-2 | [identity](../topics/identity.md) |
 | `ModelHigh_b3` | What it does differs by model. The name is ours. | HR 1 b3 | **HR 1 b3** | HR 1 b3 | **HR 1 b3** | HR 1 b3 | [identity](../topics/identity.md) |
@@ -241,8 +241,8 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `SN` | The unit's serial number: ten ASCII characters, two per register, the first in the low byte. Treat it as private, and as plain text: nothing uses the meaning of the characters. | **HR 2** | **HR 2** | **HR 2** | HR 2 | **HR 2** | [identity](../topics/identity.md) |
 | `FWCode` | Four ASCII characters, two per register, the first in the low byte. It is the part of the firmware version before the dash. The name is ours. | **HR 7** | **HR 7** | **HR 7** | **HR 7** | **HR 7** | [identity](../topics/identity.md) |
 | `SlaveVer` | Firmware version of the redundant (safety) CPU. | HR 9 b0-7 | HR 9 b0-7 | **HR 9 b0-7** | HR 9 b0-7 | HR 9 b0-7 | [identity](../topics/identity.md) |
-| `ComVer` | Firmware version of the communication CPU (ARM), a constant of each build. It decides the unit of HR 176. | HR 9 b8-15 | HR 9 b8-15 | **HR 9 b8-15** | HR 9 b8-15 | HR 9 b8-15 | [identity](../topics/identity.md) |
-| `CntlVer` | Firmware version of the control CPU (DSP). Screens show it as two hex digits at the end of the version. | **HR 10 b0-7** | **HR 10 b0-7** | **HR 10 b0-7** | HR 10 b0-7 | HR 10 b0-7 | [identity](../topics/identity.md) |
+| `ComVer` | Firmware version of the communication CPU (ARM), a constant of each build. It decides the unit of HR 176. | HR 9 b8-15 | HR 9 b8-15 | **HR 9 b8-15** | **HR 9 b8-15** | HR 9 b8-15 | [identity](../topics/identity.md) |
+| `CntlVer` | Firmware version of the control CPU (DSP). Screens show it as two hex digits at the end of the version. | **HR 10 b0-7** | **HR 10 b0-7** | **HR 10 b0-7** | **HR 10 b0-7** | HR 10 b0-7 | [identity](../topics/identity.md) |
 | `FWVer` | A constant 1 of unknown meaning. No screen shows it. | HR 10 b8-15 | HR 10 b8-15 | HR 10 b8-15 | HR 10 b8-15 | HR 10 b8-15 | [identity](../topics/identity.md) |
 | `ResetSetting_EnergyRecordClr` | Clears the energy counters and the running time. Write 1 to run it. It is a command, not a stored bit. | HR 11 b0 | HR 11 b0 | HR 11 b0 | HR 11 b0 | HR 11 b0 | [commands](../topics/commands.md) |
 | `ResetSetting_AlltoDefault` | Puts all settings back to their defaults. Write 1 to run it. It is a command, not a stored bit. | **HR 11 b1** | **HR 11 b1** | **HR 11 b1** | **HR 11 b1** | **HR 11 b1** | [commands](../topics/commands.md) |

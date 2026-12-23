@@ -162,7 +162,7 @@ IR:
   151: {field: ParallelStartReason, rating: low}
   152: {field: ArmEventCount, unit: count, scale: 1, decimals: 0, rating: low}
   153: {field: Paccouple, unit: W, scale: 1, decimals: 0, rating: high, note: "The power flowing in at the generator port with AC couple on, above about 135 W."}
-  170: {field: Pload, unit: W, scale: 1, decimals: 0, rating: high, note: "The energy counter IR 171 adds it up in every state."}
+  170: {field: Pload, unit: W, scale: 1, decimals: 0, rating: {name: low, unit: medium}, note: "The energy counter IR 171 adds it up in every state."}
   171: {field: Eload_day, unit: kWh, scale: 0.1, decimals: 1, rating: {name: low, unit: medium}, note: "Counts in every state."}
   172: {field: Eload_all, unit: kWh, scale: 0.1, decimals: 1, rating: {name: low, unit: medium}}
   174: {field: DspSettingsFail, rating: low}
@@ -195,7 +195,7 @@ not_served: {IR: "109-112, 193-204, 211-213, 400-519, 554, 568-576, 582, 600-899
 always_0: {IR: 147}
 not_assessed: {IR: "521-553, 555-567, 577-581, 583-598", HR: "199-200, 230-231, 235-236, 238-245, 248-252"}
 HR:
-  0: {field: ModelLow, unit: hex, scale: 1, decimals: 0, rating: low, default: 0x0}
+  0: {field: ModelLow, unit: hex, scale: 1, decimals: 0, rating: high, default: 0x0}
   0 b0-4: {field: GridDefaultSel, unit: enum, rating: low, range: {write: 0-31}, default: 0}
   0 b5-7: {field: PowerRatingCode, unit: enum, rating: high, range: {write: 0-7}, default: 0, note: "The low three bits of a four-bit code; the top one is HR 1 bit 8. The power limits set by code 12 are those of an 18 kW unit, and EG4's Monitor Center scripts take code 12 as this model's."}
   0 b8-9: {field: BatteryType, unit: enum, rating: high, range: {write: 0-3}, default: 0, note: "The firmware uses the BMS data only at 2 or more."}
@@ -203,7 +203,7 @@ HR:
     - {field: LithiumType, unit: enum, rating: low, when: HR 0 bits 8-9 = 2, range: {write: 0-31}, default: 0}
     - {field: LeadAcidCapacity, unit: enum, rating: low, when: HR 0 bits 8-9 = 1, range: {write: 0-31}, default: 0, note: "No use of these bits for lead-acid was traced."}
   0 b15: {field: ModelLow_b15, rating: low, range: {write: 0-1}, default: 0}
-  1: {field: ModelHigh, unit: hex, scale: 1, decimals: 0, rating: low, range: {write: 0-65535}, default: 0x0}
+  1: {field: ModelHigh, unit: hex, scale: 1, decimals: 0, rating: high, range: {write: 0-65535}, default: 0x0}
   1 b0: {field: AFCIPollEn, unit: enum, rating: low, range: {write: 0-1}, default: 0}
   1 b1-2: {field: MeterBrand, unit: enum, rating: low, range: {write: 0-3}, default: 0, note: "What it means here isn't traced."}
   1 b3: {field: ModelHigh_b3, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "The US version: EG4's demo unit has it set."}
@@ -211,8 +211,8 @@ HR:
   2: {field: SN, unit: ASCII, rating: low, range: {write: ignored}, default: 0}
   7: {field: FWCode, unit: ASCII, rating: high, range: {write: ignored}}
   9 b0-7: {field: SlaveVer, scale: 1, decimals: 0, rating: low, range: {write: ignored}}
-  9 b8-15: {field: ComVer, unit: hex, scale: 1, decimals: 0, rating: medium, range: {write: ignored}}
-  10 b0-7: {field: CntlVer, scale: 1, decimals: 0, rating: low, range: {write: ignored}}
+  9 b8-15: {field: ComVer, unit: hex, scale: 1, decimals: 0, rating: high, range: {write: ignored}}
+  10 b0-7: {field: CntlVer, scale: 1, decimals: 0, rating: high, range: {write: ignored}}
   10 b8-15: {field: FWVer, scale: 1, decimals: 0, rating: low, range: {write: ignored}}
   11 b0: {field: ResetSetting_EnergyRecordClr, unit: command, rating: low, range: {write: command}}
   11 b1: {field: ResetSetting_AlltoDefault, unit: command, rating: high, range: {write: command}}

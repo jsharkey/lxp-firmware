@@ -31923,9 +31923,12 @@
      "unit": "W",
      "scale": 1,
      "decimals": 0,
-     "rating": "high",
+     "rating": {
+      "name": "low",
+      "unit": "medium"
+     },
      "note": "The energy counter IR 171 adds it up in every state.",
-     "high": true
+     "high": false
     },
     {
      "space": "IR",
@@ -32339,9 +32342,9 @@
      "unit": "hex",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "high",
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 1.1
     },
     {
@@ -32509,12 +32512,12 @@
      "unit": "hex",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "high",
      "range": {
       "write": "0-65535"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -32649,11 +32652,11 @@
      "unit": "hex",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "ignored"
      },
-     "high": false,
+     "high": true,
      "tranche": "—"
     },
     {
@@ -32664,11 +32667,11 @@
      "field": "CntlVer",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "high",
      "range": {
       "write": "ignored"
      },
-     "high": false,
+     "high": true,
      "tranche": "—"
     },
     {

@@ -905,7 +905,10 @@ class Esphome(yaml.SafeLoader):
 Esphome.add_multi_constructor("!", lambda loader, suffix, node: None)
 
 
-def check_number(item, e, value, subs):
+NO_SCREEN = {"XR 60"}  # its manual gives no ranges either, so EG4's own for the model may narrow what a write takes
+
+
+def check_number(item, e, value, subs, model):
     """What a number entity gets wrong about its register."""
     out, scale = [], e.get("scale", 1)
     unit = value(item.get("unit_of_measurement"))
@@ -927,6 +930,13 @@ def check_number(item, e, value, subs):
     # where the write takes more, what EG4's site and app both offer for the model will do too
     limits = e.get("range", {})
     eg4 = [round(v * scale, 6) for v in span(limits["site"])] if "site" in limits and limits["site"] == limits.get("app") else None
+    if model in NO_SCREEN and want:
+        for names in (("app", "site"), ("app",), ("site",)):  # both, or whichever is there
+            spans = [span(limits[n]) for n in names if n in limits]
+            if spans:
+                narrow = [max([want[0], *(round(s[0] * scale, 6) for s in spans)]), min([want[1], *(round(s[1] * scale, 6) for s in spans)])]
+                if got == narrow:
+                    return out
     if want and got != want and not (got == eg4 and want[0] <= got[0] and got[1] <= want[1]):
         out.append(f"range {value(item['min_value'])}-{value(item['max_value'])}, the data says {want[0]}-{want[1]}")
     return out
@@ -945,7 +955,7 @@ def compare_esphome(root, fields, models):
             for file in sorted(set(re.findall(r"#\s+via: lxp-firmware/docs/wiring/ARM-UART5-dongle/([^\s#]+)", h.read()))):
                 if not os.path.exists(os.path.join(old.DIR, file)):
                     errors.append(f"{os.path.relpath(path, root)}: via: no such file: {file}")
-    for m in ("12000XP", "18kPV", "6000XP"):
+    for m in ("12000XP", "18kPV", "6000XP", "XR 60"):
         d = os.path.join(root, FILES[m])
         top = read(os.path.join(d, f"{FILES[m]}.yaml"))
         subs = {k: v for doc in shared.values() for k, v in (doc.get("substitutions") or {}).items()}
@@ -1005,7 +1015,7 @@ def compare_esphome(root, fields, models):
                             if got[n:n + 1] != [want_]:
                                 errors.append(f"{where}: bit {n}: {got[n:n + 1]}, the data says {want_}")
                     if section == "number":
-                        errors += [f"{where}: {x}" for x in check_number(item, hit, value, subs)]
+                        errors += [f"{where}: {x}" for x in check_number(item, hit, value, subs, m)]
                     if section == "select":
                         offers = options(fields[hit["field"]], hit)
                         shown = {code: text for text, code in value(item["optionsmap"]).items()}
