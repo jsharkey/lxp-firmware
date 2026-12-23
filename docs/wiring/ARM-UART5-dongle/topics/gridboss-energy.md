@@ -130,7 +130,7 @@ devices but count different things, so a wrong device type gives believable numb
 | which port | proven: each counter adds up the power behind the matching IR 26-41 register, whose port is [identified there](gridboss-voltages-powers.md#why-these-ratings-ir-26-41) |
 | 0.1 kWh | proven: one count is 7 200 000 steps of 0.1 W, taken twice a second, which is 360 kJ. The half second is confirmed by the clock, which the same task moves on by one second every two passes |
 | import and export | the site calls IR 46 and 76/77 energy to the grid, and IR 48 and 80/81 energy from it |
-| IR 50, IR 84/85 | the community map calls these unknown. The trace is the only source |
+| IR 50, IR 84/85 | the community map calls these unknown. The trace is the only source for the numbers; EG4's data page has generator energy, by name |
 
 ## Evidence
 
@@ -143,6 +143,7 @@ devices but count different things, so a wrong device type gives believable numb
 | IR 52-66 | community map | smart-load and AC-couple energy, ports 1-4 | same quantities and order, labelled L1 |
 | IR 68-117 | community map | lifetime versions | same, 32-bit, 0.1 kWh, labelled L1 |
 | IR 50, IR 84/85 | community map | — | unknown |
+| IR 42-117 | EG4's GridBOSS data page | `eLoadTodayL1`, `eGenTodayL1`, `eGenTotalL1` … | every quantity in our map, generator energy included. L1 names only, headed without a leg ("eNBU Day"). No register numbers |
 
 ### How a count is made
 

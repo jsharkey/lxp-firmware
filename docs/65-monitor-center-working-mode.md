@@ -158,6 +158,19 @@ Its ranges for a 48 V system. With XR 60s as the inverters, all the port voltage
 48 V. The site can't enter that start. It looks as if the AC couple limits were copied. ✅ The page contradicts itself: its own hint says the start must be at least
 2 V above the end, but its limits are 40-52 V for the start and 48-59 V for the end.
 
+### The GridBOSS's stored-data page
+
+`/web/analyze/midboxData`, fetched on 2026-12-23 with no GridBOSS on the account, so it gives column names but no values and no register numbers
+(`lxp-factory/firmware_archive/eg4_hunt/`).
+
+- ✅ **It covers the same quantities as our IR 1-130:** grid, generator, backup, non-backup and smart port voltage, current and power per leg, energy per day and
+  in total, faults, warnings and the three frequencies. `load` in EG4's field names is headed "NBU", non-backup, which is our trace of IR 12, 13, 28, 29, 42 and 68.
+- **Generator energy is there** (`eGenTodayL1`, `eGenTotalL1`). The community map calls IR 50 and IR 84/85 unknown; our trace has them as generator energy.
+- **Energy fields are named L1 only,** and headed without a leg. That fits our trace: L1 and L2 are already added, and the registers between read 0.
+- 🟡 **`internalFault` has no register in our map.** IR 120-121, just before the fault code, are the likeliest place, but our images always leave them 0.
+- **The GridBOSS Mini has two smart ports:** the page hides ports 3 and 4 on it.
+- The columns stop there: nothing from IR 500-599, and no relay state.
+
 ## When settings appeared
 
 The site shows some settings only from a certain firmware on. That dates them, by the two bytes of the version (HR 9 high byte first). 🟡 for all:
@@ -323,6 +336,17 @@ get the register back:
 from 20/20. 🟡 On the XPs they fit our IR 232, 211 and 212 by name. All three read 0 here, on a unit with no smart load, so there is no value to check. That we serve none of
 them on the 18kPV is as expected: we traced an older image.
 
+## What the signed-in site doesn't give (2026-12-23)
+
+Tried with `eg4_session.js inputs` and `hunt`, so nobody needs to repeat them:
+
+- **Raw input registers:** `remoteRead/readInput` answered HTTP 400 to a register range and to every name tried, even `INPUT_HP_TEST_RESULT_1`, which a site
+  script expects back. No saved page calls it, so its accepted names are unknown.
+- **Setting templates** (`template/list`): none for the XR 60, FlexBOSS 18 or 21, 12kPV, 18kPV or 12000XP.
+- **Firmware:** the lists by model add no files. They do confirm that `FCAA` is `FLEX_BOSS_100` and `IAAB` is `POWER_HUB`.
+- **Dongle settings:** `readDatalogParam/read` answers `FIRMWARE_VERSION` and `INPUT_INTERVAL`, and refuses four guesses. The dongle on the online 12000XP runs `V2.07` and
+  uploads every 120 (seconds, we assume).
+
 ## Doing it again
 
 With `lxp-factory` checked out beside this repo:
@@ -339,4 +363,4 @@ For a newly saved page, add it to `PAGES` in the tool.
   many of them, but their labels and ranges are on the older *Remote Set* pages.
 - **The same read of an 18kPV** (`names --each`) would settle its own registers and the HR 226 question. Only a 12000XP was online.
 - **The 18kPV's `BatStatus5` and `BatStatusInv`** come from a register we haven't found ([bms](wiring/ARM-UART5-dongle/topics/bms.md#conflicts)).
-- **The GridBOSS's live page** wasn't saved: the site only loads that part for an account with a GridBOSS.
+- **The GridBOSS's live page** wasn't saved: the site only loads that part for an account with a GridBOSS. Its stored-data page was ([above](#the-gridbosss-stored-data-page)).

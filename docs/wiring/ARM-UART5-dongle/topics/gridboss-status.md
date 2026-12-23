@@ -336,6 +336,8 @@ HR 9's high byte is the version. We have only these three images:
 |---|---|---|---|
 | IR 0, IR 120-127 | community map (`pylxpweb` 0.9.40) | — | not listed |
 | IR 128 | community map | `phaseLockFreq` | phase-lock loop frequency, 0.01 Hz |
+| IR 128-130 | EG4's GridBOSS data page | `phaseLockFreq`, `gridFreq`, `genFreq` | the same three names, no register numbers |
+| IR 120-121 | EG4's GridBOSS data page | `internalFault` | 🟡 our guess, by position before the fault code and by elimination. The page has no register numbers, and our images keep both at 0 |
 | IR 129 | community map | `gridFreq` | grid frequency, 0.01 Hz |
 | IR 130 | community map | `genFreq` | generator frequency, 0.01 Hz |
 | IR 122-125 | GridBOSS manual v2.0.8 | `E004`-`E013`; `W000`, `W003`, `W006`, `W015`-`W018` | the codes and their causes, not a register |
