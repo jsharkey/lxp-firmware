@@ -453,22 +453,26 @@ toggling HR 226 bits).
   transmit drain (`FUN_00098a48`) zeroes the peak-hold after each send.
 - A unit with DSP flag `ade9` bit 2 set (source not traced; likely "no own CT
   reading"), paralleled and with ≥ 2 units counted, **replaces its own CT reading**
-  with the master's value for its phase. It multiplies by 100, splits evenly over
-  its two legs (`ac0a`/`ac0c`), and runs its export / self-consumption control on
+  with the master's value for its phase. It multiplies by 100, **divides by the number
+  of units running on that phase** (high byte of `b082` + phase, counted by
+  `FUN_0009413c`), splits the rest evenly over its two legs (`ac0a`/`ac0c`),
+  and runs its export / self-consumption control on
   that. The read goes through the `b080` base plus an offset, which is why a plain
   cross-reference of `b088` shows no reader.
 
 So the one unit wired to the grid CT effectively lends its reading to all units.
-Each runs its own grid-power loop on the same number and so responds to the same
-error. Load sharing then comes from identical loops, not from targets.
+Each runs its own grid-power loop on an equal share of the same number. Load sharing
+comes from that division plus identical loops; no per-unit power targets are sent.
 
 ### 9.3 Unit staging: the master decides how many units run
 
 On every slot cycle the master polls item 0x12, carrying the run mask `b0a0` and
 the flags `b413`. Each slave answers item 0x13 with:
 - word 1: its own grid-CT `ac64`, only if it has a valid CT, saturated ±32767;
-- word 2: the product `b30c · abc6`, capped 0xffff (likely its own power; not
-  pinned);
+- word 2: `b30c · abc6 / 10000`, capped 0xffff. `abc6` is the battery voltage in
+  0.01 V and `b30c` a battery charge-current limit in 0.1 A, the one used when the
+  generator is the source. So this is the **battery charge power the unit may ask
+  for**, in 10 W, not its own output;
 - word 3: flags. Bit 0 = "available for staging" (`b2c0` bit 0x4000), bit 1 =
   `add2` high bit 0, plus status bits from `ade0`.
 
@@ -487,8 +491,9 @@ bit is set **and** it is itself available does it set its run flag (`b426` bit 3
 On-grid with the run flag clear, `FUN_0009e0aa` sets `adc0` bit 1. `FUN_0009010b`
 then clears the converter-enable bits `afa0` bit 5 / bit 30 and calls the RAM
 routine `0x9d4d` with argument 0. **Inferred:** at light load surplus units drop
-to standby, and they are woken as the load grows, in steps of "30" of the reported
-unit (3 kW if the words are in 100 W, which the /100 scaling of `ac64` suggests).
+to standby, and they are woken as the load grows, in steps of 30
+reported units. Both words are in 10 W (powers are 0.1 W inside the DSP, and `ac64`
+is that / 100), so a step is 300 W.
 
 ### 9.4 What this means for us
 
@@ -527,3 +532,7 @@ after 24 records, even when the next address is contiguous. The `docs/07` recipe
 the GitHub release page and API were refused here). Function names above
 (`FUN_000xxxxx`) are Ghidra's for this image. They are **not** the xx07 names used
 in older DSP docs. A working download and the 6000XP DSP's hex layout are in docs/56 §5.
+
+> **Corrected 2026-12** (12000XP DSP `CEAA-xx09`, read again with the fixed Ghidra module, not run): §9.2 left out the division by
+> units on the phase, and §9.3 had word 2 without its / 10000 and the step as 3 kW. The old module hid the divisions
+> ([docs/56](56-6000xp-dsp-ingest-vs-12000xp.md#ghidra-setup-used)).

@@ -337,7 +337,7 @@ Only HR 227 and 228 are traced on the LCD.
 | HR 229 | (unknown) | — | — | — | no | n/a (not served) | — |
 | HR 232 | PeakShavingPower2 | kW | 0.1 | 1 | no | low | 0-255 while HR 179 bit 7 is set, else refused (0) |
 | HR 234 | (unknown) | — | — | — | no | low | writes refused (0) |
-| HR 237 | GenCoolTime | min | 1 | 0 | no | medium | 1-255 (4) |
+| HR 237 | GenCoolTime | min | 0.1 | 1 | no | medium | 1-255 (4) |
 | HR 246 lo b0 | Fan3Slope | — | — | — | no | n/a (not served) | — |
 | HR 246 lo b1-7 | Fan3MaxSpeed | — | — | — | no | n/a (not served) | — |
 | HR 246 hi b0 | Fan4Slope | — | — | — | no | n/a (not served) | — |
@@ -378,7 +378,7 @@ Only HR 227 and 228 are traced on the LCD.
 | HR 229 | **n/a (not served):** the register answers a constant and reads no RAM |
 | HR 232 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Writes are refused until HR 179 bit 7 is set, then 0-255 is accepted |
 | HR 234 | **low:** served, but the meaning is not traced |
-| HR 237 | **medium:** the manual names a generator cooldown time in minutes, and the DSP counts it as value × 60000 ticks of its 1 ms timer (📖). It treats anything under 4 as 4 |
+| HR 237 | **medium:** the manual names a generator cooldown time in minutes, and the DSP counts it as value × 60 000 ticks of 100 µs, so 0.1 min (📖, [below](#generator-cool-down)). It treats anything under 4 as 4 |
 | HR 246 lo b0, HR 246 lo b1-7, HR 246 hi b0, HR 246 hi b1-7, HR 247 b0, HR 247 b1-7 | **n/a (not served):** the register answers a constant and reads no RAM |
 | HR 253 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Served; its use is not traced |
 | HR 254 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Its limits of 20-100 look like a percentage, not a voltage |
@@ -508,6 +508,7 @@ p.57). Either could be what `Gen Quick Charge Start` triggers; the trace doesn't
 | 12000XP (`ceaa-07xx`) | ARM `sub_0801887c`, limit `0x2000d954`, counter `0x2000d95c` | HR 237 × 300 ticks of 20 ms |
 | 6000XP (`ccaa-xx12xx`; same code in `ccaa-xx15xx`) | ARM @`0x0801190c`, limit `0x2000725c`, counter `0x20007264`; not pushed to the DSP | HR 237 × 300 ticks of 20 ms |
 | 18kPV (`FAAB-1Bxx` + DSP `FAAB-xx1C`) | DSP `0x83878`, value `0x11737`, counter `0x10056` | HR 237 × 60 000 ticks of 100 µs |
+| XR 60 (`FCAA-07xx` + DSP `FCAA-xx09`) | DSP `FUN_0000bf43`, value `0x12b3f`, counter `0x11b28` | HR 237 × 60 000 ticks of 100 µs |
 
 **The 18kPV sequence.** The ARM starts and stops the generator; the DSP applies HR 237.
 
@@ -527,6 +528,8 @@ p.39. The unloaded run (Overview p.38) exists too, but its 2 min are fixed.
 - **Tick:** `0x83878` is in the routine loaded at `0x837ae` that runs from RAM `0xbfae`. The ePWM1 interrupt calls it on every second
   pass (toggle `0x10029`). TBPRD is 1500, up-down, one interrupt per period, on a 60 MHz ePWM clock: 20 kHz, halved to 10 kHz. The
   120 MHz system clock behind that is the one the firmware passes to its own timer setup.
+- **Tick on the XR 60:** the same arrangement. The ePWM1 interrupt `FUN_0000d7f0` runs the routine on every second pass (toggle `0x11af4`),
+  with TBPRD 1500, up-down, on SYSCLK / 2. SYSCLK is 120 MHz: it makes the DSP's own serial dividers come out at 9600 and 38400 baud.
 - **When the hold applies:** the check uses the flag with Micro-grid on (HR 110 bit 2) or with `0x10be9` bit 15 set, which looks
   like "input is the generator port" (inferred).
 - **Other DSP builds:** `Para375` xx1C has the same code at `0x83879`, and `Para375` xx27 has the same timer at `0x83921`. It wasn't
@@ -567,5 +570,6 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - 2026-12, **corrected:** HR 237 on the 18kPV went from low to high. This file called the 18kPV manual silent; v2.4.2 names the setting
   on p.45 and p.51. The DSP trace added the scale and the meaning.
 - 2026-12: HR 237 on the 6000XP went from low to high by user override.
+- 2026-12, **corrected:** HR 237 on the XR 60 is in 0.1 min, not whole minutes. The first reading took the DSP's 100 µs tick for 1 ms.
 - The two halves of this block were one file, `HR199_255-beyond-spec.md`, until the GridBOSS smart-port map showed that the numbers
   stop meaning the same thing at HR 224.

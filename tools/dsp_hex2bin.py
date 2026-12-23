@@ -25,6 +25,8 @@ The 6000XP DSP image (CCAA-xxxx12_dsp_251010_3.hex, an F2803x-class part with
 flash at word 0x3E8000) uses a simpler layout: the record address is a byte
 address (= word x 2, ELA records 0x007D/0x007E), words still high byte first.
 Convert it with  --byte-addressed --base 0x3e8000  (docs/56 section 5).
+The 18kPV DSP images on the update server (FAAB-xx1C, ELA records 0x0010 and up)
+are byte-addressed too: use  --byte-addressed  with the default base.
 
 Usage: python3 tools/dsp_hex2bin.py IN.hex OUT.bin [--base 0x80000] [--byte-addressed]
 """

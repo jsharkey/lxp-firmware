@@ -439,9 +439,19 @@ python3 tools/dsp_hex2bin.py CCAA-xxxx12_dsp_251010_3.hex xx12.bin --byte-addres
 - **Fix the module before trusting arithmetic (2026-12):** three instructions were modelled wrongly, so divisions and some shifts
   came out wrong in the emulator and the decompiler: `SUBCUL` (a plain subtract instead of one divide step), `SUBCU` (off by one on
   exact divisions) and `MOV`/`MOVH loc16,ACC<<#2..8` (one bit too few). Apply `tools/ghidra/c28x-module-fixes.patch` in the
-  module's folder (`patch -p1`) and run `support/sleigh` again. The shift fix is inferred from the firmware computing one value two ways, not from TI's
-  manual. The results above and in [docs/60](60-xr60-dsp-and-per-pack.md) predate the fixes: names and bits don't depend on them, but
-  re-check a DSP factor before relying on it.
+  module's folder (`patch -p1`) and run `support/sleigh` again. The shift fix is not
+  from TI's manual. Two things support it: the firmware computes one value two ways, and across five images the raw field runs 1-7 and
+  is never 0, as it must if shifts 2-8 are stored less one.
+- **Earlier DSP results rechecked (2026-12):** each image was decompiled with and without the fixes, and every function that changed was
+  compared with what these docs say about it. Changed functions: 12000XP `CEAA-xx09` 36 of 625, 6000XP `CCAA-xxxx12` 30 of 420 and
+  `CCAA-xxxx15` 30 of 421, 18kPV `Para375` 37 of 562 and `Para075` 38 of 555, XR 60 `FCAA-xx09` 45 of 971.
+  `EmuGenLimit.java` and `EmuAcFirst.java` print the same numbers either way on both XPs, and so does `EmuState18k.java` on `Para375`
+  (500 trials per state). Three facts changed, all static readings: the
+  load sharing and staging units in [docs/52](52-parallel-operation.md) §9.2-9.3, and the XR 60's HR 237, which was a wrong tick rate and
+  not a module bug.
+- **18kPV DSP images** (`FAAB-xx1C_Para075`, `fAAB-xx1C_Para375`) need `--byte-addressed` with the default base. Without it
+  `dsp_hex2bin.py` still succeeds, but most of the code lands at the wrong address. Check: Ghidra finds about 560 functions and few
+  `ITRAP1` instructions.
 - **Call DSP code from Python (2026-12):** `tools/dsp_emu.py` ([docs/61](61-xr60-dsp-emulator.md)).
 - **Without GitHub release access (2026-12):** Kali's `ghidra` 12.2 package and JDK 25 also work, with `javac` for the
   analyzers. The module's `tms320c28x_fpu.sinc` then needs macro parameter `round` renamed.
