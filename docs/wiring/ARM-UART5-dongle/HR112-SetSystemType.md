@@ -125,6 +125,26 @@ Writes accept 0, 1 and 3; anything else gets exception 3. The value is persisted
 |---|---|
 | HR 112 | **very high:** LCD trace + 6000XP manual p.46 (the same three types, default NoPL) + Modbus PDF, whose non-parallel / single-phase / three-phase values match the traced 0/1/3, as on the 12000XP HMI |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 112 | SetSystemType | — (enum) | 1 | 0 | no | low | 1-4 (1) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 112 | `0x2000d664` u8 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 112 | **low:** Modbus PDF only; the write limits fit an enum |
+
 ## Evidence
 
 ### Labels by source

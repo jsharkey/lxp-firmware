@@ -129,6 +129,36 @@
 |---|---|
 | IR 71-75 | **low:** Modbus PDF only; 6000XP manual silent |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 71 b0-3 | AutoTestStart | enum | 1 | 0 | no | low | no |
+| IR 71 b4-7 | ubAutoTestStatus | enum | 1 | 0 | no | low | no |
+| IR 71 b8-11 | ubAutoTestStep | enum | 1 | 0 | no | low | no |
+| IR 72 | wAutoTestLimit | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | no |
+| IR 73 | uwAutoTestDefaultTime | ms | 1 | 0 | no | low | no |
+| IR 74 | uwAutoTestTripValue | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | no |
+| IR 75 | uwAutoTestTripTime | ms | 1 | 0 | no | low | no |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| IR 71 | `0x2000eb8b` u8, `0x2000eb8c` u8, `0x2000eb8a` u8 |
+| IR 72 | `0x2000ea3c` u16 |
+| IR 73 | `0x2000ea40` u16 |
+| IR 74 | `0x2000ea42` u16 |
+| IR 75 | `0x2000ea44` u16 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 71 b0-3, IR 71 b4-7, IR 71 b8-11, IR 72, IR 73, IR 74, IR 75 | **low:** served, but the meaning is not traced on this model |
+
 ## Evidence
 
 ### Labels by source

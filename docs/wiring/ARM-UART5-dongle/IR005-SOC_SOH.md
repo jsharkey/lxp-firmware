@@ -103,6 +103,27 @@ numbers next to `%`.
 | IR 5 low byte | **very high:** LCD trace + 6000XP manual p.38 (area 3, lithium battery cycle: SOC in %) + Modbus PDF. Seeding `0x200070d0` with 37/86 shows 37/86; seeding `0x200070d1` alone changes nothing (`tools/seg6k.py`; areas are the manual's p.37 LCD areas) |
 | IR 5 high byte | **very high:** ARM-parity rule A, kind 2: the same BMS CAN frames through both images' CAN1 receive path give the same served value in 12/12 runs, varying in 10 (`tools/parity6k.py can`), so the 12000XP's rating carries over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results)). The Modbus PDF is the only document naming it; the 6000XP manual is silent |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 5 low byte | SOC | % | 1 | 0 | no | medium | no |
+| IR 5 high byte | SOH | % | 1 | 0 | no | medium | no |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| IR 5 | `0x2000eb70` u8, `0x2000c350` u8 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 5 low byte, IR 5 high byte | **medium:** CAN frame `0x355` SOC and SOH bytes come out here; seeded 67 and 93 read back `0x5d43` |
+
 ## Evidence
 
 ### Labels by source

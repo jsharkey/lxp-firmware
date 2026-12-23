@@ -100,6 +100,29 @@ also a term of the house figure VP `504D`, which is IR 114 ([IR 68-139](IR068_13
 |---|---|
 | IR 16, 17 | **very high** by [rule A](provenance.md#6000xp-lift-rules-owner-decision-2026-12), kind 3, which carries the 12000XP's rating over: the same DSP frames through both images' classifier and power calculation give the same served value in 70/70 runs, non-zero in 12 (IR 16) and 8 (IR 17) (`tools/parity6k.py power`; [docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results)). On their own, only the Modbus PDF names them |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 16 | Pinv | W | 1 | 0 | no | medium | no |
+| IR 17 | Prec | W | 1 | 0 | no | medium | no |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| IR 16 | `0x2000e8a8` u32 ÷ 10 |
+| IR 17 | `0x2000e890` u32 ÷ 10 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 16 | **medium:** `0x0806b47c` copies the word that feeds the inverter energy counter (IR 31); the energy counters give its unit: the word behind it adds up to 0.1 kWh in the matching counter. If the power flows don't add up, the firmware shows an estimate instead |
+| IR 17 | **medium:** `0x0806b47c` copies the word that feeds the AC-charge energy counter (IR 32); the energy counters give its unit: the word behind it adds up to 0.1 kWh in the matching counter |
+
 ## Evidence
 
 ### Labels by source

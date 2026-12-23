@@ -72,6 +72,26 @@ The 18kPV manual's "unit startup voltage 100 VDC" (p.18) is the voltage at which
 
 **Why this rating (6000XP):** not served, so there is no factory field to rate.
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 22 | StartPVVolt | V | 0.1 | 1 | no | medium | 1000-3700 (1200) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 22 | `0x2000d586` u16 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 22 | **medium:** its write limits, 100.0-370.0 V, suit a PV start voltage (the manual gives 150 V as this unit's start voltage) |
+
 ## Evidence
 
 ### Labels by source

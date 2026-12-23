@@ -130,6 +130,32 @@
 |---|---|
 | HR 106-109 | **n/a (unused):** the only ARM code touching them is the defaults, the sanitizer, the getter and the writer, and no byte of DSP blocks 0-15 moves (`tools/dsppush6k.py`, HR 21 b1 control). [Rule and method](provenance.md#never-used-fields-owner-decision-2026-12) |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 106 | TemprLowerLimitDischg | °C | 0.1 (int16 signed) | 1 | no | medium | -32768-100 signed (-200) |
+| HR 107 | TemprUpperLimitDischg | °C | 0.1 (int16 signed) | 1 | no | medium | 300-32767 (550) |
+| HR 108 | TemprLowerLimitChg | °C | 0.1 (int16 signed) | 1 | no | medium | -32768-100 signed (0) |
+| HR 109 | TemprUpperLimitChg | °C | 0.1 (int16 signed) | 1 | no | medium | 300-32767 (400) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 106 | `0x2000d674` u16 |
+| HR 107 | `0x2000d676` u16 |
+| HR 108 | `0x2000d678` u16 |
+| HR 109 | `0x2000d67a` u16 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 106 to HR 109 | **medium:** the firmware compares it with a temperature, with a 5.0 °C margin |
+
 ## Evidence
 
 ### Labels by source

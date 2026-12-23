@@ -104,6 +104,37 @@
 | HR 170 | **low:** served, but the Modbus PDF's row is blank and the 6000XP manual is silent |
 | HR 171-175 | **n/a (not served):** constant 0 |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 170 | (unnamed) | bits | 1 | 0 | no | low | writes refused (0) |
+| HR 171 | SOCCurve_BatVolt1 | — | — | — | no | n/a (not served) | — |
+| HR 172 | SOCCurve_BatVolt2 | — | — | — | no | n/a (not served) | — |
+| HR 173 | SOCCurve_SOC1 | — | — | — | no | n/a (not served) | — |
+| HR 174 | SOCCurve_SOC2 | — | — | — | no | n/a (not served) | — |
+| HR 175 | SOCCurve_InnerResistance | — | — | — | no | n/a (not served) | — |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 170 | `0x2000ea32` u16 |
+| HR 171 | constant 0 |
+| HR 172 | constant 0 |
+| HR 173 | constant 0 |
+| HR 174 | constant 0 |
+| HR 175 | constant 0 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 170 | **low:** the Modbus PDF does not name it; its use is not traced |
+| HR 171 to HR 175 | **n/a (not served):** the register answers a constant and reads no RAM |
+
 ## Evidence
 
 ### Labels by source

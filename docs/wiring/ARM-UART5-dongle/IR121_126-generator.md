@@ -177,6 +177,40 @@ board) and 24 (AC First window active, IR 126 bit 8).
 | IR 125, 126 | **conflict** on the meaning: the ARM's flag word, not the Modbus PDF's 32-bit 0.1 kWh |
 | IR 126 b8 | **high by user override** ([overrides](provenance.md#user-overrides)). **Evidence alone: medium:** firmware trace + black-box ([trace](#ac-first-window-active-ir-126-bit-8)), as on the 12000XP. The LCD and the manual don't show it. No real-unit check |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 121 | GenVolt | V | 0.1 | 1 | no | low | no |
+| IR 122 | GenFreq | Hz | 0.01 | 2 (HMI shows 1) | no | low | no |
+| IR 123 | GenPower | W | 1 | 0 | no | medium | no |
+| IR 124 | Egen_day | kWh | 0.1 | 1 | no | medium | no |
+| IR 125 | Egen_all L | kWh | 0.1 | 1 | no | medium | no |
+| IR 126 | Egen_all H | kWh | 0.1 | 1 | no | medium | no |
+| IR 126 b8 | ACFirstActive | — | — | — | no | n/a (not served) | no |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| IR 121 | `0x2000ea72` u8, `0x2000ea02` u16 |
+| IR 122 | `0x2000ea16` u16 |
+| IR 123 | `0x2000e818` u32 ÷ 10 |
+| IR 124 | `0x2000d172` u16 |
+| IR 125 | `0x2000d21c` u32 |
+| IR 126 | `0x2000d21c` u32 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 121, IR 122 | **low:** Modbus PDF only; a DSP telemetry word served raw |
+| IR 123 | **medium:** its word adds up in the energy counter that runs only while the generator flag is set (IR 124) |
+| IR 124, IR 125, IR 126 | **medium:** black-box: counts 0.1 kWh from IR 123's word, and only while the generator flag is set |
+| IR 126 b8 | **n/a (not served):** IR 126 is the high word of the generator energy total here, so it carries no such flag |
+
 ## Evidence
 
 ### Labels by source

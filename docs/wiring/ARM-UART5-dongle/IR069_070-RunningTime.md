@@ -86,6 +86,28 @@ Neither is shown on the emulated segment LCD (`tools/seg6k.py`).
 |---|---|
 | IR 69, IR 70 | **medium:** ARM-parity rule A, kind 3, which carries over the 12000XP's rating ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results)). The same DSP frames through both images' power calculation and energy integrator (sub-accumulator residuals equal too) give the same served value in 70/70 runs, non-zero in 70 (`tools/parity6k.py energy`). The Modbus PDF is the only document that names it |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 69 | RunningTime L | s | 1 | 0 | no | low | no |
+| IR 70 | RunningTime H | s | 1 | 0 | no | low | no |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| IR 69 | `0x2000cc20` u32 |
+| IR 70 | `0x2000cc20` u32 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 69, IR 70 | **low:** served, but the meaning is not traced on this model |
+
 ## Evidence
 
 ### Labels by source

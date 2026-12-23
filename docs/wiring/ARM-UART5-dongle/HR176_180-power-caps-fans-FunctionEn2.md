@@ -417,6 +417,63 @@ The manual is silent on HR 179 bits 0, 1, 4-7, 9 and 10.
 | HR 179 b1, b3-b7, b9, b10 | **n/a (unused):** the word is read for bits 0, 2, 8, 11-15, 18 and 20-22 (and the DSP filler reads the high half), never for these eight. The LCD neither reads nor edits them, and no byte of DSP blocks 0-15 moves (`tools/dsppush6k.py`, HR 21 b1 control). [Rule and method](provenance.md#never-used-fields-owner-decision-2026-12) |
 | HR 180 | **low:** Modbus PDF only, but it has a real consumer, the AFCI check `sub_080255f8` |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 176 | MaxGridInputPower | kW | — | — | no | low | any value (65535) |
+| HR 177 | GenRatePower | W | — | — | no | medium name, low unit | any value (120) |
+| HR 178 lo bit 0 | Fan1Slope | — | — | — | no | n/a (not served) | — |
+| HR 178 lo bits 1-7 | Fan1MaxSpeed | — | — | — | no | n/a (not served) | — |
+| HR 178 hi bit 0 | Fan2Slope | — | — | — | no | n/a (not served) | — |
+| HR 178 hi bits 1-7 | Fan2MaxSpeed | — | — | — | no | n/a (not served) | — |
+| HR 179 b0 | ACCTDirection | enum | — | — | no | low | 0-1 (0) |
+| HR 179 b1 | PVCTDirection | enum | — | — | no | low | 0-1 (0) |
+| HR 179 b2 | AFCIAlarmClr | enum | — | — | no | low | 0-1 (1) |
+| HR 179 b3 | BatWakeupEn | enum | — | — | no | low | 0-1 (0) |
+| HR 179 b4 | VoltWattEn | enum | — | — | no | low | 0-1 (0) |
+| HR 179 b5 | TriptimeUnit | enum | — | — | no | low | 0-1 (0) |
+| HR 179 b6 | ActPowerCMDEn | enum | — | — | no | low | 0-1 (1) |
+| HR 179 b7 | GridPeakShavingEn | bool | — | — | no | low | 0-1 (0) |
+| HR 179 b8 | GenBoostEn | bool | — | — | no | low | 0-1 (0) |
+| HR 179 b9 | ACChgOperatingMode | enum | — | — | no | low | 0-1 (0) |
+| HR 179 b10 | DischgOperatingMode | enum | — | — | no | low | 0-1 (0) |
+| HR 179 b11 | ACCoupleEn | bool | — | — | no | medium | 0-1 (0) |
+| HR 179 b12 | PVArcEn | bool | — | — | no | low | 0-1 (0) |
+| HR 179 b13 | SmartLoadEn | bool | — | — | no | medium | 0-1 (0) |
+| HR 179 b14 | RSDDisable | bool | — | — | no | low | 0-1 (0) |
+| HR 179 b15 | GridAlwaysOn | bool | — | — | no | low | 0-1 (0) |
+| HR 180 | AFCIArcThreshold | — | — | — | no | low | any value; not stored (0) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 176 | `0x2000d696` u16 |
+| HR 177 | `0x2000d692` u16 |
+| HR 178 | constant 0 |
+| HR 179 | `0x2000d63a` u16 |
+| HR 180 | `0x200000be`, masked to 0 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 176 | **low:** Modbus PDF only; any value is accepted, so the scale is open |
+| HR 177 | **medium name, low unit:** the manual names a rated generator power in W; any value is accepted, so the scale is open |
+| HR 178 lo bit 0, HR 178 lo bits 1-7, HR 178 hi bit 0, HR 178 hi bits 1-7 | **n/a (not served):** the register answers a constant and reads no RAM |
+| HR 179 b0, HR 179 b1, HR 179 b2, HR 179 b3, HR 179 b4, HR 179 b5, HR 179 b6 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 179 b7, HR 179 b8 | **low:** the Modbus PDF does not name this bit; the name comes from other models and its use is not traced |
+| HR 179 b9 | **low:** the Modbus PDF does not name this bit. The charge routines `0x08069100` and `0x08069714` do use SOC when it is clear and battery voltage when it is set |
+| HR 179 b10 | **low:** the Modbus PDF does not name this bit. The forced-discharge and smart-load routines do use SOC when it is clear and battery voltage when it is set |
+| HR 179 b11 | **medium:** the routine that compares SOC with HR 220/221 runs only when it is set (`0x0806a87c`), and the manual names the feature (Existing PV Link) |
+| HR 179 b12 | **low:** the Modbus PDF does not name this bit; the name comes from other models and its use is not traced |
+| HR 179 b13 | **medium:** the routine that compares SOC with HR 215/216 runs when it is set (`0x0806aa5c`), and the manual names the feature (smart load) |
+| HR 179 b14, HR 179 b15 | **low:** the Modbus PDF does not name this bit; the name comes from other models and its use is not traced |
+| HR 180 | **low:** accepts writes but always reads 0 |
+
 ## Evidence
 
 ### Labels by source

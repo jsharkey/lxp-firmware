@@ -82,6 +82,26 @@ and 0 when the gate is non-zero. `trace18k.py`'s probe misses this link because 
 |---|---|
 | IR 15 | **very high:** LCD trace (area 8, page 3) + 6000XP manual p.38 + Modbus PDF |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 15 | Fac | Hz | 0.01 | 2 (HMI shows 1) | no | medium | no |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| IR 15 | `0x2000ea14` u16 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 15 | **medium:** the firmware compares it with the grid frequency trip points HR 42 and HR 43, so it is on their 0.01 Hz scale |
+
 ## Evidence
 
 ### Labels by source

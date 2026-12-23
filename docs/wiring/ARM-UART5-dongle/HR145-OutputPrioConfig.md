@@ -71,6 +71,26 @@ HR 145 reads a constant 0 (no RAM read) and isn't on the segment LCD (`tools/seg
 |---|---|
 | HR 145 | **n/a (not served):** constant 0 on ccaa-xx12xx |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 145 | OutputPrioConfig | — | — | — | no | n/a (not served) | — |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 145 | constant 0 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 145 | **n/a (not served):** the register answers a constant and reads no RAM |
+
 ## Evidence
 
 ### Labels by source

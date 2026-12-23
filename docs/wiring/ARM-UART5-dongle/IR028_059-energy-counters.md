@@ -298,6 +298,64 @@ Monitor Center Energy glossary (v2.4.2 p.60; v2.1 p.62, v1.3.0 p.45).
 | IR 36, 56/57 | **low by user override** ([overrides](provenance.md#user-overrides)). **Evidence alone: very high:** the same rule, run with the same feed-in settings on both (HR 21 b15, HR 110 b10, HR 103): 70/70 runs equal, non-zero in 57 (`tools/parity6k.py energy --settings export`) |
 | IR 30, 44/45 | **n/a (not served):** constant 0 on ccaa-xx12xx |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 28 | Epv1_day | kWh | 0.1 | 1 | no | medium | no |
+| IR 29 | Epv2_day | kWh | 0.1 | 1 | no | medium | no |
+| IR 30 | Epv3_day | kWh | 0.1 | 1 | no | medium | no |
+| IR 31 | Einv_day | kWh | 0.1 | 1 | no | medium | no |
+| IR 32 | Erec_day | kWh | 0.1 | 1 | no | medium | no |
+| IR 33 | Echg_day | kWh | 0.1 | 1 | no | medium | no |
+| IR 34 | Edischg_day | kWh | 0.1 | 1 | no | medium | no |
+| IR 35 | Eeps_day | kWh | 0.1 | 1 | no | medium | no |
+| IR 36 | Etogrid_day | kWh | 0.1 | 1 | no | medium | no |
+| IR 37 | Etouser_day | kWh | 0.1 | 1 | no | medium | no |
+| IR 40/41 | Epv1_all (L/H pair, u32) | kWh | 0.1 | 1 | no | medium | no |
+| IR 42/43 | Epv2_all (L/H pair, u32) | kWh | 0.1 | 1 | no | medium | no |
+| IR 44/45 | Epv3_all (L/H pair) | kWh | 0.1 | 1 | no | medium | no |
+| IR 46/47 | Einv_all (L/H pair, u32) | kWh | 0.1 | 1 | no | medium | no |
+| IR 48/49 | Erec_all (L/H pair, u32) | kWh | 0.1 | 1 | no | medium | no |
+| IR 50/51 | Echg_all (L/H pair, u32) | kWh | 0.1 | 1 | no | medium | no |
+| IR 52/53 | Edischg_all (L/H pair, u32) | kWh | 0.1 | 1 | no | medium | no |
+| IR 54/55 | Eeps_all (L/H pair, u32) | kWh | 0.1 | 1 | no | medium | no |
+| IR 56/57 | Etogrid_all (L/H pair, u32) | kWh | 0.1 | 1 | no | medium | no |
+| IR 58/59 | Etouser_all (L/H pair, u32) | kWh | 0.1 | 1 | no | medium | no |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| IR 28 | `0x2000cb7a` u16 |
+| IR 29 | `0x2000cc70` u16 |
+| IR 30 | `0x2000cd70` u16 |
+| IR 31 | `0x2000ce70` u16 |
+| IR 32 | `0x2000cf70` u16 |
+| IR 33 | `0x2000c970` u16 |
+| IR 34 | `0x2000ca70` u16 |
+| IR 35 | `0x2000d070` u16 |
+| IR 36 | `0x2000d270` u16 |
+| IR 37 | `0x2000d170` u16 |
+| IR 40-41 | `0x2000cc14` u32 |
+| IR 42-43 | `0x2000cd0c` u32 |
+| IR 44-45 | `0x2000ce0c` u32 |
+| IR 46-47 | `0x2000cf0c` u32 |
+| IR 48-49 | `0x2000d00c` u32 |
+| IR 50-51 | `0x2000d571` u8, `0x2000ca0c` u32; `0x2000ca0c` u32 |
+| IR 52-53 | `0x2000cb0c` u32 |
+| IR 54-55 | `0x2000d10c` u32 |
+| IR 56-57 | `0x2000d572` u8, `0x2000d30c` u32; `0x2000d30c` u32 |
+| IR 58-59 | `0x2000d20c` u32 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 28 to IR 58/59 | **medium:** black-box: a steady power word makes it count at exactly 0.1 kWh per step (1 ms tick, 0.5 s integration), in the state codes that match its name |
+
 ## Evidence
 
 ### Labels by source

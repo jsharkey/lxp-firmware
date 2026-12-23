@@ -83,6 +83,26 @@
 |---|---|
 | HR 105 | **very high:** LCD trace (setting 12) + 6000XP manual p.43 setting 12 `Eod` (end-of-discharge SOC up to 90 %, default 15 %, the emulated default too) + Modbus PDF |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 105 | EOD | % | 1 | 0 | no | medium | 0-100 (10) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 105 | `0x2000d619` u8 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 105 | **medium:** percentage limits, and HR 125 may not exceed it |
+
 ## Evidence
 
 ### Labels by source

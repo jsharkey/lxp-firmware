@@ -90,6 +90,28 @@ Neither is shown on the emulated segment LCD (`tools/seg6k.py`).
 |---|---|
 | IR 38, IR 39 | **very high:** the 12000XP's rating carries over by ARM-parity rule A, kind 1: both `0x49` tag parsers store them from tag 1 `+0x1b` and `+0x1d` (BE16), and both getters apply the same transform (`tools/tag49_map.py`, [docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results)). Of the 6000XP's own sources, only the Modbus PDF names them |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 38 | Vbus1 | V | 0.1 | 1 | no | low | no |
+| IR 39 | Vbus2 | V | 0.1 | 1 | no | low | no |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| IR 38 | `0x2000eb9f` u8, `0x2000e9fa` u16 |
+| IR 39 | `0x2000e9fe` u16 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 38, IR 39 | **low:** Modbus PDF only; a DSP telemetry word served raw |
+
 ## Evidence
 
 ### Labels by source

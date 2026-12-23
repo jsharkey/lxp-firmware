@@ -166,6 +166,37 @@ All five are **very high:** LCD trace + 6000XP manual (table above) + Modbus PDF
 | HR 102 | `0x2000643a` = 456/5678/271 | 45/567/27 A (= register × 1) |
 | HR 144 | low byte of `0x20006422` = 37/86 | 54.9/59.8 V |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 99 | ChargeVoltRef | V | 0.1 | 1 | no | medium | 1000-1180 (1050) |
+| HR 100 | CutVoltForDischg | V | 0.1 | 1 | no | medium | 750 (750) |
+| HR 101 | ChargeCurr | A | — | — | no | low | 0-2240 (120) |
+| HR 102 | DischgCurr | A | — | — | no | low | 0-2240 (120) |
+| HR 144 | FloatChargeVolt | V | 0.1 | 1 | no | medium | 800-1050 (1000) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 99 | `0x2000d614` u16 |
+| HR 100 | `0x2000d594` u16 |
+| HR 101 | `0x2000d632` u16 |
+| HR 102 | `0x2000d634` u16 |
+| HR 144 | `0x2000d62e` u16 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 99 | **medium:** limits 100.0-118.0 V fit the roughly 100 V battery in the manual |
+| HR 100 | **medium:** default 75.0 V, below the roughly 100 V battery in the manual; the write limit is tied to HR 169 |
+| HR 101, HR 102 | **low:** Modbus PDF only; limits of 0-2240 leave the scale open |
+| HR 144 | **medium:** limits 80.0-105.0 V fit the roughly 100 V battery, below the charge voltage |
+
 ## Evidence
 
 ### Labels by source

@@ -87,6 +87,26 @@
 |---|---|
 | HR 7-8 | **high:** LCD trace (`SOFA`), the same flash constant the register serves + 6000XP manual p.37, which names only the whole version. The Modbus PDF is silent |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 7-8 | FWCode[0..3] | — (ASCII) | — | — | no | medium | any value; not stored (varies) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 7-8 | `0x2000eb79` u8, `0x20000084` u8, `0x20000085` u8; `0x20000086` u8, `0x20000087` u8 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 7-8 | **medium:** serves `FCAA`, the family code in the image's own file name |
+
 ## Evidence
 
 ### Labels by source

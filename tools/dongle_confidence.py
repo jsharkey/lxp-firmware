@@ -3,7 +3,7 @@
 
 Reads the generated docs/wiring/ARM-UART5-dongle/fields.md (see
 tools/dongle_fields.py) and prints a compact Markdown table of the
-12000XP, 18kPV and 6000XP confidence rating of every IR/HR field, plus totals:
+12000XP, 18kPV, 6000XP and XR 60 confidence rating of every IR/HR field, plus totals:
 
     ✅ very high · 🟢 high · 🟡 medium · 🔴 low · ⚠️ conflict · ⚪ not yet assessed
     (blank) n/a: the register is never served by that model's factory image
@@ -32,6 +32,7 @@ EMOJI = [("very high", "✅"), ("high", "🟢"), ("medium", "🟡"),
          ("n/a", "")]  # never served by the factory image: left blank
 LEGEND = ("✅ very high · 🟢 high · 🟡 medium · 🔴 low · ⚠️ conflict · "
           "⚪ not yet assessed · blank = n/a (never served by the factory image)")
+MODELS = ["12000XP", "18kPV", "6000XP", "XR 60"]
 PLAIN = re.compile(r"^(IR|HR) (\d+)$")
 
 
@@ -88,33 +89,31 @@ def build(rows):
             label = reg
         items.append(dict(space=space, num=int(num.group()) if num else -1,
                           label=label, plain=bool(plain),
-                          a=rating(r["12000xp confidence"]),
-                          b=rating(r["18kpv confidence"]),
-                          c=rating(r.get("6000xp confidence", "—"))))
+                          ratings=[rating(r.get(f"{m.lower()} confidence", "—")) for m in MODELS]))
 
     groups = []
     for it in items:
         g = groups[-1] if groups else None
         if (g and it["plain"] and g["plain"] and g["space"] == it["space"]
-                and (g["a"], g["b"], g["c"]) == (it["a"], it["b"], it["c"])
+                and g["ratings"] == it["ratings"]
                 and it["num"] == g["hi"] + 1):
             g["hi"] = it["num"]
         else:
             groups.append(dict(it, lo=it["num"], hi=it["num"]))
 
-    out = ["| reg | 12000XP | 18kPV | 6000XP |", "|---|:-:|:-:|:-:|"]
+    head = " | ".join(MODELS)
+    rule = "|---|" + ":-:|" * len(MODELS)
+    out = [f"| reg | {head} |", rule]
     for g in groups:
         label = g["label"] if g["lo"] == g["hi"] else f"{g['space']} {g['lo']}–{g['hi']}"
-        out.append(f"| {label} | {g['a']} | {g['b']} | {g['c']} |")
+        out.append(f"| {label} | {' | '.join(g['ratings'])} |")
 
-    ca = collections.Counter(it["a"] for it in items)
-    cb = collections.Counter(it["b"] for it in items)
-    cc = collections.Counter(it["c"] for it in items)
+    totals = [collections.Counter(col) for col in zip(*(it["ratings"] for it in items))]
     out += ["", f"Totals over {len(items)} fields:", "",
-            "| rating | 12000XP | 18kPV | 6000XP |", "|---|:-:|:-:|:-:|"]
+            f"| rating | {head} |", rule]
     for word, emoji in EMOJI + [("unparsed", "❓")]:
-        if ca[emoji] or cb[emoji] or cc[emoji]:
-            out.append(f"| {(emoji + ' ') if emoji else ''}{word} | {ca[emoji] or '—'} | {cb[emoji] or '—'} | {cc[emoji] or '—'} |")
+        if any(t[emoji] for t in totals):
+            out.append(f"| {(emoji + ' ') if emoji else ''}{word} | {' | '.join(str(t[emoji] or '—') for t in totals)} |")
     return out
 
 

@@ -188,6 +188,39 @@ From `tools/write6k.py`:
 | bit 15 | **high:** 6000XP manual p.45 setting 20 + manual v1.6.3 p.27 web setting `Battery ECO Enable` (a Monitor Center chapter). LCD untraced |
 | bits 1, 2, 4, 12-13 | **n/a (unused):** the word `0x200063bf` is read only for HR 110 bits 0, 3, 5-7, 10, 14 and 15. The LCD neither reads nor edits these, and no byte of DSP blocks 0-15 moves (`tools/dsppush6k.py`, HR 21 b1 control). [Rule and method](provenance.md#never-used-fields-owner-decision-2026-12) |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 110 bit 0 | FunctionEn1.ubPVGridOffEn | bool | — | — | no | low | 0-1 (0) |
+| HR 110 bit 1 | FunctionEn1.ubFastZeroExport | bool | — | — | no | low | 0-1 (0) |
+| HR 110 bit 2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | low | 0-1 (0) |
+| HR 110 bit 3 | FunctionEn1.ubBatShared | bool | — | — | no | low | 0-1 (0) |
+| HR 110 bit 4 | FunctionEn1.ubChgLastEn | bool | — | — | no | low | 0-1 (0) |
+| HR 110 bits 5-6 | FunctionEn1.CTSampleRatio | enum | — | — | no | low | 0-3 (0) |
+| HR 110 bit 7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | no | low | 0-1 (0) |
+| HR 110 bit 10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low | 0-1 (1) |
+| HR 110 bits 12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | low | 0-3 (0) |
+| HR 110 bit 14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | bool | — | — | no | low | 0-1 (0) |
+| HR 110 bit 15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | no | low | 0-1 (0) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 110 | `0x2000d622` u16 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 110 bit 0, HR 110 bit 1, HR 110 bit 2, HR 110 bit 3, HR 110 bit 4, HR 110 bits 5-6 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 110 bit 7, HR 110 bit 10 | **low:** the Modbus PDF does not name this bit; the name comes from other models and its use is not traced |
+| HR 110 bits 12-13 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 110 bit 14, HR 110 bit 15 | **low:** the Modbus PDF does not name this bit; the name comes from other models and its use is not traced |
+
 ## Evidence
 
 ### Labels by source

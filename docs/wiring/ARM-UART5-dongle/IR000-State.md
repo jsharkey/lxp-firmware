@@ -217,6 +217,26 @@ FaultCode/WarningCode). The 12000XP's Table 17.3 is not evidence for the 18kPV.
 |---|---|
 | IR 0 | **high:** LCD trace (area 1) + 6000XP manual p.54 §13.1 status-code table, p.37. A photo of a 6000XP panel (photo 2) shows `STA : 11` (bypass) in area 1 |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 0 | State | — (enum) | 1 | 0 | no | medium | no |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| IR 0 | `0x2000eb6b` u8 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 0 | **medium:** the energy integrator `0x08067d6c` counts PV, charge, discharge, EPS and AC-charge energy only in the state codes the Modbus PDF gives those meanings |
+
 ## Evidence
 
 ### Labels by source

@@ -145,6 +145,28 @@ count:
 | IR 113 b2-3 | **high:** LCD trace + 6000XP manual p.27, p.46 |
 | IR 113 b8-15 | **very high:** ARM-parity rule A, kind 3: the same DSP frames through both images' state classifier give the same served value in 300/300 runs, non-zero in 300 (`tools/parity6k.py classify`), so the 12000XP's rating carries over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results)). The LCD trace and the 6000XP manual p.27 agree |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 113 b0-1 | MasterOrSlave | enum | 1 | 0 | no | low | no |
+| IR 113 b2-3 | SingleOrThreePhase | enum | 1 | 0 | no | low | no |
+| IR 113 b8-15 | ParallelNum | count | 1 | 0 | no | low | no |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| IR 113 | `0x2000d664` u8, `0x2000eb60` u8, `0x2000eb63` u8 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 113 b0-1, IR 113 b2-3, IR 113 b8-15 | **low:** Modbus PDF only; bits 0-1, 2-3, 4-5 and 8-15 each come from their own stored value |
+
 ## Evidence
 
 ### Labels by source

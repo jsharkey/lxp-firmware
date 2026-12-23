@@ -77,6 +77,26 @@ HR 104 reads a constant 0 (no RAM read) and isn't on the segment LCD (`tools/seg
 |---|---|
 | HR 104 | **n/a (not served):** constant 0 on ccaa-xx12xx |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 104 | DischgChgSWCMD | — | — | — | no | low | writes refused (0) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 104 | `0x2000eb8e` u8 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 104 | **low:** served, but every write is refused |
+
 ## Evidence
 
 ### Labels by source

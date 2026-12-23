@@ -289,6 +289,62 @@ fields weren't followed one by one. The units above are the 12000XP's.
 All rows are **low:** the layout is the 12000XP's, but nothing on the 6000XP says what the fields mean. The 6000XP manual is silent, and no row is shown on the
 emulated segment LCD (`tools/seg6k.py`).
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 5000-5001 | PP_S0_W0/W1 | — | — | — | no | low | no |
+| IR 5002 | PP_S0_W2 | — | — | — | no | low | no |
+| IR 5003 | PP_S0_W3 | — | — | — | no | low | no |
+| IR 5004 | PP_S1_W0 | — | — | — | no | low | no |
+| IR 5005 | PP_S1_W1 | — | — | — | no | low | no |
+| IR 5006 | PP_S1_W2 | — | — | — | no | low | no |
+| IR 5007 | PP_S1_W3 | — | — | — | no | low | no |
+| IR 5008 | PP_S2_W0 | — | — | — | no | low | no |
+| IR 5009 | PP_S2_W1 | — | — | — | no | low | no |
+| IR 5010 | PP_S2_W2 | — | — | — | no | low | no |
+| IR 5011 | PP_S2_W3 | — | — | — | no | low | no |
+| IR 5012 | PP_S3_W0 | — | — | — | no | low | no |
+| IR 5013 | PP_S3_W1 | — | — | — | no | low | no |
+| IR 5014 | PP_S3_W2 | — | — | — | no | low | no |
+| IR 5015 | PP_S3_W3 | — | — | — | no | low | no |
+| IR 5016 | PP_S4_W0 | — | — | — | no | low | no |
+| IR 5017 | PP_S4_W1 | — | — | — | no | low | no |
+| IR 5018 | PP_S4_W2 | — | — | — | no | low | no |
+| IR 5019-5026 | PP_S5/S6 | — | — | — | no | low | no |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| IR 5000-5001 | the table at `0x20007ff4` |
+| IR 5002 | the table at `0x20007ff4` |
+| IR 5003 | the table at `0x20007ff4` |
+| IR 5004 | the table at `0x20007ff4` |
+| IR 5005 | the table at `0x20007ff4` |
+| IR 5006 | the table at `0x20007ff4` |
+| IR 5007 | the table at `0x20007ff4` |
+| IR 5008 | the table at `0x20007ff4` |
+| IR 5009 | the table at `0x20007ff4` |
+| IR 5010 | the table at `0x20007ff4` |
+| IR 5011 | the table at `0x20007ff4` |
+| IR 5012 | the table at `0x20007ff4` |
+| IR 5013 | the table at `0x20007ff4` |
+| IR 5014 | the table at `0x20007ff4` |
+| IR 5015 | the table at `0x20007ff4` |
+| IR 5016 | the table at `0x20007ff4` |
+| IR 5017 | the table at `0x20007ff4` |
+| IR 5018 | the table at `0x20007ff4` |
+| IR 5019-5026 | the table at `0x20007ff4` |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 5000-5001, IR 5002, IR 5003, IR 5004, IR 5005, IR 5006, IR 5007, IR 5008, IR 5009, IR 5010, IR 5011, IR 5012, IR 5013, IR 5014, IR 5015, IR 5016, IR 5017, IR 5018, IR 5019-5026 | **low:** served from a table in RAM; its contents are not traced, so the names are carried only as a guide |
+
 ## Evidence
 
 ### Labels by source

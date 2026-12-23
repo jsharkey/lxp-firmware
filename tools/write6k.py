@@ -22,6 +22,8 @@ Usage:
   python3 tools/write6k.py 0 --field=8:2     # HR 0 bits 8-9 alone, the other bits at their boot value
   python3 tools/write6k.py 0 256 --18kpv     # the same on the 18kPV image (FAAB-1Bxx, write handler
                                              # sub_0801c704, booted as tools/trace18k.py does)
+  python3 tools/write6k.py 0 366 --xr60      # the same on the XR 60 image (FCAA-07xx, dispatcher
+                                             # sub_080555f4, factory defaults loaded)
 """
 import os, sys, struct
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -194,6 +196,78 @@ class Writer18k(Writer):
         return out
 
 
+class WriterXR(Writer):
+    """The same profile on the XR 60 image (FCAA-07xx, `--xr60`; docs/58). Frames go to the dongle
+    dispatcher sub_080555f4(req, len, 0) with the broadcast address 0 and a real CRC; the reply is
+    built at 0x2000b1e0. The factory defaults are loaded first (an HR 11 = 2 write; `--no-defaults`
+    keeps the blank store). The read-back is the HR
+    bank serializer sub_0800f760."""
+    DISPATCH, REPLY, REQ = 0x080555f4, 0x2000b1e0, 0x2000f000
+    HR_SER, IR_SER, BANK = 0x0800f760, 0x0800d004, 0x200094d8
+
+    def __init__(self):
+        from arm_sim import ArmSim
+        img = os.environ.get("LXP_XR60_IMAGE") or os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                               "..", "reference", "FCAA-07xx_M3_App_20260713.bin")
+        self.sim = ArmSim(img)
+        try:
+            self.sim.run_reset(max_insn=3_000_000)
+        except Exception:                            # noqa: BLE001 - the reset run ends by its own limit
+            pass
+        self.snap = self.sim.snapshot()
+        for reg, val in [] if "--no-defaults" in sys.argv else [(11, 2)]:
+            r = self.write(reg, val)
+            if r["exception"] is not None or r["error"]:
+                raise RuntimeError("factory defaults were refused: %s" % r)
+            self.snap = self.sim.snapshot()
+
+    @staticmethod
+    def crc(d):
+        c = 0xffff
+        for b in d:
+            c ^= b
+            for _ in range(8):
+                c = c >> 1 ^ 0xa001 if c & 1 else c >> 1
+        return c
+
+    def bank(self, space="hr"):
+        self.sim.call(self.HR_SER if space == "hr" else self.IR_SER, (0, self.BANK, 0))
+        return struct.unpack("<500H", self.sim.rbytes(self.BANK, 1000))
+
+    def read(self, reg):
+        return self.bank()[reg]
+
+    def write(self, reg, val, stores=False):
+        s = self.sim
+        s.restore(self.snap)
+        fr = b"\0\x06" + b"\0" * 10 + struct.pack("<HH", reg, val)
+        fr += struct.pack("<H", self.crc(fr))
+        s.uc.mem_write(self.REQ, fr + b"\0" * 8)
+        s.uc.mem_write(self.REPLY, b"\xee" * 0x20)
+        W = {}
+        def on_w(uc, acc, addr, size, value, ud):
+            if 0x20000000 <= addr < 0x2000e800:
+                W[addr] = (size, value & ((1 << (8 * size)) - 1))
+        h = s.uc.hook_add(UC_HOOK_MEM_WRITE, on_w) if stores else None
+        try:
+            s.call(self.DISPATCH, (self.REQ, len(fr), 0))
+            err = None
+        except Exception as e:                       # noqa: BLE001 - a crash is a result too
+            err = str(e)[:80]
+        finally:
+            if h is not None:
+                s.uc.hook_del(h)
+        r = s.rbytes(self.REPLY, 0x12)
+        exc = r[14] if r[1] == 0x86 else None
+        if err is None and r[1] not in (6, 0x86):
+            err = "no reply"
+        out = {"value": val, "exception": exc, "error": err,
+               "readback": None if exc is not None or err else self.read(reg)}
+        if stores:
+            out["stores"] = W
+        return out
+
+
 def ranges(vals):
     iv = []
     for v in vals:
@@ -289,7 +363,7 @@ def main():
 
 
 def _writer(after):
-    w = Writer18k() if "--18kpv" in sys.argv else Writer()
+    w = Writer18k() if "--18kpv" in sys.argv else WriterXR() if "--xr60" in sys.argv else Writer()
     for r, v in after:
         res = w.write(r, v)
         if res["exception"] is not None or res["error"]:

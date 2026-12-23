@@ -153,6 +153,51 @@ reconnect time and the HV/LV/HF/LF trip points, and its only reactive-power ment
 
 **Why these ratings, n/a (not served):** constant 0 on ccaa-xx12xx.
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 181 | VoltWatt_V1 | V | 0.1 | 1 | no | medium | 2520-2616 (2544) |
+| HR 182 | VoltWatt_V2 | V | 0.1 | 1 | no | medium | 2568-2640 (2640) |
+| HR 183 | VoltWatt_DelayTime | ms | 1 | 0 | no | low | any value (10000) |
+| HR 184 | VoltWatt_P2 | % | 1 | 0 | no | low | 0-200, 1001-1200 (20) |
+| HR 185 | Vref_QV | — | — | — | no | low | any value (0) |
+| HR 186 | Vref_filtertime | s | 1 | 0 | no | low | 0-8000 (0) |
+| HR 187 | Q3_QV | % | 1 | 0 | no | low | 0-80, 100-180 (0) |
+| HR 188 | Q4_QV | % | 1 | 0 | no | low | 0-80 (0) |
+| HR 189 | P1_QP | % | 1 | 0 | no | low | 0-100 (0) |
+| HR 190 | P2_QP | % | 1 | 0 | no | low | 0-100 (0) |
+| HR 191 | P3_QP | % | 1 | 0 | no | low | 0-100 (0) |
+| HR 192 | P4_QP | % | 1 | 0 | no | low | 0-100 (0) |
+| HR 193 | UVFIncreaseRatio | %Pm/Hz | 1 | 0 | no | low | 0-100 (0) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 181 | `0x2000d63c` u16 |
+| HR 182 | `0x2000d63e` u16 |
+| HR 183 | `0x2000d640` u16 |
+| HR 184 | `0x2000d62d` u8 |
+| HR 185 | `0x2000d61a` u16 |
+| HR 186 | `0x2000d61c` u16 |
+| HR 187 | `0x2000d628` u8 |
+| HR 188 | `0x2000d629` u8 |
+| HR 189 | `0x2000d61e` u8 |
+| HR 190 | `0x2000d61f` u8 |
+| HR 191 | `0x2000d620` u8 |
+| HR 192 | `0x2000d621` u8 |
+| HR 193 | `0x2000d627` u8 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 181, HR 182 | **medium:** limits of 252.0-264.0 V are 105-110 % of the 240 V output, where a volt-watt curve sits |
+| HR 183 to HR 193 | **low:** Modbus PDF only; the register is served and its use is not traced |
+
 ## Evidence
 
 ### Labels by source

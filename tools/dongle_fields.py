@@ -3,17 +3,18 @@
 
 Every per-register file in docs/wiring/ARM-UART5-dongle/ uses the by-model layout
 (provenance.md, "By-model layout"): the identity columns are in "## Fields", and
-"## 12000XP", "## 18kPV" and "## 6000XP" each have a table with that model's unit,
+"## 12000XP", "## 18kPV", "## 6000XP" and "## XR 60" each have a table with that model's unit,
 scale, decimals, traced, confidence, and range (holding registers) or home (input
-registers). This tool folds the four tables into one row per field and writes
+registers). This tool folds the five tables into one row per field and writes
 fields.md, with the columns
 
     reg | field | name | unit | scale | decimals | 12000XP traced | 12000XP confidence
         | 18kPV traced | 18kPV confidence | 6000XP traced | 6000XP confidence
-        | metadata source | 12000XP home | 18kPV home | 6000XP home
+        | XR 60 traced | XR 60 confidence | metadata source
+        | 12000XP home | 18kPV home | 6000XP home | XR 60 home
 
 (see provenance.md; a "—" in a traced or confidence column means not yet assessed on
-that model; the three "home" columns say whether that model's main overview page
+that model; the four "home" columns say whether that model's main overview page
 shows the field: "yes (...)" or "no" for an input register, "—" for a holding register).
 Where models differ in unit, scale or decimals, the cell is the 12000XP's value
 followed by the others, e.g. "%; 18kPV: kW". Rows are sorted IR then HR by register,
@@ -23,9 +24,10 @@ maps (e.g. the lxp-esphome TSVs).
 It also checks the layout: section order, the same fields in the same order in every
 table, a bare rating in each confidence cell, and no dates in headings.
 
-Three more columns, "12000XP / 18kPV / 6000XP write tranche", come from the
+Four more columns, "12000XP / 18kPV / 6000XP / XR 60 write tranche", come from the
 per-register table of write-order.md (the order a holding-register writer must
-follow; "—" = not writable, and for every IR field). They are merged by register
+follow; "—" = not writable, and for every IR field; "?" = writable, order not
+assessed). They are merged by register
 number, so every field of a register gets that register's tranche.
 
     python3 tools/dongle_fields.py            # regenerate fields.md
@@ -41,19 +43,17 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 DIR = os.path.join(ROOT, "docs", "wiring", "ARM-UART5-dongle")
 OUT = os.path.join(DIR, "fields.md")
 ORDER = os.path.join(DIR, "write-order.md")
-COLS = ["reg", "field", "name", "unit", "scale", "decimals",
-        "12000xp traced", "12000xp confidence", "18kpv traced", "18kpv confidence",
-        "6000xp traced", "6000xp confidence",
-        "metadata source", "12000xp home", "18kpv home", "6000xp home"]
-HEADER = ["reg", "field", "name", "unit", "scale", "decimals",
-          "12000XP traced", "12000XP confidence", "18kPV traced", "18kPV confidence",
-          "6000XP traced", "6000XP confidence",
-          "metadata source", "12000XP home", "18kPV home", "6000XP home"]
-TRANCHE_HEADER = ["12000XP write tranche", "18kPV write tranche", "6000XP write tranche"]
 HOME = ("yes", "no", "—")
 
 # the by-model layout
-MODELS = ["12000XP", "18kPV", "6000XP"]
+MODELS = ["12000XP", "18kPV", "6000XP", "XR 60"]
+HEADER = (["reg", "field", "name", "unit", "scale", "decimals"]
+          + [f"{m} {c}" for m in MODELS for c in ("traced", "confidence")]
+          + ["metadata source"] + [f"{m} home" for m in MODELS])
+COLS = [c.lower() for c in HEADER]
+TRACED = [COLS.index(f"{m.lower()} traced") for m in MODELS]  # confidence is the next column
+HOMES = [COLS.index(f"{m.lower()} home") for m in MODELS]
+TRANCHE_HEADER = [f"{m} write tranche" for m in MODELS]
 SECTIONS = ["Fields", "Behavior"] + MODELS + ["Evidence", "Test coverage", "History"]
 FIELD_COLS = ["reg", "field", "name", "description", "metadata source"]
 MODEL_COLS = {"HR": ["reg", "field", "unit", "scale", "decimals", "traced", "confidence", "range (default)"],
@@ -93,7 +93,7 @@ def find_table(text, cols):
 
 
 def merge(values, ratings):
-    """One cell from the three models' values: the 12000XP's, then each that differs."""
+    """One cell from the models' values: the 12000XP's, then each that differs."""
     base = values[0]
     if base == "—" and ratings[0].startswith("n/a"):
         base = next((v for v in values if v != "—"), "—")
@@ -147,12 +147,12 @@ def collect_by_model(f, text):
 def check_cells(cells, f):
     """Errors in one row's cells (COLS order)."""
     errors, l = [], " | ".join(cells)
-    if re.search(r"\b[A-Z]+_\d+\b", "".join(cells[6:12])):
+    if re.search(r"\b[A-Z]+_\d+\b", "".join(cells[TRACED[0]:TRACED[-1] + 2])):
         errors.append(f"{f}: placeholder left in row: {l[:70]}")
-    for t, c in ((6, 7), (8, 9), (10, 11)):
-        if cells[c].lower().startswith("n/a") and not cells[t].lower().startswith("no"):
+    for t in TRACED:
+        if cells[t + 1].lower().startswith("n/a") and not cells[t].lower().startswith("no"):
             errors.append(f"{f}: an n/a (never served) field can't be traced: {l[:70]}")
-    for v in cells[13:16]:
+    for v in (cells[i] for i in HOMES):
         if not v.lower().startswith(HOME):
             errors.append(f"{f}: home cell must start yes/no/—: {l[:70]}")
         elif cells[0].startswith("HR") != (v == "—"):
@@ -175,7 +175,7 @@ def collect():
 
 
 def tranches():
-    """HR number -> (12000XP, 18kPV, 6000XP) tranche, from write-order.md's per-register table."""
+    """HR number -> one tranche per model, from write-order.md's per-register table."""
     out, errors = {}, []
     text = open(ORDER, encoding="utf-8").read() if os.path.exists(ORDER) else ""
     m = re.search(r"## Per-register tranche table\n(.*?)(?=\n## |\Z)", text, re.S)
@@ -183,7 +183,7 @@ def tranches():
         return out, ["write-order.md: no '## Per-register tranche table'"]
     for l in m.group(1).splitlines():
         cells = split_row(l) if l.startswith("| HR ") else []
-        if len(cells) == 4 and re.fullmatch(r"HR \d+", cells[0]):
+        if len(cells) == 1 + len(MODELS) and re.fullmatch(r"HR \d+", cells[0]):
             out[int(cells[0][3:])] = tuple(cells[1:])
         elif l.startswith("| HR "):
             errors.append(f"write-order.md: bad tranche row: {l[:70]}")
@@ -196,14 +196,14 @@ def tranche_cells(reg, table):
     """The tranche cells of one field's reg cell ("HR 110 bit 10", "HR 76-81", "IR 5")."""
     m = re.match(r"HR (\d+)(?:-(\d+))?\b", reg)
     if not m:
-        return ["—"] * 3
+        return ["—"] * len(MODELS)
     lo = int(m.group(1))
     hi = int(m.group(2)) if m.group(2) else lo
     cols = []
-    for i in range(3):
+    for i in range(len(MODELS)):
         vals = []
         for r in range(lo, hi + 1):
-            v = table.get(r, ("—",) * 3)[i]
+            v = table.get(r, ("—",) * len(MODELS))[i]
             if v not in vals:
                 vals.append(v)
         cols.append(" / ".join(vals))
@@ -211,14 +211,12 @@ def tranche_cells(reg, table):
 
 
 def render(rows, table):
-    traced = sum(1 for _, c, _ in rows if c[6].lower().startswith("yes"))
-    traced18 = sum(1 for _, c, _ in rows if c[8].lower().startswith("yes"))
-    assessed18 = sum(1 for _, c, _ in rows if c[8] not in ("—", "-", ""))
-    traced6k = sum(1 for _, c, _ in rows if c[10].lower().startswith("yes"))
-    assessed6k = sum(1 for _, c, _ in rows if c[10] not in ("—", "-", ""))
-    home = sum(1 for _, c, _ in rows if c[13].lower().startswith("yes"))
-    home18 = sum(1 for _, c, _ in rows if c[14].lower().startswith("yes"))
-    home6k = sum(1 for _, c, _ in rows if c[15].lower().startswith("yes"))
+    def yes(cols):
+        return [sum(1 for _, c, _ in rows if c[i].lower().startswith("yes")) for i in cols]
+    traced, traced18, traced6k, _ = yes(TRACED)
+    home, home18, home6k, _ = yes(HOMES)
+    _, assessed18, assessed6k, assessedxr = [
+        sum(1 for _, c, _ in rows if c[i] not in ("—", "-", "")) for i in TRACED]
     out = [
         "# Dongle register fields — combined provenance table",
         "",
@@ -227,8 +225,8 @@ def render(rows, table):
         "do not edit by hand; edit the owning file (last column) and regenerate.",
         "Column meanings, the confidence scale and what *traced* means are defined in",
         "[`provenance.md`](provenance.md). Firmware: ceaa-07xx (12000XP),",
-        "FAAB-1Bxx (18kPV) and ccaa-xx12xx (6000XP); `—` in an 18kPV or 6000XP",
-        "column = not yet assessed on that model.",
+        "FAAB-1Bxx (18kPV), ccaa-xx12xx (6000XP) and FCAA-07xx (XR 60); `—` in a",
+        "model's column = not yet assessed on that model.",
         "Ratings rest on each model's own Manual PDF (and its LuxPower twin's manual",
         "where the EG4 manual is silent) and HMI/LCD; the Modbus PDF only lifts a high",
         "to a very high.",
@@ -239,11 +237,15 @@ def render(rows, table):
         "firmware trace through the DWIN VP shadow; see provenance.md).",
         f"6000XP: {assessed6k} assessed, {traced6k} traced (a segment-LCD field or setting whose",
         "digits follow the seeded register RAM in tools/seg6k.py; see provenance.md).",
+        f"XR 60: {assessedxr} assessed. It has no LCD, so nothing is traced, no home page exists",
+        "and no rating is above medium; it is rated on its own firmware and manual only",
+        "(see provenance.md).",
         f"Main overview (home) page: {home} fields on the 12000XP, {home18} on the 18kPV,",
         f"{home6k} on the 6000XP (the `12000XP home` / `18kPV home` / `6000XP home` columns;",
         "the 6000XP's from its manual, LCD-traced where marked; see provenance.md).",
-        "The three `write tranche` columns give the order a holding-register writer must",
-        "follow on each model (write lower tranches first; `—` = not writable). They come",
+        "The four `write tranche` columns give the order a holding-register writer must",
+        "follow on each model (write lower tranches first; `—` = not writable;",
+        "`?` = writable, order not assessed). They come",
         "from [`write-order.md`](write-order.md), which explains the tranches and the",
         "value-dependent order inside a tranche-4 group. No delay is needed between tranches:",
         "a write's rewrites can be read as soon as its reply arrives (write-order.md, Timing).",

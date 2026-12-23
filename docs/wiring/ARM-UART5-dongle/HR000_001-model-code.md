@@ -284,6 +284,43 @@ The Modbus PDF has no HR 0 or HR 1 row, so nothing here can reach very high.
 | HR 1 b3 | **medium:** LCD trace only, as the manual is silent. It picks the UPS area's sources, so it reads as a split-phase output flag |
 | HR 1 b15 | **low:** the LCD lights icon 23.01 while it is set, but the icon is unnamed, so that says nothing about the meaning. The 6000XP manual is silent |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 0 | Model (low word) | — (hex) | 1 | 0 | no | low | writable (0) |
+| HR 0 b0-4 | GridDefaultSel | enum | — | — | no | low | 0-31 (0) |
+| HR 0 b5-7 | PowerRatingCode | enum | — | — | no | low | 0-7 (0) |
+| HR 0 b8-9 | BatteryType | enum | — | — | no | low | 0-3 (0) |
+| HR 0 b10-14 | LithiumType | enum | — | — | no | low | 0-31 (0) |
+| HR 0 b10-14 | LeadAcidCapacity | enum | — | — | no | low | 0-31 (0) |
+| HR 0 b15 | — | — | — | — | no | low | 0-1 (0) |
+| HR 1 | Model (high word) | — (hex) | 1 | 0 | no | low | any value (0) |
+| HR 1 b0 | AFCIPollEn | enum | — | — | no | low | 0-1 (0) |
+| HR 1 b1-2 | — | enum | — | — | no | low | 0-3 (0) |
+| HR 1 b3 | — | — | — | — | no | low | 0-1 (0) |
+| HR 1 b15 | — | — | — | — | no | low | 0-1 (0) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 0 | `0x2000d570` u16 |
+| HR 1 | `0x2000d572` u16 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 0, HR 0 b0-4, HR 0 b5-7 | **low:** the Modbus PDF has no row for it; the firmware reads parts of this word (see the bit rows) |
+| HR 0 b8-9 | **low:** the Modbus PDF has no row and the XR 60 manual does not name it, but the firmware does use the BMS data only when this is 2 or more (`0x08067698`) |
+| HR 0 b10-14 | **low:** the Modbus PDF has no row and the XR 60 manual does not name it, but the CAN dispatcher `0x08034cf8` does pick the battery parser from these bits |
+| HR 0 b10-14 | **low:** no lead-acid use of these bits was traced |
+| HR 0 b15 | **low:** the Modbus PDF has no row for it; the firmware reads parts of this word (see the bit rows) |
+| HR 1, HR 1 b0, HR 1 b1-2, HR 1 b3, HR 1 b15 | **low:** the Modbus PDF has no row for it; its use is not traced |
+
 ## Evidence
 
 ### Labels by source

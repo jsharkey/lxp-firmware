@@ -104,6 +104,35 @@ and the 6000XP manual v1.7.3 is silent.
 |---|---|
 | IR 108-112 | **n/a (not served):** constant 0 on ccaa-xx12xx |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 108 | T1 | °C | 0.1 | 1 | no | low | no |
+| IR 109 | T2 | — | — | — | no | n/a (not served) | no |
+| IR 110 | T3 | — | — | — | no | n/a (not served) | no |
+| IR 111 | T4 | — | — | — | no | n/a (not served) | no |
+| IR 112 | T5 | — | — | — | no | n/a (not served) | no |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| IR 108 | `0x2000ea2e` u16 |
+| IR 109 | constant 0 |
+| IR 110 | constant 0 |
+| IR 111 | constant 0 |
+| IR 112 | constant 0 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 108 | **low:** Modbus PDF only; a DSP telemetry word served raw |
+| IR 109 to IR 112 | **n/a (not served):** the register answers a constant and reads no RAM |
+
 ## Evidence
 
 ### Labels by source

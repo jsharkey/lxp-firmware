@@ -76,6 +76,26 @@
 |---|---|
 | HR 16 | **low:** Modbus PDF only; the 6000XP manual is silent |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 16 | Language | enum | 1 | 0 | no | low | 0-1 (0) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 16 | `0x2000d57f` u8 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 16 | **low:** Modbus PDF only; the register is served and its use is not traced |
+
 ## Evidence
 
 ### Labels by source

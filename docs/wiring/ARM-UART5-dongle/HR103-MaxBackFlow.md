@@ -76,6 +76,26 @@
 
 **Why this rating:** **low by user override: never publish** ([overrides](provenance.md#user-overrides)). **Evidence alone: low:** the Modbus PDF is the only source for the name, and its % isn't confirmed on this model.
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 103 | MaxBackFlow | kW | — | — | no | medium name, low unit | 0-4095 (120) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 103 | `0x2000d6fc` u16 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 103 | **medium name, low unit:** the manual names a maximum export power in kW; the scale is open |
+
 ## Evidence
 
 ### Labels by source

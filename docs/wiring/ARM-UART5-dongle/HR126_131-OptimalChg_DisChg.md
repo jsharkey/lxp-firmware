@@ -106,6 +106,36 @@
 
 **Why these ratings, low:** Modbus PDF only.
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 126 | OptimalChg_DisChg.Time0-Time7 | enum ×8 | 1 | 0 | no | low | any value (0) |
+| HR 127 | OptimalChg_DisChg.Time8-Time15 | enum ×8 | 1 | 0 | no | low | any value (0) |
+| HR 128 | OptimalChg_DisChg.Time16-Time23 | enum ×8 | 1 | 0 | no | low | any value (0) |
+| HR 129 | OptimalChg_DisChg.Time24-Time31 | enum ×8 | 1 | 0 | no | low | any value (0) |
+| HR 130 | OptimalChg_DisChg.Time32-Time39 | enum ×8 | 1 | 0 | no | low | any value (0) |
+| HR 131 | OptimalChg_DisChg.Time40-Time47 | enum ×8 | 1 | 0 | no | low | any value (0) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 126 | `0x2000d6c0` u16 |
+| HR 127 | `0x2000d6c2` u16 |
+| HR 128 | `0x2000d6c4` u16 |
+| HR 129 | `0x2000d6c6` u16 |
+| HR 130 | `0x2000d6c8` u16 |
+| HR 131 | `0x2000d6ca` u16 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 126 to HR 131 | **low:** Modbus PDF only; the register is served and its use is not traced |
+
 ## Evidence
 
 ### Labels by source

@@ -118,6 +118,28 @@ calculation give the same served value, so the 12000XP's rating carries over
 | IR 26 | same in 70/70 runs, non-zero in 13, with the same feed-in settings on both images: HR 21 b15 FeedInGridEn, HR 110 b10 hybrid mode, HR 103 MaxBackFlow (`tools/parity6k.py power --settings export`) |
 | IR 27 | same in 70/70 runs, non-zero in 21 (`tools/parity6k.py power`), and in 70/70 with `--settings export`. Each image is given its own DSP's tag-0 version byte ([docs/56 §4.3](../../56-6000xp-dsp-ingest-vs-12000xp.md#43-the-dsp-version-byte-picks-the-6000xps-grid-power-source-2026-12)) |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 26 | Ptogrid | W | 1 | 0 | no | medium | no |
+| IR 27 | Ptouser | W | 1 | 0 | no | medium | no |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| IR 26 | `0x2000d572` u8, `0x2000e840` u32 |
+| IR 27 | `0x2000d572` u8, `0x2000e844` u32 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 26, IR 27 | **medium:** its word adds up to 0.1 kWh in the matching export/import energy counter, which gives the unit. Which way is export rests on the Modbus PDF |
+
 ## Evidence
 
 ### Labels by source

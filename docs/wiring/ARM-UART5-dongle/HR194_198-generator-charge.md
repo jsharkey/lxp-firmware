@@ -157,6 +157,36 @@ manual's p.37 LCD areas):
 - **HR 198:** the write limit matches the current manual's 110 A. The older manual's web setting
   `Generator Charge Battery Current(A)` (v1.6.3 p.30, also v1.1.7-v1.6.0) gives 0-60 A.
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 194 | GenChgStartVolt | V | 0.1 | 1 | no | medium | 750-1000 (750) |
+| HR 195 | GenChgEndVolt | V | 0.1 | 1 | no | medium | 800-1180 (1050) |
+| HR 196 | GenChgStartSOC | % | 1 | 0 | no | medium | 0-99 (10) |
+| HR 197 | GenChgEndSOC | % | 1 | 0 | no | medium | 11-100 (100) |
+| HR 198 | MaxGenChgBatCurr | A | — | — | no | low | 0-2240 (60) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 194 | `0x2000d69a` u16 |
+| HR 195 | `0x2000d69c` u16 |
+| HR 196 | `0x2000d6a0` u8 |
+| HR 197 | `0x2000d6a1` u8 |
+| HR 198 | `0x2000d68e` u16 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 194, HR 195 | **medium:** the generator-charge code compares it with the battery voltage, IR 107 |
+| HR 196, HR 197 | **medium:** the generator-charge code compares it with SOC |
+| HR 198 | **low:** Modbus PDF only; limits of 0-2240 leave the scale open |
+
 ## Evidence
 
 ### Labels by source

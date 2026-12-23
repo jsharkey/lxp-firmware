@@ -100,6 +100,32 @@ None of these is shown on the emulated segment LCD (`tools/seg6k.py`), and the 6
 | IR 554 | **high:** ARM-parity rule A, kind 1. Both `0x49` tag parsers store it from tag 1 `+0x27` (BE16) and both getters apply the same transform (`tools/tag49_map.py`), so the 12000XP's rating carries over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results)). The 6000XP manual is silent |
 | IR 582, IR 568-576, all other IR 521-598 | **low:** firmware trace only; no document names them on this model |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 554 | VbusN | — | — | — | no | n/a (not served) | no |
+| IR 582 | ExitReason1 | — | — | — | no | n/a (not served) | no |
+| IR 568-576 | — | — | — | — | no | n/a (not served) | no |
+| all other IR 521-598 | — | — | — | — | — | — | no |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| IR 554 | exception |
+| IR 582 | exception |
+| IR 568-576 | exception |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 554, IR 582, IR 568-576 | **n/a (not served):** the register is refused with an exception |
+| all other IR 521-598 | not assessed: outside the factory register range |
+
 ## Evidence
 
 ### Labels by source

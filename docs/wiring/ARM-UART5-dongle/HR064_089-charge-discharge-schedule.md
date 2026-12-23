@@ -363,6 +363,71 @@ difference only and doesn't block very high.
 | HR 75 | **low by user override: never publish** ([overrides](provenance.md#user-overrides)). **Evidence alone: high:** Monitor Center Overview p.23, p.34 "PV Charge Priority Stop SOC (%)" + firmware bounds + Modbus PDF |
 | HR 67, HR 74, HR 76-89 | **n/a (not served):** constant 0 on ccaa-xx12xx |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 64 | ChargePowerPercentCMD | % | 1 | 0 | no | low | 0-100 (100) |
+| HR 65 | DischgPowerPercentCMD | % | 1 | 0 | no | low | 0-100 (100) |
+| HR 66 | ACChgPowerCMD | kW | — | — | no | medium name, low unit | 0-50 (50) |
+| HR 67 | ACChgSOCLimit | % | 1 | 0 | no | medium | 6-100 (100) |
+| HR 68 lo | ACChgStartHour | h | 1 | 0 | no | medium | 0-23 (0) |
+| HR 68 hi | ACChgStartMinute | min | 1 | 0 | no | medium | 0-59 (0) |
+| HR 69 lo | ACChgEndHour | h | 1 | 0 | no | medium | 0-23 (0) |
+| HR 69 hi | ACChgEndMinute | min | 1 | 0 | no | medium | 0-59 (0) |
+| HR 70 lo | ACChgStartHour1 | h | 1 | 0 | no | medium | 0-23 (0) |
+| HR 70 hi | ACChgStartMinute1 | min | 1 | 0 | no | medium | 0-59 (0) |
+| HR 71 lo | ACChgEndHour1 | h | 1 | 0 | no | medium | 0-23 (0) |
+| HR 71 hi | ACChgEndMinute1 | min | 1 | 0 | no | medium | 0-59 (0) |
+| HR 72 lo | ACChgStartHour2 | h | 1 | 0 | no | medium | 0-23 (0) |
+| HR 72 hi | ACChgStartMinute2 | min | 1 | 0 | no | medium | 0-59 (0) |
+| HR 73 lo | ACChgEndHour2 | h | 1 | 0 | no | medium | 0-23 (0) |
+| HR 73 hi | ACChgEndMinute2 | min | 1 | 0 | no | medium | 0-59 (0) |
+| HR 74 | ChgFirstPowerCMD | kW | — | — | no | medium name, low unit | 0 (50) |
+| HR 75 | ChgFirstSOCLimit | % | 1 | 0 | no | medium | 0-100 (100) |
+| HR 76-81 | ChgFirstStart/End{Hour,Minute}{,1,2} | h / min | 1 | 0 | no | medium | hour 0-23, minute 0-59 (varies) |
+| HR 82 | ForcedDischgPowerCMD | kW | — | — | no | medium name, low unit | 0 (50) |
+| HR 83 | ForcedDischgSOCLimit | % | 1 | 0 | no | medium | 0-100 (20) |
+| HR 84-89 | ForcedDischgStart/End{Hour,Minute}{,1,2} | h / min | 1 | 0 | no | medium | hour 0-23, minute 0-59 (0) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 64 | `0x2000d58c` u8 |
+| HR 65 | `0x2000d58d` u8 |
+| HR 66 | `0x2000d58e` u8 |
+| HR 67 | `0x2000d58f` u8 |
+| HR 68 | `0x2000d591` u8, `0x2000d590` u8 |
+| HR 69 | `0x2000d593` u8, `0x2000d592` u8 |
+| HR 70 | `0x2000d5e3` u8, `0x2000d5e2` u8 |
+| HR 71 | `0x2000d5e5` u8, `0x2000d5e4` u8 |
+| HR 72 | `0x2000d5e7` u8, `0x2000d5e6` u8 |
+| HR 73 | `0x2000d5e9` u8, `0x2000d5e8` u8 |
+| HR 74 | `0x2000d5ea` u8 |
+| HR 75 | `0x2000d5eb` u8 |
+| HR 76-81 | `0x2000d5ed` u8, `0x2000d5ec` u8; `0x2000d5ef` u8, `0x2000d5ee` u8; `0x2000d5f1` u8, `0x2000d5f0` u8; `0x2000d5f3` u8, `0x2000d5f2` u8; `0x2000d5f5` u8, `0x2000d5f4` u8; `0x2000d5f7` u8, `0x2000d5f6` u8 |
+| HR 82 | `0x2000d5f8` u8 |
+| HR 83 | `0x2000d5f9` u8 |
+| HR 84-89 | `0x2000d5fb` u8, `0x2000d5fa` u8; `0x2000d5fd` u8, `0x2000d5fc` u8; `0x2000d5ff` u8, `0x2000d5fe` u8; `0x2000d601` u8, `0x2000d600` u8; `0x2000d603` u8, `0x2000d602` u8; `0x2000d605` u8, `0x2000d604` u8 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 64, HR 65 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 66 | **medium name, low unit:** read by the routine that checks the AC-charge time windows (`0x08069714`); the manual names the setting in kW, but the 0-50 limit doesn't settle the scale |
+| HR 67 | **medium:** percentage limits that must stay above HR 160 (start SOC); the manual names the pair |
+| HR 68 lo to HR 73 hi | **medium:** black-box: the firmware switches AC charge on when the clock (HR 13/14) is inside this window |
+| HR 74 | **medium name, low unit:** read by the PV-first routine (`0x08069100`). The scale is open: with no rated power in the emulator only 0 was accepted |
+| HR 75 | **medium:** the PV-first routine compares it with SOC |
+| HR 76-81 | **medium:** black-box: the firmware switches PV-first charging on when the clock (HR 13/14) is inside this window |
+| HR 82 | **medium name, low unit:** read by the forced-discharge routine (`0x08068c02`). The scale is open: with no rated power in the emulator only 0 was accepted |
+| HR 83 | **medium:** the forced-discharge routine compares it with SOC |
+| HR 84-89 | **medium:** black-box: the firmware switches the forced-discharge window flag on when the clock (HR 13/14) is inside this window |
+
 ## Evidence
 
 ### Labels by source

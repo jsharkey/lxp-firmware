@@ -117,6 +117,26 @@
 |---|---|
 | HR 20 | **very high:** every offered value has LCD + manual + Modbus PDF. `P` and `S` are in the 6000XP manual p.40, which gives no code values. `dc` is missing there but is in the Lux SNA-US 6000 manual p.27 setting 2 (DC source input). The Modbus PDF has them as 0 / 3 / 4 |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 20 | PVInputModel | enum | 1 | 0 | no | low | 0-7 (0) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 20 | `0x2000d588` u8 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 20 | **low:** Modbus PDF only; the register is served and its use is not traced |
+
 ## Evidence
 
 ### Labels by source

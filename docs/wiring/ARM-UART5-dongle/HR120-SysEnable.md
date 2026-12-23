@@ -171,6 +171,32 @@ Writes were tried with the rest of the word at its boot value (`tools/write6k.py
 | bit 7 | **very high:** LCD trace + 6000XP manual p.47 + Modbus PDF |
 | bits 0, 6 | **low:** Modbus PDF only |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 120 bit 0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | low | 0-1 (0) |
+| HR 120 bits 1-3 | stSysEnable.ACChargeType | enum | — | — | no | medium | 0-7 (0) |
+| HR 120 bits 4-5 | stSysEnable.DischgCtrlType | enum | — | — | no | low | 0-3 (0) |
+| HR 120 bit 6 | stSysEnable.OnGridEODType | enum | — | — | no | low | 0-1 (0) |
+| HR 120 bit 7 | stSysEnable.GenChargeType | enum | — | — | no | low | 0-1 (0) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 120 | `0x2000d6cc` u8 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 120 bit 0 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 120 bits 1-3 | **medium:** black-box: some values of these bits stop the AC-charge time windows from applying |
+| HR 120 bits 4-5, HR 120 bit 6, HR 120 bit 7 | **low:** Modbus PDF only; the register is served and its use is not traced |
+
 ## Evidence
 
 ### Labels by source

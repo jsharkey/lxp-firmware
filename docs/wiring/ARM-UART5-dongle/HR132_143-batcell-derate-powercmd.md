@@ -158,6 +158,51 @@ None has an LCD field. The 18kPV manual has no cell-count, cell-voltage, under-f
 | HR 133 | **medium:** firmware bounds + Modbus PDF: 15-16 are the cells in series of a 48 V LFP pack, 1-10 the cells in parallel. The separate bounds also confirm the byte split |
 | HR 132, HR 134-143 | **n/a (not served):** constant 0 on ccaa-xx12xx |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 132 (byte order unstated) | BatCellVoltLow | V | 0.1 | 1 | no | low | writes refused (0) |
+| HR 132 (byte order unstated) | BatCellVoltHigh | V | 0.1 | 1 | no | low | writes refused (0) |
+| HR 133 low byte (inferred) | BatCellSerialNum | — | 1 | 0 | no | low | 1-200 (0) |
+| HR 133 high byte (inferred) | BatCellParaNum | — | 1 | 0 | no | low | 1-200 (0) |
+| HR 134 | UVFDerateStartPoint | Hz | 0.01 | 2 | no | low | 0-6000 (0) |
+| HR 135 | UVFDerateEndPoint | Hz | 0.01 | 2 | no | low | 0 (0) |
+| HR 136 | OVFDerateRatio | %Pm/Hz | 1 | 0 | no | low | 0-100 (0) |
+| HR 137 | SpecLoadCompensate | W | 1 | 0 | no | low | any value; not stored (0) |
+| HR 138 | ChargePowerPercentCMD | — | — | — | no | n/a (not served) | — |
+| HR 139 | DischgPowerPercentCMD | — | — | — | no | n/a (not served) | — |
+| HR 140 | ACChgPowerCMD | — | — | — | no | n/a (not served) | — |
+| HR 141 | ChgFirstPowerCMD | — | — | — | no | n/a (not served) | — |
+| HR 142 | ForcedDischgPowerCMD | — | — | — | no | n/a (not served) | — |
+| HR 143 | ActivePowerPercentCMD | — | — | — | no | n/a (not served) | — |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 132 | `0x2000d670` u8, `0x2000d671` u8 |
+| HR 133 | `0x2000d672` u8, `0x2000d673` u8 |
+| HR 134 | `0x2000d636` u16 |
+| HR 135 | `0x2000d638` u16 |
+| HR 136 | `0x2000d626` u8 |
+| HR 137 | `0x2000e7ec` u32 |
+| HR 138 | constant 0 |
+| HR 139 | constant 0 |
+| HR 140 | constant 0 |
+| HR 141 | constant 0 |
+| HR 142 | constant 0 |
+| HR 143 | constant 0 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 132 (byte order unstated), HR 133 low byte (inferred), HR 133 high byte (inferred), HR 134, HR 135, HR 136, HR 137 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 138 to HR 143 | **n/a (not served):** the register answers a constant and reads no RAM |
+
 ## Evidence
 
 ### Labels by source

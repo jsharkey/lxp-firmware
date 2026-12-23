@@ -93,6 +93,26 @@ screen, so the identification is unambiguous.
 |---|---|
 | IR 4 | **very high:** LCD trace + 6000XP manual p.38 (area 3, lithium battery cycle: battery voltage in V) + Modbus PDF. Seeding `0x200070d2` with 456/5678/271 shows 45.6/999/27.1, i.e. register × 0.1 (`tools/seg6k.py`; areas are the manual's p.37 LCD areas). 6000XP panel photos 1 and 2 show `BAT.` `53.5 V`, `49.9 V`, `Li-ion` |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 4 | Vbat | V | 0.1 | 1 | no | medium | no |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| IR 4 | (battery voltage + 0.5 V, 0.01 V units) ÷ 10 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 4 | **medium:** the battery's CAN frame `0x356` word 0 (pack voltage, 0.01 V) comes out here as 0.1 V |
+
 ## Evidence
 
 ### Labels by source

@@ -151,6 +151,33 @@ The 6000XP manual gives NTC limits (p.56 W013, p.59 E025) but no reading of any 
 
 [Getter, frames and the swap](#trace-evidence-6000xp).
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 64 | Tinner | °C | 1 (signed) | 0 | no | low | no |
+| IR 65 | Tradiator1 | °C | 1 (signed) | 0 | no | low | no |
+| IR 66 | Tradiator2 | °C | 1 (signed) | 0 | no | low | no |
+| IR 67 | Tbat | °C | — | — | no | low | no |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| IR 64 | `0x2000eb9f` u8, `0x2000ea2c` u16 ÷ 10, signed |
+| IR 65 | `0x2000ea28` u16 ÷ 10, signed |
+| IR 66 | `0x2000ea2a` u16 ÷ 10, signed |
+| IR 67 | `0x2000d571` u8, `0x2000e9d6` u16, `0x2000ea4e` u16 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 64, IR 65, IR 66 | **low:** Modbus PDF only. The firmware divides a signed telemetry word by 10, consistent with whole °C, but nothing ties it to a sensor |
+| IR 67 | **low:** Modbus PDF only; a DSP telemetry word served raw, so its scale is open |
+
 ## Evidence
 
 ### Labels by source

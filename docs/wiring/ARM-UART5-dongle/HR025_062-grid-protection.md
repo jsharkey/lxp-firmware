@@ -397,6 +397,114 @@ From `tools/write6k.py`:
 The names rest on the Modbus PDF, plus the Monitor Center Overview for HR 25-28 (p.22, p.40-41 "Grid Volt Connect Low(V)" / "High(V)", "Grid Freq
 Connect Low(Hz)" / "High(Hz)") and HR 60 (p.22, p.41 "Active Power Percent(%)").
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 25 | GridVoltConnLow | V | 0.1 | 1 | no | medium | 0-2299 (1920) |
+| HR 26 | GridVoltConnHigh | V | 0.1 | 1 | no | medium | 2301-3200 (2600) |
+| HR 27 | GridFreqConnLow | Hz | 0.01 | 2 | no | medium | 4500-4999 (4750) |
+| HR 28 | GridFreqConnHigh | Hz | 0.01 | 2 | no | medium | 5001-6700 (5150) |
+| HR 29 | GridVoltLimit1Low | V | 0.1 | 1 | no | medium | 1840-2299 (1840) |
+| HR 30 | GridVoltLimit1High | V | 0.1 | 1 | no | medium | 2301-2645 (2645) |
+| HR 31 | GridVoltLimit1LowTime | s | 0.01 | 2 | no | low | 1-65535 (6) |
+| HR 32 | GridVoltLimit1HighTime | s | 0.01 | 2 | no | low | 1-65535 (6) |
+| HR 33 | GridVoltLimit2Low | V | 0.1 | 1 | no | medium | 1840 (1840) |
+| HR 34 | GridVoltLimit2High | V | 0.1 | 1 | no | medium | 2645 (2645) |
+| HR 35 | GridVoltLimit2LowTime | s | 0.01 | 2 | no | low | 1-65535 (6) |
+| HR 36 | GridVoltLimit2HighTime | s | 0.01 | 2 | no | low | 1-65535 (6) |
+| HR 37 | GridVoltLimit3Low | V | 0.1 | 1 | no | medium | 0-1840 (1840) |
+| HR 38 | GridVoltLimit3High | V | 0.1 | 1 | no | medium | 2645-3200 (2645) |
+| HR 39 | GridVoltLimit3LowTime | s | 0.01 | 2 | no | low | 1-65535 (6) |
+| HR 40 | GridVoltLimit3HighTime | s | 0.01 | 2 | no | low | 1-65535 (6) |
+| HR 41 | GridVoltMovAvgHigh | V | 0.1 | 1 | no | medium | 2301-3200 (2600) |
+| HR 42 | GridFreqLimit1Low | Hz | 0.01 | 2 | no | medium | 4750-5999 (4750) |
+| HR 43 | GridFreqLimit1High | Hz | 0.01 | 2 | no | medium | 5001-5150 (5150) |
+| HR 44 | GridFreqLimit1LowTime | s | 0.01 | 2 | no | low | 1-65535 (6) |
+| HR 45 | GridFreqLimit1HighTime | s | 0.01 | 2 | no | low | 1-65535 (6) |
+| HR 46 | GridFreqLimit2Low | Hz | 0.01 | 2 | no | medium | 4750 (4750) |
+| HR 47 | GridFreqLimit2High | Hz | 0.01 | 2 | no | medium | 5150 (5150) |
+| HR 48 | GridFreqLimit2LowTime | s | 0.01 | 2 | no | low | 1-65535 (6) |
+| HR 49 | GridFreqLimit2HighTime | s | 0.01 | 2 | no | low | 1-65535 (6) |
+| HR 50 | GridFreqLimit3Low | Hz | 0.01 | 2 | no | medium | 4500-4750 (4750) |
+| HR 51 | GridFreqLimit3High | Hz | 0.01 | 2 | no | medium | 5150-6700 (5150) |
+| HR 52 | GridFreqLimit3LowTime | s | 0.01 | 2 | no | low | 1-65535 (6) |
+| HR 53 | GridFreqLimit3HighTime | s | 0.01 | 2 | no | low | 1-65535 (6) |
+| HR 54 | MaxQPercentForQV | % | 1 | 0 | no | low | 0-80, 100-180 (30) |
+| HR 55 | V1L | V | 0.1 | 1 | no | low | any value (2070) |
+| HR 56 | V2L | V | 0.1 | 1 | no | low | 0-2299 (1920) |
+| HR 57 | V1H | V | 0.1 | 1 | no | low | 0-3200 (2520) |
+| HR 58 | V2H | V | 0.1 | 1 | no | low | 2301-3200 (2600) |
+| HR 59 | ReactivePowerCMDType | enum | — | — | no | low | 0-7 (0) |
+| HR 60 | ActivePowerPercentCMD | % | 1 | 0 | no | low | 0-100 (100) |
+| HR 61 | ReactivePowerPercentCMD | % | 1 | 0 | no | low | 0-80 (0) |
+| HR 62 | PFCMD | — (PF) | 0.001 | 3 | no | medium | 750-1000, 1750-2000 (1000) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 25 | `0x2000d5ca` u16 |
+| HR 26 | `0x2000d5c8` u16 |
+| HR 27 | `0x2000d5ce` u16 |
+| HR 28 | `0x2000d5cc` u16 |
+| HR 29 | `0x2000d59a` u16 |
+| HR 30 | `0x2000d596` u16 |
+| HR 31 | `0x2000d59c` u16 |
+| HR 32 | `0x2000d598` u16 |
+| HR 33 | `0x2000d5a2` u16 |
+| HR 34 | `0x2000d59e` u16 |
+| HR 35 | `0x2000d5a4` u16 |
+| HR 36 | `0x2000d5a0` u16 |
+| HR 37 | `0x2000d5aa` u16 |
+| HR 38 | `0x2000d5a6` u16 |
+| HR 39 | `0x2000d5ac` u16 |
+| HR 40 | `0x2000d5a8` u16 |
+| HR 41 | `0x2000d5c6` u16 |
+| HR 42 | `0x2000d5b2` u16 |
+| HR 43 | `0x2000d5ae` u16 |
+| HR 44 | `0x2000d5b4` u16 |
+| HR 45 | `0x2000d5b0` u16 |
+| HR 46 | `0x2000d5ba` u16 |
+| HR 47 | `0x2000d5b6` u16 |
+| HR 48 | `0x2000d5bc` u16 |
+| HR 49 | `0x2000d5b8` u16 |
+| HR 50 | `0x2000d5c2` u16 |
+| HR 51 | `0x2000d5be` u16 |
+| HR 52 | `0x2000d5c4` u16 |
+| HR 53 | `0x2000d5c0` u16 |
+| HR 54 | `0x2000d5e0` u8 |
+| HR 55 | `0x2000d5d6` u16 |
+| HR 56 | `0x2000d5d8` u16 |
+| HR 57 | `0x2000d5da` u16 |
+| HR 58 | `0x2000d5dc` u16 |
+| HR 59 | `0x2000d589` u8 |
+| HR 60 | `0x2000d58a` u8 |
+| HR 61 | `0x2000d58b` u8 |
+| HR 62 | `0x2000d5d2` u16 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 25 to HR 28 | **medium:** the write limits put the low point below and the high point above nominal (230.0 V, 50.00 Hz) |
+| HR 29, HR 30 | **medium:** the firmware compares it with the grid voltage, IR 12 |
+| HR 31, HR 32 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 33, HR 34 | **medium:** the write limits place it on the same scale and on the correct side of the other trip points |
+| HR 35, HR 36 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 37, HR 38 | **medium:** the write limits place it on the same scale and on the correct side of the other trip points |
+| HR 39, HR 40 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 41 | **medium:** the write limits place it on the same scale and on the correct side of the other trip points |
+| HR 42, HR 43 | **medium:** the firmware compares it with the grid frequency, IR 15 |
+| HR 44, HR 45 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 46, HR 47 | **medium:** the write limits place it on the same scale and on the correct side of the other trip points |
+| HR 48, HR 49 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 50, HR 51 | **medium:** the write limits place it on the same scale and on the correct side of the other trip points |
+| HR 52 to HR 61 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 62 | **medium:** the write limits (750-1000 and 1750-2000) are the Modbus PDF's power-factor encoding |
+
 ## Evidence
 
 ### Labels by source

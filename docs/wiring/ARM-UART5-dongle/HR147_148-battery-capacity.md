@@ -155,6 +155,28 @@ Nothing else changes. No row anywhere shows HR 148, HR 150/151 or HR 106-109.
 | HR 147 | **very high:** LCD trace (setting 03) + 6000XP manual p.40 + Modbus PDF (battery capacity, Ah) |
 | HR 148 | **n/a (unused):** the only ARM code touching it is the defaults routine, sanitizer, getter and writer, and no byte of DSP blocks 0-15 moves (`tools/dsppush6k.py`, HR 21 b1 control). [Rule and method](provenance.md#never-used-fields-owner-decision-2026-12). The Modbus PDF is the only source for the name |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 147 | Battery capacity | — | — | — | no | n/a (not served) | — |
+| HR 148 | Battery nominal Voltage | — | — | — | no | n/a (not served) | — |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 147 | constant 0 |
+| HR 148 | constant 0 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 147, HR 148 | **n/a (not served):** the register answers a constant and reads no RAM |
+
 ## Evidence
 
 ### Labels by source

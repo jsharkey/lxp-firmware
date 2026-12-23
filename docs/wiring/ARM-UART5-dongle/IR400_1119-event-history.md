@@ -134,6 +134,47 @@ history register reads 0.
 | IR 400-519, 1000-1119 | **medium:** firmware trace + writer emulated with injected events (`tools/hist_inject.py`). The LCD history page isn't traced, and no manual or Modbus PDF entry exists |
 | IR 600-899 | **low:** as the 12000XP |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 400+6k | FaultHist time word 1 | — | — | — | no | n/a (not served) | no |
+| IR 401+6k | FaultHist time word 2 | — | — | — | no | n/a (not served) | no |
+| IR 402+6k | FaultHist time word 3 | — | — | — | no | n/a (not served) | no |
+| IR 403+6k | FaultHist code | — | — | — | no | n/a (not served) | no |
+| IR 404+6k, 405+6k | FaultHist spare | — | — | — | no | n/a (not served) | no |
+| IR 600-899 | (unidentified table) | — | — | — | no | n/a (not served) | no |
+| IR 1000+6k | WarnHist time word 1 | — | — | — | no | n/a (not served) | no |
+| IR 1001+6k | WarnHist time word 2 | — | — | — | no | n/a (not served) | no |
+| IR 1002+6k | WarnHist time word 3 | — | — | — | no | n/a (not served) | no |
+| IR 1003+6k | WarnHist code | — | — | — | no | n/a (not served) | no |
+| IR 1004+6k, 1005+6k | WarnHist spare | — | — | — | no | n/a (not served) | no |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| IR 400 | constant 0 |
+| IR 401 | constant 0 |
+| IR 402 | constant 0 |
+| IR 403 | constant 0 |
+| IR 404 | constant 0 |
+| IR 600-899 | exception |
+| IR 1000 | exception |
+| IR 1001 | exception |
+| IR 1002 | exception |
+| IR 1003 | exception |
+| IR 1004 | exception |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 400+6k, IR 401+6k, IR 402+6k, IR 403+6k, IR 404+6k, 405+6k | **n/a (not served):** the register answers a constant 0 and reads no RAM |
+| IR 600-899, IR 1000+6k, IR 1001+6k, IR 1002+6k, IR 1003+6k, IR 1004+6k, 1005+6k | **n/a (not served):** the register is refused with an exception |
+
 ## Evidence
 
 No vendor document or screen names these registers.

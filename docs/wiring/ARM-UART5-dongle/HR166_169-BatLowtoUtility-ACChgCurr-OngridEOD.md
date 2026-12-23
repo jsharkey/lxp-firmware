@@ -124,6 +124,33 @@
 | HR 168 | **very high:** LCD trace (setting 06) + 6000XP manual p.41 + Modbus PDF |
 | HR 169 | **very high:** LCD trace (setting 12) + 6000XP manual p.43 + Modbus PDF |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 166 | BatLowtoUtilityVoltage | — | — | — | no | n/a (not served) | — |
+| HR 167 | BatLowtoUtilitySOC | — | — | — | no | n/a (not served) | — |
+| HR 168 | ACChgBatCurrent | — | — | — | no | n/a (not served) | — |
+| HR 169 | OngridEOD_Voltage | V | 0.1 | 1 | no | medium | 750-1180 (750) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 166 | constant 0 |
+| HR 167 | constant 0 |
+| HR 168 | constant 0 |
+| HR 169 | `0x2000d690` u16 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 166, HR 167, HR 168 | **n/a (not served):** the register answers a constant and reads no RAM |
+| HR 169 | **medium:** limits 75.0-118.0 V fit the roughly 100 V battery |
+
 ## Evidence
 
 ### Labels by source

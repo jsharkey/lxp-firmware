@@ -391,6 +391,34 @@ field, shows the **number of a set bit**, in the manual's numbering.
 | IR 60, IR 62, IR 63 | **very high:** the 12000XP's rating carries over by ARM-parity rule A, kind 3: the same DSP frames through both images' state classifier give the same served value in 300/300 runs, non-zero in 300 (IR 60, IR 63) and 293 (IR 62) (`tools/parity6k.py classify`, [docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results)). The LCD trace and the 6000XP manual agree |
 | IR 61 | **high:** LCD trace + 6000XP manual p.57-59. Parity doesn't lift it: the two images differ in this word, because the 12000XP sets fault bit 16 locally and the 6000XP doesn't ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results)) |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 60 | FaultCode L | — (bitfield) | 1 | 0 | no | low | no |
+| IR 61 | FaultCode H | — (bitfield) | 1 | 0 | no | low | no |
+| IR 62 | WarningCode L | — (bitfield) | 1 | 0 | no | medium | no |
+| IR 63 | WarningCode H | — (bitfield) | 1 | 0 | no | low | no |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| IR 60 | `0x2000e37a` u32 |
+| IR 61 | `0x2000e37a` u32 |
+| IR 62 | `0x2000e376` u32 |
+| IR 63 | `0x2000e376` u32 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 60, IR 61 | **low:** Modbus PDF only; the individual bits are not traced |
+| IR 62 | **medium:** bit 0 clears whenever a valid battery frame is parsed, which fits the manual's battery communication warning. The other bits are not traced |
+| IR 63 | **low:** Modbus PDF only; the individual bits are not traced |
+
 ## Evidence
 
 ### Labels by source

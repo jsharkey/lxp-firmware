@@ -95,6 +95,26 @@
 |---|---|
 | HR 113 | **very high:** LCD trace + 6000XP manual p.46 (name, default P1) + Modbus PDF (1 R, 2 S, 3 T, 0 unset), which agrees with the traced codes |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 113 | SetComposedPhase | — (enum) | 1 | 0 | no | low | any value; not stored (1) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 113 | `0x2000d664` u8 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 113 | **low:** Modbus PDF only; the write limits fit an enum |
+
 ## Evidence
 
 ### Labels by source

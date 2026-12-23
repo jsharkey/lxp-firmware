@@ -163,6 +163,36 @@ Effect of a single-bit write (write handler `sub_08036524`, HR 11 case at `0x080
 | HR 11 bit 7 | **high:** firmware trace to the CPU reset + Monitor Center Overview p.20, p.28 `Restart inverter` + Modbus PDF p.13. The older 6000XP manual v1.6.3 lists `Restart Inverter` too |
 | HR 11 bits 4-6, 8-15 | **n/a (unused):** on `ccaa-xx12xx` the handler tests only bits 0-3 and 7. A write of any other bit stores nothing, so no code, DSP block or LCD field can see it. Rule: [never used](provenance.md#never-used-fields-owner-decision-2026-12) |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 11 bit 0 | ResetSetting.EnergyRecordClr | — (command) | — | — | no | low | write-only command |
+| HR 11 bit 1 | ResetSetting.AlltoDefault | — (command) | — | — | no | medium | write-only command |
+| HR 11 bit 2 | ResetSetting.AdjRatioClr | — (command) | — | — | no | low | write-only command |
+| HR 11 bit 3 | ResetSetting.FaultRecordClr | — (command) | — | — | no | low | write-only command |
+| HR 11 bit 4 | ResetSetting.MonitorData | — (command) | — | — | no | low | write-only command |
+| HR 11 bit 5 | ResetSetting.BMSChgSWOn | — (command) | — | — | no | low | write-only command |
+| HR 11 bit 6 | ResetSetting.BMSDischgSWOn | — (command) | — | — | no | low | write-only command |
+| HR 11 bit 7 | ResetSetting.InvReboot | — (command) | — | — | no | low | write-only command |
+| HR 11 bits 8-15 | ResetSetting.rsvd | — | — | — | no | low | write-only command |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 11 | constant 1 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 11 bit 0 | **low:** accepted and queued; its effect is not shown. The register itself always reads 1 |
+| HR 11 bit 1 | **medium:** black-box: writing it reloads the factory defaults at once |
+| HR 11 bit 2, HR 11 bit 3, HR 11 bit 4, HR 11 bit 5, HR 11 bit 6, HR 11 bit 7, HR 11 bits 8-15 | **low:** accepted and queued; its effect is not shown. The register itself always reads 1 |
+
 ## Evidence
 
 ### Labels by source

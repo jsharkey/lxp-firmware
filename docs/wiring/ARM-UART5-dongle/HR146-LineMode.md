@@ -82,6 +82,26 @@
 |---|---|
 | HR 146 | **very high:** LCD trace (setting 13) + 6000XP manual p.43 (setting 13 `AC In` voltage range, `APL` 90-280 V / `UPS` 170-280 V; it gives no code values) + Modbus PDF |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 146 | LineMode | — | — | — | no | n/a (not served) | — |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 146 | constant 0 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 146 | **n/a (not served):** the register answers a constant and reads no RAM |
+
 ## Evidence
 
 ### Labels by source

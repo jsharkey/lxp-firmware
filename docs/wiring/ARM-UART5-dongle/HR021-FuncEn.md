@@ -204,6 +204,41 @@ HR 21 = `0x0381` whole, bit 12 clear, on every grid-type selector. That agrees w
 v1.3 on. Manual v1.1.7 p.52 printed the default as enable, and so does the Lux SNA-US 6000 manual p.35 (setting 27); the EG4
 manual wins.
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 21 bit 0 | FuncEn.EPSEn | bool | — | — | no | low | 0-1 (1) |
+| HR 21 bit 1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 2 | FuncEn.DRMSEn | bool | — | — | no | low | 0-1 (1) |
+| HR 21 bit 3 | FuncEn.LVRTEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 4 | FuncEn.AntiIslandEn | bool | — | — | no | low | 0-1 (1) |
+| HR 21 bit 5 | FuncEn.NeutralDetectEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | low | 0-1 (1) |
+| HR 21 bit 7 | FuncEn.ACChargeEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 8 | FuncEn.SWSeamlesslyEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 9 | FuncEn.SetToStandby | enum | — | — | no | low | 0-1 (1) |
+| HR 21 bit 10 | FuncEn.ForcedDischgEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 11 | FuncEn.ForcedChgEn | bool | — | — | no | low | 0-1 (0) |
+| HR 21 bit 12 | FuncEn.ISOEn | bool | — | — | no | low | 0-1 (1) |
+| HR 21 bit 13 | FuncEn.GFCIEn | bool | — | — | no | low | 0-1 (1) |
+| HR 21 bit 14 | FuncEn.DCIEn | bool | — | — | no | low | 0-1 (1) |
+| HR 21 bit 15 | FuncEn.FeedInGridEn | bool | — | — | no | low | 0-1 (1) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 21 | `0x2000d580` u16 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 21 bit 0, HR 21 bit 1, HR 21 bit 2, HR 21 bit 3, HR 21 bit 4, HR 21 bit 5, HR 21 bit 6, HR 21 bit 7, HR 21 bit 8, HR 21 bit 9, HR 21 bit 10, HR 21 bit 11, HR 21 bit 12, HR 21 bit 13, HR 21 bit 14, HR 21 bit 15 | **low:** Modbus PDF only; the register is served and its use is not traced |
+
 ## Evidence
 
 ### Labels by source

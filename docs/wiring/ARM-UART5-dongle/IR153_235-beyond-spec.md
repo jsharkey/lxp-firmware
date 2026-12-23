@@ -298,6 +298,68 @@ IR 171-173 and 175 read a constant 0 (no RAM read). The LCD truncates the area 8
 | IR 174, 197-204, 210, 213 | **low:** served, but the 6000XP manual is silent and no LCD field shows them |
 | IR 232 | **high by user override, provisional** (owner decision, 2026-12), pending a real-unit test with a smart load running ([overrides](provenance.md#user-overrides)). **Evidence alone: low:** the 6000XP manual names no smart load power and no LCD field shows it. Its ARM does compute the 12000XP's `Psmart` ([trace](#ir-232-on-the-6000xp)), but only once the DSPs' opposite signs are modelled, which no rule A kind covers. The same gap as IR 153 |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 153 | Paccouple | W | 1 | 0 | no | low | no |
+| IR 170 | Pload (LOAD) | W | 1 | 0 | no | low name, medium unit | no |
+| IR 171 | *Eload_day* | kWh | 0.1 | 1 | no | low name, medium unit | no |
+| IR 172-173 | *Eload_all* (L/H pair, u32) | kWh | 0.1 | 1 | no | low name, medium unit | no |
+| IR 174 | — | — | — | — | no | low | no |
+| IR 175 | — | — | — | — | no | low | no |
+| IR 193 | VgridL1N | — | — | — | no | n/a (not served) | no |
+| IR 194 | VgridL2N | — | — | — | no | n/a (not served) | no |
+| IR 195 | GenVoltL1N | — | — | — | no | n/a (not served) | no |
+| IR 196 | GenVoltL2N | — | — | — | no | n/a (not served) | no |
+| IR 197-204 | — | — | — | — | no | n/a (not served) | no |
+| IR 210 | — | — | — | — | no | low | no |
+| IR 211 | Peps_port | — | — | — | no | n/a (not served) | no |
+| IR 212 | Pgrid_side | — | — | — | no | n/a (not served) | no |
+| IR 213 | — | — | — | — | no | n/a (not served) | no |
+| IR 232 | Psmart | W | 1 | 0 | no | low | no |
+| IR 233 | Eaccouple_day | kWh | 0.1 | 1 | no | low | no |
+| IR 234-235 | Eaccouple_all (L/H pair, u32) | kWh | 0.1 | 1 | no | low | no |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| IR 153 | `0x2000e8b0` u32 ÷ 10 |
+| IR 170 | `0x2000e828` u32 ÷ 10 |
+| IR 171 | `0x2000d228` u16 |
+| IR 172-173 | `0x2000d224` u32 |
+| IR 174 | `0x2000eb9f` u8, `0x2000e57c` u16 |
+| IR 175 | `0x2000ea70` u16 |
+| IR 193 | constant 0 |
+| IR 194 | constant 0 |
+| IR 195 | constant 0 |
+| IR 196 | constant 0 |
+| IR 197-204 | constant 0 |
+| IR 210 | `0x2000ea48` u16 |
+| IR 211 | constant 0 |
+| IR 212 | constant 0 |
+| IR 213 | constant 0 |
+| IR 232 | (`0x2000e820` + `0x2000e824`) ÷ 10 |
+| IR 233 | `0x2000e4d6` u16 |
+| IR 234-235 | `0x2000e4d8` u16; `0x2000e4da` u16 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 153 | **low:** served as a 0.1 W word ÷ 10; its source is not traced |
+| IR 170 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. Its 0.1 W word adds up in the energy counter IR 171, in every state |
+| IR 171, IR 172-173 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. Black-box: it counts 0.1 kWh from IR 170's word, in every state |
+| IR 174, IR 175 | **low:** served, but the meaning is not traced on this model |
+| IR 193, IR 194, IR 195, IR 196, IR 197-204 | **n/a (not served):** the register answers a constant and reads no RAM |
+| IR 210 | **low:** served, but the meaning is not traced on this model |
+| IR 211, IR 212, IR 213 | **n/a (not served):** the register answers a constant and reads no RAM |
+| IR 232 | **low:** served as the sum of two 0.1 W words ÷ 10; which port they belong to is not traced |
+| IR 233, IR 234-235 | **low:** served raw; what counts it is not traced |
+
 ## Evidence
 
 ### Labels by source

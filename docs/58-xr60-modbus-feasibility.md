@@ -64,20 +64,17 @@ offer voltages this unit rejects. Other limits that moved: HR 22 (min 100.0 V, w
 
 Across HR 0-365 with 22 sample values each, accept/reject verdicts equal `1Bxx` on 321 of 366 registers.
 
-## What it takes to add the model
+## Status: added to the tables (2026-12)
 
-1. **Rating rule needed first (owner decision).** Ratings here rest on the model's own front panel plus manual, and the
-   XR 60 has no panel. The 6000XP lift rules in
-   [provenance.md](wiring/ARM-UART5-dongle/provenance.md) are the precedent: decide what 18kPV parity is worth.
-   The manual (v1.0) documents the app's settings, not registers or a Modbus map.
-2. **Tooling.** `tools/reg_ram_trace.py` handles the image already. `tools/dongle_fields.py` has a fixed model list and
-   requires every model's section, so all per-register files change together.
-3. **Source tracing.** DSP frames and BMS CAN into the IR RAM, compared with the 18kPV on the same inputs, as
-   `tools/parity6k.py` does. Start with the eight IRs whose transform differs and the battery block (IR 81-107).
-   Only about a quarter of the larger functions closely match `1Bxx` by instruction pattern (110 of 431), so internals can't
-   be assumed to match even where the register surface does.
-4. **Holding registers.** Exact min/max/default sweep, then side effects of the changed ones.
-5. **A real capture** from an XR 60 to check scales, above all IR 4, currents and energy counters.
+The XR 60 is now the fourth model in every per-register file and in
+[`fields.md`](wiring/ARM-UART5-dongle/fields.md), rated on its own firmware and manual only
+([rules](wiring/ARM-UART5-dongle/provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)). Open:
+
+1. **A real capture** from an XR 60, to check scales, above all IR 4, the currents, temperatures and energy counters.
+2. **Scales of the power and current settings** (HR 66, 74, 82, 101-103, 176, 177, 198, 217, 237).
+3. **Bit meanings** of IR 60-63 and most of HR 21, 110, 120 and 179, and the per-pack table at IR 5000.
+4. **Write order** between coupled holding registers.
+5. **Owner decision:** whether matching 18kPV behaviour may lift a rating, as the 6000XP lift rules do.
 
 ## Reproduce
 

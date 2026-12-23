@@ -103,6 +103,28 @@
 |---|---|
 | HR 23, 24 | **low by user override: don't publish** ([overrides](provenance.md#user-overrides)). **Evidence alone: high:** Monitor Center Overview p.22, p.40 (`Connect Time(s)`, `Reconnect Time(s)`) + firmware bounds + Modbus PDF; 6000XP manual silent. They have no effect on `ccaa-xx12xx`, but the newest release uses them, and part 4 of the [never-used rule](provenance.md#never-used-fields-owner-decision-2026-12) keeps the rating when a release does |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 23 | ConnectTime | s | 1 | 0 | no | low | 0-600 (30) |
+| HR 24 | ReconnectTime | s | 1 | 0 | no | low | 0-3600 (30) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 23 | `0x2000d582` u16 |
+| HR 24 | `0x2000d584` u16 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 23, HR 24 | **low:** Modbus PDF only; the register is served and its use is not traced |
+
 ## Evidence
 
 ### Labels by source

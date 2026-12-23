@@ -491,6 +491,125 @@ Only HR 204, 227 and 228 are traced on the LCD.
 | HR 237 | **high (user override: publish the cool-down time as on the 12000XP; evidence alone: low (served, 6000XP manual silent, no LCD field)).** The ARM runs the same timers as the 12000XP's ([trace](#generator-cool-down)) |
 | HR 253, 254 | **high:** the 6000XP manual gives the margin twice: v1.6.3 p.26, p.31 (On Grid EOD, in its Monitor Center chapter; also v1.3-v1.6.0) resumes discharge above EOD SOC + 10 % or EOD voltage + 3 V, and v1.7.3 p.2 (table above) the same. Both equal the emulated defaults, 10 % and 3.0 V. It gives the margin, not a setting for it |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 201 | PVChgFirstStopVolt | V | 0.1 | 1 | no | low name, medium unit | 800-1180 (1050) |
+| HR 202 | ForcedDischgStopVolt | V | 0.1 | 1 | no | low name, medium unit | 750-1180 (750) |
+| HR 203 | GridRegulation | enum | — | — | no | low | 3-4, 7-65535 (0) |
+| HR 204 | BatCapacityMirror | Ah | 1 | 0 | no | low | 50-5000 (0) |
+| HR 205 | GridType | enum | — | — | no | low | only 3,4 (0) |
+| HR 206 | PeakShavingPower1 | kW | 0.1 | 1 | no | low | writes refused (0) |
+| HR 207 | PeakShavingStartSOC1 | % | 1 | 0 | no | low | 11-100 (50) |
+| HR 208 | PeakShavingStartVolt1 | V | 0.1 | 1 | no | low | 751-1180 (1000) |
+| HR 209 | PeakShavingT1Start | hh:mm | — | — | no | low | hour 0-23, minute 0-59 (0) |
+| HR 210 | PeakShavingT1End | hh:mm | — | — | no | low | hour 0-23, minute 0-59 (0) |
+| HR 211 | PeakShavingT2Start | hh:mm | — | — | no | low | hour 0-23, minute 0-59 (0) |
+| HR 212 | PeakShavingT2End | hh:mm | — | — | no | low | hour 0-23, minute 0-59 (0) |
+| HR 213 | SmartLoadStartVolt | V | 0.1 | 1 | no | low name, medium unit | 850-1180 (1000) |
+| HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | no | low name, medium unit | 750-950 (800) |
+| HR 215 | SmartLoadStartSOC | % | 1 | 0 | no | medium | 65-100 (90) |
+| HR 216 | SmartLoadEndSOC | % | 1 | 0 | no | medium | 0-85 (60) |
+| HR 217 | SmartLoadStartPVPower | kW | — | — | no | medium name, low unit | 0-255 (5) |
+| HR 218 | PeakShavingStartSOC2 | % | 1 | 0 | no | low | 10-100 (50) |
+| HR 219 | PeakShavingStartVolt2 | V | 0.1 | 1 | no | low | 751-1180 (1000) |
+| HR 220 | ACCoupleStartSOC | % | 1 | 0 | no | medium | 0-100 (100) |
+| HR 221 | ACCoupleEndSOC | % | 1 | 0 | no | medium | 101-255 (255) |
+| HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | no | low name, medium unit | 750-1130 (750) |
+| HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | no | low name, medium unit | 800-1180 (1180) |
+| HR 224 | (unknown) | — | — | — | no | low | writes refused (0) |
+| HR 225 | (unknown) | — | — | — | no | low | any value (0) |
+| HR 226 b2 | GridCTConnection | bool | — | — | no | low | 0-1 (0) |
+| HR 226 b3 | RunWithoutGrid | bool | — | — | no | low | 0-1 (0) |
+| HR 226 b4 | NPEConnectInner | bool | — | — | no | low | 0-1 (0) |
+| HR 226 b15 | GenQuickChargeStart | bool | — | — | no | low | 0-1 (0) |
+| HR 227 | SystemChargeSOCLimit | % | 1 | 0 | no | low | 10-255 (101) |
+| HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | no | low | 750-1180 (1180) |
+| HR 229 | (unknown) | — | — | — | no | n/a (not served) | — |
+| HR 232 | PeakShavingPower2 | kW | 0.1 | 1 | no | low | writes refused (0) |
+| HR 234 | (unknown) | — | — | — | no | low | writes refused (0) |
+| HR 237 | GenCoolTime | min | — | — | no | medium name, low unit | 1-255 (4) |
+| HR 246 lo b0 | Fan3Slope | — | — | — | no | n/a (not served) | — |
+| HR 246 lo b1-7 | Fan3MaxSpeed | — | — | — | no | n/a (not served) | — |
+| HR 246 hi b0 | Fan4Slope | — | — | — | no | n/a (not served) | — |
+| HR 246 hi b1-7 | Fan4MaxSpeed | — | — | — | no | n/a (not served) | — |
+| HR 247 b0 | Fan5Slope | — | — | — | no | n/a (not served) | — |
+| HR 247 b1-7 | Fan5MaxSpeed | — | — | — | no | n/a (not served) | — |
+| HR 253 | RecoveryThresholdSOC | % | 1 | 0 | no | low | 5-80 (5) |
+| HR 254 | RecoveryThresholdVolt | — | — | — | no | low | 20-100 (20) |
+| HR 255 | (unknown) | — | — | — | no | n/a (not served) | — |
+| other 199-252 | — | — | — | — | — | — | — |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 201 | `0x2000d68c` u16 |
+| HR 202 | `0x2000d694` u16 |
+| HR 203 | `0x2000d62b` u8 |
+| HR 204 | `0x2000d616` u16 |
+| HR 205 | `0x2000d625` u8 |
+| HR 206 | `0x2000d68a` u8 |
+| HR 207 | `0x2000d6a4` u8 |
+| HR 208 | `0x2000d6a2` u16 |
+| HR 209 | `0x2000d6a6` u8, `0x2000d6a5` u8 |
+| HR 210 | `0x2000d6a8` u8, `0x2000d6a7` u8 |
+| HR 211 | `0x2000d6aa` u8, `0x2000d6a9` u8 |
+| HR 212 | `0x2000d6ac` u8, `0x2000d6ab` u8 |
+| HR 213 | `0x2000d6b0` u16 |
+| HR 214 | `0x2000d6b2` u16 |
+| HR 215 | `0x2000d6ad` u8 |
+| HR 216 | `0x2000d6ae` u8 |
+| HR 217 | `0x2000d6af` u8 |
+| HR 218 | `0x2000d6bc` u8 |
+| HR 219 | `0x2000d6ba` u16 |
+| HR 220 | `0x2000d6b8` u8 |
+| HR 221 | `0x2000d6b9` u8 |
+| HR 222 | `0x2000d6b4` u16 |
+| HR 223 | `0x2000d6b6` u16 |
+| HR 224 | `0x2000e942` u16 |
+| HR 225 | `0x2000d682` u16 |
+| HR 226 | `0x2000d666` u16 |
+| HR 227 | `0x2000d6d2` u8 |
+| HR 228 | `0x2000d6d0` u16 |
+| HR 229 | constant 0 |
+| HR 232 | `0x2000d68b` u8 |
+| HR 234 | `0x2000d6d6` u16 |
+| HR 237 | `0x2000d6d3` u8 |
+| HR 246 | constant 0 |
+| HR 247 | constant 0 |
+| HR 253 | `0x2000d6ec` u8 |
+| HR 254 | `0x2000d6ea` u16 |
+| HR 255 | constant 0 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 201 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. The firmware does read it in the PV-first routine, which gives the 0.1 V scale |
+| HR 202 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. The firmware does read it in the forced-discharge routine, which gives the 0.1 V scale |
+| HR 203 to HR 212 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Served; its use is not traced |
+| HR 213, HR 214 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. The firmware does compare it with the battery voltage in the smart-load routine, which gives the 0.1 V scale |
+| HR 215, HR 216 | **medium:** the smart-load routine compares it with SOC, and the manual names a start and end SOC for the smart load |
+| HR 217 | **medium name, low unit:** the manual names a PV power threshold in kW for the smart load; the scale is open |
+| HR 218, HR 219 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Served; its use is not traced |
+| HR 220, HR 221 | **medium:** switches on at or below the start SOC and off at or above the end SOC, which is how the manual describes the Existing PV Link |
+| HR 222, HR 223 | **low name, medium unit:** the name comes from our work on other models, and no XR 60 document gives it. The firmware does compare it with the battery voltage in the AC-couple routine, which gives the 0.1 V scale |
+| HR 224, HR 225 | **low:** served, but the meaning is not traced |
+| HR 226 b2, HR 226 b3, HR 226 b4, HR 226 b15, HR 227, HR 228 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Served; its use is not traced |
+| HR 229 | **n/a (not served):** the register answers a constant and reads no RAM |
+| HR 232 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Served; its use is not traced |
+| HR 234 | **low:** served, but the meaning is not traced |
+| HR 237 | **medium name, low unit:** the manual names a generator cooldown time in minutes; limits 1-255 leave the scale open |
+| HR 246 lo b0, HR 246 lo b1-7, HR 246 hi b0, HR 246 hi b1-7, HR 247 b0, HR 247 b1-7 | **n/a (not served):** the register answers a constant and reads no RAM |
+| HR 253 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Served; its use is not traced |
+| HR 254 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Its limits of 20-100 look like a percentage, not a voltage |
+| HR 255 | **n/a (not served):** the register answers a constant and reads no RAM |
+| other 199-252 | not assessed: outside the factory register range |
+
 ## Evidence
 
 ### Labels by source

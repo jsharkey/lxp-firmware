@@ -130,6 +130,32 @@ same place in the tag, and both getters apply the same transform (`tools/tag49_m
 | IR 13 | **high:** rule A (tag 2 `+0x23`, BE16) + 6000XP manual p.38 `Gen1/Gen2 Voltage`. The Modbus PDF's S-phase meaning doesn't apply |
 | IR 14 | **low:** Modbus PDF only |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 12 | VacR | V | 0.1 | 1 | no | medium | no |
+| IR 13 | VacS | — | — | — | no | low | no |
+| IR 14 | VacT | — | — | — | no | low | no |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| IR 12 | `0x2000ea00` u16 |
+| IR 13 | `0x2000eb97` u8, `0x2000eb98` u8 |
+| IR 14 | `0x2000ea50` u16 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 12 | **medium:** the firmware compares it with the grid voltage trip points HR 29 and HR 30, so it is a grid voltage on their 0.1 V scale |
+| IR 13 | **low:** served, but packed from two separate bytes, so it is not a voltage. Meaning unknown |
+| IR 14 | **low:** served from a DSP telemetry word whose meaning is not traced; the Modbus PDF name (a phase voltage) is unconfirmed on this split-phase model |
+
 ## Evidence
 
 ### Labels by source

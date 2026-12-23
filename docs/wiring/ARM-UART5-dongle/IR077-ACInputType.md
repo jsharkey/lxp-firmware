@@ -180,6 +180,33 @@ IR 77 is put together by the bank serializer (emulated, each byte seeded alone):
 | bit 4 | **high by user override, provisional** (owner decision, 2026-12), pending a real-unit test with a smart load running ([overrides](provenance.md#user-overrides)). **Evidence alone: medium:** firmware trace + 6000XP manual p.50 (setting 31, Smart Load by SOC or voltage and PV power), the same basis as on the 12000XP. No LCD element shows it |
 | bits 1, 3, 5-15 | **low:** the 6000XP manual is silent, and the Modbus PDF gives no meaning for these bits. Bit 3 also needs the DSP sign, like IR 232 |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 77 bit 0 | ACInputType | enum | 1 | 0 | no | medium | no |
+| IR 77 bit 1 | — | bool | — | — | no | low | no |
+| IR 77 bit 2 | — | bool | — | — | no | low | no |
+| IR 77 bit 3 | — | bool | — | — | no | low | no |
+| IR 77 bit 4 | — | bool | — | — | no | low | no |
+| IR 77 bit 5 | — | bool | — | — | no | low | no |
+| IR 77 bits 6-15 | — | bitfield | — | — | no | low | no |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| IR 77 | `0x2000eb95` u8, `0x2000e9c2` u16, `0x2000ea72` u16, `0x2000ea6d` u8 … |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 77 bit 0 | **medium:** setting the byte behind this bit makes the firmware count generator energy (IR 124), so it marks the generator as the source |
+| IR 77 bit 1, IR 77 bit 2, IR 77 bit 3, IR 77 bit 4, IR 77 bit 5, IR 77 bits 6-15 | **low:** served; the Modbus PDF does not name this bit and its meaning is not traced |
+
 ## Evidence
 
 ### Labels by source

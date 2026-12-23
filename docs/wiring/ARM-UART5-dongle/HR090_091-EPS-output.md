@@ -146,6 +146,29 @@ captured.
 |---|---|
 | HR 90, HR 91 | **very high:** LCD trace (setting 04) + 6000XP manual p.40 setting 4 + Modbus PDF |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 90 | EPSVoltageSet | V | 1 | 0 | no | medium | 202, 208, 220, 230, 240 (230) |
+| HR 91 | EPSFreqSet | Hz | 1 | 0 | no | medium | 50, 60 (50) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 90 | `0x2000d5de` u16 |
+| HR 91 | `0x2000d5e1` u8 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 90 | **medium:** accepts only 202, 208, 220, 230 and 240 |
+| HR 91 | **medium:** accepts only 50 and 60 |
+
 ## Evidence
 
 ### Labels by source

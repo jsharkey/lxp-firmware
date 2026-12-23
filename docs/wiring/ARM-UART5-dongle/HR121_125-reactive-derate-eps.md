@@ -112,6 +112,32 @@ HR 121 and HR 124 aren't served (constant, no RAM read).
 | HR 121, HR 124 | **n/a (not served):** constant 0 on ccaa-xx12xx |
 | HR 125 | **very high:** LCD trace (setting 11) + 6000XP manual p.42 `CutOFF` + Modbus PDF. The manual's default matches the code's |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 121 | Q2_QV | — | — | — | no | low | 0-80, 100-180 (0) |
+| HR 124 | OVFDerateEndPoint | Hz | 0.01 | 2 | no | low | 5026-6700 (5200) |
+| HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | no | medium | 0-10 (0) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 121 | `0x2000d62a` u8 |
+| HR 124 | `0x2000d642` u16 |
+| HR 125 | `0x2000d62c` u8 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 121 | **low:** Modbus PDF only; the write limits are 0-80 and 100-180 |
+| HR 124 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 125 | **medium:** percentage limits, capped by HR 105 (the on-grid cut-off) |
+
 ## Evidence
 
 ### Labels by source

@@ -116,6 +116,38 @@
 **LCD trace** (`tools/seg6k.py`): seeding u16 `0x200063db` with 200 / −100 (65436) shows `200` / `-100`. 1000 overflows the
 3-digit field (`A00`).
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 114 | ClearFunction | — | 1 | 0 | no | low | 1 (0) |
+| HR 115 | OVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | 5001-5199 (5025) |
+| HR 116 | PtoUserStartdischg | W | 1 | 0 | no | low | any value (100) |
+| HR 118 | VbatStartDerating | V | 0.1 | 1 | no | medium | 750-1029 (750) |
+| HR 119 | wCT_PowerOffset | W | 1 (int16 signed) | 0 | no | medium | -9999-9999 signed (0) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 114 | `0x2000eb61` u8 |
+| HR 115 | `0x2000d5d0` u16 |
+| HR 116 | `0x2000d67c` u16 |
+| HR 118 | `0x2000d680` u16 |
+| HR 119 | `0x2000d6be` u16 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 114 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 115 | **medium:** the write limits (50.01-51.99) are an over-frequency range in 0.01 Hz |
+| HR 116 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 118 | **medium:** limits 75.0-102.9 V fit the roughly 100 V battery |
+| HR 119 | **medium:** signed ±9999, and the manual names a CT power offset in W |
+
 ## Evidence
 
 ### Labels by source

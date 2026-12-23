@@ -110,6 +110,30 @@ stored.
 | HR 149 | **high:** 6000XP manual v1.6.3 p.29 web setting (a Monitor Center chapter). The firmware's write floor, 48.0 V, is lower than the manual's 50 V |
 | HR 150, HR 151 | **high:** 6000XP manual v1.6.3 p.29 web settings (a Monitor Center chapter); the firmware's write bounds agree |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 149 | EqualizationVolt | — | — | — | no | n/a (not served) | — |
+| HR 150 | EqualizationInterval | — | — | — | no | n/a (not served) | — |
+| HR 151 | EqualizationTime | — | — | — | no | n/a (not served) | — |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 149 | constant 0 |
+| HR 150 | constant 0 |
+| HR 151 | constant 0 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 149, HR 150, HR 151 | **n/a (not served):** the register answers a constant and reads no RAM |
+
 ## Evidence
 
 ### Labels by source

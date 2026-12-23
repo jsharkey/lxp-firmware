@@ -88,6 +88,26 @@ See [`docs/31`](../../31-factory-quirks.md) "OSS behaviour decisions".
 |---|---|
 | HR 15 | **medium:** firmware bounds (0-150, a slave-address window) + Modbus PDF; the 6000XP manual is silent |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 15 | Com Addr | — | 1 | 0 | no | medium | 0-150 (1) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 15 | `0x2000d57e` u8 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 15 | **medium:** black-box: the firmware answers this address and broadcast 0 only |
+
 ## Evidence
 
 ### Labels by source

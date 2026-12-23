@@ -120,6 +120,32 @@
 | HR 164 | **very high:** LCD trace + 6000XP manual p.2 (spec table: low-DC warning SOC 20 %, configurable, equal to the emulated default 20) + Modbus PDF. The Lux SNA-US 6000 manual p.23 web `Battery Warning SOC(%)` stops at 90, below the 100 % that writes accept |
 | HR 163, 165 | **n/a (not served):** constant 0 on ccaa-xx12xx |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 162 | BatLowVoltage | — | — | — | no | n/a (not served) | — |
+| HR 163 | BatLowBackVoltage | — | — | — | no | n/a (not served) | — |
+| HR 164 | BatLowSOC | — | — | — | no | n/a (not served) | — |
+| HR 165 | BatLowBackSOC | — | — | — | no | n/a (not served) | — |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 162 | constant 0 |
+| HR 163 | constant 0 |
+| HR 164 | constant 0 |
+| HR 165 | constant 0 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 162 to HR 165 | **n/a (not served):** the register answers a constant and reads no RAM |
+
 ## Evidence
 
 ### Labels by source

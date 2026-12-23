@@ -132,6 +132,32 @@ Emulated boot: HR 9 = `4608` (`0x1200`), HR 10 = `256` (`0x0100`). **Writes** (`
 | HR 9 low, HR 9 high, HR 10 low | **high:** LCD trace + 6000XP manual p.37, which names only the whole version. Which CPU each byte belongs to rests on the Modbus PDF |
 | HR 10 high | **low:** Modbus PDF only; the 6000XP manual is silent |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 9 low | Slave Ver | — | 1 | 0 | no | low | any value; not stored |
+| HR 9 high | Com Ver | — | 1 | 0 | no | medium | any value; not stored |
+| HR 10 low | Cntl Ver | — | 1 | 0 (shown as 2 hex digits) | no | low | any value; not stored |
+| HR 10 high | FWVer | — | 1 | 0 | no | low | any value; not stored |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 9 | `0x2000eb78` u8 |
+| HR 10 | `0x2000ea1e` u16 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 9 low | **low:** Modbus PDF only; filled from another CPU at run time |
+| HR 9 high | **medium:** serves 7, matching the image's own file name (`FCAA-07xx`) |
+| HR 10 low, HR 10 high | **low:** Modbus PDF only; filled from another CPU at run time |
+
 ## Evidence
 
 ### Labels by source

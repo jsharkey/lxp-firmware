@@ -169,6 +169,42 @@
 |---|---|
 | all | **very high:** LCD trace (setting 15) + 6000XP manual v1.7.3 p.44 (setting 15 `AC Input Load Timer`: the grid supplies the load in start/end times 1-3) + Modbus PDF |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 152 lo | ACFirstStartHour | — | — | — | no | n/a (not served) | — |
+| HR 152 hi | ACFirstStartMinute | — | — | — | no | n/a (not served) | — |
+| HR 153 lo | ACFirstEndHour | — | — | — | no | n/a (not served) | — |
+| HR 153 hi | ACFirstEndMinute | — | — | — | no | n/a (not served) | — |
+| HR 154 lo | ACFirstStartHour1 | — | — | — | no | n/a (not served) | — |
+| HR 154 hi | ACFirstStartMinute1 | — | — | — | no | n/a (not served) | — |
+| HR 155 lo | ACFirstEndHour1 | — | — | — | no | n/a (not served) | — |
+| HR 155 hi | ACFirstEndMinute1 | — | — | — | no | n/a (not served) | — |
+| HR 156 lo | ACFirstStartHour2 | — | — | — | no | n/a (not served) | — |
+| HR 156 hi | ACFirstStartMinute2 | — | — | — | no | n/a (not served) | — |
+| HR 157 lo | ACFirstEndHour2 | — | — | — | no | n/a (not served) | — |
+| HR 157 hi | ACFirstEndMinute2 | — | — | — | no | n/a (not served) | — |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 152 | constant 0 |
+| HR 153 | constant 0 |
+| HR 154 | constant 0 |
+| HR 155 | constant 0 |
+| HR 156 | constant 0 |
+| HR 157 | constant 0 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 152 lo to HR 157 hi | **n/a (not served):** the register answers a constant and reads no RAM |
+
 ## Evidence
 
 ### Labels by source

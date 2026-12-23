@@ -73,6 +73,26 @@ no revision's text describes this sample.
 |---|---|
 | IR 107 | **very high** by [rule A](provenance.md#6000xp-lift-rules-owner-decision-2026-12), kind 1, which carries the 12000XP's rating over: both `0x49` tag parsers store it from tag 1 `+0x15` (BE16) and both getters apply the same transform (`tools/tag49_map.py`; [docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results)). On its own, only the Modbus PDF names it |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 107 | BatVoltSample_INV | V | 0.1 | 1 | no | medium | no |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| IR 107 | `0x2000e9f0` u16 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 107 | **medium:** the firmware compares it with the battery voltage limits HR 194, 195, 213, 222 and 223, so it is on their 0.1 V scale |
+
 ## Evidence
 
 ### Labels by source

@@ -149,6 +149,34 @@ gives no ranges or defaults.
 |---|---|
 | HR 158-161 | **very high:** LCD trace (setting 14) + 6000XP manual p.44 + Modbus PDF |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 158 | ACChgStartVolt | V | 0.1 | 1 | no | medium | 750-1000 (750) |
+| HR 159 | ACChgEndVolt | V | 0.1 | 1 | no | medium | 800-1180 (1050) |
+| HR 160 | ACChgStartSOC | % | 1 | 0 | no | medium | 0-90 (5) |
+| HR 161 | ACChgEndSOC | — | — | — | no | n/a (not served) | — |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 158 | `0x2000d6ce` u16 |
+| HR 159 | `0x2000d698` u16 |
+| HR 160 | `0x2000d6cd` u8 |
+| HR 161 | constant 0 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 158, HR 159 | **medium:** limits of 75.0-100.0 V and 80.0-118.0 V, kept apart, fit a start and stop voltage for the roughly 100 V battery |
+| HR 160 | **medium:** percentage limits that must stay below HR 67 (end SOC); the manual names the pair |
+| HR 161 | **n/a (not served):** the register answers a constant and reads no RAM |
+
 ## Evidence
 
 ### Labels by source

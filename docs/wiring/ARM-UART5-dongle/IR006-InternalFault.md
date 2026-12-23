@@ -73,6 +73,26 @@
 both images' state classifier give the same served value in 300/300 runs, non-zero in 259
 (`tools/parity6k.py classify`, [docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results)).
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 6 | InternalFault | — (raw code) | 1 | 0 | no | low | no |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| IR 6 | `0x2000eb9a` u8, `0x2000e386` u8 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 6 | **low:** Modbus PDF only; two separate status bytes |
+
 ## Evidence
 
 ### Labels by source

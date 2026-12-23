@@ -154,6 +154,43 @@ the GEN-port power on generator input or while AC coupling is engaged. See
 | IR 78, 114, 139 | **n/a (not served):** constant 0 |
 | IR 115-119 | **high:** seeded LCD trace (`tools/seg6k.py`) + 6000XP manual p.37 (LCD area 1 cycles the inverter serial number). Not marked traced, because the Modbus PDF leaves the rows unnamed |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 68 | (blank in Modbus PDF) | — | — | — | no | low | no |
+| IR 76 | (blank in Modbus PDF) | — | — | — | no | low | no |
+| IR 78 | (blank in Modbus PDF) | — | — | — | no | low | no |
+| IR 79 | (blank in Modbus PDF) | — | 1 | 0 | no | low | no |
+| IR 80 | (blank in Modbus PDF) | — | — | — | no | low | no |
+| IR 114 | *Pload_home* (ours) | W | 1 | 0 | no | low | no |
+| IR 115-119 | (blank in Modbus PDF) | ASCII | — | — | no | low | no |
+| IR 139 | (blank in Modbus PDF) | var | 1 | 0 | no | low | no |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| IR 68 | `0x2000e9e6` u16 |
+| IR 76 | `0x2000e9e8` u16 |
+| IR 78 | `0x2000e9ea` u16 |
+| IR 79 | `0x200000f0` u8, `0x2000ea8e` u8 |
+| IR 80 | `0x2000d571` u8, `0x2000c2eb` u8, `0x2000c2ec` u8, `0x2000c2ed` u8 … |
+| IR 114 | `0x2000e8b8` u32 ÷ 10 |
+| IR 115-119 | `0x2000d574` u8, `0x2000d575` u8; `0x2000d576` u8, `0x2000d577` u8; `0x2000d578` u8, `0x2000d579` u8; `0x2000d57a` u8, `0x2000d57b` u8; `0x2000d57c` u8, `0x2000d57d` u8 |
+| IR 139 | `0x2000e7fc` u32 ÷ 10 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 68 to IR 80 | **low:** served, but the meaning is not traced on this model |
+| IR 114 | **low:** served as a 0.1 W word ÷ 10; which load it covers is not traced |
+| IR 115-119 | **low:** proven to be the same RAM as HR 2-6, whose own rating is low |
+| IR 139 | **low:** not named by the Modbus PDF. Seeding 4000 W with a second power word of 5000 gives 3000, so it is √(S² − P²), a reactive power |
+
 ## Evidence
 
 ### Labels by source

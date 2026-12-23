@@ -8,7 +8,7 @@ register enables it), and side-effects (a write that rewrites other registers). 
 facts (meaning, unit, the register's own fixed range) stay in the `HR*` files; this file
 holds what links them. The tranche of every register is also a column of
 [`fields.md`](fields.md) (`12000XP write tranche`, `18kPV write tranche`,
-`6000XP write tranche`), merged from the [per-register table](#per-register-tranche-table)
+`6000XP write tranche`, `XR 60 write tranche`), merged from the [per-register table](#per-register-tranche-table)
 below by `tools/dongle_fields.py`.
 
 Firmware: ceaa-07xx (12000XP, `ceaa-07xx_vE_260214.bin`), FAAB-1Bxx (18kPV,
@@ -247,268 +247,271 @@ Caveats:
 
 ## Per-register tranche table
 
-Every HR 0-255. `tools/dongle_fields.py` reads this table (keep its four columns) and copies
+Every HR 0-255. `tools/dongle_fields.py` reads this table (keep its columns) and copies
 each cell into the `write tranche` columns of [`fields.md`](fields.md) for every field of that
 register. IR fields and registers above 255 get `—`.
 
-| reg | 12000XP | 18kPV | 6000XP |
-|---|---|---|---|
-| HR 0 | 1 | 1.2 | 1 |
-| HR 1 | 1 | 1.1 | 1 |
-| HR 2 | — | 6 | — |
-| HR 3 | — | 6 | — |
-| HR 4 | — | 6 | — |
-| HR 5 | — | 6 | — |
-| HR 6 | — | 6 | — |
-| HR 7 | — | — | — |
-| HR 8 | — | — | — |
-| HR 9 | — | — | — |
-| HR 10 | — | — | — |
-| HR 11 | 0 cmd | 0 cmd | 0 cmd |
-| HR 12 | 6 | 6 | 6 |
-| HR 13 | 6 | 6 | 6 |
-| HR 14 | 6 | 6 | 6 |
-| HR 15 | 6 | 6 | 6 |
-| HR 16 | — | 6 | — |
-| HR 17 | 6 | — | 6 |
-| HR 18 | 6 | 6 | 6 |
-| HR 19 | 6 | 6 | 6 |
-| HR 20 | 6 | 6 | 6 |
-| HR 21 | 6 | 3.4 | 6 |
-| HR 22 | — | 6 | — |
-| HR 23 | 6 | 6 | 6 |
-| HR 24 | 6 | 6 | 6 |
-| HR 25 | 6 | 6 | 6 |
-| HR 26 | 6 | 6 | 6 |
-| HR 27 | 6 | 6 | 6 |
-| HR 28 | 6 | 6 | 6 |
-| HR 29 | 6 | 4 grid-uv | 6 |
-| HR 30 | 6 | 4 grid-ov | 6 |
-| HR 31 | 6 | 6 | 6 |
-| HR 32 | 6 | 6 | 6 |
-| HR 33 | 6 | 4 grid-uv | 6 |
-| HR 34 | 6 | 4 grid-ov | 6 |
-| HR 35 | 6 | 6 | 6 |
-| HR 36 | 6 | 6 | 6 |
-| HR 37 | 6 | 4 grid-uv | 6 |
-| HR 38 | 6 | 4 grid-ov | 6 |
-| HR 39 | 6 | 6 | 6 |
-| HR 40 | 6 | 6 | 6 |
-| HR 41 | — | 6 | — |
-| HR 42 | 6 | 4 grid-uf | 6 |
-| HR 43 | 6 | 4 grid-of | 6 |
-| HR 44 | 6 | 6 | 6 |
-| HR 45 | 6 | 6 | 6 |
-| HR 46 | 6 | 4 grid-uf | 6 |
-| HR 47 | 6 | 4 grid-of | 6 |
-| HR 48 | 6 | 6 | 6 |
-| HR 49 | 6 | 6 | 6 |
-| HR 50 | — | 4 grid-uf | — |
-| HR 51 | — | 4 grid-of | — |
-| HR 52 | 6 | 6 | 6 |
-| HR 53 | 6 | 6 | 6 |
-| HR 54 | — | 6 | — |
-| HR 55 | — | 6 | — |
-| HR 56 | — | 6 | — |
-| HR 57 | — | 6 | — |
-| HR 58 | — | 6 | — |
-| HR 59 | 6 | 6 | 6 |
-| HR 60 | 6 | 6 | 6 |
-| HR 61 | 6 | 6 | 6 |
-| HR 62 | 6 | 6 | 6 |
-| HR 63 | 6 | 6 | 6 |
-| HR 64 | 6 | 6 | 6 |
-| HR 65 | 6 | 6 | 6 |
-| HR 66 | 6 | 6 | 6 |
-| HR 67 | — | 4 ac-chg-soc | — |
-| HR 68 | 6 | 6 | 6 |
-| HR 69 | 6 | 6 | 6 |
-| HR 70 | 6 | 6 | 6 |
-| HR 71 | 6 | 6 | 6 |
-| HR 72 | 6 | 6 | 6 |
-| HR 73 | 6 | 6 | 6 |
-| HR 74 | — | 6 | — |
-| HR 75 | 6 | 6 | 6 |
-| HR 76 | — | 6 | — |
-| HR 77 | — | 6 | — |
-| HR 78 | — | 6 | — |
-| HR 79 | — | 6 | — |
-| HR 80 | — | 6 | — |
-| HR 81 | — | 6 | — |
-| HR 82 | — | 6 | — |
-| HR 83 | — | 6 | — |
-| HR 84 | — | 6 | — |
-| HR 85 | — | 6 | — |
-| HR 86 | — | 6 | — |
-| HR 87 | — | 6 | — |
-| HR 88 | — | 6 | — |
-| HR 89 | — | 6 | — |
-| HR 90 | 6 | 6 | 6 |
-| HR 91 | 6 | 6 | 6 |
-| HR 92 | — | 6 | — |
-| HR 93 | — | 6 | — |
-| HR 94 | — | 6 | — |
-| HR 95 | — | 6 | — |
-| HR 96 | — | 6 | — |
-| HR 97 | — | 6 | — |
-| HR 98 | — | — | — |
-| HR 99 | 6 | 4 float | 6 |
-| HR 100 | 4 volt-cutoff | 4 volt-cutoff | 4 volt-cutoff |
-| HR 101 | 6 | 6 | 6 |
-| HR 102 | 6 | 6 | 6 |
-| HR 103 | 6 | 5 | 6 |
-| HR 104 | — | — | — |
-| HR 105 | 4 soc-cutoff | 4 soc-cutoff | 4 soc-cutoff |
-| HR 106 | 6 | 6 | 6 |
-| HR 107 | 6 | 6 | 6 |
-| HR 108 | 6 | 6 | 6 |
-| HR 109 | 6 | 6 | 6 |
-| HR 110 | 3 | 3.3 | 3 |
-| HR 111 | 6 | 6 | 6 |
-| HR 112 | 2 | 6 | 2 |
-| HR 113 | 3 | — | 3 |
-| HR 114 | — | — | — |
-| HR 115 | — | 4 ovf-derate | — |
-| HR 116 | — | 4 dischg-start | — |
-| HR 117 | — | 4 dischg-start | — |
-| HR 118 | — | 5 | — |
-| HR 119 | 5 | 6 | 5 |
-| HR 120 | 6 | 6 | 6 |
-| HR 121 | — | 6 | — |
-| HR 122 | — | 6 | — |
-| HR 123 | — | 6 | — |
-| HR 124 | — | 4 ovf-derate | — |
-| HR 125 | 4 soc-cutoff | 4 soc-cutoff | 4 soc-cutoff |
-| HR 126 | 6 | 6 | 6 |
-| HR 127 | 6 | 6 | 6 |
-| HR 128 | 6 | 6 | 6 |
-| HR 129 | 6 | 6 | 6 |
-| HR 130 | 6 | 6 | 6 |
-| HR 131 | 6 | 6 | 6 |
-| HR 132 | — | — | — |
-| HR 133 | 6 | 2.3 | 6 |
-| HR 134 | — | 4 uvf-derate | — |
-| HR 135 | — | 4 uvf-derate | — |
-| HR 136 | — | 6 | — |
-| HR 137 | — | — | — |
-| HR 138 | — | — | — |
-| HR 139 | — | — | — |
-| HR 140 | — | — | — |
-| HR 141 | — | — | — |
-| HR 142 | — | — | — |
-| HR 143 | — | — | — |
-| HR 144 | 5 | 4 float | 5 |
-| HR 145 | — | — | — |
-| HR 146 | 6 | — | 6 |
-| HR 147 | 6 | — | 6 |
-| HR 148 | 6 | — | 6 |
-| HR 149 | 6 | — | 6 |
-| HR 150 | 6 | — | 6 |
-| HR 151 | 6 | — | 6 |
-| HR 152 | 6 | — | 6 |
-| HR 153 | 6 | — | 6 |
-| HR 154 | 6 | — | 6 |
-| HR 155 | 6 | — | 6 |
-| HR 156 | 6 | — | 6 |
-| HR 157 | 6 | — | 6 |
-| HR 158 | 4 ac-chg-volt | 4 ac-chg-volt | 4 ac-chg-volt |
-| HR 159 | 4 ac-chg-volt | 4 ac-chg-volt | 4 ac-chg-volt |
-| HR 160 | 4 ac-chg-soc | 4 ac-chg-soc | 4 ac-chg-soc |
-| HR 161 | 4 ac-chg-soc | — | 4 ac-chg-soc |
-| HR 162 | 4 volt-cutoff | — | 4 volt-cutoff |
-| HR 163 | — | — | — |
-| HR 164 | 4 soc-cutoff | — | 4 soc-cutoff |
-| HR 165 | — | — | — |
-| HR 166 | — | — | — |
-| HR 167 | — | — | — |
-| HR 168 | 6 | — | 6 |
-| HR 169 | 4 volt-cutoff | 4 volt-cutoff | 4 volt-cutoff |
-| HR 170 | 6 | 6 | 6 |
-| HR 171 | — | — | — |
-| HR 172 | — | — | — |
-| HR 173 | — | — | — |
-| HR 174 | — | — | — |
-| HR 175 | — | — | — |
-| HR 176 | 5 | 6 | 5 |
-| HR 177 | 5 | 6 | 5 |
-| HR 178 | 6 | — | 6 |
-| HR 179 | 3 | 3.2 | 3 |
-| HR 180 | 6 | 6 | 6 |
-| HR 181 | — | 4 volt-watt | — |
-| HR 182 | — | 4 volt-watt | — |
-| HR 183 | — | 6 | — |
-| HR 184 | — | 6 | — |
-| HR 185 | — | 6 | — |
-| HR 186 | — | 6 | — |
-| HR 187 | — | 6 | — |
-| HR 188 | — | 6 | — |
-| HR 189 | — | 6 | — |
-| HR 190 | — | 6 | — |
-| HR 191 | — | 6 | — |
-| HR 192 | — | 6 | — |
-| HR 193 | — | 6 | — |
-| HR 194 | 4 gen-chg-volt | 4 gen-chg-volt | 4 gen-chg-volt |
-| HR 195 | 4 gen-chg-volt | 4 gen-chg-volt | 4 gen-chg-volt |
-| HR 196 | 4 gen-chg-soc | 4 gen-chg-soc | 4 gen-chg-soc |
-| HR 197 | 4 gen-chg-soc | 4 gen-chg-soc | 4 gen-chg-soc |
-| HR 198 | 6 | 6 | 6 |
-| HR 199 | — | — | — |
-| HR 200 | — | — | — |
-| HR 201 | 6 | 6 | 6 |
-| HR 202 | — | 6 | — |
-| HR 203 | — | 2.2 | — |
-| HR 204 | 6 | 2.4 | 6 |
-| HR 205 | — | 2.1 | — |
-| HR 206 | — | 5 | — |
-| HR 207 | — | 5 | — |
-| HR 208 | — | 5 | — |
-| HR 209 | — | 6 | — |
-| HR 210 | — | 6 | — |
-| HR 211 | — | 6 | — |
-| HR 212 | — | 6 | — |
-| HR 213 | 4 smart-load-volt | 4 smart-load-volt | 4 smart-load-volt |
-| HR 214 | 4 smart-load-volt | 4 smart-load-volt | 4 smart-load-volt |
-| HR 215 | 4 smart-load-soc | 4 smart-load-soc | 4 smart-load-soc |
-| HR 216 | 4 smart-load-soc | 4 smart-load-soc | 4 smart-load-soc |
-| HR 217 | 6 | 6 | 6 |
-| HR 218 | — | 5 | — |
-| HR 219 | — | 5 | — |
-| HR 220 | 4 ac-couple-soc | 4 ac-couple-soc | 4 ac-couple-soc |
-| HR 221 | 4 ac-couple-soc | 5 | 4 ac-couple-soc |
-| HR 222 | 4 ac-couple-volt | 4 ac-couple-volt | 4 ac-couple-volt |
-| HR 223 | 4 ac-couple-volt | 5 | 4 ac-couple-volt |
-| HR 224 | — | — | — |
-| HR 225 | 6 | 6 | 6 |
-| HR 226 | 3 | 6 | 3 |
-| HR 227 | 6 | 6 | 6 |
-| HR 228 | 6 | 6 | 6 |
-| HR 229 | 6 | — | 6 |
-| HR 230 | — | — | — |
-| HR 231 | — | — | — |
-| HR 232 | — | 5 | — |
-| HR 233 | — | 3.5 | — |
-| HR 234 | 6 | — | 6 |
-| HR 235 | — | — | — |
-| HR 236 | — | 6 | — |
-| HR 237 | 6 | 6 | 6 |
-| HR 238 | — | — | — |
-| HR 239 | — | — | — |
-| HR 240 | — | — | — |
-| HR 241 | — | 3.1 | — |
-| HR 242 | — | 6 | — |
-| HR 243 | — | — | — |
-| HR 244 | — | — | — |
-| HR 245 | — | — | — |
-| HR 246 | 6 | — | — |
-| HR 247 | 6 | — | — |
-| HR 248 | — | — | — |
-| HR 249 | — | — | — |
-| HR 250 | — | — | — |
-| HR 251 | — | — | — |
-| HR 252 | — | — | — |
-| HR 253 | 6 | — | 6 |
-| HR 254 | 6 | — | 6 |
-| HR 255 | — | — | — |
+**The XR 60's order is not assessed yet.** Its column says only whether a write is accepted and stored (`?`) or refused or
+dropped (`—`), from single-register sweeps with `tools/write6k.py --xr60`. The rest of this file does not cover it.
+
+| reg | 12000XP | 18kPV | 6000XP | XR 60 |
+|---|---|---|---|---|
+| HR 0 | 1 | 1.2 | 1 | ? |
+| HR 1 | 1 | 1.1 | 1 | ? |
+| HR 2 | — | 6 | — | — |
+| HR 3 | — | 6 | — | — |
+| HR 4 | — | 6 | — | — |
+| HR 5 | — | 6 | — | — |
+| HR 6 | — | 6 | — | — |
+| HR 7 | — | — | — | — |
+| HR 8 | — | — | — | — |
+| HR 9 | — | — | — | — |
+| HR 10 | — | — | — | — |
+| HR 11 | 0 cmd | 0 cmd | 0 cmd | ? |
+| HR 12 | 6 | 6 | 6 | ? |
+| HR 13 | 6 | 6 | 6 | ? |
+| HR 14 | 6 | 6 | 6 | ? |
+| HR 15 | 6 | 6 | 6 | ? |
+| HR 16 | — | 6 | — | ? |
+| HR 17 | 6 | — | 6 | — |
+| HR 18 | 6 | 6 | 6 | — |
+| HR 19 | 6 | 6 | 6 | — |
+| HR 20 | 6 | 6 | 6 | ? |
+| HR 21 | 6 | 3.4 | 6 | ? |
+| HR 22 | — | 6 | — | ? |
+| HR 23 | 6 | 6 | 6 | ? |
+| HR 24 | 6 | 6 | 6 | ? |
+| HR 25 | 6 | 6 | 6 | ? |
+| HR 26 | 6 | 6 | 6 | ? |
+| HR 27 | 6 | 6 | 6 | ? |
+| HR 28 | 6 | 6 | 6 | ? |
+| HR 29 | 6 | 4 grid-uv | 6 | ? |
+| HR 30 | 6 | 4 grid-ov | 6 | ? |
+| HR 31 | 6 | 6 | 6 | ? |
+| HR 32 | 6 | 6 | 6 | ? |
+| HR 33 | 6 | 4 grid-uv | 6 | ? |
+| HR 34 | 6 | 4 grid-ov | 6 | ? |
+| HR 35 | 6 | 6 | 6 | ? |
+| HR 36 | 6 | 6 | 6 | ? |
+| HR 37 | 6 | 4 grid-uv | 6 | ? |
+| HR 38 | 6 | 4 grid-ov | 6 | ? |
+| HR 39 | 6 | 6 | 6 | ? |
+| HR 40 | 6 | 6 | 6 | ? |
+| HR 41 | — | 6 | — | ? |
+| HR 42 | 6 | 4 grid-uf | 6 | ? |
+| HR 43 | 6 | 4 grid-of | 6 | ? |
+| HR 44 | 6 | 6 | 6 | ? |
+| HR 45 | 6 | 6 | 6 | ? |
+| HR 46 | 6 | 4 grid-uf | 6 | ? |
+| HR 47 | 6 | 4 grid-of | 6 | ? |
+| HR 48 | 6 | 6 | 6 | ? |
+| HR 49 | 6 | 6 | 6 | ? |
+| HR 50 | — | 4 grid-uf | — | ? |
+| HR 51 | — | 4 grid-of | — | ? |
+| HR 52 | 6 | 6 | 6 | ? |
+| HR 53 | 6 | 6 | 6 | ? |
+| HR 54 | — | 6 | — | ? |
+| HR 55 | — | 6 | — | ? |
+| HR 56 | — | 6 | — | ? |
+| HR 57 | — | 6 | — | ? |
+| HR 58 | — | 6 | — | ? |
+| HR 59 | 6 | 6 | 6 | ? |
+| HR 60 | 6 | 6 | 6 | ? |
+| HR 61 | 6 | 6 | 6 | ? |
+| HR 62 | 6 | 6 | 6 | ? |
+| HR 63 | 6 | 6 | 6 | ? |
+| HR 64 | 6 | 6 | 6 | ? |
+| HR 65 | 6 | 6 | 6 | ? |
+| HR 66 | 6 | 6 | 6 | ? |
+| HR 67 | — | 4 ac-chg-soc | — | ? |
+| HR 68 | 6 | 6 | 6 | ? |
+| HR 69 | 6 | 6 | 6 | ? |
+| HR 70 | 6 | 6 | 6 | ? |
+| HR 71 | 6 | 6 | 6 | ? |
+| HR 72 | 6 | 6 | 6 | ? |
+| HR 73 | 6 | 6 | 6 | ? |
+| HR 74 | — | 6 | — | ? |
+| HR 75 | 6 | 6 | 6 | ? |
+| HR 76 | — | 6 | — | ? |
+| HR 77 | — | 6 | — | ? |
+| HR 78 | — | 6 | — | ? |
+| HR 79 | — | 6 | — | ? |
+| HR 80 | — | 6 | — | ? |
+| HR 81 | — | 6 | — | ? |
+| HR 82 | — | 6 | — | ? |
+| HR 83 | — | 6 | — | ? |
+| HR 84 | — | 6 | — | ? |
+| HR 85 | — | 6 | — | ? |
+| HR 86 | — | 6 | — | ? |
+| HR 87 | — | 6 | — | ? |
+| HR 88 | — | 6 | — | ? |
+| HR 89 | — | 6 | — | ? |
+| HR 90 | 6 | 6 | 6 | ? |
+| HR 91 | 6 | 6 | 6 | ? |
+| HR 92 | — | 6 | — | ? |
+| HR 93 | — | 6 | — | ? |
+| HR 94 | — | 6 | — | ? |
+| HR 95 | — | 6 | — | ? |
+| HR 96 | — | 6 | — | ? |
+| HR 97 | — | 6 | — | ? |
+| HR 98 | — | — | — | — |
+| HR 99 | 6 | 4 float | 6 | ? |
+| HR 100 | 4 volt-cutoff | 4 volt-cutoff | 4 volt-cutoff | ? |
+| HR 101 | 6 | 6 | 6 | ? |
+| HR 102 | 6 | 6 | 6 | ? |
+| HR 103 | 6 | 5 | 6 | ? |
+| HR 104 | — | — | — | — |
+| HR 105 | 4 soc-cutoff | 4 soc-cutoff | 4 soc-cutoff | ? |
+| HR 106 | 6 | 6 | 6 | ? |
+| HR 107 | 6 | 6 | 6 | ? |
+| HR 108 | 6 | 6 | 6 | ? |
+| HR 109 | 6 | 6 | 6 | ? |
+| HR 110 | 3 | 3.3 | 3 | ? |
+| HR 111 | 6 | 6 | 6 | ? |
+| HR 112 | 2 | 6 | 2 | ? |
+| HR 113 | 3 | — | 3 | — |
+| HR 114 | — | — | — | ? |
+| HR 115 | — | 4 ovf-derate | — | ? |
+| HR 116 | — | 4 dischg-start | — | ? |
+| HR 117 | — | 4 dischg-start | — | ? |
+| HR 118 | — | 5 | — | ? |
+| HR 119 | 5 | 6 | 5 | ? |
+| HR 120 | 6 | 6 | 6 | ? |
+| HR 121 | — | 6 | — | ? |
+| HR 122 | — | 6 | — | ? |
+| HR 123 | — | 6 | — | ? |
+| HR 124 | — | 4 ovf-derate | — | ? |
+| HR 125 | 4 soc-cutoff | 4 soc-cutoff | 4 soc-cutoff | ? |
+| HR 126 | 6 | 6 | 6 | ? |
+| HR 127 | 6 | 6 | 6 | ? |
+| HR 128 | 6 | 6 | 6 | ? |
+| HR 129 | 6 | 6 | 6 | ? |
+| HR 130 | 6 | 6 | 6 | ? |
+| HR 131 | 6 | 6 | 6 | ? |
+| HR 132 | — | — | — | — |
+| HR 133 | 6 | 2.3 | 6 | ? |
+| HR 134 | — | 4 uvf-derate | — | ? |
+| HR 135 | — | 4 uvf-derate | — | ? |
+| HR 136 | — | 6 | — | ? |
+| HR 137 | — | — | — | — |
+| HR 138 | — | — | — | — |
+| HR 139 | — | — | — | — |
+| HR 140 | — | — | — | — |
+| HR 141 | — | — | — | — |
+| HR 142 | — | — | — | — |
+| HR 143 | — | — | — | — |
+| HR 144 | 5 | 4 float | 5 | ? |
+| HR 145 | — | — | — | — |
+| HR 146 | 6 | — | 6 | — |
+| HR 147 | 6 | — | 6 | — |
+| HR 148 | 6 | — | 6 | — |
+| HR 149 | 6 | — | 6 | — |
+| HR 150 | 6 | — | 6 | — |
+| HR 151 | 6 | — | 6 | — |
+| HR 152 | 6 | — | 6 | — |
+| HR 153 | 6 | — | 6 | — |
+| HR 154 | 6 | — | 6 | — |
+| HR 155 | 6 | — | 6 | — |
+| HR 156 | 6 | — | 6 | — |
+| HR 157 | 6 | — | 6 | — |
+| HR 158 | 4 ac-chg-volt | 4 ac-chg-volt | 4 ac-chg-volt | ? |
+| HR 159 | 4 ac-chg-volt | 4 ac-chg-volt | 4 ac-chg-volt | ? |
+| HR 160 | 4 ac-chg-soc | 4 ac-chg-soc | 4 ac-chg-soc | ? |
+| HR 161 | 4 ac-chg-soc | — | 4 ac-chg-soc | — |
+| HR 162 | 4 volt-cutoff | — | 4 volt-cutoff | — |
+| HR 163 | — | — | — | — |
+| HR 164 | 4 soc-cutoff | — | 4 soc-cutoff | — |
+| HR 165 | — | — | — | — |
+| HR 166 | — | — | — | — |
+| HR 167 | — | — | — | — |
+| HR 168 | 6 | — | 6 | — |
+| HR 169 | 4 volt-cutoff | 4 volt-cutoff | 4 volt-cutoff | ? |
+| HR 170 | 6 | 6 | 6 | — |
+| HR 171 | — | — | — | — |
+| HR 172 | — | — | — | — |
+| HR 173 | — | — | — | — |
+| HR 174 | — | — | — | — |
+| HR 175 | — | — | — | — |
+| HR 176 | 5 | 6 | 5 | ? |
+| HR 177 | 5 | 6 | 5 | ? |
+| HR 178 | 6 | — | 6 | — |
+| HR 179 | 3 | 3.2 | 3 | ? |
+| HR 180 | 6 | 6 | 6 | — |
+| HR 181 | — | 4 volt-watt | — | ? |
+| HR 182 | — | 4 volt-watt | — | ? |
+| HR 183 | — | 6 | — | ? |
+| HR 184 | — | 6 | — | ? |
+| HR 185 | — | 6 | — | ? |
+| HR 186 | — | 6 | — | ? |
+| HR 187 | — | 6 | — | ? |
+| HR 188 | — | 6 | — | ? |
+| HR 189 | — | 6 | — | ? |
+| HR 190 | — | 6 | — | ? |
+| HR 191 | — | 6 | — | ? |
+| HR 192 | — | 6 | — | ? |
+| HR 193 | — | 6 | — | ? |
+| HR 194 | 4 gen-chg-volt | 4 gen-chg-volt | 4 gen-chg-volt | ? |
+| HR 195 | 4 gen-chg-volt | 4 gen-chg-volt | 4 gen-chg-volt | ? |
+| HR 196 | 4 gen-chg-soc | 4 gen-chg-soc | 4 gen-chg-soc | ? |
+| HR 197 | 4 gen-chg-soc | 4 gen-chg-soc | 4 gen-chg-soc | ? |
+| HR 198 | 6 | 6 | 6 | ? |
+| HR 199 | — | — | — | — |
+| HR 200 | — | — | — | — |
+| HR 201 | 6 | 6 | 6 | ? |
+| HR 202 | — | 6 | — | ? |
+| HR 203 | — | 2.2 | — | ? |
+| HR 204 | 6 | 2.4 | 6 | ? |
+| HR 205 | — | 2.1 | — | ? |
+| HR 206 | — | 5 | — | — |
+| HR 207 | — | 5 | — | ? |
+| HR 208 | — | 5 | — | ? |
+| HR 209 | — | 6 | — | ? |
+| HR 210 | — | 6 | — | ? |
+| HR 211 | — | 6 | — | ? |
+| HR 212 | — | 6 | — | ? |
+| HR 213 | 4 smart-load-volt | 4 smart-load-volt | 4 smart-load-volt | ? |
+| HR 214 | 4 smart-load-volt | 4 smart-load-volt | 4 smart-load-volt | ? |
+| HR 215 | 4 smart-load-soc | 4 smart-load-soc | 4 smart-load-soc | ? |
+| HR 216 | 4 smart-load-soc | 4 smart-load-soc | 4 smart-load-soc | ? |
+| HR 217 | 6 | 6 | 6 | ? |
+| HR 218 | — | 5 | — | ? |
+| HR 219 | — | 5 | — | ? |
+| HR 220 | 4 ac-couple-soc | 4 ac-couple-soc | 4 ac-couple-soc | ? |
+| HR 221 | 4 ac-couple-soc | 5 | 4 ac-couple-soc | ? |
+| HR 222 | 4 ac-couple-volt | 4 ac-couple-volt | 4 ac-couple-volt | ? |
+| HR 223 | 4 ac-couple-volt | 5 | 4 ac-couple-volt | ? |
+| HR 224 | — | — | — | — |
+| HR 225 | 6 | 6 | 6 | ? |
+| HR 226 | 3 | 6 | 3 | ? |
+| HR 227 | 6 | 6 | 6 | ? |
+| HR 228 | 6 | 6 | 6 | ? |
+| HR 229 | 6 | — | 6 | — |
+| HR 230 | — | — | — | — |
+| HR 231 | — | — | — | ? |
+| HR 232 | — | 5 | — | — |
+| HR 233 | — | 3.5 | — | ? |
+| HR 234 | 6 | — | 6 | — |
+| HR 235 | — | — | — | — |
+| HR 236 | — | 6 | — | ? |
+| HR 237 | 6 | 6 | 6 | ? |
+| HR 238 | — | — | — | ? |
+| HR 239 | — | — | — | ? |
+| HR 240 | — | — | — | ? |
+| HR 241 | — | 3.1 | — | ? |
+| HR 242 | — | 6 | — | ? |
+| HR 243 | — | — | — | — |
+| HR 244 | — | — | — | — |
+| HR 245 | — | — | — | — |
+| HR 246 | 6 | — | — | — |
+| HR 247 | 6 | — | — | — |
+| HR 248 | — | — | — | — |
+| HR 249 | — | — | — | — |
+| HR 250 | — | — | — | — |
+| HR 251 | — | — | — | — |
+| HR 252 | — | — | — | ? |
+| HR 253 | 6 | — | 6 | ? |
+| HR 254 | 6 | — | 6 | ? |
+| HR 255 | — | — | — | — |
 
 ## Method and evidence
 

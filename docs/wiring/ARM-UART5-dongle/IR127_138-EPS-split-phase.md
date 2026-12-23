@@ -168,6 +168,45 @@ not per leg.
 For IR 131-138 the 12000XP's rating carries over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results));
 the 6000XP's own LCD doesn't show them and its manual is silent.
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 127 | EPSVoltL1N | V | 0.1 | 1 | no | low | no |
+| IR 128 | EPSVoltL2N | V | 0.1 | 1 | no | low | no |
+| IR 129 | Peps_L1N | W | 1 | 0 | no | low | no |
+| IR 130 | Peps_L2N | W | 1 | 0 | no | low | no |
+| IR 131 | Seps_L1N | VA | 1 | 0 | no | low | no |
+| IR 132 | Seps_L2N | VA | 1 | 0 | no | low | no |
+| IR 133 | EepsL1N_day | kWh | 0.1 | 1 | no | low name, medium unit | no |
+| IR 134 | EepsL2N_day | kWh | 0.1 | 1 | no | low name, medium unit | no |
+| IR 135/136 | EepsL1N_all (L/H pair, u32) | kWh | 0.1 | 1 | no | low name, medium unit | no |
+| IR 137/138 | EepsL2N_all (L/H pair, u32) | kWh | 0.1 | 1 | no | low name, medium unit | no |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| IR 127 | `0x2000ea10` u16 |
+| IR 128 | `0x2000ea12` u16 |
+| IR 129 | `0x2000e804` u32 ÷ 10 |
+| IR 130 | `0x2000e808` u32 ÷ 10 |
+| IR 131 | `0x2000e810` u32 ÷ 10 |
+| IR 132 | `0x2000e814` u32 ÷ 10 |
+| IR 133 | `0x2000d072` u16 |
+| IR 134 | `0x2000d118` u16 |
+| IR 135-136 | `0x2000d11a` u32 |
+| IR 137-138 | `0x2000d122` u32 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 127 to IR 132 | **low:** Modbus PDF only; it arrives in the DSP telemetry record that carries the EPS values |
+| IR 133 to IR 137/138 | **low name, medium unit:** black-box: counts 0.1 kWh, but from the total EPS power word, so L1 and L2 always read the same as IR 35. It is not a per-leg figure in the states run |
+
 ## Evidence
 
 ### Labels by source

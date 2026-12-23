@@ -97,6 +97,36 @@
 
 **Why these ratings (6000XP):** not served, so there is no factory field to rate.
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 92 | LockInGridVForPFCurve | V | 0.1 | 1 | no | low | 0-3000 (2415) |
+| HR 93 | LockOutGridVForPFCurve | V | 0.1 | 1 | no | low | 0-3000 (2300) |
+| HR 94 | LockInPowerForQVCurve | % | 1 | 0 | no | low | 0-100 (20) |
+| HR 95 | LockOutPowerForQVCurve | % | 1 | 0 | no | low | 0-100 (5) |
+| HR 96 | DelayTimeForQVCurve | main period (unit undefined) | 1 | 0 | no | low | any value (0) |
+| HR 97 | DelayTimeForOverFDerate | main period (unit undefined) | 1 | 0 | no | low | 0-1000 (0) |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| HR 92 | `0x2000d608` u16 |
+| HR 93 | `0x2000d60a` u16 |
+| HR 94 | `0x2000d60c` u16 |
+| HR 95 | `0x2000d60e` u16 |
+| HR 96 | `0x2000d610` u16 |
+| HR 97 | `0x2000d612` u16 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| HR 92 to HR 97 | **low:** Modbus PDF only; the register is served and its use is not traced |
+
 ## Evidence
 
 ### Labels by source

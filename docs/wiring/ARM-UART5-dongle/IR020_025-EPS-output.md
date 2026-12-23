@@ -153,6 +153,40 @@ both images handle the same DSP frames alike ([docs/56](../../56-6000xp-dsp-inge
 | IR 23 | **very high:** LCD trace + 6000XP manual p.38 `UPS1 Hz` + Modbus PDF |
 | IR 24, IR 25 | **very high** by rule A, kind 3: the same DSP frames through both images' classifier and power calculation give the same served value in 70/70 runs, non-zero in 10 (`tools/parity6k.py power`) |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 20 | VepsR | V | 0.1 | 1 | no | low | no |
+| IR 21 | VepsS | — | — | — | no | low | no |
+| IR 22 | VepsT | — | — | — | no | low | no |
+| IR 23 | Feps | Hz | 0.01 | 1 (HMI) / 2 (register) | no | low | no |
+| IR 24 | Peps | W | 1 | 0 | no | medium | no |
+| IR 25 | Seps | VA | 1 | 0 | no | low | no |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| IR 20 | `0x2000ea0e` u16 |
+| IR 21 | `0x2000ea4a` u16 |
+| IR 22 | `0x2000ea4c` u16 |
+| IR 23 | `0x2000ea1a` u16 |
+| IR 24 | `0x2000e898` u32 ÷ 10 |
+| IR 25 | `0x2000e8a0` u32 ÷ 10 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 20 | **low:** Modbus PDF only; a DSP telemetry word served raw |
+| IR 21, IR 22 | **low:** served from a DSP telemetry word whose meaning is not traced; the Modbus PDF name (a phase voltage) is unconfirmed on this split-phase model |
+| IR 23 | **low:** Modbus PDF only. It is filled from the same telemetry word as IR 15 |
+| IR 24 | **medium:** `0x0806b47c` copies the word that feeds the EPS energy counter (IR 35); the energy counters give its unit: the word behind it adds up to 0.1 kWh in the matching counter. If the power flows don't add up, the firmware shows an estimate instead |
+| IR 25 | **low:** Modbus PDF only. It follows its own word (`0x2000e80c`), not IR 24's |
+
 ## Evidence
 
 ### Labels by source

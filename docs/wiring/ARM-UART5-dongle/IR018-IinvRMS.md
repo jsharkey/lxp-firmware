@@ -69,6 +69,26 @@
 |---|---|
 | IR 18 | **medium** by [ARM-parity rule A](provenance.md#6000xp-lift-rules-owner-decision-2026-12), kind 1: both `0x49` tag parsers store it from tag 2 `+0x21` (BE16) and both getters apply the same transform (`tools/tag49_map.py`), so the 12000XP's rating carries over ([docs/56](../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results)). On its own the Modbus PDF is the only source |
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 18 | IinvRMS | A | 0.01 | 2 (effective resolution 0.1 A) | no | low | no |
+
+### Where each register lives (XR 60)
+
+| reg | served from |
+|---|---|
+| IR 18 | `0x2000ea08` u16 |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 18 | **low:** Modbus PDF only; a DSP telemetry word served raw |
+
 ## Evidence
 
 ### Labels by source

@@ -111,6 +111,25 @@ Not assessed. No factory firmware defines these registers.
 
 Reads `0`. The LCD (`tools/seg6k.py`) and the 6000XP manual have nothing here.
 
+## XR 60
+
+> Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
+
+| reg | field | unit | scale | decimals | traced | confidence | home |
+|---|---|---|---|---|---|---|---|
+| IR 10000-10001 | DAYBREAK_MAGIC | — | — | — | — | — | no |
+| IR 10002 | DAYBREAK_SCHEMA | — | — | — | — | — | no |
+| IR 10003 | DAYBREAK_CTL_STATUS | — | — | — | — | — | no |
+| IR 10008-10015 | FEAT_SUPPORTED[0..7] | — | — | — | — | — | no |
+| IR 10016-10023 | FEAT_ACTIVE[0..7] | — | — | — | — | — | no |
+| IR 10024-10031 | FEAT_SAVED[0..7] | — | — | — | — | — | no |
+
+### Why these ratings (XR 60)
+
+| field | basis |
+|---|---|
+| IR 10000-10001, IR 10002, IR 10003, IR 10008-10015, IR 10016-10023, IR 10024-10031 | not assessed: outside the factory register range |
+
 ## Evidence
 
 Source for every field: **Daybreak (ours)**, [`docs/51`](../../51-daybreak-feature-flags.md). No vendor document, screen or

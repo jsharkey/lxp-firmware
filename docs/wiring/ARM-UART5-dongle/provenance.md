@@ -287,7 +287,7 @@ A served field, or a bit or bit-field of a served word, rates **n/a (unused)** o
 - A clean DSP sweep alone, without the static half, doesn't meet the bar: the ARM might act on the value locally.
 - A static "no reader" alone doesn't either: block copies into a DSP frame aren't resolved by the tool.
 - A sweep where one of the two values doesn't store proves nothing.
-- A model without a push harness can't meet part 2. All three models now have one (the 18kPV since 2026-12).
+- A model without a push harness can't meet part 2. The 12000XP, 18kPV and 6000XP have one (the 18kPV since 2026-12); the XR 60 does not.
 
 **6000XP pass (2026-12, `ccaa-xx12xx_comm_250806`).** Part 2 uses [`tools/dsppush6k.py`](../../../tools/dsppush6k.py).
 - **The harness.** The 6000XP's ARM builds the same type-1 config frame as the 12000XP's: builder `sub_0802176a` (`0x41`, type 1, length `0x2c`) and per-block filler `sub_08020a50(buf, 0x14, id)`. Blocks 0-10 carry fields; 11-15 hold only their id. Each write starts from the same fully booted snapshot that `tools/write6k.py` uses, then blocks 0-15 are filled into a buffer pre-set to `0xa5` and compared over `0x200` bytes. Controls: HR 21 bit 1 moves block 0 `0x2c`, as on the 12000XP, and an HR 68 window moves block 4 `0x17`/`0x18`. The "changed" marker (block 0 `0x26`, blocks 3-6 `0x16`) moves only when a pushed bit changes, so a dead bit leaves it alone.
@@ -781,6 +781,36 @@ line or total ones (IR 12, 20, 24), and the trace agrees. The manual's single `G
 both IR 26 and IR 27. `Grid Energy` is IR 37 and IR 58/59 (import); no page follows the export counters.
 The area-7 load consumption and the area-6 load percent aren't tied to any register.
 
+## The XR 60 columns (`XR 60 traced`, `XR 60 confidence`, `XR 60 home`)
+
+The XR 60 (added 2026-12) is rated on **its own evidence only**: its ARM image `FCAA-07xx_M3_App_20260713` (base
+`0x0800c800`, flat md5 `e21bec8080e6ba19fc9b4db569d21e96`, see [`reference/README.md`](../../../reference/README.md)) and its
+own manual (v1.0). Its register map looks like the 18kPV's ([`docs/58`](../../58-xr60-modbus-feasibility.md)), but by owner
+decision (2026-12) **no 18kPV evidence or rating is carried over**.
+
+- **No panel.** The XR 60 has no LCD, so `traced` is always `no`, `XR 60 home` is always `no` for an input register, and
+  nothing can be rated above **medium**.
+- **Medium** needs a meaning from the Modbus PDF or the XR 60 manual, plus XR 60 firmware behaviour that fits it. Behaviour
+  means a black-box run (energy counters, battery CAN frames, time windows, resets), a comparison in the code with a value
+  of known meaning, or write limits that suit the quantity. A setting the manual names counts for its name alone.
+- **Low** is a served register with only a name from the Modbus PDF, or a name that comes from our work on other models.
+  Registers past the PDF (HR 199 and up, HR 0/1, several HR 179 bits) stay low even where the code clearly does something
+  fitting, unless the XR 60 manual names the setting. The basis then says what the code does.
+- **`n/a (not served)`:** the register answers a constant without reading RAM, or the request gets an exception.
+- **Units:** a `—` on a served field means the XR 60's own scale is open. Where the unit is given on a low row it is the
+  one the name implies, not a finding.
+- **Assumption behind the battery rows:** the field meanings of CAN frames `0x351`, `0x355`, `0x356`, `0x359`, `0x373` and
+  `0x379` are those of the common low-voltage battery protocol. The trace proves which frame bytes reach which register.
+- **Not used:** the Monitor Center documents, which don't mention the XR 60.
+- **Defaults and ranges** are those after the firmware's own factory reset (HR 11 = 2) in the emulator. Ranges are for one
+  register at a time, so a limit that follows another register is shown at that register's default. HR 0 was 0, so limits
+  set by the power rating may differ on a real unit.
+
+Tools: `tools/reg_ram_trace.py` (RAM behind each register), `tools/xr60_trace.py` (battery CAN, DSP telemetry, energy
+counters, power words) and `tools/write6k.py --xr60` (write limits and defaults). The time-window runs and code comparisons
+used one-off scripts; the basis cells give the routine addresses. The emulator runs the ARM only, and no real XR 60 has
+been captured.
+
 ## The home columns (`12000XP home`, `18kPV home`)
 
 These two columns mark the input registers whose value is **drawn on the main overview
@@ -865,7 +895,7 @@ Every `IR*`/`HR*` file has the same sections, in this order. Good examples:
 |---|---|
 | `## Fields` | one row per field: `reg`, `field`, `name`, `description` (the chosen one, which lxp-esphome copies word for word), `metadata source` |
 | `## Behavior` | only what is true across models, or how they differ |
-| `## 12000XP`, `## 18kPV`, `## 6000XP` | the model's own table (unit, scale, decimals, traced, confidence, and range for an HR or home for an IR), where the value is served and shown, writes and side-effects, and why each rating. All three are always present and list every field |
+| `## 12000XP`, `## 18kPV`, `## 6000XP`, `## XR 60` | the model's own table (unit, scale, decimals, traced, confidence, and range for an HR or home for an IR), where the value is served and shown, writes and side-effects, and why each rating. All three are always present and list every field |
 | `## Evidence` | labels by source, long traces (one heading per topic), and open conflicts |
 | `## Test coverage` | as before |
 | `## History` | old ratings and corrections, one line each |
