@@ -4,30 +4,53 @@
 
 ## Fields
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 64 | ChargePowerPercentCMD | charge power percent | Per the Modbus PDF, a charge-power setting in %. All three models store it and accept 0-100 (boot 100 on the 12000XP); no consumer is traced on any model, so its effect is unknown. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 65 | DischgPowerPercentCMD | discharge power percent | Per the Modbus PDF, a discharge-power setting in %. Stored on all three models, writes 0-100; no consumer traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 66 | ACChgPowerCMD | AC-charge power (12000XP: %; 18kPV: 0.1 kW) | Grid (AC) charging power limit. On the 18kPV the register is 0.1 kW (raw 120 = 12.0 kW), capped at the rated power, and the firmware turns it into % of rated internally. The 12000XP and 6000XP store 0-100 with no traced consumer, so their unit isn't proven (the Modbus PDF says %); don't apply the 18kPV's kW scaling to them. | HMI trace |
-| HR 67 | ACChgSOCLimit | AC-charge SOC limit (not served on 12000XP) | 18kPV only: the SOC, whole %, at which grid charging stops; writes 6-100. Not served on the 12000XP or 6000XP (reads 0), which use HR 161 for this. | HMI trace |
-| HR 68 lo | ACChgStartHour | AC charge P1 start hour | Start hour (0-23) of AC-charge window P1 (T1), low byte of HR 68. On the 12000XP the windows apply in the time modes of AC Chg Based On (HR 120 = 1, 4, 5) and are pushed to the DSP, which does the time gating. Served on all three models. The Overview's "only while SOC and voltage are within the limits" condition is, on the 12000XP HMI and manual, the combined modes 4/5 (mode 1 is time only); how the 18kPV and 6000XP combine windows with limits is not traced. | HMI trace |
-| HR 68 hi | ACChgStartMinute | AC charge P1 start minute | Start minute (0-59) of window P1, high byte of HR 68. Otherwise as HR 68 lo. | HMI trace |
-| HR 69 lo | ACChgEndHour | AC charge P1 end hour | End hour of window P1, low byte of HR 69. Otherwise as HR 68 lo. | HMI trace |
-| HR 69 hi | ACChgEndMinute | AC charge P1 end minute | End minute of window P1, high byte of HR 69. Otherwise as HR 68 lo. | HMI trace |
-| HR 70 lo | ACChgStartHour1 | AC charge P2 start hour | Start hour of window P2 (T2), low byte of HR 70. Otherwise as HR 68 lo. | HMI trace |
-| HR 70 hi | ACChgStartMinute1 | AC charge P2 start minute | Start minute of window P2, high byte of HR 70. Otherwise as HR 68 lo. | HMI trace |
-| HR 71 lo | ACChgEndHour1 | AC charge P2 end hour | End hour of window P2, low byte of HR 71. Otherwise as HR 68 lo. | HMI trace |
-| HR 71 hi | ACChgEndMinute1 | AC charge P2 end minute | End minute of window P2, high byte of HR 71. Otherwise as HR 68 lo. | HMI trace |
-| HR 72 lo | ACChgStartHour2 | AC charge P3 start hour | Start hour of window P3 (T3), low byte of HR 72. Otherwise as HR 68 lo. | HMI trace |
-| HR 72 hi | ACChgStartMinute2 | AC charge P3 start minute | Start minute of window P3, high byte of HR 72. Otherwise as HR 68 lo. | HMI trace |
-| HR 73 lo | ACChgEndHour2 | AC charge P3 end hour | End hour of window P3, low byte of HR 73. Otherwise as HR 68 lo. | HMI trace |
-| HR 73 hi | ACChgEndMinute2 | AC charge P3 end minute | End minute of window P3, high byte of HR 73. Otherwise as HR 68 lo. | HMI trace |
-| HR 74 | ChgFirstPowerCMD | charge-priority (PV charge first) power (not served on 12000XP; 18kPV: 0.1 kW) | 18kPV only: PV charge-first (charge priority) power limit, 0.1 kW, capped at the rated power. Not served on the 12000XP or 6000XP. | HMI trace |
-| HR 75 | ChgFirstSOCLimit | PV-charge-first stop SOC (HMI `PVChg First Stop SOC`) | SOC, whole %, at which PV charge-first ends. 12000XP: shown as `PVChg First Stop SOC`, accepts 1-101 (boot 101); its voltage partner is HR 201. 6000XP: accepts 1-101, no LCD field. 18kPV: accepts 0-100. On the 12000XP and 6000XP it acts only inside an AC First window (HR 152-157): from there PV powers the loads instead of the battery, which needs hybrid mode (HR 110 bit 10); 101 never stops. With HR 0 bits 0-4 = 1 or 5 (hybrid mode locked out) the 12000XP and newer 6000XP firmware ignore it, and older 6000XP firmware wastes the PV. | HMI trace |
-| HR 76-81 | ChgFirstStart/End{Hour,Minute}{,1,2} | charge-priority windows (not served on 12000XP) | 18kPV only: the three PV charge-first windows, start/end each packed low byte hour, high byte minute. Not served on the 12000XP or 6000XP. | HMI trace |
-| HR 82 | ForcedDischgPowerCMD | forced-discharge power (not served on 12000XP; 18kPV: 0.1 kW) | 18kPV only: forced-discharge power limit, 0.1 kW, capped at the rated power. Not served on the 12000XP or 6000XP. | HMI trace |
-| HR 83 | ForcedDischgSOCLimit | forced-discharge SOC limit (not served on 12000XP) | 18kPV only: the SOC, whole %, at which forced discharge stops; writes 0-100. Not served on the 12000XP or 6000XP. | HMI trace |
-| HR 84-89 | ForcedDischgStart/End{Hour,Minute}{,1,2} | forced-discharge windows (not served on 12000XP) | 18kPV only: the three forced-discharge windows, packed low byte hour, high byte minute. Not served on the 12000XP or 6000XP. | HMI trace |
+| HR 64 | ChargePowerPercentCMD | Charge power limit | The most charging power, in % of rated power. **12000XP:** What uses it isn't traced. **18kPV:** What uses it isn't traced. **XR 60:** Changing it did nothing in the tests. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 65 | DischgPowerPercentCMD | Discharge power limit | The most discharging power, in % of rated power. **12000XP:** What uses it isn't traced. **18kPV:** What uses it isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 66 | ACChgPowerCMD | AC charge power | The most power taken from the grid to charge the battery. **12000XP:** What uses it isn't traced, and its unit isn't proven. Don't read it as 0.1 kW. **18kPV:** A write goes up to the rated power: 120 on the 12 kW model. **XR 60:** A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set. | HMI trace |
+| HR 67 | ACChgSOCLimit | AC charge stop SOC | The SOC at which charging from the grid stops. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 68 b0-7 | ACChgStartHour | AC charge window 1, start hour | The hour at which AC charge window 1 starts. **12000XP:** Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). | HMI trace |
+| HR 68 b8-15 | ACChgStartMinute | AC charge window 1, start minute | The minute at which AC charge window 1 starts. **12000XP:** Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). | HMI trace |
+| HR 69 b0-7 | ACChgEndHour | AC charge window 1, end hour | The hour at which AC charge window 1 ends. **12000XP:** Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). | HMI trace |
+| HR 69 b8-15 | ACChgEndMinute | AC charge window 1, end minute | The minute at which AC charge window 1 ends. **12000XP:** Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). | HMI trace |
+| HR 70 b0-7 | ACChgStartHour1 | AC charge window 2, start hour | The hour at which AC charge window 2 starts. **12000XP:** Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). | HMI trace |
+| HR 70 b8-15 | ACChgStartMinute1 | AC charge window 2, start minute | The minute at which AC charge window 2 starts. **12000XP:** Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). | HMI trace |
+| HR 71 b0-7 | ACChgEndHour1 | AC charge window 2, end hour | The hour at which AC charge window 2 ends. **12000XP:** Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). | HMI trace |
+| HR 71 b8-15 | ACChgEndMinute1 | AC charge window 2, end minute | The minute at which AC charge window 2 ends. **12000XP:** Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). | HMI trace |
+| HR 72 b0-7 | ACChgStartHour2 | AC charge window 3, start hour | The hour at which AC charge window 3 starts. **12000XP:** Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). | HMI trace |
+| HR 72 b8-15 | ACChgStartMinute2 | AC charge window 3, start minute | The minute at which AC charge window 3 starts. **12000XP:** Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). | HMI trace |
+| HR 73 b0-7 | ACChgEndHour2 | AC charge window 3, end hour | The hour at which AC charge window 3 ends. **12000XP:** Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). | HMI trace |
+| HR 73 b8-15 | ACChgEndMinute2 | AC charge window 3, end minute | The minute at which AC charge window 3 ends. **12000XP:** Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). | HMI trace |
+| HR 74 | ChgFirstPowerCMD | PV charge priority power | The most PV power that charges the battery ahead of the loads. **18kPV:** A write goes up to the rated power: 120 on the 12 kW model. **XR 60:** A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 75 | ChgFirstSOCLimit | PV charge priority stop SOC | The SOC at which PV stops charging the battery ahead of the loads. **12000XP:** Never published: the owner's decision. It acts only inside an AC First window (HR 152-157) and needs hybrid mode (HR 110 bit 10). 101 never stops. **6000XP:** Never published: the owner's decision. It acts only inside an AC First window (HR 152-157) and needs hybrid mode (HR 110 bit 10). 101 never stops. Without hybrid mode, older firmware wastes the PV. | HMI trace |
+| HR 76 b0-7 | ChgFirstStartHour | PV charge priority window 1, start hour | The hour at which PV charge priority window 1 starts. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 76 b8-15 | ChgFirstStartMinute | PV charge priority window 1, start minute | The minute at which PV charge priority window 1 starts. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 77 b0-7 | ChgFirstEndHour | PV charge priority window 1, end hour | The hour at which PV charge priority window 1 ends. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 77 b8-15 | ChgFirstEndMinute | PV charge priority window 1, end minute | The minute at which PV charge priority window 1 ends. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 78 b0-7 | ChgFirstStartHour1 | PV charge priority window 2, start hour | The hour at which PV charge priority window 2 starts. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 78 b8-15 | ChgFirstStartMinute1 | PV charge priority window 2, start minute | The minute at which PV charge priority window 2 starts. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 79 b0-7 | ChgFirstEndHour1 | PV charge priority window 2, end hour | The hour at which PV charge priority window 2 ends. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 79 b8-15 | ChgFirstEndMinute1 | PV charge priority window 2, end minute | The minute at which PV charge priority window 2 ends. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 80 b0-7 | ChgFirstStartHour2 | PV charge priority window 3, start hour | The hour at which PV charge priority window 3 starts. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 80 b8-15 | ChgFirstStartMinute2 | PV charge priority window 3, start minute | The minute at which PV charge priority window 3 starts. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 81 b0-7 | ChgFirstEndHour2 | PV charge priority window 3, end hour | The hour at which PV charge priority window 3 ends. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 81 b8-15 | ChgFirstEndMinute2 | PV charge priority window 3, end minute | The minute at which PV charge priority window 3 ends. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 82 | ForcedDischgPowerCMD | Forced discharge power | The most power of a forced discharge. **18kPV:** A write goes up to the rated power: 120 on the 12 kW model. **XR 60:** A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 83 | ForcedDischgSOCLimit | Forced discharge stop SOC | The SOC at which a forced discharge stops. **XR 60:** Discharge resumes 5 % higher. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 84 b0-7 | ForcedDischgStartHour | Forced discharge window 1, start hour | The hour at which forced discharge window 1 starts. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 84 b8-15 | ForcedDischgStartMinute | Forced discharge window 1, start minute | The minute at which forced discharge window 1 starts. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 85 b0-7 | ForcedDischgEndHour | Forced discharge window 1, end hour | The hour at which forced discharge window 1 ends. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 85 b8-15 | ForcedDischgEndMinute | Forced discharge window 1, end minute | The minute at which forced discharge window 1 ends. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 86 b0-7 | ForcedDischgStartHour1 | Forced discharge window 2, start hour | The hour at which forced discharge window 2 starts. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 86 b8-15 | ForcedDischgStartMinute1 | Forced discharge window 2, start minute | The minute at which forced discharge window 2 starts. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 87 b0-7 | ForcedDischgEndHour1 | Forced discharge window 2, end hour | The hour at which forced discharge window 2 ends. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 87 b8-15 | ForcedDischgEndMinute1 | Forced discharge window 2, end minute | The minute at which forced discharge window 2 ends. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 88 b0-7 | ForcedDischgStartHour2 | Forced discharge window 3, start hour | The hour at which forced discharge window 3 starts. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 88 b8-15 | ForcedDischgStartMinute2 | Forced discharge window 3, start minute | The minute at which forced discharge window 3 starts. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 89 b0-7 | ForcedDischgEndHour2 | Forced discharge window 3, end hour | The hour at which forced discharge window 3 ends. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 89 b8-15 | ForcedDischgEndMinute2 | Forced discharge window 3, end minute | The minute at which forced discharge window 3 ends. **12000XP/6000XP:** Not served. | HMI trace |
 
 ## Behavior
 
@@ -59,30 +82,53 @@
 
 > Firmware: `ceaa-07xx`.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 64 | ChargePowerPercentCMD | % | 1 | 0 | no | medium | 0-100 (100) |
-| HR 65 | DischgPowerPercentCMD | % | 1 | 0 | no | medium | 0-100 (100) |
-| HR 66 | ACChgPowerCMD | % | 1 | 0 | no | high name, medium unit | 0-100 (100) |
+| HR 64 | ChargePowerPercentCMD | % | 1 | 0 | no | medium | Modbus 0-100 (100) |
+| HR 65 | DischgPowerPercentCMD | % | 1 | 0 | no | medium | Modbus 0-100 (100) |
+| HR 66 | ACChgPowerCMD | % | 1 | 0 | no | high name, medium unit | Modbus 0-100 (100) |
 | HR 67 | ACChgSOCLimit | — | — | — | no | n/a (not served) | — |
-| HR 68 lo | ACChgStartHour | h | 1 | 0 | yes | very high | 0-23 |
-| HR 68 hi | ACChgStartMinute | min | 1 | 0 | yes | very high | 0-59 |
-| HR 69 lo | ACChgEndHour | h | 1 | 0 | yes | very high | 0-23 |
-| HR 69 hi | ACChgEndMinute | min | 1 | 0 | yes | very high | 0-59 |
-| HR 70 lo | ACChgStartHour1 | h | 1 | 0 | yes | very high | 0-23 |
-| HR 70 hi | ACChgStartMinute1 | min | 1 | 0 | yes | very high | 0-59 |
-| HR 71 lo | ACChgEndHour1 | h | 1 | 0 | yes | very high | 0-23 |
-| HR 71 hi | ACChgEndMinute1 | min | 1 | 0 | yes | very high | 0-59 |
-| HR 72 lo | ACChgStartHour2 | h | 1 | 0 | yes | very high | 0-23 |
-| HR 72 hi | ACChgStartMinute2 | min | 1 | 0 | yes | very high | 0-59 |
-| HR 73 lo | ACChgEndHour2 | h | 1 | 0 | yes | very high | 0-23 |
-| HR 73 hi | ACChgEndMinute2 | min | 1 | 0 | yes | very high | 0-59 |
+| HR 68 b0-7 | ACChgStartHour | h | 1 | 0 | yes | very high | Modbus 0-23 |
+| HR 68 b8-15 | ACChgStartMinute | min | 1 | 0 | yes | very high | Modbus 0-59 |
+| HR 69 b0-7 | ACChgEndHour | h | 1 | 0 | yes | very high | Modbus 0-23 |
+| HR 69 b8-15 | ACChgEndMinute | min | 1 | 0 | yes | very high | Modbus 0-59 |
+| HR 70 b0-7 | ACChgStartHour1 | h | 1 | 0 | yes | very high | Modbus 0-23 |
+| HR 70 b8-15 | ACChgStartMinute1 | min | 1 | 0 | yes | very high | Modbus 0-59 |
+| HR 71 b0-7 | ACChgEndHour1 | h | 1 | 0 | yes | very high | Modbus 0-23 |
+| HR 71 b8-15 | ACChgEndMinute1 | min | 1 | 0 | yes | very high | Modbus 0-59 |
+| HR 72 b0-7 | ACChgStartHour2 | h | 1 | 0 | yes | very high | Modbus 0-23 |
+| HR 72 b8-15 | ACChgStartMinute2 | min | 1 | 0 | yes | very high | Modbus 0-59 |
+| HR 73 b0-7 | ACChgEndHour2 | h | 1 | 0 | yes | very high | Modbus 0-23 |
+| HR 73 b8-15 | ACChgEndMinute2 | min | 1 | 0 | yes | very high | Modbus 0-59 |
 | HR 74 | ChgFirstPowerCMD | — | — | — | no | n/a (not served) | — |
-| HR 75 | ChgFirstSOCLimit | % | 1 | 0 | yes | low (user override) | 1-101 (101) |
-| HR 76-81 | ChgFirstStart/End{Hour,Minute}{,1,2} | — | — | — | no | n/a (not served) | — |
+| HR 75 | ChgFirstSOCLimit | % | 1 | 0 | yes | low (user override) | Modbus 1-101 (101) |
+| HR 76 b0-7 | ChgFirstStartHour | — | — | — | no | n/a (not served) | — |
+| HR 76 b8-15 | ChgFirstStartMinute | — | — | — | no | n/a (not served) | — |
+| HR 77 b0-7 | ChgFirstEndHour | — | — | — | no | n/a (not served) | — |
+| HR 77 b8-15 | ChgFirstEndMinute | — | — | — | no | n/a (not served) | — |
+| HR 78 b0-7 | ChgFirstStartHour1 | — | — | — | no | n/a (not served) | — |
+| HR 78 b8-15 | ChgFirstStartMinute1 | — | — | — | no | n/a (not served) | — |
+| HR 79 b0-7 | ChgFirstEndHour1 | — | — | — | no | n/a (not served) | — |
+| HR 79 b8-15 | ChgFirstEndMinute1 | — | — | — | no | n/a (not served) | — |
+| HR 80 b0-7 | ChgFirstStartHour2 | — | — | — | no | n/a (not served) | — |
+| HR 80 b8-15 | ChgFirstStartMinute2 | — | — | — | no | n/a (not served) | — |
+| HR 81 b0-7 | ChgFirstEndHour2 | — | — | — | no | n/a (not served) | — |
+| HR 81 b8-15 | ChgFirstEndMinute2 | — | — | — | no | n/a (not served) | — |
 | HR 82 | ForcedDischgPowerCMD | — | — | — | no | n/a (not served) | — |
 | HR 83 | ForcedDischgSOCLimit | — | — | — | no | n/a (not served) | — |
-| HR 84-89 | ForcedDischgStart/End{Hour,Minute}{,1,2} | — | — | — | no | n/a (not served) | — |
+| HR 84 b0-7 | ForcedDischgStartHour | — | — | — | no | n/a (not served) | — |
+| HR 84 b8-15 | ForcedDischgStartMinute | — | — | — | no | n/a (not served) | — |
+| HR 85 b0-7 | ForcedDischgEndHour | — | — | — | no | n/a (not served) | — |
+| HR 85 b8-15 | ForcedDischgEndMinute | — | — | — | no | n/a (not served) | — |
+| HR 86 b0-7 | ForcedDischgStartHour1 | — | — | — | no | n/a (not served) | — |
+| HR 86 b8-15 | ForcedDischgStartMinute1 | — | — | — | no | n/a (not served) | — |
+| HR 87 b0-7 | ForcedDischgEndHour1 | — | — | — | no | n/a (not served) | — |
+| HR 87 b8-15 | ForcedDischgEndMinute1 | — | — | — | no | n/a (not served) | — |
+| HR 88 b0-7 | ForcedDischgStartHour2 | — | — | — | no | n/a (not served) | — |
+| HR 88 b8-15 | ForcedDischgStartMinute2 | — | — | — | no | n/a (not served) | — |
+| HR 89 b0-7 | ForcedDischgEndHour2 | — | — | — | no | n/a (not served) | — |
+| HR 89 b8-15 | ForcedDischgEndMinute2 | — | — | — | no | n/a (not served) | — |
 
 ### Where each register lives
 
@@ -225,30 +271,53 @@ Traced register-exact through the ARM config builder in `ceaa-07xx_vE_260214.bin
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 63 90 --writes` ([method](provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 64 | ChargePowerPercentCMD | % | 1 | 0 | no | medium | 0-100 |
-| HR 65 | DischgPowerPercentCMD | % | 1 | 0 | no | medium | 0-100 |
-| HR 66 | ACChgPowerCMD | kW | 0.1 | 1 | yes | very high | 0 to rated power (0-120 = 12.0 kW on the 12 kW model) |
-| HR 67 | ACChgSOCLimit | % | 1 | 0 | yes | very high | 6-100 |
-| HR 68 lo | ACChgStartHour | h | 1 | 0 | yes | very high | 0-23 |
-| HR 68 hi | ACChgStartMinute | min | 1 | 0 | yes | very high | 0-59 |
-| HR 69 lo | ACChgEndHour | h | 1 | 0 | yes | very high | 0-23 |
-| HR 69 hi | ACChgEndMinute | min | 1 | 0 | yes | very high | 0-59 |
-| HR 70 lo | ACChgStartHour1 | h | 1 | 0 | yes | very high | 0-23 |
-| HR 70 hi | ACChgStartMinute1 | min | 1 | 0 | yes | very high | 0-59 |
-| HR 71 lo | ACChgEndHour1 | h | 1 | 0 | yes | very high | 0-23 |
-| HR 71 hi | ACChgEndMinute1 | min | 1 | 0 | yes | very high | 0-59 |
-| HR 72 lo | ACChgStartHour2 | h | 1 | 0 | yes | very high | 0-23 |
-| HR 72 hi | ACChgStartMinute2 | min | 1 | 0 | yes | very high | 0-59 |
-| HR 73 lo | ACChgEndHour2 | h | 1 | 0 | yes | very high | 0-23 |
-| HR 73 hi | ACChgEndMinute2 | min | 1 | 0 | yes | very high | 0-59 |
-| HR 74 | ChgFirstPowerCMD | kW | 0.1 | 1 | yes | very high | 0 to rated power (0-120 = 12.0 kW on the 12 kW model) |
-| HR 75 | ChgFirstSOCLimit | % | 1 | 0 | yes | very high | 0-100 |
-| HR 76-81 | ChgFirstStart/End{Hour,Minute}{,1,2} | h / min | 1 | 0 | yes | very high | hour 0-23, minute 0-59 |
-| HR 82 | ForcedDischgPowerCMD | kW | 0.1 | 1 | yes | very high | 0 to rated power (0-120 = 12.0 kW on the 12 kW model) |
-| HR 83 | ForcedDischgSOCLimit | % | 1 | 0 | yes | very high | 0-100 |
-| HR 84-89 | ForcedDischgStart/End{Hour,Minute}{,1,2} | h / min | 1 | 0 | yes | very high | hour 0-23, minute 0-59 |
+| HR 64 | ChargePowerPercentCMD | % | 1 | 0 | no | medium | Modbus 0-100 |
+| HR 65 | DischgPowerPercentCMD | % | 1 | 0 | no | medium | Modbus 0-100 |
+| HR 66 | ACChgPowerCMD | kW | 0.1 | 1 | yes | very high | manual 0-255; Modbus 0-120 |
+| HR 67 | ACChgSOCLimit | % | 1 | 0 | yes | very high | manual 0-100; Modbus 1-100; follows HR 160 |
+| HR 68 b0-7 | ACChgStartHour | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23 |
+| HR 68 b8-15 | ACChgStartMinute | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59 |
+| HR 69 b0-7 | ACChgEndHour | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23 |
+| HR 69 b8-15 | ACChgEndMinute | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59 |
+| HR 70 b0-7 | ACChgStartHour1 | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23 |
+| HR 70 b8-15 | ACChgStartMinute1 | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59 |
+| HR 71 b0-7 | ACChgEndHour1 | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23 |
+| HR 71 b8-15 | ACChgEndMinute1 | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59 |
+| HR 72 b0-7 | ACChgStartHour2 | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23 |
+| HR 72 b8-15 | ACChgStartMinute2 | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59 |
+| HR 73 b0-7 | ACChgEndHour2 | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23 |
+| HR 73 b8-15 | ACChgEndMinute2 | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59 |
+| HR 74 | ChgFirstPowerCMD | kW | 0.1 | 1 | yes | very high | manual 0-255; Modbus 0-120 |
+| HR 75 | ChgFirstSOCLimit | % | 1 | 0 | yes | very high | manual 0-100; Modbus 0-100 |
+| HR 76 b0-7 | ChgFirstStartHour | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23 |
+| HR 76 b8-15 | ChgFirstStartMinute | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59 |
+| HR 77 b0-7 | ChgFirstEndHour | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23 |
+| HR 77 b8-15 | ChgFirstEndMinute | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59 |
+| HR 78 b0-7 | ChgFirstStartHour1 | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23 |
+| HR 78 b8-15 | ChgFirstStartMinute1 | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59 |
+| HR 79 b0-7 | ChgFirstEndHour1 | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23 |
+| HR 79 b8-15 | ChgFirstEndMinute1 | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59 |
+| HR 80 b0-7 | ChgFirstStartHour2 | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23 |
+| HR 80 b8-15 | ChgFirstStartMinute2 | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59 |
+| HR 81 b0-7 | ChgFirstEndHour2 | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23 |
+| HR 81 b8-15 | ChgFirstEndMinute2 | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59 |
+| HR 82 | ForcedDischgPowerCMD | kW | 0.1 | 1 | yes | very high | manual 0-255; Modbus 0-120 |
+| HR 83 | ForcedDischgSOCLimit | % | 1 | 0 | yes | very high | manual 0-100; Modbus 0-100 |
+| HR 84 b0-7 | ForcedDischgStartHour | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23 |
+| HR 84 b8-15 | ForcedDischgStartMinute | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59 |
+| HR 85 b0-7 | ForcedDischgEndHour | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23 |
+| HR 85 b8-15 | ForcedDischgEndMinute | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59 |
+| HR 86 b0-7 | ForcedDischgStartHour1 | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23 |
+| HR 86 b8-15 | ForcedDischgStartMinute1 | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59 |
+| HR 87 b0-7 | ForcedDischgEndHour1 | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23 |
+| HR 87 b8-15 | ForcedDischgEndMinute1 | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59 |
+| HR 88 b0-7 | ForcedDischgStartHour2 | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23 |
+| HR 88 b8-15 | ForcedDischgStartMinute2 | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59 |
+| HR 89 b0-7 | ForcedDischgEndHour2 | h | 1 | 0 | yes | very high | manual 0-23; Modbus 0-23 |
+| HR 89 b8-15 | ForcedDischgEndMinute2 | min | 1 | 0 | yes | very high | manual 0-59; Modbus 0-59 |
 
 ### Where each register lives (18kPV)
 
@@ -279,7 +348,7 @@ Dongle write validation (`sub_0801c704`, emulated func 06). Every accepted write
 | reg | accepted | refused (exception) |
 |---|---|---|
 | 64, 65, 75, 83 | 0-100 | 101 |
-| 67 | > byte `[0x200089ec+0x5d]` (boot-clamped to ≥ 5, so 6) and ≤ 100 | 5, 101 |
+| 67 | > byte `[0x200089ec+0x5d]` (HR 160, boot-clamped to ≥ 5, so 6 with the defaults) and ≤ 100 | 5, 101 |
 | 66 | ≤ cap byte `0x20009b43` (rated 0.1 kW, derived from `0x20009b42`) | cap + 1 |
 | 74, 82 | ≤ u32 `[0x200098bc]` / 1000 (written by `sub_08017d54`) | cap + 1 |
 | windows | hour ≤ 23 and minute ≤ 59 | hour ≥ 24 or minute ≥ 60 |
@@ -303,6 +372,9 @@ Dongle write validation (`sub_0801c704`, emulated func 06). Every accepted write
 | HR 83 | **very high:** LCD + 18kPV manual p.48 (discharge until the "Stop discharge" value), p.58 "Stop Discharge SOC (%)" + Modbus PDF |
 | HR 84-89 | **very high:** LCD + 18kPV manual p.48 (the programmed period), p.58 (T1/T2/T3) + Modbus PDF. The upload round trip was run for the AC-charge set only |
 
+**Manual ranges:** the portal figures of v2.4.2 (p.44, p.50, p.52) print them inside the input boxes: 0-25.5 kW for HR 66, 74 and 82,
+0-100 % for HR 67, 75 and 83, 0-23 and 0-59 for the windows.
+
 **Unit of HR 66, 74 and 82:** 0.1 kW, proven through the LCD and named in kW by the 18kPV manual. The Modbus PDF's % is a unit
 difference only and doesn't block very high.
 
@@ -312,30 +384,53 @@ difference only and doesn't block very high.
 
 > Firmware: `ccaa-xx12xx_comm_250806`. Read through its own Modbus code in the emulator ([method](provenance.md#the-6000xp-columns-6000xp-traced-6000xp-confidence-6000xp-home)). Defaults are what an emulated boot serves with a blank config store, not necessarily what a shipped unit holds.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 64 | ChargePowerPercentCMD | % | 1 | 0 | no | n/a (unused) | — |
-| HR 65 | DischgPowerPercentCMD | % | 1 | 0 | no | n/a (unused) | — |
-| HR 66 | ACChgPowerCMD | % | 1 | 0 | no | n/a (unused) | — |
+| HR 64 | ChargePowerPercentCMD | % | 1 | 0 | no | n/a (unused) | Modbus 0-100 (100) |
+| HR 65 | DischgPowerPercentCMD | % | 1 | 0 | no | n/a (unused) | Modbus 0-100 (100) |
+| HR 66 | ACChgPowerCMD | % | 1 | 0 | no | n/a (unused) | Modbus 0-100 (100) |
 | HR 67 | ACChgSOCLimit | — | — | — | no | n/a (not served) | — |
-| HR 68 lo | ACChgStartHour | h | 1 | 0 | no | high | 0-23 (0) |
-| HR 68 hi | ACChgStartMinute | min | 1 | 0 | no | high | 0-59 (0) |
-| HR 69 lo | ACChgEndHour | h | 1 | 0 | no | high | 0-23 (0) |
-| HR 69 hi | ACChgEndMinute | min | 1 | 0 | no | high | 0-59 (0) |
-| HR 70 lo | ACChgStartHour1 | h | 1 | 0 | no | high | 0-23 (0) |
-| HR 70 hi | ACChgStartMinute1 | min | 1 | 0 | no | high | 0-59 (0) |
-| HR 71 lo | ACChgEndHour1 | h | 1 | 0 | no | high | 0-23 (0) |
-| HR 71 hi | ACChgEndMinute1 | min | 1 | 0 | no | high | 0-59 (0) |
-| HR 72 lo | ACChgStartHour2 | h | 1 | 0 | no | high | 0-23 (0) |
-| HR 72 hi | ACChgStartMinute2 | min | 1 | 0 | no | high | 0-59 (0) |
-| HR 73 lo | ACChgEndHour2 | h | 1 | 0 | no | high | 0-23 (0) |
-| HR 73 hi | ACChgEndMinute2 | min | 1 | 0 | no | high | 0-59 (0) |
+| HR 68 b0-7 | ACChgStartHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 68 b8-15 | ACChgStartMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 69 b0-7 | ACChgEndHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 69 b8-15 | ACChgEndMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 70 b0-7 | ACChgStartHour1 | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 70 b8-15 | ACChgStartMinute1 | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 71 b0-7 | ACChgEndHour1 | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 71 b8-15 | ACChgEndMinute1 | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 72 b0-7 | ACChgStartHour2 | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 72 b8-15 | ACChgStartMinute2 | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 73 b0-7 | ACChgEndHour2 | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 73 b8-15 | ACChgEndMinute2 | min | 1 | 0 | no | high | Modbus 0-59 (0) |
 | HR 74 | ChgFirstPowerCMD | — | — | — | no | n/a (not served) | — |
-| HR 75 | ChgFirstSOCLimit | % | 1 | 0 | no | low (user override) | 1-101 (101) |
-| HR 76-81 | ChgFirstStart/End{Hour,Minute}{,1,2} | — | — | — | no | n/a (not served) | — |
+| HR 75 | ChgFirstSOCLimit | % | 1 | 0 | no | low (user override) | Modbus 1-101 (101) |
+| HR 76 b0-7 | ChgFirstStartHour | — | — | — | no | n/a (not served) | — |
+| HR 76 b8-15 | ChgFirstStartMinute | — | — | — | no | n/a (not served) | — |
+| HR 77 b0-7 | ChgFirstEndHour | — | — | — | no | n/a (not served) | — |
+| HR 77 b8-15 | ChgFirstEndMinute | — | — | — | no | n/a (not served) | — |
+| HR 78 b0-7 | ChgFirstStartHour1 | — | — | — | no | n/a (not served) | — |
+| HR 78 b8-15 | ChgFirstStartMinute1 | — | — | — | no | n/a (not served) | — |
+| HR 79 b0-7 | ChgFirstEndHour1 | — | — | — | no | n/a (not served) | — |
+| HR 79 b8-15 | ChgFirstEndMinute1 | — | — | — | no | n/a (not served) | — |
+| HR 80 b0-7 | ChgFirstStartHour2 | — | — | — | no | n/a (not served) | — |
+| HR 80 b8-15 | ChgFirstStartMinute2 | — | — | — | no | n/a (not served) | — |
+| HR 81 b0-7 | ChgFirstEndHour2 | — | — | — | no | n/a (not served) | — |
+| HR 81 b8-15 | ChgFirstEndMinute2 | — | — | — | no | n/a (not served) | — |
 | HR 82 | ForcedDischgPowerCMD | — | — | — | no | n/a (not served) | — |
 | HR 83 | ForcedDischgSOCLimit | — | — | — | no | n/a (not served) | — |
-| HR 84-89 | ForcedDischgStart/End{Hour,Minute}{,1,2} | — | — | — | no | n/a (not served) | — |
+| HR 84 b0-7 | ForcedDischgStartHour | — | — | — | no | n/a (not served) | — |
+| HR 84 b8-15 | ForcedDischgStartMinute | — | — | — | no | n/a (not served) | — |
+| HR 85 b0-7 | ForcedDischgEndHour | — | — | — | no | n/a (not served) | — |
+| HR 85 b8-15 | ForcedDischgEndMinute | — | — | — | no | n/a (not served) | — |
+| HR 86 b0-7 | ForcedDischgStartHour1 | — | — | — | no | n/a (not served) | — |
+| HR 86 b8-15 | ForcedDischgStartMinute1 | — | — | — | no | n/a (not served) | — |
+| HR 87 b0-7 | ForcedDischgEndHour1 | — | — | — | no | n/a (not served) | — |
+| HR 87 b8-15 | ForcedDischgEndMinute1 | — | — | — | no | n/a (not served) | — |
+| HR 88 b0-7 | ForcedDischgStartHour2 | — | — | — | no | n/a (not served) | — |
+| HR 88 b8-15 | ForcedDischgStartMinute2 | — | — | — | no | n/a (not served) | — |
+| HR 89 b0-7 | ForcedDischgEndHour2 | — | — | — | no | n/a (not served) | — |
+| HR 89 b8-15 | ForcedDischgEndMinute2 | — | — | — | no | n/a (not served) | — |
 
 ### Where each register lives (6000XP)
 
@@ -367,30 +462,53 @@ difference only and doesn't block very high.
 
 > Firmware: `FCAA-07xx_M3_App_20260713`. Assessed on its own firmware and manual only; the XR 60 has no LCD, so nothing is traced or rated above medium ([method](provenance.md#the-xr-60-columns-xr-60-traced-xr-60-confidence-xr-60-home)).
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 64 | ChargePowerPercentCMD | % | 1 | 0 | no | low | 0-100 (100) |
-| HR 65 | DischgPowerPercentCMD | % | 1 | 0 | no | medium | 0-100 (100) |
-| HR 66 | ACChgPowerCMD | kW | 0.1 | 1 | no | medium | 0 to the rated limit, 165 at 18 kW (50) |
-| HR 67 | ACChgSOCLimit | % | 1 | 0 | no | medium | 6-100 (100) |
-| HR 68 lo | ACChgStartHour | h | 1 | 0 | no | medium | 0-23 (0) |
-| HR 68 hi | ACChgStartMinute | min | 1 | 0 | no | medium | 0-59 (0) |
-| HR 69 lo | ACChgEndHour | h | 1 | 0 | no | medium | 0-23 (0) |
-| HR 69 hi | ACChgEndMinute | min | 1 | 0 | no | medium | 0-59 (0) |
-| HR 70 lo | ACChgStartHour1 | h | 1 | 0 | no | medium | 0-23 (0) |
-| HR 70 hi | ACChgStartMinute1 | min | 1 | 0 | no | medium | 0-59 (0) |
-| HR 71 lo | ACChgEndHour1 | h | 1 | 0 | no | medium | 0-23 (0) |
-| HR 71 hi | ACChgEndMinute1 | min | 1 | 0 | no | medium | 0-59 (0) |
-| HR 72 lo | ACChgStartHour2 | h | 1 | 0 | no | medium | 0-23 (0) |
-| HR 72 hi | ACChgStartMinute2 | min | 1 | 0 | no | medium | 0-59 (0) |
-| HR 73 lo | ACChgEndHour2 | h | 1 | 0 | no | medium | 0-23 (0) |
-| HR 73 hi | ACChgEndMinute2 | min | 1 | 0 | no | medium | 0-59 (0) |
-| HR 74 | ChgFirstPowerCMD | kW | 0.1 | 1 | no | medium | 0 to the rated limit, 165 at 18 kW (50) |
-| HR 75 | ChgFirstSOCLimit | % | 1 | 0 | no | medium | 0-100 (100) |
-| HR 76-81 | ChgFirstStart/End{Hour,Minute}{,1,2} | h / min | 1 | 0 | no | medium | hour 0-23, minute 0-59 (varies) |
-| HR 82 | ForcedDischgPowerCMD | kW | 0.1 | 1 | no | medium | 0 to the rated limit, 165 at 18 kW (50) |
-| HR 83 | ForcedDischgSOCLimit | % | 1 | 0 | no | medium | 0-100 (20) |
-| HR 84-89 | ForcedDischgStart/End{Hour,Minute}{,1,2} | h / min | 1 | 0 | no | medium | hour 0-23, minute 0-59 (0) |
+| HR 64 | ChargePowerPercentCMD | % | 1 | 0 | no | low | Modbus 0-100 (100) |
+| HR 65 | DischgPowerPercentCMD | % | 1 | 0 | no | medium | Modbus 0-100 (100) |
+| HR 66 | ACChgPowerCMD | kW | 0.1 | 1 | no | medium | Modbus 0-165 (50) |
+| HR 67 | ACChgSOCLimit | % | 1 | 0 | no | medium | Modbus 1-100; follows HR 160 (100) |
+| HR 68 b0-7 | ACChgStartHour | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
+| HR 68 b8-15 | ACChgStartMinute | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
+| HR 69 b0-7 | ACChgEndHour | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
+| HR 69 b8-15 | ACChgEndMinute | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
+| HR 70 b0-7 | ACChgStartHour1 | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
+| HR 70 b8-15 | ACChgStartMinute1 | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
+| HR 71 b0-7 | ACChgEndHour1 | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
+| HR 71 b8-15 | ACChgEndMinute1 | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
+| HR 72 b0-7 | ACChgStartHour2 | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
+| HR 72 b8-15 | ACChgStartMinute2 | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
+| HR 73 b0-7 | ACChgEndHour2 | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
+| HR 73 b8-15 | ACChgEndMinute2 | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
+| HR 74 | ChgFirstPowerCMD | kW | 0.1 | 1 | no | medium | Modbus 0-165 (50) |
+| HR 75 | ChgFirstSOCLimit | % | 1 | 0 | no | medium | Modbus 0-100 (100) |
+| HR 76 b0-7 | ChgFirstStartHour | h | 1 | 0 | no | medium | Modbus 0-23 |
+| HR 76 b8-15 | ChgFirstStartMinute | min | 1 | 0 | no | medium | Modbus 0-59 |
+| HR 77 b0-7 | ChgFirstEndHour | h | 1 | 0 | no | medium | Modbus 0-23 |
+| HR 77 b8-15 | ChgFirstEndMinute | min | 1 | 0 | no | medium | Modbus 0-59 |
+| HR 78 b0-7 | ChgFirstStartHour1 | h | 1 | 0 | no | medium | Modbus 0-23 |
+| HR 78 b8-15 | ChgFirstStartMinute1 | min | 1 | 0 | no | medium | Modbus 0-59 |
+| HR 79 b0-7 | ChgFirstEndHour1 | h | 1 | 0 | no | medium | Modbus 0-23 |
+| HR 79 b8-15 | ChgFirstEndMinute1 | min | 1 | 0 | no | medium | Modbus 0-59 |
+| HR 80 b0-7 | ChgFirstStartHour2 | h | 1 | 0 | no | medium | Modbus 0-23 |
+| HR 80 b8-15 | ChgFirstStartMinute2 | min | 1 | 0 | no | medium | Modbus 0-59 |
+| HR 81 b0-7 | ChgFirstEndHour2 | h | 1 | 0 | no | medium | Modbus 0-23 |
+| HR 81 b8-15 | ChgFirstEndMinute2 | min | 1 | 0 | no | medium | Modbus 0-59 |
+| HR 82 | ForcedDischgPowerCMD | kW | 0.1 | 1 | no | medium | Modbus 0-165 (50) |
+| HR 83 | ForcedDischgSOCLimit | % | 1 | 0 | no | medium | Modbus 0-100 (20) |
+| HR 84 b0-7 | ForcedDischgStartHour | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
+| HR 84 b8-15 | ForcedDischgStartMinute | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
+| HR 85 b0-7 | ForcedDischgEndHour | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
+| HR 85 b8-15 | ForcedDischgEndMinute | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
+| HR 86 b0-7 | ForcedDischgStartHour1 | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
+| HR 86 b8-15 | ForcedDischgStartMinute1 | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
+| HR 87 b0-7 | ForcedDischgEndHour1 | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
+| HR 87 b8-15 | ForcedDischgEndMinute1 | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
+| HR 88 b0-7 | ForcedDischgStartHour2 | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
+| HR 88 b8-15 | ForcedDischgStartMinute2 | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
+| HR 89 b0-7 | ForcedDischgEndHour2 | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
+| HR 89 b8-15 | ForcedDischgEndMinute2 | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
 
 ### Where each register lives (XR 60)
 
@@ -446,30 +564,53 @@ power code, which the ARM builds from HR 0 / HR 1 data. With the code whose rati
 
 > Firmware: `IAAB-16xx_20250925_APP_preENC`, checked against `IAAB-13xx_MIDBOX_M3_20250306_App` ([docs/62](../../62-gridboss-iaab.md)). Emulation and static analysis; no real unit was used. Addresses are IAAB-16's.
 
+<!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 64 | ChargePowerPercentCMD | — | — | — | no | n/a (inherited) | 0-100 (100) |
-| HR 65 | DischgPowerPercentCMD | — | — | — | no | n/a (inherited) | 0-100 (100) |
-| HR 66 | ACChgPowerCMD | — | — | — | no | n/a (inherited) | 0-50 (50) |
-| HR 67 | ACChgSOCLimit | — | — | — | no | n/a (inherited) | 1-100 (100) |
-| HR 68 lo | ACChgStartHour | — | — | — | no | n/a (inherited) | hour 0-23 (0) |
-| HR 68 hi | ACChgStartMinute | — | — | — | no | n/a (inherited) | minute 0-59 (0) |
-| HR 69 lo | ACChgEndHour | — | — | — | no | n/a (inherited) | hour 0-23 (0) |
-| HR 69 hi | ACChgEndMinute | — | — | — | no | n/a (inherited) | minute 0-59 (0) |
-| HR 70 lo | ACChgStartHour1 | — | — | — | no | n/a (inherited) | hour 0-23 (0) |
-| HR 70 hi | ACChgStartMinute1 | — | — | — | no | n/a (inherited) | minute 0-59 (0) |
-| HR 71 lo | ACChgEndHour1 | — | — | — | no | n/a (inherited) | hour 0-23 (0) |
-| HR 71 hi | ACChgEndMinute1 | — | — | — | no | n/a (inherited) | minute 0-59 (0) |
-| HR 72 lo | ACChgStartHour2 | — | — | — | no | n/a (inherited) | hour 0-23 (0) |
-| HR 72 hi | ACChgStartMinute2 | — | — | — | no | n/a (inherited) | minute 0-59 (0) |
-| HR 73 lo | ACChgEndHour2 | — | — | — | no | n/a (inherited) | hour 0-23 (0) |
-| HR 73 hi | ACChgEndMinute2 | — | — | — | no | n/a (inherited) | minute 0-59 (0) |
-| HR 74 | ChgFirstPowerCMD | — | — | — | no | n/a (inherited) | 50 (50) |
-| HR 75 | ChgFirstSOCLimit | — | — | — | no | n/a (inherited) | 0-100 (100) |
-| HR 76-81 | ChgFirstStart/End{Hour,Minute}{,1,2} | — | — | — | no | n/a (inherited) | hour 0-23, minute 0-59 (0) |
-| HR 82 | ForcedDischgPowerCMD | — | — | — | no | n/a (inherited) | 50 (50) |
-| HR 83 | ForcedDischgSOCLimit | — | — | — | no | n/a (inherited) | 0-100 (20) |
-| HR 84-89 | ForcedDischgStart/End{Hour,Minute}{,1,2} | — | — | — | no | n/a (inherited) | hour 0-23, minute 0-59 (0) |
+| HR 64 | ChargePowerPercentCMD | — | — | — | no | n/a (inherited) | Modbus 0-100 (100) |
+| HR 65 | DischgPowerPercentCMD | — | — | — | no | n/a (inherited) | Modbus 0-100 (100) |
+| HR 66 | ACChgPowerCMD | — | — | — | no | n/a (inherited) | Modbus 0-50 (50) |
+| HR 67 | ACChgSOCLimit | — | — | — | no | n/a (inherited) | Modbus 1-100 (100) |
+| HR 68 b0-7 | ACChgStartHour | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) |
+| HR 68 b8-15 | ACChgStartMinute | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) |
+| HR 69 b0-7 | ACChgEndHour | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) |
+| HR 69 b8-15 | ACChgEndMinute | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) |
+| HR 70 b0-7 | ACChgStartHour1 | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) |
+| HR 70 b8-15 | ACChgStartMinute1 | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) |
+| HR 71 b0-7 | ACChgEndHour1 | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) |
+| HR 71 b8-15 | ACChgEndMinute1 | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) |
+| HR 72 b0-7 | ACChgStartHour2 | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) |
+| HR 72 b8-15 | ACChgStartMinute2 | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) |
+| HR 73 b0-7 | ACChgEndHour2 | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) |
+| HR 73 b8-15 | ACChgEndMinute2 | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) |
+| HR 74 | ChgFirstPowerCMD | — | — | — | no | n/a (inherited) | Modbus 50-50 (50) |
+| HR 75 | ChgFirstSOCLimit | — | — | — | no | n/a (inherited) | Modbus 0-100 (100) |
+| HR 76 b0-7 | ChgFirstStartHour | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) |
+| HR 76 b8-15 | ChgFirstStartMinute | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) |
+| HR 77 b0-7 | ChgFirstEndHour | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) |
+| HR 77 b8-15 | ChgFirstEndMinute | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) |
+| HR 78 b0-7 | ChgFirstStartHour1 | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) |
+| HR 78 b8-15 | ChgFirstStartMinute1 | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) |
+| HR 79 b0-7 | ChgFirstEndHour1 | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) |
+| HR 79 b8-15 | ChgFirstEndMinute1 | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) |
+| HR 80 b0-7 | ChgFirstStartHour2 | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) |
+| HR 80 b8-15 | ChgFirstStartMinute2 | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) |
+| HR 81 b0-7 | ChgFirstEndHour2 | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) |
+| HR 81 b8-15 | ChgFirstEndMinute2 | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) |
+| HR 82 | ForcedDischgPowerCMD | — | — | — | no | n/a (inherited) | Modbus 50-50 (50) |
+| HR 83 | ForcedDischgSOCLimit | — | — | — | no | n/a (inherited) | Modbus 0-100 (20) |
+| HR 84 b0-7 | ForcedDischgStartHour | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) |
+| HR 84 b8-15 | ForcedDischgStartMinute | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) |
+| HR 85 b0-7 | ForcedDischgEndHour | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) |
+| HR 85 b8-15 | ForcedDischgEndMinute | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) |
+| HR 86 b0-7 | ForcedDischgStartHour1 | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) |
+| HR 86 b8-15 | ForcedDischgStartMinute1 | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) |
+| HR 87 b0-7 | ForcedDischgEndHour1 | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) |
+| HR 87 b8-15 | ForcedDischgEndMinute1 | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) |
+| HR 88 b0-7 | ForcedDischgStartHour2 | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) |
+| HR 88 b8-15 | ForcedDischgStartMinute2 | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) |
+| HR 89 b0-7 | ForcedDischgEndHour2 | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) |
+| HR 89 b8-15 | ForcedDischgEndMinute2 | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) |
 
 - **Left over from the inverters' settings block.** Leave it out of a config.
 

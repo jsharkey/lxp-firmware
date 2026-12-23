@@ -1830,6 +1830,298 @@ PowerSoftStartSlope:
   topic: grid
   source: EG4-18KPV-12LV-Modbus-Protocol.pdf
 
+# --- settings: charge, discharge and off-grid output (HR 64-102, 144)
+ChargePowerPercentCMD:
+  name: Charge power limit
+  description: The most charging power, in % of rated power.
+  topic: charge
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+DischgPowerPercentCMD:
+  name: Discharge power limit
+  description: The most discharging power, in % of rated power.
+  topic: discharge
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+ACChgPowerCMD:
+  name: AC charge power
+  description: The most power taken from the grid to charge the battery.
+  topic: ac-charge
+  source: HMI trace
+ACChgSOCLimit:
+  name: AC charge stop SOC
+  description: The SOC at which charging from the grid stops.
+  topic: ac-charge
+  source: HMI trace
+ACChgStartHour:
+  name: AC charge window 1, start hour
+  description: The hour at which AC charge window 1 starts.
+  topic: ac-charge
+  source: HMI trace
+ACChgStartMinute:
+  name: AC charge window 1, start minute
+  description: The minute at which AC charge window 1 starts.
+  topic: ac-charge
+  source: HMI trace
+ACChgEndHour:
+  name: AC charge window 1, end hour
+  description: The hour at which AC charge window 1 ends.
+  topic: ac-charge
+  source: HMI trace
+ACChgEndMinute:
+  name: AC charge window 1, end minute
+  description: The minute at which AC charge window 1 ends.
+  topic: ac-charge
+  source: HMI trace
+ACChgStartHour1:
+  name: AC charge window 2, start hour
+  description: The hour at which AC charge window 2 starts.
+  topic: ac-charge
+  source: HMI trace
+ACChgStartMinute1:
+  name: AC charge window 2, start minute
+  description: The minute at which AC charge window 2 starts.
+  topic: ac-charge
+  source: HMI trace
+ACChgEndHour1:
+  name: AC charge window 2, end hour
+  description: The hour at which AC charge window 2 ends.
+  topic: ac-charge
+  source: HMI trace
+ACChgEndMinute1:
+  name: AC charge window 2, end minute
+  description: The minute at which AC charge window 2 ends.
+  topic: ac-charge
+  source: HMI trace
+ACChgStartHour2:
+  name: AC charge window 3, start hour
+  description: The hour at which AC charge window 3 starts.
+  topic: ac-charge
+  source: HMI trace
+ACChgStartMinute2:
+  name: AC charge window 3, start minute
+  description: The minute at which AC charge window 3 starts.
+  topic: ac-charge
+  source: HMI trace
+ACChgEndHour2:
+  name: AC charge window 3, end hour
+  description: The hour at which AC charge window 3 ends.
+  topic: ac-charge
+  source: HMI trace
+ACChgEndMinute2:
+  name: AC charge window 3, end minute
+  description: The minute at which AC charge window 3 ends.
+  topic: ac-charge
+  source: HMI trace
+ChgFirstPowerCMD:
+  name: PV charge priority power
+  description: The most PV power that charges the battery ahead of the loads.
+  topic: charge
+  source: HMI trace
+ChgFirstSOCLimit:
+  name: PV charge priority stop SOC
+  description: The SOC at which PV stops charging the battery ahead of the loads.
+  topic: charge
+  source: HMI trace
+ChgFirstStartHour:
+  name: PV charge priority window 1, start hour
+  description: The hour at which PV charge priority window 1 starts.
+  topic: charge
+  source: HMI trace
+ChgFirstStartMinute:
+  name: PV charge priority window 1, start minute
+  description: The minute at which PV charge priority window 1 starts.
+  topic: charge
+  source: HMI trace
+ChgFirstEndHour:
+  name: PV charge priority window 1, end hour
+  description: The hour at which PV charge priority window 1 ends.
+  topic: charge
+  source: HMI trace
+ChgFirstEndMinute:
+  name: PV charge priority window 1, end minute
+  description: The minute at which PV charge priority window 1 ends.
+  topic: charge
+  source: HMI trace
+ChgFirstStartHour1:
+  name: PV charge priority window 2, start hour
+  description: The hour at which PV charge priority window 2 starts.
+  topic: charge
+  source: HMI trace
+ChgFirstStartMinute1:
+  name: PV charge priority window 2, start minute
+  description: The minute at which PV charge priority window 2 starts.
+  topic: charge
+  source: HMI trace
+ChgFirstEndHour1:
+  name: PV charge priority window 2, end hour
+  description: The hour at which PV charge priority window 2 ends.
+  topic: charge
+  source: HMI trace
+ChgFirstEndMinute1:
+  name: PV charge priority window 2, end minute
+  description: The minute at which PV charge priority window 2 ends.
+  topic: charge
+  source: HMI trace
+ChgFirstStartHour2:
+  name: PV charge priority window 3, start hour
+  description: The hour at which PV charge priority window 3 starts.
+  topic: charge
+  source: HMI trace
+ChgFirstStartMinute2:
+  name: PV charge priority window 3, start minute
+  description: The minute at which PV charge priority window 3 starts.
+  topic: charge
+  source: HMI trace
+ChgFirstEndHour2:
+  name: PV charge priority window 3, end hour
+  description: The hour at which PV charge priority window 3 ends.
+  topic: charge
+  source: HMI trace
+ChgFirstEndMinute2:
+  name: PV charge priority window 3, end minute
+  description: The minute at which PV charge priority window 3 ends.
+  topic: charge
+  source: HMI trace
+ForcedDischgPowerCMD:
+  name: Forced discharge power
+  description: The most power of a forced discharge.
+  topic: discharge
+  source: HMI trace
+ForcedDischgSOCLimit:
+  name: Forced discharge stop SOC
+  description: The SOC at which a forced discharge stops.
+  topic: discharge
+  source: HMI trace
+ForcedDischgStartHour:
+  name: Forced discharge window 1, start hour
+  description: The hour at which forced discharge window 1 starts.
+  topic: discharge
+  source: HMI trace
+ForcedDischgStartMinute:
+  name: Forced discharge window 1, start minute
+  description: The minute at which forced discharge window 1 starts.
+  topic: discharge
+  source: HMI trace
+ForcedDischgEndHour:
+  name: Forced discharge window 1, end hour
+  description: The hour at which forced discharge window 1 ends.
+  topic: discharge
+  source: HMI trace
+ForcedDischgEndMinute:
+  name: Forced discharge window 1, end minute
+  description: The minute at which forced discharge window 1 ends.
+  topic: discharge
+  source: HMI trace
+ForcedDischgStartHour1:
+  name: Forced discharge window 2, start hour
+  description: The hour at which forced discharge window 2 starts.
+  topic: discharge
+  source: HMI trace
+ForcedDischgStartMinute1:
+  name: Forced discharge window 2, start minute
+  description: The minute at which forced discharge window 2 starts.
+  topic: discharge
+  source: HMI trace
+ForcedDischgEndHour1:
+  name: Forced discharge window 2, end hour
+  description: The hour at which forced discharge window 2 ends.
+  topic: discharge
+  source: HMI trace
+ForcedDischgEndMinute1:
+  name: Forced discharge window 2, end minute
+  description: The minute at which forced discharge window 2 ends.
+  topic: discharge
+  source: HMI trace
+ForcedDischgStartHour2:
+  name: Forced discharge window 3, start hour
+  description: The hour at which forced discharge window 3 starts.
+  topic: discharge
+  source: HMI trace
+ForcedDischgStartMinute2:
+  name: Forced discharge window 3, start minute
+  description: The minute at which forced discharge window 3 starts.
+  topic: discharge
+  source: HMI trace
+ForcedDischgEndHour2:
+  name: Forced discharge window 3, end hour
+  description: The hour at which forced discharge window 3 ends.
+  topic: discharge
+  source: HMI trace
+ForcedDischgEndMinute2:
+  name: Forced discharge window 3, end minute
+  description: The minute at which forced discharge window 3 ends.
+  topic: discharge
+  source: HMI trace
+EPSVoltageSet:
+  name: Off-grid output voltage
+  description: The voltage of the off-grid (EPS) output. Only the listed values are accepted.
+  topic: eps
+  source: HMI trace
+EPSFreqSet:
+  name: Off-grid output frequency
+  description: The frequency of the off-grid (EPS) output.
+  values:
+    50: 50 Hz
+    60: 60 Hz
+  topic: eps
+  source: HMI trace
+LockInGridVForPFCurve:
+  name: Power factor curve, lock-in voltage
+  description: The power factor curve starts above this grid voltage.
+  topic: reactive-power
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+LockOutGridVForPFCurve:
+  name: Power factor curve, lock-out voltage
+  description: The power factor curve stops below this grid voltage.
+  topic: reactive-power
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+LockInPowerForQVCurve:
+  name: Q(V) curve, lock-in power
+  description: The Q(V) curve starts above this output power.
+  topic: reactive-power
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+LockOutPowerForQVCurve:
+  name: Q(V) curve, lock-out power
+  description: The Q(V) curve stops below this output power.
+  topic: reactive-power
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+DelayTimeForQVCurve:
+  name: Q(V) curve, delay
+  description: How long the Q(V) curve waits before it responds.
+  topic: reactive-power
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+DelayTimeForOverFDerate:
+  name: Over-frequency derating, delay
+  description: How slowly the active power follows a high grid frequency.
+  topic: grid-protection
+  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
+ChargeVoltRef_holding:
+  name: Charge voltage
+  description: The lead-acid charge (absorb) voltage.
+  topic: charge
+  source: HMI trace
+  was: ChargeVoltRef
+CutVoltForDischg:
+  name: Off-grid discharge cut-off voltage
+  description: Off grid, the battery stops discharging at this voltage. It counts only when discharge is controlled by
+    voltage.
+  topic: discharge
+  source: HMI trace
+ChargeCurr:
+  name: Charge current limit
+  description: The most battery charging current, for lithium and lead-acid.
+  topic: charge
+  source: HMI trace
+DischgCurr:
+  name: Discharge current limit
+  description: The most battery discharging current.
+  topic: discharge
+  source: HMI trace
+FloatChargeVolt:
+  name: Float voltage
+  description: The lead-acid float voltage.
+  topic: charge
+  source: HMI trace
+
 # --- settings
 MaxBackFlow:
   name: Export (feed-in) power limit

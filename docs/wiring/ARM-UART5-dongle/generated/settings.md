@@ -663,7 +663,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|
 | 12000XP | 1 s | — | — | 1-255 | 30 | n/a (unused) | 6 |  |
-| 18kPV | 1 s | — | 1-600 | 0-600; pdf 30-600 | — | high | 6 | The manual range is the Lux version's. |
+| 18kPV | 1 s | — | 30-600 | 0-600; pdf 30-600 | — | high | 6 |  |
 | 6000XP | 1 s | — | — | 1-255 | 0 | low (user override) | 6 | Only newer firmware uses it, with grid default 3 or 4. Not published: the owner's decision. |
 | XR 60 | 1 s | — | — | 0-600 | 30 | medium | 6 |  |
 | GridBOSS | — | — | — | 0-600 | 300 | n/a (inherited) | — |  |
@@ -675,7 +675,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|
 | 12000XP | 1 s | — | — | 1-255 | 60 | n/a (unused) | 6 |  |
-| 18kPV | 1 s | — | 1-600 | 0-3600; pdf 0-900 | — | very high | 6 | The manual range is the Lux version's. |
+| 18kPV | 1 s | — | 0-600 | 0-3600; pdf 0-900 | — | very high | 6 |  |
 | 6000XP | 1 s | — | — | 1-255 | 60 | low (user override) | 6 | Only newer firmware uses it, with grid default 3 or 4. Not published: the owner's decision. |
 | XR 60 | 1 s | — | — | 0-3600 | 30 | medium | 6 |  |
 | GridBOSS | 1 s | — | — | 0-3600 | 300 | high | — |  |
@@ -1099,7 +1099,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|
 | 12000XP | 1 % | — | — | 0-100 | 100 | n/a (unused) | 6 |  |
-| 18kPV | 1 % | — | — | 0-100 | 100 | high | 6 |  |
+| 18kPV | 1 % | — | 0-100 | 0-100 | 100 | high | 6 |  |
 | 6000XP | 1 % | — | — | 0-100 | 100 | n/a (unused) | 6 |  |
 | XR 60 | 1 % | — | — | 0-100 | 100 | medium | 6 |  |
 | GridBOSS | — | — | — | 0-100 | 100 | n/a (inherited) | — |  |
@@ -1111,7 +1111,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|
 | 12000XP | 1 % | — | — | 0-60 | 0 | n/a (unused) | 6 |  |
-| 18kPV | 1 % | — | — | 0-80; pdf 0-60 | 100 | high | 6 | The default is outside the range that a write accepts. |
+| 18kPV | 1 % | — | 0-60 | 0-80; pdf 0-60 | 100 | high | 6 | The default is outside the range that a write accepts. |
 | 6000XP | 1 % | — | — | 0-60 | 0 | n/a (unused) | 6 |  |
 | XR 60 | 1 % | — | — | 0-80 | 0 | medium | 6 |  |
 | GridBOSS | — | — | — | 0-80, 100 | 100 | n/a (inherited) | — |  |
@@ -1123,7 +1123,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|
 | 12000XP | — | — | — | 750-1000, 1750-2000 | 1000 | n/a (unused) | 6 |  |
-| 18kPV | — | — | — | 750-1000 | 1000 | high | 6 | The other direction was refused with the defaults loaded. |
+| 18kPV | — | — | 750-1000, 1750-2000 | 750-1000 | 1000 | high | 6 | The other direction was refused with the defaults loaded. |
 | 6000XP | — | — | — | 750-1000, 1750-2000 | 1000 | n/a (unused) | 6 |  |
 | XR 60 | — | — | — | 750-1000, 1750-2000 | 1000 | medium | 6 |  |
 | GridBOSS | — | — | — | 750-1000, 1750-2000 | 1000 | n/a (inherited) | — |  |
@@ -1135,10 +1135,620 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|
 | 12000XP | 1 ‰/min | — | — | 0-1000 | 100 | n/a (unused) | 6 | Kept in steps of 10. |
-| 18kPV | 1 ‰/min | — | — | 0-60000 | 0 | high name, medium unit | 6 | The unit isn't traced. The Modbus PDF's 1-4000 doesn't hold. |
+| 18kPV | 1 ‰/min | — | — | 0-60000 | 0 | high name, medium unit | 6 | The unit isn't traced; the manual gives 1-100 %/min. The Modbus PDF's 1-4000 doesn't hold. |
 | 6000XP | 1 ‰/min | — | — | 0-1000 | 100 | n/a (unused) | 6 | Kept in steps of 10. |
 | XR 60 | 1 ‰/min | — | — | 0-60000 | 1000 | medium | 6 | Used only with HR 21 bit 6 set. |
 | GridBOSS | — | — | — | 0-60000 | 1000 | n/a (inherited) | — |  |
+
+## HR 64: Charge power limit
+
+`ChargePowerPercentCMD`. The most charging power, in % of rated power.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 % | — | — | 0-100 | 100 | medium | 6 | What uses it isn't traced. |
+| 18kPV | 1 % | — | — | 0-100 | — | medium | 6 | What uses it isn't traced. |
+| 6000XP | 1 % | — | — | 0-100 | 100 | n/a (unused) | 6 |  |
+| XR 60 | 1 % | — | — | 0-100 | 100 | low | 6 | Changing it did nothing in the tests. |
+| GridBOSS | — | — | — | 0-100 | 100 | n/a (inherited) | — |  |
+
+## HR 65: Discharge power limit
+
+`DischgPowerPercentCMD`. The most discharging power, in % of rated power.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 % | — | — | 0-100 | 100 | medium | 6 | What uses it isn't traced. |
+| 18kPV | 1 % | — | — | 0-100 | — | medium | 6 | What uses it isn't traced. |
+| 6000XP | 1 % | — | — | 0-100 | 100 | n/a (unused) | 6 |  |
+| XR 60 | 1 % | — | — | 0-100 | 100 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-100 | 100 | n/a (inherited) | — |  |
+
+## HR 66: AC charge power
+
+`ACChgPowerCMD`. The most power taken from the grid to charge the battery.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 % | — | — | 0-100 | 100 | high name, medium unit | 6 | What uses it isn't traced, and its unit isn't proven. Don't read it as 0.1 kW. |
+| 18kPV | 0.1 kW | — | 0-255 | 0-120 | — | very high | 6 | A write goes up to the rated power: 120 on the 12 kW model. |
+| 6000XP | 1 % | — | — | 0-100 | 100 | n/a (unused) | 6 |  |
+| XR 60 | 0.1 kW | — | — | 0-165 | 50 | medium | 6 | A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set. |
+| GridBOSS | — | — | — | 0-50 | 50 | n/a (inherited) | — |  |
+
+## HR 67: AC charge stop SOC
+
+`ACChgSOCLimit`. The SOC at which charging from the grid stops.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 % | — | 0-100 | 1-100 | — | very high | 4 ac-chg-soc | Follows HR 160: see Linked limits. |
+| XR 60 | 1 % | — | — | 1-100 | 100 | medium | 4 ac-chg-soc | Follows HR 160: see Linked limits. |
+| GridBOSS | — | — | — | 1-100 | 100 | n/a (inherited) | — |  |
+
+## HR 68 b0-7: AC charge window 1, start hour
+
+`ACChgStartHour`. The hour at which AC charge window 1 starts.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 h | — | — | 0-23 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
+| 18kPV | 1 h | — | 0-23 | 0-23 | — | very high | 6 |  |
+| 6000XP | 1 h | — | — | 0-23 | 0 | high | 6 |  |
+| XR 60 | 1 h | — | — | 0-23 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
+
+## HR 68 b8-15: AC charge window 1, start minute
+
+`ACChgStartMinute`. The minute at which AC charge window 1 starts.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 min | — | — | 0-59 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
+| 18kPV | 1 min | — | 0-59 | 0-59 | — | very high | 6 |  |
+| 6000XP | 1 min | — | — | 0-59 | 0 | high | 6 |  |
+| XR 60 | 1 min | — | — | 0-59 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
+
+## HR 69 b0-7: AC charge window 1, end hour
+
+`ACChgEndHour`. The hour at which AC charge window 1 ends.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 h | — | — | 0-23 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
+| 18kPV | 1 h | — | 0-23 | 0-23 | — | very high | 6 |  |
+| 6000XP | 1 h | — | — | 0-23 | 0 | high | 6 |  |
+| XR 60 | 1 h | — | — | 0-23 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
+
+## HR 69 b8-15: AC charge window 1, end minute
+
+`ACChgEndMinute`. The minute at which AC charge window 1 ends.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 min | — | — | 0-59 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
+| 18kPV | 1 min | — | 0-59 | 0-59 | — | very high | 6 |  |
+| 6000XP | 1 min | — | — | 0-59 | 0 | high | 6 |  |
+| XR 60 | 1 min | — | — | 0-59 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
+
+## HR 70 b0-7: AC charge window 2, start hour
+
+`ACChgStartHour1`. The hour at which AC charge window 2 starts.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 h | — | — | 0-23 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
+| 18kPV | 1 h | — | 0-23 | 0-23 | — | very high | 6 |  |
+| 6000XP | 1 h | — | — | 0-23 | 0 | high | 6 |  |
+| XR 60 | 1 h | — | — | 0-23 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
+
+## HR 70 b8-15: AC charge window 2, start minute
+
+`ACChgStartMinute1`. The minute at which AC charge window 2 starts.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 min | — | — | 0-59 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
+| 18kPV | 1 min | — | 0-59 | 0-59 | — | very high | 6 |  |
+| 6000XP | 1 min | — | — | 0-59 | 0 | high | 6 |  |
+| XR 60 | 1 min | — | — | 0-59 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
+
+## HR 71 b0-7: AC charge window 2, end hour
+
+`ACChgEndHour1`. The hour at which AC charge window 2 ends.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 h | — | — | 0-23 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
+| 18kPV | 1 h | — | 0-23 | 0-23 | — | very high | 6 |  |
+| 6000XP | 1 h | — | — | 0-23 | 0 | high | 6 |  |
+| XR 60 | 1 h | — | — | 0-23 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
+
+## HR 71 b8-15: AC charge window 2, end minute
+
+`ACChgEndMinute1`. The minute at which AC charge window 2 ends.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 min | — | — | 0-59 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
+| 18kPV | 1 min | — | 0-59 | 0-59 | — | very high | 6 |  |
+| 6000XP | 1 min | — | — | 0-59 | 0 | high | 6 |  |
+| XR 60 | 1 min | — | — | 0-59 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
+
+## HR 72 b0-7: AC charge window 3, start hour
+
+`ACChgStartHour2`. The hour at which AC charge window 3 starts.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 h | — | — | 0-23 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
+| 18kPV | 1 h | — | 0-23 | 0-23 | — | very high | 6 |  |
+| 6000XP | 1 h | — | — | 0-23 | 0 | high | 6 |  |
+| XR 60 | 1 h | — | — | 0-23 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
+
+## HR 72 b8-15: AC charge window 3, start minute
+
+`ACChgStartMinute2`. The minute at which AC charge window 3 starts.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 min | — | — | 0-59 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
+| 18kPV | 1 min | — | 0-59 | 0-59 | — | very high | 6 |  |
+| 6000XP | 1 min | — | — | 0-59 | 0 | high | 6 |  |
+| XR 60 | 1 min | — | — | 0-59 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
+
+## HR 73 b0-7: AC charge window 3, end hour
+
+`ACChgEndHour2`. The hour at which AC charge window 3 ends.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 h | — | — | 0-23 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
+| 18kPV | 1 h | — | 0-23 | 0-23 | — | very high | 6 |  |
+| 6000XP | 1 h | — | — | 0-23 | 0 | high | 6 |  |
+| XR 60 | 1 h | — | — | 0-23 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
+
+## HR 73 b8-15: AC charge window 3, end minute
+
+`ACChgEndMinute2`. The minute at which AC charge window 3 ends.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 min | — | — | 0-59 | — | very high | 6 | Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). |
+| 18kPV | 1 min | — | 0-59 | 0-59 | — | very high | 6 |  |
+| 6000XP | 1 min | — | — | 0-59 | 0 | high | 6 |  |
+| XR 60 | 1 min | — | — | 0-59 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
+
+## HR 74: PV charge priority power
+
+`ChgFirstPowerCMD`. The most PV power that charges the battery ahead of the loads.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 0.1 kW | — | 0-255 | 0-120 | — | very high | 6 | A write goes up to the rated power: 120 on the 12 kW model. |
+| XR 60 | 0.1 kW | — | — | 0-165 | 50 | medium | 6 | A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set. |
+| GridBOSS | — | — | — | 50-50 | 50 | n/a (inherited) | — |  |
+
+## HR 75: PV charge priority stop SOC
+
+`ChgFirstSOCLimit`. The SOC at which PV stops charging the battery ahead of the loads.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 % | — | — | 1-101 | 101 | low (user override) | 6 | Never published: the owner's decision. It acts only inside an AC First window (HR 152-157) and needs hybrid mode (HR 110 bit 10). 101 never stops. |
+| 18kPV | 1 % | — | 0-100 | 0-100 | — | very high | 6 |  |
+| 6000XP | 1 % | — | — | 1-101 | 101 | low (user override) | 6 | Never published: the owner's decision. It acts only inside an AC First window (HR 152-157) and needs hybrid mode (HR 110 bit 10). 101 never stops. Without hybrid mode, older firmware wastes the PV. |
+| XR 60 | 1 % | — | — | 0-100 | 100 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-100 | 100 | n/a (inherited) | — |  |
+
+## HR 76 b0-7: PV charge priority window 1, start hour
+
+`ChgFirstStartHour`. The hour at which PV charge priority window 1 starts.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 h | — | 0-23 | 0-23 | — | very high | 6 |  |
+| XR 60 | 1 h | — | — | 0-23 | — | medium | 6 |  |
+| GridBOSS | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
+
+## HR 76 b8-15: PV charge priority window 1, start minute
+
+`ChgFirstStartMinute`. The minute at which PV charge priority window 1 starts.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 min | — | 0-59 | 0-59 | — | very high | 6 |  |
+| XR 60 | 1 min | — | — | 0-59 | — | medium | 6 |  |
+| GridBOSS | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
+
+## HR 77 b0-7: PV charge priority window 1, end hour
+
+`ChgFirstEndHour`. The hour at which PV charge priority window 1 ends.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 h | — | 0-23 | 0-23 | — | very high | 6 |  |
+| XR 60 | 1 h | — | — | 0-23 | — | medium | 6 |  |
+| GridBOSS | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
+
+## HR 77 b8-15: PV charge priority window 1, end minute
+
+`ChgFirstEndMinute`. The minute at which PV charge priority window 1 ends.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 min | — | 0-59 | 0-59 | — | very high | 6 |  |
+| XR 60 | 1 min | — | — | 0-59 | — | medium | 6 |  |
+| GridBOSS | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
+
+## HR 78 b0-7: PV charge priority window 2, start hour
+
+`ChgFirstStartHour1`. The hour at which PV charge priority window 2 starts.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 h | — | 0-23 | 0-23 | — | very high | 6 |  |
+| XR 60 | 1 h | — | — | 0-23 | — | medium | 6 |  |
+| GridBOSS | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
+
+## HR 78 b8-15: PV charge priority window 2, start minute
+
+`ChgFirstStartMinute1`. The minute at which PV charge priority window 2 starts.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 min | — | 0-59 | 0-59 | — | very high | 6 |  |
+| XR 60 | 1 min | — | — | 0-59 | — | medium | 6 |  |
+| GridBOSS | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
+
+## HR 79 b0-7: PV charge priority window 2, end hour
+
+`ChgFirstEndHour1`. The hour at which PV charge priority window 2 ends.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 h | — | 0-23 | 0-23 | — | very high | 6 |  |
+| XR 60 | 1 h | — | — | 0-23 | — | medium | 6 |  |
+| GridBOSS | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
+
+## HR 79 b8-15: PV charge priority window 2, end minute
+
+`ChgFirstEndMinute1`. The minute at which PV charge priority window 2 ends.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 min | — | 0-59 | 0-59 | — | very high | 6 |  |
+| XR 60 | 1 min | — | — | 0-59 | — | medium | 6 |  |
+| GridBOSS | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
+
+## HR 80 b0-7: PV charge priority window 3, start hour
+
+`ChgFirstStartHour2`. The hour at which PV charge priority window 3 starts.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 h | — | 0-23 | 0-23 | — | very high | 6 |  |
+| XR 60 | 1 h | — | — | 0-23 | — | medium | 6 |  |
+| GridBOSS | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
+
+## HR 80 b8-15: PV charge priority window 3, start minute
+
+`ChgFirstStartMinute2`. The minute at which PV charge priority window 3 starts.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 min | — | 0-59 | 0-59 | — | very high | 6 |  |
+| XR 60 | 1 min | — | — | 0-59 | — | medium | 6 |  |
+| GridBOSS | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
+
+## HR 81 b0-7: PV charge priority window 3, end hour
+
+`ChgFirstEndHour2`. The hour at which PV charge priority window 3 ends.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 h | — | 0-23 | 0-23 | — | very high | 6 |  |
+| XR 60 | 1 h | — | — | 0-23 | — | medium | 6 |  |
+| GridBOSS | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
+
+## HR 81 b8-15: PV charge priority window 3, end minute
+
+`ChgFirstEndMinute2`. The minute at which PV charge priority window 3 ends.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 min | — | 0-59 | 0-59 | — | very high | 6 |  |
+| XR 60 | 1 min | — | — | 0-59 | — | medium | 6 |  |
+| GridBOSS | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
+
+## HR 82: Forced discharge power
+
+`ForcedDischgPowerCMD`. The most power of a forced discharge.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 0.1 kW | — | 0-255 | 0-120 | — | very high | 6 | A write goes up to the rated power: 120 on the 12 kW model. |
+| XR 60 | 0.1 kW | — | — | 0-165 | 50 | medium | 6 | A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set. |
+| GridBOSS | — | — | — | 50-50 | 50 | n/a (inherited) | — |  |
+
+## HR 83: Forced discharge stop SOC
+
+`ForcedDischgSOCLimit`. The SOC at which a forced discharge stops.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 % | — | 0-100 | 0-100 | — | very high | 6 |  |
+| XR 60 | 1 % | — | — | 0-100 | 20 | medium | 6 | Discharge resumes 5 % higher. |
+| GridBOSS | — | — | — | 0-100 | 20 | n/a (inherited) | — |  |
+
+## HR 84 b0-7: Forced discharge window 1, start hour
+
+`ForcedDischgStartHour`. The hour at which forced discharge window 1 starts.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 h | — | 0-23 | 0-23 | — | very high | 6 |  |
+| XR 60 | 1 h | — | — | 0-23 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
+
+## HR 84 b8-15: Forced discharge window 1, start minute
+
+`ForcedDischgStartMinute`. The minute at which forced discharge window 1 starts.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 min | — | 0-59 | 0-59 | — | very high | 6 |  |
+| XR 60 | 1 min | — | — | 0-59 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
+
+## HR 85 b0-7: Forced discharge window 1, end hour
+
+`ForcedDischgEndHour`. The hour at which forced discharge window 1 ends.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 h | — | 0-23 | 0-23 | — | very high | 6 |  |
+| XR 60 | 1 h | — | — | 0-23 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
+
+## HR 85 b8-15: Forced discharge window 1, end minute
+
+`ForcedDischgEndMinute`. The minute at which forced discharge window 1 ends.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 min | — | 0-59 | 0-59 | — | very high | 6 |  |
+| XR 60 | 1 min | — | — | 0-59 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
+
+## HR 86 b0-7: Forced discharge window 2, start hour
+
+`ForcedDischgStartHour1`. The hour at which forced discharge window 2 starts.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 h | — | 0-23 | 0-23 | — | very high | 6 |  |
+| XR 60 | 1 h | — | — | 0-23 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
+
+## HR 86 b8-15: Forced discharge window 2, start minute
+
+`ForcedDischgStartMinute1`. The minute at which forced discharge window 2 starts.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 min | — | 0-59 | 0-59 | — | very high | 6 |  |
+| XR 60 | 1 min | — | — | 0-59 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
+
+## HR 87 b0-7: Forced discharge window 2, end hour
+
+`ForcedDischgEndHour1`. The hour at which forced discharge window 2 ends.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 h | — | 0-23 | 0-23 | — | very high | 6 |  |
+| XR 60 | 1 h | — | — | 0-23 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
+
+## HR 87 b8-15: Forced discharge window 2, end minute
+
+`ForcedDischgEndMinute1`. The minute at which forced discharge window 2 ends.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 min | — | 0-59 | 0-59 | — | very high | 6 |  |
+| XR 60 | 1 min | — | — | 0-59 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
+
+## HR 88 b0-7: Forced discharge window 3, start hour
+
+`ForcedDischgStartHour2`. The hour at which forced discharge window 3 starts.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 h | — | 0-23 | 0-23 | — | very high | 6 |  |
+| XR 60 | 1 h | — | — | 0-23 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
+
+## HR 88 b8-15: Forced discharge window 3, start minute
+
+`ForcedDischgStartMinute2`. The minute at which forced discharge window 3 starts.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 min | — | 0-59 | 0-59 | — | very high | 6 |  |
+| XR 60 | 1 min | — | — | 0-59 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
+
+## HR 89 b0-7: Forced discharge window 3, end hour
+
+`ForcedDischgEndHour2`. The hour at which forced discharge window 3 ends.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 h | — | 0-23 | 0-23 | — | very high | 6 |  |
+| XR 60 | 1 h | — | — | 0-23 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-23 | 0 | n/a (inherited) | — |  |
+
+## HR 89 b8-15: Forced discharge window 3, end minute
+
+`ForcedDischgEndMinute2`. The minute at which forced discharge window 3 ends.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 min | — | 0-59 | 0-59 | — | very high | 6 |  |
+| XR 60 | 1 min | — | — | 0-59 | 0 | medium | 6 |  |
+| GridBOSS | — | — | — | 0-59 | 0 | n/a (inherited) | — |  |
+
+## HR 90: Off-grid output voltage
+
+`EPSVoltageSet`. The voltage of the off-grid (EPS) output. Only the listed values are accepted.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 V | 127, 200, 208, 220, 230, 240 | — | 127, 200, 208, 220, 230, 240 | 220 | high | 6 | 127 is per phase, for the three-phase 127/220 V option. |
+| 18kPV | 1 V | — | — | 202, 208, 220, 230, 240 | 230 | high | 6 |  |
+| 6000XP | 1 V | 127, 200, 208, 220, 230, 240 | — | 127, 200, 208, 220, 230, 240 | 240 | very high | 6 | 127 is per phase, for the three-phase 127/220 V option. The screen has it, the manual doesn't. The default is for a US unit. |
+| XR 60 | 1 V | — | — | 202, 208, 220, 230, 240 | 230 | medium | 6 |  |
+| GridBOSS | — | — | — | 202, 208, 220, 230, 240 | 240 | n/a (inherited) | — |  |
+
+- **12000XP:** 127 = 127/220 V; 200 = 200/100 V; 208 = 208/120 V; 220 = 220/110 V; 230 = 230/115 V; 240 = 240/120 V
+- **18kPV, XR 60, GridBOSS:** 202 = 202 V; 208 = 208 V; 220 = 220 V; 230 = 230 V; 240 = 240 V
+- **6000XP:** 127 = 127/220 V; 200 = 200 V; 208 = 208 V; 220 = 220 V; 230 = 230 V; 240 = 240 V
+
+## HR 91: Off-grid output frequency
+
+`EPSFreqSet`. The frequency of the off-grid (EPS) output.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 Hz | 50, 60 | — | 50, 60 | 50 | very high | 6 | A cold boot reads 50, but the manual says 60. |
+| 18kPV | 1 Hz | 50, 60 | — | 50, 60 | 50 | very high | 6 | ⚠️ Writing 60 also reloads the 60 Hz grid protection (HR 25-62) and HR 21. The screen calls it Grid Freq. |
+| 6000XP | 1 Hz | 50, 60 | — | 50, 60 | 60 | very high | 6 | The default is for a US unit. |
+| XR 60 | 1 Hz | — | — | 50, 60 | 50 | medium | 6 |  |
+| GridBOSS | — | — | — | 50, 60 | 60 | n/a (inherited) | — |  |
+
+- **12000XP, 18kPV, 6000XP, XR 60, GridBOSS:** 50 = 50 Hz; 60 = 60 Hz
+
+## HR 92: Power factor curve, lock-in voltage
+
+`LockInGridVForPFCurve`. The power factor curve starts above this grid voltage.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 0.1 V | — | — | 0-3000; pdf 2300-3000 | 2415 | medium | 6 | How it is used isn't traced. |
+| XR 60 | 0.1 V | — | — | 0-3000 | 2415 | medium | 6 | Used with HR 59 = 2 and grid type 8. |
+| GridBOSS | — | — | — | 0-3000 | 0 | n/a (inherited) | — |  |
+
+## HR 93: Power factor curve, lock-out voltage
+
+`LockOutGridVForPFCurve`. The power factor curve stops below this grid voltage.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 0.1 V | — | — | 0-3000; pdf 1500-3000 | 2300 | medium | 6 | How it is used isn't traced. |
+| XR 60 | 0.1 V | — | — | 0-3000 | 2300 | medium | 6 | Used with HR 59 = 2 and grid type 8. |
+| GridBOSS | — | — | — | 0-3000 | 0 | n/a (inherited) | — |  |
+
+## HR 94: Q(V) curve, lock-in power
+
+`LockInPowerForQVCurve`. The Q(V) curve starts above this output power.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 % | — | — | 0-100 | 20 | medium | 6 | How it is used isn't traced. |
+| XR 60 | 1 % | — | — | 0-100 | 20 | medium | 6 | Used only with grid type 8. |
+| GridBOSS | — | — | — | 0-100 | 0 | n/a (inherited) | — |  |
+
+## HR 95: Q(V) curve, lock-out power
+
+`LockOutPowerForQVCurve`. The Q(V) curve stops below this output power.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 % | — | — | 0-100 | 5 | medium | 6 | How it is used isn't traced. |
+| XR 60 | 1 % | — | — | 0-100 | 5 | medium | 6 | Used only with grid type 8. |
+| GridBOSS | — | — | — | 0-100 | 0 | n/a (inherited) | — |  |
+
+## HR 96: Q(V) curve, delay
+
+`DelayTimeForQVCurve`. How long the Q(V) curve waits before it responds.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 main period (unit undefined) | — | — | 0-65535; pdf 0-2000 | 0 | medium | 6 | How it is used isn't traced. |
+| XR 60 | 1 main period (unit undefined) | — | — | 0-65535 | 0 | medium name, low unit | 6 | It looks like mains cycles. |
+| GridBOSS | — | — | — | 0-65535 | 5 | n/a (inherited) | — |  |
+
+## HR 97: Over-frequency derating, delay
+
+`DelayTimeForOverFDerate`. How slowly the active power follows a high grid frequency.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 18kPV | 1 main period (unit undefined) | — | — | 0-1000 | 0 | medium | 6 | How it is used isn't traced. |
+| XR 60 | 1 mains cycles | — | — | 0-1000 | 0 | medium | 6 | A filter that settles in about this many mains cycles. |
+| GridBOSS | — | — | — | 0-1000 | 0 | n/a (inherited) | — |  |
+
+## HR 99: Charge voltage
+
+`ChargeVoltRef_holding`. The lead-acid charge (absorb) voltage.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 V | 480-590 | 500-590 | 480-590 | 574 | very high | 6 | It also caps the charge voltage that a lithium battery asks for (IR 83). Choosing lead-acid sets it to 56.4 V. |
+| 18kPV | 0.1 V | — | — | 500-590 | — | very high | 4 float | Follows HR 144: see Linked limits. |
+| 6000XP | 0.1 V | — | 500-590 | 480-590 | 574 | very high | 6 |  |
+| XR 60 | 0.1 V | — | — | 800-1180 | 1050 | medium | 4 float | Follows HR 144: see Linked limits. |
+| GridBOSS | — | — | — | 540-590 | 550 | n/a (inherited) | — |  |
+
+## HR 100: Off-grid discharge cut-off voltage
+
+`CutVoltForDischg`. Off grid, the battery stops discharging at this voltage. It counts only when discharge is controlled by voltage.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 V | — | 400-560 | 400-560 | 420 | very high | 4 volt-cutoff | Follows HR 162, HR 169: see Linked limits. |
+| 18kPV | 0.1 V | — | 400-520 | 400-560 | 400 | very high | 4 volt-cutoff | Follows HR 169: see Linked limits. |
+| 6000XP | 0.1 V | — | 400-560 | 400-560 | 420 | very high | 4 volt-cutoff | Follows HR 162, HR 169: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 750-1180 | 750 | medium | 4 volt-cutoff | Follows HR 169: see Linked limits. |
+| GridBOSS | — | — | — | 400-400 | 400 | n/a (inherited) | — |  |
+
+## HR 101: Charge current limit
+
+`ChargeCurr`. The most battery charging current, for lithium and lead-acid.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 A | — | 0-250 | 0-250 (0-3520 in parallel) | 250 | very high | 6 | With a shared battery, the master's value is for the whole system. |
+| 18kPV | 1 A | — | 0-250 | 0-250 | — | very high | 6 |  |
+| 6000XP | 1 A | — | 0-125 | 0-110 | 110 | very high | 6 |  |
+| XR 60 | 1 A | — | — | 0-2240 | 120 | medium | 6 | The inverter and battery limits are far below the write range. |
+| GridBOSS | — | — | — | 0-104 | 104 | n/a (inherited) | — |  |
+
+## HR 102: Discharge current limit
+
+`DischgCurr`. The most battery discharging current.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 1 A | — | 1-250 | 0-250 (0-3520 in parallel) | 250 | very high | 6 | With a shared battery, the master's value is for the whole system. |
+| 18kPV | 1 A | — | 0-250 | 0-250 | — | very high | 6 |  |
+| 6000XP | 1 A | — | 10-140 | 0-110 | 110 | very high | 6 | The manual's top of 140 A looks like a mistake. |
+| XR 60 | 1 A | — | — | 0-2240 | 120 | medium | 6 | The inverter and battery limits are far below the write range. |
+| GridBOSS | — | — | — | 0-104 | 104 | n/a (inherited) | — |  |
 
 ## HR 103: Export (feed-in) power limit
 
@@ -1229,6 +1839,18 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 - **18kPV:** 0 = charge whenever below the stop limit; 1 = wait for the start threshold
 
+## HR 144: Float voltage
+
+`FloatChargeVolt`. The lead-acid float voltage.
+
+| model | unit | screen | manual | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|
+| 12000XP | 0.1 V | — | 500-580 | 480-580 | 540 | very high | 5 | Refused unless the battery type is lead-acid. Follows HR 99: see Linked limits. |
+| 18kPV | 0.1 V | — | — | 500-590 | — | very high | 4 float | Follows HR 99: see Linked limits. |
+| 6000XP | 0.1 V | — | 500-560 | 480-580 | 540 | very high | 5 | Refused unless the battery type is lead-acid. Follows HR 99: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 800-1180 | 1000 | medium | 4 float | Follows HR 99: see Linked limits. |
+| GridBOSS | — | — | — | 500-550 | 540 | n/a (inherited) | — |  |
+
 ## HR 176: Max grid input power
 
 `MaxGridInputPower`. Cap on the power drawn from the grid. How the firmware keeps to it is not traced.
@@ -1274,7 +1896,7 @@ refused until its neighbour moves: [`write-order.md`](../write-order.md#how-a-wr
 | ac-couple-soc | HR 221 | HR 220 … 101 | — | HR 220 … 101 | — |
 | ac-couple-volt | HR 222 | 400 … HR 223, 580 | — | 400 … HR 223, 580 | 750 … HR 223 - 50 |
 | ac-couple-volt | HR 223 | HR 222 … 590 | — | HR 222 … 590 | HR 222 + 50 … 1180 |
-| float | HR 144 | — | 500 … HR 99, 580 | — | 800 … HR 99 |
+| float | HR 144 | — | 500 … HR 99 | — | 800 … HR 99 |
 | float | HR 99 | — | 500, HR 144 … 590 | — | HR 144 … 1180 |
 | ac-chg-soc | HR 67 | — | HR 160 + 1 … 100 | — | HR 160 + 1 … 100 |
 | grid-uv | HR 37 | — | 0 … HR 33 | — | 0 … HR 33 |

@@ -542,6 +542,16 @@ def read_docs(scopes=None):
                         "range": parse_range(r[7]) if space == "HR" else {},
                         "tranche": steps[old.MODELS.index(m)] if steps else "—",
                         "source": source[r[0], r[1]], "unconfirmed": (r[0], r[1], m) in maybe}
+    # bit rows that cover a register and all say "not served" are one register that isn't served
+    parts = {}
+    for k in out:
+        if k[3] is not None and isinstance(out[k], dict):
+            parts.setdefault(k[:3], []).append(k)
+    for reg, keys in parts.items():
+        if all(out[k]["confidence"] == "n/a (not served)" for k in keys) and set().union(*(k[3] for k in keys)) == set(range(16)):
+            for k in keys:
+                del out[k]
+            out[reg + (None,)] = "not_served"
     # a GridBOSS register no file lists isn't served, or nobody has looked at it yet
     for space, regs in (scopes[old.GB] if scopes else {}).items():
         for reg in regs - {k[2] for k in out if k[:2] == (old.GB, space)}:

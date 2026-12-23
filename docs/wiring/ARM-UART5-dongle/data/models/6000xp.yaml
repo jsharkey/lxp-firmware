@@ -188,7 +188,7 @@ IR:
   5017+30k x4: {field: PackCellNumbers, scale: 1, decimals: 0, rating: medium}
   5018+30k x4: {field: PackFirmware, scale: 1, decimals: 0, rating: medium}
   5019+30k x4: {field: PackName, unit: ASCII, rating: medium}
-not_served: {IR: "9, 30, 44-45, 78, 108-112, 114, 139, 171-173, 175", HR: "22, 41, 54-58"}
+not_served: {IR: "9, 30, 44-45, 78, 108-112, 114, 139, 171-173, 175", HR: "22, 41, 54-58, 67, 74, 76-89, 92-97"}
 HR:
   0: {field: ModelLow, unit: hex, scale: 1, decimals: 0, rating: high, traced: true, default: 0x9a80, note: "Writes are checked field by field. A change of battery type or power rating rewrites other settings, so write it first."}
   0 b0-4: {field: GridDefaultSel, unit: enum, rating: low, range: {write: 0-16}, default: 0}
@@ -278,12 +278,35 @@ HR:
   61: {field: ReactivePowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: unused, range: {write: 0-60}, default: 0}
   62: {field: PFCMD, scale: 0.001, decimals: 3, rating: unused, range: {write: "750-1000, 1750-2000"}, default: 1000}
   63: {field: PowerSoftStartSlope, unit: ‰/min, scale: 1, decimals: 0, rating: unused, range: {write: 0-1000}, default: 100, note: "Kept in steps of 10."}
+  64: {field: ChargePowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: unused, range: {write: 0-100}, default: 100}
+  65: {field: DischgPowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: unused, range: {write: 0-100}, default: 100}
+  66: {field: ACChgPowerCMD, unit: "%", scale: 1, decimals: 0, rating: unused, range: {write: 0-100}, default: 100}
+  68 b0-7: {field: ACChgStartHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
+  68 b8-15: {field: ACChgStartMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
+  69 b0-7: {field: ACChgEndHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
+  69 b8-15: {field: ACChgEndMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
+  70 b0-7: {field: ACChgStartHour1, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
+  70 b8-15: {field: ACChgStartMinute1, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
+  71 b0-7: {field: ACChgEndHour1, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
+  71 b8-15: {field: ACChgEndMinute1, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
+  72 b0-7: {field: ACChgStartHour2, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
+  72 b8-15: {field: ACChgStartMinute2, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
+  73 b0-7: {field: ACChgEndHour2, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
+  73 b8-15: {field: ACChgEndMinute2, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
+  75: {field: ChgFirstSOCLimit, unit: "%", scale: 1, decimals: 0, rating: high, override: low, range: {write: 1-101}, default: 101, note: "Never published: the owner's decision. It acts only inside an AC First window (HR 152-157) and needs hybrid mode (HR 110 bit 10). 101 never stops. Without hybrid mode, older firmware wastes the PV."}
+  90: {field: EPSVoltageSet, unit: V, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: "127, 200, 208, 220, 230, 240", write: "127, 200, 208, 220, 230, 240"}, default: 240, values: {127: "127/220 V", 200: "200 V", 208: "208 V", 220: "220 V", 230: "230 V", 240: "240 V"}, note: "127 is per phase, for the three-phase 127/220 V option. The screen has it, the manual doesn't. The default is for a US unit."}
+  91: {field: EPSFreqSet, unit: Hz, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: "50, 60", write: "50, 60"}, default: 60, note: "The default is for a US unit."}
+  99: {field: ChargeVoltRef_holding, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 480-590, manual: 500-590}, default: 574}
+  100: {field: CutVoltForDischg, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 400-560, write: 400-560}, default: 420}
+  101: {field: ChargeCurr, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-110, manual: 0-125}, default: 110}
+  102: {field: DischgCurr, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-110, manual: 10-140}, default: 110, note: "The manual's top of 140 A looks like a mistake."}
   103: {field: MaxBackFlow, rating: low, override: low, range: {write: 0-255}, default: 0, note: "No screen or manual shows it, so its unit isn't traced."}
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
   120 b1-3: {field: stSysEnable_ACChargeType, unit: enum, rating: very high, traced: true, range: {screen: 0-5, write: 0-7}, default: 0, note: "The screen shows 6 and 7 as time windows."}
   120 b4-5: {field: stSysEnable_DischgCtrlType, unit: enum, rating: very high, traced: true, range: {screen: 0-1, write: 0-3}, default: 1, note: "The screen follows bit 4 only."}
   120 b6: {field: stSysEnable_OnGridEODType, unit: enum, rating: low, range: {write: 0-1}, default: 0}
   120 b7: {field: stSysEnable_GenChargeType, unit: enum, rating: very high, traced: true, range: {write: 0-1}, default: 1, note: "The default is the emulated code's; the manual says voltage."}
+  144: {field: FloatChargeVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 500-560, write: 480-580}, default: 540, note: "Refused unless the battery type is lead-acid."}
   176:
     {field: MaxGridInputPower, unit: kW, scale: 0.1, decimals: 1, rating: high, traced: true, range: {manual: 0-90, write: 0-80}, default: 80, since: 0x12,
      older: {versions: "0x0D, 0x10", unit: W, scale: 1, range: {write: 0-8000}, default: 9000},
@@ -291,7 +314,8 @@ HR:
 tranche: {0: 1, 1: 1, 2: "—", 3: "—", 4: "—", 5: "—", 6: "—", 7: "—", 8: "—", 9: "—", 10: "—", 11: "0 cmd", 12: 6, 13: 6,
   14: 6, 15: 6, 16: "—", 20: 6, 21: 6, 23: 6, 24: 6, 25: 6, 26: 6, 27: 6, 28: 6, 29: 6, 30: 6, 31: 6, 32: 6, 33: 6, 34: 6,
   35: 6, 36: 6, 37: 6, 38: 6, 39: 6, 40: 6, 42: 6, 43: 6, 44: 6, 45: 6, 46: 6, 47: 6, 48: 6, 49: 6, 50: "—", 51: "—", 52: 6,
-  53: 6, 59: 6, 60: 6, 61: 6, 62: 6, 63: 6, 103: 6, 120: 6, 176: 5}
+  53: 6, 59: 6, 60: 6, 61: 6, 62: 6, 63: 6, 64: 6, 65: 6, 66: 6, 68: 6, 69: 6, 70: 6, 71: 6, 72: 6, 73: 6, 75: 6, 90: 6,
+  91: 6, 99: 6, 100: "4 volt-cutoff", 101: 6, 102: 6, 103: 6, 120: 6, 144: 5, 176: 5}
 limits:
   soc-cutoff:
     125: {min: 0, max: [HR 105, HR 164]}

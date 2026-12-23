@@ -7,8 +7,8 @@
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 23 | ConnectTime | Grid connect delay | How long the grid must stay within its limits (HR 25-28) before the unit first connects. **18kPV:** The manual range is the Lux version's. **6000XP:** Only newer firmware uses it, with grid default 3 or 4. Not published: the owner's decision. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 24 | ReconnectTime | Grid reconnect delay | How long the unit waits after a grid trip before it connects again. **18kPV:** The manual range is the Lux version's. **6000XP:** Only newer firmware uses it, with grid default 3 or 4. Not published: the owner's decision. | HMI trace |
+| HR 23 | ConnectTime | Grid connect delay | How long the grid must stay within its limits (HR 25-28) before the unit first connects. **6000XP:** Only newer firmware uses it, with grid default 3 or 4. Not published: the owner's decision. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 24 | ReconnectTime | Grid reconnect delay | How long the unit waits after a grid trip before it connects again. **6000XP:** Only newer firmware uses it, with grid default 3 or 4. Not published: the owner's decision. | HMI trace |
 
 ## Behavior
 
@@ -60,8 +60,8 @@
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this table. -->
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 23 | ConnectTime | s | 1 | 0 | no | high | manual 1-600; Modbus 0-600; PDF 30-600 |
-| HR 24 | ReconnectTime | s | 1 | 0 | yes | very high | manual 1-600; Modbus 0-3600; PDF 0-900 |
+| HR 23 | ConnectTime | s | 1 | 0 | no | high | manual 30-600; Modbus 0-600; PDF 30-600 |
+| HR 24 | ReconnectTime | s | 1 | 0 | yes | very high | manual 0-600; Modbus 0-3600; PDF 0-900 |
 
 | reg | served from | VP | shown as |
 |---|---|---|---|
@@ -74,8 +74,8 @@
 
 | field | basis |
 |---|---|
-| HR 23 | **high:** Monitor Center Overview p.22, p.40 `Connect Time(s)` + Lux LXP-LB-US 12K manual p.45 (Rule 21 enter service, `Connection delay time` in s, default 300, 1-600), which agrees on name, unit and the 600 s ceiling + firmware trace + Modbus PDF. The firmware also accepts 0, and 300 s is the Rule 21 profile's default. No LCD field (`dwin_vp_trace.py --settings` lists no reader of `0x200088fe`), and the 18kPV manual is silent (searched: connect, waiting, wait time) |
-| HR 24 | **very high:** LCD Advanced › `Reconnect time(S)` in whole seconds + 18kPV manual p.50 (the Advanced figure is LCD p43 and shows it next to `Grid regulation`) + Modbus PDF `ReconnectTime`. The manual's text describes only the grid-regulation choice, not this field, and gives no range |
+| HR 23 | **high:** Monitor Center Overview p.22, p.40 `Connect Time(s)` + Lux LXP-LB-US 12K manual p.45 (Rule 21 enter service, `Connection delay time` in s, default 300, 1-600), which agrees on name, unit and the 600 s ceiling + firmware trace + Modbus PDF. The firmware also accepts 0, and 300 s is the Rule 21 profile's default. No LCD field (`dwin_vp_trace.py --settings` lists no reader of `0x200088fe`), and the current 18kPV manual is silent (searched: connect, waiting, wait time). The portal figure of v2.4.2 (p.49) shows `Connect Time(s)` with the range 30-600 |
+| HR 24 | **very high:** LCD Advanced › `Reconnect time(S)` in whole seconds + 18kPV manual p.50 (the Advanced figure is LCD p43 and shows it next to `Grid regulation`) + Modbus PDF `ReconnectTime`. The manual's text describes only the grid-regulation choice, not this field, and gives no range. The portal figure of v2.4.2 (p.49) gives 0-600 |
 
 <a id="6000xp-serving-ccaa-xx12xx"></a>
 
