@@ -894,6 +894,11 @@ sanitizer itself.
 - **Model 0** (5.0 kW): HR 66 is `0..50`.
 - **Rated power by model code**, 0.1 kW, emulated for every code: 0→50, 1→76, 2→80, 3→114, 4→100, 5→96, 6→120, 7→70.
 
+The same caps apply across the whole FAAB family (12kPV, 18kPV, FlexBOSS), keyed by rating code, and newer builds add 4-bit
+codes 8-15 for the FlexBOSS ratings. The sanitizer also derives the reported `E`/`F` family letter from the code. The full
+per-build tables are in [67-firmware-family-rating-codes.md](../../../67-firmware-family-rating-codes.md), reproducible with
+`tools/rating_sweep.py`. Note HR 101/102 battery current is scaled by rating on 1B but **no longer clamped** by build 2A.
+
 #### Unit of HR 66/74/82 on the 18kPV: 0.1 kW
 
 - **Through the LCD:** the register's byte is the same RAM as the VP byte (`trace18k.py` seeds the RAM and compares), and the LCD

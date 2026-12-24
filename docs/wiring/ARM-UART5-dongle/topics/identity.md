@@ -67,6 +67,10 @@
   [serial number](#hr-2-6--sn-device-serial-number). `ceaa` → HR 7 = `0x6563`, HR 8 = `0x6161`.
 - **The field name is ours.** The Modbus PDF leaves both registers blank (p.13).
 - **Read-only.** The 6000XP refuses writes (exception 4); the 18kPV acknowledges them and stores nothing.
+- **The first letter is derived at boot from the rating code**, not fixed in the image. On the FAAB family the settings
+  sanitizer picks `E` or `F` from `HR 0` [`PowerRatingCode`](#fields) and writes it here, so one `FAAB` image reports `EAAB`
+  on an 8 kW (12kPV) unit and `FAAB` on a 12 kW (18kPV) one. `EAAB`/`FAAB` (and `eAAB`/`fAAB`) are therefore **one family**;
+  identify a unit by family + build + rating code, not by the letter. See [67-firmware-family-rating-codes.md](../../../67-firmware-family-rating-codes.md).
 - **Whole version string:** this code, `-`, then bytes of [HR 9-10](#hr-9-10--firmware-versions-per-processor):
 
   | model | after the dash | example |
@@ -1090,6 +1094,9 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 - No test asserts these values yet. The register sweep lists HR 7 as a known difference in
   [`regsweep_expected.py`](../../../../tests/regsweep_expected.py).
+- The `E`/`F` letter being derived at boot from the rating code is emulation-only so far: `tools/rating_sweep.py`
+  reproduces the per-code letter across FAAB builds (see [67-firmware-family-rating-codes.md](../../../67-firmware-family-rating-codes.md)).
+  Not yet pinned by a sim test, and unconfirmed on real hardware.
 
 ### HR 9-10 — firmware versions (per processor)
 
