@@ -6,8 +6,8 @@ means that one, and its registers are in [`flexboss21.yaml`](https://github.com/
 
 ✅ = seen in this image, in emulation. 📖 = read in its code only. 🟡 = the name or meaning comes from
 [pylxpweb's register map](https://github.com/joyfulhouse/pylxpweb/blob/main/docs/registers/register-map.yaml), which ties EG4's portal names to registers with live
-reads of an 18kPV and a FlexBOSS21 on FAAB-2727. Only two things were checked on a real FlexBOSS21, both by reading: the
-[weekly schedule](#weekly-schedule-hr-500-723) (HR 500-611) and the [rating code](#limits).
+reads of an 18kPV and a FlexBOSS21 on FAAB-2727. What was checked on a real FlexBOSS21 is said where it applies, and collected in
+[What the project changed](#what-the-project-changed-because-of-this-work).
 
 Images and hashes: [`reference/README.md`](../reference/README.md).
 
@@ -31,14 +31,16 @@ Images and hashes: [`reference/README.md`](../reference/README.md).
 
 A register outside this list reads 0. New against the `FAAB-1Bxx` reference: IR 210, 232 and 239, HR 252-254, 256-261, 264-266, 268-274, 336 and 500-723.
 
-## Features the project doesn't use
+## Features the project didn't use
+
+As of the first pass. [Most of the first table has been added since](#what-the-project-changed-because-of-this-work).
 
 ### Worth adding
 
 | feature | registers | what we know |
 |---|---|---|
 | **Quick charge** | HR 233 b0, HR 234, IR 210 | ✅ Turning b0 on sets HR 234 to 60, off sets it to 0. HR 234 takes a write only while b0 is on. 🟡 HR 234 is minutes, IR 210 the seconds left |
-| **Battery backup** | HR 233 b1 | ✅ stored, and tested by the charge logic `sub_0801843c`. 🟡 name. The effect isn't traced |
+| **Battery backup** | HR 233 b1 | ✅ stored, and tested by the charge logic `sub_0801843c`. 🟡 name. What it does: [below](#seen-on-the-inverter) |
 | **Scheduled off-grid** | HR 269-274, switch HR 110 b14 | ✅ three windows, start then end. 📖 `sub_080230e8` compares them with the clock, only while HR 110 b14 is on. 🟡 the names |
 | **Grid peak shaving** | HR 206-212, 218, 219, 232 | ✅ HR 206 and 232 (0.1 kW) are refused until HR 179 b7 is on. SOC limits HR 207 and 218, voltage limits HR 208 and 219, windows HR 209-212. The project has the switch but none of its settings |
 | **Generator run windows** | HR 256-259 | ✅ two windows. 📖 read by the generator logic `sub_0801c458` |
@@ -130,16 +132,73 @@ the read serializer, four charge and discharge functions and the flash load and 
 
 - **Battery charge and discharge control are one setting.** ✅ The firmware keeps HR 179 b9 and b10 equal: changing either one changes both. Two selects can't differ.
   pylxpweb read the same rule in the code.
-- **HR 110 b14 looks mislabelled.** The project calls it Absolute Zero Export. 📖 Here it switches the scheduled off-grid windows, and 🟡 EG4's portal calls it
+- **HR 110 b14 was mislabelled** (renamed since). The project called it Absolute Zero Export. 📖 Here it switches the scheduled off-grid windows, and 🟡 EG4's portal calls it
   Green or Off-Grid Mode, confirmed on an 18kPV by a recorded setting change.
 - **Some registers in the YAML aren't served and read 0:** HR 138-143, 145-151, 161-168 and 178; IR 85-95, 186, 187, 190-192, 195, 196 and 205.
   The project already hides many of them. Some may only be there to join read blocks.
+
+## What the project changed because of this work
+
+State on 2026-12-26, on the branch [`lxp-firmware-register-fixes`](https://github.com/snarfattack/ESPHome_EG4-BOSS/tree/lxp-firmware-register-fixes), not yet merged to its `main`.
+"Confirmed" means on one FlexBOSS21 with FAAB-2727 and a GridBOSS, against EG4's website, Home Assistant history or a grid-off test.
+
+### Readings corrected
+
+| register | was | now | on the inverter |
+|---|---|---|---|
+| IR 6 | Internal Fault, one raw number | Mode Logic Code, Internal Flags, and an alert for bits 0, 1 and 5 | code ranges confirmed, flags not |
+| IR 13 | Grid Voltage - S | No Discharge Reason, No Charge Reason | not checked, codes unknown |
+| IR 14 | Grid Voltage - T | Grid On-Off Count | confirmed: 144, 145, 146 as the grid went off and on |
+| IR 21, 22 | EPS voltage S, T | Exit Reason 1, 2 | not checked, codes unknown |
+| IR 67 | battery temperature, then over-current count | commented out | reads a constant 5, as the trace predicts |
+| IR 140, 141 | AFCI current | Grid Voltage L1N, L2N | confirmed: 0 V with the grid off |
+| IR 142-145 | AFCI values | current limits, limit reasons, DSP status | not checked |
+| IR 148 | AFCI Arc CH4 | Grid Reject Reason, Relay Open Reason (from the XR 60) | the grid code changed at both grid-off tests, 3 to 5 and later 5 to 3. Meaning open |
+| IR 151 | AFCI Arc Max CH3 | Hardware Over-current Trips | reads 16, not compared with the LCD |
+| HR 0 and 1 | not shown | Power Rating Code | confirmed: 8 |
+
+Always 0 in Home Assistant history and commented out: IR 109-112, 147, 197-204 and 214-216. All but IR 147 are also missing from
+[what it serves](#what-it-serves).
+
+### Settings added or changed
+
+| setting | registers | on the inverter |
+|---|---|---|
+| Off-Grid Mode, renamed from Absolute Zero Export, with its three windows | HR 110 b14, 269-274 | switch and times match the website. Its effect isn't tested |
+| Battery Backup Mode | HR 233 b1 | confirmed, see below |
+| Grid peak shaving limits and windows | HR 206-212, 218, 219, 232 | readings and ranges match the website. Writes aren't tested |
+| PV priority and forced discharge voltage limits, system charge limits | HR 201, 202, 227, 228 | readings match the website. Writes aren't tested |
+| Battery charge and discharge control merged into one select | HR 179 b9, b10 | confirmed: changing either one changes both |
+| Maximum of the AC charge, PV priority and forced discharge power lowered from 25.5 to 12.0 kW | HR 66, 74, 82 | confirmed: 16 kW and more is refused |
+| "No Parallel" option removed | HR 112 value 0 | the website doesn't offer it, and a single inverter uses 1 |
+
+Read-only for now, and not checked: quick charge (HR 233 b0, HR 234, IR 210), generator run windows (HR 256-259), weekly schedule on (HR 233 b3) and
+sporadic charge (HR 233 b12).
+
+### Seen on the inverter
+
+- **Battery backup (HR 233 b1)** sets HR 67 to 100 % when it is turned on, and turning it off doesn't restore it. 📖 The charge logic skips the clock check
+  while HR 233 b0 or b1 is set (`0x08018cd6`), so it charges at any hour. Seen 2026-12-24 with AC charge off: the battery stopped feeding the house and
+  charged from the grid. With HR 67 then set below the battery's charge level, battery power went to 0 and the grid carried the house.
+- **HR 67 accepts 101.** 📖 The write check at `0x08046980` allows HR 160 + 1 up to 101. Seen: 101 is kept, and 10 was refused with HR 160 at 11.
+
+These two made controls for [Predbat](https://github.com/springfall2008/batpred) possible, in `predbathelper.yaml`:
+
+- **Predbat Freeze Charge** holds the battery without charging it from the grid, using battery backup and a low HR 67. The method was tested by hand
+  without solar. The switch itself hasn't been run.
+- **Predbat Charge Limit** writes 101 when Predbat asks for 100, so the batteries can balance, and reads back 100. Setting it by hand worked. Predbat
+  doesn't use it yet.
+
+### Where the inverter differs from the 18kPV pages
+
+- **HR 110 CT sample ratio:** all five website options write what the project already used. The 18kPV description doesn't fit.
+- **IR 186-245 don't echo the holding registers** here, as they do on the 18kPV (`FAAB-1Bxx`).
 
 ## Limits
 
 - **Power limits follow the rating code** (HR 0 b5-7 plus HR 1 b8, [docs/67](67-firmware-family-rating-codes.md)), and only after the boot routine `sub_08027f04` runs.
   Our first sweep skipped that, so HR 66 was refused. ✅ With code 6, 8 or 10 and the routine run, HR 66, 74 and 82 each accept 0-120 (12.0 kW) and
-  refuse 121 and up. HR 101 and 102 accept up to 4000, the highest value tried, at those codes. A real FlexBOSS21 on FAAB-2727 reads code 8 (HR 0 and HR 1 over Modbus, 2026-12-26), as docs/67 inferred. The 12.0 kW limit itself was only seen in emulation.
+  refuse 121 and up. HR 101 and 102 accept up to 4000, the highest value tried, at those codes. A real FlexBOSS21 on FAAB-2727 reads code 8 (HR 0 and HR 1 over Modbus, 2026-12-26), as docs/67 inferred. That unit also refused 16.2 kW in HR 66 and 16.0 kW in HR 74 and 82, and kept 12.0. The exact edge was only seen in emulation.
 - **HR 226 b10-12 are still dropped** at codes 6, 8 and 10 ✅, though b10 (🟡 GridBOSS enable) surely works on a unit with a GridBOSS.
 - **Write ranges** come from about 100 sample values each, so an edge can be off by a little.
 - **A name is not a trace.** Compare each value with the EG4 portal before writing it.
@@ -148,7 +207,7 @@ the read serializer, four charge and discharge functions and the flash load and 
 ## Next
 
 1. On the real unit, read HR 206-274, 336 and IR 175, 210, 232 and compare them with the portal. Reading is safe.
-2. Trace HR 233 b1 (battery backup) and the 🟡 bits of HR 226 and 233.
+2. Trace the rest of HR 233 b1 (battery backup) and the 🟡 bits of HR 226 and 233.
 3. Check the weekly forced discharge and peak shaving tables on a real unit. That needs a dongle-frame read, as plain Modbus reads them as 0.
 4. Compare the DSP images with `fAAB-xx1C`.
 
@@ -206,7 +265,9 @@ No code was found for mode `60`. Conditions behind some codes 📖 (the conditio
 ⚠️ **Bits 0, 1 and 5 are the only trace of those three events.** The ARM strips them before the fault and warning registers. If bit 1's or
 bit 5's fault is the only one, it also sets IR 0 to Standby instead of Fault ✅.
 
-Not checked against a real unit.
+**On a real FlexBOSS21 (FAAB-2727):** the mode ranges hold. In 7 days of Home Assistant history, 487 of 491 changes of the high byte matched the
+working mode. A grid-off test on 2026-12-26 showed `3D`, `3B`, `24` and `31`, each in its own mode. Not seen yet: battery off-grid, PV off-grid
+and fault. Of the flags only bit 2 was seen, always on, so their meanings are unchecked.
 
 ## IR 67 reads 5, and the over-current count is IR 151
 
