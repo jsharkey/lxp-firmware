@@ -72,6 +72,7 @@
 - **Bits 7, 10, 14 and 15 aren't in the Modbus PDF.** Their names come from the 12000XP HMI (`Buzzer Enable`, `Hybrid Mode`,
   `Green Function Enable`, `Battery ECO Enable`).
 - **CT ratio (bits 5-6) has three values:** 0 = 1000:1, 1 = 3000:1, 2 = 2000:1. The Modbus PDF lists only 0 and 1.
+  A FlexBOSS21 on FAAB-2727 has five, with bits 12-13 as the code's upper half ([docs/69](../../../69-flexboss21-faab-2727.md#same-register-different-meaning-or-unit)).
 - **What each model has:** bits 0, 3 and 5-6 are used on all three. Bits 1, 2 and 4 are shown only on the 18kPV and are unused on the
   6000XP. Bits 7, 14 and 15 are named only on the 12000XP and 6000XP, and bit 10 only on the 12000XP. No model shows the PV CT ratio (bits
   12-13).

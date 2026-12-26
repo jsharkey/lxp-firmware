@@ -1,80 +1,112 @@
-# 69 — FlexBOSS21 firmware FAAB-2727: what it serves, and what an ESPHome config can add
+# 69 — FAAB-2727 on a FlexBOSS21: what differs from the 18kPV's FAAB-1Bxx
 
-First pass over `FAAB-27xx_20260330_App`, the com image of FAAB-2727. The question was which registers and features
-[ESPHome_EG4-BOSS](https://github.com/snarfattack/ESPHome_EG4-BOSS), an ESPHome config for the FlexBOSS21 and GridBOSS, didn't use yet (December 2026). "The project" below
-means that one, and its registers are in [`flexboss21.yaml`](https://github.com/snarfattack/ESPHome_EG4-BOSS/blob/main/flexboss21.yaml). Of the two DSP images, only the parts behind IR 6, 14 and 151 were read.
+The FlexBOSS21 runs the same FAAB firmware family as the 18kPV. This note lists what `FAAB-27xx_20260330_App`, the com image of FAAB-2727, does differently from
+`FAAB-1Bxx`, the 18kPV image that our [register data](wiring/ARM-UART5-dongle/data/models/18kpv.yaml) describes.
 
-✅ = seen in this image, in emulation. 📖 = read in its code only. 🟡 = the name or meaning comes from
-[pylxpweb's register map](https://github.com/joyfulhouse/pylxpweb/blob/main/docs/registers/register-map.yaml), which ties EG4's portal names to registers with live
-reads of an 18kPV and a FlexBOSS21 on FAAB-2727. What was checked on a real FlexBOSS21 is said where it applies, and collected in
-[What the project changed](#what-the-project-changed-because-of-this-work).
+**These are differences between firmware versions.** The same image runs on an 18kPV, so expect them there too. What belongs to the FlexBOSS21 itself is under
+[The unit](#the-unit). For IR 67 and IR 151, which version changed is [known](68-ocp-trip-counter.md). For the rest it was some version between 1B and 27.
 
-Images and hashes: [`reference/README.md`](../reference/README.md).
+**The ones that would trip up a client:**
 
-## Where the Modbus code is
+- **HR 115 and HR 134 are now in 0.001 Hz**, ten times finer. HR 124 and HR 135, their end points, are still in 0.01 Hz.
+- **IR 67 is no longer the over-current count.** That is IR 151.
+- **HR 101 and 102 are no longer capped at 250 A.** A write takes up to 4000.
+- **The CT ratio has two more values**, spread over four bits of HR 110.
+- **HR 612-723 read as 0 even when they hold a schedule** ([quirk Q48](31-factory-quirks.md)).
 
-| what | address |
-|---|---|
-| IR / HR serializer | `0x0805c61c` / `0x0805e73c`, buffer `0x20009dbc` |
-| func 03 handler, plain / dongle frame | `0x08042510` / `0x08042c58` |
-| func 04 handler, plain / dongle frame | `0x08042e10` / `0x08042f80` |
-| writes: func 06 and 0x16, and plain func 0x10 | `0x08044440` |
-| writes: dongle-frame func 0x10 | `0x08043468` |
-| settings in RAM | from `0x2000d488` |
+✅ = ran in emulation on this image. 📖 = read in its code only. 🔌 = seen on a real FlexBOSS21 with FAAB-2727 and a GridBOSS (one unit, December 2026, run by the
+[ESPHome_EG4-BOSS](https://github.com/snarfattack/ESPHome_EG4-BOSS) project). 🟡 = the name or meaning comes from
+[pylxpweb's register map](https://github.com/joyfulhouse/pylxpweb/blob/main/docs/registers/register-map.yaml), which ties EG4's website names to registers.
 
-## What it serves
+**How it was compared.** Every write range and switch in our 18kPV data was tried on this image, at the 18kPV's rating code. The `1Bxx` column is that data: we don't have the
+older image here, so nothing was run on both side by side.
 
-| space | registers |
-|---|---|
-| IR | 0-84, 96-108, 113-185, 210, 232, 239, and per-pack data at 5000-5120 |
-| HR | 0-137, 144, 158-160, 169-170, 176-177, 179-198, 200-229, 231-234, 236-242, 244-245, 252-254, 256-261, 264-266, 268-274, 336, 500-723, 5000-5017 |
+## Same register, different meaning or unit
 
-A register outside this list reads 0. New against the `FAAB-1Bxx` reference: IR 210, 232 and 239, HR 252-254, 256-261, 264-266, 268-274, 336 and 500-723.
-
-## Features the project didn't use
-
-As of the first pass. [Most of the first table has been added since](#what-the-project-changed-because-of-this-work).
-
-### Worth adding
-
-| feature | registers | what we know |
+| register | FAAB-1Bxx | FAAB-2727 |
 |---|---|---|
-| **Quick charge** | HR 233 b0, HR 234, IR 210 | ✅ Turning b0 on sets HR 234 to 60, off sets it to 0. HR 234 takes a write only while b0 is on. 🟡 HR 234 is minutes, IR 210 the seconds left |
-| **Battery backup** | HR 233 b1 | ✅ stored, and tested by the charge logic `sub_0801843c`. 🟡 name. What it does: [below](#seen-on-the-inverter) |
-| **Scheduled off-grid** | HR 269-274, switch HR 110 b14 | ✅ three windows, start then end. 📖 `sub_080230e8` compares them with the clock, only while HR 110 b14 is on. 🟡 the names |
-| **Grid peak shaving** | HR 206-212, 218, 219, 232 | ✅ HR 206 and 232 (0.1 kW) are refused until HR 179 b7 is on. SOC limits HR 207 and 218, voltage limits HR 208 and 219, windows HR 209-212. The project has the switch but none of its settings |
-| **Generator run windows** | HR 256-259 | ✅ two windows. 📖 read by the generator logic `sub_0801c458` |
-| **Weekly schedule on?** | HR 233 b3 | 🟡 on = the weekly table (HR 500-723) replaces the daily windows (HR 68-89). 📖 tested by four charge and discharge functions. Useful to show, as the daily windows would then do nothing |
+| IR 67 | over-current trip count | battery temperature. Reads a constant 5 with most lithium brands ([docs/68](68-ocp-trip-counter.md)) 🔌 |
+| IR 151 | another word | over-current trip count ✅. Reads 16 on the real unit, not compared with its LCD |
+| HR 115 over-frequency derating, start | 0.01 Hz, default 5025 | **0.001 Hz**, default 50250 ✅. 5025 is refused. It must stay above 50.000 Hz and below HR 124 |
+| HR 134 under-frequency response, start | 0.01 Hz, 0-6000 | **0.001 Hz**, 0-60000 ✅ (the unit is inferred from the limits: HR 135 may go up to a tenth of HR 134) |
+| HR 110 b5-6 and b12-13 | b5-6 is the CT ratio, 0-2. b12-13 is rated as a PV CT ratio | one 4-bit CT ratio, b12-13 on top: 0 = 1000:1, 1 = 3000:1, 2 = 2000:1, 3 = 4000:1, 4 = 6000:1 🔌 (all five website options) |
+| IR 186-245 | can echo HR 186-245 | don't 🔌 |
 
-Time registers hold the hour in the low byte and the minute in the high byte. ✅ Ranges are 0-23 and 0-59.
+Open: IR 148 is an arc level in the 18kPV data, unconfirmed. On the real unit it changed from 3 to 5 at one grid-off test and from 5 to 3 at another, which fits
+the XR 60's grid reject reason better 🔌.
 
-### Useful in some setups
+## Different write limits
 
-| feature | registers | what we know |
+✅ all. Limits that follow another setting were tested with that setting moved out of the way.
+
+| register | FAAB-1Bxx | FAAB-2727 |
 |---|---|---|
-| SOC and voltage hysteresis | HR 253, 254 | ✅ 5-80 (default 5) and 20-100 (default 20). 🟡 % and 0.1 V |
-| Export lock power | HR 268 | ✅ 1-255, default 255. 🟡 0.1 kW |
-| Normal ramp rate | HR 336 | ✅ 1-1000, default 1000. 🟡 0.1 A |
-| Busbar current | HR 252 | ✅ 50-5000, default 240. 🟡 A |
-| Dark start | HR 238-240, switch HR 226 b8 | ✅ a window and a power. 📖 the logic runs only with HR 226 b8 on. 🟡 the names |
-| Sporadic charge | HR 233 b12 | 🟡 name. 📖 tested in `sub_080153a2` |
-| Smart load, AC couple | HR 213-217, 220-223 | On a system with a GridBOSS these belong to its ports instead |
-| Smart load power, off-grid retry countdown | IR 232, 175 | 📖 both have code that writes them |
-| Offline timeout | HR 229 | ✅ 1-65535, default 360. 🟡 scale 0.1 |
+| HR 67 AC charge stop SOC | 1-100 | 1-**101** 🔌. The check is at `0x08046980`: HR 160 + 1 up to 101 |
+| HR 99, 144 charge and float voltage | from 50.0 V | from **48.0 V** |
+| HR 101, 102 charge and discharge current | 0-250 | 0-**4000**, at rating codes 6, 8 and 10 (also in [docs/67](67-firmware-family-rating-codes.md) for 2A) |
+| HR 105 discharge cut-off SOC | 0-90 | 0-**100** |
+| HR 119 CT power offset | any word | **-9999 to 9999** |
+| HR 234 quick charge minutes | 0-65535 | **0 is refused** |
+| HR 226 b10 GridBOSS enable | stored | a write is accepted, but **the bit doesn't change**. So do b11 and b12. A unit with a GridBOSS must get b10 some other way (inferred) |
+| HR 1 b3, b15 | stored | a write is accepted, but **the bit doesn't change**. The same goes for b8 and b14 |
 
-### Best left alone
+**Grid codes.** As before, HR 1 b3 (the US version) decides which ones a write takes. It was set in RAM, followed by the boot routine:
 
-- **Grid-code settings:** HR 181-193 (volt-watt, reactive power), 203, 205.
-- **HR 260**, 🟡 bus 1 protection voltage. A wrong value could defeat a protection.
-- **Commands and service words:** HR 11 (resets), 170 (relay override), 225 (LCD password), 231, 241, 242.
-- **No use found:** IR 154-169, which nothing in the image was seen to write (🟡 the LuxPower table calls them auto-test results), HR 126-133, 180, 264-266, 5000-5017.
-- **Identity:** HR 224 (LCD version), 244, 245.
+| HR 1 b3 | register | FAAB-1Bxx | FAAB-2727 |
+|---|---|---|---|
+| set | HR 203 | 0, 1, 2, 5, 6 | 0, 1, 2, 5, 6, **7, 10** |
+| set | HR 205 | 0, 1 | 0, 1, **5**, which also sets HR 90 to 220 |
+| clear | HR 203 | 3, 4, 7 and up | 3, 4, 8, 9, 11 and up |
+| clear | HR 205 | 3, 4 | **2**, 3, 4 |
 
-### Weekly schedule, HR 500-723
+This agrees with the Monitor Center's names for the new US codes: HR 203 = 7 is New England and HR 205 = 5 is 220/127 V. It gives no US name for 10.
+
+**Defaults** after a settings restore ✅, against the 1Bxx ones, which come from a plain boot, so the method differs: HR 61 0 (was 100), HR 63 1000 (0), HR 107 600 (550),
+HR 109 500 (400).
+
+## Registers that are new
+
+It serves IR 0-84, 96-108, 113-185, 210, 232, 239 and 5000-5120, and HR 0-137, 144, 158-160, 169-170, 176-177, 179-198, 200-229, 231-234, 236-242, 244-245, 252-254,
+256-261, 264-266, 268-274, 336, 500-723 and 5000-5017 ✅. Anything else reads 0. No register that the 18kPV data lists as served is missing.
+
+**Not served by FAAB-1Bxx:**
+
+| registers | what it is | what we know |
+|---|---|---|
+| HR 256-259 | generator run windows | ✅ two windows. 📖 read by the generator logic `sub_0801c458` |
+| HR 253, 254 | discharge recovery margins, SOC and voltage | ✅ 5-80 (default 5) and 20-100 (default 20). 🟡 % and 0.1 V |
+| HR 229 | offline timeout | ✅ 1-65535, default 360. 🟡 scale 0.1 |
+| IR 210 | 🟡 quick charge, seconds left | |
+| IR 232 | smart load power | 📖 has code that writes it |
+
+**Not in the 18kPV data at all,** so they may be older than 27:
+
+| registers | what it is | what we know |
+|---|---|---|
+| HR 500-723 | weekly schedule | [below](#weekly-schedule-hr-500-723) |
+| HR 269-274 | scheduled off-grid, three windows | 📖 `sub_080230e8` compares them with the clock, only while HR 110 b14 (Off-Grid Mode) is on. 🔌 times and switch match EG4's website |
+| HR 233 b1 | battery backup | 🔌 turning it on sets HR 67 to 100 %, and turning it off doesn't restore it. 📖 while b0 or b1 is set the charge logic skips the clock check (`0x08018cd6`), so it charges at any hour, seen with AC charge off 🔌 |
+| HR 233 b3 | weekly schedule on | 🟡 name. 📖 tested by four charge and discharge functions |
+| HR 233 b12 | 🟡 sporadic charge | 📖 tested in `sub_080153a2` |
+| HR 238-240, HR 226 b8 | 🟡 dark start: a window and a power, and its switch | 📖 the logic runs only with the switch on |
+| HR 252 | 🟡 busbar current, A | ✅ 50-5000, default 240 |
+| HR 260 | 🟡 bus 1 protection voltage | a wrong value could defeat a protection |
+| HR 268 | 🟡 export lock power, 0.1 kW | ✅ 1-255, default 255 |
+| HR 336 | 🟡 normal ramp rate, 0.1 A | ✅ 1-1000, default 1000 |
+| IR 239, HR 231, 236, 241, 242, 244, 245, 261, 264-266 | not identified | |
+
+Time registers hold the hour in the low byte and the minute in the high byte, as on the 18kPV.
+
+## The unit
+
+- **Rating code 8** 🔌 (HR 0 b5-7 plus HR 1 b8), as [docs/67](67-firmware-family-rating-codes.md) inferred. Every limit above was the same at codes 6 (18kPV) and 8 ✅.
+- **HR 66, 74 and 82 stop at 12.0 kW** ✅, the same as an 18kPV. 🔌 The real unit refused 16.0 kW and more. The exact edge was only seen in emulation.
+- **HR 179 b9 and b10 move together** 🔌✅: changing the charge or the discharge control type changes both.
+- **IR 14, 140 and 141 mean what they do on the 18kPV** 🔌: at a grid-off test IR 14 went from 144 to 146, and the grid voltages read 0.
+
+## Weekly schedule, HR 500-723
 
 Four tables of 56 registers: AC charge 500, forced charge 556, forced discharge 612, peak shaving 668 (✅ the first two, 🟡 the last two names). Each covers 7 days (✅ Monday first) with 2 slots a day.
-
-⚠️ Corrected 2026-12-26: this section used to say that no write is accepted. Our func 0x10 test frames were malformed.
 
 **Writing ✅.** Only a dongle-frame func 0x10 (`sub_08043468`) works, with exactly 8 registers (one day of one table) starting at a multiple of 8 from the
 table's first register. Func 06, plain func 0x10, any other count and any other start are refused. It is accepted with the weekly schedule (HR 233 b3) off.
@@ -128,90 +160,9 @@ schedule from an unreadable one.
 **The LCD has no weekly schedule 📖.** None of the FlexBOSS LCD V25 pages shows one, only the daily windows. In the ARM code the table is used directly by the dongle-frame write,
 the read serializer, four charge and discharge functions and the flash load and save code, and by nothing that serves the screen.
 
-## What it means for the settings the project already has
-
-- **Battery charge and discharge control are one setting.** ✅ The firmware keeps HR 179 b9 and b10 equal: changing either one changes both. Two selects can't differ.
-  pylxpweb read the same rule in the code.
-- **HR 110 b14 was mislabelled** (renamed since). The project called it Absolute Zero Export. 📖 Here it switches the scheduled off-grid windows, and 🟡 EG4's portal calls it
-  Green or Off-Grid Mode, confirmed on an 18kPV by a recorded setting change.
-- **Some registers in the YAML aren't served and read 0:** HR 138-143, 145-151, 161-168 and 178; IR 85-95, 186, 187, 190-192, 195, 196 and 205.
-  The project already hides many of them. Some may only be there to join read blocks.
-
-## What the project changed because of this work
-
-State on 2026-12-26, on the branch [`lxp-firmware-register-fixes`](https://github.com/snarfattack/ESPHome_EG4-BOSS/tree/lxp-firmware-register-fixes), not yet merged to its `main`.
-"Confirmed" means on one FlexBOSS21 with FAAB-2727 and a GridBOSS, against EG4's website, Home Assistant history or a grid-off test.
-
-### Readings corrected
-
-| register | was | now | on the inverter |
-|---|---|---|---|
-| IR 6 | Internal Fault, one raw number | Mode Logic Code, Internal Flags, and an alert for bits 0, 1 and 5 | code ranges confirmed, flags not |
-| IR 13 | Grid Voltage - S | No Discharge Reason, No Charge Reason | not checked, codes unknown |
-| IR 14 | Grid Voltage - T | Grid On-Off Count | confirmed: 144, 145, 146 as the grid went off and on |
-| IR 21, 22 | EPS voltage S, T | Exit Reason 1, 2 | not checked, codes unknown |
-| IR 67 | battery temperature, then over-current count | commented out | reads a constant 5, as the trace predicts |
-| IR 140, 141 | AFCI current | Grid Voltage L1N, L2N | confirmed: 0 V with the grid off |
-| IR 142-145 | AFCI values | current limits, limit reasons, DSP status | not checked |
-| IR 148 | AFCI Arc CH4 | Grid Reject Reason, Relay Open Reason (from the XR 60) | the grid code changed at both grid-off tests, 3 to 5 and later 5 to 3. Meaning open |
-| IR 151 | AFCI Arc Max CH3 | Hardware Over-current Trips | reads 16, not compared with the LCD |
-| HR 0 and 1 | not shown | Power Rating Code | confirmed: 8 |
-
-Always 0 in Home Assistant history and commented out: IR 109-112, 147, 197-204 and 214-216. All but IR 147 are also missing from
-[what it serves](#what-it-serves).
-
-### Settings added or changed
-
-| setting | registers | on the inverter |
-|---|---|---|
-| Off-Grid Mode, renamed from Absolute Zero Export, with its three windows | HR 110 b14, 269-274 | switch and times match the website. Its effect isn't tested |
-| Battery Backup Mode | HR 233 b1 | confirmed, see below |
-| Grid peak shaving limits and windows | HR 206-212, 218, 219, 232 | readings and ranges match the website. Writes aren't tested |
-| PV priority and forced discharge voltage limits, system charge limits | HR 201, 202, 227, 228 | readings match the website. Writes aren't tested |
-| Battery charge and discharge control merged into one select | HR 179 b9, b10 | confirmed: changing either one changes both |
-| Maximum of the AC charge, PV priority and forced discharge power lowered from 25.5 to 12.0 kW | HR 66, 74, 82 | confirmed: 16 kW and more is refused |
-| "No Parallel" option removed | HR 112 value 0 | the website doesn't offer it, and a single inverter uses 1 |
-
-Read-only for now, and not checked: quick charge (HR 233 b0, HR 234, IR 210), generator run windows (HR 256-259), weekly schedule on (HR 233 b3) and
-sporadic charge (HR 233 b12).
-
-### Seen on the inverter
-
-- **Battery backup (HR 233 b1)** sets HR 67 to 100 % when it is turned on, and turning it off doesn't restore it. 📖 The charge logic skips the clock check
-  while HR 233 b0 or b1 is set (`0x08018cd6`), so it charges at any hour. Seen 2026-12-24 with AC charge off: the battery stopped feeding the house and
-  charged from the grid. With HR 67 then set below the battery's charge level, battery power went to 0 and the grid carried the house.
-- **HR 67 accepts 101.** 📖 The write check at `0x08046980` allows HR 160 + 1 up to 101. Seen: 101 is kept, and 10 was refused with HR 160 at 11.
-
-These two made controls for [Predbat](https://github.com/springfall2008/batpred) possible, in `predbathelper.yaml`:
-
-- **Predbat Freeze Charge** holds the battery without charging it from the grid, using battery backup and a low HR 67. The method was tested by hand
-  without solar. The switch itself hasn't been run.
-- **Predbat Charge Limit** writes 101 when Predbat asks for 100, so the batteries can balance, and reads back 100. Setting it by hand worked. Predbat
-  doesn't use it yet.
-
-### Where the inverter differs from the 18kPV pages
-
-- **HR 110 CT sample ratio:** all five website options write what the project already used. The 18kPV description doesn't fit.
-- **IR 186-245 don't echo the holding registers** here, as they do on the 18kPV (`FAAB-1Bxx`).
-
-## Limits
-
-- **Power limits follow the rating code** (HR 0 b5-7 plus HR 1 b8, [docs/67](67-firmware-family-rating-codes.md)), and only after the boot routine `sub_08027f04` runs.
-  Our first sweep skipped that, so HR 66 was refused. ✅ With code 6, 8 or 10 and the routine run, HR 66, 74 and 82 each accept 0-120 (12.0 kW) and
-  refuse 121 and up. HR 101 and 102 accept up to 4000, the highest value tried, at those codes. A real FlexBOSS21 on FAAB-2727 reads code 8 (HR 0 and HR 1 over Modbus, 2026-12-26), as docs/67 inferred. That unit also refused 16.2 kW in HR 66 and 16.0 kW in HR 74 and 82, and kept 12.0. The exact edge was only seen in emulation.
-- **HR 226 b10-12 are still dropped** at codes 6, 8 and 10 ✅, though b10 (🟡 GridBOSS enable) surely works on a unit with a GridBOSS.
-- **Write ranges** come from about 100 sample values each, so an edge can be off by a little.
-- **A name is not a trace.** Compare each value with the EG4 portal before writing it.
-- **"No use found" is a static search** for direct addressing. Code that goes through a pointer would be missed.
-
-## Next
-
-1. On the real unit, read HR 206-274, 336 and IR 175, 210, 232 and compare them with the portal. Reading is safe.
-2. Trace the rest of HR 233 b1 (battery backup) and the 🟡 bits of HR 226 and 233.
-3. Check the weekly forced discharge and peak shaving tables on a real unit. That needs a dongle-frame read, as plain Modbus reads them as 0.
-4. Compare the DSP images with `fAAB-xx1C`.
-
 ## IR 6 "Internal Fault": two packed bytes, mostly not a fault
+
+Our 18kPV data has no source for this register, so this may hold for FAAB-1Bxx too.
 
 Sources: ARM `FAAB-27xx_20260330_App`, DSP `Para375` and `Para075` (`20260330`; both write the same codes). DSP addresses are Para375 word
 addresses. ✅ = run in the emulator, 📖 = read from the code, ❓ = inferred.
@@ -269,19 +220,12 @@ bit 5's fault is the only one, it also sets IR 0 to Standby instead of Fault ✅
 working mode. A grid-off test on 2026-12-26 showed `3D`, `3B`, `24` and `31`, each in its own mode. Not seen yet: battery off-grid, PV off-grid
 and fault. Of the flags only bit 2 was seen, always on, so their meanings are unchecked.
 
-## IR 67 reads 5, and the over-current count is IR 151
-
-[docs/68](68-ocp-trip-counter.md) has the full account, by firmware version: from FAAB-26xx on, IR 67 is a battery temperature that reads a constant 5 with most
-lithium brands, and the over-current trip count moved to IR 151. Our own trace of this image agrees. Two things to add:
-
-- **The LCD** 📖: the routine that fills the screen buffer copies `0x2000eb30` (IR 151) and `0x2000eb32` (IR 14) to its words `0x80` and `0x81`, which are VP `5080` and
-  `5081`. In EG4's FlexBOSS screen files (LCD V25, [public download](https://eg4electronics.com/wp-content/uploads/2026/04/FlexBOSS-Screen-Kit-LCD-Firmware.zip), sha256
-  `06ed0901…`) Data › Other (page 16) prints them side by side in the row `OCP/Grid OnOff Cnt`. The routine doesn't read either IR 67 word.
-- **A real unit:** one FlexBOSS21 on FAAB-2727 reads a constant 5 in IR 67 and 16 in IR 151. The 16 hasn't been compared with the LCD row.
-
 ## The screen's Data › Other page, by register
 
-Labels from the FlexBOSS LCD V25 page image, slots from its `14ShowFile.bin`, sources from the ARM's screen-buffer routine 📖, register bytes ✅.
+From EG4's FlexBOSS screen files, LCD V25 ([public download](https://eg4electronics.com/wp-content/uploads/2026/04/FlexBOSS-Screen-Kit-LCD-Firmware.zip), sha256 `06ed0901…`). On this image
+the OCP count in the third row is IR 151 📖, from VP `5080`; the 18kPV's `FAAB-1Bxx` has it at IR 67.
+
+Labels from the page image, slots from its `14ShowFile.bin`, sources from the ARM's screen-buffer routine 📖, register bytes ✅.
 Codes with two decimal digits hold two reasons in one byte. No code list was found.
 
 | row | first value | second value |
@@ -297,8 +241,28 @@ Codes with two decimal digits hold two reasons in one byte. No code list was fou
 | `Inv/Rec LimitReason` | IR 144 low byte, tens digit | IR 144 low byte, ones digit |
 | `Inv/Rec CurrLimit` (A) | IR 142 low byte | IR 142 high byte |
 
+## Where the Modbus code is
+
+| what | address |
+|---|---|
+| IR / HR serializer | `0x0805c61c` / `0x0805e73c`, buffer `0x20009dbc` |
+| func 03 handler, plain / dongle frame | `0x08042510` / `0x08042c58` |
+| func 04 handler, plain / dongle frame | `0x08042e10` / `0x08042f80` |
+| writes: func 06 and 0x16, and plain func 0x10 | `0x08044440` |
+| writes: dongle-frame func 0x10 | `0x08043468` |
+| settings in RAM | from `0x2000d488` |
+
 ## Reproduce
 
     LXP_FACTORY_IMAGE=reference/FAAB-27xx_20260330_App.bin python3 tools/reg_ram_trace.py hr 200 256
 
-The write, weekly-table and gating checks used throwaway scripts that aren't in the repo.
+The range comparison, write, weekly-table and gating checks used throwaway scripts that aren't in the repo. They write one register at a time through the image's own handler
+and read it back. The boot routine `sub_08027f04` must run first, or HR 66, 74 and 82 refuse every value. Images and hashes: [`reference/README.md`](../reference/README.md).
+
+## Open
+
+1. Read HR 115 and HR 134 on a real unit. A 60 Hz unit should show five digits in HR 115, such as 60250.
+2. Run the same comparison on an image between 1B and 27, to date each change.
+3. Read the weekly forced discharge and peak shaving tables on a real unit. That needs a dongle-frame read.
+4. Trace the 🟡 bits of HR 226 and 233, and what sets HR 226 b10.
+5. Compare the DSP images with `fAAB-xx1C`. Only the parts behind IR 6, 14 and 151 were read.

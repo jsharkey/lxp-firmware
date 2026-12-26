@@ -376,6 +376,7 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 **Writes** (with the defaults loaded):
 
 - **HR 114** accepts only 1, and nothing is stored: a one-shot command.
+- ⚠️ **On FAAB-2727, HR 115 is in 0.001 Hz**, default 50250, while HR 124 stays in 0.01 Hz ([docs/69](../../../69-flexboss21-faab-2727.md#same-register-different-meaning-or-unit)). The next line is for FAAB-1Bxx.
 - **HR 115** accepts 5001-5199 (50.01-51.99 Hz): the top is one step below HR 124, so it reaches 66.99 Hz once that is raised. The Modbus PDF
   gives 5000-5200.
 - **HR 116** must be above HR 117, compared as signed numbers. HR 117 is −50 by default, so 0 is accepted; after HR 117 = 40 the lowest is 41

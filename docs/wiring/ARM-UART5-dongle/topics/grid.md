@@ -295,7 +295,7 @@ The gates were found by diffing the write handler's executed path for an accepte
 - **`Regulation1` to `Regulation5` have names** in the Monitor Center: 26 Poland (type A), 27 Spain, 28 C10/11, 29 TOR and 30 Denmark DK2. It
   disagrees with itself on 31 (CGC or Brazil).
 - **Newer firmware has more codes**, by the Monitor Center: HR 203 = 7 becomes New England on a US unit from FAAB-2727, and HR 205 = 5 is
-  220/127 V from FAAB-1F1F. Neither is tried here.
+  220/127 V from FAAB-1F1F. In emulation FAAB-2727 takes both with HR 1 bit 3 set ([docs/69](../../../69-flexboss21-faab-2727.md#different-write-limits)).
 - **Writing HR 205 = 0 also sets the EPS voltage (HR 90) to 240.**
 
 #### Why these ratings (18kPV, HR 203, 205)

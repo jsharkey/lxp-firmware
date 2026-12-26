@@ -104,6 +104,7 @@
 - **HR 132 and HR 134-137 are served on the 18kPV only**, and of those only HR 134-136 can be changed by a write.
 - **HR 138-143 (0.1 % power commands) aren't served on any model.** They read 0.
 - **On the 18kPV, writing HR 133 also rewrites HR 99 and HR 100**, and HR 135 must stay at or below HR 134.
+- ⚠️ **On FAAB-2727, HR 134 is in 0.001 Hz** (0-60000), while HR 135 stays in 0.01 Hz ([docs/69](../../../69-flexboss21-faab-2727.md#same-register-different-meaning-or-unit)).
 - **No screen on any model shows any of them**, and no manual describes them.
 
 ### HR 204 — lead-acid battery capacity
