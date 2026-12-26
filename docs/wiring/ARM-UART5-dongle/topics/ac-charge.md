@@ -4,6 +4,8 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV HR 126-131, 158-160; 6000XP HR 126-131, 158.
+
 **Also on this subject:**
 
 - [function-switches](function-switches.md): HR 21 b7 AC charging; HR 120 b0 Half-hour AC-charge start enable; HR 120 b1-3 AC charge based on

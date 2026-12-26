@@ -16,6 +16,7 @@ different things.
 | a subject, such as PV, battery or generator | [`topics/`](topics/README.md): one file per subject, with the full explanation |
 | a register number | [`by-register.md`](generated/by-register.md): what each number holds on every model |
 | a field name, such as `SOC` | [`by-field.md`](generated/by-field.md): where each model keeps it |
+| your inverter's firmware version | [`by-firmware.md`](generated/by-firmware.md): what is different on older and newer firmware |
 | a setting you want to change | [`settings.md`](generated/settings.md): ranges, defaults and options per model |
 | a fault or warning code | [`fault-codes.md`](generated/fault-codes.md): what each bit means per model |
 | a program to feed | [`registers.json`](generated/registers.json): the same facts as JSON |
@@ -36,6 +37,8 @@ built on these docs.
   setting, function `0x03` to read). `IR 5` and `HR 5` have nothing to do with each other.
 - **Check your model.** On the inverters `IR 5` packs two values, the battery's charge in the low byte and its health in the high byte.
   On a GridBOSS it is a grid voltage.
+- ⚠️ **Check the firmware version.** Some registers move, change their unit or mean something else on other firmware of the same model.
+  Read `HR 9`: its high byte is the version. Then look at [`by-firmware.md`](generated/by-firmware.md).
 - **It isn't quite standard Modbus.** Each frame also carries a 10-byte serial number, and values are sent low byte first. See
   [framing and encoding](registers.md#dongle-framing--encoding-from-the-spec).
 - **Ratings say how sure we are**, from *very high* to *low*. *Very high* means that the inverter's own screen, its manual and the

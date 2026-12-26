@@ -4,6 +4,8 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP IR 61; 18kPV IR 60-63; XR 60 IR 6.
+
 **Also on this subject:**
 
 - [gridboss-status](gridboss-status.md): IR 122 Active faults; IR 124 Active warnings
@@ -377,6 +379,18 @@ pp.69-72) lists faults and alarms by name, with no bit numbers.
 **Warning bit 10 is the generator over-limit warning.** The ARM sets it after about 60 s of generator power above HR 177 + 500 W
 and clears it at the next check under the limit ([HR 177](generator.md#generator-over-limit-warning-18kpv)).
 Its rating stays medium because the 18kPV manual doesn't list it. The 12000XP and 6000XP ARMs have no such check.
+
+**Some bits depend on the DSP version** (HR 10 low byte; static, every archived version, [docs/69](../../../69-registers-by-firmware.md)):
+
+| bit | what the DSP does |
+|---|---|
+| fault 28 | units of a parallel system disagree on a generator setting. Only up to DSP `0x25` |
+| warning 15 | the same cause, from DSP `0x26`. Older ones never set it. It isn't a reversed battery, whatever the LCD text says |
+| fault 30 | from DSP `0x1E`: the GridBOSS has voltage that doesn't arrive at the unit, as with an open breaker or wire. Never set before |
+| warning 30 | from DSP `0x1E`: the unit was ready and the GridBOSS didn't connect. So the LCD is right on these. It means a reversed meter only on the separate `xx04` line |
+| fault 22 | the OCP count that raises it is 100 up to DSP `0x10`, 60,000 from `0x12` and 10,000 from `0x16` ([docs/68](../../../68-ocp-trip-counter.md)) |
+| fault 23 | the neutral voltage limit is 30.0 V, and HR 242 from DSP `0x1B` |
+| fault 19 | the bus voltage limit is 595 V, and HR 260 from DSP `0x20` |
 
 #### Differences from the 12000XP
 

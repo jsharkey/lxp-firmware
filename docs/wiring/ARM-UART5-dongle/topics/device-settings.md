@@ -4,6 +4,8 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 6000XP HR 16.
+
 **Also on this subject:**
 
 - [function-switches](function-switches.md): HR 110 b7 Buzzer

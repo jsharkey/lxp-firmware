@@ -3,6 +3,9 @@
 > **Dongle Modbus** (GridBOSS only). [Index](../registers.md) · [by register](../generated/by-register.md) · [by field](../generated/by-field.md) · [settings](../generated/settings.md) · [method and rating scale](../provenance.md)
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
+
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): GridBOSS HR 225, 228, 234-241, 246-253, 262-269, 321, 2004, 2013-2020, 2025-2032, 2041-2048, 2099-2104.
+
 <!-- End of the generated part. -->
 
 ## Fields
@@ -23,7 +26,7 @@
 | HR 225 | GenRemoteStart | Generator remote start | Write 1 to start the generator, 0 to stop it. Goes back to 0 by itself after the time in HR 228. A command, not a stored setting. Keeps the low byte of a larger value. | firmware trace |
 | HR 226 | GenWarmUpTime | Generator warm-up time | How long the generator's output must be good before the generator relay closes. | firmware trace |
 | HR 227 | GenCoolDownTime | Generator cool-down time | How long the generator keeps running after the stop condition. | firmware trace |
-| HR 228 | GenRemoteOffTime | Generator remote auto turn-off time | Run time after which a remote start (HR 225) ends by itself. | firmware trace |
+| HR 228 | GenRemoteOffTime | Generator remote auto turn-off time | Run time after which a remote start (HR 225) ends by itself. On App 0x11 and 0x13 a time over 21 min never ends. | firmware trace |
 | HR 229 b0-3 | SmartLoadEnable | Smart load enable (ports 1-4) | One bit per port. Only a port in smart-load mode keeps its bit. An enable for the wrong port mode is acknowledged and dropped. | firmware trace |
 | HR 229 b4-7 | SmartLoadGridAlwaysOn | Smart load on whenever grid is present (ports 1-4) | One bit per port. Keeps the port on while the grid is connected, whatever the SOC, voltage, PV or time. | firmware trace |
 | HR 229 b8-11 | ACCoupleEnable | AC couple enable (ports 1-4) | One bit per port. Only a port in AC-couple mode keeps its bit. An enable for the wrong port mode is acknowledged and dropped. | firmware trace |
@@ -68,22 +71,22 @@
 | HR 318 | GridFrequency | Nominal grid frequency | The firmware overwrites it when it detects or receives another value. 0 = 50 Hz; 1 = 60 Hz. | firmware trace |
 | HR 319 | LeftoverWord319 | Leftover word 319 | Stored and served; no reader found. The name is ours. | black-box test |
 | HR 320 | RestartRequest | Save and restart (command) | Writing 1 saves the energy counters and then restarts the unit, like HR 11 bit 7. Nothing is cleared. Changing some settings raises it too. | firmware trace |
-| HR 321 | BusbarRating | Busbar current rating | The busbar's rated current. The protection acts when the measured current goes over 80 % of it. IAAB-13 accepts 0-8000. | firmware trace |
+| HR 321 | BusbarRating | Busbar current rating | The busbar's rated current. The protection acts when the measured current goes over 80 % of it. On App 0x11 and 0x13 the unit is 0.1 A, not A. 0x14 still has the default 8000, so its protection never trips. | firmware trace |
 | HR 322 | PendingSaveMask | Settings waiting to be saved | Bits set when a setting changes and still has to be written to storage. Writes are acknowledged and ignored. | firmware trace |
 | HR 2002 | SmartPortMode_alias | Smart port modes (second address) | The same byte as HR 20, read and write. | black-box test |
 | HR 2003-2098 | SmartPort_alias | Smart port settings (second address) | The same settings as HR 224-319: HR 2003 + n is HR 224 + n. HR 2032 can be read but not written. Ranges and defaults as at the first address. | black-box test |
 | HR 2099 | BusbarRating_alias | Second address of HR 321 | Same word as HR 321. | black-box test |
 | HR 2100 | RestartRequest_alias | Second address of HR 320 | Same byte as HR 320. | black-box test |
-| HR 2101 b0 | BusbarProtectionEn | Busbar (NEC) protection enable | Turns on the 80 % busbar check against HR 321. Cleared while HR 2102 bit 0 is set. | firmware trace |
+| HR 2101 b0 | BusbarProtectionEn | Busbar (NEC) protection enable | Turns on the 80 % busbar check against HR 321. Cleared while HR 2102 bit 0 is set. Before App 0x14 the protection always works, and this bit only picks what it measures. | firmware trace |
 | HR 2101 b1-4 | SmartLoadBySOCVolt | Smart load based on SOC/Volt (ports 1-4) | One bit per port. The port follows its start and end SOC or voltage and ignores the time windows. | firmware trace |
-| HR 2101 b5-8 | SmartLoadByTimeAndSOCVolt | Smart load based on Time + SOC/Volt (ports 1-4) | One bit per port. The port is on only inside a time window and while SOC or voltage is above the end value. | firmware trace |
+| HR 2101 b5-8 | SmartLoadByTimeAndSOCVolt | Smart load based on Time + SOC/Volt (ports 1-4) | One bit per port. The port is on only inside a time window and while SOC or voltage is above the end value. No effect before App 0x14. | firmware trace |
 | HR 2102 b0 | InverterCommBypass | Run without inverter data | Hides warning W000, bypasses the generator SOC and voltage control, fixes AC couple to on with grid and off without, and forces the busbar protection off. EG4 Connect calls it the installation location: 0 at the meter, 1 at the main panel. | firmware trace |
-| HR 2102 b1 | GridWarningOff | Hide grid warnings | Stops the no-grid warning W016 and, on IAAB-16, clears W017 and W018. | firmware trace |
-| HR 2103 | ShedPriority | Smart-load shedding order | Four bits per port, port 1 lowest. Bits 0-1 are the rank: 0 highest priority, 1 high, 2 low, 3 lowest, and the lowest priority is shed first. Bit 2 marks a port to shed only after the unmarked ones. The default is 0x3210. The ranks must all differ. Needs IAAB-16. | firmware trace |
-| HR 2104 | ShedPowerLimit | Smart-load total power limit | When the smart loads together draw more than this, ports are switched off one at a time. Needs IAAB-16. | firmware trace |
-| HR 2105 | LastSave_YearMonth | Last save: year, month | Packed like HR 12: year low, month high. Needs IAAB-16. | firmware trace |
-| HR 2106 | LastSave_DayHour | Last save: day, hour | Packed like HR 13: day low, hour high. Needs IAAB-16. | firmware trace |
-| HR 2107 | LastSave_MinuteSecond | Last save: minute, second | Packed like HR 14: minute low, second high. Needs IAAB-16. | firmware trace |
+| HR 2102 b1 | GridWarningOff | Hide grid warnings | Hides the grid warnings W016, W017 and W018. No effect before IAAB-14. | firmware trace |
+| HR 2103 | ShedPriority | Smart-load shedding order | Four bits per port, port 1 lowest. Bits 0-1 are the rank: 0 highest priority, 1 high, 2 low, 3 lowest, and the lowest priority is shed first. Bit 2 marks a port to shed only after the unmarked ones. The default is 0x3210. The ranks must all differ. Needs App 0x14. | firmware trace |
+| HR 2104 | ShedPowerLimit | Smart-load total power limit | When the smart loads together draw more than this, ports are switched off one at a time. Needs App 0x14. | firmware trace |
+| HR 2105 | LastSave_YearMonth | Last save: year, month | Packed like HR 12: year low, month high. Needs App 0x14. | firmware trace |
+| HR 2106 | LastSave_DayHour | Last save: day, hour | Packed like HR 13: day low, hour high. Needs App 0x14. | firmware trace |
+| HR 2107 | LastSave_MinuteSecond | Last save: minute, second | Packed like HR 14: minute low, second high. Needs App 0x14. | firmware trace |
 | HR 2000-2001 | — | unnamed | Not assessed. | firmware trace |
 
 <!-- End of the generated part. -->
@@ -156,7 +159,9 @@ Each port's mode is in [HR 20](#hr-20--smartportmode). Set it first.
 
 The rest of this block, HR 2002-2100, repeats lower registers: [HR 20](#hr-20--smartportmode) and [HR 224-321](#hr-224-322--smart-ports-generator-timing-busbar-rating).
 
-⚠️ **HR 2103-2107 need IAAB-16.** IAAB-13 reads them as 0 and acknowledges writes without storing them.
+⚠️ **HR 2103-2107 need IAAB-14 or later.** Older versions read them as 0 and acknowledge writes without storing them. IAAB-11 does the same with HR 2102.
+
+⚠️ **HR 2101 changed at IAAB-14.** Before it, the busbar protection always works, and bit 0 only picks what it measures. Bits 5-8 were stored but had no effect.
 
 - **HR 2000 and 2001** read 0 and refuse every write, and nothing in the firmware reads them.
 - **Smart load based on (HR 2101).** The manual's choices are two bits per port. For port 1, with start 80 and end 40:
@@ -171,7 +176,7 @@ The rest of this block, HR 2002-2100, repeats lower registers: [HR 20](#hr-20--s
 - **Coming back on after an end-value stop needs a margin** where start is ignored: end + 5 %, or end + 2.0 V. The first turn-on after a restart needs no margin.
 - **`Empty` in the manual's list** has no code of its own. It is likely the cloud's blank for "not read yet" (guess).
 - **Separate-panel mode (HR 2102 bit 0)** drops the battery test: a port based on time is on through the whole window.
-- **Load shedding (HR 2103, 2104)** isn't a setting in the manual, which mentions it only as warning W003. On IAAB-16:
+- **Load shedding (HR 2103, 2104)** isn't a setting in the manual, which mentions it only as warning W003. From IAAB-14 on:
   - it adds up both legs of every smart-load port that is on;
   - over the limit, it switches one port off after 15 000 passes at 50 Hz or 18 750 at 60 Hz, then counts again;
   - back under the limit, it brings ports back one at a time after the same delay, last one shed first;
@@ -316,7 +321,16 @@ The port settings are one struct at `0x2000A5E8`, `+0x200` from HR 0's. Offsets 
   AC couple. The other half is refused until then.
 - ⚠️ **AC couple SOC has no 100 % limit.** Start 100 with end 105 is accepted, up to end 255. An end above 100 can never be reached,
   so SOC never turns the port off. The smart load and shedding pairs stop at 100.
-- **HR 321 accepts 0-8000 on IAAB-13** and 50-5000 on IAAB-16. The other limits are the same in both.
+- ⚠️ **HR 321 (and HR 2099) changed its unit at IAAB-14.** The same busbar currents were run through each version's check:
+
+  | version | unit | accepted | default | 200 A is written as |
+  |---|---|---|---|---|
+  | IAAB-11, IAAB-13 | 0.1 A | 0-8000 | 8000 (800 A) | 2000 |
+  | IAAB-14 | 1 A | 50-65535 | 8000 (8000 A) | 200 |
+  | IAAB-16 | 1 A | 50-5000 | 240 | 200 |
+
+  On IAAB-14 the default is so high that the protection never trips until someone lowers it.
+- **The voltage pairs HR 234-241, 246-253 and 262-269** must be 40.0-59.0 V from IAAB-13 on. IAAB-11 only checks their order.
 - **HR 254-257 and HR 225 keep the low byte** of whatever is written, so 256 stores 0.
 - **HR 229:** an enable for the wrong mode is acknowledged and dropped
   ([docs/31 Q38](../../../31-factory-quirks.md#q38--gridboss-hr-229-accepts-a-port-enable-it-then-drops)). Bits 4-7 and 12-15 are stored in any mode.
@@ -519,7 +533,7 @@ What a smart load is based on (time, or SOC and voltage), the busbar switch and 
 
 #### Conflicts (HR 224-322)
 
-- **HR 228:** the manual says 5-20 min, the firmware accepts 5-30.
+- **HR 228:** the manual says 5-20 min, the firmware accepts 5-30. ⚠️ On IAAB-11 and IAAB-13 a run of 22 minutes or more never ends, because its counter is too small.
 - **HR 234-241:** the manual's 48-59 V and 40-52 V are narrower than the firmware's 40.0-59.0 V with a 2.0 V gap.
 - **HR 254-257:** the manual stops at 25.2 kW, the byte at 25.5.
 - **AC couple on grid:** the manual says SOC and voltage are ignored on grid and the inverter's `Export to Grid` decides. We ran only the

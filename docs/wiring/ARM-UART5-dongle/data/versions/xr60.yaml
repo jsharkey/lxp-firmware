@@ -1,0 +1,358 @@
+# What differs on other firmware of this model. ../models/ describes the reference version. See ../README.md.
+model: XR 60
+images:
+  arm:
+    - {version: 0x06, name: eg40259_FCAA-06xx_M3_20260320_App}
+    - {version: 0x07, name: eg40266_FCAA-07xx_M3_App_20260713}
+  dsp:
+    - {version: 0x08, name: eg40260_FCAA-xx08_DSP_260330}
+    - {version: 0x09, name: eg40267_FCAA-xx09_DSP_260715}
+changes:
+  - reg: "IR 77 b1"
+    at: 0x07
+    kind: condition
+    before: "1 while an AC-coupled source delivers more than about 135 W, with AC couple allowed (HR 179 b11, export on, SOC window when off grid)"
+    now: "Always 0. The code that sets it waits for a flag that nothing in the image ever writes"
+    client: true
+    proof: emulated
+    evidence: "Same conditions and 2,000 and 30,000 W on both: 06 sets it, 07 never; setting the missing flag (2000e9c0 b5) by hand makes 07 set it. Its only reference is the reader at 0806a9dc"
+  - reg: "IR 150"
+    at: 0x07
+    kind: meaning
+    before: "Number of arc faults the AFCI module reported (8 bits)"
+    now: "Error flags of the last firmware update. The arc-fault count is at IR 152"
+    client: true
+    proof: static
+    evidence: "Serializers of both Apps run from seeded RAM and compared, then the writers of the words read"
+  - reg: "IR 152"
+    at: 0x07
+    kind: meaning
+    before: "A battery debug word"
+    now: "Number of arc faults the AFCI module reported (now 16 bits), moved from IR 150"
+    client: true
+    proof: static
+    evidence: "As IR 150"
+  - reg: "IR 151"
+    at: 0x07
+    kind: meaning
+    before: "A battery debug word"
+    now: "A code from the DSP, 1-13, for why it last refused to start the inverter: 1 told to stay off by a setting, 2-4 a fault, 5 and up a parallel or grid-port condition. It isn't cleared, so it shows the last refusal. 0 with DSP xx08"
+    client: true
+    proof: emulated
+    evidence: "Record 5 byte 14: the same DSP frames through both parsers. DSP builder 9c7ff (xx09) sends it, 98e95 sets it; 9bdb4 (xx08) sends a fixed 0"
+  - reg: "IR 6 b6"
+    at: 0x07
+    kind: added
+    before: "Always 0. It shows a byte that nothing writes"
+    now: "A flag from the DSP: 1 when a current-sensor zero point measured at start is out of range, which stops the inverter from starting. 0 with DSP xx08"
+    client: true
+    proof: emulated
+    evidence: "Record 5 byte 15 bit 0 through both parsers and the xx09 builder; the meaning is read from 9f140 and 99465 (xx09). The dead flag is now b8"
+  - reg: "IR 6 b2-4"
+    at: {dsp: 0x09}
+    kind: source
+    before: "Always 0: DSP xx08 never writes the byte"
+    now: "Trip flags of the DSP's power stage (cycle-by-cycle current trips), written by DSP xx09"
+    client: false
+    proof: static
+    evidence: "Byte sent by both builders and passed by both Apps (emulated). In xx08 nothing writes the variable, in xx09 84ff3 does"
+  - reg: "IR 13 b8-15"
+    at: {dsp: 0x09}
+    kind: range
+    before: "Codes 1-3 for why charging isn't allowed"
+    now: "Code 4 is new: blocked by a DSP warning flag"
+    client: false
+    proof: static
+    evidence: "Permit check 9850b (xx08) and 98e46 (xx09). Belongs to the DSP image, not to the App"
+  - reg: "IR 123"
+    at: {dsp: 0x09}
+    kind: condition
+    before: "With DSP xx08: the generator power whenever a generator-port contactor is commanded"
+    now: "With DSP xx09: only when an input pin of the DSP agrees with the command, or a parallel unit reports it. Otherwise 0, and the energy counters built on it stand still"
+    client: true
+    proof: emulated
+    evidence: "The same values in both builders (324 frames): only this word and the version differ. Gate set in 9781f and 9ba25 (xx09)"
+  - reg: "IR 50-53"
+    at: 0x07
+    kind: source
+    before: "Always the inverter's own charge and discharge counters"
+    now: "With battery brand code 3 (HR 0 b10-14) the battery's own counters, from CAN 0x357. Other brands unchanged"
+    client: true
+    proof: static
+    evidence: "Brand 3 parser 08032844 (07); 06's CAN parser 08033140 has no such branch"
+  - reg: "IR 80-107"
+    at: 0x07
+    kind: source
+    before: "Battery data come over CAN or over RS485 (brand codes 0, 2, 6, 8, 18 and others are polled there)"
+    now: "CAN only for those brands; the RS485 port is one more Modbus port. Brand code 3 is new. The special protocol of brand code 22 is now under code 28, and with it IR 85-94 come from that battery's own data"
+    client: true
+    proof: static
+    evidence: "CAN parser and RS485 task of both images"
+  - reg: "IR 147 b8-15"
+    at: 0x07
+    kind: default
+    before: "0"
+    now: "Always 0x16"
+    client: false
+    proof: emulated
+    evidence: "Serializers of both Apps run from seeded RAM and compared, constant in 07"
+  - reg: "IR 233-235"
+    at: 0x07
+    kind: removed
+    before: "Battery debug words"
+    now: "Always 0: nothing writes them"
+    client: false
+    proof: static
+    evidence: "Serializers of both Apps run from seeded RAM and compared, and all references to the variables"
+  - reg: "IR 236"
+    at: 0x07
+    kind: removed
+    before: "The letters FC, half of FCAA"
+    now: "Always 0"
+    client: true
+    proof: emulated
+    evidence: "Serializers of both Apps run from seeded RAM and compared, constant in 06, never written in 07"
+  - reg: "IR 237"
+    at: 0x07
+    kind: meaning
+    before: "The letters AA, half of FCAA"
+    now: "The grid voltage type that the DSP found"
+    client: true
+    proof: static
+    evidence: "Serializers of both Apps run from seeded RAM and compared, then the writer read"
+  - reg: "IR 238-239"
+    at: 0x07
+    kind: removed
+    before: "The letters FCAA (IR 236-239 together)"
+    now: "Always 0"
+    client: false
+    proof: emulated
+    evidence: "Serializers of both Apps run from seeded RAM and compared, constant in 06, never written in 07"
+  - reg: "IR 240"
+    at: 0x07
+    kind: added
+    before: "Not served. A read answers with leftover data"
+    now: "Low bits: three AFCI module flags. High byte: repeated arc reports counted against HR 1020"
+    client: true
+    proof: static
+    evidence: "Serializer of 07 only; 06 stops at IR 239"
+  - reg: "IR 241"
+    at: 0x07
+    kind: added
+    before: "Not served. A read answers with leftover data"
+    now: "Always 0"
+    client: false
+    proof: static
+    evidence: "Serializer of 07 only; nothing writes the word"
+  - reg: "IR 62 b1"
+    at: 0x07
+    kind: condition
+    before: "AFCI communication warning after a missing answer"
+    now: "Same warning, set after 135 passes without an answer"
+    client: false
+    proof: static
+    evidence: "AFCI task of both images"
+  - reg: "IR 62 b2"
+    at: 0x07
+    kind: condition
+    before: "With HR 179 b2 set, the arc-fault warning clears after 120 passes"
+    now: "After 270 passes"
+    client: false
+    proof: static
+    evidence: "AFCI task of both images"
+  - reg: "HR 9"
+    at: 0x07
+    kind: default
+    before: "0x0600"
+    now: "0x0700"
+    client: true
+    proof: emulated
+    evidence: "Read frames on both"
+  - reg: "HR 10"
+    at: {dsp: 0x09}
+    kind: default
+    before: "Low byte 8 (DSP xx08)"
+    now: "Low byte 9 (DSP xx09)"
+    client: true
+    proof: emulated
+    evidence: "Version byte of record 0 from each DSP through both Apps"
+  - reg: "HR 19 b9-13"
+    at: 0x07
+    kind: side effect
+    before: "The brand code is kept over a restart as it is"
+    now: "On the first start after the update from 06, bits 9-12 become 4 and bit 13 is set, whatever was there (0x030C becomes 0x290C)"
+    client: true
+    proof: emulated
+    evidence: "Boot settings check run on the settings of 06"
+  - reg: "HR 22"
+    at: 0x07
+    kind: range
+    before: "1000-4500"
+    now: "1000-3700"
+    client: true
+    proof: emulated
+    evidence: "Write frames at each edge"
+  - reg: "HR 27"
+    at: 0x07
+    kind: range
+    before: "4500-5999"
+    now: "4500-4999"
+    client: true
+    proof: emulated
+    evidence: "Write frames at each edge. 06 lets the low frequency window reach 60 Hz"
+  - reg: "HR 200"
+    at: 0x07
+    kind: default
+    before: "0"
+    now: "0x1600"
+    client: false
+    proof: emulated
+    evidence: "Factory defaults and read frames"
+  - reg: "HR 222"
+    at: 0x07
+    kind: default
+    before: "1180, which is outside its own write range of 750-1130"
+    now: "750. The update from 06 also changes a stored 1180 to 750"
+    client: true
+    proof: emulated
+    evidence: "Factory defaults, boot settings check, write frames"
+  - reg: "HR 223"
+    at: 0x07
+    kind: condition
+    before: "Must be more than 5.0 V above HR 222. With the default HR 222 of 1180 every write is refused"
+    now: "The same rule, but with the default HR 222 of 750 it takes 800-1180"
+    client: true
+    proof: emulated
+    evidence: "Full value range on both"
+  - reg: "HR 181-182"
+    at: {dsp: 0x09}
+    kind: effect
+    before: "With Volt-Watt on, the power follows the voltage directly and returns as soon as the voltage falls (DSP xx08)"
+    now: "The DSP filters the voltage. In US grid type 1, once the voltage has passed HR 182 the power stays at the lowest point of the curve until the voltage is at or under HR 323 (DSP xx09)"
+    client: true
+    proof: static
+    evidence: "8aae2 (xx08) and 8ac7a (xx09)"
+  - reg: "HR 323"
+    at: 0x07
+    kind: added
+    before: "Not served: reads 0, every write refused"
+    now: "Volt-Watt return voltage, 0.1 V: 2300 up to HR 181. Default 2544. See HR 181. The update from 06 sets it to HR 181's value. Works only with DSP xx09"
+    client: true
+    proof: emulated
+    evidence: "Write frames, read-back and the settings frame: block 1, bytes 33-34. The effect is read from the code: 9ba25 and 8ac7a (xx09); xx08 doesn't read these bytes"
+  - reg: "HR 63"
+    at: {dsp: 0x09}
+    kind: effect
+    before: "The ramp of HR 63 also runs again when the rated power limit rises while the unit runs (DSP xx08)"
+    now: "HR 63 ramps after a connect only. HR 336 ramps later rises (DSP xx09)"
+    client: true
+    proof: static
+    evidence: "8b653 (xx08) and 8b838 (xx09), both only with HR 21 b6"
+  - reg: "HR 336"
+    at: 0x07
+    kind: added
+    before: "Not served: reads 0, every write refused"
+    now: "Power ramp while the unit runs, after the soft start: 1-1000, default 1000, probably 0.1 % of rated power per second. Works with HR 21 b6 and only with DSP xx09"
+    client: true
+    proof: emulated
+    evidence: "Write frames, read-back and settings frame block 6, bytes 36-37. The effect is read from 8b838 (xx09); the time unit is inferred from HR 63's, 60 times slower. xx08 doesn't read these bytes"
+  - reg: "HR 353"
+    at: 0x07
+    kind: added
+    before: "Not served: reads 0, every write refused"
+    now: "Command for a battery of brand code 3, sent over CAN: b0 and b1 not both on, b2-5 a duration code 0-8 for 15, 30, 60, 90, 120, 150, 180, 240 or 300. Higher bits are accepted"
+    client: true
+    proof: emulated
+    evidence: "All 65,536 values written; frame 0x35a read in the code"
+  - reg: "HR 262-322, 324-335, 337-352"
+    at: 0x07
+    kind: added
+    before: "Outside the image's table: read as 0, writes refused"
+    now: "In the table but unused: read as 0, writes refused"
+    client: false
+    proof: emulated
+    evidence: "Read and write frames on both"
+  - reg: "HR 1000"
+    at: 0x07
+    kind: side effect
+    before: "Accepts 1-2, but keeps reading 0 until an AFCI module was found"
+    now: "Accepts 1-2, reads back at once and marks the module as present, so HR 180 then shows its threshold (1 gives 40, 2 gives 10)"
+    client: true
+    proof: emulated
+    evidence: "Write and read frames"
+  - reg: "HR 1019"
+    at: 0x07
+    kind: removed
+    before: "Served, read-only"
+    now: "Reads 0, writes refused"
+    client: false
+    proof: static
+    evidence: "Serializer of 06 only"
+  - reg: "HR 1020"
+    at: 0x07
+    kind: added
+    before: "Reads 0, writes refused"
+    now: "Arc reports in a row before a fault is flagged: 1-255, default 1. The count is in IR 240's high byte"
+    client: true
+    proof: emulated
+    evidence: "Write frames at each edge, read-back, defaults"
+  - reg: "HR 1004-1017"
+    at: 0x07
+    kind: default
+    before: "0"
+    now: "0 on a new unit. The first start after the update from 06 fills them with AFCI parameters. Read-only on both"
+    client: false
+    proof: emulated
+    evidence: "Factory defaults and boot settings check"
+  - reg: "HR 21 b1"
+    at: 0x07
+    kind: default
+    before: "Off for grid type 1 (US)"
+    now: "On for grid type 1 (US). Takes effect when the grid type is set"
+    client: true
+    proof: emulated
+    evidence: "Grid type routines 08020610 (06) and 08020ce4 (07) called for each type"
+  - reg: "HR 179 b4"
+    at: 0x07
+    kind: default
+    before: "Volt-Watt off for grid type 3 (US)"
+    now: "Volt-Watt on for grid type 3 (US). Takes effect when the grid type is set"
+    client: true
+    proof: emulated
+    evidence: "As HR 21 b1"
+  - reg: "HR 0-1"
+    at: 0x07
+    kind: effect
+    before: "Rating codes 10 and 11 mean 14.5 and 15.5 kW"
+    now: "14.0 and 15.0 kW. It moves the percent scaling and the kW limits for those two codes only"
+    client: true
+    proof: static
+    evidence: "Rating tables of both images; 144 combinations of HR 0 and HR 1 run through write and boot check show no other difference"
+  - reg: "HR 65"
+    at: {dsp: 0x09}
+    kind: effect
+    before: "Test mode 5 of the DSP forces it to 90 %, mode 6 to 100 % (DSP xx08)"
+    now: "Mode 5 no longer does, mode 6 forces 90 % (DSP xx09). Normal running is unchanged"
+    client: false
+    proof: static
+    evidence: "Settings parsers 9b020 (xx08) and 9ba25 (xx09)"
+same:
+  - {reg: "IR 0-5, 6 b7, 7-12, 13 b0-7, 14-49, 54-61, 62 b0, 62 b3-15, 63-76, 77 b0, 77 b2-15, 78-79", from: 0x06, to: 0x07, how: "06 and 07 give the same registers from the same RAM and from 300 random DSP frames per record; the fillers are unchanged instructions or were read"}
+  - {reg: "IR 108-122, 124-146, 147 b0-7, 148-149, 153-154, 161-162, 170-173, 185-232", from: 0x06, to: 0x07, how: "As above"}
+  - {reg: "IR 155-160, 163-169", from: 0x06, to: 0x07, how: "Same position. Words of the daily energy block that nothing counts up on either"}
+  - {reg: "IR 174-184", from: 0x06, to: 0x07, how: "Two sources on both: self-calibration values, or debug words after HR 7 = 1 is written. The calibration handler is identical (08026bf4 in 06, 0803954c in 07)"}
+  - {reg: "IR 5000-5126", from: 0x06, to: 0x07, how: "Identical read paths and windows; parsers differ only in the brands listed under IR 80-107"}
+  - {reg: "HR 5000-5017, 5100-5104", from: 0x06, to: 0x07, how: "Identical read paths and windows; parsers differ only in the brands listed under IR 80-107"}
+  - {reg: "HR 0-8, 11-21, 23-26, 28-180, 183-199, 201-221, 224-261", from: 0x06, to: 0x07, how: "22,320 random write frames on 613 registers and a ladder of values on every register: same answers, limits and read-back. 2,487 accepted writes give byte-identical settings frames to the DSP"}
+  - {reg: "HR 500-723", from: 0x06, to: 0x07, how: "Read-only, unchanged code. A read always returns data from the start of its block, 500 or 612, whatever the start address, on both"}
+  - {reg: "HR 1001-1018", from: 0x06, to: 0x07, how: "Same position, writes refused on both"}
+open:
+  - {reg: "IR 1-49, 54-79, 108-175", why: "The DSP images xx08 and xx09 fill these from the same variables in the same records (324 frames, only IR 123 and the version differ). 475 of 556 functions are unchanged. Of the changed ones that produce readings, eight were run side by side on 6-30 random states without a difference outside the generator gate and IR 144; the rest (among them 84ff3, 8c796, 8b852, a0640) were read only"}
+  - {reg: "IR 144 b8-15", why: "The limit reason differed in 3 of 6 random states: the DSP xx09 reworked the charge current limit (94de1 in xx08, 95610 in xx09). The codes are the same 0-6; when each shows wasn't worked out"}
+  - {reg: "IR 151", why: "What exactly codes 2-13 stand for. The conditions were read, their names are not known"}
+  - {reg: "IR 6 b2-4", why: "Whether these trips ever show in normal running"}
+  - {reg: "IR 80-107", why: "No battery was emulated. Which brand codes 06 polls over RS485 is from the code only"}
+  - {reg: "HR 336", why: "The unit: it rests on how often the DSP calls the routine, which wasn't measured"}
+  - {reg: "HR 353", why: "What the brand 3 battery does with the command. The unit of the duration is not proven (seconds or minutes)"}
+  - {reg: "HR 23-67, 91-97, 121-136, 176-193", why: "How the DSP acts on them was compared for the parser and for every function that reads another set of settings, not by running the control loops. DSP xx09 also changed controller gains and one limit constant (1300 to 1200) that no register shows"}
+  - {reg: "HR 9", why: "That App 06 always ships with DSP xx08 and App 07 with xx09 is assumed from the file dates. The DSP changes (IR 6, 13, 123, 151, HR 63, 181, 323, 336) follow HR 10, not HR 9"}

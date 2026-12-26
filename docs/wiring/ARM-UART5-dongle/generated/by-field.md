@@ -148,7 +148,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `EpsRetryCountdown` | Seconds until the inverter tries again after an overload of the backup (EPS) output. The name is ours. | — | **IR 175** | — | IR 175 | — | [off-grid-output](../topics/off-grid-output.md) |
 | `GenVoltL1N` | Generator voltage, L1 to neutral. Reads 0 under 10.0 V. | **IR 195** | — | **IR 195** | — | — | [generator](../topics/generator.md) |
 | `GenVoltL2N` | Generator voltage, L2 to neutral. Reads 0 under 10.0 V. | **IR 196** | — | **IR 196** | — | — | [generator](../topics/generator.md) |
-| `PowerSlot` | Eight internal powers. Which ones isn't traced. The name is ours. | IR 197-204 | — | IR 197-204 | — | — | [diagnostics](../topics/diagnostics.md) |
+| `PowerSlot` | Power per leg, as the DSP sends it. 197-198: inverter output, L1 and L2. 199-200: the same while power flows in. 201-202: grid export. 203-204: grid import. That each pair is L1 and L2 is inferred. The name is ours. | IR 197-204 | — | IR 197-204 | — | — | [diagnostics](../topics/diagnostics.md) |
 | `Word210` | An internal word, changed on the way out in a way that isn't decoded. The name is ours. | IR 210 | — | IR 210 | IR 210 | — | [diagnostics](../topics/diagnostics.md) |
 | `Peps_port` | Power out of the backup (EPS) port, on-grid and off-grid. | **IR 211** | — | **IR 211** | — | — | [load-power](../topics/load-power.md) |
 | `Pgrid_side` | Load on the grid side: the on-grid load without the smart load (Psmart) and the EPS port (Peps_port). Never negative. | **IR 212** | — | **IR 212** | — | — | [load-power](../topics/load-power.md) |
@@ -192,8 +192,8 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `PackName` | The battery pack's name in ASCII, two characters per register, the first in the low byte. Some batteries send their serial number, so treat it as private. The high byte of the last register isn't text: it is the pack number, from 0. | **IR 5019+30k x4** | **IR 5019+30k x4** | **IR 5019+30k x4** | IR 5019+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
 | `GenVolt` | Voltage at the generator port. | **IR 121** | **IR 121** | **IR 121** | **IR 121** | **IR 3** | [generator](../topics/generator.md), [gridboss-voltages-powers](../topics/gridboss-voltages-powers.md) |
 | `GenFreq` | Frequency at the generator port. | **IR 122** | **IR 122** | **IR 122** | **IR 122** | **IR 130** | [generator](../topics/generator.md), [gridboss-status](../topics/gridboss-status.md) |
-| `GenPower` | Power at the GEN port. The port also carries AC-coupled PV, so it isn't always a generator's. | — | **IR 123** | IR 123? | **IR 123** | — | [generator](../topics/generator.md) |
-| `Egen_day` | Today's energy at the GEN port, from the same power as GenPower. | — | **IR 124** | IR 124? | **IR 124** | **IR 50** | [generator](../topics/generator.md), [gridboss-energy](../topics/gridboss-energy.md) |
+| `GenPower` | Power at the GEN port. The port also carries AC-coupled PV, so it isn't always a generator's. | — | **IR 123** | — | **IR 123** | — | [generator](../topics/generator.md) |
+| `Egen_day` | Today's energy at the GEN port, from the same power as GenPower. | — | **IR 124** | — | **IR 124** | **IR 50** | [generator](../topics/generator.md), [gridboss-energy](../topics/gridboss-energy.md) |
 | `Egen_all` | Lifetime energy at the GEN port, counted as Egen_day. | — | **IR 125** | — | **IR 125** | **IR 84** | [generator](../topics/generator.md), [gridboss-energy](../topics/gridboss-energy.md) |
 | `VgridL1N` | Split-phase grid voltage, L1 to neutral. | **IR 193** | **IR 140** | **IR 193** | IR 140 | — | [grid](../topics/grid.md), [arc-fault](../topics/arc-fault.md) |
 | `VgridL2N` | Split-phase grid voltage, L2 to neutral. | **IR 194** | **IR 141** | **IR 194** | IR 141 | — | [grid](../topics/grid.md), [arc-fault](../topics/arc-fault.md) |
@@ -212,8 +212,8 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `AFCI_MaxArcCH2` | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. | IR 150 | IR 150? | IR 150 | — | — | [arc-fault](../topics/arc-fault.md) |
 | `AFCI_MaxArcCH3` | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. | IR 151 | IR 151? | IR 151 | — | — | [arc-fault](../topics/arc-fault.md) |
 | `AFCI_MaxArcCH4` | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. | IR 152 | IR 152? | IR 152 | — | — | [arc-fault](../topics/arc-fault.md) |
-| `UptimeSeconds` | Free-running seconds counter that wraps at 65536. | IR 123 | — | — | — | — | [generator](../topics/generator.md) |
-| `StatusBytes` | Two unrelated status bytes. | IR 124 | — | — | — | — | [generator](../topics/generator.md) |
+| `UptimeSeconds` | Free-running seconds counter that wraps at 65536. | IR 123 | — | IR 123 | — | — | [generator](../topics/generator.md) |
+| `StatusBytes` | Two unrelated status bytes. | IR 124 | — | IR 124 | — | — | [generator](../topics/generator.md) |
 | `ArmFlags` | The communication CPU's own flag word. Only some bits are known. | IR 125 | — | IR 125 | — | — | [generator](../topics/generator.md) |
 | `InvRecCurrLimit` | Two current limits, one byte each. Manufacturer debug data. | — | IR 142 | — | IR 142 | — | [arc-fault](../topics/arc-fault.md) |
 | `DisChgCurrLimit` | Two current limits, one byte each. Manufacturer debug data. | — | IR 143 | — | IR 143 | — | [arc-fault](../topics/arc-fault.md) |
@@ -617,10 +617,10 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `Port4RelayCloseCount` | Times the relay of smart port 4 has been told to close since the last restart. | — | — | — | — | IR 503 | [gridboss-status](../topics/gridboss-status.md) |
 | `GridRelayCloseCount` | Times the grid relay has been told to close. | — | — | — | — | IR 504 | [gridboss-status](../topics/gridboss-status.md) |
 | `GenRelayCloseCount` | Times the generator relay has been told to close. | — | — | — | — | IR 505 | [gridboss-status](../topics/gridboss-status.md) |
-| `Port1TripCount` | Over-current trips of smart port 1. On IAAB-16, load shedding counts here too. | — | — | — | — | IR 506 | [gridboss-status](../topics/gridboss-status.md) |
-| `Port2TripCount` | Over-current trips of smart port 2. On IAAB-16, load shedding counts here too. | — | — | — | — | IR 507 | [gridboss-status](../topics/gridboss-status.md) |
-| `Port3TripCount` | Over-current trips of smart port 3. On IAAB-16, load shedding counts here too. | — | — | — | — | IR 508 | [gridboss-status](../topics/gridboss-status.md) |
-| `Port4TripCount` | Over-current trips of smart port 4. On IAAB-16, load shedding counts here too. | — | — | — | — | IR 509 | [gridboss-status](../topics/gridboss-status.md) |
+| `Port1TripCount` | Over-current trips of smart port 1. From IAAB-14 on, load shedding counts here too. | — | — | — | — | IR 506 | [gridboss-status](../topics/gridboss-status.md) |
+| `Port2TripCount` | Over-current trips of smart port 2. From IAAB-14 on, load shedding counts here too. | — | — | — | — | IR 507 | [gridboss-status](../topics/gridboss-status.md) |
+| `Port3TripCount` | Over-current trips of smart port 3. From IAAB-14 on, load shedding counts here too. | — | — | — | — | IR 508 | [gridboss-status](../topics/gridboss-status.md) |
+| `Port4TripCount` | Over-current trips of smart port 4. From IAAB-14 on, load shedding counts here too. | — | — | — | — | IR 509 | [gridboss-status](../topics/gridboss-status.md) |
 | `GridOCPCount` | Grid port over-current trips. | — | — | — | — | IR 510 | [gridboss-status](../topics/gridboss-status.md) |
 | `GenOCPCount` | Generator over-current trips. | — | — | — | — | IR 511 | [gridboss-status](../topics/gridboss-status.md) |
 | `NBLoadOCPCount` | Non-backup load over-current trips. | — | — | — | — | IR 512 | [gridboss-status](../topics/gridboss-status.md) |
@@ -660,7 +660,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `InverterModel_L` | The inverter's own HR 0, received over CAN. Bits 8-9 are its battery type: 0 none, 1 lead-acid, 2 lithium. | — | — | — | — | IR 586 | [gridboss-status](../topics/gridboss-status.md) |
 | `BatteryPermission` | OR of one byte from each of up to three inverters. Bit 0: the battery may charge. Bit 1: it may discharge. | — | — | — | — | IR 587 | [gridboss-status](../topics/gridboss-status.md) |
 | `GenWarmUpDone` | 1 once the generator has given good output for the time in HR 226. | — | — | — | — | IR 588 | [gridboss-status](../topics/gridboss-status.md) |
-| `SettingsVersion` | 7 on IAAB-16, 5 on IAAB-13. | — | — | — | — | IR 589 | [gridboss-status](../topics/gridboss-status.md) |
+| `SettingsVersion` | 7 on IAAB-16, 6 on IAAB-14, 5 on IAAB-13. | — | — | — | — | IR 589 | [gridboss-status](../topics/gridboss-status.md) |
 | `SamplesPerCycle` | 320 at 60 Hz, 384 at 50 Hz. | — | — | — | — | IR 590 | [gridboss-status](../topics/gridboss-status.md) |
 | `SamplesPerCycle_grid` | The same number for the grid. | — | — | — | — | IR 591 | [gridboss-status](../topics/gridboss-status.md) |
 | `SamplesPerCycle_gen` | The same number for the generator. | — | — | — | — | IR 592 | [gridboss-status](../topics/gridboss-status.md) |
@@ -711,7 +711,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `SmartLoadBySOCVolt` | One bit per port. The port follows its start and end SOC or voltage and ignores the time windows. | — | — | — | — | **HR 2101 b1-4** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `SmartLoadByTimeAndSOCVolt` | One bit per port. The port is on only inside a time window and while SOC or voltage is above the end value. | — | — | — | — | **HR 2101 b5-8** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `InverterCommBypass` | Hides warning W000, bypasses the generator SOC and voltage control, fixes AC couple to on with grid and off without, and forces the busbar protection off. | — | — | — | — | HR 2102 b0 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
-| `GridWarningOff` | Stops the no-grid warning W016 and, on IAAB-16, clears W017 and W018. | — | — | — | — | HR 2102 b1 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
+| `GridWarningOff` | Hides the grid warnings W016, W017 and W018. No effect before IAAB-14. | — | — | — | — | HR 2102 b1 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `ShedPriority` | Four bits per port, port 1 lowest. Bits 0-1 are the rank: 0 highest priority, 1 high, 2 low, 3 lowest, and the lowest priority is shed first. Bit 2 marks a port to shed only after the unmarked ones. | — | — | — | — | **HR 2103** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `ShedPowerLimit` | When the smart loads together draw more than this, ports are switched off one at a time. | — | — | — | — | HR 2104 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `LastSave_YearMonth` | Packed like HR 12: year low, month high. | — | — | — | — | HR 2105 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |

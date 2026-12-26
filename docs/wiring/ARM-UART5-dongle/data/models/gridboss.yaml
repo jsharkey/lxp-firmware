@@ -424,7 +424,7 @@ HR:
   225: {field: GenRemoteStart, unit: bool, scale: 1, decimals: 0, rating: high, range: {write: 0-1}, default: 0, note: "Keeps the low byte of a larger value."}
   226: {field: GenWarmUpTime, unit: s, scale: 1, decimals: 0, rating: high, range: {write: 30-600, site: 30-600, app: 30-600}, default: 120}
   227: {field: GenCoolDownTime, unit: s, scale: 1, decimals: 0, rating: high, range: {write: 30-600, app: 30-600}, default: 120}
-  228: {field: GenRemoteOffTime, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 5-30, site: 5-20, app: 5-30}, default: 20}
+  228: {field: GenRemoteOffTime, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 5-30, site: 5-20, app: 5-30}, default: 20, note: "On App 0x11 and 0x13 a time over 21 min never ends."}
   229 b0-3: {field: SmartLoadEnable, unit: bits, scale: 1, decimals: 0, rating: high, range: {write: 0-15}, default: 0, note: "An enable for the wrong port mode is acknowledged and dropped."}
   229 b4-7: {field: SmartLoadGridAlwaysOn, unit: bits, scale: 1, decimals: 0, rating: high, range: {write: 0-15}, default: 0}
   229 b8-11: {field: ACCoupleEnable, unit: bits, scale: 1, decimals: 0, rating: high, range: {write: 0-15}, default: 0, note: "An enable for the wrong port mode is acknowledged and dropped."}
@@ -469,22 +469,22 @@ HR:
   318: {field: GridFrequency, unit: enum, scale: 1, decimals: 0, rating: high, range: {write: 0-1, app: 0-1}, default: 1}
   319: {field: LeftoverWord319, rating: inherited, range: {write: 0-65535}, default: 0}
   320: {field: RestartRequest, unit: bool, scale: 1, decimals: 0, rating: low, range: {write: 0-1}, default: 0}
-  321: {field: BusbarRating, unit: A, scale: 1, decimals: 0, rating: high, range: {write: 50-5000}, default: 240, note: "IAAB-13 accepts 0-8000."}
+  321: {field: BusbarRating, unit: A, scale: 1, decimals: 0, rating: high, range: {write: 50-5000}, default: 240, note: "On App 0x11 and 0x13 the unit is 0.1 A, not A. 0x14 still has the default 8000, so its protection never trips."}
   322: {field: PendingSaveMask, unit: bits, scale: 1, decimals: 0, rating: low, range: {write: ignored}, default: 0}
   2002: {field: SmartPortMode_alias, unit: bits, scale: 1, decimals: 0, rating: high}
   2003-2098: {field: SmartPort_alias, rating: medium, note: "Ranges and defaults as at the first address."}
   2099: {field: BusbarRating_alias, unit: A, scale: 1, decimals: 0, rating: high, range: {write: 50-5000}, default: 240}
   2100: {field: RestartRequest_alias, unit: bool, scale: 1, decimals: 0, rating: low, range: {write: 0-1}}
-  2101 b0: {field: BusbarProtectionEn, unit: bool, scale: 1, decimals: 0, rating: medium, range: {write: 0-1}, default: 0}
+  2101 b0: {field: BusbarProtectionEn, unit: bool, scale: 1, decimals: 0, rating: medium, range: {write: 0-1}, default: 0, note: "Before App 0x14 the protection always works, and this bit only picks what it measures."}
   2101 b1-4: {field: SmartLoadBySOCVolt, unit: bits, scale: 1, decimals: 0, rating: high, range: {write: 0-15}, default: 0}
-  2101 b5-8: {field: SmartLoadByTimeAndSOCVolt, unit: bits, scale: 1, decimals: 0, rating: high, range: {write: 0-15}, default: 0}
+  2101 b5-8: {field: SmartLoadByTimeAndSOCVolt, unit: bits, scale: 1, decimals: 0, rating: high, range: {write: 0-15}, default: 0, note: "No effect before App 0x14."}
   2102 b0: {field: InverterCommBypass, unit: bool, scale: 1, decimals: 0, rating: low, range: {write: 0-1, app: 0-1}, default: 0, note: "EG4 Connect calls it the installation location: 0 at the meter, 1 at the main panel."}
   2102 b1: {field: GridWarningOff, unit: bool, scale: 1, decimals: 0, rating: low, range: {write: 0-1}, default: 0}
-  2103: {field: ShedPriority, unit: bits, scale: 1, decimals: 0, rating: high, default: 12816, note: "The default is 0x3210. The ranks must all differ. Needs IAAB-16."}
-  2104: {field: ShedPowerLimit, unit: kW, scale: 0.1, decimals: 1, rating: medium, range: {write: 10-65535}, default: 800, note: "Needs IAAB-16."}
-  2105: {field: LastSave_YearMonth, rating: low, range: {write: ignored}, default: 0, note: "Needs IAAB-16."}
-  2106: {field: LastSave_DayHour, rating: low, range: {write: ignored}, default: 0, note: "Needs IAAB-16."}
-  2107: {field: LastSave_MinuteSecond, rating: low, range: {write: ignored}, default: 0, note: "Needs IAAB-16."}
+  2103: {field: ShedPriority, unit: bits, scale: 1, decimals: 0, rating: high, default: 12816, note: "The default is 0x3210. The ranks must all differ. Needs App 0x14."}
+  2104: {field: ShedPowerLimit, unit: kW, scale: 0.1, decimals: 1, rating: medium, range: {write: 10-65535}, default: 800, note: "Needs App 0x14."}
+  2105: {field: LastSave_YearMonth, rating: low, range: {write: ignored}, default: 0, note: "Needs App 0x14."}
+  2106: {field: LastSave_DayHour, rating: low, range: {write: ignored}, default: 0, note: "Needs App 0x14."}
+  2107: {field: LastSave_MinuteSecond, rating: low, range: {write: ignored}, default: 0, note: "Needs App 0x14."}
   4097-4121: {field: CalibVI, rating: low, default: 1024, note: "Reads 922-1229. ⚠️ A write is a reference reading, not a gain, and is refused if the gain would leave 0.90-1.20."}
   4122-4137: {field: CalibPower, rating: low, default: 1024, note: "Reads 922-1229. ⚠️ A write is a reference reading, not a gain, and is refused if the gain would leave 0.90-1.20."}
   4500: {field: ManualOutputs, unit: bool, scale: 1, decimals: 0, rating: low, range: {write: 0-1}, default: 0, note: "0 after a restart."}
@@ -532,5 +532,5 @@ renumbered:
   - version: 0x11
     space: IR
     at: {567-583: 132, 585-593: 152, 595-599: 162}
-    not_served: "500-519, 555-566, 584"
-    note: "Reads from IR 500 up are answered with leftover data. The matches of IR 578, 579, 597 and 599 are weak, and IR 596's is by position."
+    not_served: "500-519, 555-566"
+    note: "Reads from IR 500 up are answered with leftover data. IR 144 also holds IR 584, IR 149-150 hold IR 555-556 (0 in later versions), and IR 151 has over-current trip bits that later versions don't have."

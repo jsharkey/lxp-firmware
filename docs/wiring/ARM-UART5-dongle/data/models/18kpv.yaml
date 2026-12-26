@@ -16,21 +16,21 @@ IR:
   10: {field: Pcharge, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "battery W, VP `5018`", note: "Non-zero only in states that charge."}
   11: {field: Pdischarge, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "battery W, VP `5018`", note: "Non-zero only in states that discharge."}
   12: {field: VacR, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "grid V, VP `5034`"}
-  13 b0-7: {field: NoDisChgReason, scale: 1, decimals: 0, rating: high, note: "Both reasons are here, as the two decimal digits that the LCD shows. No screen shows the high byte, so it has no name. The codes aren't decoded."}
+  13 b0-7: {field: NoDisChgReason, scale: 1, decimals: 0, rating: high, note: "Both reasons are here, as the two decimal digits that the LCD shows. No screen shows the high byte, so it has no name. The codes aren't decoded. Before App 0x17 the two bytes of IR 13 are the other way round."}
   14: {field: GridOnOffCount, scale: 1, decimals: 0, rating: high, traced: true}
   15: {field: Fac, unit: Hz, scale: 0.01, decimals: 2, rating: very high, traced: true, home: "grid Hz, VP `5035`"}
   16: {field: Pinv, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home_note: "user override: never on home; evidence alone: yes, inverter flow arrow VP `5045`", note: "Non-zero only in states that invert."}
   17: {field: Prec, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home_note: "user override: never on home; evidence alone: yes, inverter flow arrow VP `5045`", note: "Non-zero only in states that charge from AC."}
   18: {field: IinvRMS, unit: A, scale: 0.01, decimals: 2, rating: low, note: "Its source isn't traced."}
-  19: {field: PF, scale: 0.001, decimals: 3, rating: low, note: "Its source isn't traced."}
+  19: {field: PF, scale: 0.001, decimals: 3, rating: low, note: "Not a measurement: the DSP sends a fixed 2000 from version 0x0E on. Only DSP 0x09 sends a real value, the power factor it was told to keep."}
   20: {field: VepsR, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "UPS V, VP `505B`"}
   21: {field: ExitReason1, scale: 1, decimals: 0, rating: high, traced: true}
   22: {field: ExitReason2, scale: 1, decimals: 0, rating: high, traced: true}
   23: {field: Feps, unit: Hz, scale: 0.01, decimals: 2, rating: very high, traced: true, home: "UPS Hz, VP `505E`"}
-  24: {field: Peps, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "UPS W, VP `505F`"}
+  24: {field: Peps, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "UPS W, VP `505F`", note: "From App 0x1E, on the parallel master or with a GridBOSS: the group load divided by the number of units."}
   25: {field: Seps, unit: VA, scale: 1, decimals: 0, rating: very high, traced: true}
-  26: {field: Ptogrid, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "grid W, VP `503A`"}
-  27: {field: Ptouser, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "grid W, VP `503A`"}
+  26: {field: Ptogrid, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "grid W, VP `503A`", note: "From App 0x26, with HR 1 bit 0 on and bit 3 off: the mean of the last 100 samples, and 0 until there are 100."}
+  27: {field: Ptouser, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "grid W, VP `503A`", note: "From App 0x26 averaged like IR 26."}
   28: {field: Epv1_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "summed into `PV Energy` Today, VP `500C`"}
   29: {field: Epv2_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "summed into `PV Energy` Today, VP `500C`"}
   30: {field: Epv3_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "summed into `PV Energy` Today, VP `500C`"}
@@ -39,8 +39,8 @@ IR:
   33: {field: Echg_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "`Charge Energy` Today, VP `501E`", note: "Counted in the charging states."}
   34: {field: Edischg_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "Counted in states 0x10, 0x14, 0x40 and 0xC0."}
   35: {field: Eeps_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "Counted in states 0x40, 0x80, 0x88 and 0xC0."}
-  36: {field: Etogrid_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "`Export` Today, VP `5040`", note: "Counted in any state while the power is over 100 W."}
-  37: {field: Etouser_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "Counted in any state while the power is over 100 W."}
+  36: {field: Etogrid_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "`Export` Today, VP `5040`", note: "Counted in any state while the power is over 100 W. App 0x0A and 0x0D count from 50 W."}
+  37: {field: Etouser_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "Counted in any state while the power is over 100 W. App 0x0A and 0x0D count from 50 W."}
   38: {field: Vbus1, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "In the state the emulator boots in, the same RAM feeds the LCD's VbusN."}
   39: {field: Vbus2, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true}
   40: {field: Epv1_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "summed into `PV Energy` Total, VP `500D`"}
@@ -51,8 +51,8 @@ IR:
   50: {field: Echg_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "`Charge Energy` Total, VP `501F`"}
   52: {field: Edischg_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true}
   54: {field: Eeps_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true}
-  56: {field: Etogrid_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "`Export` Total, VP `5041`"}
-  58: {field: Etouser_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  56: {field: Etogrid_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "`Export` Total, VP `5041`", note: "From App 0x1E, with a WattNode meter: the meter's own total."}
+  58: {field: Etouser_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "From App 0x1E, with a WattNode meter: the meter's own total."}
   60: {field: FaultCode, unit: bits, scale: 1, decimals: 0, rating: very high, traced: true, home: "status icon VP `5010`: `Error` if any fault bit, else `Notice` if any warning bit, else `Normal`", flags: {
     0: [Internal communication fault 1, very high], 1: [Model fault, very high], 2: unused, 3: unused, 4: [Fault A,
     medium], 5: [Fault B, medium], 6: [Fault C, medium], 7: [Fault D, medium], 8: [Parallel communication fault, very
@@ -96,16 +96,16 @@ IR:
   77 b0: {field: ACInputType, unit: enum, scale: 1, decimals: 0, rating: high, home: "pylon / generator icon, VP `5031`"}
   77 b1: {field: ACCoupleFlow, unit: bool, rating: low, home: "AC-couple block arrow VP `50AA`, from the same bit of `0x200098e1`", note: "The LCD draws its AC-couple arrow from this bit. What sets it isn't traced."}
   77 b2: {field: ACCoupleActive, unit: bool, rating: high, traced: true, home: "AC-couple block icon VP `505A`, icon 382, from the same setting bit `0x200089b7` bit 3", note: "A copy of the enable setting (HR 179 bit 11) only."}
-  77 b3: {field: SmartLoadFlow, unit: bool, rating: low, unconfirmed: true}
-  77 b4: {field: SmartLoadActive, unit: bool, rating: low, unconfirmed: true}
+  77 b3: {field: SmartLoadFlow, unit: bool, rating: low, unconfirmed: true, note: "Always 0 before App 0x20. From then on: the smart load draws more than 135 W."}
+  77 b4: {field: SmartLoadActive, unit: bool, rating: low, unconfirmed: true, note: "Always 0 before App 0x20. From then on: a copy of the enable setting (HR 179 bit 13)."}
   77 b5: {field: StatusBit77_5, unit: bool, rating: low, unconfirmed: true}
   77 b6-15: {field: StatusBits77_6, unit: bits, rating: low}
-  78: {field: Word78, rating: low, home_note: "user override: not on home; evidence alone: no, only a `trace18k.py` lead for icon VP `50AC`"}
-  79: {field: BatPackGroups, scale: 1, decimals: 0, rating: low, unconfirmed: true}
+  78: {field: Word78, rating: low, home_note: "user override: not on home; evidence alone: no, only a `trace18k.py` lead for icon VP `50AC`", note: "A 16-bit word from App 0x17, one byte before."}
+  79: {field: BatPackGroups, scale: 1, decimals: 0, rating: low, unconfirmed: true, note: "From App 0x0E the low byte is the number of battery pack groups."}
   80: {field: BatTypeEcho, rating: low, home_note: "user override: not on home; evidence alone: no, only a `trace18k.py` lead for battery icon VP `5015`", unconfirmed: true}
   81: {field: MaxChgCurr, unit: A, scale: 0.1, decimals: 1, rating: very high, traced: true}
   82: {field: MaxDischgCurr, unit: A, scale: 0.1, decimals: 1, rating: very high, traced: true}
-  83: {field: ChargeVoltRef, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  83: {field: ChargeVoltRef, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "From App 0x26, with lead-acid: the charge voltage in use."}
   84: {field: DischgCutVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true}
   96: {field: BatParallelNum, unit: count, scale: 1, decimals: 0, rating: low, note: "Not traced."}
   97: {field: BatCapacity, unit: Ah, scale: 1, decimals: 0, rating: very high, traced: true}
@@ -116,19 +116,19 @@ IR:
   102: {field: MinCellVolt_BMS, unit: V, scale: 0.001, decimals: 3, rating: very high, traced: true}
   103: {field: MaxCellTemp_BMS, unit: °C, scale: 0.1, decimals: 1, rating: very high, traced: true}
   104: {field: MinCellTemp_BMS, unit: °C, scale: 0.1, decimals: 1, rating: very high, traced: true}
-  105: {field: BMSFWUpdateState, decimals: 0, rating: low, unconfirmed: true, note: "Packed status bytes, not traced."}
-  106: {field: CycleCnt_BMS, unit: count, scale: 1, decimals: 0, rating: very high, traced: true}
+  105: {field: BMSFWUpdateState, decimals: 0, rating: low, unconfirmed: true, note: "Packed status bytes, not traced. One update-state byte before App 0x13."}
+  106: {field: CycleCnt_BMS, unit: count, scale: 1, decimals: 0, rating: very high, traced: true, note: "From App 0x13. Before, it is packed status bits."}
   107: {field: BatVoltSample_INV, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true}
   108: {field: T1, unit: °C, scale: 0.1, decimals: 1, rating: high, traced: true, note: "The LCD's T3: the high-voltage DC board, BDC(H)."}
   113 b0-1: {field: MasterOrSlave, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, home: "parallel box `Role`", values: {1: master, 2: slave}}
   113 b2-3: {field: SingleOrThreePhase, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, home: "parallel box `Phase`"}
   113 b8-15: {field: ParallelNum, unit: count, scale: 1, decimals: 0, rating: very high, traced: true, home: "parallel box `Pnum`", note: "The manual allows up to 10 units."}
-  114: {field: Pload_home, unit: W, scale: 1, decimals: 0, rating: high, traced: true, home: "house W, VP `504D`"}
+  114: {field: Pload_home, unit: W, scale: 1, decimals: 0, rating: high, traced: true, home: "house W, VP `504D`", note: "From App 0x21, with two or more units in parallel: the group's load divided by the number of units."}
   115: {field: SerialNumber, unit: ASCII, rating: high, traced: true}
   120: {field: VBusP, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true}
-  121: {field: GenVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true}
-  122: {field: GenFreq, unit: Hz, scale: 0.01, decimals: 2, rating: very high, traced: true}
-  123: {field: GenPower, unit: W, scale: 1, decimals: 0, rating: high, home: "grid-block W, VP `503A`, while the AC input is a generator; `Pgen` W, VP `5056`, while AC couple is enabled", note: "The generator's power on generator input, the AC-coupled power while AC couple is on. Which of the two it carries in mixed cases isn't proven."}
+  121: {field: GenVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "From App 0x21, with the generator as AC input and HR 110 bit 2 on: the grid input's value."}
+  122: {field: GenFreq, unit: Hz, scale: 0.01, decimals: 2, rating: very high, traced: true, note: "From App 0x21, with the generator as AC input and HR 110 bit 2 on: the grid input's value."}
+  123: {field: GenPower, unit: W, scale: 1, decimals: 0, rating: high, home: "grid-block W, VP `503A`, while the AC input is a generator; `Pgen` W, VP `5056`, while AC couple is enabled", note: "The generator's power on generator input, the AC-coupled power while AC couple is on. Which of the two it carries in mixed cases isn't proven. From App 0x1F only inbound power; outbound goes to IR 232."}
   124: {field: Egen_day, unit: kWh, scale: 0.1, decimals: 1, rating: high, note: "Counted while a generator is the AC input or AC coupling is engaged, above 100 W."}
   125: {field: Egen_all, unit: kWh, scale: 0.1, decimals: 1, rating: high, note: "Counted as IR 124."}
   127: {field: EPSVoltL1N, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true}
@@ -141,29 +141,29 @@ IR:
   134: {field: EepsL2N_day, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true}
   135: {field: EepsL1N_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true}
   137: {field: EepsL2N_all, unit: kWh, scale: 0.1, decimals: 1, rating: very high, traced: true}
-  139: {field: ReactivePower, rating: low, unconfirmed: true, note: "Not traced."}
-  140: {field: VgridL1N, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true}
-  141: {field: VgridL2N, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true}
-  142: {field: InvRecCurrLimit, unit: A, scale: 1, decimals: 0, rating: {name: high, unit: medium}}
-  143: {field: DisChgCurrLimit, unit: A, scale: 1, decimals: 0, rating: {name: high, unit: medium}}
-  144: {field: LimitReason, rating: high, traced: true}
-  145: {field: StatusPre_SubStatus, unit: raw, scale: 1, decimals: 0, rating: high, traced: true}
+  139: {field: ReactivePower, rating: low, unconfirmed: true, note: "Reactive power from App 0x18, worked out from apparent and active power. Before, it is an internal flag word."}
+  140: {field: VgridL1N, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, note: "Only from App 0x17: 0 on 0x0D-0x16, and something else on 0x0A."}
+  141: {field: VgridL2N, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, note: "Only from App 0x17: 0 on 0x0D-0x16, and something else on 0x0A."}
+  142: {field: InvRecCurrLimit, unit: A, scale: 1, decimals: 0, rating: {name: high, unit: medium}, note: "Only from App 0x17: 0 on 0x0D-0x16, and something else on 0x0A."}
+  143: {field: DisChgCurrLimit, unit: A, scale: 1, decimals: 0, rating: {name: high, unit: medium}, note: "Only from App 0x17: 0 on 0x0D-0x16, and something else on 0x0A."}
+  144: {field: LimitReason, rating: high, traced: true, note: "Only from App 0x17: 0 on 0x0D-0x16, and something else on 0x0A."}
+  145: {field: StatusPre_SubStatus, unit: raw, scale: 1, decimals: 0, rating: high, traced: true, note: "Only from App 0x17: 0 on 0x0D-0x16, and something else on 0x0A."}
   # Served, but the name is only the Modbus PDF's and nothing confirms it here.
-  146: {field: AFCI_ArcCH2, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
-  147: {field: AFCI_ArcCH3, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
-  148: {field: AFCI_ArcCH4, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
-  149: {field: AFCI_MaxArcCH1, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
-  150: {field: AFCI_MaxArcCH2, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
+  146: {field: AFCI_ArcCH2, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true, note: "The name is true only on App 0x0A. From App 0x17 it is internal DSP flags, and from DSP 0x20 a counter of changes on one input pin. 0 on App 0x0D-0x16."}
+  147: {field: AFCI_ArcCH3, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true, note: "The name is true only on App 0x0A. From App 0x17 the low byte is the DSP's build number and the high byte the App's. They tell apart builds with the same version number."}
+  148: {field: AFCI_ArcCH4, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true, note: "The name is true only on App 0x0A. Then 0, and from App and DSP 0x20 two reason codes: the relay sequence (high byte), and why the generator or GridBOSS side isn't taken (low byte)."}
+  149: {field: AFCI_MaxArcCH1, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true, note: "The name is true only on App 0x0A. Then 0, and from 0x21 the result flags of firmware updates."}
+  150: {field: AFCI_MaxArcCH2, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true, note: "The name is true only on App 0x0A. Then 0, and from 0x25 trouble flags of a firmware update."}
   151:
-    - {field: AFCI_MaxArcCH3, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true, when: the firmware is older than FAAB-26xx (HR 9 high byte below 0x26)}
+    - {field: AFCI_MaxArcCH3, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true, when: the firmware is older than FAAB-26xx (HR 9 high byte below 0x26), note: "Only on App 0x0A and 0x25; 0 on the others."}
     - {field: OcpCount, scale: 1, decimals: 0, rating: high, when: the firmware is FAAB-26xx or newer (HR 9 high byte 0x26 and up), note: "Older firmware has this count at IR 67."}
-  152: {field: AFCI_MaxArcCH4, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
-  153: {field: Paccouple, unit: W, scale: 1, decimals: 0, rating: high, home: "AC-couple block W, VP `5056`, beside icon VP `505A`; drawn only while AC couple is enabled", note: "The GEN port's power, unfiltered, while the AC couple setting is on. Under 135 W it reads 0. Not checked on a real unit yet."}
-  170: {field: Pload, unit: W, scale: 1, decimals: 0, rating: low, override: high, note: "Worked out for one of three cases: grid, AC couple or generator. Differs from the load power that the LCD shows."}
+  152: {field: AFCI_MaxArcCH4, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true, note: "Only on App 0x0A and 0x25-0x27. From 0x2A the number of arc-fault events, and 0 on the others."}
+  153: {field: Paccouple, unit: W, scale: 1, decimals: 0, rating: high, home: "AC-couple block W, VP `5056`, beside icon VP `505A`; drawn only while AC couple is enabled", note: "The GEN port's power, unfiltered, while the AC couple setting is on. Under 135 W it reads 0. Not checked on a real unit yet. From App 0x1E also with AC coupling behind a GridBOSS, from 0x1F also on generator input with HR 179 bit 11 off."}
+  170: {field: Pload, unit: W, scale: 1, decimals: 0, rating: low, override: high, note: "Worked out for one of three cases: grid, AC couple or generator. Differs from the load power that the LCD shows. 0.1 W on App 0x0A and 0x0D. On 0x0E-0x11 it wraps above 6553 W. From 0x21, in parallel, it is the group load divided by the number of units."}
   171: {field: Eload_day, unit: kWh, scale: 0.1, decimals: 1, rating: high, traced: true, home: "`Consumption` Today, VP `5051`", note: "Doesn't count while Pload is 100 W or less."}
   172: {field: Eload_all, unit: kWh, scale: 0.1, decimals: 1, rating: high, traced: true, home: "`Consumption` Total, VP `5052`"}
   174: {field: StatusBits174, rating: low, unconfirmed: true}
-  175: {field: EpsRetryCountdown, unit: s, scale: 1, decimals: 0, rating: high, note: "The LCD shows it on the alarm page while W028 is active."}
+  175: {field: EpsRetryCountdown, unit: s, scale: 1, decimals: 0, rating: high, note: "The LCD shows it on the alarm page while W028 is active. From App 0x18; 0 before."}
   5000+30k x4: {field: PackProtection, unit: bits, scale: 1, decimals: 0, rating: low}
   5001+30k x4: {field: PackAlarm, unit: bits, scale: 1, decimals: 0, rating: low}
   5002+30k x4: {field: PackStatus, unit: bits, scale: 1, decimals: 0, rating: medium}
@@ -184,12 +184,13 @@ IR:
   5017+30k x4: {field: PackCellNumbers, scale: 1, decimals: 0, rating: high}
   5018+30k x4: {field: PackFirmware, scale: 1, decimals: 0, rating: high}
   5019+30k x4: {field: PackName, unit: ASCII, rating: high}
-not_served: {IR: "85-95, 109-112, 193-204, 210-213, 232-235, 400-519, 521-598, 600-899, 1000-1119", HR: "138-143, 145-157, 161-168, 171-175, 178, 229, 246, 253-259"}
-not_assessed: {HR: "199-200, 230-231, 235-236, 238-245, 248-252"}
+always_0: {IR: "109-112"}
+not_served: {IR: "193-204, 210-213, 232-235, 400-519, 521-598, 600-899, 1000-1119", HR: "138-143, 145-157, 161-168, 171-175, 178, 229, 246, 253-259"}
+not_assessed: {IR: "85-95", HR: "199-200, 230-231, 235-236, 238-245, 248-252"}
 HR:
   0: {field: ModelLow, unit: hex, scale: 1, decimals: 0, rating: high, traced: true, default: 0xc0, note: "Writes are checked field by field."}
   0 b0-4: {field: GridDefaultSel, unit: enum, rating: high, range: {write: 0-20}, default: 0, note: "Only 0-4 when HR 1 bit 3 is set: UL 1741, HECO, Rule 21, LUMA and KIUC. With it clear the codes mean other standards. A write to HR 203 sets it."}
-  0 b5-7: {field: PowerRatingCode, unit: enum, rating: high, default: 6, values: {0: "5 kW", 1: "7.6 kW", 2: "8 kW", 3: "11.4 kW", 4: "10 kW", 5: "9.6 kW", 6: "12 kW", 7: "7 kW"}}
+  0 b5-7: {field: PowerRatingCode, unit: enum, rating: high, default: 6, values: {0: "5 kW", 1: "7.6 kW", 2: "8 kW", 3: "11.4 kW", 4: "10 kW", 5: "9.6 kW", 6: "12 kW", 7: "7 kW"}, note: "From App 0x1E this needs a service code that only the vendor has: without it, the write is acknowledged and changes nothing."}
   0 b8-9: {field: BatteryType, unit: enum, rating: high, traced: true, range: {write: 0-2, screen: 0-2, site: 0-2}, default: 0, note: "A change loads no defaults. 3 is refused."}
   0 b10-14:
     - {field: LithiumType, unit: enum, rating: high, when: HR 0 bits 8-9 = 2, range: {write: 0-31, site: "0-3, 5-6, 8, 11, 14, 18-22, 28, 30-31"}, default: 0, note: "The manual says 1 for EG4 batteries."}
@@ -223,7 +224,7 @@ HR:
   14 b8-15: {field: Time_Second, unit: s, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59}}
   15: {field: ComAddr, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-150}}
   16: {field: Language, unit: enum, scale: 1, decimals: 0, rating: medium, range: {write: 0-1}}
-  20: {field: PVInputModel, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-7, site: 0-7}, values: {0: "No PV", 1: "PV1 only", 2: "PV2 only", 3: "PV3 only", 4: "PV1 and PV2 separate", 5: "PV1 and PV3 separate", 6: "PV2 and PV3 separate", 7: "PV1, PV2 and PV3 separate"}}
+  20: {field: PVInputModel, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-7, site: 0-7}, values: {0: "No PV", 1: "PV1 only", 2: "PV2 only", 3: "PV3 only", 4: "PV1 and PV2 separate", 5: "PV1 and PV3 separate", 6: "PV2 and PV3 separate", 7: "PV1, PV2 and PV3 separate"}, note: "On App 0x2A only the low byte is the setting; mask the rest."}
   21 b0: {field: FuncEn_EPSEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
   21 b1: {field: FuncEn_OVFLoadDerateEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
   21 b2: {field: FuncEn_DRMSEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
@@ -327,7 +328,7 @@ HR:
   89 b0-7: {field: ForcedDischgEndHour2, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23, site: 0-23}}
   89 b8-15: {field: ForcedDischgEndMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
   90: {field: EPSVoltageSet, unit: V, scale: 1, decimals: 0, rating: high, range: {write: "202, 208, 220, 230, 240", app: "208, 220, 230, 240, 277"}, default: 230, values: {202: "202 V", 208: "208 V", 220: "220 V", 230: "230 V", 240: "240 V"}}
-  91: {field: EPSFreqSet, unit: Hz, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: "50, 60", write: "50, 60"}, default: 50, note: "⚠️ Writing 60 also reloads the 60 Hz grid protection (HR 25-62) and HR 21. The screen calls it Grid Freq."}
+  91: {field: EPSFreqSet, unit: Hz, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: "50, 60", write: "50, 60"}, default: 50, note: "⚠️ Writing 60 also reloads the 60 Hz grid protection (HR 25-62) and HR 21. The screen calls it Grid Freq. ⚠️ From App 0x18 a write also resets the grid frequency limits and times to their defaults."}
   92: {field: LockInGridVForPFCurve, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-3000, pdf: 2300-3000}, default: 2415, note: "How it is used isn't traced."}
   93: {field: LockOutGridVForPFCurve, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-3000, pdf: 1500-3000}, default: 2300, note: "How it is used isn't traced."}
   94: {field: LockInPowerForQVCurve, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, default: 20, note: "How it is used isn't traced."}
@@ -336,11 +337,11 @@ HR:
   97: {field: DelayTimeForOverFDerate, unit: main period (unit undefined), scale: 1, decimals: 0, rating: medium, range: {write: 0-1000}, default: 0, note: "How it is used isn't traced."}
   99: {field: ChargeVoltRef_holding, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 500-590, site: 500-590}}
   100: {field: CutVoltForDischg, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 400-520, write: 400-560, site: 400-560, app: 400-520}, default: 400}
-  101: {field: ChargeCurr, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-250, manual: 0-250, site: 0-4000, app: 0-250}}
-  102: {field: DischgCurr, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-250, manual: 0-250, site: 0-4000, app: 0-250}}
+  101: {field: ChargeCurr, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-250, manual: 0-250, site: 0-4000, app: 0-250}, note: "Up to App 0x1C the highest value follows the rating (250 only at 12 kW). From 0x1E it is 4000."}
+  102: {field: DischgCurr, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-250, manual: 0-250, site: 0-4000, app: 0-250}, note: "Up to App 0x1C the highest value follows the rating (250 only at 12 kW). From 0x1E it is 4000."}
   103: {field: MaxBackFlow, unit: kW, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 0-255, write: 0-255, site: 0-255, app: 0-255}, default: 120, needs: HR 21 bit 15, note: "Clearing HR 21 bit 15, or setting HR 110 bit 1, zeroes it."}
   104: {field: DischgChgSWCMD, unit: enum, scale: 1, decimals: 0, rating: low, range: {write: none}, default: 0}
-  105: {field: EOD, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-90, manual: 0-90, site: 0-90, app: 10-90}, default: 10, note: "HR 179 bit 10 chooses between this and the voltage."}
+  105: {field: EOD, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-90, manual: 0-90, site: 0-90, app: 10-90}, default: 10, note: "HR 179 bit 10 chooses between this and the voltage. Up to 100 from App 0x1F."}
   106: {field: TemprLowerLimitDischg, unit: °C, scale: 0.1, decimals: 1, rating: medium, range: {write: -32768..100}, default: -200, note: "What it does isn't traced."}
   107: {field: TemprUpperLimitDischg, unit: °C, scale: 0.1, decimals: 1, rating: medium, range: {write: 300-32767}, default: 550, note: "What it does isn't traced."}
   108: {field: TemprLowerLimitChg, unit: °C, scale: 0.1, decimals: 1, rating: medium, range: {write: -32768..100}, default: 0, note: "What it does isn't traced."}
@@ -350,16 +351,16 @@ HR:
   110 b2: {field: FunctionEn1_ubMicroGridEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
   110 b3: {field: FunctionEn1_ubBatShared, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
   110 b4: {field: FunctionEn1_ubChgLastEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
-  110 b5-6: {field: FunctionEn1_CTSampleRatio, unit: enum, rating: very high, traced: true, range: {write: 0-2, screen: 0-2, site: 0-2, app: 0-2}, default: 0, values: {0: "1000:1", 1: "3000:1", 2: "2000:1"}, note: "The CT that comes with it is 3000:1."}
+  110 b5-6: {field: FunctionEn1_CTSampleRatio, unit: enum, rating: very high, traced: true, range: {write: 0-2, screen: 0-2, site: 0-2, app: 0-2}, default: 0, values: {0: "1000:1", 1: "3000:1", 2: "2000:1"}, note: "The CT that comes with it is 3000:1. From DSP 0x1F it forms one number with bits 12-13: bits 12-13 times 4 plus this. 3 is then 4000:1 and 4 is 6000:1."}
   110 b7: {field: FunctionEn1_b7, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Stored, but on no screen."}
   110 b10: {field: FunctionEn1_b10, unit: bool, rating: low, range: {write: 0-1}, default: 1, note: "Stored, but on no screen."}
-  110 b12-13: {field: FunctionEn1_PVCTSampleRatio, unit: enum, rating: low, range: {write: 0-3}, default: 0}
-  110 b14: {field: FunctionEn1_b14, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Stored, but on no screen. EG4 Connect calls it Off-Grid Mode."}
+  110 b12-13: {field: FunctionEn1_PVCTSampleRatio, unit: enum, rating: low, range: {write: 0-3}, default: 0, note: "Not a PV CT ratio in the firmware. From DSP 0x1F it is the upper part of the CT ratio in bits 5-6; before, it has no effect."}
+  110 b14: {field: FunctionEn1_b14, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Stored, but on no screen. EG4 Connect calls it Off-Grid Mode. The DSP uses it as an off-grid mode, only in versions 0x12-0x25. From 0x26 HR 226 bits 11-12 = 1 do that, and the App uses this bit with the windows in HR 269-274."}
   110 b15: {field: FunctionEn1_b15, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Stored, but on no screen."}
   112: {field: SetSystemType, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 1-4, screen: 0-3, site: 1-4, app: 0-4}, screen_wider: true, values: {0: "2 x 208 master", 1: "1-phase master", 2: "slave", 3: "3-phase master"}, note: "A single unit uses 1, the manual's default. A write of 0 is refused, but 4 stores 0."}
   113: {field: SetComposedPhase, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: ignored, site: 1-3}, note: "The inverter finds its phase by itself."}
   114: {field: ClearFunction, scale: 1, decimals: 0, rating: high, range: {write: command}}
-  115: {field: OVFDerateStartPoint, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 5001-6699, pdf: 5000-5200}, default: 5025}
+  115: {field: OVFDerateStartPoint, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 5001-6699, pdf: 5000-5200}, default: 5025, note: "⚠️ From App 0x25 the unit is 0.001 Hz, not 0.01 Hz."}
   116: {field: PtoUserStartdischg, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 1-65535, manual: 50-100, app: 0-65535}, note: "The v2.7.6 manual gives only the minimum, 50; the range is v2.4.2's. While HR 117 is still at its default, -50, a write of 0 is accepted too."}
   118: {field: VbatStartDerating, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 400-569, site: 0-1000}}
   119: {field: wCT_PowerOffset, unit: W, scale: 1, decimals: 0, rating: high, range: {write: -32768..32767, site: -1000..1000, app: -1000..1000}, default: -400, note: "A write takes any word. The Monitor Center allows -1000 to 1000."}
@@ -383,18 +384,18 @@ HR:
   132 b8-15: {field: BatCellVoltHigh, unit: V, scale: 0.1, decimals: 1, rating: low, range: {write: none}, default: 0, byte_order: unstated}
   133 b0-7: {field: BatCellSerialNum, scale: 1, decimals: 0, rating: medium, range: {write: 1-200}, byte_order: inferred, note: "A write also rewrites HR 99 and 100."}
   133 b8-15: {field: BatCellParaNum, scale: 1, decimals: 0, rating: medium, range: {write: 1-200}, byte_order: inferred, note: "A write also rewrites HR 99 and 100."}
-  134: {field: UVFDerateStartPoint, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 0-6000}}
+  134: {field: UVFDerateStartPoint, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 0-6000}, note: "⚠️ From App 0x25 the unit is 0.001 Hz, not 0.01 Hz, and the range 0-60000."}
   135: {field: UVFDerateEndPoint, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 0-6000}}
   136: {field: OVFDerateRatio, unit: "%Pm/Hz", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}}
   137: {field: SpecLoadCompensate, unit: W, scale: 1, decimals: 0, rating: low, range: {write: ignored}}
-  144: {field: FloatChargeVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 500-590, site: 500-560}}
+  144: {field: FloatChargeVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 500-590, site: 500-560}, note: "From 48.0 V from App 0x23."}
   158: {field: ACChgStartVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 400-570, manual: 400-570, site: 400-570, app: 385-520}, default: 400, note: "Used only when HR 120 bit 1 is set and HR 179 bit 9 selects voltage."}
   159: {field: ACChgEndVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 420-590, manual: 420-590, site: 420-590, app: 480-590}, default: 560}
   160: {field: ACChgStartSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-90, manual: 0-90, site: 0-100, app: 0-90}, default: 5, note: "Used only when HR 120 bit 1 is set and HR 179 bit 9 selects SOC. The stop SOC is HR 67."}
   169: {field: OngridEOD_Voltage, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 400-560, manual: 400-560, site: 400-560, app: 400-560}, default: 400}
-  170: {field: RelayOverrideCmd, unit: bits, scale: 1, decimals: 0, rating: low, range: {write: ignored}, note: "What it drives isn't traced."}
+  170: {field: RelayOverrideCmd, unit: bits, scale: 1, decimals: 0, rating: low, range: {write: ignored}, note: "What it drives isn't traced. From App 0x1E this needs a service code that only the vendor has: without it, the write is refused."}
   176: {field: MaxGridInputPower, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-65535, site: 0-65535, app: 0-65534}, default: 65535, note: "65535 is no limit."}
-  177: {field: GenRatePower, unit: kW, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 0-65535, manual: 0-216, site: 0-65535, app: 0-255}, default: 120, note: "Warning bit 10 comes on after 60 s at 500 W above it. The manual's range is the most that the generator input takes, 21.6 kW."}
+  177: {field: GenRatePower, unit: kW, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 0-65535, manual: 0-216, site: 0-65535, app: 0-255}, default: 120, note: "Warning bit 10 comes on after 60 s at 500 W above it. The manual's range is the most that the generator input takes, 21.6 kW. App 0x0A-0x13 accept at most 255. The DSP uses it from version 0x12."}
   179 b0: {field: ACCTDirection, unit: enum, rating: very high, traced: true, range: {write: 0-1}, default: 0}
   179 b1: {field: PVCTDirection, unit: enum, rating: low, range: {write: 0-1}, default: 0}
   179 b2: {field: AFCIAlarmClr, unit: enum, rating: very high, traced: true, range: {write: 0-1}, default: 0, note: "Stays 1 until a restart, so write 0 afterwards."}
@@ -404,14 +405,14 @@ HR:
   179 b6: {field: ActPowerCMDEn, unit: enum, rating: low, range: {write: 0-1}, default: 1}
   179 b7: {field: GridPeakShavingEn, unit: bool, rating: high, traced: true, range: {write: 0-1}, default: 0, note: "Without it, writes to HR 206 and 232 are refused."}
   179 b8: {field: GenBoostEn, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "On no screen. Needs release FAAB-1818 (2024-02) or later."}
-  179 b9: {field: ACChgOperatingMode, unit: enum, rating: high, traced: true, range: {write: 0-1, app: 0-1}, default: 0}
-  179 b10: {field: DischgOperatingMode, unit: enum, rating: high, traced: true, range: {write: 0-1, app: 0-1}, default: 0}
+  179 b9: {field: ACChgOperatingMode, unit: enum, rating: high, traced: true, range: {write: 0-1, app: 0-1}, default: 0, note: "⚠️ From App 0x20 this bit and bit 10 are tied: a write that changes one gives the other the same value."}
+  179 b10: {field: DischgOperatingMode, unit: enum, rating: high, traced: true, range: {write: 0-1, app: 0-1}, default: 0, note: "⚠️ From App 0x20 this bit and bit 9 are tied: a write that changes one gives the other the same value."}
   179 b11: {field: ACCoupleEn, unit: bool, rating: high, traced: true, range: {write: 0-1}, default: 0, note: "Setting it also sets HR 110 bit 9."}
   179 b12: {field: PVArcEn, unit: bool, rating: high, traced: true, range: {write: 0-1}, default: 0}
   179 b13: {field: SmartLoadEn, unit: bool, rating: high, traced: true, range: {write: 0-1}, default: 0}
   179 b14: {field: RSDDisable, unit: bool, rating: high, traced: true, range: {write: 0-1}, default: 0}
   179 b15: {field: GridAlwaysOn, unit: bool, rating: high, traced: true, range: {write: 0-1}, default: 0}
-  180: {field: AFCIArcThreshold, scale: 1, decimals: 0, rating: unused, range: {write: 0-65535}, default: 100}
+  180: {field: AFCIArcThreshold, scale: 1, decimals: 0, rating: unused, range: {write: 0-65535}, default: 100, note: "No effect on App 0x0D-0x23. On 0x2A it is read-only and follows the arc-fault board."}
   181: {field: VoltWatt_V1, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2520-2616}, default: 2544}
   182: {field: VoltWatt_V2, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2544-2640}, default: 2640}
   183: {field: VoltWatt_DelayTime, unit: ms, scale: 1, decimals: 0, rating: medium, range: {write: 0-65535, pdf: 500-60000}, default: 10000}
@@ -432,10 +433,10 @@ HR:
   198: {field: MaxGenChgBatCurr, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-4000, manual: 0-250, site: 0-4000, app: 0-4000}, default: 60, note: "The manual's 250 A is its highest charge current (v2.7.6 p.2), not a range for this setting."}
   201: {field: PVChgFirstStopVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 480-590, manual: 480-590, site: 480-590, app: 480-590}}
   202: {field: ForcedDischgStopVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 400-560, manual: 400-560, site: 400-560, app: 400-560}, note: "What it does isn't traced."}
-  203: {field: GridRegulation, unit: enum, rating: high, traced: true, range: {write: 0-31, screen: 0-31, app: 0-5}, note: "With HR 1 bit 3 set, a write takes only 0, 1, 2, 5 and 6; with it clear, 3, 4 and from 7 on, without a check at 31."}
-  204: {field: BatCapacityMirror, unit: Ah, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 50-5000, site: 50-5000, app: 50-5000}, note: "A store of its own: HR 147 isn't served."}
+  203: {field: GridRegulation, unit: enum, rating: high, traced: true, range: {write: 0-31, screen: 0-31, app: 0-5}, note: "With HR 1 bit 3 set, a write takes only 0, 1, 2, 5 and 6; with it clear, 3, 4 and from 7 on, without a check at 31. ⚠️ The same number selects another grid standard on App 0x0A and 0x0D (from 7 up), from 0x1F (10) and from 0x27 (7, 10, and 26 and up)."}
+  204: {field: BatCapacityMirror, unit: Ah, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 50-5000, site: 50-5000, app: 50-5000}, note: "A store of its own: HR 147 isn't served. Up to 850 before App 0x17, 1600 on 0x17, 5000 from 0x18."}
   205: {field: GridType, unit: enum, rating: high, traced: true, range: {screen: 0-4, write: "0-1, 3-4", site: 0-4, app: 0-4}, screen_wider: true, note: "With HR 1 bit 3 set, a write takes 0 and 1; with it clear, 3 and 4. It never takes 2. Writing 0 also sets HR 90 to 240."}
-  206: {field: PeakShavingPower1, unit: kW, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 0-255, manual: 0-255, site: 0-255, app: 0-255}, needs: HR 179 bit 7, note: "How the limit is held isn't traced."}
+  206: {field: PeakShavingPower1, unit: kW, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 0-255, manual: 0-255, site: 0-255, app: 0-255}, needs: HR 179 bit 7, note: "The DSP keeps the grid power 1 kW under it (0.5 kW up to DSP 0x0E), and from DSP 0x12 a value under 2 kW acts as 2 kW."}
   207: {field: PeakShavingStartSOC1, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 1-100, manual: 0-100, site: 0-100, app: 0-100}}
   208: {field: PeakShavingStartVolt1, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 401-590, manual: 480-590, site: 400-590, app: 480-590}}
   209 b0-7: {field: PeakShavingT1StartHour, unit: h, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-23, site: 0-23}, note: "What the window does isn't traced. The Monitor Center Overview says that grid charging halts inside it."}
@@ -453,16 +454,16 @@ HR:
   217: {field: SmartLoadStartPVPower, unit: kW, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 0-255, manual: 0-255, site: 0-255, app: 0-120}}
   218: {field: PeakShavingStartSOC2, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 1-100, manual: 0-100, site: 0-100, app: 0-100}}
   219: {field: PeakShavingStartVolt2, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 401-590, manual: 480-590, site: 400-590, app: 480-590}}
-  220: {field: ACCoupleStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-100, manual: 0-99, site: 0-100, app: 0-99}, default: 100, note: "The factory default is above the manual's range. The 99 % is the newest manual's advice for frequency shifting; an older portal picture ends at 80 %."}
-  221: {field: ACCoupleEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 1-255, manual: 0-100, site: 0-255, app: 0-100}, default: 255, note: "The factory default is 255. Whether that means off isn't settled."}
-  222: {field: ACCoupleStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 400-595, manual: 400-520, site: 400-595, app: 400-595}, default: 595, note: "The factory default is 59.5 V."}
-  223: {field: ACCoupleEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 420-800, manual: 400-560, site: 420-800, app: 420-800}, default: 800, note: "The factory default is 80.0 V. Why it goes so high isn't traced."}
+  220: {field: ACCoupleStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-100, manual: 0-99, site: 0-100, app: 0-99}, default: 100, note: "The factory default is above the manual's range. The 99 % is the newest manual's advice for frequency shifting; an older portal picture ends at 80 %. Before App 0x17: 0-89, default 50."}
+  221: {field: ACCoupleEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 1-255, manual: 0-100, site: 0-255, app: 0-100}, default: 255, note: "The factory default is 255. Whether that means off isn't settled. Before App 0x17: up to 100, default 90."}
+  222: {field: ACCoupleStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 400-595, manual: 400-520, site: 400-595, app: 400-595}, default: 595, note: "The factory default is 59.5 V. Before App 0x17: default 50.0 V."}
+  223: {field: ACCoupleEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 420-800, manual: 400-560, site: 420-800, app: 420-800}, default: 800, note: "The factory default is 80.0 V. Why it goes so high isn't traced. Before App 0x17: default 54.0 V."}
   224: {field: HoldWord224, scale: 1, decimals: 0, rating: low, range: {write: none}, note: "Refuses every write."}
   225: {field: HoldWord225, scale: 1, decimals: 0, rating: low, range: {write: 0-65535}, note: "Stores any word."}
   226 b2: {field: GridCTConnection, unit: bool, rating: low, range: {write: 0-1}, note: "Stored. No screen shows it."}
   226 b3: {field: RunWithoutGrid, unit: bool, rating: high, traced: true, range: {write: 0-1, screen: 0-1}, note: "What it does isn't traced."}
-  226 b4: {field: NPEConnectInner, unit: bool, rating: low, range: {write: 0-1}, note: "Stored. No screen shows it."}
-  226 b10: {field: GridBossEnable, unit: bool, rating: medium, range: {write: 0-1}, default: 0, note: "EG4 Connect calls it GridBOSS Enable. What it switches isn't traced."}
+  226 b4: {field: NPEConnectInner, unit: bool, rating: low, range: {write: 0-1}, note: "Stored. No screen shows it. From DSP 0x17 it closes a relay output on the parallel master."}
+  226 b10: {field: GridBossEnable, unit: bool, rating: medium, range: {write: 0-1}, default: 0, note: "EG4 Connect calls it GridBOSS Enable.  From App 0x1E it only stays on with DSP firmware 0x1D or later, on a single or master unit. It tells the DSP (0x1E and up) that a GridBOSS is there."}
   226 b15: {field: GenQuickChargeStart, unit: bool, rating: low, range: {write: 0-1}, note: "Stored. No screen shows it."}
   227: {field: SystemChargeSOCLimit, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 10-255, site: 10-101, app: 10-101}, default: 101, note: "No screen shows it."}
   228: {field: SystemChargeVoltLimit, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 400-595, site: 400-595, app: 400-595}, default: 595, note: "No screen shows it."}

@@ -237,7 +237,7 @@ Eight data bytes, four little-endian words. What each register takes from it is 
    currents, smart ports 2-4, the smart-port powers and most of IR 500-599. Best done with loads on every port and the generator running. It is also the only route to very high.
 2. ✅ **Owner decision: other people's live units count.** Applied: 26 fields went to high. ⬜ The same comparison on a unit with a generator, or with loads on ports 2-4, would lift the matching registers.
 3. ⬜ **Owner decision: vendor changelogs and the cloud's parameter names.** They describe HR 2102, HR 2103 and HR 2101 bit 0, which rate low or medium only because no manual does.
-4. ⬜ **IAAB-14 or a version after IAAB-16.** Neither vendor server has one today. Settings were compared on two images only, and the IR layout differs between every version we have looked at.
+4. ✅ **IAAB-14.** Found since and compared, with IAAB-11: [docs/69](69-registers-by-firmware.md). It has the layout of IAAB-16. ⬜ A version after IAAB-16 isn't available yet.
 
 5. ⬜ **Owner decision: inverter firmware as a signal.** The 18kPV's DSP image shows what IR 577, 586 and 587 mean, and backs up IR 122 bit 4, IR 124 bit 6 and the relay bits. Battery
    firmware already counts for medium in the same way ([rule](wiring/ARM-UART5-dongle/provenance.md#battery-firmware-owner-decision-2026-12)).

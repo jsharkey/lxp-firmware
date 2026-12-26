@@ -516,7 +516,8 @@ is that / 100), so a step is 300 W.
 - **A two-unit end-to-end test**: two ARM emulators joined through a modelled DSP
   pair. Today each end is proven separately: the ARM dynamically, the DSP from the
   decompilation only.
-- 18kPV / 6000XP: same questions, not started. On the 18kPV the role is a
+- 18kPV / 6000XP: same questions, not started. For the 6000XP it is known when the settings of another unit are taken over: only when
+  its protocol number is the same (2 on App `0x0A`-`0x0C`, 3 on `0x0D`, 5 on `0x10`, 8 from `0x12`), and without range checks. On the 18kPV the role is a
   setting rather than a relayed byte ([`parallel` §18kPV](wiring/ARM-UART5-dongle/topics/parallel.md#18kpv)),
   so its slave behaviour may differ.
 

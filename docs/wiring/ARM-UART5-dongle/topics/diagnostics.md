@@ -4,6 +4,8 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV IR 78-79, 114, 139, 174, 197-204, 210, 213, 521-598, HR 170, 229, 231, 233-234, 236, 238-242, 248-252; 6000XP IR 80, 174, 197-204, 210, 213, 555-557, 581-589, HR 170, 224-225, 233-235, 255; XR 60 IR 80; GridBOSS IR 139, 521-554, 594.
+
 **Also on this subject:**
 
 - [off-grid-output](off-grid-output.md): IR 21 Exit reason 1
@@ -19,16 +21,16 @@
 | IR 68 | Uart4Status | 12000XP, 18kPV (unconfirmed), 6000XP (unconfirmed), XR 60 (unconfirmed) | UART4 status bits | Status bits of the devices on UART4. Bit 0 is set while frames arrive from the AFCI board; the others come from the meter code. The name is ours. **XR 60:** Flag words, with bits for battery updates and CAN among them. Not decoded. | firmware trace |
 | IR 69/70 | RunningTime | all | Running time | Seconds in operation. Clearing the energy record (HR 11) resets it. **12000XP:** Counts only in operating states 3 and up, so not in standby, fault or firmware update. **XR 60:** Counts in every state tried, standby and fault included. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 76 | StatusBits76 | 12000XP, 18kPV (unconfirmed), 6000XP (unconfirmed), XR 60 (unconfirmed) | Internal status bits | Internal status bits of unknown meaning. The name is ours. **12000XP:** Bit 0 is set by an HMI handler. Bits 2 and 3 follow fault bits. **XR 60:** Flag words, with bits for battery updates and CAN among them. Not decoded. | firmware trace |
-| IR 78 | Word78 | 12000XP, 18kPV, 6000XP | Unknown word 78 | A word of unknown meaning. The name is ours. **12000XP/6000XP:** Not served. | firmware trace |
+| IR 78 | Word78 | 12000XP, 18kPV, 6000XP | Unknown word 78 | A word of unknown meaning. The name is ours. **18kPV:** A 16-bit word from App 0x17, one byte before. **12000XP/6000XP:** Not served. | firmware trace |
 | IR 78 | HardwareStraps | XR 60 | Hardware version straps | Hardware version bits, read from the code only: bits 0-1, 3-4 and 6-8 come from DSP pins, bits 12-14 from an ARM analog input. | firmware trace |
-| IR 79 | BatPackGroups | 12000XP, 18kPV (unconfirmed), 6000XP (unconfirmed), XR 60 | BMS pack groups | Low byte: how many groups of packs the per-pack registers (IR 5000 up) hold. Bit 8: set once the packs have been counted. The name is ours. **12000XP:** Groups of four: the highest CAN pack index divided by 4, plus 1. **XR 60:** Groups of three: the highest battery number divided by 3, rounded up. What bit 8 means isn't known. | firmware trace |
+| IR 79 | BatPackGroups | 12000XP, 18kPV (unconfirmed), 6000XP (unconfirmed), XR 60 | BMS pack groups | Low byte: how many groups of packs the per-pack registers (IR 5000 up) hold. Bit 8: set once the packs have been counted. The name is ours. **12000XP:** Groups of four: the highest CAN pack index divided by 4, plus 1. **18kPV:** From App 0x0E the low byte is the number of battery pack groups. **XR 60:** Groups of three: the highest battery number divided by 3, rounded up. What bit 8 means isn't known. | firmware trace |
 | IR 80 | BatTypeEcho | 12000XP, 18kPV (unconfirmed), 6000XP (unconfirmed), XR 60 | Battery type copy | A packed copy of battery bits from HR 0, plus two more fields. Reading them as battery type and lithium brand is a guess. The name is ours. **12000XP:** Bits 0-1 are HR 0 bits 8-9. Bits 2-6 are HR 0 bits 10-14. **XR 60:** The other fields are a few version bits. | firmware trace |
-| IR 114 | Pload_home | all | Load power on the home page | The load power that the home page shows, without the EPS output. The name is ours. **XR 60:** Worked out from inverter, rectifier, grid and generator-port power, never below 0. With two or more units it is the system total divided by their number. **12000XP/6000XP:** Not served. | HMI trace |
+| IR 114 | Pload_home | all | Load power on the home page | The load power that the home page shows, without the EPS output. The name is ours. **18kPV:** From App 0x21, with two or more units in parallel: the group's load divided by the number of units. **XR 60:** Worked out from inverter, rectifier, grid and generator-port power, never below 0. With two or more units it is the system total divided by their number. **12000XP/6000XP:** Not served. | HMI trace |
 | IR 115-119 | SerialNumber | all | Serial number | The 10-character serial number, a copy of HR 2-6. Two ASCII characters per register, the first in the low byte. | HMI trace |
-| IR 139 | ReactivePower | 12000XP, 18kPV (unconfirmed), 6000XP, XR 60 | Reactive power | A reactive power, worked out from an apparent and an active power. Which ones isn't traced. The name is ours. **18kPV:** Not traced. **12000XP/6000XP:** Not served. | firmware trace |
+| IR 139 | ReactivePower | 12000XP, 18kPV (unconfirmed), 6000XP, XR 60 | Reactive power | A reactive power, worked out from an apparent and an active power. Which ones isn't traced. The name is ours. **18kPV:** Reactive power from App 0x18, worked out from apparent and active power. Before, it is an internal flag word. **12000XP/6000XP:** Not served. | firmware trace |
 | IR 174 | StatusBits174 | 12000XP, 18kPV (unconfirmed), 6000XP (unconfirmed) | Internal status bits | Internal status bits of unknown meaning. The name is ours. **12000XP:** Bit 15 is set at boot. Bit 8 copies an internal flag. | firmware trace |
 | IR 174 | DspSettingsFail | XR 60 | DSP settings failures | How often the ARM gave up after sending its settings to the DSP 8 times without a match. Known from the code only. The name is ours. | firmware trace |
-| IR 197-204 | PowerSlot | all | Internal power | Eight internal powers. Which ones isn't traced. The name is ours. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 197-204 | PowerSlot | all | Internal power | Power per leg, as the DSP sends it. 197-198: inverter output, L1 and L2. 199-200: the same while power flows in. 201-202: grid export. 203-204: grid import. That each pair is L1 and L2 is inferred. The name is ours. **18kPV/XR 60:** Not served. | firmware trace |
 | IR 210 | Word210 | all | Unknown word 210 | An internal word, changed on the way out in a way that isn't decoded. The name is ours. **XR 60:** Always 0: nothing was found that writes it. **18kPV:** Not served. | firmware trace |
 | IR 213 | Word213 | all | Unknown word 213 | An internal word of unknown meaning. The name is ours. **18kPV/XR 60:** Not served. | firmware trace |
 | IR 521-553, 555-567, 577-581, 583-598 | EngineeringWord | all | Internal engineering word | An internal word, for diagnosis only. The register file lists where each comes from. Two are understood: IR 583 is the signed Smart Load port power in W, and bit 2 of IR 597 says that the port has engaged. The name is ours. **18kPV:** Not served. | firmware trace |
@@ -38,7 +40,7 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 170 | RelayOverrideCmd | Relay override (service command) | A service word whose bits drive relays directly. It isn't a user setting. The name is ours. **12000XP:** Works only in the manual test mode: bit 0 is PB3, bit 1 PA12, bit 4 PB2 and PC6. **18kPV:** What it drives isn't traced. **6000XP:** What it drives isn't traced. **XR 60:** What uses it isn't traced. **GridBOSS:** Works only while HR 18 isn't 0: bit 0 selects the grid, bit 1 the generator, and others override relays. | firmware trace |
+| HR 170 | RelayOverrideCmd | Relay override (service command) | A service word whose bits drive relays directly. It isn't a user setting. The name is ours. **12000XP:** Works only in the manual test mode: bit 0 is PB3, bit 1 PA12, bit 4 PB2 and PC6. **18kPV:** What it drives isn't traced. From App 0x1E this needs a service code that only the vendor has: without it, the write is refused. **6000XP:** What it drives isn't traced. **XR 60:** What uses it isn't traced. **GridBOSS:** Works only while HR 18 isn't 0: bit 0 selects the grid, bit 1 the generator, and others override relays. | firmware trace |
 | HR 224 | HoldWord224 | Unknown setting 224 | A holding register of unknown meaning. The name is ours. **12000XP:** A runtime word. What a write does isn't known. **18kPV:** Refuses every write. **6000XP:** Refuses every write. | firmware trace |
 | HR 225 | HoldWord225 | Unknown setting 225 | A holding register of unknown meaning. The name is ours. **12000XP:** A stored setting. **18kPV:** Stores any word. **6000XP:** Stores any word. Nothing reads it. **XR 60:** Stores any word. | firmware trace |
 | HR 229 | HoldWord229 | Offline timeout (by EG4's name) | EG4 calls it HOLD_OFFLINE_TIMEOUT, and its site shows the raw number divided by 10. The unit and what it acts on aren't known. **12000XP:** A stored setting. **18kPV/XR 60:** Not served. | firmware trace |
@@ -327,7 +329,7 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 
 | field | basis |
 |---|---|
-| IR 197-204 | **low:** the ÷10 → 1 W transform is proven, the meaning unknown; no Data row reads these slots |
+| IR 197-204 | **low:** on the 12000XP, one marked DSP power word at a time gives 197/198 (positive) or 199/200 (negative) from one pair, and 203/204 or 201/202 from the pair that also feeds grid import and export; the same on App 03-07 ([docs/69](../../../69-registers-by-firmware.md)). The legs are inferred, and no Data row reads these slots. |
 | IR 174, 210, 213 | **low:** meaning not established |
 
 ## 18kPV

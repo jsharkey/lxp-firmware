@@ -79,8 +79,38 @@ def test_renumbered():
     assert [d.moved_number(gb, "IR", r, 0x16) for r in (579, 599)] == [579, 599]
     assert [d.moved_number(gb, "IR", r, 0x13) for r in (510, 555, 579, 593, 595, 598, 599)] == [510, 556, 580, 594, 596, 599, None]
     assert [d.moved_number(gb, "IR", r, 0x11) for r in (510, 567, 579, 582, 585, 593, 599)] == [None, 132, 144, 147, 152, 160, 166]
+    assert [d.moved_number(gb, "IR", r, 0x14) for r in (510, 555, 579, 599)] == [510, 555, 579, 599]
     bad = {**gb, "renumbered": [{"version": 0x13, "space": "IR", "at": {"555-593": 555, "595-598": 590}, "not_served": 599}]}
     assert d.check_renumbered("t", bad, fields)
+
+
+def test_change_keys():
+    assert d.change_regs("IR 151") == ("IR", {151})
+    assert d.change_regs("HR 9, 220-222") == ("HR", {9, 220, 221, 222})
+    assert d.change_regs("IR 122 b0-4, b14-15, 123") == ("IR", {122, 123})
+    assert d.change_regs("IR 5000+30k x2") == ("IR", {5000, 5030})
+
+
+def test_versions():
+    """Every register a model uses is accounted for, and what matters most is there."""
+    models = d.load()[1]
+    v = models["18kPV"]["versions"]
+    moved = [c for c in v["changes"] if c["kind"] == "moved" and d.change_regs(c["reg"]) == ("IR", {67})]
+    assert [c["at"] for c in moved] == [0x26]
+    assert {c["at"] for c in v["changes"] if c["kind"] == "scale" and d.change_regs(c["reg"])[1] & {115, 134}} == {0x25}
+    assert d.last_old(v, 0x26) is None
+    assert d.last_old(v, 0x25) == 0x23
+
+
+def test_bad_versions_are_caught():
+    ok = {"reg": "IR 5", "at": 2, "kind": "scale", "before": "a", "now": "b", "client": True, "proof": "static", "evidence": "x"}
+    v = {"images": {"arm": [{"version": 1, "name": "a"}, {"version": 2, "name": "b"}], "dsp": []}, "changes": [ok], "same": [{"reg": "IR 6"}], "open": []}
+    check = lambda v, held: d.check_versions("t", {"versions": v}, held)  # noqa: E731
+    assert not check(v, {"IR": {5, 6}})
+    assert "neither changed" in check(v, {"IR": {5, 6, 7}})[0]
+    assert "no arm image" in check({**v, "changes": [{**ok, "at": 3}]}, {})[0]
+    assert "bad kind" in check({**v, "changes": [{**ok, "kind": "other"}]}, {})[0]
+    assert "missing keys" in check({**v, "changes": [{"reg": "IR 5", "at": 2}]}, {})[0]
 
 
 def test_copies_follow_their_own_partner():

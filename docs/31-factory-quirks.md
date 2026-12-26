@@ -865,6 +865,8 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   [diagnostics](wiring/ARM-UART5-dongle/topics/diagnostics.md#18kpv).
 - **Our firmware:** a client polling IR 0-239 in one block from an 18kPV gets settings in 186-239. Don't
   read anything into them.
+- **Other versions:** the first number that returns a holding register is 186 up to App 0x1C, 211 on 0x1E, 233 on 0x1F-0x26, 240 on 0x27 and 256 on 0x2A.
+  Later versions fill more input registers. See [by firmware](wiring/ARM-UART5-dongle/generated/by-firmware.md).
 - **Status:** confirmed in emulation; no real-unit check.
 
 ## Q35 — Per-pack bank: reads turn the page, packs 29-32 never show, 18kPV pages past its table
@@ -990,6 +992,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Expected:** a register reads what it writes, as the other 40 do.
 - **Evidence:** the HR serializer `0x0801EBD0` in `IAAB-16xx_20250925_APP_preENC` reads `0x2000A566` for both HR 4112 and HR 4113; the gain itself is at `0x2000A568`. In emulation a write to HR 4113 changed
   `0x2000A568` and the readback stayed at 1024.
+- **Versions:** the same on App 0x11, 0x13, 0x14 and 0x16. On 0x11 and 0x13 HR 4106 and 4107 also read back the wrong gains, those of HR 4110 and 4111.
 - **Verdict:** a copy-and-paste slip (inferred). Harmless outside a calibration bench. We don't reimplement this device, so there is nothing to replicate.
 - **Status:** confirmed in emulation; no real-unit check. See [gridboss-service](wiring/ARM-UART5-dongle/topics/gridboss-service.md).
 
@@ -1012,3 +1015,28 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Verdict:** serving the temperature looks like a deliberate fix towards the PDF, with the division lost by mistake (inferred). A client must check HR 9's high
   byte (`0x26` and up is new). On an 18kPV build of our firmware, serve whole °C, and nothing made up when there is no reading.
 - **Status:** confirmed in emulation; a FlexBOSS21 on FAAB-2727 reads 5. See [docs/68](68-ocp-trip-counter.md).
+
+## Q48 — HR 228 stores only its low byte on older 12000XP and 6000XP firmware
+
+- **What:** on 12000XP App `0x03`-`0x06` and 6000XP App `0x10`, a write of 400-595 to HR 228 (system charge voltage limit, 0.1 V) is accepted, but only the low byte is stored. 595 reads back as 83.
+- **Expected:** the register reads what was written.
+- **Evidence:** writes and reads on each image in emulation. On the 12000XP the battery is then always above the limit, so lithium charging is blocked until the check at the next start puts 595 back; that part is read
+  in the code only.
+- **Verdict:** a bug, fixed in 12000XP App `0x07` and 6000XP App `0x12`. A client must not write HR 228 on the affected versions.
+- **Status:** the write is confirmed in emulation; no real-unit check. See [docs/69](69-registers-by-firmware.md).
+
+## Q49 — GridBOSS IAAB-14 defaults to a busbar limit of 8000 A
+
+- **What:** App `0x14` changed the unit of HR 321 (and its alias HR 2099) from 0.1 A to 1 A and kept the default of 8000.
+- **Expected:** a default that fits the hardware, such as the 240 A of App `0x16`.
+- **Evidence:** the same currents through the busbar check of all four images: with 200 set, `0x14` trips above 160 A, and with the default it never does.
+- **Verdict:** a bug, fixed in App `0x16`, which also resets the setting to 240 on an upgrade. On `0x14`, set HR 321 by hand.
+- **Status:** confirmed in emulation; no real-unit check. See [docs/69](69-registers-by-firmware.md).
+
+## Q50 — 18kPV App 0x1E and up acknowledge writes to locked settings without storing them
+
+- **What:** without a service code, HR 17-19 and 170 refuse a write. But a write to HR 0 bits 5-7, HR 1 bits 3, 8, 14 and 15, HR 2-6 and HR 11 bits 0, 2 and 3 gets the normal reply, and nothing happens.
+- **Expected:** an exception, as for the others.
+- **Evidence:** the same write frames on App `0x1C` and all three `0x1E` builds in emulation.
+- **Verdict:** likely deliberate as a lock, but the reply misleads a client. Read these registers back after a write.
+- **Status:** confirmed in emulation; no real-unit check. The code depends on the serial number; how it is made wasn't worked out. See [docs/69](69-registers-by-firmware.md).

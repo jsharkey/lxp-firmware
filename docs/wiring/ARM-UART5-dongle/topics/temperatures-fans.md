@@ -4,6 +4,8 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV IR 67.
+
 **Also on this subject:**
 
 - [arc-fault](arc-fault.md): IR 151 Over-current trip count
@@ -22,7 +24,7 @@
 | IR 67 | OcpCount | 12000XP, 18kPV, XR 60 | Over-current trip count | How many times the hardware over-current protection has cut the power stage's output since the DSP started. A long over-current adds many. Wraps at 65535. **18kPV:** When the firmware is older than FAAB-26xx (HR 9 high byte below 0x26). Newer firmware has this count at IR 151. **12000XP:** Not served. | HMI trace |
 | IR 67 | Tbat | 18kPV, 6000XP | Battery temperature | The Modbus PDF's name for this temperature. The battery's own cell temperatures are IR 103 and 104. **18kPV:** When the firmware is FAAB-26xx or newer (HR 9 high byte 0x26 and up). Reads a constant 5 with lithium, unless the brand is 17 or 21: no temperature arrives, and the firmware adds 5. With lead-acid it is the battery temperature probe. **6000XP:** Whether it is the battery's isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 108 | T1 | all | Auxiliary temperature 1 | A temperature on another board than IR 64-66. The Modbus PDF calls it 12K BT temperature. Not the T1 on the screens, which is IR 65. **18kPV:** The LCD's T3: the high-voltage DC board, BDC(H). **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 109-112 | — | all | not served | Not served on any model: reads 0. | firmware trace |
+| IR 109-112 | — | all | unnamed | Nothing names it. **12000XP/6000XP/XR 60:** Not served. **18kPV:** Always 0. | firmware trace |
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
@@ -245,7 +247,7 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 | IR 67 | OcpCount | — | 1 | 0 | yes | high | no |
 | IR 67 | Tbat | °C | 0.1 (signed) | 1 | no | medium | no |
 | IR 108 | T1 | °C | 0.1 (signed) | 1 | yes | high | no |
-| IR 109-112 | — | — | — | — | no | n/a (not served) | no |
+| IR 109-112 | — | — | — | — | no | n/a (unused) | no |
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|

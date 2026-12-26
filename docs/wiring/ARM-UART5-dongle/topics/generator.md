@@ -4,6 +4,8 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP HR 177, 237, 256-259; 18kPV IR 121-126, 195-196, HR 177, 194-195, 198, 237, 256-259; 6000XP IR 195-196, HR 194, 198, 237, 256-259; XR 60 IR 123.
+
 **Also on this subject:**
 
 - [function-switches](function-switches.md): HR 110 b2 Micro-grid; HR 120 b7 Generator charge based on
@@ -20,12 +22,12 @@
 
 | reg | field | models | name | description | metadata source |
 |---|---|---|---|---|---|
-| IR 121 | GenVolt | all | Generator voltage | Voltage at the generator port. **12000XP:** The same word as IR 13: the generator input shares the S-phase sense. **6000XP:** The same RAM as IR 13. Which leg or line it is isn't traced. | HMI trace |
-| IR 122 | GenFreq | all | Generator frequency | Frequency at the generator port. | HMI trace |
-| IR 123 | UptimeSeconds | 12000XP | Uptime counter | Free-running seconds counter that wraps at 65536. | firmware trace |
-| IR 123 | GenPower | 18kPV, 6000XP (unconfirmed), XR 60 | Generator power | Power at the GEN port. The port also carries AC-coupled PV, so it isn't always a generator's. **18kPV:** The generator's power on generator input, the AC-coupled power while AC couple is on. Which of the two it carries in mixed cases isn't proven. **XR 60:** The power that the generator energy counters add up. | firmware trace |
-| IR 124 | StatusBytes | 12000XP | Status bytes | Two unrelated status bytes. Bits 8-15: A byte from the safety processor; meaning open; Bits 0-7: Failure bits of the settings-flash writer. | firmware trace |
-| IR 124 | Egen_day | 18kPV, 6000XP (unconfirmed), XR 60 | Generator energy today | Today's energy at the GEN port, from the same power as GenPower. **18kPV:** Counted while a generator is the AC input or AC coupling is engaged, above 100 W. **XR 60:** Counted while the generator flag is set. | firmware trace |
+| IR 121 | GenVolt | all | Generator voltage | Voltage at the generator port. **12000XP:** The same word as IR 13: the generator input shares the S-phase sense. **18kPV:** From App 0x21, with the generator as AC input and HR 110 bit 2 on: the grid input's value. **6000XP:** The same RAM as IR 13. Which leg or line it is isn't traced. | HMI trace |
+| IR 122 | GenFreq | all | Generator frequency | Frequency at the generator port. **18kPV:** From App 0x21, with the generator as AC input and HR 110 bit 2 on: the grid input's value. | HMI trace |
+| IR 123 | UptimeSeconds | 12000XP, 6000XP | Uptime counter | Free-running seconds counter that wraps at 65536. | firmware trace |
+| IR 123 | GenPower | 18kPV, XR 60 | Generator power | Power at the GEN port. The port also carries AC-coupled PV, so it isn't always a generator's. **18kPV:** The generator's power on generator input, the AC-coupled power while AC couple is on. Which of the two it carries in mixed cases isn't proven. From App 0x1F only inbound power; outbound goes to IR 232. **XR 60:** The power that the generator energy counters add up. | firmware trace |
+| IR 124 | StatusBytes | 12000XP, 6000XP | Status bytes | Two unrelated status bytes. Bits 8-15: A byte from the safety processor; meaning open; Bits 0-7: Failure bits of the settings-flash writer. | firmware trace |
+| IR 124 | Egen_day | 18kPV, XR 60 | Generator energy today | Today's energy at the GEN port, from the same power as GenPower. **18kPV:** Counted while a generator is the AC input or AC coupling is engaged, above 100 W. **XR 60:** Counted while the generator flag is set. | firmware trace |
 | IR 125/126 | ArmFlags | 12000XP, 6000XP | ARM flag word | The communication CPU's own flag word. Only some bits are known. | firmware trace |
 | IR 125/126 | Egen_all | 18kPV, XR 60 | Generator energy lifetime | Lifetime energy at the GEN port, counted as Egen_day. **18kPV:** Counted as IR 124. **XR 60:** Counted as IR 124. | firmware trace |
 | IR 126 b8 | ACFirstActive | 12000XP, 6000XP | AC First window active | 1 while the inverter's clock is inside any AC First window (HR 152-157). It compares only the clock and the windows, so it doesn't say that the grid is carrying the loads. | firmware trace |
@@ -34,13 +36,13 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 177 | GenRatePower | Generator input power, limit | The most power to take from the generator. The unit depends on the model. **12000XP:** Before ceaa-07xx a single unit accepts up to 18000 W, its default then. The screen goes in steps of 500 W, a write in 1 W. Setting HR 112 to a parallel type also sets this to 65534. EG4 Connect sends 0.1 kW steps, so its number is wrong here. **18kPV:** Warning bit 10 comes on after 60 s at 500 W above it. The manual's range is the most that the generator input takes, 21.6 kW. **6000XP:** The limit is worked out as it runs. EG4 Connect sends 0.1 kW steps, so its number is wrong here. **XR 60:** Sent to the DSP in place of HR 176 while the generator is the source. **GridBOSS:** Sent to the inverters. Only the low byte is kept, so 25.5 kW is the most. EG4 Connect sends whole watts, so its number is wrong here. | HMI trace |
+| HR 177 | GenRatePower | Generator input power, limit | The most power to take from the generator. The unit depends on the model. **12000XP:** Before ceaa-07xx a single unit accepts up to 18000 W, its default then. The screen goes in steps of 500 W, a write in 1 W. Setting HR 112 to a parallel type also sets this to 65534. EG4 Connect sends 0.1 kW steps, so its number is wrong here. The DSP also uses it to limit battery charging from the generator, from version 0x08. **18kPV:** Warning bit 10 comes on after 60 s at 500 W above it. The manual's range is the most that the generator input takes, 21.6 kW. App 0x0A-0x13 accept at most 255. The DSP uses it from version 0x12. **6000XP:** The limit is worked out as it runs. EG4 Connect sends 0.1 kW steps, so its number is wrong here. **XR 60:** Sent to the DSP in place of HR 176 while the generator is the source. **GridBOSS:** Sent to the inverters. Only the low byte is kept, so 25.5 kW is the most. EG4 Connect sends whole watts, so its number is wrong here. | HMI trace |
 | HR 194 | GenChgStartVolt | Generator charge start voltage | Generator charging starts below this battery voltage, when it goes by voltage. **GridBOSS:** Must stay below HR 195. | HMI trace |
 | HR 195 | GenChgEndVolt | Generator charge end voltage | Generator charging stops at or above this battery voltage, when it goes by voltage. **12000XP:** The stop also waits for the DSP to confirm, so charging can run past it. **GridBOSS:** Must stay above HR 194. | HMI trace |
 | HR 196 | GenChgStartSOC | Generator charge start SOC | Generator charging starts below this SOC, when it goes by SOC. **GridBOSS:** Must stay below HR 197. | HMI trace |
 | HR 197 | GenChgEndSOC | Generator charge end SOC | Generator charging stops at or above this SOC, when it goes by SOC. **12000XP:** The stop also waits for the DSP to confirm, so charging can run past it. **GridBOSS:** Must stay above HR 196. | HMI trace |
 | HR 198 | MaxGenChgBatCurr | Generator charge current | The most battery current while charging from the generator. **12000XP:** The 250 A is worked out as it runs. **18kPV:** The manual's 250 A is its highest charge current (v2.7.6 p.2), not a range for this setting. **XR 60:** Does nothing on the grid. **GridBOSS:** Sent to the inverters. | HMI trace |
-| HR 237 | GenCoolTime | Generator cool-down time | How long to leave the generator's input alone after a run has ended. A fixed unloaded run of 2 minutes comes before it. **12000XP:** The screen goes to 99.9 min, but only one byte is stored. What each timer holds off isn't traced. **18kPV:** Values under 4 act as 4 (0.4 min). Needs release FAAB-1818 or later. No screen shows it. **6000XP:** No screen shows it. What each timer holds off isn't traced. **XR 60:** Values under 4 act as 4 (0.4 min). | HMI trace |
+| HR 237 | GenCoolTime | Generator cool-down time | How long to leave the generator's input alone after a run has ended. A fixed unloaded run of 2 minutes comes before it. **12000XP:** The screen goes to 99.9 min, but only one byte is stored. What each timer holds off isn't traced. **18kPV:** Values under 4 act as 4 (0.4 min). Needs release FAAB-1818 or later. No screen shows it. **6000XP:** No screen shows it. What each timer holds off isn't traced. The DSP never uses it. **XR 60:** Values under 4 act as 4 (0.4 min). | HMI trace |
 | HR 256 b0-7 | GenT1StartHour | Generator window 1 start, hour | The hour that generator run window 1 starts. **18kPV:** Not served. | firmware trace |
 | HR 256 b8-15 | GenT1StartMinute | Generator window 1 start, minute | The minute that generator run window 1 starts. **18kPV:** Not served. | firmware trace |
 | HR 257 b0-7 | GenT1EndHour | Generator window 1 end, hour | The hour that generator run window 1 ends. **18kPV:** Not served. | firmware trace |
@@ -66,8 +68,8 @@
   | | 12000XP | 18kPV | 6000XP | XR 60 |
   |---|---|---|---|---|
   | IR 121, 122 | generator voltage, frequency | the same | the same | the same (unconfirmed) |
-  | IR 123 | uptime, seconds | GEN-port power, 1 W | served, not traced | GEN-port power, 1 W |
-  | IR 124 | two status bytes | energy today, 0.1 kWh | served, not traced | energy today, 0.1 kWh |
+  | IR 123 | uptime, seconds | GEN-port power, 1 W | uptime, seconds | GEN-port power, 1 W |
+  | IR 124 | two status bytes | energy today, 0.1 kWh | two status bytes | energy today, 0.1 kWh |
   | IR 125/126 | flag word `0x2000d890` | lifetime energy, u32 L/H, 0.1 kWh | flag word `0x200071a8` | lifetime energy, u32 L/H, 0.1 kWh |
 - **Don't publish IR 123-126 as W or kWh on the 12000XP or the 6000XP.** The Modbus PDF's generator power and energy hold on the
   18kPV and the XR 60 only.
@@ -513,8 +515,8 @@ EG4 Connect lists these for the 18kPV, but `FAAB-1Bxx` doesn't serve them: they 
 |---|---|---|---|---|---|---|---|
 | IR 121 | GenVolt | V | 0.1 | 1 | no | very high | no (LCD trace: the area 8 Gen1/Gen2 V pages show IR 195/196, not this RAM) |
 | IR 122 | GenFreq | Hz | 0.01 | 2 (LCD shows 1) | yes | very high | yes (area 8 (grid/generator), page 6; LCD traced) |
-| IR 123 | GenPower | — | — | — | no | low | no |
-| IR 124 | Egen_day | — | — | — | no | low | no |
+| IR 123 | UptimeSeconds | s | 1 | 0 | no | medium | no |
+| IR 124 | StatusBytes | bits | — | — | no | low | no |
 | IR 125/126 | ArmFlags | bits | — | — | no | low | no |
 | IR 126 b8 | ACFirstActive | — | — | — | no | high (user override) | no |
 | IR 195 | GenVoltL1N | V | 0.1 | 1 | yes | high | yes (area 8 (grid/generator), page 4; Gen1 V; LCD traced) |
@@ -556,8 +558,8 @@ EG4 Connect lists these for the 18kPV, but `FAAB-1Bxx` doesn't serve them: they 
 
 LCD facts are from the emulated segment LCD (`tools/seg6k.py`); areas are the manual's p.37 LCD areas.
 
-**IR 123 and 124 aren't traced here.** The Modbus PDF says generator power and energy, and the 12000XP serves a counter and status bytes. Which of
-the two holds on the 6000XP isn't known, so no unit is given.
+**IR 123 and 124 are what the 12000XP has there,** not the Modbus PDF's generator power and energy: a free-running seconds counter that wraps, and
+status bytes, one of them from the DSP. This holds on every archived version (`0x0A` to `0x15`; static).
 
 **IR 125/126 are a flag word, as on the 12000XP.** Known bits of `0x200071a8`: 3 (reset request), 7 (event history armed), 16 (one-chip LCD
 board) and 24 (AC First window active, IR 126 bit 8).
@@ -568,7 +570,7 @@ board) and 24 (AC First window active, IR 126 bit 8).
 |---|---|
 | IR 121 | **very high:** the 12000XP's rating carries over by ARM-parity rule A, kind 1 ([docs/56](../../../56-6000xp-dsp-ingest-vs-12000xp.md#4-rule-a-and-rule-b-results)): both `0x49` tag parsers store it from tag 2 `+0x23` (BE16), and both getters apply the same transform (`tools/tag49_map.py`) |
 | IR 122 | **very high:** LCD trace + 6000XP manual p.38 `Gen Hz` + Modbus PDF. [6000XP panel photo](../provenance.md#6000xp-panel-photos) 1 shows `GEN` `0 Hz`, with no decimal point at zero |
-| IR 123, 124 | **low:** Modbus PDF only |
+| IR 123, 124 | **medium** and **low:** as on the 12000XP, by firmware trace |
 | IR 125, 126 | **low:** firmware trace only, and most bits are unknown. The Modbus PDF's 32-bit 0.1 kWh doesn't apply here |
 | IR 126 b8 | **high by user override** ([overrides](../provenance.md#user-overrides)). **Evidence alone: medium:** firmware trace + black-box ([trace](#ac-first-window-active-ir-126-bit-8)), as on the 12000XP. The LCD and the manual don't show it. No real-unit check |
 

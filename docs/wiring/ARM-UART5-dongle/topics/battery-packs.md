@@ -3,6 +3,9 @@
 > **Dongle Modbus** (`IR` input registers, `HR` holding registers). [Index](../registers.md) · [by register](../generated/by-register.md) · [by field](../generated/by-field.md) · [method and rating scale](../provenance.md)
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
+
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV IR 5000-5026, 5030-5056, 5060-5086, 5090-5116.
+
 <!-- End of the generated part. -->
 
 ## Fields

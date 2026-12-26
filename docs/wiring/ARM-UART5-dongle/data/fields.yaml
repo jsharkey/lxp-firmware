@@ -791,7 +791,7 @@ GenVoltL2N:
   source: HMI trace
 PowerSlot:
   name: Internal power
-  description: Eight internal powers. Which ones isn't traced. The name is ours.
+  description: "Power per leg, as the DSP sends it. 197-198: inverter output, L1 and L2. 199-200: the same while power flows in. 201-202: grid export. 203-204: grid import. That each pair is L1 and L2 is inferred. The name is ours."
   topic: diagnostics
   source: firmware trace
 Word210:
@@ -3484,22 +3484,22 @@ GenRelayCloseCount:
   source: firmware trace
 Port1TripCount:
   name: Smart port 1 trips
-  description: Over-current trips of smart port 1. On IAAB-16, load shedding counts here too.
+  description: Over-current trips of smart port 1. From IAAB-14 on, load shedding counts here too.
   topic: gridboss-status
   source: firmware trace
 Port2TripCount:
   name: Smart port 2 trips
-  description: Over-current trips of smart port 2. On IAAB-16, load shedding counts here too.
+  description: Over-current trips of smart port 2. From IAAB-14 on, load shedding counts here too.
   topic: gridboss-status
   source: firmware trace
 Port3TripCount:
   name: Smart port 3 trips
-  description: Over-current trips of smart port 3. On IAAB-16, load shedding counts here too.
+  description: Over-current trips of smart port 3. From IAAB-14 on, load shedding counts here too.
   topic: gridboss-status
   source: firmware trace
 Port4TripCount:
   name: Smart port 4 trips
-  description: Over-current trips of smart port 4. On IAAB-16, load shedding counts here too.
+  description: Over-current trips of smart port 4. From IAAB-14 on, load shedding counts here too.
   topic: gridboss-status
   source: firmware trace
 GridOCPCount:
@@ -3717,7 +3717,7 @@ GenWarmUpDone:
   source: firmware trace
 SettingsVersion:
   name: Settings layout version
-  description: 7 on IAAB-16, 5 on IAAB-13.
+  description: 7 on IAAB-16, 6 on IAAB-14, 5 on IAAB-13.
   topic: gridboss-status
   source: firmware trace
 SamplesPerCycle:
@@ -3998,7 +3998,7 @@ InverterCommBypass:
   source: firmware trace
 GridWarningOff:
   name: Hide grid warnings
-  description: Stops the no-grid warning W016 and, on IAAB-16, clears W017 and W018.
+  description: Hides the grid warnings W016, W017 and W018. No effect before IAAB-14.
   topic: gridboss-smart-ports
   source: firmware trace
 ShedPriority:

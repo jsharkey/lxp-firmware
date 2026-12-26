@@ -4,6 +4,8 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP HR 112; 18kPV HR 112.
+
 **Also on this subject:**
 
 - [function-switches](function-switches.md): HR 110 b3 Shared battery
@@ -22,7 +24,7 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 112 | SetSystemType | Parallel system type | This unit's role in a parallel system. The codes depend on the model. **12000XP:** 0 = not parallel; 1 = single-phase; 3 = three-phase. A write also sets HR 110 bit 3, HR 113, HR 176 and HR 177. **18kPV:** 0 = 2 x 208 master; 1 = 1-phase master; 2 = slave; 3 = 3-phase master. A single unit uses 1, the manual's default. A write of 0 is refused, but 4 stores 0. **6000XP:** 0 = not parallel; 1 = single-phase; 3 = three-phase. **XR 60:** 1 = 1-phase master; 2 = slave; 3 = 3-phase master; 4 = 2 x 208 master. | HMI trace |
+| HR 112 | SetSystemType | Parallel system type | This unit's role in a parallel system. The codes depend on the model. **12000XP:** 0 = not parallel; 1 = single-phase; 3 = three-phase. A write also sets HR 110 bit 3 and HR 113, and from App 0x07 HR 176 and HR 177. **18kPV:** 0 = 2 x 208 master; 1 = 1-phase master; 2 = slave; 3 = 3-phase master. A single unit uses 1, the manual's default. A write of 0 is refused, but 4 stores 0. **6000XP:** 0 = not parallel; 1 = single-phase; 3 = three-phase. **XR 60:** 1 = 1-phase master; 2 = slave; 3 = 3-phase master; 4 = 2 x 208 master. | HMI trace |
 | HR 113 | SetComposedPhase | Phase in a parallel system | This unit's output phase in a three-phase parallel system. 0 is unset. 1 = U (R); 2 = V (S); 3 = W (T). **12000XP:** A write needs HR 112 = 3. With HR 112 = 1 only 1 is accepted. **18kPV:** The inverter finds its phase by itself. **6000XP:** A write needs HR 112 = 3. With HR 112 = 1 only 1 is accepted. | HMI trace |
 
 <!-- End of the generated part. -->

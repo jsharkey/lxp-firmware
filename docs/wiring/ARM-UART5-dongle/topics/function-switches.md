@@ -4,6 +4,8 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP HR 21, 110, 120; 18kPV HR 21, 110, 120; 6000XP HR 21, 110, 120; XR 60 HR 21.
+
 **Also on this subject:**
 
 - [function-switches-2](function-switches-2.md): HR 226 b10 Smart port box, enable
@@ -29,7 +31,7 @@
 | HR 21 b10 | FuncEn.ForcedDischgEn | all | Forced discharge | Enables forced discharge in its time windows (HR 82-89). **12000XP:** Reaches the DSP, but its time windows aren't served here. If bits 10 and 11 are both set, a restart clears both. **6000XP:** Setting it reads back 0. | HMI trace |
 | HR 21 b11 | FuncEn.ForcedChgEn | all | PV charge priority | Charges the battery from PV first. The Modbus PDF calls it forced charging. **12000XP:** Reaches the DSP, which never acts on it. PV priority is AC First here (HR 152-157). **6000XP:** Reaches the DSP, which never acts on it. PV priority is AC First here (HR 152-157). | HMI trace |
 | HR 21 b12 | FuncEn.ISOEn | all | PV insulation check | Checks the insulation resistance of the PV strings. | HMI trace |
-| HR 21 b13 | FuncEn.GFCIEn | all | Ground-fault detection | Enables ground-fault (GFCI) detection, by the Modbus PDF. **12000XP:** Reaches the DSP. Its effect isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 b13 | FuncEn.GFCIEn | all | Ground-fault detection | Enables ground-fault (GFCI) detection, by the Modbus PDF. **12000XP:** Reaches the DSP from App 0x07. Its effect isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 21 b14 | FuncEn.DCIEn | all | DC-injection check | Enables the DC-injection check, by the Modbus PDF. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 21 b15 | FuncEn.FeedInGridEn | all | Export to grid | Allows export to the grid. **12000XP:** Not published: the owner's decision. Grid defaults 1 and 5 clear it. **18kPV:** Clearing it zeroes HR 103. **6000XP:** Not published: the owner's decision. **XR 60:** Clearing it zeroes HR 103. | HMI trace |
 | HR 110 b0 | FunctionEn1.ubPVGridOffEn | all | Off-grid without a battery | Lets the inverter supply its off-grid output from PV alone, with no battery. **18kPV:** The screen calls it No Battery. | HMI trace |
@@ -37,11 +39,11 @@
 | HR 110 b2 | FunctionEn1.ubMicroGridEn | all | Micro-grid | For a generator wired to the grid terminal. **12000XP:** Stored, but on no screen. **XR 60:** Widens the grid frequency window to 45-65 Hz. **GridBOSS:** Setting it opens the frequency limits (HR 27, 28, 42, 43, 46, 47, 50, 51) to 45-65 Hz and clears several bits of HR 21. Clearing it doesn't bring them back. | HMI trace |
 | HR 110 b3 | FunctionEn1.ubBatShared | all | Shared battery | The units of a parallel system share one battery bank. **12000XP:** Writing HR 112 sets or clears it. While HR 112 isn't 0, it widens the limits of HR 101 and 102 to the whole system. | HMI trace |
 | HR 110 b4 | FunctionEn1.ubChgLastEn | all | Charge last | Battery charging gets PV power last. **12000XP:** Stored, but on no screen. **XR 60:** While it is set and nothing asks for charging, the battery gets no charge power, even from surplus PV. | HMI trace |
-| HR 110 b5-6 | FunctionEn1.CTSampleRatio | all | CT ratio | The winding ratio of the grid CT. **12000XP:** 0 = 1000:1; 1 = 3000:1; 2 = 2000:1. The screen shows it only while HR 226 bit 2 (grid CT connection) is on. **18kPV:** 0 = 1000:1; 1 = 3000:1; 2 = 2000:1. The CT that comes with it is 3000:1. **6000XP:** 0 = 1000:1; 1 = 3000:1; 2 = 2000:1. **XR 60:** 0 = 1000:1; 1 = 3000:1; 2 = 2000:1. 3 is on no list. The DSP scales it like 1000:1. **GridBOSS:** ⚠️ Changing it restarts the unit. | HMI trace |
+| HR 110 b5-6 | FunctionEn1.CTSampleRatio | all | CT ratio | The winding ratio of the grid CT. **12000XP:** 0 = 1000:1; 1 = 3000:1; 2 = 2000:1. The screen shows it only while HR 226 bit 2 (grid CT connection) is on. **18kPV:** 0 = 1000:1; 1 = 3000:1; 2 = 2000:1. The CT that comes with it is 3000:1. From DSP 0x1F it forms one number with bits 12-13: bits 12-13 times 4 plus this. 3 is then 4000:1 and 4 is 6000:1. **6000XP:** 0 = 1000:1; 1 = 3000:1; 2 = 2000:1. Works only with HR 226 bit 2 on, from DSP 0x0E. **XR 60:** 0 = 1000:1; 1 = 3000:1; 2 = 2000:1. 3 is on no list. The DSP scales it like 1000:1. **GridBOSS:** ⚠️ Changing it restarts the unit. | HMI trace |
 | HR 110 b7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | all | Buzzer | Enables the buzzer. The Modbus PDF doesn't name this bit. **18kPV:** Stored, but on no screen. **GridBOSS:** Cleared at every start. | HMI trace |
 | HR 110 b10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | all | Hybrid mode | Enables hybrid mode. The Modbus PDF doesn't name this bit. **12000XP:** Never published: the owner's decision. Exporting also needs HR 21 bit 15. **18kPV:** Stored, but on no screen. **6000XP:** Never published: the owner's decision. **XR 60:** While it is clear, the inverter doesn't connect to the grid. | HMI trace |
-| HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | all | PV CT ratio | The winding ratio of a CT on the PV side, by the Modbus PDF. 0 = 1000:1; 1 = 3000:1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | all | Green function | Saves power by switching off an idle off-grid output. The Modbus PDF doesn't name this bit. **18kPV:** Stored, but on no screen. EG4 Connect calls it Off-Grid Mode. **XR 60:** EG4 Connect calls it Off-Grid Mode. | HMI trace |
+| HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | all | PV CT ratio | The winding ratio of a CT on the PV side, by the Modbus PDF. 0 = 1000:1; 1 = 3000:1. **18kPV:** Not a PV CT ratio in the firmware. From DSP 0x1F it is the upper part of the CT ratio in bits 5-6; before, it has no effect. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | all | Green function | Saves power by switching off an idle off-grid output. The Modbus PDF doesn't name this bit. **18kPV:** Stored, but on no screen. EG4 Connect calls it Off-Grid Mode. The DSP uses it as an off-grid mode, only in versions 0x12-0x25. From 0x26 HR 226 bits 11-12 = 1 do that, and the App uses this bit with the windows in HR 269-274. **XR 60:** EG4 Connect calls it Off-Grid Mode. | HMI trace |
 | HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | all | Battery ECO | Switches to bypass once the battery is down to the on-grid cut-off while AC charging is off. The Modbus PDF doesn't name this bit. **18kPV:** Stored, but on no screen. | HMI trace |
 | HR 120 b0 | stSysEnable.HalfHourACChrStartEn | all | Half-hour AC-charge start enable | By the Modbus PDF, the enable for the half-hour schedule table in HR 126-131. No reader is traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 120 b1-3 | stSysEnable.ACChargeType | 12000XP, 6000XP, XR 60 | AC charge based on | What decides when the battery charges from the grid. 0 = off; 1 = time windows (HR 68-73); 2 = battery voltage (HR 158/159); 3 = SOC (HR 160/161); 4 = voltage and time; 5 = SOC and time. **12000XP:** 6 and 7 become 1 at boot. **6000XP:** The screen shows 6 and 7 as time windows. **XR 60:** 0 = time; 1 = SOC or voltage; 2 = time and SOC or voltage. Some values stop the AC-charge time windows from applying, which fits 1. EG4 Connect offers only 0-2. | HMI trace |
@@ -72,6 +74,8 @@
 - **Bits 7, 10, 14 and 15 aren't in the Modbus PDF.** Their names come from the 12000XP HMI (`Buzzer Enable`, `Hybrid Mode`,
   `Green Function Enable`, `Battery ECO Enable`).
 - **CT ratio (bits 5-6) has three values:** 0 = 1000:1, 1 = 3000:1, 2 = 2000:1. The Modbus PDF lists only 0 and 1.
+- **18kPV from DSP `0x1F`: bits 12-13 belong to the CT ratio.** The DSP reads bits 12-13 × 4 + bits 5-6: 3 = 4000:1, 4 = 6000:1, and any other new
+  value acts as 1000:1. So setting bits 12-13 changes the grid CT's scale. On older DSP versions they do nothing. It is never a PV CT ratio.
 - **What each model has:** bits 0, 3 and 5-6 are used on all three. Bits 1, 2 and 4 are shown only on the 18kPV and are unused on the
   6000XP. Bits 7, 14 and 15 are named only on the 12000XP and 6000XP, and bit 10 only on the 12000XP. No model shows the PV CT ratio (bits
   12-13).

@@ -4,6 +4,8 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP HR 0; 18kPV HR 0-6; 6000XP HR 0-1; XR 60 HR 0-1, 9-10; GridBOSS HR 9.
+
 **Also on this subject:**
 
 - [diagnostics](diagnostics.md): IR 115 Serial number
@@ -17,13 +19,13 @@
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
 | HR 0 | Model (low word) | Model code, low word | Low half of the 32-bit model code. Screens show the code in hex. The bit fields are listed separately. **12000XP:** Writes are checked field by field. A change of battery type or power rating rewrites other settings, so write it first. **18kPV:** Writes are checked field by field. **6000XP:** Writes are checked field by field. A change of battery type or power rating rewrites other settings, so write it first. **GridBOSS:** Refused with bits 8-9 = 3. An accepted write asks for a restart, so don't write it from a config. | HMI trace |
-| HR 0 b0-4 | GridDefaultSel | Grid-protection default | The grid rule, which picks the grid-protection defaults that the unit loads. The name is ours; the Monitor Center calls it Rule. **12000XP:** 0 = EU, 50 Hz; 1 = US off-grid, 60 Hz; 2 = US, 60 Hz; 5 = EU off-grid, 50 Hz; 8 = CEI 0-21 (Italy). 8 loads set A, anything else set B. Listed are the Monitor Center's names that this firmware bears out. **18kPV:** Only 0-4 when HR 1 bit 3 is set: UL 1741, HECO, Rule 21, LUMA and KIUC. With it clear the codes mean other standards. A write to HR 203 sets it. **GridBOSS:** Only 0-4 when HR 1 bit 3 is set. | firmware trace |
-| HR 0 b5-7 | PowerRatingCode | Power-rating code | Which rated power the unit uses. The codes depend on the model. The name is ours; the Monitor Center calls it Power Rating. **12000XP:** 1 = 7.5 kW; 3 = 10 kW; 4 = 12.6 kW; 5 = 14 kW; 6 = 12 kW; 7 = 15 kW. 2 acts as 12 kW here, though the Monitor Center says 13 kW. It also sets the current limits in HR 101 and HR 102. **18kPV:** 0 = 5 kW; 1 = 7.6 kW; 2 = 8 kW; 3 = 11.4 kW; 4 = 10 kW; 5 = 9.6 kW; 6 = 12 kW; 7 = 7 kW. **XR 60:** The low three bits of a four-bit code; the top one is HR 1 bit 8. The power limits set by code 12 are those of an 18 kW unit, and EG4's Monitor Center scripts take code 12 as this model's. | firmware trace |
+| HR 0 b0-4 | GridDefaultSel | Grid-protection default | The grid rule, which picks the grid-protection defaults that the unit loads. The name is ours; the Monitor Center calls it Rule. **12000XP:** 0 = EU, 50 Hz; 1 = US off-grid, 60 Hz; 2 = US, 60 Hz; 5 = EU off-grid, 50 Hz; 8 = CEI 0-21 (Italy). 8 loads set A, anything else set B. Listed are the Monitor Center's names that this firmware bears out. App 0x05-0x06 accept 0-5, 0x03-0x04 0-3. **18kPV:** Only 0-4 when HR 1 bit 3 is set: UL 1741, HECO, Rule 21, LUMA and KIUC. With it clear the codes mean other standards. A write to HR 203 sets it. **GridBOSS:** Only 0-4 when HR 1 bit 3 is set. | firmware trace |
+| HR 0 b5-7 | PowerRatingCode | Power-rating code | Which rated power the unit uses. The codes depend on the model. The name is ours; the Monitor Center calls it Power Rating. **12000XP:** 1 = 7.5 kW; 3 = 10 kW; 4 = 12.6 kW; 5 = 14 kW; 6 = 12 kW; 7 = 15 kW. 2 acts as 12 kW here, though the Monitor Center says 13 kW. From App 0x07 a new code also sets HR 101, 102, 176 and 177. App 0x05-0x06 accept 4-7, 0x03-0x04 only 6. **18kPV:** 0 = 5 kW; 1 = 7.6 kW; 2 = 8 kW; 3 = 11.4 kW; 4 = 10 kW; 5 = 9.6 kW; 6 = 12 kW; 7 = 7 kW. From App 0x1E this needs a service code that only the vendor has: without it, the write is acknowledged and changes nothing. **XR 60:** The low three bits of a four-bit code; the top one is HR 1 bit 8. The power limits set by code 12 are those of an 18 kW unit, and EG4's Monitor Center scripts take code 12 as this model's. | firmware trace |
 | HR 0 b8-9 | BatteryType | Battery type | The kind of battery. 0 = No battery; 1 = Lead-acid; 2 = Lithium. **12000XP:** A change reloads the battery defaults. 3 is refused. **18kPV:** A change loads no defaults. 3 is refused. **6000XP:** A change reloads HR 99, 120, 147 and 204. 3 is refused. **XR 60:** The firmware uses the BMS data only at 2 or more. | HMI trace |
 | HR 0 b10-14 | LithiumType | Lithium battery brand | The brand of the lithium battery, which picks the protocol to talk to it. The names of the codes differ between sources. **12000XP:** When HR 0 bits 8-9 = 2. 0 = Standard; 1 = HinaESS; 2 = Pylon; 3 = Enopte; 4 = MSUN; 5 = GSL1; 6 = Lux; 7 = Aobo; 8 = Dyness; 9 = Stealth; 10 = TeLongMei; 11 = Merit; 12 = BYD; 13 = SHINWA; 14 = WeCo; 15 = Murata; 16 = BITek; 17 = OKSolar; 18 = GW; 19 = Beta; 20 = Revov; 21 = BeebeeJ; 22 = Naxin; 23 = Soltaro. These are the screen's names. The manual says 1 for EG4 batteries. **18kPV:** When HR 0 bits 8-9 = 2. The manual says 1 for EG4 batteries. **6000XP:** When HR 0 bits 8-9 = 2. Which brand each number means is uncertain: the manual gives both 0 and 1 for EG4. **XR 60:** When HR 0 bits 8-9 = 2. **GridBOSS:** When HR 0 bits 8-9 = 2. | HMI trace |
 | HR 0 b10-14 | LeadAcidCapacity | Lead-acid capacity | The capacity of the lead-acid battery. Custom takes it from HR 147. 0 = 50 Ah; 1 = 100 Ah; 2 = 150 Ah; 3 = 200 Ah; 4 = 250 Ah; 5 = 300 Ah; 6 = 350 Ah; 7 = 400 Ah; 8 = 450 Ah; 9 = 500 Ah; 10 = 550 Ah; 11 = 600 Ah; 12 = 650 Ah; 13 = 700 Ah; 14 = 750 Ah; 15 = 800 Ah; 16 = 850 Ah; 17 = 900 Ah; 18 = 950 Ah; 19 = 1000 Ah; 20 = 1050 Ah; 21 = 1100 Ah; 22 = 1150 Ah; 23 = 1200 Ah; 24 = 1250 Ah; 25 = 1300 Ah; 26 = 1350 Ah; 27 = 1400 Ah; 28 = 1450 Ah; 29 = 1500 Ah; 30 = 1550 Ah; 31 = Custom. **12000XP:** When HR 0 bits 8-9 = 1. **18kPV:** When HR 0 bits 8-9 = 1. Not used for this here: the capacity is HR 204. **6000XP:** When HR 0 bits 8-9 = 1. **XR 60:** When HR 0 bits 8-9 = 1. No use of these bits for lead-acid was traced. **GridBOSS:** When HR 0 bits 8-9 = 1. | HMI trace |
 | HR 0 b15 | ModelLow_b15 | Model code, bit 15 | A bit of unknown meaning. The name is ours. **12000XP:** Set by the defaults. Nothing reads it. | firmware trace |
-| HR 1 | Model (high word) | Model code, high word | High half of the 32-bit model code. Screens show the code in hex. The bit fields are listed separately. | HMI trace |
+| HR 1 | Model (high word) | Model code, high word | High half of the 32-bit model code. Screens show the code in hex. The bit fields are listed separately. **12000XP:** The default is 3 on App 0x03-0x04. | HMI trace |
 | HR 1 b0 | AFCIPollEn | Meter or CT | Whether the unit measures the grid with a meter or with CTs, or on some models whether it polls the arc-fault board. The name is ours. **12000XP:** Gates the poll of the arc-fault board on UART4. A hidden screen label calls it Measurement: 0 Meter, 1 CT. **18kPV:** 0 = Meter; 1 = CT. | firmware trace |
 | HR 1 b1-2 | MeterBrand | Meter brand | The brand of the grid meter. **12000XP:** Only the UART4 task reads it. What it means here isn't traced. **18kPV:** 0 = Eastron; 1 = WattNode; 3 = Chint. 2 is reserved. Only the Monitor Center names 3. **6000XP:** What it means here isn't traced. **XR 60:** What it means here isn't traced. | firmware trace |
 | HR 1 b3 | ModelHigh_b3 | Model code, bit 19 | What it does differs by model. The name is ours. **12000XP:** Nothing reads it. **18kPV:** The US version, by the Monitor Center. Limits the values that HR 0 bits 0-4, HR 203 and HR 205 take. **6000XP:** Selects split-phase UPS readings (IR 127-130) instead of single ones (IR 20 and 24). **XR 60:** The US version: EG4's demo unit has it set. **GridBOSS:** Limits the values that HR 0 bits 0-4 take. | firmware trace |
@@ -59,7 +61,7 @@
 - **Treat it as an opaque string.** The Modbus PDF gives each character a meaning (year, week, factory, product code,
   batch), but nothing in the firmware or the HMI uses it.
 - **Writes differ:** the 12000XP takes only one `0x10` write of all 5 registers, with a charset check. The 18kPV takes any
-  word. The 6000XP refuses every write.
+  word. The 6000XP refuses single writes too, but takes one `0x10` write of all 5 registers, on every version (emulated).
 
 ### HR 7-8 — firmware family code
 
@@ -797,9 +799,9 @@ The scripts recognise this model by code 12 with firmware `FCAA` ([docs/65](../.
 
 ### HR 9-10 — firmware versions (per processor)
 
-- **HR 9 high is the version to check:** `0x16` on IAAB-16, `0x13` on IAAB-13, `0x11` on IAAB-11. Read it as hex, like the file name. The input registers from IR 555 up
+- **HR 9 high is the version to check:** `0x16` on IAAB-16, `0x14` on IAAB-14, `0x13` on IAAB-13, `0x11` on IAAB-11. Read it as hex, like the file name. The input registers from IR 555 up
   move between those versions ([which layout a unit has](gridboss-status.md#which-layout-a-unit-has)).
-- **HR 9 low is a constant 0 and HR 10 low a byte nothing writes.** The GridBOSS has no redundant CPU or DSP image.
+- **HR 9 low is a constant 0 (0x0E on IAAB-14) and HR 10 low a byte nothing writes.** The GridBOSS has no redundant CPU or DSP image.
 - Writes to both registers are acknowledged and ignored.
 
 #### Why these ratings (GridBOSS, HR 9-10)

@@ -1,0 +1,417 @@
+# What differs on other firmware of this model. ../models/ describes the reference version. See ../README.md.
+model: GridBOSS
+images:
+  arm:
+    - {version: 0x11, name: lux0997_IAAB-11xx_MIDBOX_M3_20241113_App}
+    - {version: 0x13, name: eg40168_IAAB-13xx_MIDBOX_M3_20250306_App}
+    - {version: 0x14, name: na0269_IAAB-14xx_0E_20250804_APP}
+    - {version: 0x16, name: eg40195_IAAB-16xx_20250925_APP_preENC}
+  dsp: []
+changes:
+  - reg: "IR 500-599"
+    at: 0x13
+    kind: added
+    before: "Not served. A read answers with leftover data of an earlier reply, not with an error (error 3 only from start + count above 4999)."
+    now: "The block exists. A read works while start + count is at most 600 and count is 1-150; above that error 3. The plain (SN-less) form works too."
+    client: true
+    proof: emulated
+    evidence: "All four images, every start address through the image's own frame handler: 11 0800e734, 13 and 14 0800e840, 16 0800e5dc"
+  - reg: "IR 567-577"
+    at: 0x13
+    kind: moved
+    before: "At IR 132-142, in the same order"
+    now: "At IR 568-578"
+    client: true
+    proof: static
+    evidence: "Input serializers 0801ff10 (11) and 080201bc (13): the instructions line up one for one there, on variables that the rest of the code uses the same way"
+  - reg: "IR 578"
+    at: 0x13
+    kind: moved
+    before: "At IR 143"
+    now: "At IR 579. The word now joins two halves; the status bits of the second half are new"
+    client: true
+    proof: static
+    evidence: "Status-word builder 08027136 (11) = 08025fb0 (13), same instructions for these bits; the second half is written by 08038bf4 (13). No longer a weak match"
+  - reg: "IR 579, 584"
+    at: 0x13
+    kind: moved
+    before: "Both at IR 144 (one variable)"
+    now: "At IR 580 and 585. Both show the same variable"
+    client: true
+    proof: static
+    evidence: "Serializers as above; one variable 20007f10 (13) behind both. No longer a weak match"
+  - reg: "IR 580-583"
+    at: 0x13
+    kind: moved
+    before: "At IR 145-148"
+    now: "At IR 581-584"
+    client: true
+    proof: static
+    evidence: "Serializers as above"
+  - reg: "IR 555, 556"
+    at: 0x13
+    kind: moved
+    before: "At IR 149 and 150"
+    now: "At IR 556 and 557"
+    client: true
+    proof: static
+    evidence: "Same variables 20007aa8 and 20007aaa in 11 and 13, filled by the same unchanged code"
+  - reg: "IR 585-595"
+    at: 0x13
+    kind: moved
+    before: "At IR 152-162"
+    now: "At IR 586-596. IR 595 (IR 162, 596) is a counter of the processor, proven the same source"
+    client: true
+    proof: static
+    evidence: "Serializers as above; the last one reads the same hardware register 40011408 in all images"
+  - reg: "IR 596-599"
+    at: 0x13
+    kind: moved
+    before: "At IR 163-166"
+    now: "At IR 597-600. The last one, 600, can't be read: the frame handler stops at 599"
+    client: true
+    proof: emulated
+    evidence: "IR 596 is a constant 0 in every image. The variables of 597, 598, 599 are the same (matched users in both images). Read of 600 on 13: error 3"
+  - reg: "IR 555-599"
+    at: 0x14
+    kind: moved
+    before: "One higher: IR 556-600"
+    now: "At their final numbers 555-599. IAAB-14 has exactly the layout of IAAB-16"
+    client: true
+    proof: emulated
+    evidence: "Serializers 080201bc (13), 0802049c (14), 08021ce0 (16): one constant word of the 520-555 filler is gone from 14 on. Marked RAM read back at the same numbers on 14 and 16"
+  - reg: "IR 599"
+    at: 0x14
+    kind: added
+    before: "Not readable (see IR 596-599)"
+    now: "Readable: the busbar protection's state word"
+    client: true
+    proof: emulated
+    evidence: "Frames on 13, 14, 16"
+  - reg: "IR 132-150, 152-166"
+    at: 0x13
+    kind: removed
+    before: "Where 0x11 keeps what later versions have at 555-556 and 567-599 (see the entries above)"
+    now: "Not served. A read answers with leftovers"
+    client: true
+    proof: emulated
+    evidence: "Frames: the first serializer block of 13, 14 and 16 ends at IR 131"
+  - reg: "IR 600"
+    at: 0x14
+    kind: removed
+    before: "Only 0x13's serializer fills it, and no frame can read it"
+    now: "Gone, the variable is at IR 599"
+    client: false
+    proof: emulated
+    evidence: "Frames on 13, 14 and 16"
+  - reg: "IR 151"
+    at: 0x13
+    kind: removed
+    before: "Over-current trip bits, two per port, in the order grid, non-backup, generator, backup, smart port 1-4. Even bit: current over the limit for 3 passes. Odd bit: peak current over its limit for more than 20 samples. Each also sets its IR 122 bit (6-13). Once set they stay until a restart"
+    now: "No counterpart. IR 151 reads 0-filler or leftovers. The fault is in IR 122 bits 6-13, its counts in IR 506-513"
+    client: true
+    proof: emulated
+    evidence: "11: 0802d094 (check), 08037624 (into IR 122), run with rising currents; still set 20,000 passes after the current was gone"
+  - reg: "IR 122 b6-13"
+    at: 0x13
+    kind: condition
+    before: "Trips after only 3 passes of over-current, or on a short peak, and stays until a restart"
+    now: "Trips after 15,000 passes (50 Hz) or 18,750 (60 Hz) of over-current, no peak check, and clears by itself after 3,000 / 3,750 passes without it. Same current limits as before, by the legs' registers: IR 10-13 and 16-17 220.1 A, IR 14-15 and 18-19 137.6 A, IR 20-21 80.1 A, IR 22-25 66.1 A"
+    client: true
+    proof: emulated
+    evidence: "11 0802d094 against the matching check in 13, currents stepped in 0.1 A"
+  - reg: "IR 122 b6-13"
+    at: 0x14
+    kind: condition
+    before: "Needs more than 10.0 V on both legs of the port"
+    now: "The voltage is no longer looked at"
+    client: false
+    proof: emulated
+    evidence: "All 8 ports run at 5.0 V: 13 never trips, 14 does"
+  - reg: "IR 500-505"
+    at: 0x13
+    kind: added
+    before: "Not served"
+    now: "Counts of relay closings"
+    client: false
+    proof: static
+    evidence: "Incremented in the relay loop 080265ac (13); no such variables in its match 08027708 (11)"
+  - reg: "IR 506-513"
+    at: 0x13
+    kind: added
+    before: "Not served"
+    now: "Counts of over-current trips: 506-509 smart port 1-4, 510 grid, 511 generator, 512 non-backup, 513 backup"
+    client: false
+    proof: emulated
+    evidence: "13 and 14, each port tripped in turn"
+  - reg: "IR 514-519"
+    at: 0x13
+    kind: added
+    before: "Not served"
+    now: "Why each relay last opened"
+    client: false
+    proof: static
+    evidence: "Written in 080265ac (13)"
+  - reg: "IR 557-566"
+    at: 0x13
+    kind: added
+    before: "Not served"
+    now: "Added, at IR 558-567 on 0x13 and at 557-566 from 0x14 on"
+    client: false
+    proof: static
+    evidence: "Serializers as above. 11 has no variables for them"
+  - reg: "IR 122 b5"
+    at: 0x14
+    kind: condition
+    before: "Busbar protection always works, also with HR 2101 bit 0 off. Then it adds up backup, generator and smart-load currents, and sheds smart-load ports first"
+    now: "Works only with HR 2101 bit 0 on. Its state word (IR 599) uses only bits 1 and 2"
+    client: true
+    proof: emulated
+    evidence: "function 080396c4 (14) and its matches in 11 and 13, with HR 2101 bit 0 on and off. Trips after 1000 passes at 50 Hz, 1250 at 60 Hz; releases after 1500 / 1875. 16 = 14"
+  - reg: "IR 124 b0"
+    at: 0x13
+    kind: condition
+    before: "W000 shows whenever its cause is there"
+    now: "Hidden while HR 2102 bit 0 is on"
+    client: false
+    proof: static
+    evidence: "Warning builder in 13; 11 has no HR 2102"
+  - reg: "IR 124 b6"
+    at: 0x13
+    kind: added
+    before: "Never set"
+    now: "Rapid-shutdown warning (W006), follows a status bit from the inverter"
+    client: true
+    proof: static
+    evidence: "11 has no code that sets the bit; 13 copies inverter status bit 10"
+  - reg: "IR 124 b6"
+    at: 0x16
+    kind: condition
+    before: "Goes off when the inverter's bit goes off"
+    now: "Stays on until the GridBOSS restarts"
+    client: true
+    proof: static
+    evidence: "16 keeps a latch (2000b59c bit 5) that no code clears"
+  - reg: "IR 124 b3"
+    at: 0x14
+    kind: added
+    before: "Never set"
+    now: "W003, load shedding on over-power (HR 2103, 2104)"
+    client: true
+    proof: static
+    evidence: "The shedding code and its settings are absent from 11 and 13"
+  - reg: "IR 125 b0-2"
+    at: 0x14
+    kind: condition
+    before: "HR 2102 bit 1 has no effect"
+    now: "HR 2102 bit 1 on hides W016, W017 and W018"
+    client: false
+    proof: static
+    evidence: "Warning builder in 14 and 16; 13 stores the bit but never reads it"
+  - reg: "IR 597"
+    at: 0x13
+    kind: condition
+    before: "(IR 164) Set by the checks of 11"
+    now: "Can also become 1 while W000 is active and there is no other source"
+    client: false
+    proof: static
+    evidence: "0802e4f4 (13) against its match in 11"
+  - reg: "IR 583"
+    at: 0x14
+    kind: condition
+    before: "(IR 584 on 0x13, IR 148 on 0x11) On 0x13 with HR 2102 bit 0 on, a port counts as on-grid only if it is enabled"
+    now: "With HR 2102 bit 0 on, every port's on-grid bit is set, enabled or not, and bits 0-3 are cleared"
+    client: false
+    proof: emulated
+    evidence: "080348ec (13) and 08034a74 (14) on the same random RAM"
+  - reg: "IR 589"
+    at: 0x14
+    kind: meaning
+    before: "Constant 5 (at IR 590 on 0x13)"
+    now: "Constant 6"
+    client: false
+    proof: emulated
+    evidence: "Frames"
+  - reg: "IR 589"
+    at: 0x16
+    kind: meaning
+    before: "Constant 6"
+    now: "Constant 7"
+    client: false
+    proof: emulated
+    evidence: "Frames"
+  - reg: "HR 9"
+    at: 0x13
+    kind: meaning
+    before: "0x1100"
+    now: "0x1300"
+    client: false
+    proof: emulated
+    evidence: "Frames"
+  - reg: "HR 9 b0-7"
+    at: 0x14
+    kind: meaning
+    before: "0"
+    now: "0x0E on IAAB-14 only (HR 9 reads 0x140E)"
+    client: true
+    proof: emulated
+    evidence: "Frames on 14"
+  - reg: "HR 9 b0-7"
+    at: 0x16
+    kind: meaning
+    before: "0x0E"
+    now: "0 again (HR 9 reads 0x1600)"
+    client: true
+    proof: emulated
+    evidence: "Frames on 16"
+  - reg: "HR 234-241, 246-253, 262-269, 2013-2020, 2025-2032, 2041-2048"
+    at: 0x13
+    kind: range
+    before: "Only the order of each start / end pair is checked. 60.0 V or more is taken"
+    now: "Must also be 400-590 (40.0-59.0 V), else error 3"
+    client: true
+    proof: emulated
+    evidence: "Write frames of 591 and 6000 on 11 and 13"
+  - reg: "HR 321, 2099"
+    at: 0x14
+    kind: scale
+    before: "Busbar limit in 0.1 A: 2000 trips above 160.0 A (80 %). Default 8000 = 800 A"
+    now: "In whole A: 200 trips above 160.0 A. The default is still 8000, now 8000 A, so on 0x14 the protection never trips until the value is lowered"
+    client: true
+    proof: emulated
+    evidence: "Same currents run through the busbar check of all four images"
+  - reg: "HR 321, 2099"
+    at: 0x14
+    kind: range
+    before: "0-8000"
+    now: "50-65535"
+    client: true
+    proof: emulated
+    evidence: "Write frames"
+  - reg: "HR 321, 2099"
+    at: 0x16
+    kind: range
+    before: "50-65535"
+    now: "50-5000"
+    client: true
+    proof: emulated
+    evidence: "Write frames"
+  - reg: "HR 321, 2099"
+    at: 0x16
+    kind: default
+    before: "8000"
+    now: "240. An upgrade from an older App also resets it to 240"
+    client: true
+    proof: emulated
+    evidence: "Boot check of 16: settings version below 7"
+  - reg: "HR 2101 b0"
+    at: 0x13
+    kind: side effect
+    before: "Independent"
+    now: "Forced to 0 while HR 2102 bit 0 is on"
+    client: true
+    proof: emulated
+    evidence: "Writes in both orders on 13, 14, 16"
+  - reg: "HR 2101 b0"
+    at: 0x14
+    kind: effect
+    before: "Chooses what the busbar protection measures (off: loads and generator, on: grid plus hybrid)"
+    now: "Turns the busbar protection on"
+    client: true
+    proof: emulated
+    evidence: "See IR 122 bit 5"
+  - reg: "HR 2101 b5-8"
+    at: 0x14
+    kind: effect
+    before: "Stored but never used"
+    now: "Smart port 1-4: Time together with SOC / voltage"
+    client: true
+    proof: emulated
+    evidence: "Smart-load code 08033d48 (13) never reads them, 08033d60 (14) does; both run on the same random RAM. 14 and 16 agree in 500 runs"
+  - reg: "HR 2100, 2101"
+    at: 0x14
+    kind: effect
+    before: "Smart load in the plain Time mode still needs the SOC / voltage end value plus 5 % / 2.0 V inside the window, with the grid up too"
+    now: "With the grid or generator relay closed, Time mode keeps the port on for the whole window"
+    client: true
+    proof: emulated
+    evidence: "As above"
+  - reg: "HR 2102"
+    at: 0x13
+    kind: added
+    before: "Reads 0, writes are acknowledged and ignored"
+    now: "Stored. Bit 0 changes the generator, smart-load and AC-couple logic; bit 1 is stored but unused until 0x14"
+    client: true
+    proof: emulated
+    evidence: "Write frames; users 08033d48, 080348ec, 080335d4 (13)"
+  - reg: "HR 2102 b1"
+    at: 0x14
+    kind: effect
+    before: "Stored, no effect"
+    now: "Hides W016-W018 (IR 125 bits 0-2)"
+    client: true
+    proof: static
+    evidence: "See IR 125"
+  - reg: "HR 2103"
+    at: 0x14
+    kind: added
+    before: "Reads 0, writes are acknowledged and ignored"
+    now: "Shedding order, four ranks that must all differ. Default 0x3210"
+    client: true
+    proof: emulated
+    evidence: "Write frames on all four"
+  - reg: "HR 2104"
+    at: 0x14
+    kind: added
+    before: "Reads 0, writes are acknowledged and ignored"
+    now: "10-65535, default 800"
+    client: true
+    proof: emulated
+    evidence: "Write frames on all four"
+  - reg: "HR 2105-2107"
+    at: 0x14
+    kind: added
+    before: "Read 0"
+    now: "Served. Func 06 writes are ignored; in one state a func 10 write of 0xFFFF three times from HR 2105 on resets them"
+    client: false
+    proof: emulated
+    evidence: "Write frames on 14 and 16"
+  - reg: "HR 228"
+    at: 0x14
+    kind: effect
+    before: "With HR 225 (remote generator start), a run time of 22-30 min never ends, because its counter is too small. 21 min is the longest that works"
+    now: "All of 5-30 min work"
+    client: true
+    proof: emulated
+    evidence: "13 ends 5, 20, 21 min after 15,001 / 60,001 / 63,001 passes but not 22 or 30 within 95,000; 14 ends them at 66,001 / 90,001. 11 has the same counter code (080335d4), read only"
+  - reg: "HR 225, 2004"
+    at: 0x14
+    kind: condition
+    before: "Refused while the generator start output is on"
+    now: "Always accepted, and a remote start overrides the stop conditions"
+    client: true
+    proof: emulated
+    evidence: "Write frames with the output set; 080335d4 in 13 and 14"
+  - reg: "HR 4106, 4107"
+    at: 0x14
+    kind: source
+    before: "Read back the gains of HR 4110 and 4111 instead of their own"
+    now: "Read back their own gains"
+    client: true
+    proof: emulated
+    evidence: "Each calibration word marked in RAM and read by frame. HR 4113 still reads HR 4112's gain on all four images"
+same:
+  - {reg: "IR 0-120, 126-131", from: 0x11, to: 0x16, how: "Same place in the serializers, on matched variables; every function that fills them is instruction for instruction the same or was read and changes nothing for them"}
+  - {reg: "IR 121", from: 0x11, to: 0x16, how: "Same position. The high byte of 11 comes from a byte that nothing writes, so it reads 0"}
+  - {reg: "IR 122 b0-4, b14-15, 123, 124 b1-2, b4-5, b7-15, 125 b3-15", from: 0x11, to: 0x16, how: "Fault and warning builders compared bit by bit; the other bits are under changes"}
+  - {reg: "IR 520-554", from: 0x13, to: 0x16, how: "Constant 0 in 13, 14 and 16 (520-555 on 13)"}
+  - {reg: "IR 500-519", from: 0x13, to: 0x16, how: "Same numbers, same code in 13, 14 and 16"}
+  - {reg: "IR 555-588, 590-599", from: 0x14, to: 0x16, how: "Serializer and fillers the same; 367 of 377 functions identical, the other ten read"}
+  - {reg: "HR 0-8, 10-224, 226-227, 229-233, 242-245, 254-261, 270-320, 322", from: 0x11, to: 0x16, how: "Same position, defaults and answers. Random write sequences: 11 against 13 54,267 frames, 13 against 14 44,099, 14 against 16 24,262, no difference outside the registers under changes"}
+  - {reg: "HR 2000-2003, 2005-2012, 2021-2024, 2033-2040, 2049-2098, 2100", from: 0x11, to: 0x16, how: "Aliases of the lower block, same fuzz runs"}
+  - {reg: "HR 4097-4105, 4108-4137", from: 0x11, to: 0x16, how: "Marked and read back on all four. HR 4113 shows HR 4112's gain on all four"}
+  - {reg: "HR 4500-4509", from: 0x11, to: 0x16, how: "Same reads in the SN form. The plain form gives leftovers on every version"}
+open:
+  - {reg: "IR 500-505, 514-519", why: "The counters and reasons were read in the code, not run"}
+  - {reg: "IR 1-119", why: "The metering chip and the CAN / RS485 link to the inverter were not emulated; sameness rests on identical code, also in what the inverter sends"}
+  - {reg: "HR 2100-2102", why: "The changed wait and generator warm-up logic of 14 (08025e7e to 08025ff6) uses HR 18, 170 and 4500 and was read only. Its new state bits go to the inverter, not to a register"}

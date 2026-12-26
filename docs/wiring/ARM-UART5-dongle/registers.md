@@ -82,7 +82,7 @@ both ([layout](provenance.md#gridboss-files)). [`fields-gridboss.md`](fields-gri
 | HR 224-322, HR 2003-2100 | smart-port thresholds and time windows, port enables, generator timing, busbar rating | [→](topics/gridboss-smart-ports.md) |
 | HR 2000-2001, HR 2101-2107 | what a smart load is based on, busbar switch, load shedding by total power | [→](topics/gridboss-smart-ports.md) |
 | HR 4097-4137, HR 4500-4509 | calibration gains, manual relay control. ⚠️ Don't write | [→](topics/gridboss-service.md) |
-| IR 500-599 | relay states, battery SOC and voltage, PV power, trip counters; ⚠️ IR 555 and up are one higher on IAAB-13, and IAAB-11 has the data at IR 132-166 | [→](topics/gridboss-status.md) |
+| IR 500-599 | relay states, battery SOC and voltage, PV power, trip counters; ⚠️ IR 555 and up are one higher on IAAB-13, and IAAB-11 has the data at IR 132-166 ([by firmware](generated/by-firmware.md)) | [→](topics/gridboss-status.md) |
 
 ## Confidence and the combined field table
 
@@ -102,7 +102,7 @@ apply to downstream register maps. The notes below give the headline only.
 
 The tables come from structured data ([`data/`](data/README.md)). From the same data,
 [`by-register.md`](generated/by-register.md) shows every number across the devices, [`by-field.md`](generated/by-field.md)
-where each device keeps a field, [`settings.md`](generated/settings.md) the ranges, options and linked limits,
+where each device keeps a field, [`by-firmware.md`](generated/by-firmware.md) what differs on other firmware versions, [`settings.md`](generated/settings.md) the ranges, options and linked limits,
 and [`fault-codes.md`](generated/fault-codes.md) what each fault and warning bit means.
 
 ## Write order (for a holding-register writer)

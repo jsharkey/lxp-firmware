@@ -3,6 +3,9 @@
 > **Dongle Modbus** (GridBOSS only). [Index](../registers.md) · [by register](../generated/by-register.md) · [by field](../generated/by-field.md) · [settings](../generated/settings.md) · [method and rating scale](../provenance.md)
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
+
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): GridBOSS HR 4106-4107.
+
 <!-- End of the generated part. -->
 
 ## Fields

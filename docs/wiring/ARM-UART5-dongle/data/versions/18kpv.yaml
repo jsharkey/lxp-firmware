@@ -1,0 +1,2603 @@
+# What differs on other firmware of this model. ../models/ describes the reference version. See ../README.md.
+model: 18kPV
+images:
+  arm:
+    - {version: 0x0A, name: APP_PCS_FAAB-0Axx_20230225_Para_ACCoupled_App_}
+    - {version: 0x0D, name: FAAB-0Dxx_20230513_App}
+    - {version: 0x0E, name: FAAB-0Exx_20230518_1_App}
+    - {version: 0x10, name: FAAB-10xx_20230701_App}
+    - {version: 0x11, name: FAAB-11xx_20230701_App}
+    - {version: 0x13, name: FAAB-13xx_20230809_App}
+    - {version: 0x16, name: FAAB-16xx_20231018_App}
+    - {version: 0x17, name: FAAB-17xx_20240116V8_App}
+    - {version: 0x18, name: FAAB-18xx_20240220_V11_App}
+    - {version: 0x19, name: FAAB-19xx_20240307_App}
+    - {version: 0x1B, name: FAAB-1Bxx_20240528_App}
+    - {version: 0x1C, name: FAAB-1Cxx_V2_PRLUMA_20241231}
+    - {version: 0x1E, name: FAAB-1Exx_20241120_V3_App}
+    - {version: 0x1E, name: FAAB-1Exx_20241217_V4_App}
+    - {version: 0x1E, name: FAAB-1Exx_V6_PRLUMA_20241230}
+    - {version: 0x1F, name: FAAB-1Fxx_20250113_App}
+    - {version: 0x20, name: FAAB-20xx_20250225_V0B_App}
+    - {version: 0x20, name: FAAB-20xx_20250402_V0C_App_5950-6010Hz_}
+    - {version: 0x21, name: FAAB-21xx_20250409_V0B_App}
+    - {version: 0x21, name: FAAB-21xx_20250429_APP}
+    - {version: 0x21, name: FAAB-21xx_20250521_LUMA_app}
+    - {version: 0x23, name: FAAB-23xx_20250801_App}
+    - {version: 0x25, name: FAAB-25xx_20250925_App}
+    - {version: 0x26, name: FAAB-26xx_20251229_App}
+    - {version: 0x27, name: FAAB-27xx_20260330_App}
+    - {version: 0x2A, name: FAAB-2Axx_20261012_App}
+    - {version: 0x0A, name: na0012_APP_PCS_FAAB-0Axx_20230225_Para_ACCoupled_App_}
+    - {version: 0x0D, name: lux0661_FAAB-0Dxx_20230513_App}
+    - {version: 0x0E, name: na0051_FAAB-0Exx_20230518_1_App}
+    - {version: 0x10, name: lux0696_FAAB-10xx_20230701_App}
+    - {version: 0x11, name: eg40014_FAAB-11xx_20230701_App}
+    - {version: 0x13, name: lux0711_FAAB-13xx_20230809_App}
+    - {version: 0x16, name: eu0153_FAAB-16xx_20231018_App}
+    - {version: 0x17, name: eg40044_FAAB-17xx_20240116V8_App}
+    - {version: 0x18, name: lux0784_FAAB-18xx_20240220_V11_App}
+    - {version: 0x19, name: lux0816_FAAB-19xx_20240307_App}
+    - {version: 0x1B, name: lux0860_FAAB-1Bxx_20240528_App}
+    - {version: 0x1C, name: lux1078_FAAB-1Cxx_V2_PRLUMA_20241231}
+    - {version: 0x1E, name: eg40133_FAAB-1Exx_20241120_V3_App}
+    - {version: 0x1E, name: lux1115_FAAB-1Exx_20241217_V4_App}
+    - {version: 0x1E, name: na0192_FAAB-1Exx_V6_PRLUMA_20241230}
+    - {version: 0x1F, name: lux1124_FAAB-1Fxx_20250113_App}
+    - {version: 0x20, name: lux1151_FAAB-20xx_20250225_V0B_App}
+    - {version: 0x20, name: eg40169_FAAB-20xx_20250402_V0C_App_5950-6010Hz_}
+    - {version: 0x21, name: ind0034_FAAB-21xx_20250409_V0B_App}
+    - {version: 0x21, name: eu0308_FAAB-21xx_20250429_APP}
+    - {version: 0x21, name: lux1220_FAAB-21xx_20250521_LUMA_app}
+    - {version: 0x23, name: lux1313_FAAB-23xx_20250801_App}
+    - {version: 0x25, name: lux1319_FAAB-25xx_20250925_App}
+    - {version: 0x26, name: lux1356_FAAB-26xx_20251229_App}
+    - {version: 0x27, name: lux1398_FAAB-27xx_20260330_App}
+    - {version: 0x2A, name: lux1452_FAAB-2Axx_20261012_App}
+  dsp:
+    - {version: 0x04, name: lux0845_FAAB-xx04_Para075_20240415}
+    - {version: 0x09, name: na0009_APP_PCS_FAAB_xx09_Para075_20230114}
+    - {version: 0x09, name: na0011_APP_PCS_fAAB_xx09_Para375_20230114}
+    - {version: 0x0E, name: lux0660_FAAB-xx0E_075DSP_20230513}
+    - {version: 0x0E, name: lux0662_fAAB-xx0E_375DSP_20230513}
+    - {version: 0x10, name: lux0697_FAAB-xx10_Para075_20230701}
+    - {version: 0x10, name: lux0698_fAAB-xx10_Para375_20230701}
+    - {version: 0x12, name: lux0712_FAAB-xx12_Para075_20230801}
+    - {version: 0x12, name: lux0713_fAAB-xx12_Para375_20230801}
+    - {version: 0x16, name: eu0154_FAAB-xx16_Para075_20231020_1}
+    - {version: 0x16, name: eu0155_fAAB-xx16_Para375_20231020}
+    - {version: 0x17, name: eg40047_FAAB-xx17_075DSP_20240112V11}
+    - {version: 0x17, name: eg40048_fAAB-xx17_375DSP_20240112V11}
+    - {version: 0x18, name: lux0785_fAAB-xx18_Para375_20240226_V11}
+    - {version: 0x18, name: lux0786_FAAB-xx18_Para075_20240226_1_V11}
+    - {version: 0x19, name: lux0817_FAAB-xx19_Para075_20240307_V2}
+    - {version: 0x19, name: lux0818_fAAB-xx19_Para375_20240311_V02}
+    - {version: 0x1B, name: lux0861_FAAB-xx1B_Para075_20240523}
+    - {version: 0x1B, name: lux0862_fAAB-xx1B_Para375_20240523}
+    - {version: 0x1C, name: lux0952_FAAB-xx1C_Para075_20240619}
+    - {version: 0x1C, name: lux0953_fAAB-xx1C_Para375_20240619}
+    - {version: 0x1E, name: lux1116_FAAB-xx1E_Para075_V0_20241113}
+    - {version: 0x1E, name: lux1117_fAAB-xx1E_Para375_V0_20241113}
+    - {version: 0x1F, name: lux1125_FAAB-xx1F_Para075_20250110}
+    - {version: 0x1F, name: lux1126_fAAB-xx1F_Para375_20250110}
+    - {version: 0x20, name: lux1166_FAAB-xx20_Para075_20250225_V5}
+    - {version: 0x20, name: lux1167_fAAB-xx20_Para375_20250225_V5}
+    - {version: 0x21, name: lux1170_fAAB-xx21_Para375_V0_20250304}
+    - {version: 0x21, name: lux1171_FAAB-xx21_Para075_V0_20250304}
+    - {version: 0x22, name: ind0035_FAAB-xx22_Para075_20250409_V5}
+    - {version: 0x22, name: ind0036_fAAB-xx22_Para375_20250409_V5}
+    - {version: 0x22, name: lux1202_FAAB-xx22_Para075_20250428}
+    - {version: 0x22, name: lux1203_fAAB-xx22_Para375_20250428}
+    - {version: 0x23, name: lux1314_FAAB-xx23_Para075_20250730}
+    - {version: 0x23, name: lux1315_fAAB-xx23_Para375_20250730}
+    - {version: 0x25, name: lux1320_FAAB-xx25_Para075_20250925}
+    - {version: 0x25, name: lux1321_fAAB-xx25_Para375_20250925}
+    - {version: 0x26, name: lux1348_FAAB-xx26_Para075_20251229}
+    - {version: 0x26, name: lux1349_fAAB-xx26_Para375_20251229}
+    - {version: 0x27, name: eg40253_FAAB-xx27_Para075_20260330}
+    - {version: 0x27, name: eg40254_fAAB-xx27_Para375_20260330}
+    - {version: 0x28, name: lux1399_FAAB-xx28_Para075_20260414}
+    - {version: 0x28, name: lux1401_fAAB-xx28_Para375_20260414}
+    - {version: 0x2B, name: lux1453_FAAB-xx2B_Para075_20260928}
+    - {version: 0x2B, name: lux1454_fAAB-xx2B_Para375_20260928}
+changes:
+  - reg: "IR 13"
+    at: 0x17
+    kind: meaning
+    before: "high byte and low byte in the other order: the no-discharge/no-charge reason digits are in the high byte"
+    now: "bytes swapped: low byte = record 6 byte 15 (the reasons the LCD shows), high byte = record 6 byte 16"
+    client: true
+    proof: emulated
+    evidence: "16 against 17: random-RAM equivalence of the bank serializers, marked record 6 frames on both"
+  - reg: "IR 12, 15, 140, 141"
+    at: 0x1E
+    kind: condition
+    before: "grid voltage and frequency always as the DSP sends them"
+    now: "read 0 while the DSP sets bit 6 of record 5 byte 20 (IR 23 follows IR 15 in the states that copy it)"
+    client: true
+    proof: emulated
+    evidence: "every bit of record 5 byte 20 set alone on all 26 images: no effect 0A-1C, zero on 1E-2A; code eg-1E V4 0x8016d04. When the DSP sets the bit is for the dsp part"
+  - reg: "IR 24"
+    at: 0x1E
+    kind: meaning
+    before: "this unit's own EPS power"
+    now: "on the parallel master, or with a GridBOSS connected, the group's load power (record 7 bytes 7-8 x 10 W) divided by the number of units (IR 113 high byte); otherwise as before"
+    client: true
+    proof: static
+    evidence: "lux1115 (1E V4) 0x8046bdc; same function found in every later image"
+  - reg: "IR 26, 27"
+    at: 0x0E
+    kind: condition
+    before: "below 50 W reads 0 while HR 1 bit 0 is set"
+    now: "below 100 W reads 0 while HR 1 bit 0 is set"
+    client: false
+    proof: static
+    evidence: "0D against 0E writer functions compared whole"
+  - reg: "IR 26, 27"
+    at: 0x26
+    kind: meaning
+    before: "the latest export and import power"
+    now: "while HR 1 bit 0 = 1 and bit 3 = 0: the mean of the last 100 samples of the net power, 0 until 100 samples exist after start; else the latest value"
+    client: true
+    proof: emulated
+    evidence: "0x801a898 (26), 0x801a8bc (27), 0x8061a7c (2A) run 230 times with 5000 W out / 2000 W in alternating: 1500 W and 0; HR 1 = 0 or 9 gives the plain values"
+  - reg: "IR 36, 37, 56-59, 124-126, 171-173"
+    at: 0x0E
+    kind: condition
+    before: "energy is counted from 50 W of export, import, generator or load power"
+    now: "energy is counted from 100 W"
+    client: false
+    proof: static
+    evidence: "0D 0x8034fe8 against 0E 0x8037b50"
+  - reg: "IR 56-59"
+    at: 0x1E
+    kind: source
+    before: "own counters of exported and imported energy"
+    now: "with a WattNode meter (HR 1 bits 1-2 = 1) the meter's own totals"
+    client: true
+    proof: static
+    evidence: "1C against 1E V3: serializers differ only here for this case (random-RAM run), branch read in the code"
+  - reg: "IR 56-59"
+    at: 0x26
+    kind: condition
+    before: "WattNode totals whenever HR 1 bits 1-2 = 1"
+    now: "WattNode totals only if HR 1 bit 0 = 0 as well"
+    client: true
+    proof: emulated
+    evidence: "25 against 26 serializers"
+  - reg: "IR 38, 39"
+    at: 0x25
+    kind: meaning
+    before: "in the debug view, record 6 words 1 and 2"
+    now: "no debug view of these two: always the bus voltages"
+    client: false
+    proof: emulated
+    evidence: "23 against 25 serializers; marked record 6 frames"
+  - reg: "IR 6 b7"
+    at: 0x25
+    kind: added
+    before: "the ARM never sets bit 7"
+    now: "the ARM can set and clear bit 7"
+    client: false
+    proof: static
+    evidence: "constant bit writes to the variable's bytes compared on all 26 images; what the bit means isn't traced"
+  - reg: "IR 62 b1-2"
+    at: 0x0D
+    kind: removed
+    before: "the ARM itself sets W001 (AFCI communication) and W002 (AFCI arc)"
+    now: "the ARM has no code that sets either bit"
+    client: true
+    proof: static
+    evidence: "0A against 0D: constant bit writes to the warning word. A bit arriving from the DSP isn't excluded, see open"
+  - reg: "IR 62 b1"
+    at: 0x25
+    kind: added
+    before: "the ARM never sets W001"
+    now: "the ARM sets and clears W001 again (AFCI board on the ARM side)"
+    client: true
+    proof: static
+    evidence: "23 against 25, same check"
+  - reg: "IR 67"
+    at: 0x26
+    kind: moved
+    before: "OCP trip count (record 5 bytes 5-6)"
+    now: "battery temperature from the BMS or the lead-acid sensor; the count is at IR 151"
+    client: true
+    proof: emulated
+    evidence: "marked record 5 frames on all 26 images; docs/68"
+  - reg: "IR 76"
+    at: 0x21
+    kind: side effect
+    before: "bits 0-1, set during a firmware transfer, stay set until a restart"
+    now: "a write to a holding register clears them (build 20250429 and later, not 20250409)"
+    client: false
+    proof: static
+    evidence: "ind0034 against eu0308, writer list"
+  - reg: "IR 77 b3-7"
+    at: 0x20
+    kind: added
+    before: "always 0"
+    now: "b3 = smart-load power above 135 W, b4 = smart load enabled (HR 179 bit 13), b5-7 set by defaults"
+    client: true
+    proof: emulated
+    evidence: "1F against 20 serializers; writers read"
+  - reg: "IR 77 b0"
+    at: 0x21
+    kind: source
+    before: "set when the generator is this unit's AC input (record 4 byte 9 bit 6)"
+    now: "also set when the DSP reports the generator behind a GridBOSS (record 5 byte 20 bit 2)"
+    client: true
+    proof: emulated
+    evidence: "both flag bytes set bit by bit on all 26 images"
+  - reg: "IR 78"
+    at: 0x17
+    kind: meaning
+    before: "one byte, 0-255"
+    now: "a 16-bit word from record 5 bytes 1-2 with bits 12-14 worked out by the ARM; falls back to the old byte while bits 3-5 are 0. Needs a DSP that reports 24 or later"
+    client: true
+    proof: emulated
+    evidence: "16 against 17 serializers; marked record 5 frames with near-zero RAM: no effect 0A-16, IR 78 on 17-2A"
+  - reg: "IR 79"
+    at: 0x0E
+    kind: meaning
+    before: "two DSP bytes (record 6 bytes 5 and 6)"
+    now: "low byte = number of battery pack groups, high byte = bit 7 of a flag byte"
+    client: true
+    proof: emulated
+    evidence: "0D against 0E serializers; marked record 6 frames"
+  - reg: "IR 79 b8-15"
+    at: 0x16
+    kind: meaning
+    before: "bit 7 of a flag byte"
+    now: "bit 0 of a flag byte"
+    client: false
+    proof: emulated
+    evidence: "13 against 16 serializers"
+  - reg: "IR 79 b8-15"
+    at: 0x25
+    kind: added
+    before: "one flag bit"
+    now: "four more flag bits"
+    client: false
+    proof: emulated
+    evidence: "23 against 25 serializers; meaning not traced"
+  - reg: "IR 83"
+    at: 0x26
+    kind: source
+    before: "the BMS charge voltage with any battery"
+    now: "with lead-acid (HR 0 bits 8-9 = 1, or = 2 with battery brand 0x1E and up) the charge voltage in use: the setting, or a temperature-compensated value if HR 226 bit 13 is set"
+    client: true
+    proof: emulated
+    evidence: "25 against 26 serializers; writer read"
+  - reg: "IR 85-95"
+    at: 0x0E
+    kind: condition
+    before: "a brand block, not filled for brand 0x14"
+    now: "brand 0x14 fills it too"
+    client: false
+    proof: emulated
+    evidence: "0D against 0E serializers"
+  - reg: "IR 85-95"
+    at: 0x10
+    kind: condition
+    before: "filled for brand 0x0D, not for 0x15 and 1"
+    now: "filled for 0x15 and 1, no longer for 0x0D"
+    client: false
+    proof: static
+    evidence: "0E against 10, brand branches of the serializer"
+  - reg: "IR 90"
+    at: 0x11
+    kind: condition
+    before: "not filled for brand 0x11"
+    now: "filled for brand 0x11"
+    client: false
+    proof: emulated
+    evidence: "10 against 11 serializers"
+  - reg: "IR 90"
+    at: 0x17
+    kind: condition
+    before: "fixed source per brand"
+    now: "depends on a flag as well"
+    client: false
+    proof: emulated
+    evidence: "16 against 17 serializers"
+  - reg: "IR 95"
+    at: 0x18
+    kind: condition
+    before: "one source"
+    now: "another source for battery brand 0x1E and up"
+    client: false
+    proof: emulated
+    evidence: "17 against 18 serializers"
+  - reg: "IR 105"
+    at: 0x0E
+    kind: meaning
+    before: "state of a battery update as the ARM's remote module reports it (codes 2, 4, 6)"
+    now: "result code of a battery firmware update (1, 3, 4)"
+    client: false
+    proof: static
+    evidence: "0D against 0E writers"
+  - reg: "IR 105, 106"
+    at: 0x13
+    kind: meaning
+    before: "IR 105 = one update-state byte, IR 106 = packed status bits"
+    now: "IR 105 = the packed status bits, IR 106 = BMS cycle count"
+    client: true
+    proof: emulated
+    evidence: "11 against 13 serializers"
+  - reg: "IR 105 b5"
+    at: 0x2A
+    kind: added
+    before: "0"
+    now: "set while a state byte is neither 0 nor 3"
+    client: false
+    proof: emulated
+    evidence: "27 against 2A serializers; meaning not traced"
+  - reg: "IR 113 b4-5"
+    at: 0x16
+    kind: added
+    before: "always 0"
+    now: "copy of HR 112"
+    client: false
+    proof: emulated
+    evidence: "13 against 16 serializers"
+  - reg: "IR 114"
+    at: 0x0E
+    kind: condition
+    before: "any house load power"
+    now: "0 at 100 W or less"
+    client: true
+    proof: static
+    evidence: "0D against 0E writers"
+  - reg: "IR 114"
+    at: 0x21
+    kind: meaning
+    before: "this unit's house load"
+    now: "with two or more units in parallel the group's load divided by the number of units (build 20250429 and later, not 20250409)"
+    client: true
+    proof: static
+    evidence: "ind0034 against eu0308; 0x8040dea in lux1220"
+  - reg: "IR 121, 122, 123, 125, 126"
+    at: 0x21
+    kind: condition
+    before: "generator voltage, frequency, power and energy"
+    now: "while the generator is the AC input (IR 77 bit 0) and HR 110 bit 2 (MicroGridEn) is set: grid voltage and frequency, IR 27 above 100 W, and the import energy"
+    client: true
+    proof: emulated
+    evidence: "20 against 21 serializers (IR 121-126 differ)"
+  - reg: "IR 124"
+    at: 0x21
+    kind: condition
+    before: "generator energy today"
+    now: "in the same case, the import energy today"
+    client: true
+    proof: emulated
+    evidence: "20 against 21 serializers"
+  - reg: "IR 123"
+    at: 0x1F
+    kind: condition
+    before: "power of the GEN port in either direction"
+    now: "only inbound power; outbound goes to IR 232 and IR 123 reads 0 (with a DSP that reports 0x1F or later)"
+    client: true
+    proof: static
+    evidence: "1E V6 against 1F writers; marked record 2 bytes 23-26"
+  - reg: "IR 124, 125"
+    at: 0x10
+    kind: condition
+    before: "counted while a generator is the AC input"
+    now: "also counted off-grid with AC coupling engaged"
+    client: true
+    proof: static
+    evidence: "0E against 10 accumulator"
+  - reg: "IR 124, 125"
+    at: 0x1E
+    kind: condition
+    before: "as above"
+    now: "also counted when a GridBOSS reports the generator (HR 226 bit 10 and record 5 byte 20 bit 2)"
+    client: true
+    proof: static
+    evidence: "1C against 1E accumulator"
+  - reg: "IR 131, 132"
+    at: 0x10
+    kind: condition
+    before: "split per leg for the two-leg versions only"
+    now: "single-leg form when HR 1 bit 3 = 0 and HR 0 bits 0-4 are not 11"
+    client: false
+    proof: static
+    evidence: "0E against 10 writers"
+  - reg: "IR 139"
+    at: 0x18
+    kind: meaning
+    before: "a word of internal save flags, not a measurement"
+    now: "reactive power, from apparent and active power (root of S squared minus P squared, divided by 10)"
+    client: true
+    proof: static
+    evidence: "17 against 18: 0x8011898 in lux0784; serializers differ here"
+  - reg: "IR 140-152"
+    at: 0x0D
+    kind: removed
+    before: "AFCI arc data, bytes swapped"
+    now: "0"
+    client: true
+    proof: static
+    evidence: "0A against 0D writers; IR 140-152 have no writer 0D-16"
+  - reg: "IR 140-146"
+    at: 0x17
+    kind: meaning
+    before: "0"
+    now: "IR 140/141 grid L1-N/L2-N voltage, 142/143 current limits, 144 limit reason, 145 two DSP state bytes, 146 record 5 bytes 18-19 (not AFCI data)"
+    client: true
+    proof: emulated
+    evidence: "16 against 17 serializers; marked records 1, 5 and 6; state frame parser 0x80245cc in 1B"
+  - reg: "IR 147"
+    at: 0x17
+    kind: meaning
+    before: "0"
+    now: "low byte = record 7 byte 25, high byte = a constant that differs per build (17: 8, 18: 0x0B, 1C: 2, 1E V3/V4/V6: 3/4/6, 1F: 7, 20 V0B/V0C: 0x0B/0x0C, 21: 0x0B then 0x11; 0 on 19, 1B and 23-2A)"
+    client: true
+    proof: emulated
+    evidence: "serializers of every pair of neighbours"
+  - reg: "IR 148"
+    at: 0x20
+    kind: added
+    before: "0"
+    now: "record 5 bytes 16-17"
+    client: false
+    proof: emulated
+    evidence: "1F against 20; marked record 5 frames"
+  - reg: "IR 149"
+    at: 0x21
+    kind: added
+    before: "0"
+    now: "result flags of firmware updates, one per device; a holding-register write clears them (b13 from 23, b10 and b14 from 2A)"
+    client: false
+    proof: emulated
+    evidence: "20 against 21, 21 against 23, 27 against 2A"
+  - reg: "IR 150"
+    at: 0x25
+    kind: added
+    before: "0"
+    now: "trouble flags of a firmware update"
+    client: false
+    proof: emulated
+    evidence: "23 against 25"
+  - reg: "IR 151"
+    at: 0x25
+    kind: added
+    before: "0"
+    now: "AFCI maximum arc value of channel 3"
+    client: true
+    proof: static
+    evidence: "23 against 25 writers"
+  - reg: "IR 151"
+    at: 0x26
+    kind: moved
+    before: "AFCI maximum arc value of channel 3"
+    now: "OCP trip count (was IR 67)"
+    client: true
+    proof: emulated
+    evidence: "25 against 26; marked record 5 bytes 5-6"
+  - reg: "IR 152"
+    at: 0x25
+    kind: added
+    before: "0"
+    now: "AFCI maximum arc value of channel 4"
+    client: true
+    proof: static
+    evidence: "23 against 25 writers"
+  - reg: "IR 152"
+    at: 0x2A
+    kind: meaning
+    before: "AFCI maximum arc value of channel 4"
+    now: "number of arc-fault events"
+    client: true
+    proof: static
+    evidence: "27 against 2A serializers and writers"
+  - reg: "IR 153"
+    at: 0x1E
+    kind: condition
+    before: "GEN-port power while the AC-couple setting is on, 0 below 135 W"
+    now: "also while the DSP reports AC coupling behind a GridBOSS (record 5 byte 20 bit 3)"
+    client: true
+    proof: static
+    evidence: "1C against 1E writer"
+  - reg: "IR 153"
+    at: 0x1F
+    kind: condition
+    before: "as above"
+    now: "also while the generator is the AC input with HR 179 bit 11 off"
+    client: true
+    proof: static
+    evidence: "0x8049e10 in lux1124"
+  - reg: "IR 170"
+    at: 0x0E
+    kind: scale
+    before: "0.1 W, low 16 bits only, no threshold"
+    now: "1 W, 0 up to 100 W; worked out in 16 bits, so it wraps above 6553 W"
+    client: true
+    proof: emulated
+    evidence: "0D against 0E; 12345.6 W seeded reads 5792 on 0E-11"
+  - reg: "IR 170"
+    at: 0x13
+    kind: range
+    before: "wraps above 6553 W"
+    now: "full 32-bit value"
+    client: true
+    proof: emulated
+    evidence: "11 against 13 serializers"
+  - reg: "IR 170"
+    at: 0x1E
+    kind: meaning
+    before: "generator case = EPS + generator - rectifier power"
+    now: "generator case adds the inverter output; the AC-couple flag of a GridBOSS also selects the CT-based case"
+    client: true
+    proof: static
+    evidence: "1C against 1E writer"
+  - reg: "IR 170"
+    at: 0x21
+    kind: meaning
+    before: "this unit's load"
+    now: "with two or more units, the group's load divided by the number of units; 0 off-grid"
+    client: true
+    proof: emulated
+    evidence: "20 against 21 serializers, writer read"
+  - reg: "IR 170"
+    at: 0x23
+    kind: condition
+    before: "0 off-grid with two or more units"
+    now: "keeps the value off-grid"
+    client: true
+    proof: emulated
+    evidence: "21 LUMA against 23 serializers"
+  - reg: "IR 171-173"
+    at: 0x1E
+    kind: source
+    before: "load energy from the older IR 170 formula"
+    now: "follows the new IR 170 formula; the counting code is the same"
+    client: false
+    proof: inferred
+    evidence: "accumulator the same (static), its input changed as IR 170"
+  - reg: "IR 174-183"
+    at: 0x1E
+    kind: removed
+    before: "debug view (switched on by a holding-register write): ten words of record 7"
+    now: "debug view reads 0; the words are now parallel-group powers for the display, the cloud, IR 24 and later IR 114 and 170"
+    client: false
+    proof: emulated
+    evidence: "marked record 7 frames on all 26 images. The normal view is the meter-against-CT check on every version"
+  - reg: "IR 175"
+    at: 0x18
+    kind: added
+    before: "normal view: 0"
+    now: "normal view: seconds to the next EPS retry (record 0 bytes 24-25)"
+    client: true
+    proof: emulated
+    evidence: "17 against 18; marked record 0 frames"
+  - reg: "IR 183"
+    at: 0x2A
+    kind: meaning
+    before: "debug view: 0"
+    now: "debug view: a generator start flag word"
+    client: false
+    proof: emulated
+    evidence: "27 against 2A serializers"
+  - reg: "IR 184, 185"
+    at: 0x2A
+    kind: removed
+    before: "debug view: record 7 bytes 21-24"
+    now: "debug view has no writer: 0"
+    client: false
+    proof: emulated
+    evidence: "marked record 7 frames, 27 against 2A"
+  - reg: "IR 185 b8-15"
+    at: 0x1E
+    kind: added
+    before: "0"
+    now: "a second status byte"
+    client: false
+    proof: emulated
+    evidence: "1C against 1E serializers; meaning not traced"
+  - reg: "IR 186-210"
+    at: 0x1E
+    kind: added
+    before: "whatever holding registers were read last (HR 186-210), or 0 after a restart"
+    now: "0"
+    client: true
+    proof: emulated
+    evidence: "1C against 1E serializers, func-04 handler run"
+  - reg: "IR 211-232"
+    at: 0x1F
+    kind: added
+    before: "HR 211-232 as last read"
+    now: "0, except IR 232 = smart-load power, W"
+    client: true
+    proof: emulated
+    evidence: "1E V6 against 1F, handler run"
+  - reg: "IR 210"
+    at: 0x26
+    kind: added
+    before: "0"
+    now: "seconds left of a quick charge"
+    client: true
+    proof: static
+    evidence: "25 against 26 writers"
+  - reg: "IR 233-239"
+    at: 0x27
+    kind: added
+    before: "HR 233-239 as last read"
+    now: "0 (IR 239 is a settings byte that stays 0)"
+    client: true
+    proof: emulated
+    evidence: "26 against 27, handler run"
+  - reg: "IR 231"
+    at: 0x2A
+    kind: added
+    before: "0"
+    now: "reason of the last generator start or stop"
+    client: true
+    proof: static
+    evidence: "27 against 2A writers"
+  - reg: "IR 240-255"
+    at: 0x2A
+    kind: added
+    before: "HR 240-255 as last read"
+    now: "IR 240 = arc-fault record flags, the rest 0"
+    client: true
+    proof: emulated
+    evidence: "27 against 2A, handler run"
+  - reg: "IR 1000-1049"
+    at: 0x2A
+    kind: added
+    before: "exception 3"
+    now: "self-test report: IR 1000 = HR 263 low byte, 1001 = running step, 1002-1026 = page words; at most 50 registers a read"
+    client: true
+    proof: emulated
+    evidence: "handler run; writer 0x806ad34"
+  - reg: "IR 500-1599"
+    at: 0x0E
+    kind: removed
+    before: "0A and 0D accept any start 0-1599 and more than 127 registers a read (129 tried); words the serializer doesn't write are old buffer content"
+    now: "only reads that end at 499 or below, at most 127 registers (plus 5000-5126)"
+    client: true
+    proof: emulated
+    evidence: "func-04 handlers of all 26 images called with every start and several counts"
+  - reg: "IR 5000-5126"
+    at: 0x0E
+    kind: added
+    before: "no per-pack bank (IR 5000 is refused)"
+    now: "per-pack bank, four packs a page"
+    client: true
+    proof: emulated
+    evidence: "handlers called on 0D and 0E"
+  - reg: "IR 5000-5126"
+    at: 0x17
+    kind: condition
+    before: "a pack that is no longer present keeps its old values"
+    now: "its slot reads 0"
+    client: true
+    proof: static
+    evidence: "16 against 17 bank builders"
+  - reg: "IR 5026-5029"
+    at: 0x23
+    kind: meaning
+    before: "register 26 = the last characters of a 16-character name, 27-29 as before"
+    now: "the name is 15 characters, register 26 high byte and register 27 are two new pack bytes, 28-29 are 0"
+    client: true
+    proof: static
+    evidence: "21 LUMA against 23 bank builders"
+  - reg: "HR 177"
+    at: 0x0D
+    kind: range
+    before: "0-255 accepted."
+    now: "0-120 accepted on this version only; 0-255 again from 0x0E."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 101-102"
+    at: 0x0D
+    kind: range
+    before: "0-250 (A) whatever the rating."
+    now: "Highest value follows the rating: codes 0-7 give 104, 158, 167, 188, 208, 229, 250, 208 A."
+    client: true
+    proof: emulated
+    evidence: "boot with each of the 16 rating codes, then HR 101/102 written, 0A and 0D"
+  - reg: "HR 180"
+    at: 0x0D
+    kind: effect
+    before: "The ARM compares the arc signal with it."
+    now: "Stored and read back, but nothing on the ARM uses it, up to 0x23."
+    client: false
+    proof: static
+    evidence: "users of the stored setting listed in every image"
+  - reg: "HR 67"
+    at: 0x0E
+    kind: range
+    before: "0-100."
+    now: "6-100 (the lower end is HR 160 + 1, default HR 160 = 5)."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 90"
+    at: 0x0E
+    kind: range
+    before: "230-240."
+    now: "220-240."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 120"
+    at: 0x0E
+    kind: added
+    before: "A write is acknowledged and not stored."
+    now: "0-255 stored. Bits 1-3 (AC charge type, generator charge type) are used."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 126-129"
+    at: 0x0E
+    kind: added
+    before: "A write is acknowledged and not stored."
+    now: "Any word is stored and used (optimal charge time table)."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 130-131"
+    at: 0x0E
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "Any word is stored and used (optimal charge time table)."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 158"
+    at: 0x0E
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "AC charge start voltage, 38.5-52.0 V, default 38.5."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 160"
+    at: 0x0E
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "AC charge start SOC, 0-90, default 5."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 177"
+    at: 0x0E
+    kind: range
+    before: "0-120."
+    now: "0-255."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 198"
+    at: 0x0E
+    kind: range
+    before: "0-250."
+    now: "0-4000."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 203"
+    at: 0x0E
+    kind: meaning
+    before: "With HR 1 b3 clear, 5 selects grid code (HR 0 b0-4) 3, 6 selects 1, 7-20 number - 5, 21-35 number - 4."
+    now: "5 and 6 are refused, 7-21 select number - 6 and 22-36 number - 5: from 7 on every number loads another grid standard than on 0x0A/0x0D. 3 and 4 are unchanged. With HR 1 b3 set, 6 is new and selects code 4 (KIUC)."
+    client: true
+    proof: emulated
+    evidence: "0-63 written with HR 1 b3 clear and set on all 26 images, HR 0 and the grid settings read back"
+  - reg: "HR 0 b0-4"
+    at: 0x0E
+    kind: range
+    before: "With HR 1 b3 set, codes 0-3."
+    now: "With HR 1 b3 set, codes 0-4. With it clear 0-20 on every version."
+    client: true
+    proof: emulated
+    evidence: "Run on both images"
+  - reg: "HR 221"
+    at: 0x0E
+    kind: range
+    before: "0-100."
+    now: "Must be above HR 220 (51-100 with the default)."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 222"
+    at: 0x0E
+    kind: range
+    before: "40.0-54.0 V."
+    now: "Top is one count below HR 223 (53.9 V with the default)."
+    client: false
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 223"
+    at: 0x0E
+    kind: range
+    before: "40.1-59.0 V."
+    now: "Must be above HR 222 (50.1-59.0 V with the default)."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 5000-5017"
+    at: 0x0E
+    kind: added
+    before: "A read and a write give an exception."
+    now: "Per-pack battery percentages (5000-5015) and two more words (5016, 5017), written with func 0x10 at start 5000 (up to 16) and 5016 (up to 2)."
+    client: true
+    proof: emulated
+    evidence: "every start and count probed on all images"
+  - reg: "HR 179 b3"
+    at: 0x11
+    kind: effect
+    before: "Stored, not used by the ARM."
+    now: "First tested by the ARM."
+    client: false
+    proof: static
+    evidence: "Code of both images read"
+  - reg: "HR 99"
+    at: 0x13
+    kind: default
+    before: "56.0 V."
+    now: "55.0 V."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 118"
+    at: 0x13
+    kind: range
+    before: "Top 53.9 V."
+    now: "Top 52.9 V, only because it follows the new default of HR 99."
+    client: false
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 144"
+    at: 0x13
+    kind: range
+    before: "50.0-56.0 V."
+    now: "50.0-55.0 V, only because it follows the new default of HR 99."
+    client: false
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 204"
+    at: 0x13
+    kind: side effect
+    before: "A write changes nothing else."
+    now: "For lead-acid a write sets HR 101 and HR 102 to half the capacity."
+    client: true
+    proof: emulated
+    evidence: "handler compared in the decompiled neighbours"
+  - reg: "HR 77"
+    at: 0x16
+    kind: default
+    before: "00:00."
+    now: "23:59 (15127)."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 110 b1"
+    at: 0x16
+    kind: side effect
+    before: "Setting it changes nothing else."
+    now: "Setting it (fast zero export) clears HR 103 and HR 21 b15."
+    client: true
+    proof: emulated
+    evidence: "every bit and value written, all settings read back"
+  - reg: "HR 112"
+    at: 0x16
+    kind: range
+    before: "1-3."
+    now: "1-4."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 113 b6-7"
+    at: 0x16
+    kind: effect
+    before: "Stored, not used by the ARM."
+    now: "A mode field that the ARM uses."
+    client: false
+    proof: static
+    evidence: "Code of both images read"
+  - reg: "HR 119"
+    at: 0x16
+    kind: default
+    before: "0."
+    now: "-400 (65136)."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 158"
+    at: 0x16
+    kind: range
+    before: "38.5-52.0 V, default 38.5."
+    now: "40.0-54.0 V, default 40.0."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 159"
+    at: 0x16
+    kind: range
+    before: "48.0-59.0 V."
+    now: "42.0-59.0 V; must be 2.0 V above HR 158."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 177"
+    at: 0x16
+    kind: range
+    before: "0-255 (a byte)."
+    now: "0-65535 (a word), ×100 W."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 194"
+    at: 0x16
+    kind: range
+    before: "40.0-55.9 V."
+    now: "40.0-54.0 V (2.0 V below HR 195)."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 195"
+    at: 0x16
+    kind: range
+    before: "40.1-59.0 V."
+    now: "42.0-59.0 V (2.0 V above HR 194)."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 222"
+    at: 0x16
+    kind: range
+    before: "Top 53.9 V."
+    now: "Top 52.0 V: 2.0 V below HR 223."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 223"
+    at: 0x16
+    kind: range
+    before: "From 50.1 V."
+    now: "From 52.0 V: 2.0 V above HR 222."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 225"
+    at: 0x16
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "Any word is stored. No ARM user and not sent to the DSP on any version (purpose in open)."
+    client: false
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 227"
+    at: 0x16
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "System charge SOC limit, 10-255, default 101."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 228"
+    at: 0x16
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "System charge voltage limit, 40.0-59.5 V, default 59.5."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 220"
+    at: 0x17
+    kind: range
+    before: "0-89, default 50 (AC couple start SOC)."
+    now: "0-100, default 100. Same stored byte and same use, not a new meaning."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state; same settings offset and users on all images"
+  - reg: "HR 221"
+    at: 0x17
+    kind: range
+    before: "Up to 100, default 90 (AC couple end SOC)."
+    now: "Up to 255, default 255, still above HR 220. Same meaning."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state; same offset and users"
+  - reg: "HR 222"
+    at: 0x17
+    kind: range
+    before: "Default 50.0 V, top 52.0."
+    now: "Default 59.5 V, top 59.5. Same meaning (AC couple start voltage)."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state; same offset and users"
+  - reg: "HR 223"
+    at: 0x17
+    kind: range
+    before: "Default 54.0 V, top 59.0."
+    now: "Default 80.0 V, 61.5-80.0 with the default HR 222. Same meaning (AC couple end voltage)."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state; same offset and users"
+  - reg: "HR 204"
+    at: 0x17
+    kind: range
+    before: "50-850."
+    now: "50-1600."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 226 b7"
+    at: 0x17
+    kind: default
+    before: "0, not used by the ARM."
+    now: "1 (HR 226 reads 128), and the ARM uses it."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 179 b11"
+    at: 0x17
+    kind: side effect
+    before: "Setting it changes nothing else."
+    now: "With HR 1 b3 clear, setting it also sets HR 110 b9."
+    client: true
+    proof: emulated
+    evidence: "every bit and value written, all settings read back"
+  - reg: "HR 110 b2"
+    at: 0x17
+    kind: side effect
+    before: "Setting it (micro-grid) loads the wide frequency limits (45.00/65.00 Hz in HR 27, 28, 42, 43, 46, 47, 50, 51), clears HR 21 b2, b4, b13, b15 and sets HR 21 b7."
+    now: "As before, but HR 21 b7 is not set."
+    client: true
+    proof: emulated
+    evidence: "every bit and value written, all settings read back"
+  - reg: "HR 110 b8-9"
+    at: 0x17
+    kind: effect
+    before: "Stored, not used by the ARM."
+    now: "Used by the ARM."
+    client: false
+    proof: static
+    evidence: "Code of both images read"
+  - reg: "HR 206"
+    at: 0x17
+    kind: effect
+    before: "Stored, no ARM user."
+    now: "Used by the ARM."
+    client: false
+    proof: static
+    evidence: "users of the stored setting listed in every image"
+  - reg: "HR 110 b2"
+    at: 0x18
+    kind: side effect
+    before: "Setting it also changes bits of HR 21."
+    now: "It loads the frequency limits and leaves HR 21 alone."
+    client: true
+    proof: emulated
+    evidence: "every bit and value written, all settings read back"
+  - reg: "HR 91"
+    at: 0x18
+    kind: side effect
+    before: "A write sets the nominal frequency only."
+    now: "A write reloads the frequency limits and times (HR 27, 28, 31, 32, 35, 36, 39, 40, 42-53, 115, 124; with HR 1 b3 set the whole grid table). Values that a client had set are lost."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state; every bit and value written, all settings read back"
+  - reg: "HR 120"
+    at: 0x18
+    kind: condition
+    before: "Above 255 refused."
+    now: "Accepted, and only the low byte is kept."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 204"
+    at: 0x18
+    kind: range
+    before: "50-1600."
+    now: "50-5000."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 232"
+    at: 0x18
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "Peak shaving power 2, ×100 W, 0-255; refused unless HR 179 b7 is set."
+    client: true
+    proof: emulated
+    evidence: "write-served scan with partner settings"
+  - reg: "HR 233 b0-1"
+    at: 0x18
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "b0 quick charge: setting it sets HR 234 to 60, clearing it to 0. b1 battery backup: setting it clears b0 and HR 234, and sets HR 67 to 100, or HR 159 to 57.6 V when charging goes by voltage. A write of 3 stores 2."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state for HR 67/159"
+  - reg: "HR 234"
+    at: 0x18
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "Quick charge minutes; refused unless HR 233 b0 is set."
+    client: true
+    proof: emulated
+    evidence: "write-served scan with the partner bit set"
+  - reg: "HR 236"
+    at: 0x18
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "1-255, default 1; sent to the DSP."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 237"
+    at: 0x18
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "Generator cool-down, 0.1 min, 1-255, default 4."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state; users of the stored setting listed in every image"
+  - reg: "HR 177"
+    at: 0x18
+    kind: effect
+    before: "Only sent to the DSP."
+    now: "The ARM also uses it for the generator overload warning."
+    client: false
+    proof: static
+    evidence: "users of the stored setting listed in every image"
+  - reg: "HR 179 b8"
+    at: 0x18
+    kind: effect
+    before: "Stored, not used by the ARM."
+    now: "Used by the ARM."
+    client: false
+    proof: static
+    evidence: "Code of both images read"
+  - reg: "HR 22"
+    at: 0x1B
+    kind: default
+    before: "140.0 V."
+    now: "200.0 V."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 241"
+    at: 0x1B
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "0-1, default 1. Writing 1 clears HR 110 b10, 0 sets it; higher values are acknowledged and not stored."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state; every bit and value written, all settings read back"
+  - reg: "HR 242"
+    at: 0x1B
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "Any word, default 300, sent to the DSP."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 110 b10"
+    at: 0x1B
+    kind: effect
+    before: "Stored, not used by the ARM."
+    now: "Used, and driven by HR 241."
+    client: false
+    proof: static
+    evidence: "Code of both images read"
+  - reg: "HR 231"
+    at: 0x1C
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "A run-time word, not saved over a power cycle: 0-65535 accepted; b0 is a command that clears itself. Sent to the DSP on 0x1C only."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 25-28, 54-58, 96, 115, 134, 183, 189"
+    at: 0x13
+    kind: default
+    before: "LUMA (HR 203 = 5 with HR 1 b3 set) loads a near copy of the UL 1741 table (HR 27 49.50 Hz, 28 50.10, 115 50.04, 134 49.96)."
+    now: "LUMA has a table of its own: HR 26 264.0 V, 27 48.50 Hz, 28 51.20 Hz, 57 252.0 V, 115 60.25, 134 59.96."
+    client: false
+    proof: emulated
+    evidence: "HR 203 = 0-63 on all images, all grid settings read back"
+  - reg: "HR 31-33, 35-37, 39-40, 42-43, 46-58, 96, 183"
+    at: 0x1B
+    kind: default
+    before: "LUMA: HR 42/43 49.20/50.50 Hz, HR 46/47 47.50/51.50 Hz."
+    now: "LUMA: HR 42/43 48.50/51.20, 46/47 47.00/52.00 Hz, new trip times, volt-watt words back to the older ones."
+    client: false
+    proof: emulated
+    evidence: "Run on both images"
+  - reg: "HR 21, 26-28, 36, 40, 42, 46, 50, 57, 115, 134"
+    at: 0x1C
+    kind: default
+    before: "LUMA: HR 26 264.0 V, 27 48.50, 28 51.20, 42 48.50, 46 and 50 47.00 Hz, 57 244.8 V, 115 60.25, 134 59.96."
+    now: "LUMA: HR 26 254.4 V, 27 49.00, 28 51.00, 42 48.20, 46 and 50 46.50 Hz, 57 252.0 V, 115 61.20, 134 58.20; HR 21 b1 set. The 0x1E builds V3 and V4 have the older table again; 0x1E V6 and everything later has the new one."
+    client: true
+    proof: emulated
+    evidence: "all images; frequencies are those with HR 91 at 50 Hz"
+  - reg: "HR 17-19, 170"
+    at: 0x1E
+    kind: condition
+    before: "A plain write is accepted (HR 17 0-1, HR 18 0-10, HR 19 0-15, HR 170 any word)."
+    now: "A plain write is refused. It is accepted only in the serial-number frame when the first two bytes of the serial number field hold a service code made from the unit serial number and the register number."
+    client: true
+    proof: emulated
+    evidence: "handler compared case by case with 0x1C, writes in the SN frame on 1C and all three 1E builds"
+  - reg: "HR 0 b5-7"
+    at: 0x1E
+    kind: condition
+    before: "Writable (rating code)."
+    now: "The write is acknowledged but these bits keep their old value without the service code. The other bits of the same write are stored."
+    client: true
+    proof: emulated
+    evidence: "handler compared case by case with 0x1C, writes in the SN frame on 1C and all three 1E builds"
+  - reg: "HR 1 b3, b8, b14, b15"
+    at: 0x1E
+    kind: condition
+    before: "Writable. b8 has no effect."
+    now: "Acknowledged but unchanged without the service code; the other bits are stored. HR 19 therefore no longer follows such a write."
+    client: true
+    proof: emulated
+    evidence: "handler compared case by case with 0x1C, writes in the SN frame on 1C and all three 1E builds"
+  - reg: "HR 1 b8"
+    at: 0x1E
+    kind: meaning
+    before: "Not used."
+    now: "Fourth bit of the rating code (code 8 and up)."
+    client: true
+    proof: emulated
+    evidence: "boot with each rating code"
+  - reg: "HR 1 b9"
+    at: 0x1E
+    kind: effect
+    before: "Stored, not used by the ARM."
+    now: "Used by the ARM."
+    client: false
+    proof: static
+    evidence: "Code of both images read"
+  - reg: "HR 2-6"
+    at: 0x1E
+    kind: condition
+    before: "A single write is stored (the serial number changes)."
+    now: "Acknowledged and not stored with 0x06. Func 0x10 with 5 registers from HR 2 is still answered as accepted."
+    client: true
+    proof: emulated
+    evidence: "handler compared case by case with 0x1C, writes in the SN frame on 1C and all three 1E builds"
+  - reg: "HR 11 b0, b2-3"
+    at: 0x1E
+    kind: condition
+    before: "The record-clear commands act on any write."
+    now: "Without the service code the write is acknowledged and nothing is cleared. The other command bits act as before (factory reset b1, reboot b7)."
+    client: true
+    proof: emulated
+    evidence: "handler compared case by case with 0x1C, writes in the SN frame on 1C and all three 1E builds"
+  - reg: "HR 66, 74, 82"
+    at: 0x0E
+    kind: range
+    before: "Highest value = default by rating code 0-7 (×100 W): 50, 76, 80, 90, 100, 110, 120, and for code 7 100 with default 50."
+    now: "Code 3 = 114 (HR 101/102 238 A), code 7 = 70 (146 A). Others unchanged."
+    client: true
+    proof: emulated
+    evidence: "all 26 images × 16 rating codes. A jump of these limits between neighbours in the plain limit runs comes from the rating code not being writable through HR 0 from 0x1E"
+  - reg: "HR 66, 74, 82"
+    at: 0x13
+    kind: range
+    before: "Code 5 = 110."
+    now: "Code 5 = 96 (HR 101/102 200 A)."
+    client: true
+    proof: emulated
+    evidence: "all 26 images × 16 rating codes. A jump of these limits between neighbours in the plain limit runs comes from the rating code not being writable through HR 0 from 0x1E"
+  - reg: "HR 66, 74, 82"
+    at: 0x1E
+    kind: range
+    before: "Codes 0-7 only."
+    now: "Code 8 = 120. Undefined codes allow 100 with default 50."
+    client: true
+    proof: emulated
+    evidence: "all 26 images × 16 rating codes. A jump of these limits between neighbours in the plain limit runs comes from the rating code not being writable through HR 0 from 0x1E"
+  - reg: "HR 66, 74, 82"
+    at: 0x1F
+    kind: range
+    before: "Code 9 undefined."
+    now: "Code 9 = 100."
+    client: true
+    proof: emulated
+    evidence: "all 26 images × 16 rating codes. A jump of these limits between neighbours in the plain limit runs comes from the rating code not being writable through HR 0 from 0x1E"
+  - reg: "HR 66, 74, 82"
+    at: 0x23
+    kind: range
+    before: "Codes 10 and 11 undefined."
+    now: "Codes 10 and 11 = 120."
+    client: true
+    proof: emulated
+    evidence: "all 26 images × 16 rating codes. A jump of these limits between neighbours in the plain limit runs comes from the rating code not being writable through HR 0 from 0x1E"
+  - reg: "HR 66, 74, 82"
+    at: 0x2A
+    kind: range
+    before: "Codes 12-15 undefined."
+    now: "12 = 100, 13 = 120 (HR 82 = 96), 14 = 60, 15 = 120."
+    client: true
+    proof: emulated
+    evidence: "all 26 images × 16 rating codes. A jump of these limits between neighbours in the plain limit runs comes from the rating code not being writable through HR 0 from 0x1E"
+  - reg: "HR 101-102"
+    at: 0x1E
+    kind: range
+    before: "Highest value by rating, up to 250."
+    now: "0-4000 at every rating; the default still follows the rating."
+    client: true
+    proof: emulated
+    evidence: "Run on both images"
+  - reg: "HR 226 b10"
+    at: 0x1E
+    kind: condition
+    before: "Stored like any other bit, no ARM use."
+    now: "Kept only when the unit is single or the parallel role is master (0 or 4) and the DSP firmware version is at least 0x1D; otherwise the write is acknowledged and the bit stays 0."
+    client: true
+    proof: emulated
+    evidence: "DSP version and parallel role varied"
+  - reg: "HR 233 b13-15"
+    at: 0x1E
+    kind: condition
+    before: "Stored freely."
+    now: "1 or 2 here is refused when the port function that it needs is absent."
+    client: true
+    proof: static
+    evidence: "handler of 1E and later; not refused in the booted single unit"
+  - reg: "HR 233 b4-7"
+    at: 0x1E
+    kind: meaning
+    before: "Stored, not used."
+    now: "Mode field of the port/dry contact; 2 selects the low-battery load function."
+    client: true
+    proof: static
+    evidence: "Code of both images read"
+  - reg: "HR 238-239"
+    at: 0x1E
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "Start and end time (hour low byte, minute high byte) of the low-battery load function. Default 00:00."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state; user found on 1E at 08045900"
+  - reg: "HR 240"
+    at: 0x1E
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "Power threshold of the same function, ×100 W, 0-255, default 0."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state; same user"
+  - reg: "HR 243"
+    at: 0x1E
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "A write is acknowledged and not stored; no use."
+    client: false
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 252"
+    at: 0x1E
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "50-65535, default 240; under 50 acknowledged and not stored. Sent to the DSP."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 253"
+    at: 0x1E
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "5-80 (%), default 5. Stored and copied to parallel units, but no ARM use until 0x2A."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state; users of the stored setting listed in every image"
+  - reg: "HR 254"
+    at: 0x1E
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "2.0-10.0 V, default 2.0. Stored and copied, no ARM use until 0x2A."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state; users of the stored setting listed in every image"
+  - reg: "HR 500-723"
+    at: 0x1E
+    kind: added
+    before: "A read gives an exception."
+    now: "Weekly schedule table, readable. A write is always refused here (the code refuses all of these numbers), and nothing uses the table."
+    client: true
+    proof: emulated
+    evidence: "1E and 20"
+  - reg: "HR 724-849"
+    at: 0x1E
+    kind: added
+    before: "Exception."
+    now: "A read is answered with 0; nothing is stored there. Exception again from 0x2A, which answers 500-723 only."
+    client: false
+    proof: emulated
+    evidence: "Run on both images"
+  - reg: "HR 110 b15"
+    at: 0x1E
+    kind: effect
+    before: "Stored, not used by the ARM."
+    now: "Used by the ARM."
+    client: false
+    proof: static
+    evidence: "Code of both images read"
+  - reg: "HR 105"
+    at: 0x1F
+    kind: range
+    before: "0-90."
+    now: "0-100."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 218"
+    at: 0x1F
+    kind: range
+    before: "11-100 (above HR 125 by one)."
+    now: "10-100: equal to the partner is now allowed."
+    client: false
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 169"
+    at: 0x1F
+    kind: range
+    before: "Must be above HR 100."
+    now: "May equal HR 100."
+    client: false
+    proof: static
+    evidence: "comparison read in both images"
+  - reg: "HR 203"
+    at: 0x1F
+    kind: range
+    before: "10 selects code 4 and is refused with HR 1 b3 set."
+    now: "10 selects code 5, also with HR 1 b3 set (accepted now)."
+    client: true
+    proof: emulated
+    evidence: "Run on both images"
+  - reg: "HR 0 b0-4"
+    at: 0x1F
+    kind: range
+    before: "With HR 1 b3 set, codes 0-4."
+    now: "Codes 0-5."
+    client: true
+    proof: emulated
+    evidence: "Run on both images"
+  - reg: "HR 205"
+    at: 0x1F
+    kind: range
+    before: "With HR 1 b3 set: 0 and 1."
+    now: "With HR 1 b3 set: 0, 1 and 5 (5 loads another table on 0x21 and again on 0x23)."
+    client: true
+    proof: emulated
+    evidence: "Run on both images"
+  - reg: "HR 179 b9-10"
+    at: 0x20
+    kind: side effect
+    before: "Two separate bits: b9 AC charge by voltage or SOC, b10 discharge by voltage or SOC."
+    now: "They are tied: a write that changes one gives the other the same value."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state; every bit and value written, all settings read back; code read at 2A 0804caec"
+  - reg: "HR 226 b11"
+    at: 0x20
+    kind: condition
+    before: "Stored freely."
+    now: "Always cleared on 0x20-0x25, except when b10 is set and accepted by the same write. From 0x26 kept with the same condition as b10."
+    client: true
+    proof: emulated
+    evidence: "DSP version and parallel role varied on 1E-2A"
+  - reg: "HR 256-259"
+    at: 0x20
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "Generator window 1 start, end, window 2 start, end (hour low byte, minute high byte). Defaults 00:00-23:59 and 00:00-00:00."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state; users of the stored setting listed in every image; names from the EG4 app note"
+  - reg: "HR 260"
+    at: 0x20
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "55.0-59.5 V, default 55.0. Sent to the DSP; the ARM uses it only from 0x2A as a PV voltage limit."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 40068, 40251-40717, 41064-41176"
+    at: 0x20
+    kind: added
+    before: "Exception."
+    now: "SunSpec maps, read in the plain RTU frame at 40000-41194 and written at these numbers (scattered, see served2.json)."
+    client: true
+    proof: emulated
+    evidence: "Run on both images"
+  - reg: "HR 22"
+    at: 0x21
+    kind: range
+    before: "140.0-450.0 V."
+    now: "110.0-450.0 V, only in the LUMA build of 2025-05-21. The other two 0x21 builds and all later versions keep 140.0."
+    client: true
+    proof: emulated
+    evidence: "1C to 25, every build"
+  - reg: "HR 252"
+    at: 0x21
+    kind: range
+    before: "Under 50 acknowledged and not stored."
+    now: "Under 50 refused."
+    client: false
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 262"
+    at: 0x21
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "Only 0 is accepted."
+    client: false
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 233 b3"
+    at: 0x21
+    kind: meaning
+    before: "Stored, not used."
+    now: "Selects the weekly schedule table (HR 500-723) in place of the daily windows."
+    client: true
+    proof: static
+    evidence: "Code of both images read"
+  - reg: "HR 233 b12"
+    at: 0x21
+    kind: effect
+    before: "Stored, not used."
+    now: "Used: it varies the SOC at which discharge stops."
+    client: false
+    proof: static
+    evidence: "Code of both images read"
+  - reg: "HR 500-723"
+    at: 0x21
+    kind: added
+    before: "Readable, every write refused, not used."
+    now: "Writable with func 0x10, 8 registers at 500 + 8 × day; the blocks at 500, 556, 612, 668 are AC charge, charge first, forced discharge, peak shaving, 7 days each. One write holds two periods: [power low byte, SOC high byte], voltage, start, end. Values are checked: power 0-120 (peak shaving 0-254), SOC 6-100 / 0-100 / 0-100 / 10-100, voltage 42.0-59.0 / 48.0-59.0 / 40.0-56.0 / 40.1-59.0, start not after end. A read does not mirror the write: it gives each field for all 7 days in turn, and always from 500 (or 612) whatever the start number. The build of 2025-04-09 refuses an all-zero period, builds from 2025-04-29 take it to clear."
+    client: true
+    proof: emulated
+    evidence: "every image from 1E"
+  - reg: "HR 25-26, 55-58, 181-182, 185"
+    at: 0x21
+    kind: default
+    before: "Grid type 5 (HR 205 = 5) loads HR 25 190.7 V, 26 218.4 V and matching voltages."
+    now: "209.4 V, 256.0 V, and the voltages of HR 55-58, 181, 182, 185 raised in proportion."
+    client: false
+    proof: emulated
+    evidence: "Run on both images"
+  - reg: "HR 29-30, 33-34, 37-38, 41"
+    at: 0x23
+    kind: default
+    before: "Grid type 5: HR 29 183.0 V, 30 228.8 V, 33/37 104.0, 34/38 249.6."
+    now: "193.5, 241.9, 109.9 and 263.9 V."
+    client: false
+    proof: emulated
+    evidence: "Run on both images"
+  - reg: "HR 41193"
+    at: 0x21
+    kind: added
+    before: "Exception."
+    now: "A write is accepted."
+    client: false
+    proof: emulated
+    evidence: "Run on both images"
+  - reg: "HR 26-28, 42"
+    at: 0x21
+    kind: default
+    before: "LUMA at 60 Hz: HR 27 59.00, 28 61.00, 42 58.20."
+    now: "In the build of 2025-05-21 and later: 59.50, 60.10, 58.50."
+    client: true
+    proof: emulated
+    evidence: "Run on both images"
+  - reg: "HR 27"
+    at: 0x23
+    kind: range
+    before: "45.00-59.99 Hz."
+    now: "Top 49.99 when HR 91 is 50 Hz; at 60 Hz HR 28 starts at 60.01."
+    client: true
+    proof: emulated
+    evidence: "HR 91 = 50 and 60 on all images"
+  - reg: "HR 28"
+    at: 0x23
+    kind: range
+    before: "From 50.01 Hz."
+    now: "From 60.01 when HR 91 is 60 Hz."
+    client: true
+    proof: emulated
+    evidence: "Run on both images"
+  - reg: "HR 61"
+    at: 0x23
+    kind: default
+    before: "100."
+    now: "0."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 144"
+    at: 0x23
+    kind: range
+    before: "From 50.0 V."
+    now: "From 48.0 V."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 252"
+    at: 0x23
+    kind: default
+    before: "240, and a factory reset leaves it."
+    now: "5000, and a factory reset (HR 11 b1) restores it."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 179 b4, b6"
+    at: 0x23
+    kind: effect
+    before: "Stored, not used by the ARM."
+    now: "Used by the ARM."
+    client: false
+    proof: static
+    evidence: "Code of both images read"
+  - reg: "HR 40068, 40251-40717"
+    at: 0x23
+    kind: moved
+    before: "SunSpec writes at these numbers."
+    now: "Gone from there; the writable numbers are 50068 and 50279-51014, and these writes now change settings (HR 21, 25-53, 115, 134, 136, 144, 179 b4 and b6). 41064-41193 stay."
+    client: true
+    proof: emulated
+    evidence: "on 20, 21 and 23"
+  - reg: "HR 115"
+    at: 0x25
+    kind: scale
+    before: "0.01 Hz, default 5025."
+    now: "0.001 Hz, default 50250 (60250 at 60 Hz). A client must rescale."
+    client: true
+    proof: emulated
+    evidence: "the image keeps a 0.01 Hz copy for the DSP"
+  - reg: "HR 134"
+    at: 0x25
+    kind: scale
+    before: "0.01 Hz, 0-6000."
+    now: "0.001 Hz, 0-60000. A client must rescale."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 26-28, 57, 97, 115, 124, 134-135"
+    at: 0x25
+    kind: default
+    before: "Loading a US grid table gives HR 124 63.04 and HR 135 56.96 Hz whatever HR 91 says; HR 97 is 500 for IEEE 1547 and 0 for grid type 1."
+    now: "The frequencies follow HR 91 (53.04 and 46.96 at 50 Hz); HR 97 is 30 and 300; HR 115 and 134 are 50.036 and 49.964 Hz at 50 Hz."
+    client: true
+    proof: emulated
+    evidence: "Run on both images"
+  - reg: "HR 67"
+    at: 0x25
+    kind: range
+    before: "Top 100."
+    now: "Top 101."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 180"
+    at: 0x25
+    kind: effect
+    before: "No ARM user."
+    now: "Used by the ARM again (arc detection)."
+    client: false
+    proof: static
+    evidence: "users of the stored setting listed in every image"
+  - reg: "HR 205"
+    at: 0x25
+    kind: range
+    before: "2 is refused."
+    now: "2 is accepted (HR 1 b3 clear)."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 252"
+    at: 0x25
+    kind: range
+    before: "50-65535."
+    now: "50-5000."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 268"
+    at: 0x25
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "1-255, default 255; a ceiling on HR 103 (writing it lowers HR 103)."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state; every bit and value written, all settings read back"
+  - reg: "HR 179 b2, b5"
+    at: 0x25
+    kind: effect
+    before: "Stored, not used by the ARM."
+    now: "Used by the ARM."
+    client: false
+    proof: static
+    evidence: "Code of both images read"
+  - reg: "HR 107"
+    at: 0x26
+    kind: default
+    before: "55.0."
+    now: "60.0."
+    client: false
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 109"
+    at: 0x26
+    kind: default
+    before: "40.0."
+    now: "50.0."
+    client: false
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 110 b14"
+    at: 0x26
+    kind: meaning
+    before: "Stored, not used."
+    now: "Off-grid mode in the windows of HR 269-274."
+    client: true
+    proof: static
+    evidence: "users of the stored setting listed in every image; name from the EG4 app note"
+  - reg: "HR 226 b5-6"
+    at: 0x26
+    kind: effect
+    before: "Stored, not used."
+    now: "b6 arms a standby watchdog with the time in HR 229; b5 forces standby."
+    client: true
+    proof: static
+    evidence: "Code of both images read"
+  - reg: "HR 226 b12"
+    at: 0x26
+    kind: condition
+    before: "Stored freely."
+    now: "Kept only with the same parallel role and DSP version condition as b10; used by the ARM."
+    client: true
+    proof: emulated
+    evidence: "Run on both images"
+  - reg: "HR 226 b13"
+    at: 0x26
+    kind: effect
+    before: "Stored, not used."
+    now: "Used by the ARM."
+    client: false
+    proof: static
+    evidence: "Code of both images read"
+  - reg: "HR 229"
+    at: 0x26
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "1-65535, default 360: time of the HR 226 b6 watchdog."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 261"
+    at: 0x26
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "0-255, default 45. Sent to the DSP."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 269-274"
+    at: 0x26
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "Start and end of three windows (hour low byte, minute high byte), defaults 00:00-23:59, 0-0, 0-0; used with HR 110 b14."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state; users of the stored setting listed in every image"
+  - reg: "HR 139-143, 145, 147-149, 153-154, 156-157, 161-168, 171-175, 178, 199-200, 224, 235, 244-251, 255, 264-267"
+    at: 0x26
+    kind: condition
+    before: "A write is refused."
+    now: "A write is acknowledged and does nothing; a read gives 0. No setting is behind these numbers."
+    client: false
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 263"
+    at: 0x26
+    kind: condition
+    before: "A write is refused."
+    now: "A write is acknowledged and does nothing."
+    client: false
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 203"
+    at: 0x27
+    kind: meaning
+    before: "With HR 1 b3 clear, 7 selects code 1, 10 code 5, 26 code 21, 27 code 22 and so on."
+    now: "7 and 10 are refused, 26 selects code 4, 27 code 1, and 28-37 number - 6 (each one lower than before). 8, 9 and 11-25 are unchanged. With HR 1 b3 set, 7 is new and selects code 6."
+    client: true
+    proof: emulated
+    evidence: "Run on both images"
+  - reg: "HR 0 b0-4"
+    at: 0x27
+    kind: range
+    before: "With HR 1 b3 set, codes 0-5."
+    now: "Codes 0-6."
+    client: true
+    proof: emulated
+    evidence: "Run on both images"
+  - reg: "HR 275-280"
+    at: 0x27
+    kind: condition
+    before: "A write is refused."
+    now: "A write is acknowledged and does nothing yet (279 and 280 refuse a low byte above 100)."
+    client: false
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 336"
+    at: 0x27
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "1-1000, default 1000. Sent to the DSP."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 1100-1115"
+    at: 0x27
+    kind: added
+    before: "Exception."
+    now: "Writes accepted at 1100-1110 and 1113-1115 but the numbers are not readable yet. Not saved."
+    client: false
+    proof: emulated
+    evidence: "Run on both images"
+  - reg: "HR 20"
+    at: 0x2A
+    kind: meaning
+    before: "PV input model, whole register."
+    now: "PV input model in the low byte. b8-9 read 3 on this rating and are not writable; a client must mask them."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 179 b2"
+    at: 0x2A
+    kind: default
+    before: "0 (HR 179 default 64)."
+    now: "1 (HR 179 default 68)."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 179 b3"
+    at: 0x2A
+    kind: condition
+    before: "Stored freely."
+    now: "Cleared by any write while HR 103 is 0."
+    client: true
+    proof: emulated
+    evidence: "every bit and value written, all settings read back"
+  - reg: "HR 180"
+    at: 0x2A
+    kind: meaning
+    before: "Arc threshold, writable, default 100."
+    now: "Read-only: 40 or 10 by the type of arc board, 0 without one. A write is acknowledged and does nothing."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 222"
+    at: 0x2A
+    kind: range
+    before: "Top 59.5 V."
+    now: "Top 59.4 V."
+    client: false
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 253-254"
+    at: 0x2A
+    kind: effect
+    before: "No ARM use."
+    now: "The restart margin (SOC %, V) after the discharge stop, off-grid cutoff, AC charge and system charge limits, in place of the fixed 5 % and 2.0 V."
+    client: true
+    proof: static
+    evidence: "both sides compared at the same use sites"
+  - reg: "HR 260"
+    at: 0x2A
+    kind: effect
+    before: "Only sent to the DSP."
+    now: "Also the ARM PV voltage limit."
+    client: false
+    proof: static
+    evidence: "Code of both images read"
+  - reg: "HR 263"
+    at: 0x2A
+    kind: added
+    before: "A write is acknowledged and does nothing."
+    now: "0-11 stored."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 275-276"
+    at: 0x2A
+    kind: added
+    before: "A write is acknowledged and does nothing."
+    now: "Forced discharge power in period 2 and 3, 0 to the rating; before, HR 82 served all three."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 277-278"
+    at: 0x2A
+    kind: added
+    before: "A write is acknowledged and does nothing."
+    now: "Forced discharge stop voltage in period 2 and 3, 40.0-56.0 V, default 40.0 (period 1: HR 202)."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 279-280"
+    at: 0x2A
+    kind: added
+    before: "A write is acknowledged and does nothing."
+    now: "Forced discharge stop SOC in period 2 and 3, 0-100, default 20 (period 1: HR 83)."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 335"
+    at: 0x2A
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "Any word is stored (bit field, open)."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 337-342"
+    at: 0x2A
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "Charge first in period 2 and 3: power 337/338 (default 50), voltage 339/340 (48.0-59.0 V, default 56.0), SOC 341/342 (0-100). Period 1: HR 74, 201, 75."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 343-352"
+    at: 0x2A
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "AC charge in period 2 and 3: power 343/344, start voltage 345/346 (40.0-54.0), end voltage 347/348 (42.0-59.0), start SOC 349/350 (0-90), end SOC 351/352 (6-101). Period 1: HR 66, 158, 159, 160, 67. On upgrade they get a copy of period 1."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 370-375"
+    at: 0x2A
+    kind: added
+    before: "write refused (exception), a read gives 0 or repeats the value before it."
+    now: "Three smart load windows, start and end (hour low byte, minute high byte), defaults 00:00-23:59, 0-0, 0-0."
+    client: true
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 11 b1"
+    at: 0x2A
+    kind: side effect
+    before: "Factory reset."
+    now: "Also restores the new period 2/3 settings."
+    client: false
+    proof: emulated
+    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 110 b0"
+    at: 0x2A
+    kind: effect
+    before: "Stored, no ARM user."
+    now: "Used by the ARM."
+    client: false
+    proof: static
+    evidence: "Code of both images read"
+  - reg: "HR 226 b3-4"
+    at: 0x2A
+    kind: effect
+    before: "Stored, no ARM user."
+    now: "Used by the ARM."
+    client: false
+    proof: static
+    evidence: "Code of both images read"
+  - reg: "HR 1000-1020"
+    at: 0x2A
+    kind: added
+    before: "Exception."
+    now: "Arc-fault board settings: 1000-1050 readable, 1000 and 1020 written singly, 1004-1017 by func 0x10 with exactly 14 registers. 1020 default 1."
+    client: true
+    proof: emulated
+    evidence: "Run on both images"
+  - reg: "HR 1100-1115"
+    at: 0x2A
+    kind: added
+    before: "Writable, not readable."
+    now: "Also readable (1100-1199). Not saved. Purpose in open."
+    client: false
+    proof: emulated
+    evidence: "Run on both images"
+  - reg: "HR 4127-4128"
+    at: 0x17
+    kind: condition
+    before: "0, 1 and 50 accepted."
+    now: "These values are refused; the handler has a new body that needs a live measurement."
+    client: false
+    proof: emulated
+    evidence: "Run on both images"
+  - reg: "HR 5039"
+    at: 0x2A
+    kind: removed
+    before: "A read is answered (from 0x0E)."
+    now: "Exception."
+    client: false
+    proof: emulated
+    evidence: "Run on both images"
+  - reg: "HR 126-131"
+    at: 0x0E
+    kind: condition
+    before: "A func 0x10 write is refused"
+    now: "Func 0x10 also takes these six registers in one write"
+    client: true
+    proof: emulated
+    evidence: "every start, counts 1-16, on all images"
+  - reg: "HR 248-251"
+    at: 0x1E
+    kind: added
+    before: "A func 0x10 write is refused"
+    now: "Func 0x10 with these 4 registers writes the CT ratings, with a WattNode-type meter only"
+    client: true
+    proof: static
+    evidence: "handler of 1E and 2A"
+  - reg: "IR 19"
+    at: {dsp: 0x0E}
+    kind: source
+    before: "The power factor that the DSP commands from the reactive-power settings (HR 59 and the HR 53-62 curves): 1000 is unity, 0-1000 one sign, 1000-2000 the other."
+    now: "The fixed value 2000, in every version from 0x0E to 0x2B. It is no measurement."
+    client: true
+    proof: static
+    evidence: "Record 3 bytes 0x17-0x18: xx09 sends the word 10717, which 891be, 8934f, 894f9 and 89580 compute. xx0E-xx2B and xx04 put in the constants 7 and 0xD0."
+  - reg: "IR 143"
+    at: {dsp: 0x10}
+    kind: scale
+    before: "The DSP divides the limit by 10 before it sends it, so it doesn't fit in the byte."
+    now: "It divides by 100, so the byte is in A."
+    client: false
+    proof: static
+    evidence: "Record 6 bytes 3-4, same variables (0152a, 0152c): divisor 10.0 in xx09 and xx0E 94a70, 100.0 in xx10, and 100 in every later image. The App serves these bytes only from 0x17, so only a mixed set of versions shows it."
+  - reg: "IR 6"
+    at: {dsp: 0x10}
+    kind: meaning
+    before: "Code 0x42 doesn't exist."
+    now: "Code 0x42 added."
+    client: false
+    proof: static
+    evidence: "Record 5 bytes 8-9, setter compare xx0E against xx10."
+  - reg: "IR 145"
+    at: {dsp: 0x12}
+    kind: meaning
+    before: "State frame byte 3 is two decimal digits: 10 times one sub-state plus another."
+    now: "Only bit 7 is left, a flag of the parallel system. The low 7 bits are 0 in 0x12 and 0x16."
+    client: false
+    proof: static
+    evidence: "State frame builder: product by 10 in xx09, xx0E, xx10; only (flag bit 10) << 7 in xx12 and xx16. The App serves the byte from 0x17."
+  - reg: "IR 145"
+    at: {dsp: 0x17}
+    kind: meaning
+    before: "Bit 7 only."
+    now: "Bits 0-6 are the sub-state digits again and bit 7 the flag, in all images from here on (and in the xx04 line)."
+    client: false
+    proof: static
+    evidence: "Same place, xx17 to xx2B: remainder plus flag times 0x80."
+  - reg: "IR 67, 151"
+    at: {dsp: 0x12}
+    kind: meaning
+    before: "Counts one-shot trips of the PWM. E022 after more than 100, or at once on the hardware input."
+    now: "Counts PWM periods with cycle-by-cycle limiting. E022 after more than 60,000."
+    client: true
+    proof: static
+    evidence: "Record 5 bytes 5-6; see docs/68. Both chip variants agree."
+  - reg: "IR 67, 151"
+    at: {dsp: 0x16}
+    kind: range
+    before: "E022 after more than 60,000."
+    now: "E022 after more than 10,000."
+    client: true
+    proof: static
+    evidence: "As above, xx16 to xx2B."
+  - reg: "IR 78, 79"
+    at: {dsp: 0x17}
+    kind: meaning
+    before: "Record 5 bytes 1-2 are a second battery voltage reading in 0.1 V, which the DSP compares with the first one (IR 107) before it closes the battery relay."
+    now: "A packed word: bits 3-5 and 6-8 are the kinds of source that the parallel system found, bits 9-11 the phase. App 0x17 and later serve it as IR 78."
+    client: false
+    proof: static
+    evidence: "xx12 909e9 and 91671 compute and use 112ba; xx17 writes only 3-bit fields of it from the comparator on the phase input. The App reads the word as flags only from DSP 24 (0x18) on."
+  - reg: "IR 139, 95"
+    at: {dsp: 0x17}
+    kind: removed
+    before: "Record 4 bytes 0x18-0x19 hold an echo of a config byte and a status byte."
+    now: "The two bytes aren't sent (0x17-0x1C). From 0x1E they are back, byte 0x19 with other flags of the parallel system in its top bits."
+    client: false
+    proof: static
+    evidence: "Record 4 builder, xx16, xx17, xx1C, xx1E. IR 139 isn't fed by it on an App of 0x17 or later."
+  - reg: "IR 147 b0-7"
+    at: {dsp: 0x17}
+    kind: added
+    before: "The DSP doesn't send the byte."
+    now: "The DSP's build number. xx17 and xx18: 11, xx19: 2, xx1B, xx1C and xx1E: 0, xx1F: 4, xx20: 5, xx21: 0, xx22: 5 (2025-04-09) or 10 (2025-04-28), from xx23: 0. With HR 10 it tells the two xx22 builds apart."
+    client: true
+    proof: static
+    evidence: "Record 7 byte 0x19 is a constant, and equals the V number of the image names (xx17 V11, xx18 V11, xx19 V02, xx20 V5, xx22 V5)."
+  - reg: "IR 175"
+    at: {dsp: 0x18}
+    kind: added
+    before: "The DSP doesn't send it."
+    now: "Seconds until the next EPS retry. Same scale in all later images."
+    client: true
+    proof: static
+    evidence: "Record 0 bytes 0x18-0x19, first in xx18."
+  - reg: "IR 174-185"
+    at: {dsp: 0x0E}
+    kind: meaning
+    before: "Record 7 is a snapshot of measured values, taken when one event of the relay code happens."
+    now: "Record 7 holds the voltage pairs and the step number of the relay self-test."
+    client: false
+    proof: static
+    evidence: "xx09 85de0 fills all words at once, some as absolute values. xx0E 85595 and 8cec2 fill them per test step."
+  - reg: "IR 170, 174-185"
+    at: {dsp: 0x1E}
+    kind: meaning
+    before: "Record 7 holds the results of the last relay self-test: measured voltage pairs and the step reached, per stage. Apps up to 0x1C serve them raw as IR 174-185."
+    now: "Bytes 1-0x14 are power sums over all parallel units (PV, battery, inverter, grid, split by sign). Apps from 0x1E work out IR 170 and the group values from them and serve other things in IR 174-183. Bytes 0x15-0x18 (IR 184, 185) stay the self-test's last voltage and step."
+    client: true
+    proof: static
+    evidence: "Record 7 builder: xx1C 12 plain words, xx1E 32-bit sums times a scale. Writers xx12 10744 and following, xx2B 8fb82. The layouts match only when the App and the DSP are both 0x1E or later, or both older."
+  - reg: "IR 146"
+    at: {dsp: 0x20}
+    kind: meaning
+    before: "An internal flag word of the DSP (0x17-0x1F)."
+    now: "A counter. It goes up by one each time one status input pin of the DSP changes."
+    client: false
+    proof: static
+    evidence: "Record 5 bytes 0x12-0x13; counter in xx2B a0453."
+  - reg: "IR 148"
+    at: {dsp: 0x20}
+    kind: meaning
+    before: "Low word of an internal 32-bit state word. No App up to 0x1F serves it."
+    now: "High byte: reason code 1-6 from the relay sequence. Low byte: reason code 1-12 why the unit doesn't take the generator or the GridBOSS side."
+    client: false
+    proof: static
+    evidence: "Record 5 bytes 0x10-0x11; xx2B a0453 and 951b0. The code list isn't decoded further."
+  - reg: "IR 129, 130"
+    at: {dsp: 0x20}
+    kind: condition
+    before: "EPS power per phase, 0 only when the EPS output is off."
+    now: "Also 0 in some parallel systems, by the kind of source on the inputs. 0x25 adds a condition, 0x27 drops some."
+    client: true
+    proof: static
+    evidence: "Record 3 bytes 7-0x0E, setter compare xx1F/xx20, xx23/xx25, xx26/xx27."
+  - reg: "IR 6"
+    at: {dsp: 0x20}
+    kind: meaning
+    before: "Codes 0x17-0x1C as before."
+    now: "Codes 0x17-0x1C are given under other conditions."
+    client: false
+    proof: static
+    evidence: "Record 5 bytes 8-9, setter compare xx1F against xx20."
+  - reg: "IR 13"
+    at: {dsp: 0x10}
+    kind: condition
+    before: "One code tests an older internal flag bit."
+    now: "It tests another bit."
+    client: false
+    proof: static
+    evidence: "Record 6 bytes 0x0F-0x10, xx0E against xx10."
+  - reg: "IR 142"
+    at: {dsp: 0x26}
+    kind: range
+    before: "Can go down to 0."
+    now: "At least 6 A for charging and 10 for discharging while the unit runs; from 0x27 the second byte is at least 4."
+    client: false
+    proof: static
+    evidence: "Record 6 bytes 1-2, xx25 against xx26, xx26 against xx27."
+  - reg: "IR 144"
+    at: {dsp: 0x27}
+    kind: meaning
+    before: "Codes as before."
+    now: "New codes: 2 in the charge byte, 4 in the discharge byte. DSP 0x2B adds 7 in the discharge byte."
+    client: false
+    proof: static
+    evidence: "Record 6 bytes 5-6, xx26/xx27 and xx28/xx2B."
+  - reg: "IR 13"
+    at: {dsp: 0x2B}
+    kind: meaning
+    before: "No code 4 in byte 0x10 of the record."
+    now: "Code 4 added."
+    client: false
+    proof: static
+    evidence: "xx28 against xx2B."
+  - reg: "IR 60-61 b26"
+    at: {dsp: 0x10}
+    kind: condition
+    before: "Set after 99 passes when the highest PV voltage, or the second bus voltage (IR 39), is more than 50.0 V above the bus voltage (IR 38). The code has no statement that clears the bit."
+    now: "The PV voltage must also be at least HR 22 less 25.0 V, or IR 39 at least 100.0 V. The DSP clears the bit again when the condition has gone and two config bytes are 0."
+    client: true
+    proof: static
+    evidence: "xx0E and xx10 8ea4a, both chip variants. That the compared value is the highest PV voltage is read from the test against HR 22."
+  - reg: "IR 62-63 b12"
+    at: {dsp: 0x16}
+    kind: condition
+    before: "Set when the parallel system misses a phase."
+    now: "Also set when a parallel unit reports a different state of its relay flag for more than 99 passes. From the second xx22 build (2025-04-28) it needs more than 2 passes."
+    client: true
+    proof: static
+    evidence: "xx09-xx12: copy of a parallel flag bit 6 (xx09 938f0). xx16 920d1 and 931b0: bit 6 or bit 11; bit 11 set in xx16 93009."
+  - reg: "IR 60-61 b30"
+    at: {dsp: 0x1E}
+    kind: added
+    before: "Never set."
+    now: "GridBOSS: its input has voltage, the unit sees more than 100.0 V less at its own grid input, and nothing explains it. Set after 6 passes, cleared below 25.0 V. An open breaker or wire between the two."
+    client: true
+    proof: static
+    evidence: "xx1E 91a3a. Only with a GridBOSS (HR 226 bit 10 or reported by a parallel unit)."
+  - reg: "IR 62-63 b30"
+    at: {dsp: 0x1E}
+    kind: added
+    before: "Never set (0x09-0x1C)."
+    now: "GridBOSS: the unit was ready to connect for more than 1249 passes and the GridBOSS didn't take it. Not the meter warning that this bit had in the xx04 line."
+    client: true
+    proof: static
+    evidence: "xx1E 91a3a. In xx04 the bit means a reversed meter: with fast zero export on, the grid power goes the wrong way for 3000 passes."
+  - reg: "IR 60-61 b28"
+    at: {dsp: 0x26}
+    kind: removed
+    before: "Fault: the units of a parallel system disagree about a generator setting for more than 50 passes. The unit stops."
+    now: "Never set."
+    client: true
+    proof: static
+    evidence: "xx25 98412 and the copy in 96da6; no setter in xx26-xx2B, both chip variants."
+  - reg: "IR 62-63 b15"
+    at: {dsp: 0x26}
+    kind: added
+    before: "Never set by the DSP (0x09-0x25)."
+    now: "Warning for the same disagreement that was E028 before. It is not a reversed battery."
+    client: true
+    proof: static
+    evidence: "xx26 98ad3 raises an internal flag after 2 passes and 96fb8 sets the bit after more than 3. Older images only have code that clears it."
+  - reg: "IR 62-63 b28"
+    at: {dsp: 0x23}
+    kind: condition
+    before: "Several separate overload conditions, 8 to 10 of them."
+    now: "One combined condition with a new long-time counter (9000)."
+    client: true
+    proof: static
+    evidence: "Setter compare: xx22 against xx23 and xx2B."
+  - reg: "IR 60-61 b23"
+    at: {dsp: 0x1B}
+    kind: condition
+    before: "Set above a fixed 30.0 V, cleared below 20.1 V."
+    now: "Set above HR 242, cleared 3.0 V below it. Start value 5.0 V."
+    client: true
+    proof: static
+    evidence: "xx19 against xx1B 8c85a, 98b27. Same 100 passes, same switch (HR 21 bit 5)."
+  - reg: "IR 60-61 b21"
+    at: {dsp: 0x2B}
+    kind: condition
+    before: "Also needs a PV voltage of at least HR 22 less 25.0 V."
+    now: "That condition is gone."
+    client: true
+    proof: static
+    evidence: "xx28 against xx2B setter."
+  - reg: "IR 60-61 b19"
+    at: {dsp: 0x20}
+    kind: condition
+    before: "Set above a fixed 595 V."
+    now: "Set above HR 260."
+    client: true
+    proof: static
+    evidence: "xx1F 9abf0 (start value 0x1A72) against xx20 82b91, 82d36."
+  - reg: "IR 62-63 b21, b22"
+    at: {dsp: 0x25}
+    kind: condition
+    before: "W022 stays when HR 21 bit 14 is turned off."
+    now: "Turning HR 21 bit 14 off clears W022. A new config bit clears W021 too."
+    client: true
+    proof: static
+    evidence: "xx23 against xx25: a second clear statement for each bit."
+  - reg: "IR 62-63 b22"
+    at: {dsp: 0x1E}
+    kind: condition
+    before: "Both chip variants test it when a power word is above 3000, or when another word isn't 0."
+    now: "The Para375 images xx1E, xx1F, xx20, xx21 and both xx22 leave out the second way. The Para075 images keep it, and from xx23 on both variants have it again."
+    client: true
+    proof: static
+    evidence: "xx1E 8c818 (Para075) against 8c7ae (Para375); xx22 8c9af in both; xx23 8c9de in both. The only fault or warning condition found that differs between the chip variants."
+  - reg: "HR 206"
+    at: {dsp: 0x10}
+    kind: effect
+    before: "With peak shaving on, the DSP regulates the grid power to 500 W below the limit."
+    now: "It regulates to 1000 W below the limit. Separately, a status flag of the DSP now depends on the grid power reaching 3000 W and 1000 W below the limit."
+    client: true
+    proof: static
+    evidence: "xx0E 8b576 (offset 500) against xx10 8b5d8 (offset 1000); flag in xx10 8b1b3, not in xx0E."
+  - reg: "HR 206"
+    at: {dsp: 0x12}
+    kind: range
+    before: "No lower limit in the DSP."
+    now: "A value under 2 kW acts as 2 kW."
+    client: true
+    proof: static
+    evidence: "Block 3 byte 0x17 in the parser, xx10 against xx12."
+  - reg: "HR 176"
+    at: {dsp: 0x12}
+    kind: effect
+    before: "App 0x0A-0x0E sends HR 176 in block 3 bytes 0x18-0x19. The DSP doesn't read those bytes."
+    now: "The DSP reads them, but the App uses them for HR 177 by then. Newer Apps fold HR 176 into the peak-shaving byte."
+    client: false
+    proof: static
+    evidence: "No parser line for block 3 byte 0x18 in xx09-xx10. App side: out/faab-."
+  - reg: "HR 177"
+    at: {dsp: 0x12}
+    kind: added
+    before: "The DSP doesn't read it."
+    now: "On the generator, the power taken from it to charge the battery stays below HR 177."
+    client: true
+    proof: static
+    evidence: "Block 3 bytes 0x18-0x19 from xx12 on; limiter xx12 8aebc, xx17 8b8ee. App 0x16 is the first that sends HR 177 there."
+  - reg: "HR 110 b14"
+    at: {dsp: 0x12}
+    kind: added
+    before: "The DSP doesn't test the bit."
+    now: "The unit is treated as one without a grid, as with rating code 11 in HR 0."
+    client: true
+    proof: static
+    evidence: "xx12 84a91 and 8c398 set the same internal flag as the rating code does; users 85f3d, 88822, 88f19."
+  - reg: "HR 110 b14"
+    at: {dsp: 0x26}
+    kind: removed
+    before: "As from 0x12."
+    now: "The bit isn't tested any more. HR 226 bits 11-12 = 1 take its place."
+    client: true
+    proof: static
+    evidence: "xx25 8e435 against xx26 8e898."
+  - reg: "HR 110 b8, b9"
+    at: {dsp: 0x16}
+    kind: added
+    before: "Not tested."
+    now: "Bit 8 without bit 9, or bit 9 without bit 8, says which side the power measured on the generator input belongs to (load or source)."
+    client: true
+    proof: static
+    evidence: "xx16 8805d and later; not with rating code 11 or the US flag (HR 1 bit 3)."
+  - reg: "HR 112 b6"
+    at: {dsp: 0x16}
+    kind: added
+    before: "Not tested."
+    now: "Changes how the units of a three-phase or two-leg parallel system add up their power."
+    client: false
+    proof: static
+    evidence: "xx16 89492, 920d1, 924d9."
+  - reg: "HR 115"
+    at: {dsp: 0x16}
+    kind: effect
+    before: "Over-frequency derating on its own curve only."
+    now: "Off grid, the DSP also takes the power down to 10 % over a span that starts at HR 115, if HR 115 is above 50.00 Hz (60.00 Hz) and below HR 47."
+    client: true
+    proof: static
+    evidence: "xx12 88bd9 against xx16 88d17."
+  - reg: "HR 226 b4"
+    at: {dsp: 0x17}
+    kind: added
+    before: "The DSP doesn't get HR 226."
+    now: "Closes a relay output on the master of a parallel system."
+    client: false
+    proof: static
+    evidence: "xx17 9a6a3 (GPIO 44) and later. The word is block 7 byte 0x1B, first read in xx17."
+  - reg: "HR 179 b8"
+    at: {dsp: 0x18}
+    kind: added
+    before: "Not tested."
+    now: "With the generator as input, its power is held at HR 177 less 0.2 kW and the battery helps out."
+    client: true
+    proof: static
+    evidence: "xx18 8aa7a; the limit is HR 177 times a share factor less 200 W."
+  - reg: "HR 237"
+    at: {dsp: 0x18}
+    kind: added
+    before: "The DSP doesn't get it."
+    now: "Used; values under 4 act as 4."
+    client: true
+    proof: static
+    evidence: "Block 3 byte 0x1C, xx18."
+  - reg: "HR 242"
+    at: {dsp: 0x1B}
+    kind: added
+    before: "Fixed 30.0 V."
+    now: "The limit for E023, in 0.1 V."
+    client: true
+    proof: static
+    evidence: "xx1B 8c85a. Block 6 bytes 0x1D-0x1E."
+  - reg: "HR 226 b8, b10"
+    at: {dsp: 0x1E}
+    kind: added
+    before: "Not tested."
+    now: "Bit 10 says that a GridBOSS is there, also if only one parallel unit has it set. Bit 8 allows the generator input to be used in some parallel systems."
+    client: true
+    proof: static
+    evidence: "xx1E 92573 (bit 10), 8da2d (bit 8)."
+  - reg: "HR 233 b4-9"
+    at: {dsp: 0x1E}
+    kind: added
+    before: "The DSP doesn't get HR 233."
+    now: "Two fields that choose what the generator input is used for: bits 4-7 (value 2 is tested) and bits 8-9."
+    client: true
+    proof: static
+    evidence: "xx1E 8805d and 8dae6 (bits 8-9), 8da2d (bits 4-7); same tests in xx2B."
+  - reg: "HR 252"
+    at: {dsp: 0x1E}
+    kind: added
+    before: "The DSP doesn't get it."
+    now: "A breaker rating in A, at least 50. When a phase current times 1.25 goes above it for a while, the unit limits its power. Only the master of a parallel system does so. xx1E and xx1F test it in one or two places, xx20 and later in about 15."
+    client: true
+    proof: static
+    evidence: "Block 3 bytes 0x1D-0x1E. xx1E 8dae6, xx1F 8672d and 8dbca, xx20 86467 and following, xx2B 86725."
+  - reg: "HR 110 b5-6, b12-13"
+    at: {dsp: 0x1F}
+    kind: range
+    before: "Bits 5-6 alone choose the ratio: 0 is 1000:1, 1 is 3000:1, 2 is 2000:1, 3 acts as 0. Bits 12-13 have no effect."
+    now: "The two fields form one number, bits 12-13 times 4 plus bits 5-6: 0 is 1000:1, 1 is 3000:1, 2 is 2000:1, 3 is 4000:1, 4 is 6000:1. Any other value acts as 1000:1, also when bits 5-6 hold 1 or 2."
+    client: true
+    proof: static
+    evidence: "xx1E 99851 against xx1F 99a31, 9981b. Scale constants in xx1F 9b8e9: 6124, 18371, 12247, 24496 and 36744."
+  - reg: "HR 260"
+    at: {dsp: 0x20}
+    kind: added
+    before: "Fixed: 595 V, back in range below 590 V."
+    now: "The limit in V, with 5 V hysteresis. The DSP takes 550 to 594. Any other value acts as 595 V."
+    client: true
+    proof: static
+    evidence: "xx20 99283 parses block 5 bytes 0x1D-0x1E: 0x226-0x252, else 0x1A72. Raw = V x 4096 / 360."
+  - reg: "HR 226 b11"
+    at: {dsp: 0x20}
+    kind: added
+    before: "Not tested."
+    now: "With a GridBOSS, changes the off-grid handling."
+    client: false
+    proof: static
+    evidence: "xx20 865e5."
+  - reg: "HR 226 b11-12"
+    at: {dsp: 0x26}
+    kind: meaning
+    before: "Bit 11 alone, and only with a GridBOSS."
+    now: "A two-bit field. Value 1 is the off-grid mode that HR 110 bit 14 was."
+    client: true
+    proof: static
+    evidence: "xx26 86c3b, 8e898."
+  - reg: "HR 261"
+    at: {dsp: 0x26}
+    kind: added
+    before: "The DSP doesn't get it. The reduced limit below applies without a time limit."
+    now: "A time, in steps of 120 passes of a timer that by its other uses runs once a second, so 2 minutes. When the unit is in state 0x20 and block 5 byte 0x0C is 1, a per-phase power limit is held at a reduced share for this time. After it, the normal limit applies."
+    client: true
+    proof: static
+    evidence: "Block 2 byte 0x20. xx26 81363 and 9ffd9 count, 8760f, 8eecc, 8f267 and 8f5fb use the flag. The same reduced share is in xx25 without the flag. The length of a step is inferred."
+  - reg: "HR 336"
+    at: {dsp: 0x27}
+    kind: added
+    before: "The DSP doesn't get it."
+    now: "Speed of a power ramp: each pass adds HR 336 / (10 x grid frequency in 0.01 Hz) of the rated value to a power limit, starting at 2000 W or more. The DSP takes 1-1000; 0 or a higher value acts as 1000."
+    client: true
+    proof: static
+    evidence: "Block 6 bytes 0x1F-0x20. xx27 8b9f7-8bacf and 913a0. The second one runs only with soft start on (HR 21 bit 6). xx26 has only the ramp by HR 63."
+  - reg: "HR 20"
+    at: {dsp: 0x2B}
+    kind: removed
+    before: "The DSP reads it, but each value gives the same result."
+    now: "The DSP doesn't read it."
+    client: false
+    proof: static
+    evidence: "xx28 90b96: every branch assigns the same combination. No user in xx2B."
+  - reg: "HR 1 b0-2"
+    at: {dsp: 0x2B}
+    kind: range
+    before: "Values 0-3."
+    now: "Value 4 is known too."
+    client: false
+    proof: static
+    evidence: "xx28 against xx2B. HR 1 bit 3 and up is unchanged."
+  - reg: "HR 231"
+    at: 0x1E
+    kind: meaning
+    before: "A stored word: any value reads back as written."
+    now: "Another variable. Bit 0 is a command that clears itself, so an odd value reads back 1 lower."
+    client: true
+    proof: emulated
+    evidence: "Every value written with 0x06 on both images from the booted state (tools/regver.py limits)"
+  - reg: "HR 231"
+    at: 0x2A
+    kind: meaning
+    before: "A run-time word that can be written."
+    now: "A read-only copy of HR 90, the off-grid voltage. A write is acknowledged and ignored."
+    client: true
+    proof: emulated
+    evidence: "Every value written with 0x06 on both images from the booted state (tools/regver.py limits)"
+  - reg: "HR 244"
+    at: 0x2A
+    kind: condition
+    before: "Reads 0."
+    now: "Changes with HR 78, though no setting is behind it. Ignore it."
+    client: false
+    proof: emulated
+    evidence: "Every value written with 0x06 on both images from the booted state (tools/regver.py limits)"
+  - reg: "HR 22"
+    at: 0x23
+    kind: range
+    before: "110.0-450.0 V in the 2025-05-21 build of 0x21, 140.0-450.0 V in the others."
+    now: "140.0-450.0 V."
+    client: true
+    proof: emulated
+    evidence: "Every value written with 0x06 on both images from the booted state (tools/regver.py limits)"
+same:
+  - {reg: "IR 0-5, 7-11, 14, 16-22, 25, 28-35, 40-55", from: 0x0A, to: 0x2A, how: "same variable and transform (random-RAM runs of neighbouring serializers), writers compared whole (static); DSP-fed ones confirmed by marked frames on all 26 images"}
+  - {reg: "IR 23", from: 0x0A, to: 0x2A, how: "same variable; it follows IR 15 in the states that copy the grid (see the IR 15 change)"}
+  - {reg: "IR 60, 61, 63", from: 0x0A, to: 0x2A, how: "same words from the DSP state frame; the ARM's own bit writes are the same apart from IR 62 b1-2 (0A and 0x25 on: high word IR 63 has the same bits throughout)"}
+  - {reg: "IR 64-66, 68-75", from: 0x0A, to: 0x2A, how: "same variable and transform (emulated), writers unchanged (static)"}
+  - {reg: "IR 80-82, 84, 96-104, 107, 108", from: 0x0A, to: 0x2A, how: "same variable and transform (emulated); what a BMS puts there depends on the battery protocol, see open"}
+  - {reg: "IR 232", from: 0x0A, to: 0x2A, how: "the 0x26 image reads a second variable, a plain copy of the first (static); same scale (emulated)"}
+  - {reg: "IR 109-112, 154-169", from: 0x0A, to: 0x2A, how: "0 on every version: the serializer writes a constant or a variable without a writer"}
+  - {reg: "IR 115-120, 127-130, 133-138", from: 0x0A, to: 0x2A, how: "same variable and transform (emulated), writers unchanged (static), DSP-fed ones by marked frames"}
+  - {reg: "HR 12-16, 23-24, 44-45, 59-60, 62-65, 68-73, 75-76, 78-81, 83-89, 92-95, 100, 103, 106, 108, 111, 114, 116-117, 121-123, 125, 133, 136-137, 176, 184, 186-188, 190-193, 196-197, 201-202, 207-217, 219", from: 0x0A, to: 0x2A, how: "same settings offset, same default and same result for all 65536 written values on the images, same side effects, and no change in the users of the stored value (both sides read)"}
+  - {reg: "HR 7-10, 138, 146, 150-152, 155", from: 0x0A, to: 0x2A, how: "a write is acknowledged and does nothing on any image; 7-10 read the firmware version, the others 0"}
+  - {reg: "HR 98, 104, 132", from: 0x0A, to: 0x2A, how: "refused with the factory settings on every image because a partner condition is not met; the condition is the same on all: HR 98 takes 0-1 with a flag of the battery type, HR 104 0-2 with grid code 8, HR 132 two bytes of 1-200 with the high byte above the low one of its pair (: same result for 256 random settings and values on 13 images; handler read)"}
+  - {reg: "HR 230, 281-334, 353-369, 376-499", from: 0x0A, to: 0x2A, how: "nothing behind the number on any image: a write is refused, a read gives 0 or repeats the value before it"}
+  - {reg: "HR 0 b8-15", from: 0x0A, to: 0x2A, how: "bit by bit"}
+  - {reg: "HR 1 b0-2, b4-7, b10-13", from: 0x0A, to: 0x2A, how: "bit by bit"}
+  - {reg: "HR 11 b4-15", from: 0x0A, to: 0x2A, how: "command bits compared in the handler on all images"}
+  - {reg: "HR 110 b3-7, b11-13", from: 0x0A, to: 0x2A, how: "stored on all; same users in (b3 not found on 0x0A by the search, code there not compared by hand)"}
+  - {reg: "HR 113 b0-5, b8-15", from: 0x0A, to: 0x2A, how: "Run on both images"}
+  - {reg: "HR 179 b0-1, b7, b12-15", from: 0x0A, to: 0x2A, how: "Run on both images"}
+  - {reg: "HR 226 b0-2, b8-9, b14-15", from: 0x0A, to: 0x2A, how: "stored freely on every image; b8 selects between functions from 0x1E on"}
+  - {reg: "HR 233 b2, b8-11", from: 0x18, to: 0x2A, how: "stored, no user found"}
+  - {reg: "HR 4101-4126, 4129-4169", from: 0x0A, to: 0x2A, how: "same accepted numbers on all images; live calibration values not run"}
+  - {reg: "HR 5018-5038", from: 0x0E, to: 0x2A, how: "answered as a read on every image from 0x0E, not writable"}
+  - {reg: "IR 1, 2, 3, 7-9", from: {dsp: 0x09}, to: {dsp: 0x2B}, how: "Same record offsets, same averaging of 32 readings, and 0 in the same states (below 3, 0x10, 0x20, 0x40) in all 26 images that were read."}
+  - {reg: "IR 12, 15, 18, 20, 23, 38, 39, 107, 120-128, 131, 132", from: {dsp: 0x09}, to: {dsp: 0x2B}, how: "Same record offset, same calibration word and shift. The calibration words moved in config block 1 at 0x27 with the App."}
+  - {reg: "IR 14, 21, 22", from: {dsp: 0x09}, to: {dsp: 0x2B}, how: "Same words at the same offsets: the state retry counter and the packed codes that say why the unit doesn't change state. Codes come and go with the states; see open."}
+  - {reg: "IR 26, 27, 64-66, 108", from: {dsp: 0x09}, to: {dsp: 0x2B}, how: "Same offsets, unit and sign."}
+  - {reg: "IR 140, 141", from: {dsp: 0x17}, to: {dsp: 0x2B}, how: "Record 1 bytes 0x16-0x19, the same."}
+  - {reg: "IR 105, 113, 139, 232", from: {dsp: 0x17}, to: {dsp: 0x2B}, how: "The bits that the App reads are at the same place. Bits were added: record 4 byte 0x16 bit 7 and byte 0x17 bit 4 at 0x1E, bit 5 at the first xx22."}
+  - {reg: "IR 60-63", from: {dsp: 0x09}, to: {dsp: 0x2B}, how: "Bit by bit. The DSP can set E008-E012, E014-E029, W012-W014, W016-W018 and W020-W029 with the same cause in every version. Bits 0-7 of the faults and 0-11 of the warnings never come from the DSP."}
+  - {reg: "HR 0, 1 b15, 18, 22, 59-63, 67, 181-184", from: {dsp: 0x09}, to: {dsp: 0x2B}, how: "Block 0: same offsets, same users. HR 18 and HR 67 are stored and never used."}
+  - {reg: "HR 19", from: {dsp: 0x09}, to: {dsp: 0x2B}, how: "Stored and used as a start value only in the same single place."}
+  - {reg: "HR 21", from: {dsp: 0x09}, to: {dsp: 0x2B}, how: "Each bit is tested in every version: 0 EPS, 1 over-frequency derating, 2 DRMS, 3 LVRT, 4 anti-islanding, 5 neutral, 6 soft start, 8 seamless transfer, 9 standby, 12 insulation test (off skips it), 13 GFCI (off clears W021), 14 DCI, 15 feed-in. Bits 7, 10, 11 are tested in one place only."}
+  - {reg: "HR 25-58, 41, 46-53, 170", from: {dsp: 0x09}, to: {dsp: 0x2B}, how: "Blocks 2-4: same offsets, same users (grid limits and times, reconnect, curves)."}
+  - {reg: "HR 91, 99, 100, 118, 119, 121, 123, 144", from: {dsp: 0x09}, to: {dsp: 0x2B}, how: "Same offsets and users. The DSP holds HR 144 at or below HR 99."}
+  - {reg: "HR 92-97, 104, 105, 116, 117, 124, 134, 135", from: {dsp: 0x09}, to: {dsp: 0x2B}, how: "Block 6: same offsets and users. HR 105 is dropped by the parser from 0x17 and was never used before."}
+  - {reg: "HR 110 b0-4, b10, b11", from: {dsp: 0x09}, to: {dsp: 0x2B}, how: "Tested in every version."}
+  - {reg: "HR 112 b0-5", from: {dsp: 0x09}, to: {dsp: 0x2B}, how: "Same fields."}
+  - {reg: "HR 136, 186, 187, 189-191, 193", from: {dsp: 0x09}, to: {dsp: 0x2B}, how: "Block 7: same offsets, same number of users in every version."}
+  - {reg: "HR 188, 192", from: {dsp: 0x09}, to: {dsp: 0x2B}, how: "HR 188 is stored and never used. HR 192 isn't stored."}
+  - {reg: "HR 179 b0, b4, b5, b11, b13", from: {dsp: 0x09}, to: {dsp: 0x2B}, how: "Tested in every version."}
+  - {reg: "HR 204, 236", from: {dsp: 0x18}, to: {dsp: 0x2B}, how: "Stored, and used only to work out one product in the parser."}
+open:
+  - {reg: "IR 6", why: "its bits come from the DSP (record 5 bytes 8-9) plus ARM bits; their meaning isn't traced"}
+  - {reg: "IR 62 b2", why: "no ARM code sets it from 0x0D on by a constant; whether the DSP's state frame does isn't checked"}
+  - {reg: "IR 79 b8-15, 105, 148, 149, 185", why: "which variable they come from is proven, the meaning of each bit isn't"}
+  - {reg: "IR 80-84, 96-106", why: "new BMS protocol variants at 0x10/0x11, 0x23 and 0x25 change what a given battery brand fills in; not compared brand by brand. IR 80 at 0x26 and 0x27 also has changed writers that weren't separated from that"}
+  - {reg: "IR 85-95", why: "served, but their field meaning isn't traced"}
+  - {reg: "IR 24, 114, 170", why: "the ten group words of record 7 are matched by their use in the ARM; the dsp part should confirm which is the load"}
+  - {reg: "IR 186-499", why: "the words that the holding-register serializer leaves behind per version weren't measured here"}
+  - {reg: "HR 225", why: "Stored word, no default (0). No ARM user and not sent to the DSP on any version, so nothing shows what it is for."}
+  - {reg: "HR 231", why: "Run-time word sent to the DSP on 0x1C only, b0 clears itself. What the DSP does with it is for the dsp part."}
+  - {reg: "HR 236, 242, 252, 261, 336", why: "Ranges and defaults proven (1-255 def 1; any word def 300; 50-5000 def 5000 from 0x25; 0-255 def 45; 1-1000 def 1000). The ARM only passes them to the DSP (block and offset in), so the meaning must come from the DSP."}
+  - {reg: "HR 262", why: "Accepts only 0. No user found."}
+  - {reg: "HR 263", why: "0-11 stored on 0x2A. Purpose not traced."}
+  - {reg: "HR 335", why: "Bit field on 0x2A, any word stored, factory reset touches it. Meaning of the bits not traced."}
+  - {reg: "HR 226 b11-13", why: "The conditions are proven, what the bits do is not."}
+  - {reg: "HR 1000-1050", why: "Belongs to the arc-fault board (id and configuration). Single fields not named. 1021-1050 answer a read; content not traced."}
+  - {reg: "HR 1100-1115", why: "Fields of a serial text message driver on 0x27/0x2A, in RAM only. Fields: 1100 and 1104-1107 two digits, 1101 and 1110 one digit, 1102 sign, 1103 five digits; type in 1114. Defaults 1101 = 1, 1108 = 1, 1109 = 500, 1110 = 1, 1113 = 49. The device it talks to is unknown. 1116-1199 answer a read only."}
+  - {reg: "HR 4127-4128", why: "New handler code from 0x17 needs a live measurement; the accepted band was not found by emulation."}
+  - {reg: "HR 0 b5-7, 1 b3, 11, 17-19, 170", why: "The code depends on the unit serial number. Only the condition was established; the calculation was not reproduced and nothing was tried on a live unit."}
+  - {reg: "HR 500-723", why: "What HR 233 b3 does to the daily windows at the moment of switching was not run, only read."}
+  - {reg: "HR 40000-41194, 50000-51014", why: "Accepted numbers proven per version; the mapping of each SunSpec number to a setting was only sampled."}
+  - {reg: "IR 90, 91, 92, 93, 94, 95, 96, 80, 83, 85, 86, 87, 88, 89, 77, 56, 57, 58, 59", why: "They get flag bytes and echoes of config words in record 5 bytes 0x14-0x19 through App code. The DSP side is the same except for bits added at 0x1E; the meaning of each bit isn't decoded."}
+  - {reg: "IR 14, 21, 22, 6", why: "The codes aren't decoded into text. They were compared statement by statement, and the decompiler renames enough that a small change of a condition could have been missed."}
+  - {reg: "HR 231", why: "App 0x1C sends it in block 7; from App 0x1E the bytes are flags of the ARM. xx1C stores the word; what it does wasn't traced."}
+  - {reg: "HR 21 b6", why: "From 0x1C the soft start is skipped under one more internal flag, whose source isn't traced."}
+  - {reg: "IR 62-63 b30", why: "Read as a connect timeout from the code. The exact texts in the vendor's lists weren't matched to it."}

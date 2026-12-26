@@ -90,7 +90,7 @@ IR:
   75: {field: uwAutoTestTripTime, unit: ms, scale: 1, decimals: 0, rating: medium}
   76: {field: StatusBits76, rating: low, unconfirmed: true, note: "Flag words, with bits for battery updates and CAN among them. Not decoded."}
   77 b0: {field: ACInputType, unit: enum, scale: 1, decimals: 0, rating: high}
-  77 b1: {field: ACCoupleFlow, unit: bool, rating: high, note: "More than about 135 W flows in at the generator port with AC couple on."}
+  77 b1: {field: ACCoupleFlow, unit: bool, rating: high, note: "Only on App 0x06: more than about 135 W flows in at the generator port with AC couple on. On 0x07 it is always 0."}
   77 b2: {field: ACCoupleActive, unit: bool, rating: medium, note: "A copy of the enable setting (HR 179 bit 11) only."}
   77 b3: {field: SmartLoadFlow, unit: bool, rating: medium, note: "More than about 135 W flows out with Smart Load on."}
   77 b4: {field: SmartLoadActive, unit: bool, rating: medium, note: "A copy of the enable setting (HR 179 bit 13) only."}
@@ -248,12 +248,12 @@ HR:
   21 b13: {field: FuncEn_GFCIEn, unit: bool, rating: medium, range: {write: 0-1}, default: 1}
   21 b14: {field: FuncEn_DCIEn, unit: bool, rating: medium, range: {write: 0-1}, default: 1}
   21 b15: {field: FuncEn_FeedInGridEn, unit: bool, rating: high, range: {write: 0-1}, default: 1, note: "Clearing it zeroes HR 103."}
-  22: {field: StartPVVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 1000-3700, app: 900-5000}, default: 1200}
+  22: {field: StartPVVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 1000-3700, app: 900-5000}, default: 1200, note: "App 0x06 accepts up to 4500."}
   23: {field: ConnectTime, unit: s, scale: 1, decimals: 0, rating: medium, range: {write: 0-600}, default: 30}
   24: {field: ReconnectTime, unit: s, scale: 1, decimals: 0, rating: medium, range: {write: 0-3600}, default: 30}
   25: {field: GridVoltConnLow, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-2299}, default: 1920}
   26: {field: GridVoltConnHigh, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2301-3200}, default: 2600}
-  27: {field: GridFreqConnLow, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 4500-4999}, default: 4750}
+  27: {field: GridFreqConnLow, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 4500-4999}, default: 4750, note: "App 0x06 accepts up to 5999."}
   28: {field: GridFreqConnHigh, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 5001-6700}, default: 5150}
   29: {field: GridVoltLimit1Low, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-2299}, default: 1840}
   30: {field: GridVoltLimit1High, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2301-3200}, default: 2645}
@@ -417,7 +417,7 @@ HR:
   179 b13: {field: SmartLoadEn, unit: bool, rating: high, range: {write: 0-1}, default: 0}
   179 b14: {field: RSDDisable, unit: bool, rating: high, range: {write: 0-1}, default: 0}
   179 b15: {field: GridAlwaysOn, unit: bool, rating: high, range: {write: 0-1}, default: 0}
-  180: {field: AFCIArcThreshold, rating: low, range: {write: ignored}, default: 0, note: "Always reads 0."}
+  180: {field: AFCIArcThreshold, rating: low, range: {write: ignored}, default: 0, note: "0 until HR 1000 is set: then 40 for 1 and 10 for 2."}
   181: {field: VoltWatt_V1, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2520-2616}, default: 2544}
   182: {field: VoltWatt_V2, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2544-2640}, default: 2640}
   183: {field: VoltWatt_DelayTime, rating: {name: medium, unit: low}, range: {write: 0-65535}, default: 10000, note: "The DSP uses it as a filter, so the ms isn't confirmed."}

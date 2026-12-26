@@ -3,6 +3,9 @@
 > **Dongle Modbus** (`IR` input registers, `HR` holding registers). [Index](../registers.md) · [by register](../generated/by-register.md) · [by field](../generated/by-field.md) · [method and rating scale](../provenance.md)
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
+
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV IR 83, 105-106; 6000XP IR 81-106; XR 60 IR 81-106.
+
 <!-- End of the generated part. -->
 
 ## Fields
@@ -13,22 +16,22 @@
 |---|---|---|---|---|---|
 | IR 81 | MaxChgCurr | all | Battery charge-current limit | The most current the battery may be charged with. **12000XP:** A working value: it moves slowly toward the BMS's limit and drops as the battery nears full. Lead-acid: from HR 101. **6000XP:** A working value: it moves slowly toward the BMS's limit and drops as the battery nears full. | HMI trace |
 | IR 82 | MaxDischgCurr | all | Battery discharge-current limit | The most current the battery may deliver. **12000XP:** A working value: it moves slowly toward the BMS's limit. Lead-acid: from HR 102. **6000XP:** A working value: it moves slowly toward the BMS's limit. | HMI trace |
-| IR 83 | ChargeVoltRef | all | Working charge voltage | The voltage the battery is charged to. **12000XP:** The lower of the BMS's limit and HR 99. Lead-acid: HR 99, 144 or 149, by charge stage. **6000XP:** The lower of the BMS's limit and HR 99. | HMI trace |
+| IR 83 | ChargeVoltRef | all | Working charge voltage | The voltage the battery is charged to. **12000XP:** The lower of the BMS's limit and HR 99. Lead-acid: HR 99, 144 or 149, by charge stage. **18kPV:** From App 0x26, with lead-acid: the charge voltage in use. **6000XP:** The lower of the BMS's limit and HR 99. | HMI trace |
 | IR 84 | DischgCutVolt | all | Discharge cut-off voltage | The voltage at which discharging stops, as the BMS reports it. **12000XP:** Only some battery protocols fill it in; it reads 0 with the others, EG4-LL included. Lead-acid: always 30.0 V. **6000XP:** Only some battery protocols fill it in; it reads 0 with the others, EG4-LL included. **XR 60:** Filled in for battery brands 0 and 21. | HMI trace |
-| IR 85 | BatStatus0_BMS | all | BMS status 0 | A status word that the Modbus PDF gives to the BMS. **12000XP:** Never filled in: reads 0. **6000XP:** Not traced. **XR 60:** From the battery's CAN frame 0x35A, on battery brand 21 only. **18kPV:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 86 | BatStatus1_BMS | all | BMS status 1 | A status word that the Modbus PDF gives to the BMS. **12000XP:** Never filled in: reads 0. **6000XP:** Not traced. **XR 60:** From the battery's CAN frame 0x35A, on battery brand 21 only. **18kPV:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 87 | BatStatus2_BMS | all | BMS charge and discharge permits | What the battery allows the inverter to do. The Modbus PDF only calls it BMS status 2. **12000XP:** Bit 15 = charging allowed, bit 14 = discharging allowed, bits 13 and 12 = the battery asks for a forced charge. Bits 0-7 aren't settled. **6000XP:** Bit 15 = charging allowed, bit 14 = discharging allowed, bits 13 and 12 = the battery asks for a forced charge. Bits 0-7 aren't settled. **XR 60:** From the battery's CAN frame 0x35A, on battery brand 21 only. **18kPV:** Not served. | black-box test |
-| IR 88 | BatStatus3_BMS | all | BMS protection bits (copy) | The Modbus PDF only calls it BMS status 3. Where it is traced, it holds the same bits as FaultCode_BMS (IR 99). **6000XP:** Not traced. **XR 60:** From the battery's CAN frame 0x35A, on battery brand 21 only. **18kPV:** Not served. | black-box test |
-| IR 89 | BatStatus4_BMS | all | BMS alarm bits (copy) | The Modbus PDF only calls it BMS status 4. Where it is traced, it holds the same bits as WarningCode_BMS (IR 100). **6000XP:** Not traced. **XR 60:** From the battery's CAN frame 0x35A, on battery brand 21 only. **18kPV:** Not served. | black-box test |
-| IR 90-91 | SafetyWord1 | 12000XP, 18kPV | Safety processor word 1 | A status word from the safety processor, not from the battery. Its meaning isn't known. The high word comes first. **12000XP:** Seen on two real units: IR 90 bit 0 is set while AC charging, and IR 90 bits 2, 3 and 13 are clear while off-grid. **18kPV:** Not served. | firmware trace |
+| IR 85 | BatStatus0_BMS | all | BMS status 0 | A status word that the Modbus PDF gives to the BMS. **12000XP:** Never filled in: reads 0. **6000XP:** Not traced. **XR 60:** From the battery's CAN frame 0x35A, on battery brand 21 only. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 86 | BatStatus1_BMS | all | BMS status 1 | A status word that the Modbus PDF gives to the BMS. **12000XP:** Never filled in: reads 0. **6000XP:** Not traced. **XR 60:** From the battery's CAN frame 0x35A, on battery brand 21 only. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 87 | BatStatus2_BMS | all | BMS charge and discharge permits | What the battery allows the inverter to do. The Modbus PDF only calls it BMS status 2. **12000XP:** Bit 15 = charging allowed, bit 14 = discharging allowed, bits 13 and 12 = the battery asks for a forced charge. Bits 0-7 aren't settled. **6000XP:** Bit 15 = charging allowed, bit 14 = discharging allowed, bits 13 and 12 = the battery asks for a forced charge. Bits 0-7 aren't settled. **XR 60:** From the battery's CAN frame 0x35A, on battery brand 21 only. | black-box test |
+| IR 88 | BatStatus3_BMS | all | BMS protection bits (copy) | The Modbus PDF only calls it BMS status 3. Where it is traced, it holds the same bits as FaultCode_BMS (IR 99). **6000XP:** Not traced. **XR 60:** From the battery's CAN frame 0x35A, on battery brand 21 only. | black-box test |
+| IR 89 | BatStatus4_BMS | all | BMS alarm bits (copy) | The Modbus PDF only calls it BMS status 4. Where it is traced, it holds the same bits as WarningCode_BMS (IR 100). **6000XP:** Not traced. **XR 60:** From the battery's CAN frame 0x35A, on battery brand 21 only. | black-box test |
+| IR 90-91 | SafetyWord1 | 12000XP, 18kPV | Safety processor word 1 | A status word from the safety processor, not from the battery. Its meaning isn't known. The high word comes first. **12000XP:** Seen on two real units: IR 90 bit 0 is set while AC charging, and IR 90 bits 2, 3 and 13 are clear while off-grid. | firmware trace |
 | IR 90 | BatStatus5_BMS | 6000XP (unconfirmed), XR 60 | BMS status 5 | A status word that the Modbus PDF gives to the BMS. **XR 60:** From the battery's CAN status bytes. The bits aren't known. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 91 | BatStatus6_BMS | 6000XP (unconfirmed), XR 60 | BMS status 6 | A status word that the Modbus PDF gives to the BMS. **XR 60:** From the battery's CAN status bytes. The bits aren't known. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 92-93 | SafetyWord2 | 12000XP, 18kPV | Safety processor word 2 | A status word from the safety processor, not from the battery. Its meaning isn't known. The high word comes first. **12000XP:** Seen on two real units: off-grid, IR 92 bits 8-9 are clear and IR 93 bit 11 is set. **18kPV:** Not served. | firmware trace |
+| IR 92-93 | SafetyWord2 | 12000XP, 18kPV | Safety processor word 2 | A status word from the safety processor, not from the battery. Its meaning isn't known. The high word comes first. **12000XP:** Seen on two real units: off-grid, IR 92 bits 8-9 are clear and IR 93 bit 11 is set. | firmware trace |
 | IR 92 | BatStatus7_BMS | 6000XP (unconfirmed), XR 60 | BMS status 7 | A status word that the Modbus PDF gives to the BMS. **XR 60:** From the battery's CAN status bytes. The bits aren't known. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 93 | BatStatus8_BMS | 6000XP (unconfirmed), XR 60 | BMS status 8 | A status word that the Modbus PDF gives to the BMS. **XR 60:** From the battery's CAN status bytes. The bits aren't known. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 94 | SafetyWord3 | 12000XP, 18kPV | Safety processor word 3 | A status word from the safety processor, not from the battery. Its meaning isn't known. **12000XP:** Seen on two real units: bits 3 and 12 are set during the AC charge window, even when not charging. Bit 4 is clear while off-grid. **18kPV:** Not served. | firmware trace |
+| IR 94 | SafetyWord3 | 12000XP, 18kPV | Safety processor word 3 | A status word from the safety processor, not from the battery. Its meaning isn't known. **12000XP:** Seen on two real units: bits 3 and 12 are set during the AC charge window, even when not charging. Bit 4 is clear while off-grid. | firmware trace |
 | IR 94 | BatStatus9_BMS | 6000XP (unconfirmed), XR 60 | BMS status 9 | A status word that the Modbus PDF gives to the BMS. **XR 60:** From the battery's CAN status bytes. The bits aren't known. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 95 | BatStatus_INV | all | Battery state | The inverter's own summary of the battery state, as bits. **12000XP:** 0x10 is set by bit 4 or 5 of the battery's 0x35C request flags, 0x02 by bit 6 and 0x01 by bit 7. Lead-acid: 3. **XR 60:** Not traced. **18kPV:** Not served. | HMI trace |
+| IR 95 | BatStatus_INV | all | Battery state | The inverter's own summary of the battery state, as bits. **12000XP:** 0x10 is set by bit 4 or 5 of the battery's 0x35C request flags, 0x02 by bit 6 and 0x01 by bit 7. Lead-acid: 3. **XR 60:** Not traced. | HMI trace |
 | IR 96 | BatParallelNum | all | Battery packs in parallel | How many packs the BMS reports in parallel. **12000XP:** From the battery's CAN frame 0x359. **18kPV:** Not traced. **XR 60:** From the battery's CAN frame 0x359. | black-box test |
 | IR 97 | BatCapacity | all | Battery capacity | Capacity of the whole battery bank. **12000XP:** Lead-acid: the HR 147 setting. | HMI trace |
 | IR 98 | BatCurrent_BMS | all | Battery current (BMS) | Battery current as the BMS reports it. Positive is charging. The Modbus PDF's 0.01 A is wrong. **12000XP:** Reads 0 with some battery protocols. **6000XP:** Reads 0 with some battery protocols. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
@@ -39,8 +42,8 @@
 | IR 103 | MaxCellTemp_BMS | all | Highest cell temperature | Highest cell temperature in the battery bank. | HMI trace |
 | IR 104 | MinCellTemp_BMS | all | Lowest cell temperature | Lowest cell temperature in the battery bank. | HMI trace |
 | IR 105 | DspWord105 | 12000XP, 6000XP | Unidentified DSP word | A telemetry word divided by 10. Not a BMS update state, whatever the Modbus PDF says. **12000XP:** Reads 0; nothing was found that writes it. **6000XP:** Live. Probably a second battery-side voltage, in the unit of IR 107. | firmware trace |
-| IR 105 | BMSFWUpdateState | 18kPV (unconfirmed), XR 60 (unconfirmed) | BMS firmware update state | The Modbus PDF's name: 1 upgrading, 2 successful, 3 failed. No model is known to serve it. **18kPV:** Packed status bytes, not traced. **XR 60:** Four bytes from the battery-update code. The codes 1-3 weren't confirmed. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 106 | CycleCnt_BMS | all | Battery cycle count | Charge and discharge cycles, from the BMS. **12000XP:** The highest count of all packs. | HMI trace |
+| IR 105 | BMSFWUpdateState | 18kPV (unconfirmed), XR 60 (unconfirmed) | BMS firmware update state | The Modbus PDF's name: 1 upgrading, 2 successful, 3 failed. No model is known to serve it. **18kPV:** Packed status bytes, not traced. One update-state byte before App 0x13. **XR 60:** Four bytes from the battery-update code. The codes 1-3 weren't confirmed. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 106 | CycleCnt_BMS | all | Battery cycle count | Charge and discharge cycles, from the BMS. **12000XP:** The highest count of all packs. **18kPV:** From App 0x13. Before, it is packed status bits. | HMI trace |
 
 <!-- End of the generated part. -->
 
@@ -204,15 +207,15 @@ Of the ten "BMS status words", three come from the battery, five from the **safe
 | IR 82 | MaxDischgCurr | A | 0.1 | 1 | yes | very high | no |
 | IR 83 | ChargeVoltRef | V | 0.1 | 1 | yes | very high | no |
 | IR 84 | DischgCutVolt | V | 0.1 | 1 | yes | very high | no |
-| IR 85 | BatStatus0_BMS | — | — | — | no | n/a (not served) | no |
-| IR 86 | BatStatus1_BMS | — | — | — | no | n/a (not served) | no |
-| IR 87 | BatStatus2_BMS | — | — | — | no | n/a (not served) | no |
-| IR 88 | BatStatus3_BMS | — | — | — | no | n/a (not served) | no |
-| IR 89 | BatStatus4_BMS | — | — | — | no | n/a (not served) | no |
-| IR 90-91 | SafetyWord1 | — | — | — | no | n/a (not served) | no |
-| IR 92-93 | SafetyWord2 | — | — | — | no | n/a (not served) | no |
-| IR 94 | SafetyWord3 | — | — | — | no | n/a (not served) | no |
-| IR 95 | BatStatus_INV | — | — | — | no | n/a (not served) | no |
+| IR 85 | BatStatus0_BMS | — | — | — | no | — | no |
+| IR 86 | BatStatus1_BMS | — | — | — | no | — | no |
+| IR 87 | BatStatus2_BMS | — | — | — | no | — | no |
+| IR 88 | BatStatus3_BMS | — | — | — | no | — | no |
+| IR 89 | BatStatus4_BMS | — | — | — | no | — | no |
+| IR 90-91 | SafetyWord1 | — | — | — | no | — | no |
+| IR 92-93 | SafetyWord2 | — | — | — | no | — | no |
+| IR 94 | SafetyWord3 | — | — | — | no | — | no |
+| IR 95 | BatStatus_INV | — | — | — | no | — | no |
 | IR 96 | BatParallelNum | count | 1 | 0 | no | low | no |
 | IR 97 | BatCapacity | Ah | 1 | 0 | yes | very high | no |
 | IR 98 | BatCurrent_BMS | A | 0.1 (signed) | 1 | yes | very high | no |

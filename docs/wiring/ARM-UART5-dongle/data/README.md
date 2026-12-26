@@ -12,6 +12,7 @@ own Daybreak blocks (IR and HR 10000-10039) aren't in the data: they keep a file
 |---|---|
 | what a field is: name, description, option codes | [`fields.yaml`](fields.yaml), once, naming no model |
 | what a device keeps in a register: unit, scale, rating, range, default, a remark | its file in [`models/`](models) |
+| what differs on other firmware versions of a model | its file in [`versions/`](versions) |
 | which file explains a register | [`files.yaml`](files.yaml), then move the text yourself |
 | linked limits | [`write-order.md`](../write-order.md) and `limits` in `models/`, both for now |
 | evidence, behaviour, reasons for a rating, tests, history | the topic file, by hand |
@@ -31,6 +32,7 @@ make dongle-docs
 |---|---|
 | the tables in each topic file | its registers: one table per section and register type. Everything between the two *generated* comments is replaced |
 | [`by-register.md`](../generated/by-register.md) | every number across the devices, conflicts marked |
+| [`by-firmware.md`](../generated/by-firmware.md) | what differs on other firmware of each model |
 | [`by-field.md`](../generated/by-field.md) | every field, and where each device keeps it |
 | [`fault-codes.md`](../generated/fault-codes.md) | what each fault and warning bit means per model, with its rating |
 | [`settings.md`](../generated/settings.md) | each setting per device: ranges, default, options, write order; then the linked limits |
@@ -111,6 +113,31 @@ section, this pair of lines. The tool fills in what goes between them:
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 <!-- End of the generated part. -->
 ```
+
+## Firmware versions (`versions/`)
+
+`models/` describes one version of each model, named by its `firmware`. `versions/` says what is different on the others. How it was
+proven is in [docs/69](../../../69-registers-by-firmware.md).
+
+```yaml
+- reg: "HR 176"
+  at: 0x07
+  kind: scale
+  before: "1 W"
+  now: "0.1 kW"
+  client: true
+  proof: emulated
+  evidence: "write frames at each edge"
+```
+
+- **`at`** is the first version we have with the new behavior: HR 9's high byte (App), or `{dsp: 0x09}` for HR 10's low byte (DSP).
+- **`kind`** is one of `meaning`, `moved`, `added`, `removed`, `scale`, `condition`, `range`, `default`, `side effect`, `source`, `effect`.
+- **`client: true`** means that a program reading or writing the register must handle it.
+- **`proof`** is `emulated` (the image's own code was run), `static` (read in the code) or `inferred`.
+- **`same`** lists the registers that keep their variable, unit and place, and how that was shown. One can also be under `changes` when only a condition differs, and **`open`** what isn't proven.
+- **`--check` fails** if a register that the model uses is in none of the three lists, or if a version has no image listed.
+- **In `registers.json`** the changes are under `models.<model>.versions`, without the evidence.
+- **Limits and units in `models/` are the reference version's.** When a change matters for a setting, also put a short `note` there.
 
 ## Leads for later
 

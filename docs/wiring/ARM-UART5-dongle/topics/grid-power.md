@@ -4,6 +4,8 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP HR 176; 18kPV IR 26-27, HR 206, 232; 6000XP IR 26-27, HR 176.
+
 **Also on this subject:**
 
 - [function-switches](function-switches.md): HR 21 b15 Export to grid; HR 110 b1 Fast zero export; HR 110 b5-6 CT ratio; HR 110 b10 Hybrid mode
@@ -17,14 +19,14 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 26 | Ptogrid | Export power | Power sent to the grid. 0 while importing. **12000XP:** 0 unless export is on (HR 21 bit 15), hybrid mode is on (HR 110 bit 10), HR 103 isn't 0 and the surplus is over 100 W; or AC couple is engaged; or HR 17 bit 0 is set. **6000XP:** 0 unless export is on (HR 21 bit 15), hybrid mode is on (HR 110 bit 10), HR 103 isn't 0 and the surplus is over 100 W; or AC couple is engaged; or HR 17 bit 0 is set. | HMI trace |
-| IR 27 | Ptouser | Import power | Power drawn from the grid. 0 while exporting. **12000XP:** With a generator on the AC input (IR 77 bit 0), this is the generator's power. | HMI trace |
+| IR 26 | Ptogrid | Export power | Power sent to the grid. 0 while importing. **12000XP:** 0 unless export is on (HR 21 bit 15), hybrid mode is on (HR 110 bit 10), HR 103 isn't 0 and the surplus is over 100 W; or AC couple is engaged; or HR 17 bit 0 is set. **18kPV:** From App 0x26, with HR 1 bit 0 on and bit 3 off: the mean of the last 100 samples, and 0 until there are 100. **6000XP:** 0 unless export is on (HR 21 bit 15), hybrid mode is on (HR 110 bit 10), HR 103 isn't 0 and the surplus is over 100 W; or AC couple is engaged; or HR 17 bit 0 is set. | HMI trace |
+| IR 27 | Ptouser | Import power | Power drawn from the grid. 0 while exporting. **12000XP:** With a generator on the AC input (IR 77 bit 0), this is the generator's power. **18kPV:** From App 0x26 averaged like IR 26. | HMI trace |
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
 | HR 103 | MaxBackFlow | Export (feed-in) power limit | Cap on the power sent out to the grid. It only matters while export is enabled (HR 21 bit 15). **12000XP:** Clearing HR 21 bit 15 on the screen zeroes it. **18kPV:** Refused unless HR 21 bit 15 is set. Clearing HR 21 bit 15, or setting HR 110 bit 1, zeroes it. **6000XP:** No screen or manual shows it, so its unit isn't traced. **XR 60:** Refused unless HR 21 bit 15 is set. Clearing HR 21 bit 15, or setting HR 110 bit 1 or 2, zeroes it. | HMI trace |
-| HR 176 | MaxGridInputPower | Max grid input power | Cap on the power drawn from the grid. How the firmware keeps to it is not traced. **12000XP:** The limit is worked out as it runs. Setting HR 112 to a parallel type also sets this to 9990. **18kPV:** 65535 is no limit. **6000XP:** The limit is worked out as it runs. The manual's 9 kW is its spec table's (PDF p.4), not a setting's range. **XR 60:** 65535 is no limit. | HMI trace |
-| HR 206 | PeakShavingPower1 | Grid peak shaving, power 1 | The most power to take from the grid while peak shaving, set 1. **18kPV:** Refused unless HR 179 bit 7 is set. How the limit is held isn't traced. **XR 60:** Refused unless HR 179 bit 7 is set. The battery starts discharging 200 W below it, and charging is cut to stay 400 W below it. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 176 | MaxGridInputPower | Max grid input power | Cap on the power drawn from the grid. How the firmware keeps to it is not traced. **12000XP:** The limit is worked out as it runs. Setting HR 112 to a parallel type also sets this to 9990. The DSP uses it from version 0x09; before, the AC input limit is fixed at the rated power plus 12 kW (DSP 0x08) or missing. **18kPV:** 65535 is no limit. **6000XP:** The limit is worked out as it runs. Rating code 6 (HR 0 bits 5-7) accepts 90 and code 7 accepts 95, and in parallel there is no limit. The DSP uses it from version 0x12; before, the AC input limit is fixed. **XR 60:** 65535 is no limit. | HMI trace |
+| HR 206 | PeakShavingPower1 | Grid peak shaving, power 1 | The most power to take from the grid while peak shaving, set 1. **18kPV:** Refused unless HR 179 bit 7 is set. The DSP keeps the grid power 1 kW under it (0.5 kW up to DSP 0x0E), and from DSP 0x12 a value under 2 kW acts as 2 kW. **XR 60:** Refused unless HR 179 bit 7 is set. The battery starts discharging 200 W below it, and charging is cut to stay 400 W below it. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 207 | PeakShavingStartSOC1 | Grid peak shaving, start SOC 1 | Peak shaving starts at or below this SOC, when it goes by SOC, set 1. **XR 60:** Stops 5 points above it. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 208 | PeakShavingStartVolt1 | Grid peak shaving, start voltage 1 | Peak shaving starts at or below this battery voltage, when it goes by voltage, set 1. **XR 60:** Stops 2.0 V above it. HR 179 bit 10 selects voltage. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 209 b0-7 | PeakShavingT1StartHour | Peak shaving window 1 start, hour | The hour that peak-shaving window 1 starts. **18kPV:** What the window does isn't traced. The Monitor Center Overview says that grid charging halts inside it. **XR 60:** Peak shaving runs inside the window; the end isn't included. **12000XP/6000XP:** Not served. | HMI trace |
@@ -70,10 +72,13 @@
 > | 12000XP | `0x03`-`0x06` | **1 W** | 24000 / 8000 |
 > | 12000XP | `0x07` | **0.1 kW** | 240 / 80 |
 > | 6000XP | `0x0D`, `0x10` | **1 W** | — / 8000 |
-> | 6000XP | `0x12`, `0x15` | **0.1 kW** | — / 80 |
+> | 6000XP | `0x12`, `0x14`, `0x15` | **0.1 kW** | — / 80 |
 >
 > The register gives no error when the wrong scale is written low: 240 on an older 12000XP is accepted and
-> means **240 W**, not 24 kW. Other versions weren't checked. Details: [by firmware version](#hr-176-and-177-by-firmware-version).
+> means **240 W**, not 24 kW. All archived versions are checked.
+>
+> **The DSP needs to know it too.** It uses HR 176 only from DSP `0x09` (12000XP) and `0x12` (6000XP), HR 10's low byte.
+> Details: [by firmware version](#hr-176-and-177-by-firmware-version).
 
 #### Rules a register map needs
 
@@ -183,13 +188,15 @@ the maximum is refused and the old one kept.
 |---|---|---|---|---|
 | `ceaa-03xx_241104`, `-04xx_241219`, `-05xx_250325`, `-06xx_260117` (Lux) | `0x03`-`0x06` | **24000** | 0-24000 (**W**) | 0-**18000** |
 | `ceaa-07xx_260214` | `0x07` | **240** | 0-240 (**0.1 kW**) | 0-**15000** |
-| 6000XP `ccaa-xx0Dxx_240809`, `-xx10xx_250322` | `0x0D`, `0x10` | **9000** | 8000 yes, 8001 no (**W**) | not probed |
-| 6000XP `ccaa-xx12xx_250806`, `-xx15xx_260519` | `0x12`, `0x15` | **80** | 80 yes, 81 no (**0.1 kW**) | not probed on `0x15` |
+| 6000XP `ccaa-xx0Dxx_240809`, `-xx10xx_250322` | `0x0D`, `0x10` | **9000** | 8000 yes, 8001 no (**W**) | 0-7370 |
+| 6000XP `ccaa-xx12xx_250806`, `-xx14xx_260122`, `-xx15xx_260519` | `0x12`, `0x14`, `0x15` | **80** | 80 yes, 81 no (**0.1 kW**) | 0-7370 |
 
 - The unit on the old images is inferred from the default and limit (24000 = the manual's 24000 W spec), the Modbus PDF's W,
   and a real 12000XP that serves 24000 and 18000 (owner report, 2026-12, firmware version not recorded). Their HMI has no
   `Max Grid In Power:` field to render it.
-- 6000XP `ccaa-xx0Cxx_240204` reads 0 on HR 176; it probably predates the setting.
+- **The 6000XP has no HR 176 before `0x0D`.** `0x0A`-`0x0C` read 0 and refuse a write with exception 2.
+- **On the 6000XP the maximum follows the rating code** (HR 0 bits 5-7): 8 kW for 1-5, 9 kW for 6, and for 7 9 kW on `0x10` and 9.5 kW from `0x12`. There is no limit in parallel.
+- **HR 177 accepts 0-7370 on all 6000XP versions** (emulated, `0x0A` to `0x15`).
 - With HR 112 = 1 the 03-06 images store HR 176 = 24001 and HR 177 = 65534 too.
 - EG4's 12000XP manual lowered the HR 177 limit from 18000 to 15000 W in v1.1.4 (2024-12), before the firmware did.
 

@@ -4,6 +4,8 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV IR 140-152, HR 180; 6000XP IR 144, HR 180; XR 60 IR 150-152; GridBOSS IR 140-152.
+
 **Also on this subject:**
 
 - [function-switches-2](function-switches-2.md): HR 179 b2 Clear PV arc fault; HR 179 b12 PV arc detection, enable
@@ -17,36 +19,36 @@
 | reg | field | models | name | description | metadata source |
 |---|---|---|---|---|---|
 | IR 140 | AFCI_CurrCH1 | 12000XP, 6000XP | AFCI current CH1 | The arc-fault board's current for this PV channel. 0 with PV Arc off or no board. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 140 | VgridL1N | 18kPV, XR 60 | Grid L1-N voltage | Split-phase grid voltage, L1 to neutral. | HMI trace |
+| IR 140 | VgridL1N | 18kPV, XR 60 | Grid L1-N voltage | Split-phase grid voltage, L1 to neutral. **18kPV:** Only from App 0x17: 0 on 0x0D-0x16, and something else on 0x0A. | HMI trace |
 | IR 141 | AFCI_CurrCH2 | 12000XP, 6000XP | AFCI current CH2 | The arc-fault board's current for this PV channel. 0 with PV Arc off or no board. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 141 | VgridL2N | 18kPV, XR 60 | Grid L2-N voltage | Split-phase grid voltage, L2 to neutral. | HMI trace |
+| IR 141 | VgridL2N | 18kPV, XR 60 | Grid L2-N voltage | Split-phase grid voltage, L2 to neutral. **18kPV:** Only from App 0x17: 0 on 0x0D-0x16, and something else on 0x0A. | HMI trace |
 | IR 142 | AFCI_CurrCH3 | 12000XP, 6000XP | AFCI current CH3 | The arc-fault board's current for this PV channel. 0 with PV Arc off or no board. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 142 | InvRecCurrLimit | 18kPV, XR 60 | Inverter / rectifier current limit | Two current limits, one byte each. Manufacturer debug data. Bits 0-7: Inverter current limit; Bits 8-15: Rectifier current limit. | HMI trace |
+| IR 142 | InvRecCurrLimit | 18kPV, XR 60 | Inverter / rectifier current limit | Two current limits, one byte each. Manufacturer debug data. Bits 0-7: Inverter current limit; Bits 8-15: Rectifier current limit. **18kPV:** Only from App 0x17: 0 on 0x0D-0x16, and something else on 0x0A. | HMI trace |
 | IR 143 | AFCI_CurrCH4 | 12000XP, 6000XP | AFCI current CH4 | The arc-fault board's current for this PV channel. 0 with PV Arc off or no board. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 143 | DisChgCurrLimit | 18kPV, XR 60 | Discharge / charge current limit | Two current limits, one byte each. Manufacturer debug data. Bits 0-7: Discharge current limit; Bits 8-15: Charge current limit. | HMI trace |
-| IR 144 | LimitReason | 18kPV, XR 60 | Inverter / rectifier and discharge / charge limit reasons | Two debug codes, one byte each. The values are undocumented. Bits 0-7: Inverter / rectifier limit reason; Bits 8-15: Discharge / charge limit reason. | HMI trace |
+| IR 143 | DisChgCurrLimit | 18kPV, XR 60 | Discharge / charge current limit | Two current limits, one byte each. Manufacturer debug data. Bits 0-7: Discharge current limit; Bits 8-15: Charge current limit. **18kPV:** Only from App 0x17: 0 on 0x0D-0x16, and something else on 0x0A. | HMI trace |
+| IR 144 | LimitReason | 18kPV, XR 60 | Inverter / rectifier and discharge / charge limit reasons | Two debug codes, one byte each. The values are undocumented. Bits 0-7: Inverter / rectifier limit reason; Bits 8-15: Discharge / charge limit reason. **18kPV:** Only from App 0x17: 0 on 0x0D-0x16, and something else on 0x0A. | HMI trace |
 | IR 144 b0-3 | AFCIFlag.ArcAlarmCH1-4 | 12000XP, 6000XP | PV arc alarm, CH1-CH4 (latched) | Latched arc alarm, bit n = channel n+1. Set when that channel's arc level exceeds HR 180, if the channel is enabled in HR 602. Raises W002 and nothing else. Clears on PV Arc Fault Clear, PV Arc off or a boot, not on link loss. **12000XP:** By default only CH2 and CH4 are enabled (HR 602 = 10). **6000XP:** By default only CH2 and CH4 are enabled (HR 602 = 10). | HMI trace |
 | IR 144 b4-7 | AFCIFlag.SelfTestResultCH1-4 | 12000XP, 6000XP | AFCI self-test fail, CH1-CH4 | Per-channel self-test failure, by the Modbus PDF. Always 0 where we looked, as no code sets it. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 145 | AFCI_ArcCH1 | 12000XP, 6000XP | Real-time arc level CH1 | The arc-fault board's real-time arc level for this PV channel, in the same (unnamed) unit as HR 180. | HMI trace |
-| IR 145 | StatusPre_SubStatus | 18kPV, XR 60 | Previous status and sub-status | Two debug status bytes. The values are undocumented. Bits 0-7: Previous status; Bits 8-15: Sub-status. | HMI trace |
-| IR 146 | AFCI_ArcCH2 | 12000XP, 18kPV (unconfirmed), 6000XP | Real-time arc level CH2 | The arc-fault board's real-time arc level for this PV channel, in the same (unnamed) unit as HR 180. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 145 | StatusPre_SubStatus | 18kPV, XR 60 | Previous status and sub-status | Two debug status bytes. The values are undocumented. Bits 0-7: Previous status; Bits 8-15: Sub-status. **18kPV:** Only from App 0x17: 0 on 0x0D-0x16, and something else on 0x0A. | HMI trace |
+| IR 146 | AFCI_ArcCH2 | 12000XP, 18kPV (unconfirmed), 6000XP | Real-time arc level CH2 | The arc-fault board's real-time arc level for this PV channel, in the same (unnamed) unit as HR 180. **18kPV:** The name is true only on App 0x0A. From App 0x17 it is internal DSP flags, and from DSP 0x20 a counter of changes on one input pin. 0 on App 0x0D-0x16. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 146 | GenRelayCount | XR 60 | Generator relay change count | A count of changes on the hardware input that follows the generator / smart-port relay. | firmware trace |
-| IR 147 | AFCI_ArcCH3 | 12000XP, 18kPV (unconfirmed), 6000XP, XR 60 | Real-time arc level CH3 | The arc-fault board's real-time arc level for this PV channel, in the same (unnamed) unit as HR 180. **XR 60:** Always 0. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 148 | AFCI_ArcCH4 | 12000XP, 18kPV (unconfirmed), 6000XP | Real-time arc level CH4 | The arc-fault board's real-time arc level for this PV channel, in the same (unnamed) unit as HR 180. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 147 | AFCI_ArcCH3 | 12000XP, 18kPV (unconfirmed), 6000XP, XR 60 | Real-time arc level CH3 | The arc-fault board's real-time arc level for this PV channel, in the same (unnamed) unit as HR 180. **18kPV:** The name is true only on App 0x0A. From App 0x17 the low byte is the DSP's build number and the high byte the App's. They tell apart builds with the same version number. **XR 60:** Always 0. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 148 | AFCI_ArcCH4 | 12000XP, 18kPV (unconfirmed), 6000XP | Real-time arc level CH4 | The arc-fault board's real-time arc level for this PV channel, in the same (unnamed) unit as HR 180. **18kPV:** The name is true only on App 0x0A. Then 0, and from App and DSP 0x20 two reason codes: the relay sequence (high byte), and why the generator or GridBOSS side isn't taken (low byte). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 148 | RelayGridReason | XR 60 | Relay-open and grid-not-OK reasons | Two debug codes, one byte each. The values aren't decoded. Bits 0-7: Why the generator / bypass relay is open (1-6); Bits 8-15: Why the grid or generator connection isn't accepted (1-12). | firmware trace |
-| IR 149 | AFCI_MaxArcCH1 | 12000XP, 18kPV (unconfirmed), 6000XP | Maximum arc level CH1 | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 149 | AFCI_MaxArcCH1 | 12000XP, 18kPV (unconfirmed), 6000XP | Maximum arc level CH1 | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. **18kPV:** The name is true only on App 0x0A. Then 0, and from 0x21 the result flags of firmware updates. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 149 | BatFWUpdateResult | XR 60 | Battery firmware update result | Result flags for five device types, read from the code only. Bits 0-4: Update done; Bits 5-9: Update failed. | firmware trace |
-| IR 150 | AFCI_MaxArcCH2 | 12000XP, 18kPV (unconfirmed), 6000XP | Maximum arc level CH2 | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 150 | AFCI_MaxArcCH2 | 12000XP, 18kPV (unconfirmed), 6000XP | Maximum arc level CH2 | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. **18kPV:** The name is true only on App 0x0A. Then 0, and from 0x25 trouble flags of a firmware update. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 150 | DspStartFlags | XR 60 | DSP start-up flags | Internal flags set while the inverter starts up or updates its DSP, read from the code only. | firmware trace |
-| IR 151 | AFCI_MaxArcCH3 | 12000XP, 18kPV (unconfirmed), 6000XP | Maximum arc level CH3 | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. **18kPV:** When the firmware is older than FAAB-26xx (HR 9 high byte below 0x26). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 151 | AFCI_MaxArcCH3 | 12000XP, 18kPV (unconfirmed), 6000XP | Maximum arc level CH3 | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. **18kPV:** When the firmware is older than FAAB-26xx (HR 9 high byte below 0x26). Only on App 0x0A and 0x25; 0 on the others. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 151 | OcpCount | 18kPV | Over-current trip count | How many times the hardware over-current protection has cut the power stage's output since the DSP started. A long over-current adds many. Wraps at 65535. **18kPV:** When the firmware is FAAB-26xx or newer (HR 9 high byte 0x26 and up). Older firmware has this count at IR 67. | HMI trace |
 | IR 151 | ParallelStartReason | XR 60 | Parallel-start block reason | Why a parallel system isn't allowed to start (1-13). 2, 3 and 4 go with warnings 12, 13 and 15; the rest aren't decoded. | firmware trace |
-| IR 152 | AFCI_MaxArcCH4 | 12000XP, 18kPV (unconfirmed), 6000XP | Maximum arc level CH4 | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 152 | AFCI_MaxArcCH4 | 12000XP, 18kPV (unconfirmed), 6000XP | Maximum arc level CH4 | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. **18kPV:** Only on App 0x0A and 0x25-0x27. From 0x2A the number of arc-fault events, and 0 on the others. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 152 | ArmEventCount | XR 60 | Internal event counter | Counts events in one module of the ARM firmware, 1 to 65534. Which events is not known. | firmware trace |
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 180 | AFCIArcThreshold | Arc threshold | An arc reading above this latches an arc fault (IR 144). It is in the units of IR 145-148. **12000XP:** A restart resets 0, and anything from 32768, to 150. **XR 60:** Always reads 0. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 180 | AFCIArcThreshold | Arc threshold | An arc reading above this latches an arc fault (IR 144). It is in the units of IR 145-148. **12000XP:** A restart resets 0, and anything from 32768, to 150. **18kPV:** No effect on App 0x0D-0x23. On 0x2A it is read-only and follows the arc-fault board. **XR 60:** 0 until HR 1000 is set: then 40 for 1 and 10 for 2. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 <!-- End of the generated part. -->
 

@@ -1,0 +1,735 @@
+# What differs on other firmware of this model. ../models/ describes the reference version. See ../README.md.
+model: 12000XP
+images:
+  arm:
+    - {version: 0x03, name: lux0998_ceaa-03xx_CommApp_vE_241104}
+    - {version: 0x04, name: lux1110_ceaa-04xx_vE_app_241219}
+    - {version: 0x05, name: lux1185_ceaa-05xx_vE_250325}
+    - {version: 0x06, name: lux1375_ceaa-06xx_vE_260117}
+    - {version: 0x07, name: loc_ceaa-07xx_vE_260214_Br7k5_2}
+  dsp:
+    - {version: 0x03, name: lux0999_CEAA-xx03_DSP_vE_241106}
+    - {version: 0x04, name: eg40137_CEAA-xx04_vE_241204}
+    - {version: 0x05, name: lux1111_CEAA-xx05_vE_241219}
+    - {version: 0x06, name: lux1148_CEAA-xx06_vE_250221}
+    - {version: 0x07, name: lux1186_CEAA-xx07_vE_250325}
+    - {version: 0x08, name: lux1376_CEAA-xx08_vE_260128}
+    - {version: 0x09, name: CEAA-xx09_vE_260113}
+changes:
+  - reg: "HR 21"
+    at: 0x04
+    kind: condition
+    before: "A write with bit 15 (feed-in) set is refused (exception 3) while the grid code in HR 0 bits 0-4 is 1."
+    now: "Accepted."
+    client: true
+    proof: emulated
+    evidence: "Same random write sequences into both images, e.g. HR 0 = 22721 then HR 21 = 33430. Write handler 08013a90 in both. It is the only difference between 03 and 04 apart from HR 9. 07 brings the rule back in another form (see 0x07)."
+  - reg: "HR 0"
+    at: 0x05
+    kind: range
+    before: "Bits 0-4 (grid code) accept 0-3, bits 5-7 (power code) accept only 6."
+    now: "Grid code 0-5, power code 4-7. Bits 8-9 (0-2) and 10-15 (any) as before."
+    client: true
+    proof: emulated
+    evidence: "All 65536 values written on each image; 03 = 04, 05 = 06."
+  - reg: "HR 0 b15"
+    at: 0x05
+    kind: side effect
+    before: "Only a Modbus write or a factory reset changes the bit."
+    now: "The DSP's settings echo (tag 9, offset 0x28, bit 7) can change it too. The high byte of HR 0 is also sent to the DSP (frame 0, offset 0x03)."
+    client: false
+    proof: emulated
+    evidence: "Bit sweeps of the echo and of the frame builder, 04 0801eb8c against 05 08024dfc."
+  - reg: "HR 0 b10-14"
+    at: 0x05
+    kind: effect
+    before: "Battery brand 19 is stored, but its CAN and RS485 data go the generic way, so several BMS inputs (IR 79-106, 563, 5000-5126) aren't filled as for the known brands."
+    now: "Brand 19 is handled like brands 0, 1 and 6."
+    client: false
+    proof: static
+    evidence: "04 08018430 and 08039040 against 05 080205d4 and 0802a760; the other BMS decoders are unchanged."
+  - reg: "HR 1"
+    at: 0x05
+    kind: default
+    before: "Factory default 3."
+    now: "Factory default 11 (bit 3 set as well)."
+    client: false
+    proof: emulated
+    evidence: "Factory reset run on every image."
+  - reg: "HR 19"
+    at: 0x05
+    kind: meaning
+    before: "Always reads 54. A write is accepted and ignored."
+    now: "A stored word that is also sent to the DSP. Writes are checked field by field (bits 0-4 one of 0, 4, 16, 20; bits 5-7 one of 0, 1, 4, 5) and land in other bit positions than written (4 reads back as 0x0836). Boot puts it back to 54."
+    client: true
+    proof: emulated
+    evidence: "All 65536 values written; pushed in frame 3, offsets 0x16-0x17."
+  - reg: "HR 14"
+    at: 0x05
+    kind: side effect
+    before: "A clock write also changes bookkeeping bits in IR 125/126."
+    now: "It doesn't."
+    client: false
+    proof: emulated
+    evidence: "Write sweep with all inputs compared, 04 against 05."
+  - reg: "HR 105"
+    at: 0x05
+    kind: range
+    before: "Accepts up to 90. A stored value outside 10-90 becomes 15 at boot."
+    now: "Accepts up to 100, also at boot."
+    client: true
+    proof: emulated
+    evidence: "Limit sweep and boot check (04 08016f58, 05 080132a0)."
+  - reg: "HR 164"
+    at: 0x05
+    kind: range
+    before: "Accepts up to 90."
+    now: "Accepts up to 100."
+    client: true
+    proof: emulated
+    evidence: "Limit sweep."
+  - reg: "HR 120"
+    at: 0x05
+    kind: range
+    before: "One byte: a write to bits 8-15 is accepted, but they read back 0."
+    now: "All 16 bits are stored."
+    client: true
+    proof: emulated
+    evidence: "Bit-by-bit write sweep. The bits in use (0-7) are unchanged."
+  - reg: "HR 226"
+    at: 0x05
+    kind: default
+    before: "Factory default 16384 (bit 14 set)."
+    now: "Factory default 0."
+    client: false
+    proof: emulated
+    evidence: "Factory reset run on every image."
+  - reg: "HR 224"
+    at: 0x05
+    kind: added
+    before: "Reads 0."
+    now: "Served, read-only (a write gets exception 3)."
+    client: false
+    proof: emulated
+    evidence: "Read and write sweep."
+  - reg: "HR 225"
+    at: 0x05
+    kind: added
+    before: "Reads 0."
+    now: "Served, stores 0-65535."
+    client: false
+    proof: emulated
+    evidence: "Read and write sweep. No use found."
+  - reg: "HR 255"
+    at: 0x05
+    kind: added
+    before: "Reads 0."
+    now: "Served, read-only (a write gets exception 3)."
+    client: false
+    proof: emulated
+    evidence: "Read and write sweep."
+  - reg: "IR 170"
+    at: 0x05
+    kind: added
+    before: "Reads 0."
+    now: "Load power: off-grid IR 24, on-grid inverter plus grid power plus AC-couple inflow, never negative."
+    client: true
+    proof: emulated
+    evidence: "One marked power word at a time in DSP frames, states 0x40 and 0x10, all images; 05-07 agree."
+  - reg: "IR 213"
+    at: 0x05
+    kind: added
+    before: "Reads 0."
+    now: "A word from a serial task."
+    client: false
+    proof: static
+    evidence: "05 variable 2000918a, written by 08015372, 0801547c and 08015c56. Meaning open."
+  - reg: "IR 233"
+    at: 0x06
+    kind: added
+    before: "Reads 0."
+    now: "AC-couple energy today, 0.1 kWh, reset with the other day counters."
+    client: true
+    proof: emulated
+    evidence: "Integrator 06 0801fc88 run in 13 states with a negative port power: counts in states 0x04, 0x10, 0x11, 0x19 and 0x40."
+  - reg: "IR 234-235"
+    at: 0x06
+    kind: added
+    before: "Reads 0."
+    now: "AC-couple energy total, 0.1 kWh, 32 bits."
+    client: true
+    proof: emulated
+    evidence: "As IR 233."
+  - reg: "IR 77 b2"
+    at: 0x06
+    kind: condition
+    before: "With voltage control, AC couple can engage straight after boot, because the battery voltage still reads 0 and so is under HR 222."
+    now: "It waits for the first battery frame from the DSP. Smart Load's voltage check waits too, but it doesn't show (IR 77 b4 is new in 07)."
+    client: false
+    proof: emulated
+    evidence: "Frames without and then with the battery voltage: 03-05 engaged before it, 06 and 07 only after it. 05 0801eeb0 against 06 0801ed50. IR 26, 153, 201 and 202 follow the engaged flag."
+  - reg: "IR 83"
+    at: 0x06
+    kind: condition
+    before: "Lead-acid: the charge stage (bulk, float, equalise) advances only in states where the DSP charges from PV or AC."
+    now: "Lead-acid: off-grid (0x40) with AC couple engaged counts as well."
+    client: false
+    proof: static
+    evidence: "05 0801ddc0 against 06 0801dbe0. Lithium unchanged."
+  - reg: "HR 227-228"
+    at: 0x06
+    kind: condition
+    before: "Reaching the limit stops lithium charging at once (IR 95 bit 0 clears)."
+    now: "The limit must hold for 100 passes first."
+    client: false
+    proof: static
+    evidence: "05 0801f11c against 06 0801efd8."
+  - reg: "HR 0"
+    at: 0x07
+    kind: range
+    before: "Grid code 0-5, power code 4-7."
+    now: "Grid code 0-16, power code 1-7."
+    client: true
+    proof: emulated
+    evidence: "All 65536 values written on each image."
+  - reg: "HR 0"
+    at: 0x07
+    kind: default
+    before: "Factory default 35520 (battery brand 2)."
+    now: "Factory default 39616 (battery brand 6)."
+    client: true
+    proof: emulated
+    evidence: "Factory reset run on every image."
+  - reg: "HR 0"
+    at: 0x07
+    kind: side effect
+    before: "A new grid or power code rewrites HR 21, 23-45, 59-66, 90 and 91."
+    now: "It also rewrites HR 46-53. Codes 1 and 5 also clear HR 21 b15, HR 110 b10 and HR 103; code 8 loads its own (Italian) set. A new power code also sets HR 101 and 102 (code 1: 180, 3: 230, 5: 270, others 250), HR 176 = 240 and HR 177 = 15000 (not for code 2)."
+    client: true
+    proof: emulated
+    evidence: "Every register compared after each change of each field, 04-07."
+  - reg: "HR 19"
+    at: 0x07
+    kind: range
+    before: "Bits 0-4 accept 0, 4, 16, 20 and bits 5-7 accept 0, 1, 4, 5."
+    now: "Bits 0-4 accept 0 and 4, bits 5-7 accept 0 and 4."
+    client: false
+    proof: emulated
+    evidence: "All 65536 values written on 06 and 07."
+  - reg: "HR 21"
+    at: 0x07
+    kind: condition
+    before: "Bit 15 is accepted with every grid code (04-06)."
+    now: "Bit 15 is refused while the grid code is 1 or 5."
+    client: true
+    proof: emulated
+    evidence: "Bit sweep with grid code 5 on 06 and 07."
+  - reg: "HR 21 b13"
+    at: 0x07
+    kind: effect
+    before: "Stored, but not sent to the DSP."
+    now: "Sent to the DSP (frame 0, offset 0x17, bit 0)."
+    client: true
+    proof: emulated
+    evidence: "Bit sweep of the frame builder, 06 0802683c against 07 08026830."
+  - reg: "HR 46-53"
+    at: 0x07
+    kind: added
+    before: "Reads 0, writes are refused."
+    now: "Grid protection levels 2 and 3 for frequency: HR 46/50 accept 4501-5999, 47/51 5001-6499, 48/49/52/53 anything."
+    client: true
+    proof: emulated
+    evidence: "Read and write sweep."
+  - reg: "HR 75"
+    at: 0x07
+    kind: added
+    before: "Reads 0, writes are refused."
+    now: "1-101, default 101; also sent to the DSP."
+    client: true
+    proof: emulated
+    evidence: "Write sweep, factory reset, frame 9 of the builder."
+  - reg: "HR 98"
+    at: 0x07
+    kind: added
+    before: "Reads 0."
+    now: "Auto-test state (same byte as IR 71); a write gets exception 3."
+    client: false
+    proof: emulated
+    evidence: "Read and write sweep."
+  - reg: "HR 99"
+    at: 0x07
+    kind: range
+    before: "Accepts 500 and up."
+    now: "Accepts 480 and up. The maximum is unchanged."
+    client: true
+    proof: emulated
+    evidence: "Limit sweep and boot check."
+  - reg: "HR 144"
+    at: 0x07
+    kind: range
+    before: "Accepts 500 and up (lead-acid only)."
+    now: "Accepts 480 and up."
+    client: true
+    proof: emulated
+    evidence: "Limit sweep with battery type lead-acid."
+  - reg: "HR 149"
+    at: 0x07
+    kind: range
+    before: "Accepts 500 and up."
+    now: "Accepts 480 and up."
+    client: true
+    proof: emulated
+    evidence: "Limit sweep and boot check."
+  - reg: "HR 110"
+    at: 0x07
+    kind: condition
+    before: "Bit 10 is accepted with every grid code."
+    now: "Bit 10 is refused while the grid code is 1 or 5."
+    client: true
+    proof: emulated
+    evidence: "Bit sweep with grid code 5 on 06 and 07."
+  - reg: "HR 112"
+    at: 0x07
+    kind: side effect
+    before: "A change to parallel only changes HR 110 b3 and HR 113."
+    now: "It also sets HR 176 = 9990 and HR 177 = 65534; back to 0 sets 240 and 15000."
+    client: true
+    proof: emulated
+    evidence: "Every register compared after the write."
+  - reg: "HR 176"
+    at: 0x07
+    kind: scale
+    before: "Watts, 0-24000, default 24000. Stored and range-checked only: nothing else in the App reads it and no DSP frame carries it, so it has no effect."
+    now: "0.1 kW, 0-240, default 240, and sent to the DSP (frame 9)."
+    client: true
+    proof: emulated
+    evidence: "Write sweep, factory reset, bit sweep of the frame builder; that nothing else reads it on 03-06 is static."
+  - reg: "HR 177"
+    at: 0x07
+    kind: range
+    before: "0-18000, default 18000."
+    now: "0-15000, default 15000, for every power code."
+    client: true
+    proof: emulated
+    evidence: "Write sweep per power code and HR 112, factory reset. A blank flash reads 0 until a factory reset or a new power code."
+  - reg: "HR 179"
+    at: 0x07
+    kind: condition
+    before: "Bit 12 is stored. The only refusal is bits 11 and 13 set together."
+    now: "Bit 12 is always cleared by a write, and bit 0 is refused while the grid code is 1 or 5. The rule for bits 11 and 13 stays."
+    client: true
+    proof: emulated
+    evidence: "All 16 bits and the combinations, with grid codes 0 and 5."
+  - reg: "HR 201"
+    at: 0x07
+    kind: added
+    before: "Reads 0, writes are refused."
+    now: "400-595, default 595; also sent to the DSP."
+    client: true
+    proof: emulated
+    evidence: "Write sweep, factory reset, frame 9."
+  - reg: "HR 226 b2"
+    at: 0x07
+    kind: side effect
+    before: "Changes nothing else."
+    now: "Setting it zeroes HR 119, clearing it sets HR 119 to 20. Refused while the grid code is 1 or 5."
+    client: true
+    proof: emulated
+    evidence: "Every register compared after the write."
+  - reg: "HR 226 b15"
+    at: 0x07
+    kind: source
+    before: "A stored bit."
+    now: "Read from a separate runtime byte."
+    client: false
+    proof: emulated
+    evidence: "Bit sweep, 06 against 07."
+  - reg: "HR 228"
+    at: 0x07
+    kind: effect
+    before: "Faulty: an accepted write (400-595) stores only its low byte, so 595 reads back as 83. The battery is then above the limit, so lithium charging is blocked until the boot check puts 595 back."
+    now: "The whole value is stored."
+    client: true
+    proof: emulated
+    evidence: "Write and read back on 03-07. That charging is blocked is static (04 0800f1fc, 05 0801f11c, 06 0801efd8, 07 080358dc)."
+  - reg: "HR 234"
+    at: 0x07
+    kind: added
+    before: "Reads 0, writes are refused."
+    now: "A runtime word, any value; also readable as IR 210."
+    client: false
+    proof: emulated
+    evidence: "Read and write sweep. Meaning open."
+  - reg: "HR 237"
+    at: 0x07
+    kind: added
+    before: "Reads 0, writes are refused."
+    now: "0-255, sent to the DSP; generator cool-down time."
+    client: true
+    proof: emulated
+    evidence: "Write sweep and frame 9. The use is static (0801887c)."
+  - reg: "HR 253"
+    at: 0x07
+    kind: added
+    before: "Reads 0, writes are refused."
+    now: "2-100, default 10, sent to the DSP."
+    client: true
+    proof: emulated
+    evidence: "Write sweep, factory reset, frame 9."
+  - reg: "HR 254"
+    at: 0x07
+    kind: added
+    before: "Reads 0, writes are refused."
+    now: "10-250, default 30, sent to the DSP."
+    client: true
+    proof: emulated
+    evidence: "Write sweep, factory reset, frame 9."
+  - reg: "HR 256-259"
+    at: 0x07
+    kind: added
+    before: "Reads 0, writes are refused."
+    now: "Generator time windows, hour and minute checked. HR 257 defaults to 15127 (23:59), and a stored 0 becomes that at boot."
+    client: true
+    proof: emulated
+    evidence: "Write sweep, factory reset, boot check."
+  - reg: "HR 606-610"
+    at: 0x07
+    kind: added
+    before: "Reads 0, writes are refused."
+    now: "606 0-255, 607 0-1 (= HR 17 bit 2), 608 0-200 (default 50), 609 0-1, 610 0-1. 606-609 go to the DSP."
+    client: false
+    proof: emulated
+    evidence: "Write sweep, factory reset, frame builder."
+  - reg: "IR 5 b8-15"
+    at: 0x07
+    kind: added
+    before: "Always 0."
+    now: "Battery SOH from the BMS."
+    client: true
+    proof: static
+    evidence: "BMS collector 06 0801f0c4 never fills the byte, 07 080359dc does. SOC in bits 0-7 is unchanged."
+  - reg: "IR 10-11"
+    at: 0x07
+    kind: condition
+    before: "In state 0x11 (bypass) the battery power shows as in other states."
+    now: "In state 0x11, while the DSP's second status is below 4, IR 11 is always 0 and IR 10 is 0 up to 50 W. Charging above 50 W still shows."
+    client: true
+    proof: emulated
+    evidence: "Battery power swept from +3000 to -300 W in states 0x10, 0x11 and 0x20 on 05-07; 03-06 agree in the random runs. 06 08019a58, 07 08018d44. Other states are unchanged."
+  - reg: "IR 14 b10"
+    at: 0x07
+    kind: source
+    before: "The DSP's own bit 10."
+    now: "A copy of IR 598 bit 3. The other 15 bits still come from the DSP."
+    client: false
+    proof: emulated
+    evidence: "Each bit of both variables set in turn, 06 and 07."
+  - reg: "IR 61 b0"
+    at: 0x07
+    kind: source
+    before: "Fault 16 (relay fault) comes only from the DSP's fault word."
+    now: "It is also set while IR 92 bit 6 or 7 is set."
+    client: true
+    proof: emulated
+    evidence: "Each bit of the fault word and of IR 92/93 set in turn, 06 0801b1b4 and 07 0801a678. All other fault bits are the same."
+  - reg: "IR 71"
+    at: 0x07
+    kind: added
+    before: "Reads 0."
+    now: "Auto-test start, status and step."
+    client: false
+    proof: static
+    evidence: "Getter 07 0801deec; variables exist only there."
+  - reg: "IR 72-75"
+    at: 0x07
+    kind: added
+    before: "Reads 0."
+    now: "Auto-test limit, default time, trip value and trip time."
+    client: false
+    proof: static
+    evidence: "As IR 71."
+  - reg: "IR 154-169"
+    at: 0x07
+    kind: added
+    before: "Reads 0."
+    now: "Results of the auto test, loaded from storage."
+    client: false
+    proof: static
+    evidence: "Served by the read handler 07 0801ef68 itself from 2000cda0; block loaded by 0801319a."
+  - reg: "IR 77 b3-5"
+    at: 0x07
+    kind: added
+    before: "Always 0, also with Smart Load on."
+    now: "Bit 3 Smart Load power flows, bit 4 Smart Load engaged, bit 5 always set after boot (so the idle word reads 0x20)."
+    client: true
+    proof: emulated
+    evidence: "Smart Load engaged by frames on all images: 0 on 03-06, bit 4 on 07. Bit 3 is static (0801a678)."
+  - reg: "IR 83"
+    at: 0x07
+    kind: condition
+    before: "Lead-acid: the charge counts as full from 0.2 V under HR 99 and only while charge power flows."
+    now: "Lead-acid: from 1.0 V under it, and also without charge power, so the reference drops from HR 99 to the float voltage (HR 144) much earlier."
+    client: false
+    proof: static
+    evidence: "06 0801dbe0 against 07 08034158; random runs show 564 on 06 and 540 on 07 for the same frames. Lithium unchanged."
+  - reg: "IR 210"
+    at: 0x07
+    kind: added
+    before: "Reads 0."
+    now: "The word of HR 234."
+    client: false
+    proof: emulated
+    evidence: "Write sweep with inputs compared."
+  - reg: "IR 211"
+    at: 0x07
+    kind: added
+    before: "Reads 0."
+    now: "EPS port power in every state."
+    client: true
+    proof: emulated
+    evidence: "Marked power words (tag 3, offset 0x19; off-grid also 0x21). 2955 W where IR 24 shows 2993 W."
+  - reg: "IR 212"
+    at: 0x07
+    kind: added
+    before: "Reads 0."
+    now: "On-grid: inverter plus grid plus AC-couple power, never negative. 0 off-grid."
+    client: true
+    proof: emulated
+    evidence: "Marked power words, state 0x10."
+  - reg: "IR 232"
+    at: 0x07
+    kind: added
+    before: "Reads 0. It isn't the old IR 202."
+    now: "Smart Load power. 0 unless Smart Load is engaged."
+    client: true
+    proof: static
+    evidence: "Power function 07 08018d44, own variable 2000d164, which has no partner on 03-06. IR 202 keeps its own variable on every version (see same)."
+  - reg: "IR 557"
+    at: 0x07
+    kind: added
+    before: "Reads 0."
+    now: "A byte next to the BMS fault word (IR 99), filled by the same CAN decoders."
+    client: false
+    proof: static
+    evidence: "07 variable 2000c53d and its writers."
+  - reg: "IR 579"
+    at: 0x07
+    kind: added
+    before: "Always 0: served, but nothing fills it."
+    now: "The DSP's word at tag 1, offsets 0x29-0x2a."
+    client: false
+    proof: emulated
+    evidence: "Byte sweep of each image's frame parser."
+  - reg: "IR 590-593"
+    at: 0x07
+    kind: added
+    before: "Reads 0."
+    now: "Words of a new App task."
+    client: false
+    proof: static
+    evidence: "Written only by 07 08017d24. Meaning open."
+  - reg: "IR 594, 596"
+    at: 0x07
+    kind: added
+    before: "Reads 0."
+    now: "DSP bytes at tag 1, offsets 0x2b and 0x2c."
+    client: false
+    proof: emulated
+    evidence: "Byte sweep of the frame parser."
+  - reg: "IR 595"
+    at: 0x07
+    kind: added
+    before: "Reads 0."
+    now: "DSP byte 0x13 of the frame header."
+    client: false
+    proof: emulated
+    evidence: "Byte sweep through the distributor 07 0802677a."
+  - reg: "IR 597-598"
+    at: 0x07
+    kind: added
+    before: "Reads 0."
+    now: "App status words. IR 598 bit 3 is also IR 14 bit 10."
+    client: false
+    proof: emulated
+    evidence: "Differential runs and bit sweep. Meaning of the bits open."
+  - reg: "HR 253"
+    at: {dsp: 0x09}
+    kind: effect
+    before: "No effect. Discharging starts again at a fixed 10 % above the limit (HR 105, 125 and the warning at HR 164)."
+    now: "Sets that margin in %. The DSP starts with 10 %, so nothing changes until it is written."
+    client: true
+    proof: static
+    evidence: "xx08 93dd9 adds a constant 10; xx09 96133 adds the high byte of the word that block 9, item 0 fills. Start value 0x0A1E in xx09 99731. xx03-xx08 don't parse block 9. The App side is emulated: App 0x07 (ceaa-07xx, 08026830) puts HR 253 and 254 in item 0; App 0x06 sends no block 9."
+  - reg: "HR 254"
+    at: {dsp: 0x09}
+    kind: effect
+    before: "No effect. The fixed margins are 3.0 V above HR 100, but never below 48.0 V, 3.0 V above HR 169, and 2.0 V above HR 162 (1.6 V or 0.8 V under a high load)."
+    now: "Sets one margin for HR 100, HR 162 and HR 169, in 0.1 V. The DSP starts with 3.0 V, and the 48.0 V floor is gone. So with an untouched HR 254 the HR 162 warning now clears 3.0 V above it instead of 2.0 V."
+    client: true
+    proof: static
+    evidence: "xx08 93dd9 against xx09 96133, as for HR 253."
+  - reg: "HR 176"
+    at: {dsp: 0x08}
+    kind: effect
+    before: "The DSP doesn't get it, and has no limit of its own on the total AC input while it charges the battery from AC."
+    now: "The DSP still doesn't get it, but it holds the AC charging power so that charging plus load stays below the unit's rated power plus 12 kW."
+    client: false
+    proof: static
+    evidence: "Charge power limiter: xx03 99f54, xx07 9a0ea without, xx08 99bfb with the AC input budget."
+  - reg: "HR 176"
+    at: {dsp: 0x09}
+    kind: effect
+    before: "Fixed limit: rated power plus 12 kW."
+    now: "The DSP holds the AC charging power so that the AC input stays below HR 176, in 0.1 kW, up to 24 kW. In a parallel system it uses each unit's share."
+    client: true
+    proof: static
+    evidence: "xx09 96e38 and 9a32e: block 9, item 4, high word, times 1000 in tenths of a watt, at most 240000. App 0x07's item table holds HR 133 and 176 there (emulated address map), and App 0x07 stores HR 176 as 0-240."
+  - reg: "HR 177"
+    at: {dsp: 0x08}
+    kind: effect
+    before: "The DSP uses the generator's rated power only for generator boost (HR 179 bit 8)."
+    now: "It also limits battery charging from the generator: charging plus load stays below 95 % of HR 177, and below 15 kW. Without generator boost too."
+    client: true
+    proof: static
+    evidence: "xx07 9a0ea against xx08 99bfb. HR 177 is block 3, offset 0x19 (emulated on App 0x03-0x07). Used for boost before: xx07 96c5f and 9868c."
+  - reg: "HR 179 b8"
+    at: {dsp: 0x08}
+    kind: condition
+    before: "Boost runs whenever the bit is set and the unit runs on the generator."
+    now: "It also needs three more internal battery and grid state flags. In a split-phase system where only one leg is wired, the limit is half."
+    client: false
+    proof: static
+    evidence: "xx07 9868c against xx08 97eee."
+  - reg: "HR 0 b5-7"
+    at: {dsp: 0x07}
+    kind: effect
+    before: "The DSP always works with 12 kW rated power (a 6 kW case exists in the code and isn't selected by this field)."
+    now: "The code sets the rated power that the DSP works with: 4 = 12.6 kW, 5 = 14 kW, 6 = 12 kW, 7 = 15 kW, anything else 12 kW. The 15 kW code also uses other bus voltage limits."
+    client: false
+    proof: static
+    evidence: "xx06 against xx07 9a338 and the functions that now select on block 0, offset 0x18, bits 5-7."
+  - reg: "HR 0 b5-7"
+    at: {dsp: 0x08}
+    kind: effect
+    before: "Code 3 gives 12 kW."
+    now: "Code 3 gives 10 kW."
+    client: false
+    proof: static
+    evidence: "xx08 99801."
+  - reg: "HR 0 b0-4"
+    at: {dsp: 0x07}
+    kind: effect
+    before: "With grid default 1 the DSP keeps one flag (IR 14 bit 10) set under a rule of its own."
+    now: "That rule is gone."
+    client: false
+    proof: static
+    evidence: "xx06 against xx07, the flag function that writes record 0, offset 0x24."
+  - reg: "HR 99"
+    at: {dsp: 0x08}
+    kind: effect
+    before: "With a lithium battery at 99 % or more, or while the BMS forbids charging, the DSP lowers the charge voltage target towards the battery voltage."
+    now: "The DSP no longer does this and uses the voltage that the App sends."
+    client: false
+    proof: static
+    evidence: "xx07 9520c sets and uses the flag (record 4, offset 0x25, bit 12); xx08 968d0 has no such flag."
+  - reg: "HR 20"
+    at: {dsp: 0x07}
+    kind: effect
+    before: "With a DC source, the PV regulator's lower voltage limit is 20 V below the highest input voltage."
+    now: "It is 50 V below. The other two values work as before."
+    client: false
+    proof: static
+    evidence: "xx06 96bb7 against xx07 96da4, the only function that reads block 0, offset 0x28. That the limit is the regulator's is read from its name-less users, so the wording is inferred; the 200 and 500 (0.1 V) are in the code."
+  - reg: "IR 581"
+    at: {dsp: 0x08}
+    kind: condition
+    before: "Raw debug power. Values below 50 (raw) are shown as 0."
+    now: "The dead band is 85 (raw)."
+    client: false
+    proof: static
+    evidence: "xx07 9b9df against xx08 9ba04. Register from the App's emulated record map (record 1, offset 0x19)."
+  - reg: "IR 21"
+    at: {dsp: 0x08}
+    kind: meaning
+    before: "The exit reasons 0x1C-0x21 and 0x23 stand for two different places each."
+    now: "One of the two places has codes of its own, 0x44-0x4A. New codes 0x4D and 0xB1."
+    client: false
+    proof: static
+    evidence: "The constants stored in the word were listed for every image : 0x1C-0x21 and 0x23 are stored twice in xx03-xx07 and once in xx08 and xx09."
+  - reg: "IR 22"
+    at: {dsp: 0x07}
+    kind: meaning
+    before: "Code 0xB000."
+    now: "The same place stores 0xAFC0, and 0x6060 is new."
+    client: false
+    proof: static
+    evidence: "xx06 against xx07, writers of record 5, offset 0x1b."
+  - reg: "IR 63 b4"
+    at: {dsp: 0x08}
+    kind: condition
+    before: "The insulation test at PV start begins at once."
+    now: "The test waits until the bus is 30 V above the PV voltage, at most 250 passes. Same warning, same limits."
+    client: false
+    proof: static
+    evidence: "xx07 97706 against xx08 97204."
+  - reg: "IR 60-63"
+    at: {dsp: 0x09}
+    kind: added
+    before: "E016, W021, W022 and W024 have no code in the DSP."
+    now: "The DSP copies four more internal flags to E016 (IR 61 bit 0), W021, W022 and W024 (IR 63 bits 5, 6 and 8). No code that we can read ever sets those flags, so the bits stay 0."
+    client: false
+    proof: static
+    evidence: "xx08 98a90 against xx09 9752b. The only writes to the four flags clear them (searched in all references of xx09, also outside functions)."
+  - reg: "IR 594, 596, 579"
+    at: {dsp: 0x09}
+    kind: added
+    before: "The DSP doesn't send these words (record 1, offsets 0x29-0x2c)."
+    now: "IR 579 is a debug word. IR 594 gets bit 6 or 7 when the voltages on the two sides of the closed grid relay (6) or generator relay (7) differ, IR 596 stays 0."
+    client: false
+    proof: static
+    evidence: "Record builder xx08 against xx09 (92110); setter xx09 97a94. App 0x07 is the first that stores them."
+same:
+  - {reg: "IR 197-204", from: 0x03, to: 0x07, how: "Not moved between 06 and 07. Emulated: one marked DSP power word at a time through every image's own parser and power code gives the same register, sign and value on all five. IR 197/198 = inverter power L1/L2 while positive, 199/200 = the same words while negative (tag 12, offsets 0x21 and 0x25; IR 538/539); 203/204 = grid import L1/L2, 201/202 = grid export L1/L2 (tag 13, offsets 0x25 and 0x29; IR 555/556; export under the same condition as IR 26). That the pairs are the legs of IR 16/17 and IR 27/26 is inferred from sign, condition and frame layout. The apparent move came from."}
+  - {reg: "IR 0-2, 4, 6-8, 12-13, 15-18, 20-27, 38-39, 65-66, 90-94, 107, 113, 120-122, 124, 127-132, 153, 193-196, 523, 525-530, 532-556, 581-588", from: 0x03, to: 0x07, how: "Emulated: byte sweep of the frame parser gives the same tag and offset, and 530 random runs (five images, same frames and settings) give the same value. The only differences are those listed under changes."}
+  - {reg: "IR 5 b0-7, 14 b0-9, 14 b11-15, 60, 61 b1-15, 62-63, 77 b0-1, 77 b2, 95, 97", from: 0x03, to: 0x07, how: "Same random runs, bit by bit where listed. Lead-acid SOC also run over a voltage drop."}
+  - {reg: "IR 31-37, 46-54, 56-59, 69-70, 133-135, 137", from: 0x03, to: 0x07, how: "Emulated: energy integrator in 13 states and both signs counts in the same states with the same ratio (0.1 kWh)."}
+  - {reg: "IR 28-29, 40-43, 55, 136, 138", from: 0x03, to: 0x07, how: "Static: same variables; the integrator is unchanged 03-05 and 06-07, and 05 to 06 only reorders battery energy and adds IR 233. High words of the pairs share the variable of the low word."}
+  - {reg: "IR 10-11, 19, 83", from: 0x03, to: 0x06, how: "Emulated in the random runs (IR 83: lithium and lead-acid; IR 19: DSP word)."}
+  - {reg: "IR 68, 76, 115-119", from: 0x03, to: 0x07, how: "Static: same variable and transform, same writers."}
+  - {reg: "IR 79-82, 84-89, 96, 98-106, 531, 558-567", from: 0x03, to: 0x07, how: "Static: the CAN and RS485 decoders and their copy functions are identical code on all versions, apart from battery brand 19 (see HR 0 b10-14)."}
+  - {reg: "IR 140-152, 568-576", from: 0x03, to: 0x07, how: "Static: same variables, arc-fault and meter task identical code."}
+  - {reg: "IR 400-519, 1000-1119", from: 0x03, to: 0x07, how: "Static: 20 records of 6 words, same layout in the read handler, record writers identical code."}
+  - {reg: "IR 600-899", from: 0x03, to: 0x07, how: "Emulated: filled by tag 5 the same way."}
+  - {reg: "IR 5000-5126", from: 0x03, to: 0x07, how: "Static: same slot selection and pack decoders, apart from battery brand 19."}
+  - {reg: "IR 521-522, 580", from: 0x03, to: 0x07, how: "Served, but nothing writes them, so they read 0. Static, and no DSP byte moves them."}
+  - {reg: "HR 2-13, 15-18, 20, 23-40, 42-45, 59-66, 68-73, 90-91, 100-103, 106-109, 111, 113, 119, 125-131, 133, 146-148, 150-162, 168-170, 180, 194-198, 204, 213-217, 220-223, 229, 602-605", from: 0x03, to: 0x07, how: "Emulated: every register written on every image (limits, bit flips, side effects on all other registers), factory reset and boot check compared, 1400-1700 random writes per pair. HR 9 is the version number itself."}
+  - {reg: "HR 22", from: 0x03, to: 0x07, how: "Emulated: always reads 65, every write refused with exception 2."}
+  - {reg: "HR 5000-5017", from: 0x03, to: 0x07, how: "Served from the same variables by the read handler (emulated); read-only."}
+  - {reg: "IR 0", from: {dsp: 0x03}, to: {dsp: 0x09}, how: "The state codes stored in the word are the same in all images: 0, 4, 8, 0x10, 0x11, 0x19, 0x40, 0x80 and the boot codes."}
+  - {reg: "IR 1, 2, 12, 13, 15, 18, 20, 23, 38, 39, 65, 66, 105, 107, 120, 121, 122, 127, 128, 193-196", from: {dsp: 0x03}, to: {dsp: 0x09}, how: "Same record offset, same calculation: scale, floor (100 raw) and calibration word. xx03-xx08 by identical statements two levels deep; xx08 to xx09 by reading the measuring functions side by side (9e42e, 9cd10, 9b889, 98c29, 9cb25, 9ae61, 9b359 against 9e1bd, 9cf2a, 9c688, 98458, 9cd3f, 9a3bb, 9b28b): only the filter addresses and the order of statements differ."}
+  - {reg: "IR 16, 17, 24-27, 523, 525-530, 536-556, 582-588, 601-604", from: {dsp: 0x03}, to: {dsp: 0x09}, how: "Fed by record 3 offsets 0x17-0x2e and records 1, 2, 11-14 (IR 523, 582, 601-604: records 4 and 5, same words). Same average of 8 values, unit (0.1 W raw), sign and reset in standby. xx08 94a31 against xx09 93f1d is the same logic in another order."}
+  - {reg: "IR 6, 14, 90-93, 124, 532, 535", from: {dsp: 0x03}, to: {dsp: 0x09}, how: "Same words at the same offsets. IR 124, 6: same setters. For the flag words see open."}
+  - {reg: "IR 60-63", from: {dsp: 0x03}, to: {dsp: 0x09}, how: "Bit by bit : same setter and clearer in xx03-xx08; in xx07 some internal flags are renumbered in the setter and the reader alike (E013, E019, E020, W028). xx09: same conditions. E003 is the same zero-point check of the sensors, collected in a flag word first."}
+  - {reg: "IR 94, 22", from: {dsp: 0x03}, to: {dsp: 0x09}, how: "Same bits and codes."}
+  - {reg: "IR 10", from: {dsp: 0x03}, to: {dsp: 0x09}, how: "Constant in the version record. Each image sends its own number."}
+  - {reg: "HR 0 b8-9, 1 b8-15, 18, 21 b9, b12, b15, 90, 91, 110 b0, b3, b5-6, b10, b14, b15, 120, 146, 179 b0, b11, b13, b15, 226 b0-2", from: {dsp: 0x03}, to: {dsp: 0x09}, how: "Block 0: same offset and bit on every App (emulated, App 0x03-0x07) and the same bits tested in every DSP."}
+  - {reg: "HR 99-103, 105, 119, 125, 144, 149-151, 158-162, 164, 168, 169, 194-198", from: {dsp: 0x03}, to: {dsp: 0x09}, how: "Same block and offset, same functions use them. Differences are in changes. The lithium exception for HR 100 and HR 162 under load is in every version of this model."}
+  - {reg: "HR 19", from: {dsp: 0x07}, to: {dsp: 0x09}, how: "Block 3, offset 0x2a: stored from DSP 0x07 on, never used."}
+  - {reg: "HR 20", from: {dsp: 0x03}, to: {dsp: 0x09}, how: "One function reads it, with the same tests for 0, 3 and 4. The one difference is in changes."}
+  - {reg: "HR 21 b1, b4, b6, b10, b11, 110 b7, 179 b12, b14", from: {dsp: 0x03}, to: {dsp: 0x09}, how: "Reach the DSP and are never tested by it, in any version."}
+  - {reg: "HR 68-73, 152-157, 213-217, 220-223", from: {dsp: 0x03}, to: {dsp: 0x09}, how: "The DSP stores them only to share them between parallel units. The App acts on them."}
+  - {reg: "HR 2-6", from: {dsp: 0x03}, to: {dsp: 0x09}, how: "The App sends a 16-bit sum of the serial number in block 4. The DSP only puts it into the address of its messages to parallel units."}
+  - {reg: "HR 133, 201, 227, 228, 237, 256-259", from: {dsp: 0x09}, to: {dsp: 0x09}, how: "Sent in block 9 by App 0x07 and stored by the DSP, which never uses them. Older DSPs drop the block."}
+open:
+  - {reg: "IR 123", why: "Uptime. The variable is the same; the counting wasn't run."}
+  - {reg: "IR 125-126", why: "Same flag word, and most bits agree in the runs, but bit 15 of IR 125 is set after boot only on 07 (0x8901 against 0x0901). What sets it isn't found."}
+  - {reg: "IR 174", why: "Bit 15 is set at boot on all. Bit 8 is new on 07 and copies an internal flag; its meaning isn't traced."}
+  - {reg: "IR 210, 213, 590-593, 597-598", why: "New registers whose meaning isn't traced."}
+  - {reg: "IR 524, 577-578", why: "Served as constants without a variable. Only the value 0 was seen."}
+  - {reg: "IR 589", why: "Status word of the App with changed writers on every step. Not compared bit by bit with HMI and network running."}
+  - {reg: "IR 232", why: "The formula on 07 is only read, not run with Smart Load carrying power."}
+  - {reg: "HR 178, 246-247", why: "Limits, defaults and storage are the same (emulated), but the fan and display code that uses them was rebuilt at 05. The effect wasn't compared."}
+  - {reg: "HR 225, 234, 255", why: "No use found."}
+  - {reg: "HR 0 b0-4", why: "What grid codes 6-16 mean in the DSP."}
+  - {reg: "HR 23, 24", why: "DSP 0x09 has the new reconnect delay as on the 6000XP, for grid default 8 and 16 only. But no code was found that stores the two times in this image, and App 0x07 doesn't send them. So the delay stays at its start value, which wasn't read."}
+  - {reg: "IR 14, 90-93, 532-535", why: "Flag words. The bits that feed published registers were followed. A full list per bit wasn't made."}

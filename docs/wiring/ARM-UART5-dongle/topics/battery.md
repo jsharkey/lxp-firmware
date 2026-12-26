@@ -3,6 +3,9 @@
 > **Dongle Modbus** (`IR` input registers, `HR` holding registers). [Index](../registers.md) · [by register](../generated/by-register.md) · [by field](../generated/by-field.md) · [method and rating scale](../provenance.md)
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
+
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP IR 5, 10-11; 6000XP IR 4-5, 11; XR 60 IR 107.
+
 <!-- End of the generated part. -->
 
 ## Fields
@@ -14,8 +17,8 @@
 | IR 4 | Vbat | Battery voltage | Battery voltage. Where it comes from can depend on the battery type: the BMS on lithium, the inverter's own sample on lead-acid. **12000XP:** Lithium with BMS link: the pack voltage, rounded to 0.1 V. Lead-acid: the inverter's own sample, as IR 107. No battery: 0. A parallel slave that shares a battery serves the master's. **18kPV:** The LCD Menu Map describes the BMS and lead-acid split; the switch isn't traced. **6000XP:** The switch by battery type isn't traced. | HMI trace |
 | IR 5 b0-7 | SOC | Battery state of charge | Battery state of charge, 0-100. The BMS's value on a lithium battery that talks to the inverter. **12000XP:** Lead-acid: estimated from the battery voltage. No battery: 0. | HMI trace |
 | IR 5 b8-15 | SOH | Battery state of health | Battery state of health, from the BMS. **12000XP:** Refreshed only on lithium with a BMS link. Otherwise it keeps its last value. | HMI trace |
-| IR 10 | Pcharge | Battery charge power | Power into the battery. 0 while discharging. **12000XP:** Whether it uses the BMS's current or the inverter's isn't traced. **18kPV:** Non-zero only in states that charge. | HMI trace |
-| IR 11 | Pdischarge | Battery discharge power | Power out of the battery. 0 while charging. **18kPV:** Non-zero only in states that discharge. | HMI trace |
+| IR 10 | Pcharge | Battery charge power | Power into the battery. 0 while discharging. **12000XP:** Whether it uses the BMS's current or the inverter's isn't traced. From App 0x07, up to 50 W is shown as 0 in bypass (state 0x11). **18kPV:** Non-zero only in states that charge. | HMI trace |
+| IR 11 | Pdischarge | Battery discharge power | Power out of the battery. 0 while charging. **12000XP:** From App 0x07 it reads 0 in bypass (state 0x11). **18kPV:** Non-zero only in states that discharge. | HMI trace |
 | IR 107 | BatVoltSample_INV | Battery voltage (inverter) | Battery voltage as the inverter measures it, not the BMS. **12000XP:** Lead-acid: Vbat (IR 4) shows the same value. | HMI trace |
 
 <!-- End of the generated part. -->

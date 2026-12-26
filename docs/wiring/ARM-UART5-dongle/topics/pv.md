@@ -4,6 +4,8 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV HR 20, 22; XR 60 HR 22.
+
 **Also on this subject:**
 
 - [function-switches](function-switches.md): HR 21 b12 PV insulation check; HR 110 b12-13 PV CT ratio
@@ -26,8 +28,8 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 20 | PVInputModel | PV input mode | How the PV inputs are wired. **12000XP:** 0 = DC source input; 3 = both MPPTs on one string; 4 = two separate strings. Any other value becomes 4 at boot. **18kPV:** 0 = No PV; 1 = PV1 only; 2 = PV2 only; 3 = PV3 only; 4 = PV1 and PV2 separate; 5 = PV1 and PV3 separate; 6 = PV2 and PV3 separate; 7 = PV1, PV2 and PV3 separate. **6000XP:** 0 = DC source input; 3 = both MPPTs on one string; 4 = two separate strings. The screen shows other values as blank. **XR 60:** 0 = No PV; 1 = PV1 only; 2 = PV2 only; 3 = PV3 only; 4 = PV1 and PV2 separate; 5 = PV1 and PV3 separate; 6 = PV2 and PV3 separate; 7 = PV1, PV2 and PV3 separate. The names are the Modbus PDF's. No value was seen to change anything. | HMI trace |
-| HR 22 | StartPVVolt | PV start voltage | The PV voltage at which the unit starts to use PV. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 20 | PVInputModel | PV input mode | How the PV inputs are wired. **12000XP:** 0 = DC source input; 3 = both MPPTs on one string; 4 = two separate strings. Any other value becomes 4 at boot. **18kPV:** 0 = No PV; 1 = PV1 only; 2 = PV2 only; 3 = PV3 only; 4 = PV1 and PV2 separate; 5 = PV1 and PV3 separate; 6 = PV2 and PV3 separate; 7 = PV1, PV2 and PV3 separate. On App 0x2A only the low byte is the setting; mask the rest. **6000XP:** 0 = DC source input; 3 = both MPPTs on one string; 4 = two separate strings. The screen shows other values as blank. **XR 60:** 0 = No PV; 1 = PV1 only; 2 = PV2 only; 3 = PV3 only; 4 = PV1 and PV2 separate; 5 = PV1 and PV3 separate; 6 = PV2 and PV3 separate; 7 = PV1, PV2 and PV3 separate. The names are the Modbus PDF's. No value was seen to change anything. | HMI trace |
+| HR 22 | StartPVVolt | PV start voltage | The PV voltage at which the unit starts to use PV. **XR 60:** App 0x06 accepts up to 4500. **12000XP/6000XP:** Not served. | HMI trace |
 
 <!-- End of the generated part. -->
 

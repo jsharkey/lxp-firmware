@@ -4,6 +4,8 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP IR 170, 211-212; 18kPV IR 170, 211-212; 6000XP IR 170, 211-212.
+
 **Also on this subject:**
 
 - [diagnostics](diagnostics.md): IR 114 Load power on the home page
@@ -16,7 +18,7 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 170 | Pload | Load power | Total load power. Never negative. **12000XP:** Not the house figure of the home screen, so don't publish it: the owner's decision. Peps plus the on-grid load, minus the AC-couple inflow. **18kPV:** Worked out for one of three cases: grid, AC couple or generator. Differs from the load power that the LCD shows. **6000XP:** Served as on the 12000XP. **XR 60:** The energy counter IR 171 adds it up in every state. | firmware trace + HMI label (untraced) |
+| IR 170 | Pload | Load power | Total load power. Never negative. **12000XP:** Not the house figure of the home screen, so don't publish it: the owner's decision. Peps plus the on-grid load, minus the AC-couple inflow. **18kPV:** Worked out for one of three cases: grid, AC couple or generator. Differs from the load power that the LCD shows. 0.1 W on App 0x0A and 0x0D. On 0x0E-0x11 it wraps above 6553 W. From 0x21, in parallel, it is the group load divided by the number of units. **6000XP:** Served as on the 12000XP. **XR 60:** The energy counter IR 171 adds it up in every state. | firmware trace + HMI label (untraced) |
 | IR 171 | Eload_day | Load energy today | Energy used by the load today. The inverter's own sum of Pload. The name is ours. **18kPV:** Doesn't count while Pload is 100 W or less. **XR 60:** Counts in every state. **12000XP/6000XP:** Not served. | HMI trace |
 | IR 172/173 | Eload_all | Load energy lifetime | Energy used by the load over the unit's life. The inverter's own sum of Pload. The name is ours. **12000XP/6000XP:** Not served. | HMI trace |
 | IR 211 | Peps_port | EPS port power | Power out of the backup (EPS) port, on-grid and off-grid. **18kPV/XR 60:** Not served. | firmware trace + HMI label (untraced) |

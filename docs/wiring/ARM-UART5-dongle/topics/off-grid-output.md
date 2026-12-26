@@ -4,6 +4,8 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV IR 24, 129-130, 175, HR 90-91; 6000XP IR 25, 131-132, HR 90; GridBOSS IR 132-138.
+
 **Also on this subject:**
 
 - [function-switches](function-switches.md): HR 21 b0 Off-grid (EPS) output; HR 21 b8 Seamless off-grid switching; HR 110 b0 Off-grid without a battery; HR 110 b14 Green function
@@ -23,7 +25,7 @@
 | IR 22 | ExitReason2 | 12000XP, 18kPV, XR 60 | Exit reason 2 | A raw debug code. No source lists the values. **12000XP:** The upper 12 bits only. The low four hold a second status that nobody has explained. **XR 60:** Bits 4-7 are set on leaving on-grid running, bits 12-15 on leaving off-grid. | HMI trace |
 | IR 22 | VepsT | 6000XP (unconfirmed) | EPS voltage T | The Modbus PDF's name. No model is known to serve it. **6000XP:** The low four bits are an access level that the LCD menu checks, so it isn't a plain voltage. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 23 | Feps | all | EPS output frequency | Frequency of the backup (EPS) output. **XR 60:** On grid it follows the AC input. Off grid it is the set frequency (HR 91), not a measurement. | HMI trace |
-| IR 24 | Peps | all | EPS active power | Active power of the backup (EPS) output. One of the two terms of the total load (IR 170). **12000XP:** Off-grid only. On-grid, the EPS port's power is in IR 211. | HMI trace |
+| IR 24 | Peps | all | EPS active power | Active power of the backup (EPS) output. One of the two terms of the total load (IR 170). **12000XP:** Off-grid only. On-grid, the EPS port's power is in IR 211. **18kPV:** From App 0x1E, on the parallel master or with a GridBOSS: the group load divided by the number of units. | HMI trace |
 | IR 25 | Seps | all | EPS apparent power | Apparent power of the backup (EPS) output. **12000XP:** Off-grid only. | HMI trace |
 | IR 127 | EPSVoltL1N | all | EPS L1 voltage | Voltage of the backup (EPS) output, L1 to neutral. | HMI trace |
 | IR 128 | EPSVoltL2N | all | EPS L2 voltage | Voltage of the backup (EPS) output, L2 to neutral. | HMI trace |
@@ -35,12 +37,12 @@
 | IR 134 | EepsL2N_day | all | EPS L2 energy today | Energy from the backup (EPS) output today, leg L2. | HMI trace |
 | IR 135/136 | EepsL1N_all | all | EPS L1 energy lifetime | Energy from the backup (EPS) output over the unit's life, leg L1. | HMI trace |
 | IR 137/138 | EepsL2N_all | all | EPS L2 energy lifetime | Energy from the backup (EPS) output over the unit's life, leg L2. | HMI trace |
-| IR 175 | EpsRetryCountdown | all | EPS overload retry countdown | Seconds until the inverter tries again after an overload of the backup (EPS) output. The name is ours. **18kPV:** The LCD shows it on the alarm page while W028 is active. **XR 60:** Runs only while warning 28 is set. **12000XP/6000XP:** Not served. | firmware trace + LCD |
+| IR 175 | EpsRetryCountdown | all | EPS overload retry countdown | Seconds until the inverter tries again after an overload of the backup (EPS) output. The name is ours. **18kPV:** The LCD shows it on the alarm page while W028 is active. From App 0x18; 0 before. **XR 60:** Runs only while warning 28 is set. **12000XP/6000XP:** Not served. | firmware trace + LCD |
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
 | HR 90 | EPSVoltageSet | Off-grid output voltage | The voltage of the off-grid (EPS) output. Only the listed values are accepted. **12000XP:** `0x7F` = 127/220 V; `0xC8` = 200/100 V; `0xD0` = 208/120 V; `0xDC` = 220/110 V; `0xE6` = 230/115 V; `0xF0` = 240/120 V. 127 is per phase, for the three-phase 127/220 V option. **18kPV:** `0xCA` = 202 V; `0xD0` = 208 V; `0xDC` = 220 V; `0xE6` = 230 V; `0xF0` = 240 V. **6000XP:** `0x7F` = 127/220 V; `0xC8` = 200 V; `0xD0` = 208 V; `0xDC` = 220 V; `0xE6` = 230 V; `0xF0` = 240 V. 127 is per phase, for the three-phase 127/220 V option. The screen has it, the manual doesn't. The default is for a US unit. **XR 60:** `0xCA` = 202 V; `0xD0` = 208 V; `0xDC` = 220 V; `0xE6` = 230 V; `0xF0` = 240 V. **GridBOSS:** `0xCA` = 202 V; `0xD0` = 208 V; `0xDC` = 220 V; `0xE6` = 230 V; `0xF0` = 240 V. | HMI trace |
-| HR 91 | EPSFreqSet | Off-grid output frequency | The frequency of the off-grid (EPS) output. `0x32` = 50 Hz; `0x3C` = 60 Hz. **12000XP:** A cold boot reads 50, but the manual says 60. **18kPV:** ⚠️ Writing 60 also reloads the 60 Hz grid protection (HR 25-62) and HR 21. The screen calls it Grid Freq. **6000XP:** The default is for a US unit. | HMI trace |
+| HR 91 | EPSFreqSet | Off-grid output frequency | The frequency of the off-grid (EPS) output. `0x32` = 50 Hz; `0x3C` = 60 Hz. **12000XP:** A cold boot reads 50, but the manual says 60. **18kPV:** ⚠️ Writing 60 also reloads the 60 Hz grid protection (HR 25-62) and HR 21. The screen calls it Grid Freq. ⚠️ From App 0x18 a write also resets the grid frequency limits and times to their defaults. **6000XP:** The default is for a US unit. | HMI trace |
 | HR 145 | — | not served | Not served on any model: reads 0. | firmware trace |
 
 <!-- End of the generated part. -->

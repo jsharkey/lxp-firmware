@@ -4,6 +4,8 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP HR 46-53; 18kPV HR 26-28, 36, 40, 42, 46, 50, 57, 61; 6000XP IR 71-75, HR 23-40, 42-53, 59-62; XR 60 HR 27.
+
 **Also on this subject:**
 
 - [function-switches](function-switches.md): HR 21 b1 Over-frequency derating; HR 21 b2 Demand response (DRMS); HR 21 b3 Low-voltage ride-through; HR 21 b4 Anti-islanding; HR 21 b5 Neutral detection; HR 21 b6 Soft start on the grid; HR 21 b13 Ground-fault detection; HR 21 b14 DC-injection check
@@ -27,11 +29,11 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 23 | ConnectTime | Grid connect delay | How long the grid must stay within its limits (HR 25-28) before the unit first connects. **6000XP:** Only newer firmware uses it, with grid default 3 or 4. Not published: the owner's decision. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 24 | ReconnectTime | Grid reconnect delay | How long the unit waits after a grid trip before it connects again. **6000XP:** Only newer firmware uses it, with grid default 3 or 4. Not published: the owner's decision. | HMI trace |
+| HR 23 | ConnectTime | Grid connect delay | How long the grid must stay within its limits (HR 25-28) before the unit first connects. **6000XP:** From App 0x0D. App 0x15 accepts 1-65535, with default 1. Not published: the owner's decision. The DSP uses it from version 0x14, with HR 0 bits 0-4 at 3 or 4. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 24 | ReconnectTime | Grid reconnect delay | How long the unit waits after a grid trip before it connects again. **6000XP:** Up to App 0x0C this register is another setting, 0-100 %. App 0x15 accepts 1-65535, with default 1. Not published: the owner's decision. The DSP uses it from version 0x14, with HR 0 bits 0-4 at 3 or 4. | HMI trace |
 | HR 25 | GridVoltConnLow | Grid connect voltage, low | The grid voltage must be above this for the unit to connect. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 26 | GridVoltConnHigh | Grid connect voltage, high | The grid voltage must be below this for the unit to connect. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 27 | GridFreqConnLow | Grid connect frequency, low | The grid frequency must be above this for the unit to connect. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 27 | GridFreqConnLow | Grid connect frequency, low | The grid frequency must be above this for the unit to connect. **XR 60:** App 0x06 accepts up to 5999. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 28 | GridFreqConnHigh | Grid connect frequency, high | The grid frequency must be below this for the unit to connect. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 29 | GridVoltLimit1Low | Grid under-voltage trip point, level 1 | The unit trips when the voltage stays below this for the level 1 trip time (HR 31). **GridBOSS:** The range is with the defaults loaded. | HMI trace |
 | HR 30 | GridVoltLimit1High | Grid over-voltage trip point, level 1 | The unit trips when the voltage stays above this for the level 1 trip time (HR 32). **GridBOSS:** The range is with the defaults loaded. | HMI trace |
@@ -470,7 +472,7 @@ grid standard holds different ones. The 0.06 s trip-time default is short for a 
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 23 | ConnectTime | s | 1 | 0 | no | low (user override) | Modbus 1-255 (0) |
+| HR 23 | ConnectTime | s | 1 | 0 | no | low (user override) | Modbus 1-255 (30) |
 | HR 24 | ReconnectTime | s | 1 | 0 | no | low (user override) | Modbus 1-255 (60) |
 | HR 25 | GridVoltConnLow | V | 0.1 | 1 | no | n/a (unused) | Modbus 0-2299 (1955) |
 | HR 26 | GridVoltConnHigh | V | 0.1 | 1 | no | n/a (unused) | Modbus 2301-2999 (2530) |

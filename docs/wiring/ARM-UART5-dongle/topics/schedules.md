@@ -4,6 +4,8 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP HR 75, 201; 18kPV HR 66-67, 74, 77, 82; 6000XP HR 64-67, 74-89, 201.
+
 **Also on this subject:**
 
 - [function-switches](function-switches.md): HR 21 b10 Forced discharge; HR 21 b11 PV charge priority; HR 110 b4 Charge last

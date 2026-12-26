@@ -3,6 +3,9 @@
 > **Dongle Modbus** (GridBOSS only). [Index](../registers.md) · [by register](../generated/by-register.md) · [by field](../generated/by-field.md) · [method and rating scale](../provenance.md)
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
+
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): GridBOSS IR 122, 124, 500-519, 555-593, 595-599.
+
 <!-- End of the generated part. -->
 
 ## Fields
@@ -24,10 +27,10 @@
 | IR 503 | Port4RelayCloseCount | Smart port 4 relay closings | Times the relay of smart port 4 has been told to close since the last restart. | firmware trace |
 | IR 504 | GridRelayCloseCount | Grid relay closings | Times the grid relay has been told to close. | firmware trace |
 | IR 505 | GenRelayCloseCount | Generator relay closings | Times the generator relay has been told to close. | firmware trace |
-| IR 506 | Port1TripCount | Smart port 1 trips | Over-current trips of smart port 1. On IAAB-16, load shedding counts here too. | firmware trace |
-| IR 507 | Port2TripCount | Smart port 2 trips | Over-current trips of smart port 2. On IAAB-16, load shedding counts here too. | firmware trace |
-| IR 508 | Port3TripCount | Smart port 3 trips | Over-current trips of smart port 3. On IAAB-16, load shedding counts here too. | firmware trace |
-| IR 509 | Port4TripCount | Smart port 4 trips | Over-current trips of smart port 4. On IAAB-16, load shedding counts here too. | firmware trace |
+| IR 506 | Port1TripCount | Smart port 1 trips | Over-current trips of smart port 1. From IAAB-14 on, load shedding counts here too. | firmware trace |
+| IR 507 | Port2TripCount | Smart port 2 trips | Over-current trips of smart port 2. From IAAB-14 on, load shedding counts here too. | firmware trace |
+| IR 508 | Port3TripCount | Smart port 3 trips | Over-current trips of smart port 3. From IAAB-14 on, load shedding counts here too. | firmware trace |
+| IR 509 | Port4TripCount | Smart port 4 trips | Over-current trips of smart port 4. From IAAB-14 on, load shedding counts here too. | firmware trace |
 | IR 510 | GridOCPCount | Grid port over-current trips | Grid port over-current trips. | firmware trace |
 | IR 511 | GenOCPCount | Generator over-current trips | Generator over-current trips. | firmware trace |
 | IR 512 | NBLoadOCPCount | Non-backup load over-current trips | Non-backup load over-current trips. | firmware trace |
@@ -68,7 +71,7 @@
 | IR 586 | InverterModel_L | Inverter's model code, low word | The inverter's own HR 0, received over CAN. Bits 8-9 are its battery type: 0 none, 1 lead-acid, 2 lithium. | firmware trace |
 | IR 587 | BatteryPermission | Battery charge and discharge permission | OR of one byte from each of up to three inverters. Bit 0: the battery may charge. Bit 1: it may discharge. | firmware trace |
 | IR 588 | GenWarmUpDone | Generator warm-up done | 1 once the generator has given good output for the time in HR 226. | firmware trace |
-| IR 589 | SettingsVersion | Settings layout version | 7 on IAAB-16, 5 on IAAB-13. | firmware trace |
+| IR 589 | SettingsVersion | Settings layout version | 7 on IAAB-16, 6 on IAAB-14, 5 on IAAB-13. | firmware trace |
 | IR 590 | SamplesPerCycle | Samples per cycle in use | 320 at 60 Hz, 384 at 50 Hz. | firmware trace |
 | IR 591 | SamplesPerCycle_grid | Samples per cycle, grid | The same number for the grid. | firmware trace |
 | IR 592 | SamplesPerCycle_gen | Samples per cycle, generator | The same number for the generator. | firmware trace |
@@ -113,8 +116,8 @@
   | bit | manual v2.0.8 | meaning | confidence | rating |
   |---|---|---|---|---|
   | 0 | W000 | no parallel CAN traffic from the inverter | proven | high |
-  | 3 | W003 | IAAB-16: a smart load is held off by the [total power limit](gridboss-smart-ports.md). IAAB-13 never sets it | proven on IAAB-16, read on IAAB-13 | high |
-  | 6 | W006 | rapid shutdown (RSD) is active on an inverter | read, on both ends | high |
+  | 3 | W003 | from IAAB-14: a smart load is held off by the [total power limit](gridboss-smart-ports.md). Older versions never set it | proven on IAAB-16, read on the others | high |
+  | 6 | W006 | rapid shutdown (RSD) is active on an inverter. IAAB-11 never sets it. On IAAB-16 it stays on until a restart | read, on both ends | high |
   | 15 | W015 | generator voltage or frequency out of range | proven | high |
   | 16 (IR 125 bit 0) | W016 | no AC on the grid port | proven | high |
   | 17 (IR 125 bit 1) | W017 | grid voltage out of range | proven | high |
@@ -126,11 +129,11 @@
 - ⚠️ **W016 needs the grid to go away.** The bit is set when the grid is lost. A unit that starts with no grid doesn't set it.
 - ⚠️ **W015 only shows after a switch from generator to grid.** A generator that is out of range from the start is refused without a
   warning. Its limits also differ from the manual's ([docs/31 Q41](../../../31-factory-quirks.md#q41--gridboss-generator-limits-differ-from-the-manual)).
-- **HR 2102 can hide warnings.** Bit 0 hides W000 from IR 124. In IAAB-16, bit 1 also stops W016; IAAB-13 ignores it there.
+- **HR 2102 can hide warnings.** Bit 0 hides W000 from IR 124. From IAAB-14 on, bit 1 hides W016, W017 and W018; IAAB-13 ignores it.
 
 ### IR 500-599 — relay states, trip counters, battery and PV data
 
-⚠️ **From IR 555 up, the numbers depend on the firmware version.** This file uses IAAB-16's. On IAAB-13 the same value is **one register higher**: the smart-port
+⚠️ **From IR 555 up, the numbers depend on the firmware version.** This file uses IAAB-16's, and IAAB-14 is the same. On IAAB-13 the same value is **one register higher**: the smart-port
 relays are IR 579 on IAAB-16 and IR 580 on IAAB-13. IR 500-519 are the same on both. IAAB-11 has none of this at IR 500: its version of the data is at IR 132-166.
 See [which layout a unit has](#which-layout-a-unit-has) before reading any of it.
 
@@ -138,22 +141,23 @@ On an inverter these numbers are something else, or aren't served ([diagnostics]
 
 #### Which layout a unit has
 
-HR 9's high byte is the version. We have only these three images:
+HR 9's high byte is the version. We have these four images:
 
 | HR 9 high | version | this file's IR 555-599 are at | IR 500-519 |
 |---|---|---|---|
 | `0x16` | IAAB-16 | the same numbers | as listed |
+| `0x14` | IAAB-14 | the same numbers | as listed |
 | `0x13` | IAAB-13 | one higher, IR 556-599. The last one (IR 599 here) can't be read | as listed |
 | `0x11` | IAAB-11 | IR 132-166 ([map](#iaab-11)) | not served |
 
 - ⚠️ **IAAB-11 answers reads from IR 500 up without filling them in.** There is no exception: the reply carries whatever was in the buffer
   ([Q44](../../../31-factory-quirks.md#q44--gridboss-iaab-11-answers-reads-from-ir-500-up-with-leftover-data)). Check HR 9 before trusting anything here.
-- **Don't guess for another version.** The vendor's changelog names an IAAB-14, which we couldn't get. Don't treat "below `0x16`" as "one higher".
+- **Don't guess for another version.** Every version we have is in the table. The shift is only on `0x13`, not on everything below `0x16`.
 - **A check that doesn't need the version** (inferred from both images, not tried on a unit): read IR 590 and IR 593 on a unit that serves the block.
 
   | layout | IR 590 | IR 593 |
   |---|---|---|
-  | IAAB-16 | 320 or 384 (samples per cycle) | sampling timer, 6250 at start |
+  | IAAB-14, IAAB-16 | 320 or 384 (samples per cycle) | sampling timer, 6250 at start |
   | IAAB-13 | 5 (settings version) | 320 or 384 (samples per cycle) |
 
 #### What the values mean
@@ -370,8 +374,9 @@ HR 9's high byte is the version. We have only these three images:
 - **Bits 6-13** (`0x080387A8`). In emulation, 500 A on one leg of one port sets exactly the bit in the table, on both images, for all 16 legs. It took
   18 750 passes at 60 Hz; the manual says one minute. The routine runs once per grid cycle, so that is about 5 minutes ([Q46](../../../31-factory-quirks.md#q46--gridboss-over-current-trips-after-about-five-minutes-not-one)). The limits are in
   [gridboss-voltages-powers](gridboss-voltages-powers.md).
-- **IAAB-13 also needs more than 10 V on both legs of the port.** IAAB-16 dropped that test.
-- **Bit 5** (`0x080396C4`): only with the busbar protection on (HR 2101 bit 0). It compares 5 x current with 40 x HR 321, in 0.1 A, which is 80 %.
+- **IAAB-13 also needs more than 10 V on both legs of the port.** IAAB-14 dropped that test.
+- **IAAB-11 trips much sooner,** after 3 passes or on a short peak, and the fault stays until a restart. The current limits are the same.
+- **Bit 5** (`0x080396C4`): only with the busbar protection on (HR 2101 bit 0; before IAAB-14 always). It compares 5 x current with 40 x HR 321, in 0.1 A, which is 80 %.
 - **Bit 4** (`0x0803099E`): set when any of three words received from the inverter lacks bit 8. E002 fits because the bits around it run in the manual's order, and
   because the "Hybrid" LED blinks for it. (E002 is v1.1.6's number; v2.0.8 has it as E004, the bit number.) The 18kPV's DSP (`fAAB-xx25_Para375`) sets that bit once at start-up and never clears it (`0x9F637`),
   so it only says "this firmware knows the GridBOSS". The 2024 images
@@ -383,7 +388,7 @@ HR 9's high byte is the version. We have only these three images:
 | bit | code | condition | emulated |
 |---|---|---|---|
 | 0 | `0x08030896` | 801 passes without a CAN frame of the expected type | both images |
-| 3 | `0x08039130` | IAAB-16: smart loads together over HR 2104, so a port was switched off. IAAB-13 has no such limit, and a scan finds nothing there that sets the bit | IAAB-16 |
+| 3 | `0x08039130` | from IAAB-14: smart loads together over HR 2104, so a port was switched off. IAAB-13 has no such limit, and a scan finds nothing there that sets the bit | IAAB-16 |
 | 6 | `0x080303E8` | bit 10 of the status word in a type 2 frame from the inverter | both images. The 18kPV's DSP sets it when any unit has its own warning bit 6 (`0x97FFE`), which is W006 `RSD Active` on the inverters ([faults](faults.md)). The same DSP word's bit 14 is W014, more than one master, so the numbering holds |
 | 15 | `0x08036054` | 251 passes out of range, and the source just moved from generator to grid | both images |
 | 16 | `0x0802D92C` | the grid voltage collapses while the grid was present | both images |
@@ -493,12 +498,13 @@ IR 131 instead, up to IR 166.
 | IAAB-11 | here (IAAB-16) | basis |
 |---|---|---|
 | IR 132-142 | IR 567-577 | matched by code |
-| IR 143, 144 | IR 578, 579 | weak match, and their neighbours fit. Bits not checked |
+| IR 143, 144 | IR 578, 579 (and 584, the same value) | matched by code. The upper status bits of IR 578 came with IAAB-13 |
 | IR 145-148 | IR 580-583 (SOC, voltage, PV power, AC-couple request) | matched by code |
-| IR 149-151 | — | no match, not decoded |
+| IR 149, 150 | IR 555, 556 | the same variables, filled by the same code |
+| IR 151 | — | over-current trip bits: two per port, in the order grid, non-backup, generator, backup, smart port 1-4 |
 | IR 152-160 | IR 585-593 | matched by code |
-| IR 161, 163 | IR 594, 596 | an input pin and a constant, by position |
-| IR 162, 164-166 | IR 595, 597-599 | matched by code, weak for IR 164 and 166 |
+| IR 161, 163 | IR 594, 596 | the same hardware counter, and a constant 0 |
+| IR 162, 164-166 | IR 595, 597-599 | matched by code |
 
 The counters and opening reasons of IR 500-519 and the leg voltages of IR 560-563 have no counterpart in that range.
 
@@ -521,6 +527,7 @@ Cleared as data arrives: 0 per-inverter SOC, 1 per-inverter voltage, 2 link sett
 ### IR 0 and IR 120-130 — faults, warnings, source and frequencies
 
 - This file first gave IR 124 bit 3 as an AC-couple port that doesn't close. The code only looks at smart-load ports (mode 1).
+- 2026-12: IAAB-14 was compared too ([docs/69](../../../69-registers-by-firmware.md)). It has IAAB-16's numbers, and what this file dated to IAAB-16 (load shedding, no 10 V test, HR 2102 bit 1) began with it.
 - [docs/62](../../../62-gridboss-iaab.md) first listed IR 0 as a byte and IR 120-127 as unnamed, and gave IR 128-130 the community map's names.
 - 2026-12: the codes follow manual v2.0.8, whose numbers are the bit numbers. The file first used v1.1.6's, and read the RSD warning as an exception to the rule. IR 129 and 130 went from medium to high.
 - 2026-12: fault bit 4 and warning bit 6 were inferred from the manual's order; the inverter's DSP image now shows what sets both.

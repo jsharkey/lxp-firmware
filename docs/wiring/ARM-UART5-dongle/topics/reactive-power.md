@@ -4,6 +4,8 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV HR 97, 124; 6000XP HR 125; XR 60 HR 181-182.
+
 **Also on this subject:**
 
 - [diagnostics](diagnostics.md): IR 139 Reactive power

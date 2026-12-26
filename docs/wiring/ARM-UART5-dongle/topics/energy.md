@@ -3,6 +3,9 @@
 > **Dongle Modbus** (`IR` input registers, `HR` holding registers). [Index](../registers.md) · [by register](../generated/by-register.md) · [by field](../generated/by-field.md) · [method and rating scale](../provenance.md)
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
+
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV IR 56-59; XR 60 IR 50-53.
+
 <!-- End of the generated part. -->
 
 ## Fields
@@ -19,8 +22,8 @@
 | IR 33 | Echg_day | Battery charge energy today | Energy into the battery today. Pcharge added up, in some operating states only. **12000XP:** Counted in states 0x08, 0x10, 0x19 and 0x40. **18kPV:** Counted in the charging states. | HMI trace |
 | IR 34 | Edischg_day | Battery discharge energy today | Energy out of the battery today. Pdischarge added up, in some operating states only. **12000XP:** Counted in states 0x08, 0x10, 0x19 and 0x40. **18kPV:** Counted in states 0x10, 0x14, 0x40 and 0xC0. | HMI trace |
 | IR 35 | Eeps_day | EPS output energy today | Energy from the backup (EPS) output today. Peps added up, in some operating states only. **12000XP:** Counted in states 0x40 and 0x80. **18kPV:** Counted in states 0x40, 0x80, 0x88 and 0xC0. | HMI trace |
-| IR 36 | Etogrid_day | Export energy today | Energy sent to the grid today. Ptogrid added up, in some operating states only. **12000XP:** Counted in states 0x04, 0x10, 0x11 and 0x19. **18kPV:** Counted in any state while the power is over 100 W. | HMI trace |
-| IR 37 | Etouser_day | Import energy today | Energy drawn from the grid today. Ptouser added up, in some operating states only. **12000XP:** Counted in states 0x04, 0x10, 0x11 and 0x19. **18kPV:** Counted in any state while the power is over 100 W. | HMI trace |
+| IR 36 | Etogrid_day | Export energy today | Energy sent to the grid today. Ptogrid added up, in some operating states only. **12000XP:** Counted in states 0x04, 0x10, 0x11 and 0x19. **18kPV:** Counted in any state while the power is over 100 W. App 0x0A and 0x0D count from 50 W. | HMI trace |
+| IR 37 | Etouser_day | Import energy today | Energy drawn from the grid today. Ptouser added up, in some operating states only. **12000XP:** Counted in states 0x04, 0x10, 0x11 and 0x19. **18kPV:** Counted in any state while the power is over 100 W. App 0x0A and 0x0D count from 50 W. | HMI trace |
 | IR 40/41 | Epv1_all | PV1 energy lifetime | Energy from PV input 1 over the unit's life. | HMI trace |
 | IR 42/43 | Epv2_all | PV2 energy lifetime | Energy from PV input 2 over the unit's life. | HMI trace |
 | IR 44/45 | Epv3_all | PV3 energy lifetime | Energy from PV input 3 over the unit's life. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
@@ -29,8 +32,8 @@
 | IR 50/51 | Echg_all | Battery charge energy lifetime | Energy into the battery over the unit's life. Counted in the same states as Echg_day. | HMI trace |
 | IR 52/53 | Edischg_all | Battery discharge energy lifetime | Energy out of the battery over the unit's life. Counted in the same states as Edischg_day. | HMI trace |
 | IR 54/55 | Eeps_all | EPS output energy lifetime | Energy from the backup (EPS) output over the unit's life. Counted in the same states as Eeps_day. | HMI trace |
-| IR 56/57 | Etogrid_all | Export energy lifetime | Energy sent to the grid over the unit's life. Counted in the same states as Etogrid_day. | HMI trace |
-| IR 58/59 | Etouser_all | Import energy lifetime | Energy drawn from the grid over the unit's life. Counted in the same states as Etouser_day. | HMI trace |
+| IR 56/57 | Etogrid_all | Export energy lifetime | Energy sent to the grid over the unit's life. Counted in the same states as Etogrid_day. **18kPV:** From App 0x1E, with a WattNode meter: the meter's own total. | HMI trace |
+| IR 58/59 | Etouser_all | Import energy lifetime | Energy drawn from the grid over the unit's life. Counted in the same states as Etouser_day. **18kPV:** From App 0x1E, with a WattNode meter: the meter's own total. | HMI trace |
 
 <!-- End of the generated part. -->
 
