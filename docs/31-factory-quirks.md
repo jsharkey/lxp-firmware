@@ -1007,8 +1007,8 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **What:** on FAAB-26xx, 27xx and 2Axx, IR 67 with a lithium battery is the BMS temperature word plus 5. Most brands never fill that word, so it reads 5. Up to
   FAAB-25xx the same register is the over-current trip count, which is now at IR 151.
 - **Expected:** a register keeps its meaning, and `Tbat` in whole °C, as the Modbus PDF has it.
-- **Evidence:** the IR serializers of nine App versions, emulated with `tools/ir67_18k.py`. The older code computed `(t ± 5) / 10` and then overwrote it with the count. The
+- **Evidence:** all 28 archived App images, emulated with `tools/ocp_trip.py` and `tools/ir67_18k.py`. The older code computed `(t ± 5) / 10` and then overwrote it with the count. The
   newer code dropped the overwrite and the division but kept the ± 5.
 - **Verdict:** serving the temperature looks like a deliberate fix towards the PDF, with the division lost by mistake (inferred). A client must check HR 9's high
   byte (`0x26` and up is new). On an 18kPV build of our firmware, serve whole °C, and nothing made up when there is no reading.
-- **Status:** confirmed in emulation; a FlexBOSS21 on FAAB-2727 reads 5. See [temperatures-fans](wiring/ARM-UART5-dongle/topics/temperatures-fans.md#ir-67-changed-at-faab-26xx).
+- **Status:** confirmed in emulation; a FlexBOSS21 on FAAB-2727 reads 5. See [docs/68](68-ocp-trip-counter.md).

@@ -294,6 +294,8 @@ For the record path, see [Fault/alarm record](#faultalarm-record-18kpv).
 
 - **Source** (static): both words are rebuilt from each DSP status frame (`0x2000952c`) at `0x08024870`-`0x08024a3e`, then ARM conditions
   set or clear single bits in place.
+- **Fault bit 22** (`Hard over Curr`) is set by the DSP after more than 10,000 PWM periods cut short by the over-current trip, the same trips the
+  OCP count adds up ([docs/68](../../../68-ocp-trip-counter.md)).
 - **Fault bit 0** (`M3 Rx failure`) is set when the DSP-frame timeout counter `0x20009a76` passes 100 (`0x08024b18`) and cleared when the
   next frame arrives (`0x08022f34`). The record writer runs right after both.
 

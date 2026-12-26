@@ -126,7 +126,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `EepsL1N_all` | Energy from the backup (EPS) output over the unit's life, leg L1. | **IR 135** | **IR 135** | **IR 135** | IR 135 | — | [off-grid-output](../topics/off-grid-output.md) |
 | `EepsL2N_all` | Energy from the backup (EPS) output over the unit's life, leg L2. | **IR 137** | **IR 137** | **IR 137** | IR 137 | — | [off-grid-output](../topics/off-grid-output.md) |
 | `Tinner` | A board temperature, without its decimal. Which sensor it is depends on the model. | — | **IR 64** | IR 64 | **IR 64** | — | [temperatures-fans](../topics/temperatures-fans.md) |
-| `OcpCount` | How often the hardware over-current protection has tripped. Wraps at 65535. | — | **IR 67**, **IR 151** | — | IR 67 | — | [temperatures-fans](../topics/temperatures-fans.md), [arc-fault](../topics/arc-fault.md) |
+| `OcpCount` | How many times the hardware over-current protection has cut the power stage's output since the DSP started. A long over-current adds many. Wraps at 65535. | — | **IR 67**, **IR 151** | — | IR 67 | — | [temperatures-fans](../topics/temperatures-fans.md), [arc-fault](../topics/arc-fault.md) |
 | `Word78` | A word of unknown meaning. The name is ours. | — | IR 78 | — | — | — | [diagnostics](../topics/diagnostics.md) |
 | `BMSFWUpdateState` | The Modbus PDF's name: 1 upgrading, 2 successful, 3 failed. No model is known to serve it. | — | IR 105? | — | IR 105? | — | [bms](../topics/bms.md) |
 | `T1` | A temperature on another board than IR 64-66. The Modbus PDF calls it 12K BT temperature. Not the T1 on the screens, which is IR 65. | — | **IR 108** | — | **IR 108** | — | [temperatures-fans](../topics/temperatures-fans.md) |

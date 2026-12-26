@@ -19,7 +19,7 @@
 | IR 64 | Tinner | all | Internal temperature | A board temperature, without its decimal. Which sensor it is depends on the model. **18kPV:** The LCD's T0: the low-voltage (BDC) board. **6000XP:** Which sensor it is isn't traced. **12000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 65 | Tradiator1 | all | Radiator temperature 1 | A power-stage temperature, without its decimal. The place it is measured depends on the model. **12000XP:** The I/O board, T1 on the HMI and in the manual. **18kPV:** The LCD's T1: the transformer, BDC(TF). **6000XP:** Plays the same role as the 12000XP's. The sensor itself isn't proven. | HMI trace |
 | IR 66 | Tradiator2 | all | Radiator temperature 2 | Another power-stage temperature, without its decimal. The place it is measured depends on the model. **12000XP:** The motherboard, T2 on the HMI and in the manual. **18kPV:** The LCD's T2: the inverter board. **6000XP:** Plays the same role as the 12000XP's. The sensor itself isn't proven. **XR 60:** It drives the cooling fan like the other three. Which part it measures isn't known. | HMI trace |
-| IR 67 | OcpCount | 12000XP, 18kPV, XR 60 | Over-current trip count | How often the hardware over-current protection has tripped. Wraps at 65535. **18kPV:** When the firmware is older than FAAB-26xx (HR 9 high byte below 0x26). Newer firmware has this count at IR 151. **12000XP:** Not served. | HMI trace |
+| IR 67 | OcpCount | 12000XP, 18kPV, XR 60 | Over-current trip count | How many times the hardware over-current protection has cut the power stage's output since the DSP started. A long over-current adds many. Wraps at 65535. **18kPV:** When the firmware is older than FAAB-26xx (HR 9 high byte below 0x26). Newer firmware has this count at IR 151. **12000XP:** Not served. | HMI trace |
 | IR 67 | Tbat | 18kPV, 6000XP | Battery temperature | The Modbus PDF's name for this temperature. The battery's own cell temperatures are IR 103 and 104. **18kPV:** When the firmware is FAAB-26xx or newer (HR 9 high byte 0x26 and up). Reads a constant 5 with lithium, unless the brand is 17 or 21: no temperature arrives, and the firmware adds 5. With lead-acid it is the battery temperature probe. **6000XP:** Whether it is the battery's isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 108 | T1 | all | Auxiliary temperature 1 | A temperature on another board than IR 64-66. The Modbus PDF calls it 12K BT temperature. Not the T1 on the screens, which is IR 65. **18kPV:** The LCD's T3: the high-voltage DC board, BDC(H). **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 109-112 | — | all | not served | Not served on any model: reads 0. | firmware trace |
@@ -288,10 +288,10 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 
 | App | IR 67 | IR 151 | checked |
 |---|---|---|---|
-| 17xx, 1Bxx, 1Fxx, 21xx, 23xx, 25xx | OCP count, whatever the battery setup | another word | ✅ emulated; 18xx, 19xx, 1Exx and 20xx end in the same instructions (📖) |
-| 26xx, 27xx, 2Axx | a battery temperature | **OCP count** | ✅ emulated |
+| 0Axx to 25xx, every archived version | OCP count, whatever the battery setup | another word | ✅ emulated |
+| 26xx (2025-12-29), 27xx, 2Axx | a battery temperature | **OCP count** | ✅ emulated |
 
-24xx, 28xx and 29xx aren't in the archive.
+[docs/68](../../../68-ocp-trip-counter.md) lists each version with its date.
 
 **What changed:** the older code works out a temperature and then overwrites it with the OCP count. The newer code no longer overwrites it, and
 no longer divides it by 10. Addresses below are for 27xx (serializer `0x0805c61c`).
@@ -308,7 +308,8 @@ no longer divides it by 10. Addresses below are for 27xx (serializer `0x0805c61c
   probe's word, which fits 25.0 °C. So a lithium reading of 255 would be 25.0 °C plus the 5. No real reading has been seen.
 - **The OCP count is the same quantity as before.** The telemetry parser stores it from the same place in the tag-5 record (`0x080516c8`, right after
   the grid on/off count), and the LCD filler puts it at the same offset, `+0x100`, of its shadow block (`0x080342ce`). Only the register moved.
-- **HR 226 bit 13** has no known name. Only its effect here was traced.
+- **HR 226 bit 13** has no known name. Only its effect here was traced. The release notes for FAAB-2626 add charge-voltage adjustment from the battery
+  temperature probe, so it may be the switch for that (a guess).
 - **On a real unit:** two reports of a constant 5, one of them on FAAB-2727. An 18kPV on FAAB-1B1C read 16 all day, which fits a count
   ([docs/65](../../../65-monitor-center-working-mode.md#the-live-data-page-and-the-stored-history)). Nobody has compared IR 151 with the LCD's `OCP` value yet.
 
@@ -669,25 +670,19 @@ Images: ARM `FAAB-1Bxx_20240528_App`; DSP `fAAB-xx1C_Para375_20240619` and
 
 | hop | where | what happens to the value | evidence |
 |---|---|---|---|
-| DSP counter | word `0x10417` | the DSP's control code tests ePWM1's trip-zone flag register (`0x4093`) for bit 1, the cycle-by-cycle (CBC) trip flag. If it is set, it clears the flag through `0x4097` and adds 1 to `0x10417` (`INC` at `0x84fe1`, in `FUN_00084f95`) | static; Ghidra's reference list for `0x10417` has exactly 3 entries: this one write and two reads |
+| DSP counter | word `0x10417` | the PWM interrupt (every 50 µs) tests ePWM1's trip-zone flag register (`0x4093`) for bit 1, the cycle-by-cycle (CBC) trip flag. If it is set, it clears the flag through `0x4097` and adds 1 to `0x10417` (`INC` at `0x84fe1`). The one-shot trip interrupt also adds 1 (`INC` at `0x851a4`) | **dynamic**: both run in Ghidra's emulator ([docs/68](../../../68-ocp-trip-counter.md#checks)). No other writer |
 | DSP frame | tag-5 record, bytes 5–6 | the record builder `FUN_0009717c` (tag 5) sends `0x10417` as big-endian high byte then low byte (the two reads, `0x976c4`/`0x976cc`). The same record carries the grid on/off count `0x1043b` in bytes 3–4 | static |
 | ARM RAM | u16 `0x20009a32` | the frame parser `sub_08021b9c` stores bytes 5–6 as `hi*256 + lo` (`0x080229f4`), and bytes 3–4 into `0x20009a34` (IR 14) | **dynamic**: the parser emulated in Unicorn with a numbered frame. Tag 5 puts bytes 5/6 in `0x20009a32` and 3/4 in `0x20009a34`; tag values 0–4 and 6–7 (the ones tried) touch neither |
 | IR 67 / LCD | IR 67; VP `5080` | served and shown as that u16, unchanged | `trace18k.py` ([18kPV table](#where-each-register-lives-18kpv)) |
 
-**What the count means:**
+**What the count means** (full proof and version history: [docs/68](../../../68-ocp-trip-counter.md)):
 
-- It counts **ePWM1 cycle-by-cycle trip events**. ePWM1's trip setup (`FUN_000992ad`) enables the
-  CBC trip inputs TZ1–TZ3 and sets the trip action to force both outputs low. A cycle-by-cycle trip
-  is the usual pulse-by-pulse hardware current limit, which fits the label `OCP`. Which comparator
-  or board signal drives TZ1–TZ3 is **not traced**, so "over-current" rests on the label and the
-  trip type.
-- It goes up by at most 1 per pass of the control routine that checks the flag. So it counts passes
-  that found a trip latched, not separate fault episodes: one long over-current burst can add many.
-- **No code clears it or writes any other value.** It is a free-running u16, wrapping 65535 → 0. It
-  presumably starts at 0 when the DSP boots (C start-up zeroing, not checked), so it is a count since
-  the last DSP reset, not a lifetime total.
-- The same check also feeds a second, separate counter (`0x1034e`) that sets a flag bit (`0x80` of
-  `0x10349`) after 10,000 trips and starts again. Nothing shows that one on the dongle.
+- It counts **PWM periods in which a hardware trip signal shut the outputs off**. The signal comes in on GPIO27, 26 and 24 (trip inputs TZ1–TZ3).
+  What drives those pins on the board, and at what current, is **not traced**.
+- It goes up by at most 1 per 50 µs, so one long over-current adds many. It does not count separate faults.
+- **The same trips raise fault E022 `Hard over curr`** (IR 61 bit 6) once there are more than 10,000, so "over-current" is EG4's own name for them.
+- **No code clears it.** It counts since the DSP last started, and wraps 65535 → 0.
+- **Before DSP 12** (2023-08) the pins caused one-shot trips, and each trip added 1.
 - **Para075 matches Para375**: same increment on the same flag and the same tag-5 layout. The two
   images differ byte-wise, but these routines decompile alike.
 

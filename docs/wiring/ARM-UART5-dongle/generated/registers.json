@@ -807,7 +807,7 @@
   },
   "OcpCount": {
    "name": "Over-current trip count",
-   "description": "How often the hardware over-current protection has tripped. Wraps at 65535.",
+   "description": "How many times the hardware over-current protection has cut the power stage's output since the DSP started. A long over-current adds many. Wraps at 65535.",
    "topic": "temperatures-fans",
    "source": "HMI trace"
   },
