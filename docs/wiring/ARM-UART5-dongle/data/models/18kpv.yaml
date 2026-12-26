@@ -80,7 +80,9 @@ IR:
   64: {field: Tinner, unit: °C, scale: 1, decimals: 0, rating: high, traced: true, note: "The LCD's T0: the low-voltage (BDC) board."}
   65: {field: Tradiator1, unit: °C, scale: 1, decimals: 0, rating: high, traced: true, note: "The LCD's T1: the transformer, BDC(TF)."}
   66: {field: Tradiator2, unit: °C, scale: 1, decimals: 0, rating: high, traced: true, note: "The LCD's T2: the inverter board."}
-  67: {field: OcpCount, scale: 1, decimals: 0, rating: high, traced: true}
+  67:
+    - {field: OcpCount, scale: 1, decimals: 0, rating: high, traced: true, when: the firmware is older than FAAB-26xx (HR 9 high byte below 0x26), note: "Newer firmware has this count at IR 151."}
+    - {field: Tbat, unit: °C, scale: 0.1, decimals: 1, rating: medium, when: the firmware is FAAB-26xx or newer (HR 9 high byte 0x26 and up), note: "Reads a constant 5 with lithium, unless the brand is 17 or 21: no temperature arrives, and the firmware adds 5. With lead-acid it is the battery temperature probe."}
   68: {field: Uart4Status, rating: low, unconfirmed: true}
   69: {field: RunningTime, unit: s, scale: 1, decimals: 0, rating: low}
   71 b0-3: {field: AutoTestStart, unit: enum, scale: 1, decimals: 0, rating: low}
@@ -152,7 +154,9 @@ IR:
   148: {field: AFCI_ArcCH4, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
   149: {field: AFCI_MaxArcCH1, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
   150: {field: AFCI_MaxArcCH2, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
-  151: {field: AFCI_MaxArcCH3, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
+  151:
+    - {field: AFCI_MaxArcCH3, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true, when: the firmware is older than FAAB-26xx (HR 9 high byte below 0x26)}
+    - {field: OcpCount, scale: 1, decimals: 0, rating: high, when: the firmware is FAAB-26xx or newer (HR 9 high byte 0x26 and up), note: "Older firmware has this count at IR 67."}
   152: {field: AFCI_MaxArcCH4, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true}
   153: {field: Paccouple, unit: W, scale: 1, decimals: 0, rating: high, home: "AC-couple block W, VP `5056`, beside icon VP `505A`; drawn only while AC couple is enabled", note: "The GEN port's power, unfiltered, while the AC couple setting is on. Under 135 W it reads 0. Not checked on a real unit yet."}
   170: {field: Pload, unit: W, scale: 1, decimals: 0, rating: low, override: high, note: "Worked out for one of three cases: grid, AC couple or generator. Differs from the load power that the LCD shows."}

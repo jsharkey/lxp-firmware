@@ -1001,3 +1001,14 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   which is 320 samples at 60 Hz and 384 at 50 Hz: once per grid cycle. 18 750 cycles are 5 minutes 12 seconds, and 15 000 are 5 minutes. The same routine clears the fault after 3750 passes (3000), about one minute. Load shedding (`0x08039130`) runs in the same step with the same counts, and the vendor's changelog calls that 5 minutes.
 - **Verdict:** the trip and clear counts may be swapped, or the manual is wrong (guess). Don't rely on the fault to protect a circuit within a minute; the breakers do that. We don't reimplement this device, so there is nothing to replicate.
 - **Status:** both counts are confirmed in emulation; no real-unit check.
+
+## Q47 — 18kPV family IR 67 reads a constant 5 from FAAB-26xx on, and the OCP count moved to IR 151
+
+- **What:** on FAAB-26xx, 27xx and 2Axx, IR 67 with a lithium battery is the BMS temperature word plus 5. Most brands never fill that word, so it reads 5. Up to
+  FAAB-25xx the same register is the over-current trip count, which is now at IR 151.
+- **Expected:** a register keeps its meaning, and `Tbat` in whole °C, as the Modbus PDF has it.
+- **Evidence:** the IR serializers of nine App versions, emulated with `tools/ir67_18k.py`. The older code computed `(t ± 5) / 10` and then overwrote it with the count. The
+  newer code dropped the overwrite and the division but kept the ± 5.
+- **Verdict:** serving the temperature looks like a deliberate fix towards the PDF, with the division lost by mistake (inferred). A client must check HR 9's high
+  byte (`0x26` and up is new). On an 18kPV build of our firmware, serve whole °C, and nothing made up when there is no reading.
+- **Status:** confirmed in emulation; a FlexBOSS21 on FAAB-2727 reads 5. See [temperatures-fans](wiring/ARM-UART5-dongle/topics/temperatures-fans.md#ir-67-changed-at-faab-26xx).

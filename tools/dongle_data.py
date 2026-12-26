@@ -794,7 +794,8 @@ def space_rows(space, regs, here, fields, models):
                 on = [r for r in order if reg in covers(r)]
                 first = next((x for x in here for r in on if x in rows[r]), None)
                 for r in on:
-                    if first in rows[r]:
+                    # one row is enough where that model has two meanings for the register
+                    if first in rows[r] and not any(o[:3] == r[:3] and m in unused.get(o, {}) for o in on):
                         unused.setdefault(r, {})[m] = {"not_served": "n/a (not served)", "always_0": "n/a (unused)",
                                                        "not_assessed": "—"}[kind]
     label = {r: [reg_cell(space, r[2], fields[r[3]].get("words", 1), fields[r[3]].get("high_first")), fields[r[3]].get("was", r[3])] for r in order}

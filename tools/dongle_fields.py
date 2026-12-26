@@ -184,13 +184,18 @@ def registers(reg):
     return set(range(int(m.group(1)), int(m.group(3) or m.group(1)) + 1)) if m else set()
 
 
+# (register, model) pairs whose meaning changed with the firmware, so that model has a row for each. The data says
+# which firmware has which (`when`).
+BY_FIRMWARE = {("IR 67", "18kPV"), ("IR 151", "18kPV")}
+
+
 def check_split(f, fields, applies):
     """Errors in a file whose rows apply to some models only."""
     errors = []
     every = set().union(*(registers(r[0]) for r in fields))
     for m in MODELS:
         own = [r[0] for r, a in zip(fields, applies) if m in a]
-        for reg in sorted({r for r in own if own.count(r) > 1}):
+        for reg in sorted({r for r in own if own.count(r) > 1 and (r, m) not in BY_FIRMWARE}):
             errors.append(f"{f}: {reg}: more than one meaning for {m}")
         missing = every - set().union(set(), *(registers(r) for r in own))
         if missing:

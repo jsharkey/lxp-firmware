@@ -14551,7 +14551,22 @@
      "decimals": 0,
      "rating": "high",
      "traced": true,
+     "when": "the firmware is older than FAAB-26xx (HR 9 high byte below 0x26)",
+     "note": "Newer firmware has this count at IR 151.",
      "high": true
+    },
+    {
+     "space": "IR",
+     "register": 67,
+     "words": 1,
+     "field": "Tbat",
+     "unit": "°C",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
+     "when": "the firmware is FAAB-26xx or newer (HR 9 high byte 0x26 and up)",
+     "note": "Reads a constant 5 with lithium, unless the brand is 17 or 21: no temperature arrives, and the firmware adds 5. With lead-acid it is the battery temperature probe.",
+     "high": false
     },
     {
      "space": "IR",
@@ -15426,7 +15441,20 @@
      "decimals": 0,
      "rating": "low",
      "unconfirmed": true,
+     "when": "the firmware is older than FAAB-26xx (HR 9 high byte below 0x26)",
      "high": false
+    },
+    {
+     "space": "IR",
+     "register": 151,
+     "words": 1,
+     "field": "OcpCount",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "when": "the firmware is FAAB-26xx or newer (HR 9 high byte 0x26 and up)",
+     "note": "Older firmware has this count at IR 67.",
+     "high": true
     },
     {
      "space": "IR",

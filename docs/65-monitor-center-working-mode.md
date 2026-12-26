@@ -387,7 +387,7 @@ get the register back:
 |---|---|---|
 | `Vacs`, `Vact` | IR 13, 14 | 12000XP: generator voltage, [status flags](wiring/ARM-UART5-dongle/topics/grid.md). 18kPV: no-discharge reason, grid on/off count |
 | `Vepss`, `Vepst` | IR 21, 22 | 12000XP: run trace and next status, exit reason. 18kPV: exit reasons 1 and 2 |
-| `tBat` | IR 67 | 18kPV: the over-current trip count. It read 16 in all 523 samples, so it isn't a temperature. 12000XP: not served |
+| `tBat` | IR 67 | 18kPV before FAAB-26xx: the over-current trip count. It read 16 in all 523 samples, so it isn't a temperature. 12000XP: not served |
 | `BatStatus5`-`9` | IR 90-94 | 12000XP: safety CPU status, not the battery ([decoded in part](wiring/ARM-UART5-dongle/topics/bms.md#real-unit-monitoring-log-12000xp)) |
 | `Ppv`, `ePvDay`, `ePvAll` | IR 7, 28, 40-41 | ⚠️ the first PV string only, not the total: equal to `Ppv1` and so on in all 1565 samples. Add the strings yourself |
 

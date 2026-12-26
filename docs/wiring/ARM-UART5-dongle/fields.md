@@ -12,9 +12,9 @@ Ratings rest on each model's own Manual PDF (and its LuxPower twin's manual
 where the EG4 manual is silent) and HMI/LCD; the Modbus PDF only lifts a high
 to a very high.
 
-567 fields. 12000XP: 200 traced (an HMI attribute backed by a
+568 fields. 12000XP: 200 traced (an HMI attribute backed by a
 firmware trace and rated high or very high).
-18kPV: 534 assessed, 253 traced (an LCD field backed by a
+18kPV: 536 assessed, 253 traced (an LCD field backed by a
 firmware trace through the DWIN VP shadow; see provenance.md).
 6000XP: 537 assessed, 105 traced (a segment-LCD field or setting whose
 digits follow the seeded register RAM in tools/seg6k.py; see provenance.md).
@@ -96,7 +96,7 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | IR 65 | Tradiator1 | Radiator temperature 1 | °C | 1 (signed) | 0 | yes | very high | yes | high | no | very high | no | high | HMI trace | no | no | no | no | — | — | — | — | [temperatures-fans](topics/temperatures-fans.md) |
 | IR 66 | Tradiator2 | Radiator temperature 2 | °C | 1 (signed) | 0 | yes | very high | yes | high | no | very high | no | high | HMI trace | no | no | no | no | — | — | — | — | [temperatures-fans](topics/temperatures-fans.md) |
 | IR 67 | OcpCount | Over-current trip count | count; 18kPV: — | 1 | 0 | no | n/a (not served) | yes | high | no | n/a (other meaning) | no | low | HMI trace | no | no | no | no | — | — | — | — | [temperatures-fans](topics/temperatures-fans.md) |
-| IR 67 | Tbat | Battery temperature | °C | 1 (signed) | 0 | no | n/a (other meaning) | no | n/a (other meaning) | no | medium | no | n/a (other meaning) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no | no | — | — | — | — | [temperatures-fans](topics/temperatures-fans.md) |
+| IR 67 | Tbat | Battery temperature | °C | 0.1 (signed); 6000XP: 1 (signed) | 1; 6000XP: 0 | no | n/a (other meaning) | no | medium | no | medium | no | n/a (other meaning) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no | no | — | — | — | — | [temperatures-fans](topics/temperatures-fans.md) |
 | IR 68 | Uart4Status | UART4 status bits | — | — | — | no | low | no | low | no | low | no | low | firmware trace | no | no | no | no | — | — | — | — | [diagnostics](topics/diagnostics.md) |
 | IR 69/70 | RunningTime | Running time | s | 1 | 0 | no | medium | no | low | no | medium | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no | no | — | — | — | — | [diagnostics](topics/diagnostics.md) |
 | IR 71 b0-3 | AutoTestStart | Self-test started | enum | 1 | 0 | no | medium | no | low | no | low | no | medium | firmware trace | no | no | no | no | — | — | — | — | [grid-protection](topics/grid-protection.md) |
@@ -200,6 +200,7 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | IR 150 | AFCI_MaxArcCH2 | Maximum arc level CH2 | raw | 1 | 0 | no | medium | no | low | no | medium | no | n/a (other meaning) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no | no | — | — | — | — | [arc-fault](topics/arc-fault.md) |
 | IR 150 | DspStartFlags | DSP start-up flags | — | — | — | no | n/a (other meaning) | no | n/a (other meaning) | no | n/a (other meaning) | no | low | firmware trace | no | no | no | no | — | — | — | — | [arc-fault](topics/arc-fault.md) |
 | IR 151 | AFCI_MaxArcCH3 | Maximum arc level CH3 | raw | 1 | 0 | no | medium | no | low | no | medium | no | n/a (other meaning) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no | no | — | — | — | — | [arc-fault](topics/arc-fault.md) |
+| IR 151 | OcpCount | Over-current trip count | — | 1 | 0 | no | n/a (other meaning) | no | high | no | n/a (other meaning) | no | n/a (other meaning) | HMI trace | no | no | no | no | — | — | — | — | [arc-fault](topics/arc-fault.md) |
 | IR 151 | ParallelStartReason | Parallel-start block reason | — | — | — | no | n/a (other meaning) | no | n/a (other meaning) | no | n/a (other meaning) | no | low | firmware trace | no | no | no | no | — | — | — | — | [arc-fault](topics/arc-fault.md) |
 | IR 152 | AFCI_MaxArcCH4 | Maximum arc level CH4 | raw | 1 | 0 | no | medium | no | low | no | medium | no | n/a (other meaning) | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no | no | — | — | — | — | [arc-fault](topics/arc-fault.md) |
 | IR 152 | ArmEventCount | Internal event counter | count | 1 | 0 | no | n/a (other meaning) | no | n/a (other meaning) | no | n/a (other meaning) | no | low | firmware trace | no | no | no | no | — | — | — | — | [arc-fault](topics/arc-fault.md) |

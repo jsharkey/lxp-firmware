@@ -38,7 +38,8 @@
 | IR 149 | BatFWUpdateResult | XR 60 | Battery firmware update result | Result flags for five device types, read from the code only. Bits 0-4: Update done; Bits 5-9: Update failed. | firmware trace |
 | IR 150 | AFCI_MaxArcCH2 | 12000XP, 18kPV (unconfirmed), 6000XP | Maximum arc level CH2 | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 150 | DspStartFlags | XR 60 | DSP start-up flags | Internal flags set while the inverter starts up or updates its DSP, read from the code only. | firmware trace |
-| IR 151 | AFCI_MaxArcCH3 | 12000XP, 18kPV (unconfirmed), 6000XP | Maximum arc level CH3 | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 151 | AFCI_MaxArcCH3 | 12000XP, 18kPV (unconfirmed), 6000XP | Maximum arc level CH3 | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. **18kPV:** When the firmware is older than FAAB-26xx (HR 9 high byte below 0x26). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 151 | OcpCount | 18kPV | Over-current trip count | How often the hardware over-current protection has tripped. Wraps at 65535. **18kPV:** When the firmware is FAAB-26xx or newer (HR 9 high byte 0x26 and up). Older firmware has this count at IR 67. | HMI trace |
 | IR 151 | ParallelStartReason | XR 60 | Parallel-start block reason | Why a parallel system isn't allowed to start (1-13). 2, 3 and 4 go with warnings 12, 13 and 15; the rest aren't decoded. | firmware trace |
 | IR 152 | AFCI_MaxArcCH4 | 12000XP, 18kPV (unconfirmed), 6000XP | Maximum arc level CH4 | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 152 | ArmEventCount | XR 60 | Internal event counter | Counts events in one module of the ARM firmware, 1 to 65534. Which events is not known. | firmware trace |
@@ -217,6 +218,7 @@ board read against the dongle, with its datasheet for the unit.
 | IR 149 | AFCI_MaxArcCH1 | raw | 1 | 0 | no | low | no |
 | IR 150 | AFCI_MaxArcCH2 | raw | 1 | 0 | no | low | no |
 | IR 151 | AFCI_MaxArcCH3 | raw | 1 | 0 | no | low | no |
+| IR 151 | OcpCount | — | 1 | 0 | no | high | no |
 | IR 152 | AFCI_MaxArcCH4 | raw | 1 | 0 | no | low | no |
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
@@ -241,6 +243,9 @@ board read against the dongle, with its datasheet for the unit.
 | IR 145 | bytes `0x20009b00` (lo), `0x20009b02` (hi) | `5070` low byte / `5071` high byte | p16 `StatusPre` (lo) / `SubStatus` (hi), u8 3.0 digits |
 | IR 146-148 | `0x20009a36`, `0x200095a2`(+`0x20009b0d`), `0x200095a4` | none (no filler reads these RAMs) | — |
 | IR 149-152 | `0x200095ac…b2` | none | — |
+
+⚠️ **IR 151 is the over-current trip count from FAAB-26xx on.** It moved here from IR 67
+([evidence](temperatures-fans.md#ir-67-changed-at-faab-26xx)). The sources of IR 150 and 152 moved in memory too, and weren't traced.
 
 The bytes of IR 142-145 come from one received record (the type-6 branch of `sub_08022bc8`).
 

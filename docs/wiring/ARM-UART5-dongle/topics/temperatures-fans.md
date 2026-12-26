@@ -3,6 +3,11 @@
 > **Dongle Modbus** (`IR` input registers, `HR` holding registers). [Index](../registers.md) · [by register](../generated/by-register.md) · [by field](../generated/by-field.md) · [settings](../generated/settings.md) · [write order and linked limits](../write-order.md) (they win over any fixed write range here) · [method and rating scale](../provenance.md)
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
+
+**Also on this subject:**
+
+- [arc-fault](arc-fault.md): IR 151 Over-current trip count
+
 <!-- End of the generated part. -->
 
 ## Fields
@@ -14,8 +19,8 @@
 | IR 64 | Tinner | all | Internal temperature | A board temperature, without its decimal. Which sensor it is depends on the model. **18kPV:** The LCD's T0: the low-voltage (BDC) board. **6000XP:** Which sensor it is isn't traced. **12000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 65 | Tradiator1 | all | Radiator temperature 1 | A power-stage temperature, without its decimal. The place it is measured depends on the model. **12000XP:** The I/O board, T1 on the HMI and in the manual. **18kPV:** The LCD's T1: the transformer, BDC(TF). **6000XP:** Plays the same role as the 12000XP's. The sensor itself isn't proven. | HMI trace |
 | IR 66 | Tradiator2 | all | Radiator temperature 2 | Another power-stage temperature, without its decimal. The place it is measured depends on the model. **12000XP:** The motherboard, T2 on the HMI and in the manual. **18kPV:** The LCD's T2: the inverter board. **6000XP:** Plays the same role as the 12000XP's. The sensor itself isn't proven. **XR 60:** It drives the cooling fan like the other three. Which part it measures isn't known. | HMI trace |
-| IR 67 | OcpCount | 12000XP, 18kPV, XR 60 | Over-current trip count | How often the hardware over-current protection has tripped. Wraps at 65535. **12000XP:** Not served. | HMI trace |
-| IR 67 | Tbat | 6000XP | Battery temperature | The Modbus PDF's name for this temperature. The battery's own cell temperatures are IR 103 and 104. **6000XP:** Whether it is the battery's isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 67 | OcpCount | 12000XP, 18kPV, XR 60 | Over-current trip count | How often the hardware over-current protection has tripped. Wraps at 65535. **18kPV:** When the firmware is older than FAAB-26xx (HR 9 high byte below 0x26). Newer firmware has this count at IR 151. **12000XP:** Not served. | HMI trace |
+| IR 67 | Tbat | 18kPV, 6000XP | Battery temperature | The Modbus PDF's name for this temperature. The battery's own cell temperatures are IR 103 and 104. **18kPV:** When the firmware is FAAB-26xx or newer (HR 9 high byte 0x26 and up). Reads a constant 5 with lithium, unless the brand is 17 or 21: no temperature arrives, and the firmware adds 5. With lead-acid it is the battery temperature probe. **6000XP:** Whether it is the battery's isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 108 | T1 | all | Auxiliary temperature 1 | A temperature on another board than IR 64-66. The Modbus PDF calls it 12K BT temperature. Not the T1 on the screens, which is IR 65. **18kPV:** The LCD's T3: the high-voltage DC board, BDC(H). **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 109-112 | — | all | not served | Not served on any model: reads 0. | firmware trace |
 
@@ -46,9 +51,12 @@
 - **Temperatures are signed whole °C.** The inverter holds them at 0.1 °C, and the register divides by 10, dropping the
   fraction. The screens' extra decimal isn't reachable over Modbus. Treat the registers as s16: the Modbus PDF marks them
   signed, though its range column prints 0-65535.
-- **IR 67 isn't a temperature on the 18kPV or XR 60.** There it is the over-current (OCP) trip count, a plain unsigned 16-bit counter with
+- **IR 67 is an over-current (OCP) trip count on the XR 60, and on the 18kPV before FAAB-26xx:** a plain unsigned 16-bit counter with
   no unit. Don't decode it as a packed pair: the grid on/off count is IR 14
   ([IR 12-14](grid.md#18kpv)).
+- ⚠️ **From FAAB-26xx on, the 18kPV family's IR 67 is a battery temperature and the OCP count is at IR 151.** This includes a FlexBOSS21 on
+  FAAB-2727. With most lithium batteries IR 67 then reads a constant **5**, which is neither a temperature nor a count
+  ([18kPV](#ir-67-changed-at-faab-26xx)). Check the high byte of HR 9 first: `0x26` and up is the new layout.
 - **IR 64 and 67 are served on the 18kPV and 6000XP only.** The 12000XP reads a constant 0.
 - **The sensor locations differ per model:**
 
@@ -57,7 +65,7 @@
   | IR 64 | not served | low-voltage board, BDC(L) | not traced |
   | IR 65 | I/O board (`T1`) | transformer, BDC(TF) | same role as the 12000XP's; physical sensor not proven |
   | IR 66 | motherboard (`T2`) | inverter board (INV) | same role as the 12000XP's; physical sensor not proven |
-  | IR 67 | not served | not a temperature | not traced |
+  | IR 67 | not served | before FAAB-26xx not a temperature; later the BMS's figure or the battery probe | not traced |
 - **No ARM image checks the manuals' over-temperature limits.** The W013 and E025 bits arrive from another processor
   ([who raises them](#over-temperature-warning-and-fault-who-raises-them)).
 - **Battery cell temperatures** are IR 103/104 ([`bms`](bms.md)), from the BMS.
@@ -235,6 +243,7 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 | IR 65 | Tradiator1 | °C | 1 (signed) | 0 | yes | high | no |
 | IR 66 | Tradiator2 | °C | 1 (signed) | 0 | yes | high | no |
 | IR 67 | OcpCount | — | 1 | 0 | yes | high | no |
+| IR 67 | Tbat | °C | 0.1 (signed) | 1 | no | medium | no |
 | IR 108 | T1 | °C | 0.1 (signed) | 1 | yes | high | no |
 | IR 109-112 | — | — | — | — | no | n/a (not served) | no |
 
@@ -268,8 +277,40 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 
 - **IR 67 counts the DSP's hardware over-current (cycle-by-cycle) trips.** It wraps at 65535, and nothing clears it
   ([DSP source](#dsp-source-ir-67-is-one-16-bit-ocp-trip-counter)).
-- IR 67's getter also reads the battery-temperature candidates `0x200099d6` / `0x200098fe` (chosen by bit 1 of `0x200088ed`), but
-  seeding them leaves IR 67 unchanged. Only `0x20009a32` reaches it.
+- IR 67's getter also reads two battery temperatures, `0x200098fe` (BMS) and `0x200099d6` (probe), and rounds one to whole °C. It then
+  overwrites the result with `0x20009a32` before it stores the register (`0x0803c9e0`), so only the count is served, in every battery setup.
+- All of this table is for FAAB-1Bxx. IR 67 and IR 151 differ [from FAAB-26xx on](#ir-67-changed-at-faab-26xx).
+
+#### IR 67 changed at FAAB-26xx
+
+> Images: the FAAB App hex files in the private `lxp-factory/firmware_archive/PCS/FAAB/`. Tool: `tools/ir67_18k.py`, which runs each image's own
+> serializer with one RAM word seeded at a time. Found after a FlexBOSS21 owner on FAAB-2727 reported a constant 5 and traced it.
+
+| App | IR 67 | IR 151 | checked |
+|---|---|---|---|
+| 17xx, 1Bxx, 1Fxx, 21xx, 23xx, 25xx | OCP count, whatever the battery setup | another word | ✅ emulated; 18xx, 19xx, 1Exx and 20xx end in the same instructions (📖) |
+| 26xx, 27xx, 2Axx | a battery temperature | **OCP count** | ✅ emulated |
+
+24xx, 28xx and 29xx aren't in the archive.
+
+**What changed:** the older code works out a temperature and then overwrites it with the OCP count. The newer code no longer overwrites it, and
+no longer divides it by 10. Addresses below are for 27xx (serializer `0x0805c61c`).
+
+| battery setup | IR 67 on 26xx and up | source |
+|---|---|---|
+| lithium (HR 0 bits 8-9 = 2), brand (bits 10-14) below 30, HR 226 bit 13 clear | s16 + 5, or − 5 if it is negative | `0x2000e99a`, from the BMS |
+| anything else | raw, nothing added | `0x2000eaca`, worked out from an ADC reading: the battery temperature probe |
+
+- **Why it reads 5:** only the CAN decoders of lithium brands 17 (`0x0802e894`) and 21 (`0x0802dc94`) write `0x2000e99a`. With any other brand
+  the word stays 0, and 0 + 5 = 5. That covers brands 0, 1 and 6. The static search looked for direct references to that address.
+- **The 5 is a rounding term** left over from the older `(t + 5) / 10` (inferred from the 1Bxx code, which has both steps).
+- **The unit is 0.1 °C** (medium): the older code divided the same words by 10, and the 27xx charge-voltage compensation at `0x0801c2ae` takes 250 off the
+  probe's word, which fits 25.0 °C. So a lithium reading of 255 would be 25.0 °C plus the 5. No real reading has been seen.
+- **The OCP count is the same quantity as before.** The telemetry parser stores it from the same place in the tag-5 record (`0x080516c8`, right after
+  the grid on/off count), and the LCD filler puts it at the same offset, `+0x100`, of its shadow block (`0x080342ce`). Only the register moved.
+- **HR 226 bit 13** has no known name. Only its effect here was traced.
+- **On a real unit:** two reports of a constant 5, one of them on FAAB-2727. An 18kPV on FAAB-1B1C read 16 all day, which fits a count
+  ([docs/65](../../../65-monitor-center-working-mode.md#the-live-data-page-and-the-stored-history)). Nobody has compared IR 151 with the LCD's `OCP` value yet.
 
 #### Why these ratings (18kPV)
 
@@ -278,7 +319,8 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 | IR 64 | **high:** LCD `T0` + Menu Map p.15: T0 is the test point on the low-voltage board (BDC(L)). The Modbus PDF's `Tinner` (internal ring) is set aside | **very high:** LCD 0.1 °C (served = that RAM ÷ 10) + manual figure `(°C)` + Menu Map °C + Modbus PDF 1 °C |
 | IR 65 | **high:** LCD `T1` + Menu Map p.15: T1 is the transformer test point (BDC(TF)). The Modbus PDF's `Tradiator1` is set aside | **very high:** as IR 64 |
 | IR 66 | **high:** LCD `T2` + Menu Map p.15: T2 is the inverter-board test point (INV). The Modbus PDF's `Tradiator2` is set aside | **very high:** as IR 64 |
-| IR 67 | **high:** LCD `OCP` count + the manual figure's `OCP/Grid OnOff Cnt`, same label and place. The Modbus PDF's battery temperature is set aside on this image ([rule](../provenance.md#confidence-scale)) | raw count, no unit |
+| IR 67 before FAAB-26xx, IR 151 from there on | **high:** LCD `OCP` count + the manual figure's `OCP/Grid OnOff Cnt`, same label and place. The Modbus PDF's battery temperature is set aside on this image ([rule](../provenance.md#confidence-scale)). IR 151 carries the same word to the same LCD position ([evidence](#ir-67-changed-at-faab-26xx)) | raw count, no unit |
+| IR 67 from FAAB-26xx on | **medium:** Modbus PDF `Tbat` + the firmware trace. No screen was matched to it | **medium:** 0.1 °C from the firmware only |
 
 - **Manual figure:** the Data › Other figure is in the [older 18kPV manual revisions](../provenance.md#older-18kpv-manual-revisions)
   (v2.4.2 p.76, v2.1 p.81, v1.3.0 p.57, where the degree sign didn't render), with `T0/T1(°C)`, `T2/T3(°C)` and
@@ -564,7 +606,7 @@ and the 6000XP manual v1.7.3 is silent.
 |  | Monitor Center | — | silent (its temperature items, p.9 `Min. Temp` / `Max. Temp`, are battery cell temperatures: IR 103/104) |
 
 The Monitor Center's data page has all four in ℃, as `Tinner`, `Tradiator1`, `Tradiator2` and `tBat`. The names are the Modbus PDF's, so they settle nothing about which
-sensor each is. On the 18kPV `tBat` is wrong: IR 67 is a trip count there ([docs/65](../../../65-monitor-center-working-mode.md#the-live-data-page-and-the-stored-history)).
+sensor each is. On the 18kPV before FAAB-26xx `tBat` is wrong: IR 67 is a trip count there ([docs/65](../../../65-monitor-center-working-mode.md#the-live-data-page-and-the-stored-history)).
 
 #### Over-temperature warning and fault: who raises them
 
@@ -826,6 +868,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ### IR 64-67 — temperatures
 
+- 2026-12: this file gave IR 67 as the OCP count on every 18kPV firmware. That holds only before FAAB-26xx; an owner's report led to the
+  [version check](#ir-67-changed-at-faab-26xx).
 - 2026-12: IR 67 was split into one row per meaning: `Tbat`, and the 18kPV's `OcpCount`. No rating changed.
 - 2026-12: 18kPV IR 64-66 raised from medium to high name, very high unit. The older manual revisions' figure settled the unit,
   and the LCD Menu Map the names.

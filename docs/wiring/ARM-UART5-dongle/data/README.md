@@ -51,7 +51,7 @@ make dongle-docs
 | `230-233 b0-7` or `234, 236` | the same field again in each register, such as one per port |
 | `400+6k x20` | the same field every 6 registers, 20 times |
 
-- **Two meanings on one device:** where another setting decides (HR 0 bits 10-14), give the key a list of entries, each with `when`.
+- **Two meanings on one device:** where another setting decides (HR 0 bits 10-14), or the firmware version (18kPV IR 67), give the key a list of entries, each with `when`.
 - **`byte_order: unstated` or `inferred`** marks halves whose order nobody has confirmed. An unstated one gets no mask in the JSON.
 - **A register with no entry** goes in `not_served`, `always_0` or `not_assessed`.
 

@@ -209,7 +209,7 @@ getter returns a constant for that register.
 | 38-39 | Vbus1 / Vbus2 | 0.1 V | bus voltages | [→](topics/inverter-power.md) |
 | 40-59 | E*_all L/H | 0.1 kWh | cumulative energy (32-bit pairs) | [→](topics/energy.md) |
 | 60-63 | FaultCode / WarningCode L/H | — | 32-bit fault & warn bitfields; 18kPV per-bit names from its LCD status + record pages (differ at fault 2-7/10/11/28-30, warn 10-14/19/24/30) | [→](topics/faults.md) |
-| 64-67 | Tinner, Tradiator1/2, Tbat | 1 °C (s16) | IR 65 = HMI `T1` (I/O board), IR 66 = HMI `T2` (motherboard); **IR 64/67 read 0 on the 12000XP**; IR 67 is the over-current trip count on the 18kPV | [→](topics/temperatures-fans.md) |
+| 64-67 | Tinner, Tradiator1/2, Tbat | 1 °C (s16) | IR 65 = HMI `T1` (I/O board), IR 66 = HMI `T2` (motherboard); **IR 64/67 read 0 on the 12000XP**; IR 67 is the over-current trip count on the 18kPV before FAAB-26xx, and a battery temperature (often a constant 5) from there on, with the count at IR 151 | [→](topics/temperatures-fans.md) |
 | 68 | — | bits | UART4 (AFCI board) status — PDF blank, not reserved in practice | [→](topics/diagnostics.md) |
 | 69-70 | RunningTime L/H | 1 s | runtime (32-bit) | [→](topics/diagnostics.md) |
 | 71-75 | AutoTest (status/limit/trip) | — | grid-protection self-test | [→](topics/grid-protection.md) |

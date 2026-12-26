@@ -126,13 +126,13 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `EepsL1N_all` | Energy from the backup (EPS) output over the unit's life, leg L1. | **IR 135** | **IR 135** | **IR 135** | IR 135 | — | [off-grid-output](../topics/off-grid-output.md) |
 | `EepsL2N_all` | Energy from the backup (EPS) output over the unit's life, leg L2. | **IR 137** | **IR 137** | **IR 137** | IR 137 | — | [off-grid-output](../topics/off-grid-output.md) |
 | `Tinner` | A board temperature, without its decimal. Which sensor it is depends on the model. | — | **IR 64** | IR 64 | **IR 64** | — | [temperatures-fans](../topics/temperatures-fans.md) |
-| `OcpCount` | How often the hardware over-current protection has tripped. Wraps at 65535. | — | **IR 67** | — | IR 67 | — | [temperatures-fans](../topics/temperatures-fans.md) |
+| `OcpCount` | How often the hardware over-current protection has tripped. Wraps at 65535. | — | **IR 67**, **IR 151** | — | IR 67 | — | [temperatures-fans](../topics/temperatures-fans.md), [arc-fault](../topics/arc-fault.md) |
 | `Word78` | A word of unknown meaning. The name is ours. | — | IR 78 | — | — | — | [diagnostics](../topics/diagnostics.md) |
 | `BMSFWUpdateState` | The Modbus PDF's name: 1 upgrading, 2 successful, 3 failed. No model is known to serve it. | — | IR 105? | — | IR 105? | — | [bms](../topics/bms.md) |
 | `T1` | A temperature on another board than IR 64-66. The Modbus PDF calls it 12K BT temperature. Not the T1 on the screens, which is IR 65. | — | **IR 108** | — | **IR 108** | — | [temperatures-fans](../topics/temperatures-fans.md) |
 | `Pload_home` | The load power that the home page shows, without the EPS output. The name is ours. | — | **IR 114** | — | IR 114 | — | [diagnostics](../topics/diagnostics.md) |
 | `ReactivePower` | A reactive power, worked out from an apparent and an active power. Which ones isn't traced. The name is ours. | — | IR 139? | — | IR 139 | — | [diagnostics](../topics/diagnostics.md) |
-| `Tbat` | The Modbus PDF's name for this temperature. The battery's own cell temperatures are IR 103 and 104. | — | — | IR 67 | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
+| `Tbat` | The Modbus PDF's name for this temperature. The battery's own cell temperatures are IR 103 and 104. | — | IR 67 | IR 67 | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
 | `BatStatus5_BMS` | A status word that the Modbus PDF gives to the BMS. | — | — | IR 90? | IR 90 | — | [bms](../topics/bms.md) |
 | `BatStatus6_BMS` | A status word that the Modbus PDF gives to the BMS. | — | — | IR 91? | IR 91 | — | [bms](../topics/bms.md) |
 | `BatStatus7_BMS` | A status word that the Modbus PDF gives to the BMS. | — | — | IR 92? | IR 92 | — | [bms](../topics/bms.md) |

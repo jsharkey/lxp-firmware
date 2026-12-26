@@ -81,7 +81,7 @@ codes on some model or firmware. A `—` isn't served.
 | IR 64 | ⚠️ | — | `Tinner`, 1 °C, high | `Tinner`, 1 °C, medium | `Tinner`, 1 °C, high | `Eport3_ac_day`, 0.1 kWh, high |
 | IR 65 |  | `Tradiator1`, 1 °C, very high | `Tradiator1`, 1 °C, high | `Tradiator1`, 1 °C, very high | `Tradiator1`, 1 °C, high | — |
 | IR 66 | ⚠️ | `Tradiator2`, 1 °C, very high | `Tradiator2`, 1 °C, high | `Tradiator2`, 1 °C, very high | `Tradiator2`, 1 °C, high | `Eport4_ac_day`, 0.1 kWh, high |
-| IR 67 | ⚠️ | — | `OcpCount`, 1 , high | `Tbat`, 1 °C, medium | `OcpCount`, 1 count, low | — |
+| IR 67 | ⚠️ | — | `OcpCount`, 1 , high<br>`Tbat`, 0.1 °C, medium | `Tbat`, 1 °C, medium | `OcpCount`, 1 count, low | — |
 | IR 68 | ⚠️ | `Uart4Status`, low | `Uart4Status` (unconfirmed), low | `Uart4Status` (unconfirmed), low | `Uart4Status` (unconfirmed), low | `EloadNB_all` low word, 0.1 kWh, high |
 | IR 69 | ⚠️ | `RunningTime` low word, 1 s, medium | `RunningTime` low word, 1 s, low | `RunningTime` low word, 1 s, medium | `RunningTime` low word, 1 s, medium | `EloadNB_all` high word, 0.1 kWh, high |
 | IR 70 |  | `RunningTime` high word, 1 s, medium | `RunningTime` high word, 1 s, low | `RunningTime` high word, 1 s, medium | `RunningTime` high word, 1 s, medium | — |
@@ -164,7 +164,7 @@ codes on some model or firmware. A `—` isn't served.
 | IR 148 | ⚠️ | `AFCI_ArcCH4`, raw, medium | `AFCI_ArcCH4` (unconfirmed), raw, low | `AFCI_ArcCH4`, raw, medium | `RelayGridReason`, low | — |
 | IR 149 | ⚠️ | `AFCI_MaxArcCH1`, raw, medium | `AFCI_MaxArcCH1` (unconfirmed), raw, low | `AFCI_MaxArcCH1`, raw, medium | `BatFWUpdateResult`, low | — |
 | IR 150 | ⚠️ | `AFCI_MaxArcCH2`, raw, medium | `AFCI_MaxArcCH2` (unconfirmed), raw, low | `AFCI_MaxArcCH2`, raw, medium | `DspStartFlags`, low | — |
-| IR 151 | ⚠️ | `AFCI_MaxArcCH3`, raw, medium | `AFCI_MaxArcCH3` (unconfirmed), raw, low | `AFCI_MaxArcCH3`, raw, medium | `ParallelStartReason`, low | — |
+| IR 151 | ⚠️ | `AFCI_MaxArcCH3`, raw, medium | `AFCI_MaxArcCH3` (unconfirmed), raw, low<br>`OcpCount`, 1 , high | `AFCI_MaxArcCH3`, raw, medium | `ParallelStartReason`, low | — |
 | IR 152 | ⚠️ | `AFCI_MaxArcCH4`, raw, medium | `AFCI_MaxArcCH4` (unconfirmed), raw, low | `AFCI_MaxArcCH4`, raw, medium | `ArmEventCount`, 1 count, low | — |
 | IR 153 |  | `Paccouple`, 1 W, high | `Paccouple`, 1 W, high | `Paccouple`, 1 W, high (user override, provisional) | `Paccouple`, 1 W, high | — |
 | IR 170 |  | `Pload`, 1 W, low (user override) | `Pload`, 1 W, high (user override) | `Pload`, 1 W, low | `Pload`, 1 W, low name, medium unit | — |
