@@ -49,6 +49,19 @@ The 18kPV's HMI is a separate DWIN LCD whose own files (`LCD_HMI/*`, read by
 `tools/dgus.py`) also live only in `lxp-factory`. **No 18kPV address transfers to
 the 12000XP or back.** Tag every 18kPV address with the image.
 
+### Newer image: FAAB-2727 (FlexBOSS21 and 18kPV)
+
+Three images, fetched from EG4's local-update list (records 252-254) on 2026-12-23. The flat files are ours, padded with `0xFF`.
+
+| file | md5 (flat .bin) | what |
+|---|---|---|
+| `reference/FAAB-27xx_20260330_App.bin` | `49f19a27014d74ca56d768daf1b03c87` | ARM com. App vectors at **`0x08010000`**, flat from `0x08000000` |
+| `reference/DSP075_FAAB-xx27_Para075_20260330.bin` | `261d9fea6904825dabda00a2220970b8` | C28x DSP, word base `0x80000`. Words are byte-swapped in the file: swap each pair before importing. Only the mode logic and telemetry page 5 have been read (docs/69, IR 6) |
+| `reference/DSP375_fAAB-xx27_Para375_20260330.bin` | `8fa1f21cda731d682e76af14ff119685` | C28x DSP, word base `0x80000`. Words are byte-swapped in the file: swap each pair before importing. Only the mode logic and telemetry page 5 have been read (docs/69, IR 6) |
+
+The server also sends a `crc32`, but no common CRC-32 variant reproduces it, so it wasn't used as a check. No `FAAB-1Bxx` address
+transfers to this image. Used by [`docs/69`](../docs/69-flexboss21-faab-2727.md) and `tools/reg_ram_trace.py`.
+
 ## The 6000XP reference image (ccaa-xx12xx)
 
 | | value |

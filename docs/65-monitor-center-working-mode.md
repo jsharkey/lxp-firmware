@@ -95,7 +95,7 @@ Smaller ones: a few SOC and voltage settings start one step lower on the site th
   That page sets its limits only once a unit is picked, so what we have are its defaults. Working Mode was run for our own firmware.
 - **18kPV HR 116, start discharge import:** the site gives only a minimum, 50 W, as the manual does.
 - **The 18kPV's weekly schedule** (`remoteSetWeekly`): per day, two windows each of AC charge, charge first, forced discharge and peak shaving, all with 0-25.5 kW,
-  0-100 % and 40-59 V. We know no registers for it.
+  0-100 % and 40-59 V. It is HR 500-723 on FAAB-2727 ([docs/69](69-flexboss21-faab-2727.md#weekly-schedule-hr-500-723)). Other versions weren't checked.
 - **Settings on a register we have only as a live-read name on the 12000XP.** HR 256-259 are in the data since; the others aren't:
 
 | register | setting | the site |

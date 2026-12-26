@@ -388,6 +388,9 @@ settings bank (`sub_0803ab14`).
 
 #### Writes and side-effects (18kPV)
 
+- **FAAB-2727 also has a weekly schedule, HR 500-723**, set apart from these daily windows. HR 233 bit 3 is said to switch to it (🟡 name from pylxpweb).
+  The format, the write rules and a read-back from a real FlexBOSS21 are in [docs/69](../../../69-flexboss21-faab-2727.md#weekly-schedule-hr-500-723).
+
 Dongle write validation (`sub_0801c704`, emulated func 06). Every accepted write sets the config-dirty flag `0x20009a1c`.
 
 | reg | accepted | refused (exception) |

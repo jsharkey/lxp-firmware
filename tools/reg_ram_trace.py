@@ -56,6 +56,8 @@ if "ccaa-xx12xx" in os.path.basename(IMG):
     GETTER = {"ir": 0x08035088, "hr": 0x0803468c}      # 6000XP ccaa-xx12xx
 if "FAAB-1Bxx" in os.path.basename(IMG):
     BANK = ({"ir": 0x0803c170, "hr": 0x0803ab14}, 0x20005d58)
+if "FAAB-27xx" in os.path.basename(IMG):               # FlexBOSS21 / 18kPV App 27, App at 0x08010000 (docs/69)
+    BANK = ({"ir": 0x0805c61c, "hr": 0x0805e73c}, 0x20009dbc)
 if "FCAA-07xx" in os.path.basename(IMG):               # XR 60, same serializer shape as the 18kPV
     BANK = ({"ir": 0x0800d004, "hr": 0x0800f760}, 0x200094d8)
 RAM_LO, RAM_HI = 0x20000000, 0x20010000

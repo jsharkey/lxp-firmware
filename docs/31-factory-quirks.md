@@ -1012,3 +1012,13 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Verdict:** serving the temperature looks like a deliberate fix towards the PDF, with the division lost by mistake (inferred). A client must check HR 9's high
   byte (`0x26` and up is new). On an 18kPV build of our firmware, serve whole °C, and nothing made up when there is no reading.
 - **Status:** confirmed in emulation; a FlexBOSS21 on FAAB-2727 reads 5. See [docs/68](68-ocp-trip-counter.md).
+
+## Q48 — FAAB-27: reads of the weekly schedule (HR 500-723) return the wrong registers
+
+- **Area:** Modbus function 3 on `FAAB-27xx_20260330_App` ([docs/69](69-flexboss21-faab-2727.md)).
+- **Observed** (emulated, table seeded with its own register numbers): the HR serializer `sub_0805e73c` fills one page of 112 registers, 500-611 or
+  612-723, always from the start of its buffer. The plain handler `sub_08042510` indexes that buffer from 500, so 500-611 read
+  correctly and **612-723 always read 0**. The dongle-frame handler `sub_08042c58` adds no offset at all, so a read of 556 returns 500 and up.
+- **Expected:** the registers that were asked for.
+- **Verdict:** still to decide. Fix it if we ever serve this block. Until then a client can trust plain reads of 500-611, and dongle-frame reads that start at 500 or 612.
+- **Status:** 612-723 is confirmed in emulation only. On a real FlexBOSS21, plain reads of 500-611 returned what was set on EG4's website.
