@@ -32,8 +32,7 @@ older image here, so nothing was run on both side by side.
 | HR 110 b5-6 and b12-13 | b5-6 is the CT ratio, 0-2. b12-13 is rated as a PV CT ratio | one 4-bit CT ratio, b12-13 on top: 0 = 1000:1, 1 = 3000:1, 2 = 2000:1, 3 = 4000:1, 4 = 6000:1 🔌 (all five website options) |
 | IR 186-245 | can echo HR 186-245 | don't 🔌 |
 
-Open: IR 148 is an arc level in the 18kPV data, unconfirmed. On the real unit it changed from 3 to 5 at one grid-off test and from 5 to 3 at another, which fits
-the XR 60's grid reject reason better 🔌.
+More registers whose usual names are wrong here: [below](#status-words-ir-105-146-152-174-and-180-185).
 
 ## Different write limits
 
@@ -220,6 +219,30 @@ bit 5's fault is the only one, it also sets IR 0 to Standby instead of Fault ✅
 working mode. A grid-off test on 2026-12-26 showed `3D`, `3B`, `24` and `31`, each in its own mode. Not seen yet: battery off-grid, PV off-grid
 and fault. Of the flags only bit 2 was seen, always on, so their meanings are unchecked.
 
+## Status words: IR 105, 146-152, 174 and 180-185
+
+The Modbus PDF calls IR 146-152 arc levels, IR 105 a BMS update state and IR 180-185 per-phase power. On this image only IR 152 fits its name. Our 18kPV data has
+IR 105, 146-152 and 174 as unconfirmed and doesn't list IR 180-185, so these may hold for FAAB-1Bxx too.
+
+✅ here means a change to the RAM behind the register showed up in the emulated read. The meanings come from the code 📖 unless noted.
+
+| register | served from | what it is |
+|---|---|---|
+| IR 105 | `0x2000ec5c`, `0x20000191`, `0x2000ec6d`, `0x2000e971` b4, `0x2000ec7d` | five values added together ✅. High byte `0x2000ec5c`: fan-stuck flags, which raise warning bit 9. Bit 3 `0x2000ec6d`: set and cleared by the generator logic. Reads `0x0010` after boot. Not a BMS update state |
+| IR 146 | `0x2000eb34` ✅ | a word from the DSP. The [XR 60](wiring/ARM-UART5-dongle/topics/arc-fault.md) has a generator relay change count here ❓ |
+| IR 147 | `0x2000ec52` ✅ | a byte from the DSP, not identified. 🔌 0 |
+| IR 148 | `0x2000ec73` low byte ✅, `0x2000ec74` high byte | two bytes from the DSP, on the XR 60 a relay-open and a grid-reject reason ❓. 🔌 the high byte changed from 3 to 5 at one grid-off test and from 5 to 3 at another, which fits |
+| IR 149 | `0x2000e838` ✅ | flags set by the update code at `0x080369a0`-`0x08036b9a`: bits 0-4 and 5-9 are pairs for five cases, as in the XR 60's battery firmware update result (done, failed) |
+| IR 150 | `0x2000e83c` | flags set by the start-up and DSP update code. Not decoded |
+| IR 151 | `0x2000eb30` | over-current trip count ([docs/68](68-ocp-trip-counter.md)) |
+| IR 152 | `0x2000e562` | **maximum arc level CH4**, from the arc-fault board, with its two bytes swapped ✅: `0x0144` in the board's reply reads as `0x4401`. The XR 60 has an event counter here |
+| IR 174 | `0x2000e564` ✅ | how often the ARM gave up sending its settings to the DSP after 8 tries (`0x08058412`), as on the XR 60 |
+| IR 180-184 | `0x2000e570`-`0x2000e578` | working values that a routine at `0x0803c280`-`0x0803c4b0` stores: IR 180 is a small flag byte, IR 181-183 are values divided by 10. It looks like a meter calibration ❓. IR 184's writer wasn't found |
+| IR 185 | `0x2000ec5e` low byte, `0x2000ec5d` high byte ✅ | **fan speed in %**, from which the ARM sets all four TIM1 PWM channels (`0x0801d30c`), and more fan-stuck flags |
+
+The arc-fault parser (`0x08014b3a`) stores all four channels' arc and maximum arc levels, but only the CH4 maximum reaches Modbus ✅. IR 147 and 148 load
+the CH3 and CH4 arc levels and then overwrite them with the DSP bytes 📖.
+
 ## The screen's Data › Other page, by register
 
 From EG4's FlexBOSS screen files, LCD V25 ([public download](https://eg4electronics.com/wp-content/uploads/2026/04/FlexBOSS-Screen-Kit-LCD-Firmware.zip), sha256 `06ed0901…`). On this image
@@ -265,4 +288,5 @@ and read it back. The boot routine `sub_08027f04` must run first, or HR 66, 74 a
 2. Run the same comparison on an image between 1B and 27, to date each change.
 3. Read the weekly forced discharge and peak shaving tables on a real unit. That needs a dongle-frame read.
 4. Trace the 🟡 bits of HR 226 and 233, and what sets HR 226 b10.
-5. Compare the DSP images with `fAAB-xx1C`. Only the parts behind IR 6, 14 and 151 were read.
+5. On a real unit, compare IR 185's low byte with the fans' speed.
+6. Compare the DSP images with `fAAB-xx1C`. Only the parts behind IR 6, 14 and 151 were read.
