@@ -65,8 +65,8 @@ HR 109 500 (400).
 
 ## Registers that are new
 
-It serves IR 0-84, 96-108, 113-185, 210, 232, 239 and 5000-5120, and HR 0-137, 144, 158-160, 169-170, 176-177, 179-198, 200-229, 231-234, 236-242, 244-245, 252-254,
-256-261, 264-266, 268-274, 336, 500-723 and 5000-5017 ✅. Anything else reads 0. No register that the 18kPV data lists as served is missing.
+It serves IR 0-108, 113-185, 210, 232, 239 and 5000-5120, and HR 0-137, 144, 158-160, 169-170, 176-177, 179-198, 200-229, 231-234, 236-242, 244-245, 252-254,
+256-261, 264-266, 268-274, 336, 500-723 and 5000-5017 ✅. Anything else reads 0, except HR 275-335, which repeat HR 274 as filler ✅ (`0x08060224`). No register that the 18kPV data lists as served is missing.
 
 **Not served by FAAB-1Bxx:**
 
@@ -75,6 +75,7 @@ It serves IR 0-84, 96-108, 113-185, 210, 232, 239 and 5000-5120, and HR 0-137, 1
 | HR 256-259 | generator run windows | ✅ two windows. 📖 read by the generator logic `sub_0801c458` |
 | HR 253, 254 | discharge recovery margins, SOC and voltage | ✅ 5-80 (default 5) and 20-100 (default 20). 🟡 % and 0.1 V |
 | HR 229 | offline timeout | ✅ 1-65535, default 360. 🟡 scale 0.1 |
+| IR 85-95 | battery status | ✅🔌 [below](#battery-status-ir-85-95). FAAB-1Bxx may serve them too |
 | IR 210 | 🟡 quick charge, seconds left | |
 | IR 232 | smart load power | 📖 has code that writes it |
 
@@ -242,6 +243,33 @@ IR 105, 146-152 and 174 as unconfirmed and doesn't list IR 180-185, so these may
 
 The arc-fault parser (`0x08014b3a`) stores all four channels' arc and maximum arc levels, but only the CH4 maximum reaches Modbus ✅. IR 147 and 148 load
 the CH3 and CH4 arc levels and then overwrite them with the DSP bytes 📖.
+
+## Battery status, IR 85-95
+
+Our 18kPV data lists these as not served, and so did an earlier version of this note. They're copied through a temporary array on the stack (filled at
+`0x0805d0ba`-`0x0805d348`), which a trace of RAM reads misses. The 18kPV's FAAB-1Bxx could have been misread the same way. We don't have that image here to check.
+
+With lithium brand 0, 1, 2, 5, 6, 18 or 19 and CAN ✅ (battery frames run through the image's own CAN task):
+
+| register | content |
+|---|---|
+| IR 85-89 | 0 in these runs |
+| IR 90 | battery frame `0x35C`, byte 0, unchanged |
+| IR 91-94 | battery frame `0x359`, bytes 0-3: protection, then alarm bits |
+| IR 95 | the ARM's summary of `0x35C` byte 0 (`0x2000c184` + `0xe5`), one bit per request |
+
+| `0x35C` byte 0 | IR 95 |
+|---|---|
+| bit 7, charge allowed | `0x01` |
+| bit 6, discharge allowed | `0x02` |
+| bit 5 or 4, force charge | `0x10` |
+| bit 3, full charge request | `0x20` |
+
+The bit names are the usual ones for this frame, not from this image. 🔌 A real unit on brand 1 reads IR 90 = 192 (`0xC0`) and IR 95 = 3: both allowed.
+
+- **Other brands ✅:** 8, 14 and 22 leave IR 85-94 at 0. Brand 20 fills IR 85, 86, 88 and 89 instead. Brand 21 fills IR 85-92 from other frames.
+- **IR 90 with RS-485** comes from `0x2000c184` + `0x94` 📖 (inferred: `0x2000ec60` marks RS-485).
+- **IR 95 📖** comes from `0x2000ec42` while `0x2000ec3a` is 1 (❓ a parallel slave using the master's battery data), and from the inverter's own flags on brands 30 and 31.
 
 ## The screen's Data › Other page, by register
 
