@@ -222,14 +222,14 @@ and fault. Of the flags only bit 2 was seen, always on, so their meanings are un
 
 ## Status words: IR 105, 146-152, 174 and 180-185
 
-The Modbus PDF calls IR 146-152 arc levels, IR 105 a BMS update state and IR 180-185 per-phase power. On this image only IR 152 fits its name. Our 18kPV data has
+The Modbus PDF calls IR 146-152 arc levels, IR 105 a BMS update state and IR 180-185 per-phase power. On this image only IR 152 and the two lowest bits of IR 105 fit their names. Our 18kPV data has
 IR 105, 146-152 and 174 as unconfirmed and doesn't list IR 180-185, so these may hold for FAAB-1Bxx too.
 
 ✅ here means a change to the RAM behind the register showed up in the emulated read. The meanings come from the code 📖 unless noted.
 
 | register | served from | what it is |
 |---|---|---|
-| IR 105 | `0x2000ec5c`, `0x20000191`, `0x2000ec6d`, `0x2000e971` b4, `0x2000ec7d` | five values added together ✅. High byte `0x2000ec5c`: fan-stuck flags, which raise warning bit 9. Bit 3 `0x2000ec6d`: set and cleared by the generator logic. Reads `0x0010` after boot. Not a BMS update state |
+| IR 105 | five values added together | battery firmware update state and other flags, [below](#ir-105-bit-by-bit) ✅ |
 | IR 146 | `0x2000eb34` ✅ | a word from the DSP. The [XR 60](wiring/ARM-UART5-dongle/topics/arc-fault.md) has a generator relay change count here ❓ |
 | IR 147 | `0x2000ec52` ✅ | a byte from the DSP, not identified. 🔌 0 |
 | IR 148 | `0x2000ec73` low byte ✅, `0x2000ec74` high byte | two bytes from the DSP, on the XR 60 a relay-open and a grid-reject reason ❓. 🔌 the high byte changed from 3 to 5 at one grid-off test and from 5 to 3 at another, which fits |
@@ -243,6 +243,21 @@ IR 105, 146-152 and 174 as unconfirmed and doesn't list IR 180-185, so these may
 
 The arc-fault parser (`0x08014b3a`) stores all four channels' arc and maximum arc levels, but only the CH4 maximum reaches Modbus ✅. IR 147 and 148 load
 the CH3 and CH4 arc levels and then overwrite them with the DSP bytes 📖.
+
+### IR 105, bit by bit
+
+| bits | served from | what it is |
+|---|---|---|
+| 0-1 | `0x2000ec7d` | **battery firmware update over CAN**, with the Modbus PDF's codes: 1 upgrading, 2 successful, 3 failed ✅. 0 means none since boot, as no code was found that sets it back to 0 |
+| 2 | `0x2000e971` b4 | set and cleared by the generator logic 📖 (`0x0801c8f0`), not named |
+| 3 | `0x2000ec6d` | the generator logic wants the generator running 📖 |
+| 4 | `0x20000191` | input pin PC7 ✅, read once at start-up (`0x0803fa9c`). It also picks the external flash addresses 📖 |
+| 8-15 | `0x2000ec5c` | fan-stuck flags, which raise warning bit 9 📖 |
+
+- **Mask it.** The whole register idles at `0x0010` in emulation, so comparing it with 1, 2 or 3 never matches.
+- **Checked ✅** by giving the update routine (`0x0802c664`) battery replies: a good block reply gives `0x0011`, the last one `0x0012` and a bad one `0x0013`. No real update was seen.
+- **Only lithium brands 1 and 6** reach that routine 📖 (`0x0802f5e4`), while the transfer state `0x2000ec57` is 8.
+- **3 may not be final:** the routine starts over after a failure, up to about 1000 times 📖.
 
 ## Battery status, IR 85-95
 
