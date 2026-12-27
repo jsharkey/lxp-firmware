@@ -18,7 +18,7 @@ finds the exact edges of what is accepted, from that one state: a limit that fol
 
 A and B are parts of image names. $REGVER_DIR holds, for each image NAME: img/NAME.bin (tools/hex2bin.py),
 refs/NAME.txt (tools/ghidra/DumpRefs.java) and dec/NAME.c (tools/ghidra/DecAll.java). All of it is proprietary:
-keep it outside the repo.
+keep it outside the repo. tools/workbench.py builds all of it.
 
 How a pair is judged:
   1. Functions are matched by their instructions with addresses taken out. Matched functions are lined up, and each

@@ -11,6 +11,7 @@ deps with `pip install capstone pyelftools`.
 
 | Script | Purpose |
 |---|---|
+| `workbench.py` | **Start here for register work**: builds every archived factory image as a flat file, imports it into Ghidra and writes the dumps that `regver.py`, `dsp_emu.py` and others need, outside the repo. `images` takes about 10 seconds, `ghidra` under a minute per image |
 | `hex2bin.py` | **Intel HEX → correctly-addressed flat image** (do this first) |
 | `analyze.py` | size, entropy map (encryption/compression check), vector table, external IRQ count |
 | `disasm.py`  | used-vs-default IRQ handlers, peripheral-address histogram |
