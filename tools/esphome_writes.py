@@ -204,7 +204,10 @@ namespace select { struct Select {
   template<typename T> void publish_state(T) {}
   int write_address() const { return addr; }
 }; } }
-struct Ent { float state = NAN; int addr = 0; void publish_state(float x) { state = x; } int write_address() const { return addr; } };
+struct Ent { float state = NAN; int addr = 0;
+  struct Traits { float lo = NAN, hi = NAN; float get_min_value() const { return lo; } float get_max_value() const { return hi; }
+                  void set_min_value(float v) { lo = v; } void set_max_value(float v) { hi = v; } } traits;
+  void publish_state(float x) { state = x; } int write_address() const { return addr; } };
 struct Say { const char *what; template<typename... A> void execute(A... a) { std::cout << what; ((std::cout << ' ' << (long) a), ...); std::cout << ';'; } };
 static Say write_holding{"H"}, write_holding_bits{"B"}, refuse_too_old{"OLD"}, refused_refresh{"REFUSED"}, relist{"RELIST"};
 template<typename T> std::string show(const optional<T> &v) {
@@ -231,7 +234,7 @@ class Config:
         def code(text):
             used.update(re.findall(r"\bid\((\w+)\)", text))
             return text
-        w, r = [], []
+        w, r, r2 = [], [], []
         for n, (kind, e) in enumerate(self.items):
             sel = kind == "select"
             opts = "".join("item->traits.o.push_back(%s);" % cstr(o) for o in (e.get("optionsmap") or {}))
@@ -259,11 +262,15 @@ class Config:
                 "select": "w%d(a, b, &it%d);", "datetime": "w%d(ESPTime{0, (uint8_t) (b % 60), (uint8_t) (b / 60)});"}[kind].replace(
                     "%d", str(n)) if put is not None or kind == "datetime" else "w%d(a);" % n))
             r.append("case %d: std::cout << show(r%d(%s, &it%d)); break;" % (n, n, {"number": "std::stof(a)", "switch": "a == \"1\""}.get(kind, "(int64_t) b"), n))
+            if kind == "number":
+                opts = "item->traits.lo = %r; item->traits.hi = %r;" % (float(e["min_value"]), float(e["max_value"]))
+                r2.append('case %d: std::cout << it%d.traits.lo << " " << it%d.traits.hi; break;' % (n, n, n))
             body.append("static void i%d() { auto *item = &it%d; item->addr = %d; %s }" % (n, n, e.get("address", 0), opts))
         own = {"write_holding", "write_holding_bits", "refuse_too_old", "refused_refresh", "relist"}
         lost = used - own - set(self.copies)
         assert not lost, "snippets use ids that this doesn't know: %s" % sorted(lost)
-        src = HEAD + '#include "select_list.h"\n' + "".join("static Ent %s;\n" % i for i in sorted(used - own)) + "\n".join(body) + """
+        heads = "".join('#include "%s"\n' % f for f in ("select_list.h", "number_range.h") if os.path.exists(os.path.join(esphome, "common", f)))
+        src = HEAD + heads + "".join("static Ent %s;\n" % i for i in sorted(used - own)) + "\n".join(body) + """
 int main() {
   %s
   std::string line;
@@ -272,16 +279,18 @@ int main() {
     if (op == "S") { switch (n) { %s } }
     if (op == "W") switch (n) { %s }
     if (op == "R") switch (n) { %s }
+    if (op == "L") switch (n) { %s }
     std::cout << std::endl;
   }
 }
 """ % ("".join("i%d();" % n for n in range(len(self.items))),
             "".join("case %d: %s.state = a.empty() ? NAN : std::stof(a); break;" % (n, i) for n, i in enumerate(sorted(used - own))),
-            "\n".join(w), "\n".join(r))
+            "\n".join(w), "\n".join(r), "\n".join(r2))
         self.states = sorted(used - own)
-        inc = os.path.join(tmp, "esphome", "components", "select")
-        os.makedirs(inc, exist_ok=True)
-        open(os.path.join(inc, "select.h"), "w").close()
+        for part in ("select", "number"):
+            inc = os.path.join(tmp, "esphome", "components", part)
+            os.makedirs(inc, exist_ok=True)
+            open(os.path.join(inc, part + ".h"), "w").close()
         with open(os.path.join(tmp, "a.cpp"), "w") as f:
             f.write(src)
         subprocess.run(["g++", "-std=gnu++20", "-O0", "-w", "-I" + tmp, "-I" + os.path.join(esphome, "common"), "-o", os.path.join(tmp, "a"),
@@ -291,13 +300,21 @@ int main() {
     def ask(self, op, n, b=0, a=""):
         self.p.stdin.write("%s %d %d %s\n" % (op, n, b, a))
         self.p.stdin.flush()
-        return self.p.stdout.readline().rstrip("\n")
+        out = self.p.stdout.readline().rstrip("\n")
+        return out.replace("RELIST;", "") if op == "R" else out     # a list or a range that changed
 
     def seed(self, bank):
         for n, i in enumerate(self.states):
             e = self.copies[i]
             v = bank.get(e["address"])
             self.ask("S", n, 0, "" if v is None else str(v))
+
+    def limits(self, n, bank):
+        """the range of a number on this inverter: reading it may narrow the one in the YAML"""
+        self.seed(bank)
+        if bank.get(self.items[n][1].get("address")) is not None:
+            self.read(n, bank)
+        return [float(x) for x in self.ask("L", n).split()]
 
     def write(self, n, b, a):
         """[(register, mask, word)], or why nothing was written"""
@@ -335,7 +352,7 @@ int main() {
 def values(kind, e, config, n, bank):
     """[(what a person picks, integer argument, text argument, what it should show)]"""
     if kind == "number":
-        lo, hi, st = e["min_value"], e["max_value"], e["step"]
+        (lo, hi), st = config.limits(n, bank), e["step"]
         steps = round((hi - lo) / st)
         for k in sorted({0, 1, steps // 4, steps // 2, 3 * steps // 4, steps - 1, steps} & set(range(steps + 1))):
             v = round(lo + k * st, 6)
@@ -402,7 +419,7 @@ def unlock(img, c, start, snap, n, r):
         if m == n:
             continue
         if kind == "number" and e.get("unit_of_measurement") == unit:
-            for end, v in (("lowest", e["min_value"]), ("highest", e["max_value"])):
+            for end, v in zip(("lowest", "highest"), c.limits(m, start)):
                 x = ("%s = %g" % (e["id"], v), m, 0, "%.9g" % v)
                 ones.append(x)
                 ends[end].append(x)
@@ -492,7 +509,8 @@ def check(target, config, esphome, part, parts, known):
                 say("SKIP", ", ".join("%s (%s)" % s for s in skipped))
             if kind == "number" and first is not None and e.get("bitmask", 0xFFFFFFFF) == 0xFFFFFFFF:
                 k = e.get("multiply", 1)
-                for side, v in (("below", round(e["min_value"] * k) - 1), ("above", round(e["max_value"] * k) + 1)):
+                lo, hi = c.limits(n, start)
+                for side, v in (("below", round(lo * k) - 1), ("above", round(hi * k) + 1)):
                     if not (0 <= v <= 0xFFFF if not e["value_type"].startswith("S_") else -0x8000 <= v <= 0x7FFF):
                         continue
                     img.snap = snap
