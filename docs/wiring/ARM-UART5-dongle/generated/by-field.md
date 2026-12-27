@@ -19,7 +19,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `Pdischarge` | Power out of the battery. 0 while charging. | **IR 11** | **IR 11** | **IR 11** | **IR 11** | — | [battery](../topics/battery.md) |
 | `VacR` | Grid voltage. L1-L2 on a split-phase unit. | **IR 12** | **IR 12** | **IR 12** | **IR 12** | — | [grid](../topics/grid.md) |
 | `GenVoltMirror` | The same word as GenVolt (IR 121), so publish only one of them. | **IR 13** | — | **IR 13** | — | — | [grid](../topics/grid.md) |
-| `StatusFlags` | A status word. Bit 10 is generator charging active; bit 11 is a confirmation flag that the generator-charge logic tests. The other bits aren't traced. | IR 14 | — | IR 14 | — | — | [grid](../topics/grid.md) |
+| `StatusFlags` | Battery and charging flags from the DSP. Bit 0 battery present, bits 1 and 5 battery low by voltage and SOC, bits 2 and 3 cut-off by voltage and SOC, bits 4 and 6 battery voltage too high, bit 10 generator charging wanted, bit 11 discharging allowed, bit 12 charging allowed, bit 13 grid charging wanted, bit 14 generator charging wanted, bit 15 on-grid discharge ended. | IR 14 | — | IR 14 | — | — | [grid](../topics/grid.md) |
 | `Fac` | Grid frequency. | **IR 15** | **IR 15** | **IR 15** | **IR 15** | — | [grid](../topics/grid.md) |
 | `Pinv` | Power from DC to AC that the inverter puts out on its AC side. | **IR 16** | **IR 16** | **IR 16** | **IR 16** | — | [inverter-power](../topics/inverter-power.md) |
 | `Prec` | Power that the inverter draws from its AC side to charge the battery. | **IR 17** | **IR 17** | **IR 17** | **IR 17** | — | [inverter-power](../topics/inverter-power.md) |
@@ -65,7 +65,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `WarningCode` | One bit per active warning; 0 is no warning. Bit 8 is code W008. On the inverters, bits follow their cause and don't latch. What a bit means depends on the model. generated/fault-codes.md lists them. | **IR 62** | **IR 62** | **IR 62** | **IR 62** | **IR 124** | [faults](../topics/faults.md), [gridboss-status](../topics/gridboss-status.md) |
 | `Tradiator1` | A power-stage temperature, without its decimal. The place it is measured depends on the model. | **IR 65** | **IR 65** | **IR 65** | **IR 65** | — | [temperatures-fans](../topics/temperatures-fans.md) |
 | `Tradiator2` | Another power-stage temperature, without its decimal. The place it is measured depends on the model. | **IR 66** | **IR 66** | **IR 66** | **IR 66** | — | [temperatures-fans](../topics/temperatures-fans.md) |
-| `Uart4Status` | Status bits of the devices on UART4. Bit 0 is set while frames arrive from the AFCI board; the others come from the meter code. The name is ours. | IR 68 | IR 68? | IR 68? | IR 68? | — | [diagnostics](../topics/diagnostics.md) |
+| `Uart4Status` | Status bits. Bit 0 is set once a good message has arrived on UART4, bit 13 when the fan test has passed. The others belong to the factory calibration. The name is ours. | IR 68 | IR 68? | IR 68 | IR 68? | — | [diagnostics](../topics/diagnostics.md) |
 | `RunningTime` | Seconds in operation. Clearing the energy record (HR 11) resets it. | IR 69 | IR 69 | IR 69 | IR 69 | — | [diagnostics](../topics/diagnostics.md) |
 | `AutoTestStart` | Whether the grid-protection self-test has been started. | IR 71 b0-3 | IR 71 b0-3 | IR 71 b0-3 | IR 71 b0-3 | — | [grid-protection](../topics/grid-protection.md) |
 | `ubAutoTestStatus` | How the grid-protection self-test stands. The codes are the Modbus PDF's and aren't traced. | IR 71 b4-7 | IR 71 b4-7 | IR 71 b4-7 | IR 71 b4-7 | — | [grid-protection](../topics/grid-protection.md) |
@@ -74,7 +74,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `uwAutoTestDefaultTime` | Set trip time of the current step, copied from the step's holding register. | IR 73 | IR 73 | IR 73 | IR 73 | — | [grid-protection](../topics/grid-protection.md) |
 | `uwAutoTestTripValue` | The value at which the step tripped. The unit follows the step (IR 71 bits 8-11). | IR 74 | IR 74 | IR 74 | IR 74 | — | [grid-protection](../topics/grid-protection.md) |
 | `uwAutoTestTripTime` | How long the step took to trip. | IR 75 | IR 75 | IR 75 | IR 75 | — | [grid-protection](../topics/grid-protection.md) |
-| `StatusBits76` | Internal status bits of unknown meaning. The name is ours. | IR 76 | IR 76? | IR 76? | IR 76? | — | [diagnostics](../topics/diagnostics.md) |
+| `StatusBits76` | Internal status bits. Bits 2 and 3: the grid self-test has finished and passed. Bits 0 and 1 are set by a register write or the screen. The name is ours. | IR 76 | IR 76? | IR 76 | IR 76? | — | [diagnostics](../topics/diagnostics.md) |
 | `ACInputType` | Which source is on the AC input. Mask the bit: the rest of the word holds other flags. | **IR 77 b0** | **IR 77 b0** | **IR 77 b0** | **IR 77 b0** | — | [ac-couple-smart-load](../topics/ac-couple-smart-load.md) |
 | `ACCoupleFlow` | Set while AC couple is active and its power (IR 153) isn't 0. The name is ours. | **IR 77 b1** | IR 77 b1 | IR 77 b1 | **IR 77 b1** | — | [ac-couple-smart-load](../topics/ac-couple-smart-load.md) |
 | `ACCoupleActive` | Whether AC couple is on. The name is ours. | **IR 77 b2** | **IR 77 b2** | **IR 77 b2** | IR 77 b2 | — | [ac-couple-smart-load](../topics/ac-couple-smart-load.md) |
@@ -83,7 +83,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `StatusBit77_5` | Set on every pass of the status routine. Its meaning isn't known. The name is ours. | IR 77 b5 | IR 77 b5? | IR 77 b5 | IR 77 b5? | — | [ac-couple-smart-load](../topics/ac-couple-smart-load.md) |
 | `StatusBits77_6` | Not traced on any model. The name is ours. | IR 77 b6-15 | IR 77 b6-15 | IR 77 b6-15 | IR 77 b6-15 | — | [ac-couple-smart-load](../topics/ac-couple-smart-load.md) |
 | `BatPackGroups` | Low byte: how many groups of packs the per-pack registers (IR 5000 up) hold. Bit 8: set once the packs have been counted. The name is ours. | IR 79 | IR 79? | IR 79? | IR 79 | — | [diagnostics](../topics/diagnostics.md) |
-| `BatTypeEcho` | A packed copy of battery bits from HR 0, plus two more fields. Reading them as battery type and lithium brand is a guess. The name is ours. | IR 80 | IR 80? | IR 80? | IR 80 | — | [diagnostics](../topics/diagnostics.md) |
+| `BatTypeEcho` | Battery type (bits 0-1) and brand (bits 2-6), a copy of the settings in HR 0. Bit 8 is set when the inverter talks to the battery over RS485. The name is ours. | IR 80 | IR 80 | IR 80 | IR 80 | — | [diagnostics](../topics/diagnostics.md) |
 | `MaxChgCurr` | The most current the battery may be charged with. | **IR 81** | **IR 81** | **IR 81** | **IR 81** | — | [bms](../topics/bms.md) |
 | `MaxDischgCurr` | The most current the battery may deliver. | **IR 82** | **IR 82** | **IR 82** | **IR 82** | — | [bms](../topics/bms.md) |
 | `ChargeVoltRef` | The voltage the battery is charged to. | **IR 83** | **IR 83** | **IR 83** | **IR 83** | — | [bms](../topics/bms.md) |
@@ -91,11 +91,11 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `BatStatus0_BMS` | A status word that the Modbus PDF gives to the BMS. | IR 85 | IR 85 | IR 85 | IR 85 | — | [bms](../topics/bms.md) |
 | `BatStatus1_BMS` | A status word that the Modbus PDF gives to the BMS. | IR 86 | IR 86 | IR 86 | IR 86 | — | [bms](../topics/bms.md) |
 | `BatStatus2_BMS` | What the battery allows the inverter to do. The Modbus PDF only calls it BMS status 2. | **IR 87** | IR 87 | **IR 87** | IR 87 | — | [bms](../topics/bms.md) |
-| `BatStatus3_BMS` | The Modbus PDF only calls it BMS status 3. Where it is traced, it holds the same bits as FaultCode_BMS (IR 99). | IR 88 | IR 88 | IR 88 | IR 88 | — | [bms](../topics/bms.md) |
-| `BatStatus4_BMS` | The Modbus PDF only calls it BMS status 4. Where it is traced, it holds the same bits as WarningCode_BMS (IR 100). | IR 89 | IR 89 | IR 89 | IR 89 | — | [bms](../topics/bms.md) |
-| `SafetyWord1` | A status word from the safety processor, not from the battery. Its meaning isn't known. | IR 90 | — | — | — | — | [bms](../topics/bms.md) |
-| `SafetyWord2` | A status word from the safety processor, not from the battery. Its meaning isn't known. | IR 92 | — | — | — | — | [bms](../topics/bms.md) |
-| `SafetyWord3` | A status word from the safety processor, not from the battery. Its meaning isn't known. | IR 94 | — | — | — | — | [bms](../topics/bms.md) |
+| `BatStatus3_BMS` | The Modbus PDF only calls it BMS status 3. On some models it follows FaultCode_BMS (IR 99), on others it holds alarm bits of some battery brands only. | IR 88 | IR 88 | IR 88 | IR 88 | — | [bms](../topics/bms.md) |
+| `BatStatus4_BMS` | The Modbus PDF only calls it BMS status 4. On some models it follows WarningCode_BMS (IR 100), on others it holds alarm bits of some battery brands only. | IR 89 | IR 89 | IR 89 | IR 89 | — | [bms](../topics/bms.md) |
+| `DspStatus1` | State bits of the inverter's own DSP. The first register: bit 0 charging from AC, bit 1 fault, bit 4 grid good, bits 6-7 AC source (1 grid, 2 generator), bit 12 off-grid output allowed, bits 13-14 AC relay (0 open, 1 on grid, 2 on generator), bit 15 generator good. The second: bit 3 battery converter running, bit 11 running allowed, bits 12-13 inverter stage (0 off, 1 starting, 2 running), bit 15 no output lockout. The Modbus PDF calls them BMS status 5 and 6, which is wrong. | IR 90 | — | IR 90 | — | — | [bms](../topics/bms.md) |
+| `DspStatus2` | The DSP's own checks of the AC inputs. The first register: bits 6 and 7 grid and generator relay check failed, bits 8 and 9 relay check done and passed, kept only on-grid. The second: bits 0 and 1 grid voltage and frequency out of range, bit 5 grid voltage present, bit 11 set only off-grid. The Modbus PDF calls them BMS status 7 and 8, which is wrong. | IR 92 | — | IR 92 | — | — | [bms](../topics/bms.md) |
+| `AppRequest` | What the App asks of the DSP, echoed back by it. Bit 0 run, bit 3 AC charging, bit 4 AC First window, bit 12 AC charge window, even when not charging, bit 13 generator charging. The Modbus PDF calls it BMS status 9, which is wrong. | IR 94 | — | IR 94 | — | — | [bms](../topics/bms.md) |
 | `BatStatus_INV` | The inverter's own summary of the battery state, as bits. | **IR 95** | IR 95 | IR 95 | IR 95 | — | [bms](../topics/bms.md) |
 | `BatParallelNum` | How many packs the BMS reports in parallel. | **IR 96** | IR 96 | **IR 96** | IR 96 | — | [bms](../topics/bms.md) |
 | `BatCapacity` | Capacity of the whole battery bank. | **IR 97** | **IR 97** | **IR 97** | **IR 97** | — | [bms](../topics/bms.md) |
@@ -127,31 +127,31 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `Tinner` | A board temperature, without its decimal. Which sensor it is depends on the model. | — | **IR 64** | IR 64 | **IR 64** | — | [temperatures-fans](../topics/temperatures-fans.md) |
 | `OcpCount` | How many times the hardware over-current protection has cut the power stage's output since the DSP started. A long over-current adds many. Wraps at 65535. | — | **IR 67**, **IR 151** | — | IR 67 | — | [temperatures-fans](../topics/temperatures-fans.md), [arc-fault](../topics/arc-fault.md) |
 | `Word78` | A word of unknown meaning. The name is ours. | — | IR 78 | — | — | — | [diagnostics](../topics/diagnostics.md) |
-| `BMSFWUpdateState` | The Modbus PDF's name: 1 upgrading, 2 successful, 3 failed. No model is known to serve it. | — | IR 105? | — | IR 105? | — | [bms](../topics/bms.md) |
+| `BMSFWUpdateState` | Status flags. Bits 0-1 are the battery firmware update: 1 running, 2 done, 3 failed. Bits 2 and 3 belong to the generator: cooling down, and start wanted. | — | IR 105 | — | IR 105 | — | [bms](../topics/bms.md) |
 | `T1` | A temperature on another board than IR 64-66. The Modbus PDF calls it 12K BT temperature. Not the T1 on the screens, which is IR 65. | — | **IR 108** | — | **IR 108** | — | [temperatures-fans](../topics/temperatures-fans.md) |
 | `Pload_home` | The load power that the home page shows, without the EPS output. The name is ours. | — | **IR 114** | — | IR 114 | — | [diagnostics](../topics/diagnostics.md) |
 | `ReactivePower` | A reactive power, worked out from an apparent and an active power. Which ones isn't traced. The name is ours. | — | IR 139? | — | IR 139 | — | [diagnostics](../topics/diagnostics.md) |
 | `Tbat` | The Modbus PDF's name for this temperature. The battery's own cell temperatures are IR 103 and 104. | — | IR 67 | IR 67 | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
-| `BatStatus5_BMS` | A status word that the Modbus PDF gives to the BMS. | — | IR 90 | IR 90? | IR 90 | — | [bms](../topics/bms.md) |
-| `BatStatus6_BMS` | A status word that the Modbus PDF gives to the BMS. | — | IR 91 | IR 91? | IR 91 | — | [bms](../topics/bms.md) |
-| `BatStatus7_BMS` | A status word that the Modbus PDF gives to the BMS. | — | IR 92 | IR 92? | IR 92 | — | [bms](../topics/bms.md) |
-| `BatStatus8_BMS` | A status word that the Modbus PDF gives to the BMS. | — | IR 93 | IR 93? | IR 93 | — | [bms](../topics/bms.md) |
-| `BatStatus9_BMS` | A status word that the Modbus PDF gives to the BMS. | — | IR 94 | IR 94? | IR 94 | — | [bms](../topics/bms.md) |
+| `BatStatus5_BMS` | A status word that the Modbus PDF gives to the BMS. | — | IR 90 | — | IR 90 | — | [bms](../topics/bms.md) |
+| `BatStatus6_BMS` | A status word that the Modbus PDF gives to the BMS. | — | IR 91 | — | IR 91 | — | [bms](../topics/bms.md) |
+| `BatStatus7_BMS` | A status word that the Modbus PDF gives to the BMS. | — | IR 92 | — | IR 92 | — | [bms](../topics/bms.md) |
+| `BatStatus8_BMS` | A status word that the Modbus PDF gives to the BMS. | — | IR 93 | — | IR 93 | — | [bms](../topics/bms.md) |
+| `BatStatus9_BMS` | A status word that the Modbus PDF gives to the BMS. | — | IR 94 | — | IR 94 | — | [bms](../topics/bms.md) |
 | `HardwareStraps` | Hardware version bits, read from the code only: bits 0-1, 3-4 and 6-8 come from DSP pins, bits 12-14 from an ARM analog input. | — | — | — | IR 78 | — | [diagnostics](../topics/diagnostics.md) |
 | `Paccouple` | Power coming in from an AC-coupled PV inverter. Never negative. The name is ours. | **IR 153** | **IR 153** | **IR 153** | **IR 153** | — | [ac-couple-smart-load](../topics/ac-couple-smart-load.md) |
 | `Pload` | Total load power. Never negative. | IR 170 | **IR 170** | IR 170 | IR 170 | — | [load-power](../topics/load-power.md) |
 | `Eload_day` | Energy used by the load today. The inverter's own sum of Pload. The name is ours. | — | **IR 171** | — | IR 171 | — | [load-power](../topics/load-power.md) |
 | `Eload_all` | Energy used by the load over the unit's life. The inverter's own sum of Pload. The name is ours. | — | **IR 172** | — | IR 172 | — | [load-power](../topics/load-power.md) |
-| `StatusBits174` | Internal status bits of unknown meaning. The name is ours. | IR 174 | IR 174? | IR 174? | — | — | [diagnostics](../topics/diagnostics.md) |
+| `StatusBits174` | Internal status bits. Bit 8 copies an input contact, bit 9 is on while the generator start contact is closed, bit 15 is set at boot. The name is ours. | IR 174 | IR 174? | IR 174 | — | — | [diagnostics](../topics/diagnostics.md) |
 | `DspSettingsFail` | How often the ARM gave up after sending its settings to the DSP 8 times without a match. Known from the code only. The name is ours. | — | — | — | IR 174 | — | [diagnostics](../topics/diagnostics.md) |
 | `EpsRetryCountdown` | Seconds until the inverter tries again after an overload of the backup (EPS) output. The name is ours. | — | **IR 175** | — | IR 175 | — | [off-grid-output](../topics/off-grid-output.md) |
 | `GenVoltL1N` | Generator voltage, L1 to neutral. Reads 0 under 10.0 V. | **IR 195** | — | **IR 195** | — | — | [generator](../topics/generator.md) |
 | `GenVoltL2N` | Generator voltage, L2 to neutral. Reads 0 under 10.0 V. | **IR 196** | — | **IR 196** | — | — | [generator](../topics/generator.md) |
 | `PowerSlot` | Power per leg, as the DSP sends it. 197-198: inverter output, L1 and L2. 199-200: the same while power flows in. 201-202: grid export. 203-204: grid import. That each pair is L1 and L2 is inferred. The name is ours. | IR 197-204 | — | IR 197-204 | — | — | [diagnostics](../topics/diagnostics.md) |
-| `Word210` | An internal word, changed on the way out in a way that isn't decoded. The name is ours. | IR 210 | — | IR 210 | IR 210 | — | [diagnostics](../topics/diagnostics.md) |
+| `Word210` | Quick-charge time left, in seconds. HR 234 holds it in minutes. | **IR 210** | — | **IR 210** | IR 210 | — | [diagnostics](../topics/diagnostics.md) |
 | `Peps_port` | Power out of the backup (EPS) port, on-grid and off-grid. | **IR 211** | — | **IR 211** | — | — | [load-power](../topics/load-power.md) |
 | `Pgrid_side` | Load on the grid side: the on-grid load without the smart load (Psmart) and the EPS port (Peps_port). Never negative. | **IR 212** | — | **IR 212** | — | — | [load-power](../topics/load-power.md) |
-| `Word213` | An internal word of unknown meaning. The name is ours. | IR 213 | — | IR 213 | — | — | [diagnostics](../topics/diagnostics.md) |
+| `Word213` | Progress of a firmware update. Bits 0-3 the target, bits 4-7 the stage, bits 8-14 percent, bit 15 set while it runs. | IR 213 | — | IR 213 | — | — | [diagnostics](../topics/diagnostics.md) |
 | `Psmart` | Power out of the port that feeds the smart load. | **IR 232** | — | **IR 232** | IR 232 | — | [ac-couple-smart-load](../topics/ac-couple-smart-load.md) |
 | `Eaccouple_day` | Energy from the AC-coupled PV inverter today. The inverter's own sum of Paccouple. The name is ours. | **IR 233** | — | **IR 233** | IR 233 | — | [ac-couple-smart-load](../topics/ac-couple-smart-load.md) |
 | `Eaccouple_all` | Energy from the AC-coupled PV inverter over the unit's life. The inverter's own sum of Paccouple. The name is ours. | **IR 234** | — | **IR 234** | IR 234 | — | [ac-couple-smart-load](../topics/ac-couple-smart-load.md) |
@@ -168,7 +168,10 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `UnknownTable` | 300 words that are cleared at boot. The name is ours. | IR 600-899 | — | IR 600-899 | — | — | [event-history](../topics/event-history.md) |
 | `VbusN` | Voltage of the negative half of the DC bus. | **IR 554** | — | **IR 554** | — | — | [diagnostics](../topics/diagnostics.md) |
 | `MeterRaw` | Raw values from the meter on UART4, the low word of each. Which quantity each one holds isn't traced. The name is ours. | IR 568-576 | — | IR 568-576 | — | — | [diagnostics](../topics/diagnostics.md) |
-| `EngineeringWord` | An internal word, for diagnosis only. The register file lists where each comes from. Two are understood: IR 583 is the signed Smart Load port power in W, and bit 2 of IR 597 says that the port has engaged. The name is ours. | IR 521-553, 555-567, 577-581, 583-598 | — | IR 521-553, 555-567, 577-581, 583-598 | — | — | [diagnostics](../topics/diagnostics.md) |
+| `BatMakerName` | The first 8 characters of the name that the battery sends over CAN. Two ASCII characters per register, the first in the low byte. | IR 564-567 | — | IR 564-567 | — | — | [diagnostics](../topics/diagnostics.md) |
+| `FanDuty` | How hard each of the four fans is driven. The name is ours. | IR 590-593 | — | — | — | — | [diagnostics](../topics/diagnostics.md) |
+| `GenChargeFlags` | Bit 0 generator cooling down, bit 1 a wait of 2 minutes, bit 2 emergency charge of an almost empty battery, bit 3 generator charging wanted. The name is ours. | IR 598 | — | IR 583 | — | — | [diagnostics](../topics/diagnostics.md) |
+| `EngineeringWord` | An internal word, for diagnosis only. The register file lists where each comes from. Two are understood: IR 583 is the signed Smart Load port power in W, and bit 2 of IR 597 says that the port has engaged. The name is ours. | IR 521-553, 555-563, 577-581, 584-589, 594-597, IR 583 | — | IR 521-553, 555-563, 577-581, 584-589, 594-597, IR 590-593, IR 598 | — | — | [diagnostics](../topics/diagnostics.md) |
 | `PackProtection` | The battery pack's active protections, with the bits of its CAN frame 0x359. | IR 5000+30k x4 | IR 5000+30k x4 | IR 5000+30k x4 | IR 5000+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
 | `PackAlarm` | The battery pack's active alarms, with the bits of its CAN frame 0x359. | IR 5001+30k x4 | IR 5001+30k x4 | IR 5001+30k x4 | IR 5001+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
 | `PackStatus` | How many packs the stack has, and whether this pack may be charged and discharged. | IR 5002+30k x4 | IR 5002+30k x4 | IR 5002+30k x4 | IR 5002+30k x4 | — | [battery-packs](../topics/battery-packs.md) |
@@ -213,7 +216,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `AFCI_MaxArcCH4` | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. | IR 152 | IR 152? | IR 152 | — | — | [arc-fault](../topics/arc-fault.md) |
 | `UptimeSeconds` | Free-running seconds counter that wraps at 65536. | IR 123 | — | IR 123 | — | — | [generator](../topics/generator.md) |
 | `StatusBytes` | Two unrelated status bytes. | IR 124 | — | IR 124 | — | — | [generator](../topics/generator.md) |
-| `ArmFlags` | The communication CPU's own flag word. Only some bits are known. | IR 125 | — | IR 125 | — | — | [generator](../topics/generator.md) |
+| `ArmFlags` | The App's own flags. First register: bit 8 remote stop contact, bit 12 quick charge running, bit 13 DSP link ready, bit 15 inside a generator charging window. Second: bit 3 firmware update running, bit 6 lithium battery full, bit 7 AC charge window, bit 8 AC First window. | IR 125 | — | IR 125 | — | — | [generator](../topics/generator.md) |
 | `InvRecCurrLimit` | Two current limits, one byte each. Manufacturer debug data. | — | IR 142 | — | IR 142 | — | [arc-fault](../topics/arc-fault.md) |
 | `DisChgCurrLimit` | Two current limits, one byte each. Manufacturer debug data. | — | IR 143 | — | IR 143 | — | [arc-fault](../topics/arc-fault.md) |
 | `LimitReason` | Two debug codes, one byte each. The values are undocumented. | — | **IR 144** | — | IR 144 | — | [arc-fault](../topics/arc-fault.md) |

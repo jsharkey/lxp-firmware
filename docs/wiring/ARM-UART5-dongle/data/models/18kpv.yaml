@@ -102,23 +102,23 @@ IR:
   77 b6-15: {field: StatusBits77_6, unit: bits, rating: low}
   78: {field: Word78, rating: low, home_note: "user override: not on home; evidence alone: no, only a `trace18k.py` lead for icon VP `50AC`", note: "A 16-bit word from App 0x17, one byte before."}
   79: {field: BatPackGroups, scale: 1, decimals: 0, rating: low, unconfirmed: true, note: "From App 0x0E the low byte is the number of battery pack groups."}
-  80: {field: BatTypeEcho, rating: low, home_note: "user override: not on home; evidence alone: no, only a `trace18k.py` lead for battery icon VP `5015`", unconfirmed: true}
+  80: {field: BatTypeEcho, rating: medium, home_note: "user override: not on home; evidence alone: no, only a `trace18k.py` lead for battery icon VP `5015`"}
   81: {field: MaxChgCurr, unit: A, scale: 0.1, decimals: 1, rating: very high, traced: true}
   82: {field: MaxDischgCurr, unit: A, scale: 0.1, decimals: 1, rating: very high, traced: true}
   83: {field: ChargeVoltRef, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "From App 0x26, with lead-acid: the charge voltage in use."}
   84: {field: DischgCutVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true}
-  85: {field: BatStatus0_BMS, scale: 1, decimals: 0, rating: low, note: "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known."}
-  86: {field: BatStatus1_BMS, scale: 1, decimals: 0, rating: low, note: "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known."}
-  87: {field: BatStatus2_BMS, scale: 1, decimals: 0, rating: low, note: "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known."}
-  88: {field: BatStatus3_BMS, scale: 1, decimals: 0, rating: low, note: "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known."}
-  89: {field: BatStatus4_BMS, scale: 1, decimals: 0, rating: low, note: "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known."}
-  90: {field: BatStatus5_BMS, scale: 1, decimals: 0, rating: low, note: "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known."}
-  91: {field: BatStatus6_BMS, scale: 1, decimals: 0, rating: low, note: "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known."}
-  92: {field: BatStatus7_BMS, scale: 1, decimals: 0, rating: low, note: "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known."}
-  93: {field: BatStatus8_BMS, scale: 1, decimals: 0, rating: low, note: "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known."}
-  94: {field: BatStatus9_BMS, scale: 1, decimals: 0, rating: low, note: "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known."}
-  95: {field: BatStatus_INV, unit: bits, scale: 1, decimals: 0, rating: low, note: "Bit 0 = charging allowed, bit 1 = discharging allowed, bits 4 and 5 = the battery asks for a forced charge. Read in the code only."}
-  96: {field: BatParallelNum, unit: count, scale: 1, decimals: 0, rating: low, note: "Not traced."}
+  85: {field: BatStatus0_BMS, scale: 1, decimals: 0, rating: low, note: "Alarm bytes from the battery, only for some battery brands (Pylontech-type on RS485, codes 20 and 21 on CAN). They read 0 with EG4 and Lux batteries."}
+  86: {field: BatStatus1_BMS, scale: 1, decimals: 0, rating: low, note: "Alarm bytes from the battery, only for some battery brands (Pylontech-type on RS485, codes 20 and 21 on CAN). They read 0 with EG4 and Lux batteries."}
+  87: {field: BatStatus2_BMS, scale: 1, decimals: 0, rating: low, note: "Alarm bytes from the battery, only for some battery brands (Pylontech-type on RS485, codes 20 and 21 on CAN). They read 0 with EG4 and Lux batteries."}
+  88: {field: BatStatus3_BMS, scale: 1, decimals: 0, rating: low, note: "Alarm bytes from the battery, only for some battery brands (Pylontech-type on RS485, codes 20 and 21 on CAN). They read 0 with EG4 and Lux batteries."}
+  89: {field: BatStatus4_BMS, scale: 1, decimals: 0, rating: low, note: "Alarm bytes from the battery, only for some battery brands (Pylontech-type on RS485, codes 20 and 21 on CAN). They read 0 with EG4 and Lux batteries."}
+  90: {field: BatStatus5_BMS, scale: 1, decimals: 0, rating: medium, note: "What the battery allows. Over CAN: bit 7 charging allowed, bit 6 discharging allowed, bits 5 and 4 the battery is empty and asks for a forced charge; normal is 0xC0. Over RS485 the bits differ: 0 charging allowed, 1 discharging allowed, 2 forced charge, 3 full."}
+  91: {field: BatStatus6_BMS, scale: 1, decimals: 0, rating: medium, note: "Battery protections, first byte. Bit 2 undervoltage, 3 too hot, 4 too cold, 7 discharge current too high. Same as the low byte of IR 99."}
+  92: {field: BatStatus7_BMS, scale: 1, decimals: 0, rating: medium, note: "Battery protections, second byte. Bit 0 charge current too high, bit 3 battery fault. Same as the high byte of IR 99."}
+  93: {field: BatStatus8_BMS, scale: 1, decimals: 0, rating: medium, note: "Battery warnings, first byte. Bit 1 overvoltage, 2 undervoltage, 3 hot, 4 cold, 7 discharge current high. Same as the low byte of IR 100."}
+  94: {field: BatStatus9_BMS, scale: 1, decimals: 0, rating: medium, note: "Battery warnings, second byte. Bit 0 charge current high. Same as the high byte of IR 100."}
+  95: {field: BatStatus_INV, unit: bits, scale: 1, decimals: 0, rating: medium, note: "Bit 0 charging allowed, bit 1 discharging allowed, bit 4 the battery asks for a forced charge."}
+  96: {field: BatParallelNum, unit: count, scale: 1, decimals: 0, rating: medium, note: "From the battery's CAN frame 0x359. 0 with brand codes 5, 14, 17, 20 and 21."}
   97: {field: BatCapacity, unit: Ah, scale: 1, decimals: 0, rating: very high, traced: true}
   98: {field: BatCurrent_BMS, unit: A, scale: 0.1, decimals: 1, rating: very high, traced: true}
   99: {field: FaultCode_BMS, unit: bits, scale: 1, decimals: 0, rating: very high, traced: true}
@@ -127,7 +127,7 @@ IR:
   102: {field: MinCellVolt_BMS, unit: V, scale: 0.001, decimals: 3, rating: very high, traced: true}
   103: {field: MaxCellTemp_BMS, unit: °C, scale: 0.1, decimals: 1, rating: very high, traced: true}
   104: {field: MinCellTemp_BMS, unit: °C, scale: 0.1, decimals: 1, rating: very high, traced: true}
-  105: {field: BMSFWUpdateState, decimals: 0, rating: low, unconfirmed: true, note: "Packed status bytes, not traced. One update-state byte before App 0x13."}
+  105: {field: BMSFWUpdateState, decimals: 0, rating: medium, note: "Bits 4-7 are the dongle module type, bits 8-15 four input pins. One update-state byte before App 0x13."}
   106: {field: CycleCnt_BMS, unit: count, scale: 1, decimals: 0, rating: very high, traced: true, note: "From App 0x13. Before, it is packed status bits."}
   107: {field: BatVoltSample_INV, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true}
   108: {field: T1, unit: °C, scale: 0.1, decimals: 1, rating: high, traced: true, note: "The LCD's T3: the high-voltage DC board, BDC(H)."}

@@ -96,7 +96,7 @@
   },
   "StatusFlags": {
    "name": "Status flags",
-   "description": "A status word. Bit 10 is generator charging active; bit 11 is a confirmation flag that the generator-charge logic tests. The other bits aren't traced.",
+   "description": "Battery and charging flags from the DSP. Bit 0 battery present, bits 1 and 5 battery low by voltage and SOC, bits 2 and 3 cut-off by voltage and SOC, bits 4 and 6 battery voltage too high, bit 10 generator charging wanted, bit 11 discharging allowed, bit 12 charging allowed, bit 13 grid charging wanted, bit 14 generator charging wanted, bit 15 on-grid discharge ended.",
    "topic": "grid",
    "source": "firmware trace"
   },
@@ -396,7 +396,7 @@
   },
   "Uart4Status": {
    "name": "UART4 status bits",
-   "description": "Status bits of the devices on UART4. Bit 0 is set while frames arrive from the AFCI board; the others come from the meter code. The name is ours.",
+   "description": "Status bits. Bit 0 is set once a good message has arrived on UART4, bit 13 when the fan test has passed. The others belong to the factory calibration. The name is ours.",
    "topic": "diagnostics",
    "source": "firmware trace"
   },
@@ -473,7 +473,7 @@
   },
   "StatusBits76": {
    "name": "Internal status bits",
-   "description": "Internal status bits of unknown meaning. The name is ours.",
+   "description": "Internal status bits. Bits 2 and 3: the grid self-test has finished and passed. Bits 0 and 1 are set by a register write or the screen. The name is ours.",
    "topic": "diagnostics",
    "source": "firmware trace"
   },
@@ -533,7 +533,7 @@
   },
   "BatTypeEcho": {
    "name": "Battery type copy",
-   "description": "A packed copy of battery bits from HR 0, plus two more fields. Reading them as battery type and lithium brand is a guess. The name is ours.",
+   "description": "Battery type (bits 0-1) and brand (bits 2-6), a copy of the settings in HR 0. Bit 8 is set when the inverter talks to the battery over RS485. The name is ours.",
    "topic": "diagnostics",
    "source": "firmware trace"
   },
@@ -581,35 +581,35 @@
   },
   "BatStatus3_BMS": {
    "name": "BMS protection bits (copy)",
-   "description": "The Modbus PDF only calls it BMS status 3. Where it is traced, it holds the same bits as FaultCode_BMS (IR 99).",
+   "description": "The Modbus PDF only calls it BMS status 3. On some models it follows FaultCode_BMS (IR 99), on others it holds alarm bits of some battery brands only.",
    "topic": "bms",
    "source": "black-box test"
   },
   "BatStatus4_BMS": {
    "name": "BMS alarm bits (copy)",
-   "description": "The Modbus PDF only calls it BMS status 4. Where it is traced, it holds the same bits as WarningCode_BMS (IR 100).",
+   "description": "The Modbus PDF only calls it BMS status 4. On some models it follows WarningCode_BMS (IR 100), on others it holds alarm bits of some battery brands only.",
    "topic": "bms",
    "source": "black-box test"
   },
-  "SafetyWord1": {
-   "name": "Safety processor word 1",
-   "description": "A status word from the safety processor, not from the battery. Its meaning isn't known.",
+  "DspStatus1": {
+   "name": "DSP state bits",
+   "description": "State bits of the inverter's own DSP. The first register: bit 0 charging from AC, bit 1 fault, bit 4 grid good, bits 6-7 AC source (1 grid, 2 generator), bit 12 off-grid output allowed, bits 13-14 AC relay (0 open, 1 on grid, 2 on generator), bit 15 generator good. The second: bit 3 battery converter running, bit 11 running allowed, bits 12-13 inverter stage (0 off, 1 starting, 2 running), bit 15 no output lockout. The Modbus PDF calls them BMS status 5 and 6, which is wrong.",
    "words": 2,
    "high_first": true,
    "topic": "bms",
    "source": "firmware trace"
   },
-  "SafetyWord2": {
-   "name": "Safety processor word 2",
-   "description": "A status word from the safety processor, not from the battery. Its meaning isn't known.",
+  "DspStatus2": {
+   "name": "DSP grid check bits",
+   "description": "The DSP's own checks of the AC inputs. The first register: bits 6 and 7 grid and generator relay check failed, bits 8 and 9 relay check done and passed, kept only on-grid. The second: bits 0 and 1 grid voltage and frequency out of range, bit 5 grid voltage present, bit 11 set only off-grid. The Modbus PDF calls them BMS status 7 and 8, which is wrong.",
    "words": 2,
    "high_first": true,
    "topic": "bms",
    "source": "firmware trace"
   },
-  "SafetyWord3": {
-   "name": "Safety processor word 3",
-   "description": "A status word from the safety processor, not from the battery. Its meaning isn't known.",
+  "AppRequest": {
+   "name": "Requests to the DSP",
+   "description": "What the App asks of the DSP, echoed back by it. Bit 0 run, bit 3 AC charging, bit 4 AC First window, bit 12 AC charge window, even when not charging, bit 13 generator charging. The Modbus PDF calls it BMS status 9, which is wrong.",
    "topic": "bms",
    "source": "firmware trace"
   },
@@ -813,7 +813,7 @@
   },
   "BMSFWUpdateState": {
    "name": "BMS firmware update state",
-   "description": "The Modbus PDF's name: 1 upgrading, 2 successful, 3 failed. No model is known to serve it.",
+   "description": "Status flags. Bits 0-1 are the battery firmware update: 1 running, 2 done, 3 failed. Bits 2 and 3 belong to the generator: cooling down, and start wanted.",
    "topic": "bms",
    "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
   },
@@ -906,7 +906,7 @@
   },
   "StatusBits174": {
    "name": "Internal status bits",
-   "description": "Internal status bits of unknown meaning. The name is ours.",
+   "description": "Internal status bits. Bit 8 copies an input contact, bit 9 is on while the generator start contact is closed, bit 15 is set at boot. The name is ours.",
    "topic": "diagnostics",
    "source": "firmware trace"
   },
@@ -941,8 +941,8 @@
    "source": "firmware trace"
   },
   "Word210": {
-   "name": "Unknown word 210",
-   "description": "An internal word, changed on the way out in a way that isn't decoded. The name is ours.",
+   "name": "Quick charge time left",
+   "description": "Quick-charge time left, in seconds. HR 234 holds it in minutes.",
    "topic": "diagnostics",
    "source": "firmware trace"
   },
@@ -959,8 +959,8 @@
    "source": "firmware trace + HMI label (untraced)"
   },
   "Word213": {
-   "name": "Unknown word 213",
-   "description": "An internal word of unknown meaning. The name is ours.",
+   "name": "Firmware update progress",
+   "description": "Progress of a firmware update. Bits 0-3 the target, bits 4-7 the stage, bits 8-14 percent, bit 15 set while it runs.",
    "topic": "diagnostics",
    "source": "firmware trace"
   },
@@ -1128,6 +1128,24 @@
   "MeterRaw": {
    "name": "Meter raw values",
    "description": "Raw values from the meter on UART4, the low word of each. Which quantity each one holds isn't traced. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "BatMakerName": {
+   "name": "Battery maker's name",
+   "description": "The first 8 characters of the name that the battery sends over CAN. Two ASCII characters per register, the first in the low byte.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "FanDuty": {
+   "name": "Fan duty",
+   "description": "How hard each of the four fans is driven. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "GenChargeFlags": {
+   "name": "Generator charging flags",
+   "description": "Bit 0 generator cooling down, bit 1 a wait of 2 minutes, bit 2 emergency charge of an almost empty battery, bit 3 generator charging wanted. The name is ours.",
    "topic": "diagnostics",
    "source": "firmware trace"
   },
@@ -1492,7 +1510,7 @@
   },
   "ArmFlags": {
    "name": "ARM flag word",
-   "description": "The communication CPU's own flag word. Only some bits are known.",
+   "description": "The App's own flags. First register: bit 8 remote stop contact, bit 12 quick charge running, bit 13 DSP link ready, bit 15 inside a generator charging window. Second: bit 3 firmware update running, bit 6 lithium battery full, bit 7 AC charge window, bit 8 AC First window.",
    "words": 2,
    "topic": "generator",
    "source": "firmware trace"
@@ -5327,8 +5345,8 @@
      "words": 1,
      "field": "StatusFlags",
      "unit": "bits",
-     "rating": "low",
-     "note": "Seen on two real units: bit 13 is set while AC charging, and bit 12 always equals IR 95 bit 0.",
+     "rating": "medium",
+     "note": "Bit 12 usually equals IR 95 bit 0, because charging needs the battery's permission.",
      "high": false
     },
     {
@@ -5397,7 +5415,7 @@
       "name": "high",
       "scale": "low"
      },
-     "note": "The safety CPU's word, passed on untouched.",
+     "note": "Always 0: nothing was found that writes it.",
      "high": false
     },
     {
@@ -6056,7 +6074,7 @@
      "register": 68,
      "words": 1,
      "field": "Uart4Status",
-     "rating": "low",
+     "rating": "medium",
      "high": false
     },
     {
@@ -6179,8 +6197,7 @@
      "register": 76,
      "words": 1,
      "field": "StatusBits76",
-     "rating": "low",
-     "note": "Bit 0 is set by an HMI handler. Bits 2 and 3 follow fault bits.",
+     "rating": "medium",
      "high": false
     },
     {
@@ -6286,8 +6303,8 @@
      "words": 1,
      "field": "BatTypeEcho",
      "rating": "low",
-     "home_note": "user override: not on home; evidence alone: no",
-     "note": "Bits 0-1 are HR 0 bits 8-9. Bits 2-6 are HR 0 bits 10-14.",
+     "home_note": "Bit 9 is part of the RS485 flag too.",
+     "note": "Bit 9 is part of the RS485 flag too.",
      "high": false
     },
     {
@@ -6350,7 +6367,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "note": "Never filled in: reads 0.",
+     "note": "Alarm bytes from the battery, only for some battery brands. They read 0 with EG4 batteries.",
      "high": false
     },
     {
@@ -6361,7 +6378,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "note": "Never filled in: reads 0.",
+     "note": "Alarm bytes from the battery, only for some battery brands. They read 0 with EG4 batteries.",
      "high": false
     },
     {
@@ -6373,7 +6390,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "note": "Bit 15 = charging allowed, bit 14 = discharging allowed, bits 13 and 12 = the battery asks for a forced charge. Bits 0-7 aren't settled.",
+     "note": "High byte: what the battery allows (0x80 charging, 0x40 discharging, 0x30 empty, asks for a forced charge; over RS485 the bits differ). Low byte: the App's own summary, before its last limits.",
      "high": true
     },
     {
@@ -6385,6 +6402,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "medium",
+     "note": "Battery protections. Bit 2 undervoltage, 3 too hot, 4 too cold, 7 discharge current too high, 8 charge current too high, 11 battery fault. The first alarm is held for a while; IR 99 is the live value.",
      "high": false
     },
     {
@@ -6396,39 +6414,37 @@
      "scale": 1,
      "decimals": 0,
      "rating": "medium",
+     "note": "Battery warnings. Bit 1 overvoltage, 2 undervoltage, 3 hot, 4 cold, 7 discharge current high, 8 charge current high. The first warning is held for a while; IR 100 is the live value.",
      "high": false
     },
     {
      "space": "IR",
      "register": 90,
      "words": 2,
-     "field": "SafetyWord1",
-     "scale": 1,
-     "decimals": 0,
-     "rating": "low",
-     "note": "Seen on two real units: IR 90 bit 0 is set while AC charging, and IR 90 bits 2, 3 and 13 are clear while off-grid.",
+     "field": "DspStatus1",
+     "unit": "bits",
+     "rating": "medium",
+     "note": "Matches what two real units showed.",
      "high": false
     },
     {
      "space": "IR",
      "register": 92,
      "words": 2,
-     "field": "SafetyWord2",
-     "scale": 1,
-     "decimals": 0,
-     "rating": "low",
-     "note": "Seen on two real units: off-grid, IR 92 bits 8-9 are clear and IR 93 bit 11 is set.",
+     "field": "DspStatus2",
+     "unit": "bits",
+     "rating": "medium",
+     "note": "Matches what two real units showed.",
      "high": false
     },
     {
      "space": "IR",
      "register": 94,
      "words": 1,
-     "field": "SafetyWord3",
-     "scale": 1,
-     "decimals": 0,
-     "rating": "low",
-     "note": "Seen on two real units: bits 3 and 12 are set during the AC charge window, even when not charging. Bit 4 is clear while off-grid.",
+     "field": "AppRequest",
+     "unit": "bits",
+     "rating": "medium",
+     "note": "Bits 3 and 12 match what two real units showed.",
      "high": false
     },
     {
@@ -6441,7 +6457,7 @@
      "decimals": 0,
      "rating": "high",
      "traced": true,
-     "note": "0x10 is set by bit 4 or 5 of the battery's 0x35C request flags, 0x02 by bit 6 and 0x01 by bit 7. Lead-acid: 3.",
+     "note": "Bit 0 charging allowed, bit 1 discharging allowed, bit 4 the battery asks for a forced charge. The inverter also clears bit 0 itself, for example when the battery is full. Lead-acid: 3.",
      "high": true
     },
     {
@@ -6720,7 +6736,7 @@
      "words": 2,
      "field": "ArmFlags",
      "unit": "bits",
-     "rating": "low",
+     "rating": "medium",
      "high": false
     },
     {
@@ -7036,7 +7052,7 @@
      "register": 174,
      "words": 1,
      "field": "StatusBits174",
-     "rating": "low",
+     "rating": "medium",
      "note": "Bit 15 is set at boot. Bit 8 copies an internal flag.",
      "high": false
     },
@@ -7114,8 +7130,11 @@
      "register": 210,
      "words": 1,
      "field": "Word210",
-     "rating": "low",
-     "high": false
+     "unit": "s",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -7144,7 +7163,8 @@
      "register": 213,
      "words": 1,
      "field": "Word213",
-     "rating": "low",
+     "unit": "bits",
+     "rating": "medium",
      "high": false
     },
     {
@@ -7181,7 +7201,7 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "note": "Not checked on a real unit yet.",
+     "note": "IR 210 counts it down, in seconds.",
      "high": true
     },
     {
@@ -7411,34 +7431,73 @@
       561,
       562,
       563,
-      564,
-      565,
-      566,
-      567,
       577,
       578,
       579,
       580,
       581,
-      583,
       584,
       585,
       586,
       587,
       588,
       589,
-      590,
-      591,
-      592,
-      593,
       594,
       595,
       596,
-      597,
-      598
+      597
      ],
      "field": "EngineeringWord",
      "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 583,
+     "words": 1,
+     "field": "EngineeringWord",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 564,
+     "words": 1,
+     "registers": [
+      564,
+      565,
+      566,
+      567
+     ],
+     "field": "BatMakerName",
+     "unit": "ASCII",
+     "rating": "medium",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 590,
+     "words": 1,
+     "registers": [
+      590,
+      591,
+      592,
+      593
+     ],
+     "field": "FanDuty",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "medium",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 598,
+     "words": 1,
+     "field": "GenChargeFlags",
+     "unit": "bits",
+     "rating": "medium",
      "high": false
     },
     {
@@ -11800,7 +11859,7 @@
       "app": "400-500"
      },
      "default": 440,
-     "note": "What raises the warning isn't traced.",
+     "note": "Raises the low-battery warning, IR 14 bit 1.",
      "high": true,
      "tranche": "4 volt-cutoff",
      "offer": [
@@ -11826,7 +11885,7 @@
       "app": "0-90"
      },
      "default": 20,
-     "note": "What raises the warning isn't traced. App 0x03-0x04 accept at most 90.",
+     "note": "Raises the low-battery warning, IR 14 bit 1. App 0x03-0x04 accept at most 90.",
      "high": true,
      "tranche": "4 soc-cutoff",
      "offer": [
@@ -13604,20 +13663,8 @@
       "why": "Uptime. The variable is the same; the counting wasn't run."
      },
      {
-      "reg": "IR 125-126",
-      "why": "Same flag word, and most bits agree in the runs, but bit 15 of IR 125 is set after boot only on 07 (0x8901 against 0x0901). What sets it isn't found."
-     },
-     {
-      "reg": "IR 174",
-      "why": "Bit 15 is set at boot on all. Bit 8 is new on 07 and copies an internal flag; its meaning isn't traced."
-     },
-     {
-      "reg": "IR 210, 213, 590-593, 597-598",
-      "why": "New registers whose meaning isn't traced."
-     },
-     {
-      "reg": "IR 524, 577-578",
-      "why": "Served as constants without a variable. Only the value 0 was seen."
+      "reg": "IR 524",
+      "why": "Served as a constant without a variable. Only the value 0 was seen."
      },
      {
       "reg": "IR 589",
@@ -13632,7 +13679,7 @@
       "why": "Limits, defaults and storage are the same (emulated), but the fan and display code that uses them was rebuilt at 05. The effect wasn't compared."
      },
      {
-      "reg": "HR 225, 234, 255",
+      "reg": "HR 225, 255",
       "why": "No use found."
      },
      {
@@ -13644,8 +13691,16 @@
       "why": "DSP 0x09 has the new reconnect delay as on the 6000XP, for grid default 8 and 16 only. But no code was found that stores the two times in this image, and App 0x07 doesn't send them. So the delay stays at its start value, which wasn't read."
      },
      {
+      "reg": "IR 125-126, 174",
+      "why": "The bits are listed for App 0x07 (docs/71). IR 125 bit 15 is the generator charging window, whose settings HR 256-259 are new on 07, and IR 174 bit 8, new on 07, copies an input contact. The other bits agree in the runs but weren't compared one by one."
+     },
+     {
+      "reg": "IR 577-578",
+      "why": "Constants 27 and 0 on App 0x07. Older versions weren't run."
+     },
+     {
       "reg": "IR 14, 90-93, 532-535",
-      "why": "Flag words. The bits that feed published registers were followed. A full list per bit wasn't made."
+      "why": "Flag words. The bits are listed for App 0x07 and DSP 0x09 (docs/71). Which of them older versions lack wasn't compared one by one."
      }
     ],
     "changes": [
@@ -13806,7 +13861,7 @@
       "at": 7,
       "kind": "added",
       "before": "Reads 0.",
-      "now": "The word of HR 234.",
+      "now": "Quick-charge time left: HR 234 x 60, in seconds.",
       "client": false,
       "proof": "emulated"
      },
@@ -15715,9 +15770,8 @@
      "register": 80,
      "words": 1,
      "field": "BatTypeEcho",
-     "rating": "low",
+     "rating": "medium",
      "home_note": "user override: not on home; evidence alone: no, only a `trace18k.py` lead for battery icon VP `5015`",
-     "unconfirmed": true,
      "high": false
     },
     {
@@ -15777,7 +15831,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "note": "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known.",
+     "note": "Alarm bytes from the battery, only for some battery brands (Pylontech-type on RS485, codes 20 and 21 on CAN). They read 0 with EG4 and Lux batteries.",
      "high": false
     },
     {
@@ -15788,7 +15842,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "note": "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known.",
+     "note": "Alarm bytes from the battery, only for some battery brands (Pylontech-type on RS485, codes 20 and 21 on CAN). They read 0 with EG4 and Lux batteries.",
      "high": false
     },
     {
@@ -15799,7 +15853,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "note": "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known.",
+     "note": "Alarm bytes from the battery, only for some battery brands (Pylontech-type on RS485, codes 20 and 21 on CAN). They read 0 with EG4 and Lux batteries.",
      "high": false
     },
     {
@@ -15810,7 +15864,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "note": "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known.",
+     "note": "Alarm bytes from the battery, only for some battery brands (Pylontech-type on RS485, codes 20 and 21 on CAN). They read 0 with EG4 and Lux batteries.",
      "high": false
     },
     {
@@ -15821,7 +15875,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "note": "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known.",
+     "note": "Alarm bytes from the battery, only for some battery brands (Pylontech-type on RS485, codes 20 and 21 on CAN). They read 0 with EG4 and Lux batteries.",
      "high": false
     },
     {
@@ -15831,8 +15885,8 @@
      "field": "BatStatus5_BMS",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
-     "note": "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known.",
+     "rating": "medium",
+     "note": "What the battery allows. Over CAN: bit 7 charging allowed, bit 6 discharging allowed, bits 5 and 4 the battery is empty and asks for a forced charge; normal is 0xC0. Over RS485 the bits differ: 0 charging allowed, 1 discharging allowed, 2 forced charge, 3 full.",
      "high": false
     },
     {
@@ -15842,8 +15896,8 @@
      "field": "BatStatus6_BMS",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
-     "note": "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known.",
+     "rating": "medium",
+     "note": "Battery protections, first byte. Bit 2 undervoltage, 3 too hot, 4 too cold, 7 discharge current too high. Same as the low byte of IR 99.",
      "high": false
     },
     {
@@ -15853,8 +15907,8 @@
      "field": "BatStatus7_BMS",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
-     "note": "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known.",
+     "rating": "medium",
+     "note": "Battery protections, second byte. Bit 0 charge current too high, bit 3 battery fault. Same as the high byte of IR 99.",
      "high": false
     },
     {
@@ -15864,8 +15918,8 @@
      "field": "BatStatus8_BMS",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
-     "note": "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known.",
+     "rating": "medium",
+     "note": "Battery warnings, first byte. Bit 1 overvoltage, 2 undervoltage, 3 hot, 4 cold, 7 discharge current high. Same as the low byte of IR 100.",
      "high": false
     },
     {
@@ -15875,8 +15929,8 @@
      "field": "BatStatus9_BMS",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
-     "note": "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known.",
+     "rating": "medium",
+     "note": "Battery warnings, second byte. Bit 0 charge current high. Same as the high byte of IR 100.",
      "high": false
     },
     {
@@ -15887,8 +15941,8 @@
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
-     "note": "Bit 0 = charging allowed, bit 1 = discharging allowed, bits 4 and 5 = the battery asks for a forced charge. Read in the code only.",
+     "rating": "medium",
+     "note": "Bit 0 charging allowed, bit 1 discharging allowed, bit 4 the battery asks for a forced charge.",
      "high": false
     },
     {
@@ -15899,8 +15953,8 @@
      "unit": "count",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
-     "note": "Not traced.",
+     "rating": "medium",
+     "note": "From the battery's CAN frame 0x359. 0 with brand codes 5, 14, 17, 20 and 21.",
      "high": false
     },
     {
@@ -16005,9 +16059,8 @@
      "words": 1,
      "field": "BMSFWUpdateState",
      "decimals": 0,
-     "rating": "low",
-     "unconfirmed": true,
-     "note": "Packed status bytes, not traced. One update-state byte before App 0x13.",
+     "rating": "medium",
+     "note": "Bits 4-7 are the dongle module type, bits 8-15 four input pins. One update-state byte before App 0x13.",
      "high": false
     },
     {
@@ -26812,8 +26865,8 @@
      "words": 1,
      "field": "StatusFlags",
      "unit": "bits",
-     "rating": "low",
-     "note": "A flag word, not a voltage: bits 1, 2, 3 and 5 are low-battery flags, bit 10 follows the generator, bits 13 and 14 the grid and generator inputs.",
+     "rating": "medium",
+     "note": "The same bits as on the 12000XP. A flag word, not a voltage.",
      "high": false
     },
     {
@@ -26872,7 +26925,7 @@
      "scale": 0.001,
      "decimals": 3,
      "rating": "low",
-     "note": "Its source isn't traced.",
+     "note": "Always 0: nothing was found that writes it.",
      "high": false
     },
     {
@@ -27292,8 +27345,7 @@
      "register": 68,
      "words": 1,
      "field": "Uart4Status",
-     "rating": "low",
-     "unconfirmed": true,
+     "rating": "medium",
      "high": false
     },
     {
@@ -27414,8 +27466,7 @@
      "register": 76,
      "words": 1,
      "field": "StatusBits76",
-     "rating": "low",
-     "unconfirmed": true,
+     "rating": "medium",
      "high": false
     },
     {
@@ -27518,8 +27569,7 @@
      "register": 80,
      "words": 1,
      "field": "BatTypeEcho",
-     "rating": "low",
-     "unconfirmed": true,
+     "rating": "medium",
      "high": false
     },
     {
@@ -27578,7 +27628,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "note": "Not traced.",
+     "note": "Alarm bytes from the battery, only for some battery brands. They read 0 with EG4 batteries.",
      "high": false
     },
     {
@@ -27589,7 +27639,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "note": "Not traced.",
+     "note": "Alarm bytes from the battery, only for some battery brands. They read 0 with EG4 batteries.",
      "high": false
     },
     {
@@ -27601,7 +27651,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "note": "Bit 15 = charging allowed, bit 14 = discharging allowed, bits 13 and 12 = the battery asks for a forced charge. From App 0x10 bits 0-7 are the App's summary: 0x01 and 0x02 charging and discharging allowed, 0x10 and 0x20 forced charge. Brands 0, 1 and 6 with the second protocol keep the battery's raw byte.",
+     "note": "High byte: what the battery allows (0x80 charging, 0x40 discharging, 0x30 empty, asks for a forced charge; over RS485 the bits differ). Low byte: the App's own summary, before its last limits. Older Apps than 0x10 put the battery's raw byte there.",
      "high": true
     },
     {
@@ -27612,8 +27662,8 @@
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
-     "note": "Not traced.",
+     "rating": "medium",
+     "note": "Battery protections. Bit 2 undervoltage, 3 too hot, 4 too cold, 7 discharge current too high, 8 charge current too high, 11 battery fault. The first alarm is held for a while; IR 99 is the live value.",
      "high": false
     },
     {
@@ -27624,63 +27674,38 @@
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
-     "note": "Not traced.",
+     "rating": "medium",
+     "note": "Battery warnings. Bit 1 overvoltage, 2 undervoltage, 3 hot, 4 cold, 7 discharge current high, 8 charge current high. The first warning is held for a while; IR 100 is the live value.",
      "high": false
     },
     {
      "space": "IR",
      "register": 90,
-     "words": 1,
-     "field": "BatStatus5_BMS",
-     "scale": 1,
-     "decimals": 0,
-     "rating": "low",
-     "unconfirmed": true,
-     "high": false
-    },
-    {
-     "space": "IR",
-     "register": 91,
-     "words": 1,
-     "field": "BatStatus6_BMS",
-     "scale": 1,
-     "decimals": 0,
-     "rating": "low",
-     "unconfirmed": true,
+     "words": 2,
+     "field": "DspStatus1",
+     "unit": "bits",
+     "rating": "medium",
+     "note": "The same bits as on the 12000XP.",
      "high": false
     },
     {
      "space": "IR",
      "register": 92,
-     "words": 1,
-     "field": "BatStatus7_BMS",
-     "scale": 1,
-     "decimals": 0,
-     "rating": "low",
-     "unconfirmed": true,
-     "high": false
-    },
-    {
-     "space": "IR",
-     "register": 93,
-     "words": 1,
-     "field": "BatStatus8_BMS",
-     "scale": 1,
-     "decimals": 0,
-     "rating": "low",
-     "unconfirmed": true,
+     "words": 2,
+     "field": "DspStatus2",
+     "unit": "bits",
+     "rating": "medium",
+     "note": "The same bits as on the 12000XP.",
      "high": false
     },
     {
      "space": "IR",
      "register": 94,
      "words": 1,
-     "field": "BatStatus9_BMS",
-     "scale": 1,
-     "decimals": 0,
-     "rating": "low",
-     "unconfirmed": true,
+     "field": "AppRequest",
+     "unit": "bits",
+     "rating": "medium",
+     "note": "The same bits as on the 12000XP, except bits 5, 6, 10 and 11.",
      "high": false
     },
     {
@@ -27691,7 +27716,8 @@
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
+     "note": "Bit 0 charging allowed, bit 1 discharging allowed, bit 4 the battery asks for a forced charge. The inverter also clears bit 0 itself, for example when the battery is full.",
      "high": false
     },
     {
@@ -27962,7 +27988,7 @@
      "words": 2,
      "field": "ArmFlags",
      "unit": "bits",
-     "rating": "low",
+     "rating": "medium",
      "high": false
     },
     {
@@ -28278,8 +28304,7 @@
      "register": 174,
      "words": 1,
      "field": "StatusBits174",
-     "rating": "low",
-     "unconfirmed": true,
+     "rating": "medium",
      "high": false
     },
     {
@@ -28360,8 +28385,11 @@
      "register": 210,
      "words": 1,
      "field": "Word210",
-     "rating": "low",
-     "high": false
+     "unit": "s",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -28390,7 +28418,8 @@
      "register": 213,
      "words": 1,
      "field": "Word213",
-     "rating": "low",
+     "unit": "bits",
+     "rating": "medium",
      "high": false
     },
     {
@@ -28429,10 +28458,10 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "low",
+     "rating": "high",
      "override": "high",
      "provisional": true,
-     "note": "The rating waits for a test on a real unit.",
+     "note": "IR 210 counts it down, in seconds.",
      "high": true
     },
     {
@@ -28662,34 +28691,70 @@
       561,
       562,
       563,
-      564,
-      565,
-      566,
-      567,
       577,
       578,
       579,
       580,
       581,
-      583,
       584,
       585,
       586,
       587,
       588,
       589,
-      590,
-      591,
-      592,
-      593,
       594,
       595,
       596,
-      597,
-      598
+      597
      ],
      "field": "EngineeringWord",
      "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 564,
+     "words": 1,
+     "registers": [
+      564,
+      565,
+      566,
+      567
+     ],
+     "field": "BatMakerName",
+     "unit": "ASCII",
+     "rating": "medium",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 590,
+     "words": 1,
+     "registers": [
+      590,
+      591,
+      592,
+      593
+     ],
+     "field": "EngineeringWord",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 598,
+     "words": 1,
+     "field": "EngineeringWord",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 583,
+     "words": 1,
+     "field": "GenChargeFlags",
+     "unit": "bits",
+     "rating": "medium",
      "high": false
     },
     {
@@ -32939,7 +33004,7 @@
       "app": "400-500"
      },
      "default": 440,
-     "note": "What raises the warning isn't traced.",
+     "note": "Raises the low-battery warning, IR 14 bit 1.",
      "high": true,
      "tranche": "4 volt-cutoff",
      "offer": [
@@ -32963,7 +33028,7 @@
       "app": "0-90"
      },
      "default": 20,
-     "note": "What raises the warning isn't traced.",
+     "note": "Raises the low-battery warning, IR 14 bit 1.",
      "high": true,
      "tranche": "4 soc-cutoff",
      "offer": [
@@ -34646,8 +34711,12 @@
       "why": "side effects of standard 1 and 5 come from reading"
      },
      {
-      "reg": "IR 19, 565-567",
-      "why": "same variable and transform everywhere, but nothing that fills them was found on any version"
+      "reg": "IR 19",
+      "why": "same variable and transform everywhere, but nothing that fills it was found on any version"
+     },
+     {
+      "reg": "IR 565-567",
+      "why": "The battery maker's name from CAN on App 0x12 (docs/71). Same variable and transform everywhere, but the code that fills it was only read on 0x12."
      },
      {
       "reg": "IR 210, 213, 583, 586-587",
@@ -34655,7 +34724,7 @@
      },
      {
       "reg": "IR 14, 90-93, 532-535, 585, 589",
-      "why": "Flag words. Their setters were compared, and the changes named above are the main ones. A full list per bit wasn't made, since the docs don't publish these registers. IR 585 and 589 are frame header bytes 0x11-0x13: 0x11 holds one flag bit up to DSP 0x0D and a full byte from 0x0E, and 0x12 and 0x13 are sent from DSP 0x12 on."
+      "why": "Flag words. Their setters were compared, and the changes named above are the main ones. The bits are listed for App and DSP 0x12 (docs/71), not one by one for each version. IR 585 and 589 are frame header bytes 0x11-0x13: 0x11 holds one flag bit up to DSP 0x0D and a full byte from 0x0E, and 0x12 and 0x13 are sent from DSP 0x12 on."
      },
      {
       "reg": "HR 23-24",
@@ -37125,7 +37194,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "note": "From the battery's CAN frame 0x35A, on battery brand 21 only.",
+     "note": "Alarm bytes from the battery, only for some battery brands (codes 20, 21 and 28). They read 0 with EG4 and Lux batteries.",
      "high": false
     },
     {
@@ -37136,7 +37205,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "note": "From the battery's CAN frame 0x35A, on battery brand 21 only.",
+     "note": "Alarm bytes from the battery, only for some battery brands (codes 20, 21 and 28). They read 0 with EG4 and Lux batteries.",
      "high": false
     },
     {
@@ -37148,7 +37217,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "note": "From the battery's CAN frame 0x35A, on battery brand 21 only.",
+     "note": "Alarm bytes from the battery, only for some battery brands (codes 20, 21 and 28). They read 0 with EG4 and Lux batteries.",
      "high": false
     },
     {
@@ -37160,7 +37229,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "note": "From the battery's CAN frame 0x35A, on battery brand 21 only.",
+     "note": "Alarm bytes from the battery, only for some battery brands (codes 20, 21 and 28). They read 0 with EG4 and Lux batteries.",
      "high": false
     },
     {
@@ -37172,7 +37241,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "note": "From the battery's CAN frame 0x35A, on battery brand 21 only.",
+     "note": "Alarm bytes from the battery, only for some battery brands (codes 20, 21 and 28). They read 0 with EG4 and Lux batteries.",
      "high": false
     },
     {
@@ -37182,8 +37251,8 @@
      "field": "BatStatus5_BMS",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
-     "note": "From the battery's CAN status bytes. The bits aren't known.",
+     "rating": "medium",
+     "note": "What the battery allows. Over CAN: bit 7 charging allowed, bit 6 discharging allowed, bits 5 and 4 the battery is empty and asks for a forced charge; normal is 0xC0.",
      "high": false
     },
     {
@@ -37193,8 +37262,8 @@
      "field": "BatStatus6_BMS",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
-     "note": "From the battery's CAN status bytes. The bits aren't known.",
+     "rating": "medium",
+     "note": "Battery protections, first byte. Bit 2 undervoltage, 3 too hot, 4 too cold, 7 discharge current too high. Same as the low byte of IR 99.",
      "high": false
     },
     {
@@ -37204,8 +37273,8 @@
      "field": "BatStatus7_BMS",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
-     "note": "From the battery's CAN status bytes. The bits aren't known.",
+     "rating": "medium",
+     "note": "Battery protections, second byte. Bit 0 charge current too high, bit 3 battery fault. Same as the high byte of IR 99.",
      "high": false
     },
     {
@@ -37215,8 +37284,8 @@
      "field": "BatStatus8_BMS",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
-     "note": "From the battery's CAN status bytes. The bits aren't known.",
+     "rating": "medium",
+     "note": "Battery warnings, first byte. Bit 1 overvoltage, 2 undervoltage, 3 hot, 4 cold, 7 discharge current high. Same as the low byte of IR 100.",
      "high": false
     },
     {
@@ -37226,8 +37295,8 @@
      "field": "BatStatus9_BMS",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
-     "note": "From the battery's CAN status bytes. The bits aren't known.",
+     "rating": "medium",
+     "note": "Battery warnings, second byte. Bit 0 charge current high. Same as the high byte of IR 100.",
      "high": false
     },
     {
@@ -37238,8 +37307,8 @@
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
-     "note": "Not traced.",
+     "rating": "medium",
+     "note": "Bit 0 charging allowed, bit 1 discharging allowed, bit 4 the battery asks for a forced charge.",
      "high": false
     },
     {
@@ -37251,7 +37320,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "medium",
-     "note": "From the battery's CAN frame 0x359.",
+     "note": "From the battery's CAN frame 0x359. 0 with brand codes 5, 14, 17, 20 and 21.",
      "high": false
     },
     {
@@ -37351,8 +37420,7 @@
      "field": "BMSFWUpdateState",
      "decimals": 0,
      "rating": "low",
-     "unconfirmed": true,
-     "note": "Four bytes from the battery-update code. The codes 1-3 weren't confirmed.",
+     "note": "The same layout as on the 18kPV, read in the code only.",
      "high": false
     },
     {

@@ -21,7 +21,7 @@
 | IR 16 | Pinv | Inverter output power | Power from DC to AC that the inverter puts out on its AC side. **12000XP:** The positive half of one signed word, so it is 0 while Prec isn't. **18kPV:** Non-zero only in states that invert. | HMI trace |
 | IR 17 | Prec | AC-charging power | Power that the inverter draws from its AC side to charge the battery. **12000XP:** The negative half of the word Pinv comes from. **18kPV:** Non-zero only in states that charge from AC. | HMI trace |
 | IR 18 | IinvRMS | Inverter output current | Inverter output current, RMS. Which point of the circuit it measures isn't traced. **12000XP:** Moves in steps of 0.1 A. **18kPV:** Its source isn't traced. **6000XP:** Moves in steps of 0.1 A. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 19 | PF | Power factor | Power factor, encoded in two ranges by the Modbus PDF: 0-1000 is x / 1000, and 1000-2000 is (1000 - x) / 1000, taken as the other sign. The encoding is untested on the inverters with a screen. **12000XP:** The safety CPU's word, passed on untouched. **18kPV:** Not a measurement: the DSP sends a fixed 2000 from version 0x0E on. Only DSP 0x09 sends a real value, the power factor it was told to keep. **6000XP:** Its source isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 19 | PF | Power factor | Power factor, encoded in two ranges by the Modbus PDF: 0-1000 is x / 1000, and 1000-2000 is (1000 - x) / 1000, taken as the other sign. The encoding is untested on the inverters with a screen. **12000XP:** Always 0: nothing was found that writes it. **18kPV:** Not a measurement: the DSP sends a fixed 2000 from version 0x0E on. Only DSP 0x09 sends a real value, the power factor it was told to keep. **6000XP:** Always 0: nothing was found that writes it. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 38 | Vbus1 | DC bus 1 voltage | Voltage of internal DC bus 1. A diagnostic reading; no source says which physical bus it is. **18kPV:** In the state the emulator boots in, the same RAM feeds the LCD's VbusN. | HMI trace |
 | IR 39 | Vbus2 | DC bus 2 voltage | Voltage of internal DC bus 2. A diagnostic reading. The half-bus voltage is IR 120. | HMI trace |
 | IR 120 | VBusP | Positive half-bus voltage | Voltage of the positive half of the DC bus. **12000XP:** The negative half is IR 554. | HMI trace |
@@ -141,8 +141,8 @@
 
 ### IR 19 — PF (power factor)
 
-- **Served from:** the USART2 bank word `BANK+0xaa` (`0x2000cf06`), raw, as relayed over USART2
-  ([`docs/33`](../../../33-usart2-telemetry-bank.md)). The encoding is the safety CPU's; the ARM doesn't touch it.
+- **Served from:** the USART2 bank word `BANK+0xaa` (`0x2000cf06`), raw. ⚠️ **It stays 0:** the App clears the word at start, no field of the DSP frame lands
+  there, and no other writer was found, on the 12000XP and 6000XP ([docs/71](../../../71-xp-status-words.md)). An earlier note said it was relayed.
 - **Shown as:** nothing.
 - **Range and encoding (Modbus PDF):** 0-2000. `PF ∈ (0,1000] → x/1000`; `PF ∈ (1000,2000) → (1000-x)/1000`.
 

@@ -102,7 +102,7 @@ pin-init functions (main / comms / CAN groups).
 
 | Pin(s) | Driver → logic | Inferred role | Conf. |
 |---|---|---|---|
-| PA12 + PB3 | `sub_080334fc` / `sub_08033536` via `sub_08018a7c` (grid-connect debounce, `[+0xbc]` bit20 & bits29-30==2, ~50-tick) | **main grid / EPS transfer contactors** | med |
+| PA12 + PB3 | `sub_080334fc` / `sub_08033536` via `sub_08018a7c` (grid-connect debounce, `[+0xbc]` bit20 & bits29-30==2, ~50-tick) | **generator start contact** (corrected 2026-12, [docs/71](71-xp-status-words.md#ir-174-both); this said grid / EPS transfer contactors) | med |
 | PB2 + PC6 | `sub_080334ae` via `sub_08016ec6` (gated by `IR_STATE` `0x2000d0e4+0xa0` + override `0x2000da6c` bit4) | **inverter run-enable / bypass** | med |
 | PC5 | `sub_0803348e` via `sub_08017022` (multi-condition, 100/1501-tick debounce) | slow AC relay — gen-input / AC-couple | low-med |
 | PD11 | `sub_08033556` via `sub_08035ef2` (config bits + debounce) | **EPS/backup or dry-contact relay** | low-med |

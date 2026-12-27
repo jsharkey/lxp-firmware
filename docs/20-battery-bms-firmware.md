@@ -250,7 +250,7 @@ byte (`==1` / `==5` / `==6` branches).
   byte-exact (standard preset); RX IDs `0x300/0x301/0x305/0x400` identified.
   Captured in `include/inv/bms_can_map.h`.
 - [ ] ⬜ **Alarm/flag bit maps** (`0x359`/`0x35a`/`0x35c`) — positions partially
-  recovered; finish the exact standard-bit assignment.
+  recovered; finish the exact standard-bit assignment. **Done 2026-12:** [docs/72](72-battery-status-words.md) lists them for all battery images.
 - [ ] ⬜ **Bus baud rate** — decode the HC32 CAN `SBT` bit-timing. Expected 500 kbit/s.
 - [ ] ⬜ **Per-preset byte-order/table map** — which `Pnn` preset selects which
   builder path (and endianness).
@@ -294,9 +294,9 @@ scaling; our firmware matches it, so the one test passes on both:
 | `0x359` [4] module count | 96 `BatParallelNum` | 1:1 |
 
 The factory also mirrors the `0x359` protection/alarm words into IR 88/89
-(`BatStatus3/4`, duplicates we don't bother reproducing), and has quirks in this
+(`BatStatus3/4`: copies that hold the first alarm for a while, which we don't reproduce), and has quirks in this
 area — `0x355` [4:5] → IR 101 (a 7.7 V "cell"), the `0x359` `"PN"` marker → IR 97
-capacity, and `0x35A` received but never published — catalogued in
+capacity, and `0x35A`, published only for some brands ([docs/72](72-battery-status-words.md)) — catalogued in
 [`docs/31` — factory quirks](31-factory-quirks.md).
 
 **Not yet flowed (needs more RE):** `0x35C` (charge/discharge request flags) is

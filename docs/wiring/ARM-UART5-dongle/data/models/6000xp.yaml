@@ -16,12 +16,12 @@ IR:
   11: {field: Pdischarge, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 3 (battery), page 3; LCD traced"}
   12: {field: VacR, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: "per-leg rule: IR 193 + IR 194 (`Grid1`/`Grid2 Voltage`, LCD area 8, 6000XP manual p.38) equal IR 12 within 0.42% on the real-unit captures (`tools/parity6k.py legs`)", note: "The LCD shows only the two legs (IR 193 and 194)."}
   13: {field: GenVoltMirror, unit: V, scale: 0.1, decimals: 1, rating: high, home_note: "LCD trace: the area 8 Gen1/Gen2 V pages show IR 195/196, not this RAM"}
-  14: {field: StatusFlags, unit: bits, rating: low, note: "A flag word, not a voltage: bits 1, 2, 3 and 5 are low-battery flags, bit 10 follows the generator, bits 13 and 14 the grid and generator inputs."}
+  14: {field: StatusFlags, unit: bits, rating: medium, note: "The same bits as on the 12000XP. A flag word, not a voltage."}
   15: {field: Fac, unit: Hz, scale: 0.01, decimals: 2, screen_decimals: 1, rating: very high, traced: true, home: "area 8 (grid/generator), page 3; LCD traced"}
   16: {field: Pinv, unit: W, scale: 1, decimals: 0, rating: very high}
   17: {field: Prec, unit: W, scale: 1, decimals: 0, rating: very high}
   18: {field: IinvRMS, unit: A, scale: 0.01, decimals: 2, rating: medium, note: "Moves in steps of 0.1 A."}
-  19: {field: PF, scale: 0.001, decimals: 3, rating: low, note: "Its source isn't traced."}
+  19: {field: PF, scale: 0.001, decimals: 3, rating: low, note: "Always 0: nothing was found that writes it."}
   20: {field: VepsR, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: "per-leg rule: IR 127 + IR 128 (`UPS1`/`UPS2 V`, LCD area 5, 6000XP manual p.38; UPS = EPS) equal IR 20 within 0.46% on the real-unit captures (`tools/parity6k.py legs`)", note: "The LCD shows only the two legs (IR 127 and 128)."}
   21: {field: RunTrace_NextStatus, scale: 1, decimals: 0, rating: high}
   22: {field: VepsT, scale: 1, decimals: 0, rating: low, unconfirmed: true, note: "The low four bits are an access level that the LCD menu checks, so it isn't a plain voltage."}
@@ -56,7 +56,7 @@ IR:
   65: {field: Tradiator1, unit: °C, scale: 1, decimals: 0, rating: very high, note: "Plays the same role as the 12000XP's. The sensor itself isn't proven."}
   66: {field: Tradiator2, unit: °C, scale: 1, decimals: 0, rating: very high, note: "Plays the same role as the 12000XP's. The sensor itself isn't proven."}
   67: {field: Tbat, unit: °C, scale: 1, decimals: 0, rating: medium, note: "Whether it is the battery's isn't traced."}
-  68: {field: Uart4Status, rating: low, unconfirmed: true}
+  68: {field: Uart4Status, rating: medium}
   69: {field: RunningTime, unit: s, scale: 1, decimals: 0, rating: medium}
   71 b0-3: {field: AutoTestStart, unit: enum, scale: 1, decimals: 0, rating: low}
   71 b4-7: {field: ubAutoTestStatus, unit: enum, scale: 1, decimals: 0, rating: low}
@@ -65,7 +65,7 @@ IR:
   73: {field: uwAutoTestDefaultTime, unit: ms, scale: 1, decimals: 0, rating: low}
   74: {field: uwAutoTestTripValue, unit: V or Hz, scale: "0.1 V / 0.01 Hz (by step)", decimals: "1 / 2", rating: low}
   75: {field: uwAutoTestTripTime, unit: ms, scale: 1, decimals: 0, rating: low}
-  76: {field: StatusBits76, rating: low, unconfirmed: true}
+  76: {field: StatusBits76, rating: medium}
   77 b0: {field: ACInputType, unit: enum, scale: 1, decimals: 0, rating: high, traced: true, home: "area 8: icon 34.04 / 34.08, traced; GRIDA/GRIDB p.39"}
   77 b1: {field: ACCoupleFlow, unit: bool, rating: low}
   77 b2: {field: ACCoupleActive, unit: bool, rating: high, traced: true, home: "area 8: adds the AC-couple power page, page 10; LCD traced", note: "Enabled (HR 179 bit 11) and engaged."}
@@ -74,22 +74,20 @@ IR:
   77 b5: {field: StatusBit77_5, unit: bool, rating: low}
   77 b6-15: {field: StatusBits77_6, unit: bits, rating: low}
   79: {field: BatPackGroups, scale: 1, decimals: 0, rating: low, unconfirmed: true}
-  80: {field: BatTypeEcho, rating: low, unconfirmed: true}
+  80: {field: BatTypeEcho, rating: medium}
   81: {field: MaxChgCurr, unit: A, scale: 0.1, decimals: 1, rating: very high, note: "A working value: it moves slowly toward the BMS's limit and drops as the battery nears full."}
   82: {field: MaxDischgCurr, unit: A, scale: 0.1, decimals: 1, rating: high, note: "A working value: it moves slowly toward the BMS's limit."}
   83: {field: ChargeVoltRef, unit: V, scale: 0.1, decimals: 1, rating: very high, note: "The lower of the BMS's limit and HR 99."}
   84: {field: DischgCutVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, note: "Only some battery protocols fill it in; it reads 0 with the others, EG4-LL included."}
-  85: {field: BatStatus0_BMS, scale: 1, decimals: 0, rating: low, note: "Not traced."}
-  86: {field: BatStatus1_BMS, scale: 1, decimals: 0, rating: low, note: "Not traced."}
-  87: {field: BatStatus2_BMS, unit: bits, scale: 1, decimals: 0, rating: high, note: "Bit 15 = charging allowed, bit 14 = discharging allowed, bits 13 and 12 = the battery asks for a forced charge. From App 0x10 bits 0-7 are the App's summary: 0x01 and 0x02 charging and discharging allowed, 0x10 and 0x20 forced charge. Brands 0, 1 and 6 with the second protocol keep the battery's raw byte."}
-  88: {field: BatStatus3_BMS, unit: bits, scale: 1, decimals: 0, rating: low, note: "Not traced."}
-  89: {field: BatStatus4_BMS, unit: bits, scale: 1, decimals: 0, rating: low, note: "Not traced."}
-  90: {field: BatStatus5_BMS, scale: 1, decimals: 0, rating: low, unconfirmed: true}
-  91: {field: BatStatus6_BMS, scale: 1, decimals: 0, rating: low, unconfirmed: true}
-  92: {field: BatStatus7_BMS, scale: 1, decimals: 0, rating: low, unconfirmed: true}
-  93: {field: BatStatus8_BMS, scale: 1, decimals: 0, rating: low, unconfirmed: true}
-  94: {field: BatStatus9_BMS, scale: 1, decimals: 0, rating: low, unconfirmed: true}
-  95: {field: BatStatus_INV, unit: bits, scale: 1, decimals: 0, rating: low}
+  85: {field: BatStatus0_BMS, scale: 1, decimals: 0, rating: low, note: "Alarm bytes from the battery, only for some battery brands. They read 0 with EG4 batteries."}
+  86: {field: BatStatus1_BMS, scale: 1, decimals: 0, rating: low, note: "Alarm bytes from the battery, only for some battery brands. They read 0 with EG4 batteries."}
+  87: {field: BatStatus2_BMS, unit: bits, scale: 1, decimals: 0, rating: high, note: "High byte: what the battery allows (0x80 charging, 0x40 discharging, 0x30 empty, asks for a forced charge; over RS485 the bits differ). Low byte: the App's own summary, before its last limits. Older Apps than 0x10 put the battery's raw byte there."}
+  88: {field: BatStatus3_BMS, unit: bits, scale: 1, decimals: 0, rating: medium, note: "Battery protections. Bit 2 undervoltage, 3 too hot, 4 too cold, 7 discharge current too high, 8 charge current too high, 11 battery fault. The first alarm is held for a while; IR 99 is the live value."}
+  89: {field: BatStatus4_BMS, unit: bits, scale: 1, decimals: 0, rating: medium, note: "Battery warnings. Bit 1 overvoltage, 2 undervoltage, 3 hot, 4 cold, 7 discharge current high, 8 charge current high. The first warning is held for a while; IR 100 is the live value."}
+  90: {field: DspStatus1, unit: bits, rating: medium, note: "The same bits as on the 12000XP."}
+  92: {field: DspStatus2, unit: bits, rating: medium, note: "The same bits as on the 12000XP."}
+  94: {field: AppRequest, unit: bits, rating: medium, note: "The same bits as on the 12000XP, except bits 5, 6, 10 and 11."}
+  95: {field: BatStatus_INV, unit: bits, scale: 1, decimals: 0, rating: medium, note: "Bit 0 charging allowed, bit 1 discharging allowed, bit 4 the battery asks for a forced charge. The inverter also clears bit 0 itself, for example when the battery is full."}
   96: {field: BatParallelNum, unit: count, scale: 1, decimals: 0, rating: high}
   97: {field: BatCapacity, unit: Ah, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 3 (battery), page 4; LCD traced"}
   98: {field: BatCurrent_BMS, unit: A, scale: 0.1, decimals: 1, rating: high, since: 0x0C, older: {versions: "0x0A, 0x0B", unit: A, scale: 0.01}, note: "Reads 0 with some battery protocols."}
@@ -112,7 +110,7 @@ IR:
   # Served, but the names are only the Modbus PDF's and nothing confirms them here.
   123: {field: UptimeSeconds, unit: s, scale: 1, decimals: 0, rating: medium}
   124: {field: StatusBytes, unit: bits, rating: low}
-  125: {field: ArmFlags, unit: bits, rating: low}
+  125: {field: ArmFlags, unit: bits, rating: medium}
   126 b8: {field: ACFirstActive, rating: medium, override: high}
   127: {field: EPSVoltL1N, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 5 (UPS), page 1; LCD traced"}
   128: {field: EPSVoltL2N, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 5 (UPS), page 4; LCD traced"}
@@ -140,25 +138,29 @@ IR:
   152: {field: AFCI_MaxArcCH4, unit: raw, scale: 1, decimals: 0, rating: medium}
   153: {field: Paccouple, unit: W, scale: 1, decimals: 0, rating: low, override: high, traced: true, home: "area 8 (grid/generator), page 10, only while IR 77 bit 2 is set; LCD traced", provisional: true, note: "The filtered inbound power of the Smart Load port. 0 unless AC couple is enabled and engaged (IR 77 bit 2). The rating waits for a test on a real unit."}
   170: {field: Pload, unit: W, scale: 1, decimals: 0, rating: low, note: "Served as on the 12000XP."}
-  174: {field: StatusBits174, rating: low, unconfirmed: true}
+  174: {field: StatusBits174, rating: medium}
   193: {field: VgridL1N, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, home: "area 8 (grid/generator), page 1; LCD traced"}
   194: {field: VgridL2N, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, home: "area 8 (grid/generator), page 2; LCD traced"}
   195: {field: GenVoltL1N, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, home: "area 8 (grid/generator), page 4; Gen1 V; LCD traced"}
   196: {field: GenVoltL2N, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, home: "area 8 (grid/generator), page 5; Gen2 V; LCD traced"}
   197-204: {field: PowerSlot, unit: W, scale: 1, decimals: 0, rating: low}
-  210: {field: Word210, rating: low}
+  210: {field: Word210, unit: s, scale: 1, decimals: 0, rating: high}
   211: {field: Peps_port, unit: W, scale: 1, decimals: 0, rating: high}
   212: {field: Pgrid_side, unit: W, scale: 1, decimals: 0, rating: high}
-  213: {field: Word213, rating: low}
+  213: {field: Word213, unit: bits, rating: medium}
   232: {field: Psmart, unit: W, scale: 1, decimals: 0, rating: low, override: high, provisional: true, note: "Filtered. 0 unless Smart Load is engaged (IR 77 bit 4). Never more than the total port output. The rating waits for a test on a real unit."}
   233: {field: Eaccouple_day, unit: kWh, scale: 0.1, decimals: 1, rating: low, override: high, provisional: true, note: "The rating waits for a test on a real unit."}
-  234: {field: Eaccouple_all, unit: kWh, scale: 0.1, decimals: 1, rating: low, override: high, provisional: true, note: "The rating waits for a test on a real unit."}
+  234: {field: Eaccouple_all, unit: kWh, scale: 0.1, decimals: 1, rating: high, override: high, provisional: true, note: "IR 210 counts it down, in seconds."}
   400+6k x20: {field: FaultHistTime1, scale: 1, decimals: 0, rating: medium}
   401+6k x20: {field: FaultHistTime2, scale: 1, decimals: 0, rating: medium}
   402+6k x20: {field: FaultHistTime3, scale: 1, decimals: 0, rating: medium}
   403+6k x20: {field: FaultHistCode, scale: 1, decimals: 0, rating: medium}
   404-405+6k x20: {field: FaultHistSpare, scale: 1, decimals: 0, rating: medium}
-  521-553, 555-567, 577-581, 583-598: {field: EngineeringWord, rating: low}
+  521-553, 555-563, 577-581, 584-589, 594-597: {field: EngineeringWord, rating: low}
+  564-567: {field: BatMakerName, unit: ASCII, rating: medium}
+  590-593: {field: EngineeringWord, rating: low}
+  598: {field: EngineeringWord, rating: low}
+  583: {field: GenChargeFlags, unit: bits, rating: medium}
   554: {field: VbusN, unit: V, scale: 0.1, decimals: 1, rating: high}
   568-576: {field: MeterRaw, rating: low}
   582: {field: ExitReason1, scale: 1, decimals: 0, rating: low}
@@ -357,8 +359,8 @@ HR:
   159: {field: ACChgEndVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 480-590, manual: 480-590, app: 480-590}, default: 480}
   160: {field: ACChgStartSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {manual: 1-90, write: 1-90, app: 0-90}, default: 20}
   161: {field: ACChgEndSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 20-100, manual: 20-100}, default: 100}
-  162: {field: BatLowVoltage, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 400-560, write: 400-560, app: 400-500}, default: 440, note: "What raises the warning isn't traced."}
-  164: {field: BatLowSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {manual: 0-90, write: 0-100, app: 0-90}, default: 20, note: "What raises the warning isn't traced."}
+  162: {field: BatLowVoltage, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 400-560, write: 400-560, app: 400-500}, default: 440, note: "Raises the low-battery warning, IR 14 bit 1."}
+  164: {field: BatLowSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {manual: 0-90, write: 0-100, app: 0-90}, default: 20, note: "Raises the low-battery warning, IR 14 bit 1."}
   168: {field: ACChgBatCurrent, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-110, manual: 0-125, site: 0-125, app: 0-140}, default: 30, note: "Same limit as HR 101."}
   169: {field: OngridEOD_Voltage, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 400-580, manual: 400-580, app: 400-560}, default: 420}
   170: {field: RelayOverrideCmd, unit: bits, scale: 1, decimals: 0, rating: low, range: {write: 0-65535}, default: 0, note: "What it drives isn't traced."}

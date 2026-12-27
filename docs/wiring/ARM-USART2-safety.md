@@ -6,7 +6,8 @@
 > in the same run. On the DSP side (`CEAA-xx09`), SCI-B builds exactly the `0x49`/type-1 frame parsed
 > here, tag records included. So the USART2 peer is most likely the **DSP (SCI-B)**, not a separate
 > safety CPU, and the USART3 peer is unknown. Proven: the port the factory transmits on. Inferred:
-> the far end. The xx07-era DSP findings this doc cites were not re-checked.
+> the far end. The xx07-era DSP findings this doc cites were not re-checked. The status words in the frame are
+> variables of the DSP image too ([docs/71](../71-xp-status-words.md)).
 
 **Authoritative** for this link. Research trail:
 [`docs/30`](../30-safety-cpu-arm-handoff.md) (ARM-side resolution — primary),

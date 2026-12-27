@@ -76,7 +76,7 @@ Reference: `ceaa-07xx`. Checked: App 03, 04, 05, 06, 07; DSP 03, 04, 05, 06, 07,
 | IR 83 | 0x06 | when it applies | Lead-acid: the charge stage (bulk, float, equalise) advances only in states where the DSP charges from PV or AC. | Lead-acid: off-grid (0x40) with AC couple engaged counts as well. | static |
 | IR 83 | 0x07 | when it applies | Lead-acid: the charge counts as full from 0.2 V under HR 99 and only while charge power flows. | Lead-acid: from 1.0 V under it, and also without charge power, so the reference drops from HR 99 to the float voltage (HR 144) much earlier. | static |
 | IR 154-169 | 0x07 | new | Reads 0. | Sixteen words of the settings block that is saved to flash. They look like room for auto-test results, but no code was found that fills them. | static |
-| IR 210 | 0x07 | new | Reads 0. | The word of HR 234. | emulated |
+| IR 210 | 0x07 | new | Reads 0. | Quick-charge time left: HR 234 x 60, in seconds. | emulated |
 | IR 213 | 0x05 | new | Reads 0. | A word from a serial task. | static |
 | IR 557 | 0x07 | new | Reads 0. | A byte next to the BMS fault word (IR 99), filled by the same CAN decoders. | static |
 | IR 579 | 0x07 | new | Always 0: served, but nothing fills it. | The DSP's word at tag 1, offsets 0x29-0x2a. | emulated |
@@ -113,17 +113,16 @@ Reference: `ceaa-07xx`. Checked: App 03, 04, 05, 06, 07; DSP 03, 04, 05, 06, 07,
 | register | what is missing |
 |---|---|
 | IR 123 | Uptime. The variable is the same; the counting wasn't run. |
-| IR 125-126 | Same flag word, and most bits agree in the runs, but bit 15 of IR 125 is set after boot only on 07 (0x8901 against 0x0901). What sets it isn't found. |
-| IR 174 | Bit 15 is set at boot on all. Bit 8 is new on 07 and copies an internal flag; its meaning isn't traced. |
-| IR 210, 213, 590-593, 597-598 | New registers whose meaning isn't traced. |
-| IR 524, 577-578 | Served as constants without a variable. Only the value 0 was seen. |
+| IR 524 | Served as a constant without a variable. Only the value 0 was seen. |
 | IR 589 | Status word of the App with changed writers on every step. Not compared bit by bit with HMI and network running. |
 | IR 232 | The formula on 07 is only read, not run with Smart Load carrying power. |
 | HR 178, 246-247 | Limits, defaults and storage are the same (emulated), but the fan and display code that uses them was rebuilt at 05. The effect wasn't compared. |
-| HR 225, 234, 255 | No use found. |
+| HR 225, 255 | No use found. |
 | HR 0 b0-4 | What grid codes 6-16 mean in the DSP. |
 | HR 23, 24 | DSP 0x09 has the new reconnect delay as on the 6000XP, for grid default 8 and 16 only. But no code was found that stores the two times in this image, and App 0x07 doesn't send them. So the delay stays at its start value, which wasn't read. |
-| IR 14, 90-93, 532-535 | Flag words. The bits that feed published registers were followed. A full list per bit wasn't made. |
+| IR 125-126, 174 | The bits are listed for App 0x07 (docs/71). IR 125 bit 15 is the generator charging window, whose settings HR 256-259 are new on 07, and IR 174 bit 8, new on 07, copies an input contact. The other bits agree in the runs but weren't compared one by one. |
+| IR 577-578 | Constants 27 and 0 on App 0x07. Older versions weren't run. |
+| IR 14, 90-93, 532-535 | Flag words. The bits are listed for App 0x07 and DSP 0x09 (docs/71). Which of them older versions lack wasn't compared one by one. |
 
 ## 18kPV
 
@@ -636,9 +635,10 @@ Reference: `ccaa-xx12xx_comm_250806`. Checked: App 0A, 0B, 0C, 0D, 10, 12, 14, 1
 | HR 100, 105, 120, 125, 158-164, 169, 194-198 | storage, limits and the push to the DSP are proven. The charge and cut-off code that uses them was restructured at 0x0B build 6, 0x0C, 0x10 and 0x12. It reads as the same logic, except for the battery check at 0x12, but it was not run. |
 | HR 16, 25-66, 98, 126-131, 225, 227-229, 234-237, 253-254, 256-259, 264-266, 601-609, 5016-5017 | the register side is proven; what the setting does was not followed on each version |
 | HR 0 b0-4 | side effects of standard 1 and 5 come from reading |
-| IR 19, 565-567 | same variable and transform everywhere, but nothing that fills them was found on any version |
+| IR 19 | same variable and transform everywhere, but nothing that fills it was found on any version |
+| IR 565-567 | The battery maker's name from CAN on App 0x12 (docs/71). Same variable and transform everywhere, but the code that fills it was only read on 0x12. |
 | IR 210, 213, 583, 586-587 | same variable and transform (emulated); writers read as the same logic with field moves, not run on every pair |
-| IR 14, 90-93, 532-535, 585, 589 | Flag words. Their setters were compared, and the changes named above are the main ones. A full list per bit wasn't made, since the docs don't publish these registers. IR 585 and 589 are frame header bytes 0x11-0x13: 0x11 holds one flag bit up to DSP 0x0D and a full byte from 0x0E, and 0x12 and 0x13 are sent from DSP 0x12 on. |
+| IR 14, 90-93, 532-535, 585, 589 | Flag words. Their setters were compared, and the changes named above are the main ones. The bits are listed for App and DSP 0x12 (docs/71), not one by one for each version. IR 585 and 589 are frame header bytes 0x11-0x13: 0x11 holds one flag bit up to DSP 0x0D and a full byte from 0x0E, and 0x12 and 0x13 are sent from DSP 0x12 on. |
 | HR 23-24 | App 0x14 still sends single bytes and App 0x15 words, like the DSPs of the same number. That a unit always gets a matching pair is assumed |
 
 ## XR 60

@@ -1165,7 +1165,8 @@ open:
   - {reg: "HR 100, 105, 120, 125, 158-164, 169, 194-198", why: "storage, limits and the push to the DSP are proven. The charge and cut-off code that uses them was restructured at 0x0B build 6, 0x0C, 0x10 and 0x12. It reads as the same logic, except for the battery check at 0x12, but it was not run."}
   - {reg: "HR 16, 25-66, 98, 126-131, 225, 227-229, 234-237, 253-254, 256-259, 264-266, 601-609, 5016-5017", why: "the register side is proven; what the setting does was not followed on each version"}
   - {reg: "HR 0 b0-4", why: "side effects of standard 1 and 5 come from reading"}
-  - {reg: "IR 19, 565-567", why: "same variable and transform everywhere, but nothing that fills them was found on any version"}
+  - {reg: "IR 19", why: "same variable and transform everywhere, but nothing that fills it was found on any version"}
+  - {reg: "IR 565-567", why: "The battery maker's name from CAN on App 0x12 (docs/71). Same variable and transform everywhere, but the code that fills it was only read on 0x12."}
   - {reg: "IR 210, 213, 583, 586-587", why: "same variable and transform (emulated); writers read as the same logic with field moves, not run on every pair"}
-  - {reg: "IR 14, 90-93, 532-535, 585, 589", why: "Flag words. Their setters were compared, and the changes named above are the main ones. A full list per bit wasn't made, since the docs don't publish these registers. IR 585 and 589 are frame header bytes 0x11-0x13: 0x11 holds one flag bit up to DSP 0x0D and a full byte from 0x0E, and 0x12 and 0x13 are sent from DSP 0x12 on."}
+  - {reg: "IR 14, 90-93, 532-535, 585, 589", why: "Flag words. Their setters were compared, and the changes named above are the main ones. The bits are listed for App and DSP 0x12 (docs/71), not one by one for each version. IR 585 and 589 are frame header bytes 0x11-0x13: 0x11 holds one flag bit up to DSP 0x0D and a full byte from 0x0E, and 0x12 and 0x13 are sent from DSP 0x12 on."}
   - {reg: "HR 23-24", why: "App 0x14 still sends single bytes and App 0x15 words, like the DSPs of the same number. That a unit always gets a matching pair is assumed"}

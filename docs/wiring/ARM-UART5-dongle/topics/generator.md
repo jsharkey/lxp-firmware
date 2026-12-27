@@ -28,7 +28,7 @@
 | IR 123 | GenPower | 18kPV, XR 60 | Generator power | Power at the GEN port. The port also carries AC-coupled PV, so it isn't always a generator's. **18kPV:** The generator's power on generator input, the AC-coupled power while AC couple is on. Which of the two it carries in mixed cases isn't proven. From App 0x1F only inbound power; outbound goes to IR 232. **XR 60:** The power that the generator energy counters add up. | firmware trace |
 | IR 124 | StatusBytes | 12000XP, 6000XP | Status bytes | Two unrelated status bytes. Bits 8-15: A byte from the safety processor; meaning open; Bits 0-7: Failure bits of the settings-flash writer. | firmware trace |
 | IR 124 | Egen_day | 18kPV, XR 60 | Generator energy today | Today's energy at the GEN port, from the same power as GenPower. **18kPV:** Counted while a generator is the AC input or AC coupling is engaged, above 100 W. **XR 60:** Counted while the generator flag is set. | firmware trace |
-| IR 125/126 | ArmFlags | 12000XP, 6000XP | ARM flag word | The communication CPU's own flag word. Only some bits are known. | firmware trace |
+| IR 125/126 | ArmFlags | 12000XP, 6000XP | ARM flag word | The App's own flags. First register: bit 8 remote stop contact, bit 12 quick charge running, bit 13 DSP link ready, bit 15 inside a generator charging window. Second: bit 3 firmware update running, bit 6 lithium battery full, bit 7 AC charge window, bit 8 AC First window. | firmware trace |
 | IR 125/126 | Egen_all | 18kPV, XR 60 | Generator energy lifetime | Lifetime energy at the GEN port, counted as Egen_day. **18kPV:** Counted as IR 124. **XR 60:** Counted as IR 124. | firmware trace |
 | IR 126 b8 | ACFirstActive | 12000XP, 6000XP | AC First window active | 1 while the inverter's clock is inside any AC First window (HR 152-157). It compares only the clock and the windows, so it doesn't say that the grid is carrying the loads. | firmware trace |
 | IR 195 | GenVoltL1N | all | Generator L1 voltage | Generator voltage, L1 to neutral. Reads 0 under 10.0 V. **12000XP:** No screen shows it. **18kPV/XR 60:** Not served. | HMI trace |
@@ -127,7 +127,7 @@ in [`diagnostics`](diagnostics.md).
 | IR 122 | GenFreq | Hz | 0.01 | 2 (HMI shows 1) | yes | very high | yes (area 6, generator Hz (generator branch)) |
 | IR 123 | UptimeSeconds | s | 1 | 0 | no | medium | no |
 | IR 124 | StatusBytes | bits | — | — | no | low | no |
-| IR 125/126 | ArmFlags | bits | — | — | no | low | no |
+| IR 125/126 | ArmFlags | bits | — | — | no | medium | no |
 | IR 126 b8 | ACFirstActive | — | — | — | no | high (user override) | no |
 | IR 195 | GenVoltL1N | V | 0.1 | 1 | no | high | no |
 | IR 196 | GenVoltL2N | V | 0.1 | 1 | no | high | no |
@@ -517,7 +517,7 @@ EG4 Connect lists these for the 18kPV, but `FAAB-1Bxx` doesn't serve them: they 
 | IR 122 | GenFreq | Hz | 0.01 | 2 (LCD shows 1) | yes | very high | yes (area 8 (grid/generator), page 6; LCD traced) |
 | IR 123 | UptimeSeconds | s | 1 | 0 | no | medium | no |
 | IR 124 | StatusBytes | bits | — | — | no | low | no |
-| IR 125/126 | ArmFlags | bits | — | — | no | low | no |
+| IR 125/126 | ArmFlags | bits | — | — | no | medium | no |
 | IR 126 b8 | ACFirstActive | — | — | — | no | high (user override) | no |
 | IR 195 | GenVoltL1N | V | 0.1 | 1 | yes | high | yes (area 8 (grid/generator), page 4; Gen1 V; LCD traced) |
 | IR 196 | GenVoltL2N | V | 0.1 | 1 | yes | high | yes (area 8 (grid/generator), page 5; Gen2 V; LCD traced) |

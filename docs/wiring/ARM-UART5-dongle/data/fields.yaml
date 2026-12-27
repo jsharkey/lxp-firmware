@@ -85,8 +85,7 @@ GenVoltMirror:
   source: HMI trace
 StatusFlags:
   name: Status flags
-  description: A status word. Bit 10 is generator charging active; bit 11 is a confirmation flag that the generator-charge
-    logic tests. The other bits aren't traced.
+  description: "Battery and charging flags from the DSP. Bit 0 battery present, bits 1 and 5 battery low by voltage and SOC, bits 2 and 3 cut-off by voltage and SOC, bits 4 and 6 battery voltage too high, bit 10 generator charging wanted, bit 11 discharging allowed, bit 12 charging allowed, bit 13 grid charging wanted, bit 14 generator charging wanted, bit 15 on-grid discharge ended."
   topic: grid
   source: firmware trace
 Fac:
@@ -339,8 +338,7 @@ Tradiator2:
   source: HMI trace
 Uart4Status:
   name: UART4 status bits
-  description: Status bits of the devices on UART4. Bit 0 is set while frames arrive from the AFCI board; the others come
-    from the meter code. The name is ours.
+  description: "Status bits. Bit 0 is set once a good message has arrived on UART4, bit 13 when the fan test has passed. The others belong to the factory calibration. The name is ours."
   topic: diagnostics
   source: firmware trace
 RunningTime:
@@ -390,7 +388,7 @@ uwAutoTestTripTime:
   source: EG4-18KPV-12LV-Modbus-Protocol.pdf
 StatusBits76:
   name: Internal status bits
-  description: Internal status bits of unknown meaning. The name is ours.
+  description: "Internal status bits. Bits 2 and 3: the grid self-test has finished and passed. Bits 0 and 1 are set by a register write or the screen. The name is ours."
   topic: diagnostics
   source: firmware trace
 ACInputType:
@@ -439,8 +437,7 @@ BatPackGroups:
   source: firmware trace
 BatTypeEcho:
   name: Battery type copy
-  description: A packed copy of battery bits from HR 0, plus two more fields. Reading them as battery type and lithium brand
-    is a guess. The name is ours.
+  description: "Battery type (bits 0-1) and brand (bits 2-6), a copy of the settings in HR 0. Bit 8 is set when the inverter talks to the battery over RS485. The name is ours."
   topic: diagnostics
   source: firmware trace
 MaxChgCurr:
@@ -480,33 +477,37 @@ BatStatus2_BMS:
   source: black-box test
 BatStatus3_BMS:
   name: BMS protection bits (copy)
-  description: The Modbus PDF only calls it BMS status 3. Where it is traced, it holds the same bits as FaultCode_BMS (IR
-    99).
+  description: "The Modbus PDF only calls it BMS status 3. On some models it follows FaultCode_BMS (IR 99), on others it holds alarm bits of some battery brands only."
   topic: bms
   source: black-box test
 BatStatus4_BMS:
   name: BMS alarm bits (copy)
-  description: The Modbus PDF only calls it BMS status 4. Where it is traced, it holds the same bits as WarningCode_BMS (IR
-    100).
+  description: "The Modbus PDF only calls it BMS status 4. On some models it follows WarningCode_BMS (IR 100), on others it holds alarm bits of some battery brands only."
   topic: bms
   source: black-box test
-SafetyWord1:
-  name: Safety processor word 1
-  description: A status word from the safety processor, not from the battery. Its meaning isn't known.
+DspStatus1:
+  name: DSP state bits
+  description: "State bits of the inverter's own DSP. The first register: bit 0 charging from AC, bit 1 fault, bit 4 grid good, bits 6-7 AC
+    source (1 grid, 2 generator), bit 12 off-grid output allowed, bits 13-14 AC relay (0 open, 1 on grid, 2 on generator), bit 15 generator
+    good. The second: bit 3 battery converter running, bit 11 running allowed, bits 12-13 inverter stage (0 off, 1 starting, 2 running),
+    bit 15 no output lockout. The Modbus PDF calls them BMS status 5 and 6, which is wrong."
   words: 2
   high_first: true
   topic: bms
   source: firmware trace
-SafetyWord2:
-  name: Safety processor word 2
-  description: A status word from the safety processor, not from the battery. Its meaning isn't known.
+DspStatus2:
+  name: DSP grid check bits
+  description: "The DSP's own checks of the AC inputs. The first register: bits 6 and 7 grid and generator relay check failed, bits 8 and 9
+    relay check done and passed, kept only on-grid. The second: bits 0 and 1 grid voltage and frequency out of range, bit 5 grid voltage
+    present, bit 11 set only off-grid. The Modbus PDF calls them BMS status 7 and 8, which is wrong."
   words: 2
   high_first: true
   topic: bms
   source: firmware trace
-SafetyWord3:
-  name: Safety processor word 3
-  description: A status word from the safety processor, not from the battery. Its meaning isn't known.
+AppRequest:
+  name: Requests to the DSP
+  description: "What the App asks of the DSP, echoed back by it. Bit 0 run, bit 3 AC charging, bit 4 AC First window, bit 12 AC charge window,
+    even when not charging, bit 13 generator charging. The Modbus PDF calls it BMS status 9, which is wrong."
   topic: bms
   source: firmware trace
 BatStatus_INV:
@@ -516,7 +517,7 @@ BatStatus_INV:
   source: HMI trace
 BatParallelNum:
   name: Battery packs in parallel
-  description: How many packs the BMS reports in parallel.
+  description: "How many packs the BMS reports in parallel."
   topic: bms
   source: black-box test
 BatCapacity:
@@ -677,7 +678,7 @@ Word78:
   source: firmware trace
 BMSFWUpdateState:
   name: BMS firmware update state
-  description: "The Modbus PDF's name: 1 upgrading, 2 successful, 3 failed. No model is known to serve it."
+  description: "Status flags. Bits 0-1 are the battery firmware update: 1 running, 2 done, 3 failed. Bits 2 and 3 belong to the generator: cooling down, and start wanted."
   topic: bms
   source: EG4-18KPV-12LV-Modbus-Protocol.pdf
 T1:
@@ -760,7 +761,7 @@ Eload_all:
   source: HMI trace
 StatusBits174:
   name: Internal status bits
-  description: Internal status bits of unknown meaning. The name is ours.
+  description: "Internal status bits. Bit 8 copies an input contact, bit 9 is on while the generator start contact is closed, bit 15 is set at boot. The name is ours."
   topic: diagnostics
   source: firmware trace
 DspSettingsFail:
@@ -790,8 +791,8 @@ PowerSlot:
   topic: diagnostics
   source: firmware trace
 Word210:
-  name: Unknown word 210
-  description: An internal word, changed on the way out in a way that isn't decoded. The name is ours.
+  name: Quick charge time left
+  description: "Quick-charge time left, in seconds. HR 234 holds it in minutes."
   topic: diagnostics
   source: firmware trace
 Peps_port:
@@ -806,8 +807,8 @@ Pgrid_side:
   topic: load-power
   source: firmware trace + HMI label (untraced)
 Word213:
-  name: Unknown word 213
-  description: An internal word of unknown meaning. The name is ours.
+  name: Firmware update progress
+  description: "Progress of a firmware update. Bits 0-3 the target, bits 4-7 the stage, bits 8-14 percent, bit 15 set while it runs."
   topic: diagnostics
   source: firmware trace
 Psmart:
@@ -921,6 +922,22 @@ MeterRaw:
   name: Meter raw values
   description: Raw values from the meter on UART4, the low word of each. Which quantity each one holds isn't traced. The
     name is ours.
+  topic: diagnostics
+  source: firmware trace
+BatMakerName:
+  name: Battery maker's name
+  description: The first 8 characters of the name that the battery sends over CAN. Two ASCII characters per register, the first in the low byte.
+  topic: diagnostics
+  source: firmware trace
+FanDuty:
+  name: Fan duty
+  description: How hard each of the four fans is driven. The name is ours.
+  topic: diagnostics
+  source: firmware trace
+GenChargeFlags:
+  name: Generator charging flags
+  description: "Bit 0 generator cooling down, bit 1 a wait of 2 minutes, bit 2 emergency charge of an almost empty battery, bit 3 generator charging
+    wanted. The name is ours."
   topic: diagnostics
   source: firmware trace
 EngineeringWord:
@@ -1173,7 +1190,7 @@ StatusBytes:
   source: firmware trace
 ArmFlags:
   name: ARM flag word
-  description: The communication CPU's own flag word. Only some bits are known.
+  description: "The App's own flags. First register: bit 8 remote stop contact, bit 12 quick charge running, bit 13 DSP link ready, bit 15 inside a generator charging window. Second: bit 3 firmware update running, bit 6 lithium battery full, bit 7 AC charge window, bit 8 AC First window."
   words: 2
   topic: generator
   source: firmware trace

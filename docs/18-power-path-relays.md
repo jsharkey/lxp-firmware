@@ -80,7 +80,11 @@ of the normal logic. Both the flag and the command word are written by
 
 ## Relay-by-relay
 
-### PA12 + PB3 — AC transfer pair (`sub_08018a7c`)
+### PA12 + PB3 — generator start contact (`sub_08018a7c`)
+
+> ⚠️ **Corrected 2026-12 ([docs/71](71-xp-status-words.md#ir-174-both)):** the code closes PA12 only when generator charging, a manual generator run or a parallel
+> unit asks for it, and PB3 follows the same wish 1 s later. With nothing asking, PA12 stays open. So it is a generator start contact, not a grid/EPS transfer pair as the reading
+> below says. The board wiring wasn't checked.
 
 Driven **together**, which is the signature of the grid/EPS transfer switch.
 

@@ -18,25 +18,32 @@
 
 | reg | field | models | name | description | metadata source |
 |---|---|---|---|---|---|
-| IR 68 | Uart4Status | 12000XP, 18kPV (unconfirmed), 6000XP (unconfirmed), XR 60 (unconfirmed) | UART4 status bits | Status bits of the devices on UART4. Bit 0 is set while frames arrive from the AFCI board; the others come from the meter code. The name is ours. **XR 60:** Flag words, with bits for battery updates and CAN among them. Not decoded. | firmware trace |
+| IR 68 | Uart4Status | 12000XP, 18kPV (unconfirmed), 6000XP, XR 60 (unconfirmed) | UART4 status bits | Status bits. Bit 0 is set once a good message has arrived on UART4, bit 13 when the fan test has passed. The others belong to the factory calibration. The name is ours. **XR 60:** Flag words, with bits for battery updates and CAN among them. Not decoded. | firmware trace |
 | IR 69/70 | RunningTime | all | Running time | Seconds in operation. Clearing the energy record (HR 11) resets it. **12000XP:** Counts only in operating states 3 and up, so not in standby, fault or firmware update. **XR 60:** Counts in every state tried, standby and fault included. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 76 | StatusBits76 | 12000XP, 18kPV (unconfirmed), 6000XP (unconfirmed), XR 60 (unconfirmed) | Internal status bits | Internal status bits of unknown meaning. The name is ours. **12000XP:** Bit 0 is set by an HMI handler. Bits 2 and 3 follow fault bits. **XR 60:** Flag words, with bits for battery updates and CAN among them. Not decoded. | firmware trace |
+| IR 76 | StatusBits76 | 12000XP, 18kPV (unconfirmed), 6000XP, XR 60 (unconfirmed) | Internal status bits | Internal status bits. Bits 2 and 3: the grid self-test has finished and passed. Bits 0 and 1 are set by a register write or the screen. The name is ours. **XR 60:** Flag words, with bits for battery updates and CAN among them. Not decoded. | firmware trace |
 | IR 78 | Word78 | 12000XP, 18kPV, 6000XP | Unknown word 78 | A word of unknown meaning. The name is ours. **18kPV:** A 16-bit word from App 0x17, one byte before. **12000XP/6000XP:** Not served. | firmware trace |
 | IR 78 | HardwareStraps | XR 60 | Hardware version straps | Hardware version bits, read from the code only: bits 0-1, 3-4 and 6-8 come from DSP pins, bits 12-14 from an ARM analog input. | firmware trace |
 | IR 79 | BatPackGroups | 12000XP, 18kPV (unconfirmed), 6000XP (unconfirmed), XR 60 | BMS pack groups | Low byte: how many groups of packs the per-pack registers (IR 5000 up) hold. Bit 8: set once the packs have been counted. The name is ours. **12000XP:** Groups of four: the highest CAN pack index divided by 4, plus 1. **18kPV:** From App 0x0E the low byte is the number of battery pack groups. **XR 60:** Groups of three: the highest battery number divided by 3, rounded up. What bit 8 means isn't known. | firmware trace |
-| IR 80 | BatTypeEcho | 12000XP, 18kPV (unconfirmed), 6000XP (unconfirmed), XR 60 | Battery type copy | A packed copy of battery bits from HR 0, plus two more fields. Reading them as battery type and lithium brand is a guess. The name is ours. **12000XP:** Bits 0-1 are HR 0 bits 8-9. Bits 2-6 are HR 0 bits 10-14. **XR 60:** The other fields are a few version bits. | firmware trace |
+| IR 80 | BatTypeEcho | all | Battery type copy | Battery type (bits 0-1) and brand (bits 2-6), a copy of the settings in HR 0. Bit 8 is set when the inverter talks to the battery over RS485. The name is ours. **12000XP:** Bit 9 is part of the RS485 flag too. **XR 60:** The other fields are a few version bits. | firmware trace |
 | IR 114 | Pload_home | all | Load power on the home page | The load power that the home page shows, without the EPS output. The name is ours. **18kPV:** From App 0x21, with two or more units in parallel: the group's load divided by the number of units. **XR 60:** Worked out from inverter, rectifier, grid and generator-port power, never below 0. With two or more units it is the system total divided by their number. **12000XP/6000XP:** Not served. | HMI trace |
 | IR 115-119 | SerialNumber | all | Serial number | The 10-character serial number, a copy of HR 2-6. Two ASCII characters per register, the first in the low byte. | HMI trace |
 | IR 139 | ReactivePower | 12000XP, 18kPV (unconfirmed), 6000XP, XR 60 | Reactive power | A reactive power, worked out from an apparent and an active power. Which ones isn't traced. The name is ours. **18kPV:** Reactive power from App 0x18, worked out from apparent and active power. Before, it is an internal flag word. **12000XP/6000XP:** Not served. | firmware trace |
-| IR 174 | StatusBits174 | 12000XP, 18kPV (unconfirmed), 6000XP (unconfirmed) | Internal status bits | Internal status bits of unknown meaning. The name is ours. **12000XP:** Bit 15 is set at boot. Bit 8 copies an internal flag. | firmware trace |
+| IR 174 | StatusBits174 | 12000XP, 18kPV (unconfirmed), 6000XP | Internal status bits | Internal status bits. Bit 8 copies an input contact, bit 9 is on while the generator start contact is closed, bit 15 is set at boot. The name is ours. **12000XP:** Bit 15 is set at boot. Bit 8 copies an internal flag. | firmware trace |
 | IR 174 | DspSettingsFail | XR 60 | DSP settings failures | How often the ARM gave up after sending its settings to the DSP 8 times without a match. Known from the code only. The name is ours. | firmware trace |
 | IR 197-204 | PowerSlot | all | Internal power | Power per leg, as the DSP sends it. 197-198: inverter output, L1 and L2. 199-200: the same while power flows in. 201-202: grid export. 203-204: grid import. That each pair is L1 and L2 is inferred. The name is ours. **18kPV/XR 60:** Not served. | firmware trace |
-| IR 210 | Word210 | all | Unknown word 210 | An internal word, changed on the way out in a way that isn't decoded. The name is ours. **XR 60:** Always 0: nothing was found that writes it. **18kPV:** Not served. | firmware trace |
-| IR 213 | Word213 | all | Unknown word 213 | An internal word of unknown meaning. The name is ours. **18kPV/XR 60:** Not served. | firmware trace |
-| IR 521-553, 555-567, 577-581, 583-598 | EngineeringWord | all | Internal engineering word | An internal word, for diagnosis only. The register file lists where each comes from. Two are understood: IR 583 is the signed Smart Load port power in W, and bit 2 of IR 597 says that the port has engaged. The name is ours. **18kPV:** Not served. | firmware trace |
+| IR 210 | Word210 | all | Quick charge time left | Quick-charge time left, in seconds. HR 234 holds it in minutes. **XR 60:** Always 0: nothing was found that writes it. **18kPV:** Not served. | firmware trace |
+| IR 213 | Word213 | all | Firmware update progress | Progress of a firmware update. Bits 0-3 the target, bits 4-7 the stage, bits 8-14 percent, bit 15 set while it runs. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 521-553, 555-563, 577-581, 584-589, 594-597 | EngineeringWord | all | Internal engineering word | An internal word, for diagnosis only. The register file lists where each comes from. Two are understood: IR 583 is the signed Smart Load port power in W, and bit 2 of IR 597 says that the port has engaged. The name is ours. **18kPV:** Not served. | firmware trace |
 | IR 554 | VbusN | all | Negative half-bus voltage | Voltage of the negative half of the DC bus. **18kPV/XR 60:** Not served. | HMI trace |
+| IR 564-567 | BatMakerName | all | Battery maker's name | The first 8 characters of the name that the battery sends over CAN. Two ASCII characters per register, the first in the low byte. **18kPV:** Not served. | firmware trace |
 | IR 568-576 | MeterRaw | all | Meter raw values | Raw values from the meter on UART4, the low word of each. Which quantity each one holds isn't traced. The name is ours. **18kPV/XR 60:** Not served. | firmware trace |
 | IR 582 | ExitReason1 | all | Exit reason 1 | A raw debug code. No source lists the values. **18kPV/XR 60:** Not served. | HMI trace |
+| IR 583 | EngineeringWord | 12000XP, 18kPV, XR 60 | Internal engineering word | An internal word, for diagnosis only. The register file lists where each comes from. Two are understood: IR 583 is the signed Smart Load port power in W, and bit 2 of IR 597 says that the port has engaged. The name is ours. **18kPV:** Not served. | firmware trace |
+| IR 583 | GenChargeFlags | 6000XP | Generator charging flags | Bit 0 generator cooling down, bit 1 a wait of 2 minutes, bit 2 emergency charge of an almost empty battery, bit 3 generator charging wanted. The name is ours. | firmware trace |
+| IR 590-593 | FanDuty | 12000XP, 18kPV, XR 60 | Fan duty | How hard each of the four fans is driven. The name is ours. **18kPV:** Not served. | firmware trace |
+| IR 590-593 | EngineeringWord | 6000XP | Internal engineering word | An internal word, for diagnosis only. The register file lists where each comes from. Two are understood: IR 583 is the signed Smart Load port power in W, and bit 2 of IR 597 says that the port has engaged. The name is ours. | firmware trace |
+| IR 598 | GenChargeFlags | 12000XP, 18kPV, XR 60 | Generator charging flags | Bit 0 generator cooling down, bit 1 a wait of 2 minutes, bit 2 emergency charge of an almost empty battery, bit 3 generator charging wanted. The name is ours. **18kPV:** Not served. | firmware trace |
+| IR 598 | EngineeringWord | 6000XP | Internal engineering word | An internal word, for diagnosis only. The register file lists where each comes from. Two are understood: IR 583 is the signed Smart Load port power in W, and bit 2 of IR 597 says that the port has engaged. The name is ours. | firmware trace |
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
@@ -129,23 +136,27 @@ in [IR 521-598](#ir-521-598--undocumented-extended-input-block-inventory).
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 68 | Uart4Status | — | — | — | no | low | no |
+| IR 68 | Uart4Status | — | — | — | no | medium | no |
 | IR 69/70 | RunningTime | s | 1 | 0 | no | medium | no |
-| IR 76 | StatusBits76 | — | — | — | no | low | no |
+| IR 76 | StatusBits76 | — | — | — | no | medium | no |
 | IR 78 | Word78 | — | — | — | no | n/a (not served) | no |
 | IR 79 | BatPackGroups | — | 1 | 0 | no | low | no |
-| IR 80 | BatTypeEcho | — | — | — | no | low | no (user override: not on home; evidence alone: no) |
+| IR 80 | BatTypeEcho | — | — | — | no | low | no (Bit 9 is part of the RS485 flag too.) |
 | IR 114 | Pload_home | — | — | — | no | n/a (not served) | no |
 | IR 115-119 | SerialNumber | ASCII | — | — | yes | high | no |
 | IR 139 | ReactivePower | — | — | — | no | n/a (not served) | no |
-| IR 174 | StatusBits174 | — | — | — | no | low | no |
+| IR 174 | StatusBits174 | — | — | — | no | medium | no |
 | IR 197-204 | PowerSlot | W | 1 | 0 | no | low | no |
-| IR 210 | Word210 | — | — | — | no | low | no |
-| IR 213 | Word213 | — | — | — | no | low | no |
-| IR 521-553, 555-567, 577-581, 583-598 | EngineeringWord | — | — | — | no | low | no |
+| IR 210 | Word210 | s | 1 | 0 | no | high | no |
+| IR 213 | Word213 | bits | — | — | no | medium | no |
+| IR 521-553, 555-563, 577-581, 584-589, 594-597 | EngineeringWord | — | — | — | no | low | no |
 | IR 554 | VbusN | V | 0.1 | 1 | yes | high | no |
+| IR 564-567 | BatMakerName | ASCII | — | — | no | medium | no |
 | IR 568-576 | MeterRaw | — | — | — | no | low | no |
 | IR 582 | ExitReason1 | — | 1 | 0 | yes | high | no |
+| IR 583 | EngineeringWord | — | — | — | no | low | no |
+| IR 590-593 | FanDuty | % | 1 | 0 | no | medium | no |
+| IR 598 | GenChargeFlags | bits | — | — | no | medium | no |
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
@@ -315,7 +326,7 @@ the 12000XP's own Settings-menu features, the "appended 07-new block" of [`docs/
 |---|---|---|
 | IR 174 | u16 `0x2000d0e8` | — |
 | IR 197-204 | u32 `0x2000d124, d134, d130, d140, d12c, d13c, d128, d138` ÷ 10 | — |
-| IR 210 | u16 `0x2000d178`, transform not decoded (probe `0x1234 → 0x4430`) | — |
+| IR 210 | u16 `0x2000d178`, × 60 (minutes to seconds) | — |
 | IR 213 | u16 `0x2000c06e` raw | — |
 
 - **IR 174** is `0x2000d0e4+4` (the struct IR 113 / IR 77 are served from): init `sub_080147ac` sets bit 15; `sub_0801ae14`
@@ -344,7 +355,7 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 | IR 76 | StatusBits76 | — | — | — | no | low | no |
 | IR 78 | Word78 | — | — | — | no | low | no (user override: not on home; evidence alone: no, only a `trace18k.py` lead for icon VP `50AC`) |
 | IR 79 | BatPackGroups | — | 1 | 0 | no | low | no |
-| IR 80 | BatTypeEcho | — | — | — | no | low | no (user override: not on home; evidence alone: no, only a `trace18k.py` lead for battery icon VP `5015`) |
+| IR 80 | BatTypeEcho | — | — | — | no | medium | no (user override: not on home; evidence alone: no, only a `trace18k.py` lead for battery icon VP `5015`) |
 | IR 114 | Pload_home | W | 1 | 0 | yes | high | yes (house W, VP `504D`) |
 | IR 115-119 | SerialNumber | ASCII | — | — | yes | high | no |
 | IR 139 | ReactivePower | — | — | — | no | low | no |
@@ -352,10 +363,14 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 | IR 197-204 | PowerSlot | — | — | — | no | n/a (not served) | no |
 | IR 210 | Word210 | — | — | — | no | n/a (not served) | no |
 | IR 213 | Word213 | — | — | — | no | n/a (not served) | no |
-| IR 521-553, 555-567, 577-581, 583-598 | EngineeringWord | — | — | — | no | n/a (not served) | no |
+| IR 521-553, 555-563, 577-581, 584-589, 594-597 | EngineeringWord | — | — | — | no | n/a (not served) | no |
 | IR 554 | VbusN | — | — | — | no | n/a (not served) | no |
+| IR 564-567 | BatMakerName | — | — | — | no | n/a (not served) | no |
 | IR 568-576 | MeterRaw | — | — | — | no | n/a (not served) | no |
 | IR 582 | ExitReason1 | — | — | — | no | n/a (not served) | no |
+| IR 583 | EngineeringWord | — | — | — | no | n/a (not served) | no |
+| IR 590-593 | FanDuty | — | — | — | no | n/a (not served) | no |
+| IR 598 | GenChargeFlags | — | — | — | no | n/a (not served) | no |
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
@@ -527,23 +542,27 @@ still after an IR 0-1 read (`tools/hist_inject.py 18kpv`).
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 68 | Uart4Status | — | — | — | no | low | no |
+| IR 68 | Uart4Status | — | — | — | no | medium | no |
 | IR 69/70 | RunningTime | s | 1 | 0 | no | medium | no |
-| IR 76 | StatusBits76 | — | — | — | no | low | no |
+| IR 76 | StatusBits76 | — | — | — | no | medium | no |
 | IR 78 | Word78 | — | — | — | no | n/a (not served) | no |
 | IR 79 | BatPackGroups | — | 1 | 0 | no | low | no |
-| IR 80 | BatTypeEcho | — | — | — | no | low | no |
+| IR 80 | BatTypeEcho | — | — | — | no | medium | no |
 | IR 114 | Pload_home | — | — | — | no | n/a (not served) | no |
 | IR 115-119 | SerialNumber | ASCII | — | — | no | high | yes (manual only, untraced: p.37 LCD area 1, serial number) |
 | IR 139 | ReactivePower | — | — | — | no | n/a (not served) | no |
-| IR 174 | StatusBits174 | — | — | — | no | low | no |
+| IR 174 | StatusBits174 | — | — | — | no | medium | no |
 | IR 197-204 | PowerSlot | W | 1 | 0 | no | low | no |
-| IR 210 | Word210 | — | — | — | no | low | no |
-| IR 213 | Word213 | — | — | — | no | low | no |
-| IR 521-553, 555-567, 577-581, 583-598 | EngineeringWord | — | — | — | no | low | no |
+| IR 210 | Word210 | s | 1 | 0 | no | high | no |
+| IR 213 | Word213 | bits | — | — | no | medium | no |
+| IR 521-553, 555-563, 577-581, 584-589, 594-597 | EngineeringWord | — | — | — | no | low | no |
 | IR 554 | VbusN | V | 0.1 | 1 | no | high | no |
+| IR 564-567 | BatMakerName | ASCII | — | — | no | medium | no |
 | IR 568-576 | MeterRaw | — | — | — | no | low | no |
 | IR 582 | ExitReason1 | — | 1 | 0 | no | low | no |
+| IR 583 | GenChargeFlags | bits | — | — | no | medium | no |
+| IR 590-593 | EngineeringWord | — | — | — | no | low | no |
+| IR 598 | EngineeringWord | — | — | — | no | low | no |
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
@@ -708,10 +727,14 @@ exception 3, illegal value):
 | IR 197-204 | PowerSlot | — | — | — | no | n/a (not served) | no |
 | IR 210 | Word210 | — | — | — | no | low | no |
 | IR 213 | Word213 | — | — | — | no | n/a (not served) | no |
-| IR 521-553, 555-567, 577-581, 583-598 | EngineeringWord | — | — | — | no | — | no |
+| IR 521-553, 555-563, 577-581, 584-589, 594-597 | EngineeringWord | — | — | — | no | — | no |
 | IR 554 | VbusN | — | — | — | no | n/a (not served) | no |
+| IR 564-567 | BatMakerName | — | — | — | no | — | no |
 | IR 568-576 | MeterRaw | — | — | — | no | n/a (not served) | no |
 | IR 582 | ExitReason1 | — | — | — | no | n/a (not served) | no |
+| IR 583 | EngineeringWord | — | — | — | no | — | no |
+| IR 590-593 | FanDuty | — | — | — | no | — | no |
+| IR 598 | GenChargeFlags | — | — | — | no | — | no |
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
@@ -1006,22 +1029,22 @@ The Monitor Center is silent on: IR 554 VbusN, IR 582 ExitReason1, IR 568-576, a
 | IR 557 | `0x2000c53d` | byte | BMS byte next to the SOH the HMI shows (`0x2000c53c`) |
 | IR 558-562 | `0x2000d716..d71e` | raw | BMS/CAN struct words between IR 89 (`d714`) and IR 96 (`d722`) |
 | IR 563 | `0x2000db22` | byte | ARM flag byte |
-| IR 564-567 | `0x2000d868..d86f` | byte pairs, high byte = odd address | 8 bytes packed like the SN registers (ASCII?) — meaning not established |
+| IR 564-567 | `0x2000d868..d86f` | byte pairs, high byte = odd address | the battery maker's name, 8 ASCII characters from CAN `0x35E` or `0x320` |
 | IR 568-576 | `0x2000d5cc..d5ec` | u32 (low word) | the **UART4 meter** response block (9 × 32-bit values; cleared by the UART4 supervisor together with the AFCI block — see [`arc-fault`](arc-fault.md)) |
-| IR 577 | — | constant **27** | constant (version/ID?) |
+| IR 577, 578 | — | constants **27** and 0 | constant (version/ID?) |
 | IR 579, 580 | bank`+0x58, +0x56` | raw | USART2 bank words |
 | IR 581 | bank`+0xb0` | raw | USART2 bank word |
 | **IR 582** | `0x2000bb68` | raw | **ExitReason1** — Data › Other `ExitReason1:` reads the same RAM (ExitReason2 = IR 22) |
 | IR 583-585 | bank`+0x88, +0x8c, +0x90` | u32 ÷10 | USART2 bank 32-bit values. **IR 583** = the signed Smart Load port power ÷10 → W (s16; inbound negative). Read back: bank −55550 → `0xEA4D` = −5555 ([ac-couple-smart-load](ac-couple-smart-load.md#smart-load-port-controllers-vs-the-manual-dynamic-test)) |
 | IR 586-588 | bank`+0xa4, +0xa6, +0xa8` | raw | USART2 bank words |
-| IR 589 | `0x2000d18e` | byte | set at init from `sub_08012848` |
-| IR 590-593 | `0x2000d6f0, d6f4, d6fc, d700` | u32, transformed (probe `→ 0x001a`) | counters maintained by `sub_08017d24`; transform not decoded |
+| IR 589 | `0x2000d18e` | byte | three hardware strap inputs, read at boot by `sub_08012848` |
+| IR 590-593 | `0x2000d6f0, d6f4, d6fc, d700` | u32, transformed (probe `→ 0x001a`) | fan duty in %, set by `sub_08017d24` |
 | IR 594-596 | bank`+0xe2, +0xe0, +0xe1` | byte | bytes beside the parallel role/phase/num/addr bytes (`+0xdc..+0xdf`) |
 | IR 597 | `0x2000d810` | byte | ARM-local warning/status byte (`0x2000d808+8`). **Bit 2** = Smart Load port engaged (Smart Load or AC Couple; `sub_0801ae14`), forwarded as byte `+0x13` of the DSP config push. Read back `0x07` while engaged, `0x03` when not |
-| IR 598 | `0x2000d9ca` | raw | also the second RAM read of IR 14 |
+| IR 598 | `0x2000d9ca` | raw | generator charging flags: bit 2 emergency charge, bit 3 generator charging wanted ([docs/71](../../../71-xp-status-words.md)); also the second RAM read of IR 14 |
 
-- **"bank"** is the USART2 safety-CPU bank `0x2000ce5c` ([`docs/33`](../../../33-usart2-telemetry-bank.md)). That doc's §2 "parsed
-  but not mapped" list is stale for these offsets. Several of these (IR 525-556, 579-588) are most likely the safety CPU's own
+- **"bank"** is the USART2 bank `0x2000ce5c`, filled from [the DSP's frame](../../../71-xp-status-words.md) ([`docs/33`](../../../33-usart2-telemetry-bank.md)). That doc's §2 "parsed
+  but not mapped" list is stale for these offsets. Several of these (IR 525-556, 579-588) are most likely the DSP's own
   power and energy raws that it called "not served".
 - **Transforms:** raw = probe `0x1234 → 0x1234`; ÷10 = `→ 0x01d2`; a split u32 has its low word at the first register and its
   high word at the second, except where the table says otherwise.
@@ -1098,7 +1121,8 @@ The Modbus PDF names nothing in this block, so it appears once, on the first row
 #### Names and terminology (HR 224-255)
 
 - **HR 224, 225, 255:** no HMI field, Modbus PDF row or manual entry names them.
-- 🟡 **HR 229 and HR 234** have EG4's parameter names only, which say what they are about but not what they do.
+- 🟡 **HR 229** has EG4's parameter name only, which says what it is about but not what it does. HR 234 is the quick-charge time in minutes; IR 210 counts it down
+  ([docs/71](../../../71-xp-status-words.md#others)).
 
 #### Conflicts
 

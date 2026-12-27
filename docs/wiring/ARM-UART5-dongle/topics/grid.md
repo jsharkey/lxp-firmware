@@ -22,7 +22,7 @@
 | IR 13 | GenVoltMirror | 12000XP, 6000XP | Generator voltage (copy) | The same word as GenVolt (IR 121), so publish only one of them. | HMI trace |
 | IR 13 | NoDisChgReason | XR 60 | No-discharge / no-charge reason | Two debug codes for why the battery may not discharge or charge. **XR 60:** Low byte: why discharging isn't allowed. High byte: why charging isn't. The codes are listed under XR 60 in the IR 12-14 file. | HMI trace |
 | IR 13 b0-7 | NoDisChgReason | 18kPV | No-discharge / no-charge reason | Two debug codes for why the battery may not discharge or charge. **18kPV:** Both reasons are here, as the two decimal digits that the LCD shows. No screen shows the high byte, so it has no name. The codes aren't decoded. Before App 0x17 the two bytes of IR 13 are the other way round. | HMI trace |
-| IR 14 | StatusFlags | 12000XP, 6000XP | Status flags | A status word. Bit 10 is generator charging active; bit 11 is a confirmation flag that the generator-charge logic tests. The other bits aren't traced. **12000XP:** Seen on two real units: bit 13 is set while AC charging, and bit 12 always equals IR 95 bit 0. **6000XP:** A flag word, not a voltage: bits 1, 2, 3 and 5 are low-battery flags, bit 10 follows the generator, bits 13 and 14 the grid and generator inputs. | firmware trace |
+| IR 14 | StatusFlags | 12000XP, 6000XP | Status flags | Battery and charging flags from the DSP. Bit 0 battery present, bits 1 and 5 battery low by voltage and SOC, bits 2 and 3 cut-off by voltage and SOC, bits 4 and 6 battery voltage too high, bit 10 generator charging wanted, bit 11 discharging allowed, bit 12 charging allowed, bit 13 grid charging wanted, bit 14 generator charging wanted, bit 15 on-grid discharge ended. **12000XP:** Bit 12 usually equals IR 95 bit 0, because charging needs the battery's permission. **6000XP:** The same bits as on the 12000XP. A flag word, not a voltage. | firmware trace |
 | IR 14 | GridOnOffCount | 18kPV, XR 60 | Grid on/off count | How often the unit has switched between grid-tied and off-grid, counting both ways. Wraps at 65535. | HMI trace |
 | IR 15 | Fac | all | Grid frequency | Grid frequency. **12000XP:** The safety CPU's own sample. | HMI trace |
 | IR 193 | VgridL1N | all | Grid L1-N voltage | Split-phase grid voltage, L1 to neutral. **18kPV/XR 60:** Not served. | HMI trace |
@@ -90,7 +90,7 @@ in [`diagnostics`](diagnostics.md).
 |---|---|---|---|---|---|---|---|
 | IR 12 | VacR | V | 0.1 | 1 | yes | very high | yes (area 6, grid V (grid branch)) |
 | IR 13 | GenVoltMirror | V | 0.1 | 1 | yes | high | yes (area 6, V in the generator branch: the same RAM as IR 121) |
-| IR 14 | StatusFlags | bits | — | — | no | low | no |
+| IR 14 | StatusFlags | bits | — | — | no | medium | no |
 | IR 15 | Fac | Hz | 0.01 | 2 (HMI shows 1) | yes | very high | yes (area 6, grid Hz (grid branch)) |
 | IR 193 | VgridL1N | V | 0.1 | 1 | yes | high | no |
 | IR 194 | VgridL2N | V | 0.1 | 1 | yes | high | no |
@@ -115,14 +115,15 @@ in [`diagnostics`](diagnostics.md).
 | IR 13 | u16 `0x2000ce84` raw (`BANK+0x28`), the same RAM as IR 121 | `Vgen:` Data › Grid p1; overview area 6 when the AC source is the generator (IR 77 bit 0 = 1, generator icon); 0.1 V, 1 dp |
 | IR 14 | u16 `BANK+0xb6`, with bit 10 replaced by the ARM | nothing |
 
-- **The bank is the safety CPU's own grid measurement,** relayed over USART2
-  ([`docs/33`](../../../33-usart2-telemetry-bank.md), [`docs/wiring/ARM-USART2`](../../ARM-USART2-safety.md)). It isn't
-  DSP-relayed: the safety CPU samples the grid independently ([`docs/29`](../../../29-safety-cpu.md)).
+- **The bank arrives over USART2** and was taken for a safety CPU's own measurement
+  ([`docs/33`](../../../33-usart2-telemetry-bank.md), [`docs/wiring/ARM-USART2`](../../ARM-USART2-safety.md)). ⚠️ The
+  frame has the DSP's own layout, and IR 14 is a DSP variable ([docs/71](../../../71-xp-status-words.md)), so the DSP is the likely source of all of it.
 - **IR 13 isn't a grid leg.** The HMI's `VgridL1N`/`VgridL2N` rows come from `BANK+0x2c`/`+0x2e` (IR 193/194).
 - **IR 14 is a status word:**
   - **bit 10** = generator charging active, set by the ARM from `0x2000d9ca` bit 3 (docs/18, HR 194-198);
-  - **bit 11** = a DSP/safety confirmation flag, tested by the generator-charge logic `sub_08035050`;
-  - the other bits aren't traced. A real unit's log suggests [bits 12 and 13](#real-unit-monitoring-log-12000xp).
+  - **bit 11** = discharging allowed, set by the DSP and tested by the generator-charge logic `sub_08035050`;
+  - all bits are listed in [docs/71](../../../71-xp-status-words.md#ir-14-both-bit-10-comes-from-the-app-the-rest-from-the-dsp). Bits 12 and 13 fit a
+    [real unit's log](#real-unit-monitoring-log-12000xp).
 
 #### Why these ratings
 
@@ -339,7 +340,7 @@ the same label counts as manual agreement even when the text skips it.
 |---|---|---|---|---|---|---|---|
 | IR 12 | VacR | V | 0.1 | 1 | yes (per-leg rule: IR 193 + IR 194 (`Grid1`/`Grid2 Voltage`, LCD area 8, 6000XP manual p.38) equal IR 12 within 0.42% on the real-unit captures (`tools/parity6k.py legs`)) | very high | no |
 | IR 13 | GenVoltMirror | V | 0.1 | 1 | no | high | no (LCD trace: the area 8 Gen1/Gen2 V pages show IR 195/196, not this RAM) |
-| IR 14 | StatusFlags | bits | — | — | no | low | no |
+| IR 14 | StatusFlags | bits | — | — | no | medium | no |
 | IR 15 | Fac | Hz | 0.01 | 2 (LCD shows 1) | yes | very high | yes (area 8 (grid/generator), page 3; LCD traced) |
 | IR 193 | VgridL1N | V | 0.1 | 1 | yes | high | yes (area 8 (grid/generator), page 1; LCD traced) |
 | IR 194 | VgridL2N | V | 0.1 | 1 | yes | high | yes (area 8 (grid/generator), page 2; LCD traced) |

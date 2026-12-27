@@ -2663,8 +2663,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 0.1 V | 400-560 | 400-560 | 400-560 | 400-500 | 400-560 | 440 | very high | 4 volt-cutoff | What raises the warning isn't traced. Follows HR 100: see Linked limits. |
-| 6000XP | 0.1 V | — | 400-560 | — | 400-500 | 400-560 | 440 | very high | 4 volt-cutoff | What raises the warning isn't traced. Follows HR 100: see Linked limits. |
+| 12000XP | 0.1 V | 400-560 | 400-560 | 400-560 | 400-500 | 400-560 | 440 | very high | 4 volt-cutoff | Raises the low-battery warning, IR 14 bit 1. Follows HR 100: see Linked limits. |
+| 6000XP | 0.1 V | — | 400-560 | — | 400-500 | 400-560 | 440 | very high | 4 volt-cutoff | Raises the low-battery warning, IR 14 bit 1. Follows HR 100: see Linked limits. |
 
 ## HR 164: Low-battery warning SOC
 
@@ -2672,8 +2672,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 % | 0-100 | 0-90 | 0-90 | 0-90 | 0-100 | 20 | very high | 4 soc-cutoff | What raises the warning isn't traced. App 0x03-0x04 accept at most 90. Follows HR 125: see Linked limits. |
-| 6000XP | 1 % | — | 0-90 | — | 0-90 | 0-100 | 20 | very high | 4 soc-cutoff | What raises the warning isn't traced. Follows HR 125: see Linked limits. |
+| 12000XP | 1 % | 0-100 | 0-90 | 0-90 | 0-90 | 0-100 | 20 | very high | 4 soc-cutoff | Raises the low-battery warning, IR 14 bit 1. App 0x03-0x04 accept at most 90. Follows HR 125: see Linked limits. |
+| 6000XP | 1 % | — | 0-90 | — | 0-90 | 0-100 | 20 | very high | 4 soc-cutoff | Raises the low-battery warning, IR 14 bit 1. Follows HR 125: see Linked limits. |
 
 ## HR 168: AC charge current
 

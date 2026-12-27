@@ -476,7 +476,7 @@ changes:
     at: 0x07
     kind: added
     before: "Reads 0."
-    now: "The word of HR 234."
+    now: "Quick-charge time left: HR 234 x 60, in seconds."
     client: false
     proof: emulated
     evidence: "Write sweep with inputs compared."
@@ -722,14 +722,13 @@ same:
   - {reg: "HR 133, 201, 227, 228, 237, 256-259", from: {dsp: 0x09}, to: {dsp: 0x09}, how: "Sent in block 9 by App 0x07 and stored by the DSP, which never uses them. Older DSPs drop the block."}
 open:
   - {reg: "IR 123", why: "Uptime. The variable is the same; the counting wasn't run."}
-  - {reg: "IR 125-126", why: "Same flag word, and most bits agree in the runs, but bit 15 of IR 125 is set after boot only on 07 (0x8901 against 0x0901). What sets it isn't found."}
-  - {reg: "IR 174", why: "Bit 15 is set at boot on all. Bit 8 is new on 07 and copies an internal flag; its meaning isn't traced."}
-  - {reg: "IR 210, 213, 590-593, 597-598", why: "New registers whose meaning isn't traced."}
-  - {reg: "IR 524, 577-578", why: "Served as constants without a variable. Only the value 0 was seen."}
+  - {reg: "IR 524", why: "Served as a constant without a variable. Only the value 0 was seen."}
   - {reg: "IR 589", why: "Status word of the App with changed writers on every step. Not compared bit by bit with HMI and network running."}
   - {reg: "IR 232", why: "The formula on 07 is only read, not run with Smart Load carrying power."}
   - {reg: "HR 178, 246-247", why: "Limits, defaults and storage are the same (emulated), but the fan and display code that uses them was rebuilt at 05. The effect wasn't compared."}
-  - {reg: "HR 225, 234, 255", why: "No use found."}
+  - {reg: "HR 225, 255", why: "No use found."}
   - {reg: "HR 0 b0-4", why: "What grid codes 6-16 mean in the DSP."}
   - {reg: "HR 23, 24", why: "DSP 0x09 has the new reconnect delay as on the 6000XP, for grid default 8 and 16 only. But no code was found that stores the two times in this image, and App 0x07 doesn't send them. So the delay stays at its start value, which wasn't read."}
-  - {reg: "IR 14, 90-93, 532-535", why: "Flag words. The bits that feed published registers were followed. A full list per bit wasn't made."}
+  - {reg: "IR 125-126, 174", why: "The bits are listed for App 0x07 (docs/71). IR 125 bit 15 is the generator charging window, whose settings HR 256-259 are new on 07, and IR 174 bit 8, new on 07, copies an input contact. The other bits agree in the runs but weren't compared one by one."}
+  - {reg: "IR 577-578", why: "Constants 27 and 0 on App 0x07. Older versions weren't run."}
+  - {reg: "IR 14, 90-93, 532-535", why: "Flag words. The bits are listed for App 0x07 and DSP 0x09 (docs/71). Which of them older versions lack wasn't compared one by one."}
