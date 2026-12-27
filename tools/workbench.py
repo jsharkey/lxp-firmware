@@ -94,6 +94,12 @@ def dsp_base(model):
     return 0x3E8000 if model == "6000XP" else 0x80000
 
 
+def byte_addressed(path):
+    """Whether a DSP hex file counts bytes. Only CEAA-xx09's layout doesn't, and it alone starts at record 0x0008 (tools/dsp_hex2bin.py)."""
+    with open(path) as h:
+        return next(line for line in h if line.startswith(":02000004"))[9:13] != "0008"
+
+
 def images():
     found, missing = sources(), []
     for d in (*(os.path.join(RV, x) for x in ("img", "refs", "dec", "work")), *(os.path.join(WORK, x) for x in ("dsp", "dspdump", "proj", "gb"))):
@@ -107,7 +113,7 @@ def images():
             if cpu == "arm":
                 cmd = ["hex2bin.py", src, out]
             else:
-                cmd = ["dsp_hex2bin.py", src, out, *([] if model == "12000XP" else ["--byte-addressed"]), "--base", hex(dsp_base(model))]
+                cmd = ["dsp_hex2bin.py", src, out, *(["--byte-addressed"] if byte_addressed(src) else []), "--base", hex(dsp_base(model))]
             subprocess.run([sys.executable, os.path.join(HERE, cmd[0]), *cmd[1:]], check=True, stdout=subprocess.DEVNULL)
         for link in [os.path.join(WORK, "gb", name + ".bin")] * (model == "GridBOSS") + [
                 os.path.join(ROOT, "reference", ref + ".bin") for ref, part in REFERENCE.items() if cpu == "arm" and name.startswith(part)]:
