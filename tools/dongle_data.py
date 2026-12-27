@@ -32,6 +32,14 @@ import dongle_fields as old
 DATA = os.path.join(old.DIR, "data")
 GEN = os.path.join(old.DIR, "generated")
 MODELS = old.MODELS + [old.GB]
+# Selects that lxp-esphome fits to the inverter's firmware (its common/select_list.h), so their options differ from the
+# data on purpose: the ones it adds, by their value there, and the numbers it leaves out.
+FITTED = {
+    # New England is 7 on a US unit from App 0x27. 26-31 load limits for a 60 Hz grid (topics/grid.md).
+    ("18kPV", "GridRegulation"): ({26: "New England"}, range(26, 32)),
+    # from DSP 0x1F, with HR 110 bits 12-13
+    ("18kPV", "FunctionEn1_CTSampleRatio"): ({3: "4000:1", 4: "6000:1"}, ()),
+}
 FILES = {"12000XP": "12000xp", "18kPV": "18kpv", "6000XP": "6000xp", "XR 60": "xr60", "GridBOSS": "gridboss"}
 # versions/: what changed at a firmware version, and how that was shown
 KINDS = {"meaning": "another quantity", "moved": "moved", "added": "new", "removed": "gone", "scale": "unit or scale", "condition": "when it applies",
@@ -1148,7 +1156,8 @@ def compare_esphome(root, fields, models):
                         continue
                     reg, eid, mask = value(item["address"]), item["id"], item.get("bitmask")
                     if section == "select":  # it has no bitmask: the lambda masks
-                        found = re.search(r"switch \(+x & (0x\w+)", item.get("lambda", ""))
+                        found = re.search(r"switch \(+x & (0x\w+)", item.get("lambda", "")) \
+                            or re.search(r"\(x & (0x\w+)\) >>", item.get("lambda", ""))
                         mask = int(found[1], 16) if found else None
                     where = f"{m}: {name}: {eid} ({space} {reg})"
                     eid = eid.removesuffix("_human")  # the same field, as text
@@ -1191,7 +1200,8 @@ def compare_esphome(root, fields, models):
                     if section == "number":
                         errors += [f"{where}: {x}" for x in check_number(item, hit, value, subs, m)]
                     if section == "select":
-                        offers = options(fields[hit["field"]], hit)
+                        added, left_out = FITTED.get((m, eid), ({}, ()))
+                        offers = {k: v for k, v in options(fields[hit["field"]], hit).items() if k not in left_out} | added
                         shown = {code: text for text, code in value(item["optionsmap"]).items()}
                         got = set(shown)
                         for code in got & set(offers):  # the wording differs, but not a number or a key word in it

@@ -295,8 +295,13 @@ The gates were found by diffing the write handler's executed path for an accepte
   doesn't change HR 203.
 - **`Regulation1` to `Regulation5` have names** in the Monitor Center: 26 Poland (type A), 27 Spain, 28 C10/11, 29 TOR and 30 Denmark DK2. It
   disagrees with itself on 31 (CGC or Brazil).
-- **Newer firmware has more codes**, by the Monitor Center: HR 203 = 7 becomes New England on a US unit from FAAB-2727, and HR 205 = 5 is
-  220/127 V from FAAB-1F1F. Neither is tried here.
+- **`Regulation1` to `Regulation6` load limits for a 60 Hz grid, also on a 50 Hz unit.** With HR 1 bit 3 clear and HR 91 at 50 Hz, 26-31 on
+  App 0x1B set HR 27 to 57.50-59.50 Hz and HR 28 to 60.15-61.50 Hz, where 4 (General) sets 47.50 and 51.50 Hz. The number runs past the
+  50 Hz table. From App 0x27 it is 28 and up, and 26 and 27 load what 10 and 7 did on 0x1B: the limits of `CGC` and `VDE 0126`. The
+  Monitor Center's names for 26 and 27 are Poland and Spain, so it isn't settled what the two are.
+- **Newer firmware has more codes.** From App 0x27, a US unit takes HR 203 = 7, with limits of its own; the name New England is the Monitor
+  Center's. From App 0x1F, a US unit also takes HR 203 = 10, a 50 Hz standard with no sure name, and HR 205 = 5, which the Monitor Center
+  calls 220/127 V. All three were written in the emulator.
 - **Writing HR 205 = 0 also sets the EPS voltage (HR 90) to 240.**
 
 #### Why these ratings (18kPV, HR 203, 205)
