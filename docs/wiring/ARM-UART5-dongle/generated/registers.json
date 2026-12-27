@@ -610,6 +610,20 @@
   "BatStatus_INV": {
    "name": "Battery state",
    "description": "The inverter's own summary of the battery state, as bits.",
+   "parts": {
+    "BatChargeAllowed": {
+     "bits": 0,
+     "name": "charging allowed"
+    },
+    "BatDischargeAllowed": {
+     "bits": 1,
+     "name": "discharging allowed"
+    },
+    "BatForceChargeRequest": {
+     "bits": 4,
+     "name": "the battery asks for a forced charge"
+    }
+   },
    "topic": "bms",
    "source": "HMI trace"
   },
@@ -6749,7 +6763,7 @@
      "decimals": 0,
      "rating": "high",
      "traced": true,
-     "note": "Bit 0 charging allowed, bit 1 discharging allowed, bit 4 the battery asks for a forced charge. The inverter also clears bit 0 itself, for example when the battery is full. Lead-acid: 3.",
+     "note": "The inverter also clears bit 0 itself, for example when the battery is full. Lead-acid: 3.",
      "high": true
     },
     {
@@ -16854,7 +16868,6 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "note": "Bit 0 charging allowed, bit 1 discharging allowed, bit 4 the battery asks for a forced charge.",
      "high": true
     },
     {
@@ -33057,7 +33070,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "medium",
-     "note": "Bit 0 charging allowed, bit 1 discharging allowed, bit 4 the battery asks for a forced charge. The inverter also clears bit 0 itself, for example when the battery is full.",
+     "note": "The inverter also clears bit 0 itself, for example when the battery is full.",
      "high": false
     },
     {
@@ -43152,7 +43165,6 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "note": "Bit 0 charging allowed, bit 1 discharging allowed, bit 4 the battery asks for a forced charge.",
      "high": true
     },
     {

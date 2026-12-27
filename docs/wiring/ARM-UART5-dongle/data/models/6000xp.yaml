@@ -79,7 +79,7 @@ IR:
   90: {field: DspStatus1, unit: bits, rating: medium, note: "The same bits as on the 12000XP."}
   92: {field: DspStatus2, unit: bits, rating: medium, note: "The same bits as on the 12000XP."}
   94: {field: AppRequest, unit: bits, rating: medium, note: "The same bits as on the 12000XP, except bits 5, 6, 10 and 11."}
-  95: {field: BatStatus_INV, unit: bits, scale: 1, decimals: 0, rating: medium, note: "Bit 0 charging allowed, bit 1 discharging allowed, bit 4 the battery asks for a forced charge. The inverter also clears bit 0 itself, for example when the battery is full."}
+  95: {field: BatStatus_INV, unit: bits, scale: 1, decimals: 0, rating: medium, note: "The inverter also clears bit 0 itself, for example when the battery is full."}
   96: {field: BatParallelNum, unit: count, scale: 1, decimals: 0, rating: high}
   97: {field: BatCapacity, unit: Ah, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 3 (battery), page 4; LCD traced"}
   98: {field: BatCurrent_BMS, unit: A, scale: 0.1, decimals: 1, rating: high, since: 0x0C, older: {versions: "0x0A, 0x0B", unit: A, scale: 0.01}, note: "Reads 0 with some battery protocols."}

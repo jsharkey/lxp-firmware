@@ -113,7 +113,7 @@ IR:
   92: {field: BatStatus7_BMS, scale: 1, decimals: 0, rating: medium, note: "Battery protections, second byte. Bit 0 charge current too high, bit 3 battery fault. Same as the high byte of IR 99."}
   93: {field: BatStatus8_BMS, scale: 1, decimals: 0, rating: medium, note: "Battery warnings, first byte. Bit 1 overvoltage, 2 undervoltage, 3 hot, 4 cold, 7 discharge current high. Same as the low byte of IR 100."}
   94: {field: BatStatus9_BMS, scale: 1, decimals: 0, rating: medium, note: "Battery warnings, second byte. Bit 0 charge current high. Same as the high byte of IR 100."}
-  95: {field: BatStatus_INV, unit: bits, scale: 1, decimals: 0, rating: high, note: "Bit 0 charging allowed, bit 1 discharging allowed, bit 4 the battery asks for a forced charge."}
+  95: {field: BatStatus_INV, unit: bits, scale: 1, decimals: 0, rating: high}
   96: {field: BatParallelNum, unit: count, scale: 1, decimals: 0, rating: medium, note: "From the battery's CAN frame 0x359. 0 with brand codes 3, 5, 14, 17, 20 and 21; a real unit uses 3."}
   97: {field: BatCapacity, unit: Ah, scale: 1, decimals: 0, rating: high}
   98: {field: BatCurrent_BMS, unit: A, scale: 0.1, decimals: 1, rating: high}

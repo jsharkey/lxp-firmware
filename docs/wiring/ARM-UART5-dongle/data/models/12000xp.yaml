@@ -99,7 +99,7 @@ IR:
   90: {field: DspStatus1, unit: bits, rating: medium, note: "Matches what two real units showed."}
   92: {field: DspStatus2, unit: bits, rating: medium, note: "Matches what two real units showed."}
   94: {field: AppRequest, unit: bits, rating: medium, note: "Bits 3 and 12 match what two real units showed."}
-  95: {field: BatStatus_INV, unit: bits, scale: 1, decimals: 0, rating: high, traced: true, note: "Bit 0 charging allowed, bit 1 discharging allowed, bit 4 the battery asks for a forced charge. The inverter also clears bit 0 itself, for example when the battery is full. Lead-acid: 3."}
+  95: {field: BatStatus_INV, unit: bits, scale: 1, decimals: 0, rating: high, traced: true, note: "The inverter also clears bit 0 itself, for example when the battery is full. Lead-acid: 3."}
   96: {field: BatParallelNum, unit: count, scale: 1, decimals: 0, rating: high, note: "From the battery's CAN frame 0x359."}
   97: {field: BatCapacity, unit: Ah, scale: 1, decimals: 0, rating: very high, traced: true, note: "Lead-acid: the HR 147 setting."}
   98: {field: BatCurrent_BMS, unit: A, scale: 0.1, decimals: 1, rating: high, note: "Reads 0 with some battery protocols."}

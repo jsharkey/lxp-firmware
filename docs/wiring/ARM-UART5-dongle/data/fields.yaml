@@ -508,6 +508,10 @@ AppRequest:
 BatStatus_INV:
   name: Battery state
   description: The inverter's own summary of the battery state, as bits.
+  parts:
+    BatChargeAllowed: {bits: 0, name: charging allowed}
+    BatDischargeAllowed: {bits: 1, name: discharging allowed}
+    BatForceChargeRequest: {bits: 4, name: the battery asks for a forced charge}
   topic: bms
   source: HMI trace
 BatParallelNum:
