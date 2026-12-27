@@ -16,7 +16,7 @@ to a very high.
 firmware trace and rated high or very high).
 18kPV: 601 assessed, 255 traced (an LCD field backed by a
 firmware trace through the DWIN VP shadow; see provenance.md).
-6000XP: 592 assessed, 122 traced (a segment-LCD field or setting whose
+6000XP: 592 assessed, 124 traced (a segment-LCD field or setting whose
 digits follow the seeded register RAM in tools/seg6k.py; see provenance.md).
 XR 60: 585 assessed. It has no LCD, so nothing is traced, no home page exists
 and only a setting that the EG4 Connect app lists can be above medium
@@ -560,9 +560,9 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | HR 171-175 | — | not served | — | — | — | no | n/a (not served) | no | n/a (not served) | no | n/a (not served) | no | n/a (not served) | firmware trace | — | — | — | — | — | — | — | — | [diagnostics](topics/diagnostics.md) |
 | HR 176 | MaxGridInputPower | Max grid input power | kW | 0.1 | 1 | yes | high | no | high | no | high (user override) | no | high | HMI trace | — | — | — | — | 5 | 6 | 5 | 6 | [grid-power](topics/grid-power.md) |
 | HR 177 | GenRatePower | Generator input power, limit | W; 18kPV: kW; XR 60: kW | 1; 18kPV: 0.1; XR 60: 0.1 | 0; 18kPV: 1; XR 60: 1 | yes | very high | yes | very high | yes | very high | no | high | HMI trace | — | — | — | — | 5 | 6 | 5 | 6 | [generator](topics/generator.md) |
-| HR 178 b0 | Fan1Slope | Fan 1 custom limit, enable | — | 1 | 0 | yes | high | no | n/a (not served) | no | medium | no | n/a (not served) | HMI trace | — | — | — | — | 6 | — | 6 | — | [temperatures-fans](topics/temperatures-fans.md) |
+| HR 178 b0 | Fan1Slope | Fan 1 custom limit, enable | — | 1 | 0 | yes | high | no | n/a (not served) | yes | high | no | n/a (not served) | HMI trace | — | — | — | — | 6 | — | 6 | — | [temperatures-fans](topics/temperatures-fans.md) |
 | HR 178 b1-7 | Fan1MaxSpeed | Fan 1 speed limit | % | 1 | 0 | yes | high | no | n/a (not served) | yes | very high | no | n/a (not served) | HMI trace | — | — | — | — | 6 | — | 6 | — | [temperatures-fans](topics/temperatures-fans.md) |
-| HR 178 b8 | Fan2Slope | Fan 2 custom limit, enable | — | 1 | 0 | yes | high | no | n/a (not served) | no | medium | no | n/a (not served) | HMI trace | — | — | — | — | 6 | — | 6 | — | [temperatures-fans](topics/temperatures-fans.md) |
+| HR 178 b8 | Fan2Slope | Fan 2 custom limit, enable | — | 1 | 0 | yes | high | no | n/a (not served) | yes | high | no | n/a (not served) | HMI trace | — | — | — | — | 6 | — | 6 | — | [temperatures-fans](topics/temperatures-fans.md) |
 | HR 178 b9-15 | Fan2MaxSpeed | Fan 2 speed limit | % | 1 | 0 | yes | high | no | n/a (not served) | yes | very high | no | n/a (not served) | HMI trace | — | — | — | — | 6 | — | 6 | — | [temperatures-fans](topics/temperatures-fans.md) |
 | HR 179 b0 | ACCTDirection | Grid CT direction | enum | — | — | no | medium | yes | very high | yes | medium | no | high | HMI trace | — | — | — | — | 3 | 3.2 | 3 | 3.2 | [function-switches-2](topics/function-switches-2.md) |
 | HR 179 b1 | PVCTDirection | PV CT direction | enum | — | — | no | n/a (unused) | no | low | no | n/a (unused) | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — | — | 3 | 3.2 | 3 | 3.2 | [function-switches-2](topics/function-switches-2.md) |

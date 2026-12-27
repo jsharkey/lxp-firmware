@@ -40,6 +40,7 @@ Two more rules were applied strictly:
 | 6000XP | HR 133 high byte | battery packs in parallel | panel setting 03 + manual |
 | 12000XP, 6000XP, XR 60 | IR 5003 (each pack) | pack capacity | the Monitor Center's battery page |
 | 18kPV, XR 60 | IR 95, HR 0 b10-14 | battery permits; battery brand or lead-acid capacity | the Monitor Center for these models |
+| 6000XP | HR 178 b0, b8 | fan 1 and fan 2 slope | the LCD's setting 24 has `FAN1 SLOP` and `FAN2 SLOP` views whose enable/disable icons follow the bits + the 6000XP and Lux manuals' setting 24 |
 
 **One went down: IR 87 on the 12000XP and 6000XP, high to medium.** Its rating rested on the Monitor Center's *BMS Charge* and *BMS Discharge*, but the site takes those from **IR 95**. Use IR 95 to see whether
 the battery may charge and discharge: it also has the App's later limits.

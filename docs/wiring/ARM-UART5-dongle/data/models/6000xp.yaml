@@ -392,9 +392,9 @@ HR:
      older: {versions: "0x0D, 0x10", unit: W, scale: 1, range: {write: 0-8000}, default: 9000},
      note: "The limit is worked out as it runs. Rating code 6 (HR 0 bits 5-7) accepts 90 and code 7 accepts 95, and in parallel there is no limit. The DSP uses it from version 0x12; before, the AC input limit is fixed."}
   177: {field: GenRatePower, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-7370, manual: 0-7369, site: 0-7370, app: 0-255}, default: 7370, note: "The limit is worked out as it runs. EG4 Connect sends 0.1 kW steps, so its number is wrong here."}
-  178 b0: {field: Fan1Slope, scale: 1, decimals: 0, rating: medium, range: {write: 0-1}, default: 0}
+  178 b0: {field: Fan1Slope, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-1}, default: 0}
   178 b1-7: {field: Fan1MaxSpeed, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 20-100, manual: 20-100}, default: 70}
-  178 b8: {field: Fan2Slope, scale: 1, decimals: 0, rating: medium, range: {write: 0-1}, default: 0}
+  178 b8: {field: Fan2Slope, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-1}, default: 0}
   178 b9-15: {field: Fan2MaxSpeed, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 20-100, manual: 20-100}, default: 70}
   179 b0: {field: ACCTDirection, unit: enum, rating: medium, traced: true, range: {write: 0-1}, default: 0, note: "Refused while HR 0 bits 0-4 are 1. Works only with HR 226 bit 2 on, from DSP 0x0E."}
   179 b1: {field: PVCTDirection, unit: enum, rating: unused, range: {write: 0-1}, default: 0}

@@ -51506,12 +51506,13 @@
      "field": "Fan1Slope",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
+     "traced": true,
      "range": {
       "write": "0-1"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -51577,12 +51578,13 @@
      "field": "Fan2Slope",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
+     "traced": true,
      "range": {
       "write": "0-1"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,

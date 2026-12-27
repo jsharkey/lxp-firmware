@@ -484,9 +484,9 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `OngridEOD_Voltage` | With the grid present, the battery stops discharging at this voltage, when discharge control goes by voltage. The SOC form is HR 105. | **HR 169** | **HR 169** | **HR 169** | **HR 169** | HR 169 | [discharge-limits](../topics/discharge-limits.md) |
 | `RelayOverrideCmd` | A service word whose bits drive relays directly. It isn't a user setting. The name is ours. | HR 170 | HR 170 | HR 170 | HR 170 | HR 170 | [diagnostics](../topics/diagnostics.md) |
 | `GenRatePower` | The most power to take from the generator. The unit depends on the model. | **HR 177** | **HR 177** | **HR 177** | **HR 177** | **HR 177** | [generator](../topics/generator.md) |
-| `Fan1Slope` | Holds fan 1 to its speed limit. While it is off, the limit is 100 %. | **HR 178 b0** | — | HR 178 b0 | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
+| `Fan1Slope` | Holds fan 1 to its speed limit. While it is off, the limit is 100 %. | **HR 178 b0** | — | **HR 178 b0** | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
 | `Fan1MaxSpeed` | The highest speed of fan 1, while its custom limit is on. | **HR 178 b1-7** | — | **HR 178 b1-7** | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
-| `Fan2Slope` | Holds fan 2 to its speed limit. While it is off, the limit is 100 %. | **HR 178 b8** | — | HR 178 b8 | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
+| `Fan2Slope` | Holds fan 2 to its speed limit. While it is off, the limit is 100 %. | **HR 178 b8** | — | **HR 178 b8** | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
 | `Fan2MaxSpeed` | The highest speed of fan 2, while its custom limit is on. | **HR 178 b9-15** | — | **HR 178 b9-15** | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
 | `ACCTDirection` | For a grid CT that is fitted backwards. | HR 179 b0 | **HR 179 b0** | HR 179 b0 | **HR 179 b0** | HR 179 b0 | [function-switches-2](../topics/function-switches-2.md) |
 | `PVCTDirection` | For a PV CT that is fitted backwards, by the Modbus PDF. | HR 179 b1 | HR 179 b1 | HR 179 b1 | HR 179 b1 | HR 179 b1 | [function-switches-2](../topics/function-switches-2.md) |

@@ -2762,7 +2762,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | — | — | — | — | — | 0-1 | — | high | 6 |  |
-| 6000XP | — | — | — | — | — | 0-1 | 0 | medium | 6 |  |
+| 6000XP | — | — | — | — | — | 0-1 | 0 | high | 6 |  |
 
 ## HR 178 b1-7: Fan 1 speed limit
 
@@ -2780,7 +2780,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | — | — | — | — | — | 0-1 | — | high | 6 |  |
-| 6000XP | — | — | — | — | — | 0-1 | 0 | medium | 6 |  |
+| 6000XP | — | — | — | — | — | 0-1 | 0 | high | 6 |  |
 
 ## HR 178 b9-15: Fan 2 speed limit
 

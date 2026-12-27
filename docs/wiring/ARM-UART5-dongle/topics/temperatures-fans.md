@@ -384,9 +384,9 @@ sensor input, p.23, and the ambient ratings). The older manuals' figure only rep
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 178 b0 | Fan1Slope | — | 1 | 0 | no | medium | Modbus 0-1 (0) |
+| HR 178 b0 | Fan1Slope | — | 1 | 0 | yes | high | Modbus 0-1 (0) |
 | HR 178 b1-7 | Fan1MaxSpeed | % | 1 | 0 | yes | very high | manual 20-100; Modbus 20-100 (70) |
-| HR 178 b8 | Fan2Slope | — | 1 | 0 | no | medium | Modbus 0-1 (0) |
+| HR 178 b8 | Fan2Slope | — | 1 | 0 | yes | high | Modbus 0-1 (0) |
 | HR 178 b9-15 | Fan2MaxSpeed | % | 1 | 0 | yes | very high | manual 20-100; Modbus 20-100 (70) |
 | HR 246 b0 | Fan3Slope | — | — | — | no | n/a (not served) | — |
 | HR 246 b1-7 | Fan3MaxSpeed | — | — | — | no | n/a (not served) | — |
@@ -454,6 +454,8 @@ and the 6000XP manual v1.7.3 is silent.
 |---|---|---|
 | HR 178 lo bits 1-7 | Fan1MaxSpeed | setting 24, `FAN1 nnn` view: seeding `0x200063cd` (this register byte, getter-checked) shows bits 1-7 (142 → `071`, 86 → `043`, 12 → `006`) |
 | HR 178 hi bits 1-7 | Fan2MaxSpeed | setting 24, `FAN2 nnn` view: seeding `0x200063ce` (this register byte, getter-checked) shows bits 1-7 (142 → `071`, 86 → `043`, 12 → `006`) |
+| HR 178 lo bit 0 | Fan1Slope | setting 24, `FAN1 SLOP` view (the second, after `FAN1 nnn`): bit 0 of `0x200063cd` lights icon 25.04 while clear and 25.08 while set, and Up swaps them. It is the same enable/disable pair that setting 23's `CT-EH` view draws for HR 226 bit 2. The high byte doesn't move it |
+| HR 178 hi bit 0 | Fan2Slope | setting 24, `FAN2 SLOP` view (the fourth): bit 0 of `0x200063ce`, the same two icons. The low byte doesn't move it |
 
 **Writes** (`tools/write6k.py`):
 
@@ -463,7 +465,7 @@ and the 6000XP manual v1.7.3 is silent.
 
 | field | basis |
 |---|---|
-| HR 178 slope bits | **medium:** 6000XP manual p.47 only; not traced on the LCD |
+| HR 178 slope bits | **high:** LCD trace (setting 24, `FAN1 SLOP` and `FAN2 SLOP`, the enable/disable icons follow each byte's bit 0) + 6000XP manual p.47 setting 24 `Fan1/2 Slope: Enable/Disable`, default disable + Lux SNA-US 6000 manual p.34 setting 24 `Fan1 Speed New Slope`, disable (default) / enable. Not very high: the Modbus PDF row is blank ([docs/76](../../../76-raising-confidence.md)) |
 | HR 178 speeds | **very high:** LCD trace (setting 24) + 6000XP manual p.47 + Modbus PDF |
 
 ## XR 60
@@ -764,6 +766,7 @@ The Monitor Center is silent on IR 108-112.
 | HR 178 lo bit 0 Fan1Slope / hi bit 0 Fan2Slope | Modbus PDF p.25 | — (row number only) | no name |
 |  | 12000XP HMI | `Fan1 Slope:` / `Fan2 Slope:` Settings › Other rows 2-3 | checkbox |
 |  | 12000XP manual p.59 (Fig 14.27) | `Fan1 – Fan5 Slope` | turns a custom fan-speed slope on or off per fan |
+|  | 6000XP LCD | setting 24 `FAN1 SLOP` / `FAN2 SLOP` views | enable/disable icon pair (25.04 off, 25.08 on) |
 |  | 6000XP manual p.47 | setting 24 `Fan Speed Setting` › `Fan1/2 Slope` | enable/disable, default disable |
 |  | Lux SNA-US 6000 manual p.34 | `Fan1 Speed New Slope` | fan slope option, default disable |
 |  | Monitor Center: 12000XP manual §16.5 p.71 | `Fan speed slope 1 – 5` | choose the default or a new slope |
@@ -883,6 +886,11 @@ _Tests that exercise these registers. **Keep this list current when you add or c
   medium to very high on the older manuals' `(°C)` figure.
 - IR 109-112 were first called unnamed; the Modbus PDF does name them (p.11).
 - The BMS pack temperatures were first placed at IR 105 or IR 67; they are at IR 103/104.
+
+### HR 178 — fans 1 and 2
+
+- 2026-12: 6000XP slope bits (b0, b8) raised from medium to high. The LCD's setting 24 had two views that the first trace missed,
+  `FAN1 SLOP` and `FAN2 SLOP`, whose enable/disable icons follow the bits (`tools/seg6k.py`).
 
 ### HR 246-247 — fans 3-5
 
