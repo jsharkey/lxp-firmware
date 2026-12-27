@@ -318,7 +318,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `ActivePowerPercentCMD` | The most active power the unit puts out, in % of rated power. | HR 60 | **HR 60** | HR 60 | HR 60 | HR 60 | [grid-protection](../topics/grid-protection.md) |
 | `ReactivePowerPercentCMD` | The reactive power for modes 4 and 5 of HR 59, in % of rated power. | HR 61 | **HR 61** | HR 61 | HR 61 | HR 61 | [grid-protection](../topics/grid-protection.md) |
 | `PFCMD` | The power factor for mode 1 of HR 59. 750-1000 is one direction and 1750-2000 the other, where 1000 and 2000 are a power factor of 1. | HR 62 | **HR 62** | HR 62 | HR 62 | HR 62 | [grid-protection](../topics/grid-protection.md) |
-| `PowerSoftStartSlope` | How fast the output power rises after the unit connects. | HR 63 | HR 63 | HR 63 | HR 63 | HR 63 | [inverter-power](../topics/inverter-power.md) |
+| `PowerSoftStartSlope` | How fast the output power rises after the unit connects. | HR 63 | **HR 63** | HR 63 | HR 63 | HR 63 | [inverter-power](../topics/inverter-power.md) |
 | `ChargePowerPercentCMD` | The most charging power, in % of rated power. | HR 64 | HR 64 | HR 64 | HR 64 | HR 64 | [schedules](../topics/schedules.md) |
 | `DischgPowerPercentCMD` | The most discharging power, in % of rated power. | HR 65 | HR 65 | HR 65 | HR 65 | HR 65 | [schedules](../topics/schedules.md) |
 | `ACChgPowerCMD` | The most power taken from the grid to charge the battery. | HR 66 | **HR 66** | HR 66 | **HR 66** | HR 66 | [schedules](../topics/schedules.md) |

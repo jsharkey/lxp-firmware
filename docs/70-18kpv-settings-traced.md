@@ -32,7 +32,7 @@ Marks: ✅ ran in an emulator, 📖 read in the code only, ⚠️ open. **No rea
 - `tools/settings18k.py` writes the holding registers through the factory's own Modbus handler, then:
   - `arm` seeds the clock, SOC, voltage or temperature and calls the App's routine;
   - `dsp` lets the App build its settings frames (`sub_08023064`), gives them to the DSP's parser (`FUN_000966c1`) in Ghidra's emulator, and calls one DSP routine.
-- **Limit of the method:** each routine is called on its own, so results are counted in calls. Where this note gives a time, the call rate is inferred.
+- **Limit of the method:** each routine is called on its own, so results are counted in calls. The times come from the call rates in [the second round](#how-often-the-dsp-runs-these-routines-), which were read, not run.
 
 | setting | routine |
 |---|---|
@@ -60,10 +60,10 @@ The signs are the DSP's own. Which one is leading at the terminals is still [ope
 at 25 % load and went off at 3 % (HR 94 = 20 %, HR 95 = 5 %). Under two other rules, one of them US, neither pair changed anything.
 
 **HR 96**, calls until 63 % of the final value: 12, 76, 138 and 319 for 0, 1, 2 and 5 on a US unit; 12, 12, 13 and 16 otherwise. The US filter has about 62 calls per count at
-60 Hz, so HR 96 is close to seconds if the routine runs once per mains cycle (inferred).
+60 Hz, and the routine runs [once per mains cycle](#how-often-the-dsp-runs-these-routines-), so HR 96 is in seconds.
 
 **HR 97**, calls: 1, 2, 6 and 11 for 0, 5, 25 and 50 on a US unit, which fits a filter of HR 97 / 5 calls; 10, 60 and 510 for 0, 5 and 50 otherwise, which is
-(HR 97 + 1) × 10.
+(HR 97 + 1) × 10. [In time](#how-often-the-dsp-runs-these-routines-), that is about 4 ms per count and 0.5 ms per count.
 
 **HR 106-109.** Limits 0 and 40 °C for discharging, 10 and 30 °C for charging, warming up from −32 °C: discharging came on by 5.3 °C and off by 35.5 °C, charging on by
 15.3 °C and off by 25.5 °C, so each has to be 5 °C inside its limits to come on. Lithium, another rule or a US unit always gave both.
@@ -72,6 +72,44 @@ at 25 % load and went off at 3 % (HR 94 = 20 %, HR 95 = 5 %). Under two other ru
 
 **Peak shaving**, windows 08:00-12:00 (5.0 kW, SOC 50) and 18:00-20:00 (7.0 kW, SOC 60): at SOC 55 only the second window was active; at 45 both; at 80 neither. 08:00 is
 in the window, 12:00 is out. An AC charge that a half-hour mark asked for was dropped while shaving was active.
+
+## Second round
+
+`tools/settings18k_more.py` runs the rest of the settings that people use. App 0x2A and DSP 0x2B were compared by reading only 📖 and behave the same
+unless a line says otherwise.
+
+### Power limits and ramps
+
+| HR | what it does |
+|---|---|
+| 63 | soft start: 0.1 % of rated power per minute, so 1000 takes one minute to full power. Needs HR 21 bit 6 ✅. The AC-charge ramp uses a fixed 50 Hz constant and is 1.2 times faster at 60 Hz ✅ |
+| 64 | nothing: it is stored and copied to parallel units, and never reaches the DSP ✅ |
+| 65 | limits battery discharge, in %, except while forced discharge is active ✅ |
+| 66 | limits charging from the AC side at all times, not only in an AC-charge window ✅. On generator input, or with HR 110 bit 2 on, a limit from HR 198 takes its place 📖 |
+| 74 | limits battery charging, only while charge first is active ✅ |
+| 82 | takes the place of HR 65 while forced discharge is active ✅ |
+| 336 | DSP 0x27 and later: how fast output comes back after another limit, 0.1 % of rated power per second 📖 |
+
+The DSP takes the lowest of all limits that apply.
+
+### Other settings
+
+| HR | what it does |
+|---|---|
+| 11 bits 4-6 | nothing: the command handler acts on bits 0-3 and 7 only (0x2A also on bit 8) 📖 |
+| 41 | limit for the average grid voltage over 30,000 mains cycles: 10 min at 50 Hz, 8 min 20 s at 60 Hz. The averaging ran ✅; the disconnection was read 📖 |
+| 170 | factory tests. Bit 0 generator relay, bit 2 the relay that AC couple and the generator use (inferred from its other conditions), bit 4 screen and key test 📖; bit 3 a fan test, 15 s on and 15 s off ✅ |
+| 220-223 | AC couple goes on at or below the start value and off at or above the end value ✅. The defaults 255 % and 80.0 V can't be reached, so they mean "never off" |
+| 226 bit 3 | hides the three grid warnings W016-W018 ✅ |
+| 226 bits 8, 11-13 | nothing on App 0x1B. On 0x2A: bit 8 generator start logic, bits 11-12 a two-bit choice of what AC couple follows with a GridBOSS, bit 13 a lead-acid charge voltage that follows the battery temperature 📖 |
+
+### How often the DSP runs these routines 📖
+
+- The 20 kHz half of the DSP's main interrupt keeps the mains phase and wakes one task each time it passes 360°. That task calls the routines of HR 41, 63, 92-96
+  and the US filter of HR 97, so **once per mains cycle**.
+- `0x99abd` runs at 20 kHz itself. So the wait of HR 97 on non-US units is (HR 97 + 1) × 0.5 ms, and the US filter is about 4 ms per count at 50 Hz.
+- That makes HR 96 seconds on US units, and mains cycles on others.
+- On DSP 0x2B the once-per-cycle part was confirmed; the 20 kHz rate wasn't checked again.
 
 ## Corrected along the way
 
@@ -84,7 +122,7 @@ in the window, 12:00 is out. An AC charge that a half-hour mark asked for was dr
 
 ## Still open
 
-- ⚠️ How often the DSP calls these routines, so the times of HR 96 and 97.
+- ⚠️ The names of HR 226 bits 11-12 on App 0x2A, and what HR 170 bit 5 and HR 11 bit 8 do there.
 - ⚠️ Other versions weren't run. docs/69 found HR 92-97 sent the same way and used by the same DSP functions from 0x09 to 0x2B, which doesn't prove the behavior.
 - ⚠️ The bits of IR 85-94, and what the DSP puts in IR 600-899.
 - ⚠️ A test on a real 18kPV. HR 126-131 are the easiest to check: set one mark and watch for AC charging.

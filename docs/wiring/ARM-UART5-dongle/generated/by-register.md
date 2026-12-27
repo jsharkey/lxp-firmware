@@ -330,7 +330,7 @@ codes on some model or firmware. A `—` isn't served.
 | HR 60 |  | `ActivePowerPercentCMD`, 1 %, n/a (unused) | `ActivePowerPercentCMD`, 1 %, high | `ActivePowerPercentCMD`, 1 %, n/a (unused) | `ActivePowerPercentCMD`, 1 %, medium | `ActivePowerPercentCMD`, n/a (inherited) |
 | HR 61 |  | `ReactivePowerPercentCMD`, 1 %, n/a (unused) | `ReactivePowerPercentCMD`, 1 %, high | `ReactivePowerPercentCMD`, 1 %, n/a (unused) | `ReactivePowerPercentCMD`, 1 %, medium | `ReactivePowerPercentCMD`, n/a (inherited) |
 | HR 62 |  | `PFCMD`, 0.001 , n/a (unused) | `PFCMD`, 0.001 , high | `PFCMD`, 0.001 , n/a (unused) | `PFCMD`, 0.001 , medium | `PFCMD`, n/a (inherited) |
-| HR 63 |  | `PowerSoftStartSlope`, 1 ‰/min, n/a (unused) | `PowerSoftStartSlope`, 1 ‰/min, high name, medium unit | `PowerSoftStartSlope`, 1 ‰/min, n/a (unused) | `PowerSoftStartSlope`, 1 ‰/min, medium | `PowerSoftStartSlope`, n/a (inherited) |
+| HR 63 |  | `PowerSoftStartSlope`, 1 ‰/min, n/a (unused) | `PowerSoftStartSlope`, 1 ‰/min, high | `PowerSoftStartSlope`, 1 ‰/min, n/a (unused) | `PowerSoftStartSlope`, 1 ‰/min, medium | `PowerSoftStartSlope`, n/a (inherited) |
 | HR 64 |  | `ChargePowerPercentCMD`, 1 %, medium | `ChargePowerPercentCMD`, 1 %, medium | `ChargePowerPercentCMD`, 1 %, n/a (unused) | `ChargePowerPercentCMD`, 1 %, low | `ChargePowerPercentCMD`, n/a (inherited) |
 | HR 65 |  | `DischgPowerPercentCMD`, 1 %, medium | `DischgPowerPercentCMD`, 1 %, medium | `DischgPowerPercentCMD`, 1 %, n/a (unused) | `DischgPowerPercentCMD`, 1 %, medium | `DischgPowerPercentCMD`, n/a (inherited) |
 | HR 66 | 📏 | `ACChgPowerCMD`, 1 %, medium | `ACChgPowerCMD`, 0.1 kW, very high | `ACChgPowerCMD`, 1 %, n/a (unused) | `ACChgPowerCMD`, 0.1 kW, high | `ACChgPowerCMD`, n/a (inherited) |
@@ -363,8 +363,8 @@ codes on some model or firmware. A `—` isn't served.
 | HR 93 |  | — | `LockOutGridVForPFCurve`, 0.1 V, medium | — | `LockOutGridVForPFCurve`, 0.1 V, medium | `LockOutGridVForPFCurve`, n/a (inherited) |
 | HR 94 |  | — | `LockInPowerForQVCurve`, 1 %, medium | — | `LockInPowerForQVCurve`, 1 %, medium | `LockInPowerForQVCurve`, n/a (inherited) |
 | HR 95 |  | — | `LockOutPowerForQVCurve`, 1 %, medium | — | `LockOutPowerForQVCurve`, 1 %, medium | `LockOutPowerForQVCurve`, n/a (inherited) |
-| HR 96 |  | — | `DelayTimeForQVCurve`, 1 main period (unit undefined), medium | — | `DelayTimeForQVCurve`, 1 main period (unit undefined), medium name, low unit | `DelayTimeForQVCurve`, n/a (inherited) |
-| HR 97 | 📏 | — | `DelayTimeForOverFDerate`, 1 main period (unit undefined), medium | — | `DelayTimeForOverFDerate`, 1 mains cycles, medium | `DelayTimeForOverFDerate`, n/a (inherited) |
+| HR 96 | 📏 | — | `DelayTimeForQVCurve`, 1 s or mains cycles, medium | — | `DelayTimeForQVCurve`, 1 main period (unit undefined), medium name, low unit | `DelayTimeForQVCurve`, n/a (inherited) |
+| HR 97 | 📏 | — | `DelayTimeForOverFDerate`, 1 4 ms or 0.5 ms, medium | — | `DelayTimeForOverFDerate`, 1 mains cycles, medium | `DelayTimeForOverFDerate`, n/a (inherited) |
 | HR 98 |  | … | … | … | … | `LeftoverWord98`, n/a (inherited) |
 | HR 99 |  | `ChargeVoltRef_holding`, 0.1 V, very high | `ChargeVoltRef_holding`, 0.1 V, very high | `ChargeVoltRef_holding`, 0.1 V, very high | `ChargeVoltRef_holding`, 0.1 V, high | `ChargeVoltRef_holding`, n/a (inherited) |
 | HR 100 |  | `CutVoltForDischg`, 0.1 V, very high | `CutVoltForDischg`, 0.1 V, very high | `CutVoltForDischg`, 0.1 V, very high | `CutVoltForDischg`, 0.1 V, high | `CutVoltForDischg`, n/a (inherited) |
@@ -430,7 +430,7 @@ codes on some model or firmware. A `—` isn't served.
 | HR 165-167 |  | — | — | — | — | — |
 | HR 168 |  | `ACChgBatCurrent`, 1 A, very high | — | `ACChgBatCurrent`, 1 A, very high | — | — |
 | HR 169 |  | `OngridEOD_Voltage`, 0.1 V, very high | `OngridEOD_Voltage`, 0.1 V, very high | `OngridEOD_Voltage`, 0.1 V, very high | `OngridEOD_Voltage`, 0.1 V, high | `OngridEOD_Voltage`, n/a (inherited) |
-| HR 170 |  | `RelayOverrideCmd`, bits, medium | `RelayOverrideCmd`, bits, low | `RelayOverrideCmd`, bits, low | `RelayOverrideCmd`, bits, low | `RelayOverrideCmd`, bits, low |
+| HR 170 |  | `RelayOverrideCmd`, bits, medium | `RelayOverrideCmd`, bits, medium | `RelayOverrideCmd`, bits, low | `RelayOverrideCmd`, bits, low | `RelayOverrideCmd`, bits, low |
 | HR 171-175 |  | — | — | — | — | — |
 | HR 176 | 📏 | `MaxGridInputPower`, 0.1 kW, high | `MaxGridInputPower`, 0.1 kW, high | `MaxGridInputPower`, 0.1 kW, high (user override) | `MaxGridInputPower`, 0.1 kW, high | `MaxGridInputPower`, n/a (inherited) |
 | HR 177 | 📏 | `GenRatePower`, 1 W, very high | `GenRatePower`, 0.1 kW, very high | `GenRatePower`, 1 W, very high | `GenRatePower`, 0.1 kW, high | `GenRatePower`, 0.1 kW, high |

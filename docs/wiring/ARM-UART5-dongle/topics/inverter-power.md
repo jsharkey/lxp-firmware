@@ -28,7 +28,7 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 63 | PowerSoftStartSlope | Power soft-start rate | How fast the output power rises after the unit connects. **12000XP:** Kept in steps of 10. **18kPV:** The unit isn't traced; the manual gives 1-100 %/min. The Modbus PDF's 1-4000 doesn't hold. **6000XP:** Kept in steps of 10. **XR 60:** Used only with HR 21 bit 6 set. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 63 | PowerSoftStartSlope | Power soft-start rate | How fast the output power rises after the unit connects. **12000XP:** Kept in steps of 10. **18kPV:** 1000 means from zero to full power in one minute. Works only with HR 21 bit 6 on. Some grid standards set another default, 100 to 200. The Modbus PDF's 1-4000 doesn't hold. **6000XP:** Kept in steps of 10. **XR 60:** Used only with HR 21 bit 6 set. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 <!-- End of the generated part. -->
 
@@ -216,7 +216,7 @@ stored value has no effect.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 63 | PowerSoftStartSlope | ‰/min | 1 | 0 | no | high name, medium unit | Modbus 0-60000 (0) |
+| HR 63 | PowerSoftStartSlope | ‰/min | 1 | 0 | no | high | Modbus 0-60000 (1000) |
 
 <!-- End of the generated part. -->
 
@@ -319,15 +319,16 @@ links it from its p.52 QR code.
 - **Writes:** 0-60000 accepted; anything above is refused. The portal figure of the v2.4.2 manual (p.49) gives 1-100 %/min.
 - **Used:** `RAMXREF_FW=reference/FAAB-1Bxx_20240528_App.bin tools/ramxref.py 0x20008950` finds a reader `sub_080232b4` that
   copies it big-endian into bytes `0x19`/`0x1a` of an outbound frame, right after a byte that is HR 65 (`0x20008909`) or a
-  constant 100, depending on mode flags. Which link that frame travels on is not traced. So HR 63 is a live control
-  setting here, but this doesn't prove its unit.
+  constant 100, depending on mode flags. That is block 0 of the settings frames to the DSP.
+- **Unit, ✅ traced 2026-12:** 0.1 % of rated power per minute, with HR 21 bit 6 on. The DSP's step per mains cycle was run at 50 and 60 Hz
+  ([docs/70](../../../70-18kpv-settings-traced.md#power-limits-and-ramps)).
 
 #### Why these ratings (18kPV, HR 63)
 
 | field | basis |
 |---|---|
 | HR 63 name | **high:** Monitor Center (18kPV manual v2.4.2 p.50, Installer Settings, `Power Soft Start Slope(%/min)`) + firmware trace + Modbus PDF + Lux LXP-LB-US 12K manual p.45 (Rule 21 enter service, `Ramp rate`: the output-power rise at start-up). No LCD field, and the 18kPV manual is silent (searched: soft, ramp, slope, loading rate, reconnect, gradient) |
-| HR 63 unit | **medium:** the Monitor Center says %/min, but the stored scale (‰ or %) isn't traced. Lux gives %Pn/min, default 20, adjustable 6-6000 (its min/max columns are swapped). The firmware's 60000 ceiling equals 6000 %Pn/min at 0.1 %/min, which is the Modbus PDF's ‰/min, not its "percent per minute" wording |
+| HR 63 unit | **high:** the DSP's ramp was run and gives 0.1 % of rated power per minute; the Monitor Center says %/min. Lux gives %Pn/min, default 20, adjustable 6-6000 (its min/max columns are swapped). The firmware's 60000 ceiling equals 6000 %Pn/min at 0.1 %/min, which is the Modbus PDF's ‰/min, not its "percent per minute" wording |
 | HR 63 range | The firmware's ceiling agrees with Lux; the Modbus PDF's 1-4000 does not hold. The firmware also accepts 0-5, below Lux's minimum |
 
 <a id="6000xp-serving-ccaa-xx12xx"></a>

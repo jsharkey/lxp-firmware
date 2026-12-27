@@ -1989,7 +1989,7 @@ changes:
     client: false
     proof: static
     evidence: "Code of both images read"
-  - reg: "HR 226 b3-4"
+  - reg: "HR 226 b4"
     at: 0x2A
     kind: effect
     before: "Stored, no ARM user."
@@ -2589,7 +2589,9 @@ open:
   - {reg: "HR 262", why: "Accepts only 0. No user found."}
   - {reg: "HR 263", why: "0-11 stored on 0x2A. Purpose not traced."}
   - {reg: "HR 335", why: "Bit field on 0x2A, any word stored, factory reset touches it. Meaning of the bits not traced."}
-  - {reg: "HR 226 b11-13", why: "The conditions are proven, what the bits do is not."}
+  - {reg: "HR 226 b11-12", why: "On 0x2A a two-bit field that matters with a GridBOSS: 0 = AC couple follows the GridBOSS, not 0 = it uses this unit's own HR 220-223. The names of 1-3 aren't known."}
+  - {reg: "HR 226 b13", why: "On 0x2A, with lead-acid, the charge voltage follows the battery temperature instead of the setting (read). In which version it starts wasn't checked."}
+  - {reg: "HR 11 b8", why: "On 0x2A it sets three stored words to 0xFFFF. What they are isn't traced."}
   - {reg: "HR 1000-1050", why: "Belongs to the arc-fault board (id and configuration). Single fields not named. 1021-1050 answer a read; content not traced."}
   - {reg: "HR 1100-1115", why: "Fields of a serial text message driver on 0x27/0x2A, in RAM only. Fields: 1100 and 1104-1107 two digits, 1101 and 1110 one digit, 1102 sign, 1103 five digits; type in 1114. Defaults 1101 = 1, 1108 = 1, 1109 = 500, 1110 = 1, 1113 = 49. The device it talks to is unknown. 1116-1199 answer a read only."}
   - {reg: "HR 4127-4128", why: "New handler code from 0x17 needs a live measurement; the accepted band was not found by emulation."}

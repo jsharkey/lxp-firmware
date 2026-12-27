@@ -18,9 +18,9 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 64 | ChargePowerPercentCMD | Charge power limit | The most charging power, in % of rated power. **12000XP:** What uses it isn't traced. **18kPV:** What uses it isn't traced. **XR 60:** Changing it did nothing in the tests. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 65 | DischgPowerPercentCMD | Discharge power limit | The most discharging power, in % of rated power. **12000XP:** What uses it isn't traced. **18kPV:** What uses it isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 66 | ACChgPowerCMD | AC charge power | The most power taken from the grid to charge the battery. **12000XP:** What uses it isn't traced, and its unit isn't proven. Don't read it as 0.1 kW. **18kPV:** A write goes up to the rated power: 120 on the 12 kW model. **XR 60:** A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set. | HMI trace |
+| HR 64 | ChargePowerPercentCMD | Charge power limit | The most charging power, in % of rated power. **12000XP:** What uses it isn't traced. **18kPV:** Stored, but nothing uses it. **XR 60:** Changing it did nothing in the tests. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 65 | DischgPowerPercentCMD | Discharge power limit | The most discharging power, in % of rated power. **12000XP:** What uses it isn't traced. **18kPV:** Limits battery discharge, except while forced discharge is active. Then HR 82 is the limit. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 66 | ACChgPowerCMD | AC charge power | The most power taken from the grid to charge the battery. **12000XP:** What uses it isn't traced, and its unit isn't proven. Don't read it as 0.1 kW. **18kPV:** A write goes up to the rated power: 120 on the 12 kW model. It limits charging from the grid at all times. On generator input HR 198 is used instead. **XR 60:** A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set. | HMI trace |
 | HR 67 | ACChgSOCLimit | AC charge stop SOC | The SOC at which charging from the grid stops. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 68 b0-7 | ACChgStartHour | AC charge window 1, start hour | The hour at which AC charge window 1 starts. **12000XP:** Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). | HMI trace |
 | HR 68 b8-15 | ACChgStartMinute | AC charge window 1, start minute | The minute at which AC charge window 1 starts. **12000XP:** Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). | HMI trace |
@@ -34,7 +34,7 @@
 | HR 72 b8-15 | ACChgStartMinute2 | AC charge window 3, start minute | The minute at which AC charge window 3 starts. **12000XP:** Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). | HMI trace |
 | HR 73 b0-7 | ACChgEndHour2 | AC charge window 3, end hour | The hour at which AC charge window 3 ends. **12000XP:** Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). | HMI trace |
 | HR 73 b8-15 | ACChgEndMinute2 | AC charge window 3, end minute | The minute at which AC charge window 3 ends. **12000XP:** Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). | HMI trace |
-| HR 74 | ChgFirstPowerCMD | PV charge priority power | The most PV power that charges the battery ahead of the loads. **18kPV:** A write goes up to the rated power: 120 on the 12 kW model. **XR 60:** A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 74 | ChgFirstPowerCMD | PV charge priority power | The most PV power that charges the battery ahead of the loads. **18kPV:** A write goes up to the rated power: 120 on the 12 kW model. It applies only while charge first is active. **XR 60:** A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 75 | ChgFirstSOCLimit | PV charge priority stop SOC | The SOC at which PV stops charging the battery ahead of the loads. **12000XP:** Never published: the owner's decision. It acts only inside an AC First window (HR 152-157) and needs hybrid mode (HR 110 bit 10). 101 never stops. **6000XP:** Never published: the owner's decision. It acts only inside an AC First window (HR 152-157) and needs hybrid mode (HR 110 bit 10). 101 never stops. Without hybrid mode, older firmware wastes the PV. | HMI trace |
 | HR 76 b0-7 | ChgFirstStartHour | PV charge priority window 1, start hour | The hour at which PV charge priority window 1 starts. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 76 b8-15 | ChgFirstStartMinute | PV charge priority window 1, start minute | The minute at which PV charge priority window 1 starts. **12000XP/6000XP:** Not served. | HMI trace |
@@ -48,7 +48,7 @@
 | HR 80 b8-15 | ChgFirstStartMinute2 | PV charge priority window 3, start minute | The minute at which PV charge priority window 3 starts. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 81 b0-7 | ChgFirstEndHour2 | PV charge priority window 3, end hour | The hour at which PV charge priority window 3 ends. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 81 b8-15 | ChgFirstEndMinute2 | PV charge priority window 3, end minute | The minute at which PV charge priority window 3 ends. **12000XP/6000XP:** Not served. | HMI trace |
-| HR 82 | ForcedDischgPowerCMD | Forced discharge power | The most power of a forced discharge. **18kPV:** A write goes up to the rated power: 120 on the 12 kW model. **XR 60:** A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 82 | ForcedDischgPowerCMD | Forced discharge power | The most power of a forced discharge. **18kPV:** A write goes up to the rated power: 120 on the 12 kW model. It applies only while forced discharge is active; otherwise HR 65 is the limit. **XR 60:** A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 83 | ForcedDischgSOCLimit | Forced discharge stop SOC | The SOC at which a forced discharge stops. **XR 60:** Discharge resumes 5 % higher. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 84 b0-7 | ForcedDischgStartHour | Forced discharge window 1, start hour | The hour at which forced discharge window 1 starts. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 84 b8-15 | ForcedDischgStartMinute | Forced discharge window 1, start minute | The minute at which forced discharge window 1 starts. **12000XP/6000XP:** Not served. | HMI trace |
@@ -87,7 +87,8 @@
 - **HR 66, 74 and 82 are in 0.1 kW on the 18kPV**, not the Modbus PDF's %. HR 74 and 82 aren't served elsewhere. Don't apply
   the kW scaling to HR 66 on the 12000XP or 6000XP: they take 0-100, and its unit isn't proven there.
 - **Only the 18kPV serves all 26 registers.** The 12000XP and 6000XP serve HR 64-66, 68-73 and 75; the rest read 0.
-- **HR 64-66 have no traced consumer on the 12000XP and are unused on the 6000XP.** HR 64 and 65 have none on the 18kPV either.
+- **HR 64-66 have no traced consumer on the 12000XP and are unused on the 6000XP.** On the 18kPV HR 64 is unused too, and HR 65 limits battery discharge
+  ([docs/70](../../../70-18kpv-settings-traced.md#power-limits-and-ramps)).
 - **On the 12000XP and 6000XP, PV charge priority is AC First.** HR 75 and HR 201 end it, and only inside an AC First window
   ([trace](#what-hr-75-and-hr-201-stop-on-the-xps)). HR 21 bit 11 and HR 74, 76-81 are the 18kPV's way to set it.
 - **HR 75 = 101 is accepted on the 12000XP and 6000XP (1-101, 0 refused) but refused on the 18kPV (0-100).**

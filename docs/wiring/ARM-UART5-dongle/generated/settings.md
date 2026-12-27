@@ -292,7 +292,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | command | — | — | — | — | write-only command | — | low | 0 cmd | What it does here isn't traced. |
-| 18kPV | command | — | — | — | — | write-only command | — | low | 0 cmd | What it does here isn't traced. |
+| 18kPV | command | — | — | — | — | write-only command | — | low | 0 cmd | Stored, but nothing acts on it. |
 | 6000XP | command | — | — | — | — | write-only command | — | n/a (unused) | 0 cmd |  |
 | XR 60 | command | — | — | — | — | write-only command | — | low | 0 cmd |  |
 | GridBOSS | command | — | — | — | — | write-only command | — | — | — |  |
@@ -304,7 +304,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | command | — | — | — | — | write-only command | — | low | 0 cmd | What it does here isn't traced. |
-| 18kPV | command | — | — | — | — | write-only command | — | low | 0 cmd | What it does here isn't traced. |
+| 18kPV | command | — | — | — | — | write-only command | — | low | 0 cmd | Stored, but nothing acts on it. |
 | 6000XP | command | — | — | — | — | write-only command | — | n/a (unused) | 0 cmd |  |
 | XR 60 | command | — | — | — | — | write-only command | — | low | 0 cmd |  |
 | GridBOSS | command | — | — | — | — | write-only command | — | — | — |  |
@@ -316,7 +316,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | command | — | — | — | — | write-only command | — | low | 0 cmd | What it does here isn't traced. |
-| 18kPV | command | — | — | — | — | write-only command | — | low | 0 cmd | What it does here isn't traced. |
+| 18kPV | command | — | — | — | — | write-only command | — | low | 0 cmd | Stored, but nothing acts on it. |
 | 6000XP | command | — | — | — | — | write-only command | — | n/a (unused) | 0 cmd |  |
 | XR 60 | command | — | — | — | — | write-only command | — | low | 0 cmd |  |
 | GridBOSS | command | — | — | — | — | write-only command | — | — | — |  |
@@ -956,7 +956,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 0.1 V | — | — | — | — | 2301-3200 | 2600 | high | 6 | The averaging isn't traced. |
+| 18kPV | 0.1 V | — | — | — | — | 2301-3200 | 2600 | high | 6 | Compared with the average grid voltage over 30,000 mains cycles: 10 minutes at 50 Hz, a bit over 8 at 60 Hz. The unit disconnects when the average reaches it. |
 | XR 60 | 0.1 V | — | — | — | — | 2301-3200 | 2600 | medium | 6 |  |
 | GridBOSS | 0.1 V | — | — | — | — | 2401-3200 | 2640 | medium | — |  |
 
@@ -1213,7 +1213,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | 1 ‰/min | — | — | — | — | 0-1000 | 100 | n/a (unused) | 6 | Kept in steps of 10. |
-| 18kPV | 1 ‰/min | — | — | — | — | 0-60000 | 0 | high name, medium unit | 6 | The unit isn't traced; the manual gives 1-100 %/min. The Modbus PDF's 1-4000 doesn't hold. |
+| 18kPV | 1 ‰/min | — | — | — | — | 0-60000 | 1000 | high | 6 | 1000 means from zero to full power in one minute. Works only with HR 21 bit 6 on. Some grid standards set another default, 100 to 200. The Modbus PDF's 1-4000 doesn't hold. |
 | 6000XP | 1 ‰/min | — | — | — | — | 0-1000 | 100 | n/a (unused) | 6 | Kept in steps of 10. |
 | XR 60 | 1 ‰/min | — | — | — | — | 0-60000 | 1000 | medium | 6 | Used only with HR 21 bit 6 set. |
 | GridBOSS | — | — | — | — | — | 0-60000 | 1000 | n/a (inherited) | — |  |
@@ -1225,7 +1225,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | 1 % | — | — | — | — | 0-100 | 100 | medium | 6 | What uses it isn't traced. |
-| 18kPV | 1 % | — | — | — | — | 0-100 | — | medium | 6 | What uses it isn't traced. |
+| 18kPV | 1 % | — | — | — | — | 0-100 | — | medium | 6 | Stored, but nothing uses it. |
 | 6000XP | 1 % | — | — | — | — | 0-100 | 100 | n/a (unused) | 6 |  |
 | XR 60 | 1 % | — | — | — | — | 0-100 | 100 | low | 6 | Changing it did nothing in the tests. |
 | GridBOSS | — | — | — | — | — | 0-100 | 100 | n/a (inherited) | — |  |
@@ -1237,7 +1237,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | 1 % | — | — | — | — | 0-100 | 100 | medium | 6 | What uses it isn't traced. |
-| 18kPV | 1 % | — | — | — | — | 0-100 | — | medium | 6 | What uses it isn't traced. |
+| 18kPV | 1 % | — | — | — | — | 0-100 | — | medium | 6 | Limits battery discharge, except while forced discharge is active. Then HR 82 is the limit. |
 | 6000XP | 1 % | — | — | — | — | 0-100 | 100 | n/a (unused) | 6 |  |
 | XR 60 | 1 % | — | — | — | — | 0-100 | 100 | medium | 6 |  |
 | GridBOSS | — | — | — | — | — | 0-100 | 100 | n/a (inherited) | — |  |
@@ -1249,7 +1249,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | 1 % | — | — | — | — | 0-100 | 100 | medium | 6 | What uses it isn't traced, and its unit isn't proven. Don't read it as 0.1 kW. |
-| 18kPV | 0.1 kW | — | 0-255 | 0-255 | 0-255 | 0-120 | — | very high | 6 | A write goes up to the rated power: 120 on the 12 kW model. |
+| 18kPV | 0.1 kW | — | 0-255 | 0-255 | 0-255 | 0-120 | — | very high | 6 | A write goes up to the rated power: 120 on the 12 kW model. It limits charging from the grid at all times. On generator input HR 198 is used instead. |
 | 6000XP | 1 % | — | — | — | — | 0-100 | 100 | n/a (unused) | 6 |  |
 | XR 60 | 0.1 kW | — | — | 0-540 | 0-255 | 0-165 | 50 | high | 6 | A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set. |
 | GridBOSS | — | — | — | — | — | 0-50 | 50 | n/a (inherited) | — |  |
@@ -1414,7 +1414,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 0.1 kW | — | 0-255 | 0-255 | 0-120 | 0-120 | — | very high | 6 | A write goes up to the rated power: 120 on the 12 kW model. |
+| 18kPV | 0.1 kW | — | 0-255 | 0-255 | 0-120 | 0-120 | — | very high | 6 | A write goes up to the rated power: 120 on the 12 kW model. It applies only while charge first is active. |
 | XR 60 | 0.1 kW | — | — | 0-540 | 0-160 | 0-165 | 50 | high | 6 | A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set. |
 | GridBOSS | — | — | — | — | — | 50-50 | 50 | n/a (inherited) | — |  |
 
@@ -1556,7 +1556,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 0.1 kW | — | 0-255 | 0-255 | 0-120 | 0-120 | — | very high | 6 | A write goes up to the rated power: 120 on the 12 kW model. |
+| 18kPV | 0.1 kW | — | 0-255 | 0-255 | 0-120 | 0-120 | — | very high | 6 | A write goes up to the rated power: 120 on the 12 kW model. It applies only while forced discharge is active; otherwise HR 65 is the limit. |
 | XR 60 | 0.1 kW | — | — | 0-500 | 0-160 | 0-165 | 50 | high | 6 | A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set. |
 | GridBOSS | — | — | — | — | — | 50-50 | 50 | n/a (inherited) | — |  |
 
@@ -1766,7 +1766,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 main period (unit undefined) | — | — | — | — | 0-65535; pdf 0-2000 | 0 | medium | 6 | With HR 1 bit 3 set (US), a filter that settles over about this many seconds. With it clear, Q(V) waits this many control passes, which look like mains cycles. |
+| 18kPV | 1 s or mains cycles | — | — | — | — | 0-65535; pdf 0-2000 | 0 | medium | 6 | With HR 1 bit 3 set (US), a smoothing time in seconds. With it clear, Q(V) waits this many mains cycles. |
 | XR 60 | 1 main period (unit undefined) | — | — | — | — | 0-65535 | 0 | medium name, low unit | 6 | It looks like mains cycles. |
 | GridBOSS | — | — | — | — | — | 0-65535 | 5 | n/a (inherited) | — |  |
 
@@ -1776,7 +1776,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 main period (unit undefined) | — | — | — | — | 0-1000 | 0 | medium | 6 | With HR 1 bit 3 set (US), a filter that settles over about a fifth of this many control passes. With it clear, a plain wait before the derating starts. |
+| 18kPV | 1 4 ms or 0.5 ms | — | — | — | — | 0-1000 | 0 | medium | 6 | With HR 1 bit 3 set (US), a smoothing time of about 4 ms per count at 50 Hz. With it clear, a wait of 0.5 ms per count before the derating starts. |
 | XR 60 | 1 mains cycles | — | — | — | — | 0-1000 | 0 | medium | 6 | A filter that settles in about this many mains cycles. |
 | GridBOSS | — | — | — | — | — | 0-1000 | 0 | n/a (inherited) | — |  |
 
@@ -2703,7 +2703,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | 1 bits | — | — | — | — | — | 0 | medium | 6 | Works only in the manual test mode: bit 0 is PB3, bit 1 PA12, bit 4 PB2 and PC6. |
-| 18kPV | 1 bits | — | — | — | — | any value; not stored | — | low | 6 | What it drives isn't traced. From App 0x1E this needs a service code that only the vendor has: without it, the write is refused. |
+| 18kPV | 1 bits | — | — | — | — | any value; not stored | — | medium | 6 | For factory tests. Bit 0: generator relay. Bit 2: the relay that AC couple and the generator use. Bit 3: a 30 s fan test. Bit 4: screen and key test. From App 0x1E this needs a service code that only the vendor has: without it, the write is refused. |
 | 6000XP | 1 bits | — | — | — | — | 0-65535 | 0 | low | 6 | What it drives isn't traced. |
 | XR 60 | 1 bits | — | — | — | — | read-only | 0 | low | — | What uses it isn't traced. |
 | GridBOSS | bits | — | — | — | — | 0-65535 | 0 | low | — | Works only while HR 18 isn't 0: bit 0 selects the grid, bit 1 the generator, and others override relays. |
@@ -3443,7 +3443,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | 1 % | — | 0-100 | 0-100 | 0-100 | 0-101 | 90 | high | 4 ac-couple-soc | Follows HR 220: see Linked limits. |
-| 18kPV | 1 % | — | 0-100 | 0-255 | 0-100 | 1-255 | 255 | high | 5 | The factory default is 255. Whether that means off isn't settled. Before App 0x17: up to 100, default 90. Follows HR 220: see Linked limits. |
+| 18kPV | 1 % | — | 0-100 | 0-255 | 0-100 | 1-255 | 255 | high | 5 | Above 100 the AC coupling never goes off by SOC, so the default 255 means never. Before App 0x17: up to 100, default 90. Follows HR 220: see Linked limits. |
 | 6000XP | 1 % | — | 0-101 | — | 0-100 | 0-101 | 90 | high | 4 ac-couple-soc | What 101 means isn't traced. Follows HR 220: see Linked limits. |
 | XR 60 | 1 % | — | — | 0-100 | 0-100 | 1-255 | 255 | high | 5 | Follows HR 220: see Linked limits. |
 | GridBOSS | — | — | — | — | — | 0-100 | 0 | n/a (inherited) | — |  |
@@ -3467,7 +3467,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | 0.1 V | — | 420-800 | 400-560 | 420-800 | 400-590 | 540 | high | 4 ac-couple-volt | Follows HR 222: see Linked limits. |
-| 18kPV | 0.1 V | — | 400-560 | 420-800 | 420-800 | 420-800 | 800 | high | 5 | The factory default is 80.0 V. Why it goes so high isn't traced. Before App 0x17: default 54.0 V. Follows HR 222: see Linked limits. |
+| 18kPV | 0.1 V | — | 400-560 | 420-800 | 420-800 | 420-800 | 800 | high | 5 | A 48 V battery never reaches the default 80.0 V, so it means never. Before App 0x17: default 54.0 V. Follows HR 222: see Linked limits. |
 | 6000XP | 0.1 V | — | 400-590 | — | 420-800 | 400-590 | 540 | high | 4 ac-couple-volt | Follows HR 222: see Linked limits. |
 | XR 60 | 0.1 V | — | — | 750-1180 | — | 800-1180 | 1180 | high | 4 ac-couple-volt | Follows HR 222: see Linked limits. |
 | GridBOSS | — | — | — | — | — | 0-590 | 0 | n/a (inherited) | — |  |
@@ -3528,7 +3528,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | bool | — | — | — | — | 0-1 | 0 | low | 3 | No screen shows it. |
-| 18kPV | bool | 0-1 | — | — | — | 0-1 | — | high | 6 | What it does isn't traced. |
+| 18kPV | bool | 0-1 | — | — | — | 0-1 | — | high | 6 | Hides the three grid warnings, W016-W018 (no AC, voltage, frequency). It changes nothing else that was found. |
 | 6000XP | bool | — | — | — | — | 0-1 | 0 | low | 3 | No screen shows it. |
 | XR 60 | bool | — | — | — | — | 0-1 | 0 | low | 6 | While on, warnings 16-18 are kept out of IR 63. |
 

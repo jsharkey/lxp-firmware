@@ -40,7 +40,7 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 170 | RelayOverrideCmd | Relay override (service command) | A service word whose bits drive relays directly. It isn't a user setting. The name is ours. **12000XP:** Works only in the manual test mode: bit 0 is PB3, bit 1 PA12, bit 4 PB2 and PC6. **18kPV:** What it drives isn't traced. From App 0x1E this needs a service code that only the vendor has: without it, the write is refused. **6000XP:** What it drives isn't traced. **XR 60:** What uses it isn't traced. **GridBOSS:** Works only while HR 18 isn't 0: bit 0 selects the grid, bit 1 the generator, and others override relays. | firmware trace |
+| HR 170 | RelayOverrideCmd | Relay override (service command) | A service word whose bits drive relays directly. It isn't a user setting. The name is ours. **12000XP:** Works only in the manual test mode: bit 0 is PB3, bit 1 PA12, bit 4 PB2 and PC6. **18kPV:** For factory tests. Bit 0: generator relay. Bit 2: the relay that AC couple and the generator use. Bit 3: a 30 s fan test. Bit 4: screen and key test. From App 0x1E this needs a service code that only the vendor has: without it, the write is refused. **6000XP:** What it drives isn't traced. **XR 60:** What uses it isn't traced. **GridBOSS:** Works only while HR 18 isn't 0: bit 0 selects the grid, bit 1 the generator, and others override relays. | firmware trace |
 | HR 224 | HoldWord224 | Unknown setting 224 | A holding register of unknown meaning. The name is ours. **12000XP:** A runtime word. What a write does isn't known. **18kPV:** Refuses every write. **6000XP:** Refuses every write. | firmware trace |
 | HR 225 | HoldWord225 | Unknown setting 225 | A holding register of unknown meaning. The name is ours. **12000XP:** A stored setting. **18kPV:** Stores any word. **6000XP:** Stores any word. Nothing reads it. **XR 60:** Stores any word. | firmware trace |
 | HR 229 | HoldWord229 | Offline timeout (by EG4's name) | EG4 calls it HOLD_OFFLINE_TIMEOUT, and its site shows the raw number divided by 10. The unit and what it acts on aren't known. **12000XP:** A stored setting. EG4's site calls it HOLD_OFFLINE_TIMEOUT; what it does here isn't traced. **18kPV/XR 60:** Not served. | firmware trace |
@@ -359,7 +359,7 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 170 | RelayOverrideCmd | bits | 1 | 0 | no | low | any value; not stored |
+| HR 170 | RelayOverrideCmd | bits | 1 | 0 | no | medium | any value; not stored |
 | HR 224 | HoldWord224 | — | 1 | 0 | no | low | read-only |
 | HR 225 | HoldWord225 | — | 1 | 0 | no | low | Modbus 0-65535 |
 | HR 229 | HoldWord229 | — | — | — | no | n/a (not served) | — |
@@ -439,7 +439,7 @@ through `sub_0801c5a8`), so this whole block is absent. The 18kPV shows VbusN on
 
 | field | basis |
 |---|---|
-| HR 170 | **low:** served, but no LCD field, and the 18kPV manual has no such setting |
+| HR 170 | **medium:** firmware trace, bit 3 run and the rest read ([docs/70](../../../70-18kpv-settings-traced.md#other-settings)). No LCD field, and the 18kPV manual has no such setting |
 | HR 171-175 | **n/a (not served):** constant 0, writes refused. The 18kPV manual has no SOC-curve settings (its lead-acid settings on p.48 are absorb/float/derate voltages) |
 
 ### HR 199-200 — unnamed

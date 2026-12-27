@@ -23,8 +23,8 @@
 | HR 93 | LockOutGridVForPFCurve | Power factor curve, lock-out voltage | The power factor curve stops below this grid voltage. **18kPV:** Acts only with the Italian grid rule (HR 0 bits 0-4 = 8, HR 1 bit 3 clear), so not on a US unit: with HR 59 = 2, reactive power stops below this voltage. **XR 60:** Used with HR 59 = 2 and grid type 8. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 94 | LockInPowerForQVCurve | Q(V) curve, lock-in power | The Q(V) curve starts above this output power. **18kPV:** Acts only with the Italian grid rule (HR 0 bits 0-4 = 8, HR 1 bit 3 clear), so not on a US unit: with HR 59 = 6 or 7, reactive power starts above this output power. **XR 60:** Used only with grid type 8. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 95 | LockOutPowerForQVCurve | Q(V) curve, lock-out power | The Q(V) curve stops below this output power. **18kPV:** Acts only with the Italian grid rule (HR 0 bits 0-4 = 8, HR 1 bit 3 clear), so not on a US unit: with HR 59 = 6 or 7, reactive power stops below this output power. **XR 60:** Used only with grid type 8. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 96 | DelayTimeForQVCurve | Q(V) curve, delay | How long the Q(V) curve waits before it responds. **18kPV:** With HR 1 bit 3 set (US), a filter that settles over about this many seconds. With it clear, Q(V) waits this many control passes, which look like mains cycles. **XR 60:** It looks like mains cycles. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 97 | DelayTimeForOverFDerate | Over-frequency derating, delay | How slowly the active power follows a high grid frequency. **18kPV:** With HR 1 bit 3 set (US), a filter that settles over about a fifth of this many control passes. With it clear, a plain wait before the derating starts. **XR 60:** A filter that settles in about this many mains cycles. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 96 | DelayTimeForQVCurve | Q(V) curve, delay | How long the Q(V) curve waits before it responds. **18kPV:** With HR 1 bit 3 set (US), a smoothing time in seconds. With it clear, Q(V) waits this many mains cycles. **XR 60:** It looks like mains cycles. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 97 | DelayTimeForOverFDerate | Over-frequency derating, delay | How slowly the active power follows a high grid frequency. **18kPV:** With HR 1 bit 3 set (US), a smoothing time of about 4 ms per count at 50 Hz. With it clear, a wait of 0.5 ms per count before the derating starts. **XR 60:** A filter that settles in about this many mains cycles. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 121 | Q2_QV | Q(V) curve, Q2 | The reactive power at an inner point of the Q(V) curve. The Modbus PDF gives 0.1 V, which doesn't fit what a write accepts. **18kPV:** The reactive power at the inner points of the Q(V) curve, HR 55 and HR 57. With HR 1 bit 3 set also the first point of the Q(P) curve (HR 59 = 2). **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 124 | OVFDerateEndPoint | Over-frequency derating, end | The grid frequency at which the derating ends. **XR 60:** Only for grid type 8. Others use the slope in HR 136. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 125 | SOCLowLimitForEPSDischg | Off-grid discharge cut-off SOC | Off grid, the battery stops discharging at this SOC. The voltage form is HR 100. | HMI trace |
@@ -166,8 +166,8 @@
 | HR 93 | LockOutGridVForPFCurve | V | 0.1 | 1 | no | medium | Modbus 0-3000; PDF 1500-3000 (2300) |
 | HR 94 | LockInPowerForQVCurve | % | 1 | 0 | no | medium | Modbus 0-100 (20) |
 | HR 95 | LockOutPowerForQVCurve | % | 1 | 0 | no | medium | Modbus 0-100 (5) |
-| HR 96 | DelayTimeForQVCurve | main period (unit undefined) | 1 | 0 | no | medium | Modbus 0-65535; PDF 0-2000 (0) |
-| HR 97 | DelayTimeForOverFDerate | main period (unit undefined) | 1 | 0 | no | medium | Modbus 0-1000 (0) |
+| HR 96 | DelayTimeForQVCurve | s or mains cycles | 1 | 0 | no | medium | Modbus 0-65535; PDF 0-2000 (0) |
+| HR 97 | DelayTimeForOverFDerate | 4 ms or 0.5 ms | 1 | 0 | no | medium | Modbus 0-1000 (0) |
 | HR 121 | Q2_QV | — | — | — | no | medium | Modbus 0-80 |
 | HR 124 | OVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 5002-6700; follows HR 115; PDF 5000-5200 (5200) |
 | HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | yes | very high | manual 0-90; Modbus 0-90; follows HR 105; Monitor Center 0-90; EG4 Connect 0-90 |
@@ -213,10 +213,9 @@
   HR 58 (high voltage, opposite sign), and stays there beyond them.
 - **HR 92 / 93** act only with HR 59 = 2, HR 1 bit 3 clear and HR 0 bits 0-4 = 8 (Italy's CEI 0-21): reactive power starts above HR 92 and stops below HR 93.
 - **HR 94 / 95** act under the same grid rule with HR 59 = 6 or 7: Q(V) starts above HR 94 % output power and stops below HR 95 %.
-- **HR 96** delays Q(V). With HR 1 bit 3 set (US) it is a filter that settles in about HR 96 seconds; with it clear, a wait of HR 96 control passes. Seconds
-  assume one pass per mains cycle, which is inferred.
-- **HR 97** delays the over-frequency derating. With HR 1 bit 3 set it is a filter that settles in about HR 97 / 5 passes; with it clear, a wait of
-  (HR 97 + 1) × 10 passes, used for HR 0 bits 0-4 = 2, 3, 7-10 and 14-17.
+- **HR 96** delays Q(V). With HR 1 bit 3 set (US) it is a filter that settles in about HR 96 seconds; with it clear, a wait of HR 96 mains cycles.
+- **HR 97** delays the over-frequency derating. With HR 1 bit 3 set it is a filter of about 4 ms per count at 50 Hz; with it clear, a wait of
+  (HR 97 + 1) × 0.5 ms, used for HR 0 bits 0-4 = 2, 3, 7-10 and 14-17.
 - **So a US unit ignores HR 92-95.**
 
 #### Why these ratings (18kPV)

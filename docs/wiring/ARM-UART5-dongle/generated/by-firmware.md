@@ -425,7 +425,7 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | HR 222 | 0x2A (0x27 is still old) | accepted values | Top 59.5 V. | Top 59.4 V. | emulated |
 | HR 225 | 0x16 (0x13 is still old) | new | write refused (exception), a read gives 0 or repeats the value before it. | Any word is stored. No ARM user and not sent to the DSP on any version (purpose in open). | emulated |
 | HR 226 b13 | 0x26 | what it does | Stored, not used. | Used by the ARM. | static |
-| HR 226 b3-4 | 0x2A (0x27 is still old) | what it does | Stored, no ARM user. | Used by the ARM. | static |
+| HR 226 b4 | 0x2A (0x27 is still old) | what it does | Stored, no ARM user. | Used by the ARM. | static |
 | HR 226 b4 | DSP 0x17 | new | The DSP doesn't get HR 226. | Closes a relay output on the master of a parallel system. | static |
 | HR 226 b11 | DSP 0x20 | new | Not tested. | With a GridBOSS, changes the off-grid handling. | static |
 | HR 233 b12 | 0x21 | what it does | Stored, not used. | Used: it varies the SOC at which discharge stops. | static |
@@ -460,7 +460,9 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | HR 262 | Accepts only 0. No user found. |
 | HR 263 | 0-11 stored on 0x2A. Purpose not traced. |
 | HR 335 | Bit field on 0x2A, any word stored, factory reset touches it. Meaning of the bits not traced. |
-| HR 226 b11-13 | The conditions are proven, what the bits do is not. |
+| HR 226 b11-12 | On 0x2A a two-bit field that matters with a GridBOSS: 0 = AC couple follows the GridBOSS, not 0 = it uses this unit's own HR 220-223. The names of 1-3 aren't known. |
+| HR 226 b13 | On 0x2A, with lead-acid, the charge voltage follows the battery temperature instead of the setting (read). In which version it starts wasn't checked. |
+| HR 11 b8 | On 0x2A it sets three stored words to 0xFFFF. What they are isn't traced. |
 | HR 1000-1050 | Belongs to the arc-fault board (id and configuration). Single fields not named. 1021-1050 answer a read; content not traced. |
 | HR 1100-1115 | Fields of a serial text message driver on 0x27/0x2A, in RAM only. Fields: 1100 and 1104-1107 two digits, 1101 and 1110 one digit, 1102 sign, 1103 five digits; type in 1114. Defaults 1101 = 1, 1108 = 1, 1109 = 500, 1110 = 1, 1113 = 49. The device it talks to is unknown. 1116-1199 answer a read only. |
 | HR 4127-4128 | New handler code from 0x17 needs a live measurement; the accepted band was not found by emulation. |

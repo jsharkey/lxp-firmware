@@ -222,9 +222,9 @@ HR:
   11 b1: {field: ResetSetting_AlltoDefault, unit: command, rating: high, range: {write: command}}
   11 b2: {field: ResetSetting_AdjRatioClr, unit: command, rating: medium, range: {write: command}}
   11 b3: {field: ResetSetting_FaultRecordClr, unit: command, rating: medium, range: {write: command}, note: "Keeps the alarm record."}
-  11 b4: {field: ResetSetting_MonitorData, unit: command, rating: low, range: {write: command}, note: "What it does here isn't traced."}
-  11 b5: {field: ResetSetting_BMSChgSWOn, unit: command, rating: low, range: {write: command}, note: "What it does here isn't traced."}
-  11 b6: {field: ResetSetting_BMSDischgSWOn, unit: command, rating: low, range: {write: command}, note: "What it does here isn't traced."}
+  11 b4: {field: ResetSetting_MonitorData, unit: command, rating: low, range: {write: command}, note: "Stored, but nothing acts on it."}
+  11 b5: {field: ResetSetting_BMSChgSWOn, unit: command, rating: low, range: {write: command}, note: "Stored, but nothing acts on it."}
+  11 b6: {field: ResetSetting_BMSDischgSWOn, unit: command, rating: low, range: {write: command}, note: "Stored, but nothing acts on it."}
   11 b7: {field: ResetSetting_InvReboot, unit: command, rating: very high, traced: true, range: {write: command}}
   11 b8-15: {field: ResetSetting_rsvd, rating: low, range: {write: command}}
   12 b0-7: {field: Time_Year, unit: year, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 19-255, app: 17-255}}
@@ -271,7 +271,7 @@ HR:
   38: {field: GridVoltLimit3High, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 2301-3200}, default: 2645}
   39: {field: GridVoltLimit3LowTime, unit: s, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 1-65535}, default: 6}
   40: {field: GridVoltLimit3HighTime, unit: s, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 1-65535}, default: 6}
-  41: {field: GridVoltMovAvgHigh, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 2301-3200}, default: 2600, note: "The averaging isn't traced."}
+  41: {field: GridVoltMovAvgHigh, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 2301-3200}, default: 2600, note: "Compared with the average grid voltage over 30,000 mains cycles: 10 minutes at 50 Hz, a bit over 8 at 60 Hz. The unit disconnects when the average reaches it."}
   42: {field: GridFreqLimit1Low, unit: Hz, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 4500-5999}, default: 4750}
   43: {field: GridFreqLimit1High, unit: Hz, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 5001-6700}, default: 5150}
   44: {field: GridFreqLimit1LowTime, unit: s, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 1-65535}, default: 6}
@@ -293,10 +293,10 @@ HR:
   60: {field: ActivePowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-100, manual: 0-100}, default: 100}
   61: {field: ReactivePowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-80, manual: 0-60, pdf: 0-60}, default: 100, note: "The default is outside the range that a write accepts."}
   62: {field: PFCMD, scale: 0.001, decimals: 3, rating: high, range: {write: 750-1000, manual: "750-1000, 1750-2000"}, default: 1000, note: "The other direction was refused with the defaults loaded."}
-  63: {field: PowerSoftStartSlope, unit: ‰/min, scale: 1, decimals: 0, rating: {name: high, unit: medium}, range: {write: 0-60000}, default: 0, note: "The unit isn't traced; the manual gives 1-100 %/min. The Modbus PDF's 1-4000 doesn't hold."}
-  64: {field: ChargePowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, note: "What uses it isn't traced."}
-  65: {field: DischgPowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, note: "What uses it isn't traced."}
-  66: {field: ACChgPowerCMD, unit: kW, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 0-255, write: 0-120, site: 0-255, app: 0-255}, note: "A write goes up to the rated power: 120 on the 12 kW model."}
+  63: {field: PowerSoftStartSlope, unit: ‰/min, scale: 1, decimals: 0, rating: high, range: {write: 0-60000}, default: 1000, note: "1000 means from zero to full power in one minute. Works only with HR 21 bit 6 on. Some grid standards set another default, 100 to 200. The Modbus PDF's 1-4000 doesn't hold."}
+  64: {field: ChargePowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, note: "Stored, but nothing uses it."}
+  65: {field: DischgPowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, note: "Limits battery discharge, except while forced discharge is active. Then HR 82 is the limit."}
+  66: {field: ACChgPowerCMD, unit: kW, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 0-255, write: 0-120, site: 0-255, app: 0-255}, note: "A write goes up to the rated power: 120 on the 12 kW model. It limits charging from the grid at all times. On generator input HR 198 is used instead."}
   67: {field: ACChgSOCLimit, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 1-100, manual: 0-100, site: 0-100, app: 0-100}}
   68 b0-7: {field: ACChgStartHour, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23, site: 0-23}}
   68 b8-15: {field: ACChgStartMinute, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
@@ -310,7 +310,7 @@ HR:
   72 b8-15: {field: ACChgStartMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
   73 b0-7: {field: ACChgEndHour2, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23, site: 0-23}}
   73 b8-15: {field: ACChgEndMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
-  74: {field: ChgFirstPowerCMD, unit: kW, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 0-255, write: 0-120, site: 0-255, app: 0-120}, note: "A write goes up to the rated power: 120 on the 12 kW model."}
+  74: {field: ChgFirstPowerCMD, unit: kW, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 0-255, write: 0-120, site: 0-255, app: 0-120}, note: "A write goes up to the rated power: 120 on the 12 kW model. It applies only while charge first is active."}
   75: {field: ChgFirstSOCLimit, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-100, manual: 0-100, site: 0-100, app: 0-100}}
   76 b0-7: {field: ChgFirstStartHour, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23, site: 0-23}}
   76 b8-15: {field: ChgFirstStartMinute, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
@@ -324,7 +324,7 @@ HR:
   80 b8-15: {field: ChgFirstStartMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
   81 b0-7: {field: ChgFirstEndHour2, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23, site: 0-23}}
   81 b8-15: {field: ChgFirstEndMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
-  82: {field: ForcedDischgPowerCMD, unit: kW, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 0-255, write: 0-120, site: 0-255, app: 0-120}, note: "A write goes up to the rated power: 120 on the 12 kW model."}
+  82: {field: ForcedDischgPowerCMD, unit: kW, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 0-255, write: 0-120, site: 0-255, app: 0-120}, note: "A write goes up to the rated power: 120 on the 12 kW model. It applies only while forced discharge is active; otherwise HR 65 is the limit."}
   83: {field: ForcedDischgSOCLimit, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-100, manual: 0-100, site: 0-100, app: 0-100}}
   84 b0-7: {field: ForcedDischgStartHour, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23, site: 0-23}}
   84 b8-15: {field: ForcedDischgStartMinute, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
@@ -344,8 +344,8 @@ HR:
   93: {field: LockOutGridVForPFCurve, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-3000, pdf: 1500-3000}, default: 2300, note: "Acts only with the Italian grid rule (HR 0 bits 0-4 = 8, HR 1 bit 3 clear), so not on a US unit: with HR 59 = 2, reactive power stops below this voltage."}
   94: {field: LockInPowerForQVCurve, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, default: 20, note: "Acts only with the Italian grid rule (HR 0 bits 0-4 = 8, HR 1 bit 3 clear), so not on a US unit: with HR 59 = 6 or 7, reactive power starts above this output power."}
   95: {field: LockOutPowerForQVCurve, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, default: 5, note: "Acts only with the Italian grid rule (HR 0 bits 0-4 = 8, HR 1 bit 3 clear), so not on a US unit: with HR 59 = 6 or 7, reactive power stops below this output power."}
-  96: {field: DelayTimeForQVCurve, unit: main period (unit undefined), scale: 1, decimals: 0, rating: medium, range: {write: 0-65535, pdf: 0-2000}, default: 0, note: "With HR 1 bit 3 set (US), a filter that settles over about this many seconds. With it clear, Q(V) waits this many control passes, which look like mains cycles."}
-  97: {field: DelayTimeForOverFDerate, unit: main period (unit undefined), scale: 1, decimals: 0, rating: medium, range: {write: 0-1000}, default: 0, note: "With HR 1 bit 3 set (US), a filter that settles over about a fifth of this many control passes. With it clear, a plain wait before the derating starts."}
+  96: {field: DelayTimeForQVCurve, unit: s or mains cycles, scale: 1, decimals: 0, rating: medium, range: {write: 0-65535, pdf: 0-2000}, default: 0, note: "With HR 1 bit 3 set (US), a smoothing time in seconds. With it clear, Q(V) waits this many mains cycles."}
+  97: {field: DelayTimeForOverFDerate, unit: 4 ms or 0.5 ms, scale: 1, decimals: 0, rating: medium, range: {write: 0-1000}, default: 0, note: "With HR 1 bit 3 set (US), a smoothing time of about 4 ms per count at 50 Hz. With it clear, a wait of 0.5 ms per count before the derating starts."}
   99: {field: ChargeVoltRef_holding, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 500-590, site: 500-590}}
   100: {field: CutVoltForDischg, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 400-520, write: 400-560, site: 400-560, app: 400-520}, default: 400}
   101: {field: ChargeCurr, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-250, manual: 0-250, site: 0-4000, app: 0-250}, note: "Up to App 0x1C the highest value follows the rating (250 only at 12 kW). From 0x1E it is 4000."}
@@ -404,7 +404,7 @@ HR:
   159: {field: ACChgEndVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 420-590, manual: 420-590, site: 420-590, app: 480-590}, default: 560}
   160: {field: ACChgStartSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-90, manual: 0-90, site: 0-100, app: 0-90}, default: 5, note: "Used only when HR 120 bit 1 is set and HR 179 bit 9 selects SOC. The stop SOC is HR 67."}
   169: {field: OngridEOD_Voltage, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 400-560, manual: 400-560, site: 400-560, app: 400-560}, default: 400}
-  170: {field: RelayOverrideCmd, unit: bits, scale: 1, decimals: 0, rating: low, range: {write: ignored}, note: "What it drives isn't traced. From App 0x1E this needs a service code that only the vendor has: without it, the write is refused."}
+  170: {field: RelayOverrideCmd, unit: bits, scale: 1, decimals: 0, rating: medium, range: {write: ignored}, note: "For factory tests. Bit 0: generator relay. Bit 2: the relay that AC couple and the generator use. Bit 3: a 30 s fan test. Bit 4: screen and key test. From App 0x1E this needs a service code that only the vendor has: without it, the write is refused."}
   176: {field: MaxGridInputPower, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-65535, site: 0-65535, app: 0-65534}, default: 65535, note: "65535 is no limit."}
   177: {field: GenRatePower, unit: kW, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 0-65535, manual: 0-216, site: 0-65535, app: 0-255}, default: 120, note: "Warning bit 10 comes on after 60 s at 500 W above it. The manual's range is the most that the generator input takes, 21.6 kW. App 0x0A-0x13 accept at most 255. The DSP uses it from version 0x12."}
   179 b0: {field: ACCTDirection, unit: enum, rating: very high, traced: true, range: {write: 0-1}, default: 0}
@@ -466,13 +466,13 @@ HR:
   218: {field: PeakShavingStartSOC2, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 1-100, manual: 0-100, site: 0-100, app: 0-100}}
   219: {field: PeakShavingStartVolt2, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 401-590, manual: 480-590, site: 400-590, app: 480-590}}
   220: {field: ACCoupleStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-100, manual: 0-99, site: 0-100, app: 0-99}, default: 100, note: "The factory default is above the manual's range. The 99 % is the newest manual's advice for frequency shifting; an older portal picture ends at 80 %. Before App 0x17: 0-89, default 50."}
-  221: {field: ACCoupleEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 1-255, manual: 0-100, site: 0-255, app: 0-100}, default: 255, note: "The factory default is 255. Whether that means off isn't settled. Before App 0x17: up to 100, default 90."}
+  221: {field: ACCoupleEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 1-255, manual: 0-100, site: 0-255, app: 0-100}, default: 255, note: "Above 100 the AC coupling never goes off by SOC, so the default 255 means never. Before App 0x17: up to 100, default 90."}
   222: {field: ACCoupleStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 400-595, manual: 400-520, site: 400-595, app: 400-595}, default: 595, note: "The factory default is 59.5 V. Before App 0x17: default 50.0 V."}
-  223: {field: ACCoupleEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 420-800, manual: 400-560, site: 420-800, app: 420-800}, default: 800, note: "The factory default is 80.0 V. Why it goes so high isn't traced. Before App 0x17: default 54.0 V."}
+  223: {field: ACCoupleEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 420-800, manual: 400-560, site: 420-800, app: 420-800}, default: 800, note: "A 48 V battery never reaches the default 80.0 V, so it means never. Before App 0x17: default 54.0 V."}
   224: {field: HoldWord224, scale: 1, decimals: 0, rating: low, range: {write: none}, note: "Refuses every write."}
   225: {field: HoldWord225, scale: 1, decimals: 0, rating: low, range: {write: 0-65535}, note: "Stores any word."}
   226 b2: {field: GridCTConnection, unit: bool, rating: low, range: {write: 0-1}, note: "Stored. No screen shows it."}
-  226 b3: {field: RunWithoutGrid, unit: bool, rating: high, traced: true, range: {write: 0-1, screen: 0-1}, note: "What it does isn't traced."}
+  226 b3: {field: RunWithoutGrid, unit: bool, rating: high, traced: true, range: {write: 0-1, screen: 0-1}, note: "Hides the three grid warnings, W016-W018 (no AC, voltage, frequency). It changes nothing else that was found."}
   226 b4: {field: NPEConnectInner, unit: bool, rating: low, range: {write: 0-1}, note: "Stored. No screen shows it. From DSP 0x17 it closes a relay output on the parallel master."}
   226 b10: {field: GridBossEnable, unit: bool, rating: medium, range: {write: 0-1}, default: 0, note: "EG4 Connect calls it GridBOSS Enable.  From App 0x1E it only stays on with DSP firmware 0x1D or later, on a single or master unit. It tells the DSP (0x1E and up) that a GridBOSS is there."}
   226 b15: {field: GenQuickChargeStart, unit: bool, rating: low, range: {write: 0-1}, note: "Stored. No screen shows it."}

@@ -17372,7 +17372,7 @@
      "range": {
       "write": "command"
      },
-     "note": "What it does here isn't traced.",
+     "note": "Stored, but nothing acts on it.",
      "high": false,
      "tranche": "0 cmd"
     },
@@ -17387,7 +17387,7 @@
      "range": {
       "write": "command"
      },
-     "note": "What it does here isn't traced.",
+     "note": "Stored, but nothing acts on it.",
      "high": false,
      "tranche": "0 cmd"
     },
@@ -17402,7 +17402,7 @@
      "range": {
       "write": "command"
      },
-     "note": "What it does here isn't traced.",
+     "note": "Stored, but nothing acts on it.",
      "high": false,
      "tranche": "0 cmd"
     },
@@ -18375,7 +18375,7 @@
       "write": "2301-3200"
      },
      "default": 2600,
-     "note": "The averaging isn't traced.",
+     "note": "Compared with the average grid voltage over 30,000 mains cycles: 10 minutes at 50 Hz, a bit over 8 at 60 Hz. The unit disconnects when the average reaches it.",
      "high": true,
      "tranche": 6,
      "offer": [
@@ -18840,16 +18840,13 @@
      "unit": "‰/min",
      "scale": 1,
      "decimals": 0,
-     "rating": {
-      "name": "high",
-      "unit": "medium"
-     },
+     "rating": "high",
      "range": {
       "write": "0-60000"
      },
-     "default": 0,
-     "note": "The unit isn't traced; the manual gives 1-100 %/min. The Modbus PDF's 1-4000 doesn't hold.",
-     "high": false,
+     "default": 1000,
+     "note": "1000 means from zero to full power in one minute. Works only with HR 21 bit 6 on. Some grid standards set another default, 100 to 200. The Modbus PDF's 1-4000 doesn't hold.",
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -18868,7 +18865,7 @@
      "range": {
       "write": "0-100"
      },
-     "note": "What uses it isn't traced.",
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -18888,7 +18885,7 @@
      "range": {
       "write": "0-100"
      },
-     "note": "What uses it isn't traced.",
+     "note": "Limits battery discharge, except while forced discharge is active. Then HR 82 is the limit.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -18912,7 +18909,7 @@
       "site": "0-255",
       "app": "0-255"
      },
-     "note": "A write goes up to the rated power: 120 on the 12 kW model.",
+     "note": "A write goes up to the rated power: 120 on the 12 kW model. It limits charging from the grid at all times. On generator input HR 198 is used instead.",
      "high": true,
      "tranche": 6,
      "offer": [
@@ -19235,7 +19232,7 @@
       "site": "0-255",
       "app": "0-120"
      },
-     "note": "A write goes up to the rated power: 120 on the 12 kW model.",
+     "note": "A write goes up to the rated power: 120 on the 12 kW model. It applies only while charge first is active.",
      "high": true,
      "tranche": 6,
      "offer": [
@@ -19558,7 +19555,7 @@
       "site": "0-255",
       "app": "0-120"
      },
-     "note": "A write goes up to the rated power: 120 on the 12 kW model.",
+     "note": "A write goes up to the rated power: 120 on the 12 kW model. It applies only while forced discharge is active; otherwise HR 65 is the limit.",
      "high": true,
      "tranche": 6,
      "offer": [
@@ -20011,7 +20008,7 @@
      "register": 96,
      "words": 1,
      "field": "DelayTimeForQVCurve",
-     "unit": "main period (unit undefined)",
+     "unit": "s or mains cycles",
      "scale": 1,
      "decimals": 0,
      "rating": "medium",
@@ -20020,7 +20017,7 @@
       "pdf": "0-2000"
      },
      "default": 0,
-     "note": "With HR 1 bit 3 set (US), a filter that settles over about this many seconds. With it clear, Q(V) waits this many control passes, which look like mains cycles.",
+     "note": "With HR 1 bit 3 set (US), a smoothing time in seconds. With it clear, Q(V) waits this many mains cycles.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -20033,7 +20030,7 @@
      "register": 97,
      "words": 1,
      "field": "DelayTimeForOverFDerate",
-     "unit": "main period (unit undefined)",
+     "unit": "4 ms or 0.5 ms",
      "scale": 1,
      "decimals": 0,
      "rating": "medium",
@@ -20041,7 +20038,7 @@
       "write": "0-1000"
      },
      "default": 0,
-     "note": "With HR 1 bit 3 set (US), a filter that settles over about a fifth of this many control passes. With it clear, a plain wait before the derating starts.",
+     "note": "With HR 1 bit 3 set (US), a smoothing time of about 4 ms per count at 50 Hz. With it clear, a wait of 0.5 ms per count before the derating starts.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -21271,11 +21268,11 @@
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "ignored"
      },
-     "note": "What it drives isn't traced. From App 0x1E this needs a service code that only the vendor has: without it, the write is refused.",
+     "note": "For factory tests. Bit 0: generator relay. Bit 2: the relay that AC couple and the generator use. Bit 3: a 30 s fan test. Bit 4: screen and key test. From App 0x1E this needs a service code that only the vendor has: without it, the write is refused.",
      "high": false,
      "tranche": 6
     },
@@ -22670,7 +22667,7 @@
       "app": "0-100"
      },
      "default": 255,
-     "note": "The factory default is 255. Whether that means off isn't settled. Before App 0x17: up to 100, default 90.",
+     "note": "Above 100 the AC coupling never goes off by SOC, so the default 255 means never. Before App 0x17: up to 100, default 90.",
      "high": true,
      "tranche": 5,
      "offer": [
@@ -22720,7 +22717,7 @@
       "app": "420-800"
      },
      "default": 800,
-     "note": "The factory default is 80.0 V. Why it goes so high isn't traced. Before App 0x17: default 54.0 V.",
+     "note": "A 48 V battery never reaches the default 80.0 V, so it means never. Before App 0x17: default 54.0 V.",
      "high": true,
      "tranche": 5,
      "offer": [
@@ -22794,7 +22791,7 @@
       "write": "0-1",
       "screen": "0-1"
      },
-     "note": "What it does isn't traced.",
+     "note": "Hides the three grid warnings, W016-W018 (no AC, voltage, frequency). It changes nothing else that was found.",
      "high": true,
      "tranche": 6,
      "offer": [
@@ -23697,8 +23694,16 @@
       "why": "Bit field on 0x2A, any word stored, factory reset touches it. Meaning of the bits not traced."
      },
      {
-      "reg": "HR 226 b11-13",
-      "why": "The conditions are proven, what the bits do is not."
+      "reg": "HR 226 b11-12",
+      "why": "On 0x2A a two-bit field that matters with a GridBOSS: 0 = AC couple follows the GridBOSS, not 0 = it uses this unit's own HR 220-223. The names of 1-3 aren't known."
+     },
+     {
+      "reg": "HR 226 b13",
+      "why": "On 0x2A, with lead-acid, the charge voltage follows the battery temperature instead of the setting (read). In which version it starts wasn't checked."
+     },
+     {
+      "reg": "HR 11 b8",
+      "why": "On 0x2A it sets three stored words to 0xFFFF. What they are isn't traced."
      },
      {
       "reg": "HR 1000-1050",
@@ -25936,7 +25941,7 @@
       "proof": "static"
      },
      {
-      "reg": "HR 226 b3-4",
+      "reg": "HR 226 b4",
       "at": 42,
       "kind": "effect",
       "before": "Stored, no ARM user.",
